@@ -39,7 +39,7 @@ Every week has the same parts:
 6. **Done when.** The test from the [demo plan](../../one-room-demo.md), as a checklist, with the two-player test and the network check below wherever anything is networked.
 7. **Commits**, in the project's format.
 
-Two plans sit behind every week, and the weeks follow them: the [screen design](../../ui/README.md) for every widget, key and caption, and the [multiplayer plan](../../multiplayer.md) for what the server keeps and what each player gets. When a week and those plans disagree, the plans win: tell Claude, and fix the week in the same pull request.
+Two plans sit behind every week, and the weeks follow them: the [screen design](../../ui/README.md) for every widget, key and caption, and the [multiplayer plan](../../multiplayer.md) for what the server keeps and what each player gets. For the screens, [Demo screens](../demo-screens/README.md) lists every piece to place, with each click spelled out. When a week and those plans disagree, the plans win: tell Claude, and fix the week in the same pull request.
 
 Two more pages add detail the weeks don't spell out in full. The [studio layout](../../level/studio-layout.md) has the measured place of every prop, and the [first ten minutes](../../first-ten-minutes.md#what-this-adds-to-the-build-order) lists what each feature needs so a new player can teach themselves the game, such as the soil that goes in before the seed, refilling the can at the sink, and the knock that repeats. Read your feature's row there before you start its week.
 

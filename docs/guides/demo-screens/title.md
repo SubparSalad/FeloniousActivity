@@ -1,0 +1,85 @@
+# Title screen
+
+The studio at night behind a dark panel, the name of the game, and four buttons. Plus a small question box that the settings use too.
+
+![Title screen](../../ui/wireframes/v1-09-title.svg)
+
+**Build week:** [20 and 21](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save), part 3, step 3. **Design:** [screen 9](../../ui/README.md#9-title-screen). **Needs:** [the shared pieces](shared-pieces.md). **Time:** an evening.
+
+## Part 1: Tell Claude the names
+
+Paste this with the week's prompt:
+
+> WBP_TitleMenu's parent is a C++ child of FAScreen with Can Close off. WBP_Confirm is a question box: Ask (question, yes label, no label), an event On Answer, focus on No when it opens, and Esc or B answers no. Find the pieces of both by the ★ names in docs/guides/demo-screens/title.md with BindWidget. Focus Continue when there's a save, and NewRun when there isn't. The settings screen will reuse WBP_Confirm.
+
+## Part 2: `WBP_Confirm`
+
+In `UI/Common`, open the one Claude made, or [make it](widget-editor-basics.md#make-a-widget) with the parent Claude named.
+
+| # | Drag this | Onto | Name it | Then set |
+| --- | --- | --- | --- | --- |
+| 1 | Overlay | the empty **Hierarchy** | `Stack` | Nothing |
+| 2 | Image | `Stack` | `Dim` | **Horizontal Alignment** Fill<br>**Vertical Alignment** Fill<br>flat color `#000000`, **A** 0.6 |
+| 3 | Border | `Stack` | `Panel` | **Horizontal Alignment** Center<br>**Vertical Alignment** Center<br>rounded box: color `#101215`, corners 20, outline `#3a3f47` width 2<br>content **Padding** Left 48, Top 40, Right 48, Bottom 40 |
+| 4 | Size Box | `Panel` | `PanelWidth` | tick **Width Override**, 700 |
+| 5 | Vertical Box | `PanelWidth` | `Rows` | Nothing |
+| 6 | WBP_Text | `Rows` | `Question` ★ | **Padding** Bottom 28<br>**Line** `Start over? Your run on day 4 will be deleted.`<br>**Role** Caption<br>tick **Bold**<br>tick **Wrap** |
+| 7 | Horizontal Box | `Rows` | `Buttons` | Nothing |
+| 8 | WBP_Button | `Buttons` | `Yes` ★ | **Padding** Right 20<br>**Size** Fill<br>**Label** `Start over` |
+| 9 | WBP_Button | `Buttons` | `No` ★ | **Size** Fill<br>**Label** `Keep my run` |
+
+The safe answer is on the right and has the amber ring when the box opens, so pressing Enter twice by accident never deletes a run.
+
+## Part 3: `WBP_TitleMenu`
+
+| # | Drag this | Onto | Name it | Then set |
+| --- | --- | --- | --- | --- |
+| 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
+| 2 | Image | `Root` | `Shade` | **Anchors** down the left side<br>**Position** X 0<br>**Offset** Top 0, Bottom 0<br>**Size** X 820<br>flat color `#0d0e10`, **A** 0.82 |
+| 3 | Size Box | `Root` | `MenuWidth` | **Anchors** center left<br>**Alignment** X 0, Y 0.5<br>**Position** X 120, Y 0<br>tick **Size To Content**<br>tick **Width Override**, 600 |
+| 4 | Vertical Box | `MenuWidth` | `Menu` | Nothing |
+| 5 | WBP_Text | `Menu` | `Name1` | **Line** `FELONIOUS`<br>**Big** 96<br>tick **Bold** |
+| 6 | WBP_Text | `Menu` | `Name2` | **Line** `ACTIVITY`<br>**Big** 96<br>tick **Bold** |
+| 7 | WBP_Text | `Menu` | `Tagline` | **Padding** Top 8, Bottom 40<br>**Line** `Suspected of everything. Convicted of nothing.`<br>**Color** Quiet<br>tick **Slanted**<br>tick **Wrap** |
+| 8 | WBP_Button | `Menu` | `Continue` ★ | **Padding** Bottom 16<br>**Label** `Continue`<br>**Sub Label** `Day 4 · $161 in the jar` |
+| 9 | WBP_Button | `Menu` | `NewRun` ★ | **Padding** Bottom 16<br>**Label** `New run` |
+| 10 | WBP_Button | `Menu` | `Settings` ★<br>*works from week 23* | **Padding** Bottom 16<br>**Label** `Settings`<br>**Visibility** Collapsed |
+| 11 | WBP_Button | `Menu` | `Quit` ★ | **Label** `Quit` |
+| 12 | WBP_Text | `Root` | `BuildNumber` ★ | **Anchors** bottom right<br>**Alignment** X 1, Y 1<br>**Position** X -40, Y -32<br>tick **Size To Content**<br>**Line** `0.1.0 prototype`<br>**Role** Small<br>**Color** Quiet |
+| 13 | WBP_Confirm | `Root` | `Confirm` ★ | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>**ZOrder** 10<br>**Visibility** Collapsed |
+
+`Shade` holds on to the whole left side: click **Anchors**, then the tall mark at the left. `Confirm` is last and has **ZOrder** 10, so it covers everything when it shows. To see it in the Designer, set its **Visibility** to **Visible**, then back to **Collapsed**.
+
+`Settings` stays Collapsed until [week 23](settings.md).
+
+**Compile**, **Save**.
+
+## Part 4: The room behind it
+
+`L_Title` needs something to look at. Claude makes the level. You give it a view:
+
+1. **File → Open Level**, `L_Title`. If it's empty, ask Claude to load `L_Studio`'s room into it.
+2. Click **Window → Place Actors**, search `Camera`, and drag a **Camera Actor** into the level.
+3. Fly to the doorway, looking in. Right-click the camera in the **Outliner** → **Snap Object to View**.
+4. In the camera's Details, under **Auto Player Activation**, set **Auto Activate for Player** to **Player 0**.
+5. Keep the interesting things on the right: the dark panel covers the left 820 pixels.
+6. **Ctrl+S**.
+
+## Look at it alone
+
+[`L_ScreenTest`](widget-editor-basics.md#seeing-it-in-the-game-a-test-level), **Class** `WBP_TitleMenu`.
+
+## Pictures, if you like
+
+With [the icons](../../ui/icons.md#import-them) imported: an **Image** with `T_Icon_Alert`, 24 by 24, fits in front of `Question`.
+
+## If it doesn't work
+
+| You see | Try |
+| --- | --- |
+| The menu is at the top, or half off the screen | `MenuWidth`: **Anchors** center left, **Alignment** X 0, Y 0.5 |
+| You see the menu over black | The camera isn't used. Check **Auto Activate for Player**, and that the level is lit |
+| Clicks go through the question box | It must be the last piece and fill the screen. `Dim` in `WBP_Confirm` should be **Visible**, not Not Hit-Testable |
+| Continue shows on a first launch | Claude's code hides it. Tell Claude there's a save where there shouldn't be |
+
+**Done when** [the week's list](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) passes.

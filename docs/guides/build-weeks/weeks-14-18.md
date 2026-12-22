@@ -66,7 +66,7 @@ The plugin's README has a stand-in test that plays a whole week of orders, knock
 
 ### Part 4: Your parts of the phone
 
-The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) has the picture, and the rules: the phone shows what the server sent and asks for changes, and never decides anything itself.
+[The phone's page](../demo-screens/phone.md) has every piece to place; read its part 1 before you paste the prompt above. The [screen design](../../ui/README.md#2-the-phone-home-page-and-an-order-text) has the picture, and the rules: the phone shows what the server sent and asks for changes, and never decides anything itself.
 
 1. **The buzz.** In `BP_Phone`, bind the game state's Economy **On Economy Event** on BeginPlay (every PC, no Switch: a buzz is only a look). When **Type** is **Order Texted**, play a short **Timeline** that wiggles the phone's mesh a few degrees around Z and back, twice, and light its `Graybox_Screen` slot with an emissive material for a few seconds. Sounds come in week 22.
 2. **The pages.** Lay out `WBP_PhoneHome` (the time and day at the top, from the Game Clock, the newest text, and the Texts app with an unread badge), `WBP_PhoneThread` (a **Scroll Box** of `WBP_PhoneBubble`s, one per text) and the order card at the bottom of a thread. Price comes in week 17.
@@ -202,8 +202,8 @@ All of these numbers are in `DT_Customers`. The prices you can set run from $4 t
 
    > Build week 17 of docs/guides/build-weeks. Remove the meet-in-the-middle stand-in from weeks 15 and 16. Add Request Set Price and Request Answer Haggle. Add the price step to DT_GameRules (25 cents) with check-data.py in the same commit. Following docs/ui/README.md screens 3 and 6, make an empty WBP_PhonePrice for the phone's switcher and an empty WBP_DoorChoices, shown on the player's screen while the order at the door is Haggling and removed when it changes, with the cursor shown and looking turned off while it's up. Tell me what to lay out and wire.
 
-2. **`WBP_PhonePrice`**, from the [screen design](../../ui/README.md#3-the-phone-your-price): the big number you're about to set, and under it **Now**, the price the server has (**Price Per Gram USD** in the view). A **Slider** from the $4 to the $30 limit in `DT_GameRules`, in 25-cent steps, with **−** and **+** buttons. Beside it what each bag costs at the slider's price, from Economy's **Bag Price USD** (it rounds to whole dollars, as cash does, and changes nothing, so it's safe to call on any PC): *Gram $10 · Eighth $35 · Quarter $70*. And the street price from `DT_PackageSizes` as a hint. Moving the slider changes only the widget; **Set price** sends one **Request Set Price**, and **Now** changes when the server's view comes back. Add a Price app to `WBP_PhoneHome` that opens it.
-3. **`WBP_DoorChoices`:** a dark panel with the offer line and two buttons, **Hold your price** and **Meet in the middle** (keys 1 and 2), each calling **Request Answer Haggle**. Their labels say what happens without pronouns, so the same widget works for every customer. The visitor's `Haggle` line arrives as a caption, which already says the offer.
+2. **`WBP_PhonePrice`**, from the [screen design](../../ui/README.md#3-the-phone-your-price), piece by piece with [its own page](../demo-screens/price.md): the big number you're about to set, and under it **Now**, the price the server has (**Price Per Gram USD** in the view). A **Slider** from the $4 to the $30 limit in `DT_GameRules`, in 25-cent steps, with **−** and **+** buttons. Beside it what each bag costs at the slider's price, from Economy's **Bag Price USD** (it rounds to whole dollars, as cash does, and changes nothing, so it's safe to call on any PC): *Gram $10 · Eighth $35 · Quarter $70*. And the street price from `DT_PackageSizes` as a hint. Moving the slider changes only the widget; **Set price** sends one **Request Set Price**, and **Now** changes when the server's view comes back. Add a Price app to `WBP_PhoneHome` that opens it.
+3. **`WBP_DoorChoices`** ([piece by piece](../demo-screens/door.md)): a dark panel with the offer line and two buttons, **Hold your price** and **Meet in the middle** (keys 1 and 2), each calling **Request Answer Haggle**. Their labels say what happens without pronouns, so the same widget works for every customer. The visitor's `Haggle` line arrives as a caption, which already says the offer.
 
 ### Part 2: Test with Kai's eighth
 
@@ -269,7 +269,7 @@ The jar shows roughly how much there is. Holding E on it counts it exactly, as a
    > Build week 18, part 2. Add the story scenes' row struct for Data/Story/DT_StoryScenes.csv if it isn't there yet, and a server-only Tell Player node that shows a caption on one player's screen only. Add a Narrator line to DT_Barks through Tools/story.py for counting the jar, with {Cash} filled from the economy view, rather than a sentence typed into a Blueprint. Make an empty WBP_NoteView that shows one Note-channel line, filled by the token helper, and a BP_Note holdable item whose E opens it on the holder's screen. Tell me what's left for me.
 
 2. **The jar's prompt.** Add **BPI_Usable** to `BP_CashJar`. **Get Use Prompt:** **Verb** `Count`, **Action** `HoldInteract`. **On Used**, on `HoldInteract`: **Tell Player** the **User** the counting line.
-3. **`WBP_NoteView`:** a full-screen **Image** for the paper and a **Text** on top in big type. E or Esc puts it back.
+3. **`WBP_NoteView`** ([piece by piece](../demo-screens/note.md)): a full-screen **Image** for the paper and a **Text** on top in big type. E or Esc puts it back.
 4. Import `DT_StoryScenes` with the row type Claude names, if it isn't in yet. Place a `BP_Note` on the fridge showing the `Pruitt_Welcome` scene.
 
 ### Part 3: Test it
