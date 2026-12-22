@@ -329,4 +329,17 @@ When the phone and the door show lines, they use **Memory Line** when it isn't N
 
 ## What hasn't been tested in Unreal yet
 
-Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The economy's Unreal files (the regulars' additions included), the case file's and the hallway's data rows have been type-checked against stand-in Unreal headers, which catches typing mistakes but not wrong Unreal names. The plant and selling models those parts call are fully tested. The genetics row type has been type-checked against stand-in Unreal headers too.
+Everything Unreal-specific: building the plugin, the data table import, the components in the editor and in play, and replication to a second player. The models those parts call are fully tested.
+
+The Unreal-facing files are checked on every push without Unreal:
+
+```bash
+python3 Tools/check-unreal.py
+```
+
+It applies Unreal's rules for its own types, and compiles every file of the plugin against stand-in headers with the compiler version Unreal 5.9 uses. That catches most typing mistakes, missing includes, clashing names and wrong print codes. [What it can't see](../../Tools/unreal-stubs/README.md#what-it-cant-see) lists what is left for the first real build.
+
+Two things to know when adding to the plugin:
+
+- **Match a table's names with `FindModelName`** (`Public/Core/ModelNames.h`), not as text. Unreal's names ignore capitals, and a packaged game may give a name back in other capitals than the editor does.
+- **The models are for this plugin only.** Their functions aren't marked `FELONIOUSSIM_API`, so calling one straight from the game's own module stops the build with *undefined symbol*. Go through a component, or add the mark to that function.

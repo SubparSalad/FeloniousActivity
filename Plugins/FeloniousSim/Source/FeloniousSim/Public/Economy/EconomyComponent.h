@@ -70,7 +70,7 @@ public:
 	 * sizes, grades and trust rows of this version on top of the Game Rules row (rent stays
 	 * the preset's). Set 3 with VersionOne to meet regulars who remember. 0 uses the preset's own.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Debug", meta = (ClampMin = 0))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Debug", meta = (ClampMin = "0"))
 	int32 PlayAsDemoVersion = 0;
 
 	/** Starts the random stream (who texts when, who walks). The same seed plays the same week. 0 picks a new one each run. */

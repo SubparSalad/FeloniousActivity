@@ -6,6 +6,7 @@
 
 #include "Saving/PlayerSaveSections.h"
 
+#include "RowNames.h"
 #include "Saving/SaveSections.h"
 
 #include <algorithm>
@@ -89,7 +90,7 @@ namespace SaveSim
 		{
 			for (std::size_t Index = 0; Index < CountedSources(Data); ++Index)
 			{
-				if (Data.Sources[Index].Name == Name)
+				if (SameRowName(Data.Sources[Index].Name, Name))
 				{
 					return static_cast<int>(Index);
 				}
