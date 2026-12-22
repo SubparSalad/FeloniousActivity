@@ -586,6 +586,14 @@ design = ["docs/research/age-ratings-and-stores.md"]
 unreal = []
 
 [[system]]
+name = "Money and the business steps"
+about = "What launching costs, when each payment falls, where money could come from, and a checklist in order."
+stage = "4"
+design = ["docs/business/budget-and-timeline.md", "docs/business/checklist.md"]
+unreal = []
+next = "Part 1 of the checklist is free and can be done now"
+
+[[system]]
 name = "Other languages"
 about = "Every line is stored so it can be translated later."
 stage = "4"
