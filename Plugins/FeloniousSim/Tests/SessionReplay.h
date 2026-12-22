@@ -454,9 +454,17 @@ namespace SessionReplay
 				return false;
 			}
 			R.Problems.insert(R.Problems.end(), Notes.begin(), Notes.end());
-			if (const SaveSim::FSection* Supplies = Find(SaveSim::Section::Supplies))
+			// The replay runs the jar up to every line, so the two clocks have to belong together.
+			if (R.bSelling && std::abs(R.Economy.Minute - First.GameMinute) > SessionSim::MostGameMinutes)
 			{
-				SaveSim::ReadSupplies(*Supplies, R.Supplies, Why);
+				R.Problems.push_back("the clock in the log's first line is years away from the clock of the cash jar it starts with, so one of them is damaged");
+				return false;
+			}
+			const SaveSim::FSection* Supplies = Find(SaveSim::Section::Supplies);
+			if (Supplies && !SaveSim::ReadSupplies(*Supplies, R.Supplies, Why))
+			{
+				R.Problems.push_back(Why);
+				return false;
 			}
 			for (const auto& [Id, Section] : Start)
 			{

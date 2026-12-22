@@ -962,7 +962,7 @@ SIM_TEST("100 in-game days of every strain under every rules row run in well und
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
 	std::printf("    %d plant-days in %.3f s\n", PlantDays, Seconds);
-	EXPECT_LT(Seconds, 1.0, "seconds for all the 100-day runs");
+	EXPECT_SECONDS(Seconds, 1.0, "seconds for all the 100-day runs");
 }
 
 SIM_TEST("empty or nonsense data can't crash the model or produce broken numbers")

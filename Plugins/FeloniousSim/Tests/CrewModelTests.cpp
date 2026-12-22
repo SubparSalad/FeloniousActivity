@@ -1879,5 +1879,5 @@ SIM_TEST("five years of a full crew take well under a second, and nobody's numbe
 		Run.Signals.clear();
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Began).count();
-	EXPECT_LT(Seconds, 1.0, "five years, in seconds");
+	EXPECT_SECONDS(Seconds, 1.0, "five years, in seconds");
 }

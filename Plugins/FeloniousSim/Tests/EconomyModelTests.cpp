@@ -1380,7 +1380,7 @@ SIM_TEST("100 first weeks of selling run in well under a second, money stays in 
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
 	std::printf("    100 weeks in %.3f s\n", Seconds);
-	EXPECT_LT(Seconds, 1.0, "seconds for 100 weeks");
+	EXPECT_SECONDS(Seconds, 1.0, "seconds for 100 weeks");
 }
 
 SIM_TEST("empty or nonsense data can't crash the model, and the setup check names the mistakes")
