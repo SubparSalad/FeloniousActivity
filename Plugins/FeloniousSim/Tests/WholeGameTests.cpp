@@ -702,6 +702,16 @@ namespace
 			{
 				StashSim::Build(Stash, Tables.Stash, Work, Economy.Minute);
 			}
+			else if (StashSim::FreshLook(Stash, Tables.Stash, Economy.Minute) > 0.f && Dice.OneIn(4))
+			{
+				Items["Stash_Floorboard"] = 1.0; // the same stash goes in and comes back
+				const float Before = StashSim::SpotOf(Stash, Tables.Stash, Economy.Minute).Concealment;
+				if (Craft("Age_FloorStash", Work) && StashSim::Age(Stash, Tables.Stash, Work, Economy.Minute) == StashSim::EResult::Done)
+				{
+					Expect(StashSim::SpotOf(Stash, Tables.Stash, Economy.Minute).Concealment >= Before, "taking the new look off never makes a stash easier to find");
+					++Did["took the new look off the stash"];
+				}
+			}
 			int Id = 0;
 			if (!Bags.empty() && Dice.OneIn(3) && StashSim::PutBag(Stash, Tables.Stash, Bags.back().Bag, Id) == StashSim::EResult::Done)
 			{
@@ -726,7 +736,7 @@ namespace
 			if (Dice.OneIn(60))
 			{
 				// Police, or anyone else who goes through the room.
-				const auto Found = StashSim::Search(Stash, Tables.Stash, HandDice);
+				const auto Found = StashSim::Search(Stash, Tables.Stash, Economy.Minute, HandDice);
 				if (Found.bFound)
 				{
 					CashOut += Found.Cash;
@@ -875,7 +885,7 @@ namespace
 			Expect(Ids.size() == Stash.Bags.size() && Ids.size() == HiddenDryGrams.size(), "every bag in the stash has a number of its own" + When);
 			if (Stash.bBuilt)
 			{
-				Expect(StashSim::UsedLiters(Stash, Tables.Stash) <= StashSim::SpotOf(Stash, Tables.Stash).SizeLiters + 0.001f, "the stash holds what it can hold" + When);
+				Expect(StashSim::UsedLiters(Stash, Tables.Stash) <= StashSim::SpotOf(Stash, Tables.Stash, Economy.Minute).SizeLiters + 0.001f, "the stash holds what it can hold" + When);
 			}
 			for (const auto& [Item, Count] : Items)
 			{
@@ -1157,6 +1167,7 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 		Happened(2, "hid a bag");
 		Happened(2, "moved cash");
 		Happened(2, "lost the stash");
+		Happened(2, "took the new look off the stash");
 		Happened(3, "banded a brick");
 		Happened(3, "moved a brick");
 		Happened(4, "seeded a plant");

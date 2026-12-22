@@ -206,6 +206,8 @@ SIM_TEST("save fixtures: the save in LaterVersion1 loads with every value it was
 	Take("Player", Section::Player, "Player1", FPlayerSave(), [&Skills](const FSection& In, FPlayerSave& Out, std::string& Problem) { return ReadPlayer(In, Skills, Out, Problem); });
 	Take("Gear", Section::Gear, DemoHomeSaveKey, FHomeGearSave(), &ReadHomeGear);
 	Take("Stash", Section::Stash, FloorStashSaveKey, FStashSave(), &ReadStash);
+	const std::vector<std::string>& Stash = Got["Stash"];
+	EXPECT_TRUE(!Stash.empty() && std::none_of(Stash.begin(), Stash.end(), [](const std::string& Words) { return Words.starts_with("Stash.Aged"); }), "that stash was saved before one could be aged, so nobody has aged it");
 	Take("Bank", Section::Bank, "Player1", LaunderingSim::FMoney(), [&Fronts](const FSection& In, LaunderingSim::FMoney& Out, std::string& Problem)
 	{
 		return ReadBank(In, Fronts, Out, Problem);
