@@ -1139,6 +1139,7 @@ TABLES = {
         "BailWeekDays": ("int", 1, 31),
         "AppointmentsPerDay": ("int", 1, 6),
         "FirstDayAppointments": ("int", 0, 6),
+        "GuessAppointments": ("int", 0, 6),
         "SmallEventsPerWeek": ("int", 0, 6),
         "OddJobPayUSD": MONEY,
         "BailPerPriorPercent": ("num", 0, 1000),

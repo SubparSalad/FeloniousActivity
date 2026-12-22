@@ -2210,6 +2210,10 @@ struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 FirstDayAppointments = 1;
 
+	/** More on that first day, for guessing right in the cell what gave you away. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 GuessAppointments = 1;
+
 	/** Small events picked at random for a week on bail (the rows of DT_CustodyEvents with a Weight). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 SmallEventsPerWeek = 2;
