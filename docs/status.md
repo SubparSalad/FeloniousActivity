@@ -184,6 +184,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 - [The one-room demo's story](story/demo-story.md#decisions-for-the-director)
   - The fronted ounce
   - Is the ending too long?
+  - The third ending
   - Tobes
 
 ### Before stage 3

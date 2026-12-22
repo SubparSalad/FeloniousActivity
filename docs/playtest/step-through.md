@@ -8,7 +8,7 @@ Use the report to see **that** day 2 was slow, and this to see **why**.
 
 ## On your phone, from the browser version
 
-The [browser prototype](../../Tools/prototype/README.md) keeps a log of every run you play in it, on that phone. You can step through one right there.
+The [browser prototype](../../Tools/prototype/README.md) keeps a log of every run you play in it, on that phone. You can step through one right there. On an iPhone, do it before you close the browser: it forgets your runs then.
 
 1. While you play, tap the pause button in the top right corner. Or stay on the title screen, where **New run** is.
 2. Tap **Playtest report**.

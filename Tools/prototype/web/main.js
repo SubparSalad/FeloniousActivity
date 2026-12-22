@@ -288,7 +288,6 @@ const game = {
 };
 
 function start(begin, then) {
-  sound.unlock();
   fade(() => {
     captions.clear();
     under = [];
@@ -486,19 +485,18 @@ function beat() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (room) room.stopRunning();
-    sound.hush(true);
+    sound.stop();
     if (view.phase === 'awake' && !(screens[open] && screens[open].pauses) && open !== 'trim' && open !== 'naming') game.open('pause');
   } else {
     lastTick = performance.now();
-    sound.hush(false);
   }
 });
 
 let lastInput = 'touch';
-document.addEventListener('pointerdown', () => { lastInput = 'touch'; sound.unlock(); }, true);
+sound.wakeOn(document);
+document.addEventListener('pointerdown', () => { lastInput = 'touch'; }, true);
 document.addEventListener('keydown', (event) => {
   lastInput = 'keyboard';
-  sound.unlock();
   if (event.key !== 'Escape') return;
   if (['pause', 'settings', 'playtest', 'sliders'].includes(open)) game.back();
   else if (screens[open] && screens[open].region === 'room') game.close();
