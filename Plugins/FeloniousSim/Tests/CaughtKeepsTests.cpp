@@ -295,6 +295,36 @@ SIM_TEST("The regulars who leave are the ones who trust you least, and Mitch is 
 	EXPECT_TRUE(Left < Had && Lonely.Texting() == Left, "nobody comes back");
 }
 
+SIM_TEST("A regular who already buys from a rival crew isn't scared off a second time")
+{
+	FPlayer Player;
+	const int Undercover = Trade().CustomerIndex("Undercover");
+	double Trust = 60.0;
+	std::vector<int> Named;
+	for (size_t Index = 0; Index < Player.Economy.Regulars.size(); ++Index)
+	{
+		Player.Economy.Regulars[Index].Trust = Trust--;
+		if (static_cast<int>(Index) != Undercover)
+		{
+			Named.push_back(static_cast<int>(Index));
+		}
+	}
+	const std::vector<int> Away = { Named.front(), Named.back() }; // one who trusts you a lot, and the first who'd leave
+	for (const int Customer : Away)
+	{
+		EXPECT_TRUE(EconomySim::SetElsewhere(Player.Economy, Trade().Setup, Customer, true), "the crew has them");
+	}
+	const int Yours = static_cast<int>(Named.size() - Away.size());
+	const FLost Lost = TakeFor(Player.Has(), Custody2().Data, Carryover(), ECaught::None, ECaught::Jail, Player.Heard);
+	EXPECT_TRUE(Lost.Regulars == Yours - static_cast<int>(std::llround(Yours * 0.5)), "half of the ones who still text you");
+	for (const int Customer : Away)
+	{
+		const EconomySim::FRegular& Regular = Player.Economy.Regulars[static_cast<size_t>(Customer)];
+		EXPECT_TRUE(Regular.bElsewhere && Regular.WellDay == 0 && Regular.Trust == 60.0 - Customer, "nothing changes for somebody who had already gone");
+		EXPECT_TRUE(std::none_of(Player.Heard.Economy.begin(), Player.Heard.Economy.end(), [Customer](const EconomySim::FEvent& Event) { return Event.Customer == Customer; }), "and they don't say goodbye");
+	}
+}
+
 SIM_TEST("An arrest and then a stay take what the table says, and never the same thing twice")
 {
 	FPlayer Player;
