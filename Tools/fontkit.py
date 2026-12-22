@@ -83,7 +83,11 @@ def read_ranges(text):
 
 def load():
     """Each font's letters from letters.json, and what's wrong with the list, if anything."""
-    listed = json.loads(LETTERS.read_text(encoding="utf-8"))
+    try:
+        listed = json.loads(LETTERS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}, ["SourceArt/UI/Fonts/letters.json, the list of letters each font has, is missing or damaged. Ask Claude to run: "
+                    "python3 Tools/fontkit.py"]
     files = {path.name: fingerprint(path) for path in FONTS.glob("*.ttf")}
     wrong = [f"SourceArt/UI/Fonts/{name}: letters.json was made from another version of it, or doesn't have it. Ask Claude to run: "
              "python3 Tools/fontkit.py" for name in sorted(files) if listed.get(name, {}).get("sha256") != files[name]]
@@ -97,7 +101,11 @@ def main():
     parser.add_argument("letters", nargs="*", help="say which of these letters each font is missing. Without any, write letters.json again")
     options = parser.parse_args()
     if options.letters:
-        for name, letters in load()[0].items():
+        fonts, wrong = load()
+        if not fonts:
+            print("\n".join(wrong))
+            return 1
+        for name, letters in fonts.items():
             missing = "".join(dict.fromkeys(letter for letter in "".join(options.letters) if ord(letter) not in letters))
             print(f"  {name}: {'has them all' if not missing else 'is missing ' + ' '.join(missing)}")
         return 0

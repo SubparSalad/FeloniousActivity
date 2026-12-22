@@ -123,7 +123,7 @@ namespace SaveSim
 	{
 		None,
 		NewerVersion,  // a newer version of the game made the save
-		CantRead,      // a save file is there but can't be read right now
+		CantRead,      // a save file is there but can't be read, or deleted for a new run, right now
 		Damaged,       // the files are damaged, with no good copy among them
 		CantWrite,     // the last change isn't on the disk: it's full, or the folder can't be written
 		OpenElsewhere, // another copy of the game has opened the save since
@@ -172,8 +172,9 @@ namespace SaveSim
 		// copy then stops saving, so it can't write its older state over the other copy's.
 		bool OpenedElsewhere() const { return bOpenedElsewhere; }
 
-		// What the player should be told now. It clears by itself: a change that couldn't be
-		// written is tried again with the next one, and once that works nothing is wrong.
+		// What the player should be told now. CantWrite clears by itself: a change that couldn't be
+		// written is tried again with the next one, and once that works nothing is wrong. The others
+		// stay until DeleteSave works or the game starts again.
 		ESaveProblem Problem() const;
 
 		// A section, or nullptr if the save has none.

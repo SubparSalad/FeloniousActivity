@@ -27,9 +27,9 @@ It goes wrong in three ways, and all three look perfect in English:
 
 | Question | Answer |
 | --- | --- |
-| Is any player text stored as a String? | No. Of the 75 row types, only notes, voice directions, color codes, phone numbers and names for the code are Strings. Tables with no row type yet have a list in `Tools/check-text.py` of the columns a player will read, and a new column with words in it has to go on one list or the other |
+| Is any player text stored as a String? | No. Of the 79 row types, only notes, voice directions, color codes, phone numbers and names for the code are Strings. Tables with no row type yet have a list in `Tools/check-text.py` of the columns a player will read, and a new column with words in it has to go on one list or the other |
 | Does any line hold a character that breaks Unreal's fill-in step? | No backticks, no stray `{` or `}`, and no `|` after a `{Token}` |
-| Do our `{Tokens}` match Unreal's own format? | Yes, exactly. **Format Text** uses the same braces |
+| Do our `{Tokens}` match Unreal's own format? | Yes, exactly. **Format Text** uses the same braces. A misspelled token, or a plural that is never closed, is found on every push |
 | Is any sentence built in C++ code? | No. The plugin sends names of lines, never words. One thing did slip past: when a save had a problem, the C++ handed the screen a finished English sentence. It now gives the name of a row, such as `Save_Damaged` |
 | Do the guides glue any words together? | Not any more. A bag's size and weight, `5 / 24` and `+$101` were put together in the widget, so French couldn't move the sign. Each is a small line of its own in `DT_ScreenText` now |
 | Can the fonts draw every letter? | Yes, and [most other alphabets too](#letters-the-fonts-dont-have) |
@@ -119,7 +119,7 @@ Games are often tested in a language that doesn't exist: every sentence gets acc
 - **A missing `]`** means the end is cut off.
 - **Two pairs of brackets in one sentence** show a sentence put together from pieces.
 
-**How it was done.** The [demo screen guides](guides/demo-screens/README.md) give every size and gap, so a script reads their tables, draws all 12 screens as a web page with the game's own fonts and words, and has a browser measure where each word ends up. That's 29 views, at the normal and the largest text, on a 1920 × 1080 screen and at a Steam Deck's shape.
+**How it was done.** The [demo screen guides](guides/demo-screens/README.md) give every size and gap, so a script reads their tables, draws all 12 screens as a web page with the game's own fonts and words, and has a browser measure where each word ends up. That's 30 views, at the normal and the largest text, on a 1920 × 1080 screen and at a Steam Deck's shape.
 
 **What broke: 50 things, all at the largest text size.** In English everything fitted.
 
@@ -213,27 +213,32 @@ Do it again in week 23, when the menus exist, and before each demo version goes 
 
 ### Week 23: play it stretched
 
-> Not tried in Unreal yet. The names of the buttons come from Epic's [Localization Dashboard page](https://dev.epicgames.com/documentation/en-us/unreal-engine/localization-tools-in-unreal-engine) where it gives them, and from memory where it doesn't. If one is called something else, tell Claude.
+> Not tried in Unreal yet. The names of the buttons come from Epic's [Localization Dashboard page](https://dev.epicgames.com/documentation/en-us/unreal-engine/localization-tools-in-unreal-engine) and two walkthroughs ([Georgy](https://docs.georgy.dev/ai-localization-automator/localization-setup), [Chris McCole](https://www.chrismccole.com/blog/localization-in-unreal-engine-ue4), written for older versions). If one is called something else, tell Claude.
 
 The made-up text can go into the real game, dressed up as German. **Time:** half an hour, and nothing of it stays.
 
 1. **Commit what you have first**, in VS Code's **Source Control**, so that cleaning up afterwards can't throw away anything real.
 2. Open the project with `bash Tools/open-editor.sh`. At the top, **Tools** → **Localization Dashboard**.
-3. On the left, click the target **Game**. Under **Gather Text**, tick **Gather from Packages** and **Gather from Text Files**.
+3. On the left, click the target **Game**. Tick **Gather from Packages** and open it with its small arrow. Next to **Include Path Wildcards**, click **+** and type `Content/*` in the new line. Leave **Gather from Text Files** off: every word a player reads is in a table or a widget, and Unreal calls both packages.
 4. Under **Cultures**, the native one should be **English**. Click **Add New Culture** and pick **German (de)**.
-5. In the toolbar of that part, click **Gather**. When it's done, the English row shows how many words it found: roughly what `python3 Tools/check-text.py --count` says for version one, or more.
-6. In the row for **German**, click **Export** and save the file as `German.po` in your home folder.
+5. In the toolbar of that part, click **Gather Text**. When it's done, the English row shows how many words it found. Write that number down. It should be more than the line *words in demo version one* that `python3 Tools/check-text.py --count` prints near its end, and most likely ten times as many: Unreal takes whole tables, with the lines of later versions in them. If it's less, or 0, stop and tell Claude.
+   - **If Gather shows a red cross:** people with the ready-built engine, which is the kind we use, report this since version 5.6, because a file called `Engine.manifest` is missing from it ([Epic's forum](https://forums.unrealengine.com/t/cannot-gather-text-using-ue-5-6/2546421)). In the target's settings, find **Target Dependencies**, untick everything under it, and click **Gather Text** again. That worked for two people there, on 5.6 and 5.7.1. Nobody mentions 5.9 or Linux, so if it doesn't help, give Claude the red lines from the log.
+6. In the row for **German**, click **Export Text** and save the file as `German.po` in your home folder.
 7. In a terminal, in the project's folder:
 
    ```
    python3 Tools/stretch-text.py ~/German.po
    ```
 
-   It says how many translations it filled in. Zero, or far fewer than step 5 found, means something is wrong: stop and tell Claude.
-8. Back in the German row, click **Import** and pick `German.po`. Then click **Compile**.
+   It says how many translations it filled in. A translation is a whole line, not a word, so expect about one for every ten words you wrote down in step 5. Zero, or fewer than one for every thirty, means something is wrong: stop and tell Claude.
+8. Back in the German row, click **Import Text** and pick `German.po`. Then click **Compile Text**.
 9. Next to Play, **⋮** → **Standalone Game**. Press **`**, type `-culture=de`, press **Enter**.
-10. Go through every screen, once with **Text size: Normal** and once with **Largest**. Write down what is plain English, has lost its last `]`, or lies on top of something else. A name you typed yourself stays as it is.
-11. **Clean up.** Close the editor. In **Source Control**, point at **Changes** and click the curved arrow, **Discard All Changes**. VS Code asks whether to delete the new files too: yes. Nothing from this test gets committed.
+10. Go through every screen, once with **Text size: Normal** and once with **Largest**. Write down what is plain English, has lost its last `]`, or lies on top of something else. These four are right as they are, so leave them off your list:
+    - times such as `20:00`, because Germany has a 24-hour clock
+    - money such as `160 $`, with the sign behind it
+    - weights such as `7 g`, and other lone numbers and signs
+    - a name you typed yourself, and the names of people
+11. **Clean up.** Close the editor. In the terminal, `rm ~/German.po`. In **Source Control**, point at **Changes** and click the curved arrow, **Discard All Changes**. VS Code asks whether to delete the new files too: yes. Nothing from this test gets committed.
 
 If a new line can't be found by the test because Unreal never gathered it, `keys` from week 14 shows it too.
 
@@ -243,7 +248,7 @@ Not before version 6. The order that wastes least:
 
 1. **The Steam page first.** A few hundred words, and wishlists by country show which languages are worth more. Steam lists the store page's languages and the game's languages separately, so the page can go first. Say plainly on it that the game is in English.
 2. **Freeze the script.** Every line changed after this is paid for twice. Trim it first, too: version three's dialogue alone is more than half of the words, and nobody hears every line.
-3. **In Unreal:** **Tools → Localization Dashboard**. Under the **Game** target, tick to gather from text files and from packages, add a language, then **Gather Text**. **Export** gives a `.po` file, the format every translator works with. **Import** brings it back, and **Compile** makes it playable.
+3. **In Unreal:** **Tools → Localization Dashboard**. Under the **Game** target, tick to gather from text files and from packages, add a language, then **Gather Text**. **Export Text** gives a `.po` file, the format every translator works with. **Import Text** brings it back, and **Compile Text** makes it playable.
 4. **Send notes with it:** the Note column, the cast's voices from `DT_Characters`, and the [content rules](content-rules.md), which hold in every language. Get the store and legal text read by a second person.
 5. **Fonts.** Inter covers languages written in Latin, Greek and Cyrillic letters. Chinese, Japanese and Korean need a second font, added in the font asset with **Add Sub-Font Family** and a **Character Range**. Noto Sans CJK has the same free license as Inter, but the files are large. One **WBP_Text** widget means one place to change.
 6. **Check in the game**, in **Standalone Game** with `-culture=fr`. Epic warns that the editor's own preview misses things.

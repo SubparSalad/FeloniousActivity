@@ -14,7 +14,9 @@ What it checks:
   2. No text a player reads holds a character that breaks Unreal's fill-in step
      (FText::Format): a backtick, a { or } that isn't around a token's name, or a |
      straight after a {Token} that isn't one of Unreal's own forms such as
-     {DaysSurvived}|plural(one=day,other=days). A plural always has an "other".
+     {DaysSurvived}|plural(one=day,other=days). A plural is closed, has only forms Unreal
+     knows, and always has an "other". Every {Token} is one the game fills in: in the
+     dialogue Tools/story.py checks that, and everywhere else this does (SCREEN_TOKENS).
   3. Each character's lines agree on whether "a quarter" gets a capital at the
      start of a sentence, by the capital letter rule in docs/translation.md. Kai
      writes in small letters and everyone else doesn't.
@@ -33,6 +35,7 @@ Only the Python standard library is used.
 
 import argparse
 import csv
+import difflib
 import importlib
 import re
 import sys
@@ -87,6 +90,7 @@ NO_STRUCT_YET = {
     "Fronts/DT_FrontVisitRules.csv": {"OfficeName", "VisitorName"},
     "Fronts/DT_FrontWeeks.csv": {"HeardLine", "RoomLooks"},
     "Products/DT_LabHazards.csv": {"PlayerSees"},
+    "Products/DT_LabItems.csv": {"UnitName"},
     "Products/DT_LabRecipes.csv": {"Favor"},
     "Products/DT_LabSteps.csv": {"Cue"},
     "Products/DT_ProductAging.csv": {"BuyersSay"},
@@ -94,7 +98,7 @@ NO_STRUCT_YET = {
     "Products/DT_ProductEffects.csv": {"PlayerSees"},
     "Products/DT_ProductListing.csv": {"PlayerSees"},
     "Products/DT_ProductRivals.csv": {"PlayerSees", "YouCan"},
-    "Products/DT_Products.csv": {"Feeling", "Tell", "CostToRegulars"},
+    "Products/DT_Products.csv": {"UnitName", "Feeling", "Tell", "CostToRegulars"},
     "Radio/DT_RadioLines.csv": {"Line"},
     "Rivals/DT_RivalCrews.csv": {"BossName"},
     "Rivals/DT_RivalDeals.csv": {"Offer"},
@@ -105,13 +109,30 @@ NO_STRUCT_YET = {
     "World/DT_Signs.csv": {"SmallText"},
 }
 
+# The {Tokens} outside the dialogue, on top of the ones in Data/Story/Tokens.csv. Every token here needs code
+# that fills it in, so add one only together with that code.
+SCREEN_TOKENS = {
+    "Asleep", "Cash", "Contact", "Count", "Day", "DayName", "DaysLeft", "Grade", "GramPrice", "HeatLevel", "Minutes", "Money", "Most",
+    "Number", "Pays", "Players", "Reason", "Seconds", "Step",
+}
+
+# The game's fonts, by what's written with them.
+PRINT = ["Inter-Regular.ttf", "Inter-Bold.ttf", "Inter-Italic.ttf"]
+HANDWRITING = ["CaveatBrush-Regular.ttf"]
+TYPEWRITER = ["JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf"]
+
 STRUCT = re.compile(r"struct\s+(?:\w+_API\s+)?(F\w+)\s*:\s*public\s+FTableRowBase\s*\{(.*?)\n\};", re.S)
 FIELD = re.compile(r"^\s*(FText|FString)\s+(\w+)\s*(?:=[^;]*)?;", re.M)
 TOKEN = re.compile(r"\{\w+\}")
 AMOUNT_START = re.compile(r"(?:^|[.!?]\s+)\{Amount\}")    # {Amount} starting a sentence
 SMALL_START = re.compile(r"(?:^|[.!?]\s+)[a-z]")          # a sentence starting with a small letter
 BAD_PIPE = re.compile(r"\}\|(?!(?:plural|ordinal|gender|hpp)\()")
-PLURAL = re.compile(r"\}\|(?:plural|ordinal)\(([^)]*)\)")
+LOOSE_FORM = re.compile(r"(?<!\})\|\s*(plural|ordinal|gender|hpp)\s*\(")          # "{Day} |plural(": the space breaks it
+OPEN_FORM = re.compile(r"\}\|(plural|ordinal|gender|hpp)\([^()]*(?:\(|$)")         # no ) before the line ends or another ( opens
+PLURAL = re.compile(r"\}\|(?:plural|ordinal)\(([^()]*)\)")
+FORM = re.compile(r'(?:"[^"]*"|[^,"])+')                                            # one=day, or one="a day, at last"
+FORM_NAMES = ("zero", "one", "two", "few", "many", "other")
+SMALL_WORD = re.compile(r"(?!(?:true|false|none)$)[a-z][a-z'-]+")                   # "jar", but not a name for the code such as "Jar"
 
 problems = []
 
@@ -130,35 +151,69 @@ def check_text(where, text, fonts, letters):
     if BAD_PIPE.search(text):
         problems.append(f"{where}: has a | straight after a {{Token}}. Unreal reads that as a command, such as "
                         "{DaysSurvived}|plural(one=day,other=days).")
+    if LOOSE_FORM.search(text):
+        problems.append(f"{where}: |{LOOSE_FORM.search(text)[1]}( has to come straight after its {{Token}}, with no space, such as "
+                        "{DaysSurvived}|plural(one=day,other=days).")
+    if OPEN_FORM.search(text):
+        problems.append(f"{where}: |{OPEN_FORM.search(text)[1]}( is never closed. It ends with a ), such as "
+                        "{DaysSurvived}|plural(one=day,other=days).")
     if re.search(r"[{}]", TOKEN.sub("", text)):
         problems.append(f"{where}: has a {{ or }} that isn't around a token's name, such as {{Amount}}. Unreal can't fill it in.")
     for forms in PLURAL.findall(text):
         if not re.search(r"(?:^|,)\s*other\s*=", forms):
             problems.append(f"{where}: |plural({forms}) has no other=, the form for every number that has no form of its own.")
+        for form in FORM.findall(forms):
+            name = form.partition("=")[0].strip()
+            if "=" not in form or name not in FORM_NAMES:
+                problems.append(f"{where}: |plural({forms}) has \"{name}\" where the name of a form belongs. "
+                                f"The names are {', '.join(FORM_NAMES)}, each with a = after it.")
     for font in fonts:
+        if font not in letters:
+            continue                # main() says so once
         missing = "".join(dict.fromkeys(letter for letter in text + text.upper() if ord(letter) not in letters[font] and letter != "\n"))
         if missing:
             problems.append(f"{where}: {font} can't draw {' '.join(missing)}. Use another letter, or give the font one to fall back on "
                             "(docs/translation.md, Letters the fonts don't have).")
 
 
+def known_tokens():
+    """Every {Token} the game fills in."""
+    with (DATA / "Story/Tokens.csv").open(encoding="utf-8-sig", newline="") as f:
+        return SCREEN_TOKENS | {row["Token"] for row in csv.DictReader(f)}
+
+
+def check_tokens(where, text, known):
+    """Every {Token} is one the game fills in."""
+    for name in stretch_text.tokens(text):
+        if name not in known:
+            close = difflib.get_close_matches(name, known, 1)
+            problems.append(f"{where}: nothing fills in {{{name}}}, so a player would read it like that. "
+                            + (f"Did you mean {{{close[0]}}}? " if close else "")
+                            + "A new token goes on SCREEN_TOKENS in Tools/check-text.py, together with the code that fills it in.")
+
+
 def fonts_for(table, row):
     """The fonts a piece of text is drawn with. Every text can be drawn with Inter: it's also what the others fall back on."""
-    fonts = ["Inter-Regular.ttf", "Inter-Bold.ttf", "Inter-Italic.ttf"]
+    fonts = [*PRINT]
     if table.endswith("DT_PackageSizes.csv") or (row.get("Speaker"), row.get("Channel")) == ("Player", "Note"):
-        fonts.append("CaveatBrush-Regular.ttf")         # the bag's label, and what Ash writes
+        fonts += HANDWRITING         # the bag's label, and what Ash writes
     if row.get("Speaker") == "Pruitt" and row.get("Channel") in ("Text", "Note"):
-        fonts += ["JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf"]
+        fonts += TYPEWRITER
     return fonts
 
 
 def check_draft(english, letters):
     """The German machine draft. Gives how many of its lines are older than the English."""
     old = 0
-    for row in stretch_text.read_german():
+    try:
+        rows = stretch_text.read_german()
+    except stretch_text.DraftProblem as problem:
+        problems.append(str(problem))
+        return old
+    for row in rows:
         german = row[stretch_text.GERMAN_COLUMN]
-        where = f"{stretch_text.GERMAN.relative_to(ROOT).as_posix()}, {row['Row'] or row['English']}"
-        now, fonts = english.get((row["Table"], row["Row"], row["Column"]), (None, ["Inter-Regular.ttf"]))
+        where = f"{stretch_text.GERMAN_NAME}, {row['Row'] or row['English']}"
+        now, fonts = english.get((row["Table"], row["Row"], row["Column"]), (None, PRINT))
         if row["Table"] != stretch_text.TYPED and now != row["English"]:
             old += 1
         elif stretch_text.tokens(german) != stretch_text.tokens(row["English"]):
@@ -190,7 +245,8 @@ def check_columns(table, header, rows, shown):
         problems.append(f"Data/{table} has no column {column}. Take it off NO_STRUCT_YET in Tools/check-text.py.")
     known = player_columns(table, header, shown) | NOT_SHOWN
     for column in header:
-        words = next((row[column] for row in rows if " " in (row[column] or "").strip()), None)
+        cells = ((row[column] or "").strip() for row in rows)
+        words = next((cell for cell in cells if " " in cell or SMALL_WORD.fullmatch(cell)), None)
         if column not in known and words:
             problems.append(f"Data/{table}, {column}: holds words (\"{words[:40]}\"), and nothing says who reads them. If players do, make it "
                             "an FText in the table's row struct, or add it to NO_STRUCT_YET in Tools/check-text.py until there is one. "
@@ -216,6 +272,11 @@ def main():
 
     letters, wrong = fontkit.load()
     problems.extend(wrong)
+    for font in [*PRINT, *HANDWRITING, *TYPEWRITER] if letters else []:
+        if font not in letters:
+            problems.append(f"SourceArt/UI/Fonts/{font} is on the list of fonts in Tools/check-text.py, but not in letters.json. If the game "
+                            "now uses another font, put its name on that list and run: python3 Tools/fontkit.py")
+    tokens = known_tokens()
     words = defaultdict(lambda: defaultdict(int))
     cells, english = 0, {}
     styles = defaultdict(lambda: {True: [], False: []})
@@ -235,6 +296,8 @@ def main():
                     words[table][row.get("Version") or row.get("Release") or "any"] += len(text.split())
                     fonts = fonts_for(table, row)
                     check_text(f"Data/{table}, row {key}, {column}", text, fonts, letters)
+                    if not table.startswith("Story/"):
+                        check_tokens(f"Data/{table}, row {key}, {column}", text, tokens)
                     english[Path(table).stem, key, column] = text, fonts
                     if table.startswith("Story/") and column == "Line" and AMOUNT_START.search(text):
                         styles[row.get("Speaker")][takes_capital(text)].append(key)
@@ -252,6 +315,7 @@ def main():
         for table, by_version in sorted(words.items(), key=lambda item: -sum(item[1].values())):
             split = ", ".join(f"{'v' if v.isdigit() else ''}{v}: {n}" for v, n in sorted(by_version.items()))
             print(f"  {sum(by_version.values()):6,}  {table}  ({split})")
+        print(f"  {sum(by_version['1'] for by_version in words.values()):6,}  words in demo version one")
         print(f"  {sum(sum(v.values()) for v in words.values()):6,}  words in all, in {cells:,} cells")
 
     if problems:

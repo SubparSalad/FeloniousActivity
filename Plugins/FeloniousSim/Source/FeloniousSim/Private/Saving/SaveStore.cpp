@@ -891,7 +891,8 @@ namespace SaveSim
 		bNextIsNewest = false;
 		bNeedsCompact = true;
 		bCanWrite = bAllGone;
-		WhyNoWriting = bAllGone ? ESaveProblem::None : ESaveProblem::CantWrite;
+		// A full disk never stops a delete. Another program holding a file does.
+		WhyNoWriting = bAllGone ? ESaveProblem::None : ESaveProblem::CantRead;
 		if (bCanWrite)
 		{
 			TakeOwnership(); // the fresh save belongs to this copy

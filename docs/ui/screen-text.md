@@ -80,7 +80,7 @@ Every one of these boxes wraps, so a longer row never runs off the screen: it ta
 | `Hint` | 40 characters | One line, 736 pixels. The widest takes 690 |
 | Item line | 120 characters | Three lines of a caption. All the new ones take two |
 | `Tip` | 110 characters | Two lines |
-| `Save_` rows | 90 characters | Five lines on the title screen and the pause menu |
+| `Save_` rows | 90 characters | Five lines on the title screen and the pause menu, beside the buttons at the end of the day |
 | Other `Screen` rows | No limit | Their boxes wrap. The day and time on the phone still fit on one line |
 
 ## Putting it in Unreal

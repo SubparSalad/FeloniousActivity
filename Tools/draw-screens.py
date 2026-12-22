@@ -300,6 +300,8 @@ def read_table(path):
 def fill(text, values):
     """What Unreal's Format Text does with {Tokens} and their plural forms."""
     def one(token):
+        if token[1] not in values:
+            raise KeyError(f"{{{token[1]}}} is in \"{text}\", but screens() in Tools/draw-screens.py gives that line no such value")
         value = str(values[token[1]])
         if not token[2]:
             return value
@@ -476,13 +478,15 @@ def screens(drawer):
     dots = [widget("WBP_DayDot", {"Today": "" if day == 0 else None, "RentDay": "" if day == 6 else None,
                                   "Dollar": "$" if day == 6 else None}) for day in range(7)]
     summary = lambda name, bark: bark["Channel"] == "Summary" and "{" not in bark["Line"]
-    yield "end-of-the-day", widget("WBP_DaySummary", {
+    day = {
         "DayName": row("Clock_Day", DayName=wednesday, Day=28), "WeekDots": dots, "Saved": typed("✓ Saved"),
         "MoneyLine": line("Narrator_Summary_GoodDay_01"), "PlantLine": say.longest("DT_Barks", "Line", summary),
         "MoneyIn": {"ValueText": row("Summary_MoneyIn", Money=money(1161))},
         "MoneyOut": {"ValueText": row("Summary_MoneyOut", Money=money(160))}, "InTheJar": {"ValueText": money(1161)},
         "RentLine": row("Summary_RentDue", Rent=money(160), DaysLeft=6, RentDay=sunday),
-        "BagsSold": {"ValueText": row("Summary_BagsSold", Count=12, Weight=grams(80.5))}, "BudsLeft": {"ValueText": grams(16.2)}})
+        "BagsSold": {"ValueText": row("Summary_BagsSold", Count=12, Weight=grams(80.5))}, "BudsLeft": {"ValueText": grams(16.2)}}
+    yield "end-of-the-day", widget("WBP_DaySummary", day)
+    yield "end-of-the-day-save-trouble", widget("WBP_DaySummary", {**day, "Saved": trouble})
 
     values = {"Times": row("Settings_Times", Number=clock_number(say, "1.0")), "Degrees": row("Settings_Degrees", Number=110),
               "Percent": "100\u00a0%" if say.name == "german" else "100%"}
@@ -550,7 +554,11 @@ def main():
         print("The fonts aren't downloaded. Run: git lfs pull --include SourceArt/UI/Fonts")
         return 1
 
-    widgets, language = read_widgets(), Language(options.language)
+    try:
+        widgets, language = read_widgets(), Language(options.language)
+    except stretch_text.DraftProblem as problem:
+        print(problem)
+        return 1
     drawn = {f"{name}-{scale * 100:.0f}": page for scale in SIZES for name, page in screens(Drawer(widgets, language, scale))}
     for english in sorted(language.missing):
         print(f"  - Not in the German draft yet: {english}")

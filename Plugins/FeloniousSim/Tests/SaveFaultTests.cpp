@@ -237,7 +237,8 @@ SIM_TEST("the player is told what is wrong with the save, and no longer once it 
 	FSaveStore Store(Held, "Run");
 	Store.Load();
 	Held.Failing = { "delete " + Snapshot };
-	EXPECT_TRUE(!Store.DeleteSave() && Says(Store) == "Save_CantWrite", "a save that couldn't be deleted saves nothing more, and says so: " + Says(Store));
+	EXPECT_TRUE(!Store.DeleteSave() && Says(Store) == "Save_CantRead",
+		"a save that couldn't be deleted saves nothing more, and says another program has it, not that the disk is full: " + Says(Store));
 	Held.Failing.clear();
 	EXPECT_TRUE(Store.DeleteSave() && Says(Store).empty(), "until it can: " + Says(Store));
 

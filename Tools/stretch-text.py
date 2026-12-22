@@ -26,7 +26,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GERMAN = ROOT / "docs/translation/german-machine-draft.csv"
+GERMAN_NAME = "docs/translation/german-machine-draft.csv"
+GERMAN = ROOT / GERMAN_NAME
 GERMAN_COLUMN = "German_MachineDraft_NotForRelease"
 TYPED = "typed in the widget"      # the draft's Table for words that are in no table, such as a button's label
 
@@ -71,10 +72,22 @@ def tokens(text):
     return sorted(re.findall(r"\{(\w+)\}", text))
 
 
+class DraftProblem(Exception):
+    """What's wrong with the machine draft's file, in plain words."""
+
+
 def read_german():
-    """The machine draft's rows."""
-    with GERMAN.open(encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+    """The machine draft's rows. A program that saves a mark at the start of the file (Excel does) doesn't matter."""
+    if not GERMAN.is_file():
+        raise DraftProblem(f"{GERMAN_NAME} is missing. Bring it back with: git restore {GERMAN_NAME}")
+    with GERMAN.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        rows, header = list(reader), reader.fieldnames or []
+    missing = [column for column in ("Table", "Row", "Column", "English", GERMAN_COLUMN) if column not in header]
+    if missing:
+        raise DraftProblem(f"{GERMAN_NAME} has no column {missing[0]}. If a spreadsheet program saved it, save it again with commas between "
+                           "the columns.")
+    return rows
 
 
 # ---------------------------------------------------------------- the file Unreal exports
@@ -118,7 +131,11 @@ def main():
         return 1
     raw = options.po.read_bytes()
     code = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig" if raw[:3] == b"\xef\xbb\xbf" else "utf-8"
-    german = {row["English"]: row[GERMAN_COLUMN] for row in read_german()} if options.german else {}
+    try:
+        german = {row["English"]: row[GERMAN_COLUMN] for row in read_german()} if options.german else {}
+    except DraftProblem as problem:
+        print(problem)
+        return 1
     content, filled = fill_po(raw.decode(code), (lambda text: german.get(text, text)) if options.german else stretch)
     options.po.write_bytes(content.encode(code))
     print(f"Filled in {filled:,} translations in {options.po}. Import it in the Localization Dashboard, then Compile.")

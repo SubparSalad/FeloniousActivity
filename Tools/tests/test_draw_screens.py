@@ -4,6 +4,7 @@ its words. What fits is measured by running the tool itself.
 Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 """
 
+import html
 import importlib
 import re
 import sys
@@ -43,13 +44,22 @@ class TheGuides(unittest.TestCase):
 
 class TheScreens(unittest.TestCase):
     def test_english(self):
-        pages, _ = draw("english")
+        pages, language = draw("english")
         self.assertGreater(len(pages), 25)
-        self.assertIn("|Accept|", words(pages["phone-order"]))
-        self.assertIn("|A quarter · 7 g|", words(pages["phone-order"]))
-        self.assertIn("|Rent $160 is due in 6 days, on Sunday|", words(pages["end-of-the-day"]))
+        # The words come from the guide and the tables, so rewording one there never breaks this.
+        accept = next(piece.get("Label") for piece in WIDGETS["WBP_OrderCard"] if piece.name == "Accept")
+        self.assertIn(f"|{accept}|", words(pages["phone-order"]))
+        for page, row, values in (("phone-order", "Order_BagSize", {"Amount": draw_screens.capital(language.size("Quarter")),
+                                                                    "Weight": language.grams(7)}),
+                                  ("end-of-the-day", "Summary_RentDue", {"Rent": "$160", "DaysLeft": 6, "RentDay": "Sunday"})):
+            text = draw_screens.fill(language.rows["DT_ScreenText"][row]["Text"], values)
+            self.assertIn(f"|{html.escape(text)}|", words(pages[page]))
         for name, page in pages.items():
             self.assertNotRegex(words(page), r"\{\w+\}", f"{name} has a token nobody filled in")
+
+    def test_a_token_the_screen_does_not_fill_in(self):
+        with self.assertRaisesRegex(KeyError, "Dya.*Day .Dya. of the run"):
+            draw_screens.fill("Day {Dya} of the run", {"Day": 3})
 
     def test_stretched_leaves_no_english_behind(self):
         pages, _ = draw("stretched", 1.6)

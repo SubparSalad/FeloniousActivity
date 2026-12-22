@@ -91,11 +91,12 @@ Clock_Day,1,Screen,{DayName} · Day {Day},The status bar of the phone uses the s
 Clock_DayTime,1,Screen,{DayName} · Day {Day} · {Time},The pause menu.
 Title_Continue,1,Screen,Day {Day} · {Cash} in the jar,Under the button Continue: where the saved run stands.
 Title_StartOver,1,Screen,Start over? Your run on day {Day} will be deleted.,The question when a new run would replace a saved one.
-Save_NewerVersion,1,Screen,A newer version of the game made this save. Update the game to play it.,Save_ rows show in red on the title screen and the pause menu when the save is in trouble. The code picks the row. Keep them under 90 characters.
-Save_CantRead,1,Screen,Another program is using the save. Close the game and try again.,A save file is there but can't be opened right now. Nothing was changed.
+Title_StartOverAny,1,Screen,Start over? Any saved run will be deleted.,The same question while a Save_ row shows and the saved run can't be opened: its day isn't known.
+Save_NewerVersion,1,Screen,A newer version of the game made this save. Update the game to play it.,"Save_ rows show in red on the title screen, the pause menu and the end of the day when the save is in trouble. The code picks the row. Keep them under 90 characters."
+Save_CantRead,1,Screen,Another program is using the save. Close the game and try again.,"A save file is there but can't be opened right now, or can't be deleted for a new run."
 Save_Damaged,1,Screen,The save is damaged and there's no good copy of it. Nothing was changed.,The files stay as they are for a bug report.
-Save_CantWrite,1,Screen,The game can't save. Check that the disk isn't full.,It goes away by itself once saving works again.
-Save_OpenElsewhere,1,Screen,This save is open in another copy of the game. Keep playing in that one.,This copy has stopped saving.
+Save_CantWrite,1,Screen,"The game can't save. The disk may be full, or another program has the save open.",It goes away by itself once saving works again.
+Save_OpenElsewhere,1,Screen,"Another copy of the game opened this save, so this one no longer saves. Play in that one.",This copy has stopped saving.
 Settings_Keep,1,Screen,"Keep these settings? They change back by themselves in {Seconds} {Seconds}|plural(one=second,other=seconds).",After a new resolution or window mode. It counts down from 10.
 Settings_KeepYes,1,Screen,Keep them,
 Settings_KeepNo,1,Screen,Change back,The safe answer. It has the focus.

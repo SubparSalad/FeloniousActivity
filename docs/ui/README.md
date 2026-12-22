@@ -328,7 +328,7 @@ Holding E on the mattress fades to black, the night passes and the game saves. T
 | Rent | `RentUSD` and `DaysUntilRent`, with seven dots for the week: a ring on today, a bigger amber dot with a $ on rent day. |
 | Product | `BagsSold` and `GramsSold`, bags still on the table, and grams left on the tray (the batch's `WeightGrams`). |
 | Customers | `OrdersTexted` and `CustomersLost`. |
-| Saved | Shown once the night's save is written. Until then Wake up waits. |
+| Saved | Shown once the night's save is written. Until then Wake up waits. If it can't be written, the save's `Save_` line shows here in red, and Wake up works anyway: a full disk never locks a player in. |
 
 The plant line is the safety net for a run that is going wrong without the player knowing why. It says what the player could have seen in the closet, never a number. On a day when the plant is fine there's no line, so it never becomes a reason to stop looking. At the fun check, note whether each tester had looked at the plant before their first plant line.
 
@@ -342,13 +342,13 @@ The plant line is the safety net for a run that is going wrong without the playe
 
 ![Title screen](wireframes/v1-09-title.svg)
 
-**Shows:** Continue (only when a save exists, with its day and cash), New run, Settings, Quit, and the build number. With a save, New run asks first, and the safe answer has focus.
+**Shows:** Continue (only when a save exists, with its day and cash), New run, Settings, Quit, and the build number. With a save, New run asks first, and the safe answer has focus. It also asks when a save is there that the game can't open, because the red line may just have told the player to keep it.
 
 **Inputs:** mouse, or D-pad and A; Esc or B backs out of the question.
 
 **Build it in UMG:** the title is its own small level (`L_Title`) with a camera looking at the studio, so it shows the real room as it gets built. Continue needs the save system to say whether a save exists and read its day and cash without loading the run; that comes with feature 16.
 
-**Done when:** a first launch shows no Continue; after a day and a quit, Continue shows the right day and loads it; New run with a save asks before deleting.
+**Done when:** a first launch shows no Continue; after a day and a quit, Continue shows the right day and loads it; New run with a save asks before deleting, also when that save is damaged or from a newer version.
 
 ### 10. Pause
 

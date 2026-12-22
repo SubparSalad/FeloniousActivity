@@ -91,11 +91,12 @@ DT_ScreenText,Clock_Day,Text,{DayName} · Day {Day},{DayName} · Tag {Day}
 DT_ScreenText,Clock_DayTime,Text,{DayName} · Day {Day} · {Time},{DayName} · Tag {Day} · {Time}
 DT_ScreenText,Title_Continue,Text,Day {Day} · {Cash} in the jar,Tag {Day} · {Cash} im Glas
 DT_ScreenText,Title_StartOver,Text,Start over? Your run on day {Day} will be deleted.,Neu anfangen? Dein Spielstand von Tag {Day} wird gelöscht.
+DT_ScreenText,Title_StartOverAny,Text,Start over? Any saved run will be deleted.,Neu anfangen? Ein vorhandener Spielstand wird gelöscht.
 DT_ScreenText,Save_NewerVersion,Text,A newer version of the game made this save. Update the game to play it.,"Dieser Spielstand stammt aus einer neueren Version. Aktualisiere das Spiel, um ihn zu spielen."
 DT_ScreenText,Save_CantRead,Text,Another program is using the save. Close the game and try again.,Ein anderes Programm benutzt den Spielstand. Schließ das Spiel und versuch es noch mal.
 DT_ScreenText,Save_Damaged,Text,The save is damaged and there's no good copy of it. Nothing was changed.,"Der Spielstand ist beschädigt, und es gibt keine heile Kopie. Es wurde nichts verändert."
-DT_ScreenText,Save_CantWrite,Text,The game can't save. Check that the disk isn't full.,"Das Spiel kann nicht speichern. Sieh nach, ob die Festplatte voll ist."
-DT_ScreenText,Save_OpenElsewhere,Text,This save is open in another copy of the game. Keep playing in that one.,Dieser Spielstand ist in einem zweiten Fenster des Spiels offen. Spiel dort weiter.
+DT_ScreenText,Save_CantWrite,Text,"The game can't save. The disk may be full, or another program has the save open.","Das Spiel kann nicht speichern. Vielleicht ist die Festplatte voll, oder ein anderes Programm hat den Spielstand offen."
+DT_ScreenText,Save_OpenElsewhere,Text,"Another copy of the game opened this save, so this one no longer saves. Play in that one.","Ein zweites Fenster des Spiels hat diesen Spielstand geöffnet, deshalb speichert dieses hier nicht mehr. Spiel dort weiter."
 DT_ScreenText,Settings_Keep,Text,"Keep these settings? They change back by themselves in {Seconds} {Seconds}|plural(one=second,other=seconds).","Diese Einstellungen behalten? In {Seconds} {Seconds}|plural(one=Sekunde,other=Sekunden) springen sie von selbst zurück."
 DT_ScreenText,Settings_KeepYes,Text,Keep them,Behalten
 DT_ScreenText,Settings_KeepNo,Text,Change back,Zurücksetzen
