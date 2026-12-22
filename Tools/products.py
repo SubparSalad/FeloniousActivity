@@ -276,12 +276,12 @@ def best_and_worst(tables, release):
         line[LEGAL] = ruler(tables, LEGAL, release)
     result = {name: ([], []) for name in line}
     for key, (_, more, *_) in RULER.items():
-        values = {name: numbers[key] for name, numbers in line.items()}
         top, bottom = (max, min) if more else (min, max)
-        for name, value in values.items():
-            if value == top(values.values()):
+        for name, numbers in line.items():                            # the eight weeks a card is legal don't count against the rest
+            values = [other[key] for rival, other in line.items() if rival != LEGAL or name == LEGAL]
+            if numbers[key] == top(values):
                 result[name][0].append(key)
-            if value == bottom(values.values()):
+            if numbers[key] == bottom(values):
                 result[name][1].append(key)
     return line, result
 
@@ -552,8 +552,8 @@ def check(tables):
     best = batches(tables, "ShoreLeave", "QuarryPond", "An expert")
     rule(best["typical"] == "Exotic", f"an expert with the best silt makes {best['typical']}. That pair is what Exotic is for.")
     rule(batches(tables, "ShoreLeave", "BrickyardPit", "An expert")["high"] != "Exotic", "free silt should never make Exotic, however good the hands.")
-    first = batches(tables, "ShoreLeave", "HarborDredge", "A beginner")["hazards"].get("Haze", 0)
-    rule(0.08 <= first <= 0.4, f"a beginner sets off Haze in {first:.0%} of batches. It should happen in the first few, and not in most.")
+    first = batches(tables, "ShoreLeave", "HarborDredge", "A beginner")["hazards"].get("Seep", 0)
+    rule(0.08 <= first <= 0.4, f"a beginner lets the feeling out in {first:.0%} of batches. It should happen in the first few, and not in most.")
     # Batch sizes.
     for product in ("ShoreLeave", "WarmSpell"):
         rule(size_pays(tables, product, "Double", "A beginner") < size_pays(tables, product, "Full", "A beginner"),

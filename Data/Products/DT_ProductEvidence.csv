@@ -1,5 +1,5 @@
 Name,Release,DisplayName,Source,Track,Strength,MaxStrength,FadeDays,LabDays,MergeDays,bNeedsConfirming,bNeedsOpenCase,bOpensCase,bSeizes,bChainOfCustody,Notes
-HazeComplaint,Update1,A strange night in the building,Complaint,Street,6,15,5,0,1,True,False,False,False,False,"A batch got too warm and the feeling got out. Everyone on the stairs rang somebody they missed on the same night, and one of them mentioned it to an officer."
+StrangeNight,Update1,A strange night in the building,Complaint,Street,6,15,5,0,1,True,False,False,False,False,"A batch got too warm and the feeling got out. Everyone on the stairs rang somebody they missed on the same night, and one of them mentioned it to an officer."
 MakersColor,Update1,"Your color, on people who won't say",Police,Street,3,15,14,0,1,False,True,False,False,False,Officers keep seeing one color of thread. Worth nothing until a case is open. Changing the color starts it again from zero.
 SiltTrace,Update1,River silt in the drain,Physical,Street,10,10,60,2,0,False,True,False,False,True,Residue on a bench or in a trap. A bench that gets wiped down after every batch doesn't leave any.
 CustomsCamera,Update1,Your car on a dockside camera,Police,Street,5,15,30,0,1,False,True,False,False,False,One frame each time you collect from the docks. Nobody looks at it until your name comes up.

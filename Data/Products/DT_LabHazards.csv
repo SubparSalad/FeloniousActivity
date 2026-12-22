@@ -1,5 +1,5 @@
 Name,Release,DisplayName,BatchLostPercent,HoursLost,DamageUSD,HeatEvent,Evidence,BecomesProduct,PlayerSees,Notes
-Haze,Update1,Haze,25,1,0,None,HazeComplaint,None,"The feeling gets out of the bucket. You lose an hour to a phone call you'd been putting off, and so does everybody on the stairs.",It takes an hour of the player's day and gives nothing back (content rule 3). A closed door and a quiet building make it private.
+Seep,Update1,A seep,25,1,0,None,StrangeNight,None,"The feeling gets out of the bucket. You lose an hour to a phone call you'd been putting off, and so does everybody on the stairs.",It takes an hour of the player's day and gives nothing back (content rule 3). A closed door and a quiet building make it private.
 Spill,Update1,A spill,15,0.5,0,None,SiltTrace,None,"Gray water, everywhere, finding the drain.",Wiping it up before it dries takes twenty minutes and leaves nothing to find.
 SnappedCord,Update1,The cord snaps,30,0,0,LoudWork,None,None,It parts with a crack and takes the lamp with it.,None
 KilnFire,Update2,A fire in the kiln,100,3,1200,SmokeAlarm,None,None,"Smoke under the door, then the alarm, then the neighbors in their coats.",None

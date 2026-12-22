@@ -23,7 +23,7 @@ Passenger_Mood,Update3,Passenger,Evening,Mood,30,4,They took the long way.,None
 Passenger_Window,Update3,Passenger,Evening,TalkRisk,10,24,An officer at the window can read it from there.,Only counts once it's illegal.
 Passenger_Repairs,Update3,Passenger,Regulars,Budget,-10,0,The car's in the shop again.,None
 LastSummer_Mood,Update4,LastSummer,Evening,Mood,70,3,They tell you about a lake.,None
-LastSummer_Trust,Update4,LastSummer,Evening,Trust,10,0,People don't forget who brought it.,None
+LastSummer_Trust,Update4,LastSummer,Evening,Trust,10,168,People don't forget who brought it.,None
 LastSummer_Today,Update4,LastSummer,NextDay,Mood,-35,48,"Today isn't that day, and they've noticed.",None
 LastSummer_Things,Update4,LastSummer,Regulars,Budget,-35,0,There's a clean square on the wall where the television was.,None
 SmallHours_Mood,Later,SmallHours,Evening,Mood,35,6,"A photo of a tray, very dark, with no message.",None

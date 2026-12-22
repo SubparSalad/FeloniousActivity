@@ -3,7 +3,7 @@ RawSilt,Update1,River silt,Silt,bucket,None,0,14,12,"Gray and heavy, with a shin
 SettledSilt,Update1,Settled silt,Silt,measure,None,0,21,4,What's left when the old jar has finished with it. Everything riverwork starts here.,Made by the Settle recipe.
 OldJar,Update1,The old jar,Starter,jar,None,0,365,3,Four generations of the same silt in a pickle jar. Feed it every few days. Don't ask what the lid used to say.,"Handed down by the retired cook. It's needed and never used up. It carries the signature of everything you make, and it can be split, sold, stolen or left to die."
 SpentSlip,Update1,Spent slip,Waste,bucket,None,0,3,6,Cloudy water that has given up. Get rid of it the same day.,Each batch leaves one. In the building's drain it leaves SiltTrace; carried back to the river it costs a trip.
-OatMix,Update1,Oat mix,Carrier,bag,CornerStore,6,90,2,"Oats, syrup, a wooden spoon. The most innocent bag on the shelf.",For Second Helping only.
+OatMix,Update1,Oat mix,Carrier,bag,CornerStore,6,90,2,"Oats, honey, a wooden spoon. The most innocent bag on the shelf.",For Second Helping only.
 CordSpool,Update1,Waxed ship's cord,Carrier,spool,HardwareStore,30,365,2,Sixty lengths of black cord and a reel of colored thread. You choose the color.,The thread color is the player's mark.
 KilnClay,Update2,Kiln clay,Carrier,bag,HardwareStore,22,365,8,The cheap gray kind. It only has to hold a shape and a feeling.,One bag makes one batch of beads.
 JarCase,Update2,"Candles in jars, by the case",Carrier,case,HardwareStore,85,365,45,Thirty plain candles with no scent and thirty blank labels.,Bulky: a case won't go on the bus with you.
