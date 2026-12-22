@@ -61,6 +61,7 @@ MODELS = {
                             "RulesNumberColumns": "DT_CraftRules", "SkillCurveColumns": "DT_SkillRules"},
     "SkillModelColumns.h": {"RulesNumberColumns": "DT_SkillRules"},
     "StashModelColumns.h": {"RulesNumberColumns": "DT_StashRules", "SpotNumberColumns": "DT_Equipment"},
+    "CashBricksColumns.h": {"RulesNumberColumns": "DT_CashRules"},
     "GearModelColumns.h": {"WearNumberColumns": "DT_GearWear"},
     "GrowRoomColumns.h": {"RoomNumberColumns": "DT_GrowRoomRules", "ProblemNumberColumns": "DT_GrowProblems",
                           "RemedyNumberColumns": "DT_GrowRemedies"},

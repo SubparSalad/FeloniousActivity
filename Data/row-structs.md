@@ -39,7 +39,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Crafting/CraftingRows.h
 
-Recipes, their hands-on steps, the things they use and make, the crafting rules, and the room things take up in a hiding spot you built. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
+Recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot you built, and what banding cash into bricks changes. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). The tested rules that read these rows are in `Plugins/FeloniousSim` (`Crafting/CraftModel.h`, `Crafting/RecipeLearning.h` for who knows what); these structs move into that plugin when the crafting component is built (build weeks 10 to 12).
 
 Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them.
 
@@ -58,7 +58,8 @@ enum class ECraftItemKind : uint8
 	Packaging,
 	Material,
 	Waste,
-	Food
+	Food,
+	Cash
 };
 
 /** How an item is counted. */
@@ -66,7 +67,8 @@ UENUM(BlueprintType)
 enum class ECraftUnit : uint8
 {
 	Grams,
-	Count
+	Count,
+	Dollars
 };
 
 /** The five kinds of crafting. Lab arrives with Update 1, after the stage 3 slice. */
@@ -132,11 +134,11 @@ struct FELONIOUSACTIVITY_API FCraftItemRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	FText DisplayName;
 
-	/** Product, Packaging, Material, Waste or Food. */
+	/** Product, Packaging, Material, Waste, Food or Cash. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	ECraftItemKind Kind = ECraftItemKind::Material;
 
-	/** Grams or Count. */
+	/** Grams, Count or Dollars. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	ECraftUnit Unit = ECraftUnit::Count;
 
@@ -385,9 +387,36 @@ struct FELONIOUSACTIVITY_API FStashRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
 	float LitersPer100Grams = 1.f;
 
-	/** Liters that $1,000 of loose cash takes up. */
+	/** Liters that $1,000 of loose cash takes up. Neat bricks take BrickLitersPer1000USD in DT_CashRules. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
-	float LitersPer1000USD = 0.06f;
+	float LitersPer1000USD = 0.12f;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** One row of DT_CashRules: the room a brick of cash takes and how long counting takes. What goes into a brick is the Band_Cash recipe. The tested rules that read both are in Economy/CashBricks.h. */
+USTRUCT(BlueprintType)
+struct FELONIOUSACTIVITY_API FCashRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds it, with counting cash. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** Liters that $1,000 takes up in neat bricks. Less than LitersPer1000USD in DT_StashRules, which is loose cash. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Room")
+	float BrickLitersPer1000USD = 0.06f;
+
+	/** In-game minutes to count $1,000 of loose cash by hand. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Counting")
+	float CountMinutesPer1000USD = 20.f;
+
+	/** In-game minutes to count one neat brick. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Counting")
+	float CountMinutesPerBrick = 0.2f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
