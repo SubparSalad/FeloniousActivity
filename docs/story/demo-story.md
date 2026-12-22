@@ -139,5 +139,5 @@ Each regular's story runs through every version, and what the player did decides
 
 - **Ash's name.** Decided: Ash is the default, and character creation lets each player pick their own name and look: a card in demo version 5, the full creator in version 6. The dialogue already fits any character: nobody uses pronouns or gendered words for Ash or describes Ash's looks, and the name only appears as `{PlayerName}`.
 - **The fronted ounce.** Version one has a small, free stash jar of *Plumber's Choice* in the closet (8 g), so the first sale can happen on day 1, before the first harvest ([why](../proposals/opening-days.md)). Nobody says who Plumber is until version 3. The full demo keeps the fronted ounce, on credit.
-- **Is the ending too long?** The moving-up ending can now play up to nine extra texts, one for each story that got far enough. Recommended: keep them all and let them arrive while the last boxes go out, so nobody has to sit through them.
+- **Is the ending too long?** The moving-up ending can now play up to eight extra texts, one for each story that got far enough. Recommended: keep them all and let them arrive while the last boxes go out, so nobody has to sit through them.
 - **Tobes.** Left ambiguous on purpose. His clock is too. Stage 2 can make him nobody, a rival's eyes or a future informant.
