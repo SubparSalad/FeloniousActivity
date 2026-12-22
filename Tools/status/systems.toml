@@ -1,0 +1,514 @@
+# Every part of the game, and where the proof that it exists lives in the repository.
+# Tools/status.py reads this file and Tools/status/plan.toml, looks for what is really
+# there, and writes docs/status.md and the phone page.
+#
+# Add a part, or a page, table or test to a part, then run: python3 Tools/status.py
+# Anything new that no part claims shows up in the summary under "Not sorted yet".
+#
+#   name     what the player would call it
+#   about    one sentence in plain words
+#   stage    the group it belongs to, from [[group]] in plan.toml
+#   version  the one-room demo version it arrives with, when it has one
+#   design   pages, with #a-heading if only that part counts. "private:growing" is one of
+#            the owner's design docs, listed in plan.toml
+#   numbers  data tables or folders, and scripts that play the numbers
+#   code     folders of the simulation plugin (Public/<name>)
+#   tests    test files of the plugin
+#   content  dialogue, drawings, maps, sheets to print, store text
+#   art      sounds, models and pictures in SourceArt/
+#   unreal   names of assets. Finding all of them under Content/ means it's in the game.
+#            An empty list, [], means it has nothing of its own to make in Unreal
+#   coming   what it still needs before Unreal: "numbers", "code", "content" or "art"
+#   next     what it waits for, when that isn't Claude making what's in `coming`
+#   weeks    when it's built, for the stage being built now, and `guide` says how
+
+# ------------------------------------------------------- Version one, stage 1
+
+[[system]]
+name = "The studio and the hallway"
+about = "Apartment 4B and the corridor outside its door: every wall, prop and lamp placed by number."
+stage = "1"
+version = 1
+design = ["docs/level/studio-layout.md", "docs/level/studio-blockout.md", "docs/level/room-lighting.md", "docs/level/room-effects.md"]
+numbers = ["docs/level/studio-layout.csv", "docs/level/room-lighting.csv"]
+content = ["docs/level/studio-plan.svg"]
+art = ["SourceArt/Environment/Studio"]
+unreal = ["L_Studio", "BP_FrontDoor", "BP_ClosetDoor"]
+weeks = "First month, week 3, then build week 2"
+guide = "docs/guides/first-month/week-3.md"
+
+[[system]]
+name = "Picking things up and using them"
+about = "Look at something, press E, carry it, put it down or use it on something else."
+stage = "1"
+version = 1
+design = ["docs/one-room-demo.md#the-features", "docs/multiplayer.md#how-players-ask-abilities"]
+unreal = ["GA_Interact", "BPI_Usable"]
+weeks = "First month, week 4, then build week 3"
+guide = "docs/guides/first-month/week-4.md"
+
+[[system]]
+name = "The clock, day and night"
+about = "A wall clock you read, and a window that goes from morning to dark while the day runs."
+stage = "1"
+version = 1
+design = ["docs/one-room-demo.md#the-features", "docs/level/studio-layout.md#lighting-plan"]
+numbers = ["Data/Core"]
+unreal = ["BP_WallClock", "BP_DayNight"]
+weeks = "Build week 4"
+guide = "docs/guides/build-weeks/weeks-01-04.md#week-4-time-passes"
+
+[[system]]
+name = "The plant, its water and its lamp"
+about = "One plant that grows, droops, burns and recovers depending on how you treat it."
+stage = "1"
+version = 1
+design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "private:growing"]
+numbers = ["Data/Growing"]
+code = ["Growing"]
+tests = ["PlantModelTests.cpp"]
+art = ["SourceArt/Growing"]
+unreal = ["BP_Plant", "BP_GrowLamp"]
+weeks = "Build weeks 5 to 9"
+guide = "docs/guides/build-weeks/weeks-05-09.md"
+
+[[system]]
+name = "Trimming, weighing and bagging"
+about = "Trim the buds, weigh them by hand on a pocket scale and seal the bags. A light bag is noticed later."
+stage = "1"
+version = 1
+design = ["Plugins/FeloniousSim/README.md#how-crafting-works-in-short", "private:crafting"]
+numbers = ["Data/Crafting"]
+code = ["Crafting"]
+tests = ["CraftModelTests.cpp"]
+art = ["SourceArt/Products"]
+unreal = ["BP_TrimTray", "BP_Scale", "BP_Baggie"]
+weeks = "Build weeks 10 to 12"
+guide = "docs/guides/build-weeks/weeks-10-13.md"
+
+[[system]]
+name = "Naming your product"
+about = "Type a name once, and it's on every bag and in every text after that."
+stage = "1"
+version = 1
+design = ["docs/guides/demo-screens/name-your-product.md", "docs/one-room-demo.md#the-features"]
+unreal = ["WBP_NameProduct"]
+coming = ["numbers"] # the list of names it refuses, made in the build week
+weeks = "Build week 13"
+guide = "docs/guides/build-weeks/weeks-10-13.md#week-13-name-your-product"
+
+[[system]]
+name = "The phone and its orders"
+about = "Regulars text what they want. You say yes, no, or let it wait."
+stage = "1"
+version = 1
+design = ["docs/guides/demo-screens/phone.md", "docs/ui/README.md"]
+numbers = ["Data/Economy"]
+code = ["Economy"]
+tests = ["EconomyModelTests.cpp"]
+content = ["Data/Story/DT_Barks.csv"]
+art = ["SourceArt/UI"]
+unreal = ["BP_Phone", "WBP_Phone"]
+weeks = "Build week 14"
+guide = "docs/guides/build-weeks/weeks-14-18.md#week-14-the-phone-buzzes-with-orders"
+
+[[system]]
+name = "Regulars at the door"
+about = "Three people who each walk, knock, wait and leave in their own way."
+stage = "1"
+version = 1
+design = ["docs/people-at-the-door.md"]
+numbers = ["Data/Hallway"]
+code = ["Hallway"]
+tests = ["HallwayModelTests.cpp"]
+content = ["Data/Story/DT_Characters.csv"]
+unreal = ["BP_Visitor", "WBP_DoorChoices"]
+weeks = "Build weeks 15 and 16"
+guide = "docs/guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door"
+
+[[system]]
+name = "Prices, haggling, the cash jar and rent"
+about = "Set a price, answer one offer, watch the jar fill, and pay rent every seventh night or lose the place."
+stage = "1"
+version = 1
+design = ["Plugins/FeloniousSim/README.md#how-selling-works-in-short", "private:economy"]
+numbers = ["Data/Economy"]
+code = ["Economy"]
+tests = ["EconomyModelTests.cpp"]
+art = ["SourceArt/Economy"]
+unreal = ["WBP_PhonePrice", "BP_CashJar", "WBP_EndCard"]
+weeks = "Build weeks 17 to 19"
+guide = "docs/guides/build-weeks/weeks-14-18.md#week-17-your-price-and-one-line-of-haggling"
+
+[[system]]
+name = "Sleep, the day's summary and saving"
+about = "Go to bed, see what the day made, and find everything as you left it after a crash."
+stage = "1"
+version = 1
+design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md"]
+code = ["Saving"]
+tests = ["SaveTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp"]
+unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
+weeks = "Build weeks 20 and 21"
+guide = "docs/guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save"
+
+[[system]]
+name = "Sounds and music"
+about = "The building through the walls, a sound for everything you touch, and music that follows the hour."
+stage = "1"
+version = 1
+design = ["docs/audio/README.md"]
+numbers = ["Data/Audio"]
+art = ["SourceArt/Audio", "SourceArt/Characters"]
+unreal = ["MS_PhoneBuzz", "MS_Snip"]
+weeks = "Build week 22"
+guide = "docs/guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds"
+
+[[system]]
+name = "Screens, icons and controls"
+about = "Every screen of version one, what each shows, and the keys that work it."
+stage = "1"
+version = 1
+design = ["docs/ui/README.md", "docs/ui/icons.md"]
+content = ["docs/ui/wireframes"]
+art = ["SourceArt/UI/Icons"]
+unreal = ["WBP_HUD", "WBP_InteractPrompt", "WBP_PauseMenu"]
+weeks = "From build week 3, a screen with each feature"
+guide = "docs/guides/demo-screens/README.md"
+
+[[system]]
+name = "Settings and accessibility"
+about = "Text size, captions, volume, camera movement and hold or press, all before the first tester plays."
+stage = "1"
+version = 1
+design = ["docs/settings-and-accessibility.md"]
+numbers = ["Data/UI"]
+unreal = ["WBP_Settings"]
+weeks = "Build week 23"
+guide = "docs/guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come"
+
+[[system]]
+name = "The first ten minutes"
+about = "How the room teaches the game without a tutorial, and what happens to somebody who ignores it."
+stage = "1"
+version = 1
+design = ["docs/first-ten-minutes.md"]
+coming = ["numbers"] # DT_Onboarding is proposed there
+unreal = []
+weeks = "A little with each feature"
+guide = "docs/first-ten-minutes.md#what-this-adds-to-the-build-order"
+
+[[system]]
+name = "Story and dialogue"
+about = "Ash, three regulars, the neighbor, the landlord and Mom: every line they say, and three endings."
+stage = "1"
+version = 1
+design = ["docs/story/demo-story.md", "private:story"]
+numbers = ["Data/Story"]
+content = ["docs/story/demo-script.md"]
+unreal = ["DT_Barks"]
+weeks = "Build week 13, when the lines are imported"
+guide = "docs/guides/build-weeks/weeks-10-13.md#week-13-name-your-product"
+
+[[system]]
+name = "Tuning the first week"
+about = "Whether rent is tense and fair, measured by simulated players before real ones."
+stage = "1"
+version = 1
+design = ["docs/balance/week-one.md", "docs/proposals/opening-days.md"]
+numbers = ["Tools/balance"]
+tests = ["WeekPlaythroughTests.cpp"]
+unreal = []
+weeks = "Build week 23"
+guide = "docs/guides/build-weeks/weeks-23-26.md#week-23-tuning"
+
+[[system]]
+name = "Playtests and the fun check"
+about = "Who plays when, what to say to them, and what counts as a pass."
+stage = "1"
+version = 1
+design = ["docs/playtest/README.md", "docs/playtest/running-a-session.md", "docs/playtest/fun-check.md", "docs/playtest/findings.md", "docs/playtest/session-log.md"]
+numbers = ["Tools/playtest"]
+code = ["Playtest"]
+tests = ["SessionLogTests.cpp"]
+content = ["docs/playtest/sheets.html"]
+unreal = []
+weeks = "Build weeks 9, 18 and 24"
+guide = "docs/playtest/README.md"
+
+[[system]]
+name = "Builds you can hand to somebody"
+about = "The game as a folder that runs without Unreal, fast enough and with saves that keep working."
+stage = "1"
+version = 1
+design = ["docs/builds-and-releases.md"]
+numbers = ["Tools/speed", "Tools/package-game.sh"]
+unreal = []
+weeks = "When a tester gets the first build"
+guide = "docs/guides/making-a-build.md"
+
+# ------------------------------------------------------- Version 2, stage 2
+
+[[system]]
+name = "Heat: what gives you away"
+about = "Smell, light, noise, visitors and the power bill raise suspicion that fades over days."
+stage = "2"
+version = 2
+design = ["Plugins/FeloniousSim/README.md#how-heat-works-in-short", "private:law"]
+numbers = ["Data/Heat"]
+code = ["Heat"]
+tests = ["HeatModelTests.cpp"]
+content = ["Data/Story/DT_Barks.csv"]
+
+[[system]]
+name = "The neighbor, the landlord and police at the door"
+about = "People with a day you can learn through the peephole, and knocks that aren't customers."
+stage = "2"
+version = 2
+design = ["docs/people-at-the-door.md#what-each-demo-version-needs"]
+numbers = ["Data/Hallway"]
+code = ["Hallway"]
+tests = ["HallwayModelTests.cpp"]
+content = ["Data/Story/DT_StoryScenes.csv"]
+
+[[system]]
+name = "Smell, hiding and the search"
+about = "Smell that moves between rooms, thirty seconds to hide things, and an officer you can read."
+stage = "2"
+version = 2
+design = ["docs/mechanics/02-smell-as-air.md", "docs/mechanics/04-thirty-seconds-and-a-search.md"]
+coming = ["numbers", "code"]
+
+[[system]]
+name = "Neighbors who talk, and buyers you can't trust"
+about = "Neighbors who notice, remember and warn you or report you, and new buyers who are each a bet."
+stage = "2"
+version = 2
+design = ["docs/mechanics/03-the-grapevine.md", "docs/mechanics/05-who-sent-you.md"]
+coming = ["numbers", "code"]
+
+[[system]]
+name = "The case police build"
+about = "Police never see a heat meter, only evidence. A detective adds it up and asks a judge for warrants."
+stage = "2"
+design = ["Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short", "private:law"]
+numbers = ["Data/Law"]
+code = ["Case"]
+tests = ["CaseModelTests.cpp"]
+
+[[system]]
+name = "After the arrest"
+about = "Booking, one phone call from memory, a night in the cell, and a week on bail taking the case apart."
+stage = "2"
+design = ["docs/after-the-arrest.md"]
+numbers = ["Data/Custody", "Tools/caught.py"]
+coming = ["code"]
+
+[[system]]
+name = "The deputy test"
+about = "One case at the Halcyon, played alone from the other side of the door."
+stage = "test"
+design = ["docs/proposals/solo-cop-career.md"]
+coming = ["numbers", "code", "content"]
+
+# ------------------------------------------------------- Versions 3 to 5, stage 3
+
+[[system]]
+name = "Regulars who remember"
+about = "Each regular keeps a short diary of what you did, and their trust, prices and lines follow it."
+stage = "3"
+version = 3
+design = ["Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3", "docs/mechanics/07-regulars-keep-a-diary.md"]
+numbers = ["Data/Economy/DT_TrustRules.csv", "Data/Economy/DT_TrustEvents.csv"]
+code = ["Economy"]
+tests = ["RegularsModelTests.cpp"]
+content = ["Data/Story/DT_Barks.csv"]
+
+[[system]]
+name = "Making change by hand"
+about = "Real bills in the jar, and change counted out at a door held on the chain."
+stage = "3"
+version = 3
+design = ["docs/mechanics/06-making-change.md"]
+coming = ["numbers", "code"]
+
+[[system]]
+name = "Skills that grow by doing"
+about = "Eleven skills that tell you more instead of making you stronger."
+stage = "3"
+version = 4
+design = ["Plugins/FeloniousSim/README.md#how-skills-work-in-short", "docs/progression.md#skills-that-improve-by-doing"]
+numbers = ["Data/Progression/DT_Skills.csv", "Data/Progression/DT_SkillRules.csv", "Data/Progression/DT_SkillXp.csv"]
+code = ["Progression"]
+tests = ["SkillModelTests.cpp"]
+
+[[system]]
+name = "Strains and breeding"
+about = "Seeds that each come out a little different, clones, males, and crosses you make yourself."
+stage = "3"
+version = 4
+design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "private:growing"]
+numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
+code = ["Growing"]
+tests = ["StrainGeneticsTests.cpp"]
+
+[[system]]
+name = "Pests, mold and exact buds"
+about = "A second, more careful grow: things that go wrong in it, and buds of real sizes to fit a bag."
+stage = "3"
+version = 4
+design = ["docs/mechanics/01-bud-by-bud.md", "private:growing"]
+coming = ["numbers", "code"]
+
+[[system]]
+name = "Hours, nerve and cover stories"
+about = "Time runs short, close calls rattle your hands, and every lie is something you have to look after."
+stage = "3"
+version = 5
+design = ["docs/mechanics/08-hours-in-the-day.md", "docs/mechanics/09-nerve.md", "docs/mechanics/10-lies-are-inventory.md"]
+coming = ["numbers", "code"]
+
+[[system]]
+name = "The long climb"
+about = "Seven rungs from the closet to the way out, contacts who open doors, and what getting caught keeps."
+stage = "3"
+design = ["docs/progression.md"]
+numbers = ["Data/Progression", "Tools/pacing.py"]
+coming = ["code"]
+
+[[system]]
+name = "The town past the Halcyon"
+about = "Corvale: six districts that open a slice at a time, with places to rent, buy and avoid."
+stage = "3"
+design = ["docs/world/README.md"]
+numbers = ["Data/World"]
+content = ["docs/world/corvale-map.svg"]
+coming = ["art"]
+
+[[system]]
+name = "Rival crews"
+about = "Customers who choose between you and somebody else, and trouble that climbs one step at a time."
+stage = "3"
+design = ["docs/rivals.md"]
+numbers = ["Data/Rivals", "Tools/turf.py"]
+coming = ["code"]
+
+[[system]]
+name = "Money washing and the first front"
+about = "A laundromat that can only wash what it could believably earn, and books that have to add up."
+stage = "3"
+design = ["Plugins/FeloniousSim/README.md#how-money-washing-works-in-short", "private:economy"]
+numbers = ["Data/Money"]
+code = ["Laundering"]
+tests = ["LaunderingModelTests.cpp"]
+
+[[system]]
+name = "Vehicles and deliveries"
+about = "Bring orders to people's doors, choose where the product rides, and see a traffic stop coming."
+stage = "3"
+design = ["docs/vehicles.md"]
+numbers = ["Data/Road"]
+code = ["Road"]
+tests = ["RoadModelTests.cpp"]
+coming = ["art"]
+
+[[system]]
+name = "Making your character"
+about = "Your own name, pronouns, look and voice, every one of them an adult."
+stage = "3"
+design = ["Data/Character/README.md", "private:character"]
+numbers = ["Data/Character"]
+coming = ["art"]
+
+[[system]]
+name = "Co-op for up to four"
+about = "Friends in the same room: what the host keeps, what each player gets, and how a crew's save works."
+stage = "3"
+design = ["docs/multiplayer.md"]
+
+# ------------------------------------------------------- Version 6, stage 4
+
+[[system]]
+name = "Endings, save slots and difficulty"
+about = "Two endings, three save slots, three difficulty levels and controller support, for strangers."
+stage = "4"
+version = 6
+design = ["docs/one-room-demo.md#later-versions"]
+content = ["Data/Story/DT_StoryScenes.csv"]
+coming = ["numbers"]
+
+[[system]]
+name = "The Steam page"
+about = "What the store page says, what it shows, and which stage makes each claim true."
+stage = "4"
+version = 6
+design = ["docs/marketing/steam-store-page.md"]
+content = ["docs/marketing/steam-store-page.md#short-description"]
+coming = ["art"]
+unreal = []
+next = "Screenshots and a trailer need the finished room"
+
+[[system]]
+name = "Devlogs, the trailer and press"
+about = "A post a month from now on, three trailer cuts drawn shot by shot, and what to send to press."
+stage = "4"
+design = ["docs/marketing/README.md", "docs/marketing/calendar.md", "docs/marketing/trailer.md", "docs/marketing/press-pitch.md"]
+content = ["docs/marketing/devlogs", "docs/marketing/storyboard"]
+unreal = []
+next = "The first devlog can go out once you've read it"
+
+[[system]]
+name = "Age ratings and store rules"
+about = "Where a game like this can be sold, the ratings to expect, and a checklist for each release."
+stage = "4"
+design = ["docs/research/age-ratings-and-stores.md"]
+unreal = []
+
+[[system]]
+name = "Other languages"
+about = "Every line is stored so it can be translated later."
+stage = "4"
+design = ["docs/translation.md"]
+coming = ["content"]
+next = "Translating waits until the lines stop changing"
+
+# ------------------------------------------------------- After launch
+
+[[system]]
+name = "Cooked products"
+about = "Update 1. Eight invented products made from river silt and an old jar, and who buys company."
+stage = "after"
+design = ["docs/products.md"]
+numbers = ["Data/Products", "Tools/products.py"]
+coming = ["code"]
+
+[[system]]
+name = "The crew"
+about = "Update 2. People who work for you: shifts, wages, loyalty, mistakes, and what they could tell police."
+stage = "after"
+design = ["docs/crew.md"]
+numbers = ["Data/Crew"]
+code = ["Crew"]
+tests = ["CrewModelTests.cpp"]
+
+[[system]]
+name = "Prison and courts"
+about = "Update 3. A trial you play, and a sentence that is a new chapter instead of a game over."
+stage = "after"
+design = ["docs/after-the-arrest.md", "private:law"]
+coming = ["numbers", "code"]
+
+[[system]]
+name = "Community servers"
+about = "Update 4. Servers people run themselves, for 32 to 64 players to start with."
+stage = "after"
+design = ["docs/multiplayer.md", "private:tech"]
+coming = ["code"]
+next = "Needs Unreal built from source first"
+
+[[system]]
+name = "Player cops"
+about = "Update 5. The law side as a game of its own, played by people."
+stage = "after"
+design = ["private:law"]
+coming = ["numbers", "code"]

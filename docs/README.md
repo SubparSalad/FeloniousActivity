@@ -23,6 +23,7 @@ The design docs are private for now, so these links open only for the project's 
 
 | Doc | What it's for |
 | --- | --- |
+| [Project status](status.md) | Where everything stands: what exists for each part of the game, the path to the fun check, the choices still open, and a reading order for somebody new. Made by `python3 Tools/status.py`. |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
 | [The first ten minutes](first-ten-minutes.md) | How version one teaches itself: the first frame, beat by beat, how each control is introduced, what a player who ignores everything sees, and how a second player is brought in. |
