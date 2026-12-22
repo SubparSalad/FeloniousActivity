@@ -43,8 +43,8 @@ FRONT_PAGE = "README.md"
 PLUGIN = "Plugins/FeloniousSim"
 TARGETS = "Tools/playtest/targets.csv"
 
-# Tables that a design proposes and nobody has made yet. Add a name here when a doc
-# proposes a new table, and take it out when the table arrives in Data/.
+# Tables and models that a design proposes and nobody has made yet. Add a name here when
+# a doc proposes one, and take it out when it arrives in Data/ or SourceArt/.
 PROPOSED = {
     # docs/first-ten-minutes.md
     "DT_Onboarding",
@@ -56,6 +56,8 @@ PROPOSED = {
     "DT_StreetPeople",
     # docs/guides/build-weeks/weeks-44-47.md
     "DT_PatrolRules",
+    # docs/guides/build-weeks/weeks-48-52.md
+    "SM_CaseFolder",
 }
 
 # Pages that GitHub or a tool shows on its own, so nothing needs to link to them.

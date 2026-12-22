@@ -135,7 +135,7 @@ The town design plans 6 weeks for all of stage 2's town, and the jail set in [we
 ### Part 4: The lobby and the front door
 
 1. Place the lobby's pieces: floor, walls, ceiling, the mailboxes, a tube light. Behind it, the bins' room.
-2. **The building's front door.** Right-click `BP_FrontDoor` → **Create Child Blueprint Class**, `BP_BuildingDoor` in `Environment/Building`. Do what you did for the closet door: hide the chain and the viewer, untick **bChained**. It's a pair of doors 2 m wide, so scale `Door` to match one half and put a second, shut half next to it as a plain model. Place it at the front wall.
+2. **The building's front door.** Right-click `BP_FrontDoor` → **Create Child Blueprint Class**, `BP_BuildingDoor` in `Environment/Building`. Do what you did for the closet door: untick **bChained**, then click the chain, the viewer and the three deadbolt pieces one by one, untick **Visible** and set **Collision Presets** to **NoCollision**. It's a pair of doors 2 m wide, so scale `Door` to match one half and put a second, shut half next to it as a plain model. Place it at the front wall.
 3. **The steps** go outside, down to Z -1000.
 4. **Signs.** Words on signs are typed in Unreal, never painted into a picture. Ask Claude:
 
@@ -150,7 +150,7 @@ The town design plans 6 weeks for all of stage 2's town, and the jail set in [we
 
 1. Add target points `Spot_Street` (on the sidewalk by the front steps, Z -1000) and one on each landing: `Spot_Landing_3`, `_2`, `_1`.
 2. Make the **Nav Mesh Bounds Volume** big enough for the building and the street: Location -900, 1000, -350, **Brush Settings** X 9500, Y 4500, Z 1600. Press **P**. There must be green on every stair.
-3. **No green on the stairs?** Open **Project Settings → Navigation Mesh → Generation**. Two numbers decide: **Agent Max Step Height**, which must be more than one step's 17 cm, and **Cell Height**, which must be a good deal less than it. Lower **Cell Height** to 5, wait for the green to be worked out again, and look. Go back to where it was if nothing changes, and tell Claude.
+3. **No green on the stairs?** Open **Edit → Project Settings → Navigation Mesh** and find **Generation**. Two numbers decide: **Agent Max Step Height**, which must be more than one step's 17 cm, and **Cell Height**, which must be a good deal less than it. Lower **Cell Height** to 5, wait for the green to be worked out again, and look. Go back to where it was if nothing changes, and tell Claude.
 4. Ask Claude:
 
    > Visitors from the Stairs now start at Spot_Street and walk up. The planner's times don't change: they set off early enough to be at Spot_VisitorArrive on the same minute as before. If nobody is near enough to see them, don't walk them: put them on the landing below the nearest player. Same when they leave.
@@ -172,9 +172,10 @@ The town design plans 6 weeks for all of stage 2's town, and the jail set in [we
 | The fourth floor went dark or lost a wall | Something with rules was in the selection. Undo, and pack again without it |
 | Changing `L_Hallway` changes only one floor | You're looking at a copy that was broken apart. Delete it and copy the instance again |
 | Customers stand at the bottom of the stairs | No green on one flight. Press **P** and find where it stops |
-| They walk through walls to the door | **Allow Partial Path** is on in their Move To, or they were put inside a wall. `fa.Hall` says where each one thinks it is |
+| They walk through walls to the door | Walk To Spot settles for the nearest point it can reach (ask Claude to check **Allow Partial Path** is off), or they were put inside a wall. `fa.Hall` says where each one thinks it is |
 | You hit your head on the stairs | 200 cm of head room is needed above every step. Tell Claude which flight |
 | The frame rate halves in the hallway | Count the lights that are on: type `stat gpu`. Check the **Max Draw Distance** of the tubes, and that **Cast Shadows** is off on all but two |
+| The street door has a deadbolt since you bought one | The three deadbolt pieces are still **Visible** in `BP_BuildingDoor` |
 | The front door blows the second half open | Only one half is a Blueprint. The other is a model with no rules |
 
 **Done when:**
