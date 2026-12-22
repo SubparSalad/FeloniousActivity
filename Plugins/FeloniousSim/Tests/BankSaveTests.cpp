@@ -119,3 +119,29 @@ SIM_TEST("bank save: money with broken numbers is refused, and what was loaded s
 	Refused("books that should have closed already", [](FMoney& Money) { Money.NextBooksMinute = Money.Minute; });
 	Refused("a payment too big to add up", [](FMoney& Money) { Money.Payments[1].Amount = TooMuch; });
 }
+
+// Extra supplies make room for about three times their cost in sales, so a week far below the
+// most cash there can be could close on books too big to load again. The save stress test found it.
+SIM_TEST("bank save: the most a front's open week may hold still closes on books that load again")
+{
+	constexpr FCents Most = 100'000'000'000'000; // a trillion dollars in one week
+	using FWeekAmount = FCents FBooks::*;
+	const std::pair<const char*, FWeekAmount> Amounts[] = { { "extra supplies", &FBooks::ExtraSupplies }, { "real sales", &FBooks::RealSales },
+		{ "cash through the till", &FBooks::CashThroughTill } };
+	for (const auto& [What, Amount] : Amounts)
+	{
+		FMoney Money = SimTest::SaveSample::Bank();
+		Money.Fronts[0].ThisWeek.*Amount = Most;
+		FMoney Loaded;
+		std::string Problem;
+		EXPECT_TRUE(ReadBank(WriteBank(Money, Play::Tables()), Play::Tables(), Loaded, Problem), std::string("a week with a trillion dollars of ") + What + " loads: " + Problem);
+		FSignals Signals;
+		FEvents Events;
+		AdvanceTo(Loaded, Play::Tables(), Loaded.NextBooksMinute, Signals, Events);
+		FMoney Again;
+		EXPECT_TRUE(ReadBank(WriteBank(Loaded, Play::Tables()), Play::Tables(), Again, Problem), std::string("and loads again once its books have closed on ") + What + ": " + Problem);
+
+		Money.Fronts[0].ThisWeek.*Amount = Most * 700;
+		EXPECT_TRUE(!ReadBank(WriteBank(Money, Play::Tables()), Play::Tables(), Again, Problem), std::string("a week with 700 trillion dollars of ") + What + " is refused");
+	}
+}

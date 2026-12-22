@@ -32,6 +32,7 @@ All of these are fixed, and each has a test of its own now.
 - Some damaged parts of the money side loaded as fresh ones instead of being refused.
 - A save that could only be half deleted was called damaged.
 - After a damaged main file, a change that had been left out could come back into the save the backup started.
+- A regular could pay more for a gram than the save let them remember, and a shop's week could close on books too big to load, so a damaged save loaded once and then never again.
 - A session log line with a wild clock would have been played for a thousand years, and a log whose supplies couldn't be read was played without them.
 
 ## What held up

@@ -539,6 +539,52 @@ SIM_TEST("money side: a run a thousand times longer and richer than any player's
 	EXPECT_TRUE(LoadsWithRegulars(SaveSim::WriteEconomy(Economy, S)), "and it still loads");
 }
 
+// A regular remembers the price per gram and the size of a debt, so those may be as big as an
+// order's price may be. The save stress test found the save that loaded once and never again.
+SIM_TEST("money side: a regular who paid the most an order may cost remembers it, and the save still loads")
+{
+	const FSetup& S = VersionThree();
+	constexpr FCents Most = 5'000'000'000'000'000; // fifty trillion dollars
+	for (const bool bOnCredit : { false, true })
+	{
+		FEconomy Economy = PlayedDays(6);
+		FEvents Events;
+		FOrder* Order = nullptr;
+		for (int Hour = 0; Hour < 30 * 24 && Order == nullptr; ++Hour)
+		{
+			AdvanceTo(Economy, S, Economy.Minute + 10, Events);
+			for (FOrder& Open : Economy.Orders)
+			{
+				if (Open.Status == EOrderStatus::Texted)
+				{
+					AnswerOrder(Economy, S, Open.Id, true, Events);
+					break;
+				}
+				if (Open.Status == EOrderStatus::AtDoor && Economy.Regulars[static_cast<size_t>(Open.Customer)].bHasBought)
+				{
+					Order = &Open;
+					break;
+				}
+			}
+		}
+		EXPECT_TRUE(Order != nullptr, "a regular who has bought before is at the door");
+		if (Order == nullptr)
+		{
+			return;
+		}
+		const size_t Customer = static_cast<size_t>(Order->Customer);
+		const int Id = Order->Id;
+		Order->Status = EOrderStatus::Haggling; // with the bag handed over and the price in the middle still to be agreed
+		Order->Bag = FBag{ S.PackageSizes[static_cast<size_t>(Order->Package)].Grams, PlantSim::EGrade::Good };
+		Order->AskPrice = Order->OfferPrice = Order->MiddlePrice = Most;
+		Order->bOnCredit = bOnCredit;
+		EXPECT_TRUE(LoadsWithRegulars(SaveSim::WriteEconomy(Economy, S)), "the order loads before it is sold");
+		AnswerHaggle(Economy, S, Id, EHaggleAnswer::MeetInMiddle, Events);
+		EXPECT_TRUE(Economy.Regulars[Customer].LastPaidPerGram > 1e12, "it is sold, and they remember the price");
+		EXPECT_TRUE(LoadsWithRegulars(SaveSim::WriteEconomy(Economy, S)), bOnCredit ? "sold on credit, the save loads again" : "sold for cash, the save loads again");
+	}
+}
+
 SIM_TEST("money side: a new order never takes the number of one that is still open, even if the save's own count is behind")
 {
 	const FSetup& S = VersionThree();
