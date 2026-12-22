@@ -1,0 +1,63 @@
+Name,Release,Version,DisplayName,Kind,Unit,bOnEndCard,RecordedBy,Missing,Notes
+DaysInBusiness,Stage1,1,Days in business,Count,Days,True,Economy/EconomyModel.h:DayEnded,,The title Old head reads it too.
+PlantsHarvested,Stage1,1,Plants harvested,Count,Plants,True,Growing/PlantModel.h:Harvest,,
+PlantsNeverThirsty,Stage1,1,Plants that never went thirsty,Count,Plants,False,Growing/PlantModel.h:BecameThirsty + Growing/PlantModel.h:Harvest,A plant forgets that it went thirsty once it has water again. Each pot needs one yes or no that lasts until the harvest.,
+BestTrim,Stage1,1,Best trim,Highest,Share,False,Crafting/CraftModel.h:Finish,,0 to 1. 1 is a perfect trim.
+AverageFinish,Stage3,4,Average harvest finish,Average,Share,False,Crafting/CraftModel.h:Finish,The finishes of the last four harvests aren't kept.,For the title Green thumb.
+BagsSold,Stage1,1,Bags sold,Count,Bags,True,Economy/EconomyModel.h:SaleCompleted,,
+CustomersServed,Stage1,1,People you sold to,Count,People,True,Economy/EconomyModel.h:bFirstVisit + Economy/EconomyModel.h:SaleCompleted,"A first visit is marked, but not whether it ended in a sale.","Different people, each counted once."
+MoneyEarned,Stage1,1,Money from sales,Sum,USD,True,Economy/EconomyModel.h:SaleCompleted,,"Before rent, seeds and gear. Tips count."
+ExactBagsInARow,Stage1,1,Exact bags in a row,Streak,Bags,False,Crafting/CraftModel.h:EBagVerdict + Economy/EconomyModel.h:SaleCompleted,,Counted when a bag is sold. A light or heavy one starts it again.
+HagglesMet,Stage1,1,Times you met in the middle,Count,Times,False,Economy/EconomyModel.h:MetInMiddle,,
+HagglesHeld,Stage1,1,Times you held your price and got it,Count,Times,False,Economy/EconomyModel.h:HeldPays,,
+RentsPaidOnTime,Stage1,1,Rents paid on time,Count,Times,True,Economy/EconomyModel.h:BillPaid + Economy/EconomyModel.h:DaysLate,,
+LeastCashAfterRent,Stage1,1,Closest call on rent day,Lowest,USD,False,Economy/EconomyModel.h:BillPaid + Economy/EconomyModel.h:Cash,,Nothing until the first rent is paid.
+WeeksNobodyLost,Stage1,1,Weeks without a lost customer,Count,Weeks,False,Economy/EconomyModel.h:CustomersLost + Economy/EconomyModel.h:SaleCompleted,"The day's ledger only keeps today and yesterday, so a week isn't added up.","Rent day to rent day, with at least three bags sold. Turning down a text loses nobody."
+NamedKevin,Stage1,1,Kevin,Flag,Times,False,Story:Product.Named,,Capitals don't matter. The name is the same in every language.
+HighestHeat,Stage2,2,Most attention you drew,Highest,HeatLevel,True,Heat/HeatModel.h:HighestLevel,,"The row of DT_HeatLevels, counted from 0 for Calm. The end card shows its name, never the number."
+AverageHeat,Stage2,2,Average heat,Average,Heat,False,Heat/HeatModel.h:FHeat,Heat isn't kept day by day.,For the titles Ghost and Loud. Players never see it.
+QuietWeeks,Stage2,2,Quiet weeks,Count,Weeks,False,Heat/HeatModel.h:FHeat + Economy/EconomyModel.h:SaleCompleted,"The highest level is kept for the whole run, not for the week.","Rent day to rent day, at least three bags sold, and heat never above Calm."
+UnsmelledHarvests,Stage2,2,Harvests nobody smelled,Count,Plants,False,Story:Heat.Noticed.SmellLeak + Growing/PlantModel.h:Harvest,Nothing ties a complaint to the plant that was growing.,
+InspectionsPassed,Stage2,2,Inspections passed,Count,Times,False,Story:Building.Inspection.Passed,,
+KnocksPassed,Stage2,2,Police knocks passed,Count,Times,False,Story:Heat.Knock.Passed,,
+NeighborFriend,Stage2,2,Friends with Doreen,Flag,Times,False,Story:Story.Doreen.Friendly,,
+SoldToUndercover,Stage2,2,Bags sold to Mitch,Count,Bags,False,Heat/HeatModel.h:UndercoverSale,,Never on the end card: it would say who he is.
+FewestSalesInAPaidWeek,Stage2,0,Fewest sales in a week that paid its bills,Lowest,Bags,False,Economy/EconomyModel.h:BillPaid + Economy/EconomyModel.h:SaleCompleted,Sales aren't added up by the week.,Every bill due that week has to be paid on time.
+CasesGoneCold,Stage2,0,Cases gone cold,Count,Times,False,Case/CaseModel.h:bCaseWentCold,,
+EmptySearches,Stage2,0,Searches that found nothing,Count,Times,False,Case/CaseModel.h:bEmpty,,
+LoyalRegulars,Stage3,3,Loyal customers,Highest,People,False,Economy/RegularsModel.h:Loyal + Economy/EconomyModel.h:TrustLevelOf,,
+WonBackCustomers,Stage3,3,Customers won back,Count,People,False,Economy/RegularsModel.h:Wary + Economy/EconomyModel.h:TrustLevelOf,Moving from wary to usual isn't an event. The tally compares the level each day.,From wary up to usual.
+CreditRepaid,Stage3,3,Debts paid back to you,Count,Times,False,Economy/EconomyModel.h:CreditRepaid,,
+OnTimeInARow,Stage3,3,On time in a row,Streak,Times,False,Economy/RegularsModel.h:OnTime + Economy/RegularsModel.h:Late + Economy/RegularsModel.h:MissedMeeting,,
+OnTimeShare,Stage3,3,On time,Average,Share,False,Economy/RegularsModel.h:OnTime + Economy/RegularsModel.h:Late,A two-week share needs each day's count.,For the title Clockwork.
+FullBagShare,Stage3,3,Full bags,Average,Share,False,Crafting/CraftModel.h:EBagVerdict,A two-week share needs each day's count.,For the title Fair weight.
+LightBagShare,Stage3,3,Light bags,Average,Share,False,Crafting/CraftModel.h:EBagVerdict,A two-week share needs each day's count.,For the title Light hands. No achievement may read it: cheating people is never rewarded.
+BadBatchesThrownOut,Stage3,3,Bad batches thrown out,Count,Times,False,Story:Product.Batch.ThrownOut,,
+FakeBillsSpotted,Stage3,3,Fake bills spotted,Count,Times,False,Story:Story.Stranger.FakeBill,,
+TroubleEased,Stage3,3,Customers looked after,Count,Times,False,Story:Story.Lenny.Helped + Story:Story.Lenny.SentHome,,Either answer counts. Selling to him doesn't.
+BestGrade,Stage3,4,Best grade,Highest,Grade,True,Growing/PlantModel.h:GradeBatch,,"0 Shake, 1 Mids, 2 Good, 3 Loud, 4 Exotic, in the plant model's order. The end card shows the name."
+BetterHarvests,Stage3,4,Harvests better than the one before,Count,Plants,False,Growing/PlantModel.h:GradeBatch,The last harvest's score isn't kept once it's sold.,
+CuttingsRooted,Stage3,4,Cuttings rooted,Count,Plants,False,Story:Grow.Clone.Rooted,,
+ProblemsCured,Stage3,4,Plant problems cured,Count,Times,False,Growing/GrowProblems.h:Cured,,
+StrainsHarvested,Stage3,4,Different strains harvested,Count,Strains,False,Growing/PlantModel.h:Harvest + Growing/PlantModel.h:FStrain,"Needs a list of which strains, not only how many.",
+DebtPaidOnTime,Stage3,4,Paid the Plumber on time,Flag,Times,False,Story:Debt.Paid + Story:Debt.Late,,
+RoomIsYours,Stage3,5,The room shows who lives there,Flag,Times,False,Story:Room.Feels.Home,How much is enough is still to be set when the room is built.,
+SundayWithKai,Stage3,5,Sunday with Kai,Flag,Times,False,Story:Story.Kai.Friend,The scene Kai_Sunday sends no event. Its last line needs one.,
+AnsweredMom,Stage3,5,Picked up when Mom called,Flag,Times,False,Story:Story.Mom.PickedUp,,
+TookTheJob,Stage3,5,Took the garden store job,Flag,Times,False,Story:Job.Accepted,,
+GearRepaired,Stage3,5,Gear repaired,Count,Times,False,Gear/GearModel.h:Repair,,
+GiftsKept,Stage3,5,Things people gave you,Count,Times,False,Story:Room.Gift,,Each different thing once.
+WrenchKept,Stage3,5,Kept Lenny's wrench,Flag,Times,False,Story:Story.Lenny.WrenchKept,,
+MovedUp,Stage4,6,Moved up,Flag,Times,False,Story:Story.MoveUp.Accepted,,
+SecretFound,Stage4,6,What the last tenant left,Flag,Times,False,Story:Story.Secret.Found,,
+RentsAfterALoss,Stage4,6,First rents paid after losing a place,Count,Times,False,Story:Demo.Ending.Evicted + Story:Demo.Ending.Caught + Economy/EconomyModel.h:BillPaid,A new run knows nothing about the last one. How the last run ended has to be kept per player.,
+MostPlantsAtOnce,Stage4,6,Most plants growing at once,Highest,Plants,False,,Nothing counts how many pots have a living plant in them at the same time.,
+SmallDays,Stage3,0,Days in a row with two plants or fewer,Streak,Days,False,Economy/EconomyModel.h:DayEnded,Nothing counts how many pots have a living plant in them at the same time.,
+CleanRunsInARow,Stage3,0,Clean delivery runs in a row,Streak,Times,False,Road/RoadModel.h:bClean,,
+BelievableWeeks,Stage3,0,Weeks of believable books,Count,Weeks,False,Laundering/LaunderingModel.h:Believable + Laundering/LaunderingModel.h:Reported,,
+CleanMoney,Stage3,0,Clean money taken home,Sum,USD,False,Laundering/LaunderingModel.h:PaidToOwner,,
+Regulars,Stage3,0,Regulars,Highest,People,False,Economy/RegularsModel.h:FRegular,,For the title The plug.
+PaydaysMetInARow,Update2,0,Paydays met in a row,Streak,Times,False,Crew/CrewModel.h:PaidOnTime + Crew/CrewModel.h:MissedPayday,,
+CrewBailedOut,Update2,0,Crew bailed out,Count,People,False,Crew/CrewModel.h:BailedOut,,
+SilentArrests,Update3,0,Arrests where you kept quiet,Count,Times,False,,Questioning is only a design and its tables so far. It has no simulation code.,For the title Stands up too.
+LicenseHeld,Later,0,Licensed,Flag,Times,False,,The way out has no simulation code yet.,For the title Licensed too.

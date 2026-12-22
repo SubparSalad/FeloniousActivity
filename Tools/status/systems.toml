@@ -463,6 +463,15 @@ numbers = ["Data/Progression", "Tools/pacing.py", "Tools/long-game.sh"]
 coming = ["code"]
 
 [[system]]
+name = "Achievements and stats"
+about = "What the game remembers about how you play, and a nod for playing small, quiet or kind."
+stage = "4"
+version = 6
+design = ["docs/achievements.md"]
+numbers = ["Data/Progression/DT_TrackedStats.csv", "Data/Progression/DT_Achievements.csv"]
+coming = ["code"]
+
+[[system]]
 name = "The town past the Halcyon"
 about = "Corvale: six districts that open a slice at a time, with places to rent, buy and avoid."
 stage = "3"

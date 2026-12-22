@@ -57,6 +57,7 @@ class Workshop(unittest.TestCase):
         (self.root / "docs/level").mkdir(parents=True)
         shutil.copy(REPO / "docs/level/studio-layout.csv", self.root / "docs/level")
         (self.root / "SourceArt").symlink_to(REPO / "SourceArt")
+        (self.root / "Plugins").symlink_to(REPO / "Plugins")
 
     def replace(self, table, old, new):
         """Changes one piece of a table's text, the way somebody typing in VS Code would."""
@@ -480,6 +481,124 @@ class NotTooStrict(Workshop):
         self.set_cell("Core/DT_GameRules.csv", "VersionOne", "PlayerMaxPricePerGramUSD", "10")
         self.set_cell("Core/DT_GameRules.csv", "VersionOne", "StartingPricePerGramUSD", "10")
         self.assert_fine()
+
+
+class StatsAndAchievements(Workshop):
+    """docs/achievements.md: what the game counts, and what it gives an achievement for."""
+
+    STATS = "Progression/DT_TrackedStats.csv"
+    ACHIEVEMENTS = "Progression/DT_Achievements.csv"
+
+    def add_achievements(self, count, **cells):
+        """More rows like The Usual, each with its own name."""
+        path = self.root / "Data" / self.ACHIEVEMENTS
+        header, *lines = cells_of(path.read_text(encoding="utf-8"))
+        usual = next(line for line in lines if line[0] == "TheUsual")
+        out = io.StringIO()
+        for index in range(count):
+            row = {**dict(zip(header, usual)), "Name": f"Extra{index}", "DisplayName": f"Extra {index}", **cells}
+            csv.writer(out, lineterminator="\n").writerow(row.values())
+        path.write_text(path.read_text(encoding="utf-8") + out.getvalue(), encoding="utf-8")
+
+    def test_the_design_page_lists_every_achievement_as_the_table_has_it(self):
+        page = (REPO / "docs/achievements.md").read_text(encoding="utf-8")
+        for name, row in check_data.read_table(REPO / "Data" / self.ACHIEVEMENTS).rows.items():
+            self.assertIn(f"| {row['DisplayName']} | {row['Description']} |", page, f"{name} in docs/achievements.md")
+
+    def test_a_title_about_a_stat_nobody_keeps(self):
+        self.set_cell("Progression/DT_Titles.csv", "FairWeight", "Stat", "FullBagsShare")
+        self.assert_says("DT_Titles.csv", 'there is no row "FullBagsShare" in DT_TrackedStats', "FullBagShare", count=1)
+
+    def test_a_stat_from_a_name_the_code_no_longer_has(self):
+        self.set_cell(self.STATS, "BagsSold", "RecordedBy", "Economy/EconomyModel.h:SaleFinished")
+        self.assert_says("Row BagsSold, column RecordedBy", '"SaleFinished" is not in Economy/EconomyModel.h any more', count=1)
+
+    def test_a_stat_from_a_header_that_isnt_there(self):
+        self.set_cell(self.STATS, "BagsSold", "RecordedBy", "Economy/SalesModel.h:SaleCompleted")
+        self.assert_says('no header "Economy/SalesModel.h"', count=1)
+
+    def test_a_stat_from_a_story_event_with_a_typo(self):
+        self.set_cell(self.STATS, "SecretFound", "RecordedBy", "Story:Story.Secret.Fuond")
+        self.assert_says('no event "Story.Secret.Fuond" in DT_StoryTags', "Story.Secret.Found", count=1)
+
+    def test_a_stat_from_words(self):
+        self.set_cell(self.STATS, "BagsSold", "RecordedBy", "the selling model")
+        self.assert_says('"the selling model" is not a place a stat can come from', count=1)
+
+    def test_a_stat_nothing_records_has_to_say_so(self):
+        self.set_cell(self.STATS, "LicenseHeld", "Missing", "")
+        self.assert_says("Row LicenseHeld, column Missing", "Say what the simulation still has to record", count=1)
+
+    def test_a_stat_nothing_uses(self):
+        self.set_cell(self.STATS, "BagsSold", "bOnEndCard", "False")
+        self.set_cell(self.ACHIEVEMENTS, "OpenForBusiness", "Stat", "PlantsHarvested")
+        self.assert_says("Row BagsSold", "kept but never used", count=1)
+
+    def test_an_achievement_that_comes_before_its_stat(self):
+        self.set_cell(self.ACHIEVEMENTS, "StillHere", "Stat", "ProblemsCured")
+        self.assert_says("Row StillHere, column Stat", "ProblemsCured only arrives in demo version 4", count=1)
+
+    def test_an_achievement_everybody_would_earn_on_the_first_night(self):
+        self.set_cell(self.ACHIEVEMENTS, "SomethingAboutMitch", "JudgedAt", "DayEnd")
+        self.assert_says("Row SomethingAboutMitch, column JudgedAt", "earned on the first night", count=1)
+
+    def test_an_achievement_that_needs_nothing(self):
+        self.set_cell(self.ACHIEVEMENTS, "FirstThousand", "Threshold", "0")
+        self.assert_says("Row FirstThousand, column Threshold", "reached before anybody plays", count=1)
+
+    def test_an_achievement_for_an_average(self):
+        self.set_cell(self.ACHIEVEMENTS, "TenGrand", "Stat", "FullBagShare")
+        self.assert_says("Row TenGrand, column Stat", "Averages are for titles", count=1)
+
+    def test_a_yes_or_no_with_a_number(self):
+        self.set_cell(self.ACHIEVEMENTS, "HiMom", "Threshold", "3")
+        self.assert_says("Row HiMom, column Threshold", "is a yes or no", count=1)
+
+    def test_a_closest_call_the_wrong_way_round(self):
+        self.set_cell(self.ACHIEVEMENTS, "CuttingItFine", "Comparison", "AtLeast")
+        self.assert_says("Row CuttingItFine, column Comparison", "keeps the lowest", count=1)
+
+    def test_moving_up_before_the_demo_can_end_that_way(self):
+        self.set_cell(self.ACHIEVEMENTS, "Enough", "JudgedAt", "MoveUp")
+        self.assert_says("Row Enough, column Version", "endings arrive in demo version 6", count=1)
+
+    def test_no_achievement_for_selling_to_someone_in_trouble(self):
+        self.set_cell(self.STATS, "TroubleEased", "RecordedBy", "Story:Story.Lenny.SoldAnyway")
+        self.assert_says("Row NotTonight, column Stat", "no achievement is ever given for that", count=1)
+
+    def test_no_achievement_for_using_product(self):
+        self.set_cell(self.STATS, "TroubleEased", "RecordedBy", "Story:Smoke.Shared")
+        self.assert_says("Row NotTonight, column Stat", "no achievement is ever given for that", count=2)     # the story has no such event either
+
+    def test_names_suit_all_ages(self):
+        self.set_cell(self.ACHIEVEMENTS, "TopShelf", "DisplayName", "High Times")
+        self.assert_says("Row TopShelf, column DisplayName", 'says "High"', count=1)
+
+    def test_two_achievements_with_one_name(self):
+        self.set_cell(self.ACHIEVEMENTS, "TopShelf", "DisplayName", "enough")
+        self.assert_says('is also the name of', count=1)
+
+    def test_a_description_that_doesnt_fit(self):
+        self.set_cell(self.ACHIEVEMENTS, "TopShelf", "Description", "Grow " + "and grow " * 12 + "a batch.")
+        self.assert_says("Row TopShelf, column Description", "100 is the most that fits", count=1)
+
+    def test_more_achievements_than_steam_gives_a_new_game(self):
+        self.add_achievements(43, Release="Update2")
+        self.assert_says("has 101 rows, and Steam gives a new game 100", count=1)
+
+    def test_a_launch_that_leaves_the_updates_no_room(self):
+        self.add_achievements(7)
+        self.assert_says("has 61 achievements by Early Access", count=1)
+
+    def test_mostly_about_money(self):
+        for row in ("ItsSunday", "HiMom", "GoodForIt", "WhatSmell", "ColdCase", "PlantDoctor"):
+            self.set_cell(self.ACHIEVEMENTS, row, "Path", "Money")
+        self.assert_says("has 11 Money achievements out of 54", "At most 20% are for money", count=1)
+
+    def test_a_way_to_play_that_is_left_out(self):
+        for row in ("OnTheBooks", "Enough"):
+            self.set_cell(self.ACHIEVEMENTS, row, "Path", "GettingBy")
+        self.assert_says("has only 3 achievements for StayingSmall", count=1)
 
 
 class RulesBetweenCells(Workshop):

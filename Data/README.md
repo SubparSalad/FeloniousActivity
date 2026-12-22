@@ -71,6 +71,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_Backgrounds.csv](Progression/DT_Backgrounds.csv) | Character creation's starting place, family money and ties (#82 to #94). |
 | [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
 | [Progression/DT_Titles.csv](Progression/DT_Titles.csv) | Titles others see, earned from how you work (#251). |
+| [Progression/DT_TrackedStats.csv](Progression/DT_TrackedStats.csv) | The numbers the game keeps about how you play, where each one comes from in the simulation, and what's still missing ([achievements](../docs/achievements.md)). |
+| [Progression/DT_Achievements.csv](Progression/DT_Achievements.csv) | Achievements: what earns each one, over one run or all of them, and which way of playing it rewards. |
 
 **After an arrest** (stage 2 and later; design in [docs/after-the-arrest.md](../docs/after-the-arrest.md)). Nothing in the game reads these yet. Every row has a `Release`, and `python3 Tools/caught.py` plays the numbers and prints how a week on bail ends.
 
