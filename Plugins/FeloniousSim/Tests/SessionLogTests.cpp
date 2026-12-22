@@ -269,10 +269,38 @@ SIM_TEST("session log: a save section goes into the log and comes out the same")
 	EXPECT_TRUE(!ReadState(Odd, IdBack, SectionBack), "half a byte is refused");
 }
 
+namespace
+{
+	// The newest kind of selling event. A kind added to EconomySim::EEventType stops this
+	// from compiling until it is listed here, so the test below can't miss it.
+	EconomySim::EEventType LastSellingEvent()
+	{
+		using EType = EconomySim::EEventType;
+		EType Last = EType::OrderTexted;
+#pragma GCC diagnostic push
+#pragma GCC diagnostic error "-Wswitch"
+		for (int Type = 0; Type <= 255; ++Type)
+		{
+			switch (static_cast<EType>(Type))
+			{
+			case EType::OrderTexted: case EType::OrderDeclined: case EType::OrderExpired: case EType::VisitorArrived:
+			case EType::VisitorLeft: case EType::HaggleStarted: case EType::SaleCompleted: case EType::WalkedAway:
+			case EType::RentReminder: case EType::BillPaid: case EType::BillMissed: case EType::Evicted: case EType::DayEnded:
+			case EType::WaitingAtDoor: case EType::Tipped: case EType::CreditRepaid: case EType::Referred:
+			case EType::Remembered: case EType::StoppedTexting:
+				Last = static_cast<EType>(Type);
+				break;
+			}
+		}
+#pragma GCC diagnostic pop
+		return Last;
+	}
+}
+
 SIM_TEST("session log: every selling event has a name of its own, and a new one is never lost")
 {
 	std::set<std::string> Names;
-	const int Known = static_cast<int>(EconomySim::EEventType::Remembered) + 1;
+	const int Known = static_cast<int>(LastSellingEvent()) + 1;
 	for (int Type = 0; Type < Known; ++Type)
 	{
 		EconomySim::FEvent Event;

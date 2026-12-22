@@ -263,6 +263,8 @@ The first month made `IA_Interact` on E. Using what you hold and adjusting get t
 
 The game has almost no HUD: a dot to aim with, the look-at prompt, and captions. The [screen design](../../ui/README.md#1-the-rooms-hud) has a picture and the steps; this part follows them.
 
+**Never used the widget editor?** Start with [the widget editor from zero](../demo-screens/widget-editor-basics.md) and [the shared pieces](../demo-screens/shared-pieces.md). Then [the room's HUD](../demo-screens/room-hud.md) spells out every piece and wire of this part. Where this part and those pages differ, follow the pages.
+
 Steps 1 and 2 come first because every later screen builds on them. Changing them in week 20 would mean redoing a dozen screens.
 
 1. **Font size.** **Edit → Project Settings → Engine → User Interface**, under **UMG Fonts**, set **Font Resolution** to **72**. Now size 24 in a widget is the same size as 24 in the design's pictures. At Unreal's old default of 96, everything comes out a third bigger.
@@ -297,7 +299,7 @@ The game uses Esc to back out of every screen and to pause. In the editor, Esc s
 
 1. **Edit → Editor Preferences → General → Keyboard Shortcuts.** Search `Stop`, find **Stop** under **Play World (PIE/SIE)**, and change it from **Escape** to **Shift+Escape**. From now on, Shift+Esc stops Play, and plain Esc reaches the game.
 2. Make an input action `IA_Pause` (**Digital (bool)**) and map it to **Escape** in your mapping context.
-3. Make `WBP_PauseMenu` in `UI/` from [screen 10](../../ui/README.md#10-pause): **Resume** and **Quit** for now, with keyboard focus on Resume when it opens. Settings and Quit to title join it with the screens they open.
+3. Make `WBP_PauseMenu` in `UI/` from [screen 10](../../ui/README.md#10-pause): **Resume** and **Quit** for now, with keyboard focus on Resume when it opens. Settings and Quit to title join it with the screens they open. Piece by piece: [Pause](../demo-screens/pause.md), whose prompt also covers step 4.
 4. In your player controller: on `IA_Pause`, if the local player has no other screen open, create `WBP_PauseMenu` (only after **Is Local Controller**), add it to the viewport, **Set Input Mode Game and UI** and show the cursor. Only in solo (the game state's **Player Array** has one entry) does it also **Set Game Paused**: with two players the world keeps running, as in any co-op game.
 
 **If it doesn't work:**

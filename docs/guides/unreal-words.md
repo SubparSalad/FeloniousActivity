@@ -137,6 +137,11 @@ The words the [build weeks](build-weeks/README.md) add.
 | **Dynamic material instance** | A material instance a Blueprint makes while playing, so it can change a setting, like the soil's wetness |
 | **Widget Blueprint** | A screen or part of one, built in UMG. Names start with `WBP_` |
 | **UMG** | Unreal's tool for building screens: the widget designer |
+| **Anchor** | The spot on the screen a widget holds on to, such as the top right corner, so it stays put on a wider or narrower screen |
+| **Canvas Panel** | The widget that lets you put others anywhere on the screen. Most full screens start with one |
+| **Slot** | The settings that say where a widget sits in the box around it: its anchor, position and padding. At the top of Details |
+| **Brush** | How a box is painted: its color, its corners and its outline |
+| **Focus** | The one button the keyboard or gamepad would press now. Ours has an amber ring |
 | **Widget Switcher** | A widget that shows one of its children at a time, like the phone's pages |
 | **Input mode** | Whether keys and the mouse go to the game, the screen, or both. **Set Input Mode Game and UI** frees the mouse for the phone |
 | **View target** | What the player's camera looks through. The scale station blends it to a camera above the table |

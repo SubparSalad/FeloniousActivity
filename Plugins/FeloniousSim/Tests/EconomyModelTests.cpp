@@ -780,6 +780,7 @@ SIM_TEST("a light bag gets a grumble, a heavy one a thank-you, and a bag that lo
 		"a generous bag: a thank-you");
 	EXPECT_TRUE(Sell(2.0f, Line) == EOfferResult::BagTooLight, "2 g handed over as an eighth looks like the wrong bag");
 	EXPECT_TRUE(Sell(0.1f, Line) == EOfferResult::BagTooLight, "a pinch handed over as an eighth is refused");
+	EXPECT_TRUE(Sell(1e30f, Line) == EOfferResult::BagTooLight, "a bag heavier than the building is a broken number, not a bag: refused, so the day's grams stay a number the save can hold");
 }
 
 SIM_TEST("a sealed bag is sold by what is really in it and the grade it was sealed with, never by what the scale showed")
@@ -976,6 +977,23 @@ SIM_TEST("rent: a reminder the morning before, then on day 7 the rent comes out 
 	EXPECT_TRUE(Economy.Yesterday.Day == Bill.FirstDueDay && Economy.Yesterday.MoneyOut == Bill.Amount, "rent day's summary shows the rent as money out");
 	EXPECT_TRUE(DaysUntilDue(Economy, Rent) == Bill.IntervalDays - 1, "the next rent is a week on");
 	EXPECT_TRUE(!Economy.bEvicted, "not evicted");
+}
+
+SIM_TEST("rent due on day 2 is still reminded about: the run starts at the very minute the reminder comes")
+{
+	FSetup Early = Setup();
+	const int Rent = Data().BillIndex("Rent");
+	Early.Bills[static_cast<size_t>(Rent)].FirstDueDay = 2;
+	const FMinute WakeUp = At(1, Early.Rules.WakeUpHour);
+	for (const FMinute Start : { WakeUp, WakeUp + 90, WakeUp - 60 })
+	{
+		FEvents Events;
+		FEconomy Economy = NewEconomy(Early, Start, 1, Events);
+		AdvanceTo(Economy, Early, At(2, 23), Events);
+		const auto Reminders = OfType(Events, EEventType::RentReminder);
+		EXPECT_TRUE(Reminders.size() == 1 && Reminders[0].Bill == Rent && Reminders[0].Minute == std::max(Start, WakeUp),
+			"one reminder on day 1, starting at minute " + std::to_string(Start) + ": " + std::to_string(Reminders.size()));
+	}
 }
 
 SIM_TEST("too little cash on rent day ends the run with an eviction, and nothing happens after it")

@@ -50,6 +50,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Naming and folders](guides/naming-and-folders.md) | Where files go and what to call them. |
 | [Your first month](guides/first-month/README.md) | A learning path in 20 sessions, from never having opened Unreal to walking around the gray-box studio and picking up a watering can. |
 | [Build weeks](guides/build-weeks/README.md) | What comes after the first month: the 26 build weeks of the one-room demo's version one, click by click, from switching on the simulation plugin to the fun check, with a [troubleshooting page](guides/build-weeks/when-it-doesnt-work.md). Written ahead of the editor. |
+| [Demo screens](guides/demo-screens/README.md) | How to build version one's 12 screens in Unreal's widget editor, for someone who has never opened it: the editor from zero, the shared text and buttons, then every piece of each screen with its name, size and color. |
 | [Working with Claude](guides/working-with-claude.md) | Claude Code on your PC and Claude in the project: describing features, reporting problems, Unreal MCP and Remote Control. |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |

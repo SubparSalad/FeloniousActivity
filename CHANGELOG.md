@@ -14,6 +14,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Added
 
+- Guides for building version one's 12 screens (`docs/guides/demo-screens/`): Unreal's widget editor from zero, the text and buttons every screen shares, then each screen piece by piece with names, sizes and colors, planned so nothing is cut off at the largest text size or on a Steam Deck. Not tried in Unreal yet.
 - Gray-box models for the small things in the first ten minutes: the starter kit box, soil bag, seed packet and empty pot, a tap with running water and a puddle, the welcome note, the light switch, the outlet with the lamp's plug, the ceiling bulb, the pile of trimmed leaves, the box of baggies, and the stash jar with buds that fill it. Each has its place in the studio layout. The front door's chain track is now on the room side, so if you already imported `SM_FrontDoor`, reimport it.
 - Twenty icons for version one's screens, not in the game yet: the phone's Texts and Price apps, the mouse buttons on prompts, the scale's three grab sizes, rent day in the week's dots, and the arrows and marks around them. Each can be told apart by its shape alone, without color and at Steam Deck size (`docs/ui/icons.md`).
 - The save keeps each player's skills too, ready for demo version 4: every skill's practice, lessons and last day of use, and how many times each chore already counted today, so quitting and reloading can't make the same chore count from full again. In co-op, each player's skills are saved separately inside the host's run (not in the game yet).
@@ -84,6 +85,10 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- The landlord's reminder comes even when rent is due on day 2. The reminder goes out at wake-up the day before, and a run that starts at that very minute skipped it.
+- A regular who stops texting for good now has a name of their own in the playtest log, "Regular.Stopped", instead of an event number.
+- A damaged save can't slip impossible numbers into the game any more. Cash, a time or a count at the very top of its range used to load as good, then overflow on the next sale or hour, and a plant with a near-endless amount of water stopped being a number as it grew, so the game wrote a save it then refused to load. Every saved number now has a limit far past anything a real run can reach.
+- A garbled day, customer or bill in a save is refused with a message and the save left as it is, instead of quietly becoming a fresh one. The same goes for a cash jar, orders, bills, pot, tray or scale whose bytes belong to something else.
 - Deleting the save for a new run can't leave a damaged one behind any more. If another program had one of the save's files open, the game deleted the others anyway, and the next start said the save was damaged and refused to save. Now it stops at the first file it can't delete, the old run still loads, and you can delete it again.
 - Heat and the case file each roll their own dice now. Both started from the run's seed exactly as the selling does, so all three got the same random numbers in the same order: a run where the first regular texted early was always a run where the patrol came early too. Neither is in the game yet, so no run changes.
 - A save file that is there but can't be opened for a moment (a virus scan or a cloud-sync program has it, or the disk gave an error) is no longer taken for "no save yet". Before, the game started an empty run and wrote it over the real one, or quietly fell back to the older backup and dropped the newest changes. Now it shows a message, changes nothing, and the run is there on the next start.

@@ -955,6 +955,22 @@ SIM_TEST("the judge: a search warrant needs a place tied to the player and fresh
 	EXPECT_TRUE(JudgeWarrant(Elsewhere, Data, EWarrant::Search, Items, Count, Stash).Reason == EReason::TooWeak, "so no search of it");
 }
 
+SIM_TEST("a warrant built on an item of a kind that doesn't exist, as a damaged save could hold, gives that item no weight")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = Start(Data);
+	BuildHomeCase(Case, Data);
+	int Items[MaxAffidavitItems] = {};
+	const int Count = BuildAffidavit(Case, Data, EWarrant::Search, Home, Items, MaxAffidavitItems);
+	EXPECT_TRUE(Count > 0 && JudgeWarrant(Case, Data, EWarrant::Search, Items, Count, Home).Strength > 0.f, "a real item has weight");
+	for (int Index = 0; Index < Case.ItemCount; ++Index)
+	{
+		Case.Items[Index].Kind = static_cast<EEvidence>(255);
+	}
+	const FRuling Ruling = JudgeWarrant(Case, Data, EWarrant::Search, Items, Count, Home);
+	EXPECT_TRUE(Ruling.Result == ERuling::Denied && Ruling.Strength == 0.f && Ruling.Weights[0] == 0.f, "an item of no known kind has none");
+}
+
 SIM_TEST("the judge: evidence older than FreshDays counts for StaleShare, and evidence that was thrown out taints an affidavit")
 {
 	const FData Data = Exact(Stage2());
