@@ -95,6 +95,8 @@ Two more checks: **Get Player Controller** with index 0 in gameplay code is alwa
 | --- | --- |
 | Somebody stands still and never starts | Press **P** in the editor. No green floor where they stand, or where they're going, means the **Nav Mesh Bounds Volume** doesn't reach, or something's in the way |
 | The floor's green and they still don't move | Is there an AI Controller? In the character's **Class Defaults**, **Auto Possess AI** is **Placed in World or Spawned**. Then check the StateTree is set on the controller |
+| An arrow points at a box and they go back to the start instead | The box's **Enter Condition** said no, and a plain arrow doesn't look further. Use **Next Selectable State**, with the other boxes underneath in the order you want them tried |
+| They walk about and nobody can see them | A box hid them and the next one didn't show them again. Every box that walks needs the task that shows them |
 | They're stuck in one state | Play, then open the StateTree and its debugger (**Window → Debugger**): it shows the state they're in and which arrows it tried |
 | They start the same thing over and over | Two arrows lead back to each other. One needs to wait, or needs a condition |
 | A send of an event does nothing | The tag in the arrow and the tag that was sent aren't the same one, letter for letter. Pick both from the list |
@@ -106,7 +108,7 @@ Two more checks: **Get Player Controller** with index 0 in gameplay code is alwa
 | You see | Try |
 | --- | --- |
 | A door in a copied hallway works for the host only | Things with rules don't belong in a Level Instance. Take it out, and place it in `L_Studio` itself |
-| You changed the hallway and only one copy changed | You broke the copy apart, or edited the actors on top of it. Right-click the instance → **Level → Edit**, change it there, then **Commit** |
+| You changed the hallway and only one copy changed | You broke the copy apart, or edited the actors on top of it. Right-click the instance → **Level → Edit**, change it there, then click **Save** in the **Details** panel |
 | Lights vanished from a building's front | It's a Packed Level Actor: it keeps plain models only. Put lights and signs next to it |
 | What you placed is in the wrong level | In **Window → Levels**, the blue name is where new things go. Right-click the right one → **Make Current**, then cut and paste them over |
 | The game got slow outside | `stat unit` first. Then lights without a **Max Draw Distance**, then shadows. [When the game is slow](../when-the-game-is-slow.md) |

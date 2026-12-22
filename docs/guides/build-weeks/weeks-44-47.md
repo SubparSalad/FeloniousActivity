@@ -50,8 +50,8 @@ You never see either one. From now on `Raided` isn't something heat does: the ca
    >
    > For testing, server only: fa.Case prints the strength, the line, each item with its age, and the last ruling with its reason; fa.CaseAdd with UndercoverBuy or PlainView and how many, since everything else reaches the file through fa.HeatEvent; fa.CaseReview runs the morning review now. Show strength and line in the server's WBP_DebugSim. Then tell me what's left.
 
-2. **Import the five tables** from `Data/Law` into `Data/`, with the row types Claude names. Reimport `DT_GameRules` and `DT_CreatorRules`.
-3. Set **Game Rules** to `StageTwo` everywhere `VersionTwo` was picked: search the Outliner for `BP_GameState`, open it, and go through its components. **New run.**
+2. **Import the five tables** from the repository's `Data/Law` into `Content/FeloniousActivity/Data`, with the row types Claude names. Reimport `DT_GameRules` and `DT_CreatorRules`.
+3. Set **Game Rules** to `StageTwo` everywhere `VersionTwo` was picked: open `BP_GameState` from the Content Drawer and click through its components, **Game Clock**, **Economy**, **Heat**, **Hallway** and the case. **New run.**
 
 ### Part 2: Watch one get built
 
@@ -131,7 +131,7 @@ This is the part with no design page. These rules use only what the case file al
    >
    > Server only, a Can See node: distance, angle, a trace to the head and to the hands, and whether the target stands in a BP_DarkSpot. It looks four times a second, never every frame, and only while a player is outside.
    >
-   > BP_Officer in Heat, a child of BP_HallPerson with its own tree, and tasks for it: Walk Route (BP_PatrolRoute, with its waits), Look Up At 4B, Follow, Stop And Talk, Give Up. He sends his own tree events when what he sees changes: Patrol.Sees.Player, Patrol.Lost.Player, Patrol.Sees.Light. The light he writes down is the LightLeakHour heat that's counted already: he makes it visible, he never adds it twice. A bag in hand at a stop is RecordEvidence PlainView. At probable cause the stop is Arrest. Then tell me what's left, and leave the tree to me.
+   > BP_Officer in Heat, a child of BP_HallPerson with its own tree, and tasks for it: Walk Route (BP_PatrolRoute, with its waits, round and round: it never finishes), then Look Up At 4B, Follow, Stop And Talk and Give Up, which each finish when they're done. Follow finishes when he has caught up. He sends his own tree events when what he sees changes: Patrol.Sees.Player, Patrol.Lost.Player, Patrol.Sees.Light. Each time Walk Route starts, he sends again what he sees right then, so nothing is lost while he was looking up. The light he writes down is the LightLeakHour heat that's counted already: he makes it visible, he never adds it twice. A bag in hand at a stop is RecordEvidence PlainView. At probable cause the stop is Arrest. Then tell me what's left, and leave the tree to me.
 
 2. Place three `BP_DarkSpot` boxes over the dark places on your plan. They're invisible trigger boxes, about 3 × 3 × 2 m.
 
@@ -171,6 +171,7 @@ Add an **Enter Condition** to `Follow`: the case is at least at reasonable suspi
 | --- | --- |
 | He sees you through walls | The trace ignores the building's walls: a packed actor needs collision that blocks **Visibility** |
 | He sees you in the dark | You're half out of the `BP_DarkSpot` box, or it's too low. It must hold a standing person's head |
+| He stops at the end of his route and starts from the beginning | Walk Route finished. It has to go round, because `Walk` has no arrow for the end of it |
 | He turns on the spot between two boxes | Two arrows send him to and fro. Ask Claude for one second of patience before `Patrol.Lost.Player` |
 | He follows you into your flat | He shouldn't pass the building's front door. Take the lobby out of his reach: Claude can add it to Can See |
 
@@ -215,7 +216,7 @@ The player should feel watched, slow and small. They should see **who** came, **
 ### Part 2: Your parts
 
 1. **The knock.** Not the knock you know. Many hands at once, one long roll. Ask Claude to make it, like the police knock from week 37. The door shakes at strength 3 from the first second. Then a voice.
-2. **The light.** It's six in the morning and gray. The hallway's tubes are on, and through the window, blue and red on the ceiling, turning slowly, one color fading into the other over two seconds. [Never a flash.](../../settings-and-accessibility.md#motion-and-flashing)
+2. **The light.** It's six in the morning and gray. The hallway's tubes are on, and through the window, blue and red on the ceiling, turning slowly, one color fading into the other over two seconds. Make it from what you have: a Blueprint `BP_RaidLight` with `Sweep` and its **Timeline** copied from [week 36's car](weeks-34-38.md#part-1-the-patrol-car), the Timeline set to **Loop**, placed on the street below your window. Ask Claude to switch it on for every player when the search starts, and off when they leave. [Never a flash.](../../settings-and-accessibility.md#motion-and-flashing)
 3. **The paper.** The first deputy hands you a sheet: `BP_Note` with a `Look` of its own. Your name, the unit, the date, a judge's signature, and what they may look for. Ask Claude to fill it from the ruling. A player who reads it can later say *"the smell got me the warrant"*. It's worth more than any effect.
 4. **Doreen opens her door on the chain.** She always does. If she's friendly she says something to them, not to you.
 5. **What goes out.** Things leave in clear bags and plain boxes: `SM_CardboardBox`. The plant goes last, whole, in somebody's arms, past every door on the floor. It should be a little sad and a little funny.

@@ -22,9 +22,13 @@ From inside, version one only ever showed a strip of the hallway. The peephole s
 
 1. Place every row marked **2** in the [studio layout's placement table](../../level/studio-layout.md#placement-table) that's in the hallway: `Door_4A`, `Casing_4A`, `Number_4A`, `Door_4D`, `Casing_4D`, `Number_4D` and the light `Hall_Tube_C`. Leave `Door_4C` out: nothing shows it yet.
 2. Place the target points marked 2: `Spot_NeighborDoor`, `Spot_NoteDrop` and the three in **Studio/Spots** (`Spot_InsideDoor`, `Spot_InsideSink`, `Spot_InsideCloset`). Search `Target Point` in the **Place Actors** panel.
-3. **The flicker.** Make `BP_HallTube` in `Environment/Hallway` (Actor). Give it the fitting `SM_HallTube` and a **Rect Light** with the settings of `Hall_Tube_A`, and swap it in for `Hall_Tube_A` and its case.
+3. **The flicker.** Make `BP_HallTube` in `Environment/Hallway` (Actor), with two components. Their numbers are measured from the Blueprint's own middle:
+   - `Fitting`, a **Static Mesh** with `SM_HallTube`: Location 0, 0, 0, Rotation Z 90.
+   - `Tube`, a **Rect Light**: Location 0, 0, -5, Rotation Y -90, so it shines down. Copy its settings from [the hallway tubes](../../level/room-lighting.md#the-hallway-tubes-hall_tube_a-and-hall_tube_b), top to bottom.
+
+   In `L_Studio`, delete `Hall_Tube_A` and `Hall_Tube_A_Case`. Drag in a `BP_HallTube` and type Location -200, -360, 260, with no rotation. The hallway should look as it did. Now make it dip:
    - Add a **Timeline** called `Dip`, 0.6 seconds long, with one float track: 1 at 0, 0.6 at 0.3, 1 at 0.6.
-   - **Update** → **Set Intensity** on the light with 400 × the track's value.
+   - **Update** → **Set Intensity** on `Tube` with 400 × the track's value.
    - **Event BeginPlay** → a custom event `NextDip`: **Delay** with **Random Float in Range** 4 to 20 → play `Dip` from the start → `NextDip` again.
    - It never goes dark and never dips twice in a second. That's a rule, for people who can't take [flashing](../../settings-and-accessibility.md#motion-and-flashing).
 
@@ -68,8 +72,10 @@ One small Blueprint does it: an invisible box on the inside of the door that you
 
 1. **The street, far below.** Place `Street_Ground` and `Building_Across` from the layout's **Street/Optional** table, if you haven't. If the level still has its own floor, delete it or move it down to Z -1010.
 2. Import the version 2 models in `SourceArt/Environment/Street/` into `Content/FeloniousActivity/Environment/Street`, then place the street rows of the [version 2 props](../../level/later-props.md#version-2): four streetlights, the bus shelter and its sign, `Car_A`, `Car_B`, the bin and its lid. Leave the patrol car out: it's a sample, and week 36 drives a real one.
-3. **Light the lamps.** Make `BP_Streetlight` (Actor) with `SM_Streetlight` and a **Spot Light** at the end of its arm, pointing straight down (Rotation Y -90). Location about 0, 150, 780: move it until it sits under the lamp head. **Use Temperature** on, 2700. **Intensity** 8000 lumens, **Attenuation Radius** 1400, **Outer Cone Angle** 60, **Cast Shadows** off. Swap it in for the four.
-   - They're lit from sunset to sunrise. On BeginPlay (every PC) get the Game Clock and bind **On Hour Passed**: **Set Visibility** on the light when the hour is at or past `SunsetHour`, or before `SunriseHour`.
+3. **Light the lamps.** Make `BP_Streetlight` (Actor) with `SM_Streetlight` and a **Spot Light** at the end of its arm, pointing straight down (Rotation Y -90). Location about 0, 150, 780: move it until it sits under the lamp head. **Use Temperature** on, 2700. **Intensity Units: Lumens** first, then **Intensity** 8000: change the units afterwards and Unreal changes your number. **Attenuation Radius** 1400, **Outer Cone Angle** 60, **Cast Shadows** off. Swap it in for the four.
+   - They're lit from sunset to sunrise. Add a **Custom Event** `CheckSun`: the Game Clock's **Get Sun Progress** → **Set Visibility** on the light, on when the number is below 0, which means night.
+   - **Event BeginPlay** → call `CheckSun` once, then **Set Timer by Event** with **Time** 1 and **Looping** ticked, its red pin to `CheckSun`. Your [wall clock](weeks-01-04.md#part-2-the-wall-clock) works the same way.
+   - Don't use **On Hour Passed** here. Only the server hears it, so a second player's street would stay dark.
 4. Give `Car_A` and `Car_B` two different colors in their `Graybox_Coat` slot, neither of them black and white. An ordinary parked car must never look like a police car.
 5. **The curtains** are drawn when you get them. Opening them to look out is the point: from now on, looking costs you a little cover. At night with the lamp on and the closet open, somebody can look back.
 
@@ -81,7 +87,7 @@ One small Blueprint does it: an invisible box on the inside of the door that you
 4. Open the door while looking: the view goes back to you by itself.
 5. **The window.** Stand [35 cm back, then a meter back](../../level/studio-layout.md#the-window-at-night). Close up you see the road. A step back, the bus stop. You should never see the pavement right below you, however you try.
 6. Watch dusk from the window: the streetlights come on.
-7. **Two players:** player 1 looks through the peephole. Player 2 sees them stand at the door, still. Player 2's view doesn't change. Both can look at once.
+7. **Two players:** player 1 looks through the peephole. Player 2 sees them stand at the door, still. Player 2's view doesn't change. Both can look at once. After dark, both have streetlights.
 
 **If it doesn't work:**
 
@@ -94,6 +100,7 @@ One small Blueprint does it: an invisible box on the inside of the door that you
 | No prompt on the viewer | `Reach` ignores **Visibility**, or the door's own box is in front of it. Move the actor to Y -244 |
 | Both players' views change | Look Through is running on every PC. Tell Claude |
 | The street is black at night | The lamps' lights are switched off, or too weak to reach: 10 m is far. Try 15000 lumens |
+| Streetlights in the host's window only | `CheckSun` runs after a **Switch Has Authority**, or it's bound to **On Hour Passed**. It needs the timer, on every PC |
 
 **Done when:**
 
@@ -124,15 +131,16 @@ It's the chart from [People at the door](../../people-at-the-door.md#doreen-4a),
 | **The StateTree** (you draw it) | Knows how to *be* there: open the door, walk out, stand, walk home |
 | **The AI Controller** | The invisible driver of a character nobody plays. It exists **on the server only**, so the tree runs only there. Other PCs just see her walk |
 
-Three rules that save hours, all found the hard way by other people:
+Four rules that save hours, all found the hard way by other people:
 
-1. **The StateTree component goes on the AI Controller,** not on the character. On the character it looks right and never runs.
+1. **The StateTree component goes on the AI Controller,** not on the character. On our characters it looks right and never runs. Epic's tutorial does put it on the target itself, and there it works: that target has no AI Controller and uses the plain **StateTree** component. Ours is called **State Tree AI**. It belongs on a controller, and it has a schema of its own.
 2. **The first task to finish ends the box.** So a task that only opens a door must *not* say it's finished, or she'd never walk through it. Only the walk finishes.
 3. **A box that ends with no arrow out of it starts the whole tree again.** Every box where something finishes needs an arrow.
+4. **A plain arrow only knocks at one door.** If the box it points to has an **Enter Condition** that says no, the arrow fails. It doesn't try the box below. An arrow to an outer box does try the boxes inside it, from the top, and so does the arrow called **Next Selectable State** with the boxes underneath.
 
 ### Part 1: An evening with Epic's tutorial
 
-1. **Settings → Plugins**. Search `StateTree`. Tick **StateTree** and **GameplayStateTree**. Say yes to the restart, but start it again with `bash Tools/open-editor.sh`, not the restart button, so it comes back in X11 mode.
+1. **Edit → Plugins**. Search `StateTree`. Tick **StateTree** and **GameplayStateTree**. Say yes to the restart, but start it again with `bash Tools/open-editor.sh`, not the restart button, so it comes back in X11 mode.
 2. Do [Epic's StateTree quick start](https://dev.epicgames.com/documentation/en-us/unreal-engine/statetree-quick-start-guide) in a throwaway level, `L_Test_StateTree`. It's one evening. Don't commit that level.
 3. Commit the plugin switch on its own: `tools: switch on StateTree`.
 
@@ -144,11 +152,11 @@ Three rules that save hours, all found the hard way by other people:
    >
    > A server-only Hallway component in the FeloniousSim plugin for BP_GameState, wrapping HallwaySim. Its Details: Game Rules, People, Routines, Visits, Reactions. It takes over the line at the door from BP_Visitor's own code of weeks 15 and 16, with exactly the same behavior, and the same seed the economy and heat use (Run info). Each game minute it works out WhereIs for everybody who lives on the floor.
    >
-   > A shared parent, BP_HallPerson in Content/FeloniousActivity/Heat: a Character with a Body and a Head static mesh, a Person row name from DT_HallPeople that sets its walk speed, a Go To variable (a Target Point) and a replicated Gesture name. Its AI Controller class is BP_HallPersonAI and Auto Possess AI is Placed in World or Spawned. When a person's place changes, set Go To, then send their tree a StateTree event with one of these tags, which you declare: Hall.Place.Home, Hall.Place.Asleep, Hall.Place.Out, Hall.Place.Peephole, Hall.Place.Hallway, and Hall.Visit for later. Send the current one once when the tree starts, so she's in the right box after a load.
+   > A shared parent, BP_HallPerson in Content/FeloniousActivity/Heat: a Character with a Body and a Head static mesh, a Person row name from DT_HallPeople that sets its walk speed, a Go To variable (a Target Point), a replicated Gesture name, and a Home Door variable with a Get Home Door function. Its AI Controller class is BP_HallPersonAI and Auto Possess AI is Placed in World or Spawned. When a person's place changes, set Go To, then send their tree a StateTree event with one of these tags, which you declare: Hall.Place.Home, Hall.Place.Asleep, Hall.Place.Out, Hall.Place.Peephole, Hall.Place.Hallway, and Hall.Visit for later. For Doreen, Go To is Spot_NeighborHome for Home, Asleep and Peephole (I place that one in part 3), Spot_NeighborDoor for Hallway and Spot_VisitorArrive for Out. After a load, first put her where she should be, then send the current tag once when the tree starts, so she doesn't walk there again. Add a StateTree condition called Not There Yet: true while the person is more than a step from Go To.
    >
-   > Then BP_HallDoor in Environment/Hallway, a child of BP_FrontDoor without its chain, its prompt or its use: Set Open for the server, a replicated Light Under Door and a replicated Eye Dark, each with an event for my looks. Add fa.Hall, which prints where everyone is and their next three times, and fa.HallGo Doreen Hallway to send somebody somewhere now. Tests, one broken once. Leave the tree and every look to me, and tell me what's left.
+   > Then BP_HallDoor in Environment/Hallway, a child of BP_FrontDoor without its chain, its viewer, its deadbolt, its prompt or its use, whatever gear I own: Set Open for the server, a replicated Light Under Door and a replicated Eye Dark, each with an event for my looks. It opens into her flat, where she's standing, so from the moment it starts to open until it's shut again it ignores Pawn and pushes nobody. It doesn't shut while a player is in the doorway or behind it. Add fa.Hall, which prints where everyone is and their next three times, and fa.HallGo Doreen Hallway to send somebody somewhere now. Tests, one broken once. Leave the tree and every look to me, and tell me what's left.
 
-2. **Import three tables** into `Data/`: `Data/Hallway/DT_HallRoutines.csv` as **HallRoutineRow**, `DT_HallVisits.csv` as **HallVisitRow**, `DT_HallReactions.csv` as **HallReactionRow**. Reimport `DT_HallPeople`.
+2. **Import three tables** into `Content/FeloniousActivity/Data`, as in [week 27](weeks-27-29.md#part-2-your-parts): `Data/Hallway/DT_HallRoutines.csv` as **HallRoutineRow**, `DT_HallVisits.csv` as **HallVisitRow**, `DT_HallReactions.csv` as **HallReactionRow**. Reimport `DT_HallPeople`.
 3. Open `BP_GameState`, add **Hallway**, and pick the tables. **Game Rules** row `VersionTwo`.
 4. Play an evening the old way first. Lenny, Kai and Nadia must come, wait and leave exactly as before. If anything changed, fix that before going on.
 
@@ -186,7 +194,7 @@ Doreen needs a doorway. It's a hole in the hallway's far wall with a small dark 
 
 Unreal walks people over a **nav mesh**: a map of the floor it works out by itself.
 
-1. **Settings → Project Settings → Navigation Mesh**, section **Generation**. Set **Agent Radius** to 25. Open **Nav Mesh Resolution Params → Default** and set **Cell Size** to 10. Doorways are narrow, and with the usual numbers the map leaves a doorway out.
+1. **Edit → Project Settings → Navigation Mesh**, section **Generation**. Set **Agent Radius** to 25. Open **Nav Mesh Resolution Params → Default** and set **Cell Size** to 10. Doorways are narrow, and with the usual numbers the map leaves a doorway out.
 2. In the **Place Actors** panel, search `Nav Mesh Bounds Volume` and drag one in. Location -90, -160, 100. In **Brush Settings** set X 1300, Y 900, Z 300. It covers the hallway, her doorway and your room.
 3. Click the viewport and press **P**. The floor turns green where people can walk.
 4. The green stops at every shut door. A door is something people open, not a wall: open `BP_FrontDoor`, click `Door`, search `navigation` in **Details**, and untick **Can Ever Affect Navigation**. The same for `Chain`. Its children, the closet and Doreen's door, follow. Now the green runs through all three doorways.
@@ -207,7 +215,7 @@ Unreal walks people over a **nav mesh**: a map of the floor it works out by itse
 
    | Task | Variables | On **Enter State** |
    | --- | --- | --- |
-   | `STT_HallDoor` | `Person` (BP_HallPerson, **Category** `Context`), `bOpen` (Boolean, Instance Editable) | Find her door (Claude's **Get Home Door** on the person, or ask for one) → **Set Open** with `bOpen` |
+   | `STT_HallDoor` | `Person` (BP_HallPerson, **Category** `Context`), `bOpen` (Boolean, Instance Editable) | Claude's **Get Home Door** on `Person` → **Set Open** with `bOpen` |
    | `STT_Look` | `Person` (Context), `bVisible` (Boolean), `bLightUnderDoor` (Boolean), all but the first Instance Editable | **Set Actor Hidden in Game** on `Person` with NOT `bVisible`; her door's **Light Under Door** with `bLightUnderDoor` |
 
    Neither one calls **Finish Task**. That's rule 2. **Compile** both.
@@ -215,16 +223,20 @@ Unreal walks people over a **nav mesh**: a map of the floor it works out by itse
 
    | State | Its tasks | Its arrow |
    | --- | --- | --- |
-   | `Home` → `Walk In` | **Move To**, with **Target Actor** bound to the actor's **Go To** | **On State Completed → Next State** |
+   | `Home` → `Walk In` | `STT_HallDoor` (open), `STT_Look` (shown, light on), **Move To**, with **Target Actor** bound to the actor's **Go To** | **On State Completed → Next State** |
    | `Home` → `Inside` | `STT_HallDoor` (shut), `STT_Look` (hidden, light on) | none: it lasts until something happens |
    | `Peephole` → `Walk In`, `Inside` | the same two | the same |
-   | `Asleep` → `Walk In`, `Inside` | the same, with the light **off** | the same |
+   | `Asleep` → `Walk In`, `Inside` | the same, with the light **off** in `Inside` | the same |
    | `Hallway` → `Step Out` | `STT_HallDoor` (open), `STT_Look` (shown, light on), **Move To** Go To | **On State Completed → Next State** |
-   | `Hallway` → `Stay` | `STT_Look` (shown, light on) | none |
-   | `Out` → `Leave` | `STT_HallDoor` (open), `STT_Look` (shown), **Move To** Go To | **On State Completed → Next State** |
+   | `Hallway` → `Stay` | `STT_HallDoor` (open), `STT_Look` (shown, light on) | none |
+   | `Out` → `Leave` | `STT_HallDoor` (open), `STT_Look` (shown, light off), **Move To** Go To | **On State Completed → Next State** |
    | `Out` → `Gone` | `STT_HallDoor` (shut), `STT_Look` (hidden, light off) | none |
 
    To bind **Target Actor**: click the small arrow at the right end of its line, then **Actor → Go To**.
+
+   **The five boxes that walk** (three `Walk In`, `Step Out` and `Leave`) each get an **Enter Condition**: Claude's **Not There Yet**. When she goes from her kitchen to her peephole she's inside already, so the tree skips `Walk In`, takes `Inside`, and her door stays shut.
+
+   **Leave the outer boxes empty.** `Home`, `Peephole`, `Asleep`, `Hallway` and `Out` get no tasks of their own. A task there can send the tree back to the top, which is [a known bug](https://issues.unrealengine.com/issue/UE-384337) in Unreal 5.8 that isn't marked as fixed.
 5. **The arrows that listen.** Click the box at the very top, **Root**. Under **Transitions**, press **+** five times. Each one: **Trigger: On Event**, the tag, and where to go:
 
    | Event tag | Go to |
@@ -241,10 +253,10 @@ Unreal walks people over a **nav mesh**: a map of the floor it works out by itse
 
 ### Part 7: Test it
 
-Set `RealMinutesPerGameDay` to `4` in the `VersionTwo` row while you watch, so a day takes four minutes.
+Set `RealMinutesPerGameDay` to `12` in the `VersionTwo` row while you watch, check, and reimport. A day takes twelve minutes, and her trip for the paper takes about seven seconds. At `4` you'd miss it by blinking. **Set it back to `24` before you commit.**
 
 1. Type `fa.Hall`. It prints where Doreen is and her next three times.
-2. Stand at the peephole. `fa.HallGo Doreen Hallway`: her door opens, and she steps out and stands there. `fa.HallGo Doreen Home`: she goes in and it shuts.
+2. Stand at the peephole. `fa.HallGo Doreen Hallway`: her door opens, and she steps out and stands there. `fa.HallGo Doreen Home`: she walks back in, in plain sight, and it shuts behind her. Then `fa.HallGo Doreen Peephole`: the door doesn't move.
 3. **A day at the peephole.** Start at 7 a.m. with no orders accepted. Write down what you see and when. Compare it with [her table](../../people-at-the-door.md#doreen-4a). Do it a second day: the same order, a few minutes different.
 4. **Nights:** at 11:15 p.m. the light under her door goes out.
 5. **Save** while she's out on her walk, stop, **Continue**: she's still out, and she comes home at her time.
@@ -257,6 +269,9 @@ Set `RealMinutesPerGameDay` to `4` in the `VersionTwo` row while you watch, so a
 | --- | --- |
 | She never moves | Is the State Tree component on the **controller**? Is **Start Logic Automatically** ticked? If both are right, call **Start Logic** from the controller's **BeginPlay** |
 | The door opens and she stays inside | A task called **Finish Task**, so the box ended before the walk. Rule 2 |
+| She goes out and never comes home, and her door stays shut | `Walk In` needs all three tasks: the door, the look and the walk. With only the walk she's still hidden from `Gone`, and she's stuck outside |
+| Her door opens for a second when nobody went through it | **Not There Yet** is missing on that `Walk In` |
+| She's pushed about when her door opens | The door still blocks **Pawn** while it moves. Tell Claude |
 | She walks in circles or restarts all the time | A box finished with no arrow. Rule 3 |
 | She stops at the doorway | Press **P**. No green in the doorway: check **Can Ever Affect Navigation** on the door, the Cell Size, and that `Home4A_Floor` is level with the hallway floor |
 | She's there in the host's window only | `BP_HallPerson` needs **Replicates** and **Replicate Movement**. Characters have both unless somebody switched them off |
@@ -289,20 +304,22 @@ Everybody who knocks runs [the same chart](../../people-at-the-door.md#the-visit
 
 1. Ask Claude first, because `BP_Visitor` changes its parent:
 
-   > Build week 33 of docs/guides/build-weeks, part 1. Make BP_Visitor a child of BP_HallPerson, keeping its looks, and give it the same AI controller with a tree picked per class. Write the tasks its chart needs as Blueprint-friendly C++ tasks: Walk To Spot, Wait For Turn, Knock (plays PlanKnocks' cues), Play Scene Or Trade (ends when the scene or the sale does) and Walk Off. Send its tree these events, which you declare: Hall.Door.Free, Hall.Door.Opened, Hall.Door.GiveUp, Hall.Business.Done, Hall.Business.ComeIn. Plan DT_HallVisits with PlanVisits for the causes that exist now, StoryDay and RentDue, checking the scene in Plays can still play before planning. Never count these visits for heat. Let me draw ST_Visitor myself, then remove the old enum once it matches. Add fa.Visit with a DT_HallVisits row.
+   > Build week 33 of docs/guides/build-weeks, part 1. Make BP_Visitor a child of BP_HallPerson, keeping its looks, and give it the same AI controller with a tree picked per class. Write the tasks its chart needs as Blueprint-friendly C++ tasks. Two of them finish, when the walk is over: Walk To Spot (to the door, or to the row's IfBusy place when somebody is there) and Walk Off, both with Allow Partial Path off. The other three never finish and only send the tree an event: Wait For Turn, Knock (steps up to the door if they aren't at it yet, then plays PlanKnocks' cues) and Play Scene Or Trade (sends Hall.Business.Done when the scene or the sale is over). The events, which you declare: Hall.Door.Free, Hall.Door.Opened, Hall.Door.GiveUp, Hall.Business.Done, Hall.Business.ComeIn. Doreen will use the same tree: for her, Walk To Spot first shows her and opens her door, and shuts it behind her, and Walk Off ends at Spot_NeighborDoor. While she's visiting, hold her Hall.Place events, and send her the newest one when the visit is over. Plan DT_HallVisits with PlanVisits for the causes that exist now, StoryDay and RentDue, checking the scene in Plays can still play before planning. Never count these visits for heat. Let me draw ST_Visitor myself, then remove the old enum once it matches. Add fa.Visit with a DT_HallVisits row.
 
 2. Make `ST_Visitor` in `Economy/`, with the same schema and classes as Doreen's. Draw it:
 
    | State | Its task | Its arrows |
    | --- | --- | --- |
-   | `Walking In` | Walk To Spot | **On State Completed** → `Knocking` |
-   | `Waiting` | Wait For Turn | **On Event** `Hall.Door.Free` → `Knocking`. **On Event** `Hall.Door.GiveUp` → `Walking Off` |
+   | `Walking In` | Walk To Spot | **On State Completed** → **Next Selectable State** |
    | `Knocking` | Knock | **On Event** `Hall.Door.Opened` → `At The Door`. **On Event** `Hall.Door.GiveUp` → `Walking Off` |
+   | `Waiting` | Wait For Turn | **On Event** `Hall.Door.Free` → `Knocking`. **On Event** `Hall.Door.GiveUp` → `Walking Off` |
    | `At The Door` | Play Scene Or Trade | **On Event** `Hall.Business.ComeIn` → `Inside`. **On Event** `Hall.Business.Done` → `Walking Off` |
    | `Inside` | Play Scene Or Trade, with **Inside** ticked | **On Event** `Hall.Business.Done` → `Walking Off` |
    | `Walking Off` | Walk Off | **On State Completed** → **Tree Succeeded** |
 
-   Add an **Enter Condition** to `Knocking`: the door is free (Claude's condition). Put `Waiting` right under it, so somebody who can't knock waits instead.
+   Add an **Enter Condition** to `Knocking`: the door is free (Claude's condition). Then keep the boxes in this order. **Next Selectable State** tries the ones under `Walking In` from the top: `Knocking` if the door's free, and `Waiting` if it isn't. A plain arrow to `Knocking` would fail as soon as somebody's in front. That's rule 4.
+
+   `Knocking`, `Waiting`, `At The Door` and `Inside` have no arrow for **On State Completed**, because their tasks never finish. If one ever does, the visitor starts again from the stairs: rule 3.
 3. **Doreen visits with the same tree.** In `ST_Neighbor`, add a state `Visiting You`, set its **Type** to **Linked Asset** and **Linked Asset** to `ST_Visitor`. Add a sixth arrow on **Root**: `Hall.Visit` → `Visiting You`. Give the state an arrow of its own: **On State Completed** → `Home`.
 4. Pick `ST_Visitor` for `BP_Visitor`'s tree, as Claude's notes say.
 
@@ -338,17 +355,18 @@ Nobody can come in while the chain is on, and until now it always was.
    > Part 5: signs, as docs/people-at-the-door.md says. A StateTree task STT_ShowSign that asks React for the sign that applies now, with the scene from Get Room Readings, who else is waiting and whether a deputy is on the floor; sets the person's replicated Gesture to the reaction's Action; shows its Caption to players near the door or at the peephole; says its Says line when the door is open; and remembers it's done for this visit. Never finish the task. On BP_HallPerson give me an On Gesture event with the gesture's name, on every PC. Send DarkensPeephole to Doreen's door as Eye Dark, and OpensOnChain as Set Open to a crack.
 
 2. In `ST_Visitor`, add `STT_ShowSign` to `Waiting`, `Knocking`, `At The Door` and `Inside`. In `ST_Neighbor`, add it to every state except `Asleep` and `Out`.
-3. **Five gestures in gray box.** In `BP_HallPerson`, on **On Gesture**, a **Switch on Name**. Each one is a **Timeline** of about a second that turns or moves `Head` or `Body` and comes back:
+3. **Six gestures in gray box.** In `BP_HallPerson`, on **On Gesture**, a **Switch on Name**. Each one is a **Timeline** of about a second that turns or moves `Head` or `Body` and comes back:
 
    | Gesture | Do this |
    | --- | --- |
    | `ChecksWatch` | Turn the head down 25 degrees and left 20, hold half a second |
    | `SniffsAir` | Lift the head 8 degrees twice, quickly |
    | `LooksPastYou` | Turn the head 25 degrees to one side, hold a whole second, turn back slowly |
+   | `CoversNose` | There are no hands yet: turn the head away 35 degrees and down 10, hold a second and a half |
    | `DarkensPeephole` | Nothing on the body: **Eye Dark** on her door |
    | `OpensOnChain` | Nothing on the body: her door opens a crack |
 
-   Leave the other gestures out: the **Default** pin does nothing. There are 24 in all, and these five are the ones you'll see every day. The [ready-made motions](../../animation/README.md) have more.
+   Leave the other gestures out: the **Default** pin does nothing. There are 24 in all, and these six are the ones you'll see most. The [ready-made motions](../../animation/README.md) have more.
 4. **Reaction signs reach a player who can't hear.** Every sign has either a look or a caption, and the ones that matter have both.
 
 ### Part 6: Test it
@@ -356,10 +374,10 @@ Nobody can come in while the chain is on, and until now it always was.
 1. `fa.Visit Pruitt_Rent`. Two flat knocks. The peephole shows him, his book and the dog. Open: he asks for the rent. Pay. The jar drops now, and at midnight nothing more is taken.
 2. Again, and don't open. He goes away. At midnight the rent is taken, as it always was.
 3. Closet open and a flowering plant in it: the dog sniffs, he says his line about the smell, and the readout shows `LandlordSmellsGrow` once.
-4. **Doreen's welcome.** Day 3 at about 5:20 p.m., or `fa.Visit Doreen_Welcome`. She crosses the hallway with a plate and knocks three times. You get three things to say. Play the friendly one. `fa.StoryFlag` lists `Story.Doreen.Friendly`. In another run, say good night: `Story.Doreen.Cold`.
+4. **Doreen's welcome.** Day 3 at about 5:20 p.m., or `fa.Visit Doreen_Welcome`. Her door opens, and she crosses the hallway with a plate and knocks three times. You get three things to say. Play the friendly one. `fa.StoryFlag` lists `Story.Doreen.Friendly`. In another run, say good night: `Story.Doreen.Cold`. In a third, keep her talking past a quarter to six, when she's due at her peephole: she finishes the visit first.
 5. **Evening, at the peephole.** Kai knocks. The light in Doreen's peephole goes dark for as long as he stands there. She counts.
 6. Two customers at once: her door opens a crack.
-7. **Lenny on a smelly evening:** he sniffs, pleased. **Nadia:** covers her nose, and says so when you open.
+7. **Lenny on a smelly evening:** he sniffs, pleased. **Nadia:** turns her nose away, and says so when you open.
 8. **The chain.** Take it off, open the door: it swings all the way. Shut it, put the chain on: it stops at the gap again.
 9. **Two players:** one at the peephole, one at the door. Both see the same signs. A player who joins while somebody waits sees them where they really are.
 
@@ -369,9 +387,13 @@ Nobody can come in while the chain is on, and until now it always was.
 | --- | --- |
 | Nobody knocks any more | `BP_Visitor` has no tree picked, or its controller isn't `BP_HallPersonAI`. Use `fa.Hall` to see who thinks they're on the way |
 | Somebody knocks while another stands at the door | The enter condition on `Knocking` is missing |
-| A visitor walks through the wall into your room | The spot's in the wrong place, or **Move To** has **Allow Partial Path** on and picked the nearest point. Turn it off |
+| With the door busy, the second visitor starts again from the stairs | `Walking In` has a plain arrow to `Knocking`. It must be **Next Selectable State**, with `Waiting` below `Knocking` |
+| A visitor walks in, talks, and appears at the stairs again | Play Scene Or Trade finished instead of sending `Hall.Business.Done`. Tell Claude |
+| A visitor walks through the wall into your room | The spot's in the wrong place, or Walk To Spot settles for the nearest point it can reach. Ask Claude to check that **Allow Partial Path** is off in it |
 | The same sniff again and again | The sign isn't remembered per visit. Tell Claude |
 | Doreen knocks and then vanishes | `Visiting You` ended without its arrow to `Home` |
+| Doreen knocks and nobody's there | She's still hidden from `Inside`. Walk To Spot has to show her first |
+| She breaks off in the middle of a sentence and goes home | A `Hall.Place` event wasn't held back during the visit. Tell Claude |
 | Rent is taken twice | Paying at the door and midnight both ran. Tell Claude: it's one bill, and it's paid once |
 | Linked Asset doesn't list `ST_Visitor` | The two trees have different schemas or context classes. Both need `BP_HallPerson` and `BP_HallPersonAI` |
 
