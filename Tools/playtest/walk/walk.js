@@ -49,6 +49,9 @@ const upper = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // "a, b and c"
 const listed = (parts) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
 
+// The words a list has for a name out of the log. A damaged log can hold any name, "constructor" too.
+const wordsFor = (list, name) => (name !== undefined && Object.hasOwn(list ?? {}, name) ? list[name] : undefined);
+
 const STAGE_WORDS = {
   seed: 'a seed under the soil', seedling: 'a seedling', vegetative: 'growing leaves', flowering: 'flowering', ripe: 'ripe', overripe: 'past ripe', dead: 'dead',
 };
@@ -102,7 +105,7 @@ const goesOn = (data) => dayOf(data.steps[0]?.minute ?? 0) > 1;
 // They are in the order they ended, so time only ever goes forward.
 export function momentsOf(data) {
   const names = { people: {}, packages: {}, strains: {}, bills: {}, ...data.names };
-  const nameOf = (group, row, unknown) => (Object.hasOwn(names[group], row ?? '') ? names[group][row] : row || unknown);
+  const nameOf = (group, row, unknown) => wordsFor(names[group], row) ?? (row || unknown);
   const person = (row) => nameOf('people', row, 'somebody');
   const size = (row) => nameOf('packages', row, 'a bag');
   const bill = (row) => nameOf('bills', row, 'a bill');
@@ -180,7 +183,13 @@ export function momentsOf(data) {
       if (due) moment.lines.push(`${person(due.customer)} was due at ${clock(due.visit)}. Nothing else needed doing.`);
     } else {
       moment.title = `Nothing to do for ${stopwatch(length)}`;
-      moment.lines.push(`No text, no order, and ${(now.pots ?? []).some((pot) => pot.planted) ? 'the plant was fine' : 'no plant to look after'}.`);
+      const pots = (now.pots ?? []).filter((pot) => pot.planted);
+      moment.lines.push(`No text, no order, and ${pots.length > 0 ? 'nothing to do in the pot' : 'no plant to look after'}.`);
+      for (const pot of pots) {
+        const signs = signsOf(pot);
+        if (signs.length > 0) moment.lines.push(`The plant had ${listed(signs)}.`);
+        if (pot.soaked) moment.lines.push('The soil was soaked.');
+      }
     }
     if (glances.length > 0) moment.lines.push(`They looked at the plant meanwhile${times(visits(glances))}.`);
     glances = [];
@@ -248,7 +257,7 @@ export function momentsOf(data) {
 
   function seal(step) {
     const { with: said } = step;
-    const row = data.sizes?.[said.target];
+    const row = wordsFor(data.sizes, said.target);
     const bag = (now.bags ?? []).find((one) => String(one.number) === said.bag);
     const moment = weighing && last === weighing ? add(weighing, step) : start(step, 'did', '');
     moment.title = `Sealed a bag${row ? `: ${size(row)}` : ` of ${grams(said.target)}`}`;
@@ -267,7 +276,7 @@ export function momentsOf(data) {
       lines.push(`The pot went from ${percent(was.water)} to ${percent(is.water)} full.`);
       if (was.dry) lines.push('It had gone dry.');
     }
-    const again = last && last.steps.at(-1)?.what === step.what && step.ms - last.ms <= SAME_VISIT_MS;
+    const again = last && last.steps.at(-1)?.what === step.what && last.steps.at(-1).by === step.by && last.pot === step.with.pot && step.ms - last.ms <= SAME_VISIT_MS;
     if (again) {
       last.pours += 1;
       last.lines = [`The pot went from ${percent(last.waterBefore)} to ${percent(is.water)} full, in ${last.pours} pours.`, ...last.lines.slice(1)];
@@ -296,7 +305,7 @@ export function momentsOf(data) {
     const who = person(said.customer ?? order.customer);
     switch (step.what) {
       case 'Session.Started': {
-        for (const open of now.orders ?? []) orders.set(String(open.id), { customer: open.customer, package: open.package });
+        for (const open of now.orders ?? []) orders.set(String(open.id), { customer: open.customer, package: open.package, opened: open.opened });
         start(step, 'saw', 'The sitting starts', [`Day ${dayOf(step.minute)}, ${clock(step.minute)}.`]);
         last = null;
         return;
@@ -315,19 +324,19 @@ export function momentsOf(data) {
       case 'Grow.Seed.Planted': start(step, 'did', 'Planted a seed', [`${nameOf('strains', said.strain, 'No name')}.`]); return;
       case 'Grow.Pot.Cleared': start(step, 'did', 'Cleared the pot'); return;
       case 'Grow.Plant.Harvested':
-        start(step, 'did', 'Cut the plant', [`${grams(said.grams)}. It was ${STAGE_WORDS[potIn(before, said.pot).stage] ?? 'in the pot'}.`, `${percent(said.clean)} of the trimming was clean.`]);
+        start(step, 'did', 'Cut the plant', [`${grams(said.grams)}. It was ${wordsFor(STAGE_WORDS, potIn(before, said.pot).stage) ?? 'in the pot'}.`, `${percent(said.clean)} of the trimming was clean.`]);
         return;
       case 'Grow.Plant.StageChanged':
-        news(step, STAGE_NEWS[said.stage] ?? 'The plant changed', [], said.stage === 'dead' ? ['lost'] : []);
+        news(step, wordsFor(STAGE_NEWS, said.stage) ?? 'The plant changed', [], said.stage === 'dead' ? ['lost'] : []);
         return;
       case 'Teach.Nudge.Played': {
         const summary = /^Summary_([A-Za-z]+)/.exec(said.nudge ?? '')?.[1];
         if (summary) {
-          const words = Object.hasOwn(SUMMARY_LINES, summary) ? SUMMARY_LINES[summary] : summary.replace(/(?!^)([A-Z])/g, ' $1').toLowerCase();
+          const words = wordsFor(SUMMARY_LINES, summary) ?? summary.replace(/(?!^)([A-Z])/g, ' $1').toLowerCase();
           news(step, `The day's summary said: ${words}`);
           return;
         }
-        const [words, stuck] = Object.hasOwn(HINTS, said.nudge ?? '') ? HINTS[said.nudge] : [`something${said.nudge ? `: ${said.nudge}` : ''}`, true];
+        const [words, stuck] = wordsFor(HINTS, said.nudge) ?? [`something${said.nudge ? `: ${said.nudge}` : ''}`, true];
         news(step, `The game hinted ${words}`, [], stuck ? ['hint'] : []);
         return;
       }
@@ -364,13 +373,19 @@ export function momentsOf(data) {
         outcome(step, `${who} offered ${dollars(said.cents)}`, open?.ask ? [`The price was ${dollars(open.ask)}. Halfway is ${dollars(open.middle)}.`] : []);
         return;
       }
-      case 'Sale.Haggle.Answered': start(step, 'did', said.answer === 'hold' ? 'Held the price' : `Met ${who} halfway`); return;
+      case 'Sale.Haggle.Answered':
+        order.opened = true;
+        start(step, 'did', said.answer === 'hold' ? 'Held the price' : `Met ${who} halfway`);
+        return;
       case 'Sale.Completed':
         outcome(step, `${who} paid ${dollars(said.cents)}${said.credit === 'yes' ? ' on credit' : ''}`,
           [`For ${size(said.package ?? order.package)}, ${grams(said.grams, 2)}.`, ...(said.remark ? [`${who} noticed it was ${said.remark}.`] : [])]);
         return;
       case 'Sale.Lost': outcome(step, `${who} walked away`, ['Over the price.'], ['lost']); return;
-      case 'Visitor.SentAway': start(step, 'did', `Sent ${who} away`); return;
+      case 'Visitor.SentAway':
+        order.opened = true;
+        start(step, 'did', `Sent ${who} away`);
+        return;
       case 'Visitor.Left':
         outcome(step, order.opened ? `${who} left with nothing` : `${who} gave up knocking`, order.opened ? [] : ['Nobody opened the door.'], ['lost']);
         return;
@@ -437,17 +452,18 @@ export function momentsOf(data) {
 
 // ---- What the plant looked like, in words
 
+// What somebody looking at it would see is wrong.
+function signsOf(pot) {
+  if (pot.stage === 'dead') return [];
+  return [[pot.droop >= SEEN_FROM, 'hanging leaves'], [pot.yellowing >= SEEN_FROM, 'yellowing leaves'], [pot.tipBurn >= SEEN_FROM, 'burnt tips'],
+    [pot.legginess >= LANKY_FROM, 'a long, thin stem']].filter(([is]) => is).map(([, words]) => words);
+}
+
 export function plantWords(pot) {
   if (!pot?.planted) return 'An empty pot.';
-  const signs = [];
-  if (pot.stage !== 'dead') {
-    if (pot.droop >= SEEN_FROM) signs.push('its leaves hang');
-    if (pot.yellowing >= SEEN_FROM) signs.push('its leaves are turning yellow');
-    if (pot.tipBurn >= SEEN_FROM) signs.push('its tips are burnt');
-    if (pot.legginess >= LANKY_FROM) signs.push('its stem is long and thin');
-  }
+  const signs = signsOf(pot);
   const soil = pot.soaked ? 'soaked' : pot.dry ? 'pale and dry' : 'dark and damp';
-  const plant = pot.stage === 'seed' ? 'Nothing to see yet but soil' : `The plant is ${STAGE_WORDS[pot.stage] ?? pot.stage}${signs.length ? `, ${listed(signs)}` : ''}`;
+  const plant = pot.stage === 'seed' ? 'Nothing to see yet but soil' : `The plant is ${wordsFor(STAGE_WORDS, pot.stage) ?? pot.stage}${signs.length ? `, with ${listed(signs)}` : ''}`;
   return `${plant}. The soil is ${soil}.`;
 }
 

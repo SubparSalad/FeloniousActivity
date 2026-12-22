@@ -139,7 +139,12 @@ fi
 EXIT=0
 PAGES=()
 for Log in "${LOGS[@]}"; do
-  Page="$(realpath -s "${Log%.*}").walk.html"
+  Folder="$(realpath -s "$(dirname "$Log")")"
+  Name="$(basename "$Log")"
+  Page="$Folder/${Name%.*}.walk.html"
+  if [[ -z "${Name%.*}" || " ${PAGES[*]} " == *" $Page "* ]]; then
+    Page="$Folder/$Name.walk.html" # F1.log and F1.txt each keep a page of their own
+  fi
   if [[ "$Log" == "$BUILD_DIR/example.log" ]]; then
     mkdir -p "$REPO_ROOT/Saved/Playtest" # Git ignores Saved
     Page="$REPO_ROOT/Saved/Playtest/example-$EXAMPLE.walk.html"

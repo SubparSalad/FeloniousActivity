@@ -274,6 +274,8 @@ namespace Walk
 				{
 					Json.Object().Int("id", Order.Id).Str("customer", NameAt(Setup.Customers, Order.Customer));
 					Json.Str("package", NameAt(Setup.PackageSizes, Order.Package)).Int("visit", Order.VisitMinute).Str("status", StatusName(Order.Status));
+					// Nobody haggles through a shut door, whatever an older save says.
+					Json.Bool("opened", Order.bDoorAnswered || Order.Status == EconomySim::EOrderStatus::Haggling);
 					if (Order.Status == EconomySim::EOrderStatus::Haggling)
 					{
 						Json.Int("ask", Order.AskPrice).Int("offer", Order.OfferPrice).Int("middle", Order.MiddlePrice);

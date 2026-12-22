@@ -23,7 +23,7 @@ You don't need a log of your own, or Unreal. A simulated player can make one.
    bash Tools/replay-session.sh --walk --example careless
    ```
 
-4. Wait about ten seconds. Your browser opens the page by itself.
+4. Wait ten to twenty seconds. Your browser opens the page by itself.
 
 **You should see:** *careless, step by step*, a colored strip, and a list that starts with **Stuck, idle or lost**.
 
@@ -40,7 +40,7 @@ You need the run's log, a file such as `F1.log`. [Start a log](session-log.md#st
    bash Tools/replay-session.sh --walk
    ```
 
-3. Open **Dolphin**, the file manager: press **Meta**, type `Dolphin`, press **Enter**. Find the log, and drag it from Dolphin onto the terminal. If a small menu appears, choose the one that pastes the location.
+3. Open **Dolphin**, the file manager: press **Meta**, type `Dolphin`, press **Enter**. Find the log, and drag it from Dolphin onto the terminal. If a small menu appears, choose **Paste Location**. Don't choose Move or Copy: they would put the log in the project folder, and what's in there can end up on GitHub, where anybody can read it.
 4. Click the terminal once and press **Enter**.
 
 **You should see:** the page in your browser. It's also saved beside the log: `F1.log` gets `F1.walk.html`. Double-click that file in Dolphin to open it again. The log itself isn't changed.
@@ -75,11 +75,13 @@ Drag several logs in, one after the other with a space between them, and each ge
 
 | Mark | It means | Ask yourself |
 | --- | --- | --- |
-| **! Stuck** | Something was waiting for them for a minute or more, and they did nothing. The moment says what was waiting | Did they know about it? Did they know what to do? |
+| **! Stuck** | Something was waiting for them for a minute or more, and they did nothing about anything. The moment says what was waiting | Did they know about it? Did they know what to do? |
 | **? Needed a hint** | The game had to tell them the next step | What in the room should have told them first? |
 | **» Late** | One of the [firsts](session-log.md#read-the-report), such as the first watering, came later than the report's worry | What were they doing instead? Walk back and look |
 | **… Idle** | Two minutes or more with nothing to do, or with only a knock to wait for | Was it a rest, or were they bored? |
 | **× Lost** | A text ran out, a customer left with nothing, rent couldn't be paid, or the plant died | Could they see it coming? |
+
+**What counts as doing something:** planting, pouring, moving the lamp, weighing, answering, opening the door. Each one counts for ten seconds. Looking at the plant doesn't count, so somebody can be stuck or idle and still be looking at it. The moment then says how often they looked.
 
 **A mark is a question and not a verdict.** The log can't see somebody think, read or enjoy the view. Put the page beside your notes and look up the time. In your own runs you'll often know the answer: write it down as a [finding](findings.md) while you still do.
 

@@ -60,7 +60,13 @@ const checks = {
     const waited = find(moments, 'Waited 2:10 for a knock');
     same([waited.marks, waited.lines], [['idle'], ['Lenny was due at 9:00 PM. Nothing else needed doing.']], 'the wait');
     same(find(moments, 'Nothing to do for 2:45').marks, ['idle'], 'the quiet');
-    same(find(moments, 'Nothing to do for 2:45').lines, ['No text, no order, and the plant was fine.', 'They looked at the plant meanwhile.'], 'the look during it');
+    same(find(moments, 'Nothing to do for 2:45').lines, ['No text, no order, and nothing to do in the pot.', 'They looked at the plant meanwhile.'], 'the look during it');
+  },
+  'having nothing to do doesn\'t call a plant fine that isn\'t': () => {
+    const quiet = (pot) => find(momentsOf(sitting([step(100, 1, 'Room.Closet.Opened', undefined, { pots: [{ ...POT, ...pot }] }), step(60000, 1, 'Grow.Pot.Cleared')],
+      { stretches: [{ what: 'Quiet', from: 10000, to: 60000 }] })), 'Nothing to do for 0:50').lines.slice(1);
+    same(quiet({}), [], 'a healthy plant');
+    same(quiet({ soaked: true, droop: 0.4, legginess: 0.8 }), ['The plant had hanging leaves and a long, thin stem.', 'The soil was soaked.'], 'one in trouble');
   },
   'a hint for somebody stuck is marked, and a hint that only offers the bed isn\'t': () => {
     const moments = momentsOf(sitting([step(60000, 0, 'Teach.Nudge.Played', { nudge: 'FirstWatering' }), step(90000, 0, 'Teach.Nudge.Played', { nudge: 'GoToBed' })]));
@@ -75,6 +81,16 @@ const checks = {
     same([paid.sort, paid.lines, paid.marks], ['did', ['Held the price.', 'For a quarter, 7.02 g.'], []], 'the sale');
     same(find(sale(step(9000, 0, 'Sale.Lost', { order: '1' })), 'Kai walked away').marks, ['lost'], 'the lost sale');
     same(find(sale(step(9000, 0, 'Visitor.Left', { order: '1' })), 'Kai left with nothing').marks, ['lost'], 'somebody who left');
+  },
+  'somebody whose door was already open when the sitting began didn\'t give up knocking': () => {
+    const left = (opened, ...before) => {
+      const open = { id: 1, customer: 'Kai', package: 'Quarter', visit: 900, status: 'AtDoor', opened };
+      const data = sitting([...before, step(9000, 0, 'Visitor.Left', { order: '1' })]);
+      data.steps[0].now.orders = [open];
+      return momentsOf(data).at(-1).title;
+    };
+    same([left(true), left(false)], ['Kai left with nothing', 'Kai gave up knocking'], 'from the save');
+    same(left(false, step(9000, 1, 'Visitor.SentAway', { order: '1' })), 'Kai left with nothing', 'sent away');
   },
   'the grabs and the bag they made are one moment': () => {
     const scales = (shows) => ({ scales: [{ key: 'Scale', shows, grams: shows }] });
@@ -109,7 +125,7 @@ const checks = {
     const kinds = ['Grow.Plant.Watered', 'Grow.Lamp.Set', 'Craft.Bag.Sealed', 'Craft.Scale.Taken', 'Order.Requested', 'Order.Answered', 'Sale.Bag.Offered', 'Sale.Countered', 'Sale.Completed',
       'Sale.Price.Set', 'Visitor.Left', 'Rent.Paid', 'Rent.Missed', 'Teach.Nudge.Played', 'Time.Sleep.Ended', 'Grow.Plant.Harvested', 'Grow.Plant.StageChanged', 'Room.Lava.Lamp.Switched'];
     for (const by of [0, 1]) {
-      for (const details of [undefined, { order: '__proto__', customer: 'constructor', nudge: 'toString', cents: 'x', grams: '' }]) {
+      for (const details of [undefined, { order: '__proto__', customer: 'constructor', nudge: 'toString', stage: 'constructor', target: '__proto__', cents: 'x', grams: '' }]) {
         const moments = momentsOf(sitting(kinds.map((what, at) => step(1000 * (kinds.length - at), by, what, details))));
         fit(moments);
         check(moments.some((moment) => /Room\.Lava\.Lamp\.Switched/.test(`${moment.title} ${moment.lines.join(' ')}`)), 'the unknown line is still told');
@@ -118,7 +134,7 @@ const checks = {
     same(momentsOf(sitting([step(1000, 3, 'Room.Closet.Opened')]))[1].who, 'Player 3', 'who did it, when there are several');
   },
   'the plant is described by what can be seen': () => {
-    same(plantWords({ ...POT, stage: 'flowering', droop: 0.4, tipBurn: 0.3, dry: true }), 'The plant is flowering, its leaves hang and its tips are burnt. The soil is pale and dry.', 'a plant in trouble');
+    same(plantWords({ ...POT, stage: 'flowering', droop: 0.4, tipBurn: 0.3, dry: true }), 'The plant is flowering, with hanging leaves and burnt tips. The soil is pale and dry.', 'a plant in trouble');
     same(plantWords(POT), 'The plant is a seedling. The soil is dark and damp.', 'a healthy one');
     same(plantWords(undefined), 'An empty pot.', 'no plant');
   },
@@ -129,7 +145,7 @@ function fit(moments) {
   let before = 0;
   for (const moment of moments) {
     check(moment.ms >= before, `"${moment.title}" at ${stopwatch(moment.ms)} comes after ${stopwatch(before)}`);
-    check(moment.title && !/NaN|undefined|null|\[object/.test(`${moment.title} ${moment.lines.join(' ')}`), `odd words: ${moment.title} | ${moment.lines.join(' | ')}`);
+    check(moment.title && !/NaN|undefined|null|\[object|native code/.test(`${moment.title} ${moment.lines.join(' ')}`), `odd words: ${moment.title} | ${moment.lines.join(' | ')}`);
     check(moment.marks.every((kind) => MARKS[kind]), `an unknown mark: ${moment.marks}`);
     before = moment.ms;
   }
