@@ -139,7 +139,7 @@ One more thing passes on purpose: a light bag looks like any other, for everyone
 
 ### The rule for every new sound
 
-`DT_SoundCaptions` has a column called `SeenAs`: what the room shows at the same moment. The data check refuses a row that leaves it empty. So nobody can add a sound that carries news without deciding how a deaf player gets it.
+`DT_SoundCaptions` has a column called `SeenAs`: what the room shows at the same moment. The data check refuses a row that leaves it empty. So nobody can add a sound that carries news without deciding how a deaf player gets it. It also refuses a visitor whose knock has no caption, and a caption whose sound file is missing.
 
 ## Color
 

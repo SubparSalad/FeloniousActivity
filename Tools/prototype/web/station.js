@@ -77,10 +77,11 @@ export function createStation(game) {
         <text x="28.5" y="-5.8" text-anchor="end" font-size="6.8" font-weight="700" fill="#33432b" style="font-family: var(--mono)">${scale.targetGrams.toFixed(1)}</text></g>`;
     });
     const piles = bagPiles(view.bags);
-    paint(root, 'bags', [piles, sealed], () => piles.slice(-4).map((pile, i) => {
+    const gap = Math.min(62, 272 / Math.max(1, piles.length - 1));
+    paint(root, 'bags', [piles, sealed], () => piles.map((pile, i) => {
       const size = rules.packages.find((p) => p.row === pile.size);
       const hop = pile.numbers.includes(sealed) ? ' class="hop"' : '';
-      return `<g transform="translate(${44 + i * 62} 74)"><g${hop}>${art.bag(pile.product, size.displayName, 1.1)}</g>${pile.numbers.length > 1 ? `<g transform="translate(20 -56)"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>` : ''}</g>`;
+      return `<g transform="translate(${44 + i * gap} 74)"><g${hop}>${art.bag(pile.product, size.displayName, 1.1)}</g>${pile.numbers.length > 1 ? `<g transform="translate(20 -56)"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>` : ''}</g>`;
     }).join(''));
 
     const addWhy = !tray ? 'NothingToWeigh' : tray.grams <= 0 ? 'TrayEmpty' : '';
@@ -128,10 +129,11 @@ export function createStation(game) {
       ui = next;
       sealed = 0;
       seal.relabel();
-      // One tray and nothing chosen: start weighing from it straight away.
+      // Nothing chosen, or nothing left in it: start weighing from a tray with buds straight away.
       const trays = ui.view.trays.filter((t) => t.where === 'table');
       const chosen = trays.find((t) => t.key === ui.view.scale.tray);
-      if (!chosen && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
+      const usedUp = !chosen || (chosen.grams <= 0 && ui.view.scale.reading <= 0);
+      if (usedUp && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
       draw();
     },
     update(next) {

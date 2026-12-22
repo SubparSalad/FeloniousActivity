@@ -1,0 +1,497 @@
+// One full example of everything the save holds: every struct on the saved list of
+// SaveCoverageLists.h is in here at least once, and every list has entries. The coverage test
+// changes each value of these in turn, and the save stress tool damages them.
+//
+// The numbers are made up, and only have to make sense to the save: a bag with an id, dates in
+// order. When a model gets a new value, a value that depends on nothing needs no line here.
+
+#pragma once
+
+#include "CaseData.h"
+#include "CrewData.h"
+#include "EconomyData.h"
+#include "HeatData.h"
+#include "LaunderingData.h"
+#include "RoadData.h"
+#include "SkillData.h"
+
+#include "Case/CaseModel.h"
+#include "Crew/CrewModel.h"
+#include "Economy/CashBricks.h"
+#include "Economy/EconomyModel.h"
+#include "Growing/StrainGenetics.h"
+#include "Laundering/LaunderingModel.h"
+#include "Road/RoadModel.h"
+#include "Saving/GearSaveSections.h"
+#include "Saving/GrowRoomSaveSections.h"
+#include "Saving/HeatSaveSections.h"
+#include "Saving/PlayerSaveSections.h"
+#include "Saving/ProductSaveSections.h"
+#include "Saving/RoadSaveSections.h"
+#include "Saving/SaveSections.h"
+
+#include <cstdint>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+namespace SimTest
+{
+	// The tables the later systems play by, each at the release that has the most of it, so
+	// everything the save could hold is in play.
+	struct FSaveTables
+	{
+		FEconomyData Economy; // demo version 3: the regulars remember
+		FHeatDataLoad Heat;
+		FSkillDataLoad Skills;
+		FLaunderingData Money;
+		FCaseDataLoad Case;
+		FCrewDataLoad Crew;
+		FRoadDataLoad Road;
+		SaveSim::FRoadNames RoadNames;
+		std::vector<std::string> Problems;
+	};
+
+	inline FSaveTables LoadSaveTables(const std::string& DataFolder)
+	{
+		FSaveTables Tables;
+		Tables.Economy = LoadEconomyData(DataFolder, "VersionOne", 3);
+		Tables.Heat = LoadHeatData(DataFolder, "FullDemo");
+		Tables.Skills = LoadSkillData(DataFolder, "Hardcore", { 0, SkillSim::ERelease::Later });
+		Tables.Money = LoadMoneyRules(DataFolder, "Standard");
+		Tables.Case = LoadCaseData(DataFolder, "Update2");
+		Tables.Crew = LoadCrewData(DataFolder, "Update2");
+		Tables.Road = LoadRoadData(DataFolder, "Stage3");
+		Tables.RoadNames.Vehicles = Tables.Road.VehicleNames;
+		for (const EconomySim::FCustomer& Customer : Tables.Economy.Setup.Customers)
+		{
+			Tables.RoadNames.Customers.push_back(Customer.Name);
+		}
+		for (const std::vector<std::string>* List : { &Tables.Economy.Problems, &Tables.Heat.Problems, &Tables.Skills.Problems, &Tables.Money.Problems,
+			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems })
+		{
+			Tables.Problems.insert(Tables.Problems.end(), List->begin(), List->end());
+		}
+		return Tables;
+	}
+
+	// The game's own tables, loaded once.
+	inline const FSaveTables& SaveTables()
+	{
+		static const FSaveTables Loaded = []
+		{
+			const char* FromEnvironment = std::getenv("SIM_REPO_ROOT");
+			return LoadSaveTables(std::string(FromEnvironment ? FromEnvironment : ".") + "/Data");
+		}();
+		return Loaded;
+	}
+
+	namespace SaveSample
+	{
+		// Times below are in-game minutes: day 12, 10:00, unless they say otherwise.
+		inline constexpr std::int64_t Now = 11 * 24 * 60 + 10 * 60;
+
+		inline PlantSim::FGenome Genome(float Shift, bool bMale)
+		{
+			PlantSim::FGenome Genome;
+			for (int Trait = 0; Trait < PlantSim::TraitCount; ++Trait)
+			{
+				for (int Slot = 0; Slot < PlantSim::GeneSlots; ++Slot)
+				{
+					Genome.Copies[Trait][Slot][0] = Shift + static_cast<float>(Trait) + 0.125f * static_cast<float>(Slot);
+					Genome.Copies[Trait][Slot][1] = Shift + static_cast<float>(Trait) - 0.0625f * static_cast<float>(Slot); // some are below 0
+				}
+			}
+			Genome.AutoflowerCopies[1] = true;
+			Genome.ScentCopies[0] = PlantSim::EScent::FruityHerbal;
+			Genome.bMale = bMale;
+			Genome.FounderStability = 0.75f;
+			return Genome;
+		}
+
+		// A flowering cross with pollen on it, in a pot with a lamp.
+		inline SaveSim::FPlantSave Pot()
+		{
+			SaveSim::FPlantSave Pot;
+			Pot.bHasPlant = true;
+			Pot.StrainRow = "ShortNotice";
+			Pot.RulesRow = "Demo";
+			Pot.Plant.Stage = PlantSim::EStage::Flowering;
+			Pot.Plant.AgeHours = 1000.5f;
+			Pot.Plant.FlowerProgress = 0.4f;
+			Pot.Plant.BudGrams = 11.75f;
+			Pot.Troubles.Level[static_cast<int>(PlantSim::EProblem::SpiderMites)] = 0.25f;
+			Pot.Troubles.bShows[static_cast<int>(PlantSim::EProblem::SpiderMites)] = true;
+			Pot.Troubles.SoilPh = 6.25f;
+			Pot.Troubles.Residue = 0.125f;
+			Pot.Genes.bHasGenome = true;
+			Pot.Genes.Genome = Genome(0.25f, false);
+			Pot.Genes.Luck[0] = -1.5f;
+			Pot.Genes.Luck[PlantSim::TraitCount - 1] = 2.25f;
+			Pot.Genes.Scent = PlantSim::EScent::FruityHerbal;
+			Pot.Genes.bSeeded = true;
+			Pot.Genes.PollinatedAtProgress = 0.3f;
+			Pot.Genes.Father = Genome(-0.5f, true);
+			Pot.LampLightOutput = 300.f;
+			Pot.LampBestDistanceCm = 45.f;
+			Pot.LampBurnDistanceCm = 20.f;
+			Pot.LampHeightAboveSoilCm = 80.f;
+			Pot.bLampOn = true;
+			return Pot;
+		}
+
+		inline SaveSim::FBatchSave Tray()
+		{
+			SaveSim::FBatchSave Tray;
+			Tray.bHasBatch = true;
+			Tray.RulesRow = "Demo";
+			Tray.Batch.Stage = PlantSim::EBatchStage::Curing;
+			Tray.Batch.DryGrams = 21.5f;
+			Tray.Batch.DaysToDry = 6.f;
+			Tray.Batch.DrySmoothnessScore = 0.8f;
+			return Tray;
+		}
+
+		// A warm, damp closet with mites about and a trap still catching gnats.
+		inline SaveSim::FGrowRoomSave Closet()
+		{
+			SaveSim::FGrowRoomSave Closet;
+			Closet.RulesRow = "Demo";
+			Closet.Room.Air = { 26.5f, 1.75f, 0.5f };
+			Closet.Room.PotWaterLost = 0.125f;
+			Closet.Room.Around[static_cast<int>(PlantSim::EProblem::SpiderMites)] = 0.0625f;
+			Closet.Room.TakenPerDay[static_cast<int>(PlantSim::EProblem::FungusGnats)] = 0.375f;
+			Closet.Room.WorksDays[static_cast<int>(PlantSim::EProblem::FungusGnats)] = 5.5f;
+			return Closet;
+		}
+
+		inline CraftSim::FBag Bag(float Grams)
+		{
+			CraftSim::FBag Bag;
+			Bag.TrueGrams = Grams;
+			Bag.ShownGrams = Grams + 0.01f;
+			Bag.TargetGrams = 3.5f;
+			Bag.Verdict = CraftSim::EBagVerdict::Light;
+			Bag.SmellReductionPercent = 20.f;
+			Bag.Quality.PotencyPercent = 17.5f;
+			Bag.Quality.Overall = 0.7f;
+			Bag.Quality.Grade = PlantSim::EGrade::Good;
+			Bag.Quality.bReadyToSell = true;
+			Bag.Quality.WeightGrams = Grams;
+			return Bag;
+		}
+
+		inline SaveSim::FSuppliesSave Supplies()
+		{
+			SaveSim::FSuppliesSave Supplies;
+			Supplies.Seeds = { { "ShortNotice", 1 }, { "SlowNews", 3 } };
+			Supplies.Items = { { "Baggies_100", 93 } };
+			return Supplies;
+		}
+
+		inline SaveSim::FBagsSave Shelf()
+		{
+			SaveSim::FBagsSave Shelf;
+			Shelf.Bags = { { "Product1", "Baggies_100", Bag(3.4f) }, { "Product1", "Baggies_100", Bag(1.f) } };
+			return Shelf;
+		}
+
+		inline SaveSim::FScaleSave Scale()
+		{
+			SaveSim::FScaleSave Scale;
+			Scale.Pan.TrueGrams = 0.75f;
+			Scale.Random.State = 12345u;
+			Scale.Gear = { 0.6875f, 1.0625f, false, 1.f, 12 }; // a little off by now
+			return Scale;
+		}
+
+		// A worn shop fan, a repaired homemade fan box and a timer that stuck with the lamp on.
+		inline SaveSim::FHomeGearSave Gear()
+		{
+			SaveSim::FHomeGearSave Home;
+			Home.Pieces = { { "Fan1", "Fan_Clip", { 0.375f, 1.0625f, false, 1.f, 0 } }, { "Exhaust1", "Exhaust_FanBox", { 0.8125f, 0.9375f, false, 0.71875f, 0 } },
+				{ "Timer1", "Timer_Outlet", { 0.f, 0.875f, true, 1.f, 11 } } };
+			Home.Random.State = 0xC0FFEEu;
+			return Home;
+		}
+
+		// Two bags and some cash under the floor. Bag 1 was taken out again, and nobody wrote
+		// down what bag 4 is.
+		inline SaveSim::FStashSave Stash()
+		{
+			SaveSim::FStashSave Spot;
+			Spot.Stash.bBuilt = true;
+			Spot.Stash.Finish = 0.625f;
+			Spot.Stash.BuiltAtMinute = 3 * 24 * 60 + 20 * 60 + 15;
+			Spot.Stash.Bags = { { 2, Bag(3.4f) }, { 4, Bag(28.25f) } };
+			Spot.Stash.NextBagId = 7;
+			Spot.Stash.Cash = 41250;
+			Spot.Stash.Bricks = { { 10000, 0.9375f }, { 10000, 0.40625f } };
+			Spot.Labels[2] = { "Product1", "Baggies_100" };
+			return Spot;
+		}
+
+		inline EconomySim::FEconomy FreshEconomy(const FSaveTables& Tables)
+		{
+			EconomySim::FEvents Ignored;
+			return EconomySim::NewEconomy(Tables.Economy.Setup, 7 * 60, 999, Ignored);
+		}
+
+		// A haggle at the door, a promise for later, and regulars with things to remember.
+		inline EconomySim::FEconomy Selling(const FSaveTables& Tables)
+		{
+			EconomySim::FEconomy Economy = FreshEconomy(Tables);
+			Economy.Minute = Now;
+			Economy.Cash = 31500;
+			Economy.Today.Day = 12;
+			Economy.Yesterday.Day = 11;
+			Economy.Orders.clear();
+			for (const int Id : { 8, 11 })
+			{
+				EconomySim::FOrder Order;
+				Order.Id = Id;
+				Order.Customer = Id == 8 ? 0 : 1;
+				Order.Package = 0;
+				Order.Status = Id == 8 ? EconomySim::EOrderStatus::Haggling : EconomySim::EOrderStatus::Accepted;
+				Order.TextMinute = Now - 300;
+				Order.VisitMinute = Now - 5;
+				Order.LeaveMinute = Now + 20;
+				Order.KnockMinute = Now - 4;
+				Order.Bag = { 3.4f, PlantSim::EGrade::Good };
+				Order.AskPrice = 4000;
+				Order.OfferPrice = 3000;
+				Order.MiddlePrice = 3500;
+				Economy.Orders.push_back(Order);
+			}
+			Economy.NextOrderId = 15;
+			EconomySim::FRegular& Regular = Economy.Regulars[0];
+			Regular.Trust = 61.5;
+			Regular.Memories = { { EconomySim::ETrustEvent::LightBag, Now - 3000, 6.5, 3.2f, 11, 10 }, { EconomySim::ETrustEvent::OnTime, Now - 900, 2.5, 0.f, 0, 0 } };
+			Regular.bHasBought = true;
+			Regular.LastPaidPerGram = 1025.5;
+			Regular.Owed = 3500;
+			return Economy;
+		}
+
+		inline SaveSim::FHeatSave Heat()
+		{
+			SaveSim::FHeatSave Home;
+			Home.RulesRow = "Demo";
+			Home.Heat.Minute = Now;
+			Home.Heat.Marks[0] = { HeatSim::EHeatEvent::SaleAtDoor, 2.5f, Now - 600 };
+			Home.Heat.Marks[1] = { HeatSim::EHeatEvent::SaleAtDoor, 1.5f, Now - 60 };
+			Home.Heat.MarkCount = 2;
+			Home.Heat.RandomState = 99;
+			Home.Heat.HighestLevel = 1;
+			Home.Heat.Today.Day = 12;
+			for (HeatSim::EResponse& Response : Home.Heat.Today.Responses)
+			{
+				Response = HeatSim::EResponse::PoliceKnock;
+			}
+			Home.Heat.Today.ResponseCount = HeatSim::MaxResponsesPerDay;
+			return Home;
+		}
+
+		inline SaveSim::FPlayerSave Player()
+		{
+			SaveSim::FPlayerSave Player;
+			Player.Skills.Skills[0] = { 312.75f, 1, 11 };
+			Player.Skills.Day = 12;
+			Player.Skills.DoneToday[0] = 4;
+			Player.Recipes = { { "Build_FloorStash", "FloorStash_Board", 2 * 24 * 60 + 90 }, { "Bag_Mylar", "Mylar_Plumber", Now - 1440 } };
+			Player.Nerve = { 15.5f, 40.25f, Now - 30 };
+			return Player;
+		}
+
+		// Three hundred dollars of the jar with a band around each hundred, the last one done in a hurry.
+		inline CashSim::FBricks Bricks()
+		{
+			return { { 10000, 1.f }, { 10000, 0.8125f }, { 10000, 0.21875f } };
+		}
+
+		// Two fronts, one of them losing money, and a paper trail.
+		inline LaunderingSim::FMoney Bank()
+		{
+			LaunderingSim::FMoney Money;
+			Money.bEnabled = true;
+			Money.Minute = Now;
+			Money.Bank = 1234567;
+			LaunderingSim::FFront Front;
+			Front.Type = 0;
+			Front.OpenHoursPerWeek = 84;
+			Front.Machines = 12;
+			Front.ThisWeek.RealSales = 45000;
+			Front.ThisWeek.CashThroughTill = 60000;
+			Front.LastWeek.Reported = 98000;
+			Front.LastWeek.Profit = -12500;
+			Front.LastWeek.OwnerPaidIn = 10000;
+			Front.LastWeek.DebtAfter = 2500;
+			Front.LastWeek.ClosedAt = Now - 2000;
+			Front.Debt = 2500;
+			LaunderingSim::FFront Second;
+			Second.Type = 0;
+			Second.OpenHoursPerWeek = 60;
+			Second.Machines = 3;
+			Money.Fronts = { Front, Second };
+			Money.Deposits = { { Now - 1500, 450000, false, true }, { Now - 30, 990000, true, false } };
+			Money.Payments = { { Now - 4000, 700000, 3, false }, { Now - 100, 200000, -1, true } };
+			Money.Visible = { { Now - 5000, 450000 }, { Now - 100, 200000 } };
+			Money.Salary = { { Now - 2000, 31000 } };
+			Money.NextBooksMinute = Now + 3000;
+			return Money;
+		}
+
+		// An open case: a tip, a search under a warrant and what it found, one thing thrown out,
+		// and another warrant on its way.
+		inline CaseSim::FCase Case()
+		{
+			using namespace CaseSim;
+			FCase Case;
+			Case.Minute = Now;
+			Case.RandomState = 777;
+			Case.State = ECaseState::Open;
+			Case.CaseNumber = 2;
+			Case.OpenedAtMinute = Now - 6000;
+			Case.ColdReviews = 1;
+			const auto Add = [&Case](int Id, EEvidence Kind, EFeed From, int FeedIndex) -> FItem&
+			{
+				FItem& Item = Case.Items[Case.ItemCount++];
+				Item.Id = Id;
+				Item.CaseNumber = 2;
+				Item.Kind = Kind;
+				Item.From = From;
+				Item.FeedIndex = FeedIndex;
+				Item.Strength = 4.5f;
+				Item.AddedAtMinute = Now - 1000;
+				Item.LastAtMinute = Now - 500;
+				Item.Links[0] = { ELinkKind::Place, 41 };
+				Item.LinkCount = 1;
+				return Item;
+			};
+			Add(3, EEvidence::NeighborTip, EFeed::Heat, static_cast<int>(HeatSim::EHeatEvent::SaleAtDoor));
+			Add(5, EEvidence::LargeCashReport, EFeed::Money, 0).Cents = 1500000;
+			Add(6, EEvidence::CrewTip, EFeed::Crew, 3);
+			Add(8, EEvidence::SearchRecord, EFeed::Police, -1).Basis = EBasis::Warrant;
+			FItem& Found = Add(12, EEvidence::ProductSeized, EFeed::Police, -1);
+			Found.Grams = 28.25f;
+			Found.Basis = EBasis::Warrant;
+			Found.Custody = ECustody::SkippedStep;
+			Found.LedBy = 8;
+			Found.Links[1] = { ELinkKind::Person, 1 };
+			Found.Links[2] = { ELinkKind::Phone, 9 };
+			Found.LinkCount = MaxLinks;
+			FItem& Out = Add(14, EEvidence::PhoneSeized, EFeed::Police, -1);
+			Out.Custody = ECustody::Gap;
+			Out.Excluded = EExclusion::CustodyGap;
+			Case.NextItemId = 20;
+			Case.FadedAway[0] = 3;
+			Case.Suspect = { ELinkKind::Person, 1 };
+			Case.Tied[0] = { ELinkKind::Person, 1 };
+			Case.Tied[1] = { ELinkKind::Place, 41 };
+			Case.TiedCount = 2;
+			Case.Warrant = { true, EWarrant::Arrest, { ELinkKind::Place, 41 }, Now - 100, Now + 1000, Now + 9000, false };
+			Case.NextWarrantAtMinute = Now + 50;
+			Case.bHasApproved = true;
+			Case.LastApproved.Type = EWarrant::Arrest;
+			Case.LastApproved.Result = ERuling::Approved;
+			Case.LastApproved.Strength = 31.5f;
+			Case.LastApproved.Needed = 25.f;
+			Case.LastApproved.Sources = 3;
+			Case.LastApproved.MinSources = 2;
+			Case.LastApproved.Place = { ELinkKind::Place, 41 };
+			for (int Index = 0; Index < MaxAffidavitItems; ++Index)
+			{
+				Case.LastApproved.Items[Index] = 3 + Index;
+				Case.LastApproved.Weights[Index] = 5.f - 0.5f * static_cast<float>(Index);
+			}
+			Case.LastApproved.ItemCount = MaxAffidavitItems;
+			Case.bSearchedSinceOpen = true;
+			Case.Arrests = 1;
+			Case.HeatSeen[0] = 12.5f;
+			return Case;
+		}
+
+		// A runner on the street, someone police are holding and someone who left angry, with
+		// empty places between them.
+		inline CrewSim::FCrew Crew()
+		{
+			using namespace CrewSim;
+			FCrew Crew;
+			Crew.Minute = Now;
+			Crew.Seed = 4242;
+			FWorker& Runner = Crew.Workers[0];
+			Runner.Id = 2;
+			Runner.Hire = 1;
+			Runner.Role = ERole::Runner;
+			Runner.Status = EStatus::Working;
+			Runner.RandomState = 1001;
+			Runner.Post = 41;
+			Runner.WorkDays = 0b0011111;
+			Runner.WorkWaiting = -1.f;
+			Runner.Wage = 9000;
+			Runner.Loyalty = 55.5f;
+			Runner.Knows = 0.25f;
+			Runner.Met = 1;
+			FWorker& Held = Crew.Workers[2];
+			Held = Runner;
+			Held.Id = 5;
+			Held.Hire = 2;
+			Held.Status = EStatus::Held;
+			Held.HeldUntil = Now + 2880;
+			Held.bLawyer = true;
+			FWorker& Gone = Crew.Workers[3];
+			Gone = Runner;
+			Gone.Id = 6;
+			Gone.Hire = 3;
+			Gone.Status = EStatus::Gone;
+			Gone.Left = ELeft::Fired;
+			Gone.LeftAt = Now - 1440;
+			Gone.bAngry = true;
+			Crew.NextId = 9;
+			Crew.HiredOnce = 0b1010;
+			Crew.Places[1] = { 41, 3 };
+			Crew.PolicePressure = 0.375f;
+			return Crew;
+		}
+
+		// A bike and a car with a light out, one order waiting, and a player at the roadside.
+		inline RoadSim::FRoad Road()
+		{
+			using namespace RoadSim;
+			FRoad Road;
+			Road.Minute = Now;
+			Road.RandomState = 31337;
+			FVehicle& Bike = Road.Vehicles[0];
+			Bike.Id = 1;
+			Bike.Row = 0;
+			Bike.Meters = 5210.5;
+			FVehicle& Car = Road.Vehicles[2];
+			Car.Id = 4;
+			Car.Row = 1;
+			Car.Broken = 1;
+			Car.Meters = 88123.25;
+			for (double& At : Car.BreaksAt)
+			{
+				At = -1.0;
+			}
+			Car.BreaksAt[0] = 90000.5;
+			Car.TagUntil = Now + 40000;
+			Car.InNameOf = 0;
+			Road.NextVehicle = 8;
+			Road.Deliveries[1] = { 11, 0, 77, Now - 30, Now + 90, EDelivery::Waiting };
+			Road.Deliveries[4] = { 9, 1, 12, -60, Now - 90, EDelivery::Missed };
+			FTraveler& Traveler = Road.Travelers[0];
+			Traveler.bOut = true;
+			Traveler.LeftAt = Now - 45;
+			Traveler.Handed = 2;
+			Traveler.Late = 1;
+			Traveler.Stops = 1;
+			Traveler.bDrove = true;
+			Traveler.Stop = { EStep::Where, static_cast<EReason>(1), 0b11, 0b10, 4, 6, -0.25f, false, true, false };
+			Traveler.NoStopBefore = Now + 60;
+			Traveler.NoKnownStopBefore = Now + 600;
+			Road.Travelers[3].NoStopBefore = Now + 5;
+			return Road;
+		}
+	}
+}

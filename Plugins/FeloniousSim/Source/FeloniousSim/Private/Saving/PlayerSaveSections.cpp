@@ -6,6 +6,7 @@
 
 #include "Saving/PlayerSaveSections.h"
 
+#include "FieldList.h"
 #include "RowNames.h"
 #include "SaveLimits.h"
 #include "Saving/SaveSections.h"
@@ -42,6 +43,31 @@ namespace SaveSim
 		namespace PlayerField
 		{
 			constexpr std::uint16_t Skills = 1; // the skill model, as one object
+			constexpr std::uint16_t Recipe = 2; // repeated: one object per recipe learned while playing
+			constexpr std::uint16_t Nerve = 3;  // only while a scare has left something behind
+		}
+
+		// One learned recipe. If the line with brackets fails to compile, a value was added to
+		// it: name it there, then save it with a new number.
+		template <typename TFields, typename TKnown>
+		void KnownRecipeFields(TFields& Fields, TKnown& Known)
+		{
+			auto& [Recipe, Lesson, Minute] = Known;
+			Fields.Text(1, Recipe);
+			Fields.Text(2, Lesson);
+			Fields.Minute(3, Minute);
+			Fields.Check(!Recipe.empty());
+		}
+
+		// The player's Nerve. If the line with brackets fails to compile, a value was added to
+		// it: name it there, then save it with a new number.
+		template <typename TFields, typename TNerve>
+		void NerveFields(TFields& Fields, TNerve& Nerve)
+		{
+			auto& [Lasting, Jolt, JoltMinute] = Nerve;
+			Fields.Amount(1, Lasting);
+			Fields.Amount(2, Jolt);
+			Fields.Minute(3, JoltMinute);
 		}
 
 		// Inside the skill model object.
@@ -196,6 +222,12 @@ namespace SaveSim
 		FFieldWriter Model;
 		WriteSkillsModel(Model, Player.Skills, Skills);
 		Out.WriteObject(PlayerField::Skills, Model);
+		FFieldsOut Fields(Out);
+		Fields.List(PlayerField::Recipe, Player.Recipes, [](auto& Inner, auto& Known) { KnownRecipeFields(Inner, Known); });
+		if (Player.Nerve != NerveSim::FNerve{})
+		{
+			Fields.Object(PlayerField::Nerve, [&Player](auto& Inner) { NerveFields(Inner, Player.Nerve); });
+		}
 		return FinishSection(PlayerVersion, Out);
 	}
 
@@ -210,6 +242,19 @@ namespace SaveSim
 		FFieldReader Model;
 		if (In.ReadObject(PlayerField::Skills, Model) && !ReadSkillsModel(Model, Skills, Player.Skills, OutProblem))
 		{
+			return false;
+		}
+		FFieldsIn Fields(In);
+		Fields.List(PlayerField::Recipe, Player.Recipes, [](auto& Inner, auto& Known) { KnownRecipeFields(Inner, Known); });
+		if (!Fields.IsGood())
+		{
+			OutProblem = "The recipes the player learned are damaged in the save.";
+			return false;
+		}
+		Fields.Object(PlayerField::Nerve, [&Player](auto& Inner) { NerveFields(Inner, Player.Nerve); });
+		if (!Fields.IsGood())
+		{
+			OutProblem = "The player's Nerve is damaged in the save.";
 			return false;
 		}
 		Out = Player;

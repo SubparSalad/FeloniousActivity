@@ -167,7 +167,7 @@ Steam's form asks about AI-made content that ships with the game, sits on the st
 | Code | Yes | Not required. |
 | Placeholder sounds, music and gray-box models | No AI generator. They come from scripts in `Tools/` that Claude wrote ([how](../../SourceArt/README.md)). | A gray area. One honest sentence settles it. |
 | Final art, voices and music (demo versions 5 and 6) | Not chosen | Yes, for anything that comes from an AI tool. |
-| Capsule, trailer and screenshots | Not made | Yes, if AI made any of it. |
+| Capsule, trailer and screenshots | [Drafts of the capsule](../marketing/logo-and-capsules.md), drawn by a script Claude wrote | Yes, if any of it goes on the page. |
 | A machine translation | Not planned | Yes. |
 | Characters who write their own lines as you play (#242) | Later | Yes, in the form's second box, with the guardrails. |
 

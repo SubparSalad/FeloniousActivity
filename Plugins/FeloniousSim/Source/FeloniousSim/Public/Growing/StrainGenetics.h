@@ -69,6 +69,11 @@ namespace PlantSim
 	};
 
 	inline constexpr int TraitCount = static_cast<int>(ETrait::Count);
+	inline constexpr const char* TraitNames[TraitCount] = {
+		"GerminationDays", "SeedlingDays", "VegDays", "FloweringDays", "RipeWindowDays", "FrameGrowthPerDay",
+		"HeightAtFullFrameCm", "MaxDryYieldGrams", "PotencyPercent", "AromaPotential", "Hardiness", "WaterUsePerGameDay",
+		"FeedUsePerGameDay",
+	};
 
 	// A strain's smell family. The same three as ScentFamily in DT_Seeds and
 	// PreferredScent in DT_Customers (where Any means no preference).
@@ -80,6 +85,7 @@ namespace PlantSim
 	};
 
 	inline constexpr int ScentCount = 3;
+	inline constexpr const char* ScentNames[ScentCount] = { "PepperyCitrus", "EarthyPine", "FruityHerbal" };
 
 	// The genetics rules for one preset: a row of DT_GeneticsRules, with the same
 	// row name as the preset's row in DT_PlantRules (VersionOne, Demo, Standard).
@@ -221,6 +227,11 @@ namespace PlantSim
 
 	// A seed from a seeded plant's harvest: a cross with the pollen that reached it.
 	FPlantGenes SeedFromSeededPlant(const FPlantGenes& Mother, const FGeneticsRules& Rules, std::uint64_t SeedId);
+
+	// Gives a loaded plant its strain back. A save holds what is this plant's own and never
+	// the numbers of its strain row, so call it once after loading, with the row the plant
+	// was saved under (its mother's, for a seed from a cross).
+	void RestoreLine(FPlantGenes& Genes, const FStrainLine& Line);
 
 	// The plant's own strain numbers, for the plant model: pass the result to
 	// AdvanceGameHour, Harvest, LookOf and SmellOf in place of the strain row.

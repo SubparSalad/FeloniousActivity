@@ -16,7 +16,10 @@ docs/level/studio-layout.csv and the gray-box models in SourceArt/, and:
   should, and every caption stays up long enough to read;
 - draws each shot from the player's eyes, checks that the thing the shot is
   about really is in view, and lays each cut out as one storyboard picture;
-- fills in the tables in docs/marketing/trailer.md.
+- fills in the tables in docs/marketing/trailer.md;
+- draws the four marks in docs/marketing/screenshot-marks.csv, where a picture is
+  taken every week, and checks that docs/marketing/screenshots.md has the same
+  numbers.
 
 Run it from the repository root (it works in fish too):
 
@@ -24,6 +27,7 @@ Run it from the repository root (it works in fish too):
 
     --check           only check the tables and the page, and draw nothing
     --cut B           draw one cut
+    --marks           draw only the four screenshot marks
     --animatic B      also make Saved/Trailer/cut-B.mp4: the storyboard timed to
                       the placeholder sounds, to judge the rhythm (needs ffmpeg)
 
@@ -52,6 +56,8 @@ SHOTS_CSV = MARKETING / "trailer-shots.csv"
 CUTS_CSV = MARKETING / "trailer-cuts.csv"
 PAGE = MARKETING / "trailer.md"
 PICTURES = MARKETING / "storyboard"
+MARKS_CSV = MARKETING / "screenshot-marks.csv"
+MARKS_PAGE = MARKETING / "screenshots.md"
 LAYOUT_CSV = ROOT / "docs" / "level" / "studio-layout.csv"
 
 # Each cut: its name, how long it must be, and the last demo version or stage it may show.
@@ -823,6 +829,33 @@ def sheet(cut, shots, cuts, pictures, lines):
     return path
 
 
+def mark_command(mark):
+    """What you type in the game's console to stand on a mark. Z is the middle of a standing player."""
+    return f"BugItGo {mark['X']} {mark['Y']} 100 {mark['Pitch']} {mark['Yaw']} 0"
+
+
+def marks_sheet(marks):
+    """The four places a picture is taken every week, with the game's own wide view."""
+    from PIL import Image, ImageDraw
+    w, h, gap, words = 640, 360, 18, 62
+    shots = [{**mark, "Shot": mark["Mark"], "View": "Eyes", "Z": EYE, "FOV": 90, "Subject": ""} for mark in marks]
+    with ProcessPoolExecutor() as pool:
+        drawn = list(pool.map(draw_shot, [(shot, 2 * w, 2 * h) for shot in shots]))
+    page = Image.new("RGB", (2 * (w + gap) + gap, 74 + math.ceil(len(marks) / 2) * (h + words) + gap), (24, 25, 28))
+    draw = ImageDraw.Draw(page)
+    draw.text((gap, 14), "The four marks", font=font("bold", 28), fill=(243, 241, 236))
+    draw.text((gap, 47), "Drawn from the measured room, not game footage. Gray, because the real room will be too.", font=font("text", 16), fill=(167, 173, 182))
+    for number, (mark, (_, array, _)) in enumerate(zip(marks, drawn)):
+        x, y = gap + (number % 2) * (w + gap), 74 + (number // 2) * (h + words)
+        page.paste(Image.fromarray(array).resize((w, h), Image.LANCZOS), (x, y))
+        draw.text((x, y + h + 7), f"{mark['Mark']}. {mark['Name']}", font=font("bold", 18), fill=(242, 177, 52))
+        draw.text((x, y + h + 32), mark_command(mark), font=font("mono", 15), fill=(243, 241, 236))
+    PICTURES.mkdir(parents=True, exist_ok=True)
+    path = PICTURES / "marks.png"
+    page.save(path)
+    return path
+
+
 def animatic(cut, shots, cuts, pictures, lines):
     """The storyboard as a video, timed to the placeholder sounds."""
     from PIL import Image
@@ -865,10 +898,14 @@ def main():
     parser = argparse.ArgumentParser(description="Check the trailer's shot list and draw its storyboard.")
     parser.add_argument("--check", action="store_true", help="only check the tables and the page")
     parser.add_argument("--cut", choices=CUTS, help="draw only this cut")
+    parser.add_argument("--marks", action="store_true", help="draw only the four screenshot marks")
     parser.add_argument("--animatic", choices=CUTS, help="also make a timed video of this cut")
     options = parser.parse_args()
-    shots, cuts = rows(SHOTS_CSV), rows(CUTS_CSV)
+    shots, cuts, marks = rows(SHOTS_CSV), rows(CUTS_CSV), rows(MARKS_CSV)
     problems = check(shots, cuts)
+    page = MARKS_PAGE.read_text(encoding="utf-8")
+    problems += [f"docs/marketing/screenshots.md should tell you to type {mark_command(mark)} for mark {mark['Mark']}"
+                 for mark in marks if f"`{mark_command(mark)}`" not in page]
     if not problems:
         page = filled_page(shots, cuts)
         if options.check and page != PAGE.read_text(encoding="utf-8"):
@@ -885,6 +922,10 @@ def main():
         return 0
 
     load_numpy()
+    if options.marks or not (options.cut or options.animatic):
+        print(f"  ✓ Drew {marks_sheet(marks).relative_to(ROOT)}")
+    if options.marks:
+        return 0
     wanted = [cut for cut in CUTS if cut in (options.cut, options.animatic) or not (options.cut or options.animatic)]
     needed = {edit["Shot"] for edit in cuts if edit["Cut"] in wanted}
     size = (1280, 720) if options.animatic else (960, 540)

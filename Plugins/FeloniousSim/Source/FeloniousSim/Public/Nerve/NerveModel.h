@@ -74,6 +74,8 @@ namespace NerveSim
 		float Lasting = 0.f;    // 0 to 100
 		float Jolt = 0.f;       // 0 to 100, as it was at JoltMinute
 		FMinute JoltMinute = 0;
+
+		bool operator==(const FNerve&) const = default;
 	};
 
 	// How rattled the player is at this minute, 0 to 100. Always 0 while switched off.

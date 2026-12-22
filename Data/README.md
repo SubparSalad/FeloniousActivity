@@ -8,7 +8,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
-| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo` |
+| [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo`, `FullGame` |
 | [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash (v2), cash bricks (v3), smell-proof bags, cleaning the scissors and calibrating two scales (v4), noodles, window foil, a fan box and four repairs (v5) |
 | [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 19 more (v2 to v5) |
 | [Crafting/DT_RecipeLearning.csv](Crafting/DT_RecipeLearning.csv) | How each recipe is learned: known from the start, found in the room, or taught by somebody. | The two recipes, known from the start | The floorboard stash from the creaky board (v2), smell-proof bags from the Plumber (v4), the rest known when they arrive (v3 to v5) |
@@ -74,6 +74,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Progression/DT_Backgrounds.csv](Progression/DT_Backgrounds.csv) | Character creation's starting place, family money and ties (#82 to #94). |
 | [Progression/DT_Traits.csv](Progression/DT_Traits.csv) | Perks and flaws (#207). |
 | [Progression/DT_Titles.csv](Progression/DT_Titles.csv) | Titles others see, earned from how you work (#251). |
+| [Progression/DT_TrackedStats.csv](Progression/DT_TrackedStats.csv) | The numbers the game keeps about how you play, where each one comes from in the simulation, and what's still missing ([achievements](../docs/achievements.md)). |
+| [Progression/DT_Achievements.csv](Progression/DT_Achievements.csv) | Achievements: what earns each one, over one run or all of them, and which way of playing it rewards. |
 
 **After an arrest** (stage 2 and later; design in [docs/after-the-arrest.md](../docs/after-the-arrest.md)). Nothing in the game reads these yet. Every row has a `Release`, and `python3 Tools/caught.py` plays the numbers and prints how a week on bail ends.
 
@@ -101,7 +103,8 @@ More groups of tables join this folder from other parts of the work:
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there.
 - **Settings and captions:** `UI/` holds the settings screen as data: `DT_Settings` (one row per setting: its tab, limits, default, help line and where it's saved), `DT_SettingOptions` (the choices of each setting that has choices) and `DT_SoundCaptions` (the words shown for each sound that carries news, and what the room shows at the same moment). The design is in [Settings and accessibility](../docs/settings-and-accessibility.md). A new setting is a new row here plus one case in `Apply Setting`.
 - **Screen text:** `UI/DT_ScreenText.csv` holds the small words nobody says out loud: what a key does, why it can't right now, first-use hints, words a screen fills in ("Around 8 p.m.") and the loading tips. Each row's `Kind` says where it shows. The rules, and how long each kind may be, are in [the small words](../docs/ui/screen-text.md).
-- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property and ways to travel, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
+- **World:** `World/` holds the town past the one-room demo (districts, blocks, places, property, ways to travel, invented brands and the words on signs, first used from stage 2), with every column explained in `World/README.md`. The design and its maps are in [docs/world](../docs/world/README.md).
+- **Radio:** `Radio/` holds what the two news stations can say and what makes them say it (demo version 5 and later), with every column explained in [Radio/README.md](Radio/README.md) and the design in [docs/audio/radio.md](../docs/audio/radio.md). The demo's radio lines are in `Story/DT_Barks`.
 - **Characters:** `Character/` holds the character creator's tables (looks, parts, colors, pronouns, voices and sliders, first used in demo versions 5 and 6), with its own notes in `Character/README.md`. Its `DT_CreatorRules` has one row per preset in `DT_GameRules`, with the same row names.
 - **Rivals:** `Rivals/` holds the rival crews, their moves and deals, and the rules for who holds a block (stage 3 and later), with every column explained in [Rivals/README.md](Rivals/README.md) and the design in [docs/rivals.md](../docs/rivals.md). Only the tools read them so far.
 - **Products:** `Products/` holds the invented product line (Update 1 and later): what each product is, who buys it and what it does to them, and how the lab makes it, with every column explained in [Products/README.md](Products/README.md) and the design in [docs/products.md](../docs/products.md). Only the tools read them so far.
@@ -111,7 +114,7 @@ More groups of tables join this folder from other parts of the work:
 
 The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-room-demo.md)). Every row has a `Version` column saying which version first uses it, so the later rows can sit in the tables without getting in the way.
 
-- `DT_GameRules` holds one row per preset. `VersionOne` is the stage 1 build and the fun check. `FullDemo` is the 14-day demo once versions 2 to 6 are built.
+- `DT_GameRules` holds one row per preset. `VersionOne` is the stage 1 build and the fun check. `FullDemo` is the 14-day demo once versions 2 to 6 are built. `FullGame` is the whole game after the demo, with every later system switched on. No build uses it yet: it holds the numbers [the long game](../docs/balance/long-game.md) plays with, so tuning them never touches the demo.
 - The game loads the preset's row, then only the rows of other tables whose `Version` is at or below the preset's `DemoVersion`.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
