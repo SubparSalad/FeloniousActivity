@@ -8,6 +8,7 @@
 
 #include "Saving/EconomySaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/RegularsSave.h"
 
@@ -496,6 +497,8 @@ namespace SaveSim
 			return RegularsVersion;
 		case Section::Heat:
 			return HeatVersion;
+		case Section::Player:
+			return PlayerVersion;
 		default:
 			return 0;
 		}
