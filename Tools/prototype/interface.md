@@ -226,7 +226,7 @@ import { loadCore } from './core.js';
 
 const core = await loadCore();   // WebAssembly, or the JavaScript build where that is refused
 core.engine                      // "wasm" or "js"; loadCore({ engine: 'js' }) asks for one of them
-core.storageLasts                // false where the browser keeps nothing once the page closes
+core.storageLasts                // false where the browser forgets the run when it closes
 core.rules                       // the Rules object above. A run with other numbers has its own
 core.hasSave()                   // is there a game to continue on this device?
 core.newGame({ seed, tester })   // a reply. With { numbers: { Rent: 200 } } the run plays by those

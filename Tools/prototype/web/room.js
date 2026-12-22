@@ -26,9 +26,13 @@ const REASON_MS = 2600;       // how long a "can't yet" reason stays up
 const ARMED_MS = 3000;        // press on and off: how long the second press may take
 const POUR_EVERY_MS = 100;    // how often a long hold reports in
 
+function set(node, attrs) {
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+}
+
 function el(name, attrs = {}, parent = null) {
   const node = document.createElementNS(SVG_NS, name);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  set(node, attrs);
   if (parent) parent.appendChild(node);
   return node;
 }
@@ -156,29 +160,34 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     return null;
   }
 
+  // A thing keeps its hit area for as long as it is there. A browser forgets a finger, and a
+  // keyboard its place, when the part it is on goes away, even if one just like it takes over.
   function drawThings(part, things, shown) {
-    const focused = part.hots.contains(document.activeElement) ? document.activeElement.dataset.thing : '';
-    part.hots.innerHTML = '';
+    for (const group of [...part.hots.children]) {
+      if (!things.some((thing) => thing.id === group.dataset.thing)) group.remove();
+    }
     part.chips.innerHTML = '';
     const size = (CHIP_PX * state.textScale) / state.scale;
     things.forEach((thing, index) => {
       const [x, y, w, h] = thing.box;
       const usable = Boolean(thing.verb) && !thing.reason;
-      const group = el('g', {
-        class: `hot${thing.mode === 'tap' ? '' : ' holds'}`,
-        tabindex: '0',
-        role: 'button',
-        'data-thing': thing.id,
+      let group = part.hots.querySelector(`[data-thing="${CSS.escape(thing.id)}"]`);
+      if (!group) {
+        group = el('g', { class: 'hot', tabindex: '0', role: 'button', 'data-thing': thing.id });
+        el('rect', { class: 'hit', rx: 6 }, group);
+      }
+      const here = part.hots.children[index] || null;
+      if (group !== here) part.hots.insertBefore(group, here);
+      set(group, {
         'aria-label': thing.reason ? `${thing.name}. ${thing.reason}` : `${thing.verb || ''} ${thing.name}`.trim(),
-      }, part.hots);
-      if (thing.reason) group.setAttribute('aria-disabled', 'true');
+        'aria-disabled': Boolean(thing.reason),
+      });
       // A hit area at least a fingertip wide, unless its neighbours stand right beside it:
       // then a wider one would take the taps meant for them.
       const least = 44 / state.scale;
       const padX = thing.packed ? 0 : Math.max(0, (least - w) / 2);
       const padY = Math.max(0, (least - h) / 2);
-      el('rect', { class: 'hit', x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2, rx: 6 }, group);
-      if (thing.id === focused) group.focus({ preventScroll: true }); // a keyboard stays on the thing it was on
+      set(group.firstChild, { x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2 });
 
       const chip = shown[index];
       const [cx, cy] = thing.chipAt || [x + w / 2, y - 8];
@@ -258,7 +267,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   // ---- Touching ----
 
   // Follows one finger until it lifts. It listens on the window, because the
-  // thing under the finger may be drawn again while it is being held.
+  // finger may slide off the thing it landed on.
   // The room acts when a finger lifts, and the browser sends that same tap's
   // click a moment later, to whatever is under the finger by then. If the tap
   // opened the phone, that could be its Accept button, so the click stops here.
@@ -458,6 +467,13 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       if (thing.onTap) thing.onTap();
     });
   });
+
+  // A finger that holds or drags is the room's until it lifts, however far it drifts: the browser
+  // must not take it for a swipe. Browsers ignore touch-action on the parts of a drawing, so the
+  // touch itself is refused. It comes right after its pointerdown.
+  let kept = false;
+  host.addEventListener('pointerdown', (event) => { if (event.isPrimary) kept = event.defaultPrevented; });
+  host.addEventListener('touchstart', (event) => { if (kept && event.cancelable) event.preventDefault(); }, { passive: false });
 
   // A keyboard works too: Enter or Space is a tap, and holds use press on and off.
   host.addEventListener('keydown', (event) => {

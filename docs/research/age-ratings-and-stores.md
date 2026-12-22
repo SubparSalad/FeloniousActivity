@@ -74,7 +74,7 @@ Australia's rule, from the [2023 guidelines](https://www.infrastructure.gov.au/s
 | Choice | Effect | What to do |
 | --- | --- | --- |
 | **The player never uses product** (rule 3) | Lowers the risk more than anything else. Keeps us clear of Australia's line. | Keep it absolute: no buff, no calm, no unlock, no joke exception. |
-| **Nerve** calms through sleep, food, music and people, never product ([design](../mechanics/09-nerve.md)) | Good. This is exactly where other games slipped. | Build the data check the design suggests, so a product can never be added as a calming item. |
+| **Nerve** calms through sleep, food, music and people, never product ([design](../mechanics/09-nerve.md)) | Good. This is exactly where other games slipped. | Done: the data check refuses a product as a calming item. |
 | **Money from growing and selling** | Sets the adult rating. Not a reason for refusal: Australia's rule is about *use*, and three selling games passed. | Nothing. |
 | **Real, detailed plants** (rule 1) | The one place we go further than the close games. Australia refuses "detailed instruction" in crime, and YouTube pays nothing for "cannabis farming" tips. | Keep growing times, doses and strains the game's own. Never describe it as "learn to grow", on the page or in a video. |
 | **Invented cooked products** (rule 2, Update 1) | Helps in Germany, which looks closely at real names and symbols. Doesn't help in Australia by itself. | Check each name against real drugs, slang and brands. |
@@ -215,7 +215,7 @@ So mute, block and report come **before** the first public server in Update 4, n
 ### Builds for testers (stages 1 to 3)
 
 - [ ] Every tester is an adult, as the [playtest guide](../playtest/README.md) says. There's no store form to file for a build you hand to a friend.
-- [ ] When Nerve is built (demo version 2), the data check refuses any product as a calming item.
+- [x] The data check refuses any product as a calming item for Nerve (demo version 2).
 - [ ] The deputy test shows searches and warrants at news level (rule 10).
 - [ ] Customers' use stays off screen when people get routines in stage 3.
 - [ ] Co-op uses Steam invites only, the host can remove a player, and typed names go through the block list.

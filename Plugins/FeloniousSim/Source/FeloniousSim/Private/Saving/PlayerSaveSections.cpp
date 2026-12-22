@@ -44,6 +44,7 @@ namespace SaveSim
 		{
 			constexpr std::uint16_t Skills = 1; // the skill model, as one object
 			constexpr std::uint16_t Recipe = 2; // repeated: one object per recipe learned while playing
+			constexpr std::uint16_t Nerve = 3;  // only while a scare has left something behind
 		}
 
 		// One learned recipe. If the line with brackets fails to compile, a value was added to
@@ -56,6 +57,18 @@ namespace SaveSim
 			Fields.Text(2, Lesson);
 			Fields.Minute(3, Minute);
 			Fields.Check(!Recipe.empty());
+		}
+
+		// The player's Nerve. If the line with brackets fails to compile, a value was added to
+		// it: name it there, then save it with a new number.
+		template <typename TFields, typename TNerve>
+		void NerveFields(TFields& Fields, TNerve& Nerve)
+		{
+			auto& [Lasting, Jolt, JoltMinute] = Nerve;
+			Fields.Amount(1, Lasting);
+			Fields.Amount(2, Jolt);
+			Fields.Minute(3, JoltMinute);
+			Fields.Check(Lasting <= NerveSim::MaxNerve && Jolt <= NerveSim::MaxNerve);
 		}
 
 		// Inside the skill model object.
@@ -212,6 +225,10 @@ namespace SaveSim
 		Out.WriteObject(PlayerField::Skills, Model);
 		FFieldsOut Fields(Out);
 		Fields.List(PlayerField::Recipe, Player.Recipes, [](auto& Inner, auto& Known) { KnownRecipeFields(Inner, Known); });
+		if (Player.Nerve != NerveSim::FNerve{})
+		{
+			Fields.Object(PlayerField::Nerve, [&Player](auto& Inner) { NerveFields(Inner, Player.Nerve); });
+		}
 		return FinishSection(PlayerVersion, Out);
 	}
 
@@ -233,6 +250,12 @@ namespace SaveSim
 		if (!Fields.IsGood())
 		{
 			OutProblem = "The recipes the player learned are damaged in the save.";
+			return false;
+		}
+		Fields.Object(PlayerField::Nerve, [&Player](auto& Inner) { NerveFields(Inner, Player.Nerve); });
+		if (!Fields.IsGood())
+		{
+			OutProblem = "The player's Nerve is damaged in the save.";
 			return false;
 		}
 		Out = Player;

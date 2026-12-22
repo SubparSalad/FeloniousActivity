@@ -149,10 +149,6 @@ button {
   pointer-events: all;
 }
 
-.hot.holds .hit {
-  touch-action: none;
-}
-
 .hot:focus-visible .hit {
   stroke: var(--focus);
   stroke-width: 2;
@@ -298,7 +294,7 @@ button {
   border-radius: 10px;
   background: #0b0d10;
   color: var(--text);
-  font: 14px var(--mono);
+  font: 16px var(--mono); /* any smaller, and an iPhone zooms the page in when you tap it */
   user-select: text;
   -webkit-user-select: text;
 }
@@ -1586,13 +1582,13 @@ input[type="range"]::-moz-range-thumb {
   font-style: italic;
 }
 
-.title .keep {
-  margin: 0;
+.keep {
   padding: 10px 12px;
   border: 1.5px dashed var(--world-line);
   border-radius: 10px;
 }
 
+.title .keep,
 .title .foot {
   margin: 0;
 }
