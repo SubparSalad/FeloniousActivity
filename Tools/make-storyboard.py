@@ -331,7 +331,7 @@ def load_glb(path):
     for prim in doc["meshes"][0]["primitives"]:
         material = doc["materials"][prim["material"]]
         p = read(prim["attributes"]["POSITION"]).astype(float) * 100
-        points = np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1)   # back to centimeters, Z up
+        points = np.stack([p[:, 0], p[:, 2], p[:, 1]], 1)   # centimeters and Z up, the way Unreal imports it
         yield (points[read(prim["indices"]).astype(int).reshape(-1, 3)],
                tuple(material["pbrMetallicRoughness"]["baseColorFactor"]), "emissiveFactor" in material, material["name"])
 
@@ -345,6 +345,8 @@ def model(name):
     return MODELS[name]
 
 
+# Things the layout shows as samples, which only some moments of the game have.
+SAMPLES = ("CerealBox", "Floorboard", "Cash_Bill", "Puddle", "WaterStream", "TrimPile")
 PLANTS = {"Seedling": (7, 80), "Vegetative": (33, 80), "Flowering": (51, 91), "Ripe": (60, 100)}
 
 
@@ -358,7 +360,7 @@ def build(scene):
         hidden.add("Plant")
     for row in rows(LAYOUT_CSV):
         name, kind = row["Name"], row["Kind"]
-        if row["Version"] not in ("1", "2") or name in hidden or name in ("CerealBox", "Floorboard", "Cash_Bill"):
+        if row["Version"] not in ("1", "2") or name in hidden or name in SAMPLES:
             continue
         at = [float(row[axis]) for axis in "XYZ"]
         scale = [float(row[f"Scale{axis}"]) for axis in "XYZ"]
@@ -885,7 +887,7 @@ def main():
     load_numpy()
     wanted = [cut for cut in CUTS if cut in (options.cut, options.animatic) or not (options.cut or options.animatic)]
     needed = {edit["Shot"] for edit in cuts if edit["Cut"] in wanted}
-    size = (1920, 1080) if options.animatic else (960, 540)
+    size = (1280, 720) if options.animatic else (960, 540)
     with ProcessPoolExecutor() as pool:
         done = list(pool.map(draw_shot, [(shot, *size) for shot in shots if shot["Shot"] in needed]))
     pictures = {name: array for name, array, _ in done}

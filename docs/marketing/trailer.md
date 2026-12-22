@@ -239,4 +239,4 @@ The tables come from two files: [trailer-shots.csv](trailer-shots.csv), one row 
 python3 Tools/make-storyboard.py
 ```
 
-It refuses a cut that runs the wrong length, a line that isn't in the game, words nobody has time to read, or a shot that needs a later version than its cut. Then it redraws the pictures. `--animatic B` also makes a rough video of cut B with the placeholder sounds, in `Saved/Trailer/`. It needs Python's numpy and Pillow, and ffmpeg for the video.
+It refuses a cut that runs the wrong length, a line that isn't in the game, words nobody has time to read, or a shot that needs a later version than its cut. Then it redraws the pictures. `--animatic B` also makes a rough video of cut B with the placeholder sounds, in `Saved/Trailer/`, which takes about five minutes. It needs Python's numpy and Pillow, and ffmpeg for the video.
