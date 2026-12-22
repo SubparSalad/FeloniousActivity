@@ -7,10 +7,12 @@
 #include "CashData.h"
 #include "CraftData.h"
 #include "EconomyData.h"
+#include "RecipeLearningData.h"
 #include "StashData.h"
 #include "TestFramework.h"
 
 #include "Crafting/CraftModel.h"
+#include "Crafting/RecipeLearning.h"
 #include "Economy/CashBricks.h"
 #include "Economy/CashBricksColumns.h"
 #include "Economy/EconomyModel.h"
@@ -273,9 +275,14 @@ SIM_TEST("the recipe takes a hundred loose dollars and one rubber band at the ta
 	EXPECT_TRUE(Row.Version == 3 && Row.Station == "Table" && Row.Inputs[0] == "LooseCash" && Row.Inputs[1] == "RubberBand", "what it needs");
 	EXPECT_TRUE(static_cast<double>(CraftSim::InputNeeded(Row.Recipe, 0, 0.f)) * 100.0 == static_cast<double>(Version3().BrickCash),
 		"a brick holds the cash the recipe asks for");
-	const auto Check = [&Row](FCents Loose, int Bands, bool bAtTable)
+	const SimTest::FLearningData Learning = SimTest::LoadLearningData(DataFolder());
+	// A new player, who hasn't been taught anything.
+	const auto Knows = [&Learning](int Version) { return CraftSim::Knows({}, Learning.In(Version), "Band_Cash"); };
+	EXPECT_TRUE(Knows(3) && !Knows(2), "everybody knows how from version 3, and nobody before it");
+	const auto Check = [&Row, &Knows](FCents Loose, int Bands, bool bAtTable)
 	{
 		CraftSim::FCraftContext Context;
+		Context.bKnowsRecipe = Knows(3);
 		Context.bAtStation = bAtTable;
 		Context.bHasTool = true; // it needs none
 		Context.InputsOnHand[0] = static_cast<float>(static_cast<double>(Loose) / 100.0);

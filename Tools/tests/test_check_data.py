@@ -442,6 +442,7 @@ class WhatTheGameNeeds(Workshop):
         self.replace("Economy/DT_CashRules.csv", "\nDemo,", "\nDemos,")
         self.replace("Crafting/DT_Recipes.csv", "\nBand_Cash,", "\nBand_Money,")
         self.replace("Crafting/DT_RecipeSteps.csv", ",3,Band_Cash,", ",3,Band_Money,")
+        self.replace("Crafting/DT_RecipeLearning.csv", ",3,Band_Cash,", ",3,Band_Money,")
         self.assert_says("Data/Economy/DT_CashRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Band_Cash", count=2)
 
     def test_a_row_version_one_cant_do_without(self):
