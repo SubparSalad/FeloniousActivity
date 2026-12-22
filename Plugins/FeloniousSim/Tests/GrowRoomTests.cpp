@@ -6,6 +6,7 @@
 // rather than checking an exact number, so retuning the tables doesn't break them
 // unless the rules themselves stop making sense.
 
+#include "EconomyData.h"
 #include "GearData.h"
 #include "GrowRoomData.h"
 #include "PlantFingerprint.h"
@@ -19,8 +20,11 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <iterator>
 #include <limits>
+#include <regex>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -121,6 +125,71 @@ SIM_TEST("grow room tables: every column is known, filled in and in a sane range
 		EXPECT_TRUE(false, Problem);
 	}
 	EXPECT_TRUE(Rooms().RoomOrder == Plants().RulesOrder, "DT_GrowRoomRules has the same rows as DT_PlantRules, in the same order");
+}
+
+SIM_TEST("the Unreal rows have every column the model reads, the game copies each one, and the signs match one for one")
+{
+	const auto ReadFile = [](const std::string& Path)
+	{
+		std::ifstream File(RepoRoot() + "/Plugins/FeloniousSim/Source/FeloniousSim/" + Path);
+		std::stringstream Text;
+		Text << File.rdbuf();
+		return Text.str();
+	};
+	const std::string Header = ReadFile("Public/Growing/GrowRoomRows.h");
+	const std::string Source = ReadFile("Private/Growing/GrowRoomRows.cpp");
+	EXPECT_TRUE(!Header.empty() && !Source.empty(), "GrowRoomRows.h and .cpp can be read");
+
+	const auto BodyOf = [](const std::string& Text, const std::string& Start, const std::string& End)
+	{
+		const size_t At = Text.find(Start);
+		return At == std::string::npos ? std::string() : Text.substr(At, Text.find(End, At) - At);
+	};
+	const auto Floats = [](const std::string& Body)
+	{
+		const std::regex Any(R"(UPROPERTY\((?:[^()]|\([^()]*\))*\)\s*float\s+\w+)");
+		return static_cast<int>(std::distance(std::sregex_iterator(Body.begin(), Body.end(), Any), std::sregex_iterator()));
+	};
+	const auto CheckRow = [&](const std::string& Struct, const auto& NumberColumns, const std::vector<std::pair<std::string, std::string>>& Others)
+	{
+		const std::string Body = BodyOf(Header, "struct FELONIOUSSIM_API " + Struct, "};");
+		const std::string Copies = BodyOf(Source, Struct + "::ToModel() const", "\n}");
+		EXPECT_TRUE(!Body.empty() && !Copies.empty(), Struct + " and its ToModel are there");
+		const auto Check = [&](const std::string& Type, const std::string& Column)
+		{
+			EXPECT_TRUE(std::regex_search(Body, std::regex(Type + R"(\s+)" + Column + R"(\s*=)")), Struct + " has no " + Type + " " + Column);
+			EXPECT_TRUE(Copies.find("Out." + Column + " = " + Column + ";") != std::string::npos, Struct + "::ToModel never copies " + Column);
+		};
+		int Count = 0;
+		for (const auto& Column : NumberColumns)
+		{
+			Check("float", Column.Name);
+			++Count;
+		}
+		for (const auto& [Type, Column] : Others)
+		{
+			Check(Type, Column);
+		}
+		EXPECT_TRUE(Floats(Body) == Count, Struct + " has no number the model doesn't read");
+	};
+	CheckRow("FGrowRoomRulesRow", RoomNumberColumns, { { "int32", RoomVersionColumn }, { "bool", RoomSwitchColumn }, { "int32", RoomSoakedVersionColumn } });
+	CheckRow("FGrowProblemRow", ProblemNumberColumns, { { "int32", ProblemVersionColumn }, { "bool", ProblemLivingColumn } });
+	CheckRow("FGrowRemedyRow", RemedyNumberColumns, { { "int32", RemedyVersionColumn } });
+
+	// What the plant's Blueprint gets: one number for each sign, by the sign's own name.
+	const std::string Signs = BodyOf(Header, "struct FELONIOUSSIM_API FPlantSigns", "};");
+	EXPECT_TRUE(Floats(Signs) == SignCount, "FPlantSigns has one number for each sign");
+	size_t Last = 0;
+	const std::string Words = BodyOf(Header, "enum class EPlantSign : uint8", "};");
+	for (int Index = 0; Index < SignCount; ++Index)
+	{
+		const std::string Name = SignName(static_cast<ESign>(Index));
+		EXPECT_TRUE(Signs.find("float " + Name + " = 0.f;") != std::string::npos, "FPlantSigns has " + Name);
+		EXPECT_TRUE(Source.find("Out." + Name + " = Signs.Of(PlantSim::ESign::" + Name + ");") != std::string::npos, Name + " reaches it");
+		const size_t At = Words.find("\t" + Name + ",");
+		EXPECT_TRUE(At != std::string::npos && At > Last, "EPlantSign has " + Name + " in the model's order");
+		Last = At;
+	}
 }
 
 SIM_TEST("grow problems are off before version 4, and moldy harvests before version 3")
@@ -1615,6 +1684,85 @@ SIM_TEST("a careless grow ends in a batch nobody should sell, and a careful one 
 		EXPECT_GT(GoodCard.Overall, BadCard.Overall + 10.f, std::string(Name) + ": and better in every way");
 		EXPECT_LT(BadCard.WeightGrams, 0.85f * GoodCard.WeightGrams, std::string(Name) + ": and there's more of it");
 	}
+}
+
+SIM_TEST("a careful second grow in the same closet sells for clearly more than the careless first")
+{
+	static const SimTest::FEconomyData Shop = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne", 4);
+	for (const std::string& Problem : Shop.Problems)
+	{
+		EXPECT_TRUE(false, Problem);
+	}
+	const int Eighth = Shop.PackageIndex("Eighth");
+	EXPECT_GE(Eighth, 0, "DT_PackageSizes has an eighth");
+	if (Eighth < 0)
+	{
+		return;
+	}
+	const EconomySim::FPackageSize& Size = Shop.Setup.PackageSizes[static_cast<size_t>(Eighth)];
+
+	// What a batch brings in, sold in eighths at the going rate for its grade.
+	const auto Dollars = [&Size](const FQuality& Card)
+	{
+		const float PerGram = static_cast<float>(Size.StreetPrice) / 100.f / Size.Grams;
+		return Card.WeightGrams * PerGram * Shop.Setup.GradeMultiplier[static_cast<int>(Card.Grade)];
+	};
+	for (const char* Name : { "ShortNotice", "RentParty" })
+	{
+		const FStrain& Strain = Plants().Strain(Name);
+		const FGrow First = GrowIn(Careless(), 14, &Strain);
+		FBatch FirstBatch = CutAndDry(First, Careless(), Strain);
+		const float AsItIs = Dollars(GradeBatch(FirstBatch, DemoRules()));
+		PickOver(FirstBatch, DemoRoom());
+		const float PickedOver = Dollars(GradeBatch(FirstBatch, DemoRules()));
+
+		// The second grow starts in the closet the first one left behind.
+		const FGrow Second = GrowIn(FCloset{}, 14, &Strain, &First.Room);
+		const float Careful = Dollars(GradeBatch(CutAndDry(Second, FCloset{}, Strain), DemoRules()));
+		std::printf("    %s: careless first $%.0f as it is (and it makes people sick), $%.0f picked over; careful second $%.0f\n", Name,
+			static_cast<double>(AsItIs), static_cast<double>(PickedOver), static_cast<double>(Careful));
+		EXPECT_GT(Careful, 1.5f * AsItIs, std::string(Name) + ": care is worth more than selling a bad batch and hoping");
+		EXPECT_GT(Careful, 1.5f * PickedOver, std::string(Name) + ": and more than saving what's left of it");
+		// The starter strain forgives. Rent Party's fat buds rot right through in a closet like that.
+		EXPECT_TRUE(PickedOver > 0.f || &Strain != &ShortNotice(), "a bad first grow of the starter strain still leaves something to sell");
+	}
+}
+
+SIM_TEST("the data check (Tools/check-data.py) knows the same problems and signs as the grow room")
+{
+	std::ifstream File(RepoRoot() + "/Tools/check-data.py");
+	std::stringstream Text;
+	Text << File.rdbuf();
+	const std::string Script = Text.str();
+	const auto ListIn = [&Script](const std::string& Name)
+	{
+		const size_t Start = Script.find("\n" + Name + " = [");
+		const size_t End = Script.find(']', Start);
+		std::vector<std::string> Words;
+		if (Start == std::string::npos || End == std::string::npos)
+		{
+			return Words;
+		}
+		const std::string List = Script.substr(Start, End - Start);
+		const std::regex Quoted("\"(\\w+)\"");
+		for (auto It = std::sregex_iterator(List.begin(), List.end(), Quoted); It != std::sregex_iterator(); ++It)
+		{
+			Words.push_back((*It)[1]);
+		}
+		return Words;
+	};
+	std::vector<std::string> InModel;
+	for (int Index = 0; Index < ProblemCount; ++Index)
+	{
+		InModel.push_back(ProblemName(static_cast<EProblem>(Index)));
+	}
+	EXPECT_TRUE(ListIn("GROW_PROBLEMS") == InModel, "GROW_PROBLEMS in check-data.py matches EProblem in GrowProblems.h");
+	InModel.clear();
+	for (int Index = 0; Index < SignCount; ++Index)
+	{
+		InModel.push_back(SignName(static_cast<ESign>(Index)));
+	}
+	EXPECT_TRUE(ListIn("GROW_SIGNS") == InModel, "GROW_SIGNS in check-data.py matches ESign in GrowProblems.h");
 }
 
 SIM_TEST("an exhaust that dies in flower costs part of the harvest, not all of it")

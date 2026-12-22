@@ -128,6 +128,34 @@ CASE_CAUGHT = ["Warning", "Raid", "Bail", "Jail", "Prison"]
 # How gear wears out and quits (Plugins/FeloniousSim/Source/FeloniousSim/Public/Gear/GearModel.h).
 GEAR_WEARS_BY = ["Days", "Uses"]
 GEAR_FAILS = ["None", "Stops", "Sticks"]
+# What can go wrong with a plant, and the shape each one shows
+# (Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/GrowProblems.h). Both need code, so a new one is a
+# job for Claude. There is no sign called None: a color alone can't be seen by everyone.
+GROW_PROBLEMS = [
+    "Hungry", "FeedBurn", "PhLockout", "HeatStress", "SpiderMites", "FungusGnats", "PowderyMildew", "BudRot", "RootRot",
+]
+GROW_SIGNS = [
+    "LowerLeafDrop", "TipCurl", "NewLeafTwist", "EdgeCurl", "Webbing", "Flies", "PowderPatches", "FuzzyBud", "WetCollapse",
+]
+# The numbers a row of DT_GrowRoomRules can't do without once it switches grow problems on, and why.
+GROW_ROOM_NEEDS = {
+    "OutsideTempC": "the rest of the apartment isn't freezing",
+    "OutsideHumidity": "the air outside the closet is never bone dry",
+    "RoomCubicMeters": "a closet has some room in it",
+    "HeatLossShut": "the lamp would heat a shut closet without end",
+    "AirSwapsShut": "damp air would never leave a shut closet",
+    "FullAirflow": "no fan could ever move enough air",
+    "SoilDryingKpa": "soil needs a normal drying speed to compare with",
+    "SoilDryingMost": "soil would never dry",
+    "BudDryingKpa": "buds need a normal drying speed to compare with",
+    "ProblemPressure": "no pest or mold would ever grow",
+    "ProblemSpeed": "pests and mold would stand still",
+    "PhLow": "a plant can't feed from soil that sour",
+    "PhLockoutSpan": "the soil needs some way to go from fine to useless",
+    "TapWaterPh": "tap water has a pH",
+    "ResidueFadePerDay": "leaf spray would never wear off",
+    "JarDampActivity": "every jar would smell damp",
+}
 CRAFT_FAMILIES = ["Product", "Build", "Repair", "Kitchen", "Lab"]
 CRAFT_SKILLS = ["None", "PostHarvest", "Engineering", "Chemistry"]
 # Controls a crafting step can score. Weight is a measurement; the rest are performed.
@@ -1982,6 +2010,91 @@ TABLES.update({
         "GradeGoodMin": PERCENT,
         "GradeMidsMin": PERCENT,
     },
+    "Growing/DT_GrowRoomRules.csv": {
+        "Version": VERSION,
+        "bGrowProblems": ("bool",),
+        "OutsideTempC": ("num", 0, 45),
+        "OutsideHumidity": SHARE,
+        "RoomCubicMeters": ("num", 0, 1000),
+        "HeatLossShut": ("num", 0, 1000),
+        "HeatLossOpen": ("num", 0, 1000),
+        "HeatHeld": ("num", 0, 1000),
+        "AirSwapsShut": ("num", 0, 200),
+        "AirSwapsOpen": ("num", 0, 200),
+        "AirSwapsPerCoolingWatt": ("num", 0, 10),
+        "FullAirflow": ("num", 0, 100),
+        "PotLiters": ("num", 0, 200),
+        "SoilDryingKpa": ("num", 0, 10),
+        "SoilDryingLeast": SHARE,
+        "SoilDryingMost": ("num", 0, 10),
+        "BudDryingKpa": ("num", 0, 10),
+        "StillAirDrying": SHARE,
+        "ProblemPressure": ("num", 0, 5),
+        "ProblemSpeed": ("num", 0, 5),
+        "HardinessHelps": SHARE,
+        "StressHelps": ("num", 0, 5),
+        "StartPh": ("num", 0, 9),
+        "PhLow": ("num", 0, 9),
+        "PhHigh": ("num", 0, 9),
+        "PhLockoutSpan": ("num", 0, 5),
+        "TapWaterPh": ("num", 0, 9),
+        "GoodWaterPh": ("num", 0, 9),
+        "PhPerPot": SHARE,
+        "PhDropPerFeed": ("num", 0, 5),
+        "ResidueFadePerDay": ("num", 0, 5),
+        "ResidueTaint": ("num", 0, 100),
+        "SoakedHarvestVersion": ("int", 3, 6),
+        "SoakedHarvestMoldDays": ("num", 0, 30),
+        "MoldSpread": ("num", 0, 5),
+        "PickOverLoss": SHARE,
+        "PickOverLeaves": SHARE,
+        "JarDampActivity": SHARE,
+        "BadBatchSafety": PERCENT,
+    },
+    "Growing/DT_GrowProblems.csv": {
+        "Version": ("int", 4, 6),
+        "DisplayName": ("text",),
+        "ShapeSign": ("enum", GROW_SIGNS),
+        "LooksLike": ("text",),
+        "ColorHelp": ("text",),
+        "bLiving": ("bool",),
+        "GrowthPerDay": ("num", 0.01, 12),
+        "FadePerDay": ("num", 0.01, 12),
+        "TempFromC": ("num", 0, 60),
+        "TempFullC": ("num", 0, 60),
+        "HumidityFrom": SHARE,
+        "HumidityFull": SHARE,
+        "WetSoilFrom": SHARE,
+        "WetSoilFull": SHARE,
+        "StillAirShare": SHARE,
+        "NeedsBuds": SHARE,
+        "AlwaysAround": ("num", 0, 0.2),
+        "Sheds": SHARE,
+        "LingersDays": ("num", 0, 100),
+        "SeenFrom": ("num", 0.01, 0.9),
+        "LoupeFrom": ("num", 0.01, 0.9),
+        "GoneBelow": ("num", 0, 0.9),
+        "CareLoss": SHARE,
+        "BudLossPerDay": ("num", 0, 5),
+        "HarvestMoldDays": ("num", 0, 30),
+        "HarvestCareLoss": SHARE,
+    },
+    "Growing/DT_GrowRemedies.csv": {
+        "Version": ("int", 4, 6),
+        "DisplayName": ("text",),
+        "Item": row_of("DT_Equipment"),
+        "SpiderMites": ("num", 0, 10),
+        "FungusGnats": ("num", 0, 10),
+        "PowderyMildew": ("num", 0, 10),
+        "BudRot": ("num", 0, 10),
+        "RootRot": ("num", 0, 10),
+        "WorksDays": ("num", 0, 60),
+        "BudsLost": ("num", 0, 5),
+        "Residue": SHARE,
+        "FixesPh": SHARE,
+        "CleansRoom": SHARE,
+        "Notes": MAY_BE_BLANK,
+    },
     "Growing/DT_GeneticsRules.csv": {
         "Version": VERSION,
         "bStrainGenetics": ("bool",),
@@ -2111,6 +2224,14 @@ CLIMBS = {
         ("HarshDryDays < IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy."),
         ("JarDryActivity < JarMoldActivity", "A jar goes from too dry to right to moldy."),
         ("GradeMidsMin < GradeGoodMin < GradeLoudMin < GradeExoticMin", "Each grade needs a higher score than the one below it."),
+    ],
+    "Growing/DT_GrowRoomRules.csv": [
+        ("HeatLossShut <= HeatLossOpen", "An open door lets out more heat than a shut one."),
+        ("AirSwapsShut <= AirSwapsOpen", "An open door lets in more fresh air than a shut one."),
+    ],
+    "Growing/DT_GrowProblems.csv": [
+        ("GoneBelow < SeenFrom", "Otherwise it would be cured the moment it shows."),
+        ("LoupeFrom <= SeenFrom", "A loupe never sees less than the eye does."),
     ],
     CRAFT_RULES: [
         ("CrumbGrams < PinchGrams < HandfulGrams", "The three grabs onto the scale go from small to big."),
@@ -3188,6 +3309,76 @@ def check_gear(equipment, wear, items, recipes):
             if cost >= new:
                 problem(f"{spot}, Input2Amount", f"needs {boxes} of {box}, which cost ${cost:g}, and a new {gear} is ${new:g}. "
                                                  "A home repair has to be cheaper than new.")
+
+
+def check_grow_room(plant_rules, rooms, problems_table, remedies, trust_rules):
+    """The closet's air, what goes wrong with a plant and what the player can do about it."""
+    if rooms is not None:
+        where = "Data/Growing/DT_GrowRoomRules.csv"
+        for name in plant_rules or {}:
+            if name not in rooms:
+                problem(where, f"has no row {name}. DT_PlantRules has one, and the two go together.")
+        for name in rooms:
+            if plant_rules is not None and name not in plant_rules:
+                problem(f"{where}, row {name}", f"isn't a row of DT_PlantRules, so nothing would use it. {pick(name, plant_rules)}")
+        sick = max((num(row, "SickBelowSafety") for row in (trust_rules or {}).values()), default=0)
+        for name, row in rooms.items():
+            spot = f"{where}, row {name}"
+            if num(row, "BadBatchSafety") < sick:
+                problem(f"{spot}, BadBatchSafety", f"is {row['BadBatchSafety']}, below SickBelowSafety ({sick:g}) in DT_TrustRules, so a batch could "
+                                                   "make customers sick and look fine to the player. Put that, or a higher number.")
+            if not num(row, "SoakedHarvestMoldDays"):
+                problem(f"{spot}, SoakedHarvestMoldDays", "is 0, so cutting a soaked plant would do no harm. Put a number above 0, such as 6.")
+            if row["bGrowProblems"] != "True":
+                continue
+            if num(row, "Version") < 4:
+                problem(f"{spot}, bGrowProblems", f"is True on a row for version {row['Version']}, and problems only start in version 4. Put False.")
+                continue
+            for column, why in GROW_ROOM_NEEDS.items():
+                if not num(row, column):
+                    problem(f"{spot}, {column}", f"is 0, and {why}. Put a number above 0.")
+            low, high = num(row, "PhLow"), num(row, "PhHigh")
+            if low >= high:
+                problem(f"{spot}, PhLow", f"{row['PhLow']} has to be below PhHigh ({row['PhHigh']}). A plant can feed between the two.")
+                continue
+            for column, what in (("StartPh", "fresh soil"), ("GoodWaterPh", "filtered water")):
+                if not low <= num(row, column) <= high:
+                    problem(f"{spot}, {column}", f"is {row[column]}, and {what} has to let a plant feed. "
+                                                 f"Put a number between PhLow ({low:g}) and PhHigh ({high:g}).")
+            if 0 < num(row, "SoilDryingMost") < 1:
+                problem(f"{spot}, SoilDryingMost", f"is {row['SoilDryingMost']}, so soil could never dry at its normal speed. Put 1 or more.")
+
+    if problems_table is not None:
+        where = "Data/Growing/DT_GrowProblems.csv"
+        for name in problems_table:
+            if name not in GROW_PROBLEMS:
+                problem(f"{where}, row {name}", "is not a problem a plant can have, so it would never happen. "
+                                                f"A new one needs code: ask Claude to add it. {pick(name, GROW_PROBLEMS)}")
+        for name in GROW_PROBLEMS:
+            if name not in problems_table:
+                problem(where, f"has no row {name}. A plant can have this problem, so it needs its numbers here.")
+
+    for name, row in (problems_table or {}).items():
+        if row["bLiving"] != "True":
+            continue
+        spot = f"Data/Growing/DT_GrowProblems.csv, row {name}"
+        around, gone = num(row, "AlwaysAround"), num(row, "GoneBelow")
+        if not around:
+            problem(f"{spot}, AlwaysAround", "is 0, and a pest or mold needs a little to grow from, so it could never start. Put a small number, such as 0.01.")
+        elif around >= gone:
+            problem(f"{spot}, AlwaysAround", f"{row['AlwaysAround']} has to be below GoneBelow ({row['GoneBelow']}), or it could never be cured.")
+        if num(row, "Sheds") and not num(row, "LingersDays"):
+            problem(f"{spot}, LingersDays", "is 0, but it sheds into the closet, so that would do nothing. Put how many days it stays there.")
+
+    for name, row in (remedies or {}).items():
+        spot = f"Data/Growing/DT_GrowRemedies.csv, row {name}"
+        living = {column: num(row, column) for column in GROW_PROBLEMS if column in row}
+        most = max(living, key=living.get)
+        if not living[most] and not num(row, "FixesPh") and not num(row, "CleansRoom"):
+            problem(spot, f"does nothing: every number is 0. Put a number above 0 under what it helps with: {in_words([*living, 'FixesPh', 'CleansRoom'])}.")
+        if living[most] > 1 and not num(row, "WorksDays"):
+            problem(f"{spot}, WorksDays", f"is 0, so it's used at once, and {most} is {row[most]}: more than all of it. "
+                                          "Put how many days it works, or 1 or less there.")
 
 
 def check_progression(rows_of):
@@ -4683,6 +4874,8 @@ def check_rules(tables):
                 problem(where, f"has no row {name}. The heat model adds this event, so it needs its numbers here.")
     check_crafting(equipment, craft_items, recipes, recipe_steps)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
+    check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),
+                    rows_of("Growing/DT_GrowRemedies.csv"), trust_rules)
     soundscape = rows_of(SOUNDSCAPE)
     if soundscape:
         check_soundscape(soundscape)

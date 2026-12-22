@@ -215,7 +215,7 @@ namespace PlantSim
 		float Feed = 0.f;            // soil food
 		float Health = 1.f;          // 0 to 1; the plant dies at 0
 		float Stress = 0.f;          // 0 to 1; fades slowly after a problem is fixed
-		float TipBurn = 0.f;         // 0 to 1; burnt leaf tips from a close lamp or too much food
+		float TipBurn = 0.f;         // 0 to 1; burnt leaf tips from a close lamp or too much food. The tips curl as well as turn brown
 		float Legginess = 0.f;       // 0 to 1: how short of light it has been while growing; makes it stretch
 		float GrowthHours = 0.f;     // biological hours spent building its frame, for Legginess
 
@@ -245,7 +245,7 @@ namespace PlantSim
 		float BudFill = 0.f;      // 0 to about 1: bud mass against the strain's best
 		float Droop = 0.f;        // 0 to 1: too dry or too wet
 		float Yellowing = 0.f;    // 0 to 1: poor health or hunger
-		float TipBurn = 0.f;      // 0 to 1
+		float TipBurn = 0.f;      // 0 to 1: leaf tips curl up and turn brown. The curl has to show, not only the color
 		float Legginess = 0.f;    // 0 to 1: long, thin stems from too little light
 		float WaterLevel = 0.f;   // 0 to 1: how heavy the pot feels
 		float ClearShare = 1.f;   // trichome colors under a loupe; the three add up to 1

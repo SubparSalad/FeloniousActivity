@@ -518,6 +518,75 @@ class GearThatWears(Workshop):
         self.assert_says("Row Repair_Timer, column Xp", "Gear.Repaired", count=1)
 
 
+class WhatGoesWrongWithAGrow(Workshop):
+    """Every problem can be seen in shape, can start, can be cured, and stays out of the versions before it."""
+
+    ROOM = "Growing/DT_GrowRoomRules.csv"
+    PROBLEMS = "Growing/DT_GrowProblems.csv"
+    REMEDIES = "Growing/DT_GrowRemedies.csv"
+
+    def test_a_problem_you_could_only_see_in_color(self):
+        self.set_cell(self.PROBLEMS, "PowderyMildew", "ShapeSign", "None")
+        self.assert_says("Row PowderyMildew, column ShapeSign", "PowderPatches", count=1)
+
+    def test_a_problem_the_code_doesnt_know(self):
+        self.replace(self.PROBLEMS, "SpiderMites,4,", "SpiderMite,4,")
+        self.assert_says("Row SpiderMite: is not a problem", "has no row SpiderMites", count=2)
+
+    def test_a_problem_that_is_cured_the_moment_it_shows(self):
+        self.set_cell(self.PROBLEMS, "BudRot", "GoneBelow", "0.12")
+        self.assert_says("Row BudRot, column GoneBelow", "has to be below SeenFrom", count=1)
+
+    def test_a_loupe_that_sees_less_than_the_eye(self):
+        self.set_cell(self.PROBLEMS, "SpiderMites", "LoupeFrom", "0.3")
+        self.assert_says("Row SpiderMites, column LoupeFrom", "SeenFrom", count=1)
+
+    def test_a_pest_that_can_never_start(self):
+        self.set_cell(self.PROBLEMS, "FungusGnats", "AlwaysAround", "0")
+        self.assert_says("Row FungusGnats, column AlwaysAround", "never start", count=1)
+
+    def test_a_pest_that_can_never_be_cured(self):
+        self.set_cell(self.PROBLEMS, "FungusGnats", "AlwaysAround", "0.06")
+        self.assert_says("Row FungusGnats, column AlwaysAround", "never be cured", count=1)
+
+    def test_problems_before_the_version_that_adds_them(self):
+        self.set_cell(self.ROOM, "VersionOne", "bGrowProblems", "True")
+        self.assert_says("Row VersionOne, column bGrowProblems", "version 4", count=1)
+
+    def test_a_closet_that_would_heat_up_without_end(self):
+        self.set_cell(self.ROOM, "Demo", "HeatLossShut", "0")
+        self.assert_says("Row Demo, column HeatLossShut", count=1)
+
+    def test_a_shut_door_that_airs_better_than_an_open_one(self):
+        self.set_cell(self.ROOM, "Demo", "AirSwapsShut", "30")
+        self.assert_says("Row Demo, column AirSwapsShut", "AirSwapsOpen (25)", count=1)
+
+    def test_fresh_soil_a_plant_cant_feed_from(self):
+        self.set_cell(self.ROOM, "Demo", "StartPh", "7.4")
+        self.assert_says("Row Demo, column StartPh", "between PhLow (6) and PhHigh (7)", count=1)
+
+    def test_a_plant_preset_without_a_room(self):
+        self.replace(self.ROOM, "Standard,4,", "Standrd,4,")
+        self.assert_says("has no row Standard", "Row Standrd", count=2)
+
+    def test_a_bag_that_sickens_people_and_looks_fine(self):
+        self.set_cell(self.ROOM, "Demo", "BadBatchSafety", "40")
+        self.assert_says("Row Demo, column BadBatchSafety", "SickBelowSafety (50)", count=1)
+
+    def test_a_remedy_nobody_sells(self):
+        self.set_cell(self.REMEDIES, "LeafSpray", "Item", "Spray_Leef")
+        self.assert_says("Row LeafSpray, column Item", "Spray_Leaf", count=1)
+
+    def test_a_remedy_that_does_nothing(self):
+        self.set_cell(self.REMEDIES, "WipeLeaves", "SpiderMites", "0")
+        self.set_cell(self.REMEDIES, "WipeLeaves", "PowderyMildew", "0")
+        self.assert_says("Row WipeLeaves", "does nothing", count=1)
+
+    def test_a_remedy_used_at_once_that_takes_more_than_everything(self):
+        self.set_cell(self.REMEDIES, "StickyTraps", "WorksDays", "0")
+        self.assert_says("Row StickyTraps, column WorksDays", "FungusGnats", count=1)
+
+
 class BigChanges(Workshop):
     """An extra zero is still a good number, so the check asks about it instead of failing."""
 
