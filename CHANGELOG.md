@@ -82,6 +82,7 @@ Changes collect under **Unreleased** until a build is made. Then that heading be
 
 ### Fixed
 
+- Deleting the save for a new run can't leave a damaged one behind any more. If another program had one of the save's files open, the game deleted the others anyway, and the next start said the save was damaged and refused to save. Now it stops at the first file it can't delete, the old run still loads, and you can delete it again.
 - Heat and the case file each roll their own dice now. Both started from the run's seed exactly as the selling does, so all three got the same random numbers in the same order: a run where the first regular texted early was always a run where the patrol came early too. Neither is in the game yet, so no run changes.
 - A save file that is there but can't be opened for a moment (a virus scan or a cloud-sync program has it, or the disk gave an error) is no longer taken for "no save yet". Before, the game started an empty run and wrote it over the real one, or quietly fell back to the older backup and dropped the newest changes. Now it shows a message, changes nothing, and the run is there on the next start.
 - When a regular texts no longer depends on how often the game's clock ticks: the same week now plays out the same to the minute, however smoothly the game runs.
