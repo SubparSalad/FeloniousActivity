@@ -487,13 +487,19 @@ namespace PlantSim
 			AdvanceBatchGameHour(Batch, Rules, DryingSpeed);
 			return;
 		}
-		const bool bHadMold = Batch.MoldDays > 0.f;
+		const float MoldBefore = Batch.MoldDays;
+		const bool bHadMold = MoldBefore > 0.f;
 		const float HoursBefore = Batch.DryingHours;
 		AdvanceBatchGameHour(Batch, Rules, BudDryingSpeed(Air, RoomRules));
 		// The good buds are touching the bad ones, so mold spreads for as long as they are damp.
 		if (Batch.Stage == EBatchStage::Drying && Batch.DryProgress < 1.f && bHadMold)
 		{
 			Batch.MoldDays += RoomRules.MoldSpread * (Batch.DryingHours - HoursBefore) / HoursInDay;
+		}
+		if (Batch.Stage == EBatchStage::Curing)
+		{
+			// The smell of damp is the warning, so there has to be time to act on it, even where plants grow fast.
+			Batch.MoldDays = MoldBefore + (Batch.MoldDays - MoldBefore) * Clamp01(RoomRules.JarMoldPace);
 		}
 	}
 

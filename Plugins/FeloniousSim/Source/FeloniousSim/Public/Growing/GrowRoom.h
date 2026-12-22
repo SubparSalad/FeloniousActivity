@@ -90,6 +90,7 @@ namespace PlantSim
 		float PickOverLoss = 0.f;        // share of a batch thrown away per day of mold when it's picked over
 		float PickOverLeaves = 0.f;      // share of the mold that picking over misses
 		float JarDampActivity = 0.f;     // a jar damper than this smells of it, before mold shows
+		float JarMoldPace = 0.f;         // how fast a damp jar molds, as a share of the pace in DT_PlantRules. Fast plants need less than 1
 		float BadBatchSafety = 0.f;      // below this Safety score anyone can see the batch is bad
 	};
 

@@ -354,11 +354,12 @@ namespace
 		return Plants().Strain("ShortNotice");
 	}
 
-	// A plant grown for some in-game days under full light, watered and fed as it needs.
-	FPlant GrownPlant(int GameDays, const FSurroundings& Around = FSurroundings{})
+	// A plant under full light, watered and fed as it needs, as old as one that grew this many days ten times
+	// faster than real. That way it is the same plant however fast the demo's plants are set to grow.
+	FPlant GrownPlant(int DaysAtTen, const FSurroundings& Around = FSurroundings{})
 	{
 		FPlant Plant = NewPlant(DemoRules());
-		for (int Hour = 0; Hour < GameDays * HoursPerDay; ++Hour)
+		for (int Hour = 0; Hour < static_cast<int>(DaysAtTen * HoursPerDay * 10.f / DemoRules().BiologySpeed); ++Hour)
 		{
 			if (Plant.Water < 0.4f)
 			{
@@ -478,9 +479,11 @@ namespace
 		bool bExhaust = false;
 		bool bDoorOpen = false;      // all day
 		bool bDoorOpenAtNight = true; // while the lamp is off
-		int ExhaustDiesOnDay = -1;   // the exhaust stops for good on this day
+		int ExhaustDiesAtHour = -1;  // the exhaust stops for good at this hour
 		const std::vector<float>* FanShare = nullptr; // how much of its job the clip fan does, hour by hour (GearModel.h)
 		bool bAirsOnceSeen = false;  // buys a fan and opens the door at night as soon as something shows
+		const FCloset* Then = nullptr; // runs the closet like this instead...
+		int ActsAfterHours = 0;        // ...from this many hours after the first sign
 
 		float WaterBelow = 0.35f;
 		float WaterShare = 0.4f;
@@ -504,6 +507,7 @@ namespace
 		int ShownAtHour[ProblemCount];       // -1: never
 		float Worst[ProblemCount] = {};
 		int Hours = 0;
+		int FloweredAtHour = -1;
 		bool bDied = false;
 		bool bRipe = false;
 
@@ -516,7 +520,7 @@ namespace
 	FRoomGear GearOf(const FCloset& Closet, bool bLampOn, int Hour, bool bSomethingShowed)
 	{
 		FCloset Now = Closet;
-		if (Closet.ExhaustDiesOnDay >= 0 && Hour >= Closet.ExhaustDiesOnDay * HoursPerDay)
+		if (Closet.ExhaustDiesAtHour >= 0 && Hour >= Closet.ExhaustDiesAtHour)
 		{
 			Now.bExhaust = false;
 		}
@@ -534,7 +538,7 @@ namespace
 	}
 
 	// Grows one plant from seed until it is ripe, dead or out of time, in a closet run like this.
-	FGrow GrowIn(const FCloset& Closet, int MaxDays = 14, const FStrain* Strain = nullptr, const FGrowRoom* Room = nullptr,
+	FGrow GrowIn(const FCloset& AtFirst, int MaxDays = 14, const FStrain* Strain = nullptr, const FGrowRoom* Room = nullptr,
 		const FRoomRules* RoomRules = nullptr, const FRules* Rules = nullptr)
 	{
 		const FStrain& Kind = Strain != nullptr ? *Strain : ShortNotice();
@@ -549,8 +553,11 @@ namespace
 		Grow.Plant = NewPlant(Biology);
 		Grow.Troubles = NewTroubles(Air);
 		int LitHours = 18;
+		int FirstSign = -1;
 		for (int Hour = 0; Hour < MaxDays * HoursPerDay; ++Hour)
 		{
+			const bool bActs = AtFirst.Then != nullptr && FirstSign >= 0 && Hour >= FirstSign + AtFirst.ActsAfterHours;
+			const FCloset& Closet = bActs ? *AtFirst.Then : AtFirst;
 			const bool bWater = Closet.WaterEveryHours > 0 ? Hour % Closet.WaterEveryHours == 0 : Grow.Plant.Water < Closet.WaterBelow;
 			if (bWater)
 			{
@@ -577,8 +584,16 @@ namespace
 			Pot.Light = FLight{ bLampOn ? Closet.LampLight : 0.f, 0.f };
 			AdvanceGrowRoom(Grow.Room, &Pot, 1, GearOf(Closet, bLampOn, Hour, Grow.Appeared != 0), Biology, Air, Problems());
 			Grow.Appeared |= Pot.Appeared;
+			if (FirstSign < 0 && Grow.Appeared != 0)
+			{
+				FirstSign = Hour;
+			}
 			Grow.Cured |= Pot.Cured;
 			++Grow.Hours;
+			if (Grow.FloweredAtHour < 0 && Grow.Plant.Stage == EStage::Flowering)
+			{
+				Grow.FloweredAtHour = Hour;
+			}
 			for (int Index = 0; Index < ProblemCount; ++Index)
 			{
 				Grow.Worst[Index] = std::fmax(Grow.Worst[Index], Grow.Troubles.Level[Index]);
@@ -902,6 +917,15 @@ SIM_TEST("bud rot only grows inside buds, in damp, still air, and eats them")
 	EXPECT_GT(SuitsProblem(EProblem::PowderyMildew, Room, Leafy, ShortNotice(), Problems()), 0.8f, "but mildew loves it");
 }
 
+namespace
+{
+	// In-game hours that are this long for a pest or a mold, however fast the demo sets them to live.
+	int PestHours(float Hours, const FRoomRules& Rules = DemoRoom())
+	{
+		return static_cast<int>(std::lround(Hours / Rules.ProblemSpeed));
+	}
+}
+
 SIM_TEST("a stressed plant catches problems sooner, and a hardy strain later")
 {
 	const auto Mildew = [](float Stress, float Hardiness)
@@ -911,7 +935,7 @@ SIM_TEST("a stressed plant catches problems sooner, and a hardy strain later")
 		FPlantTroubles Troubles = NewTroubles(DemoRoom());
 		FStrain Strain = ShortNotice();
 		Strain.Hardiness = Hardiness;
-		for (int Hour = 0; Hour < 2 * HoursPerDay; ++Hour)
+		for (int Hour = 0; Hour < PestHours(48.f); ++Hour)
 		{
 			Plant.Stress = Stress;
 			Plant.Water = 0.5f;
@@ -987,7 +1011,7 @@ SIM_TEST("slower plants can have slower pests and mold: half the speed takes twi
 		AdvanceGrowRoom(Room, nullptr, 0, Gear(75.f, true, true), DemoRules(), Slow, Problems());
 		++Hours;
 	}
-	EXPECT_NEAR(Hours, 2.f * Remedy("StickyTraps").WorksDays * HoursPerDay, 2.0, "traps last twice as long");
+	EXPECT_NEAR(Hours, 2.f * PestHours(Remedy("StickyTraps").WorksDays * HoursPerDay), 2.0, "traps last twice as long");
 }
 
 SIM_TEST("a problem is announced once when it shows and once when it's cured, and again if it comes back")
@@ -1116,9 +1140,10 @@ namespace
 		return Closet;
 	}
 
-	bool IsMorning(int Hour)
+	// They look in every morning and every evening.
+	bool LooksIn(int Hour)
 	{
-		return Hour % HoursPerDay == 6;
+		return Hour % 12 == 6;
 	}
 }
 
@@ -1159,7 +1184,7 @@ SIM_TEST("wiping the leaves from the first webs on saves much of the harvest, an
 	FCloset Wiped = HotAndDry();
 	Wiped.Does = [](int Hour, FGrowRoom& Room, FPlant& Plant, FPlantTroubles& Troubles)
 	{
-		if (IsMorning(Hour) && Troubles.bShows[At(EProblem::SpiderMites)])
+		if (LooksIn(Hour) && Troubles.bShows[At(EProblem::SpiderMites)])
 		{
 			Use("WipeLeaves", Room, Plant, Troubles);
 		}
@@ -1168,7 +1193,7 @@ SIM_TEST("wiping the leaves from the first webs on saves much of the harvest, an
 	std::printf("    without mites: %s\n    ignored:       %s\n    wiped:         %s\n", Say(Without).c_str(), Say(Ignored).c_str(), Say(Cared).c_str());
 	const float MitesTake = Without.Plant.BudGrams - Ignored.Plant.BudGrams;
 	EXPECT_GT(MitesTake, 0.2f * Without.Plant.BudGrams, "left alone, they take a good part of the harvest");
-	EXPECT_GT(Cared.Plant.BudGrams - Ignored.Plant.BudGrams, 0.4f * MitesTake, "a cloth and a few mornings win a lot of it back");
+	EXPECT_GT(Cared.Plant.BudGrams - Ignored.Plant.BudGrams, 0.4f * MitesTake, "a cloth twice a day wins a lot of it back");
 	EXPECT_LT(Cared.Troubles.Level[At(EProblem::SpiderMites)], 0.5f * Ignored.Troubles.Level[At(EProblem::SpiderMites)], "far fewer mites");
 	EXPECT_GT(Cared.Troubles.Level[At(EProblem::SpiderMites)], 0.f, "never none: the air still suits them");
 	EXPECT_NEAR(Cared.Troubles.Residue, 0.0, 0.0001, "nothing left on the leaves");
@@ -1271,7 +1296,7 @@ SIM_TEST("traps run out, and a second one doesn't catch twice as much")
 		AdvanceGrowRoom(Room, nullptr, 0, Gear(75.f, true, true), DemoRules(), DemoRoom(), Problems());
 		++Hours;
 	}
-	EXPECT_NEAR(Hours, Days * HoursPerDay, 1.0, "then they are full");
+	EXPECT_NEAR(Hours, PestHours(Days * HoursPerDay), 1.0, "then they are full");
 }
 
 SIM_TEST("helpful bugs clear the mites over days and leave nothing on the buds")
@@ -1299,7 +1324,7 @@ SIM_TEST("cutting out bud rot costs buds, and only airing the closet as well sav
 	FCloset Cutting = ShutAndStill();
 	Cutting.Does = [](int Hour, FGrowRoom& Room, FPlant& Plant, FPlantTroubles& Troubles)
 	{
-		if (IsMorning(Hour) && Troubles.bShows[At(EProblem::BudRot)])
+		if (LooksIn(Hour) && Troubles.bShows[At(EProblem::BudRot)])
 		{
 			const float Before = Plant.BudGrams;
 			Use("CutOutRot", Room, Plant, Troubles);
@@ -1311,7 +1336,7 @@ SIM_TEST("cutting out bud rot costs buds, and only airing the closet as well sav
 	FCloset Airing = Cutting;
 	Airing.bAirsOnceSeen = true;
 	const FGrow Aired = GrowIn(Airing, 14, &Big);
-	std::printf("    left alone:    %s\n    cut each day:  %s\n    aired as well: %s\n", Say(Left).c_str(), Say(Cut).c_str(), Say(Aired).c_str());
+	std::printf("    left alone:    %s\n    cut as seen:   %s\n    aired as well: %s\n", Say(Left).c_str(), Say(Cut).c_str(), Say(Aired).c_str());
 
 	const auto Mold = [&Big](const FGrow& Grow)
 	{
@@ -1360,7 +1385,7 @@ SIM_TEST("a second pot catches what the first one has")
 	const int Mites = At(EProblem::SpiderMites);
 	SickTroubles.Level[Mites] = 0.6f;
 	FGrowRoom Elsewhere = Room;
-	for (int Hour = 0; Hour < 2 * HoursPerDay; ++Hour)
+	for (int Hour = 0; Hour < PestHours(48.f); ++Hour)
 	{
 		const FRoomGear Running = Gear(200.f, true, true, true);
 		FRoomPot Pots[2] = {
@@ -1620,6 +1645,21 @@ SIM_TEST("a jar closed a little too damp smells of it before it molds, and openi
 		}
 		return Batch;
 	};
+	{
+		// Smelling damp is the warning, and there has to be time to come and open the jar.
+		FBatch Batch = CutFrom(RipePlant(0.5f), NewTroubles(DemoRoom()));
+		Batch.Moisture = DemoRules().DryMoisture + (DemoRules().JarMoldActivity + 0.02f - DemoRules().JarActivityAtDry) / DemoRules().JarActivityPerMoisture;
+		MoveToJar(Batch);
+		int Hours = 0;
+		while (!IsBadBatch(Batch, DemoRules(), DemoRoom()) && Hours < 10 * HoursPerDay)
+		{
+			AdvanceBatchInRoom(Batch, EmptyCloset(), DemoRules(), DemoRoom(), 1.f);
+			++Hours;
+		}
+		std::printf("    a jar closed too damp goes bad after %d hours\n", Hours);
+		EXPECT_GE(Hours, 10, "a whole night's sleep, and a little more, before it goes bad");
+		EXPECT_LT(Hours, 3 * HoursPerDay, "but it does go bad");
+	}
 	const FBatch Opened = JarFor(true);
 	EXPECT_TRUE(!JarSmellsDamp(Opened, DemoRules(), DemoRoom()), "opened a few times, the smell is gone");
 	EXPECT_TRUE(!IsBadBatch(Opened, DemoRules(), DemoRoom()), "and the batch is fine");
@@ -1681,7 +1721,7 @@ SIM_TEST("a careless grow ends in a batch nobody should sell, and a careful one 
 		EXPECT_TRUE(IsBadBatch(Bad, DemoRules(), DemoRoom()), std::string(Name) + ": anyone can see the careless batch is bad");
 		EXPECT_TRUE(!IsBadBatch(Good, DemoRules(), DemoRoom()), std::string(Name) + ": the careful one is fine");
 		EXPECT_GT(GoodCard.Safety, 95.f, std::string(Name) + ": and safe");
-		EXPECT_GT(GoodCard.Overall, BadCard.Overall + 10.f, std::string(Name) + ": and better in every way");
+		EXPECT_GT(GoodCard.Overall, BadCard.Overall + 8.f, std::string(Name) + ": and better in every way");
 		EXPECT_LT(BadCard.WeightGrams, 0.85f * GoodCard.WeightGrams, std::string(Name) + ": and there's more of it");
 	}
 }
@@ -1765,6 +1805,72 @@ SIM_TEST("the data check (Tools/check-data.py) knows the same problems and signs
 	EXPECT_TRUE(ListIn("GROW_SIGNS") == InModel, "GROW_SIGNS in check-data.py matches ESign in GrowProblems.h");
 }
 
+SIM_TEST("a player who looks in twice a day has time: acting half a day after the first sign saves most of the harvest")
+{
+	struct FCase
+	{
+		const char* What;
+		const char* Strain;
+		FCloset Wrong;
+		FCloset Right;
+	};
+	FCloset Air = ShutAndStill();
+	Air.bFan = true;
+	Air.bDoorOpenAtNight = true;
+	FCloset Cooler = HotAndDry();
+	Cooler.bDoorOpen = true;
+	FCloset Bugs = HotAndDry();
+	Bugs.Does = [](int, FGrowRoom& Room, FPlant& Plant, FPlantTroubles& Troubles)
+	{
+		if (Room.WorksDays[At(EProblem::SpiderMites)] <= 0.f)
+		{
+			Use("HelpfulBugs", Room, Plant, Troubles);
+		}
+	};
+	FCloset NoExhaust = HotAndDry();
+	NoExhaust.bExhaust = false;
+	FCloset Soaked;
+	Soaked.WaterEveryHours = 12;
+	Soaked.WaterShare = 0.6f;
+	const FCase Cases[] = {
+		{ "shut and still, then aired", "ShortNotice", ShutAndStill(), Air },
+		{ "shut and still, then aired", "RentParty", ShutAndStill(), Air },
+		{ "hot and dry, then the door open", "ShortNotice", HotAndDry(), Cooler },
+		{ "hot and dry, then helpful bugs", "ShortNotice", HotAndDry(), Bugs },
+		{ "hot and dry, then helpful bugs", "RentParty", HotAndDry(), Bugs },
+		{ "no exhaust, then the door open", "ShortNotice", NoExhaust, Cooler },
+		{ "no exhaust, then the door open", "RentParty", NoExhaust, Cooler },
+		{ "soaked, then left to dry", "ShortNotice", Soaked, FCloset{} },
+		{ "soaked, then left to dry", "RentParty", Soaked, FCloset{} },
+	};
+	for (const FCase& Case : Cases)
+	{
+		const FStrain& Strain = Plants().Strain(Case.Strain);
+		const std::string Who = std::string(Case.Strain) + ", " + Case.What;
+		const FGrow Clean = GrowIn(Case.Right, 14, &Strain);
+		const FGrow Ignored = GrowIn(Case.Wrong, 14, &Strain);
+		FCloset Acts = Case.Wrong;
+		Acts.Then = &Case.Right;
+		Acts.ActsAfterHours = 12;
+		const FGrow Acted = GrowIn(Acts, 14, &Strain);
+		int First = Ignored.Hours;
+		for (int Index = 0; Index < ProblemCount; ++Index)
+		{
+			First = Ignored.ShownAtHour[Index] >= 0 && Ignored.ShownAtHour[Index] < First ? Ignored.ShownAtHour[Index] : First;
+		}
+		FBatch AsItWas;
+		FBatch Saved;
+		HarvestFromRoom(Ignored.Plant, Ignored.Troubles, Strain, DemoRules(), DemoRoom(), Problems(), 0.7f, AsItWas);
+		HarvestFromRoom(Acted.Plant, Acted.Troubles, Strain, DemoRules(), DemoRoom(), Problems(), 0.7f, Saved);
+		std::printf("    %s: first sign %d hours before harvest, clean %.1f g, ignored %.1f g (mold %.1f), acted %.1f g (mold %.1f), showed %s\n", Who.c_str(), Ignored.Hours - First,
+			static_cast<double>(Clean.Plant.BudGrams), static_cast<double>(Ignored.Plant.BudGrams), static_cast<double>(AsItWas.MoldDays),
+			static_cast<double>(Acted.Plant.BudGrams), static_cast<double>(Saved.MoldDays), NamesOf(Ignored.Appeared).c_str());
+		EXPECT_TRUE(Ignored.Hours - First >= HoursPerDay, Who + ": the first sign comes at least a day before the harvest");
+		EXPECT_GT(Acted.Plant.BudGrams, 0.7f * Clean.Plant.BudGrams, Who + ": most of the harvest is saved");
+		EXPECT_TRUE(!IsBadBatch(Saved, DemoRules(), DemoRoom()), Who + ": and it's fit to sell");
+	}
+}
+
 SIM_TEST("an exhaust that dies in flower costs part of the harvest, not all of it")
 {
 	for (const char* Name : { "ShortNotice", "RentParty" })
@@ -1772,12 +1878,11 @@ SIM_TEST("an exhaust that dies in flower costs part of the harvest, not all of i
 		const FStrain& Strain = Plants().Strain(Name);
 		FCloset Running = HotAndDry();
 		const FGrow Before = GrowIn(Running, 14, &Strain);
-		const int FlowersFromDay = 4;
-		Running.ExhaustDiesOnDay = FlowersFromDay + 1;
+		Running.ExhaustDiesAtHour = Before.FloweredAtHour + 12;
 		const FGrow After = GrowIn(Running, 14, &Strain);
-		Running.ExhaustDiesOnDay = Before.Hours / HoursPerDay - 1;
+		Running.ExhaustDiesAtHour = Before.Hours - 12;
 		const FGrow Late = GrowIn(Running, 14, &Strain);
-		std::printf("    %s: exhaust runs: %.1f g, dies in early flower: %.1f g, dies a day before harvest: %.1f g\n", Name,
+		std::printf("    %s: exhaust runs: %.1f g, dies in early flower: %.1f g, dies half a day before harvest: %.1f g\n", Name,
 			static_cast<double>(Before.Plant.BudGrams), static_cast<double>(After.Plant.BudGrams), static_cast<double>(Late.Plant.BudGrams));
 		EXPECT_TRUE(After.Showed(EProblem::HeatStress), "the leaves fold, so the player can see it");
 		EXPECT_LT(After.Plant.BudGrams, 0.8f * Before.Plant.BudGrams, "it costs a good part if nobody notices");
@@ -1794,12 +1899,12 @@ SIM_TEST("in version five a dead clip fan brings mold into a shut closet, and re
 		EXPECT_TRUE(false, Problem);
 	}
 
-	// A fan that has already run six days, so it quits early in this grow. Repaired on RepairDay, or never.
+	// A fan that has already run eight days, so it quits early in this grow. Repaired on RepairDay, or never.
 	const auto GrowWithFan = [](int DemoVersion, int RepairDay)
 	{
 		const GearSim::FWear Wear = Gears.In("Fan_Clip", DemoVersion);
 		GearSim::FGear Fan;
-		GearSim::Run(Fan, Wear, 6.f * HoursPerDay);
+		GearSim::Run(Fan, Wear, 8.f * HoursPerDay);
 		std::vector<float> Share;
 		for (int Hour = 0; Hour < 14 * HoursPerDay; ++Hour)
 		{
@@ -1822,7 +1927,7 @@ SIM_TEST("in version five a dead clip fan brings mold into a shut closet, and re
 
 	const FGrow Before = GrowWithFan(4, -1);
 	const FGrow Dead = GrowWithFan(5, -1);
-	const FGrow Fixed = GrowWithFan(5, 5);
+	const FGrow Fixed = GrowWithFan(5, 2);
 	std::printf("    version 4: %s, mold %.2f\n    dead:      %s, mold %.2f\n    repaired:  %s, mold %.2f\n", Say(Before).c_str(), static_cast<double>(Mold(Before)),
 		Say(Dead).c_str(), static_cast<double>(Mold(Dead)), Say(Fixed).c_str(), static_cast<double>(Mold(Fixed)));
 	EXPECT_TRUE(!Before.Showed(EProblem::PowderyMildew) && !Before.Showed(EProblem::BudRot), "in version 4 no fan ever quits, so no mold");

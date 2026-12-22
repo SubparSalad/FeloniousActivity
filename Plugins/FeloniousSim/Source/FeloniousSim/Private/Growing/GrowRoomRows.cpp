@@ -65,6 +65,7 @@ PlantSim::FRoomRules FGrowRoomRulesRow::ToModel() const
 	Out.PickOverLoss = PickOverLoss;
 	Out.PickOverLeaves = PickOverLeaves;
 	Out.JarDampActivity = JarDampActivity;
+	Out.JarMoldPace = JarMoldPace;
 	Out.BadBatchSafety = BadBatchSafety;
 	return Out;
 }

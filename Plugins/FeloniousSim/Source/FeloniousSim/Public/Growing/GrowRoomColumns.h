@@ -60,6 +60,7 @@ namespace PlantSim
 		{ "PickOverLoss", &FRoomRules::PickOverLoss, 0.f, 1.f },
 		{ "PickOverLeaves", &FRoomRules::PickOverLeaves, 0.f, 1.f },
 		{ "JarDampActivity", &FRoomRules::JarDampActivity, 0.f, 1.f },
+		{ "JarMoldPace", &FRoomRules::JarMoldPace, 0.f, 1.f },
 		{ "BadBatchSafety", &FRoomRules::BadBatchSafety, 0.f, 100.f },
 	};
 
@@ -103,6 +104,7 @@ namespace PlantSim
 			Require(Rules.TapWaterPh > 0.f, "TapWaterPh", "must be above 0");
 			Require(Rules.ResidueFadePerDay > 0.f, "ResidueFadePerDay", "must be above 0, or leaf spray never wears off");
 			Require(Rules.JarDampActivity > 0.f, "JarDampActivity", "must be above 0");
+			Require(Rules.JarMoldPace > 0.f, "JarMoldPace", "must be above 0, or a damp jar never molds");
 		}
 		// The harvest rules start in version 3, on every row, because version 3 is played on version one's row.
 		Require(Rules.SoakedHarvestVersion >= 3 && Rules.SoakedHarvestVersion <= 6, RoomSoakedVersionColumn,

@@ -155,6 +155,7 @@ GROW_ROOM_NEEDS = {
     "TapWaterPh": "tap water has a pH",
     "ResidueFadePerDay": "leaf spray would never wear off",
     "JarDampActivity": "every jar would smell damp",
+    "JarMoldPace": "a damp jar would never mold",
 }
 CRAFT_FAMILIES = ["Product", "Build", "Repair", "Kitchen", "Lab"]
 CRAFT_SKILLS = ["None", "PostHarvest", "Engineering", "Chemistry"]
@@ -2226,6 +2227,7 @@ TABLES.update({
         "PickOverLoss": SHARE,
         "PickOverLeaves": SHARE,
         "JarDampActivity": SHARE,
+        "JarMoldPace": SHARE,
         "BadBatchSafety": PERCENT,
     },
     "Growing/DT_GrowProblems.csv": {

@@ -250,6 +250,10 @@ struct FELONIOUSSIM_API FGrowRoomRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
 	float JarDampActivity = 0.f;
 
+	/** How fast a damp jar molds, as a share of the pace in DT_PlantRules. Fast plants need less than 1, or a jar goes bad overnight. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float JarMoldPace = 0.f;
+
 	/** Below this Safety score anyone can see the batch is bad. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
 	float BadBatchSafety = 0.f;
