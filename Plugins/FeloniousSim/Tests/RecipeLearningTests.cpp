@@ -111,10 +111,11 @@ SIM_TEST("learning: a new player in version one knows how to trim and bag, which
 	EXPECT_TRUE(RecipesIn(1) == Two, "version one has no recipe a player would have to find");
 }
 
-SIM_TEST("learning: the only recipes a player ever has to find are the floorboard stash and the smell-proof bag")
+SIM_TEST("learning: the only recipes a player ever has to find are the floorboard stash, aging it, and the smell-proof bag")
 {
-	const std::set<std::string> ToFind[LastVersion + 1] = { {}, {}, { "Build_FloorStash" }, { "Build_FloorStash" },
-		{ "Build_FloorStash", "Bag_Mylar" }, { "Build_FloorStash", "Bag_Mylar" }, { "Build_FloorStash", "Bag_Mylar" } };
+	const std::set<std::string> ToFind[LastVersion + 1] = { {}, {}, { "Build_FloorStash", "Age_FloorStash" }, { "Build_FloorStash", "Age_FloorStash" },
+		{ "Build_FloorStash", "Age_FloorStash", "Bag_Mylar" }, { "Build_FloorStash", "Age_FloorStash", "Bag_Mylar" },
+		{ "Build_FloorStash", "Age_FloorStash", "Bag_Mylar" } };
 	for (int Version = 1; Version <= LastVersion; ++Version)
 	{
 		std::set<std::string> Missing = RecipesIn(Version);
@@ -126,17 +127,17 @@ SIM_TEST("learning: the only recipes a player ever has to find are the floorboar
 	}
 }
 
-SIM_TEST("learning: lifting the creaky board teaches the floorboard stash, once, and says so")
+SIM_TEST("learning: lifting the creaky board teaches the floorboard stash and how to age it, once, and says so")
 {
 	const FLessons Lessons = Learning().In(2);
 	FKnownRecipes Known;
 	EXPECT_TRUE(!Knows(Known, Lessons, "Build_FloorStash"), "nobody knows it before they find the board");
 	const std::vector<const FLesson*> Learned = LearnFromEvent(Known, Lessons, BoardLifted, 2000);
-	EXPECT_TRUE(Learned.size() == 1 && Learned[0]->Recipe == "Build_FloorStash", "the screen is told what was just learned");
+	EXPECT_TRUE(Learned.size() == 2 && Learned[0]->Recipe == "Build_FloorStash" && Learned[1]->Recipe == "Age_FloorStash", "the screen is told what was just learned");
 	EXPECT_TRUE(Knows(Known, Lessons, "Build_FloorStash"), "from then on they know it");
-	EXPECT_TRUE(Known.size() == 1 && Known[0].Lesson == "FloorStash_Board" && Known[0].Minute == 2000, "and it's remembered how and when");
+	EXPECT_TRUE(Known.size() == 2 && Known[0].Lesson == "FloorStash_Board" && Known[0].Minute == 2000, "and it's remembered how and when");
 	EXPECT_TRUE(LearnFromEvent(Known, Lessons, BoardLifted, 9000).empty(), "lifting it again teaches nothing");
-	EXPECT_TRUE(Known.size() == 1 && Known[0].Minute == 2000, "and changes nothing");
+	EXPECT_TRUE(Known.size() == 2 && Known[0].Minute == 2000 && Known[1].Minute == 2000, "and changes nothing");
 }
 
 SIM_TEST("learning: a later version's lesson teaches nothing in an earlier one")
@@ -146,7 +147,7 @@ SIM_TEST("learning: a later version's lesson teaches nothing in an earlier one")
 		FKnownRecipes Known;
 		LearnFromEvent(Known, Learning().In(Version), BoardLifted, 0);
 		LearnFromEvent(Known, Learning().In(Version), PlumberShows, 0);
-		EXPECT_TRUE(static_cast<int>(Known.size()) == (Version >= 2) + (Version >= 4), "what version " + std::to_string(Version) + " teaches");
+		EXPECT_TRUE(static_cast<int>(Known.size()) == 2 * (Version >= 2) + (Version >= 4), "what version " + std::to_string(Version) + " teaches");
 	}
 }
 
@@ -199,16 +200,16 @@ SIM_TEST("learning: crafting refuses a recipe the player hasn't learned, and let
 SIM_TEST("learning: names match whatever their capitals, as Unreal's do, and a missing name is nothing")
 {
 	const FLessons Lessons = Learning().In(4);
-	FKnownRecipes Known = { { "build_floorstash", "floorstash_board", 5 } };
+	FKnownRecipes Known = { { "build_floorstash", "floorstash_board", 5 }, { "age_floorstash", "agestash_board", 5 } };
 	EXPECT_TRUE(Knows(Known, Lessons, "Build_FloorStash"), "a name saved in other capitals is the same recipe");
 	EXPECT_TRUE(Knows(Known, Lessons, "TRIM_HAND"), "a starting recipe too");
-	EXPECT_TRUE(LearnFromEvent(Known, Lessons, "room.floorboard.opened", 9).empty() && Known.size() == 1, "it isn't learned a second time");
+	EXPECT_TRUE(LearnFromEvent(Known, Lessons, "room.floorboard.opened", 9).empty() && Known.size() == 2, "it isn't learned a second time");
 	EXPECT_TRUE(LearnFromEvent(Known, Lessons, "contact.plumber.smellproofbags", 9).size() == 1, "an event matches too");
-	if (Known.size() != 2)
+	if (Known.size() != 3)
 	{
 		return;
 	}
-	Known[1].Lesson = "MYLAR_PLUMBER";
+	Known[2].Lesson = "MYLAR_PLUMBER";
 	EXPECT_TRUE(TaughtBy(Known, Lessons, "plumber").size() == 1, "and a person");
 	const FKnownRecipes Before = Known;
 	for (const char* Nothing : { static_cast<const char*>(nullptr), "", "None", "Room" })

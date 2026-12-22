@@ -30,7 +30,7 @@ Afterwards the day summary shows his path: closet, mattress, shelf. Next time yo
 | Under the mattress | 10 L | 0.3 | 0.1 | 8 | 8 |
 | Closet shelf | 20 L | 0.1 | 0.3 | 6 | 9 |
 | Cereal box | 1 L | 0.5 | 0.2 | 5 | 5 |
-| Floorboard (#116) | 4 L | 0.7 built perfectly, less if rushed | 0.3 | 20 | 3 |
+| Floorboard (#116) | 4 L | 0.7 built perfectly, less if rushed or new | 0.3 | 20 | 3 |
 
 *Concealment* is the chance a searcher misses what's inside when they do check that spot. *Obviousness* sets the order searchers go in. The numbers are starting picks for tuning week.
 
@@ -66,7 +66,7 @@ Afterwards the day summary shows his path: closet, mattress, shelf. Next time yo
 - **The grapevine (M3):** what the tip said shapes the search.
 - **Smell (M2):** room smell stretches the search and points it at leaky spots.
 - **Economy:** cash found is seized (#38), so where you keep it matters as the jar fills.
-- **Crafting:** hiding spots you build (272 in the 500-idea list) are a recipe, and a careful build hides better. The floorboard's numbers are in `DT_Equipment` and `DT_StashRules`, and [its model is built](../../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short), switched off until version 2.
+- **Crafting:** hiding spots you build (272 in the 500-idea list) are a recipe, and a careful build hides better. New work looks new, so a fresh one hides worse for three in-game days unless you age it. The floorboard's numbers are in `DT_Equipment` and `DT_StashRules`, and [its model is built](../../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short), switched off until version 2.
 - **Story:** Deputy Coombs's lines, the inspection notice (#300) as a planned search you can prepare for, and the warning ending (#274).
 
 ## Data it needs
