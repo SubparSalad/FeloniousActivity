@@ -12,13 +12,13 @@ Week 3 asks Claude for the four text sizes. This prompt covers that and the part
 
 > Build the shared pieces in docs/guides/demo-screens/shared-pieces.md: small C++ parent classes for my Widget Blueprints, in the game module's UI folder. I make the widgets and place the pieces; your code finds them by the ★ names in that page's tables with BindWidget. Every setting named in the tables is editable on each copy in the Designer, and shows its result there through Native Pre Construct. Everything a player reads is FText.
 >
-> **FAText**: Line, Role (EFATextRole: Small, Body, Caption, Title), Big, Color (EFATextColor: Normal, Quiet, Faint, Amber, Good, Bad, Ink), Bold, Slanted, Typewriter, Wrap, Wrap At, Align, with Set Line and Set Color. The four sizes (20, 24, 28, 40), the seven colors and the fonts are class defaults I can change in WBP_Text. Text size multiplies the size: at 130 and 160, Small uses Body's size. Big, when it isn't 0, is the exact size and ignores Text size. Wrap At grows with Text size. Until the settings save exists, read Text size from a class default called Test Text Size, 100.
+> **FAText**: Line, Role (EFATextRole: Small, Body, Caption, Title), Big, Color (EFATextColor: Normal, Quiet, Faint, Amber, Good, Bad, Ink), Bold, Slanted, Typewriter, Handwritten, Wrap, Wrap At, Align, with Set Line and Set Color. The four sizes (20, 24, 28, 40), the seven colors and the fonts are class defaults I can change in WBP_Text. Text size multiplies the size: at 130 and 160, Small uses Body's size. Big, when it isn't 0, is the exact size and ignores Text size. Wrap At grows with Text size. Until the settings save exists, read Text size from a class default called Test Text Size, 100.
 >
 > **FAButton**: Label, Sub Label, Key, Picture, Chosen, an event On Press, and Set Label, Set Sub Label, Set Chosen, Set Can Press and Take Focus. Sub Label, Key and Picture show only when they're filled in. The ring shows while the button is in the focus path, and the mouse moving over a button gives it the focus, so there's never more than one highlighted. When it can't be pressed, its words turn Faint. The ring and the bar never catch clicks. Take Focus gives the focus to the inner button, not the widget around it.
 >
 > **FAKeyHint**: Key, Pad Key, Words, Picture, Key Width, with Set Hint and Set Faint. It shows Pad Key when the last input came from a gamepad. A Picture shows instead of the light cap, and only for keyboard and mouse. Key Width grows with Text size.
 >
-> **FAInfoRow**: Label, Value, Extra, with Set Values. Extra shows only when it's filled in.
+> **FAInfoRow**: Label, Value, Extra and Value Color (Normal to start with), with Set Values. Extra shows only when it's filled in.
 >
 > **FAPlayerController**: a C++ parent for my player controller Blueprint, with class defaults for the room's mapping context, IMC_Menu, IA_Back and IA_Pause, which I fill in.
 >
@@ -75,7 +75,7 @@ The **player controller** is the part of the game that belongs to one player: th
 | **Line** | The words |
 | **Role** | How big: Small, Body, Caption or Title. It starts as Body |
 | **Color** | Normal (near white), Quiet, Faint, Amber, Good (blue), Bad (red), Ink (dark, for paper) |
-| **Bold**, **Slanted**, **Typewriter** | The style. Typewriter looks like normal text until you [add the fonts](#optional-the-games-own-fonts) |
+| **Bold**, **Slanted**, **Typewriter**, **Handwritten** | The style. Typewriter is for the landlord and Handwritten for what Ash writes. Both look like normal text until you [add the fonts](#optional-the-games-own-fonts) |
 | **Wrap** | Starts a new line at the edge of the box around it |
 | **Align** | Left, Center or Right, for words on more than one line |
 | **Wrap At** | Starts a new line after this many pixels |
@@ -131,6 +131,8 @@ A key on a light cap, and what it does: **E** Pick up phone.
 4. **Compile**, **Save**.
 5. **Try it:** in [`L_ScreenTest`](widget-editor-basics.md#seeing-it-in-the-game-a-test-level), set **Class** to `WBP_Button` and press **Play**. It fills the screen, which is fine here. Move the mouse over it: the amber ring appears.
 
+**The same look for every button.** None is brighter than the others: the amber ring already says which one Enter will press.
+
 **On a screen,** a WBP_Button has **Label**, **Sub Label** (a smaller second line), **Key** (a small cap such as `1`), **Picture** and **Chosen** (the bar underneath).
 
 **To make one do something yourself** (most screens leave that to Claude): click the button in the Hierarchy, scroll Details to the bottom, and under **Events** click the green **+** beside **On Press**. The Graph opens with a red event node. Whatever you join to its white pin happens on a press.
@@ -154,11 +156,29 @@ A label on the left and a number on the right. The price page and the day's summ
 
 ## Optional: the game's own fonts
 
-The built-in font is fine until the fun check. To swap it:
+The built-in font is fine until the fun check. The game's own three are already in the project, in `SourceArt/UI/Fonts`, with their licenses beside them, so there's nothing to download. [The style guide](../../visual-style.md#fonts) says why these three.
 
-1. Download **Inter** from [its releases page](https://github.com/rsms/inter/releases) and **JetBrains Mono** from [its own](https://github.com/JetBrains/JetBrainsMono/releases). Both are free, under the SIL Open Font License. You want the `.ttf` files: Regular, Bold and Italic of Inter, and Bold of JetBrains Mono.
-2. In `UI/Common`, make a folder `Fonts`. Drag the `.ttf` files from Dolphin (the file manager) into it. When Unreal asks about creating a **Font Face**, choose **Yes**.
-3. Ask Claude to set them as `WBP_Text`'s fonts and to add both license files to the repository.
+**Bring the files in**
+
+1. In the Content Drawer, open `UI/Common`, right-click → **New Folder**, named `Fonts`. Open it.
+2. In Dolphin (the file manager), open the project's folder, then `SourceArt/UI/Fonts`. Select the six `.ttf` files and drag them into Unreal's `Fonts` folder. Leave the `.txt` files behind.
+3. Unreal asks whether to make a new **Font** as well as a **Font Face** from each one. Choose **No to All** (or **No**, six times): you'll make three Fonts yourself. If it only offers **Yes**, take it and delete the extra Font assets afterwards. The Font Faces have to stay.
+
+**Make the three fonts**
+
+4. Click **Add** (top left of the Content Drawer) → **User Interface → Font**. Name it `Font_Interface` and double-click it.
+5. Click **Add Font** three times. For each new slot, type the name from the table, then choose the file from the list under it.
+6. **Save**, close the window, and do the same for the other two.
+
+| Font | Slots | What uses it |
+| --- | --- | --- |
+| `Font_Interface` | `Regular`: Inter-Regular<br>`Bold`: Inter-Bold<br>`Italic`: Inter-Italic | Everything that isn't ticked below |
+| `Font_Typewriter` | `Regular`: JetBrainsMono-Regular<br>`Bold`: JetBrainsMono-Bold | **Typewriter**: the landlord's texts and notes |
+| `Font_Handwritten` | `Regular`: CaveatBrush-Regular | **Handwritten**: the name on a bag |
+
+7. Tell Claude: *"The three fonts are in UI/Common/Fonts. Make them WBP_Text's fonts, as docs/visual-style.md says, with Font_Interface for any letter the other two don't have."*
+
+**When it's right:** in `WBP_BagLabel` the name looks written with a marker, and the note on the fridge looks typed. Names with letters such as é or ł still show every letter.
 
 ## Optional: pictures
 

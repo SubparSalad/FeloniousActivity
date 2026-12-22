@@ -45,6 +45,7 @@ Content/
 | `Curve_` | Curve: a [motion](../animation/README.md) a Timeline plays | `Curve_Phone_Buzz` |
 | `M_` / `MI_` | Material / material instance | `M_PlantLeaf`, `MI_PlantLeaf` |
 | `T_` | Texture, with a suffix for its kind: `_D` color, `_N` normal, `_ORM` packed masks. Interface pictures have no suffix: `T_Icon_` for icons, `T_Key_` for keys and buttons | `T_Leaf_N`, `T_Icon_Check` |
+| `Font_` | Font, named for its job rather than its maker. `_World` on the end for the copy that Text Render uses | `Font_Interface`, `Font_Handwritten_World` |
 | `NS_` | Niagara particle system | `NS_LampDust` |
 | `DA_` / `DT_` | Data asset / data table | `DA_Strain_Starter`, `DT_Customers` |
 | `IA_` / `IMC_` | Input action / input mapping context | `IA_Interact`, `IMC_Room` |

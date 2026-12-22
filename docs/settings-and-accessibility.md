@@ -9,7 +9,7 @@ Every setting the one-room demo needs, which version it arrives in, where it is 
 - **Version one ships 21 settings**, most of them one or two nodes each. Three matter most: **text size**, **sound captions** and **hold to use**. They're cheap now and expensive to add once twelve screens exist.
 - **Two things to do before the first widget (week 3),** because changing them later means redoing every screen: set Unreal's font resolution to 72 DPI, and make every piece of text through one shared text widget. Steps are [below](#week-3-before-the-first-widget).
 - **FSR can't run in the Linux build.** AMD's Unreal plugin supports DirectX 12 on Windows only. Unreal's own upscaler, TSR, works on Linux and is already on. The director chose TSR on 21 December 2026 ([why](#fsr-doesnt-work-here-use-tsr)).
-- **The room mostly passes.** Of the 15 things version one tells the player, 11 already work without sound and without color. Four needed a fix; three are fixed in this change (rent day, the greyed reasons, good and bad news in the summary) and one is for the plant's builder (burnt tips must curl, not only turn brown).
+- **The room mostly passes.** Of the 15 things version one tells the player, 11 already work without sound and without color. Four needed a fix; three are fixed in this change (rent day, the greyed reasons, good and bad news in the summary) and one is a step of [build week 7](guides/build-weeks/weeks-05-09.md#week-7-plant-health-you-can-see) (burnt tips curl up as well as turning brown).
 - **Version 2's thirty seconds to hide is the biggest gap.** Its only clock is how loud the knocks are. The door has to shake harder too, and the captions have to say so.
 - **No difficulty options in version one.** The fun check has to measure one game. They arrive in version 6 as rules of the run, not as settings.
 
@@ -115,7 +115,7 @@ The design's best idea, information in the room and not in meters, is also its b
 | The plant is thirsty | Leaves droop, soil goes pale | Droop, and pale soil is much lighter than wet soil for everyone | The night's plant line | Passes |
 | The pot is full | Water drips and puddles | The puddle | *[Water drips from the pot]* | Passes |
 | The plant is drowning | Dark, shiny soil, and droop | Darkness and shine | The night's plant line | Passes |
-| **The tips are burnt** | Brown tips, a harsh pool of light | **Brown against green nearly disappears** for the two common kinds of color blindness | The night's plant line | **Fix: burnt tips must curl and dry out, and be clearly darker or lighter than the leaf** |
+| **The tips are burnt** | Brown tips, a harsh pool of light | **Brown against green nearly disappears** for the two common kinds of color blindness | The night's plant line | **Fixed in the plan: burnt tips curl up and go dark brown,** and dark against pale still shows on a small or hanging leaf that hardly curls. Not built yet |
 | The plant is stretching | Long, thin stems | Shape | The night's plant line | Passes |
 | The plant is ready | The ripe look | Bud shape and size | "Harvest" instead of "Harvest (early)" | Passes |
 | A text came in | The phone rattles, its screen lights up | Movement and light | *[Phone buzzes]* | Passes. From inside the closet a deaf player only gets the caption |
@@ -148,15 +148,17 @@ One more thing passes on purpose: a light bag looks like any other, for everyone
 - Unreal's built-in correction (**Set Color Vision Deficiency Type**) tints the whole screen, room and all, and developers report that it works badly. Valve says plainly not to rely on full-screen filters for its Color Alternatives tag ([Steamworks](https://partner.steamgames.com/doc/accessibility_features?language=english)).
 - The screens use very few colors, so they can be safe from the start.
 
+These are the ones that carry meaning. [The visual style guide](visual-style.md) has the rest, and `python3 Tools/make-style-sheet.py --check` measures them all.
+
 | Color | Hex | Used for | Always comes with |
 | --- | --- | --- | --- |
 | Text | `#f3f1ec` | What you read | |
 | Quiet text | `#a7adb6`, `#9299a6` | Timestamps, reasons, second lines | |
-| Focus | `#f2b134` amber | The selected button, rent day | A thicker border, a $ |
+| Focus | `#f2b134` amber | The selected button, what you chose, rent day, a new text | A thicker border, a bar, a $, the number of texts |
 | Good | `#6fb7e9` blue | Money in, Saved, done | A + or a ✓ |
 | Bad | `#e8836b` red | A refusal, a close call | The words |
 
-The old good color was green. For the two common kinds of color blindness, green and this red came out almost the same (a difference of 15 where normal vision sees 72, using the Machado 2009 simulation). Blue keeps them apart at 54 and 68.
+The old good color was green. For the two common kinds of color blindness, green and this red came out almost the same (a difference of 15 where normal vision sees 72, using the Machado 2009 simulation). Blue keeps them apart at 54 and 69.
 
 ## Text size
 

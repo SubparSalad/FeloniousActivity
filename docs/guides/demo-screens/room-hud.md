@@ -15,12 +15,12 @@ In `UI/`, [make a widget](widget-editor-basics.md#make-a-widget) with the parent
 | # | Drag this | Onto | Name it | Then set |
 | --- | --- | --- | --- | --- |
 | 1 | Vertical Box | the empty **Hierarchy** | `Stack` | Nothing |
-| 2 | Border | `Stack` | `PromptPanel` | **Padding** Bottom 6<br>**Horizontal Alignment** Left<br>rounded box: color `#101215`, **A** 0.82, corners 10<br>content **Padding** Left 12, Top 8, Right 16, Bottom 8 |
+| 2 | Border | `Stack` | `PromptPanel` | **Padding** Bottom 6<br>**Horizontal Alignment** Left<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 12, Top 8, Right 16, Bottom 8 |
 | 3 | Horizontal Box | `PromptPanel` | `PromptRow` | Nothing |
 | 4 | Image | `PromptRow` | `HoldRing` ★ | **Padding** Right 10<br>**Vertical Alignment** Center<br>**Image Size** X 40, Y 40<br>leave the picture empty until [the ring](#part-5-the-ring-that-fills)<br>**Visibility** Collapsed |
 | 5 | WBP_KeyHint | `PromptRow` | `Hint` ★ | **Vertical Alignment** Center<br>**Key** `E`<br>**Pad Key** `X`<br>**Words** `Pick up phone` |
 | 6 | WBP_Text | `PromptRow` | `ReasonText` ★ | **Padding** Left 16<br>**Vertical Alignment** Center<br>**Line** `Needs soil first`<br>**Color** Faint<br>**Visibility** Collapsed |
-| 7 | Border | `Stack` | `FirstUsePanel` ★ | **Horizontal Alignment** Left<br>rounded box: color `#101215`, **A** 0.6, corners 10<br>content **Padding** Left 16, Top 8, Right 16, Bottom 8<br>**Visibility** Collapsed |
+| 7 | Border | `Stack` | `FirstUsePanel` ★ | **Horizontal Alignment** Left<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 16, Top 8, Right 16, Bottom 8<br>**Visibility** Collapsed |
 | 8 | WBP_Text | `FirstUsePanel` | `FirstUse` ★ | **Line** `Esc or right click puts it back`<br>**Role** Small<br>**Color** Quiet |
 
 The names here matter to *you*: the wiring below uses them. **Compile**, **Save**.
@@ -167,7 +167,7 @@ Set [`L_ScreenTest`](widget-editor-basics.md#seeing-it-in-the-game-a-test-level)
 
 ## Pictures, if you like
 
-With [the icons](../../ui/icons.md#import-them) imported: `T_Key_LMB` and `T_Key_Wheel` fit the prompt's **Picture**; ask Claude to choose it from the key. `T_Icon_HoldRing`, 16 by 16, can replace the shape of `DotRing`, and at 40 by 40 it lines up with the filling ring: the material uses the same thickness.
+With [the icons](../../ui/icons.md#import-them) imported: `T_Key_LMB` and `T_Key_Wheel` fit the prompt's **Picture**; ask Claude to choose it from the key. `T_Icon_HoldRing`, 22 by 22, can replace the shape of `DotRing`, and at 40 by 40 it lines up with the filling ring: the material uses the same thickness.
 
 ## If it doesn't work
 
