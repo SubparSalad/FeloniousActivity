@@ -14,6 +14,7 @@
 #include "SkillData.h"
 
 #include "Crafting/CraftModel.h"
+#include "Crafting/RecipeNotebook.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
@@ -72,6 +73,7 @@ namespace Stress
 		SimTest::FHeatDataLoad Heat = SimTest::LoadHeatData(Root() + "/Data", "FullDemo");
 		SimTest::FSkillDataLoad Skills = SimTest::LoadSkillData(Root() + "/Data", "Hardcore", { 0, SkillSim::ERelease::Later }); // the row whose skills rust
 		CraftSim::FRules CraftRules = Craft.RulesRow("VersionOne");
+		CraftSim::FRules NotebookRules = CraftSim::NotebookInVersion(Craft.RulesFor("Demo", "Demo"), 4);
 		CraftSim::FStep WeighStep = Craft.Recipe("Bag_Zip").Steps[0];
 		float ScaleStep = SimTest::FCraftData::Number(Craft.Equipment, "Scale_Pocket", "EffectAmount");
 		float SmellCut = SimTest::FCraftData::Number(Craft.Equipment, "Baggies_100", "SmellReductionPercent");

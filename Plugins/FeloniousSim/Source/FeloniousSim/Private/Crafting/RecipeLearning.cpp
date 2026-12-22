@@ -43,12 +43,9 @@ namespace CraftSim
 
 	bool Knows(const FKnownRecipes& Known, const FLessons& Lessons, const char* Recipe)
 	{
-		for (const FKnownRecipe& One : Known)
+		if (HowLearned(Known, Recipe) != nullptr)
 		{
-			if (IsNamed(One.Recipe, Recipe))
-			{
-				return true;
-			}
+			return true;
 		}
 		for (const FLesson& Lesson : Lessons)
 		{
@@ -58,6 +55,18 @@ namespace CraftSim
 			}
 		}
 		return false;
+	}
+
+	const FKnownRecipe* HowLearned(const FKnownRecipes& Known, const char* Recipe)
+	{
+		for (const FKnownRecipe& One : Known)
+		{
+			if (IsNamed(One.Recipe, Recipe))
+			{
+				return &One;
+			}
+		}
+		return nullptr;
 	}
 
 	std::vector<const FLesson*> LearnFromEvent(FKnownRecipes& Known, const FLessons& Lessons, const char* Event, std::int64_t Minute)
