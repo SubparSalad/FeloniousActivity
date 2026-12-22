@@ -397,13 +397,13 @@ coming = ["numbers", "code"]
 
 [[system]]
 name = "Gear that breaks and home repairs"
-about = "Fans quit and timers stick. Buy new, or fix it with pawn-shop parts and hope it holds."
+about = "Fans quit and timers stick. Buy new, fix it with pawn-shop parts, or build your own and hope it holds."
 stage = "3"
 version = 5
 design = ["Plugins/FeloniousSim/README.md#how-gear-wears-out-in-short", "private:crafting"]
 numbers = ["Data/Growing/DT_GearWear.csv"]
 code = ["Gear"]
-tests = ["GearModelTests.cpp"]
+tests = ["GearModelTests.cpp", "HomemadeGearTests.cpp"]
 
 [[system]]
 name = "Hours, nerve and cover stories"
