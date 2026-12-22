@@ -37,7 +37,7 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 | # | Drag this | Onto | Name it | Then set |
 | --- | --- | --- | --- | --- |
 | 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
-| 2 | Image | `Root` | `Shade` | **Anchors** down the left side<br>**Position** X 0<br>**Offset** Top 0, Bottom 0<br>**Size** X 820<br>flat color `#0d0e10`, **A** 0.82 |
+| 2 | Image | `Root` | `Shade` | **Anchors** down the left side<br>**Position** X 0<br>**Offset** Top 0, Bottom 0<br>**Size** X 820<br>flat color `#0d0e10`, **A** 0.88 |
 | 3 | Size Box | `Root` | `MenuWidth` | **Anchors** center left<br>**Alignment** X 0, Y 0.5<br>**Position** X 120, Y -40<br>tick **Size To Content**<br>tick **Width Override**, 600 |
 | 4 | Vertical Box | `MenuWidth` | `Menu` | Nothing |
 | 5 | WBP_Text | `Menu` | `Name1` | **Line** `FELONIOUS`<br>**Big** 96<br>tick **Bold** |

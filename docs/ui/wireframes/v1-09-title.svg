@@ -7,11 +7,11 @@
 <rect width="1920" height="1080" fill="#30343b"/>
 <rect x="0" y="0" width="1920" height="1080" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
 <text x="10" y="26" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">The studio at night, from the doorway (a camera in L_Studio)</text>
-<rect x="0" y="0" width="820" height="1080" rx="0" fill="#0d0e10" stroke="none" stroke-width="2" opacity="0.82"/>
+<rect x="0" y="0" width="820" height="1080" rx="0" fill="#0d0e10" stroke="none" stroke-width="2" opacity="0.88"/>
 <text x="120" y="260" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="96" font-weight="800" fill="#f3f1ec" text-anchor="start">FELONIOUS</text>
 <text x="120" y="360" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="96" font-weight="800" fill="#f3f1ec" text-anchor="start">ACTIVITY</text>
 <text x="120" y="420" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#a7adb6" text-anchor="start" font-style="italic">Suspected of everything. Convicted of nothing.</text>
-<rect x="120" y="500" width="520" height="96" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<rect x="120" y="500" width="520" height="96" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
 <text x="144" y="546.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Continue</text>
 <text x="144" y="576.0" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Day 4 · $161 in the jar</text>
 <rect x="120" y="616" width="520" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>

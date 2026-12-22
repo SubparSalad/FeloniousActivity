@@ -53,7 +53,7 @@
 <rect x="560" y="880" width="1240" height="2" rx="0" fill="#2a2e35" stroke="none" stroke-width="2"/>
 <rect x="1240" y="920" width="260" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1264" y="969.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Defaults</text>
-<rect x="1540" y="920" width="260" height="80" rx="10" fill="#3b4048" stroke="#5c636e" stroke-width="2"/>
+<rect x="1540" y="920" width="260" height="80" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
 <text x="1564" y="969.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Back</text>
 <rect x="560" y="943" width="49" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
 <text x="584.5" y="967.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Esc</text>

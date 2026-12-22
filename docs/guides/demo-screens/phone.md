@@ -30,7 +30,7 @@ One text message.
 
 `Words` wraps at the edge of the phone by itself, and the bubble grows downwards. It has no height anywhere in the table, and that's on purpose.
 
-Mr. Pruitt writes in capitals. In week 19, ask Claude to give his bubbles **Transform Policy: To Upper**.
+Mr. Pruitt writes in capitals, on what looks like a typewriter. In week 19, ask Claude to give his bubbles **Transform Policy: To Upper** and tick **Typewriter** on `Words` for him alone.
 
 ## Part 3: `WBP_OrderCard`
 
@@ -59,11 +59,11 @@ Mr. Pruitt writes in capitals. In week 19, ask Claude to give his bubbles **Tran
 | 4 | WBP_Button | `Page` | `Newest` ★ | **Padding** Bottom 24<br>**Label** `Lenny · now`<br>**Sub Label** `Good evening. A quarter of the...` |
 | 5 | Overlay | `Page` | `TextsSpot` | **Padding** Bottom 12 |
 | 6 | WBP_Button | `TextsSpot` | `TextsApp` ★ | **Horizontal Alignment** Fill<br>**Label** `Texts` |
-| 7 | Border | `TextsSpot` | `UnreadBadge` ★ | **Padding** Right 20<br>**Horizontal Alignment** Right<br>**Vertical Alignment** Center<br>rounded box: color `#e8836b`, corners 18<br>content **Padding** Left 14, Top 5, Right 14, Bottom 5<br>**Visibility** Not Hit-Testable (Self & All Children), so a click on it still reaches the button |
+| 7 | Border | `TextsSpot` | `UnreadBadge` ★ | **Padding** Right 20<br>**Horizontal Alignment** Right<br>**Vertical Alignment** Center<br>rounded box: color `#f2b134`, corners 18<br>content **Padding** Left 14, Top 5, Right 14, Bottom 5<br>**Visibility** Not Hit-Testable (Self & All Children), so a click on it still reaches the button |
 | 8 | WBP_Text | `UnreadBadge` | `Unread` ★ | **Line** `1`<br>**Role** Small<br>**Color** Ink<br>tick **Bold** |
 | 9 | WBP_Button | `Page` | `PriceApp` ★<br>*works from week 17* | **Label** `Price`<br>**Visibility** Collapsed |
 
-`UnreadBadge` sits on top of the Texts button because both are in the **Overlay** `TextsSpot`, and it's lower in the list.
+`UnreadBadge` sits on top of the Texts button because both are in the **Overlay** `TextsSpot`, and it's lower in the list. It's amber, not red: a new text is worth a look, and red means bad news.
 
 `PriceApp` waits for [week 17](price.md). Before the first text arrives, Claude's code shows `Phone_NoTexts` from [the table of small words](../../ui/screen-text.md) on `Newest` and switches the button off.
 
@@ -90,7 +90,7 @@ Mr. Pruitt writes in capitals. In week 19, ask Claude to give his bubbles **Tran
 | 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
 | 2 | Image | `Root` | `Dim` | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>flat color `#000000`, **A** 0.5 |
 | 3 | Size Box | `Root` | `PhoneSize` | **Anchors** center<br>**Alignment** X 0, Y 0.5<br>**Position** X 20, Y 0<br>tick **Size To Content**<br>tick **Width Override**, 540<br>tick **Height Override**, 1000 |
-| 4 | Border | `PhoneSize` | `Case` | rounded box: color `#0b0c0f`, corners 56, outline `#3d424b` width 3<br>content **Padding** 18 |
+| 4 | Border | `PhoneSize` | `Case` | rounded box: color `#0d0e10`, corners 56, outline `#3a3f47` width 3<br>content **Padding** 18 |
 | 5 | Border | `Case` | `Glass` | rounded box: color `#1a1d23`, corners 42<br>content **Padding** Left 30, Top 26, Right 30, Bottom 22 |
 | 6 | Vertical Box | `Glass` | `Rows` | Nothing |
 | 7 | Horizontal Box | `Rows` | `StatusBar` | **Padding** Bottom 16 |

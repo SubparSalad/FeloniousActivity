@@ -68,9 +68,11 @@ MATERIALS = {
     "Graybox_ClockFace": {"color": (0.93, 0.92, 0.88, 1), "metal": 0.0, "rough": 0.7},
     "Graybox_Dark": {"color": (0.06, 0.06, 0.06, 1), "metal": 0.0, "rough": 0.5},
     "Graybox_Cash": {"color": (0.55, 0.62, 0.5, 1), "metal": 0.0, "rough": 0.85},
-    "Graybox_Stem": {"color": (0.42, 0.55, 0.27, 1), "metal": 0.0, "rough": 0.7},
-    "Graybox_Leaf": {"color": (0.2, 0.45, 0.15, 1), "metal": 0.0, "rough": 0.6, "two_sided": True},
-    "Graybox_Bud": {"color": (0.62, 0.7, 0.45, 1), "metal": 0.0, "rough": 0.85},
+    # The plant's three are dark on purpose: anything brighter is washed out white under the grow
+    # lamp (docs/visual-style.md, "The plant"). The leaf is build week 7's HealthyColor.
+    "Graybox_Stem": {"color": (0.075, 0.14, 0.04, 1), "metal": 0.0, "rough": 0.7},
+    "Graybox_Leaf": {"color": (0.055, 0.15, 0.03, 1), "metal": 0.0, "rough": 0.6, "two_sided": True},
+    "Graybox_Bud": {"color": (0.13, 0.25, 0.1, 1), "metal": 0.0, "rough": 0.85},
     "Graybox_Paper": {"color": (0.93, 0.91, 0.85, 1), "metal": 0.0, "rough": 0.9},
     "Graybox_Cardboard": {"color": (0.6, 0.45, 0.3, 1), "metal": 0.0, "rough": 0.9},
     "Graybox_Water": {"color": (0.55, 0.68, 0.75, 0.45), "metal": 0.0, "rough": 0.03, "blend": True},

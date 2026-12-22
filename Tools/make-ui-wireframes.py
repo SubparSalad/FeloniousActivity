@@ -17,7 +17,8 @@ rows from Data/UI/DT_Settings.csv, so the picture always matches the table.
 
 Two rules are built in, from docs/settings-and-accessibility.md: no text a player
 reads is smaller than MIN_TEXT, and good and bad news never differ by green and
-red alone.
+red alone. The colors are the ones in docs/visual-style.csv, and
+Tools/make-style-sheet.py --check stops the two from drifting apart.
 """
 
 import csv
@@ -30,8 +31,8 @@ OUT = ROOT / "docs" / "ui" / "wireframes"
 W, H = 1920, 1080          # the screen, in UMG's 1080p design pixels
 HEADER = 96                # title band above the screen
 FONT = "Inter, 'DejaVu Sans', Arial, sans-serif"
-MONO = "'DejaVu Sans Mono', 'Liberation Mono', monospace"
-HAND = "'Comic Neue', 'DejaVu Sans', Arial, sans-serif"
+MONO = "'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"
+HAND = "'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif"
 
 # Gray-box palette: the 3D room is gray, anything the player reads on screen is
 # near-white on near-black, focus is amber, and design notes are pink.
@@ -40,6 +41,8 @@ WORLD_OBJ = "#464c56"
 WORLD_LINE = "#6f7784"
 WORLD_LABEL = "#a3abb7"
 PANEL = "#101215"
+OVER_ROOM = 0.88        # how solid a panel is when the room shows behind it
+CAPTION_BOX = 0.75      # captions start here, and the player can change it
 TEXT = "#f3f1ec"
 DIM = "#a7adb6"
 FAINT = "#9299a6"
@@ -155,10 +158,9 @@ class Screen:
         self.text(cx + 6, y + 24, verb, size, fill)
         return cx + 6 + text_width(verb, size) + 30
 
-    def button(self, x, y, w, h, label, focused=False, primary=False, disabled=False, size=26, sub=None):
-        fill = "#2a2e35" if not primary else "#3b4048"
+    def button(self, x, y, w, h, label, focused=False, disabled=False, size=26, sub=None):
         stroke = FOCUS if focused else ("#5c636e" if not disabled else "#3a3f47")
-        self.rect(x, y, w, h, fill, stroke, 10, 4 if focused else 2)
+        self.rect(x, y, w, h, "#2a2e35", stroke, 10, 4 if focused else 2)
         colour = FAINT if disabled else TEXT
         if sub:
             self.text(x + 24, y + h / 2 - 2, label, size, colour, 600)
@@ -179,10 +181,10 @@ class Screen:
 
     def phone(self, x, y, w=500, h=960):
         """The phone held up in front of the camera. Returns the screen's inner box."""
-        self.rect(x, y, w, h, "#0b0c0f", "#3d424b", 56, 3)
+        self.rect(x, y, w, h, "#0d0e10", "#3a3f47", 56, 3)
         sx, sy, sw_, sh = x + 18, y + 18, w - 36, h - 36
         self.rect(sx, sy, sw_, sh, "#1a1d23", "none", 42)
-        self.rect(x + w / 2 - 60, y + 30, 120, 26, "#0b0c0f", "none", 13)
+        self.rect(x + w / 2 - 60, y + 30, 120, 26, "#0d0e10", "none", 13)
         return sx, sy, sw_, sh
 
     def status_bar(self, sx, sy, sw_, time="7:42 PM", day="Thu · Day 4"):
@@ -264,12 +266,12 @@ def room_hud():
     s.world(60, 820, 520, 140, "Mattress")
     # The only screen elements.
     s.circle(W / 2, H / 2, 5, TEXT, opacity=0.8)
-    s.rect(W / 2 + 28, H / 2 + 24, 330, 50, PANEL, "none", 10, opacity=0.82)
+    s.rect(W / 2 + 28, H / 2 + 24, 330, 50, PANEL, "none", 10, opacity=OVER_ROOM)
     s.hint(W / 2 + 40, H / 2 + 32, ["E"], "Pick up phone", ["X"])
-    s.rect(W / 2 + 28, H / 2 + 80, 420, 40, PANEL, "none", 10, opacity=0.6)
+    s.rect(W / 2 + 28, H / 2 + 80, 420, 40, PANEL, "none", 10, opacity=OVER_ROOM)
     s.text(W / 2 + 44, H / 2 + 107, "Esc or right click puts it back", 20, DIM)
-    s.rect(W / 2 - 300, 980, 600, 52, PANEL, "none", 10, opacity=0.7)
-    s.text(W / 2, 1016, "[Phone buzzes]", 28, DIM, anchor="middle", italic=True)
+    s.rect(W / 2 - 300, 980, 600, 52, PANEL, "none", 10, opacity=CAPTION_BOX)
+    s.text(W / 2, 1016, "[Phone buzzes]", 28, TEXT, anchor="middle", italic=True)
     # States of the look-at prompt, as an inset.
     s.rect(40, 450, 470, 300, "#1b1e24", NOTE, 12, 2, dash="8 6")
     s.text(60, 482, "Prompt states (one at a time)", 20, NOTE, 700)
@@ -277,7 +279,7 @@ def room_hud():
     s.hint(60, 550, ["LMB"], "Pour", ["RT"])
     s.circle(84, 640, 17, "none", FOCUS, 5, dash="70 50")
     s.text(110, 648, "Hold: the ring fills", 20, DIM)
-    s.rect(60, 680, 430, 46, "#262a31", "#3a3f47", 8)
+    s.rect(60, 680, 430, 46, PANEL, "#3a3f47", 8)
     s.text(76, 711, "E  Plant seed   ·   Needs soil first", 22, FAINT)
     s.callout(1, W / 2 - 60, H / 2 - 60, (W / 2, H / 2))
     s.callout(2, W / 2 + 400, H / 2 + 10)
@@ -289,7 +291,7 @@ def room_hud():
     s.callout(8, 640, 540)
     s.callout(9, 530, 140)
     s.callout(10, 530, 470)
-    s.note("Reticle: a 5 px dot at 80% white. It is the only thing always on screen, because picking things up needs an aim point.")
+    s.note("Aiming dot: 10 px across, 80% white. It is the only thing always on screen, because picking things up needs an aim point.")
     s.note("Look-at prompt: key and verb, shown only while something usable is within the pick-up reach (about 2 m). It swaps glyphs the moment the last input came from a gamepad.")
     s.note("First-use hint: a second line the first time a player uses a thing. It hides for good after the first success, for each player.")
     s.note("Captions: door and phone lines always show as text in version one (no voices). Sound captions like [Phone buzzes] are a setting, off by default.")
@@ -314,11 +316,11 @@ def phone_messages():
     s.rect(hx + 20, hy + 200, hw - 40, 126, "#2a2e35", "none", 18)
     s.text(hx + 40, hy + 236, "Lenny · now", 20, DIM, 600)
     s.para(hx + 40, hy + 268, "Good evening. A quarter of the...", 24, hw - 80)
-    s.rect(hx + 40, hy + 350, 120, 120, "#2f6f4f", "none", 26)
+    s.rect(hx + 40, hy + 350, 120, 120, "#2a2e35", "#5c636e", 26)
     s.text(hx + 100, hy + 420, "Texts", 22, TEXT, 600, "middle")
-    s.circle(hx + 152, hy + 358, 16, BAD)
+    s.circle(hx + 152, hy + 358, 16, FOCUS)
     s.text(hx + 152, hy + 366, "1", 20, INK, 700, "middle")
-    s.rect(hx + 184, hy + 350, 120, 120, "#6a5a2f", "none", 26)
+    s.rect(hx + 184, hy + 350, 120, 120, "#2a2e35", "#5c636e", 26)
     s.text(hx + 244, hy + 420, "Price", 22, TEXT, 600, "middle")
     for i, name in enumerate(["Voicemail", "Calendar", "Notes"]):
         s.rect(hx + 40 + i * 100, hy + 500, 84, 84, "none", LATER, 20, 2, dash="6 6")
@@ -345,7 +347,7 @@ def phone_messages():
     s.text(px + 54, cy + 76, "A quarter · 7 g", 28, TEXT, 700)
     s.text(px + 54, cy + 108, "Around 8 p.m.", 24, DIM)
     s.text(px + 54, cy + 140, "$70 at your price", 24, DIM)
-    s.button(px + 54, cy + 156, 196, 60, "Accept", focused=True, primary=True, size=24)
+    s.button(px + 54, cy + 156, 196, 60, "Accept", focused=True, size=24)
     s.button(px + 270, cy + 156, 180, 60, "Decline", size=24)
     # Other threads, collapsed.
     ty = cy + 262
@@ -412,7 +414,7 @@ def phone_price():
         s.text(px + 40, y, name, 24, TEXT)
         s.text(px + 340, y, price, 26, TEXT, 700, "end")
         s.text(px + pw - 40, y, street, 22, FAINT, anchor="end")
-    s.button(px + 40, ty + 206, pw - 80, 70, "Set price", focused=True, primary=True)
+    s.button(px + 40, ty + 206, pw - 80, 70, "Set price", focused=True)
     s.text(px + pw / 2, ty + 306, "Applies to the next knock", 20, FAINT, anchor="middle")
     s.line(px, py + ph - 70, px + pw, py + ph - 70, "#2a2e35", 2)
     s.hint(px + 24, py + ph - 54, ["Esc"], "Back", ["B"], 20)
@@ -449,10 +451,10 @@ def scale_station():
     for i, lbl in enumerate(["Kevin · 3.5 g", "Kevin · 7 g"]):
         s.rect(1330 + i * 210, 540, 190, 190, "#d8dde4", "#8f98a5", 10)
         s.rect(1350 + i * 210, 640, 150, 60, PAPER, "none", 6)
-        s.text(1425 + i * 210, 667, lbl.split(" · ")[0], 22, INK, 700, "middle")
-        s.text(1425 + i * 210, 690, lbl.split(" · ")[1], 20, INK, anchor="middle")
+        s.text(1425 + i * 210, 667, lbl.split(" · ")[0], 32, INK, 400, "middle", HAND)
+        s.text(1425 + i * 210, 690, lbl.split(" · ")[1], 24, INK, anchor="middle", family=HAND)
     # On-screen: bag size and the orders to fill.
-    s.rect(40, 40, 620, 300, PANEL, "none", 14, opacity=0.85)
+    s.rect(40, 40, 620, 300, PANEL, "none", 14, opacity=OVER_ROOM)
     s.text(70, 86, "Making", 20, DIM, 700)
     for i, (lbl, on) in enumerate([("1 g", False), ("3.5 g", False), ("7 g ✓", True)]):
         s.rect(70 + i * 190, 104, 178, 58, "#2a2e35", FOCUS if on else "#5c636e", 10, 4 if on else 2)
@@ -463,13 +465,13 @@ def scale_station():
     s.text(70, 284, "Kai · an eighth · around 9 p.m.", 24, TEXT)
     s.text(70, 318, "Bags made today: 2", 20, FAINT)
     # Grab size by the hand.
-    s.rect(1220, 40, 420, 150, PANEL, "none", 14, opacity=0.85)
+    s.rect(1220, 40, 420, 150, PANEL, "none", 14, opacity=OVER_ROOM)
     s.text(1250, 86, "Grab", 20, DIM, 700)
     for i, (lbl, on) in enumerate([("Handful", False), ("Pinch", True), ("Crumb", False)]):
         s.rect(1250 + i * 125, 104, 115, 56, "#2a2e35", FOCUS if on else "#5c636e", 10, 4 if on else 2)
         s.text(1307 + i * 125, 140, lbl, 20, TEXT if on else DIM, 600, "middle")
     # Controls strip.
-    s.rect(160, 970, 1600, 70, PANEL, "none", 14, opacity=0.85)
+    s.rect(160, 970, 1600, 70, PANEL, "none", 14, opacity=OVER_ROOM)
     x = s.hint(190, 988, ["LMB"], "Add", ["RT"], 22)
     x = s.hint(x, 988, ["RMB"], "Take back", ["LT"], 22)
     x = s.hint(x, 988, ["Wheel"], "Grab size", ["LB", "RB"], 22)
@@ -505,7 +507,7 @@ def name_product():
     cx = W / 2
     s.rect(cx - 520, 150, 1040, 760, PANEL, "#3a3f47", 20, 2)
     s.para(cx - 450, 240, "Name your product. It goes on every bag, and customers will ask for it by name.", 32, 900, TEXT, 600)
-    s.rect(cx - 450, 360, 900, 90, "#1f2228", FOCUS, 12, 4)
+    s.rect(cx - 450, 360, 900, 90, "#20242b", FOCUS, 12, 4)
     s.text(cx - 420, 420, "Kevin", 40, TEXT, 600)
     s.rect(cx - 420 + text_width("Kevin", 40, 600) * 0.92 + 6, 380, 3, 50, TEXT)
     s.text(cx + 430, 485, "5 / 24", 20, FAINT, anchor="end")
@@ -513,14 +515,14 @@ def name_product():
     # Live bag label.
     s.rect(cx - 450, 530, 380, 200, "#d8dde4", "#8f98a5", 12)
     s.rect(cx - 420, 610, 320, 96, PAPER, "none", 8)
-    s.text(cx - 260, 652, "Kevin", 30, INK, 700, "middle", HAND)
-    s.text(cx - 260, 688, "a quarter", 20, INK, anchor="middle", family=HAND)
+    s.text(cx - 260, 656, "Kevin", 40, INK, 400, "middle", HAND)
+    s.text(cx - 260, 692, "a quarter", 28, INK, anchor="middle", family=HAND)
     s.text(cx - 260, 580, "Label preview", 20, "#4b5059", anchor="middle")
     s.text(cx - 30, 580, "That name belongs to somebody else.", 22, BAD)
     s.text(cx - 30, 612, "Pick one that's yours.", 22, BAD)
     s.text(cx - 30, 650, "(shown only when the server refuses a name)", 20, FAINT, italic=True)
     s.button(cx - 450, 780, 360, 80, "Suggest a name", size=26)
-    s.button(cx + 90, 780, 360, 80, "Done", focused=True, primary=True)
+    s.button(cx + 90, 780, 360, 80, "Done", focused=True)
     s.hint(cx - 450, 868, ["Enter"], "Done", ["A"], 20)
     s.hint(cx - 160, 868, ["Tab"], "Suggest", ["Y"], 20)
     s.callout(1, cx + 560, 260)
@@ -550,14 +552,14 @@ def door():
     s.text(800, 365, "chain", 18, WORLD_LABEL, italic=True)
     s.world(1460, 760, 300, 260, "Held bag: Kevin, 7 g")
     # Choices.
-    s.rect(560, 620, 800, 220, PANEL, "none", 16, opacity=0.88)
+    s.rect(560, 620, 800, 220, PANEL, "none", 16, opacity=OVER_ROOM)
     s.text(600, 664, "Lenny offers $62 for the quarter.", 24, DIM)
     s.button(600, 684, 350, 120, "Hold your price", focused=True, sub="$70 · may walk away")
     s.button(970, 684, 350, 120, "Meet in the middle", sub="$66 · a sure sale")
     s.text(600, 832, "1", 20, FAINT)
     s.text(970, 832, "2", 20, FAINT)
     # Caption.
-    s.rect(360, 880, 1200, 140, PANEL, "none", 14, opacity=0.82)
+    s.rect(360, 880, 1200, 140, PANEL, "none", 14, opacity=CAPTION_BOX)
     s.text(400, 926, "LENNY", 22, FOCUS, 700)
     s.para(400, 962, "Would you take $62? I found a coupon. It's for soup, but it's the spirit of the thing.", 28, 1120)
     s.callout(1, 320, 940)
@@ -584,7 +586,7 @@ def note_and_jar():
              "NO HOT PLATES.", "", "THE HOT PLATE IS FINE.", "", "-MGMT"]
     for i, ln in enumerate(lines):
         s.text(640, 190 + i * 56, ln, 40, INK, 700, family=MONO)
-    s.rect(660, 890, 600, 56, PANEL, "none", 10, opacity=0.8)
+    s.rect(660, 890, 600, 56, PANEL, "none", 10, opacity=OVER_ROOM)
     s.hint(700, 901, ["E"], "Put it back", ["B"], 22)
     s.hint(990, 901, ["Wheel"], "Scroll", ["L stick"], 22)
     # Inset: counting the jar.
@@ -592,7 +594,7 @@ def note_and_jar():
     s.text(1460, 632, "Inset: hold E on the cash jar", 20, NOTE, 700)
     s.world(1580, 660, 160, 180, "Cash jar")
     s.rect(1596, 760, 128, 74, MONEY, "none", 8, opacity=0.6)
-    s.rect(1460, 880, 400, 90, PANEL, "none", 10, opacity=0.85)
+    s.rect(1460, 880, 400, 90, PANEL, "none", 10, opacity=CAPTION_BOX)
     s.text(1660, 935, "You count it: $161.", 28, TEXT, anchor="middle", italic=True)
     s.callout(1, 520, 140)
     s.callout(2, 520, 900)
@@ -633,7 +635,7 @@ def day_summary():
         s.text(1720, 520 + i * 56, v, 30, TEXT, 700, "end")
     s.rect(160, 860, 1600, 2, "#2a2e35")
     s.text(160, 940, "✓ Saved", 26, GOOD, 600)
-    s.button(1140, 890, 300, 90, "Wake up", focused=True, primary=True)
+    s.button(1140, 890, 300, 90, "Wake up", focused=True)
     s.button(1460, 890, 300, 90, "Save and quit")
     s.callout(1, 120, 288)
     s.callout(2, 120, 342)
@@ -655,11 +657,11 @@ def day_summary():
 def title_menu():
     s = Screen("v1-09-title", "9.", "Title screen", "Version 1", "WBP_TitleMenu")
     s.world(0, 0, W, H, "The studio at night, from the doorway (a camera in L_Studio)")
-    s.rect(0, 0, 820, H, "#0d0e10", opacity=0.82)
+    s.rect(0, 0, 820, H, "#0d0e10", opacity=OVER_ROOM)
     s.text(120, 260, "FELONIOUS", 96, TEXT, 800)
     s.text(120, 360, "ACTIVITY", 96, TEXT, 800)
     s.text(120, 420, "Suspected of everything. Convicted of nothing.", 26, DIM, italic=True)
-    s.button(120, 500, 520, 96, "Continue", focused=True, primary=True, sub="Day 4 · $161 in the jar")
+    s.button(120, 500, 520, 96, "Continue", focused=True, sub="Day 4 · $161 in the jar")
     s.button(120, 616, 520, 80, "New run")
     s.button(120, 716, 520, 80, "Settings")
     s.button(120, 816, 520, 80, "Quit")
@@ -689,7 +691,7 @@ def pause_menu():
     s.dim(0.65)
     s.text(160, 200, "Paused", 64, TEXT, 700)
     s.text(160, 250, "Thursday · Day 4 · 7:42 PM", 26, DIM)
-    s.button(160, 310, 480, 84, "Resume", focused=True, primary=True)
+    s.button(160, 310, 480, 84, "Resume", focused=True)
     s.button(160, 410, 480, 84, "Settings")
     s.button(160, 510, 480, 84, "Quit to title")
     s.text(160, 640, "Your run is saved as you play.", 22, DIM)
@@ -764,7 +766,7 @@ def settings():
     s.text(560, 850, rows[0]["Help"], 26, DIM)
     s.rect(560, 880, 1240, 2, "#2a2e35")
     s.button(1240, 920, 260, 80, "Defaults")
-    s.button(1540, 920, 260, 80, "Back", primary=True)
+    s.button(1540, 920, 260, 80, "Back")
     s.hint(560, 943, ["Esc"], "Back", ["B"], 20)
     s.callout(1, 80, 360)
     s.callout(2, 1850, 232)
@@ -787,7 +789,7 @@ def evicted_plain():
     s.text(W / 2, 400, "EVICTED.", 120, TEXT, 800, "middle")
     s.para(W / 2, 500, "Rent was due and the jar came up short. The Halcyon already has a new tenant.", 34, 1100,
            DIM, anchor="middle")
-    s.button(W / 2 - 330, 720, 300, 90, "Start over", focused=True, primary=True)
+    s.button(W / 2 - 330, 720, 300, 90, "Start over", focused=True)
     s.button(W / 2 + 30, 720, 300, 90, "Quit to title")
     s.callout(1, W / 2 - 360, 380)
     s.callout(2, W / 2 + 560, 520)
@@ -808,9 +810,9 @@ def v2_peephole():
     s.circle(W / 2, H / 2 - 40, 420, "#3f454e", "#6f7784", 6)
     s.circle(W / 2, H / 2 - 40, 300, "#4b525c", "none")
     s.world(W / 2 - 120, 260, 240, 500, "Deputy Coombs")
-    s.rect(W / 2 - 480, 900, 960, 60, PANEL, "none", 10, opacity=0.8)
-    s.text(W / 2, 938, "DEPUTY COOMBS  Corvale County Sheriff's Office. We had a call about an odor...", 22, DIM, anchor="middle")
-    s.rect(W / 2 - 300, 975, 600, 56, PANEL, "none", 10, opacity=0.7)
+    s.rect(W / 2 - 480, 900, 960, 60, PANEL, "none", 10, opacity=CAPTION_BOX)
+    s.text(W / 2, 938, "DEPUTY COOMBS  Corvale County Sheriff's Office. We had a call about an odor...", 22, TEXT, anchor="middle")
+    s.rect(W / 2 - 300, 975, 600, 56, PANEL, "none", 10, opacity=OVER_ROOM)
     s.hint(W / 2 - 270, 986, ["E"], "Open to the chain", ["X"], 22)
     s.hint(W / 2 + 70, 986, ["Esc"], "Step back", ["B"], 22)
     s.rect(1460, 80, 420, 330, "#1b1e24", NOTE, 12, 2, dash="8 6")
@@ -858,7 +860,7 @@ def v2_summary():
     s.text(1280, 726, "Close call", 22, BAD, 700)
     s.text(1280, 764, "9:40 PM  A patrol car slowed outside", 24, TEXT)
     s.text(160, 940, "✓ Saved", 26, GOOD, 600)
-    s.button(1140, 890, 300, 90, "Wake up", focused=True, primary=True)
+    s.button(1140, 890, 300, 90, "Wake up", focused=True)
     s.button(1460, 890, 300, 90, "Save and quit")
     s.callout(1, 940, 380)
     s.callout(2, 1500, 380)
@@ -879,7 +881,7 @@ def v2_caught():
     s.text(W / 2 - 560, y + 134, "·  Smell in the hallway", 28, TEXT)
     s.text(W / 2 - 560, y + 184, "·  Too many visitors", 28, TEXT)
     s.para(W / 2, y + 310, "In the full game, getting caught opens a new chapter. In this demo, it's a restart.", 26, 1200, DIM, anchor="middle")
-    s.button(W / 2 - 330, y + 380, 300, 90, "Try again?", focused=True, primary=True)
+    s.button(W / 2 - 330, y + 380, 300, 90, "Try again?", focused=True)
     s.button(W / 2 + 30, y + 380, 300, 90, "Quit to title")
     s.callout(1, W / 2 - 640, y + 130)
     s.callout(2, W / 2 - 360, y + 420)
@@ -985,7 +987,7 @@ def later_menus():
     for i, (k, v) in enumerate([("Days", "14"), ("Earned", "$1,240"), ("Bags sold", "41"), ("Close calls", "3")]):
         s.text(1080, 420 + i * 64, k, 28, TEXT)
         s.text(1720, 420 + i * 64, v, 30, TEXT, 700, "end")
-    s.button(1080, 720, 640, 84, "Wishlist on Steam", primary=True)
+    s.button(1080, 720, 640, 84, "Wishlist on Steam")
     s.button(1080, 820, 310, 84, "Send feedback")
     s.button(1410, 820, 310, 84, "Title screen", focused=True)
     s.callout(1, 900, 210)

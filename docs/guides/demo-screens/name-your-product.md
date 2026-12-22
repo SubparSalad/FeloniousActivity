@@ -22,8 +22,8 @@ A small paper label. In `UI/`, open the one Claude made, or [make it](widget-edi
 | --- | --- | --- | --- | --- |
 | 1 | Border | the empty **Hierarchy** | `Paper` | rounded box: color `#eee7d8`, corners 8<br>content **Padding** Left 28, Top 16, Right 28, Bottom 16 |
 | 2 | Vertical Box | `Paper` | `PaperRows` | Nothing |
-| 3 | WBP_Text | `PaperRows` | `BagName` ★ | **Horizontal Alignment** Center<br>**Line** `Kevin`<br>**Role** Caption<br>**Color** Ink<br>tick **Bold** |
-| 4 | WBP_Text | `PaperRows` | `BagSize` ★ | **Horizontal Alignment** Center<br>**Line** `a quarter`<br>**Role** Small<br>**Color** Ink |
+| 3 | WBP_Text | `PaperRows` | `BagName` ★ | **Horizontal Alignment** Center<br>**Line** `Kevin`<br>**Big** 40<br>**Color** Ink<br>tick **Handwritten** |
+| 4 | WBP_Text | `PaperRows` | `BagSize` ★ | **Horizontal Alignment** Center<br>**Line** `a quarter`<br>**Role** Caption<br>**Color** Ink<br>tick **Handwritten** |
 
 ## Part 3: `WBP_NameProduct`
 
@@ -58,7 +58,7 @@ An **Editable Text Box** has its own look, separate from WBP_Text. Click `NameBo
 1. Open **Text Style → Font** and set **Size** to `40`. If there's a **Font** group in Style itself, use that one.
 2. **Foreground Color**: `#f3f1ec`. **Focused Foreground Color**: the same.
 3. **Padding**: Left 28, Top 16, Right 28, Bottom 16.
-4. Open **Background Image Normal**. **Draw As: Rounded Box**, **Tint** `#1f2228`, **Rounding Type: Fixed Radius**, corners 12, outline `#5c636e` width 2.
+4. Open **Background Image Normal**. **Draw As: Rounded Box**, **Tint** `#20242b`, **Rounding Type: Fixed Radius**, corners 12, outline `#5c636e` width 2.
 5. Do the same for **Background Image Hovered**. For **Background Image Focused**, the outline is `#f2b134`, width 4.
 6. If there's a **Background Color** below, leave it white: it tints everything above.
 

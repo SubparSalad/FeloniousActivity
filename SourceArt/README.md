@@ -1,12 +1,12 @@
 # Source art
 
-The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals, which are small text files.
+The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals and the fonts' licenses, which are small text files.
 
 How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions.
 
 ## What's here, and what it cost
 
-Everything here was made by scripts in `Tools/`, with no paid service and no AI generator: **$0**. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
+Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with no paid service and no AI generator: **$0**. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
 
 | Script | Makes | Run it with |
 | --- | --- | --- |
@@ -103,13 +103,20 @@ And the small props [the first ten minutes](../docs/first-ten-minutes.md) need. 
 | 9. The scale and bags | `Products/SM_BaggieBox` | 12 × 9 × 5 | Center of the base | `Graybox_Label` |
 | 15. Rent | `Environment/Studio/SM_Note_Welcome` | 15 × 20 | Center of the back, against the fridge | `Graybox_Paper` with 0 to 1 UVs, for Mr. Pruitt's words |
 
-`SM_FrontDoor` changed on 22 December 2026: the door chain's track moved to the room side. If you imported the door before that, right-click it in the Content Drawer and choose **Reimport**.
+Some models changed on 22 December 2026. If you imported one before that, right-click it in the Content Drawer and choose **Reimport**:
+
+- `SM_FrontDoor`: the door chain's track moved to the room side.
+- The four `SM_Plant_` models, `SM_Bud`, `SM_TrimPile` and `SM_StashJar_Fill`: their greens are darker, because the old ones [turned white under the grow lamp](../docs/visual-style.md#the-plant).
 
 Every surface has UVs in meters, so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
 
 ### Interface icons
 
 Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, arrows, marks, dots and rings, the scale's grab sizes and the mouse buttons. What each is for and how to import them is in [The icons](../docs/ui/icons.md). The originals in `UI/Icons/Vector/` stay out of Unreal.
+
+### Fonts
+
+In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three are the only files here that somebody else made. All are under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts the three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
 
 ### Built in Unreal instead
 
@@ -145,4 +152,4 @@ To check: drag the model into `L_Studio` next to a placed **Player Start** and s
 
 [`asset-log.csv`](asset-log.csv) has one row per file: what made it, the prompt or recipe, the date, the plan it was made on and an ID. The scripts keep their own rows up to date, and any file from ElevenLabs or Meshy gets a row by hand. It proves each generated file came from a paid month, and it's where the Steam content survey's AI disclosure gets written from at stage 4.
 
-The files here come from code in this repository, so committing them to a public repository gives away nothing that isn't already public. The plan's rule still stands for paid generators: **switch the repository to private before the first ElevenLabs or Meshy file is committed.**
+The files here come from code in this repository, or are fonts whose license lets anybody share them, so committing them to a public repository gives away nothing that isn't already public. The plan's rule still stands for paid generators: **switch the repository to private before the first ElevenLabs or Meshy file is committed.**

@@ -47,7 +47,7 @@ A circle is a rounded box with **Rounding Type** on **Half Height Radius**. That
 | 10 | Border | `Cards` | `MoneyCard` | **Padding** Right 32<br>**Size** Fill<br>rounded box: color `#17191d`, corners 16, outline `#2a2e35` width 2<br>content **Padding** Left 36, Top 28, Right 36, Bottom 24 |
 | 11 | Vertical Box | `MoneyCard` | `MoneyRows` | Nothing |
 | 12 | WBP_Text | `MoneyRows` | `MoneyHeading` | **Padding** Bottom 18<br>**Line** `Money`<br>**Color** Quiet<br>tick **Bold** |
-| 13 | WBP_InfoRow | `MoneyRows` | `MoneyIn` ★ | **Padding** Bottom 14<br>**Label** `In`<br>**Value** `+$101` |
+| 13 | WBP_InfoRow | `MoneyRows` | `MoneyIn` ★ | **Padding** Bottom 14<br>**Label** `In`<br>**Value** `+$101`<br>**Value Color** Good<br>Claude's code makes it Normal on a day with no sales |
 | 14 | WBP_InfoRow | `MoneyRows` | `MoneyOut` ★ | **Padding** Bottom 14<br>**Label** `Out`<br>**Value** `−$0` |
 | 15 | WBP_InfoRow | `MoneyRows` | `InTheJar` ★ | **Padding** Bottom 14<br>**Label** `In the jar`<br>**Value** `$161` |
 | 16 | WBP_Text | `MoneyRows` | `RentLine` ★ | **Padding** Top 14, Bottom 14<br>**Line** `Rent $160 is due in 3 days, on Sunday`<br>tick **Wrap** |

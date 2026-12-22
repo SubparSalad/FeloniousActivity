@@ -1,0 +1,33 @@
+Group,Name,Hex,R,G,B,UsedFor,ComesWith
+Words,Normal,#f3f1ec,,,,What you read; key caps; the aiming dot,
+Words,Quiet,#a7adb6,,,,Second lines and details,
+Words,Faint,#9299a6,,,,Timestamps; greyed reasons; labels,The reason in words
+Words,Amber,#f2b134,,,,Look here: the chosen button; who's talking; a new text; rent day,A thick ring; a name in capitals; a number; a $
+Words,Good,#6fb7e9,,,,Good news: money in; saved; sold,A + or a check mark
+Words,Bad,#e8836b,,,,Bad news: a refused name; a missed order; a save in trouble,The words; a cross
+Words,Ink,#26221c,,,,Words on paper and on amber or white,
+Surface,Night,#0d0e10,,,,A screen that covers everything; the phone's case,
+Surface,Panel,#101215,,,,A panel over the room; dialogs,
+Surface,Card,#17191d,,,,A box on a full screen,
+Surface,Glass,#1a1d23,,,,The phone's glass,
+Surface,Raised,#20242b,,,,An order on the phone; the name box,
+Surface,Button,#2a2e35,,,,Buttons; text bubbles; thin lines,
+Surface,Edge,#3a3f47,,,,The outline of a dialog or the phone; the empty part of a slider,
+Surface,Outline,#5c636e,,,,The outline of a button,
+Surface,Paper,#eee7d8,,,,Notes and labels,
+Surface,Paper edge,#bdb39f,,,,The outline of a note,
+Surface,Dim,#000000,,,,Darkens the room behind a screen,
+Room,Old cream,,0.50,0.46,0.40,Walls,
+Room,Dull white,,0.60,0.58,0.54,Ceilings,
+Room,Worn brown,,0.22,0.15,0.10,Floors,
+Room,Gray-brown,,0.35,0.33,0.30,The table; counter and shelves,
+Room,Off-white,,0.60,0.59,0.55,Doors; fridge; mattress,
+Plant,Healthy leaf,,0.055,0.15,0.03,Leaves,
+Plant,Sick leaf,,0.36,0.28,0.06,Leaves as health falls,The leaves hang
+Plant,Burnt tip,,0.05,0.025,0.01,The last third of a leaf when the lamp is too close,The tips curl up
+Plant,Stem,,0.075,0.14,0.04,Stems,
+Plant,Bud,,0.13,0.25,0.10,Buds on the plant and off it,
+Plant,Dry soil,,0.27,0.195,0.13,Soil with no water left,The leaves hang
+Plant,Wet soil,,0.035,0.02,0.012,Soil soaked full,A shine; a drip and a puddle when it's too much
+Lit,Scale's display,#a9c7a1,0.56,1.0,0.51,The lit screen of the pocket scale at Brightness 4.6,
+Lit,Scale's digits,#1d2a1b,,,,The number on it,

@@ -10,17 +10,17 @@
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.45"/>
 <rect x="160" y="100" width="1000" height="800" rx="8" fill="#eee7d8" stroke="#bdb39f" stroke-width="2"/>
 <line x1="660" y1="100" x2="660" y2="900" stroke="#c9bfa8" stroke-width="3"/>
-<text x="200" y="170" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#26221c" text-anchor="start">Who owes what</text>
-<text x="200" y="250" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Lenny  $30  since Tue</text>
+<text x="200" y="170" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#26221c" text-anchor="start">Who owes what</text>
+<text x="200" y="250" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Lenny  $30  since Tue</text>
 <line x1="200" y1="266" x2="620" y2="266" stroke="#c9bfa8" stroke-width="1"/>
-<text x="200" y="320" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Lenny  $20  Thu</text>
+<text x="200" y="320" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Lenny  $20  Thu</text>
 <line x1="200" y1="336" x2="620" y2="336" stroke="#c9bfa8" stroke-width="1"/>
-<text x="200" y="390" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Kai  paid back  Wed</text>
+<text x="200" y="390" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Kai  paid back  Wed</text>
 <line x1="200" y1="406" x2="620" y2="406" stroke="#c9bfa8" stroke-width="1"/>
-<text x="700" y="170" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#26221c" text-anchor="start">Regulars</text>
-<text x="700" y="250" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Nadia  weighs everything</text>
-<text x="700" y="320" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Kai  brings people</text>
-<text x="700" y="390" font-family="'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Tobes  ???</text>
+<text x="700" y="170" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#26221c" text-anchor="start">Regulars</text>
+<text x="700" y="250" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Nadia  weighs everything</text>
+<text x="700" y="320" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Kai  brings people</text>
+<text x="700" y="390" font-family="'Caveat Brush', 'Comic Neue', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#26221c" text-anchor="start">Tobes  ???</text>
 <text x="660" y="870" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#e8836b" text-anchor="middle" font-style="italic">Evidence if found</text>
 <rect x="1240" y="160" width="600" height="640" rx="12" fill="#1b1e24" stroke="#e0457b" stroke-width="2" stroke-dasharray="8 6"/>
 <text x="1260" y="194" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#e0457b" text-anchor="start">Counting at the door (#69)</text>

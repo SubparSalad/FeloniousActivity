@@ -8,9 +8,9 @@
 <rect x="0" y="760" width="1920" height="320" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
 <text x="10" y="786" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">Table (blurred behind the phone)</text>
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.5"/>
-<rect x="690" y="40" width="540" height="1000" rx="56" fill="#0b0c0f" stroke="#3d424b" stroke-width="3"/>
+<rect x="690" y="40" width="540" height="1000" rx="56" fill="#0d0e10" stroke="#3a3f47" stroke-width="3"/>
 <rect x="708" y="58" width="504" height="964" rx="42" fill="#1a1d23" stroke="none" stroke-width="2"/>
-<rect x="900.0" y="70" width="120" height="26" rx="13" fill="#0b0c0f" stroke="none" stroke-width="2"/>
+<rect x="900.0" y="70" width="120" height="26" rx="13" fill="#0d0e10" stroke="none" stroke-width="2"/>
 <text x="742" y="110" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">10:05 AM</text>
 <text x="1178" y="110" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="end">Thu · Day 4</text>
 <text x="742" y="168" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">‹  Price</text>
@@ -39,7 +39,7 @@
 <text x="748" y="780" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">A quarter · 7 g</text>
 <text x="1048" y="780" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="end">$70</text>
 <text x="1172" y="780" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#9299a6" text-anchor="end">$65</text>
-<rect x="748" y="824" width="424" height="70" rx="10" fill="#3b4048" stroke="#f2b134" stroke-width="4"/>
+<rect x="748" y="824" width="424" height="70" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
 <text x="772" y="868.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Set price</text>
 <text x="960.0" y="924" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="middle">Applies to the next knock</text>
 <line x1="708" y1="952" x2="1212" y2="952" stroke="#2a2e35" stroke-width="2"/>
