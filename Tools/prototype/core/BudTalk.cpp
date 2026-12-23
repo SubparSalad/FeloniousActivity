@@ -216,24 +216,26 @@ namespace Proto
 	// ---- What customers say about it
 
 	// Each regular says a thing about a harvest once. What they said is kept for its last line.
-	void FGame::Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention)
+	bool FGame::Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention)
 	{
 		const std::string Said = Speaker + " " + Situation;
-		if (std::find(Tray.Heard.begin(), Tray.Heard.end(), Said) == Tray.Heard.end())
+		if (std::find(Tray.Heard.begin(), Tray.Heard.end(), Said) != Tray.Heard.end())
 		{
-			Tray.Heard.push_back(Said);
-			Say(Speaker, Situation, Mention);
+			return false;
 		}
+		Tray.Heard.push_back(Said);
+		Say(Speaker, Situation, Mention);
+		return true;
 	}
 
 	// At the door they can look and smell: leaf, loose or burnt buds, or nothing to fault.
-	void FGame::RemarkAtDoor(const std::string& Speaker, const FMention& Mention)
+	bool FGame::RemarkAtDoor(const std::string& Speaker, const FMention& Mention)
 	{
 		const FShelfBag* Bag = FindBag(R.OfferedBag);
 		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
 		if (!TellsBuds() || Tray == nullptr || Tray->bStash)
 		{
-			return;
+			return false;
 		}
 		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
 		const bool bGrow = IsNamed(Story, EBudCause::Grow);
@@ -244,17 +246,15 @@ namespace Proto
 			const DaySim::FBudPrice Price = DaySim::PriceBud(Story, Setup(), *W.PlantRules, Mention.Package);
 			if (NothingToFault(Story, { EBudCause::Grow, EBudCause::Trim }) && Price.Worth >= Price.Usual)
 			{
-				Remark(Speaker, *Tray, "BudGood", Mention);
+				return Remark(Speaker, *Tray, "BudGood", Mention);
 			}
+			return false;
 		}
-		else if (bTrim && (!bGrow || Story.Lost(EBudCause::Trim) >= Story.Lost(EBudCause::Grow)))
+		if (bTrim && (!bGrow || Story.Lost(EBudCause::Trim) >= Story.Lost(EBudCause::Grow)))
 		{
-			Remark(Speaker, *Tray, "BudLeafy", Mention);
+			return Remark(Speaker, *Tray, "BudLeafy", Mention);
 		}
-		else
-		{
-			Remark(Speaker, *Tray, std::string("Bud") + GrowWord(Story.Trouble), Mention);
-		}
+		return Remark(Speaker, *Tray, std::string("Bud") + GrowWord(Story.Trouble), Mention);
 	}
 
 	// A while later they have tried it: cut at the wrong hour, or nothing wrong at all.

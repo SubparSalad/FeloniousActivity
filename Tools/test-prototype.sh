@@ -157,6 +157,9 @@ echo "The sticker book:"
 "$NODE" "$BUILD/stickers.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+"$NODE" "$BUILD/personal.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 echo "Tapping and holding Add at the scale:"
 "$NODE" "$BUILD/repeat.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 

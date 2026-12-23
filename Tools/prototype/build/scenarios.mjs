@@ -343,7 +343,8 @@ const scenarios = {
   },
 
   'Nobody asks for a loyal customer discount on their first visit'() {
-    for (let seed = 1; seed <= 8; seed += 1) {
+    let joinedIn = 0; // with several haggle lines, the one that waited comes up on some second visits
+    for (let seed = 1; seed <= 24; seed += 1) {
       let order = firstOrder(seed);
       const who = order.customer;
       let visits = 0;
@@ -361,7 +362,7 @@ const scenarios = {
               const haggle = cues('Say').map((cue) => cue.line.row).find((row) => row.includes('_Haggle'));
               check(haggle, `seed ${seed}: no haggle on visit ${visits}`);
               if (visits === 1) check(haggle !== 'Lenny_Haggle_02', `seed ${seed}: ${haggle} on a first visit`);
-              else if (who === 'Lenny') same(haggle, 'Lenny_Haggle_02', `seed ${seed}: the line that waited for a second visit`);
+              else if (haggle === 'Lenny_Haggle_02') joinedIn += 1;
             }
             send('door close'); // the bag stays on the table for next time
           }
@@ -371,6 +372,7 @@ const scenarios = {
       }
       same(visits, 2, `seed ${seed}: visits from ${who}`);
     }
+    check(joinedIn > 0, 'the line that waits for a second visit never came');
   },
 
   'A day that lost a customer is never one where nothing went wrong'() {

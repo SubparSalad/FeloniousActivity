@@ -24,6 +24,7 @@
 #include "Playtest/SessionLog.h"
 #include "Saving/SaveSections.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <initializer_list>
 #include <map>
@@ -208,6 +209,10 @@ namespace Proto
 		CraftSim::FRandom Story;                   // which of a character's lines comes next
 		std::map<std::string, std::string> LastRow; // by speaker and situation, so a line doesn't repeat at once
 
+		// What the regulars have told about themselves (docs/story/characters.md, "How you find things out")
+		std::vector<std::string> Told; // DT_Barks rows, as they were said: none is said twice
+		int ToldDay = 0;               // the game day of the last one: one a day, over everybody
+
 		// The door
 		bool bDoorOpen = false;
 		int Caller = 0;                     // the order at the front of the hallway, or 0
@@ -333,6 +338,14 @@ namespace Proto
 			return DaySim::NameOnSale(R.ProductName, W.StrainDisplayName, W.StashName, bHarvested);
 		}
 
+		// ---- What people tell you
+		// After a sale: perhaps one more line at the door, about the person who bought the bag.
+		bool OpenUp(const std::string& Speaker, const FMention& Mention); // whether anything was said
+		// The line they would say now: a PersonalRare_ whose moment it is and whose steps above are told, or their next step. Null when all is said.
+		const FBarkRow* NextPersonal(const std::string& Speaker);
+		bool IsTheMoment(const std::string& When); // what follows PersonalRare_
+		bool WasTold(const std::string& Row) const { return std::find(R.Told.begin(), R.Told.end(), Row) != R.Told.end(); }
+
 		// ---- BudTalk.cpp
 		bool TellsBuds() const { return Setup().Rules.bPriceFollowsScore; } // in older rules a bud's story moves no price, so none is told
 		const FTray* TrayOf(const FShelfBag& Bag) const;
@@ -340,8 +353,8 @@ namespace Proto
 		bool IsNamed(const DaySim::FBudStory& Story, DaySim::EBudCause Cause) const; // it cost enough to be worth a word
 		bool NothingToFault(const DaySim::FBudStory& Story, std::initializer_list<DaySim::EBudCause> Causes) const;
 		std::string BudJson(const FTray& Tray, int Package, bool bLines) const;
-		void Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
-		void RemarkAtDoor(const std::string& Speaker, const FMention& Mention);
+		bool Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
+		bool RemarkAtDoor(const std::string& Speaker, const FMention& Mention); // whether anything was said
 		void RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag);
 		void BudSold(float Grams, FCents Price);
 		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);

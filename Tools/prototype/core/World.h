@@ -42,6 +42,11 @@ namespace Proto
 	// Every preset a save of this game may name: the ones new runs have ever played by.
 	inline constexpr const char* Presets[] = { "VersionOne", "GrowersCut", "Phone" };
 
+	// DT_Barks' situations for what people tell about themselves, never picked at random: the steps,
+	// and the lines that wait for a moment, which the situation names after this start.
+	inline constexpr const char* PersonalSituation = "Personal";
+	inline constexpr const char* RareSituation = "PersonalRare_";
+
 	// One row of DT_Barks: a line somebody says when something comes up.
 	struct FBarkRow
 	{

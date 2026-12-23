@@ -81,7 +81,7 @@ struct FELONIOUSSIM_API FStoryCharacterRow : public FTableRowBase
 	FString Voice;
 };
 
-/** One row of DT_Barks: one line somebody can say in a situation. The game picks at random among the rows with the same Speaker, Situation and Channel. */
+/** One row of DT_Barks: one line somebody can say in a situation. The game picks at random among the rows with the same Speaker, Situation and Channel, except Personal and PersonalRare_ ones, which are said once each. */
 USTRUCT(BlueprintType)
 struct FELONIOUSSIM_API FBarkRow : public FTableRowBase
 {
