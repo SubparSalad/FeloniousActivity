@@ -333,6 +333,13 @@ namespace EconomySim
 				}
 				Order.TextMinute = RandomBetween(Economy.RandomState, Ready, TextsEnd);
 				Order.VisitMinute = PickVisitMinute(Economy, Setup, Day, Order.TextMinute);
+				// The run's very first customer can knock soon after their text, so a new player sells something
+				// in the first sitting. The evening hour above is still picked, so every other roll stays the same.
+				if (Rules.FirstVisitHoursAfterText > 0 && Order.Id == 1)
+				{
+					const FMinute Soon = Order.TextMinute + Rules.FirstVisitHoursAfterText * MinutesPerHour;
+					Order.VisitMinute = Soon - Soon % (MinutesPerHour / 4); // on a quarter hour, as a clock is read
+				}
 				Economy.Orders.push_back(Order);
 			}
 		}
@@ -601,6 +608,12 @@ namespace EconomySim
 		if (Rules.DoorWaitMinutes <= 0)
 		{
 			Problems.push_back("DoorWaitMinutes must be above 0, or customers leave before you can open the door");
+		}
+		const int LatestTextHour = Rules.FirstTextBeforeHour != 0 ? Rules.FirstTextBeforeHour : Rules.VisitFirstHour;
+		if (Rules.FirstVisitHoursAfterText < 0
+			|| (Rules.FirstVisitHoursAfterText > 0 && LatestTextHour + Rules.FirstVisitHoursAfterText > Rules.NightStartHour))
+		{
+			Problems.push_back("FirstVisitHoursAfterText must be 0 (off), or small enough that the first visit is before NightStartHour");
 		}
 		if (Rules.StartingCash < 0)
 		{

@@ -358,7 +358,7 @@ namespace Proto
 	{
 		const EconomySim::FRules& Rules = Setup().Rules;
 		FJson Json;
-		Json.Object().Str("build", BuildName).Str("gameRules", GameRulesRow).Int("msPerGameMinute", W.MsPerGameMinute);
+		Json.Object().Str("build", BuildName).Str("gameRules", W.GameRulesRow).Int("msPerGameMinute", W.MsPerGameMinute);
 		Json.Int("wakeUpHour", Rules.WakeUpHour).Int("nightStartHour", Rules.NightStartHour).Int("visitFirstHour", Rules.VisitFirstHour).Int("startWeekday", static_cast<int>(Rules.StartDayOfWeek));
 		Json.Object("tuning");
 		for (const FTuningRow& Row : W.Tuning)

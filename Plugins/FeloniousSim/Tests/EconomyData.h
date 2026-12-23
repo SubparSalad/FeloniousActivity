@@ -174,6 +174,7 @@ namespace SimTest
 			Out.FirstTextBeforeHour = Rules.WholeOr(Row, "FirstTextBeforeHour", 0);
 			Out.VisitFirstHour = Rules.Whole(Row, "VisitFirstHour");
 			Out.DoorWaitMinutes = Rules.Whole(Row, "DoorWaitMinutes");
+			Out.FirstVisitHoursAfterText = Rules.WholeOr(Row, "FirstVisitHoursAfterText", 0);
 		}
 		if (!bFoundPreset)
 		{

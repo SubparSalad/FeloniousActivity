@@ -202,12 +202,29 @@ namespace Proto
 		}
 	}
 
+	// ---- Which preset a save was played by
+
+	std::string RowOfSave(const std::string& Text)
+	{
+		FBytes Bytes;
+		SaveSim::FSections Saved;
+		std::uint64_t Sequence = 0;
+		if (Text.empty() || !FromText(Text, Bytes) || SaveSim::DecodeSnapshot(Bytes, Saved, Sequence) != SaveSim::EDecode::Ok)
+		{
+			return "";
+		}
+		const auto Found = Saved.find({ SaveSim::Section::RunInfo, "" });
+		SaveSim::FRunInfoSave Info;
+		std::string Problem;
+		return Found != Saved.end() && SaveSim::ReadRunInfo(Found->second, Info, Problem) ? Info.GameRulesRow : "";
+	}
+
 	// ---- Writing
 
 	SaveSim::FSections FGame::Sections() const
 	{
 		SaveSim::FSections Out;
-		Out[{ SaveSim::Section::RunInfo, "" }] = SaveSim::WriteRunInfo({ GameRulesRow, BuildName });
+		Out[{ SaveSim::Section::RunInfo, "" }] = SaveSim::WriteRunInfo({ W.GameRulesRow, BuildName });
 
 		SaveSim::FClockSave Clock;
 		Clock.GameMinutes = Now();
@@ -363,7 +380,7 @@ namespace Proto
 		{
 			Bag.Number = ++R.BagsNumbered;
 		}
-		Log(SessionSim::Started(BuildName, GameRulesRow, R.Tester), Now(), 0);
+		Log(SessionSim::Started(BuildName, W.GameRulesRow, R.Tester), Now(), 0);
 		for (const auto& [Id, Section] : Sections())
 		{
 			if (BelongsInLog(Id.Type))

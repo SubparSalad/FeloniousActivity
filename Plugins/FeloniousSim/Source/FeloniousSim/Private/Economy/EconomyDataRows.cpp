@@ -112,6 +112,7 @@ namespace EconomyRows
 		OutRules.FirstTextBeforeHour = Rules.FirstTextBeforeHour;
 		OutRules.VisitFirstHour = Rules.VisitFirstHour;
 		OutRules.DoorWaitMinutes = Rules.DoorWaitMinutes;
+		OutRules.FirstVisitHoursAfterText = Rules.FirstVisitHoursAfterText;
 
 		// Bills always follow the preset; the other rows can be tried at a later version.
 		const int32 RowsVersion = PlayAsVersion > 0 ? PlayAsVersion : Rules.DemoVersion;

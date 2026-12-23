@@ -31,7 +31,7 @@ namespace Proto
 	using EconomySim::FCents;
 	using EconomySim::FMinute;
 
-	inline constexpr const char* GameRulesRow = "VersionOne";
+	inline constexpr const char* DefaultGameRulesRow = "VersionOne"; // the row of DT_GameRules a run plays by, unless asked otherwise
 
 	// One row of DT_Barks: a line somebody says when something comes up.
 	struct FBarkRow
@@ -81,6 +81,7 @@ namespace Proto
 		std::string StrainRow;
 		std::string StrainDisplayName;
 		std::string PlantRulesRow;
+		std::string GameRulesRow; // the preset in DT_GameRules this run plays by
 		const PlantSim::FStrain* Strain = nullptr;
 		const PlantSim::FRules* PlantRules = nullptr;
 		CraftSim::FRules CraftRules;
@@ -196,15 +197,16 @@ namespace Proto
 	}
 
 	// Root is the folder that holds Data/ and Tools/.
-	inline FWorld LoadWorld(const std::string& Root)
+	inline FWorld LoadWorld(const std::string& Root, const std::string& Preset = DefaultGameRulesRow)
 	{
 		using namespace WorldDetail;
 		FWorld W;
+		W.GameRulesRow = Preset;
 		const std::string Data = Root + "/Data";
 		W.Plants = SimTest::LoadPlantData(Data + "/Growing");
-		W.Selling = SimTest::LoadEconomyData(Data, GameRulesRow);
+		W.Selling = SimTest::LoadEconomyData(Data, W.GameRulesRow);
 		W.Crafts = SimTest::LoadCraftData(Data);
-		W.Hall = SimTest::LoadHallwayData(Data, GameRulesRow);
+		W.Hall = SimTest::LoadHallwayData(Data, W.GameRulesRow);
 		for (const std::vector<std::string>* List : { &W.Plants.Problems, &W.Selling.Problems, &W.Crafts.Problems, &W.Hall.Problems })
 		{
 			W.Problems.insert(W.Problems.end(), List->begin(), List->end());
@@ -215,7 +217,7 @@ namespace Proto
 		}
 		W.DemoVersion = W.Selling.DemoVersion;
 
-		const auto Rule = [&W](const char* Name) { return SimTest::FCraftData::Text(W.Crafts.GameRules, GameRulesRow, Name); };
+		const auto Rule = [&W](const char* Name) { return SimTest::FCraftData::Text(W.Crafts.GameRules, W.GameRulesRow, Name); };
 		const auto Gear = [&W](const char* Row, const char* Name) { return SimTest::FCraftData::Number(W.Crafts.Equipment, Row, Name); };
 		W.StrainRow = Rule("StarterStrain");
 		W.PlantRulesRow = Rule("PlantRules");

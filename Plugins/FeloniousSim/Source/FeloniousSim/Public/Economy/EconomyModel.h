@@ -90,6 +90,7 @@ namespace EconomySim
 		int VisitFirstHour = 0;                     // ...until this one, when the knocks begin (until NightStartHour)
 		int FirstTextBeforeHour = 0;                // a regular's very first text comes before this hour (0: any time in that window)
 		int DoorWaitMinutes = 0;                    // how long a customer waits at the door before giving up
+		int FirstVisitHoursAfterText = 0;           // the run's very first visit comes this long after its text (0: like every other)
 	};
 
 	// One row of DT_PackageSizes: a bag size customers order.

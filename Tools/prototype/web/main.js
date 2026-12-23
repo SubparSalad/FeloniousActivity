@@ -351,7 +351,8 @@ const game = {
   quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
-  newRun(numbers) { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
+  // Its pace is the setting's, as it stands now, and stays the run's from then on.
+  newRun(numbers) { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, phone: settings.get('PhonePace') })); },
   resume() { start(() => core.resume()); },
   paste(text) { start(() => core.importSave(text)); },
   lastRun: () => store.read(LAST_RUN),

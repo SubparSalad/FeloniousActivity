@@ -20,8 +20,9 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | --- | --- |
 | `rules` | The numbers and lines that never change during a run: see [Rules](#rules). |
 | `tables` | Reads every table again, for a page that has [changed some of their numbers](#the-sandboxs-numbers). The game that was on is over. Answers like `rules`. |
+| `tables <row>` | The same, and from then on the game plays by this row of `DT_GameRules`: `VersionOne`, the PC demo's pace, or `Phone`, [a phone's pace](../../docs/mobile-game.md#the-phones-pace). Before the first of these it is `VersionOne`. A row the tables don't have answers with `problems`. |
 | `new <seed> <tester>` | Starts day 1 and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. Answers with a [reply](#the-reply). |
-| `resume <save>` | Continues from a save made by `save`, and starts a new sitting's log. A reply. |
+| `resume <save>` | Continues from a save made by `save`, and starts a new sitting's log. A reply. A save plays on by the row of `DT_GameRules` it was made with, whatever row was loaded, so ask for `rules` again afterwards. A save that doesn't open leaves the game that was on as it was. |
 | `tick <ms>` | Real milliseconds since the last tick. A reply. |
 | `view` | The whole [view](#the-view), changing nothing. |
 | `save` | `{"save":"..."}`: the game as it is right now, as one word of plain text, or `""` before `new`. |

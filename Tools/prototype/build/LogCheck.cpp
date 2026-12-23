@@ -72,7 +72,7 @@ namespace
 		return Name == "Clock" || Name == "Supplies" || Name == "Orders" || Name.rfind("Scale:", 0) == 0;
 	}
 
-	bool Check(const std::string& Sitting, const SessionReplay::FTables& Tables)
+	bool Check(const std::string& Sitting, const char* Root)
 	{
 		std::string Text;
 		std::ifstream State(Sitting + ".state");
@@ -81,7 +81,19 @@ namespace
 			std::printf("  %s: can't read its log and state\n", Sitting.c_str());
 			return false;
 		}
-		const SessionReplay::FReplay Replay = SessionReplay::Play(SessionSim::ParseLog(Text), Tables);
+		const SessionSim::FLog Log = SessionSim::ParseLog(Text);
+		std::string Row = "VersionOne"; // the DT_GameRules row the log was played by, as its first line says
+		if (!Log.Lines.empty())
+		{
+			Log.Lines[0].GetText("rules", Row);
+		}
+		const SessionReplay::FTables Tables = SessionReplay::LoadTables(Root, Row);
+		if (!Tables.Problems.empty())
+		{
+			std::printf("  %s: the data tables don't load: %s\n", Sitting.c_str(), Tables.Problems.front().c_str());
+			return false;
+		}
+		const SessionReplay::FReplay Replay = SessionReplay::Play(Log, Tables);
 		std::vector<std::string> Wrong = Replay.Problems;
 		Wrong.insert(Wrong.end(), Replay.Differences.begin(), Replay.Differences.end());
 		if (!Replay.bPlayed)
@@ -139,15 +151,10 @@ namespace
 int main(int ArgCount, char** Args)
 {
 	const char* Root = std::getenv("SIM_REPO_ROOT");
-	const SessionReplay::FTables Tables = SessionReplay::LoadTables(Root != nullptr ? Root : ".", "VersionOne");
-	for (const std::string& Problem : Tables.Problems)
+	int Failed = ArgCount > 1 ? 0 : 1;
+	for (int Index = 1; Index < ArgCount; ++Index)
 	{
-		std::printf("The data tables don't load: %s\n", Problem.c_str());
-	}
-	int Failed = Tables.Problems.empty() && ArgCount > 1 ? 0 : 1;
-	for (int Index = 1; Index < ArgCount && Tables.Problems.empty(); ++Index)
-	{
-		Failed += Check(Args[Index], Tables) ? 0 : 1;
+		Failed += Check(Args[Index], Root != nullptr ? Root : ".") ? 0 : 1;
 	}
 	return Failed == 0 ? 0 : 1;
 }

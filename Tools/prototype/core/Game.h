@@ -220,10 +220,21 @@ namespace Proto
 		bool bQuietNudged = false;
 	};
 
+	// The row of DT_GameRules a save was made by, or "" if the text isn't a save. It is read before the
+	// game is, so the tables can be loaded for the preset the run was played on.
+	std::string RowOfSave(const std::string& Text);
+
 	class FGame
 	{
 	public:
 		explicit FGame(const FWorld& InWorld);
+
+		// Whether this save opens, by this game's tables. It is used up in finding out: give the game away or resume again.
+		bool Opens(const std::string& Text)
+		{
+			std::string Ignored;
+			return Resume(Text, Ignored);
+		}
 
 		// One line of text in, one line of JSON out.
 		std::string Call(const std::string& Line);

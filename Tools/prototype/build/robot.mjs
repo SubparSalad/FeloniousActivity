@@ -41,6 +41,10 @@ const WEEKS = [
   // Every slider of the page at its one end, then at its other.
   { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0 },
   { style: 'Casual', seed: 7, days: 9, reopen: [4], slidersAt: -1 },
+  // The browser game's pace, the Phone row of DT_GameRules (docs/mobile-game.md, step 6). A Casual
+  // week leaves a knock, so somebody waits that row's time at the door. Each time it is opened again
+  // the game's own row is loaded first, as on a fresh page, and the save has to bring its own back.
+  { style: 'Casual', seed: 8, days: 9, reopen: [2, 5], pace: 'Phone' },
 ];
 const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
@@ -120,6 +124,7 @@ export class Robot {
   }
 
   play() {
+    if (this.week.pace) this.ask(`tables ${this.week.pace}`); // answers as 'rules' does, and is what rules() keeps
     this.ask('rules');
     if (this.style.clumsy) this.mash(); // before the game has started
     this.send(`new ${this.week.seed} ${this.week.style}`);
@@ -151,7 +156,10 @@ export class Robot {
     const next = this.view.clock.day;
     if (this.week.reopen.includes(next)) {
       this.endSitting();
-      this.send(`resume ${this.ask('save').save}`);
+      const { save } = this.ask('save');
+      if (this.week.pace) this.ask('tables VersionOne'); // the save was taken first: this ends the game that was on
+      this.send(`resume ${save}`);
+      if (this.week.pace && this.ask('rules').gameRules !== this.week.pace) throw new Error(`opened again, the week isn't on ${this.week.pace} any more`);
     } else if (next > this.week.days) {
       this.endSitting();
     }
@@ -308,7 +316,7 @@ if (started !== realpathSync(fileURLToPath(import.meta.url))) {
     const changes = 'slidersAt' in week ? Object.fromEntries(sliders.map(({ name, stops }) => [name, stops.at(week.slidersAt)])) : null;
     const robot = new Robot(await open(built, 'sim.mjs', changes), week);
     robot.play();
-    const name = join(out, `${week.style}-${week.seed}`);
+    const name = join(out, [week.style, week.seed, week.pace].filter(Boolean).join('-'));
     writeFileSync(`${name}.lines`, `${robot.lines.join('\n')}\n`);
     writeFileSync(`${name}.wasm`, `${robot.answers.join('\n')}\n`);
     if (changes) writeFileSync(`${name}.numbers`, `${words(changes)}\n`);
@@ -318,7 +326,7 @@ if (started !== realpathSync(fileURLToPath(import.meta.url))) {
       if (changes) writeFileSync(`${name}-sitting${index + 1}.numbers`, `${words(changes)}\n`);
     });
     const { count, view } = robot;
-    summary.push(`  ${week.style}: ${robot.lines.length} lines, to day ${view.clock.day}${view.phase === 'evicted' ? ' (evicted)' : ''}, `
+    summary.push(`  ${week.style}${week.pace ? ` on ${week.pace}` : ''}: ${robot.lines.length} lines, to day ${view.clock.day}${view.phase === 'evicted' ? ' (evicted)' : ''}, `
       + `${count.harvests} harvests, ${count.sales} sales, $${(view.jar.cents / 100).toFixed(2)} left, ${count.refused} lines refused${changes ? `, with ${words(changes)}` : ''}`);
   }
   console.log(summary.join('\n'));
