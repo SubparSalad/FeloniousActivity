@@ -49,6 +49,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | Trimming is a short hold-and-click action, still to be designed | A timing game made for this page. The simulation turns your clean cuts into quality, but the timing is a guess |
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player |
+| The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
 | The project's sound files | Simple tones and noises made by the page |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
@@ -73,6 +74,7 @@ A few numbers have no column in the game's tables yet, such as how fast the can 
 3. **The moments a normal week skips go as the design says:** staying up until 2, losing the flat, a dead plant, light and heavy bags, a customer nobody answered, two at the door at once, and saves opened halfway through a sale.
 4. **A new page keeps your run.** [Games saved by earlier pages](build/old-saves/README.md) open in this one and play on.
 5. **The page's playtest report and the PC's are the same text,** and so are the steps that [the page that walks through a run](../../docs/playtest/step-through.md) shows. That page's words are checked on every run the robot played.
-6. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
+6. **The goal strip says the right thing** at each step of a first day, and after that day never says anything about water, light or when to cut.
+7. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
 
 What no test can say is whether it's fun. That part is yours.
