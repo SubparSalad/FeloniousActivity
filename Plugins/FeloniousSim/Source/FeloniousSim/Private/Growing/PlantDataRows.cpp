@@ -61,6 +61,7 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.FeedComfortMax = FeedComfortMax;
 	Out.FeedBurnMax = FeedBurnMax;
 	Out.FeedUseMultiplier = FeedUseMultiplier;
+	Out.FeedPerCapful = FeedPerCapful;
 	Out.VegLightHours = VegLightHours;
 	Out.FlowerLightHours = FlowerLightHours;
 	Out.FlowerTriggerLightHours = FlowerTriggerLightHours;
@@ -79,6 +80,11 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.PotencyScorePerPercent = PotencyScorePerPercent;
 	Out.EarlyHarvestPotency = EarlyHarvestPotency;
 	Out.OverripePotencyLossPerDay = OverripePotencyLossPerDay;
+	Out.AmberPotencyLoss = AmberPotencyLoss;
+	Out.RipeBudGrowthLoss = RipeBudGrowthLoss;
+	Out.RipeningSpreadGameHours = RipeningSpreadGameHours;
+	Out.HairsTurnRipeness = HairsTurnRipeness;
+	Out.HairsBrownRipeness = HairsBrownRipeness;
 	Out.PotencyStressPenalty = PotencyStressPenalty;
 	Out.PotencyLowLightPenalty = PotencyLowLightPenalty;
 	Out.AromaCareWeight = AromaCareWeight;
@@ -137,6 +143,7 @@ FPlantLook FPlantLook::FromModel(const PlantSim::FLook& Look)
 	Out.ClearShare = Look.ClearShare;
 	Out.CloudyShare = Look.CloudyShare;
 	Out.AmberShare = Look.AmberShare;
+	Out.BrownHairShare = Look.BrownHairShare;
 	return Out;
 }
 

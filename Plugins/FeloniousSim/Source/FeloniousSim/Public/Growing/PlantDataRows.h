@@ -200,6 +200,10 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Food")
 	float FeedUseMultiplier = 0.f;
 
+	/** Soil food one capful of plant food adds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Food")
+	float FeedPerCapful = 0.f;
+
 	/** Lit hours a day that count as a full day before flowering. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float VegLightHours = 0.f;
@@ -271,6 +275,26 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	/** Share of potency lost per day past the ripe window. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
 	float OverripePotencyLossPerDay = 0.f;
+
+	/** Share of potency gone if every resin head were amber. 0 keeps strength flat through the window. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float AmberPotencyLoss = 0.f;
+
+	/** Share of the bud growth rate lost once ripe, so weight only creeps on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float RipeBudGrowthLoss = 0.f;
+
+	/** The most in-game hours a seed ripens early or late. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float RipeningSpreadGameHours = 0.f;
+
+	/** Ripeness (1 is ripe) where the white hairs start to brown. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float HairsTurnRipeness = 0.f;
+
+	/** Ripeness where they have all browned. 0 shows no browning. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float HairsBrownRipeness = 0.f;
 
 	/** Potency share lost at full stress through flowering. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
@@ -504,6 +528,10 @@ struct FELONIOUSSIM_API FPlantLook
 
 	UPROPERTY(BlueprintReadOnly, Category = "Plant|Trichomes")
 	float AmberShare = 0.f;
+
+	/** 0 to 1: hairs turned from white to orange-brown. They turn before the resin does. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant|Trichomes")
+	float BrownHairShare = 0.f;
 
 	static FPlantLook FromModel(const PlantSim::FLook& Look);
 };

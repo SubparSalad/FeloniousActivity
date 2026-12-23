@@ -233,20 +233,34 @@ namespace PlantSim
 		}
 
 		// Share of the strain's potency kept, by when the plant is cut.
+		// The ripe window as a share of flowering, the unit ripeness counts in.
+		float RipeWindow(const FStrain& Strain)
+		{
+			return Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
+		}
+
+		// Share of the resin heads gone amber at this ripeness, 1 or more: half by the end of
+		// the window. The loupe shows this and the potency falls by it, so it can't mislead.
+		float AmberShareAt(float Ripe, float Window)
+		{
+			return Window > 0.f ? Clamp01(0.5f * (Ripe - 1.f) / Window) : 1.f;
+		}
+
 		float RipenessPotencyShare(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
 		{
-			const float Progress = Plant.FlowerProgress;
-			const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
-			if (Progress < 1.f)
+			const float Ripe = Ripeness(Plant, Strain, Rules);
+			const float Window = RipeWindow(Strain);
+			if (Ripe < 1.f)
 			{
-				return Mix(Rules.EarlyHarvestPotency, 1.f, Clamp01(Progress));
+				return Mix(Rules.EarlyHarvestPotency, 1.f, Clamp01(Ripe));
 			}
-			if (Progress <= 1.f + Window)
+			float Share = 1.f;
+			if (Ripe > 1.f + Window)
 			{
-				return 1.f;
+				const float DaysPastWindow = (Ripe - 1.f - Window) * Strain.FloweringDays;
+				Share = Clamp01(1.f - Rules.OverripePotencyLossPerDay * DaysPastWindow);
 			}
-			const float DaysPastWindow = (Progress - 1.f - Window) * Strain.FloweringDays;
-			return Clamp01(1.f - Rules.OverripePotencyLossPerDay * DaysPastWindow);
+			return Clamp01(Share - Rules.AmberPotencyLoss * AmberShareAt(Ripe, Window));
 		}
 
 		// One step of biological time: stages, frame and buds.
@@ -277,7 +291,8 @@ namespace PlantSim
 				const float FloweringHours = Strain.FloweringDays * Day;
 				if (FloweringHours > 0.f)
 				{
-					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Plant.Frame * BudCare * Hours / FloweringHours;
+					const float Creep = Stage == EStage::Ripe ? 1.f - Clamp01(Rules.RipeBudGrowthLoss) : 1.f;
+					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Plant.Frame * BudCare * Creep * Hours / FloweringHours;
 				}
 				Plant.FlowerStatHours += Hours;
 				Plant.FlowerCareSum += BudCare * Hours;
@@ -325,7 +340,7 @@ namespace PlantSim
 				}
 				break;
 			case EStage::Flowering:
-				if (Plant.FlowerProgress >= 1.f)
+				if (Ripeness(Plant, Strain, Rules) >= 1.f)
 				{
 					ChangeStage(Plant, EStage::Ripe);
 					Events |= Event::StageChanged;
@@ -333,8 +348,7 @@ namespace PlantSim
 				break;
 			case EStage::Ripe:
 			{
-				const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
-				if (Plant.FlowerProgress >= 1.f + Window)
+				if (Ripeness(Plant, Strain, Rules) >= 1.f + RipeWindow(Strain))
 				{
 					ChangeStage(Plant, EStage::Overripe);
 					Events |= Event::StageChanged;
@@ -425,6 +439,27 @@ namespace PlantSim
 		return Plant;
 	}
 
+	void RollRipening(FPlant& Plant, const FRules& Rules, float Roll)
+	{
+		if (!(Rules.RipeningSpreadGameHours > 0.f))
+		{
+			return;
+		}
+		Plant.RipenShift = IsReal(Roll) ? 2.f * Clamp01(Roll) - 1.f : 0.f;
+	}
+
+	float Ripeness(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+	{
+		if (Plant.RipenShift == 0.f || !(Strain.FloweringDays > 0.f))
+		{
+			return Plant.FlowerProgress;
+		}
+		// A save may hold any number; a seed is at most the whole spread early or late.
+		const float Shift = IsReal(Plant.RipenShift) ? Larger(-1.f, Smaller(Plant.RipenShift, 1.f)) : 0.f;
+		const float Hours = Shift * Rules.RipeningSpreadGameHours;
+		return Plant.FlowerProgress - Hours * Rules.BiologySpeed / (Strain.FloweringDays * static_cast<float>(HoursPerDay));
+	}
+
 	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& InLight,
 		const FSurroundings& Surroundings)
 	{
@@ -474,7 +509,7 @@ namespace PlantSim
 		const float FrameCare = Smaller(Smaller(Smaller(WaterOk, FoodOk), Starving), Condition) * Plant.Health;
 		const float BudCare = Daily * Smaller(Smaller(WaterOk, FoodOk), Condition) * Plant.Health;
 
-		Plant.Feed = AtLeast(Plant.Feed - Strain.FeedUsePerGameDay * Rules.FeedUseMultiplier * Plant.Frame * BudCare / Day, 0.f);
+		Plant.Feed = Smaller(AtLeast(Plant.Feed - Strain.FeedUsePerGameDay * Rules.FeedUseMultiplier * Plant.Frame * BudCare / Day, 0.f), MostSoilFood);
 
 		const float Worst = Smaller(Smaller(Smaller(WaterOk, FoodOk), Smaller(Starving, 1.f - LampBurn)), Condition);
 		const float Shrug = 1.f - Clamp01(Strain.Hardiness / 100.f);
@@ -571,7 +606,15 @@ namespace PlantSim
 		{
 			return;
 		}
-		Plant.Feed += AtLeast(Amount, 0.f);
+		Plant.Feed = Smaller(Plant.Feed + AtLeast(Amount, 0.f), MostSoilFood);
+	}
+
+	void FeedCapfuls(FPlant& Plant, const FRules& Rules, float Capfuls)
+	{
+		if (IsReal(Capfuls))
+		{
+			Feed(Plant, Rules.FeedPerCapful * AtLeast(Capfuls, 0.f));
+		}
 	}
 
 	float BrokenNightGain(const FStrain& Strain, const FRules& Rules)
@@ -870,7 +913,13 @@ namespace PlantSim
 		// amber, half amber by the end of the ripe window. This is only what the player sees.
 		if (IsFloweringStage(Plant.Stage) || (Plant.Stage == EStage::Dead && Plant.FlowerProgress > 0.f))
 		{
-			const float Progress = Plant.FlowerProgress;
+			const float Progress = Ripeness(Plant, Strain, Rules);
+			if (Rules.HairsBrownRipeness > 0.f)
+			{
+				const float Span = Rules.HairsBrownRipeness - Rules.HairsTurnRipeness;
+				Look.BrownHairShare = Span > 0.f ? Clamp01((Progress - Rules.HairsTurnRipeness) / Span)
+					: Progress >= Rules.HairsBrownRipeness ? 1.f : 0.f;
+			}
 			if (Progress < 1.f)
 			{
 				Look.CloudyShare = Clamp01(Progress);
@@ -879,8 +928,7 @@ namespace PlantSim
 			}
 			else
 			{
-				const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
-				Look.AmberShare = Window > 0.f ? Clamp01(0.5f * (Progress - 1.f) / Window) : 1.f;
+				Look.AmberShare = AmberShareAt(Progress, RipeWindow(Strain));
 				Look.CloudyShare = 1.f - Look.AmberShare;
 				Look.ClearShare = 0.f;
 			}

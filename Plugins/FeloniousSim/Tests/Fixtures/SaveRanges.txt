@@ -626,6 +626,7 @@ day: Day.LegginessBefore = -9.99999996e+11 to 9.99999996e+11
 pot: Plant.NightHours = -1 to 23
 pot: Plant.NightTrouble = -9.99999996e+11 to 9.99999996e+11
 pot: Plant.MaleFlowersOpen = -9.99999996e+11 to 9.99999996e+11
+pot: Plant.RipenShift = -9.99999996e+11 to 9.99999996e+11
 deputy: Phase = 0 to 4
 deputy: Shift = 0 to 2000000000
 deputy: BlocksLeft = 0 to 2000000000
