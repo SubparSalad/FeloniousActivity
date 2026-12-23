@@ -316,7 +316,12 @@ namespace
 		Within(Play, Card.Safety, 0.f, 100.f, "Safety");
 		Within(Play, Card.Consistency, 0.f, 100.f, "Consistency");
 		Within(Play, Card.Overall, 0.f, 100.f, "Overall");
-		Holds(Play, Card.Grade == GradeForScore(Card.Overall, Rules), "the grade isn't the grade for the overall score", static_cast<double>(Card.Overall));
+		// Worked out here from the table's own lines, not by asking the model again.
+		const EGrade Earned = Card.Overall >= Rules.GradeExoticMin ? EGrade::Exotic
+			: Card.Overall >= Rules.GradeLoudMin ? EGrade::Loud
+			: Card.Overall >= Rules.GradeGoodMin ? EGrade::Good
+			: Card.Overall >= Rules.GradeMidsMin ? EGrade::Mids : EGrade::Shake;
+		Holds(Play, Card.Grade == Earned, "the grade isn't the grade for the overall score", static_cast<double>(Card.Overall));
 		Holds(Play, Card.WeightGrams == WeightGrams(Batch), "the card's weight isn't the batch's weight", static_cast<double>(Card.WeightGrams));
 		Holds(Play, Card.WeightGrams >= Batch.DryGrams, "a batch weighs less than its dry matter", static_cast<double>(Card.WeightGrams));
 		Holds(Play, Card.bReadyToSell == (Batch.DryGrams > 0.f && Batch.Moisture <= Rules.SellableMaxMoisture),

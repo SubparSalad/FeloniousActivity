@@ -270,9 +270,9 @@ bool UPlantGrowthComponent::CanHarvest() const
 	{
 		return false;
 	}
-	return (Look.Stage == EPlantStage::Flowering && Look.BudFill > 0.f)
-		|| Look.Stage == EPlantStage::Ripe
-		|| Look.Stage == EPlantStage::Overripe;
+	// The same rule as PlantSim::CanHarvest: even a ripe plant needs buds on it to be cut.
+	return Look.BudFill > 0.f
+		&& (Look.Stage == EPlantStage::Flowering || Look.Stage == EPlantStage::Ripe || Look.Stage == EPlantStage::Overripe);
 }
 
 void UPlantGrowthComponent::DebugSetStressAndHealth(float Stress, float Health)
