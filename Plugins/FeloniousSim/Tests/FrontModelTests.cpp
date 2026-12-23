@@ -1011,3 +1011,24 @@ SIM_TEST("fronts: answering early doesn't change what Mr. Ledbetter asks the att
 	EXPECT_TRUE(Visits > 20, "he came: " + std::to_string(Visits) + " of 40");
 	EXPECT_TRUE(Changed == 0, "answering early changed the attendant's question in " + std::to_string(Changed) + " visits");
 }
+
+SIM_TEST("fronts: the world's row goes by the clock from the start, whenever you buy and whatever you do")
+{
+	constexpr std::uint64_t RowStep = 0x9E3779B97F4A7C15ull;
+	int Moved = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FFrontRun Early(Seed, 100'000);
+		FFrontRun Late = Early;
+		EXPECT_TRUE(Early.Buy() == EResult::Done, "bought");
+		Late.GoTo(1, 8);
+		EXPECT_TRUE(Late.Buy() == EResult::Done, "bought an hour later");
+		const std::uint64_t Start = Late.Fronts.RandomState;
+		const std::int64_t From = Late.Fronts.Minute / 60;
+		Early.GoTo(30, 12);
+		Late.GoTo(30, 12);
+		Moved += Early.Shop().News == Late.Shop().News && Early.Shop().NextNews == Late.Shop().NextNews ? 0 : 1;
+		EXPECT_TRUE(Late.Fronts.RandomState == Start + static_cast<std::uint64_t>(Late.Fronts.Minute / 60 - From) * RowStep, "only the clock moves the world's row");
+	}
+	EXPECT_TRUE(Moved == 0, "buying an hour later changed the news in " + std::to_string(Moved) + " of 40 runs");
+}

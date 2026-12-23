@@ -846,7 +846,11 @@ namespace FrontSim
 		{
 			return;
 		}
-		if (!Fronts.Shops.empty())
+		if (Fronts.Shops.empty())
+		{
+			Fronts.RandomState += static_cast<std::uint64_t>(Minute / MinutesPerHour - Fronts.Minute / MinutesPerHour) * RowStep; // the row goes by the clock before you buy, too
+		}
+		else
 		{
 			for (FMinute Hour = (Fronts.Minute / MinutesPerHour + 1) * MinutesPerHour; Hour <= Minute; Hour += MinutesPerHour)
 			{

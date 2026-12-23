@@ -291,7 +291,7 @@ namespace RivalSim
 	{
 		FMinute Minute = 0;
 		std::uint64_t RandomState = 0;       // the crew's dice: a deal they break and the moves they plan
-		std::uint64_t PlayerRandomState = 0; // yours: whether a move of yours is traced, and whether somebody new picks you
+		std::uint64_t PlayerRandomState = 0; // yours: whether somebody new picks you
 		int DecidedDay = 0;               // the last day whose DecisionHour has passed
 		std::vector<FBlock> Blocks;
 		std::vector<FTie> Ties;

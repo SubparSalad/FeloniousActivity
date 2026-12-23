@@ -17,7 +17,7 @@ LoudWork,Heat,Stage2,NeighborTip,0.25,"The floorboard cracking and other loud wo
 SmokeAlarm,Heat,Stage2,None,0,"A burnt meal is nobody's evidence."
 FoilWindowHour,Heat,Stage2,NeighborTip,0.5,"Foil in a window, day after day, where the whole street can see it."
 CustomerSick,Heat,Stage2,CustomerTalks,1,"Somebody your bag made sick tells a doctor where it came from."
-LargeCashReport,Money,Stage3,LargeCashReport,3,"Per signal."
+LargeCashReport,Money,Stage3,LargeCashReport,3,"Per Size: Size is the money reported in reporting lines, so $10,001 adds about 3 and $100,000 or more in one day fills the ceiling."
 StructuringFlag,Money,Stage3,StructuringFlag,15,"Per signal."
 BigCashPurchase,Money,Stage3,BigCashPurchase,6,"Per signal; the money goes on the seizure list."
 FrontDoesntAddUp,Money,Stage3,FrontAudit,20,"Per Size: Size is the gap, so a front reporting 50% more than it could make adds 10."

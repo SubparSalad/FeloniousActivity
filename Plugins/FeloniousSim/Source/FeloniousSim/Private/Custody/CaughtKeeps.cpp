@@ -242,10 +242,12 @@ namespace CustodySim
 	namespace
 	{
 		// The places past the studio have bills and letters of their own, and so does the man who reads a shop's books.
-		void PlacesWait(const FHoldings& Has, const FData& Data, int HomeDay, bool bLong, FHeard& OutHeard)
+		void PlacesWait(const FHoldings& Has, const FData& Data, std::int64_t Minute, int HomeDay, bool bLong, FHeard& OutHeard)
 		{
 			if (Data.Rules.bEnabled && Has.Property != nullptr && Has.PropertyData != nullptr)
 			{
+				// A letter counts the days you're home, so the places have to be up to the day you're taken.
+				PropertySim::AdvanceTo(*Has.Property, *Has.PropertyData, Minute, OutHeard.Property);
 				PropertySim::LockedUp(*Has.Property, *Has.PropertyData, HomeDay, bLong, OutHeard.Property);
 			}
 			if (Data.Rules.bEnabled && Has.Fronts != nullptr && Has.FrontData != nullptr)
@@ -264,21 +266,27 @@ namespace CustodySim
 			return TakeFor(Has, Data, Carryover, Event.From, Event.To, OutHeard);
 		case EEventType::Booked:
 			BillsWait(Has, Custody, Data, CaseSim::DayOf(Event.Minute), RentBill);
-			PlacesWait(Has, Data, CaseSim::DayOf(Event.Minute), false, OutHeard);
+			PlacesWait(Has, Data, Event.Minute, CaseSim::DayOf(Event.Minute), false, OutHeard);
 			break;
 		case EEventType::WentInside:
 			WhileAway(Has, Custody, Data, Event.Index, RentBill);
-			PlacesWait(Has, Data, Event.Index, false, OutHeard);
+			PlacesWait(Has, Data, Event.Minute, Event.Index, false, OutHeard);
 			break;
 		case EEventType::CameHome:
 			HomeEarly(Has, Event.Index);
 			if (Data.Rules.bEnabled && Has.Property != nullptr && Has.PropertyData != nullptr)
 			{
+				PropertySim::AdvanceTo(*Has.Property, *Has.PropertyData, Event.Minute, OutHeard.Property);
 				PropertySim::CameHome(*Has.Property, *Has.PropertyData);
 			}
 			if (Data.Rules.bEnabled && Has.Fronts != nullptr && Has.FrontData != nullptr)
 			{
 				FrontSim::CameHome(*Has.Fronts, *Has.FrontData);
+			}
+			// Somebody who waited inside is sentenced first and sent home second, and home under a monitor still can't earn.
+			if (Custody.Phase == EPhase::ServingAtHome && (Custody.Terms.Sets >> static_cast<unsigned>(ERuleSet::HouseArrest) & 1u) != 0)
+			{
+				PlacesWait(Has, Data, Event.Minute, CaseSim::DayOf(Event.Minute) + Custody.Terms.Days, false, OutHeard);
 			}
 			break;
 		case EEventType::Sentenced:
@@ -293,7 +301,7 @@ namespace CustodySim
 				}
 				if (Kind == ESentence::HouseArrest || Kind == ESentence::Prison)
 				{
-					PlacesWait(Has, Data, LastDay, Kind == ESentence::Prison, OutHeard);
+					PlacesWait(Has, Data, Event.Minute, LastDay, Kind == ESentence::Prison, OutHeard);
 				}
 			}
 			break;

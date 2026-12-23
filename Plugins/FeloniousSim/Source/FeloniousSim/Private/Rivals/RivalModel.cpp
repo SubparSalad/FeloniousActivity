@@ -1152,9 +1152,12 @@ namespace RivalSim
 		{
 			Rivals.TheirStoryDays = std::max(Rivals.TheirStoryDays, Row.LastsDays);
 		}
+		// Settled since you last did this. The crew's row moves one step a day, so less its days it is the same all run.
+		std::uint64_t Dice = (Rivals.RandomState - static_cast<std::uint64_t>(Rivals.DecidedDay) * 0x9E3779B97F4A7C15ull)
+			^ (static_cast<std::uint64_t>(Index + 1) * 0xD1B54A32D192ED03ull + static_cast<std::uint64_t>(Rivals.YouLastDid[Index]) * 0x2545F4914F6CDD1Dull);
 		Rivals.YouLastDid[Index] = Today;
 		OutCost = std::max<FCents>(0, Row.Cost);
-		if (Row.IfTraced < EStanding::Count && Roll(Rivals.PlayerRandomState, Row.TraceChance))
+		if (Row.IfTraced < EStanding::Count && Roll(Dice, Row.TraceChance))
 		{
 			Stand(Rivals, Data, Row.IfTraced);
 			FEvent Event = EventNow(Rivals, EEvent::Traced);
@@ -1206,7 +1209,12 @@ namespace RivalSim
 
 	bool NewcomerPicksYou(FRivals& Rivals, const FData& Data, int Block)
 	{
-		if (!Data.Rules.bEnabled || !IsBlock(Data, Block) || !Rivals.bTakingNew)
+		if (!Data.Rules.bEnabled || !IsBlock(Data, Block))
+		{
+			return false;
+		}
+		const float Theirs = RandomShare(Rivals.PlayerRandomState); // one roll for everybody who comes, taken or not
+		if (!Rivals.bTakingNew)
 		{
 			return false;
 		}
@@ -1218,7 +1226,7 @@ namespace RivalSim
 		const float First = State != nullptr ? Clamp(Data.Levels[static_cast<int>(State->Level)].NewcomersFirst, 0.f, 1.f) : 0.f;
 		const FPull Pull = PullOn(Rivals, Data, Block);
 		const float Looking = Pull.All() > 0.f ? Pull.You / Pull.All() : 0.f;
-		return Roll(Rivals.PlayerRandomState, First + (1.f - First) * Looking);
+		return Theirs < First + (1.f - First) * Looking;
 	}
 
 	FBlockPage BlockPage(const FRivals& Rivals, const FData& Data, int Block)

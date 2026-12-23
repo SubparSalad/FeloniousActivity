@@ -554,6 +554,7 @@ namespace CrewSim
 				if (Worker.DaysLate == Rules.PayGraceDays + 1)
 				{
 					ChangeLoyalty(Crew, Data, Worker, ELoyalty::MissedPayday);
+					Worker.bOnPayroll = false; // a job that doesn't pay is no job
 					FEvent Event = EventFor(Crew, Worker, EEvent::MissedPayday);
 					Event.Cents = Worker.Due;
 					OutEvents.push_back(Event);
@@ -668,12 +669,13 @@ namespace CrewSim
 				}
 				else if (bPayday && Worker.Status == EStatus::Held)
 				{
-					Worker.ShiftsThisWeek = 0; // their wages wait until they're out, but the week is over for them too
-					if (Worker.Earned == 0 && Worker.bCashForWeek)
+					if (Worker.Earned == 0 && (Worker.ShiftsThisWeek > 0 || Worker.bCashForWeek))
 					{
-						Worker.bCashForDue = true; // that week was paid ahead, so its cash stays with it
+						Worker.bCashForDue = Worker.bCashForWeek; // that week was paid ahead, so how it was paid stays with it
 						Worker.bCashForWeek = false;
+						Worker.bOnPayroll = !Worker.bCashForDue;
 					}
+					Worker.ShiftsThisWeek = 0; // their wages wait until they're out, but the week is over for them too
 				}
 			}
 			for (FWorker& Worker : Crew.Workers)
@@ -1080,7 +1082,7 @@ namespace CrewSim
 			Found->bCashForWeek = Found->bCashForWeek || OutPaid > ToDue;
 			Found->bOnPayroll = false;
 		}
-		else if (Found->Due == 0)
+		else if (ToDue > 0 && Found->Due == 0)
 		{
 			Found->bOnPayroll = !Found->bCashForDue && !Found->bCashForWeek;
 		}

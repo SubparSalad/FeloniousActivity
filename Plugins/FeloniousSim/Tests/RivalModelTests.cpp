@@ -1876,3 +1876,37 @@ SIM_TEST("rivals: a save from before there were two rows of dice opens the same 
 	}
 	EXPECT_TRUE(Ends[0] == Ends[1], "saved and loaded mid-run, it ends the same as an unbroken one");
 }
+
+SIM_TEST("rivals: a newcomer and a story don't share a roll, and only the days move the crew's row")
+{
+	const FData& Data = Stage3();
+	int Changed = 0;
+	int Traced = 0;
+	for (int Game = 0; Game < 200; ++Game)
+	{
+		FRivals Rivals = Fresh(Data, SeedFor(Game));
+		Rivals.Step = EStep::Warning; // the first step at which you have a story to tell
+		FRivals Met = Rivals;
+		NewcomerPicksYou(Met, Data, 0);
+		FCents Cost = 0;
+		FEvents Events;
+		FEvents Other;
+		const std::uint64_t Luck = Rivals.PlayerRandomState;
+		MakeMove(Rivals, Data, EMove::SpreadWord, 0, Cost, Events);
+		MakeMove(Met, Data, EMove::SpreadWord, 0, Cost, Other);
+		EXPECT_TRUE(Rivals.PlayerRandomState == Luck, "a move leaves the newcomers' row alone");
+		Changed += Events.size() == Other.size() ? 0 : 1;
+		Traced += static_cast<int>(std::count_if(Events.begin(), Events.end(), [](const FEvent& Event) { return Event.Type == EEvent::Traced; }));
+	}
+	EXPECT_TRUE(Changed == 0, "a newcomer first changed whether the story was traced in " + std::to_string(Changed) + " of 200 games");
+	EXPECT_GT(Traced, 0, "some stories are traced, or this shows nothing");
+
+	FRivals Rivals = Fresh(Data, 5);
+	const std::uint64_t Start = Rivals.RandomState;
+	const int Day = Rivals.DecidedDay;
+	FEvents Events;
+	NewcomerPicksYou(Rivals, Data, 0);
+	AdvanceTo(Rivals, Data, FAround(), LaunderingSim::StartOfDay(8) + 720, Events);
+	NewcomerPicksYou(Rivals, Data, 0);
+	EXPECT_TRUE(Rivals.RandomState == Start + static_cast<std::uint64_t>(Rivals.DecidedDay - Day) * 0x9E3779B97F4A7C15ull, "only the days move the crew's row");
+}
