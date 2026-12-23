@@ -355,7 +355,7 @@ namespace
 	const FStyle Expert{ "expert", 1, 0.35f, 0.8f, ELampHabit::FollowsPlant, 0.f, 1.f, 0.95f, 0.04f,
 		EWeighHabit::Exact, 11.0, EHaggleAnswer::Hold, true, 1.f, 0.f };
 
-	const FStyle* const SweepStyles[] = { &Careful, &Casual, &Careless, &Impatient, &Pushy, &Slow, &MissesDoor, &Expert };
+	[[maybe_unused]] const FStyle* const SweepStyles[] = { &Careful, &Casual, &Careless, &Impatient, &Pushy, &Slow, &MissesDoor, &Expert };
 
 	// -----------------------------------------------------------------------
 	// An in-memory disk for the save store
