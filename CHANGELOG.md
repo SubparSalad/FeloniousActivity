@@ -1,6 +1,8 @@
 # Changelog
 
-Every notable change to Felonious Activity goes here, newest first. Player-facing patch notes for each build are written from this log and kept in [docs/patch-notes](docs/patch-notes/README.md).
+Every notable change to Felonious Activity, newest first, for people who work on the project. The short version, for players, is the [patch notes](docs/patch-notes/README.md).
+
+**Don't add lines here.** Each change is a small file of its own in [docs/changes](docs/changes/README.md), so two pull requests never touch the same line. `python3 Tools/changes.py` gathers them here when patch notes go out.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers work like this:
 
@@ -8,13 +10,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **0.x.y**: a fix build on top of it.
 - **1.0.0**: Early Access launch.
 
-Changes collect under **Unreleased** until a build is made. Then that heading becomes the build's version and date, and a fresh Unreleased section starts on top. `Tools/draft-changelog.sh` drafts the list from commit messages.
+A heading that is only a date is a set of patch notes that came out without a build.
 
-## [Unreleased]
+## Unreleased
+
+What changed since the last heading is in [docs/changes](docs/changes/README.md), one file for each change. `python3 Tools/changes.py` shows it all in one list.
+
+## 2026-12-22: The first three days
 
 ### Added
 
-- The rules for one hour as the sheriff's deputy, for the test after stage 2, not in the game yet and switched off until then. Two doors at the Halcyon with a file each, and on the first morning they look alike: one grows, and the other brews beer and has done nothing wrong. Three short shifts to go through a bin, check what people said, knock with a reason that has to be true, and catch a lie at the door with the right piece of paper. A judge reads six cards and says something about every one. Then one search against the clock, and a last page that says what held up in court. Whoever lives in 2C notices you, and too much of that means an empty closet. A second try never hides the stash in the same place. It plays by the same rules police use against you, and none of your own case changes.
 - A cash machine for stage 3, not in the game yet. Clean money comes out of the bank and into the jar, so somebody with savings doesn't lose the room over $160 after a search. Putting it back is a deposit like any other.
 - Places to rent and buy around town, for stage 3 onward, not in the game yet and switched off until then: the house on Calder first, then a lock-up, a grow house, a stash house, a bungalow and a warehouse. Each says what it costs to get in, what it costs a week, and what fits: plants, people, a wired grow room. Rent goes late slowly. There's a small fee, then a letter with a date on it, and only then are you out. Buying takes clean money, and a mortgage takes eight weeks of pay you can prove, which is the best reason to own a laundromat. If police find a grow you lose the rooms, and the second time you lose the place. Nobody throws you out while you're locked up. Simulated players rented through these rules for eleven months, and the car, the laundromat, the first hire and Boss came when they did before. Version one plays exactly as before.
 - Build-week walkthroughs for stage 2 (`docs/guides/build-weeks/`), written ahead and not tried in the editor: weeks 27 to 52, click by click, from the first smell on the stairs to a day in court. A neighbor with a day of her own, thirty seconds to hide things, four flights down to a real street, a detective with a file, a search at six in the morning, and then the week in which you take the case apart. Every step that couldn't be checked without Unreal says so, and what the designs still leave open is named where it matters. There's a list of what to cut if it runs late.

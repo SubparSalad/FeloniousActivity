@@ -133,9 +133,11 @@ Deciding what the game should do is your job as designer. Here's a starting spec
 **Goal:** the month's work merged, the roadmap updated, a build you can run outside the editor, and a plan for month two.
 
 1. **Final test pass.** Close the editor, reopen it, and run the whole spec again, solo and with two players. Run `bash Tools/check-repo.sh`.
-2. **Changelog.** Make sure **Unreleased** in [CHANGELOG.md](../../../CHANGELOG.md) has player-facing lines for this month, such as:
-   - A gray-box studio apartment you can walk around, alone or with a second player.
-   - A watering can you can pick up, carry and drop.
+2. **What changed.** Look in the folder `docs/changes`. This month's work should have [a small file for each change](../../changes/README.md), such as:
+   - `added-studio.md`: A gray-box studio apartment you can walk around, alone or with a second player.
+   - `added-watering-can.md`: A watering can you can pick up, carry and drop.
+
+   If one is missing, right-click the folder in VS Code, choose **New File…**, type the name, press **Enter**, write the sentence and press **Ctrl+S**.
 3. **Merge.** On GitHub, open the `mcp/pick-up` pull request, read the changes, and click **Merge pull request**. It should close your issue. On your PC, switch to `main` and pull.
 4. **Tick the roadmap.** In [docs/roadmap.md](../../roadmap.md), change `- [ ] Learning months: Unreal project created and committed, a character walking a gray-box space, a second player connected` to `- [x] …`. Commit `docs: tick the gray-box room on the roadmap` and push.
 5. **Your first build.** Follow [Making a build, Parts 1 to 3](../making-a-build.md#part-1-settings-you-set-once). The first one takes a while, so start it before dinner. You end up with a folder that plays the game without the editor. It's a native Linux build, so it also runs on a Steam Deck. It isn't a release, so there's no version number yet.

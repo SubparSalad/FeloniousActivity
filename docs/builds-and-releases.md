@@ -30,7 +30,7 @@ The step-by-step guides:
 | Learning months, session 20 | A Development build | You | The first time the game runs without the editor |
 | Build weeks 5 to 23 | A Development build every week or two | You | A speed check each time |
 | Week 24, the fun check | **0.1.0**, Shipping | Three testers, on your PC or a Deck | The first version number |
-| Weeks 25 and 26 | **0.1.1** if something needs fixing | New testers | The first release on GitHub, notes only |
+| Weeks 25 and 26 | **0.1.1** if something needs fixing | New testers | The first build with a release on GitHub, notes only |
 | Months 3 to 9, when a friend with Windows wants in | The same version, made on the Windows drive | Friends | Windows |
 | Stage 3 | **0.x.0** for each playable step | Friends in co-op | Steam's test app, and everybody on the same build |
 | Stage 4 | The demo and Early Access, **1.0.0** | Strangers | The Steam page, playtests, crash reports, Steam Deck review |
@@ -120,7 +120,7 @@ These numbers are mine, worked out from the sources above, not measured. The one
 | Something new is saved, nothing old changed | Works | Works, and forgets the new part when it saves |
 | A save version went up | Works, the run is upgraded | Refused, and the run is left as it was |
 
-So a tester can go from 0.2.0 to 0.2.1 and back with the same run, always. `python3 Tools/versions.py` says what the next build can be called. `Tools/check-repo.sh` runs it on every push: raise a save version after 0.2.0 is out, and it says the next build has to be 0.3.0. It learns what was given out from the release tags on GitHub, so **every build somebody else gets has a tag**, such as `v0.2.0`.
+So a tester can go from 0.2.0 to 0.2.1 and back with the same run, always. `python3 Tools/versions.py` says what the next build can be called. `Tools/check-repo.sh` runs it on every push: raise a save version after 0.2.0 is out, and it says the next build has to be 0.3.0. It learns what was given out from the release tags on GitHub, so **every build somebody else gets has a tag**, such as `v0.2.0`. [Patch notes without a build](changes/README.md#when-the-notes-go-out) have a tag too, such as `notes-2026-12-22`, and the script passes over those.
 
 Unreal also compares Project Version when players join each other, so two friends on different builds get a clear refusal instead of strange bugs ([multiplayer plan](multiplayer.md#stage-3-steam)).
 
