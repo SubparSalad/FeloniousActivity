@@ -36,6 +36,14 @@ Type these into the console while playing, and press Enter.
 | `show collision` | Draws collision shapes, including invisible walls. Type it again to turn it off |
 | `slomo 0.25` | Slow motion, to watch something that happens too fast. `slomo 1` is normal speed |
 | `t.MaxFPS 30` | Caps the frame rate, to feel the game on a slower PC. `t.MaxFPS 0` removes the cap |
+| `fa.Look` | Shows what the plant, the buds, the money and the orders are doing |
+| `fa.SkipHours 8` | Moves the game on by 8 in-game hours |
+| `fa.Grow` | Grows the plant to ripe without moving the day |
+| `fa.Plant 0.8 0.5` | Sets the plant's stress and health, 0 to 1 |
+| `fa.Cash 300` | Puts $300 in the jar |
+| `fa.NextOrder` | Skips ahead until a customer texts |
+
+The `fa.` commands are the project's own, and have not been tried in Unreal yet. [The debug room](debug-room.md) explains them.
 
 Write down `stat fps` in the same spot of the studio now and then. A sudden drop after a change is a bug too. For numbers you can trust, use a packaged build: [Measuring speed](measuring-speed.md). To find what's behind a drop: [When the game is slow](when-the-game-is-slow.md).
 

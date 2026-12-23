@@ -48,6 +48,17 @@ weeks = "First month, week 4, then build week 3"
 guide = "docs/guides/first-month/week-4.md"
 
 [[system]]
+name = "The demo room as the debug room"
+about = "Commands typed while playing, to jump to a situation and see what's inside."
+stage = "1"
+version = 1
+design = ["docs/guides/debug-room.md"]
+code = ["Debug"]
+tests = ["DebugGrowerTests.cpp"]
+weeks = "Build week 1 on"
+guide = "docs/guides/debug-room.md"
+
+[[system]]
 name = "The clock, day and night"
 about = "A wall clock you read, and a window that goes from morning to dark while the day runs."
 stage = "1"

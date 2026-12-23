@@ -1,5 +1,5 @@
-STATUS: working. Code done; writing docs.
+STATUS: review. Code and docs done, PR open, waiting on reviewer.
 Job: the one-room demo (L_Studio) is also the debug room. Branch claude/project-thread-dnq09s, one PR.
 Done: fa.* commands (Public/Debug, Private/Debug/DebugRoom.cpp), grow helper + sim test, stubs; sim tests and check-unreal pass.
-Left: docs/guides/debug-room.md, walkthrough edits, CLAUDE.md line, docs/changes, status.py, check-repo, PR, Opus reviewer, merge.
+Left: Opus reviewer, merge.
 Not tried in Unreal.

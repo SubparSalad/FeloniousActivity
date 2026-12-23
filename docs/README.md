@@ -72,6 +72,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Working with Claude](guides/working-with-claude.md) | Claude Code on your PC and Claude in the project: describing features, reporting problems, Unreal MCP and Remote Control. |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Changing a number](guides/changing-numbers.md) | Change a price or any other number in the data tables, run the check, and read what it says when something is typed wrong. Every click spelled out. |
+| [The debug room](guides/debug-room.md) | Console commands for testing in the demo room: skip time, grow the plant, set money. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |
 | [Tests inside Unreal](guides/tests-in-unreal.md) | The tests that need Unreal: the five that are ready, how to run them with clicks or one command, what to do when one is red, which to ask for each build week, and how to build one yourself. |
 | [Browser prototype](../Tools/prototype/README.md) | Version one playable in a phone browser on the real simulation, before it exists in Unreal: how to play it, try a different number and read a playtest from it, how it differs from the planned 3D game, and what is checked. A design tool for judging fun and pacing, not the game. |
@@ -119,3 +120,5 @@ Each guide is written when the system it covers works in the game, so guides alw
 | Surviving prison | Players | The prison map works |
 | Adding a product or strain | Team | Products are data-driven in the build |
 | Hosting a server | Server owners | Dedicated servers run |
+
+Resume notes for unfinished work are in `docs/resume/`, such as [the debug room](resume/debug-room.md).
