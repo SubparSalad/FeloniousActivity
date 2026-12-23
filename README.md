@@ -46,7 +46,7 @@ Every sale makes money. In the full game, as planned, everything you do will als
 | **One room:** grow, bag, sell and make rent, with friends able to join | 94% | 0% |
 | **Heat:** neighbors, a patrol car, a warrant, a raid and bail | 84% | 0% |
 | **The deputy test:** one hour on the other side of the door | 75% | 0% |
-| **A neighborhood:** a front business, a car and a rival crew | 79% | 0% |
+| **A neighborhood:** a front business, a car and a rival crew | 80% | 0% |
 | **Demo and Early Access:** a store page, a free demo and playtests | 71% | 0% |
 | **After launch:** invented products, a crew, prison, servers and player cops | 58% | 0% |
 
