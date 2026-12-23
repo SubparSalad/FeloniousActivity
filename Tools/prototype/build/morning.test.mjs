@@ -1,6 +1,8 @@
 // What the page says at bedtime and in the morning, on nights played by the real game core.
 // The words and the overnight growth are the page's (web/morning.js), but they depend only on
 // what the core reports, so they can be checked here without a browser.
+// So can what the closet says about the pot (web/closet.js) and how much stem the
+// trimming screen draws (web/trim.js).
 //
 // Usage: node morning.test.mjs <built web folder>
 
@@ -10,6 +12,8 @@ import { resolve } from 'node:path';
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
 const { eveningLine, eveningOf, isMorning, morningRows, overnight, overnightText, plantStands, tomorrowRows } = await import(pathToFileURL(`${folder}/morning.js`));
+const { createCloset } = await import(pathToFileURL(`${folder}/closet.js`));
+const { cleanOfCuts, stemFor } = await import(pathToFileURL(`${folder}/trim.js`));
 const core = await loadCore({ engine: process.argv[3] });
 
 let view = {};
@@ -47,6 +51,24 @@ function sleep() {
   return { before, evening: eveningOf(before, view) };
 }
 const cell = (rows, name) => (rows.find(([label]) => label === name) || [])[1];
+
+// The closet's prompts with something in your hands, as the page would draw them now.
+function closetSays(held, toggles = false) {
+  const page = { held, toggles, pouring: false, canAt: 'table' };
+  return new Map(createCloset({}).things({ view, core, rules: core.rules, page }).map((thing) => [thing.id, thing]));
+}
+// Days with one watering each, until `done`. A lamp given a height stays there.
+function growUntil(done, lampCm) {
+  for (let days = 0; days < 30 && !done(); days += 1) {
+    for (let i = 0; i < 40 && view.pot.soilWater < 0.6; i += 1) { send('pour 250'); take(core.tick(250)); }
+    send('pour end');
+    send(`lamp ${lampCm ?? (view.pot.heightCm + core.rules.lamp.bestGapCm).toFixed(1)}`);
+    send('lamp end');
+    send('sleep');
+    if (view.phase === 'summary') send('wake');
+  }
+  check(done(), 'the plant never got there');
+}
 
 const steps = {
   'a night the plant grew: the numbers on the two cards add up'() {
@@ -160,6 +182,44 @@ const steps = {
     }
     check(seen.text > 0 && seen.quiet > 0 && seen.short > 0, `the week had no ${Object.entries(seen).filter(([, n]) => !n).map(([k]) => k)} morning to check`);
     check(stages.size > 0, 'the plant never reached a new stage at night');
+  },
+  'a dead plant: the seed packet says to clear the pot out, not that something is growing'() {
+    newRun(7);
+    for (const line of ['closet', 'soil', 'seed']) send(line);
+    check(closetSays(null).get('seeds').reason === 'Something is growing already', 'a living seed takes the pot');
+    for (let days = 0; days < 30 && view.pot.stage !== 'Dead'; days += 1) { send('sleep'); if (view.phase === 'summary') send('wake'); }
+    check(view.pot.stage === 'Dead', 'a plant nobody waters dies');
+    const [shelf, pot] = [closetSays(null).get('seeds').reason, closetSays('seeds').get('pot').reason];
+    check(shelf === 'Clear it out first' && pot === 'Clear it out first', `the packet says "${shelf}" and the pot "${pot}"`);
+  },
+  'press on and off: the pot says press, hold to use says hold'() {
+    newRun(7);
+    for (const line of ['closet', 'soil', 'seed']) send(line);
+    check(closetSays('can').get('pot').verb === 'Hold to pour', 'holding');
+    check(closetSays('can', true).get('pot').verb === 'Press to pour', `pressing says "${closetSays('can', true).get('pot').verb}"`);
+  },
+  'trimming: a plant with next to nothing on it has a short stem and fewer snips'() {
+    const cuts = core.rules.tuning.TrimCuts;
+    newRun(7);
+    for (const line of ['closet', 'soil', 'seed']) send(line);
+    growUntil(() => view.pot.harvest !== 'no', 999);
+    const tiny = stemFor(view.pot.budFill, cuts);
+    check(tiny.amount < 0.1 && tiny.snips < cuts, `${view.pot.heightCm} cm and ${view.pot.budFill} full: ${JSON.stringify(tiny)}`);
+    send('cut');
+    for (let i = 0; i < cuts * core.rules.tuning.TrimMinMsPerCut / 100 + 2; i += 1) take(core.tick(100));
+    send(`trim ${cleanOfCuts(1, tiny.snips, cuts)} ${cuts}`); // the core takes the shorter trim
+    check(!view.pot.planted, 'the tiny plant was cut');
+  },
+  'trimming: a plant worth cutting has a whole stem and every snip, early or ripe'() {
+    const cuts = core.rules.tuning.TrimCuts;
+    newRun(7);
+    for (const line of ['closet', 'soil', 'seed']) send(line);
+    for (const when of ['early', 'ready']) {
+      growUntil(() => view.pot.harvest === when);
+      const stem = stemFor(view.pot.budFill, cuts);
+      check(stem.amount === 1 && stem.snips === cuts, `${when}, ${view.pot.budFill} full: ${JSON.stringify(stem)}`);
+    }
+    check(cleanOfCuts(5, cuts, cuts) === 5, 'a whole trim is told as it is');
   },
 };
 
