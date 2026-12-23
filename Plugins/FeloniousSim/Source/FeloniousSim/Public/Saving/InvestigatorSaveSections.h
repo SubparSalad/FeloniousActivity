@@ -1,8 +1,8 @@
 // The financial investigator's file in the save: section 67, everything
 // Investigator/InvestigatorModel.h keeps about one suspect, keyed by the player's
 // save id beside their case file (section 60). An answer to a letter changes the
-// file, the case and the money together, so the game writes all three in one
-// action. The investigator arrives in stage 3; until then the game leaves this
+// file, the case and the money together, and a finding changes the file and the
+// case, so the game writes all of them in one action. The investigator arrives in stage 3; until then the game leaves this
 // section out, and a save without one loads as a new file (InvestigatorSim::NewFile).
 //
 // It holds the paper trail day by day, how far the money model's records have

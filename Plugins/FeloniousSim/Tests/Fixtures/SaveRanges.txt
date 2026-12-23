@@ -655,6 +655,6 @@ investigator: NotBeforeMinute = 0 to 2880000000
 investigator: LetterDay = 0 to 2000000000
 investigator: Amount = 460000 to 100000000000000000
 investigator: Explained = 0 to 1150000
-investigator: GapShare = 0 to 1000
 investigator: SettledMinute = 0 to 2880000000
 investigator: TrailCount = can't change alone
+investigator: BooksReadMinute = 0 to 2880000000

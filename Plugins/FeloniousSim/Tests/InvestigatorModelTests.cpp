@@ -196,7 +196,7 @@ SIM_TEST("switched off, the investigator does nothing at all")
 	Rig.Days(60);
 	EXPECT_TRUE(Rig.Signs.empty() && Rig.File.TrailCount == 0, "no signs and no trail");
 	EXPECT_TRUE(Rig.Items(EEvidence::NetWorthAnalysis) == 0, "no evidence");
-	EXPECT_TRUE(HireAccountant(Rig.File, Rig.Data, Rig.Money, Rig.MoneySetup) == EAnswer::Off
+	EXPECT_TRUE(HireAccountant(Rig.File, Rig.Data, Rig.Case, Rig.Money, Rig.MoneySetup) == EAnswer::Off
 		&& Settle(Rig.File, Rig.Data, Rig.Case, Rig.Money, Rig.MoneySetup) == EAnswer::Off, "no answers either");
 }
 
@@ -301,12 +301,12 @@ SIM_TEST("an accountant explains their share, once, and only for clean money; a 
 	const FCents Asked = StillAsked(Rig.File);
 	LaunderingSim::FMoney Broke = Rig.Money;
 	Broke.Bank = Rig.Data.Rules.AccountantFee - 1;
-	EXPECT_TRUE(HireAccountant(Rig.File, Rig.Data, Broke, Rig.MoneySetup) == EAnswer::NotEnoughMoney && !Rig.File.bAccountant, "not for too little");
+	EXPECT_TRUE(HireAccountant(Rig.File, Rig.Data, Rig.Case, Broke, Rig.MoneySetup) == EAnswer::NotEnoughMoney && !Rig.File.bAccountant, "not for too little");
 	const FCents Before = Rig.Money.Bank;
-	EXPECT_TRUE(HireAccountant(Rig.File, Rig.Data, Rig.Money, Rig.MoneySetup) == EAnswer::Done, "hired");
+	EXPECT_TRUE(HireAccountant(Rig.File, Rig.Data, Rig.Case, Rig.Money, Rig.MoneySetup) == EAnswer::Done, "hired");
 	EXPECT_TRUE(Rig.Money.Bank == Before - Rig.Data.Rules.AccountantFee, "paid from the bank");
 	EXPECT_TRUE(StillAsked(Rig.File) < Asked && StillAsked(Rig.File) > Asked / 2, "their share is explained");
-	EXPECT_TRUE(HireAccountant(Rig.File, Rig.Data, Rig.Money, Rig.MoneySetup) == EAnswer::AlreadyHired, "once");
+	EXPECT_TRUE(HireAccountant(Rig.File, Rig.Data, Rig.Case, Rig.Money, Rig.MoneySetup) == EAnswer::AlreadyHired, "once");
 	EXPECT_LT(StillAsked(Rig.File), Rig.Data.Rules.MinUnexplained, "what is left isn't worth a case");
 	EXPECT_TRUE(Rig.Until(ESign::Dropped, 30), "so it is dropped");
 	EXPECT_TRUE(Rig.Items(EEvidence::NetWorthAnalysis) == 0, "and nothing is filed");
@@ -354,7 +354,7 @@ SIM_TEST("money put in the bank after the letter still counts, even after a sett
 	EXPECT_GT(static_cast<double>(Unexplained(Rig.File, Rig.Data, Rig.MoneySetup)), 0.0, "the new deposits are still unexplained");
 }
 
-SIM_TEST("lying low works: a case that goes cold takes the inquiry with it, with nothing filed")
+SIM_TEST("a case that goes cold takes the inquiry with it, with nothing filed")
 {
 	FRig Rig;
 	Rig.Player = Depositor(20);
@@ -463,4 +463,27 @@ SIM_TEST("rules that leave the player no time, or make no sense, are refused")
 	Bad.Rules.MinUnexplained = 0;
 	EXPECT_TRUE(CheckRules(Bad) != nullptr, "every penny would be a case");
 	EXPECT_TRUE(CheckRules(Load().Data) == nullptr, "the real ones are fine");
+}
+
+SIM_TEST("a letter does not run out while the player is held, and they get their full answer time")
+{
+	FRig Rig;
+	Rig.Player = [](FRig& R)
+	{
+		if (R.HourNow() == 12 && R.DayNow() <= 9)
+		{
+			R.Deposit(Dollars(900));
+		}
+	};
+	CaseSim::RecordMoneySignal(Rig.Case, Rig.CaseData, CaseSim::EMoneySignal::StructuringFlag, 1.f, Dollars(12000), Rig.Case.Suspect, Rig.Case.Minute);
+	EXPECT_TRUE(Rig.Until(ESign::QuestionsAsked, 60), "a letter");
+	const int Home = Rig.DayNow() + 30;
+	LockedUp(Rig.File, Rig.Data, Home);
+	EXPECT_TRUE(Rig.File.DueMinute >= LaunderingSim::StartOfDay(Home) + Rig.Data.Rules.AnswerDays * Day, "the answer time starts when they get home");
+	Rig.Days(30);
+	EXPECT_TRUE(Rig.Count(ESign::FindingFiled) == 0, "nothing is filed while they are away");
+
+	FRig Watching;
+	LockedUp(Watching.File, Watching.Data, 40);
+	EXPECT_TRUE(Watching.File.DueMinute == 0, "with no inquiry there is nothing to push back");
 }

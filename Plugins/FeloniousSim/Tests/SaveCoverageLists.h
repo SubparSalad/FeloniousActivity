@@ -190,7 +190,7 @@ SAVE_FIELDS(CaseSim::FWarrant, bActive, Type, Place, ApprovedAtMinute, ServeAtMi
 SAVE_FIELDS(CaseSim::FRuling, Type, Result, Reason, Strength, Needed, Sources, MinSources, Place, Items, Kinds, Weights, ItemCount)
 SAVE_FIELDS(CaseSim::FSearchMade, Item, Ruling)
 SAVE_FIELDS(InvestigatorSim::FFile, Minute, FirstDay, UsedThroughDay, Trail, TrailCount, ShownRead, PayRead, Stage, CaseNumber, DueMinute,
-	NotBeforeMinute, LetterDay, Amount, Explained, bAccountant, GapShare, SettledMinute)
+	NotBeforeMinute, LetterDay, Amount, Explained, bAccountant, SettledMinute, BooksReadMinute)
 SAVE_FIELDS(InvestigatorSim::FDay, Day, Shown, Pay)
 SAVE_FIELDS(InvestigatorSim::FRead, Minute, Count)
 

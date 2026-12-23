@@ -422,8 +422,8 @@ namespace SimTest
 			File.Amount = 1150000;
 			File.Explained = 460000;
 			File.bAccountant = true;
-			File.GapShare = 7.5f;
 			File.SettledMinute = Now - 4000;
+			File.BooksReadMinute = Now - 2000;
 			return File;
 		}
 

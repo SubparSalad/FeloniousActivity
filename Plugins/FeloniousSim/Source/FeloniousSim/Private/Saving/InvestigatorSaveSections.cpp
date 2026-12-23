@@ -15,6 +15,8 @@
 
 namespace SaveSim
 {
+	static_assert(InvestigatorSim::MaxTrailDays >= 182, "lowering MaxLookbackWeeks would refuse saves with a longer trail");
+
 	namespace
 	{
 		using namespace InvestigatorSim;
@@ -31,7 +33,7 @@ namespace SaveSim
 		void InvestigatorFields(TFields& Fields, TFile& File)
 		{
 			auto& [Minute, FirstDay, UsedThroughDay, Trail, TrailCount, ShownRead, PayRead, Stage, CaseNumber, DueMinute, NotBeforeMinute,
-				LetterDay, Amount, Explained, bAccountant, GapShare, SettledMinute] = File;
+				LetterDay, Amount, Explained, bAccountant, SettledMinute, BooksReadMinute] = File;
 			Fields.Must(1);
 			Fields.Minute(1, Minute);
 			Fields.Count(2, FirstDay);
@@ -53,8 +55,8 @@ namespace SaveSim
 			Fields.Cents(12, Amount);
 			Fields.Cents(13, Explained);
 			Fields.Bool(14, bAccountant);
-			Fields.Share(15, GapShare);
-			Fields.Minute(16, SettledMinute);
+			Fields.Minute(15, SettledMinute);
+			Fields.Minute(16, BooksReadMinute);
 			if constexpr (TFields::bReading)
 			{
 				// The trail is kept in day order, oldest first, and a letter asks about at least something.

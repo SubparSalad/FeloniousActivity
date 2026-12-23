@@ -10,7 +10,8 @@
 // (LaunderingModel.h) without changing either model's rules:
 // - The paper trail: every day it notes what showed (cash deposits and visible
 //   cash spending, the same numbers as the Cover meter) and what front pay
-//   explains. Cash spent where nobody sees it leaves no record.
+//   explains. Takings a front could not have earned explain nothing. Cash spent
+//   where nobody sees it leaves no record.
 // - An investigator takes the case once it is open, the money evidence has
 //   built up and the drug evidence is still thin. The first thing they do is
 //   ask the bank for records, which the player hears about.
@@ -22,7 +23,8 @@
 //   say nothing. Nothing reaches the case file before the date on the letter.
 // - Unanswered, the gap goes into the case file as a net worth analysis, which
 //   backs up the other money evidence from a second source.
-// - A case that goes cold takes the inquiry with it, so lying low still works.
+// - A case that goes cold takes the inquiry with it. Going quiet doesn't stop a
+//   letter already sent: the case takes months to go cold.
 //
 // Every consequence is announced first (FReport::Sign). Police never see the
 // Cover meter's number or any hidden score: the investigator works from records.
@@ -138,8 +140,8 @@ namespace InvestigatorSim
 		FCents Amount = 0;          // the letter's unexplained money
 		FCents Explained = 0;       // of it, what the accountant has explained
 		bool bAccountant = false;
-		float GapShare = 0.f;       // Amount as a share of what could be explained, for the case file
-		std::int64_t SettledMinute = 0; // the last settlement, while the Cover meter still shows that money
+		std::int64_t SettledMinute = 0; // the last settlement or arrest, while the Cover meter still shows that money
+		std::int64_t BooksReadMinute = 0; // fronts' weeks closed up to here have been checked
 	};
 
 	struct FReport
@@ -161,8 +163,8 @@ namespace InvestigatorSim
 		const LaunderingSim::FMoney& Money, const LaunderingSim::FSetup& MoneySetup);
 
 	// Unexplained money over the lookback, as the investigator would count it now: whole days,
-	// up to yesterday. GapShare, if asked for, is it as a share of what could be explained.
-	FCents Unexplained(const FFile& File, const FData& Data, const LaunderingSim::FSetup& MoneySetup, float* GapShare = nullptr);
+	// up to yesterday.
+	FCents Unexplained(const FFile& File, const FData& Data, const LaunderingSim::FSetup& MoneySetup);
 
 	// What the letter still asks about: its amount less what the accountant explained. 0 with no letter.
 	FCents StillAsked(const FFile& File);
@@ -171,10 +173,16 @@ namespace InvestigatorSim
 	FCents SettlePrice(const FFile& File, const FData& Data);
 
 	// Pays the accountant from the bank. They explain their share of the letter's amount.
-	EAnswer HireAccountant(FFile& File, const FData& Data, LaunderingSim::FMoney& Money, const LaunderingSim::FSetup& MoneySetup);
+	EAnswer HireAccountant(FFile& File, const FData& Data, const CaseSim::FCase& Case, LaunderingSim::FMoney& Money,
+		const LaunderingSim::FSetup& MoneySetup);
 
 	// Pays the back tax and penalty from the bank and ends the inquiry: the case
-	// file's lifestyle evidence is withdrawn.
+	// file's lifestyle gap items are withdrawn. A net worth analysis already filed stays.
 	EAnswer Settle(FFile& File, const FData& Data, CaseSim::FCase& Case, LaunderingSim::FMoney& Money,
 		const LaunderingSim::FSetup& MoneySetup);
+
+	// The player was held until HomeDay: nothing runs out while they are away, and a letter
+	// gets its full answer time after they get home. Stage 3 calls it where the other
+	// places hear it (CaughtKeeps.cpp).
+	void LockedUp(FFile& File, const FData& Data, int HomeDay);
 }

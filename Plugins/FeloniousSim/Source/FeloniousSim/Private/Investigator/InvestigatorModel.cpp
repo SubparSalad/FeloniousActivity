@@ -12,11 +12,8 @@ namespace InvestigatorSim
 	{
 		using CaseSim::MinutesPerDay;
 
-		// The Cover meter's month: BaseCoverPerMonth is spread over this many days,
-		// and the money model's own gap signal looks back this far.
-		constexpr int DaysPerMonth = 30;
+		using LaunderingSim::DaysPerMonth;
 		// A gap share stops here, so a life that explains nothing is large but finite.
-		constexpr float MostGapShare = 100.f;
 
 		// Sums stay at or under the most the money model ever holds.
 		FCents AddUp(FCents A, FCents B)
@@ -80,7 +77,7 @@ namespace InvestigatorSim
 			Read = Next;
 		}
 
-		void Observe(FFile& File, const LaunderingSim::FMoney& Money)
+		void Observe(FFile& File, const LaunderingSim::FMoney& Money, const LaunderingSim::FSetup& MoneySetup)
 		{
 			ReadNew(Money.Visible, File.ShownRead, [&File](const LaunderingSim::FDated& Entry)
 			{
@@ -92,10 +89,30 @@ namespace InvestigatorSim
 				FDay& Line = LineFor(File, LaunderingSim::DayOf(Entry.Minute));
 				Line.Pay = AddUp(Line.Pay, Entry.Amount);
 			});
+			// Takings a front could not have earned are no honest pay (#27): the books that closed
+			// since the last look lose what they claimed beyond that, after its tax.
+			std::int64_t NewestBooks = File.BooksReadMinute;
+			for (const LaunderingSim::FFront& Front : Money.Fronts)
+			{
+				const LaunderingSim::FBooks& Books = Front.LastWeek;
+				if (Books.ClosedAt <= File.BooksReadMinute)
+				{
+					continue;
+				}
+				NewestBooks = std::max<std::int64_t>(NewestBooks, Books.ClosedAt);
+				const FCents Over = std::max<FCents>(0, Books.Reported - Books.Believable);
+				const FCents Kept = Percent(Over, std::max(0.f, 100.f - MoneySetup.Laws.IncomeTaxPercent), false);
+				if (Kept > 0)
+				{
+					FDay& Line = LineFor(File, LaunderingSim::DayOf(Books.ClosedAt));
+					Line.Pay = std::max<FCents>(0, Line.Pay - Kept);
+				}
+			}
+			File.BooksReadMinute = NewestBooks;
 		}
 
 		// What showed over the lookback ending on ThroughDay, less what the player's life and pay explain.
-		FCents GapThrough(const FFile& File, const FData& Data, const LaunderingSim::FSetup& MoneySetup, int ThroughDay, float* GapShare)
+		FCents GapThrough(const FFile& File, const FData& Data, const LaunderingSim::FSetup& MoneySetup, int ThroughDay)
 		{
 			const int From = std::max({ File.FirstDay, File.UsedThroughDay + 1, ThroughDay - Data.Rules.LookbackWeeks * 7 + 1 });
 			FCents Shown = 0;
@@ -113,13 +130,7 @@ namespace InvestigatorSim
 			const FCents Days = std::max(0, ThroughDay - From + 1);
 			const FCents Base = std::clamp<FCents>(MoneySetup.Rules.BaseCoverPerMonth, 0, LaunderingSim::MostInAWeek) * Days / DaysPerMonth;
 			const FCents Explains = AddUp(Base, Pay);
-			const FCents Gap = std::max<FCents>(0, Shown - Explains);
-			if (GapShare != nullptr)
-			{
-				const double Ratio = static_cast<double>(Gap) / static_cast<double>(std::max<FCents>(Explains, 1));
-				*GapShare = static_cast<float>(std::min(Ratio, static_cast<double>(MostGapShare)));
-			}
-			return Gap;
+			return std::max<FCents>(0, Shown - Explains);
 		}
 
 		// The inquiry is over. Days up to UsedThroughDay, if later than what was used before, are done with.
@@ -133,27 +144,84 @@ namespace InvestigatorSim
 			File.Amount = 0;
 			File.Explained = 0;
 			File.bAccountant = false;
-			File.GapShare = 0.f;
 		}
 
-		bool IsLifestyle(CaseSim::EEvidence Kind)
-		{
-			return Kind == CaseSim::EEvidence::NetWorthGap || Kind == CaseSim::EEvidence::NetWorthAnalysis;
-		}
-
-		// Takes the current case's lifestyle evidence out of the file, the items Which picks.
+		// Takes the current case's lifestyle gap items out of the file, the ones Which picks. A
+		// net worth analysis already filed stays: only money nobody has decided on is settled.
 		template <typename TWhich>
-		void WithdrawLifestyle(CaseSim::FCase& Case, TWhich&& Which)
+		void WithdrawGaps(CaseSim::FCase& Case, TWhich&& Which)
 		{
 			const int Count = std::clamp(Case.ItemCount, 0, CaseSim::MaxItems);
 			for (int Index = 0; Index < Count; ++Index)
 			{
 				const CaseSim::FItem& Item = Case.Items[Index];
-				if (IsLifestyle(Item.Kind) && !Item.bWithCourt && Item.CaseNumber == Case.CaseNumber && Which(Item))
+				if (Item.Kind == CaseSim::EEvidence::NetWorthGap && !Item.bWithCourt && Item.CaseNumber == Case.CaseNumber && Which(Item))
 				{
 					CaseSim::WithdrawItem(Case, Item.Id);
 				}
 			}
+		}
+
+		// What showed and what front pay explains after UsedThroughDay, up to ThroughDay.
+		void SinceUsed(const FFile& File, int ThroughDay, FCents& Shown, FCents& Pay)
+		{
+			Shown = 0;
+			Pay = 0;
+			const int Count = std::clamp(File.TrailCount, 0, MaxTrailDays);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const FDay& Line = File.Trail[Index];
+				if (Line.Day > File.UsedThroughDay && Line.Day <= ThroughDay)
+				{
+					Shown = AddUp(Shown, Line.Shown);
+					Pay = AddUp(Pay, Line.Pay);
+				}
+			}
+		}
+
+		// Since the money last answered for, nothing has shown that would be worth a case, even
+		// with a whole month of the life's cover against it: a gap the meter shows now is old money.
+		bool NothingNew(const FFile& File, const FData& Data, const LaunderingSim::FSetup& MoneySetup, int ThroughDay)
+		{
+			FCents Shown = 0;
+			FCents Pay = 0;
+			SinceUsed(File, ThroughDay, Shown, Pay);
+			const FCents Cover = std::clamp<FCents>(MoneySetup.Rules.BaseCoverPerMonth, 0, LaunderingSim::MostInAWeek);
+			return Shown - AddUp(Cover, Pay) < Data.Rules.MinUnexplained;
+		}
+
+		// Money put in to pay the settlement or the accountant went to them, so it isn't
+		// unexplained too.
+		void CountAsSpentOnAnswer(FFile& File, FCents Paid)
+		{
+			const int Today = LaunderingSim::DayOf(File.Minute);
+			FCents Shown = 0;
+			FCents Pay = 0;
+			const int Used = File.UsedThroughDay;
+			File.UsedThroughDay = std::max(Used, File.LetterDay);
+			SinceUsed(File, Today, Shown, Pay);
+			File.UsedThroughDay = Used;
+			const FCents Covered = std::min(Paid, std::max<FCents>(0, Shown - Pay));
+			if (Covered > 0)
+			{
+				FDay& Line = LineFor(File, Today);
+				Line.Pay = AddUp(Line.Pay, Covered);
+			}
+		}
+
+		bool HasGapItem(const CaseSim::FCase& Case)
+		{
+			const int Count = std::clamp(Case.ItemCount, 0, CaseSim::MaxItems);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const CaseSim::FItem& Item = Case.Items[Index];
+				if (Item.Kind == CaseSim::EEvidence::NetWorthGap && !Item.bWithCourt && Item.CaseNumber == Case.CaseNumber &&
+					Item.Excluded == CaseSim::EExclusion::None && Item.Strength > 0.f)
+				{
+					return true;
+				}
+			}
+			return false;
 		}
 
 		bool CanStart(const FFile& File, const FData& Data, const CaseSim::FCase& Case, const CaseSim::FData& CaseData)
@@ -178,9 +246,13 @@ namespace InvestigatorSim
 				if (Report.ItemId != 0)
 				{
 					Report.Sign = ESign::FindingFiled;
-					// The analysis is a lifestyle gap too, the one a tax charge asks for.
-					const float Share = File.GapShare * static_cast<float>(static_cast<double>(Left) / static_cast<double>(File.Amount));
-					CaseSim::RecordMoneySignal(Case, CaseData, CaseSim::EMoneySignal::LifestyleGap, Share, Left, Case.Suspect, Case.Minute);
+					// The analysis is a lifestyle gap too, the one a tax charge asks for. Only
+					// add it if the meter's own items are gone, and only as big as one of its own.
+					if (!HasGapItem(Case))
+					{
+						CaseSim::RecordMoneySignal(Case, CaseData, CaseSim::EMoneySignal::LifestyleGap, 1.f, Left, Case.Suspect,
+							Case.Minute);
+					}
 				}
 			}
 			Close(File, Data, File.LetterDay);
@@ -227,12 +299,13 @@ namespace InvestigatorSim
 		File.FirstDay = LaunderingSim::DayOf(Start);
 		File.ShownRead = FRead{ Start, 0 };
 		File.PayRead = FRead{ Start, 0 };
+		File.BooksReadMinute = Start;
 		return File;
 	}
 
-	FCents Unexplained(const FFile& File, const FData& Data, const LaunderingSim::FSetup& MoneySetup, float* GapShare)
+	FCents Unexplained(const FFile& File, const FData& Data, const LaunderingSim::FSetup& MoneySetup)
 	{
-		return GapThrough(File, Data, MoneySetup, LaunderingSim::DayOf(File.Minute) - 1, GapShare);
+		return GapThrough(File, Data, MoneySetup, LaunderingSim::DayOf(File.Minute) - 1);
 	}
 
 	FCents StillAsked(const FFile& File)
@@ -254,7 +327,7 @@ namespace InvestigatorSim
 			return Report;
 		}
 		File.Minute = std::max(File.Minute, Case.Minute);
-		Observe(File, Money);
+		Observe(File, Money, MoneySetup);
 		const int Today = LaunderingSim::DayOf(File.Minute);
 
 		// An arrest took the case to court. What was spent before it is that case's business.
@@ -264,8 +337,15 @@ namespace InvestigatorSim
 			{
 				Close(File, Data, Today);
 			}
-			File.UsedThroughDay = Today;
-			File.SettledMinute = 0;
+			// What was spent today went with the case; anything spent from now on counts.
+			if (File.TrailCount > 0 && File.Trail[File.TrailCount - 1].Day == Today)
+			{
+				File.Trail[File.TrailCount - 1].Shown = 0;
+				File.Trail[File.TrailCount - 1].Pay = 0;
+			}
+			File.UsedThroughDay = Today - 1;
+			// The Cover meter still shows that money for a month, and it mustn't come back.
+			File.SettledMinute = std::max<std::int64_t>(File.Minute, 1);
 			File.CaseNumber = Case.CaseNumber;
 		}
 		// Settled money still shows on the Cover meter for a month. While nothing new does, its
@@ -276,10 +356,10 @@ namespace InvestigatorSim
 			{
 				File.SettledMinute = 0;
 			}
-			else if (GapThrough(File, Data, MoneySetup, Today, nullptr) == 0)
+			else if (NothingNew(File, Data, MoneySetup, Today))
 			{
 				const std::int64_t Since = File.SettledMinute;
-				WithdrawLifestyle(Case, [Since](const CaseSim::FItem& Item) { return Item.LastAtMinute >= Since; });
+				WithdrawGaps(Case, [Since](const CaseSim::FItem& Item) { return Item.LastAtMinute >= Since; });
 			}
 		}
 
@@ -304,8 +384,7 @@ namespace InvestigatorSim
 		case EStage::Records:
 			if (File.Minute >= File.DueMinute)
 			{
-				float GapShare = 0.f;
-				const FCents Gap = Unexplained(File, Data, MoneySetup, &GapShare);
+				const FCents Gap = Unexplained(File, Data, MoneySetup);
 				if (Gap < Data.Rules.MinUnexplained)
 				{
 					Report.Sign = ESign::Dropped;
@@ -315,7 +394,6 @@ namespace InvestigatorSim
 				File.Stage = EStage::Asking;
 				File.LetterDay = Today - 1;
 				File.Amount = Gap;
-				File.GapShare = GapShare;
 				File.Explained = 0;
 				File.bAccountant = false;
 				File.DueMinute = File.Minute + static_cast<std::int64_t>(Data.Rules.AnswerDays) * MinutesPerDay;
@@ -336,13 +414,25 @@ namespace InvestigatorSim
 		return Report;
 	}
 
-	EAnswer HireAccountant(FFile& File, const FData& Data, LaunderingSim::FMoney& Money, const LaunderingSim::FSetup& MoneySetup)
+	void LockedUp(FFile& File, const FData& Data, int HomeDay)
+	{
+		if (!Data.bEnabled || File.Stage == EStage::Watching)
+		{
+			return;
+		}
+		const int Days = File.Stage == EStage::Asking ? Data.Rules.AnswerDays : 0;
+		const std::int64_t Back = LaunderingSim::StartOfDay(HomeDay) + static_cast<std::int64_t>(Days) * MinutesPerDay;
+		File.DueMinute = std::max(File.DueMinute, Back);
+	}
+
+	EAnswer HireAccountant(FFile& File, const FData& Data, const CaseSim::FCase& Case, LaunderingSim::FMoney& Money,
+		const LaunderingSim::FSetup& MoneySetup)
 	{
 		if (!Data.bEnabled)
 		{
 			return EAnswer::Off;
 		}
-		if (File.Stage != EStage::Asking)
+		if (File.Stage != EStage::Asking || Case.CaseNumber != File.CaseNumber || Case.State != CaseSim::ECaseState::Open)
 		{
 			return EAnswer::NothingAsked;
 		}
@@ -359,7 +449,8 @@ namespace InvestigatorSim
 			}
 		}
 		File.bAccountant = true;
-		File.Explained = Percent(File.Amount, Data.Rules.AccountantExplainsPercent, false);
+		File.Explained = std::min(File.Amount, Percent(File.Amount, Data.Rules.AccountantExplainsPercent, false));
+		CountAsSpentOnAnswer(File, Data.Rules.AccountantFee);
 		return EAnswer::Done;
 	}
 
@@ -370,7 +461,7 @@ namespace InvestigatorSim
 		{
 			return EAnswer::Off;
 		}
-		if (File.Stage != EStage::Asking || Case.CaseNumber != File.CaseNumber)
+		if (File.Stage != EStage::Asking || Case.CaseNumber != File.CaseNumber || Case.State != CaseSim::ECaseState::Open)
 		{
 			return EAnswer::NothingAsked;
 		}
@@ -383,13 +474,15 @@ namespace InvestigatorSim
 				return Paid == LaunderingSim::EResult::Off ? EAnswer::Off : EAnswer::NotEnoughMoney;
 			}
 		}
-		const std::int64_t Sent = File.DueMinute - static_cast<std::int64_t>(Data.Rules.AnswerDays) * MinutesPerDay;
+		CountAsSpentOnAnswer(File, Price);
+		// The letter went out at the start of the day after the last day it covers.
+		const std::int64_t Sent = LaunderingSim::StartOfDay(File.LetterDay + 1);
 		File.SettledMinute = std::max<std::int64_t>(File.Minute, 1);
 		Close(File, Data, File.LetterDay);
-		// What the file held when the letter went out is paid for. Gap items since then go too
-		// when nothing new has shown: they are about the same money.
-		const bool bNothingNew = GapThrough(File, Data, MoneySetup, LaunderingSim::DayOf(File.Minute), nullptr) == 0;
-		WithdrawLifestyle(Case, [Sent, bNothingNew](const CaseSim::FItem& Item) { return bNothingNew || Item.AddedAtMinute <= Sent; });
+		// The gap items the file held when the letter went out are paid for. Later ones go too
+		// when nothing worth a case has shown since: they are about the same money.
+		const bool bNothingNew = NothingNew(File, Data, MoneySetup, LaunderingSim::DayOf(File.Minute));
+		WithdrawGaps(Case, [Sent, bNothingNew](const CaseSim::FItem& Item) { return bNothingNew || Item.AddedAtMinute <= Sent; });
 		return EAnswer::Done;
 	}
 }

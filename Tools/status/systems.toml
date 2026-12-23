@@ -634,7 +634,7 @@ stage = "3"
 design = ["private:law"]
 numbers = ["Data/Law/DT_InvestigatorRules.csv"]
 code = ["Investigator"]
-tests = ["InvestigatorModelTests.cpp"]
+tests = ["InvestigatorModelTests.cpp", "InvestigatorAttackTests.cpp", "InvestigatorBalanceTests.cpp", "InvestigatorSaveTests.cpp"]
 
 [[system]]
 name = "Vehicles and deliveries"
