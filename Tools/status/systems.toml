@@ -369,6 +369,15 @@ weeks = "Build weeks 44 to 47"
 guide = "docs/guides/build-weeks/weeks-44-47.md"
 
 [[system]]
+name = "The deputy on your street"
+about = "Some nights a second deputy walks Tallow Street, and how he treats you says where the case stands."
+stage = "2"
+design = ["docs/street-deputy.md"]
+weeks = "Build week 45"
+guide = "docs/guides/build-weeks/weeks-44-47.md#week-45-the-officer-on-tallow-street"
+coming = ["numbers", "code"]
+
+[[system]]
 name = "After the arrest"
 about = "Booking, one phone call from memory, a night in the cell, and a week on bail taking the case apart."
 stage = "2"

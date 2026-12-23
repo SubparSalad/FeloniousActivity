@@ -19,7 +19,7 @@ The town lives in tables, in [Data/World](../../Data/World/README.md). The maps 
 
 | District | What it's for | What changes when you get there |
 | --- | --- | --- |
-| **Kilnside** (stage 2) | Home, the first regulars and the first time you're watched. | A patrol on the street can see who comes to your door. |
+| **Kilnside** (stage 2) | Home, the first regulars and the first time you're watched. | [A deputy on the street](../street-deputy.md) can see your window, and what you carry. |
 | **Calder** (stage 3) | The neighborhood you learn by heart: a house, a front, shops and a rival. | City police, a rival crew, and a car worth having. |
 | **Ropewalk** (Update 1) | The port. Wholesale costs 20% less here (DT_Backgrounds, `PortTown`). | One bridge in and out, so a checkpoint means something. |
 | **Pellmoor** (Update 2) | The suburb: quiet houses to hide things in, and customers with money. | Low patrols, but neighbors who write things down. |
