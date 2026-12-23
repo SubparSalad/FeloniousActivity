@@ -10,10 +10,12 @@
 //   GameView.cpp  what the screens are told
 //   GameSave.cpp  saving, loading and the start of a session log
 //   BudTalk.cpp   what a harvest is like, what it's worth, and what customers say about it
+//   Stickers.cpp  the sticker book: the version-one achievements and the product names
 
 #pragma once
 
 #include "Json.h"
+#include "Stickers.h"
 #include "World.h"
 
 #include "Day/BudStory.h"
@@ -212,6 +214,7 @@ namespace Proto
 
 		FToday Today;
 		FSummary Summary;
+		FStickers Stickers; // the book, and what this run has counted towards it
 
 		// This sitting
 		std::string Tester;
@@ -391,7 +394,11 @@ namespace Proto
 		SaveSim::FSections Sections() const; // what the game's own save would hold
 		std::string SaveText() const;
 		std::string StateJson() const;
+		FRun Load(const std::string& Text, std::string& OutWhy) const; // the run a save holds, or why it can't be opened
 		bool Resume(const std::string& Text, std::string& OutWhy);
+		static std::string BookText(const FStickers& Book);          // a sticker book alone, for the page to keep
+		std::string BookOf(const std::string& Save) const;           // the one a save holds, "" if it can't be opened
+		std::string KeepBook(const std::string& Text, bool bNewRun); // puts a book into the run that is on: "" or why not
 		void StartLog();
 	};
 }

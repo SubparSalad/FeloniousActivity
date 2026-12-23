@@ -664,6 +664,7 @@ for (const [when, [before, after]] of Object.entries(halfway)) {
     after();
     const played = core.exportSave();
     const end = JSON.stringify({ ...view, bags: 0 });
+    core.forget(); // as on another phone: this one's sticker book remembers what came after the save
     const reply = core.importSave(save);
     check(reply.ok, `the save was refused: ${reply.why}`);
     take(reply);

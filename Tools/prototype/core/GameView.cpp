@@ -284,6 +284,8 @@ namespace Proto
 			.Str("clear", WhyNotClear()).Str("stash", WhyNotStash()).Str("weigh", WhyNotWeigh()).Str("seal", WhyNotSeal())
 			.Str("accept", WhyNotAccept()).Str("sleep", "").Close().Text());
 
+		Part("book", R.Stickers.BookJson(W.Jobs));
+
 		if (R.Phase == EPhase::Summary || R.Phase == EPhase::Evicted)
 		{
 			const EconomySim::FDayLedger& Ended = R.Economy.Yesterday;
@@ -378,6 +380,7 @@ namespace Proto
 		const EconomySim::FRules& Rules = Setup().Rules;
 		FJson Json;
 		Json.Object().Str("build", BuildName).Str("gameRules", W.Preset).Int("msPerGameMinute", W.MsPerGameMinute);
+		JobsJson(Json, W.Jobs);
 		Json.Int("wakeUpHour", Rules.WakeUpHour).Int("nightStartHour", Rules.NightStartHour).Int("visitFirstHour", Rules.VisitFirstHour).Int("startWeekday", static_cast<int>(Rules.StartDayOfWeek));
 		Json.Object("tuning");
 		for (const FTuningRow& Row : W.Tuning)

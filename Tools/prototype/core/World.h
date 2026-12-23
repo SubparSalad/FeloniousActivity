@@ -13,6 +13,7 @@
 #include "EconomyData.h"
 #include "HallwayData.h"
 #include "PlantData.h"
+#include "Stickers.h"
 
 #include "Core/PresetRows.h"
 #include "Crafting/CraftModel.h"
@@ -76,6 +77,7 @@ namespace Proto
 
 	struct FWorld
 	{
+		std::vector<FJob> Jobs; // the sticker book, from DT_Achievements
 		std::vector<std::string> Problems;
 		std::string Preset; // the DT_GameRules row all of this is for
 
@@ -303,6 +305,8 @@ namespace Proto
 			}
 		}
 
+		W.Jobs = LoadJobs(Read(Data + "/Progression/DT_Achievements.csv", W.Problems), Read(Data + "/Progression/DT_TrackedStats.csv", W.Problems), W.DemoVersion);
+
 		// The numbers the game's own tables hold, under the names the commands and the page know them by.
 		// A row of tuning.csv with one of these names is refused below.
 		const auto FromRules = [&W, &Rule](const char* As, const char* Column) { W.Tuning.push_back({ As, std::atof(Rule(Column).c_str()) }); };
@@ -360,7 +364,7 @@ namespace Proto
 				W.NameSuggestions.push_back(Cell(Row, Column(Names, "Name")));
 			}
 		}
-		if (W.Tune("PourSliceMaxMs") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.StashName.empty())
+		if (W.Tune("PourSliceMaxMs") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.Tune("WeekNobodyLostMinBags") <= 0.0 || W.StashName.empty())
 		{
 			W.Problems.push_back("Tools/prototype/tuning.csv or names.csv is missing rows the prototype needs");
 		}

@@ -3,6 +3,7 @@
 
 import { aboutPage } from './about.js';
 import { bag } from './art.js';
+import { bookCount, newStickersHtml } from './book.js';
 import { sparkles } from './closet.js';
 import { copyText, moveSlider, setHtml, showQuestion, slider } from './dom.js';
 import { NAME_DRAFT } from './drafts.js';
@@ -163,7 +164,7 @@ function weekDots(today, rentDay) {
 export function createSummary(game) {
   const root = make('screen summary', '<div class="screen-body"></div><div class="screen-foot"></div>');
   const [body, foot] = root.children;
-  wire(root, { wake: () => game.wake(), quit: () => game.quit() });
+  wire(root, { wake: () => game.wake(), quit: () => game.quit(), book: () => game.open('book') });
   function draw(ui) {
     const { view, core, page } = ui;
     const s = view.summary;
@@ -177,6 +178,7 @@ export function createSummary(game) {
       ${s.moneyLine ? `<p class="lead line">${escapeHtml(core.text(s.moneyLine))}</p>` : ''}
       ${s.plantLine ? `<p class="lead line plant-line">${escapeHtml(core.text(s.plantLine))}</p>` : ''}
       ${(s.harvests || []).map((lines) => `<div class="card"><h3>Sold out</h3>${lines.map((line) => `<p class="line">${escapeHtml(core.text(line))}</p>`).join('')}</div>`).join('')}
+      ${newStickersHtml(ui)}
       <div class="card"><h3>Money</h3><dl class="rows">
         ${row('In', money(s.moneyInCents, '+'), s.moneyInCents ? 'good' : '')}${row('Out', money(s.moneyOutCents, '−'), s.moneyOutCents ? 'bad' : '')}${row('In the jar', money(s.cashCents))}</dl>
         <p class="rent-line">${rent}</p>${weekDots(s.weekday, s.rentWeekday)}</div>
@@ -191,7 +193,7 @@ export function createSummary(game) {
     setHtml(foot, `${saved}
       <button class="btn" data-act="quit">${core.storageLasts ? 'Save and quit' : 'Quit to title'}</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button>`);
   }
-  return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); body.scrollTop = 0; }, update: draw };
+  return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); body.scrollTop = 0; if (ui.view.book.new.length) game.sound('StepDone'); }, update: draw };
 }
 
 // The welcome back. The night is over and the day waits, stopped, behind this card: how the
@@ -199,7 +201,7 @@ export function createSummary(game) {
 export function createMorning(game) {
   const root = make('screen morning', '<div class="screen-body"></div><div class="screen-foot"><button class="btn primary" data-act="up">Get up</button></div>');
   const body = root.firstChild;
-  wire(root, { up: () => game.getUp() });
+  wire(root, { up: () => game.getUp(), book: () => game.open('book') });
   // The closet's own pot and plant, drawn from the soil up, with a line where the top was.
   function picture(pot, night) {
     const plant = drawPlant(pot);
@@ -220,6 +222,7 @@ export function createMorning(game) {
     setHtml(body, `<p class="dim">${core.dayText(view.clock.minute)}</p><h1>Good morning</h1>
       <div class="card">${pot.planted ? picture(pot, night) : ''}<p class="lead news">${news}</p>${news === stands ? '' : `<p class="dim">${stands}</p>`}
         ${line ? `<p class="line plant-line">${escapeHtml(line)}</p>` : ''}</div>
+      ${newStickersHtml(ui)}
       <div class="card"><h3>Today</h3>${rowsHtml(morningRows(ui))}</div>`);
   }
   return {
@@ -239,8 +242,9 @@ export function createMorning(game) {
 export function createEviction(game) {
   const root = make('screen eviction');
   let numbers = {};
-  wire(root, { fresh: () => game.newRun(numbers), quit: () => game.quit(), sliders: () => game.open('sliders'), playtest: () => game.open('playtest') });
-  function draw({ view, core }) {
+  wire(root, { fresh: () => game.newRun(numbers), quit: () => game.quit(), sliders: () => game.open('sliders'), playtest: () => game.open('playtest'), book: () => game.open('book') });
+  function draw(ui) {
+    const { view, core } = ui;
     if (!view.ending) return;
     numbers = core.numbers(); // starting over keeps them
     const changed = changedNumbers(core);
@@ -249,6 +253,7 @@ export function createEviction(game) {
     const [, head, rest] = text.match(/^(\S+)\s+([\s\S]*)$/) || [null, text, ''];
     setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>
       ${changed}
+      ${newStickersHtml(ui)}
       <div class="stack"><button class="btn quiet wide" data-act="sliders">Sandbox</button><button class="btn quiet wide" data-act="playtest">Playtest report</button></div></div>
       <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${changed ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
   }
@@ -265,11 +270,12 @@ const CONTROLS = [
 
 export function createPause(game) {
   const root = make('screen pause');
-  wire(root, { resume: () => game.back(), settings: () => game.open('settings'), playtest: () => game.open('playtest'), quit: () => game.quit() });
-  function draw({ view, core }) {
+  wire(root, { resume: () => game.back(), settings: () => game.open('settings'), playtest: () => game.open('playtest'), quit: () => game.quit(), book: () => game.open('book') });
+  function draw(ui) {
+    const { view, core } = ui;
     if (view.phase !== 'awake') return;
     setHtml(root, `<div class="screen-body"><h1>Paused</h1><p class="dim">${core.dayText(view.clock.minute)} · ${core.clockText(view.clock.minute)}</p>
-      <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="settings">Settings</button>
+      <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="book">Sticker book · ${bookCount(ui).have}/${bookCount(ui).of}</button><button class="btn wide" data-act="settings">Settings</button>
         <button class="btn wide" data-act="playtest">Playtest report</button><button class="btn wide" data-act="quit">Quit to title</button></div>
       ${core.storageLasts ? '<p class="dim small">Your run is saved as you play.</p>' : notKept(core)}
       ${changedNumbers(core)}

@@ -178,6 +178,11 @@ namespace Proto
 		{
 			return FJson().Object().Str("save", R.Saves > 0 ? SaveText() : "").Close().Text();
 		}
+		if (Verb == "book" && (Words.size() < 2 || Words[1] == "of")) // this run's, or the one a save holds
+		{
+			const std::string Book = Words.size() > 1 ? BookOf(WordAt(Words, 2)) : R.Phase == EPhase::Title ? "" : BookText(R.Stickers);
+			return FJson().Object().Str("book", Book).Close().Text();
+		}
 		if (Verb == "log")
 		{
 			return FJson().Object().Str("log", R.Log).Close().Text();
@@ -234,6 +239,26 @@ namespace Proto
 		if (R.Phase == EPhase::Title)
 		{
 			Refuse("NotStarted");
+			return;
+		}
+		if (Verb == "book")
+		{
+			const bool bNewRun = Words[1] == "new";
+			const std::string Problem = KeepBook(WordAt(Words, bNewRun ? 2 : 1), bNewRun);
+			if (!Problem.empty())
+			{
+				Refuse(Problem);
+			}
+			return;
+		}
+		if (Verb == "sandbox")
+		{
+			if (R.Stickers.bFromOldSave)
+			{
+				R.Stickers = FStickers(); // what was worked out from this run doesn't count either
+				R.Stickers.RunId = R.Seed;
+			}
+			R.Stickers.bCounts = false; // other numbers than the game's own: nothing goes in the book
 			return;
 		}
 		if (Verb == "tick")
@@ -304,6 +329,7 @@ namespace Proto
 		R = FRun();
 		R.Phase = EPhase::Awake;
 		R.Seed = Seed;
+		R.Stickers.RunId = Seed;
 		// A label, never a name: letters and digits only, whatever was sent. The session log has no way to quote the rest.
 		R.Tester.clear();
 		for (const char Letter : Tester)
@@ -386,6 +412,7 @@ namespace Proto
 				R.bWatered = false;
 				R.Seeds -= 1;
 				DaySim::SeedPlanted(R.Today);
+				R.Stickers.Planted();
 				Log(SessionSim::SeedPlanted(PotKey, W.StrainRow, W.PlantRulesRow));
 				Saved();
 			}
@@ -558,6 +585,7 @@ namespace Proto
 		}
 		Tray.HarvestGrams = PlantSim::WeightGrams(Tray.Batch);
 		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
+		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, R.ProductName);
 		R.bPlanted = false;
 		R.Plant = PlantSim::FPlant();
 		if (!(R.Pan.TrueGrams > 0.f))
@@ -732,6 +760,7 @@ namespace Proto
 		{
 			R.ProductName = Name; // never written to the session log: it is what somebody typed
 			R.bNaming = false;
+			R.Stickers.Named(Name);
 			Seal();
 		}
 	}
@@ -1032,6 +1061,10 @@ namespace Proto
 				}
 			}
 			DaySim::PlantHourPassed(R.Today, Happened);
+			if ((Happened & PlantSim::Event::BecameThirsty) != 0)
+			{
+				R.Stickers.Thirsty();
+			}
 			R.bTrimming = R.bTrimming && PlantSim::CanHarvest(R.Plant);
 		}
 		Saved();
@@ -1079,6 +1112,7 @@ namespace Proto
 		static_cast<DaySim::FDay&>(Tomorrow) = DaySim::NextDay(R.Today, EconomySim::DayOf(Now()), RootsSoaked());
 		R.Today = Tomorrow;
 		R.Phase = EPhase::Summary;
+		R.Stickers.EndOfDay(W.Jobs);
 		Saved();
 		Cue(SimpleCue("Saved"));
 	}
@@ -1116,6 +1150,7 @@ namespace Proto
 			Card.Ended = Card.Ended.empty() ? "Missed" : Card.Ended;
 		}
 		UpdateDoor();
+		R.Stickers.EndOfDay(W.Jobs); // losing the flat earns nothing, but what was done that day still counts
 		Saved();
 		Cue(SimpleCue("Saved"));
 	}
@@ -1136,6 +1171,13 @@ namespace Proto
 		using EconomySim::EEventType;
 		Log(SessionSim::Happened(Event, Setup()), Event.Minute, 0);
 		DaySim::Heard(R.Today, Event); // a light bag or the rent, for the summary
+		// Exact for the size that was ordered, whatever size the bag was sealed as.
+		const bool bExact = Event.Package >= 0 && Event.Package < static_cast<int>(Setup().PackageSizes.size())
+			&& CraftSim::VerdictFor(Event.Grams, Setup().PackageSizes[static_cast<std::size_t>(Event.Package)].Grams, W.Bag->Steps[0].PerfectBand)
+				== CraftSim::EBagVerdict::Exact;
+		R.Stickers.Heard(Event, bExact,
+			Event.Bill >= 0 && Event.Bill < static_cast<int>(Setup().Bills.size()) && Setup().Bills[static_cast<std::size_t>(Event.Bill)].Name == "Rent",
+			R.Economy.Cash, static_cast<int>(W.Tune("WeekNobodyLostMinBags")));
 
 		const std::string Speaker = Event.Customer >= 0 && Event.Customer < static_cast<int>(Setup().Customers.size())
 			? Setup().Customers[static_cast<std::size_t>(Event.Customer)].Name

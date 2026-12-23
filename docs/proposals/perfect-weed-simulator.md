@@ -103,7 +103,7 @@ Without these, a grower would say "that's not how it goes" inside one grow.
 | M4 | The bud tells its story: look closely at it, and customers react and pay by quality | Steps 16 and 17, and tests 3 and 5. Without it careful growing earns the same as careless | Off | 2 |
 | M5 | Feeding, with leaves that answer | Step 5. The other half of daily care beside water | Off | 2 |
 | M6 | Two seed packets: the autoflower and one strain that flowers by light | Steps 1 and 9. Gives the first real choice | Off | 1 |
-| M7 | A light switch, the outlet timer, the true flowering rule and broken nights | Steps 3 and 9. Indoors, the light cycle is the grower's main lever | Off. The flowering rule is fixed, and broken nights are written and tested ([design version 2](broken-nights.md)). They need a version 3 for the cut's speed: see [the jobs](#the-jobs-before-each-slice) | 3 |
+| M7 | A light switch, the outlet timer, the true flowering rule and broken nights | Steps 3 and 9. Indoors, the light cycle is the grower's main lever | Off. The flowering rule is fixed, and broken nights are written and tested as design version 2. [Design version 3](broken-nights.md) fits them to the cut's speed and is not built: see [the jobs](#the-jobs-before-each-slice) | 3 |
 | M8 | A fact pass over every plant line on screen | Test 4 | Claude only | 0 |
 
 **Total: about 12 build weeks, roughly three months of evenings, on top of version one's 26.**
@@ -141,7 +141,7 @@ Each of these is true to life, and each either muddies the basics for a first-ti
 
 ## One grow, as it plays
 
-*Design version 2, 23 December 2026. Version 1 of this page said what the eight must-haves are and why. This part says how they play together as one grow cycle, what was measured when they were switched on, and what has to change before they are worth playing. It is built and played in the browser game first; the Unreal side is a short note at the end. Every number marked "assumption" is a first guess until it is computed or played.*
+*Design version 2, 23 December 2026. Version 1 of this page said what the eight must-haves are and why. This part says how they play together as one grow cycle, what was measured when they were switched on, and what has to change before they are worth playing. It is built and played in the browser game first; the Unreal side is a short note at the end. Every number marked "assumption" is a first guess until it is computed or played. Version 2.1, the same day: the second packet and the nights (slices 6 and 7) were measured and settled, in [Two packets, a dial and a switch](#two-packets-a-dial-and-a-switch-slices-6-and-7) and in [broken nights, design version 3](broken-nights.md).*
 
 ### What the player does, feels and risks
 
@@ -166,7 +166,7 @@ Five things make it so. Each was read off the real rules, and the grows were run
 2. **Drying costs a selling day and gives nothing back.** That is the $67.
 3. **Two shortcuts are free.** Drying up to two thirds faster than the line costs nothing at all, so crowding the branches beside the lamp is the best way to hang. And a plant left in the pot until morning is 3.5 g heavier and just as strong, so the loupe's "cut at the first amber" is the losing play.
 4. **Feeding is never right.** A plant that is never fed stays just above hungry until it is ripe (0.277 against a line of 0.25), and one capful with every watering halves the harvest.
-5. **Quiet Neighbor loses to Short Notice.** Under the starter lamp on 12 hours of light it gives 27 g against 23 g, scores 62 against 71, and the careless player's lamp kills it in 100 of 100 weeks. Its real strength is low smell, and nothing in the cut reacts to smell.
+5. **Quiet Neighbor loses to Short Notice.** Under the starter lamp on 12 hours of light it gives 27 g against 23 g, scores 62 against 71, and the careless player's lamp kills it in 100 of 100 weeks. Its real strength is low smell, and nothing in the cut reacts to smell. (Settled since: the second packet is Rent Party, [measured below](#the-second-packet-is-rent-party).)
 
 Also measured: one broken night changes nothing, because nothing in the game yet tells a plant with male flowers to seed itself, and the cut has no genetics rules for it. Over two weeks the careful player ends $70 ahead of the shortcut player ($215 against $145), but only because the measured shortcut player leaves buds hanging until they sell. Days with nothing to do but water, lamp and sleep fall from 4 of 7 to 3 of 7, and to 4 of 14 over the fortnight.
 
@@ -201,9 +201,9 @@ Similar games' best-liked chores are small hand games with a good and a bad way 
 | Cure (M2) | Leave it in glass | Hold it a day: most of the gain comes in the first game day | Sell tonight. It tempts every time the phone buzzes | The price follows the bud |
 | Read the resin (M3) | Hold the loupe over a bud | Strongest at all cloudy; heaviest a few hours on, as the amber spreads. Choose | Cut on the hairs, which turn first, with an order waiting | Strength slides as amber spreads. No two seeds ripen on the same hour |
 | Feed (M5) | Tip a capful into the can before a pour | Feed when the lower leaves pale. Hold back when the tips brown. Never a seedling | A capful in every can "to be safe" | The soil has to run low once in a grow. A smaller capful |
-| Choose a packet (M6) | Pick up one of two packets and read it | The quick small one with rent close, the slow one with time in hand | The slow one in week one, because bigger sounds better | The second packet has to win at something the cut pays for |
-| Set the timer and keep the dark (M7) | Turn the dial. Switch the room light off before opening the closet at night | Lay the plant's night over your own sleep, and do the pot's chores before lights-out | One look with the light on, to water a drooping plant or to read the resin | The room's light has to reach an open closet. A broken night has to warn before it costs |
-| Pick the male flowers (M7) | Find each one among the buds and pinch it off | All of them, the day they show | Leaving them | Something has to seed the plant |
+| Choose a packet (M6) | Pick up one of two packets and read it | Short Notice only wants the lamp on all day. Rent Party gives nearly twice the weight, stronger and louder, a day later, and only if its nights are kept | Rent Party because bigger sounds better, with the dial left alone | Rent Party's row retuned so the starter lamp can't burn it. Measured: it wins on weight and strength and is a draw in money ([below](#two-packets-a-dial-and-a-switch-slices-6-and-7)) |
+| Set the timer and keep the dark (M7) | Turn the dial. Shut the closet. Switch the room light off before opening it at night | Lay the plant's night over your own sleep, and do the pot's chores before lights-out | One look with the light on, to water a drooping plant or to read the resin | The room's light has to reach an open closet. A broken night has to warn before it costs. Long days in flower must grow nothing |
+| Pick the male flowers (M7) | Find each one among the buds and pinch it off | All of them, the day they show | Leaving them | Something has to seed the plant. Buds fill slower while the trouble lasts, so picking is no way out of keeping the dark |
 
 ### Every mistake arrives at the door
 
@@ -219,7 +219,8 @@ Test 3 says each mistake has to reach a customer in words the player can trace. 
 | Left too long on the line | Crumbles when squeezed, faint smell | Door: "I can hardly smell it" |
 | Sold uncured | Nothing to see | Text: fine, a bit harsh. The same bud a day later: smooth |
 | Mold | Grey fuzz, a musty smell | Door: refused, below a set safety mark (assumption: 70 of 100). Nobody gets sick from a bag before version 3 |
-| Seeded | Seeds when you break a bud open | Door or text: "it's full of seeds" |
+| Nights broken, flowers picked | Loose, airy buds with leaf grown through them | Door: a word about airy bud. The scale says the rest |
+| Seeded | Hairs dried from the tips, seeds when you break a bud open | Door or text: there are seeds in it. Measured, about one in every gram or two, so not "full of seeds" |
 
 Two things the harvest has to remember for this, which it doesn't today: how ripe it was when cut, and which trouble in flower was the worst. Today it keeps one care number, and the starter lamp alone pulls that down, so a remark built on it would blame a flawless grow. Remarks are measured against what the lamp allows. The words are rows in `DT_Barks`, one situation per cause in place of today's `LowQuality` and `HighQuality`. They are written: [which situation is which](../../Data/Story/README.md#the-grow-cycles-lines).
 
@@ -231,7 +232,7 @@ On the cut's preset a game day is 15 real minutes, so **a game hour is about 38 
 - **The line.** A well-hung branch is dry 12 to 13 hours after it is cut. Left hanging 9 hours past that, it has lost a quarter of its smell and 2 points of 100.
 - **The jar.** The cure's gain: 3.5 points after 8 hours, 6.3 after a day, 7.2 after two.
 - **Sleep.** The line dries while you sleep, and so does a damp jar's trouble. The mattress prompt gains a line while any jar has not been aired since it was filled.
-- **The plant's night and yours.** A flowering plant that goes by light needs 12 dark hours, and you sleep 9. Three of its dark hours are hours you are awake, and the timer lets you choose which.
+- **The plant's night and yours.** A flowering plant that goes by light needs 12 dark hours, and you sleep 9. At least three of its dark hours are hours you are awake, and the timer lets you choose which. The window is light from 6 a.m. to 8 p.m., so in at least one of them the closet has to stay shut ([which twelve hours](broken-nights.md#which-twelve-hours)).
 - **The day's shape.** Orders text from 10 a.m. and knocks start at 6 p.m. Mornings belong to the pot, the line and the jars, afternoons to the scale, evenings to the door.
 - **How wide a window is, honestly.** The snap is about two game hours wide, which is 75 real seconds awake. Missing it must cost smell and never the batch, and nothing may spoil in less than a night.
 
@@ -241,14 +242,14 @@ A run on the cut is two weeks and two rents. This is a Short Notice run played w
 
 | Day | Morning, at the stations | Afternoon and evening | New this day |
 | --- | --- | --- | --- |
-| 1 | Choose a packet, plant, water | Lenny, from the stash jar | As version one |
+| 1 | Plant, water | Lenny, from the stash jar | As version one |
 | 2 | Seedling: water, lamp, no food | About 6 p.m. Plumber's branch is on the door handle. Hang it | Hanging |
-| 3 | The branch snaps. Jar it. Within the hour the buds feel soft: lid off a while | Sell it rough tonight, or hold it | The stem, the jar, the lid |
+| 3 | The branch snaps. Jar it. Within the hour the buds feel soft: lid off a while. About noon a second packet and a timer are on the door handle | Sell it rough tonight, or hold it | The stem, the jar, the lid. Two packets to read |
 | 4 | Lower leaves pale: one capful | "Smooth", from whoever gets the branch. About 10 p.m. the loupe: cut tonight for strength, or sleep for weight | Feeding. The loupe |
-| 5 | If cut last night: plant seed 2; the harvest snaps late morning; jar it | First sale of your own harvest, uncured, or hold it | The same steps on your own bud |
+| 5 | If cut last night: choose a packet and plant seed 2. If it is Rent Party, turn the dial. The harvest snaps late morning; jar it | First sale of your own harvest, uncured, or hold it. Shut the closet when the lamp goes off | The same steps on your own bud. The packets, the dial and the dark |
 | 6 | Seedling 2. Lid. Look closely, and price it | Sell | What it is worth |
 | 7 | Jars | Sell. Rent tonight | Rent |
-| 8 to 14 | Grow 2 is cut around day 8 and grow 3 around day 12. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | Seeds by text. Two grows compared. The result card after rent 2 |
+| 8 to 14 | Grow 2 is cut around day 8 (a Rent Party around day 10, after three nights kept dark) and grow 3 around day 12, or day 14 behind a Rent Party. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | Seeds by text. Two grows compared. The result card after rent 2 |
 
 **What it does not fix.** With one pot, some days are still only water, lamp and a sale: measured, 3 of the first 7 without the branch, 1 of 7 with it, and 4 of 14 over the fortnight. Those are what sleep is for, or what a second pot (special S1) would fill. And the third harvest is cut too late to be cured and sold inside the run; the result card shows it as what is still in the room.
 
@@ -273,10 +274,105 @@ Each is a small job for Claude in the plain C++ simulation and the tables, with 
 | **The sweat** | A jarred harvest gets one new number for damp on the surface, apart from its weight. It rises in the first hours and falls while the lid is off. Soft buds are the usual sweat; fog on the glass means jarred too damp, and those go back on the line. A jar opened often no longer dries buds as fast as the line | A jar filled at the snap needs its lid lifted two or three times in two days. A first night slept on a damp jar costs smell, not the jar | Jarred buds feel damp again within hours; jars are opened often at first (Horticulture, Grow Bible, Botany). Rosenthal says seal and leave, so the books differ |
 | **Ripeness worth reading** | Strength peaks at all cloudy and slides as the amber spreads, while weight creeps on. Hairs turn before the resin. Each seed ripens a few hours early or late | Cutting on the hairs loses a third of the weight. Neither "tonight" nor "in the morning" wins every grow | Cloudy is the peak, amber fading; hair color is weak evidence (Horticulture, Rosenthal) |
 | **Hunger that comes** | Starting food, how fast it is used, and the capful's size on the preset | A Short Notice never fed shows pale lower leaves about a day before it is ripe and loses about a fifth of its weight. One capful at the sign fixes it. One with every can still burns | Hunger yellows the lower leaves, overfeeding burns the tips (Rosenthal, Horticulture) |
-| **A second packet worth planting** | Measure Quiet Neighbor again under the starter lamp, and Rent Party beside it. Then tune one, with its packet's words made true | The second packet beats Short Notice at weight or strength by enough to pay for its extra day, and a careless player's lamp doesn't kill it every time | Autoflowers are quicker and much smaller (the two trials) |
-| **Nights that can break** | Design version 3 of [broken nights](broken-nights.md) for this speed, where flowering lasts three nights. The room's light reaches the plant through an open closet (today only the lamp counts). The cut gets a genetics row so a plant can seed itself. Short Notice replanted under a dial left on 12 hours shows it | The first broken night warns and the second costs weight that the scale shows. Opening the closet with the room dark breaks nothing | One or two breaks may do nothing (Horticulture); Rosenthal disagrees |
+| **A second packet worth planting** | Measured on 23 December: Rent Party, with two numbers of its row changed ([below](#two-packets-a-dial-and-a-switch-slices-6-and-7)). Left to build: the row, its two tests, the one line of words that stops being true, and the packet's arrival on day 3 | The second packet beats Short Notice at weight or strength by enough to pay for its extra day, and a careless player's lamp doesn't kill it every time. Measured: it beats it at both and the lamp no longer kills it, but in money it is a draw, and none of the rows tried changes that | Autoflowers are quicker and much smaller (the two trials) |
+| **Nights that can break** | Designed and measured on 23 December: [broken nights, design version 3](broken-nights.md#on-the-growers-cut-three-nights). Left to build: its five rules (room light, the leaf sign, slower buds, long days in flower that grow nothing, every night judged as the lamp comes on), and the cut's genetics row so a plant can seed itself. A Short Notice left under a 12-hour dial already shows it, taller and thinner with small buds, so that sign is the page's to draw | The first broken night warns and the second costs weight that the scale shows. Opening the closet with the room dark breaks nothing. Measured on the scratch rules: the first costs 0.000 g, and the second 8% to 16% of the harvest even with the flowers picked (less when it comes in the last half day before the plant is ripe) | One or two breaks may do nothing (Horticulture); Rosenthal disagrees |
 
 Smaller ones, with the slice that needs them: seeds by text; a harvest's last line in the day's summary, saying what it weighed, what it made per gram and the two remarks heard most; the run's end on day 14 (`DemoLengthDays`) with its result card.
+
+### Two packets, a dial and a switch (slices 6 and 7)
+
+*Settled on 23 December 2026 by measuring and by attack. Nothing here is built: the numbers come from a scratch copy of the simulation, and the rules and tables are unchanged. The price that follows the bud (slice 1) is being built now, so every dollar below is on a stand-in for it, and [what depends on it](#what-depends-on-slice-1s-final-prices) is listed.*
+
+**What the player does, feels and risks.** They read two packets and pick one. They turn a dial that decides when the lamp is on. And from the day a Rent Party seed goes in, they keep its dark hours dark. The feeling is the first real plan in the game: this plant's nights are laid over my own. The risk is a plant that never flowers, one that comes in light, or one with seeds in it because somebody looked in.
+
+#### The second packet is Rent Party
+
+Measured under the starter lamp in careful hands, with the lamp on all day while the plant is leafy and the dial turned to 12 and 12 when it is old enough. Weight is dry, cut the hour it is ripe, with the end of the ripe window in brackets.
+
+| | Short Notice | Quiet Neighbor | Rent Party as the table has it | Rent Party retuned |
+| --- | --- | --- | --- | --- |
+| Ripe after | 3.6 days | 4.7 days | 5.0 days | 5.0 days, or 4.5 on 12 and 12 from planting |
+| Height when ripe | 69 cm | 100 cm | 137 cm. The lamp's chain stops at 140, so it burns in any hands | 112 cm, no burn |
+| Dry weight | 19.4 g (23.4 g) | 28.9 g (33.8 g) | 31.2 g (34.5 g) | 36.6 g (43.6 g) |
+| Strength | 12.7% | 13.7% | 15.0% | 16.1% |
+| Smell mark, of 100 | 48 | 26 | 60 | 63 |
+| Score, cured a day | 71.6 | 65.1 | 70.7 | 73.4 |
+| A careless player's lamp, never moved | Lives, 11.1 g | Dead in 100 of 100 weeks | Dead in 100 of 100 | Lives, 16 to 19 g |
+
+**Why not Quiet Neighbor.** Its selling point is low smell. On the cut, smell is a mark that buyers pay for and nothing punishes, so its bud scores 65.1 against Short Notice's 71.6, and any price that follows the bud pays it less. Retuned so the lamp can't kill it, and even with its strength raised to Rent Party's, it scores 68.1. Planted second by a careful player it takes $7 to $27 less over two weeks than Short Notice three times, and still $4 to $16 less in that stronger version. Its place is special S4, the neighbor who smells it.
+
+**The retune is two numbers** on Rent Party's row in `DT_PlantStrains`: `HeightAtFullFrameCm` from 110 to 90, and `Hardiness` from 45 to 75. Height, because under the starter lamp anything taller than 115 cm burns. Hardiness, because a careless player never raises the lamp: left at 70 cm, it kills the plant in every week measured below 72, and at 72 the plant is cut nearly dead. It is still the tallest strain in the shop and its smell is unchanged, so "Big, loud and peppery-citrus" stays true. One printed line stops being true and has to change: "Gets sick if you look at it wrong", in the `DT_Barks` line that begins "Huge." Rent Party is version 4 content that nobody has played, and its row is shared with the later versions, so two tests ("a tall strain outgrows a closet", "the biggest lamp pays") and a few numbers on [the grow problems page](grow-problems.md) change with it.
+
+#### What it is worth, honestly
+
+Two weeks and two rents, 100 runs for each row. The stand-in price is the usual price moved by one percent for each point of score above or below the stash jar's 64.
+
+| The three seeds | Careful player takes | Careless player pays the second rent in |
+| --- | --- | --- |
+| Short Notice three times | $504 | 99 of 100 |
+| Short Notice, Rent Party on 12 and 12 from planting, Short Notice | $509 | 100 of 100 |
+| The same, lamp on all day while leafy and the dial turned at the player's next look | $503 | 65 of 100 |
+| The same, the dial never turned | Pays both rents with $25 to spare | 0 of 100 |
+| Rent Party first, on 12 and 12 from planting | $507 | 100 of 100 |
+| Rent Party first, lamp on all day and the dial turned at the next look | $429 | The first rent is missed in 100 of 100 |
+
+In money Rent Party is a draw: planted second, or planted first with its dial turned to 12 and 12 that same day. Measured with the stand-in half as steep and twice as steep as well, the draw stays a draw (from $6 behind three Short Notice to $8 ahead, by how the dial was set) and Rent Party first on long days stays $67 to $87 behind. On today's grade prices the top three rows tie at $475. Two things make it a draw, both measured. The cut sells about 49 g in two weeks whatever is grown: three Short Notice already leave 29 g unsold. And its extra day pushes the third harvest past day 14. Doubling every regular's budget still sells 49 g. Doubling their orders as well sells 59 to 63 g, and Rent Party second is then anywhere from $40 behind to $10 ahead, by how its dial was set.
+
+What it does give: nearly twice the weight in the jar, stronger and louder bud that a customer can name, a careless player's best harvest (16 to 19 g against 11 g), and the only grow in which the dial, the dark and the male flowers exist.
+
+The job's target was a second packet that "beats Short Notice at weight or strength by enough to pay for its extra day". It beats it at both and the lamp no longer kills it. It does not pay more. None of the rows tried changes that, and it would take a far stronger strain to, because the cut pays for score and Rent Party's is only 1.8 points higher: 15 points better on strength and on smell, and 24 worse on look, since a plant on 12 hours gets half the light of one on 24. Two things would make it pay, and neither belongs to slice 6: somebody who buys by weight, and regulars who differ in what they want. Both are in [where the ideas not picked would fit](#where-the-ideas-not-picked-would-fit).
+
+#### How the packet arrives
+
+**Rent Party and the timer come to the door handle on day 3, not in the starter kit** (an assumption, yours to reverse). The table above is why. With both packets there on day 1, a new player can plant Rent Party first, and unless they turn the dial that same day, every casual and careless player measured has no harvest in time for the first rent. On day 3 it can't be planted first, it is there when the pot first comes free on the night of day 4, and day 1 stays exactly version one's. The day itself is the teaching design's choice (pull request 264): it is one number on the preset, where 1 would put the packet in the kit. Two seeds (assumption), and more come by text like any seeds.
+
+#### The dial
+
+A ring of 24 hours with a lit arc: the hour the lamp comes on and the hour it goes off, in whole hours. It starts on always-on, which is what version one's lamp does, so nothing changes until the player turns it. The timer sits between the outlet and the lamp, so on the cut the lamp has no switch of its own (assumption).
+
+| | One way | The other | Measured |
+| --- | --- | --- | --- |
+| Rent Party: when to give it long nights | 12 and 12 from the day it is planted. Nothing to remember | Lamp on all day while it is leafy, then 12 and 12 when two white hairs show where a leaf meets the stem | A real choice, not a shortcut: 34.5 g ripe in 4.5 days against 36.6 g in 5.0. Over two weeks the first takes as much or more ($509 against $503) and is the safe one for anybody who forgets |
+| Rent Party: never turning it | | Leaving the dial where Short Notice had it | It stays leafy and tall. A careless player's lamp kills it; in careful hands it just never flowers, and the pot is never free again. The second rent is paid by the careful player and missed by every other kind |
+| Short Notice after it | Back to always-on when the seed goes in | Leaving the dial on 12 and 12 | Half the harvest and weaker: 11.7 g against 23.4 g, 11.3% against 12.7%, score 64.0 against 71.6. The sign is a taller, thinner plant with small buds, all three of which the plant model reports already. In the two-week run this costs no money, because a third harvest is never sold in it |
+| Which 12 hours | | Any 12 | Every setting has a waking hour in which the closet has to stay shut: [which twelve hours](broken-nights.md#which-twelve-hours) |
+| Once it flowers | Leave the dial alone | Back to long days, for more light | Never better. With the lamp on all day the harvest is at best 15% lighter, and every night counts as broken |
+
+The goal strip names each of these once, the first time it matters, and never says when: the dial when a Rent Party seed goes in, the closet door the first time the lamp goes off with the door open, and always-on when a Short Notice seed goes in under a 12-hour dial.
+
+#### The switch and the door
+
+The room is lit by its switch, or by the window from 6 a.m. to 8 p.m. The scale, the bags, the close look, the loupe, the packets and the front door all need light. Sleeping, the phone, lifting the pot and pouring don't. Lying down switches the light off.
+
+The closet door, which today opens once and stays open, becomes a door: a tap opens it, a tap shuts it, and it stays where it was left. Shut, the plant can't be seen or reached. In a dark room the page shows shapes and the window, and an action that needs light says so. The hand rule on a selling evening, once the window is dark at 8 p.m., is *switch off, open, pour, shut, switch on*. The mattress prompt gains a line while the closet is open, a Rent Party is in the pot and the dial is off always-on.
+
+The stash jar is carried to the table on day 1, as today, and the cure jars stand on the shelf, so a sale never opens the closet. The rail by the lamp is inside it, so checking branches there in the plant's dark hours breaks its night like any other look.
+
+#### Then the nights
+
+All of it is in [broken nights, design version 3](broken-nights.md#on-the-growers-cut-three-nights). In short, for a Rent Party that would have given 34.5 g:
+
+| Nights broken | The next morning | The harvest |
+| --- | --- | --- |
+| One | New leaf among the buds | 34.5 g. The first one is free |
+| Two in a row | Male flowers, and a lit day to pick them | 29.7 g with every flower picked. 26.1 g, weaker and with 17 seeds, if they are left |
+| All three | The flowers come back | 26.9 g picked, 24.3 g left |
+
+Turning a night into a warning first and a cost second took three changes to the plant model, each found by measuring the draft: long days in flower grow nothing, every night is judged the hour the lamp comes on, and room light is recorded as a lit hour that grows nothing.
+
+#### What depends on slice 1's final prices
+
+- **Every dollar on this page.** The order of the planting plans did not change for a stand-in half or twice as steep, and on grade prices most of them tie, so the choice of Rent Party doesn't depend on it. The amounts do.
+- **What a seeded harvest loses at the door.** Its score is up to 3.0 points lower, through strength alone: 1.2 to 3.0 when the flowers opened early in flowering, about 1 or less when they opened on the last day. Whether seeds should cost more than that is the price rule's call.
+- **What broken nights cost in money: nothing, however the price is worked out.** A harvest made lighter by slow buds scores the same, and the regulars don't buy the grams it is missing anyway. Its cost is on the scale, in the jar and in what the customer says. That is true of every mistake on the cut that only costs weight, and it is the same gap as Rent Party's draw.
+- **The remarks.** They hang on the harvest's "worst trouble in flower", which slice 1 adds. Broken nights and seeds are two more causes for it. How they rank against thirst, hunger and burn is for that rule to say; a seeded harvest should say seeds first.
+
+#### How slices 6 and 7 were checked
+
+- **Measured twice.** Round 1 on the rules as they stand: the three strains, the planting plans over two weeks, the nights. Round 2: the nights again, with the three changes patched into a scratch copy (68,040 single grows), and, on the rules as they stand, a grid of 30 Rent Party rows and the two weeks again. The two-week runs charge nothing for broken nights. The tables and the scratch code are in the project's files (`grow-cycle/slices-6-7-measurements.md`, `slices-6-7-packet-round-2.md`, `slices-6-7-nights-round-2.md`), not in this repository.
+- **Attacked** by a helper playing for shortcuts: 25 findings (`grow-cycle/red-team-slices-6-7.md`). Most are answered here or on the broken nights page. Three suggestions to cut were not taken. Dropping the room's switch: it is the hand game these slices exist for, and it is needed from 8 to 10 p.m. on three of the four settings in the table. Shrinking the dial to one hour and an on-off choice: a day that is too short or too long is a mistake the books name, and the touch try-out will show whether two tabs are too fiddly. Picking the flowers all at once: finding each one is the other hand game the try-out is testing.
+- **Checked against the book notes** by a third helper (`grow-cycle/book-check-slices-6-7.md`): fifteen claims. What the notes don't support is labelled as a game choice on the broken nights page.
+- **Not measured:** the hand games; a real player; whether a new player finds the dial in time, which the goal strip's three lines are a guess at; anything in Unreal. Seeds, power and the timer are not charged for. Every number will move as slices 1 to 5 land, which is what measuring the week again after each slice is for.
 
 ### The preset: how the eight come in alone
 
@@ -297,8 +393,8 @@ Two other ways were weighed. Giving the cut its own version number between 1 and
 - **Goes in:** what the player's hands do (which packet, capfuls, the dial, the room light, the cut hour, clip spots, take-down hour, jar hour, lid lifts, the price). **Comes out:** grams, the six marks of the report card the model already keeps (strength, smell, look, smoothness, safety, sameness), the customers' words, and cash.
 - **Data:** every number is a column in `DT_PlantRules`, `DT_GameRules`, `DT_Seeds`, `DT_Equipment`, `DT_GradePrices` or `DT_Barks`. The page's own hand-game timings go in the prototype's `tuning.csv`.
 - **Ways to fail, mildest first:** a rough batch that sells for less; a batch nobody praises; a seeded harvest; a moldy jar thrown out; a dead plant; a missed rent, which ends the run. Before the first rent the next harvest is four days off, so a lost first harvest can lose the run. That is why the first mistake at each new step has to cost smell or money and never the batch, as [the first ten minutes](../first-ten-minutes.md) already asks of version one.
-- **Debug:** in the browser, the Sandbox gets a "Jump to" list: a plant ripe tonight, branches an hour from the snap, a jar in its sweat, a flowering plant with one broken night, the last seed. In Unreal the same list becomes `fa.` commands in the debug room, beside `fa.Flower`, `fa.Nights` and `fa.PickFlowers`, which exist.
-- **Saves:** the plant's and the harvest's numbers are saved by the simulation already. New to save: where each branch hangs and what its clip tag says, which jar holds which harvest and whether its lid is off, the sweat, how ripe a harvest was cut and its worst trouble, each seed's own ripening hour, seeds left per packet, the dial and the two switches, the food left in the bottle, and each harvest's tally for its last line. A save names its preset, so a version one run stays a version one run after the page updates, and every slice adds one save from before it to the old saves that must still open.
+- **Debug:** in the browser, the Sandbox gets a "Jump to" list: a plant ripe tonight, branches an hour from the snap, a jar in its sweat, a Rent Party old enough and waiting for its night, a flowering one with one broken night, one with male flowers showing, one at dusk with the closet open, the last seed. In Unreal the same list becomes `fa.` commands in the debug room, beside `fa.Flower`, `fa.Nights` and `fa.PickFlowers`, which exist.
+- **Saves:** the plant's and the harvest's numbers are saved by the simulation already. New to save: where each branch hangs and what its clip tag says, which jar holds which harvest and whether its lid is off, the sweat, how ripe a harvest was cut and its worst trouble, each seed's own ripening hour, seeds left per packet, the dial, the room's switch and the closet door, the food left in the bottle, and each harvest's tally for its last line. A save names its preset, so a version one run stays a version one run after the page updates, and every slice adds one save from before it to the old saves that must still open.
 - **Links:** selling (the score changes what a regular pays), [the first ten minutes](../first-ten-minutes.md) (day 1 is untouched), [broken nights](broken-nights.md), [what goes wrong with a grow](grow-problems.md) (its air, pests and pH stay off), [the browser game's plan](../mobile-game.md) (the goal strip names a new step once and never says when).
 
 ### Built and played in the browser first
@@ -314,8 +410,8 @@ Decided on 23 December 2026: nothing is built in Unreal until this side is much 
 | 3. The cure jars (M2) | Jar, lift the lid, hold or sell. Plumber's branch on day 2 (an assumption you can reverse) | The sweat. A moldy bag is refused. The branch's weight on the preset, 0 for none | Jars on the shelf, the squeeze, fog on the glass. The mattress's line about a jar not yet aired | Jars, lids, the sweat | Sleep on a damp jar once |
 | 4. The loupe (M3) | Read the resin and choose the hour to cut | Ripeness worth reading | The loupe view. The plant looks ready early | Each seed's own ripening hour | Cut one plant on the hairs and one on the resin |
 | 5. Feeding (M5) | Feed or hold back | Hunger that comes | The bottle and the cap. Pale leaves, burnt tips | Food left | Burn the tips, then bring the next leaves in clean |
-| 6. Two packets and the timer (M6, M7) | Choose a seed, flick the switches, turn the dial | A second packet worth planting. Seeds by text | Two packets to read. The room's switch, the dial, a dark room. The cure jars stay on the shelf, outside the closet, so an evening sale never opens it | The dial, the switches, seeds per packet | Make a plant flower by turning the timer |
-| 7. Broken nights (M7) | Break a night, find the flowers, pick them or weigh the loss | Nights that can break | Male flowers on the plant, picked one by one. Seeds in the bud | The plant's genes | Open the closet with the light on once, and save the harvest |
+| 6. Two packets and the timer (M6, M7) | Choose a seed, turn the dial, shut the closet, flick the room's switch | A second packet worth planting: Rent Party's row, and the packet and timer on the door handle on day 3. Seeds by text. Room light in the plant's light record, long days in flower that grow nothing, and the sign of a plant waiting for its night | Two packets to read. The dial, the room's switch, a closet door that shuts, a dark room. The cure jars stay on the shelf, outside the closet, so an evening sale never opens it | The dial, the switch, the closet door, seeds per packet | Make a Rent Party flower by turning the timer. Then grow a Short Notice with the dial forgotten |
+| 7. Broken nights (M7) | Break a night, see the leaf, find the flowers, pick them and weigh the loss | Nights that can break: the leaf sign, slower buds, every night judged as the lamp comes on, the cut's numbers and genetics row, self-seeding each hour | New leaf among the buds. Male flowers on the plant, picked one by one. Seeds in the bud. Two remarks at the door | The plant's genes | Open the closet with the light on once, and lose nothing. Do it two nights running, and weigh what it cost |
 | 8. The run (M8) | Play two weeks to a result card | The run ends on day 14. The fact pass | The result card. Keep playing | The run's end | Play a careless run and a careful one |
 
 After every slice the week is measured again with the same players, and a slice whose good way doesn't beat its shortcut over two weeks is not finished. After slice 8 the five tests at the top of this page can be checked in the browser.
@@ -326,11 +422,22 @@ After every slice the week is measured again with the same players, and a slice 
 2. **The round, with the price first (this design).** The pot is replanted the day it is cut, so the stations overlap, and nothing is built before the feedback that makes it matter. No new object beyond the must-haves.
 3. **A second pot** (special S1). Two plants at different ages fill the quiet days and let two grows be compared side by side. It is not picked, and it would sit on top of the round, not replace it.
 
-### One assumption that is yours to reverse
+### Assumptions that are yours to reverse
 
 **Plumber's branch on day 2 is in the design.** You haven't been asked yet: it was put in as the recommended choice so the work could go on, and it is kept easy to take out. It is one number on the preset (the branch's weight, where 0 means no branch) and one text from Plumber, and nothing else in the design depends on it. Say the word and it goes.
 
 Day 2 is the emptiest day of the first week. That evening a text says there is something on your door handle: one fresh-cut branch from Plumber's own plant, about an eighth once dry, to finish yourself. The player learns the line, the stem, the jar and the lid on somebody else's bud while their own seed grows, and does it again on their own harvest on day 5. Measured with a larger branch (10 g dry): quiet days in week one fall from 3 to 1, the careful player's money doesn't change, and more bud is left unsold. Without it, the line and the jars are first met on the player's own first harvest, where a mistake costs the most.
+
+**Six more came in with slices 6 and 7.** Each is the recommended choice, put in so the work could go on, and each is small to take out:
+
+| Assumption | Why | To reverse it |
+| --- | --- | --- |
+| Rent Party and the timer come to the door handle on day 3, not in the starter kit | Measured: planted first, with the dial not turned that same day, it gives every casual and careless player no harvest in time for the first rent. And day 1 stays version one's | One number on the preset: the day the second packet arrives, where 1 puts it in the kit |
+| Two Rent Party seeds with it | Room for one mistake | One number on the preset |
+| Once the timer is plugged in, the lamp has no switch of its own | One control fewer. The same mistake is still there to make at the closet door | The page's choice. The rules already count a lamp switched on by hand |
+| The phone's screen is not a light, and there is no torch | The phone has to be answerable in the dark | A rule of the page |
+| Seeds found in a seeded harvest can't be planted | Breeding is Update 1 | Later |
+| The first time the dial is turned, its dark half starts at 7 p.m. | The setting that leaves the mornings free | One number in the page's `tuning.csv` |
 
 ### Where the ideas not picked would fit
 
@@ -343,7 +450,9 @@ Day 2 is the emptiest day of the first week. That evening a text says there is s
 | S6, the damp bag | The scale: buds between the snap and too damp to bag |
 | S7, stored buds fade | The cure jars: gives holding a jar a far end |
 | S8, a grow journal | A harvest's last line is its first page |
-| S9, customers who differ in strength | The door: the regulars' own weights for strength, smell and look are in their rows already |
+| S9, customers who differ in strength | The door: the regulars' own weights for strength, smell and look are in their rows already. It is also where Rent Party's stronger, louder bud could earn more than Short Notice's (not measured) |
+| Somebody who buys by weight (new, from measuring slices 6 and 7) | The scale: what the regulars leave. The cut sells about 49 g in two weeks and a careful player's one pot grows 70 g or more, so weight alone is worth nothing at the till. `ContactBuysPerGramUSD` is a game rule already, 0 on version one's row and 4 on the full demo's, and the economy model doesn't use it yet. It is what would make Rent Party's weight pay, and what would make every mistake that only costs weight show in money |
+| A green bulb to work by (new) | The room's switch: the books' own way to see into the closet at night (Horticulture). Left out because a dark room teaches the same rule with nothing to buy |
 | D1, an exact bag as a skill | The scale. Nothing here depends on it |
 
 ### Unreal, later
@@ -356,6 +465,7 @@ Nothing in this part needs Unreal to be judged. When the room is built, the rule
 - **Attacked:** a second helper read this design against the rules, the books and play test 2, and compiled the plant model to check single grows. Its 24 findings are folded in above; the five in "Measured first" were found by both.
 - **Not measured:** a player who stays up to cut on the evening the plant is ripe; anything in the jobs table, whose targets are still to be met; the hand games, which no number can judge.
 - **Simplified in the measurement:** the shortcut and careless players leave buds on the line until they sell, and a jar's sweat doesn't exist yet, so every jar filled at the snap was perfect.
+- **Slices 6 and 7** were measured, attacked and checked against the books again, on their own: [how slices 6 and 7 were checked](#how-slices-6-and-7-were-checked).
 
 ## What this costs, honestly
 

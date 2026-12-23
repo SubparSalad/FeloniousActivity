@@ -4,9 +4,9 @@
 
 | | |
 | --- | --- |
-| **Fits** | Nothing in version one. The game starts counting in demo version 6, with the end-of-demo stats (#230). Steam achievements arrive with stage 4 |
+| **Fits** | Nothing in the Unreal version one. It starts counting in demo version 6, with the end-of-demo stats (#230). Steam achievements arrive with stage 4. The browser game counts version one's twelve already, as [jobs and a sticker book](mobile-game.md#the-build-order) |
 | **What exists** | This page, 58 achievements in [DT_Achievements](../Data/Progression/DT_Achievements.csv), the 62 numbers behind them in [DT_TrackedStats](../Data/Progression/DT_TrackedStats.csv), and a check that both hold together |
-| **What doesn't** | Any code. Nothing adds these numbers up yet, and the save has no place for them |
+| **What doesn't** | Any code in the Unreal game. Nothing adds these numbers up there yet, and its save has no place for them |
 
 ## The short version
 
