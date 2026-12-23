@@ -11,8 +11,9 @@ import { Robot, open } from './robot.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const get = (name) => import(pathToFileURL(`${folder}/${name}`));
-const { PICKS, GRABS, KNOCKS, PLACES, ODDS, MIX } = await get('sound-picks.js');
+const { PICKS, GRABS, KNOCKS, PLACES, ODDS, MUSIC_LOUD, MIX } = await get('sound-picks.js');
 const { TAKES } = await get('sound-takes.js');
+const { MUSIC } = await get('music-takes.js');
 const { loudHere, oddOne, sceneOf, soundsBetween } = await get('soundscene.js');
 const { createSamples } = await get('samples.js');
 
@@ -69,6 +70,7 @@ await test('the numbers are ones the mix can use', () => {
     check(pick.loud > 0 && pick.loud <= 1, `${name} is ${pick.loud} loud. It goes from 0 to 1`);
     check((pick.wander || 0) <= 0.08, `${name} wanders ${pick.wander}: more than 0.08 sounds like another thing`);
   }
+  for (const name of Object.keys(MUSIC)) check(MUSIC_LOUD[name] > 0 && MUSIC_LOUD[name] <= 0.25, `the piece ${name} is ${MUSIC_LOUD[name]} loud: over the room, but under 0.25`);
   check(MIX.ceiling < 0.891, 'the ceiling has to stay under -1 dB, which is 0.891');
   for (const [name, { at, hard }] of Object.entries(KNOCKS)) check(at.length === hard.length, `${name} has ${at.length} knocks and ${hard.length} strengths`);
 });
@@ -109,14 +111,14 @@ await test('something comes by itself everywhere, but only where and when it can
 });
 
 await test('no bare tones: nothing is made from an oscillator', () => {
-  for (const file of ['sound.js', 'soundmix.js', 'samples.js', 'soundscene.js']) check(!/createOscillator/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} makes a tone`);
+  for (const file of ['sound.js', 'soundmix.js', 'samples.js', 'soundscene.js', 'soundmusic.js']) check(!/createOscillator/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} makes a tone`);
 });
 
 await test('the title screen waits for none of it', () => {
   // A plain import is fetched before the title. The mix, its numbers and its files are asked for later.
   const door = readFileSync(`${folder}/sound.js`, 'utf8');
   check(!/^\s*import\s/m.test(door), 'sound.js brings other scripts in before the title');
-  check(!/from '\.\/(soundmix|samples|sound-picks|sound-takes|soundscene)\.js'/.test(readFileSync(`${folder}/main.js`, 'utf8')), 'main.js brings the mix in before the title');
+  check(!/from '\.\/(soundmix|samples|sound-picks|sound-takes|soundscene|soundmusic|music-takes)\.js'/.test(readFileSync(`${folder}/main.js`, 'utf8')), 'main.js brings the mix in before the title');
 });
 
 await test('what you hear often has four takes', () => {
@@ -183,11 +185,13 @@ await test('a change in the game is heard once', () => {
 await test('in two weeks of the real game, the rent is heard on both rent days and never else', async () => {
   const raw = await open(folder, 'sim.mjs', null);
   const heard = [];
+  const rentDays = new Set();
   let robot = null;
   let before = null;
   const look = () => {
     if (!robot || !robot.view || !robot.view.clock) return;
     const now = sceneOf({ view: robot.view, spot: 'table', open: '', still: false });
+    if (now.phase === 'awake' && now.rentDay) rentDays.add(robot.view.clock.day);
     for (const name of names(before, now)) heard.push(name === 'RentPaid' ? `RentPaid ${robot.view.summary.day}` : name);
     before = now;
   };
@@ -195,6 +199,7 @@ await test('in two weeks of the real game, the rent is heard on both rent days a
   robot.play();
   look();
   same(heard.filter((name) => name.startsWith('RentPaid')), ['RentPaid 7', 'RentPaid 14'], 'rent');
+  same([...rentDays], [7, 14], 'the days with the music of rent day');
   same(heard.filter((name) => name === 'LightsOut').length, 15, 'nights');
   check(heard.includes('Offer'), 'nobody haggled in two weeks');
 });

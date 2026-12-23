@@ -104,6 +104,10 @@ export const ODDS = {
 };
 export const ODD_EVERY = [25, 75]; // seconds from one to the next, somewhere in between
 
+// How loud each piece of music is. A little over the room and far under your hands. When each one plays
+// is in soundmusic.js. neighbor is 4C's record, so it comes through a wall.
+export const MUSIC_LOUD = { day: 0.16, night: 0.16, rent: 0.2, neighbor: 0.16 };
+
 // The whole mix. lift turns everything up to suit a phone's speaker, ceiling is the highest a peak may
 // reach (1 is the most there is), and a knock or a buzz pushes the background down to duckTo for duckFor.
 export const MIX = { lift: 4.2, ceiling: 0.84, duckTo: 0.4, duckFor: 0.9 };
