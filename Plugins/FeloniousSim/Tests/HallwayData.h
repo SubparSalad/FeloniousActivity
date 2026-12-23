@@ -192,6 +192,7 @@ namespace SimTest
 				Out.Where = static_cast<EPlace>(Name(Reactions, Row, "Where", PlaceNames, PlaceCount));
 			}
 			Out.Priority = Reactions.Whole(Row, "Priority");
+			Out.bWaitsOnStairs = Reactions.Text(Row, "Action") == WaitsOnStairsAction;
 			Data.Setup.Reactions.push_back(Out);
 		}
 		return Data;

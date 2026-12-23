@@ -183,6 +183,7 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 				Out.Where = static_cast<HallwaySim::EPlace>(NameColumn(Row.Where, HallwaySim::PlaceNames, HallwaySim::PlaceCount, Table, Pair.Key, TEXT("Where"), OutProblems));
 			}
 			Out.Priority = Row.Priority;
+			Out.bWaitsOnStairs = FindModelName(&HallwaySim::WaitsOnStairsAction, 1, Row.Action) == 0;
 			OutSetup.Reactions.push_back(Out);
 		}
 	}
