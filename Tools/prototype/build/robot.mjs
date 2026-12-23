@@ -32,15 +32,21 @@ const STYLES = {
 };
 // Each week: who plays, the game's seed, how many days, and the mornings that start from the
 // save instead of going on, as a page that was closed and opened again.
+//
+// `back` is the days the player comes back after a real day away, as the page says with the
+// command 'back': 'morning' on getting up, when a text of that day comes before its time, or
+// 'evening', when the day's texts are all in and a regular only says hello. `closes` are the
+// mornings on which the page is closed and opened again right after that, and says 'back' once more.
+const EVENING_HOUR = 20;
 const WEEKS = [
-  { style: 'Careful', seed: 1, days: 14, reopen: [3, 9] },
-  { style: 'Casual', seed: 2, days: 10, reopen: [] },
+  { style: 'Careful', seed: 1, days: 14, reopen: [3, 9], back: { 2: 'morning', 4: 'evening', 6: 'morning', 9: 'morning' }, closes: [6] },
+  { style: 'Casual', seed: 2, days: 10, reopen: [], back: { 3: 'morning', 5: 'evening' }, closes: [3] },
   { style: 'Greedy', seed: 3, days: 10, reopen: [2] },
-  { style: 'Idle', seed: 4, days: 8, reopen: [] },
-  { style: 'Clumsy', seed: 5, days: 9, reopen: [4] },
+  { style: 'Idle', seed: 4, days: 8, reopen: [], back: { 3: 'morning', 4: 'evening' } },
+  { style: 'Clumsy', seed: 5, days: 9, reopen: [4] }, // it sends 'back' among everything else
   // Every slider of the page at its one end, then at its other.
   { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0 },
-  { style: 'Casual', seed: 7, days: 9, reopen: [4], slidersAt: -1 },
+  { style: 'Casual', seed: 7, days: 9, reopen: [4], slidersAt: -1, back: { 2: 'morning' } },
   // The browser game's pace, the Phone row of DT_GameRules (docs/mobile-game.md, step 6). A Casual
   // week leaves a knock, so somebody waits that row's time at the door. Each time it is opened again
   // the game's own row is loaded first, as on a fresh page, and the save has to bring its own back.
@@ -51,7 +57,7 @@ const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'po
   'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed'];
 const ACTIONS = ['closet', 'look', 'soil', 'seed', 'pour 250', 'pour end', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
-  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'count', 'accept 1', 'accept 2', 'decline 3'];
+  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'count', 'accept 1', 'accept 2', 'decline 3', 'back'];
 const LONGEST_WEEK = 60000; // lines; a week that needs more is stuck
 
 function dice(seed) {
@@ -96,7 +102,7 @@ export class Robot {
     this.answers = [];
     this.sittings = [];
     this.view = {};
-    this.count = { sales: 0, harvests: 0, refused: 0 };
+    this.count = { sales: 0, harvests: 0, refused: 0, early: 0, hello: 0, quiet: 0 };
     this.ignored = new Set(); // knocks this player decided not to answer
   }
 
@@ -133,16 +139,59 @@ export class Robot {
       this.day();
     }
     this.ask('truth');
-    if (this.view.phase === 'evicted') this.endSitting();
+    if (this.view.phase === 'evicted') {
+      if (this.week.back) this.sendQuietBack(); // nothing to say to somebody who lost the flat
+      this.endSitting();
+    }
+  }
+
+  // One 'back', and what came of it: 'early' (a text before its time), 'hello' or 'quiet'.
+  sendBack() {
+    const rows = () => this.view.phone.threads.flatMap((thread) => thread.entries.map(({ line }) => line.row));
+    const had = rows();
+    const reply = this.send('back');
+    const fresh = rows();
+    for (const row of had) fresh.splice(fresh.indexOf(row), 1);
+    if (fresh.length > 0) return fresh[0].includes('_WhileOut_') ? 'hello' : 'early';
+    if (reply.cues.length > 0 || Object.keys(reply.view).length > 0) throw new Error(`"back" changed something but brought no text: ${this.answers.at(-1).slice(0, 200)}`);
+    return 'quiet';
+  }
+
+  sendQuietBack() {
+    const brought = this.sendBack();
+    if (brought !== 'quiet') throw new Error(`day ${this.view.clock.day}: "back" brought a text ("${brought}") when it had to be quiet`);
+  }
+
+  // Back after a real day away. The page may say so as often as it likes: the second time in a
+  // sitting has to be quiet.
+  comeBack() {
+    this.count[this.sendBack()] += 1;
+    this.sendQuietBack();
   }
 
   day() {
     const day = this.view.clock.day;
     this.looked = -Infinity;
+    const back = this.week.back?.[day];
+    if (back === 'morning') {
+      this.comeBack();
+      if (this.week.closes?.includes(day)) {
+        // The page is closed and opened again the same morning. Whether a second text may come then
+        // is for the save to say (away.test.mjs checks it). Here the builds only have to agree.
+        this.endSitting();
+        this.send(`resume ${this.ask('save').save}`);
+        this.count[this.sendBack()] += 1;
+      }
+    }
     if (!this.style.idle) this.morning();
+    let evening = back === 'evening';
     while (this.view.phase === 'awake') {
       this.send(`tick ${this.style.step}`);
       if (this.view.phase !== 'awake') break;
+      if (evening && this.view.clock.minute >= (day - 1) * 1440 + EVENING_HOUR * 60) {
+        evening = false;
+        this.comeBack();
+      }
       if (this.style.clumsy) this.fumble();
       if (this.style.idle || this.view.phase !== 'awake') continue;
       this.minute();
@@ -151,6 +200,7 @@ export class Robot {
     }
     if (this.view.phase !== 'summary') return;
     if (this.style.clumsy) this.mash(); // while asleep
+    if (back) this.sendQuietBack(); // and there is nothing to say over the end of the day
     this.send('wake');
     // The log can be compared with the game right after a wake, where its last line is the game's last minute.
     const next = this.view.clock.day;
@@ -310,6 +360,7 @@ if (started !== realpathSync(fileURLToPath(import.meta.url))) {
   // Another script wants the robot for a scene of its own.
 } else if (mode === 'play') {
   const summary = [];
+  const cameBack = { early: 0, hello: 0 };
   const { createNumbers } = await load(built, 'numbers.js');
   const { sliders } = createNumbers((path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
   for (const week of WEEKS) {
@@ -326,10 +377,13 @@ if (started !== realpathSync(fileURLToPath(import.meta.url))) {
       if (changes) writeFileSync(`${name}-sitting${index + 1}.numbers`, `${words(changes)}\n`);
     });
     const { count, view } = robot;
+    for (const kind of Object.keys(cameBack)) cameBack[kind] += count[kind];
     summary.push(`  ${week.style}${week.pace ? ` on ${week.pace}` : ''}: ${robot.lines.length} lines, to day ${view.clock.day}${view.phase === 'evicted' ? ' (evicted)' : ''}, `
-      + `${count.harvests} harvests, ${count.sales} sales, $${(view.jar.cents / 100).toFixed(2)} left, ${count.refused} lines refused${changes ? `, with ${words(changes)}` : ''}`);
+      + `${count.harvests} harvests, ${count.sales} sales, $${(view.jar.cents / 100).toFixed(2)} left, ${count.refused} lines refused${week.back ? `, back: ${count.early} early, ${count.hello} hello, ${count.quiet} quiet` : ''}${changes ? `, with ${words(changes)}` : ''}`);
   }
   console.log(summary.join('\n'));
+  // The builds are only compared on what happens, so both kinds of text have to have happened.
+  if (!cameBack.early || !cameBack.hello) throw new Error(`"back" never brought ${cameBack.early ? 'a hello' : 'a text before its time'} in these weeks`);
 } else if (mode === 'answer') {
   for (const file of readdirSync(out).filter((name) => name.endsWith('.lines'))) {
     const call = await open(built, 'sim-js.mjs', numbersOf(join(out, file.replace(/\.lines$/, ''))));

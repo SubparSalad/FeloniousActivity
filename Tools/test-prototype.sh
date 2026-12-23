@@ -6,7 +6,9 @@
 #      random, on the WebAssembly build. The same lines go to the plain JavaScript build and
 #      to a program built for this PC. Every answer has to match, byte for byte. Two more weeks
 #      have every slider of the Sandbox at one end, then at the other. The PC plays
-#      those by tables that the balance sweep's code has changed, not the page's. An eighth
+#      those by tables that the balance sweep's code has changed, not the page's.
+#      Some days the player comes back after a real day away ('back'), so a text that
+#      comes before its time and a regular's hello are compared as well. An eighth
 #      week is played at the phone's pace, by the Phone row of DT_GameRules
 #      (docs/mobile-game.md, "The phone's pace"). It is closed and opened again twice, with
 #      the PC demo's row loaded in between, so its save has to bring its own row back.
@@ -21,6 +23,8 @@
 #      run keeps the pace it started with, and the report plays a run by the row its log
 #      names. Then the goal strip's line is checked at each step of a first day, and every
 #      way to press Add at the scale: by finger, mouse and keyboard, tapped and held.
+#      And the phone's clock is set every which way, and the run quit, reloaded and pasted
+#      back: none of it may pay or lose a run (Tools/prototype/build/away.test.mjs).
 #   4. The simulated players of Tools/test-sim.sh play a week in the page's playtest report and
 #      in the PC's. The logs and the reports have to match, byte for byte, on the robot's logs too.
 #   5. The page that walks through a playtest says what the log says, in the right order and with
@@ -147,6 +151,8 @@ echo "Bedtime and the morning after:"
 "$NODE" "$BUILD/morning.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+echo "The phone's clock, and coming back:"
+"$NODE" "$BUILD/away.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 echo "The sticker book:"
 "$NODE" "$BUILD/stickers.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 

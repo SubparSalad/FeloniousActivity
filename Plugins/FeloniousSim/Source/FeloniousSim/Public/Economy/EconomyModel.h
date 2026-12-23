@@ -376,6 +376,16 @@ namespace EconomySim
 	// Sets your price per gram, clamped to the rules' limits. Returns the price set.
 	FCents SetPricePerGram(FEconomy& Economy, const FSetup& Setup, FCents PricePerGram);
 
+	// Sends today's next planned order text now instead of at its hour, for a player who comes
+	// back after a real day away (the browser game). It moves a text that was coming anyway and
+	// never makes one, so nobody buys more for it. The knock keeps its hour. Returns false when
+	// no text is planned for the rest of today.
+	bool TextAhead(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents);
+
+	// Whether this regular has written before, still would today and has no order open, so they
+	// might just say hello.
+	bool KeepsInTouch(const FEconomy& Economy, const FSetup& Setup, int Customer);
+
 	// Accepts or declines a texted order. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
 

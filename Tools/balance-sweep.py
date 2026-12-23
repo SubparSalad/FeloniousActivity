@@ -16,6 +16,10 @@ It writes:
   --try Lever=Value  plays one combination against the tables as they stand and
                      prints the difference, without writing anything. Repeat it
                      to change several levers at once.
+  --comes-back       plays each week twice, never away and back after a real day before
+                     every game morning (the browser game's texts while you were out), and
+                     prints rent paid and the jar after rent for both, without writing
+                     anything. With --try, at those numbers as well as today's.
   --weeks N          weeks per player per setting (default 100)
   --no-pairs         one lever at a time only (faster)
   --quick            a fast check that everything runs: 5 weeks, no pairs, no files
@@ -206,15 +210,18 @@ def apply_lever(lever, value, data_root):
 # Playing the weeks
 
 
-def play(binary, weeks, levers_by_id, setting):
-    """Plays `weeks` first weeks per player with `setting` ({lever id: value}) applied to a scratch copy of Data/."""
+def play(binary, weeks, levers_by_id, setting, words=None):
+    """Plays `weeks` first weeks per player with `setting` ({lever id: value}) applied to a scratch copy of Data/.
+    `words` are the week program's extra ones, when it isn't to pick them itself."""
     with tempfile.TemporaryDirectory(prefix="balance-sweep-") as scratch:
         root = Path(scratch)
         shutil.copytree(REPO / "Data", root / "Data")
         for lever_id, value in setting.items():
             apply_lever(levers_by_id[lever_id], value, root)
-        # The tables as they stand also get the careful player with one habit changed at a time.
-        result = sidebyside.run([str(binary), str(weeks)] + ([] if setting else ["choices"]), env=dict(os.environ, SIM_REPO_ROOT=str(root)))
+        if words is None:
+            # The tables as they stand also get the careful player with one habit changed at a time.
+            words = [] if setting else ["choices"]
+        result = sidebyside.run([str(binary), str(weeks), *words], env=dict(os.environ, SIM_REPO_ROOT=str(root)))
     if result.returncode not in (0, 3):
         raise SweepError(f"the week program failed for {describe_setting(levers_by_id, setting)}:\n{result.stderr.strip()}")
     try:
@@ -760,8 +767,7 @@ def write_page(folder, levers, values, results, data_problems, players, descript
 # --try
 
 
-def try_setting(binary, weeks, levers, asked, targets):
-    levers_by_id = {lever["id"]: lever for lever in levers}
+def parse_tries(levers_by_id, asked):
     setting = {}
     for item in asked:
         if "=" not in item:
@@ -775,6 +781,12 @@ def try_setting(binary, weeks, levers, asked, targets):
             setting[lever_id] = math.nan
         if not math.isfinite(setting[lever_id]):
             raise SweepError(f"--try {item}: '{text}' isn't a number. Write it as Lever=Value, such as GrowSpeed=24")
+    return setting
+
+
+def try_setting(binary, weeks, levers, asked, targets):
+    levers_by_id = {lever["id"]: lever for lever in levers}
+    setting = parse_tries(levers_by_id, asked)
     before = play(binary, weeks, levers_by_id, {})
     after = play(binary, weeks, levers_by_id, setting)
     for raw, label in ((before, "now"), (after, "tried")):
@@ -800,6 +812,53 @@ def try_setting(binary, weeks, levers, asked, targets):
 
 
 # ---------------------------------------------------------------------------
+# --comes-back
+
+
+def rent_outcomes(raw, player):
+    """For each of the player's weeks: (was the rent paid, dollars left after rent, below 0 how short)."""
+    paid_at, cash_at = raw["fields"].index("rent_paid"), raw["fields"].index("cash_cents")
+    return [(week[paid_at] == 1, (week[cash_at] - (0 if week[paid_at] else raw["rent_cents"])) / 100.0)
+            for week in raw["players"][player]]
+
+
+def compare_comes_back(binary, weeks, levers, asked):
+    """Rent paid and the jar after rent, never away against back after a real day before every game
+    morning. The same seeds are played both ways, so each week can be set against itself."""
+    levers_by_id = {lever["id"]: lever for lever in levers}
+    settings = [{}] + ([parse_tries(levers_by_id, asked)] if asked else [])
+    with sidebyside.pool() as pool:
+        jobs = [[pool.submit(play, binary, weeks, levers_by_id, setting, words) for words in ([], ["comes-back"])]
+                for setting in settings]
+        played = [[job.result() for job in pair] for pair in jobs]
+    problems = 0
+    print(f"\nBack after a real day before every game morning, against never away ({weeks} weeks per player, off -> on):")
+    for setting, (off, on) in zip(settings, played):
+        for raw in (off, on):
+            if raw["data_problems"]:
+                raise SweepError(f"the tables don't load for {describe_setting(levers_by_id, setting)}: " + "; ".join(raw["data_problems"]))
+            problems += sum(week[raw["fields"].index("problems")] for rows in raw["players"].values() for week in rows)
+        print(f"\n  {describe_setting(levers_by_id, setting)} (rent ${number_text(off['rent_cents'] / 100.0)}):")
+        print(f"    {'player':<12}{'rent paid':>17}{'weeks won/lost':>16}{'median jar after rent':>23}{'average change':>16}{'weeks changed':>15}")
+        for player in off["players"]:
+            before, after = rent_outcomes(off, player), rent_outcomes(on, player)
+            count = len(before)
+            paid = [f"{100.0 * sum(was for was, _ in rows) / count:.1f}%" for rows in (before, after)]
+            left = [money(rounded(statistics.median(dollars for _, dollars in rows), 0)) for rows in (before, after)]
+            won = sum(now and not was for (was, _), (now, _) in zip(before, after))
+            lost = sum(was and not now for (was, _), (now, _) in zip(before, after))
+            change = statistics.fmean(now - was for (_, was), (_, now) in zip(before, after))
+            shift = f"{'+' if change > 0 else '-' if change < 0 else ''}${abs(change):.2f}"
+            differ = 100.0 * sum(one != other for one, other in zip(before, after)) / count
+            print(f"    {player:<12}{paid[0] + ' -> ' + paid[1]:>17}{f'+{won} / -{lost}':>16}{left[0] + ' -> ' + left[1]:>23}"
+                  f"{shift:>16}{f'{differ:.1f}%':>15}")
+    print("\n  Jar after rent: dollars left once rent is paid; below $0 is how short the jar was.")
+    if problems:
+        print(f"Warning: {problems} disagreements between the systems. Run bash Tools/test-sim.sh.", file=sys.stderr)
+    return 1 if problems else 0
+
+
+# ---------------------------------------------------------------------------
 
 
 def main():
@@ -809,6 +868,7 @@ def main():
     parser.add_argument("--no-pairs", action="store_true")
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--try", dest="tries", action="append", default=[], metavar="LEVER=VALUE")
+    parser.add_argument("--comes-back", action="store_true")
     args = parser.parse_args()
 
     binary = Path(args.binary)
@@ -819,6 +879,9 @@ def main():
     for lever in levers:
         lever["baseline"] = round(baseline_of(lever, REPO), 6)
         values[lever["id"]] = sweep_values(lever, lever["baseline"])
+
+    if args.comes_back:
+        return compare_comes_back(binary, args.weeks, levers, args.tries)
 
     if args.tries:
         try_setting(binary, args.weeks, levers, args.tries, targets)
@@ -835,6 +898,9 @@ def main():
 
     disagreements = sum(row[METRIC_NAMES.index("problems")] for rows in results.values() for row in rows)
     if args.quick:
+        # --comes-back's weeks too, so that they can't stop working unnoticed.
+        back = play(binary, weeks, {}, {}, ["comes-back"])
+        disagreements += sum(row[METRIC_NAMES.index("problems")] for row in summarize(back, targets))
         print(f"Quick check: {len(results)} settings played, {disagreements} disagreements between the systems, "
               f"{len(data_problems)} settings whose tables don't load.")
         return 1 if disagreements or "" not in results else 0

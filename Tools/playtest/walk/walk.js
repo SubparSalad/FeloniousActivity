@@ -402,6 +402,7 @@ export function momentsOf(data) {
         night = start(step, 'night', step.by > 0 ? 'Went to bed' : 'Fell asleep on the floor', [`At ${clock(step.minute)}.`]);
         night.before = now;
         return;
+      case 'Time.CameBack': news(step, 'Came back after a day away'); return;
       case 'Time.Sleep.Ended': {
         if (!night) { start(step, 'saw', 'Woke up'); return; }
         const was = night.before.pots?.[0];
