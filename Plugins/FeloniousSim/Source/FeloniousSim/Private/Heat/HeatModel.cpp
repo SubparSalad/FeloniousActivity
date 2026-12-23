@@ -163,11 +163,30 @@ namespace HeatSim
 			return Amount;
 		}
 
-		void StartDay(FHeat& Heat, const FData& Data, int Day)
+		// The morning's half of the day's log starts over at the wake-up hour: which day it
+		// is, the visitors and the close calls.
+		void StartDay(FHeat& Heat, int Day)
 		{
-			Heat.Today = FDayLog{};
 			Heat.Today.Day = Day;
+			Heat.Today.Visitors = 0;
+			Heat.Today.ResponseCount = 0;
+			for (EResponse& Response : Heat.Today.Responses)
+			{
+				Response = EResponse::None;
+			}
+		}
+
+		// The summary's half starts over when a day ends, at midnight: the heat there is
+		// then, and nothing added yet. Not at the wake-up hour: the game makes the day's
+		// summary at midnight, so a log that started over in the morning threw away what
+		// the hours slept had added before any summary could show it.
+		void StartSummary(FHeat& Heat, const FData& Data)
+		{
 			Heat.Today.StartHeat = HeatNow(Heat, Data);
+			for (float& Added : Heat.Today.Added)
+			{
+				Added = 0.f;
+			}
 		}
 
 		// The inspection notice went up this morning: the inspection comes
@@ -300,7 +319,8 @@ namespace HeatSim
 		Heat.Minute = WakeUpMinute(Data.Rules);
 		Heat.RandomState = Seed ^ HeatStream;
 		Heat.HighestLevel = LevelFor(0.f, Data);
-		StartDay(Heat, Data, DayOf(Heat.Minute));
+		StartDay(Heat, DayOf(Heat.Minute));
+		StartSummary(Heat, Data);
 		return Heat;
 	}
 
@@ -332,6 +352,18 @@ namespace HeatSim
 		Heat.Minute += MinutesPerHour;
 		RemoveFadedMarks(Heat, Data);
 
+		// Did the day end? The game makes the day's summary when midnight passes (the
+		// selling model's DayEnded), so that is when the day's log is handed over, with
+		// this hour in it, and the count for the new day starts. This comes before the
+		// morning below: where the wake-up hour is midnight, the day that ended keeps its
+		// own day number and close calls.
+		if (DayOf(Heat.Minute) != DayOf(From))
+		{
+			Report.bDayEnded = true;
+			Report.Yesterday = Heat.Today;
+			StartSummary(Heat, Data);
+		}
+
 		// Did a new day start? Then heat decides the day's response. The day's log says
 		// which day it has, and the last wake-up says which day it should have. Asking only
 		// whether the wake-up hour passed in this hour goes wrong when WakeUpHour is retuned
@@ -344,7 +376,7 @@ namespace HeatSim
 		const int WakeDay = DayOf(LastWake);
 		if (WakeDay > Heat.Today.Day || (LastWake > From && WakeDay < Heat.Today.Day))
 		{
-			StartDay(Heat, Data, WakeDay);
+			StartDay(Heat, WakeDay);
 			Report.bNewDay = true;
 			Report.Response = DecideResponse(Heat, Data, Report.ResponseLevel);
 			if (Report.Response != EResponse::None && Heat.Today.ResponseCount < MaxResponsesPerDay)

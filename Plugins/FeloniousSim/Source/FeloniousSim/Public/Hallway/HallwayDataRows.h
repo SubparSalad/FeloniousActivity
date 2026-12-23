@@ -219,7 +219,7 @@ struct FELONIOUSSIM_API FHallReactionRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shows")
 	int32 Priority = 1;
 
-	/** The movement they make. */
+	/** The movement they make. One of them is a place and not a movement: WaitsOnStairs. On a Police row it sends them back to the stairs while a deputy is on the floor, and any other Action there keeps them in view. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shows")
 	FName Action;
 

@@ -672,6 +672,84 @@ SIM_TEST("police and customers never meet at your door")
 	EXPECT_TRUE(WaitsWhere(Setup, OfficerFirst, 0, 1135) == EWait::Behind, "once he has gone, the hallway is anyone's");
 }
 
+SIM_TEST("while a deputy is on the floor, someone with a sign of their own for him stays to show it, and everyone else goes back to the stairs")
+{
+	// A made-up floor. The buyer has no sign for a deputy, Shy's sign is to wait on the
+	// stairs, Nodder's is a nod, and Both has one of each.
+	FSetup Setup = SmallFloor();
+	for (const char* Name : { "Shy", "Nodder", "Both" })
+	{
+		FPerson Person = Setup.People[0];
+		Person.Name = Name;
+		Setup.People.push_back(Person); // 3, 4 and 5
+	}
+	const auto Sign = [](const char* Name, int Person, ETrigger Trigger, bool bWaitsOnStairs)
+	{
+		FReaction Reaction;
+		Reaction.Name = Name;
+		Reaction.Person = Person;
+		Reaction.Trigger = Trigger;
+		Reaction.AtLeast = 1.f;
+		Reaction.bWaitsOnStairs = bWaitsOnStairs;
+		return Reaction;
+	};
+	Setup.Reactions = { Sign("Buyer_Smell", 0, ETrigger::Smell, false), Sign("Shy_Police", 3, ETrigger::Police, true),
+		Sign("Nodder_Police", 4, ETrigger::Police, false), Sign("Both_Nods", 5, ETrigger::Police, false), Sign("Both_Hides", 5, ETrigger::Police, true) };
+	EXPECT_TRUE(ValidateSetup(Setup).empty(), "the made-up floor is a floor the model takes");
+	// The deputy (person 2) is at the door from 1100 to 1130, and the other four came up after him.
+	const std::vector<FCaller> Callers = { { 1, 2, 1100, 1130 }, { 2, 0, 1105, 1170 }, { 3, 3, 1106, 1170 }, { 4, 4, 1107, 1170 }, { 5, 5, 1108, 1170 } };
+	EXPECT_TRUE(AtTheDoor(Callers, 1115) == 0, "the deputy is at the door");
+	EXPECT_TRUE(WaitsWhere(Setup, Callers, 1, 1115) == EWait::Stairs, "a buyer with no sign for a deputy goes back to the stairs, whatever else they have a sign for");
+	EXPECT_TRUE(WaitsWhere(Setup, Callers, 2, 1115) == EWait::Stairs, "so does one whose sign is to wait on the stairs");
+	EXPECT_TRUE(WaitsWhere(Setup, Callers, 3, 1115) == EWait::Behind, "the one whose sign is a nod stays where the player can see it");
+	EXPECT_TRUE(WaitsWhere(Setup, Callers, 4, 1115) == EWait::Stairs, "with a sign of each kind, the stairs win");
+	for (int Caller = 1; Caller <= 4; ++Caller)
+	{
+		EXPECT_TRUE(WaitsWhere(Setup, Callers, Caller, 1135) == EWait::Behind, "once he has gone, everyone stands where they always do");
+	}
+}
+
+SIM_TEST("with a deputy at the door, the tuned tables put everyone where their own sign says: on the stairs, or in view for Mitch's nod")
+{
+	const FSetup& Setup = Full();
+	const SimTest::FCsvTable Signs = SimTest::ReadCsv(RepoRoot() + "/Data/Hallway/DT_HallReactions.csv");
+	const size_t TriggerAt = static_cast<size_t>(SimTest::ColumnIndex(Signs, "Trigger"));
+	const size_t ActionAt = static_cast<size_t>(SimTest::ColumnIndex(Signs, "Action"));
+	int Deputy = -1;
+	for (size_t Index = 0; Index < Setup.People.size(); ++Index)
+	{
+		Deputy = Setup.People[Index].bPolice ? static_cast<int>(Index) : Deputy;
+	}
+	EXPECT_TRUE(Deputy >= 0, "the full demo has a deputy");
+	// He is at the door from 1100 to 1160, and the other one came up ten minutes after him.
+	const auto WaitsWithDeputy = [&Setup, Deputy](int Person)
+	{
+		const std::vector<FCaller> Callers = { { 1, Deputy, 1100, 1160 }, { 2, Person, 1110, 1170 } };
+		return WaitsWhere(Setup, Callers, 1, 1115);
+	};
+	int OnTheStairs = 0;
+	int InView = 0;
+	for (const std::vector<std::string>& Row : Signs.Rows)
+	{
+		const auto Loaded = std::find_if(Setup.Reactions.begin(), Setup.Reactions.end(), [&Row](const FReaction& Reaction) { return Reaction.Name == Row[0]; });
+		if (Row[TriggerAt] != "Police" || Loaded == Setup.Reactions.end() || Deputy < 0)
+		{
+			continue;
+		}
+		const FPerson& Person = Setup.People[static_cast<size_t>(Loaded->Person)];
+		const EWait Waits = WaitsWithDeputy(Loaded->Person);
+		const bool bSignIsTheStairs = Row[ActionAt] == WaitsOnStairsAction;
+		EXPECT_TRUE(Waits == (bSignIsTheStairs ? EWait::Stairs : Person.IfBusy),
+			Row[0] + ": the sign is " + Row[ActionAt] + ", but " + Person.Name + " waits at " + WaitNames[static_cast<int>(Waits)]);
+		EXPECT_TRUE(bSignIsTheStairs || Person.IfBusy != EWait::Stairs, Row[0] + ": " + Person.Name + " always waits on the stairs, where nobody can see a " + Row[ActionAt]);
+		OnTheStairs += bSignIsTheStairs ? 1 : 0;
+		InView += bSignIsTheStairs ? 0 : 1;
+	}
+	EXPECT_TRUE(OnTheStairs > 0 && InView > 0, "the tables have people of both kinds");
+	EXPECT_TRUE(Deputy >= 0 && WaitsWithDeputy(Who(Setup, "Undercover")) == EWait::Behind, "Mitch stays behind the deputy, where his nod can be seen: his tell");
+	EXPECT_TRUE(Deputy >= 0 && WaitsWithDeputy(Who(Setup, "Pruitt")) == EWait::Stairs, "someone with no sign for a deputy still makes room, as before");
+}
+
 SIM_TEST("a planned visit's wait starts when it reaches the door, so a deputy who let a customer finish still gives you the whole thirty seconds")
 {
 	const FSetup& Setup = Full();
@@ -879,7 +957,8 @@ SIM_TEST("the Unreal hallway row structs have every column of the hallway tables
 	const std::string Source = ReadText(Folder + "/Private/Hallway/HallwayDataRows.cpp");
 	EXPECT_TRUE(!Header.empty() && !Source.empty(), "HallwayDataRows.h and HallwayDataRows.cpp can be read");
 	// Words only a person or a Blueprint reads. The model never sees them.
-	const std::set<std::string> ForPeople = { "Knock", "Waits", "Leaves", "Peephole", "Doing", "Plays", "Action", "Says", "Caption", "Notes" };
+	// Action is not among them: one Action, WaitsOnStairs, says where someone is, so the model is told.
+	const std::set<std::string> ForPeople = { "Knock", "Waits", "Leaves", "Peephole", "Doing", "Plays", "Says", "Caption", "Notes" };
 	const auto CheckTable = [&](const std::string& File, const std::string& StructName)
 	{
 		const size_t Start = Header.find("struct FELONIOUSSIM_API " + StructName);
@@ -927,4 +1006,8 @@ SIM_TEST("the data check (Tools/check-data.py) knows the same places, causes and
 	Same("HALL_SPOTS", SpotNames, SpotCount);
 	Same("HALL_NO_ANSWER", NoAnswerNames, NoAnswerCount);
 	Same("HALL_TRIGGERS", TriggerNames, TriggerCount);
+	const size_t Gestures = Checker.find("\nHALL_GESTURES = [");
+	const std::string GestureList = Gestures == std::string::npos ? "" : Checker.substr(Gestures, Checker.find(']', Gestures) - Gestures);
+	EXPECT_TRUE(GestureList.find(std::string("\"") + WaitsOnStairsAction + "\"") != std::string::npos,
+		"HALL_GESTURES in check-data.py has no " + std::string(WaitsOnStairsAction) + ", the one Action the hallway model reads");
 }
