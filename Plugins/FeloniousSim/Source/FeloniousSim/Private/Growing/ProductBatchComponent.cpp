@@ -84,6 +84,15 @@ bool UProductBatchComponent::ReceiveHarvest(const PlantSim::FBatch& Cut, const F
 	{
 		return false;
 	}
+	if (bSaveAndLoad && !HasBegunPlay())
+	{
+		// Actors in a level start in no fixed order, so a harvest can arrive before this tray's own
+		// Begin Play. The tray hasn't read its save by then. It would a moment later, and put the buds
+		// that are saved here back over the new ones, while the pot has already been saved empty.
+		// After End Play it is no longer in the game at all.
+		ReportProblem(TEXT("a harvest came while this tray wasn't in play (its Begin Play hadn't run yet, or its End Play already had), so it was refused and the plant stays in its pot. Before Begin Play the tray hasn't read its save, and reading it a moment later could have wiped the new buds away. Harvest a moment after Begin Play, not from another actor's Begin Play."));
+		return false;
+	}
 	if (bKeepSaveUntouched)
 	{
 		// The save still holds the buds that couldn't be loaded, and it is never written over.
@@ -161,6 +170,13 @@ float UProductBatchComponent::TakeProduct(float Grams, FPlantQualityReport& Repo
 	Report = FPlantQualityReport();
 	if (!HasServerAuthority() || !bHasBatch)
 	{
+		return 0.f;
+	}
+	if (bKeepSaveUntouched)
+	{
+		// A number in these buds got too big to save, and the save kept them as they were before.
+		// Whatever was taken now would be bagged, and be back in the tray as well after a load.
+		ReportProblem(TEXT("these buds aren't being saved (an earlier message says why), so none can be taken: the save would give them back as well. Stop, and press Play again to carry on from the last save."));
 		return 0.f;
 	}
 	const FPlantQualityReport Whole = FPlantQualityReport::FromModel(PlantSim::GradeBatch(Model, ModelRules));
@@ -264,7 +280,21 @@ void UProductBatchComponent::WriteToSave()
 	Container.bHasBatch = bHasBatch;
 	Container.RulesRow = bHasBatch ? std::string(TCHAR_TO_UTF8(*ModelRulesRow.ToString())) : std::string();
 	Container.Batch = Model;
-	Save->WriteSection(SaveSim::Section::Batch, GetSaveKey(), SaveSim::WriteBatch(Container), SaveRun);
+	SaveSim::FSection Section = SaveSim::WriteBatch(Container);
+
+	// Loading refuses a number that is bigger than a save can hold (SaveLimits.h), so buds that
+	// were written down with one could never be loaded again. Before anything is written it is
+	// read back the way loading would read it. If that fails, the save keeps what it last held.
+	SaveSim::FBatchSave ReadBack;
+	std::string Problem;
+	if (!SaveSim::ReadBatch(Section, ReadBack, Problem))
+	{
+		bKeepSaveUntouched = true;
+		ReportProblem(FString::Printf(TEXT("a number in these buds got too big for a save to hold (read back, it said: %s). Is Drying Speed set far too high? The buds aren't saved again in this run, and the save keeps what it last held. Stop, and press Play again to carry on from there."),
+			UTF8_TO_TCHAR(Problem.c_str())));
+		return;
+	}
+	Save->WriteSection(SaveSim::Section::Batch, GetSaveKey(), MoveTemp(Section), SaveRun);
 }
 
 void UProductBatchComponent::OnRep_View()
