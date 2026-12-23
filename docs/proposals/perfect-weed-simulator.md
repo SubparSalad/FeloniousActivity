@@ -78,6 +78,11 @@ From [similar games](../research/similar-games.md):
 
 - **Deep growing works, then runs out.** Reviews of Weedcraft Inc call perfecting a plant satisfying, and then "there's nothing to do but click on timers". Signs you read with your eyes and hands stay interesting longer than timers.
 - **Numbers get looked up.** Schedule I's best mixes are found on fan websites, not in play. A sign on a leaf can't be pasted into a calculator the same way.
+- **Every chore needs a good and a bad way to do it.** Schedule I's liked steps are small hand games with timing (pouring soil, watering, trimming, bagging). Its least liked step is "put it in and press a button". That is test 1 and test 3 above, from a reviewer's mouth.
+- **Nobody praises the wait.** Other games fill it with picking up trash. The sleep skip and the stash jar are the right answers, and drying must be something you check with your hands, not a longer wait.
+- **Exact weight is open ground.** Schedule I packs by count. A scale that matters, with orders that ask for varied weights, is ours.
+- **The customer has to push back and say how the price landed.** A reviewer of Schedule I felt "a constant worry that I'm undervaluing my own product", and haggling in Dealer's Life 2 felt "lifeless after a couple of hours" once wild offers cost nothing. Must-have M4 answers both.
+- **Drying and curing as steps you play were not found in any game looked at.** That is a gap in the sources, not proof, but it may be where this demo stands alone.
 - **The audience is not loyal to one game,** and it complains most about grind and bugs. A short, true, finished grow is the opening.
 
 ## The finish line
@@ -151,4 +156,4 @@ Each of these is true to life, and each either muddies the basics for a first-ti
 - The plugin's tests were not run again for this page. "What the demo still lacks" ([pull request 206](https://github.com/SubparSalad/feloniousactivity/pull/206)) counted 1,109 of 1,109 passing on 23 December.
 - **Off** was judged from the rules, tables and test names, not by playing. **Missing** rests on searches of the growing code, not a full read.
 - Nothing has been compiled by Unreal, and what picks the room and genetics rules at run time in Unreal is not wired yet.
-- The "Learn from games like Schedule 1" work is still running; its findings can sharpen the section above.
+- The last five points under "What other games teach" come from a newer round of the similar-games research that is still in its own pull request (214). They were taken from its summary, not checked against its sources here.
