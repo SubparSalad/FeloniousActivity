@@ -103,7 +103,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [The town past the Halcyon](world/README.md) | ✅ | ✅ | ✅ | ✅ | ⬜ | Claude can prepare its art |
 | [Rival crews](rivals.md) | ✅ | ✅ | ✅ | ✅ | ⬜ | Claude can prepare its art |
-| [Running the laundromat](fronts.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [Running the laundromat](fronts.md) | ✅ | ✅ | ✅ |  | ⬜ | Claude can prepare its art |
 | [Money washing and the first front](../Plugins/FeloniousSim/README.md#how-money-washing-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Vehicles and deliveries](vehicles.md) | ✅ | ✅ | ✅ |  | ⬜ | Claude can prepare its art |
 | [Making your character](../Data/Character/README.md) | ✅ | ✅ |  |  | ⬜ | Claude can prepare its art |
@@ -263,6 +263,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - N4 Does Lorna ever find out?
   - N5 The visit as text first, and a scene only if there's time?
   - N7 New machines at $750 instead of $1,500?
+  - N8 Does an old page still count after an arrest?
 - [Where players gather, and how to run that place](marketing/community.md#decisions-for-you)
   - C1 A Discord at all?
   - C2 Adults only, with Discord's own switch?
@@ -309,3 +310,10 @@ New ideas, by number. One gets built after you keep it.
 13. [After the arrest](after-the-arrest.md): What happens when you get caught.
 14. [Corvale: the town past the one-room demo](world/README.md): The town past the front door, with maps.
 15. [The invented product line](products.md): The invented products, the strangest page here.
+
+## Not sorted yet
+
+These arrived without being added to a part of the game in `Tools/status/systems.toml`.
+
+- [docs/research/cannabis-books.md](research/cannabis-books.md)
+- [docs/resume/growing-true-to-life.md](resume/growing-true-to-life.md)

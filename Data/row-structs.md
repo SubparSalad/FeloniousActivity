@@ -3547,4 +3547,4 @@ The tables in [`Deputy/`](Deputy/README.md) belong to the one-hour test after st
 
 ## Rows for running a front: not yet
 
-The tables in [`Fronts/`](Fronts/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until the front model is built, the column reference is [Fronts/README.md](Fronts/README.md) and the column lists in `Tools/check-data.py`.
+The tables in [`Fronts/`](Fronts/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is [Fronts/README.md](Fronts/README.md), the model that reads the stage 3 rows ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Fronts/FrontModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Fronts/FrontModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `FrontVisitRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.

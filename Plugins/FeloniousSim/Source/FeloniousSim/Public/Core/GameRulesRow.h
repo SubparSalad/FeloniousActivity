@@ -73,6 +73,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName PropertyRules;
 
+	/** Row name in DT_FrontVisitRules (running a front business: customers, machines, the week's page and the investigator's visit), or None: a front is only its books in this preset. None in the one-room demo; it arrives in stage 3. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName FrontVisitRules;
+
 	/** Row name in DT_TurfRules (a rival crew, customers who choose between you, and turf), or None: nobody else sells in this preset. None in the one-room demo; it arrives in stage 3. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName RivalRules;

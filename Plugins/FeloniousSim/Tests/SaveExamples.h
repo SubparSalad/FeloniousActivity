@@ -107,6 +107,9 @@ namespace SimTest
 		Each("places", Section::Property, Property(), [&Places](const PropertySim::FProperty& In) { return WriteProperty(In, Places); },
 			[&Places](const FSection& Saved, PropertySim::FProperty& Out, std::string& Problem) { return ReadProperty(Saved, Places, Out, Problem); });
 
+		const FFrontNames& Businesses = SimTest::SaveTables().FrontNames;
+		Each("fronts", Section::Fronts, SimTest::SaveSample::Fronts(), [&Businesses](const FrontSim::FFronts& In) { return WriteFronts(In, Businesses); },
+			[&Businesses](const FSection& Saved, FrontSim::FFronts& Out, std::string& Problem) { return ReadFronts(Saved, Businesses, Out, Problem); });
 		const FDeputyNames Leads = FullDeputy();
 		Each("deputy", Section::Deputy, SimTest::SaveSample::Deputy(), [&Leads](const DeputySim::FHour& In) { return WriteDeputy(In, Leads); },
 			[&Leads](const FSection& Saved, DeputySim::FHour& Out, std::string& Problem) { return ReadDeputy(Saved, Leads, Out, Problem); });

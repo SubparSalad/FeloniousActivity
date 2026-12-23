@@ -14,6 +14,7 @@
 #include "EconomyData.h"
 #include "HeatData.h"
 #include "LaunderingData.h"
+#include "FrontData.h"
 #include "PropertyData.h"
 #include "RivalData.h"
 #include "RoadData.h"
@@ -37,6 +38,7 @@
 #include "Saving/HeatSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
+#include "Saving/FrontSaveSections.h"
 #include "Saving/PropertySaveSections.h"
 #include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
@@ -64,6 +66,8 @@ namespace SimTest
 		FCustodyDataLoad Custody;
 		SaveSim::FCustodyNames CustodyNames;
 		FPropertyDataLoad Property;
+		FFrontDataLoad Fronts;
+		SaveSim::FFrontNames FrontNames;
 		FRivalDataLoad Rivals;
 		SaveSim::FRivalNames RivalNames;
 		FDeputyDataLoad Deputy;
@@ -83,6 +87,8 @@ namespace SimTest
 		Tables.Road = LoadRoadData(DataFolder, "Stage3");
 		Tables.RoadNames.Vehicles = Tables.Road.VehicleNames;
 		Tables.Property = LoadPropertyData(DataFolder, "Update2");
+		Tables.Fronts = LoadFrontData(DataFolder, "Stage3", Tables.Money);
+		Tables.FrontNames = { Tables.Fronts.FaultNames, Tables.Fronts.FindNames, Tables.Fronts.NewsNames, Tables.Fronts.QuestionNames, Tables.Fronts.UpgradeNames };
 		for (const EconomySim::FCustomer& Customer : Tables.Economy.Setup.Customers)
 		{
 			Tables.RoadNames.Customers.push_back(Customer.Name);
@@ -95,7 +101,7 @@ namespace SimTest
 		Tables.Deputy = LoadDeputyData(DataFolder);
 		Tables.DeputyNames = { Tables.Deputy.LeadNames, Tables.Deputy.HideNames };
 		for (const std::vector<std::string>* List : { &Tables.Economy.Problems, &Tables.Heat.Problems, &Tables.Skills.Problems, &Tables.Money.Problems,
-			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems, &Tables.Rivals.Problems, &Tables.Property.Problems,
+			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems, &Tables.Rivals.Problems, &Tables.Property.Problems, &Tables.Fronts.Problems,
 			&Tables.Deputy.Problems })
 		{
 			Tables.Problems.insert(Tables.Problems.end(), List->begin(), List->end());
@@ -364,7 +370,12 @@ namespace SimTest
 			Front.LastWeek.OwnerPaidIn = 10000;
 			Front.LastWeek.DebtAfter = 2500;
 			Front.LastWeek.ClosedAt = Now - 2000;
+			Front.LastWeek.PaidToSeller = 7700;
 			Front.Debt = 2500;
+			Front.SellerOwed = 612500;
+			Front.WorkingMachines = 9;
+			Front.ExtraUncountedPoints = 4.5f;
+			Front.ExtraWeeklyCosts = 500;
 			LaunderingSim::FFront Second;
 			Second.Type = 0;
 			Second.OpenHoursPerWeek = 60;
@@ -691,6 +702,55 @@ namespace SimTest
 			Property.PayThisWeek = 41000;
 			Property.ProvenPay = { 88000, 0, 91234 };
 			return Property;
+		}
+
+		// A shop on a bad day: Mr. Ledbetter has his wash in, one question is answered and one isn't, a page
+		// that doesn't add up is waiting, two machines are dead and the ring is in your pocket.
+		inline FrontSim::FFronts Fronts()
+		{
+			using namespace FrontSim;
+			FShop Shop;
+			Shop.Front = 1;
+			Shop.WordPercent = 71.25f;
+			Shop.Care = 82.5f;
+			Shop.InUse = { 6, 10 };
+			Shop.Broken = { { 3, 0, true, 0 }, { 17, 2, false, 14 } };
+			Shop.Upgrades = 0b1;
+			Shop.Served = 88;
+			Shop.TurnedAway = 5;
+			Shop.DaysSeen = 5;
+			Shop.CareSum = 361.5;
+			Shop.WorkingSum = 151;
+			Shop.GivenAway = 4;
+			Shop.bPageWritten = true;
+			Shop.WrittenIn = 41000;
+			Shop.bPageFits = true;
+			Shop.News = 1;
+			Shop.NextNews = 2;
+			Shop.bHeardNext = true;
+			Shop.Ordered = 7;
+			Shop.OnTruck = 3;
+			Shop.Pile = 9;
+			Shop.OnTable = 2;
+			Shop.MoppedOn = 12;
+			Shop.LintedOn = 11;
+			Shop.FoldedOn = 10;
+			Shop.FindsSeen = 0b1011;
+			Shop.FindsHeld = 0b0010;
+			Shop.WeeksClosed = 6;
+			Shop.LastClosedOn = 7;
+			Shop.LastWeek = { EWords::Over, 73.5f, 3, 11 };
+			Shop.WaitingSize = 0.375f;
+			Shop.WaitingCents = 23400;
+			Shop.Visit = { EVisitStep::Here, 9, 12, { { 2, EAnswered::Helped }, { 4, EAnswered::Waiting } } };
+			Shop.LastVisitOn = 12;
+			Shop.InOrder = 2;
+			FFronts Fronts;
+			Fronts.Minute = Now;
+			Fronts.AwayUntilDay = 14;
+			Fronts.RandomState = 0xFEDCBA9876543210ull;
+			Fronts.Shops = { Shop };
+			return Fronts;
 		}
 
 		// The second shift, in the middle of the search: half the room done, and the talk at the door behind them.

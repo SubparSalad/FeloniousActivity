@@ -597,7 +597,9 @@ about = "Three short visits a week, one page on Sunday, and soap for customers w
 stage = "3"
 design = ["docs/fronts.md"]
 numbers = ["Data/Fronts", "Tools/fronts.py"]
-coming = ["code"]
+code = ["Fronts"]
+tests = ["FrontModelTests.cpp", "FrontSaveTests.cpp"]
+coming = ["art"]
 
 [[system]]
 name = "Money washing and the first front"

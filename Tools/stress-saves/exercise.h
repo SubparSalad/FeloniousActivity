@@ -689,6 +689,21 @@ namespace Stress
 					[&Names](const PropertySim::FProperty& In) { return SaveSim::WriteProperty(In, Names); }, &SimTest::PlayProperty::Step);
 				break;
 			}
+			case SaveSim::Section::Fronts:
+			{
+				using SimTest::PlayFronts::FBusiness;
+				const SaveSim::FFrontNames& Names = SimTest::PlayFronts::Names();
+				ExerciseLater<FBusiness>("fronts", Section, Rng, C, bReadersOnly, 60,
+					[&Names](const FSection& In, FBusiness& Out, std::string& Problem)
+					{
+						FrontSim::FFronts Fronts;
+						const bool bLoaded = SaveSim::ReadFronts(In, Names, Fronts, Problem);
+						Out = SimTest::PlayFronts::With(Fronts); // the books have their own section
+						return bLoaded;
+					},
+					[&Names](const FBusiness& In) { return SaveSim::WriteFronts(In.Fronts, Names); }, &SimTest::PlayFronts::Step);
+				break;
+			}
 			case SaveSim::Section::Deputy:
 			{
 				const SaveSim::FDeputyNames& Names = SimTest::PlayDeputy::Names();

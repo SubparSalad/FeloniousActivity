@@ -171,6 +171,8 @@ int main(int, char** Args)
 		Along(Section::Custody, SoloPlayerSaveKey, SimTest::PlayCustody::Start(), 1200, &SimTest::PlayCustody::Step, Arrest);
 		Along(Section::Rivals, "", RivalSim::NewRivals(SimTest::PlayRivals::Tables(), 23, 420), 1200, &SimTest::PlayRivals::Step, Rivals);
 		Along(Section::Property, "", SimTest::PlayProperty::Start(), 1200, &SimTest::PlayProperty::Step, Property);
+		const auto Fronts = [](const SimTest::PlayFronts::FBusiness& In) { return WriteFronts(In.Fronts, SimTest::PlayFronts::Names()); };
+		Along(Section::Fronts, SoloPlayerSaveKey, SimTest::PlayFronts::Start(), 1200, &SimTest::PlayFronts::Step, Fronts);
 		Along(Section::Deputy, "", SimTest::PlayDeputy::Start(), 1200, &SimTest::PlayDeputy::Step, Deputy);
 		namespace Sample = SimTest::SaveSample;
 		One(Section::Plant, "Pot1", WritePlant(Sample::Pot()));
@@ -187,6 +189,7 @@ int main(int, char** Args)
 		One(Section::Road, "", Road(Sample::Road()));
 		One(Section::Rivals, "", Rivals(Sample::Rivals()));
 		One(Section::Property, "", Property(Sample::Property()));
+		One(Section::Fronts, SoloPlayerSaveKey, Fronts(SimTest::PlayFronts::With(Sample::Fronts())));
 		One(Section::Deputy, "", Deputy(Sample::Deputy()));
 	}
 	std::printf("%d seeds\n", Count);

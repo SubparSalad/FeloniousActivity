@@ -253,6 +253,8 @@ namespace SimTest
 			else
 			{
 				Type.ExtraHourCost = Shops.Cents(*Shop, "ExtraHourCostUSD");
+				Type.DownPayment = Shops.Cents(*Shop, "DownPaymentUSD");
+				Type.SellerSharePercent = Shops.Number(*Shop, "SellerSharePercent");
 			}
 			Setup.FrontTypes.push_back(Type);
 		}
