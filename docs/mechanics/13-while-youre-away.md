@@ -1,6 +1,6 @@
 # While you're away
 
-**The rules are written and tested. They are switched off.** They belong to Update 4 and only to community servers, which stay on when you leave. Solo and co-op still stop when nobody plays. Nothing you can play today uses any of this.
+**The rules are part built and switched off. Some of this page is ahead of the code:** see [the resume note](../resume/offline-rules.md). They belong to Update 4 and only to community servers, which stay on when you leave. Solo and co-op still stop when nobody plays. Nothing you can play today uses any of this.
 
 **In one line:** your crew's things run for a while without you, police keep working, and a report tells you what happened.
 
@@ -44,14 +44,15 @@ Things you can do:
 
 ## What runs, and for how long
 
-One real hour away is one in-game hour. Your side of the world runs for up to 7 real days, then stops.
+One real hour away is one in-game hour. Your side of the world runs for up to 7 real days, then stops. Only whole hours run. Part of an hour that hasn't finished when you come back is kept and counts toward the next time you're away, for your businesses and for police alike. So short visits lose no work, and shake off no police time.
 
 | Thing | While you're away |
 | --- | --- |
 | Your own room, with no staff | Frozen. Plants don't grow, nothing spoils, nothing burns |
 | Staff and shops | Work for up to 7 days, staff at 60% of their usual speed. Then they shut |
 | Regulars | Your dealers serve them while the businesses run. Unserved regulars wait 3 days, then 10% drift to rivals each day, never more than half |
-| Rent and wages | Run for those 7 days, then stop. Rent that fell due in them is due the day you're back, and isn't late |
+| Rent and wages | Run for those 7 days, then stop. Rent that fell due in them is due the day you're back, and isn't late. Rent that was already late stays exactly as late as it was |
+| Your home | Nobody is evicted while you're away |
 | Your blocks | Your share halves every 7 days |
 | Stash and safehouse | Other players can't rob them |
 | Corners with staff | Can still be robbed, only of what is on them, while they run |
@@ -63,10 +64,10 @@ One real hour away is one in-game hour. Your side of the world runs for up to 7 
 
 **Leaving never dodges a case.**
 
-- **A search warrant signed while you're away** waits up to 24 real hours for somebody to log in. If somebody does and stays, police come for real during that visit, but never in the first 10 minutes.
+- **A search warrant signed while you're away** waits up to 24 real hours for somebody to log in. If somebody does and stays, police come for real during that visit, but not until your 10 minutes of grace are used up. The grace is counted in total, over all your visits since police began waiting. Leaving and coming back doesn't start it again.
 - **If nobody does, it's a paper raid.** Police take what's in plain view: the jar, the bags, and plants they can see. They open your hiding spot only if the case file already points at it. Nobody is arrested. The bank isn't touched. Like any raid, it can still scare off some regulars and cost you crew.
 - **A warrant signed while you were on** doesn't get lighter because you left. If it isn't played, and nobody is back 24 hours after it was signed, police do a **full search**: every spot, with the usual chance of finding your hiding spot.
-- **An arrest never happens while you're away.** An arrest warrant waits. When the wanted player is back, police come after 10 minutes of their time on. Short visits add up.
+- **An arrest never happens while you're away.** An arrest warrant waits. When the wanted player is back, police come after 10 minutes of their time on, counted the same way: in total over their visits.
 - **A waiting warrant doesn't run out.**
 - **At most one raid on an empty home** each time you're away.
 
@@ -109,7 +110,7 @@ They live in [`Data/Away/DT_AwayRules.csv`](../../Data/Away/DT_AwayRules.csv), i
 | `VacationCooldownDays` | 14 | Days after coming back before the next |
 | `DormantAfterDays` | 14 | Days with nobody home before property shuts |
 | `WarrantWaitHours` | 24 | Hours a search warrant waits for you |
-| `LoginGraceMinutes` | 10 | Minutes after logging in with no police |
+| `LoginGraceMinutes` | 10 | Minutes back on, added up over visits, before a waiting warrant is served |
 | `LogOffArrestSeconds` | 60 | Gone this long while in trouble counts as arrest. 0: off |
 | `SecureCashUSD` | 500 | Hidden cash a raid on an empty home leaves |
 | `SecureBags` | 2 | Hidden bags it leaves |
@@ -122,7 +123,9 @@ They live in [`Data/Away/DT_AwayRules.csv`](../../Data/Away/DT_AwayRules.csv), i
 | Logging off to dodge a warrant | It waits, then it's served on paper |
 | Logging off to turn a search into a lighter paper raid | It becomes a full search |
 | Peeking in and leaving to restart the 24 hours | The clock runs from when the warrant was signed |
-| Logging out and in to restart the arrest's 10 minutes | The minutes add up |
+| Logging out and in to restart the 10 minutes of grace | The minutes add up |
+| Popping in to lose a half-finished hour of police work | It carries over |
+| Leaving to get out of an eviction, or to make late rent on time again | Nobody is evicted while you're away, and late rent stays just as late |
 | Declaring a vacation after a warrant is signed | No seal |
 | Vacations back to back | One at a time, then a 14-day wait |
 | Getting the same hours of work twice | Every hour runs once |
@@ -133,6 +136,8 @@ They live in [`Data/Away/DT_AwayRules.csv`](../../Data/Away/DT_AwayRules.csv), i
 Only the server keeps this. It goes [in the save](../../Plugins/FeloniousSim/Saving.md) as section 67: who is on, when the crew left, what has already run, the vacation, the waiting warrants and your unread report. After a restart or a crash, whoever the save had as on counts as having left when the server last saw them. Solo and co-op saves don't have this section.
 
 ## Trying it
+
+For whoever wires it into Unreal later: the server asks the rules what police do (`Step`) on every tick, not only when an hour has passed, so the minutes of grace are counted properly.
 
 There is no debug-room command (`fa.`) for this yet, because there is no Unreal work for it yet. The rules are plain C++ in `Plugins/FeloniousSim`, and the automated tests play a crew leaving and coming back:
 
@@ -176,7 +181,9 @@ First guesses, made while building:
 - Police stop working your case after 7 days. The table says cases keep building.
 - A warrant signed while you were on becomes a full search.
 - At most one raid on an empty home each time.
-- An arrest's 10 minutes add up over visits.
+- The 10 minutes of grace add up over visits, for a search as for an arrest.
+- Unfinished hours carry over between visits, for businesses and police.
+- Nobody is evicted while away, and rent already late stays as late as it was.
 - A waiting warrant never runs out.
 - Rent that fell due while you were away is due the day you're back.
 - Corners can't be robbed once they've shut.
