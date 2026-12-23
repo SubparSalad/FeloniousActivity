@@ -150,7 +150,7 @@ namespace Proto
 		const bool bTrim = Named(EBudCause::Trim);
 
 		FJson Json;
-		Json.Object().Bool("stash", Tray.bStash).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
+		Json.Object().Bool("stash", Tray.bStash).Raw("label", LabelJson(Tray)).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
 		Json.Bool("flawless", !Tray.bStash && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best);
 		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", Tray.bStash ? 0.f : PlantSim::WeightGrams(W.BestHarvest), 1);
 		// A fine trim is drawn without a leaf, so the picture never shows a fault the words don't.
@@ -205,6 +205,24 @@ namespace Proto
 		return Json.Close().Close().Close().Text();
 	}
 
+	// What was done to it, in the hand of whoever did it, and never how it turned out. One line so far: the
+	// loupe, the line, the stems and the glass each bring theirs. A save from before the label has no hour to write.
+	std::string FGame::LabelJson(const FTray& Tray) const
+	{
+		const std::string Hand = Tray.bStash ? "Plumber" : "Player";
+		FMention Mention;
+		Mention.Visit = Tray.Cut;
+		FJson Json;
+		Json.Object().Str("name", Product(Tray.bStash)).Str("hand", Hand).Array("lines");
+		const auto Row = std::find_if(W.Barks.begin(), W.Barks.end(),
+			[&Hand](const FBarkRow& Bark) { return Bark.Speaker == Hand && Bark.Situation == "Label_Cut"; });
+		if (Row != W.Barks.end() && (Tray.bStash || Tray.Cut > 0))
+		{
+			Json.RawItem(SpokenJson(Fill(Row->Name, Row->Line, Mention)));
+		}
+		return Json.Close().Close().Text();
+	}
+
 	// After the money: what they paid, and why it was that.
 	void FGame::PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid)
 	{
@@ -227,8 +245,16 @@ namespace Proto
 		{
 			return false;
 		}
+		// The first time a run meets a fault or a finish, whoever notices it says it plainly and guesses at the
+		// step, where they have such a line. After that everybody has only their own way of putting it.
+		const auto IsIt = [&Situation](const std::string& Heard) { return Heard.substr(Heard.find(' ') + 1) == Situation; };
+		const bool bMet = std::any_of(R.Trays.begin(), R.Trays.end(),
+			[&IsIt](const FTray& Any) { return std::any_of(Any.Heard.begin(), Any.Heard.end(), IsIt); });
+		const std::string Plainly = Situation + "_First";
+		const bool bPlain = !bMet && std::any_of(W.Barks.begin(), W.Barks.end(),
+			[&Speaker, &Plainly](const FBarkRow& Row) { return Row.Speaker == Speaker && Row.Situation == Plainly; });
 		Tray.Heard.push_back(Said);
-		Say(Speaker, Situation, Mention);
+		Say(Speaker, bPlain ? Plainly : Situation, Mention);
 		return true;
 	}
 
@@ -266,8 +292,17 @@ namespace Proto
 	{
 		const FShelfBag* Bag = FindBag(R.OfferedBag);
 		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
-		if (!TellsBuds() || Tray == nullptr || Tray->bStash)
+		if (!TellsBuds() || Tray == nullptr)
 		{
+			return;
+		}
+		if (Tray->bStash)
+		{
+			// Same as always: what every harvest will be held against.
+			if (!bLightBag)
+			{
+				Remark(Speaker, *Tray, "BudUsual", Mention);
+			}
 			return;
 		}
 		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
