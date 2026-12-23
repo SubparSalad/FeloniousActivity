@@ -15,6 +15,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 **The game under the pictures is already good. The pictures, the movement and the sound aren't there yet.**
 
+- **The finish of a top phone game, not its mood.** Most of them are bright and cheerful. This one stays [worn, cramped, lived-in, muted and lamp-lit](visual-style.md#the-look-in-five-words): dark overall, and bright only where the place earns it, such as the closet under its lamp.
 - **Good today.** It starts in 2.6 seconds on a slow phone, shows a press within 31 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing.
 - **Missing today.** Every room is flat shapes with no light or shadow. Of 40 things a player does, 23 make nothing move and 27 don't look pressed. A customer in the doorway stands perfectly still. Sixteen sounds are plain tones, no sound has a second take, there is no music, and all of it is very quiet. Paying the rent, the win of the week, is one line in a list.
 - **The first proof is in.** The graphics job's first picture of the closet, built in 3D with real light, already looks like a finished game's. That is the way for every room.
@@ -52,7 +53,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 | | Passes when | Today |
 | --- | --- | --- |
-| A1 | **One light.** Every room, thing and person is lit from the upper left by one warm light. Shadows are blue-gray, never black. No outlines | **Fail.** Flat colors everywhere. Only the closet's lamp throws light (`44-closet-ripe`) |
+| A1 | **One light.** Every room, thing and person is lit from the upper left by one warm light. Shadows are blue-gray, never black. No outlines. Rooms are dark and worn, and bright only where the place earns it | **Fail.** Flat colors everywhere. Only the closet's lamp throws light (`44-closet-ripe`) |
 | A2 | **Everything stands on something.** Each thing that stands or hangs has a shadow where it touches | **Fail.** None has one. The stash jar hangs off the counter (`09-table`) |
 | A3 | **Depth.** Each screen has a back, a middle and a front that differ in brightness, so the thing you use stands out (*ours*) | **Fail.** Only the open closet has it |
 | A4 | **No bare screens.** The title, the day's cards, rent, eviction, naming and trimming each show the game's world, not a form | **Fail.** The title is words on black with a note about gray boxes (`01-title`). Rent paid and eviction are lists (`54-rent-paid`, `57-eviction`). Naming and trimming are half empty (`47-naming`, `45-trim`) |
