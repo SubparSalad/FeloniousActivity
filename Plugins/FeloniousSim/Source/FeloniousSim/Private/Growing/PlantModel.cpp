@@ -81,17 +81,21 @@ namespace PlantSim
 			}
 		}
 
-		int LitHoursLastDay(const FPlant& Plant)
+		// The longest run of dark hours in the last day. The day is counted as a ring, so a night
+		// that starts before midnight and ends after it is one night. That also joins the newest
+		// hours to the oldest, so just after the lamp's timing changes, the ends of two nights can
+		// count as one. Any timing that repeats daily is judged exactly.
+		int LongestNightLastDay(const FPlant& Plant)
 		{
-			int Lit = 0;
-			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
+			int Longest = 0;
+			int Run = 0;
+			// Twice round the ring joins the end to the start; an all-dark day is still one day long.
+			for (int Step = 0; Step < 2 * HoursPerDay; ++Step)
 			{
-				if (Plant.LightHistory[Hour] > 0.f)
-				{
-					++Lit;
-				}
+				Run = Plant.LightHistory[Step % HoursPerDay] > 0.f ? 0 : Run + 1;
+				Longest = Run > Longest ? Run : Longest;
 			}
-			return Lit;
+			return Longest < HoursPerDay ? Longest : HoursPerDay;
 		}
 
 		// The day's light against what counts as a full day for this stage, 0 to 1.
@@ -225,9 +229,9 @@ namespace PlantSim
 			case EStage::Vegetative:
 				if (Plant.StageHours >= Strain.VegDays * Day)
 				{
-					const bool bShortDays = Plant.LightHoursRecorded >= HoursPerDay
-						&& static_cast<float>(LitHoursLastDay(Plant)) <= Rules.FlowerTriggerLightHours;
-					if (Strain.FloweringType == EFloweringType::Autoflower || bShortDays)
+					const bool bLongNight = Plant.LightHoursRecorded >= HoursPerDay
+						&& static_cast<float>(LongestNightLastDay(Plant)) >= HoursPerDay - Rules.FlowerTriggerLightHours;
+					if (Strain.FloweringType == EFloweringType::Autoflower || bLongNight)
 					{
 						ChangeStage(Plant, EStage::Flowering);
 						Events |= Event::StageChanged;

@@ -73,6 +73,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Working with Claude](guides/working-with-claude.md) | Claude Code on your PC and Claude in the project: describing features, reporting problems, Unreal MCP and Remote Control. |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Changing a number](guides/changing-numbers.md) | Change a price or any other number in the data tables, run the check, and read what it says when something is typed wrong. Every click spelled out. |
+| [The debug room](guides/debug-room.md) | Console commands for testing in the demo room: skip time, grow the plant, set money. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |
 | [Tests inside Unreal](guides/tests-in-unreal.md) | The tests that need Unreal: the five that are ready, how to run them with clicks or one command, what to do when one is red, which to ask for each build week, and how to build one yourself. |
 | [Browser prototype](../Tools/prototype/README.md) | Version one playable in a phone browser on the real simulation, before it exists in Unreal: how to play it, try a different number and read a playtest from it, how it differs from the planned 3D game, and what is checked. A design tool for judging fun and pacing, not the game. |
@@ -80,6 +81,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Playtest kit](playtest/README.md) | Watching somebody else play: what to test each build week and with whom, [the words to say](playtest/running-a-session.md), sheets to print, [what counts as a pass at the fun check](playtest/fun-check.md), [how a finding becomes a change](playtest/findings.md), and [the session log](playtest/session-log.md) that plays a session again and reports on it. |
 | [Making a build](guides/making-a-build.md) | The game as a folder that runs without Unreal: for yourself, for a tester, and what to do when it crashes for them. |
 | [Measuring speed](guides/measuring-speed.md) | Three spots in the studio, one minute each, and a script that says whether it's fast enough. |
+| [The simulation's speed](guides/simulation-speed.md) | A check that says when a change made the growing, the selling or the police much slower, played at the size the game grows to. |
 | [When the game is slow](guides/when-the-game-is-slow.md) | What to do when it isn't: find the one thing in the room that costs too much by switching things off, fix it, and track down freezes. Every click spelled out, for Linux. |
 | [Windows builds](guides/windows-builds.md) | The second drive with Windows 11, and making the Windows version there. For months 3 to 9. |
 | [Steam builds](guides/steam-builds.md) | From joining Steam to uploading a build, letting testers in and trying it on a Deck. For stage 4. |
@@ -121,3 +123,6 @@ Each guide is written when the system it covers works in the game, so guides alw
 | Surviving prison | Players | The prison map works |
 | Adding a product or strain | Team | Products are data-driven in the build |
 | Hosting a server | Server owners | Dedicated servers run |
+
+- [Resume note: unbroken nights](resume/unbroken-nights.md): where the fix that makes flowering need one unbroken night stands.
+- [Resume note: the debug room](resume/debug-room.md): where making the demo room the debug room stands.
