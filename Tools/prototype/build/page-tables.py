@@ -6,7 +6,8 @@ A phone downloads every one of them before the game opens, so what the page neve
 - Tables that its code doesn't name. The compiler notes which files each of the page's programs
   is made from (the .d files beside what it compiled), so a table the code starts to read comes
   along by itself.
-- The lines of later versions in Data/Story, which the game would skip (InVersion in World.h).
+- The lines of later versions in Data/Story, which the game would skip (InVersion in World.h),
+  and the achievements and counts of later versions, which the sticker book skips (LoadJobs).
 
 Should a table be missing all the same, the page says which one and doesn't start. And
 Tools/test-prototype.sh holds every answer of the page against a program for this PC that
@@ -22,6 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 VERSION = 1  # the demo version the page plays, as GameRulesRow in World.h says
+VERSIONED = ("DT_Achievements", "DT_TrackedStats")  # trimmed like the tables of Data/Story
 
 
 def code(compiled):
@@ -53,7 +55,8 @@ def main(folder, compiled):
             copy = folder / table.relative_to(REPO)
             copy.parent.mkdir(parents=True, exist_ok=True)
             text = table.read_text(newline="")
-            copy.write_text(this_version(text) if table.parent.name == "Story" else text, newline="")
+            trim = table.parent.name == "Story" or table.stem in VERSIONED
+            copy.write_text(this_version(text) if trim else text, newline="")
 
 
 if __name__ == "__main__":
