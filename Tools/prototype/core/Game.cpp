@@ -582,10 +582,11 @@ namespace Proto
 					Refuse("PanNotEmpty");
 					return true;
 				}
-				if (R.Pan.TrueGrams > 0.f)
+				const FTray* Old = FindTray(R.Tray);
+				if (R.Pan.TrueGrams > 0.f && Old != nullptr)
 				{
 					// Dust the display doesn't show goes back where it came from.
-					const float Dust = CraftSim::TakeFromPan(R.Pan, W.CraftRules, CraftSim::EGrab::Handful, R.Hands);
+					const float Dust = CraftSim::TakeFromPan(R.Pan, Old->Batch, W.CraftRules, CraftSim::EGrab::Handful, R.Hands);
 					Log(SessionSim::Grabbed(ScaleKey, R.Tray, CraftSim::EGrab::Handful, false, Dust));
 				}
 				R.Tray = Wanted->Key;
@@ -625,7 +626,7 @@ namespace Proto
 			};
 			const bool bWasAtTarget = AtTarget();
 			const float Moved = bAdd ? CraftSim::AddToPan(R.Pan, Tray->Batch, W.CraftRules, Grab, R.Hands)
-				: CraftSim::TakeFromPan(R.Pan, W.CraftRules, Grab, R.Hands);
+				: CraftSim::TakeFromPan(R.Pan, Tray->Batch, W.CraftRules, Grab, R.Hands);
 			Log(SessionSim::Grabbed(ScaleKey, Tray->Key, Grab, bAdd, Moved));
 			if (AtTarget() && !bWasAtTarget)
 			{
@@ -881,12 +882,19 @@ namespace Proto
 			return;
 		}
 		Log(SessionSim::BagOffered(R.Caller, Bag->Number));
+		const int Held = R.OfferedBag;
 		R.OfferedBag = Bag->Number;
 		EconomySim::FEvents Events;
 		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events);
 		if (Result == EconomySim::EOfferResult::BagTooLight)
 		{
 			Refuse("BagTooLight");
+		}
+		else if (Result == EconomySim::EOfferResult::AnswerFirst)
+		{
+			R.OfferedBag = Held; // the other customer still holds theirs
+			Refuse("AnswerFirst");
+			return;
 		}
 		Handle(Events);
 		SettleBag(Result);

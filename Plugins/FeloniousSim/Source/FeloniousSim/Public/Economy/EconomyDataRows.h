@@ -572,6 +572,9 @@ enum class EEconomyOfferResult : uint8
 	/** They countered: answer with Answer Haggle. */
 	Haggling,
 	WalkedAway,
+	/** Another customer is waiting on an answer to their offer: answer that first. Nothing changed. */
+	AnswerFirst,
+
 	/** The bag is moldy or tainted: its Safety is below the preset's Refuse Below Safety. Refused; nothing changed. */
 	BagMoldy
 };

@@ -766,6 +766,31 @@ SIM_TEST("at or below a regular's usual price they pay; a little above, they hag
 	EXPECT_TRUE(FindOrder(Silly, Order) == nullptr, "the order is over");
 }
 
+SIM_TEST("while one customer is thinking about an offer, no bag can be offered to another, so one bag is never paid for twice")
+{
+	const int Kai = Customer("Kai");
+	const FCents High = (CustomerRow("Kai").PaysPerGram + CustomerRow("Kai").HaggleLimitPerGram) / 2;
+	int First = 0;
+	FEvents Events;
+	FEconomy Economy = WithCustomerAtDoor(Kai, High, 1, First);
+	FOrder Second = Economy.Orders.front();
+	Second.Id = Economy.NextOrderId++;
+	Second.Customer = Customer("Nadia");
+	Second.Package = Setup().Customers[static_cast<size_t>(Second.Customer)].UsualOrder;
+	Economy.Orders.push_back(Second);
+	const float Grams = std::max(UsualGrams(Kai), UsualGrams(Second.Customer));
+	EXPECT_TRUE(OfferBag(Economy, Setup(), First, Bag(UsualGrams(Kai)), Events) == EOfferResult::Haggling, "the first one haggles");
+
+	Events.clear();
+	const FCents Cash = Economy.Cash;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Second.Id, Bag(Grams), Events) == EOfferResult::AnswerFirst, "answer the first one first");
+	const FOrder* Waiting = FindOrder(Economy, Second.Id);
+	EXPECT_TRUE(Waiting != nullptr && Waiting->Status == EOrderStatus::AtDoor && !Waiting->bDoorAnswered && Events.empty() && Economy.Cash == Cash, "and nothing changes, not even the door");
+
+	EXPECT_TRUE(AnswerHaggle(Economy, Setup(), First, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::Sold, "the first is answered");
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Second.Id, Bag(Grams), Events) != EOfferResult::AnswerFirst, "then the next one can be served");
+}
+
 SIM_TEST("meeting in the middle always sells, at the half-way price in whole dollars")
 {
 	for (const char* Name : { "Lenny", "Kai", "Nadia" })

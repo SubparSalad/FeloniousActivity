@@ -44,7 +44,7 @@ Reason_NothingLeft,1,Reason,Nothing left to weigh,At the scale: the tray or the 
 Reason_PanNotEmpty,1,Reason,Empty the pan first,At the scale: the buds on the pan are from another batch. Two batches never share a bag.
 Reason_PanEmpty,1,Reason,Nothing on the pan,At the scale: takes the place of the words Seal bag and Take back.
 Reason_NoBaggies,1,Reason,Out of baggies,At the scale: takes the place of the words Seal bag.
-Reason_NothingToSell,1,Reason,Nothing to sell yet,The smaller line on the phone's Accept button while there is no product.
+Reason_NothingToSell,1,Reason,Not enough to sell yet,The smaller line on the phone's Accept button while there is not enough product for an order.
 Reason_NeedsBag,1,Reason,Needs a sealed bag,A customer at the gap and something in hand that isn't a sealed bag.
 Reason_LessThanAsked,1,Reason,Less than they asked for,The customer won't take a bag that looks like a smaller size. 'They' is one person whose gender the line never says.
 Hint_PickUp,1,Hint,The same key puts it down,The first thing a player picks up.
@@ -75,7 +75,7 @@ Price_Step,1,Screen,{Step} a step,How much one press of plus or minus moves the 
 Scale_OrderLine,1,Screen,{Customer} · {Amount} · around {Time},One accepted order at the scale.
 Scale_NoOrders,1,Screen,None right now,Under the heading Orders to fill.
 Scale_BagsMade,1,Screen,Bags made today: {Count},
-Weight_Grams,1,Screen,{Number} g,Every weight in the game. The number has one decimal place at most.
+Weight_Grams,1,Screen,{Number} g,"Every weight in the game. The number has one decimal place at most, or two on the jeweler's scale."
 Name_Empty,1,Screen,It needs a name.,Done was pressed with nothing typed. It is the product that needs the name.
 Name_Count,1,Screen,{Count} / {Most},Letters typed so far and how many there is room for: 5 / 24.
 Door_Offer,1,Screen,{Customer} offers {OfferPrice} for {Amount}.,
@@ -154,7 +154,7 @@ Difficulty_NormalLine,6,Screen,"Tight, and fair about it. Start here.",
 Difficulty_Realistic,6,Screen,Realistic,
 Difficulty_RealisticLine,6,Screen,"Less money, sharper neighbors, and nobody rounds down.",Rounds down: nobody lets you off a few dollars.
 Pace_Ask,6,Screen,How long should a day take?,Offered on its own and never hidden inside a difficulty.
-Pace_Minutes,6,Screen,{Minutes} minutes,15 or 22 or 30. Always more than one.
+Pace_Minutes,6,Screen,{Minutes} minutes,15 or 24 or 30. Always more than one.
 Pace_Line,6,Screen,Longer days give you more time to read and think. Nothing else changes.,
 Pace_DoorAsk,6,Screen,How long do people wait at the door?,
 Pace_DoorUsual,6,Screen,The usual,

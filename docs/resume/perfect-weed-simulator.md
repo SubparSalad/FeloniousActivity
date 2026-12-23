@@ -1,6 +1,6 @@
 # Resume: define the perfect weed simulator demo
 
-**Status (23 December 2026):** decided. The developer accepted all eight must-haves. One docs pull request (212) open with the page and the build order change.
+**Status (23 December 2026):** decided. The developer accepted all eight must-haves. One docs pull request (212) merged with the page and the build order change.
 
 **Decisions:** all of M1 to M8, about 12 build weeks, built after version one's fun check. Version one stays the early private build. Specials not picked yet.
 

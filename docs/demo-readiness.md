@@ -4,7 +4,7 @@ Version one of the [one-room demo](one-room-demo.md), moment by moment: what is 
 
 ## The short answer
 
-- **Nothing can be played in Unreal yet, because the Unreal project doesn't exist.** There is no `FeloniousActivity.uproject`, `Source/` or `Content/`. It arrives in [session 5 of the first month](guides/first-month/week-1.md#session-5-make-the-real-project), and that step is yours. Everything below waits on it.
+- **Nothing can be played in Unreal yet, because the Unreal project doesn't exist.** There is no `FeloniousActivity.uproject`, `Source/` or `Content/`. It arrives in [session 5 of the first month](guides/first-month/week-1.md#session-5-make-the-real-project), and that step is yours. Everything below waits on it. It isn't the next step yet: [decided on 23 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further first.
 - **The rules of the game are written and tested.** The plant, water, lamp, trimming, weighing, orders, haggling, cash, rent and saves are plain C++ in `Plugins/FeloniousSim`, and 1,109 of 1,109 tests passed on the day of this check. None of it has been compiled by the real engine yet.
 - **No model, motion, sound or screen drawing is missing.** Every file a table or guide names exists with exactly that name.
 - **Every moment has a guide step.** Whether the steps are right is being checked in "Check the demo's build week guides".

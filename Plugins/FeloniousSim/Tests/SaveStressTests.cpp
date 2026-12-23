@@ -617,7 +617,7 @@ namespace
 			for (std::size_t Grabs = Random.OneIn(4) ? Random.Below(12) : 0; Grabs > 0; --Grabs)
 			{
 				const CraftSim::EGrab Grab = static_cast<CraftSim::EGrab>(Random.Below(3));
-				if (Random.OneIn(4)) { CraftSim::TakeFromPan(Scale.Pan, CraftRules, Grab, Scale.Random); }
+				if (Random.OneIn(4)) { CraftSim::TakeFromPan(Scale.Pan, Tray.Batch, CraftRules, Grab, Scale.Random); }
 				else { CraftSim::AddToPan(Scale.Pan, Tray.Batch, CraftRules, Grab, Scale.Random); }
 				GearSim::UseOn(Scale.Gear, T.ScaleWear, EconomySim::DayOf(Economy.Minute));
 			}

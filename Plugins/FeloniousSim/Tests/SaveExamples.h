@@ -87,6 +87,7 @@ namespace SimTest
 
 		Each("cash bricks", Section::Bricks, Bricks(), &WriteBricks, &ReadBricks);
 		Each("case file", Section::Case, Case(), &WriteCase, &ReadCase);
+		Each("investigator", Section::Investigator, Investigator(), &WriteInvestigator, &ReadInvestigator);
 
 		const std::vector<std::string>& Hires = SimTest::SaveTables().Crew.HireNames;
 		Each("crew", Section::Crew, Crew(), [&Hires](const CrewSim::FCrew& In) { return WriteCrew(In, Hires); },

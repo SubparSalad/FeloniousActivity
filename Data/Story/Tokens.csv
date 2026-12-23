@@ -25,6 +25,7 @@ EvictionDeadline,The day Ash has to be out.,DT_Bills
 FineAmount,The whole fine.,FineUSD in DT_SentenceLadder (stage 2)
 GraceDay,The last day late rent is accepted.,DT_Bills
 GuiltyPercent,"The chance of a guilty verdict, as a percent.",the odds the screen shows before the choice (stage 2)
+HarvestGrams,"What the finished harvest weighed, in grams.",the harvest
 InspectionDay,The day of the building inspection.,the event that announces it
 JarAtEnd,"What was left in the jar when the last day ended, after any rent.",CashAtEnd in the economy's day ledger
 LastDay,The last day of the demo. Its ending comes the next morning.,DemoLengthDays in DT_GameRules
@@ -39,6 +40,7 @@ OfferEnds,The last day the midweek offer is good.,ExpiresDay of Midweek in DT_De
 OfferPrice,The customer's counter-offer.,the customer's row in DT_Customers
 Owed,What a regular owes for bags on the book.,the regulars' credit (version 3)
 PackageFee,What Plumber pays for holding the box.,DT_GameRules
+PerGram,"What that harvest sold for, per gram, as money.",the harvest's tally
 PlayerName,The player character's name: Ash unless the player picks another.,The character card (version 5); Ash until then
 PowerCharge,What Pruitt adds to rent for the electric bill.,DT_Bills
 PowerIncrease,"How much the electric bill went up, as a percent.",DT_Bills

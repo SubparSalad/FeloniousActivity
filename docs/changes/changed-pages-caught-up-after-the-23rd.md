@@ -1,0 +1,1 @@
+The pages catch up with 23 December 2026: the store page's art brief and the docs list describe the blinds logo, the front page and the demo's plans say the browser game comes before the Unreal build, the tools say the bug and status checks are weekly, and the resume notes say which pull requests have merged.
