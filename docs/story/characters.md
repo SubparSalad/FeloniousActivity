@@ -134,7 +134,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 
 **Not in the game yet.** Designed as the person who buys the bud your regulars didn't ask for, cheap and by weight ([how that works](../proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra)).
 
-- **Where she comes from.** When somebody in Corvale dies, leaves in a hurry or stops paying, somebody has to empty the rooms. For thirty years that has been Val, a van, and whoever was free. She sells what she finds from a folding table on Sundays. The first house she ever cleared was her mother's. She sold a shut sewing box for two dollars without looking in it, and a week later her aunt asked where the letters were.
+- **Where she comes from.** When somebody in Corvale dies, leaves in a hurry or stops paying, somebody has to empty the rooms. Since her own job ended that has been Val, a van, and whoever was free. She sells what she finds from a folding table on Sundays. The first house she ever cleared was her mother's. She sold a shut sewing box for two dollars without looking in it, and a week later her aunt asked where the letters were.
 - **What she wants.** To open somebody else's box one day and find that somebody did look. She opens every one. She's never said what for.
 - **Habits and tells.** Puts a round orange price sticker on everything she buys, and forgets the ones on her sleeve. Weighs with a little brass spring scale that hangs off her thumb. Wheels a tartan shopping trolley with one bad wheel, so you hear her on the third floor. Names her price once. Looks round your room the way a tailor looks at a coat.
 - **What she thinks of you.** That she'd sooner buy your leftovers than your furniture.
@@ -143,8 +143,8 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
   2. *She never clears under a floorboard.* "If they hid it, it's not mine to price." So she knew there was a loose one, and she left it.
   3. *The sewing box*, once, late, while she's looking for the lid of the tin.
 - **How she's tied in.** Kai carried a wardrobe down six floors for her once and has told her about you, among maybe six other people. Mr. Pruitt has her number by the phone. Doreen hears the trolley and asks who's gone.
-- **Lines to start from.** *Evening. Don't tidy up for me. I've seen worse, and I've carried it out.* · *One jar, part full. Nice smell. Smell's not extra.* · *Dry, bit brown. One-sixty a gram, sold as seen.* · *That's my tin full. Keep the rest for somebody who'll thank you.* · *Nice doing this while you still live here.*
-- **At a glance.** Short and broad, gray plait down the back, a man's quilted waistcoat over a cardigan, orange dots down one sleeve, a tartan trolley at her heel.
+- **Lines to start from.** *Don't tidy up for me. I've seen worse, and I've carried it out.* · *One jar, part full. Nice smell. Smell's not extra.* · *Dry, bit brown. One-sixty a gram, sold as seen.* · *That's my tin full. Keep the rest for somebody who'll thank you.* · *Nice doing this while you still live here.*
+- **At a glance.** Short and broad, a clear plastic rain bonnet tied under the chin in any weather, a man's quilted waistcoat over a cardigan, orange dots down one sleeve, a tartan trolley at her heel.
 
 ## The building
 

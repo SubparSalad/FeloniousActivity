@@ -3,7 +3,7 @@
 **Status: designed on 23 December 2026, not built.** The developer picked both ideas [on the cards](../to-review/open-choices.md#picked-on-the-cards): somebody buys the extra bud cheap, and you can offer a customer less than they asked for. Everything I chose without asking is in [the review list](../to-review/cheap-buyer-and-offers.md).
 
 - **Every starting number here is an assumption** unless it says "measured" or has a source. All of them go in data tables.
-- **What this page doesn't cover:** discounts, and fat or thin bags at the door. That is the price-haggling design. This page decides *how much* is sold. That one decides *for how much*. [Where the two meet](#where-this-meets-haggling-at-the-door) is below.
+- **What this page doesn't cover:** discounts, and fat or thin bags at the door. That is mechanic M16, *The price at the door*. This page decides *how much* is sold. That one decides *for how much*. [Where the two meet](#where-this-meets-haggling-at-the-door) is below.
 - **Where it's played first:** the browser game, on the presets `GrowersCut` and `Phone`. Version one stays as it is. The PC game gets the same rules when its phone and door are built.
 
 ## In short
@@ -39,7 +39,7 @@ Lenny texts for a quarter. You have 5 grams. Today you can say yes and disappoin
 1. The order card says **Not enough bud for this one yet**, as it does today. Under Accept and Decline there's a new button: **Offer less**.
 2. Tapping it shows one button for each smaller bag you could fill right now, with its price: **An eighth · $35**. With only one size to offer, the button says it straight away and saves a tap.
 3. Your text goes out: *"Short this week. I can do an eighth."*
-4. Three dots while they think. The answer comes after that person's usual reply time (`ReplyMinutes` in `DT_PhoneContacts`: Kai 1 game minute, Nadia 2, Lenny 12).
+4. Three dots while they think. The answer comes after that person's usual reply time (`ReplyMinutes` in `DT_PhoneContacts`: Kai 1 game minute, Nadia 2, Lenny 12), or straight away if that would run past the time they said they'd knock.
 5. Their answer settles it. One offer an order: no second try with a smaller bag.
 
 **Accept stays.** There may be a plant to cut before the knock. The button only shows when you're short, so an ordinary order still has two buttons.
@@ -90,7 +90,7 @@ Draft lines. The full set needs at least three of each, and goes in `DT_Barks`.
 | What | What the game does |
 | --- | --- |
 | You sell the bud before they answer | Nothing special. It's a promise you can't keep, exactly like Accept today |
-| You go to bed while they're thinking | The answer is there in the morning, and a yes keeps to the visit time. If that time has passed, the order ends as a missed one does today |
+| You go to bed while they're thinking | They answer, and a yes means a knock at the time they said. Sleep through it and it's a missed order, as it is today |
 | You hand over a fuller bag than agreed | Today's rule for a heavy bag, measured against the size you agreed, not the first one they asked for |
 | Their text was the run's very first order | The button is there too. The stash jar has 8 grams, so it shouldn't come up |
 | Version 3, where regulars remember | Offering less costs no trust. Saying yes and having nothing still does |
@@ -112,11 +112,11 @@ Draft lines. The full set needs at least three of each, and goes in `DT_Barks`.
 
 **Val, 61. House clearances.** When somebody in Corvale dies, moves in a hurry or stops paying, Val empties the rooms and sells what's in them from a folding table on Sundays. She cleared 4B before you moved in. She left the mattress.
 
-She buys your extra the way she buys a dead man's records: by weight, one price, sold as seen. She never asks why you're selling, and she's the only person in the game who has already seen your room empty.
+She buys your extra the way she buys a dead man's records: by weight, one price, sold as seen. She never asks why you're selling, and she's one of the few people who have seen your room with nothing in it.
 
 Her past, her secret, how she talks and what she looks like are in [Who everybody is](../story/characters.md#val), with the rest of the cast. She isn't based on anybody real.
 
-**Why a new person and not Plumber.** Plumber already offers to take a whole harvest in demo version 4, to settle what you owe him. He's a teacher who wants you to need him. Val wants nothing from you at all, which is colder, and it lets her come every week without wearing out his story. Both pay the same price per gram, from the same number.
+**Why a new person and not Plumber.** Plumber already offers to take a whole harvest in demo version 4, to settle what you owe him. He's a teacher who wants you to need him. Val wants nothing from you at all, which is colder, and it lets her come every week without wearing out his story. Both start from the same price per gram. Plumber pays it for anything, and Val pays less for poor bud.
 
 ### What the player does
 
@@ -143,7 +143,7 @@ The exact minutes of the text and the knock are the only things rolled, from a s
 
 ### What she pays
 
-$4.00 a gram for bud that scores as Good or better. Below that, her price falls exactly as the regulars' prices do (`DT_GradePrices`). It never rises above $4.
+$4.00 a gram for bud that scores 64 or more, which is where regulars pay their full usual price. Below that, her price falls exactly as theirs does (`DT_GradePrices`). It never rises above $4. The table shows the price at each grade's own point in that table:
 
 | The bud | Lenny pays | Kai | Nadia | **Val** |
 | --- | --- | --- | --- | --- |
@@ -155,11 +155,12 @@ $4.00 a gram for bud that scores as Good or better. Below that, her price falls 
 
 - **She never beats a regular,** whatever the bud. A flat $4 would have: it's more than Lenny pays for Shake.
 - **Good care is wasted on her.** So the best jar goes to Nadia and the worst goes in the tin, and learning which is which is part of the game.
-- **Several jars in one tin** are priced pour by pour. Moldy bud is refused.
+- **Several jars in one tin:** each jar's grams are priced for that jar's bud, added up exactly, and rounded to the dollar **once, when the tin closes**. Rounding every pour would let a player tip in a pinch at a time and earn over $6 a gram.
+- **Moldy bud is refused:** anything under her own `RefuseBelowSafety`. The regulars' line of the same name is 0, never, on every preset today.
 
 ### What it risks
 
-1. **Now, in the browser game: you sell what you needed.** She comes before you know what next week's texts will ask for. Measured: a careful player who sells her everything loses about three orders in two weeks. The line under the tin is there so it's a choice and not a trap.
+1. **Now, in the browser game: you sell what you needed.** She comes before you know what next week's texts will ask for. Measured: a careful player who sells her everything turns away about three more texts in two weeks, and makes about one sale fewer. The line under the tin is there so it's a choice and not a trap.
 2. **Once haggling is built: cheap bags around.** What Val buys on Saturday is on a table on Sunday. If she took 14 grams or more, *"somebody else is cheaper"* is true for a week, so a regular who tries for a discount can use it. Until rivals exist, she's what makes that reason honest.
 3. **From demo version 2: another caller in the hallway,** counted like any other visitor. And people in this building know what her trolley means. Doreen: *"4B? Who's gone?"*
 4. **From stage 2: strangers.** Your regulars know you. Val's customers don't, so a bag with your product's name on it can turn up on somebody you've never met. `TalkRisk` 0.25, between Kai (0.15) and Lenny (0.30).
@@ -189,10 +190,13 @@ A new table in `Data/Economy/`, `DT_BulkBuyers`. One row, `Val`:
 | `VisitFirstHour`, `VisitLastHour` | 19, 21 |
 | `MinSpareGrams` | 7 |
 | `MostGramsPerVisit` | 28 |
+| `RefuseBelowSafety` | 50 |
 | `CheapTalkGrams`, `CheapTalkDays` | 14, 7 (used once haggling is built) |
 | `TalkRisk` | 0.25 (used from stage 2) |
 
-**The price** is `ContactBuysPerGramUSD` in `DT_GameRules`, which exists already: from 0 to **4** on `GrowersCut` and `Phone`, and 4 on the full demo as now. At 0 nobody buys by weight, so it's also the switch. Plumber's version 4 scene reads the same number.
+**The price** is `ContactBuysPerGramUSD` in `DT_GameRules`, which exists already: from 0 to **4** on `GrowersCut` and `Phone`, and 4 on the full demo as now. Plumber's version 4 scene reads the same number.
+
+**The switch** is a new column beside it, `bBuysExtra`: False everywhere until step 5 turns it on for `GrowersCut` and `Phone`. The price can't be the switch, because the full demo's is 4 already and she'd turn up there before her door exists.
 
 ---
 
@@ -202,31 +206,33 @@ The numbers were tried on a scratch copy of the simulation: 100 runs of 14 days 
 
 **As the grower's cut plays today** (typical run, money over both weeks)
 
-| Robot | Today | Offers less | Val, sells her everything | Val, keeps 7 g back |
-| --- | --- | --- | --- | --- |
-| Careful | $619, 28 g left over | $632 | $647, nothing left | **$704**, 7 g left |
-| Casual | $553 | $562 | $570 | **$612** |
-| Careless, rent 2 paid | 65 of 100 | **92 of 100** | 65 of 100 | 65 of 100 |
-| Shortcut | $398 | $387 | $440 | $454 |
+| Robot | Today | Offers less | Val gets everything | Val, 7 g kept back | Both, everything | Both, 7 g kept back |
+| --- | --- | --- | --- | --- | --- | --- |
+| Careful | $619, 28 g left over | $632 | $647, nothing left | $704, 7 g left | $650 | **$717** |
+| Casual | $553 | $562 | $570 | $612 | $571 | **$621** |
+| Careless, rent 2 paid | 65 of 100 | **92** | 65 | 65 | 92 | 92 |
+| Shortcut | $398 | $387 | $441 | $454 | $446 | $443 |
 
 **With every growing step switched on** (wet buds, drying, feeding, night rules)
 
-| Robot | Today | Offers less | Val, sells her everything | Val, keeps 7 g back |
-| --- | --- | --- | --- | --- |
-| Careful | $638 | $650 | **$572** | $638, she never comes |
-| Casual | $425 | **$395** | $532 | $504 |
-| Careless, rent 2 paid | 56 of 100 | **84 of 100** | 52 of 100 | 56 of 100 |
-| Shortcut | $393 | $380 | $428 | $436 |
+| Robot | Today | Offers less | Val gets everything | Val, 7 g kept back | Both, everything | Both, 7 g kept back |
+| --- | --- | --- | --- | --- | --- | --- |
+| Careful | $638 | $650 | **$572** | $638, she never comes | $583 | $650 |
+| Casual | $425 | **$395** | $532 | $504 | $496 | $489 |
+| Careless, rent 2 paid | 56 of 100 | **84** | 52 | 56 | 76 | 84 |
+| Shortcut | $393 | $380 | $428 | $436 | $435 | $437 |
+
+**These don't match [the committed table](../balance/grower-cut.md),** which has careful at $654 and careless paying rent 2 in 99 of 100. That page was made before later changes to the growing rules. Step 3 makes it again first, and compares with the new one.
 
 **What that says**
 
 - **Offering less helps most where it hurts most.** A careless player is short of bud, and it saves about 27 runs in 100 from eviction.
 - **It can cost money.** A casual player loses about $30 with every step on: some customers go elsewhere who would have come back the next day, when there was bud. That's the risk working. If it feels unfair in play, raise `WaitsIfNotChance`.
-- **Val rewards keeping some back.** Selling her everything earns a careful player $28 over two weeks. Keeping 7 grams back earns $85.
-- **With every step on, greed loses.** The careful player who sells her everything ends $66 worse off than with no Val at all.
+- **For the careful player, Val rewards keeping some back.** Selling her everything earns them $28 over two weeks. Keeping 7 grams back earns $85. With every step on, selling her everything leaves them $66 worse off than with no Val at all.
+- **For the casual player, she's simply good.** With every step on they end each fortnight with a whole harvest unsold, and she turns it into about $100.
 - **In the first two weeks she can miss your last harvest.** With every step on it's cut on day 13 and still wet that evening. She takes it the Saturday after, and the run goes on after the result card, so it still pays.
-- **She doesn't rescue anybody.** A careless player has no extra to sell.
-- **One target needs watching.** Careful play should earn at least 25% more than the shortcut. It holds in every case tried but one: both players selling Val everything, with every step on, against the shortcut player who takes the buds down when dry (20%). A 14-gram tin makes that worse (16%). Keeping 7 grams back gives 31%.
+- **She doesn't rescue anybody.** A careless player rarely has extra to sell. When they do and sell it, it can cost them the rent: 52 of 100 pay, against 56 without her.
+- **One target needs watching.** Careful play should earn at least 25% more than the shortcut. It holds everywhere except when both players sell Val everything with every step on, measured against the shortcut player who takes the buds down when dry: 20%, with or without offering less. A 14-gram tin makes that worse (16%). When both keep 7 grams back it's 31%. So the build is held to the players who keep some back, and the warning line under the tin is what teaches it.
 
 **Not measured:** the browser game itself, more than two weeks, new regulars after week two, haggling, and any price but $4 with every step on.
 
@@ -234,11 +240,11 @@ The numbers were tried on a scratch copy of the simulation: 100 runs of 14 days 
 
 | Question | Answer |
 | --- | --- |
-| Which comes first on one order? | The amount, by text. A try for a lower price is then about the smaller bag |
-| Does offering less make a discount try likelier? | No. The two never share a dice roll |
+| Which comes first on one order? | The amount, by text. If the order has a push for a discount in it, that's then about the smaller bag |
+| Does offering less make a push likelier? | No. The two never share a dice roll |
 | What is a fat or thin bag measured against? | The size you agreed |
 | Does anybody haggle with Val? | No. One price |
-| What does this page hand over? | One fact, "cheap bags are around until day N", for the reason *somebody else is cheaper* |
+| What does this page hand over? | One fact, "cheap bags are around until day N", for the reason *somebody else is cheaper* (`CheaperElsewhere`). M16 leaves that reason out until rivals exist in stage 3. This fact would let it in sooner |
 
 ## How to see it in the demo room
 
@@ -248,31 +254,33 @@ The numbers were tried on a scratch copy of the simulation: 100 runs of 14 days 
 | `fa.OfferAnswer Takes`, `Waits` or `Elsewhere` | The next offer gets that answer |
 | `fa.Look` | Two new lines: spare grams and her next visit, and for each regular how full their want is |
 
-In the browser game, the playtest page's list gets the same two.
+Step 9 builds them. In the browser game, the playtest page's list gets the same two commands in steps 2 and 5.
 
 ## What the save keeps
 
 - **On an order:** the size first asked for, and whether you're waiting for their answer. The new status and the new ending go **last** in their lists, so old saves read the same.
 - **For Val:** her next visit, whether she's been told yes, the grams she took last time and on which day, and her random stream.
-- **An old save** opens with no offer waiting and Val due on the next Saturday. Her two streams start from the save's own number, so opening it twice gives the same game.
+- **An old save** opens with no offer waiting and Val due on the next Saturday. The two new streams, hers and the one for offers, start from the save's own number, so opening it twice gives the same game.
 
 ## Building it: small pull requests, smallest first
 
-Each works alone. **Offering less goes first:** it's smaller, and it helps the players who are struggling. Steps in one group share no files, so helpers can do them side by side.
+Each works alone. **Offering less goes first:** it's smaller, and it helps the players who are struggling. 1a and 1b share no files, and neither do 4a and 4b, so helpers can do each pair side by side.
 
 | Step | What the player gets | Files | Done when |
 | --- | --- | --- | --- |
-| **1a. The rule for offering less** | Nothing yet: no button calls it | `Economy/EconomyModel.h` and `.cpp`, `Economy/EconomyDataRows.h` and `.cpp`, `Core/GameRulesRow.h`, `Phone/PhoneLog.h` and `.cpp`, `Saving/EconomySaveSections.cpp`, `Saving/PhoneSaveSections.cpp`, `Data/Economy/DT_Customers.csv`, `Data/Core/DT_GameRules.csv`, `Data/row-structs.md`, `Tools/check-data.py`, new `Tests/OfferLessTests.cpp`, `Tests/SaveCoverageLists.h`, `Tests/Fixtures/SaveRanges.txt` | Over 10,000 offers each answer comes within 2 points of its chance. With the switch off, a run plays event for event as before. A save made while they're thinking gives the same answer after loading |
+| **1a. The rule for offering less** | Nothing yet: no button calls it | `Economy/EconomyModel.h` and `.cpp`, `Economy/EconomyDataRows.h` and `.cpp`, `Core/GameRulesRow.h`, `Phone/PhoneLog.h` and `.cpp`, `Saving/EconomySaveSections.cpp`, `Saving/PhoneSaveSections.cpp`, `Data/Economy/DT_Customers.csv`, `Data/Core/DT_GameRules.csv`, `Data/row-structs.md`, `Tools/check-data.py`, `Tools/status/systems.toml`, `Tests/EconomyData.h` (it loads customers for the tests and the browser), new `Tests/OfferLessTests.cpp`, `Tests/SaveCoverageLists.h`, `Tests/SaveExamples.h`, `Tests/Fixtures/SaveRanges.txt` | Over 10,000 offers each answer comes within 2 points of its chance. With the switch off, a run plays event for event as before. A save made while they're thinking gives the same answer after loading |
 | **1b. The answers' words** | Nothing yet | `Data/Story/DT_Barks.csv` | Three lines for each answer each regular can give, and the data check passes |
-| **2. The button in the browser game** | Offer less, dots, an answer | `Tools/prototype/core/Game.h`, `Game.cpp`, `GameView.cpp`, `web/phone.js`, `web/goals.js`, `interface.md`, `build/goals.test.mjs`. `WhyNotAccept` and `HasEnoughForAnOrder` change too: today under 3.5 g counts as nothing to sell, so a one-gram offer would be refused | On a phone, from the text to the answer in two or three taps. The button never shows a size you can't fill |
-| **3. Robots that offer less** | Nothing: it's the measuring | `Tests/WeekPlaythroughTests.cpp`, `Tools/balance/CutSweep.cpp`, `docs/balance/grower-cut.md` | The targets in `grower-cut.md` still hold, and careless players pay rent 2 more often than without it |
-| **4a. Val's rule** | Nothing yet: the price is still 0 | New `Economy/BulkBuyers.h` and `.cpp` (beside `PreRolls`), new table `DT_BulkBuyers` and its row struct, new `Saving/BulkBuyerSaveSections.cpp`, `Data/row-structs.md`, `Data/README.md`, `Tools/check-data.py`, `Tools/speed/models.csv`, new `Tests/BulkBuyersTests.cpp`, the two save lists of step 1a | She never pays more than the cheapest regular would for the same bud, at any score from 0 to 100. No bud appears or vanishes over 1,000 random visits |
-| **4b. Val's words and row** | Nothing yet | `Data/Story/DT_Characters.csv`, `Data/Phone/DT_PhoneContacts.csv`, `Data/Story/DT_Barks.csv`, `SourceArt/prompts/cast-demo.md`, `SourceArt/Characters/cast-looks.csv` | The data check passes, and with the name covered nobody mistakes a line for Nadia's |
-| **5. Val in the browser game, plain** | Her text, her knock, a slider for how much, and the line about what's left. The price goes from 0 to 4 | `Tools/prototype/core/Game.h`, `Game.cpp`, `GameView.cpp`, `GameSave.cpp`, `web/phone.js`, `web/door.js`, new `web/tin.js`, `Data/Core/DT_GameRules.csv` | A run sells her 20 grams and the jar, the tin and the cash agree. Steps 3's robots gain her, and the targets hold |
+| **2. The button in the browser game** | Offer less, dots, an answer | `Tools/prototype/core/Game.h`, `Game.cpp`, `GameView.cpp`, `GameSave.cpp`, `World.h` (nothing reads `ReplyMinutes` yet), `web/phone.js`, `web/goals.js`, `web/words.js`, `interface.md`, `build/goals.test.mjs`, `build/scenarios.mjs`. `WhyNotAccept` and `HasEnoughForAnOrder` change too: today under 3.5 g counts as nothing to sell, so a one-gram offer would be refused | On a phone, from the text to the answer in two or three taps. The button never shows a size you can't fill. No answer ever comes after the knock |
+| **3. Robots that offer less** | Nothing: it's the measuring | `Tests/WeekPlaythroughTests.cpp`, `Tools/balance/CutSweep.cpp`, `docs/balance/grower-cut.md`, made again on today's tables before anything changes | Careful still earns at least 25% more than the shortcut, and careless players pay rent 2 more often than without it |
+| **4a. Val's rule** | Nothing yet: `bBuysExtra` is False everywhere | New `Economy/BulkBuyers.h` and `.cpp` (beside `PreRolls`), new table `DT_BulkBuyers` and its row struct, `Core/GameRulesRow.h`, `Data/Core/DT_GameRules.csv`, new `Saving/BulkBuyerSaveSections.cpp`, `Saving/SaveSections.h` and `.cpp`, `Data/row-structs.md`, `Data/README.md`, `Tools/check-data.py`, `Tools/check-docs.py`, `Tools/check-loaders.py`, `Tools/speed/models.csv`, `Tools/status/systems.toml`, new `Tests/BulkBuyersTests.cpp` and `Tests/BulkBuyerData.h`, and step 1a's three save files in `Tests/` | She never pays more than the cheapest regular would for the same bud, at any score from 0 to 100 and however small the pours. No bud appears or vanishes over 1,000 random visits |
+| **4b. Val's words and row** | Nothing yet | `Data/Story/DT_Characters.csv` and `Data/Phone/DT_PhoneContacts.csv` (both rows as version 1, or the browser won't load her name), `Data/Story/DT_Barks.csv`, `SourceArt/Characters/cast-looks.csv` and `cast-clothes.csv`, then `Tools/cast_sheets.py` makes `SourceArt/prompts/cast-demo.md` | The data check passes, and with the name covered nobody mistakes a line for Nadia's |
+| **5. Val in the browser game, plain** | Her text, her knock, a slider for how much, and the line about what's left. `bBuysExtra` turns True and the price goes from 0 to 4 on `GrowersCut` and `Phone` | `Tools/prototype/core/Game.h`, `Game.cpp`, `GameView.cpp`, `GameSave.cpp`, `World.h`, `web/phone.js`, `web/door.js`, new `web/tin.js`, `Data/Core/DT_GameRules.csv`, and step 3's three files so the robots gain her | A run sells her 20 grams, and the jar, the tin and the cash agree. The 25% target holds for robots that keep 7 grams back |
 | **6. Her picture** | A person at the door instead of a gray shape | `SourceArt/Characters/Cast/`, `Tools/prototype/web/pictures/`, `web/people.js`, `docs/legal/credits.md` | You know who it is at thumb size, by the trolley and the orange sticker |
 | **7. The pour** | Tipping the jar, the needle, the sticker, the sounds | `web/tin.js`, `web/handsounds.js`, `web/sounds/` | Stopping within half a gram of what you meant, four times in five, with one thumb |
-| **8. Cheap bags around** | A regular mentions the table on Sunday | `Economy/BulkBuyers.cpp`, and the haggling design's reasons table | Only after haggling is built. The reason is never used in a week when Val took under 14 grams |
+| **8. Cheap bags around** | A regular mentions the table on Sunday | `Economy/BulkBuyers.cpp`, and M16's table of reasons | Only after haggling is built. The reason is never used in a week when Val took under 14 grams |
+| **9. The same in Unreal** | The button on the PC phone in build week 14, Val at the door in weeks 15 and 16 | `Economy/EconomyComponent.h` and `.cpp`, `Debug/DebugRoom.cpp` for the `fa.` commands, `docs/guides/debug-room.md`, `docs/guides/demo-screens/phone.md`, and the switches in `Data/Core/DT_GameRules.csv` | Two players: one offers less while the other accepts, and the phone shows one answer to both |
 
-- **What gets in whose way:** steps 2 and 5 both change the browser game's core, and 1a and 4a both change the save lists, so neither pair runs at the same time.
-- **The PC game** needs no new rules after 4a. The button joins the phone screen in build week 14, and Val joins the regulars at the door in weeks 15 and 16. Two-player test there: one player offers less while the other accepts, and the phone shows one answer to both.
+`Economy/`, `Core/`, `Phone/`, `Saving/` and `Debug/` are folders of the simulation plugin (`Plugins/FeloniousSim/Source/FeloniousSim/`, headers in `Public/`, code in `Private/`), and `Tests/` is its test folder. `web/` and `build/` are in `Tools/prototype/`.
+
+- **What gets in whose way:** steps 2 and 5 both change the browser game's core, 1a and 4a both change the save lists, and 1b and 4b both add to `DT_Barks`, so none of those pairs runs at the same time.
 - **Later, if the first version is fun:** a **"Got your quarter now"** button for a customer who said they'd wait, and Val clearing the room after an eviction.

@@ -4,7 +4,7 @@
 
 **Decisions:** offering less is built first, because it helps players who are short. Val pays `ContactBuysPerGramUSD` (4), comes on Saturdays, takes 28 g at most and never haggles. This page owns how much is sold; the haggling design owns the price.
 
-**Done:** research with links, both rules measured on a scratch copy (100 runs of 14 days per robot), nine build steps with their files.
+**Done:** research with links, both rules measured on a scratch copy (100 runs of 14 days per robot), eleven build steps with their files, checked against the code by a helper.
 
 **Open:** nothing waits on the developer.
 
