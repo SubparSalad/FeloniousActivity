@@ -1,0 +1,14 @@
+Name,Kind,Line,Notes
+Approved,Ruling,"That's a door I can open for you, Deputy. Five days. Wipe your feet.",
+ApprovedThin,Ruling,"I'll sign it. It's standing on one leg, Deputy, and the defense will find the leg.","She signs, and one argument in court would undo it. Come back another shift with more and she signs a better one."
+ComeBackWithMore,Ruling,"Good reasons, Deputy, and not enough of them. Come back with one more.",Close to the line.
+TooWeak,Ruling,This is a feeling with a staple in it. I don't sign feelings.,Far from the line.
+NotCorroborated,Ruling,"One person told you this, several times. Find me somebody else.","Enough on paper, from too few sources."
+Stale,Ruling,Last week this would have been a warrant. This week it's a diary.,It would do if it were fresh.
+Tainted,Ruling,"You told them one thing at that door and your notes say another. I can't use what came after, and neither can you.",It leans on something thrown out.
+NoPlaceNamed,Ruling,Which door? I'm not signing for a building.,
+Counts,Card,I'll take that.,
+NotConfirmed,Card,Somebody said so. Did you go back and check?,A tip or a statement nobody followed up.
+OtherDoor,Card,This is about a different door.,
+OldNews,Card,"When was this? No. When, exactly?","Faded, or older than the judge likes."
+CantUse,Card,No. And you know why.,"Thrown out, or taken back."

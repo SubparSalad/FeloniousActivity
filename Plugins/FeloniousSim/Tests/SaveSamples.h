@@ -10,6 +10,7 @@
 #include "CaseData.h"
 #include "CrewData.h"
 #include "CustodyData.h"
+#include "DeputyData.h"
 #include "EconomyData.h"
 #include "HeatData.h"
 #include "LaunderingData.h"
@@ -31,6 +32,7 @@
 #include "Rivals/RivalModel.h"
 #include "Road/RoadModel.h"
 #include "Saving/CustodySaveSections.h"
+#include "Saving/DeputySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
@@ -68,6 +70,8 @@ namespace SimTest
 		SaveSim::FFrontNames FrontNames;
 		FRivalDataLoad Rivals;
 		SaveSim::FRivalNames RivalNames;
+		FDeputyDataLoad Deputy;
+		SaveSim::FDeputyNames DeputyNames;
 		std::vector<std::string> Problems;
 	};
 
@@ -94,8 +98,11 @@ namespace SimTest
 			Tables.Custody.LadderNames, Tables.Custody.EventNames };
 		Tables.Rivals = LoadRivalData(DataFolder, "Stage3");
 		Tables.RivalNames = { Tables.Rivals.BlockNames, Tables.RoadNames.Customers };
+		Tables.Deputy = LoadDeputyData(DataFolder);
+		Tables.DeputyNames = { Tables.Deputy.LeadNames, Tables.Deputy.HideNames };
 		for (const std::vector<std::string>* List : { &Tables.Economy.Problems, &Tables.Heat.Problems, &Tables.Skills.Problems, &Tables.Money.Problems,
-			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems, &Tables.Rivals.Problems, &Tables.Property.Problems, &Tables.Fronts.Problems })
+			&Tables.Case.Problems, &Tables.Crew.Problems, &Tables.Road.Problems, &Tables.Custody.Problems, &Tables.Rivals.Problems, &Tables.Property.Problems, &Tables.Fronts.Problems,
+			&Tables.Deputy.Problems })
 		{
 			Tables.Problems.insert(Tables.Problems.end(), List->begin(), List->end());
 		}
@@ -744,6 +751,36 @@ namespace SimTest
 			Fronts.RandomState = 0xFEDCBA9876543210ull;
 			Fronts.Shops = { Shop };
 			return Fronts;
+		}
+
+		// The second shift, in the middle of the search: half the room done, and the talk at the door behind them.
+		inline DeputySim::FHour Deputy()
+		{
+			using namespace DeputySim;
+			FHour Hour;
+			Hour.Phase = EPhase::Searching;
+			Hour.Shift = 2;
+			Hour.BlocksLeft = 1;
+			Hour.AsksLeft = 1;
+			Hour.Hide = 2;
+			Hour.Notice = 3;
+			Hour.bKnowsSpot = true;
+			Hour.bWorked[0] = true;
+			Hour.bWorked[3] = true;
+			Hour.bWorked[6] = true; // the knock at 1B, which gives no card
+			Hour.bChecked[0] = true;
+			Hour.Items[0] = 1;
+			Hour.Items[3] = 4;
+			Hour.bCleared = true;
+			Hour.Patience = 1;
+			Hour.bLieCaught = true;
+			Hour.SecondsLeft = 70;
+			Hour.bPartnerSent = true;
+			Hour.bFound[static_cast<int>(EFind::Plants)] = true;
+			Hour.bFound[static_cast<int>(EFind::Cash)] = true;
+			Hour.Ending = EEnding::LetGo;
+			Hour.Random = CraftSim::SeededRandom(99);
+			return Hour;
 		}
 	}
 }

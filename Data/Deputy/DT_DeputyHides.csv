@@ -1,0 +1,5 @@
+Name,ProductSpot,PackagingSpot,CashSpot,MovesTo,ToldBy,Tell,Notes
+Cereal,Kitchen,Shelf,Mattress,Bathroom,Bin,"Four boxes' worth of cereal in the bin, loose. No boxes.","The boxes are upstairs, doing something else."
+Boards,Floorboard,Kitchen,Shelf,Mattress,Neighbor_2D,"And at night, a board. Up, and then down again. Same board.","The wall is thin, and so is the floor."
+Bed,Mattress,Bathroom,Kitchen,Floorboard,Brewer_1B,I helped with a mattress once. It weighed like two mattresses.,Said without thinking about it.
+Bath,Bathroom,Mattress,Floorboard,Kitchen,Lie_2C,They look at the bathroom door. Then at you. Then not at the bathroom door.,The face gives it away when the lie falls.

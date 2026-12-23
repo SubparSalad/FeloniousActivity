@@ -35,7 +35,7 @@ Use `visual-studio-code-bin` rather than the `code` package from the main reposi
 
 The Epic Games Launcher doesn't run on Linux. Epic publishes the Linux editor as a download instead.
 
-1. Sign in at [unrealengine.com/linux](https://www.unrealengine.com/en-US/linux) with your Epic account and download the **Unreal Engine 5.9** zip for Linux. It's large; give it time.
+1. Sign in at [unrealengine.com/linux](https://www.unrealengine.com/en-US/linux) with your Epic account and download the **Unreal Engine 5.9** zip for Linux. It's large; give it time. Before you start, run `df -h ~` in a terminal and read the **Avail** column: the download and the unzipped Unreal together need about 110 GB. (For 5.8.3 the zip was about 37 GB and the unzipped Unreal about 72 GB; nobody has measured 5.9 yet.) You can delete the zip once Unreal has opened.
 2. Unzip it to `~/UnrealEngine/5.9`, so that this file exists: `~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor`.
 3. Set up Unreal's C++ compiler (once):
 
