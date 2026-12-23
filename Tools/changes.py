@@ -24,6 +24,8 @@ Usage:
   python3 Tools/changes.py --gather "Short name"            patch notes without a build, named after the day
   python3 Tools/changes.py --gather "Short name" --build 0.1.0    the notes of a build
   Add --date 2027-03-14 for another day than today.
+  python3 Tools/changes.py --link 2027-03-14                a link that opens GitHub's release form with those
+                                                            notes filled in, ready for a click on Publish
 
 Tools/check-repo.sh runs --check, so GitHub checks every push. How to write a change, and when
 to gather them: docs/changes/README.md. Only the Python standard library is used.
@@ -36,7 +38,7 @@ import subprocess
 import sys
 from pathlib import Path
 from posixpath import join, normpath, relpath
-from urllib.parse import unquote
+from urllib.parse import unquote, urlencode
 
 ROOT = Path(__file__).resolve().parent.parent
 CHANGES = "docs/changes"
@@ -54,6 +56,8 @@ NAME = re.compile(rf"({'|'.join(KINDS)})-[a-z0-9]+(-[a-z0-9]+)*\.md")
 FOR_VISITORS = re.compile(r"(Players|Coming):\s*(.*)", re.S)
 LINK = re.compile(r"\]\(<?([^)\s>]+)")
 ELSEWHERE = re.compile(r"[a-z][a-z0-9+.-]*:|#", re.I)
+HOME = "https://github.com/SubparSalad/FeloniousActivity"
+LONGEST_LINK = 8000  # GitHub refuses an address much longer than this.
 OUR_FILE = re.compile(r"https://github\.com/SubparSalad/FeloniousActivity/(?:blob|tree|raw)/main/([^#?]+)", re.I)
 BUILD = re.compile(r"\d+\.\d+\.\d+")
 TABLE_TOP = re.compile(r"^\| When \|.*\n\|[ -|]*\|\n", re.M)
@@ -224,6 +228,21 @@ def gather(name, build, day, changes):
     return notes
 
 
+def release_link(day):
+    """GitHub's form for a new release, filled in with the notes of that day."""
+    path = ROOT / NOTES / f"{day.isoformat()}.md"
+    if not path.is_file():
+        there = ", ".join(sorted(page.stem for page in path.parent.glob("*-*-*.md"))) or "none yet"
+        raise SystemExit(f"  ✗ There are no patch notes for {day.isoformat()}. There are: {there}.")
+    title, _, body = path.read_text(encoding="utf-8").partition("\n")
+    form = {"tag": f"notes-{day.isoformat()}", "target": "main", "title": title.removeprefix("# ")}
+    link = f"{HOME}/releases/new?{urlencode({**form, 'body': body.strip()})}"
+    if len(link) > LONGEST_LINK:
+        print(f"  The notes are too long to fit in a link, so paste them in yourself, from {NOTES}/{path.name} without its title.")
+        link = f"{HOME}/releases/new?{urlencode(form)}"
+    return link
+
+
 def show(changes):
     if not changes:
         print("Nothing is waiting. Each change gets a file in docs/changes/, and docs/changes/README.md says how.")
@@ -243,11 +262,17 @@ def main():
     parser.add_argument("--build", metavar="0.1.0", help="with --gather: the notes are for this build")
     parser.add_argument("--date", metavar="2027-03-14", type=datetime.date.fromisoformat, default=datetime.date.today(),
                         help="with --gather: another day than today")
+    parser.add_argument("--link", metavar="2027-03-14", type=datetime.date.fromisoformat,
+                        help="print a link to GitHub's release form, filled in with the notes of that day")
     options = parser.parse_args()
     if options.build and not BUILD.fullmatch(options.build):
         parser.error(f"a build is three numbers, such as 0.1.0, and not \"{options.build}\"")
     if options.build and not options.gather:
         parser.error("--build goes with --gather \"Short name\"")
+
+    if options.link:
+        print(release_link(options.link))
+        return 0
 
     changes = waiting()
     problems = find_problems(changes)

@@ -1,6 +1,6 @@
 # Patch notes
 
-What's new in Felonious Activity, newest first, without the technical parts and without spoiling the story. The same notes are on the [releases page](https://github.com/SubparSalad/FeloniousActivity/releases).
+What's new in Felonious Activity, newest first, without the technical parts and without spoiling the story.
 
 **Can you play it?** Not yet. The first build will be **0.1.0**, a one-room prototype. Until then these notes cover the browser version the developer tests with, and what's being built.
 
