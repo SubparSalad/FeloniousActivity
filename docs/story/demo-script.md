@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 103 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
-| v4 | 108 | 189 |
+| v4 | 108 | 288 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
 
@@ -56,7 +56,7 @@ Kai's plus-one. Too curious, too clean. Left ambiguous on purpose.
 *Eager, flattering, asks how much Ash moves and wants to come in.*
 
 **Wren**, 33 · v3 · `Referral`  
-Nadia's friend, a bartender. Nadia sends her once she trusts Ash. Works late, so most visits come after 10 p.m., which the neighbors notice. Saved in the phone as **Wren**.  
+Nadia's friend, a bartender. Nadia sends her once she trusts Ash. Works late, but knocks between 6 and 9 p.m., like the other regulars. Saved in the phone as **Wren**.  
 *Polite and nervous. Follows Nadia's rules to the letter.*
 
 **Mitch**, 38 · v2 · `Undercover`  
@@ -3802,6 +3802,81 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Hello. I sat on the bench across from your building for a bit. It's a very good bench. No need to reply - Lenny
 - I found a button on the bus. It isn't yours or you'd have said. I'm keeping it safe - Lenny
 
+**BudLeafy** · at the door · v4  
+*Grow cycle: Rough trim, leaf on the bud*
+
+- There's a lot of leaf on this one. I feel like I'm buying part of a salad.
+
+**BudLoose** · at the door · v4  
+*Grow cycle: Loose pale bud*
+
+- It's a bit loose and pale, isn't it. Like me in February. Oh well.
+
+**BudBurnt** · at the door · v4  
+*Grow cycle: Brown crisp tips*
+
+- The tips are all brown and crispy. It looks like it had a long afternoon.
+
+**BudNoSmell** · at the door · v4  
+*Grow cycle: Crumbles, faint smell*
+
+- It went to crumbs in my fingers. I put my nose right in. Nobody home.
+
+**BudRefused** · at the door · v4  
+*Grow cycle: Grey fuzz, musty, bag refused*
+
+- Oh, no. That's gray fuzz, and it smells like my basement. I can't take that one.
+
+**BudSeeded** · at the door · v4  
+*Grow cycle: Seeds in the bud*
+
+- There's seeds in it. I found two just standing here. I wasn't even looking.
+
+**BudGood** · at the door · v4  
+*Grow cycle: Looks and smells right*
+
+- Oh, look at that. And the smell came right through the gap. That's very nice.
+
+**BudWorthLess** · at the door · v4  
+*Grow cycle: Bud is worse than the asking price*
+
+- I've had a good look, and I can do {OfferPrice}. I'm sorry. It's not you, it's the bud.
+
+**BudWeak** · phone text · v4  
+*Grow cycle: Cut early*
+
+- I had some after my soup, then washed the pot and waited. I kept waiting. It's a very gentle one. LOL - Lenny
+
+**BudSleepy** · phone text · v4  
+*Grow cycle: Cut late*
+
+- I sat down to tell you about it and woke up with the remote on my chest. Not strong. Just heavy - Lenny
+
+**BudHarsh** · phone text · v4  
+*Grow cycle: Dried too fast*
+
+- I coughed so long the neighbor knocked on the wall. I knocked back. Then I coughed again - Lenny
+
+**BudUncured** · phone text · v4  
+*Grow cycle: Fine, a bit harsh*
+
+- It was perfectly all right. A little scratchy going down. I had a glass of water and then another - Lenny
+
+**BudSmooth** · phone text · v4  
+*Grow cycle: Cured well*
+
+- I didn't cough once. I sat by the window expecting to, with the water ready. Very smooth. LOL - Lenny
+
+**BudSeeded** · phone text · v4  
+*Grow cycle: Full of seeds*
+
+- One popped while I was at it and I spilled my tea. I've got a little pile of them in a saucer now - Lenny
+
+**BudGreat** · phone text · v4  
+*Grow cycle: Everything right*
+
+- I want to say this properly. It smelled lovely, it went down easy, and I've no complaints. None. LOL - Lenny
+
 ### Kai
 
 **FirstOrder** · phone text · v1
@@ -4222,6 +4297,81 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - no order. just checking the phone still works. it does. W
 - made rice. didn't burn it. telling everybody
 
+**BudLeafy** · at the door · v4  
+*Grow cycle: Rough trim, leaf on the bud*
+
+- ok that's a lotta leaf. did it come with the whole bush
+
+**BudLoose** · at the door · v4  
+*Grow cycle: Loose pale bud*
+
+- huh. it's kinda fluffy. and pale. ok. sure
+
+**BudBurnt** · at the door · v4  
+*Grow cycle: Brown crisp tips*
+
+- why's the ends all crunchy. it looks toasted already
+
+**BudNoSmell** · at the door · v4  
+*Grow cycle: Crumbles, faint smell*
+
+- dude it's dust. i can barely smell it
+
+**BudRefused** · at the door · v4  
+*Grow cycle: Grey fuzz, musty, bag refused*
+
+- nah. it's got fuzz. smells like a wet towel. i'm not taking that
+
+**BudSeeded** · at the door · v4  
+*Grow cycle: Seeds in the bud*
+
+- wait are those seeds. why's there seeds
+
+**BudGood** · at the door · v4  
+*Grow cycle: Looks and smells right*
+
+- ok WOW. that smells so good. you did that??
+
+**BudWorthLess** · at the door · v4  
+*Grow cycle: Bud is worse than the asking price*
+
+- for this one? {OfferPrice}. that's what i got for it
+
+**BudWeak** · phone text · v4  
+*Grow cycle: Cut early*
+
+- ok it's been 20 min and i'm just. sitting here. same guy as before
+
+**BudSleepy** · phone text · v4  
+*Grow cycle: Cut late*
+
+- not that strong but my eyelids weigh like. a lot. goodnight
+
+**BudHarsh** · phone text · v4  
+*Grow cycle: Dried too fast*
+
+- dude my THROAT. that was like smoking a paper bag
+
+**BudUncured** · phone text · v4  
+*Grow cycle: Fine, a bit harsh*
+
+- it's good!! little scratchy tho. like a new sweater
+
+**BudSmooth** · phone text · v4  
+*Grow cycle: Cured well*
+
+- ok that was SMOOTH. zero coughs. i checked
+
+**BudSeeded** · phone text · v4  
+*Grow cycle: Full of seeds*
+
+- something just popped. it's all seeds in there. i got like a handful
+
+**BudGreat** · phone text · v4  
+*Grow cycle: Everything right*
+
+- dude. DUDE. smells good, goes down easy. that's the one
+
 ### Nadia
 
 **FirstOrder** · phone text · v1
@@ -4293,7 +4443,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **LowQuality** · phone text · v4
 
-- This was cut too early or too late. Either way, it wasn't cut right.
+- This was grown badly or handled badly. Either way, it wasn't done right.
 
 **Smell** · at the door · v2
 
@@ -4594,6 +4744,81 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Nothing to order. I've finished a crossword in 11 minutes and there was nobody to tell.
 - Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.
 - Only a note: the corner store now closes at 9. I found this out at 9:04.
+
+**BudLeafy** · at the door · v4  
+*Grow cycle: Rough trim, leaf on the bud*
+
+- I'm counting nine leaves on it. I assume they weighed something.
+
+**BudLoose** · at the door · v4  
+*Grow cycle: Loose pale bud*
+
+- It's pale and loose. I've looked twice. I don't have more to say.
+
+**BudBurnt** · at the door · v4  
+*Grow cycle: Brown crisp tips*
+
+- The tips are brown and crisp. Most of the ones I can see.
+
+**BudNoSmell** · at the door · v4  
+*Grow cycle: Crumbles, faint smell*
+
+- It crumbled when I touched it. I've smelled stronger envelopes.
+
+**BudRefused** · at the door · v4  
+*Grow cycle: Grey fuzz, musty, bag refused*
+
+- That's gray fuzz, and it smells musty. I won't be buying that bag.
+
+**BudSeeded** · at the door · v4  
+*Grow cycle: Seeds in the bud*
+
+- I can see seeds. Four of them, without opening it up.
+
+**BudGood** · at the door · v4  
+*Grow cycle: Looks and smells right*
+
+- Good color, clean trim, strong smell. I looked for a problem and didn't find one.
+
+**BudWorthLess** · at the door · v4  
+*Grow cycle: Bud is worse than the asking price*
+
+- For this bag, {OfferPrice}. I'm saying it once.
+
+**BudWeak** · phone text · v4  
+*Grow cycle: Cut early*
+
+- Twenty-one minutes. It's weak. I filled in a tax form afterwards without a single mistake.
+
+**BudSleepy** · phone text · v4  
+*Grow cycle: Cut late*
+
+- It's milder than it looked and very sleepy. I reread one paragraph six times.
+
+**BudHarsh** · phone text · v4  
+*Grow cycle: Dried too fast*
+
+- It's harsh. I counted nine coughs. It tastes like it was dried in a hurry.
+
+**BudUncured** · phone text · v4  
+*Grow cycle: Fine, a bit harsh*
+
+- It's fine. A little harsh, with a grassy edge. I'd call it unfinished.
+
+**BudSmooth** · phone text · v4  
+*Grow cycle: Cured well*
+
+- No coughing, clean taste. Someone took their time with this. I noticed.
+
+**BudSeeded** · phone text · v4  
+*Grow cycle: Full of seeds*
+
+- I removed twenty-three seeds. I lined them up. I paid for those by weight.
+
+**BudGreat** · phone text · v4  
+*Grow cycle: Everything right*
+
+- I looked for something to criticize for twenty minutes. I have nothing to report.
 
 ### Tobes
 
@@ -5644,6 +5869,41 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Sent when the player hasn't met Denise yet, or asks Plumber.*
 
 - limp and wet. that's the roots going. stop watering. walk away from the can
+
+**BranchLeft** · phone text · v4  
+*Grow cycle: Day 2: a cut branch on the handle*
+
+- left a branch on your door handle. it's in a bag. it's not a present. ok it's a small present
+
+**BranchHang** · phone text · v4  
+*Grow cycle: Teaching: hang it away from the lamp*
+
+- hang it upside down. not by the lamp. near the lamp is how you make toast. dark's nice. ish
+
+**BranchStem** · phone text · v4  
+*Grow cycle: Teaching: the stem test*
+
+- bend a stem. if it snaps, it's dry. if it folds, it's not. sometimes it just sulks
+
+**BranchJar** · phone text · v4  
+*Grow cycle: Teaching: jarring*
+
+- dry goes in a jar. lid on. a clean one. it can have had pickles. it shouldn't smell like it
+
+**BranchLid** · phone text · v4  
+*Grow cycle: Teaching: soft in the jar*
+
+- goes soft again in the jar, that's the sweat. normal. lid off a while. not all week
+
+**SeedsLast** · phone text · v4  
+*Grow cycle: The last seed is planted*
+
+- that was your last seed. text me when you want more. or don't. no, do
+
+**SeedsSent** · phone text · v4  
+*Grow cycle: Seeds delivered*
+
+- seeds are on your door handle. don't make it weird. ok, a little weird is fine
 
 ### Mom
 
@@ -7412,6 +7672,171 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - CALL MOM (SERIOUSLY)
 - THEY'RE TOMATOES. THEY HAVE ALWAYS BEEN TOMATOES.
 
+**LookSmall** · looking at something · v4  
+*Grow cycle: Bud cut early*
+
+- Small, a thin bit of frost. It looks like a first draft.
+
+**LookAmber** · looking at something · v4  
+*Grow cycle: Bud cut late*
+
+- The frost has gone amber, and the green's turning brown. It looks tired.
+
+**LookLoose** · looking at something · v4  
+*Grow cycle: Loose bud*
+
+- Loose and pale. You can see daylight through parts of it.
+
+**LookBurnt** · looking at something · v4  
+*Grow cycle: Burnt tips*
+
+- Brown tips, crisp as the bottom of a fry basket.
+
+**LookLeafy** · looking at something · v4  
+*Grow cycle: Rough trim*
+
+- More leaf than bud. I trimmed this like I was late for something.
+
+**LookGreenSmell** · looking at something · v4  
+*Grow cycle: Green smell*
+
+- Dry on the outside. Smells like a mowed lawn.
+
+**LookCrumbly** · looking at something · v4  
+*Grow cycle: Over-dried*
+
+- It crumbles to bits. The smell's mostly a rumor.
+
+**LookMoldy** · looking at something · v4  
+*Grow cycle: Mold*
+
+- Gray fuzz in the middle. Smells like a towel left in a gym bag.
+
+**LookSeeds** · looking at something · v4  
+*Grow cycle: Seeded bud*
+
+- Little hard seeds tucked all through it. Surprise. Lots of surprises.
+
+**LookGood** · looking at something · v4  
+*Grow cycle: Good bud*
+
+- Tight, frosty, smells loud. Huh. I made that.
+
+**StemBends** · looking at something · v4  
+*Grow cycle: Stem on the line, wet*
+
+- The stem just bends. Very flexible. Good for it.
+
+**StemCreaks** · looking at something · v4  
+*Grow cycle: Stem on the line, nearly dry*
+
+- The stem bends and creaks, like my knees.
+
+**StemSnaps** · looking at something · v4  
+*Grow cycle: Stem on the line, dry*
+
+- Snap. A clean little crack.
+
+**JarSoft** · looking at something · v4  
+*Grow cycle: Sweating in the jar*
+
+- The buds were crisp going in. Now they're soft again.
+
+**JarFog** · looking at something · v4  
+*Grow cycle: Fog on the glass*
+
+- The glass is fogged from the inside. Something in there is breathing.
+
+**JarCrisp** · looking at something · v4  
+*Grow cycle: Crisp in the jar*
+
+- They rattle. Dry as crackers.
+
+**JarGreenSmell** · looking at something · v4  
+*Grow cycle: Green smell in the jar*
+
+- Smells like grass clippings with a lid on.
+
+**JarGoodSmell** · looking at something · v4  
+*Grow cycle: Good smell*
+
+- Opened it and the smell filled the room. The whole room. Hello, neighbors.
+
+**JarMoldy** · looking at something · v4  
+*Grow cycle: Mold in the jar*
+
+- Gray fuzz in the jar, and it smells like a flooded basement.
+
+**LoupeClear** · looking at something · v4  
+*Grow cycle: Loupe: clear heads*
+
+- Tiny beads on stalks, clear as water. Like very small glass.
+
+**LoupeCloudy** · looking at something · v4  
+*Grow cycle: Loupe: cloudy heads*
+
+- The beads have gone milky. A whole tiny frosted field.
+
+**LoupeSomeAmber** · looking at something · v4  
+*Grow cycle: Loupe: some amber*
+
+- Mostly milky, with a few gone the color of honey.
+
+**LoupeAmber** · looking at something · v4  
+*Grow cycle: Loupe: mostly amber*
+
+- Amber nearly everywhere. A tiny city with all its porch lights on.
+
+**HairsWhite** · looking at something · v4  
+*Grow cycle: Hairs white*
+
+- White hairs sticking straight out. It looks surprised.
+
+**HairsTurned** · looking at something · v4  
+*Grow cycle: Hairs turned*
+
+- Most of the hairs are orange now and curled in.
+
+**DialLong** · looking at something · v4  
+*Grow cycle: Timer at 18*
+
+- The dial says eighteen hours of light. The plant has a longer day than me.
+
+**DialShort** · looking at something · v4  
+*Grow cycle: Timer at 12*
+
+- The dial says twelve hours. Half day, half night. Fair.
+
+**NightBroken** · looking at something · v4  
+*Grow cycle: Light in the plant's night*
+
+- The room light's spilling into the closet. It's supposed to be night in there.
+
+**MaleSeen** · looking at something · v4  
+*Grow cycle: Pollen sacs seen*
+
+- Little round balls in among the buds. Those weren't there before.
+
+**MalePicked** · looking at something · v4  
+*Grow cycle: Sac picked off*
+
+- Pinched one off. It's tiny. Weird thing to feel this nervous about.
+
+**BagDamp** · a thought, shown as a subtitle · v4  
+*Grow cycle: Refusing to bag damp bud*
+
+- Still damp. Bag it now and it turns into a science project.
+
+**BagMoldy** · a thought, shown as a subtitle · v4  
+*Grow cycle: Refusing to bag moldy bud*
+
+- It's moldy. I'm not selling anybody that. Not even on rent week.
+
+**JarNotAired** · on-screen prompt · v4  
+*Grow cycle: A jar not yet aired*
+
+- There's a jar I haven't opened since I filled it. It's been in there with itself.
+
 ### 
 
 **Goal** · goal list · v3  
@@ -7836,6 +8261,76 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - That won't fit on the mailbox. Try another.
 
+**HarvestMade** · end-of-day summary · v4  
+*Grow cycle: Harvest total*
+
+- {HarvestGrams} g off that plant, {PerGram} a gram.
+
+**HeardLeafy** · end-of-day summary · v4  
+*Grow cycle: Rough trim remark heard most*
+
+- Heard: leafy.
+
+**HeardLoose** · end-of-day summary · v4  
+*Grow cycle: Loose bud remark heard most*
+
+- Heard: loose.
+
+**HeardBurnt** · end-of-day summary · v4  
+*Grow cycle: Burnt tips remark heard most*
+
+- Heard: burnt tips.
+
+**HeardNoSmell** · end-of-day summary · v4  
+*Grow cycle: Faint smell remark heard most*
+
+- Heard: not much smell.
+
+**HeardSeeds** · end-of-day summary · v4  
+*Grow cycle: Seeded remark heard most*
+
+- Heard: seeds.
+
+**HeardWeak** · end-of-day summary · v4  
+*Grow cycle: Weak remark heard most*
+
+- Heard: weak.
+
+**HeardSleepy** · end-of-day summary · v4  
+*Grow cycle: Heavy remark heard most*
+
+- Heard: sleepy.
+
+**HeardHarsh** · end-of-day summary · v4  
+*Grow cycle: Harsh remark heard most*
+
+- Heard: harsh.
+
+**HeardSmooth** · end-of-day summary · v4  
+*Grow cycle: Smooth remark heard most*
+
+- Heard: smooth.
+
+**HeardGreat** · end-of-day summary · v4  
+*Grow cycle: Great remark heard most*
+
+- Heard: really good.
+
+**RunEndGood** · end-of-day summary · v4  
+*Grow cycle: Run done, good bud*
+
+- Two weeks. Both rents paid. People liked what you grew.
+
+**RunEndRough** · end-of-day summary · v4  
+*Grow cycle: Run done, rough bud*
+
+- Two weeks. Both rents paid. The bud was rough, and people said so.
+
+**RunEndStillHere** · end-of-day summary · v4  
+*Grow cycle: Run done, unsold harvest*
+
+- Two weeks. Part of a harvest is still in the room, unsold.
+
 ## Words the game fills in
 
 - **{Amount}** How much the customer wants, as a bag count or weight. *From: the order.*
@@ -7849,6 +8344,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{DebtLate}** The debt plus the late charge. *From: DT_GameRules.*
 - **{EvictionDeadline}** The day Ash has to be out. *From: DT_Bills.*
 - **{GraceDay}** The last day late rent is accepted. *From: DT_Bills.*
+- **{HarvestGrams}** What the finished harvest weighed, in grams. *From: the harvest.*
 - **{InspectionDay}** The day of the building inspection. *From: the event that announces it.*
 - **{JarAtEnd}** What was left in the jar when the last day ended, after any rent. *From: CashAtEnd in the economy's day ledger.*
 - **{LastDay}** The last day of the demo. Its ending comes the next morning. *From: DemoLengthDays in DT_GameRules.*
@@ -7861,6 +8357,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{OfferPrice}** The customer's counter-offer. *From: the customer's row in DT_Customers.*
 - **{Owed}** What a regular owes for bags on the book. *From: the regulars' credit (version 3).*
 - **{PackageFee}** What Plumber pays for holding the box. *From: DT_GameRules.*
+- **{PerGram}** What that harvest sold for, per gram, as money. *From: the harvest's tally.*
 - **{PlayerName}** The player character's name: Ash unless the player picks another. *From: The character card (version 5); Ash until then.*
 - **{PowerCharge}** What Pruitt adds to rent for the electric bill. *From: DT_Bills.*
 - **{PowerIncrease}** How much the electric bill went up, as a percent. *From: DT_Bills.*

@@ -75,7 +75,7 @@ Price_Step,1,Screen,{Step} a step,How much one press of plus or minus moves the 
 Scale_OrderLine,1,Screen,{Customer} · {Amount} · around {Time},One accepted order at the scale.
 Scale_NoOrders,1,Screen,None right now,Under the heading Orders to fill.
 Scale_BagsMade,1,Screen,Bags made today: {Count},
-Weight_Grams,1,Screen,{Number} g,Every weight in the game. The number has one decimal place at most.
+Weight_Grams,1,Screen,{Number} g,"Every weight in the game. The number has one decimal place at most, or two on the jeweler's scale."
 Name_Empty,1,Screen,It needs a name.,Done was pressed with nothing typed. It is the product that needs the name.
 Name_Count,1,Screen,{Count} / {Most},Letters typed so far and how many there is room for: 5 / 24.
 Door_Offer,1,Screen,{Customer} offers {OfferPrice} for {Amount}.,
@@ -154,7 +154,7 @@ Difficulty_NormalLine,6,Screen,"Tight, and fair about it. Start here.",
 Difficulty_Realistic,6,Screen,Realistic,
 Difficulty_RealisticLine,6,Screen,"Less money, sharper neighbors, and nobody rounds down.",Rounds down: nobody lets you off a few dollars.
 Pace_Ask,6,Screen,How long should a day take?,Offered on its own and never hidden inside a difficulty.
-Pace_Minutes,6,Screen,{Minutes} minutes,15 or 22 or 30. Always more than one.
+Pace_Minutes,6,Screen,{Minutes} minutes,15 or 24 or 30. Always more than one.
 Pace_Line,6,Screen,Longer days give you more time to read and think. Nothing else changes.,
 Pace_DoorAsk,6,Screen,How long do people wait at the door?,
 Pace_DoorUsual,6,Screen,The usual,

@@ -1328,7 +1328,7 @@ namespace
 			const PlantSim::FBatch& Batch = Trays[static_cast<size_t>(Tray)].Batch;
 			const CraftSim::FRules& Rules = W.CraftRules;
 			const auto Add = [&](CraftSim::EGrab Grab) { ++R.Grabs; LogGrab(Grab, true, CraftSim::AddToPan(Pan, Batch, Rules, Grab, Hands), Tray); };
-			const auto Take = [&](CraftSim::EGrab Grab) { ++R.Grabs; LogGrab(Grab, false, CraftSim::TakeFromPan(Pan, Rules, Grab, Hands), Tray); };
+			const auto Take = [&](CraftSim::EGrab Grab) { ++R.Grabs; LogGrab(Grab, false, CraftSim::TakeFromPan(Pan, Batch, Rules, Grab, Hands), Tray); };
 			const float Step = W.ScaleStepGrams;
 			for (int Taps = 1; Taps <= 200; ++Taps)
 			{
