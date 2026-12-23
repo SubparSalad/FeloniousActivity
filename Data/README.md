@@ -2,7 +2,7 @@
 
 Every number you tune in the one-room demo lives in this folder: prices, rent, customers, gear and heat. Each CSV file becomes one Unreal **data table** (the `DT_` files), so you change the game by changing a number here and reimporting, with no code. The CSV files are the source of truth: edit them here, not inside Unreal.
 
-The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md). The structs of tables a simulation reads (the game rules, the economy tables and the plant tables) live in the Felonious Sim plugin next to the code that reads them; row-structs.md links to them.
+The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md). The structs of every table version one imports, and of every table a simulation reads, are real C++ in the Felonious Sim plugin; row-structs.md links to them, and holds the rest until their version is built.
 
 ## What's here
 
@@ -126,7 +126,7 @@ Version one uses 35 rows in all: the `VersionOne` rules, three regulars and how 
 
 ## Import a table into Unreal
 
-Do this once per table, after the row structs from [row-structs.md](row-structs.md) are compiled.
+Do this once per table, after the plugin is switched on and the editor is built. The plugin brings every row struct version one needs; [row-structs.md](row-structs.md) says where each one lives.
 
 1. In the Content Browser, open `Content/FeloniousActivity/Data/`.
 2. Click **Import** and pick the CSV from this folder, for example `Data/Economy/DT_Customers.csv`.
