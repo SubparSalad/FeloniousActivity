@@ -5,8 +5,8 @@
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md), from now on. It started as a test of the PC game's first week. It is now also a phone game of its own, and has to play like one |
-| **What exists** | This page. The prototype already has the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
-| **What doesn't** | Anything in [the build order](#the-build-order) below |
+| **What exists** | This page, and step 1 of [the build order](#the-build-order): the goal strip. The prototype already had the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
+| **What doesn't** | Steps 2 to 6 |
 | **Not here** | The Unreal demo. It keeps its quiet room: no goal strip, no pop-ups ([achievements](achievements.md#when-you-see-one)). Nothing on this page changes it |
 
 ## The short version
@@ -20,7 +20,7 @@ The game already looks like a phone game. It doesn't yet *play* like one: you ca
 | A typical sitting lasts 3 to 3.5 minutes. The best tenth of games reach 8. Players come back 4 to 6 times a day | GameAnalytics' 2026 report on 16,262 games, as told by [Innovecs](https://www.innovecsgames.com/blog/mobile-game-retention-benchmarks/) | One game day takes a little over 9 minutes of play. That is one long sitting. A day has to be worth leaving halfway and easy to pick up again |
 | Idle games do better: sittings near 8 minutes, 5.3 a day | [GameAnalytics](https://www.gameanalytics.com/blog/how-to-keep-players-engaged-and-coming-back-to-your-idle-game) | A slow game about waiting for a plant is the right kind of game for a phone |
 | Of 100 new players, 22 come back the next day, 4 after a week, fewer than 1 after a month. For the best tenth: 40, 12 and 4 | [GameAnalytics' 2026 report](https://investgame.net/wp-content/uploads/2026/01/2026-01-20-Mobile_retention_benchmarks_2026.pdf) | Most of the work is the first day |
-| Players leave if the game hasn't shown its worth in the first 5 to 15 minutes | Same report | The first sale has to come inside the first sitting. Today it can, from the stash jar, but nothing leads you there |
+| Players leave if the game hasn't shown its worth in the first 5 to 15 minutes | Same report | The first sale has to come inside the first sitting. Today the first text comes after 2.5 minutes and the first customer after 7.5 (the middle of 200 runs, range 6.9 to 8.8): too late for a short sitting |
 | Start playing at once. No menus first. Teach one step at a time, by doing. Ask for nothing until the player knows the game | [Apple's advice for game makers](https://developer.apple.com/app-store/onboarding-for-games/) | Today a new player meets a menu of four buttons, then a silent room. The first hint comes after 60 seconds |
 | Give a goal beyond the tutorial by day two or three, and a reason to come back tomorrow that belongs to the daily loop | Innovecs, above | Rent is the goal. It's only shown at bedtime |
 
@@ -31,7 +31,7 @@ Start from what the player does, feels and risks: **you check in on a plant and 
 | Phone-game habit | Fits? | Here it becomes |
 | --- | --- | --- |
 | The goal and the money always in sight | **Yes, first** | A strip across the top: the one thing to do next, and the jar against the rent with the days left |
-| The first minute teaches by playing | **Yes, first** | A new player lands in the room, and the strip leads through closet, soil, seed, water, jar, phone, scale, door, pulsing the place to tap. Everything can still be done out of order |
+| The first minute teaches by playing | **Yes, first** | One tap on the title, and the strip leads through closet, soil, seed, jar, phone, scale and door, lighting up the thing to tap. Everything can still be done out of order |
 | Quick, juicy feedback | **Yes** | Cash flies from the door into the strip and the number counts up. A finished step ticks off with a sound and a buzz. A new plant stage gets a moment of its own |
 | Goals that are always in sight | **Yes** | A list of jobs after the first steps, taken from the [achievements](achievements.md) already designed for version one, such as *To the Gram* and *From Scratch* |
 | Collections | **Yes, small** | A sticker book of those jobs, and a page for every product name you made up, with its best batch |
@@ -61,14 +61,14 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 
 | | Step | Done when |
 | --- | --- | --- |
-| 1 | **The goal strip** and the guided first minute | A new player reaches the first sale without reading anything but the strip, and the jar and the rent are on screen all day |
+| 1 | **The goal strip** and the guided first minute. *Built* | A new player reaches the first sale without reading anything but the strip, and the jar and the rent are on screen all day |
 | 2 | **Juice** on cash, finished steps, sealed bags and plant stages | A sale feels like a payday with the sound off |
 | 3 | **Tomorrow, at bedtime** and a welcome back in the morning | The summary says who is coming tomorrow and how the plant stands, and the morning shows what grew overnight |
 | 4 | **Jobs and the sticker book** | The game counts the version-one achievements, the save keeps them, and old saves still open |
 | 5 | **Texts while you were out** and the streak | After a real day away, one regular has written. Computed: how much easier rent gets |
-| 6 | **A shorter day**, if the slider test says so | A number in the tables, for the browser game only |
+| 6 | **A shorter day and an earlier first customer**, if the slider test says so | Numbers in the tables, for the browser game only. The first sale lands inside 4 minutes |
 
-**How each step is built.** The page shows and the game core decides, as now. The strip works out its line from what the game already reports, so step 1 saves nothing new and every saved run keeps working. A switch in Settings turns the strip off, which gives back the quiet room for testing the PC feel. The playtest report says whether the strip was on.
+**How each step is built.** The page shows and the game core decides, as now. The strip works out its line from what the game already reports, so step 1 saves nothing new and every saved run keeps working. A switch in Settings (Controls, Goal strip) turns it off, which gives back the quiet room for testing the PC feel. A playtest report doesn't say yet whether the strip was on, so write it on the sheet.
 
 **Assumptions.** A phone player wants direction more than mystery in the first minute. Showing the jar's total all day doesn't spoil counting it by hand, which stays. Both are guesses until somebody new plays it.
 
