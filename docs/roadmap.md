@@ -47,7 +47,7 @@ The [grower's cut](#the-growers-cut-before-any-proper-demo), further down, is al
 
 *Months 0 to 9, starting with learning the tools.*
 
-You grow one plant, weigh and bag it by hand, name it, take an order by text, sell it and see the day's result. It is played solo, built so a second player can join later.
+You grow one plant, weigh and bag it by hand, name it, take an order by text, sell it and see the day's result. It is played solo or with up to three friends in the same room: [decided on 23 December 2026](multiplayer.md#friends-in-the-demo-the-browser-game), friends join the demo to test it and play it through together, in the browser game first.
 
 The one-room demo ideas belong here, from the run-down studio and the closet grow to the knock at the door and the weekly rent.
 
@@ -154,7 +154,7 @@ One small neighborhood with your home, residents with routines, needs and memory
 - Drying and packaging, your ledger and a home base room for following the news.
 - [One front business](fronts.md), and [deliveries and one car](vehicles.md).
 - A start at 18 with one background, character creation so each player picks a name and look, and a guided first hour.
-- Co-op for up to 4 players, with saves that hold.
+- Co-op for up to 4 players in the Unreal build, through Steam, with saves that hold.
 - One rival crew, the Pressers, quiet competitors with no threats for money, robberies or violence in this stage.
 
 **Done when:** new players finish the first hour without help, at 60 frames per second on a mid-range PC.
@@ -221,7 +221,7 @@ Every kept idea not listed here joins the stage of the idea it builds on. The st
 
 ## Why this order
 
-- **Solo first, server in charge from day one.** Stage 1 is played solo but built like a server-run game: switching co-op on later is far easier than adding it to a finished game.
+- **Server in charge from day one, friends early.** Every version is built like a server-run game: switching co-op on later is far easier than adding it to a finished game. Friends join in stage 1 already, in the browser game, because testing and a first playthrough are better together; the Unreal build gets co-op in stage 3.
 - **AI cops before player cops.** Player cops need many players, so they arrive after community servers, and AI cops cover the law until then. A solo cop career needs no other players, so it gets a small test after stage 2.
 - **Community servers, not an MMO.** They start at 32 to 64 players and reach 100 only after a load test with bots passes (#12).
 
