@@ -9,6 +9,7 @@ Fixed: 2026-12-23
 Commit: a4660fb3b0e9
 Title: The trimming screen drew buds that weren't there
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Page: browser-runs
 
 ## What was broken

@@ -3,6 +3,7 @@ Lenny's texts say "Good day". They used to say "Good evening" at any hour, one i
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: 11c134ec2c37
 Title: Lenny wished you a good evening at noon
 Page: browser-runs

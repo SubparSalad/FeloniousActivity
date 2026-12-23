@@ -5,6 +5,7 @@ which says that somebody left without any.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: fce2af0a5b5b
 Title: "Nothing went wrong" above a lost customer
 Page: people-and-words

@@ -5,6 +5,7 @@ they knock: the order card and the door keep showing it, and a new price starts 
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: fce2af0a5b5b
 Title: A new price reached the customer already at the door
 Page: browser-runs

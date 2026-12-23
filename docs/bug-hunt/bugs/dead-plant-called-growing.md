@@ -7,6 +7,7 @@ Fixed: 2026-12-23
 Commit: a4660fb3b0e9
 Title: A dead plant was called growing
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Page: browser-controls
 
 ## What was broken

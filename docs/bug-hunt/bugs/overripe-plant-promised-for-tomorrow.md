@@ -5,6 +5,7 @@ of its own that says to cut it now.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: fce2af0a5b5b
 Title: An overripe plant was promised for tomorrow
 Page: growing

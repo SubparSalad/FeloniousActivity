@@ -3,6 +3,7 @@ Every label in the room is a button now: pressing the words does the same as pre
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: 11c134ec2c37
 Title: The words on things were not buttons
 Page: browser-controls

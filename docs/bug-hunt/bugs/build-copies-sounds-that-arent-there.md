@@ -8,6 +8,7 @@ GitHub's checks build without the sounds.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: c6e05401491c, 3f7c9a39068e
 Title: The browser game built without its sounds and hardly said so
 Page: checks-and-scripts

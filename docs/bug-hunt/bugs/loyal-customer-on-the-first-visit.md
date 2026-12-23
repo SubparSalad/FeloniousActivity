@@ -5,6 +5,7 @@ a haggle line that makes sense from a stranger.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: fce2af0a5b5b
 Title: Lenny asked for a loyalty discount on the first visit
 Page: people-and-words

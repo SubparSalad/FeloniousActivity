@@ -6,6 +6,7 @@ see picks buds up.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: 3f7c9a39068e
 Title: The trays' names lay on top of the buds
 Page: browser-controls

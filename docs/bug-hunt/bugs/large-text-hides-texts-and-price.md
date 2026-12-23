@@ -7,6 +7,7 @@ draws itself closer together, so Texts and Price stay in reach.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/291
 Commit: 3f7c9a39068e
 Title: Large text pushed Texts and Price under "Put the phone down"
 Page: browser-controls
