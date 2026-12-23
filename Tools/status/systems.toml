@@ -3,7 +3,7 @@
 # there, and writes docs/status.md and the phone page.
 #
 # Add a part, or a page, table or test to a part, then run: python3 Tools/status.py --check
-# Don't commit docs/status.md in a pull request: the daily checks bring it up to date.
+# Don't commit docs/status.md in a pull request: the weekly checks bring it up to date.
 # Anything new that no part claims shows up in the summary under "Not sorted yet".
 #
 #   name     what the player would call it
@@ -21,6 +21,8 @@
 #            An empty list, [], means it has nothing of its own to make in Unreal
 #   coming   what it still needs before Unreal: "numbers", "code", "content" or "art"
 #   next     what it waits for, when that isn't Claude making what's in `coming`
+#   short    `next` said for docs/status.md, where `next` is too long or speaks to the director.
+#            There a later part's state comes first, as a label picture, so say only what it waits for
 #   weeks    when it's built, for the stage being built now, and `guide` says how
 
 # ------------------------------------------------------- Version one, stage 1
@@ -76,7 +78,7 @@ about = "One plant that grows, droops, burns and recovers depending on how you t
 stage = "1"
 version = 1
 design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "docs/proposals/perfect-weed-simulator.md", "docs/resume/perfect-weed-simulator.md", "private:growing", "docs/resume/unbroken-nights.md", "docs/proposals/broken-nights.md", "docs/resume/broken-nights.md"]
-numbers = ["Data/Growing"]
+numbers = ["Data/Growing", "Tools/tests/test_demo_models.py"]
 code = ["Growing"]
 tests = ["PlantModelTests.cpp"]
 art = ["SourceArt/Growing"]
@@ -147,9 +149,9 @@ about = "Set a price, answer one offer, watch the jar fill, and pay rent every s
 stage = "1"
 version = 1
 design = ["Plugins/FeloniousSim/README.md#how-selling-works-in-short", "private:economy"]
-numbers = ["Data/Economy"]
+numbers = ["Data/Economy", "Data/Core/DT_RunCard.csv"]
 code = ["Economy"]
-tests = ["EconomyModelTests.cpp"]
+tests = ["EconomyModelTests.cpp", "RunEndTests.cpp"]
 art = ["SourceArt/Economy"]
 unreal = ["WBP_PhonePrice", "BP_CashJar", "WBP_EndCard"]
 weeks = "Build weeks 17 to 19"
@@ -299,6 +301,14 @@ numbers = ["Tools/test-unreal.sh"]
 unreal = []
 weeks = "Switched on in build week 1"
 guide = "docs/guides/tests-in-unreal.md"
+
+[[system]]
+name = "Co-op for up to four"
+about = "Friends can join the demo to help test it and play it through; this is designed and not built yet."
+stage = "1"
+design = ["docs/multiplayer.md"]
+coming = ["code"]
+weeks = "Not in a build week yet"
 
 # ------------------------------------------------------- Version 2, stage 2
 
@@ -628,6 +638,15 @@ code = ["Laundering"]
 tests = ["LaunderingModelTests.cpp"]
 
 [[system]]
+name = "The financial investigator"
+about = "When the drug evidence is thin, a detective can still win a case from your money, and you get a letter first."
+stage = "3"
+design = ["private:law"]
+numbers = ["Data/Law/DT_InvestigatorRules.csv"]
+code = ["Investigator"]
+tests = ["InvestigatorModelTests.cpp", "InvestigatorAttackTests.cpp", "InvestigatorBalanceTests.cpp", "InvestigatorSaveTests.cpp"]
+
+[[system]]
 name = "Vehicles and deliveries"
 about = "Bring orders to people's doors, choose where the product rides, and see a traffic stop coming."
 stage = "3"
@@ -644,12 +663,6 @@ stage = "3"
 design = ["Data/Character/README.md", "private:character"]
 numbers = ["Data/Character"]
 coming = ["art"]
-
-[[system]]
-name = "Co-op for up to four"
-about = "Friends in the same room: what the host keeps, what each player gets, and how a crew's save works."
-stage = "3"
-design = ["docs/multiplayer.md"]
 
 # ------------------------------------------------------- Version 6, stage 4
 
@@ -670,6 +683,7 @@ version = 6
 design = ["docs/mechanics/12-the-last-tenant-was-you.md"]
 coming = ["numbers", "code"]
 next = "Version 6's endings, the loose floorboard from version 2, and the player's own file"
+short = "Waits for version 6's endings, version 2's floorboard and the player's own file"
 
 [[system]]
 name = "The Steam page"
@@ -680,7 +694,8 @@ design = ["docs/marketing/steam-store-page.md", "docs/marketing/logo-and-capsule
 content = ["docs/marketing/steam-store-page.md#short-description"]
 art = ["docs/marketing/store-art", "SourceArt/Marketing/Fonts"]
 unreal = []
-next = "Pick a logo. Screenshots and a trailer need the finished room"
+next = "Draw the library pictures and page background for the blinds logo. Screenshots and a trailer need the finished room"
+short = "Logo pictures to draw, and screenshots need the finished room"
 
 [[system]]
 name = "Devlogs, the trailer and press"
@@ -690,6 +705,7 @@ design = ["docs/marketing/README.md", "docs/marketing/calendar.md", "docs/market
 content = ["docs/marketing/devlogs", "docs/marketing/storyboard"]
 unreal = []
 next = "The first devlog can go out once you've read it"
+short = "The first devlog waits for the developer to read it"
 
 [[system]]
 name = "Age ratings and store rules"
@@ -714,6 +730,7 @@ design = ["docs/translation.md"]
 numbers = ["Tools/check-text.py", "Tools/draw-screens.py"]
 coming = ["content"]
 next = "Play the game with stretched text in week 23. Translating waits until the lines stop changing"
+short = "Translating waits until the lines stop changing"
 
 # ------------------------------------------------------- After launch
 
@@ -766,6 +783,7 @@ stage = "after"
 design = ["docs/mods-cheats-and-security.md"]
 coming = ["code"]
 next = "A proposed place on the roadmap. Waits for the Early Access launch"
+short = "Proposed, and waits for the Early Access launch"
 
 [[system]]
 name = "Player cops"

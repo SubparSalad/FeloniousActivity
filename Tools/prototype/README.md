@@ -7,6 +7,8 @@ Version one of the one-room demo, playable in a phone browser before any of it e
 ## Play it
 
 - **On your phone:** open the page's private link from the project. It needs no install, and your run is kept in that browser. Safari and every browser on an iPhone forget it when they close: the title page there says how to keep a copy.
+- **Hold a phone upright.** Sideways, the page asks you to turn it and the day waits. One tab plays a run at a
+  time: open it in a second one and the first stops and says so.
 - **On your PC:** build it, serve the folder, and open `http://localhost:8000`. These lines work in fish, from the project's folder:
 
   ```
@@ -32,6 +34,8 @@ For a question about odds, such as "how often does a careless player make rent?"
 
 **For another slider,** put `yes` under `Slider` in that number's row of [levers.csv](../balance/levers.csv) and build the page again. It has to be a row that sets one cell of one table.
 
+**To try another sound,** change the file name in [sound-picks.js](web/sound-picks.js); delete a line to go back to the tone. [make-sounds.py](listen/make-sounds.py) makes the recordings, and the [listening page](listen/index.html) plays them side by side.
+
 ## Let somebody else play
 
 Each sitting writes the same [session log](../../docs/playtest/session-log.md) the game will write from build week 9 on. **Pause, Playtest report** turns it into the page of facts that `bash Tools/replay-session.sh` makes from a real playtest, ready to copy: how long each first step took, how the plant was kept, the bags, the haggling and the time with nothing in it. **Step through it**, on the same screen, goes through a run [one moment at a time](../../docs/playtest/step-through.md), and **Copy the log** takes a run to the PC. The log holds no names and nothing anybody typed, and it stays on that phone until somebody copies it. The [playtest kit](../../docs/playtest/README.md) has the words to say and what to look for.
@@ -53,7 +57,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
-| The project's sound files | Simple tones and noises made by the page |
+| The project's sound files | Free recordings for the knock, buzz, cash and more ([credits](web/sounds/CREDITS.md)), tones made by the page for the rest |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
 A few numbers have no column in the game's tables, because they belong to this page and not to the game: how long a stuck player waits for a nudge, how long a button is held, how much time one message may claim. They are in [tuning.csv](tuning.csv), and each row says what it's for. Numbers the game needs too are in `Data/`: the pour speed and the lamp chain's travel in `DT_Equipment`, the trim's cuts in `DT_RecipeSteps`, and the pass-out hour, sunset, price step, longest product name, phone re-buzz and bag-text delay in `DT_GameRules`.
@@ -67,6 +71,20 @@ A few numbers have no column in the game's tables, because they belong to this p
 | The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines of later versions. |
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
+
+## Hand games being tried
+
+`hands.html` is a page of its own for the hand work of slices 6 and 7: seed packets, the outlet timer, the wall switch, the dark room and picking male flowers, two ways each. The modules are in `web/hands/`, made the way `web/trim.js` is: the page plays the hands, sends a command, and reads what the core says. Nothing in the game loads them yet. The choices still open are in [to review](../../docs/to-review/light-timer-and-flower-picking.md). To run it here, then open `http://localhost:8000/hands.html`:
+
+```
+python3 -m http.server 8000 --directory Tools/prototype
+```
+
+Wiring one in takes, besides loading it and its styles:
+
+- **Commands the core doesn't have yet:** `seed <row>` (today `seed` ignores a row), `timer <on> <off>`, `light on|off`, `closet shut` (and `closet open` meaning open now), `flower pick <i>`.
+- **What the page reads:** `view.seeds` and `view.chosen`, `view.room.light`, `view.timer`, `view.closet.open`, `view.clock.hour`, `view.pot.soilWater`, `view.plant` (`byLight`, `dark`, `broken`, `males`, `picked`), and `rules.tuning` `NightHoursNeeded`, `WindowLightFrom`, `WindowLightTo`, `MaleFlowers`. `hands-page.js` stands in for all of it, and its numbers are stand-ins.
+- **Rules belong to the core.** Whether a night broke is read from `view.plant.broken`. The core should also say where the male flowers sit and which are gone, or a reload moves them, and should shut the closet on sleep and on load.
 
 ## What is checked
 

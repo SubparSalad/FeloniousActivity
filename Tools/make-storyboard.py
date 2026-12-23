@@ -422,7 +422,7 @@ def build(scene):
             for tris, color, glows, material in model(asset):
                 glow = 1.6 if glows and "lampoff" not in scene else 0.0
                 mesh.add(turn(tris * np.array(scale), yaw) + np.array(at), color[:3], name, glow,
-                         material in ("Graybox_Glass", "Graybox_BagPlastic"))
+                         material in ("Graybox_Glass", "Graybox_BagPlastic", "Demo_BagFilm"))
             if asset == "SM_FrontDoor":
                 middle = turn(np.array([[50 * scale[0], 0, 107 * scale[2]]]), yaw)[0] + np.array(at)
                 boxes.append((middle, (100 * scale[0], 5 * scale[1], 215 * scale[2]), yaw))

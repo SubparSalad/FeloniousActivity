@@ -140,6 +140,10 @@ echo "Tapping and holding Add at the scale:"
 "$NODE" "$BUILD/repeat.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+echo "The card at the end of a run:"
+"$NODE" "$BUILD/resultcard.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 echo "The playtest report:"
 "$NODE" "$BUILD/robot.mjs" report "$WEB" "$PLAYED"
 cd "$PLAYED" # the report prints the log's path, so both have to read it by the same one

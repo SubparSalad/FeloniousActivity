@@ -90,7 +90,8 @@ CHAIN_LENGTH = 20.0        # SM_DoorChain
 CHAIN_TRACK_LOCAL = (94.0, 3.0)   # SM_FrontDoor: the chain's slide track on the inside face
 CHAIN_PULL_LOCAL = (0.0, -1.5)    # SM_DoorChain: the links stand 1.5 cm off the wall and pull from there
 
-# Each gray-box model's bounds as Unreal shows it (cm, Z up), from Tools/make-graybox-meshes.py:
+# Each model's bounds as Unreal shows it (cm, Z up), from Tools/make-graybox-meshes.py and, for the
+# plant, lamp, scale and bags, make-demo-plant.py and make-demo-gear.py (which stay inside these):
 # x from, x to, y from, y to, z from, z to. That script builds a model's front toward -Y, and
 # Unreal's importer turns it toward +Y: a point at (x, y, z) in the script lands at (x, -y, z).
 # Nobody has checked this in the editor yet. The first model placed will show it: see "Check the

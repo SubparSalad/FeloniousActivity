@@ -18,7 +18,7 @@ The demo's room, `L_Studio`, is also the [debug room](guides/debug-room.md): the
 
 ## Version one: First harvest, first sale
 
-Week 1 starts when the learning months end: the Unreal project is committed, a character walks a gray-box space and a second player can connect.
+Week 1 starts when the learning months end: the Unreal project is committed, a character walks a gray-box space and a second player can connect. None of that is next yet: [decided on 23 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further before the engine is touched.
 
 | Weeks | Feature | Ideas |
 | --- | --- | --- |

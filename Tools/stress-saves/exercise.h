@@ -47,7 +47,7 @@ namespace Stress
 			switch (Pick(Rng, 6))
 			{
 			case 0: case 1: CraftSim::AddToPan(Scale.Pan, Batch, T.CraftRules, Grab, Scale.Random); break;
-			case 2: CraftSim::TakeFromPan(Scale.Pan, T.CraftRules, Grab, Scale.Random); break;
+			case 2: CraftSim::TakeFromPan(Scale.Pan, Batch, T.CraftRules, Grab, Scale.Random); break;
 			case 3: GearSim::UseOn(Scale.Gear, T.ScaleWear, 1 + static_cast<int>(Pick(Rng, 30))); break;
 			case 4:
 			{
