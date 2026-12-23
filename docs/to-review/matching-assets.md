@@ -1,6 +1,6 @@
 # To review: assets that match
 
-Choices made without asking, while looking for free assets, on 23 December 2026. Nothing was bought and nothing is in the game yet. Each choice is easy to change. **Answered so far: the sounds (choice 4).** The full list is in [free assets](../research/free-assets.md).
+Choices made without asking, while looking for free assets, on 23 December 2026. Nothing was bought and nothing is in the game yet. Each choice is easy to change. **Answered so far: the sounds (choice 4) and the money (choice 5).** The full list is in [free assets](../research/free-assets.md).
 
 ## 1. Real and worn, or plain and simple
 
@@ -53,6 +53,8 @@ Choices made without asking, while looking for free assets, on 23 December 2026.
 **To change it:** say which loop you want, and where.
 
 ## 5. Spend nothing now
+
+**Answered on 23 December 2026:** "Spend $0 for now".
 
 **Picked:** $0.
 
