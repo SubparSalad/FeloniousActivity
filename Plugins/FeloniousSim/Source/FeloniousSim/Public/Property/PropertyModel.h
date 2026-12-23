@@ -45,6 +45,9 @@ namespace PropertySim
 	inline constexpr int MinutesPerDay = HeatSim::MinutesPerDay;
 	inline constexpr int DaysPerWeek = 7;
 	inline constexpr int WeeksPerYear = 52;
+	// The last day anybody can be locked up until: over 2,700 years, and half of what a save
+	// holds, so the date on a notice that waits for them still fits. Not a balance number.
+	inline constexpr int LastHomeDay = 1'000'000;
 
 	// What a place can be fitted with, by its name under Grants in DT_Unlocks.
 	enum class ERoom : std::uint8_t
@@ -326,7 +329,7 @@ namespace PropertySim
 	// Police searched a place. Tell it only what they found: with no grow, nothing changes.
 	EResult Searched(FProperty& Property, const FData& Data, int Row, bool bFoundGrow, FEvents& OutEvents);
 
-	// You're locked up until HomeDay. Bills go on, but nobody throws you out before you've had
+	// You're locked up until HomeDay (LastHomeDay at most). Bills go on, but nobody throws you out before you've had
 	// time to pay. After a long one every lease has ended; what you own waits for you. Call it at
 	// the booking too, with today, or a notice can run out in the cell, and for house arrest.
 	void LockedUp(FProperty& Property, const FData& Data, int HomeDay, bool bLong, FEvents& OutEvents);
@@ -416,6 +419,10 @@ namespace PropertySim
 			Route(Row.BuyCash, Where);
 			Require(Money(Row.Price) && Money(Row.RentPerWeek) && Money(Row.UpkeepPerWeek), Where, "money must be 0 or more");
 			Require(!Row.Rent.bActive || Row.RentPerWeek > 0, Where, "a place you can rent needs a rent");
+			// A place remembers how it was bought by the way it was bought (bStreetMoney). A way
+			// that took either kind of money would take cash and sell as clean.
+			Require(!Row.Buy.bActive || Row.Buy.Money == EMoney::Clean, Where, "buying with papers has to ask for clean money, or street money comes back clean when the place is sold");
+			Require(!Row.BuyCash.bActive || Row.BuyCash.Money == EMoney::Dirty, Where, "buying for cash has to ask for street money");
 			Require((!Row.Buy.bActive && !Row.BuyCash.bActive && !Row.bMortgage) || Row.Price > 0, Where, "a place you can buy needs a price");
 			Require(Row.PlantSpots >= 0 && Row.PlantSpotsWired >= Row.PlantSpots && Row.PlantSpotsWired <= 10000, Where, "PlantSpotsWired must be at least PlantSpots");
 			Require(Row.CrewSlots >= 0 && Row.StashLevel >= 0 && Row.PowerLimitWatts >= 0 && Row.ParkingSpaces >= 0, Where,

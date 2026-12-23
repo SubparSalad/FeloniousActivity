@@ -729,7 +729,9 @@ SIM_TEST("pay cuts: they hurt at once, a deeper cut hurts more, and cutting a wa
 		FCrew Crew = NewCrew(Data, 1, At(1, 7));
 		const int Kai = HireOne(Crew, Data, "Kai", InPerson, CornerBlock);
 		Edit(Crew, Kai).Loyalty = 90.f;
-		const FCents Wage = FindWorker(Crew, Kai)->Wage;
+		// From eight times what he asks, so no cut here leaves him underpaid: that costs more (below).
+		const FCents Wage = FindWorker(Crew, Kai)->Wage * 8;
+		SetWage(Crew, Data, Kai, Wage);
 		SetWage(Crew, Data, Kai, static_cast<FCents>(std::llround(static_cast<double>(Wage) * Share)));
 		return FindWorker(Crew, Kai)->Loyalty - 90.f;
 	};
@@ -1780,9 +1782,10 @@ SIM_TEST("a manager: a promotion that needs skill, one at a time, who can hire p
 	EXPECT_TRUE(FindWorker(Crew, Kai)->Xp == Practice && FindWorker(Crew, Kai)->Wage > Before, "his way with people carries over, and so does his price");
 	const int Wren = HireOne(Crew, Data, "Wren", InPerson, CornerBlock);
 	EXPECT_TRUE(Promote(Crew, Data, Wren) == EResult::NotNow, "one manager at a time");
+	FRun Run;
+	AdvanceTo(Crew, Data, At(1, FindWorker(Crew, Kai)->ShiftStartHour), Run.Events, Run.Signals); // he hires once he's at work
 	const int Trim = HireOne(Crew, Data, "TrimHand", 0);
 	EXPECT_TRUE(FindWorker(Crew, Trim)->Met == 0, "hired by Kai, the trimmer has never met you");
-	FRun Run;
 	RunPaying(Crew, Data, At(15), Run);
 	EXPECT_TRUE(std::none_of(Run.Signals.begin(), Run.Signals.end(), [Trim](const FSignal& Signal) { return Signal.Worker == Trim; }),
 		"so nobody ever sees you together");
@@ -1964,4 +1967,256 @@ SIM_TEST("five years of a full crew take well under a second, and nobody's numbe
 	}
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Began).count();
 	EXPECT_SECONDS(Seconds, 1.0, "five years, in seconds");
+}
+
+// ---------------------------------------------------------------------------
+// The cheating boss: four ways of not paying for what a crew gives (bug hunt, 23 December 2026)
+
+SIM_TEST("letting people go: cutting the wage to a cent first doesn't make five cents a week's severance")
+{
+	const FData Data = Calm();
+	const auto LeavesAngry = [&Data](bool bCutFirst, bool bFullWeek)
+	{
+		FCrew Crew = NewCrew(Data, 1, At(1, 7));
+		const int Grow = HireOne(Crew, Data, "GardenHand");
+		const FCents Week = FullSeverance(Data, *FindWorker(Crew, Grow));
+		EXPECT_TRUE(Week == FindWorker(Crew, Grow)->Wage * Data.Rules.TiredAfterShifts, "a full week is five shifts at their wage");
+		if (bCutFirst)
+		{
+			EXPECT_TRUE(SetWage(Crew, Data, Grow, 1) == EResult::Done, "the wage can be cut to a cent");
+			EXPECT_TRUE(FullSeverance(Data, *FindWorker(Crew, Grow)) == Week, "but a week's severance is still what they're worth");
+		}
+		Edit(Crew, Grow).Loyalty = Data.Rules.AngryBelowLoyalty - 1.f; // they'd leave angry without it
+		FRun Run;
+		const FCents Severance = bFullWeek ? Week : FindWorker(Crew, Grow)->Wage * Data.Rules.TiredAfterShifts;
+		EXPECT_TRUE(Fire(Crew, Data, Grow, Severance, Run.Events) == EResult::Done, "let go");
+		return FindWorker(Crew, Grow)->bAngry;
+	};
+	EXPECT_TRUE(!LeavesAngry(false, true), "a full week's pay keeps the peace");
+	EXPECT_TRUE(LeavesAngry(true, false), "five shifts at a wage cut to one cent is five cents, and softens nothing");
+	EXPECT_TRUE(!LeavesAngry(true, true), "a real week's pay still does, whatever the wage was cut to");
+
+	// Somebody paid more than they'd ask is owed a week at that wage.
+	FCrew Crew = NewCrew(Data, 1, At(1, 7));
+	const int Grow = HireOne(Crew, Data, "GardenHand");
+	const FCents Generous = FindWorker(Crew, Grow)->Wage * 2;
+	SetWage(Crew, Data, Grow, Generous);
+	EXPECT_TRUE(FullSeverance(Data, *FindWorker(Crew, Grow)) == Generous * Data.Rules.TiredAfterShifts, "a week at the wage they really earn");
+}
+
+SIM_TEST("raises: giving a raise and taking it straight back costs what ignoring it would have")
+{
+	FData Data = Calm();
+	Data.Rules.LoyaltyDriftPerWeek = 0.f;
+	const float OnTime = Data.Loyalty[static_cast<int>(ELoyalty::PaidOnTime)].Change;
+	const float Ignoring = Data.Loyalty[static_cast<int>(ELoyalty::Underpaid)].Change;
+	enum class EBoss { Silent, SameMinute, AroundPayday };
+	const FMinute Payday = At(5, Data.Rules.PayHour); // the first Friday's
+	const auto After = [&Data, Payday](EBoss Boss, int Weeks, FCents* OutWages)
+	{
+		FCrew Crew = NewCrew(Data, 1, At(1, 7));
+		const int Kai = HireOne(Crew, Data, "Kai", InPerson, CornerBlock);
+		Edit(Crew, Kai).Xp = 200.f; // three levels better than when he started
+		Edit(Crew, Kai).Loyalty = 60.f;
+		const FCents Old = FindWorker(Crew, Kai)->Wage;
+		FRun Run;
+		*OutWages = 0;
+		for (int Week = 0; Week < Weeks; ++Week)
+		{
+			const FMinute Friday = Payday + static_cast<FMinute>(Week) * DaysPerWeek * MinutesPerDay;
+			// The raise he asked for goes in an hour before wages fall due, or a day after...
+			RunPaying(Crew, Data, Boss == EBoss::AroundPayday ? Friday - MinutesPerHour : Friday + MinutesPerDay, Run, EPay::Cash, OutWages);
+			const FCents Asking = FindWorker(Crew, Kai)->Asking;
+			if (Boss != EBoss::Silent && Asking > 0)
+			{
+				EXPECT_TRUE(SetWage(Crew, Data, Kai, Asking) == EResult::Done, "the raise he asked for");
+			}
+			// ...and comes out again the same minute, or an hour after payday.
+			RunPaying(Crew, Data, Boss == EBoss::AroundPayday ? Friday + MinutesPerHour : Crew.Minute, Run, EPay::Cash, OutWages);
+			EXPECT_TRUE(SetWage(Crew, Data, Kai, Old) == EResult::Done, "the old wage again");
+		}
+		RunPaying(Crew, Data, Payday + static_cast<FMinute>(Weeks) * DaysPerWeek * MinutesPerDay - MinutesPerDay, Run, EPay::Cash, OutWages);
+		return FindWorker(Crew, Kai)->Loyalty;
+	};
+	FCents PaidSilent = 0;
+	FCents PaidSameMinute = 0;
+	FCents PaidAroundPayday = 0;
+	const float Ignored = After(EBoss::Silent, 8, &PaidSilent);
+	const float Tricked = After(EBoss::SameMinute, 8, &PaidSameMinute);
+	const float Timed = After(EBoss::AroundPayday, 8, &PaidAroundPayday);
+	EXPECT_NEAR(Ignored, 60.f + 8.f * OnTime + 7.f * Ignoring, 0.01, "ignored for eight weeks: the first payday he asks, and minds the seven after");
+	EXPECT_TRUE(PaidSameMinute == PaidSilent && PaidAroundPayday == PaidSilent, "a raise that lasts a minute, or two hours with no shift ending in them, costs no wages");
+	EXPECT_LE(Tricked, Ignored + 0.01f, "so it leaves him no fonder of you than silence: " + SimTest::Num(Tricked) + " against " + SimTest::Num(Ignored));
+	EXPECT_LE(Timed, Ignored + 0.01f, "and nor does one that is only there while payday passes: " + SimTest::Num(Timed) + " against " + SimTest::Num(Ignored));
+
+	// A cut that still leaves them paid what they're worth costs only the cut.
+	FCrew Crew = NewCrew(Data, 1, At(1, 7));
+	const int Kai = HireOne(Crew, Data, "Kai", InPerson, CornerBlock);
+	Edit(Crew, Kai).Loyalty = 60.f;
+	const FCents Fair = FindWorker(Crew, Kai)->Wage;
+	SetWage(Crew, Data, Kai, Fair * 2);
+	SetWage(Crew, Data, Kai, Fair);
+	const float Cut = Data.Loyalty[static_cast<int>(ELoyalty::PayCut)].Change;
+	EXPECT_NEAR(FindWorker(Crew, Kai)->Loyalty, 60.f + 0.5f * Cut, 0.05, "halving a generous wage back to a fair one is a pay cut and nothing more");
+	Edit(Crew, Kai).Loyalty = 60.f;
+	SetWage(Crew, Data, Kai, Fair / 2);
+	EXPECT_NEAR(FindWorker(Crew, Kai)->Loyalty, 60.f + 0.5f * Cut + 2.f * Ignoring, 0.05, "halving a fair one is that, and two weeks of being underpaid at once");
+	Edit(Crew, Kai).Loyalty = 60.f;
+	Edit(Crew, Kai).Asking = Fair; // he has asked already, and payday will go on charging for it
+	SetWage(Crew, Data, Kai, Fair / 4);
+	EXPECT_NEAR(FindWorker(Crew, Kai)->Loyalty, 60.f + 0.5f * Cut, 0.05, "somebody already asking is cut no free week, so a deeper cut is only a cut");
+
+	// Lowered in four steps (a button pressed four times), it is the same two weeks once, when the wage first
+	// falls under what they're worth, and not again at every step after that.
+	const auto InSteps = [&Data, Fair](bool bAsking)
+	{
+		FCrew Stepped = NewCrew(Data, 1, At(1, 7));
+		const int Who = HireOne(Stepped, Data, "Kai", InPerson, CornerBlock);
+		Edit(Stepped, Who).Loyalty = 60.f;
+		Edit(Stepped, Who).Asking = bAsking ? Fair : 0;
+		for (int Step = 1; Step <= 4; ++Step)
+		{
+			SetWage(Stepped, Data, Who, Fair - Step * (Fair / 10));
+		}
+		return FindWorker(Stepped, Who)->Loyalty;
+	};
+	EXPECT_NEAR(InSteps(false), InSteps(true) + 2.f * Ignoring, 0.05, "four small cuts cost the four cuts and the two weeks once: "
+		+ SimTest::Num(InSteps(false)) + " against " + SimTest::Num(InSteps(true)) + " for somebody already asking");
+}
+
+SIM_TEST("payroll: a wage paid in tiny pieces never costs less tax than the same wage paid at once")
+{
+	const FData Data = Calm();
+	const auto TaxOn = [&Data](FCents Piece, FCents* OutPaid)
+	{
+		FCrew Crew = NewCrew(Data, 1, At(1, 7));
+		const int Kai = HireOne(Crew, Data, "Kai", InPerson, CornerBlock);
+		Edit(Crew, Kai).Due = 124000;
+		FCents Paid = 0;
+		FCents Tax = 0;
+		for (int Guard = 0; Guard < 200000 && FindWorker(Crew, Kai)->Due > 0; ++Guard)
+		{
+			FCents PaidNow = 0;
+			FCents TaxNow = 0;
+			EXPECT_TRUE(Pay(Crew, Data, Kai, Piece, EPay::Payroll, PaidNow, TaxNow) == EResult::Done, "a payroll payment goes through");
+			Paid += PaidNow;
+			Tax += TaxNow;
+		}
+		*OutPaid = Paid;
+		return Tax;
+	};
+	FCents PaidAtOnce = 0;
+	FCents PaidInPieces = 0;
+	const FCents AtOnce = TaxOn(124000, &PaidAtOnce);
+	EXPECT_TRUE(PaidAtOnce == 124000 && AtOnce == 9920, "8% of $1,240.00 is $99.20: " + std::to_string(AtOnce));
+	for (const FCents Piece : { 1, 6, 7, 18, 31, 99, 1000, 12345 })
+	{
+		const FCents InPieces = TaxOn(Piece, &PaidInPieces);
+		EXPECT_TRUE(PaidInPieces == 124000, "the whole wage is paid");
+		EXPECT_GE(InPieces, AtOnce, "in pieces of " + std::to_string(Piece) + " cents the tax is no less");
+	}
+	// Whole dollars, as the game pays them, cost exactly the table's percentage.
+	FCents Paid = 0;
+	EXPECT_TRUE(TaxOn(100, &Paid) == 9920 && TaxOn(2500, &Paid) == 9920, "dollar by dollar it's still $99.20");
+}
+
+SIM_TEST("a manager does the job only on the days they work: no shifts, no watching, no hiring for you, and no pay dodged by a changed schedule")
+{
+	const FData Data = Calm();
+	FCrew Crew = NewCrew(Data, 1, At(1, 7));
+	const int Kai = HireOne(Crew, Data, "Kai", InPerson, CornerBlock);
+	Teach(Crew, Data, Kai, 1000.f);
+	EXPECT_TRUE(Promote(Crew, Data, Kai) == EResult::Done, "Kai manages");
+	const int StartHour = FindWorker(Crew, Kai)->ShiftStartHour;
+	EXPECT_TRUE(HasManager(Crew) && !ManagerAtWork(Crew, Data), "promoted at seven, he isn't at work before his first shift");
+	int Unseen = 0;
+	EXPECT_TRUE(Hire(Crew, Data, Update2Load().HireRow("TrimHand"), 0, GrowHouse, AnyPay, Unseen) == EResult::NobodyToHire, "so nobody can hire for you yet");
+	FRun Run;
+	AdvanceTo(Crew, Data, At(1, StartHour), Run.Events, Run.Signals);
+	EXPECT_TRUE(ManagerAtWork(Crew, Data), "from the hour his shift begins he is");
+	EXPECT_TRUE(Hire(Crew, Data, Update2Load().HireRow("TrimHand"), 0, GrowHouse, AnyPay, Unseen) == EResult::Done, "and can hire somebody who never meets you");
+	AdvanceTo(Crew, Data, At(2, StartHour) - 1, Run.Events, Run.Signals);
+	EXPECT_TRUE(ManagerAtWork(Crew, Data), "for a day from the start of a shift");
+	AdvanceTo(Crew, Data, At(6, StartHour) - 1, Run.Events, Run.Signals);
+	EXPECT_TRUE(ManagerAtWork(Crew, Data), "all through a Monday-to-Friday week");
+	AdvanceTo(Crew, Data, At(6, StartHour), Run.Events, Run.Signals);
+	EXPECT_TRUE(!ManagerAtWork(Crew, Data), "and not on Saturday, a day off");
+
+	// No work days: on the crew, never paid, and of no use as a manager.
+	FCrew Ghost = NewCrew(Data, 1, At(1, 7));
+	const int Boss = HireOne(Ghost, Data, "Kai", InPerson, CornerBlock);
+	Teach(Ghost, Data, Boss, 1000.f);
+	Promote(Ghost, Data, Boss);
+	EXPECT_TRUE(SetSchedule(Ghost, Data, Boss, StartHour, 0) == EResult::Done, "a schedule with no work days");
+	FRun GhostRun;
+	for (int Day = 1; Day <= 14; ++Day)
+	{
+		AdvanceTo(Ghost, Data, At(Day, 12), GhostRun.Events, GhostRun.Signals);
+		EXPECT_TRUE(HasManager(Ghost) && !ManagerAtWork(Ghost, Data), "holds the job, does none of it");
+		EXPECT_TRUE(Hire(Ghost, Data, Update2Load().HireRow("TrimHand"), 0, GrowHouse, AnyPay, Unseen) == EResult::NobodyToHire, "and hires nobody for you");
+	}
+	EXPECT_TRUE(FindWorker(Ghost, Boss)->Earned + FindWorker(Ghost, Boss)->Due == 0, "he's owed nothing, having worked nothing");
+
+	// His hours can't be changed under him: the others have had his day since it began, so it's worked and paid.
+	FCrew Dodge = NewCrew(Data, 1, At(1, 7));
+	const int Him = HireOne(Dodge, Data, "Kai", InPerson, CornerBlock);
+	Teach(Dodge, Data, Him, 1000.f);
+	Promote(Dodge, Data, Him);
+	FRun DodgeRun;
+	AdvanceTo(Dodge, Data, At(1, StartHour + 2), DodgeRun.Events, DodgeRun.Signals);
+	EXPECT_TRUE(ManagerAtWork(Dodge, Data) && OnShift(Dodge, Data, *FindWorker(Dodge, Him)), "two hours into his shift");
+	const FCents Wage = FindWorker(Dodge, Him)->Wage;
+	EXPECT_TRUE(SetSchedule(Dodge, Data, Him, StartHour + 1, 0b0011111) == EResult::NotNow, "another hour would call today's shift off: not while he's at it");
+	EXPECT_TRUE(SetSchedule(Dodge, Data, Him, StartHour, 0) == EResult::NotNow, "and nor would taking today away");
+	EXPECT_TRUE(SetSchedule(Dodge, Data, Him, StartHour, 0b0000001) == EResult::Done, "other days off are fine: today's shift goes on");
+	EXPECT_TRUE(ManagerAtWork(Dodge, Data) && OnShift(Dodge, Data, *FindWorker(Dodge, Him)), "so he's still at work");
+	AdvanceTo(Dodge, Data, At(1, 23), DodgeRun.Events, DodgeRun.Signals);
+	EXPECT_TRUE(FindWorker(Dodge, Him)->Earned == Wage, "and paid for the day the others had him");
+	EXPECT_TRUE(SetSchedule(Dodge, Data, Him, StartHour + 1, 0) == EResult::Done, "after the shift, his hours are yours to change");
+	EXPECT_TRUE(!ManagerAtWork(Dodge, Data), "and with no shifts ahead or behind that count, he's off the job");
+	// Anyone else's shift is the work they hand in at its end, so theirs can still be called off, unpaid.
+	const int Trim = HireOne(Dodge, Data, "TrimHand");
+	AdvanceTo(Dodge, Data, At(2, FindWorker(Dodge, Trim)->ShiftStartHour + 2), DodgeRun.Events, DodgeRun.Signals);
+	EXPECT_TRUE(SetSchedule(Dodge, Data, Trim, FindWorker(Dodge, Trim)->ShiftStartHour, 0) == EResult::Done, "a trimmer sent home");
+	AdvanceTo(Dodge, Data, At(3, 7), DodgeRun.Events, DodgeRun.Signals);
+	EXPECT_TRUE(FindWorker(Dodge, Trim)->Earned == 0, "hands nothing in and earns nothing");
+}
+
+SIM_TEST("who steals: a manager with no shifts keeps nobody honest")
+{
+	FData Data = Update2();
+	Data.Rules.QuitChancePerDay = 0.f;
+	Data.Rules.TalkChancePerDay = 0.f;
+	Data.Rules.LoyaltyDriftPerWeek = 0.f;
+	for (FLoyaltyRow& Row : Data.Loyalty)
+	{
+		Row = FLoyaltyRow{}; // the same loyalty throughout, so only the manager differs
+	}
+	const auto Taken = [&Data](int Manager) // 0: none, 1: Monday to Friday, 2: no work days
+	{
+		double Total = 0.0;
+		for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+		{
+			FCrew Crew = NewCrew(Data, Seed, At(1, 7));
+			const int Trim = HireOne(Crew, Data, "TrimHand");
+			if (Manager != 0)
+			{
+				const int Boss = HireOne(Crew, Data, "Wren");
+				EXPECT_TRUE(Promote(Crew, Data, Boss) == EResult::Done, "Wren can manage");
+				if (Manager == 2)
+				{
+					SetSchedule(Crew, Data, Boss, FindWorker(Crew, Boss)->ShiftStartHour, 0);
+				}
+			}
+			FRun Run;
+			RunPaying(Crew, Data, At(90), Run);
+			Total += FindWorker(Crew, Trim) != nullptr ? FindWorker(Crew, Trim)->Skimmed : 0.f;
+		}
+		return Total;
+	};
+	const double Alone = Taken(0);
+	const double Watched = Taken(1);
+	const double Ghost = Taken(2);
+	EXPECT_LT(Watched, 0.7 * Alone, "a manager who works keeps stealing down: " + SimTest::Num(Watched) + " against " + SimTest::Num(Alone));
+	EXPECT_NEAR(Ghost, Alone, 0.001, "one who never works changes nothing: " + SimTest::Num(Ghost) + " against " + SimTest::Num(Alone));
 }

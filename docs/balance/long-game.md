@@ -154,7 +154,7 @@ Money kept over eleven months, 100 games each:
 
 A crew cut to $1 a shift used to stay for months. Two rules end that:
 
-1. **A pay cut hurts at once.** Cutting the whole wage costs 40 loyalty (`PayCut` in `DT_CrewLoyalty`) and a smaller cut costs its share. Any cut costs at least the 8 a raise earns, so cutting a wage and putting it back gains nothing.
+1. **A pay cut hurts at once.** Cutting the whole wage costs 40 loyalty (`PayCut` in `DT_CrewLoyalty`) and a smaller cut costs its share. Any cut costs at least the 8 a raise earns, so cutting a wage and putting it back gains nothing. Since 23 December 2026 a cut that leaves someone paid under what they're worth costs another 8 at once, because the other order still worked: [a raise given and taken back](../bug-hunt/bugs/raise-given-and-taken-back.md) beat no raise at all. The table below was measured before that, so its rows that pay less than people ask are a little kinder than the rules now are.
 2. **Nobody starts without a week's wage up front,** at the wage they ask and on top of their pay. For a runner that's about $600.
 
 How many of four people are still there after 2, 8 and 26 weeks, paid on time every Friday, 200 playthroughs each:

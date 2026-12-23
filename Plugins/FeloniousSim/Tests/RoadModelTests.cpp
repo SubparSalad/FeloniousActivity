@@ -2218,3 +2218,20 @@ SIM_TEST("fifty years of deliveries take well under a second")
 	EXPECT_TRUE(Out.Days == 26 * 7 * 100, "every day was played");
 	EXPECT_SECONDS(Seconds, 1.0, "fifty years, in seconds");
 }
+
+// ---------------------------------------------------------------------------
+// Amounts nobody has (bug hunt, 23 December 2026)
+
+SIM_TEST("more cash in the car than there is in the world is still counted as cash, not as a debt")
+{
+	const FData Data = Nosy();
+	const FWords Yes{ "Why_NoIdea", "Where_Home", "Look_Yes" };
+	int Car = 0;
+	FRoad Road = RoadWith(Data, "Sedan_Dealer", Car);
+	FLoad Load = Carry(EPlace::Trunk, 0.f, 0.f);
+	const FCents Giant = std::numeric_limits<FCents>::max();
+	In(Load, EPlace::Bag).Cash = Giant;
+	In(Load, EPlace::Trunk).Cash = Giant; // the two together used to come to two cents under nothing
+	const FStopEnd End = StopFor(Road, Data, OnThePhone(Car), Load, Yes);
+	EXPECT_TRUE(!End.bPassed && End.Cash > Data.Rules.CashQuestion, "they found it, and kept it until you explain: " + std::to_string(End.Cash));
+}

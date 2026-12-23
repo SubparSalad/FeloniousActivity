@@ -194,7 +194,7 @@ namespace Proto
 				}
 			}
 			FJson Json;
-			Json.Object().Bool("lit", R.bPhoneLit).Int("unread", Unread()).Int("priceCents", R.Economy.PricePerGram).Array("threads");
+			Json.Object().Bool("lit", R.Phone.bLit).Int("unread", Unread()).Int("priceCents", R.Economy.PricePerGram).Array("threads");
 			for (const std::string& Contact : Contacts)
 			{
 				Json.Object().Str("contact", Contact);

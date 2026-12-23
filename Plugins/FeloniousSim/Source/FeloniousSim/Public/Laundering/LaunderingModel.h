@@ -75,6 +75,12 @@ namespace LaunderingSim
 	// model never makes one. Never lower it: somebody's save may hold any week up to it.
 	inline constexpr FCents MostInAWeek = 100'000'000'000'000;
 
+	// The most the bank holds, and the most any list of dated amounts the model adds up
+	// (deposits, cash payments, what was seen spent) holds together: a million billion
+	// dollars, which is also the most a save holds. Like MostInAWeek it isn't a balance
+	// number. An amount that would go past it is refused, so no sum here can overflow.
+	inline constexpr FCents MostOnTheBooks = 1000 * MostInAWeek;
+
 	enum class EWeekday : std::uint8_t
 	{
 		Monday,

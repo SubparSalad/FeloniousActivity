@@ -33,6 +33,20 @@ namespace LaunderingSim
 			return Amount <= MostInAWeek - Already;
 		}
 
+		// Whether a list of dated amounts can take Amount more: all of it together stays within
+		// MostOnTheBooks. Every entry got in under this rule, or came out of a save that holds
+		// no more, so neither this sum nor any other the model makes of the list can overflow.
+		template <typename TEntries>
+		bool FitsOnTheBooks(const TEntries& Entries, FCents Amount)
+		{
+			FCents Sum = 0;
+			for (const auto& Entry : Entries)
+			{
+				Sum += Entry.Amount;
+			}
+			return Amount <= MostOnTheBooks - Sum;
+		}
+
 		FCents Round(double Cents)
 		{
 			return static_cast<FCents>(std::llround(Cents));
@@ -162,7 +176,7 @@ namespace LaunderingSim
 				Books.PaidToSeller = std::min(Front.SellerOwed, PercentOf(std::max<FCents>(0, Net - Books.ExtraSupplies), Type.SellerSharePercent));
 				Front.SellerOwed -= Books.PaidToSeller;
 				Net -= Books.PaidToSeller;
-				Money.Bank += Net;
+				Money.Bank = std::min(MostOnTheBooks, Money.Bank + Net);
 				Books.PaidToOwner = Net;
 			}
 			else
@@ -321,7 +335,8 @@ namespace LaunderingSim
 		{
 			return EResult::Off;
 		}
-		if (Amount <= 0)
+		// Not Bank + Amount, which a huge Amount would overflow.
+		if (Amount <= 0 || Money.Bank > MostOnTheBooks - Amount || !FitsOnTheBooks(Money.Visible, Amount) || !FitsOnTheBooks(Money.Deposits, Amount))
 		{
 			return EResult::BadAmount;
 		}
@@ -398,7 +413,10 @@ namespace LaunderingSim
 		{
 			return EResult::Off;
 		}
-		if (Purchase.Amount <= 0)
+		const FLaws& Laws = Setup.Laws;
+		const bool bListed = Purchase.bSellerReports && Laws.CashPurchaseReportLimit > 0;
+		if (Purchase.Amount <= 0 || Purchase.Amount > MostOnTheBooks || (Purchase.bVisible && !FitsOnTheBooks(Money.Visible, Purchase.Amount))
+			|| (bListed && !FitsOnTheBooks(Money.Payments, Purchase.Amount)))
 		{
 			return EResult::BadAmount;
 		}
@@ -407,8 +425,7 @@ namespace LaunderingSim
 		{
 			Money.Visible.push_back({ Now, Purchase.Amount });
 		}
-		const FLaws& Laws = Setup.Laws;
-		if (!Purchase.bSellerReports || Laws.CashPurchaseReportLimit <= 0)
+		if (!bListed)
 		{
 			return EResult::Done;
 		}
@@ -469,6 +486,11 @@ namespace LaunderingSim
 
 	EResult TakeOutCash(FMoney& Money, const FSetup& Setup, FCents Amount, FCents& Cash)
 	{
+		// A jar already past what the books hold takes no more: not Cash + Amount, which would overflow.
+		if (IsOn(Money, Setup) && Amount > 0 && Cash > MostOnTheBooks - Amount)
+		{
+			return EResult::BadAmount;
+		}
 		const EResult Result = PayFromBank(Money, Setup, Amount);
 		if (Result == EResult::Done)
 		{
