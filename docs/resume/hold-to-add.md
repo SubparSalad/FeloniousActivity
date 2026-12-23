@@ -6,6 +6,8 @@
 
 **Done:** `wireRepeat` in `Tools/prototype/web/dom.js`, used by `web/station.js`; `HoldGrabDelayMs` and `HoldGrabEveryMs` in `tuning.csv`; `build/repeat.test.mjs`, run by `Tools/test-prototype.sh`.
 
+**Measured:** 17.6 presses a bag before and 7.8 after (24 bags each). Harvest day, two weeks by touch: 122 and 115 taps before, 87 and 88 after. The play test's 34 a bag and 197 a day were too high: its robot went on tapping Add up to 90 times on an empty tray.
+
 **Open question for the owner:** idea D1 in [similar games](../research/similar-games.md), exact bags as a hand skill. If it's picked, it replaces what `onStep` does in `station.js`, and the holding can stay or go.
 
 **Next 3 actions:** 1. merge when the checks pass. 2. build from main and update the private page on top of its live version, old saves checked first. 3. ask how the beat feels on a real phone.
