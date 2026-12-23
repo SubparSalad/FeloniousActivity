@@ -103,6 +103,7 @@ namespace PlantSim
 		float FeedComfortMax = 0.f;     // more than this starts to burn
 		float FeedBurnMax = 0.f;        // food score is 0 here
 		float FeedUseMultiplier = 0.f;  // scales how much plants eat; 0 switches feeding off (demo version one)
+		float FeedPerCapful = 0.f;      // soil food one capful of plant food adds
 
 		// Light
 		float VegLightHours = 0.f;           // lit hours a day that count as a full day before flowering
@@ -131,6 +132,14 @@ namespace PlantSim
 		float PotencyScorePerPercent = 0.f;    // turns % THC into the 0 to 100 Potency score
 		float EarlyHarvestPotency = 0.f;       // share of potency if cut on the first day of flowering
 		float OverripePotencyLossPerDay = 0.f; // share of potency lost per day past the ripe window
+
+		// Ripeness worth reading. All 0 leaves strength flat through the ripe window, every
+		// seed on the strain's own hour and no hairs to read.
+		float AmberPotencyLoss = 0.f;          // share of potency gone if every resin head were amber
+		float RipeBudGrowthLoss = 0.f;         // share of the bud growth rate lost once ripe: weight creeps on
+		float RipeningSpreadGameHours = 0.f;   // the most in-game hours a seed ripens early or late
+		float HairsTurnRipeness = 0.f;         // ripeness (1 is ripe) where the white hairs start to brown
+		float HairsBrownRipeness = 0.f;        // ripeness where they have all browned; 0 shows no browning
 		float PotencyStressPenalty = 0.f;      // potency share lost at full stress through flowering
 		float PotencyLowLightPenalty = 0.f;    // potency share lost in total darkness through flowering
 		float AromaCareWeight = 0.f;           // how much care in flower decides aroma, 0 to 1
@@ -262,7 +271,7 @@ namespace PlantSim
 		float StageHours = 0.f;      // biological hours in the current stage
 		float Frame = 0.f;           // 0 to 1: how much of a full-size plant it has built (sets its height)
 		float BudGrams = 0.f;        // dry weight of its buds
-		float FlowerProgress = 0.f;  // 0 when flowering starts, 1 at ripe
+		float FlowerProgress = 0.f;  // 0 when flowering starts, 1 at ripe for a middle seed (see Ripeness)
 		float Water = 0.f;           // pot water, 0 to 1
 		float RootWetness = 0.f;     // the pot water the roots have felt lately (an average)
 		float Feed = 0.f;            // soil food
@@ -296,6 +305,9 @@ namespace PlantSim
 
 		// Stress each trouble has added since it began to flower, by ETrouble (None stays 0).
 		float TroubleStress[TroubleCount] = {};
+
+		// -1 to 1: this seed ripens early (below 0) or late. 0 until RollRipening.
+		float RipenShift = 0.f;
 	};
 
 	// What a client needs to draw the plant. Everything else stays on the server.
@@ -315,6 +327,7 @@ namespace PlantSim
 		float ClearShare = 1.f;   // trichome colors under a loupe; the three add up to 1
 		float CloudyShare = 0.f;
 		float AmberShare = 0.f;
+		float BrownHairShare = 0.f; // 0 to 1: hairs turned from white to orange-brown. They turn before the resin does
 	};
 
 	// A harvested batch, drying or curing. Lives on the server only.
@@ -339,10 +352,11 @@ namespace PlantSim
 		float Taint = 0.f;         // 0 to 100: points of safety and smoothness lost to what was sprayed on it (GrowProblems.h)
 
 		// What the grow was like, for what a buyer says about it.
-		float CutRipeness = -1.f;                  // 1 anywhere in the ripe window, under 1 cut early, over 1 left too long. Below 0: not known
+		float CutRipeness = -1.f;                  // 1 anywhere in the ripe window (the seed's own hour included), under 1 cut early, over 1 left too long. Below 0: not known
 		ETrouble WorstTrouble = ETrouble::None;    // the trouble that stressed the plant most
 		float WorstTroubleStress = 0.f;            // how much stress that trouble added, so a passing one can be left unmentioned
 		float Light = -1.f;                        // the average light its buds got, 1 is all they can use. It weakens a bud long before it's a trouble. Below 0: not known
+		float AmberLoss = 0.f;                     // share of the strain's full strength the amber resin heads had taken at the cut (AmberPotencyLoss). 0 where amber costs nothing
 
 		// Where and how it hangs.
 		bool bOnRail = false;      // on the rail by the lamp (RailDryingSpeed), not on the line
@@ -410,6 +424,15 @@ namespace PlantSim
 	// A seed, just planted.
 	FPlant NewPlant(const FRules& Rules);
 
+	// Settles whether this seed ripens early or late, from a random number 0 to 1 that the
+	// server or game rolls when it goes in. Does nothing under rules with no spread, and a
+	// roll that isn't a real number counts as the middle one.
+	void RollRipening(FPlant& Plant, const FRules& Rules, float Roll);
+
+	// How ripe the buds are: 1 is at their peak, when the resin heads are all cloudy. It is the
+	// flowering progress, less the seed's own head start or delay.
+	float Ripeness(const FPlant& Plant, const FStrain& Strain, const FRules& Rules);
+
 	// Runs one in-game hour. Returns the Event flags for what happened. Light that isn't
 	// a real number counts as darkness, and surroundings that aren't change nothing.
 	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& Light,
@@ -419,8 +442,16 @@ namespace PlantSim
 	// A pour that isn't a real number ("not a number" or infinity) is refused and changes nothing.
 	void Water(FPlant& Plant, const FRules& Rules, float PotShare);
 
-	// Adds plant food to the soil. An amount that isn't a real number is refused and changes nothing.
+	// The most food a pot's soil can hold. It is past any burn level, so nothing is lost
+	// in play, and it stops a huge or repeated amount from growing without end.
+	inline constexpr float MostSoilFood = 10.f;
+
+	// Adds plant food to the soil, up to MostSoilFood. An amount that isn't a real number is
+	// refused and changes nothing.
 	void Feed(FPlant& Plant, float Amount);
+
+	// Tips capfuls of the preset's size into the soil; a part of a capful counts for its part.
+	void FeedCapfuls(FPlant& Plant, const FRules& Rules, float Capfuls);
 
 	// Broken nights (docs/proposals/broken-nights.md). How much of the way to male flowers one
 	// broken night takes this strain, 0 to 1. 0 when the rule doesn't apply: it is switched off,

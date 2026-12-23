@@ -94,7 +94,13 @@ namespace DaySim
 		const auto ScoreOf = [&Rules](const PlantSim::FBatch& Bud) { return PlantSim::GradeBatch(Bud, Rules).Overall; };
 		PlantSim::FBatch Bud = Batch;
 		Bud.Care = std::max(Best.Care, Batch.Care);
-		Bud.PotencyPercent = std::max(Best.PotencyPercent, Batch.PotencyPercent);
+		// Inside the ripe window amber trades strength for weight, which is the grower's call and no
+		// mistake: the story judges this bud against the best one at the same amber.
+		const auto SetAside = [](const PlantSim::FBatch& Cut)
+		{
+			return Cut.CutRipeness == 1.f && Cut.AmberLoss > 0.f && Cut.AmberLoss < 1.f ? 1.f - Cut.AmberLoss : 1.f;
+		};
+		Bud.PotencyPercent = std::max(Best.PotencyPercent / SetAside(Best) * SetAside(Batch), Batch.PotencyPercent);
 		Bud.TrimQuality = std::max(Best.TrimQuality, Batch.TrimQuality);
 		Story.BestScore = ScoreOf(Bud);
 		const float LostToLight = Story.BestScore - ScoreOf(InThisLight(Bud, Batch, Best, Strain, Rules));

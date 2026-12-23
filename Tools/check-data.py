@@ -2483,6 +2483,7 @@ TABLES.update({
         "FeedComfortMax": ("num", 0.001, 5),
         "FeedBurnMax": ("num", 0.001, 10),
         "FeedUseMultiplier": ("num", 0, 10),
+        "FeedPerCapful": ("num", 0, 10),
         "VegLightHours": ("num", 1, 24),
         "FlowerLightHours": ("num", 1, 24),
         "FlowerTriggerLightHours": HOURS,
@@ -2501,6 +2502,11 @@ TABLES.update({
         "PotencyScorePerPercent": ("num", 0, 20),
         "EarlyHarvestPotency": SHARE,
         "OverripePotencyLossPerDay": SHARE,
+        "AmberPotencyLoss": SHARE,
+        "RipeBudGrowthLoss": SHARE,
+        "RipeningSpreadGameHours": ("num", 0, 48),
+        "HairsTurnRipeness": ("num", 0, 2),
+        "HairsBrownRipeness": ("num", 0, 2),
         "PotencyStressPenalty": SHARE,
         "PotencyLowLightPenalty": SHARE,
         "AromaCareWeight": SHARE,
@@ -7304,6 +7310,10 @@ def check_rules(tables):
 
     for name, row in (plant_rules or {}).items():
         spot = f"Data/{PLANT_RULES}, row {name}"
+        brown = num(row, "HairsBrownRipeness")
+        if brown and not num(row, "HairsTurnRipeness") < brown:     # 0 means the hairs never brown
+            problem(f"{spot}, HairsTurnRipeness", f"{row['HairsTurnRipeness']} has to be below HairsBrownRipeness "
+                                                  f"({row['HairsBrownRipeness']}): the hairs start browning before they have all browned.")
         room, dry = num(row, "RoomMoisture"), num(row, "DryMoisture")
         if room >= dry and dry != num(row, "WetMoisture"):      # the two are the same where buds don't have to dry
             problem(f"{spot}, RoomMoisture", f"{row['RoomMoisture']} has to be below DryMoisture ({row['DryMoisture']}), or opening a jar "
