@@ -111,6 +111,7 @@ The design docs are private for now, so these links open only for the project's 
 | [What goes wrong with a grow](proposals/grow-problems.md) | Written and tested, waiting for demo version 4: the closet's air, mold, pests and feeding problems, what each looks like and what fixes it, and how a bad batch reaches customers. |
 | [The perfect weed simulator, in one room](proposals/perfect-weed-simulator.md) | A proposal waiting for a choice: what "perfect" means for the demo, the plant followed from seed to sale against the books and today's rules, and a finish line in three groups with a size for each. |
 | [Patch notes](patch-notes/README.md) | What's new, for players and anybody curious. |
+| [Bug hunt](bug-hunt/README.md) | Every bug found and what was done about it, by date, newest first. [How to add one](bug-hunt/how-to.md): one small file for each. |
 | [Writing down a change](changes/README.md) | How each change gets into the changelog and the patch notes: one small file for each. |
 
 ## Guides still to come
