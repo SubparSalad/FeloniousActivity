@@ -112,7 +112,7 @@ function openStorage() {
     clear() {
       memory.clear();
       const names = real ? Array.from({ length: real.length }, (_, index) => real.key(index)) : [];
-      for (const name of names) if (name.startsWith(KEY)) real.removeItem(name);
+      for (const name of names) if (name.startsWith(KEY) || name.startsWith(`crew/${KEY}`)) real.removeItem(name); // crew/: the friends page's run
     },
   };
 }
