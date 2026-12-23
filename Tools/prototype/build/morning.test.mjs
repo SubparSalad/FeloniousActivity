@@ -13,6 +13,7 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
 const { eveningLine, eveningOf, isMorning, morningRows, overnight, overnightText, plantStands, tomorrowRows } = await import(pathToFileURL(`${folder}/morning.js`));
 const { createCloset } = await import(pathToFileURL(`${folder}/closet.js`));
+const { createBed } = await import(pathToFileURL(`${folder}/bed.js`));
 const { cleanOfCuts, stemFor } = await import(pathToFileURL(`${folder}/trim.js`));
 const core = await loadCore({ engine: process.argv[3] });
 
@@ -209,6 +210,16 @@ const steps = {
     for (let i = 0; i < cuts * core.rules.tuning.TrimMinMsPerCut / 100 + 2; i += 1) take(core.tick(100));
     send(`trim ${cleanOfCuts(1, tiny.snips, cuts)} ${cuts}`); // the core takes the shorter trim
     check(!view.pot.planted, 'the tiny plant was cut');
+  },
+  'the mattress says what the rent is short of before the night that ends the run'() {
+    newRun(7);
+    const bed = createBed({});
+    const warns = (days, cents) => bed.things({ view: { ...view, rent: { ...view.rent, daysUntil: days }, jar: { cents } }, core, rules: core.rules })[0].warning;
+    const rent = view.rent.cents;
+    check(warns(0, rent - 3000) === "Rent is due. You're $30 short", `$30 short on the last night: "${warns(0, rent - 3000)}"`);
+    check(warns(0, rent - 550) === "Rent is due. You're $5.50 short", `$5.50 short: "${warns(0, rent - 550)}"`);
+    check(warns(0, rent) === null, 'the rent is in the jar');
+    check(warns(1, 0) === null, 'there is a day left');
   },
   'trimming: a plant worth cutting has a whole stem and every snip, early or ripe'() {
     const cuts = core.rules.tuning.TrimCuts;

@@ -475,6 +475,7 @@ function follow() {
   if (wanted === 'title') { if (!open) show('title'); return; }
   if (wanted && open !== wanted && !(screens[open] && screens[open].pauses && !forced.includes(open))) {
     under = open && !forced.includes(open) && wanted === 'naming' ? [open] : [];
+    captions.quiet(); // nor may a thought lie over what it asks
     show(wanted);
   } else if (!wanted && forced.includes(open)) {
     game.back(); // back to the scale after naming, or to the room

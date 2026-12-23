@@ -1,6 +1,6 @@
 Name,Speaker,Situation,Channel,Line,Version,Note,Slice
 Lenny_FirstOrder_01,Lenny,FirstOrder,Text,Hello this is Lenny. A man at the bus stop gave me your number. He said you're the new guy. Or gal. Or whoever. He did not specify. One bag around {Time}? - Lenny,1,,
-Lenny_Order_01,Lenny,Order,Text,"Good evening. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny",1,,
+Lenny_Order_01,Lenny,Order,Text,"Good day. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny",1,,
 Lenny_Order_02,Lenny,Order,Text,"Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny",1,,
 Lenny_Order_03,Lenny,Order,Text,Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny,1,,
 Lenny_Order_04,Lenny,Order,Text,"Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny",1,,
@@ -44,7 +44,7 @@ Lenny_Order_Wary_01,Lenny,Order_Wary,Text,"Hello. {Amount} around {Time}, if you
 Lenny_Order_Wary_02,Lenny,Order_Wary,Text,{Amount} around {Time} please. I'm keeping my hopes at a medium height - Lenny,3,,
 Lenny_Order_Loyal_01,Lenny,Order_Loyal,Text,"Hello, friend. I'm allowed to say that now. I checked with myself. {Amount} of the {ProductName} around {Time} please - Lenny",3,,
 Lenny_Order_Loyal_02,Lenny,Order_Loyal,Text,{Amount} around {Time}? I told the pharmacist about you. Only that you're punctual. She was impressed - Lenny,3,,
-Lenny_Order_Loyal_03,Lenny,Order_Loyal,Text,"Good evening. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny",3,,
+Lenny_Order_Loyal_03,Lenny,Order_Loyal,Text,"Good day. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny",3,,
 Lenny_DoorHello_Wary_01,Lenny,DoorHello_Wary,Door,It's Lenny. I did the short knock. The full knock is for when things are good.,3,,
 Lenny_DoorHello_Wary_02,Lenny,DoorHello_Wary,Door,"It's Lenny. I brought a magazine, in case I'm out here a while.",3,,
 Lenny_DoorHello_Loyal_01,Lenny,DoorHello_Loyal,Door,Knock knock. Knock. I added a little flourish at the end. You've earned a flourish.,3,,
