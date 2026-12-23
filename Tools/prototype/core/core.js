@@ -55,12 +55,23 @@ function openStorage() {
     if (!isFull(error)) real = null; // a full device still holds what it held, and can be read
   }
   const forgets = real === null || forgetsWhenItQuits();
+  // Which tab's game this device is keeping. A tab says so when it starts or continues a run, and
+  // one that finds another's word there stops writing, so an old copy never lands on a newer one.
+  const holder = () => { try { return real?.getItem(`${KEY}owner`) ?? null; } catch (error) { return null; } };
+  let mine = holder();
   return {
+    claim() {
+      try { real?.setItem(`${KEY}owner`, `${Date.now()}.${Math.random()}`); } catch (error) { /* full: the old word stays */ }
+      mine = holder();
+    },
+    ours: () => holder() === mine,
     // Whether what is kept under this name outlasts the page. Not in a browser that forgets, and not
     // while it is only in the page's memory because the device's storage filled up.
     lasts: (name) => !forgets && !memory.has(name),
     // Whether the newest under this name is only in the page's memory, because the device refused it.
     waits: (name) => memory.has(name),
+    // Whether that is for want of room, rather than a browser that keeps nothing at all.
+    full: (name) => !forgets && memory.has(name),
     get(name) {
       return real && !memory.has(name) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
     },
@@ -208,7 +219,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   // Writes the game exactly as it stands.
   function write() {
-    if (!sitting) return;
+    if (!sitting || !storage.ours()) return;
     lastWrite = Date.now();
     writtenSaves = view.saves;
     const others = logIndex().filter((entry) => entry.id !== sitting.id);
@@ -258,6 +269,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       while (taken.has(id)) id += 'b';
       sitting = { id, tester: tester ?? ask('truth').tester, started: new Date().toISOString() };
       if (Object.keys(playing).length > 0) sitting.numbers = playing;
+      storage.claim();
       write();
     }
     return reply;
@@ -289,6 +301,8 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     engine,
     get rules() { return rules; }, // new ones once a run with other numbers starts
     get storageLasts() { return storage.lasts('save'); }, // false too once storage is too full for the run
+    get storageFull() { return storage.full('save'); }, // the device keeps an older state than the page has
+    get takenOver() { return Boolean(sitting) && !storage.ours(); }, // another tab has the run now
     hasSave: () => storage.get('save') !== null,
     newGame({ seed, tester, numbers: changes } = {}) {
       const label = String(tester ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'P1';

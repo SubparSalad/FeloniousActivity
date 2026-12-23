@@ -121,7 +121,7 @@ export function createCloset(game) {
       }));
       paint(root, 'spill', view.closet.opened, () => (view.closet.opened
         ? `<path d="M96 ${FLOOR} L342 ${FLOOR} L400 720 L20 720 Z" fill="#ffd98a" fill-opacity="0.1"/>`
-        : `<path d="M110 ${FLOOR} L250 ${FLOOR} L230 720 L60 720 Z" fill="#ffd98a" fill-opacity="0.07"/>`));
+        : `<path d="M100 ${FLOOR} L338 ${FLOOR} L356 540 L82 540 Z" fill="#ffd98a" fill-opacity="0.07"/>`));
 
       const jar = view.trays.find((t) => t.where === 'closet');
       const wiggle = (id) => (page.nudge === id ? ' class="nudge"' : '');
@@ -138,15 +138,17 @@ export function createCloset(game) {
       });
       paint(root, 'door', [view.closet.opened, page.nudge === 'OpenCloset'], () => (view.closet.opened
         ? '<path d="M342 26 L372 6 L372 530 L342 492 Z" fill="#4b525d" stroke="#6f7784"/><circle cx="364" cy="272" r="4" fill="#c3cad4"/>'
-        : `<g class="${page.nudge === 'OpenCloset' ? 'nudge' : ''}"><path d="M342 34 L250 10 L250 526 L342 484 Z" fill="#4b525d" stroke="#7d8693" stroke-width="1.5"/>
-           <path d="M330 62 L264 46 L264 250 L330 246 Z M330 270 L264 278 L264 488 L330 462 Z" fill="none" stroke="#6a7380" stroke-width="2"/>
-           <circle cx="262" cy="272" r="5.5" fill="#d2d8e0"/></g>`));
+        // Shut, it covers the whole doorway, with the lamp showing under it.
+        : `<g class="${page.nudge === 'OpenCloset' ? 'nudge' : ''}"><rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}" fill="#4b525d" stroke="#7d8693" stroke-width="1.5"/>
+           <path d="M122 ${CEILING + 30} H316 V240 H122 Z M122 272 H316 V${FLOOR - 34} H122 Z" fill="none" stroke="#6a7380" stroke-width="2"/>
+           <circle cx="110" cy="256" r="5.5" fill="#d2d8e0"/>
+           <rect x="100" y="${FLOOR - 4}" width="238" height="4" fill="#ffd98a" fill-opacity="0.6"/></g>`));
     },
 
     things(ui) {
       const { view, page } = ui;
       if (!view.closet.opened) {
-        return [{ id: 'closet-door', name: 'Closet door', box: [246, 20, 96, 490], chipAt: [282, 246], verb: 'Open', mode: 'tap', onTap: () => game.openCloset() }];
+        return [{ id: 'closet-door', name: 'Closet door', box: [96, CEILING, 246, FLOOR - CEILING], chipAt: [140, 250], verb: 'Open', mode: 'tap', onTap: () => game.openCloset() }];
       }
       // The lamp hangs in front: a plant that has grown past it can't be in the way of moving it.
       const list = [things.pot(ui), things.lamp(ui)];

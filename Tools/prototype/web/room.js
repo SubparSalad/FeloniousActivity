@@ -110,11 +110,14 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
 
   // Keep facing the same place when the screen turns or the window changes size,
   // and keep the words on the chips the same size on every screen.
+  // The height also changes when the hand bar comes and goes, and that mustn't cut a turn short.
+  let width = 0;
   const fit = () => {
     const scale = Math.min(host.clientWidth / SCENE_W, host.clientHeight / SCENE_H);
     state.scale = scale > 0 ? scale : 1;
     const part = parts.get(state.spot);
-    if (part) host.scrollTo({ left: part.section.offsetLeft, behavior: 'auto' });
+    if (part && host.clientWidth !== width) host.scrollTo({ left: part.section.offsetLeft, behavior: 'auto' });
+    width = host.clientWidth;
     refresh();
   };
   if (window.ResizeObserver) new ResizeObserver(fit).observe(host);
@@ -503,6 +506,14 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       settings.countUse(thing.hintKey || thing.id);
       if (thing.onTap) thing.onTap();
     }
+  });
+
+  // Tab can reach a thing in another place, and the browser then slides that place into view by
+  // itself. Turn there at once, so that Enter straight after acts on what is in focus.
+  host.addEventListener('focusin', (event) => {
+    if (!event.target.matches(':focus-visible')) return; // a finger or a mouse is already facing it
+    const section = event.target.closest('.spot');
+    if (section && section.dataset.spot !== state.spot) goTo(section.dataset.spot, true);
   });
 
   // A pour switched on with a key ends when the keyboard moves on from the pot.

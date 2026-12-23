@@ -24,6 +24,8 @@ import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
 import { forgiveScrolls, setHtml } from './dom.js';
 import { capital, escapeHtml, reasonText } from './words.js';
+import { createCover } from './cover.js';
+import { clearDrafts } from './drafts.js';
 
 const $ = (id) => document.getElementById(id);
 const TICK_MS = 100;
@@ -77,12 +79,13 @@ function send(command) {
 function take(reply) {
   const before = view;
   view = reply.view || view;
+  const ours = !core.takenOver; // a tab the run has left keeps nothing of it
   if (before.phase === 'awake' && view.phase === 'summary') { // a night passed, in bed or on your feet
     page.evening = eveningOf(before, view);
-    store.write(EVENING, page.evening);
+    if (ours) store.write(EVENING, page.evening);
   }
   for (const cue of reply.cues || []) hear(cue);
-  if (reply.changed && reply.changed.includes('saves') && view.jar) {
+  if (ours && reply.changed && reply.changed.includes('saves') && view.jar) {
     store.write(LAST_RUN, { day: view.clock.day, cents: view.jar.cents, morning: isMorning(ui()) });
   }
   if (!reply.changed || reply.changed.length || (reply.cues || []).length) draw();
@@ -311,7 +314,12 @@ const game = {
   },
 
   cut() { const reply = send('cut'); if (!reply.ok) refuse(reply.why); },
-  harvested() { screens.trim.forget(); sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw(); },
+  harvested() {
+    screens.trim.forget();
+    // The name goes on every bag, so a later harvest takes it without asking: say so.
+    const named = view.trays.find((t) => t.kind === 'harvest' && t.product);
+    if (named) toast(`These bags get the same name: ${named.product}`);
+    sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw(); },
 
   openDoor() { sound.play('Creak'); send('door open'); },
   closeDoor() { sound.play('DoorClose'); send('door close'); },
@@ -351,9 +359,9 @@ const game = {
   quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
-  newRun(numbers) { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
+  newRun(numbers) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
   resume() { start(() => core.resume()); },
-  paste(text) { start(() => core.importSave(text)); },
+  paste(text) { clearDrafts(); start(() => core.importSave(text)); },
   lastRun: () => store.read(LAST_RUN),
   // Takes everything the page keeps off this device, and starts as on the first visit.
   forget() {
@@ -373,7 +381,7 @@ function start(begin, then) {
     page.held = '';
     page.canAt = 'table';
     calling = '';
-    screens.trim.forget();
+    screens.trim.letGo();
     const reply = begin();
     if (!reply.ok) {
       refuse(reply.why); // a save that can't be read: stay on the title
@@ -462,6 +470,7 @@ function fade(middle) {
 // ---- Drawing ----
 
 let room = null;
+let cover = null;
 let drawing = false;
 const goalStrip = createGoalStrip($('goalstrip'), {
   onTap: (goal) => { sound.play('Tap'); room.goTo(goal.spot); },
@@ -525,7 +534,8 @@ function drawHand(now) {
   const caller = view.door.caller;
   const size = (row) => rules.packages.find((p) => p.row === row);
   let html = '';
-  if (room.spot === 'door' && caller && caller.status === 'Haggling') {
+  const haggling = room.spot === 'door' && caller?.status === 'Haggling';
+  if (haggling) {
     const who = rules.contacts.find((c) => c.row === caller.customer);
     html = `<div class="haggle"><p>${escapeHtml(who.displayName)} offers <strong>${core.moneyText(caller.offerCents)}</strong> for ${escapeHtml(size(caller.package).displayName)}.</p>
       <div class="pair"><button class="btn" data-act="hold">Hold your price<small>${core.moneyText(caller.askCents)} · may walk away</small></button>
@@ -545,14 +555,16 @@ function drawHand(now) {
       more = page.held === 'stash' ? 'Take it to the table' : page.held === 'can' && room.spot !== 'closet' ? 'For the pot in the closet' : '';
       drawing_ = `<g transform="translate(0 18) scale(${scale})">${picture()}</g>`;
     }
-    html = `<div class="held"><svg viewBox="-24 -24 48 48" aria-hidden="true">${drawing_}</svg><span><strong>${escapeHtml(name)}</strong>${more ? `<em>${escapeHtml(more)}</em>` : ''}</span>
+    html = `<div class="held"><svg viewBox="-24 -24 48 48" aria-hidden="true">${drawing_}</svg><span><strong>${escapeHtml(name)}</strong>${more ? `<em class="${page.heldBag ? '' : 'hint'}">${escapeHtml(more)}</em>` : ''}</span>
       ${page.held === 'stash' ? '<button class="btn small" data-act="table">To the table</button>' : page.pouring ? '' : '<button class="btn small" data-act="down">Put down</button>'}</div>`;
   } else if (room.spot === 'door' && caller) {
     const who = rules.contacts.find((c) => c.row === caller.customer);
-    html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em>${view.bags.length ? 'Your bags are on the table' : 'Nothing is bagged yet'}</em></span><button class="btn small" data-act="table">${view.bags.length ? 'Get a bag' : 'To the table'}</button></div>`;
+    html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em class="hint">${view.bags.length ? 'Your bags are on the table' : 'Nothing is bagged yet'}</em></span><button class="btn small" data-act="table">${view.bags.length ? 'Get a bag' : 'To the table'}</button></div>`;
   }
   setHtml(bar, html);
   bar.hidden = !html;
+  // A price to settle lies over the room, as a card: nothing behind it needs touching.
+  bar.classList.toggle('over', haggling);
 }
 
 $('handbar').addEventListener('click', (event) => {
@@ -570,7 +582,7 @@ let lastTick = performance.now();
 let lookSince = 0;
 let lookSent = -1e9;
 
-const paused = () => document.hidden || fading || view.phase !== 'awake' || Boolean(screens[open] && screens[open].pauses);
+const paused = () => document.hidden || fading || Boolean(cover?.shown) || view.phase !== 'awake' || Boolean(screens[open] && screens[open].pauses);
 
 function beat() {
   const now = performance.now();
@@ -619,6 +631,7 @@ sound.wakeOn(document);
 document.addEventListener('pointerdown', () => { lastInput = 'touch'; }, true);
 document.addEventListener('keydown', (event) => {
   lastInput = 'keyboard';
+  if (cover?.shown) return;
   // A key held down on a button is one press: the browser would click again for every repeat,
   // right through the card that the first press opened.
   if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target.closest && event.target.closest('button')) event.preventDefault();
@@ -640,7 +653,7 @@ forgiveScrolls();
 function keepAcrossUpdates() {
   const hot = window.claude && window.claude.hot;
   if (!hot) return;
-  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' ? '' : core.exportSave() }));
+  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' || core.takenOver ? '' : core.exportSave() }));
   const carryOn = (kept) => {
     if (kept && kept.save) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); });
   };
@@ -673,6 +686,14 @@ async function boot() {
   room.goTo('closet', true);
   $('boot').remove();
   show('title');
+  cover = createCover({
+    el: $('cover'),
+    game: $('app'),
+    takenOver: () => view.phase !== 'title' && core.takenOver,
+    // Whatever a finger was holding down is let go of.
+    onCover: () => { room.stopRunning(); sound.stop(); window.dispatchEvent(new Event('blur')); },
+    onHere: () => { if (core.hasSave()) start(() => core.resume(), () => cover.check()); else { game.quit(); cover.check(); } },
+  });
   setInterval(beat, TICK_MS);
   keepAcrossUpdates();
   // For tests and for looking under the hood from the browser's console.

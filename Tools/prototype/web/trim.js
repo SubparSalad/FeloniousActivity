@@ -5,6 +5,8 @@
 // The page plays the hands. The core only hears how many cuts were clean.
 
 import { buds } from './art.js';
+import { TRIM_DRAFT } from './drafts.js';
+import { store } from './settings.js';
 
 const CLEAN_FROM = 0.60;   // how far along the stem the good stretch starts
 const CLEAN_TO = 0.90;     // and where the bud begins
@@ -120,6 +122,7 @@ export function createTrim(game) {
     if (!playing || results.length >= total || performance.now() < began) return;
     const result = share > CLEAN_TO ? 'nick' : share >= CLEAN_FROM ? 'clean' : 'stub';
     results.push(result);
+    store.write(TRIM_DRAFT, results);
     game.sound(result === 'nick' ? 'Nick' : 'Snip');
     game.buzz();
     at('word').textContent = WORDS[result];
@@ -144,7 +147,7 @@ export function createTrim(game) {
     finishing = setTimeout(() => {
       const reply = game.send(`trim ${clean} ${total}`);
       if (reply.ok) game.harvested();
-      else { game.refuse(reply.why); results = []; start(); }
+      else { game.refuse(reply.why); forget(); start(); }
     }, Math.max(900, opened + shortest - performance.now()));
   }
 
@@ -157,6 +160,11 @@ export function createTrim(game) {
     nextLeaf();
     if (results.length >= total) { at('blades').innerHTML = ''; finish(); return; }
     if (!frame) frame = requestAnimationFrame(step);
+  }
+
+  function forget() {
+    results = [];
+    store.write(TRIM_DRAFT, null);
   }
 
   // The whole picture is the button, so nobody has to aim at a small one.
@@ -187,11 +195,16 @@ export function createTrim(game) {
       // A bud cut before its time is a thinner one.
       const width = 0.6 + 0.4 * Math.min(1, ui.view.pot.budFill);
       at('bud').setAttribute('transform', `translate(${180 * (1 - width)} 0) scale(${width} 1)`);
+      // Leaves cut before the page was closed are still cut.
+      const saved = store.read(TRIM_DRAFT);
+      if (!results.length && Array.isArray(saved)) results = saved.slice(0, total);
       start();
     },
     update() {},
     // A new plant, or this one is done: the next bud starts uncut.
-    forget() { results = []; },
+    forget,
+    // Another run is opening: it reads its own cuts.
+    letGo() { results = []; },
     closed() {
       playing = false;
       clearTimeout(finishing);
