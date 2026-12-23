@@ -1,0 +1,3 @@
+Four fixes to the [browser prototype](../../Tools/prototype/README.md) from a second play test of whole weeks. A plant that dies in the night is now what the morning's summary says, where it could still promise a harvest. A run you continue opens at the door when somebody is waiting there, or at the table when buds are on the scale, where it always opened at the closet. With a keyboard, Tab no longer reaches the room behind the pause screen, the title or any other screen, and a pour started with a key stops when you move on from the pot.
+
+Players: the summary no longer promises a harvest from a plant that died overnight, and a run you come back to opens where somebody is waiting for you.

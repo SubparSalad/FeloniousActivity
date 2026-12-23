@@ -1051,6 +1051,11 @@ namespace Proto
 			EndRun();
 			return;
 		}
+		if (R.Today.bPlantDied)
+		{
+			// It died in the night. The line from bedtime may promise a harvest, and the summary is read in the morning.
+			WritePlantLine();
+		}
 		WriteMoneyLine(bPassedOut);
 		if (!R.Summary.Plant.Row.empty())
 		{

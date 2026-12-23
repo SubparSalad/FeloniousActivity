@@ -495,6 +495,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     }
   });
 
+  // A pour switched on with a key ends when the keyboard moves on from the pot.
+  host.addEventListener('focusout', (event) => {
+    const found = state.running && findThing(event.target);
+    if (found && found.thing.id === state.running.thing.id) stopRunning();
+  });
+
   host.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     const found = findThing(event.target);

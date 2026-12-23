@@ -495,7 +495,7 @@ const scenarios = {
       send('wake');
     }
     same(view.pot.stage, 'Dead', 'the plant');
-    check(line, 'the night before had something to say about it');
+    same(line, 'Narrator_Summary_PlantDied_01', 'the summary you wake up to, whether it died by day or in the night');
     refused('cut', 'NothingToCut');
     refused('seed', 'AlreadyPlanted');
     send('clear');

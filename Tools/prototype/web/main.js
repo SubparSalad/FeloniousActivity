@@ -305,7 +305,9 @@ function start(begin, then) {
     show('');
     // A can that has watered already lives by the pot.
     if (view.pot && view.pot.planted && view.clock.day > 1) page.canAt = 'closet';
-    room.goTo('closet', true);
+    // Somebody at the open door, or buds on the scale, is where you were: a run opens there, not at the closet.
+    const at = view.door && view.door.open && view.door.caller ? 'door' : view.scale && view.scale.reading > 0 ? 'table' : 'closet';
+    room.goTo(at, true);
     draw();
     if (then) then();
   });
@@ -326,6 +328,9 @@ function show(name) {
   $('overlay').hidden = !next || next.region !== 'room';
   $('full').hidden = !next || next.region !== 'full';
   $('app').dataset.screen = name;
+  // What a screen covers can't be reached by a keyboard either: Tab stays on the screen.
+  for (const id of ['spots', 'pause-button', 'handbar']) $(id).inert = Boolean(next);
+  $('spotstrip').inert = Boolean(next) && next.region === 'full';
   if (next && next.pauses) captions.clear();
   if (next) {
     (next.region === 'room' ? $('overlay') : $('full')).appendChild(next.el);
