@@ -1727,7 +1727,7 @@ SIM_TEST("flowering needs one unbroken night, not the same dark hours in pieces"
 	const auto NightlyLampCheck = [](int Hour) { return Hour % HoursPerDay < 12 || Hour % HoursPerDay == 18; };
 
 	EXPECT_NEAR(FlowersAtHour(Steady), 24, 0, "12 on, 12 off flowers at the end of the first night");
-	EXPECT_NEAR(FlowersAtHour(NightOverMidnight), 24, 0, "a night counted around the end of the day is still one night");
+	EXPECT_NEAR(FlowersAtHour(NightOverMidnight), 24, 0, "a daily night that the 24-hour record cuts in two still counts as one");
 	EXPECT_NEAR(FlowersAtHour(SixOnSixOff), 0, 0, "two 6-hour nights a day never flower");
 	EXPECT_TRUE(FlowersAtHour(OneLampCheck) > 24, "one lit hour in the middle of the night puts it off");
 	EXPECT_NEAR(FlowersAtHour(NightlyLampCheck), 0, 0, "a lamp check every night stops it flowering at all");
