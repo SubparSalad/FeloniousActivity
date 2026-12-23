@@ -110,7 +110,7 @@ The numbers live in CSV files at the top of the repository, never in the code. T
 
 Version one's first plant, Short Notice under the starter lamp, is ready on game day 3.6. Kept well it weighs about 19 g on the scale, the weight the demo's prices were set for. Neglected, about 9 g.
 
-A harvest remembers two things about its grow, and its report card and every sealed bag carry them: how ripe it was cut (`CutRipeness`: 1 is anywhere in the ripe window, under 1 cut early, over 1 left standing too long) and the trouble that stressed the plant most, added up since it began to flower (`WorstTrouble`: a dry or soaked pot, hunger, burning, or too little light; `WorstTroubleStress` says how much). Too much food and a close lamp are both burning, and only the worse of the two counts. An older save reads as not known. It is for what a buyer will say about the bud; nothing says it yet.
+A harvest remembers a few things about its grow. Its report card and every sealed bag carry two of them: how ripe it was cut (`CutRipeness`: 1 is anywhere in the ripe window, under 1 cut early, over 1 left standing too long) and the trouble that stressed the plant most, added up since it began to flower (`WorstTrouble`: a dry or soaked pot, hunger, burning, or too little light; `WorstTroubleStress` says how much). Too much food and a close lamp are both burning, and only the worse of the two counts. The harvest itself also knows how much light its buds got (`Light`), so weak light is only blamed when it was the light. An older save reads as not known. `Day/BudStory.h` turns all of it into what the player is told and what buyers say.
 
 ## How strains and genetics work, in short
 

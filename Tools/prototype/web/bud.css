@@ -1,0 +1,473 @@
+/* The close look at a bud, the price told under it, and what the door says about a sale.
+   Colours and text sizes are style.css's: blue for what went well, red for what cost money,
+   and never either one without a shape and words. */
+
+/* ---------- The close look ---------- */
+
+.bud .screen-body {
+  padding-top: 14px;
+}
+
+.bud h1 {
+  margin-bottom: 8px;
+  font-size: var(--fs-title);
+  overflow-wrap: anywhere;
+}
+
+/* The drawing, and the stamp beside it: never on top of the bud. */
+.bud-panel {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #2c3037;
+  border-radius: 12px;
+  background: #0b0d10;
+}
+
+.bud-big {
+  flex: 1 1 0;
+  min-width: 0;
+  height: clamp(124px, 23vh, 300px);
+}
+
+.bud .line {
+  margin: 5px 0 0;
+}
+
+.thin {
+  margin: 5px 0 0;
+}
+
+.bud-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 0 6px 8px 0;
+  padding: 4px 8px 6px;
+  border: 3px double var(--paper);
+  border-radius: 8px;
+  background: rgba(16, 18, 21, 0.88);
+  color: var(--paper);
+  line-height: 1.1;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  animation: stamp-down 0.3s ease-out;
+}
+
+.bud-stamp strong {
+  font-size: var(--fs-title);
+  letter-spacing: 0.04em;
+}
+
+.bud-stamp em {
+  font-size: var(--fs-small);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.pips {
+  display: flex;
+  gap: 3px;
+}
+
+.pips i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--paper);
+  border-radius: 50%;
+}
+
+.pips i.on {
+  background: var(--paper);
+}
+
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.7);
+  }
+}
+
+/* ---------- The price, step by step ---------- */
+
+.price-stack {
+  margin: 8px 0 0;
+  padding: 4px 12px 6px;
+  border: 1px solid #2c3037;
+  border-radius: 12px;
+  background: var(--panel-2);
+  list-style: none;
+}
+
+.price-stack li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 3px 0;
+}
+
+.price-stack .best .what,
+.price-stack .total .what {
+  grid-column: 1 / 3;
+}
+
+.price-stack .total .what {
+  grid-column: 1 / -1;
+}
+
+.price-stack b {
+  grid-column: 3;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.price-stack .what strong {
+  margin-right: 4px;
+}
+
+.why-mark {
+  flex: 0 0 auto;
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.price-stack .fine .why-mark {
+  color: var(--good);
+}
+
+.price-stack .fine b {
+  color: var(--dim);
+  font-weight: 500;
+}
+
+.price-stack .loss .why-mark,
+.price-stack .loss b {
+  color: var(--bad);
+}
+
+.price-stack .loss b {
+  font-size: calc(var(--fs-body) * 1.2);
+}
+
+.price-stack li.total {
+  margin-top: 3px;
+  padding-top: 5px;
+  border-top: 2px solid var(--world-line);
+  font-size: calc(var(--fs-body) * 1.15);
+  font-weight: 700;
+}
+
+.price-stack .total strong {
+  margin-right: 0;
+  font-size: 1.3em;
+}
+
+.price-stack li.total:first-child {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.price-stack li.usual-row {
+  padding: 2px 0 0;
+  color: var(--dim);
+  font-size: var(--fs-small);
+}
+
+.money-bar {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 7px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: #2c3037;
+}
+
+.money-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.money-bar .money-kept {
+  left: 0;
+  border-radius: 2px 0 0 2px;
+  background: var(--world-label);
+}
+
+/* Striped, so what was lost reads without its colour. */
+.money-bar .money-lost {
+  border: 1px solid var(--bad);
+  background: repeating-linear-gradient(135deg, var(--bad) 0 2px, transparent 2px 5px);
+}
+
+.money-bar .money-usual,
+.usual-key {
+  width: 0;
+  border-left: 3px dotted var(--focus);
+}
+
+.money-bar .money-usual {
+  top: -5px;
+  bottom: -5px;
+  margin-left: -1.5px;
+}
+
+.usual-key {
+  justify-self: center;
+  height: 1.1em;
+}
+
+.per-gram {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.per-gram p {
+  flex: 1 1 7em;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #2c3037;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.per-gram strong,
+.per-gram span {
+  display: block;
+}
+
+.per-gram span {
+  color: var(--dim);
+  font-size: var(--fs-small);
+}
+
+/* A short phone: a smaller drawing and closer rows, so the last line of the price is in sight. */
+@media (orientation: portrait) and (max-height: 600px) {
+  .bud .screen-body {
+    padding-top: 8px;
+  }
+
+  .bud h1 {
+    margin-bottom: 4px;
+  }
+
+  .bud-big {
+    height: 104px;
+  }
+
+  .bud .line,
+  .bud .thin {
+    margin-top: 2px;
+  }
+
+  .bud .price-stack li {
+    padding: 1px 0;
+  }
+
+  .bud .money-bar {
+    height: 5px;
+    margin-top: 2px;
+  }
+
+  .bud .price-stack li.total {
+    padding-top: 2px;
+  }
+
+  .bud .bud-stamp {
+    margin-bottom: 4px;
+  }
+
+  .bud .screen-foot {
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+}
+
+/* A phone on its side: the bud beside its price. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bud .screen-body {
+    padding-top: 8px;
+  }
+
+  .bud-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 12px;
+  }
+
+  /* The column is narrow: the stamp goes under the drawing instead of beside it. */
+  .bud-panel {
+    flex-direction: column;
+  }
+
+  .bud-big {
+    flex: none;
+    width: 100%;
+    height: 150px;
+  }
+
+  .bud .bud-stamp {
+    margin-bottom: 4px;
+  }
+
+  .bud .price-stack {
+    margin-top: 0;
+  }
+
+  .bud .bud-stamp strong {
+    font-size: var(--fs-body);
+  }
+
+  .bud .screen-foot {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+
+/* ---------- The chips that say why ---------- */
+
+.why {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.why > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1.5px solid var(--world-line);
+  border-radius: 8px;
+  background: var(--panel-3);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.why .grade {
+  border: 3px double var(--paper);
+  color: var(--paper);
+  text-transform: uppercase;
+}
+
+.why .loss {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.why .fine .why-mark {
+  color: var(--good);
+}
+
+.haggle .why {
+  margin-bottom: 8px;
+}
+
+/* At the largest text the chips close up, and a haggle that says why needs the goal strip's
+   room: what the strip would say is on the buttons. */
+:root.ts-largest .why {
+  gap: 3px 4px;
+}
+
+:root.ts-largest .why > span {
+  padding: 0 4px;
+  border-width: 1px;
+  line-height: 1.15;
+}
+
+:root.ts-largest .why .grade {
+  border-width: 3px;
+}
+
+:root.ts-largest #app:has(.haggle .why) #goalstrip {
+  visibility: hidden;
+}
+
+/* On a narrow phone the grade steps aside there too: it is written on the bag. */
+@media (max-width: 380px) {
+  :root.ts-largest .haggle .why .grade {
+    display: none;
+  }
+}
+
+:root.ts-largest .bud-stamp strong {
+  font-size: var(--fs-body);
+}
+
+/* ---------- The strip at the door ---------- */
+
+.receipt {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--world-line);
+  border-radius: 12px;
+  background: rgba(16, 18, 21, 0.96);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: receipt-up 0.28s ease-out;
+}
+
+.receipt:focus-visible {
+  border-color: var(--focus);
+  outline: none;
+}
+
+.bud-small {
+  width: 30px;
+  height: 46px;
+  margin: -4px 0;
+}
+
+.receipt strong {
+  overflow-wrap: anywhere;
+}
+
+.receipt .why {
+  grid-column: 1 / -1;
+}
+
+.receipt-more {
+  grid-column: 3;
+  color: var(--dim);
+  font-size: var(--fs-title);
+  line-height: 1;
+}
+
+@keyframes receipt-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+:root.calm .bud-stamp,
+:root.calm .receipt {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bud-stamp,
+  .receipt {
+    animation: none;
+  }
+}

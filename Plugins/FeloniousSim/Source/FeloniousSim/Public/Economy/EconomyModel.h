@@ -438,6 +438,11 @@ namespace EconomySim
 	// The handover always goes through this, so a client can't sell a gram as an eighth.
 	FBag BagForSale(const CraftSim::FBag& Sealed);
 
+	// What the smallest bag anybody orders here should weigh, and the lightest bag they'd still take
+	// for it. Buds that don't fill the first, and a bag under the second, are leftovers. 0 without customers.
+	float SmallestOrderGrams(const FSetup& Setup);
+	float LightestBagTaken(const FSetup& Setup);
+
 	// What this bag is worth to a regular, as a multiplier on what they pay for their usual.
 	// By grade, unless the rules say the price follows the score: then it moves in a straight
 	// line between the points of DT_GradePrices, and stays level beyond the first and last.

@@ -34,7 +34,8 @@ function readRows(text) {
 export function createNumbers(read) {
   const tables = new Map(); // the text of each table a slider reaches, as the game has it
 
-  function find(lines, { name, table, row, column }) {
+  // A slider's rows are the same number in each preset that has one, so it moves them together.
+  function find(lines, { name, table, column }, row) {
     const at = cells(lines[0]).findIndex((cell) => cell.text === column);
     const line = lines.findIndex((text) => cells(text)[0].text === row);
     if (at < 0 || line < 0) throw new Error(`${LEVERS}, ${name}: ${table} has no ${column} for ${row}`);
@@ -42,12 +43,14 @@ export function createNumbers(read) {
   }
 
   const sliders = readRows(read(LEVERS)).filter((lever) => lever.Slider === 'yes').map((lever) => {
-    const place = { name: lever.Lever, table: lever.Table, row: lever.Rows, column: lever.Columns };
-    if (lever.Change !== 'set' || /[;*]/.test(place.row + place.column)) {
-      throw new Error(`${LEVERS}, ${place.name}: a slider sets one cell of one table`);
+    const place = { name: lever.Lever, table: lever.Table, rows: lever.Rows.split(';'), column: lever.Columns };
+    if (lever.Change !== 'set' || /[;*]/.test(place.column) || place.rows.includes('*')) {
+      throw new Error(`${LEVERS}, ${place.name}: a slider sets one column of one table, in rows it names`);
     }
     if (!tables.has(place.table)) tables.set(place.table, read(place.table));
-    const game = Number(find(tables.get(place.table).split('\n'), place).text);
+    const lines = tables.get(place.table).split('\n');
+    const [game, ...others] = place.rows.map((row) => Number(find(lines, place, row).text));
+    if (others.some((other) => other !== game)) throw new Error(`${LEVERS}, ${place.name}: its rows don't hold the same number`);
     const stops = [...new Set([...lever.Values.split(';').map(Number), game])].sort((a, b) => a - b);
     return { ...place, title: lever.Name, means: lever.Means, format: lever.Format, stops, game };
   });
@@ -75,8 +78,10 @@ export function createNumbers(read) {
         const lines = text.split('\n');
         for (const slider of sliders) {
           if (slider.table !== path || !(slider.name in changes)) continue;
-          const { line, start, end } = find(lines, slider);
-          lines[line] = lines[line].slice(0, start) + changes[slider.name] + lines[line].slice(end);
+          for (const row of slider.rows) {
+            const { line, start, end } = find(lines, slider, row);
+            lines[line] = lines[line].slice(0, start) + changes[slider.name] + lines[line].slice(end);
+          }
         }
         return [path, lines.join('\n')];
       });

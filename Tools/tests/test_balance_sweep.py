@@ -1,5 +1,6 @@
 """Tests for the balance sweep's list of numbers, which the browser prototype's sliders use too."""
 
+import csv
 import importlib.util
 import subprocess
 import sys
@@ -17,13 +18,18 @@ class LeversTest(unittest.TestCase):
         lever = {"format": "hour"}
         self.assertEqual([sweep.format_value(lever, hour) for hour in (0, 11, 12, 18)], ["12 a.m.", "11 a.m.", "12 p.m.", "6 p.m."])
 
-    def test_a_lever_with_a_slider_on_the_phone_page_sets_one_cell(self):
+    def test_a_lever_with_a_slider_on_the_phone_page_sets_one_number(self):
+        """One column of one table. In several rows, one for each set of rules, they all hold the same number."""
         sliders = [lever for lever in sweep.load_levers() if lever["slider"]]
         self.assertGreater(len(sliders), 0)
         for lever in sliders:
             with self.subTest(lever=lever["id"]):
-                self.assertEqual((lever["change"], len(lever["rows"]), len(lever["columns"])), ("set", 1, 1))
-                self.assertNotEqual(lever["rows"], ["*"])
+                self.assertEqual((lever["change"], len(lever["columns"])), ("set", 1))
+                self.assertNotIn("*", lever["rows"])
+                with (sweep.REPO / lever["table"]).open(encoding="utf-8", newline="") as file:
+                    held = {row["Name"]: float(row[lever["columns"][0]]) for row in csv.DictReader(file) if row["Name"] in lever["rows"]}
+                self.assertEqual(sorted(held), sorted(lever["rows"]))
+                self.assertEqual(len(set(held.values())), 1, held)
 
 
 class TryTest(unittest.TestCase):
