@@ -3,6 +3,8 @@
 
 #include "Gear/GearModel.h"
 
+#include "Core/PresetRows.h"
+
 #include <cmath>
 
 namespace GearSim
@@ -44,7 +46,7 @@ namespace GearSim
 
 	FWear WearInVersion(const FWear& Row, int DemoVersion)
 	{
-		return DemoVersion >= Row.Version ? Row : FWear{};
+		return PresetRows::InPlay(Row.Version, DemoVersion) ? Row : FWear{};
 	}
 
 	bool WearsOut(const FWear& Wear)
