@@ -93,6 +93,7 @@ These pages say how the demo should look, move and sound.
 | Page | What it answers |
 | --- | --- |
 | [Visual style](visual-style.md) | Which colors and fonts are proposed for version one, shown on [one sheet](visual-style.svg)? |
+| [To review: the browser game's graphics](to-review/browser-graphics.md) | Which choices about the rendered closet and its light were made without you, and why? |
 | [Character sheets](../SourceArt/prompts/characters.md) | How do people stay recognizable across pictures, and what do they look like [side by side](../SourceArt/Characters/cast-lineup.svg)? |
 | [Movement and animation](animation/README.md) | What has to move in version one, and how can it be done free? |
 | [Lighting](level/room-lighting.md) | How should the studio be lit at each hour, setting by setting? |
