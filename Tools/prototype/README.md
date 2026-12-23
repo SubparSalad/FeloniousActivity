@@ -51,7 +51,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | One press is one grab at the scale | Holding **Tap or hold to add**, **Take back**, the tray or the pan goes on grabbing until you let go, as phone games do. Nothing stops it at the right weight but you |
 | Trimming is a short hold-and-click action, still to be designed | A timing game made for this page. The simulation turns your clean cuts into quality, but the timing is a guess |
 | The can is filled at the sink | The can never runs dry |
-| Two players in the same room | One player |
+| Two players in the same room | One player. Friends in the same room are [designed and being built](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game) |
 | The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |

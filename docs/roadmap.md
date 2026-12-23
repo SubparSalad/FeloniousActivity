@@ -12,7 +12,7 @@ Felonious Activity ships small and grows in updates. This is the release order f
 
 The Unreal build isn't next yet: [decided on 23 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further before the engine is touched.
 
-Grow one plant (#2, kept simple), weigh and bag it by hand (#68, #195), name it (#229), take an order by text and sell it (#22), and see the day's result (#230). Played solo, built so a second player can join later. The one-room demo ideas, #253 to #307, belong here, from the run-down studio and the closet grow to the knock at the door and the weekly rent.
+Grow one plant (#2, kept simple), weigh and bag it by hand (#68, #195), name it (#229), take an order by text and sell it (#22), and see the day's result (#230). Played solo or with up to three friends in the same room: [decided on 23 December 2026](multiplayer.md#friends-in-the-demo-the-browser-game), friends join the demo to test it and play it through together, in the browser game first. The one-room demo ideas, #253 to #307, belong here, from the run-down studio and the closet grow to the knock at the door and the weekly rent.
 
 The [one-room demo plan](one-room-demo.md) orders those ideas into six versions. Version one is this stage's build: 17 features in 22 build weeks after the learning months, then a tuning week and the fun check in week 24, with 2 spare weeks. Each feature there has a test that says when it's done.
 
@@ -71,7 +71,7 @@ One case at the Halcyon, played alone from the other side of the door (L30): you
 
 *Months 16 to 26.*
 
-One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), [one front business](fronts.md) (#29), [deliveries and one car](vehicles.md) (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players with saves that hold (#95, #223).
+One small neighborhood with your home (#156), residents with routines, needs and memory (#8, #21, #242), the phone hub (#157), drying and packaging (#16, #17), [one front business](fronts.md) (#29), [deliveries and one car](vehicles.md) (#50), your ledger (#228), a home base room for following the news (#252), a start at 18 with one background (#82), character creation so each player picks their own name and look, a guided first hour (#217), and co-op for up to 4 players in the Unreal build, through Steam, with saves that hold (#95, #223).
 
 One rival crew sells there too (#203): the Pressers, a quiet crew who compete for your customers with good service, words and small moves. No threats for money, no robberies and no violence in this stage. It adds 3 to 4 build weeks, in three parts: customers who choose between you, the first notice and warning, then the small moves and a deal to leave each other alone. The [rivals design](rivals.md) has a test for each part. If this stage runs late, build only the first.
 
@@ -105,6 +105,6 @@ Every kept idea not listed here joins the stage of the idea it builds on. The st
 
 ## Why this order
 
-- **Solo first, server in charge from day one.** Stage 1 is played solo, but it's built the way a server-run game is, because switching co-op on later is far easier than adding it to a finished solo game.
+- **Server in charge from day one, friends early.** Every version is built the way a server-run game is, because switching co-op on later is far easier than adding it to a finished solo game. Friends join in stage 1 already, in the browser game, because testing and a first playthrough are better together; the Unreal build gets co-op in stage 3.
 - **AI cops before player cops.** Player cops need many players, so they arrive after community servers. AI cops cover the law until then. A solo cop career doesn't need other players, which is why it gets a small test of its own after stage 2.
 - **Community servers, not an MMO.** They start at 32 to 64 players and reach 100 only after a load test with bots passes (#12).

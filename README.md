@@ -30,7 +30,7 @@ It is built in Unreal Engine 5.9 by a solo developer working with Claude, native
 
 | Stage | What it is | Status |
 | --- | --- | --- |
-| **1. Prototype** | One room, one plant. Grow, bag, sell, see the day's result. Played solo. | 🔨 In progress |
+| **1. Prototype** | One room, one plant. Grow, bag, sell, see the day's result. Solo, or with friends in the browser game (being built). | 🔨 In progress |
 | 2. Heat and AI cops | Smell and noise, witnesses, a patrolling cop, a warrant, a raid, arrest and bail. | Planned |
 | 3. Playable slice | One neighborhood, living residents, the phone hub, a front business, a car, co-op for up to 4. | Planned |
 | 4. Demo, then Early Access | Steam page, free demo, playtests, then launch with a public roadmap. | Planned |

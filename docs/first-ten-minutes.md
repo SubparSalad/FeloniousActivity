@@ -212,7 +212,7 @@ This section follows the [multiplayer plan](multiplayer.md), which owns the netw
 
 **Sleep waits for everyone.** The day ends when every player is in bed, or when each has passed out, and both see the same summary.
 
-**Joining in the middle of a session** is stage 3 co-op, not version one, but its first minute is decided here so nothing built now gets in the way:
+**Joining in the middle of a session** comes with co-op: in the browser game first ([friends in the demo](multiplayer.md#friends-in-the-demo-the-browser-game)), in Unreal in stage 3. Its first minute is decided here so nothing built now gets in the way:
 
 - The joiner comes in through the front door with **keys in the lock**, never a knock, because in this game a knock always means a customer. If the chain is on, the server takes it off for them.
 - A crewmate arriving never counts as a visitor for heat. If the door is busy (a customer at the chain, or the police knock with its thirty seconds to hide), the joiner waits in the hallway until it clears. A joiner who arrives during a sleep arrives awake, and the sleep waits until they're in bed too.
