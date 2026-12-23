@@ -469,7 +469,8 @@ SIM_TEST("compacting keeps everything, empties the journal and keeps the old sna
 	Store.Put(2, "", MakeSection(1, "day 2"));
 	Store.Put(10, "Pot1", MakeSection(1, "seedling"));
 	EXPECT_TRUE(Store.Compact(), "the second compaction works");
-	EXPECT_TRUE(Store.JournalBytes() == 8 && Disk.Files.at("Run.fajournal").size() == 8, "the journal holds only its header");
+	EXPECT_TRUE(Store.JournalBytes() == JournalHeaderSize && Disk.Files.at("Run.fajournal") == EncodeJournalHeader(SnapshotMark(Disk.Files.at("Run.fasave"))),
+		"the journal holds only its header, with the mark of the new snapshot");
 	EXPECT_TRUE(Disk.Files.count("Run.fasave.backup") == 1 && Disk.Files.count("Run.fasave.next") == 0, "the old snapshot became the backup");
 
 	FSections BackupSections;
@@ -1358,7 +1359,7 @@ SIM_TEST("the store works the same on real files on disk")
 		const FLoadReport Report = Store.Load(&CheckVersions);
 		EXPECT_TRUE(Report.bLoaded && Report.JournalRecordsApplied == 1 && Report.JournalBytesDropped > 0, "the cut-off record is dropped");
 		EXPECT_TRUE(Store.All().size() == 1 && *Store.Find(2, "") == MakeSection(1, "minute 480"), "everything before it is kept");
-		EXPECT_TRUE(std::filesystem::file_size(Journal) == 8, "the journal was tidied");
+		EXPECT_TRUE(std::filesystem::file_size(Journal) == JournalHeaderSize, "the journal was tidied");
 	}
 	std::filesystem::remove_all(Folder);
 }
@@ -1802,6 +1803,8 @@ SIM_TEST("the version one save in Tests/Fixtures still loads (saves must never b
 	const FSections Loaded = Reopen(Disk, &Report);
 	EXPECT_TRUE(Report.bLoaded && Report.Problem.empty() && Report.Notes.empty(), "the version one save loads cleanly: " + Report.Problem);
 	EXPECT_TRUE(Report.JournalRecordsApplied == 3, "three changes came from its journal");
+	EXPECT_TRUE(Disk.Files.at("Run.fasave")[4] == FileFormatVersion && Disk.Files.at("Run.fajournal") == EncodeJournalHeader(SnapshotMark(Disk.Files.at("Run.fasave"))),
+		"and from now on it is kept in today's file layout");
 	EXPECT_TRUE(Loaded.size() == 4, "it holds run info, the clock, a pot and a tray: " + Describe(Loaded));
 	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Batch, "Tray2" }) == 0, "the tray its journal deleted stays deleted");
 

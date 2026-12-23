@@ -22,10 +22,10 @@ The save lives in `Saved/SaveGames/Felonious/` inside the project while playing 
 | File | What it holds |
 | --- | --- |
 | `Run.fasave` | The snapshot: every section at the last tidy-up |
-| `Run.fajournal` | Every change since then, one after another |
+| `Run.fajournal` | Every change since then, one after another. It starts with a mark that says which snapshot they go on from |
 | `Run.fasave.backup` | The snapshot before that, in case the newest is damaged |
 | `Run.fasave.next` | Only while a new snapshot is being written |
-| `Run.fajournal.damaged` | Only after more than the last change was lost: a copy of the journal, to send with a bug report. The game never reads it, and **Delete Save** deletes it |
+| `Run.fajournal.damaged` | Only after more than the last change was lost, or after the journal turned out to be another copy's: a copy of the journal, to send with a bug report. The game never reads it, and **Delete Save** deletes it |
 | `Run.fasave.other` | Only after files from two copies of the save got mixed: the other copy's spare snapshot, which loading passed over. The game never reads it, and **Delete Save** deletes it. *When files from two copies get mixed anyway*, further down, says how to go back to it |
 | `Run.faowner` | A number that says which copy of the game opened the save last. Not part of the save itself: **Delete Save** leaves it, and the next save takes it over |
 
@@ -129,13 +129,16 @@ If something really shouldn't be saved, say why with `LEFT_OUT` in the lists. Th
 
 ## Saves must never break
 
-**The file layout keeps two promises,** so an older game can tell a save from a newer one apart from a damaged one: every file starts with the same 8 bytes (`FASV`, the format version, the kind of file), and every snapshot ends in a checksum (CRC-32) of everything before it. If `FileFormatVersion` ever goes up, both stay. A save that says it is newer and has the right checksum is refused and left alone. With a wrong checksum it is damaged, and the backup is tried, unless the journal says it is newer too: then the backup is only what this game last saved before the newer one took over, and everything is left alone.
+**The file layout keeps two promises,** so an older game can tell a save from a newer one apart from a damaged one: every file starts with the same 8 bytes (`FASV`, the format version, the kind of file), and every snapshot ends in a checksum (CRC-32) of everything before it. Whenever `FileFormatVersion` goes up, both stay. A save that says it is newer and has the right checksum is refused and left alone. With a wrong checksum it is damaged, and the backup is tried, unless the journal says it is newer too: then the backup is only what this game last saved before the newer one took over, and everything is left alone.
+
+`FileFormatVersion` is 2 now. In layout 2 the journal starts with the mark of its own snapshot (a CRC-32 of what that snapshot holds) and a checksum of that mark. Layout 1 had neither. A save in layout 1 still loads, with every change in its journal, and is kept in layout 2 from that start on. A game from before layout 2 says the save is newer and leaves it alone.
 
 The folders in `Tests/Fixtures/` hold saves made by the first version of each part, written as text (hex), and tests load them on every push:
 
 | Folder | What it holds |
 | --- | --- |
 | `SaveVersion1` | A pot and a tray, with a journal |
+| `SaveVersion2` | The same pot and tray in the second file layout, whose journal starts with the mark of its snapshot |
 | `HeatVersion1` | The heat section |
 | `ProductVersion1` | The product, supplies, bags and scale |
 | `PlayerVersion1` | A player's skills |
@@ -236,9 +239,9 @@ Written ahead, like the systems themselves; nothing in Unreal calls them yet. Ea
 
 - A good `Run.fasave` wins over a `Run.fasave.backup` that is newer than it. The game never leaves those two that way round, so the backup belongs to another copy. It is kept as `Run.fasave.other`. If that other copy was the one wanted after all: close the game, move every other file out of the folder, and rename `Run.fasave.other` to `Run.fasave`. It holds that copy as it was one tidy-up before its last.
 - A journal that goes on from a later moment than `Run.fasave` isn't used, and a copy of it is kept as `Run.fajournal.damaged`.
+- A journal from another copy of the run isn't used either, even when its change numbers happen to follow on from `Run.fasave`: the mark it starts with is another snapshot's. A copy of it is kept the same way. A journal from before there was a mark (file layout 1) is only used beside a snapshot from before it.
+- When the mark itself is damaged, nobody can say whose journal it is. Its changes are used, because each has a checksum of its own and one bad byte shouldn't cost an evening, and the log says it couldn't be checked.
 - A file that claims a change number above the highest the game may use was made by hand, and counts as damaged. One that stops exactly at the highest loads, and every change after it is refused out loud (`Save_Damaged`, and **Can Save** turns false), never lost in silence. The game itself never gets near: a change every second for a hundred billion years.
-
-One mix still can't be told apart: a journal from another copy of the same run, put beside a snapshot whose numbers it happens to follow on from. Its changes are applied. Tying each journal to its own snapshot would close that, and hasn't been built.
 
 **Saved, but nothing shows it again yet** (found by reading the components and the build guides, for whoever builds weeks 14 to 22):
 
