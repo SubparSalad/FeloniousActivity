@@ -6,9 +6,11 @@
 // Run them with: bash Tools/test-sim.sh
 
 #include "FrontRun.h"
+#include "SaveCoverage.h"
 #include "TestFramework.h"
 
 #include "Fronts/FrontModel.h"
+#include "Saving/FrontSaveSections.h"
 
 #include <chrono>
 #include <cmath>
@@ -45,6 +47,7 @@ namespace
 		const auto Add = [&Text](auto Value) { Text += std::to_string(Value) + " "; };
 		Add(Run.Fronts.Minute);
 		Add(Run.Fronts.RandomState);
+		Add(Run.Fronts.PlayerRandomState);
 		for (const FShop& Shop : Run.Fronts.Shops)
 		{
 			for (const std::int64_t Value : { std::int64_t(Shop.Front), std::int64_t(Shop.Upgrades), std::int64_t(Shop.Served), std::int64_t(Shop.TurnedAway), std::int64_t(Shop.DaysSeen),
@@ -880,4 +883,131 @@ SIM_TEST("fronts: a shop clock that disagrees with the bank's goes by the bank")
 	Run.AdvanceTo(Now + 14 * 24 * 60);
 	EXPECT_TRUE(Run.Shop().WeeksClosed >= Weeks + 2, "the books still close");
 	EXPECT_TRUE(Run.Shop().MoppedOn <= LaunderingSim::DayOf(Run.Fronts.Minute), "and nothing was done on a day to come");
+}
+
+SIM_TEST("fronts: what you do by hand never changes what the world rolls, and the world never changes what you find")
+{
+	// What the world rolled: the news on both sides of a week, and what broke.
+	const auto World = [](const FShop& Shop)
+	{
+		std::string Text = std::to_string(Shop.News) + " " + std::to_string(Shop.NextNews);
+		for (const FBroken& Broken : Shop.Broken)
+		{
+			Text += " " + std::to_string(Broken.Machine * 100 + Broken.Fault);
+		}
+		return Text;
+	};
+	int Moved = 0;
+	int Changed = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FFrontRun Run(Seed);
+		EXPECT_TRUE(Run.Buy() == EResult::Done, "bought");
+		Run.GoTo(6, 12);
+		FFrontRun Busy = Run;
+		int Regular = 0;
+		while (Regular + 1 < static_cast<int>(Busy.Data.Regulars.size()) && !IsIn(Busy.Fronts, Busy.World(), Busy.Front, Regular))
+		{
+			++Regular;
+		}
+		int Found = -1;
+		ClearLint(Busy.Fronts, Busy.World(), Busy.Front, false, Found);
+		Fold(Busy.Fronts, Busy.World(), Busy.Front, Regular, false, Found);
+		Run.GoTo(30, 12);
+		Busy.GoTo(30, 12);
+		Moved += World(Run.Shop()) == World(Busy.Shop()) ? 0 : 1;
+
+		// And the other way round: the same lint trap turns up the same thing after days of the world's rolls.
+		FFrontRun Early(Seed);
+		EXPECT_TRUE(Early.Buy() == EResult::Done, "bought");
+		FFrontRun Late = Early;
+		Late.GoTo(5, 12);
+		int First = -1;
+		int Second = -1;
+		ClearLint(Early.Fronts, Early.World(), Early.Front, false, First);
+		ClearLint(Late.Fronts, Late.World(), Late.Front, false, Second);
+		Changed += First == Second ? 0 : 1;
+	}
+	EXPECT_TRUE(Moved == 0, "a free chore moved the news or the breakdowns in " + std::to_string(Moved) + " of 40 runs");
+	EXPECT_TRUE(Changed == 0, "waiting changed what the lint trap held in " + std::to_string(Changed) + " of 40 runs");
+}
+
+SIM_TEST("fronts: a save from before there were two rows of dice opens the same every time, and saving mid-run changes nothing")
+{
+	const SimTest::FFrontDataLoad& Load = Tables();
+	const SaveSim::FFrontNames Names = { Load.FaultNames, Load.FindNames, Load.NewsNames, Load.QuestionNames, Load.UpgradeNames };
+	FFrontRun Run(9);
+	EXPECT_TRUE(Run.Buy() == EResult::Done, "bought");
+	Run.GoTo(6, 12);
+	int Found = -1;
+	ClearLint(Run.Fronts, Run.World(), Run.Front, false, Found); // your row has moved on from where it started
+
+	std::string Problem;
+	const SaveSim::FSection Saved = SaveSim::WriteFronts(Run.Fronts, Names);
+	FFrontRun Reloaded = Run;
+	Reloaded.Fronts = FFronts();
+	EXPECT_TRUE(SaveSim::ReadFronts(Saved, Names, Reloaded.Fronts, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(Reloaded.Fronts.PlayerRandomState == Run.Fronts.PlayerRandomState, "with your dice where you left them");
+
+	SaveSim::FSection Old = Saved;
+	Old.Payload = SimTest::WithoutField(Saved.Payload, { 5 });
+	EXPECT_TRUE(Old.Payload.size() < Saved.Payload.size(), "an old save has no second row");
+	FFronts One;
+	FFronts Two;
+	Two.PlayerRandomState = 123;
+	EXPECT_TRUE(SaveSim::ReadFronts(Old, Names, One, Problem) && SaveSim::ReadFronts(Old, Names, Two, Problem), "it opens: " + Problem);
+	EXPECT_TRUE(One.RandomState == Run.Fronts.RandomState && One.PlayerRandomState == Two.PlayerRandomState && One.PlayerRandomState == FirstPlayerDice(One.RandomState),
+		"the second row comes from the saved one, the same every load");
+
+	FFrontRun Unbroken = Run;
+	for (FFrontRun* Each : { &Unbroken, &Reloaded })
+	{
+		Each->GoTo(20, 9);
+		Mop(Each->Fronts, Each->World(), Each->Front);
+		ClearLint(Each->Fronts, Each->World(), Each->Front, false, Found);
+		Each->GoTo(45, 12);
+	}
+	EXPECT_TRUE(Told(Unbroken) == Told(Reloaded), "saved and loaded mid-run, it ends the same as an unbroken one");
+}
+
+SIM_TEST("fronts: answering early doesn't change what Mr. Ledbetter asks the attendant")
+{
+	int Visits = 0;
+	int Changed = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FFrontRun Run(Seed, 100'000);
+		EXPECT_TRUE(Run.Buy() == EResult::Done, "bought");
+		for (int Hour = 24; Hour < 24 * 120 && !(Run.Fronts.Shops[0].Visit.Step == EVisitStep::Here); ++Hour)
+		{
+			Run.AdvanceTo(Hour * MinutesPerHour);
+		}
+		if (Run.Shop().Visit.Step != EVisitStep::Here)
+		{
+			continue;
+		}
+		++Visits;
+		FFrontRun Quick = Run;
+		EAnswered Answered;
+		while (QuestionNow(Quick.Fronts, Quick.Front) >= 0)
+		{
+			Answer(Quick.Fronts, Quick.World(), Quick.Front, EReply::Truth, Answered, Quick.Signals, Quick.Events);
+		}
+		Run.AdvanceTo(Run.Fronts.Minute + 12 * MinutesPerHour); // and here he waits until his wash is done
+		const auto Hers = [](const FFrontRun& Each)
+		{
+			std::string Text;
+			for (const FAsked& Asked : Each.Fronts.Shops[0].Visit.Asked)
+			{
+				if (Each.Data.Questions[static_cast<std::size_t>(Asked.Question)].bToAttendant)
+				{
+					Text += std::to_string(Asked.Question) + " ";
+				}
+			}
+			return Text;
+		};
+		Changed += Hers(Run) == Hers(Quick) ? 0 : 1;
+	}
+	EXPECT_TRUE(Visits > 20, "he came: " + std::to_string(Visits) + " of 40");
+	EXPECT_TRUE(Changed == 0, "answering early changed the attendant's question in " + std::to_string(Changed) + " visits");
 }

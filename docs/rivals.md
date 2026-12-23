@@ -252,6 +252,7 @@ Everything here is a plain C++ model with no Unreal in it, like the plant and th
 - **Each crew gets a case of its own** from the existing case file code. The new piece is the detective's morning: pick the strongest open case, and only that one gets confirmations and warrants.
 - **It asks the crew model** whether someone who gets an offer leaves, and adds up who is posted on each block.
 - **It saves** the shares' 14 daily buckets per block, each crew's cash, step, grudge, respect and running deal, and any sign already shown, so reloading never cancels a robbery.
+- **Two rows of dice, as an assumption.** The crew's row (the moves they plan, a deal they break) moves on once a day and by nothing else. Yours covers whether a move of yours is traced and whether somebody new picks you. A newcomer counts as yours, so who turns up and what you did first can still change each other's rolls.
 - **Clients see** the notebook's words for a block, the messages and the offers. Grudge, respect and cash never leave the server.
 
 **New shared events:** `Rival.Step.Changed`, `Rival.Sign.Shown`, `Rival.Move.Made`, `Rival.Deal.Offered`, `Rival.Deal.Signed`, `Rival.Deal.Broken`, `Rival.Poach.Offered`, `Rival.Crew.Raided`, `Rival.Crew.Folded`, `Rival.Boss.Arrested`, `Turf.Level.Changed` and `Market.Drought.Started`. It listens to `Sale.Completed`.

@@ -12,11 +12,14 @@ namespace FrontSim
 		inline constexpr double MostAnHour = 10000.0; // people through one door: only keeps odd numbers from running for ever
 		inline constexpr float MostWaiting = 1000.f;  // pages that don't add up, past anything the case file can count
 
+		inline constexpr std::uint64_t RowStep = 0x9E3779B97F4A7C15ull; // how far one roll moves a row
+		inline constexpr std::uint64_t AttendantDice = 0x2545F4914F6CDD1Dull; // apart from what he asks you
+
 		// splitmix64, as in the other models: a save stores one number, and a reload can't
 		// re-roll who came in or what broke.
 		std::uint64_t NextRandom(std::uint64_t& State)
 		{
-			std::uint64_t Value = (State += 0x9E3779B97F4A7C15ull);
+			std::uint64_t Value = (State += RowStep);
 			Value = (Value ^ (Value >> 30)) * 0xBF58476D1CE4E5B9ull;
 			Value = (Value ^ (Value >> 27)) * 0x94D049BB133111EBull;
 			return Value ^ (Value >> 31);
@@ -46,6 +49,27 @@ namespace FrontSim
 				}
 			}
 			return Count;
+		}
+
+		// What the world rolls for one shop in one hour. It all comes from one roll of the world's row,
+		// so how much gets used (who comes, what there is to break) never moves what comes later.
+		struct FHourDice
+		{
+			std::uint64_t Faults = 0;
+			std::uint64_t Customers = 0;
+			std::uint64_t Visit = 0;
+			std::uint64_t News = 0;
+		};
+
+		FHourDice DiceFor(std::uint64_t HourRoll, int Front)
+		{
+			std::uint64_t Mine = HourRoll + static_cast<std::uint64_t>(Front) * 0xD1B54A32D192ED03ull;
+			FHourDice Dice;
+			Dice.Faults = NextRandom(Mine);
+			Dice.Customers = NextRandom(Mine);
+			Dice.Visit = NextRandom(Mine);
+			Dice.News = NextRandom(Mine);
+			return Dice;
 		}
 
 		// A row of a table by its weight, or -1 if none has any.
@@ -292,7 +316,7 @@ namespace FrontSim
 		}
 
 		// Breaks a machine that works, any of them.
-		bool Breaks(FFronts& Fronts, const FAt& Here, const FWorld& World, bool bOld, int FixedOn)
+		bool Breaks(std::uint64_t& Dice, const FAt& Here, const FWorld& World, bool bOld, int FixedOn)
 		{
 			FShop& Shop = *Here.Shop;
 			const int Working = WorkingNow(Shop, *Here.Books);
@@ -301,10 +325,10 @@ namespace FrontSim
 				return false;
 			}
 			FBroken Broken;
-			Broken.Fault = RandomRow(Fronts.RandomState, CountOf(World.Data.Faults), [&World](int Row) { return static_cast<double>(World.Data.Faults[static_cast<std::size_t>(Row)].Weight); });
+			Broken.Fault = RandomRow(Dice, CountOf(World.Data.Faults), [&World](int Row) { return static_cast<double>(World.Data.Faults[static_cast<std::size_t>(Row)].Weight); });
 			Broken.bOld = bOld;
 			Broken.FixedOn = FixedOn;
-			int Left = RandomBelow(Fronts.RandomState, Working);
+			int Left = RandomBelow(Dice, Working);
 			for (Broken.Machine = 0; Broken.Machine < Here.Books->Machines; ++Broken.Machine)
 			{
 				const bool bDead = std::any_of(Shop.Broken.begin(), Shop.Broken.end(), [&Broken](const FBroken& Each) { return Each.Machine == Broken.Machine; });
@@ -324,9 +348,10 @@ namespace FrontSim
 		// ----- the things people lose -----
 
 		// Something turns up, or -1. Nothing comes twice until everything else in that place has.
+		// Your hands did it, so it rolls from your dice.
 		int TurnsUp(FFronts& Fronts, FShop& Shop, const FData& Data, EPlace Place, float Chance, bool bRivalsKnowYou)
 		{
-			if (Place == EPlace::None || !(RandomShare(Fronts.RandomState) * 100.0 < static_cast<double>(Chance)))
+			if (Place == EPlace::None || !(RandomShare(Fronts.PlayerRandomState) * 100.0 < static_cast<double>(Chance)))
 			{
 				return -1;
 			}
@@ -339,7 +364,7 @@ namespace FrontSim
 			const int Rows = std::min(CountOf(Data.Finds), MaxFinds);
 			for (const bool bAgain : { false, true })
 			{
-				const int Row = RandomRow(Fronts.RandomState, Rows, [&](int Each) { return CanBe(Each, bAgain) ? 1.0 : 0.0; });
+				const int Row = RandomRow(Fronts.PlayerRandomState, Rows, [&](int Each) { return CanBe(Each, bAgain) ? 1.0 : 0.0; });
 				if (Row >= 0)
 				{
 					const FFindRow& Find = Data.Finds[static_cast<std::size_t>(Row)];
@@ -407,7 +432,7 @@ namespace FrontSim
 		}
 
 		// He comes in with his bag. He asks about the weakest things on your last page first.
-		void HeComes(FFronts& Fronts, const FAt& Here, const FWorld& World, FEvents& OutEvents)
+		void HeComes(FFronts& Fronts, const FAt& Here, const FWorld& World, std::uint64_t Dice, FEvents& OutEvents)
 		{
 			FShop& Shop = *Here.Shop;
 			Shop.Visit.Step = EVisitStep::Here;
@@ -425,7 +450,7 @@ namespace FrontSim
 			for (int Number = 0; Number < std::min(World.Data.Visit.QuestionsToYou, static_cast<int>(Most)); ++Number)
 			{
 				FAsked Asked;
-				Asked.Question = RandomRow(Fronts.RandomState, CountOf(World.Data.Questions), [&](int Row)
+				Asked.Question = RandomRow(Dice, CountOf(World.Data.Questions), [&](int Row)
 				{
 					const FQuestionRow& Question = World.Data.Questions[static_cast<std::size_t>(Row)];
 					return Question.bActive && !Question.bToAttendant && Question.About == Weakest[Number].About ? 1.0 : 0.0;
@@ -447,10 +472,15 @@ namespace FrontSim
 			{
 				Asked.Answer = Asked.Answer == EAnswered::Waiting ? EAnswered::Nothing : Asked.Answer;
 			}
+			// Your last answer sends him off early, so what he asks the attendant can't go by the hour he
+			// leaves. The world's row moves one step an hour: go back to where it stood when he was due.
+			const int Since = (DayOf(Fronts) - Shop.Visit.Day) * HoursPerDay + HourOf(Fronts) - Rules.VisitHour;
+			std::uint64_t Then = Fronts.RandomState - static_cast<std::uint64_t>(Since) * RowStep;
+			std::uint64_t Dice = DiceFor(NextRandom(Then), Shop.Front).Visit ^ AttendantDice;
 			for (int Number = 0; Number < Rules.QuestionsToAttendant; ++Number)
 			{
 				FAsked Asked;
-				Asked.Question = RandomRow(Fronts.RandomState, CountOf(World.Data.Questions), [&World](int Row)
+				Asked.Question = RandomRow(Dice, CountOf(World.Data.Questions), [&World](int Row)
 				{
 					const FQuestionRow& Question = World.Data.Questions[static_cast<std::size_t>(Row)];
 					return Question.bActive && Question.bToAttendant ? 1.0 : 0.0;
@@ -496,9 +526,9 @@ namespace FrontSim
 
 		// ----- the week -----
 
-		int RandomNews(FFronts& Fronts, const FData& Data)
+		int RandomNews(std::uint64_t Dice, const FData& Data)
 		{
-			return RandomRow(Fronts.RandomState, CountOf(Data.News), [&Data](int Row)
+			return RandomRow(Dice, CountOf(Data.News), [&Data](int Row)
 			{
 				const FNewsRow& News = Data.News[static_cast<std::size_t>(Row)];
 				return News.bActive ? static_cast<double>(News.Weight) : 0.0;
@@ -529,7 +559,7 @@ namespace FrontSim
 		}
 
 		// The books have just closed. Size is by how much they don't add up, 0 if they do.
-		void CloseWeek(FFronts& Fronts, const FAt& Here, const FWorld& World, float Size, FCents Gap, FEvents& OutEvents)
+		void CloseWeek(FFronts& Fronts, const FAt& Here, const FWorld& World, std::uint64_t Dice, float Size, FCents Gap, FEvents& OutEvents)
 		{
 			FShop& Shop = *Here.Shop;
 			const FKind& Kind = *Here.Kind;
@@ -584,7 +614,7 @@ namespace FrontSim
 			Shop.OnTruck = Shop.Ordered;
 			Shop.Ordered = 0;
 			Shop.News = Shop.NextNews;
-			Shop.NextNews = RandomNews(Fronts, World.Data);
+			Shop.NextNews = RandomNews(Dice, World.Data);
 			Shop.bHeardNext = false;
 			PlanVisit(Fronts, Shop, World.Data.Visit);
 			TellBooks(Here, World);
@@ -592,7 +622,7 @@ namespace FrontSim
 
 		// ----- the day and the hour -----
 
-		void Midnight(FFronts& Fronts, const FAt& Here, const FWorld& World, FEvents& OutEvents)
+		void Midnight(FFronts& Fronts, const FAt& Here, const FWorld& World, std::uint64_t Dice, FEvents& OutEvents)
 		{
 			FShop& Shop = *Here.Shop;
 			const FKind& Kind = *Here.Kind;
@@ -605,7 +635,7 @@ namespace FrontSim
 					Runs(Fronts, Here, World, Index, false, OutEvents);
 				}
 			}
-			if (RandomShare(Fronts.RandomState) * DaysPerWeek < static_cast<double>(Kind.NewFaultsPerWeek) && Breaks(Fronts, Here, World, false, Day + Kind.AttendantFixDays))
+			if (RandomShare(Dice) * DaysPerWeek < static_cast<double>(Kind.NewFaultsPerWeek) && Breaks(Dice, Here, World, false, Day + Kind.AttendantFixDays))
 			{
 				Tell(OutEvents, Fronts, Shop, EEvent::MachineBroke).Index = Shop.Broken.back().Machine;
 			}
@@ -651,7 +681,7 @@ namespace FrontSim
 			return std::min(MostAnHour, Week * static_cast<double>(Here.Kind->HourShare[Weekday][Hour]));
 		}
 
-		void Customers(FFronts& Fronts, const FAt& Here, const FWorld& World, FEvents& OutEvents)
+		void Customers(FFronts& Fronts, const FAt& Here, const FWorld& World, std::uint64_t Dice, FEvents& OutEvents)
 		{
 			FShop& Shop = *Here.Shop;
 			const FKind& Kind = *Here.Kind;
@@ -664,7 +694,7 @@ namespace FrontSim
 				std::fill(Shop.InUse.begin(), Shop.InUse.end(), 0);
 				return;
 			}
-			const int Came = RandomCount(Fronts.RandomState, Expected(Fronts, Here, World, Hour));
+			const int Came = RandomCount(Dice, Expected(Fronts, Here, World, Hour));
 			const int Each = std::max(1, Kind.MachinesPerVisit);
 			const int Took = std::min(Came, std::max(0, WorkingNow(Shop, *Here.Books) - InUseNow(Shop)) / Each);
 			Shop.InUse.back() = Took * Each;
@@ -680,13 +710,13 @@ namespace FrontSim
 			}
 		}
 
-		void Visitor(FFronts& Fronts, const FAt& Here, const FWorld& World, LaunderingSim::FSignals& OutSignals, FEvents& OutEvents)
+		void Visitor(FFronts& Fronts, const FAt& Here, const FWorld& World, std::uint64_t Dice, LaunderingSim::FSignals& OutSignals, FEvents& OutEvents)
 		{
 			const FVisit& Visit = Here.Shop->Visit;
 			const int Hours = (DayOf(Fronts) - Visit.Day) * HoursPerDay + HourOf(Fronts) - World.Data.Visit.VisitHour;
 			if (Visit.Step == EVisitStep::Lettered && Hours >= 0)
 			{
-				HeComes(Fronts, Here, World, OutEvents);
+				HeComes(Fronts, Here, World, Dice, OutEvents);
 			}
 			else if (Visit.Step == EVisitStep::Here && Hours >= Here.Kind->HoursPerVisit)
 			{
@@ -709,7 +739,7 @@ namespace FrontSim
 		}
 
 		// The books up to Now, which may close a week.
-		void RunBooks(FFronts& Fronts, const FWorld& World, FMinute Now, LaunderingSim::FSignals& OutSignals, LaunderingSim::FEvents& OutMoney, FEvents& OutEvents)
+		void RunBooks(FFronts& Fronts, const FWorld& World, FMinute Now, std::uint64_t HourRoll, LaunderingSim::FSignals& OutSignals, LaunderingSim::FEvents& OutMoney, FEvents& OutEvents)
 		{
 			LaunderingSim::FSignals Signals;
 			LaunderingSim::FEvents Money;
@@ -732,7 +762,7 @@ namespace FrontSim
 					Gap += bThis ? Signal.AmountCents : 0;
 					return bThis;
 				});
-				CloseWeek(Fronts, Here, World, Size, Gap, OutEvents);
+				CloseWeek(Fronts, Here, World, DiceFor(HourRoll, Shop.Front).News, Size, Gap, OutEvents);
 			}
 			OutSignals.insert(OutSignals.end(), Signals.begin(), Signals.end());
 			OutMoney.insert(OutMoney.end(), Money.begin(), Money.end());
@@ -746,8 +776,15 @@ namespace FrontSim
 		{
 			Fronts.Minute = std::max<FMinute>(0, Minute);
 			Fronts.RandomState = Seed;
+			Fronts.PlayerRandomState = FirstPlayerDice(Seed);
 		}
 		return Fronts;
+	}
+
+	std::uint64_t FirstPlayerDice(std::uint64_t WorldDice)
+	{
+		std::uint64_t State = WorldDice ^ 0x5851F42D4C957F2Dull;
+		return NextRandom(State);
 	}
 
 	EResult Buy(FFronts& Fronts, const FWorld& World, int Type, int& OutFront)
@@ -778,7 +815,7 @@ namespace FrontSim
 		const FAt Here = At(Fronts, World, OutFront);
 		for (int Number = 0; Number < Kind->BrokenAtStart; ++Number)
 		{
-			if (!Breaks(Fronts, Here, World, true, 0))
+			if (!Breaks(Fronts.PlayerRandomState, Here, World, true, 0))
 			{
 				break;
 			}
@@ -814,7 +851,8 @@ namespace FrontSim
 			for (FMinute Hour = (Fronts.Minute / MinutesPerHour + 1) * MinutesPerHour; Hour <= Minute; Hour += MinutesPerHour)
 			{
 				Fronts.Minute = Hour;
-				RunBooks(Fronts, World, Hour, OutSignals, OutMoney, OutEvents);
+				const std::uint64_t HourRoll = NextRandom(Fronts.RandomState); // the world's only roll, whatever anyone did
+				RunBooks(Fronts, World, Hour, HourRoll, OutSignals, OutMoney, OutEvents);
 				for (FShop& Shop : Fronts.Shops)
 				{
 					const FAt Here = At(Shop, World);
@@ -822,21 +860,23 @@ namespace FrontSim
 					{
 						continue;
 					}
+					const FHourDice Dice = DiceFor(HourRoll, Shop.Front);
 					if (HourOf(Fronts) == 0)
 					{
-						Midnight(Fronts, Here, World, OutEvents);
+						Midnight(Fronts, Here, World, Dice.Faults, OutEvents);
 					}
 					if (HourOf(Fronts) == Here.Kind->OpenHour)
 					{
 						Morning(Fronts, Here, World, OutEvents);
 					}
-					Customers(Fronts, Here, World, OutEvents);
-					Visitor(Fronts, Here, World, OutSignals, OutEvents);
+					Customers(Fronts, Here, World, Dice.Customers, OutEvents);
+					Visitor(Fronts, Here, World, Dice.Visit, OutSignals, OutEvents);
 				}
 			}
 		}
 		Fronts.Minute = Minute;
-		RunBooks(Fronts, World, Minute, OutSignals, OutMoney, OutEvents);
+		std::uint64_t Coming = Fronts.RandomState; // part of an hour: a look at the next one's roll, without using it up
+		RunBooks(Fronts, World, Minute, NextRandom(Coming), OutSignals, OutMoney, OutEvents);
 	}
 
 	void LockedUp(FFronts& Fronts, const FData& Data, int HomeDay, FEvents& OutEvents)

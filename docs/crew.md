@@ -114,6 +114,8 @@ Wages fall due on Friday at 18:00. You choose how to pay each person.
 - **Cash** is dirty money leaving the building. There's no tax and no record. People notice someone with cash and no job, so cash workers let things slip half again as often.
 - **Payroll** goes through a front: clean money, 8% tax on top (rounded up to the cent on each payment, so paying in small pieces never saves any), and a real job on paper. It also leaves a record that the person works for you, so if they're arrested, police don't have to work that out.
 
+Someone counts as on paper only if none of their latest pay week was cash, however it was split up, and payroll puts them there only once nothing is left due (an assumption you can reverse).
+
 Late wages are the fastest way to lose a crew. This is how many of four people are still with you two months after one late payday, once you've settled up:
 
 | Wages late by | Still there |

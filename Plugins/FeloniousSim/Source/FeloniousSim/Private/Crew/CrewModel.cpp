@@ -483,6 +483,12 @@ namespace CrewSim
 			const FRules& Rules = Data.Rules;
 			const bool bWorked = Worker.ShiftsThisWeek > 0;
 			Worker.ShiftsThisWeek = 0;
+			if (Worker.Earned > 0 || bWorked || Worker.bCashForWeek)
+			{
+				// The week closes. Cash in wages still owed stays with them.
+				Worker.bCashForDue = (Worker.Due > 0 && Worker.bCashForDue) || Worker.bCashForWeek;
+				Worker.bCashForWeek = false;
+			}
 			if (Worker.Earned > 0)
 			{
 				Worker.DaysLate = Worker.Due > 0 ? Worker.DaysLate : 0;
@@ -495,6 +501,7 @@ namespace CrewSim
 			else if (bWorked && Worker.Due == 0)
 			{
 				ChangeLoyalty(Crew, Data, Worker, ELoyalty::PaidOnTime); // paid as they went
+				Worker.bOnPayroll = !Worker.bCashForDue;
 			}
 
 			// Loyalty settles back toward who they are.
@@ -662,6 +669,11 @@ namespace CrewSim
 				else if (bPayday && Worker.Status == EStatus::Held)
 				{
 					Worker.ShiftsThisWeek = 0; // their wages wait until they're out, but the week is over for them too
+					if (Worker.Earned == 0 && Worker.bCashForWeek)
+					{
+						Worker.bCashForDue = true; // that week was paid ahead, so its cash stays with it
+						Worker.bCashForWeek = false;
+					}
 				}
 			}
 			for (FWorker& Worker : Crew.Workers)
@@ -1056,11 +1068,22 @@ namespace CrewSim
 			const FCents Rate = static_cast<FCents>(std::llround(static_cast<double>(PercentShare(Data.Rules.PayrollTaxPercent)) * 10000.0));
 			OutTax = OutPaid / 10000 * Rate + (OutPaid % 10000 * Rate + 9999) / 10000;
 		}
-		Found->bOnPayroll = How == EPay::Payroll;
 		const bool bWasDue = Found->Due > 0;
 		const FCents ToDue = OutPaid < Found->Due ? OutPaid : Found->Due;
 		Found->Due -= ToDue;
 		Found->Earned -= OutPaid - ToDue;
+		// Any envelope money makes it a cash week. Payroll makes a job on paper only once
+		// nothing is left due, so one cent of it with the rest held back doesn't.
+		if (How == EPay::Cash)
+		{
+			Found->bCashForDue = Found->bCashForDue || ToDue > 0;
+			Found->bCashForWeek = Found->bCashForWeek || OutPaid > ToDue;
+			Found->bOnPayroll = false;
+		}
+		else if (Found->Due == 0)
+		{
+			Found->bOnPayroll = !Found->bCashForDue && !Found->bCashForWeek;
+		}
 		if (bWasDue && Found->Due == 0)
 		{
 			ChangeLoyalty(Crew, Data, *Found, Found->DaysLate > Data.Rules.PayGraceDays ? ELoyalty::PaidUp : ELoyalty::PaidOnTime);

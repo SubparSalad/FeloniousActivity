@@ -38,14 +38,14 @@ namespace RivalSim
 		}
 
 		// 0 up to (not including) 1.
-		float RandomShare(FRivals& Rivals)
+		float RandomShare(std::uint64_t& Dice)
 		{
-			return static_cast<float>(NextRandom(Rivals.RandomState) >> 40) / 16777216.f;
+			return static_cast<float>(NextRandom(Dice) >> 40) / 16777216.f;
 		}
 
-		bool Roll(FRivals& Rivals, float Chance)
+		bool Roll(std::uint64_t& Dice, float Chance)
 		{
-			return RandomShare(Rivals) < Chance;
+			return RandomShare(Dice) < Chance;
 		}
 
 		int BlockCount(const FData& Data)
@@ -506,7 +506,7 @@ namespace RivalSim
 		}
 
 		// One more day of a deal: is it kept, and does it go on?
-		void KeepDeal(FRivals& Rivals, const FData& Data, FEvents& OutEvents)
+		void KeepDeal(FRivals& Rivals, const FData& Data, std::uint64_t Dice, FEvents& OutEvents)
 		{
 			if (!Rivals.Deal.bOn)
 			{
@@ -528,7 +528,7 @@ namespace RivalSim
 			}
 			// Their word is as good as KeepsWord, spread over the deal's length.
 			const float BreakChance = (1.f - Clamp(Data.Crew.KeepsWord, 0.f, 1.f)) / static_cast<float>(std::max(1, Terms.LastsDays));
-			if (Roll(Rivals, BreakChance))
+			if (Roll(Dice, BreakChance))
 			{
 				EndDeal(Rivals, EEvent::DealBroken, true, OutEvents);
 				return;
@@ -675,7 +675,7 @@ namespace RivalSim
 		}
 
 		// Picks tomorrow's move, if there is to be one, and shows its sign.
-		void Decide(FRivals& Rivals, const FData& Data, const FAround& Around, int Day, FEvents& OutEvents)
+		void Decide(FRivals& Rivals, const FData& Data, const FAround& Around, int Day, std::uint64_t Dice, FEvents& OutEvents)
 		{
 			const FRules& Rules = Data.Rules;
 			const int Extra = Rules.PlayersPerExtraMove > 0 ? std::max(1, Around.PlayersOnline) / Rules.PlayersPerExtraMove : 0;
@@ -700,11 +700,11 @@ namespace RivalSim
 					All += Weight[Index];
 				}
 			}
-			if (!(All > 0.f) || !Roll(Rivals, Clamp(Data.Crew.Boldness, 0.f, 1.f) / 2.f))
+			if (!(All > 0.f) || !Roll(Dice, Clamp(Data.Crew.Boldness, 0.f, 1.f) / 2.f))
 			{
 				return;
 			}
-			float Pick = RandomShare(Rivals) * All;
+			float Pick = RandomShare(Dice) * All;
 			int Chosen = -1;
 			for (int Index = 0; Index < MoveCount; ++Index)
 			{
@@ -796,6 +796,10 @@ namespace RivalSim
 
 		void PlayDay(FRivals& Rivals, const FData& Data, const FAround& Around, int Day, FEvents& OutEvents)
 		{
+			// One roll of the crew's row a day, used or not, so nothing you did can move a later day's.
+			std::uint64_t Today = NextRandom(Rivals.RandomState);
+			const std::uint64_t DealDice = NextRandom(Today);
+			const std::uint64_t MoveDice = NextRandom(Today);
 			MeetBlocks(Rivals, Data);
 			CloseTheDay(Rivals, Data, OutEvents);
 			if (!Rivals.bFolded)
@@ -810,13 +814,13 @@ namespace RivalSim
 				return;
 			}
 			const bool bHadDeal = Rivals.Deal.bOn;
-			KeepDeal(Rivals, Data, OutEvents);
+			KeepDeal(Rivals, Data, DealDice, OutEvents);
 			Remember(Rivals, Data, OutEvents);
 			if (!bHadDeal)
 			{
 				OfferDeal(Rivals, Data, OutEvents); // never on the morning one falls through
 			}
-			Decide(Rivals, Data, Around, Day, OutEvents);
+			Decide(Rivals, Data, Around, Day, MoveDice, OutEvents);
 		}
 
 		FMinute DecisionOn(const FData& Data, int Day)
@@ -835,6 +839,7 @@ namespace RivalSim
 		{
 			Rivals.Minute = std::clamp<FMinute>(Minute, 0, MaxMinute);
 			Rivals.RandomState = Seed ^ RivalStream;
+			Rivals.PlayerRandomState = FirstPlayerDice(Rivals.RandomState);
 			const int Today = HeatSim::DayOf(Rivals.Minute);
 			Rivals.DecidedDay = Rivals.Minute >= DecisionOn(Data, Today) ? Today : Today - 1;
 			Rivals.Reliability = Clamp(Data.Rules.StartingReliability, 0.f, 1.f);
@@ -843,6 +848,12 @@ namespace RivalSim
 			MeetBlocks(Rivals, Data);
 		}
 		return Rivals;
+	}
+
+	std::uint64_t FirstPlayerDice(std::uint64_t CrewDice)
+	{
+		std::uint64_t State = CrewDice ^ 0x5851F42D4C957F2Dull;
+		return NextRandom(State);
 	}
 
 	const FBlock* FindBlock(const FRivals& Rivals, int Block)
@@ -1143,7 +1154,7 @@ namespace RivalSim
 		}
 		Rivals.YouLastDid[Index] = Today;
 		OutCost = std::max<FCents>(0, Row.Cost);
-		if (Row.IfTraced < EStanding::Count && Roll(Rivals, Row.TraceChance))
+		if (Row.IfTraced < EStanding::Count && Roll(Rivals.PlayerRandomState, Row.TraceChance))
 		{
 			Stand(Rivals, Data, Row.IfTraced);
 			FEvent Event = EventNow(Rivals, EEvent::Traced);
@@ -1207,7 +1218,7 @@ namespace RivalSim
 		const float First = State != nullptr ? Clamp(Data.Levels[static_cast<int>(State->Level)].NewcomersFirst, 0.f, 1.f) : 0.f;
 		const FPull Pull = PullOn(Rivals, Data, Block);
 		const float Looking = Pull.All() > 0.f ? Pull.You / Pull.All() : 0.f;
-		return Roll(Rivals, First + (1.f - First) * Looking);
+		return Roll(Rivals.PlayerRandomState, First + (1.f - First) * Looking);
 	}
 
 	FBlockPage BlockPage(const FRivals& Rivals, const FData& Data, int Block)

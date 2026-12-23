@@ -2084,6 +2084,88 @@ SIM_TEST("raises: giving a raise and taking it straight back costs what ignoring
 		+ SimTest::Num(InSteps(false)) + " against " + SimTest::Num(InSteps(true)) + " for somebody already asking");
 }
 
+SIM_TEST("on paper: any envelope money makes it a cash week, however the week's wages are split up")
+{
+	FData Data = Calm();
+	const FCrew Start = [&Data]
+	{
+		FCrew Crew = NewCrew(Data, 1, At(1, 7));
+		HireOne(Crew, Data, "TrimHand");
+		return Crew;
+	}();
+	const int Trim = Start.Workers[0].Id;
+	const auto Until = [&Data](FCrew& Crew, FMinute Minute)
+	{
+		FRun Run;
+		AdvanceTo(Crew, Data, Minute, Run.Events, Run.Signals);
+	};
+	const auto Give = [&Data, Trim](FCrew& Crew, FCents Cents, EPay How)
+	{
+		FCents Paid = 0;
+		FCents Tax = 0;
+		EXPECT_TRUE(Pay(Crew, Data, Trim, Cents, How, Paid, Tax) == EResult::Done, "the payment goes through");
+	};
+	const auto OnPaper = [Trim](FCrew& Crew) { return FindWorker(Crew, Trim)->bOnPayroll; };
+	const auto Due = [Trim](FCrew& Crew) { return FindWorker(Crew, Trim)->Due; };
+	const auto Earned = [Trim](FCrew& Crew) { return FindWorker(Crew, Trim)->Earned; };
+
+	FCrew Week = Start;
+	Until(Week, At(5, 19));
+	EXPECT_GT(Due(Week), 1, "a week's wages have fallen due");
+
+	FCrew CashFirst = Week;
+	Give(CashFirst, Due(CashFirst) - 1, EPay::Cash);
+	Give(CashFirst, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(CashFirst), "one cent through payroll after the envelope is no job");
+
+	FCrew CentFirst = Week;
+	Give(CentFirst, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(CentFirst), "nor is one cent with the rest still owed");
+	Give(CentFirst, Due(CentFirst), EPay::Cash);
+	EXPECT_TRUE(!OnPaper(CentFirst), "nor before the envelope");
+
+	FCrew Books = Week;
+	Give(Books, Due(Books) / 2, EPay::Payroll);
+	Give(Books, Due(Books), EPay::Payroll);
+	EXPECT_TRUE(OnPaper(Books), "a whole week through payroll, in two pieces, is a job");
+
+	// The week after a cash week.
+	FCrew Next = CashFirst;
+	Until(Next, At(8, 20));
+	EXPECT_GT(Earned(Next), 1, "a shift into the next week");
+	FCrew Ahead = Next;
+	Give(Ahead, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(Ahead), "a cent paid ahead doesn't undo last week's envelope");
+	FCrew AllAhead = Next;
+	Until(AllAhead, At(12, 17));
+	SetSchedule(AllAhead, Data, Trim, 10, 0); // Friday's shift would end as the week does, so it's called off
+	Give(AllAhead, Earned(AllAhead), EPay::Payroll);
+	Until(AllAhead, At(12, 19));
+	EXPECT_TRUE(Due(AllAhead) == 0 && OnPaper(AllAhead), "a week paid ahead through payroll is a job once it closes");
+	Until(Next, At(12, 19));
+	FCrew Cent = Next;
+	Give(Cent, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(Cent), "a cent of the new week, with the rest held back, is no job");
+	Give(Next, Due(Next), EPay::Payroll);
+	EXPECT_TRUE(OnPaper(Next), "the next week all through payroll is");
+
+	// An envelope toward the week in hand counts against the books for last week.
+	FCrew Mixed = Week;
+	Until(Mixed, At(8, 20));
+	Give(Mixed, Due(Mixed), EPay::Payroll);
+	EXPECT_TRUE(OnPaper(Mixed), "last week was all on the books");
+	Give(Mixed, 1, EPay::Cash);
+	EXPECT_TRUE(!OnPaper(Mixed), "until an envelope comes out");
+	Give(Mixed, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(Mixed), "and a cent after it doesn't put it back");
+	Until(Mixed, At(12, 19));
+	Give(Mixed, Due(Mixed), EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(Mixed), "that week had cash in it");
+	Until(Mixed, At(19, 19));
+	Give(Mixed, Due(Mixed), EPay::Payroll);
+	EXPECT_TRUE(OnPaper(Mixed), "the one after didn't");
+}
+
 SIM_TEST("payroll: a wage paid in tiny pieces never costs less tax than the same wage paid at once")
 {
 	const FData Data = Calm();
