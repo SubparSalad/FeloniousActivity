@@ -144,6 +144,8 @@ Judged from the list the director pasted on 23 December 2026: 2,176 items, the w
 
 Visitors: the [MetaHuman Creator plugin runs on Linux since 5.7](https://www.metahuman.com/releases/metahuman-5-7-is-now-available). Every visitor must read as an adult and match [the cast](../../SourceArt/Characters/cast-looks.csv).
 
+Megascans: the library has its sample scenes, but I found no single Megascans surfaces or decals. Those are reported free on Fab again (the graphics table above; not checked). Claiming them would be your click, and they need the private repository too.
+
 ### For later versions
 
 | For | Items (pages not opened) |
