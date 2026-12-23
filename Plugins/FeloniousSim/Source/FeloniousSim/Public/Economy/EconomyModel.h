@@ -183,6 +183,9 @@ namespace EconomySim
 		bool bWaitingSent = false;    // they've texted that they're outside
 		// Every version.
 		bool bDoorAnswered = false;   // you've opened the door to them, so they know you're in
+		// "Bring it" (Road/RoadSales.h): they stay home and you go to them. Accepted until you
+		// arrive or LeaveMinute, when they give up; AtDoor then means you're at theirs.
+		bool bBringIt = false;
 		// Version 4.
 		int PreRolls = 0;             // pre-rolls they've bought on this visit (PreRolls.h)
 	};
@@ -325,6 +328,9 @@ namespace EconomySim
 		float MemoryDetail = 0.f; // beside MemoryLine: the memory's number (FMemory::Detail), such as the bag's grams or minutes waited
 		// Version 4.
 		int Count = 0;            // PreRollsSold: how many
+		// On an order's own events: it was a "bring it" order, so it happened at their door,
+		// not yours. Home heat and the hallway skip these.
+		bool bAway = false;
 	};
 
 	using FEvents = std::vector<FEvent>;
@@ -420,6 +426,16 @@ namespace EconomySim
 	// The bag to offer for a sealed bag the server holds: what is really in it, and the grade
 	// and safety it was sealed with, never what the scale showed or what a player's game says.
 	// The handover always goes through this, so a client can't sell a gram as an eighth.
+	// The selling side of a "bring it" order. Call these through Road/RoadSales.h, which
+	// keeps the road's delivery in step. Each returns false, changing nothing, when the
+	// order isn't in the state it needs.
+	// Accepts a text, to be brought to them; they give up at GiveUpMinute.
+	bool AcceptToBring(FEconomy& Economy, const FSetup& Setup, int OrderId, FMinute GiveUpMinute, FEvents& OutEvents);
+	// You're at their door. From here OfferBag, haggling and SendAway work as at yours.
+	bool ArrivedAtTheirs(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bOnTime, FEvents& OutEvents);
+	// You text that you aren't coming. bTheyWereWaiting: their window had opened.
+	bool CallOffBringing(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bTheyWereWaiting, FEvents& OutEvents);
+
 	FBag BagForSale(const CraftSim::FBag& Sealed);
 
 	// Dollars (from a data table or the phone) to whole cents, to the nearest cent. Returns

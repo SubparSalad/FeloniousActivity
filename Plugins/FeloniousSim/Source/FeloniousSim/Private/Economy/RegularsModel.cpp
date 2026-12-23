@@ -614,6 +614,24 @@ namespace EconomySim
 			Record(Economy, Setup, Order.Customer, ETrustEvent::MissedMeeting, Waited, OutEvents);
 		}
 
+		void OnBroughtIt(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, bool bOnTime, FEvents& OutEvents)
+		{
+			if (Setup.Trust.bEnabled)
+			{
+				const float PastTheirTime = static_cast<float>(std::max<FMinute>(0, Economy.Minute - Order.VisitMinute));
+				Record(Economy, Setup, Order.Customer, bOnTime ? ETrustEvent::OnTime : ETrustEvent::Late, PastTheirTime, OutEvents);
+			}
+		}
+
+		void OnNeverBrought(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents)
+		{
+			if (Setup.Trust.bEnabled)
+			{
+				const float Waited = static_cast<float>(std::max<FMinute>(0, Economy.Minute - Order.VisitMinute));
+				Record(Economy, Setup, Order.Customer, ETrustEvent::MissedMeeting, Waited, OutEvents);
+			}
+		}
+
 		void OnAnswered(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, bool bAccept, FEvents& OutEvents)
 		{
 			if (!Setup.Trust.bEnabled)

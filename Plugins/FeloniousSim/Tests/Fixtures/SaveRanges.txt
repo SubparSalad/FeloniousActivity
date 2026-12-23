@@ -637,3 +637,7 @@ deputy: Patience = 0 to 2000000000
 deputy: SecondsLeft = 0 to 2000000000
 deputy: Ending = 0 to 4
 deputy: Random.State = 0 to 4294967295
+road: Travelers[0].Stop.Load.At[0].Grams = 0 to 9.99999996e+11
+road: Travelers[0].Stop.Load.At[0].ProofGrams = 0 to 9.99999996e+11
+road: Travelers[0].Stop.Load.At[0].Cash = 0 to 100000000000000000
+road: Travelers[0].Ticketed = 0 to 511

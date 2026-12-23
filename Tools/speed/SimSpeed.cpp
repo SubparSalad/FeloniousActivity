@@ -635,7 +635,7 @@ namespace SimSpeed
 			for (int Question = 0; !End.bOver && Question < QuestionCount; ++Question)
 			{
 				const FStop& Stop = Road.Travelers[Player].Stop;
-				Answer(Road, Data, Player, Answers[static_cast<int>(Stop.Step) - static_cast<int>(EStep::Why)], Stop.Reason, 3, Load, End);
+				Answer(Road, Data, Player, Answers[static_cast<int>(Stop.Step) - static_cast<int>(EStep::Why)], Stop.Reason, 3, End);
 			}
 		}
 	};

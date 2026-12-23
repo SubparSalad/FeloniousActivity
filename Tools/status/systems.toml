@@ -634,7 +634,7 @@ stage = "3"
 design = ["docs/vehicles.md"]
 numbers = ["Data/Road"]
 code = ["Road"]
-tests = ["RoadModelTests.cpp"]
+tests = ["RoadModelTests.cpp", "RoadSalesTests.cpp"]
 coming = ["art"]
 
 [[system]]

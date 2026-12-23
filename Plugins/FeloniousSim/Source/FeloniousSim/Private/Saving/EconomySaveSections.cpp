@@ -95,6 +95,7 @@ namespace SaveSim
 			constexpr std::uint16_t DoorAnswered = 17;
 			constexpr std::uint16_t BagSafety = 18;    // a save from before it reads as 100, a clean bag
 			constexpr std::uint16_t PreRolls = 19;     // version 4
+			constexpr std::uint16_t BringIt = 20;
 		}
 
 		namespace BillsField
@@ -258,6 +259,10 @@ namespace SaveSim
 			{
 				Object.WriteInt32(OrderField::PreRolls, Order.PreRolls);
 			}
+			if (Order.bBringIt) // the same way
+			{
+				Object.WriteBool(OrderField::BringIt, true);
+			}
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
@@ -410,6 +415,7 @@ namespace SaveSim
 			Object.ReadBool(OrderField::DoorAnswered, Order.bDoorAnswered);
 			Object.ReadFloat(OrderField::BagSafety, Order.Bag.Safety);
 			Object.ReadInt32(OrderField::PreRolls, Order.PreRolls);
+			Object.ReadBool(OrderField::BringIt, Order.bBringIt);
 			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
 				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)

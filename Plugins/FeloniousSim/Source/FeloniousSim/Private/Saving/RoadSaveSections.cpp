@@ -51,10 +51,28 @@ namespace SaveSim
 			Fields.Named(6, State, DeliveryNames);
 		}
 
+		template <typename TFields, typename THeld>
+		void HeldFields(TFields& Fields, THeld& Held)
+		{
+			auto& [Grams, ProofGrams, Cash, bTools] = Held;
+			Fields.Amount(1, Grams);
+			Fields.Amount(2, ProofGrams);
+			Fields.Cents(3, Cash);
+			Fields.Bool(4, bTools);
+		}
+
+		template <typename TFields, typename TLoad>
+		void LoadFields(TFields& Fields, TLoad& Load)
+		{
+			auto& [At] = Load;
+			Fields.Slots(1, At, [](const FHeld& Held) { return Held.Grams > 0.f || Held.ProofGrams > 0.f || Held.Cash > 0 || Held.bTools; },
+				[](auto& Inner, auto& Held) { HeldFields(Inner, Held); });
+		}
+
 		template <typename TFields, typename TStop>
 		void StopFields(TFields& Fields, TStop& Stop)
 		{
-			auto& [Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown] = Stop;
+			auto& [Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown, Load] = Stop;
 			Fields.Named(1, Step, StepNames);
 			Fields.Named(2, Reason, ReasonNames); // missing for none
 			Fields.NamedBits(3, Reasons, ReasonCount, &ReasonNameAt);
@@ -65,13 +83,14 @@ namespace SaveSim
 			Fields.Bool(8, bSuspect);
 			Fields.Bool(9, bNamedIt);
 			Fields.Bool(10, bPattedDown);
+			Fields.Object(11, [&Load](auto& Inner) { LoadFields(Inner, Load); });
 			Fields.CheckNames(Step == EStep::None || Reason != EReason::Count); // there is no stop without a reason: ending it looks that up
 		}
 
 		template <typename TFields, typename TTraveler>
 		void TravelerFields(TFields& Fields, TTraveler& Traveler)
 		{
-			auto& [bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore] = Traveler;
+			auto& [bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore, Ticketed] = Traveler;
 			Fields.Bool(1, bOut);
 			Fields.Minute(2, LeftAt);
 			Fields.Count(3, Handed);
@@ -81,6 +100,8 @@ namespace SaveSim
 			Fields.ObjectOrNone(7, Stop, [](auto& Inner, auto& One) { StopFields(Inner, One); }); // a reason the game no longer has ends the stop
 			Fields.Minute(8, NoStopBefore);
 			Fields.Minute(9, NoKnownStopBefore);
+			// Of its own, so a reason the game no longer has is forgotten and the player stays.
+			Fields.ObjectOrNone(10, Ticketed, [](auto& Inner, auto& Bits) { Inner.NamedBits(1, Bits, ReasonCount, &ReasonNameAt); });
 		}
 
 		template <typename TFields, typename TRoad>

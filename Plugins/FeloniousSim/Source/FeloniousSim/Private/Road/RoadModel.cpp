@@ -766,18 +766,19 @@ namespace RoadSim
 	bool MeetPatrol(FRoad& Road, const FData& Data, int Player, const FSeen& Seen)
 	{
 		FTraveler* Traveler = TravelerAt(Road, Player);
-		if (!Data.Rules.bEnabled || Traveler == nullptr || BeingStopped(*Traveler) || Road.Minute < Traveler->NoStopBefore)
+		if (!Data.Rules.bEnabled || Traveler == nullptr || BeingStopped(*Traveler))
 		{
 			return false;
 		}
 		const FRules& Rules = Data.Rules;
 		const std::uint32_t Reasons = ReasonsNow(Road, Data, Player, Seen);
+		const std::uint32_t Covered = Road.Minute < Traveler->NoStopBefore ? Traveler->Ticketed : 0u;
 		const bool bNight = IsNight(Rules, Road.Minute);
 		for (int Index = 0; Index < ReasonCount; ++Index)
 		{
 			const FReasonRow& Row = Data.Reasons[Index];
 			const EReason Reason = static_cast<EReason>(Index);
-			if ((Reasons & Bit(Reason)) == 0 || !Roll(Road, bNight ? Row.ChanceNight : Row.ChanceDay))
+			if ((Reasons & ~Covered & Bit(Reason)) == 0 || !Roll(Road, bNight ? Row.ChanceNight : Row.ChanceDay))
 			{
 				continue;
 			}
@@ -792,10 +793,24 @@ namespace RoadSim
 			Stop.Suspicion = Rules.SuspicionStart + (bNight ? Rules.NightSuspicion : 0.f) + (Seen.bSuspect ? Rules.KnownSuspicion : 0.f);
 			Stop.bSuspect = Seen.bSuspect;
 			++Traveler->Stops;
+			Traveler->Ticketed = Covered | Bit(Reason);
 			Traveler->NoStopBefore = Road.Minute + static_cast<FMinute>(Rules.StopAgainHours) * MinutesPerHour;
 			return true;
 		}
 		return false;
+	}
+
+	float RunSeconds(const FData& Data, int VehicleRow, float Meters, int Legs, int Doors, EPlace Place, float ShareFaster)
+	{
+		const FVehicleRow* Ride = VehicleRow >= 0 && VehicleRow < ClampInt(Data.VehicleCount, 0, MaxVehicleRows) ? &Data.Vehicles[VehicleRow] : nullptr;
+		const float Speed = Ride != nullptr ? Ride->SpeedMps : Data.WalkSpeedMps;
+		if (!Data.Rules.bEnabled || !(Speed > 0.f) || Place >= EPlace::Count)
+		{
+			return 0.f;
+		}
+		const float Seconds = Clamp(Meters, 0.f, 1.0e7f) / Speed + static_cast<float>(std::max(0, Legs)) * (Ride != nullptr ? Ride->ParkSeconds : 0.f)
+			+ static_cast<float>(std::max(0, Doors)) * (Data.Places[static_cast<int>(Place)].HandOverSeconds + Data.Rules.TalkSeconds);
+		return Seconds * (1.f - Clamp(ShareFaster, 0.f, 1.f));
 	}
 
 	float SmellAtWindow(const FData& Data, const FLoad& Load, bool bInCar)
@@ -840,11 +855,17 @@ namespace RoadSim
 		else
 		{
 			Stop.Step = EStep::Why;
+			for (int Place = 0; Place < PlaceCount; ++Place)
+			{
+				const FHeld& Held = Load.At[Place];
+				Stop.Load.At[Place] = { Clamp(Held.Grams, 0.f, MaxGrams), Clamp(Held.ProofGrams, 0.f, MaxGrams),
+					std::max<FCents>(0, std::min(MostCash, Held.Cash)), Held.bTools };
+			}
 		}
 		return EResult::Done;
 	}
 
-	EResult Answer(FRoad& Road, const FData& Data, int Player, int Row, EReason Named, int Level, const FLoad& Load, FStopEnd& OutEnd)
+	EResult Answer(FRoad& Road, const FData& Data, int Player, int Row, EReason Named, int Level, FStopEnd& OutEnd)
 	{
 		OutEnd = FStopEnd{};
 		if (!Data.Rules.bEnabled)
@@ -861,6 +882,7 @@ namespace RoadSim
 			return EResult::NoSuchAnswer;
 		}
 		FStop& Stop = Traveler->Stop;
+		const FLoad Load = Stop.Load; // a copy: ending the stop clears it
 		const FRules& Rules = Data.Rules;
 		const FAnswerRow& Said = Data.Answers[Row];
 		const int Question = static_cast<int>(Stop.Step) - static_cast<int>(EStep::Why);
@@ -875,6 +897,7 @@ namespace RoadSim
 			// Not that. If it's also true, the officer hadn't noticed it until now.
 			Stop.Suspicion += Rules.WrongNameSuspicion;
 			Stop.OnTicket |= Stop.Reasons & Bit(Named);
+			Traveler->Ticketed |= Stop.Reasons & Bit(Named);
 		}
 		else
 		{

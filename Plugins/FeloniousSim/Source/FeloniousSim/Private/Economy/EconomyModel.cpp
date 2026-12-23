@@ -141,7 +141,7 @@ namespace EconomySim
 			{
 			case EOrderStatus::Planned: return Order.TextMinute;
 			case EOrderStatus::Texted: return Order.VisitMinute; // unanswered by then, it expires
-			case EOrderStatus::Accepted: return Order.VisitMinute;
+			case EOrderStatus::Accepted: return Order.bBringIt ? Order.LeaveMinute : Order.VisitMinute;
 			case EOrderStatus::AtDoor: return Regulars::NextDoorMinute(Setup, Order); // from version 3, a text from outside first
 			case EOrderStatus::Haggling: return Order.LeaveMinute;
 			}
@@ -213,6 +213,7 @@ namespace EconomySim
 			Event.Package = Order.Package;
 			Event.VisitMinute = Order.VisitMinute;
 			Event.Line = Line;
+			Event.bAway = Order.bBringIt;
 			Regulars::StampLevel(Economy, Setup, Event);
 			return Event;
 		}
@@ -370,6 +371,7 @@ namespace EconomySim
 			}
 			else
 			{
+				// Assumption: cash at their door goes straight in the jar, like a sale at yours.
 				Economy.Cash += Price;
 				State.BudgetLeft = std::max<FCents>(0, State.BudgetLeft - Price);
 				Economy.Today.MoneyIn += Price;
@@ -457,6 +459,15 @@ namespace EconomySim
 						break;
 					case EOrderStatus::Accepted:
 					{
+						if (Order.bBringIt) // they waited at home, and you never came
+						{
+							KeepOneWant(Economy, Order);
+							Economy.Today.CustomersLost += 1;
+							OutEvents.push_back(EventFor(Economy, Setup, Order, EEventType::VisitorLeft, ELine::None));
+							Regulars::OnNeverBrought(Economy, Setup, Order, OutEvents);
+							RemoveOrder(Economy, OrderId);
+							break;
+						}
 						Order.Status = EOrderStatus::AtDoor;
 						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
 						FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
@@ -810,6 +821,58 @@ namespace EconomySim
 		KeepOneWant(Economy, *Order);
 		OutEvents.push_back(EventFor(Economy, Setup, *Order, EEventType::OrderDeclined, ELine::Declined));
 		Regulars::OnAnswered(Economy, Setup, *Order, false, OutEvents);
+		RemoveOrder(Economy, OrderId);
+		return true;
+	}
+
+	bool AcceptToBring(FEconomy& Economy, const FSetup& Setup, int OrderId, FMinute GiveUpMinute, FEvents& OutEvents)
+	{
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::Texted || GiveUpMinute <= Economy.Minute)
+		{
+			return false;
+		}
+		Order->bBringIt = true;
+		Order->Status = EOrderStatus::Accepted;
+		Order->LeaveMinute = GiveUpMinute;
+		Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
+		return true;
+	}
+
+	bool ArrivedAtTheirs(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bOnTime, FEvents& OutEvents)
+	{
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr || !Order->bBringIt || Order->Status != EOrderStatus::Accepted)
+		{
+			return false;
+		}
+		Order->Status = EOrderStatus::AtDoor;
+		Order->KnockMinute = Economy.Minute;
+		Order->LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
+		Order->bDoorAnswered = true; // you're face to face: nothing left to open, and no "I'm outside" text
+		// Visits stays: it counts knocks at your door, and they haven't seen it.
+		Regulars::OnBroughtIt(Economy, Setup, *Order, bOnTime, OutEvents);
+		return true;
+	}
+
+	bool CallOffBringing(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bTheyWereWaiting, FEvents& OutEvents)
+	{
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (Economy.bEvicted || Order == nullptr || !Order->bBringIt || Order->Status != EOrderStatus::Accepted)
+		{
+			return false;
+		}
+		KeepOneWant(Economy, *Order);
+		if (bTheyWereWaiting)
+		{
+			Economy.Today.CustomersLost += 1;
+			OutEvents.push_back(EventFor(Economy, Setup, *Order, EEventType::VisitorLeft, ELine::None));
+			Regulars::OnNeverBrought(Economy, Setup, *Order, OutEvents);
+		}
+		else
+		{
+			OutEvents.push_back(EventFor(Economy, Setup, *Order, EEventType::OrderDeclined, ELine::Declined));
+		}
 		RemoveOrder(Economy, OrderId);
 		return true;
 	}

@@ -210,7 +210,7 @@ namespace
 		{
 			const EStep Step = Road.Travelers[Driver].Stop.Step;
 			const char* Say = Step == EStep::Why ? Words.Why : (Step == EStep::Where ? Words.Where : Words.Look);
-			EXPECT_TRUE(Answer(Road, Data, Driver, Row(Say), Words.Named, Words.Level, Load, End) == EResult::Done, std::string("saying ") + Say);
+			EXPECT_TRUE(Answer(Road, Data, Driver, Row(Say), Words.Named, Words.Level, End) == EResult::Done, std::string("saying ") + Say);
 		}
 		EXPECT_TRUE(End.bOver, "the stop ends after three questions at most");
 		return End;
@@ -268,6 +268,14 @@ namespace
 				static_cast<int>(Stop.Reason), Stop.Reasons, Stop.OnTicket, Stop.Vehicle, static_cast<long long>(Stop.Minutes),
 				static_cast<double>(Stop.Suspicion), Stop.bSuspect ? 1 : 0, Stop.bNamedIt ? 1 : 0, Stop.bPattedDown ? 1 : 0);
 			Text += Line;
+			std::snprintf(Line, sizeof Line, "t%u", Traveler.Ticketed);
+			Text += Line;
+			for (const FHeld& Held : Stop.Load.At)
+			{
+				std::snprintf(Line, sizeof Line, " %.9g %.9g %lld %d", static_cast<double>(Held.Grams), static_cast<double>(Held.ProofGrams),
+					static_cast<long long>(Held.Cash), Held.bTools ? 1 : 0);
+				Text += Line;
+			}
 		}
 		return Text;
 	}
@@ -452,7 +460,7 @@ SIM_TEST("switched off, every road call says so and changes nothing, even with t
 		EXPECT_TRUE(ReasonsNow(Road, Data, Driver, Seen) == 0 && WrongWith(Road, Data, 1) == 0 && !MeetPatrol(Road, Data, Driver, Seen), "no stops");
 		EXPECT_TRUE(OfficerArrives(Road, Data, Driver, Carry(EPlace::OnYou, 50.f), true, End) == EResult::Off && !End.bOver, "no officer");
 		End.bOver = true;
-		EXPECT_TRUE(Answer(Road, Data, Driver, 0, EReason::Count, 0, FLoad{}, End) == EResult::Off && !End.bOver, "no questions");
+		EXPECT_TRUE(Answer(Road, Data, Driver, 0, EReason::Count, 0, End) == EResult::Off && !End.bOver, "no questions");
 		EXPECT_TRUE(SmellAtWindow(Data, Carry(EPlace::OnYou, 50.f), false) == 0.f && RoomGrams(Data, EPlace::OnYou, -1) == 0.f
 			&& PatrolsMet(Data, 4.f, 100.f, 12.f) == 0.f && StopChance(Data, ~0u, 5.f, true) == 0.f, "no numbers");
 		AdvanceTo(Road, Data, At(60), Events);
@@ -606,7 +614,9 @@ SIM_TEST("the officer names the first reason on the list they act on, and acts o
 
 SIM_TEST("one stop at a time and none again for StopAgainHours, and in co-op each player has their own")
 {
-	const FData Data = Strict();
+	FData Data = Strict();
+	// Twelve hours on from noon it's night, which would be a new reason and could stop them again.
+	Data.Reasons[static_cast<int>(EReason::LateNight)].bActive = false;
 	int Car = 0;
 	FRoad Road = RoadWith(Data, "Sedan_Dealer", Car);
 	EXPECT_TRUE(MeetPatrol(Road, Data, Driver, OnThePhone(Car)), "stopped");
@@ -622,6 +632,52 @@ SIM_TEST("one stop at a time and none again for StopAgainHours, and in co-op eac
 	EXPECT_TRUE(!MeetPatrol(Road, Data, Driver, OnThePhone(Car)), "not again so soon");
 	AdvanceTo(Road, Data, Again, Events);
 	EXPECT_TRUE(MeetPatrol(Road, Data, Driver, OnThePhone(Car)), "half a day later, yes");
+}
+
+SIM_TEST("a stop remembers the load it began with: moving a bag after the officer arrives hides nothing")
+{
+	const FData Data = Strict();
+	int Car = 0;
+	FRoad Road = RoadWith(Data, "Sedan_Dealer", Car);
+	FSeen Seen = OnThePhone(Car);
+	Seen.bSuspect = true;
+	FStopEnd End;
+	FLoad Load = Carry(EPlace::OnYou, 20.f);
+	EXPECT_TRUE(MeetPatrol(Road, Data, Driver, Seen) && OfficerArrives(Road, Data, Driver, Load, false, End) == EResult::Done && !End.bOver, "stopped with it in a jacket");
+	Load = Carry(EPlace::Trunk, 20.f); // moved after the officer arrived
+	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NoIdea"), EReason::Count, 0, End) == EResult::Done
+		&& Answer(Road, Data, Driver, Row("Where_Home"), EReason::Count, 0, End) == EResult::Done, "two answers");
+	EXPECT_TRUE(End.bOver && End.Search == ESearch::PatDown && End.Grams == 20.f, "the pat-down finds what was on them when the officer arrived");
+}
+
+SIM_TEST("an empty stop doesn't buy a safe night: a new reason can stop you again, one already ticketed can't and rolls nothing")
+{
+	const FData Data = Strict();
+	int Car = 0;
+	FRoad Road = RoadWith(Data, "Sedan_Dealer", Car);
+	StopFor(Road, Data, OnThePhone(Car), FLoad{});
+	const std::uint64_t Dice = Road.RandomState;
+	EXPECT_TRUE(!MeetPatrol(Road, Data, Driver, OnThePhone(Car)) && Road.RandomState == Dice, "the phone is ticketed already: nothing happens and no roll");
+	FSeen Speeding = OnThePhone(Car);
+	Speeding.bSpeeding = true;
+	StopFor(Road, Data, Speeding, FLoad{});
+	EXPECT_TRUE(Road.Travelers[Driver].Stops == 2, "speeding is a new reason");
+	EXPECT_TRUE(!MeetPatrol(Road, Data, Driver, Speeding), "both are ticketed now");
+	FEvents Events;
+	AdvanceTo(Road, Data, Road.Minute + Data.Rules.StopAgainHours * MinutesPerHour, Events);
+	EXPECT_TRUE(MeetPatrol(Road, Data, Driver, OnThePhone(Car)), "and the hours forget it");
+}
+
+SIM_TEST("real seconds on a run: the way, parking at each end and each door, a tenth less with Drive_Smooth")
+{
+	const FData Data = Stage3();
+	const int Car = RoadLoad().VehicleRow("Sedan_Dealer");
+	const int Bike = RoadLoad().VehicleRow("Bike");
+	const float Trunk = Data.Places[static_cast<int>(EPlace::Trunk)].HandOverSeconds;
+	EXPECT_NEAR(RunSeconds(Data, -1, 280.f, 2, 0, EPlace::Bag), 280.f / Data.WalkSpeedMps, 0.001, "nothing to park on foot");
+	EXPECT_NEAR(RunSeconds(Data, Car, 800.f, 2, 1, EPlace::Trunk), 800.f / Data.Vehicles[Car].SpeedMps + 2.f * 12.f + Trunk + 20.f, 0.001, "a car parks twice and talks once");
+	EXPECT_NEAR(RunSeconds(Data, Bike, 0.f, 1, 0, EPlace::Bag), 4.f, 0.001, "a bike is quicker to leave");
+	EXPECT_NEAR(RunSeconds(Data, Car, 800.f, 2, 1, EPlace::Trunk, 0.1f), 0.9f * RunSeconds(Data, Car, 800.f, 2, 1, EPlace::Trunk), 0.001, "smooth driving");
 }
 
 SIM_TEST("while an officer has you, you and the car stay where you are: no driving off, no selling it, no handing over a bag, and no run that starts over")
@@ -670,12 +726,12 @@ SIM_TEST("know why you were stopped: the right answer calms the officer and may 
 		FStopEnd End;
 		Data.Rules.SuspicionStart = 50.f;
 		EXPECT_TRUE(MeetPatrol(Road, Data, Driver, Busy) && OfficerArrives(Road, Data, Driver, FLoad{}, false, End) == EResult::Done, "stopped");
-		EXPECT_TRUE(Answer(Road, Data, Driver, Row(Words.Why), Words.Named, 0, FLoad{}, End) == EResult::Done, "answered");
+		EXPECT_TRUE(Answer(Road, Data, Driver, Row(Words.Why), Words.Named, 0, End) == EResult::Done, "answered");
 		OutSuspicion = Road.Travelers[Driver].Stop.Suspicion;
-		EXPECT_TRUE(Answer(Road, Data, Driver, Row(Words.Where), EReason::Count, 0, FLoad{}, End) == EResult::Done, "answered again");
+		EXPECT_TRUE(Answer(Road, Data, Driver, Row(Words.Where), EReason::Count, 0, End) == EResult::Done, "answered again");
 		if (!End.bOver)
 		{
-			EXPECT_TRUE(Answer(Road, Data, Driver, Row(Words.Look), EReason::Count, 0, FLoad{}, End) == EResult::Done, "and again");
+			EXPECT_TRUE(Answer(Road, Data, Driver, Row(Words.Look), EReason::Count, 0, End) == EResult::Done, "and again");
 		}
 		EXPECT_TRUE(End.bOver && End.Reason == EReason::PhoneAtWheel, "it was the phone");
 		return End;
@@ -716,24 +772,24 @@ SIM_TEST("the calm answer needs Driving, and answers that don't belong are refus
 	int Car = 0;
 	FRoad Road = RoadWith(Data, "Sedan_Dealer", Car);
 	FStopEnd End;
-	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NoIdea"), EReason::Count, 0, FLoad{}, End) == EResult::NotNow, "nobody asked");
+	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NoIdea"), EReason::Count, 0, End) == EResult::NotNow, "nobody asked");
 	EXPECT_TRUE(OfficerArrives(Road, Data, Driver, FLoad{}, false, End) == EResult::NotNow, "nobody pulled them over");
 	EXPECT_TRUE(MeetPatrol(Road, Data, Driver, OnThePhone(Car)), "stopped");
-	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NoIdea"), EReason::Count, 0, FLoad{}, End) == EResult::NotNow, "the officer is still walking up");
+	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NoIdea"), EReason::Count, 0, End) == EResult::NotNow, "the officer is still walking up");
 	EXPECT_TRUE(OfficerArrives(Road, Data, Driver, FLoad{}, false, End) == EResult::Done && !End.bOver, "now they're here");
 	EXPECT_TRUE(OfficerArrives(Road, Data, Driver, FLoad{}, false, End) == EResult::NotNow, "once");
 	const std::string Before = Describe(Road);
-	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Where_Home"), EReason::Count, 9, FLoad{}, End) == EResult::NoSuchAnswer, "that wasn't the question");
-	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NameIt"), EReason::Count, 9, FLoad{}, End) == EResult::NoSuchAnswer, "naming nothing isn't naming it");
-	EXPECT_TRUE(Answer(Road, Data, Driver, -1, EReason::Count, 9, FLoad{}, End) == EResult::NoSuchAnswer
-		&& Answer(Road, Data, Driver, MaxAnswers, EReason::Count, 9, FLoad{}, End) == EResult::NoSuchAnswer, "no such row");
+	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Where_Home"), EReason::Count, 9, End) == EResult::NoSuchAnswer, "that wasn't the question");
+	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NameIt"), EReason::Count, 9, End) == EResult::NoSuchAnswer, "naming nothing isn't naming it");
+	EXPECT_TRUE(Answer(Road, Data, Driver, -1, EReason::Count, 9, End) == EResult::NoSuchAnswer
+		&& Answer(Road, Data, Driver, MaxAnswers, EReason::Count, 9, End) == EResult::NoSuchAnswer, "no such row");
 	EXPECT_TRUE(Describe(Road) == Before && !End.bOver, "and none of it counted");
-	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NoIdea"), EReason::Count, 0, FLoad{}, End) == EResult::Done, "a real answer does");
-	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Where_Calm"), EReason::Count, 3, FLoad{}, End) == EResult::NoSuchAnswer, "Driving 3 isn't calm enough");
+	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Why_NoIdea"), EReason::Count, 0, End) == EResult::Done, "a real answer does");
+	EXPECT_TRUE(Answer(Road, Data, Driver, Row("Where_Calm"), EReason::Count, 3, End) == EResult::NoSuchAnswer, "Driving 3 isn't calm enough");
 	const float Tense = Road.Travelers[Driver].Stop.Suspicion;
 	FRoad Practiced = Road;
 	Practiced.Travelers[Driver].Stop.Suspicion = 50.f;
-	EXPECT_TRUE(Tense < 50.f && Answer(Practiced, Data, Driver, Row("Where_Calm"), EReason::Count, 4, FLoad{}, End) == EResult::Done, "Driving 4 is");
+	EXPECT_TRUE(Tense < 50.f && Answer(Practiced, Data, Driver, Row("Where_Calm"), EReason::Count, 4, End) == EResult::Done, "Driving 4 is");
 }
 
 SIM_TEST("how suspicious the officer is, in percent, is how often they ask to look; night, a known name and fumbling about all add to it")
@@ -774,8 +830,8 @@ SIM_TEST("how suspicious the officer is, in percent, is how often they ask to lo
 			Seen.bSuspect = Case.bSuspect;
 			FStopEnd End;
 			EXPECT_TRUE(MeetPatrol(Road, Data, Driver, Seen) && OfficerArrives(Road, Data, Driver, FLoad{}, Case.bFumbled, End) == EResult::Done
-				&& Answer(Road, Data, Driver, Row(Case.Why), EReason::Count, 0, FLoad{}, End) == EResult::Done
-				&& Answer(Road, Data, Driver, Row("Where_Home"), EReason::Count, 0, FLoad{}, End) == EResult::Done, "the first two questions");
+				&& Answer(Road, Data, Driver, Row(Case.Why), EReason::Count, 0, End) == EResult::Done
+				&& Answer(Road, Data, Driver, Row("Where_Home"), EReason::Count, 0, End) == EResult::Done, "the first two questions");
 			Asked += Road.Travelers[Driver].Stop.Step == EStep::Look ? 1 : 0;
 			EXPECT_TRUE(End.bOver == (Road.Travelers[Driver].Stop.Step == EStep::None), "either they ask or it's over");
 		}
@@ -1584,7 +1640,7 @@ SIM_TEST("nonsense in, nothing broken: time backwards, players and cars that are
 		EXPECT_TRUE(!MeetPatrol(Road, Data, Player, OnThePhone(Car)) && ReasonsNow(Road, Data, Player, OnThePhone(Car)) == 0, "nobody there to stop");
 		EXPECT_TRUE(LeaveHome(Road, Data, Player) == EResult::NotNow && ComeHome(Road, Data, Player, false).Result == EResult::NotNow, "nobody to leave home");
 		EXPECT_TRUE(OfficerArrives(Road, Data, Player, FLoad{}, false, End) == EResult::NotNow
-			&& Answer(Road, Data, Player, 0, EReason::Count, 0, FLoad{}, End) == EResult::NotNow, "nobody to ask");
+			&& Answer(Road, Data, Player, 0, EReason::Count, 0, End) == EResult::NotNow, "nobody to ask");
 	}
 	for (const int Vehicle : { 0, -3, 99 })
 	{
@@ -1852,7 +1908,6 @@ namespace
 	}
 
 	constexpr double DoorMeters = 40.0;    // from the street to somebody's door
-	constexpr double TalkSeconds = 20.0;   // real seconds of talk and money at each door
 
 	double Distance(const FBlock& From, const FBlock& To)
 	{
@@ -1969,9 +2024,9 @@ namespace
 		const int Vehicle = Ride != nullptr ? Buy(Road, Data, Ride) : 0;
 		const bool bCar = Ride != nullptr && std::string(Ride) != "Bike";
 		const float Speed = Ride != nullptr ? Data.Vehicles[RoadLoad().VehicleRow(Ride)].SpeedMps : Data.WalkSpeedMps;
-		const double Parking = Ride == nullptr ? 0.0 : (bCar ? 12.0 : 4.0);
+		const int RideRow = Ride != nullptr ? RoadLoad().VehicleRow(Ride) : -1;
 		const EPlace Place = bCar ? Habits.Place : EPlace::Bag;
-		const double AtDoor = static_cast<double>(Data.Places[static_cast<int>(Place)].HandOverSeconds) + TalkSeconds;
+		const double AtDoor = static_cast<double>(RunSeconds(Data, RideRow, 0.f, 0, 1, Place));
 		FEvents Events;
 		int NextOrder = 1;
 		bool bSuspected = false;
@@ -2024,7 +2079,7 @@ namespace
 					const FBlock& To = Town.Blocks[static_cast<size_t>(Here)];
 					const double Meters = Distance(From, To);
 					Drive(Road, Data, Driver, Vehicle, static_cast<float>(Meters), Events);
-					Pass(Meters / static_cast<double>(Speed) + Parking);
+					Pass(static_cast<double>(RunSeconds(Data, RideRow, static_cast<float>(Meters), 1, 0, Place)));
 					const float Looks = PatrolsMet(Data, (From.Patrols + To.Patrols) / 2.f, static_cast<float>(Meters), Speed);
 					FSeen Seen = Passing(Vehicle);
 					Seen.bLightsOn = !Dice.Roll(Habits.LightsOff);

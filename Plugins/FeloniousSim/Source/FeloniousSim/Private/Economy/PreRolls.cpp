@@ -138,6 +138,7 @@ namespace PreRollSim
 		Event.VisitMinute = Order->VisitMinute;
 		Event.Amount = Paid;
 		Event.Count = Sold;
+		Event.bAway = Order->bBringIt;
 		OutEvents.push_back(Event);
 		Regulars::OnProductSold(Economy, Setup, Order->Customer, Pile.Safety);
 		return Sold;

@@ -880,6 +880,7 @@ TABLES = {
         "LateMinutes": ("int", 0, 1440),
         "TagWarnDays": ("int", 0, 60),
         "TagRenewDays": ("int", 1, 3650),
+        "TalkSeconds": ("num", 0, 600),
         "Notes": MAY_BE_BLANK,
     },
     "Road/DT_Vehicles.csv": {
@@ -891,6 +892,7 @@ TABLES = {
         "TagDays": ("int", 0, 3650),
         "bInYourName": ("bool",),
         "WearTimes": ("num", 0, 100),
+        "ParkSeconds": ("num", 0, 600),
         "Blurb": ("text",),
         "Notes": MAY_BE_BLANK,
     },
