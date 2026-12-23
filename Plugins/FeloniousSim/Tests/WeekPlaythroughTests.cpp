@@ -1405,7 +1405,7 @@ namespace
 				{
 					if (Style.Jarring != EJarring::Never)
 					{
-						PlantSim::MoveToJar(Tray.Batch);
+						PlantSim::MoveToJar(Tray.Batch, *W.PlantRules);
 						SaveTray(Index);
 						Work += 5;
 					}

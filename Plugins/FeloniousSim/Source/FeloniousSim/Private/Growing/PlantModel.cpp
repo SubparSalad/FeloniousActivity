@@ -370,6 +370,59 @@ namespace PlantSim
 			return Larger(Rules.MinMoisture, Rules.DryMoisture - (Progress - 1.f) * (Rules.DryMoisture - Rules.MinMoisture));
 		}
 
+		// Days on the line at speed 1 for this batch's buds, and for this batch as it dried.
+		float LineDryDays(const FBatch& Batch, const FRules& Rules)
+		{
+			return Rules.IdealDryDays * AtLeast(Batch.Thickness, 0.1f);
+		}
+
+		// How gentle a dry that took this many days was, 0 to 1. Fat buds are allowed longer.
+		float GentleDry(const FBatch& Batch, const FRules& Rules, float DaysToDry)
+		{
+			return Ramp(DaysToDry, 0.f, Rules.HarshDryDays * AtLeast(Batch.Thickness, 0.1f));
+		}
+
+		// How far a batch's drying has got, and the hours it would have taken. What a jar has aired
+		// out of the buds beyond that counts as time on the line.
+		void DrySoFar(const FBatch& Batch, const FRules& Rules, float& OutProgress, float& OutHours)
+		{
+			OutProgress = AtLeast(Batch.DryProgress, 0.f);
+			OutHours = Batch.DryingHours;
+			const float Span = Rules.WetMoisture - Rules.DryMoisture;
+			const float Aired = Span > 0.f ? Clamp01((Rules.WetMoisture - Batch.Moisture) / Span) : 0.f;
+			if (Aired > OutProgress)
+			{
+				OutHours += (Aired - OutProgress) * LineDryDays(Batch, Rules) * static_cast<float>(HoursPerDay);
+				OutProgress = Aired;
+			}
+		}
+
+		// Where there is a rail quicker than the line, jarring or selling before the buds are dry
+		// mustn't dodge what the rush costs: a batch that isn't judged yet is taken as if the whole
+		// dry went at its pace so far.
+		float GentleSoFar(const FBatch& Batch, const FRules& Rules)
+		{
+			if (Batch.DaysToDry >= 0.f || !(Rules.RailDryingSpeed > 1.f))
+			{
+				return 1.f;
+			}
+			float Progress = 0.f;
+			float Hours = 0.f;
+			DrySoFar(Batch, Rules, Progress, Hours);
+			if (!(Progress > 0.f) || !(Hours > 0.f))
+			{
+				return 1.f;
+			}
+			return GentleDry(Batch, Rules, Hours / static_cast<float>(HoursPerDay) / Progress);
+		}
+
+		// The share of a batch's smell that is left, counting what a rush so far will cost it.
+		float AromaShare(const FBatch& Batch, const FRules& Rules)
+		{
+			const float Gentle = GentleSoFar(Batch, Rules);
+			return Clamp01(Batch.AromaKeep) * (Gentle < 1.f ? Mix(Rules.FastDryAromaKeep, 1.f, Gentle) : 1.f);
+		}
+
 		float SmoothnessFromDrying(const FBatch& Batch, const FRules& Rules)
 		{
 			if (Batch.DrySmoothnessScore >= 0.f)
@@ -378,7 +431,7 @@ namespace PlantSim
 			}
 			// Never went through drying but already dry enough to sell: rules where the
 			// harvest comes off dry (demo version one) count it as a good dry.
-			return Batch.Moisture <= Rules.SellableMaxMoisture ? Rules.DrySmoothness : 0.f;
+			return Batch.Moisture <= Rules.SellableMaxMoisture ? Rules.DrySmoothness * GentleSoFar(Batch, Rules) : 0.f;
 		}
 	}
 
@@ -745,6 +798,52 @@ namespace PlantSim
 				Batch.WorstTroubleStress = Plant.TroubleStress[Trouble];
 			}
 		}
+		// A heavier harvest off the same pot has fatter buds, which dry slower.
+		if (Rules.UsualHarvestGrams > 0.f)
+		{
+			Batch.Thickness = Smaller(1.f + Rules.FatBudDrying * (AtLeast(Batch.DryGrams, 0.f) / Rules.UsualHarvestGrams - 1.f), 100.f);
+		}
+		OutBatch = Batch;
+		return true;
+	}
+
+	bool HangBatch(FBatch& Batch, const FRules&, bool bOnRail, float TouchingShare)
+	{
+		if (Batch.Stage != EBatchStage::Drying || !IsReal(TouchingShare))
+		{
+			return false;
+		}
+		Batch.bOnRail = bOnRail;
+		Batch.Touching = Clamp01(TouchingShare);
+		return true;
+	}
+
+	EStemSign StemSign(const FBatch& Batch, const FRules& Rules)
+	{
+		if (Batch.DryProgress < 1.f)
+		{
+			return EStemSign::Bends;
+		}
+		const float LineDays = LineDryDays(Batch, Rules);
+		const float PastDays = LineDays * (Batch.DryProgress - 1.f);
+		return PastDays <= Rules.SnapDays ? EStemSign::Snaps : EStemSign::Crumbles;
+	}
+
+	bool GiftBranch(const FStrain& Strain, const FRules& Rules, float GramsOnceDry, float Quality, FBatch& OutBatch)
+	{
+		if (!IsReal(GramsOnceDry) || !IsReal(Quality) || !(GramsOnceDry > 0.f) || !(Quality > 0.f))
+		{
+			return false;
+		}
+		const float Grown = Clamp01(Quality);
+		FBatch Batch;
+		Batch.DryGrams = GramsOnceDry * (1.f - Rules.DryMoisture);
+		Batch.Moisture = Rules.WetMoisture;
+		Batch.PotencyPercent = Strain.PotencyPercent * Grown;
+		Batch.Care = Grown;
+		Batch.AromaPotential = Strain.AromaPotential;
+		Batch.Consistency = Strain.Stability;
+		Batch.TrimQuality = Grown;
 		OutBatch = Batch;
 		return true;
 	}
@@ -769,14 +868,21 @@ namespace PlantSim
 				Batch.DryingHours += Hours;
 				if (Rules.IdealDryDays > 0.f)
 				{
-					Batch.DryProgress += Speed * Hours / (Rules.IdealDryDays * Day);
+					const float Spot = Batch.bOnRail ? AtLeast(Rules.RailDryingSpeed, 0.f) : 1.f;
+					Batch.DryProgress += Speed * Spot * Hours / (LineDryDays(Batch, Rules) * Day);
+				}
+				// Branches that touch hold the damp between them.
+				if (Batch.DryProgress < 1.f)
+				{
+					Batch.MoldDays += Clamp01(Batch.Touching) * Rules.TouchingMoldPerDay * Hours / Day;
 				}
 
 				if (Batch.DryProgress >= 1.f && Batch.DaysToDry < 0.f)
 				{
-					// The first moment it is dry decides how harsh the dry was.
+					// The first moment it is dry decides how harsh the dry was: the fewer days it
+					// took, the more smoothness and smell it cost.
 					Batch.DaysToDry = Batch.DryingHours / Day;
-					const float Gentle = Ramp(Batch.DaysToDry, 0.f, Rules.HarshDryDays);
+					const float Gentle = GentleDry(Batch, Rules, Batch.DaysToDry);
 					Batch.AromaKeep *= Mix(Rules.FastDryAromaKeep, 1.f, Gentle);
 					Batch.DrySmoothnessScore = Rules.DrySmoothness * Gentle;
 				}
@@ -785,7 +891,8 @@ namespace PlantSim
 					Batch.AromaKeep -= Rules.OverDryAromaLossPerDay * Hours / Day;
 				}
 
-				if (Batch.DryProgress < 1.f && Batch.DryingHours > Rules.MoldDryDays * Day)
+				// Fat buds are allowed their longer time before slow turns to mold.
+				if (Batch.DryProgress < 1.f && Batch.DryingHours > Rules.MoldDryDays * AtLeast(Batch.Thickness, 1.f) * Day)
 				{
 					Batch.MoldDays += Hours / Day;
 				}
@@ -793,11 +900,34 @@ namespace PlantSim
 			}
 			else
 			{
-				Batch.CureHours += Hours;
 				const float Activity = JarWaterActivity(Batch, Rules);
-				if (Activity > Rules.JarMoldActivity)
+				// The damp inside keeps coming out to the surface, lid on or off.
+				const float Rising = Batch.SweatInside * Clamp01(Rules.SweatRisePerDay * Hours / Day);
+				Batch.SweatInside -= Rising;
+				Batch.Sweat += Rising;
+				if (Batch.bLidOff)
 				{
-					Batch.MoldDays += Hours / Day;
+					Batch.Sweat *= 1.f - Clamp01(Rules.SweatAirPerDay * Hours / Day);
+					Batch.AromaKeep -= Rules.LidOffAromaLossPerDay * Hours / Day;
+					// And the buds go on drying, at JarDryingPace of the line, as far as dry.
+					const float LineHours = LineDryDays(Batch, Rules) * Day;
+					if (Batch.Moisture > Rules.DryMoisture && LineHours > 0.f)
+					{
+						const float Lost = Rules.JarDryingPace * (Rules.WetMoisture - Rules.DryMoisture) * Hours / LineHours;
+						Batch.Moisture = Larger(Rules.DryMoisture, Batch.Moisture - Lost);
+					}
+				}
+				else
+				{
+					Batch.CureHours += Hours;
+					if (Activity > Rules.JarMoldActivity)
+					{
+						Batch.MoldDays += Rules.DampJarMoldPace * Hours / Day;
+					}
+					if (Batch.Sweat >= 1.f)
+					{
+						Batch.AromaKeep -= Rules.SweatAromaLossPerDay * Batch.SweatInside * Hours / Day;
+					}
 				}
 				if (Activity < Rules.JarDryActivity)
 				{
@@ -808,20 +938,87 @@ namespace PlantSim
 		}
 	}
 
-	void MoveToJar(FBatch& Batch)
+	void MoveToJar(FBatch& Batch, const FRules& Rules)
 	{
+		if (Batch.Stage != EBatchStage::Drying)
+		{
+			return;
+		}
 		Batch.Stage = EBatchStage::Curing;
+		// The wetter it goes in, the more there is to sweat out.
+		const float Wetness = Rules.DryMoisture > 0.f ? Clamp01(Batch.Moisture) / Rules.DryMoisture : 1.f;
+		Batch.SweatInside = Smaller(Rules.SweatAtSnap * Wetness, 100.f);
+		Batch.Sweat = 0.f;
+		Batch.bLidOff = false;
+		Batch.bAired = false;
+	}
+
+	bool BackToLine(FBatch& Batch, const FRules& Rules)
+	{
+		if (Batch.Stage != EBatchStage::Curing)
+		{
+			return false;
+		}
+		// What the jar's airing already dried counts as time on the line. Buds aired below dry
+		// stay that dry: past 1 the line gives the same moisture back.
+		DrySoFar(Batch, Rules, Batch.DryProgress, Batch.DryingHours);
+		const float Below = Rules.DryMoisture - Rules.MinMoisture;
+		if (Batch.Moisture < Rules.DryMoisture && Below > 0.f)
+		{
+			Batch.DryProgress = Larger(Batch.DryProgress, 1.f + Clamp01((Rules.DryMoisture - Batch.Moisture) / Below));
+		}
+		Batch.Stage = EBatchStage::Drying;
+		Batch.bOnRail = false;
+		Batch.Touching = 0.f;
+		Batch.CureHours = 0.f;
+		Batch.Sweat = 0.f;
+		Batch.SweatInside = 0.f;
+		Batch.bLidOff = false;
+		Batch.bAired = false;
+		return true;
+	}
+
+	bool SetLid(FBatch& Batch, const FRules& Rules, bool bOff)
+	{
+		if (Batch.Stage != EBatchStage::Curing)
+		{
+			return false;
+		}
+		if (bOff && !Batch.bLidOff)
+		{
+			Burp(Batch, Rules);
+		}
+		Batch.bLidOff = bOff;
+		return true;
+	}
+
+	EJarSign JarSign(const FBatch& Batch, const FRules& Rules)
+	{
+		if (Batch.Stage != EBatchStage::Curing)
+		{
+			return EJarSign::Crisp;
+		}
+		if (JarWaterActivity(Batch, Rules) > Rules.JarMoldActivity)
+		{
+			return EJarSign::Fog;
+		}
+		return Batch.Sweat >= 1.f ? EJarSign::Soft : EJarSign::Crisp;
 	}
 
 	void Burp(FBatch& Batch, const FRules& Rules)
 	{
-		if (Batch.Stage == EBatchStage::Curing && Batch.Moisture > Rules.RoomMoisture)
+		if (Batch.Stage != EBatchStage::Curing || Batch.bLidOff)
+		{
+			return;
+		}
+		Batch.bAired = true;
+		if (Batch.Moisture > Rules.RoomMoisture)
 		{
 			const float Aired = Batch.Moisture - Clamp01(Rules.BurpExchange) * (Batch.Moisture - Rules.RoomMoisture);
 			// Water needs time to leave a bud. However often the lid comes off, the buds stay at least as
-			// damp as they'd be if they had hung on the line for as long as they've been in the jar.
-			const float DryHours = Rules.IdealDryDays * static_cast<float>(HoursPerDay);
-			const float OnTheLine = Batch.DryProgress + (DryHours > 0.f ? Batch.CureHours / DryHours : 0.f);
+			// damp as they'd be if they had hung on the line for JarDryingPace of the time they've been in the jar.
+			const float DryHours = LineDryDays(Batch, Rules) * static_cast<float>(HoursPerDay);
+			const float OnTheLine = Batch.DryProgress + (DryHours > 0.f ? Rules.JarDryingPace * Batch.CureHours / DryHours : 0.f);
 			Batch.Moisture = Smaller(Batch.Moisture, Larger(Aired, MoistureForProgress(OnTheLine, Rules)));
 		}
 	}
@@ -879,7 +1076,7 @@ namespace PlantSim
 		Quality.Potency = 100.f * Clamp01(Batch.PotencyPercent * Rules.PotencyScorePerPercent / 100.f);
 		Quality.Aroma = 100.f * Clamp01(Batch.AromaPotential / 100.f
 			* Mix(1.f - Rules.AromaCareWeight, 1.f, Batch.Care)
-			* Clamp01(Batch.AromaKeep));
+			* AromaShare(Batch, Rules));
 		Quality.Look = 100.f * Clamp01(Mix(Batch.Care, Batch.TrimQuality, Rules.LookTrimWeight));
 
 		float Smoothness = SmoothnessFromDrying(Batch, Rules);
@@ -1001,6 +1198,6 @@ namespace PlantSim
 		{
 			return 0.f;
 		}
-		return Rules.SmellAtRipe * Clamp01(Batch.AromaPotential / 100.f) * Clamp01(Batch.AromaKeep);
+		return Rules.SmellAtRipe * Clamp01(Batch.AromaPotential / 100.f) * AromaShare(Batch, Rules);
 	}
 }

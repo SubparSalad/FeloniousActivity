@@ -396,6 +396,54 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
 	float MoldSafetyLossPerDay = 0.f;
 
+	/** How fast the rail by the lamp dries, the line being 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float RailDryingSpeed = 1.f;
+
+	/** Bud dry matter of a usual harvest: its buds take IdealDryDays on the line. 0 for no difference. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float UsualHarvestGrams = 0.f;
+
+	/** How much longer a fatter harvest takes to dry: 0.5 is half as much longer as it is bigger. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float FatBudDrying = 0.f;
+
+	/** Days of mold per day that branches touch while still damp. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float TouchingMoldPerDay = 0.f;
+
+	/** Days past dry that a bent stem still snaps, before the buds crumble. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float SnapDays = 0.f;
+
+	/** The fastest a jar with its lid lifted dries, the line being 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float JarDryingPace = 1.f;
+
+	/** Days of mold per day in a jar that is too damp. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float DampJarMoldPace = 1.f;
+
+	/** Damp still inside buds jarred at the snap, in times they can turn soft. 0 for no sweat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float SweatAtSnap = 0.f;
+
+	/** Share of the damp inside that reaches the surface per day. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float SweatRisePerDay = 0.f;
+
+	/** Share of the surface damp that leaves per day with the lid off. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float SweatAirPerDay = 0.f;
+
+	/** Aroma share lost per day under a closed lid while soft, for each softening still inside. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float SweatAromaLossPerDay = 0.f;
+
+	/** Aroma share lost per day with the lid off. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float LidOffAromaLossPerDay = 0.f;
+
 	/** Smell of a ripe plant, or of drying or jarred buds, with aroma 100. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Smell")
 	float SmellAtRipe = 0.f;

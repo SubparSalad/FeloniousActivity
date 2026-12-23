@@ -27,7 +27,7 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | Test | What it does | What it catches |
 | --- | --- | --- |
 | **Data: Imported tables match their CSV files** | Compares every table in `Content/FeloniousActivity` whose name starts with `DT_` with the CSV of the same name | You changed a number in the CSV and forgot to **Reimport**, or a table was imported under another name |
-| **Pot: Grows for 100 in-game days** | Puts a pot of Short Notice in an empty test world and looks after it, hour by hour, for 100 days. (`Tools/test-sim.sh` does it for every strain) | The Plant Growth component losing hours, water or the lamp on the way to the rules |
+| **Pot: Grows for 100 in-game days** | Puts a pot of Northern Lights Auto in an empty test world and looks after it, hour by hour, for 100 days. (`Tools/test-sim.sh` does it for every strain) | The Plant Growth component losing hours, water or the lamp on the way to the rules |
 | **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray, then tries to cut a second one into the same tray | Product that disappears, is made twice, or is written over |
 | **Save: The lamp hangs where it was left** | Raises the lamp, closes, opens it again (once with the pot starting first, once with the lamp), and compares the plant with one whose lamp was raised once and then left alone | A lamp that drops back to its day-1 height on every load and burns a tall plant |
 | **Save: The pot and the tray come back** | Grows half a plant, closes, opens it again (once with the lamp starting before the pot), ripens and harvests it, closes and opens once more | Anything that isn't saved, or comes back different |
@@ -192,7 +192,7 @@ A tick box that got unticked is the most common thing that breaks in a Blueprint
 
 This one is made with Blueprint nodes, and it checks something the ready tests can't: that **your** `DrawPlant` function really shows the right model. Do it at the end of build weeks 5 and 6. It takes about half an hour.
 
-The idea: a small level with one pot in it. The test lets a day pass at once and looks at which model the pot shows. After 24 hours, Short Notice is past its seedling and hasn't started to flower, so it has to be `SM_Plant_Vegetative`.
+The idea: a small level with one pot in it. The test lets a day pass at once and looks at which model the pot shows. After 24 hours, Northern Lights Auto is past its seedling and hasn't started to flower, so it has to be `SM_Plant_Vegetative`.
 
 ### Make the level
 

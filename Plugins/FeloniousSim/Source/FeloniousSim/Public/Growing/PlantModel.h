@@ -170,6 +170,22 @@ namespace PlantSim
 		float DryJarAromaLossPerDay = 0.f;  // aroma share lost per day in a too-dry jar
 		float MoldSafetyLossPerDay = 0.f;   // safety points lost per day of mold
 
+		// How a branch was hung, and the sweat in the jar. The numbers that switch these off are
+		// RailDryingSpeed 1, FatBudDrying 0, TouchingMoldPerDay 0, JarDryingPace 1,
+		// DampJarMoldPace 1, SweatAtSnap 0 and LidOffAromaLossPerDay 0.
+		float RailDryingSpeed = 1.f;        // how fast the rail by the lamp dries, the line being 1
+		float UsualHarvestGrams = 0.f;      // bud dry matter a usual harvest has: its buds take IdealDryDays on the line
+		float FatBudDrying = 0.f;           // how much longer a fatter harvest takes: 0.5 is half as much longer as it is bigger
+		float TouchingMoldPerDay = 0.f;     // days of mold per day that branches touch while still damp
+		float SnapDays = 0.f;               // days past dry that a bent stem still snaps, before the buds crumble
+		float JarDryingPace = 1.f;          // the fastest a jar with its lid lifted dries, the line being 1
+		float DampJarMoldPace = 1.f;        // days of mold per day in a jar that is too damp
+		float SweatAtSnap = 0.f;            // damp still inside buds jarred at the snap, in times they can turn soft
+		float SweatRisePerDay = 0.f;        // share of the damp inside that reaches the surface per day
+		float SweatAirPerDay = 0.f;         // share of the surface damp that leaves per day with the lid off
+		float SweatAromaLossPerDay = 0.f;   // aroma share lost per day under a closed lid while soft, for each softening still inside
+		float LidOffAromaLossPerDay = 0.f;  // aroma share lost per day with the lid off
+
 		// Smell, on a 0 to 10 scale, before any filter, jar or bag cuts it
 		float SmellAtRipe = 0.f;    // smell of a ripe plant, or of drying or jarred buds, with aroma 100
 		float SmellVegFactor = 0.f; // share of that smell from a seedling or vegetative plant
@@ -332,7 +348,7 @@ namespace PlantSim
 		float DrySmoothnessScore = -1.f; // set when it first got dry; negative until then
 		float AromaKeep = 1.f;     // share of aroma not yet lost
 		float MoldDays = 0.f;      // days spent in conditions where mold grows, and mold it brought from the plant
-		float CureHours = 0.f;
+		float CureHours = 0.f;     // hours in the jar with the lid on
 		float Taint = 0.f;         // 0 to 100: points of safety and smoothness lost to what was sprayed on it (GrowProblems.h)
 
 		// What the grow was like, for what a buyer says about it.
@@ -341,6 +357,33 @@ namespace PlantSim
 		float WorstTroubleStress = 0.f;            // how much stress that trouble added, so a passing one can be left unmentioned
 		float Light = -1.f;                        // the average light its buds got, 1 is all they can use. It weakens a bud long before it's a trouble. Below 0: not known
 		float AmberLoss = 0.f;                     // share of the strain's full strength the amber resin heads had taken at the cut (AmberPotencyLoss). 0 where amber costs nothing
+
+		// Where and how it hangs.
+		bool bOnRail = false;      // on the rail by the lamp (RailDryingSpeed), not on the line
+		float Touching = 0.f;      // 0 to 1: the share of its branches that touch
+		float Thickness = 1.f;     // how much longer its buds take to dry than a usual harvest's
+
+		// The sweat: damp on the surface of jarred buds, apart from their weight.
+		float Sweat = 0.f;         // on the surface; from 1 up the buds feel soft
+		float SweatInside = 0.f;   // damp still to come out from inside
+		bool bLidOff = false;
+		bool bAired = false;       // whether the lid has been lifted since the jar was filled
+	};
+
+	// What bending a stem on the line tells you.
+	enum class EStemSign : std::uint8_t
+	{
+		Bends,   // still damp inside
+		Snaps,   // dry: take it down
+		Crumbles // left too long
+	};
+
+	// What lifting a lid tells you.
+	enum class EJarSign : std::uint8_t
+	{
+		Crisp,
+		Soft, // the sweat: air it
+		Fog   // jarred too damp: it belongs back on the line
 	};
 
 	// The batch's report card.
@@ -448,11 +491,35 @@ namespace PlantSim
 	// higher is a hot, dry spot, lower is a cold, damp one. A speed that isn't a real number counts as 0.
 	void AdvanceBatchGameHour(FBatch& Batch, const FRules& Rules, float DryingSpeed);
 
-	// Moves a drying batch into a sealed jar. Jarring it too wet invites mold unless the jar is burped.
-	void MoveToJar(FBatch& Batch);
+	// Hangs a drying batch: on the line, or on the rail by the lamp, with a share of its branches
+	// touching (0 to 1). Can be done again to move it. False, and nothing changes, for a jarred
+	// batch or a share that isn't a real number.
+	bool HangBatch(FBatch& Batch, const FRules& Rules, bool bOnRail, float TouchingShare);
+
+	// What a stem of a hanging batch does when bent.
+	EStemSign StemSign(const FBatch& Batch, const FRules& Rules);
+
+	// One fresh-cut branch that somebody else grew, to hang and jar. GramsOnceDry is what it weighs
+	// at DryMoisture and Quality (0 to 1) is how well it was grown. False, and nothing changes,
+	// when either isn't a real number above 0: a preset gives no branch with 0 grams.
+	bool GiftBranch(const FStrain& Strain, const FRules& Rules, float GramsOnceDry, float Quality, FBatch& OutBatch);
+
+	// Moves a drying batch into a sealed jar. Jarring it too wet invites mold unless it goes back
+	// on the line or its lid is lifted often.
+	void MoveToJar(FBatch& Batch, const FRules& Rules);
+
+	// Takes a jar's buds out and hangs them on the line again. Curing starts over.
+	bool BackToLine(FBatch& Batch, const FRules& Rules);
+
+	// Takes a jar's lid off, or puts it back. Lifting it counts as one Burp; while it stays off
+	// the surface damp leaves, nothing cures and the smell fades. False unless it is in a jar.
+	bool SetLid(FBatch& Batch, const FRules& Rules, bool bOff);
+
+	// What the jar shows: fog, soft buds or crisp ones.
+	EJarSign JarSign(const FBatch& Batch, const FRules& Rules);
 
 	// Opens a jar for a moment to let damp air out. Opening it over and over never dries the buds
-	// faster than hanging them would have, so a jar can save a damp batch but can't skip the drying.
+	// faster than JarDryingPace times the line, so a jar can save a damp batch but can't skip the drying.
 	void Burp(FBatch& Batch, const FRules& Rules);
 
 	// How damp the air in the jar is, 0 to 1.

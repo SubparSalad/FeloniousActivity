@@ -1024,7 +1024,7 @@ namespace SessionReplay
 				{
 					Differ("the log has " + Words(Line) + ", but in the replay nobody is at the door for that order");
 				}
-				Facts.Refused += Result == EconomySim::EOfferResult::BagTooLight ? 1 : 0;
+				Facts.Refused += (Result == EconomySim::EOfferResult::BagTooLight || Result == EconomySim::EOfferResult::BagMoldy) ? 1 : 0;
 				Bag->bSold = Result == EconomySim::EOfferResult::Sold;
 				OfferedBag[OrderId] = static_cast<std::size_t>(Bag - R.Bags.begin());
 				SawYou(Number);
