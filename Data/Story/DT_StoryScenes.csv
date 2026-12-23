@@ -51,7 +51,7 @@ Tut_Ready_03,Tut_Ready,Text,Plumber,"scissors are in the drawer too. snip it, do
 Tut_Dry_01,Tut_Dry,Text,Plumber,"hang it upside down, like a bat. it takes as long as it takes",Tut_Dry_02,,,,,,,,,Grow.Plant.Harvested,Feature.Drying,4,"Only if drying ships in the first demo version. If it does, Tut_Bag should start on Product.Dried instead."
 Tut_Dry_02,Tut_Dry,Text,Plumber,rush it and it tastes like a lawn. nobody pays for lawn,,,,,,,,,,,,4,
 Plumber_Jars_01,Plumber_Jars,Text,Plumber,"when the little stems snap, it's dry. now put it in a jar and pretend you forgot about it",Plumber_Jars_02,,,,,,,,,Product.Dried,,4,Curing (idea #17): the wait that turns a fair harvest into a good one.
-Plumber_Jars_02,Plumber_Jars,Text,Plumber,"open the lid once a day. if the glass is foggy, leave it open. foggy is how it starts going bad",,Can't I sell it now?,Plumber_Jars_03,How long?,Plumber_Jars_04,,,,,,,4,
+Plumber_Jars_02,Plumber_Jars,Text,Plumber,"open the lid once a day. if the buds feel damp again, leave it open a while. damp is how it starts going bad",,Can't I sell it now?,Plumber_Jars_03,How long?,Plumber_Jars_04,,,,,,,4,
 Plumber_Jars_03,Plumber_Jars,Text,Plumber,"you can. it's worth less now and more later. that's this whole class, by the way",Plumber_Jars_05,,,,,,,,,,,4,
 Plumber_Jars_04,Plumber_Jars,Text,Plumber,till it smells like something you'd buy. then a little longer,Plumber_Jars_05,,,,,,,,,,,4,
 Plumber_Jars_05,Plumber_Jars,Text,Plumber,rule 12. anybody can grow it. the money's in the waiting,,,,,,,,,,,,4,
