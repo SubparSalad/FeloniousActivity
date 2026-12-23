@@ -134,30 +134,47 @@ bool FSaveRunStartedNowTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	SimTests::FRoom Room;
-	if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false))
 	{
-		return false;
-	}
-	USaveGameSubsystem* Save = OpenTestSave(*this, Room);
-	if (Save == nullptr)
-	{
-		return false;
-	}
-	TestTrue(TEXT("Before the run starts there is nothing to continue"), !Save->HasLoadedSave());
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false))
+		{
+			return false;
+		}
+		USaveGameSubsystem* Save = OpenTestSave(*this, Room);
+		if (Save == nullptr)
+		{
+			return false;
+		}
+		TestTrue(TEXT("Before the run starts there is nothing to continue"), !Save->HasLoadedSave());
 
-	// New run: a pot that saves, looked after for a few hours. The game hasn't closed since.
-	UPlantGrowthComponent* Pot = Room.AddPot(*this, Tables, TEXT("ShortNotice"), true);
-	if (Pot == nullptr)
-	{
-		return false;
-	}
-	SimTests::FRoom::HangLamp(*Pot);
-	SimTests::FRoom::LookAfter(*Pot, 5);
-	TestTrue(TEXT("Back on the title, the run that was just played can be continued"), Save->HasLoadedSave());
+		// New run: a pot that saves, looked after for a few hours. The game hasn't closed since.
+		UPlantGrowthComponent* Pot = Room.AddPot(*this, Tables, TEXT("ShortNotice"), true);
+		if (Pot == nullptr)
+		{
+			return false;
+		}
+		SimTests::FRoom::HangLamp(*Pot);
+		SimTests::FRoom::LookAfter(*Pot, 5);
+		TestTrue(TEXT("Back on the title, the run that was just played can be continued"), Save->HasLoadedSave());
 
-	TestTrue(TEXT("The save can be deleted for a new run"), Save->DeleteSave());
-	TestTrue(TEXT("And then there is nothing to continue again"), !Save->HasLoadedSave());
+		TestTrue(TEXT("The save can be deleted for a new run"), Save->DeleteSave());
+		TestTrue(TEXT("And then there is nothing to continue again"), !Save->HasLoadedSave());
+	}
+
+	// The game closes before the new run starts. The next launch finds the emptied save.
+	{
+		SimTests::FRoom NextLaunch;
+		if (!NextLaunch.Open(*this, Tables, TEXT("ShortNotice"), false))
+		{
+			return false;
+		}
+		USaveGameSubsystem* Save = OpenTestSave(*this, NextLaunch);
+		if (Save == nullptr)
+		{
+			return false;
+		}
+		TestTrue(TEXT("The deleted run left nothing to continue after a restart either"), !Save->HasLoadedSave());
+	}
 	return true;
 }
 
