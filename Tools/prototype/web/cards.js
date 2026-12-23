@@ -172,6 +172,7 @@ export function createSummary(game) {
     setHtml(body, `<p class="dim">${core.dayText((s.day - 1) * 1440)}</p><h1>End of the day</h1>
       ${s.moneyLine ? `<p class="lead line">${escapeHtml(core.text(s.moneyLine))}</p>` : ''}
       ${s.plantLine ? `<p class="lead line plant-line">${escapeHtml(core.text(s.plantLine))}</p>` : ''}
+      ${(s.harvests || []).map((lines) => `<div class="card"><h3>Sold out</h3>${lines.map((line) => `<p class="line">${escapeHtml(core.text(line))}</p>`).join('')}</div>`).join('')}
       <div class="card"><h3>Money</h3><dl class="rows">
         ${row('In', money(s.moneyInCents, '+'), s.moneyInCents ? 'good' : '')}${row('Out', money(s.moneyOutCents, '−'), s.moneyOutCents ? 'bad' : '')}${row('In the jar', money(s.cashCents))}</dl>
         <p class="rent-line">${rent}</p>${weekDots(s.weekday, s.rentWeekday)}</div>

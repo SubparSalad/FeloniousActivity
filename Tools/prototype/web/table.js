@@ -6,14 +6,27 @@ import { painter } from './dom.js';
 import { reasonText } from './words.js';
 
 const MOST_TRAYS = 3; // trays of buds that fit behind the scale
+const JAR = [336, 402]; // where the stash jar stands
 
-// Bags that look the same share a pile. You can't tell a light one by looking.
+// The trays you can see, and where each stands. Older ones are further back, so the
+// harvest you just cut is in front.
+function trayPlaces(trays) {
+  const cut = trays.filter((t) => t.kind !== 'stash').slice(-MOST_TRAYS);
+  return cut.map((tray, i) => {
+    const back = cut.length - 1 - i;
+    return { tray, x: 276 - back * 46, y: 412 - back * 12 };
+  });
+}
+const onTable = (ui) => ui.view.trays.filter((t) => t.where === 'table' && !(t.kind === 'stash' && ui.page.held === 'stash'));
+
+// Bags that look the same share a pile. You can't tell a light one by looking. Two harvests
+// under one name are two piles: they aren't the same bud.
 export function bagPiles(bags) {
   const piles = [];
   for (const bag of bags) {
-    const pile = piles.find((p) => p.product === bag.product && p.size === bag.size);
+    const pile = piles.find((p) => p.product === bag.product && p.size === bag.size && p.from === bag.from && p.grade === bag.grade);
     if (pile) pile.numbers.push(bag.number);
-    else piles.push({ product: bag.product, size: bag.size, numbers: [bag.number] });
+    else piles.push({ product: bag.product, size: bag.size, from: bag.from, grade: bag.grade, numbers: [bag.number] });
   }
   return piles;
 }
@@ -66,15 +79,11 @@ export function createTable(game) {
       paint(root, 'baggies', view.scale.baggies > 0, () => art.baggies(view.scale.baggies));
       paint(root, 'can', [page.canAt, page.held === 'can'], () => (page.canAt === 'table' && page.held !== 'can'
         ? `<g transform="translate(48 412) scale(1.15)"><g class="${page.nudge === 'FirstWatering' ? 'nudge' : ''}">${art.can()}</g></g>` : ''));
-      const trays = view.trays.filter((t) => t.where === 'table' && !(t.kind === 'stash' && page.held === 'stash'));
+      const trays = onTable(ui);
       paint(root, 'trays', trays, () => {
         const jar = trays.find((t) => t.kind === 'stash');
-        // Older trays stand further back, so the harvest you just cut is in front.
-        const cut = trays.filter((t) => t.kind !== 'stash').slice(-MOST_TRAYS);
-        return (jar ? `<g transform="translate(336 402)">${art.jar(jar.grams)}</g>` : '') + cut.map((t, i) => {
-          const back = cut.length - 1 - i;
-          return `<g transform="translate(${276 - back * 46} ${412 - back * 12}) scale(0.85)">${art.tray(t.grams, trays.indexOf(t) + 3)}</g>`;
-        }).join('');
+        return (jar ? `<g transform="translate(${JAR.join(' ')})">${art.jar(jar.grams)}</g>` : '') + trayPlaces(trays).map(({ tray, x, y }) => (
+          `<g transform="translate(${x} ${y}) scale(0.85)">${art.tray(tray.grams, trays.indexOf(tray) + 3)}</g>`)).join('');
       });
       paint(root, 'scale', [view.scale.reading, view.scale.exact], () => art.scale(view.scale.reading, view.scale.exact));
       paint(root, 'phone', [view.phone.lit, page.buzzing, ui.timeText], () => `<g transform="translate(84 492) scale(1.35)"><g class="${page.buzzing ? 'buzzing' : ''}">${art.phone(view.phone.lit, ui.timeText)}</g></g>`);
@@ -85,15 +94,24 @@ export function createTable(game) {
         const size = rules.packages.find((p) => p.row === pile.size);
         const more = Math.min(3, pile.numbers.length) - 1;
         let out = '';
-        for (let n = more; n >= 0; n -= 1) out += `<g transform="translate(${spots.x(i) + n * 4} ${528 - n * 4})">${art.bag(pile.product, size.displayName, 0.98)}</g>`;
-        if (pile.numbers.length > 1) out += `<g transform="translate(${spots.x(i) + 20} ${474 - more * 4})"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>`;
+        for (let n = more; n >= 0; n -= 1) out += `<g transform="translate(${spots.x(i) + n * 4} ${528 - n * 4})">${art.bag(pile.product, size.displayName, 0.98, n ? '' : pile.grade)}</g>`;
+        if (pile.numbers.length > 1) out += `<g transform="translate(${spots.x(i) + 20} ${(pile.grade ? 490 : 474) - more * 4})"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>`;
         return out;
       }).join(''));
     },
 
     things(ui) {
       const { view, page } = ui;
+      // Buds with a story can be looked at closely. They go first, so that where one's tap
+      // area meets the scale's, the scale still has it. A later one wins over an earlier one,
+      // so the newest tray and the jar keep their whole fingertip.
+      const trays = onTable(ui);
+      const looks = trayPlaces(trays).filter(({ tray }) => tray.story)
+        .map(({ tray, x, y }) => ({ tray, name: 'Tray of buds', box: [x - 23, y - 40, 46, 38] }));
+      const jar = trays.find((t) => t.kind === 'stash' && t.story);
+      if (jar) looks.push({ tray: jar, name: 'Stash jar', box: [JAR[0] - 19, JAR[1] - 46, 38, 46] });
       const list = [
+        ...looks.map(({ tray, name, box }, i) => ({ id: `look-${tray.key}`, name, hintKey: 'look', shared: i > 0, box, chipAt: [292, 352], dotAt: [box[0] + box[2] / 2, box[1] + 8], verb: 'Look closely', mode: 'tap', onTap: () => game.openBud(tray.key) })),
         { id: 'note', name: "Pruitt's note", box: [10, 152, 62, 80], chipAt: [42, 150], verb: 'Read', mode: 'tap', onTap: () => game.open('note') },
         { id: 'phone', name: 'Phone', box: [40, 454, 90, 44], chipAt: [84, 450], verb: 'Pick up', mode: 'tap', onTap: () => game.open('phone') },
         { id: 'scale', name: 'Scale', box: [172, 414, 102, 52], chipAt: [232, 408], verb: 'Weigh and bag', reason: reasonText(view.can.weigh), mode: 'tap', onTap: () => game.open('station') },
@@ -103,7 +121,7 @@ export function createTable(game) {
       const spots = pileSpots(piles.length);
       piles.forEach((pile, i) => {
         const size = ui.rules.packages.find((p) => p.row === pile.size).displayName;
-        list.push({ id: `bag-${pile.numbers[0]}`, name: `${pile.product}, ${size}`, hintKey: 'bag', shared: i > 0, packed: piles.length > 1, box: [spots.x(i) - spots.gap / 2, 474, spots.gap, 58], chipAt: [(spots.x(0) + spots.x(piles.length - 1)) / 2, 556], dotAt: [spots.x(i), 542], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp(`bag:${pile.numbers[0]}`) });
+        list.push({ id: `bag-${pile.numbers[0]}`, name: `${pile.product}, ${size}${pile.grade ? `, ${pile.grade}` : ''}`, hintKey: 'bag', shared: i > 0, packed: piles.length > 1, box: [spots.x(i) - spots.gap / 2, 474, spots.gap, 58], chipAt: [(spots.x(0) + spots.x(piles.length - 1)) / 2, 556], dotAt: [spots.x(i), 542], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp(`bag:${pile.numbers[0]}`) });
       });
       return list;
     },
