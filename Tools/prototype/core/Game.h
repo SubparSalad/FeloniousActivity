@@ -1,6 +1,6 @@
 // The prototype's game: a one-player server around the real simulation.
 //
-// The rules are all in the plugin's models (PlantSim, CraftSim, EconomySim, HallwaySim).
+// The rules are all in the plugin's models (PlantSim, CraftSim, EconomySim, HallwaySim, DaySim).
 // This class only does what the server does around them: it keeps the clock, turns a
 // player's line of text into the right model calls in the right order, turns what the
 // models say happened into texts, knocks and spoken lines, saves, and writes the same
@@ -15,6 +15,7 @@
 #include "Json.h"
 #include "World.h"
 
+#include "Day/DayModel.h"
 #include "Hallway/HallwayEconomy.h"
 #include "Playtest/SessionLog.h"
 #include "Saving/SaveSections.h"
@@ -120,17 +121,10 @@ namespace Proto
 		CraftSim::FBag Bag;
 	};
 
-	// What the summary and the nudges need to know since the last summary.
-	struct FToday
+	// What the summary and the nudges need to know since the last summary. The summary's
+	// part is the plugin's (DaySim::FDay); the nudges' part is here.
+	struct FToday : DaySim::FDay
 	{
-		int WokeDay = 1;
-		float TipBurnBefore = 0.f;
-		float LegginessBefore = 0.f;
-		bool bWokeSoaked = false; // the roots were too wet in the morning already
-		bool bWatered = false;
-		bool bPlantDied = false;
-		bool bShorted = false; // a customer said a bag was light
-		bool bRentPaid = false;
 		bool bNudgedCloset = false;
 		bool bNudgedSoil = false;
 		bool bNudgedSeed = false;
@@ -190,9 +184,7 @@ namespace Proto
 		std::vector<FMessage> Texts;    // oldest first
 		std::vector<FMessage> OnTheWay; // texts that arrive a little later
 		std::vector<FOrderCard> Cards;
-		bool bPhoneLit = false;
-		int BuzzesLeft = 0;
-		FMinute NextBuzz = 0;
+		DaySim::FPhone Phone;           // lit, and when it buzzes again
 		std::string LastContact;
 		CraftSim::FRandom Story;                   // which of a character's lines comes next
 		std::map<std::string, std::string> LastRow; // by speaker and situation, so a line doesn't repeat at once
@@ -291,8 +283,7 @@ namespace Proto
 		void UpdateDoor();
 		void Greet(int OrderId);
 		void Deliver(FMessage Message, bool bQuietly);
-		void Buzz();      // a text nobody has picked the phone up for, now or after a night or a load
-		void BuzzAgain(); // the same text, an hour later
+		void Buzz(bool bAgain); // the cue: a text nobody has picked the phone up for, or the same text an hour later
 		void Nudge(std::int64_t Ms);
 		void PlayNudge(const char* Step);
 		void WritePlantLine();                 // at bedtime
@@ -303,11 +294,14 @@ namespace Proto
 		FSpoken Fill(const std::string& Row, const std::string& Text, const FMention& Mention) const;
 		// Says a character's next line for a situation, wherever its row says it is said.
 		void Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId = 0);
-		const std::string& Product(bool bStash) const { return bStash ? W.StashName : R.ProductName; }
-		const std::string& ProductOnSale() const { return R.ProductName.empty() ? W.StashName : R.ProductName; }
+		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StashName, bStash); }
+		const std::string& ProductOnSale() const { return DaySim::NameOnSale(R.ProductName, W.StashName); }
 
 		// ---- What is true right now
 		float PlantHeight() const;
+		DaySim::FPot Pot() const;     // the pot as the summary looks at it
+		DaySim::FHours Hours() const; // when it is night, and when nobody stays up any longer
+		DaySim::FPhoneRules PhoneRules() const;
 		bool RootsSoaked() const; // wetter than the plant likes, for longer than one pour lasts
 		PlantSim::FLight LightNow() const;
 		float WaterWithPour() const; // the pot's water with the pour in progress; above 1 it runs out of the bottom

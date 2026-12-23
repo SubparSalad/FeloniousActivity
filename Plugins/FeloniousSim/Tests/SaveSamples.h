@@ -26,6 +26,7 @@
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/PreRolls.h"
+#include "Saving/DaySaveSections.h"
 #include "Growing/StrainGenetics.h"
 #include "Laundering/LaunderingModel.h"
 #include "Property/PropertyModel.h"
@@ -343,6 +344,16 @@ namespace SimTest
 		inline CashSim::FBricks Bricks()
 		{
 			return { { 10000, 1.f }, { 10000, 0.8125f }, { 10000, 0.21875f } };
+		}
+
+		// Day 4, late in the evening: the plant was watered on soaked roots, a bag was light, the rent went out,
+		// and a text has buzzed twice with nobody looking.
+		inline SaveSim::FDaySave Day()
+		{
+			SaveSim::FDaySave Save;
+			Save.Day = { 4, 0.125f, 0.25f, true, true, true, true, true };
+			Save.Phone = { true, 1, 3 * 1440 + 21 * 60 + 40 };
+			return Save;
 		}
 
 		// Two crafts' worth, some of it from buds that got a little mold.

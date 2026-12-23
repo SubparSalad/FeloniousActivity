@@ -263,7 +263,7 @@ namespace Proto
 		Extras.WriteString(EExtra::TrayInUse, R.Tray);
 		Extras.WriteString(EExtra::SizeInUse, Setup().PackageSizes[static_cast<std::size_t>(R.Size)].Name);
 		Extras.WriteBool(EExtra::DoorOpen, R.bDoorOpen);
-		Extras.WriteBool(EExtra::PhoneLit, R.bPhoneLit);
+		Extras.WriteBool(EExtra::PhoneLit, R.Phone.bLit);
 		Extras.WriteString(EExtra::LastContact, R.LastContact);
 		for (const FTray& Tray : R.Trays)
 		{
@@ -449,7 +449,7 @@ namespace Proto
 		Extras.ReadString(EExtra::SizeInUse, Size);
 		Extras.ReadBool(EExtra::DoorOpen, Loaded.bDoorOpen);
 		Extras.ReadInt32(EExtra::OfferedBag, Loaded.OfferedBag);
-		Extras.ReadBool(EExtra::PhoneLit, Loaded.bPhoneLit);
+		Extras.ReadBool(EExtra::PhoneLit, Loaded.Phone.bLit);
 		Extras.ReadString(EExtra::LastContact, Loaded.LastContact);
 		Loaded.Story.State = static_cast<std::uint32_t>(Story);
 		const auto IndexOf = [](const auto& Rows, const std::string& Name)
@@ -514,7 +514,7 @@ namespace Proto
 			Object.ReadString(2, Row);
 			Loaded.LastRow[About] = Row;
 		}
-		Loaded.Today.WokeDay = EconomySim::DayOf(Loaded.Economy.Minute);
+		static_cast<DaySim::FDay&>(Loaded.Today) = DaySim::FirstDay(Loaded.Economy.Minute); // for a save from before the day was kept
 		Extras.ReadInt32(EExtra::WokeDay, Loaded.Today.WokeDay);
 		Extras.ReadFloat(EExtra::TipBurnBefore, Loaded.Today.TipBurnBefore);
 		Extras.ReadFloat(EExtra::LegginessBefore, Loaded.Today.LegginessBefore);
@@ -537,9 +537,9 @@ namespace Proto
 		OutWhy.clear();
 		StartLog();
 		UpdateDoor();
-		if (R.bPhoneLit)
+		if (DaySim::WokeUp(R.Phone, PhoneRules(), Now()))
 		{
-			Buzz();
+			Buzz(false);
 		}
 		return true;
 	}

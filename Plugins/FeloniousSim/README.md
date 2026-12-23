@@ -28,6 +28,8 @@ The game's simulation code: the plant and its strains and genetics, saving and l
 | People at the door | `Public/Hallway/HallwayModel.h` and `Private/Hallway/HallwayModel.cpp` | Who is in the hallway and when, in plain C++: the neighbor's day, visits that aren't orders, who may knock and who waits their turn, each person's knocks, and the signs they give when they notice something. Version one uses only the knocks and the line. |
 | Customers' knocks | `Public/Hallway/HallwayEconomy.h` and `Private/Hallway/HallwayEconomy.cpp` | Turns the selling model's accepted orders into people walking down the hallway, on the selling model's own times. |
 | Hallway data rows | `Public/Hallway/HallwayDataRows.h` | The row types for `DT_HallPeople`, `DT_HallRoutines`, `DT_HallVisits` and `DT_HallReactions`, and the step that copies them into the hallway model. |
+| The day's own rules | `Public/Day/DayModel.h` and `Private/Day/DayModel.cpp` | What no other model owns, in plain C++: the jar of buds in the closet on the first morning, when a bag waits for the product's name, the phone buzzing again, bedtime and passing out, and which two lines the day's summary says. The browser prototype and the Unreal demo both call it. |
+| The day in the save | `Public/Saving/DaySaveSections.h` and `Private/Saving/DaySaveSections.cpp` | Section 3: the day's notes and the phone's light, so a game closed in the afternoon still knows about the light bag, and one closed after midnight still knows how long the player has been up. |
 | Crafting model | `Public/Crafting/CraftModel.h` and `Private/Crafting/CraftModel.cpp` | The rules of crafting in plain C++: a recipe's hands-on steps each score a number against a target window, add up to a finish from 0 to 1, can set off a hazard if overdone, and give practice toward a skill. Also version one's scale: handfuls, pinches and crumbs onto the pan, a reading rounded to the scale's step (plus its drift, once scales drift), and a sealed bag that keeps its true weight and the batch's report card. |
 | Crafting data checks | `Public/Crafting/CraftModelColumns.h` | The same kind of checks for `DT_Recipes`, `DT_RecipeSteps` and `DT_CraftRules`, and for the skill curve the crafting model reads from `Data/Progression/DT_SkillRules`. |
 | Crafting's trail | `Public/Crafting/CraftTrail.h` and `Private/Crafting/CraftTrail.cpp` | What a craft leaves behind for others to notice, in plain C++: a hazard the whole floor hears, and waste that somebody finds in the building's bin. It turns a finished craft into events and hands them to the heat model. Demo version 2; before then it adds no heat. |
@@ -238,6 +240,22 @@ The hallway model reads the four tables in `Data/Hallway/`. What each person doe
 - **Signs show heat, never add it.** A sign has a threshold that matches the rule it stands for, such as the inspector's pen and the smell that fails the inspection. `python3 Tools/check-data.py` fails if one moves without the other.
 
 The tests play it beside the selling model for sixty days each of version one and the full demo, and refuse tables that send someone to your door while they're out, or put one person in two places at once.
+
+## How a day in the room works, in short
+
+`Day/DayModel.h` holds the rules of a day that belong to no other model. The browser prototype had them first, in its own code. They moved here so the Unreal demo doesn't have to write them a second time, and so the two can't drift apart: the prototype now calls these same functions.
+
+- **The jar on the first morning.** `StartingJar` grows the starter strain the way a careful grower would, cuts it, and scales the buds to `FrontedProductGrams` from `DT_GameRules` (8 g in version one). Same strain and rules as the player's own plant, so it sells the same.
+- **The name on the label.** `WaitsForName` says when sealing a bag has to wait for the player to name their product: the first bag from their own harvest. Bags from the jar keep the jar's name. Whether a typed name is allowed is a different check.
+- **The phone buzzing again.** A text nobody looked at buzzes again every `PhoneRebuzzGameMinutes`, `PhoneRebuzzTimes` times, then gives up. It is quiet while the player sleeps and buzzes when they wake or open a save. Picking the phone up stops it.
+- **Bedtime and passing out.** `PassesOut` says when a player who is still up falls asleep where they stand: `PassOutHour` in the night after the day they woke on. `NextMorning` is when a sleep ends, and `SleepUntil` plays the night an hour at a time, stopping if the run ends on the way.
+- **The summary's two lines.** `TakePlantLine` picks the plant's line at bedtime, most urgent first: it died, the pot is empty, it's ready, burned, soggy, thirsty, stretching. `MoneyLine` picks the money's line in the morning: passed out, rent tomorrow, rent paid, a light bag, a good day, the first day, no sales. Each is a `Situation` of `DT_Barks`, and a test checks that every one has words there.
+- **In the save.** The day's notes and the phone are section 3 (`Saving/DaySaveSections.h`). A save from before that section gets `DayWhenMissing`, awake since the day its clock says, and `DayFitsClock` checks a loaded day against the clock: not after today, and not so old that the player would have passed out already. The browser prototype keeps its own save, which holds the same notes as before; it keeps only the phone's light, so it starts a fresh round of buzzes after a load (`WokeUp`).
+- **The debug room.** `LookLines` gives `fa.Look` the hour, when the player passes out, the phone, and the plant line a summary would say right now.
+
+What the tests measured with version one's tables: a careful grow hears nothing until "ready" on night 4, an unwatered plant is called thirsty on the first night and dies on the third, a lamp hung far too high or too low is called out the first night, and a pot topped up every hour is called soggy from the second.
+
+**The browser prototype plays the same as before.** Every answer to the 54,414 lines its test robot plays in seven weeks, with saves made by the old page opened on the way, is the same byte for byte.
 
 ## How naming a product works, in short
 
