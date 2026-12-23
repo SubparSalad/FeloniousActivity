@@ -725,6 +725,23 @@ coming = ["code"]
 next = "Needs Unreal built from source first"
 
 [[system]]
+name = "Sandbox run"
+about = "A kind of run with the cheats built in, marked in its save so it earns no achievements."
+stage = "4"
+version = 6
+design = ["docs/mods-cheats-and-security.md#built-in-cheats-the-sandbox-run"]
+coming = ["code"]
+next = "Builds on the debug room's commands, with the difficulty presets"
+
+[[system]]
+name = "Mods"
+about = "After launch. Players add strains, prices, customers and rule presets as plain table files."
+stage = "after"
+design = ["docs/mods-cheats-and-security.md"]
+coming = ["code"]
+next = "A proposed place on the roadmap. Waits for the Early Access launch"
+
+[[system]]
 name = "Player cops"
 about = "Update 5. The law side as a game of its own, played by people."
 stage = "after"

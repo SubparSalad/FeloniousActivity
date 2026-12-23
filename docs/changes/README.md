@@ -31,6 +31,8 @@ Then commit it together with the change. `python3 Tools/changes.py` shows everyt
 
 **Two changes in one pull request** are two files.
 
+**A bug** also gets a file in the [bug hunt](../bug-hunt/how-to.md), which keeps the day it was found and the day it was fixed.
+
 ## The line for the patch notes
 
 It's public, and it may be the only thing somebody ever reads about the game.
