@@ -23,6 +23,7 @@ Custody/CustodyPast,,Runs once for each arrest
 Custody/CaughtKeeps,,Runs once for each arrest or search
 Road/RoadModel,Road,
 Road/RoadCase,,Runs once for each traffic stop
+Road/RoadSales,,"Runs when an order is accepted, brought or called off, over the few that are open"
 Rivals/RivalModel,Rivals,
 Rivals/RivalStreet,Rivals,
 Property/PropertyModel,Places,
