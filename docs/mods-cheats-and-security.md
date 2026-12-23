@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **Fits** | Nothing in the one-room demo. The sandbox run is version 6 work, mods come after the Early Access launch, and anti-cheat is a question for Update 4. [The order](#recommended-order) |
-| **What exists** | This page. Under it: the rule that [the server decides](multiplayer.md#the-one-rule), numbers in tables, saves that find table rows by name and refuse what they can't read, and the debug room's commands ([pull request 199](https://github.com/SubparSalad/feloniousactivity/pull/199), not merged yet) |
+| **What exists** | This page. Under it: the rule that [the server decides](multiplayer.md#the-one-rule), numbers in tables, saves that find table rows by name and refuse what they can't read, and [the debug room's](guides/debug-room.md) commands |
 | **What doesn't** | Any code for mods or a sandbox run. No guest request has been written yet, so nothing checks one |
 
 Checked on 23 December 2026 against Epic's license, Valve's Workshop pages and the plugin's code. What couldn't be confirmed is [listed](#what-couldnt-be-confirmed), and nothing here is legal advice.
@@ -28,7 +28,7 @@ Checked on 23 December 2026 against Epic's license, Valve's Workshop pages and t
 | Saves keep state, never numbers, and find rows by name | [Saving](../Plugins/FeloniousSim/Saving.md#rules-for-every-section) | A changed price reaches old saves, and a row that is gone can be noticed by name |
 | A save that can't be read is never overwritten | [Saving](../Plugins/FeloniousSim/Saving.md#how-a-save-works-in-plain-words) | The rule for a run whose mods are missing is already written |
 | Difficulty is a rule of the run, one `DT_GameRules` row picked on **New run** (version 6) | [Settings](settings-and-accessibility.md#difficulty-and-pacing-rules-of-the-run-not-settings) | Sandbox is the same kind of choice, on the same screen |
-| Debug commands run on the server only and aren't in a Shipping build | Pull request 199 | Testers and players can't reach them today |
+| Debug commands run on the server only and aren't in a Shipping build | [The debug room](guides/debug-room.md) | Testers and players can't reach them today |
 | The player license doesn't mention mods, on purpose (L5) | [Legal](legal/README.md#decisions-for-you) | Still open. This page is what that decision needs |
 | Community servers in Update 4, player cops in Update 5 | [Roadmap](roadmap.md#after-launch) | The first time strangers, and then players on opposite sides, share a game |
 
@@ -162,7 +162,7 @@ Look at this again after Update 4, when the engine is built from source anyway, 
 
 **What the player does and feels.** On **New run**, next to the difficulties, there's **Sandbox**. Inside it, a panel in the pause menu grows the plant, sets the cash, skips hours and brings the next order. It's for trying a strain before spending a real week on it, for showing a friend the game in ten minutes, for taking screenshots, and for anyone who just wants to mess about. Nothing is at risk in it, and that is the point of keeping it apart: the normal run keeps its stakes.
 
-**It's the debug room with a door for players.** The commands in pull request 199 are `fa.Look`, `fa.SkipHours`, `fa.Grow`, `fa.Plant`, `fa.Cash` and `fa.NextOrder`. They are compiled out of Shipping builds (`FA_WITH_DEBUG_ROOM`), and a client that types one is refused.
+**It's the debug room with a door for players.** [Its commands](guides/debug-room.md#the-commands) are `fa.Look`, `fa.SkipHours`, `fa.Grow`, `fa.Plant`, `fa.Cash` and `fa.NextOrder`. They are compiled out of Shipping builds (`FA_WITH_DEBUG_ROOM`), and a client that types one is refused.
 
 | Part | Today | For the sandbox run |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ Look at this again after Update 4, when the engine is built from source anyway, 
 - **Sandbox is chosen when the run starts** and is saved in the run's own section, beside the rule preset it already stores. A run without the mark saves exactly as today.
 - **One way only.** A normal run can be copied into a sandbox run ("try something in a copy"), and the original stays as it was. A sandbox run never becomes a normal one.
 - **What the mark does:** no Steam achievements and no tracked stats, the word **Sandbox** on the load screen and on the day's summary, and the same word in a playtest's session log and in a bug report.
-- **Development builds mark too.** When a debug command that changes the game is used in a normal run, the run gets a second mark, "debug tools used". The debug room's guide already says such a session isn't a playtest. The mark makes the save say so by itself, and tells whoever reads a bug report why the cash looks odd.
+- **Development builds mark too.** When a debug command that changes the game is used in a normal run, the run gets a second mark, "debug tools used". [The debug room's guide](guides/debug-room.md#good-to-know) already says such a session isn't a playtest. The mark makes the save say so by itself, and tells whoever reads a bug report why the cash looks odd.
 - **Can a player edit the mark out of the save?** Yes. See [the principle](#who-could-hurt-whom).
 
 **In co-op** the host decides who may use the panel, and every use is shown to everybody ("Dana skipped 8 hours"), so a tool is never a prank that nobody can trace.

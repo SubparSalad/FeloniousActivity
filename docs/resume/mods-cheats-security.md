@@ -6,8 +6,8 @@
 **Open questions for the developer:** M1 to M4 in the page, and whether the sandbox run and mods go on the roadmap in the order given.
 
 **Next 3 actions:**
-1. When pull request 199 merges, link the page's debug room mentions to its guide.
-2. After a yes on the order, add the sandbox run and mods to the [roadmap](../roadmap.md).
+1. After a yes on the order, add the sandbox run and mods to the [roadmap](../roadmap.md).
+2. When the gaps are fixed by their threads, strike them from the page's table.
 3. First experiment when mods are built: a packaged Shipping build on Linux that reads one CSV file from disk.
 
 **Risks:** the license and Workshop facts came from stored copies of the pages. Read them again before promising players anything.
