@@ -80,8 +80,8 @@ FIELDS = {"name", "about", "stage", "version", "tests", "coming", "next", "short
 # The row of links every public page starts with. This page is in bold.
 NAV = ("[Home](../README.md) · **Project status** · [Roadmap](roadmap.md) · [Patch notes](patch-notes/README.md) · "
        "[Bug hunt](bug-hunt/README.md) · [All docs](README.md)")
-# The small coloured pictures the summary uses for a later part's state. Their words are the alt text.
-LABELS = {"tested": "docs/pictures/label-tested.svg", "planned": "docs/pictures/label-planned.svg"}
+# How the summary says where a later part stands, in plain words.
+TESTED, PLANNED = "Tested, switched off", "Only planned"
 
 CHOICES = re.compile(r"\b(decisions?|choices?|questions?|settled)\b", re.I)
 FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.S | re.M)
@@ -592,8 +592,8 @@ def write_parts(state):
              "✅ means it's in the repository, ⬜ means it's still to come, and an empty cell means the part doesn't need it.", "",
              "Words means dialogue and other writing, drawings and maps. Art means models, sounds and pictures. "
              "Months are estimates.", "",
-             f"Tap the line under a later stage to open it. There, {label('tested', 'Tested, switched off')} means written, "
-             f"tested and switched off, and {label('planned', 'Only planned')} means still to be made."]
+             f"Tap the line under a later stage to open it. There, \"{TESTED}\" means written and tested, and waiting for its "
+             f"turn. \"{PLANNED}\" means still to be made."]
     heads = " | ".join(SHORT[facet] for facet in BEFORE_UNREAL)
     dashes = " | ".join(":---:" for _ in BEFORE_UNREAL)
     for group, inside, later in by_stage(state):
@@ -612,11 +612,6 @@ def write_parts(state):
     return lines
 
 
-def label(kind, words):
-    """One of the LABELS pictures, with the words as its alt text."""
-    return f"![{words}]({from_docs(LABELS[kind])})"
-
-
 def stands(part):
     """Where a part of a later stage stands: written and switched off, or only planned, then what it waits for.
 
@@ -626,12 +621,12 @@ def stands(part):
     if part["state"]["code"] == "there":
         if not part["test_count"]:
             return "Written, switched off"
-        picture = label("tested", "Tested, switched off")
+        words = TESTED
     elif part["missing"] or part["state"]["unreal"] != "none":
-        picture = label("planned", "Only planned")
+        words = PLANNED
     else:
         return waits or "Written, nothing to build"
-    return f"{picture} {waits}" if waits else picture
+    return f"{words}. {waits}" if waits else words
 
 
 def name_link(part):
@@ -1103,8 +1098,6 @@ def main():
     for _, target in LINK.findall(today):
         if "://" not in target:
             repository.exists(target, f"{PLAN}, [today]")
-    for picture in LABELS.values():
-        repository.exists(picture, "Tools/status.py, the labels")
     for group in plan["group"]:
         if not group.get("row"):
             problem(PLAN, f"the [[group]] \"{group['stage']}\" has no row: the words for it in {FRONT}'s table.")

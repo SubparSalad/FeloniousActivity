@@ -4,6 +4,20 @@ Version one of the one-room demo, playable in a phone browser before any of it e
 
 **The rules are the real ones.** The page runs the same C++ simulation the game will run (`Plugins/FeloniousSim`), compiled for the browser, and reads the same data tables in `Data/`. The plant, the scale, the regulars, their texts, the haggling, the knocks and the rent behave here as they will in Unreal. Only the hands and the pictures are different, and one thing you can switch off: the browser game's own pace, a shorter day and an earlier first customer ([below](#phone-pace)).
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px)" srcset="../../docs/pictures/browser-game-narrow.png">
+    <img src="../../docs/pictures/browser-game.png" width="100%" alt="Four screens of the browser version: a flowering plant under a lamp in the closet, a text from Lenny with an order, buds on a scale that reads exactly 7.0 grams, and Lenny haggling through the door chain">
+  </picture>
+  <br>
+  <em>December 2026, in the first drawings. The closet has rendered pictures since.</em>
+</p>
+
+1. **Grow.** Water, light and patience. You read the plant by looking at it.
+2. **Answer.** A regular texts an order and a time. Say yes and you have to have it.
+3. **Weigh.** Bag it to the tenth of a gram. Customers notice a light bag.
+4. **Sell.** They haggle through the door chain, the cash goes in the jar, and the rent comes out on Sunday.
+
 ## Play it
 
 - **On your phone:** open the page's private link from the project. It needs no install, and your run is kept in that browser. Safari and every browser on an iPhone forget it when they close: the title page there says how to keep a copy.

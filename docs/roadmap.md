@@ -6,15 +6,15 @@ What is being made now, what comes next and what comes later, as Felonious Activ
 
 ## At a glance
 
-| Step | What it is |
-| --- | --- |
-| [Browser version](#now-the-browser-version) | ![Now](pictures/label-now.svg) The one-room demo as a phone game, on the same rules the 3D game will use. |
-| [Stage 1 in Unreal](#before-launch) | ![Later](pictures/label-later.svg) The same room in 3D, built once the browser game has gone much further. |
-| [Stage 2](#stage-2-heat-and-ai-cops) | ![Later](pictures/label-later.svg) Heat and AI cops: somebody notices what you do, up to a raid, arrest and bail. |
-| [The deputy test](#the-deputy-test-one-hour-as-a-cop) | ![Later](pictures/label-later.svg) One hour played as a sheriff's deputy, to decide about a cop career. |
-| [Stage 3](#stage-3-playable-slice) | ![Later](pictures/label-later.svg) One small neighborhood with residents, a front business, a car and co-op. |
-| [Stage 4](#stage-4-demo-then-early-access) | ![Later](pictures/label-later.svg) A Steam page, a free demo and playtests, then Early Access. |
-| [After launch](#after-launch) | ![Later](pictures/label-later.svg) Five updates, from cooked products to player cops, then more towns and products. |
+| Step | When | What it is |
+| --- | --- | --- |
+| [Browser version](#now-the-browser-version) | Now | The one-room demo as a phone game, on the same rules the 3D game will use. |
+| [Stage 1 in Unreal](#before-launch) | Later | The same room in 3D, built once the browser game has gone much further. |
+| [Stage 2](#stage-2-heat-and-ai-cops) | Later | Heat and AI cops: somebody notices what you do, up to a raid, arrest and bail. |
+| [The deputy test](#the-deputy-test-one-hour-as-a-cop) | Later | One hour played as a sheriff's deputy, to decide about a cop career. |
+| [Stage 3](#stage-3-playable-slice) | Later | One small neighborhood with residents, a front business, a car and co-op. |
+| [Stage 4](#stage-4-demo-then-early-access) | Later | A Steam page, a free demo and playtests, then Early Access. |
+| [After launch](#after-launch) | Later | Five updates, from cooked products to player cops, then more towns and products. |
 
 Month ranges are estimates, assuming about 20 to 30 hours a week. The fun check at the end of stage 1 is the first real measure of pace.
 
@@ -28,14 +28,14 @@ It runs in a phone browser on the same C++ simulation and data tables the 3D gam
 
 It is also a phone game of its own and has to play like one, so it follows this [build order](mobile-game.md#the-build-order):
 
-| Step | What you get |
-| --- | --- |
-| 1. The goal strip | ![Done](pictures/label-done.svg) A guided first minute, with the jar and the rent on screen all day. |
-| 2. Rewards | ![Done](pictures/label-done.svg) Cash, finished steps, sealed bags and new plant stages each get a moment. |
-| 3. Tomorrow, at bedtime | ![Done](pictures/label-done.svg) One night passes while you're away, and the morning shows what grew. |
-| 4. Jobs and the sticker book | ![Next](pictures/label-next.svg) Version one's achievements become a list of jobs to tick off, and old saves still open. |
-| 5. Texts while you were out | ![Later](pictures/label-later.svg) After a real day away, one regular has written, with a streak that never punishes a missed day. |
-| 6. Shorter day | ![Later](pictures/label-later.svg) An earlier first customer and a shorter day, if a playtest says so. |
+| Step | State | What you get |
+| --- | --- | --- |
+| 1. The goal strip | Done | A guided first minute, with the jar and the rent on screen all day. |
+| 2. Rewards | Done | Cash, finished steps, sealed bags and new plant stages each get a moment. |
+| 3. Tomorrow, at bedtime | Done | One night passes while you're away, and the morning shows what grew. |
+| 4. Jobs and the sticker book | Next | Version one's achievements become a list of jobs to tick off, and old saves still open. |
+| 5. Texts while you were out | Later | After a real day away, one regular has written, with a streak that never punishes a missed day. |
+| 6. Shorter day | Later | An earlier first customer and a shorter day, if a playtest says so. |
 
 Step 6 needs new numbers in the data tables: the first customer now comes about 7.5 minutes in, and the aim is a first sale within 4 minutes.
 
