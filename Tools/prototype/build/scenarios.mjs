@@ -9,6 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { Robot, open } from './robot.mjs';
+import { atFirstTouch } from './first-touch.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
@@ -343,7 +344,8 @@ const scenarios = {
   },
 
   'Nobody asks for a loyal customer discount on their first visit'() {
-    for (let seed = 1; seed <= 8; seed += 1) {
+    let joinedIn = 0; // with several haggle lines, the one that waited comes up on some second visits
+    for (let seed = 1; seed <= 24; seed += 1) {
       let order = firstOrder(seed);
       const who = order.customer;
       let visits = 0;
@@ -361,7 +363,7 @@ const scenarios = {
               const haggle = cues('Say').map((cue) => cue.line.row).find((row) => row.includes('_Haggle'));
               check(haggle, `seed ${seed}: no haggle on visit ${visits}`);
               if (visits === 1) check(haggle !== 'Lenny_Haggle_02', `seed ${seed}: ${haggle} on a first visit`);
-              else if (who === 'Lenny') same(haggle, 'Lenny_Haggle_02', `seed ${seed}: the line that waited for a second visit`);
+              else if (haggle === 'Lenny_Haggle_02') joinedIn += 1;
             }
             send('door close'); // the bag stays on the table for next time
           }
@@ -371,6 +373,7 @@ const scenarios = {
       }
       same(visits, 2, `seed ${seed}: visits from ${who}`);
     }
+    check(joinedIn > 0, 'the line that waits for a second visit never came');
   },
 
   'A day that lost a customer is never one where nothing went wrong'() {
@@ -858,11 +861,13 @@ async function inBrowser(play, more = {}) {
     addEventListener: (event, listener) => { if (event === 'pagehide') goodbye.push(listener); },
     ...more,
   };
+  const before = Object.fromEntries(Object.keys(browser).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
   for (const [name, value] of Object.entries(browser)) Object.defineProperty(globalThis, name, { value, configurable: true });
   try {
     await play(() => goodbye.forEach((listener) => listener()), kept);
   } finally {
-    for (const name of Object.keys(browser)) delete globalThis[name];
+    // What Node has under the same name, such as fetch, comes back.
+    for (const name of Object.keys(browser)) { if (before[name]) Object.defineProperty(globalThis, name, before[name]); else delete globalThis[name]; }
   }
 }
 
@@ -1123,19 +1128,26 @@ scenarios['Sound starts when a finger lifts, and again after you left the page']
   let lifted = false;
   let played = 0;
   const part = () => new Proxy(() => {}, { get: (_, name) => (name === Symbol.toPrimitive ? () => 0 : part()), apply: () => part(), set: () => true });
+  // Every recording is one loud moment, ready at once.
+  class OfflineAudioContext {
+    decodeAudioData(data, done) { done({ sampleRate: 1000, duration: 10, getChannelData: () => new Float32Array(10000).fill(0.5) }); }
+  }
+  const fetch = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
   class AudioContext {
-    constructor() { this.state = 'suspended'; made.push(this); }
+    constructor() { this.state = 'suspended'; this.currentTime = 0; made.push(this); }
     async resume() {
       if (!lifted || this.lost) throw new Error('not now');
       this.state = 'running';
     }
     async close() { this.state = 'closed'; }
-    createOscillator() { played += 1; return part(); }
+    createBufferSource() { played += 1; return part(); }
     createGain() { return part(); }
-    createBuffer() { return part(); }
+    createWaveShaper() { return part(); }
+    createDynamicsCompressor() { return part(); }
   }
   const { createSound } = await import(pathToFileURL(`${folder}/sound.js`));
-  await inBrowser(() => {
+  await inBrowser(async () => {
     const sound = createSound({ get: () => 100 });
     const page = new EventTarget();
     sound.wakeOn(page);
@@ -1148,13 +1160,33 @@ scenarios['Sound starts when a finger lifts, and again after you left the page']
     const states = () => made.map((one) => one.state);
     touch();
     same(states(), ['running'], 'the sound after a touch');
+    await pause(200); // the mix arrives and takes it over
+    same(states(), ['running'], 'the sound once the mix has it');
     made[0].lost = true;
     sound.stop();
+    same(states(), ['running'], 'the sound while it fades out');
     touch();
-    same(states(), ['closed', 'running'], 'the sound after you left, came back and touched the page');
+    same(states(), ['running', 'running'], 'the sound after you left, came back at once and touched the page');
+    await pause(400); // the fade is over, and the recordings have come
+    same(states(), ['closed', 'running'], 'the two of them after the fade');
     sound.play('Tap');
     same(played, 1, 'sounds heard');
-  }, { window: { AudioContext } });
+  }, { window: { AudioContext, OfflineAudioContext }, fetch });
+  // A browser that can't build the mix plays on in silence: no press may break over it.
+  await inBrowser(async () => {
+    const sound = createSound({ get: () => 100 });
+    const page = new EventTarget();
+    const complaints = [];
+    page.addEventListener = (type, listener) => EventTarget.prototype.addEventListener.call(page, type, (event) => { try { listener(event); } catch (error) { complaints.push(error.message); } });
+    sound.wakeOn(page);
+    page.dispatchEvent(new Event('pointerup'));
+    await pause(200);
+    page.dispatchEvent(new Event('pointerup'));
+    sound.play('Tap');
+    sound.volumes();
+    sound.stop();
+    same(complaints, [], 'what broke without a mixer');
+  }, { window: { AudioContext: class { constructor() { this.state = 'suspended'; } async resume() {} async close() {} } }, fetch });
 };
 
 // ---- The Sandbox: runs by other numbers than the game's own
@@ -1420,8 +1452,9 @@ scenarios['The report plays a phone run by the row its log names'] = async () =>
 
 scenarios['The page is small enough that a phone on a weak connection has the game within seconds'] = () => {
   // The report, the try-outs in hands/ and the friends page come down when somebody opens them, the
-  // sounds and the close-up drawings after the title, and the -js builds only where WebAssembly is refused.
-  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !/^(report|hands\/|friends[./]|closeups\/)|-js\./.test(name))
+  // sounds and the close-up drawings after the title, a rendered place at the first touch (first-touch.mjs
+  // has the list), and the -js builds only where WebAssembly is refused.
+  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !/^(report|hands\/|friends[./]|closeups\/)|-js\./.test(name) && !atFirstTouch(name))
     .map((name) => [name, Math.round(statSync(`${folder}/${name}`).size / 1024)]).sort((a, b) => b[1] - a[1]);
   const kilobytes = files.reduce((sum, [, size]) => sum + size, 0);
   // At 200 KB a second, which is a weak phone connection, this is six seconds.

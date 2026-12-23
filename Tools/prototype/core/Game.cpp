@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 #include <limits>
 
 namespace Proto
@@ -164,7 +165,31 @@ namespace Proto
 			}
 			return Json.Close().Array("cues").Close().Object("view").Close().Close().Text();
 		}
-		const std::vector<std::string> Words = SplitWords(Line);
+		Seat = 1;
+		std::vector<std::string> Words = SplitWords(Line);
+		std::string Said = Line; // the line without "as N"
+		if (WordAt(Words, 0) == "as")
+		{
+			std::int64_t Who = 0;
+			const std::string Asked = WordAt(Words, 2);
+			// Only what a player does in the run has a seat. The rest is the host's own.
+			const bool bOwn = Asked.empty() || Asked == "as" || Asked == "new" || Asked == "resume" || Asked == "book" || Asked == "sandbox"
+				|| Asked == "tick" || Asked == "back" || Asked == "join" || Asked == "leave" || Asked == "tables" || Asked == "rules";
+			if (bOwn || !ReadWhole(WordAt(Words, 1), Who) || Who < 1 || Who > SeatSim::MaxSeats || !SeatSim::InRoom(Roster, static_cast<int>(Who)))
+			{
+				Why = bOwn ? "NotForSeat" : "NotInRoom";
+				Cues.clear();
+				return Reply();
+			}
+			Seat = static_cast<int>(Who);
+			Words.erase(Words.begin(), Words.begin() + 2);
+			std::size_t At = 0;
+			for (int Word = 0; Word < 2; ++Word)
+			{
+				At = Said.find(' ', Said.find_first_not_of(' ', At));
+			}
+			Said.erase(0, Said.find_first_not_of(' ', At));
+		}
 		const std::string Verb = WordAt(Words, 0);
 		if (Verb == "rules")
 		{
@@ -197,8 +222,8 @@ namespace Proto
 		}
 		Why.clear();
 		Cues.clear();
-		const std::size_t Space = Line.find(' ');
-		Play(Verb, Words, Space == std::string::npos ? "" : Line.substr(Space + 1));
+		const std::size_t Space = Said.find(' ');
+		Play(Verb, Words, Space == std::string::npos ? "" : Said.substr(Space + 1));
 		return Reply();
 	}
 
@@ -216,6 +241,11 @@ namespace Proto
 
 	void FGame::Play(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest)
 	{
+		if (Verb == "join" || Verb == "leave")
+		{
+			Comings(Verb, Words);
+			return;
+		}
 		if (Verb == "new")
 		{
 			std::int64_t Seed = 0;
@@ -304,39 +334,156 @@ namespace Proto
 
 	void FGame::PlayAwake(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest)
 	{
-		if (R.bNaming && Verb != "name" && Verb != "suggest")
+		using SeatSim::EThing;
+		const bool bScale = Verb == "tray" || Verb == "size" || Verb == "add" || Verb == "take" || Verb == "seal" || Verb == "name" || Verb == "suggest";
+		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle";
+		// Somebody walked away from the scale or the door. A naming box keeps the scale, and a
+		// customer who is haggling keeps the door.
+		const EconomySim::FOrder* AtDoor = R.bDoorOpen ? EconomySim::FindOrder(R.Economy, R.Caller) : nullptr;
+		const bool bHaggling = AtDoor != nullptr && AtDoor->Status == EconomySim::EOrderStatus::Haggling;
+		if (Verb == "letgo")
+		{
+			const std::string What = WordAt(Words, 1);
+			if (What == "scale" && Mine(EThing::Scale) && !R.bNaming)
+			{
+				SeatSim::LetGo(R.Holds, EThing::Scale);
+			}
+			if (What == "door" && Mine(EThing::Door) && !bHaggling)
+			{
+				SeatSim::LetGo(R.Holds, EThing::Door);
+			}
+			return;
+		}
+		if (R.bNaming && Mine(EThing::Scale) && Verb != "name" && Verb != "suggest")
 		{
 			Refuse("NameFirst");
 			return;
 		}
-		if (R.bTrimming && Verb != "trim")
+		if (Mine(EThing::Trim) && Verb != "trim")
 		{
 			Refuse("TrimFirst");
 			return;
 		}
-		// Doing one thing lets go of the other.
-		if (Verb != "pour")
+		const auto Taken = [this](EThing Thing) { return SeatSim::AnotherHasIt(R.Holds, Thing, Seat); };
+		if ((Verb == "pour" && Taken(EThing::Can)) || (Verb == "lamp" && Taken(EThing::Lamp)) || ((Verb == "cut" || Verb == "trim") && Taken(EThing::Trim))
+			|| (bScale && Taken(EThing::Scale)) || (bDoor && Taken(EThing::Door)))
 		{
-			StopPouring();
+			Refuse("Taken");
+			return;
 		}
-		if (Verb != "lamp")
+		// With others in the room, looking is not doing: the phone, a text, a look at the plant
+		// (the page sends one by itself) and the jar's count let go of nothing and get nobody
+		// up. Alone they end a pour, as they always have.
+		const bool bLooking = Verb == "read" || Verb == "phone" || Verb == "look" || Verb == "count";
+		if (!bLooking || SeatSim::Players(Roster) == 1)
 		{
-			LetGoOfLamp();
+			SeatSim::Acted(Roster, Seat);
+			// Doing one thing lets go of the other, and walking off frees the scale and the door.
+			if (Verb != "pour" && Mine(EThing::Can))
+			{
+				StopPouring();
+			}
+			if (Verb != "lamp" && Mine(EThing::Lamp))
+			{
+				LetGoOfLamp();
+			}
+			if (!bScale && Mine(EThing::Scale))
+			{
+				SeatSim::LetGo(R.Holds, EThing::Scale);
+			}
+			if (!bDoor && !bHaggling && Mine(EThing::Door))
+			{
+				SeatSim::LetGo(R.Holds, EThing::Door);
+			}
 		}
 
 		if (Verb == "sleep")
 		{
-			Sleep(false);
+			SeatSim::LieDown(Roster, Seat);
+			SleepIfAllAre();
 		}
-		else if (!PlayCloset(Verb, Words) && !PlayTable(Verb, Words, Rest) && !PlayPhone(Verb, Words) && !PlayDoor(Verb, Words))
+		else if (Verb != "getup" && !PlayCloset(Verb, Words) && !PlayTable(Verb, Words, Rest) && !PlayPhone(Verb, Words) && !PlayDoor(Verb, Words))
 		{
 			Refuse("Unknown");
+		}
+		if (Why.empty() && R.Phase == EPhase::Awake)
+		{
+			// The scale stays yours until the bag is sealed, the door until you turn away from it.
+			if ((bScale && Verb != "seal" && Verb != "name") || (Verb == "seal" && R.bNaming))
+			{
+				SeatSim::Take(R.Holds, EThing::Scale, Seat);
+			}
+			if (bDoor && R.bDoorOpen)
+			{
+				SeatSim::Take(R.Holds, EThing::Door, Seat);
+			}
+		}
+	}
+
+	std::int64_t FGame::CountsAsleepMs() const
+	{
+		return static_cast<std::int64_t>(W.Tune("AwayCountsAsleepMinutes") * 60000.0);
+	}
+
+	void FGame::Comings(const std::string& Verb, const std::vector<std::string>& Words)
+	{
+		std::int64_t Who = 0;
+		if (!ReadWhole(WordAt(Words, 1), Who) || Who < 1 || Who > SeatSim::MaxSeats)
+		{
+			Refuse("BadNumber");
+			return;
+		}
+		bShared = true;
+		if (Verb == "join")
+		{
+			SeatSim::Join(Roster, static_cast<int>(Who));
+			return;
+		}
+		LetGoOfSeat(static_cast<int>(Who));
+		// The night waits a moment for them: a page that reloads is back before then.
+		SeatSim::Leave(Roster, static_cast<int>(Who), static_cast<std::int64_t>(W.Tune("LeftStillCountsSeconds") * 1000.0));
+	}
+
+	void FGame::LetGoOfSeat(int Who)
+	{
+		using SeatSim::EThing;
+		if (SeatSim::HasIt(R.Holds, EThing::Can, Who))
+		{
+			StopPouring();
+		}
+		if (SeatSim::HasIt(R.Holds, EThing::Lamp, Who))
+		{
+			LetGoOfLamp();
+		}
+		if (SeatSim::HasIt(R.Holds, EThing::Trim, Who))
+		{
+			SeatSim::LetGo(R.Holds, EThing::Trim); // the plant waits, uncut
+		}
+		if (SeatSim::HasIt(R.Holds, EThing::Scale, Who))
+		{
+			R.bNaming = false; // what is on the pan stays there
+			R.bNameRefused = false;
+			SeatSim::LetGo(R.Holds, EThing::Scale);
+		}
+		if (SeatSim::HasIt(R.Holds, EThing::Door, Who))
+		{
+			SeatSim::LetGo(R.Holds, EThing::Door); // still open: the next player at it takes over
+		}
+	}
+
+	void FGame::SleepIfAllAre()
+	{
+		if (R.Phase == EPhase::Awake && SeatSim::EveryoneAsleep(Roster, CountsAsleepMs()))
+		{
+			Sleep(false);
 		}
 	}
 
 	void FGame::NewRun(std::uint64_t Seed, const std::string& Tester)
 	{
 		R = FRun();
+		PriceBy = 0;
+		SeatSim::GetEveryoneUp(Roster);
 		R.Phase = EPhase::Awake;
 		R.Seed = Seed;
 		R.Stickers.RunId = Seed;
@@ -429,12 +576,18 @@ namespace Proto
 		}
 		else if (Verb == "pour")
 		{
-			LetGoOfLamp();
+			if (Mine(SeatSim::EThing::Lamp))
+			{
+				LetGoOfLamp();
+			}
 			Pour(Words);
 		}
 		else if (Verb == "lamp")
 		{
-			StopPouring();
+			if (Mine(SeatSim::EThing::Can))
+			{
+				StopPouring();
+			}
 			MoveLamp(Words);
 		}
 		else if (Verb == "cut")
@@ -442,7 +595,7 @@ namespace Proto
 			Why = WhyNotCut();
 			if (Why.empty())
 			{
-				R.bTrimming = true;
+				SeatSim::Take(R.Holds, SeatSim::EThing::Trim, Seat);
 				R.TrimStartedMs = R.SittingMs;
 			}
 		}
@@ -455,6 +608,7 @@ namespace Proto
 			Why = WhyNotClear();
 			if (Why.empty())
 			{
+				StopPouring();
 				R.bPlanted = false;
 				R.Plant = PlantSim::FPlant();
 				Log(SessionSim::PotCleared(PotKey));
@@ -504,8 +658,8 @@ namespace Proto
 			return;
 		}
 		Ms = std::min(Ms, static_cast<std::int64_t>(W.Tune("PourSliceMaxMs")));
-		const bool bWasDripping = R.bPouring && WaterWithPour() > 1.f;
-		R.bPouring = true;
+		const bool bWasDripping = Held(SeatSim::EThing::Can) && WaterWithPour() > 1.f;
+		SeatSim::Take(R.Holds, SeatSim::EThing::Can, Seat);
 		R.SincePourMs = 0;
 		R.PouredShare += static_cast<float>(W.Tune("PourPotSharePerSecond") * static_cast<double>(Ms) / 1000.0);
 		if (!bWasDripping && WaterWithPour() > 1.f)
@@ -516,14 +670,14 @@ namespace Proto
 
 	void FGame::StopPouring()
 	{
-		if (!R.bPouring)
+		if (!Held(SeatSim::EThing::Can))
 		{
 			return;
 		}
 		PlantSim::Water(R.Plant, *W.PlantRules, R.PouredShare);
 		Log(SessionSim::Watered(PotKey, R.PouredShare));
 		DaySim::Watered(R.Today);
-		R.bPouring = false;
+		SeatSim::LetGo(R.Holds, SeatSim::EThing::Can);
 		R.PouredShare = 0.f;
 		R.bWatered = true;
 		Saved();
@@ -543,30 +697,30 @@ namespace Proto
 			return;
 		}
 		R.LampCm = static_cast<float>(std::clamp(Height, W.Tune("LampMinCm"), W.Tune("LampMaxCm")));
-		R.bLampHeld = true;
+		SeatSim::Take(R.Holds, SeatSim::EThing::Lamp, Seat);
 	}
 
 	void FGame::LetGoOfLamp()
 	{
-		if (!R.bLampHeld)
+		if (!Held(SeatSim::EThing::Lamp))
 		{
 			return;
 		}
-		R.bLampHeld = false;
+		SeatSim::LetGo(R.Holds, SeatSim::EThing::Lamp);
 		Log(SessionSim::LampSet(PotKey, W.Lamp, R.LampCm, true));
 		Saved();
 	}
 
 	void FGame::Trim(const std::vector<std::string>& Words)
 	{
-		if (!R.bTrimming)
+		if (!Held(SeatSim::EThing::Trim))
 		{
 			Refuse("NotTrimming");
 			return;
 		}
 		if (WordAt(Words, 1) == "cancel")
 		{
-			R.bTrimming = false;
+			SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 			return;
 		}
 		const std::int64_t Cuts = static_cast<std::int64_t>(W.Tune("TrimCuts"));
@@ -587,7 +741,8 @@ namespace Proto
 		FTray Tray;
 		Tray.Key = "Tray" + std::to_string(R.Trays.size() + 1);
 		Tray.bOnTable = true;
-		R.bTrimming = false;
+		SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
+		StopPouring(); // somebody else's pour lands on the plant before it is cut
 		if (!PlantSim::Harvest(R.Plant, *W.Strain, *W.PlantRules, Done.Finish, Tray.Batch))
 		{
 			Refuse("NothingToCut");
@@ -598,7 +753,7 @@ namespace Proto
 		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, R.ProductName);
 		R.bPlanted = false;
 		R.Plant = PlantSim::FPlant();
-		if (!(R.Pan.TrueGrams > 0.f))
+		if (!(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
 			R.Tray = Tray.Key;
 		}
@@ -739,6 +894,7 @@ namespace Proto
 		Sealed.bStash = Tray->bStash;
 		Sealed.From = Tray->Key;
 		R.Baggies -= 1;
+		SeatSim::LetGo(R.Holds, SeatSim::EThing::Scale);
 		Log(SessionSim::BagSealed(ScaleKey, Tray->Key, Sealed.Number, Sealed.Bag));
 		R.Bags.push_back(Sealed);
 		Cue(FJson().Object().Str("cue", "BagSealed").Int("number", Sealed.Number).Close().Text());
@@ -841,6 +997,7 @@ namespace Proto
 			}
 			const std::int64_t Step = std::max<std::int64_t>(1, static_cast<std::int64_t>(W.Tune("PriceStepCents")));
 			const FCents Set = EconomySim::SetPricePerGram(R.Economy, Setup(), (Cents + Step / 2) / Step * Step);
+			PriceBy = Seat;
 			Log(SessionSim::PriceSet(Set));
 			Saved();
 		}
@@ -896,6 +1053,7 @@ namespace Proto
 			return;
 		}
 		R.bDoorOpen = false;
+		SeatSim::LetGo(R.Holds, SeatSim::EThing::Door);
 		if (R.Caller != 0)
 		{
 			const int OrderId = R.Caller;
@@ -997,7 +1155,26 @@ namespace Proto
 		{
 			return;
 		}
-		if (R.bPouring)
+		SeatSim::Pass(Roster, Ms);
+		if (SeatSim::Players(Roster) > 1) // alone, nobody is waiting for what you hold
+		{
+			for (int Who = 1; Who <= SeatSim::MaxSeats; ++Who)
+			{
+				if (SeatSim::Idle(Roster, Who, CountsAsleepMs()))
+				{
+					LetGoOfSeat(Who);
+				}
+			}
+		}
+		if (bShared)
+		{
+			SleepIfAllAre(); // the others may only have been waiting for one who left or walked off
+			if (R.Phase != EPhase::Awake)
+			{
+				return;
+			}
+		}
+		if (Held(SeatSim::EThing::Can))
 		{
 			R.SincePourMs += Ms;
 			if (R.SincePourMs > static_cast<std::int64_t>(W.Tune("PourForgetMs")))
@@ -1084,7 +1261,10 @@ namespace Proto
 			{
 				R.Stickers.Thirsty();
 			}
-			R.bTrimming = R.bTrimming && PlantSim::CanHarvest(R.Plant);
+			if (!PlantSim::CanHarvest(R.Plant))
+			{
+				SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
+			}
 		}
 		Saved();
 	}
@@ -1092,9 +1272,9 @@ namespace Proto
 	void FGame::Sleep(bool bPassedOut)
 	{
 		LetGo();
-		R.bTrimming = false;
 		R.bNaming = false;
 		CloseDoor();
+		R.Holds = SeatSim::FHolds();
 		Log(SessionSim::SleepStarted(), Now(), bPassedOut ? 0 : 1);
 		R.bAsleep = true;
 		R.Summary = FSummary();
@@ -1141,6 +1321,7 @@ namespace Proto
 		Log(SessionSim::Woke());
 		R.bAsleep = false;
 		R.Phase = EPhase::Awake;
+		SeatSim::GetEveryoneUp(Roster);
 		for (FTray& Tray : R.Trays)
 		{
 			Tray.bToldLast = Tray.bToldLast || Tray.bTelling;
@@ -1163,9 +1344,7 @@ namespace Proto
 	{
 		R.Phase = EPhase::Evicted;
 		R.bAsleep = false;
-		R.bPouring = false;
-		R.bLampHeld = false;
-		R.bTrimming = false;
+		R.Holds = SeatSim::FHolds();
 		R.bNaming = false;
 		R.bDoorOpen = false;
 		R.Phone.bLit = false;
@@ -1289,14 +1468,23 @@ namespace Proto
 			Mention.Price = Event.Amount;
 			Cue(FJson().Object().Str("cue", "Cash").Int("cents", Event.Amount).Close().Text());
 			PricedCue(Speaker, "Sold", Event.Package, Asked, Event.Amount);
-			RemarkAtDoor(Speaker, Mention);
-			Say(Speaker, Situation, Mention);
+			// Two lines at most: after a word about the bud, what they tell about themselves takes the place of the thanks.
+			const bool bFair = !Card.bFirstVisit && Event.BagLine != EconomySim::ELine::LightBag;
+			const bool bRemarked = RemarkAtDoor(Speaker, Mention);
+			if (!(bRemarked && bFair && Situation == "Thanks" && OpenUp(Speaker, Mention)))
+			{
+				Say(Speaker, Situation, Mention);
+			}
 			if (Event.BagLine != EconomySim::ELine::None)
 			{
 				Say(Speaker, SituationOf(Event.BagLine), Mention);
 			}
 			RemarkLater(Speaker, Mention, Event.BagLine == EconomySim::ELine::LightBag);
 			BudSold(Event.Grams, Event.Amount);
+			if (bFair && !bRemarked)
+			{
+				OpenUp(Speaker, Mention);
+			}
 			Left();
 			break;
 		}
@@ -1530,6 +1718,10 @@ namespace Proto
 
 	const FBarkRow* FGame::PickBark(const std::string& Speaker, const std::string& Situation)
 	{
+		if (Situation == PersonalSituation || Situation.rfind(RareSituation, 0) == 0)
+		{
+			return nullptr; // said once each, in order: OpenUp picks them
+		}
 		// "<Situation>_Again" rows only make sense from somebody who has been before: they join in from the second knock.
 		bool bBeenBefore = false;
 		for (std::size_t Index = 0; Index < std::min(Setup().Customers.size(), R.Economy.Customers.size()); ++Index)
@@ -1660,6 +1852,73 @@ namespace Proto
 	void FGame::SayCue(const FSpoken& Said, const char* Where)
 	{
 		Cue(FJson().Object().Str("cue", "Say").Str("where", Where).Raw("line", SpokenJson(Said)).Close().Text());
+	}
+
+	// ---- What people tell you
+
+	// One line a day over everybody, never on a first visit or with a light bag
+	// (docs/story/characters.md, "How you find things out").
+	bool FGame::OpenUp(const std::string& Speaker, const FMention& Mention)
+	{
+		const int Today = EconomySim::DayOf(Now());
+		const FBarkRow* Row = R.ToldDay == Today ? nullptr : NextPersonal(Speaker);
+		if (Row == nullptr)
+		{
+			return false;
+		}
+		R.Told.push_back(Row->Name);
+		R.ToldDay = Today;
+		SayCue(Fill(Row->Name, Row->Line, Mention), "door");
+		return true;
+	}
+
+	const FBarkRow* FGame::NextPersonal(const std::string& Speaker)
+	{
+		// The table's order is the order they open up in. A line that waits for its moment can be said
+		// from the step above it on, so nobody mentions the record before they've told you about it.
+		const FBarkRow* Waiting = nullptr;
+		for (const FBarkRow& Row : W.Barks)
+		{
+			if (Row.Speaker != Speaker || WasTold(Row.Name))
+			{
+				continue;
+			}
+			if (Row.Situation == PersonalSituation)
+			{
+				return Waiting != nullptr ? Waiting : &Row;
+			}
+			if (Waiting == nullptr && Row.Situation.rfind(RareSituation, 0) == 0
+				&& IsTheMoment(Row.Situation.substr(std::strlen(RareSituation))))
+			{
+				Waiting = &Row;
+			}
+		}
+		return Waiting;
+	}
+
+	bool FGame::IsTheMoment(const std::string& When)
+	{
+		const int Hour = EconomySim::HourOf(Now());
+		const auto Tuned = [this](const char* Row) { return static_cast<int>(W.Tune(Row)); };
+		if (When == "OwnHarvest")
+		{
+			const FShelfBag* Bag = FindBag(R.OfferedBag); // still on the table: SettleBag takes it off afterwards
+			return Bag != nullptr && !Bag->bStash;
+		}
+		if (When == "RecordPlaying")
+		{
+			return Hour >= Tuned("PersonalRecordFromHour") && Hour < Tuned("PersonalRecordToHour");
+		}
+		if (When == "LateNight")
+		{
+			return Hour >= Tuned("PersonalLateHour") || Hour < Setup().Rules.WakeUpHour; // past midnight is still late
+		}
+		if (When == "RentDay")
+		{
+			// Due today (or overdue), or taken at the midnight that started today.
+			return (!R.Economy.Bills.empty() && R.Economy.Bills[0].NextDueDay <= EconomySim::DayOf(Now())) || R.Economy.Yesterday.MoneyOut > 0;
+		}
+		return false;
 	}
 
 	// ---- What is true right now
@@ -1827,7 +2086,7 @@ namespace Proto
 		// Texts come until the first knocks. With something to sell it's worth staying up for them, so nobody is
 		// sent to bed before that: the pacing work's "sleeps when idle" player keeps to the same rule.
 		const bool bTextsAreOver = EconomySim::HourOf(Now()) >= Setup().Rules.VisitFirstHour || !HasEnoughForAnOrder();
-		return (bPlantIsFine || (!R.bPlanted && R.bSoil && R.Seeds == 0)) && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !R.bTrimming;
+		return (bPlantIsFine || (!R.bPlanted && R.bSoil && R.Seeds == 0)) && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
 	}
 
 	// A sealed bag, or loose buds enough for the smallest bag a regular asks for, in whichever tray.

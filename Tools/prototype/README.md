@@ -4,6 +4,20 @@ Version one of the one-room demo, playable in a phone browser before any of it e
 
 **The rules are the real ones.** The page runs the same C++ simulation the game will run (`Plugins/FeloniousSim`), compiled for the browser, and reads the same data tables in `Data/`. The plant, the scale, the regulars, their texts, the haggling, the knocks and the rent behave here as they will in Unreal. Only the hands and the pictures are different, and one thing you can switch off: the browser game's own pace, a shorter day and an earlier first customer ([below](#phone-pace)).
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px)" srcset="../../docs/pictures/browser-game-narrow.png">
+    <img src="../../docs/pictures/browser-game.png" width="100%" alt="Four screens of the browser version: a flowering plant under a lamp in the closet, a text from Lenny with an order, buds on a scale that reads exactly 7.0 grams, and Lenny haggling through the door chain">
+  </picture>
+  <br>
+  <em>December 2026, in the first drawings. The closet has rendered pictures since.</em>
+</p>
+
+1. **Grow.** Water, light and patience. You read the plant by looking at it.
+2. **Answer.** A regular texts an order and a time. Say yes and you have to have it.
+3. **Weigh.** Bag it to the tenth of a gram. Customers notice a light bag.
+4. **Sell.** They haggle through the door chain, the cash goes in the jar, and the rent comes out on Sunday.
+
 ## Play it
 
 - **On your phone:** open the page's private link from the project. It needs no install, and your run is kept in that browser. Safari and every browser on an iPhone forget it when they close: the title page there says how to keep a copy.
@@ -39,7 +53,7 @@ Why these numbers, what was measured and what to watch for when you play: [the p
 
 ## Kept quick on old phones
 
-`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), or when pictures and sounds pass 2 MB together. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
+`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), when pictures, sounds and fonts pass 3 MB together, or when music passes 4 MB or is asked for before the title. Music is whatever lies in a `music/` folder. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
 
 ## Friends in one room (two windows so far)
 
@@ -50,7 +64,16 @@ The first step of [friends in the demo](../../docs/multiplayer.md#friends-in-the
 3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side.
 4. What one window does, the other shows. The pause menu of the first window no longer stops the clock while somebody else is in the room.
 
-The first window is the host: close it and the other waits. A room's run is kept apart from your solo run. Still rough until the rules learn who is who: one naming box, one trim and one pour for everybody, and one player sleeping sleeps them all. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` checks it.
+The first window is the host: close it and the other waits. A room's run is kept apart from your solo run. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` checks it.
+
+Who does what, to try with the two windows:
+
+1. In one window, pick up the watering can or go to the scale. The other window's top line says who has it, and pressing it there answers **Somebody else has it**. **Step away** frees the scale.
+2. Cut a plant or seal your own first bag: the trim and the naming box open only for the player who started them.
+3. Lie down in one window: the line says **1 of 2 asleep**. The night passes when both have lain down, or when the other has done nothing for five minutes.
+4. **Pause for everyone** on the top line stops the clock for both, until either presses **Carry on**.
+
+A line in the core says whose it is (`as 2 pour 250`); `build/seats.test.mjs` has two robots share a run that way.
 
 ## Try a different number
 
@@ -58,7 +81,7 @@ The first window is the host: close it and the other waits. A room's run is kept
 
 **To keep one,** press **Copy my numbers** and paste it to Claude, or change it yourself:
 
-1. Change the value in `Data/`. What you copied says which file, row and column. Where it names two rows of the game rules, `Phone` and `VersionOne`, the number goes into both: the two share everything but [the pace](#phone-pace).
+1. Change the value in `Data/`. What you copied says which file, row and column. Where it names more than one row of the game rules, such as `VersionOne`, `GrowersCut` and `Phone`, the number goes into each of them.
 2. Run `bash Tools/build-prototype.sh` again and reload the page. Every new run plays by the new number.
 3. Unreal will read the same file, so the change is already in the game. A number that is only in the `Phone` row, such as its day length, stays the browser game's.
 
@@ -66,7 +89,9 @@ For a question about odds, such as "how often does a careless player make rent?"
 
 **For another slider,** put `yes` under `Slider` in that number's row of [levers.csv](../balance/levers.csv) and build the page again. It has to be a row that sets one cell of one table.
 
-**To try another sound,** change the file name in [sound-picks.js](web/sound-picks.js); delete a line to go back to the tone. [make-sounds.py](listen/make-sounds.py) makes the recordings, and the [listening page](listen/index.html) plays them side by side.
+**To change how loud a sound is,** change its `loud` in [sound-picks.js](web/sound-picks.js), from 0 to 1, and build again. That file holds every number about the sounds, with what each one does at the top.
+
+**To change a sound itself,** change its lines in [make-sounds.py](listen/make-sounds.py) and run it. It cuts the takes from [the recordings](../../SourceArt/Audio/Recorded) and our own sounds, sets them all equally loud, and writes [where each came from](web/sounds/CREDITS.md). `node Tools/prototype/build/sound-check.mjs` then plays the built game for a minute and measures it. The [listening page](listen/index.html) plays every sound by itself; to publish it, put `listen/`, `web/sound*.js`, `web/samples.js` and `web/sounds/` in one folder.
 
 ## Let somebody else play
 
@@ -92,7 +117,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | A day is 15 real minutes, and the first customer of a run knocks in the evening like everybody after them | A day is 12 minutes, and the first customer of a run knocks about a minute after their first text, so the first sale fits a short sitting ([Phone pace](#phone-pace)). **Settings, Controls, Phone pace** turns it off for your next new run |
 | Version one pays the same for every bag of a grade | A new run plays by the [grower's cut](../../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator)'s first slice: the price follows the bud. Look closely at a harvest and it says what went well, what didn't and what each mistake costs a bag. Customers say it at the door too. A run started before that goes on by the rules it began with |
-| The project's sound files | Free recordings for the knock, buzz, cash and more ([credits](web/sounds/CREDITS.md)), tones made by the page for the rest |
+| The project's sound files | Free recordings and the project's own sounds, cut for a phone ([what each is made from](web/sounds/CREDITS.md)). No music yet |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
 A few numbers have no column in the game's tables, because they belong to this page and not to the game: how long a stuck player waits for a nudge, how long a button is held, how much time one message may claim. They are in [tuning.csv](tuning.csv), and each row says what it's for. Numbers the game needs too are in `Data/`: the pour speed and the lamp chain's travel in `DT_Equipment`, the trim's cuts in `DT_RecipeSteps`, and the pass-out hour, sunset, price step, longest product name, phone re-buzz and bag-text delay in `DT_GameRules`. The phone's pace is in that table too, as a row of its own, `Phone`, which the PC demo doesn't play by.

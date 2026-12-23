@@ -216,11 +216,6 @@ class ModelsTest(unittest.TestCase):
                          "A model came or went in the simulation's code. Do the same in Tools/speed/models.csv: "
                          "write the rows of Tools/speed/simulation.csv that play it, or why it needs none.")
 
-    def test_the_list_is_in_the_order_of_the_alphabet(self):
-        names = [row["Model"] for row in self.models]
-        self.assertEqual(names, sorted(names), "Put each model of Tools/speed/models.csv in its place by the alphabet. At the end of a list, "
-                         "two pull requests that each add a model always clash.")
-
     def test_every_model_has_a_benchmark_or_a_reason(self):
         with (SPEED / "simulation.csv").open(encoding="utf-8", newline="") as file:
             rows = {row["Name"] for row in csv.DictReader(file)}

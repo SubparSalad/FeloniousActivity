@@ -2,6 +2,7 @@
 
 #include "Day/DayModel.h"
 
+#include <cmath>
 #include <cstdio>
 
 namespace DaySim
@@ -12,7 +13,11 @@ namespace DaySim
 		PlantSim::FBatch& OutBatch, int HoursRipe)
 	{
 		PlantSim::FPlant Grown = PlantSim::NewPlant(Rules);
-		const PlantSim::FLight Light = PlantSim::LightAtCanopy(Lamp, true, Lamp.BestDistanceCm);
+		const PlantSim::FLight Lit = PlantSim::LightAtCanopy(Lamp, true, Lamp.BestDistanceCm);
+		const PlantSim::FLight Dark = PlantSim::LightAtCanopy(Lamp, false, Lamp.BestDistanceCm);
+		const bool bNeedsNights = Strain.FloweringType == PlantSim::EFloweringType::Photoperiod;
+		const int WholeNight = static_cast<int>(std::ceil(static_cast<float>(PlantSim::HoursPerDay) - Rules.FlowerTriggerLightHours));
+		int HoursOfShortDays = 0;
 		for (int Hour = 0; Hour < PlantSim::HoursPerDay * JarGrowDaysMax; ++Hour)
 		{
 			if (Grown.Stage == PlantSim::EStage::Ripe && HoursRipe-- <= 0)
@@ -23,7 +28,15 @@ namespace DaySim
 			{
 				PlantSim::Water(Grown, Rules, JarPourShare);
 			}
-			PlantSim::AdvanceGameHour(Grown, Strain, Rules, Light);
+			if (Rules.FeedUseMultiplier > 0.f && Grown.Feed < Rules.FeedComfortMin)
+			{
+				PlantSim::FeedCapfuls(Grown, Rules, 1.f);
+			}
+			// Every short day starts with its night, so each night is whole.
+			const bool bShortDays = bNeedsNights && (HoursOfShortDays > 0
+				|| (Grown.Stage == PlantSim::EStage::Vegetative && Grown.StageHours >= Strain.VegDays * static_cast<float>(PlantSim::HoursPerDay)));
+			const bool bNight = bShortDays && HoursOfShortDays++ % PlantSim::HoursPerDay < WholeNight;
+			PlantSim::AdvanceGameHour(Grown, Strain, Rules, bNight ? Dark : Lit);
 		}
 		return PlantSim::Harvest(Grown, Strain, Rules, TrimQuality, OutBatch);
 	}
@@ -35,6 +48,25 @@ namespace DaySim
 		if (!CarefulHarvest(Strain, Rules, Lamp, Rules.DefaultTrimQuality, Cut))
 		{
 			return false;
+		}
+		if (Cut.Moisture > Rules.DryMoisture) // cut wet
+		{
+			// Looked at every biological hour, so it comes down once dry: a whole game hour can be
+			// most of a day of hanging too long, which costs smell.
+			PlantSim::FRules Watched = Rules;
+			Watched.BiologySpeed = std::min(Rules.BiologySpeed, 1.f);
+			const float Longest = static_cast<float>(PlantSim::HoursPerDay * JarDryDaysMax);
+			while (Watched.BiologySpeed > 0.f && Cut.DryProgress < 1.f && Cut.DryingHours < Longest)
+			{
+				PlantSim::AdvanceBatchGameHour(Cut, Watched, 1.f);
+			}
+			if (Cut.DryProgress < 1.f)
+			{
+				return false;
+			}
+			PlantSim::MoveToJar(Cut, Rules);
+			Cut.SweatInside = 0.f; // and aired until the sweat is done
+			Cut.bAired = true;
 		}
 		const float Weight = PlantSim::WeightGrams(Cut);
 		Cut.DryGrams *= Weight > 0.f ? std::max(0.f, Grams) / Weight : 0.f;
@@ -147,6 +179,91 @@ namespace DaySim
 		return EconomySim::StartOfDay(MorningOf) + static_cast<FMinute>(Hours.WakeUpHour) * EconomySim::MinutesPerHour;
 	}
 
+	// ---- The closet: its door, the room's light and the lamp's dial
+
+	namespace
+	{
+		void LetLightIn(FCloset& Closet, FMinute Now, const FWindow& Window)
+		{
+			Closet.bLitThisHour = Closet.bLitThisHour || (Closet.bDoorOpen && (Closet.bSwitchOn || IsDaylight(Now, Window)));
+		}
+	}
+
+	bool IsDaylight(FMinute Now, const FWindow& Window)
+	{
+		const int Hour = EconomySim::HourOf(Now);
+		return Hour >= Window.SunriseHour && Hour < Window.SunsetHour;
+	}
+
+	bool DialHasLampOn(const FCloset& Closet, int Hour)
+	{
+		if (Closet.LampOnHour == Closet.LampOffHour)
+		{
+			return true;
+		}
+		return Closet.LampOnHour < Closet.LampOffHour ? Hour >= Closet.LampOnHour && Hour < Closet.LampOffHour
+			: Hour >= Closet.LampOnHour || Hour < Closet.LampOffHour;
+	}
+
+	bool TurnDial(FCloset& Closet, int OnHour, int OffHour, FMinute Now)
+	{
+		if (OnHour < 0 || OnHour >= PlantSim::HoursPerDay || OffHour < 0 || OffHour >= PlantSim::HoursPerDay)
+		{
+			return false;
+		}
+		const int Hour = EconomySim::HourOf(Now);
+		const bool bWasOn = DialHasLampOn(Closet, Hour);
+		Closet.LampOnHour = OnHour;
+		Closet.LampOffHour = OffHour;
+		Closet.bLitThisHour = Closet.bLitThisHour || bWasOn || DialHasLampOn(Closet, Hour);
+		return true;
+	}
+
+	void SetClosetDoor(FCloset& Closet, bool bOpen, FMinute Now, const FWindow& Window)
+	{
+		Closet.bDoorOpen = bOpen;
+		LetLightIn(Closet, Now, Window);
+	}
+
+	void SetRoomSwitch(FCloset& Closet, bool bOn, FMinute Now, const FWindow& Window)
+	{
+		Closet.bSwitchOn = bOn;
+		LetLightIn(Closet, Now, Window);
+	}
+
+	FClosetHour TakeHour(FCloset& Closet, FMinute Now, const FWindow& Window)
+	{
+		const int Ended = (EconomySim::HourOf(Now) + PlantSim::HoursPerDay - 1) % PlantSim::HoursPerDay;
+		const FClosetHour Hour{ DialHasLampOn(Closet, Ended), Closet.bLitThisHour };
+		Closet.bLitThisHour = false;
+		LetLightIn(Closet, Now, Window);
+		return Hour;
+	}
+
+	// ---- The second seed packet
+
+	bool SecondPacketIsHere(const FSecondPacket& Packet, FMinute Now)
+	{
+		return !Packet.Strain.empty() && Packet.SeedCount > 0
+			&& Now >= EconomySim::StartOfDay(Packet.Day) + static_cast<FMinute>(Packet.Hour) * EconomySim::MinutesPerHour;
+	}
+
+	bool TakeSecondPacket(const FSecondPacket& Packet, FMinute Now, std::map<std::string, std::int32_t>& Seeds,
+		std::map<std::string, std::int32_t>& Items)
+	{
+		if (!SecondPacketIsHere(Packet, Now) || Seeds.count(Packet.Strain) != 0)
+		{
+			return false;
+		}
+		Seeds[Packet.Strain] = Packet.SeedCount;
+		if (!Packet.Gear.empty())
+		{
+			std::int32_t& Owned = Items[Packet.Gear];
+			Owned = std::max(Owned, 1);
+		}
+		return true;
+	}
+
 	// ---- The day so far
 
 	FDay FirstDay(FMinute Now)
@@ -201,6 +318,7 @@ namespace DaySim
 		case EPlantLine::PlantReady: return "Summary_PlantReady";
 		case EPlantLine::PlantPastBest: return "Summary_PlantPastBest";
 		case EPlantLine::Burned: return "Summary_Burned";
+		case EPlantLine::FeedBurned: return "Summary_Trouble_FeedBurn";
 		case EPlantLine::Soggy: return "Summary_Soggy";
 		case EPlantLine::Thirsty: return "Summary_Thirsty";
 		case EPlantLine::Stretching: return "Summary_Stretching";
@@ -241,8 +359,24 @@ namespace DaySim
 		return !Pot.bPlanted || Pot.Plant.Stage == PlantSim::EStage::Dead;
 	}
 
+	namespace
+	{
+		// Whether it is the food that burns the plant: the soil is too rich, and burns at least as hard as the lamp.
+		bool FoodBurns(const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp)
+		{
+			const float TooMuch = Pot.Plant.Feed - Rules.FeedComfortMax;
+			if (!(TooMuch > 0.f))
+			{
+				return false;
+			}
+			const float FromFood = TooMuch / (Rules.FeedBurnMax - Rules.FeedComfortMax); // 1 at FeedBurnMax, as PlantSim burns
+			const float Distance = Pot.LampCm - PlantSim::HeightCm(Pot.Plant, Strain, Rules);
+			return FromFood >= PlantSim::LightAtCanopy(Lamp, true, Distance).Burn;
+		}
+	}
+
 	EPlantLine PlantLine(const FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp)
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
 		const PlantSim::FPlant& Plant = Pot.Plant;
 		if (Today.bPlantDied)
@@ -263,7 +397,7 @@ namespace DaySim
 		}
 		if (Plant.TipBurn > Today.TipBurnBefore)
 		{
-			return EPlantLine::Burned;
+			return bFeedBurnLine && FoodBurns(Pot, Strain, Rules, Lamp) ? EPlantLine::FeedBurned : EPlantLine::Burned;
 		}
 		// More water on a pot that was still soaked: one full pour can't do this, however early the day ends.
 		if (Today.bWokeSoaked && Today.bWatered && RootsSoaked(Pot, Rules) && Plant.Water > Rules.WaterComfortMax)
@@ -283,9 +417,9 @@ namespace DaySim
 	}
 
 	EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp)
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
-		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp);
+		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp, bFeedBurnLine);
 		Today.bPlantDied = false;
 		Today.TipBurnBefore = Pot.Plant.TipBurn;
 		Today.LegginessBefore = Pot.Plant.Legginess;
@@ -349,7 +483,7 @@ namespace DaySim
 	}
 
 	std::vector<std::string> LookLines(const FDay& Today, const FPhone& Phone, const FPot& Pot, FMinute Now, const FHours& Hours,
-		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp)
+		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
 		std::vector<std::string> Lines;
 		Lines.push_back("Day: it is " + Clock(Now) + (IsNight(Now, Hours) ? " (night)" : " (day)") + ", awake since day " + std::to_string(Today.WokeDay)
@@ -357,7 +491,7 @@ namespace DaySim
 		Lines.push_back(!Phone.bLit ? std::string("Phone: dark.")
 			: Phone.BuzzesLeft > 0 ? "Phone: lit, buzzes again at " + Clock(Phone.NextBuzz) + " (" + std::to_string(Phone.BuzzesLeft) + " left)."
 			: std::string("Phone: lit, and done buzzing."));
-		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp);
+		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp, bFeedBurnLine);
 		Lines.push_back(std::string("Summary: the plant line now would be ") + (Line == EPlantLine::None ? "nothing" : Situation(Line))
 			+ (Today.bWatered ? ". Watered today" : ". Not watered today") + (Today.bWokeSoaked ? ", woke soaked" : "") + (Today.bShorted ? ", a light bag" : "")
 			+ (Today.bRentPaid ? ", rent paid" : "") + ".");

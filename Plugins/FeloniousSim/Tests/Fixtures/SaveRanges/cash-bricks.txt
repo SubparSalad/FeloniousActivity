@@ -1,2 +1,0 @@
-cash bricks: [0].Cash = 1 to 99999999999980000
-cash bricks: [0].Finish = 0 to 1000

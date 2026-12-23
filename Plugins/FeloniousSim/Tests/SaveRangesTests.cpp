@@ -2,7 +2,7 @@
 // Run it with: bash Tools/test-sim.sh
 //
 //   - Every number in every example comes back exactly at the lowest and the highest it may be,
-//     which are listed in Fixtures/SaveRanges/. A number written into too small a type is
+//     which are listed in Fixtures/SaveRanges.txt and Fixtures/SaveRanges/. A number written into too small a type is
 //     found, and so is a load that refuses what a save could hold until now.
 //   - Every name in every example is changed in turn, as if the game had renamed that thing
 //     since. The save still loads, without it.
@@ -33,8 +33,8 @@ SIM_TEST("save ranges: every number comes back exactly at the lowest and the hig
 	const std::string Path = std::string(Root != nullptr ? Root : ".") + "/Plugins/FeloniousSim/Tests/Fixtures/SaveRanges";
 	std::string Twice;
 	const SimTest::FRangeLines Lines = SimTest::ReadAllRanges(Path, Twice);
-	EXPECT_TRUE(Twice.empty(), "Tests/Fixtures/SaveRanges has two lines for one number. Take one out (or, if a merge brought the old SaveRanges.txt back, delete that file):\n" + Twice);
-	std::map<std::string, std::vector<std::string>> New; // the lines to add, by example
+	EXPECT_TRUE(Twice.empty(), "Tests/Fixtures/SaveRanges has two lines for one number. Take one out:\n" + Twice);
+	std::map<std::string, std::string> New; // the lines to add, by example
 	std::set<std::string> Names;
 	int Checked = 0;
 	EveryExample([&](const std::string& Name, const std::vector<std::uint16_t>&, const auto& Sample, const auto& Empty, auto&& Reload)
@@ -45,7 +45,7 @@ SIM_TEST("save ranges: every number comes back exactly at the lowest and the hig
 		Checked += static_cast<int>(Mine.size());
 		SimTest::CheckRanges(Sample, Empty, Reload, Mine,
 			[&Name](const std::string& Problem) { EXPECT_TRUE(false, Name + ": " + Problem + " (Tests/Fixtures/SaveRanges)"); },
-			[&Name, &New](const std::string& Place, const SimTest::FSavedRange& Range) { New[Name].push_back(SimTest::RangeLine(Name, Place, Range)); });
+			[&Name, &New](const std::string& Place, const SimTest::FSavedRange& Range) { New[Name] += SimTest::RangeLine(Name, Place, Range) + "\n"; });
 	});
 	for (const auto& [Name, Mine] : Lines)
 	{
@@ -60,22 +60,15 @@ SIM_TEST("save ranges: every number comes back exactly at the lowest and the hig
 			std::string File = Name;
 			std::replace(File.begin(), File.end(), ' ', '-');
 			File = Path + "/" + File + ".txt";
-			SimTest::AddRangeLines(File, Added);
-			std::printf("    Added to %s:\n", File.c_str());
-			for (const std::string& Line : Added)
-			{
-				std::printf("%s\n", Line.c_str());
-			}
+			std::ofstream(File, std::ios::app) << Added;
+			std::printf("    Added to %s:\n%s", File.c_str(), Added.c_str());
 		}
 		New.clear();
 	}
 	std::string Missing;
 	for (const auto& [Name, Added] : New)
 	{
-		for (const std::string& Line : Added)
-		{
-			Missing += Line + "\n";
-		}
+		Missing += Added;
 	}
 	EXPECT_TRUE(Missing.empty(), "Tests/Fixtures/SaveRanges has no line for a new value. Check that the game never goes past these, and add them (or run the tests once with SAVE_RANGES=add in front):\n" + Missing);
 	std::printf("    %d numbers tried at both ends\n", Checked);

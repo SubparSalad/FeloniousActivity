@@ -17,7 +17,7 @@ What it checks, in every Markdown page (and paths in scripts too):
   4. Lost pages: every page can be reached by following links from docs/README.md. A link to a
      folder without a README reaches every page in it, since GitHub then lists them all: that's how
      a new page in docs/to-review/ needs no line anywhere, so two new ones can't collide.
-  5. The front page: README.md's folder tree lists every top-level folder.
+  5. The folder tree in CONTRIBUTING.md lists every top-level folder.
   6. The simulation plugin's README doesn't say how many tests there are. Every pull
      request with a new test used to change that number, so any two of them collided.
   7. The playtest targets: the printed sheet and the first ten minutes' page give
@@ -49,6 +49,7 @@ from tablekit import reading
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = "docs/README.md"
 FRONT_PAGE = "README.md"
+FOLDER_TREE = "CONTRIBUTING.md"
 PLUGIN = "Plugins/FeloniousSim"
 TARGETS = "Tools/playtest/targets.csv"
 DATA_README = "Data/README.md"
@@ -237,11 +238,11 @@ def check_lost_pages(pages, links):
             problem(name, f"no page leads here. Add a link to it in {INDEX}.")
 
 
-def check_front_page(files):
-    text = (ROOT / FRONT_PAGE).read_text(encoding="utf-8")
+def check_folder_tree(files):
+    text = (ROOT / FOLDER_TREE).read_text(encoding="utf-8")
     for folder in sorted({name.split("/")[0] for name in files if "/" in name}):
         if not re.search(rf"^[├└]── {re.escape(folder)}/", text, re.M):
-            problem(FRONT_PAGE, f"the folder tree doesn't list {folder}/. Add a line that says what it's for.")
+            problem(FOLDER_TREE, f"the folder tree doesn't list {folder}/. Add a line that says what it's for.")
 
 
 def check_test_count(pages, files):
@@ -330,7 +331,7 @@ def main():
     check_written_paths(texts, known, folders)
     check_names(pages, files)
     check_lost_pages(pages, links)
-    check_front_page(files)
+    check_folder_tree(files)
     check_test_count(pages, files)
     check_playtest_targets()
     check_row_counts(pages)

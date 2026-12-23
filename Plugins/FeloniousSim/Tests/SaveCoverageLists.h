@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "Room/SeatModel.h"
 #include "SaveCoverage.h"
 
 #include "Case/CaseModel.h"
@@ -47,6 +48,7 @@
 #include "Investigator/InvestigatorModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Naming/ProductName.h"
+#include "Phone/PhoneLog.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
@@ -72,6 +74,7 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -93,16 +96,23 @@ SAVE_FIELDS(SaveSim::FRunInfoSave, GameRulesRow, SavedByBuild, Seed)
 SAVE_FIELDS(SaveSim::FClockSave, GameMinutes)
 
 // The day's notes and the phone's light: section 3
-SAVE_FIELDS(SaveSim::FDaySave, Day, Phone)
+SAVE_FIELDS(SaveSim::FDaySave, Day, Phone, Closet)
 SAVE_FIELDS(DaySim::FDay, WokeDay, TipBurnBefore, LegginessBefore, bWokeSoaked, bWatered, bPlantDied, bShorted, bRentPaid)
 SAVE_FIELDS(DaySim::FPhone, bLit, BuzzesLeft, NextBuzz)
+SAVE_FIELDS(DaySim::FCloset, bDoorOpen, bSwitchOn, bLitThisHour, LampOnHour, LampOffHour)
+
+// The phone's texts and what became of each order: section 4
+SAVE_FIELDS(PhoneSim::FLog, Texts, OnTheWay, Cards)
+SAVE_FIELDS(PhoneSim::FText, Thread, Minute, Table, Row, Values, Order, bRead)
+SAVE_FIELDS(PhoneSim::FValue, Token, Kind, Whole, Grams, Name)
+SAVE_FIELDS(PhoneSim::FCard, Order, Customer, Package, VisitMinute, bOnCredit, Ended, Price)
 
 // Growing: sections 10 to 12
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
 	LampHeightAboveSoilCm, bLampOn)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
-	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress)
+	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress, RipenShift)
 SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Evenness, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
 	PollinatedAtProgress, Father, bFatherSexReversed)
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
@@ -110,7 +120,7 @@ SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, Fou
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
 SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
-	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
+	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light, AmberLoss, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
 SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
 	CutRipeness, WorstTrouble, WorstTroubleStress)
 SAVE_FIELDS(SaveSim::FGrowRoomSave, RulesRow, Room)
@@ -259,6 +269,9 @@ inline constexpr char SaveParts[] = "it is a part of the save code itself";
 // Growing
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
+NOT_SAVED(DaySim::FWindow, FromTables)
+NOT_SAVED(DaySim::FClosetHour, HandedOver, bLampOn, bRoomLight)
+NOT_SAVED(DaySim::FSecondPacket, FromTables) // that it came is the strain's entry in FSuppliesSave::Seeds
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
 NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
 NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables
@@ -270,15 +283,14 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
-NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, WaterLevel, ClearShare, CloudyShare,
-	AmberShare)
+NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, bNightLeaves, bWaitingForNight, WaterLevel, ClearShare, CloudyShare, AmberShare, BrownHairShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
 NOT_SAVED(PlantSim::FProblemRule, FromTables)
 NOT_SAVED(PlantSim::FProblemRules, FromTables)
 NOT_SAVED(PlantSim::FRemedy, FromTables)
 NOT_SAVED(PlantSim::FRoomGear, WorkedOut, LampWatts, bLampOn, GearWatts, CoolingWatts, Airflow, bDoorOpen) // from the lamp and the gear that is running, which save themselves
 NOT_SAVED(PlantSim::FRoomPot, HandedOver, Plant, Troubles, Strain, Light, Events, Appeared, Cured)
-NOT_SAVED(PlantSim::FSurroundings, WorkedOut, Condition, WaterUse)
+NOT_SAVED(PlantSim::FSurroundings, WorkedOut, Condition, WaterUse, bRoomLight)
 NOT_SAVED(PlantSim::FSigns, WorkedOut, Shape)
 
 // Crafting, gear and the stash
@@ -535,6 +547,10 @@ NOT_SAVED(SaveSim::FLoadReport, SaveParts)
 // Things that aren't a struct
 // ---------------------------------------------------------------------------
 
+// Who is in the room and who holds what (Room/SeatModel.h): only for as long as people are playing.
+NOT_SAVED(SeatSim::FRoster, "who is in the room is whoever is there now; a run opens with everybody up", bIn, bLyingDown, IdleMs, LeftMs)
+NOT_SAVED(SeatSim::FHolds, "nobody is holding anything when a game is opened again", By)
+
 NOT_SAVED_OTHER(PlantSim::TNumberColumn, "it says which column of a table goes into which number")
 NOT_SAVED_OTHER(FBytes, "it is the bytes of the save themselves")
 NOT_SAVED_OTHER(Counter, "it gives every open save a number of its own, so a second copy of the game is noticed")
@@ -550,6 +566,7 @@ NOT_SAVED_OTHER(List, "the debug room's list of what fa.Look shows, filled again
 UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
 UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
 UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer)
+UNREAL_FORGETS(UPlantGrowthComponent, "a look into the closet is forgotten if the game closes within the same game hour, until Unreal's day is saved (DaySim::FCloset keeps it)", bRoomLightThisHour)
 
 UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)
 UNREAL_FORGETS(UProductBatchComponent, "it comes from the data tables, or is worked out again from the model", View, ModelRules)

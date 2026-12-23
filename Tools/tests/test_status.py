@@ -32,9 +32,9 @@ coming = ["code"]
 
 TODAY = 'today = { text = "Play [the plant](@/plant.md#build-it)." }\n'
 
-# The two label pictures, as the summary writes them.
-TESTED = "![Tested, switched off](pictures/label-tested.svg)"
-PLANNED = "![Only planned](pictures/label-planned.svg)"
+# Where a later part stands, as the summary writes it.
+TESTED = "Tested, switched off"
+PLANNED = "Only planned"
 
 PLAN = """
 private = {}
@@ -130,8 +130,6 @@ class StatusTest(unittest.TestCase):
         self.write("@/heat.md", "# Heat\n")
         self.write("@/mobile-game.md", MOBILE)
         self.write("README.md", FRONT)
-        for label in ("tested", "planned"):
-            self.write(f"@/pictures/label-{label}.svg", "<svg/>\n")
         self.write("Data/" + "Growing/Plant.csv", "Name\n")
         self.write(".gitignore", "Saved/\n")
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
@@ -397,7 +395,7 @@ class StatusTest(unittest.TestCase):
     def test_short_words_are_for_the_summary_and_the_phone_keeps_next(self):
         self.write("Tools/status/systems.toml", SYSTEMS + 'next = "A long wait. It has two sentences."\nshort = "Waits for the launch"\n')
         self.run_script()
-        self.assertIn(f"| {PLANNED} Waits for the launch |", self.summary())
+        self.assertIn(f"| {PLANNED}. Waits for the launch |", self.summary())
         self.assertNotIn("A long wait", self.summary())
         self.run_script("--page")
         page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
@@ -432,10 +430,6 @@ class StatusTest(unittest.TestCase):
         self.write("Tools/status/systems.toml", SYSTEMS.replace('coming = ["code"]\n', ""))
         self.run_script()
         self.assertIn(f"| [Heat](heat.md) | {PLANNED} | ✅ |", self.summary())  # Still to be made in Unreal.
-
-    def test_the_label_pictures_have_to_be_there(self):
-        (self.root / named("@/pictures/label-planned.svg")).unlink()
-        self.assertIn(named("@/pictures/label-planned.svg doesn't exist"), self.run_script("--check", code=1))
 
     def test_a_new_asset_on_top_of_mains_copy_is_fine(self):
         self.becomes_main()

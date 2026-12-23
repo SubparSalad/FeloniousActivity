@@ -635,6 +635,9 @@ namespace Stress
 			case SaveSim::Section::Day:
 				ExerciseLater<SaveSim::FDaySave>("day", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadDay, &SaveSim::WriteDay, &SimTest::PlayDay::Step);
 				break;
+			case SaveSim::Section::Phone:
+				ExerciseLater<PhoneSim::FLog>("phone", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadPhone, &SaveSim::WritePhone, &SimTest::PlayPhone::Step);
+				break;
 			case SaveSim::Section::Bank:
 			{
 				const LaunderingSim::FSetup& Setup = SimTest::PlayBank::Tables();

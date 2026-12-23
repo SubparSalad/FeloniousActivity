@@ -1,5 +1,5 @@
-// How low and how high each saved number may be. The files in Fixtures/SaveRanges/, one for each
-// example, have a line for every one:
+// How low and how high each saved number may be. Fixtures/SaveRanges.txt and the files in
+// Fixtures/SaveRanges/ have a line for every one:
 //
 //   crew: Workers[0].Loyalty = 0 to 100
 //
@@ -242,8 +242,8 @@ namespace SimTest
 		}
 	}
 
-	// Path is the folder Fixtures/SaveRanges: reads every .txt file in it. The one list that was there
-	// before the folder is read as well, so if a merge ever brings it back, its lines count as written twice.
+	// Path is Fixtures/SaveRanges without an ending: reads the .txt file of that name, and every
+	// .txt file in the folder of that name.
 	inline FRangeLines ReadAllRanges(const std::string& Path, std::string& Twice)
 	{
 		FRangeLines Out;
@@ -263,30 +263,6 @@ namespace SimTest
 			ReadRanges(File, Out, Twice);
 		}
 		return Out;
-	}
-
-	// Puts new lines in one of those files, each in its place by the alphabet: at the end of the file,
-	// two pull requests that each add a number would always meet on the last line.
-	inline void AddRangeLines(const std::string& Path, const std::vector<std::string>& Added)
-	{
-		std::vector<std::string> Lines;
-		{
-			std::ifstream File(Path);
-			std::string Line;
-			while (std::getline(File, Line))
-			{
-				Lines.push_back(Line);
-			}
-		}
-		for (const std::string& Line : Added)
-		{
-			Lines.insert(std::upper_bound(Lines.begin(), Lines.end(), Line), Line);
-		}
-		std::ofstream File(Path, std::ios::trunc);
-		for (const std::string& Line : Lines)
-		{
-			File << Line << '\n';
-		}
 	}
 
 	inline std::string RangeLine(const std::string& Name, const std::string& Place, const FSavedRange& Range)

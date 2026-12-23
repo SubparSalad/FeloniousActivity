@@ -343,6 +343,11 @@ namespace SaveSim
 
 	// ---- Heat section ----
 
+	HeatSim::FHeat HeatWhenMissing(const HeatSim::FData& Data, std::uint64_t Seed, std::int64_t Now)
+	{
+		return HeatSim::NewHeat(Data, Seed, Now);
+	}
+
 	FSection WriteHeat(const FHeatSave& Home, const std::vector<std::string>& LevelNames)
 	{
 		FFieldWriter Out;

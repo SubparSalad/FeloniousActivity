@@ -100,6 +100,7 @@ namespace PlantSim
 		int Version = 0;              // the first demo version that may load this row
 		bool bStrainGenetics = false; // plants get their own genes; off means every plant is exactly its strain row
 		bool bPlayerBreeding = false; // sex reversal and feminized seeds on purpose (Update 1)
+		bool bTrueToType = false;     // a packet's seeds are all female and smell as the packet says; off means each seed takes its chances
 
 		// How far each trait spreads across plants of a strain with Stability 0,
 		// as a share of the strain's number (one standard deviation). A strain
@@ -274,12 +275,19 @@ namespace PlantSim
 		const FPlant& FatherPlant, const FGeneticsRules& Rules);
 
 	// Broken nights (docs/proposals/broken-nights.md): a female whose male flowers have
-	// opened seeds herself with her own pollen. Call it every hour next to the plant
-	// model, or when the model reports Event::MaleFlowersOpened. Returns true the hour
-	// she becomes seeded; false if she already was, or genetics are off for her.
+	// opened seeds herself with her own pollen. AdvancePlantHour calls it. Returns true the
+	// hour she becomes seeded; false if she already was, or genetics are off for her.
 	bool SelfSeed(FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 
-	// How many seeds a seeded plant gives at harvest. 0 for a plant that isn't seeded.
+	// Runs one in-game hour of a plant that has genes: AdvanceGameHour with her own strain
+	// numbers, then her own pollen if her male flowers are open. Returns the Event flags of
+	// the hour, with Event::SeededItself the hour her buds start to fill with seeds. With
+	// genetics off it is AdvanceGameHour on the strain row and nothing else.
+	std::uint32_t AdvancePlantHour(FPlant& Plant, FPlantGenes& Genes, const FGeneticsRules& GeneticsRules, const FRules& Rules,
+		const FLight& Light, const FSurroundings& Surroundings = FSurroundings());
+
+	// How many seeds a seeded plant gives at harvest: at least 1 once seeds have slowed its
+	// buds, so a harvest called seeded always has one. 0 for a plant that isn't seeded.
 	int SeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 
 	// Sprays a female so she grows pollen sacs (Update 1). Only with breeding on, on

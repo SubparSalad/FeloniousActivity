@@ -22,8 +22,10 @@
 #include "Day/DayModel.h"
 #include "Hallway/HallwayEconomy.h"
 #include "Playtest/SessionLog.h"
+#include "Room/SeatModel.h"
 #include "Saving/SaveSections.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <initializer_list>
 #include <map>
@@ -196,7 +198,6 @@ namespace Proto
 		bool bOwnCross = false;  // the harvest is a cross they bred. Only the command 'cross' sets it, until the game has breeding
 		bool bNaming = false;
 		bool bNameRefused = false;
-		bool bTrimming = false;
 		std::int64_t TrimStartedMs = 0;
 
 		// The phone
@@ -207,6 +208,10 @@ namespace Proto
 		std::string LastContact;
 		CraftSim::FRandom Story;                   // which of a character's lines comes next
 		std::map<std::string, std::string> LastRow; // by speaker and situation, so a line doesn't repeat at once
+
+		// What the regulars have told about themselves (docs/story/characters.md, "How you find things out")
+		std::vector<std::string> Told; // DT_Barks rows, as they were said: none is said twice
+		int ToldDay = 0;               // the game day of the last one: one a day, over everybody
 
 		// The door
 		bool bDoorOpen = false;
@@ -229,10 +234,10 @@ namespace Proto
 		int BagsNumbered = 0;
 
 		// Hands still on something: one watering or one lamp move is logged when they let go.
-		bool bPouring = false;
+		// Who holds what is nobody's to keep in a save: it is this sitting's.
+		SeatSim::FHolds Holds; // the can while it pours, the chain, the trim, the scale, the door
 		float PouredShare = 0.f;
 		std::int64_t SincePourMs = 0;
-		bool bLampHeld = false;
 
 		// The nudges' timers, in real time awake
 		int TeachingStep = -1;
@@ -261,6 +266,20 @@ namespace Proto
 	private:
 		const FWorld& W;
 		FRun R;
+
+		// Who is playing. A game alone is seat 1, and none of this changes anything for it.
+		SeatSim::FRoster Roster;
+		bool bShared = false; // somebody has joined, so the view says who is here
+		int Seat = 1;         // whose command is being answered
+		int PriceBy = 0;      // who set the price that stands
+
+		bool Mine(SeatSim::EThing Thing) const { return SeatSim::HasIt(R.Holds, Thing, Seat); }
+		bool Held(SeatSim::EThing Thing) const { return SeatSim::Holder(R.Holds, Thing) != 0; }
+		std::int64_t CountsAsleepMs() const;
+		void Comings(const std::string& Verb, const std::vector<std::string>& Words); // join and leave
+		void LetGoOfSeat(int Who); // everything a seat holds, as if they had let go of it
+		void SleepIfAllAre();
+		std::string RoomJson() const; // who is here, who sleeps and who holds what
 
 		// The answer being put together
 		std::string Why;
@@ -333,6 +352,14 @@ namespace Proto
 			return DaySim::NameOnSale(R.ProductName, W.StrainDisplayName, W.StashName, bHarvested);
 		}
 
+		// ---- What people tell you
+		// After a sale: perhaps one more line at the door, about the person who bought the bag.
+		bool OpenUp(const std::string& Speaker, const FMention& Mention); // whether anything was said
+		// The line they would say now: a PersonalRare_ whose moment it is and whose steps above are told, or their next step. Null when all is said.
+		const FBarkRow* NextPersonal(const std::string& Speaker);
+		bool IsTheMoment(const std::string& When); // what follows PersonalRare_
+		bool WasTold(const std::string& Row) const { return std::find(R.Told.begin(), R.Told.end(), Row) != R.Told.end(); }
+
 		// ---- BudTalk.cpp
 		bool TellsBuds() const { return Setup().Rules.bPriceFollowsScore; } // in older rules a bud's story moves no price, so none is told
 		const FTray* TrayOf(const FShelfBag& Bag) const;
@@ -340,8 +367,8 @@ namespace Proto
 		bool IsNamed(const DaySim::FBudStory& Story, DaySim::EBudCause Cause) const; // it cost enough to be worth a word
 		bool NothingToFault(const DaySim::FBudStory& Story, std::initializer_list<DaySim::EBudCause> Causes) const;
 		std::string BudJson(const FTray& Tray, int Package, bool bLines) const;
-		void Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
-		void RemarkAtDoor(const std::string& Speaker, const FMention& Mention);
+		bool Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
+		bool RemarkAtDoor(const std::string& Speaker, const FMention& Mention); // whether anything was said
 		void RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag);
 		void BudSold(float Grams, FCents Price);
 		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);

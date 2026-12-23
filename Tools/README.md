@@ -121,7 +121,7 @@ Several of these play systems that are written and tested, then switched off unt
 | `python3 Tools/later-props.py` | Lists the later versions' props and where the fixed ones go in the studio. |
 | `python3 Tools/make-motions.py` | Makes [version one's motions](../docs/animation/README.md), such as the swinging door and buzzing phone. |
 
-`python3 Tools/prototype/listen/make-sounds.py` remakes the browser version's recorded sounds from free downloads.
+`python3 Tools/prototype/listen/make-sounds.py` makes every sound in the browser version, from the recordings in `SourceArt/Audio/Recorded/` and our own. `node Tools/prototype/build/sound-check.mjs` plays the built game for a minute and says how loud it is, whether anything distorts, and whether it fades when you leave.
 
 ## Bug hunt and changelog
 

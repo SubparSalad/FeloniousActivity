@@ -24,13 +24,12 @@ harvest you start with sits in the stash jar in the closet until you carry it ov
 
 ```diff
 @@ goals.js @@
-+     const want = ui.rules.packages.find((p) => p.row === caller.package)?.grams || 0;
-+     const weighable = view.scale.reading >= want - 0.05 || view.trays.some((t) => t.where === 'table' && t.grams > 0);
-+     const jar = weighable ? null : stash();
-+     return jar || goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
++     const way = waysToFill(view, ui.rules.packages, [asked, ...accepted]).get(asked.id);
++     if (way.tray?.where === 'closet') return carry();
++     if (way.tray) return goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
 ```
 
-`want` is how many grams their bag holds. `weighable` is true when the pan already has that much (`reading` is what
-the scale shows) or some tray on the table holds anything, which `some` asks. Then `jar` is `null`, which means
-"nothing here", and the line says weigh, as before. Otherwise `stash()` gives the hint that fetches the jar. `||`
-means "or else": the first answer that isn't empty wins.
+`waysToFill` works out what each customer's bag can come from: a bag that is already sealed, or a tray with enough in
+it, counting what is on the scale. If the only tray that can fill it is still in the closet, `carry()` gives the hint
+that fetches the jar. Otherwise the line says weigh, as before. The first fix for this bug asked the same question its
+own way, and was replaced by this one when the two changes met.

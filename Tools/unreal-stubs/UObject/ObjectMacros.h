@@ -164,7 +164,13 @@ struct TSoftObjectPtr
 		void Broadcast(__VA_ARGS__) const; \
 		bool IsBound() const; \
 		void Clear(); \
+		template <typename UserClass> \
+		void __Internal_AddDynamic(UserClass* InUserObject, void (UserClass::*InMethodPtr)(__VA_ARGS__), FName InFunctionName); \
 	};
+
+// How C++ listens to one, as a Blueprint's red event node does. The function has to be a UFUNCTION
+// that takes exactly what the delegate sends.
+#define AddDynamic(UserObject, FuncName) __Internal_AddDynamic(UserObject, FuncName, FName(TEXT(#FuncName)))
 
 #define DECLARE_DYNAMIC_MULTICAST_DELEGATE(DelegateName) UNREAL_STAND_IN_MULTICAST(DelegateName)
 #define DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(DelegateName, Param1Type, Param1Name) \

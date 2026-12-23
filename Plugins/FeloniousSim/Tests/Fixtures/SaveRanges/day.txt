@@ -1,5 +1,2 @@
-day: Day.LegginessBefore = -9.99999996e+11 to 9.99999996e+11
-day: Day.TipBurnBefore = -9.99999996e+11 to 9.99999996e+11
-day: Day.WokeDay = 1 to 2000000
-day: Phone.BuzzesLeft = 0 to 2000000000
-day: Phone.NextBuzz = 0 to 2880000000
+day: Closet.LampOnHour = 0 to 23
+day: Closet.LampOffHour = 0 to 23

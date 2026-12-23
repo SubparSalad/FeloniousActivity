@@ -1,0 +1,479 @@
+/* The closet as pictures (closetstage.js). What every rendered scene shares is in stage.css. */
+
+.spot[data-spot="closet"] {
+  background: var(--panel);
+}
+
+/* When the pictures have come, the drawing that stood in for them fades off them (closet.js). */
+.pictures-in [data-part="wall"],
+.pictures-in [data-part="spill"],
+.pictures-in [data-part="frame"],
+.pictures-in [data-part="light"],
+.pictures-in [data-part="fittings"],
+.pictures-in [data-part="shelf"],
+.pictures-in [data-part="lamp"],
+.pictures-in [data-part="can"],
+.pictures-in [data-part="door"],
+.pictures-in [data-part="pot"],
+.pictures-in [data-part="plant"],
+.pictures-in [data-part="clock"],
+.pictures-in [data-part="hand"] {
+  opacity: 0;
+  transition: opacity 0.38s ease;
+}
+
+/* ---------- The door: its leaf turns on the hinge at its right, seen from where the room is ---------- */
+
+.door-swing {
+  width: 360px;
+  height: 580px;
+  perspective: 650px;
+  perspective-origin: 180px 250px;
+}
+
+.door-leaf {
+  transform-origin: 100% 50%;
+  will-change: transform, opacity;
+}
+
+.inside.shut {
+  visibility: hidden;
+}
+
+.inside.shut * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- The lamp, what it hangs from and its light in the air ---------- */
+
+.lamp {
+  will-change: transform;
+}
+
+.lamp .sprite {
+  transition: opacity 0.12s linear;
+}
+
+.cord {
+  width: 1.3px;
+  height: 1px;
+  transform-origin: 0 0;
+  background: linear-gradient(to right, #17181a, #4b4d52);
+}
+
+.beam {
+  left: -50px;
+  width: 100px;
+  height: 100px;
+  transform-origin: 50% 0;
+  background: linear-gradient(to bottom, rgba(255, 226, 172, 0.2), rgba(255, 226, 172, 0.03));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 30%, #000 70%, transparent);
+}
+
+.pool {
+  left: -100px;
+  top: -24px;
+  width: 200px;
+  height: 48px;
+  border-radius: 50%;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(closest-side, rgba(255, 232, 190, 0.34), rgba(255, 222, 170, 0.14) 60%, rgba(255, 222, 170, 0));
+}
+
+/* A lamp close enough to burn: a hard white spot on the top of the plant. */
+.glare {
+  left: -60px;
+  top: -34px;
+  width: 120px;
+  height: 68px;
+  border-radius: 50%;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.92), rgba(255, 250, 232, 0.5) 42%, rgba(255, 246, 220, 0));
+}
+
+/* Dust in the lamp's light: nine motes, each on a slow path of its own. */
+.dust {
+  left: 140px;
+  width: 100px;
+  height: 150px;
+}
+
+.mote {
+  width: 1.6px;
+  height: 1.6px;
+  border-radius: 50%;
+  background: rgba(255, 240, 210, 0.9);
+  opacity: 0;
+  animation: mote 13s linear infinite;
+}
+
+.mote.m0 { left: 8px; top: 20px; animation-duration: 11s; animation-delay: -2s; }
+.mote.m1 { left: 22px; top: 70px; animation-duration: 15s; animation-delay: -7s; }
+.mote.m2 { left: 37px; top: 34px; animation-duration: 13s; animation-delay: -11s; }
+.mote.m3 { left: 49px; top: 96px; animation-duration: 17s; animation-delay: -4s; }
+.mote.m4 { left: 58px; top: 12px; animation-duration: 12s; animation-delay: -9s; }
+.mote.m5 { left: 66px; top: 58px; animation-duration: 19s; animation-delay: -13s; }
+.mote.m6 { left: 77px; top: 110px; animation-duration: 14s; animation-delay: -1s; }
+.mote.m7 { left: 86px; top: 44px; animation-duration: 16s; animation-delay: -6s; }
+.mote.m8 { left: 30px; top: 124px; animation-duration: 18s; animation-delay: -15s; }
+
+@keyframes mote {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 0.75; }
+  50% { transform: translate(9px, 14px); opacity: 0.35; }
+  88% { opacity: 0.7; }
+  100% { transform: translate(-6px, 30px); opacity: 0; }
+}
+
+/* ---------- The pot ---------- */
+
+.soil {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+/* Filling the pot: the bag comes over it and tips, soil runs out, the pot fills and sags under the
+   weight, and a little dust comes up. A second and it is over. */
+.tipping,
+.soil-stream,
+.puff,
+.seed-drop {
+  opacity: 0;
+}
+
+.tipping {
+  width: 0;
+  height: 0;
+  transform: translate(232px, 366px);
+}
+
+/* Only the bag: its picture has the shadow it throws on the shelf beside it, which stays behind. */
+.bag-body {
+  left: -23px;
+  top: -29px;
+  width: 46px;
+  height: 58px;
+  overflow: hidden;
+}
+
+.soil-stream {
+  left: 186px;
+  top: 370px;
+  width: 9px;
+  height: 54px;
+  border-radius: 4px;
+  transform-origin: 50% 0;
+  background: linear-gradient(to right, rgba(60, 40, 24, 0), #5d4128 30%, #7a573a 55%, rgba(60, 40, 24, 0));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 80%, transparent);
+}
+
+.puff {
+  left: 176px;
+  top: 404px;
+  width: 28px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(196, 164, 122, 0.6), rgba(196, 164, 122, 0));
+}
+
+.puff.p1 { left: 156px; top: 408px; }
+.puff.p2 { left: 196px; top: 407px; }
+
+.pot {
+  transform-origin: 190px 500px;
+}
+
+.filling .pot {
+  animation: pot-takes-weight 0.5s 0.72s var(--springy) 1;
+}
+
+.filling .tipping {
+  animation: bag-tips 1.2s var(--heavy) 1 both;
+}
+
+.filling .soil-stream {
+  animation: soil-runs 1.2s linear 1 both;
+}
+
+.filling .soil.dry {
+  animation: soil-rises 0.55s 0.42s ease-out 1 both;
+}
+
+.filling .puff {
+  animation: dust-rises 0.8s 0.62s ease-out 1 both;
+}
+
+.filling .puff.p1 { animation-delay: 0.7s; }
+.filling .puff.p2 { animation-delay: 0.78s; }
+
+/* The bag leaves its place on the shelf, tips over the pot and goes back: the one on the shelf is
+   hidden for as long, so there is only ever one bag. */
+.filling .kit.soil-bag {
+  opacity: 0;
+  transition: none;
+}
+
+@keyframes bag-tips {
+  0% { opacity: 1; transform: translate(276px, 295px) rotate(0deg); }
+  32%, 70% { opacity: 1; transform: translate(226px, 356px) rotate(-124deg); }
+  100% { opacity: 1; transform: translate(276px, 295px) rotate(0deg); }
+}
+
+@keyframes soil-runs {
+  0%, 30% { opacity: 0; transform: scaleY(0.05); }
+  40% { opacity: 1; transform: scaleY(1); }
+  68% { opacity: 1; transform: scaleY(1); }
+  78%, 100% { opacity: 0; transform: translateY(40px) scaleY(0.2); }
+}
+
+@keyframes soil-rises {
+  0% { opacity: 0; transform: translateY(7px) scale(0.86); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pot-takes-weight {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.035, 0.955); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes dust-rises {
+  0% { opacity: 0; transform: translateY(4px) scale(0.4); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-16px) scale(1.7); }
+}
+
+/* Sowing: the seed falls into the hollow in the soil, which closes over it. */
+.seed-drop {
+  left: 188.4px;
+  top: 419px;
+  width: 3.2px;
+  height: 4.2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8a6a48, #3d2a18);
+}
+
+.sowing .seed-drop {
+  animation: seed-falls 0.5s cubic-bezier(0.5, 0, 0.9, 0.5) 1 both;
+}
+
+.sowing .pot {
+  animation: pot-takes-weight 0.35s 0.46s var(--springy) 1;
+}
+
+@keyframes seed-falls {
+  0% { opacity: 0; transform: translateY(-86px) rotate(0deg); }
+  12% { opacity: 1; }
+  92% { opacity: 1; transform: translateY(0) rotate(200deg); }
+  100% { opacity: 0; transform: translateY(1px) rotate(200deg); }
+}
+
+.dimple {
+  left: 185px;
+  top: 421px;
+  width: 10px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 12, 6, 0.9), rgba(20, 12, 6, 0));
+  transform: scale(0);
+  transition: transform 0.3s var(--springy);
+}
+
+.dimple.sown {
+  transform: scale(1);
+}
+
+/* ---------- The kit and the can: picked up, a thing lifts off and is gone ---------- */
+
+.kit {
+  transition: opacity 0.16s ease, transform 0.2s var(--heavy);
+}
+
+.kit.taken {
+  opacity: 0;
+  transform: translateY(-7px);
+}
+
+.kit.seeds.spent {
+  opacity: 0.42;
+}
+
+.kit.seeds.spent.taken {
+  opacity: 0;
+}
+
+.pouring {
+  transform-origin: 0 0;
+  transform: translate(216px, 372px) scaleX(-1) rotate(-28deg);
+  opacity: 0;
+  transition: opacity 0.14s ease, transform 0.22s var(--heavy);
+}
+
+.pouring.on {
+  transform: translate(216px, 372px) scaleX(-1) rotate(0deg);
+  opacity: 1;
+}
+
+/* ---------- Water ---------- */
+
+/* From the tilted can's spout to the soil. The box stands at the spout (closetstage.js), and the
+   water falls along one curve from there: out to the left, then down, 19 left and 50 down in all.
+   The still run is that curve drawn once; the drops are told five points on it and go faster as
+   they fall. */
+.water {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.water.on {
+  opacity: 1;
+}
+
+.water .run {
+  left: -24px;
+  top: -3px;
+  width: 28px;
+  height: 56px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-24 -3 28 56' fill='none' stroke-linecap='round'%3E%3Cpath d='M0 0C-10 1-17 21-19 50' stroke='%23bfe0f6' stroke-opacity='.3' stroke-width='5'/%3E%3Cpath d='M0 0C-10 1-17 21-19 50' stroke='%23eaf6ff' stroke-opacity='.4' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat;
+  background-size: 100% 100%;
+}
+
+.water .drop {
+  left: -0.9px;
+  top: -4px;
+  width: 1.8px;
+  height: 8px;
+  border-radius: 1px;
+  background: #f1f9ff;
+  opacity: 0;
+}
+
+.water.on .drop {
+  animation: water-falls 0.33s linear infinite;
+}
+
+.water .w1 { animation-delay: -0.055s; }
+.water .w2 { animation-delay: -0.11s; }
+.water .w3 { animation-delay: -0.165s; }
+.water .w4 { animation-delay: -0.22s; }
+.water .w5 { animation-delay: -0.275s; }
+
+@keyframes water-falls {
+  0% { transform: translate(0, 0) rotate(84deg) scaleY(0.5); opacity: 0.9; }
+  25% { transform: translate(-6.9px, 4.2px) rotate(40deg) scaleY(0.75); opacity: 0.95; }
+  50% { transform: translate(-12.5px, 14.5px) rotate(20deg) scaleY(1); opacity: 0.95; }
+  75% { transform: translate(-16.6px, 30.1px) rotate(10deg) scaleY(1.25); opacity: 0.95; }
+  100% { transform: translate(-19px, 50px) rotate(4deg) scaleY(1.4); opacity: 0.9; }
+}
+
+.water .splash {
+  left: -20px;
+  top: 49px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #dff0fb;
+  opacity: 0;
+}
+
+.water.on .splash {
+  animation: splash 0.42s ease-out infinite;
+}
+
+.water.on .s2 { animation-name: splash-right; animation-delay: 0.14s; }
+.water.on .s3 { animation-name: splash-up; animation-delay: 0.28s; }
+
+@keyframes splash {
+  0% { transform: translate(0, 0); opacity: 0.95; }
+  100% { transform: translate(-6px, -7px); opacity: 0; }
+}
+
+@keyframes splash-right {
+  0% { transform: translate(0, 0); opacity: 0.95; }
+  100% { transform: translate(7px, -6px); opacity: 0; }
+}
+
+@keyframes splash-up {
+  0% { transform: translate(0, 0); opacity: 0.95; }
+  100% { transform: translate(1px, -10px); opacity: 0; }
+}
+
+/* Too much water runs out of the bottom of the pot. */
+.pot .seep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #b9d6ee;
+  opacity: 0;
+}
+
+/* They seep out at the foot of the pot and fall the last bit to the floor. */
+.pot .seep-1 { left: 172px; top: 490px; }
+.pot .seep-2 { left: 195px; top: 492.5px; }
+.pot .seep-3 { left: 210px; top: 490.5px; }
+
+.pot.dripping .seep {
+  animation: seep-falls 0.9s ease-in infinite;
+}
+
+.pot.dripping .seep-2 { animation-delay: 0.3s; }
+.pot.dripping .seep-3 { animation-delay: 0.55s; }
+
+@keyframes seep-falls {
+  0% { transform: translateY(-6px); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(7px); opacity: 0; }
+}
+
+/* Camera movement: Reduced. The water is a still run, and a soaked pot shows its drops hanging. */
+:root.calm .water.on .drop,
+:root.calm .water.on .splash,
+:root.calm .pot.dripping .seep {
+  animation: none;
+}
+
+:root.calm .pot.dripping .seep {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water.on .drop,
+  .water.on .splash,
+  .pot.dripping .seep {
+    animation: none;
+  }
+
+  .pot.dripping .seep {
+    opacity: 0.9;
+  }
+}
+
+/* Camera movement: Reduced. The dust stands still and nothing drops or tips; things are simply there or gone. */
+:root.calm .mote {
+  animation: none;
+  opacity: 0.4;
+}
+
+
+:root.calm .kit,
+:root.calm .pouring,
+:root.calm .soil,
+:root.calm .dimple {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mote {
+    animation: none;
+    opacity: 0.4;
+  }
+
+  .kit,
+  .pouring,
+  .soil,
+  .dimple {
+    transition: none;
+  }
+}

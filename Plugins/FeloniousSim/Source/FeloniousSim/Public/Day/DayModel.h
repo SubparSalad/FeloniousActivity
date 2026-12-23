@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -41,21 +42,26 @@ namespace DaySim
 	// it came within this much of thirsty, under a lamp at its best distance, and trimmed
 	// with the rules' DefaultTrimQuality. They came from the prototype's code as they were.
 	// They do move the jar's quality, so their place is DT_GameRules, with the next change
-	// to that table.
+	// to that table. Where plants eat (FeedUseMultiplier above 0), it also got a capful of
+	// food whenever the soil held less than FeedComfortMin.
 	inline constexpr float JarWaterMargin = 0.05f;
 	inline constexpr float JarPourShare = 0.8f;
 	inline constexpr int JarGrowDaysMax = 60; // a strain that isn't ripe by then gives no jar
+	inline constexpr int JarDryDaysMax = 90;  // nor do wet-cut buds still damp after these (biological days)
 
 	// The whole harvest of a careful grower: this strain, kept as above, cut the hour it is ripe
-	// or this many hours later, and trimmed this well. False, with OutBatch untouched, when the
-	// strain never ripens or can't be cut.
+	// or this many hours later, and trimmed this well. A strain that waits for long nights
+	// gets them once it has grown for its VegDays, and nobody breaks one. False, with OutBatch
+	// untouched, when the strain never ripens or can't be cut.
 	bool CarefulHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
 		PlantSim::FBatch& OutBatch, int HoursRipe = 0);
 
 	// The buds a careful grower would have cut from this strain, scaled to Grams as they
 	// weigh on the scale (DT_GameRules' FrontedProductGrams). Same strain and same rules as
-	// the player's own plant, so they sell the same. False, with OutBatch untouched, when
-	// the strain never ripens or can't be cut. Grams below 0 count as 0.
+	// the player's own plant, so they sell the same. Where the rules cut buds wet, they were
+	// hung at drying speed 1, taken down once dry and jarred. False, with OutBatch untouched,
+	// when the strain never ripens or can't be cut, or its buds never dry. Grams below 0
+	// count as 0.
 	bool StartingJar(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float Grams,
 		PlantSim::FBatch& OutBatch);
 
@@ -158,6 +164,82 @@ namespace DaySim
 		return true;
 	}
 
+	// ---- The closet: its door, the room's light and the lamp's dial
+
+	// DT_GameRules' SunriseHour and SunsetHour: the window is light from the one to the other.
+	struct FWindow
+	{
+		int SunriseHour = 0;
+		int SunsetHour = 0;
+	};
+
+	bool IsDaylight(FMinute Now, const FWindow& Window);
+
+	// What decides the plant's light. Lit means lit: there is no stopwatch and no brightness,
+	// so a slow hand and a quick one are judged the same. A shut door keeps the room's light
+	// out, and an open door onto a dark room lets nothing in. Saved, all of it.
+	struct FCloset
+	{
+		bool bDoorOpen = false;
+		bool bSwitchOn = true;     // the room's own light
+		bool bLitThisHour = false; // the room's light got in at some moment since the last whole hour
+
+		// The lamp's dial: the hour it comes on and the hour it goes off. The same hour twice
+		// is always on, which is how a lamp without a timer burns.
+		int LampOnHour = 0;
+		int LampOffHour = 0;
+	};
+
+	// Whether the dial has the lamp on during this hour of the day.
+	bool DialHasLampOn(const FCloset& Closet, int Hour);
+
+	// Turns the dial. False, and nothing changes, for hours no clock has. If the lamp burns before
+	// or after the turn, the hour that is passing had light in it: the dial is no free torch. Call
+	// it when the hand lets go, not for every hour the hand passes.
+	bool TurnDial(FCloset& Closet, int OnHour, int OffHour, FMinute Now);
+
+	// Opens or shuts the closet, or flicks the room's switch. Use these and never the two
+	// flags, so that a look of a few seconds is noticed.
+	void SetClosetDoor(FCloset& Closet, bool bOpen, FMinute Now, const FWindow& Window);
+	void SetRoomSwitch(FCloset& Closet, bool bOn, FMinute Now, const FWindow& Window);
+
+	// The plant's light during the hour that just ended.
+	struct FClosetHour
+	{
+		bool bLampOn = false;    // by the dial as it stands
+		bool bRoomLight = false; // light got in at some moment, or the lamp burned for a part of the hour (FSurroundings::bRoomLight)
+	};
+
+	// Call at each whole hour, asleep or awake, before the plant's hour and before any hand moves
+	// the door, the switch or the dial at that same minute. Starts the next hour, which is lit
+	// from its first minute while the light still gets in.
+	FClosetHour TakeHour(FCloset& Closet, FMinute Now, const FWindow& Window);
+
+	// ---- The second seed packet
+
+	// A packet that is left on the door handle later in the run, from DT_GameRules (SecondStrain
+	// and the columns after it). No strain or no seeds: this preset has none.
+	struct FSecondPacket
+	{
+		std::string Strain; // DT_Seeds row name
+		int SeedCount = 0;
+		int Day = 0;
+		int Hour = 0;
+		std::string Gear; // DT_Equipment row name of what comes with it; empty for nothing
+	};
+
+	// Whether the packet has been left at the door by now, taken in or not.
+	bool SecondPacketIsHere(const FSecondPacket& Packet, FMinute Now);
+
+	// Puts the packet's seeds and its gear with the player's things (SaveSim::FSuppliesSave's
+	// Seeds and Items) and says true, once in a run: a strain already on the seed list, if only
+	// with 0 left, has come. So ask at any time after the clock moved, also after a night slept
+	// through or a save from before this preset had a packet. Until this has said true, nothing
+	// else may put the strain on the list, not even with 0 by reading Seeds[Strain]: the packet
+	// would count as come, and its gear with it.
+	bool TakeSecondPacket(const FSecondPacket& Packet, FMinute Now, std::map<std::string, std::int32_t>& Seeds,
+		std::map<std::string, std::int32_t>& Items);
+
 	// ---- The day so far, as the summary needs it
 
 	// What happened since the last summary. Saved, all of it (Saving/DaySaveSections.h).
@@ -206,6 +288,7 @@ namespace DaySim
 		PlantReady,     // ripe: cut it
 		PlantPastBest,  // overripe: cut it now
 		Burned,         // more tip burn than at the last summary
+		FeedBurned,     // the same, from too much food, where that line is in play (see PlantLine)
 		Soggy,          // watered today although the roots were soaked in the morning, and still are
 		Thirsty,
 		Stretching,     // leggier than at the last summary, with the lamp too far away
@@ -240,13 +323,17 @@ namespace DaySim
 	bool NoPlant(const FPot& Pot);
 
 	// The plant's line right now. Changes nothing, so a debug line can show it at any time.
+	// bFeedBurnLine says DT_Barks' Summary_Trouble_FeedBurn row is in play under the preset
+	// (PresetRows::InPlay); then tips burnt by food say FeedBurned. Without it every burn is
+	// Burned, which blames the lamp. Food is the cause while the soil is still too rich and
+	// burns at least as hard as the lamp; a burn that is over by bedtime reads as the lamp's.
 	EPlantLine PlantLine(const FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp);
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine = false);
 
 	// The same, for the summary: from here on, whatever happens to the plant belongs to
 	// the next summary. A death is told once, and burn and stretch are measured from now.
 	EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp);
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine = false);
 
 	// The money's line, in the morning: Economy.Yesterday is the day the player slept
 	// through the end of. bNoPlant is NoPlant as it was at bedtime.
@@ -262,5 +349,5 @@ namespace DaySim
 	// The day's lines for "fa.Look" (docs/guides/debug-room.md): the hour and when the
 	// player passes out, the phone, and the plant line a summary would say right now.
 	std::vector<std::string> LookLines(const FDay& Today, const FPhone& Phone, const FPot& Pot, FMinute Now, const FHours& Hours,
-		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp);
+		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, bool bFeedBurnLine = false);
 }

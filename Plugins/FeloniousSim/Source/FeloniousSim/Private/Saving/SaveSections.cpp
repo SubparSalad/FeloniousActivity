@@ -21,6 +21,7 @@
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/InvestigatorSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -36,8 +37,8 @@ namespace SaveSim
 	// If one of these fails to compile, a field was added to the plant or batch model.
 	// Add it to WritePlantModel and ReadPlantModel (or the batch pair) below with a new
 	// field number, then update the size here. That keeps every field in the save.
-	static_assert(sizeof(PlantSim::FPlant) == 228, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
-	static_assert(sizeof(PlantSim::FBatch) == 104, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FPlant) == 240, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FBatch) == 108, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
 
 	namespace
 	{
@@ -102,6 +103,8 @@ namespace SaveSim
 			constexpr std::uint16_t MaleFlowersOpen = 28;
 			// Stress by trouble. A save from before it has none counted.
 			constexpr std::uint16_t TroubleStress = 29;
+			// The seed's own ripening. A save from before it has none, and loads on the strain's hour.
+			constexpr std::uint16_t RipenShift = 30;
 		}
 
 		namespace BatchField
@@ -145,6 +148,7 @@ namespace SaveSim
 			constexpr std::uint16_t LidOff = 37;
 			constexpr std::uint16_t Aired = 38;
 			constexpr std::uint16_t Light = 48; // after the drying line's and the jar's 32 to 47
+			constexpr std::uint16_t AmberLoss = 49;
 		}
 
 		// Reads floats and remembers whether any of them was not a real number of a
@@ -291,6 +295,10 @@ namespace SaveSim
 		{
 			Out.WriteFloats(TroubleStress, Plant.TroubleStress, PlantSim::TroubleCount);
 		}
+		if (Plant.RipenShift != 0.f)
+		{
+			Out.WriteFloat(RipenShift, Plant.RipenShift);
+		}
 	}
 
 	bool ReadPlantModel(const FFieldReader& In, PlantSim::FPlant& Out, std::string& OutProblem)
@@ -334,6 +342,7 @@ namespace SaveSim
 		Float(FlowerLightSum, Plant.FlowerLightSum);
 		Float(NightTrouble, Plant.NightTrouble);
 		Float(MaleFlowersOpen, Plant.MaleFlowersOpen);
+		Float(RipenShift, Plant.RipenShift);
 		In.ReadBool(MaleFlowers, Plant.bMaleFlowers);
 		In.ReadInt32(NightHours, Plant.NightHours);
 
@@ -601,6 +610,10 @@ namespace SaveSim
 		{
 			Out.WriteFloat(Light, Batch.Light);
 		}
+		if (Batch.AmberLoss != 0.f)
+		{
+			Out.WriteFloat(AmberLoss, Batch.AmberLoss);
+		}
 	}
 
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem)
@@ -640,6 +653,7 @@ namespace SaveSim
 		Float(CutRipeness, Batch.CutRipeness);
 		Float(WorstTroubleStress, Batch.WorstTroubleStress);
 		Float(Light, Batch.Light);
+		Float(AmberLoss, Batch.AmberLoss);
 		std::int32_t TroubleValue = 0;
 		In.ReadInt32(WorstTrouble, TroubleValue);
 		In.ReadBool(OnRail, Batch.bOnRail);
@@ -722,6 +736,8 @@ namespace SaveSim
 			return ClockVersion;
 		case Section::Day:
 			return DayVersion;
+		case Section::Phone:
+			return PhoneVersion;
 		case Section::Plant:
 			return PlantVersion;
 		case Section::Batch:

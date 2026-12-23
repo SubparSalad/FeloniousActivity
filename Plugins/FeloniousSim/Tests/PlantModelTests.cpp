@@ -719,17 +719,22 @@ SIM_TEST("a lamp hung too high slows the plant and makes it stretch")
 	EXPECT_GT(StretchB, StretchA, "height for its size under a lamp hung far too high");
 }
 
-SIM_TEST("a tall strain outgrows a closet and burns on the lamp; a short one fits")
+SIM_TEST("a tall strain outgrows a closet and burns on the lamp; the strains sold as packets fit")
 {
 	const FRules& Rules = RulesRow("Demo");
+	FStrain TooTall = StrainRow("RentParty");
+	TooTall.HeightAtFullFrameCm = 110.f; // Rent Party before it was bred to fit the closet
+	TooTall.Hardiness = 45.f;
 	FGrower Grower;
 	Grower.Lamp = UpgradeLamp;
 	Grower.CeilingAboveSoilCm = 140.f; // the lamp can't hang any higher than this
-	const FRun Tall = Grow(StrainRow("RentParty"), Rules, Grower, CropHours(StrainRow("RentParty"), Rules), IsRipe);
+	const FRun Tall = Grow(TooTall, Rules, Grower, CropHours(TooTall, Rules), IsRipe);
+	const FRun Party = Grow(StrainRow("RentParty"), Rules, Grower, CropHours(StrainRow("RentParty"), Rules), IsRipe);
 	const FRun Short = Grow(StrainRow("ShortNotice"), Rules, Grower, CropHours(StrainRow("ShortNotice"), Rules), IsRipe);
-	std::printf("    tip burn: Rent Party %.2f, Short Notice %.2f\n", Tall.MaxTipBurn, Short.MaxTipBurn);
-	EXPECT_GT(Tall.MaxTipBurn, 0.1f, "Rent Party burns on a lamp at the closet ceiling");
-	EXPECT_LT(Short.MaxTipBurn, 0.01f, "Short Notice stays clear of the same lamp");
+	std::printf("    tip burn: a 110 cm strain %.2f, Rent Party %.2f, Short Notice %.2f\n", Tall.MaxTipBurn, Party.MaxTipBurn, Short.MaxTipBurn);
+	EXPECT_GT(Tall.MaxTipBurn, 0.1f, "a 110 cm strain burns on a lamp at the closet ceiling");
+	EXPECT_LT(Party.MaxTipBurn, 0.01f, "Rent Party stays clear of the same lamp");
+	EXPECT_LT(Short.MaxTipBurn, 0.01f, "and so does Short Notice");
 }
 
 SIM_TEST("a photoperiod plant waits for short days to flower; an autoflower flowers on its own")
@@ -1892,9 +1897,12 @@ SIM_TEST("broken nights: a steady timer breaks no night of a plant that comes of
 	}
 }
 
-SIM_TEST("broken nights: a plant that starts flowering when the timer changes is not blamed for the old timing")
+SIM_TEST("broken nights: a plant that starts flowering when the timer changes is blamed for a night cut short, and never for the old timing")
 {
 	// 18 on, 6 off, then 12 on, 12 off from a chosen hour: every change of timer a player can make.
+	// Dark hours of the old night and the new one together can start a plant flowering. If the lamp
+	// then comes on before that night is whole, it's a broken night like any other, and the only one.
+	int CutShort = 0;
 	const FRules Rules = NightRules();
 	const FStrain Strain = StablePhotoperiod();
 	for (int ChangeAt = 24; ChangeAt < 48; ++ChangeAt)
@@ -1904,13 +1912,38 @@ SIM_TEST("broken nights: a plant that starts flowering when the timer changes is
 			FNightRun Run;
 			Run.Plant = ContentPlant(EStage::Vegetative);
 			Run.Plant.StageHours = Strain.VegDays * HoursPerDay;
-			RunNights(Run, Strain, Rules, 0, Days(12), [=](int Hour)
-				{ return Hour < ChangeAt ? Hour % HoursPerDay < 18 : (Hour - ChangeAt + Offset) % HoursPerDay < 12; });
+			const auto Timer = [=](int Hour)
+			{ return Hour < ChangeAt ? Hour % HoursPerDay < 18 : (Hour - ChangeAt + Offset) % HoursPerDay < 12; };
+			int Started = 0; // the hour it was in when it started flowering
+			while (Started < Days(12))
+			{
+				RunNights(Run, Strain, Rules, Started, Started + 1, Timer);
+				if (Run.Plant.Stage == EStage::Flowering)
+				{
+					break;
+				}
+				++Started;
+			}
 			const std::string What = "timer changed at hour " + std::to_string(ChangeAt) + ", " + std::to_string(Offset) + " hours into its day";
 			EXPECT_TRUE(Run.Plant.Stage == EStage::Flowering, "it started flowering, " + What);
-			EXPECT_NEAR(Run.BrokenNights, 0, 0, "no broken night, " + What);
+			int DarkInARow = 0; // of the night it started in
+			for (int Hour = Started; Hour >= 0 && !Timer(Hour); --Hour)
+			{
+				++DarkInARow;
+			}
+			const bool bInTheDark = DarkInARow > 0;
+			for (int Hour = Started + 1; bInTheDark && DarkInARow < 12 && !Timer(Hour); ++Hour)
+			{
+				++DarkInARow;
+			}
+			const int Expected = bInTheDark && DarkInARow < 12 ? 1 : 0;
+			CutShort += Expected;
+			RunNights(Run, Strain, Rules, Started + 1, Days(12), Timer);
+			EXPECT_NEAR(Run.BrokenNights, Expected, 0, "a night cut short counts once and nothing else does, " + What);
 		}
 	}
+	std::printf("    %d of %d changes cut the first night short\n", CutShort, HoursPerDay * HoursPerDay);
+	EXPECT_TRUE(CutShort > 0 && CutShort < 30, "which few changes of the timer do");
 }
 
 SIM_TEST("broken nights: three of them grow male flowers, which open a day later")
@@ -2132,7 +2165,7 @@ SIM_TEST("broken nights: a timer moved while flowering counts only when it makes
 	}
 }
 
-SIM_TEST("broken nights: the night a plant starts flowering in counts from the first light it sees")
+SIM_TEST("broken nights: the night a plant starts flowering in is judged like every other, at the hour it should be whole")
 {
 	// 18 on, 6 off for two days, then 12 on, 12 off: the usual way to start flowering.
 	const FRules Rules = NightRules();
@@ -2148,7 +2181,7 @@ SIM_TEST("broken nights: the night a plant starts flowering in counts from the f
 	}
 	EXPECT_TRUE(Start.Plant.Stage == EStage::Flowering && !Timer(Hour), "it starts flowering partway through its first long night");
 	EXPECT_LT(DarkHoursNow(Start.Plant), 12, "before that night is whole");
-	EXPECT_NEAR(Start.Plant.NightHours, NightHoursWaiting, 0, "so its hours are not counted yet");
+	EXPECT_NEAR(Start.Plant.NightHours, 12 + DarkHoursNow(Start.Plant), 0, "so it has the rest of that night left before it's judged");
 
 	FNightRun Alone = Start;
 	RunNights(Alone, Strain, Rules, Hour, Hour + Days(10), Timer);
@@ -2224,6 +2257,370 @@ SIM_TEST("broken nights: they change nothing else about the plant")
 }
 
 // ---------------------------------------------------------------------------
+// Ripeness worth reading, and hunger that comes (slices 4 and 5 of
+// docs/proposals/perfect-weed-simulator.md). VersionOne has every one of them at 0.
+
+namespace
+{
+	// RoundStrain flowers for 64 hours and keeps its best for 32, so ripeness is the flower
+	// progress less the seed's shift in 64ths of an hour.
+	FRules RipenessRules()
+	{
+		FRules Rules = RoundRules();
+		Rules.RipeningSpreadGameHours = 16.f; // a quarter of flowering either way
+		return Rules;
+	}
+
+	// The potency of a harvest from a full, well-lit, unstressed plant at this flower progress.
+	float PotencyAt(const FRules& Rules, float Progress)
+	{
+		FPlant Plant = ContentPlant(EStage::Ripe);
+		Plant.FlowerProgress = Progress;
+		Plant.BudGrams = 10.f;
+		Plant.FlowerStatHours = 1.f;
+		Plant.FlowerCareSum = 1.f;
+		Plant.FlowerLightSum = 1.f;
+		FBatch Batch;
+		return Harvest(Plant, RoundStrain(), Rules, 1.f, Batch) ? Batch.PotencyPercent : -1.f;
+	}
+}
+
+SIM_TEST("a seed ripens early or late by its own roll, and nothing moves without a spread")
+{
+	const FStrain Strain = RoundStrain();
+	FRules NoSpread = RoundRules();
+	FPlant Plain = NewPlant(NoSpread);
+	RollRipening(Plain, NoSpread, 0.f);
+	EXPECT_TRUE(Plain.RipenShift == 0.f, "no spread, no shift");
+
+	const FRules Rules = RipenessRules();
+	const auto RipenessOf = [&](float Roll, float Progress)
+	{
+		FPlant Plant = NewPlant(Rules);
+		RollRipening(Plant, Rules, Roll);
+		Plant.FlowerProgress = Progress;
+		return Ripeness(Plant, Strain, Rules);
+	};
+	EXPECT_NEAR(RipenessOf(0.f, 0.75f), 1.0, Close, "the earliest seed is ripe 16 hours early");
+	EXPECT_NEAR(RipenessOf(1.f, 1.25f), 1.0, Close, "the latest one 16 hours late");
+	EXPECT_NEAR(RipenessOf(0.5f, 1.f), 1.0, Close, "a middle roll is on the strain's hour");
+	EXPECT_NEAR(RipenessOf(0.75f, 1.f), 0.875, Close, "and a roll between is in between");
+	EXPECT_NEAR(RipenessOf(7.f, 1.25f), 1.0, Close, "a roll past 1 is the latest");
+	EXPECT_NEAR(RipenessOf(std::nanf(""), 1.f), 1.0, Close, "a roll that isn't a number is the middle one");
+
+	FPlant Huge = NewPlant(Rules);
+	Huge.RipenShift = -1000.f; // a save may hold any number
+	Huge.FlowerProgress = 0.75f;
+	EXPECT_NEAR(Ripeness(Huge, Strain, Rules), 1.0, Close, "a shift past the spread counts as the whole spread");
+}
+
+SIM_TEST("a seed's ripening hour moves its ripe stage, and the hours it ripens with it")
+{
+	const FRules Rules = RipenessRules();
+	const FStrain Strain = RoundStrain();
+	const auto RipeAtHour = [&](float Roll)
+	{
+		FGrower Grower;
+		Grower.LightHours = 24;
+		FPlant Plant = NewPlant(Rules);
+		RollRipening(Plant, Rules, Roll);
+		for (int Hour = 1; Hour <= 24 * 30; ++Hour)
+		{
+			TendOneHour(Plant, Strain, Rules, Grower, Hour - 1);
+			if (Plant.Stage == EStage::Ripe)
+			{
+				return Hour;
+			}
+		}
+		return 0;
+	};
+	const int Middle = RipeAtHour(0.5f);
+	EXPECT_TRUE(Middle > 0, "the middle seed ripens");
+	EXPECT_NEAR(RipeAtHour(0.f), Middle - 16, 1.01, "the earliest seed 16 hours sooner");
+	EXPECT_NEAR(RipeAtHour(1.f), Middle + 16, 1.01, "the latest one 16 hours later");
+}
+
+SIM_TEST("strength peaks when the heads are all cloudy and slides as the amber spreads, as the loupe shows")
+{
+	FRules Rules = RoundRules();
+	Rules.AmberPotencyLoss = 0.4f;
+	EXPECT_NEAR(PotencyAt(Rules, 0.5f), 16.0, Close, "half way through flower");
+	EXPECT_NEAR(PotencyAt(Rules, 1.f), 20.0, Close, "all cloudy: the peak");
+	EXPECT_NEAR(PotencyAt(Rules, 1.25f), 18.0, Close, "a quarter amber");
+	EXPECT_NEAR(PotencyAt(Rules, 1.5f), 16.0, Close, "half amber, as the window ends");
+	EXPECT_NEAR(PotencyAt(Rules, 1.75f), 20.0 * (1.0 - 0.05 * 16.0 / 24.0 - 0.4 * 0.75), Close,
+		"past the window it goes on losing to amber and to age");
+	for (float Progress : { 1.f, 1.1f, 1.3f, 1.5f })
+	{
+		FPlant Plant = ContentPlant(EStage::Ripe);
+		Plant.FlowerProgress = Progress;
+		const float Amber = LookOf(Plant, RoundStrain(), Rules).AmberShare;
+		EXPECT_NEAR(PotencyAt(Rules, Progress), 20.0 * (1.0 - 0.4 * Amber), Close,
+			"the potency falls with the amber the loupe shows, so the loupe can't mislead");
+	}
+}
+
+SIM_TEST("once ripe, weight only creeps on")
+{
+	FRules Rules = RoundRules();
+	const auto GainedInAnHour = [&](float Loss, EStage Stage = EStage::Ripe, float Progress = 1.f)
+	{
+		Rules.RipeBudGrowthLoss = Loss;
+		FPlant Plant = ContentPlant(Stage);
+		Plant.FlowerProgress = Progress;
+		AdvanceGameHour(Plant, RoundStrain(), Rules, FLight{ 1.f, 0.f });
+		return Plant.BudGrams;
+	};
+	EXPECT_NEAR(GainedInAnHour(0.f), 0.5, Close, "as before");
+	EXPECT_NEAR(GainedInAnHour(0.75f), 0.125, Close, "a quarter of the rate");
+	const float Flowering = GainedInAnHour(0.f, EStage::Flowering, 0.25f);
+	EXPECT_GT(Flowering, 0.f, "buds grow in flower");
+	EXPECT_NEAR(GainedInAnHour(0.75f, EStage::Flowering, 0.25f), Flowering, Close, "and only a ripe plant's growth slows");
+}
+
+SIM_TEST("the hairs turn brown before the resin turns cloudy")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules();
+	const auto Hairs = [&](EStage Stage, float Progress)
+	{
+		FPlant Plant = ContentPlant(Stage);
+		Plant.FlowerProgress = Progress;
+		return LookOf(Plant, Strain, Rules);
+	};
+	EXPECT_TRUE(Hairs(EStage::Flowering, 0.9f).BrownHairShare == 0.f, "no browning unless the rules say");
+	Rules.HairsTurnRipeness = 0.25f;
+	Rules.HairsBrownRipeness = 0.75f;
+	EXPECT_NEAR(Hairs(EStage::Flowering, 0.2f).BrownHairShare, 0.0, Close, "all white at first");
+	EXPECT_NEAR(Hairs(EStage::Flowering, 0.5f).BrownHairShare, 0.5, Close, "half brown");
+	EXPECT_NEAR(Hairs(EStage::Flowering, 0.75f).BrownHairShare, 1.0, Close, "all brown");
+	EXPECT_NEAR(Hairs(EStage::Flowering, 0.75f).ClearShare, 0.25, Close, "while a quarter of the heads are still clear");
+	EXPECT_NEAR(Hairs(EStage::Vegetative, 0.f).BrownHairShare, 0.0, Close, "none before flowering");
+	EXPECT_NEAR(Hairs(EStage::Dead, 0.5f).BrownHairShare, 0.5, Close, "a plant that died in flower keeps its hairs");
+}
+
+SIM_TEST("plant food: the preset's capful, and a pot that holds only so much")
+{
+	FRules Rules = RoundRules();
+	Rules.FeedPerCapful = 0.4f;
+	FPlant Plant = ContentPlant(EStage::Vegetative);
+	FeedCapfuls(Plant, Rules, 1.f);
+	EXPECT_NEAR(Plant.Feed, 0.9, Close, "one capful");
+	FeedCapfuls(Plant, Rules, 0.5f);
+	EXPECT_NEAR(Plant.Feed, 1.1, Close, "half a capful");
+	FeedCapfuls(Plant, Rules, -3.f);
+	FeedCapfuls(Plant, Rules, std::nanf(""));
+	EXPECT_NEAR(Plant.Feed, 1.1, Close, "nothing taken back, and no number that isn't one");
+
+	Feed(Plant, 3e38f);
+	Feed(Plant, 3e38f);
+	EXPECT_NEAR(Plant.Feed, MostSoilFood, Close, "a huge amount twice stops at what the pot holds");
+	Water(Plant, Rules, 1e30f);
+	EXPECT_TRUE(std::isfinite(Plant.Feed), "and washing it out stays a number");
+
+	Plant.Feed = 1e30f; // a save from before the limit
+	AdvanceGameHour(Plant, RoundStrain(), Rules, FLight{ 1.f, 0.f });
+	EXPECT_TRUE(Plant.Feed <= MostSoilFood, "comes back into range in the next hour");
+}
+
+// ---------------------------------------------------------------------------
+// The seed's own hour reaches everything that reads ripeness
+
+namespace
+{
+	// The ripeness rules with biology sped up, as the game runs it, and everything that reads ripeness on.
+	FRules SeedHourRules()
+	{
+		FRules Rules = RipenessRules(); // 16 game hours either way
+		Rules.BiologySpeed = 2.f;       // 32 biological hours at this speed: half the 64 of flowering
+		Rules.AmberPotencyLoss = 0.4f;
+		Rules.HairsTurnRipeness = 0.25f;
+		Rules.HairsBrownRipeness = 0.75f;
+		Rules.SmellAtRipe = 10.f;
+		Rules.SmellVegFactor = 0.2f;
+		return Rules;
+	}
+
+	// A flowering plant with buds and a clean record, this far through flower, with this seed's shift.
+	FPlant SeedInFlower(float Shift, float Progress)
+	{
+		FPlant Plant = ContentPlant(EStage::Flowering);
+		Plant.RipenShift = Shift;
+		Plant.FlowerProgress = Progress;
+		Plant.BudGrams = 10.f;
+		Plant.FlowerStatHours = 1.f;
+		Plant.FlowerCareSum = 1.f;
+		Plant.FlowerLightSum = 1.f;
+		return Plant;
+	}
+}
+
+SIM_TEST("a seed's own hour reaches the potency, the loupe, the hairs, the smell and what the harvest remembers")
+{
+	const FStrain Strain = RoundStrain(); // its ripe window is half of flowering
+	const FRules Rules = SeedHourRules();
+
+	// The earliest seed is half of flowering ahead: at 7/8 of the way it is well past its peak.
+	const FPlant Early = SeedInFlower(-1.f, 0.875f);
+	EXPECT_NEAR(Ripeness(Early, Strain, Rules), 1.375, Close, "16 game hours are 32 biological ones at twice the speed");
+	FBatch Batch;
+	EXPECT_TRUE(Harvest(Early, Strain, Rules, 1.f, Batch), "it can be cut");
+	EXPECT_NEAR(Batch.PotencyPercent, 17.0, Close, "3/8 of the heads are amber");
+	EXPECT_NEAR(Batch.CutRipeness, 1.0, Close, "this seed was inside its window, though the strain was 7/8 of the way");
+	EXPECT_NEAR(GradeBatch(Batch, Rules).CutRipeness, 1.0, Close, "and the report card carries it to the bag");
+	FBatch Stood;
+	EXPECT_TRUE(Harvest(SeedInFlower(-1.f, 1.25f), Strain, Rules, 1.f, Stood), "it can still be cut");
+	EXPECT_NEAR(Stood.CutRipeness, 1.25, Close, "a quarter of flowering past the end of this seed's window");
+	EXPECT_NEAR(LookOf(Early, Strain, Rules).AmberShare, 0.375, Close, "the loupe shows the amber");
+	EXPECT_NEAR(LookOf(Early, Strain, Rules).BrownHairShare, 1.0, Close, "and brown hairs");
+	EXPECT_NEAR(SmellOf(SeedInFlower(-1.f, 0.49f), Strain, Rules), 5.0 * 0.992, Close,
+		"just short of its peak it smells almost ripe, so nothing jumps when it ripens");
+
+	// The latest seed is as far behind.
+	const FPlant Late = SeedInFlower(1.f, 0.75f);
+	EXPECT_TRUE(Harvest(Late, Strain, Rules, 1.f, Batch), "it can be cut");
+	EXPECT_NEAR(Batch.PotencyPercent, 14.0, Close, "a quarter of the way up from an early cut");
+	EXPECT_NEAR(Batch.CutRipeness, 0.25, Close, "and the harvest says so");
+	EXPECT_NEAR(LookOf(Late, Strain, Rules).CloudyShare, 0.25, Close, "most heads still clear");
+	EXPECT_NEAR(LookOf(Late, Strain, Rules).BrownHairShare, 0.0, Close, "hairs still white");
+
+	// Early in flower a late seed is behind the start, which counts as the start and no less.
+	const FPlant Young = SeedInFlower(1.f, 0.25f);
+	EXPECT_TRUE(Harvest(Young, Strain, Rules, 1.f, Batch), "it can be cut");
+	EXPECT_NEAR(Batch.PotencyPercent, 12.0, Close, "no weaker than a cut on the first day");
+	EXPECT_NEAR(Batch.CutRipeness, 0.0, Close, "not below 0, which would read as not known");
+	EXPECT_NEAR(SmellOf(Young, Strain, Rules), 1.0, Close, "and no fainter than before it flowered");
+}
+
+SIM_TEST("a seed's own hour moves the end of its ripe window too")
+{
+	const FRules Rules = RipenessRules();
+	const FStrain Strain = RoundStrain();
+	const auto OverripeAtHour = [&](float Roll)
+	{
+		FGrower Grower;
+		Grower.LightHours = 24;
+		FPlant Plant = NewPlant(Rules);
+		RollRipening(Plant, Rules, Roll);
+		for (int Hour = 1; Hour <= 24 * 30; ++Hour)
+		{
+			TendOneHour(Plant, Strain, Rules, Grower, Hour - 1);
+			if (Plant.Stage == EStage::Overripe)
+			{
+				return Hour;
+			}
+		}
+		return 0;
+	};
+	const int Middle = OverripeAtHour(0.5f);
+	EXPECT_TRUE(Middle > 0, "the middle seed goes overripe");
+	EXPECT_NEAR(OverripeAtHour(0.f), Middle - 16, 1.01, "the earliest seed 16 hours sooner");
+	EXPECT_NEAR(OverripeAtHour(1.f), Middle + 16, 1.01, "the latest one 16 hours later");
+}
+
+SIM_TEST("a seed's shift is always a number from -1 to 1, and one that isn't never moves it past the spread")
+{
+	const FStrain Strain = RoundStrain();
+	const FRules Rules = RipenessRules();
+	for (const float Roll : { -3.f, 7.f, std::nanf("") })
+	{
+		FPlant Plant = NewPlant(Rules);
+		RollRipening(Plant, Rules, Roll);
+		// Not a number here would be written to the save, and the save would then not load.
+		EXPECT_TRUE(Plant.RipenShift >= -1.f && Plant.RipenShift <= 1.f, "rolled " + std::to_string(Roll));
+	}
+	FPlant Odd = NewPlant(Rules);
+	Odd.FlowerProgress = 1.25f;
+	Odd.RipenShift = 1e9f; // a damaged save
+	EXPECT_NEAR(Ripeness(Odd, Strain, Rules), 1.0, Close, "no later than the latest seed");
+	Odd.RipenShift = std::nanf("");
+	EXPECT_NEAR(Ripeness(Odd, Strain, Rules), 1.25, Close, "no number at all is the middle seed");
+}
+
+SIM_TEST("a harvest from a save with impossible sums still comes out a sane strength")
+{
+	FPlant Plant = SeedInFlower(0.f, 1.f);
+	Plant.FlowerStatHours = 1e-30f;
+	Plant.FlowerStressSum = 1e30f;
+	Plant.FlowerLightSum = 1e30f;
+	FBatch Batch;
+	EXPECT_TRUE(Harvest(Plant, RoundStrain(), RoundRules(), 1.f, Batch), "it can be cut");
+	EXPECT_NEAR(Batch.PotencyPercent, 12.0, Close, "stress and light are each at most 1: 20 % less the full stress penalty");
+}
+
+SIM_TEST("a pot holds more food than any rules row needs to burn a plant")
+{
+	int Found = 0;
+	for (const auto& Column : RulesNumberColumns)
+	{
+		if (std::string(Column.Name) == "FeedBurnMax")
+		{
+			++Found;
+			EXPECT_TRUE(Column.Max <= MostSoilFood, "every burn level the tables allow can be reached");
+		}
+	}
+	EXPECT_TRUE(Found == 1, "FeedBurnMax is a rules column");
+}
+
+SIM_TEST("a batch nobody measured reads as not known, not as cut when flowering began")
+{
+	EXPECT_TRUE(FBatch{}.CutRipeness < 0.f && FQuality{}.CutRipeness < 0.f, "a harvest or bag saved before this reads as below 0");
+}
+
+SIM_TEST("the rules check wants the hairs to start browning before they have all browned")
+{
+	const auto Problems = [](float Turn, float Brown)
+	{
+		FRules Rules = RulesRow("GrowersCut");
+		Rules.HairsTurnRipeness = Turn;
+		Rules.HairsBrownRipeness = Brown;
+		int Count = 0;
+		ValidateRules(Rules, [&Count](const char*, const char*) { ++Count; });
+		return Count;
+	};
+	EXPECT_TRUE(Problems(0.3f, 0.7f) == 0, "in order");
+	EXPECT_TRUE(Problems(0.3f, 0.f) == 0, "no browning at all needs no order");
+	EXPECT_TRUE(Problems(0.7f, 0.7f) == 1, "both at once is refused");
+	EXPECT_TRUE(Problems(0.7f, 0.3f) == 1, "backwards is refused");
+}
+
+SIM_TEST("every column in the plant tables fills the number it is named for")
+{
+	const std::string Table = ReadFile(RepoRoot() + "/Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/PlantModelColumns.h");
+	for (const auto& Column : RulesNumberColumns)
+	{
+		EXPECT_TRUE(Table.find(std::string("\"") + Column.Name + "\", &FRules::" + Column.Name + ",") != std::string::npos,
+			std::string("PlantModelColumns.h: the rules column ") + Column.Name + " fills another number");
+	}
+	for (const auto& Column : StrainNumberColumns)
+	{
+		EXPECT_TRUE(Table.find(std::string("\"") + Column.Name + "\", &FStrain::" + Column.Name + ",") != std::string::npos,
+			std::string("PlantModelColumns.h: the strain column ") + Column.Name + " fills another number");
+	}
+}
+
+SIM_TEST("the Unreal plant look copies everything the model's look holds")
+{
+	const std::string Folder = RepoRoot() + "/Plugins/FeloniousSim/Source/FeloniousSim";
+	const std::string Header = ReadFile(Folder + "/Public/Growing/PlantModel.h");
+	const std::string Source = ReadFile(Folder + "/Private/Growing/PlantDataRows.cpp");
+	const size_t At = Header.find("struct FLook");
+	const size_t From = Source.find("FPlantLook::FromModel(");
+	EXPECT_TRUE(At != std::string::npos && From != std::string::npos, "FLook and FPlantLook::FromModel are there");
+	const std::string Look = Header.substr(At, Header.find("};", At) - At);
+	const std::string Copies = Source.substr(From, Source.find("\n}", From) - From);
+
+	const std::regex Member(R"((?:EStage|bool|float|int)\s+(\w+)\s*=)");
+	int Count = 0;
+	for (std::sregex_iterator It(Look.begin(), Look.end(), Member), End; It != End; ++It, ++Count)
+	{
+		const std::string Name = (*It)[1].str();
+		EXPECT_TRUE(std::regex_search(Copies, std::regex("Out\\." + Name + R"( = [^;]*Look\.)" + Name + R"(\b)")),
+			"PlantDataRows.cpp: FPlantLook::FromModel doesn't copy " + Name);
+	}
+	EXPECT_TRUE(Count >= 15, "FLook's values were found");
+}
+
 // What a harvest remembers: how ripe it was cut and the worst trouble its plant had, so a
 // buyer can talk about it. The exact sums use the made-up strain and rules above.
 
@@ -2540,4 +2937,13 @@ SIM_TEST("what a harvest remembers: careless growing is reported as what it was,
 		EXPECT_TRUE(Batch.WorstTrouble == Case.Expected, std::string(Case.What) + ": the harvest says " + TroubleName(Batch.WorstTrouble));
 		EXPECT_GT(Batch.WorstTroubleStress, 0.f, Case.What);
 	}
+}
+
+SIM_TEST("an impossible frame size in a save doesn't turn the buds into less than nothing")
+{
+	FPlant Plant = ContentPlant(EStage::Ripe);
+	Plant.FlowerProgress = 1.f;
+	Plant.Frame = -1e12f;
+	AdvanceGameHour(Plant, RoundStrain(), RipenessRules(), FLight{ 1.f, 0.f });
+	EXPECT_TRUE(Plant.BudGrams >= 0.f && Plant.BudGrams < 1000.f, "the bud weight stays sane: " + SimTest::Num(Plant.BudGrams));
 }

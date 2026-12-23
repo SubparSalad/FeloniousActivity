@@ -1,6 +1,11 @@
 // The closet: the pot under the lamp, the starter kit on its shelf and box, and
 // the wall clock beside it. The plant and the soil are the only health display
 // the game has, so they get the middle of the screen.
+//
+// What you see is rendered pictures, lit and moved by closetstage.js. This file says what can be
+// tapped and what a tap does, and draws the few things that are still lines: the clock's hands
+// and the sparkles. Until the pictures have come (and on a phone that can't show them) it also
+// draws the whole closet the old way, flat, so the game never waits for them.
 
 import { LIGHT_DEFS, PX_PER_CM, drawLamp, drawLight, drawPlant, drawPot, lampY } from './plant.js';
 import * as art from './art.js';
@@ -25,8 +30,49 @@ const BOX_Y = 446;
 // The core calls a pot with any plant in it taken. A dead one isn't growing: it has to come out.
 const takenText = (pot) => reasonText(pot.stage === 'Dead' ? 'DeadPlant' : 'AlreadyPlanted');
 
+// Where the wall clock hangs, in scene units, and its size beside the drawing's own. The same three
+// numbers as CLOCK in Tools/browser-art/closet.py, which renders the clock there: pictures.test.mjs
+// holds the two together. It hangs clear of the door's casing, which a full-size clock touched.
+const CLOCK = [40, 96, 0.72];
+
+// The hands of the rendered wall clock, which has none of its own. Drawn where that clock hangs.
+function clockHands(minute) {
+  const m = ((minute % 720) + 720) % 720;
+  const hand = (angle, long, wide) => `<path d="M0 3 V${-long}" stroke="#191a1d" stroke-width="${wide}" stroke-linecap="round" transform="rotate(${angle.toFixed(1)})"/>`;
+  return `<g transform="translate(-1.5 -1.5)">${hand((m / 720) * 360, 15, 3.4)}${hand(((m % 60) / 60) * 360, 23, 2)}<circle r="2.2" fill="#191a1d"/></g>`;
+}
+
+// The closet's pictures, and the code that shows them, are fetched at the first touch and not
+// before. Everything the page asks for by itself counts toward the game's start, which has to fit
+// a slow phone (Tools/prototype/build/budget.mjs), and the title screen needs none of it. This
+// makes the empty box the pictures will stand in, and says what to do once they are there.
+const FADE_MS = 380;   // the drawing fades off the pictures over this long (closet.css has the same number)
+function renderedCloset(whenReady) {
+  // Where there is no page (a test that only asks the closet for its words), there are no pictures.
+  if (typeof document === 'undefined') return { node: null, ready: false, shown: false, fading: false, update() {}, topY: () => 0, whenReady };
+  const node = document.createElement('div');
+  node.className = 'stage';
+  node.dataset.scene = 'closet';
+  node.hidden = true;
+  node.setAttribute('aria-hidden', 'true');
+  // ready: the pictures show the closet as it is now. shown: the drawing over them is gone.
+  const stage = { node, ready: false, shown: false, fading: false, update() {}, topY: () => 0, whenReady };
+  const touches = ['pointerdown', 'keydown'];
+  const fetchThem = () => {
+    for (const kind of touches) removeEventListener(kind, fetchThem, true);
+    // If they can't be had (no signal, or a phone too old for them) the drawing simply stays.
+    import('./closetstage.js').then((made) => made.createClosetStage(stage)).catch(() => {});
+  };
+  for (const kind of touches) addEventListener(kind, fetchThem, true);
+  return stage;
+}
+
 export function createCloset(game) {
   const paint = painter();
+  // When the pictures have something new to show, the closet is drawn again as it last was.
+  let last = null;
+  const again = () => { if (last) scene.update(last.root, last.ui); };
+  const stage = renderedCloset(again);
   let topY = 0;
   let grab = null;   // the lamp's height when the drag began
 
@@ -68,30 +114,25 @@ export function createCloset(game) {
     },
   };
 
-  return {
+  const scene = {
     id: 'closet',
     name: 'Closet',
     icon: '<path d="M5 2 h20 v22 h-20 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 22 V14 M15 17 C10 17 9 13 9 11 C13 11 15 13 15 17 M15 15 C20 15 21 11 21 9 C17 9 15 11 15 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+
+    // The pictures of the closet, under this drawing (room.js puts them there).
+    stage: stage.node,
 
     build: () => `
       <defs>${LIGHT_DEFS}
         <linearGradient id="closet-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4232"/><stop offset="0.65" stop-color="#3a352c"/><stop offset="1" stop-color="#2b2925"/></linearGradient>
         <clipPath id="closet-inside"><rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}"/></clipPath>
       </defs>
-      <rect x="-300" y="-600" width="960" height="${FLOOR + 600}" fill="#343941"/>
-      <rect x="-300" y="${FLOOR}" width="960" height="400" fill="#262a30"/>
-      <path d="M-300 ${FLOOR} H660" stroke="#1c1f24" stroke-width="3"/>
+      <g data-part="wall"></g>
       <g data-part="spill"></g>
-      <rect x="88" y="${CEILING - 8}" width="262" height="${FLOOR - CEILING + 8}" fill="#565d68"/>
-      <rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}" fill="url(#closet-back)"/>
-      <path d="M96 ${FLOOR} L120 462 H320 L342 ${FLOOR} Z" fill="#23211d"/>
-      <path d="M-300 474 C-120 478 20 486 104 480" fill="none" stroke="#16181b" stroke-width="3"/>
-      <g transform="translate(46 96)" data-part="clock"></g>
+      <g data-part="frame"></g>
+      <g transform="translate(${CLOCK[0]} ${CLOCK[1]}) scale(${CLOCK[2]})" data-part="clock"></g>
       <g clip-path="url(#closet-inside)"><g transform="translate(${SOIL.x} ${SOIL.y})" data-part="light"></g></g>
-      <rect x="262" y="${SHELF_Y}" width="80" height="7" fill="#6b6455"/>
-      <path d="M270 ${SHELF_Y + 7} l0 14 l10 -14 Z" fill="#544e42"/>
-      <rect x="266" y="${BOX_Y}" width="72" height="${FLOOR - BOX_Y}" fill="#8a7455" stroke="#a88f6b"/>
-      <path d="M302 ${BOX_Y} V${FLOOR}" stroke="#a88f6b" stroke-width="5" stroke-opacity="0.5"/>
+      <g data-part="fittings"></g>
       <g data-part="shelf"></g>
       <g transform="translate(${SOIL.x} ${SOIL.y})">
         <g data-part="pot"></g>
@@ -103,10 +144,52 @@ export function createCloset(game) {
       <g data-part="door"></g>`,
 
     update(root, ui) {
+      last = { root, ui };
       const { view, page } = ui;
       const pot = view.pot;
       const lamp = { on: true, heightCm: view.lamp.heightCm, distanceCm: view.lamp.gapCm, bestCm: ui.rules.lamp.bestGapCm, burnCm: ui.rules.lamp.burnGapCm };
 
+      // The pictures are kept up to date from the moment they have come. When they show the closet
+      // as it is, the drawing over them fades away, and from then on only the little that lies over
+      // the pictures is drawn here.
+      stage.update(ui);
+      if (stage.ready && !stage.shown && !stage.fading) {
+        const calm = document.documentElement.classList.contains('calm');
+        stage.fading = true;
+        root.classList.add('pictures-in');
+        setTimeout(() => { stage.shown = true; root.classList.remove('pictures-in'); again(); }, calm ? 0 : FADE_MS);
+      }
+
+      // The drawn plant sways by an animation on its group. Groups in a drawing can't be moved by the
+      // phone's picture chip alone: the page has to redo its sums 60 times a second for as long as
+      // one sways, even an empty one. With the pictures there, nothing in the drawing sways.
+      const drawnPlant = root.querySelector('[data-part="plant"]');
+      if (drawnPlant && drawnPlant.classList.contains('plant-sway') === stage.shown) drawnPlant.classList.toggle('plant-sway', !stage.shown);
+
+      if (stage.shown) {
+        topY = pot.planted ? stage.topY() : 0;
+        for (const gone of ['wall', 'spill', 'frame', 'light', 'fittings', 'shelf', 'lamp', 'can', 'door', 'pot', 'hand']) paint(root, gone, 'pictures', () => '');
+        paint(root, 'clock', ['pictures', view.clock.minute], () => clockHands(view.clock.minute));
+        paint(root, 'plant', ['pictures', topY, page.stageGlow, page.grew], () => {
+          if (!pot.planted) return '';
+          if (page.grew) return `${page.grew.glints ? sparkles(topY) : ''}${page.grew.grewCm ? `<text class="grew-tag" x="46" y="${(topY - 2).toFixed(1)}">+${page.grew.grewCm} cm</text>` : ''}`;
+          return page.stageGlow ? sparkles(topY) : '';
+        });
+        return;
+      }
+
+      // The old flat closet, for as long as there are no pictures.
+      paint(root, 'wall', 'drawn', () => `<rect x="-300" y="-600" width="960" height="${FLOOR + 600}" fill="#343941"/>
+        <rect x="-300" y="${FLOOR}" width="960" height="400" fill="#262a30"/>
+        <path d="M-300 ${FLOOR} H660" stroke="#1c1f24" stroke-width="3"/>`);
+      paint(root, 'frame', 'drawn', () => `<rect x="88" y="${CEILING - 8}" width="262" height="${FLOOR - CEILING + 8}" fill="#565d68"/>
+        <rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}" fill="url(#closet-back)"/>
+        <path d="M96 ${FLOOR} L120 462 H320 L342 ${FLOOR} Z" fill="#23211d"/>
+        <path d="M-300 474 C-120 478 20 486 104 480" fill="none" stroke="#16181b" stroke-width="3"/>`);
+      paint(root, 'fittings', 'drawn', () => `<rect x="262" y="${SHELF_Y}" width="80" height="7" fill="#6b6455"/>
+        <path d="M270 ${SHELF_Y + 7} l0 14 l10 -14 Z" fill="#544e42"/>
+        <rect x="266" y="${BOX_Y}" width="72" height="${FLOOR - BOX_Y}" fill="#8a7455" stroke="#a88f6b"/>
+        <path d="M302 ${BOX_Y} V${FLOOR}" stroke="#a88f6b" stroke-width="5" stroke-opacity="0.5"/>`);
       paint(root, 'clock', view.clock.minute, () => art.clock(view.clock.minute));
       paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, page.sprout, page.stageGlow, page.grew], () => {
         if (!pot.planted) { topY = 0; return ''; }
@@ -165,4 +248,5 @@ export function createCloset(game) {
       return list;
     },
   };
+  return scene;
 }

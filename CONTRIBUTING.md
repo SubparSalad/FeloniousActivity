@@ -1,6 +1,6 @@
 # Contributing
 
-How to report a bug or share an idea, and how a change gets into Felonious Activity.
+How to report a bug or share an idea, how to build and test the game, and how a change gets in.
 
 [Home](README.md) · [Project status](docs/status.md) · [Roadmap](docs/roadmap.md) · [Patch notes](docs/patch-notes/README.md) · [Bug hunt](docs/bug-hunt/README.md) · [All docs](docs/README.md)
 
@@ -14,6 +14,37 @@ Yours may already be in the [bug hunt](docs/bug-hunt/README.md) or on the [roadm
 
 > [!IMPORTANT]
 > The code is public to read, but it isn't open source. No part of it may be copied, changed, shared or used without written permission. See the [license](LICENSE).
+
+## Build and test it
+
+The rules of the game are plain C++ that runs without a game engine, so testing them takes only Git and a C++ compiler on a Linux PC:
+
+```bash
+# Test the simulation's rules
+bash Tools/test-sim.sh
+
+# Build the browser version
+bash Tools/build-prototype.sh
+
+# Check the repository
+bash Tools/check-repo.sh
+```
+
+Building the browser version also needs Emscripten. [Tools](Tools/README.md) lists every command.
+
+What's in each folder:
+
+```text
+FeloniousActivity/
+├── Data/       Numbers, words
+├── Plugins/    Simulation code
+├── SourceArt/  Art and sound
+├── Tools/      Game and scripts
+├── docs/       Plans and guides
+└── .github/    Checks and forms
+```
+
+Big files, such as models, sounds and pictures, are stored with [Git LFS](https://git-lfs.com).
 
 ## From an idea to `main`
 
@@ -86,7 +117,7 @@ Two pull requests that change the same line stop each other: the second can't me
 | Choices to review | A page in [docs/to-review](docs/to-review/). It needs no line in `docs/README.md`. |
 | Notes for picking a job up again | A page in `docs/resume/`. It needs no line either. |
 | A kind of save section | [A file in Tests/SaveSystems](Plugins/FeloniousSim/Tests/SaveSystems/README.md). |
-| A saved number | Run `SAVE_RANGES=add bash Tools/test-sim.sh` once. It writes the line to the right file in [Fixtures/SaveRanges](Plugins/FeloniousSim/Tests/Fixtures/SaveRanges/README.md). |
+| A saved number | Run `SAVE_RANGES=add bash Tools/test-sim.sh` once. It writes the line to a file for its example in `Plugins/FeloniousSim/Tests/Fixtures/SaveRanges/`, so don't add it to `SaveRanges.txt` yourself. |
 | A simulation test | A `.cpp` file in `Plugins/FeloniousSim/Tests/`. The scripts find it. |
 | A browser game test | A file named `<part>.test.mjs` in `Tools/prototype/build/`. `Tools/test-prototype.sh` finds it. |
 | A tool's test | A file named `test_<tool>.py` in `Tools/tests/`. |

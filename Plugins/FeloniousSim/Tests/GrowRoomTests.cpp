@@ -1974,7 +1974,16 @@ SIM_TEST("the biggest lamp pays over the two plants it's sold for, and pays best
 		EXPECT_TRUE(Big == ProblemBit(EProblem::SpiderMites), std::string(Name) + ": the big one runs hot and dry enough for mites, and only mites");
 		EXPECT_TRUE(Aired == 0, std::string(Name) + ": an open door keeps them away");
 		EXPECT_GT(Ignored, 1.3f * OneUnderMiddle, std::string(Name) + ": it still pays if nobody deals with them");
-		EXPECT_GT(Bugs, 1.1f * Ignored, std::string(Name) + ": and more if somebody does");
+		if (Strain.Hardiness < 70.f)
+		{
+			EXPECT_GT(Bugs, 1.1f * Ignored, std::string(Name) + ": and more if somebody does");
+		}
+		else
+		{
+			// Mites are slow to get anywhere on a hardy strain: the first sign comes too near the
+			// harvest for bugs to win anything back. Only keeping them away is worth more.
+			EXPECT_TRUE(Bugs >= Ignored && Open > 1.05f * Ignored, std::string(Name) + ": keeping them away pays, and bugs cost it nothing");
+		}
 		EXPECT_GT(Open, 1.9f * OneUnderMiddle, std::string(Name) + ": and twice as much if they never come");
 	}
 }

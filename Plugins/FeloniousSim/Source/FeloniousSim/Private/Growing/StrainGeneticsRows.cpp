@@ -9,6 +9,7 @@ PlantSim::FGeneticsRules FPlantGeneticsRulesRow::ToModel() const
 	Out.Version = Version;
 	Out.bStrainGenetics = bStrainGenetics;
 	Out.bPlayerBreeding = bPlayerBreeding;
+	Out.bTrueToType = bTrueToType;
 	Out.GerminationDaysSpread = GerminationDaysSpread;
 	Out.SeedlingDaysSpread = SeedlingDaysSpread;
 	Out.VegDaysSpread = VegDaysSpread;

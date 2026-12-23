@@ -5,7 +5,7 @@
 
 **Done:** two measurements (200 runs x 2 players x 56 days; 14 setups x 100 runs x 70 days), two attacks (21 and 19 findings), 94 claims checked, 18 contradictions with other pages settled. All in the project's files under `past-week-two/`.
 
-**Open questions for the developer (the part's "Assumptions, yours to reverse"):** the order of the specials; each pot with its own lamp and dial (kit $130); the card as a bookmark; moving up at $1,000; the game's own web address, which a month-long run needs on an iPhone.
+**Open questions for the developer (the part's "Assumptions, yours to reverse"):** the order of the specials; ~~each pot with its own lamp and dial~~ (answered: plants share a lamp, by [the light rule](../to-review/open-choices.md#lighting-more-than-one-plant)); the card as a bookmark; moving up at $1,000; the game's own web address, which a month-long run needs on an iPhone.
 
 **Next 3 actions (for the coordinator to hand out):**
 1. B1, the block, once the grow cycle's slice 1 (preset slices, kept sweep) has merged. Words and the four new regulars' rows can be made beside it.
