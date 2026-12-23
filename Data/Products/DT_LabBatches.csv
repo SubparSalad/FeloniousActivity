@@ -1,4 +1,4 @@
 Name,Release,DisplayName,MinSkillLevel,OutputTimes,WindowTimes,WorkTimes,TrailTimes,PlayerText,Notes
 Half,Update1,A half batch,0,0.5,1.25,0.7,0.6,Room to think. Everybody starts here.,None
 Full,Update1,A full batch,0,1,1,1,1,What the sheet is written for.,None
-Double,Update1,A double batch,4,2,0.6,1.5,2.4,"Half the time for each one, half the room for a mistake, and twice as much to find.",The crafting design's bigger batches (C25).
+Double,Update1,A double batch,4,2,0.6,1.5,2.4,"Three quarters of the time for each one, six tenths of the room for a mistake, and more than twice as much to find.",The crafting design's bigger batches (C25).
