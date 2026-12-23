@@ -297,7 +297,15 @@ namespace Proto
 		R = FRun();
 		R.Phase = EPhase::Awake;
 		R.Seed = Seed;
-		R.Tester = Tester;
+		// A label, never a name: letters and digits only, whatever was sent. The session log has no way to quote the rest.
+		R.Tester.clear();
+		for (const char Letter : Tester)
+		{
+			if ((Letter >= '0' && Letter <= '9') || (Letter >= 'A' && Letter <= 'Z') || (Letter >= 'a' && Letter <= 'z'))
+			{
+				R.Tester += Letter;
+			}
+		}
 		R.Seeds = W.Seeds;
 		R.Baggies = W.Baggies;
 		R.LampCm = static_cast<float>(W.Tune("LampStartCm"));
@@ -1050,6 +1058,11 @@ namespace Proto
 		{
 			EndRun();
 			return;
+		}
+		if (R.Today.bPlantDied)
+		{
+			// It died in the night. The line from bedtime may promise a harvest, and the summary is read in the morning.
+			WritePlantLine();
 		}
 		WriteMoneyLine(bPassedOut);
 		if (!R.Summary.Plant.Row.empty())

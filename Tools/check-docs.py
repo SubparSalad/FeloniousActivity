@@ -51,7 +51,8 @@ PROPOSED = {
     # docs/mechanics/
     "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HidingSpots", "DT_Items",
     "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
-    "DT_SmellRooms", "DT_SmellSources", "DT_Wallets", "DT_WarmthEvents", "DT_Witnesses",
+    "DT_SmellRooms", "DT_SmellSources", "DT_TenantLessons", "DT_TenantRules", "DT_Wallets",
+    "DT_WarmthEvents", "DT_Witnesses",
     # docs/guides/build-weeks/weeks-39-43.md
     "DT_StreetPeople",
     # docs/guides/build-weeks/weeks-44-47.md
@@ -61,7 +62,7 @@ PROPOSED = {
 }
 
 # Pages that GitHub or a tool shows on its own, so nothing needs to link to them.
-STANDALONE = re.compile(r"^(CLAUDE\.md$|\.github/|docs/changes/|docs/resume/)")
+STANDALONE = re.compile(r"^(CLAUDE\.md$|\.github/|docs/changes/|docs/bug-hunt/bugs/|docs/resume/)")
 
 FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.S | re.M)
 CODE = re.compile(r"`[^`\n]*`")

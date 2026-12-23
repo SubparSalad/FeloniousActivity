@@ -298,6 +298,10 @@ struct FELONIOUSACTIVITY_API FRecipeStepRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Quality")
 	float QualityWeight = 1.f;
 
+	/** How many times the step asks for its move: the cuts in the trim mini-game. 0 means the step is one go. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Step")
+	int32 Repeats = 0;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
@@ -689,6 +693,26 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 	/** How strong the effect is. Its unit depends on Effect. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
 	float EffectAmount = 0.f;
+
+	/** A watering can: the share of one pot it pours each real second the player holds it. 0 for everything else. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Watering")
+	float PourPotSharePerSecond = 0.f;
+
+	/** A hanging lamp: centimeters above the soil it hangs on day 1. 0 for everything that doesn't hang. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hanging")
+	float HangStartCm = 0.f;
+
+	/** The lowest the chain lets it hang, in centimeters above the soil. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hanging")
+	float HangMinCm = 0.f;
+
+	/** The highest the chain lets it hang, in centimeters above the soil. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hanging")
+	float HangMaxCm = 0.f;
+
+	/** One notch of the chain, in centimeters. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hanging")
+	float HangStepCm = 0.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
