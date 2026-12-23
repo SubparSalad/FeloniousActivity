@@ -795,9 +795,9 @@ namespace SimTest
 			return Hour;
 		}
 
-		// A week's vacation on a community server: a search and an arrest waiting for two of the
-		// crew, the second one's suspect back once already, and a report nobody has read. Its
-		// times are real seconds, not in-game minutes.
+		// A week's vacation on a community server: part hours carried over, a search and an arrest
+		// waiting for two of the crew, the second one's suspect on for a while since, and a report
+		// nobody has read. Its times are real seconds, not in-game minutes.
 		inline AwaySim::FAway Away()
 		{
 			using namespace AwaySim;
@@ -806,11 +806,12 @@ namespace SimTest
 			FAway Away;
 			Away.LeftAt = Left;
 			Away.LeftDay = 12;
-			Away.BackAt = Left - 40 * 24 * Hour;
 			Away.SeenAt = Left - 90;
 			Away.SeenDay = 12;
 			Away.BusinessHoursRun = 30;
 			Away.PoliceHoursRun = 54;
+			Away.BusinessCarry = 1'500;
+			Away.PoliceCarry = 2'700;
 			Away.VacationDays = 7;
 			Away.VacationFrom = Left;
 			Away.VacationAgainAt = Left - 26 * 24 * Hour;
@@ -827,9 +828,8 @@ namespace SimTest
 			Arrest.ApprovedMinute = Now - 60;
 			Arrest.SignedAt = Left - 2 * Hour;
 			Arrest.bWaiting = true;
-			Arrest.SuspectBackAt = Left - 900;
-			Arrest.SuspectSeenAt = Left - 300;
-			Arrest.SuspectSpent = 420;
+			Arrest.SeenAt = Left - 300;
+			Arrest.TimeOn = 420;
 			Away.Held = { Search, Arrest };
 			FReport& Report = Away.Report;
 			Report.bUnread = true;

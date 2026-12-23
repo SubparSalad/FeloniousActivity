@@ -1,8 +1,9 @@
 // While you're away in the save: section 67, one crew's time away (Away/AwayModel.h). One per
-// save: who is on and since when, the hours of this absence already run, a vacation, the
-// warrants waiting for somebody and the report of what happened, until it is read. Only the
-// server writes it, and only where the away rules are on (Update 4). Everywhere else the game
-// leaves it out, and a missing section loads as a crew that has never left.
+// save: who is on and since when, the hours of this absence already run and the part hours
+// still to count, a vacation, the warrants waiting for somebody and the report of what
+// happened, until it is read. Only the server writes it, and only where the away rules are on
+// (Update 4). Everywhere else the game leaves it out, and a missing section loads as a crew
+// that has never left.
 //
 // Its times are real seconds on the server's own clock (AwaySim::FSec), since the rules are
 // about how long people are really gone. A warrant's ApprovedMinute is the one in-game time,

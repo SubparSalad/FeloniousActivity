@@ -176,7 +176,7 @@ int main(int, char** Args)
 		Along(Section::Fronts, SoloPlayerSaveKey, SimTest::PlayFronts::Start(), 1200, &SimTest::PlayFronts::Step, Fronts);
 		Along(Section::Deputy, "", SimTest::PlayDeputy::Start(), 1200, &SimTest::PlayDeputy::Step, Deputy);
 		AwaySim::FAway Server; // a crew of one, on since the start
-		AwaySim::Joined(Server, Tables().Away.Rules, 1'800'000'000, false);
+		AwaySim::Joined(Server, Tables().Away.Rules, 1'800'000'000, 1, false);
 		Along(Section::Away, "", Server, 600, &StepAway, &WriteAway);
 		namespace Sample = SimTest::SaveSample;
 		One(Section::Away, "", WriteAway(Sample::Away()));

@@ -485,7 +485,7 @@ namespace Stress
 		const AwaySim::FRules& Rules = Tables().Away.Rules;
 		const SimTest::FSaveTables& Later = SimTest::SaveTables();
 		// From the latest moment the save knows of, on a clock that stays in the years a server can.
-		const AwaySim::FSec Latest = std::max({ Away.SeenAt, Away.LeftAt, Away.BackAt, AwaySim::FSec{ 1'800'000'000 } });
+		const AwaySim::FSec Latest = std::max({ Away.SeenAt, Away.LeftAt, AwaySim::FSec{ 1'800'000'000 } });
 		const AwaySim::FSec Unit = Dice.OneIn(2) ? 60 : Dice.OneIn(2) ? 3600 : 86400;
 		const AwaySim::FSec Now = std::min(Latest, AwaySim::FSec{ 900'000'000'000 }) + Dice.Below(20) * Unit;
 		const int Day = std::min(std::max(Away.SeenDay, Away.LeftDay) + Dice.Below(3), 1'999'999);
@@ -501,8 +501,8 @@ namespace Stress
 		{
 		case 0:
 		{
-			const AwaySim::FCameBack Back = AwaySim::Joined(Away, Rules, Now, Dice.OneIn(2));
-			AwaySim::PushBills(Economy, Back.LeftDay, Day, Back.BillDays);
+			const AwaySim::FCameBack Back = AwaySim::Joined(Away, Rules, Now, Day, Dice.OneIn(2));
+			AwaySim::PushBills(Economy, Back.LeftDay, Day);
 			break;
 		}
 		case 1: AwaySim::Left(Away, Rules, Now, Day); break;

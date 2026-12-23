@@ -37,6 +37,14 @@ namespace SaveSim
 			Fields.Check(Value >= 0 && Value <= HighestSecond);
 		}
 
+		// The part of an hour kept for the next absence: whole hours are run, never saved up.
+		template <typename TFields, typename TSeconds>
+		void PartHour(TFields& Fields, std::uint16_t Tag, TSeconds& Value)
+		{
+			Seconds(Fields, Tag, Value);
+			Fields.Check(Value < 60 * 60);
+		}
+
 		template <typename TFields, typename TPercent>
 		void Percent(TFields& Fields, std::uint16_t Tag, TPercent& Value)
 		{
@@ -47,7 +55,7 @@ namespace SaveSim
 		template <typename TFields, typename THeld>
 		void HeldFields(TFields& Fields, THeld& Held)
 		{
-			auto& [Suspect, Type, ApprovedMinute, SignedAt, bSignedOnline, bWaiting, SuspectBackAt, SuspectSeenAt, SuspectSpent] = Held;
+			auto& [Suspect, Type, ApprovedMinute, SignedAt, bSignedOnline, bWaiting, SeenAt, TimeOn] = Held;
 			Fields.Must(1);
 			Fields.Text(1, Suspect);
 			Fields.Named(2, Type, CaseSim::WarrantNames);
@@ -55,9 +63,8 @@ namespace SaveSim
 			Seconds(Fields, 4, SignedAt);
 			Fields.Bool(5, bSignedOnline);
 			Fields.Bool(6, bWaiting);
-			Seconds(Fields, 7, SuspectBackAt);
-			Seconds(Fields, 8, SuspectSeenAt);
-			Seconds(Fields, 9, SuspectSpent);
+			Seconds(Fields, 7, SeenAt);
+			Seconds(Fields, 8, TimeOn);
 			Fields.Check(!Suspect.empty()); // every warrant is in somebody's case file
 		}
 
@@ -87,24 +94,25 @@ namespace SaveSim
 		template <typename TFields, typename TAway>
 		void AwayFields(TFields& Fields, TAway& Away)
 		{
-			auto& [Online, LeftAt, LeftDay, BackAt, SeenAt, SeenDay, BusinessHoursRun, PoliceHoursRun, VacationDays, VacationFrom, VacationAgainAt,
-				bRaidedThisAbsence, Held, Report] = Away;
+			auto& [Online, LeftAt, LeftDay, SeenAt, SeenDay, BusinessHoursRun, PoliceHoursRun, BusinessCarry, PoliceCarry, VacationDays, VacationFrom,
+				VacationAgainAt, bRaidedThisAbsence, Held, Report] = Away;
 			Fields.Must(1);
 			Fields.Must(2);
 			Fields.Whole(1, Online, 0, MaxOnline);
 			Seconds(Fields, 2, LeftAt);
 			Fields.Whole(3, LeftDay, 0, HighestInGameDay);
-			Seconds(Fields, 4, BackAt);
-			Seconds(Fields, 5, SeenAt);
-			Fields.Whole(6, SeenDay, 0, HighestInGameDay);
-			Fields.Whole(7, BusinessHoursRun, 0, HighestHours);
-			Fields.Whole(8, PoliceHoursRun, 0, HighestHours);
-			Fields.Whole(9, VacationDays, 0, MaxDays);
-			Seconds(Fields, 10, VacationFrom);
-			Seconds(Fields, 11, VacationAgainAt);
-			Fields.Bool(12, bRaidedThisAbsence);
-			Fields.List(13, Held, [](auto& Inner, auto& Warrant) { HeldFields(Inner, Warrant); });
-			Fields.Object(14, [&Away](auto& Inner) { ReportFields(Inner, Away.Report); });
+			Seconds(Fields, 4, SeenAt);
+			Fields.Whole(5, SeenDay, 0, HighestInGameDay);
+			Fields.Whole(6, BusinessHoursRun, 0, HighestHours);
+			Fields.Whole(7, PoliceHoursRun, 0, HighestHours);
+			PartHour(Fields, 8, BusinessCarry);
+			PartHour(Fields, 9, PoliceCarry);
+			Fields.Whole(10, VacationDays, 0, MaxDays);
+			Seconds(Fields, 11, VacationFrom);
+			Seconds(Fields, 12, VacationAgainAt);
+			Fields.Bool(13, bRaidedThisAbsence);
+			Fields.List(14, Held, [](auto& Inner, auto& Warrant) { HeldFields(Inner, Warrant); });
+			Fields.Object(15, [&Away](auto& Inner) { ReportFields(Inner, Away.Report); });
 			if constexpr (TFields::bReading)
 			{
 				Fields.Check(Held.size() <= static_cast<std::size_t>(MaxHeld));

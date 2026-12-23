@@ -241,9 +241,9 @@ SAVE_FIELDS(FrontSim::FVisit, Step, LetterDay, Day, Asked)
 SAVE_FIELDS(FrontSim::FAsked, Question, Answer)
 
 // While you're away: section 67
-SAVE_FIELDS(AwaySim::FAway, Online, LeftAt, LeftDay, BackAt, SeenAt, SeenDay, BusinessHoursRun, PoliceHoursRun, VacationDays, VacationFrom,
-	VacationAgainAt, bRaidedThisAbsence, Held, Report)
-SAVE_FIELDS(AwaySim::FHeld, Suspect, Type, ApprovedMinute, SignedAt, bSignedOnline, bWaiting, SuspectBackAt, SuspectSeenAt, SuspectSpent)
+SAVE_FIELDS(AwaySim::FAway, Online, LeftAt, LeftDay, SeenAt, SeenDay, BusinessHoursRun, PoliceHoursRun, BusinessCarry, PoliceCarry, VacationDays,
+	VacationFrom, VacationAgainAt, bRaidedThisAbsence, Held, Report)
+SAVE_FIELDS(AwaySim::FHeld, Suspect, Type, ApprovedMinute, SignedAt, bSignedOnline, bWaiting, SeenAt, TimeOn)
 SAVE_FIELDS(AwaySim::FReport, bUnread, AwayHours, bVacation, BusinessHours, PoliceHours, bClosed, bDormant, RegularsDriftPercent, TurfLeftPercent,
 	bRaided, bFullSearch, CashTaken, BagsTaken, GramsTaken, bGrowTaken, bStashFound)
 
@@ -488,7 +488,7 @@ NOT_SAVED(DeputySim::FPage, WorkedOut, Ending, bCleared, bMissed, Verdict, Argue
 
 // While you're away
 NOT_SAVED(AwaySim::FRules, FromTables)
-NOT_SAVED(AwaySim::FCameBack, HandedOver, bWasAway, bVacation, BillDays, LeftDay, RegularsDriftPercent, WinBackTimes, TurfLeftPercent)
+NOT_SAVED(AwaySim::FCameBack, HandedOver, bWasAway, bVacation, LeftDay, RegularsDriftPercent, WinBackTimes, TurfLeftPercent)
 NOT_SAVED(AwaySim::FFinds, HandedOver, bGrowInSight, bPackagingInSight, bNotebookInSight, bCaseNamesStash)
 NOT_SAVED(AwaySim::FRaid, HandedOver, bServed, Lost, Result, bGrowTaken, bStashSealed) // what it took is saved by whatever held it, in the same action
 NOT_SAVED(AwaySim::FBeforeYouGo, WorkedOut, CashInSight, BagsInSight, bGrowInSight, CashHidden, BagsHidden, Banked)

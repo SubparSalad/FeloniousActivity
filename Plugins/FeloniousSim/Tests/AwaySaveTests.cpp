@@ -182,12 +182,12 @@ namespace
 		case 0: case 1: case 2: // somebody logs on, less often when the whole crew is off
 			if (!World.bOn[Member] && (Away.Online > 0 || Dice.OneIn(3)))
 			{
-				const FCameBack Back = Joined(Away, Rules(), World.Now, Dice.OneIn(2));
+				const FCameBack Back = Joined(Away, Rules(), World.Now, World.InGameDay, Dice.OneIn(2));
 				World.bOn[Member] = true;
-				Put(Log, "joined", Back.bWasAway, Back.bVacation, Back.BillDays, Back.LeftDay, Back.RegularsDriftPercent, Back.WinBackTimes, Back.TurfLeftPercent);
+				Put(Log, "joined", Back.bWasAway, Back.bVacation, Back.LeftDay, Back.RegularsDriftPercent, Back.WinBackTimes, Back.TurfLeftPercent);
 				if (Back.bWasAway)
 				{
-					PushBills(World.Economy, Back.LeftDay, World.InGameDay, Back.BillDays);
+					PushBills(World.Economy, Back.LeftDay, World.InGameDay);
 					Log += Back.bVacation ? "back from vacation; " : "back; ";
 				}
 			}
@@ -289,8 +289,8 @@ namespace
 				File.Warrant = CaseSim::FWarrant{};
 			}
 		}
-		Put(Log, "away", Away.Online, Away.LeftAt, Away.BusinessHoursRun, Away.PoliceHoursRun, Away.VacationDays, Away.VacationFrom, Away.bRaidedThisAbsence,
-			Away.Held.size(), World.Economy.Cash, World.Stash.Cash);
+		Put(Log, "away", Away.Online, Away.LeftAt, Away.BusinessHoursRun, Away.PoliceHoursRun, Away.BusinessCarry, Away.PoliceCarry, Away.VacationDays,
+			Away.VacationFrom, Away.bRaidedThisAbsence, Away.Held.size(), World.Economy.Cash, World.Stash.Cash);
 	}
 
 	// The away rules and the case files go through their own sections. What's at home is saved by
@@ -367,7 +367,7 @@ SIM_TEST("away save: months of a crew coming and going end the same with the gam
 SIM_TEST("away save: a restarted server counts the crew as gone when they were last seen, and runs no hour twice")
 {
 	FAway Away;
-	Joined(Away, Rules(), Opened, false);
+	Joined(Away, Rules(), Opened, 11, false);
 	Beat(Away, Opened + 3 * Hour, 12);
 	FAway Back;
 	std::string Problem;
@@ -418,7 +418,12 @@ SIM_TEST("away save: broken values are refused, and what was loaded stays as it 
 	Refused("a heartbeat before the clock began", [](FAway& Away) { Away.SeenAt = -Day; });
 	Refused("a vacation before the clock began", [](FAway& Away) { Away.VacationFrom = -1; });
 	Refused("a warrant signed before the clock began", [](FAway& Away) { Away.Held[0].SignedAt = -1; });
-	Refused("a negative wait for an arrest", [](FAway& Away) { Away.Held[1].SuspectSpent = -1; });
+	Refused("a suspect seen before the clock began", [](FAway& Away) { Away.Held[1].SeenAt = -1; });
+	Refused("less than no time on for an arrest", [](FAway& Away) { Away.Held[1].TimeOn = -1; });
+	Refused("less than no part hour of the businesses", [](FAway& Away) { Away.BusinessCarry = -1; });
+	Refused("less than no part hour of the police", [](FAway& Away) { Away.PoliceCarry = -1; });
+	Refused("a whole hour of the businesses kept back", [](FAway& Away) { Away.BusinessCarry = Hour; });
+	Refused("a whole hour of the police kept back", [](FAway& Away) { Away.PoliceCarry = Hour; });
 	Refused("a warrant from before the game", [](FAway& Away) { Away.Held[0].ApprovedMinute = -1; });
 	Refused("a time past any clock", [](FAway& Away) { Away.VacationAgainAt = Past; });
 	Refused("more members on than there can be", [](FAway& Away) { Away.Online = MaxOnline + 1; });
