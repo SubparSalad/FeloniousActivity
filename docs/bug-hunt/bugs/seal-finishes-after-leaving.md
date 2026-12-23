@@ -3,6 +3,7 @@ Leaving the page in the middle of "Hold to seal" lets go of the bag. It used to 
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/280
 Commit: e12a43b34ca2
 Title: The bag sealed itself while you were away
 Page: browser-controls

@@ -3,6 +3,7 @@ Once the jar holds the rent, the goal strip says "Rent is covered. The rest is y
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/280
 Commit: e12a43b34ca2
 Title: "Make rent" with the rent already made
 Page: browser-runs

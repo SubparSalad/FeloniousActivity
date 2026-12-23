@@ -3,6 +3,7 @@ A new text stays unread until you have seen it. If you had last put the phone do
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/280
 Commit: e12a43b34ca2
 Title: A new text counted as read before you saw it
 Page: browser-runs

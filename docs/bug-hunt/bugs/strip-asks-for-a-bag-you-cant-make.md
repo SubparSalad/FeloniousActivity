@@ -3,6 +3,7 @@ The goal strip only asks for a bag you can make. It used to say "Bag an eighth f
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/280
 Commit: e12a43b34ca2
 Title: The strip asked for a bag you couldn't make
 Page: browser-runs

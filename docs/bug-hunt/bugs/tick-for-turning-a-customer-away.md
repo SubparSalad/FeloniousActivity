@@ -3,6 +3,7 @@ Shutting the door on a waiting customer no longer gets the green tick and the ch
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/280
 Commit: e12a43b34ca2
 Title: A green tick for shutting out a customer
 Page: browser-runs

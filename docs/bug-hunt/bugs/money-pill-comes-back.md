@@ -3,6 +3,7 @@ The green "+$35" of a sale shows once. It used to pop up again whenever the goal
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/280
 Commit: e12a43b34ca2
 Title: The last sale's money popped up again
 Page: browser-runs

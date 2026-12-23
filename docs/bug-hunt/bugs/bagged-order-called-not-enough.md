@@ -3,6 +3,7 @@ A text for a bag you already have on the table no longer says "Not enough bud fo
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/280
 Commit: e12a43b34ca2
 Title: "Not enough bud" for a bag on the table
 Page: browser-runs
