@@ -37,24 +37,27 @@ Every sale makes money. In the full game, every sale also leaves something behin
 
 ## What works today
 
-| Where&nbsp;it&nbsp;stands | What it is |
-| --- | --- |
-| ![Playable](docs/pictures/label-playable.svg) | **The first week, in a phone browser:** one plant, three regulars, haggling and rent. It's private while it's being tested. [How it works](Tools/prototype/README.md) |
-| ![Tested](docs/pictures/label-tested.svg) | **Rules for later, written and tested, then switched off until their turn:** the police case, arrest and court, rival crews, strains, plant problems and a laundromat that washes money. [How they work](Plugins/FeloniousSim/README.md) |
-| ![Planned](docs/pictures/label-planned.svg) | **The 3D game.** Nothing runs in Unreal yet. The room is measured, and placeholder models, sounds and build guides are waiting for it. |
+![Playable](docs/pictures/label-playable.svg) **The first week, in a phone browser:** one plant, three regulars, haggling and rent. It's private while it's being tested. [How it works](Tools/prototype/README.md)
+
+![Tested](docs/pictures/label-tested.svg) **Rules for later, written and tested, then switched off until their turn:** the police case, arrest and court, rival crews, strains, plant problems and a laundromat that washes money. [How they work](Plugins/FeloniousSim/README.md)
+
+![Planned](docs/pictures/label-planned.svg) **The 3D game.** Nothing runs in Unreal yet. The room is measured, and placeholder models, sounds and build guides are waiting for it.
 
 [Project status](docs/status.md) goes through it part by part.
 
 ## Where it's going
 
-| &nbsp;&nbsp;&nbsp;When&nbsp;&nbsp;&nbsp; | What it brings |
-| --- | --- |
-| ![Now](docs/pictures/label-now.svg) | **One room, in the browser:** the first week, made to play like a phone game. |
-| ![Next](docs/pictures/label-next.svg) | **A deeper grow, still in the browser:** drying, curing, feeding, and light and dark. |
-| ![Later](docs/pictures/label-later.svg) | **The same room in 3D,** built in Unreal Engine 5. |
-| ![Later](docs/pictures/label-later.svg) | **Heat:** neighbors, a patrol car, a warrant, a raid, and a week out on bail. |
-| ![Later](docs/pictures/label-later.svg) | **A neighborhood:** a front business, a car, a rival crew and co-op for up to four. Then Early Access. |
-| ![Later](docs/pictures/label-later.svg) | **After launch:** invented products, a crew of your own, prison, community servers and player cops. |
+![Now](docs/pictures/label-now.svg) **One room, in the browser:** the first week, made to play like a phone game.
+
+![Next](docs/pictures/label-next.svg) **A deeper grow, still in the browser:** drying, curing, feeding, and light and dark.
+
+![Later](docs/pictures/label-later.svg) **The same room in 3D,** built in Unreal Engine 5.
+
+![Later](docs/pictures/label-later.svg) **Heat:** neighbors, a patrol car, a warrant, a raid, and a week out on bail.
+
+![Later](docs/pictures/label-later.svg) **A neighborhood:** a front business, a car, a rival crew and co-op for up to four. Then Early Access.
+
+![Later](docs/pictures/label-later.svg) **After launch:** invented products, a crew of your own, prison, community servers and player cops.
 
 The [roadmap](docs/roadmap.md) has the order and says when each step counts as done.
 
