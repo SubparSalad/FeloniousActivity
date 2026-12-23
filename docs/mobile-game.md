@@ -87,105 +87,128 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 
 ## After the fortnight
 
-*Design version 1, 23 December 2026. Nothing here is built. It assumes the [grow cycle's eight slices](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first) exist: prices that follow the bud, the line, the jars, seeds by text, and a result card after the second rent with a **Keep playing** button. This part is what that button leads to. It stays in the one room.*
+*Design version 1, 23 December 2026. Nothing here is built. It assumes the [grow cycle's eight slices](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first) exist: prices that follow the bud, the line, the jars, two packets, the timer, seeds by text, and a result card after the second rent with a **Keep playing** button. This part is what that button leads to. It stays in the one room.*
 
-### Measured first: why a run dies today
+### Measured first: buyers run out before seeds do
 
-TBD-BASELINE
+A careful and a careless robot player each played the browser's own game core 200 times for 56 days on today's version-one rules. The full tables and the scripts are in the project's files, under `past-week-two/`.
+
+| | Careful | Careless |
+| --- | --- | --- |
+| **With the packet's three seeds:** last plant cut | day 12 | day 12 |
+| Last bag sold | day 19 | day 12 (12 to 17) |
+| Nothing left to do from | day 20 | day 13 (13 to 18) |
+| Evicted | day 35 (28 to 35) | day 21 |
+| **With seeds that never run out, weeks 2 to 8:** taken in a week | $214 | $204 |
+| Left after rent, each week | $44 | $44 |
+| Harvested in a week | about 40 g | 22 g |
+| Unsold on day 56 | 134 g | 17 g |
+| Days a week with nothing to do | 3 to 4 | 4 to 5 |
+| Crumbs no order fits, on day 28 | 7.4 g | 6.5 g |
+
+Three things follow, and they set the order of everything below.
+
+1. **Seeds by text keep the run alive and change nothing else.** A careful grower already grows twice what three regulars buy. Lenny spends $143.60 of his $170 a week, Kai $35 of $60, Nadia $35 of $80. With every budget ten times larger a week takes $262; with every regular ordering twice as often, $249; with both, $356. So more bud, a second pot or a bigger lamp earn nothing until there are more buyers.
+2. **Nothing is within reach on $44 a week.** Bought in order with the next rent always kept back, and seeds at $12, the careful player reaches the 200-watt lamp on day 111 and the careless one waits for the 100-watt lamp until day 82.
+3. **The referral rule that exists can't carry it as it is.** It needs the whole trust system on, and it rolls dice. Switched on, the first friend buys on day 40, in 73 of 100 careful runs, and a week takes $33 more. Careless players take $18 *less*, and 7 of 100 lose the flat, because trust brings its other rules with it.
 
 ### What the player does, feels and risks
 
-**You run a round that never stands still, you always know the next thing you're saving for, and every step up gives the room a new way to answer back.**
+**Your name gets around. Every week there is one thing you're saving for, and every step up gives the room a new way to answer back.**
 
-- **Does:** keeps two grows going at different ages, chooses what the jar buys next, and learns which jar suits which customer.
-- **Feels:** the closet turning into a grow room and the phone filling with people who were told about you. Getting better shows: tonight's card beats your own best.
-- **Risks:** rent never stops, and every step up has a running cost that a one-pot grower never met: a power bill, damp air, a jar going stale, a smell in the hallway. The first time each one bites it costs smell or money, never the run.
+- **Does:** serves a growing book of regulars who each like something different, keeps two grows going to have the right jar for each, and chooses what the jar buys next.
+- **Feels:** the phone filling with people who were told about you, and the closet turning into a grow room. Getting better shows: this fortnight's card beats your own best.
+- **Risks:** rent never stops, and a bigger grow has troubles a one-pot grower never met: a jar going stale, damp air, a male among the seeds, a smell in the hallway. The first time each one bites it costs smell or money, never the run.
 
 ### What holds phone players past the first weeks
 
 | What the sources say | Where from | Here |
 | --- | --- | --- |
-| Growing stronger, through upgrades that get dearer, so the player has to plan what to buy | [GameAnalytics on idle games](https://www.gameanalytics.com/blog/how-to-keep-players-engaged-and-coming-back-to-your-idle-game) | **The ladder:** one thing to save for, always on show with its price |
-| New goals brought in a layer at a time, and the pleasure of finding out how a new part works | [GameAnalytics on games played for years](https://www.gameanalytics.com/blog/exploring-motivation-people-play-games-years) | Each rung switches on **one** new rule. The nine specials are the rungs |
-| Collecting, and finishing every page | Same | The sticker book of step 4, a page per product name, and the journal's records |
+| Growing stronger, through upgrades that get dearer, so the player has to plan what to buy | [GameAnalytics on idle games](https://www.gameanalytics.com/blog/how-to-keep-players-engaged-and-coming-back-to-your-idle-game) | **The catalog:** one thing to save for, always on show with its price |
+| New goals brought in a layer at a time, and the pleasure of finding out how a new part works | [GameAnalytics on games played for years](https://www.gameanalytics.com/blog/exploring-motivation-people-play-games-years) | Each step up switches on **one** new rule, a few mornings later. The nine specials are those rules |
+| Collecting, and finishing every page | Same | The sticker book of step 4, a page per product name, the journal's records, and a book of regulars |
 | Making something that is yours | Same | Your names on the jars, and a journal that is the story of your grows |
-| Big goals cut into small steps with the next milestone in sight | [Google Play on games that retain](https://medium.com/googleplaydev/understanding-games-that-retain-1847b16c86a7) | The strip shows the next rung beside the jar and the rent. A far goal, moving up, sits behind them |
+| Big goals cut into small steps with the next milestone in sight | [Google Play on games that retain](https://medium.com/googleplaydev/understanding-games-that-retain-1847b16c86a7) | The strip shows the next parcel beside the jar and the rent. The last line of the catalog is the far goal |
 | Daily rewards, timed events, guilds | The idle-games page above | Still out, for the reasons in [What stays out](#what-stays-out). The parcel that comes tomorrow is the daily reason, and it belongs to the game |
 
-### Three small systems
+### Four small parts
 
-Each is small alone. Together they are the loop: **the ladder grows what you can make, word of mouth grows who buys it, and the record shows you getting better at it.**
+**The block grows who buys, the catalog grows what you can make, the room answers each step up, and the record shows you getting better.** All four rest on one mechanism. The grow cycle lets a table row into play when its version is low enough or its slice is on the preset's list. This adds one more place to look: **the run's own list of slices.** One function already answers "is this row in play" everywhere, so a special is what the grow cycle said it would be: one more slice name. A slice gets on a run's list in only two ways, and neither is luck: a parcel arrives, or a set number of mornings pass after another slice came on.
 
-**1. The ladder.** The grow cycle lets a table row into play when its version is low enough or its slice is on the preset's list. This adds one more place to look: **the run's own list of slices.** A rung is a row that names what opens it and which slice it adds to the run. One function already answers "is this row in play" everywhere, so a rung costs no new comparisons, and a special is exactly what the grow cycle said it would be: one more slice name.
+**1. The block.** From the morning after the first result card, every third sale to a regular that was fair (full weight, at a price they took without walking) sends that regular's friend, for certain: a new adult regular texts for the first time. At most one new number a week. It doesn't use trust, so it brings no credit, no fake bills and nobody who is watching. Each new regular has a budget and a scent of their own, so every new number raises what a week can take and asks a new question: which jar for whom. TBD-BLOCK
 
-- A rung opens by **a parcel** (you buy the thing) or by **a deed** (you did something that shows you're ready). Rungs open strictly one at a time, in order, and the next can't open before the last one has been used. So a player who saves $500 can't buy five new rules in one evening.
-- The phone gets a second page, **Catalog**. It lists what you can buy now: seeds stay with Plumber by text, everything else is a `DT_Equipment` row with the price it already has. Under the list is one greyed line and never more: the next rung, its price, and what opens it, in plain words.
+**2. The catalog.** The phone gets a second page. It lists what you can buy now: seeds stay with Plumber by text, everything else is a `DT_Equipment` row at the price it already has. Under the list is one greyed line and never more: the next parcel and its price. Parcels come in one fixed order, and the next shows once the last has arrived.
+
 - **Ordered tonight, on the doormat in the morning.** The bedtime card says a parcel is coming, which is tomorrow's reason to come back.
-- Once this week's rent is in the jar, the strip shows the next rung beside it. The catalog warns once when an order would leave less than the rent due within two days. Buying anyway is the player's own risk.
+- Once this week's rent is in the jar, the strip shows the next parcel beside it. The catalog warns once when an order would leave less than the rent due within two days. Buying anyway is the player's own risk.
+- **The last greyed line is moving up:** Mr. Pruitt's cousin's rooms, for the sum the story already names (`MovingUpSavingsUSD`). So the far goal is one more thing to save for, and it can't be reached by sitting on the jar and buying nothing.
 
-**2. Word of mouth.** Three regulars can spend $310 a week between them, and rent is $160: that is the ceiling today, whatever you grow. The simulation already has a referral rule (`ReferralChancePerWeek` and `ReferredBy` in `DT_Customers`, switched off in version one). Switched on, a regular whose bag was praised may pass your number on, and a new adult regular texts for the first time. More buyers come only from better bud, at most one new number a week. Each new regular has a taste of their own (special S9), so the fourth customer is also a new question: which jar for whom.
+**3. The room answers.** A step up brings its trouble with it, a set number of mornings later, and never two new rules on one morning. The trouble comes from the size of the grow, not from buying its cure: the fan and the filter appear in the catalog when their trouble does, and leaving them unbought doesn't switch the trouble off.
 
-**3. The record.** The result card comes back every 14 days and compares the fortnight with your own best: the heaviest plant, the best price per gram, the most praised batch, rents paid in a row. The journal (special S8) is where those come from. Behind them sits the far goal the story already has: **moving up** (`MovingUpSavingsUSD`). Reach that sum in the jar with the rent paid and Plumber's "then you and me talk" arrives, with a card that says this room is done and where the story goes on. **Keep playing** still works after it. The browser game never leaves the room.
+**4. The record.** The result card comes back every 14 days and compares the fortnight with your own best: the heaviest plant, the best price per gram, the most regulars served, rents paid in a row. It needs no parcel. The journal (special S8, a notebook from the catalog) adds the page behind each number: what you did to each grow and what came of it. **Each card is also a bookmark:** a run that loses the flat can go back to its last card.
 
-### The ladder, rung by rung
+### Each step up, and how the room answers
 
-**The order is my recommendation and an assumption: you haven't picked any specials, and any rung can be moved or dropped.** It follows three rules. The cheapest fix for a measured hole comes first. Buyers come before more bud. A rule that takes something away (fading, rot, smell) arrives only after the thing that makes it fair.
+**The order is my recommendation and an assumption: you haven't picked any specials, and any line can be moved or dropped.** It follows three rules. Buyers come before more bud. The cheapest thing comes first. A rule that takes something away arrives only after the thing that makes it fair.
 
-| Rung | Opens by | You get | The new rule | Is the rule there? | Why here |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Parcel: rolling papers | Crumbs rolled and sold by the piece, to a customer with change left | Pre-rolls | Yes, off (`DT_PreRollRules`) | Fixes the crumbs nobody can buy. A cheap first parcel teaches the catalog |
-| 2 | Deed: two praised bags in one week | A new regular, sent by an old one | Word of mouth | Yes, off (`RegularsModel`) | The phone is already too quiet for one pot |
-| 3 | Parcel: the tent and a second pot, $80 | Two plants at different ages | **S1** a second pot | Rows only (`PlantSlots`, `SecondPlant_Tent`). The game core holds one pot | Fills the days with nothing to do |
-| 4 | Parcel: a notebook | The journal, and the fortnight card with your records | **S8** the grow journal | No | Two grows are too much to remember, and it is where "better" becomes visible |
-| 5 | Deed: a fourth regular | Regulars who say what they like, and pay for it | **S9** tastes | Rows only (the three taste weights) | Makes more buyers a choice, not only more knocks |
-| 6 | Parcel: the 100-watt lamp, $110 | More bud per grow, and a weekly power bill | The bigger lamp, the `Electricity` bill | Yes: the lamp model reads the row. The bill is off | The first step up that costs something every week |
-| 7 | Deed: a jar kept 10 days | A reason to sell the old jar first | **S7** stored buds fade | Not for strength | Only fair once there are buyers for it |
-| 8 | Deed: a day with more orders than dry bud | The damp bag: heavier tonight, and it bites back | **S6** the damp bag | Partly | The cheat only tempts when the phone is busy |
-| 9 | Parcel: clip fan $18 and meter $11 | Air you can read and move | **S3** air and bud rot | Yes, off (`GrowRoom`) | Two flowering plants make the damp that makes it matter |
-| 10 | Deed: Plumber's ounce had seeds in it | Free seeds that might be male | **S2** bag seed and the male | Yes, off (`StrainGenetics`, `Bagseed`) | Needs the second pot, and a player who looks closely |
-| 11 | Parcel: the filter kit, $70 | A neighbor who notices, and the way to stop it | **S4** smell with a consequence | Yes, off (`SmellReductionPercent`). The neighbor is new | The first taste of being watched, once the room really smells |
-| 12 | Parcel: soft ties, then the 200-watt lamp, $190 | A tall plant bent to fit | **S5** bending and tying | No | The dearest to build, and it needs the big lamp to matter |
+| Step up | How you get it | What it's for | How the room answers, mornings later | What you do about it |
+| --- | --- | --- | --- | --- |
+| **The block** | Fair sales, from the first card on | The only thing that raises what a week can take | With the second new regular, **tastes (S9)**: regulars pay more for the scent they like, and say so. Then **old jars fade (S7)**. Then **the damp bag (S6)**: the bag no longer refuses damp buds | The right jar for each regular. Sell the old jar first. Bag it damp for a heavier bag tonight, and find out |
+| **Rolling papers,** $3 | Parcel 1 | Crumbs and spare bud leave by the piece, for a regular's change | Nothing | |
+| **A notebook** | Parcel 2 | **The journal (S8)** | Nothing | |
+| **The tent and a second pot,** $85 | Parcel 3 | Two packets growing at once, so a jar for each taste. Fills the empty days. Doubles what a careless grower has to sell | **Air (S3):** damp, still air rots buds. Then **bag seed (S2):** Plumber sends a few free seeds found in a bag, and half are male | A clip fan, $18, and a meter, $11. Find the male and pull it before it seeds the pot beside it |
+| **The 100-watt lamp,** $110 | Parcel 4 | Heavier, denser harvests | **Smell (S4):** a neighbor notices, first as a note under the door | The filter kit, $70 |
+| **Soft ties,** then **the 200-watt lamp,** $190 | Parcels 5 and 6 | **Bending (S5):** a tall plant tied down to fit under a stronger lamp | Nothing: bending is the skill | |
+| **Moving up** | The last line | The ending | Plumber's "then you and me talk", and a card that says this room is done and where the story goes on. **Keep playing** still works | |
 
-Rungs 2, 5, 7, 8 and 10 are not shown ahead. They are the room answering what you did, and each arrives with a line from a customer or from Plumber. The greyed line in the catalog always shows the next *parcel*.
+After the last line nothing new comes, and the card says so: the room is complete, and what is left is your own records. The first cheap things to add then are the third packet, measured the way the second was, and more regulars.
 
 ### The slices
 
-One pull request each, in this order, each playable alone in the browser. Rules are plain C++ in the simulation with tests, numbers are table columns, and the page only shows. "Target" is what the month has to measure before the slice counts as done, with the same robot players each time. Numbers in targets that aren't today's measurements are assumptions to tune.
+One pull request each, in this order, each playable alone in the browser. Rules are plain C++ in the simulation with tests, numbers are table columns, and the page only shows. "Target" is what the month has to measure before the slice counts as done, with the same robot players each time. Numbers in targets that aren't measurements are assumptions to tune.
 
 | | Slice | Rules | Data | The save keeps | Target, measured |
 | --- | --- | --- | --- | --- | --- |
-| A1 | **The catalog and the first parcel** (rung 1) | New: the run's slices, rungs, deeds, orders and the parcel. On: pre-rolls | `DT_Unlocks` gets columns `Rung` and `Slice` and the twelve rows. `DT_Equipment` prices as they are. Wait and warning times in `tuning.csv` | The run's slices, rung reached, deed counts, open orders, pre-rolls | TBD-A1 |
-| A2 | **Word of mouth** (rung 2) | On: referrals, and only after praise | Four new adult regulars in `DT_Customers`, their lines in `DT_PhoneLines` | Who referred whom, which regulars know the number | TBD-A2 |
-| A3 | **A second pot** (rung 3, S1) | The core's one pot becomes a list of pots. Everything a pot does takes "which pot" | `PlantSlots` read from the tent's row | Each pot's plant, as the one pot is kept today | TBD-A3 |
-| A4 | **The journal and the fortnight card** (rung 4, S8) | New: the journal writes from the event list. The card repeats every `DemoLengthDays`. Moving up | `DT_TrackedStats` rows marked for the card. `MovingUpSavingsUSD` on the preset | Journal pages, the best of each record, cards shown | Every line on the card is true over 200 random fortnights. A careful player beats their own first fortnight on at least one record in 80 of 100 runs |
-| A5 | **Tastes** (rung 5, S9) | The price a regular pays leans on their own weights for strength, smell and look | The weights already in the rows. New remarks in `DT_Barks` | Nothing new | The right jar for the right regular takes at least a tenth more over a fortnight than oldest jar first. A wrong jar pays less and never makes a regular walk |
-| A6 | **The bigger lamp and the power bill** (rung 6) | On: the `Electricity` bill, counted from what is plugged in | `Lamp_SP100` and the bill's row, as they are | The meter's count | The lamp pays for itself, bill included, in two or three harvests: never in one, never in more than four |
-| A7 | **Old jars fade** (rung 7, S7) | Strength and smell slide with a jar's age after the cure has done its work | New columns in `DT_PlantRules`. `DT_ProductAging` is there for later versions | Each jar's age (kept already) | A jar loses nothing in its first week and no more than a fifth of its price per week after. Four jars held for a month always take less than selling steadily |
-| A8 | **The damp bag** (rung 8, S6) | Bagging damp is allowed, weighs more, and can mold in the bag | The damp limits in `DT_PlantRules` | Each bag's damp | The damp bag takes more tonight and less over the fortnight in 95 of 100 runs |
-| A9 | **Air** (rung 9, S3) | On: the room's air, a fan that moves it, rot in still damp air | `Fan_Clip`, `Meter_ThermoHygro`, `DT_GrowRoomRules` | The room's air, the fan's switch | Two flowering plants and no fan meet rot weather at least one night in three. With the fan, never. The first rot costs a branch, not the harvest |
-| A10 | **Bag seed and the male** (rung 10, S2) | On: a seed's sex. A male left in flower seeds the pot beside it | `Bagseed` in `DT_Seeds`, `DT_GeneticsRules` | Each plant's sex (in its genes already) | A male pulled the day its flowers show costs nothing. Left two more days it costs about a third of the other harvest's price. Over a month bag seed beats bought seed only for the player who checks |
-| A11 | **A neighbor who smells it** (rung 11, S4) | On: smell from the plants and the line. New: one neighbor, whose notice costs money and never the flat. A thin slice of version 2, with its own short spec first | `Exhaust_FilterKit`. One neighbor's row and lines | What the neighbor has noticed | Two flowering plants and no filter are noticed within a week. With the filter, never. The first notice is a note under the door |
-| A12 | **Bending** (rung 12, S5) | New: a stem tied down grows sideways. Its own short spec first | `Lamp_SP200`, a ties row in `DT_Equipment`, columns in `DT_PlantRules` | Each tie | A tied plant under the big lamp gives at least 15 percent more than one that grew into it. A careless tie snaps one branch |
+| B1 | **The block** | New, small: the run's own slices, and a referral by counted fair sales with trust off. The simulation has referrals; they need trust and dice today | New adult regulars in `DT_Customers`, each `ReferredBy` one before them, with no credit and no fake bills. Their lines in `DT_PhoneLines`. Two numbers on the preset: fair sales per referral, days between new numbers | The run's slices, fair sales counted per regular, who has sent whom | TBD-B1 |
+| B2 | **The catalog and the first parcel** | New: catalog rows, orders, the parcel, the warning. On: pre-rolls, with a recipe that takes any bud on this preset. The simulation has pre-rolls; the browser's game core doesn't call them yet | `DT_Unlocks` gets the catalog's rows and three columns: the order, the slice a row adds, the mornings it waits. `RollingPapers_50`. The page's own timings in `tuning.csv` | Open orders, parcels arrived, pre-rolls | No crumbs over 1 g left unsellable on day 28 (today 7.4 g). Pre-rolls add at least $25 a week for the careful player and never pay more per gram than a bag. No order leaves a run short of rent without the warning having shown |
+| B3 | **The journal, the card every fortnight, and the bookmark** (S8) | New: the journal writes from the event list. The card repeats every `DemoLengthDays`. A second saved game at each card | A notebook row in `DT_Equipment`. `DT_TrackedStats` rows marked for the card | Journal pages, the best of each record, the bookmark | Every line on the card is true over 200 random fortnights. A careful player beats their own first fortnight on at least one record in 80 of 100 runs. A run sent back to its bookmark plays on exactly as a run saved there |
+| B4 | **Tastes** (S9) | What a regular pays leans on their own scent and their weights for strength, smell and look. The wrong jar pays the usual, never less | `PreferredScent` and the three weights are in the rows already. New remarks in `DT_Barks` | Nothing new | The right jar for each regular takes at least a tenth more over a fortnight than the oldest jar first |
+| B5 | **A second pot** (S1) | The core's one pot becomes a list of pots, and everything a pot does takes "which pot". Its own short spec first: where the pots stand, and how one lamp serves two heights (recommended: the shorter plant stands on the parcel's box) | `PlantSlots` on `GrowTent_2x4`, `Pot_11L` | Each pot's plant, as the one pot is kept today | Days with nothing to do fall from 3 or 4 a week to at most 1. With six or more regulars, the pot pays for itself within two harvests for the careless player. Neither plant burns or stretches only because the other is taller |
+| B6 | **Old jars fade** (S7) | Strength and smell slide with a jar's age once the cure has done its work | New columns in `DT_PlantRules` | Each jar's age (kept already) | A jar loses nothing in its first week and no more than a fifth of its price per week after. Jars held for a month always take less than selling steadily |
+| B7 | **The damp bag** (S6) | Bagging damp is allowed, weighs more, and can mold in the bag | The damp limits in `DT_PlantRules` | Each bag's damp | The damp bag takes more tonight and less over the fortnight in 95 of 100 runs. The first moldy bag costs a remark and a refund, not the regular |
+| B8 | **Air** (S3) | On: the room's air and rot, without the grow room's other troubles (mites, mildew, root rot, pH). The fan and the meter go on sale | `Fan_Clip`, `Meter_ThermoHygro`, a rot-only row in `DT_GrowRoomRules` | The room's air, the fan's switch | A plant in flower beside wet branches in a closed room meets rot weather at least one night in three. With the fan, never. The first rot costs a branch, not the harvest |
+| B9 | **Bag seed and the male** (S2) | On: a seed's sex. A male left in flower seeds the pot beside it. Plumber's gift by text | `Bagseed` in `DT_Seeds` (half female, and it flowers by the timer), `DT_GeneticsRules` | Each plant's sex, rolled when the seed goes in and kept | A male pulled the day its flowers show costs nothing but the pot's time. Left two more days it costs about a third of the other harvest's price. Over a month bag seed beats bought seed only for the player who checks |
+| B10 | **The 100-watt lamp and the neighbor** (S4) | On: smell from the plants and the line. New: one neighbor, whose notice costs money and never the flat. A thin slice of version 2, with its own short spec first | `Lamp_SP100`, `Exhaust_FilterKit`, one neighbor's row and lines | What the neighbor has noticed | The lamp pays for itself in two or three harvests once the block can buy the extra. Under it, a flowering plant with no filter is noticed within a week. With the filter, never |
+| B11 | **Bending and the 200-watt lamp** (S5) | New: a stem tied down grows sideways. Its own short spec first | `Lamp_SP200`, a ties row in `DT_Equipment`, columns in `DT_PlantRules` | Each tie | A tied plant under the big lamp gives at least 15 percent more than one that grew into it. A careless tie snaps one branch |
 
-**Files.** Every slice touches the same three places, so they can't be built side by side: the simulation (`Plugins/FeloniousSim`, a new small `LadderModel` from A1 on, then the model each rule lives in), the game core (`Tools/prototype/core`), and the page (`Tools/prototype/web`: `phone.js` for the catalog, `door.js` for the parcel, `goals.js` for the strip, `cards.js` and `morning.js` for the cards, `closet.js` and `plant.js` from A3 on). Each adds its commands to `interface.md`, a saved game to `build/old-saves`, a check to `Tools/test-prototype.sh`, and its measurement to the kept sweep.
+**What has to be in first.** The grow cycle's slice 1 (the preset's slices, and prices that follow the bud) before B1. Its slice 6 (two packets, the timer) before B4 and B5 mean anything. Its slice 8 (the result card) before B3. Holding Add at the scale before B5, or two harvests are twice 197 taps.
+
+**Files.** Every slice touches the same three places, so they are built one after another, not side by side: the simulation (`Plugins/FeloniousSim`: `RegularsModel` for B1, a new small `LadderModel` from B2 on, then the model each rule lives in), the game core (`Tools/prototype/core`), and the page (`Tools/prototype/web`: `phone.js` for the catalog, `door.js` for the parcel, `goals.js` for the strip, `cards.js` and `morning.js` for the cards, `closet.js` and `plant.js` from B5 on). Each adds its commands to `interface.md`, a saved game to `build/old-saves`, a check to `Tools/test-prototype.sh`, and its measurement to the kept sweep. The words, the regulars' rows and the drawings can be made beside the code.
 
 **The whole month, measured.** A month of play is taken as days 15 to 70: eight more rents. That is an assumption of two game days per real day, from sittings of 3 to 8 minutes, 4 to 6 times a day. TBD-MONTH
 
 ### Failure, saves, debug and links
 
-- **Goes in:** what the player orders, which pot gets which seed, which jar goes to which customer, when a jar is sold. **Comes out:** grams, the report card's marks, the customers' words, cash, the next rung, and the records.
-- **Ways to fail, mildest first:** a parcel that leaves the jar short before rent (warned once); a wrong jar for a regular, which pays less; a jar gone stale; a moldy bag; a rotten branch; a seeded harvest; a note under the door; a missed rent, which still ends the run. **What a lost flat keeps:** the sticker book, the journal and the pages for your product names. Nothing that makes the next run easier, so it is not "starting over for a bonus".
-- **Saves:** a rung only ever adds to the run's list, so an old save opens as a run with an empty list and plays as it did. A run that passed the result card before A1 exists gets rung 1 the next morning. Each slice adds a saved game from before it to the old-saves check.
-- **Debug:** the Sandbox's "Jump to" list gets: the morning after the result card, each rung just opened, a parcel on the doormat, a fourth regular's first text, a jar ten days old, two plants in flower. A Sandbox switch opens every rung at once, to test rules together. The Unreal debug room gets the same as `fa.` commands when these rules reach Unreal, which is not now.
+- **Goes in:** what the player orders, which pot gets which seed, which jar goes to which regular, when a jar is sold. **Comes out:** grams, the report card's marks, the regulars' words, cash, new numbers on the phone, the next parcel, and the records.
+- **Ways to fail, mildest first:** a parcel that leaves the jar short before rent (warned once); a jar gone stale; a moldy bag; a rotten branch; a seeded harvest; a note under the door; a missed rent. A missed rent still loses the flat. After the first card the run can go back to its last card, so the most it costs is a fortnight. **What a new run keeps:** the sticker book, the journal and the pages for your product names. Nothing that makes it easier, so it is not "starting over for a bonus".
+- **Saves:** a slice only ever gets added to the run's list, so an old save opens as a run with an empty list and plays as it did. A run that passed the result card before B1 exists gets the block the next morning. Every chance in this part (a seed's sex) is rolled once and saved, so reopening the page never rolls it again. Each slice adds a saved game from before it to the old-saves check.
+- **Debug:** the Sandbox's "Jump to" list gets: the morning after the result card, a new regular's first text, a parcel on the doormat, each answer on its first morning, two plants in flower, a jar past its best, the last line of the catalog. A Sandbox switch puts every slice on at once, to test rules together. A run started from the Sandbox writes no stickers and no records. The Unreal debug room gets the same as `fa.` commands when these rules reach Unreal, which is not now.
 - **Links:** the [grow cycle](proposals/perfect-weed-simulator.md#one-grow-as-it-plays) (the preset's slices, the stations, the result card), steps 4 and 5 above (the sticker book, texts while you were out), [achievements](achievements.md), and [version 2](one-room-demo.md) for the neighbor. Pre-rolls are sold, never used, and every new regular is an adult ([content rules](content-rules.md)).
 
 ### Assumptions, yours to reverse
 
-1. **The order of the twelve rungs,** and that all nine specials are in. Dropping a rung is deleting its row.
-2. **Rungs open one at a time.** The other way, a shop with everything on sale from day 15, is simpler to build and reads as a price list, not a road.
-3. **A lost flat still ends the run** in week six as in week one. The softer way is a landlord who takes the gear and leaves the room.
-4. **Moving up is an ending you can play past,** and the sum is tuned so a careful player gets there near the end of the month.
-5. **Two game days per real day** is the pace everything above is spread over.
+1. **The order,** and that all nine specials are in. Dropping one is deleting its row.
+2. **Parcels come one at a time, in one order.** The other way, a shop with everything on sale from day 15, is simpler to build and reads as a price list, not a road.
+3. **Each card is a bookmark.** The hard way, where a lost flat in week six means day 1 again, is how the first fortnight plays and stays so.
+4. **Moving up is the catalog's last line,** an ending you can play past.
+5. **New regulars are certain, not lucky:** every third fair sale, one new number a week at most.
+6. **Two game days per real day** is the pace everything above is spread over.
+
+### Ways not taken
+
+- **The power bill.** The row exists (`Electricity`, version 2). Even burning all day and night, the 100-watt lamp would add $3.06 a week, while the row's baseline of 10 kWh a day costs $12.74 a week and has nothing to do with growing. A rule that small isn't worth its line on the summary here. It belongs with version 2, where a jump in the bill is something a watcher can see.
+- **Deeds that open a rule** ("keep a jar ten days", "a day with more orders than bud"). The first draft had them. Played against, each could be farmed, missed for ever or left to luck, and one missed deed hid the rest of the game. A set number of mornings can't be gamed and never sticks.
+- **Trust switched on for referrals.** Measured above: it helps the careful player a little and costs the careless one the flat.
 
 ### How this part was checked
 
