@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Patch notes
+    url: https://github.com/SubparSalad/FeloniousActivity/blob/main/docs/patch-notes/README.md
+    about: What's new. There's no public build yet.
+  - name: Roadmap
+    url: https://github.com/SubparSalad/FeloniousActivity/blob/main/docs/roadmap.md
+    about: What's being built now and what comes later. Worth a look before you share an idea.
+  - name: Bug hunt
+    url: https://github.com/SubparSalad/FeloniousActivity/blob/main/docs/bug-hunt/README.md
+    about: Every bug found and what was done about it. Worth a look before you report one.
