@@ -19,12 +19,33 @@ namespace DaySim
 			{
 				PlantSim::Water(Grown, Rules, JarPourShare);
 			}
+			if (Rules.FeedUseMultiplier > 0.f && Grown.Feed < Rules.FeedComfortMin)
+			{
+				PlantSim::FeedCapfuls(Grown, Rules, 1.f);
+			}
 			PlantSim::AdvanceGameHour(Grown, Strain, Rules, Light);
 		}
 		PlantSim::FBatch Cut;
 		if (!PlantSim::Harvest(Grown, Strain, Rules, Rules.DefaultTrimQuality, Cut))
 		{
 			return false;
+		}
+		if (Cut.Moisture > Rules.DryMoisture) // cut wet
+		{
+			// Looked at every biological hour, so it comes down once dry: a whole game hour can be
+			// most of a day of hanging too long, which costs smell.
+			PlantSim::FRules Watched = Rules;
+			Watched.BiologySpeed = std::min(Rules.BiologySpeed, 1.f);
+			const float Longest = static_cast<float>(PlantSim::HoursPerDay * JarDryDaysMax);
+			while (Watched.BiologySpeed > 0.f && Cut.DryProgress < 1.f && Cut.DryingHours < Longest)
+			{
+				PlantSim::AdvanceBatchGameHour(Cut, Watched, 1.f);
+			}
+			if (Cut.DryProgress < 1.f)
+			{
+				return false;
+			}
+			PlantSim::MoveToJar(Cut);
 		}
 		const float Weight = PlantSim::WeightGrams(Cut);
 		Cut.DryGrams *= Weight > 0.f ? std::max(0.f, Grams) / Weight : 0.f;
@@ -190,6 +211,7 @@ namespace DaySim
 		case EPlantLine::NothingPlanted: return "Summary_NothingPlanted";
 		case EPlantLine::PlantReady: return "Summary_PlantReady";
 		case EPlantLine::Burned: return "Summary_Burned";
+		case EPlantLine::FeedBurned: return "Summary_Trouble_FeedBurn";
 		case EPlantLine::Soggy: return "Summary_Soggy";
 		case EPlantLine::Thirsty: return "Summary_Thirsty";
 		case EPlantLine::Stretching: return "Summary_Stretching";
@@ -229,8 +251,24 @@ namespace DaySim
 		return !Pot.bPlanted || Pot.Plant.Stage == PlantSim::EStage::Dead;
 	}
 
+	namespace
+	{
+		// Whether it is the food that burns the plant: the soil is too rich, and burns at least as hard as the lamp.
+		bool FoodBurns(const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp)
+		{
+			const float TooMuch = Pot.Plant.Feed - Rules.FeedComfortMax;
+			if (!(TooMuch > 0.f))
+			{
+				return false;
+			}
+			const float FromFood = TooMuch / (Rules.FeedBurnMax - Rules.FeedComfortMax); // 1 at FeedBurnMax, as PlantSim burns
+			const float Distance = Pot.LampCm - PlantSim::HeightCm(Pot.Plant, Strain, Rules);
+			return FromFood >= PlantSim::LightAtCanopy(Lamp, true, Distance).Burn;
+		}
+	}
+
 	EPlantLine PlantLine(const FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp)
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
 		const PlantSim::FPlant& Plant = Pot.Plant;
 		if (Today.bPlantDied)
@@ -247,7 +285,7 @@ namespace DaySim
 		}
 		if (Plant.TipBurn > Today.TipBurnBefore)
 		{
-			return EPlantLine::Burned;
+			return bFeedBurnLine && FoodBurns(Pot, Strain, Rules, Lamp) ? EPlantLine::FeedBurned : EPlantLine::Burned;
 		}
 		// More water on a pot that was still soaked: one full pour can't do this, however early the day ends.
 		if (Today.bWokeSoaked && Today.bWatered && RootsSoaked(Pot, Rules) && Plant.Water > Rules.WaterComfortMax)
@@ -267,9 +305,9 @@ namespace DaySim
 	}
 
 	EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp)
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
-		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp);
+		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp, bFeedBurnLine);
 		Today.bPlantDied = false;
 		Today.TipBurnBefore = Pot.Plant.TipBurn;
 		Today.LegginessBefore = Pot.Plant.Legginess;
@@ -333,7 +371,7 @@ namespace DaySim
 	}
 
 	std::vector<std::string> LookLines(const FDay& Today, const FPhone& Phone, const FPot& Pot, FMinute Now, const FHours& Hours,
-		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp)
+		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
 		std::vector<std::string> Lines;
 		Lines.push_back("Day: it is " + Clock(Now) + (IsNight(Now, Hours) ? " (night)" : " (day)") + ", awake since day " + std::to_string(Today.WokeDay)
@@ -341,7 +379,7 @@ namespace DaySim
 		Lines.push_back(!Phone.bLit ? std::string("Phone: dark.")
 			: Phone.BuzzesLeft > 0 ? "Phone: lit, buzzes again at " + Clock(Phone.NextBuzz) + " (" + std::to_string(Phone.BuzzesLeft) + " left)."
 			: std::string("Phone: lit, and done buzzing."));
-		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp);
+		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp, bFeedBurnLine);
 		Lines.push_back(std::string("Summary: the plant line now would be ") + (Line == EPlantLine::None ? "nothing" : Situation(Line))
 			+ (Today.bWatered ? ". Watered today" : ". Not watered today") + (Today.bWokeSoaked ? ", woke soaked" : "") + (Today.bShorted ? ", a light bag" : "")
 			+ (Today.bRentPaid ? ", rent paid" : "") + ".");
