@@ -58,6 +58,8 @@ Every sound belongs to exactly one group, and each group is one slider.
 | Room and street | Background | The lamp's hum, the building, the weather | 1 |
 | Music | Music | The radio, the neighbor's song, the score | 1 |
 | Voices | Voices | Voicemail and anyone who speaks aloud | 3 |
+
+The browser game also has **Mute**, a switch above the sliders that silences everything and leaves them where they are. A phone needs silence in one press; the PC game has the first slider.
 | Mono sound, Mute in other windows | | For hearing in one ear, and for a second monitor | 6 |
 
 If the first music or background sound lands after version one, change that row's `Version` so the slider doesn't show up with nothing behind it. Music ducks under Cues, so a knock is never buried.

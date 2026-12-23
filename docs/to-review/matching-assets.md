@@ -42,7 +42,7 @@ Choices made without asking, while looking for free assets, on 23 December 2026.
 
 ## 4. The free sounds, and our own music
 
-**The sounds: accepted for now.** You listened on 23 December 2026 and said: "I'm liking them, let it ride for now". All the picks in [more sounds found](../research/free-assets.md#more-sounds-found) stand. They aren't in the game yet.
+**The sounds: accepted for now.** You listened on 23 December 2026 and said: "I'm liking them, let it ride for now". All the picks in [more sounds found](../research/free-assets.md#more-sounds-found) stand. The browser game plays them now, and what was picked along the way is in [the game's sound](game-sound.md).
 
 **Picked for the music:** no free music. [Every song is original](../audio/README.md) stays the rule.
 

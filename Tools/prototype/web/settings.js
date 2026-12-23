@@ -17,6 +17,8 @@ export const ROWS = [
   // Only here too: the browser game's own pace (docs/mobile-game.md, step 6). A run keeps the pace it started with.
   { key: 'PhonePace', tab: 'Controls', name: 'Phone pace', help: "A shorter day, and the first customer knocks soon after the first text. Off is the PC game's pace. Changes start with your next new run.", fallback: true },
   { key: 'Vibration', tab: 'Controls', name: 'Vibration', help: 'The phone in your hand buzzes for texts and knocks.', fallback: true },
+  // Only here: a phone is where you want silence in one press. The PC game has the slider below.
+  { key: 'Mute', tab: 'Sound', name: 'Mute', help: 'Turns every sound off at once. The sliders stay where they are.', fallback: false },
   { key: 'MasterVolume', tab: 'Sound', name: 'Everything', help: 'Turns all sound up or down together.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'CuesVolume', tab: 'Sound', name: 'Phone and knocks', help: 'The sounds that want an answer.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'EffectsVolume', tab: 'Sound', name: 'Things you do', help: 'Pouring, snipping, the scale, sealing bags, counting cash.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
