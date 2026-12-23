@@ -277,6 +277,10 @@ class Telling:
 
     def __init__(self, by_scene, sent: dict[str, set[str]], flags=()):
         self.scenes, self.sent = {name: rows for name, rows in by_scene.items() if there(rows[0])}, sent
+        # What starts on each event, in the table's order. Looked up every day of every way of playing it, so it's sorted once.
+        self.starting: dict[str, list[str]] = {}
+        for name, rows in self.scenes.items():
+            self.starting.setdefault(rows[0]["StartsOn"], []).append(name)
         self.flags, self.done, self.log = set(flags), set(), []
         self.waiting: list[tuple[int, str]] = []       # the day it's due, and the scene
         self.places: list[str] = []                    # conversations waiting at a place for the player to come by
@@ -290,7 +294,7 @@ class Telling:
 
     def happens(self, tag: str) -> None:
         """What starts on this event right now plays, and what comes later is put down for its day."""
-        now = [name for name, rows in self.scenes.items() if rows[0]["StartsOn"] == tag]
+        now = self.starting.get(tag, [])
         self.waiting += [(self.day + int(self.scenes[name][0]["DaysLater"]), name) for name in now if self.scenes[name][0]["DaysLater"] != "0"]
         self.due([name for name in now if self.scenes[name][0]["DaysLater"] == "0"])
 
@@ -312,7 +316,7 @@ class Telling:
         """The player never came by, and now it doesn't fit any more: whoever else starts on the same event and day gets their turn."""
         for first in dropped:
             if not first["StartsOn"].startswith(COUNTS):       # those come round by themselves
-                self.due([name for name, rows in self.scenes.items() if (rows[0]["StartsOn"], rows[0]["DaysLater"]) == (first["StartsOn"], first["DaysLater"])])
+                self.due([name for name in self.starting[first["StartsOn"]] if self.scenes[name][0]["DaysLater"] == first["DaysLater"]])
 
     def leave(self) -> None:
         """Nobody goes on waiting for a conversation that doesn't fit any more."""
@@ -337,7 +341,7 @@ class Telling:
         self.in_all[self.way] += 1
         due = [name for day, name in self.waiting if day <= self.day]
         self.waiting = [(day, name) for day, name in self.waiting if day > self.day]
-        self.due(due + [name for name, rows in self.scenes.items() if rows[0]["StartsOn"] == IN_ALL + self.way and int(rows[0]["DaysLater"]) <= self.in_all[self.way]])
+        self.due(due + [name for name in self.starting.get(IN_ALL + self.way, []) if int(self.scenes[name][0]["DaysLater"]) <= self.in_all[self.way]])
         self.leave()
         if out and self.places:
             next_up = next((name for name in self.places if self.scenes[name][0]["Speaker"] == BOSS), self.places[0])

@@ -131,6 +131,7 @@ This is how the game gets tried and checked; the Unreal steps are written ahead 
 | [Measuring speed](guides/measuring-speed.md) | How do you measure speed at three spots in the studio? |
 | [When the game is slow](guides/when-the-game-is-slow.md) | What is making the room slow, and how do you fix it? |
 | [Simulation speed](guides/simulation-speed.md) | Did a change make growing, selling or the police much slower? |
+| [GitHub's checks](guides/github-checks.md) | What does GitHub check on a pull request, and why is a check missing from it? |
 | [Save stress test](../Tools/stress-saves/README.md) | How are save files tested against damage, crashes and full disks? |
 
 ## Research and proposals
