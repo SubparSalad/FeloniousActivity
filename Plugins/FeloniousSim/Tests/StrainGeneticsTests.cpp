@@ -21,6 +21,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <functional>
 #include <regex>
@@ -1230,4 +1231,166 @@ SIM_TEST("genetics: breeding 20,000 seeds and crosses takes well under a second"
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
 	EXPECT_TRUE(std::isfinite(Total), "the numbers stay finite");
 	EXPECT_SECONDS(Seconds, 0.5, "20,000 seeds and crosses, in seconds");
+}
+
+// ---------------------------------------------------------------------------
+// Broken nights (docs/proposals/broken-nights.md)
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	struct FNightCrop
+	{
+		FPot Pot;
+		FHarvestResult Harvest;
+		int Seeds = 0;
+		int GrewAtFlowerHour = -1;
+		int OpenedAtFlowerHour = -1;
+		float SeededAtProgress = -1.f;
+	};
+
+	// Grows a seed to ripe with the standard care, except that on the first BrokenNights nights
+	// of flowering the lamp is switched on for one hour in the middle of the dark. With bPick,
+	// the grower picks male flowers off the hour they show.
+	FNightCrop GrowWithLampChecks(const FPlantGenes& Genes, const FGeneticsRules& GeneticsRules, const FRules& Rules, int BrokenNights, bool bPick = false)
+	{
+		FNightCrop Crop;
+		Crop.Pot = Plant(Genes, Rules);
+		FPot& Pot = Crop.Pot;
+		const int Limit = CropHours(Express(Genes, GeneticsRules), Rules) * 2;
+		int FlowerHour = 0;
+		for (int Hour = 0; Hour < Limit && Pot.Plant.Stage != EStage::Ripe && Pot.Plant.Stage != EStage::Dead; ++Hour)
+		{
+			const FStrain Strain = Express(Pot.Genes, GeneticsRules);
+			FLight Light = TendHour(Pot.Plant, Strain, Rules, Pot.LightHours, Pot.Hour);
+			const bool bFlowering = Pot.Plant.Stage == EStage::Flowering;
+			if (bFlowering && FlowerHour / HoursPerDay < BrokenNights && Pot.Hour % HoursPerDay == 18)
+			{
+				Light = LightAtCanopy(FullLamp, true, FullLamp.BestDistanceCm);
+			}
+			const std::uint32_t Events = AdvanceGameHour(Pot.Plant, Strain, Rules, Light);
+			if (Events & Event::GrewMaleFlowers)
+			{
+				Crop.GrewAtFlowerHour = Crop.GrewAtFlowerHour < 0 ? FlowerHour + 1 : Crop.GrewAtFlowerHour;
+				if (bPick)
+				{
+					PickMaleFlowers(Pot.Plant);
+				}
+			}
+			if (Events & Event::MaleFlowersOpened)
+			{
+				Crop.OpenedAtFlowerHour = FlowerHour + 1;
+			}
+			if (SelfSeed(Pot.Genes, Pot.Plant, GeneticsRules))
+			{
+				Crop.SeededAtProgress = Pot.Genes.PollinatedAtProgress;
+			}
+			FlowerHour += bFlowering ? 1 : 0;
+			++Pot.Hour;
+		}
+		Crop.Harvest = HarvestPot(Pot, GeneticsRules, Rules);
+		Crop.Seeds = SeedCount(Pot.Genes, Pot.Plant, GeneticsRules);
+		return Crop;
+	}
+}
+
+SIM_TEST("genetics: a female whose male flowers have opened seeds herself, and her seeds are feminized")
+{
+	const FGeneticsRules& Rules = GeneticsRow("Demo");
+	const FRules& Plant = PlantRules("Demo");
+	const FPlantGenes Female = FirstSeed(Line("RentParty"), Rules, 43, false);
+
+	FPlant Closed = NewPlant(Plant);
+	Closed.Stage = EStage::Flowering;
+	Closed.FlowerProgress = 0.4f;
+	Closed.bMaleFlowers = true;
+	Closed.MaleFlowersOpen = 0.5f;
+	FPlant Open = Closed;
+	Open.MaleFlowersOpen = 1.f;
+
+	FPlantGenes Mother = Female;
+	EXPECT_TRUE(!ShedsPollen(Mother, Closed, Rules) && !SelfSeed(Mother, Closed, Rules), "closed male flowers shed nothing");
+	EXPECT_TRUE(!Mother.bSeeded, "so the plant isn't seeded yet");
+	EXPECT_TRUE(ShedsPollen(Mother, Open, Rules), "open ones shed pollen");
+	EXPECT_TRUE(!ShowsPollenSacs(Mother, Open), "though she is no male: a few male flowers, not a plant of sacs");
+
+	FPlantGenes Neighbor = FirstSeed(Line("QuietNeighbor"), Rules, 44, false);
+	EXPECT_TRUE(Pollinate(Neighbor, Closed, Mother, Open, Rules), "her pollen seeds a flowering female next to her");
+	EXPECT_TRUE(Neighbor.bFatherSexReversed, "with pollen a female made");
+
+	EXPECT_TRUE(SelfSeed(Mother, Open, Rules), "and she seeds herself");
+	EXPECT_TRUE(Mother.bSeeded && Mother.bFatherSexReversed, "with pollen a female made");
+	EXPECT_NEAR(Mother.PollinatedAtProgress, 0.4, 1e-6, "she remembers when");
+	EXPECT_TRUE(std::memcmp(&Mother.Father.Copies, &Mother.Genome.Copies, sizeof(Mother.Genome.Copies)) == 0, "and the father's genes are her own");
+	EXPECT_TRUE(!SelfSeed(Mother, Open, Rules), "it only happens once");
+	EXPECT_LT(Express(Mother, Rules).BudGrowthShare, 1.f, "from then on part of her growth goes into seeds");
+
+	int Females = 0;
+	const int Seeds = 2000;
+	for (int Index = 0; Index < Seeds; ++Index)
+	{
+		Females += IsMale(SeedFromSeededPlant(Mother, Rules, SeedIdFor(93, Index))) ? 0 : 1;
+	}
+	EXPECT_NEAR(100.0 * Females / Seeds, Rules.FeminizedFemaleChancePercent, 1.5, "her seeds are female as often as feminized seed");
+
+	FPlantGenes Male = FirstSeed(MalesOf("RentParty"), Rules, 45, true);
+	EXPECT_TRUE(!SelfSeed(Male, Open, Rules) && !Male.bSeeded, "a male can't seed himself");
+	FPlantGenes NoGenes = Female;
+	NoGenes.bHasGenome = false;
+	EXPECT_TRUE(!SelfSeed(NoGenes, Open, Rules) && !NoGenes.bSeeded, "with genetics off there are no seeded buds");
+	FPlant Ripe = Open;
+	Ripe.Stage = EStage::Ripe;
+	Ripe.FlowerProgress = 1.f;
+	FPlantGenes Late = Female;
+	EXPECT_TRUE(!SelfSeed(Late, Ripe, Rules), "a ripe plant is past seeding");
+	FPlantGenes Taken = Female;
+	Taken.bSeeded = true;
+	Taken.PollinatedAtProgress = 0.1f;
+	EXPECT_TRUE(!SelfSeed(Taken, Open, Rules) && Taken.PollinatedAtProgress == 0.1f, "the first pollen wins");
+}
+
+SIM_TEST("genetics: broken nights cost weight and strength, and a fixed timer or picked flowers save the crop")
+{
+	for (const char* Row : { "Standard", "Demo" })
+	{
+		const FGeneticsRules& Rules = GeneticsRow(Row);
+		const FRules& Plant = PlantRules(Row);
+		for (const char* Name : { "QuietNeighbor", "RentParty", "Bagseed" })
+		{
+			const std::string What = std::string(Name) + " on the " + Row + " row";
+			const FPlantGenes Genes = FirstSeed(Line(Name), Rules, 7, false);
+			const float Gain = BrokenNightGain(Express(Genes, Rules), Plant);
+			EXPECT_GT(Gain, 0.f, "the rule is on for " + What);
+			const int NightsNeeded = static_cast<int>(std::ceil(1.f / Gain - 1e-4f));
+
+			const FNightCrop Clean = GrowWithLampChecks(Genes, Rules, Plant, 0);
+			EXPECT_TRUE(Clean.Harvest.bHarvested && Clean.Seeds == 0 && !Clean.Pot.Genes.bSeeded, "an unbroken crop has no seeds, " + What);
+			EXPECT_TRUE(Clean.Pot.Plant.NightTrouble == 0.f && !Clean.Pot.Plant.bMaleFlowers, "and no night trouble, " + What);
+
+			if (NightsNeeded > 1)
+			{
+				const FNightCrop Slip = GrowWithLampChecks(Genes, Rules, Plant, NightsNeeded - 1);
+				EXPECT_TRUE(!Slip.Pot.Genes.bSeeded && Slip.GrewAtFlowerHour < 0, "one broken night too few grows no male flowers, " + What);
+				EXPECT_TRUE(Slip.Harvest.Grams == Clean.Harvest.Grams && Slip.Harvest.PotencyPercent == Clean.Harvest.PotencyPercent,
+					"and that crop weighs and tests the same, " + What);
+			}
+
+			const FNightCrop Broken = GrowWithLampChecks(Genes, Rules, Plant, NightsNeeded);
+			EXPECT_NEAR(Broken.GrewAtFlowerHour, NightsNeeded * HoursPerDay, 0, "male flowers show the morning after the last broken night, " + What);
+			EXPECT_NEAR(Broken.OpenedAtFlowerHour - Broken.GrewAtFlowerHour, Plant.MaleFlowersOpenGameDays * HoursPerDay, 0,
+				"the player gets the table's time to pick them off, " + What);
+			EXPECT_TRUE(Broken.Pot.Genes.bSeeded && Broken.Pot.Genes.bFatherSexReversed, "left alone they seed the plant, " + What);
+			EXPECT_LT(Broken.Harvest.Grams, Clean.Harvest.Grams * 0.95f, "which makes the crop lighter, " + What);
+			EXPECT_LT(Broken.Harvest.PotencyPercent, Clean.Harvest.PotencyPercent * 0.97f, "and weaker, " + What);
+			EXPECT_GT(Broken.Seeds, 0, "and full of seeds, " + What);
+			std::printf("    %s: %d broken night%s, seeded %.0f%% of the way through flowering: %.1f g and %.1f%% against %.1f g and %.1f%%, %d seeds\n",
+				What.c_str(), NightsNeeded, NightsNeeded == 1 ? "" : "s", 100.f * Broken.SeededAtProgress, Broken.Harvest.Grams,
+				Broken.Harvest.PotencyPercent, Clean.Harvest.Grams, Clean.Harvest.PotencyPercent, Broken.Seeds);
+
+			const FNightCrop Picked = GrowWithLampChecks(Genes, Rules, Plant, NightsNeeded, true);
+			EXPECT_TRUE(Picked.GrewAtFlowerHour > 0 && !Picked.Pot.Genes.bSeeded && Picked.Seeds == 0, "picked off and the timer fixed, there are no seeds, " + What);
+			EXPECT_TRUE(Picked.Harvest.Grams == Clean.Harvest.Grams && Picked.Harvest.PotencyPercent == Clean.Harvest.PotencyPercent,
+				"and the crop is whole, " + What);
+		}
+	}
 }

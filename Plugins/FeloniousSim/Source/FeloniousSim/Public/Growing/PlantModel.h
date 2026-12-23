@@ -111,6 +111,13 @@ namespace PlantSim
 		float LightStarvationBelow = 0.f;    // daily light below this stresses the plant
 		float LowLightStretch = 0.f;         // extra height share a plant grown in total darkness would reach
 
+		// Broken nights (docs/proposals/broken-nights.md), on in-game time. A flowering photoperiod plant
+		// whose longest night in a day is shorter than 24 minus FlowerTriggerLightHours had a broken night.
+		float BrokenNightsToMaleFlowers = 0.f; // broken nights before a fully stable strain grows male flowers; 0 switches the rule off
+		float UnstableStrainNightShare = 0.f;  // 0 to 1: share of those nights a strain with Stability 0 needs
+		float GoodNightFade = 0.f;             // how much of one broken night a good night undoes
+		float MaleFlowersOpenGameDays = 0.f;   // in-game days from male flowers showing to opening, the time to pick them off
+
 		// Stress and health, on in-game time, so the time to react doesn't shrink at high biology speed
 		float StressThreshold = 0.f;          // any score below this adds stress
 		float DamageThreshold = 0.f;          // any score below this also costs health
@@ -202,6 +209,9 @@ namespace PlantSim
 		inline constexpr std::uint32_t Died = 1u << 1;
 		inline constexpr std::uint32_t BecameThirsty = 1u << 2; // pot water dropped below the comfort band
 		inline constexpr std::uint32_t BecameHungry = 1u << 3;  // soil food dropped below the comfort band
+		inline constexpr std::uint32_t NightBroken = 1u << 4;       // a flowering plant's night was too short or interrupted
+		inline constexpr std::uint32_t GrewMaleFlowers = 1u << 5;   // broken nights made a female grow male flowers
+		inline constexpr std::uint32_t MaleFlowersOpened = 1u << 6; // they opened: the plant now sheds pollen and seeds itself
 	}
 
 	// One growing plant. Lives on the server only.
@@ -221,6 +231,12 @@ namespace PlantSim
 		float TipBurn = 0.f;         // 0 to 1; burnt leaf tips from a close lamp or too much food. The tips curl as well as turn brown
 		float Legginess = 0.f;       // 0 to 1: how short of light it has been while growing; makes it stretch
 		float GrowthHours = 0.f;     // biological hours spent building its frame, for Legginess
+
+		// Broken nights while flowering. Trouble builds with each one and fades with good nights.
+		int NightHours = 0;           // in-game hours since flowering started or the last night was judged; a night is judged every 24
+		float NightTrouble = 0.f;     // 0 to 1; at 1 the plant grows male flowers
+		bool bMaleFlowers = false;    // it has male flowers among its buds
+		float MaleFlowersOpen = 0.f;  // 0 to 1: how close they are to opening; at 1 they shed pollen
 
 		// Light the plant got in each of the last 24 in-game hours.
 		float LightHistory[HoursPerDay] = {};
@@ -250,6 +266,8 @@ namespace PlantSim
 		float Yellowing = 0.f;    // 0 to 1: poor health or hunger
 		float TipBurn = 0.f;      // 0 to 1: leaf tips curl up and turn brown. The curl has to show, not only the color
 		float Legginess = 0.f;    // 0 to 1: long, thin stems from too little light
+		bool bMaleFlowers = false;   // a few male flowers among the buds, from broken nights
+		float MaleFlowersOpen = 0.f; // 0 to 1: how swollen they are; open and shedding pollen at 1
 		float WaterLevel = 0.f;   // 0 to 1: how heavy the pot feels
 		float ClearShare = 1.f;   // trichome colors under a loupe; the three add up to 1
 		float CloudyShare = 0.f;
@@ -316,6 +334,18 @@ namespace PlantSim
 
 	// Adds plant food to the soil. An amount that isn't a real number is refused and changes nothing.
 	void Feed(FPlant& Plant, float Amount);
+
+	// Broken nights (docs/proposals/broken-nights.md). How much of the way to male flowers one
+	// broken night takes this strain, 0 to 1. 0 when the rule doesn't apply: it is switched off,
+	// the strain is an autoflower, or the plant is a male (it grows no buds).
+	float BrokenNightGain(const FStrain& Strain, const FRules& Rules);
+
+	// True once the plant's male flowers have opened and shed pollen.
+	bool HasOpenMaleFlowers(const FPlant& Plant);
+
+	// The player picks the male flowers off before they open. False when there are none or they
+	// have opened already. Night trouble stays where it was, so the next broken night brings them back.
+	bool PickMaleFlowers(FPlant& Plant);
 
 	// Whether there is anything worth cutting.
 	bool CanHarvest(const FPlant& Plant);

@@ -69,6 +69,7 @@ namespace PlantSim
 		{
 			Plant.Stage = NewStage;
 			Plant.StageHours = 0.f;
+			Plant.NightHours = 0;
 		}
 
 		void RecordLight(FPlant& Plant, float Intensity)
@@ -96,6 +97,57 @@ namespace PlantSim
 				Longest = Run > Longest ? Run : Longest;
 			}
 			return Longest < HoursPerDay ? Longest : HoursPerDay;
+		}
+
+		// Broken nights, once per in-game hour for a flowering plant. Male flowers swell every
+		// hour; the night itself is judged once a day. That day starts at the hour the plant began
+		// flowering, not at midnight, which is the same thing for any lamp timing that repeats
+		// daily, and it means the plant is never judged on hours from before it flowered.
+		void TendNights(FPlant& Plant, const FStrain& Strain, const FRules& Rules, std::uint32_t& Events)
+		{
+			const float Gain = BrokenNightGain(Strain, Rules);
+			if (!(Gain > 0.f))
+			{
+				return;
+			}
+
+			if (Plant.bMaleFlowers && Plant.MaleFlowersOpen < 1.f)
+			{
+				const float OpenHours = Rules.MaleFlowersOpenGameDays * static_cast<float>(HoursPerDay);
+				Plant.MaleFlowersOpen = OpenHours > 0.f ? Plant.MaleFlowersOpen + 1.f / OpenHours : 1.f;
+				// Hourly steps of a share don't add up to exactly 1.
+				if (Plant.MaleFlowersOpen >= 1.f - 1e-4f)
+				{
+					Plant.MaleFlowersOpen = 1.f;
+					Events |= Event::MaleFlowersOpened;
+				}
+			}
+
+			if (++Plant.NightHours < HoursPerDay)
+			{
+				return;
+			}
+			Plant.NightHours = 0;
+			if (Plant.LightHoursRecorded < HoursPerDay)
+			{
+				return;
+			}
+			if (static_cast<float>(LongestNightLastDay(Plant)) < HoursPerDay - Rules.FlowerTriggerLightHours)
+			{
+				// Three thirds don't add up to exactly 1 either.
+				Plant.NightTrouble = Plant.NightTrouble + Gain >= 1.f - 1e-4f ? 1.f : Clamp01(Plant.NightTrouble + Gain);
+				Events |= Event::NightBroken;
+				if (Plant.NightTrouble >= 1.f && !Plant.bMaleFlowers)
+				{
+					Plant.bMaleFlowers = true;
+					Plant.MaleFlowersOpen = 0.f;
+					Events |= Event::GrewMaleFlowers;
+				}
+			}
+			else
+			{
+				Plant.NightTrouble = Clamp01(Plant.NightTrouble - AtLeast(Rules.GoodNightFade, 0.f) * Gain);
+			}
 		}
 
 		// The day's light against what counts as a full day for this stage, 0 to 1.
@@ -420,6 +472,12 @@ namespace PlantSim
 			return Events | Event::Died | Event::StageChanged;
 		}
 
+		// Nights run on the in-game clock, like the lamp.
+		if (Plant.Stage == EStage::Flowering)
+		{
+			TendNights(Plant, Strain, Rules, Events);
+		}
+
 		// Growth and stages run on biological time.
 		const float BioHours = AtLeast(Rules.BiologySpeed, 0.f);
 		if (BioHours > 0.f)
@@ -458,6 +516,34 @@ namespace PlantSim
 			return;
 		}
 		Plant.Feed += AtLeast(Amount, 0.f);
+	}
+
+	float BrokenNightGain(const FStrain& Strain, const FRules& Rules)
+	{
+		if (Strain.FloweringType != EFloweringType::Photoperiod || !(Strain.MaxDryYieldGrams > 0.f)
+			|| !(Rules.BrokenNightsToMaleFlowers > 0.f))
+		{
+			return 0.f;
+		}
+		const float Share = Clamp01(Rules.UnstableStrainNightShare);
+		const float Nights = Rules.BrokenNightsToMaleFlowers * (Share + (1.f - Share) * Clamp01(Strain.Stability / 100.f));
+		return Nights > 1.f ? 1.f / Nights : 1.f;
+	}
+
+	bool HasOpenMaleFlowers(const FPlant& Plant)
+	{
+		return Plant.bMaleFlowers && Plant.MaleFlowersOpen >= 1.f;
+	}
+
+	bool PickMaleFlowers(FPlant& Plant)
+	{
+		if (!Plant.bMaleFlowers || Plant.MaleFlowersOpen >= 1.f)
+		{
+			return false;
+		}
+		Plant.bMaleFlowers = false;
+		Plant.MaleFlowersOpen = 0.f;
+		return true;
 	}
 
 	bool CanHarvest(const FPlant& Plant)
@@ -672,6 +758,8 @@ namespace PlantSim
 		Look.BudFill = Strain.MaxDryYieldGrams > 0.f ? Plant.BudGrams / Strain.MaxDryYieldGrams : 0.f;
 		Look.TipBurn = Plant.TipBurn;
 		Look.Legginess = Plant.Legginess;
+		Look.bMaleFlowers = Plant.bMaleFlowers;
+		Look.MaleFlowersOpen = Plant.bMaleFlowers ? Clamp01(Plant.MaleFlowersOpen) : 0.f;
 		Look.WaterLevel = Plant.Water;
 
 		if (Plant.Stage == EStage::Dead)

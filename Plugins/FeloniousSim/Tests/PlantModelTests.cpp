@@ -1732,3 +1732,278 @@ SIM_TEST("flowering needs one unbroken night, not the same dark hours in pieces"
 	EXPECT_TRUE(FlowersAtHour(OneLampCheck) > 24, "one lit hour in the middle of the night puts it off");
 	EXPECT_NEAR(FlowersAtHour(NightlyLampCheck), 0, 0, "a lamp check every night stops it flowering at all");
 }
+
+// ---------------------------------------------------------------------------
+// Broken nights (docs/proposals/broken-nights.md)
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	// Round numbers: a fully stable strain needs 3 broken nights, a good night undoes half
+	// of one, and male flowers take one in-game day to open.
+	FRules NightRules()
+	{
+		FRules Rules = RoundRules();
+		Rules.BrokenNightsToMaleFlowers = 3.f;
+		Rules.UnstableStrainNightShare = 0.25f;
+		Rules.GoodNightFade = 0.5f;
+		Rules.MaleFlowersOpenGameDays = 1.f;
+		return Rules;
+	}
+
+	// Quiet Neighbor with every plant alike, so the round numbers above apply as they are.
+	FStrain StablePhotoperiod()
+	{
+		FStrain Strain = StrainRow("QuietNeighbor");
+		Strain.Stability = 100.f;
+		return Strain;
+	}
+
+	struct FNightRun
+	{
+		FPlant Plant;
+		int BrokenNights = 0;
+		int GrewAtHour = 0;   // the hour (1 is the first) male flowers showed; 0 if they never did
+		int OpenedAtHour = 0; // the hour they opened; 0 if they never did
+		std::uint32_t Seen = Event::None;
+	};
+
+	// Keeps a plant watered and fed under a lamp timed by bLit, hour by hour, and notes what it signals.
+	void RunNights(FNightRun& Run, const FStrain& Strain, const FRules& Rules, int FromHour, int ToHour,
+		const std::function<bool(int)>& bLit)
+	{
+		for (int Hour = FromHour; Hour < ToHour; ++Hour)
+		{
+			Run.Plant.Water = 0.5f;
+			Run.Plant.Feed = 0.5f;
+			const std::uint32_t Events = AdvanceGameHour(Run.Plant, Strain, Rules, FLight{ bLit(Hour) ? 1.f : 0.f, 0.f });
+			Run.Seen |= Events;
+			Run.BrokenNights += Events & Event::NightBroken ? 1 : 0;
+			if ((Events & Event::GrewMaleFlowers) && Run.GrewAtHour == 0)
+			{
+				Run.GrewAtHour = Hour + 1;
+			}
+			if ((Events & Event::MaleFlowersOpened) && Run.OpenedAtHour == 0)
+			{
+				Run.OpenedAtHour = Hour + 1;
+			}
+		}
+	}
+
+	FNightRun FlowerUnder(const FStrain& Strain, const FRules& Rules, int Hours, const std::function<bool(int)>& bLit)
+	{
+		FNightRun Run;
+		Run.Plant = ContentPlant(EStage::Flowering);
+		RunNights(Run, Strain, Rules, 0, Hours, bLit);
+		return Run;
+	}
+
+	bool Steady(int Hour)
+	{
+		return Hour % HoursPerDay < 12;
+	}
+
+	// 12 on, 12 off, with the lamp switched on for one hour in the middle of the dark.
+	bool LampCheckEveryNight(int Hour)
+	{
+		return Hour % HoursPerDay < 12 || Hour % HoursPerDay == 18;
+	}
+}
+
+SIM_TEST("broken nights: a steady timer never breaks one, whatever hour it starts and however long the night")
+{
+	const FRules Rules = NightRules();
+	const FStrain Strain = StablePhotoperiod();
+	for (int Offset = 0; Offset < HoursPerDay; ++Offset)
+	{
+		for (int LitHours : { 8, 10, 12 })
+		{
+			const FNightRun Run = FlowerUnder(Strain, Rules, Days(20), [=](int Hour) { return (Hour + Offset) % HoursPerDay < LitHours; });
+			const std::string What = std::to_string(LitHours) + " lit hours, starting " + std::to_string(Offset) + " hours in";
+			EXPECT_TRUE(Run.Plant.Stage == EStage::Flowering, "the plant is still flowering, " + What);
+			EXPECT_NEAR(Run.BrokenNights, 0, 0, "no broken night, " + What);
+			EXPECT_NEAR(Run.Plant.NightTrouble, 0.0, 0.0, "no night trouble, " + What);
+			EXPECT_TRUE(!Run.Plant.bMaleFlowers && Run.Seen == Event::None, "no male flowers and no signal, " + What);
+		}
+	}
+}
+
+SIM_TEST("broken nights: a plant that starts flowering when the timer changes is not blamed for the old timing")
+{
+	// 18 on, 6 off, then 12 on, 12 off from a chosen hour: every change of timer a player can make.
+	const FRules Rules = NightRules();
+	const FStrain Strain = StablePhotoperiod();
+	for (int ChangeAt = 24; ChangeAt < 48; ++ChangeAt)
+	{
+		for (int Offset = 0; Offset < HoursPerDay; ++Offset)
+		{
+			FNightRun Run;
+			Run.Plant = ContentPlant(EStage::Vegetative);
+			Run.Plant.StageHours = Strain.VegDays * HoursPerDay;
+			RunNights(Run, Strain, Rules, 0, Days(12), [=](int Hour)
+				{ return Hour < ChangeAt ? Hour % HoursPerDay < 18 : (Hour - ChangeAt + Offset) % HoursPerDay < 12; });
+			const std::string What = "timer changed at hour " + std::to_string(ChangeAt) + ", " + std::to_string(Offset) + " hours into its day";
+			EXPECT_TRUE(Run.Plant.Stage == EStage::Flowering, "it started flowering, " + What);
+			EXPECT_NEAR(Run.BrokenNights, 0, 0, "no broken night, " + What);
+		}
+	}
+}
+
+SIM_TEST("broken nights: three of them grow male flowers, which open a day later")
+{
+	const FRules Rules = NightRules();
+	const FStrain Strain = StablePhotoperiod();
+	EXPECT_NEAR(BrokenNightGain(Strain, Rules), 1.0 / 3.0, 1e-6, "a stable strain is a third of the way after one broken night");
+
+	FNightRun Run = FlowerUnder(Strain, Rules, Days(2), LampCheckEveryNight);
+	EXPECT_NEAR(Run.BrokenNights, 2, 0, "one lit hour in the dark breaks the night, once a day");
+	EXPECT_NEAR(Run.Plant.NightTrouble, 2.0 / 3.0, 1e-6, "two broken nights are two thirds of the way");
+	EXPECT_TRUE(!Run.Plant.bMaleFlowers && !LookOf(Run.Plant, Strain, Rules).bMaleFlowers, "and show nothing yet");
+
+	RunNights(Run, Strain, Rules, Days(2), Days(3), LampCheckEveryNight);
+	EXPECT_NEAR(Run.GrewAtHour, Days(3), 0, "the third broken night grows male flowers");
+	EXPECT_NEAR(Run.Plant.NightTrouble, 1.0, 0.0, "with the trouble full");
+	FLook Look = LookOf(Run.Plant, Strain, Rules);
+	EXPECT_TRUE(Look.bMaleFlowers && Look.MaleFlowersOpen < 0.01f, "they show on the plant, closed");
+	EXPECT_TRUE(!HasOpenMaleFlowers(Run.Plant), "and shed nothing yet");
+
+	RunNights(Run, Strain, Rules, Days(3), Days(4) - 1, Steady);
+	EXPECT_TRUE(Run.OpenedAtHour == 0 && !HasOpenMaleFlowers(Run.Plant), "an hour short of a day they are still closed");
+	EXPECT_GT(LookOf(Run.Plant, Strain, Rules).MaleFlowersOpen, 0.9f, "but swollen");
+	RunNights(Run, Strain, Rules, Days(4) - 1, Days(6), Steady);
+	EXPECT_NEAR(Run.OpenedAtHour, Days(4), 0, "they open one in-game day after showing, good nights or not");
+	EXPECT_TRUE(HasOpenMaleFlowers(Run.Plant), "and stay open");
+	EXPECT_NEAR(LookOf(Run.Plant, Strain, Rules).MaleFlowersOpen, 1.0, 0.0, "which the look shows");
+
+	// A timer left on long days is the same mistake as a light in the dark.
+	const FNightRun LongDays = FlowerUnder(Strain, Rules, Days(3), [](int Hour) { return Hour % HoursPerDay < 13; });
+	EXPECT_NEAR(LongDays.GrewAtHour, Days(3), 0, "13 lit hours a day breaks every night too");
+}
+
+SIM_TEST("broken nights: good nights forgive a slip, and trouble that keeps coming back adds up")
+{
+	const FRules Rules = NightRules();
+	const FStrain Strain = StablePhotoperiod();
+
+	const auto OneSlip = [](int Hour) { return Steady(Hour) || Hour == 18; };
+	FNightRun Slip = FlowerUnder(Strain, Rules, Days(1), OneSlip);
+	EXPECT_NEAR(Slip.Plant.NightTrouble, 1.0 / 3.0, 1e-6, "one slip is a third of the way");
+	RunNights(Slip, Strain, Rules, Days(1), Days(2), OneSlip);
+	EXPECT_NEAR(Slip.Plant.NightTrouble, 1.0 / 6.0, 1e-6, "one good night undoes half of it");
+	RunNights(Slip, Strain, Rules, Days(2), Days(20), OneSlip);
+	EXPECT_NEAR(Slip.Plant.NightTrouble, 0.0, 0.0, "and the second the rest");
+	EXPECT_TRUE(Slip.BrokenNights == 1 && Slip.GrewAtHour == 0, "so a single slip never grows male flowers");
+
+	// A lamp check every other night: each pair of nights leaves the plant a sixth worse off.
+	const auto EveryOtherNight = [](int Hour) { return Steady(Hour) || (Hour % HoursPerDay == 18 && Hour / HoursPerDay % 2 == 0); };
+	const FNightRun Other = FlowerUnder(Strain, Rules, Days(20), EveryOtherNight);
+	EXPECT_NEAR(Other.GrewAtHour, Days(9), 0, "every other night broken grows male flowers on the fifth one");
+}
+
+SIM_TEST("broken nights: picking male flowers off saves the buds until the next broken night")
+{
+	const FRules Rules = NightRules();
+	const FStrain Strain = StablePhotoperiod();
+
+	FPlant None = ContentPlant(EStage::Flowering);
+	EXPECT_TRUE(!PickMaleFlowers(None), "there is nothing to pick on a plant without them");
+
+	FNightRun Run = FlowerUnder(Strain, Rules, Days(3) + 6, LampCheckEveryNight);
+	EXPECT_TRUE(Run.Plant.bMaleFlowers && PickMaleFlowers(Run.Plant), "closed male flowers can be picked off");
+	EXPECT_TRUE(!Run.Plant.bMaleFlowers && Run.Plant.MaleFlowersOpen == 0.f, "and are gone");
+	EXPECT_NEAR(Run.Plant.NightTrouble, 1.0, 0.0, "but the plant is as troubled as before");
+
+	FNightRun Fixed = Run;
+	RunNights(Fixed, Strain, Rules, Days(3) + 6, Days(20), Steady);
+	EXPECT_TRUE(!Fixed.Plant.bMaleFlowers && Fixed.OpenedAtHour == 0, "with the timer fixed they never come back");
+	EXPECT_NEAR(Fixed.Plant.NightTrouble, 0.0, 0.0, "and the trouble fades");
+
+	FNightRun Again = Run;
+	Again.GrewAtHour = 0;
+	RunNights(Again, Strain, Rules, Days(3) + 6, Days(4), LampCheckEveryNight);
+	EXPECT_NEAR(Again.GrewAtHour, Days(4), 0, "with the timer still wrong they are back the next morning");
+
+	RunNights(Run, Strain, Rules, Days(3) + 6, Days(6), LampCheckEveryNight);
+	EXPECT_TRUE(HasOpenMaleFlowers(Run.Plant) && !PickMaleFlowers(Run.Plant), "once they have opened it is too late to pick them");
+	EXPECT_TRUE(Run.Plant.bMaleFlowers, "and they stay");
+}
+
+SIM_TEST("broken nights: unstable strains go sooner, and the table's numbers give the nights the design page says")
+{
+	FStrain Unstable = StablePhotoperiod();
+	Unstable.Stability = 0.f;
+	FRules Rules = NightRules();
+	EXPECT_NEAR(BrokenNightGain(Unstable, Rules), 1.0, 0.0, "a quarter of three nights is less than one night, so one is enough");
+	Rules.BrokenNightsToMaleFlowers = 8.f;
+	EXPECT_NEAR(BrokenNightGain(Unstable, Rules), 0.5, 1e-6, "a fully unstable strain needs a quarter of the nights: 2 of 8");
+	Unstable.Stability = 50.f;
+	EXPECT_NEAR(BrokenNightGain(Unstable, Rules), 1.0 / 5.0, 1e-6, "and one halfway needs 5 of 8");
+	Rules.UnstableStrainNightShare = 0.f;
+	Unstable.Stability = 0.f;
+	EXPECT_NEAR(BrokenNightGain(Unstable, Rules), 1.0, 0.0, "a share of 0 means one night for a fully unstable strain, not never");
+
+	struct FCase { const char* RulesName; const char* Strain; int Nights; };
+	for (const FCase& Case : { FCase{ "Standard", "QuietNeighbor", 3 }, FCase{ "Standard", "RentParty", 3 }, FCase{ "Standard", "Bagseed", 2 },
+			FCase{ "Demo", "QuietNeighbor", 1 }, FCase{ "Demo", "RentParty", 1 }, FCase{ "Demo", "Bagseed", 1 } })
+	{
+		// Slowed right down so the plant is still flowering when the nights have been counted.
+		FRules Row = RulesRow(Case.RulesName);
+		Row.BiologySpeed = 1.f;
+		const FNightRun Run = FlowerUnder(StrainRow(Case.Strain), Row, Days(6), LampCheckEveryNight);
+		EXPECT_NEAR(Run.GrewAtHour, Days(static_cast<float>(Case.Nights)), 0,
+			std::string(Case.Strain) + " on the " + Case.RulesName + " row grows male flowers after this many broken nights");
+	}
+}
+
+SIM_TEST("broken nights: autoflowers, males, plants not in flower and version one are left alone")
+{
+	const FRules Rules = NightRules();
+	const auto NeverDark = [](int) { return true; };
+
+	const FNightRun Auto = FlowerUnder(StrainRow("ShortNotice"), Rules, Days(10), NeverDark);
+	EXPECT_TRUE(Auto.Seen == Event::None || Auto.Seen == Event::StageChanged, "an autoflower under constant light signals nothing about nights");
+	EXPECT_TRUE(Auto.Plant.NightTrouble == 0.f && !Auto.Plant.bMaleFlowers, "and has no night trouble");
+	EXPECT_NEAR(BrokenNightGain(StrainRow("ShortNotice"), Rules), 0.0, 0.0, "the rule doesn't apply to it");
+
+	FStrain Male = StablePhotoperiod();
+	Male.MaxDryYieldGrams = 0.f; // how the genetics grow a male
+	const FNightRun MaleRun = FlowerUnder(Male, Rules, Days(10), NeverDark);
+	EXPECT_TRUE(MaleRun.BrokenNights == 0 && !MaleRun.Plant.bMaleFlowers, "a male has pollen sacs anyway");
+
+	FNightRun Veg;
+	Veg.Plant = ContentPlant(EStage::Vegetative);
+	RunNights(Veg, StablePhotoperiod(), Rules, 0, Days(10), NeverDark);
+	EXPECT_TRUE(Veg.Plant.Stage == EStage::Vegetative && Veg.BrokenNights == 0, "a plant kept in veg under constant light has no nights to break");
+
+	FNightRun Ripe;
+	Ripe.Plant = ContentPlant(EStage::Ripe);
+	Ripe.Plant.FlowerProgress = 1.f;
+	RunNights(Ripe, StablePhotoperiod(), Rules, 0, Days(3), NeverDark);
+	EXPECT_TRUE(Ripe.BrokenNights == 0 && !Ripe.Plant.bMaleFlowers, "a ripe plant is past it");
+
+	const FNightRun Off = FlowerUnder(StablePhotoperiod(), RoundRules(), Days(10), NeverDark);
+	EXPECT_TRUE(Off.BrokenNights == 0 && !Off.Plant.bMaleFlowers, "with BrokenNightsToMaleFlowers at 0 the rule is off");
+	EXPECT_NEAR(RulesRow("VersionOne").BrokenNightsToMaleFlowers, 0.0, 0.0, "which is how version one's row has it");
+
+	FNightRun Young;
+	Young.Plant = NewPlant(Rules);
+	Young.Plant.Stage = EStage::Flowering;
+	RunNights(Young, StablePhotoperiod(), Rules, 0, HoursPerDay - 1, NeverDark);
+	EXPECT_NEAR(Young.BrokenNights, 0, 0, "a plant with less than a day of light on record isn't judged");
+}
+
+SIM_TEST("broken nights: they change nothing else about the plant")
+{
+	const FStrain Strain = StablePhotoperiod();
+	const FNightRun On = FlowerUnder(Strain, NightRules(), Days(8), LampCheckEveryNight);
+	const FNightRun Off = FlowerUnder(Strain, RoundRules(), Days(8), LampCheckEveryNight);
+	EXPECT_TRUE(HasOpenMaleFlowers(On.Plant) && !Off.Plant.bMaleFlowers, "one plant has open male flowers and the other none");
+	FPlant Same = On.Plant;
+	Same.NightTrouble = Off.Plant.NightTrouble;
+	Same.bMaleFlowers = Off.Plant.bMaleFlowers;
+	Same.MaleFlowersOpen = Off.Plant.MaleFlowersOpen;
+	EXPECT_TRUE(Same.BudGrams == Off.Plant.BudGrams && Same.FlowerProgress == Off.Plant.FlowerProgress && Same.Frame == Off.Plant.Frame
+		&& Same.Stress == Off.Plant.Stress && Same.Health == Off.Plant.Health && Same.AgeHours == Off.Plant.AgeHours
+		&& Same.FlowerLightSum == Off.Plant.FlowerLightSum && Same.FlowerCareSum == Off.Plant.FlowerCareSum,
+		"its growth, stress and health are the same to the last digit: the seeds are the genetics' job");
+}

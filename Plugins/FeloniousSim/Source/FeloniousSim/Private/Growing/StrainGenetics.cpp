@@ -426,7 +426,12 @@ namespace PlantSim
 
 	bool ShedsPollen(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
 	{
-		return ShowsPollenSacs(Genes, Plant) && Plant.FlowerProgress >= Rules.PollenFromFlowerProgress;
+		if (ShowsPollenSacs(Genes, Plant))
+		{
+			return Plant.FlowerProgress >= Rules.PollenFromFlowerProgress;
+		}
+		// A female that grew male flowers after broken nights sheds once they have opened.
+		return Genes.bHasGenome && IsFloweringStage(Plant.Stage) && HasOpenMaleFlowers(Plant);
 	}
 
 	bool Pollinate(FPlantGenes& Mother, const FPlant& MotherPlant, const FPlantGenes& Father,
@@ -442,12 +447,18 @@ namespace PlantSim
 		}
 		// Read the father first: a sex-reversed plant can pollinate itself.
 		const FGenome Pollen = Father.Genome;
-		const bool bReversed = Father.bSexReversed && !Father.Genome.bMale;
+		// Pollen that a female made, sprayed or after broken nights, gives feminized seeds.
+		const bool bReversed = !Father.Genome.bMale;
 		Mother.bSeeded = true;
 		Mother.PollinatedAtProgress = Clamp01(MotherPlant.FlowerProgress);
 		Mother.Father = Pollen;
 		Mother.bFatherSexReversed = bReversed;
 		return true;
+	}
+
+	bool SelfSeed(FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
+	{
+		return HasOpenMaleFlowers(Plant) && Pollinate(Genes, Plant, Genes, Plant, Rules);
 	}
 
 	int SeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)

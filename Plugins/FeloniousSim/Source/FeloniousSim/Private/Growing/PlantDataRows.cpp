@@ -55,6 +55,10 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.VegLightHours = VegLightHours;
 	Out.FlowerLightHours = FlowerLightHours;
 	Out.FlowerTriggerLightHours = FlowerTriggerLightHours;
+	Out.BrokenNightsToMaleFlowers = BrokenNightsToMaleFlowers;
+	Out.UnstableStrainNightShare = UnstableStrainNightShare;
+	Out.GoodNightFade = GoodNightFade;
+	Out.MaleFlowersOpenGameDays = MaleFlowersOpenGameDays;
 	Out.LightStarvationBelow = LightStarvationBelow;
 	Out.LowLightStretch = LowLightStretch;
 	Out.StressThreshold = StressThreshold;
