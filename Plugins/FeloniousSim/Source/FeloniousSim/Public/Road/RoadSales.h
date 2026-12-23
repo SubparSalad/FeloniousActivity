@@ -44,6 +44,7 @@ namespace RoadSim
 
 	// Call once after loading both. An order whose delivery the road no longer has (its section was
 	// refused, or the road is switched off) comes to you instead, and both give up on the same minute.
+	// With the road switched off, somebody whose door you were at stands at yours.
 	void AfterLoading(const FRoad& Road, const FData& Data, EconomySim::FEconomy& Economy);
 
 	// Takes off the road any delivery whose order ended for another reason (they got

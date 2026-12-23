@@ -113,6 +113,7 @@ namespace RoadSim
 		{
 			if (!Order.bBringIt || Order.Status != EconomySim::EOrderStatus::Accepted)
 			{
+				Order.bBringIt = Order.bBringIt && Data.Rules.bEnabled; // with no road, nobody can be at theirs
 				continue;
 			}
 			const FDelivery* Delivery = Data.Rules.bEnabled ? FindDelivery(Road, Order.Id) : nullptr;

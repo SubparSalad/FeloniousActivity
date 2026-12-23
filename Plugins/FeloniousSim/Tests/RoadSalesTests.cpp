@@ -452,6 +452,46 @@ SIM_TEST("a bring-it order whose delivery didn't load comes to your door, and on
 	EXPECT_TRUE(Moved.Order()->bBringIt && Moved.Order()->LeaveMinute == Moved.GiveUp(), "both give up on the same minute again");
 }
 
+SIM_TEST("somebody you brought it to is never at your own door, unless the road is switched off while you're at theirs")
+{
+	FRun Run;
+	Run.Accept();
+	Run.To(Run.From());
+	Run.Arrive();
+	const auto AtMine = [&Run] { return SimTest::EventTexts(EconomySim::VisitorsAtDoor(Run.Economy, Selling().Setup)); };
+	EXPECT_TRUE(EconomySim::VisitorsAtDoor(Run.Economy, Selling().Setup).empty(), "they're at home, so nobody stands in your hallway:\n      " + AtMine());
+	Run.Reload();
+	EXPECT_TRUE(EconomySim::VisitorsAtDoor(Run.Economy, Selling().Setup).empty(), "nor after loading:\n      " + AtMine());
+	EXPECT_TRUE(Run.CanSell() == EResult::Done, "and you can still sell there");
+	Run.Reload(false);
+	EXPECT_TRUE(Run.CanSell() == EResult::Done, "you're at their door, so losing the delivery loses nothing");
+
+	FData Off = Rd();
+	Off.Rules.bEnabled = false;
+	AfterLoading(Run.Road, Off, Run.Economy);
+	EXPECT_TRUE(!Run.Order()->bBringIt && EconomySim::VisitorsAtDoor(Run.Economy, Selling().Setup).size() == 1, "with no road there's only your own door");
+	EconomySim::FEvents Sold;
+	EXPECT_TRUE(EconomySim::OfferBag(Run.Economy, Selling().Setup, Run.Id, Run.GoodBag(), Sold) != EconomySim::EOfferResult::NotAtDoor && !Sold.empty(), "where the sale can go on");
+}
+
+SIM_TEST("the price at their door is the one from when you got there, as at your own")
+{
+	FRun Run;
+	Run.Accept();
+	Run.To(Run.From());
+	Run.Arrive();
+	const EconomySim::FCents Asked = Run.Order()->AskPrice;
+	EXPECT_TRUE(Asked == EconomySim::BagPrice(Run.Economy.PricePerGram, Run.GoodBag().Grams) && Asked > 0, "they've been told a price: " + std::to_string(Asked));
+	const EconomySim::FCents Before = Run.Economy.PricePerGram;
+	EXPECT_TRUE(EconomySim::SetPricePerGram(Run.Economy, Selling().Setup, Before / 2) < Before, "a new price on the phone");
+	Run.Reload();
+	EXPECT_TRUE(Run.Order()->AskPrice == Asked, "the new price waits for the next customer");
+	EconomySim::FEvents Sold;
+	EconomySim::OfferBag(Run.Economy, Selling().Setup, Run.Id, Run.GoodBag(), Sold);
+	const auto Sale = std::find_if(Sold.begin(), Sold.end(), [](const EconomySim::FEvent& Event) { return Event.Type == EEventType::SaleCompleted; });
+	EXPECT_TRUE(Sale == Sold.end() || Sale->Amount == Asked, "and they pay the one they were told");
+}
+
 SIM_TEST("a text you haven't answered never loads as one you said you'd bring")
 {
 	FRun Run;

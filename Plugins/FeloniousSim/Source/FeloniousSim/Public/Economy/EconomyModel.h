@@ -490,6 +490,7 @@ namespace EconomySim
 	// memories were full may have dropped the one they brought up, and then says the usual hello.
 	// And if their trust hit 0 or 100 while they stood there (only a story or a debug command can do
 	// that), they may seem in a better or worse mood than when they knocked.
+	// Somebody you brought an order to is at their own door, so they aren't in it.
 	FEvents VisitorsAtDoor(const FEconomy& Economy, const FSetup& Setup);
 
 	// Version 3: tells a regular about something another system saw. Does nothing while

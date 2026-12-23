@@ -150,6 +150,15 @@ namespace EconomySim
 			return IsEarlyFirst(Setup, Order) ? std::max(Order.VisitMinute, Evening) : Order.VisitMinute;
 		}
 
+		// The price they've been told, once you're face to face: a new one on the phone waits for the next customer.
+		void TellPrice(const FEconomy& Economy, const FSetup& Setup, FOrder& Order)
+		{
+			if (IsValidPackage(Setup, Order.Package))
+			{
+				Order.AskPrice = BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+			}
+		}
+
 		// The smallest package that is anybody's usual order, or -1.
 		int SmallestOrder(const FSetup& Setup)
 		{
@@ -512,11 +521,7 @@ namespace EconomySim
 						}
 						Order.Status = EOrderStatus::AtDoor;
 						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
-						// The price they've been told: a new one on the phone waits for the next knock.
-						if (IsValidPackage(Setup, Order.Package))
-						{
-							Order.AskPrice = BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
-						}
+						TellPrice(Economy, Setup, Order);
 						// VisitorsAtDoor gives this event again, so whatever it says has to be worked out there too.
 						FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
 						Event.bFirstVisit = State.Visits == 0;
@@ -982,6 +987,7 @@ namespace EconomySim
 		Order->KnockMinute = Economy.Minute;
 		Order->LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
 		Order->bDoorAnswered = true; // you're face to face: nothing left to open, and no "I'm outside" text
+		TellPrice(Economy, Setup, *Order);
 		// Visits stays: it counts knocks at your door, and they haven't seen it.
 		Regulars::OnBroughtIt(Economy, Setup, *Order, MinutesLate, OutEvents);
 		return true;
@@ -1279,7 +1285,7 @@ namespace EconomySim
 		FEvents Knocks;
 		for (const FOrder& Order : Economy.Orders)
 		{
-			if ((Order.Status != EOrderStatus::AtDoor && Order.Status != EOrderStatus::Haggling)
+			if ((Order.Status != EOrderStatus::AtDoor && Order.Status != EOrderStatus::Haggling) || Order.bBringIt // that's their own door
 				|| !IsValidCustomer(Setup, Order.Customer) || static_cast<size_t>(Order.Customer) >= Economy.Customers.size())
 			{
 				continue;

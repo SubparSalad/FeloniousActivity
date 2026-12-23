@@ -144,7 +144,7 @@ namespace RoadSim
 		int NightEndHour = 6;
 		float SightMeters = 0.f;         // how near a patrol car has to be, with nothing in the way, for a clear look
 		float PatrolSpeedMps = 0.f;      // how fast one rolls through a block (off-screen trips only)
-		int StopAgainHours = 0;          // nobody is stopped twice within this
+		int StopAgainHours = 0;          // nobody is stopped twice for the same reason within this
 		int KnownStopAgainDays = 0;      // and not for who they are, after a search that found nothing
 		int WindowSeconds = 0;           // real seconds from the lights to the officer at the window
 		int StopMinutes = 0;             // how long a stop takes...
@@ -534,6 +534,7 @@ namespace RoadSim
 	float SmellAtWindow(const FData& Data, const FLoad& Load, bool bInCar);
 	// Real seconds on a run: Meters driven or walked in Legs legs, parking at the end of
 	// each on anything you ride, and handing over at Doors doors with the order in Place.
+	// Meters is all of it: count the walk from the curb to each door and back too.
 	// VehicleRow is the row of DT_Vehicles, or -1 on foot. ShareFaster is the share of
 	// the time that practice takes off, such as Driving's Drive_Smooth (0.1).
 	float RunSeconds(const FData& Data, int VehicleRow, float Meters, int Legs, int Doors, EPlace Place, float ShareFaster = 0.f);
