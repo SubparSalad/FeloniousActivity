@@ -206,6 +206,19 @@ const tests = {
     }
   },
 
+  'the clock is rendered where the game turns its hands'() {
+    // The rendered clock has no hands: closet.js draws them over it, and draws the stand-in clock in the
+    // same place. Move the clock in one file only and the hands turn beside it.
+    const numbers = (text, pattern, what) => { const found = text.match(pattern); check(found, `${what} has no CLOCK any more`); return found[1].split(',').map(Number); };
+    const game = numbers(readFileSync(`${folder}/closet.js`, 'utf8'), /const CLOCK = \[([^\]]+)\]/, 'closet.js');
+    check(game.length === 3 && game.every(Number.isFinite), `closet.js: CLOCK is ${game}`);
+    check(game[0] - 37.5 * game[2] > 4 && game[0] + 37.5 * game[2] < 70, `the clock (37.5 units across at full size) hangs from ${game[0] - 37.5 * game[2]} to ${game[0] + 37.5 * game[2]}: on the screen and at least 12 units clear of the door's casing at 82`);
+    const tools = fileURLToPath(new URL('../../browser-art/closet.py', import.meta.url));
+    if (!existsSync(tools)) return; // run on a folder away from the repository
+    const render = numbers(readFileSync(tools, 'utf8'), /^CLOCK = \(([^)]+)\)/m, 'Tools/browser-art/closet.py');
+    check(String(render) === String(game), `closet.py renders the clock at ${render} and closet.js turns its hands at ${game}`);
+  },
+
   'nothing the game loads at its start pulls a rendered place in'() {
     // A place is fetched at the first touch, so that the game's start stays small: closet.js does it
     // with import() inside a handler. One ordinary import of a place's code in a file the start loads,
