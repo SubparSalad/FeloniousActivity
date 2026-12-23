@@ -38,3 +38,16 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 | Can friends keep playing your shared game when you're away? | **Yes, anyone you invited** | [The friends design](../multiplayer.md) stays as it is: any member can open the room again and carry on |
 | What does losing your room cost after the first two weeks? | **Go back to an earlier result card** | [The plan after the fortnight](../mobile-game.md#after-the-fortnight) stays as it is: a card every two weeks is a save point. The first two weeks still start over from day 1 |
 | What does the game add first after your first two weeks? | **New customers** | [The order of the steps](../mobile-game.md#each-step-up-and-how-the-room-answers) stays as it is: new regulars, then the journal, tastes and a second pot |
+| What can you do when a customer wants more than you have? | **Offer them less by text** | New: you answer that you can do an eighth instead of a quarter, and they say yes or no. It answers the row about Lenny's quarters in [the third play test's list](play-test-3.md) |
+| Is hitting the exact weight on the scale a skill? | **Yes, but after the growing steps** | [Bud by bud](../mechanics/01-bud-by-bud.md) is built once drying, curing and the rest are done, and before the demo goes out. It is idea D1 in [similar games](../research/similar-games.md), and it replaces holding Add |
+
+## The two strains the demo starts with
+
+**The developer's pick,** in their words: "Start with OG strains: Northern Lights, Maui Wowie".
+
+| Plant | Strain | Facts looked up |
+| --- | --- | --- |
+| The quick first one (`ShortNotice`) | **Northern Lights,** the autoflowering version | [Thai and Afghani crossed with ruderalis](https://homegrowncannabis.com/northern-lights-autoflower-marijuana-seeds), 8 to 10 weeks from seed. [Sensi Seeds](https://sensiseeds.com/en/feminized-seeds/sensi-seeds/northern-lights-autoflowering?page=4) says 11 to 13 weeks and 80 to 130 cm. Earthy, pine, woody, and easy for a beginner |
+| The big one with the timer (`RentParty`) | **Maui Wowie** | [Hawaiian crossed with an unknown strain](https://www.leafly.com/strains/maui-wowie), pineapple and citrus, about 19% THC. [About 9 weeks of flowering, tall and easy](https://ilovegrowingmarijuana.com/strains/maui-wowie). [No single breeder is credited](https://beardbrospharms.com/articles/strain-spotlight-maui-wowie-and-the-preservation-of-hawaiian-sativa-heritage): growers on Maui refined it in the 1960s and 70s |
+
+**My pick, easy to change:** which strain is which plant, and that Northern Lights is the autoflowering version. The ordinary one needs long dark nights before it flowers, so a new player would need the timer on day 1. The other way is to teach the timer from the first plant.
