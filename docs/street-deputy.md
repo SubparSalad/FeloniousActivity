@@ -4,6 +4,25 @@ From stage 2 you can walk out of the Halcyon's front door, and some nights someb
 
 [Build week 45](guides/build-weeks/weeks-44-47.md#week-45-the-officer-on-tallow-street) builds him, step by step. Its rules came first and most of them are here unchanged. Trying them on the real case file found two holes, and [this page closes both](#what-a-stop-does-to-the-case). Nothing here is in the game yet.
 
+> **Draft, parked on December 23, 2026.** It isn't ready to merge. Fix these first, then delete this note. Where the whole job stands is in [the resume note](resume/deputy-test.md).
+>
+> 1. **The first row of the table in [What a stop does to the case](#what-a-stop-does-to-the-case) is wrong.** By week 45's rules he never stops anybody below suspicion, so nothing is seen and there is no 35. It should only say that he says good evening and you keep the bag.
+> 2. **That section says two holes and describes one.** Say both. What he sees is never taken, so you keep the bag even when you're arrested. And an arrest with nothing to charge empties the file.
+> 3. **The second one isn't only a hole.** The code on main already has that ending on purpose: booking answers `NothingToCharge`, Deputy Coombs says there's nothing to charge you with, and the case keeps one more arrest on its count. So "a clean slate" is too strong. Ask the director whether the street should refuse that trade, as this page does, or allow it, as the door does. Check whether the detective's own arrest warrant can end the same way.
+> 4. **"If you run"** needs a meaning without a run key, because the game has none yet: leaving while he's walking up to you.
+> 5. **After he gives up, he mustn't follow again at once,** or he turns to and fro. Add a number for it to the table, such as `FollowAgainSeconds`, starting at 90.
+> 6. **The first follow** needs one more sentence: if you stand still he walks past and says good evening. "First" means first in this case number, and the save keeps that number.
+> 7. **The round, the three minutes and the 98%** come from a rough sketch of the street, not from the level. Say so, and give a range: two to three real minutes a round. The route from week 43 decides.
+> 8. **Testing needs a command that sends him out now.** On a 2-minute test day his four hours last 20 real seconds.
+> 9. **Customers.** [The town page](world/README.md) used to say a patrol can see who comes to your door, and week 43 turns one point of his route to face it. This page changed that line and says he never counts customers. The reason belongs here in a sentence: every visitor already reaches the case as a neighbor's tip, in `Data/Law/DT_CaseFeeds.csv`, so he'd count them twice. A customer who arrives while he's at the steps could wait at the bus stop, as they wait on the stairs for Deputy Coombs.
+> 10. **Pockets.** The page says he never looks in a pocket or a bag in stage 2. Find out what a player can carry out of sight by then. If product fits in a pocket, a stop can never find any, and the page has to say so or change.
+> 11. **The curfew.** [After the arrest](after-the-arrest.md) says "You're home anyway", from before there was a street. Read the curfew's row in `Data/Custody` and the custody code before promising that he reports you.
+> 12. **The `Coming:` line** in `docs/changes/added-street-deputy-design.md` probably has to go: a design page is a plan, and plans get no line. Think again about the deputy test's line too, since that test may never ship.
+> 13. **Two of you** should say that he leaves a follow for something he recognizes.
+> 14. **From stage 3** should say that on the road a stop is a roll of the dice, and here it's certain, and which of the two wins.
+>
+> **What differs from week 45,** to tell the walkthroughs' thread when this merges: a thing he recognizes is a reason at any line; the first follow never ends in a stop; product in your hand is taken, with `ResolveSearch` between `RecordEvidence` and `Arrest`; no arrest without a charge, and no `ResolveSearch` for a clean stop; ten to two, by the night's chance; noticing takes light and keeping you in sight doesn't; one stop a night for the whole street; the column names; three saved values for each player; his name and eight draft lines. Week 44's knock has the question in point 3 as well.
+
 - [What he's for](#what-hes-for)
 - [One night](#one-night)
 - [What he does](#what-he-does)
