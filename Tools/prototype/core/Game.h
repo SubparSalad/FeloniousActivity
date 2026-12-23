@@ -9,10 +9,12 @@
 //   Game.cpp      the player's commands, the clock, the phone, the door and the night
 //   GameView.cpp  what the screens are told
 //   GameSave.cpp  saving, loading and the start of a session log
+//   Stickers.cpp  the sticker book: the version-one achievements and the product names
 
 #pragma once
 
 #include "Json.h"
+#include "Stickers.h"
 #include "World.h"
 
 #include "Day/DayModel.h"
@@ -198,6 +200,7 @@ namespace Proto
 
 		FToday Today;
 		FSummary Summary;
+		FStickers Stickers; // the book, and what this run has counted towards it
 
 		// This sitting
 		std::string Tester;
@@ -357,6 +360,8 @@ namespace Proto
 		std::string SaveText() const;
 		std::string StateJson() const;
 		bool Resume(const std::string& Text, std::string& OutWhy);
+		std::string BookText() const;               // the sticker book alone, for the page to keep
+		std::string KeepBook(const std::string& Text); // and to put it into the run that is on: "" or why not
 		void StartLog();
 	};
 }

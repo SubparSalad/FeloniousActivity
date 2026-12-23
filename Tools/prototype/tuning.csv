@@ -18,3 +18,4 @@ TickMaxMs,1000,real milliseconds,"The most real time one 'tick' may add. A page 
 LookAgainSeconds,20,real seconds,"Two looks at the plant closer together than this count as one visit in the playtest report, so the page sends 'look' at most this often."
 AwayMinutes,5,real minutes,"Coming back to the end of a day after this long away opens the morning card. Shorter, and the summary is still there to read."
 AwayTextHours,20,real hours,"A regular's text waits for somebody coming back at most this often (the browser game). Under a day, so somebody who plays every evening gets one though the hour drifts."
+WeekNobodyLostMinBags,3,bags,"The sticker for a week with nobody sent away empty-handed needs at least this many bags sold in it, so an empty week earns nothing."

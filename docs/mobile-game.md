@@ -5,8 +5,8 @@
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md), from now on. It started as a test of the PC game's first week. It is now also a phone game of its own, and has to play like one |
-| **What exists** | This page, and step 1 of [the build order](#the-build-order): the goal strip. The prototype already had the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
-| **What doesn't** | Steps 2 to 6 |
+| **What exists** | This page, and steps 1 to 4 of [the build order](#the-build-order): the goal strip, the rewards, tomorrow at bedtime, and the jobs with the sticker book. The prototype already had the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
+| **What doesn't** | Steps 5 and 6 |
 | **Not here** | The Unreal demo. It keeps its quiet room: no goal strip, no pop-ups ([achievements](achievements.md#when-you-see-one)). Nothing on this page changes it |
 
 ## The short version
@@ -64,11 +64,13 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 | 1 | **The goal strip** and the guided first minute. *Built* | A new player reaches the first sale without reading anything but the strip, and the jar and the rent are on screen all day |
 | 2 | **Juice** on cash, finished steps, sealed bags and plant stages. *Built* | A sale feels like a payday with the sound off |
 | 3 | **Tomorrow, at bedtime** and a welcome back in the morning. *Built* | The summary says how the plant stands, when the knocks start and what the rent still needs, and the morning shows what grew overnight |
-| 4 | **Jobs and the sticker book** | The game counts the version-one achievements, the save keeps them, and old saves still open |
+| 4 | **Jobs and the sticker book**. *Built* | The game counts the version-one achievements, the save keeps them, and old saves still open |
 | 5 | **Texts while you were out** and the streak. *Built* | After a real day away, one regular has written. Computed: how much easier rent gets |
 | 6 | **A shorter day and an earlier first customer**, if the slider test says so | Numbers in the tables, for the browser game only. The first sale lands inside 4 minutes |
 
 **How each step is built.** The page shows and the game core decides, as now. The strip works out its line from what the game already reports, so step 1 saves nothing new and every saved run keeps working. A switch in Settings (Controls, Goal strip) turns it off, which gives back the quiet room for testing the PC feel. A playtest report doesn't say yet whether the strip was on, so write it on the sheet.
+
+**How the sticker book works.** The twelve jobs are version one's rows in `DT_Achievements`, counted by the game core (`core/Stickers.cpp`), so a count is the same for every player of the same run. A star and a count on the goal strip open the book, and so does the pause menu. A sticker goes in when the day ends, on the summary card, and gives nothing. The book stays on the device through New run and losing the flat, and travels inside a copied save. A save from before the book keeps opening and gets what it can prove: sales, harvests, the product's name and rents paid. A Sandbox run with changed numbers earns nothing. A name's best batch is its heaviest harvest, because version one shows no grade.
 
 **Why the summary doesn't say who is coming tomorrow.** The first plan said it would. But a customer texts and visits on the same day (`OrderTextFirstHour` and `VisitFirstHour` in `DT_GameRules`), and over 558 simulated nights nobody was ever booked for the next day at bedtime. Customers who book a day ahead would be a stronger reason to come back. That's a change of rules, so it belongs with steps 5 and 6 and the balance sweep.
 

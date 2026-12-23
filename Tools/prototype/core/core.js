@@ -177,6 +177,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   let sitting = null; // { id, tester, started }, and { numbers } where the run changed some
   let writtenSaves = -1;
   let lastWrite = -Infinity; // by performance.now(): the phone's clock can be set back mid-game
+  let bookSeen = null; // the device's sticker book as this page last had it in its run
 
   // The core sends the parts of the view that changed; the page always gets the whole of it.
   function play(line) {
@@ -206,6 +207,19 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     }
   }
 
+  // Puts the device's sticker book into the run, unless this page has had it already: a new run
+  // has none of it, and another tab may have added to it. False for a book from a newer page,
+  // which stays as it is.
+  function keepBook(replies = []) {
+    const stored = storage.get('book');
+    if (stored === null || stored === bookSeen) return true;
+    const reply = play(`book ${stored}`);
+    replies.push(reply);
+    if (reply.why === 'NewerSave') return false;
+    bookSeen = stored;
+    return true;
+  }
+
   // Writes the game exactly as it stands.
   function write() {
     if (!sitting) return;
@@ -222,11 +236,17 @@ export async function loadCore({ engine: wanted = '' } = {}) {
         storage.remove(`log.${others.splice(oldest, 1)[0].id}`);
       }
     };
+    const bookIsOurs = keepBook(); // before the save is asked for, so it has the book too
     const save = view.phase === 'evicted' ? null : numbers.join(ask('save').save, playing);
+    const book = bookIsOurs ? ask('book').book : ''; // the sticker book outlasts the run
     const log = ask('log').log;
     const mine = { ...sitting, day: view.clock.day, realMinutes: Math.round(ask('truth').sittingMs / 6000) / 10 };
     if (save === null) storage.remove('save'); // that run is over
     else put('save', () => save);
+    if (book) {
+      put('book', () => book);
+      bookSeen = book;
+    }
     put(`log.${sitting.id}`, () => log);
     put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
   }
@@ -253,6 +273,12 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       reply = play(line);
     }
     if (reply.ok) {
+      // A Sandbox run earns no stickers, and every run gets the device's book.
+      const extra = [];
+      if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
+      bookSeen = null; // this run hasn't had it yet
+      keepBook(extra);
+      reply = { ...reply, view, changed: [...new Set([reply, ...extra].flatMap((one) => one.changed))] };
       const taken = new Set(logIndex().map((entry) => entry.id));
       let id = Date.now().toString(36);
       while (taken.has(id)) id += 'b';
@@ -364,6 +390,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     forget() {
       storage.clear();
       sitting = null;
+      bookSeen = null;
     },
   };
 }

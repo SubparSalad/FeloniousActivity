@@ -142,6 +142,8 @@ echo "Bedtime and the morning after:"
 echo
 echo "The phone's clock, and coming back:"
 "$NODE" "$BUILD/away.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+echo "The sticker book:"
+"$NODE" "$BUILD/stickers.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
 echo "Tapping and holding Add at the scale:"
