@@ -646,6 +646,15 @@ content = ["Data/Story/DT_StoryScenes.csv"]
 coming = ["numbers"]
 
 [[system]]
+name = "The last tenant was you"
+about = "Leave the apartment in one run, and the next run moves into the room you left: your note under the floorboard, and a building that talks about the last one. Picked from the second round of mechanics."
+stage = "4"
+version = 6
+design = ["docs/mechanics/12-the-last-tenant-was-you.md"]
+coming = ["numbers", "code"]
+next = "Version 6's endings, the loose floorboard from version 2, and the player's own file"
+
+[[system]]
 name = "The Steam page"
 about = "What the store page says, what it shows, and which stage makes each claim true."
 stage = "4"
