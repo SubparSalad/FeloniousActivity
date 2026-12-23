@@ -53,7 +53,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | The project's sound files | Simple tones and noises made by the page |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
-A few numbers have no column in the game's tables yet, such as how fast the can pours, how far the lamp's chain travels, and how long a stuck player waits for a nudge. They are in [tuning.csv](tuning.csv), and each row says where the number came from. When Unreal gets that feature, its number moves into `Data/` and the row goes.
+A few numbers have no column in the game's tables, because they belong to this page and not to the game: how long a stuck player waits for a nudge, how long a button is held, how much time one message may claim. They are in [tuning.csv](tuning.csv), and each row says what it's for. Numbers the game needs too are in `Data/`: the pour speed and the lamp chain's travel in `DT_Equipment`, the trim's cuts in `DT_RecipeSteps`, and the pass-out hour, sunset, price step, longest product name, phone re-buzz and bag-text delay in `DT_GameRules`.
 
 ## How it's made
 
