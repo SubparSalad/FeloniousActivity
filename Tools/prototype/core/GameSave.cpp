@@ -539,6 +539,7 @@ namespace Proto
 			|| !SaveSim::ReadProduct(*ProductSection, Product, Problem)
 			|| !SaveSim::OpenSection(*ExtrasSection, ExtrasVersion, "prototype", Extras, Problem))
 		{
+			OutWhy = ExtrasSection != nullptr && ExtrasSection->Version > ExtrasVersion ? "NewerSave" : "BadSave";
 			return Loaded;
 		}
 
