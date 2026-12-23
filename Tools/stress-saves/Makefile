@@ -6,7 +6,9 @@ SRC := $(SIM)/Source/FeloniousSim
 CXX := clang++
 B ?= /tmp/felonious-stress/build
 F ?= -O2 -g -fno-omit-frame-pointer -fsanitize=address,undefined,float-divide-by-zero -fsanitize-recover=undefined,float-divide-by-zero
-INC := -I $(SRC)/Public -I $(SRC)/Private -I $(SIM)/Tests -I $(HERE)
+INC := -I $(SRC)/Public -I $(SRC)/Private -I $(SIM)/Tests -I $(HERE) -I $(B)
+# The save systems with files of their own: looked for on every build, and written only when they changed.
+LIST := $(B)/SaveSystemList.h
 # The models and test files are found as Tools/test-sim.sh finds them, so a new one is built here too.
 FIND = $(shell bash -c 'source "$$1" && "$$2" "$$3"' bash "$(REPO)/Tools/sim-files.sh" $(1) "$(REPO)")
 MODELS := $(call FIND,sim_models)
@@ -21,10 +23,14 @@ vpath %.cpp $(addprefix $(SRC)/Private/,$(sort $(dir $(MODELS))))
 $(MOBJ): $(B)/%.o: %.cpp
 	@mkdir -p $(B)
 	@$(CXX) -std=c++20 -fno-exceptions -fno-rtti $(F) $(INC) -MMD -MP -c $< -o $@
-$(B)/t/%.o: $(SIM)/Tests/%.cpp
+.PHONY: FORCE
+$(LIST): FORCE
+	@mkdir -p $(B)
+	@bash -c 'source "$$1" && sim_save_list "$$2" "$$3"' bash "$(REPO)/Tools/sim-files.sh" "$(REPO)" "$@"
+$(B)/t/%.o: $(SIM)/Tests/%.cpp | $(LIST)
 	@mkdir -p $(B)/t
 	@$(CXX) -std=c++20 $(F) $(INC) -MMD -MP -c $< -o $@
-$(B)/%.tool.o: $(HERE)/%.cpp
+$(B)/%.tool.o: $(HERE)/%.cpp | $(LIST)
 	@mkdir -p $(B)
 	@$(CXX) -std=c++20 $(F) $(INC) -MMD -MP -c $< -o $@
 $(B)/sim-tests: $(MOBJ) $(TOBJ)

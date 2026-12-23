@@ -110,6 +110,7 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | [Radio tables](../Data/Radio/README.md) | What can the two news stations say, and what sets each item off? |
 | [Phone tables](../Data/Phone/README.md) | How does each contact write, and what sends each message? |
 | [First-week balance](balance/week-one.md) | What does changing each main number do to version one's first week? |
+| [The grower's cut sweep](balance/grower-cut.md) | Does better bud earn clearly more over two weeks, while a careless first week still pays the rent? |
 | [The long game](balance/long-game.md) | Where does the economy break over eleven months of simulated play? |
 
 ## Testing and playtests
@@ -172,7 +173,7 @@ These pages are for whoever builds the game.
 | [Builds and releases](builds-and-releases.md) | Which build gets made when, for Linux, Windows and Steam Deck? |
 | [Making a build](guides/making-a-build.md) | How do you make a build that testers can run without Unreal? |
 | [Windows builds](guides/windows-builds.md) | How will the Windows version be made on a second drive? |
-| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? |
+| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? || [To review: hanging and jarring](to-review/hanging-and-jarring.md) | Which choices on the line and jar try-out are waiting for your yes or no? |
 
 ## Unreal, for later
 

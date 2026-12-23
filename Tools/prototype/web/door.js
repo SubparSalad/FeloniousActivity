@@ -4,6 +4,7 @@
 
 import * as art from './art.js';
 import { painter } from './dom.js';
+import { person } from './people.js';
 
 const TOP = 86;
 const FLOOR = 500;
@@ -53,7 +54,7 @@ export function createDoor(game) {
            ${door.knocking ? `<rect x="84" y="${FLOOR - 4}" width="60" height="4" fill="#d8e6df" fill-opacity="0.75"/><rect x="222" y="${FLOOR - 4}" width="58" height="4" fill="#d8e6df" fill-opacity="0.75"/>` : ''}`));
       const caller = door.caller ? door.caller.customer : page.leaving;
       paint(root, 'caller', [caller, Boolean(door.caller)], () => (caller
-        ? `<g transform="translate(233 162)"><g class="${door.caller ? 'caller' : 'caller-off'}">${art.person(caller)}</g></g>` : ''));
+        ? `<g transform="translate(233 162)"><g class="${door.caller ? 'caller' : 'caller-off'}">${person(caller)}</g></g>` : ''));
       paint(root, 'jar', [view.jar.cents, page.cashAnim], () => `<g class="${page.cashAnim ? 'jar-bump' : ''}">${art.cashJar(view.jar.cents)}</g>`);
       paint(root, 'cash', page.cashAnim, () => (page.cashAnim
         ? [0, 1, 2].map((i) => `<g class="cash-fly" style="animation-delay:${i * 0.12}s"><rect x="236" y="300" width="30" height="15" rx="2" fill="#7cc48b" stroke="#3f7a50"/><circle cx="251" cy="307.5" r="3.5" fill="none" stroke="#3f7a50"/></g>`).join('') : ''));

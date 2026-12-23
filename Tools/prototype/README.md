@@ -24,6 +24,17 @@ From waking up to bedtime takes a little over nine minutes, and sleep skips the 
 
 `bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), or when pictures and sounds pass 2 MB together. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
 
+## Friends in one room (two windows so far)
+
+The first step of [friends in the demo](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game). It works between two windows of one browser on one PC, not yet between PCs.
+
+1. Build and serve the page as in [Play it](#play-it).
+2. Open `http://localhost:8000/friends.html` and press **New run**.
+3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side.
+4. What one window does, the other shows. The pause menu of the first window no longer stops the clock while somebody else is in the room.
+
+The first window is the host: close it and the other waits. A room's run is kept apart from your solo run. Still rough until the rules learn who is who: one naming box, one trim and one pour for everybody, and one player sleeping sleeps them all. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` checks it.
+
 ## Try a different number
 
 **On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
@@ -57,7 +68,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | One press is one grab at the scale | Holding **Tap or hold to add**, **Take back**, the tray or the pan goes on grabbing until you let go, as phone games do. Nothing stops it at the right weight but you |
 | Trimming is a short hold-and-click action, still to be designed | A timing game made for this page. The simulation turns your clean cuts into quality, but the timing is a guess |
 | The can is filled at the sink | The can never runs dry |
-| Two players in the same room | One player. Friends in the same room are [designed and being built](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game) |
+| Two players in the same room | One player on `index.html`. [`friends.html`](#friends-in-one-room-two-windows-so-far) shares a run between windows of one browser; [the rest is being built](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game) |
 | The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
 | Nothing keeps score until a later demo | Version one's twelve [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for every product name. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
@@ -76,6 +87,20 @@ A few numbers have no column in the game's tables, because they belong to this p
 | The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines and achievements of later versions. |
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
+
+## The line and the jars, not in the game yet
+
+The hand games for [the grower's cut](../../docs/proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first)'s slices 2 and 3 are built and can be tried by themselves, on stand-in numbers: hang a branch, bend its stem, weigh it, take it down, fill a jar, squeeze a bud, lift the lid. Each action has two ways, and ★ marks the one picked until a phone says otherwise. In fish, from the project's folder, with no compiler needed:
+
+```fish
+bash Tools/prototype/hands/build.sh
+python3 -m http.server 8000 --directory Saved/Hands
+```
+
+- **The screens** are `web/line.js` and `web/jars.js`, with their `.css` and `web/handsounds.js`. Each is made like the trim game: `createLine(game)` and `createJars(game)` draw what `view` says and call `game.send`, `sound`, `buzz` and `refuse`. Give `game` a `back` and they show a Back button.
+- **The pretend core** is `hands/standin.js`. Its `view` and commands are what a slice's C++ has to offer, or the screens have to be taught the real ones.
+- **The game doesn't ship them yet.** `Tools/build-prototype.sh` leaves them out. Together they are about 125 KB, more than the page has left under its 1200 KB limit, so the slice that mounts them has to make room.
+- **Their tests** drive real touches at three phone sizes: `node Tools/prototype/hands/test-line.cjs` and `test-jars.cjs`.
 
 ## Hand games being tried
 

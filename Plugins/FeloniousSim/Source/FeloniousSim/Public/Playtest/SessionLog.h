@@ -73,6 +73,7 @@ namespace SessionSim
 		inline constexpr const char* SentAway = "Visitor.SentAway";
 		inline constexpr const char* SleepStarted = "Time.Sleep.Started";
 		inline constexpr const char* Woke = "Time.Sleep.Ended";
+		inline constexpr const char* CameBack = "Time.CameBack"; // away a real day: a planned text is sent ahead
 
 		// What came of it: checked against the replay
 		inline constexpr const char* StageChanged = "Grow.Plant.StageChanged";
@@ -167,6 +168,7 @@ namespace SessionSim
 	FLine SentAway(int OrderId);
 	FLine SleepStarted();
 	FLine Woke();
+	FLine CameBack();
 
 	FLine StageChanged(const std::string& Pot, PlantSim::EStage Stage);
 

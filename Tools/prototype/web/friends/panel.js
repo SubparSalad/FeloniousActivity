@@ -1,0 +1,56 @@
+// The small line at the top of a friends game: the room's code, who is here, and the link
+// to send to a friend.
+
+export function createPanel({ hosting, code, link }) {
+  const box = document.createElement('div');
+  box.id = 'friends';
+  // Under the goal strip, where the wall is bare. Only the button takes a touch.
+  box.style.cssText = 'position:fixed;top:64px;left:8px;z-index:60;display:flex;gap:8px;align-items:center;pointer-events:none;'
+    + 'padding:3px 10px;border-radius:999px;background:rgba(16,18,21,.85);color:#e8e6e1;font:12px/1.4 system-ui,sans-serif;white-space:nowrap';
+  const words = document.createElement('span');
+  box.append(words);
+  if (hosting) {
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'Copy invite link';
+    copy.style.cssText = 'pointer-events:auto;font:inherit;color:inherit;background:#2b3038;border:0;border-radius:999px;padding:2px 8px;cursor:pointer';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link);
+        copy.textContent = 'Copied';
+      } catch (error) {
+        window.prompt('Copy this link', link);
+      }
+    });
+    box.append(copy);
+  }
+  document.body.append(box);
+
+  let seat = 0;
+  let count = 1;
+  let state = hosting ? 'host' : 'looking';
+  const say = () => {
+    const players = `${count} of 4 here`;
+    words.textContent = {
+      host: `Friends room ${code} · ${players}`,
+      looking: `Looking for room ${code}…`,
+      waiting: `In room ${code} · waiting for the host to start`,
+      playing: `In room ${code} · you are player ${seat} · ${players}`,
+      gone: `The host of room ${code} left. Waiting for them…`,
+      full: `Room ${code} is full`,
+      replaced: 'You joined again in another window. This one has stopped.',
+    }[state];
+  };
+  say();
+
+  return (msg) => {
+    if (msg.t === 'welcome') { seat = msg.seat; if (!hosting) state = 'waiting'; }
+    else if (msg.t === 'who') count = msg.here.length;
+    else if (msg.t === 'snap' && !hosting) state = msg.data.view.phase === 'title' ? 'waiting' : 'playing';
+    else if (msg.t === 'hostgone' && !hosting) state = 'gone';
+    else if (msg.t === 'full') state = 'full';
+    else if (msg.t === 'replaced') state = 'replaced';
+    else return;
+    say();
+  };
+}

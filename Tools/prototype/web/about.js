@@ -15,6 +15,7 @@ const KEPT = [
   'Your run, with the name you gave your product',
   'What happened in your latest sittings, for the playtest report',
   'Your settings, and the numbers you set in the Sandbox',
+  'When a regular last wrote because you were away, and how many days you have dropped in',
 ];
 
 export function aboutPage(asking) {

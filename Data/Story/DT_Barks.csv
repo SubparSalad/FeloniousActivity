@@ -1185,6 +1185,15 @@ Narrator_Summary_MomMissed_01,Narrator,Summary_MomMissed,Summary,Mom called. It 
 Narrator_WhoYouAre_01,Narrator,WhoYouAre,Prompt,Who's moving into 4B?,5,The top of the card where a player makes their character. In solo and co-op each player gets their own.,
 Narrator_WhoYouAreLater_01,Narrator,WhoYouAreLater,Prompt,"You can change any of this later, in the mirror.",5,,
 Narrator_PlayerNameRefused_01,Narrator,PlayerNameRefused,Prompt,That won't fit on the mailbox. Try another.,5,"The name is empty, too long or blocked.",
+Lenny_WhileOut_01,Lenny,WhileOut,Text,Hello. No order. I only wanted to report that the number nine was on time. I've written it down - Lenny,1,"Waiting for a player who was away a real day, when nobody was going to order (browser game).",
+Lenny_WhileOut_02,Lenny,WhileOut,Text,Hello. I sat on the bench across from your building for a bit. It's a very good bench. No need to reply - Lenny,1,,
+Lenny_WhileOut_03,Lenny,WhileOut,Text,I found a button on the bus. It isn't yours or you'd have said. I'm keeping it safe - Lenny,1,,
+Kai_WhileOut_01,Kai,WhileOut,Text,yo a pigeon followed me six blocks. we're friends now i guess,1,,
+Kai_WhileOut_02,Kai,WhileOut,Text,no order. just checking the phone still works. it does. W,1,,
+Kai_WhileOut_03,Kai,WhileOut,Text,made rice. didn't burn it. telling everybody,1,,
+Nadia_WhileOut_01,Nadia,WhileOut,Text,Nothing to order. I've finished a crossword in 11 minutes and there was nobody to tell.,1,,
+Nadia_WhileOut_02,Nadia,WhileOut,Text,Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.,1,,
+Nadia_WhileOut_03,Nadia,WhileOut,Text,Only a note: the corner store now closes at 9. I found this out at 9:04.,1,,
 Lenny_BudLeafy_01,Lenny,BudLeafy,Door,There's a lot of leaf on this one. I feel like I'm buying part of a salad.,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut
 Kai_BudLeafy_01,Kai,BudLeafy,Door,ok that's a lotta leaf. did it come with the whole bush,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut
 Nadia_BudLeafy_01,Nadia,BudLeafy,Door,I'm counting nine leaves on it. I assume they weighed something.,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut

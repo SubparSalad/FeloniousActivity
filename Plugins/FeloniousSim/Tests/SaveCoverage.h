@@ -732,6 +732,9 @@ namespace SimTest
 	}
 }
 
+// The lists are in SaveCoverageLists.h and in the files of Tests/SaveSystems/, so what these
+// register is each file's own (static, numbered), and two files can't take the same name.
+
 // A saved struct and every value it holds, in the order the struct declares them.
 #define SAVE_FIELDS(Type, ...)                                                                   \
 	template <>                                                                                  \
@@ -747,7 +750,7 @@ namespace SimTest
 			return std::tie(__VA_ARGS__);                                                        \
 		}                                                                                        \
 	};                                                                                           \
-	inline const SimTest::FListSavedStruct SIM_CONCAT(ListSaved_, __LINE__)(#Type);
+	static const SimTest::FListSavedStruct SIM_CONCAT(ListSaved_, __COUNTER__)(#Type);
 
 // A struct no save holds, and why that loses nothing: one of the reasons in SaveCoverageLists.h,
 // or its own. Its values go after the reason, unless it is a table's row or a part of the save
@@ -763,7 +766,7 @@ namespace SimTest
 
 // One value of a saved struct that isn't saved, and why that loses nothing.
 #define LEFT_OUT(Type, Value, Reason)                                                            \
-	inline const SimTest::FListLeftOut SIM_CONCAT(ListLeftOut_, __LINE__)(#Type, #Value, Reason);
+	static const SimTest::FListLeftOut SIM_CONCAT(ListLeftOut_, __COUNTER__)(#Type, #Value, Reason);
 
 // These three are only for Tools/check-saves.py. Something that isn't a struct (a template, a
 // named list, a static value), a component's values that are saved, and those that aren't.
