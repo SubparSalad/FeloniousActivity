@@ -66,6 +66,8 @@ PROPOSED = {
     "DT_PatrolRules",
     # docs/guides/build-weeks/weeks-48-52.md
     "SM_CaseFolder",
+    # docs/proposals/cheap-buyer-and-offers.md
+    "DT_BulkBuyers",
 }
 
 # Pages that GitHub or a tool shows on its own, so nothing needs to link to them.

@@ -47,6 +47,8 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
 | [To review: the third play test](to-review/play-test-3.md) | What was picked without you while fixing it, and which of its suggestions are yours to decide? |
 | [Answers from the cards](to-review/open-choices.md) | What did the developer pick on the cards, and how do discounts and fat bags work? |
+| [Selling the extra cheap, and offering less](proposals/cheap-buyer-and-offers.md) | Who buys bud nobody ordered, and what can you say when a customer wants more than you have? |
+| [To review: the cheap buyer and offers](to-review/cheap-buyer-and-offers.md) | What was picked without you for both, and what are the other options? |
 | [To review: the characters](to-review/characters.md) | Which pasts and secrets were picked for the characters, and what are the other options? |
 
 ## Later in the game
