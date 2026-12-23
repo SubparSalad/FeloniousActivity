@@ -242,7 +242,7 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
-NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, WaterLevel, ClearShare, CloudyShare,
+NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, WaterLevel, ClearShare, CloudyShare,
 	AmberShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
 NOT_SAVED(PlantSim::FProblemRule, FromTables)

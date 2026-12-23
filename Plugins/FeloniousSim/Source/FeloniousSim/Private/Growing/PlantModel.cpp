@@ -132,22 +132,8 @@ namespace PlantSim
 			{
 				return;
 			}
-			if (static_cast<float>(LongestNightLastDay(Plant)) < HoursPerDay - Rules.FlowerTriggerLightHours)
-			{
-				// Three thirds don't add up to exactly 1 either.
-				Plant.NightTrouble = Plant.NightTrouble + Gain >= 1.f - 1e-4f ? 1.f : Clamp01(Plant.NightTrouble + Gain);
-				Events |= Event::NightBroken;
-				if (Plant.NightTrouble >= 1.f && !Plant.bMaleFlowers)
-				{
-					Plant.bMaleFlowers = true;
-					Plant.MaleFlowersOpen = 0.f;
-					Events |= Event::GrewMaleFlowers;
-				}
-			}
-			else
-			{
-				Plant.NightTrouble = Clamp01(Plant.NightTrouble - AtLeast(Rules.GoodNightFade, 0.f) * Gain);
-			}
+			Events |= NightPassed(Plant, Strain, Rules,
+				static_cast<float>(LongestNightLastDay(Plant)) < HoursPerDay - Rules.FlowerTriggerLightHours);
 		}
 
 		// The day's light against what counts as a full day for this stage, 0 to 1.
@@ -528,6 +514,30 @@ namespace PlantSim
 		const float Share = Clamp01(Rules.UnstableStrainNightShare);
 		const float Nights = Rules.BrokenNightsToMaleFlowers * (Share + (1.f - Share) * Clamp01(Strain.Stability / 100.f));
 		return Nights > 1.f ? 1.f / Nights : 1.f;
+	}
+
+	std::uint32_t NightPassed(FPlant& Plant, const FStrain& Strain, const FRules& Rules, bool bBroken)
+	{
+		const float Gain = BrokenNightGain(Strain, Rules);
+		if (!(Gain > 0.f) || Plant.Stage != EStage::Flowering)
+		{
+			return Event::None;
+		}
+		if (!bBroken)
+		{
+			Plant.NightTrouble = Clamp01(Plant.NightTrouble - AtLeast(Rules.GoodNightFade, 0.f) * Gain);
+			return Event::None;
+		}
+		std::uint32_t Events = Event::NightBroken;
+		// Three thirds don't add up to exactly 1.
+		Plant.NightTrouble = Plant.NightTrouble + Gain >= 1.f - 1e-4f ? 1.f : Clamp01(Plant.NightTrouble + Gain);
+		if (Plant.NightTrouble >= 1.f && !Plant.bMaleFlowers)
+		{
+			Plant.bMaleFlowers = true;
+			Plant.MaleFlowersOpen = 0.f;
+			Events |= Event::GrewMaleFlowers;
+		}
+		return Events;
 	}
 
 	bool HasOpenMaleFlowers(const FPlant& Plant)

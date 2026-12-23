@@ -340,6 +340,12 @@ namespace PlantSim
 	// the strain is an autoflower, or the plant is a male (it grows no buds).
 	float BrokenNightGain(const FStrain& Strain, const FRules& Rules);
 
+	// One night of a flowering plant has been judged: broken, or good. AdvanceGameHour calls this
+	// once every 24 in-game hours; the debug room calls it to break a night on purpose. Returns
+	// Event::NightBroken, and Event::GrewMaleFlowers if this was the night that filled the trouble.
+	// Does nothing to a plant that isn't flowering or that the rule doesn't apply to.
+	std::uint32_t NightPassed(FPlant& Plant, const FStrain& Strain, const FRules& Rules, bool bBroken);
+
 	// True once the plant's male flowers have opened and shed pollen.
 	bool HasOpenMaleFlowers(const FPlant& Plant);
 

@@ -483,6 +483,14 @@ struct FELONIOUSSIM_API FPlantLook
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float Legginess = 0.f;
 
+	/** A few male flowers among the buds, grown after broken nights. The player can pick them off until they open. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bMaleFlowers = false;
+
+	/** 0 to 1: how swollen the male flowers are. At 1 they are open and shed pollen, and it is too late to pick them. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	float MaleFlowersOpen = 0.f;
+
 	/** 0 to 1: how wet the soil is; dark soil when high. */
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float WaterLevel = 0.f;

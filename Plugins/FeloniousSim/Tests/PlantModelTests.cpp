@@ -1974,6 +1974,8 @@ SIM_TEST("broken nights: autoflowers, males, plants not in flower and version on
 	Veg.Plant = ContentPlant(EStage::Vegetative);
 	RunNights(Veg, StablePhotoperiod(), Rules, 0, Days(10), NeverDark);
 	EXPECT_TRUE(Veg.Plant.Stage == EStage::Vegetative && Veg.BrokenNights == 0, "a plant kept in veg under constant light has no nights to break");
+	EXPECT_TRUE(NightPassed(Veg.Plant, StablePhotoperiod(), Rules, true) == Event::None && Veg.Plant.NightTrouble == 0.f,
+		"and the debug room's broken night does nothing to it either");
 
 	FNightRun Ripe;
 	Ripe.Plant = ContentPlant(EStage::Ripe);

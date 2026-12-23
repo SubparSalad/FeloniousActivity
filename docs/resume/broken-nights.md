@@ -1,8 +1,9 @@
-Status: IN PROGRESS. Design written (docs/proposals/broken-nights.md), rule being built on top of PR 201's branch (merged into this branch).
-Decisions: nights are in-game nights; a meter (NightTrouble) fills with broken nights and fades with good ones; full meter grows male flowers; a day later they open and the plant is seeded with its own pollen through the existing bSeeded; four tunables in DT_PlantRules; 0 switches it off (VersionOne).
-Done: design page.
-Open questions: the person was asked how strict it should be (books: a few nights, by strain; their note: any broken night). Building the books version meanwhile; it is one number.
-Next 1: FPlant.NightTrouble and MaleFlowers, the daily check in PlantModel.cpp, events, look, PickMaleFlowers.
-Next 2: SelfSeed in StrainGenetics, save fields, check-data, tests, component debug functions.
-Next 3: compute what a broken night costs, review, save check, open the pull request once PR 201 has merged.
-Risks: save code is changing in "Test the demo's saves" and PR 200, so bring in main before the save fields; the day is counted from planting hour, so a light across that hour counts twice.
+Status: BUILT, pull request open, waiting on review and checks before merge.
+Frozen decisions touched: Growing (new rule for photoperiod plants in flower; version one's numbers and saves unchanged).
+Decisions: books over the note (a few nights, fewer if unstable; the coordinator's call, one number to change); nights are in-game nights counted from the hour flowering starts; Demo row needs 1 night because its plants flower in about 3; seeding reuses bSeeded with the plant's own genome as feminized pollen.
+Done: design (docs/proposals/broken-nights.md); PlantModel (NightTrouble, male flowers, NightPassed, PickMaleFlowers); StrainGenetics (SelfSeed, open male flowers shed pollen); four numbers in DT_PlantRules; save fields 25 to 28 of the plant; 11 new tests; component pick action, three signals, two debug keys.
+Open questions: none.
+Next 1: review of the system logic, then merge when checks pass.
+Next 2: demo version 4 gives the plant component its genes and calls SelfSeed on OnMaleFlowersOpened.
+Next 3: later: other stress feeding the same meter, a family tendency (Update 1), going back to leafy growth.
+Risks: not tried in the Unreal editor; a light across the plant's day boundary counts twice; nothing draws the male flowers yet.
