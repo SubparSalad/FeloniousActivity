@@ -126,7 +126,7 @@ namespace Proto
 		FCents Made = 0;
 		std::vector<std::string> Heard; // "Kai BudLeafy": who said what about it. Nobody says the same thing twice
 		bool bToldLast = false;         // its last line has been in a summary, and read
-		bool bTelling = false;          // it's in tonight's, which isn't saved: closing the page now doesn't lose it
+		bool bTelling = false;          // it has been in one that nobody has read yet: closing the page there doesn't lose it
 	};
 
 	// A sealed bag on the table.

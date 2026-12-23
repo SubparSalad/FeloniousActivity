@@ -240,7 +240,9 @@ namespace Proto
 		const bool bTrim = IsNamed(Story, EBudCause::Trim);
 		if (!bGrow && !bTrim)
 		{
-			if (NothingToFault(Story, { EBudCause::Grow, EBudCause::Trim }))
+			// Nor from somebody who is about to say it isn't worth the price, for a fault nobody sees at a door.
+			const DaySim::FBudPrice Price = DaySim::PriceBud(Story, Setup(), *W.PlantRules, Mention.Package);
+			if (NothingToFault(Story, { EBudCause::Grow, EBudCause::Trim }) && Price.Worth >= Price.Usual)
 			{
 				Remark(Speaker, *Tray, "BudGood", Mention);
 			}
@@ -302,7 +304,9 @@ namespace Proto
 			{
 				continue;
 			}
-			Tray.bTelling = true; // told once the card has been read: a page closed before that tells it the next night
+			// Told once the card has been read: a page closed before that tells it the next night, and that is the last time.
+			Tray.bToldLast = Tray.bTelling;
+			Tray.bTelling = true;
 			FMention Mention;
 			Mention.HarvestGrams = Tray.HarvestGrams;
 			Mention.PerGram = static_cast<FCents>(std::llround(static_cast<double>(Tray.Made) / static_cast<double>(Tray.SoldGrams)));

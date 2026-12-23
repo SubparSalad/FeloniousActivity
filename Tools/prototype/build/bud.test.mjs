@@ -160,9 +160,9 @@ function lightBag(size) {
 }
 
 // Sells the whole harvest, cheap. The last buds, too few for a full bag, go in a light one or
-// are kept. Answers with every last line a night told, over two more nights. closeOnce closes
-// the page on the first card that has one, and opens it again.
-function sellOut({ lastBuds, closeOnce = false }) {
+// are kept. Answers with every last line a night told, over two more nights. close closes the
+// page on every card, and opens it again.
+function sellOut({ lastBuds, close = false }) {
   send(`price ${core.rules.price.minCents}`);
   const told = [];
   let nightsAfter = 0;
@@ -181,7 +181,8 @@ function sellOut({ lastBuds, closeOnce = false }) {
     if (view.phase === 'awake') send('sleep');
     if (view.phase !== 'summary') break;
     told.push(...view.summary.harvests);
-    if (view.summary.harvests.length && closeOnce && told.length === 1) {
+    if (close) {
+      if (told.length && !view.summary.harvests.length) nightsAfter += 1;
       const save = core.exportSave();
       start(9);
       check(take(core.importSave(save)).ok, 'the save opens');
@@ -278,6 +279,8 @@ const tests = {
     for (const [make, wanted, never] of [
       [rough, /_Bud(Leafy|Burnt)$/, /_Bud(Good|Great)$/],
       [careful, /_Bud(Good|Great)$/, /_Bud(Leafy|Loose|Burnt|Weak|Sleepy)$/],
+      // Watered well and trimmed clean, but cut far too early: worth less than ordinary bud, and nobody says "wow" first.
+      [() => { start(); const made = grow({ cutAt: 'early' }); check(made.story.price.worthCents < made.story.price.usualCents, 'worth less'); send(`price ${DEAR}`); return made; }, /_BudWeak$/, /_Bud(Good|Great)$/],
       [() => { start(); return grow({ cutAt: 'late' }); }, /_BudSleepy$/, /_Bud(Great|Weak|Leafy|Loose|Burnt)$/],
     ]) {
       make();
@@ -299,9 +302,9 @@ const tests = {
 
   'It counts as sold out when what is left fills nobody\'s bag, and a page closed on that card tells it again'() {
     careful();
-    const told = sellOut({ lastBuds: 'kept', closeOnce: true });
+    const told = sellOut({ lastBuds: 'kept', close: true });
     check(harvest().grams > 0.05, `buds left over: ${harvest().grams} g`);
-    same(told.length, 2, 'once, and once more because the page was closed before it was read');
+    same(told.length, 2, 'once, and once more because the page was closed before it was read, but not every night');
     same(told[1].map((line) => line.values), told[0].map((line) => line.values), 'the same numbers');
   },
 

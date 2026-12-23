@@ -325,6 +325,7 @@ namespace Proto
 				{
 					Object.WriteString(8, Said);
 				}
+				Object.WriteBool(9, Tray.bTelling);
 			}
 			Extras.WriteObject(EExtra::TrayPlace, Object);
 		}
@@ -595,6 +596,7 @@ namespace Proto
 			Object.ReadInt64(6, Tray.Made);
 			Object.ReadBool(7, Tray.bToldLast);
 			Tray.Heard = Object.ReadStrings(8);
+			Object.ReadBool(9, Tray.bTelling);
 			const SaveSim::FSection* Section = Find(SaveSim::Section::Batch, Tray.Key);
 			if (Section == nullptr || !SaveSim::ReadBatch(*Section, Batch, Problem))
 			{
