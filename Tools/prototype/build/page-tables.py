@@ -26,14 +26,13 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-WORLD = REPO / "Tools/prototype/core/World.h"
 VERSIONED = ("DT_Achievements", "DT_TrackedStats")  # trimmed like the tables of Data/Story
 NOTES = ("Note", "Notes")  # columns for whoever edits the table
 
 
 def presets():
     """The rows of DT_GameRules that the page plays, as Presets in World.h names them."""
-    names = re.findall(r'"(\w+)"', re.search(r"Presets\[\] = \{(.*?)\}", WORLD.read_text()).group(1))
+    names = re.findall(r'"(\w+)"', re.search(r"Presets\[\] = \{(.*?)\}", (REPO / "Tools/prototype/core/World.h").read_text()).group(1))
     with open(REPO / "Data/Core/DT_GameRules.csv", newline="") as table:
         return [row for row in csv.DictReader(table) if row["Name"] in names]
 
