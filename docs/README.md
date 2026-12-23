@@ -105,6 +105,7 @@ The design docs are private for now, so these links open only for the project's 
 | [A roadmap that fits your hours](proposals/roadmap-order.md) | Decided: the roadmap keeps its order. Every planned piece counted in build weeks, why stage 3 is half as full again as it can be, and the other order that was turned down. |
 | [What goes wrong with a grow](proposals/grow-problems.md) | Written and tested, waiting for demo version 4: the closet's air, mold, pests and feeding problems, what each looks like and what fixes it, and how a bad batch reaches customers. |
 | [Patch notes](patch-notes/README.md) | What's new, for players and anybody curious. |
+| [Bug hunt](bug-hunt/README.md) | Every bug found and what was done about it, by date, newest first. [How to add one](bug-hunt/how-to.md): one small file for each. |
 | [Writing down a change](changes/README.md) | How each change gets into the changelog and the patch notes: one small file for each. |
 
 ## Guides still to come

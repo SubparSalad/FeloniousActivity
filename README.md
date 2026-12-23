@@ -12,7 +12,7 @@ A crime empire sim where you grow it, sell it, wash the money and stay one step 
 ![Stage](https://img.shields.io/badge/stage-1_·_prototype-orange)
 ![Status](https://img.shields.io/badge/status-in_development-yellow)
 
-**[Patch notes](docs/patch-notes/README.md)** · [Roadmap](docs/roadmap.md) · [Project status](docs/status.md)
+**[Patch notes](docs/patch-notes/README.md)** · **[Bug hunt](docs/bug-hunt/README.md)** · [Roadmap](docs/roadmap.md) · [Project status](docs/status.md)
 
 </div>
 
@@ -95,6 +95,7 @@ Day to day, from the repository folder:
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
 | `python3 Tools/test-tools.py` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
+| `python3 Tools/bugs.py` | Makes the [bug hunt page](docs/bug-hunt/README.md) from one small file for each bug ([how](docs/bug-hunt/how-to.md)). GitHub runs it after every merge |
 | `python3 Tools/changes.py` | Shows the changes waiting for the changelog and the next patch notes. `--gather` puts them there ([how](docs/changes/README.md)) |
 
 ## Docs
@@ -109,6 +110,7 @@ Day to day, from the repository folder:
 | [Simulation plugin](Plugins/FeloniousSim/README.md) | How the plant, selling, heat, saves and crafting work, how to test them and how to switch them on in Unreal |
 | [Content rules](docs/content-rules.md) | The ten rules every feature, asset and line of dialogue must pass |
 | [Patch notes](docs/patch-notes/README.md) | What's new, for players and anybody curious |
+| [Bug hunt](docs/bug-hunt/README.md) | Every bug found and what was done about it, by date |
 | [Changelog](CHANGELOG.md) | Every change, with the technical ones, newest first |
 | [Contributing](CONTRIBUTING.md) | How a change gets into the project, from a branch to a merge |
 
