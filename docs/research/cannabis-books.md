@@ -209,7 +209,7 @@ That F1 is also 85 cm tall, 17% strong and grows about a fifth faster than its p
 **What has to be built**
 
 - **Before step B7: nothing new.** `FemaleChancePercent` and the strain's way of flowering already say what a packet is, so the packet can print "feminized" or "regular, half are male" from them.
-- **Step B7:** a second Master Kush row in `DT_Seeds` with 50% females at $8.
+- **Step B7:** a second Master Kush row in `DT_Seeds` with 50% females at $8, and what [its own spec](../proposals/your-own-cross.md) lists.
 - **Step B7b:** two parents on a seed's row, both treated as fully steady, and one number for how much seed a plant sets (1 for everything, 0.02 for the triploid).
 - **Making feminized seeds yourself** stays in Update 1 with the full breeding lab, where the simulation has it now.
 
