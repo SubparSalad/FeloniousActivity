@@ -37,6 +37,7 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/InvestigatorSaveSections.h"
 #include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -418,6 +419,32 @@ namespace SimTest
 			Money.Salary = { { Now - 2000, 31000 } };
 			Money.NextBooksMinute = Now + 3000;
 			return Money;
+		}
+
+		// A letter waiting for an answer, after an accountant and an earlier settlement.
+		inline InvestigatorSim::FFile Investigator()
+		{
+			using namespace InvestigatorSim;
+			FFile File;
+			File.Minute = Now;
+			File.FirstDay = 2;
+			File.UsedThroughDay = 3;
+			File.Trail[0] = { 4, 90000, 25000 };
+			File.Trail[1] = { 9, 1100000, 0 };
+			File.TrailCount = 2;
+			File.ShownRead = { Now - 100, 2 };
+			File.PayRead = { Now - 2000, 1 };
+			File.Stage = EStage::Asking;
+			File.CaseNumber = 2;
+			File.DueMinute = Now + 3000;
+			File.NotBeforeMinute = Now - 500;
+			File.LetterDay = 10;
+			File.Amount = 1150000;
+			File.Explained = 460000;
+			File.bAccountant = true;
+			File.SettledMinute = Now - 4000;
+			File.BooksReadMinute = Now - 2000;
+			return File;
 		}
 
 		// An open case: a tip, a search under a warrant and what it found, one thing thrown out,

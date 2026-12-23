@@ -2565,3 +2565,48 @@ SIM_TEST("weeks of versions 3 and 4 with somebody always looking at the door: ev
 		EXPECT_TRUE((Seen.PreRolls > 0) == (Version >= 4), In + ": pre-rolls on the doorstep once there are any");
 	}
 }
+
+SIM_TEST("moldy samples: one is taken, and no other while it's still going to make them sick or they remember that it did")
+{
+	const int Kai = Who("Kai");
+	FEvents Events;
+	FEconomy Economy = Fresh(5);
+	AdvanceTo(Economy, V3(), At(2, 19), Events);
+	const int Id = KnockNow(Economy, Kai, Events);
+	FBag Moldy = Sample();
+	Moldy.Safety = MoldySafety();
+	EXPECT_TRUE(GiveSample(Economy, V3(), Id, Moldy, Events) == ESampleResult::Taken, "the first");
+	int Taken = 0;
+	for (int Again = 0; Again < 11; ++Again)
+	{
+		Taken += GiveSample(Economy, V3(), Id, Moldy, Events) == ESampleResult::Taken ? 1 : 0;
+	}
+	EXPECT_TRUE(Taken == 0, "none of the other eleven");
+	EXPECT_TRUE(GiveSample(Economy, V3(), Id, Sample(), Events) == ESampleResult::TooSoon, "nor a clean one");
+}
+
+SIM_TEST("somebody a bad bag is going to make sick, or who remembers that one did, takes no sample")
+{
+	const int Lenny = Who("Lenny");
+	FEvents Events;
+	FEconomy Economy = SoldOnDayTwo(Lenny, MoldySafety(), Events);
+	Economy.Cash = 10000 * CentsPerDollar; // rent for the whole month
+	EXPECT_TRUE(RegularOf(Economy, Lenny).SickMinute > 0, "it's going to make him sick");
+	FEconomy Waiting = Economy;
+	EXPECT_TRUE(VisitWithSample(Waiting, Lenny, Sample(), nullptr, Events) == ESampleResult::TooSoon, "not while that's coming");
+	AdvanceTo(Economy, V3(), RegularOf(Economy, Lenny).SickMinute, Events);
+	EXPECT_TRUE(RemembersAt(Events, Lenny, ETrustEvent::SoldBadBatch, 0, Economy.Minute), "it made him sick");
+	EXPECT_TRUE(VisitWithSample(Economy, Lenny, Sample(), nullptr, Events) == ESampleResult::TooSoon, "and he remembers it");
+}
+
+SIM_TEST("after eviction nobody remembers anything new")
+{
+	const int Kai = Who("Kai");
+	FEvents Events;
+	FEconomy Economy = Fresh(5);
+	Economy.bEvicted = true;
+	const FEconomy Before = Economy;
+	EXPECT_TRUE(RecordTrustEvent(Economy, V3(), Kai, ETrustEvent::LightBag, 1.f, Events) == 0.0, "no trust change");
+	EXPECT_TRUE(SameState(Before, Economy) && Events.empty(), "nothing recorded");
+	EXPECT_TRUE(!SetElsewhere(Economy, V3(), Kai, true) && !RegularOf(Economy, Kai).bElsewhere, "and nobody starts buying from a rival");
+}

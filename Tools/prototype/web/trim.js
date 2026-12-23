@@ -5,6 +5,8 @@
 // The page plays the hands. The core only hears how many cuts were clean.
 
 import { buds } from './art.js';
+import { TRIM_DRAFT } from './drafts.js';
+import { store } from './settings.js';
 
 const CLEAN_FROM = 0.60;   // how far along the stem the good stretch starts
 const CLEAN_TO = 0.90;     // and where the bud begins
@@ -109,9 +111,14 @@ export function createTrim(game) {
       const x = leaf.x + leaf.dx * (1 - share);
       const y = leaf.y + leaf.dy * (1 - share);
       const angle = (Math.atan2(-leaf.dy, -leaf.dx) * 180) / Math.PI;
-      at('blades').innerHTML = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angle + 90).toFixed(1)})">
+      // The blades are drawn once and then only moved: a phone does that far quicker than new ones.
+      const blades = at('blades');
+      if (!blades.firstElementChild) {
+        blades.innerHTML = `<g>
         <path d="M-30 -9 L0 -1 L30 -9" fill="none" stroke="#eef2f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M-30 9 L0 1 L30 9" fill="none" stroke="#b9c3cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      }
+      blades.firstElementChild.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angle + 90).toFixed(1)})`);
     }
     frame = requestAnimationFrame(step);
   }
@@ -120,6 +127,7 @@ export function createTrim(game) {
     if (!playing || results.length >= total || performance.now() < began) return;
     const result = share > CLEAN_TO ? 'nick' : share >= CLEAN_FROM ? 'clean' : 'stub';
     results.push(result);
+    store.write(TRIM_DRAFT, results);
     game.sound(result === 'nick' ? 'Nick' : 'Snip');
     game.buzz();
     at('word').textContent = WORDS[result];
@@ -144,7 +152,9 @@ export function createTrim(game) {
     finishing = setTimeout(() => {
       const reply = game.send(`trim ${clean} ${total}`);
       if (reply.ok) game.harvested();
-      else { game.refuse(reply.why); results = []; start(); }
+      // The core's clock stands still while the page is hidden or sideways: wait for it.
+      else if (reply.why === 'TooFast') finish();
+      else { game.refuse(reply.why); forget(); start(); }
     }, Math.max(900, opened + shortest - performance.now()));
   }
 
@@ -157,6 +167,11 @@ export function createTrim(game) {
     nextLeaf();
     if (results.length >= total) { at('blades').innerHTML = ''; finish(); return; }
     if (!frame) frame = requestAnimationFrame(step);
+  }
+
+  function forget() {
+    results = [];
+    store.write(TRIM_DRAFT, null);
   }
 
   // The whole picture is the button, so nobody has to aim at a small one.
@@ -187,11 +202,16 @@ export function createTrim(game) {
       // A bud cut before its time is a thinner one.
       const width = 0.6 + 0.4 * Math.min(1, ui.view.pot.budFill);
       at('bud').setAttribute('transform', `translate(${180 * (1 - width)} 0) scale(${width} 1)`);
+      // Leaves cut before the page was closed are still cut.
+      const saved = store.read(TRIM_DRAFT);
+      if (!results.length && Array.isArray(saved)) results = saved.slice(0, total);
       start();
     },
     update() {},
     // A new plant, or this one is done: the next bud starts uncut.
-    forget() { results = []; },
+    forget,
+    // Another run is opening: it reads its own cuts.
+    letGo() { results = []; },
     closed() {
       playing = false;
       clearTimeout(finishing);

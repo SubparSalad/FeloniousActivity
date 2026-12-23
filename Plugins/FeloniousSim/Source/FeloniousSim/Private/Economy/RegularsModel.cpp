@@ -846,9 +846,10 @@ namespace EconomySim
 				return true; // his goes into an evidence bag
 			}
 			FRegular& Regular = RegularOf(Economy, Customer);
+			// A bad sample never becomes a pending one, so a sickness on its way, or one they remember, counts too.
 			const bool bRemembersOne = std::any_of(Regular.Memories.begin(), Regular.Memories.end(), [](const FMemory& Memory)
-				{ return Memory.Event == ETrustEvent::LikedSample || Memory.Event == ETrustEvent::DislikedSample; });
-			if (Regular.SampleMinute > 0 || bRemembersOne)
+				{ return Memory.Event == ETrustEvent::LikedSample || Memory.Event == ETrustEvent::DislikedSample || Memory.Event == ETrustEvent::SoldBadBatch; });
+			if (Regular.SampleMinute > 0 || Regular.SickMinute > 0 || bRemembersOne)
 			{
 				return false;
 			}
@@ -1005,7 +1006,7 @@ namespace EconomySim
 
 	double RecordTrustEvent(FEconomy& Economy, const FSetup& Setup, int Customer, ETrustEvent Event, float Detail, FEvents& OutEvents)
 	{
-		if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Customers.size()))
+		if (Economy.bEvicted || !Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Customers.size()))
 		{
 			return 0.0;
 		}
@@ -1040,7 +1041,7 @@ namespace EconomySim
 
 	bool SetElsewhere(FEconomy& Economy, const FSetup& Setup, int Customer, bool bElsewhere)
 	{
-		if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Regulars.size())
+		if (Economy.bEvicted || !Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Regulars.size())
 			|| RegularOf(Economy, Customer).bElsewhere == bElsewhere)
 		{
 			return false;

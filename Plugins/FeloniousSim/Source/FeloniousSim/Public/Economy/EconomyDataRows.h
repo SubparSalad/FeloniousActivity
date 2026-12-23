@@ -559,7 +559,9 @@ enum class EEconomyOfferResult : uint8
 	Sold,
 	/** They countered: answer with Answer Haggle. */
 	Haggling,
-	WalkedAway
+	WalkedAway,
+	/** Another customer is waiting on an answer to their offer: answer that first. Nothing changed. */
+	AnswerFirst
 };
 
 /** An order as players see it on the phone and at the door. */
