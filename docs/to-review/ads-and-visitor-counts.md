@@ -1,0 +1,14 @@
+# To go through: ads and visitor counts
+
+Picks made without asking, while researching [ads and visitor counts](../research/ads-and-visitor-counts.md) on 23 December 2026. Nothing is built, so all are easy to change. Where the game goes online is your choice, on a card.
+
+| | The choice | Picked | Why | The other option |
+| --- | --- | --- | --- | --- |
+| 1 | Where an ad may show | One spot: after the day's result card, before the next morning | Nobody is at the door and no hand game is running | The title screen too, or none |
+| 2 | How often | Never on the first day, then once per game day at most | A sitting is short, and the first day decides whether somebody comes back | Every second or third day |
+| 3 | A reward for watching | None | Game money for ads would bend the balance of rent and price | A small favour, such as a free bag of soil. Those ads pay more |
+| 4 | What fills the spot first | Our own card for the PC game, counted when shown and tapped | Needs nobody's yes, and tests the spot | Leave it empty until an ad company says yes |
+| 5 | The counter | GoatCounter | Free, tiny, stores nothing on the phone, counts moments in the game | Umami, which also tells who came back within a month |
+| 6 | What gets counted | Opened, pressed Play, first harvest, first sale, a day ended, came back another day | Answers "is it being seen" and "do they stay" | Visits only |
+| 7 | Hosting | Cloudflare Pages | Free, and no rule against ads or the theme was found | GitHub Pages, which isn't meant for pages that earn money |
+| 8 | Small ad companies that take anybody | Left out | Pop-ups and scam-like ads would cheapen the game | Adsterra or Monetag, plain banners only |

@@ -389,13 +389,13 @@ One pull request each, in this order, each playable alone in the browser. Rules 
 
 ## How it could earn money
 
-**Picked on 23 December 2026: free, a link to the PC game, and real ads.** There is nothing to buy. The link goes to the PC game's wishlist once that page exists. The ads are there partly so the numbers show whether anybody sees the game. Open until they're researched: which ad networks accept a cannabis theme, what account that needs, how to count plays, and where an ad may show without spoiling a sitting. No ad ever covers a knock or a hand game (my pick, easy to change).
+**Picked on 23 December 2026: free, a link to the PC game, and real ads.** There is nothing to buy. The link goes to the PC game's wishlist once that page exists. The ads are there partly so the numbers show whether anybody sees the game. No ad ever covers a knock or a hand game (my pick, easy to change). Which ad companies and game sites take a cannabis theme, what each needs from you, how to count players without ads and where an ad may show are in [ads and visitor counts](research/ads-and-visitor-counts.md). In short: Google limits this theme instead of banning it, the money is tiny, and counting players needs no ads at all.
 
 Nothing here is built. Each store account costs money too (Apple $99 a year, Google $25 once), so none is opened without your yes.
 
 - **Nothing: it's the advert.** Free, with a link to wishlist the PC game. Cheapest, and no store or ad rule applies.
 - **Pay once.** A free first week, then one price for the rest. No ads, and it suits a game about a tense week.
-- **Ads you choose to watch**, for a small in-game favour. The usual choice for idle games, worth 10 to 30 percent on top of purchases ([Adjust](https://www.adjust.com/blog/how-to-make-an-idle-game)). Ad networks restrict drug themes, so this needs its own check first.
+- **Ads you choose to watch**, for a small in-game favour. The usual choice for idle games, worth 10 to 30 percent on top of purchases ([Adjust](https://www.adjust.com/blog/how-to-make-an-idle-game)). Not picked: a reward in game money would bend the balance.
 - **Looks only.** Jars, lamps and room colours for sale, never an advantage.
 
 ## What the phone stores allow
