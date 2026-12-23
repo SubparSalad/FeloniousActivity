@@ -793,6 +793,40 @@ namespace EconomySim
 		return Economy.PricePerGram;
 	}
 
+	bool TextAhead(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents)
+	{
+		if (Economy.bEvicted)
+		{
+			return false;
+		}
+		ProcessDueOrders(Economy, Setup, OutEvents); // whatever is due has already been sent
+		FOrder* Next = nullptr;
+		for (FOrder& Order : Economy.Orders)
+		{
+			// A regular can go quiet after their text was planned (WillText): that one is never sent.
+			if (Order.Status == EOrderStatus::Planned && DayOf(Order.TextMinute) == DayOf(Economy.Minute)
+				&& Regulars::WillText(Economy, Setup, Order.Customer, DayOf(Economy.Minute))
+				&& (Next == nullptr || Order.TextMinute < Next->TextMinute))
+			{
+				Next = &Order;
+			}
+		}
+		if (Next == nullptr)
+		{
+			return false;
+		}
+		Next->TextMinute = Economy.Minute;
+		ProcessDueOrders(Economy, Setup, OutEvents);
+		return true;
+	}
+
+	bool KeepsInTouch(const FEconomy& Economy, const FSetup& Setup, int Customer)
+	{
+		return !Economy.bEvicted && Customer >= 0 && Customer < static_cast<int>(Economy.Customers.size())
+			&& Customer < static_cast<int>(Setup.Customers.size()) && Economy.Customers[static_cast<size_t>(Customer)].bHasTexted
+			&& Regulars::WillText(Economy, Setup, Customer, DayOf(Economy.Minute));
+	}
+
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents)
 	{
 		FOrder* Order = FindOpenOrder(Economy, OrderId);

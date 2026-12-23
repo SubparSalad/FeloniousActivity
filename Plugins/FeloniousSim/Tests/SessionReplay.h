@@ -943,7 +943,7 @@ namespace SessionReplay
 		static bool SellingCall(const FLine& Line)
 		{
 			return SessionSim::IsSellingOutcome(Line) || Line.Is(Kind::PriceSet) || Line.Is(Kind::OrderAnswered) || Line.Is(Kind::BagOffered)
-				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway);
+				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway) || Line.Is(Kind::CameBack);
 		}
 
 		bool PlaySelling(const FLine& Line)
@@ -972,6 +972,13 @@ namespace SessionReplay
 				NoteOutcome(Line, Number);
 				AdvanceSelling(Line.GameMinute);
 				Check(Line, SellingToCome);
+				return true;
+			}
+			if (Line.Is(Kind::CameBack))
+			{
+				AdvanceSelling(Line.GameMinute);
+				EconomySim::TextAhead(R.Economy, Setup(), Events);
+				Expect(Events);
 				return true;
 			}
 			if (Line.Is(Kind::PriceSet))
