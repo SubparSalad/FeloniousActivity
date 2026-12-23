@@ -45,6 +45,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
 | [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
 | [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
+| [To review: the characters](to-review/characters.md) | Which pasts and secrets were picked for the characters, and what are the other options? |
 
 ## Later in the game
 
@@ -75,6 +76,7 @@ Here are the town, the people and what they say, for the demo and later stages.
 | --- | --- |
 | [Corvale, the town](world/README.md) | Where does the game go after one room, and what can be rented or bought? |
 | [Town guide](world/town-guide.md) | What is each block like to stand on, and what can go wrong there? |
+| [Who everybody is](story/characters.md) | Who are the characters, what do they want, how does each one talk, and what can you find out about them? |
 | [Demo story](story/demo-story.md) and [script](story/demo-script.md) | Who is Ash, how does the demo's story go, and what does everybody say? |
 | [Arrest story](story/caught-story.md) and [script](story/caught-script.md) | What is it like to be caught in stage 2? |
 | [Rival story](story/rival-story.md) and [script](story/rival-script.md) | Who are the rival crews from stage 3, and what do they want? |
