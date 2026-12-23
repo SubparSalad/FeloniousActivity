@@ -6,9 +6,9 @@ Four ideas were drawn for the game's logo, each with the pictures Steam asks for
 
 | | What it says | What's good | What's weak |
 | --- | --- | --- | --- |
-| **1. [The peephole](store-art/peephole.png)** | You, looking out. Somebody is about to knock. | The idea sits in the name itself: the O is the peephole. It's the easiest to read when tiny, and the icon still shows a hat at 32 pixels. The first screenshot and the trailer start with the same view | It's dark, and so is Steam's page |
-| **2. [The chain](store-art/chain.png)** | The door between you, as far as it goes. | The most tension in one picture, and it's how you sell in the game | The gap breaks the name into four pieces. Someone new may read "felo nious" |
-| **3. [The case file](store-art/case-file.png)** | What they have on you so far. | The only light one, so it stands out most in a list. It shows what no other game leads with: the case | A stamp and red string are familiar from detective games. It says nothing about your room |
+| **1. [The peephole](store-art/not-chosen/peephole.png)** | You, looking out. Somebody is about to knock. | The idea sits in the name itself: the O is the peephole. It's the easiest to read when tiny, and the icon still shows a hat at 32 pixels. The first screenshot and the trailer start with the same view | It's dark, and so is Steam's page |
+| **2. [The chain](store-art/not-chosen/chain.png)** | The door between you, as far as it goes. | The most tension in one picture, and it's how you sell in the game | The gap breaks the name into four pieces. Someone new may read "felo nious" |
+| **3. [The case file](store-art/not-chosen/case-file.png)** | What they have on you so far. | The only light one, so it stands out most in a list. It shows what no other game leads with: the case | A stamp and red string are familiar from detective games. It says nothing about your room |
 | **4. [The blinds](store-art/blinds.png)** | Them, looking in. You, looking back. | The boldest colors, and an eye is hard to scroll past | Red and blue letters are the hardest to read when tiny. It could be a thriller about anything |
 
 **You picked 4, the blinds.** Before the pick, Claude suggested the peephole, with the case file as a second picture to swap in later and compare visits. That swap can still be tried later.

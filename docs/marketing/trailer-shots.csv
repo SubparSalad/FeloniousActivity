@@ -26,8 +26,8 @@ Patrol,Eyes,-110,225,165,-50,90,80,street;patrol=-140;dark,PatrolCar,,PatrolCar,
 OpenUp,Eyes,-122,-196,165,-6,-122,55,door=8.4;deputy;lampoff;closet=-90,Deputy,,Deputy_CallAbout_SmellLeak_01,Evening. We had a call about an odor on this floor.,2,Demo version 2,"The door opening onto its chain, and the deputy filling the gap",The end of the thirty seconds,The knock (#273) and the visit at the door
 Black,Card,,,,,,,,,,,,2,Any time,Black. One sound,None,The edit
 Caught,Screen,,,,,,,,,Card,End_Caught_Card_03+Narrator_GaveAway_SmellLeak_01,"What gave you away, biggest first: / The smell. You got used to it. The hallway never did.",2,Demo version 2,"The caught ending's card, naming the reason",Get caught with smell as the biggest cause,The warning ending (#274)
-Title,Card,,,,,,,,,Title,,,1,Any time,The name on black,None,The edit
-EndCard,Card,,,,,,,,,Title,,,1,Any time,"The name, then the tagline",None,The edit
+Title,Card,,,,,,,,,Title,,,1,Any time,The logo on black,None,The edit
+EndCard,Card,,,,,,,,,Title,,,1,Any time,"The logo, then the tagline",None,The edit
 Photo,Set,,,,,,,,,"Sketch:The booking photo: painted feet, a flash, a face held for a count of three",,,3,Stage 2,The booking photo: stand on the painted feet and hold a face for a count of three,A first arrest,"Booking (#160), stage 2"
 Cell,Set,,,,,,,,,"Sketch:The cell door closing, from inside",,,3,Stage 2,"The cell door closing, seen from the bunk",The same arrest,"The night in the cell (#160), stage 2"
 File,Screen,,,,,,,,,File,docs/after-the-arrest.md,"An officer saw a purple light, four floors up, from a moving car.",3,Stage 2,"The lawyer opening the police file on the table: one clue, who saw it and when",The same arrest. Pick the file's best line,"The discovery scene (#215), stage 2"
