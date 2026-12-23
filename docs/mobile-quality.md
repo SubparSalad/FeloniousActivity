@@ -16,7 +16,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 **The game under the pictures is already good. The pictures, the movement and the sound aren't there yet.**
 
 - **The finish of a top phone game, not its mood.** Most of them are bright and cheerful. This one stays [worn, cramped, lived-in, muted and lamp-lit](visual-style.md#the-look-in-five-words): dark overall, and bright only where the place earns it, such as the closet under its lamp.
-- **Good today.** It starts in 2.7 seconds on a slow phone, shows a press within 31 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing.
+- **Good today.** It starts in under 3 seconds on a slow phone, shows a press within 31 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing.
 - **Missing today.** Every room is flat shapes with no light or shadow. Of 40 things a player does, 23 make nothing move and 27 don't look pressed. A customer in the doorway stands perfectly still. Sixteen sounds are plain tones, no sound has a second take, there is no music, and all of it is very quiet. Paying the rent, the win of the week, is one line in a list.
 - **The first proof is in.** The graphics job's first picture of the closet, built in 3D with real light, already looks like a finished game's. That is the way for every room.
 - **The order:** the look first, then movement, sound, people, one interface, the big moments, and the last rough edges. The first sitting (title, closet, table, phone, door, bed) gets finished before anything else is touched.
@@ -24,7 +24,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 ## How the score was taken
 
-- **The build:** `main` at 19:18 UTC on 23 December (commit `5cb92b7`), built with `Tools/build-prototype.sh`. The sizes and the start time (L1 to L3) were measured again at 20:24 UTC (commit `e286451`), when the owner had raised the limit.
+- **The build:** `main` at 19:18 UTC on 23 December (commit `5cb92b7`), built with `Tools/build-prototype.sh`. The sizes and the start time (L1 to L3) were measured again at 20:41 UTC (commit `c5fc72a`), when the owner had raised the limit.
 - **The phone:** a 390 × 844 screen, and again at 320 × 568 and with the largest text, in Chromium with imitated fingers on a server, with its processor slowed four times. **It is not a real phone.** Nothing here says how the game feels in a hand, sounds from a phone's speaker, or behaves in Safari.
 - **A line passes only if it was measured or watched to pass.** "Not measured" counts as not passed. "Read in the code" is said where nobody watched it happen.
 - **ms** is a thousandth of a second. **px** is a point on the phone's screen, as a web page counts them. *Ours* marks a number set here because no source gives one.
@@ -137,8 +137,8 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 | | Passes when | Today |
 | --- | --- | --- |
-| L1 | **Under 450 KB before the title,** zipped | **Pass,** with little room. 407, and it was 373 an hour earlier: see [the old-phone limits](#the-old-phone-limits) |
-| L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.7 |
+| L1 | **Under 450 KB before the title,** zipped | **Pass,** with little room. 409, and it was 373 an hour and a half earlier: see [the old-phone limits](#the-old-phone-limits) |
+| L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.75 |
 | L3 | **Pictures, sounds and fonts under 3 MB, and music under 4 MB more,** none of the music asked for before the title | **Pass.** 0.28, and no music yet. The new look, the people and the sounds will fill it: see [the old-phone limits](#the-old-phone-limits) |
 | L4 | **Smooth.** On the slowed processor no frame takes over 34 ms, and nothing holds the page for over 50 | **Fail,** narrowly. Frames are 16.7 ms everywhere, but pouring once held the page for 86 ms and trimming for 60 to 73 |
 | L5 | **30 frames a second on a real old phone** with 2 GB of memory, with no more than a quarter of the frames slower than 34 ms | **Not measured.** No real phone has been used |
@@ -208,12 +208,12 @@ The two for the start stay. The third was raised, and music got an allowance of 
 
 | Limit | Today | Left | Will the plan fit? |
 | --- | --- | --- | --- |
-| 450 KB before the title, zipped | 407 | 43 | **Only if the start gets smaller.** Everything new loads after the title. The start still grew by 34 KB in the 69 minutes after the first score, because every script of the page loads before the title, whether the first minutes use it or not. [Job 10](#new-jobs-most-noticeable-first) makes room. Until it has, Inter (47 KB) doesn't fit before the title and loads right after it |
-| The title in 4 seconds | 2.7 | 1.3 | **Yes** |
+| 450 KB before the title, zipped | 409 | 41 | **Only if the start gets smaller.** Everything new loads after the title. The start still grew by 36 KB in the hour and a half after the first score, because every script of the page loads before the title, whether the first minutes use it or not. [Job 10](#new-jobs-most-noticeable-first) makes room. Until it has, Inter (47 KB) doesn't fit before the title and loads right after it |
+| The title in 4 seconds | 2.75 | 1.25 | **Yes** |
 | 3 MB of pictures, sounds and fonts. It was 2 MB | 0.28 | 2.72 | **Yes, with half a megabyte over.** Rooms and things 1.1 MB and people 0.5 MB (the graphics job's own split), fonts 0.13 MB (measured), sounds about 0.8 MB (an estimate: the 40 actions with their takes at today's average of 6.5 KB a clip, and five short room loops). Together about 2.5 MB |
 | 4 MB of music, in a `music` folder of its own. New | 0 | 4 | **Yes.** Three pieces of 90 seconds are 2.2 to 3.2 MB |
 
-Measured on `main` at 20:24 UTC on 23 December (commit `e286451`).
+Measured on `main` at 20:41 UTC on 23 December (commit `c5fc72a`).
 
 **What it costs a slow phone.** The test phone downloads 200 KB a second. Nothing changes before the title. After it, 3 MB takes 15 seconds to arrive while you already play (today: 1.4 seconds), the first room first. 4 MB of music takes 20 seconds more, and until then the game is simply without music.
 
@@ -230,7 +230,7 @@ Measured on `main` at 20:24 UTC on 23 December (commit `e286451`).
 | Raise the browser game's graphics | A1 to A5, A7, A8, M1, M7, M8 | The order of the screens, below |
 | Give characters personality and lore | A6, M2 | Captions cover the caller's face on small phones (U5). "N." against "Nadia" (R4) |
 | Fix what today's play test found (pull request 291 has merged and isn't scored yet) | T3, R3 to R6 | The 15 worst points of the interface notes |
-| Shorten the day for phones (pull request 284) | F3, part of F4 | The wait after the first yes, measured |
+| Shorten the day for phones (pull request 284 has merged and isn't scored yet) | F3, part of F4 | The wait after the first yes, measured |
 | The grower's cut and its lessons | F6, P2 | |
 | Bring players back with daily texts (merged) | P6 | |
 | The daily play test | It scores this page | The lines a play-through can judge, and the scripts |
@@ -244,16 +244,16 @@ Measured on `main` at 20:24 UTC on 23 December (commit `e286451`).
 | 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`. And `juice.js` | T1 and M4 pass: 40 of 40 look pressed, and no card, panel, page, toast or message pops. M3 for everything outside the scenes | Now. New files |
 | 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/`, and a new `music/` | S1 to S7 pass, measured by a script. The music is in `music/`, loads last, has its switch in Settings, and is skipped on a phone that says it's saving data | Running |
 | 4 | **One command that scores this page** | New: `build/quality.mjs`, made from the scripts in `aaa-polish/scripts/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Now. A new file |
-| 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | After pull request 284, which changes `settings.js` and `sliders.js` |
-| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | After pull request 284, which changes `cards.js` |
-| 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | After pull request 284, which changes `main.js`. The switch needs the owner's yes |
+| 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | Now. Pull request 284 has merged |
+| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | Now. Pull requests 284 and 291 have merged |
+| 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | Now. Pull requests 284 and 291 have merged. The switch needs the owner's yes |
 | 8 | **Read every word** | `words.js`, `captions.js`, `about.js`, `cover.js` | R1 to R5, R7, R8 and X4 pass | Now. Pull request 291, the play-test fixes, has merged |
 | 9 | **Hold it in a hand** | None. A one-page list for a real phone | L5, U8, X2 and X6 are answered, and so is how it feels and sounds | When the first sitting is finished. It needs the owner's phone |
-| 10 | **Keep the start small** | `build-prototype.sh`, `build/compile.sh`, `build/preload.py`, and the way `main.js` brings in the other scripts | L1 passes with 100 KB to spare on that day's game. The title still shows within 4 seconds, a tab whose script arrived late still answers a tap within 50 ms, and the size check lists what loads before the title | The build's side now. `main.js` after pull request 284 |
+| 10 | **Keep the start small** | `build-prototype.sh`, `build/compile.sh`, `build/preload.py`, and the way `main.js` brings in the other scripts | L1 passes with 100 KB to spare on that day's game. The title still shows within 4 seconds, a tab whose script arrived late still answers a tap within 50 ms, and the size check lists what loads before the title | Now |
 
 Jobs 2 to 6, 8 and 10 are building. Job 7 touches saves, so it gets the save review before it merges. Everything new loads after the title.
 
-**Job 10 is the least noticeable, and it can't wait for its turn.** Once the start is over 450 KB, GitHub's checks fail for every pull request that changes the game. On 23 December 43 KB were left, and one hour of merges had used 34. Measured the same day: the game's core is 255 KB of the 407, and sending it as a file of its own would save only 9. The other 150 KB are the page's 40 scripts and styles, and all of them load before the title, among them trimming, which nobody reaches before day 5, the sticker book, Settings and About.
+**Job 10 is the least noticeable, and it can't wait for its turn.** Once the start is over 450 KB, GitHub's checks fail for every pull request that changes the game. On 23 December 41 KB were left, and an hour and a half of merges had used 36. Measured the same day: the game's core is 256 KB of the 409, and sending it as a file of its own would save only 9. The other 150 KB are the page's 40 scripts and styles, and all of them load before the title, among them trimming, which nobody reaches before day 5, the sticker book, Settings and About.
 
 **The first sitting comes first.** A new player meets the screens in this order, and they are brought into the new look in this order: the closet and the plant (running), the title, the table with the scale and the bags, the door with the hall and the caller, the phone, the bed with the window and the day's two cards. Then trimming and naming (day 5), rent paid and eviction (day 7), and last the pause card, Settings, the sticker book and Sandbox. A screen goes live only when everything on it is in the new look, so nobody sees a rendered room with flat things in it.
 
