@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "CraftData.h"
 #include "GearData.h"
 #include "GeneticsData.h"
 #include "PlantData.h"
@@ -18,6 +19,7 @@
 #include "Case/CaseModel.h"
 #include "Crew/CrewModel.h"
 #include "Custody/CustodyModel.h"
+#include "Day/DayModel.h"
 #include "Deputy/DeputyModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/PreRolls.h"
@@ -31,6 +33,7 @@
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
+#include "Saving/DaySaveSections.h"
 #include "Saving/DeputySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
@@ -1499,6 +1502,122 @@ namespace SimTest::PlayFronts
 	}
 
 	inline FBusiness Start() { return With(NewFronts(Tables(), 31, 7 * 60)); }
+}
+
+// The day's notes and the phone: texts that buzz, get picked up or lie there, a plant that is
+// watered, burns, stretches and now and then dies, sales and the rent, and a night every so often.
+namespace SimTest::PlayDay
+{
+	using namespace SaveSim;
+
+	struct FTables
+	{
+		PlantSim::FStrain Strain;
+		PlantSim::FRules Rules;
+		PlantSim::FLamp Lamp;
+		DaySim::FPhoneRules Phone;
+		DaySim::FHours Hours;
+		EconomySim::FSetup Selling;
+	};
+
+	inline const FTables& Tables()
+	{
+		static const FTables Loaded = []
+		{
+			FTables T;
+			const SimTest::FCraftData Crafts = SimTest::LoadCraftData(DataFolder());
+			const SimTest::FPlantData Plants = SimTest::LoadPlantData(DataFolder() + "/Growing");
+			const auto Rule = [&Crafts](const char* Name) { return SimTest::FCraftData::Text(Crafts.GameRules, "VersionOne", Name); };
+			const auto Gear = [&Crafts](const char* Name) { return SimTest::FCraftData::Number(Crafts.Equipment, "Lamp_GC75", Name); };
+			T.Strain = Plants.Strain(Rule("StarterStrain"));
+			T.Rules = Plants.RulesRow(Rule("PlantRules"));
+			T.Lamp = { Gear("LightOutput"), Gear("BestDistanceCm"), Gear("BurnDistanceCm") };
+			T.Phone = { std::atoi(Rule("PhoneRebuzzTimes").c_str()), static_cast<DaySim::FMinute>(std::atoi(Rule("PhoneRebuzzGameMinutes").c_str())) };
+			T.Hours = { std::atoi(Rule("WakeUpHour").c_str()), std::atoi(Rule("NightStartHour").c_str()), std::atoi(Rule("PassOutHour").c_str()) };
+			T.Selling.Bills.push_back({ "Rent", 16000, 7, 7 });
+			return T;
+		}();
+		return Loaded;
+	}
+
+	inline bool Reload(const FDaySave& In, FDaySave& Out)
+	{
+		std::string Problem;
+		return ReadDay(WriteDay(In), Out, Problem);
+	}
+
+	// Twenty-four game minutes, so sixty of these are a day, and whatever the dice bring in them.
+	inline void Step(FDaySave& Save, int Number, std::string& Log)
+	{
+		const FTables& T = Tables();
+		FScriptDice Dice(Number);
+		DaySim::FDay& Today = Save.Day;
+		DaySim::FPhone& Phone = Save.Phone;
+		const DaySim::FMinute Now = static_cast<DaySim::FMinute>(T.Hours.WakeUpHour) * 60 + static_cast<DaySim::FMinute>(Number) * 24;
+		if (Dice.OneIn(6))
+		{
+			Put(Log, "text", DaySim::TextArrived(Phone, T.Phone, Now, Dice.OneIn(4)));
+		}
+		if (DaySim::BuzzesAgain(Phone, T.Phone, Now))
+		{
+			Put(Log, "again", Phone.BuzzesLeft, Phone.NextBuzz);
+		}
+		if (Dice.OneIn(25))
+		{
+			DaySim::PickedUp(Phone);
+		}
+		if (Dice.OneIn(15))
+		{
+			DaySim::ThreadRead(Phone, Dice.Below(3));
+		}
+		if (Dice.OneIn(40))
+		{
+			Put(Log, "woke", DaySim::WokeUp(Phone, T.Phone, Now));
+		}
+		if (Dice.OneIn(9))
+		{
+			DaySim::Watered(Today);
+		}
+		if (Dice.OneIn(300))
+		{
+			DaySim::SeedPlanted(Today);
+		}
+		DaySim::PlantHourPassed(Today, Dice.OneIn(200) ? PlantSim::Event::Died : PlantSim::Event::StageChanged);
+		EconomySim::FEvent Event;
+		Event.Type = Dice.OneIn(90) ? EconomySim::EEventType::BillPaid : EconomySim::EEventType::SaleCompleted;
+		Event.BagLine = Dice.OneIn(30) ? EconomySim::ELine::LightBag : EconomySim::ELine::Thanks;
+		if (Dice.OneIn(4))
+		{
+			DaySim::Heard(Today, Event);
+		}
+		Put(Log, "out", DaySim::PassesOut(Now, Today.WokeDay, T.Hours), Phone.bLit, Phone.BuzzesLeft);
+		if (Number % 60 != 0)
+		{
+			return;
+		}
+
+		// Bedtime: a pot in whatever state the dice left it, the two lines, and the next day's notes.
+		DaySim::FPot Pot;
+		Pot.bPlanted = !Dice.OneIn(6);
+		Pot.Plant = PlantSim::NewPlant(T.Rules);
+		Pot.Plant.Stage = Dice.OneIn(3) ? static_cast<PlantSim::EStage>(Dice.Below(7)) : PlantSim::EStage::Vegetative;
+		Pot.Plant.Water = Dice.OneIn(2) ? 1.f : Dice.Unit();
+		Pot.Plant.RootWetness = Dice.OneIn(2) ? 1.f : Dice.Unit();
+		Pot.Plant.TipBurn = Dice.OneIn(2) ? Today.TipBurnBefore : Dice.Unit() * 0.5f;
+		Pot.Plant.Legginess = Dice.OneIn(2) ? Today.LegginessBefore : Dice.Unit() * 0.5f;
+		Pot.LampCm = 30.f + 60.f * Dice.Unit();
+		Pot.SeedsLeft = Dice.Below(3);
+		const DaySim::EPlantLine Plant = DaySim::TakePlantLine(Today, Pot, T.Strain, T.Rules, T.Lamp);
+		EconomySim::FEconomy Economy;
+		Economy.Yesterday.Day = Today.WokeDay;
+		Economy.Yesterday.BagsSold = Dice.Below(4);
+		Economy.Yesterday.CashAtEnd = 4000 * Dice.Below(8);
+		Economy.Bills.push_back({ 7 * (1 + Today.WokeDay / 7), 0 });
+		const DaySim::EMoneyLine Money = DaySim::MoneyLine(Today, Dice.OneIn(5), DaySim::NoPlant(Pot), Economy, T.Selling);
+		Log += std::string("plant ") + DaySim::Situation(Plant) + ", money " + DaySim::Situation(Money) + "; ";
+		Today = DaySim::NextDay(Today, Today.WokeDay + 1, DaySim::RootsSoaked(Pot, T.Rules));
+		Put(Log, "day", Today.WokeDay, Today.TipBurnBefore, Today.LegginessBefore, Today.bWokeSoaked, Today.bPlantDied);
+	}
 }
 
 namespace SimTest::PlayDeputy
