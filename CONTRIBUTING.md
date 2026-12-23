@@ -12,7 +12,7 @@ How a change gets into Felonious Activity. It's for the developer and for every 
 4. **Write down what changed,** in a new file in [docs/changes](docs/changes/README.md). It takes a minute, and it's what the changelog and the patch notes are made from. **Never add a line to `CHANGELOG.md` yourself.** That's where pull requests used to collide.
 5. **Commit** with a message that starts with [its type](README.md#commit-messages), such as `fix: tapping the lamp no longer drops it`.
 6. **Check it:** `bash Tools/check-repo.sh`. It says what's wrong and what to do about it. If you changed the simulation, run `bash Tools/test-sim.sh` too.
-7. **Open a pull request** and fill in its checklist. GitHub runs the same checks, and the change merges once they pass.
+7. **Open a pull request** and fill in its checklist. GitHub runs the same checks, and the change merges once they pass and any review it needs is done.
 
 New to Git, or stuck? [Saving your work](docs/guides/saving-your-work.md) has every click, and how to undo each kind of mistake.
 

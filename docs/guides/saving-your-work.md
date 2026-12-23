@@ -344,7 +344,7 @@ Work done through the Unreal MCP plugin, or any experiment you might throw away,
 
 1. Close Unreal. Click the branch name (`main`) at the bottom left of VS Code, then **Create new branch…** in the list that opens. Type a name for the work, such as `mcp/plant-stages` or `try/new-lighting`, and press **Enter**.
 2. Work and commit as usual, then click **Publish Branch**. `main` stays untouched.
-3. When it works, open the repository on GitHub, click **Compare & pull request**, then **Create pull request**. Read what changed, and click **Merge pull request**. The pull request checklist reminds you what to check.
+3. When it works, open the repository on GitHub, click **Compare & pull request**, then **Create pull request**. Read what changed, wait until the checks at the bottom of the page have a green tick, and click **Merge pull request**. The pull request checklist reminds you what to check.
 4. Go back to `main`: close Unreal, and make sure the list in **Source Control** is empty. Click the branch name at the bottom left, choose `main`, and pull.
 
 If it didn't work out, commit what's there on the branch anyway, then do step 4. Uncommitted changes come along to `main` when you switch, and that's what the branch was meant to prevent. Nothing is lost on `main`, and the branch stays there in case you want it later.

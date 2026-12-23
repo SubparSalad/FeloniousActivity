@@ -208,7 +208,7 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float FlowerLightHours = 0.f;
 
-	/** A photoperiod plant flowers once a whole day has this many lit hours or fewer. */
+	/** A photoperiod plant flowers after one unbroken night of at least 24 minus this many hours. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float FlowerTriggerLightHours = 0.f;
 

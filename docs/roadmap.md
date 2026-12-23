@@ -42,7 +42,7 @@ The other 85 kept demo ideas wait for versions 2 to 6, about 44 build weeks in a
 
 *Months 9 to 15.*
 
-Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111), a patrolling cop, a warrant and a raid (#31), then arrest, a short jail scene and bail (#160). What the player does from the handcuffs to the end of the case is worked out in [After the arrest](after-the-arrest.md). Stage 2 starts with its 4-week smallest version; all of it is about 9 build weeks.
+Heat and evidence (#6) with smell and noise meters (#231), witnesses (#47, #111), a patrolling cop, a warrant and a raid (#31), then arrest, a short jail scene and bail (#160). What the player does from the handcuffs to the end of the case is worked out in [After the arrest](after-the-arrest.md). Its rules are written, tested and switched off, and its [screens are drawn](ui/README.md#stage-2-after-the-arrest); nothing of it is in Unreal yet. Stage 2 starts with its 4-week smallest version; all of it is about 9 build weeks.
 
 The [build weeks](guides/build-weeks/README.md#stage-2-heat-police-and-what-comes-after) say how, click by click:
 
