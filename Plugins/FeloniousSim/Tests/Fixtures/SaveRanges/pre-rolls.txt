@@ -1,0 +1,2 @@
+pre-rolls: Count = 0 to 2000000000
+pre-rolls: Safety = 0 to 100
