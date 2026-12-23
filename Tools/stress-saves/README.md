@@ -15,6 +15,8 @@ bash Tools/stress-saves/run.sh compilers   # every simulation test in twelve com
 
 Each one ends with "Nothing found", or with what it found and the file that caused it. `damage`, `log` and `fuzz` take a number of seconds, and `store` a number of times over: `run.sh damage 600` runs for ten minutes. It needs Clang (on CachyOS: `sudo pacman -S --needed clang compiler-rt`), and everything it builds goes in `/tmp/felonious-stress`.
 
+`suite` builds the test files named under `QUICK_TESTS` in the [Makefile](Makefile) without optimizing them. Optimizing those took longer than their tests gain by it. They get the same memory and number checks as the rest, and a new test file needs no line there: it is optimized like the others. Leave the long playthroughs out of that list: their tests run slower that way than the compiling saves.
+
 ## When to run it
 
 - After changing what a save holds or how it is read: `damage`, then `store`.
