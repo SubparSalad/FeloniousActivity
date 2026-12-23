@@ -3,6 +3,7 @@ When an inspection was ordered late in the morning, as the rival crew's is at 10
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: game rules
+Commit: a292514f526c
 Title: The police flyer came a day before the inspection notice
 Page: police
 

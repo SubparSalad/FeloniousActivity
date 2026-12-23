@@ -3,6 +3,7 @@ Only noise louder than the night limit makes the neighbor knock on the wall, and
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: game rules
+Commit: a292514f526c
 Title: A knock on the wall that came with no heat
 Page: people-and-words
 
