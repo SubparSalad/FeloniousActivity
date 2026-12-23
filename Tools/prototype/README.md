@@ -72,6 +72,20 @@ A few numbers have no column in the game's tables, because they belong to this p
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
 
+## Hand games being tried
+
+`hands.html` is a page of its own for the hand work of slices 6 and 7: seed packets, the outlet timer, the wall switch, the dark room and picking male flowers, two ways each. The modules are in `web/hands/`, made the way `web/trim.js` is: the page plays the hands, sends a command, and reads what the core says. Nothing in the game loads them yet. The choices still open are in [to review](../../docs/to-review/light-timer-and-flower-picking.md). To run it here, then open `http://localhost:8000/hands.html`:
+
+```
+python3 -m http.server 8000 --directory Tools/prototype
+```
+
+Wiring one in takes, besides loading it and its styles:
+
+- **Commands the core doesn't have yet:** `seed <row>` (today `seed` ignores a row), `timer <on> <off>`, `light on|off`, `closet shut` (and `closet open` meaning open now), `flower pick <i>`.
+- **What the page reads:** `view.seeds` and `view.chosen`, `view.room.light`, `view.timer`, `view.closet.open`, `view.clock.hour`, `view.pot.soilWater`, `view.plant` (`byLight`, `dark`, `broken`, `males`, `picked`), and `rules.tuning` `NightHoursNeeded`, `WindowLightFrom`, `WindowLightTo`, `MaleFlowers`. `hands-page.js` stands in for all of it, and its numbers are stand-ins.
+- **Rules belong to the core.** Whether a night broke is read from `view.plant.broken`. The core should also say where the male flowers sit and which are gone, or a reload moves them, and should shut the closet on sleep and on load.
+
 ## What is checked
 
 `bash Tools/test-prototype.sh` takes about a minute, and GitHub runs it when the simulation, the tables or the prototype change:
