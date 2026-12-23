@@ -93,6 +93,22 @@ For a question about odds, such as "how often does a careless player make rent?"
 
 **To change a sound itself,** change its lines in [make-sounds.py](listen/make-sounds.py) and run it. It cuts the takes from [the recordings](../../SourceArt/Audio/Recorded) and our own sounds, sets them all equally loud, and writes [where each came from](web/sounds/CREDITS.md). `node Tools/prototype/build/sound-check.mjs` then plays the built game for a minute and measures it. The [listening page](listen/index.html) plays every sound by itself; to publish it, put `listen/`, `web/sound*.js`, `web/samples.js` and `web/sounds/` in one folder.
 
+## Putting it on a website
+
+Nothing goes online by itself. This only makes a folder on your PC, ready to drag into Cloudflare Pages. In fish, from the project's folder:
+
+```fish
+git lfs pull
+bash Tools/package-web.sh
+```
+
+`git lfs pull` fetches the sounds and pictures, which the folder can't do without. The folder is `Saved/Prototype/upload`, and the script ends by saying what is in it and what to do next. To get a zip for itch.io as well, add `--zip`.
+
+- **The switches** for a counter and ads are in [website.json](website.json), all off. The script writes them into the folder's copy of `online.js`, never into the one in the repository. This repository is public, so whatever you commit in that file can be read by anybody.
+- **If it stops,** it says why and what to do, and the folder from last time stays as it was.
+- **Don't add or change files in the upload folder.** The script only replaces a folder whose files are as it left them.
+- **Going public** is your own step: [the order to do it in](../../docs/research/ads-and-visitor-counts.md#your-own-website-the-picked-route).
+
 ## Let somebody else play
 
 Each sitting writes the same [session log](../../docs/playtest/session-log.md) the game will write from build week 9 on. **Pause, Playtest report** turns it into the page of facts that `bash Tools/replay-session.sh` makes from a real playtest, ready to copy: how long each first step took, how the plant was kept, the bags, the haggling and the time with nothing in it. **Step through it**, on the same screen, goes through a run [one moment at a time](../../docs/playtest/step-through.md), and **Copy the log** takes a run to the PC. The log holds no names and nothing anybody typed, and it stays on that phone until somebody copies it. The [playtest kit](../../docs/playtest/README.md) has the words to say and what to look for.
