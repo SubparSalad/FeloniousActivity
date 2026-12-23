@@ -5,30 +5,25 @@ name: Browser prototype
 # has to match, byte for byte. Runs only when something it's built from changes.
 # The same check runs on your PC with: bash Tools/test-prototype.sh
 
+# A pull request runs this only when it changes a file on the list below, and then checks out nothing but those
+# files. So a file the check needs and the list lacks makes it fail here, instead of being skipped by mistake
+# later: add it to both copies of the list. On main it always runs, with every file there.
 on:
   push:
     branches: [main]
-    paths:
-      - Data/**
-      - Plugins/FeloniousSim/**
-      - Tools/balance-sweep.py
-      - Tools/balance/levers.csv
-      - Tools/build-prototype.sh
-      - Tools/test-prototype.sh
-      - Tools/playtest/**
-      - Tools/prototype/**
-      - .github/workflows/prototype-tests.yml
   pull_request:
     paths:
-      - Data/**
       - Plugins/FeloniousSim/**
-      - Tools/balance-sweep.py
-      - Tools/balance/levers.csv
+      - Data/**
       - Tools/build-prototype.sh
       - Tools/test-prototype.sh
-      - Tools/playtest/**
       - Tools/prototype/**
+      - Tools/playtest/**
+      - Tools/balance/*.csv
+      - Tools/*.py
+      - Tools/*/__init__.py
       - .github/workflows/prototype-tests.yml
+      - "**/.gitattributes"
 
 permissions:
   contents: read
@@ -39,6 +34,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  NEEDS: |
+    Plugins/FeloniousSim/**
+    Data/**
+    Tools/build-prototype.sh
+    Tools/test-prototype.sh
+    Tools/prototype/**
+    Tools/playtest/**
+    Tools/balance/*.csv
+    Tools/*.py
+    Tools/*/__init__.py
+    .github/workflows/prototype-tests.yml
+    **/.gitattributes
+
 jobs:
   test:
     name: Browser and PC agree
@@ -48,6 +57,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: false
+          sparse-checkout: ${{ github.event_name == 'pull_request' && env.NEEDS || '' }}
+          sparse-checkout-cone-mode: false
       # The version is pinned in Tools/prototype/build/emsdk-env.sh, which refuses any other.
       - name: Install Emscripten
         run: |

@@ -169,7 +169,7 @@ namespace Proto
 		const auto CardJson = [this](const FOrderCard& Card, FJson& Json)
 		{
 			Json.Str("package", Setup().PackageSizes[static_cast<std::size_t>(Card.Package)].Name).Int("visitMinute", Card.VisitMinute);
-			Json.Str("status", StatusOf(Card)).Int("bagPriceCents", Card.Ended.empty() ? PriceOf(Card.Package) : Card.Price);
+			Json.Str("status", StatusOf(Card)).Int("bagPriceCents", Card.Ended.empty() ? AskOf(Card) : Card.Price);
 		};
 		{
 			FJson Json;
@@ -236,7 +236,7 @@ namespace Proto
 				const bool bHaggling = Order->Status == EconomySim::EOrderStatus::Haggling;
 				Json.Object("caller").Str("customer", Setup().Customers[static_cast<std::size_t>(Order->Customer)].Name).Int("order", Order->Id);
 				Json.Str("package", Setup().PackageSizes[static_cast<std::size_t>(Order->Package)].Name).Str("status", StatusOf(*Card));
-				Json.Bool("firstVisit", Card->bFirstVisit).Int("bagPriceCents", PriceOf(Order->Package));
+				Json.Bool("firstVisit", Card->bFirstVisit).Int("bagPriceCents", AskOf(*Card));
 				if (bHaggling)
 				{
 					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);

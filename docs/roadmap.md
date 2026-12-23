@@ -47,7 +47,7 @@ The [grower's cut](#the-growers-cut-before-any-proper-demo), further down, is al
 
 *Months 0 to 9, starting with learning the tools.*
 
-You grow one plant, weigh and bag it by hand, name it, take an order by text, sell it and see the day's result. It is played solo or with up to three friends in the same room: [decided on 23 December 2026](multiplayer.md#friends-in-the-demo-the-browser-game), friends join the demo to test it and play it through together, in the browser game first.
+You grow one plant, weigh and bag it by hand, take an order by text, sell it and see the day's result. It is played solo or with up to three friends in the same room: [decided on 23 December 2026](multiplayer.md#friends-in-the-demo-the-browser-game), friends join the demo to test it and play it through together, in the browser game first.
 
 The one-room demo ideas belong here, from the run-down studio and the closet grow to the knock at the door and the weekly rent.
 
@@ -77,7 +77,7 @@ The day's summary shows money and a line about the plant in version one. Heat an
 <details>
 <summary>Stage 1 ideas, by their design doc numbers</summary>
 
-Grow one plant (#2, kept simple), weigh and bag it by hand (#68, #195), name it (#229), take an order by text and sell it (#22), and see the day's result (#230). The one-room demo ideas, #253 to #307, belong here too.
+Grow one plant (#2, kept simple), weigh and bag it by hand (#68, #195), take an order by text and sell it (#22), and see the day's result (#230). The one-room demo ideas, #253 to #307, belong here too.
 
 </details>
 
@@ -203,7 +203,7 @@ Public roadmap and player votes #221 and #109; controller and Steam Deck #104; a
 <details>
 <summary>The updates in full, with idea numbers</summary>
 
-- **Update 1:** [Cooked products](products.md) with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), breeding, pests and grow setups (#13, #15, #233, #234), and two more [rival crews](rivals.md) with stash robberies and price wars (#178, #124).
+- **Update 1:** [Cooked products](products.md) with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), the full breeding lab (a [simple cross that you name](to-review/open-choices.md#naming-your-product) comes sooner, in the demo after week two), pests and grow setups (#13, #15, #233, #234), and two more [rival crews](rivals.md) with stash robberies and price wars (#178, #124).
 - **Update 2:** [Front businesses](fronts.md#the-fronts-after-it), staff and laundering in depth (#7, #27, #128, #137, #174), [AI crew](crew.md) (#120, #159), stash houses (#177), and holding blocks with your own crew (#211) against a [fourth rival crew](rivals.md). One more [invented product](products.md), and your own kiln.
 - **Update 3:** The prison game (#5, #42 to #45, #77 to #79) and courts (#41). A [product that's legal until a vote](products.md#passenger-and-the-vote) (#132).
 - **Update 4:** First, Unreal built from source, because the ready-made one [can't make a server](builds-and-releases.md#when-unreal-has-to-be-built-from-source). Then community servers (#12, #106, #54, #55, #52, #224, #188, #189, #241), and a [product that's worth more the longer it waits](products.md#waiting-for-it).

@@ -688,7 +688,7 @@ SIM_TEST("buds left on the pan while a burp or a day on the line dries the jar: 
 		if (bBurped)
 		{
 			// A day with the lid on first: a burp only lets out water the buds have had time to give up.
-			PlantSim::MoveToJar(Jar);
+			PlantSim::MoveToJar(Jar, Plant);
 			for (int Hour = 0; Hour < PlantSim::HoursPerDay; ++Hour)
 			{
 				PlantSim::AdvanceBatchGameHour(Jar, Plant, 1.f);
