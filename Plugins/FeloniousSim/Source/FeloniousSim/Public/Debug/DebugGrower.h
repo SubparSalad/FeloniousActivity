@@ -7,14 +7,14 @@
 
 namespace PlantSim
 {
-	// Runs in-game hours until the plant is ripe (or past it, or dead), watering, feeding and
-	// lighting it well: a full lamp held at its best height, 18 hours a day, then 12 once a
-	// photoperiod plant is ready to flower. Returns the hours it ran.
-	inline int GrowToRipe(FPlant& Plant, const FStrain& Strain, const FRules& Rules, int MaxHours)
+	// Runs in-game hours until the plant has reached a stage (or is past it, or dead), watering,
+	// feeding and lighting it well: a full lamp held at its best height, 18 hours a day, then 12
+	// once a photoperiod plant is ready to flower. Returns the hours it ran.
+	inline int GrowToStage(FPlant& Plant, const FStrain& Strain, const FRules& Rules, int MaxHours, EStage Until)
 	{
 		const FLamp Lamp{ 1.0f, 45.f, 30.f };
 		int Hour = 0;
-		for (; Hour < MaxHours && Plant.Stage < EStage::Ripe; ++Hour)
+		for (; Hour < MaxHours && Plant.Stage < Until; ++Hour)
 		{
 			if (Plant.Water < 0.35f)
 			{
@@ -31,5 +31,11 @@ namespace PlantSim
 			AdvanceGameHour(Plant, Strain, Rules, LightAtCanopy(Lamp, bLampOn, Lamp.BestDistanceCm));
 		}
 		return Hour;
+	}
+
+	// The same, until the plant is ripe.
+	inline int GrowToRipe(FPlant& Plant, const FStrain& Strain, const FRules& Rules, int MaxHours)
+	{
+		return GrowToStage(Plant, Strain, Rules, MaxHours, EStage::Ripe);
 	}
 }

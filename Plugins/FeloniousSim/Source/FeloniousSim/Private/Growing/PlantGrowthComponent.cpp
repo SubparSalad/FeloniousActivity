@@ -168,6 +168,16 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 #if !UE_BUILD_SHIPPING
 void UPlantGrowthComponent::DebugGrowToRipe()
 {
+	DebugGrowTo(PlantSim::EStage::Ripe);
+}
+
+void UPlantGrowthComponent::DebugGrowToFlowering()
+{
+	DebugGrowTo(PlantSim::EStage::Flowering);
+}
+
+void UPlantGrowthComponent::DebugGrowTo(PlantSim::EStage Until)
+{
 	if (!HasServerAuthority() || !bRowsLoaded)
 	{
 		return;
@@ -177,7 +187,7 @@ void UPlantGrowthComponent::DebugGrowToRipe()
 		PlantSeed();
 	}
 	const PlantSim::EStage Before = Model.Stage;
-	PlantSim::GrowToRipe(Model, ModelStrain, ModelRules, 24 * 200);
+	PlantSim::GrowToStage(Model, ModelStrain, ModelRules, 24 * 200, Until);
 	if (Model.Stage != Before)
 	{
 		OnStageChanged.Broadcast(static_cast<EPlantStage>(Model.Stage));

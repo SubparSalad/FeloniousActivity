@@ -138,6 +138,12 @@ public:
 	 * Plants a seed first if the pot is empty or the plant died. Server only.
 	 */
 	void DebugGrowToRipe();
+
+	/**
+	 * The debug room's "fa.Flower": the same, but stops the hour the plant starts flowering, which is
+	 * where broken nights begin to count. Does nothing to a plant that is already flowering or past it.
+	 */
+	void DebugGrowToFlowering();
 #endif
 
 	/** Fires on the server when the plant moves to a new stage. */
@@ -195,6 +201,9 @@ private:
 	void TickTestClock();
 	void ReportProblem(const FString& Message) const;
 	void BroadcastNightEvents(uint32 Events);
+#if !UE_BUILD_SHIPPING
+	void DebugGrowTo(PlantSim::EStage Until);
+#endif
 	FString GetSaveKey() const;
 	bool RestoreFromSave();
 	void WriteToSave();
