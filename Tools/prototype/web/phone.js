@@ -27,6 +27,7 @@ export function createPhone(game) {
   let draft = null;       // the price you are about to set, in cents
   let ui = null;
   let openedAt = 0;       // when the text on the page came up
+  let wanted = '';        // the page to come up on, when something else sent you here
 
   const nameOf = (row) => {
     const found = ui.rules.contacts.find((c) => c.row === row);
@@ -196,13 +197,22 @@ export function createPhone(game) {
   return {
     el: root,
     region: 'room',
+    // Before opening it: come up on the price page, and leave any unread text unread.
+    toPrice() { wanted = 'price'; },
     // Picking it up opens the newest text you haven't read, or the home page.
     opened(next) {
       ui = next;
       draft = null;
+      if (wanted) { page = wanted; wanted = ''; draw(); return; }
       const unread = ui.view.phone.threads.find((t) => t.unread);
       if (unread) openThread(unread.contact);
       else { page = 'home'; draw(); }
+    },
+    // Put down, it is on its home page again. Left on somebody's texts, it would mark their next
+    // one as read on the way back into your hand, before it has picked what to open.
+    closed() {
+      page = 'home';
+      contact = '';
     },
     update(next) {
       const before = ui && threadOf(contact) ? threadOf(contact).entries.length : 0;
