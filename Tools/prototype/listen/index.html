@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felonious Activity: try the sounds</title>
-<meta name="claude:search" content="A listening page for the browser prototype of Felonious Activity. For each moment in the game you can play the old made-up tone and the real recordings that could replace it, choose one, and copy your choices. Sound test, audition board.">
+<title>Felonious Activity: hear the sounds</title>
+<meta name="claude:search" content="A listening page for the browser prototype of Felonious Activity: every sound in the game, to hear one by one and mark for changing.">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -20,8 +20,7 @@
   button:active, button.playing { background: #5a4a2a; border-color: #d2a24c; }
   button small { display: block; color: #a8a49c; }
   label { display: flex; flex-direction: column; align-items: center; min-width: 56px; min-height: 52px; justify-content: center; font-size: 0.75rem; color: #a8a49c; }
-  input[type="radio"] { width: 26px; height: 26px; margin: 0; accent-color: #d2a24c; }
-  .mine { color: #d2a24c; font-weight: 600; }
+  input[type="checkbox"] { width: 26px; height: 26px; margin: 0; accent-color: #d2a24c; }
   footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #101012; border-top: 1px solid #34343a; }
   footer div { max-width: 34rem; margin: 0 auto; }
   #copy { width: 100%; min-height: 52px; background: #d2a24c; color: #17171a; font-weight: 700; border: 0; }
@@ -30,13 +29,13 @@
 </style>
 </head>
 <body>
-<h1>Try the sounds</h1>
-<p>Tap a sound to hear it. Tick the circle beside the one you want. Then press <b>Copy my choices</b> and paste it to Claude.</p>
-<p class="quiet">The ticks start on my picks. I can't hear, so I picked by the uploader's description and by measuring each file. Your ears decide.</p>
+<h1>Hear the sounds</h1>
+<p>Every sound in the game, as loud as it is there. Tap one to hear it. Tick <b>change</b> beside any you don't like, then press <b>Copy my notes</b> and paste it to Claude.</p>
+<p class="quiet">I can't hear. These were chosen by what they are and by measuring them, so your ears decide.</p>
 <p class="quiet">No sound at all? On an iPhone, turn silent mode off and turn the volume up.</p>
 <main id="list"></main>
 <footer><div>
-  <button id="copy">Copy my choices</button>
+  <button id="copy">Copy my notes</button>
   <p id="status" class="quiet" role="status"></p>
   <textarea id="text" readonly hidden></textarea>
 </div></footer>

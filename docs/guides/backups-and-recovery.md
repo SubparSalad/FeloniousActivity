@@ -113,7 +113,7 @@ Do this before a test you might want to repeat, before [looking at an old versio
    It prints nothing. In `Dev/Saves` there's now a folder such as `Felonious-2027-03-14-2130`.
 3. In Dolphin, press **F2** on that folder and add a few words that say what it is, such as `Felonious-2027-03-14-2130 day 12 before rent`.
 
-**Always copy the whole folder, never one file out of it.** The files belong together: `Run.fasave` is the run as it was when you last slept or started the game, and `Run.fajournal` is everything since. In the test, a copy without the journal lost everything since then, and files mixed from two copies gave a run that was neither of them.
+**Always copy the whole folder, never one file out of it.** The files belong together: `Run.fasave` is the run as it was when you last slept or started the game, and `Run.fajournal` is everything since. In the test, a copy without the journal lost everything since then. From a mix of two copies the game loads a moment of one of them, often an older one, and leaves the rest out.
 
 ### Put it back
 

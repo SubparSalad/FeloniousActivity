@@ -267,7 +267,7 @@ namespace Proto
 		Pot.StrainRow = W.StrainRow;
 		Pot.RulesRow = W.PlantRulesRow;
 		Pot.Plant = R.Plant;
-		if (R.bPouring)
+		if (Held(SeatSim::EThing::Can))
 		{
 			PlantSim::Water(Pot.Plant, *W.PlantRules, R.PouredShare); // a pour in progress counts as poured
 		}
@@ -710,6 +710,8 @@ namespace Proto
 			return false;
 		}
 		R = std::move(Loaded);
+		PriceBy = 0;
+		SeatSim::GetEveryoneUp(Roster); // who is here stays; a run opens with everybody up
 		StartLog();
 		UpdateDoor();
 		if (DaySim::WokeUp(R.Phone, PhoneRules(), Now()))

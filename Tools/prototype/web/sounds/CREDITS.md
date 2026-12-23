@@ -1,32 +1,51 @@
-# Recorded sounds
+# The browser game's sounds
 
-Made by [make-sounds.py](../../listen/make-sounds.py). Every source's own page said CC0 1.0 (public domain) on 23 December 2026, so all may be used in a commercial game and sit in this public repository, with no credit owed. Freesound files are the site's public preview MP3s, because the originals need an account.
+Made by [make-sounds.py](../../listen/make-sounds.py) from the recordings in [SourceArt/Audio/Recorded](../../../../SourceArt/Audio/Recorded) and the project's own designed sounds. Every recording's page said CC0 1.0 (public domain) on 23 December 2026, so all may be used in a commercial game and sit in this public repository, with no credit owed. Freesound files are the site's public preview MP3s, because the originals need an account.
 
-| File | For | Source | By | License |
-| --- | --- | --- | --- | --- |
-| `knock-1.mp3` | Door knock | [Knocking on Door](https://freesound.org/people/Fabrizio84/sounds/458007/) | Fabrizio84 | CC0 1.0 |
-| `knock-2.mp3` | Door knock | [Knocking on Door](https://freesound.org/people/Fabrizio84/sounds/458007/) | Fabrizio84 | CC0 1.0 |
-| `buzz-wood.mp3` | Phone buzz | [cell phone vibrate wood table_loopable](https://freesound.org/people/mobaudio/sounds/384485/) | mobaudio | CC0 1.0 |
-| `buzz-phone.mp3` | Phone buzz | [Phone vibration](https://freesound.org/people/Breviceps/sounds/515295/) | Breviceps | CC0 1.0 |
-| `snip-1.mp3` | Scissor snip | [scissor snips](https://freesound.org/people/Hanbaal/sounds/178669/) | Hanbaal | CC0 1.0 |
-| `snip-2.mp3` | Scissor snip | [scissor snips](https://freesound.org/people/Hanbaal/sounds/178669/) | Hanbaal | CC0 1.0 |
-| `snip-3.mp3` | Scissor snip | [scissor snips](https://freesound.org/people/Hanbaal/sounds/178669/) | Hanbaal | CC0 1.0 |
-| `cash-notes.mp3` | Counting cash | [money count](https://freesound.org/people/Walter_Odington/sounds/18623/) | Walter_Odington | CC0 1.0 |
-| `beep-digital.mp3` | Scale beep | [digital beep](https://freesound.org/people/razor2988/sounds/172875/) | razor2988 | CC0 1.0 |
-| `zip-pouch.mp3` | Bag seal | [Zipper](https://freesound.org/people/husky70/sounds/157289/) | husky70 | CC0 1.0 |
-| `can-filling.mp3` | Filling the can (not in the browser game) | [Fill plastic watering can with water](https://freesound.org/people/Garuda1982/sounds/576579/) | Garuda1982 | CC0 1.0 |
-| `room-fridges.mp3` | Room tone (not in the browser game) | [Room_Tone_01](https://freesound.org/people/BenDrain/sounds/488045/) | BenDrain | CC0 1.0 |
-| `tap-click.mp3` | Button tap | [Interface Sounds: click_002.ogg](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 |
-| `tap-switch.mp3` | Button tap | [UI SFX Set: click1.wav](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) | Kenney | CC0 1.0 |
-| `refuse-low.mp3` | Not allowed | [Interface Sounds: error_005.ogg](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 |
-| `refuse-error.mp3` | Not allowed | [Interface Sounds: error_006.ogg](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 |
-| `done-chime.mp3` | Step ticked off | [Interface Sounds: confirmation_001.ogg](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 |
-| `done-bright.mp3` | Step ticked off | [Interface Sounds: confirmation_002.ogg](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 |
-| `tally-rise.mp3` | Money counting up | [Interface Sounds: maximize_006.ogg](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 |
-| `tally-pluck.mp3` | Money counting up | [Interface Sounds: pluck_001.ogg](https://opengameart.org/content/interface-sounds) | Kenney | CC0 1.0 |
-| `creak-long.mp3` | Door creak | [100 CC0 SFX: door_01.ogg](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 |
-| `creak-short.mp3` | Door creak | [100 CC0 SFX: door_02.ogg](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 |
-| `shut-thud.mp3` | Door closing | [100 CC0 SFX: door_close_04.ogg](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 |
-| `shut-latch.mp3` | Door closing | [100 CC0 SFX: door_close_02.ogg](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 |
-| `paper-1.mp3` | Paper | [100 CC0 SFX: paper_01.ogg](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 |
-| `paper-2.mp3` | Paper | [100 CC0 SFX: paper_02.ogg](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 |
+| File | For | Made from |
+| --- | --- | --- |
+| `knock.mp3` | One knock on the door. The page plays it in each visitor's rhythm | [Knocking on Door](https://freesound.org/people/Fabrizio84/sounds/458007/) by Fabrizio84 |
+| `phone-buzz.mp3` | The phone on the table | [cell phone vibrate wood table_loopable](https://freesound.org/people/mobaudio/sounds/384485/) by mobaudio |
+| `text-ping.mp3` | A text while the phone is in your hand | [Message 1](https://bigsoundbank.com/message-1-s1111.html) by BigSoundBank |
+| `soil.mp3` | Filling the pot | [Trowel in potting soil](https://freesound.org/people/dhallcomposer/sounds/696531/) by dhallcomposer |
+| `pat.mp3` | Patting the seed in | our own `Growing/SW_SeedPat_01`; our own `Growing/SW_SeedPat_02` |
+| `pouring.mp3` | Water into soil, for as long as you pour | [Watering plant](https://freesound.org/people/om.satalkar/sounds/739415/) by om.satalkar |
+| `pot-drips.mp3` | Water dripping under the pot | our own `Growing/SW_OverflowDrip` |
+| `sprout.mp3` | The seedling breaks the soil | our own `Growing/SW_SproutCrack` |
+| `grow.mp3` | The plant is taller, or in a new stage | our own `Growing/SW_LeafWipe_01` |
+| `chain-tick.mp3` | The lamp's chain, one notch | [Medium chain 1](https://bigsoundbank.com/medium-chain-1-s0360.html) by DenisChardonnet |
+| `pick-up.mp3` | Something soft in your hand | [Ziploc bag](https://freesound.org/people/buzzatsea/sounds/431220/) by buzzatsea; [Paper](https://bigsoundbank.com/paper-s0785.html) by BigSoundBank |
+| `grab-soil.mp3` | Lifting the soil bag | our own `Growing/SW_SoilBagSlump` |
+| `grab-seeds.mp3` | The seed packet | our own `Growing/SW_SeedPacketRattle` |
+| `grab-can.mp3` | The watering can, with some water in it | [Pot](https://freesound.org/people/wobesound/sounds/488396/) by wobesound; our own `Growing/SW_PourWater_Stop` |
+| `grab-jar.mp3` | The stash jar | [Glass jar](https://freesound.org/people/RSSC/sounds/838144/) by RSSC |
+| `grab-bag.mp3` | A bag of the product | [Ziploc bag](https://freesound.org/people/buzzatsea/sounds/431220/) by buzzatsea |
+| `put-down.mp3` | Setting something down | [Pot](https://freesound.org/people/wobesound/sounds/488396/) by wobesound |
+| `paper.mp3` | Paper | [100 CC0 SFX: paper_01](https://opengameart.org/content/100-cc0-sfx) by rubberduck; [100 CC0 SFX: paper_02](https://opengameart.org/content/100-cc0-sfx) by rubberduck; [Paper](https://bigsoundbank.com/paper-s0785.html) by BigSoundBank |
+| `buds.mp3` | A bud on the scale | our own `Products/SW_Scale_Tap_01`; our own `Products/SW_Scale_Tap_02`; our own `Products/SW_Scale_Tap_03` |
+| `scale-beep.mp3` | The scale has settled | our own `Products/SW_Scale_Beep`; our own `Products/SW_Scale_Tap_01`; our own `Products/SW_Scale_Tap_02`; our own `Products/SW_Scale_Tap_03` |
+| `scale-open.mp3` | Sitting down at the scale | our own `Products/SW_Scale_WeightDown` |
+| `seal.mp3` | Sealing a bag | [Zipper](https://freesound.org/people/husky70/sounds/157289/) by husky70; [Ziploc](https://freesound.org/people/bcimmet/sounds/215546/) by bcimmet |
+| `snip.mp3` | One leaf off | our own `Growing/SW_Snip_01`; our own `Growing/SW_Snip_02`; our own `Growing/SW_Snip_03`; our own `Growing/SW_Snip_04` |
+| `nick.mp3` | The blade nicks the bud | our own `Growing/SW_Stem_Snap_01`; our own `Growing/SW_Stem_Snap_02` |
+| `harvest.mp3` | Taking the plant down | our own `Growing/SW_Stem_Snap_02`; our own `Growing/SW_LeafWipe_02`; our own `Growing/SW_Stem_Snap_01`; our own `Growing/SW_LeafWipe_01` |
+| `marker.mp3` | Writing the name on the label | [Marker, indelible marker](https://bigsoundbank.com/marker-indelible-marker-s0220.html) by BigSoundBank |
+| `creak.mp3` | The closet door | [100 CC0 SFX: door_02](https://opengameart.org/content/100-cc0-sfx) by rubberduck; [100 CC0 SFX: door_01](https://opengameart.org/content/100-cc0-sfx) by rubberduck |
+| `door-open.mp3` | The lock and the front door | [Interior door lock](https://bigsoundbank.com/interior-door-lock-s0037.html) by BigSoundBank; [100 CC0 SFX: door_01](https://opengameart.org/content/100-cc0-sfx) by rubberduck; [100 CC0 SFX: door_02](https://opengameart.org/content/100-cc0-sfx) by rubberduck |
+| `door-close.mp3` | The front door shuts | [100 CC0 SFX: door_close_04](https://opengameart.org/content/100-cc0-sfx) by rubberduck; [100 CC0 SFX: door_close_02](https://opengameart.org/content/100-cc0-sfx) by rubberduck |
+| `chain.mp3` | The chain on the front door | [Medium chain 1](https://bigsoundbank.com/medium-chain-1-s0360.html) by DenisChardonnet; our own `Environment/Studio/SW_DoorChain_Clank` |
+| `step.mp3` | Walking to another part of the room | [Man footsteps on the wooden floor](https://bigsoundbank.com/man-footsteps-on-the-wooden-floor-s0165.html) by DavidGreck |
+| `cash.mp3` | Counting notes | [Manual banknote counting](https://freesound.org/people/sounds-mp3/sounds/538771/) by sounds-mp3 |
+| `tally.mp3` | The jar's sum climbing | our own notes |
+| `offer.mp3` | A caller holds out less than you asked | [Manual banknote counting](https://freesound.org/people/sounds-mp3/sounds/538771/) by sounds-mp3; our own `Economy/SW_CashNote_01`; our own `Economy/SW_CashNote_02` |
+| `rent-paid.mp3` | The week's rent goes under the door | [Manual banknote counting](https://freesound.org/people/sounds-mp3/sounds/538771/) by sounds-mp3; our own `Economy/SW_CashBrick_Set_01`; our own `Environment/Studio/SW_PaperUnderDoor_01`; [100 CC0 SFX: door_close_04](https://opengameart.org/content/100-cc0-sfx) by rubberduck |
+| `evicted.mp3` | Out. The lock turns behind you | [Man footsteps on the wooden floor](https://bigsoundbank.com/man-footsteps-on-the-wooden-floor-s0165.html) by DavidGreck; [100 CC0 SFX: door_close_04](https://opengameart.org/content/100-cc0-sfx) by rubberduck; [Interior door lock](https://bigsoundbank.com/interior-door-lock-s0037.html) by BigSoundBank |
+| `start.mp3` | You come in and lock the door behind you | [100 CC0 SFX: door_close_02](https://opengameart.org/content/100-cc0-sfx) by rubberduck; [Interior door lock](https://bigsoundbank.com/interior-door-lock-s0037.html) by BigSoundBank |
+| `lights-out.mp3` | The light goes off and you lie down | [Switch, desk lamp](https://bigsoundbank.com/switch-desk-lamp-s0036.html) by BigSoundBank; our own `Environment/Studio/SW_Mattress_Shift` |
+| `day-end.mp3` | The day's page | our own `Environment/Studio/SW_Notebook_Page_01`; our own `Environment/Studio/SW_Notebook_Page_02` |
+| `wake.mp3` | Morning: the blinds and the light | our own `Environment/Studio/SW_Blinds_Open`; [Switch, desk lamp](https://bigsoundbank.com/switch-desk-lamp-s0036.html) by BigSoundBank |
+| `yawn.mp3` | You're tired | [Male yawn](https://freesound.org/people/aldenroth2/sounds/272030/) by aldenroth2 |
+| `tap.mp3` | A button | [Interface Sounds: click_002](https://opengameart.org/content/interface-sounds) by Kenney |
+| `refuse.mp3` | Not now | [Interface Sounds: error_005](https://opengameart.org/content/interface-sounds) by Kenney |
+| `step-done.mp3` | A step ticked off | [Interface Sounds: confirmation_001](https://opengameart.org/content/interface-sounds) by Kenney |
+| `lamp-hum.mp3` | The grow lamp | [Neon or transformer 1](https://bigsoundbank.com/neon-or-transformer-1-s2118.html) by BigSoundBank |

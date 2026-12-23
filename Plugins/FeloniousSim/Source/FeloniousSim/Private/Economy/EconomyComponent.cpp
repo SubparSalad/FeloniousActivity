@@ -258,7 +258,10 @@ bool UEconomyComponent::AnswerDoor(int32 OrderId)
 	}
 	EconomySim::FEvents Events;
 	const bool bAnswered = EconomySim::AnswerDoor(Model, Setup, OrderId, Events);
-	Publish(Events);
+	if (bAnswered)
+	{
+		Publish(Events); // only then: a room that answers its open door on every On View Changed would never be done
+	}
 	return bAnswered;
 }
 
@@ -272,6 +275,19 @@ bool UEconomyComponent::SendAway(int32 OrderId)
 	const bool bSent = EconomySim::SendAway(Model, Setup, OrderId, Events);
 	Publish(Events);
 	return bSent;
+}
+
+TArray<FEconomyEvent> UEconomyComponent::GetVisitorsAtDoor() const
+{
+	TArray<FEconomyEvent> Visitors;
+	if (HasServerAuthority() && bRowsLoaded)
+	{
+		for (const EconomySim::FEvent& Knock : EconomySim::VisitorsAtDoor(Model, Setup))
+		{
+			Visitors.Add(ToBlueprintEvent(Knock));
+		}
+	}
+	return Visitors;
 }
 
 float UEconomyComponent::BagPriceUSD(float PricePerGramUSD, float Grams)
@@ -464,6 +480,10 @@ FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Even
 
 void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 {
+	// Whatever is saved by those who hear of this change below is saved with it, as one action. The
+	// phone's log writes an order's text down that way, so a crash can't keep one and lose the other.
+	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
+
 	FEconomyView Next;
 	Next.bReady = true;
 	Next.Minute = Model.Minute;
@@ -495,6 +515,7 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 		OrderView.OfferUSD = EconomyRows::ToDollars(Order.OfferPrice);
 		OrderView.MiddleUSD = EconomyRows::ToDollars(Order.MiddlePrice);
 		OrderView.bOnCredit = Order.bOnCredit;
+		OrderView.bDoorAnswered = Order.bDoorAnswered;
 	}
 	const EconomySim::FDayLedger& Day = Model.Yesterday;
 	Next.LastDay.Day = Day.Day;
@@ -524,8 +545,7 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 	View = MoveTemp(Next);
 	MARK_PROPERTY_DIRTY_FROM_NAME(UEconomyComponent, View, this);
 
-	// Every change to the economy ends here, so this is where it gets saved, before
-	// anything reacts to it.
+	// Every change to the economy ends here, so this is where it gets saved.
 	WriteToSave();
 
 	OnViewChanged.Broadcast(View);

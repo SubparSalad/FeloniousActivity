@@ -1,6 +1,6 @@
 # To review: assets that match
 
-Choices made without asking, while looking for free assets, on 23 December 2026. Nothing was bought and nothing is in the game yet. Each choice is easy to change. **Answered so far: the sounds (choice 4).** The full list is in [free assets](../research/free-assets.md).
+Choices made without asking, while looking for free assets, on 23 December 2026. Nothing was bought and nothing is in the game yet. Each choice is easy to change. **Answered so far: the sounds (choice 4) and the money (choice 5).** The full list is in [free assets](../research/free-assets.md).
 
 ## 1. Real and worn, or plain and simple
 
@@ -42,7 +42,7 @@ Choices made without asking, while looking for free assets, on 23 December 2026.
 
 ## 4. The free sounds, and our own music
 
-**The sounds: accepted for now.** You listened on 23 December 2026 and said: "I'm liking them, let it ride for now". All the picks in [more sounds found](../research/free-assets.md#more-sounds-found) stand. They aren't in the game yet.
+**The sounds: accepted for now.** You listened on 23 December 2026 and said: "I'm liking them, let it ride for now". All the picks in [more sounds found](../research/free-assets.md#more-sounds-found) stand. The browser game plays them now, and what was picked along the way is in [the game's sound](game-sound.md).
 
 **Picked for the music:** no free music. [Every song is original](../audio/README.md) stays the rule.
 
@@ -53,6 +53,8 @@ Choices made without asking, while looking for free assets, on 23 December 2026.
 **To change it:** say which loop you want, and where.
 
 ## 5. Spend nothing now
+
+**Answered on 23 December 2026:** "Spend $0 for now".
 
 **Picked:** $0.
 

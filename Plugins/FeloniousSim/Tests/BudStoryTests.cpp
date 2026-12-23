@@ -89,6 +89,11 @@ namespace
 			{
 				PlantSim::Water(Plant, W.Rules, 0.8f);
 			}
+			// Plants eat on these rules, so a careful grower gives a capful when the soil runs short.
+			if (W.Rules.FeedUseMultiplier > 0.f && Plant.Feed < W.Rules.FeedComfortMin)
+			{
+				PlantSim::FeedCapfuls(Plant, W.Rules, 1.f);
+			}
 			PlantSim::AdvanceGameHour(Plant, W.Strain, W.Rules, bBuds ? Light : LightBeforeBuds);
 		}
 		PlantSim::FBatch Batch;
