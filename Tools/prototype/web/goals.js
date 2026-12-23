@@ -140,14 +140,16 @@ export function nextGoal(ui) {
       ? carry() : null;
   };
   const chores = () => soil() || seed() || clear() || water() || stash();
+  const texted = orders.find((o) => o.status === 'Texted');
+  const answer = () => (texted ? goal('answer', `Answer ${nameOf(ui, texted.customer)}'s text`, 'table', 'phone') : null);
+  // At a phone's pace the first customer comes soon after their text, so saying yes doesn't wait for chores.
   if (day1) {
-    const first = chores();
+    const first = (ui.rules.gameRules === 'Phone' ? answer() : null) || chores();
     if (first) return first;
   }
 
   // The phone, then the scale: an order has a time on it.
-  const texted = orders.find((o) => o.status === 'Texted');
-  if (texted) return goal('answer', `Answer ${nameOf(ui, texted.customer)}'s text`, 'table', 'phone');
+  if (texted) return answer();
   if (view.phone.unread > 0) return goal('read', 'Read your texts', 'table', 'phone');
   const ways = waysToFill(view, ui.rules.packages, accepted);
   const toBag = accepted.find((o) => ways.get(o.id)?.tray);

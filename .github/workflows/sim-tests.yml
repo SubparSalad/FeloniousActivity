@@ -4,7 +4,7 @@ name: Simulation tests
 # hundreds of in-game days, saving and loading, heat over whole demo runs, weeks
 # of selling, trimming and bagging, and a whole first week of version one played
 # end to end. Then the playtest report, on a session log one of the simulated
-# players writes. No Unreal needed; runs in seconds.
+# players writes. No Unreal needed.
 # The same checks run on your PC with: bash Tools/test-sim.sh
 # and: bash Tools/replay-session.sh --example careful
 #
@@ -19,10 +19,33 @@ name: Simulation tests
 # GitHub's machine is makes no difference: docs/guides/simulation-speed.md.
 # On your PC: bash Tools/sim-speed.sh
 
+# A pull request runs this only when it changes a file on the list below, and then checks out nothing but those
+# files. So a file the check needs and the list lacks makes it fail here, instead of being skipped by mistake
+# later: add it to both copies of the list. On main it always runs, with every file there.
 on:
   push:
     branches: [main]
   pull_request:
+    paths:
+      - Plugins/FeloniousSim/**
+      - Data/**
+      - Tools/test-sim.sh
+      - Tools/replay-session.sh
+      - Tools/sim-speed.sh
+      - Tools/sim-files.sh
+      - Tools/stress-saves/**
+      - Tools/speed/**
+      - Tools/balance/**
+      - Tools/playtest/**
+      - Tools/prototype/core/**
+      - Tools/prototype/*.csv
+      - Tools/*.py
+      - Tools/*/__init__.py
+      - docs/after-the-arrest.md
+      - docs/level/studio-layout.csv
+      - .github/actions/compiled-files/**
+      - .github/workflows/sim-tests.yml
+      - "**/.gitattributes"
 
 permissions:
   contents: read
@@ -32,6 +55,28 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEEDS: |
+    Plugins/FeloniousSim/**
+    Data/**
+    Tools/test-sim.sh
+    Tools/replay-session.sh
+    Tools/sim-speed.sh
+    Tools/sim-files.sh
+    Tools/stress-saves/**
+    Tools/speed/**
+    Tools/balance/**
+    Tools/playtest/**
+    Tools/prototype/core/**
+    Tools/prototype/*.csv
+    Tools/*.py
+    Tools/*/__init__.py
+    docs/after-the-arrest.md
+    docs/level/studio-layout.csv
+    .github/actions/compiled-files/**
+    .github/workflows/sim-tests.yml
+    **/.gitattributes
 
 jobs:
   test:
@@ -47,6 +92,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: false
+          sparse-checkout: ${{ github.event_name == 'pull_request' && env.NEEDS || '' }}
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/compiled-files
+        with:
+          do: fetch
+          name: sim-${{ matrix.compiler }}
       - name: Build and run the tests
         env:
           CXX: ${{ matrix.compiler }}
@@ -55,6 +106,10 @@ jobs:
         env:
           CXX: ${{ matrix.compiler }}
         run: bash Tools/replay-session.sh --example careful
+      - uses: ./.github/actions/compiled-files
+        with:
+          do: keep
+          name: sim-${{ matrix.compiler }}
 
   memory-checks:
     name: Simulation under memory checks
@@ -64,8 +119,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: false
+          sparse-checkout: ${{ github.event_name == 'pull_request' && env.NEEDS || '' }}
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/compiled-files
+        with:
+          do: fetch
+          name: memory-checks
       - name: Build and run the tests under Clang's memory and number checks
         run: bash Tools/stress-saves/run.sh suite
+      - uses: ./.github/actions/compiled-files
+        with:
+          do: keep
+          name: memory-checks
 
   speed:
     name: Simulation speed
@@ -76,5 +141,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: false
+          sparse-checkout: ${{ github.event_name == 'pull_request' && env.NEEDS || '' }}
+          sparse-checkout-cone-mode: false
       - name: Compare the work each model does with the recorded numbers
         run: bash Tools/sim-speed.sh

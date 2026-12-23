@@ -3440,6 +3440,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Thanks** · at the door · v1
 
 - Thank you. You're the most dependable person in my life. That's not a compliment to my life.
+
+**Thanks_Again** · at the door · v1
+
 - Pleasure as always. Same knock next time.
 
 **LightBag** · at the door · v1
