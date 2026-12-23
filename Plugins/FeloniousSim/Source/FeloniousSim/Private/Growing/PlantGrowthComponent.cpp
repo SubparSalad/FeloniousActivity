@@ -399,6 +399,7 @@ FString UPlantGrowthComponent::GetSaveKey() const
 bool UPlantGrowthComponent::RestoreFromSave()
 {
 	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	SaveRun = Save ? Save->GetRunNumber() : -1; // this is the run the pot belongs to from here on
 	const SaveSim::FSection* Section = Save ? Save->FindSection(SaveSim::Section::Plant, GetSaveKey()) : nullptr;
 	if (Section == nullptr)
 	{
@@ -469,7 +470,7 @@ void UPlantGrowthComponent::WriteToSave()
 	Pot.LampBurnDistanceCm = Lamp.BurnDistanceCm;
 	Pot.LampHeightAboveSoilCm = LampHeightAboveSoilCm;
 	Pot.bLampOn = bLampOn;
-	Save->WriteSection(SaveSim::Section::Plant, GetSaveKey(), SaveSim::WritePlant(Pot));
+	Save->WriteSection(SaveSim::Section::Plant, GetSaveKey(), SaveSim::WritePlant(Pot), SaveRun);
 }
 
 void UPlantGrowthComponent::OnRep_Look()

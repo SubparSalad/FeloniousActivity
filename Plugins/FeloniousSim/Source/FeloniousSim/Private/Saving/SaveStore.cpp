@@ -37,6 +37,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <limits>
 #include <set>
 #include <utility>
 
@@ -188,6 +189,10 @@ namespace SaveSim
 			Bytes::FCursor BodyCursor(Body, BodySize);
 			FRecord Record;
 			Record.Sequence = BodyCursor.U64();
+			if (Record.Sequence > HighestSequence)
+			{
+				return false; // not a number the game ever wrote
+			}
 			const std::uint16_t Count = BodyCursor.U16();
 			for (std::uint16_t Index = 0; Index < Count && BodyCursor.Ok(); ++Index)
 			{
@@ -342,6 +347,10 @@ namespace SaveSim
 
 		Bytes::FCursor Body(Data.data() + HeaderSize, Data.size() - 4 - HeaderSize);
 		const std::uint64_t LastSequence = Body.U64();
+		if (LastSequence > HighestSequence)
+		{
+			return EDecode::Damaged; // not a number the game ever wrote
+		}
 		const std::uint32_t Count = Body.U32();
 		FSections Sections;
 		for (std::uint32_t Index = 0; Index < Count; ++Index)
@@ -484,10 +493,15 @@ namespace SaveSim
 		};
 
 		// 1. The snapshot. A crash while compacting can leave the newest one in the
-		// .next file, so every candidate is read and the newest good one wins.
+		// .next file, so every candidate is read and the newest good one wins. The
+		// backup is the exception: it only counts when the main file is missing or damaged.
 		bool bAnySnapshotFile = false;
 		bool bFoundGood = false;
 		bool bMainDamaged = false;
+		bool bMainGood = false;
+		bool bSparePassedOver = false;
+		std::size_t PassedOverNote = 0;
+		std::uint64_t MainSequence = 0;
 		const std::string Candidates[] = { SnapshotName(), NextName(), BackupName() };
 		for (const std::string& Name : Candidates)
 		{
@@ -526,6 +540,25 @@ namespace SaveSim
 					Report.Notes.push_back(Name + " is damaged and was skipped.");
 				}
 				continue;
+			}
+			// The backup is the main file from one tidy-up earlier, so beside a good main file it is
+			// never the newer of the two. One that says it is was left by another copy of the run:
+			// a kept copy of the save was put back over this folder, and its own files replaced only
+			// the ones of the same name. Loading it would quietly undo what the player put back.
+			if (Name == BackupName() && bMainGood)
+			{
+				if (ReadSequence > MainSequence)
+				{
+					bSparePassedOver = true;
+					PassedOverNote = Report.Notes.size();
+					Report.Notes.push_back(Name + " is from a later moment than " + SnapshotName() + ", so it belongs to another copy of this save and was passed over.");
+				}
+				continue;
+			}
+			if (Name == SnapshotName())
+			{
+				bMainGood = true;
+				MainSequence = ReadSequence;
 			}
 			if (!bFoundGood || ReadSequence > Sequence)
 			{
@@ -668,7 +701,13 @@ namespace SaveSim
 		if (Lost > 0 && (bMissing || (bMainDamaged && Report.SnapshotFile == BackupName() && Report.JournalRecordsApplied == 0)))
 		{
 			bKeepJournalCopy = true;
-			Report.Notes.push_back("The newest changes, at least " + HowMany + ", couldn't be used because the main save file is damaged; the save was loaded from the backup.");
+			Report.Notes.push_back(Report.SnapshotFile == BackupName()
+				? "The newest changes, at least " + HowMany + ", couldn't be used because the main save file is " + (bMainDamaged ? "damaged" : "missing")
+					+ "; the save was loaded from the backup."
+				// A good main file with changes missing after it: the journal is from a later moment of
+				// the run than the file beside it, as when one file of a kept copy is put back alone.
+				: "The journal goes on from a later moment than " + Report.SnapshotFile + ", so its changes (at least " + HowMany
+					+ " since then) couldn't be used; the save was loaded from " + Report.SnapshotFile + " alone.");
 		}
 		else if (bJournalDamaged)
 		{
@@ -685,10 +724,12 @@ namespace SaveSim
 		{
 			Report.Notes.push_back("The last change in the journal was cut off" + DroppedBytes + " and was dropped; everything before it was kept.");
 		}
-		Report.ChangesLost = static_cast<int>(Lost);
+		Report.ChangesLost = static_cast<int>(std::min<std::uint64_t>(Lost, static_cast<std::uint64_t>(std::numeric_limits<int>::max())));
 		// Until the journal is emptied below, those records are still on disk. Numbering goes
-		// on after them, so none of them can ever look like the next change to this save.
-		Sequence = Newest;
+		// on after them, so none of them can ever look like the next change to this save. A
+		// change torn off after the very last number there is gets no number of its own: nothing
+		// is ever written with one the next start would refuse.
+		Sequence = std::min(Newest, HighestSequence);
 
 		Report.LastSequence = Sequence;
 		if (Check != nullptr && !Check(Sections, Report.Problem))
@@ -705,6 +746,12 @@ namespace SaveSim
 		TakeOwnership();
 		bCanWrite = true;
 		bNeedsCompact = true;
+		// Passing a spare file over was a guess about which run the player meant, and nothing is
+		// thrown away on a guess: it gets another name before the tidy-up puts a new spare in its place.
+		if (bSparePassedOver && Storage.Rename(BackupName(), OtherCopyName()))
+		{
+			Report.Notes[PassedOverNote] += " It is kept as " + OtherCopyName() + ", which the game never reads.";
+		}
 		Report.bCanWrite = Compact();
 		if (!Report.bCanWrite)
 		{
@@ -823,6 +870,16 @@ namespace SaveSim
 			// Nothing changed. If an earlier write failed, memory is still ahead of the disk, and
 			// this is a good moment to try again before saying that all is saved.
 			return !bNeedsCompact || Compact();
+		}
+
+		// Only a file made by hand stands at the last change number there is. One more change
+		// would get a number the next start refuses, and be lost then without a word. So it is
+		// refused now, and the game is told the save is damaged.
+		if (Sequence >= HighestSequence)
+		{
+			bCanWrite = false;
+			WhyNoWriting = ESaveProblem::Damaged;
+			return false;
 		}
 
 		// The journal's record is made first, and then the changes move into memory, so a big hour
@@ -944,6 +1001,7 @@ namespace SaveSim
 		if (bAllGone)
 		{
 			Storage.Remove(DamagedJournalName()); // not part of the save, so it doesn't matter if it stays
+			Storage.Remove(OtherCopyName());      // the same goes for a spare file that was set aside
 		}
 		Sections.clear();
 		Sequence = 0;

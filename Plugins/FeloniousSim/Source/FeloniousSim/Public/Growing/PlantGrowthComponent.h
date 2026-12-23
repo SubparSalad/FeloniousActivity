@@ -230,5 +230,9 @@ private:
 	// alone instead of being overwritten, so the problem can be fixed without losing it.
 	bool bKeepSaveUntouched = false;
 
+	// The run of the save this was read from at Begin Play (the save subsystem's Get Run Number).
+	// -1 until then. A write carries it, and is refused once that run has been deleted.
+	int32 SaveRun = -1;
+
 	FTimerHandle TestClockTimer;
 };
