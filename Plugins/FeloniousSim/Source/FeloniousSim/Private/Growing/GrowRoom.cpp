@@ -3,6 +3,8 @@
 
 #include "Growing/GrowRoom.h"
 
+#include "Core/PresetRows.h"
+
 #include <cmath>
 
 namespace PlantSim
@@ -42,8 +44,8 @@ namespace PlantSim
 	FRoomRules PlayedRoomRules(const FRoomRules& Row, int DemoVersion)
 	{
 		FRoomRules Played = Row;
-		Played.bGrowProblems = Row.bGrowProblems && DemoVersion >= Row.Version;
-		if (Row.SoakedHarvestVersion <= 0 || DemoVersion < Row.SoakedHarvestVersion)
+		Played.bGrowProblems = Row.bGrowProblems && PresetRows::InPlay(Row.Version, DemoVersion);
+		if (Row.SoakedHarvestVersion <= 0 || !PresetRows::InPlay(Row.SoakedHarvestVersion, DemoVersion))
 		{
 			Played.SoakedHarvestMoldDays = 0.f;
 			Played.BadBatchSafety = 0.f;

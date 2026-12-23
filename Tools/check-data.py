@@ -63,6 +63,8 @@ WHOLE = re.compile(r"^-?\d+$", re.ASCII)
 #   MAY_BE_BLANK            text that can be left empty
 #   ("maybe", kind)         an empty cell, or that kind
 MAY_BE_BLANK = ("text", "may be blank")
+# The slice a row belongs to (Core/PresetRows.h). Blank on almost every row; check_slices has the rules.
+SLICE = MAY_BE_BLANK
 
 
 def row_of(*tables, none=True, any_time=False, also=()):
@@ -336,6 +338,8 @@ ANY_PRIORS = 99   # MaxPriors that lets everyone in
 TABLES = {
     "Core/DT_GameRules.csv": {
         "DemoVersion": VERSION,
+        "Slices": MAY_BE_BLANK,
+        "bPriceFollowsScore": ("bool",),
         "PlantRules": row_of("DT_PlantRules", none=False),
         "CraftRules": row_of("DT_CraftRules", none=False),
         "SkillRules": row_of("DT_SkillRules", none=False),
@@ -424,11 +428,14 @@ TABLES = {
     },
     "Economy/DT_GradePrices.csv": {
         "Version": VERSION,
+        "Slice": SLICE,
+        "AtScore": ("num", 0, 100),
         "PriceMultiplier": ("num", 0, 10),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Seeds.csv": {
         "Version": VERSION,
+        "Slice": SLICE,
         "DisplayName": ("text",),
         "PriceUSD": MONEY,
         "SoldBy": ("enum", ["None", "Online", "Plumber"]),
@@ -507,6 +514,7 @@ TABLES = {
     },
     "Growing/DT_Equipment.csv": {
         "Version": VERSION,
+        "Slice": SLICE,
         "DisplayName": ("text",),
         "Brand": MAY_BE_BLANK,
         "Category": ("enum", ["Space", "Light", "Airflow", "Container", "GrowMedium", "Watering",
@@ -2705,6 +2713,7 @@ TABLES.update({
         "Note": MAY_BE_BLANK,
     },
     BARKS: {
+        "Slice": SLICE,
         "Speaker": SPEAKER,
         "Situation": ("name",),
         "Channel": ("enum", STORY_CHANNELS),
@@ -3872,6 +3881,48 @@ def print_problems(found):
 
 def place(file, line, column):
     return f"{file}:{line}:{column}" if line else file
+
+
+SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", BARKS]
+
+
+def slices_of(row):
+    """The slices a preset lists: "GrowersCut" or "GrowersCut + Another"."""
+    return [name.strip() for name in (row.get("Slices") or "").split("+") if name.strip()]
+
+
+def check_slices(rows_of, rules, grades):
+    """A slice has to be on both ends, and a price that follows the score needs points that rise with the grade."""
+    used = {}
+    for table in SLICED_TABLES:
+        for name, row in (rows_of(table) or {}).items():
+            if row.get("Slice"):
+                used.setdefault(row["Slice"], f"Data/{table}, row {name}, Slice")
+    listed = {}
+    for name, row in (rules or {}).items():
+        for one in slices_of(row):
+            listed.setdefault(one, f"Data/Core/DT_GameRules.csv, row {name}, Slices")
+    for one, where in used.items():
+        if rules is not None and one not in listed:
+            problem(where, f"no preset in DT_GameRules lists the slice {one}, so this row would never be in play. "
+                           f"Check the spelling{', or add it to a preset' if not listed else ': ' + ', '.join(listed)}.")
+    for one, where in listed.items():
+        if one not in used:
+            problem(where, f"no row of {', '.join(sorted(t.split('/')[1][:-4] for t in SLICED_TABLES))} is in the slice {one}. Check the spelling.")
+
+    for name, preset in (rules or {}).items():
+        if preset.get("bPriceFollowsScore") != "True" or not grades:
+            continue
+        points = [(grade, num(grades[grade], "AtScore")) for grade in GRADES if grade in grades
+                  and (num(grades[grade], "Version") <= num(preset, "DemoVersion") or grades[grade].get("Slice") in slices_of(preset))]
+        points = [(grade, at) for grade, at in points if at]
+        if not points:
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, bPriceFollowsScore",
+                    "the price follows the score, so DT_GradePrices needs an AtScore on at least one row this preset plays.")
+        for (higher, high), (lower, low) in zip(points, points[1:]):
+            if high <= low:
+                problem(f"Data/Economy/DT_GradePrices.csv, row {higher}, AtScore",
+                        f"{high:g} has to be above {lower}'s {low:g}: a better grade is paid at a higher score.")
 
 
 def num(row, column):
@@ -7091,6 +7142,8 @@ def check_rules(tables):
     for name in GRADES:
         if grades is not None and name not in grades:
             problem("Data/Economy/DT_GradePrices.csv", f"has no row {name}. The plant sim gives that grade, so it needs a price here.")
+
+    check_slices(rows_of, rules, grades)
 
     if seeds and plant_strains is not None:
         for name in seeds:

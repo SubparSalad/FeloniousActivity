@@ -193,6 +193,14 @@ struct FELONIOUSSIM_API FGradePriceRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	int32 Version = 1;
 
+	/** A slice this row belongs to, or None. A preset that lists the slice plays the row whatever its Version (DT_GameRules' Slices). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName Slice;
+
+	/** Where the price follows the score (DT_GameRules' bPriceFollowsScore), the score at which PriceMultiplier is paid exactly; between two grades it moves in a straight line. 0: no point. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Price")
+	float AtScore = 0.f;
+
 	/** Every customer price is multiplied by this for product of this grade. Good is 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Price")
 	float PriceMultiplier = 1.f;
@@ -211,6 +219,10 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	/** Demo version that adds this strain. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	int32 Version = 1;
+
+	/** A slice this row belongs to, or None. A preset that lists the slice plays the row whatever its Version (DT_GameRules' Slices). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName Slice;
 
 	/** Strain name shown in the shop and on labels. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")

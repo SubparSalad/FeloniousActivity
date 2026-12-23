@@ -3,6 +3,8 @@
 
 #include "Hallway/HallwayDataRows.h"
 
+#include "Core/PresetRows.h"
+
 #include "Core/ModelNames.h"
 
 namespace
@@ -68,7 +70,7 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 	for (const TPair<FName, uint8*>& Pair : PeopleTable->GetRowMap())
 	{
 		const FHallPersonRow& Row = *reinterpret_cast<const FHallPersonRow*>(Pair.Value);
-		if (Row.Version > DemoVersion)
+		if (!PresetRows::InPlay(Row.Version, DemoVersion))
 		{
 			continue;
 		}
@@ -100,7 +102,7 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 		for (const TPair<FName, uint8*>& Pair : RoutinesTable->GetRowMap())
 		{
 			const FHallRoutineRow& Row = *reinterpret_cast<const FHallRoutineRow*>(Pair.Value);
-			if (Row.Version > DemoVersion)
+			if (!PresetRows::InPlay(Row.Version, DemoVersion))
 			{
 				continue;
 			}
@@ -136,7 +138,7 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 		for (const TPair<FName, uint8*>& Pair : VisitsTable->GetRowMap())
 		{
 			const FHallVisitRow& Row = *reinterpret_cast<const FHallVisitRow*>(Pair.Value);
-			if (Row.Version > DemoVersion)
+			if (!PresetRows::InPlay(Row.Version, DemoVersion))
 			{
 				continue;
 			}
@@ -168,7 +170,7 @@ bool BuildHallwayData(const UDataTable* PeopleTable, const UDataTable* RoutinesT
 		for (const TPair<FName, uint8*>& Pair : ReactionsTable->GetRowMap())
 		{
 			const FHallReactionRow& Row = *reinterpret_cast<const FHallReactionRow*>(Pair.Value);
-			if (Row.Version > DemoVersion)
+			if (!PresetRows::InPlay(Row.Version, DemoVersion))
 			{
 				continue;
 			}

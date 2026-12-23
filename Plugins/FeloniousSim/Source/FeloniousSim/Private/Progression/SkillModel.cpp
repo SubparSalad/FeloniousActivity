@@ -2,6 +2,8 @@
 
 #include "Progression/SkillModel.h"
 
+#include "Core/PresetRows.h"
+
 #include "Crafting/CraftModel.h"
 
 #include <algorithm>
@@ -174,7 +176,7 @@ namespace SkillSim
 	{
 		if (Content.DemoVersion > 0)
 		{
-			return RowVersion >= 1 && RowVersion <= Content.DemoVersion;
+			return RowVersion >= 1 && PresetRows::InPlay(RowVersion, Content.DemoVersion);
 		}
 		return RowRelease <= Content.Release;
 	}
