@@ -13,7 +13,8 @@ import { crc32 } from 'node:zlib';
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
 const core = await loadCore();
-const OLD_SAVE = readFileSync(new URL('./old-saves/2026-12-22-haggle.save', import.meta.url), 'utf8');
+// By the rules from before the price followed the bud: a harvest cut and named, and a haggle over a bag of it.
+const OLD_SAVE = readFileSync(new URL('./old-saves/2026-12-23-harvest.save', import.meta.url), 'utf8').trim();
 
 // ---- A pair of hands
 

@@ -259,8 +259,8 @@ inline constexpr char SaveParts[] = "it is a part of the save code itself";
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
-NOT_SAVED(DaySim::FBudStory, WorkedOut) // told from the batch, which is saved
-NOT_SAVED(DaySim::FBudPrice, WorkedOut) // the story above at today's prices
+NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
+NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
 NOT_SAVED(PlantSim::FLamp, FromTables) // the last one a pot heard about is in FPlantSave, with its height
