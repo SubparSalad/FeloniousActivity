@@ -73,11 +73,11 @@ Events are named with **Gameplay Tags**, dotted names like `Time.Morning`. The s
 
 ### Part 4: Wire in the data tables
 
-Every tunable number lives in a CSV file in `Data/`. Unreal reads each one as a **data table**. A table needs a **row struct**: C++ that names each column. The plugin brings the row structs for the plant, the game rules and the economy. The gear table's struct is written out in [`Data/row-structs.md`](../../../Data/row-structs.md), waiting to be pasted in.
+Every tunable number lives in a CSV file in `Data/`. Unreal reads each one as a **data table**. A table needs a **row struct**: C++ that names each column. The plugin brings the row structs for every table version one imports: the plant, the game rules, the economy and the gear among them. [`Data/row-structs.md`](../../../Data/row-structs.md) says where each one lives.
 
 1. Ask Claude:
 
-   > Part 4: paste the EquipmentRow struct from Data/row-structs.md into Source/FeloniousActivity, build, and tell me when to import the tables in the table in week 1 of the build-weeks guide.
+   > Part 4: the plugin has the row structs (the gear's is Growing/EquipmentRow.h), so nothing needs pasting. Build, and tell me when to import the tables in the table in week 1 of the build-weeks guide.
 
 2. **Import each table** in the list below, the same way as the story tags: Content Drawer → `FeloniousActivity/Data` → **Import** → pick the CSV → **Import As: DataTable** → pick the row type → **Apply**. Keep the names Unreal suggests (the CSV's name). The row type may show with spaces (**Plant Strain Row**) or without (`PlantStrainRow`); either is the same thing.
 

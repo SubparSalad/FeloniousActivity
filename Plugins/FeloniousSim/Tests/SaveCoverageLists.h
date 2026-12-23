@@ -43,6 +43,7 @@
 #include "Hallway/HallwayModel.h"
 #include "Heat/HeatModel.h"
 #include "Laundering/LaunderingModel.h"
+#include "Naming/ProductName.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
@@ -90,7 +91,7 @@ SAVE_FIELDS(SaveSim::FClockSave, GameMinutes)
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
 	LampHeightAboveSoilCm, bLampOn)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
-	Legginess, GrowthHours, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
+	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
 	FlowerCareSum, FlowerStressSum, FlowerLightSum)
 SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
 	PollinatedAtProgress, Father, bFatherSexReversed)
@@ -247,7 +248,7 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
-NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, WaterLevel, ClearShare, CloudyShare,
+NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, WaterLevel, ClearShare, CloudyShare,
 	AmberShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
 NOT_SAVED(PlantSim::FProblemRule, FromTables)
@@ -307,6 +308,11 @@ NOT_SAVED(LaunderingSim::FCoverMeter, WorkedOut, Explained, Visible, Gap, GapSha
 NOT_SAVED(LaunderingSim::FFrontLimit, WorkedOut, Capacity, SupplySupport, TrafficSupport, Believable, ReportedSoFar, Room)
 NOT_SAVED(LaunderingSim::FEvent, HandedOver, Type, Minute, Front, Amount)
 NOT_SAVED(LaunderingSim::FSignal, HandedOver, Signal, Minute, Size, AmountCents, Link, LinkId)
+
+// Naming a product: the list comes from DT_RefusedNames, and a check's answer is used once. The name that was accepted is saved with the product
+NOT_SAVED(NameSim::FRefused, FromTables)
+NOT_SAVED(NameSim::FRefusedList, FromTables)
+NOT_SAVED(NameSim::FChecked, WorkedOut, Verdict, Name, RefusedBy)
 
 // The hallway: everyone's day comes from the run's seed and the clock, and both are saved (sections 1 and 2), so it plans the same way again
 NOT_SAVED(HallwaySim::FPerson, FromTables)
