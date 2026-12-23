@@ -110,6 +110,7 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | [Radio tables](../Data/Radio/README.md) | What can the two news stations say, and what sets each item off? |
 | [Phone tables](../Data/Phone/README.md) | How does each contact write, and what sends each message? |
 | [First-week balance](balance/week-one.md) | What does changing each main number do to version one's first week? |
+| [The grower's cut sweep](balance/grower-cut.md) | Does better bud earn clearly more over two weeks, while a careless first week still pays the rent? |
 | [The long game](balance/long-game.md) | Where does the economy break over eleven months of simulated play? |
 
 ## Testing and playtests

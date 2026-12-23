@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# Plays the grower's cut (the preset GrowersCut) for two weeks with each kind of simulated player, and
+# shows how the design's two targets for "the price follows the bud" stand: the careful player takes
+# clearly more money than the shortcut player, and a careless first week still pays the rent.
+#
+# It changes numbers only on scratch copies of Data/, never the real tables, and plays every week with
+# the week playthrough test's own code. Writes docs/balance/grower-cut.md. Takes a few minutes.
+# Needs a C++ compiler and Python 3 (on CachyOS: sudo pacman -S --needed base-devel python).
+#
+# Usage:
+#   bash Tools/cut-sweep.sh                       the report, into docs/balance/grower-cut.md
+#   bash Tools/cut-sweep.sh --try Loud=68 --try GradeLoudMin=66
+#                                                 try numbers: prints the report, writes nothing.
+#                                                 A grade's name sets the score where its price is paid
+#                                                 (AtScore); anything else is a column of the GrowersCut
+#                                                 plant rules
+#   bash Tools/cut-sweep.sh --weeks 20            fewer runs for each player (default 100): prints, writes nothing
+#   bash Tools/cut-sweep.sh --quick               checks that it all runs, writes nothing
+
+set -euo pipefail
+
+REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
+SIM="$REPO_ROOT/Plugins/FeloniousSim"
+
+WEEKS=100
+WRITE=1
+QUICK=0
+TRIES=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --try)
+      [[ $# -ge 2 && "$2" == *=* ]] || { echo "--try needs a NAME=VALUE" >&2; exit 2; }
+      TRIES+=("$2")
+      WRITE=0
+      shift 2
+      ;;
+    --weeks)
+      [[ $# -ge 2 && "$2" =~ ^[1-9][0-9]*$ ]] || { echo "--weeks needs a number, 1 or more" >&2; exit 2; }
+      WEEKS="$2"
+      WRITE=0
+      shift 2
+      ;;
+    --quick)
+      QUICK=1
+      WEEKS=3
+      WRITE=0
+      shift
+      ;;
+    *)
+      echo "Unknown option $1. The options are --try NAME=VALUE, --weeks N and --quick." >&2
+      exit 2
+      ;;
+  esac
+done
+
+CXX="${CXX:-}"
+if [[ -z "$CXX" ]]; then
+  for candidate in c++ g++ clang++; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      CXX="$candidate"
+      break
+    fi
+  done
+fi
+if [[ -z "$CXX" ]]; then
+  echo "No C++ compiler found. On CachyOS: sudo pacman -S --needed base-devel" >&2
+  exit 1
+fi
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Python 3 not found. On CachyOS: sudo pacman -S --needed python" >&2
+  exit 1
+fi
+
+BUILD_DIR="$(mktemp -d)"
+trap 'rm -rf "$BUILD_DIR"' EXIT
+
+# The two scenarios, each with its own copy of Data/ in the build's folder. "All eight on" is the
+# slice's plant rules with the buds cut wet, food running low and the Demo row's night rules.
+python3 -I - "$REPO_ROOT/Data" "$BUILD_DIR/ships" "$BUILD_DIR/all-on" ${TRIES[@]+"${TRIES[@]}"} <<'PYTHON'
+import csv
+import shutil
+import sys
+
+data, ships, all_on, *tries = sys.argv[1:]
+
+
+def read(folder, table):
+    with open(f"{folder}/Data/{table}", newline="", encoding="utf-8") as handle:
+        return list(csv.reader(handle))
+
+
+def value(folder, table, row, column):
+    head, *rows = read(folder, table)
+    for cells in rows:
+        if cells[0] == row and column in head:
+            return cells[head.index(column)]
+    sys.exit(f"cut-sweep: {table} has no row {row} with a column {column}")
+
+
+def change(folder, table, row, column, new):
+    value(folder, table, row, column)  # stops here if there's no such cell
+    head, *rows = read(folder, table)
+    for cells in rows:
+        if cells[0] == row:
+            cells[head.index(column)] = new
+    with open(f"{folder}/Data/{table}", "w", newline="", encoding="utf-8") as handle:
+        csv.writer(handle, lineterminator="\n").writerows([head] + rows)
+
+
+PLANT = "Growing/DT_PlantRules.csv"
+GRADES = "Economy/DT_GradePrices.csv"
+
+for folder in (ships, all_on):
+    shutil.copytree(data, f"{folder}/Data")
+rules = value(ships, "Core/DT_GameRules.csv", "GrowersCut", "PlantRules")
+change(all_on, PLANT, rules, "WetMoisture", "0.75")
+change(all_on, PLANT, rules, "FeedUseMultiplier", "1.8")
+for column in ("BrokenNightsToMaleFlowers", "UnstableStrainNightShare", "GoodNightFade", "MaleFlowersOpenGameDays"):
+    change(all_on, PLANT, rules, column, value(all_on, PLANT, "Demo", column))
+
+grades = [cells[0] for cells in read(ships, GRADES)[1:]]
+for attempt in tries:
+    name, new = attempt.split("=", 1)
+    for folder in (ships, all_on):
+        if name in grades:
+            change(folder, GRADES, name, "AtScore", new)
+        else:
+            change(folder, PLANT, rules, name, new)
+PYTHON
+
+# Built as Tools/test-sim.sh builds the tests: the models as Unreal builds them, the sweep like a test
+# file. Tools/sim-files.sh finds the models, so this script holds no list of them.
+MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti)
+TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
+INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
+
+# shellcheck source=sim-files.sh
+source "$REPO_ROOT/Tools/sim-files.sh"
+mapfile -t MODELS < <(sim_models "$REPO_ROOT")
+
+echo "Building the cut sweep with $("$CXX" --version | head -n 1)..." >&2
+OBJECTS=()
+for Model in "${MODELS[@]}"; do
+  mkdir -p "$BUILD_DIR/$(dirname "$Model")"
+  OBJECTS+=("$BUILD_DIR/$Model.o")
+done
+# One compiler for each processor core, with the sweep beside them, as Tools/balance-sweep.sh does it.
+printf '%s\n' "${MODELS[@]}" \
+  | xargs -P "$(nproc)" -I{} "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/{}.cpp" -o "$BUILD_DIR/{}.o" \
+  | "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$REPO_ROOT/Tools/balance/CutSweep.cpp" -o "$BUILD_DIR/CutSweep.o"
+"$CXX" "${OBJECTS[@]}" "$BUILD_DIR/CutSweep.o" -o "$BUILD_DIR/cut-sweep"
+
+echo "Playing two scenarios, $WEEKS runs for each player..." >&2
+SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/cut-sweep" "$WEEKS" "$BUILD_DIR/ships" "$BUILD_DIR/all-on" > "$BUILD_DIR/report.md"
+if [[ $WRITE -eq 1 ]]; then
+  cp "$BUILD_DIR/report.md" "$REPO_ROOT/docs/balance/grower-cut.md"
+  echo "Wrote docs/balance/grower-cut.md" >&2
+elif [[ $QUICK -eq 1 ]]; then
+  echo "It all runs. Nothing was written." >&2
+else
+  cat "$BUILD_DIR/report.md"
+fi
