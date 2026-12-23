@@ -33,6 +33,7 @@ to gather them: docs/changes/README.md. Only the Python standard library is used
 
 import argparse
 import datetime
+import os
 import re
 import subprocess
 import sys
@@ -54,6 +55,8 @@ CREDIT = ("*Felonious Activity is made by one developer, who designs, directs an
 KINDS = {"added": ("Added", "New"), "changed": ("Changed", "Changes"), "fixed": ("Fixed", "Fixes")}
 NAME = re.compile(rf"({'|'.join(KINDS)})-[a-z0-9]+(-[a-z0-9]+)*\.md")
 FOR_VISITORS = re.compile(r"(Players|Coming):\s*(.*)", re.S)
+GLUED = re.compile(r"\s*(Players|Coming):")
+NOT_IN_A_NAME = re.compile(r"[|\[\]\r\n]")     # each would break the row in the list of patch notes
 LINK = re.compile(r"\]\(<?([^)\s>]+)")
 ELSEWHERE = re.compile(r"[a-z][a-z0-9+.-]*:|#", re.I)
 HOME = "https://github.com/SubparSalad/FeloniousActivity"
@@ -66,13 +69,23 @@ TABLE_TOP = re.compile(r"^\| When \|.*\n\|[ -|]*\|\n", re.M)
 class Change:
     """One file: its line in the changelog, and what the patch notes say about it."""
 
-    def __init__(self, name, text):
+    def __init__(self, name, text, unreadable=None):
         self.name, self.kind, self.entry, self.players, self.coming = name, name.split("-")[0], "", "", ""
         self.problems = []
+        if unreadable:      # nothing in it can be checked, so that is the one thing to say
+            self.problems.append(unreadable)
+            return
         if not NAME.fullmatch(name):
             self.problems.append("a change's name starts with added-, changed- or fixed-, then a few words in small letters "
                                  "with dashes between them, such as added-cash-machine.md.")
-        paragraphs = [" ".join(part.split()) for part in re.split(r"\n\s*\n", text.strip())]
+        parts = re.split(r"\n\s*\n", text.strip())
+        for part in parts:
+            for line in part.splitlines()[1:]:
+                glued = GLUED.match(line)
+                if glued:
+                    self.problems.append(f"the line that starts with {glued[1]}: needs an empty line above it. Without one it is "
+                                         "read as the end of the paragraph before it, and never reaches the patch notes.")
+        paragraphs = [" ".join(part.split()) for part in parts]
         self.entry, rest = paragraphs[0], paragraphs[1:]
         if not self.entry or FOR_VISITORS.match(self.entry):
             self.problems.append("the first paragraph has to say what changed, for the changelog. The line for the patch notes "
@@ -109,15 +122,50 @@ def read(name):
     return (ROOT / name).read_text(encoding="utf-8")
 
 
+def cant_read(path, error):
+    """Why a file couldn't be read, in plain words."""
+    if isinstance(error, UnicodeDecodeError):
+        return "it isn't saved as UTF-8, so its letters can't be read. Save it again as UTF-8 (in VS Code: click the encoding at the bottom right)."
+    if isinstance(error, FileNotFoundError):
+        return f"it is missing. Bring it back with: git checkout -- {path}"
+    return f"it can't be read: {error.strerror or error}."
+
+
+def page(name, problems):
+    """The page's text. None, and a line in problems, if it can't be read."""
+    try:
+        return read(name)
+    except (OSError, UnicodeDecodeError) as error:
+        problems.append(f"{name}: {cant_read(name, error)}")
+        return None
+
+
 def write(name, text):
-    (ROOT / name).write_text(text, encoding="utf-8")
+    """Writes the page whole or not at all: beside it first, then in its place. Stopped halfway, the old page is still there."""
+    path = ROOT / name
+    beside = path.with_name(f".{path.name}.writing~")
+    try:
+        beside.write_text(text, encoding="utf-8")
+        os.replace(beside, path)
+    finally:
+        beside.unlink(missing_ok=True)
 
 
 def waiting():
-    """Every change that hasn't been gathered yet, by name."""
-    folder = ROOT / CHANGES
-    return [Change(path.name, path.read_text(encoding="utf-8")) for path in sorted(folder.glob("*"))
-            if path.name != "README.md" and not path.name.startswith(".")]
+    """Every change that hasn't been gathered yet, by name. One that can't be read comes back with that as its problem."""
+    changes = []
+    for path in sorted((ROOT / CHANGES).glob("*")):
+        if path.name == "README.md" or path.name.startswith("."):
+            continue
+        if path.is_dir():
+            changes.append(Change(path.name, "", "it is a folder, and every change is a file of its own. Move it out of "
+                                                 f"{CHANGES}/, or move the files in it up."))
+            continue
+        try:
+            changes.append(Change(path.name, path.read_text(encoding="utf-8-sig")))     # a byte order mark isn't part of the sentence
+        except (OSError, UnicodeDecodeError) as error:
+            changes.append(Change(path.name, "", cant_read(f"{CHANGES}/{path.name}", error)))
+    return changes
 
 
 def from_the_top(text):
@@ -170,7 +218,10 @@ def lines_under_headings(text):
 def on_main():
     """CHANGELOG.md as it was where this branch left main, or None if this copy can't tell."""
     def git(*arguments):
-        done = subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, encoding="utf-8")
+        try:
+            done = subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, encoding="utf-8")
+        except OSError:     # no Git on this PC
+            return None
         return done.stdout if done.returncode == 0 else None
     base = git("merge-base", "HEAD", "origin/main")
     return git("show", f"{base.strip()}:{CHANGELOG}") if base else None
@@ -185,19 +236,24 @@ def written_by_hand(before, now):
 
 
 def find_problems(changes):
+    """What's wrong, and whether CHANGELOG.md could be compared with main's (a copy without main can't tell)."""
     problems = [f"{CHANGES}/{change.name}: {problem}" for change in changes for problem in change.problems]
-    text = read(CHANGELOG)
-    if f"\n{WAITING}\n" not in text:
-        problems.append(f"{CHANGELOG}: it needs a heading \"{WAITING}\". New versions go under it.")
-    before = on_main()
-    if before is not None:
-        problems += written_by_hand(before, text)
-    if not TABLE_TOP.search(read(INDEX)):
+    text, compared = page(CHANGELOG, problems), False
+    if text is not None:
+        if f"\n{WAITING}\n" not in text:
+            problems.append(f"{CHANGELOG}: it needs a heading \"{WAITING}\". New versions go under it.")
+        before = on_main()
+        compared = before is not None
+        if compared:
+            problems += written_by_hand(before, text)
+    index = page(INDEX, problems)
+    if index is not None and not TABLE_TOP.search(index):
         problems.append(f"{INDEX}: its table of patch notes has to start with a row \"| When | ...\". New rows go under it.")
     for path in sorted((ROOT / NOTES).glob("*.md")):
         if path.name != "README.md":
-            problems += [f"{NOTES}/{path.name}: {problem}" for problem in wrong_links(path.read_text(encoding="utf-8"))]
-    return problems
+            notes = page(f"{NOTES}/{path.name}", problems)
+            problems += [f"{NOTES}/{path.name}: {problem}" for problem in wrong_links(notes or "")]
+    return problems, compared
 
 
 # ------------------------------------------------------------------ Gathering
@@ -206,23 +262,34 @@ def gather(name, build, day, changes):
     """Moves the changes into the changelog, drafts the patch notes and takes the files away. Returns the notes' path."""
     label = build or day.isoformat()
     notes = f"{NOTES}/{label}.md"
+    title = f"{build}, {day.isoformat()}: {name}" if build else f"{day.isoformat()}: {name}"
+    undo = f"git checkout -- {CHANGELOG} {NOTES} {CHANGES}"
     if not changes:
         raise SystemExit(f"  ✗ Nothing to gather: {CHANGES}/ has no changes in it.")
     if (ROOT / notes).exists():
-        raise SystemExit(f"  ✗ {notes} is already there. Notes for one day or one build are gathered once.")
+        raise SystemExit(f"  ✗ {notes} is already there. Notes for one day or one build are gathered once. If an earlier gather "
+                         f"stopped halfway, undo what it wrote first (delete {notes}, then: {undo}) and gather again.")
     if not build and not any(change.players or change.coming for change in changes):
         raise SystemExit("  ✗ None of these changes has a line for the patch notes (Players: or Coming:), so there would be "
                          "nothing in them. Leave them until one has.")
 
     text = read(CHANGELOG)
+    if f"\n## {title}\n" in text:
+        raise SystemExit(f"  ✗ {CHANGELOG} already has \"## {title}\", so gathering again would write these changes twice. An earlier "
+                         f"gather stopped halfway: undo what it wrote ({undo}) and gather again.")
     start = text.index(f"\n{WAITING}\n") + 1
     place = text.find("\n## ", start) + 1 or len(text)
-    title = f"{build}, {day.isoformat()}: {name}" if build else f"{day.isoformat()}: {name}"
-    write(CHANGELOG, text[:place] + changelog_section(title, changes) + text[place:])
-
-    write(notes, draft_notes(f"Felonious Activity {build}: {name}" if build else name, day, build, changes))
-    row = f"| {long_date(day)} | [{name}]({label}.md) | {build or 'No build'} |\n"
-    write(INDEX, TABLE_TOP.sub(lambda top: top[0] + row, read(INDEX), count=1))
+    # Every page is put together before the first is written, so a name that can't be written stops here with nothing
+    # changed. The notes go first: a gather stopped at any moment after that leaves them behind, and the next one refuses
+    # above instead of writing the section a second time. The changes are taken away last.
+    pages = {notes: draft_notes(f"Felonious Activity {build}: {name}" if build else name, day, build, changes),
+             INDEX: TABLE_TOP.sub(lambda top: top[0] + f"| {long_date(day)} | [{name}]({label}.md) | {build or 'No build'} |\n",
+                                  read(INDEX), count=1),
+             CHANGELOG: text[:place] + changelog_section(title, changes) + text[place:]}
+    for written in pages.values():
+        written.encode("utf-8")
+    for path, written in pages.items():
+        write(path, written)
     for change in changes:
         (ROOT / CHANGES / change.name).unlink()
     return notes
@@ -269,20 +336,33 @@ def main():
         parser.error(f"a build is three numbers, such as 0.1.0, and not \"{options.build}\"")
     if options.build and not options.gather:
         parser.error("--build goes with --gather \"Short name\"")
+    if options.gather is not None:
+        try:
+            options.gather.encode("utf-8")
+        except UnicodeEncodeError:
+            parser.error("the name has a letter that can't be saved as UTF-8. Type it again, or leave the accent out")
+        if not options.gather.strip() or NOT_IN_A_NAME.search(options.gather):
+            parser.error("the short name is a few plain words on one line, without | or [ ]: it becomes a row in the table of "
+                         "patch notes, and a link's words")
+        options.gather = " ".join(options.gather.split())
 
     if options.link:
         print(release_link(options.link))
         return 0
 
     changes = waiting()
-    problems = find_problems(changes)
+    problems, compared = find_problems(changes)
     if problems:
         for problem in problems:
             print(f"  ✗ {problem}")
         print(f"\nFound {len(problems)} problem(s) in the changes.")
         return 1
     if options.check:
-        print(f"  ✓ Changes: {len(changes)} waiting in {CHANGES}/, and nothing was added to {CHANGELOG} by hand.")
+        if compared:
+            print(f"  ✓ Changes: {len(changes)} waiting in {CHANGES}/, and nothing was added to {CHANGELOG} by hand.")
+        else:
+            print(f"  ✓ Changes: {len(changes)} waiting in {CHANGES}/. This copy couldn't compare {CHANGELOG} with origin/main (no such "
+                  "branch here, a shallow copy or no Git), so whether a line was added to it by hand was not checked.")
     elif options.gather:
         notes = gather(options.gather, options.build, options.date, changes)
         print(f"  ✓ Gathered {len(changes)} change(s) into {CHANGELOG}, and drafted {notes}.")

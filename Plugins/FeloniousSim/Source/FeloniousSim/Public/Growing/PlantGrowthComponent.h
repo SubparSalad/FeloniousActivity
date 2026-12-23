@@ -12,6 +12,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Engine/DataTable.h"
+#include "Growing/EquipmentRow.h"
 #include "Growing/PlantDataRows.h"
 #include "Growing/PlantModel.h"
 #include "PlantGrowthComponent.generated.h"
@@ -92,6 +93,18 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void SetLamp(const FGrowLampLight& InLamp, float InLampHeightAboveSoilCm, bool bInLampOn);
+
+	/**
+	 * The notch the lamp above this pot hangs on when the level starts: the one it was left on in the save,
+	 * or the lamp row's Hang Start Cm in a new run. 0 is the lowest notch. The lamp asks this on Begin Play
+	 * and hangs itself there before it calls Set Lamp, because what Set Lamp says wins over the save. It can
+	 * ask before this pot has started. Ask on the server: a player's PC has no save, and gets the starting notch.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Plant")
+	int32 GetLampStartNotch(const FEquipmentRow& LampRow) const;
+
+	/** For the debug room's "fa.Look": how high the lamp this pot was last told about hangs. Only the server knows. */
+	FString DebugDescribeLamp() const;
 
 	/**
 	 * Cuts the plant and puts the buds into a batch (on a drying line, jar or tray), leaving the pot empty.

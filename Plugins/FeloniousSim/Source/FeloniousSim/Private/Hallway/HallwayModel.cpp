@@ -379,12 +379,31 @@ namespace HallwaySim
 		{
 			return EWait::Stairs;
 		}
-		const FPerson& Person = Setup.People[static_cast<size_t>(Callers[static_cast<size_t>(Caller)].Person)];
+		const int Who = Callers[static_cast<size_t>(Caller)].Person;
+		const FPerson& Person = Setup.People[static_cast<size_t>(Who)];
 		const bool bPoliceHere = std::any_of(Callers.begin(), Callers.end(), [&Setup, Now](const FCaller& Other)
 		{
 			return IsHere(Other, Now) && IsPerson(Setup, Other.Person) && Setup.People[static_cast<size_t>(Other.Person)].bPolice;
 		});
-		return bPoliceHere && Person.IfBusy == EWait::Behind ? EWait::Stairs : Person.IfBusy;
+		if (!bPoliceHere || Person.IfBusy != EWait::Behind)
+		{
+			return Person.IfBusy;
+		}
+		// Everyone makes room for a deputy, except someone with a sign of their own for him
+		// that isn't waiting on the stairs: Mitch nods, and has to be seen doing it.
+		bool bOwnSign = false;
+		for (const FReaction& Reaction : Setup.Reactions)
+		{
+			if (Reaction.Person == Who && Reaction.Trigger == ETrigger::Police)
+			{
+				if (Reaction.bWaitsOnStairs)
+				{
+					return EWait::Stairs;
+				}
+				bOwnSign = true;
+			}
+		}
+		return bOwnSign ? Person.IfBusy : EWait::Stairs;
 	}
 
 	int React(const FSetup& Setup, int Person, EPlace Where, const FScene& Scene, const std::vector<int>& Done)

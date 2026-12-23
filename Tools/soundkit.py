@@ -13,10 +13,11 @@ what lets a loop repeat without a seam.
 
 from __future__ import annotations
 
-import csv
 import sys
 import wave
 from pathlib import Path
+
+import assetlog
 
 try:
     import numpy as np
@@ -30,7 +31,6 @@ PEAK_CEILING_DB = -1.0      # no sample (or inter-sample peak) above this
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "SourceArt"
-LOG = OUT / "asset-log.csv"
 
 
 # ---------------------------------------------------------------------------
@@ -509,31 +509,17 @@ def write_wav(path: Path, x: np.ndarray) -> None:
         f.writeframes(pcm.tobytes())
 
 
-LOG_FIELDS = ["File", "Kind", "Tool", "Model", "Prompt", "Settings", "Date", "Plan", "GenerationId", "Status", "Notes"]
-
-
 def update_asset_log(rows: list[dict], tool_name: str) -> None:
     """Replace one script's rows in the asset log and keep everyone else's."""
-    existing = []
-    if LOG.exists():
-        with LOG.open(newline="", encoding="utf-8") as f:
-            existing = [r for r in csv.DictReader(f) if r.get("Tool") != tool_name]
-    merged = sorted(existing + rows, key=lambda r: r["File"])
-    LOG.parent.mkdir(parents=True, exist_ok=True)
-    with LOG.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=LOG_FIELDS, lineterminator="\n")
-        writer.writeheader()
-        for row in merged:
-            writer.writerow({k: row.get(k, "") for k in LOG_FIELDS})
+    existing = [r for r in assetlog.read_rows() if r.get("Tool") != tool_name]
+    assetlog.write_rows(existing + rows)
 
 
 def keep_other_rows(rows: dict[str, dict], tool_name: str) -> None:
     """When only some of a script's files are made again, carry over its log rows for the rest."""
-    if LOG.exists():
-        with LOG.open(newline="", encoding="utf-8") as f:
-            for old in csv.DictReader(f):
-                if old.get("Tool") == tool_name:
-                    rows.setdefault(old["File"], old)
+    for old in assetlog.read_rows():
+        if old.get("Tool") == tool_name:
+            rows.setdefault(old["File"], old)
 
 
 def make_background(item: dict) -> tuple[str, dict]:
@@ -572,6 +558,7 @@ def make_backgrounds(items: list[dict], tool_name: str, only: str | None) -> Non
     chosen = [i for i in items if not only or only.lower() in i["path"].lower()]
     if not chosen:
         sys.exit(f"Nothing in this script's list has '{only}' in its name.")
+    assetlog.read_rows()    # stops here, before a sound is written, if the log can't be read
     rows = {}
     for item in chosen:
         line, row = make_background(item)
@@ -612,6 +599,7 @@ def make_effects(items: list[dict], tool_name: str, recipe: str, date: str, only
     chosen = [i for i in items if not only or only.lower() in i["path"].lower()]
     if not chosen:
         sys.exit(f"Nothing in this script's list has '{only}' in its name.")
+    assetlog.read_rows()    # stops here, before a sound is written, if the log can't be read
     print(f"{'File':52} {'Length':>7} {'Loudest':>11} {'Peak':>8}")
     rows = {}
     for item in chosen:

@@ -13,9 +13,10 @@
 #   bash Tools/replay-session.sh --walk F1.log          step through this session in the browser. The page is saved
 #                                                       beside the log, as F1.walk.html
 #   bash Tools/replay-session.sh --example casual       see what a report looks like, from a simulated player's log
-#                                                       (careful, casual, careless, impatient or pushy)
+#                                                       (careful, casual, careless, impatient or pushy). Its log
+#                                                       is kept in Saved/Playtest/examples
 #   bash Tools/replay-session.sh --walk --example casual
-#                                                       see what the page looks like. It goes in Saved/Playtest
+#                                                       see what the page looks like. It goes beside the example's log
 #   bash Tools/replay-session.sh --tables a1b2c3d F1.log
 #                                                       play it with the data tables of an older commit
 
@@ -97,20 +98,21 @@ TEST_FLAGS=(-std=c++20 -O1 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the replay..." >&2
-OBJECTS=()
-PIDS=()
-for Model in Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+MODELS=(Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog; do
-  "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &
-  PIDS+=($!)
-  OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog)
+OBJECTS=()
+for Model in "${MODELS[@]}"; do
+  mkdir -p "$BUILD_DIR/$(dirname "$Model")"
+  OBJECTS+=("$BUILD_DIR/$Model.o")
 done
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$REPO_ROOT/Tools/playtest/ReplaySession.cpp" -o "$BUILD_DIR/ReplaySession.o" &
-PIDS+=($!)
-for Pid in "${PIDS[@]}"; do
-  wait "$Pid"
-done
+# The models are built one for each processor core at a time, as Tools/test-sim.sh builds them, with
+# the replay beside them: the last pipe carries nothing, it is there to run both at once.
+# Nothing is started with "&". A program started that way ignores Ctrl-C, and the compilers used to
+# run on after the script had been stopped.
+printf '%s\n' "${MODELS[@]}" \
+  | xargs -P "$(nproc)" -I{} "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/{}.cpp" -o "$BUILD_DIR/{}.o" \
+  | "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$REPO_ROOT/Tools/playtest/ReplaySession.cpp" -o "$BUILD_DIR/ReplaySession.o"
 "$CXX" "${OBJECTS[@]}" "$BUILD_DIR/ReplaySession.o" -o "$BUILD_DIR/replay-session"
 
 # page_parts <a scratch folder of tables>: what --walk needs there besides the tables.
@@ -140,8 +142,12 @@ fi
 
 export SIM_REPO_ROOT="$DATA_ROOT"
 if [[ -n "$EXAMPLE" ]]; then
-  "$BUILD_DIR/replay-session" --example "$EXAMPLE" "$BUILD_DIR/example.log"
-  LOGS=("$BUILD_DIR/example.log" "${LOGS[@]}")
+  # The example's log is kept, so that the file the report names is still there afterwards. It gets a
+  # folder of its own, away from the logs of real sessions.
+  mkdir -p "$REPO_ROOT/Saved/Playtest/examples" # Git ignores Saved
+  EXAMPLE_LOG="$REPO_ROOT/Saved/Playtest/examples/$EXAMPLE.log"
+  "$BUILD_DIR/replay-session" --example "$EXAMPLE" "$EXAMPLE_LOG"
+  LOGS=("$EXAMPLE_LOG" "${LOGS[@]}")
 fi
 echo >&2
 
@@ -210,10 +216,11 @@ for Index in "${!LOGS[@]}"; do
   if [[ -z "${Name%.*}" || " ${PAGES[*]} " == *" $Page "* ]]; then
     Page="$Folder/$Name.walk.html" # F1.log and F1.txt each keep a page of their own
   fi
-  if [[ "$Log" == "$BUILD_DIR/example.log" ]]; then
-    mkdir -p "$REPO_ROOT/Saved/Playtest" # Git ignores Saved
-    Page="$REPO_ROOT/Saved/Playtest/example-$EXAMPLE.walk.html"
-  fi
+  Count=2
+  while [[ " ${PAGES[*]} " == *" $Page "* ]]; do
+    Page="$Folder/$Name-$Count.walk.html" # and so do F1.log and F1, or one log given twice
+    Count=$((Count + 1))
+  done
   Status=0
   SIM_REPO_ROOT="${ROOTS[${NUMBERS[$Index]}]}" "$BUILD_DIR/replay-session" --walk "$Page" "$Log" || Status=$?
   if [[ $Status -gt 1 ]]; then

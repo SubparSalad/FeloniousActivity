@@ -253,7 +253,8 @@ NOT_SAVED(DaySim::FHours, FromTables)
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
-NOT_SAVED(PlantSim::FLamp, FromTables) // its numbers are in FPlantSave until the lamp saves itself
+NOT_SAVED(PlantSim::FLamp, FromTables) // the last one a pot heard about is in FPlantSave, with its height
+NOT_SAVED(PlantSim::FLampChain, FromTables)
 NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
@@ -343,7 +344,7 @@ NOT_SAVED(HeatSim::FRules, FromTables)
 NOT_SAVED(HeatSim::FResponseRules, FromTables)
 NOT_SAVED(HeatSim::FData, FromTables)
 NOT_SAVED(HeatSim::FHourConditions, HandedOver, SmellInHallway, LightLeak, NoiseDb, bFoilInWindow)
-NOT_SAVED(HeatSim::FHourReport, HandedOver, Heat, Level, PreviousLevel, bNewDay, Response, ResponseLevel, bInspectionNow)
+NOT_SAVED(HeatSim::FHourReport, HandedOver, Heat, Level, PreviousLevel, bNewDay, Response, ResponseLevel, bInspectionNow, bDayEnded, Yesterday)
 NOT_SAVED(HeatSim::FBreakdown, WorkedOut, Total, ByEvent, ByWitness)
 NOT_SAVED(CaseSim::FRules, FromTables)
 NOT_SAVED(CaseSim::FEvidenceRow, FromTables)

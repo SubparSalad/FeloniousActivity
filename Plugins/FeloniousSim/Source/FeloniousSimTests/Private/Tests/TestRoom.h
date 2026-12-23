@@ -1,5 +1,6 @@
 // What the tests in this folder share: the project's own data tables, read straight
-// from their CSV files, and an empty room with one pot and one tray in it.
+// from their CSV files, and an empty room with one pot and one tray in it. The money side
+// comes in when a test asks for it.
 //
 // The room is a small world of its own that Unreal makes for the test and throws away
 // afterwards. No level is opened, and nothing in Content/ is needed.
@@ -13,8 +14,10 @@
 
 class AActor;
 class FAutomationTestBase;
+class UEconomyComponent;
 class UPlantGrowthComponent;
 class UProductBatchComponent;
+struct FEquipmentRow;
 
 namespace SimTests
 {
@@ -33,6 +36,20 @@ namespace SimTests
 		bool Read(FAutomationTestBase& Test);
 	};
 
+	// The tables the money side needs.
+	struct FMoneyTables
+	{
+		TStrongObjectPtr<UDataTable> GameRules;    // DT_GameRules
+		TStrongObjectPtr<UDataTable> Customers;    // DT_Customers
+		TStrongObjectPtr<UDataTable> PackageSizes; // DT_PackageSizes
+		TStrongObjectPtr<UDataTable> GradePrices;  // DT_GradePrices
+		TStrongObjectPtr<UDataTable> Bills;        // DT_Bills
+		TStrongObjectPtr<UDataTable> TrustRules;   // DT_TrustRules
+		TStrongObjectPtr<UDataTable> TrustEvents;  // DT_TrustEvents
+
+		bool Read(FAutomationTestBase& Test);
+	};
+
 	// A room with a pot and a tray, on the server as in a solo game.
 	class FRoom
 	{
@@ -47,8 +64,22 @@ namespace SimTests
 		// start in no fixed order.
 		UPlantGrowthComponent* AddPot(FAutomationTestBase& Test, const FPlantTables& Tables, const TCHAR* StrainRow, bool bSave, bool bLampFirst = false);
 
-		// Hangs a lamp like the starter one above a pot and switches it on.
+		// Another tray, or null (and a failed test) if it couldn't start.
+		UProductBatchComponent* AddTray(FAutomationTestBase& Test, const FPlantTables& Tables, bool bSave);
+
+		// The money side: the jar, the regulars and their orders, on day 1 of version one. Always the
+		// same week of texts. Null (and a failed test) if it couldn't start.
+		UEconomyComponent* AddMoney(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave);
+
+		// Hangs a lamp like the starter one above a pot and switches it on, as BP_GrowLamp does on
+		// Begin Play: it asks the pot which notch to start on, then tells it where it hangs.
 		static void HangLamp(UPlantGrowthComponent& Plant);
+
+		// Moves that lamp to a notch, 0 being the lowest, as a player does with the mouse wheel.
+		static void MoveLamp(UPlantGrowthComponent& Plant, int32 Notch);
+
+		// The starter lamp, with the numbers of Lamp_GC75 in DT_Equipment. Day 1 is notch 11.
+		static FEquipmentRow StarterLamp();
 
 		// Looks after a pot for some in-game hours as a careful player would: pours when it feels light.
 		static void LookAfter(UPlantGrowthComponent& Plant, int32 Hours);

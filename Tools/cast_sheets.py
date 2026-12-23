@@ -488,6 +488,7 @@ def main() -> int:
     if not problems:
         for path, words in made(cast).items():
             if what == "build":
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(words, encoding="utf-8")
             elif not path.exists() or path.read_text(encoding="utf-8") != words:
                 problems.append(f"{path.relative_to(ROOT).as_posix()} isn't up to date. Run: python3 Tools/cast_sheets.py build")

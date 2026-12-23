@@ -29,7 +29,6 @@ each is for: docs/ui/icons.md.
 
 from __future__ import annotations
 
-import csv
 import math
 import struct
 import sys
@@ -37,6 +36,8 @@ import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+import assetlog
 
 try:
     import numpy as np
@@ -48,11 +49,8 @@ RECIPE_DATE = "2026-12-22"
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "SourceArt" / "UI" / "Icons"
-LOG = ROOT / "SourceArt" / "asset-log.csv"
 SHEET = ROOT / "docs" / "ui" / "icons.svg"
 TOOL_NAME = "Tools/make-icons.py"
-LOG_FIELDS = ["File", "Kind", "Tool", "Model", "Prompt", "Settings", "Date", "Plan",
-              "GenerationId", "Status", "Notes"]
 
 GRID = 128           # Every shape below is placed on a 128 x 128 grid, y pointing down.
 DECK = 0.74          # A Steam Deck shows the 1920 x 1080 design at about 74%.
@@ -500,7 +498,8 @@ def contact_sheet() -> str:
 
 # ---------------------------------------------------------------------------
 
-def update_asset_log() -> None:
+def update_asset_log(others: list[dict]) -> None:
+    """Replaces this script's rows in the asset log. others are everyone else's rows, read before anything was written."""
     rows = [{
         "File": f"SourceArt/UI/Icons/{icon.name}.png",
         "Kind": "Icon",
@@ -514,12 +513,7 @@ def update_asset_log() -> None:
         "Status": "Placeholder",
         "Notes": icon.feature,
     } for icon in ICONS]
-    with LOG.open(newline="", encoding="utf-8") as f:
-        existing = [r for r in csv.DictReader(f) if r.get("Tool") != TOOL_NAME]
-    with LOG.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=LOG_FIELDS, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(sorted(existing + rows, key=lambda r: r["File"]))
+    assetlog.write_rows(others + rows)
 
 
 def main() -> None:
@@ -531,12 +525,13 @@ def main() -> None:
     print(f"All {len(ICONS)} icons have lines thick enough to see and shapes that differ, down to Steam Deck size.")
     if "--check" in sys.argv:
         return
+    others = [row for row in assetlog.read_rows() if row.get("Tool") != TOOL_NAME]     # stops here if the log can't be read
     (OUT / "Vector").mkdir(parents=True, exist_ok=True)
     for icon in ICONS:
         write_png(OUT / f"{icon.name}.png", png_bytes(coverage(icon, icon.size)))
         (OUT / "Vector" / f"{icon.name}.svg").write_text(vector_file(icon), encoding="utf-8")
     SHEET.write_text(contact_sheet(), encoding="utf-8")
-    update_asset_log()
+    update_asset_log(others)
     print("Wrote them to SourceArt/UI/Icons/, the contact sheet to docs/ui/icons.svg, and SourceArt/asset-log.csv.")
 
 

@@ -133,6 +133,7 @@ namespace
 					StageName(Seen.Stage), Seen.HeightCm, Seen.WaterLevel * 100.f, Seen.Droop * 100.f,
 					!Seen.bMaleFlowers ? TEXT("") : Seen.MaleFlowersOpen >= 1.f ? TEXT(", male flowers open") : TEXT(", male flowers"))
 				: FString::Printf(TEXT("Plant in %s: empty pot"), *Name));
+			Lines.Add(FString::Printf(TEXT("Lamp over %s: %s"), *Name, *Plant->DebugDescribeLamp()));
 		}
 		for (const UProductBatchComponent* Batch : FindAll<UProductBatchComponent>(World))
 		{

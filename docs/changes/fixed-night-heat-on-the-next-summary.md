@@ -1,0 +1,3 @@
+The day's summary can now show all the heat a day added. Heat's log of the day used to start over at the wake-up hour, after the summary was already made at midnight, so whatever the hours slept had added was thrown away unseen: a lamp in the window all night showed as a quarter of its heat. Now the log's heat runs from midnight to midnight, the hour report hands over the finished day when midnight passes (`bDayEnded`, `Yesterday`), and heat from the hours slept counts in the next day's summary. Which day it is, the visitors and the close calls still start over at the wake-up hour. For demo version 2, not in the game yet.
+
+Coming: the day's summary will count the heat you picked up while you slept.

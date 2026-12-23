@@ -28,10 +28,12 @@ import json
 import os
 import shutil
 import statistics
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sidebyside  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 CONFIG = REPO / "Tools" / "balance"
@@ -88,7 +90,7 @@ def play(binary, games, player, changes):
             shutil.copytree(CONFIG, root / "Tools" / "balance")
             for where, value in tables:
                 change_cell(root / "Data", where, value)
-        run = subprocess.run(arguments, env=dict(os.environ, SIM_REPO_ROOT=str(root)), capture_output=True, text=True, check=False)
+        run = sidebyside.run(arguments, env=dict(os.environ, SIM_REPO_ROOT=str(root)))
     if run.returncode != 0:
         raise LongGameError(f"the playthrough failed for {player} with '{changes}':\n{run.stderr.strip()}")
     return json.loads(run.stdout)
@@ -172,7 +174,7 @@ def run_everything(binary, games, tries_games, players, tries):
     jobs.update({(row["Try"], player): (games if row["Kind"] == "Step" else tries_games, player, row["Changes"]) for row in tries for player in players})
     results = {}
     heads = None
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, os.cpu_count() or 1)) as pool:
+    with sidebyside.pool() as pool:
         waiting = {pool.submit(play, binary, *job): key for key, job in jobs.items()}
         for future in concurrent.futures.as_completed(waiting):
             name, player = waiting[future]
@@ -361,12 +363,19 @@ def main():
     NUMBERS.write_text(json.dumps(numbers, separators=(",", ":")) + "\n", encoding="utf-8")
     if REPORT.is_file():
         fill_report(numbers)
-    print(f"Wrote {NUMBERS.relative_to(REPO)} and the tables in {REPORT.relative_to(REPO)}")
+        print(f"Wrote {NUMBERS.relative_to(REPO)} and the tables in {REPORT.relative_to(REPO)}")
+    else:
+        print(f"Wrote {NUMBERS.relative_to(REPO)}. {REPORT.relative_to(REPO)} isn't there, so its tables were not written: "
+              "the page's words are written by hand, and this script only fills in the tables.")
 
 
 if __name__ == "__main__":
+    sidebyside.stop_as_ctrl_c_does()
     try:
         main()
     except LongGameError as error:
         print(f"long-game: {error}", file=sys.stderr)
         sys.exit(1)
+    except KeyboardInterrupt:
+        print("long-game: stopped before it was done.", file=sys.stderr)
+        sys.exit(130)

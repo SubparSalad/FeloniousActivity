@@ -262,6 +262,38 @@ void UPlantGrowthComponent::SetLamp(const FGrowLampLight& InLamp, float InLampHe
 	WriteToSave();
 }
 
+int32 UPlantGrowthComponent::GetLampStartNotch(const FEquipmentRow& LampRow) const
+{
+	// Read from the save and not from this pot's own lamp, because the lamp can start first and
+	// ask before this pot's Begin Play has read anything.
+	SaveSim::FPlantSave Saved;
+	if (bSaveAndLoad && HasServerAuthority())
+	{
+		USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+		const SaveSim::FSection* Section = Save ? Save->FindSection(SaveSim::Section::Plant, GetSaveKey()) : nullptr;
+		std::string Problem;
+		if (Section != nullptr && !SaveSim::ReadPlant(*Section, Saved, Problem))
+		{
+			Saved = SaveSim::FPlantSave(); // Begin Play says what is wrong with it, and leaves it alone
+		}
+	}
+	const PlantSim::FLampChain Chain{ LampRow.HangStartCm, LampRow.HangMinCm, LampRow.HangMaxCm, LampRow.HangStepCm };
+	return PlantSim::LampStartNotch(Chain, Saved.LampHeightAboveSoilCm);
+}
+
+FString UPlantGrowthComponent::DebugDescribeLamp() const
+{
+	if (!HasServerAuthority())
+	{
+		return TEXT("only the host's game knows");
+	}
+	if (LampHeightAboveSoilCm <= 0.f)
+	{
+		return TEXT("none yet");
+	}
+	return FString::Printf(TEXT("%s, %.0f cm above the soil"), bLampOn ? TEXT("on") : TEXT("off"), LampHeightAboveSoilCm);
+}
+
 bool UPlantGrowthComponent::HarvestInto(UProductBatchComponent* Batch, float TrimQuality)
 {
 	if (!HasServerAuthority() || !bRowsLoaded || !bHasPlant || Batch == nullptr || Batch->HasProduct())

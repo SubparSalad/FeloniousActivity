@@ -20,7 +20,7 @@ You don't need Unreal for this. One of the simulated players can write a log:
 bash Tools/replay-session.sh --example casual
 ```
 
-A few lines from such a log, from the first evening:
+The whole log it played is kept in `Saved/Playtest/examples/casual.log`, which Git ignores. A few lines from such a log, from the first evening:
 
 ```
 153125 665 0 Order.Requested order=1 customer=Lenny package=Quarter visit=1260
