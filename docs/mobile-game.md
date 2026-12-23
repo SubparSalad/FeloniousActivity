@@ -74,6 +74,52 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 
 **Assumptions.** A phone player wants direction more than mystery in the first minute. Showing the jar's total all day doesn't spoil counting it by hand, which stays. Both are guesses until somebody new plays it.
 
+### The strip in the grower's cut
+
+*Design version 1, 23 December 2026. Not built. Each line goes in with its slice of [the grower's cut](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first). On which day each tool is first met, what each first mistake costs and how to test it with somebody new are in [the first ten minutes](first-ten-minutes.md#after-day-one-learning-the-growers-cut).*
+
+The cut adds a dozen tools to a strip that was made for seven steps. Five rules keep it to one line that never plays the game for you.
+
+1. **A first-time line names the check and its sign, never the answer.** "Bend a stem. Dry ones snap." It shows when the tool can first be tried. Wherever the game allows, that is before the answer is yes, so the first thing the player feels is "not yet".
+2. **Once a run, then silence.** The line goes the moment its step has been done once, and it doesn't come back in that run. The strip still keeps nothing of its own. It reads the run's tallies (branches hung, stems bent, jars filled, lids lifted, looks through the loupe, capfuls, turns of the dial), which the game keeps anyway for a harvest's last line and the result card.
+3. **No line gets stuck.** Every first-time line has a second way to go: when the thing it is about is no longer there. A branch that came down unbent, a jar that was emptied, a plant that was cut. A player who does it all another way never waits behind a line.
+4. **People first, then the plant, then the rest, one at a time.** A caller, a knock, a text and a bag with a time on it come before any first-time line, as they do today. Among first-time lines, one that starts from the living plant (`loupe`, `feed`, `dial`, `dark`, `pinch`) comes before one about cut bud, because the plant can't wait and the bud can. Two never share the strip.
+5. **The light is on the tool, never on the answer.** The loupe lights, not the bud that is ready. The dial lights, not the 12. One exception: the first branch lights the line and not the rail by the lamp, because the good way is shown once and the shortcut is found.
+
+| Slice | Key | The line | Lights | Shows, the first time that | Goes when |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `look` | Look closely at what's left in the jar | The stash jar | The run's first text about a bag has been read, and there is bud left to look at | A bud has been looked at closely, or no loose bud is left |
+| 1 | `price` | Look at it, then name your price | The phone | The first bag of your own harvest is sealed | The price page has been opened, or that bag is sold |
+| 2 | `handle` | Something's on your door handle | The door | Plumber has left something there. Not a first-time line: it shows every time | The handle is empty |
+| 2 | `hang` | Clip the branch to the drying line | The branch, then the line once it's in hand | A cut branch is in the room and none has been hung yet | A branch is clipped, on the line or the rail |
+| 2 | `bend` | Bend a stem. Dry ones snap | The hung branch | The first branch has just been clipped. It bends | A stem has been bent, or the branch is down |
+| 2 | `drying` | It bends: not dry. Try it again later | Nothing | A first bend didn't snap. A waiting line: it sits below everything but the rent line | A stem snaps, or the branch is down |
+| 2 | `snapped` | It snapped: dry. Take it down | The branch | A bend snaps for the first time | The branch is down. From slice 3 the line reads "It snapped: dry. Take it down and jar it", lights an empty jar next, and goes when the buds are in a jar or on the tray |
+| 3 | `squeeze` | Squeeze a bud: soft, lid off. Crisp, lid on | The jar | The buds in the first jar have gone soft again, about a game hour after it was closed | A lid has been lifted and a bud squeezed, or the jar is empty |
+| 4 | `loupe` | Look at a bud through the loupe | The loupe | The hairs on the first plant begin to turn. The resin is not ready yet | The loupe has been used, or the plant is cut |
+| 5 | `feed` | Pale lower leaves are hungry. Try the bottle | The bottle, then the can | The lower leaves pale for the first time, on a plant past seedling | A fed can has been poured on the pot, or the plant is cut |
+| 6 | `choose` | Two packets now. Read both, plant one | Both packets | The pot is empty and both packets hold seed | A seed is planted |
+| 6 | `dial` | This one flowers by the dial. Read its packet | The outlet timer | The first plant from the slow packet is past seedling | The dial has been turned, or the morning after it was first looked at |
+| 6 | `dark` | Its night. Room light off, then the closet | The room's light switch | The timer has switched the lamp off for the first time with you awake, the room lit and the closet shut | The closet has been opened with the room dark, or that night ends |
+| 6 | `reorder` | No seeds left. Text Plumber for more | The phone | Every packet is empty. Not a first-time line: it takes the place of "No seeds left to plant" | Seeds are ordered |
+| 7 | `pinch` | Those small pods aren't buds. Pinch them all | The plant, never the pods on it | Male flowers have shown and the closet is open | None are left, or the day ends |
+| 8 | | No new line. The result card opens by itself after the second rent | | | |
+
+**`drying` is the only waiting line.** It says "later" and never "now". Without it a first-timer bends the stem once, sees the strip go quiet and has no reason to come back to the branch.
+
+**The answer comes as a word at the thing, never on the strip.** A phone can't pass on what a hand feels, so every check answers with one word where the finger is: Bends, Creaks, Snaps. Crisp, Soft. Clear, Cloudy, Amber. The word says what the hand or the eye found, and the sound says the same. Neither says what to do about it.
+
+**Lines that change on the cut's preset.** Version one keeps today's.
+
+- `seed` ("Plant a seed in the pot") lights the shelf, not a packet, once there are two.
+- `bed` reads "Nobody else is coming. Look around, or bed" while the line or a jar holds bud, in place of "Nothing left today. Go to bed". It names no station and no state.
+- The plant's verb today is "Harvest (early)", "Harvest" or "Harvest (late)". On the cut it reads "Harvest (early)" only until the hairs begin to turn, which anybody can see, and plain "Harvest" from then on. "(late)" is never shown. The first word still stops a first-timer from cutting a plant that has only just flowered, which would cost the batch. After it, the resin is the player's to read. The trimming screen's own help follows the same rule.
+- With bud only on the line, the scale's own reason carries the lesson: "Too damp to bag. The stems still bend."
+
+**What the strip never says in the cut:** when to water, when to feed again, when to take a branch down, when to air a jar again, when to cut, which packet, or what to set the dial to. Those are the game.
+
+**Done when,** for the strip in each slice: a test plays scripted first runs and fails if two first-time lines are up together, if one shows twice in a run, if one is up while a caller is at the door, if one is still up after its thing is gone, or if a careful first run opens more than one new station on a game day.
+
 ## While you're away
 
 **Chosen on 23 December 2026: the night passes while you're away.** However long you stay away, one night passes and no more, and leaving in the middle of a day stops the clock. The two ways, as they were weighed:

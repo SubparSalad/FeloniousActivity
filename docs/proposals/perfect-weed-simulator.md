@@ -201,7 +201,7 @@ Similar games' best-liked chores are small hand games with a good and a bad way 
 | Cure (M2) | Leave it in glass | Hold it a day: most of the gain comes in the first game day | Sell tonight. It tempts every time the phone buzzes | The price follows the bud |
 | Read the resin (M3) | Hold the loupe over a bud | Strongest at all cloudy; heaviest a few hours on, as the amber spreads. Choose | Cut on the hairs, which turn first, with an order waiting | Strength slides as amber spreads. No two seeds ripen on the same hour |
 | Feed (M5) | Tip a capful into the can before a pour | Feed when the lower leaves pale. Hold back when the tips brown. Never a seedling | A capful in every can "to be safe" | The soil has to run low once in a grow. A smaller capful |
-| Choose a packet (M6) | Pick up one of two packets and read it | The quick small one with rent close, the slow one with time in hand | The slow one in week one, because bigger sounds better | The second packet has to win at something the cut pays for |
+| Choose a packet (M6) | Pick up one of two packets and read it | The quick small one with rent close, the slow one with time in hand | The slow one with rent close, because bigger sounds better | The second packet has to win at something the cut pays for |
 | Set the timer and keep the dark (M7) | Turn the dial. Switch the room light off before opening the closet at night | Lay the plant's night over your own sleep, and do the pot's chores before lights-out | One look with the light on, to water a drooping plant or to read the resin | The room's light has to reach an open closet. A broken night has to warn before it costs |
 | Pick the male flowers (M7) | Find each one among the buds and pinch it off | All of them, the day they show | Leaving them | Something has to seed the plant |
 
@@ -241,14 +241,16 @@ A run on the cut is two weeks and two rents. This is a Short Notice run played w
 
 | Day | Morning, at the stations | Afternoon and evening | New this day |
 | --- | --- | --- | --- |
-| 1 | Choose a packet, plant, water | Lenny, from the stash jar | As version one |
-| 2 | Seedling: water, lamp, no food | About 6 p.m. Plumber's branch is on the door handle. Hang it | Hanging |
+| 1 | Plant, water. One packet on the shelf: the slow one comes after the first rent ([why](../first-ten-minutes.md#what-appears-when)) | Lenny, from the stash jar | As version one |
+| 2 | Seedling: water, lamp, no food | About 5 p.m., an hour before the knocks can start, Plumber's branch is on the door handle. Hang it | Hanging |
 | 3 | The branch snaps. Jar it. Within the hour the buds feel soft: lid off a while | Sell it rough tonight, or hold it | The stem, the jar, the lid |
 | 4 | Lower leaves pale: one capful | "Smooth", from whoever gets the branch. About 10 p.m. the loupe: cut tonight for strength, or sleep for weight | Feeding. The loupe |
 | 5 | If cut last night: plant seed 2; the harvest snaps late morning; jar it | First sale of your own harvest, uncured, or hold it | The same steps on your own bud |
 | 6 | Seedling 2. Lid. Look closely, and price it | Sell | What it is worth |
 | 7 | Jars | Sell. Rent tonight | Rent |
-| 8 to 14 | Grow 2 is cut around day 8 and grow 3 around day 12. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | Seeds by text. Two grows compared. The result card after rent 2 |
+| 8 to 14 | The slow packet is on the door handle on the morning of day 8. Grow 2 is cut around day 8 and grow 3 around day 12. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | The second packet, the timer and the dark. Seeds by text. Two grows compared. The result card after rent 2 |
+
+**How it is taught.** On which day each tool is first met, what the goal strip says about it and what a returning player sees are in [the first ten minutes](../first-ten-minutes.md#after-day-one-learning-the-growers-cut). That part moved two things in the table above: the slow packet from day 1 to day 8, and the branch from 6 p.m. to 5.
 
 **What it does not fix.** With one pot, some days are still only water, lamp and a sale: measured, 3 of the first 7 without the branch, 1 of 7 with it, and 4 of 14 over the fortnight. Those are what sleep is for, or what a second pot (special S1) would fill. And the third harvest is cut too late to be cured and sold inside the run; the result card shows it as what is still in the room.
 
