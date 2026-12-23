@@ -80,9 +80,12 @@ def read_german():
     """The machine draft's rows. A program that saves a mark at the start of the file (Excel does) doesn't matter."""
     if not GERMAN.is_file():
         raise DraftProblem(f"{GERMAN_NAME} is missing. Bring it back with: git restore {GERMAN_NAME}")
-    with GERMAN.open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        rows, header = list(reader), reader.fieldnames or []
+    try:
+        with GERMAN.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            rows, header = list(reader), reader.fieldnames or []
+    except (OSError, UnicodeError, csv.Error):
+        raise DraftProblem(f"{GERMAN_NAME} can't be read as a table. Bring it back with: git restore {GERMAN_NAME}") from None
     missing = [column for column in ("Table", "Row", "Column", "English", GERMAN_COLUMN) if column not in header]
     if missing:
         raise DraftProblem(f"{GERMAN_NAME} has no column {missing[0]}. If a spreadsheet program saved it, save it again with commas between "

@@ -34,7 +34,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tablekit import read_table
+from tablekit import read_table, reading
 
 style = importlib.import_module("make-style-sheet")
 
@@ -71,7 +71,7 @@ TAKES = {"Face": 4, "Front": 2, "Side": 2, "Back": 2, "Game": 2, "Outfit": 2}
 # ---------------------------------------------------------------------------
 
 def rows_of(path: Path) -> dict[str, dict]:
-    with path.open(encoding="utf-8-sig", newline="") as file:
+    with reading(path), path.open(encoding="utf-8-sig", newline="") as file:
         return {row["Name"]: row for row in csv.DictReader(file)}
 
 
