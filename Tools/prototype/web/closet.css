@@ -22,6 +22,19 @@
   transition: opacity 0.38s ease;
 }
 
+/* Every part fades by itself, so a shut door half faded would show what is behind it: that goes at once. */
+.door-shut.pictures-in [data-inside],
+.door-shut.pictures-in [data-part="light"],
+.door-shut.pictures-in [data-part="fittings"],
+.door-shut.pictures-in [data-part="shelf"],
+.door-shut.pictures-in [data-part="pot"],
+.door-shut.pictures-in [data-part="plant"],
+.door-shut.pictures-in [data-part="lamp"],
+.door-shut.pictures-in [data-part="can"],
+.door-shut.pictures-in [data-part="hand"] {
+  visibility: hidden;
+}
+
 /* ---------- The door: its leaf turns on the hinge at its right, seen from where the room is ---------- */
 
 .door-swing {
