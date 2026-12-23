@@ -199,14 +199,20 @@ namespace HeatSim
 	inline constexpr int MaxMarks = 512;
 	inline constexpr int MaxResponsesPerDay = 4;
 
-	// One day, from one wake-up to the next: for the day's summary (#230).
+	// The day's log, for the day's summary (#230). Its two halves start over at different
+	// hours. What the summary says about heat itself, StartHeat and Added, runs from
+	// midnight to midnight, like the day the game sums up (the selling model's DayEnded).
+	// So heat added in the hours slept, after one summary was made, counts in the next
+	// day's summary and no heat is left out. The morning's half, Day, Visitors and
+	// Responses, starts over at the wake-up hour, when heat decides the day's response.
+	// Read a finished day from FHourReport::Yesterday, not from FHeat::Today.
 	struct FDayLog
 	{
-		int Day = 0;                       // day number, 1 for the first day
-		float StartHeat = 0.f;             // heat at the wake-up hour
-		float Added[EventCount] = {};      // heat each event added today
-		int Visitors = 0;                  // visitors at the door today
-		EResponse Responses[MaxResponsesPerDay] = {}; // what heat set off today: close calls
+		int Day = 0;                       // the morning's day number, 1 for the first day
+		float StartHeat = 0.f;             // heat when the day before ended at midnight, or when the run started
+		float Added[EventCount] = {};      // heat each event added since then
+		int Visitors = 0;                  // visitors at the door since the wake-up hour
+		EResponse Responses[MaxResponsesPerDay] = {}; // what heat set off this morning: close calls
 		int ResponseCount = 0;
 	};
 
@@ -243,6 +249,8 @@ namespace HeatSim
 		EResponse Response = EResponse::None;
 		int ResponseLevel = -1; // the level whose response it is
 		bool bInspectionNow = false; // the inspector knocks this hour: play the visit, then ResolveInspection
+		bool bDayEnded = false; // midnight passed in this hour, when the game makes the day's summary
+		FDayLog Yesterday;      // only when bDayEnded: the log of the day that ended, this hour included
 	};
 
 	// Heat split by cause, for the "what gave you away" screen.
@@ -268,7 +276,9 @@ namespace HeatSim
 	// each hour skipped by sleeping, in order. On the hour, call it before anything
 	// that happens at that minute is recorded, such as a knock at exactly 10 p.m.:
 	// what is recorded counts in the hour this clock is in (Saving.md, "On the hour,
-	// heat goes first").
+	// heat goes first"). When midnight passes, the report hands over the log of the
+	// day that ended (bDayEnded, Yesterday) and FHeat::Today starts counting the new
+	// day's heat: make the day's summary from the report.
 	FHourReport AdvanceGameHour(FHeat& Heat, const FData& Data, const FHourConditions& Conditions);
 
 	// Somebody knocked at the door (the economy's VisitorArrived). Counts the day's

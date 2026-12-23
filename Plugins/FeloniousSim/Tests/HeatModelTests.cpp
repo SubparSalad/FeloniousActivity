@@ -711,7 +711,8 @@ SIM_TEST("noise: the demo's fans together stay under the night limit, a loud mac
 	FHourConditions Quiet;
 	Quiet.NoiseDb = CombinedNoiseDb(Fans, 2);
 	RunHours(Night, Data, 4, Quiet);
-	EXPECT_NEAR(Night.Today.Added[static_cast<int>(EHeatEvent::NoiseHour)], Added(EHeatEvent::NoiseHour), 1e-5,
+	// Midnight passed in the loud hour, so today's log has started over: the case file holds the night's total.
+	EXPECT_NEAR(Night.LifetimeAdded[static_cast<int>(EHeatEvent::NoiseHour)], Added(EHeatEvent::NoiseHour), 1e-5,
 		"the demo's fans at night add nothing more");
 }
 
@@ -732,7 +733,8 @@ SIM_TEST("a grow seen from the street adds heat only at night, and blackout curt
 	EXPECT_NEAR(HeatNow(Heat, Data), 0.f, 0.f, "a lit grow in daylight");
 	RunUntilHour(Heat, Data, 22);
 	RunHours(Heat, Data, 2, Seen);
-	EXPECT_NEAR(Heat.Today.Added[static_cast<int>(EHeatEvent::LightLeakHour)], 2.f * Added(EHeatEvent::LightLeakHour), 1e-5,
+	// The second hour ends at midnight, where today's log starts over: the case file holds both hours.
+	EXPECT_NEAR(Heat.LifetimeAdded[static_cast<int>(EHeatEvent::LightLeakHour)], 2.f * Added(EHeatEvent::LightLeakHour), 1e-5,
 		"two hours of a lit grow in the window at night");
 }
 
@@ -1008,13 +1010,13 @@ SIM_TEST("one morning a day, even when the wake-up hour is retuned between a sav
 	EXPECT_TRUE(Broken.Today.Day == 2 && Broken.Today.ResponseCount == 1, "the next morning is day 2 again, and heat answers as on any morning");
 }
 
-SIM_TEST("the day's log: heat at wake-up, what each event added, visitors and close calls, fresh every morning")
+SIM_TEST("the day's log: which day it is, visitors and close calls start over every morning, and by then what each event added has too")
 {
 	const FData Steady = SteadyHeatData();
 	FHeat Heat = HeatHeldAt(Steady, MinHeatOf("Talked") + 1.f, 8);
 	RunUntilHour(Heat, Steady, Steady.Rules.WakeUpHour);
 	EXPECT_TRUE(Heat.Today.Day == 2, "the second morning starts day 2");
-	EXPECT_NEAR(Heat.Today.StartHeat, HeatNow(Heat, Steady), 1e-4, "the log starts with the heat at wake-up");
+	EXPECT_NEAR(Heat.Today.StartHeat, HeatNow(Heat, Steady), 1e-4, "the log starts with the heat at midnight, which this held heat still has at wake-up");
 	EXPECT_TRUE(Heat.Today.ResponseCount == 1 && Heat.Today.Responses[0] == EResponse::InspectionNotice, "today's close call");
 	RunUntilHour(Heat, Steady, 20);
 	RecordVisitor(Heat, Steady, false);
@@ -1023,7 +1025,94 @@ SIM_TEST("the day's log: heat at wake-up, what each event added, visitors and cl
 	EXPECT_NEAR(Heat.Today.Added[static_cast<int>(EHeatEvent::SaleAtDoor)], Steady.Events[0].HeatAdded, 1e-5, "today's sale heat");
 	RunUntilHour(Heat, Steady, Steady.Rules.WakeUpHour);
 	EXPECT_TRUE(Heat.Today.Day == 3 && Heat.Today.Visitors == 0 && Heat.Today.ResponseCount == 0
-		&& Heat.Today.Added[static_cast<int>(EHeatEvent::SaleAtDoor)] == 0.f, "the next morning starts a fresh log");
+		&& Heat.Today.Added[static_cast<int>(EHeatEvent::SaleAtDoor)] == 0.f, "the next morning's log is fresh: the sale's heat went with the day that ended at midnight");
+}
+
+SIM_TEST("the day's summary gets every bit of heat once, and the hours slept count in the next day's summary")
+{
+	// The game makes the day's summary when midnight passes (the selling model's DayEnded),
+	// so that is when the hour report hands over the day's log. Smell leaks every hour of
+	// six days, and on one night a grow light shows through the window from midnight to
+	// the wake-up hour: hours the player sleeps, after the summary of the day before was made.
+	const FData& Data = Demo();
+	const int Light = static_cast<int>(EHeatEvent::LightLeakHour);
+	const int LampDay = 3;
+	FHeat Heat = NewHeat(Data, 11);
+	FHourConditions Home;
+	Home.SmellInHallway = 5.f;
+	float Shown[EventCount] = {};
+	float LightShownOn[8] = {};
+	float LampAdded = 0.f;
+	float HeatAtLastSummary = HeatNow(Heat, Data);
+	int Summaries = 0;
+	bool bDaysInOrder = true;
+	bool bStartsWhereLastEnded = true;
+	bool bFreshAfter = true;
+	for (int Hour = 0; Hour < 6 * 24; ++Hour)
+	{
+		const bool bLamp = DayOf(Heat.Minute) == LampDay && HourOfDay(Heat.Minute) < Data.Rules.WakeUpHour;
+		Home.LightLeak = bLamp ? 1.f : 0.f;
+		const float LightBefore = Heat.LifetimeAdded[Light];
+		const FHourReport Report = AdvanceGameHour(Heat, Data, Home);
+		LampAdded += Heat.LifetimeAdded[Light] - LightBefore;
+		if (!Report.bDayEnded)
+		{
+			continue;
+		}
+		++Summaries;
+		bDaysInOrder = bDaysInOrder && Report.Yesterday.Day == Summaries;
+		bStartsWhereLastEnded = bStartsWhereLastEnded && std::fabs(Report.Yesterday.StartHeat - HeatAtLastSummary) < 1e-3f;
+		HeatAtLastSummary = Report.Heat;
+		bFreshAfter = bFreshAfter && std::fabs(Heat.Today.StartHeat - Report.Heat) < 1e-3f;
+		for (int Index = 0; Index < EventCount; ++Index)
+		{
+			Shown[Index] += Report.Yesterday.Added[Index];
+			bFreshAfter = bFreshAfter && Heat.Today.Added[Index] == 0.f;
+		}
+		if (Summaries < 8)
+		{
+			LightShownOn[Summaries] = Report.Yesterday.Added[Light];
+		}
+	}
+	EXPECT_TRUE(Summaries == 6 && bDaysInOrder, "six days ended, each with a summary of its own, in order");
+	EXPECT_GT(LampAdded, 0.f, "the lamp was seen in the hours slept");
+	EXPECT_NEAR(LightShownOn[LampDay], LampAdded, 1e-3, "that night's heat is on the summary of the day that follows it");
+	EXPECT_TRUE(LightShownOn[LampDay - 1] == 0.f, "and not on the summary made before the lamp was lit");
+	bool bAllShown = true;
+	for (int Index = 0; Index < EventCount; ++Index)
+	{
+		const float Missing = Heat.LifetimeAdded[Index] - Shown[Index] - Heat.Today.Added[Index];
+		bAllShown = bAllShown && std::fabs(Missing) < 1e-3f * std::max(1.f, Heat.LifetimeAdded[Index]);
+	}
+	EXPECT_TRUE(bAllShown, "the summaries and today's log together hold all the heat the case file holds, no more and no less");
+	EXPECT_TRUE(bStartsWhereLastEnded, "each summary starts with the heat the summary before it ended with");
+	EXPECT_TRUE(bFreshAfter, "and the new day's log starts from that heat with nothing added yet");
+}
+
+SIM_TEST("when the wake-up hour is midnight, the day that ended is handed over before the new morning starts")
+{
+	FData Midnight = SteadyHeatData();
+	Midnight.Rules.WakeUpHour = 0;
+	FHeat Heat = HeatHeldAt(Midnight, MinHeatOf("Talked") + 1.f, 8);
+	int Summaries = 0;
+	int CloseCalls = 0;
+	int CloseCallsShown = 0;
+	bool bInOrder = true;
+	for (int Hour = 0; Hour < 4 * 24; ++Hour)
+	{
+		const FHourReport Report = AdvanceGameHour(Heat, Midnight, {});
+		const int NewCloseCalls = Report.Response != EResponse::None ? 1 : 0;
+		CloseCalls += NewCloseCalls;
+		if (Report.bDayEnded)
+		{
+			++Summaries;
+			CloseCallsShown += Report.Yesterday.ResponseCount;
+			bInOrder = bInOrder && Report.bNewDay && Report.Yesterday.Day == Summaries && Heat.Today.Day == Summaries + 1
+				&& Heat.Today.ResponseCount == NewCloseCalls;
+		}
+	}
+	EXPECT_TRUE(Summaries == 4 && bInOrder, "each midnight hands over the day that ended, and the new morning's close call goes in the new day's log");
+	EXPECT_TRUE(CloseCalls > 0 && CloseCallsShown + Heat.Today.ResponseCount == CloseCalls, "every close call is on one summary, none on two");
 }
 
 // ---------------------------------------------------------------------------
