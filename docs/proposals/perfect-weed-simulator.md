@@ -318,6 +318,8 @@ Decided on 23 December 2026: nothing is built in Unreal until this side is much 
 | 7. Broken nights (M7) | Break a night, find the flowers, pick them or weigh the loss | Nights that can break | Male flowers on the plant, picked one by one. Seeds in the bud | The plant's genes | Open the closet with the light on once, and save the harvest |
 | 8. The run (M8) | Play two weeks to a result card | The run ends on day 14. The fact pass | The result card. Keep playing | The run's end | Play a careless run and a careful one |
 
+**Slices 2 and 3, rules half: built 23 December 2026** (not on the page yet). Measured on the real simulation, Short Notice under the starter lamp: the line is dry in 12 to 13 game hours and the rail by the lamp in about 6, at a lower score; the stem snaps for about 2 game hours; a jar filled at the snap needs its lid left off twice in two days; one night on a damp jar costs smell and leaves it sellable; a whole line hung crowded stays just above the door's safety mark, and a heavier one fails it. A quick lift of the lid doesn't clear the sweat: it has to stay off a while.
+
 After every slice the week is measured again with the same players, and a slice whose good way doesn't beat its shortcut over two weeks is not finished. After slice 8 the five tests at the top of this page can be checked in the browser.
 
 ### Ways this could have gone
