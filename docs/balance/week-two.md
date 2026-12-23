@@ -54,7 +54,7 @@ The first rent is paid in 100 of 100 by every player in every row.
 
 **What it means for each player:**
 
-- **Careful:** safe, with about $350 over after the second rent. That money is what [gear](../proposals/lamps-and-gear.md) is for.
+- **Careful:** safe, with about $350 over after the second rent. That money is what gear is for, once the lamps and gear design lands.
 - **Casual:** safe, but everything on costs them a fifth of their money ($574 to $452). Nearly all of it is drying: a plant cut in the morning isn't dry until the evening, so that day's texts go unanswered. It teaches itself, and the lesson already says it: cut in the evening.
 - **Careless:** the second rent needs $320 by day 14 and they reach about $297. They were $4 over the line today, so any rule that costs them $5 sinks them, and the loupe's rules cost them $20: they sleep through the peak, the resin goes amber, and weak bud pays less.
 
@@ -101,7 +101,7 @@ With everything on, a careful player takes **$538 with Maui Wowie and $613 witho
 
 Its bud also scores the same as Northern Lights (69), though it's the stronger strain: 12 hours under the starter lamp is half the light a plant gets in 24.
 
-So in the demo's two weeks the big strain earns less money, by design of the regulars and not by any price. The two things that would make it pay are designed and not built: [the Saturday buyer and "Offer less"](../proposals/cheap-buyer-and-offers.md), and [a stronger lamp](../proposals/lamps-and-gear.md). Nothing here stands in their way.
+So in the demo's two weeks the big strain earns less money, by design of the regulars and not by any price. The two things that would make it pay are designed and not built: [the Saturday buyer and "Offer less"](../proposals/cheap-buyer-and-offers.md), and a stronger lamp, from the lamps and gear design that's on its way. Nothing here stands in their way.
 
 ## What each rule costs alone
 
