@@ -3,6 +3,9 @@
 
     python3 Tools/test-tools.py                  every test
     python3 Tools/test-tools.py test_check_data  only the tests whose name has these words in it
+    python3 Tools/test-tools.py --part 2/3       the second of three parts, for three computers to run at once
+
+The parts together are every test, each in one of them, and take about as long as each other.
 
 They are the same tests as `python3 -m unittest discover -s Tools/tests`, which runs them one after another
 and takes over four minutes, because most of them read all the data tables again.
@@ -12,6 +15,7 @@ import argparse
 import concurrent.futures
 import multiprocessing
 import os
+import re
 import sys
 import threading
 import time
@@ -31,6 +35,14 @@ def every_test():
         else:
             found.append(item)
     return found
+
+
+def part(text):
+    """"2/3" as (2, 3): the second of three parts."""
+    found = re.fullmatch(r"([0-9]+)/([0-9]+)", text)
+    if not found or not 1 <= int(found[1]) <= int(found[2]):
+        raise argparse.ArgumentTypeError(f'"{text}" isn\'t a part. Write K/N, such as 2/3 for the second of three parts, with K from 1 to N.')
+    return int(found[1]), int(found[2])
 
 
 def stop_with_the_runner():
@@ -63,12 +75,22 @@ def run_one(place, name):
 def main():
     parser = argparse.ArgumentParser(description="Runs every test in Tools/tests, several at once.")
     parser.add_argument("words", nargs="*", help="run only the tests whose name has one of these words in it")
-    words = parser.parse_args().words
+    parser.add_argument("--part", type=part, default=(1, 1), metavar="K/N", help="run only the Kth of N parts that together are every test")
+    arguments = parser.parse_args()
+    words, (which, parts) = arguments.words, arguments.part
     names = [test.id() for test in every_test()]
     chosen = [(place, name) for place, name in enumerate(names) if not words or any(word in name for word in words)]
     if not chosen:
         print(f"  ✗ No test in Tools/tests has {' or '.join(words) or 'a name'} in its name.")
         return 1
+    if parts > 1:
+        # Dealt out one at a time, like cards. The tests of one file sit side by side and take about as long as each other, so every
+        # part gets its share of the slow ones, and there is no list of names or times to keep up to date.
+        whole, chosen = len(chosen), chosen[which - 1::parts]
+        if not chosen:
+            print(f"  ✗ Part {which}/{parts} has no test in it: there {'is' if whole == 1 else 'are'} only {whole} to split. Ask for fewer parts.")
+            return 1
+        print(f"  Part {which} of {parts}: {len(chosen)} of the {whole} tests.", flush=True)
     start, ran, wrong, skipped = time.monotonic(), 0, [], []
     with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), initializer=get_ready) as pool:
         for count, problems, skips in pool.map(run_one, *zip(*chosen)):
