@@ -365,7 +365,7 @@ namespace CaseSim
 		int ConfirmsPerDay = 0;           // items the detective confirms at each review
 		int ReviewHour = 9;               // the hour of the detective's daily review
 		float LabPendingShare = 1.f;      // share an item waiting for the lab counts for (a field test)
-		int RetryWarrantDays = 0;         // after a refused warrant or an empty search, days before asking again
+		int RetryWarrantDays = 0;         // days before asking again after a refused warrant or an empty search, and between a search with nothing to charge and the next
 		int ServeHour = 6;                // a warrant is served at this hour, the day after approval or later
 		float EmptySearchCutPercent = 0.f; // a search that finds nothing takes this percent off every item
 		float SkippedStepChance = 0.f;    // chance a seized item's paperwork skips a step
@@ -806,9 +806,11 @@ namespace CaseSim
 	// The best affidavit the evidence allows: of every choice of items that fits, the
 	// one that counts for most with the judge and that he would sign, or if he would
 	// sign none, the one that counts for most. Written strongest first. A search
-	// warrant's affidavit uses only evidence about the place it names. Returns how
+	// warrant's affidavit uses only evidence about the place it names. With
+	// NewerThanMinute, only what was last reported after that minute. Returns how
 	// many ids it wrote.
-	int BuildAffidavit(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int* OutItems, int MaxCount);
+	int BuildAffidavit(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int* OutItems, int MaxCount,
+		std::int64_t NewerThanMinute = -1);
 
 	// The place police would name in a search warrant: the tied place with the
 	// most evidence about it, or the suspect's home.
@@ -825,8 +827,8 @@ namespace CaseSim
 	// A search is over. A Warrant basis uses up the active search warrant for that
 	// place; with none, it counts as no basis, and like any search with no basis it
 	// is thrown out with everything it found. A search that finds nothing cuts the
-	// case by EmptySearchCutPercent and makes the detective wait. So does a warrant
-	// that turns up nothing to charge, and after it new talk can get another search.
+	// case by EmptySearchCutPercent and makes the detective wait. After a warrant that
+	// turns up nothing to charge, another search takes RetryWarrantDays and new evidence.
 	FSearchResult ResolveSearch(FCase& Case, const FData& Data, const FSearch& Search);
 
 	// A defense lawyer challenges one item. A gap in its chain of custody throws it

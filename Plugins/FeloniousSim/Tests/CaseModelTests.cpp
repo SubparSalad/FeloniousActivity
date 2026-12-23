@@ -1388,28 +1388,60 @@ SIM_TEST("no charge, no arrest: police hold off until there is something to char
 	EXPECT_TRUE(Held.bHeld && Held.ChargeCount > 0 && Waiting.CaseNumber == 2, "and this one holds");
 }
 
-SIM_TEST("a search that turns up nothing to charge doesn't close the door: police wait, then ask to search again")
+namespace
+{
+	// A raid on what the witnesses said (and what an officer saw at the door) that turns up
+	// a scale and nothing else: no crime, so the police have nothing to charge.
+	FCase RaidedForNothing(const FData& Data)
+	{
+		FCase Case = Witnesses(Data);
+		RecordEvidence(Case, Data, EEvidence::PlainView, 1.f, Home, EBasis::PlainView, 0);
+		RunToServedSearch(Case, Data);
+		FSearch Search;
+		Search.Place = Home;
+		Search.bPackagingFound = true;
+		const FSearchResult Result = ResolveSearch(Case, Data, Search);
+		EXPECT_TRUE(Result.bUsedWarrant && !Result.bEmpty && !Result.bCanArrest, "the warrant found a scale, which is no crime");
+		return Case;
+	}
+
+	bool AsksFor(FCase& Case, const FData& Data, EWarrant Type, int Hours)
+	{
+		bool bAsked = false;
+		for (const FHourReport& Report : RunHours(Case, Data, Hours))
+		{
+			bAsked = bAsked || (Report.RulingCount > 0 && Report.Rulings[0].Type == Type);
+		}
+		return bAsked;
+	}
+}
+
+SIM_TEST("a search that turns up nothing to charge doesn't close the door: new talk gets another one after a wait")
 {
 	const FData Data = Exact(Stage2());
-	FCase Case = Witnesses(Data);
-	RunToServedSearch(Case, Data);
-	FSearch Search;
-	Search.Place = Home;
-	Search.bPackagingFound = true; // a scale and nothing else
-	const FSearchResult Result = ResolveSearch(Case, Data, Search);
-	EXPECT_TRUE(Result.bUsedWarrant && !Result.bEmpty && !Result.bCanArrest, "the warrant found a scale, which is no crime");
+	FCase Case = RaidedForNothing(Data);
+	const int Wait = Data.Rules.RetryWarrantDays * HoursPerDay;
+	RunHours(Case, Data, 1);
+	TalkAbout(Case); // the talk goes on the next hour
+	EXPECT_TRUE(!AsksFor(Case, Data, EWarrant::Search, Wait - HoursPerDay), "the detective waits RetryWarrantDays first");
+	TalkAbout(Case);
+	EXPECT_TRUE(AsksFor(Case, Data, EWarrant::Search, 3 * HoursPerDay), "then asks to search again");
+}
 
-	for (const FHourReport& Report : RunHours(Case, Data, (Data.Rules.RetryWarrantDays - 1) * HoursPerDay))
-	{
-		EXPECT_TRUE(Report.RulingCount == 0, "the detective waits RetryWarrantDays before asking for anything");
-	}
-	TalkAbout(Case); // and the talk goes on
-	bool bAsked = false;
-	for (const FHourReport& Report : RunHours(Case, Data, 3 * HoursPerDay))
-	{
-		bAsked = bAsked || (Report.RulingCount > 0 && Report.Rulings[0].Type == EWarrant::Search);
-	}
-	EXPECT_TRUE(bAsked, "then asks to search again");
+SIM_TEST("with nothing new to go on, police don't come back after a search that found nothing to charge")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidedForNothing(Data);
+	EXPECT_TRUE(!AsksFor(Case, Data, EWarrant::Search, 90 * HoursPerDay), "what they saw before the raid isn't asked about again");
+}
+
+SIM_TEST("the wait after a search that found nothing to charge doesn't hold back an arrest once there is a sale")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidedForNothing(Data);
+	RunHours(Case, Data, 1);
+	RecordUndercoverBuy(Case, Data, 3.5f, 4200, Home);
+	EXPECT_TRUE(AsksFor(Case, Data, EWarrant::Arrest, 2 * HoursPerDay), "a sale to the officer is enough to ask for the arrest");
 }
 
 SIM_TEST("an arrest warrant is dropped, not served, once there is nothing left to charge")
