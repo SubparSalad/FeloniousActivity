@@ -74,24 +74,29 @@ The [roadmap](docs/roadmap.md) has the order and says when each step counts as d
 The rules of the game are plain C++ that runs without a game engine, so they can be tested on any Linux PC with a compiler:
 
 ```bash
-bash Tools/test-sim.sh           # test the simulation
-bash Tools/build-prototype.sh    # build the browser version (needs Emscripten)
-bash Tools/check-repo.sh         # check files, tables and links before a push
+# Test the simulation's rules
+bash Tools/test-sim.sh
+
+# Build the browser version
+bash Tools/build-prototype.sh
+
+# Check tables, links and files
+bash Tools/check-repo.sh
 ```
 
-[Tools](Tools/README.md) lists every command, and [Contributing](CONTRIBUTING.md) says how a change gets in.
+[Tools](Tools/README.md) lists every command and what it needs, and [Contributing](CONTRIBUTING.md) says how a change gets in.
 
 <details>
 <summary><b>What's in each folder</b></summary>
 
 ```text
 FeloniousActivity/
-├── Data/             Every number and line of dialogue, as tables
-├── Plugins/          The simulation in C++, and its tests
-├── SourceArt/        Models, sounds and fonts, with their licenses
-├── Tools/            The browser version, and the scripts that check, test and draw
-├── docs/             Plans, designs, guides, patch notes and the bug hunt
-└── .github/          Issue forms, the pull request checklist and automatic checks
+├── Data/       Numbers and dialogue, as tables
+├── Plugins/    The simulation in C++, with tests
+├── SourceArt/  Models, sounds and fonts
+├── Tools/      The browser version and scripts
+├── docs/       Plans, designs, guides and notes
+└── .github/    Issue forms and automatic checks
 ```
 
 Big files, such as models, sounds and pictures, are stored with [Git LFS](https://git-lfs.com).
