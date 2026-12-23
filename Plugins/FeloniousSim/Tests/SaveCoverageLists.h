@@ -141,7 +141,7 @@ SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders,
 SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
 	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, PreRolls)
-SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety)
+SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety, Score)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
 	CustomersSick, PreRollsSold)
