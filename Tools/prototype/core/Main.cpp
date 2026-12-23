@@ -4,7 +4,10 @@
 
 #include "Game.h"
 
+#include <algorithm>
 #include <cstdlib>
+#include <iterator>
+#include <map>
 #include <memory>
 #include <string>
 
@@ -26,19 +29,52 @@ namespace
 
 extern "C" EMSCRIPTEN_KEEPALIVE const char* proto_call(const char* Line)
 {
-	// Loaded on the first call and kept. "tables" loads them again, for a run whose numbers the
-	// page has just changed in its own copy, and answers as "rules" does. The game that was
-	// going on by the old numbers is over.
-	static std::unique_ptr<const Proto::FWorld> World;
+	// Loaded when a run first plays by them and kept, one for each preset: a new run plays by the
+	// newest rules, and a save goes on by the ones it was started with. "tables" loads them again,
+	// for a run whose numbers the page has just changed in its own copy, and answers as "rules"
+	// does. The game that was going on by the old numbers is over.
+	static std::map<std::string, std::unique_ptr<const Proto::FWorld>> Worlds;
 	static std::unique_ptr<Proto::FGame> Game;
+	static std::string Preset;
 	static std::string Answer;
 	const std::string Asked = Line != nullptr ? Line : "";
 	const bool bAgain = Asked == "tables";
+	const auto NewGame = [](const std::string& Row)
+	{
+		std::unique_ptr<const Proto::FWorld>& World = Worlds[Row];
+		if (World == nullptr)
+		{
+			World = std::make_unique<const Proto::FWorld>(Proto::LoadWorld(RepoRoot(), Row));
+		}
+		return std::make_unique<Proto::FGame>(*World);
+	};
 	if (Game == nullptr || bAgain)
 	{
 		Game.reset(); // it plays by the old ones
-		World = std::make_unique<const Proto::FWorld>(Proto::LoadWorld(RepoRoot()));
-		Game = std::make_unique<Proto::FGame>(*World);
+		Worlds.clear();
+		Preset = Proto::NewRunPreset;
+		Game = NewGame(Preset);
+	}
+
+	const std::string Resume = "resume ";
+	const bool bResume = Asked.compare(0, Resume.size(), Resume) == 0;
+	std::string Wanted = bResume ? Proto::FGame::PresetOf(Asked.substr(Resume.size())) : Asked.compare(0, 4, "new ") == 0 ? Proto::NewRunPreset : Preset;
+	if (bResume && Wanted != Preset && std::find(std::begin(Proto::Presets), std::end(Proto::Presets), Wanted) != std::end(Proto::Presets))
+	{
+		// The run that was on stays on, unless this save opens.
+		std::unique_ptr<Proto::FGame> Next = NewGame(Wanted);
+		Answer = Next->Call(Asked);
+		if (Next->Playing())
+		{
+			Game = std::move(Next);
+			Preset = Wanted;
+		}
+		return Answer.c_str();
+	}
+	if (!bResume && Wanted != Preset)
+	{
+		Game = NewGame(Wanted);
+		Preset = Wanted;
 	}
 	Answer = Game->Call(bAgain ? "rules" : Asked);
 	return Answer.c_str();

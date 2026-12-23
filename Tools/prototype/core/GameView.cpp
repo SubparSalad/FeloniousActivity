@@ -11,6 +11,7 @@ namespace Proto
 	namespace
 	{
 		constexpr int LookPlaces = 3; // a thousandth is finer than any screen draws
+		constexpr float LookBagGrams = 3.5f; // a tray is priced by the eighth, the bag most regulars buy
 
 		const char* PhaseName(EPhase Phase)
 		{
@@ -137,7 +138,8 @@ namespace Proto
 			for (const FTray& Tray : R.Trays)
 			{
 				Json.Object().Str("key", Tray.Key).Str("kind", Tray.bStash ? "stash" : "harvest").Str("product", Product(Tray.bStash));
-				Json.Str("where", Tray.bOnTable ? "table" : "closet").Fixed("grams", LooseGrams(Tray), 1).Close();
+				Json.Str("where", Tray.bOnTable ? "table" : "closet").Fixed("grams", LooseGrams(Tray), 1);
+				Json.Raw("story", BudJson(Tray, W.PackageByGrams(LookBagGrams), true)).Close();
 			}
 			Part("trays", Json.Close().Text());
 		}
@@ -158,7 +160,8 @@ namespace Proto
 			{
 				const int Package = W.PackageByGrams(Bag.Bag.TargetGrams);
 				Json.Object().Int("number", Bag.Number).Str("product", Product(Bag.bStash));
-				Json.Str("size", Package < 0 ? "" : Setup().PackageSizes[static_cast<std::size_t>(Package)].Name).Close();
+				Json.Str("size", Package < 0 ? "" : Setup().PackageSizes[static_cast<std::size_t>(Package)].Name);
+				Json.Str("from", TellsBuds() ? Bag.From : "").Str("grade", TellsBuds() ? GradeWord(Bag.Bag.Quality.Grade) : "").Close();
 			}
 			Part("bags", Json.Close().Text());
 		}
@@ -237,6 +240,10 @@ namespace Proto
 				if (bHaggling)
 				{
 					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
+					Json.Bool("final", EconomySim::IsFinalOffer(R.Economy, Setup(), Order->Id));
+					const auto Offered = std::find_if(R.Bags.begin(), R.Bags.end(), [this](const FShelfBag& Bag) { return Bag.Number == R.OfferedBag; });
+					const FTray* From = Offered == R.Bags.end() ? nullptr : TrayOf(*Offered);
+					Json.Raw("story", From == nullptr ? "null" : BudJson(*From, Order->Package, false));
 				}
 				Json.Close();
 			}
@@ -291,6 +298,17 @@ namespace Proto
 			{
 				Json.Raw(Key, Line->Row.empty() ? "null" : SpokenJson(*Line));
 			}
+			Json.Array("harvests");
+			for (const std::vector<FSpoken>& Lines : R.Summary.Harvests)
+			{
+				Json.Array();
+				for (const FSpoken& Line : Lines)
+				{
+					Json.RawItem(SpokenJson(Line));
+				}
+				Json.Close();
+			}
+			Json.Close();
 			Json.Int("moneyInCents", Ended.MoneyIn).Int("moneyOutCents", Ended.MoneyOut).Int("cashCents", Ended.CashAtEnd);
 			Json.Int("bagsSold", Ended.BagsSold).Fixed("gramsSold", Ended.GramsSold, 1).Int("bagsOnTable", static_cast<long long>(R.Bags.size()));
 			Json.Fixed("gramsOnTrays", Loose, 1).Int("ordersTexted", Ended.OrdersTexted).Int("customersLost", Ended.CustomersLost);
@@ -358,7 +376,7 @@ namespace Proto
 	{
 		const EconomySim::FRules& Rules = Setup().Rules;
 		FJson Json;
-		Json.Object().Str("build", BuildName).Str("gameRules", GameRulesRow).Int("msPerGameMinute", W.MsPerGameMinute);
+		Json.Object().Str("build", BuildName).Str("gameRules", W.Preset).Int("msPerGameMinute", W.MsPerGameMinute);
 		Json.Int("wakeUpHour", Rules.WakeUpHour).Int("nightStartHour", Rules.NightStartHour).Int("visitFirstHour", Rules.VisitFirstHour).Int("startWeekday", static_cast<int>(Rules.StartDayOfWeek));
 		Json.Object("tuning");
 		for (const FTuningRow& Row : W.Tuning)

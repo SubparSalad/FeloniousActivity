@@ -315,7 +315,7 @@ namespace Proto
 
 		// The jar in the closet: a carefully grown plant of the starter strain, cut down to size.
 		FTray Stash;
-		Stash.Key = "Tray1";
+		Stash.Key = StashKey;
 		Stash.bStash = true;
 		if (DaySim::StartingJar(*W.Strain, *W.PlantRules, W.Lamp, W.StashGrams, Stash.Batch))
 		{
@@ -549,7 +549,8 @@ namespace Proto
 			Refuse("NothingToCut");
 			return;
 		}
-		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, PlantSim::WeightGrams(Tray.Batch)));
+		Tray.HarvestGrams = PlantSim::WeightGrams(Tray.Batch);
+		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
 		R.bPlanted = false;
 		R.Plant = PlantSim::FPlant();
 		if (!(R.Pan.TrueGrams > 0.f))
@@ -690,6 +691,7 @@ namespace Proto
 		}
 		Sealed.Number = ++R.BagsNumbered;
 		Sealed.bStash = Tray->bStash;
+		Sealed.From = Tray->Key;
 		R.Baggies -= 1;
 		Log(SessionSim::BagSealed(ScaleKey, Tray->Key, Sealed.Number, Sealed.Bag));
 		R.Bags.push_back(Sealed);
@@ -1030,6 +1032,7 @@ namespace Proto
 		R.bAsleep = true;
 		R.Summary = FSummary();
 		WritePlantLine();
+		WriteHarvestLines();
 
 		DaySim::SleepUntil(Now(), DaySim::NextMorning(Now(), Hours()),
 			[this](FMinute Minute)
@@ -1190,23 +1193,34 @@ namespace Proto
 				Mention.Middle = Order->MiddlePrice;
 				Mention.Price = Order->AskPrice;
 			}
-			Say(Speaker, Situation, Mention);
+			RemarkAtDoor(Speaker, Mention);
+			Say(Speaker, EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess" : Situation, Mention);
 			break;
 		case EEventType::SaleCompleted:
+		{
+			const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Event.OrderId);
+			const FCents Asked = Order != nullptr ? Order->AskPrice : PriceOf(Event.Package);
 			End("Sold", Event.Amount);
 			Mention.Middle = Event.Amount;
 			Mention.Price = Event.Amount;
 			Cue(FJson().Object().Str("cue", "Cash").Int("cents", Event.Amount).Close().Text());
+			PricedCue(Speaker, "Sold", Event.Package, Asked, Event.Amount);
+			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Situation, Mention);
 			if (Event.BagLine != EconomySim::ELine::None)
 			{
 				Say(Speaker, SituationOf(Event.BagLine), Mention);
 			}
+			RemarkLater(Speaker, Mention);
+			BudSold(Event.Grams, Event.Amount);
 			Left();
 			break;
+		}
 		case EEventType::WalkedAway:
 			End("WalkedAway", Event.Amount);
 			Mention.Price = Event.Amount;
+			PricedCue(Speaker, "WalkedAway", Event.Package, Event.Amount, 0);
+			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Situation, Mention);
 			Left();
 			break;
@@ -1488,6 +1502,16 @@ namespace Proto
 				Value.Kind = FValue::EKind::Grams;
 				Value.Grams = Mention.Grams;
 			}
+			else if (Token == "HarvestGrams")
+			{
+				Value.Kind = FValue::EKind::Grams;
+				Value.Grams = Mention.HarvestGrams;
+			}
+			else if (Token == "PerGram")
+			{
+				Value.Kind = FValue::EKind::Cents;
+				Value.Whole = Mention.PerGram;
+			}
 			else if (Token == "ProductName")
 			{
 				Value.Text = Mention.Product;
@@ -1534,9 +1558,9 @@ namespace Proto
 		Message.Said = Said;
 		Message.Order = OrderId;
 		Message.Minute = Now();
-		if (Situation == "LightBag" || Situation == "HeavyBag")
+		if (Situation == "LightBag" || Situation == "HeavyBag" || Situation.compare(0, 3, "Bud") == 0)
 		{
-			// They weigh it at home, so what they think of it comes a little later.
+			// They weigh it and try it at home, so what they think of it comes a little later.
 			Message.Minute += static_cast<FMinute>(W.Tune("BagTextDelayGameMinutes"));
 			R.OnTheWay.push_back(Message);
 			return;
