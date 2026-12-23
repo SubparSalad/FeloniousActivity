@@ -9,6 +9,8 @@ A phone downloads every one of them before the game opens, so what the page neve
 - The lines of later versions and other slices in Data/Story, which the game would skip
   (InVersion in World.h), and the achievements and counts of later versions, which the sticker
   book skips (LoadJobs).
+- What's written for whoever edits a table, in its Note or Notes column. The column stays, empty:
+  no code asks what it says, and Tools/test-prototype.sh would show it if some did.
 
 Should a table be missing all the same, the page says which one and doesn't start. And
 Tools/test-prototype.sh holds every answer of the page against a program for this PC that
@@ -18,6 +20,7 @@ Usage: python3 page-tables.py <new folder> <folder with the compiled files>
 """
 
 import csv
+import io
 import re
 import sys
 from pathlib import Path
@@ -25,6 +28,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 WORLD = REPO / "Tools/prototype/core/World.h"
 VERSIONED = ("DT_Achievements", "DT_TrackedStats")  # trimmed like the tables of Data/Story
+NOTES = ("Note", "Notes")  # columns for whoever edits the table
 
 
 def presets():
@@ -60,6 +64,21 @@ def in_play(text, played):
     return header + "".join(row for row in rows if kept(row))
 
 
+def without_notes(text):
+    """A table with its notes blanked. One without notes is left byte for byte."""
+    rows = list(csv.reader(io.StringIO(text, newline="")))
+    at = [index for index, name in enumerate(rows[0] if rows else []) if name in NOTES]
+    if not at:
+        return text
+    for row in rows[1:]:
+        for index in at:
+            if index < len(row):
+                row[index] = ""
+    out = io.StringIO(newline="")
+    csv.writer(out, lineterminator="\n").writerows(rows)
+    return out.getvalue()
+
+
 def main(folder, compiled):
     named = set(re.findall(r"\bDT_\w+|[\w-]+(?=\.csv)", "\n".join(path.read_text() for path in code(compiled))))
     played = presets()
@@ -71,7 +90,7 @@ def main(folder, compiled):
             copy.parent.mkdir(parents=True, exist_ok=True)
             text = table.read_text(newline="")
             trim = table.parent.name == "Story" or table.stem in VERSIONED
-            copy.write_text(in_play(text, played) if trim else text, newline="")
+            copy.write_text(without_notes(in_play(text, played) if trim else text), newline="")
 
 
 if __name__ == "__main__":

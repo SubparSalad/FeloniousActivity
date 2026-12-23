@@ -91,6 +91,7 @@ Every action is one line. Words are separated by single spaces.
 | `count` | Count the jar. The total comes back as a cue. | |
 | `sleep` | Lie down. The night passes, the game saves, and the phase becomes `summary`. | |
 | `wake` | Leave the summary. The next morning starts. | `NotAsleep` |
+| `back` | Somebody is back after a day away (the page reads the clock). One text that was coming today arrives now, or a regular says hello; at most once a game day, and nothing before waking. | |
 
 While the naming box or the trimming is open, every other action is refused with `NameFirst` or `TrimFirst`, and the clock keeps running, so the page keeps calling `tick`. Before `new` or `resume` everything is refused with `NotStarted`, and outside the `awake` phase with `NotAwake`.
 

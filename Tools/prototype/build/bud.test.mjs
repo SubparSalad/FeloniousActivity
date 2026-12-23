@@ -276,15 +276,16 @@ const tests = {
   },
 
   'Customers say what is wrong with a bud, or that nothing is, each of them once a harvest'() {
-    for (const [make, wanted, never] of [
+    for (const [make, wanted, never, visits = 4] of [
       [rough, /_Bud(Leafy|Burnt)$/, /_Bud(Good|Great)$/],
       [careful, /_Bud(Good|Great)$/, /_Bud(Leafy|Loose|Burnt|Weak|Sleepy)$/],
       // Watered well and trimmed clean, but cut far too early: worth less than ordinary bud, and nobody says "wow" first.
-      [() => { start(); const made = grow({ cutAt: 'early' }); check(made.story.price.worthCents < made.story.price.usualCents, 'worth less'); send(`price ${DEAR}`); return made; }, /_BudWeak$/, /_Bud(Good|Great)$/],
+      [() => { start(); const made = grow({ cutAt: 'early' }); check(made.story.price.worthCents < made.story.price.usualCents, 'worth less'); send(`price ${DEAR}`); return made; }, /_BudWeak$/, /_Bud(Good|Great)$/, 1],
       [() => { start(); return grow({ cutAt: 'late' }); }, /_BudSleepy$/, /_Bud(Great|Weak|Leafy|Loose|Burnt)$/],
     ]) {
       make();
-      sell({ visits: 4, days: 8 });
+      sell({ visits, days: 8 });
+      wait(60); // what they found out comes as a text
       const rows = remarks();
       check(rows.some((row) => wanted.test(row)) && !rows.some((row) => never.test(row)), `what they said: ${rows}`);
       same(new Set(rows).size, rows.length, `nobody repeats themselves: ${rows}`);

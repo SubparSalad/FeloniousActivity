@@ -272,6 +272,11 @@ namespace Proto
 			Tick(Ms);
 			return;
 		}
+		if (Verb == "back")
+		{
+			CameBack();
+			return;
+		}
 		if (Verb == "wake")
 		{
 			if (R.Phase == EPhase::Summary)
