@@ -1,6 +1,6 @@
 # Resume: the open heat bugs
 
-Status: paused on 23 December 2026 to free a job place. No bug is fixed yet. The branch holds this note and a merge of main.
+Status: paused on 23 December 2026 to free a job place. No bug is fixed yet.
 Decisions: fix only the six known bugs, failing test first, one pull request, Opus read before merge. Heat is version two, so version one and the browser game must play the same.
 Done: all six reproduce (72 probe cases). Version one's behavior is recorded (all 1256 tests passed at 1e85935). Both are in project files heat-bugs/heat-probes-and-baseline.tar.gz; unpack in /tmp, then run.sh <repo-dir>.
 Split: HeatModel.* (level report, sag, highest level, heat off) / HallwayModel.* and Data/Hallway (noise sign, flyer). Helpers in separate worktrees were refused by permissions.

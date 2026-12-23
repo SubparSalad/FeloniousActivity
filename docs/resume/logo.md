@@ -1,13 +1,9 @@
 # Resume: logo and store art
 
-**Pick (23 December 2026): 4, the blinds.** Details: [Logo and store art](../marketing/logo-and-capsules.md).
+**Status (23 December 2026): done.** The logo is 4, the blinds. Details: [Logo and store art](../marketing/logo-and-capsules.md).
 
-**Paused 23 December.** The work so far is on the branch `claude/project-thread-noau9r`, not merged, with no pull request.
+**Done:** every picture Steam asks for is drafted by `Tools/make-store-art.py`; the logo is on the title screen's plan and the trailer's title cards; the three ideas not chosen, and their fonts, are kept in `not-chosen` folders; the marketing pages say so.
 
-**Done there:** the three library and page pictures, the other ideas moved to `not-chosen` folders, and the logo on the title screen plan (one color) and the trailer's title cards.
+**Nothing went to Steam.** The pictures are drafts. The [store page brief](../marketing/steam-store-page.md#capsule-art-brief) suggests a human artist finishing the main one, which costs money, so it's the developer's call.
 
-**Left to do:**
-1. Merge `main` into the branch, and look at every new or redrawn picture (so far only helpers have).
-2. Update old text: `docs/marketing/logo-and-capsules.md` (sizes table, "After you pick", "Change something", fonts), `docs/marketing/README.md` and `docs/marketing/screenshots.md`.
-3. On the Steam store page, the hero and page background briefs still say hallway; the art is the blinds. "Catch up the GitHub pages" was editing that page, `docs/README.md` and `Tools/status/systems.toml`.
-4. Run the tools' tests and `Tools/check-repo.sh`, open one pull request, merge when its checks pass.
+**Next, only when a page goes up:** compare the blinds with other games' logos, and say in the AI disclosure that a script drew them.

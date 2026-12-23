@@ -28,7 +28,9 @@ Read on [Steam's own pages](https://partner.steamgames.com/doc/store/assets/stan
 | `icon` | 512 x 512 | The desktop shortcut | Yes |
 | `app-icon` | 184 x 184, JPG | The library's list, chat and notifications | Yes, made from `icon` |
 | `logo` | 1280 wide | On top of the library picture, see-through around it | Yes |
-| Library capsule, library hero, page background | 600 x 900, 3840 x 1240, 1438 x 810 | The library and behind the page | Not yet. For the blinds only |
+| `library-capsule` | 600 x 900 | The tall picture in a player's library | Yes, for the blinds only |
+| `library-hero` | 3840 x 1240 | The wide picture above the game in the library, with no words on it | Yes, for the blinds only |
+| `page-background` | 1438 x 810 | Behind the store page, very dark so the text stays readable | Yes, for the blinds only |
 
 The rules that shape them, from [Steam's asset rules](https://partner.steamgames.com/doc/store/assets/rules?language=english) and our [age ratings research](../research/age-ratings-and-stores.md#the-steam-page):
 
@@ -44,11 +46,11 @@ The rules that shape them, from [Steam's asset rules](https://partner.steamgames
 | The case file | 5.6 |
 | The blinds | 4.9 |
 
-## After you pick
+## After the pick
 
-**Picked on 23 December 2026: 4, the blinds.** What is left is in the [resume note](../resume/logo.md).
+**Picked on 23 December 2026: 4, the blinds.**
 
-1. Claude draws the three missing sizes and puts the logo on the title screen's plan and the trailer's title cards. **The three ideas you didn't pick are kept,** with their fonts, in a folder of their own and marked as not chosen, so you can come back to them.
+1. Every size Steam asks for is drawn. The logo is on the [title screen's plan](../guides/demo-screens/title.md) and the [trailer's title cards](trailer.md#the-two-title-cards). **The three ideas you didn't pick are kept** in [`store-art/not-chosen/`](store-art/not-chosen/README.md), and their fonts in `SourceArt/Marketing/Fonts/not-chosen/`, so you can come back to them.
 2. These drafts are good enough for a devlog or a page for friends. For the real Steam page, the [store page draft](steam-store-page.md#capsule-art-brief) still suggests a human artist finishing the main picture. That costs money, so it's your call, and later.
 3. **Say how they were made.** A script that Claude wrote drew these. If any of them goes on Steam, the [AI disclosure](steam-store-page.md#ai-disclosure) has to say so.
 4. **Check the logo, not only the name.** The trademark search planned before the page goes up should look at pictures too. Other games on Steam use a peephole, and nobody has compared the blinds with other games' logos yet.
@@ -65,7 +67,7 @@ It draws the vector files in `docs/marketing/store-art/`, the pictures on this p
 
 **The colors** are the [style guide's](../visual-style.md), plus a stronger red and blue for police lights. Those two are only for store art.
 
-**The fonts** are all free to use for a logo that's sold, with no credit needed ([the license's own answers](https://openfontlicense.org/ofl-faq/), 1.1). They're in `SourceArt/Marketing/Fonts/` with their licenses, and none of them ships in the game:
+**The fonts** are all free to use for a logo that's sold, with no credit needed ([the license's own answers](https://openfontlicense.org/ofl-faq/), 1.1). They're in `SourceArt/Marketing/Fonts/` with their licenses, the three for the other ideas in `not-chosen` there, and none of them ships in the game:
 
 | Idea | Font |
 | --- | --- |
