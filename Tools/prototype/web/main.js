@@ -19,7 +19,7 @@ import { createCaptions } from './captions.js';
 import { createGoalStrip, nextGoal } from './goals.js';
 import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
 import { eveningOf, GROWN_INTO, isMorning, overnight } from './morning.js';
-import { arrive, noteSeen } from './away.js';
+import { dropIn, noteWrote, textDue } from './away.js';
 import { createSettings, store } from './settings.js';
 import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
@@ -57,7 +57,7 @@ const page = {
   grewNews: null,      // the same, until you look at the closet
   evening: store.read(EVENING), // how the plant stood at bedtime: what morning.js made of it
   leaving: '',         // who is walking away from the door
-  wasAway: false,      // a text arrived because you were away a real day
+  wasAway: false,      // a text is waiting because you were away a real day
   visitDays: 0,        // the days you've dropped in
   get heldBag() { return page.held.startsWith('bag:') ? Number(page.held.slice(4)) : 0; },
   get toggles() { return settings.holdMode() === 'Toggle'; },
@@ -87,7 +87,6 @@ function take(reply) {
   for (const cue of reply.cues || []) hear(cue);
   if (reply.changed && reply.changed.includes('saves') && view.jar) {
     store.write(LAST_RUN, { day: view.clock.day, cents: view.jar.cents, morning: isMorning(ui()) });
-    noteSeen(store);
   }
   if (!reply.changed || reply.changed.length || (reply.cues || []).length) draw();
 }
@@ -338,6 +337,8 @@ const game = {
       captions.clear();
       page.grewNews = night && (night.grewCm || night.stage) ? night : null;
       send('wake');
+      // A text that couldn't be handed over while the day was closed comes with the morning.
+      if (textDue(store, rules.tuning.AwayTextHours)) post();
       room.goTo('closet', true);
     });
   },
@@ -352,7 +353,7 @@ const game = {
   },
   back() { const last = under.pop(); show(last || ''); },
   close() { under = []; if (open === 'phone' || open === 'note') sound.play('PutDown'); show(''); },
-  quit() { noteSeen(store); captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
+  quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   newRun(numbers) { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
@@ -370,14 +371,25 @@ const game = {
   },
 };
 
-// Back to a run after a real day: the game has one text waiting (away.js reads the clock).
-function welcome({ away, days }, comingBack) {
-  page.visitDays = days;
+// Back to a run: counts today, and once a real day a regular's text is waiting (away.js).
+function welcome(comingBack) {
+  page.visitDays = dropIn(store);
   page.wasAway = false;
-  if (!comingBack || !away || view.phase !== 'awake') return;
-  const unread = view.phone.unread;
+  const due = textDue(store, rules.tuning.AwayTextHours); // asked every time: the first asking starts the wait
+  if (comingBack && due) post();
+  else draw();
+}
+
+// Hands the text over, once the game is running and its day has begun. Until then it waits.
+function post() {
+  if (view.phase !== 'awake' || view.clock.minute % 1440 < rules.wakeUpHour * 60) return;
+  const texts = () => view.phone.threads.reduce((sum, thread) => sum + thread.entries.length, 0);
+  const before = texts();
   send('back');
-  page.wasAway = view.phone.unread > unread;
+  page.wasAway = texts() > before;
+  if (page.wasAway) noteWrote(store);
+  if (open && screens[open].pauses) captions.clear(); // the card says it: no caption over its title
+  draw();
 }
 
 function start(begin, then, comingBack = false) {
@@ -395,10 +407,9 @@ function start(begin, then, comingBack = false) {
     }
     $('toast').hidden = true; // what the title said about a save that couldn't be read isn't about this run
     rules = core.rules; // a run can have numbers of its own
-    const came = arrive(store, rules.tuning.AwayTextHours); // before anything notes that you're here
     take(reply);
     page.grewNews = null;
-    welcome(came, comingBack);
+    welcome(comingBack);
     // A run that was left at bedtime opens on the morning after: the night passed while you were away.
     const morning = view.phase === 'awake' && isMorning(ui());
     if (morning) page.stageNews = false; // the card shows it
@@ -610,7 +621,6 @@ document.addEventListener('visibilitychange', () => {
     if (room) room.stopRunning();
     sound.stop();
     leftAt = Date.now();
-    if (view.phase && view.phase !== 'title') noteSeen(store);
     if (view.phase === 'awake' && !(screens[open] && screens[open].pauses) && open !== 'trim' && open !== 'naming') game.open('pause');
   } else {
     lastTick = performance.now();
@@ -624,7 +634,6 @@ document.addEventListener('visibilitychange', () => {
 let leftAt = 0;
 function comeBack() {
   if (!view.phase || view.phase === 'title') return;
-  const came = arrive(store, rules.tuning.AwayTextHours); // before anything notes that you're here
   const slept = open === 'summary' && view.phase === 'summary' && Date.now() - leftAt >= rules.tuning.AwayMinutes * 60000;
   if (slept) {
     page.held = '';
@@ -632,7 +641,7 @@ function comeBack() {
     send('wake');
     room.goTo('closet', true);
   }
-  welcome(came, true);
+  welcome(true);
   if (slept) show('morning');
 }
 
@@ -664,7 +673,7 @@ function keepAcrossUpdates() {
   if (!hot) return;
   if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' ? '' : core.exportSave() }));
   const carryOn = (kept) => {
-    if (kept && kept.save) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); });
+    if (kept && kept.save) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); }, true);
   };
   if (hot.ready) hot.ready(carryOn);
   else carryOn(hot.data);

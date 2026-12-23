@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 94 |
+| v1 | 9 | 103 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
 | v4 | 108 | 189 |
@@ -3795,6 +3795,13 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - You changed something. I can only see four inches of it, but it's a nicer four inches.
 
+**WhileOut** · phone text · v1  
+*Waiting for a player who was away a real day, when nobody was going to order (browser game).*
+
+- Hello. No order. I only wanted to report that the number nine was on time. I've written it down - Lenny
+- Hello. I sat on the bench across from your building for a bit. It's a very good bench. No need to reply - Lenny
+- I found a button on the bus. It isn't yours or you'd have said. I'm keeping it safe - Lenny
+
 ### Kai
 
 **FirstOrder** · phone text · v1
@@ -4209,6 +4216,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - wait. is that new. it looks like a person lives in there now
 
+**WhileOut** · phone text · v1
+
+- yo a pigeon followed me six blocks. we're friends now i guess
+- no order. just checking the phone still works. it does. W
+- made rice. didn't burn it. telling everybody
+
 ### Nadia
 
 **FirstOrder** · phone text · v1
@@ -4575,6 +4588,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **RoomNoticed** · at the door · v5
 
 - You've tidied. Good. I can stop pretending not to look.
+
+**WhileOut** · phone text · v1
+
+- Nothing to order. I've finished a crossword in 11 minutes and there was nobody to tell.
+- Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.
+- Only a note: the corner store now closes at 9. I found this out at 9:04.
 
 ### Tobes
 

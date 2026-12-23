@@ -375,7 +375,8 @@ namespace EconomySim
 	// no text is planned for the rest of today.
 	bool TextAhead(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents);
 
-	// Whether this regular has written before and still would today, so they might just say hello.
+	// Whether this regular has written before, still would today and has no order open, so they
+	// might just say hello.
 	bool KeepsInTouch(const FEconomy& Economy, const FSetup& Setup, int Customer);
 
 	// Accepts or declines a texted order. Returns false if there is no such order waiting.

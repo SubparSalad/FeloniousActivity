@@ -1533,6 +1533,7 @@ SIM_TEST("a text sent ahead for a player who was away moves one order and adds n
 			{
 				++Moved;
 				EXPECT_TRUE(Texts.back().Minute == Ahead.Minute, "it arrives now");
+				EXPECT_TRUE(!KeepsInTouch(Ahead, Setup(), Texts.back().Customer), "nobody says hello while their order is open");
 			}
 		}
 		AdvanceTo(Plain, Setup(), At(8, Setup().Rules.WakeUpHour), PlainEvents);

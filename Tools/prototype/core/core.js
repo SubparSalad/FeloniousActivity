@@ -176,7 +176,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   let view = ask('view');
   let sitting = null; // { id, tester, started }, and { numbers } where the run changed some
   let writtenSaves = -1;
-  let lastWrite = 0;
+  let lastWrite = -Infinity; // by performance.now(): the phone's clock can be set back mid-game
 
   // The core sends the parts of the view that changed; the page always gets the whole of it.
   function play(line) {
@@ -209,7 +209,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   // Writes the game exactly as it stands.
   function write() {
     if (!sitting) return;
-    lastWrite = Date.now();
+    lastWrite = performance.now();
     writtenSaves = view.saves;
     const others = logIndex().filter((entry) => entry.id !== sitting.id);
     for (const old of others.splice(0, Math.max(0, others.length + 1 - LOGS_KEPT))) storage.remove(`log.${old.id}`);
@@ -233,7 +233,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   // While playing, only when the game has something new worth keeping, and not too often.
   function keep(now) {
-    if (view.saves !== writtenSaves && (now || Date.now() - lastWrite >= WRITE_EVERY_MS)) write();
+    if (view.saves !== writtenSaves && (now || performance.now() - lastWrite >= WRITE_EVERY_MS)) write();
   }
 
   // A phone can close a page without warning, so the game is written on the way out.

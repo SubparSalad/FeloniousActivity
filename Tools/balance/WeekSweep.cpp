@@ -8,7 +8,7 @@
 // changes, the sweep changes with it. Nothing here is a tuning value.
 //
 // Usage (the sweep script does this for you):
-//   SIM_REPO_ROOT=/path/to/copy ./week-sweep 100 [choices]
+//   SIM_REPO_ROOT=/path/to/copy ./week-sweep 100 [choices] [comes-back]
 
 #include "WeekPlaythroughTests.cpp"
 
@@ -159,12 +159,12 @@ namespace
 		return Out;
 	}
 
-	bool PrintWeeks(const FStyle& Style, int Weeks)
+	bool PrintWeeks(const FStyle& Style, int Weeks, const FRunOptions& Options)
 	{
 		std::printf(":[");
 		for (int Run = 1; Run <= Weeks; ++Run)
 		{
-			const std::vector<double> Row = Numbers(PlayWeek(Style, static_cast<std::uint64_t>(Run)));
+			const std::vector<double> Row = Numbers(PlayWeek(Style, static_cast<std::uint64_t>(Run), Options));
 			if (Row.size() != std::size(Fields))
 			{
 				std::fprintf(stderr, "week-sweep: %zu numbers for %zu fields\n", Row.size(), std::size(Fields));
@@ -208,10 +208,19 @@ namespace
 int main(int ArgCount, char** Args)
 {
 	const int Weeks = ArgCount > 1 ? std::atoi(Args[1]) : 100;
-	const bool bChoices = ArgCount > 2 && std::string(Args[2]) == "choices"; // also play the careful player with one habit changed
-	if (Weeks < 1)
+	bool bChoices = false; // also play the careful player with one habit changed
+	FRunOptions Options;   // "comes-back": everybody is back after a real day before every game morning
+	bool bUnknown = false;
+	for (int Index = 2; Index < ArgCount; ++Index)
 	{
-		std::fprintf(stderr, "Usage: week-sweep <weeks per player>\n");
+		const std::string Word = Args[Index];
+		bChoices = bChoices || Word == "choices";
+		Options.bComesBack = Options.bComesBack || Word == "comes-back";
+		bUnknown = bUnknown || (Word != "choices" && Word != "comes-back");
+	}
+	if (Weeks < 1 || bUnknown)
+	{
+		std::fprintf(stderr, "Usage: week-sweep <weeks per player> [choices] [comes-back]\n");
 		return 2;
 	}
 
@@ -247,7 +256,7 @@ int main(int ArgCount, char** Args)
 		{
 			std::printf(StyleIndex > 0 ? "," : "");
 			PrintText(SweepStyles[StyleIndex]->Name);
-			if (!PrintWeeks(*SweepStyles[StyleIndex], Weeks))
+			if (!PrintWeeks(*SweepStyles[StyleIndex], Weeks, Options))
 			{
 				return 1;
 			}
@@ -261,7 +270,7 @@ int main(int ArgCount, char** Args)
 		{
 			std::printf(Index > 0 ? "," : "");
 			PrintText(List[Index].Name);
-			if (!PrintWeeks(List[Index].Style, Weeks))
+			if (!PrintWeeks(List[Index].Style, Weeks, Options))
 			{
 				return 1;
 			}
