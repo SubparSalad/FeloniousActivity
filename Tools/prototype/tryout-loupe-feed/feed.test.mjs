@@ -16,18 +16,17 @@ const copy = mkdtempSync(path.join(tmpdir(), 'feed-test-'));
 process.on('exit', () => rmSync(copy, { recursive: true, force: true }));
 for (const folder of ['web', 'tryout-loupe-feed']) cpSync(path.join(HERE, '..', folder), path.join(copy, folder), { recursive: true });
 const stub = (file, text) => { if (!existsSync(path.join(copy, file))) writeFileSync(path.join(copy, file), text); };
-stub('web/loupe.js', 'export function createLoupe() {}\n');
-stub('web/loupe.css', '');
+stub('tryout-loupe-feed/loupe.js', 'export function createLoupe() {}\n');
+stub('tryout-loupe-feed/loupe.css', '');
 stub('tryout-loupe-feed/loupe-stand.js', "export const VARIANTS = [{ id: 'A', label: 'Stub' }];\nexport function mount() { return { destroy() {} }; }\n");
 
 // The screen never buzzes by itself: it asks the game, which knows an iPhone has no vibration.
-assert.doesNotMatch(readFileSync(path.join(copy, 'web/feed.js'), 'utf8'), /\.vibrate\(/);
+assert.doesNotMatch(readFileSync(path.join(copy, 'tryout-loupe-feed/feed.js'), 'utf8'), /\.vibrate\(/);
 
 // ---- The made-up rules, on their own ----
 
-cpSync(path.join(copy, 'tryout-loupe-feed/feed-stand.js'), path.join(copy, 'web/feed-stand.js'));
-writeFileSync(path.join(copy, 'web/package.json'), '{"type":"module"}');
-const { createSim } = await import(pathToFileURL(path.join(copy, 'web/feed-stand.js')));
+writeFileSync(path.join(copy, 'tryout-loupe-feed/package.json'), '{"type":"module"}');
+const { createSim } = await import(pathToFileURL(path.join(copy, 'tryout-loupe-feed/feed-stand.js')));
 
 // One whole run. seen[n] is the plant as it looks on the morning of day n.
 function play(choose) {

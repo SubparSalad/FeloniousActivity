@@ -328,7 +328,7 @@ export function createFeed(game, { variant = 'B' } = {}) {
         <p class="feed-help" data-at="help"></p>
         <button type="button" class="btn small feed-back" data-act="empty" hidden>Pour it back</button>
       </div>
-      <svg viewBox="0 -8 360 196" preserveAspectRatio="xMidYMax meet" data-at="bench" role="group" aria-label="Bottle, cap and watering can">
+      <svg viewBox="0 -8 360 196" preserveAspectRatio="xMidYMax meet" data-at="bench" tabindex="-1" role="group" aria-label="Bottle, cap and watering can">
         <path d="M6 ${CAP.floor + 3} H354" stroke="#464c56" stroke-width="3"/>
         <ellipse data-at="puddle" cx="${CAP.x + half + 7}" cy="${CAP.floor + 2}" rx="17" ry="3.5" fill="#b98a3c" display="none"/>
         <g data-at="can" transform="translate(300 ${CAP.floor}) scale(2.1)">${CAN}</g>

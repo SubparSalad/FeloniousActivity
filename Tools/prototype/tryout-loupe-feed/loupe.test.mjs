@@ -14,8 +14,8 @@ mkdirSync(SHOTS, { recursive: true });
 const copy = mkdtempSync(path.join(tmpdir(), 'loupe-test-'));
 for (const name of ['web', 'tryout-loupe-feed']) cpSync(path.join(HERE, '..', name), path.join(copy, name), { recursive: true });
 for (const [name, body] of [
-  ['web/feed.js', 'export function createFeed() {}\n'],
-  ['web/feed.css', ''],
+  ['tryout-loupe-feed/feed.js', 'export function createFeed() {}\n'],
+  ['tryout-loupe-feed/feed.css', ''],
   ['tryout-loupe-feed/feed-stand.js', "export const VARIANTS = [{ id: 'A', label: 'Not built' }];\nexport function mount() { return { destroy() {} }; }\n"],
 ]) if (!existsSync(path.join(copy, name))) writeFileSync(path.join(copy, name), body);
 const { openPhone, PHONES } = await import(pathToFileURL(path.join(copy, 'tryout-loupe-feed/phone.mjs')).href);

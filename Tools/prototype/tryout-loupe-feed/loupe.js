@@ -446,7 +446,7 @@ export function createLoupe(game, { variant = 'A' } = {}) {
     const key = [px, spot.x, spot.y, pot.clearShare, pot.amberShare, pot.hairShare, shapeKey].join();
     if (key === artKey) return;
     artKey = key;
-    if (glassArt.width !== px) glassArt.width = glassArt.height = px;
+    if (glassArt.width !== px || glassArt.height !== px) glassArt.width = glassArt.height = px;
     const g = glassArt.getContext('2d');
     const zoom = (dpr * layout.r) / VIEW;
     const look = () => g.setTransform(zoom, 0, 0, zoom, px / 2 - spot.x * zoom, px / 2 - spot.y * zoom);
@@ -667,7 +667,8 @@ export function createLoupe(game, { variant = 'A' } = {}) {
   root.addEventListener('contextmenu', (event) => event.preventDefault());
   root.addEventListener('selectstart', (event) => event.preventDefault());
 
-  root.addEventListener('keydown', (event) => {
+  // Listened for on the page while the screen is up, so a mouse click doesn't switch the keys off.
+  function keys(event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -688,7 +689,7 @@ export function createLoupe(game, { variant = 'A' } = {}) {
       wakeFocus();
     }
     draw();
-  });
+  }
 
   root.addEventListener('click', (event) => {
     const button = event.target.closest('[data-act]');
@@ -709,6 +710,7 @@ export function createLoupe(game, { variant = 'A' } = {}) {
       // Only a screen at the very top of the phone has to keep clear of the notch.
       root.classList.toggle('at-top', root.getBoundingClientRect().top < 1);
       document.addEventListener('visibilitychange', hidden);
+      document.addEventListener('keydown', keys);
       if (watcher) watcher.disconnect();
       watcher = new ResizeObserver(fit);
       watcher.observe(stage); // fires once the screen is on the page, too
@@ -731,6 +733,7 @@ export function createLoupe(game, { variant = 'A' } = {}) {
       if (watcher) watcher.disconnect();
       watcher = null;
       document.removeEventListener('visibilitychange', hidden);
+      document.removeEventListener('keydown', keys);
       stopFocus();
       clearTimeout(flashing);
       flashing = 0;
