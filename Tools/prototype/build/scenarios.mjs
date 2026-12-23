@@ -323,6 +323,25 @@ const scenarios = {
     same(card().bagPriceCents, told, 'the order card afterwards');
   },
 
+  'Nobody says "as always" the first time they buy'() {
+    let thanked = 0;
+    for (let seed = 1; seed <= 16; seed += 1) {
+      const order = firstOrder(seed);
+      send(`accept ${order.id}`);
+      send(`price ${core.rules.price.minCents}`); // cheap, so nobody haggles
+      weigh(order.package);
+      send('seal');
+      until(() => view.door.knocking, 'the knock');
+      send('door open');
+      forget();
+      send(`offer ${newestBag()}`);
+      const thanks = cues('Say').map((cue) => cue.line.row).find((row) => row.includes('_Thanks'));
+      if (thanks) thanked += 1;
+      check(thanks !== 'Lenny_Thanks_02', `seed ${seed}: ${thanks} on a first visit`);
+    }
+    check(thanked >= 8, `only ${thanked} first sales had a thank you`);
+  },
+
   'Nobody asks for a loyal customer discount on their first visit'() {
     for (let seed = 1; seed <= 8; seed += 1) {
       let order = firstOrder(seed);
