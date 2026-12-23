@@ -58,15 +58,32 @@ namespace CustodySim
 			}
 		}
 
+		// With somebody still home, whoever they're serving and tonight's order aren't the arrest's to take.
+		bool StaysForWhoeverIsHome(const FHoldings& Has, const EconomySim::FOrder& Order)
+		{
+			using EconomySim::EOrderStatus;
+			const bool bAtTheDoor = Order.Status == EOrderStatus::AtDoor || Order.Status == EOrderStatus::Haggling;
+			const bool bTonight = (Order.Status == EOrderStatus::Texted || Order.Status == EOrderStatus::Accepted)
+				&& CaseSim::DayOf(Order.VisitMinute) <= CaseSim::DayOf(Has.Economy->Minute);
+			return Has.bSomebodyStillHome && (bAtTheDoor || bTonight);
+		}
+
+		// Whoever stands at the partner's door, or is expected there tonight, isn't among those who hear and stay away.
+		bool IsServedByWhoeverIsHome(const FHoldings& Has, int Customer)
+		{
+			return std::any_of(Has.Economy->Orders.begin(), Has.Economy->Orders.end(),
+				[&Has, Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer && StaysForWhoeverIsHome(Has, Order); });
+		}
+
 		// The regulars who trust you least stop texting. Their last text is the model's own. Whoever
 		// trusted you most comes back first, one every RegularBackDays, a little warier than you met them.
 		int LoseRegulars(const FHoldings& Has, const FData& Data, double Share, FHeard& OutHeard)
 		{
 			EconomySim::FEconomy& Economy = *Has.Economy;
 			const EconomySim::FSetup& Setup = *Has.Setup;
-			if (!Setup.Trust.bEnabled || Share >= 1.0)
+			if (Economy.bEvicted || !Setup.Trust.bEnabled || Share >= 1.0)
 			{
-				return 0; // nobody remembers anything before demo version 3
+				return 0; // nobody remembers anything before demo version 3, or once the run is over
 			}
 			const double Stops = static_cast<double>(Setup.Trust.Rules.StopsOrderingBelowTrust);
 			const int Today = CaseSim::DayOf(Economy.Minute);
@@ -81,7 +98,7 @@ namespace CustodySim
 					{
 						++Waiting;
 					}
-					else if (!Regular.bElsewhere) // whoever buys from a rival crew has already gone
+					else if (!Regular.bElsewhere && !IsServedByWhoeverIsHome(Has, static_cast<int>(Index))) // whoever buys from a rival crew has already gone
 					{
 						Texting.push_back(Index);
 					}
@@ -104,7 +121,7 @@ namespace CustodySim
 					Regular.Trust = 0.0;
 				}
 				Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
-					[Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer; }), Economy.Orders.end());
+					[&Has, Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer && !StaysForWhoeverIsHome(Has, Order); }), Economy.Orders.end());
 				EconomySim::FEvent Goodbye;
 				Goodbye.Type = EconomySim::EEventType::StoppedTexting;
 				Goodbye.Minute = Economy.Minute;
@@ -221,7 +238,8 @@ namespace CustodySim
 		}
 		EconomySim::FEconomy& Economy = *Has.Economy;
 		const int Today = CaseSim::DayOf(Economy.Minute);
-		Economy.Orders.clear();
+		Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
+			[&Has](const EconomySim::FOrder& Order) { return !StaysForWhoeverIsHome(Has, Order); }), Economy.Orders.end());
 		for (EconomySim::FRegular& Regular : Economy.Regulars)
 		{
 			// Whoever was going to stay away a while still does, counted from the day you're back.
@@ -242,10 +260,12 @@ namespace CustodySim
 	namespace
 	{
 		// The places past the studio have bills and letters of their own, and so does the man who reads a shop's books.
-		void PlacesWait(const FHoldings& Has, const FData& Data, int HomeDay, bool bLong, FHeard& OutHeard)
+		void PlacesWait(const FHoldings& Has, const FData& Data, std::int64_t Minute, int HomeDay, bool bLong, FHeard& OutHeard)
 		{
 			if (Data.Rules.bEnabled && Has.Property != nullptr && Has.PropertyData != nullptr)
 			{
+				// A letter counts the days you're home, so the places have to be up to the day you're taken.
+				PropertySim::AdvanceTo(*Has.Property, *Has.PropertyData, Minute, OutHeard.Property);
 				PropertySim::LockedUp(*Has.Property, *Has.PropertyData, HomeDay, bLong, OutHeard.Property);
 			}
 			if (Data.Rules.bEnabled && Has.Fronts != nullptr && Has.FrontData != nullptr)
@@ -264,21 +284,27 @@ namespace CustodySim
 			return TakeFor(Has, Data, Carryover, Event.From, Event.To, OutHeard);
 		case EEventType::Booked:
 			BillsWait(Has, Custody, Data, CaseSim::DayOf(Event.Minute), RentBill);
-			PlacesWait(Has, Data, CaseSim::DayOf(Event.Minute), false, OutHeard);
+			PlacesWait(Has, Data, Event.Minute, CaseSim::DayOf(Event.Minute), false, OutHeard);
 			break;
 		case EEventType::WentInside:
 			WhileAway(Has, Custody, Data, Event.Index, RentBill);
-			PlacesWait(Has, Data, Event.Index, false, OutHeard);
+			PlacesWait(Has, Data, Event.Minute, Event.Index, false, OutHeard);
 			break;
 		case EEventType::CameHome:
 			HomeEarly(Has, Event.Index);
 			if (Data.Rules.bEnabled && Has.Property != nullptr && Has.PropertyData != nullptr)
 			{
+				PropertySim::AdvanceTo(*Has.Property, *Has.PropertyData, Event.Minute, OutHeard.Property);
 				PropertySim::CameHome(*Has.Property, *Has.PropertyData);
 			}
 			if (Data.Rules.bEnabled && Has.Fronts != nullptr && Has.FrontData != nullptr)
 			{
 				FrontSim::CameHome(*Has.Fronts, *Has.FrontData);
+			}
+			// Somebody who waited inside is sentenced first and sent home second, and home under a monitor still can't earn.
+			if (Custody.Phase == EPhase::ServingAtHome && (Custody.Terms.Sets >> static_cast<unsigned>(ERuleSet::HouseArrest) & 1u) != 0)
+			{
+				PlacesWait(Has, Data, Event.Minute, CaseSim::DayOf(Event.Minute) + Custody.Terms.Days, false, OutHeard);
 			}
 			break;
 		case EEventType::Sentenced:
@@ -293,7 +319,7 @@ namespace CustodySim
 				}
 				if (Kind == ESentence::HouseArrest || Kind == ESentence::Prison)
 				{
-					PlacesWait(Has, Data, LastDay, Kind == ESentence::Prison, OutHeard);
+					PlacesWait(Has, Data, Event.Minute, LastDay, Kind == ESentence::Prison, OutHeard);
 				}
 			}
 			break;

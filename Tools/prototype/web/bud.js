@@ -3,7 +3,7 @@
 // the stash jar on the table, and from the strip at the door.
 
 import { setHtml } from './dom.js';
-import { budPicture, dollars, priceStack, saleWords } from './receipt.js';
+import { budPicture, dollars, loadBudPictures, priceStack, saleWords } from './receipt.js';
 import { escapeHtml, gramsText } from './words.js';
 
 const GRADES = ['Shake', 'Mids', 'Good', 'Loud', 'Exotic']; // worst first
@@ -68,7 +68,7 @@ export function createBud(game) {
     pauses: true,
     // Say what to look at before opening: a tray's key, or a Priced cue.
     show(what) { subject = what; told = null; },
-    opened(ui) { draw(ui); body.scrollTop = 0; },
+    opened(ui) { draw(ui); body.scrollTop = 0; loadBudPictures().then(() => draw(ui)); },
     update: draw,
   };
 }

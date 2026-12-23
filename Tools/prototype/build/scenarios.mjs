@@ -1176,9 +1176,9 @@ scenarios['Every run can be stepped through and copied out, with the numbers it 
 // ---- How long a phone waits
 
 scenarios['The page is small enough that a phone on a weak connection has the game within seconds'] = () => {
-  // The report comes down when somebody opens it, and the -js builds only where WebAssembly is refused.
-  // Sounds and pictures come after the title, so only what the game is made of counts, in every folder.
-  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !name.startsWith('report') && !name.includes('-js.'))
+  // The report and the try-outs in hands/ come down when somebody opens them, the sounds after the
+  // title, and the -js builds only where WebAssembly is refused.
+  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !/^(report|hands\/)|-js\./.test(name))
     .map((name) => [name, Math.round(statSync(`${folder}/${name}`).size / 1024)]).sort((a, b) => b[1] - a[1]);
   const kilobytes = files.reduce((sum, [, size]) => sum + size, 0);
   // At 200 KB a second, which is a weak phone connection, this is six seconds.

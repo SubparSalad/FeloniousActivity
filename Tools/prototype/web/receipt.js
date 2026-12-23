@@ -3,7 +3,6 @@
 // it. At the door there are also the chips over a haggle, and the strip that says how a sale
 // ended.
 
-import { BUD_VIEW, budCloseUp } from './closeups/bud.js';
 import { escapeHtml } from './words.js';
 
 const STAY_MS = 6000;   // how long the strip stays, not counting the time a finger is on it
@@ -34,9 +33,19 @@ function packageName(rules, row) {
   return found ? found.displayName : String(row).toLowerCase();
 }
 
+// The drawing is long, and nobody sees a bud before a run is under way, so it comes down once
+// the title is up. Until then, and where it never arrives, its place on the card stays empty.
+const BUD_VIEW = '0 0 360 400';
+let drawing = null;
+let coming = null;
+export function loadBudPictures() {
+  coming ??= import('./closeups/bud.js').then((made) => { drawing = made; }, () => { coming = null; });
+  return coming;
+}
+
 // view crops the drawing for a small picture: left, top, width, height.
-export function budPicture(look, kind, view = `0 0 ${BUD_VIEW[0]} ${BUD_VIEW[1]}`) {
-  return `<svg class="${kind}" viewBox="${view}" aria-hidden="true">${budCloseUp(look || {})}</svg>`;
+export function budPicture(look, kind, view = BUD_VIEW) {
+  return `<svg class="${kind}" viewBox="${view}" aria-hidden="true">${drawing ? drawing.budCloseUp(look || {}) : ''}</svg>`;
 }
 
 // A bar of money: the part still there, the part this step took (striped), and where

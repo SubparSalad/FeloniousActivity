@@ -61,7 +61,9 @@ export function createStation(game) {
       const alike = trays.filter((other) => other.kind === t.kind && other.product === t.product);
       return art.shortName(t.product || 'Your harvest', 16) + (alike.length > 1 ? ` ${alike.indexOf(t) + 1}` : '');
     };
-    setHtml(at('trays'), trays.length > 1 ? trays.map((t) => `<button data-act="tray" data-row="${t.key}" aria-pressed="${t.key === scale.tray}">${escapeHtml(trayName(t))}</button>`).join('') : '');
+    // An emptied tray drops out of the row, unless it is the one being weighed from.
+    const tabs = trays.filter((t) => t.grams > 0 || t.key === scale.tray);
+    setHtml(at('trays'), tabs.length > 1 ? tabs.map((t) => `<button data-act="tray" data-row="${t.key}" aria-pressed="${t.key === scale.tray}">${escapeHtml(trayName(t))}</button>`).join('') : '');
 
     paint(root, 'tray', [tray && tray.key, tray && Math.ceil(tray.grams * 2)], () => (tray
       ? `<g transform="translate(180 356)">${tray.kind === 'stash' ? `<g transform="translate(-134 -14) scale(1.35)">${art.jar(0)}</g>` : ''}<g transform="translate(${tray.kind === 'stash' ? 28 : 0} 0) scale(1.85)">${art.tray(tray.grams, Number(tray.key.replace(/\D/g, '')) || 3)}</g></g>` : ''));

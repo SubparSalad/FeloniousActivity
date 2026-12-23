@@ -120,7 +120,7 @@ CASE_EVIDENCE = [
     "CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
     "PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
     "FrontAudit", "NetWorthGap", "KnownAssociates", "CrewArrest", "CrewStatement", "CrewTip",
-    "NotebookSeized",
+    "NotebookSeized", "NetWorthAnalysis",
 ]
 CASE_LINES = ["None", "ReasonableSuspicion", "ProbableCause", "BeyondReasonableDoubt"]
 CASE_WARRANTS = ["Search", "Arrest"]
@@ -351,6 +351,7 @@ TABLES = {
         "FrontVisitRules": row_of("DT_FrontVisitRules"),
         "RivalRules": row_of("DT_TurfRules"),
         "DeputyRules": row_of("DT_DeputyRules"),
+        "InvestigatorRules": row_of("DT_InvestigatorRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -1802,6 +1803,22 @@ TABLES.update({
 # check_products() below; Tools/products.py plays the numbers.
 DEPUTY_SPOT = row_of("DT_DeputySpots", none=False)
 TABLES.update({     # the one-hour deputy test
+    "Law/DT_InvestigatorRules.csv": {
+        "Release": RELEASE,
+        "AssignAtMoneyStrength": ("num", 0.1, 1000),
+        "DrugThinBelow": ("num", 0, 1000),
+        "RecordsDays": ("int", 1, 60),
+        "AnswerDays": ("int", 1, 60),
+        "LookbackWeeks": ("int", 1, 26),
+        "MinUnexplainedUSD": ("num", 0.01, 1000000000),
+        "AccountantFeeUSD": ("num", 0, 1000000000),
+        "AccountantExplainsPercent": ("num", 0, 100),
+        "SettleTaxPercent": ("num", 0, 100),
+        "SettlePenaltyPercent": ("num", 0, 100),
+        "FindingUnitUSD": ("num", 0.01, 1000000000),
+        "CooldownDays": ("int", 0, 365),
+        "Notes": MAY_BE_BLANK,
+    },
     "Deputy/DT_DeputyRules.csv": {
         "CaseRules": row_of("DT_CaseRules", none=False),
         "CustodyRules": row_of("DT_CustodyRules", none=False),
@@ -3076,6 +3093,7 @@ NEEDED = {
 # tables points at them.
 LOOKED_UP = {
     "Law/DT_CaseRules.csv": {"Stage3": "the case file plays by it in stage 3", "Update2": "the case file plays by it once there is a crew"},
+    "Law/DT_InvestigatorRules.csv": {"Stage3": "the financial investigator plays by it in stage 3"},
     "Money/DT_MoneyRules.csv": {"Standard": "money washing plays by it"},
     "Progression/DT_SkillRules.csv": {"Arcade": "it's the preset with faster practice", "Hardcore": "it's the preset with rust"},
     "Progression/DT_SkillMilestones.csv": dict.fromkeys(MILESTONES_READ, "the skills look it up to know what you can do"),
@@ -6395,6 +6413,14 @@ def check_hallway(rows_of):
             problem(f"{where}, row {name}, AtLeast", f"must be {line:g}, the same as {source}, or the sign would lie.")
 
 
+def check_investigator(rows_of):
+    """The financial investigator (Data/Law/DT_InvestigatorRules): it works the case file and reads the money."""
+    for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        if row.get("InvestigatorRules", "None") != "None" and "None" in (row.get("CaseRules", "None"), row.get("MoneyRules", "None")):
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, InvestigatorRules",
+                    "needs CaseRules and MoneyRules too: there is no paper trail to read, or no case file to add to.")
+
+
 def check_deputy(rows_of):
     """The one-hour deputy test in Data/Deputy (docs/proposals/solo-cop-career.md). bash Tools/test-sim.sh plays it."""
     for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
@@ -7294,6 +7320,7 @@ def check_rules(tables):
 
     check_rivals(rows_of)
     check_deputy(rows_of)
+    check_investigator(rows_of)
     check_fronts(rows_of)
     check_products(rows_of)
 

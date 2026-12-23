@@ -43,11 +43,13 @@ namespace LaunderingSim
 	{
 		ESignal Signal = ESignal::LargeCashReport;
 		std::int64_t Minute = 0;      // in-game minutes since midnight at the start of day 1, as the economy and heat count
-		// How big it is. 1 for one ordinary occurrence (a report, a flag, a purchase).
+		// How big it is. 1 for one ordinary occurrence (a flag, a purchase).
+		// For LargeCashReport: the money reported divided by the report limit, so 27 is
+		// 27 times the limit. The sizes of a day's reports add up to the day's total.
 		// For FrontDoesntAddUp and LifestyleGap: the gap as a share of what can be
 		// explained, so 0.5 means 50% more than the front or Cover supports.
 		float Size = 1.f;
-		std::int64_t AmountCents = 0; // the money involved: the day's deposits, the payments, or the gap
+		std::int64_t AmountCents = 0; // the money involved: the reported deposits, the payments, or the gap
 		ELink Link = ELink::Person;
 		int LinkId = 0;
 	};

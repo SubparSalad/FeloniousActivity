@@ -240,6 +240,7 @@ namespace Proto
 				if (bHaggling)
 				{
 					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
+					Json.Int("bag", R.OfferedBag); // the one on offer is as good as gone
 					Json.Bool("final", EconomySim::IsFinalOffer(R.Economy, Setup(), Order->Id));
 					const auto Offered = std::find_if(R.Bags.begin(), R.Bags.end(), [this](const FShelfBag& Bag) { return Bag.Number == R.OfferedBag; });
 					const FTray* From = Offered == R.Bags.end() ? nullptr : TrayOf(*Offered);
