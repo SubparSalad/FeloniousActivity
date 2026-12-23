@@ -1,6 +1,8 @@
 # Changelog
 
-Every notable change to Felonious Activity goes here, newest first. Player-facing patch notes for each build are written from this log and kept in [docs/patch-notes](docs/patch-notes/README.md).
+Every notable change to Felonious Activity, newest first, for people who work on the project. The short version, for players, is the [patch notes](docs/patch-notes/README.md).
+
+**Don't add lines here.** Each change is a small file of its own in [docs/changes](docs/changes/README.md), so two pull requests never touch the same line. `python3 Tools/changes.py` gathers them here when patch notes go out.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers work like this:
 
@@ -8,9 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **0.x.y**: a fix build on top of it.
 - **1.0.0**: Early Access launch.
 
-Changes collect under **Unreleased** until a build is made. Then that heading becomes the build's version and date, and a fresh Unreleased section starts on top. `Tools/draft-changelog.sh` drafts the list from commit messages.
+A heading that is only a date is a set of patch notes that came out without a build.
 
-## [Unreleased]
+## Unreleased
+
+What changed since the last heading is in [docs/changes](docs/changes/README.md), one file for each change. `python3 Tools/changes.py` shows it all in one list.
+
+## 2026-12-22: The first three days
 
 ### Added
 

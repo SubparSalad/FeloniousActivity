@@ -13,20 +13,33 @@ screen is a change here followed by one command:
 It rewrites every file in docs/ui/wireframes/. Only the Python standard
 library is used. The numbers on the screens are examples taken from the
 version one data tables (Data/), not live values. The settings screen reads its
-rows from Data/UI/DT_Settings.csv, so the picture always matches the table.
+rows from Data/UI/DT_Settings.csv, so the picture always matches the table. The
+arrest and court screens take every line somebody says, and most other words,
+from Data/Custody, Data/Law and Data/Story the same way.
 
 Two rules are built in, from docs/settings-and-accessibility.md: no text a player
 reads is smaller than MIN_TEXT, and good and bad news never differ by green and
 red alone. The colors are the ones in docs/visual-style.csv, and
 Tools/make-style-sheet.py --check stops the two from drifting apart.
+
+The arrest and court screens are also drawn with text as long as another language
+gets, and at the largest text size. The script stops if something doesn't fit then.
+To look at those pictures yourself, in a folder of your own:
+
+    python3 Tools/make-ui-wireframes.py --longest ~/longest
 """
 
 import argparse
 import csv
+import functools
+import importlib
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "Tools"))
+stretch = importlib.import_module("stretch-text").stretch
 OUT = ROOT / "docs" / "ui" / "wireframes"
 
 W, H = 1920, 1080          # the screen, in UMG's 1080p design pixels
@@ -54,6 +67,7 @@ GOOD = "#6fb7e9"        # blue, not green: about 1 man in 12 can't tell green fr
 BAD = "#e8836b"
 NOTE = "#e0457b"
 LATER = "#8d98aa"
+PENCIL = "#4b5059"      # second lines on paper
 MONEY = "#7cc48b"       # banknotes in the room
 
 MIN_TEXT = 20           # px at 1080p: about 15 px on a Steam Deck's 1280 x 800 screen
@@ -83,7 +97,20 @@ def wrap(s, size, width, weight=400):
     return lines
 
 
+def say(words, size=24, fill=TEXT, weight=400, family=FONT, italic=False, after=12, value=None, struck=False):
+    """Some words for Screen.flow. With a value, the value goes at the right end of the same line."""
+    return {"words": words, "size": size, "fill": fill, "weight": weight, "family": family, "italic": italic,
+            "after": after, "value": value, "struck": struck}
+
+
+RULE = {"rule": True}       # a thin line across, for Screen.flow
+
+
 class Screen:
+    # The arrest and court screens are drawn four ways: these two, on and off.
+    longer = False          # every word as long as another language gets (Tools/stretch-text.py)
+    scale = 1.0             # the Text size setting: 1.0 is Normal, 1.6 is Largest
+
     def __init__(self, slug, number, title, version, widget):
         self.slug, self.number, self.title = slug, number, title
         self.version, self.widget = version, widget
@@ -191,6 +218,123 @@ class Screen:
     def status_bar(self, sx, sy, sw_, time="7:42 PM", day="Thu · Day 4"):
         self.text(sx + 34, sy + 52, time, 22, TEXT, 600)
         self.text(sx + sw_ - 34, sy + 52, day, 20, DIM, anchor="end")
+
+    # Pieces that make room for longer words ---------------------------------
+
+    def said(self, words):
+        return stretch(words) if self.longer else words
+
+    def sized(self, size):
+        return round(size * self.scale)
+
+    def lines(self, words, size, width, weight=400, family=FONT):
+        """The words as they'd wrap, and the size they're drawn at. Stops if one word is wider than its box."""
+        size = self.sized(size)
+        wide = size * (0.6 / 0.52 if family == MONO or words.isupper() else 1)
+        lines = wrap(self.said(words), wide, width, weight)
+        for line in lines:
+            if text_width(line, wide, weight) > width:
+                raise ValueError(f"{self.slug}: '{line}' is wider than its box ({width:.0f} px) at text size {self.scale}.")
+        return lines, size
+
+    def flow(self, x, y, w, room, pieces, scrolls=False):
+        """Words under each other, as in a Vertical Box. Returns the y below the last.
+
+        If they're taller than the room there is, they're cut off with a bar beside them when the box
+        scrolls, and the script stops when it doesn't.
+        """
+        out, at = Screen(self.slug, "", "", "", ""), y
+        for piece in pieces:
+            if "rule" in piece:
+                out.line(x, at + 6, x + w, at + 6, "#3a3f47")
+                at += 24
+                continue
+            words, size, value = piece["words"], piece["size"], piece["value"]
+            left = w
+            if value:
+                values, _ = self.lines(value, size, w, 700)
+                left = w - text_width(values[0], self.sized(size), 700) - 24
+                if len(values) > 1 or left < w * 0.35:
+                    left = w        # no room beside each other: the value goes underneath
+            lines, big = self.lines(words, size, left, piece["weight"], piece["family"])
+            for line in lines:
+                base = round(at + big)
+                out.text(x, base, line, big, piece["fill"], piece["weight"], family=piece["family"], italic=piece["italic"])
+                if piece["struck"]:
+                    out.line(x, base - big * 0.34, x + text_width(line, big, piece["weight"]) * 0.93, base - big * 0.34, piece["fill"], 4)
+                at += big * 1.35
+            if value:
+                if left == w:
+                    for line in values:
+                        out.text(x + w, round(at + big), line, big, piece["fill"], 700, "end")
+                        at += big * 1.35
+                else:
+                    out.text(x + w, round(at - (len(lines) - 1) * big * 1.35 - big * 0.35), values[0], big, piece["fill"], 700, "end")
+            at += piece["after"]
+        self.fit(x, y, w, room, at - y, out.parts, scrolls)
+        return min(at, y + room)
+
+    def tall(self, w, pieces):
+        """How many pixels high these words are in a box this wide."""
+        return round(Screen(self.slug, "", "", "", "").flow(0, 0, w, 10000, pieces))
+
+    def fit(self, x, y, w, room, tall, parts, scrolls):
+        """Draws the parts in the room there is, or scrolls them, or stops the script."""
+        if tall <= room + 12:
+            self.parts += parts
+            return
+        if not scrolls:
+            raise ValueError(f"{self.slug}: the words at {x:.0f}, {y:.0f} need {tall:.0f} px and have {room:.0f}, "
+                             f"at text size {self.scale}{' and as long as a translation' if self.longer else ''}.")
+        if room < 96 * self.scale:
+            raise ValueError(f"{self.slug}: only {room:.0f} px of the words at {x:.0f}, {y:.0f} show at a time, at text size "
+                             f"{self.scale}. That's too little to read by scrolling: let a bigger box around it scroll.")
+        name = f"cut{len(self.parts)}"
+        self.add(f'<clipPath id="{name}"><rect x="{x - 14}" y="{y}" width="{w + 28}" height="{room}"/></clipPath>'
+                 f'<g clip-path="url(#{name})">')
+        self.parts += parts
+        self.add("</g>")
+        self.rect(x + w + 18, y, 8, room, "#3a3f47", "none", 4)
+        self.rect(x + w + 18, y, 8, max(40, round(room * room / tall)), DIM, "none", 4)
+
+    def press(self, x, bottom, w, label, focused=False, disabled=False, sub=None):
+        """A button that grows upward from its bottom edge. Returns the y of its top."""
+        lines, big = self.lines(label, 26, w - 48, 600)
+        subs, small = self.lines(sub, 20, w - 48) if sub else ([], 0)
+        h = round(len(lines) * big * 1.25 + len(subs) * small * 1.35 + 34)
+        y = bottom - h
+        self.rect(x, y, w, h, "#2a2e35", FOCUS if focused else ("#3a3f47" if disabled else "#5c636e"), 10, 4 if focused else 2)
+        at = y + 12
+        for line in lines:
+            self.text(x + 24, round(at + big), line, big, FAINT if disabled else TEXT, 600)
+            at += big * 1.25
+        for line in subs:
+            self.text(x + 24, round(at + small), line, small, DIM)
+            at += small * 1.35
+        return y
+
+    def spoken(self, who, line, bottom=1000, x=120, w=1680):
+        """A caption with the speaker's name, growing upward. Returns the y of its top."""
+        lines, big = self.lines(line, 28, w - 80)
+        name = self.sized(22)
+        h = round(name * 1.35 + len(lines) * big * 1.35 + 38)
+        y = bottom - h
+        self.rect(x, y, w, h, PANEL, "none", 14, opacity=CAPTION_BOX)
+        self.text(x + 40, y + 16 + name, self.said(who).upper(), name, FOCUS, 700)
+        for i, words in enumerate(lines):
+            self.text(x + 40, round(y + 18 + name * 1.35 + big + i * big * 1.35), words, big)
+        return y
+
+    def keys(self, y, hints):
+        """The row of keys at the bottom: (keys, words, gamepad keys)."""
+        draw = Screen(self.slug, "", "", "", "")
+        x = 60
+        for keys, words, pad in hints:
+            x = draw.hint(x, y, keys, self.said(words), pad, self.sized(20))
+        if x > W:
+            raise ValueError(f"{self.slug}: the row of keys is {x - W:.0f} px too long at text size {self.scale}.")
+        self.rect(44, y - 10, x - 48, 54, PANEL, "none", 10, opacity=OVER_ROOM)
+        self.parts += draw.parts
 
     # Output ----------------------------------------------------------------
 
@@ -1004,16 +1148,451 @@ def later_menus():
     return s
 
 
+# ---------------------------------------------------------------------------
+# Stage 2: after the arrest
+# ---------------------------------------------------------------------------
+#
+# All six show the week played in docs/after-the-arrest.md: Ash is raided on a Tuesday, day 16, with two
+# sales to Mitch, a smell complaint and a neighbor's tip in the file.
+
+@functools.cache
+def table(name):
+    with (ROOT / "Data" / f"{name}.csv").open(encoding="utf-8", newline="") as f:
+        return {row["Name"]: row for row in csv.DictReader(f)}
+
+
+def spot(kind):
+    return table("Custody/DT_WeakSpots")[kind]
+
+
+def kind_name(kind):
+    return table("Law/DT_CaseEvidence")[kind]["DisplayName"]
+
+
+def rung_name(row):
+    return table("Custody/DT_SentenceLadder")[row]["DisplayName"]
+
+
+def rung_line(row):
+    return table("Custody/DT_SentenceLadder")[row]["YouRead"]
+
+
+def line_said(row, **tokens):
+    """A line of the arrest script, with its {Tokens} filled in."""
+    for name in ("Story/DT_CaughtLines", "Story/DT_CaughtScenes"):
+        if found := table(name).get(row):
+            return found["Line"].format(**tokens)
+    raise KeyError(f"No line called {row} in Data/Story/DT_CaughtLines.csv or DT_CaughtScenes.csv")
+
+
+WEIGHTS = ("Light", "Medium", "Heavy")
+READ_BY_THE_JUDGE = [("UndercoverBuy", 3, "2 times, last on Sunday, day 14, 9:15 PM"),
+                     ("SmellComplaint", 1, "3 times, last on Saturday, day 13, 6:30 PM"),
+                     ("NeighborTip", 1, "Friday, day 12, 11:05 PM")]
+FOUND = [("GrowSeized", 3), ("ProductSeized", 3), ("PackagingSeized", 2)]
+
+
+def file_page(s, chosen, bottom, done=()):
+    """The police's file as a sheet of paper: one line for each kind of evidence."""
+    x, y, w = 60, 40, 1060
+    s.rect(x, y, w, bottom - y, PAPER, "#bdb39f", 6, 2)
+    rows = Screen(s.slug, "", "", "", "")
+    left, right = x + 50, x + w - 40
+    at = y + 24
+
+    def words(px, py, width, text, size, weight=400, fill=INK, family=FONT):
+        lines, big = s.lines(text, size, width, weight, family)
+        for i, line in enumerate(lines):
+            rows.text(px, round(py + big + i * big * 1.3), line, big, fill, weight, family=family)
+        return py + len(lines) * big * 1.3
+
+    # The photo is clipped to the corner, so the heading stops before it.
+    at = words(left, at, 720, "CORVALE COUNTY SHERIFF", 26, 700, family=MONO)
+    at = words(left, at, 720, "Everything they have on you", 24, fill=PENCIL) + 18
+    at = words(left, at, 720, "What the judge read before she signed", 22, 700) + 10
+    at = max(at, y + 156)
+
+    def row(kind, weight, when, spot_words, inset=0):
+        nonlocal at
+        top, on = at, kind == chosen
+        name_y = at + 8
+        name_w = 480 - inset
+        a = words(left + inset, name_y, name_w, kind_name(kind), 26, 700)
+        if when:
+            a = words(left + inset, a, name_w, when, 20, fill=INK if on else PENCIL)
+        b = name_y
+        if weight:
+            for i in range(3):
+                rows.rect(left + 500 + i * 24, name_y + 8, 18, 18, INK if i < weight else "none", INK, 3)
+            b = words(left + 500, name_y + 30, 226, WEIGHTS[weight - 1], 20, 600)
+        c = words(left + 742, name_y + 2, 226, spot_words, 22, 700 if spot_words in ("Weak spot", "Done ✓") else 400)
+        at = max(a, b, c) + 8
+        if on:
+            rows.parts.insert(0, f'<rect x="{x + 14}" y="{top}" width="{w - 28}" height="{at - top}" rx="8" fill="{FOCUS}"/>'
+                                 f'<rect x="{x + 14}" y="{top}" width="12" height="{at - top}" fill="{INK}"/>')
+        rows.line(left, at + 3, right, at + 3, "#c9bfa8")
+        at += 6
+        return top
+
+    first = {}
+    for kind, weight, when in READ_BY_THE_JUDGE:
+        weak = int(spot(kind)["Appointments"]) > 0
+        first[kind] = row(kind, weight, when, "Done ✓" if kind in done else "Weak spot" if weak else "No weak spot")
+    at += 14
+    first["SearchRecord"] = row("SearchRecord", 0, "Tuesday, day 16, 6:00 AM", "Holds up these")
+    hang = at
+    for kind, weight in FOUND:
+        first[kind] = row(kind, weight, "", "Falls with it", inset=44)
+    rows.line(left + 18, hang, left + 18, at - 30, INK, 4)
+    s.fit(x + 14, y + 10, w - 52, bottom - y - 20, at - y - 10, rows.parts, scrolls=True)
+    # The photo.
+    s.rect(x + w - 180, y - 14, 136, 160, "#8f98a5", TEXT, 4, 6)
+    for i in range(4):
+        s.line(x + w - 174, y + 12 + i * 32, x + w - 50, y + 12 + i * 32, "#a7adb6", 2)
+    s.circle(x + w - 112, y + 56, 28, "#5a606a")
+    s.rect(x + w - 156, y + 90, 88, 50, "#5a606a", "none", 18)
+    s.rect(x + w - 125, y - 30, 26, 56, "none", PENCIL, 13, 5)
+    return first
+
+
+def file_panel(s, kind, bottom, buttons, cost):
+    """The dark panel beside the page: what the chosen line says, and what can be done about it."""
+    x, y, w = 1160, 40, 700
+    s.rect(x, y, w, bottom - y, PANEL, "none", 16, opacity=OVER_ROOM)
+    top = bottom - 24
+    for label, focused, sub in reversed(buttons):
+        top = s.press(x + 36, top, w - 72, label, focused, sub=sub) - 14
+    s.flow(x + 36, y + 26, w - 84, top - y - 36, [
+        say(kind_name(kind), 34, weight=700, after=14),
+        say(spot(kind)["FileNote"], 28, italic=True, after=18), RULE,
+        say("What you can do about it", 20, DIM, 700),
+        say(spot(kind)["YouDo"], 26, after=16),
+        say(cost, 22, DIM)], scrolls=True)
+
+
+def s2_case_file():
+    s = Screen("s2-01-case-file", "S2.1", "The case file, at the lawyer's table", "Stage 2 sketch", "WBP_CaseFile")
+    s.world(0, 0, W, H, "")
+    s.dim(0.65)
+    top = s.spoken("Ms. Abara", "I have time to go through 3 lines. Pick the ones that scare you.")
+    first = file_page(s, "SmellComplaint", top - 24)
+    file_panel(s, "SmellComplaint", top - 24, [("Ask about this line", True, "3 questions left")],
+               "One appointment. It costs nothing.")
+    s.keys(1024, [(["Wheel"], "Another line", ["D-pad"]), (["Enter"], "Ask", ["A"]), (["Esc"], "Close the file", ["B"])])
+    s.callout(1, 36, first["UndercoverBuy"] + 40)
+    s.callout(2, 36, first["SmellComplaint"] + 40)
+    s.callout(3, 36, first["SearchRecord"] + 40)
+    s.callout(4, 700, 76, (690, first["UndercoverBuy"] + 14))
+    s.callout(5, 1070, 236)
+    s.callout(6, 890, 60)
+    s.callout(7, 1884, 90)
+    s.callout(8, 1884, top - 150)
+    s.callout(9, 90, top + 30)
+    s.note("One line for each kind of evidence: its DisplayName in DT_CaseEvidence, how often, and the day and hour of the last one. The three lines the judge read come first, because they're the ones worth working on.")
+    s.note("The chosen line has a band like a marker pen and a thick bar at its left edge, so it shows without color. It opens on the line the guess was checked against: the strongest one with a weak spot.")
+    s.note("The search and what it found hang together on one bar. If the search falls they all go at once, so the page shows it before the lawyer has to say it.")
+    s.note("The weight is a word and one to three filled squares, never a number and never a total: Light, Medium or Heavy. The server picks the word. The strength itself never leaves the server.")
+    s.note("Weak spot, No weak spot, or Falls with it. Always in words. A kind has a weak spot when its row in DT_WeakSpots takes an appointment.")
+    s.note("The photo you posed for, on a clip. It's M_Mugshot, the same picture as on the title screen.")
+    s.note("What the line says (FileNote) and what can be done about it (YouDo and CostUSD), both from DT_WeakSpots. The chosen line only, in big type, so the page itself stays short.")
+    s.note("Ask plays the lawyer's own line about it (Explains_, Channel Talk) and uses up a question: three with Ms. Abara, six with Mr. Loring. With none left the button is greyed and says so. The whole file goes home with you anyway.")
+    s.note("Everything said is the caption every screen uses. The page and the panel end above it, and both scroll when the text is large.")
+    return s
+
+
+def s2_file_at_home():
+    s = Screen("s2-02-file-at-home", "S2.2", "The same file, on your own table", "Stage 2 sketch", "WBP_CaseFile")
+    s.world(0, 0, W, H, "")
+    s.dim(0.65)
+    # Nobody talks here, so the page has the caption's room too. The inset is in that room in the drawing.
+    inset = not s.longer and s.scale == 1
+    bottom = 800 if inset else 1000
+    first = file_page(s, "NeighborTip", bottom, done=("SmellComplaint",))
+    # The offer, under the panel, for as long as it's open.
+    offer = [say("The county's offer", 20, DIM, 700, after=6), say(rung_name("Probation"), 30, weight=700, after=6),
+             say("Good until midnight on Sunday. Answer it on your phone.", 22, after=0)]
+    offer_h = s.tall(616, offer) + 30
+    s.rect(1160, bottom - offer_h, 700, offer_h, PANEL, "#5c636e", 16, 2, opacity=OVER_ROOM)
+    s.flow(1196, bottom - offer_h + 14, 616, offer_h, offer)
+    file_panel(s, "NeighborTip", bottom - offer_h - 24, [("Work on it", True, "2 appointments left today")], "One appointment. It costs nothing.")
+    # What the rulings do to the page.
+    if inset:
+        s.rect(60, 824, 1800, 176, "#1b1e24", NOTE, 12, 2, dash="8 6")
+        s.text(84, 856, "Inset: the same lines while the lawyer reads out the rulings, day 6", 20, NOTE, 700)
+        for i, (kind, was, now, gone) in enumerate([("SmellComplaint", "Light", "Cut down", False), ("NeighborTip", "", "Out", True),
+                                                    ("SearchRecord", "", "Out", True), ("UndercoverBuy", "Heavy", "Stands", False)]):
+            bx = 84 + i * 442
+            s.rect(bx, 870, 426, 112, PAPER, "none", 6)
+            s.flow(bx + 20, 880, 386, 90, [say(kind_name(kind), 22, INK, 700, after=4, struck=gone),
+                                           say(now, 24, INK, 700, value=was or None)])
+            if kind == "SmellComplaint":
+                s.line(bx + 20, 902, bx + 150, 902, INK, 4)
+    s.keys(1024, [(["Wheel"], "Another line", ["D-pad"]), (["Enter"], "Work on it", ["A"]), (["Esc"], "Close the file", ["B"])])
+    s.callout(1, 36, first["SmellComplaint"] + 40)
+    s.callout(2, 36, first["NeighborTip"] + 40)
+    s.callout(3, 1884, 540)
+    s.callout(4, 1884, 700)
+    s.callout(5, 1884, 900)
+    s.note("A line you've worked says Done, with a pencil tick. So the folder on the table tells you how the week is going.")
+    s.note("The same page and the same panel as at the lawyer's table, so there's nothing new to learn. Only the button's words change.")
+    s.note("Work on it uses an appointment and what the row costs. When it can't be pressed it's greyed and says why under its name: no appointments left today, not enough money, or No weak spot.")
+    s.note("The midweek offer stays on the page until its last evening, with what you'd get today and until when. It's taken on the phone. Outside those two days this panel isn't here, and the one above gets its room.")
+    s.note("The rulings, one line at a time while the call goes on. Cut down: a pencil stroke through part of the name. Out: through all of it. When the search falls, everything on its bar goes in one stroke. Stands: nothing moves. The word at the right is its new weight.")
+    return s
+
+
+def s2_bail():
+    s = Screen("s2-03-bail", "S2.3", "The bail, added up out loud", "Stage 2 sketch", "WBP_BailSheet")
+    s.world(0, 0, W, H, "The interview room")
+    s.world(60, 60, 820, 480, "A screen on a trolley: Judge Whitlow, by video")
+    s.circle(470, 270, 90, "#5a606a", WORLD_LINE)
+    s.rect(330, 370, 280, 168, "#23262c", "none", 40)
+    top = s.spoken("Judge Whitlow", line_said("Judge_Bail_TieSpeaker_01"))
+    x, y, w, bottom = 940, 40, 920, top - 24
+    s.rect(x, y, w, bottom - y, PANEL, "none", 16, opacity=OVER_ROOM)
+    button = s.press(x + w - 396, bottom - 24, 360, "Go on", True)
+    charges = table("Law/DT_CaseCharges")
+    s.flow(x + 40, y + 24, w - 96, button - y - 36, [
+        say("Bail", 40, weight=700, after=16),
+        *[say(charges[c]["DisplayName"], 24, DIM, after=8, value=f"${int(charges[c]['BailUSD']):,}")
+          for c in ("Cultivation", "PossessionWithIntent", "SaleToUndercover")], RULE,
+        say("The charges", 28, after=14, value="$15,000"),
+        say("▼ Rent paid on time", 28, GOOD, after=14, value="− $1,500"),
+        say("▼ Somebody would speak for you", 28, GOOD, after=14, value="− $1,500"), RULE,
+        say("Your bail", 40, weight=700, after=14, value="$12,000"),
+        say("Court is on Wednesday at nine o'clock.", 24, DIM)], scrolls=True)
+    if not s.longer and s.scale == 1:
+        s.rect(60, 570, 820, 256, "#1b1e24", NOTE, 12, 2, dash="8 6")
+        s.text(84, 604, "Inset: the other lines it can have", 20, NOTE, 700)
+        s.flow(84, 618, 772, 200, [
+            say("▲ You've been arrested before", 26, BAD, after=14, value="+ half"),
+            say("▲ You've missed court before", 26, BAD, after=14, value="+ as much again"),
+            say("▼ You have a job", 26, GOOD, after=14, value="− a tenth")])
+    s.keys(1024, [(["Enter"], "Go on", ["A"])])
+    s.callout(1, 910, 150)
+    s.callout(2, 910, 300)
+    s.callout(3, 910, 380)
+    s.callout(4, 910, 490)
+    s.callout(5, 36, 700)
+    s.callout(6, 90, top + 30)
+    s.note("The charges first, by their names in DT_CaseCharges, each with its own sum. They're small and grey: they're how the first line of the judge's sum was made.")
+    s.note("Then the sum, one line at a time, each with a small sound. The next line comes when the judge has finished saying this one. Go on brings the rest at once.")
+    s.note("A line that takes something off has an arrow down, a minus and blue. The arrow and the sign say it without the color. Rent paid on time, a job and somebody who'd speak for you are a tenth each.")
+    s.note("The total changes after each line, so the player sees what the rent was worth. All the numbers are BailSheet's: nothing is added up in the widget.")
+    s.note("These show only when they apply. A line for nothing is never on the sheet. With nobody and nothing to bring it down, the judge asks (Bail_NoTies) and no line comes.")
+    s.note("Her line for the step on screen: Bail_ in DT_CaughtLines, half a second after her picture. When the sum is done she asks if you want to say anything, and the three answers are WBP_DoorChoices, as at the door.")
+    return s
+
+
+def s2_ways_out():
+    s = Screen("s2-04-ways-out", "S2.4", "The ways out, side by side", "Stage 2 sketch", "WBP_WaysOut · WBP_WayOutCard")
+    s.world(0, 0, W, H, "")
+    s.dim(0.65)
+    top = s.spoken("Ms. Abara", line_said("Ways_Open_01"))
+    # Today's deal, a bar of its own: it ends the case.
+    deal = table("Custody/DT_Deals")["Today"]
+    x, w = 60, 1800
+    money = [say("Your bail is $12,000", 34, weight=700, after=0, value="You have $400")]
+    money_h = s.tall(w - 72, money) + 28
+    words = [say("Or " + rung_name("CountyTen").lower() + ", and it's over today.", 26, weight=700, after=2),
+             say(deal["YouRead"], 22, DIM, after=0)]
+    deal_h = s.tall(w - 590, words) + 28
+    routes = table("Custody/DT_ReleaseRoutes")
+    rules = table("Custody/DT_Conditions")
+    cards = [("PayInFull", "$12,000", None, "All of it", [], "Not enough money"),
+             ("Bondsman", "$300", ("By Sunday", "$900"), "Nothing", ["BondCalls"], None),
+             ("Supervised", "$0", None, None, ["CheckIn", "Curfew", "DeputyVisits"], None),
+             ("WaitInside", "$0", None, None, [], None)]
+    often = {"BondCalls": "every day", "CheckIn": "twice a week", "Curfew": "from ten to six", "DeputyVisits": "twice a week"}
+    cw, gap = 432, 24
+    texts = []
+    for route, now, later, back, extra, closed in cards:
+        fill = FAINT if closed else TEXT
+        prices = [say("Today", 24, fill, after=4, value=now)]
+        if later:
+            prices.append(say(later[0], 24, fill, after=4, value=later[1]))
+        if back:
+            prices.append(say("Back", 24, fill, after=4, value=back))
+        texts.append([say(routes[route]["DisplayName"], 30, fill, 700), *prices, RULE,
+                      say(routes[route]["YouRead"], 22, fill, after=14),
+                      *[say(f"{rules[r]['DisplayName']}, {often[r]}", 22, fill, 600, after=2) for r in extra]])
+    # Every card is as tall as the tallest one. If that's more than there's room for, everything scrolls together.
+    button_h = [-Screen(s.slug, "", "", "", "").press(0, 0, cw - 48, "Choose", sub=c[5]) for c in cards]
+    card_top = 40 + money_h + 20
+    card_h = max(s.tall(cw - 60, t) + h + 48 for t, h in zip(texts, button_h))
+    card_h = max(card_h, top - 20 - deal_h - 20 - card_top)
+    deal_top = card_top + card_h + 20
+    all_of_it = Screen(s.slug, "", "", "", "")
+    all_of_it.rect(x, 40, w, money_h, PANEL, "none", 16, opacity=OVER_ROOM)
+    all_of_it.flow(x + 36, 50, w - 72, money_h, money)
+    for i, (card, text) in enumerate(zip(cards, texts)):
+        cx = x + i * (cw + gap)
+        all_of_it.rect(cx, card_top, cw, card_h, PANEL, "none", 16, opacity=OVER_ROOM)
+        all_of_it.press(cx + 24, card_top + card_h - 24, cw - 48, "Choose", focused=i == 1, disabled=bool(card[5]), sub=card[5])
+        all_of_it.flow(cx + 24, card_top + 16, cw - 60, card_h, text)
+    all_of_it.rect(x, deal_top, w, deal_h, PANEL, "none", 16, opacity=OVER_ROOM)
+    all_of_it.press(x + w - 496, deal_top + deal_h - 14, 460, deal["DisplayName"])
+    all_of_it.flow(x + 36, deal_top + 12, w - 590, deal_h, words)
+    s.fit(x, 40, w, top - 60, deal_top + deal_h - 40, all_of_it.parts, scrolls=True)
+    s.keys(1024, [(["Click"], "Choose", ["D-pad", "A"])])
+    s.callout(1, 1884, 86)
+    s.callout(2, 440, deal_top - 80)
+    s.callout(3, 896, 640)
+    s.callout(4, 1352, 640)
+    s.callout(5, 1808, 640)
+    s.callout(6, 1884, deal_top + 40)
+    s.callout(7, 90, top + 30)
+    s.note("The bail and the jar, side by side, because every card is a question about those two numbers.")
+    s.note("A way out that's closed stays on screen, greyed, with its reason under the button: RouteOffer's Why. Too serious a charge, too many arrests, or not enough money.")
+    s.note("Every card is the same: DisplayName, today's price, the rest and by which day, what comes back, YouRead from DT_ReleaseRoutes, then the rules it adds. The prices are RouteOffer's, so a card always says what will be charged.")
+    s.note("Only the rules that come with this way out, by name from DT_Conditions, with how often. The three that everybody gets (no new arrests, be in court, stay-away list) aren't repeated. They're on the fridge at home.")
+    s.note("Waiting inside is never closed. The ring starts on the first card that's open, from the left. No card is recommended, and no color says which is good.")
+    s.note("Today's deal isn't a way out: it ends the case. So it's a bar of its own, with where it lands said first (DealOffer). It comes with the full version. So does Pay all of it. The four-week version in week 50 has the other three cards, in the middle of the screen, the same size.")
+    s.note("Ways_Open. Choosing plays that person's own lines (Out_), and then the bus stop.")
+    return s
+
+
+LADDER = ["Dropped", "FirstOffender", "Fine", "Probation", "CountyWeekend", "CountyTen", "CountyThirty"]
+
+
+def ladder(s, x, y, w, bottom, marks, was=None):
+    """The sentence ladder, worst at the top. marks: rung -> (words, chosen)."""
+    s.rect(x, y, w, bottom - y, PANEL, "none", 16, opacity=OVER_ROOM)
+    parts = Screen(s.slug, "", "", "", "")
+    at = y + 20
+    rows = []
+    for rung in range(6, -1, -1):
+        lines, big = s.lines(rung_name(LADDER[rung]), 24, w - 290, 600)
+        tall = max(len(lines) * big * 1.25 + 14, (bottom - y - 40) / 7)
+        rows.append((rung, at, tall))
+        mid = at + tall / 2
+        parts.line(x + 36, mid + big * 0.62 * len(lines) + 8, x + w - 180, mid + big * 0.62 * len(lines) + 8, WORLD_LINE, 6)
+        parts.text(x + 62, round(mid + big * 0.36), str(rung), big, DIM, 700, "middle")
+        for i, line in enumerate(lines):
+            parts.text(x + 98, round(mid + big * 0.36 + (i - (len(lines) - 1) / 2) * big * 1.25), line, big, TEXT, 600)
+        if rung in marks:
+            words, chosen = marks[rung]
+            size = s.sized(22)
+            cw = 140
+            parts.rect(x + w - 164, round(mid - size), cw, size * 2, FOCUS if chosen else "#2a2e35", FOCUS if chosen else TEXT, 10, 2)
+            parts.text(x + w - 164 + cw / 2, round(mid + size * 0.36), words, size, INK if chosen else TEXT, 700, "middle")
+        elif rung in (was or {}):
+            parts.circle(x + w - 94, mid, 12, "none", DIM, 3, dash="5 4")
+        at += tall
+    parts.line(x + 36, y + 20, x + 36, at, WORLD_LINE, 6)
+    parts.line(x + w - 180, y + 20, x + w - 180, at, WORLD_LINE, 6)
+    s.fit(x + 14, y + 10, w - 46, bottom - y - 20, at - y - 10, parts.parts, scrolls=True)
+    return {rung: top + tall / 2 for rung, top, tall in rows}
+
+
+def s2_court():
+    s = Screen("s2-05-court", "S2.5", "Court: the last offer, and three buttons", "Stage 2 sketch", "WBP_Court")
+    s.world(0, 0, W, H, "")
+    s.dim(0.65)
+    top = s.spoken("Ms. Abara", line_said("Steps_Odds_01", GuiltyPercent="23"))
+    rungs = ladder(s, 60, 40, 680, top - 24, {4: ("3, lose", False), 3: ("2", False), 1: ("1", True), 0: ("3, win", False)})
+    x, w = 780, 1080
+    costs = [say("Each of them costs $300 in court costs, in parts.", 20, after=0)]
+    costs_h = s.tall(w - 48, costs)
+    each = (top - 24 - 40 - 2 * 20 - costs_h - 28) / 3
+    rows = [("1", "Take the offer", [say(rung_name("FirstOffender"), 28, weight=700, after=6), say(rung_line("FirstOffender"), 22, DIM)]),
+            ("2", "Plead guilty", [say(rung_name("Probation"), 28, weight=700, after=6), say(rung_line("Probation"), 22, DIM)]),
+            ("3", "Make them prove it", [say("About one in four that you lose", 28, weight=700, after=8, value="23%"),
+                                         say("If you win", 24, after=4, value="You go home"),
+                                         say("If you lose", 24, after=4, value=rung_name("CountyWeekend"))])]
+    tops, y = [], 40
+    choices = Screen(s.slug, "", "", "", "")
+    for i, (number, label, pieces) in enumerate(rows):
+        lines, big = s.lines(label, 26, 300, 600)
+        tall = round(max(each, len(lines) * big * 1.2 + 32, s.tall(w - 498, pieces) + 24))
+        tops.append(y)
+        choices.rect(x, y, w, tall, "#2a2e35", FOCUS if i == 0 else "#5c636e", 10, 4 if i == 0 else 2)
+        choices.line(x + 420, y + 20, x + 420, y + tall - 20, "#5c636e")
+        choices.key(x + 28, round(y + tall / 2 - 17), number)
+        for j, line in enumerate(lines):
+            choices.text(x + 84, round(y + tall / 2 + big * 0.36 + (j - (len(lines) - 1) / 2) * big * 1.2), line, big, TEXT, 600)
+        choices.flow(x + 450, y + 16, w - 498, tall, pieces)
+        y += tall + 20
+    # With large text the three of them scroll together, never one by one.
+    s.fit(x, 40, w, 3 * each + 40, y - 60, choices.parts, scrolls=True)
+    s.rect(x, top - 32 - costs_h, w, costs_h + 12, PANEL, "none", 10, opacity=OVER_ROOM)
+    s.flow(x + 24, top - 28 - costs_h, w - 48, costs_h, costs)
+    s.keys(1024, [(["1", "2", "3"], "Choose", ["D-pad", "A"])])
+    s.callout(1, 36, rungs[5])
+    s.callout(2, 760, rungs[1])
+    s.callout(3, 1884, tops[0] + 60)
+    s.callout(4, 1884, tops[1] + 60)
+    s.callout(5, 1884, tops[2] + 60)
+    s.callout(6, 90, top + 30)
+    s.note("The ladder, every rung of this stage by its DisplayName in DT_SentenceLadder, worst at the top. It's a picture, not a list: the higher you stand, the longer you're gone.")
+    s.note("A tag on each rung where a button would put you, with that button's number. The tag of the button that has focus is filled in.")
+    s.note("Take the offer: what's left after the rungs it takes off (DealOffer). When there's no offer the button is greyed and says so, and Mr. Sewell says why: Steps_Strong or Steps_NoOffer.")
+    s.note("Plead guilty: the sentence with no deal (SentenceIf). Three buttons of the same size, and none of them is recommended.")
+    s.note("Make them prove it: the odds in words and as a number, never only a bar, and both ends of it. The number is the one the server rolls on (GuiltyChance), worked out once. It stays on screen while the judge reads.")
+    s.note("The offer first, on the bench (Steps_Weak or Steps_Strong), then your lawyer's real number (Steps_Odds). The buttons come with that line. There's no timer.")
+    return s
+
+
+def s2_sentence():
+    s = Screen("s2-06-sentence", "S2.6", "Court: the sentence, one step at a time", "Stage 2 sketch", "WBP_Court")
+    s.world(0, 0, W, H, "")
+    s.dim(0.65)
+    top = s.spoken("Judge Whitlow", line_said("Sentence_CountyWeekend_01"))
+    rungs = ladder(s, 60, 40, 680, top - 24, {4: ("You", True)}, was={5: 1, 3: 1})
+    x, y, w, bottom = 780, 40, 1080, top - 24
+    s.rect(x, y, w, bottom - y, PANEL, "none", 16, opacity=OVER_ROOM)
+    button = s.press(x + w - 396, bottom - 24, 360, "Go on", True)
+    factors = table("Custody/DT_SentenceFactors")
+    pieces = [say("How it adds up", 34, weight=700, after=18)]
+    for name, step in (("Severity3", "Starts on 5"), ("GoodView", "▼ 2 down"), ("LostInCourt", "▲ 1 up")):
+        pieces += [say(factors[name]["DisplayName"], 28, weight=700, after=4, value=step), say(factors[name]["YouRead"], 24, DIM, after=18)]
+    end = [RULE, say(rung_name("CountyWeekend"), 40, weight=700, value="4")]
+    end_h = s.tall(w - 96, end)
+    s.flow(x + 40, y + 24, w - 300, button - y - end_h - 40, pieces, scrolls=True)
+    s.flow(x + 40, button - end_h, w - 96, end_h, end)
+    # The photo on the court's paper.
+    s.rect(x + w - 190, y + 30, 150, 180, "#8f98a5", TEXT, 4, 6)
+    s.circle(x + w - 115, y + 102, 32, "#5a606a")
+    s.rect(x + w - 165, y + 140, 100, 64, "#5a606a", "none", 20)
+    s.keys(1024, [(["Enter"], "Go on", ["A"])])
+    s.callout(1, 760, rungs[4])
+    s.callout(2, 760, rungs[5])
+    s.callout(3, 1884, 300)
+    s.callout(4, 1884, bottom - 150)
+    s.callout(5, 1884, 90)
+    s.callout(6, 90, top + 30)
+    s.note("The same ladder as before the choice. Now there's one marker, and it moves a rung a second while the steps come in beside it.")
+    s.note("A dotted ring stays on every rung the marker stopped at, so the way it went can still be read at the end.")
+    s.note("One row for each of the sentence's Steps, in order: DisplayName and YouRead from DT_SentenceFactors, and how far it moves in words with an arrow. A deal is a row too. Five, two down, one up: the player can add it up.")
+    s.note("The rung it stops on. Every end uses this screen, Case dropped and First-offender program too.")
+    s.note("The photo again, on the court's paper.")
+    s.note("While the marker moves, the judge says the good marks and the bad ones (JudgeLine in DT_DefenseWork). When it stops she reads the sentence (Sentence_). Then county, or the bus home.")
+    return s
+
+
 SCREENS = [room_hud, phone_messages, phone_price, scale_station, name_product, door, note_and_jar,
            day_summary, title_menu, pause_menu, settings, evicted_plain,
            v2_peephole, v2_summary, v2_caught, v3_phone, v3_notebook, later_menus]
+ROOM_FOR_MORE = [s2_case_file, s2_file_at_home, s2_bail, s2_ways_out, s2_court, s2_sentence]
 
 
 def main():
-    argparse.ArgumentParser(description="Draw the wireframes in docs/ui/wireframes/.").parse_args()
+    parser = argparse.ArgumentParser(description="Draw the wireframes in docs/ui/wireframes/.")
+    parser.add_argument("--longest", type=Path, metavar="DIR",
+                        help="also save the arrest and court screens in DIR with longer words and the largest text")
+    longest = parser.parse_args().longest
+    if longest:
+        longest.mkdir(parents=True, exist_ok=True)
+    for Screen.scale, Screen.longer in ((1.0, True), (1.6, False), (1.6, True)):
+        for make in ROOM_FOR_MORE:
+            screen = make()
+            if longest:
+                name = f"{screen.slug}-{'longer' if Screen.longer else 'english'}-{Screen.scale:.1f}.svg"
+                (longest / name).write_text(screen.svg(), encoding="utf-8")
+    Screen.scale, Screen.longer = 1.0, False
     OUT.mkdir(parents=True, exist_ok=True)
     wanted = set()
-    for make in SCREENS:
+    for make in SCREENS + ROOM_FOR_MORE:
         screen = make()
         path = OUT / f"{screen.slug}.svg"
         path.write_text(screen.svg(), encoding="utf-8")
