@@ -6,7 +6,10 @@
 # KDE Plasma). Epic's SDL3 notes say the editor is unusable under pure Wayland:
 # mouse clicks don't register. To try Wayland anyway: SDL_VIDEODRIVER=wayland bash Tools/open-editor.sh
 
-source "$(dirname "${BASH_SOURCE[0]}")/unreal-env.sh"
+# Stop at the first thing that fails, the setup below included: without it the lines after would run with
+# empty folder names. realpath finds the script itself when it was started through a link.
+set -euo pipefail
+source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/unreal-env.sh"
 
 export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-x11}"
 

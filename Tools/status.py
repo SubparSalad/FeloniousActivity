@@ -88,12 +88,22 @@ def problem(where, message):
 
 # ------------------------------------------------------------------ The repository
 
+def no_repository(trouble):
+    """What to say when Git fails, in place of a Python error: a copy downloaded as a zip has no .git folder."""
+    said = (getattr(trouble, "stderr", "") or str(trouble)).strip()
+    return (f"This script gets its list of files from Git, and Git can't read this repository:\n  {said}\n"
+            "A copy downloaded as a zip has no Git in it. Clone the repository instead.")
+
+
 class Repository:
     """The files git tracks or would add, and the text and headings of the pages."""
 
     def __init__(self):
-        listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                                cwd=ROOT, check=True, capture_output=True, text=True).stdout
+        try:
+            listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                                    cwd=ROOT, check=True, capture_output=True, text=True).stdout
+        except (OSError, subprocess.CalledProcessError) as trouble:
+            sys.exit(no_repository(trouble))
         self.files = sorted({name for name in listed.split("\0") if name and (ROOT / name).is_file()})
         self.known = set(self.files)
         self.folders = {str(parent) for name in self.files for parent in PurePosixPath(name).parents}
@@ -103,7 +113,11 @@ class Repository:
 
     def text(self, name):
         if name not in self.texts:
-            self.texts[name] = (ROOT / name).read_text(encoding="utf-8")
+            try:
+                self.texts[name] = (ROOT / name).read_text(encoding="utf-8")
+            except UnicodeDecodeError:  # saved in another encoding by another editor: said once, then read as an empty page
+                problem(name, "isn't saved as UTF-8, so it can't be read. In VS Code: click the encoding at the bottom right, then Save with Encoding, then UTF-8.")
+                self.texts[name] = ""
         return self.texts[name]
 
     def outline(self, name):

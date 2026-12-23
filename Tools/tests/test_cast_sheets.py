@@ -8,6 +8,7 @@ import copy
 import io
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -31,6 +32,18 @@ class CastTest(unittest.TestCase):
     def assert_says(self, *words):
         problems = sheets.check(self.cast)
         self.assertTrue(any(all(word in problem for word in words) for problem in problems), f"Nothing said {words}. It said: {problems}")
+
+
+class BuildTest(unittest.TestCase):
+    def test_it_makes_the_folder_for_its_pages(self):
+        """A fresh copy without SourceArt/prompts used to end in a Python error."""
+        with tempfile.TemporaryDirectory() as folder:
+            pages = Path(folder) / "SourceArt" / "prompts"
+            with mock.patch.multiple(sheets, ROOT=Path(folder), read_cast=lambda: CAST, check=lambda cast: [],
+                                     made=lambda cast: {pages / "cast-demo.md": "a page\n"}), \
+                 mock.patch.object(sys, "argv", ["cast_sheets.py", "build"]), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sheets.main(), 0)
+            self.assertEqual((pages / "cast-demo.md").read_text(encoding="utf-8"), "a page\n")
 
 
 class NoticingTest(CastTest):

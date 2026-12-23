@@ -3,7 +3,10 @@
 # for when it says modules are out of date). Close the editor first.
 # Usage: bash Tools/build-editor.sh
 
-source "$(dirname "${BASH_SOURCE[0]}")/unreal-env.sh"
+# Stop at the first thing that fails, the setup below included: without it the lines after would run with
+# empty folder names. realpath finds the script itself when it was started through a link.
+set -euo pipefail
+source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/unreal-env.sh"
 
 # The time this build started is kept once it works, so Tools/test-unreal.sh can tell when the
 # C++ has changed since. A file changed while it builds counts as changed.

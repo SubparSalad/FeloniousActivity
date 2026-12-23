@@ -92,11 +92,33 @@ def problem(where, message):
     problems.append(f"{where}: {message}")
 
 
+def no_repository(trouble):
+    """What to say when Git fails, in place of a Python error: a copy downloaded as a zip has no .git folder."""
+    said = (getattr(trouble, "stderr", "") or str(trouble)).strip()
+    return (f"This script gets its list of files from Git, and Git can't read this repository:\n  {said}\n"
+            "A copy downloaded as a zip has no Git in it. Clone the repository instead.")
+
+
 def repository_files():
     """Every file git tracks or would add, so a page is checked before it's committed."""
-    listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                            cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    try:
+        listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                                cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError) as trouble:
+        sys.exit(no_repository(trouble))
     return sorted({name for name in listed.split("\0") if name and (ROOT / name).is_file()})
+
+
+def read_texts(files):
+    """The text of every page and script. One that another editor saved in another encoding is a problem to report."""
+    texts = {}
+    for name in files:
+        if name.endswith((".md", ".py", ".sh", ".yml")):
+            try:
+                texts[name] = (ROOT / name).read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                problem(name, "isn't saved as UTF-8, so it can't be read. In VS Code: click the encoding at the bottom right, then Save with Encoding, then UTF-8.")
+    return texts
 
 
 def folders_of(files):
@@ -287,8 +309,7 @@ def main():
     files = repository_files()
     known = set(files)
     folders = folders_of(files)
-    texts = {name: (ROOT / name).read_text(encoding="utf-8")
-             for name in files if name.endswith((".md", ".py", ".sh", ".yml"))}
+    texts = read_texts(files)
     pages = {name: blank_fences(text) for name, text in texts.items() if name.endswith(".md")}
 
     links = check_links(pages, known, folders)

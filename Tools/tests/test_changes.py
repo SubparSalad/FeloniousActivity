@@ -270,6 +270,99 @@ class ChangesTest(unittest.TestCase):
             self.assertIn(words, self.output)
         self.assertEqual(self.read("CHANGELOG.md"), CHANGELOG)
 
+    # --- Files and names that can't be read or written ---
+
+    def test_a_notes_line_without_an_empty_line_above_it_is_reported(self):
+        for word in ("Players", "Coming"):
+            self.change("fixed-scale", f"The scale shows grams with one decimal.\n{word}: the scale shows tenths of a gram.\n")
+            self.assert_reports(f"{CHANGES}/fixed-scale.md", f"{word}:", "empty line")
+
+    def test_a_folder_among_the_changes_is_reported(self):
+        (self.root / CHANGES / "old").mkdir()
+        self.assert_reports(f"{CHANGES}/old", "folder")
+
+    def test_a_change_that_is_not_utf8_is_reported(self):
+        (self.root / CHANGES / "added-cafe.md").write_bytes(b"Caf\xe9 opens.\n")
+        self.assert_reports(f"{CHANGES}/added-cafe.md", "UTF-8")
+
+    def test_a_change_saved_with_a_byte_order_mark_is_gathered_without_it(self):
+        (self.root / CHANGES / "added-cafe.md").write_bytes(b"\xef\xbb\xbfA cafe opens.\n\nPlayers: there is a cafe.\n")
+        self.assert_fine("--gather", "Coffee", "--date", "2027-01-03")
+        self.assertIn("\n- A cafe opens.\n", self.read("CHANGELOG.md"))
+
+    def test_a_missing_changelog_is_reported(self):
+        (self.root / "CHANGELOG.md").unlink()
+        self.assert_reports("CHANGELOG.md", "missing")
+
+    def test_a_check_that_cannot_compare_with_main_says_so(self):
+        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        self.write("CHANGELOG.md", CHANGELOG.replace("- A lamp.\n", "- A lamp.\n- A line typed by hand.\n"))
+        self.assert_fine("--check")
+        self.assertIn("couldn't compare", self.output)
+        self.assertNotIn("nothing was added", self.output)
+
+    # --- A gather that stops halfway, or runs twice ---
+
+    def unchanged(self):
+        """Nothing was gathered: the changelog, the list of notes and the changes are as they were."""
+        self.assertEqual(self.read("CHANGELOG.md"), CHANGELOG)
+        self.assertEqual(self.read(f"{NOTES}/README.md"), INDEX)
+        self.assertEqual(sorted(path.name for path in (self.root / NOTES).glob("*.md")), ["README.md"])
+        self.assertEqual(len(list((self.root / CHANGES).glob("*-*.md"))), 3)
+
+    def test_a_name_that_would_break_the_list_of_notes_is_refused(self):
+        self.some_changes()
+        for name in ("Rent | bills", "Rent [draft]", "Two\nlines", "   "):
+            self.assertNotEqual(self.run_it("--gather", name, "--date", "2027-01-03"), 0, name)
+            self.unchanged()
+
+    def test_a_name_that_cannot_be_saved_is_refused_before_anything_is_written(self):
+        self.some_changes()
+        done = subprocess.run([sys.executable.encode(), b"Tools/changes.py", b"--gather", b"Caf\xe9 night", b"--date", b"2027-01-03"],
+                              cwd=self.root, capture_output=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertNotIn(b"Traceback", done.stdout + done.stderr)
+        self.unchanged()
+
+    def test_gathering_again_after_one_that_stopped_halfway_is_refused(self):
+        self.some_changes()
+        kept = {path.name: path.read_text(encoding="utf-8") for path in (self.root / CHANGES).glob("*-*.md")}
+        self.assert_fine("--gather", "Cash at last", "--date", "2027-01-03")
+        gathered = self.read("CHANGELOG.md")
+        # As if the first gather had been stopped after the changelog: no notes, and every change still waiting.
+        (self.root / NOTES / "2027-01-03.md").unlink()
+        self.write(f"{NOTES}/README.md", INDEX)
+        for name, text in kept.items():
+            self.write(f"{CHANGES}/{name}", text)
+        self.assertNotEqual(self.run_it("--gather", "Cash at last", "--date", "2027-01-03"), 0)
+        self.assertIn("already", self.output)
+        self.assertEqual(self.read("CHANGELOG.md"), gathered)
+        self.assertEqual(gathered.count("## 2027-01-03: Cash at last"), 1)
+
+    def test_a_gather_writes_the_notes_before_the_changelog(self):
+        """Stopped at any moment, it leaves the notes page behind, and the next gather refuses to add the section twice."""
+        self.some_changes()
+        # The script is stopped dead at the moment it would put the new changelog in place, as a kill would.
+        self.write("stop.py", "import importlib.util, os, sys\n"
+                               "spec = importlib.util.spec_from_file_location('changes', 'Tools/changes.py')\n"
+                               "changes = importlib.util.module_from_spec(spec); spec.loader.exec_module(changes)\n"
+                               "real = os.replace\n"
+                               "def stop(source, target):\n"
+                               "    if str(target).endswith('CHANGELOG.md'):\n"
+                               "        os._exit(9)\n"
+                               "    real(source, target)\n"
+                               "os.replace = stop\n"
+                               "sys.argv = ['changes.py', '--gather', 'Cash at last', '--date', '2027-01-03']\n"
+                               "changes.main()\n")
+        done = subprocess.run([sys.executable, "stop.py"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 9, done.stdout + done.stderr)
+        self.assertEqual(self.read("CHANGELOG.md"), CHANGELOG)
+        self.assertTrue((self.root / NOTES / "2027-01-03.md").is_file())
+        self.assertEqual(len(list((self.root / CHANGES).glob("*-*.md"))), 3)
+        self.assertNotEqual(self.run_it("--gather", "Cash at last", "--date", "2027-01-03"), 0)
+        self.assertIn("already there", self.output)
+        self.assertEqual(self.read("CHANGELOG.md"), CHANGELOG)
+
 
 if __name__ == "__main__":
     unittest.main()
