@@ -3073,6 +3073,13 @@ LOOKED_UP = {
     "Road/DT_RoadRules.csv": {"Update1": "the dog and the checkpoint arrive with it in Update 1"},
     "World/DT_PropertyRules.csv": {"Stage3": "renting the house plays by it in stage 3", "Update1": "the lock-up and the grow house arrive with it in Update 1"},
     "World/DT_TravelModes.csv": {"Walk": "you can always go on foot"},
+    "Custody/DT_Conditions.csv": {"ShowUp": "it holds the hour court opens", "BondCalls": "the calls on bail play by it",
+                                  "DeputyVisits": "the deputy's visits play by it", "Curfew": "appointments have to end before it"},
+    "Custody/DT_Deals.csv": dict.fromkeys(["Today", "Midweek", "CourthouseSteps", "Cooperate"], "it's an offer the custody code makes"),
+    "Custody/DT_Lawyers.csv": {"PublicDefender": "it's the lawyer everybody gets", "Retained": "it's the lawyer you pay for"},
+    "Custody/DT_ReleaseRoutes.csv": dict.fromkeys(["PayInFull", "Bondsman", "Supervised"], "it's a way out that the checks play"),
+    "Products/DT_Products.csv": {"Flower": "every other product is measured against it"},
+    "Rivals/DT_RivalDeals.csv": {"KeepYourSide": "the rival crews and their story play by it"},
     "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
     "Deputy/DT_DeputyJudge.csv": dict.fromkeys(
         ["Approved", "ApprovedThin", "ComeBackWithMore", "TooWeak", "NotCorroborated", "Stale", "Tainted", "NoPlaceNamed",
@@ -3728,6 +3735,8 @@ def read_tables():
         where = f"Data/{relative}"
         if relative not in on_disk:
             problem(where, f"is missing. {BRING_BACK}")
+        elif relative in TABLES and not on_disk[relative].is_file():
+            problem(where, f"is a folder or a broken link, not a table. Delete it, then bring the table back. {BRING_BACK}")
         elif relative not in TABLES:
             problem(where, "is not a table the game knows, so nothing would read or check it. If it's a copy, move it out of Data/. "
                            "If it's a new table, ask Claude to add it to TABLES in Tools/check-data.py.")
@@ -6221,6 +6230,17 @@ def check_road(rows_of):
                 problem(f"Data/Progression/DT_Unlocks.csv, row {name}", "sells a vehicle that has no row in DT_Vehicles.")
 
 
+def check_visit_clash(spot, visit, routine, person, away):
+    """Says if a visit meets a time its person is away. Both are (from, to) in minutes since midnight. A visit that runs
+    past midnight also meets the next day's routines, whatever weekday they're on."""
+    (start, end), (begins, ends) = visit, away
+    day = 24 * 60
+    if begins < end and start < ends:
+        problem(spot, f"{person} can be away then, in the routine {routine}. Move the visit.")
+    elif end > day and begins + day < end and start < ends + day:
+        problem(spot, f"the wait runs past midnight, and {person} can be away then, in the routine {routine}. Move the visit.")
+
+
 def check_hallway(rows_of):
     """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md), and nobody
     in two places at once."""
@@ -6287,11 +6307,11 @@ def check_hallway(rows_of):
         if row["Cause"] == "StoryDay" and not num(row, "Day"):
             problem(f"{where}, row {name}, Day", "is 0, and Cause is StoryDay. Put the day it happens.")
         start, end = minutes(row)
+        end += max(num(row, "WaitMinutes"), 1)      # even a note takes a minute to slide under the door
         for other, others in routines.items():
-            begins, ends = minutes(others, num(others, "VaryMinutes"))
-            if (others["Person"] in (row["Person"], row["With"]) and others["Place"] in ("Out", "Asleep")
-                    and begins < end + num(row, "WaitMinutes") and start < ends):
-                problem(f"{where}, row {name}, FromHour", f"{others['Person']} can be away then, in the routine {other}. Move the visit.")
+            if others["Person"] in (row["Person"], row["With"]) and others["Place"] in ("Out", "Asleep"):
+                check_visit_clash(f"{where}, row {name}, FromHour", (start, end), other, others["Person"],
+                                  minutes(others, num(others, "VaryMinutes")))
     for name, row in reactions.items():
         if row["Where"] in ("Out", "Asleep"):
             problem(f"Data/Hallway/DT_HallReactions.csv, row {name}, Where", f"is {row['Where']}, and nobody notices anything there. "
@@ -6785,6 +6805,24 @@ def check_products(rows_of):
             problem(spot("LabRules", name, "JarDiesAfterDays"), "should be at least twice JarFeedDays: one missed feeding never kills the jar.")
 
 
+def check_bond_discount(calls):
+    """As ValidateData in CustodyModel.h: BondReady takes a percentage off the bail."""
+    for name, row in calls.items():
+        if row.get("Effect") == "BondReady" and (num(row, "EffectAmount") or 0) > 100:
+            problem(f"Data/{PHONE_CALLS}, row {name}, EffectAmount",
+                    f"is {row['EffectAmount']}, and BondReady takes at most 100 percent off the bail. Put 100 or less.")
+
+
+def check_condition_hours(conditions):
+    """As ValidateData in CustodyModel.h: the two conditions that happen between two hours of one day."""
+    for name in ("BondCalls", "DeputyVisits"):
+        row = conditions.get(name, {})
+        start, end = num(row, "FromHour"), num(row, "ToHour")
+        if None not in (start, end) and not start < end:
+            problem(f"Data/Custody/DT_Conditions.csv, row {name}, FromHour",
+                    f"is {row['FromHour']}, and it has to be before ToHour ({row['ToHour']}) on the same day.")
+
+
 def check_custody(rows_of):
     """Links and design rules for what happens after an arrest (Data/Custody, docs/after-the-arrest.md).
     Tools/caught.py plays the numbers; this only checks that the tables fit together."""
@@ -6811,6 +6849,8 @@ def check_custody(rows_of):
     work, lawyers, deals = table("DT_DefenseWork"), table("DT_Lawyers"), table("DT_Deals")
     ladder, factors, events = table("DT_SentenceLadder"), table("DT_SentenceFactors"), table("DT_CustodyEvents")
     routines = table("DT_InsideRoutines")
+    check_bond_discount(calls)
+    check_condition_hours(conditions)
     if not rules:
         return
 

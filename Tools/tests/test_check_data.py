@@ -736,6 +736,61 @@ class StatsAndAchievements(Workshop):
         self.assert_says("has only 3 achievements for StayingSmall", count=1)
 
 
+class TablesThatArentFiles(Workshop):
+    def test_a_folder_or_a_looping_link_where_a_table_goes(self):
+        table = self.root / "Data/Economy/DT_Bills.csv"
+        for put_there in (table.mkdir, lambda: table.symlink_to(table.name)):
+            table.unlink()
+            put_there()
+            self.assert_says("Data/Economy/DT_Bills.csv", "is a folder or a broken link, not a table")
+            table.rmdir() if table.is_dir() else table.unlink()
+            table.touch()
+
+
+class RowsTheScriptsLookUp(Workshop):
+    def test_each_renamed_one_is_named(self):
+        for relative, needed in check_data.LOOKED_UP.items():
+            if not relative.startswith(("Custody/", "Products/", "Rivals/")):
+                continue
+            path = self.root / "Data" / relative
+            original = path.read_text(encoding="utf-8")
+            for name in needed:
+                with self.subTest(table=relative, row=name):
+                    self.replace(relative, f"\n{name},", f"\n{name}Zz,")
+                    self.assert_says(relative, name)
+                    path.write_text(original, encoding="utf-8")
+
+
+class WhatCustodyRefuses(Workshop):
+    def test_hours_that_run_backwards(self):
+        for name in ("BondCalls", "DeputyVisits"):
+            self.set_cell("Custody/DT_Conditions.csv", name, "FromHour", "22")
+            self.set_cell("Custody/DT_Conditions.csv", name, "ToHour", "22")
+            self.assert_says(f"Row {name}, column FromHour: is 22, and it has to be before ToHour (22)")
+
+    def test_a_bond_that_takes_more_than_the_whole_bail_off(self):
+        self.set_cell("Custody/DT_PhoneCalls.csv", "Bondsman", "EffectAmount", "101")
+        self.assert_says("Data/Custody/DT_PhoneCalls.csv", "Row Bondsman, column EffectAmount: is 101", "at most 100 percent", count=1)
+
+
+class VisitsPastMidnight(Workshop):
+    VISITS, ROUTINES = "Hallway/DT_HallVisits.csv", "Hallway/DT_HallRoutines.csv"
+
+    def late_visit(self, wait):
+        for column, value in (("FromHour", "23.5"), ("ToHour", "23.9"), ("WaitMinutes", wait)):
+            self.set_cell(self.VISITS, "Doreen_Comment", column, value)
+
+    def test_a_wait_meets_the_next_nights_sleep(self):
+        self.late_visit("30")       # until 00:24, and Doreen_SleepsLate starts at 00:00
+        self.assert_says("Row Doreen_Comment, column FromHour", "past midnight", "Doreen_SleepsLate")
+
+    def test_a_note_takes_a_minute(self):
+        self.set_cell(self.ROUTINES, "Doreen_Paper", "Place", "Out")    # 07:25 to 07:35 with VaryMinutes
+        for column, value in (("FromHour", "7"), ("ToHour", str(445 / 60)), ("WaitMinutes", "0")):
+            self.set_cell(self.VISITS, "Doreen_CommentNote", column, value)
+        self.assert_says("Row Doreen_CommentNote, column FromHour", "Doreen_Paper")
+
+
 class RulesBetweenCells(Workshop):
     def test_a_grade_line_above_the_next_one(self):
         self.set_cell("Growing/DT_PlantRules.csv", "VersionOne", "GradeLoudMin", "95")

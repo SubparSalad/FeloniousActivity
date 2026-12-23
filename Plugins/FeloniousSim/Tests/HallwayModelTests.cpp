@@ -231,6 +231,56 @@ SIM_TEST("the setup check finds a neighbor sent to your door while her routine h
 	EXPECT_TRUE(ValidateSetup(Setup).empty(), "fine when she is only at her peephole");
 }
 
+SIM_TEST("the setup check follows a wait past midnight into the next day's routines")
+{
+	FSetup Setup = SmallFloor();
+	Setup.Visits.push_back(NeighborVisit(23 * 60, 23 * 60 + 50));
+	Setup.Visits[0].WaitMinutes = 30;
+
+	FRoutine Bed;
+	Bed.Name = "Bed";
+	Bed.Person = 1;
+	Bed.Days = EDays::Sunday;
+	Bed.FromMinute = 20;
+	Bed.ToMinute = 6 * 60;
+	Bed.Place = EPlace::Asleep;
+	Setup.Routines = { Bed };
+	EXPECT_TRUE(ValidateSetup(Setup).empty(), "fine when the wait ends at 0:20, as she goes to bed");
+	Setup.Routines[0].VaryMinutes = 1;
+	EXPECT_TRUE(Mentions(ValidateSetup(Setup), "Bed"), "caught when bedtime can come before the wait ends");
+
+	Setup.Routines[0].VaryMinutes = 0;
+	Setup.Routines[0].FromMinute = 0;
+	Setup.Visits[0].ToMinute = 23 * 60 + 30;
+	EXPECT_TRUE(ValidateSetup(Setup).empty(), "fine when the wait ends on midnight itself");
+
+	// The one she walks in with is looked at the same way.
+	Setup.Visits[0].ToMinute = 23 * 60 + 50;
+	Setup.Visits[0].With = 1;
+	Setup.Visits[0].Person = 0;
+	EXPECT_TRUE(Mentions(ValidateSetup(Setup), "Bed"), "and for whoever comes along");
+}
+
+SIM_TEST("the setup check counts the minute a note is slid under the door")
+{
+	FSetup Setup = SmallFloor();
+	Setup.Visits.push_back(NeighborVisit(11 * 60, 12 * 60));
+	Setup.Visits[0].Spot = ESpot::UnderDoor;
+	Setup.Visits[0].WaitMinutes = 0;
+
+	FRoutine Walk;
+	Walk.Name = "Walk";
+	Walk.Person = 1;
+	Walk.Days = EDays::Sunday;
+	Walk.FromMinute = 12 * 60;
+	Walk.ToMinute = 13 * 60;
+	Walk.Place = EPlace::Out;
+	Setup.Routines = { Walk };
+	EXPECT_TRUE(Mentions(ValidateSetup(Setup), "Walk"), "she can't leave on the minute she may still be at the door");
+	Setup.Routines[0].FromMinute = 12 * 60 + 1;
+	EXPECT_TRUE(ValidateSetup(Setup).empty(), "a minute later is fine");
+}
+
 SIM_TEST("the setup check finds two routines that put one person in two places")
 {
 	FSetup Setup = SmallFloor();
