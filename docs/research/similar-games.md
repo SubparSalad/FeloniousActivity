@@ -36,7 +36,7 @@ Every idea in this list is *(our guess)*: a lesson we drew from those findings. 
 | D2 | **Let the customer's reaction say how your price landed.** One line after they pay: a quick yes means you could have asked more, a sigh means you were at their limit. | A Schedule I reviewer felt "a constant worry that I'm undervaluing my own product" ([customers](#schedule-i-how-it-plays)). | Feature 13: each regular pays, haggles once or leaves. | A few rows in the order text table and one rule |
 | D3 | **Watch for the haggle getting "solved".** At the fun check, note whether a tester starts every sale with a silly price to find the limit. If they do, pull a little memory forward from [M7](../mechanics/07-regulars-keep-a-diary.md). | In Dealer's Life 2, wild offers cost nothing, so the reviewer stopped reading the customers ([Dealer's Life 2](#dealers-life-2-a-haggling-game-to-learn-from)). | A silly price sends them away, but in version one regulars forget yesterday. | One line on the playtest sheet. No build |
 | D4 | **Orders that ask for different weights.** Odd amounts make the scale worth using. | In Schedule I, haggling mostly starts because an order does not fit the pack you carry ([customers](#schedule-i-how-it-plays)). Our scale bags any weight, which only shows if orders vary. | Order texts come from a data table. | Data rows only |
-| D5 | **Try Cog for the debug room.** Free debug windows for abilities, tags, cheats and time, where cheats run on the server. | [Open source, part A](#a-plugins-and-samples-we-could-put-in-our-unreal-game). MIT license, so it can ship with a credit line. | The rule that everything new is reachable in the debug room. No debug tool chosen yet *(our guess)*. | Half a day to see if it builds on Linux with 5.9 |
+| D5 | **Try Cog for the debug room.** Free debug windows for abilities, tags, cheats and time, where cheats run on the server. | [Open source, part A](#a-plugins-and-samples-we-could-put-in-our-unreal-game). MIT license, so it can ship with a credit line. | The [debug room](../guides/debug-room.md) with its typed `fa.` commands. Cog would add windows you click, on top of those, not replace them *(our guess)*. | Half a day to see if it builds on Linux with 5.9 |
 | D6 | **Hold our plant model against two small open ones.** Read them, write down differences, copy nothing. | Space Station 14's plant holder and the Luanti farming mod ([part B](#b-open-source-games-to-learn-the-approach-from)). | Our growth model and its 100-day test. | An hour or two of reading |
 
 **These confirm choices already made.** No action needed.
@@ -474,7 +474,7 @@ We did not search for these and did not open any. They are listed so we know the
 
 ### Worth a closer look first: for the demo (debug room, abilities, tests)
 
-1. **Cog.** Try it in the debug room before building any debug tools of our own. Check it compiles on Linux with 5.9 first. *(our guess)*
+1. **Cog.** Try it in the [debug room](../guides/debug-room.md), next to the typed commands we already have. Check it compiles on Linux with 5.9 first. *(our guess)*
 2. **Unreal's built-in automation tests,** not an outside test plugin. The one open source test plugin we found stops at Unreal 4.27. *(our guess)*
 3. **GASDocumentation.** Read the parts on abilities and attributes before the first networked action (harvest). *(our guess)*
 4. **Space Station 14's plant holder and the Luanti farming mod.** Two small, readable plant models to compare with ours before we lock the growth rules. *(our guess)*
