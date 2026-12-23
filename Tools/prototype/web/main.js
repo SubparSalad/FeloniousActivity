@@ -16,6 +16,7 @@ import { createTrim } from './trim.js';
 import * as cards from './cards.js';
 import * as art from './art.js';
 import { createCaptions } from './captions.js';
+import { createGoalStrip, nextGoal } from './goals.js';
 import { createSettings, store } from './settings.js';
 import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
@@ -41,6 +42,7 @@ const page = {
   canAt: 'table',      // the can stays where you put it down
   pouring: false,
   nudge: '',           // which thing is asking for attention just now
+  wanted: '',          // the thing the goal strip points at, in the place you face
   buzzing: false,
   knockShake: false,
   cashAnim: 0,
@@ -380,6 +382,7 @@ function fade(middle) {
 
 let room = null;
 let drawing = false;
+const goalStrip = createGoalStrip($('goalstrip'), { onTap: (goal) => { sound.play('Tap'); room.goTo(goal.spot); } });
 
 function draw() {
   if (drawing || !room) return; // a screen that sends while drawing is drawn once, at the end
@@ -389,17 +392,24 @@ function draw() {
     if (view.pot) {
       settleHands();
       const now = ui();
+      // The strip is for the room itself: a screen that is up has the whole thumb.
+      const goal = settings.get('GoalStrip') && view.phase === 'awake' && !open ? nextGoal(now) : null;
+      page.wanted = goal && goal.spot === room.spot ? goal.thing : '';
+      goalStrip.update(now, goal, room.spot);
+      $('app').classList.toggle('goals', Boolean(goal));
       room.update(now);
       drawHand(now);
       const calls = [];
       if (view.phone.lit) calls.push('table');
       if (view.door.knocking || view.door.caller) calls.push('door');
       if (calling) calls.push(calling);
-      room.setCalling(calls);
+      room.setCalling(calls, goal ? goal.spot : '');
       if (screens[open]) screens[open].update(now);
       const atCloset = room.spot === 'closet';
       sound.room(view.phase !== 'awake' ? 0 : atCloset ? (view.closet.opened ? 0.035 : 0.02) : 0.008);
     } else if (screens[open]) {
+      goalStrip.update(ui(), null, '');
+      $('app').classList.remove('goals');
       screens[open].update(ui());
     }
   } finally {
