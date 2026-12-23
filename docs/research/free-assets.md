@@ -82,7 +82,7 @@ Each page showed "Creative Commons 0". They're plain audio files, so no Unreal v
 
 ## Nothing free found: keep our own
 
-- **Models:** mattress, grow lamp, pot, the plant, scale, bags, watering can, phone, cash jar.
+- **Models:** mattress, grow lamp, pot, the plant, scale, bags, watering can, phone, cash jar. ([Your Fab library](#from-the-directors-fab-library) has one lab balance that could stand in for the jeweler's scale.)
 - **Sounds:** pouring into soil, a real plastic zip bag, the yawn. You could record the first two yourself with your phone, which is yours to use and share.
 - **Effects and code:** pouring water, a phone screen, pick up and inspect, hold to pour. We write these.
 
@@ -99,6 +99,72 @@ It makes every sound in code, so using files means adding a small loader to [`so
 - **AI:** none of these pages says its asset was made with AI. Most say nothing either way.
 
 **Not listed because the terms couldn't be read in full:** FilmCow's sound packs, Cozy Tunes, Pixabay, and Epic's Game Animation Sample.
+
+## From the director's Fab library
+
+Judged from the list the director pasted on 23 December 2026: 2,176 items, the whole library. Nobody has looked inside a pack. Fit comes from titles and, where it could be opened, the public listing page. Those pages rarely showed a license or Unreal version, so check both in Fab before using one. These are all Fab listings, so **treat every one as not allowed in our public repository** (the rule at the top).
+
+**The library fills none of the gaps except part of the scale.** Going by titles, it has no cannabis plant, pocket scale, zip bags, grow lamp, water pour, pot, soil, jar, scissors, watering can, mobile phone, cash, knock or phone buzz. Keep our own for those.
+
+### For the first demo
+
+| Item | Replaces or adds | Style fit | Unreal versions listed | License as its page states |
+| --- | --- | --- | --- | --- |
+| [Lab Instruments Starter](https://www.fab.com/listings/9015b4dc-802e-4c0f-802c-89cdd5529c83) | `SM_Scale_Jeweler`: it includes a 0.01 g balance | Clean lab look, needs grime | 5.8 project, and FBX | Fab Standard License |
+| [Post Soviet Furniture - Living Room](https://www.fab.com/listings/6aa461c1-7809-4d19-a45b-d59a6a95ca93) | Table and shelf boxes (37 meshes) | Realistic, old-fashioned | Not shown | Not shown |
+| [Old Furniture Pack](https://www.fab.com/listings/2e77512a-87a4-4992-8d80-02f0e8d07b7f) | `SM_Chair`, `SM_Rug`, `SM_WallShelf` | Realistic | Not shown | Not shown |
+| [Post-Soviet Interior Props Vol. 1](https://www.fab.com/listings/d1cb0529-db1b-4217-a606-f13f2fe32758) | `SM_Chair`, `SM_CeilingBulb`, a mug | Good, everyday. Page says made with AI | "Created with" 5.9 | Not shown |
+| [Old Living Room - Props Pack Vol.02](https://www.fab.com/listings/f7962d3d-e4f6-47c5-863e-1d69e0d70a10) | Cabinet and side table | Realistic | Not shown | Not shown |
+| [Window Blind, Motel](https://www.fab.com/listings/95854aab-1b96-4aa9-8189-908ac1eb6b41) | `SM_Blinds`, `SM_Blinds_Raised` | Cheap motel look, fits | 5.3 or later | Not shown |
+| [Cardboard Box](https://www.fab.com/listings/4a04dd6f-e0b9-4109-aa16-a8b75155ba8e) | `SM_StarterKitBox` and clutter | Photo scan | Not shown | Not shown |
+| [Trash](https://www.fab.com/listings/071f99d2-1399-4420-a323-290cf087e330) | Litter: boxes and bottles | Lived-in, simple shapes | Not shown | Not shown |
+| [Fridge Megapack](https://www.fab.com/listings/1eeff96b-cbed-465f-b1e2-9e4665c6a423) | `SM_Fridge`: pick an old one | Title only | Not checked | Not checked |
+| [Wood Plank 8K](https://www.fab.com/listings/122576da-448a-47ca-b032-8dac8428ee24) | Floor | Weathered pine | Not shown | Not shown |
+| [Wallpaper Decay](https://www.fab.com/listings/892d6143-8c13-4efb-8ba9-b40ac7c3454c) | Walls | Peeling, lived-in. Made with AI. Needs the Geometry Script plugin | "Unreal Engine 5" | Not shown |
+| [Plaster Wall Material](https://www.fab.com/listings/b2d5ad89-b0cd-4f5e-b877-8424db90c31f) | Walls | Title only | Not checked | Not checked |
+| [20 Free Dirt & Grime Decals](https://www.fab.com/listings/6a16a914-49ea-46a5-961d-478519f4d1ed) | Grime | Title only | Not checked | Not checked |
+| [Water Leak & Puddle Decals](https://www.fab.com/listings/cd166925-215d-4737-bb35-4f4133ebd36a) | Stains, `SM_Puddle` | Good. Page lists Windows | 5.9 | Not shown |
+| [Concrete Crack Decals](https://www.fab.com/listings/291a9a82-871d-4393-8c8b-e74ac53a0589) | Cracks | Good. Page lists Windows | 5.8 | Not shown |
+| [Fabric Worn 1](https://www.fab.com/listings/d512600a-b48d-48db-ab31-a140af0107d0) | `SM_Mattress`, `SM_Blanket` | Worn cloth | Not shown | Not shown |
+| [Tent Material Pack](https://www.fab.com/listings/5154d3cb-4371-428a-a12c-b51a03d650e1) | Fabric for `SM_GrowTent_2x4` | 10 tent materials | Not shown | Not shown |
+| [IES Light Profile Pack](https://www.fab.com/listings/e0131df5-6fcd-42f4-86db-b406a3b4127d) | The shape of the bulb and lamp light | Helps the lamp-lit look | Not shown | Not shown |
+| [Latches sound pack](https://www.fab.com/listings/2a90a855-ec57-4475-bcb4-fe5a8af60813) | Deadbolt and chain clicks | Sound | Not shown | Not shown |
+| [Essential Ambience SFX](https://www.fab.com/listings/c4e9f60e-f1c1-433c-8b1b-fb5867da0d64) | Room tone and outside noise | 96 clips, mostly loops | Not shown | Not shown |
+| [Free City Ambiences](https://www.fab.com/listings/0e525517-8240-491c-85cc-53bc2802df44) | Street through the window | 10 real recordings | Not shown | Description: free for personal or professional use |
+| [Interface & Item Sounds Pack](https://www.fab.com/listings/78e31bcc-adfc-4816-8e10-609320deeeb1) | Handling items, taps | 117 sounds | Not shown | "Permanently Free Collection" |
+| [Cozy UI Sound Effects Lite](https://www.fab.com/listings/059df9df-317d-45d5-9d83-bbd7d1d671d3) | Paper and wood taps on screens | Warm. Made with AI | Not shown | Fab Standard License |
+| [SFX Essentials (Free Sample)](https://www.fab.com/listings/c1913024-9011-41c6-95e9-3273724c3bd0) | Spare sounds | 50 sounds | Not shown | Not shown |
+| [Essential Footsteps SFX](https://www.fab.com/listings/d8833d76-3270-41d5-8fd0-efeae4057750) | Footsteps | Title only | Not checked | Not checked |
+| [Dean](https://www.fab.com/listings/e1d48737-3252-4242-a1f2-2f3f9c81f506) and [Mason](https://www.fab.com/listings/a8d33031-627b-4904-86b5-a7bb76805e9b) (MetaHuman presets) | Two visitors | Realistic | 5.6 or later | Not shown |
+| [Maria (MetaHuman)](https://www.fab.com/listings/25b274c0-e856-46e1-b525-06feb71e62f0) | A visitor, clothes not included | Realistic | Not shown | Not shown |
+| [Sweater](https://www.fab.com/listings/d401d47a-204f-4fde-aaec-c230042e7f60), [Hoodie](https://www.fab.com/listings/fae6467c-1d14-412c-b9b0-a579f0eb1b22), [Jeans](https://www.fab.com/listings/07dc895c-7402-411c-a74a-e1c47b33ac68), [T-shirts](https://www.fab.com/listings/1b1009ae-4327-4c9d-9567-9314d88e7a86) (MetaHuman) | Visitor clothes | Everyday wear. Jeans and T-shirts not checked | Not shown | Not shown |
+| [Daily Life Mocap, free sample](https://www.fab.com/listings/10fb2624-2007-479c-9dc2-a84e99202651) | Visitor waiting, phone and chair moves | 12 motions | 5.4 to 5.8, "checked" on 5.9 | Not shown |
+| [Animation Starter Pack](https://www.fab.com/listings/98ff449d-79db-4f54-9303-75486c4fb9d9) | Stand-in visitor moves | Old mannequin, placeholder only | Not shown | "UE-Only Content" |
+| [60 Finger Poses](https://www.fab.com/listings/270419de-d3d7-4a7e-ae95-fc7781fe56ba) | Your hands gripping things | Title only | Not checked | Not checked |
+
+Visitors: the [MetaHuman Creator plugin runs on Linux since 5.7](https://www.metahuman.com/releases/metahuman-5-7-is-now-available). Every visitor must read as an adult and match [the cast](../../SourceArt/Characters/cast-looks.csv).
+
+Megascans: the library has its sample scenes, but I found no single Megascans surfaces or decals. Those are reported free on Fab again (the graphics table above; not checked). Claiming them would be your click, and they need the private repository too.
+
+### For later versions
+
+| For | Items (pages not opened) |
+| --- | --- |
+| The hallway and stairs | [Derelict Corridor Megascans Sample](https://www.fab.com/listings/d825ff9c-77da-45a4-9619-c989e6dfdda6), [Post Soviet Hospital Corridor](https://www.fab.com/listings/a29147fa-a931-44ab-9870-4573988b8245), [Electricity Meter](https://www.fab.com/listings/01fe6113-a7b9-42de-98ab-903a1f38139e) |
+| The street | [Dusty Urban Alley Corner](https://www.fab.com/listings/7dba410c-cadd-431d-aecd-20ac3d3ba4ac), [City Street Props](https://www.fab.com/listings/717d655e-923f-4c03-bc0b-3509fd1b0ec8), [Roadside Construction](https://www.fab.com/listings/6426cc8a-2410-45be-b3ce-edfea87d09cc), [Dumpsters](https://www.fab.com/listings/f97598aa-afd2-4b01-95bc-79a2d08b8e5e), [MetaHuman Crowd Sample](https://www.fab.com/listings/5f481d73-afb1-4d94-ba6e-7cabf5d296fa) |
+| Storms | [LumioLab Rain Free Sample](https://www.fab.com/listings/3f0bed35-4bd6-4d55-9533-a1126d4c6c96), [Rain and Weather System](https://www.fab.com/listings/744870eb-585f-4862-8c17-05c517d1df28), [Free Thunder Sounds](https://www.fab.com/listings/c832a656-f75c-45fc-bdb1-8fb702a7ba90) |
+| Police | [CCTV Security Camera System](https://www.fab.com/listings/76306c58-4ea5-4b41-92a0-83be80527312) |
+| Cars | [Vehicle Variety Pack Volume 2](https://www.fab.com/listings/591e3b3f-9d49-4cd2-8e28-d471c1a10cab) |
+
+### Skip
+
+- **Ready-made inventory, interaction, dialogue, save and settings systems.** Our rules are our own C++ with tests, and the server is in charge. A second system would fight that. Open one only to see how something feels.
+- **Old Telephones:** rotary phones only.
+- **The free pee effect** as a water pour: its page says it is meant for humorous use only.
+- **Footstep System Lite's code:** its page lists 5.8 and Windows only.
+- **The MetaHumans sample:** a film scene with two characters, not our visitors.
+- **The Megaplants:** other species. None is our plant.
+- **Fantasy, sci-fi, cartoon and weapon packs,** and one listing that uses a real actor's likeness, which [our content rules](../content-rules.md) don't allow.
 
 ## When you use one
 
