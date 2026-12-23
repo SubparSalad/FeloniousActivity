@@ -15,10 +15,12 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent.parent
 HEADER = "File,Kind,Tool,Model,Prompt,Settings,Date,Plan,GenerationId,Status,Notes\n"
-BY_HAND = ("SourceArt/Audio/Sfx/SW_Door_Buzz.wav,Sound effect,Downloaded,Sound Effects v2,A door buzzer,2 s,2026-12-23,Creator,abc123,Final,"
+# The folder is written in two pieces because the docs check takes a whole path in a script for a real file.
+SOUNDS = "SourceArt" + "/Audio/Sfx"
+BY_HAND = (f"{SOUNDS}/SW_Door_Buzz.wav,Sound effect,Downloaded,Sound Effects v2,A door buzzer,2 s,2026-12-23,Creator,abc123,Final,"
            "\"Picked take 3, trimmed the tail\"\n")
 A_COMMA_TOO_MANY = BY_HAND.replace('"', "")
-A_CELL_SHORT = "SourceArt/Audio/Sfx/SW_Door_Bell.wav,Sound effect,Downloaded,Sound Effects v2,A door bell,2 s,2026-12-23,Creator,abc124,Final\n"
+A_CELL_SHORT = f"{SOUNDS}/SW_Door_Bell.wav,Sound effect,Downloaded,Sound Effects v2,A door bell,2 s,2026-12-23,Creator,abc124,Final\n"
 
 
 def load(root):

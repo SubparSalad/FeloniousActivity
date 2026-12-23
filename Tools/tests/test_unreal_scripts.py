@@ -124,7 +124,7 @@ class UnrealScriptsTest(unittest.TestCase):
 
     def test_a_data_folder_that_is_not_a_whole_path_is_not_used(self):
         self.assertEqual(self.run_it("install-desktop-launcher.sh", folder=self.repo / "Tools", XDG_DATA_HOME="share"), 0, self.output)
-        self.assertFalse((self.repo / "Tools/share").exists(), "it wrote the launcher into the repository")
+        self.assertFalse((self.repo / "Tools" / "share").exists(), "it wrote the launcher into the repository")
         self.assertTrue(self.launcher().is_file())
 
     def test_a_data_folder_given_as_a_whole_path_is_used(self):

@@ -186,7 +186,7 @@ class PackageGameTest(unittest.TestCase):
 
     def test_a_shipping_build_refuses_a_commit_that_is_not_on_github_yet(self):
         self.repo.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        self.repo.write("docs/notes.md", "one more thing\n")
+        self.repo.write("notes.md", "one more thing\n")
         self.repo.commit()
         self.arguments.unlink(missing_ok=True)
         self.assertNotEqual(self.package("--shipping", pushed=False), 0, self.output)
