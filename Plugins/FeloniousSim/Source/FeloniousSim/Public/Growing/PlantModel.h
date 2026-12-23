@@ -254,7 +254,7 @@ namespace PlantSim
 		float StageHours = 0.f;      // biological hours in the current stage
 		float Frame = 0.f;           // 0 to 1: how much of a full-size plant it has built (sets its height)
 		float BudGrams = 0.f;        // dry weight of its buds
-		float FlowerProgress = 0.f;  // 0 when flowering starts, 1 at ripe
+		float FlowerProgress = 0.f;  // 0 when flowering starts, 1 at ripe for a middle seed (see Ripeness)
 		float Water = 0.f;           // pot water, 0 to 1
 		float RootWetness = 0.f;     // the pot water the roots have felt lately (an average)
 		float Feed = 0.f;            // soil food

@@ -2225,7 +2225,7 @@ SIM_TEST("broken nights: they change nothing else about the plant")
 
 // ---------------------------------------------------------------------------
 // Ripeness worth reading, and hunger that comes (slices 4 and 5 of
-// docs/proposals/perfect-weed-simulator.md). Every column is 0 on the other rules rows.
+// docs/proposals/perfect-weed-simulator.md). VersionOne has every one of them at 0.
 
 namespace
 {

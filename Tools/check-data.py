@@ -3109,6 +3109,7 @@ CLIMBS = {
         ("WaterWiltPoint < WaterComfortMin < WaterComfortMax < 1", "A pot goes from wilting to comfortable to too wet, and 1 is full."),
         ("FeedComfortMin < FeedComfortMax < FeedBurnMax", "A pot goes from hungry to comfortable to burnt."),
         ("DamageThreshold <= StressThreshold", "A plant is stressed before it's hurt."),
+        ("HairsTurnRipeness <= HairsBrownRipeness", "The hairs start browning before they have all browned."),
         ("MinMoisture < DryMoisture <= WetMoisture", "Buds go from wet to dry to bone dry."),
         ("DryMoisture <= SellableMaxMoisture", "Buds that are dry enough for the jar are dry enough to sell."),
         ("HarshDryDays < IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy."),

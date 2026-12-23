@@ -232,7 +232,6 @@ namespace PlantSim
 			return Rules.LightStarvationBelow > 0.f ? Ramp(Daily, 0.f, Rules.LightStarvationBelow) : 1.f;
 		}
 
-		// Share of the strain's potency kept, by when the plant is cut.
 		// The ripe window as a share of flowering, the unit ripeness counts in.
 		float RipeWindow(const FStrain& Strain)
 		{
@@ -246,6 +245,7 @@ namespace PlantSim
 			return Window > 0.f ? Clamp01(0.5f * (Ripe - 1.f) / Window) : 1.f;
 		}
 
+		// Share of the strain's potency kept, by when the plant is cut.
 		float RipenessPotencyShare(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
 		{
 			const float Ripe = Ripeness(Plant, Strain, Rules);
@@ -626,7 +626,7 @@ namespace PlantSim
 	{
 		if (IsReal(Capfuls))
 		{
-			Feed(Plant, Rules.FeedPerCapful * AtLeast(Capfuls, 0.f));
+			Feed(Plant, Smaller(Rules.FeedPerCapful * AtLeast(Capfuls, 0.f), MostSoilFood));
 		}
 	}
 
@@ -711,8 +711,10 @@ namespace PlantSim
 
 		const bool bHasStats = Plant.FlowerStatHours > 0.f;
 		const float AverageCare = bHasStats ? Plant.FlowerCareSum / Plant.FlowerStatHours : 0.f;
-		const float AverageStress = bHasStats ? Plant.FlowerStressSum / Plant.FlowerStatHours : Plant.Stress;
-		const float AverageLight = bHasStats ? Plant.FlowerLightSum / Plant.FlowerStatHours : Plant.LastDailyLight;
+		// Shares of 1, whatever a damaged save holds: a huge sum over a tiny count would
+		// otherwise come out as no number at all.
+		const float AverageStress = bHasStats ? Clamp01(Plant.FlowerStressSum / Plant.FlowerStatHours) : Plant.Stress;
+		const float AverageLight = bHasStats ? Clamp01(Plant.FlowerLightSum / Plant.FlowerStatHours) : Plant.LastDailyLight;
 
 		const float CareShare = Clamp01(1.f
 			- Rules.PotencyStressPenalty * AverageStress
@@ -935,7 +937,8 @@ namespace PlantSim
 		}
 
 		// Trichomes under a loupe: clear while the buds fill, all cloudy at ripe, then turning
-		// amber, half amber by the end of the ripe window. This is only what the player sees.
+		// amber, half amber by the end of the ripe window. The harvest loses potency by the same
+		// amber share (AmberPotencyLoss), so the loupe can't mislead.
 		if (IsFloweringStage(Plant.Stage) || (Plant.Stage == EStage::Dead && Plant.FlowerProgress > 0.f))
 		{
 			const float Progress = Ripeness(Plant, Strain, Rules);
@@ -975,7 +978,7 @@ namespace PlantSim
 			StageShare = Rules.SmellVegFactor;
 			break;
 		case EStage::Flowering:
-			StageShare = Mix(Rules.SmellVegFactor, 1.f, Clamp01(Plant.FlowerProgress));
+			StageShare = Mix(Rules.SmellVegFactor, 1.f, Clamp01(Ripeness(Plant, Strain, Rules)));
 			break;
 		case EStage::Ripe:
 		case EStage::Overripe:
