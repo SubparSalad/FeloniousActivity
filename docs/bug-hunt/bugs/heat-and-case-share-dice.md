@@ -1,6 +1,41 @@
-Heat and the case file each roll their own dice now. Both started from the run's seed exactly as the selling does, so all three got the same random numbers in the same order: a run where the first regular texted early was always a run where the patrol came early too. Neither is in the game yet, so no run changes.
+Selling, heat and the case file rolled the same random numbers in the same order, so their luck was linked: the third roll in one was the very same number as the third roll in the others. Heat and the case file now each have dice of their own. Neither is in the game yet, so no run changes.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
 Where: game rules
-Link: https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/78
+Commit: 4970008009e2
+Title: Heat and the case file rolled the same dice as the selling
+Page: police
+
+## What was broken
+
+```diff
+@@ HeatModel.cpp @@
+- Heat.RandomState = Seed;
+```
+
+```diff
+@@ CaseModel.cpp @@
+- Case.RandomState = Seed;
+```
+
+A computer doesn't roll real dice. Each part of the game keeps a number, its random state, and every roll does a sum with it that moves it on to the next one. `Seed` is the one number a new run starts from, and the selling code already started its dice there. These two lines started heat and the case file there as well, so all three got the same numbers in the same order.
+
+## What fixed it
+
+```diff
+@@ HeatModel.cpp @@
++ constexpr std::uint64_t HeatStream = 0xE7037ED1A0B428DBull;
+  …
++ Heat.RandomState = Seed ^ HeatStream;
+```
+
+```diff
+@@ CaseModel.cpp @@
++ constexpr std::uint64_t CaseStream = 0x8EBC6AF09C88C6E3ull;
+  …
++ Case.RandomState = Seed ^ CaseStream;
+```
+
+`^` mixes two numbers into a third one. Heat and the case file now each mix the seed with a big fixed number of their own (`constexpr` means it never changes), so each starts somewhere else. The same seed still gives the same run. A new test checks that no two of the dice come within thousands of rolls of each other.

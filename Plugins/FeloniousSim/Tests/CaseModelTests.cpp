@@ -2115,6 +2115,56 @@ SIM_TEST("money run: the money model played for three weeks feeds the case: spli
 	EXPECT_TRUE(TrackStrength(Case, Data, ETrack::Street) == 0.f && Strength(Case, Data) > 0.f, "a money case only");
 }
 
+SIM_TEST("once a case is open, the bank's reports weigh more the more cash went in, up to what splitting it under the line weighs (stage 3)")
+{
+	const SimTest::FLaunderingData Money = SimTest::LoadMoneyRules(Root() + "/Data", "Standard");
+	const LaunderingSim::FSetup& Setup = Money.Setup;
+	const FData Data = Exact(Stage3());
+	const LaunderingSim::FCents Limit = Setup.Laws.CashDepositReportLimit;
+	const float Ceiling = Row(Data, EEvidence::StructuringFlag).MaxStrength;
+	const float OneReport = PerUnit(Data, EMoneySignal::LargeCashReport);
+
+	// Part paid in at 10:00 on each of the first Days days, then the file as it stands on
+	// day Until, once something (anything) has opened a case.
+	const auto Paid = [&](LaunderingSim::FCents Part, int Days, int Until)
+	{
+		LaunderingSim::FMoney Account = LaunderingSim::NewMoney(Setup, At(1, 7));
+		FCase Case = Start(Data);
+		LaunderingSim::FSignals Signals;
+		LaunderingSim::FEvents Events;
+		while (Case.Minute < At(Until, 12))
+		{
+			LaunderingSim::AdvanceTo(Account, Setup, Case.Minute, Signals, Events);
+			if (HourOfDay(Case.Minute) == 10 && DayOf(Case.Minute) <= Days)
+			{
+				LaunderingSim::DepositCash(Account, Setup, Part, Signals);
+			}
+			RecordMoneySignals(Case, Data, Signals.data(), static_cast<int>(Signals.size()));
+			Signals.clear();
+			AdvanceGameHour(Case, Data);
+		}
+		Case.State = ECaseState::Open;
+		return Breakdown(Case, Data);
+	};
+	const auto Bank = [](const FBreakdown& Split)
+	{
+		return Split.ByKind[static_cast<int>(EEvidence::LargeCashReport)] + Split.ByKind[static_cast<int>(EEvidence::StructuringFlag)];
+	};
+
+	const float JustOver = Bank(Paid(Limit + 100, 1, 1));
+	EXPECT_TRUE(std::fabs(JustOver - OneReport) < 0.01f, "a dollar over the line is worth about one report: " + std::to_string(JustOver));
+	const float Twice = Bank(Paid(Limit * 2, 1, 1));
+	const float Five = Bank(Paid(Limit * 5, 1, 1));
+	EXPECT_TRUE(Twice > JustOver && Five > Twice, "more money, more evidence: " + std::to_string(Twice) + " then " + std::to_string(Five));
+
+	const FBreakdown Once = Paid(Limit * 27, 1, 30);        // $270,000 in one go
+	const FBreakdown Daily = Paid(Limit * 9 / 10, 30, 30); // the same, $9,000 a day
+	EXPECT_TRUE(Row(Data, EEvidence::LargeCashReport).MaxStrength == Ceiling, "reports and structuring share one ceiling");
+	EXPECT_TRUE(Bank(Once) == Ceiling, "one giant deposit reaches it: " + std::to_string(Bank(Once)));
+	EXPECT_TRUE(Bank(Daily) == Ceiling, "and so does splitting: " + std::to_string(Bank(Daily)));
+	EXPECT_TRUE(Once.Total >= Daily.Total, "so the whole case is no lighter for one giant deposit: " + std::to_string(Once.Total) + " against " + std::to_string(Daily.Total));
+}
+
 // ---------------------------------------------------------------------------
 // Street whispers
 

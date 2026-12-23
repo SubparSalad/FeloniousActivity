@@ -2,167 +2,312 @@
 
 # Bug hunt
 
-Every bug found in Felonious Activity and what was done about it, by date, newest first.
+Every bug found in Felonious Activity so far: what went wrong, what was done about it, and what is still open.
 
-**Nothing here was found by a player yet.** There is no build to play. These bugs were found by tests, by daily checks and by the developer in the browser version, and no fix has been tried in Unreal Engine.
+[Home](../../README.md) · [Project status](../status.md) · [Roadmap](../roadmap.md) · [Patch notes](../patch-notes/README.md) · **Bug hunt** · [All docs](../README.md)
 
-**122 bugs fixed, 17 still open.** [What's new](../patch-notes/README.md) is in the patch notes. [How to add a bug](how-to.md).
+**[How each bug was fixed](fixes/README.md)** shows the code that was broken and the code that replaced it, in plain words.
 
-**Where** says which part the bug was in: the *browser prototype* the developer tests with, the *game rules* (most of them for later versions, not playable yet), *saves*, *art and sound*, *guides*, or the project's own *tools*.
+| Part | What it is | Fixed | Still open |
+| --- | --- | ---: | ---: |
+| Browser prototype | The version the developer tests with on a phone or in a browser | 43 | 1 |
+| Game rules | How plants, people, police and money behave. Most of these are for later versions, not playable yet | 74 | 23 |
+| Saves | Keeping your game and opening it again | 35 | 6 |
+| Art and sound | Models, pictures and sounds | 3 | 0 |
+| Guides | The written guides and plans | 8 | 1 |
+| Tools | The project's own scripts and checks | 35 | 7 |
+| **All** | | **198** | **38** |
+
+> [!NOTE]
+> Nothing here was found by a player yet, because there is no build to play. These bugs were found by tests, by the bug checks and by the developer in the browser version. No fix has been tried in Unreal Engine.
 
 ## Still open
 
 - **Game rules.** The check that refuses tables sending someone to your door while they're asleep or out has two gaps. It doesn't follow a wait past midnight, and it treats the minute a note is slid under the door as free. Today's rows are nowhere near either edge, but a later change to the tables could slip through, and the data check has the same gaps. *Found 23 December 2026.*
-- **Saves.** The height you hung the lamp at is saved with the plant, but a lamp that sets its own height when the room starts wins over the saved one. Raise the lamp over a tall plant, quit and load, and the lamp is back where the room was built with it, whichever of the two starts first. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224)) *Found 23 December 2026.*
+- **Game rules.** A customer who first turns up in demo version 2 says nothing at all after knocking and getting no answer. The other customers send a text about it, but none is written for this one, and the version 3 text for giving up is missing too. Tried with the selling code and the data tables. It can't be met before demo version 2. *Found 23 December 2026.*
+- **Game rules.** Right after the light timer is changed, a photoperiod plant can start flowering without one unbroken night. Six dark hours, twelve lit and six dark count as a twelve-hour night, because the check joins the newest hour of the last day to the oldest one. On a steady timer it is right. Tried with the plant's own code in a small test. *Found 23 December 2026.*
+- **Game rules.** Nobody is stopped twice within twelve hours, which is meant to keep one patrol from nagging you. It also covers a car that gives a new reason. A player who gets stopped empty on purpose (about $35 in tickets) and then drives the load was stopped in 0 of 500 nights, past 36 patrols that each saw a suspect's known car speeding with its lights off; without the first stop it was stopped in all 500 and lost everything. Which reasons should break the twelve hours is the developer's choice, so nothing was changed. These are the traffic stops of the first update, which aren't in the game yet. *Found 23 December 2026.*
+- **Game rules.** At the laundromat, the seller never says "Over" about a week's page that added up when it was written, even after more cash goes through the till another way and the week no longer adds up. The seller talks as if the page were only close to the line, while the week waits for the investigator. Tried with the laundromat's own code in a small test. The laundromat belongs to stage 3 and isn't in the game yet. *Found 23 December 2026.*
 - **Saves.** While a player's own game is trying to join a friend's game, nothing it does is saved, and nothing says so. The save code refuses every write while Unreal calls the world a client, and Epic's own bug list (UE-274620, for 5.6) says Unreal already does that for a world whose join is still connecting. If the join then fails or is cancelled and the player carries on alone, what was written in those seconds is gone for good, while anything that saves its whole state again later catches up. In the proof a sale made during the join keeps its cash after a restart and has its bag back on the shelf. Shown on stand-in headers with the daily Unreal check's save harness, last on main of 23 December 2026. Not tried in Unreal, and whether 5.9 still answers "client" there needs a real build. Joining comes with stage 3, so nobody can meet it yet. *Found 23 December 2026.*
-- **Saves.** The phone forgets after loading. Open orders come back, but texts you already answered, the rent reminder and "rent taken" are gone, and nothing remembers which texts you had read. They are sent once and never saved. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224)) *Found 23 December 2026.*
-- **Saves.** If one file of another copy of the same run lands in the save folder on its own (copied by hand, or by a sync program that moves one file at a time) and that file is the list of latest changes, the game can apply the other copy's changes on top of this one's: cash from one moment, bags from another. It only happens when the other copy's change numbers happen to follow on from this one's. Every other mix of files that was tried loads as a moment the run really had. Tying the list of changes to the save file it belongs to would close it. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224)) *Found 23 December 2026.*
+- **Tools.** Renaming a row that the repository's scripts look up by name, such as `PayInFull`, `PublicDefender` or `KeepYourSide`, gets past the data check, and the repository check then ends in a Python error instead of saying which row is missing. *Found 23 December 2026.*
+- **Game rules.** Someone on your crew asks for a raise. Teach them two levels before you give it, so that they are still underpaid after the raise, and you can take it back without the charge that is meant to stop that trick. Tried with the crew's own code in a small test. This is the crew of Update 2, which isn't in the game yet. *Found 23 December 2026.*
+- **Browser prototype.** In the browser prototype, somebody playing by keyboard who picks up the phone with no order on the screen to answer ends up nowhere: no button has the keyboard, and Enter does nothing until they press Tab. The phone puts the keyboard on its highlighted button, and then the only one is the hidden "Next text" button. Tried in Chrome with the keyboard alone, with the page running on a PC build of the game. *Found 23 December 2026.*
+- **Saves.** The phone forgets after loading. Open orders come back, but texts you already answered, the rent reminder and "rent taken" are gone, and nothing remembers which texts you had read. They are sent once and never saved. ([more](https://github.com/SubparSalad/FeloniousActivity/pull/224)) *Found 23 December 2026.*
+- **Tools.** `Tools/package-game.sh` ends in "HOME: unbound variable" where the home folder setting (HOME) isn't set, even with UE_ROOT pointing at Unreal, unless BUILDS_DIR is set too. It doesn't say which setting it needs. Tried on a copy of the project with stand-ins for Unreal and the project file. It can't be met until the Unreal project is in the repository, in stage 1. *Found 23 December 2026.*
+- **Tools.** Started through a link (a shortcut made with `ln -s`), `Tools/package-game.sh` and `Tools/test-unreal.sh` stop at once with "unreal-env.sh: No such file or directory". The scripts that open and build the project follow the link to their real folder and don't. Tried with links to copies of the scripts. *Found 23 December 2026.*
+- **Saves.** If one file of another copy of the same run lands in the save folder on its own (copied by hand, or by a sync program that moves one file at a time) and that file is the list of latest changes, the game can apply the other copy's changes on top of this one's: cash from one moment, bags from another. It only happens when the other copy's change numbers happen to follow on from this one's. Every other mix of files that was tried loads as a moment the run really had. Tying the list of changes to the save file it belongs to would close it. ([more](https://github.com/SubparSalad/FeloniousActivity/pull/224)) *Found 23 December 2026.*
 - **Guides.** A friend who joins while a door stands open will see it swing open and hear it once more, as if somebody had just used it, and the front door's chain clanks. Joining a running game comes with stage 3, so nobody can meet it yet. The multiplayer plan now lists it with the way to fix it. Reasoned from how Unreal sends a door's state, not tried there. *Found 23 December 2026.*
-- **Game rules.** With two players, one sealed bag could be paid for twice. A customer who makes a counter-offer is remembered with the bag's numbers, not the bag, so the same bag could go to the next customer at the door while the first was still thinking, and both paid. The browser game holds the bag back while a customer thinks, so it can't happen there. The Unreal hand-over isn't built yet; the multiplayer plan now says it must hold the bag the same way. *Found 23 December 2026.*
+- **Game rules.** Putting street money into the bank is noticed, but not by how much. With the real tables, one deposit of $13,200, one of $270,000 and one of $5,000,000 each end as the same evidence: one bank report and four letters about your lifestyle, a case strength of about 42. The same $270,000 paid in at $9,000 a day does worse, at 55. So the safest way to clean any amount is one giant deposit, and a front business is never needed. How evidence should grow with the amount is the developer's choice, so nothing was changed. This is the bank of the front businesses, which isn't in the game yet. *Found 23 December 2026.*
+- **Game rules.** Someone on your crew counts as paid on paper, with a real job, by how their last payment was made. Pay a week's $1,240 as $1,239.99 in cash and one cent through payroll, and they are on payroll for one cent of tax instead of $99.20: they talk no more than somebody with a real job, though nearly all of it came in an envelope. The rule that rounds payroll tax up closed paying in tiny pieces, not this. A fix has to remember how the whole week was paid, which is one more thing in the save, so it is left for its own job. This is the crew of Update 2, which isn't in the game yet. *Found 23 December 2026.*
 - **Game rules.** At exactly the night noise limit the neighbor knocks on the wall, though no heat is added, and a sign must never show without its heat. A hair louder gives both, a hair quieter neither. No machine is rated at the limit today (the nearest are 35 and 44 decibels), so nobody would see it yet. *Found 23 December 2026.*
-- **Game rules.** A regular takes every moldy free sample handed over in one visit, twelve of twelve, where they should take one and no other until they've forgotten it. A second clean sample does come back. Samples belong to demo version 3, which can't be played yet. *Found 23 December 2026.*
+- **Game rules.** When something harvests the plant at the very moment the pot says it is ripe, the rest of that hour's news still follows, so an empty pot can say it is thirsty or hungry once. From the next hour on it is quiet. Nothing in the demo harvests that way yet. *Found 23 December 2026.*
+- **Tools.** The dialogue check (`Tools/story.py`) passes a line about a plant problem that doesn't exist, such as a made-up `Trouble_` line, when the line is on the wrong channel for its kind, so it never plays and nobody is told. The check caught this before it was changed to read the real list of plant problems. Tried on a copy with a made-up line, before and after that change. Read from the code, a wrong speaker gets through the same way. *Found 23 December 2026.*
+- **Game rules.** Nobody is thrown out of a place while they're locked up: a notice waits until you've been home two weeks (eight for a place on a loan). Every booking starts that wait again, even a single night in the cells. In a two-year run with the real tables, a player who paid for a rented place once and was booked every 13 days was never thrown out and owed $136,375 that nobody collected; one who was never booked lost a place on a loan after 92 days, and kept it for the whole two years with a booking every 55 days. A fix has to choose a rule, such as letting each notice wait for a lock-up only once, so it is left for the developer. These are the places of the later updates, which aren't in the game yet. *Found 23 December 2026.*
+- **Game rules.** During a traffic stop the rules look again at what you carry with every answer you give, instead of going by what was there when the lights came on. Twenty grams in a jacket were found in 500 of 500 stops; moved to the trunk after the first answer, in 140 of 500. Whether a player can reach the trunk during a stop is up to the room side, so this is written down for when it is built: either the stop remembers the load it began with, or moving things during a stop is itself seen. These are the traffic stops of the first update, which aren't in the game yet. *Found 23 December 2026.*
 - **Game rules.** Heat's report for an hour says the level an hour ago, but reads it after that hour's sales and visitors were counted. So when a sale at the door raises the level, the report shows no change to react to. Nothing reads it yet. *Found 23 December 2026.*
+- **Game rules.** A lamp whose best distance is far below zero is accepted. The plant under it soon holds numbers no save can hold, and then the pot stops saving and says so. It takes a wrong number in a lamp's settings, so it can't happen in play. *Found 23 December 2026.*
+- **Game rules.** In long test runs, paying one early tax settlement could keep the money investigator from ever coming back for the next forty weeks, even with heavy unexplained spending. The cause is not found yet. The investigator is switched off until a later stage. *Found 23 December 2026.*
 - **Game rules.** With heat switched off, as in version one, an inspection can still be ordered and its day comes, and a power bill over the limit says it added heat when it added none. Nothing in version one asks for either, so nobody would see it today. *Found 23 December 2026.*
 - **Game rules.** The run's record of the highest heat level can sit one level above anything the game ever showed. The hour's smell and light leaks are counted at full strength, before the hour's fading. Only the save reads the record so far. *Found 23 December 2026.*
 - **Saves.** A run that gets its heat part way through starts heat's clock at 7 on day 1, whatever day the run is on. That happens when a save holds no heat yet or its heat can't be read. From then on late visits don't count as night visits, mornings come at the wrong hour and an inspection is dated in the past. Still open: starting heat needs to be told the run's own time. *Found 23 December 2026.*
 - **Game rules.** Heat can sag by up to two fifths and climb back with nothing changed in the room. It happens when a cause of heat is set to linger for weeks: the list of marks fills, the oldest are merged into one, and that one runs out all at once. Today's numbers never fill the list (smell lasts five days), so it only shows if a cause is tuned to last much longer. *Found 23 December 2026.*
+- **Saves.** A pot that has stopped saving (its saved plant couldn't be loaded, or a number in it got too big for a save) refuses to be harvested and says why in red, but Can Harvest still says yes. A prompt built on it offers a cut that does nothing. The tray does the same: it shows its grams and gives none. *Found 23 December 2026.*
+- **Game rules.** A skill table gives experience for reading a grow guide (`Book_GrowGuide`), but nothing in any table offers that book, so the experience could never be earned. *Found 23 December 2026.*
+- **Game rules.** The front businesses and the rival crew each use one row of dice for what the world does and for what you do, so a free action of yours moves the world's next roll. Load a save, fold one sheet at the laundromat, and who comes in on Monday, what breaks or the news changed in 12 of 40 saves. Load the save from the morning a rival crew plans a move, spread a story first, and the move was never planned in 46 of 51. The selling rules promise that a reload can't re-roll anything, and these two don't keep it. The fix is a second saved row of dice in each, which changes the save, so it needs its own job. Neither is in the game yet. *Found 23 December 2026.*
 - **Game rules.** When an inspection is ordered late in the morning, as the rival crew's is at 10, the police flyer comes under the door a day before the inspection notice, and the notice leaves one day to get ready instead of two. The inspection that heat sets off by itself, at 7, is fine. Full game only. *Found 23 December 2026.*
-- **Saves.** Quit with a customer at your door and load again: the order is still open and can still be sold to or sent away, but nothing tells the room to show somebody in the hallway. The knock is announced once, when it happens, and not again after loading. It will show as soon as the hallway figure is built the way the build weeks describe, so the figure has to be put there from the open orders when the room starts. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224)) *Found 23 December 2026.*
-- **Game rules.** With two players, one player's arrest is done to the whole room: it takes from the jar and the bags both share, sends away the customer the other player is serving, cancels tonight's order and puts the rent off, though somebody is still home. The arrest rules were written for one player, and co-op with arrests comes with stage 3. Who pays for an arrest is now an open choice in the multiplayer plan. *Found 23 December 2026.*
+- **Game rules.** The game accepts any amount of feed. Feeding a plant an enormous amount twice makes its feed infinite, the next big watering turns it into not a number, and the save then refuses the pot. *Found 23 December 2026.*
+- **Tools.** If a data table's place is taken by a folder, or by a link that points to itself, the data check ends in a Python error instead of naming the file and saying what is wrong. *Found 23 December 2026.*
+- **Saves.** Quit with a customer at your door and load again: the order is still open and can still be sold to or sent away, but nothing tells the room to show somebody in the hallway. The knock is announced once, when it happens, and not again after loading. It will show as soon as the hallway figure is built the way the build weeks describe, so the figure has to be put there from the open orders when the room starts. ([more](https://github.com/SubparSalad/FeloniousActivity/pull/224)) *Found 23 December 2026.*
+- **Tools.** A bail condition in `Data/Custody/DT_Conditions.csv` can start at or after the hour it ends and pass the data check and every other repository check, and the game then won't load the custody tables. *Found 23 December 2026.*
+- **Game rules.** Clean money can look unexplained. Take cash out of your bank and spend it where people see it, and the money meter counts it as cash you cannot explain, so it can put a lifestyle flag in your case file, and the money investigator can send a letter about it. The bank's own records should explain it. This is the bank of the front businesses, which isn't in the game you can play today. *Found 23 December 2026.*
+- **Tools.** The `BondReady` phone call in `Data/Custody/DT_PhoneCalls.csv` can take more than 100 percent off the bail and pass every repository check, and the game then refuses to load the custody tables. *Found 23 December 2026.*
 
-## 23 December 2026
+## Fixed on 23 December 2026 (117)
 
-### Fixed (41)
+**Browser prototype**
 
-- **Browser prototype.** A card put the keyboard on its first button instead of its main one, so Enter on the end-of-day card quit to the title instead of waking up. Now a card starts on its main button. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/217))
-- **Browser prototype.** A run you came back to always opened at the closet, even with somebody waiting at the door in the middle of a haggle, or with buds on the scale. Now Continue opens at the door when somebody is waiting there, and at the table when buds are on the scale. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/217))
-- **Browser prototype.** On a device whose storage was full to the last character, the browser prototype offered no Continue, though the run was still on the device. Now a full device is still read, and the run is there to go on with.
-- **Browser prototype.** When the device's storage filled up while playing, the run was only kept in the page's memory and was gone once the page closed, while the pause screen still said "Your run is saved as you play". Now the logs of older sittings make room for the run, oldest first. Where even that isn't enough, the pause and title screens say the run won't be kept and how to keep a copy, and a sitting whose log never reached the device is no longer offered for a playtest report.
-- **Browser prototype.** A key held down counted as many presses: holding Enter on the mattress went to sleep, then quit to the title, then continued the run. Now a held key is one press, and holding it for as long as a hold takes is the hold. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/217))
-- **Browser prototype.** A pour started with a key kept running after you moved on from the pot with Tab. Now it stops when the keyboard leaves the pot. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/217))
-- **Browser prototype.** The game's core took any characters as the label of a session log, so a label with an equals sign or a quote could add made-up fields to the log's first line. The page already cleaned what you typed. Now the core itself keeps only letters and digits. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/217))
-- **Browser prototype.** A plant that died in the night could still be promised a harvest by the morning's summary, because the summary's line about the plant was picked at bedtime. Now the summary you wake up to says the plant died. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/217))
-- **Browser prototype.** With large text, some of the scale's buttons hung off the screen on a small phone and on a phone held sideways, so Handful, Pinch or Hold to seal couldn't be reached. Now every button at the scale can be reached at every text size, by scrolling where the screen is too small. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/217))
-- **Browser prototype.** With a keyboard, Tab went on into the room behind the pause screen or any other card, so you could open the closet door while the game was paused. Now the room can't be reached while a card is open. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/217))
-- **Browser prototype.** One unreadable value in what the browser prototype keeps on your device, its list of sittings, left the page on "Starting…" for good. Now a list that can't be read counts as an empty one, and the page opens.
-- **Game rules.** A bag that the pocket scale read as exactly the order could still be marked light. It took one exact weight on a gram, a quarter or a half, about one bag in a million. Now a bag that reads right on the pocket scale is never called light.
-- **Game rules.** While a deputy is on the floor, every caller went back to the stairs, including the two who are meant to stay where they are. One page and the tables said they stay, another page and the code said everyone goes. The choice is made: the tables are right. A caller whose own sign for a deputy is something other than waiting on the stairs now stays in view, and everyone else still goes back to the stairs. That is easy to change later, in the reactions table. For demo version 2, which can't be played yet.
-- **Game rules.** The neighbor's follow-up visits came hours late. Her knock about too many visitors, her note after the deputy has gone and her visit in a power cut were meant to come five or ten minutes after what set them off. They came at any time before her evening ended, about two hours later on an average night. Now each comes its few minutes after its cause. These visits belong to demo version 2 and later, which can't be played yet.
-- **Game rules.** A photoperiod plant could start flowering without one unbroken night: a lamp switching every six hours flowered it. Now it needs one unbroken night to start, and plants on a steady 12 on, 12 off flower at the same hour as before. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/201))
-- **Game rules.** A path to the door with no real length, such as no path at all, gave a meaningless walk time and knocks out of order. Nothing in the game makes such a path today. Now it counts as no walk, and the knocks stay in order.
-- **Game rules.** A warning has to come before what it warns of, but the police could knock before the inspection notice went up. It happened when the notice was tuned to come on most mornings instead of every morning: on a morning it didn't come, the knock could. With the notice at one morning in two, that was about a third of runs. Now nothing overtakes a warning that is still to come. Today's numbers put the notice on the first morning, so nobody would have seen this yet.
-- **Game rules.** Close two holes in the laundromat rules, and the investigator waits while you're locked up. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/76593b03fba9e2d383772f5e4cdedb931f14f035fa71d2c90ad7fda2857d43f4))
-- **Game rules.** The day's summary couldn't show the heat picked up at night. Heat's log of the day started over at wake-up, after the summary had been made at midnight, so the hours slept were on no summary at all: a lamp that shone through the window all night showed as a quarter of what it added, less than one sale at the door. The choice was where the night's heat should show, and it is made: it counts in the next day's summary. That is easy to change later. Now the log's heat runs from midnight to midnight and the finished day is handed over as midnight passes, so every bit of heat is on one summary. Heat belongs to demo version 2, which can't be played yet.
-- **Game rules.** A regular set in the table to order almost never texted every day instead, because the wait until their next order was too big a number to hold. The game's own regulars can't reach it. Now such a regular orders once and then waits.
-- **Game rules.** A plant too tough to die in the dark could ripen with no buds on it and still be cut, for a batch that weighed nothing. The game's own strains can't do this. Now a plant with no buds can't be cut, ripe or not, and the cut prompt follows the same rule.
-- **Game rules.** What the game said about ripeness and about a moldy bag didn't match the growing books. Now both follow them. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/203))
-- **Game rules.** If an update moved the wake-up hour later, a save made before it got the same morning twice: heat's log of the day started over, and the police could knock on the very day the inspection notice went up. Moved earlier, one day got no morning at all. Now every day has one morning, whatever the hour and whenever the save was made. Heat belongs to demo version 2, which can't be played yet.
-- **Game rules.** Buds left on the scale stayed there in numbers while their jar shrank: a burp, a day of drying, or the other player's hands in the same jar. The scale went on saying 3.5 g, and the bag sealed lighter than that, or was filled from the next harvest. Now the scale drops to what is really left, and pressing seal on a reading that has gone makes no bag.
-- **Game rules.** A visitor who was still on the way to the door was planned to knock and give up on the same minute, with no second knock. Their wait only starts once they reach the door, and the plan took the missing wait for no wait at all. Now someone on the way only walks in and knocks, and the later knocks and the giving up are planned when they step up. Version one's customers were never affected.
-- **Saves.** The title screen would have offered Continue with nothing to continue: after a first launch that was closed at the title, and after deleting the save. The game took the save's files for a run, and those are written at every start. Now Continue is only offered when the save holds a run. The title screen isn't built yet, so nobody saw this happen. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224))
-- **Saves.** Starting a new run after an eviction could bring the old run straight back. Between the button and the room opening again, the old room went on saving its money every minute and its plant every hour, so the new run began with the evicted run's money and orders and was evicted again. Now a deleted run can't save any more, however long its room stays open, and it can't write over the new run either. The fix is tested outside Unreal and hasn't been tried in Unreal yet. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224))
-- **Saves.** A drying tray that had a problem with its save still took a harvest, which would then have been lost. Now it doesn't take a harvest it would lose. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/209))
-- **Saves.** If the bills table was changed so that rent first came due more than a year in, the run started and saved, and could never be loaded again: the save refuses a day that far off. A big enough gap between bills even overflowed the day counter. Now the game refuses such a table when the run starts, with the same one-year limit the data check uses. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224))
-- **Saves.** A save file edited by hand to claim the last change number there can be loaded like any other, and then everything you did afterwards was gone at the next start, without a word. Somebody passing a save around could do that to whoever opened it. Now such a file is refused as damaged, and one that stops exactly at the limit tells you it can't save instead of throwing your changes away. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224))
-- **Saves.** The save only worked out once, when the game started, whether there was a run to continue. A run you started after that and left for the title screen would have had no Continue button, and New run would have deleted it without asking. The title screen isn't built yet, so nobody lost a run. Now the save answers for what it holds at that moment.
-- **Saves.** Putting a kept copy of your save back by pasting it over the save folder loaded neither the copy nor the run you had left. It loaded a third moment: the spare file the newer run had left in the folder. The same happened when only the main file was put back. Now the copy you put back is the run that loads, the game's log says which file it passed over, and that file is kept as `Run.fasave.other` in case it was the run you wanted. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/224))
-- **Saves.** When deleting the save for a new run couldn't quite finish, as on a full disk, the game went on saving the new run but read nothing back until it was closed and opened again. The next time the room loaded, everything would have started from scratch on top of what had just been saved. Now what is saved after such a delete is found again.
-- **Guides.** The guide asked for the curtains' open-or-drawn state to reach every player, but for nothing that redraws them there, so opening the curtains would have changed them in the host's window only. The guide now asks for both. Not tried in Unreal.
-- **Guides.** The list of data tables gave row counts that were a row or more behind for six tables, such as 3 soundscape rows for version six where there are 4. The numbers are right again, and the docs check now compares them with the tables, so a row added without the list fails the check. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/228))
-- **Guides.** The guide had the end-of-day card filled the moment the "day ended" message arrives. On a second player's PC that message comes before the day's numbers do, so their card would have shown the day before: nothing at all after day 1, then day 1's money after day 2. A stand-in for Unreal showed it on 7 nights of 7. The guide now fills the card when the numbers arrive, which is right for both players. Not tried in Unreal.
-- **Guides.** The guide's rule that stops the lamp gliding to its place when the game starts switched itself off too early on a second player's PC, so their lamp could slide up from its lowest notch in the first second. The guide now keeps the rule on for the first two seconds on every PC. Not tried in Unreal.
-- **Tools.** In the long game test, the bank was shown a front's whole pay, without taking off the soap that was bought. Now it is shown the pay less the soap bought. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/208))
-- **Tools.** The save tests that run in the editor never read the journal, the file that holds what changed since the last tidy-up: they still passed when it was never written. A new test reads a save back from the journal alone, as after a crash.
-- **Tools.** A table opened in LibreOffice Calc with **Semicolon** ticked came back with every cell that holds a semicolon cut in two, and the data check said to delete a comma in the first line, which fixes nothing. Nine tables could be hit. Now the check says a spreadsheet cut the cells and names the rows, says how to bring the table back, and the guide on changing numbers spells out the clicks for opening and saving a table. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/228))
-- **Tools.** Two plant stages or two harvest grades swapped in the code passed every check, though a seedling would then have been shown as a grown plant, or a harvest given the wrong grade. Every stage and grade is now compared with the growing model's own list, so a swap stops the build.
+- [A bag of the wrong size was handed over without a word](fixes/browser-runs.md#a-bag-of-the-wrong-size-was-handed-over-without-a-word)
+- [A continued run always opened at the closet](fixes/browser-runs.md#a-continued-run-always-opened-at-the-closet)
+- [A full device hid the run it was still holding](fixes/browser-runs.md#a-full-device-hid-the-run-it-was-still-holding)
+- [A pour started with a key kept going after you left the pot](fixes/browser-controls.md#a-pour-started-with-a-key-kept-going-after-you-left-the-pot)
+- [A session log's label could hold any characters](fixes/browser-runs.md#a-session-logs-label-could-hold-any-characters)
+- [Enter on the end-of-day card quit instead of waking you up](fixes/browser-controls.md#enter-on-the-end-of-day-card-quit-instead-of-waking-you-up)
+- [Full storage lost progress while the page said your run was saved](fixes/browser-runs.md#full-storage-lost-progress-while-the-page-said-your-run-was-saved)
+- [Holding a key down counted as many presses](fixes/browser-controls.md#holding-a-key-down-counted-as-many-presses)
+- [Large text pushed the scale's buttons off the screen](fixes/browser-controls.md#large-text-pushed-the-scales-buttons-off-the-screen)
+- [One damaged value left the page on Starting for good](fixes/browser-runs.md#one-damaged-value-left-the-page-on-starting-for-good)
+- [Tab reached the room behind the pause screen](fixes/browser-controls.md#tab-reached-the-room-behind-the-pause-screen)
+- [The Decline button ran off the side of the order card](fixes/browser-controls.md#the-decline-button-ran-off-the-side-of-the-order-card)
+- [The phone let you promise bud you didn't have](fixes/browser-runs.md#the-phone-let-you-promise-bud-you-didnt-have)
+- [The summary promised a harvest from a plant that had died](fixes/browser-runs.md#the-summary-promised-a-harvest-from-a-plant-that-had-died)
+- [When the seeds ran out, nothing said so](fixes/browser-runs.md#when-the-seeds-ran-out-nothing-said-so)
+- The closet looked wide open before it had been opened: the door covered only the right side. Now it is shut, with the lamp showing under it, and tapping anywhere on the door opens it.
+- A tray with nothing left on it stayed as a tab at the scale. Now it drops out of the row.
+- Where a browser couldn't keep the run, the end of the day still showed "Save and quit" and said nothing. On a full device the other screens also blamed the browser. Now the end of the day says so, with the right reason, and its button says "Quit to title".
+- With a keyboard, Enter pressed straight after Tab had moved to a thing in another place was lost while the room turned. Now the room is there at once and Enter works.
+- While a customer haggled over a bag bigger than they asked for, with a right-sized one still on the table, a text for that bigger size showed no "not enough bud" warning, though the sale would leave nothing to fill it. Now the bag on offer doesn't count, and neither does the order it is being haggled over.
+- With a bag or the can in your hand, the bar for it lay over the bottom of the room, and on a small phone the phone, the bags and the mattress couldn't be touched until you put it down. Now the bar has its own room under the drawing, and with large text on a narrow phone it keeps to the name and the button. Only the price card of a haggle still lies over the room.
+- A lamp hung high could sit under the goal strip on a small phone, where it could no longer be dragged down. Now its light is a handle too.
+- On a phone held upright, the count on the right-most pile of bags was half off the edge. Now the piles stand a little further left.
+- In a browser that keeps nothing, an update of the page while you were on the title screen lost the run. Now the page takes its copy along.
+- With one run open in two tabs, each kept its own copy and the last one closed won, without a word. Now the tab that started or continued the run last owns it, and the other stops, says so and offers to take it back.
+- Closing the page while naming your product lost what you had typed, and closing it while trimming lost the cuts you had made. Both are still there when you come back to the job.
 
-## 22 December 2026
+**Game rules**
 
-### Fixed (75)
+- [A bag the scale read as right was marked light](fixes/growing.md#a-bag-the-scale-read-as-right-was-marked-light)
+- [A deputy sent even those meant to stay back to the stairs](fixes/police.md#a-deputy-sent-even-those-meant-to-stay-back-to-the-stairs)
+- [A door path with no real length gave a nonsense walk time](fixes/people-and-words.md#a-door-path-with-no-real-length-gave-a-nonsense-walk-time)
+- [A giant deposit could wrap the bank balance below zero](fixes/money.md#a-giant-deposit-could-wrap-the-bank-balance-below-zero)
+- [A lamp swapped during a long skip wasn't noticed](fixes/growing.md#a-lamp-swapped-during-a-long-skip-wasnt-noticed)
+- [A lamp switching every six hours made a plant flower](fixes/growing.md#a-lamp-switching-every-six-hours-made-a-plant-flower)
+- [A manager who never worked still did the whole job](fixes/money.md#a-manager-who-never-worked-still-did-the-whole-job)
+- [A pinch on the scale counted buds the jar no longer had](fixes/growing.md#a-pinch-on-the-scale-counted-buds-the-jar-no-longer-had)
+- [A raise given and taken back beat giving no raise at all](fixes/money.md#a-raise-given-and-taken-back-beat-giving-no-raise-at-all)
+- [A regular took every moldy free sample you handed over](fixes/people-and-words.md#a-regular-took-every-moldy-free-sample-you-handed-over)
+- [A regular who almost never orders texted every day](fixes/people-and-words.md#a-regular-who-almost-never-orders-texted-every-day)
+- [A ripe plant with no buds could be cut for an empty batch](fixes/growing.md#a-ripe-plant-with-no-buds-could-be-cut-for-an-empty-batch)
+- [A sentence with no end could cost you your place](fixes/police.md#a-sentence-with-no-end-could-cost-you-your-place)
+- [A visitor on the way gave up at the first knock](fixes/people-and-words.md#a-visitor-on-the-way-gave-up-at-the-first-knock)
+- [A wrong table row could have turned street cash clean](fixes/money.md#a-wrong-table-row-could-have-turned-street-cash-clean)
+- [An empty pot went on growing after the harvest](fixes/growing.md#an-empty-pot-went-on-growing-after-the-harvest)
+- [Changing the wake-up hour gave a save two mornings, or none](fixes/police.md#changing-the-wake-up-hour-gave-a-save-two-mornings-or-none)
+- [Cutting a wage to one cent made firing cost five cents](fixes/money.md#cutting-a-wage-to-one-cent-made-firing-cost-five-cents)
+- [Every guest's computer grew a plant of its own](fixes/growing.md#every-guests-computer-grew-a-plant-of-its-own)
+- [Guests ran their own drying tray and money](fixes/growing.md#guests-ran-their-own-drying-tray-and-money)
+- [Heat picked up after midnight was on no day's summary](fixes/police.md#heat-picked-up-after-midnight-was-on-no-days-summary)
+- [Lenny's years on the buses didn't add up](fixes/people-and-words.md#lennys-years-on-the-buses-didnt-add-up)
+- [Money spent after an arrest went unnoticed for the rest of the day](fixes/money.md#money-spent-after-an-arrest-went-unnoticed-for-the-rest-of-the-day)
+- [Nadia blamed all weak bud on the day it was cut](fixes/people-and-words.md#nadia-blamed-all-weak-bud-on-the-day-it-was-cut)
+- [News from the pot arrived before the plant's new look](fixes/growing.md#news-from-the-pot-arrived-before-the-plants-new-look)
+- [One bag could be paid for by two customers](fixes/growing.md#one-bag-could-be-paid-for-by-two-customers)
+- [One plant could fill two drying trays](fixes/growing.md#one-plant-could-fill-two-drying-trays)
+- [One player's arrest sent away the other player's customer](fixes/police.md#one-players-arrest-sent-away-the-other-players-customer)
+- [Padded takings hid spending from the money investigator](fixes/money.md#padded-takings-hid-spending-from-the-money-investigator)
+- [Paying wages a few cents at a time cost no tax](fixes/money.md#paying-wages-a-few-cents-at-a-time-cost-no-tax)
+- [Regulars could still change their minds after you were evicted](fixes/people-and-words.md#regulars-could-still-change-their-minds-after-you-were-evicted)
+- [Settling one tax letter wiped an earlier finding too](fixes/money.md#settling-one-tax-letter-wiped-an-earlier-finding-too)
+- [Signing a deal and breaking it cancelled every rival move](fixes/money.md#signing-a-deal-and-breaking-it-cancelled-every-rival-move)
+- [The bus stop's description got the checkpoint backwards](fixes/people-and-words.md#the-bus-stops-description-got-the-checkpoint-backwards)
+- [The day-length choices left out the full demo's own day](fixes/people-and-words.md#the-day-length-choices-left-out-the-full-demos-own-day)
+- [The jeweler's scale was held to one decimal place](fixes/growing.md#the-jewelers-scale-was-held-to-one-decimal-place)
+- [The midweek deal would have shown the wrong day](fixes/people-and-words.md#the-midweek-deal-would-have-shown-the-wrong-day)
+- [The money investigator got three sums wrong](fixes/money.md#the-money-investigator-got-three-sums-wrong)
+- [The neighbor's follow-up visits came hours late](fixes/people-and-words.md#the-neighbors-follow-up-visits-came-hours-late)
+- [The police could knock before the inspection notice went up](fixes/police.md#the-police-could-knock-before-the-inspection-notice-went-up)
+- [The scale showed buds that had already left the jar](fixes/growing.md#the-scale-showed-buds-that-had-already-left-the-jar)
+- [The words about ripeness and moldy bags were wrong](fixes/growing.md#the-words-about-ripeness-and-moldy-bags-were-wrong)
+- [Three lab texts disagreed with their own numbers](fixes/people-and-words.md#three-lab-texts-disagreed-with-their-own-numbers)
+- [Two huge piles of cash counted as no cash at all](fixes/money.md#two-huge-piles-of-cash-counted-as-no-cash-at-all)
+- [Two loopholes let extra street money through the laundromat](fixes/money.md#two-loopholes-let-extra-street-money-through-the-laundromat)
+- [Two of Plumber's lines shared one name](fixes/people-and-words.md#two-of-plumbers-lines-shared-one-name)
+- [Wren was said to knock later than the game ever lets her](fixes/people-and-words.md#wren-was-said-to-knock-later-than-the-game-ever-lets-her)
+- [You could pay to answer a case that had already gone cold](fixes/money.md#you-could-pay-to-answer-a-case-that-had-already-gone-cold)
 
-- **Browser prototype.** Going to bed in the browser prototype warns you when somebody is at the door right now, not only when somebody is still on the way. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/e7c96633f15de7ed8ede8ffa3247791c0ad5dcd7dd1d3bf72c30ed1fa7e56fa8))
-- **Browser prototype.** "Copy the save" in the browser prototype copies your run even before you press Continue, where it used to copy nothing and say "Copied". A copied save still opens when a message app has broken it into lines, and "Copy the report" waits until the report is there. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/e7c96633f15de7ed8ede8ffa3247791c0ad5dcd7dd1d3bf72c30ed1fa7e56fa8))
-- **Browser prototype.** The browser prototype's end-of-day page shows all of itself on a small phone or with large text. Its buttons used to cover part of it. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Browser prototype.** Every kind of sealed bag can be picked up from the table in the browser prototype. A fifth kind, such as a second size of a second product, was there but hidden. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/e7c96633f15de7ed8ede8ffa3247791c0ad5dcd7dd1d3bf72c30ed1fa7e56fa8))
-- **Browser prototype.** Pouring, the lamp, sleeping and counting the jar don't let go any more when your finger drifts sideways on a phone, in the browser prototype. The room used to start turning, and whatever you were holding stopped. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/7eb2b3ff1c3df1fc2171d420d89bcb5cc310635537ae313ae049c277daa7e0b9))
-- **Browser prototype.** A run saved in the middle of a haggle opens again, in the browser prototype. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/91e9f10e592658966ca67ff158272e7d568d30f301eb599ec5b19bcf9ebef4e0))
-- **Browser prototype.** The browser prototype's sound comes back when you leave the page on an iPhone and return. An iPhone takes a page's sound away for good, so your next touch now starts a new one. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/7eb2b3ff1c3df1fc2171d420d89bcb5cc310635537ae313ae049c277daa7e0b9))
-- **Browser prototype.** The lamp in the browser prototype stays where it is when you only tap it. A tap used to drop it to its lowest point, close enough to burn the plant. And once the plant has grown past a low lamp, you can still take hold of the lamp: every touch there used to go to the plant. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/e7c96633f15de7ed8ede8ffa3247791c0ad5dcd7dd1d3bf72c30ed1fa7e56fa8))
-- **Browser prototype.** The browser prototype's scrollbars are dark on a desktop browser too. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/a852832d2b3793e6e36d1c12c1a40e473d7e5fb4e76db32b03f60a797e7f3159))
-- **Browser prototype.** One full watering no longer tells you the plant is drowning. That line is now for a pot that was still soaked in the morning and got more water anyway (the browser prototype, and the rule for version one's day summary). ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Browser prototype.** The browser prototype says so where your run won't be kept, and how to keep a copy. Safari and every browser on an iPhone forget it when they close, because the page is shown inside another one. It used to say "Your run is saved as you play" there too. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/7eb2b3ff1c3df1fc2171d420d89bcb5cc310635537ae313ae049c277daa7e0b9))
-- **Browser prototype.** "Try other numbers" in the browser prototype is now called Sandbox, on every page that mentions it. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/b993731313693d2057610dd74c8c6f391ca6775e978ae7ae60e6b043af02800f))
-- **Browser prototype.** You can always get back to your buds at the scale in the browser prototype. If you stepped away with all of them on the pan, or used up one tray while another was still full, the scale said "Nothing left on the tray" and wouldn't open. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/e7c96633f15de7ed8ede8ffa3247791c0ad5dcd7dd1d3bf72c30ed1fa7e56fa8))
-- **Browser prototype.** With six kinds of bags on a phone held sideways, a tap picks up the bag under your finger, and the scale opens on a tray that still has buds. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/ca27fea5dc641be99f538a02aab97d70222212638ec05b137294f3bd745c366c))
-- **Browser prototype.** Smaller annoyances in the browser prototype: a mouse click on the phone could do nothing when the clock moved at that moment, a quick double tap with large text could accept an order you hadn't read, coming back to the page took you away from the scale or the phone, tapping the place you're already in now puts the phone down, and a keyboard stays on the button or the lamp it was on. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/e7c96633f15de7ed8ede8ffa3247791c0ad5dcd7dd1d3bf72c30ed1fa7e56fa8))
-- **Browser prototype.** The step-through page no longer calls an unwell plant fine or an open door shut, and each log's page lands beside it. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/dc3d577605124dd2ab84cff2aa9d308d6d4e1f0ecb4310d0af7c3477015046c6))
-- **Browser prototype.** Scrolling with a thumb that lands on a slider no longer moves the slider (the browser prototype). ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Game rules.** An arrest no longer scares off a regular who already buys from a rival crew. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/7dccc774c452876c6a4bbff4842c72b9a3f94b3d55fbf86815d6735bbd0d9db4))
-- **Game rules.** The arrest story's last loose ends: guessing the buyer, an empty search, and Doreen the second time. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/ec43ba24ffd6adf05a57b98a8e2718cc0a94a1b8e5ae27fe2663d4b955825f16))
-- **Game rules.** The arrest story fits everybody: a second arrest, a week waited out inside, and a Doreen you never met. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/a18bbefcc296a2251dbec073ba1476a81504deba3eb19497eea17998804f8638))
-- **Game rules.** Billie comes to the bench on your own street if you've moved, and a ticket is only handed over once. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/6839a53b2228dad1275945de2a8b8c9532b2eea25f26270418579a1c77400b09))
-- **Game rules.** The court's collector goes to the bank first, so a late fine never costs you the rent money in the jar. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/3647630558f0b4a6e2433111accb98437487437be00de46c7165d4f9c268f37b))
-- **Game rules.** An ending waits for you to open the door, nobody gets two of them, and staying in 4B has a last moment of its own. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/27cff0b9c8d11364e5ed9f591acffe47e6d2e648c1f755dafa63375fb1f7decb))
-- **Game rules.** The hand-over ends, a knock can't slam an open door, and the lamp doesn't drop from the ceiling at the start. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/6fc7817f59f14e26844483e00b336673a47af51593c11349f8474490a54e18dc))
-- **Game rules.** Heat and the case file each roll their own dice now. Both started from the run's seed exactly as the selling does, so all three got the same random numbers in the same order: a run where the first regular texted early was always a run where the patrol came early too. Neither is in the game yet, so no run changes. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Game rules.** Opening a jar over and over no longer dries the buds on the spot, for demo version 4, not in the game yet. Fifteen openings in a row used to turn buds fresh off the plant into buds ready to sell, with no drying at all. Now a jar never dries them faster than the line does. It still saves a batch that went in a little too damp. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/0dd8461d7871d2bdd8a7fb16441c36ad5c112e21a09bac12eb3a910e1e3b6636))
-- **Game rules.** A knock at exactly 10 p.m. counts as a night visit, for demo version 2, not in the game yet. The order the clock runs things in on the hour is written down now, with a test: heat first, then the customers. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/c4361797ed0edf234feebd415bd2889e24c73096631a4fbea048bdf605385e11))
-- **Game rules.** The landlord's reminder comes even when rent is due on day 2. The reminder goes out at wake-up the day before, and a run that starts at that very minute skipped it. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Game rules.** Letters from Mom and Plumber still count once their calls move to stage 3. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/926ff8eb46332772ea5c28752a9e66da5d2a2ee9c5dc9566fdd67b41e30f4d66))
-- **Game rules.** More ways to miss a shift, a van with room for one, and a shop manager who knows what the shop is. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/9d824954c671f87c8fb99ebcd45539cbd79b4eb9fd3e581050a47e3cac5a8c85))
-- **Game rules.** A search after an arrest finds a hiding place more easily while it still looks new. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/c50345de0e461bcf632247f56d8fc02cdfb1221e1377245d9c8968af0129a3ef))
-- **Game rules.** The news never gives away a tip, a visitor or your name, says urgent things at once, and has twelve more everyday stories. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/aec77e6d2c3f56d6901fd80657477bdab7a7cbf849e751b62d62ac7a0819d2ef))
-- **Game rules.** A customer you opened the door to no longer texts that nobody answered when they leave with nothing. They saw you. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Game rules.** A tip on the phone comes the moment it's true, and only to somebody it's true for. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/f91c28dfbdb9ebb92153ed1f48524d16a872762260c5ac9f568357ea8358fab9))
-- **Game rules.** A plant's buds no longer swell by half the hour pollen reaches them, for demo version 4, not in the game yet. They keep their size and fill out more slowly from then on, and gray mold no longer takes them for fuller buds than they are. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/d81f2014a9d40db1206fec442c9ed7077ae87e9c6fe414e3db6f28de26c0550a))
-- **Game rules.** Regulars who left try you again, a kept deal holds, nobody leaves without a warning, and a reload can't hold off a move. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/963268beb5a2fbb36664c9973929b15edb323422755716db853ce3b5836cccd9))
-- **Game rules.** Police remember a searched address, nobody loses a place from a cell, and a deposit comes back in cash. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/c73af19c1e455c8a5ca4a1d34b13978a5b0142c89d0c6b89b68a5f5111d6a4cb))
-- **Game rules.** Let the player pick a strain before the first seed, and keep Kai, Lenny and Doreen from turning up at the wrong time. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/afe7290780bc907ac183306b951f1e310793c37a1c449b306fd61ff8304167fb))
-- **Game rules.** Keep the strain choice after the first harvest, and take fixed days out of the growing advice. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/e1f780f7f3833c779426d1baf4bcb4669712067983fdd8c773010758480946ff))
-- **Game rules.** Buds still wet from the harvest can't be bagged any more, for demo version 4, not in the game yet. Fresh off the plant they weigh four times what they do dry, so skipping the drying line was the best deal in the game: one Rent Party harvest sold wet made $560 with half of it still left over, against $286 dried. Versions one to three play exactly as before. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/d698fa4192ad494476b9fbbbfaec1ab5faff36a23c8d9f6f8fbd7b71e34fd14c))
-- **Saves.** When the game can't save, you'll be told on the title screen, the pause menu and the end-of-day card, in words that can be translated. A full disk never keeps you from waking up, and **New run** asks first even when the saved run can't be opened. Before, a full disk was only written in the log, and the other troubles came as finished English sentences. The warning goes away by itself once saving works again, and the pause menu no longer says "Your run is saved as you play" above it. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1587202c28e5c53740883941c3a6760453acea8b40742f397dde1d52bc6b9e87))
-- **Saves.** A save with a damaged spot in it says what really happened. If the list of changes since your last sleep is damaged partway, the log used to say only the last change was lost, even when it was a hundred. Now it counts them and keeps a copy to send with a bug report. One bad bit in the version number no longer reads as "made by a newer version of the game": the backup is loaded instead. And if the game stopped while saving and the power goes again at the next start, the newest copy survives that too. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/c4361797ed0edf234feebd415bd2889e24c73096631a4fbea048bdf605385e11))
-- **Saves.** Deleting the save for a new run can't leave a damaged one behind any more. If another program had one of the save's files open, the game deleted the others anyway, and the next start said the save was damaged and refused to save. Now it stops at the first file it can't delete, the old run still loads, and you can delete it again. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Saves.** A failed night's save never locks you in, New run never deletes a save unasked, and misspelled tokens in the game's text are found. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/4fffc0efaf59b72dfd55dee2592551af908feaa0bdc80e94f2bd49dd84359418))
-- **Saves.** A front's week at exactly the most a save may hold takes no more, so the next save still loads. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/dcad8d3ac4848dbfc0677f0be53684cd12942dcba6f6368ff02b7ab6bf0ce76e))
-- **Saves.** A garbled day, customer or bill in a save is refused with a message and the save left as it is, instead of quietly becoming a fresh one. The same goes for a cash jar, orders, bills, pot, tray or scale whose bytes belong to something else. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Saves.** A damaged save can't slip impossible numbers into the game any more. Cash, a time or a count at the very top of its range used to load as good, then overflow on the next sale or hour, and a plant with a near-endless amount of water stopped being a number as it grew, so the game wrote a save it then refused to load. Every saved number now has a limit far past anything a real run can reach. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Saves.** A damaged save from a newer game is left alone, and the copy of a damaged journal never takes the save's room. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/14b606f3cf393d0149137e021b847f111e2a4979fb45f9d790438f42196adcb2))
-- **Saves.** A once-only warning, such as the inspection notice, can't come a second time after loading because Unreal spelled a heat level's name with other capitals (demo version 2). ([how](https://github.com/SubparSalad/FeloniousActivity/commit/16628dd5512cd199a244300727247c60b4d35a9a22cdf25007ceff843978b93e))
-- **Saves.** Renaming a reason for a traffic stop, or adding a new car fault, never breaks a save made on the road. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/07d5d30d8f46b49d8113da4b6d5eae120a25289353d56292dd35d1d330ae85cc))
-- **Saves.** A damaged save can't make the rival crew play years at once. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/6f3832087cf361628e81727f6d20f5ca7189557433b0d2f9f9090509eef4620b))
-- **Saves.** A save without pre-rolls stays exactly as it was before them. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/6f16afbb80a069ad2790cc497cd2639db62f6da1feaeb61c923a19d9add2a3b8))
-- **Saves.** A saved plant can't vanish when you open the game. If the lamp happened to start before the pot, the pot wrote itself down as empty before it had read its own save. Found before the first build in Unreal. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/16628dd5512cd199a244300727247c60b4d35a9a22cdf25007ceff843978b93e))
-- **Saves.** A bag you had sold can't come back after a damaged save. When the main save file was damaged, the game rightly went on from the backup, but if another program held the files at that moment, changes from the lost save could slip into the new one on the next start. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Saves.** A damaged save can't hold a traffic stop with no reason for it. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/44bfc950aab7ff5ec3935d71baa09146a38f9663456c6c76e8c39d77cafffd03))
-- **Saves.** A save with more Nerve than there can be is refused as damaged. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/6f52f024ae5adcff26b54dc506800584e8ff391e65826d30c320cf148f1bdd75))
-- **Saves.** A save file that is there but can't be opened for a moment (a virus scan or a cloud-sync program has it, or the disk gave an error) is no longer taken for "no save yet". Before, the game started an empty run and wrote it over the real one, or quietly fell back to the older backup and dropped the newest changes. Now it shows a message, changes nothing, and the run is there on the next start. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Saves.** A damaged save with a wild price or a wild week at the laundromat no longer loads once and then never again. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/83e492584bd7daabe405b9449818fd9dfdc9ba662bc945ee08728a97854b5000))
-- **Art and sound.** Burnt tips show on every leaf, no words sit on the bare room, and the color check catches more. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/481db63b5240ba083e84d7323203985a8d16bc1340fe3d3f77468105232d2a78))
-- **Art and sound.** Later props that swing with the door, stay out of each other and come with every click, plus an ordinary car. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/116b51619f05b1c1552860a9b9fff5a703b81301ab2d75bbccb3ef20f21e197f))
-- **Guides.** The build weeks can be followed from week 1 to week 26 without two pages telling you different things: when to water the first test plant, soil before the seed, where every prop goes, which bag gets a name, and which sounds to import. The nudges for a player who gets stuck now have a week of their own (week 22), and a dead plant can be cleared out of the pot. None of it tried in Unreal yet. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Tools.** The after-arrest tests build with Clang too. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/37676c32be275b68231dcd2e335213b8f89f7617f0dcac26c180c5c8211389fc))
-- **Tools.** The balance page compares each change with the same number of playthroughs. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/2f33561b7cbb7876e7939bc3e32ff4daf9ac1f4c571cbaba46241698b8337dc8))
-- **Tools.** The balance sweep and the session replay build again with the closet's air in the saves. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/6020d5a72843b8ff8a662265041fd2521218fca50224d0aa603bfaf48097be6d))
-- **Tools.** The balance sweep and session replay build with learned recipes, and older tables still replay. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/31f23d08e42ae7615fdc8609971ba1c6facad2c27479e5fe18ab4d5118c211ee))
-- **Tools.** A damaged playtest log can't freeze the report. A line whose clock is years away from the rest is named and left out instead of being played up to, and a log whose supplies or starting clock can't be right is refused with the reason. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/97f129ff75f405fe0175237e74eed6893ea2dbb62e8ee0544164ae4e30cc6323))
-- **Tools.** The data check catches about 20 kinds of table mistakes the game would refuse, such as an emptied table, a missing rules row or a character nobody can see. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/b419e1122de946a8403d6c0dc8ec700ebb3dd19ec1a39ee4df2217d938e06cbd))
-- **Tools.** The dialogue check reads the real list of plant problems, so a line about one that doesn't exist is caught. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/7d396f5943c68ae5bed6895c125546b34eafb0001db785d5dd7e9126b38e46af))
-- **Tools.** The font list script refuses a mistyped option instead of crashing on it. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/7719df3b0317bd5739698993aa40c96c88a0c7b33764088420988d8053e4c77e))
-- **Tools.** The long game's players deliver on foot before they own a car, as the vehicle design allows. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/a2f3a6462adfdf882ea1e687976aab542e9932e4d65da2bd9f894f9f7d1f6efb))
-- **Tools.** The long game's players keep delivering when only the neighbors talk, and bring the bigger orders first. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/5609462216db6fc56916c1b4e3b297d357cd0f583995a3ecada85b77ce14072c))
-- **Tools.** The long game report builds with the closet's air. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/4ce81a0b14dded4fc0d2d9fcb1c4e483952671bf33b74bd77cba7b7755822216))
-- **Tools.** A regular who stops texting for good now has a name of their own in the playtest log, "Regular.Stopped", instead of an event number. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/1fdc331c11f95bcbd101d0a1c0724006b9500804cf92f65926295a1f9c67ea49))
-- **Tools.** The repo check catches binary files outside Git LFS, more kinds of key files, and a key that an unpushed commit still holds. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/84524255159b3d3a039d264bf0e2e330dd193b411aa5d67955daa7fd8e2665bd))
-- **Tools.** Unreal tests can't pass on old code or half a run, and test levels never touch your save. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/106aefc363480de45a3416431bd707ed4101889fc8b48ae6e53a75d552b5ed7b))
+**Saves**
 
-## 21 December 2026
+- [A bag with a made-up grade stopped the cash and orders loading](fixes/saves-damaged.md#a-bag-with-a-made-up-grade-stopped-the-cash-and-orders-loading)
+- [A giant lamp number made the saved plant impossible to load](fixes/saves-damaged.md#a-giant-lamp-number-made-the-saved-plant-impossible-to-load)
+- [A harvest made as the level started could be wiped away](fixes/saves-lost.md#a-harvest-made-as-the-level-started-could-be-wiped-away)
+- [A new run after an eviction could bring the old run back](fixes/saves-lost.md#a-new-run-after-an-eviction-could-bring-the-old-run-back)
+- [A raised lamp dropped back to 80 cm after loading](fixes/saves-lost.md#a-raised-lamp-dropped-back-to-80-cm-after-loading)
+- [A rent day set far off made the cash and orders impossible to load](fixes/saves-damaged.md#a-rent-day-set-far-off-made-the-cash-and-orders-impossible-to-load)
+- [A run started after the game opened got no Continue button](fixes/saves-lost.md#a-run-started-after-the-game-opened-got-no-continue-button)
+- [A save copy pasted back over the folder loaded a third moment](fixes/saves-damaged.md#a-save-copy-pasted-back-over-the-folder-loaded-a-third-moment)
+- [A save edited by hand could lose everything you did after loading it](fixes/saves-damaged.md#a-save-edited-by-hand-could-lose-everything-you-did-after-loading-it)
+- [A stand-in plant could be harvested for a second crop](fixes/saves-lost.md#a-stand-in-plant-could-be-harvested-for-a-second-crop)
+- [A test bag or a far-off minute made a save that would not load](fixes/saves-damaged.md#a-test-bag-or-a-far-off-minute-made-a-save-that-would-not-load)
+- [A tray with a save problem took a harvest and lost it](fixes/saves-lost.md#a-tray-with-a-save-problem-took-a-harvest-and-lost-it)
+- [A trust level set for testing was forgotten after loading](fixes/saves-lost.md#a-trust-level-set-for-testing-was-forgotten-after-loading)
+- [After a delete went wrong, the new run couldn't be read back](fixes/saves-lost.md#after-a-delete-went-wrong-the-new-run-couldnt-be-read-back)
+- [Continue would have been offered with nothing to continue](fixes/saves-lost.md#continue-would-have-been-offered-with-nothing-to-continue)
+- [The game saved numbers too big for it to load again](fixes/saves-damaged.md#the-game-saved-numbers-too-big-for-it-to-load-again)
 
-### Fixed (6)
+**Art and sound**
 
-- **Game rules.** Handing over a bag sells what is really in it: the server reads the sealed bag's true weight and grade itself, so a light bag or a modified game can't pass a gram off as an eighth. A price or cash amount that isn't a real number is refused instead of turning into a random amount of money. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/0b5a4645dae2d6bacd36510a7e18339fd2e31c3d5f467b5d23af03be7dd19e20))
-- **Game rules.** A regular who knocks and gets no answer now sends a text about it, so a missed knock is never silent. The words were written, but the selling code never asked for them. Someone you send away, or who leaves in the middle of a haggle, still says nothing. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/0f329d622cf70b3884d41ab0fa1e4ffdad2720f9c77659c966b7c552c39dfe86))
-- **Game rules.** A pour, plant food, a lamp setting or a trim score that isn't a real number ("not a number" or infinity, from a bug or a modified game) is refused instead of breaking the plant for the rest of the run and stopping its pot from loading. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/0b5a4645dae2d6bacd36510a7e18339fd2e31c3d5f467b5d23af03be7dd19e20))
-- **Game rules.** Plumber can no longer text "tuition. 1 days": his reminder names the day instead. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/0b5a4645dae2d6bacd36510a7e18339fd2e31c3d5f467b5d23af03be7dd19e20))
-- **Game rules.** When a regular texts no longer depends on how often the game's clock ticks: the same week now plays out the same to the minute, however smoothly the game runs. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/300c1a9892b88836e9450400b16028d514729cdceeba3b077ac5cf6fe128fb4c))
-- **Saves.** A guest's game never opens the save, so a screen on the guest's side can't write the host's save over with an older copy or delete it, and in co-op a guest's own solo run is safe. If two copies of the game open the same save, the one that opened it last keeps saving and the other stops with a message, instead of the two writing over each other. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/0b5a4645dae2d6bacd36510a7e18339fd2e31c3d5f467b5d23af03be7dd19e20))
+- [Doreen's podcast played while Doreen was out](fixes/guides-and-art.md#doreens-podcast-played-while-doreen-was-out)
+
+**Guides**
+
+- [A friend would not have seen the curtains open](fixes/guides-and-art.md#a-friend-would-not-have-seen-the-curtains-open)
+- [A friend's end-of-day card would have shown the day before](fixes/guides-and-art.md#a-friends-end-of-day-card-would-have-shown-the-day-before)
+- [A friend's lamp could have slid up as the game started](fixes/guides-and-art.md#a-friends-lamp-could-have-slid-up-as-the-game-started)
+- [The guide expected a new plant model to reset its own materials](fixes/guides-and-art.md#the-guide-expected-a-new-plant-model-to-reset-its-own-materials)
+- [The guide's plant leaves would have vanished from one side](fixes/guides-and-art.md#the-guides-plant-leaves-would-have-vanished-from-one-side)
+- [The list of data tables had fallen behind the tables](fixes/guides-and-art.md#the-list-of-data-tables-had-fallen-behind-the-tables)
+
+**Tools**
+
+- [A build for others could come from code that was never pushed](fixes/checks-and-scripts.md#a-build-for-others-could-come-from-code-that-was-never-pushed)
+- [A patch note line with no empty line above it went missing](fixes/checks-and-scripts.md#a-patch-note-line-with-no-empty-line-above-it-went-missing)
+- [A percent sign in a folder name broke the app launcher](fixes/checks-and-scripts.md#a-percent-sign-in-a-folder-name-broke-the-app-launcher)
+- [A skipped tool test was counted as passed](fixes/checks-and-scripts.md#a-skipped-tool-test-was-counted-as-passed)
+- [A spreadsheet cut cells in two and the check blamed a comma](fixes/checks-and-scripts.md#a-spreadsheet-cut-cells-in-two-and-the-check-blamed-a-comma)
+- [Ctrl-C didn't stop the balance sweep or the long game](fixes/balance-tools.md#ctrl-c-didnt-stop-the-balance-sweep-or-the-long-game)
+- [Ctrl-C left the compilers running](fixes/balance-tools.md#ctrl-c-left-the-compilers-running)
+- [Gathering a release could empty or double the changelog](fixes/checks-and-scripts.md#gathering-a-release-could-empty-or-double-the-changelog)
+- [Killing the tool tests left their helper programs running](fixes/checks-and-scripts.md#killing-the-tool-tests-left-their-helper-programs-running)
+- [One stray comma could cut the list of made art short](fixes/checks-and-scripts.md#one-stray-comma-could-cut-the-list-of-made-art-short)
+- [Scripts ended in an error dump instead of saying what was wrong](fixes/checks-and-scripts.md#scripts-ended-in-an-error-dump-instead-of-saying-what-was-wrong)
+- [Swapped plant stages or grades would have passed every check](fixes/checks-and-scripts.md#swapped-plant-stages-or-grades-would-have-passed-every-check)
+- [The changelog check vouched for what it never compared](fixes/checks-and-scripts.md#the-changelog-check-vouched-for-what-it-never-compared)
+- [The example report named a log that was deleted as the script ended](fixes/balance-tools.md#the-example-report-named-a-log-that-was-deleted-as-the-script-ended)
+- [The long game said it had written a page that wasn't there](fixes/balance-tools.md#the-long-game-said-it-had-written-a-page-that-wasnt-there)
+- [The long game showed the bank too much pay](fixes/balance-tools.md#the-long-game-showed-the-bank-too-much-pay)
+- [The repository check passed without checking anything](fixes/checks-and-scripts.md#the-repository-check-passed-without-checking-anything)
+- [The save tests in the editor never read the journal](fixes/checks-and-scripts.md#the-save-tests-in-the-editor-never-read-the-journal)
+- [Two logs could share a walk page, and one replaced the other](fixes/balance-tools.md#two-logs-could-share-a-walk-page-and-one-replaced-the-other)
+- [Unreal scripts started through a link lost their settings](fixes/checks-and-scripts.md#unreal-scripts-started-through-a-link-lost-their-settings)
+
+## Fixed on 22 December 2026 (75)
+
+**Browser prototype**
+
+- [A click could get lost and a double tap could accept an order](fixes/browser-controls.md#a-click-could-get-lost-and-a-double-tap-could-accept-an-order)
+- [A fifth kind of bag was hidden and couldn't be picked up](fixes/browser-controls.md#a-fifth-kind-of-bag-was-hidden-and-couldnt-be-picked-up)
+- [A run saved in the middle of a haggle would not open](fixes/browser-runs.md#a-run-saved-in-the-middle-of-a-haggle-would-not-open)
+- [A sideways drift stopped whatever you were holding](fixes/browser-controls.md#a-sideways-drift-stopped-whatever-you-were-holding)
+- [A tap picked up the bag next to the one you touched](fixes/browser-controls.md#a-tap-picked-up-the-bag-next-to-the-one-you-touched)
+- [Copy the save copied nothing, yet said Copied](fixes/browser-runs.md#copy-the-save-copied-nothing-yet-said-copied)
+- [One full watering was called drowning](fixes/browser-runs.md#one-full-watering-was-called-drowning)
+- [Scrolling with a thumb could move a slider](fixes/browser-controls.md#scrolling-with-a-thumb-could-move-a-slider)
+- [Tapping the lamp dropped it onto the plant](fixes/browser-controls.md#tapping-the-lamp-dropped-it-onto-the-plant)
+- [The bed didn't warn you about somebody at your door](fixes/browser-runs.md#the-bed-didnt-warn-you-about-somebody-at-your-door)
+- [The button "Try other numbers" didn't say what it was](fixes/browser-runs.md#the-button-try-other-numbers-didnt-say-what-it-was)
+- [The end-of-day buttons covered part of the page](fixes/browser-controls.md#the-end-of-day-buttons-covered-part-of-the-page)
+- [The page promised your run was saved, and an iPhone forgot it](fixes/browser-runs.md#the-page-promised-your-run-was-saved-and-an-iphone-forgot-it)
+- [The playtest page called a sick plant fine and an open door shut](fixes/browser-runs.md#the-playtest-page-called-a-sick-plant-fine-and-an-open-door-shut)
+- [The scale wouldn't open while there were still buds](fixes/browser-controls.md#the-scale-wouldnt-open-while-there-were-still-buds)
+- [The scrollbars came out light on a computer](fixes/browser-controls.md#the-scrollbars-came-out-light-on-a-computer)
+- [The sound was lost when you left the page on an iPhone](fixes/browser-controls.md#the-sound-was-lost-when-you-left-the-page-on-an-iphone)
+
+**Game rules**
+
+- [A fix moved the strain pick and made the first rent depend on it](fixes/growing.md#a-fix-moved-the-strain-pick-and-made-the-first-rent-depend-on-it)
+- [A knock at 10 p.m. sharp could count as an evening visit](fixes/police.md#a-knock-at-10-pm-sharp-could-count-as-an-evening-visit)
+- [A late court bill could take the rent money out of the jar](fixes/money.md#a-late-court-bill-could-take-the-rent-money-out-of-the-jar)
+- [An arrest scared off a regular who had already left you](fixes/police.md#an-arrest-scared-off-a-regular-who-had-already-left-you)
+- [An ending could depend on a door you never opened](fixes/people-and-words.md#an-ending-could-depend-on-a-door-you-never-opened)
+- [Billie came to your old street after you had moved](fixes/people-and-words.md#billie-came-to-your-old-street-after-you-had-moved)
+- [Heat and the case file rolled the same dice as the selling](fixes/police.md#heat-and-the-case-file-rolled-the-same-dice-as-the-selling)
+- [Losing a place made police forget they had searched it](fixes/police.md#losing-a-place-made-police-forget-they-had-searched-it)
+- [Opening a jar over and over dried fresh buds at once](fixes/growing.md#opening-a-jar-over-and-over-dried-fresh-buds-at-once)
+- [Phone tips could come a day late, or not be true](fixes/people-and-words.md#phone-tips-could-come-a-day-late-or-not-be-true)
+- [Pollen made a plant's buds swell by half on the spot](fixes/growing.md#pollen-made-a-plants-buds-swell-by-half-on-the-spot)
+- [Regulars could leave for good, and reloading held off a rival](fixes/people-and-words.md#regulars-could-leave-for-good-and-reloading-held-off-a-rival)
+- [Selling buds still wet paid far better than drying them](fixes/growing.md#selling-buds-still-wet-paid-far-better-than-drying-them)
+- [The arrest story had nothing to say to some players](fixes/police.md#the-arrest-story-had-nothing-to-say-to-some-players)
+- [The arrest story told you things that had not happened](fixes/police.md#the-arrest-story-told-you-things-that-had-not-happened)
+- [The crew had one excuse each, and a one-seat van gave lifts](fixes/money.md#the-crew-had-one-excuse-each-and-a-one-seat-van-gave-lifts)
+- [The police search left out how new the hiding place was](fixes/police.md#the-police-search-left-out-how-new-the-hiding-place-was)
+- [The radio news could give away a secret call to the police](fixes/people-and-words.md#the-radio-news-could-give-away-a-secret-call-to-the-police)
+- [The rent reminder was skipped when rent was due on day 2](fixes/people-and-words.md#the-rent-reminder-was-skipped-when-rent-was-due-on-day-2)
+- [The rules took an opened door for one nobody answered](fixes/people-and-words.md#the-rules-took-an-opened-door-for-one-nobody-answered)
+- [The strain pick came too late, and some scenes were mistimed](fixes/growing.md#the-strain-pick-came-too-late-and-some-scenes-were-mistimed)
+
+**Saves**
+
+- [A bag you had sold could come back after a damaged save](fixes/saves-damaged.md#a-bag-you-had-sold-could-come-back-after-a-damaged-save)
+- [A damaged save could hold a traffic stop with no reason](fixes/saves-damaged.md#a-damaged-save-could-hold-a-traffic-stop-with-no-reason)
+- [A damaged save could make the rival crew play years in one go](fixes/saves-damaged.md#a-damaged-save-could-make-the-rival-crew-play-years-in-one-go)
+- [A damaged save said one change was lost, even when it was a hundred](fixes/saves-damaged.md#a-damaged-save-said-one-change-was-lost-even-when-it-was-a-hundred)
+- [A damaged save with wild money loaded once and never again](fixes/saves-damaged.md#a-damaged-save-with-wild-money-loaded-once-and-never-again)
+- [A full disk stopped the saving without telling you](fixes/saves-lost.md#a-full-disk-stopped-the-saving-without-telling-you)
+- [A full week at a front could make a save that wouldn't load](fixes/saves-damaged.md#a-full-week-at-a-front-could-make-a-save-that-wouldnt-load)
+- [A garbled save could load as a brand new cash jar or an empty pot](fixes/saves-damaged.md#a-garbled-save-could-load-as-a-brand-new-cash-jar-or-an-empty-pot)
+- [A night that couldn't be saved would have locked you in](fixes/saves-lost.md#a-night-that-couldnt-be-saved-would-have-locked-you-in)
+- [A once-only warning could come again after loading](fixes/saves-lost.md#a-once-only-warning-could-come-again-after-loading)
+- [A save that couldn't be opened was treated as no save](fixes/saves-lost.md#a-save-that-couldnt-be-opened-was-treated-as-no-save)
+- [A save with more Nerve than there can be loaded as good](fixes/saves-damaged.md#a-save-with-more-nerve-than-there-can-be-loaded-as-good)
+- [A saved plant could vanish when the lamp started before the pot](fixes/saves-lost.md#a-saved-plant-could-vanish-when-the-lamp-started-before-the-pot)
+- [An older game could write over a newer game's damaged save](fixes/saves-damaged.md#an-older-game-could-write-over-a-newer-games-damaged-save)
+- [An update could break an older save's cars and traffic stops](fixes/saves-lost.md#an-update-could-break-an-older-saves-cars-and-traffic-stops)
+- [Deleting the save could leave a damaged one behind](fixes/saves-lost.md#deleting-the-save-could-leave-a-damaged-one-behind)
+- [Impossibly big numbers in a damaged save loaded as good](fixes/saves-damaged.md#impossibly-big-numbers-in-a-damaged-save-loaded-as-good)
+- [Version one's save picked up zeros for pre-rolls](fixes/saves-lost.md#version-ones-save-picked-up-zeros-for-pre-rolls)
+
+**Art and sound**
+
+- [Small leaves would have barely shown burnt tips](fixes/guides-and-art.md#small-leaves-would-have-barely-shown-burnt-tips)
+- [The peephole and lock would not have swung with the door](fixes/guides-and-art.md#the-peephole-and-lock-would-not-have-swung-with-the-door)
+
+**Guides**
+
+- [The build weeks skipped steps and disagreed with other pages](fixes/guides-and-art.md#the-build-weeks-skipped-steps-and-disagreed-with-other-pages)
+- [The motion guide's hand-over would have gone on forever](fixes/guides-and-art.md#the-motion-guides-hand-over-would-have-gone-on-forever)
+
+**Tools**
+
+- [A damaged playtest log could freeze the report](fixes/balance-tools.md#a-damaged-playtest-log-could-freeze-the-report)
+- [A mistyped option was read as letters to look up](fixes/checks-and-scripts.md#a-mistyped-option-was-read-as-letters-to-look-up)
+- [A regular who stopped texting was logged as an unnamed event](fixes/balance-tools.md#a-regular-who-stopped-texting-was-logged-as-an-unnamed-event)
+- [Advice about a made-up plant problem passed the dialogue check](fixes/checks-and-scripts.md#advice-about-a-made-up-plant-problem-passed-the-dialogue-check)
+- [Learned recipes stopped the sweep and the replay from building](fixes/balance-tools.md#learned-recipes-stopped-the-sweep-and-the-replay-from-building)
+- [Neighbors talking stopped every delivery on foot](fixes/balance-tools.md#neighbors-talking-stopped-every-delivery-on-foot)
+- [Players in the long game couldn't deliver without a car](fixes/balance-tools.md#players-in-the-long-game-couldnt-deliver-without-a-car)
+- [Saving the closet's air stopped two scripts from building](fixes/balance-tools.md#saving-the-closets-air-stopped-two-scripts-from-building)
+- [The after-arrest tests would not build with Clang](fixes/checks-and-scripts.md#the-after-arrest-tests-would-not-build-with-clang)
+- [The balance page compared 40 games with 16](fixes/balance-tools.md#the-balance-page-compared-40-games-with-16)
+- [The data check passed tables the game would refuse](fixes/checks-and-scripts.md#the-data-check-passed-tables-the-game-would-refuse)
+- [The long game stopped building when two branches were joined](fixes/balance-tools.md#the-long-game-stopped-building-when-two-branches-were-joined)
+- [The repository check let secrets and binary files slip through](fixes/checks-and-scripts.md#the-repository-check-let-secrets-and-binary-files-slip-through)
+- [The story check would have rejected two finished letters](fixes/checks-and-scripts.md#the-story-check-would-have-rejected-two-finished-letters)
+- [Unreal tests could pass on old code or half a run](fixes/checks-and-scripts.md#unreal-tests-could-pass-on-old-code-or-half-a-run)
+
+## Fixed on 21 December 2026 (6)
+
+**Game rules**
+
+- [A light bag could be sold as a full one](fixes/growing.md#a-light-bag-could-be-sold-as-a-full-one)
+- [A regular who got no answer at the door left without a word](fixes/people-and-words.md#a-regular-who-got-no-answer-at-the-door-left-without-a-word)
+- [One impossible number could ruin the plant and its save](fixes/growing.md#one-impossible-number-could-ruin-the-plant-and-its-save)
+- [Plumber's debt reminder could say "1 days"](fixes/people-and-words.md#plumbers-debt-reminder-could-say-1-days)
+- [When a regular texted depended on how often the clock ticked](fixes/people-and-words.md#when-a-regular-texted-depended-on-how-often-the-clock-ticked)
+
+**Saves**
+
+- [A second window or copy of the game could write over the save](fixes/saves-lost.md#a-second-window-or-copy-of-the-game-could-write-over-the-save)
+
+---
+
+*A script makes this page from one small file for each bug, once a week. [How to add a bug](how-to.md).*

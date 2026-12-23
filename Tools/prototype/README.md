@@ -7,6 +7,8 @@ Version one of the one-room demo, playable in a phone browser before any of it e
 ## Play it
 
 - **On your phone:** open the page's private link from the project. It needs no install, and your run is kept in that browser. Safari and every browser on an iPhone forget it when they close: the title page there says how to keep a copy.
+- **Hold a phone upright.** Sideways, the page asks you to turn it and the day waits. One tab plays a run at a
+  time: open it in a second one and the first stops and says so.
 - **On your PC:** build it, serve the folder, and open `http://localhost:8000`. These lines work in fish, from the project's folder:
 
   ```
@@ -17,6 +19,10 @@ Version one of the one-room demo, playable in a phone browser before any of it e
   The first build needs Emscripten, the compiler that turns C++ into something a browser can run. `Tools/prototype/build/emsdk-env.sh` says how to install it.
 
 From waking up to bedtime takes a little over nine minutes, and sleep skips the rest, at any hour. The first rent comes within the hour.
+
+## Kept quick on old phones
+
+`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), or when pictures and sounds pass 2 MB together. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
 
 ## Try a different number
 
@@ -69,6 +75,20 @@ A few numbers have no column in the game's tables, because they belong to this p
 | The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines of later versions. |
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
+
+## Hand games being tried
+
+`hands.html` is a page of its own for the hand work of slices 6 and 7: seed packets, the outlet timer, the wall switch, the dark room and picking male flowers, two ways each. The modules are in `web/hands/`, made the way `web/trim.js` is: the page plays the hands, sends a command, and reads what the core says. Nothing in the game loads them yet. The choices still open are in [to review](../../docs/to-review/light-timer-and-flower-picking.md). To run it here, then open `http://localhost:8000/hands.html`:
+
+```
+python3 -m http.server 8000 --directory Tools/prototype
+```
+
+Wiring one in takes, besides loading it and its styles:
+
+- **Commands the core doesn't have yet:** `seed <row>` (today `seed` ignores a row), `timer <on> <off>`, `light on|off`, `closet shut` (and `closet open` meaning open now), `flower pick <i>`.
+- **What the page reads:** `view.seeds` and `view.chosen`, `view.room.light`, `view.timer`, `view.closet.open`, `view.clock.hour`, `view.pot.soilWater`, `view.plant` (`byLight`, `dark`, `broken`, `males`, `picked`), and `rules.tuning` `NightHoursNeeded`, `WindowLightFrom`, `WindowLightTo`, `MaleFlowers`. `hands-page.js` stands in for all of it, and its numbers are stand-ins.
+- **Rules belong to the core.** Whether a night broke is read from `view.plant.broken`. The core should also say where the male flowers sit and which are gone, or a reload moves them, and should shut the closet on sleep and on load.
 
 ## What is checked
 
