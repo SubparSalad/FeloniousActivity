@@ -45,6 +45,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
 | [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
 | [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
+| [To review: the third play test](to-review/play-test-3.md) | What was picked without you while fixing it, and which of its suggestions are yours to decide? |
 | [To review: the characters](to-review/characters.md) | Which pasts and secrets were picked for the characters, and what are the other options? |
 
 ## Later in the game
@@ -140,7 +141,8 @@ This is what was looked up, and what was proposed and decided.
 | [Similar games](research/similar-games.md) | Which gaps in crime games and hands-on sims can this game fill? |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where can a game about selling drugs be sold, and how is it rated? |
 | [Cannabis books](research/cannabis-books.md) | What do eight cannabis books say the game gets right and wrong? |
-| [Free assets](research/free-assets.md) | Which free sounds, textures and models could the game use, under which licenses? |
+| [Free assets](research/free-assets.md) | Which free models, surfaces, icons and sounds match each other, under which licenses, and what would money buy? |
+| [To review: matching assets](to-review/matching-assets.md) | Which look, models, street and music were picked without you, and why? |
 | [Perfect weed simulator](proposals/perfect-weed-simulator.md) | What makes the one room a perfect weed simulator, and what was chosen? |
 | [Quiet opening days](proposals/opening-days.md) | Why were the first four days empty, and which fix was chosen? |
 | [Solo cop career](proposals/solo-cop-career.md) | Could somebody play the law alone, and which test of it was chosen? |
@@ -176,7 +178,8 @@ These pages are for whoever builds the game.
 | [Builds and releases](builds-and-releases.md) | Which build gets made when, for Linux, Windows and Steam Deck? |
 | [Making a build](guides/making-a-build.md) | How do you make a build that testers can run without Unreal? |
 | [Windows builds](guides/windows-builds.md) | How will the Windows version be made on a second drive? |
-| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? || [To review: hanging and jarring](to-review/hanging-and-jarring.md) | Which choices on the line and jar try-out are waiting for your yes or no? |
+| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? |
+| [To review: hanging and jarring](to-review/hanging-and-jarring.md) | Which choices on the line and jar try-out are waiting for your yes or no? |
 
 ## Unreal, for later
 

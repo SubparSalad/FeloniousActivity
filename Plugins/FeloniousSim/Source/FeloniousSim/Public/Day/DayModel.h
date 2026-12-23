@@ -48,6 +48,12 @@ namespace DaySim
 	inline constexpr int JarGrowDaysMax = 60; // a strain that isn't ripe by then gives no jar
 	inline constexpr int JarDryDaysMax = 90;  // nor do wet-cut buds still damp after these (biological days)
 
+	// The whole harvest of a careful grower: this strain, kept as above, cut the hour it is ripe
+	// or this many hours later, and trimmed this well. False, with OutBatch untouched, when the
+	// strain never ripens or can't be cut.
+	bool CarefulHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
+		PlantSim::FBatch& OutBatch, int HoursRipe = 0);
+
 	// The buds a careful grower would have cut from this strain, scaled to Grams as they
 	// weigh on the scale (DT_GameRules' FrontedProductGrams). Same strain and same rules as
 	// the player's own plant, so they sell the same. Where the rules cut buds wet, they were

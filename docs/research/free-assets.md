@@ -1,8 +1,14 @@
 # Free assets: what to use, and when
 
-*Checked on 23 December 2026. Nothing was downloaded, no account was made and no terms were accepted. **Nobody has listened to any sound or tried any model**, so these are candidates until you do. This isn't legal advice.*
+*Checked on 23 December 2026. No account was made, no terms were accepted and nothing was bought. The models and surfaces have been tried in test pictures. The director has listened to the sounds and likes them for now. **Nothing has been tried in Unreal.** This isn't legal advice.*
 
-Everything in the tables may be used in a game that's sold, except that [the Fab library picks](#from-the-directors-fab-library) still need their licenses checked. Licenses were read on the pages linked here, partly through stored copies a few days or weeks old. Open source code from other games is in [similar games](similar-games.md#open-source-what-we-can-use-and-what-we-can-only-learn-from) and isn't repeated.
+Everything in the tables may be used in a game that's sold, except that [the Fab library picks](#from-the-directors-fab-library) still need their licenses checked. Each license was read on the page linked here. Open source code from other games is in [similar games](similar-games.md#open-source-what-we-can-use-and-what-we-can-only-learn-from) and isn't repeated.
+
+**The short version:** one free library, Poly Haven, has almost the whole room and the street in one real, worn style. Our own models stay for everything you grow, weigh, bag and sell. Spend nothing now. The open choices are in [to review](../to-review/matching-assets.md).
+
+![The one room in lamp light: a day bed with a quilt, a wooden table and chair, an old TV, a metal shelf with a boombox, a stove, and a plant under its lamp](../pictures/free-assets/room.jpg)
+
+*A test picture, not the game. The furniture, floor and walls are free. The plant and its lamp are ours.*
 
 ## Read this first: our repository is public
 
@@ -11,8 +17,10 @@ A file committed here is handed to everyone. "Free" isn't enough: the license ha
 | Source | May it sit in our public repository? |
 | --- | --- |
 | CC0 (Poly Haven, ambientCG, Kenney, most picks below) | Yes. No credit owed |
-| CC BY, MIT, BSD | Yes, with the credit or license text, added the way [credits](../legal/credits.md#adding-something-new) says |
+| CC BY, MIT, ISC, BSD | Yes, with the credit or license text, added the way [credits](../legal/credits.md#adding-something-new) says |
+| **Quaternius** | **Only packs whose own page says CC0.** Since 28 August 2026 he has a second license of his own that forbids sharing the files. Every pack named on this page showed CC0 |
 | **Anything from Fab, Megascans included, free or not** | **No.** The [Fab Standard License](https://www.fab.com/eula?lang=en) lets you share it with people on your project "directly, via a private repository or in the Project", and bars redistributing it "on a standalone basis" |
+| **Models bought on CGTrader** | **No,** not the model. [Its license](https://www.cgtrader.com/terms-and-conditions) does allow "rendered still images", which is what the browser game shows |
 | **Epic content marked "UE-Only"** | **Treat as no**, until somebody reads terms that say otherwise |
 | Sonniss sound bundles | **No.** You may not "supply the sound effects as sound effects to any other person" ([license](https://sonniss.com/gdc-bundle-license/)) |
 | Mixamo characters and animations | **Treat as no.** Adobe's [FAQ](https://helpx.adobe.com/ca/creative-cloud/faq/mixamo-faq.html) allows use in projects and grants nothing about sharing the files |
@@ -21,16 +29,71 @@ A file committed here is handed to everyone. "Free" isn't enough: the license ha
 
 So: **before the first Fab file is committed, the repository goes private.**
 
-## Top picks
+## What "matches" means
 
-1. **Recorded sounds from Freesound** for knocks, the phone, scissors and money. They replace what you hear most. [Table](#sounds-for-version-one).
-2. **Poly Haven and ambientCG** wall and floor textures, for when the room gets its look.
-3. **Kenney Interface Sounds** for the browser game's taps and refusals. This one is usable today.
-4. **Megascans is free on Fab again** ([news, November 2026](https://digitalproduction.com/2026/11/13/quixel-megascans-free-again/); not checked on Fab itself). The best find for grime and worn surfaces, once the repository is private.
-5. **Poly Haven's bulb, pull-chain socket and cardboard box.**
-6. **Kenney Input Prompts** for controller buttons, in version 6.
+The browser game is moving from flat drawings to pictures made from 3D models with real light and shadow. So an asset fits when it passes these five:
 
-[Gray boxes stay until the fun check](../visual-style.md#the-look-in-five-words), so models and textures wait. Sounds are the one swap worth trying early.
+1. **Real and worn.** Scratched wood, chipped paint, dull metal. No cartoon shapes, nothing shiny and new.
+2. **Muted.** Browns, creams and gray-greens. The plant stays the strongest green in the room.
+3. **Real size.** Placed in centimeters beside our own models, it looks right.
+4. **Happy under our one light:** warm from the upper left, dim and cool in the shadows.
+5. **One hand.** Better to take ten things from one library than the best one from each of ten.
+
+The same models can go into Unreal later, so both versions of the game would show the same room. That waits: [gray boxes stay until the fun check](../visual-style.md#the-look-in-five-words).
+
+## The matching set
+
+One pick for each need. "Tone down" is done while making the picture and takes two numbers: how much color and how much brightness is left.
+
+| Need | Pick | License, credit | Public repo | What to change |
+| --- | --- | --- | --- | --- |
+| **Room and furniture** | [Poly Haven models](https://polyhaven.com/models), [names below](#the-names-to-take-from-poly-haven) | [CC0](https://polyhaven.com/license), none owed | Yes | Tone down the table (55%, 55%), lamp (35%, 70%) and stove (60%, 95%). Scale `painted_wooden_chair_02` to 74%: it's 126 cm tall |
+| **Walls** | ambientCG [PaintedPlaster017](https://ambientcg.com/view?id=PaintedPlaster017) | [CC0](https://docs.ambientcg.com/license/), none owed | Yes | Take most of its color out, then tint to `#cfc6b4` |
+| **Floor** | Poly Haven [weathered_brown_planks](https://polyhaven.com/a/weathered_brown_planks) | CC0, none owed | Yes | A little darker (75%) |
+| **Small props around the room** | Poly Haven, same list | CC0, none owed | Yes | Paint over the small maker's mark on `wall_clock` |
+| **What you grow, weigh, bag and sell** | **Our own models** in [`SourceArt`](../../SourceArt/README.md) | Ours | Yes | Nothing free beats them, and they hold up beside the rest (picture below) |
+| **Street and buildings** | Poly Haven [modular_urban_apartments_facade](https://polyhaven.com/a/modular_urban_apartments_facade), `metal_trash_can`, `street_lamp_01`, `covered_car`, `utility_box_01`, `modular_fire_escape` | CC0, none owed | Yes | Wall to 60% color and 62% brightness. Put a warm light behind a few windows |
+| **Street ground** | ambientCG [Asphalt031](https://ambientcg.com/view?id=Asphalt031), [Concrete034](https://ambientcg.com/view?id=Concrete034) | CC0, none owed | Yes | Darker (55 to 60%) |
+| **Characters** | Our own cast, built on the free MakeHuman body. "Give characters personality and lore" is making them | CC0, as that job reports it (not read here) | Yes | Every visitor must read as an adult and match [the cast](../../SourceArt/Characters/cast-looks.csv) |
+| **Line icons** | [Lucide](https://lucide.dev), and [Lucide Lab](https://github.com/lucide-icons/lucide-lab) for the jar and police cap | ISC. No credit on screen, but the license text ships with the files | Yes | Stroke 2.5 beside our own icons, which are a bit bolder |
+| **Badges and achievements** | [Phosphor](https://github.com/phosphor-icons/core), the filled ones only | MIT, same as above | Yes | Our colors. Amber for one "look here" badge only |
+| **Controller and touch buttons** | [Kenney Input Prompts](https://kenney.nl/assets/input-prompts) | CC0, none owed | Yes | White to `#f3f1ec`, red to amber |
+| **Steam, sparks, splashes** | [Kenney Particle Pack](https://kenney.nl/assets/particle-pack) | CC0, none owed | Yes | Faint and small |
+| **Sounds** | [BigSoundBank](https://bigsoundbank.com) and [Freesound](https://freesound.org), [listed below](#more-sounds-found) | CC0, none owed | Yes | Cut short and level them |
+| **Music** | **Keep our own.** [Every song is original](../audio/README.md) | Ours | Yes | A free backup is [below](#sound-packs-and-music) |
+
+![Our own scale, three bags, jar, scissors and cash on a free wooden table, with a free clipboard, trash bag and clay pots around them](../pictures/free-assets/table.jpg)
+
+*Our scale, bags, jar, scissors and cash on a free table. Under the same light they belong together.*
+
+![A brick-brown apartment building at night with a front door, tall windows, two of them lit, trash cans and an old street lamp](../pictures/free-assets/street.jpg)
+
+*The street at night, all free. The building comes as parts you stack, so no two blocks have to look alike.*
+
+### The names to take from Poly Haven
+
+Each one is at `https://polyhaven.com/a/` plus its name. No account is needed. Pick **glTF** and **1K**: that's sharp enough, at 1 to 5 MB for most. The middle one of the 54 I downloaded has about 7,000 triangles. About 30 are in the pictures above.
+
+| Where | Names |
+| --- | --- |
+| Furniture | `vintage_day_bed`, `wooden_table_02`, `painted_wooden_chair_02`, `wooden_stool_01`, `worn_metal_rack`, `side_table_01`, `plastic_monobloc_chair_01` |
+| Kitchen | `electric_stove`, `vintage_microwave`, `vintage_electric_kettle`, `pot_enamel_01` |
+| Lived-in | `television_02`, `boombox`, `wall_clock`, `desk_lamp_arm_01`, `lightbulb_01`, `pull_chain_light_socket`, `cardboard_box_01`, `trashbag`, `plastic_broom`, `clipboard`, `plastic_bottle_gallon` |
+| Growing | `planter_pot_clay`, `seeding_tray_01`, `compost_bag_02`, `trowel_01`, `garden_gloves_01`, `watering_can_metal_01`, `magnifying_glass_01`, `mounted_fluorescent_lights` |
+| Hall and street | `caged_hanging_light`, `power_box_01`, `exterior_aircon_unit`, `modular_chainlink_fence`, `security_camera_01` and `wooden_ladder` (these two not opened) |
+
+**Phones never load these models.** They get small pictures made from them, so only the pictures need to be in the repository.
+
+### Dropped, and why
+
+| Set | Why |
+| --- | --- |
+| Kenney Furniture Kit, KayKit, Quaternius houses and props | Clean, simple toy shapes. Good for a plain look, but not beside a worn wooden table. They're the backup if a phone ever has to draw a room live in 3D |
+| Microsoft's flat emoji drawings, recolored | The flat paper look the browser game is leaving |
+| Microsoft Rocketbox people (MIT) | They'd fit the light, but they'd be a second cast. Backup for Unreal only |
+| Free portrait makers (Personas, Open Peeps) | Too young and cute, or black ink. Ours are better |
+| `russian_food_cans_01` | Wrong country for our apartment |
+| A water stain, flies and coins | The free ones are weak. Draw ours |
 
 ## Sounds for version one
 
@@ -49,6 +112,25 @@ The browser game has been trying them since 23 December 2026 ([what plays where]
 | [Filling a watering can](https://freesound.org/people/Garuda1982/sounds/576579/) (Garuda1982) | Nothing yet | Filling the can, **not** pouring into soil. For [the tap](../../SourceArt/README.md#sounds-for-the-first-ten-minutes) | Try |
 | [Room tone](https://freesound.org/people/BenDrain/sounds/488045/) (BenDrain) | `SW_Amb_Fridge_Loop` | An empty store with fridges, not a home fridge | Try |
 
+### More sounds found
+
+These close the three gaps this page used to have: water into soil, a plastic zip bag and a yawn. Each page showed CC0. They were chosen by measuring them. The director then listened on 23 December 2026: "I'm liking them, let it ride for now". So **these are the picks**, until something better turns up. They aren't in the game yet.
+
+| For | Take | Watch for |
+| --- | --- | --- |
+| Water into soil | [Watering plant](https://freesound.org/s/739415/) (om.satalkar) | Quiet, so it needs turning up |
+| Soil and the soil bag | [Trowel in potting soil](https://freesound.org/s/696531/) (dhallcomposer) | |
+| Pot set down | [Pot](https://freesound.org/s/488396/) (wobesound) | |
+| Zip bag: seal, then handling | [Ziploc](https://freesound.org/s/215546/) (bcimmet), [bag](https://freesound.org/s/431220/) (buzzatsea) | The seal is thin little ticks |
+| Jar | [Glass jar](https://freesound.org/s/838144/) (RSSC) | |
+| Counting cash | [Banknotes by hand](https://freesound.org/s/538771/) (sounds-mp3) | Should be cleaner than the one in use |
+| Yawn | [Male yawn](https://freesound.org/s/272030/) (aldenroth2) | |
+| Tap, light switch, lock, chain | BigSoundBank [tap](https://bigsoundbank.com/faucet-3-s0652.html), [switch](https://bigsoundbank.com/switch-desk-lamp-s0036.html), [lock](https://bigsoundbank.com/interior-door-lock-s0037.html), [chain](https://bigsoundbank.com/medium-chain-1-s0360.html) | The chain is very bright |
+| Marker, text ping | BigSoundBank [marker](https://bigsoundbank.com/marker-indelible-marker-s0220.html), [message](https://bigsoundbank.com/message-1-s1111.html) | |
+| A heavy police knock | BigSoundBank [door knock](https://bigsoundbank.com/door-knock-s0095.html), pitched down | Mostly low, so check it on a phone |
+| Lamp hum, fan, fridge | [Hum](https://bigsoundbank.com/neon-or-transformer-1-s2118.html), [fan](https://bigsoundbank.com/ventilation-2-s0174.html), [old fridge](https://freesound.org/s/753296/) (HECKFRICKER) | The hum was made on a computer, not recorded |
+| Outside and next door | [Night through a window](https://bigsoundbank.com/apartment-closed-window-s2387.html), [rain on a window](https://freesound.org/s/457153/) (ckjzam), [far siren](https://freesound.org/s/568814/) (TRP), [neighbors talking](https://bigsoundbank.com/walla-group-averages-discussions-s0684.html), [steps on stairs](https://bigsoundbank.com/step-wooden-staircase-1-s3212.html) | Muffle the neighbors, so no words can be made out |
+
 ## Sound packs and music
 
 | Item | Replaces | Style fit | Unreal versions listed | License as its page states | Credit | Public repo | Use or skip |
@@ -56,23 +138,9 @@ The browser game has been trying them since 23 December 2026 ([what plays where]
 | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) | Browser: `Tap`, `Refuse`, `StepDone`, `Tally` | Clean interface clicks | Any (plain files) | "Creative Commons CC0" | No | Yes | Use |
 | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) (rubberduck) | Browser: `Creak`, `DoorClose`, `Paper` | Recorded on a phone, so check the quality | Any | "CC0" | No | Yes | Try |
 | [Sonniss GDC bundles](https://sonniss.com/gameaudiogdc/) | Pouring, bags, rain, street (not checked file by file) | Professional recordings, large | Any | "personal and commercial projects", "without attribution" | No | **No** | Later, kept outside git until the repository is private |
+| [HoliznaCC0 lo-fi](https://opengameart.org/content/happy-lo-fi-lofi-collection), [second set](https://opengameart.org/content/sad-lo-fi-lofi-collectioni) | Nothing. The backup if we ever want music that isn't ours | One composer, slow and calm. Seven loops were cut and are in the preview | Any | "public domain Cc0" | No | Yes | Backup only |
 | [Kevin MacLeod](https://incompetech.com/music/royalty-free/faq.html) | Radio and score | Big catalogue, no track picked | Any | "Creative Commons: By Attribution 4.0" | **Yes** | Yes, with credit | Only if a track beats ours |
 | [Indie Meditations](https://opengameart.org/content/indie-meditations-free-music-pack) (YannZ) | Calm-day music | Not listened to | Any | "CC BY 4.0" | **Yes** | Yes, with credit | Maybe |
-
-## Graphics
-
-| Item | Replaces | Style fit | Unreal versions listed | License as its page states | Credit | Public repo | Use or skip |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| [Worn Plaster Wall](https://polyhaven.com/a/worn_plaster_wall) | Wall boxes | Chipped to the concrete, so maybe too ruined. [Plastered Wall](https://polyhaven.com/a/plastered_wall) is the other to look at. Tint to Old cream | Any (image files) | [CC0](https://polyhaven.com/license): "any purpose, including commercial work" | No | Yes | Use after the fun check |
-| [Wood Floor Worn](https://polyhaven.com/a/wood_floor_worn) | Floor box | Scratched pine planks. Tint to Worn brown | Any | CC0, as above | No | Yes | Use after the fun check |
-| [ambientCG](https://ambientcg.com) | Wood, fabric, metal, paper surfaces | Photo textures, pick the worn ones | Any | [CC0](https://docs.ambientcg.com/license): "You can include the raw files in your project" | No | Yes | Use after the fun check |
-| [Lightbulb 01](https://polyhaven.com/a/lightbulb_01) and [Pull Chain Light Socket](https://polyhaven.com/a/pull_chain_light_socket) | `SM_CeilingBulb` | Worn glass and porcelain. A close fit | Any (model files) | CC0 | No | Yes | Use after the fun check |
-| [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01) | `SM_StarterKitBox` | Creased and taped. Rescale to ours | Any | CC0 | No | Yes | Use after the fun check |
-| [Side Table 01](https://polyhaven.com/a/side_table_01), [Steel Frame Shelves 02](https://polyhaven.com/a/steel_frame_shelves_02) (pages not opened) | Table and shelf boxes | Judge by the preview | Any | CC0 (site license) | No | Yes | Try |
-| [Kenney Input Prompts](https://kenney.nl/assets/input-prompts) | Controller and Steam Deck buttons. Our icons only have the mouse | Flat, recolor to paper white | Any (images) | "Creative Commons CC0" | No | Yes | Use in version 6 |
-| Megascans, on Fab | Grime, decals, surfaces, clutter | Excellent for worn and lived-in | Depends on the asset | Fab Standard License | No | **No** | Later, after going private |
-| [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) (Quaternius) | Visitors and Ash, later | Only part of the kit is free; check the moves | Unreal 5 and up is named for the paid tier | "CC0" | No | Yes | Try the free part |
-| [Mixamo](https://helpx.adobe.com/ca/creative-cloud/faq/mixamo-faq.html) | Visitors and Ash, later | Pick the plain moves | Any (FBX) | "royalty free for personal, commercial, and non-profit projects". Needs an Adobe ID | Not mentioned | **Treat as no** | Only if the files stay out of the repository |
 
 ## Mechanics
 
@@ -84,13 +152,45 @@ The browser game has been trying them since 23 December 2026 ([what plays where]
 
 ## Nothing free found: keep our own
 
-- **Models:** mattress, grow lamp, pot, the plant, scale, bags, watering can, phone, cash jar. ([Your Fab library](#from-the-directors-fab-library) has one lab balance that could stand in for the jeweler's scale.)
-- **Sounds:** pouring into soil, a real plastic zip bag, the yawn. You could record the first two yourself with your phone, which is yours to use and share.
+- **Models:** the plant, zip bags, scale, grow lamp, phone, cash, glass jars, and a fridge, radiator, sink and front door. ([Your Fab library](#from-the-directors-fab-library) has one lab balance that could stand in for the jeweler's scale, and fridges.)
 - **Effects and code:** pouring water, a phone screen, pick up and inspect, hold to pour. We write these.
+- **Icons:** a weighing scale, watering can, soil bag, seed packet and mold. We draw these.
 
-## For the browser game today
+## What money would buy
 
-It makes every sound in code, so using files means adding a small loader to [`sound.js`](../../Tools/prototype/web/sound.js). Start with Kenney for the taps and refusals, then the knock and the phone buzz. It draws everything itself, so the textures and models don't help it.
+*Prices seen on 23 December 2026, before tax. Nothing was bought. The pictures on these pages couldn't be opened from here, so **look at them yourself before paying**, except where a row says I saw them.*
+
+**My advice: spend $0 now.** The free set already covers the room and the street. The one thing money would clearly improve is the bud up close, because that's what this game is about.
+
+| Item | Price | What it improves | Work it saves (my guess) | Fits the look? | License and our public repo |
+| --- | --- | --- | --- | --- | --- |
+| [Scanned cannabis buds](https://www.cgtrader.com/3d-models/scanned/various/marijuana-bud-01) (NatureScan) | **$24.50** for a set of three, $19 for one | Close-ups made from real buds, for the loupe, the jar and the scale | 1 to 3 days of modeling buds | Should: they're scans of the real thing | Model: no. Pictures made from it: yes |
+| [Kitchen appliances](https://www.cgtrader.com/3d-models/interior/kitchen/abandoned-kitchen-appliances) (korboleevd) | **$9** | An old fridge, which nothing free covers. Also a stove, microwave and washer | Half a day | Sold as abandoned and worn | Same |
+| [Old painted radiator](https://www.cgtrader.com/3d-models/interior/house-interior/old-metal-painted-radiator) (Mitrech) | **$10** | The radiator, also missing from the free set | 2 to 3 hours | Old painted metal | Same |
+| **The three I'd actually recommend, if any** | **$43.50** | | | | |
+
+Worth knowing, not worth buying now:
+
+| Item | Price | Verdict |
+| --- | --- | --- |
+| [Three detailed buds](https://www.cgtrader.com/3d-models/plant/pot-plant/realistic-cannabis-buds-pack) | $55 | Also made from photos, sharper. Only if the $24.50 set isn't sharp enough |
+| [Weed plant that grows, for Blender](https://cgtrader.com/3d-models/plant/pot-plant/weed-plant-growing-animation-in-blender) (Tikodev) | Free, with an account | Seedling to full plant. The model can't go in the repository, so ours is safer. Good to study |
+| [Post-Soviet furniture](https://mef1sto.itch.io/post-soviet-furniture-pack-vol1) (Mef1Sto) | $12.99, or $27.99 for all five packs | Good and realistic, but glossy. Your Fab library already has what looks like the living room set |
+| [Universal Animation Library 2, full version](https://quaternius.itch.io/universal-animation-library-2) | $14.99 or more | Moves for Unreal characters. CC0, so it may go in the repository. Try the free 42 first |
+| [Game audio bundle](https://gamedev.tv/bundles/ovanti-2026-game-audio-bundle) (Ovani) | $30 | Not needed: you like the free sounds |
+| [Low Poly Retro Apartments](https://cgtrader.com/3d-models/interior/house-interior/low-poly-retro-apartments-interiors-pack) | $99.90 | **No.** I saw it: a bright dollhouse look that clashes |
+| [Synty](https://syntystore.com) city, shops, police and people packs | $19.99 to $299.99 | **No.** Cartoon shapes and strong colors, and the files must stay private |
+
+**Not checked:** Fab prices (you'd see them signed in), TurboSquid, Sketchfab's store and Envato.
+
+## Needs your account or your click
+
+None of it holds anything up.
+
+- **Freesound originals:** the full quality files need a free account. Without one there's a good preview version, which is what the browser game uses.
+- **Kenney's site** doesn't let scripts download, so his packs are one click each in your browser. No account.
+- **Anything on Fab or CGTrader,** even the free things.
+- **OpenGameArt** asks AI agents to stay away from the whole site (its [rules for robots](https://opengameart.org/robots.txt)). That was only noticed partway: some sounds the browser game already uses came from there, and a few more files were fetched during this search. Their licenses are fine (CC0). Nothing more will be fetched, but you can download there yourself.
 
 ## Traps
 
@@ -146,7 +246,7 @@ Judged from the list the director pasted on 23 December 2026: 2,176 items, the w
 
 Visitors: the [MetaHuman Creator plugin runs on Linux since 5.7](https://www.metahuman.com/releases/metahuman-5-7-is-now-available). Every visitor must read as an adult and match [the cast](../../SourceArt/Characters/cast-looks.csv).
 
-Megascans: the library has its sample scenes, but I found no single Megascans surfaces or decals. Those are reported free on Fab again (the graphics table above; not checked). Claiming them would be your click, and they need the private repository too.
+Megascans: the library has its sample scenes, but I found no single Megascans surfaces or decals. Those are [reported free on Fab again](https://digitalproduction.com/2026/11/13/quixel-megascans-free-again/) (not checked). Claiming them would be your click, and they need the private repository too.
 
 ### For later versions
 

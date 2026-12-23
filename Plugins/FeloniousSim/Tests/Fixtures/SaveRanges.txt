@@ -672,4 +672,5 @@ investigator: TrailCount = can't change alone
 investigator: BooksReadMinute = 0 to 2880000000
 rivals: PlayerRandomState = 0 to 18446744073709551615
 fronts: PlayerRandomState = 0 to 18446744073709551615
+tray: Batch.Light = -9.99999996e+11 to 9.99999996e+11
 pot: Genes.Evenness = 0 to 1000

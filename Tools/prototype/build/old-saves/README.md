@@ -6,5 +6,6 @@ A player's run lives in their own browser, so a new page has to open what an old
 | --- | --- |
 | `2026-12-22-haggle.save` | Day 1, 6 p.m.: the plant is growing, the door is open, and Lenny is haggling over a quarter |
 | `2026-12-23-before-stickers.save` | Day 10, from before the sticker book: five bags sold, two harvests, the first rent paid and a plant growing |
+| `2026-12-23-harvest.save` | Day 5, 6 p.m., by the rules from before the price followed the bud: a harvest is cut and named, a gram bag of it is on the shelf, and Lenny is haggling over a quarter of it |
 
 Add one when a change alters what a save holds or what it means, made with the page from before the change. Never edit or remove one.

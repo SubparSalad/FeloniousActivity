@@ -14,7 +14,7 @@ const KEY = 'fa.numbers'; // what the sliders were left on
 // measures what they do to a week.
 function forCopying(core, picks) {
   const lines = core.sliders.filter(({ name }) => name in picks)
-    .map((s) => `- ${core.numbersText({ [s.name]: picks[s.name] })}. In ${s.table}: row ${s.row}, column ${s.column}.`);
+    .map((s) => `- ${core.numbersText({ [s.name]: picks[s.name] })}. In ${s.table}: ${s.rows.length > 1 ? `rows ${s.rows.join(' and ')}` : `row ${s.rows[0]}`}, column ${s.column}.`);
   const tries = Object.entries(picks).map(([name, value]) => `--try ${name}=${value}`).join(' ');
   return ['Numbers I tried in the Sandbox of the browser prototype:', '', ...lines, '', 'To play 100 simulated first weeks per kind of player with them, on your PC:', `bash Tools/balance-sweep.sh ${tries}`].join('\n');
 }
