@@ -14,7 +14,9 @@ What it checks, in every Markdown page (and paths in scripts too):
   3. Table and asset names: every DT_, SM_, SW_ and Curve_ name is a real file in Data/ or
      SourceArt/, or is listed below in PROPOSED as an idea that isn't built yet.
      Where a page says `Something` in `DT_SomeTable`, the table has it.
-  4. Lost pages: every page can be reached by following links from docs/README.md.
+  4. Lost pages: every page can be reached by following links from docs/README.md. A link to a
+     folder without a README reaches every page in it, since GitHub then lists them all: that's how
+     a new page in docs/to-review/ needs no line anywhere, so two new ones can't collide.
   5. The folder tree in CONTRIBUTING.md lists every top-level folder.
   6. The simulation plugin's README doesn't say how many tests there are. Every pull
      request with a new test used to change that number, so any two of them collided.
@@ -174,6 +176,8 @@ def check_links(pages, files, folders):
                     problem(f"{name}:{number}", f"the link to {link} names a heading that isn't in {target}.")
                 if target in pages:
                     links[name].add(target)
+                elif target in folders:
+                    links[name].update(page for page in pages if str(PurePosixPath(page).parent) == target)
     return links
 
 

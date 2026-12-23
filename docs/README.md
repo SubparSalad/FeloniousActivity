@@ -18,6 +18,7 @@ The game is an early prototype with nothing public to play yet, and these pages 
 | [Browser version](../Tools/prototype/README.md) | What can be played today, and how does it differ from the planned game? |
 | [Content rules](content-rules.md) | Which rules must every feature and line of text pass? |
 | [Patch notes](patch-notes/README.md) | What's new, told without technical detail or story spoilers? |
+| [Choices to review](to-review/) | Which choices were made without asking, a page for each job, and what else could they be? |
 
 ## The one-room demo
 
@@ -44,10 +45,6 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
 | [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
-| [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
-| [To review: the third play test](to-review/play-test-3.md) | What was picked without you while fixing it, and which of its suggestions are yours to decide? |
-| [Answers from the cards](to-review/open-choices.md) | What did the developer pick on the cards, and how do discounts and fat bags work? |
-| [To review: the characters](to-review/characters.md) | Which pasts and secrets were picked for the characters, and what are the other options? |
 
 ## Later in the game
 
@@ -93,7 +90,6 @@ These pages say how the demo should look, move and sound.
 | Page | What it answers |
 | --- | --- |
 | [Visual style](visual-style.md) | Which colors and fonts are proposed for version one, shown on [one sheet](visual-style.svg)? |
-| [To review: the browser game's graphics](to-review/browser-graphics.md) | Which choices about the rendered closet and its light were made without you, and why? |
 | [Character sheets](../SourceArt/prompts/characters.md) | How do people stay recognizable across pictures, and what do they look like [side by side](../SourceArt/Characters/cast-lineup.svg)? |
 | [Movement and animation](animation/README.md) | What has to move in version one, and how can it be done free? |
 | [Lighting](level/room-lighting.md) | How should the studio be lit at each hour, setting by setting? |
@@ -145,7 +141,6 @@ This is what was looked up, and what was proposed and decided.
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where can a game about selling drugs be sold, and how is it rated? |
 | [Cannabis books](research/cannabis-books.md) | What do eight cannabis books say the game gets right and wrong? |
 | [Free assets](research/free-assets.md) | Which free models, surfaces, icons and sounds match each other, under which licenses, and what would money buy? |
-| [To review: matching assets](to-review/matching-assets.md) | Which look, models, street and music were picked without you, and why? |
 | [Perfect weed simulator](proposals/perfect-weed-simulator.md) | What makes the one room a perfect weed simulator, and what was chosen? |
 | [Quiet opening days](proposals/opening-days.md) | Why were the first four days empty, and which fix was chosen? |
 | [Solo cop career](proposals/solo-cop-career.md) | Could somebody play the law alone, and which test of it was chosen? |
@@ -159,7 +154,6 @@ These are drafts, not legal or money advice: nothing here has been posted, submi
 | --- | --- |
 | [Marketing drafts](marketing/README.md) | Where are the trailer, devlog, press, calendar and community drafts? |
 | [Logo and store art](marketing/logo-and-capsules.md) | Which logo was picked, and what does the drafted store art look like? |
-| [The GitHub banner](to-review/github-banner.md) | Which drawing is on the front page, and what are the other two? |
 | [Steam store page](marketing/steam-store-page.md) | What would the store page say, and which stage delivers each claim? |
 | [Legal drafts](legal/README.md) | What would the privacy notice, player license and credits say? |
 | [Budget and timeline](business/budget-and-timeline.md) | What would reaching Early Access cost, and when is each payment due? |
@@ -182,8 +176,6 @@ These pages are for whoever builds the game.
 | [Making a build](guides/making-a-build.md) | How do you make a build that testers can run without Unreal? |
 | [Windows builds](guides/windows-builds.md) | How will the Windows version be made on a second drive? |
 | [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? |
-| [To review: seed packets and broken nights](to-review/seed-packets-and-nights.md) | Which choices in the rules for the second seed and its dark nights are waiting for your yes or no? |
-| [To review: hanging and jarring](to-review/hanging-and-jarring.md) | Which choices on the line and jar try-out are waiting for your yes or no? |
 
 ## Unreal, for later
 
