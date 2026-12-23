@@ -126,14 +126,55 @@ class StatusTest(unittest.TestCase):
         self.assertIn("| [The plant](plant.md) | ✅ | ✅ |  |  |  | [Build week 5](plant.md#build-it) |", self.summary())
         self.assertIn("Claude can prepare its code", self.summary())
 
-    def test_a_new_page_fails_until_the_script_runs(self):
+    def git(self, *arguments):
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
+                        *arguments], cwd=self.root, check=True, capture_output=True)
+
+    def becomes_main(self):
+        """Commits everything, and says that's where origin/main is."""
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "main")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+
+    def test_a_summary_thats_only_behind_passes(self):
+        self.becomes_main()
         self.write("@/rats.md", "# Rats\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "a pull request that adds a page and leaves the summary alone")
+        self.assertIn("behind, which is fine", self.run_script("--check"))
+        self.assertNotIn("## Not sorted yet", self.summary())
+
+    def test_a_summary_changed_on_the_branch_has_to_be_right(self):
+        self.becomes_main()
+        self.write("@/rats.md", "# Rats\n")
+        self.write("@/status.md", self.summary() + "\nA line somebody typed in.\n")
         out = self.run_script("--check", code=1)
-        self.assertIn("python3 Tools/status.py", out)
+        self.assertIn("git checkout origin/main -- " + named("@/status.md"), out)
+        self.assertIn("A line somebody typed in.", out)
         self.assertIn(named("@/rats.md"), out)
         self.run_script()
         self.assertIn("## Not sorted yet", self.summary())
-        self.run_script("--check")
+        self.assertIn("matches the repository", self.run_script("--check"))
+
+    def test_mains_newest_copy_passes_on_a_branch_that_started_earlier(self):
+        self.becomes_main()
+        started = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, capture_output=True, text=True).stdout.strip()
+        self.write("@/rats.md", "# Rats\n")
+        self.run_script()
+        self.becomes_main()
+        self.git("reset", "-q", "--hard", started)
+        self.write("@/cats.md", "# Cats\n")
+        self.git("checkout", "origin/main", "--", named("@/status.md"))
+        self.assertIn("behind, which is fine", self.run_script("--check"))
+
+    def test_without_a_main_to_compare_with_a_summary_thats_behind_passes(self):
+        self.write("@/rats.md", "# Rats\n")
+        self.assertIn("behind, which is fine", self.run_script("--check"))
+
+    def test_the_phone_page_leaves_the_summary_alone(self):
+        self.write("@/rats.md", "# Rats\n")
+        self.run_script("--page")
+        self.assertNotIn("## Not sorted yet", self.summary())
 
     def test_a_moved_file_is_named(self):
         (self.root / named("@/heat.md")).rename(self.root / named("@/warmth.md"))

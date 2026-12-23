@@ -192,7 +192,9 @@ namespace SaveSim
 		// Saves several changes as one: after a crash, either all of them are in the save
 		// or none are. Use it whenever one action changes two things, such as a sale
 		// (cash in, bag out) or a harvest (pot emptied, tray filled), so a crash can
-		// never keep both the bag and the cash.
+		// never keep both the bag and the cash. An in-game hour is one action too: with 200
+		// pots that is one write to the disk instead of 200. If a section is in it more than
+		// once, the last one counts.
 		bool Apply(std::vector<FChange> Changes);
 
 		// Writes a fresh snapshot and empties the journal. The game calls this when the
@@ -204,8 +206,11 @@ namespace SaveSim
 		// this session, and what is left on disk still loads as the old run next time.
 		bool DeleteSave();
 
-		// The journal size that triggers a compaction, in bytes.
-		void SetCompactAtJournalBytes(std::size_t Bytes) { CompactAtJournalBytes = Bytes; }
+		// The journal size that triggers a compaction, in bytes. Left alone, it is 1 MB or four
+		// times the last snapshot, whichever is more, so a big save isn't rewritten whole every
+		// few in-game hours. Setting it fixes it at that many bytes, for the tests.
+		void SetCompactAtJournalBytes(std::size_t Bytes) { FixedCompactAtBytes = Bytes; }
+		std::size_t CompactAtJournalBytes() const;
 
 		std::uint64_t LastSequence() const { return Sequence; }
 		std::size_t JournalBytes() const { return JournalSize; }
@@ -228,7 +233,8 @@ namespace SaveSim
 		FSections Sections;
 		std::uint64_t Sequence = 0;
 		std::size_t JournalSize = 0;
-		std::size_t CompactAtJournalBytes = 1024 * 1024;
+		std::size_t SnapshotBytes = 0;       // the size of the snapshot the journal follows on from
+		std::size_t FixedCompactAtBytes = 0; // 0: worked out from the snapshot's size
 		bool bCanWrite = false;
 		bool bSnapshotOnDiskIsGood = false; // the current snapshot file is worth keeping as the backup
 		bool bNextIsNewest = false;         // the .next file is whole, and newer than the current snapshot

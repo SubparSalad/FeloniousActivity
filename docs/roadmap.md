@@ -94,6 +94,11 @@ A Steam page and a free demo, playtests, then launch with a public roadmap and p
 | **Update 5** | Player cops (#4, #31 to #40, #74 to #76, #118, #119). | AI officers fill gaps when few players are cops (#52). |
 | **Later** | More towns and products, factions and story depth (#146, #151 to #153), law seasons (#144, #155), gambling minigames (#61 to #67), boats and planes (#199), AI text chat (#242, rule 9) and bigger servers. | Players vote it up (#109). |
 
+**Proposed places, not decided yet (23 December 2026).** Two things from [Mods, cheats and security](mods-cheats-and-security.md#recommended-order) are pencilled in here until the developer says yes or moves them:
+
+- **A sandbox run,** in stage 4 with demo version 6: the debug room's commands as built-in cheats, in a kind of run that is marked in its save and earns no achievements.
+- **Mods,** after the Early Access launch and before Update 4: strains, prices, customers and rule presets as plain table files, from a folder first, then matched in co-op, then on the Steam Workshop.
+
 Every kept idea not listed here joins the stage of the idea it builds on. The story has five acts, so after the prologue and first act it can ship one act per update.
 
 ## Why this order

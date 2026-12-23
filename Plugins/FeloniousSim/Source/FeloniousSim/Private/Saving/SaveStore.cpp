@@ -37,6 +37,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <set>
 #include <utility>
 
 namespace SaveSim
@@ -48,15 +49,18 @@ namespace SaveSim
 		constexpr std::uint16_t KindJournal = 2;
 		constexpr std::size_t HeaderSize = 8;
 		constexpr std::size_t RecordPrefixSize = 8; // body size and checksum
+		constexpr std::size_t SectionPrefixSize = 2 + 2 + 2 + 4; // type, key size, version and payload size
 		constexpr std::size_t MaxKeyBytes = 0xFFFF;
 		constexpr std::size_t MaxChangesPerRecord = 0xFFFF;
 		constexpr std::size_t MaxRecordBytes = 64 * 1024 * 1024;
 		constexpr std::uint8_t OpPut = 1;
 		constexpr std::uint8_t OpRemove = 2;
 
+		// The checksum takes eight bytes at a time ("slicing by 8"). Row 0 is the usual table, what
+		// one byte does to the checksum. Row N is what that byte does when N more follow it.
 		struct FCrcTable
 		{
-			std::uint32_t Entries[256] = {};
+			std::uint32_t Entries[8][256] = {};
 
 			constexpr FCrcTable()
 			{
@@ -67,7 +71,15 @@ namespace SaveSim
 					{
 						Value = (Value & 1u) ? (0xEDB88320u ^ (Value >> 1)) : (Value >> 1);
 					}
-					Entries[Index] = Value;
+					Entries[0][Index] = Value;
+				}
+				for (int Row = 1; Row < 8; ++Row)
+				{
+					for (std::uint32_t Index = 0; Index < 256; ++Index)
+					{
+						const std::uint32_t Before = Entries[Row - 1][Index];
+						Entries[Row][Index] = Entries[0][Before & 0xFFu] ^ (Before >> 8);
+					}
 				}
 			}
 		};
@@ -135,6 +147,17 @@ namespace SaveSim
 			}
 			Out.assign(reinterpret_cast<const char*>(Start), Size);
 			return true;
+		}
+
+		// How many bytes EncodeJournalRecord makes of these changes.
+		std::size_t RecordSize(const std::vector<FChange>& Changes)
+		{
+			std::size_t Total = RecordPrefixSize + 8 + 2;
+			for (const FChange& Change : Changes)
+			{
+				Total += 1 + 2 + 2 + Change.Id.Key.size() + (Change.bRemove ? 0 : 2 + 4 + Change.Section.Payload.size());
+			}
+			return Total;
 		}
 
 		// One journal record, read back.
@@ -262,16 +285,31 @@ namespace SaveSim
 	std::uint32_t Crc32(const std::uint8_t* Data, std::size_t Size)
 	{
 		std::uint32_t Crc = 0xFFFFFFFFu;
-		for (std::size_t Index = 0; Index < Size; ++Index)
+		const auto& Table = CrcTable.Entries;
+		std::size_t Index = 0;
+		for (; Size - Index >= 8; Index += 8)
 		{
-			Crc = CrcTable.Entries[(Crc ^ Data[Index]) & 0xFFu] ^ (Crc >> 8);
+			const std::uint8_t* const At = Data + Index;
+			Crc = Table[7][(Crc ^ At[0]) & 0xFFu] ^ Table[6][((Crc >> 8) ^ At[1]) & 0xFFu]
+				^ Table[5][((Crc >> 16) ^ At[2]) & 0xFFu] ^ Table[4][((Crc >> 24) ^ At[3]) & 0xFFu]
+				^ Table[3][At[4]] ^ Table[2][At[5]] ^ Table[1][At[6]] ^ Table[0][At[7]];
+		}
+		for (; Index < Size; ++Index)
+		{
+			Crc = Table[0][(Crc ^ Data[Index]) & 0xFFu] ^ (Crc >> 8);
 		}
 		return Crc ^ 0xFFFFFFFFu;
 	}
 
 	FBytes EncodeSnapshot(const FSections& Sections, std::uint64_t LastSequence)
 	{
+		std::size_t Total = HeaderSize + 8 + 4 + 4;
+		for (const auto& [Id, Section] : Sections)
+		{
+			Total += SectionPrefixSize + Id.Key.size() + Section.Payload.size();
+		}
 		FBytes Out;
+		Out.reserve(Total);
 		PutHeader(Out, KindSnapshot);
 		Bytes::PutU64(Out, LastSequence);
 		Bytes::PutU32(Out, static_cast<std::uint32_t>(Sections.size()));
@@ -351,27 +389,26 @@ namespace SaveSim
 
 	FBytes EncodeJournalRecord(std::uint64_t Sequence, const std::vector<FChange>& Changes)
 	{
-		FBytes Body;
-		Bytes::PutU64(Body, Sequence);
-		Bytes::PutU16(Body, static_cast<std::uint16_t>(Changes.size()));
+		FBytes Out;
+		Out.reserve(RecordSize(Changes));
+		Out.resize(RecordPrefixSize); // filled in at the end, when the body is known
+		Bytes::PutU64(Out, Sequence);
+		Bytes::PutU16(Out, static_cast<std::uint16_t>(Changes.size()));
 		for (const FChange& Change : Changes)
 		{
-			Bytes::PutU8(Body, Change.bRemove ? OpRemove : OpPut);
-			Bytes::PutU16(Body, Change.Id.Type);
-			PutKey(Body, Change.Id.Key);
+			Bytes::PutU8(Out, Change.bRemove ? OpRemove : OpPut);
+			Bytes::PutU16(Out, Change.Id.Type);
+			PutKey(Out, Change.Id.Key);
 			if (!Change.bRemove)
 			{
-				Bytes::PutU16(Body, Change.Section.Version);
-				Bytes::PutU32(Body, static_cast<std::uint32_t>(Change.Section.Payload.size()));
-				Bytes::PutBytes(Body, Change.Section.Payload.data(), Change.Section.Payload.size());
+				Bytes::PutU16(Out, Change.Section.Version);
+				Bytes::PutU32(Out, static_cast<std::uint32_t>(Change.Section.Payload.size()));
+				Bytes::PutBytes(Out, Change.Section.Payload.data(), Change.Section.Payload.size());
 			}
 		}
-
-		FBytes Out;
-		Out.reserve(RecordPrefixSize + Body.size());
-		Bytes::PutU32(Out, static_cast<std::uint32_t>(Body.size()));
-		Bytes::PutU32(Out, Crc32(Body.data(), Body.size()));
-		Bytes::PutBytes(Out, Body.data(), Body.size());
+		const std::size_t BodySize = Out.size() - RecordPrefixSize;
+		Bytes::SetNumber(Out.data(), static_cast<std::uint32_t>(BodySize));
+		Bytes::SetNumber(Out.data() + 4, Crc32(Out.data() + RecordPrefixSize, BodySize));
 		return Out;
 	}
 
@@ -416,6 +453,7 @@ namespace SaveSim
 		Sections.clear();
 		Sequence = 0;
 		JournalSize = 0;
+		SnapshotBytes = 0;
 		bCanWrite = false;
 		bSnapshotOnDiskIsGood = false;
 		bNextIsNewest = false;
@@ -523,6 +561,7 @@ namespace SaveSim
 				Sections = std::move(Read);
 				Sequence = ReadSequence;
 				Report.SnapshotFile = Name;
+				SnapshotBytes = Data.size();
 				// A good main file beside a newer .next one is still worth keeping, as the backup.
 				bSnapshotOnDiskIsGood = Name == SnapshotName() || (bSnapshotOnDiskIsGood && Name == NextName());
 				bNextIsNewest = Name == NextName();
@@ -776,7 +815,7 @@ namespace SaveSim
 
 	bool FSaveStore::Apply(std::vector<FChange> Changes)
 	{
-		if (!bCanWrite || Changes.size() > MaxChangesPerRecord)
+		if (!bCanWrite)
 		{
 			return false;
 		}
@@ -788,36 +827,61 @@ namespace SaveSim
 			}
 		}
 
-		// Keep only the changes that change something, applying each to memory in order.
+		// Keep only the changes that change something. When one action writes a section more than
+		// once, as a pot does while eight hours are slept through, only the last one counts: the
+		// action is saved whole or not at all, so nobody could ever load the ones before it.
 		std::vector<FChange> Effective;
-		for (FChange& Change : Changes)
+		Effective.reserve(Changes.size());
+		std::set<FSectionId> Seen;
+		for (auto Change = Changes.rbegin(); Change != Changes.rend(); ++Change)
 		{
-			const auto It = Sections.find(Change.Id);
-			if (Change.bRemove)
+			if (!Seen.insert(Change->Id).second)
 			{
-				if (It == Sections.end())
-				{
-					continue;
-				}
-				Sections.erase(It);
-				Effective.push_back(std::move(Change));
+				continue;
 			}
-			else
+			const auto It = Sections.find(Change->Id);
+			const bool bNothingNew = Change->bRemove ? It == Sections.end() : It != Sections.end() && It->second == Change->Section;
+			if (!bNothingNew)
 			{
-				if (It != Sections.end() && It->second == Change.Section)
-				{
-					continue;
-				}
-				Sections[Change.Id] = Change.Section;
-				Effective.push_back(std::move(Change));
+				Effective.push_back(std::move(*Change));
 			}
+		}
+		std::reverse(Effective.begin(), Effective.end()); // back in the order they were made
+		if (Effective.size() > MaxChangesPerRecord)
+		{
+			return false;
 		}
 		if (Effective.empty())
 		{
-			return true; // nothing changed, nothing to write
+			// Nothing changed. If an earlier write failed, memory is still ahead of the disk, and
+			// this is a good moment to try again before saying that all is saved.
+			return !bNeedsCompact || Compact();
 		}
+
+		// The journal's record is made first, and then the changes move into memory, so a big hour
+		// isn't copied. A snapshot needs no record: it is made from memory.
 		++Sequence;
-		return AppendRecord(EncodeJournalRecord(Sequence, Effective));
+		const std::size_t Size = RecordSize(Effective);
+		const bool bSnapshot = bNeedsCompact || JournalSize + Size > CompactAtJournalBytes() || Size > MaxRecordBytes;
+		const FBytes Record = bSnapshot ? FBytes() : EncodeJournalRecord(Sequence, Effective);
+		for (FChange& Change : Effective)
+		{
+			if (Change.bRemove)
+			{
+				Sections.erase(Change.Id);
+			}
+			else
+			{
+				Sections[Change.Id] = std::move(Change.Section);
+			}
+		}
+		return bSnapshot ? Compact() : AppendRecord(Record);
+	}
+
+	std::size_t FSaveStore::CompactAtJournalBytes() const
+	{
+		constexpr std::size_t Smallest = 1024 * 1024;
+		return FixedCompactAtBytes != 0 ? FixedCompactAtBytes : std::max(Smallest, 4 * SnapshotBytes);
 	}
 
 	bool FSaveStore::AppendRecord(const FBytes& Record)
@@ -825,11 +889,6 @@ namespace SaveSim
 		if (!StillOwnsSave())
 		{
 			return false;
-		}
-		if (bNeedsCompact || JournalSize + Record.size() > CompactAtJournalBytes || Record.size() > MaxRecordBytes)
-		{
-			// The snapshot holds this change too, since memory is already up to date.
-			return Compact();
 		}
 		if (!Storage.Append(JournalName(), Record))
 		{
@@ -861,7 +920,8 @@ namespace SaveSim
 		// Write the new snapshot beside the old one, then swap it in. At every step one
 		// good snapshot exists, and the journal still holds every change it lacks.
 		bNextIsNewest = false;
-		if (!Storage.Write(NextName(), EncodeSnapshot(Sections, Sequence)))
+		const FBytes Snapshot = EncodeSnapshot(Sections, Sequence);
+		if (!Storage.Write(NextName(), Snapshot))
 		{
 			return false;
 		}
@@ -877,6 +937,7 @@ namespace SaveSim
 			return false;
 		}
 		JournalSize = Header.size();
+		SnapshotBytes = Snapshot.size();
 		bNeedsCompact = false;
 		return true;
 	}
@@ -920,6 +981,7 @@ namespace SaveSim
 		Sections.clear();
 		Sequence = 0;
 		JournalSize = 0;
+		SnapshotBytes = 0;
 		bSnapshotOnDiskIsGood = false;
 		bNextIsNewest = false;
 		bNeedsCompact = true;

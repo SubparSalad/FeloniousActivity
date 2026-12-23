@@ -7,7 +7,7 @@ The save keeps a run going between play sessions: the plant, the harvested buds,
 ## How a save works, in plain words
 
 - **One section per thing.** The save is a set of sections: one for the clock, one per pot, one per tray of buds, one for the cash jar, one for heat and so on ([the full list](#what-is-saved)). Each part of the game writes its own section whenever it changes: the pot every in-game hour, the jar on every sale.
-- **Changes are saved as they happen.** Each change is added to the end of a journal file straight away, so a crash or a power cut loses seconds, not a day. When the player sleeps, everything is tidied into one fresh snapshot file and the journal starts empty again.
+- **Changes are saved as they happen.** Each change is added to the end of a journal file straight away, so a crash or a power cut loses seconds, not a day. When the player sleeps, everything is tidied into one fresh snapshot file and the journal starts empty again. A journal that grows past 1 MB, or past four times the snapshot in a big save, is tidied the same way without waiting.
 - **Labelled values.** Inside a section, every value has a field number, like a labelled box. Adding a new value later never breaks an old save: old saves just don't have that box, and the value starts at its default.
 - **Checksums.** Every change and every snapshot carries a checksum. If the power goes out halfway through writing, the half-written change is noticed and dropped, and everything before it is kept. If the journal is damaged further back, everything before the damage is kept, the log says how many changes were lost, and the journal is copied to `Run.fajournal.damaged` for a bug report, if there is room for it. The same goes for a journal that can't be used because the main save file is damaged.
 - **All or nothing.** When one action changes two things, such as a harvest (the pot empties, the tray fills) or a sale (cash in, bag out), both changes go into the journal as one. After a crash either both are in the save or neither is, so a crash can never duplicate buds or cash.
@@ -76,6 +76,8 @@ Counting from midnight, not from the wake-up hour, keeps old saves correct if `W
 
 **The clock's promise to every system** (for whoever builds the clock in week 4): when time jumps, such as sleeping 8 hours, the clock runs every skipped in-game hour in order, and each system ticks once per hour. The plant already works this way (`AdvanceGameHours(8)` runs 8 separate hours), and heat expects it too.
 
+**An hour is one save action.** The clock puts an `FSaveActionScope` around each hour it rings, its own section included. Then an hour is saved whole or not at all, and with 200 pots it is one write to the disk instead of 200, which would freeze the game for a moment every hour. A night's sleep is 8 actions, one per hour.
+
 **On the hour, heat goes first.** Heat uses its own clock to decide whether a knock came at night, so that clock has to be in the same hour as the knock. For every full hour, a skipped one included, the clock goes in this order:
 
 1. Selling, up to the last minute before the hour (9:59 p.m.).
@@ -92,7 +94,7 @@ So a knock at exactly 10 p.m. is a night visit and one at 9:59 isn't, whether th
 4. A random stream's state is saved with its system, so loading can't re-roll an outcome.
 5. Field numbers and section numbers are written into save files. Never change or reuse one. A field that is no longer needed keeps its number, marked as retired.
 6. Raise a section's version only when the meaning of a field changes, and add a step to its read function that upgrades the older version.
-7. When one action changes two sections, save them as one action (`FSaveStore::Apply` in plain C++, `FSaveActionScope` in Unreal).
+7. When one action changes two sections, save them as one action (`FSaveStore::Apply` in plain C++, `FSaveActionScope` in Unreal). The same goes for many sections changing at once, such as every pot on the hour: one action is one write. A section written twice in an action is saved once, as it was last.
 
 ## Adding something to the save
 
