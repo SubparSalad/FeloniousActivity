@@ -12,5 +12,5 @@ Road,Road,48,28,2487823,79847,1344,g++ 15,"The most deliveries the road model ho
 Warehouse,Plants,200,56,251542623,206521,400,g++ 15,"A warehouse full of plants (DT_Properties) in one room, grown, dried and cured"
 WarehouseCrowd,Plants,800,56,1005641991,812200,1600,g++ 15,Four warehouses' worth: shows what grows faster than the plants do
 Hallway,Hallway,600,14,28233423,145526,1662,g++ 15,"The town's callers outside the door, minute by minute"
-Save,Save,200,7,4390786409,31354740,5873,g++ 15,"That warehouse, the town and all the rest at the sizes above, two weeks old, saved every hour and tidied every night"
-Load,Load,200,7,442965821,63836512,5873,g++ 15,"That save opened again every morning, and everything in it read"
+Save,Save,200,7,2227825464,13947926,5880,g++ 13,"That warehouse, the town and all the rest at the sizes above, two weeks old, saved every hour and tidied every night"
+Load,Load,200,7,408349927,59117708,5880,g++ 13,"That save opened again every morning, and everything in it read"
