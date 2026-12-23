@@ -296,7 +296,7 @@ What it doesn't do: red and blue letters are the hardest to read when tiny, so c
 | Shortcut icon | 512 x 512 or 256 x 256 | The eye between the slats, no words. It has to read at 32 pixels. | Yes |
 | App icon | 184 x 184, JPG | The same picture. A JPG can't be see-through | Yes |
 
-Sizes are from Steam's [standard assets](https://partner.steamgames.com/doc/store/assets/standard?language=english), [library assets](https://partner.steamgames.com/doc/store/assets/libraryassets) and [icons](https://partner.steamgames.com/doc/store/assets/community) pages, checked again on 22 December 2026. Gray boxes can't carry this, so it waits for the room's art pass. The marketing plan's suggestion stands: a human artist finishing the main capsule from the game's own art would help it read as cared-for.
+Sizes are from Steam's [standard assets](https://partner.steamgames.com/doc/store/assets/standard?language=english), [library assets](https://partner.steamgames.com/doc/store/assets/libraryassets) and [icons](https://partner.steamgames.com/doc/store/assets/community) pages, checked again on 22 December 2026. The pictures marked Yes are drafts, not final art. The marketing plan's suggestion stands: a human artist finishing the main capsule from the game's own art would help it read as cared-for.
 
 ## Screenshot brief
 
