@@ -82,11 +82,12 @@ namespace
 		return EconomySim::StartOfDay(Day) + Hour * MinutesPerHour + Minute;
 	}
 
-	// The grower's cut's plant rules, as DT_GameRules names them: plants eat.
+	// The grower's cut's plant rules, as DT_GameRules names them, with plants eating.
 	const PlantSim::FRules& GrowersCutRules()
 	{
-		const FWorld& W = World();
-		return W.Plants.RulesRow(SimTest::FCraftData::Text(W.Crafts.GameRules, "GrowersCut", "PlantRules"));
+		static const PlantSim::FRules Rules = SimTest::WithFeedingAndLoupe(
+			World().Plants.RulesRow(SimTest::FCraftData::Text(World().Crafts.GameRules, "GrowersCut", "PlantRules")));
+		return Rules;
 	}
 
 	// Every field the same, to the last bit.

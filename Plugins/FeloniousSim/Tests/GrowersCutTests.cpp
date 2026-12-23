@@ -1,5 +1,6 @@
 // Two jobs of docs/proposals/perfect-weed-simulator.md, "Hunger that comes" and "Ripeness worth
-// reading", checked on the real GrowersCut row of DT_PlantRules and the cut's prices: a Short Notice
+// reading", checked on the GrowersCut row of DT_PlantRules (with the values of WithFeedingAndLoupe, which the
+// live row keeps off until the page can feed) and the cut's prices: a Short Notice
 // under the starter lamp, its seed in at 7 a.m. on day 1, watered and fed only from 7 a.m. to 10 p.m.
 // The bounds leave room for small table tuning; a target that stops being true fails.
 
@@ -42,7 +43,7 @@ namespace
 			const SimTest::FPlantData Plants = SimTest::LoadPlantData(RepoRoot() + "/Data/Growing");
 			FRoom Out;
 			Out.Strain = Plants.Strain("ShortNotice");
-			Out.Rules = Plants.RulesRow("GrowersCut");
+			Out.Rules = SimTest::WithFeedingAndLoupe(Plants.RulesRow("GrowersCut"));
 			Out.Problems = Plants.Problems;
 			const SimTest::FCsvTable Gear = SimTest::ReadCsv(RepoRoot() + "/Data/Growing/DT_Equipment.csv");
 			for (const std::vector<std::string>& Row : Gear.Rows)
