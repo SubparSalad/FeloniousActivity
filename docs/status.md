@@ -121,6 +121,7 @@ Months 26 to 38, with demo version 6.
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
 | [Money and the business steps](business/budget-and-timeline.md) | ✅ |  |  |  |  | Part 1 of the checklist is free and can be done now |
 | [Other languages](translation.md) | ✅ | ✅ |  | ⬜ |  | Play the game with stretched text in week 23. Translating waits until the lines stop changing |
+| [Sandbox run](mods-cheats-and-security.md#built-in-cheats-the-sandbox-run) | ✅ |  | ⬜ |  |  | Builds on the debug room's commands, with the difficulty presets |
 
 ### After launch
 
@@ -132,6 +133,7 @@ Updates 1 to 5.
 | [The crew](crew.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Prison and courts](after-the-arrest.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Community servers](multiplayer.md) | ✅ |  | ⬜ |  |  | Needs Unreal built from source first |
+| [Mods](mods-cheats-and-security.md) | ✅ |  | ⬜ |  |  | Waits for the Early Access launch, and for a yes on the order |
 | [Player cops](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 
 ## Choices that are yours
@@ -219,7 +221,6 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 - [What Early Access costs](research/similar-games.md#what-this-means-for-the-plan)
 - [Legal drafts](legal/README.md#decisions-for-you)
   - L4 May people earn money from videos of the game?
-  - L5 May players change the game, with mods?
 - [Corvale: the town past the one-room demo](world/README.md#questions-for-you)
   - W3 Character creation lets you come from the farm county, the suburb or the port in stage 4, but those districts open in Updates 1 and 2 and later. What then?
   - W4 Does the name Corvale stay?
@@ -267,6 +268,11 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - C1 A Discord at all?
   - C2 Adults only, with Discord's own switch?
   - C3 Who helps you look after it?
+- [Mods, cheats and security](mods-cheats-and-security.md#decisions-for-you)
+  - M1 Do mods go into the player license (L5)?
+  - M2 Does a modded run earn achievements?
+  - M3 Workshop: open to all, or approved one by one?
+  - M4 Steam Workshop or mod.io?
 - [Felonious Activity: the phone script](story/phone-script.md#the-mattress-question)
   - The Mattress Question: Our closing sale ends today
 
@@ -317,3 +323,4 @@ These arrived without being added to a part of the game in `Tools/status/systems
 - [docs/research/cannabis-books.md](research/cannabis-books.md)
 - [docs/resume/github-pages.md](resume/github-pages.md)
 - [docs/resume/growing-true-to-life.md](resume/growing-true-to-life.md)
+- [docs/resume/mods-cheats-security.md](resume/mods-cheats-security.md)
