@@ -3,16 +3,19 @@
 // Tools/speed/simulation.csv.
 //
 // Every benchmark plays a busy version of its part, an in-game hour at a time, because that
-// is how the game's clock calls the models. Only the work inside FMeter::Hour is measured.
-// Getting the world ready isn't.
+// is how the game's clock calls the models. Only PlayHour is measured. GetReady is what other
+// parts of the game would have done before it, and isn't. Did counts what the models got done,
+// never what the benchmark asked them to do, so one that stopped working is noticed.
 //
 // The same benchmark always does exactly the same work: every die is a seeded one, and
 // nothing reads a clock except to print milliseconds.
 //
 // To add one, for a new model or a new thing the game has many of:
-//   1. Write a function like the ones below and add it to Benchmarks at the bottom.
-//   2. Add its row to Tools/speed/simulation.csv, with 0 for the three recorded numbers.
+//   1. Write a part like the ones below and add it to Benchmarks at the bottom.
+//   2. Add its row to Tools/speed/simulation.csv, with 0 for the three recorded numbers, and
+//      its models to Tools/speed/models.csv.
 //   3. Run: bash Tools/sim-speed.sh --record <its name>
+//   4. If the game saves it, add it to FRun too.
 //
 // Usage (the script does this for you):
 //   SIM_REPO_ROOT=/path/to/repo ./sim-speed <benchmark> <size> <days>
@@ -26,7 +29,7 @@
 #include "GrowRoomData.h"
 #include "HallwayData.h"
 #include "RivalData.h"
-#include "SaveSamples.h"
+#include "SaveExamples.h"
 
 #include "Hallway/HallwayEconomy.h"
 #include "Property/PropertyModel.h"
@@ -35,6 +38,9 @@
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/PropertySaveSections.h"
+#include "Saving/RivalSaveSections.h"
+#include "Saving/RoadSaveSections.h"
 #include "Saving/SaveStore.h"
 
 #include <algorithm>
@@ -42,6 +48,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <set>
 
 namespace SimSpeed
 {
@@ -54,9 +61,11 @@ namespace SimSpeed
 	constexpr int MinutesPerHour = 60;
 	constexpr int HoursPerDay = 24;
 	constexpr FMinute FirstMorning = 7 * MinutesPerHour;
+	constexpr int HoursToSettle = 2 * HoursPerDay;
 
 	// Adds up the work, hour by hour, and keeps the busiest hour: a single slow hour is a
-	// stutter in the game, however little the whole day costs.
+	// stutter in the game, however little the whole day costs. The first two days don't count
+	// for the busiest one, because nobody's first day has 600 customers who all text at once.
 	class FMeter
 	{
 	public:
@@ -71,10 +80,13 @@ namespace SimSpeed
 			Total.Steps += Tally.Steps;
 			Total.Allocations += Tally.Allocations;
 			Total.BytesMoved += Tally.BytesMoved;
-			Busiest = std::max(Busiest, Tally.Work());
 			Milliseconds += Took;
-			Slowest = std::max(Slowest, Took);
 			++Hours;
+			if (Hours > SettleHours)
+			{
+				Busiest = std::max(Busiest, Tally.Work());
+				Slowest = std::max(Slowest, Took);
+			}
 		}
 
 		FTally Total;
@@ -82,7 +94,26 @@ namespace SimSpeed
 		double Milliseconds = 0.0;
 		double Slowest = 0.0;
 		int Hours = 0;
+		int SettleHours = HoursToSettle;
 	};
+
+	struct FPart
+	{
+		double Did = 0.0;
+		void GetReady(FMinute) {}
+	};
+
+	template <typename TPart>
+	int Play(TPart&& Part, int Days, FMeter& Meter)
+	{
+		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
+		{
+			const FMinute Now = FirstMorning + Hour * MinutesPerHour;
+			Part.GetReady(Now);
+			Meter.Hour([&Part, Now] { Part.PlayHour(Now); });
+		}
+		return static_cast<int>(Part.Did);
+	}
 
 	std::string DataFolder() { return std::string(std::getenv("SIM_REPO_ROOT")) + "/Data"; }
 	int HourAt(FMinute Minute) { return HeatSim::HourOfDay(Minute); }
@@ -106,17 +137,16 @@ namespace SimSpeed
 	}
 
 	// A seller who says yes to everyone and is always home, so nobody in town stays away.
-	struct FSeller
+	struct FSeller : FPart
 	{
-		const EconomySim::FSetup& Setup;
+		const EconomySim::FSetup Setup;
 		EconomySim::FEconomy Economy;
 		EconomySim::FEvents Events;  // this hour's
 		EconomySim::FEvents Answers; // what the seller's own answers led to
 		std::vector<int> AtDoor;
 		FDice Dice{ 11 };
-		int Sales = 0;
 
-		explicit FSeller(const EconomySim::FSetup& InSetup) : Setup(InSetup)
+		FSeller(const FWorld& World, int Size) : Setup(TownOf(World, Size))
 		{
 			Economy = EconomySim::NewEconomy(Setup, FirstMorning, 1, Events);
 			// Nine in ten already know you. Somebody still has to send the rest.
@@ -174,422 +204,441 @@ namespace SimSpeed
 			{
 				Result = EconomySim::AnswerHaggle(Economy, Setup, Id, Dice.Roll(0.5) ? EconomySim::EHaggleAnswer::MeetInMiddle : EconomySim::EHaggleAnswer::Hold, Answers);
 			}
-			Sales += Result == EconomySim::EOfferResult::Sold ? 1 : 0;
+			Did += Result == EconomySim::EOfferResult::Sold ? 1 : 0;
 		}
 	};
 
-	int PlaySelling(const FWorld& World, int Size, int Days, FMeter& Meter)
-	{
-		const EconomySim::FSetup Setup = TownOf(World, Size);
-		FSeller Seller(Setup);
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
-		{
-			Meter.Hour([&] { Seller.PlayHour(FirstMorning + Hour * MinutesPerHour); });
-		}
-		return Seller.Sales;
-	}
-
 	// ----- the rival crew: hears every sale and visit in the same town
 
-	int PlayRivals(const FWorld& World, int Size, int Days, FMeter& Meter)
+	struct FRivalCrew : FPart
 	{
-		const SimTest::FRivalDataLoad Loaded = SimTest::LoadRivalData(DataFolder(), "Stage3");
-		const RivalSim::FData& Data = Loaded.Data;
-		const EconomySim::FSetup Setup = TownOf(World, Size);
-		FSeller Seller(Setup);
-		RivalSim::FResidents Residents(Setup.Customers.size());
-		for (size_t Index = 0; Index < Residents.size(); ++Index)
-		{
-			// The street model asks about each regular by name, so everyone here has one.
-			Residents[Index] = { static_cast<int>(Index) % (Data.BlockCount + 1) - 1, true };
-		}
+		const RivalSim::FData& Data = SimTest::SaveTables().Rivals.Data;
+		FSeller& Seller;
+		RivalSim::FResidents Residents;
 		RivalSim::FRivals Rivals = RivalSim::NewRivals(Data, 3, FirstMorning);
-		RivalSim::TakeNewCustomers(Rivals, Data, true);
 		RivalSim::FEvents Happened;
-		int Heard = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
+
+		explicit FRivalCrew(FSeller& InSeller) : Seller(InSeller), Residents(Seller.Setup.Customers.size())
 		{
-			Seller.PlayHour(FirstMorning + Hour * MinutesPerHour);
-			Heard += static_cast<int>(Seller.Answers.size());
-			Meter.Hour([&]
+			for (size_t Index = 0; Index < Residents.size(); ++Index)
 			{
-				Happened.clear();
-				RivalSim::HearSales(Rivals, Data, Seller.Economy, Setup, Residents, Seller.Events, Happened);
-				RivalSim::HearSales(Rivals, Data, Seller.Economy, Setup, Residents, Seller.Answers, Happened);
-				RivalSim::AdvanceTo(Rivals, Data, RivalSim::LookAround(Seller.Economy, Setup, Residents, 1), Seller.Economy.Minute, Happened);
-				RivalSim::TellRegulars(Seller.Economy, Setup, Happened);
-				for (int Block = 0; Block < Data.BlockCount; ++Block) // the notebook's page
-				{
-					RivalSim::BlockPage(Rivals, Data, Block);
-				}
-			});
+				// The street model asks about each regular by name, so everyone here has one.
+				Residents[Index] = { static_cast<int>(Index) % (Data.BlockCount + 1) - 1, true };
+			}
+			RivalSim::TakeNewCustomers(Rivals, Data, true);
 		}
-		return Heard;
-	}
+
+		void GetReady(FMinute Now) { Seller.PlayHour(Now); }
+
+		void PlayHour(FMinute)
+		{
+			Happened.clear();
+			RivalSim::HearSales(Rivals, Data, Seller.Economy, Seller.Setup, Residents, Seller.Events, Happened);
+			RivalSim::HearSales(Rivals, Data, Seller.Economy, Seller.Setup, Residents, Seller.Answers, Happened);
+			RivalSim::AdvanceTo(Rivals, Data, RivalSim::LookAround(Seller.Economy, Seller.Setup, Residents, 1), Seller.Economy.Minute, Happened);
+			RivalSim::TellRegulars(Seller.Economy, Seller.Setup, Happened);
+			for (int Block = 0; Block < Data.BlockCount; ++Block) // the notebook's page
+			{
+				RivalSim::BlockPage(Rivals, Data, Block);
+			}
+			Did += static_cast<double>(Happened.size());
+		}
+	};
 
 	// ----- crew: shifts, paydays, thefts and people who talk
 
-	int PlayCrew(const FWorld& World, int Size, int Days, FMeter& Meter)
+	struct FCrewAtWork : FPart
 	{
-		CrewSim::FData Data = World.Crew.Data;
-		Data.Rules.MaxCrew = std::min(Size, CrewSim::MaxWorkers / 2);
-		CrewSim::FCrew Crew = CrewSim::NewCrew(Data, 5, FirstMorning);
-		Crew.PolicePressure = 0.2f;
+		CrewSim::FData Data;
+		int Size;
+		CrewSim::FCrew Crew;
 		CrewSim::FEvents Events;
 		CrewSim::FSignals Signals;
 		FDice Dice{ 13 };
-		int Shifts = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
+
+		FCrewAtWork(const FWorld& World, int InSize) : Data(World.Crew.Data), Size(InSize)
 		{
-			const FMinute Now = FirstMorning + Hour * MinutesPerHour;
-			Meter.Hour([&]
-			{
-				Events.clear();
-				Signals.clear();
-				CrewSim::AdvanceTo(Crew, Data, Now, Events, Signals);
-				if (HourAt(Now) != 20)
-				{
-					return;
-				}
-				// The boss's evening: everyone is paid, somebody is counted, and whoever left is replaced.
-				for (const CrewSim::FWorker& Worker : Crew.Workers)
-				{
-					FCents Paid = 0;
-					FCents Tax = 0;
-					if (Worker.Status == CrewSim::EStatus::Working && Worker.Due > 0)
-					{
-						CrewSim::Pay(Crew, Data, Worker.Id, Worker.Due, CrewSim::EPay::Cash, Paid, Tax);
-					}
-				}
-				CrewSim::CountStock(Crew, Data, Crew.Workers[Dice.Below(CrewSim::MaxWorkers)].Id);
-				for (int Try = 0; Try < 4 && CrewSim::CrewSize(Crew) < Size; ++Try)
-				{
-					const int Row = Dice.Below(Data.HireCount);
-					int Hired = 0;
-					CrewSim::Hire(Crew, Data, Row, 1, 40 + static_cast<std::uint32_t>(Dice.Below(8)), CrewSim::PayToStart(Data, Row), Hired);
-				}
-			});
+			Data.Rules.MaxCrew = std::min(Size, CrewSim::MaxWorkers / 2);
+			Crew = CrewSim::NewCrew(Data, 5, FirstMorning);
+			Crew.PolicePressure = 0.2f;
+		}
+
+		void PlayHour(FMinute Now)
+		{
+			Events.clear();
+			Signals.clear();
+			CrewSim::AdvanceTo(Crew, Data, Now, Events, Signals);
 			for (const CrewSim::FEvent& Event : Events)
 			{
-				Shifts += Event.Type == CrewSim::EEvent::ShiftDone ? 1 : 0;
+				Did += Event.Type == CrewSim::EEvent::ShiftDone ? 1 : 0;
+			}
+			if (HourAt(Now) == 20)
+			{
+				SpendEvening();
 			}
 		}
-		return Shifts;
-	}
+
+		// Everyone is paid, somebody is counted, and whoever left is replaced.
+		void SpendEvening()
+		{
+			for (const CrewSim::FWorker& Worker : Crew.Workers)
+			{
+				FCents Paid = 0;
+				FCents Tax = 0;
+				if (Worker.Status == CrewSim::EStatus::Working && Worker.Due > 0)
+				{
+					CrewSim::Pay(Crew, Data, Worker.Id, Worker.Due, CrewSim::EPay::Cash, Paid, Tax);
+				}
+			}
+			CrewSim::CountStock(Crew, Data, Crew.Workers[Dice.Below(CrewSim::MaxWorkers)].Id);
+			for (int Try = 0; Try < 4 && CrewSim::CrewSize(Crew) < Size; ++Try)
+			{
+				const int Row = Dice.Below(Data.HireCount);
+				int Hired = 0;
+				CrewSim::Hire(Crew, Data, Row, 1, 40 + static_cast<std::uint32_t>(Dice.Below(8)), CrewSim::PayToStart(Data, Row), Hired);
+			}
+		}
+	};
 
 	// ----- heat: every place has its own, with callers all evening
 
-	int PlayHeat(const FWorld& World, int Size, int Days, FMeter& Meter)
+	struct FHotPlaces : FPart
 	{
-		const HeatSim::FData& Data = World.Heat.Data;
+		const HeatSim::FData& Data;
 		std::vector<HeatSim::FHeat> Places;
-		for (int Place = 0; Place < Size; ++Place)
-		{
-			Places.push_back(HeatSim::NewHeat(Data, static_cast<std::uint64_t>(Place) + 1));
-		}
 		HeatSim::FHourConditions Conditions;
-		Conditions.SmellInHallway = 2.f;
-		Conditions.LightLeak = 0.2f;
-		Conditions.NoiseDb = 60.f;
-		int Visits = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
+
+		FHotPlaces(const FWorld& World, int Size) : Data(World.Heat.Data)
 		{
-			const int Callers = HourAt(FirstMorning + Hour * MinutesPerHour) >= 16 ? 2 : 0;
-			Meter.Hour([&]
+			for (int Place = 0; Place < Size; ++Place)
 			{
-				for (HeatSim::FHeat& Heat : Places)
-				{
-					HeatSim::AdvanceGameHour(Heat, Data, Conditions);
-					for (int Caller = 0; Caller < Callers; ++Caller)
-					{
-						HeatSim::RecordVisitor(Heat, Data, false);
-						HeatSim::RecordSale(Heat, Data, false);
-						++Visits;
-					}
-					HeatSim::Breakdown(Heat, Data); // the notebook's page
-				}
-			});
+				Places.push_back(HeatSim::NewHeat(Data, static_cast<std::uint64_t>(Place) + 1));
+			}
+			Conditions.SmellInHallway = 2.f;
+			Conditions.LightLeak = 0.2f;
+			Conditions.NoiseDb = 60.f;
 		}
-		return Visits;
-	}
+
+		void PlayHour(FMinute Now)
+		{
+			const int Callers = HourAt(Now) >= 16 ? 2 : 0;
+			for (HeatSim::FHeat& Heat : Places)
+			{
+				HeatSim::AdvanceGameHour(Heat, Data, Conditions);
+				for (int Caller = 0; Caller < Callers; ++Caller)
+				{
+					Did += static_cast<double>(HeatSim::RecordVisitor(Heat, Data, false));
+					Did += static_cast<double>(HeatSim::RecordSale(Heat, Data, false));
+				}
+				HeatSim::Breakdown(Heat, Data); // the notebook's page
+			}
+		}
+	};
 
 	// ----- the case file: police hear from every place, the bank and the crew
 
-	int PlayCase(const FWorld& World, int Size, int Days, FMeter& Meter)
+	struct FPoliceWork : FPart
 	{
-		using namespace CaseSim;
-		const FData& Data = World.Police.Data;
-		const FLink Person{ ELinkKind::Person, 1 };
-		const auto PlaceNumber = [](int Place) { return FLink{ ELinkKind::Place, 10 + static_cast<std::uint32_t>(Place) }; };
-		FCase Case = NewCase(Data, 7, Person, PlaceNumber(0), FirstMorning);
 		struct FPlaceHeat
 		{
 			float Added[HeatSim::EventCount] = {};
 			float Seen[HeatSim::EventCount] = {};
 		};
-		std::vector<FPlaceHeat> Places(static_cast<size_t>(Size));
+
+		const CaseSim::FData& Data;
+		std::vector<FPlaceHeat> Places;
+		CaseSim::FCase Case;
 		FDice Dice{ 17 };
-		int Reports = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
+		int Hour = 0;
+		LaunderingSim::FSignal Money;
+		CrewSim::FSignal Crew;
+		int Watched = 0;
+
+		FPoliceWork(const FWorld& World, int Size)
+			: Data(World.Police.Data), Places(static_cast<size_t>(Size)), Case(CaseSim::NewCase(Data, 7, { CaseSim::ELinkKind::Person, 1 }, Address(0), FirstMorning)) {}
+
+		static CaseSim::FLink Address(int Place) { return { CaseSim::ELinkKind::Place, 10 + static_cast<std::uint32_t>(Place) }; }
+
+		void GetReady(FMinute)
 		{
+			++Hour;
+			const int Size = static_cast<int>(Places.size());
 			for (FPlaceHeat& Place : Places)
 			{
 				Place.Added[Dice.Below(HeatSim::EventCount)] += 0.3f;
 			}
-			LaunderingSim::FSignal Money;
 			Money.Signal = static_cast<LaunderingSim::ESignal>(Dice.Below(LaunderingSim::SignalCount));
 			Money.Minute = Case.Minute;
 			Money.AmountCents = Usd(500.0 + 100.0 * Dice.Below(100));
-			CrewSim::FSignal Crew;
 			Crew.Signal = static_cast<CrewSim::ESignal>(Dice.Below(CrewSim::SignalCount));
 			Crew.Minute = Case.Minute;
 			Crew.Size = 0.3f;
 			Crew.Worker = 1 + Dice.Below(12);
 			Crew.Post = 10 + static_cast<std::uint32_t>(Dice.Below(Size));
 			Crew.Met = 1;
-			const bool bNews = Hour % 4 == 0;
-			const int Watched = Dice.Below(Size);
-			Meter.Hour([&]
-			{
-				for (int Place = 0; Place < Size; ++Place)
-				{
-					// The case remembers what it has seen of one address: hand it each address's own.
-					FPlaceHeat& Here = Places[static_cast<size_t>(Place)];
-					std::copy(std::begin(Here.Seen), std::end(Here.Seen), std::begin(Case.HeatSeen));
-					SyncHeat(Case, Data, Here.Added, PlaceNumber(Place));
-					std::copy(std::begin(Case.HeatSeen), std::end(Case.HeatSeen), std::begin(Here.Seen));
-				}
-				if (bNews)
-				{
-					Reports += RecordMoneySignals(Case, Data, &Money, 1) > 0 ? 1 : 0;
-					Reports += RecordCrewSignals(Case, Data, &Crew, 1, 0) > 0 ? 1 : 0;
-					Reports += RecordUndercoverBuy(Case, Data, 3.5f, Usd(40.0), PlaceNumber(Watched)) > 0 ? 1 : 0;
-				}
-				const FHourReport Report = AdvanceGameHour(Case, Data);
-				if (Report.bServeWarrant)
-				{
-					if (Report.ServeType == EWarrant::Search)
-					{
-						FSearch Search;
-						Search.Place = Report.ServePlace;
-						Search.ProductGrams = 200.f;
-						Search.CashCents = Usd(4000.0);
-						Search.bPackagingFound = true;
-						ResolveSearch(Case, Data, Search);
-					}
-					else
-					{
-						Arrest(Case, Data);
-					}
-				}
-				Breakdown(Case, Data); // the "what gave you away" screen
-			});
+			Watched = Dice.Below(Size);
 		}
-		return Reports;
-	}
+
+		void PlayHour(FMinute)
+		{
+			using namespace CaseSim;
+			for (size_t Place = 0; Place < Places.size(); ++Place)
+			{
+				// The case remembers what it has seen of one address: hand it each address's own.
+				FPlaceHeat& Here = Places[Place];
+				std::copy(std::begin(Here.Seen), std::end(Here.Seen), std::begin(Case.HeatSeen));
+				SyncHeat(Case, Data, Here.Added, Address(static_cast<int>(Place)));
+				std::copy(std::begin(Case.HeatSeen), std::end(Case.HeatSeen), std::begin(Here.Seen));
+			}
+			// News of the bank and the crew, and a buy by an undercover officer: every four hours
+			// for all the places in town, every three days for one.
+			if (Hour % std::max(1, 76 / static_cast<int>(Places.size())) == 0)
+			{
+				Did += RecordMoneySignals(Case, Data, &Money, 1) > 0 ? 1 : 0;
+				Did += RecordCrewSignals(Case, Data, &Crew, 1, 0) > 0 ? 1 : 0;
+				Did += RecordUndercoverBuy(Case, Data, 3.5f, Usd(40.0), Address(Watched)) > 0 ? 1 : 0;
+			}
+			if (Hour % (7 * HoursPerDay) == 0)
+			{
+				SearchPlace(Address(Watched), EBasis::Consent); // somebody lets them in, once a week
+			}
+			const FHourReport Report = AdvanceGameHour(Case, Data);
+			if (Report.bServeWarrant && Report.ServeType == EWarrant::Search)
+			{
+				SearchPlace(Report.ServePlace, EBasis::Warrant);
+			}
+			else if (Report.bServeWarrant)
+			{
+				Arrest(Case, Data);
+			}
+			Breakdown(Case, Data); // the "what gave you away" screen
+		}
+
+		void SearchPlace(CaseSim::FLink Place, CaseSim::EBasis Basis)
+		{
+			CaseSim::FSearch Search;
+			Search.Basis = Basis;
+			Search.Place = Place;
+			Search.ProductGrams = 200.f;
+			Search.CashCents = Usd(4000.0);
+			Search.bPackagingFound = true;
+			CaseSim::ResolveSearch(Case, Data, Search);
+		}
+	};
 
 	// ----- fronts: customers at every till, cash through the books, deposits
 
-	int PlayFronts(const FWorld& World, int Size, int Days, FMeter& Meter)
+	struct FShops : FPart
 	{
-		using namespace LaunderingSim;
-		const FSetup& Setup = World.Money.Setup;
-		FMoney Money = NewMoney(Setup, FirstMorning);
-		Money.Bank = Usd(100000.0 * Size);
-		for (int Front = 0; Front < Size; ++Front)
+		const LaunderingSim::FSetup& Setup;
+		int Size;
+		LaunderingSim::FMoney Money;
+		LaunderingSim::FSignals Signals;
+		LaunderingSim::FEvents Events;
+
+		FShops(const FWorld& World, int InSize) : Setup(World.Money.Setup), Size(InSize), Money(LaunderingSim::NewMoney(Setup, FirstMorning))
 		{
-			int Bought = -1;
-			BuyFront(Money, Setup, 0, Bought);
-		}
-		FSignals Signals;
-		FEvents Events;
-		int Books = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
-		{
-			const FMinute Now = FirstMorning + Hour * MinutesPerHour;
-			const int Clock = HourAt(Now);
-			Meter.Hour([&]
+			Money.Bank = Usd(100000.0 * Size);
+			for (int Front = 0; Front < Size; ++Front)
 			{
-				Signals.clear();
-				Events.clear();
-				AdvanceTo(Money, Setup, Now, Signals, Events);
-				for (int Front = 0; Front < Size; ++Front)
-				{
-					// About 300 visits a week (docs/fronts.md): three an hour while it's open.
-					for (int Visit = 0; Visit < 3 && Clock >= 8 && Clock < 22; ++Visit)
-					{
-						RecordRealSales(Money, Setup, Front, Usd(8.0));
-					}
-					if (Clock == 21)
-					{
-						BuySupplies(Money, Setup, Front, Usd(20.0));
-						PutCashThroughTill(Money, Setup, Front, Usd(80.0));
-						DepositCash(Money, Setup, Usd(60.0), Signals);
-					}
-					FrontLimit(Money, Setup, Front); // the ledger screen
-				}
-				if (Clock == 12)
-				{
-					PayCash(Money, Setup, { Usd(200.0), 1, true, true }, Signals);
-				}
-				CoverMeter(Money, Setup);
-			});
-			for (const FEvent& Event : Events)
-			{
-				Books += Event.Type == EEventType::BooksClosed ? 1 : 0;
+				int Bought = -1;
+				LaunderingSim::BuyFront(Money, Setup, 0, Bought);
 			}
 		}
-		return Books;
-	}
+
+		void PlayHour(FMinute Now)
+		{
+			using namespace LaunderingSim;
+			const int Clock = HourAt(Now);
+			Signals.clear();
+			Events.clear();
+			AdvanceTo(Money, Setup, Now, Signals, Events);
+			for (const FEvent& Event : Events)
+			{
+				Did += Event.Type == EEventType::BooksClosed ? 1 : 0;
+			}
+			for (int Front = 0; Front < Size; ++Front)
+			{
+				// About 300 visits a week (docs/fronts.md): three an hour while it's open.
+				for (int Visit = 0; Visit < 3 && Clock >= 8 && Clock < 22; ++Visit)
+				{
+					RecordRealSales(Money, Setup, Front, Usd(8.0));
+				}
+				if (Clock == 21)
+				{
+					BuySupplies(Money, Setup, Front, Usd(20.0));
+					PutCashThroughTill(Money, Setup, Front, Usd(80.0));
+					DepositCash(Money, Setup, Usd(60.0), Signals);
+				}
+				FrontLimit(Money, Setup, Front); // the ledger screen
+			}
+			if (Clock == 12)
+			{
+				PayCash(Money, Setup, { Usd(200.0), 1, true, true }, Signals);
+			}
+			CoverMeter(Money, Setup);
+		}
+	};
 
 	// ----- places: every one in the table rented or bought, with its bills
 
-	int PlayPlaces(const FWorld&, int Size, int Days, FMeter& Meter)
+	struct FAddresses : FPart
 	{
-		using namespace PropertySim;
-		FData Data = SimTest::SaveTables().Property.Data;
-		for (FPlaceRow& Row : Data.Places)
+		PropertySim::FData Data = SimTest::SaveTables().Property.Data;
+		PropertySim::FProperty Property;
+		PropertySim::FEvents Events;
+
+		explicit FAddresses(int Size)
 		{
-			// The later releases' places and the shops as well, which can't be had here yet.
-			if (!Row.bActive || (!Row.Rent.bActive && !Row.Buy.bActive && !Row.BuyCash.bActive))
+			using namespace PropertySim;
+			for (FPlaceRow& Row : Data.Places)
 			{
-				Row.bActive = true;
-				Row.Rent.bActive = true;
-				Row.RentPerWeek = std::max(Row.RentPerWeek, Usd(200.0));
-			}
-		}
-		FStanding Standing;
-		Standing.Customers = 1000;
-		Standing.Contacts = static_cast<std::uint8_t>(Bit(EContact::Realtor) | Bit(EContact::Electrician) | Bit(EContact::OldCook));
-		Standing.Engineering = 100;
-		FProperty Property = NewProperty(Data, FirstMorning);
-		for (int Row = 0; Row < std::min(Size, static_cast<int>(Data.Places.size())); ++Row)
-		{
-			FQuote Price;
-			for (const EDeal Deal : { EDeal::Buy, EDeal::BuyCash, EDeal::Rent })
-			{
-				if (Take(Property, Data, Standing, Row, Deal, Price) == EResult::Done)
+				// The later releases' places and the shops as well, which can't be had here yet.
+				if (!Row.bActive || (!Row.Rent.bActive && !Row.Buy.bActive && !Row.BuyCash.bActive))
 				{
-					break;
+					Row.bActive = true;
+					Row.Rent.bActive = true;
+					Row.RentPerWeek = std::max(Row.RentPerWeek, Usd(200.0));
 				}
 			}
-			for (int Room = 0; Room < RoomCount; ++Room)
+			FStanding Standing;
+			Standing.Customers = 1000;
+			Standing.Contacts = static_cast<std::uint8_t>(Bit(EContact::Realtor) | Bit(EContact::Electrician) | Bit(EContact::OldCook));
+			Standing.Engineering = 100;
+			Property = NewProperty(Data, FirstMorning);
+			for (int Row = 0; Row < std::min(Size, static_cast<int>(Data.Places.size())); ++Row)
 			{
-				Fit(Property, Data, Standing, Row, static_cast<ERoom>(Room), true, Price);
-			}
-		}
-		FEvents Events;
-		int Bills = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
-		{
-			const FMinute Now = FirstMorning + Hour * MinutesPerHour;
-			Meter.Hour([&]
-			{
-				Events.clear();
-				AdvanceTo(Property, Data, Now, Events);
-				RecordPay(Property, Data, Usd(100.0));
-				for (const FPlace& Place : Property.Places) // the notebook's page of places
+				FQuote Price;
+				for (const EDeal Deal : { EDeal::Buy, EDeal::BuyCash, EDeal::Rent })
 				{
-					Gives(Property, Data, Place.Row);
-					BillPerWeek(Property, Data, Place.Row);
-					DaysLate(Property, Data, Place.Row);
-				}
-				if (HourAt(Now) == 20)
-				{
-					for (const FPlace& Place : Property.Places)
+					if (Take(Property, Data, Standing, Row, Deal, Price) == EResult::Done)
 					{
-						FCents Taken = 0;
-						Pay(Property, Data, Place.Row, Usd(1000000.0), Taken);
-						Bills += Taken > 0 ? 1 : 0;
+						break;
 					}
 				}
-			});
+				for (int Room = 0; Room < RoomCount; ++Room)
+				{
+					Fit(Property, Data, Standing, Row, static_cast<ERoom>(Room), true, Price);
+				}
+			}
 		}
-		return Bills;
-	}
+
+		void PlayHour(FMinute Now)
+		{
+			using namespace PropertySim;
+			Events.clear();
+			AdvanceTo(Property, Data, Now, Events);
+			RecordPay(Property, Data, Usd(100.0));
+			for (const FPlace& Place : Property.Places) // the notebook's page of places
+			{
+				Gives(Property, Data, Place.Row);
+				BillPerWeek(Property, Data, Place.Row);
+				DaysLate(Property, Data, Place.Row);
+			}
+			if (HourAt(Now) == 20)
+			{
+				for (const FPlace& Place : Property.Places)
+				{
+					FCents Taken = 0;
+					Pay(Property, Data, Place.Row, Usd(1000000.0), Taken);
+					Did += Taken > 0 ? 1 : 0;
+				}
+			}
+		}
+	};
 
 	// ----- the road: four players share the orders of a full evening
 
-	int PlayRoad(const FWorld& World, int Size, int Days, FMeter& Meter)
+	struct FDrivers : FPart
 	{
-		using namespace RoadSim;
-		const FData& Data = World.Road.Data;
-		FRoad Road = NewRoad(Data, 19, FirstMorning);
+		const RoadSim::FData& Data;
+		int Orders;
+		int Answers[3];
+		RoadSim::FRoad Road = RoadSim::NewRoad(Data, 19, FirstMorning);
 		std::vector<int> Cars;
-		for (int Index = 0; Index < MaxVehicles; ++Index)
-		{
-			int Bought = 0;
-			AddVehicle(Road, Data, Index % MaxPlayers, Index % static_cast<int>(World.Road.VehicleNames.size()), Bought);
-			Cars.push_back(Bought);
-		}
-		const int Orders = std::min(Size, MaxDeliveries);
-		const int Answers[] = { World.Road.AnswerRow("Why_NameIt"), World.Road.AnswerRow("Where_Home"), World.Road.AnswerRow("Look_No") };
-		FEvents Events;
+		RoadSim::FEvents Events;
 		FDice Dice{ 23 };
 		int NextOrder = 1;
-		int Handed = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
+
+		FDrivers(const FWorld& World, int Size)
+			: Data(World.Road.Data), Orders(std::min(Size, RoadSim::MaxDeliveries)),
+			  Answers{ World.Road.AnswerRow("Why_NameIt"), World.Road.AnswerRow("Where_Home"), World.Road.AnswerRow("Look_No") }
 		{
-			const FMinute Now = FirstMorning + Hour * MinutesPerHour;
-			const int Clock = HourAt(Now);
-			Meter.Hour([&]
+			for (int Index = 0; Index < RoadSim::MaxVehicles; ++Index)
 			{
-				Events.clear();
-				AdvanceTo(Road, Data, std::max(Now, Road.Minute), Events);
-				if (Clock != 18)
-				{
-					return;
-				}
-				const int First = NextOrder;
-				for (int Index = 0; Index < Orders; ++Index)
-				{
-					AddDelivery(Road, Data, NextOrder++, Index, static_cast<std::uint32_t>(Index), Road.Minute, 6.f);
-				}
-				for (int Player = 0; Player < MaxPlayers; ++Player)
-				{
-					LeaveHome(Road, Data, Player);
-				}
-				for (int Order = First; Order < NextOrder; ++Order)
-				{
-					const int Player = Order % MaxPlayers;
-					const int Car = Cars[static_cast<size_t>(Order % MaxVehicles)];
-					Drive(Road, Data, Player, Car, 400.f, Events);
-					AdvanceTo(Road, Data, Road.Minute + 2, Events);
-					FSeen Seen;
-					Seen.Vehicle = Car;
-					Seen.bSpeeding = Dice.Roll(0.2);
-					if (MeetPatrol(Road, Data, Player, Seen))
-					{
-						FLoad Load;
-						Load.At[static_cast<int>(EPlace::Trunk)].ProofGrams = 7.f;
-						FStopEnd End;
-						OfficerArrives(Road, Data, Player, Load, false, End);
-						for (int Question = 0; !End.bOver && Question < QuestionCount; ++Question)
-						{
-							const FStop& Stop = Road.Travelers[Player].Stop;
-							Answer(Road, Data, Player, Answers[static_cast<int>(Stop.Step) - static_cast<int>(EStep::Why)], Stop.Reason, 3, Load, End);
-						}
-					}
-					const EArrival Arrival = HandOver(Road, Data, Player, Order);
-					Handed += Arrival == EArrival::OnTime || Arrival == EArrival::Late ? 1 : 0;
-				}
-				for (int Player = 0; Player < MaxPlayers; ++Player)
-				{
-					ComeHome(Road, Data, Player, false);
-				}
-				for (const int Car : Cars)
-				{
-					for (const EReason What : { EReason::ExpiredTag, EReason::BrokenTailLight, EReason::BrokenHeadlight })
-					{
-						FCents Cost = 0;
-						int Took = 0;
-						Fix(Road, Data, Dice.Below(MaxPlayers), Car, What, Cost, Took);
-					}
-				}
-			});
+				int Bought = 0;
+				RoadSim::AddVehicle(Road, Data, Index % RoadSim::MaxPlayers, Index % static_cast<int>(World.Road.VehicleNames.size()), Bought);
+				Cars.push_back(Bought);
+			}
 		}
-		return Handed;
-	}
+
+		void PlayHour(FMinute Now)
+		{
+			Events.clear();
+			RoadSim::AdvanceTo(Road, Data, std::max(Now, Road.Minute), Events);
+			if (HourAt(Now) == 18)
+			{
+				DriveOut();
+			}
+		}
+
+		void DriveOut()
+		{
+			using namespace RoadSim;
+			const int First = NextOrder;
+			for (int Index = 0; Index < Orders; ++Index)
+			{
+				AddDelivery(Road, Data, NextOrder++, Index, static_cast<std::uint32_t>(Index), Road.Minute, 6.f);
+			}
+			for (int Player = 0; Player < MaxPlayers; ++Player)
+			{
+				LeaveHome(Road, Data, Player);
+			}
+			for (int Order = First; Order < NextOrder; ++Order)
+			{
+				const int Player = Order % MaxPlayers;
+				const int Car = Cars[static_cast<size_t>(Order % MaxVehicles)];
+				Drive(Road, Data, Player, Car, 400.f, Events);
+				AdvanceTo(Road, Data, Road.Minute + 2, Events);
+				FSeen Seen;
+				Seen.Vehicle = Car;
+				Seen.bSpeeding = Dice.Roll(0.2);
+				if (MeetPatrol(Road, Data, Player, Seen))
+				{
+					Talk(Player);
+				}
+				const EArrival Arrival = HandOver(Road, Data, Player, Order);
+				Did += Arrival == EArrival::OnTime || Arrival == EArrival::Late ? 1 : 0;
+			}
+			for (int Player = 0; Player < MaxPlayers; ++Player)
+			{
+				ComeHome(Road, Data, Player, false);
+			}
+			for (const int Car : Cars)
+			{
+				for (const EReason What : { EReason::ExpiredTag, EReason::BrokenTailLight, EReason::BrokenHeadlight })
+				{
+					FCents Cost = 0;
+					int Took = 0;
+					Fix(Road, Data, Dice.Below(MaxPlayers), Car, What, Cost, Took);
+				}
+			}
+		}
+
+		void Talk(int Player)
+		{
+			using namespace RoadSim;
+			FLoad Load;
+			Load.At[static_cast<int>(EPlace::Trunk)].ProofGrams = 7.f;
+			FStopEnd End;
+			OfficerArrives(Road, Data, Player, Load, false, End);
+			for (int Question = 0; !End.bOver && Question < QuestionCount; ++Question)
+			{
+				const FStop& Stop = Road.Travelers[Player].Stop;
+				Answer(Road, Data, Player, Answers[static_cast<int>(Stop.Step) - static_cast<int>(EStep::Why)], Stop.Reason, 3, Load, End);
+			}
+		}
+	};
 
 	// ----- plants: a warehouse with every pot in one room
 
@@ -603,7 +652,7 @@ namespace SimSpeed
 		bool bBatch = false;
 	};
 
-	struct FGarden
+	struct FGarden : FPart
 	{
 		std::string Data = DataFolder();
 		const PlantSim::FRules& Rules;
@@ -616,7 +665,6 @@ namespace SimSpeed
 		std::vector<PlantSim::FRoomPot> InRoom;
 		PlantSim::FLamp Lamp;
 		std::uint64_t NextSeed = 1;
-		int Harvests = 0;
 
 		FGarden(const FWorld& World, int Size)
 			: Rules(*World.PlantRules), Breeding(SimTest::LoadGeneticsData(Data, World.Plants)), Pots(static_cast<size_t>(Size)), Lamp(World.BigLamp)
@@ -638,10 +686,10 @@ namespace SimSpeed
 			++NextSeed;
 		}
 
-		void PlayHour(int Clock)
+		void PlayHour(FMinute Now)
 		{
 			PlantSim::FRoomGear Gear;
-			Gear.bLampOn = Clock < 12;
+			Gear.bLampOn = HourAt(Now) < 12;
 			Gear.LampWatts = 200.f * static_cast<float>(Pots.size());
 			Gear.CoolingWatts = Gear.LampWatts;
 			Gear.Airflow = 1.f;
@@ -676,7 +724,7 @@ namespace SimSpeed
 				if (Pot.Plant.FlowerProgress >= 1.f || Pot.Plant.Health <= 0.f)
 				{
 					Pot.bBatch = PlantSim::HarvestFromRoom(Pot.Plant, Pot.Troubles, Pot.Strain, Rules, RoomRules, Problems, 0.8f, Pot.Batch) || Pot.bBatch;
-					Harvests += Pot.Plant.Health > 0.f ? 1 : 0;
+					Did += Pot.Plant.Health > 0.f ? 1 : 0;
 					Sow(Pot);
 				}
 			}
@@ -693,66 +741,58 @@ namespace SimSpeed
 		}
 	};
 
-	int PlayPlants(const FWorld& World, int Size, int Days, FMeter& Meter)
-	{
-		FGarden Garden(World, Size);
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
-		{
-			Meter.Hour([&] { Garden.PlayHour(HourAt(FirstMorning + Hour * MinutesPerHour)); });
-		}
-		return Garden.Harvests;
-	}
-
 	// ----- the hallway: everyone who is around, minute by minute, on a busy evening
 
-	int PlayHallway(const FWorld& World, int Size, int Days, FMeter& Meter)
+	struct FCallersAtDoor : FPart
 	{
-		using namespace HallwaySim;
 		const SimTest::FHallwayData Loaded = SimTest::LoadHallwayData(DataFolder(), "FullDemo");
-		const FSetup& Setup = Loaded.Setup;
-		const EconomySim::FSetup Town = TownOf(World, Size);
-		FSeller Seller(Town);
+		const HallwaySim::FSetup& Setup = Loaded.Setup;
+		FSeller Seller;
+		std::vector<HallwaySim::FCaller> Waiting;
 		const std::vector<int> Done;
-		int Callers = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
+
+		FCallersAtDoor(const FWorld& World, int Size) : Seller(World, Size) {}
+
+		void GetReady(FMinute Now)
 		{
-			const FMinute Now = FirstMorning + Hour * MinutesPerHour;
-			// Everyone who wants the door this hour, before the seller answers it.
-			const std::vector<FCaller> Waiting = CallersFromOrders(Setup, Seller.Economy, Town, MinutesPerHour);
-			Callers += static_cast<int>(Waiting.size());
-			Meter.Hour([&]
+			if (Now > FirstMorning + MinutesPerHour)
 			{
-				CallersFromOrders(Setup, Seller.Economy, Town, MinutesPerHour);
-				if (HourAt(Now) == 0)
-				{
-					PlanDay(Setup, DayOf(Now), 2, 29);
-					PlanVisits(Setup, ECause::StoryDay, Now, EMood::Friendly, 29);
-				}
-				for (int Minute = 0; Minute < MinutesPerHour; ++Minute)
-				{
-					const FMinute At = Now - MinutesPerHour + Minute;
-					AtTheDoor(Waiting, At);
-					for (size_t Caller = 0; Caller < Waiting.size(); ++Caller)
-					{
-						WaitsWhere(Setup, Waiting, static_cast<int>(Caller), At);
-					}
-					for (int Person = 0; Person < static_cast<int>(Setup.People.size()); ++Person)
-					{
-						FScene Scene;
-						Scene.WaitedMinutes = static_cast<float>(Minute);
-						Scene.Smell = 3.f;
-						React(Setup, Person, WhereIs(Setup, Person, At, 2, 29), Scene, Done);
-					}
-				}
-				for (const FCaller& Caller : Waiting)
-				{
-					PlanKnocks(Setup, Caller.Person, Caller.VisitMinute, Caller.VisitMinute + 30, 900.0);
-				}
-			});
-			Seller.PlayHour(Now);
+				Seller.PlayHour(Now - MinutesPerHour); // who answers the door after the callers have waited
+			}
 		}
-		return Callers;
-	}
+
+		void PlayHour(FMinute Now)
+		{
+			using namespace HallwaySim;
+			Waiting = CallersFromOrders(Setup, Seller.Economy, Seller.Setup, MinutesPerHour);
+			Did += static_cast<double>(Waiting.size());
+			if (HourAt(Now) == 0)
+			{
+				PlanDay(Setup, DayOf(Now), 2, 29);
+				PlanVisits(Setup, ECause::StoryDay, Now, EMood::Friendly, 29);
+			}
+			for (int Minute = 0; Minute < MinutesPerHour; ++Minute)
+			{
+				const FMinute At = Now - MinutesPerHour + Minute;
+				AtTheDoor(Waiting, At);
+				for (size_t Caller = 0; Caller < Waiting.size(); ++Caller)
+				{
+					WaitsWhere(Setup, Waiting, static_cast<int>(Caller), At);
+				}
+				for (int Person = 0; Person < static_cast<int>(Setup.People.size()); ++Person)
+				{
+					FScene Scene;
+					Scene.WaitedMinutes = static_cast<float>(Minute);
+					Scene.Smell = 3.f;
+					React(Setup, Person, WhereIs(Setup, Person, At, 2, 29), Scene, Done);
+				}
+			}
+			for (const FCaller& Caller : Waiting)
+			{
+				PlanKnocks(Setup, Caller.Person, Caller.VisitMinute, Caller.VisitMinute + 30, 900.0);
+			}
+		}
+	};
 
 	// ----- the save: everything above, written every hour, tidied every night
 
@@ -797,132 +837,203 @@ namespace SimSpeed
 		std::map<std::string, SaveSim::FBytes> Files;
 	};
 
-	// A run with a town of customers, a warehouse of plants, a crew, a bank and a case file.
+	// The whole game at the size the parts above have. Everything it saves is in here: what has
+	// a part above as that part left it, and the rest as the examples the save's own tests use
+	// (EverySection in SaveExamples.h), so a new kind of section is written and read here as well.
 	struct FRun
 	{
-		EconomySim::FSetup Town;
+		static constexpr int WeeksBefore = 2;
+
+		const SimTest::FSaveTables& Tables = SimTest::SaveTables();
+		const std::set<std::uint16_t> Played = { SaveSim::Section::Clock, SaveSim::Section::Plant, SaveSim::Section::Heat, SaveSim::Section::Bank,
+			SaveSim::Section::Case, SaveSim::Section::Crew, SaveSim::Section::Road, SaveSim::Section::Rivals, SaveSim::Section::Property };
 		FSeller Seller;
 		FGarden Garden;
-		const SimTest::FSaveTables& Tables = SimTest::SaveTables();
-		SaveSim::FHeatSave Heat = SimTest::SaveSample::Heat();
-		CrewSim::FCrew Crew = SimTest::SaveSample::Crew();
-		CaseSim::FCase Case = SimTest::SaveSample::Case();
-		LaunderingSim::FMoney Bank = SimTest::SaveSample::Bank();
+		FRivalCrew Rivals{ Seller };
+		FCrewAtWork Crew;
+		FHotPlaces Hot;
+		FPoliceWork Police;
+		FShops Shops;
+		FAddresses Addresses;
+		FDrivers Drivers;
+		SaveSim::FRoadNames RoadNames;
+		SaveSim::FRivalNames RivalNames;
 		SaveSim::FPlantSave Pot;
-		std::vector<std::string> Keys;
 		FMemoryFiles Files;
 		SaveSim::FSaveStore Store{ Files, "Run" };
+		FMinute Clock = FirstMorning;
 
 		// A save grows with its plants and its customers alike: three customers for every pot.
-		FRun(const FWorld& World, int Size) : Town(TownOf(World, 3 * Size)), Seller(Town), Garden(World, Size)
+		FRun(const FWorld& World, int Size)
+			: Seller(World, 3 * Size), Garden(World, Size), Crew(World, 12), Hot(World, 19), Police(World, 19), Shops(World, 8), Addresses(19), Drivers(World, 48)
 		{
-			Heat.Heat.MarkCount = 240; // ten busy days
-			for (int Mark = 0; Mark < Heat.Heat.MarkCount; ++Mark)
+			RoadNames.Vehicles = World.Road.VehicleNames;
+			RivalNames.Blocks = Tables.Rivals.BlockNames;
+			for (const EconomySim::FCustomer& Customer : Seller.Setup.Customers)
 			{
-				Heat.Heat.Marks[Mark] = { HeatSim::EHeatEvent::SmellLeak, 1.f, Heat.Heat.Minute - (240 - Mark) * MinutesPerHour };
+				RoadNames.Customers.push_back(Customer.Name);
 			}
+			RivalNames.Customers = RoadNames.Customers;
 			Pot.bHasPlant = true;
 			Pot.StrainRow = "ShortNotice";
 			Pot.RulesRow = "Standard";
-			for (int Index = 0; Index < Size; ++Index)
-			{
-				Keys.push_back("Pot_" + std::to_string(Index));
-			}
 			Store.Load(&SaveSim::CheckVersions);
+			while (Clock < FirstMorning + WeeksBefore * 7 * HoursPerDay * MinutesPerHour)
+			{
+				PlayHour(Clock + MinutesPerHour);
+			}
 		}
 
 		void PlayHour(FMinute Now)
 		{
-			Seller.PlayHour(Now);
-			Garden.PlayHour(HourAt(Now));
-			Heat.Heat.Minute = Now;
+			const auto Hour = [Now](auto& Part)
+			{
+				Part.GetReady(Now);
+				Part.PlayHour(Now);
+			};
+			Hour(Rivals); // and the seller, whose customers they are after
+			Hour(Garden);
+			Hour(Crew);
+			Hour(Hot);
+			Hour(Police);
+			Hour(Shops);
+			Hour(Addresses);
+			Hour(Drivers);
+			Clock = Now;
 		}
 
-		// Returns how many sections it wrote.
-		int Write()
+		void Write()
 		{
 			using namespace SaveSim;
-			Store.Put(Section::Clock, "", WriteClock({ Heat.Heat.Minute }));
-			for (size_t Index = 0; Index < Keys.size(); ++Index)
+			Store.Put(Section::Clock, "", WriteClock({ Clock }));
+			for (size_t Index = 0; Index < Garden.Pots.size(); ++Index)
 			{
 				Pot.Plant = Garden.Pots[Index].Plant;
 				Pot.Troubles = Garden.Pots[Index].Troubles;
 				Pot.Genes = Garden.Pots[Index].Genes;
-				Store.Put(Section::Plant, Keys[Index], WritePlant(Pot));
+				Store.Put(Section::Plant, Key(Index), WritePlant(Pot));
 			}
-			Store.Apply(EconomyChanges(WriteEconomy(Seller.Economy, Town)));
-			Store.Put(Section::Heat, "Home", WriteHeat(Heat, Tables.Heat.LevelNames));
-			Store.Put(Section::Crew, "", WriteCrew(Crew, Tables.Crew.HireNames));
-			Store.Put(Section::Case, "", WriteCase(Case));
-			Store.Put(Section::Bank, "", WriteBank(Bank, Tables.Money.Setup));
-			return static_cast<int>(Keys.size()) + 6;
-		}
-
-		// The game opened again: the files, and then every plant and customer in them. Returns how
-		// many of those came back.
-		int Read()
-		{
-			using namespace SaveSim;
-			FSaveStore Opened(Files, "Run");
-			Opened.Load(&CheckVersions);
-			std::string Problem;
-			int Back = 0;
-			for (const std::string& Key : Keys)
+			for (size_t Index = 0; Index < Hot.Places.size(); ++Index)
 			{
-				FPlantSave Loaded;
-				const FSection* const Saved = Opened.Find(Section::Plant, Key);
-				Back += Saved != nullptr && ReadPlant(*Saved, Loaded, Problem) ? 1 : 0;
+				Store.Put(Section::Heat, Key(Index), WriteHeat({ "Demo", Hot.Places[Index] }, Tables.Heat.LevelNames));
 			}
-			EconomySim::FEvents Ignored;
-			EconomySim::FEconomy Loaded = EconomySim::NewEconomy(Town, FirstMorning, 1, Ignored);
-			std::vector<std::string> Notes;
-			const bool bRead = ReadEconomy(Opened.Find(Section::Money, ""), Opened.Find(Section::Orders, ""), Opened.Find(Section::Bills, ""),
-				Opened.Find(Section::Regulars, ""), Town, Loaded, Notes, Problem);
-			return Back + (bRead ? static_cast<int>(Loaded.Regulars.size()) : 0);
-		}
-	};
-
-	int PlaySave(const FWorld& World, int Size, int Days, FMeter& Meter)
-	{
-		FRun Run(World, Size);
-		int Written = 0;
-		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
-		{
-			const FMinute Now = FirstMorning + Hour * MinutesPerHour;
-			Run.PlayHour(Now);
-			Meter.Hour([&]
+			Store.Apply(EconomyChanges(WriteEconomy(Seller.Economy, Seller.Setup)));
+			Store.Put(Section::Crew, "", WriteCrew(Crew.Crew, Tables.Crew.HireNames));
+			Store.Put(Section::Case, "", WriteCase(Police.Case));
+			Store.Put(Section::Bank, "", WriteBank(Shops.Money, Shops.Setup));
+			Store.Put(Section::Road, "", WriteRoad(Drivers.Road, RoadNames));
+			Store.Put(Section::Rivals, "", WriteRivals(Rivals.Rivals, RivalNames));
+			Store.Put(Section::Property, "", WriteProperty(Addresses.Property, Tables.Property.PlaceNames));
+			SimTest::EverySection([this](const std::string& Name, std::uint16_t Kind, const auto& Example, auto&& WriteOne, auto&&)
 			{
-				Written += Run.Write();
-				if (HourAt(Now) == 7) // the player has slept
+				if (Played.count(Kind) == 0)
 				{
-					Run.Store.Compact();
+					Store.Put(Kind, Name, WriteOne(Example));
 				}
 			});
 		}
-		return Written;
-	}
 
-	// ----- loading: the game closed after a day and opened again, once for every day
+		// The game opened again: the files, and then everything in them. Returns how many
+		// sections and customers came back, or 0 if one is missing or the save isn't this hour's.
+		// It gets a copy of the files: once a save is open a second time, the first can't write it.
+		int Read(FMemoryFiles Copy)
+		{
+			using namespace SaveSim;
+			FSaveStore Opened(Copy, "Run");
+			Opened.Load(&CheckVersions);
+			std::string Problem;
+			int Back = 0;
+			bool bAll = true;
+			const auto Take = [&Opened, &Problem, &Back, &bAll](std::uint16_t Kind, const std::string& Name, auto Loaded, auto&& ReadOne)
+			{
+				const FSection* const Saved = Opened.Find(Kind, Name);
+				bAll = Saved != nullptr && ReadOne(*Saved, Loaded, Problem) && bAll;
+				++Back;
+				return Loaded;
+			};
+			if (Take(Section::Clock, "", FClockSave{}, &ReadClock).GameMinutes != Clock)
+			{
+				return 0;
+			}
+			for (size_t Index = 0; Index < Garden.Pots.size(); ++Index)
+			{
+				Take(Section::Plant, Key(Index), FPlantSave{}, &ReadPlant);
+			}
+			const auto With = [](auto Function, const auto& Names)
+			{
+				return [Function, &Names](const FSection& Saved, auto& Out, std::string& Why) { return Function(Saved, Names, Out, Why); };
+			};
+			for (size_t Index = 0; Index < Hot.Places.size(); ++Index)
+			{
+				Take(Section::Heat, Key(Index), FHeatSave{}, With(&ReadHeat, Tables.Heat.LevelNames));
+			}
+			Take(Section::Crew, "", CrewSim::FCrew{}, With(&ReadCrew, Tables.Crew.HireNames));
+			Take(Section::Case, "", CaseSim::FCase{}, &ReadCase);
+			Take(Section::Bank, "", LaunderingSim::FMoney{}, With(&ReadBank, Shops.Setup));
+			Take(Section::Road, "", RoadSim::FRoad{}, With(&ReadRoad, RoadNames));
+			Take(Section::Rivals, "", RivalSim::FRivals{}, With(&ReadRivals, RivalNames));
+			Take(Section::Property, "", PropertySim::FProperty{}, With(&ReadProperty, Tables.Property.PlaceNames));
+			SimTest::EverySection([this, &Take](const std::string& Name, std::uint16_t Kind, const auto& Example, auto&&, auto&& ReadOne)
+			{
+				if (Played.count(Kind) == 0)
+				{
+					Take(Kind, Name, std::remove_cvref_t<decltype(Example)>{}, ReadOne);
+				}
+			});
+			EconomySim::FEvents Ignored;
+			EconomySim::FEconomy Loaded = EconomySim::NewEconomy(Seller.Setup, FirstMorning, 1, Ignored);
+			std::vector<std::string> Notes;
+			const bool bRead = ReadEconomy(Opened.Find(Section::Money, ""), Opened.Find(Section::Orders, ""), Opened.Find(Section::Bills, ""),
+				Opened.Find(Section::Regulars, ""), Seller.Setup, Loaded, Notes, Problem);
+			return bAll && bRead ? Back + static_cast<int>(Loaded.Regulars.size()) : 0;
+		}
+
+		static std::string Key(size_t Index) { return "Place_" + std::to_string(Index); }
+	};
+
+	struct FSaving : FPart
+	{
+		FRun Run;
+
+		FSaving(const FWorld& World, int Size) : Run(World, Size) {}
+
+		void GetReady(FMinute)
+		{
+			// What the hour before this one wrote, as the game would find it.
+			Did += HourAt(Run.Clock) == 6 ? Run.Read(Run.Files) : 0;
+			Run.PlayHour(Run.Clock + MinutesPerHour);
+		}
+
+		void PlayHour(FMinute)
+		{
+			Run.Write();
+			if (HourAt(Run.Clock) == 7) // the player has slept
+			{
+				Run.Store.Compact();
+			}
+		}
+	};
+
+	// ----- loading: the game closed every morning, before the save is tidied, and opened again
 
 	int PlayLoad(const FWorld& World, int Size, int Days, FMeter& Meter)
 	{
 		FRun Run(World, Size);
+		Meter.SettleHours = 0; // the town is two weeks old, and an hour here is one time it's opened
 		int Back = 0;
 		for (int Hour = 1; Hour <= Days * HoursPerDay; ++Hour)
 		{
-			const FMinute Now = FirstMorning + Hour * MinutesPerHour;
-			Run.PlayHour(Now);
-			if (HourAt(Now) == 7)
-			{
-				Run.Store.Compact();
-			}
-			else if (HourAt(Now) % 6 == 0)
+			Run.PlayHour(Run.Clock + MinutesPerHour);
+			const int Clock = HourAt(Run.Clock);
+			if (Clock % 6 == 0)
 			{
 				Run.Write(); // what the day changed is still in the journal, behind the snapshot
 			}
-			if (HourAt(Now) == 6)
+			if (Clock == 6)
 			{
-				Meter.Hour([&] { Back += Run.Read(); });
+				FMemoryFiles Copy = Run.Files;
+				Meter.Hour([&] { Back += Run.Read(std::move(Copy)); });
+				Run.Store.Compact();
 			}
 		}
 		return Back;
@@ -935,19 +1046,25 @@ namespace SimSpeed
 		int (*Play)(const FWorld& World, int Size, int Days, FMeter& Meter);
 	};
 
+	template <typename TPart>
+	int PlayPart(const FWorld& World, int Size, int Days, FMeter& Meter)
+	{
+		return Play(TPart(World, Size), Days, Meter);
+	}
+
 	const FBenchmark Benchmarks[] = {
-		{ "Selling", "sales", &PlaySelling },
-		{ "Rivals", "things heard", &PlayRivals },
-		{ "Crew", "shifts", &PlayCrew },
-		{ "Heat", "visits", &PlayHeat },
-		{ "Case", "reports", &PlayCase },
-		{ "Fronts", "weeks of books", &PlayFronts },
-		{ "Places", "bills paid", &PlayPlaces },
-		{ "Road", "deliveries", &PlayRoad },
-		{ "Plants", "harvests", &PlayPlants },
-		{ "Hallway", "callers", &PlayHallway },
-		{ "Save", "sections", &PlaySave },
-		{ "Load", "plants and customers", &PlayLoad },
+		{ "Selling", "sales", &PlayPart<FSeller> },
+		{ "Rivals", "things the crew did", [](const FWorld& World, int Size, int Days, FMeter& Meter) { FSeller Seller(World, Size); return Play(FRivalCrew(Seller), Days, Meter); } },
+		{ "Crew", "shifts", &PlayPart<FCrewAtWork> },
+		{ "Heat", "points of heat", &PlayPart<FHotPlaces> },
+		{ "Case", "reports", &PlayPart<FPoliceWork> },
+		{ "Fronts", "weeks of books", &PlayPart<FShops> },
+		{ "Places", "bills paid", [](const FWorld&, int Size, int Days, FMeter& Meter) { return Play(FAddresses(Size), Days, Meter); } },
+		{ "Road", "deliveries", &PlayPart<FDrivers> },
+		{ "Plants", "harvests", &PlayPart<FGarden> },
+		{ "Hallway", "callers", &PlayPart<FCallersAtDoor> },
+		{ "Save", "sections and customers read back", &PlayPart<FSaving> },
+		{ "Load", "sections and customers", &PlayLoad },
 	};
 }
 

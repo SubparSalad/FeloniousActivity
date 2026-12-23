@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 TOOL = ROOT / "Tools/sim-speed.py"
 SPEED = ROOT / "Tools/speed"
-COLUMNS = ["Name", "Plays", "Size", "Days", "Work", "Busiest", "Did", "About"]
+COLUMNS = ["Name", "Plays", "Size", "Days", "Work", "Busiest", "Did", "With", "About"]
 SELLING = {"work": 100_000_000, "busiest": 2_000_000, "did": 2000, "what": "sales", "hours": 672, "ms": 40.0, "slowest": 0.9}
 CREW = {"work": 350_000, "busiest": 3_500, "did": 200, "what": "shifts", "hours": 672, "ms": 0.2, "slowest": 0.01}
 
@@ -40,8 +40,9 @@ class SimSpeedTest(unittest.TestCase):
         self.program = self.folder / "sim-speed"
         self.program.write_text(STAND_IN.format(python=sys.executable, answers=str(self.folder / "answers.json")), encoding="utf-8")
         self.program.chmod(0o755)
-        self.recorded(["Town", "Selling", 600, 28, 100_000_000, 2_000_000, 2000, "The whole town"],
-                      ["Crew", "Crew", 12, 28, 350_000, 3_500, 200, "Everyone on shift"])
+        self.compiler = "g++ 15"
+        self.recorded(["Town", "Selling", 600, 28, 100_000_000, 2_000_000, 2000, "g++ 15", "The whole town"],
+                      ["Crew", "Crew", 12, 28, 350_000, 3_500, 200, "g++ 15", "Everyone on shift"])
 
     def recorded(self, *rows):
         with self.table.open("w", encoding="utf-8", newline="") as file:
@@ -51,7 +52,7 @@ class SimSpeedTest(unittest.TestCase):
         if answers is None:
             answers = {"Selling 600 28": {**SELLING, **(selling or {})}, "Crew 12 28": {**CREW, **(crew or {})}}
         (self.folder / "answers.json").write_text(json.dumps(answers), encoding="utf-8")
-        done = subprocess.run([sys.executable, TOOL, "--program", self.program, "--table", self.table, *arguments],
+        done = subprocess.run([sys.executable, TOOL, "--program", self.program, "--table", self.table, "--compiler", self.compiler, *arguments],
                               capture_output=True, text=True)
         self.output = done.stdout + done.stderr
         self.assertNotIn("Traceback", self.output)
@@ -72,8 +73,8 @@ class SimSpeedTest(unittest.TestCase):
     def test_much_more_work_fails_and_says_how_much(self):
         self.assertEqual(self.run_tool(selling={"work": 160_000_000}), 1)
         self.assertIn("1.6 times", self.line("✗ Town"))
-        self.assertIn("✓", self.line("Crew"))
-        self.assertIn("--record", self.output)
+        self.assertIn("✓", self.line("✓ Crew"))
+        self.assertIn("--record Town\n", self.output)  # and not the ones that are fine
 
     def test_a_little_more_work_passes(self):
         self.assertEqual(self.run_tool(selling={"work": 140_000_000, "busiest": 2_800_000}), 0, self.output)
@@ -82,6 +83,25 @@ class SimSpeedTest(unittest.TestCase):
         self.assertEqual(self.run_tool(selling={"busiest": 5_000_000}), 1)
         self.assertIn("busiest hour", self.line("✗ Town"))
         self.assertIn("2.5 times", self.line("✗ Town"))
+
+    def test_a_part_that_takes_no_time_may_grow_a_lot(self):
+        self.assertEqual(self.run_tool(crew={"work": 1_000_000}), 0, self.output)
+        self.assertEqual(self.run_tool(crew={"work": 5_000_000}), 1)
+        self.assertIn("14.3 times", self.line("✗ Crew"))
+
+    def test_a_part_that_takes_long_fails_from_a_millisecond_an_hour_on(self):
+        self.recorded(["Town", "Selling", 600, 28, 10_000_000_000, 2_000_000, 2000, "g++ 15", ""], ["Crew", "Crew", 12, 28, 350_000, 3_500, 200, "g++ 15", ""])
+        self.assertEqual(self.run_tool(selling={"work": 11_400_000_000}), 0, self.output)
+        self.assertEqual(self.run_tool(selling={"work": 12_000_000_000}), 1)
+        self.assertIn("1.2 times", self.line("✗ Town"))
+
+    def test_a_failure_with_another_compiler_says_so(self):
+        self.assertEqual(self.run_tool(selling={"work": 160_000_000}), 1)
+        self.assertNotIn("g++ 15", self.output)
+        self.compiler = "g++ 17"
+        self.assertEqual(self.run_tool(selling={"work": 160_000_000}), 1)
+        self.assertIn("g++ 15", self.output)
+        self.assertIn("g++ 17", self.output)
 
     def test_an_hour_too_short_to_notice_never_fails(self):
         self.assertEqual(self.run_tool(crew={"busiest": 20_000}), 0, self.output)
@@ -96,12 +116,12 @@ class SimSpeedTest(unittest.TestCase):
         self.assertIn("--record", self.output)
 
     def test_a_row_without_numbers_yet_fails(self):
-        self.recorded(["Town", "Selling", 600, 28, 0, 0, 0, ""], ["Crew", "Crew", 12, 28, 350_000, 3_500, 200, ""])
+        self.recorded(["Town", "Selling", 600, 28, 0, 0, 0, "", ""], ["Crew", "Crew", 12, 28, 350_000, 3_500, 200, "g++ 15", ""])
         self.assertEqual(self.run_tool(), 1)
-        self.assertIn("--record", self.line("✗ Town"))
+        self.assertIn("no recorded numbers", self.line("✗ Town"))
 
     def test_a_benchmark_without_a_row_fails(self):
-        self.recorded(["Town", "Selling", 600, 28, 100_000_000, 2_000_000, 2000, ""])
+        self.recorded(["Town", "Selling", 600, 28, 100_000_000, 2_000_000, 2000, "g++ 15", ""])
         self.assertEqual(self.run_tool(), 1)
         self.assertIn("Crew", self.line("✗"))
 
@@ -122,20 +142,46 @@ class SimSpeedTest(unittest.TestCase):
 
     # New numbers
 
-    def test_record_writes_the_new_numbers_and_leaves_the_rest_alone(self):
-        self.assertEqual(self.run_tool("--record", selling={"work": 160_000_000, "busiest": 3_000_000, "did": 2100}), 0, self.output)
+    def rows(self):
+        with self.table.open(encoding="utf-8", newline="") as file:
+            return {row["Name"]: row for row in csv.DictReader(file)}
+
+    def test_record_writes_the_new_numbers_and_the_compiler_they_are_from(self):
+        self.compiler = "g++ 16"
+        slower = {"work": 160_000_000, "busiest": 3_000_000, "did": 2100}
+        self.assertEqual(self.run_tool("--record", selling=slower), 0, self.output)
         self.assertIn("1.6 times", self.output)
         with self.table.open(encoding="utf-8", newline="") as file:
             rows = list(csv.reader(file))
-        self.assertEqual(rows, [COLUMNS, ["Town", "Selling", "600", "28", "160000000", "3000000", "2100", "The whole town"],
-                                ["Crew", "Crew", "12", "28", "350000", "3500", "200", "Everyone on shift"]])
-        self.assertEqual(self.run_tool(selling={"work": 160_000_000, "busiest": 3_000_000, "did": 2100}), 0, self.output)
+        self.assertEqual(rows, [COLUMNS, ["Town", "Selling", "600", "28", "160000000", "3000000", "2100", "g++ 16", "The whole town"],
+                                ["Crew", "Crew", "12", "28", "350000", "3500", "200", "g++ 15", "Everyone on shift"]])
+        self.assertEqual(self.run_tool(selling=slower), 0, self.output)
 
-    def test_record_changes_only_the_named_rows(self):
-        self.run_tool("--record", "Crew", selling={"work": 160_000_000}, crew={"work": 400_000})
-        text = self.table.read_text(encoding="utf-8")
-        self.assertIn("100000000", text)
-        self.assertIn("400000", text)
+    def test_record_leaves_alone_what_is_within_its_limits(self):
+        # Or a second slow-down, still too small to fail, would be written away with the first.
+        self.recorded(["Town", "Selling", 600, 28, 100_000_000, 2_000_000, 2000, "g++ 15", ""], ["Crew", "Crew", 12, 28, 350_000, 3_500, 200, "g++ 15", ""])
+        self.assertEqual(self.run_tool("--record", selling={"work": 145_000_000}, crew={"work": 5_000_000}), 0, self.output)
+        self.assertEqual([self.rows()[name]["Work"] for name in ("Town", "Crew")], ["100000000", "5000000"])
+
+    def test_record_writes_a_named_row_whatever_its_numbers(self):
+        self.assertEqual(self.run_tool("--record", "Town", selling={"work": 145_000_000}), 0, self.output)
+        self.assertEqual(self.rows()["Town"]["Work"], "145000000")
+
+    def test_record_writes_one_that_got_much_faster(self):
+        self.assertEqual(self.run_tool("--record", selling={"work": 30_000_000}), 0, self.output)
+        self.assertEqual(self.rows()["Town"]["Work"], "30000000")
+
+    def test_record_refuses_one_that_stopped_doing_its_job_unless_it_is_named(self):
+        stopped = {"did": 900, "work": 45_000_000}
+        self.assertEqual(self.run_tool("--record", selling=stopped, crew={"work": 5_000_000}), 1)
+        self.assertIn("900 sales", self.output)
+        self.assertEqual([self.rows()[name]["Work"] for name in ("Town", "Crew")], ["100000000", "5000000"])
+        self.assertEqual(self.run_tool("--record", "Town", selling=stopped), 0, self.output)
+        self.assertEqual(self.rows()["Town"]["Did"], "900")
+
+    def test_record_never_writes_one_that_does_nothing(self):
+        self.assertEqual(self.run_tool("--record", "Town", selling={"did": 0}), 1)
+        self.assertEqual(self.rows()["Town"]["Did"], "2000")
 
     def test_record_leaves_the_table_alone_after_a_crash(self):
         before = self.table.read_text(encoding="utf-8")
@@ -152,6 +198,29 @@ class SimSpeedTest(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("g++"), "needs g++")
+class ModelsTest(unittest.TestCase):
+    """Tools/speed/models.csv says for every model of the simulation which benchmarks play it, or why none does."""
+
+    def setUp(self):
+        with (SPEED / "models.csv").open(encoding="utf-8", newline="") as file:
+            self.models = list(csv.DictReader(file))
+
+    def test_every_model_is_in_the_list(self):
+        built = subprocess.run(["bash", ROOT / "Tools/sim-speed.sh", "--models"], capture_output=True, text=True, check=True).stdout.split()
+        self.assertGreater(len(built), 40)
+        self.assertEqual([row["Model"] for row in self.models], built,
+                         "A model came, went or moved in Tools/test-sim.sh. Do the same in Tools/speed/models.csv: "
+                         "write the rows of Tools/speed/simulation.csv that play it, or why it needs none.")
+
+    def test_every_model_has_a_benchmark_or_a_reason(self):
+        with (SPEED / "simulation.csv").open(encoding="utf-8", newline="") as file:
+            rows = {row["Name"] for row in csv.DictReader(file)}
+        for model in self.models:
+            with self.subTest(model["Model"]):
+                self.assertNotEqual(bool(model["PlayedBy"]), bool(model["WhyNot"]), "Either PlayedBy or WhyNot, and not both")
+                self.assertEqual(set(model["PlayedBy"].split()) - rows, set(), "not in Tools/speed/simulation.csv")
+
+
 class StepCounterTest(unittest.TestCase):
     MODEL = """
         #include <cstring>

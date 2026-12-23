@@ -11,7 +11,7 @@
 # Usage:
 #   bash Tools/sim-speed.sh                  check everything
 #   bash Tools/sim-speed.sh Town Save        check only these rows of the table
-#   bash Tools/sim-speed.sh --record         write new numbers, after a change that is meant to cost more
+#   bash Tools/sim-speed.sh --record Town    write new numbers for a row, after a change that is meant to cost more
 #   bash Tools/sim-speed.sh --time           show real milliseconds on this PC instead, and judge nothing
 
 set -euo pipefail
@@ -27,6 +27,13 @@ COUNTED=(-std=c++20 -Og -ffp-contract=off -fno-exceptions -fno-rtti -fsanitize-c
 COUNTED_LINK=(-Wl,--wrap=memcpy,--wrap=memmove,--wrap=memset -T "$REPO_ROOT/Tools/speed/library-bytes.ld")
 if [[ "${1:-}" == --flags ]]; then # for Tools/tests/test_sim_speed.py
   printf '%s\n' "${COUNTED[*]}" "${COUNTED_LINK[*]}"
+  exit
+fi
+
+# The list of models comes from Tools/test-sim.sh, so a new one there is built here too.
+mapfile -t MODELS < <(sed -n '/^for Model in/,/; do$/p' "$REPO_ROOT/Tools/test-sim.sh" | tr ' \\;' '\n' | grep /)
+if [[ "${1:-}" == --models ]]; then # for the same tests
+  printf '%s\n' "${MODELS[@]}"
   exit
 fi
 
@@ -55,8 +62,6 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building with $("$CXX" --version | head -n 1)..." >&2
-# The list of models comes from Tools/test-sim.sh, so a new one there is built here too.
-mapfile -t MODELS < <(sed -n '/^for Model in/,/; do$/p' "$REPO_ROOT/Tools/test-sim.sh" | tr ' \\;' '\n' | grep /)
 OBJECTS=()
 for Model in "${MODELS[@]}"; do
   mkdir -p "$BUILD_DIR/$(dirname "$Model")"
@@ -71,4 +76,5 @@ wait "$Players"
 # one) is then taken from them, and counted.
 "$CXX" "${OBJECTS[@]}" "$BUILD_DIR/SimSpeed.o" "$BUILD_DIR/StepCounter.o" "${LINK_FLAGS[@]}" -o "$BUILD_DIR/sim-speed"
 
-SIM_REPO_ROOT="$REPO_ROOT" python3 "$REPO_ROOT/Tools/sim-speed.py" --program "$BUILD_DIR/sim-speed" "$@"
+SIM_REPO_ROOT="$REPO_ROOT" python3 "$REPO_ROOT/Tools/sim-speed.py" --program "$BUILD_DIR/sim-speed" \
+  --compiler "$CXX $("$CXX" -dumpversion | cut -d. -f1)" "$@"

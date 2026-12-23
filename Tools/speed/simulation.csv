@@ -1,15 +1,16 @@
-Name,Plays,Size,Days,Work,Busiest,Did,About
-Town,Selling,600,28,107692360,2201892,2125,"Every buyer in town (docs/world: 612 live there) texting, knocking and haggling"
-TownCrowd,Selling,2400,28,1073072265,34550764,8674,Four towns' worth of buyers: shows what grows faster than the town does
-Rivals,Rivals,600,28,9842596,240487,10392,The rival crew hearing every sale and visit in that town
-Crew,Crew,12,56,730665,3588,421,"The biggest crew (docs/crew.md) working, stealing, talking and paid every evening"
-Heat,Heat,19,28,331405923,886103,8512,"Every place there is to rent or buy (DT_Properties), each with its own heat"
-Police,Case,19,28,1755179463,4756931,504,"The case file hearing from all those places, the bank and the crew"
-Fronts,Fronts,8,56,4623867,24458,64,Eight businesses (docs/fronts.md) with customers at every till
-Places,Places,19,56,5478122,4995,115,"All of those places rented or bought, wired, and their bills paid every evening"
-Road,Road,48,28,2484463,79842,1344,"The most deliveries the road model holds, each evening, shared by four players"
-Warehouse,Plants,200,56,251542623,206521,400,"A warehouse full of plants (DT_Properties) in one room, grown, dried and cured"
-WarehouseCrowd,Plants,800,56,1005641991,812200,1600,Four warehouses' worth: shows what grows faster than the plants do
-Hallway,Hallway,600,14,28233423,243053,1662,"The town's callers outside the door, minute by minute"
-Save,Save,200,14,5850974332,20824059,69216,"The warehouse and the town written to the save every hour, and tidied every night"
-Load,Load,200,14,774587427,56420224,11200,That save opened again after each day
+Name,Plays,Size,Days,Work,Busiest,Did,With,About
+Town,Selling,600,28,107692360,1029580,2125,g++ 15,"Every buyer in town (docs/world: 612 live there) texting, knocking and haggling"
+TownCrowd,Selling,2400,28,1073072265,9175703,8674,g++ 15,Four towns' worth of buyers: shows what grows faster than the town does
+Rivals,Rivals,600,28,9842596,240487,200,g++ 15,The rival crew hearing every sale and visit in that town
+Crew,Crew,12,56,730665,3588,421,g++ 15,"The biggest crew (docs/crew.md) working, stealing, talking and paid every evening"
+Heat,Heat,19,28,331409283,886108,36176,g++ 15,"Every place there is to rent or buy (DT_Properties), each with its own heat"
+Police,Case,19,28,1758875694,4756691,504,g++ 15,"The case file hearing from all those places, the bank and the crew, with a search every week"
+PoliceQuiet,Case,1,56,32822903,122843,51,g++ 15,"The same for a seller with one place, whose file never fills up"
+Fronts,Fronts,8,56,4630587,24463,64,g++ 15,Eight businesses (docs/fronts.md) with customers at every till
+Places,Places,19,56,5478122,4995,115,g++ 15,"All of those places rented or bought, wired, and their bills paid every evening"
+Road,Road,48,28,2487823,79847,1344,g++ 15,"The most deliveries the road model holds, each evening, shared by four players"
+Warehouse,Plants,200,56,251542623,206521,400,g++ 15,"A warehouse full of plants (DT_Properties) in one room, grown, dried and cured"
+WarehouseCrowd,Plants,800,56,1005641991,812200,1600,g++ 15,Four warehouses' worth: shows what grows faster than the plants do
+Hallway,Hallway,600,14,28233423,145526,1662,g++ 15,"The town's callers outside the door, minute by minute"
+Save,Save,200,7,4390786409,31354740,5873,g++ 15,"That warehouse, the town and all the rest at the sizes above, two weeks old, saved every hour and tidied every night"
+Load,Load,200,7,442965821,63836512,5873,g++ 15,"That save opened again every morning, and everything in it read"

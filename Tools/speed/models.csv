@@ -1,0 +1,54 @@
+Model,PlayedBy,WhyNot
+Growing/PlantModel,Warehouse WarehouseCrowd,
+Growing/StrainGenetics,Warehouse WarehouseCrowd,
+Growing/GrowRoom,Warehouse WarehouseCrowd,
+Growing/GrowProblems,Warehouse WarehouseCrowd,
+Crafting/CraftModel,,"Runs once, when a player finishes something by hand"
+Crafting/CraftTrail,,Runs once for each finished craft
+Crafting/RecipeLearning,,Runs once for each thing a player learns
+Crafting/RecipeNotebook,,Runs when a player opens the notebook or finishes a craft
+Storage/StashModel,,"One hiding spot at a time, when a player opens it"
+Nerve/NerveModel,,One number for each player
+Economy/CashBricks,,Runs when a player bands or spends cash
+Economy/PreRolls,,Runs when a player rolls or sells one
+Economy/EconomyModel,Town TownCrowd,
+Economy/RegularsModel,Town TownCrowd,
+Heat/HeatModel,Heat,
+Laundering/LaunderingModel,Fronts,
+Crew/CrewModel,Crew,
+Case/CaseModel,Police PoliceQuiet,
+Custody/CustodyModel,,"One arrested player at a time, a few steps a day"
+Custody/CustodyPast,,Runs once for each arrest
+Custody/CaughtKeeps,,Runs once for each arrest or search
+Road/RoadModel,Road,
+Road/RoadCase,,Runs once for each traffic stop
+Rivals/RivalModel,Rivals,
+Rivals/RivalStreet,Rivals,
+Property/PropertyModel,Places,
+Property/PropertyMoney,,Runs once for each place a player pays for
+Hallway/HallwayModel,Hallway,
+Hallway/HallwayEconomy,Hallway,
+Progression/SkillModel,,"A handful of numbers for each player, when they do something"
+Progression/SkillHooks,,A few sums for each thing a player does and each hour a plant grows
+Progression/Carryover,,Runs once for each arrest
+Gear/GearModel,,A few sums an hour for each lamp or fan
+Saving/SaveFields,Save Load,
+Saving/SaveStore,Save Load,
+Saving/SaveSections,Save Load,
+Saving/EconomySaveSections,Save Load,
+Saving/HeatSaveSections,Save Load,
+Saving/GrowRoomSaveSections,Save Load,
+Saving/ProductSaveSections,Save Load,
+Saving/RegularsSave,Save Load,
+Saving/PlayerSaveSections,Save Load,
+Saving/GearSaveSections,Save Load,
+Saving/BankSaveSections,Save Load,
+Saving/BrickSaveSections,Save Load,
+Saving/PreRollSaveSections,Save Load,
+Saving/CaseSaveSections,Save Load,
+Saving/CrewSaveSections,Save Load,
+Saving/CustodySaveSections,Save Load,
+Saving/RoadSaveSections,Save Load,
+Saving/RivalSaveSections,Save Load,
+Saving/PropertySaveSections,Save Load,
+Playtest/SessionLog,,"Writes a line for each thing a player does, in a playtest only"
