@@ -58,6 +58,16 @@ namespace CustodySim
 			}
 		}
 
+		// With somebody still home, whoever they're serving and tonight's order aren't the arrest's to take.
+		bool StaysForWhoeverIsHome(const FHoldings& Has, const EconomySim::FOrder& Order)
+		{
+			using EconomySim::EOrderStatus;
+			const bool bAtTheDoor = Order.Status == EOrderStatus::AtDoor || Order.Status == EOrderStatus::Haggling;
+			const bool bTonight = (Order.Status == EOrderStatus::Texted || Order.Status == EOrderStatus::Accepted)
+				&& CaseSim::DayOf(Order.VisitMinute) <= CaseSim::DayOf(Has.Economy->Minute);
+			return Has.bSomebodyStillHome && (bAtTheDoor || bTonight);
+		}
+
 		// The regulars who trust you least stop texting. Their last text is the model's own. Whoever
 		// trusted you most comes back first, one every RegularBackDays, a little warier than you met them.
 		int LoseRegulars(const FHoldings& Has, const FData& Data, double Share, FHeard& OutHeard)
@@ -104,7 +114,7 @@ namespace CustodySim
 					Regular.Trust = 0.0;
 				}
 				Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
-					[Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer; }), Economy.Orders.end());
+					[&Has, Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer && !StaysForWhoeverIsHome(Has, Order); }), Economy.Orders.end());
 				EconomySim::FEvent Goodbye;
 				Goodbye.Type = EconomySim::EEventType::StoppedTexting;
 				Goodbye.Minute = Economy.Minute;
@@ -221,7 +231,8 @@ namespace CustodySim
 		}
 		EconomySim::FEconomy& Economy = *Has.Economy;
 		const int Today = CaseSim::DayOf(Economy.Minute);
-		Economy.Orders.clear();
+		Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
+			[&Has](const EconomySim::FOrder& Order) { return !StaysForWhoeverIsHome(Has, Order); }), Economy.Orders.end());
 		for (EconomySim::FRegular& Regular : Economy.Regulars)
 		{
 			// Whoever was going to stay away a while still does, counted from the day you're back.

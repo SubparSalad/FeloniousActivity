@@ -59,6 +59,8 @@ namespace CustodySim
 		const PropertySim::FData* PropertyData = nullptr;
 		FrontSim::FFronts* Fronts = nullptr;         // the businesses you run
 		const FrontSim::FData* FrontData = nullptr;
+		// Somebody who plays here was not arrested: the customer they're serving and tonight's order stay.
+		bool bSomebodyStillHome = false;
 	};
 
 	// What went, for the property sheet and the end-of-day screen.

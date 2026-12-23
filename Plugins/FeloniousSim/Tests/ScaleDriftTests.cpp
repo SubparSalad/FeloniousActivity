@@ -148,7 +148,7 @@ namespace
 			}
 			else
 			{
-				TakeFromPan(Pan, Rules, EGrab::Crumb, Random);
+				TakeFromPan(Pan, Batch, Rules, EGrab::Crumb, Random);
 			}
 		}
 		FBag Bag;

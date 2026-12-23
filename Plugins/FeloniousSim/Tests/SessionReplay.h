@@ -899,7 +899,7 @@ namespace SessionReplay
 				}
 				SaveSim::FScaleSave& S = Scale->second;
 				const float Moved = bAdded ? CraftSim::AddToPan(S.Pan, Tray->second.Batch, T.CraftRules, Grab, S.Random)
-					: CraftSim::TakeFromPan(S.Pan, T.CraftRules, Grab, S.Random);
+					: CraftSim::TakeFromPan(S.Pan, Tray->second.Batch, T.CraftRules, Grab, S.Random);
 				if (std::fabs(Moved - Logged) > GramsTolerance)
 				{
 					Differ("the log has " + Words(Line) + ", the replay moved " + SessionSim::RealToText(Moved) + " g");

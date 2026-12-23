@@ -335,7 +335,8 @@ namespace EconomySim
 		BagTooLight, // the bag is closer to a smaller size than the one ordered, or its weight is a broken number: refused, nothing changes
 		Sold,
 		Haggling,    // they countered; answer with AnswerHaggle
-		WalkedAway
+		WalkedAway,
+		AnswerFirst  // another customer is waiting on your answer to their offer: answer that first, nothing changes
 	};
 
 	enum class EHaggleAnswer : std::uint8_t
@@ -349,7 +350,7 @@ namespace EconomySim
 		Off,       // before version 3 nobody takes samples: nothing changes
 		NotAtDoor, // nobody is at the door for this order: nothing changes
 		TooSmall,  // lighter than SampleMinGrams, or its weight is a broken number: you keep it
-		TooSoon,   // they still have your last sample, or still remember it: you keep it
+		TooSoon,   // they have your last sample or remember it, or a bad one of yours is about to make them sick or did: you keep it
 		Taken      // it's theirs, for nothing. They try it at home SampleAfterHours later
 	};
 
