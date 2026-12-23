@@ -1,11 +1,11 @@
 # Offline and vacation rules (queue job 6)
-STATUS: stopped on 23 Dec 2026 because d asked to free workers; restart later. No PR, not merged. Branch claude/project-thread-hmzuf0.
-Done: Away/AwayModel.{h,cpp}, AwayModelColumns.h, Data/Away/DT_AwayRules.csv, Tests/AwayData.h and AwayModelTests.cpp.
-Tests: 1282 of 1283 pass. The failure is a real bug: ServeWhileAway runs before the raid is due (pass it Now, check SearchWaits).
-Decisions: always-on servers only (Update 4), solo and co-op still stop; an hour away is an hour, 7 days at most, police too; off until the game sets bEnabled.
-Assumptions to tell d: signed while somebody was on = full search, not paper; $500 and 2 bags always stay; regulars drift 10% a day to 50%; 14 days between vacations.
-Open: L15, L26 and O22 are still Pending in the design docs. L17 (prison time while offline) isn't built.
-Next 1: fix that test, then save section 67 (AwaySaveSections, SaveCoverageLists, samples, stress save).
-Next 2: check-data.py, row-structs.md, Data/README, docs/mechanics/13-while-youre-away.md, docs/changes, Tools/status/systems.toml, sim README.
-Next 3: two Sonnet helpers (tests and balance; exploits), Opus read with save and load, one PR, merge when checks pass.
-Risks: call Step after every case hour, and run the hours from TakeBusinessHours/TakePoliceHours before Joined. check-repo fails until Next 1 and 2.
+STATUS: paused 23 Dec 18:58 UTC by the coordinator for demo work. No PR. HEAD does NOT build (6ebe78e); a6a2661 builds, with exploit, balance and fuzz tests failing.
+Done: model, table, save section 67, 29 model tests, docs, 12 bug files (docs/bug-hunt/bugs/offline-*.md).
+Next 1: in Away/AwayModel.*: FHeld SeenAt+TimeOn (time on counted in total, cleared while the target is gone, set by Joined on an empty crew) replace Suspect*; FAway loses BackAt, gains BusinessCarry+PoliceCarry (< 3600 s, set on EVERY return; Take* gives 0 while counted on).
+Next 1 (cont): Joined(..,Now,Day,bDealers); PushBills(Economy,LeftDay,ReturnDay): bills not late at leaving get due = ReturnDay + max(due - LeftDay - (DayOf(Economy.Minute) - LeftDay), 0), DaysLate 0; late ones stay as late.
+Next 1 (cont): SetupForAwayHours(setup) = no eviction; server calls Step every tick; FCameBack loses BillDays. No staff speed column: DT_CrewRules AwaySpeedPercent 60 already does it.
+Next 2: fix callers (AwayModelTests, AwayExploitTests; save tests, stress and balance already use the new form, balance never compiled), full test-sim.sh, check-repo.sh, test-tools.py.
+Next 3: Opus review with save/load, set Fixed: lines, recheck docs/mechanics/13 and docs/changes, one PR, merge when checks pass.
+Also open: a crash over a day turns a waiting warrant into a full search (AfterLoad); look-ins keep all regulars; anyone ends a vacation.
+Ask d: design says a paper raid leaves the hidden stash alone and O22 "never seized" (code takes above $500/2 bags; live raids take all); full search if signed while on; a short drop on vacation frees your turf.
+Assumptions: community servers only; an hour away is an hour, 7 days at most; regulars drift 10% a day to 50%; 14 days between vacations; L15, L26, O22 Pending; L17 not built.
