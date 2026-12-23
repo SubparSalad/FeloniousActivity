@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 103 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
-| v4 | 108 | 288 |
+| v4 | 108 | 386 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
 
@@ -344,7 +344,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Plumber:** when the little stems snap, it's dry. now put it in a jar and pretend you forgot about it
 
-**Plumber:** open the lid once a day. if the glass is foggy, leave it open. foggy is how it starts going bad
+**Plumber:** open the lid once a day. if the buds feel damp again, leave it open a while. damp is how it starts going bad
 
 - ▸ *Can't I sell it now?* → `03`
 - ▸ *How long?* → `04`
@@ -3868,14 +3868,94 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - I didn't cough once. I sat by the window expecting to, with the water ready. Very smooth. LOL - Lenny
 
 **BudSeeded** · phone text · v4  
-*Grow cycle: Full of seeds*
+*Grow cycle: Seeds, heard while smoking. About one in every gram or two*
 
-- One popped while I was at it and I spilled my tea. I've got a little pile of them in a saucer now - Lenny
+- One popped while I was smoking and I spilled my tea. I've got three of the seeds in a saucer now - Lenny
 
 **BudGreat** · phone text · v4  
 *Grow cycle: Everything right*
 
 - I want to say this properly. It smelled lovely, it went down easy, and I've no complaints. None. LOL - Lenny
+
+**BudWeak_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: cut early*
+
+- It's very mild. I let a bus out of the depot a day early once, and it got as far as the gate. Was this one picked early? - Lenny
+
+**BudSleepy_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: left on the plant too long*
+
+- It isn't strong, it's heavy. If I'm left sitting too long I seize up as well. Was this one left on the plant a while? - Lenny
+
+**BudHarsh_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry*
+
+- My throat has filed a complaint. It tastes green, too. Was this dried next to a lamp, or only in a hurry? - Lenny
+
+**BudNoSmell_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: hung too long*
+
+- Oh, it's gone to crumbs, and there's hardly any smell. Did it hang too long? I have shirts like that.
+
+**BudUncured_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar*
+
+- It was all right, only a touch scratchy. My soup's the same on the first day. Did this one get any time in a jar? - Lenny
+
+**BudSmooth_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: the wait in the jar*
+
+- Smooth as a new gearbox, and I've met some gearboxes. Did you leave this in a jar a while? It was worth it - Lenny
+
+**BudSeeded_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark*
+
+- There's seeds in it. Was there a light on it at night? We had a cactus that never forgave us for that.
+
+**BudAiry** · at the door · v4  
+*Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it*
+
+- It's mostly air, isn't it, with little leaves growing up through it. Like a hedge somebody gave up on.
+
+**BudAiry_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night*
+
+- It's very airy, and there's leaves growing up the middle. Was a light left on at night? I'm no good after that either.
+
+**BudRefused_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: packed together wet*
+
+- Oh dear, that's gray fuzz. Was it packed in together wet? I lost a good coat that way. I'll have to pass.
+
+**BudJarDamp** · at the door · v4  
+*Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet*
+
+- Ooh, that's sharp. Like window cleaner. I can't see anything wrong with it. It's only my nose that objects.
+
+**BudJarDamp_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: shut away wet*
+
+- That's a sharp smell, like window cleaner. Was it shut in a jar wet? My lunchbox used to do that.
+
+**BudOverfed** · phone text · v4  
+*Grow cycle: Overfed: it crackles and tastes of chemicals*
+
+- It crackled away like my old radio, and it tasted the way the depot floor smells. I had a mint - Lenny
+
+**BudOverfed_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: too much from the bottle*
+
+- It crackles, and there's a taste of chemicals. Did it get too much plant food? I'm the same with the salt - Lenny
+
+**BudUsual** · phone text · v4  
+*Grow cycle: The usual: the stash jar, or bud that is just like it*
+
+- I got home, sat down and had a little. Same as always. I like things that are the same as always - Lenny
+
+**BudUnderpriced** · at the door · v4  
+*Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs*
+
+- {Price}? I brought more fives than that. I shouldn't have said so, should I. It's a lovely one.
 
 ### Kai
 
@@ -4363,14 +4443,94 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - ok that was SMOOTH. zero coughs. i checked
 
 **BudSeeded** · phone text · v4  
-*Grow cycle: Full of seeds*
+*Grow cycle: Seeds, heard while smoking. About one in every gram or two*
 
-- something just popped. it's all seeds in there. i got like a handful
+- something just popped. there's seeds in there. i got 2. no, 4
 
 **BudGreat** · phone text · v4  
 *Grow cycle: Everything right*
 
 - dude. DUDE. smells good, goes down easy. that's the one
+
+**BudWeak_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: cut early*
+
+- 5 min, nothing. 20 min, still nothing. did you cut it early?? feels like it wasn't done yet
+
+**BudSleepy_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: left on the plant too long*
+
+- not even strong. just sleepy. i sat down for 1 min and it was 15. was it on the plant too long or something
+
+**BudHarsh_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry*
+
+- my THROAT. 1 puff, 9 coughs. ok 12. it tastes like a lawn. did you dry it by the lamp??
+
+**BudNoSmell_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: hung too long*
+
+- i can't smell it and it's in 2 pieces. ok now 10. did you forget it was hanging up??
+
+**BudUncured_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar*
+
+- it's good!! 7 out of 10. ok 8. little scratchy tho. did it get any jar time
+
+**BudSmooth_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: the wait in the jar*
+
+- 0 coughs. ZERO. did you leave this in a jar for like 1 day. 2?? so smooth
+
+**BudSeeded_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark*
+
+- wait there's a seed. no, 2. did a light get left on at night or something
+
+**BudAiry** · at the door · v4  
+*Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it*
+
+- this one's like half air. and there's leaves growing out of it. 3. no, 6
+
+**BudAiry_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night*
+
+- it's like half air. there's leaves growing out the middle, like 4. 7?? did its light stay on at night
+
+**BudRefused_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: packed together wet*
+
+- nah that's fuzz. 1 spot. no, 4. was it all squished together wet?? can't take that
+
+**BudJarDamp** · at the door · v4  
+*Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet*
+
+- looks ok but it smells like a mop bucket. like 2 mop buckets
+
+**BudJarDamp_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: shut away wet*
+
+- ok it smells like cleaning spray. 1 spray. no, 5. did it go in the jar wet??
+
+**BudOverfed** · phone text · v4  
+*Grow cycle: Overfed: it crackles and tastes of chemicals*
+
+- it crackles the whole time. and it tastes like a battery. like 2 batteries
+
+**BudOverfed_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: too much from the bottle*
+
+- it's crackling and it tastes like chemicals. how much plant food did this eat. 1 bottle?? 3??
+
+**BudUsual** · phone text · v4  
+*Grow cycle: The usual: the stash jar, or bud that is just like it*
+
+- yep that's the usual. same as always. told 3 people. ok 5
+
+**BudUnderpriced** · at the door · v4  
+*Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs*
+
+- only {Price}?? i would've paid more. like, more more. forget i said that
 
 ### Nadia
 
@@ -4773,7 +4933,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudSeeded** · at the door · v4  
 *Grow cycle: Seeds in the bud*
 
-- I can see seeds. Four of them, without opening it up.
+- I can see seeds. Two of them, without opening it up.
 
 **BudGood** · at the door · v4  
 *Grow cycle: Looks and smells right*
@@ -4788,7 +4948,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudWeak** · phone text · v4  
 *Grow cycle: Cut early*
 
-- Twenty-one minutes. It's weak. I filled in a tax form afterwards without a single mistake.
+- Eighteen minutes. It's weak. I filled in a tax form afterwards without a single mistake.
 
 **BudSleepy** · phone text · v4  
 *Grow cycle: Cut late*
@@ -4803,7 +4963,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudUncured** · phone text · v4  
 *Grow cycle: Fine, a bit harsh*
 
-- It's fine. A little harsh, with a grassy edge. I'd call it unfinished.
+- It's fine. A little scratchy. I'd call it unfinished.
 
 **BudSmooth** · phone text · v4  
 *Grow cycle: Cured well*
@@ -4811,14 +4971,94 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - No coughing, clean taste. Someone took their time with this. I noticed.
 
 **BudSeeded** · phone text · v4  
-*Grow cycle: Full of seeds*
+*Grow cycle: Seeds, heard while smoking. About one in every gram or two*
 
-- I removed twenty-three seeds. I lined them up. I paid for those by weight.
+- I removed three seeds. I lined them up. I paid for those by weight.
 
 **BudGreat** · phone text · v4  
 *Grow cycle: Everything right*
 
 - I looked for something to criticize for twenty minutes. I have nothing to report.
+
+**BudWeak_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: cut early*
+
+- It's weak. At work I can tell when something was filed before it was finished. I'd say this was cut early.
+
+**BudSleepy_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: left on the plant too long*
+
+- Milder than it looked, and very sleepy. I'd guess it was left on the plant past its date. I don't accept late files either.
+
+**BudHarsh_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry*
+
+- It's harsh, and it tastes of cut grass. I'd guess it was dried in a hurry. Next to a lamp, possibly.
+
+**BudNoSmell_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: hung too long*
+
+- It crumbles, and there's almost no smell. I'd guess somebody hung it up and forgot it.
+
+**BudUncured_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar*
+
+- It's fine. A bit scratchy. I'd guess it had very little time in a jar, or none.
+
+**BudSmooth_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: the wait in the jar*
+
+- Smooth, with a clean taste. I'd guess it was given time in a jar. I'll notice if the next one isn't.
+
+**BudSeeded_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark*
+
+- There are seeds in this. I'd guess something lit it up at night. I count those as weight I didn't order.
+
+**BudAiry** · at the door · v4  
+*Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it*
+
+- It's airy, with leaves growing up through it. It takes up more room than it has earned.
+
+**BudAiry_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night*
+
+- It's airy, with leaves growing up through it. I'd guess its nights weren't dark.
+
+**BudRefused_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: packed together wet*
+
+- That's mold. I'd guess it was packed together while it was still wet. I won't be buying it.
+
+**BudJarDamp** · at the door · v4  
+*Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet*
+
+- It smells sharp. Ammonia, faintly. I looked for mold and there isn't any.
+
+**BudJarDamp_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: shut away wet*
+
+- It smells of ammonia, and I don't see mold. I'd guess it was shut in a jar while it was still damp.
+
+**BudOverfed** · phone text · v4  
+*Grow cycle: Overfed: it crackles and tastes of chemicals*
+
+- It crackles, and it tastes of chemicals. It was put out after four minutes.
+
+**BudOverfed_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: too much from the bottle*
+
+- It crackles, and it tastes of chemicals. I'd guess too much plant food. Somebody was generous, and not with me.
+
+**BudUsual** · phone text · v4  
+*Grow cycle: The usual: the stash jar, or bud that is just like it*
+
+- It's what I'm used to. No better and no worse. I compare everything else to it.
+
+**BudUnderpriced** · at the door · v4  
+*Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs*
+
+- {Price}. I'd have paid more for this one. That's information, not a tip.
 
 ### Tobes
 
@@ -5813,9 +6053,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - you're late, student. late is a habit. don't start habits
 
 **JarDamp** · phone text · v4  
-*Cure.Jar.Damp: opening the jar in time saves the batch.*
+*Cure.Jar.Damp: opening the jar in time saves the batch. Also the cut: a jar that went in wet, still soft after an airing.*
 
-- foggy glass? lid off. now. that's the last free warning a jar gives you
+- still soft after an airing? it went in wet. get it out of there. that's the last free warning a jar gives you
 
 **HarvestEarly** · phone text · v4
 
@@ -5904,6 +6144,31 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Grow cycle: Seeds delivered*
 
 - seeds are on your door handle. don't make it weird. ok, a little weird is fine
+
+**PacketSlow** · phone text · v4  
+*Grow cycle: Noon on day 3: the slow packet and the timer are on the handle*
+
+- new seed on your door handle, and a timer for the lamp. a slow one, for when the pot's free. homework: read the packet. twice. ok, once
+
+**Label_Cut** · paper note · v4  
+*Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice*
+
+- cut: when the loupe said cloudy
+
+**Label_Hung** · paper note · v4  
+*Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice*
+
+- hung: on the line, not by the lamp
+
+**Label_Stems** · paper note · v4  
+*Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice*
+
+- stems: snapped
+
+**Label_Glass** · paper note · v4  
+*Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice*
+
+- in glass: two days, aired twice
 
 ### Mom
 
@@ -7080,9 +7345,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Lid off, lid on. I have a routine now, and it's with glass.
 - A minute of fresh air, every day. It's better looked after than I am.
 
-**JarDamp** · a thought, shown as a subtitle · v4
+**JarDamp** · a thought, shown as a subtitle · v4  
+*Also the cut: a jar that went in wet, still soft after an airing.*
 
-- The inside of the jar's all fogged up. It needs air, or it's going to need a trash can.
+- The buds in here are still soft. They should be over that by now.
 
 **Topped** · a thought, shown as a subtitle · v4
 
@@ -7150,7 +7416,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_Strain_RentParty** · paper note · v4
 
-- Rent Party. Huge. You can smell it from the stairs. Gets sick if you look at it wrong.
+- Rent Party. Huge. You can smell it from the stairs. Takes its time, and wants its nights dark.
 
 **Journal_Strain_Bagseed** · paper note · v4  
 *Male plants make no buds (#292).*
@@ -7203,7 +7469,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_JarDamp** · paper note · v4
 
-- Foggy glass = too damp. Lid off till it clears. Caught this one.
+- Still soft after an airing = went in too damp. Got it out of there. Caught this one.
 
 **Journal_BadBatch** · paper note · v4
 
@@ -7715,7 +7981,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **LookSeeds** · looking at something · v4  
 *Grow cycle: Seeded bud*
 
-- Little hard seeds tucked all through it. Surprise. Lots of surprises.
+- A few hard little seeds tucked inside. Surprise.
 
 **LookGood** · looking at something · v4  
 *Grow cycle: Good bud*
@@ -7727,11 +7993,6 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - The stem just bends. Very flexible. Good for it.
 
-**StemCreaks** · looking at something · v4  
-*Grow cycle: Stem on the line, nearly dry*
-
-- The stem bends and creaks, like my knees.
-
 **StemSnaps** · looking at something · v4  
 *Grow cycle: Stem on the line, dry*
 
@@ -7742,10 +8003,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - The buds were crisp going in. Now they're soft again.
 
-**JarFog** · looking at something · v4  
-*Grow cycle: Fog on the glass*
+**JarSharpSmell** · looking at something · v4  
+*Grow cycle: Sharp smell, jarred too damp. Not mold yet*
 
-- The glass is fogged from the inside. Something in there is breathing.
+- Sharp. It smells like somebody cleaned a window in there.
 
 **JarCrisp** · looking at something · v4  
 *Grow cycle: Crisp in the jar*
@@ -7836,6 +8097,86 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Grow cycle: A jar not yet aired*
 
 - There's a jar I haven't opened since I filled it. It's been in there with itself.
+
+**LookAiry** · looking at something · v4  
+*Grow cycle: Bud from broken nights*
+
+- Airy, with little leaves growing right up through it. It changed its mind halfway.
+
+**JarLeftOpen** · on-screen prompt · v4  
+*Grow cycle: The mattress's second line, beside JarNotAired*
+
+- One of the jars is standing open. Very relaxed, for a jar.
+
+**Label_Cut** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Cut: day {OnDay}, {Time}
+
+**Label_LoupeClear** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: mostly clear
+
+**Label_LoupeCloudy** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: mostly cloudy
+
+**Label_LoupeSomeAmber** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: cloudy, some amber
+
+**Label_LoupeAmber** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: mostly amber
+
+**Label_LoupeNotChecked** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: not checked
+
+**Label_HungLine** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Hung: on the line, {HungFor}
+
+**Label_HungRail** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Hung: on the rail by the lamp, {HungFor}
+
+**Label_StemsSnapped** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Stems: snapped
+
+**Label_StemsBent** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Stems: still bent
+
+**Label_StemsNotChecked** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Stems: not checked
+
+**Label_Glass** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- In glass: {InGlass}
+
+**Label_Aired** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Aired: {TimesAired}
+
+**Label_NotAired** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Aired: not yet
 
 ### 
 
@@ -8133,11 +8474,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Summary_Trouble_Hungry** · end-of-day summary · v4
 
-- The plant is dropping its lowest leaves. Somebody skipped its dinner.
+- The lowest leaves are fading to yellow. Somebody skipped its dinner.
 
-**Summary_Trouble_FeedBurn** · end-of-day summary · v4
+**Summary_Trouble_FeedBurn** · end-of-day summary · v4  
+*Brown tips can be the bottle or the lamp, so it doesn't say which.*
 
-- The leaf tips are curling. That was a second helping it didn't want.
+- The leaf tips have gone brown and crisp. That's too much of something.
 
 **Summary_Trouble_PhLockout** · end-of-day summary · v4
 
@@ -8171,9 +8513,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - The plant got better. You did that. Nobody else was even looking.
 
-**Summary_JarDamp** · end-of-day summary · v4
+**Summary_JarDamp** · end-of-day summary · v4  
+*On the cut: a jar that went in wet, still soft at bedtime after an airing. Not the usual sweat, which one airing settles.*
 
-- One of the jars is foggy on the inside. Leave the lid off tonight, or throw it out later.
+- One jar was filled too damp, and the buds are still soft. Shut in there, they'll start to smell wrong.
 
 **Summary_Drying** · end-of-day summary · v4
 
@@ -8209,7 +8552,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Summary_Seeded** · end-of-day summary · v4
 
-- The buds are full of seeds. Somebody met somebody.
+- There are seeds in the buds. Somebody met somebody.
 
 **Summary_CloneRooted** · end-of-day summary · v4
 
@@ -8331,6 +8674,156 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Two weeks. Part of a harvest is still in the room, unsold.
 
+**Packet_ShortNotice** · paper note · v4  
+*Grow cycle: The back of the quick packet. {StrainName} is on the front*
+
+- Quick and small. Flowers when it's old enough, whatever the nights are like. No timer needed. It likes long days under the lamp.
+
+**Packet_RentParty** · paper note · v4  
+*Grow cycle: The back of the slow packet. {StrainName} is on the front*
+
+- Slow and heavy. No flowers until the timer gives it long nights: 12 hours of dark, every night, without a break. Grows taller than the quick one, so mind the lamp.
+
+**Label_Food_Plant** · paper note · v4  
+*Grow cycle: The bottle's label*
+
+- Plant food. One capful in the can, then water as usual. Fresh soil feeds a young plant by itself.
+
+**Card_Loupe_60x** · paper note · v4  
+*Grow cycle: The card in the loupe's case, in view beside the resin heads*
+
+- When to cut: look at the tiny heads on the stalks, not the hairs. Clear: usually too soon. Cloudy: usually at its strongest. Amber: usually more weight, less strength and sleepier.
+
+**Summary_PlantPastBest** · end-of-day summary · v4  
+*Grow cycle: A plant a full day past its best. On the cut it takes the place of Summary\_PlantReady*
+
+- The plant's best day has come and gone. The plant is still in the pot.
+
+**Summary_WaitingForNight** · end-of-day summary · v4  
+*Grow cycle: From the second night a slow plant old enough to flower has had no long night*
+
+- Big, green, and not one flower. It's waiting for longer nights.
+
+**Summary_NightBroken** · end-of-day summary · v4  
+*Grow cycle: The night was judged broken, and the meter is short of full*
+
+- Light got into the plant's night. It lets that go once.
+
+**Summary_NightBrokenAgain** · end-of-day summary · v4  
+*Grow cycle: The meter is full: a second broken night costs weight*
+
+- Light got into the plant's night again. This one comes out of the buds.
+
+**HeardJarDamp** · end-of-day summary · v4  
+*Grow cycle: Jarred damp remark heard most*
+
+- Heard: smells sharp.
+
+**HeardOverfed** · end-of-day summary · v4  
+*Grow cycle: Overfed remark heard most*
+
+- Heard: tastes of chemicals.
+
+**HeardAiry** · end-of-day summary · v4  
+*Grow cycle: Airy bud remark heard most*
+
+- Heard: airy.
+
+**HeardUncured** · end-of-day summary · v4  
+*Grow cycle: Uncured remark heard most*
+
+- Heard: a little scratchy.
+
+**HeardUsual** · end-of-day summary · v4  
+*Grow cycle: The usual remark heard most*
+
+- Heard: the usual.
+
+**Back_Clock** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. Its first line, under the day and the hour*
+
+- The clock stopped when you left.
+
+**Back_Pot** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- In the pot since day {OnDay}, {Time}: {StrainName}.
+
+**Back_Line** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- On the line since day {OnDay}, {Time}: {WhichBud}.
+
+**Back_Rail** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- On the rail by the lamp since day {OnDay}, {Time}: {WhichBud}.
+
+**Back_Tray** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- On the tray since day {OnDay}, {Time}: {WhichBud}.
+
+**Back_JarShut** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- In a jar since day {OnDay}, {Time}: {WhichBud}, lid on.
+
+**Back_JarOpen** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- In a jar since day {OnDay}, {Time}: {WhichBud}, lid off.
+
+**Back_Bagged** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- Bagged since day {OnDay}, {Time}: {WhichBud}.
+
+**Back_Handle** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- On your door handle since day {OnDay}, {Time}: something from Plumber.
+
+**Back_LampOff** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- The lamp is off on its timer.
+
+**Back_SignLine** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. After a real day or more, under a line about the line or the rail*
+
+- Dry stems snap.
+
+**Back_SignJar** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. After a real day or more, under a line about a jar*
+
+- Soft buds want air.
+
+**Back_New** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. After an update that added a slice: the heading over the objects below*
+
+- New in the room
+
+**Back_New_Line_Dry** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
+
+- A drying line, strung across the room.
+
+**Back_New_Jars_Cure** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
+
+- Empty glass jars, on the shelf.
+
+**Back_New_Loupe_60x** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
+
+- A jeweler's loupe in its case, on the table.
+
+**Back_New_Food_Plant** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
+
+- A bottle of plant food, on the shelf.
+
 ## Words the game fills in
 
 - **{Amount}** How much the customer wants, as a bag count or weight. *From: the order.*
@@ -8345,6 +8838,8 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{EvictionDeadline}** The day Ash has to be out. *From: DT_Bills.*
 - **{GraceDay}** The last day late rent is accepted. *From: DT_Bills.*
 - **{HarvestGrams}** What the finished harvest weighed, in grams. *From: the harvest.*
+- **{HungFor}** How long it hung, with its unit, such as 13 hours. *From: the harvest.*
+- **{InGlass}** How long it has been in a jar, with its unit, such as 9 hours or 2 days. *From: the harvest.*
 - **{InspectionDay}** The day of the building inspection. *From: the event that announces it.*
 - **{JarAtEnd}** What was left in the jar when the last day ended, after any rent. *From: CashAtEnd in the economy's day ledger.*
 - **{LastDay}** The last day of the demo. Its ending comes the next morning. *From: DemoLengthDays in DT_GameRules.*
@@ -8355,6 +8850,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{MiddlePrice}** Halfway between the player's price and the customer's offer. *From: the haggle.*
 - **{MovingUpSavings}** What has to be left in the jar after the last day for the moving-up ending. *From: MovingUpSavingsUSD in DT_GameRules.*
 - **{OfferPrice}** The customer's counter-offer. *From: the customer's row in DT_Customers.*
+- **{OnDay}** The day of the run a line is about, as a number: when a plant was sown or cut, a branch hung or a jar filled. *From: the plant, the drying line or the jar.*
 - **{Owed}** What a regular owes for bags on the book. *From: the regulars' credit (version 3).*
 - **{PackageFee}** What Plumber pays for holding the box. *From: DT_GameRules.*
 - **{PerGram}** What that harvest sold for, per gram, as money. *From: the harvest's tally.*
@@ -8369,8 +8865,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{RentDay}** The day of the week rent is due. *From: DT_Bills.*
 - **{RentIncrease}** How much rent goes up after Pruitt sees something new. *From: DT_Bills.*
 - **{RentOwed}** Rent owed at eviction, with fees. *From: the rent system.*
+- **{StrainName}** The name on a seed packet. *From: DisplayName in DT_Seeds.*
 - **{Time}** A time of day, such as 8 p.m. *From: the order or event.*
+- **{TimesAired}** How often a jar's lid has been off, such as once or 3 times. *From: the jar.*
 - **{VisitorsToday}** How many people knocked today. *From: the heat system.*
 - **{Weight}** What the bag actually weighed. *From: the scale.*
+- **{WhichBud}** Which bud a place holds, such as Plumber's branch or your first harvest. *From: the harvest.*
 - **{WindowEnd}** End of the customer's meeting window. *From: the order (version 3).*
 - **{WindowStart}** Start of the customer's meeting window. *From: the order (version 3).*
