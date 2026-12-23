@@ -247,6 +247,11 @@ namespace SaveSim
 	// The largest section the store accepts, so a damaged size can't ask for gigabytes.
 	inline constexpr std::size_t MaxSectionBytes = 16 * 1024 * 1024;
 
+	// The highest change number a save may hold. The game never gets near it (a change every
+	// second for a hundred billion years), so a file that claims more was made by hand, and
+	// counting on from the very highest would start again at zero, below everything saved.
+	inline constexpr std::uint64_t HighestSequence = std::uint64_t(1) << 62;
+
 	FBytes EncodeSnapshot(const FSections& Sections, std::uint64_t LastSequence);
 	FBytes EncodeJournalHeader();
 	FBytes EncodeJournalRecord(std::uint64_t Sequence, const std::vector<FChange>& Changes);

@@ -165,6 +165,10 @@ namespace SaveSim
 			Bytes::FCursor BodyCursor(Body, BodySize);
 			FRecord Record;
 			Record.Sequence = BodyCursor.U64();
+			if (Record.Sequence > HighestSequence)
+			{
+				return false; // not a number the game ever wrote
+			}
 			const std::uint16_t Count = BodyCursor.U16();
 			for (std::uint16_t Index = 0; Index < Count && BodyCursor.Ok(); ++Index)
 			{
@@ -304,6 +308,10 @@ namespace SaveSim
 
 		Bytes::FCursor Body(Data.data() + HeaderSize, Data.size() - 4 - HeaderSize);
 		const std::uint64_t LastSequence = Body.U64();
+		if (LastSequence > HighestSequence)
+		{
+			return EDecode::Damaged; // not a number the game ever wrote
+		}
 		const std::uint32_t Count = Body.U32();
 		FSections Sections;
 		for (std::uint32_t Index = 0; Index < Count; ++Index)

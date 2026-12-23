@@ -811,3 +811,63 @@ SIM_TEST("one file of a kept copy put back alone loads as a moment the run reall
 		EXPECT_TRUE(StepOf(Sections) == (Emptied == Snapshot ? 30 : Emptied == Backup ? 43 : 40), Emptied + " emptied loads step " + std::to_string(StepOf(Sections)));
 	}
 }
+
+// ---- A save somebody made by hand ----
+
+SIM_TEST("a save file forged to say it holds the last change there can be is refused, not counted on from zero")
+{
+	// Every change has a number one higher than the last. The game never gets near the highest:
+	// a change a second for a billion years doesn't. A file that claims it was made by hand, and
+	// counting on from it starts again at zero, below everything already saved.
+	const std::uint64_t Highest = ~std::uint64_t(0);
+	const auto Says = [](const FSaveStore& Store) { return std::string(ProblemRow(Store.Problem())); };
+	FSections Forged;
+	Forged[{ 200, "Cash" }] = Text("$999999");
+	for (const std::uint64_t Claimed : { Highest, Highest - 1, HighestSequence + 1 })
+	{
+		const std::string With = "claiming change " + std::to_string(Claimed) + ": ";
+		FMemoryStorage Disk;
+		Disk.Files[Snapshot] = EncodeSnapshot(Forged, Claimed);
+		const FBytes Before = Disk.Files[Snapshot];
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load();
+		EXPECT_TRUE(!Report.bLoaded && !Store.CanWrite() && Says(Store) == "Save_Damaged", With + "the file is called damaged: " + Says(Store));
+		EXPECT_TRUE(Disk.Files[Snapshot] == Before, With + "and is left as it was");
+	}
+
+	// The highest number a save may hold still loads, and is as far from running out as any other.
+	{
+		FMemoryStorage Disk;
+		Disk.Files[Snapshot] = EncodeSnapshot(Forged, HighestSequence - 3);
+		FSaveStore Store(Disk, "Run");
+		EXPECT_TRUE(Store.Load().bLoaded && Store.CanWrite() && Store.LastSequence() == HighestSequence - 3, "a save just under the limit loads");
+		EXPECT_TRUE(Store.Put(200, "Cash", Text("$5")) && Store.LastSequence() == HighestSequence - 2, "and counts on");
+		EXPECT_TRUE(Holds(SimTest::Reopen(Disk), "Cash", "$5"), "and the change is there at the next start");
+	}
+
+	// The same number forged into the journal, after a real change: the real change is kept, the
+	// forged one is so many torn bytes, and what the player does next is still there afterwards.
+	for (const std::uint64_t Claimed : { Highest, HighestSequence + 1 })
+	{
+		const std::string With = "a journal claiming change " + std::to_string(Claimed) + ": ";
+		FMemoryStorage Disk;
+		{
+			FSaveStore Store(Disk, "Run");
+			Store.Load();
+			Store.Put(200, "Cash", Text("$10"));
+			Store.Put(200, "Bags", Text("99"));
+		}
+		const FBytes Record = EncodeJournalRecord(Claimed, { { { 200, "Cash" }, false, Text("$999999") } });
+		const std::string Journal = JournalName(Disk);
+		Disk.Files[Journal].insert(Disk.Files[Journal].end(), Record.begin(), Record.end());
+
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load();
+		// Bytes that are no change are read as a last change cut off by a power cut, so one number is passed over for it.
+		EXPECT_TRUE(Report.bLoaded && Store.CanWrite() && Store.LastSequence() == 3 && Report.ChangesLost == 1,
+			With + "the save loads just past its last real change, at " + std::to_string(Store.LastSequence()) + " with " + std::to_string(Report.ChangesLost) + " lost");
+		EXPECT_TRUE(Holds(Store.All(), "Cash", "$10") && Holds(Store.All(), "Bags", "99"), With + "with the real cash and bags");
+		EXPECT_TRUE(Store.Put(200, "Bags", Text("98")) && Store.LastSequence() == 4, With + "the next sale is change 4");
+		EXPECT_TRUE(Holds(SimTest::Reopen(Disk), "Bags", "98"), With + "and it is still there at the next start");
+	}
+}
