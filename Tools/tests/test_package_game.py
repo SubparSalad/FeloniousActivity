@@ -81,7 +81,9 @@ class PackageGameTest(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         path.chmod(0o755)
 
-    def package(self, *arguments, **environment):
+    def package(self, *arguments, pushed=True, **environment):
+        if pushed:      # as after Sync Changes: GitHub has the last commit
+            self.repo.git("update-ref", "refs/remotes/origin/main", "HEAD")
         done = subprocess.run(
             ["bash", "Tools/package-game.sh", *arguments], cwd=self.repo.root, capture_output=True, text=True,
             env={**os.environ, "HOME": str(self.home), "UE_ROOT": str(self.unreal), "BUILDS_DIR": str(self.builds),
@@ -181,6 +183,25 @@ class PackageGameTest(unittest.TestCase):
     def test_a_shipping_build_refuses_uncommitted_changes(self):
         self.repo.write("Data/Core/DT_GameRules.csv", "Name\n")
         self.assert_refuses("--shipping", naming=["Data/Core/DT_GameRules.csv"])
+
+    def test_a_shipping_build_refuses_a_commit_that_is_not_on_github_yet(self):
+        self.repo.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.repo.write("docs/notes.md", "one more thing\n")
+        self.repo.commit()
+        self.arguments.unlink(missing_ok=True)
+        self.assertNotEqual(self.package("--shipping", pushed=False), 0, self.output)
+        self.assertFalse(self.arguments.exists(), "Unreal was started")
+        self.assertIn("isn't on GitHub yet", self.output)
+        self.assertIn("Sync Changes", self.output)
+
+    def test_a_shipping_build_refuses_a_repository_that_was_never_pushed(self):
+        self.arguments.unlink(missing_ok=True)
+        self.assertNotEqual(self.package("--shipping", pushed=False), 0, self.output)
+        self.assertFalse(self.arguments.exists(), "Unreal was started")
+        self.assertIn("isn't on GitHub yet", self.output)
+
+    def test_a_test_build_can_be_made_from_a_commit_that_is_not_pushed(self):
+        self.assert_packages(pushed=False)
 
     def test_a_shipping_build_refuses_a_version_already_given_out(self):
         self.repo.git("tag", "v0.1.0")

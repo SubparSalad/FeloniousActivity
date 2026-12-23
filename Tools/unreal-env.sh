@@ -8,7 +8,11 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
+REPO_ROOT="$(git -C "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" rev-parse --show-toplevel)"
+if [[ -z "${UE_ROOT:-}" && -z "${HOME:-}" ]]; then
+  echo "HOME isn't set, so Unreal's usual place (~/UnrealEngine/5.9) can't be worked out. Set UE_ROOT to the folder Unreal is in." >&2
+  exit 1
+fi
 UE_ROOT="${UE_ROOT:-$HOME/UnrealEngine/5.9}"
 
 if [[ ! -x "$UE_ROOT/Engine/Binaries/Linux/UnrealEditor" ]]; then

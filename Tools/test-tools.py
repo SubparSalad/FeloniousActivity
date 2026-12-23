@@ -12,6 +12,7 @@ import argparse
 import concurrent.futures
 import os
 import sys
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -31,21 +32,31 @@ def every_test():
     return found
 
 
-def get_ready():
+def stop_with(runner):
+    """Ends this worker once the runner that started it is gone. A killed runner can't tell its workers to stop, and they
+    would wait for work for ever, with every data table in memory."""
+    while os.getppid() == runner:
+        time.sleep(0.5)
+    os._exit(1)
+
+
+def get_ready(runner):
     global mine
+    threading.Thread(target=stop_with, args=(runner,), daemon=True).start()
     mine = every_test()
 
 
 def run_one(place, name):
-    """Runs one test. Gives back how many ran (a test that can't start counts as none) and what went wrong."""
+    """Runs one test. Gives back how many ran (a test that can't start counts as none), what went wrong, and the tests
+    that skipped themselves with their reason: a skipped test checked nothing, so it isn't a pass."""
     test = mine[place]
     if test.id() != name:
-        return 0, [f"{name}: this process found {test.id()} in its place."]
+        return 0, [f"{name}: this process found {test.id()} in its place."], []
     result = unittest.TestResult()
     unittest.TestSuite([test]).run(result)
     wrong = [f"{case.id()}\n{trace}" for case, trace in result.errors + result.failures]
     wrong += [f"{case.id()}\nIt was expected to fail, and passed." for case in result.unexpectedSuccesses]
-    return result.testsRun, wrong
+    return result.testsRun, wrong, [f"{case.id()}: {reason}" for case, reason in result.skipped]
 
 
 def main():
@@ -57,17 +68,25 @@ def main():
     if not chosen:
         print(f"  ✗ No test in Tools/tests has {' or '.join(words) or 'a name'} in its name.")
         return 1
-    start, ran, wrong = time.monotonic(), 0, []
-    with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), initializer=get_ready) as pool:
-        for count, problems in pool.map(run_one, *zip(*chosen)):
+    start, ran, wrong, skipped = time.monotonic(), 0, [], []
+    with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), initializer=get_ready, initargs=(os.getpid(),)) as pool:
+        for count, problems, skips in pool.map(run_one, *zip(*chosen)):
             ran += count
             wrong += problems
+            skipped += skips
     for problem in wrong:
         print(f"  ✗ {problem}")
     seconds = round(time.monotonic() - start)
     if wrong or ran != len(chosen):
         print(f"  ✗ {len(wrong)} problem{'' if len(wrong) == 1 else 's'}. {ran} of {len(chosen)} tests ran, in {seconds} seconds.")
         return 1
+    if skipped:
+        passed = ran - len(skipped)
+        print(f"  ✓ {passed} test{'' if passed == 1 else 's'} passed in {seconds} seconds. {len(skipped)} {'was' if len(skipped) == 1 else 'were'} skipped, "
+              f"and checked nothing here:")
+        for skip in skipped:
+            print(f"      - {skip}")
+        return 0
     print(f"  ✓ All {ran} tests of the scripts in Tools passed in {seconds} seconds.")
     return 0
 
