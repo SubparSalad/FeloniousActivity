@@ -10,6 +10,7 @@ import { createCloset } from './closet.js';
 import { createTable } from './table.js';
 import { createDoor } from './door.js';
 import { createBed } from './bed.js';
+import { createBook } from './book.js';
 import { createPhone } from './phone.js';
 import { createStation } from './station.js';
 import { createTrim } from './trim.js';
@@ -19,6 +20,7 @@ import { createCaptions } from './captions.js';
 import { createGoalStrip, nextGoal } from './goals.js';
 import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
 import { eveningOf, GROWN_INTO, isMorning, overnight } from './morning.js';
+import { dropIn, noteWrote, textDue } from './away.js';
 import { createSettings, store } from './settings.js';
 import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
@@ -58,6 +60,8 @@ const page = {
   grewNews: null,      // the same, until you look at the closet
   evening: store.read(EVENING), // how the plant stood at bedtime: what morning.js made of it
   leaving: '',         // who is walking away from the door
+  wasAway: false,      // a text is waiting because you were away a real day
+  visitDays: 0,        // the days you've dropped in
   get heldBag() { return page.held.startsWith('bag:') ? Number(page.held.slice(4)) : 0; },
   get toggles() { return settings.holdMode() === 'Toggle'; },
 };
@@ -342,6 +346,8 @@ const game = {
       captions.clear();
       page.grewNews = night && (night.grewCm || night.stage) ? night : null;
       send('wake');
+      // A text that couldn't be handed over while the day was closed comes with the morning.
+      if (textDue(store, rules.tuning.AwayTextHours)) post();
       room.goTo('closet', true);
     });
   },
@@ -360,7 +366,7 @@ const game = {
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   newRun(numbers) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
-  resume() { start(() => core.resume()); },
+  resume() { start(() => core.resume(), null, true); },
   paste(text) { start(() => { const reply = core.importSave(text); if (reply.ok) clearDrafts(); return reply; }); },
   lastRun: () => store.read(LAST_RUN),
   // Takes everything the page keeps off this device, and starts as on the first visit.
@@ -374,7 +380,30 @@ const game = {
   },
 };
 
-function start(begin, then) {
+// Back to a run: counts today, and once a real day a regular's text is waiting (away.js).
+function welcome(comingBack) {
+  if (core.takenOver) return; // the run is in a newer tab: the waiting text is that one's
+  page.visitDays = dropIn(store);
+  page.wasAway = false;
+  const due = textDue(store, rules.tuning.AwayTextHours); // asked every time: the first asking starts the wait
+  if (due && !comingBack) noteWrote(store); // a new or pasted run was never away: no text a glance later
+  if (comingBack && due) post();
+  else draw();
+}
+
+// Hands the text over, once the game is running and its day has begun. Until then it waits.
+function post() {
+  if (core.takenOver || view.phase !== 'awake' || view.clock.minute % 1440 < rules.wakeUpHour * 60) return;
+  const texts = () => view.phone.threads.reduce((sum, thread) => sum + thread.entries.length, 0);
+  const before = texts();
+  send('back');
+  page.wasAway = texts() > before;
+  if (page.wasAway) noteWrote(store);
+  if (open && screens[open].pauses) captions.clear(); // the card says it: no caption over its title
+  draw();
+}
+
+function start(begin, then, comingBack = false) {
   fade(() => {
     captions.clear();
     under = [];
@@ -391,6 +420,7 @@ function start(begin, then) {
     rules = core.rules; // a run can have numbers of its own
     take(reply);
     page.grewNews = null;
+    welcome(comingBack);
     // A run that was left at bedtime opens on the morning after: the night passed while you were away.
     const morning = view.phase === 'awake' && isMorning(ui());
     if (morning) page.stageNews = false; // the card shows it
@@ -477,6 +507,7 @@ const goalStrip = createGoalStrip($('goalstrip'), {
   onTap: (goal) => { sound.play('Tap'); room.goTo(goal.spot); },
   // A finished step: a tick and a buzz. The cash of a sale is its own sound.
   onStep: (done) => { if (done !== 'hand') sound.play('StepDone'); vibrate(settings, 'Small'); },
+  onBook: () => { sound.play('Tap'); game.open('book'); },
 });
 
 function draw() {
@@ -615,16 +646,20 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // A phone often keeps the page when you put it away. Coming back to the end of a day some
-// time later is a new morning too, just as if the game had been closed.
+// time later is a new morning too, just as if the game had been closed. After a real day
+// there is a text waiting, whatever time it was in the game.
 let leftAt = 0;
 function comeBack() {
-  const awayMs = Date.now() - leftAt;
-  if (open !== 'summary' || view.phase !== 'summary' || awayMs < rules.tuning.AwayMinutes * 60000) return;
-  page.held = '';
-  page.grewNews = null;
-  send('wake');
-  room.goTo('closet', true);
-  show('morning');
+  if (!view.phase || view.phase === 'title') return;
+  const slept = open === 'summary' && view.phase === 'summary' && Date.now() - leftAt >= rules.tuning.AwayMinutes * 60000;
+  if (slept) {
+    page.held = '';
+    page.grewNews = null;
+    send('wake');
+    room.goTo('closet', true);
+  }
+  welcome(true);
+  if (slept) show('morning');
 }
 
 let lastInput = 'touch';
@@ -637,7 +672,7 @@ document.addEventListener('keydown', (event) => {
   // right through the card that the first press opened.
   if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target.closest && event.target.closest('button')) event.preventDefault();
   if (event.key !== 'Escape') return;
-  if (['pause', 'settings', 'playtest', 'sliders'].includes(open)) game.back();
+  if (['pause', 'settings', 'playtest', 'sliders', 'book'].includes(open)) game.back();
   else if (screens[open] && screens[open].region === 'room') game.close();
   else if (!open) game.open('pause');
 }, true);
@@ -659,7 +694,7 @@ function keepAcrossUpdates() {
   if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || core.takenOver || onDevice() ? '' : core.exportSave(), owner: core.owner }));
   const carryOn = (kept) => {
     // A tab that was opened in the meantime has the newer run: leave that one alone.
-    if (kept && kept.save && (kept.owner === undefined || kept.owner === core.owner)) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); });
+    if (kept && kept.save && (kept.owner === undefined || kept.owner === core.owner)) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); }, true);
   };
   if (hot.ready) hot.ready(carryOn);
   else carryOn(hot.data);
@@ -684,7 +719,7 @@ async function boot() {
   });
   screens = {
     title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game), morning: cards.createMorning(game),
-    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game),
+    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game), book: createBook(game),
     sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game),
   };
   room.goTo('closet', true);

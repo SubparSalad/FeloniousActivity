@@ -43,6 +43,8 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | --- | --- |
 | [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
+| [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
+| [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
 
 ## Later in the game
 
@@ -62,7 +64,7 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
 | [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
 | [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
-| [Multiplayer](multiplayer.md) | How will co-op work: what lives on the server, and who owns a save? |
+| [Multiplayer](multiplayer.md) | How do friends join the demo in the browser game, who hosts, and what happens when the host drops? Then how will co-op work in Unreal: what lives on the server, and who owns a save? |
 | [Mods, cheats and security](mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
 
 ## The world and the story
@@ -108,6 +110,7 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | [Radio tables](../Data/Radio/README.md) | What can the two news stations say, and what sets each item off? |
 | [Phone tables](../Data/Phone/README.md) | How does each contact write, and what sends each message? |
 | [First-week balance](balance/week-one.md) | What does changing each main number do to version one's first week? |
+| [The grower's cut sweep](balance/grower-cut.md) | Does better bud earn clearly more over two weeks, while a careless first week still pays the rent? |
 | [The long game](balance/long-game.md) | Where does the economy break over eleven months of simulated play? |
 
 ## Testing and playtests
@@ -171,7 +174,7 @@ These pages are for whoever builds the game.
 | [Builds and releases](builds-and-releases.md) | Which build gets made when, for Linux, Windows and Steam Deck? |
 | [Making a build](guides/making-a-build.md) | How do you make a build that testers can run without Unreal? |
 | [Windows builds](guides/windows-builds.md) | How will the Windows version be made on a second drive? |
-| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? |
+| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? || [To review: hanging and jarring](to-review/hanging-and-jarring.md) | Which choices on the line and jar try-out are waiting for your yes or no? |
 
 ## Unreal, for later
 

@@ -59,6 +59,7 @@ Several of these play systems that are written and tested, then switched off unt
 | Command | What it does |
 | --- | --- |
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports [what it does](../docs/balance/week-one.md). |
+| `bash Tools/cut-sweep.sh` | Plays two weeks of the grower's cut and reports [its two price targets](../docs/balance/grower-cut.md). |
 | `bash Tools/long-game.sh` | Plays eleven months as six kinds of player and reports [where the economy breaks](../docs/balance/long-game.md). |
 | `python3 Tools/pacing.py` | Works out how many real hours the [climb from a broke start](../docs/progression.md) takes. |
 | `python3 Tools/caught.py` | Works out what happens [after an arrest](../docs/after-the-arrest.md), to check that getting caught stays fair. |

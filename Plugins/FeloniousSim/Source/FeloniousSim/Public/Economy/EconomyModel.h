@@ -90,6 +90,7 @@ namespace EconomySim
 		int VisitFirstHour = 0;                     // ...until this one, when the knocks begin (until NightStartHour)
 		int FirstTextBeforeHour = 0;                // a regular's very first text comes before this hour (0: any time in that window)
 		int DoorWaitMinutes = 0;                    // how long a customer waits at the door before giving up
+		bool bPriceFollowsScore = false;            // what they'll pay moves with the harvest's score, point by point, not by grade
 	};
 
 	// One row of DT_PackageSizes: a bag size customers order.
@@ -140,6 +141,9 @@ namespace EconomySim
 		// DT_GradePrices, by PlantSim::EGrade. A grade whose row isn't loaded (version one
 		// loads only Good) counts as 1, so version one ignores grades.
 		float GradeMultiplier[GradeCount] = { 1.f, 1.f, 1.f, 1.f, 1.f };
+		// DT_GradePrices' AtScore, by the same grades: where the price follows the score, the score
+		// at which that grade's multiplier is paid exactly. Below 0: no point.
+		float GradeAtScore[GradeCount] = { -1.f, -1.f, -1.f, -1.f, -1.f };
 		// DT_TrustRules and DT_TrustEvents: regulars who remember. Off before version 3.
 		FTrust Trust;
 	};
@@ -150,6 +154,7 @@ namespace EconomySim
 		float Grams = 0.f; // what it really weighs
 		PlantSim::EGrade Grade = PlantSim::EGrade::Good;
 		float Safety = 100.f; // PlantSim::FQuality::Safety: 0 to 100. Mold and leaf spray lower it. From version 3 a low one makes the buyer sick
+		float Score = -1.f;   // PlantSim::FQuality::Overall: 0 to 100. Below 0: not known, so the price goes by grade
 	};
 
 	enum class EOrderStatus : std::uint8_t
@@ -370,6 +375,16 @@ namespace EconomySim
 	// Sets your price per gram, clamped to the rules' limits. Returns the price set.
 	FCents SetPricePerGram(FEconomy& Economy, const FSetup& Setup, FCents PricePerGram);
 
+	// Sends today's next planned order text now instead of at its hour, for a player who comes
+	// back after a real day away (the browser game). It moves a text that was coming anyway and
+	// never makes one, so nobody buys more for it. The knock keeps its hour. Returns false when
+	// no text is planned for the rest of today.
+	bool TextAhead(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents);
+
+	// Whether this regular has written before, still would today and has no order open, so they
+	// might just say hello.
+	bool KeepsInTouch(const FEconomy& Economy, const FSetup& Setup, int Customer);
+
 	// Accepts or declines a texted order. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
 
@@ -419,9 +434,18 @@ namespace EconomySim
 	FCents BagPrice(FCents PricePerGram, float Grams);
 
 	// The bag to offer for a sealed bag the server holds: what is really in it, and the grade
-	// and safety it was sealed with, never what the scale showed or what a player's game says.
+	// score and safety it was sealed with, never what the scale showed or what a player's game says.
 	// The handover always goes through this, so a client can't sell a gram as an eighth.
 	FBag BagForSale(const CraftSim::FBag& Sealed);
+
+	// What this bag is worth to a regular, as a multiplier on what they pay for their usual.
+	// By grade, unless the rules say the price follows the score: then it moves in a straight
+	// line between the points of DT_GradePrices, and stays level beyond the first and last.
+	float QualityPriceScale(const FSetup& Setup, const FBag& Bag);
+
+	// Whether the counter-offer on this order is their only one: the price asked is over what
+	// this bud is worth to them, so meeting them takes their price and holding loses the sale.
+	bool IsFinalOffer(const FEconomy& Economy, const FSetup& Setup, int OrderId);
 
 	// Dollars (from a data table or the phone) to whole cents, to the nearest cent. Returns
 	// false, and leaves OutCents alone, for a number that isn't real or is above MaxDollars.

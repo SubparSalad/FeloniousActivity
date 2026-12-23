@@ -9,10 +9,12 @@
 //   Game.cpp      the player's commands, the clock, the phone, the door and the night
 //   GameView.cpp  what the screens are told
 //   GameSave.cpp  saving, loading and the start of a session log
+//   Stickers.cpp  the sticker book: the version-one achievements and the product names
 
 #pragma once
 
 #include "Json.h"
+#include "Stickers.h"
 #include "World.h"
 
 #include "Day/DayModel.h"
@@ -198,6 +200,7 @@ namespace Proto
 
 		FToday Today;
 		FSummary Summary;
+		FStickers Stickers; // the book, and what this run has counted towards it
 
 		// This sitting
 		std::string Tester;
@@ -205,6 +208,7 @@ namespace Proto
 		std::int64_t SittingMs = 0;
 		std::int64_t CarryMs = 0; // real time not yet a whole game minute
 		bool bAsleep = false;
+		int AwayDay = 0;                       // the last day a text was waiting for a player who had been away
 		int BagsNumbered = 0;
 
 		// Hands still on something: one watering or one lamp move is logged when they let go.
@@ -275,6 +279,7 @@ namespace Proto
 		void HourPassed();
 		void Sleep(bool bPassedOut);
 		void Wake();
+		void CameBack();                       // Away.cpp
 		void EndRun();
 
 		// ---- Game.cpp: what the models say happened
@@ -354,7 +359,11 @@ namespace Proto
 		SaveSim::FSections Sections() const; // what the game's own save would hold
 		std::string SaveText() const;
 		std::string StateJson() const;
+		FRun Load(const std::string& Text, std::string& OutWhy) const; // the run a save holds, or why it can't be opened
 		bool Resume(const std::string& Text, std::string& OutWhy);
+		static std::string BookText(const FStickers& Book);          // a sticker book alone, for the page to keep
+		std::string BookOf(const std::string& Save) const;           // the one a save holds, "" if it can't be opened
+		std::string KeepBook(const std::string& Text, bool bNewRun); // puts a book into the run that is on: "" or why not
 		void StartLog();
 	};
 }

@@ -29,7 +29,8 @@ enum class EGameWeekday : uint8
 /**
  * One row of DT_GameRules: a preset of whole-game numbers.
  * The game picks one row (VersionOne while stage 1 is built) and loads rows of the other
- * tables whose Version is at or below this row's DemoVersion.
+ * tables whose Version is at or below this row's DemoVersion, and the rows of the slices
+ * it lists (Core/PresetRows.h).
  * 0 in any column means "not used in this preset".
  */
 USTRUCT(BlueprintType)
@@ -40,6 +41,14 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	/** Highest demo version (1 to 6) this preset plays. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	int32 DemoVersion = 1;
+
+	/** Slices whose rows are in play too, whatever their Version, such as GrowersCut. Several are written "A + B". Empty: none. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FString Slices;
+
+	/** What a regular pays moves with the harvest's score, point by point (DT_GradePrices' AtScore), instead of stepping by grade. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	bool bPriceFollowsScore = false;
 
 	/** Row name in DT_PlantRules (the plant sim's table): how fast plants grow in this preset. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
