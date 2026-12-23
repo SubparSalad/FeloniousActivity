@@ -105,7 +105,7 @@ The first time you sync, VS Code asks whether to *periodically run "git fetch"*.
 5. **Check.** In the terminal, `bash Tools/check-repo.sh`. It should end with *All clean*. If it shows a line with ✗, give that line to Claude before you go on.
 6. **Push.** Close Unreal, click **Sync Changes**, then **OK**. When the button says **Commit** again, your work is on GitHub.
 
-If the change is something a player would notice, add a line for it under **Unreleased** in [CHANGELOG.md](../../CHANGELOG.md) before you commit.
+If the change is something a player would notice, write it down before you commit: in VS Code's file list, right-click the folder `docs/changes`, choose **New File…**, type a name such as `added-watering-can.md` and press **Enter**. Then type one or two sentences and press **Ctrl+S**. [Writing down a change](../changes/README.md) has an example. Or ask Claude to do it.
 
 The same in a terminal, if you prefer. First look at what changed:
 
@@ -283,7 +283,7 @@ Nothing here loses work. Read the message, find its words, and do that one thing
 | --- | --- | --- |
 | A box that only says *Git: From https://github.com/…*, or *Need to specify how to reconcile divergent branches* | Line 2 of [Set up once](#set-up-once) is missing | Do the setup, then **Sync Changes** again |
 | *rejected … (fetch first)* | GitHub has something you don't | Close Unreal, pull, then push |
-| *There are merge conflicts*, or **CONFLICT** | The same file changed in two places | For a `.umap` or `.uasset`: [Two versions of the same Unreal file](#two-versions-of-the-same-unreal-file). For anything else, such as `CHANGELOG.md` or a `.csv`: type `git merge --abort`, then ask Claude to pull and join the two. Choosing one side there would drop the other's lines |
+| *There are merge conflicts*, or **CONFLICT** | The same file changed in two places | For a `.umap` or `.uasset`: [Two versions of the same Unreal file](#two-versions-of-the-same-unreal-file). For anything else, such as a page or a `.csv`: type `git merge --abort`, then ask Claude to pull and join the two. Choosing one side there would drop the other's lines |
 | *Your local changes … would be overwritten* | You have uncommitted work in a file Git wants to change | Commit it, then try again. Don't stash it for this: a conflict is harder to solve that way |
 | *Unable to create … index.lock: File exists* | Another Git is still busy, or one crashed | Wait a minute and try again. If it stays, close VS Code and Claude Code, then delete the file it names: `rm ~/Dev/FeloniousActivity/.git/index.lock` |
 | Unreal can't open many files, and they're all about 130 bytes | The big files weren't downloaded, only their labels | `git lfs install`, then `git lfs pull` |
@@ -398,7 +398,7 @@ That's every big file your PC has a copy of, which is close to what GitHub count
 
 ## Making a build
 
-A build is the game as a folder of its own, for people without Unreal. [Making a build](making-a-build.md) goes through it click by click: the version number, the [changelog](../../CHANGELOG.md) (`bash Tools/draft-changelog.sh` drafts it), the [patch notes](../patch-notes/README.md), the build, and the tag on GitHub.
+A build is the game as a folder of its own, for people without Unreal. [Making a build](making-a-build.md) goes through it click by click: the version number, the [changelog](../../CHANGELOG.md) and the [patch notes](../patch-notes/README.md) (one command [gathers both](../changes/README.md#when-the-notes-go-out)), the build, and the tag on GitHub.
 
 Two things to know before then:
 

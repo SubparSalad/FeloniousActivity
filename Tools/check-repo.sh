@@ -30,7 +30,9 @@
 #       in the game, and matches its page (Tools/make-storyboard.py --check).
 #   21. Everybody at the door, on the crew and in a rival crew has a character sheet that fits the
 #       story, the gray boxes and the style guide (Tools/cast_sheets.py check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 21 read the files in the folder.
+#   22. Every change waiting in docs/changes/ can be gathered into the changelog and the patch notes,
+#       and nobody added a line to CHANGELOG.md by hand (Tools/changes.py --check).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 22 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -223,10 +225,15 @@ if ! python3 Tools/cast_sheets.py check; then
   problems=$((problems + 1))
 fi
 
+# 22. One small file for each change, so pull requests don't collide in CHANGELOG.md (docs/changes/README.md).
+if ! python3 Tools/changes.py --check; then
+  problems=$((problems + 1))
+fi
+
 if [[ $problems -gt 0 ]]; then
   echo
   echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer and character sheets check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets and waiting changes check out."

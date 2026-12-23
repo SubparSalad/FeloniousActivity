@@ -12,6 +12,8 @@ A crime empire sim where you grow it, sell it, wash the money and stay one step 
 ![Stage](https://img.shields.io/badge/stage-1_·_prototype-orange)
 ![Status](https://img.shields.io/badge/status-in_development-yellow)
 
+**[Patch notes](docs/patch-notes/README.md)** · [Roadmap](docs/roadmap.md) · [Project status](docs/status.md)
+
 </div>
 
 ---
@@ -51,6 +53,7 @@ FeloniousActivity/
 ├── docs/             Roadmap, build guides, screen and level designs, content rules, patch notes
 ├── Tools/            Helper scripts: open the editor, build, tests, checks, generated pages
 ├── CHANGELOG.md      Every notable change, newest first
+├── CONTRIBUTING.md   How a change gets into the project
 ├── CLAUDE.md         The rules every Claude Code session reads first
 └── README.md         You are here
 ```
@@ -92,7 +95,7 @@ Day to day, from the repository folder:
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
 | `python3 Tools/test-tools.py` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
-| `bash Tools/draft-changelog.sh` | Drafts changelog lines from commit messages |
+| `python3 Tools/changes.py` | Shows the changes waiting for the changelog and the next patch notes. `--gather` puts them there ([how](docs/changes/README.md)) |
 
 ## Docs
 
@@ -105,12 +108,13 @@ Day to day, from the repository folder:
 | [Game data](Data/README.md) | Every tunable number as a data table: what each file is, how to import it and how the numbers were chosen |
 | [Simulation plugin](Plugins/FeloniousSim/README.md) | How the plant, selling, heat, saves and crafting work, how to test them and how to switch them on in Unreal |
 | [Content rules](docs/content-rules.md) | The ten rules every feature, asset and line of dialogue must pass |
-| [Changelog](CHANGELOG.md) | What changed in the project, newest first |
-| [Patch notes](docs/patch-notes/README.md) | Player-facing notes for each build |
+| [Patch notes](docs/patch-notes/README.md) | What's new, for players and anybody curious |
+| [Changelog](CHANGELOG.md) | Every change, with the technical ones, newest first |
+| [Contributing](CONTRIBUTING.md) | How a change gets into the project, from a branch to a merge |
 
 ## Commit messages
 
-Every commit starts with its type, so the changelog can be drafted from the history:
+Every commit starts with its type, so the history can be read at a glance:
 
 | Type | Use it for | Example |
 | --- | --- | --- |
