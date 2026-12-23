@@ -3,7 +3,7 @@
 
 import { createSound } from './sound.js';
 import { TAKES } from './sound-takes.js';
-import { GROUPS, SPOTS } from './moments.js';
+import { GROUPS, SPOTS, HOURS } from './moments.js';
 
 const sound = createSound({ get: (key) => (key === 'Mute' ? false : 100) });
 sound.wakeOn(document);
@@ -12,9 +12,17 @@ const KEY = 'felonious-sound-notes';
 let marked = {};
 try { marked = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* a first visit */ }
 
-// The page has no game behind it, so it says where you stand.
+// The page has no game behind it, so it says where you stand and what hour it is.
 let spot = '';
-const stand = () => sound.scene({ view: { phase: spot ? 'awake' : 'title', closet: { opened: true }, clock: { minute: 20 * 60 } }, spot: spot || 'closet', open: '', still: !spot });
+let hour = HOURS[1];
+function stand() {
+  const [, minute, window] = hour;
+  // The open front door is the front door with somebody there, haggling.
+  const doorway = spot === 'doorway';
+  const caller = doorway ? { status: 'Haggling', customer: 'x', offerCents: 1 } : null;
+  const view = { phase: spot ? 'awake' : 'title', closet: { opened: true }, clock: { minute, window }, pot: { planted: true }, door: { caller } };
+  sound.scene({ view, spot: (doorway ? 'door' : spot) || 'closet', open: '', still: !spot });
+}
 stand();
 
 function el(tag, attributes = {}, ...children) {
@@ -60,7 +68,20 @@ const places = SPOTS.map(([id, what]) => {
   });
   return button;
 });
-section('Standing somewhere', el('p', { className: 'quiet', textContent: 'Tap a place to stand there, and again to leave. These run on until you do.' }), ...places.map((button) => el('div', { className: 'row' }, button)));
+const hours = HOURS.map((choice) => {
+  const button = el('button', { type: 'button', textContent: choice[0] });
+  button.setAttribute('aria-pressed', String(choice === hour));
+  button.addEventListener('click', () => {
+    hour = choice;
+    hours.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+    stand();
+  });
+  return button;
+});
+const hourRow = el('div', { className: 'hours' }, ...hours);
+hourRow.setAttribute('role', 'group');
+hourRow.setAttribute('aria-label', 'Hour');
+section('Standing somewhere', el('p', { className: 'quiet', textContent: 'Tap a place to stand there, and again to leave. These run on until you do.' }), hourRow, ...places.map((button) => el('div', { className: 'row' }, button)));
 
 document.getElementById('copy').addEventListener('click', async () => {
   const wrong = GROUPS.flatMap(([, sounds]) => sounds).filter(([key]) => marked[key]).map(([key, what]) => `${what} [${key}]`);
