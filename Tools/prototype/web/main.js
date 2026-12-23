@@ -10,6 +10,7 @@ import { createCloset } from './closet.js';
 import { createTable } from './table.js';
 import { createDoor } from './door.js';
 import { createBed } from './bed.js';
+import { createBook } from './book.js';
 import { createPhone } from './phone.js';
 import { createStation } from './station.js';
 import { createTrim } from './trim.js';
@@ -419,6 +420,7 @@ function show(name) {
   const next = screens[name];
   $('overlay').hidden = !next || next.region !== 'room';
   $('full').hidden = !next || next.region !== 'full';
+  $('app').classList.toggle('covered', !$('full').hidden && !next.el.classList.contains('clear'));
   $('app').dataset.screen = name;
   // What a screen covers can't be reached by a keyboard either: Tab stays on the screen.
   for (const id of ['spots', 'pause-button', 'handbar']) $(id).inert = Boolean(next);
@@ -476,6 +478,7 @@ const goalStrip = createGoalStrip($('goalstrip'), {
   onTap: (goal) => { sound.play('Tap'); room.goTo(goal.spot); },
   // A finished step: a tick and a buzz. The cash of a sale is its own sound.
   onStep: (done) => { if (done !== 'hand') sound.play('StepDone'); vibrate(settings, 'Small'); },
+  onBook: () => { sound.play('Tap'); game.open('book'); },
 });
 
 function draw() {
@@ -636,7 +639,7 @@ document.addEventListener('keydown', (event) => {
   // right through the card that the first press opened.
   if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target.closest && event.target.closest('button')) event.preventDefault();
   if (event.key !== 'Escape') return;
-  if (['pause', 'settings', 'playtest', 'sliders'].includes(open)) game.back();
+  if (['pause', 'settings', 'playtest', 'sliders', 'book'].includes(open)) game.back();
   else if (screens[open] && screens[open].region === 'room') game.close();
   else if (!open) game.open('pause');
 }, true);
@@ -683,7 +686,7 @@ async function boot() {
   });
   screens = {
     title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game), morning: cards.createMorning(game),
-    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game),
+    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game), book: createBook(game),
     sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game),
   };
   room.goTo('closet', true);
