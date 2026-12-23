@@ -3,6 +3,8 @@
 
 #include "Growing/GrowProblems.h"
 
+#include "Core/PresetRows.h"
+
 #include <cmath>
 
 namespace PlantSim
@@ -230,7 +232,7 @@ namespace PlantSim
 		FProblemRules Played = Rows;
 		for (FProblemRule& Rule : Played.Rows)
 		{
-			if (Rule.Version > DemoVersion)
+			if (!PresetRows::InPlay(Rule.Version, DemoVersion))
 			{
 				Rule = FProblemRule{};
 			}

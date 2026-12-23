@@ -70,7 +70,7 @@ SIM_TEST("save coverage: every value every system remembers comes back from the 
 	{
 		const std::uint16_t Kind = static_cast<std::uint16_t>(Type);
 		EXPECT_TRUE(CurrentVersionOf(Kind) == 0 || Covered.Sections.count(Kind) == 1,
-			"the game can save section " + std::to_string(Type) + ", but this test has no example of it: add one to SaveSamples.h and check it here");
+			"the game can save section " + std::to_string(Type) + ", but this test has no example of it: give it a file in Tests/SaveSystems/ (see the README.md there)");
 		EXPECT_TRUE(CurrentVersionOf(Kind) != 0 || Covered.Sections.count(Kind) == 0,
 			"CurrentVersionOf doesn't know section " + std::to_string(Type) + ", so a newer game's save wouldn't be refused");
 	}

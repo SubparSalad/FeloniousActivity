@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101215">
+<title>Line and jar try-out</title>
+<meta name="claude:search" content="A phone try-out of touch actions for drying and curing cannabis in Felonious Activity, a fictional crime sim for adults. You hang branches on a line, bend a stem, weigh a branch, fill a jar, squeeze a bud and lift the lid. Flat dark gray-box drawings with big touch buttons, and two ways to try each action.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="line.css">
+<link rel="stylesheet" href="jars.css">
+<link rel="stylesheet" href="hands.css">
+</head>
+<body>
+<div id="app">
+  <nav class="bar">
+    <button class="btn small" data-tab="line" aria-pressed="true">Line</button>
+    <button class="btn small" data-tab="jars" aria-pressed="false">Jars</button>
+    <button class="btn small" data-act="ways" aria-expanded="false">Ways</button>
+    <button class="btn small" data-act="skip">+3 h</button>
+    <button class="btn small" data-act="again" aria-label="Start over">↺</button>
+  </nav>
+  <main id="stage"></main>
+  <div id="ways" hidden></div>
+  <div id="say" role="status" hidden></div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
