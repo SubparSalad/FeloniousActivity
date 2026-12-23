@@ -1358,7 +1358,8 @@ namespace SimTest::PlayDeputy
 
 	// The deputy does one thing: works a lead, checks one, knocks, shows a card, asks the judge,
 	// goes home, goes in, looks somewhere. After the last page a new hour starts. One in three
-	// deputies knocks for no reason, and one in three keeps away from 2C's door.
+	// deputies knocks for no reason, and one in three keeps away from 2C's door and asks about
+	// nobody else.
 	inline void Step(FHour& Hour, int Number, std::string& Log)
 	{
 		FScriptDice Dice(Number);
@@ -1378,17 +1379,25 @@ namespace SimTest::PlayDeputy
 			}
 			return 1;
 		};
+		const auto bWants = [&](int Lead) { return Kind != 2 || (Lead < Tables().LeadCount && Tables().Leads[Lead].Door == EDoor::Apt2C); };
 		switch (Hour.Phase)
 		{
 		case EPhase::OnShift:
 			Choice = Hour.BlocksLeft > 0 && !Dice.OneIn(15) ? 10 + Dice.Below(8) : 16 + Dice.Below(3);
+			// More often than not a case that would do goes to the judge, a warrant gets used and a
+			// day with nothing left in it ends, or hardly an hour would see the inside of 2C.
+			if (!Dice.OneIn(3))
+			{
+				const bool bWouldDo = CaseSim::LineFor(CaseSim::Strength(Hour.Files[0], Tables().Case), Tables().Case) >= CaseSim::ELine::ProbableCause;
+				Choice = HasWarrant(Hour) ? 18 : bWouldDo && Hour.AsksLeft > 0 ? 17 : Hour.BlocksLeft <= 0 ? 18 : Choice;
+			}
 			if (Choice <= 13)
 			{
-				Result = FirstOf([&](int Lead) { return Work(Hour, Tables(), Lead, News); });
+				Result = FirstOf([&](int Lead) { return bWants(Lead) ? Work(Hour, Tables(), Lead, News) : EResult::NotNow; });
 			}
 			else if (Choice == 14)
 			{
-				Result = FirstOf([&](int Lead) { return FollowUp(Hour, Tables(), Lead, News); });
+				Result = FirstOf([&](int Lead) { return bWants(Lead) ? FollowUp(Hour, Tables(), Lead, News) : EResult::NotNow; });
 			}
 			else if (Choice == 15)
 			{
@@ -1424,9 +1433,14 @@ namespace SimTest::PlayDeputy
 			}
 			break;
 		case EPhase::Talking:
+		{
 			Choice = 20 + Dice.Below(6);
-			Result = Choice == 20 ? static_cast<int>(EndTalk(Hour, Tables())) : static_cast<int>(ShowCard(Hour, Tables(), Dice.Below(MaxClaims), Dice.Below(MaxLeads), News));
+			// One roll to a line: compilers disagree on which argument of a call is worked out first.
+			const int Claim = Dice.Below(MaxClaims);
+			const int Lead = Dice.Below(MaxLeads);
+			Result = Choice == 20 ? static_cast<int>(EndTalk(Hour, Tables())) : static_cast<int>(ShowCard(Hour, Tables(), Claim, Lead, News));
 			break;
+		}
 		case EPhase::Searching:
 			Choice = 30 + Dice.Below(8);
 			Result = Choice == 30 ? static_cast<int>(SendPartner(Hour, Tables(), Dice.Below(MaxSpots), News))

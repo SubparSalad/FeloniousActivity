@@ -53,7 +53,7 @@ SIM_TEST("deputy save: hours of police work end the same with the game closed af
 {
 	EXPECT_TRUE(SimTest::SaveTables().Deputy.Problems.empty() && Play::Tables().Rules.bEnabled, "there is an hour to play in these rules");
 	const FWhole Start{ Play::Start() };
-	const int Steps = 9000;
+	const int Steps = 27000;
 	for (const int Every : { 1, 7, 45 })
 	{
 		const std::string Different = SimTest::DiffersAfterReloads(Start, Steps, Every, &StepWhole, &ReloadWhole);
