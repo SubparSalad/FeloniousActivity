@@ -1,6 +1,8 @@
 # The perfect weed simulator, in one room
 
-**Status: a proposal, waiting for your choice (23 December 2026).** You set the bar: the one-room demo has to be the perfect weed simulator, and no proper demo is released before it is. This page says what that means for one room, follows the plant from seed to sale, and proposes a finish line. Nothing is built by this page. Once you choose, the accepted finish line moves into the [one-room demo build order](../one-room-demo.md) and this page stays as the record of why.
+**Status: decided on 23 December 2026.** You chose all eight must-haves. They are now [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) in the one-room demo build order, built after version one. The specials are still yours to pick, any time. This page stays as the record of why.
+
+You set the bar: the one-room demo has to be the perfect weed simulator, and no proper demo is released before it is. This page says what that means for one room, follows the plant from seed to sale, and gives the finish line. Nothing is built by this page.
 
 *This is game design research, not a growing guide. It leaves out amounts, recipes and methods, like the [book check](../research/cannabis-books.md) it builds on.*
 
@@ -60,7 +62,7 @@ Book names are the short names from the [book check](../research/cannabis-books.
 | 6 | Air and smell | Runs a fan, vents the room, sniffs at the door. Stale damp air brings mold. Smell peaks at ripeness and cutting (Handbook, Horticulture) | **On:** the plant's smell is worked out, but nothing in version one reacts to it. **Off:** fan, filter, temperature, damp | A fan you aim, and a smell you can see hanging in the room that grows through flowering |
 | 7 | Training | Bends and ties a branch or pinches the top for a shorter, wider plant. It costs recovery time, and the books dispute how much it gains (Horticulture, Grow Bible) | **Missing.** Models of a topped plant exist, the rule doesn't | In a closet with a lamp on a chain, bending is how a real grower makes a tall plant fit |
 | 8 | Sexing | Inspects the joints. Males show small balls on stalks, females two pale hairs. One open male cluster can seed a room (Grow Bible, Rosenthal) | **Off:** males, pollen, seeded buds that are lighter and weaker. **Missing:** a stressed female growing male flowers | Looking closely at a joint, deciding, and pulling the plant before it opens |
-| 9 | Flowering | Switches to long nights and watches the stretch, then the first flowers in one to three weeks (Rosenthal, Horticulture) | **On** for the autoflower, by age. **Off** by light, and its rule is the one the book check found wrong: it adds up lit hours where the plant needs one long unbroken night. The fix and the broken-nights rule are being designed now, in their own pull request | You turn the timer and the plant answers. Break the nights and it answers that too |
+| 9 | Flowering | Switches to long nights and watches the stretch, then the first flowers in one to three weeks (Rosenthal, Horticulture) | **On** for the autoflower, by age. **Off** by light. The rule the book check found wrong is fixed: a plant now needs one long unbroken night to start flowering. What broken nights do to a plant already in flower is being designed now, in its own pull request | You turn the timer and the plant answers. Break the nights and it answers that too |
 | 10 | Harvest | Puts a magnifier on the resin heads: clear, cloudy, amber. Hair color is weak evidence. The window is days, not weeks (Horticulture, Rosenthal) | **On:** a ripe window, and strength that depends on when you cut. **Off:** the loupe | The loupe in your hand, and a judgment call. The naked eye misleads, as it really does |
 | 11 | Trimming | Snips leaf from bud. Slow, sticky work, and rough handling sheds resin (Botany, Horticulture) | **On:** trim quality changes how the bud looks. The hold-and-click trim is in the browser prototype | Good as planned for build week 10 |
 | 12 | Drying | Hangs branches somewhere dark and airy, bends a stem to test. Ready when it snaps. Rushed is harsh, slow and damp is mold. Fresh buds weigh about four times their dry weight (Botany, Horticulture) | **Off.** Version one cuts buds already dry, a gray-box shortcut | Clipping branches to the line, and bending a stem each day until it snaps |
@@ -82,7 +84,7 @@ From [similar games](../research/similar-games.md):
 
 Sizes are build weeks of about 20 hours, **for you in the editor**. They are estimates, measured against version one's own weeks, and nobody has built one yet, so any of them could be off by half either way. Claude's side (rules, tables, guides, tests) is not counted, because it doesn't cost you evenings.
 
-### Must have
+### Must have (all accepted)
 
 Without these, a grower would say "that's not how it goes" inside one grow.
 
@@ -94,7 +96,7 @@ Without these, a grower would say "that's not how it goes" inside one grow.
 | M4 | The bud tells its story: look closely at it, and customers react and pay by quality | Steps 16 and 17, and tests 3 and 5. Without it careful growing earns the same as careless | Off | 2 |
 | M5 | Feeding, with leaves that answer | Step 5. The other half of daily care beside water | Off | 2 |
 | M6 | Two seed packets: the autoflower and one strain that flowers by light | Steps 1 and 9. Gives the first real choice | Off | 1 |
-| M7 | A light switch, the outlet timer, the true flowering rule and broken nights | Steps 3 and 9. Indoors, the light cycle is the grower's main lever | Off, with the rule fix still being designed | 3 |
+| M7 | A light switch, the outlet timer, the true flowering rule and broken nights | Steps 3 and 9. Indoors, the light cycle is the grower's main lever | Off. The flowering rule is fixed; broken nights are still being designed | 3 |
 | M8 | A fact pass over every plant line on screen | Test 4 | Claude only | 0 |
 
 **Total: about 12 build weeks, roughly three months of evenings, on top of version one's 26.**

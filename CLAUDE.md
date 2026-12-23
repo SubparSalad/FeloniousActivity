@@ -8,6 +8,8 @@ Read this before every task in this repository. It holds the decisions already m
 
 **Current stage: 1, Prototype.** One room, one plant, played solo. Grow one plant, weigh and bag it by hand, name it, take an order by text, sell it, and see the day's result. Done when selling the first harvest is fun. See [docs/roadmap.md](docs/roadmap.md). Build version one of the one-room demo in the order of [docs/one-room-demo.md](docs/one-room-demo.md), one feature at a time, and check each against its **Done when** test.
 
+**The demo's bar:** the one-room demo has to be the perfect weed simulator, and no proper demo is released before it is. After version one's fun check come the eight must-haves of [the grower's cut](docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator). Version one stays the early private build.
+
 ## Who you are working with
 
 The developer is the director, designer and tester, and is new to coding. You write the code.

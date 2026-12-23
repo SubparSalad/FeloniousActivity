@@ -1694,3 +1694,41 @@ SIM_TEST("under the loupe: clear turns cloudy up to ripe, then amber, half amber
 	Check(EStage::Dead, 0.25f, 0.75, 0.25, 0.0, "a plant that died in flower keeps its buds as they were");
 	Check(EStage::Dead, 0.f, 1.0, 0.0, 0.0, "one that died before flowering has none");
 }
+
+namespace
+{
+	// The hour (1 is the first) a plant that is old enough to flower does so under a lamp
+	// timed by bLit, after a day of constant light. 0 if it is still vegetative after ten days.
+	int FlowersAtHour(bool (*bLit)(int Hour))
+	{
+		const FRules Rules = RoundRules();
+		const FStrain& Strain = StrainRow("QuietNeighbor");
+		FPlant Plant = ContentPlant(EStage::Vegetative);
+		Plant.StageHours = Strain.VegDays * HoursPerDay;
+		for (int Hour = 0; Hour < Days(10); ++Hour)
+		{
+			Plant.Water = 0.5f;
+			AdvanceGameHour(Plant, Strain, Rules, FLight{ bLit(Hour) ? 1.f : 0.f, 0.f });
+			if (Plant.Stage != EStage::Vegetative)
+			{
+				return Plant.Stage == EStage::Flowering ? Hour + 1 : 0;
+			}
+		}
+		return 0;
+	}
+}
+
+SIM_TEST("flowering needs one unbroken night, not the same dark hours in pieces")
+{
+	const auto Steady = [](int Hour) { return Hour % HoursPerDay < 12; };
+	const auto NightOverMidnight = [](int Hour) { return (Hour + 18) % HoursPerDay < 12; };
+	const auto SixOnSixOff = [](int Hour) { return Hour / 6 % 2 == 0; };
+	const auto OneLampCheck = [](int Hour) { return Hour % HoursPerDay < 12 || Hour == 18; };
+	const auto NightlyLampCheck = [](int Hour) { return Hour % HoursPerDay < 12 || Hour % HoursPerDay == 18; };
+
+	EXPECT_NEAR(FlowersAtHour(Steady), 24, 0, "12 on, 12 off flowers at the end of the first night");
+	EXPECT_NEAR(FlowersAtHour(NightOverMidnight), 24, 0, "a daily night that the 24-hour record cuts in two still counts as one");
+	EXPECT_NEAR(FlowersAtHour(SixOnSixOff), 0, 0, "two 6-hour nights a day never flower");
+	EXPECT_TRUE(FlowersAtHour(OneLampCheck) > 24, "one lit hour in the middle of the night puts it off");
+	EXPECT_NEAR(FlowersAtHour(NightlyLampCheck), 0, 0, "a lamp check every night stops it flowering at all");
+}
