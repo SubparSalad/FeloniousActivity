@@ -41,7 +41,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -778,6 +778,7 @@ class Compiler:
         self.folder = folder
         self.command, self.version = find_compiler()
         self.library = []
+        self.precompiled = {}   # module name -> CoreMinimal.h compiled ahead with that module's settings
 
     def ready(self):
         if self.command is None:
@@ -809,6 +810,8 @@ class Compiler:
                 jobs.append((source.module, checker.root / source.shown, source.shown, {source.shown}))
         jobs = [job for job in jobs if only is None or job[3] & only]
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+            # Worth it only for a module with more than a couple of files to compile.
+            list(pool.map(self.precompile, [module for module, files in Counter(job[0] for job in jobs).items() if files > 2]))
             objects = list(pool.map(self.compile, jobs))
         if only is None and all(objects):
             built = [(job[0], each) for job, each in zip(jobs, objects) if job[0] in checker.modules]
@@ -816,18 +819,35 @@ class Compiler:
             self.check_shared(built)
         return len(jobs)
 
-    def compile(self, job):
-        module, path, shown, _ = job
+    def arguments(self, module):
+        """The compiler and its settings for one module's files."""
         root = self.checker.root
-        made = self.folder / "Objects" / module / f"{path.stem}-{abs(hash(str(path)))}.o"
-        made.parent.mkdir(parents=True, exist_ok=True)
         includes = ["-I", str(self.folder / "Generated" / module), "-isystem", str(root / "Tools/unreal-stubs")]
         for name, folder in self.checker.modules.items():
             includes += ["-I", str(folder / "Public"), *(["-I", str(folder / "Private")] if name == module else []), "-I", str(self.folder / "Generated" / name)]
         includes += ["-I", str(self.folder / "Pasted")]
         exports = [f"-D{name.upper()}_API=__attribute__((visibility(\"default\")))" for name in {*self.checker.modules, "FeloniousActivity"}]
-        result = subprocess.run([self.command, *FLAGS, *self.library, *exports, "-include", "CoreMinimal.h", *includes, "-c", str(path), "-o", str(made)],
-                                capture_output=True, text=True, cwd=root)
+        return [self.command, *FLAGS, *self.library, *exports, *includes]
+
+    def precompile(self, module):
+        """Compiles CoreMinimal.h, which every file is made to start with, once instead of once per file.
+        Nothing else may go in: a header that a file didn't include itself would hide that its #include is missing."""
+        folder = self.folder / "Precompiled"
+        folder.mkdir(parents=True, exist_ok=True)
+        empty, made = folder / f"{module}.h", folder / f"{module}.pch"
+        empty.write_text("", encoding="utf-8")
+        command = [*self.arguments(module), "-include", "CoreMinimal.h", "-x", "c++-header", str(empty), "-o", str(made)]
+        # If it fails, each file reads CoreMinimal.h itself and reports what is wrong there.
+        if subprocess.run(command, capture_output=True, cwd=self.checker.root).returncode == 0:
+            self.precompiled[module] = made
+
+    def compile(self, job):
+        module, path, shown, _ = job
+        root = self.checker.root
+        made = self.folder / "Objects" / module / f"{path.stem}-{abs(hash(str(path)))}.o"
+        made.parent.mkdir(parents=True, exist_ok=True)
+        first = ["-include-pch", str(self.precompiled[module])] if module in self.precompiled else ["-include", "CoreMinimal.h"]
+        result = subprocess.run([*self.arguments(module), *first, "-c", str(path), "-o", str(made)], capture_output=True, text=True, cwd=root)
         if result.returncode == 0:
             return made
         text = result.stderr.replace(str(root) + "/", "").replace(str(self.folder / "Pasted") + "/", "Data/row-structs.md, ")
