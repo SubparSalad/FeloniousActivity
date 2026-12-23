@@ -13,7 +13,7 @@ Page: checks-and-scripts
 
 ```diff
 @@ test-prototype.sh @@
-- "$NODE" "$BUILD/goals.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+- "$NODE" "$Test" "$WEB" || FAILED=$((FAILED + 1))
 ```
 
 This starts one test in Node and waits for it to end, for as long as that takes. The test did end: its last
