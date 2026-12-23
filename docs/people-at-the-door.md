@@ -168,7 +168,7 @@ Doreen lives across the hallway, so she's the one person with a life you can wat
 | About 4:15 to 5 p.m. | In her doorway | Sergeant walks the hallway. He sits down in front of your door |
 | About 5:45 to 10:15 p.m. | At her peephole | The small light in her door goes out for as long as someone stands at yours |
 | 11:15 p.m. | Asleep | The strip of light under her door goes out |
-| Any other time | At home | A podcast through the wall |
+| Any other time | At home | A podcast through the wall, from 2:15 to 9 p.m. |
 
 ```mermaid
 stateDiagram-v2
