@@ -25,6 +25,20 @@ For every fixed bug: the code that was broken, the code that replaced it, and wh
 | [Checks and scripts](checks-and-scripts.md) | The scripts that test, check and package the project. | 21 |
 | [Guides, art and sound](guides-and-art.md) | Written guides with wrong instructions, and pictures and models that looked wrong. | 11 |
 
+**Fixed, but not explained yet (11):**
+
+- [The closet looked wide open before it had been opened: the door covered only the right side](../bugs/closet-drawn-open-before-it-is.md)
+- [A tray with nothing left on it stayed as a tab at the scale](../bugs/empty-trays-stay-on-the-scale.md)
+- [Where a browser couldn't keep the run, the end of the day still showed "Save and quit" and said nothing](../bugs/end-of-day-silent-when-run-is-not-kept.md)
+- [With a keyboard, Enter pressed straight after Tab had moved to a thing in another place was lost while the room turned](../bugs/enter-after-tab-is-lost.md)
+- [While a customer haggled over a bag bigger than they asked for, with a right-sized one still on the table, a text for that bigger size showed no "not enough bud" warning, though the sale would leave nothing to fill it](../bugs/haggled-bag-counts-as-spare.md)
+- [With a bag or the can in your hand, the bar for it lay over the bottom of the room, and on a small phone the phone, the bags and the mattress couldn't be touched until you put it down](../bugs/hand-bar-covers-the-room-on-small-phones.md)
+- [A lamp hung high could sit under the goal strip on a small phone, where it could no longer be dragged down](../bugs/high-lamp-hides-under-the-goal-strip.md)
+- [On a phone held upright, the count on the right-most pile of bags was half off the edge](../bugs/last-bag-count-off-the-screen.md)
+- [In a browser that keeps nothing, an update of the page while you were on the title screen lost the run](../bugs/page-update-on-the-title-loses-an-unkept-run.md)
+- [With one run open in two tabs, each kept its own copy and the last one closed won, without a word](../bugs/two-tabs-overwrite-each-other.md)
+- [Closing the page while naming your product lost what you had typed, and closing it while trimming lost the cuts you had made](../bugs/typed-name-and-cuts-lost-on-closing.md)
+
 <!-- End of the list -->
 
 ## How to read a fix

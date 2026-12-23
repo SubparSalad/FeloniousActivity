@@ -10,13 +10,13 @@ Every bug found in Felonious Activity so far: what went wrong, what was done abo
 
 | Part | What it is | Fixed | Still open |
 | --- | --- | ---: | ---: |
-| Browser prototype | The version the developer tests with on a phone or in a browser | 32 | 2 |
+| Browser prototype | The version the developer tests with on a phone or in a browser | 43 | 1 |
 | Game rules | How plants, people, police and money behave. Most of these are for later versions, not playable yet | 74 | 23 |
 | Saves | Keeping your game and opening it again | 35 | 6 |
 | Art and sound | Models, pictures and sounds | 3 | 0 |
 | Guides | The written guides and plans | 8 | 1 |
 | Tools | The project's own scripts and checks | 35 | 7 |
-| **All** | | **187** | **39** |
+| **All** | | **198** | **38** |
 
 > [!NOTE]
 > Nothing here was found by a player yet, because there is no build to play. These bugs were found by tests, by the bug checks and by the developer in the browser version. No fix has been tried in Unreal Engine.
@@ -52,7 +52,6 @@ Every bug found in Felonious Activity so far: what went wrong, what was done abo
 - **Saves.** A run that gets its heat part way through starts heat's clock at 7 on day 1, whatever day the run is on. That happens when a save holds no heat yet or its heat can't be read. From then on late visits don't count as night visits, mornings come at the wrong hour and an inspection is dated in the past. Still open: starting heat needs to be told the run's own time. *Found 23 December 2026.*
 - **Game rules.** Heat can sag by up to two fifths and climb back with nothing changed in the room. It happens when a cause of heat is set to linger for weeks: the list of marks fills, the oldest are merged into one, and that one runs out all at once. Today's numbers never fill the list (smell lasts five days), so it only shows if a cause is tuned to last much longer. *Found 23 December 2026.*
 - **Saves.** A pot that has stopped saving (its saved plant couldn't be loaded, or a number in it got too big for a save) refuses to be harvested and says why in red, but Can Harvest still says yes. A prompt built on it offers a cut that does nothing. The tray does the same: it shows its grams and gives none. *Found 23 December 2026.*
-- **Browser prototype.** While a customer haggles over a bag bigger than they asked for, with a right-sized one still on the table, a text for that bigger size shows no "not enough bud" warning, though the sale will leave nothing to fill it. The page is not told which bag is on offer. *Found 23 December 2026.*
 - **Game rules.** A skill table gives experience for reading a grow guide (`Book_GrowGuide`), but nothing in any table offers that book, so the experience could never be earned. *Found 23 December 2026.*
 - **Game rules.** The front businesses and the rival crew each use one row of dice for what the world does and for what you do, so a free action of yours moves the world's next roll. Load a save, fold one sheet at the laundromat, and who comes in on Monday, what breaks or the news changed in 12 of 40 saves. Load the save from the morning a rival crew plans a move, spread a story first, and the move was never planned in 46 of 51. The selling rules promise that a reload can't re-roll anything, and these two don't keep it. The fix is a second saved row of dice in each, which changes the save, so it needs its own job. Neither is in the game yet. *Found 23 December 2026.*
 - **Game rules.** When an inspection is ordered late in the morning, as the rival crew's is at 10, the police flyer comes under the door a day before the inspection notice, and the notice leaves one day to get ready instead of two. The inspection that heat sets off by itself, at 7, is fine. Full game only. *Found 23 December 2026.*
@@ -63,7 +62,7 @@ Every bug found in Felonious Activity so far: what went wrong, what was done abo
 - **Game rules.** Clean money can look unexplained. Take cash out of your bank and spend it where people see it, and the money meter counts it as cash you cannot explain, so it can put a lifestyle flag in your case file, and the money investigator can send a letter about it. The bank's own records should explain it. This is the bank of the front businesses, which isn't in the game you can play today. *Found 23 December 2026.*
 - **Tools.** The `BondReady` phone call in `Data/Custody/DT_PhoneCalls.csv` can take more than 100 percent off the bail and pass every repository check, and the game then refuses to load the custody tables. *Found 23 December 2026.*
 
-## Fixed on 23 December 2026 (106)
+## Fixed on 23 December 2026 (117)
 
 **Browser prototype**
 
@@ -82,6 +81,17 @@ Every bug found in Felonious Activity so far: what went wrong, what was done abo
 - [The phone let you promise bud you didn't have](fixes/browser-runs.md#the-phone-let-you-promise-bud-you-didnt-have)
 - [The summary promised a harvest from a plant that had died](fixes/browser-runs.md#the-summary-promised-a-harvest-from-a-plant-that-had-died)
 - [When the seeds ran out, nothing said so](fixes/browser-runs.md#when-the-seeds-ran-out-nothing-said-so)
+- The closet looked wide open before it had been opened: the door covered only the right side. Now it is shut, with the lamp showing under it, and tapping anywhere on the door opens it.
+- A tray with nothing left on it stayed as a tab at the scale. Now it drops out of the row.
+- Where a browser couldn't keep the run, the end of the day still showed "Save and quit" and said nothing. On a full device the other screens also blamed the browser. Now the end of the day says so, with the right reason, and its button says "Quit to title".
+- With a keyboard, Enter pressed straight after Tab had moved to a thing in another place was lost while the room turned. Now the room is there at once and Enter works.
+- While a customer haggled over a bag bigger than they asked for, with a right-sized one still on the table, a text for that bigger size showed no "not enough bud" warning, though the sale would leave nothing to fill it. Now the bag on offer doesn't count, and neither does the order it is being haggled over.
+- With a bag or the can in your hand, the bar for it lay over the bottom of the room, and on a small phone the phone, the bags and the mattress couldn't be touched until you put it down. Now the bar has its own room under the drawing, and with large text on a narrow phone it keeps to the name and the button. Only the price card of a haggle still lies over the room.
+- A lamp hung high could sit under the goal strip on a small phone, where it could no longer be dragged down. Now its light is a handle too.
+- On a phone held upright, the count on the right-most pile of bags was half off the edge. Now the piles stand a little further left.
+- In a browser that keeps nothing, an update of the page while you were on the title screen lost the run. Now the page takes its copy along.
+- With one run open in two tabs, each kept its own copy and the last one closed won, without a word. Now the tab that started or continued the run last owns it, and the other stops, says so and offers to take it back.
+- Closing the page while naming your product lost what you had typed, and closing it while trimming lost the cuts you had made. Both are still there when you come back to the job.
 
 **Game rules**
 
