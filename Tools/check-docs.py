@@ -20,6 +20,8 @@ What it checks, in every Markdown page (and paths in scripts too):
      request with a new test used to change that number, so any two of them collided.
   7. The playtest targets: the printed sheet and the first ten minutes' page give
      the same times as Tools/playtest/targets.csv.
+  8. Row counts: where the first table of Data/README.md says how many rows a data
+     table has in a demo version, the table has that many.
 
 It can't tell whether two pages describe a design differently. That still takes
 a reader.
@@ -34,6 +36,7 @@ import csv
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path, PurePosixPath
 from posixpath import normpath
 from urllib.parse import unquote
@@ -43,6 +46,7 @@ INDEX = "docs/README.md"
 FRONT_PAGE = "README.md"
 PLUGIN = "Plugins/FeloniousSim"
 TARGETS = "Tools/playtest/targets.csv"
+DATA_README = "Data/README.md"
 
 # Tables and models that a design proposes and nobody has made yet. Add a name here when
 # a doc proposes one, and take it out when it arrives in Data/ or SourceArt/.
@@ -78,6 +82,10 @@ IN_TABLE = re.compile(
     r"`(\w+)`(?: \([^)]*\))?(?: (?:columns?|row|preset))? (?:in|of|from) (?:the )?"
     r"(?:`(\w+)` (?:row|rows|rules|preset) (?:in|of) (?:the )?)?`(?:\w+/)*(DT_\w+)`")
 COUNT_CLAIM = re.compile(r"\b(\d+)(?: of (\d+))? tests\b")
+# In Data/README.md's first table: the link to a data table, and what its last cell can say between two commas.
+TABLE_LINK = re.compile(r"\[((?:\w+/)+\w+\.csv)\]\(")
+ROWS_IN_VERSION = re.compile(r"(\d+)\b[^()]*?(?: in v(\d+)|\(v(\d+)\))$")      # "3 in v6", "12 problems (v4)"
+ROWS_IN_VERSIONS = re.compile(r"(\d+) more \(v(\d+) to v(\d+)\)$")              # "21 more (v2 to v5)"
 
 problems = []
 
@@ -232,6 +240,50 @@ def check_playtest_targets():
                             f"but {TARGETS} says {' and '.join(expected)}.")
 
 
+def check_row_counts(pages):
+    """Data/README.md says how many rows each data table has in which demo version. Somebody adds a row to a table,
+    and the number here stays behind. Only numbers are checked: a cell that names its rows promises no count."""
+    def rows(count):
+        return f"{count} row{'' if count == 1 else 's'}"
+
+    counted = False
+    for number, line in enumerate(pages.get(DATA_README, "").split("\n"), 1):
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")] if line.startswith("|") else []
+        if cells[-2:] == ["Rows in version one", "Rows later"] or not cells:
+            counted = bool(cells)       # the tables further down have other columns
+            continue
+        link = TABLE_LINK.match(cells[0])
+        if not counted or not link or not (ROOT / "Data" / link.group(1)).is_file():
+            continue
+        with open(ROOT / "Data" / link.group(1), encoding="utf-8-sig", newline="") as file:
+            versions = Counter(row.get("Version") for row in csv.DictReader(file))
+        if None in versions:
+            continue                    # no Version column, so nothing to count by
+        where, table = f"{DATA_README}:{number}", PurePosixPath(link.group(1)).stem
+        first, later = cells[-2], cells[-1]
+        if re.match(r"\d+\b", first) and int(re.match(r"\d+", first).group()) != versions["1"]:
+            problem(where, f'it says "{first}" for version one, but {table} has {rows(versions["1"])} with Version 1 now.')
+        told = set()
+        for piece in later.split(", "):
+            one, many = ROWS_IN_VERSION.match(piece), ROWS_IN_VERSIONS.match(piece)
+            if one:
+                version = one.group(2) or one.group(3)
+                told.add(version)
+                if int(one.group(1)) != versions[version]:
+                    problem(where, f'it says "{piece}", but {table} has {rows(versions[version])} with Version {version} now.')
+            elif many:
+                span = [str(version) for version in range(int(many.group(2)), int(many.group(3)) + 1)]
+                told.update(span)
+                if int(many.group(1)) != sum(versions[version] for version in span):
+                    problem(where, f'it says "{piece}", but {table} has {rows(sum(versions[version] for version in span))} '
+                                   f"with Version {span[0]} to {span[-1]} now.")
+        left_out = sorted((version for version in versions if version.isdigit() and version != "1"
+                           and not re.search(rf"\bv{version}\b", later) and version not in told), key=int)
+        if told and left_out:
+            problem(where, f'"{later}" leaves out the {rows(sum(versions[version] for version in left_out))} {table} has '
+                           f"with Version {' and '.join(left_out)}.")
+
+
 def main():
     argparse.ArgumentParser(description="Check that the docs still match the repository.").parse_args()
     files = repository_files()
@@ -248,13 +300,14 @@ def main():
     check_front_page(files)
     check_test_count(pages, files)
     check_playtest_targets()
+    check_row_counts(pages)
 
     if problems:
         for line in problems:
             print(f"  ✗ {line}")
         print(f"\nFound {len(problems)} problem(s) in the docs.")
         return 1
-    print(f"  ✓ Docs: {len(pages)} pages read, links, names and the playtest targets are right, and no test count is written down.")
+    print(f"  ✓ Docs: {len(pages)} pages read, links, names, the playtest targets and the row counts are right, and no test count is written down.")
     return 0
 
 
