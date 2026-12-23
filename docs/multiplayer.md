@@ -163,7 +163,7 @@ Built in `UEconomyComponent`, which goes on the game state.
 | One player sleeps | Nothing until everyone sleeps | "1 of 2 asleep" |
 | One takes from the jar the other is weighing from | At most what is off the pan leaves the jar. The pan settles and the new reading goes out | The reading drop, if buds had to come off the pan |
 | Both end the same visit: each opens the door on the inspector or the deputy in the same moment | The first request ends the visit and the second is refused. The heat model adds an inspection's heat, or cuts the heat after a clean knock, every time it is told a visit is over, so the server tells it once | The door already open |
-| Everyone is asleep and the night runs | The night runs once for the room and rests each player once. Told twice, the Nerve model rests a player twice | The same summary |
+| Everyone is asleep and the night runs | The night runs once for the room and rests each player once, with one call for the whole night. Told twice, the Nerve model rests a player twice, and eight calls of an hour don't rest the same as one of eight hours | The same summary |
 | One hands a bag over while the other reaches for it | The bag belongs to the order from the offer on (see [the door](#orders-the-door-and-haggling-features-11-to-13)) | The bag gone from the hand |
 
 ## Joining, leaving and the host leaving
