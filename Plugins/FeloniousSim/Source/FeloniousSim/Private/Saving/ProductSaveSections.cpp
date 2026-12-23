@@ -31,6 +31,9 @@ namespace SaveSim
 			PlantSim::EGrade Grade;
 			bool bReadyToSell;
 			float WeightGrams;
+			float CutRipeness;
+			PlantSim::ETrouble WorstTrouble;
+			float WorstTroubleStress;
 		};
 		struct FBagFields
 		{
@@ -116,6 +119,10 @@ namespace SaveSim
 			constexpr std::uint16_t Grade = 9;
 			constexpr std::uint16_t ReadyToSell = 10;
 			constexpr std::uint16_t WeightGrams = 11;
+			// What the grow was like. A bag from before these reads as not known and no trouble.
+			constexpr std::uint16_t CutRipeness = 12;
+			constexpr std::uint16_t WorstTrouble = 13;
+			constexpr std::uint16_t WorstTroubleStress = 14;
 		}
 
 		// Inside a piece of gear.
@@ -185,6 +192,19 @@ namespace SaveSim
 		Out.WriteInt32(Grade, static_cast<std::int32_t>(Quality.Grade));
 		Out.WriteBool(ReadyToSell, Quality.bReadyToSell);
 		Out.WriteFloat(WeightGrams, Quality.WeightGrams);
+		// Left out when not known, so a report card from before them stays as it was.
+		if (Quality.CutRipeness != PlantSim::FQuality{}.CutRipeness)
+		{
+			Out.WriteFloat(CutRipeness, Quality.CutRipeness);
+		}
+		if (Quality.WorstTrouble != PlantSim::ETrouble::None)
+		{
+			Out.WriteInt32(WorstTrouble, static_cast<std::int32_t>(Quality.WorstTrouble));
+		}
+		if (Quality.WorstTroubleStress != 0.f)
+		{
+			Out.WriteFloat(WorstTroubleStress, Quality.WorstTroubleStress);
+		}
 	}
 
 	bool ReadQuality(const FFieldReader& In, PlantSim::FQuality& Out, std::string& OutProblem)
@@ -206,16 +226,22 @@ namespace SaveSim
 		Float(Consistency, Quality.Consistency);
 		Float(Overall, Quality.Overall);
 		Float(WeightGrams, Quality.WeightGrams);
+		Float(CutRipeness, Quality.CutRipeness);
+		Float(WorstTroubleStress, Quality.WorstTroubleStress);
 		std::int32_t GradeValue = 0;
 		In.ReadInt32(Grade, GradeValue);
+		std::int32_t TroubleValue = 0;
+		In.ReadInt32(WorstTrouble, TroubleValue);
 		In.ReadBool(ReadyToSell, Quality.bReadyToSell);
-		bOk = bOk && GradeValue >= 0 && GradeValue <= static_cast<std::int32_t>(PlantSim::EGrade::Exotic) && Quality.WeightGrams >= 0.f;
+		bOk = bOk && GradeValue >= 0 && GradeValue <= static_cast<std::int32_t>(PlantSim::EGrade::Exotic) && Quality.WeightGrams >= 0.f
+			&& TroubleValue >= 0;
 		if (!bOk)
 		{
 			OutProblem = "A bag's grade in the save is damaged.";
 			return false;
 		}
 		Quality.Grade = static_cast<PlantSim::EGrade>(GradeValue);
+		Quality.WorstTrouble = TroubleValue < PlantSim::TroubleCount ? static_cast<PlantSim::ETrouble>(TroubleValue) : PlantSim::ETrouble::None; // one of a later game
 		Out = Quality;
 		return true;
 	}

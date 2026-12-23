@@ -299,7 +299,7 @@ class MistakesInALine(Workshop):
 
     def test_a_missing_closing_quote_when_the_line_has_more_text(self):
         self.replace("Growing/DT_Equipment.csv", '"Fabric pot, 11 L"', '"Fabric pot, 11 L')
-        self.assert_says("Data/Growing/DT_Equipment.csv:4:11\n", "Row Pot_11L", "never closes", count=1)
+        self.assert_says("Data/Growing/DT_Equipment.csv:4:12\n", "Row Pot_11L", "never closes", count=1)
 
     def test_a_comma_too_many_between_the_column_names(self):
         self.replace("Economy/DT_PackageSizes.csv", "DisplayName,Grams,", "DisplayName,,Grams,")
@@ -328,7 +328,7 @@ class MistakesInALine(Workshop):
 
     def test_a_space_before_the_opening_quote(self):
         self.replace("Growing/DT_Equipment.csv", ',"Fabric pot, 11 L"', ', "Fabric pot, 11 L"')
-        self.assert_says("Data/Growing/DT_Equipment.csv:4:11\n", "Row Pot_11L", "space before the opening quote", count=1)
+        self.assert_says("Data/Growing/DT_Equipment.csv:4:12\n", "Row Pot_11L", "space before the opening quote", count=1)
 
     def test_a_comma_at_the_end_of_the_line(self):
         self.replace("Economy/DT_PackageSizes.csv", 'per gram."', 'per gram.",')

@@ -3,6 +3,8 @@
 
 #include "Crafting/RecipeLearning.h"
 
+#include "Core/PresetRows.h"
+
 #include "../Saving/RowNames.h"
 
 namespace CraftSim
@@ -33,7 +35,7 @@ namespace CraftSim
 		FLessons Lessons;
 		for (const FLesson& Row : Rows)
 		{
-			if (DemoVersion >= Row.Version)
+			if (PresetRows::InPlay(Row.Version, DemoVersion))
 			{
 				Lessons.push_back(Row);
 			}

@@ -64,7 +64,7 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
 | [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
 | [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
-| [Multiplayer](multiplayer.md) | How will co-op work: what lives on the server, and who owns a save? |
+| [Multiplayer](multiplayer.md) | How do friends join the demo in the browser game, who hosts, and what happens when the host drops? Then how will co-op work in Unreal: what lives on the server, and who owns a save? |
 | [Mods, cheats and security](mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
 
 ## The world and the story
@@ -172,7 +172,7 @@ These pages are for whoever builds the game.
 | [Builds and releases](builds-and-releases.md) | Which build gets made when, for Linux, Windows and Steam Deck? |
 | [Making a build](guides/making-a-build.md) | How do you make a build that testers can run without Unreal? |
 | [Windows builds](guides/windows-builds.md) | How will the Windows version be made on a second drive? |
-| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? |
+| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? || [To review: hanging and jarring](to-review/hanging-and-jarring.md) | Which choices on the line and jar try-out are waiting for your yes or no? |
 
 ## Unreal, for later
 
