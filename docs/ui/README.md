@@ -341,7 +341,7 @@ The plant line is the safety net for a run that is going wrong without the playe
 
 **Inputs:** Wake up with Enter, Space or A; Save and quit with a click or the D-pad.
 
-**Build it in UMG:** a full-screen widget with the numbers as rows in two cards. Fill it once, from the economy's **Day Ended** event, and never update it while it's up.
+**Build it in UMG:** a full-screen widget with the numbers as rows in two cards. Fill it once, and never update it while it's up. Fill it from the economy's **On View Changed**, the first time `LastDay`'s **Day** is a day this PC hasn't shown yet, not from the **Day Ended** event: the numbers are in the view, and a guest's PC gets that event before the view, so a card filled at the event shows the day before there. The host's PC has the view first, so one rule fits both. A guest's PC can't see the host's save either: the server sets a replicated flag when the night's save is written (or can't be), and **Saved** and **Wake up** read that.
 
 **Done when:** after a day with two sales, the card's money in matches the cash taken at the door, the money line fits the day, a plant left dry gets the thirsty line, and Saved appears before Wake up works. After Save and quit and a restart, Continue brings back the same day. Two-player test: both players see the same card.
 

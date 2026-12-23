@@ -251,11 +251,22 @@ namespace CraftSim
 	// The size of one grab.
 	float GrabSize(const FRules& Rules, EGrab Grab, FRandom& Random);
 
-	// Buds on the scale pan. They stay part of their batch until the bag is sealed.
+	// Buds on the scale pan. They stay part of their batch until the bag is sealed, so the pan
+	// should never hold more than its batch has. The pan's own grabs keep to that. Anything else
+	// that shrinks the batch doesn't know about the pan: the other player's hands in the jar, a
+	// burp, hours of drying. See SettlePan.
 	struct FPan
 	{
 		float TrueGrams = 0.f;
 	};
+
+	// Lowers the pan to what its batch still has, when the batch has shrunk under it. Returns the
+	// grams that came off the pan: 0 when the batch covers it. Call it after anything but the
+	// pan's own grabs and SealBag changed the batch (emptying it and filling it again too), and
+	// before showing the reading, so the scale never shows buds that are gone. Whoever else takes
+	// from the batch may take GramsLeftOffPan at most: the buds on the pan are spoken for. A pan
+	// that isn't a real number settles to empty.
+	float SettlePan(FPan& Pan, const PlantSim::FBatch& Batch);
 
 	// Grams of the batch not already on the pan.
 	float GramsLeftOffPan(const PlantSim::FBatch& Batch, const FPan& Pan);
@@ -291,9 +302,14 @@ namespace CraftSim
 	// Seals what is on the pan into a bag: takes exactly those grams out of the batch,
 	// and empties the pan. Uses the weigh step's PerfectBand as the exact band. The verdict
 	// goes by what is really in the bag, so a scale that has drifted can't make a light bag exact.
-	// Returns false, and changes nothing, if the pan is empty or the buds are still too
-	// wet to sell (PlantSim::FQuality::bReadyToSell): fresh-cut buds weigh four times what
-	// they do dry, and nobody pays for the water. Ask before the player starts weighing.
+	// Returns false, sealing nothing and leaving the batch alone, if the pan is empty or the buds
+	// are still too wet to sell (PlantSim::FQuality::bReadyToSell): fresh-cut buds weigh four
+	// times what they do dry, and nobody pays for the water. Ask before the player starts weighing.
+	// It settles the pan first (SettlePan), so after a false the pan can hold less than before.
+	// If settling makes the scale show less than it did when SealBag was called, nothing is sealed
+	// either: show the new reading and let the player decide. SealBag only sees what changed since
+	// the pan last settled. Over a network the request to seal has to carry the reading the player
+	// was looking at, and the server refuses it when its scale shows another (docs/multiplayer.md).
 	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
 		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag, float ScaleDriftGrams = 0.f);
 }
