@@ -334,6 +334,11 @@ DAY_OF_WEEK_ON_BAIL = ("int", 0, 31)
 ANY_PRIORS = 99   # MaxPriors that lets everyone in
 
 TABLES = {
+    "Core/DT_RunCard.csv": {
+        "GoodBudScore": ("num", 1, 100),
+        "EarnedUSD": PRICE,
+        "Notes": MAY_BE_BLANK,
+    },
     "Core/DT_GameRules.csv": {
         "DemoVersion": VERSION,
         "PlantRules": row_of("DT_PlantRules", none=False),

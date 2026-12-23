@@ -31,7 +31,8 @@ namespace SaveSim
 		void WorkerFields(TFields& Fields, TWorker& Worker, const std::vector<std::string>& HireNames)
 		{
 			auto& [Id, Hire, Role, Status, Left, RandomState, Post, AvailableFrom, ShiftStartHour, WorkDays, WorkWaiting, ShiftsThisWeek, Wage,
-				Asking, Earned, Due, DaysLate, bOnPayroll, Xp, MaxSkill, Loyalty, BaseLoyalty, Nerve, Reliability, Honesty, Knows, Met,
+				Asking, Earned, Due, DaysLate, bOnPayroll,
+				bCashForDue, bCashForWeek, Xp, MaxSkill, Loyalty, BaseLoyalty, Nerve, Reliability, Honesty, Knows, Met,
 				bUndercover, bInformant, NextReportAt, HeldUntil, bLawyer, LeftAt, bAngry, Handled, Short, Skimmed] = Worker;
 			Fields.Count(1, Id);
 			Fields.Row(2, Hire, HireNames);
@@ -70,6 +71,14 @@ namespace SaveSim
 			Fields.Amount(35, Handled);
 			Fields.Amount(36, Short);
 			Fields.Amount(37, Skimmed);
+			if (TFields::bReading || Worker.bCashForDue) // left out while no cash, as in saves made before it
+			{
+				Fields.Bool(38, Worker.bCashForDue);
+			}
+			if (TFields::bReading || Worker.bCashForWeek)
+			{
+				Fields.Bool(39, Worker.bCashForWeek);
+			}
 			Fields.Check(Id > 0 && Wage <= HighestWage && Asking <= HighestWage);
 		}
 
