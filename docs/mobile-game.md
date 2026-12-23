@@ -1,0 +1,106 @@
+# The browser game as a mobile game
+
+*Version 1, 23 December 2026. Research from the same day; store rules are research, not legal advice.*
+
+| | |
+| --- | --- |
+| **Fits** | The [browser prototype](../Tools/prototype/README.md), from now on. It started as a test of the PC game's first week. It is now also a phone game of its own, and has to play like one |
+| **What exists** | This page. The prototype already has the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
+| **What doesn't** | Anything in [the build order](#the-build-order) below |
+| **Not here** | The Unreal demo. It keeps its quiet room: no goal strip, no pop-ups ([achievements](achievements.md#when-you-see-one)). Nothing on this page changes it |
+
+## The short version
+
+The game already looks like a phone game. It doesn't yet *play* like one: you can't see your money or your goal while you play, nothing tells a new player what to do for the first minute, nothing happens between visits, and nothing asks you back tomorrow. The plan fixes those four first, in that order, and leaves out everything that sells something. The rules of the simulation stay the real ones, and the cannabis facts stay true to [the books](research/cannabis-books.md).
+
+## What phone games do today
+
+| What the numbers say | Where from | What it means here |
+| --- | --- | --- |
+| A typical sitting lasts 3 to 3.5 minutes. The best tenth of games reach 8. Players come back 4 to 6 times a day | GameAnalytics' 2026 report on 16,262 games, as told by [Innovecs](https://www.innovecsgames.com/blog/mobile-game-retention-benchmarks/) | One game day takes a little over 9 minutes of play. That is one long sitting. A day has to be worth leaving halfway and easy to pick up again |
+| Idle games do better: sittings near 8 minutes, 5.3 a day | [GameAnalytics](https://www.gameanalytics.com/blog/how-to-keep-players-engaged-and-coming-back-to-your-idle-game) | A slow game about waiting for a plant is the right kind of game for a phone |
+| Of 100 new players, 22 come back the next day, 4 after a week, fewer than 1 after a month. For the best tenth: 40, 12 and 4 | [GameAnalytics' 2026 report](https://investgame.net/wp-content/uploads/2026/01/2026-01-20-Mobile_retention_benchmarks_2026.pdf) | Most of the work is the first day |
+| Players leave if the game hasn't shown its worth in the first 5 to 15 minutes | Same report | The first sale has to come inside the first sitting. Today it can, from the stash jar, but nothing leads you there |
+| Start playing at once. No menus first. Teach one step at a time, by doing. Ask for nothing until the player knows the game | [Apple's advice for game makers](https://developer.apple.com/app-store/onboarding-for-games/) | Today a new player meets a menu of four buttons, then a silent room. The first hint comes after 60 seconds |
+| Give a goal beyond the tutorial by day two or three, and a reason to come back tomorrow that belongs to the daily loop | Innovecs, above | Rent is the goal. It's only shown at bedtime |
+
+## What fits, and what the player gets
+
+Start from what the player does, feels and risks: **you check in on a plant and a phone, a few minutes at a time, and every visit moves you toward rent.**
+
+| Phone-game habit | Fits? | Here it becomes |
+| --- | --- | --- |
+| The goal and the money always in sight | **Yes, first** | A strip across the top: the one thing to do next, and the jar against the rent with the days left |
+| The first minute teaches by playing | **Yes, first** | A new player lands in the room, and the strip leads through closet, soil, seed, water, jar, phone, scale, door, pulsing the place to tap. Everything can still be done out of order |
+| Quick, juicy feedback | **Yes** | Cash flies from the door into the strip and the number counts up. A finished step ticks off with a sound and a buzz. A new plant stage gets a moment of its own |
+| Goals that are always in sight | **Yes** | A list of jobs after the first steps, taken from the [achievements](achievements.md) already designed for version one, such as *To the Gram* and *From Scratch* |
+| Collections | **Yes, small** | A sticker book of those jobs, and a page for every product name you made up, with its best batch |
+| A reason to come back each day | **Yes** | The phone is the hook, and it is already in the fiction: texts that arrived while you were out, once per real day, and a line at bedtime about what tomorrow brings. A streak that never punishes a missed day |
+| Things keep growing while you're away | **Your choice** | See [the open choice](#the-open-choice). My pick: the night passes while you're away, and the morning shows what grew |
+| Short sittings | **Yes, test first** | Try a 10-minute day with the Sandbox's day slider (6 minutes from waking to night, instead of 9) before changing any number. Leaving mid-day already loses nothing |
+| Upgrades and unlocks | **Later** | They arrive with the demo's later versions (a better lamp, a second pot). When they exist, the next one always shows, locked, with its price |
+| A run that's still there tomorrow, and an icon on the home screen | **Your choice** | An iPhone forgets the run when the browser closes, because the game lives inside another site's page. Its own web address would fix that and allow "Add to Home Screen". That makes the game public |
+
+## What stays out
+
+| Left out | Why |
+| --- | --- |
+| Ads, purchases, paid currency, loot boxes | How the game earns money is your choice. Nothing is built until you choose ([options](#how-it-could-earn-money)) |
+| Energy bars and timers that stop you playing | They exist to sell the skip. Without a shop they're only friction |
+| Notifications | A browser game can only send them once it's on the home screen, and asking early is the thing Apple says not to do |
+| Leaderboards, guilds, chat | They need accounts and a server, and the game is played alone |
+| Limited-time events | They need somebody running them every week |
+| Starting over for a bonus ("prestige") | Losing the flat and starting again is already the game's own version of it |
+| Helpers that play for you | Crew belongs to the PC game's later versions |
+| Hints that read the plant for you | Reading the plant is the skill. The strip never says "water now" after the first time |
+| Any reward for using drugs, and any real-world how-to | [Content rules](content-rules.md), and Google's store rule below |
+
+## The build order
+
+One small step per pull request, most noticeable first. Steps 1 to 3 only change what the page shows. Steps 4 to 6 change rules, so each gets a review and the balance sweep before it merges.
+
+| | Step | Done when |
+| --- | --- | --- |
+| 1 | **The goal strip** and the guided first minute | A new player reaches the first sale without reading anything but the strip, and the jar and the rent are on screen all day |
+| 2 | **Juice** on cash, finished steps, sealed bags and plant stages | A sale feels like a payday with the sound off |
+| 3 | **Tomorrow, at bedtime** and a welcome back in the morning | The summary says who is coming tomorrow and how the plant stands, and the morning shows what grew overnight |
+| 4 | **Jobs and the sticker book** | The game counts the version-one achievements, the save keeps them, and old saves still open |
+| 5 | **Texts while you were out** and the streak | After a real day away, one regular has written. Computed: how much easier rent gets |
+| 6 | **A shorter day**, if the slider test says so | A number in the tables, for the browser game only |
+
+**How each step is built.** The page shows and the game core decides, as now. The strip works out its line from what the game already reports, so step 1 saves nothing new and every saved run keeps working. A switch in Settings turns the strip off, which gives back the quiet room for testing the PC feel. The playtest report says whether the strip was on.
+
+**Assumptions.** A phone player wants direction more than mystery in the first minute. Showing the jar's total all day doesn't spoil counting it by hand, which stays. Both are guesses until somebody new plays it.
+
+## The open choice
+
+**What happens while you're away?** In most phone farming games the crops grow on the real clock. This plant needs water and a lamp at the right height every day, as the books say a plant in a pot does, so a plant left alone for real hours would wilt or the game would have to pretend somebody cared for it.
+
+| Way | What you'd feel | Cost |
+| --- | --- | --- |
+| **The night passes while you're away** (my pick) | You play a day, go to bed, close the game. Next time, it's morning: the plant is taller, the phone has texts | Small. Almost only what the page shows. The tense week stays as it is |
+| **The real clock** | The plant grows by the hour whether you play or not, and you drop in to water, bag and sell | A new set of rules and a new balance for watering, orders and rent. It becomes a calmer game, and a different one from the PC demo |
+
+## How it could earn money
+
+Nothing here is built. Each store account costs money too (Apple $99 a year, Google $25 once), so none is opened without your yes.
+
+- **Nothing: it's the advert.** Free, with a link to wishlist the PC game. Cheapest, and no store or ad rule applies.
+- **Pay once.** A free first week, then one price for the rest. No ads, and it suits a game about a tense week.
+- **Ads you choose to watch**, for a small in-game favour. The usual choice for idle games, worth 10 to 30 percent on top of purchases ([Adjust](https://www.adjust.com/blog/how-to-make-an-idle-game)). Ad networks restrict drug themes, so this needs its own check first.
+- **Looks only.** Jars, lamps and room colours for sale, never an advantage.
+
+## What the phone stores allow
+
+| Store | What its rules say today | What that means |
+| --- | --- | --- |
+| **Apple** | No apps that "encourage consumption of tobacco and vape products, illegal drugs, or excessive amounts of alcohol". No "facilitating the sale of controlled substances", except licensed pharmacies and legal dispensaries ([guideline 1.4.3](https://developer.apple.com/app-store/review/guidelines/)) | A game isn't a shop, so the second part doesn't apply. The first is why drug use must never be rewarded, which is already a content rule. *Weed Inc: Idle Tycoon* is on sale there, rated 18+, updated this month ([listing](https://apps.apple.com/us/app/-/id1355866764)). Apple did remove *Weed Firm* in 2014 |
+| **Google Play** | No apps that "facilitate the sale of marijuana or marijuana products, regardless of legality"; the examples are real ordering and delivery ([policy](https://support.google.com/googleplay/android-developer/answer/9878810)). The illegal-activities rule also lists "instructions for growing or manufacturing illegal drugs" ([policy](https://support.google.com/googleplay/android-developer/answer/9878877)) | Games aren't named. *Hempire* is on sale there, rated 18+ for drugs, with over 10 million downloads ([listing](https://play.google.com/store/apps/details?id=ca.lbcstudios.hempire)). The line to watch is growing instructions: this game is true to real growing books, so it has to stay a game and never read like a manual |
+
+**So:** a store version looks possible on both, as an adults-only game, and other growing games live there today. It isn't safe: Apple has pulled one before, and both stores decide case by case. The browser needs nobody's approval, which makes it the place to start.
+
+## Links
+
+- Rules and data: the [prototype's README](../Tools/prototype/README.md) and [how its parts talk](../Tools/prototype/interface.md)
+- The first week it was built to test: [one-room demo](one-room-demo.md), [first ten minutes](first-ten-minutes.md)
+- Stores and ratings for the PC game: [age ratings and store rules](research/age-ratings-and-stores.md)
