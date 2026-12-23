@@ -1,11 +1,11 @@
 # Resume: strains, lineage and breeding
 
-**Status (23 December 2026):** merged: the breeding fixes and facts (pull request 273) and the real names (287). [The seed types](../research/cannabis-books.md#the-seed-types) are written, planned as steps B7 and B7b of [the browser game](../mobile-game.md#the-slices), and not built. Bags carry the strain's name, and [the naming box waits for a cross](../to-review/open-choices.md#naming-your-product).
-**Decided by d:** real strain names, make up as little as possible. The demo starts with Northern Lights and Maui Wowie. A player names a product once they breed their own.
+**Status (23 December 2026):** merged: the breeding fixes and facts (pull request 273), the real names (287), [the seed types](../research/cannabis-books.md#the-seed-types) (297), names on bags (299) and [the trademark check](../research/strain-name-trademarks.md) (318). Step B7 has its spec, [your own cross](../proposals/your-own-cross.md), design version 1: nothing of it is built.
+**Decided by d:** real strain names, make up as little as possible. The demo starts with Northern Lights and Maui Wowie. A simple breeding version comes after week two, and a player names only what they bred.
 **Which is which:** `ShortNotice` = Northern Lights Auto, `RentParty` = Maui Wowie, `QuietNeighbor` = Master Kush (Claude's pick), `Bagseed` stays. Row ids never change, so saves keep working.
-**Facts:** [strains and breeding](../research/cannabis-books.md#strains-and-breeding). **Choices:** [to review](../to-review/strain-lineage.md).
-**Left with the old names on purpose:** test messages, save fixtures, the changelog and past bugs. Three design pages and the first ten minutes carry a note at the top.
-**Next:**
-1. When step B7 is built, set `bOwnCross` from the plant's parents and drop the test command `cross` (`Tools/prototype/core/Game.cpp`).
-2. Before the game is sold: have the names checked for trademarks.
-**Risks:** effects are "people report", never a promise or a perk. Old saves with a typed name must keep it.
+**Picks waiting for d:** [to review](../to-review/strain-lineage.md#your-own-cross). **Left with the old names on purpose:** test messages, save fixtures, the changelog and past bugs.
+**Next 3 actions:**
+1. The rules half, three jobs side by side, waiting for nothing: R1 then R2, R3, R4 then R5. R2 should merge before the page half of the grow cycle's slice 7 saves its first genes.
+2. The page half, one step after another: P1 and P2 after the page halves of slices 6 and 7, P3 after B1 and B6 (the second pot). P5 drops the test command `cross`.
+3. Before the game is sold: a lawyer confirms the trademark check. Master Kush is the open one, and B7 brings it into the demo.
+**Risks:** two plants under one lamp aren't measured, because B6 decides how light is shared. Two pots give a named cross within 12 days in half the runs at best. The page's start is close to its 450 KB. Old saves with a typed name must keep it.

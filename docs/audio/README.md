@@ -2,7 +2,7 @@
 
 When each piece of music and each background sound plays, how it follows the clock, the weather and the heat, and how to put version one's part into Unreal.
 
-**Status:** designed and made as placeholders, not in the game. The 54 files are in `SourceArt/Audio/`, made from code for $0. The table that runs them is [`DT_Soundscape`](../../Data/Audio/DT_Soundscape.csv). The sounds of your hands (snips, pours, knocks, cash) are a separate set, listed in [SourceArt/README.md](../../SourceArt/README.md).
+**Status:** designed and made as placeholders, not in the game. The 54 files are in `SourceArt/Audio/`, made from code for $0. The table that runs them is [`DT_Soundscape`](../../Data/Audio/DT_Soundscape.csv). The browser game already plays a few: the hall, the street by day, the small sounds of the building and [four pieces of music](../../Tools/prototype/web/music/CREDITS.md). The sounds of your hands (snips, pours, knocks, cash) are a separate set, listed in [SourceArt/README.md](../../SourceArt/README.md).
 
 ## Hear it now, without Unreal
 

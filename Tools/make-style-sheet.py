@@ -75,7 +75,7 @@ ONLY_OURS = ("docs/visual-style.md", "docs/ui/README.md", "docs/ui/icons.md", "d
 # Drawings, which may also use what the script that makes them uses for the room and the notes.
 DRAWN_BY = {"docs/ui/icons.svg": "Tools/make-icons.py", "docs/ui/wireframes/*.svg": "Tools/make-ui-wireframes.py"}
 # Words that lie on the title screen's dark side, which is a picture and not a panel around them.
-ON_THE_SHADE = ("Name1", "Name2", "Tagline", "SaveTrouble")
+ON_THE_SHADE = ("Tagline", "SaveTrouble")
 FONT_FILES = (".ttf", ".otf", ".ttc", ".woff", ".woff2")
 SELLABLE = "sil open font license"      # what a font's license has to say; add another only after reading it
 

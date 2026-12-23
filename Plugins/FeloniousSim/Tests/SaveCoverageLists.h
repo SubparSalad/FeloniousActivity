@@ -37,6 +37,7 @@
 #include "Economy/PreRolls.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
+#include "Growing/ClosetPollen.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/GrowRoom.h"
 #include "Growing/PlantModel.h"
@@ -281,6 +282,7 @@ NOT_SAVED(PlantSim::FLamp, FromTables) // the last one a pot heard about is in F
 NOT_SAVED(PlantSim::FLampChain, FromTables)
 NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
+NOT_SAVED(PlantSim::FPotInAir, HandedOver, Pot, Air, Plant, Genes) // a view of a pot for one hour's pollen
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
 NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, bNightLeaves, bWaitingForNight, WaterLevel, ClearShare, CloudyShare, AmberShare, BrownHairShare)

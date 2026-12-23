@@ -31,8 +31,9 @@ Run it from the repository root (it works in fish too):
     --animatic B      also make Saved/Trailer/cut-B.mp4: the storyboard timed to
                       the placeholder sounds, to judge the rhythm (needs ffmpeg)
 
-Drawing needs numpy and Pillow (sudo pacman -S python-numpy python-pillow) and
-the models and sounds from Git LFS (git lfs pull). --check needs only Python.
+Drawing needs numpy and Pillow (sudo pacman -S python-numpy python-pillow), the
+models and sounds from Git LFS (git lfs pull), and Chromium for the logo on the
+title cards (sudo pacman -S chromium). --check needs only Python.
 The pictures are storyboards, never game footage, and every one says so.
 """
 
@@ -40,6 +41,8 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
+import importlib
 import json
 import math
 import re
@@ -47,6 +50,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -61,6 +65,7 @@ PICTURES = MARKETING / "storyboard"
 MARKS_CSV = MARKETING / "screenshot-marks.csv"
 MARKS_PAGE = MARKETING / "screenshots.md"
 LAYOUT_CSV = ROOT / "docs" / "level" / "studio-layout.csv"
+LOGO = MARKETING / "store-art" / "blinds" / "logo.svg"   # the game's logo, for the title cards
 
 # Each cut: its name, how long it must be, and the last demo version or stage it may show.
 CUTS = {
@@ -725,6 +730,20 @@ def paragraph(draw, xy, text, face, fill, width, spacing=1.32):
     return y
 
 
+@functools.lru_cache(maxsize=None)
+def logo_picture():
+    """The logo for the title cards, see-through around it. The browser that draws the store art draws it
+    from the same file, so a change to the logo shows here the next time the storyboard is drawn."""
+    from PIL import Image
+    art = importlib.import_module("make-store-art")
+    with tempfile.TemporaryDirectory() as folder:
+        shot = Path(folder) / "logo.png"
+        page = f'<!doctype html><body style="margin:0"><img src="{art.data_url(LOGO.read_text(encoding="utf-8"))}" width="1280">'
+        art.run_browser(page, f"--screenshot={shot}", "--window-size=1280,720", "--default-background-color=00000000")
+        picture = Image.open(shot).convert("RGBA")
+    return picture.crop(picture.getchannel("A").getbbox())
+
+
 def overlay(picture, shot, edit, lines):
     from PIL import Image, ImageDraw
     w, h = picture.size
@@ -771,11 +790,14 @@ def overlay(picture, shot, edit, lines):
         draw.text((w * 0.17, h * 0.18), "A patrol.", font=font("bold", 34 * u), fill=(52, 46, 38))
         paragraph(draw, (w * 0.17, h * 0.33), read, font("text", 30 * u), (52, 46, 38), w * 0.62)
     elif kind == "Title":
-        face = font("bold", 62 * u)
-        draw.text((w / 2 - draw.textlength("FELONIOUS ACTIVITY", font=face) / 2, h * 0.40), "FELONIOUS ACTIVITY", font=face, fill=(243, 241, 236))
+        art = logo_picture()
+        wide = round(w * 0.62)
+        art = art.resize((wide, round(wide * art.height / art.width)), Image.LANCZOS)
+        top = round(h * 0.45 - art.height / 2)
+        picture.alpha_composite(art, ((w - wide) // 2, top))
         face = font("text", 24 * u)
         for i, line in enumerate(filter(None, edit["Caption"].split(" / "))):
-            draw.text((w / 2 - draw.textlength(line, font=face) / 2, h * 0.56 + i * 36 * u), line, font=face, fill=(200, 200, 196))
+            draw.text((w / 2 - draw.textlength(line, font=face) / 2, top + art.height + 34 * u + i * 36 * u), line, font=face, fill=(200, 200, 196))
     elif kind == "Sketch":
         face = font("text", 27 * u)
         shown = wrap(draw, value, face, w * 0.7)

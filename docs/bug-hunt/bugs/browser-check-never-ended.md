@@ -5,6 +5,7 @@ without the part of Node that causes it, and a script that doesn't end within fi
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/314
 Commit: 6dce735937e6
 Title: The browser game's check could hang after everything passed
 Page: checks-and-scripts

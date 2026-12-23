@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Draw the logo ideas and the Steam capsules that go with them, from code, for free.
 
-There are four ideas. Each one is a logo and one scene:
+There were four ideas, and each one is a logo and one scene. The blinds is the logo, picked on
+23 December 2026. The other three weren't chosen. They're kept, and can still be drawn:
 
-    peephole    you, looking out: a deputy in the hallway, through the door's peephole
-    chain       the door between you: open as far as its chain, somebody in the gap
-    case-file   what they have on you: the folder on a detective's desk
     blinds      them, looking in: two fingers in your blinds, and the lights outside
+    peephole    not chosen. You, looking out: a deputy in the hallway, through the door's peephole
+    chain       not chosen. The door between you: open as far as its chain, somebody in the gap
+    case-file   not chosen. What they have on you: the folder on a detective's desk
 
 For each one this script draws the logo, an app icon and Steam's four store capsules at the
-sizes Steam asks for, as vector files in docs/marketing/store-art/. Every letter is a shape, so
-nobody needs the fonts to open them. Run it from the repository root:
+sizes Steam asks for, as vector files. For the blinds it also draws the library capsule, the
+library hero and the store page's background. The blinds goes in docs/marketing/store-art/blinds/,
+and the others in docs/marketing/store-art/not-chosen/. Every letter is a shape, so nobody needs
+the fonts to open them. Run it from the repository root:
 
     python3 Tools/make-store-art.py             draw all the vector files
-    python3 Tools/make-store-art.py chain       draw one idea
+    python3 Tools/make-store-art.py blinds      draw one idea
     python3 Tools/make-store-art.py --png       also make the PNGs, and the pictures to compare
 
 The PNGs go to Saved/StoreArt/, which Git ignores. The pictures to compare go beside the vector
@@ -45,8 +48,14 @@ UI_FONTS = ROOT / "SourceArt" / "UI" / "Fonts"
 OUT = ROOT / "docs" / "marketing" / "store-art"
 PNGS = ROOT / "Saved" / "StoreArt"
 
+CHOSEN = "blinds"       # picked 23 December 2026
+NOT_CHOSEN = "not-chosen"
+
 # What Steam asks for, in pixels (partner.steamgames.com/doc/store/assets, read 22 December 2026).
 CAPSULES = {"main": (1232, 706), "header": (920, 430), "small": (462, 174), "vertical": (748, 896)}
+# The library's pictures and the one behind the store page, drawn for the chosen logo only.
+LIBRARY = {"library-capsule": (600, 900), "library-hero": (3840, 1240), "page-background": (1438, 810)}
+SAFE = (860, 380)       # the middle of the library hero, which Steam never crops
 ICON = 512              # the shortcut icon; Steam also wants it at 184 x 184 as the app icon
 LOGO_WIDE = 1280        # the library logo's width
 SMALLEST = (120, 45)    # the small capsule, as small as Steam ever shows it
@@ -171,6 +180,7 @@ class Drawing:
         self.defs, self.parts, self.count = [], [], 0
         self.unit = min(w, h) / 430      # line widths and blurs grow with the picture
         self.name_at = None              # where the small capsule put the name, for measuring it
+        self.seen_at = None              # the box around the eye and the fingers, for keeping them in view
 
     def name(self) -> str:
         self.count += 1
@@ -399,7 +409,7 @@ def draw_lens(d: Drawing, x, y, r, **how):
 
 def logo_peephole(d: Drawing, x, y, w, ink=PAPER, lens=True):
     """FELONIOUS with the peephole for an O."""
-    font = face("LeagueSpartan-Variable.ttf", wght=900)
+    font = face("not-chosen/LeagueSpartan-Variable.ttf", wght=900)
     pull = {"LO": -45, "AC": -55, "CT": -20, "TY": -90, "VI": -5, "IT": -5}
     first, tall = font.line("FELONIOUS", x, y, w, pull, 0.012)
     second, tall2 = font.line("ACTIVITY", x, y + tall * 1.13, w, pull, 0.012)
@@ -501,7 +511,7 @@ def draw_chain(d: Drawing, x0, y0, x1, y1, links, thick, light="#f7e2b8", dark="
 
 def logo_chain(d: Drawing, x, y, w, ink=PAPER, colors=True):
     """The name as a door: two halves with a gap between them, and the chain across it."""
-    font = face("Anton-Regular.ttf")
+    font = face("not-chosen/Anton-Regular.ttf")
     gap, space = w * 0.062, w * 0.026
     pull = {"LO": -30, "AC": -20, "TY": -30, "CT": -10}
     rows = [("FELO", "NIOUS"), ("ACTI", "VITY")]
@@ -640,7 +650,7 @@ def icon_chain(d: Drawing):
 
 def logo_case(d: Drawing, x, y, w, paper=PAPER, red="#b3261e", worn=1.0, turn=0.0):
     """A stamp: the letters are the paper showing through."""
-    font = face("AlfaSlabOne-Regular.ttf")
+    font = face("not-chosen/AlfaSlabOne-Regular.ttf")
     pad, line = w * 0.036, w * 0.011
     pull = {"LO": -30, "AC": -45, "TY": -60, "CT": -10, "VI": -5}
     first, tall = font.line("FELONIOUS", x + pad, y + pad, w - 2 * pad, pull, 0.0)
@@ -884,6 +894,8 @@ def draw_blinds(d: Drawing, x, y, size, slat, spread):
         near = math.exp(-((px - x) / spread) ** 2 * 1.4)
         return near * lid * math.exp(-(abs(away) / (slat * 2.3)))
 
+    across = max(40, round(w / 40))         # points along a slat, so a wide picture's curves stay smooth
+    seen = []                               # what has to stay in view
     # Who's in there: a face in the dark, seen only through the opening.
     top, low = [], []
     steps = [x + spread * 2.3 * (i / 24 - 0.5) * 2 for i in range(25)]
@@ -894,8 +906,10 @@ def draw_blinds(d: Drawing, x, y, size, slat, spread):
     d.open(d.clip(hole))
     d.box(x - spread * 3, y - lid * 1.4, spread * 6, lid * 2.8, d.glow([(0, "#a8622d"), (0.5, "#6b3413"), (1, "#1d0c04")], x, y + lid * 0.1, size * 1.7, 0.7))
     ex, ey, ew, eh = x, y + lid * 0.05, size * 0.60, size * 0.27
-    d.path(curve([(ex - ew * 1.5, ey - eh * 1.55), (ex - ew * 0.5, ey - eh * 2.3), (ex + ew * 0.7, ey - eh * 2.05), (ex + ew * 1.35, ey - eh * 1.2), (ex + ew * 0.6, ey - eh * 1.6), (ex - ew * 0.5, ey - eh * 1.75)]), "#1a0b04")
+    brow = [(ex - ew * 1.5, ey - eh * 1.55), (ex - ew * 0.5, ey - eh * 2.3), (ex + ew * 0.7, ey - eh * 2.05), (ex + ew * 1.35, ey - eh * 1.2), (ex + ew * 0.6, ey - eh * 1.6), (ex - ew * 0.5, ey - eh * 1.75)]
+    d.path(curve(brow), "#1a0b04")
     almond = [(ex - ew, ey + eh * 0.12), (ex - ew * 0.55, ey - eh * 0.62), (ex + ew * 0.05, ey - eh * 0.9), (ex + ew * 0.62, ey - eh * 0.6), (ex + ew, ey + eh * 0.22), (ex + ew * 0.5, ey + eh * 0.72), (ex - ew * 0.05, ey + eh * 0.86), (ex - ew * 0.6, ey + eh * 0.62)]
+    seen += almond + [(px, max(py, y - lid)) for px, py in brow]     # the opening cuts the brow off
     d.path(curve([(px, py + (eh * 0.2 if py > ey else -eh * 0.3)) for px, py in almond]), "#3a1808", extra='opacity="0.75"')
     d.path(curve(almond), "#fff3df")
     d.open(d.clip(curve(almond)))
@@ -919,7 +933,7 @@ def draw_blinds(d: Drawing, x, y, size, slat, spread):
         for k in range(count):
             away = k * slat
             face_ = slat * 0.88
-            near = [(px, y + way * (away + bend(px, away))) for px in [i * w / 40 for i in range(41)]]
+            near = [(px, y + way * (away + bend(px, away))) for px in [i * w / across for i in range(across + 1)]]
             far = [(px, y + way * (away + face_ + bend(px, away + face_))) for px, _ in near]
             if way < 0:
                 upper, lower = far, near
@@ -936,6 +950,9 @@ def draw_blinds(d: Drawing, x, y, size, slat, spread):
     for px, lean, longer in ((x - size * 0.86, -10, 0.9), (x - size * 0.52, -4, 1.0)):
         fy = y + bend(px, 0)
         fw, fl = size * 0.15, size * 0.46 * longer
+        turn = math.radians(lean)
+        seen += [(px + cx * math.cos(turn) - cy * math.sin(turn), fy + cx * math.sin(turn) + cy * math.cos(turn))
+                 for cx in (-fw, fw) for cy in (-fl * 0.5, fl * 0.9)]
         name = d.name()
         d.defs.append(f'<linearGradient id="{name}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="0.42" stop-color="#fff"/></linearGradient>'
                       f'<mask id="{name}" maskUnits="userSpaceOnUse" x="{n(-fw * 2)}" y="{n(-fl)}" width="{n(fw * 4)}" height="{n(fl * 3)}"><rect x="{n(-fw * 2)}" y="{n(-fl * 0.8)}" width="{n(fw * 4)}" height="{n(fl * 2.6)}" fill="url(#{name}a)"/></mask>')
@@ -950,6 +967,7 @@ def draw_blinds(d: Drawing, x, y, size, slat, spread):
         d.path(nail, "#d99a6c")
         d.path(f"M{n(-fw * 0.3)} {n(fl * 0.38)}V{n(fl * 0.6)}", stroke="#ffe3c4", thick=fw * 0.12, extra='opacity="0.6"')
         d.close()
+    d.seen_at = (min(px for px, _ in seen), min(py for _, py in seen), max(px for px, _ in seen), max(py for _, py in seen))
 
 
 def police_lights(d: Drawing, strength=0.62, blue=None):
@@ -960,9 +978,21 @@ def police_lights(d: Drawing, strength=0.62, blue=None):
     d.fill(d.glow([(0, BLUE, blue), (0.55, BLUE, blue * 0.45), (1, BLUE, 0)], w * 1.04, h * 0.42, w * 0.62))
 
 
+def cords(d: Drawing, places, solid=1.0):
+    """The two cords every blind has, at these fractions of the width."""
+    w, h, u = d.w, d.h, d.unit
+    for cord in places:
+        d.path(f"M{n(w * cord)} 0V{h}", stroke="#0a0a0d", thick=3 * u, extra=f'opacity="{0.8 * solid:.2g}"')
+        d.path(f"M{n(w * cord - 0.8 * u)} 0V{h}", stroke="#8d8890", thick=0.9 * u, extra=f'opacity="{0.5 * solid:.2g}"')
+
+
 def scene_blinds(d: Drawing, kind):
     w, h, u = d.w, d.h, d.unit
-    height = logo_blinds(Drawing(1, 1, ""), 0, 0, 1000) / 1000
+
+    def height():
+        """How tall the name is for each pixel of its width. The hero and the background never ask: they have none."""
+        return logo_blinds(Drawing(1, 1, ""), 0, 0, 1000) / 1000
+
     if kind == "small":
         d.fill("#0b0b0f")
         slat = h / 7
@@ -970,24 +1000,41 @@ def scene_blinds(d: Drawing, kind):
             d.box(0, k * slat, w, slat * 0.9, d.down([(0, "#26242a"), (1, "#0d0d11")], k * slat, (k + 0.9) * slat))
         d.fill("#08080b", 'opacity="0.62"')
         police_lights(d, 0.42)
-        wide = min(w * 0.94, h * 0.88 / height)
-        d.name_at = ((w - wide) / 2, (h - wide * height) / 2, wide)
+        wide = min(w * 0.94, h * 0.88 / height())
+        d.name_at = ((w - wide) / 2, (h - wide * height()) / 2, wide)
         logo_blinds(d, *d.name_at)
         return
+    if kind == "page-background":
+        # The store page's words go on top of this, so it stays dark: closed blinds, and no one there.
+        d.fill("#0b0b0f")
+        slat = h / 12
+        for k in range(12):
+            top = k * slat
+            d.box(0, top, w, slat * 0.9, d.down([(0, "#2a272d"), (1, "#0e0e12")], top, top + slat * 0.9))
+            d.box(0, top + slat * 0.9 - 1.2 * u, w, 1.2 * u, d.across([(0, "#ffbf55", 0.1), (0.5, "#ffbf55", 0.5), (1, "#ffbf55", 0.1)]))
+        police_lights(d, 0.34)
+        cords(d, (0.085, 0.915), 0.7)
+        d.fill(d.down([(0, "#07070a", 0.1), (0.55, "#07070a", 0.45), (1, "#07070a", 0.92)]))
+        return
     x, y, size, slat, spread = {"main": (w * 0.5, h * 0.27, h * 0.265, h * 0.083, h * 0.40), "header": (w * 0.795, h * 0.47, h * 0.29, h * 0.112, h * 0.40),
-                                "vertical": (w * 0.5, h * 0.335, w * 0.27, h * 0.062, w * 0.38)}[kind]
+                                "vertical": (w * 0.5, h * 0.335, w * 0.27, h * 0.062, w * 0.38), "library-capsule": (w * 0.5, h * 0.36, w * 0.29, h * 0.06, w * 0.39),
+                                # A little right of the middle and above it, so the eye and fingers together sit in the middle.
+                                "library-hero": (w * 0.5 + 30, h * 0.5 - 42, 250.0, 84.0, 390.0)}[kind]
     draw_blinds(d, x, y, size, slat, spread)
+    if kind == "library-hero":
+        # No name: Steam lays the logo over this picture itself. Darker at the bottom, where the library page begins.
+        police_lights(d, 0.62)
+        cords(d, (0.14, 0.86))
+        d.fill(d.down([(0.6, "#07070a", 0), (1, "#07070a", 0.8)]))
+        return
     # Darker where the name goes. It can't be a box, or it looks like one.
     d.fill(d.across([(0, "#07070a", 0.9), (0.5, "#07070a", 0.82), (0.72, "#07070a", 0)]) if kind == "header" else d.down([(0.42, "#07070a", 0), (0.66, "#07070a", 0.84), (1, "#07070a", 0.93)]))
     police_lights(d, blue=0.36 if kind == "header" else None)     # on the header the eye is on the blue side
-    # The two cords every blind has.
-    for cord in {"main": (0.12, 0.88), "header": (0.018, 0.615), "vertical": (0.035, 0.965)}[kind]:
-        d.path(f"M{n(w * cord)} 0V{h}", stroke="#0a0a0d", thick=3 * u, extra='opacity="0.8"')
-        d.path(f"M{n(w * cord - 0.8 * u)} 0V{h}", stroke="#8d8890", thick=0.9 * u, extra='opacity="0.5"')
-    wide = {"main": w * 0.62, "header": w * 0.55, "vertical": w * 0.86}[kind]
-    tall = wide * height
-    lx = {"main": (w - wide) / 2, "header": w * 0.04, "vertical": (w - wide) / 2}[kind]
-    ly = {"main": h * 0.955 - tall, "header": (h - tall) / 2, "vertical": h * 0.94 - tall}[kind]
+    cords(d, {"main": (0.12, 0.88), "header": (0.018, 0.615), "vertical": (0.035, 0.965), "library-capsule": (0.035, 0.965)}[kind])
+    wide = {"main": w * 0.62, "header": w * 0.55, "vertical": w * 0.86, "library-capsule": w * 0.88}[kind]
+    tall = wide * height()
+    lx = w * 0.04 if kind == "header" else (w - wide) / 2
+    ly = {"main": h * 0.955 - tall, "header": (h - tall) / 2, "vertical": h * 0.94 - tall, "library-capsule": h * 0.93 - tall}[kind]
     logo_blinds(d, lx, ly, wide)
 
 
@@ -1000,6 +1047,10 @@ def icon_blinds(d: Drawing):
 # ---------------------------------------------------------------------------
 # All four
 # ---------------------------------------------------------------------------
+
+def folder_of(idea) -> Path:
+    """Where an idea's vector files go. Its picture to look at is beside the folder, with the same name."""
+    return OUT / idea if idea == CHOSEN else OUT / NOT_CHOSEN / idea
 
 IDEAS = {
     "peephole": ("The peephole", logo_peephole, scene_peephole, icon_peephole, {"lens": False}),
@@ -1021,10 +1072,11 @@ def draw(idea) -> dict[str, Drawing]:
     logo(d, edge, edge, LOGO_WIDE - 2 * edge, **plain)
     out["icon"] = d = Drawing(ICON, ICON, f"Felonious Activity: {called.lower()}, the icon")
     icon(d)
-    for kind, (w, h) in CAPSULES.items():
-        out[kind] = d = Drawing(w, h, f"Felonious Activity: {called.lower()}, Steam's {kind} capsule, {w} x {h}")
+    for kind, (w, h) in {**CAPSULES, **(LIBRARY if idea == CHOSEN else {})}.items():
+        what = kind.replace("-", " ") if kind in LIBRARY else f"{kind} capsule"
+        out[kind] = d = Drawing(w, h, f"Felonious Activity: {called.lower()}, Steam's {what}, {w} x {h}")
         scene(d, kind)
-        d.grain(0.10 if kind != "small" else 0.05)
+        d.grain(0.05 if kind in ("small", "page-background") else 0.10)
     return out
 
 
@@ -1126,6 +1178,8 @@ LOOK = f"""<!doctype html><style>
 * {{ box-sizing: border-box; }} body {{ margin: 0; width: 1080px; padding: 44px 40px 48px; background: {NIGHT}; color: {PAPER}; font: 32px/1.35 Inter; }}
 h1 {{ font-size: 60px; margin: 0 0 8px; line-height: 1.1; }} h2 {{ font-size: 44px; margin: 0; line-height: 1.2; }} p {{ margin: 0; color: #a7adb6; }} b {{ color: {AMBER}; }}
 img {{ display: block; }} .row {{ display: flex; gap: 28px; }} .label {{ margin: 34px 0 12px; font-size: 28px; }}
+.tag {{ display: inline-block; vertical-align: middle; margin-left: 18px; padding: 2px 16px; border-radius: 30px; border: 2px solid #a7adb6; color: #a7adb6; font: 700 24px/1.4 Inter; }}
+.tag.picked {{ border-color: {AMBER}; background: {AMBER}; color: {NIGHT}; }}
 </style>"""
 
 # One line each, for the pictures. The longer version is in docs/marketing/logo-and-capsules.md.
@@ -1142,20 +1196,37 @@ def picture(path: Path, body: str, height: int):
     print(f"Made {path.relative_to(ROOT)}.")
 
 
+def tag(idea) -> str:
+    return '<span class="tag picked">Picked</span>' if idea == CHOSEN else '<span class="tag">Not chosen</span>'
+
+
+def library_part(at) -> str:
+    """The three pictures only the chosen logo has. The dashed box on the hero is the part Steam never crops."""
+    w, h = LIBRARY["library-hero"]
+    shown = 1000 / w
+    safe = (f"position:absolute;left:{(w - SAFE[0]) / 2 * shown:.0f}px;top:{(h - SAFE[1]) / 2 * shown:.0f}px;"
+            f"width:{SAFE[0] * shown:.0f}px;height:{SAFE[1] * shown:.0f}px;border:2px dashed {PAPER};opacity:0.65")
+    return (f'<h2 style="margin:56px 0 0">In the library, and behind the page</h2>'
+            f'<p class="label" style="margin:18px 0 12px">Library hero: no words. The dashed box is never cropped</p>'
+            f'<div style="position:relative"><img src="{at(CHOSEN, "library-hero.png")}" width="1000"><div style="{safe}"></div></div>'
+            f'<div class="row" style="margin-top:28px"><div><img src="{at(CHOSEN, "library-capsule.png")}" width="360"><p class="label" style="margin-top:14px">Library capsule</p></div>'
+            f'<div><img src="{at(CHOSEN, "page-background.png")}" width="612" style="outline:1px solid #3a3d42"><p class="label" style="margin-top:14px">Behind the store page: quiet,<br>so the words on it read</p></div></div>')
+
+
 def make_pictures(ideas):
     """What to look at on a phone: all of them together, then a page for each."""
     pages = []
     at = lambda idea, name: (PNGS / idea / name).as_uri()
     number = {idea: k + 1 for k, idea in enumerate(IDEAS)}
     if len(ideas) == len(IDEAS):
-        parts = ["<h1>Which one is the game?</h1><p>Four ideas for the logo and the store art. All drafts.</p>"]
+        parts = [f"<h1>{number[CHOSEN]}, {IDEAS[CHOSEN][0].lower()}, is the logo</h1><p>The other three weren't chosen. They're kept. All drafts.</p>"]
         for idea in IDEAS:
-            parts.append(f'<div style="margin-top:38px"><h2><b>{number[idea]}</b>&ensp;{IDEAS[idea][0]}</h2><p style="margin:2px 0 14px">{SAYS[idea]}</p><img src="{at(idea, "header.png")}" width="1000"></div>')
+            parts.append(f'<div style="margin-top:38px"><h2><b>{number[idea]}</b>&ensp;{IDEAS[idea][0]}{tag(idea)}</h2><p style="margin:2px 0 14px">{SAYS[idea]}</p><img src="{at(idea, "header.png")}" width="1000"></div>')
         parts.append('<p class="label">In a list, at the smallest size Steam uses, a little enlarged:</p><div class="row" style="flex-wrap:wrap;gap:20px">')
         parts += [f'<img src="{at(idea, "smallest.png")}" width="235">' for idea in IDEAS]
         pages.append((OUT / "compare.png", "".join(parts) + "</div>", 2850))
     for idea in ideas:
-        body = (f'<h1><b>{number[idea]}</b>&ensp;{IDEAS[idea][0]}</h1><p>{SAYS[idea]}</p>'
+        body = (f'<h1><b>{number[idea]}</b>&ensp;{IDEAS[idea][0]}{tag(idea)}</h1><p>{SAYS[idea]}</p>'
                 f'<img src="{at(idea, "main.png")}" width="1000" style="margin-top:28px">'
                 f'<div class="row" style="margin-top:28px"><img src="{at(idea, "vertical.png")}" width="560"><div style="position:relative">'
                 f'<img src="{at(idea, "logo.png")}" width="350"><p class="label" style="margin-top:14px">The logo alone</p>'
@@ -1164,7 +1235,9 @@ def make_pictures(ideas):
                 f'<div class="row" style="margin-top:28px;align-items:flex-end"><img src="{at(idea, "small.png")}" width="462"><img src="{at(idea, "icon.png")}" width="174"><img src="{at(idea, "app-icon.jpg")}" width="64">'
                 f'<img src="{at(idea, "smallest.png")}" width="216"></div>'
                 '<p class="label" style="margin-top:14px">For lists, the icon big and small, and the smallest size Steam uses</p>')
-        pages.append((OUT / f"{idea}.png", body, 1765))
+        if idea == CHOSEN:
+            body += library_part(at)
+        pages.append((folder_of(idea).with_suffix(".png"), body, 2870 if idea == CHOSEN else 1765))
     with ThreadPoolExecutor() as pool:
         list(pool.map(lambda page: picture(*page), pages))
 
@@ -1175,7 +1248,7 @@ def main() -> int:
         sys.exit(f"There's no idea called {wrong[0]}. The ideas: {', '.join(IDEAS)}.")
     ideas = [idea for idea in IDEAS if idea in asked or not asked]
     for idea in ideas:
-        folder = OUT / idea
+        folder = folder_of(idea)
         folder.mkdir(parents=True, exist_ok=True)
         for name, drawing in draw(idea).items():
             (folder / f"{name}.svg").write_text(drawing.svg(), encoding="utf-8")

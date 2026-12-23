@@ -1,0 +1,188 @@
+// Tools/package-web.sh makes a folder that can go on a website: the switches hold exactly the values
+// it was given, a folder that can't be uploaded is refused, and nobody else's files are ever deleted.
+// It copies the built page (--from), so nothing is compiled and nothing goes online.
+//
+// Usage: node package.test.mjs <built web folder>
+
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const built = resolve(process.argv[2] || 'Saved/Prototype/web');
+const repo = fileURLToPath(new URL('../../../', import.meta.url));
+const script = join(repo, 'Tools/package-web.sh');
+const scratch = mkdtempSync(join(tmpdir(), 'package-test-'));
+process.on('exit', () => rmSync(scratch, { recursive: true, force: true }));
+const check = (true_, what) => { if (!true_) throw new Error(what); };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---- A copy of the built page to work from. GitHub builds without the sounds and pictures, which
+// ---- come through Git LFS, so each pointer in the copy gets a few bytes to stand in for the file.
+
+const filesIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => !entry.isDirectory()).map((entry) => join(entry.parentPath, entry.name));
+const base = join(scratch, 'built');
+cpSync(built, base, { recursive: true });
+for (const file of filesIn(base)) {
+  if (statSync(file).size < 1000 && readFileSync(file, 'utf8').startsWith('version https://git-lfs')) writeFileSync(file, 'stands in for a sound or a picture');
+}
+
+let copies = 0;
+const copyOfBase = () => { const made = join(scratch, `from-${++copies}`); cpSync(base, made, { recursive: true }); return made; };
+const valuesFile = (values) => { const file = join(scratch, `values-${++copies}.json`); writeFileSync(file, typeof values === 'string' ? values : JSON.stringify(values)); return file; };
+// The real lines for the top of the page, with stand-ins for its two pictures.
+const kit = join(scratch, 'page');
+mkdirSync(kit);
+cpSync(join(repo, 'docs/marketing/phone-page/head.html'), join(kit, 'head.html'));
+for (const name of ['share.png', 'icon.png']) writeFileSync(join(kit, name), `stand-in for ${name}`);
+function run(args, env = {}) {
+  const done = spawnSync('bash', [script, '--page', kit, ...args], { encoding: 'utf8', env: { ...process.env, NODE: process.execPath, ...env } });
+  return { ok: done.status === 0, said: `${done.stdout}${done.stderr}` };
+}
+function works(args, env) {
+  const result = run(args, env);
+  check(result.ok, `package-web.sh ${args.join(' ')} failed:\n${result.said}`);
+  return result.said;
+}
+function refuses(args, words, env) {
+  const result = run(args, env);
+  check(!result.ok, `package-web.sh ${args.join(' ')} should have been refused. It said:\n${result.said}`);
+  for (const word of [words].flat()) check(result.said.includes(word), `The refusal should say "${word}". It said:\n${result.said}`);
+}
+let reads = 0;
+const switchesOf = async (folder) => (await import(`${pathToFileURL(join(folder, 'online.js')).href}?${++reads}`));
+const snapshot = (folder) => filesIn(folder).sort().map((file) => `${file} ${readFileSync(file).toString('base64')}`).join('\n');
+
+const OFF = { site: '', contact: '', counter: '', adSpot: 'off', pcGame: '', ageQuestion: false };
+const FULL = { site: 'https://example.com', contact: 'hello@example.com', counter: 'https://count.example.com/count', adSpot: 'google', pcGame: 'https://store.example.com/app/1', ageQuestion: true };
+const inRepo = join(repo, 'Tools/prototype/web/online.js');
+const untouched = readFileSync(inRepo, 'utf8');
+
+// ---- All off
+
+const out = join(scratch, 'upload');
+let said = works(['--from', base, '--values', valuesFile(OFF), out]);
+check(said.includes('none: this folder counts nothing and shows no ads'), `It didn't say that every switch is off:\n${said}`);
+for (const word of ['Files: ', 'Total size: ', 'Biggest file: ', 'Cloudflare']) check(said.includes(word), `The last words lack "${word}":\n${said}`);
+check(same((await switchesOf(out)).ONLINE, OFF), 'The switches in the folder are not all off');
+for (const gone of ['hands', 'closeups/preview.html', 'closeups/README.md']) check(!existsSync(join(out, gone)), `${gone} is in the upload folder`);
+for (const here of ['index.html', 'friends.html', 'friends/start.js', 'closeups/bud.js', 'closeups/kit.js', 'sim-js.mjs', 'report.mjs']) {
+  check(!existsSync(join(base, here)) || existsSync(join(out, here)), `${here} is missing from the upload folder`);
+}
+check(readFileSync(join(out, 'index.html'), 'utf8') === readFileSync(join(base, 'index.html'), 'utf8') && !existsSync(join(out, 'share.png')), 'Without an address the page has to stay as it was built');
+check(existsSync(`${out}.made-by-package-web`) && !filesIn(out).some((file) => file.includes('made-by')), 'The note has to be beside the folder, not in it');
+works(['--from', base, out]); // the file in the repository, and a second run into the same folder
+const shipped = JSON.parse(readFileSync(join(repo, 'Tools/prototype/website.json'), 'utf8'));
+check(same(Object.keys(shipped), Object.keys(OFF)), 'Tools/prototype/website.json does not have the same switches as online.js');
+console.log('  ✓ All switches off: the folder is made, and made again, without what nothing loads');
+
+// ---- A full set, and values that try to break out of their quotes
+
+works(['--from', base, '--values', valuesFile(FULL), out]);
+check(same((await switchesOf(out)).ONLINE, FULL), 'A full set did not arrive as it was written');
+const odd = {
+  ...FULL,
+  contact: 'o\'b"`${x}</script>\\@example.com',
+  counter: 'https://example.com/c?a="\'`;</script>${1}$&$\'\\n',
+  pcGame: 'https://example.com/});alert(1)//',
+};
+works(['--from', base, '--values', valuesFile(odd), out]);
+const written = await switchesOf(out);
+check(same(written.ONLINE, odd), `Odd values changed on the way: ${JSON.stringify(written.ONLINE)}`);
+check(written.problems().length === 0 && !readFileSync(join(out, 'online.js'), 'utf8').includes('</script>'), 'online.js is not as it should be');
+console.log('  ✓ A full set arrives, and quotes and </script> stay plain text');
+
+// ---- With an address, the page gets its own title and a card for shared links
+
+const top = readFileSync(join(out, 'index.html'), 'utf8').split('</head>')[0];
+for (const [what, times] of [['<title>', 1], ['name="description"', 1], ['prototype', 0], ['{{', 0], ['property="og:image" content="https://example.com/share.png"', 1], ['property="og:url" content="https://example.com/"', 1], ['name="viewport"', 1], ['rel="stylesheet"', (readFileSync(join(base, 'index.html'), 'utf8').match(/rel="stylesheet"/g) || []).length]]) {
+  check(top.split(what).length - 1 === times, `The top of the page should have ${what} ${times} times:\n${top}`);
+}
+const [, title] = top.match(/<title>(.*)<\/title>/);
+const [, line] = top.match(/name="description" content="([^"]*)"/);
+check(title.length <= 60 && line.length <= 155, `Search pages cut off a title over 60 characters and a description over 155. These have ${title.length} and ${line.length}`);
+for (const name of ['share.png', 'icon.png']) check(readFileSync(join(out, name), 'utf8') === `stand-in for ${name}`, `${name} didn't come along`);
+const words = readFileSync(join(repo, 'docs/marketing/phone-game-page.md'), 'utf8');
+for (const said_ of [title, line, top.match(/og:description" content="([^"]*)"/)[1]]) check(words.includes(said_), `docs/marketing/phone-game-page.md doesn't have these words, which are in phone-page/head.html: ${said_}`);
+console.log('  ✓ With an address, the page gets its title, its description and a picture for shared links');
+
+// ---- Refused, and the last good folder stays as it was
+
+const good = snapshot(out);
+refuses(['--from', base, '--values', valuesFile({ ...FULL, contact: '' }), out], ['contact', 'privacy notice']);
+refuses(['--from', base, '--values', valuesFile({ ...OFF, popups: true }), out], 'popups');
+refuses(['--from', base, '--values', valuesFile('{ site: nothing'), out], "Can't read the values");
+refuses(['--from', base, '--values', valuesFile('null'), out], 'between { and }');
+
+const big = copyOfBase();
+writeFileSync(join(big, 'huge.bin'), '');
+truncateSync(join(big, 'huge.bin'), 25 * 1024 * 1024 + 1);
+refuses(['--from', big, out], ['huge.bin', '25 MiB']);
+
+const many = copyOfBase();
+mkdirSync(join(many, 'extra'));
+for (let one = 0; one < 1001; one++) writeFileSync(join(many, 'extra', `${one}.txt`), '');
+refuses(['--from', many, out], ['files, and Cloudflare takes 1000']);
+
+const pointer = copyOfBase();
+writeFileSync(join(pointer, 'sounds', 'knock.mp3'), 'version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 1\n');
+refuses(['--from', pointer, out], ['sounds/knock.mp3', 'git lfs pull']);
+
+const headless = copyOfBase();
+rmSync(join(headless, 'index.html'));
+refuses(['--from', headless, out], 'index.html is missing');
+
+const telling = copyOfBase();
+writeFileSync(join(telling, 'note.js'), '// built in /home/somebody-testing/game\n');
+refuses(['--from', telling, out], ['note.js', 'home folder'], { HOME: '/home/somebody-testing' });
+works(['--from', telling, join(scratch, 'other-home')], { HOME: '/home/somebody' }); // a longer name is somebody else
+check(snapshot(out) === good, 'A refused run changed the folder');
+console.log('  ✓ A bad set, a file too big, too many files, an LFS pointer, no index.html and a home folder are refused');
+
+// ---- Somebody else's files
+
+const theirs = join(scratch, 'theirs');
+mkdirSync(theirs);
+writeFileSync(join(theirs, 'holiday.txt'), 'keep me');
+refuses(['--from', base, theirs], "didn't make");
+check(readFileSync(join(theirs, 'holiday.txt'), 'utf8') === 'keep me' && readdirSync(theirs).length === 1, 'Somebody else\'s folder was changed');
+
+writeFileSync(join(out, 'ads.txt'), 'added by hand');
+refuses(['--from', base, out], 'ads.txt');
+check(readFileSync(join(out, 'ads.txt'), 'utf8') === 'added by hand', 'A file added by hand was deleted');
+rmSync(join(out, 'ads.txt'));
+writeFileSync(join(out, 'style.css'), 'changed by hand');
+refuses(['--from', base, out], 'style.css');
+rmSync(out, { recursive: true });
+mkdirSync(out); // the note is still there, and the folder is somebody's own now
+writeFileSync(join(out, 'index.html'), 'my own page');
+refuses(['--from', base, out], 'index.html');
+rmSync(out, { recursive: true });
+console.log("  ✓ A folder with somebody else's files, or with files changed by hand, is left alone");
+
+// ---- The zip for itch.io
+
+const zip = `${out}.zip`;
+works(['--from', base, '--zip', out]);
+const listed = spawnSync('python3', ['-I', '-m', 'zipfile', '-l', zip], { encoding: 'utf8' }).stdout.split('\n').map((line) => line.split(' ')[0]);
+check(listed.includes('index.html') && listed.includes('sounds/knock.mp3'), 'The zip does not have index.html at its top');
+works(['--from', base, '--zip', out]);
+works(['--from', base, out]);
+check(!existsSync(zip), 'A zip with old values was left behind');
+writeFileSync(zip, 'mine');
+refuses(['--from', base, '--zip', out], 'already there');
+check(readFileSync(zip, 'utf8') === 'mine', "Somebody else's zip was replaced");
+console.log('  ✓ The zip has index.html at its top, and only a zip the script made is replaced or removed');
+
+// ---- A file the page does name stays
+
+const named = copyOfBase();
+writeFileSync(join(named, 'later.js'), "import('./hands/pick.js');\n");
+mkdirSync(join(named, 'hands'), { recursive: true });
+writeFileSync(join(named, 'hands', 'pick.js'), '');
+said = works(['--from', named, join(scratch, 'named')]);
+check(existsSync(join(scratch, 'named', 'hands', 'pick.js')) && said.includes('Kept hands'), 'hands/ was left out although a script loads it');
+console.log('  ✓ What a script of the page loads is kept');
+
+check(readFileSync(inRepo, 'utf8') === untouched, 'web/online.js in the repository was changed');

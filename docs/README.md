@@ -45,6 +45,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
 | [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
+| [Selling the extra cheap, and offering less](proposals/cheap-buyer-and-offers.md) | Who buys bud nobody ordered, and what can you say when a customer wants more than you have? |
 
 ## Later in the game
 
@@ -62,7 +63,8 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Invented products](products.md) | What do you sell after the first plant, and who buys each one? |
 | [Grow problems](proposals/grow-problems.md) | What can go wrong with a grow from demo version 4, and what fixes it? |
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
-| [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
+| [Your own cross](proposals/your-own-cross.md) | How do you find a male plant, breed your own strain and name it, after week two? |
+| [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the price at the door](mechanics/16-the-price-at-the-door.md) and [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
 | [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
 | [Multiplayer](multiplayer.md) | How do friends join the demo in the browser game, who hosts, and what happens when the host drops? Then how will co-op work in Unreal: what lives on the server, and who owns a save? |
 | [Mods, cheats and security](mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
@@ -141,7 +143,9 @@ This is what was looked up, and what was proposed and decided.
 | [Similar games](research/similar-games.md) | Which gaps in crime games and hands-on sims can this game fill? |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where can a game about selling drugs be sold, and how is it rated? |
 | [Cannabis books](research/cannabis-books.md) | What do eight cannabis books say the game gets right and wrong? |
+| [Strain names and trademarks](research/strain-name-trademarks.md) | Which real strain names are safe to use, and which need a lawyer's look before the game is sold? |
 | [Free assets](research/free-assets.md) | Which free models, surfaces, icons and sounds match each other, under which licenses, and what would money buy? |
+| [Ads and visitor counts](research/ads-and-visitor-counts.md) | Which ad companies and game sites take a cannabis game, what would it earn, and how do we count players without ads? |
 | [Perfect weed simulator](proposals/perfect-weed-simulator.md) | What makes the one room a perfect weed simulator, and what was chosen? |
 | [Quiet opening days](proposals/opening-days.md) | Why were the first four days empty, and which fix was chosen? |
 | [Solo cop career](proposals/solo-cop-career.md) | Could somebody play the law alone, and which test of it was chosen? |
@@ -232,6 +236,7 @@ Each guide is written when the system it covers works in the game, so guides mat
 
 <details><summary>Resume notes from earlier jobs</summary>
 
+- [Price haggling](resume/price-haggling.md): what was decided about discounts and fat bags, and which step is next.
 - [Unbroken nights](resume/unbroken-nights.md): what was done so flowering needs one unbroken night.
 - [Broken nights](resume/broken-nights.md): what was built so a flowering plant seeds itself after broken nights.
 - [The debug room](resume/debug-room.md): what was done to make the demo room the debug room.

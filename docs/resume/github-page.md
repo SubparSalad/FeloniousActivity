@@ -1,8 +1,8 @@
 # Resume: the GitHub front page
 
-**Status (23 December 2026):** made minimal in one pull request, from `claude/project-thread-ov7dzw`. The first freshen-up, from the same day, was too messy and busy for the owner.
+**Status (23 December 2026):** made minimal in pull request 312; the quick links came back in the next one. The first freshen-up, from the same day, was too messy and busy for the owner.
 
-**Decided by the owner:** the minimal mock-up, plus "Where it stands" without the colored labels and "Look around". Titles are centered with a line. The banner, the name and "Suspected of everything. Convicted of nothing." stay.
+**Decided by the owner:** the minimal mock-up, plus "Where it stands" without the colored labels and "Look around". Titles are centered with a line. The banner, the name and "Suspected of everything. Convicted of nothing." stay. Later the same day: a row of quick links back under the name, in plain text.
 
 **Picked by Claude, easy to change:** the line is GitHub's own thin one under each title. The stage table stays, because the owner liked the percentages. The small print names Claude.
 
