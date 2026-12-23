@@ -22,7 +22,7 @@ From waking up to bedtime takes a little over nine minutes, and sleep skips the 
 
 ## Kept quick on old phones
 
-`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), or when pictures and sounds pass 2 MB together. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
+`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), when pictures, sounds and fonts pass 3 MB together, or when music passes 4 MB or is asked for before the title. Music is whatever lies in a `music/` folder. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
 
 ## Friends in one room (two windows so far)
 
