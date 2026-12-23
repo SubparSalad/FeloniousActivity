@@ -9,12 +9,14 @@
 #include "HeatData.h"
 #include "RivalData.h"
 #include "SaveCoverageLists.h"
+#include "SaveCoverage.h"
 #include "TestFramework.h"
 
 #include "Economy/EconomyModel.h"
 #include "Heat/HeatModel.h"
 #include "Rivals/RivalModel.h"
 #include "Rivals/RivalStreet.h"
+#include "Saving/RivalSaveSections.h"
 
 #include <algorithm>
 #include <chrono>
@@ -1767,4 +1769,144 @@ SIM_TEST("signing and breaking a deal at every sign, for twelve weeks, stops non
 	EXPECT_TRUE(CheatDeals >= 3 && Paid == 0, "the trick costs nothing, and they sign every time: " + std::to_string(CheatDeals));
 	EXPECT_TRUE(CheatMoves >= CheatSigns - 1 && CheatMoves >= Moves - 1,
 		"and every move still lands: " + std::to_string(CheatMoves) + " of " + std::to_string(CheatSigns) + " signs, against " + std::to_string(Moves) + " left alone");
+}
+
+SIM_TEST("rivals: what you do never changes what the crew rolls, and the crew's days never change your luck")
+{
+	const FData& Data = Stage3();
+	const auto Planned = [](const FEvents& Events)
+	{
+		std::string Text;
+		for (const FEvent& Event : Events)
+		{
+			if (Event.Type == EEvent::SignShown)
+			{
+				Text += std::to_string(Event.Minute) + " ";
+			}
+		}
+		return Text;
+	};
+	int Moved = 0;
+	int Changed = 0;
+	int Signs = 0;
+	int Traced = 0;
+	for (int Game = 0; Game < 60; ++Game)
+	{
+		FRivals Rivals = Fresh(Data, SeedFor(Game));
+		Rivals.Step = Data.Crew.MaxStep;
+		Rivals.Grudge = 90.f;
+		FRivals Told = Rivals;
+		FCents Cost = 0;
+		FEvents Events;
+		EXPECT_TRUE(MakeMove(Told, Data, EMove::SpreadWord, -1, Cost, Events) == EResult::Done, "you spread a story");
+		FEvents Quiet;
+		FEvents Loud;
+		AdvanceTo(Rivals, Data, FAround(), At(2, Noon), Quiet);
+		AdvanceTo(Told, Data, FAround(), At(2, Noon), Loud);
+		Signs += Planned(Quiet).empty() ? 0 : 1;
+		Moved += Planned(Quiet) == Planned(Loud) ? 0 : 1;
+
+		FRivals Now = Fresh(Data, SeedFor(Game));
+		Now.Step = Data.Crew.MaxStep;
+		Now.Grudge = 90.f; // something for the crew to roll about
+		FRivals Later = Now;
+		FEvents Days;
+		AdvanceTo(Later, Data, FAround(), At(4, Noon), Days);
+		Later.Step = Data.Crew.MaxStep;
+		FEvents One;
+		FEvents Two;
+		const EResult First = MakeMove(Now, Data, EMove::SpreadWord, -1, Cost, One);
+		const EResult Second = MakeMove(Later, Data, EMove::SpreadWord, -1, Cost, Two);
+		EXPECT_TRUE(First == EResult::Done && Second == EResult::Done, "you can spread a story on either day");
+		Traced += CountOf(One, EEvent::Traced);
+		Changed += CountOf(One, EEvent::Traced) == CountOf(Two, EEvent::Traced) ? 0 : 1;
+	}
+	EXPECT_TRUE(Signs > 0 && Traced > 0, "both rolls happened: " + std::to_string(Signs) + " signs, " + std::to_string(Traced) + " traced");
+	EXPECT_TRUE(Moved == 0, "a story moved the crew's plans in " + std::to_string(Moved) + " of 60 games");
+	EXPECT_TRUE(Changed == 0, "waiting changed who found out in " + std::to_string(Changed) + " of 60 games");
+}
+
+SIM_TEST("rivals: a save from before there were two rows of dice opens the same every time, and saving mid-run changes nothing")
+{
+	const FData& Data = Stage3();
+	const SaveSim::FRivalNames Names = { RivalLoad().BlockNames, {} };
+	FRivals Rivals = Fresh(Data, 11);
+	Rivals.Step = Data.Crew.MaxStep;
+	Rivals.Grudge = 90.f;
+	FCents Cost = 0;
+	FEvents Events;
+	MakeMove(Rivals, Data, EMove::SpreadWord, -1, Cost, Events); // your row has moved on from where it started
+	AdvanceTo(Rivals, Data, FAround(), At(3, Noon), Events);
+
+	std::string Problem;
+	const SaveSim::FSection Saved = SaveSim::WriteRivals(Rivals, Names);
+	FRivals Reloaded;
+	EXPECT_TRUE(SaveSim::ReadRivals(Saved, Names, Reloaded, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(Reloaded.PlayerRandomState == Rivals.PlayerRandomState, "with your dice where you left them");
+
+	SaveSim::FSection Old = Saved;
+	Old.Payload = SimTest::WithoutField(Saved.Payload, { 29 });
+	EXPECT_TRUE(Old.Payload.size() < Saved.Payload.size(), "an old save has no second row");
+	FRivals One;
+	FRivals Two;
+	Two.PlayerRandomState = 123;
+	EXPECT_TRUE(SaveSim::ReadRivals(Old, Names, One, Problem) && SaveSim::ReadRivals(Old, Names, Two, Problem), "it opens: " + Problem);
+	EXPECT_TRUE(One.RandomState == Rivals.RandomState && One.PlayerRandomState == Two.PlayerRandomState && One.PlayerRandomState == FirstPlayerDice(One.RandomState),
+		"the second row comes from the saved one, the same every load");
+
+	FRivals Unbroken = Rivals;
+	std::string Ends[2];
+	int Number = 0;
+	for (FRivals* Each : { &Unbroken, &Reloaded })
+	{
+		FEvents Later;
+		for (int Day = 4; Day <= 40; ++Day)
+		{
+			SellShare(*Each, Data, 0.3);
+			AdvanceTo(*Each, Data, FAround(), At(Day, Noon), Later);
+			MakeMove(*Each, Data, EMove::SpreadWord, -1, Cost, Later);
+			NewcomerPicksYou(*Each, Data, 0);
+		}
+		Ends[Number] = std::to_string(Each->RandomState) + " " + std::to_string(Each->PlayerRandomState) + " ";
+		for (const FEvent& Event : Later)
+		{
+			Ends[Number] += std::to_string(static_cast<int>(Event.Type)) + "@" + std::to_string(Event.Minute) + " ";
+		}
+		++Number;
+	}
+	EXPECT_TRUE(Ends[0] == Ends[1], "saved and loaded mid-run, it ends the same as an unbroken one");
+}
+
+SIM_TEST("rivals: a newcomer and a story don't share a roll, and only the days move the crew's row")
+{
+	const FData& Data = Stage3();
+	int Changed = 0;
+	int Traced = 0;
+	for (int Game = 0; Game < 200; ++Game)
+	{
+		FRivals Rivals = Fresh(Data, SeedFor(Game));
+		Rivals.Step = EStep::Warning; // the first step at which you have a story to tell
+		FRivals Met = Rivals;
+		NewcomerPicksYou(Met, Data, 0);
+		FCents Cost = 0;
+		FEvents Events;
+		FEvents Other;
+		const std::uint64_t Luck = Rivals.PlayerRandomState;
+		MakeMove(Rivals, Data, EMove::SpreadWord, 0, Cost, Events);
+		MakeMove(Met, Data, EMove::SpreadWord, 0, Cost, Other);
+		EXPECT_TRUE(Rivals.PlayerRandomState == Luck, "a move leaves the newcomers' row alone");
+		Changed += Events.size() == Other.size() ? 0 : 1;
+		Traced += static_cast<int>(std::count_if(Events.begin(), Events.end(), [](const FEvent& Event) { return Event.Type == EEvent::Traced; }));
+	}
+	EXPECT_TRUE(Changed == 0, "a newcomer first changed whether the story was traced in " + std::to_string(Changed) + " of 200 games");
+	EXPECT_GT(Traced, 0, "some stories are traced, or this shows nothing");
+
+	FRivals Rivals = Fresh(Data, 5);
+	const std::uint64_t Start = Rivals.RandomState;
+	const int Day = Rivals.DecidedDay;
+	FEvents Events;
+	NewcomerPicksYou(Rivals, Data, 0);
+	AdvanceTo(Rivals, Data, FAround(), LaunderingSim::StartOfDay(8) + 720, Events);
+	NewcomerPicksYou(Rivals, Data, 0);
+	EXPECT_TRUE(Rivals.RandomState == Start + static_cast<std::uint64_t>(Rivals.DecidedDay - Day) * 0x9E3779B97F4A7C15ull, "only the days move the crew's row");
 }

@@ -658,3 +658,5 @@ investigator: Explained = 0 to 1150000
 investigator: SettledMinute = 0 to 2880000000
 investigator: TrailCount = can't change alone
 investigator: BooksReadMinute = 0 to 2880000000
+rivals: PlayerRandomState = 0 to 18446744073709551615
+fronts: PlayerRandomState = 0 to 18446744073709551615
