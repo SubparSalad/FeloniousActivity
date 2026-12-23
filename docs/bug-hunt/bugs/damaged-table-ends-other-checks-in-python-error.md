@@ -5,6 +5,7 @@ thousands of letters long. Each now gets a message that names the file.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/279
 Commit: a048f8d54513
 Title: A damaged table could stop other checks with a Python error
 Page: checks-and-scripts

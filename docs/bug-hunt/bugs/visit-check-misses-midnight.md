@@ -5,6 +5,7 @@ check now count them, so a later change to the tables can't slip through there. 
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/279
 Commit: 1311a338ea57, a048f8d54513
 Title: The visit check forgot midnight and the note under the door
 Page: people-and-words

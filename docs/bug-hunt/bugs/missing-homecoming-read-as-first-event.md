@@ -4,6 +4,7 @@ event in the table to be the day you come home. It now refuses the table and say
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/279
 Commit: a048f8d54513
 Title: A missing homecoming was taken to be the first event
 Page: police

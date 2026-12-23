@@ -4,6 +4,7 @@ that for no name at all. The data check now refuses it like `None`.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/279
 Commit: a048f8d54513
 Title: A row called none slipped past the data check
 Page: checks-and-scripts

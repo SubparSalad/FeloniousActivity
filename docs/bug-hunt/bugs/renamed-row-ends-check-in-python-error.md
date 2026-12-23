@@ -5,6 +5,7 @@ The data check now says which table needs which row. A sweep renamed every row o
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/279
 Commit: 1311a338ea57, a048f8d54513
 Title: Renaming a row broke a later check without saying which row
 Page: checks-and-scripts

@@ -3,3 +3,4 @@ week. A new weekday errand could make them refuse a visit that only ever falls o
 
 Found: 2026-12-23
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/279

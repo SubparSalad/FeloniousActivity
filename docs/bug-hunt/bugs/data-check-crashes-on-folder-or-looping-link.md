@@ -4,6 +4,7 @@ error. It now says which file it is, that it is not a table, and how to bring it
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/279
 Commit: 1311a338ea57
 Title: A folder where a table belongs stopped the data check with a Python error
 Page: checks-and-scripts

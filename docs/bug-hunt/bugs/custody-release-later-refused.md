@@ -3,3 +3,4 @@ game's custody loader then refuses the tables.
 
 Found: 2026-12-23
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/279
