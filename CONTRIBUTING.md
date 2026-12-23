@@ -1,6 +1,6 @@
 # Contributing
 
-How to report a bug or share an idea, and how a change gets into Felonious Activity.
+How to report a bug or share an idea, how to build and test the game, and how a change gets in.
 
 [Home](README.md) · [Project status](docs/status.md) · [Roadmap](docs/roadmap.md) · [Patch notes](docs/patch-notes/README.md) · [Bug hunt](docs/bug-hunt/README.md) · [All docs](docs/README.md)
 
@@ -14,6 +14,37 @@ Yours may already be in the [bug hunt](docs/bug-hunt/README.md) or on the [roadm
 
 > [!IMPORTANT]
 > The code is public to read, but it isn't open source. No part of it may be copied, changed, shared or used without written permission. See the [license](LICENSE).
+
+## Build and test it
+
+The rules of the game are plain C++ that runs without a game engine, so testing them takes only Git and a C++ compiler on a Linux PC:
+
+```bash
+# Test the simulation's rules
+bash Tools/test-sim.sh
+
+# Build the browser version
+bash Tools/build-prototype.sh
+
+# Check the repository
+bash Tools/check-repo.sh
+```
+
+Building the browser version also needs Emscripten. [Tools](Tools/README.md) lists every command.
+
+What's in each folder:
+
+```text
+FeloniousActivity/
+├── Data/       Numbers, words
+├── Plugins/    Simulation code
+├── SourceArt/  Art and sound
+├── Tools/      Game and scripts
+├── docs/       Plans and guides
+└── .github/    Checks and forms
+```
+
+Big files, such as models, sounds and pictures, are stored with [Git LFS](https://git-lfs.com).
 
 ## From an idea to `main`
 

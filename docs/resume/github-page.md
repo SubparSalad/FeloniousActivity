@@ -1,16 +1,15 @@
-# Resume: freshen up the GitHub page
+# Resume: the GitHub front page
 
-**Status (23 December 2026):** one pull request, from `claude/project-thread-jlppxm`: the front page, the docs list, roadmap, patch notes page, project status, Contributing, the tools page and the issue forms.
+**Status (23 December 2026):** made minimal in one pull request, from `claude/project-thread-ov7dzw`. The first freshen-up, from the same day, was too messy and busy for the owner.
 
-**Decisions:** the name and "Suspected of everything. Convicted of nothing." stay at the top (the owner asked). The browser version leads on every page; Unreal is shown as later. Every page starts with a title, one sentence and the same row of links. Colour comes from label pictures, note boxes and coloured code blocks, because GitHub removes text colours.
+**Decided by the owner:** the minimal mock-up, plus "Where it stands" without the colored labels and "Look around". Titles are centered with a line. The banner, the name and "Suspected of everything. Convicted of nothing." stay.
 
-**Done:** `README.md`; `docs/pictures/` (banner, seven labels, two pictures of the browser version); `Tools/make-github-pictures.py` and its tests; `Tools/README.md`; `Tools/status.py` draws the new status page.
+**Picked by Claude, easy to change:** the line is GitHub's own thin one under each title. The stage table stays, because the owner liked the percentages. The small print names Claude. The roadmap and project status keep their labels.
 
-**Open questions for the owner:** whether pull requests from other people are welcome (the license forbids changing the code). The description and topics in the repository's About box, and the share picture under Settings, General, Social preview: only the owner can set them, and the texts are in the thread.
+**Done:** `README.md`; `docs/pictures/closet.webp`; the build steps and folder list moved to `CONTRIBUTING.md`, where `Tools/check-docs.py` now looks for the list; the four steps and four screens moved to `Tools/prototype/README.md`.
 
-**Next 3 actions:**
-1. After the merge, `docs/status.md` keeps its old look until `python3 Tools/status.py` runs (the weekly checks, Tuesdays).
-2. Link the bug hunt's new page, "How each bug was fixed", from the front page once its pull request has merged.
-3. Take the front page's pictures again when the browser version changes: the steps are in the project's shared files, under `prototype-checks/front-page/`.
+**Open questions for the owner:** the About box and the link preview are only the owner's to set.
 
-**Risks:** the two PNG pictures on the front page come from Git LFS, so every visit counts against its monthly download allowance. The pull request template still asks for tests in the Unreal editor.
+**Next 3 actions:** none after the merge. To take the closet picture again or draw the page like GitHub does, use the scripts in the project's shared files, under `art/github/front-page/`.
+
+**Risks:** the pictures come from Git LFS, so each visit counts against its monthly allowance.
