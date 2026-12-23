@@ -1601,6 +1601,7 @@ SIM_TEST("heat started part way through a run is on the run's own day and hour")
 		{ "day 5 at 03:00, still the day woken on as 4", ClockAt(5, 3), ClockAt(5, 3), 4 },
 		{ "day 5 a minute before the wake-up hour", ClockAt(5, 6, 59), ClockAt(5, 6), 4 },
 		{ "day 5 at the wake-up hour", ClockAt(5, 7), ClockAt(5, 7), 5 },
+		{ "day 5,000 at noon", ClockAt(5'000, 12), ClockAt(5'000, 12), 5'000 },
 	};
 	for (const FStart& Start : Starts)
 	{

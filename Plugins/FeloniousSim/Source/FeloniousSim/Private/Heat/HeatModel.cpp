@@ -320,7 +320,7 @@ namespace HeatSim
 		// regulars' memory each have a number of their own too; no seed brings two of these
 		// streams within millions of rolls of each other.
 		constexpr std::uint64_t HeatStream = 0xE7037ED1A0B428DBull;
-		// No clock reaches this (over 2,700 in-game years); past it, day numbers and saves stop fitting.
+		// No clock reaches this (over 2,700 in-game years). It is half of what a save can hold, so heat can go on from there.
 		constexpr std::int64_t LatestStart = std::int64_t{ 1'000'000 } * MinutesPerDay;
 		const std::int64_t Wake = WakeUpMinute(Data.Rules);
 		const std::int64_t Within = Now < Wake ? Wake : (Now > LatestStart ? LatestStart : Now);

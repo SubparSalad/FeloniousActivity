@@ -416,27 +416,33 @@ SIM_TEST("heat saved and loaded every few hours plays out exactly like heat that
 SIM_TEST("heat started part way through a run is hour for hour the heat of a run where nothing happened until then")
 {
 	const std::int64_t Day5 = 4 * HeatSim::MinutesPerDay;
-	// Midnight, the small hours, the wake-up hour, an afternoon and the last minute of the day.
-	for (const std::int64_t Now : { Day5, Day5 + 3 * 60, Day5 + 7 * 60, Day5 + 14 * 60 + 37, Day5 + 23 * 60 + 59 })
+	// The table's own wake-up hour, and two that a retuned table could hold: midnight and late at night.
+	for (const int WakeUpHour : { Demo().Rules.WakeUpHour, 0, 22 })
 	{
-		HeatSim::FHeat FromDayOne = HeatSim::NewHeat(Demo(), 11);
-		while (FromDayOne.Minute + HeatSim::MinutesPerHour <= Now)
+		HeatSim::FData Data = Demo();
+		Data.Rules.WakeUpHour = WakeUpHour;
+		// Midnight, the small hours, the wake-up hour, an afternoon and the last minute of the day.
+		for (const std::int64_t Now : { Day5, Day5 + 3 * 60, Day5 + WakeUpHour * 60, Day5 + 14 * 60 + 37, Day5 + 23 * 60 + 59 })
 		{
-			HeatSim::AdvanceGameHour(FromDayOne, Demo(), {});
-		}
-		HeatSim::FHeat Late = HeatWhenMissing(Demo(), 11, Now);
-		std::string Why;
-		const std::string When = "started at minute " + std::to_string(Now);
-		EXPECT_TRUE(SameHeat(FromDayOne, Late, &Why), When + " (first difference: " + Why + ")");
+			HeatSim::FHeat FromDayOne = HeatSim::NewHeat(Data, 11);
+			while (FromDayOne.Minute + HeatSim::MinutesPerHour <= Now)
+			{
+				HeatSim::AdvanceGameHour(FromDayOne, Data, {});
+			}
+			HeatSim::FHeat Late = HeatWhenMissing(Data, 11, Now);
+			std::string Why;
+			const std::string When = "waking at " + std::to_string(WakeUpHour) + ", started at minute " + std::to_string(Now);
+			EXPECT_TRUE(SameHeat(FromDayOne, Late, &Why), When + " (first difference: " + Why + ")");
 
-		bool bSame = true;
-		for (int Hour = 0; bSame && Hour < 10 * HeatSim::HoursPerDay; ++Hour)
-		{
-			const FHourLog A = PlayScriptedHour(FromDayOne, Demo());
-			const FHourLog B = PlayScriptedHour(Late, Demo());
-			bSame = SameHour(A, B);
+			bool bSame = true;
+			for (int Hour = 0; bSame && Hour < 10 * HeatSim::HoursPerDay; ++Hour)
+			{
+				const FHourLog A = PlayScriptedHour(FromDayOne, Data);
+				const FHourLog B = PlayScriptedHour(Late, Data);
+				bSame = SameHour(A, B);
+			}
+			EXPECT_TRUE(bSame && SameHeat(FromDayOne, Late, &Why), When + ": and the ten days after play the same");
 		}
-		EXPECT_TRUE(bSame && SameHeat(FromDayOne, Late, &Why), When + ": and the ten days after play the same");
 	}
 }
 
