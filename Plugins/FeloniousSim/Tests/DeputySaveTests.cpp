@@ -127,6 +127,18 @@ SIM_TEST("deputy save: leads and hiding places are saved by name, and one that's
 	EXPECT_TRUE(!Back.bFound[static_cast<int>(EFind::Product)], "with nothing hidden anywhere");
 }
 
+SIM_TEST("deputy save: talking with no patience left is a damaged hour")
+{
+	FHour Hour = SimTest::SaveSample::Deputy();
+	Hour.Phase = EPhase::Talking;
+	Hour.Patience = 0; // play ends the talk before this can happen, so only a damaged file says it
+	FHour Back;
+	std::string Problem;
+	EXPECT_TRUE(!SaveSim::ReadDeputy(SaveSim::WriteDeputy(Hour, Play::Names()), Play::Names(), Back, Problem) && !Problem.empty(), "it isn't loaded");
+	Hour.Patience = 1;
+	EXPECT_TRUE(SaveSim::ReadDeputy(SaveSim::WriteDeputy(Hour, Play::Names()), Play::Names(), Back, Problem), "one more card to look at is fine: " + Problem);
+}
+
 SIM_TEST("deputy save: the hour and its two files are one action, and half of them is no hour")
 {
 	FHour Hour = Play::Start();

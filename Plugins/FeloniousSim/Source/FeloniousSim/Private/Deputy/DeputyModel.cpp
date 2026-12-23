@@ -98,7 +98,8 @@ namespace DeputySim
 				OutNews.Card = Item != nullptr ? Lead : -1;
 				OutNews.bCantUse = Item != nullptr && Item->Excluded != CaseSim::EExclusion::None;
 			}
-			if (HideOf(Hour, Data).ToldBy == Lead && !Hour.bMoved)
+			// Nothing to read in a face that a deputy had no right to be looking at.
+			if (HideOf(Hour, Data).ToldBy == Lead && !Hour.bMoved && !OutNews.bCantUse)
 			{
 				Hour.bKnowsSpot = true;
 				OutNews.bTell = true;
@@ -494,8 +495,17 @@ namespace DeputySim
 		}
 		--Hour.AsksLeft;
 		CaseSim::FCase& File = FileOf(Hour, Door);
+		// A yes replaces the warrant in hand, and what the court will look at. Keep hold of both.
+		const bool bHeldSound = Door == EDoor::Apt2C && HasWarrant(Hour) && !IsThin(File, Data);
+		const CaseSim::FWarrant Held = File.Warrant;
+		const CaseSim::FRuling HeldRuling = File.LastApproved;
 		OutAnswer.Ruling = CaseSim::RequestWarrant(File, Data.Case, SearchWarrant, Items, ItemCount, PlaceOf(Door));
 		OutAnswer.bThin = OutAnswer.Ruling.Result == CaseSim::ERuling::Approved && IsThin(File, Data);
+		if (OutAnswer.bThin && bHeldSound)
+		{
+			File.Warrant = Held;
+			File.LastApproved = HeldRuling;
+		}
 		return EResult::Done;
 	}
 

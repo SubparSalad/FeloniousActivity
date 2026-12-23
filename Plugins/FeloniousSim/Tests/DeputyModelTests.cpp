@@ -472,6 +472,80 @@ SIM_TEST("deputy: the judge says when a warrant is thin, the court proves her ri
 	EXPECT_TRUE(!Ask(Now = Hour(), EDoor::Apt2C, { "Tip_2C" }).bThin, "a no is a no, and never thin");
 }
 
+SIM_TEST("deputy: a thin yes never throws away a warrant that would stand")
+{
+	// Everything the case has, asked for on the second shift, and then a third morning with an ask to spare.
+	FHour Now = Hour();
+	FNews News;
+	Knock(Now, Data(), Lead("Knock_1B"), Lead("Tip_1B"), News);
+	DoAll(Now, { "Brewer_1B", "?Tip_2C" });
+	GoHome(Now);
+	DoAll(Now, { "Bin", "?Brewer_1B", "Neighbor_2D" });
+	const FAnswer First = AskWell(Now, EDoor::Apt2C);
+	EXPECT_TRUE(First.Ruling.Result == ERuling::Approved && !First.bThin, "a warrant that stands: " + SimTest::Num(First.Ruling.Strength));
+	GoHome(Now);
+	DoAll(Now, { "?Neighbor_2D" });
+	KnockAt2C(Now);
+	Show(Now, "QuietHome", "Neighbor_2D", News);
+	const CaseSim::FWarrant Sound = Now.Files[static_cast<int>(EDoor::Apt2C)].Warrant;
+	EXPECT_TRUE(HasWarrant(Now), "the good one is still in the deputy's pocket");
+
+	// Every set of cards a deputy could send this morning, until one gets a thin yes on its own.
+	std::vector<int> Held;
+	for (int Index = 0; Index < Data().LeadCount; ++Index)
+	{
+		if (Now.Items[Index] != 0 && Data().Leads[Index].Door == EDoor::Apt2C)
+		{
+			Held.push_back(Index);
+		}
+	}
+	std::vector<int> ThinSet;
+	for (unsigned Mask = 1; Mask < (1u << Held.size()) && ThinSet.empty(); ++Mask)
+	{
+		std::vector<int> Set;
+		for (std::size_t Index = 0; Index < Held.size(); ++Index)
+		{
+			if ((Mask >> Index) & 1u)
+			{
+				Set.push_back(Held[Index]);
+			}
+		}
+		if (Set.size() > static_cast<std::size_t>(CaseSim::MaxAffidavitItems))
+		{
+			continue;
+		}
+		FHour Bare = Now;
+		Bare.Files[static_cast<int>(EDoor::Apt2C)].Warrant = CaseSim::FWarrant{};
+		FAnswer Answer;
+		AskJudge(Bare, Data(), EDoor::Apt2C, Set.data(), static_cast<int>(Set.size()), Answer);
+		if (Answer.Ruling.Result == ERuling::Approved && Answer.bThin)
+		{
+			ThinSet = Set;
+		}
+	}
+	EXPECT_TRUE(!ThinSet.empty(), "there is a thin way to ask");
+
+	FAnswer Answer;
+	AskJudge(Now, Data(), EDoor::Apt2C, ThinSet.data(), static_cast<int>(ThinSet.size()), Answer);
+	const CaseSim::FWarrant& After = Now.Files[static_cast<int>(EDoor::Apt2C)].Warrant;
+	EXPECT_TRUE(After.bActive && After.ApprovedAtMinute == Sound.ApprovedAtMinute && After.ExpiresAtMinute == Sound.ExpiresAtMinute, "the good warrant stays");
+}
+
+SIM_TEST("deputy: a lie caught after a bad knock gives nothing away")
+{
+	FHour Now = Hour("Bath");
+	DoAll(Now, { "Bin" });
+	KnockAt2C(Now, "");
+	FNews News;
+	EXPECT_TRUE(Show(Now, "NoGarden", "Bin", News) == EResult::Done && News.bLie && News.bCantUse, "the lie falls, and nobody can use it");
+	EXPECT_TRUE(!News.bTell && !Now.bKnowsSpot, "so the deputy learns nothing from the face either");
+
+	FHour Fair = Hour("Bath");
+	DoAll(Fair, { "Bin" });
+	KnockAt2C(Fair);
+	EXPECT_TRUE(Show(Fair, "NoGarden", "Bin", News) == EResult::Done && News.bTell && Fair.bKnowsSpot, "with a true reason, the face still tells");
+}
+
 namespace
 {
 	// Everything a deputy can spend a block on that could help with 2C, in every order.

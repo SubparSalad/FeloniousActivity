@@ -335,7 +335,8 @@ namespace DeputySim
 	// Asks the judge for a warrant for one door, with the cards of these leads. It costs no
 	// block. Too many cards, or none, and she doesn't read it: ask again. With a thin warrant in
 	// hand, a deputy can come back another shift with more: a better one takes its place, and
-	// a no leaves the first one as it was.
+	// a no leaves the first one as it was. With one in hand that would stand up in court, a thin
+	// yes leaves it as it was too.
 	EResult AskJudge(FHour& Hour, const FData& Data, EDoor Door, const int* Leads, int Count, FAnswer& OutAnswer);
 
 	// Goes home. The next shift starts in the morning; after the last one the hour is over.

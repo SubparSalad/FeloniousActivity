@@ -99,6 +99,8 @@ namespace SaveSim
 				{
 					bFound[Find] = ((Found >> Find) & 1u) != 0;
 				}
+				// The talk ends with the last card 2C will look at, so there is always one left in it.
+				Fields.Check(Phase != DeputySim::EPhase::Talking || Patience > 0);
 			}
 		}
 	}
