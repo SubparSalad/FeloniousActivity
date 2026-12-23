@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felonious Activity: try the sounds</title>
+<meta name="claude:search" content="A listening page for the browser prototype of Felonious Activity. For each moment in the game you can play the old made-up tone and the real recordings that could replace it, choose one, and copy your choices. Sound test, audition board.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 34rem; padding: 16px 14px 120px; background: #17171a; color: #ece8df; font: 16px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 1.4rem; margin: 0 0 8px; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  p { margin: 6px 0; }
+  .quiet { color: #a8a49c; font-size: 0.9rem; }
+  section { background: #222226; border-radius: 12px; padding: 12px; margin: 14px 0; }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .row button { flex: 1; min-height: 52px; text-align: left; }
+  button { background: #34343a; color: inherit; border: 1px solid #4a4a52; border-radius: 10px; padding: 8px 12px; font: inherit; }
+  button:active, button.playing { background: #5a4a2a; border-color: #d2a24c; }
+  button small { display: block; color: #a8a49c; }
+  label { display: flex; flex-direction: column; align-items: center; min-width: 56px; min-height: 52px; justify-content: center; font-size: 0.75rem; color: #a8a49c; }
+  input[type="radio"] { width: 26px; height: 26px; margin: 0; accent-color: #d2a24c; }
+  .mine { color: #d2a24c; font-weight: 600; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #101012; border-top: 1px solid #34343a; }
+  footer div { max-width: 34rem; margin: 0 auto; }
+  #copy { width: 100%; min-height: 52px; background: #d2a24c; color: #17171a; font-weight: 700; border: 0; }
+  textarea { width: 100%; height: 8rem; margin-top: 8px; background: #222226; color: inherit; font: 0.8rem/1.4 monospace; }
+  #status { text-align: center; }
+</style>
+</head>
+<body>
+<h1>Try the sounds</h1>
+<p>Tap a sound to hear it. Tick the circle beside the one you want. Then press <b>Copy my choices</b> and paste it to Claude.</p>
+<p class="quiet">The ticks start on my picks. I can't hear, so I picked by the uploader's description and by measuring each file. Your ears decide.</p>
+<p class="quiet">No sound at all? On an iPhone, turn silent mode off and turn the volume up.</p>
+<main id="list"></main>
+<footer><div>
+  <button id="copy">Copy my choices</button>
+  <p id="status" class="quiet" role="status"></p>
+  <textarea id="text" readonly hidden></textarea>
+</div></footer>
+<script type="module" src="listen.js"></script>
+</body>
+</html>
