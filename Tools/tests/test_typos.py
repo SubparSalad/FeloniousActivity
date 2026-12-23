@@ -84,31 +84,16 @@ class MistypedOptions(ScratchCopy):
 
 
 class MistypedCommands(ScratchCopy):
-    """The two bash scripts that take a commit or a version."""
+    """The bash script that takes a commit."""
 
     def setUp(self):
         super().setUp()
-        for name in ("draft-changelog.sh", "replay-session.sh"):
-            shutil.copy(REPO / "Tools" / name, self.root / "Tools")
-        git = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
-               "-c", "core.hooksPath=/dev/null", "-c", "init.defaultBranch=main"]
-        subprocess.run([*git, "init", "-q"], cwd=self.root, check=True)
-        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "fix: the tap no longer drips"], cwd=self.root, check=True)
+        shutil.copy(REPO / "Tools" / "replay-session.sh", self.root / "Tools")
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
 
     def run_bash(self, *arguments):
         done = subprocess.run(["bash", *arguments], cwd=self.root, capture_output=True, text=True, timeout=30)
         return done.returncode, done.stdout + done.stderr
-
-    def test_a_version_that_is_not_there(self):
-        code, said = self.run_bash("Tools/draft-changelog.sh", "v0.9.9")
-        self.assertNotEqual(code, 0)
-        self.assertIn("v0.9.9", said)
-        self.assertNotIn("Unreleased", said)
-        self.assertNotIn("fatal", said)
-
-    def test_the_changelog_is_still_drafted(self):
-        self.assertIn("The tap no longer drips", self.run_bash("Tools/draft-changelog.sh")[1])
-        self.assertEqual(self.run_bash("Tools/draft-changelog.sh", "HEAD")[0], 0)
 
     def test_tables_without_a_commit(self):
         (self.root / "F1.log").write_text("", encoding="utf-8")

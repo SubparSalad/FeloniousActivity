@@ -13,6 +13,6 @@
 - [ ] Tested with **Play** in the editor
 - [ ] Tested with two players (Play As Listen Server), if anything is networked
 - [ ] Commit messages start with a type (`feature:`, `fix:`, `balance:`, `art:`, `performance:`, `docs:`, `tools:`)
-- [ ] Player-visible changes are under **Unreleased** in `CHANGELOG.md`
+- [ ] What changed is in a file of its own in [`docs/changes/`](../docs/changes/README.md), and nothing was added to `CHANGELOG.md`
 - [ ] Passes the [content rules](../docs/content-rules.md)
 - [ ] It belongs to the current stage of the [roadmap](../docs/roadmap.md)

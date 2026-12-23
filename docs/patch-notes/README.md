@@ -1,46 +1,12 @@
 # Patch notes
 
-Player-facing notes for each build, newest first. They're written from the [changelog](../../CHANGELOG.md) when a build is made: the changelog records every change for the project, and patch notes tell players what's new in words they care about.
+What's new in Felonious Activity, newest first, without the technical parts and without spoiling the story. The same notes are on the [releases page](https://github.com/SubparSalad/FeloniousActivity/releases).
 
-No builds yet. The first will be **0.1.0**, the one-room prototype.
+**Can you play it?** Not yet. The first build will be **0.1.0**, a one-room prototype. Until then these notes cover the browser version the developer tests with, and what's being built.
 
-| Version | Date | Highlights |
+| When | Notes | Build |
 | --- | --- | --- |
-| *None yet* | | |
+| 22 December 2026 | [A first week, on a phone](2026-12-22.md) | No build |
+| 21 December 2026 | [One room, on paper](2026-12-21.md) | No build |
 
-## Adding a build's notes
-
-1. Copy the template below into a new file named after the version, such as `0.1.0.md`.
-2. Fill it in from the changelog's entries for that version. Leave out anything players won't notice.
-3. Add a row to the table above, newest at the top.
-4. Paste the same notes into the GitHub release and the Steam update.
-
-## Template
-
-```markdown
-# Felonious Activity 0.1.0: Short build name
-
-*Released 14 March 2027*
-
-One or two sentences on what this build is about.
-
-## New
-- What players can now do, in their words.
-
-## Changes
-- What works differently, and why if it helps.
-
-## Balance
-- Numbers that moved: prices, timings, growth rates.
-
-## Fixes
-- What was broken and now works.
-
-## Law changes
-- Changes to the game's laws or police behavior, once the law side exists.
-
-## Known issues
-- Problems we know about and are working on.
-```
-
-Leave out any section with nothing in it.
+Every single change, with the technical ones, is in the [changelog](../../CHANGELOG.md). What comes next is on the [roadmap](../roadmap.md). How these notes get made is in [Writing down a change](../changes/README.md).
