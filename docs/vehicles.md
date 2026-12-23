@@ -6,7 +6,7 @@
 | --- | --- |
 | **Fits** | Stage 3, the first stage with a road ("one car", #50, in the [roadmap](roadmap.md#stage-3-playable-slice)), with more in Updates 1 and 2 |
 | **Builds on** | [The town](world/README.md), heat, the case file, what regulars remember, and the Driving skill in [progression](progression.md) |
-| **What exists** | The numbers in [Data/Road](../Data/README.md#the-road-stage-3-switched-off-until-then), and the rules in plain C++ with tests, in the [simulation plugin](../Plugins/FeloniousSim/README.md#how-the-road-works-in-short) |
+| **What exists** | The numbers in [Data/Road](../Data/README.md#the-road-stage-3-switched-off-until-then), and the rules in plain C++ with tests, in the [simulation plugin](../Plugins/FeloniousSim/README.md#how-the-road-works-in-short), including "bring it" orders sold at the customer's door |
 | **What doesn't** | Anything you can see. The road is switched off in both one-room demo presets, and a test checks that both demos play exactly the same with it wired in |
 
 ## How it plays
@@ -58,7 +58,9 @@ Speeds, room and plates are in `DT_TravelModes` with the rest of the town. Price
 
 **An order becomes a choice.** From stage 3 a regular's text can end two ways: come here, or bring it. Everybody who comes to your door is somebody the hallway sees, and past four a day each one counts for three. The road takes as many as you have time for.
 
-**They wait, but not forever.** Each regular has a window (`MeetingWindowHours` in `DT_Customers`, which nothing used until now): Lenny and Tobes two hours, Kai three, Wren four, Nadia six. An in-game hour is two real minutes, so Lenny's window is four. You can be half an hour early. After the window they'll wait one more hour, and then they've gone.
+**Say "bring it"** and they wait at home. The sale goes like one at your door, bag, haggle and all, but it happens at theirs: no heat at home, and nobody in your hallway.
+
+**They wait, but not forever.** Each regular has a window (`MeetingWindowHours` in `DT_Customers`, which nothing used until now): Lenny and Tobes two hours, Kai three, Wren four, Nadia six. An in-game hour is two real minutes, so Lenny's window is four. It opens at the time they named. You can be half an hour early; any earlier and nobody's home yet. After the window they'll wait one more hour, and then they've gone.
 
 | You turn up | They remember |
 | --- | --- |
@@ -66,8 +68,11 @@ Speeds, room and plates are in `DT_TravelModes` with the rest of the town. Price
 | Up to an hour after | Late |
 | Not at all | A missed meeting, the worst of the three |
 | You text before the window opens to say you can't | Nothing. You lose the sale |
+| You text after it has opened to say you can't | A missed meeting |
 
 Those are memories the regulars [already have](../Data/README.md#whats-here), in `DT_TrustEvents`.
+
+**Assumed for now:** what they pay at their door goes straight in the jar, like a sale at yours, and a run counts the order as dropped off once you're there, even if the sale then falls through.
 
 **What it's worth.** An order is about $52. Two runs a day to six doors each is about $4,400 a week, a little over what the "On the road" rung asks for at its best. On foot that takes 16 of the day's 48 real minutes, and by car 13.
 
@@ -91,9 +96,13 @@ Smell-proof bags let out a tenth, so the same places hold ten times as much befo
 
 **Cash** rides in the same places. A search leaves money alone up to $1,000. Over that, or beside any product at all, it goes with them.
 
+**What a run takes** is the way there and back, plus at each door the table's seconds and 20 more for the talk and the money. On anything you ride, every leg also loses time to parking and setting off: 12 seconds in a car, 4 on a bike. `RunSeconds` adds it up, with `TalkSeconds` and `ParkSeconds` from the tables.
+
 ## Traffic stops
 
 **An officer needs a reason, and you could have known it.** That's the whole design. If a patrol car can't see you, or you've given it no reason, nothing happens and no dice roll. A patrol car close enough to see you is one you can see, so there's time to turn off, park, or put the phone down.
+
+**The same reason can't stop you twice in twelve hours.** A different one can. A reason counts as used once you've been stopped for it or have owned up to it, and each new stop starts the twelve in-game hours again.
 
 | The reason | How you'd know | How it ends | Ticket |
 | --- | --- | --- | --- |
@@ -112,7 +121,7 @@ On foot, only the first one applies.
 **The stop.** There's no chase in stage 3. The lights come on, a short fade, and you're at the curb with the window down.
 
 1. **Fifteen real seconds.** Whatever you put away now, you put away with somebody watching you do it.
-2. **At the window.** Something in sight, or enough to smell, needs no questions. They search.
+2. **At the window.** Something in sight, or enough to smell, needs no questions. They search. From here the stop goes by what you were carrying, and where, at this moment: moving things later changes nothing.
 3. **"Do you know why I stopped you?"** Name the right reason and the officer relaxes, and half the time the ticket becomes a warning. Name a different one that's also true, and now they know about that too.
 4. **"Where are you headed?"** Short is fine. A long story isn't. Driving level 4 opens a calmer answer. If police already have a case that makes you a suspect, they pat you down here.
 5. **"Mind if I take a look?"** Only if they're suspicious enough to ask, which is about one stop in five by day. "I'd rather you didn't" is always there, costs a slower ticket, and is never held against you. One officer in ten looks anyway, and whatever that finds [won't stand up](after-the-arrest.md).
@@ -138,8 +147,8 @@ Eight in-game weeks on the real map with the real tables, two runs a day to four
 | --- | --- | --- | --- | --- | --- |
 | **Careful.** By day, lights and tag checked, phone away, trunk, smell-proof bags, "I'd rather you didn't" | none | none | none | none | none |
 | **Careful, but only after dark** | 0.4 | 2% | none | none | none |
-| **Ordinary.** A third of runs at night, fast one time in four, phone one time in ten, backpack, says yes three times in ten | 1.1 | 10% | $49 | 29% | none |
-| **Careless.** Bags on the seat, fast more often than not, never fixes anything, argues | 2.8 | 56% | $51 | everyone | everyone, around day 9 |
+| **Ordinary.** A third of runs at night, fast one time in four, phone one time in ten, backpack, says yes three times in ten | 1.1 | 9% | $53 | 28% | none |
+| **Careless.** Bags on the seat, fast more often than not, never fixes anything, argues | 2.8 | 57% | $51 | everyone | everyone, around day 9 |
 | **Ordinary, on foot** | none | none | none | none | none |
 
 Those are promises, and tests hold them: change a number in `Data/Road` far enough to break one, and `bash Tools/test-sim.sh` says which.
@@ -169,7 +178,7 @@ Lights go with distance: one about every seven weeks of stage 3 deliveries in a 
 
 - **What's on you is yours. What's in the car belongs to whoever is driving.** The officer talks to the driver, and passengers aren't searched in the first version.
 - **Whoever drives a friend to the door gets the practice too.** The run counts for both of you, late or on time.
-- **Nobody helps a friend out of a stop.** Until it ends the car can't be driven or sold, and nobody can move what's in it.
+- **Nobody helps a friend out of a stop.** Until it ends the car can't be driven or sold, and moving what's in it changes nothing: the stop goes by what was there when the officer arrived.
 - **The cars and the orders belong to the host's run,** like the jar and the rent. Any player can take an order out, so two of you can split the neighborhood.
 - **Everyone has their own stop and their own file.** A car is in the name of whoever bought it from the dealer or last renewed its tag, so police can know it as one player's and not another's.
 - **The server decides.** A client asks to answer, hand over or hide something. It never says what was found, and it's never told how suspicious the officer is.
@@ -192,7 +201,7 @@ Each step works without the ones after it.
 - **No police driving.** The patrol car follows a fixed loop, and the fade puts it behind you.
 - **The car uses Chaos Vehicles,** the plugin the template already switches on. A search in December 2026 found no problem with it that is only on Linux. Epic's modular vehicles need a destruction feature this game doesn't, so skip those.
 
-**In Unreal,** a road component on the game state's server side keeps one `FRoad` and calls `AdvanceTo` with the clock. A patrol car that comes within `SightMeters` of a player with nothing in the way calls `MeetPatrol` once as it passes. What comes back becomes shared game events: `Delivery.Window.Opened`, `Delivery.Handed`, `Delivery.Missed`, `Road.Stop.Began`, `Road.Stop.Ended`, `Car.Tag.Expiring`, and the ones progression already named, `Drive.Run.Clean`, `Drive.Stop.Passed` and `Stop.Passed`. The rules never move money or product themselves.
+**In Unreal,** a road component on the game state's server side keeps one `FRoad` and calls `AdvanceTo` with the clock. A patrol car that comes within `SightMeters` of a player with nothing in the way calls `MeetPatrol` once as it passes. What comes back becomes shared game events: `Delivery.Window.Opened`, `Delivery.Handed`, `Delivery.Missed`, `Road.Stop.Began`, `Road.Stop.Ended`, `Car.Tag.Expiring`, and the ones progression already named, `Drive.Run.Clean`, `Drive.Stop.Passed` and `Stop.Passed`. A "bring it" order goes through `RoadSales.h`, with the road and the selling model advanced to the same minute. The road's rules never move money or product themselves: the sale at their door is the selling model's.
 
 ## What the other designs own
 
