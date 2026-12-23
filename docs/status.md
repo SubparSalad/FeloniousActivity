@@ -69,6 +69,7 @@ Months 9 to 15, with demo version 2.
 | [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
+| [The deputy on your street](street-deputy.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [After the arrest](after-the-arrest.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Learning recipes from the room and from people](../Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 
@@ -78,7 +79,7 @@ Around month 15.
 
 | Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
-| [The deputy test](proposals/solo-cop-career.md) | ✅ | ⬜ | ⬜ | ⬜ |  | Claude can prepare its numbers, its code and its words and drawings |
+| [The deputy test](proposals/solo-cop-career.md) | ✅ | ✅ | ✅ | ⬜ |  | Claude can prepare its words and drawings |
 
 ### Stage 3: a neighborhood
 
@@ -117,11 +118,13 @@ Months 26 to 38, with demo version 6.
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Achievements and stats](achievements.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [Endings, save slots and difficulty](one-room-demo.md#later-versions) | ✅ | ⬜ |  | ✅ |  | Claude can prepare its numbers |
+| [The last tenant was you](mechanics/12-the-last-tenant-was-you.md) | ✅ | ⬜ | ⬜ |  |  | Version 6's endings, the loose floorboard from version 2, and the player's own file |
 | [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ✅ | Pick a logo. Screenshots and a trailer need the finished room |
 | [Devlogs, the trailer and press](marketing/README.md) | ✅ |  |  | ✅ |  | The first devlog can go out once you've read it |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
 | [Money and the business steps](business/budget-and-timeline.md) | ✅ |  |  |  |  | Part 1 of the checklist is free and can be done now |
 | [Other languages](translation.md) | ✅ | ✅ |  | ⬜ |  | Play the game with stretched text in week 23. Translating waits until the lines stop changing |
+| [Sandbox run](mods-cheats-and-security.md#built-in-cheats-the-sandbox-run) | ✅ |  | ⬜ |  |  | Builds on the debug room's commands, with the difficulty presets |
 
 ### After launch
 
@@ -133,6 +136,7 @@ Updates 1 to 5.
 | [The crew](crew.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Prison and courts](after-the-arrest.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Community servers](multiplayer.md) | ✅ |  | ⬜ |  |  | Needs Unreal built from source first |
+| [Mods](mods-cheats-and-security.md) | ✅ |  | ⬜ |  |  | A proposed place on the roadmap. Waits for the Early Access launch |
 | [Player cops](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 
 ## Choices that are yours
@@ -220,7 +224,6 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 - [What Early Access costs](research/similar-games.md#what-this-means-for-the-plan)
 - [Legal drafts](legal/README.md#decisions-for-you)
   - L4 May people earn money from videos of the game?
-  - L5 May players change the game, with mods?
 - [Corvale: the town past the one-room demo](world/README.md#questions-for-you)
   - W3 Character creation lets you come from the farm county, the suburb or the port in stage 4, but those districts open in Updates 1 and 2 and later. What then?
   - W4 Does the name Corvale stay?
@@ -229,6 +232,13 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 - [Settings and accessibility](settings-and-accessibility.md#decisions-for-the-director)
   - Safe colors instead of a colorblind mode?
   - Changing keys in version 6, not later?
+- [M12. The last tenant was you](mechanics/12-the-last-tenant-was-you.md#decisions-for-the-director). Six questions about the last tenant mechanic, each with a recommended answer. None blocks anything before demo version 6.
+  - R1 Should anything you can spend cross over, such as cash left under the board?
+  - R2 Pick a line, or type your own?
+  - R3 Which endings leave a mark?
+  - R4 Does the evicted card say a note was left?
+  - R5 Does Ash notice the handwriting?
+  - R6 Does the list follow the player into the full game?
 - [Age ratings and store rules: where this game can be sold](research/age-ratings-and-stores.md#decisions-for-you)
   - How far does the teen prologue go?
   - Who rates the game for Australia?
@@ -268,6 +278,11 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - C1 A Discord at all?
   - C2 Adults only, with Discord's own switch?
   - C3 Who helps you look after it?
+- [Mods, cheats and security](mods-cheats-and-security.md#decisions-for-you)
+  - M1 Do mods go into the player license (L5)?
+  - M2 Does a modded run earn achievements?
+  - M3 Workshop: open to all, or approved one by one?
+  - M4 Steam Workshop or mod.io?
 - [Felonious Activity: the phone script](story/phone-script.md#the-mattress-question)
   - The Mattress Question: Our closing sale ends today
 

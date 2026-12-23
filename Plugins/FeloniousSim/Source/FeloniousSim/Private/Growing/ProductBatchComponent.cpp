@@ -210,6 +210,7 @@ FString UProductBatchComponent::GetSaveKey() const
 bool UProductBatchComponent::RestoreFromSave()
 {
 	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	SaveRun = Save ? Save->GetRunNumber() : -1; // this is the run the container belongs to from here on
 	const SaveSim::FSection* Section = Save ? Save->FindSection(SaveSim::Section::Batch, GetSaveKey()) : nullptr;
 	if (Section == nullptr)
 	{
@@ -263,7 +264,7 @@ void UProductBatchComponent::WriteToSave()
 	Container.bHasBatch = bHasBatch;
 	Container.RulesRow = bHasBatch ? std::string(TCHAR_TO_UTF8(*ModelRulesRow.ToString())) : std::string();
 	Container.Batch = Model;
-	Save->WriteSection(SaveSim::Section::Batch, GetSaveKey(), SaveSim::WriteBatch(Container));
+	Save->WriteSection(SaveSim::Section::Batch, GetSaveKey(), SaveSim::WriteBatch(Container), SaveRun);
 }
 
 void UProductBatchComponent::OnRep_View()

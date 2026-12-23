@@ -212,8 +212,8 @@ class ModelsTest(unittest.TestCase):
     def test_every_model_is_in_the_list(self):
         built = subprocess.run(["bash", ROOT / "Tools/sim-speed.sh", "--models"], capture_output=True, text=True, check=True).stdout.split()
         self.assertGreater(len(built), 40)
-        self.assertEqual([row["Model"] for row in self.models], built,
-                         "A model came, went or moved in Tools/test-sim.sh. Do the same in Tools/speed/models.csv: "
+        self.assertEqual(sorted(row["Model"] for row in self.models), sorted(built),
+                         "A model came or went in the simulation's code. Do the same in Tools/speed/models.csv: "
                          "write the rows of Tools/speed/simulation.csv that play it, or why it needs none.")
 
     def test_every_model_has_a_benchmark_or_a_reason(self):

@@ -103,7 +103,7 @@ None of these are built. "Size" is a guess at the work: small is a day or so, me
 | --- | --- | --- | --- | --- |
 | 7 | **Early ripeness sign you can see without a loupe:** the hairs turn from pale to brown, and can mislead | Handbook, Rosenthal, Horticulture | The loupe shows ripeness; no hair color was found | Small, mostly art |
 | 8 | **Pot size.** A small pot stalls a big plant, and repotting costs a few days | Handbook, Rosenthal, Horticulture | One pot size | Medium |
-| 9 | **Stress can make a female grow male flowers,** which the player has to catch | Most growing books | Does not happen. Fits with breeding | Medium |
+| 9 | **Stress can make a female grow male flowers,** which the player has to catch | Most growing books | Broken nights do it, in the simulation: see [broken nights](../proposals/broken-nights.md). Other stress doesn't yet | Medium |
 | 10 | **Cutting back and bending** for a shorter, wider plant, at a cost in time. The books dispute how much it gains | Botany, Grow Bible | Does not exist | Medium |
 | 11 | **A second, smaller crop** from a cut plant put back under long days | Rosenthal, Grow Bible | Does not exist | Medium |
 | 12 | **Flowering need differs by strain** | Rosenthal, Horticulture | One setting for all | Small |

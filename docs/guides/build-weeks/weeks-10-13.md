@@ -35,17 +35,17 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
 1. Ask Claude:
 
-   > Build week 10 of docs/guides/build-weeks. Move the crafting row structs from Data/row-structs.md into the FeloniousSim plugin as the plugin README says, and build the Unreal side of trimming as docs/multiplayer.md describes it: a short hold-and-click mini-game with the scissors (left mouse) that runs on my PC and sends only the share of clean cuts at the end, through a Trim ability. The server refuses a share outside 0 to 1 or a trim faster than a person could do it, scores it with CraftModel's Trim_Hand recipe and its step from DT_RecipeSteps, and calls Harvest Into with the result as the trim quality, as one save action. The number of cuts goes in data. Also start the sim readout from docs/ui/README.md, WBP_DebugSim, toggled by a console command and left out of shipped builds: for now the plant's look values, what a harvest right now would weigh, and the tray's weight. Tell me which tables to import and with which row types.
+   > Build week 10 of docs/guides/build-weeks. The crafting row structs are already in the FeloniousSim plugin (Crafting/CraftingRows.h). Build the Unreal side of trimming as docs/multiplayer.md describes it: a short hold-and-click mini-game with the scissors (left mouse) that runs on my PC and sends only the share of clean cuts at the end, through a Trim ability. The server refuses a share outside 0 to 1 or a trim faster than a person could do it, scores it with CraftModel's Trim_Hand recipe and its step from DT_RecipeSteps, and calls Harvest Into with the result as the trim quality, as one save action. The number of cuts goes in data. Also start the sim readout from docs/ui/README.md, WBP_DebugSim, toggled by a console command and left out of shipped builds: for now the plant's look values, what a harvest right now would weigh, and the tray's weight. Tell me which tables to import and with which row types.
 
 2. **Import the crafting tables** into `Content/FeloniousActivity/Data`, as in [week 1](weeks-01-04.md#part-4-wire-in-the-data-tables): `Data/Crafting/DT_Recipes.csv`, `DT_RecipeSteps.csv`, `DT_RecipeLearning.csv`, `DT_CraftItems.csv` and `DT_CraftRules.csv`, with the row types Claude names. The `CraftRules` column of `DT_GameRules` already points at the right row, `VersionOne`.
 
 ### Part 2: The tray and the scissors
 
-1. Drag `SM_TrimTray.glb`, `SM_TrimScissors.glb` and `SM_Bud.glb` from `SourceArt/Growing/` into `Growing/`. Add box collision to the tray and the scissors. `SM_TrimPile.glb`, from the same folder, is the heap of cut leaves for the tray: scale it up as you trim.
+1. Drag `SM_TrimTray.glb`, `SM_TrimScissors.glb`, `SM_Bud.glb` and `SM_TrimPile.glb` from `SourceArt/Growing/` into `Growing/`. Add box collision to the tray and the scissors. `SM_TrimPile` is the heap of cut leaves for the tray: scale it up as you trim.
 2. **The scissors** are a holdable item, like the can: right-click the holdable base class from week 3 → **Create Child Blueprint Class**, `BP_TrimScissors`, with `SM_TrimScissors` as its mesh. To make them open and shut on every cut, use the two halves and `Curve_Scissors_Snip` instead ([how](../../animation/README.md#the-other-motions)).
 3. **The tray:** make `BP_TrimTray` (Actor, **Replicates**). Components: `Tray` (Static Mesh, `SM_TrimTray`, as root), `Buds` (an **Instanced Static Mesh** with `SM_Bud`, attached to `Tray`), and **Product Batch** (click **Add**, search `Product Batch`).
 4. **On the clock:** as with the plant in week 5, on BeginPlay → **Switch Has Authority → Authority** → bind the Game Clock's **On Hour Passed** to a custom event that calls Product Batch's **Advance Game Hours** `1`. Nothing changes in version one, where buds come off dry, but version 4's drying will work without touching this.
-5. **Draw the buds** in a function `DrawBuds` with a **Product Batch View** input, called from **Event BeginPlay** with Product Batch's **Get View** and from Product Batch's **On View Changed** (every PC), for the same reason as the plant's `DrawPlant`. Inside: **Break Product Batch View** → **Weight Grams**. **Clear Instances** on `Buds`, then add one instance per 2 g, scattered on the tray: a **For Loop** from 1 to (Weight Grams ÷ 2, rounded), each **Add Instance** at a random spot within the tray (**Random Float in Range** for X between -15 and 15 and Y between -10 and 10, Z 2). The 2 g per bud is how it's drawn, nothing more.
+5. **Draw the buds** in a function `DrawBuds` with a **Product Batch View** input, called from **Event BeginPlay** with Product Batch's **Get View** and from Product Batch's **On View Changed** (every PC), for the same reason as the plant's `DrawPlant`. Inside: **Break Product Batch View** → **Weight Grams**. **Clear Instances** on `Buds`, then add one instance per 2 g, scattered on the tray: a **For Loop** from 1 to (Weight Grams ÷ 2, rounded), each **Add Instance** at a random spot within the tray. **Add Instance** wants a transform: drag from its **Instance Transform** pin, add **Make Transform**, and feed its **Location** from a **Make Vector** (**Random Float in Range** for X between -15 and 15 and Y between -10 and 10, Z 2). The 2 g per bud is how it's drawn, nothing more.
 6. Add a `DebugText` Text Render over the tray showing **Weight Grams**, like the plant's.
 7. Put the tray and the scissors on the table in `L_Studio`, with the numbers of the `TrimTray` and `TrimScissors` rows of the [studio layout](../../level/studio-layout.md#placement-table). Delete any you placed there by hand.
 
@@ -56,8 +56,8 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 2. **Play the plant to ready** with the 2-minute day, or with the plant's test clock.
 3. Before cutting, open the sim readout (the console command Claude gave you) in the server window: it says what the harvest would weigh now. Write it down. Once the readout works, you can hide the plant's `DebugText` from week 5 (untick **Visible**).
 4. Cut and trim. Play the mini-game well. The pot empties, the tray fills, and the tray's weight should match what you wrote down, give or take a tenth of a gram.
-5. **Cut early:** grow another plant and cut it a game day before ready. The readout and the tray both show less.
-6. **Trim badly:** on a third plant, play the mini-game sloppily. The weight is the same, but the batch's report card has a worse Look. Ask Claude for a server-side print of **Get Quality Report** to see it, since players never see the report card directly.
+5. **Cut early:** stop Play and press Play again first, so the tray is empty. A tray that still holds buds refuses a second harvest, and nothing empties it until the scale in week 11. Then grow another plant and cut it a game day before ready. The readout and the tray both show less.
+6. **Trim badly:** stop and play again once more, and on a third plant, play the mini-game sloppily. The weight is the same, but the batch's report card has a worse Look. Ask Claude for a server-side print of **Get Quality Report** to see it, since players never see the report card directly.
 7. **Two players:** trim from the client window. The server window sees the pot empty and the tray fill. Then do it with the **Bad** network profile: the mini-game should feel the same, because it runs on your PC and only the result travels.
 
 **If it doesn't work:**
@@ -75,7 +75,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 - [ ] A plant cut early gives less
 - [ ] In the two-player test, both windows see the pot empty and the tray fill, and trimming passes the [network check](README.md#every-features-network-check)
 
-**Commits:** `tools: move the crafting row structs into the simulation plugin`, `art: add the trim tray, scissors and bud models`, `feature: cut the ripe plant and trim it by hand over a tray`, `tools: a sim readout for testing`.
+**Commits:** `art: add the trim tray, scissors and bud models`, `feature: cut the ripe plant and trim it by hand over a tray`, `tools: a sim readout for testing`.
 
 ---
 
@@ -90,7 +90,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 ### How weighing works
 
 - Three grab sizes, from `DT_CraftRules`: a **handful** (about 1 g), a **pinch** (about 0.3 g) and a **crumb** (about 0.04 g), each a little different every time (`GrabVariation`).
-- The scale shows the true weight rounded to its step, 0.1 g for the pocket scale (`ScaleStepGrams` in `DT_Equipment`).
+- The scale shows the true weight rounded to its step, 0.1 g for the pocket scale. In `DT_Equipment`, the `Scale_Pocket` row's `Effect` is `ScaleStepGrams` and its `EffectAmount` is the step.
 - A bag is **exact** within 0.05 g of the target (the weigh step's perfect band in `DT_RecipeSteps`), otherwise **light** or **heavy**. The scale can say 3.5 while the bag holds 3.46: the customer finds out, not the scale.
 - With the version one numbers, a careful player weighs an exact gram in about 9 taps, an eighth in about 11 and a quarter in about 15.
 
@@ -102,7 +102,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
    > Build weeks 11 and 12 of docs/guides/build-weeks. Build the Unreal side of CraftModel's weighing for BP_Scale in Products: Add Grab and Take Grab (handful, pinch, crumb) moving grams between a tray's batch and the scale's pan on the server, the reading rounded to the scale's step and sent to every player, and Seal Bag, which spawns a BP_Baggie holding the true grams, the target, the verdict and the batch's report card on the server, and only its size for every player. Use the Bag_Zip recipe, and take one baggie from the starter pack (Baggies_100 in DT_Equipment) per bag. Until the phone exists, the target is a bag size from DT_PackageSizes that I pick on the scale. Follow docs/ui/README.md screen 4 for the station: E on the scale blends the camera to a close-up of the table and swaps IMC_Room for a new IMC_Station with its input actions (add with left mouse, take back with right mouse, grab size on the wheel, bag size on 1, 2 and 3, hold F to seal, Esc to step away), and an empty WBP_ScaleStation for me to lay out. The scale's prompt is Weigh and bag, switched off with the reason Nothing to weigh yet while there are no buds on the table, and with In use while the other player has it. The scale belongs to one player until they seal or walk away. Bags are holdable items with a label, so I can carry one to the door later. Also make BP_StashJar in Products, a holdable jar labelled Plumber's Choice that starts a new run with FrontedProductGrams of ready buds from the VersionOne row of DT_GameRules, so I can carry it to the table and weigh from it before my first harvest. Follow docs/multiplayer.md's scale section, including a short flicker before the reading settles. Add every bag's true weight and verdict to the sim readout. Explain what my PC sends for each tap.
 
-2. Drag `SM_Scale_Pocket.glb`, `SM_Baggie_Empty.glb` and `SM_Baggie_Filled.glb` from `SourceArt/Products/` into `Content/FeloniousActivity/Products`. Add box collision to all three.
+2. Drag `SM_Scale_Pocket.glb`, `SM_Baggie_Empty.glb`, `SM_Baggie_Filled.glb`, `SM_BaggieBox.glb`, `SM_StashJar.glb` and `SM_StashJar_Fill.glb` from `SourceArt/Products/` into `Content/FeloniousActivity/Products`. Add box collision to all of them except `SM_StashJar_Fill`, which sits inside the jar.
 
 ### Part 2: Your parts of the scale
 
@@ -133,7 +133,7 @@ Claude builds the logic; you dress it and lay it out.
 
 | You see | Try |
 | --- | --- |
-| The reading jumps by a whole gram | The scale step came through wrong: check `Scale_Pocket`'s `ScaleStepGrams` is 0.1 in `DT_Equipment` |
+| The reading jumps by a whole gram | The scale step came through wrong: open `DT_Equipment` and check the `Scale_Pocket` row: **Effect** should say `ScaleStepGrams` and **Effect Amount** `0.1` |
 | A bag the scale called 3.5 is called light | That can be right: 3.44 shows as 3.4, but 3.46 shows as 3.5 and is still 0.04 under. Only a bag more than 0.05 off is light or heavy. Check the debug print |
 | The tray's weight doesn't add up | Tell Claude the numbers: grams must never appear or vanish between the tray, the pan and the bags. The plugin's week playthrough test checks this in plain C++ |
 | The reading is different in the two windows | The reading must come from the server. Tell Claude which window is right |
@@ -161,13 +161,13 @@ Claude builds the logic; you dress it and lay it out.
 
 ### Part 1: The story tables arrive
 
-The naming box uses the Narrator's lines, `NamePrompt` and `NameRefused`, from `Data/Story/DT_Barks.csv`. The [story README](../../../Data/Story/README.md#importing-into-unreal) says the story's row structs come with the phone and the door, but the name needs the lines a week earlier.
+The naming box uses the Narrator's lines, `NamePrompt` and `NameRefused`, from `Data/Story/DT_Barks.csv`. The simulation plugin brings the row types for the story tables ([the story README](../../../Data/Story/README.md#importing-into-unreal) lists them), and the name is the first thing that needs them. It also brings the check of a name and the list of names it refuses, `Data/Core/DT_RefusedNames.csv`: real brands, and the stash jar's own name. Capitals, accents, spaces, hyphens and apostrophes don't get a name past it.
 
 1. Ask Claude:
 
-   > Build week 13 of docs/guides/build-weeks. Write the row structs for Data/Story's DT_Barks and DT_Characters as Data/Story/README.md describes, in the plugin so its components can read them, and a small Blueprint function library to pick a random line by Speaker, Situation and Channel, filling the {Tokens}. Follow docs/translation.md: every line a player reads is FText, the row structs set their own translation keys from the table, row and column names when a CSV is imported, and the {Tokens} are filled with Format Text, never by replacing letters in a String, with the capital letter rule from that page and a test for it. Then build product naming as docs/ui/README.md screen 5 describes it: the first seal of my own harvest opens WBP_NameProduct, using the NamePrompt line, with no Cancel; bags from the stash jar never open it, because their name is always Plumber's Choice; the name is sent once and the server checks it (a length limit as a new DT_GameRules column, 24 to start, plain characters, and a block list of real brand names kept in a data table in Data/) and refuses with the NameRefused line; Suggest a name fills the box from a small table of invented words; the accepted name is kept on the game state, so every player gets it, and shows on the label of every BP_Baggie of that harvest. Make the widget's parts work and leave the layout to me. Tell me what to import.
+   > Build week 13 of docs/guides/build-weeks. The plugin already has the row structs for Data/Story's DT_Barks and DT_Characters (Story/StoryRows.h). Write a small Blueprint function library to pick a random line by Speaker, Situation and Channel, filling the {Tokens}. Follow docs/translation.md: every line a player reads is FText, the row structs set their own translation keys from the table, row and column names when a CSV is imported, and the {Tokens} are filled with Format Text, never by replacing letters in a String, with the capital letter rule from that page and a test for it. Then build product naming as docs/ui/README.md screen 5 describes it: the first seal of my own harvest opens WBP_NameProduct, using the NamePrompt line, with no Cancel; bags from the stash jar never open it, because their name is always Plumber's Choice; the name is sent once and the server checks it (a length limit as a new DT_GameRules column, 24 to start, plain characters, and the block list in Data/Core/DT_RefusedNames.csv, all through CheckProductName in the plugin's Naming/NamingRows.h) and refuses with the NameRefused line; Suggest a name fills the box from a small table of invented words; the accepted name is kept on the game state, so every player gets it, and shows on the label of every BP_Baggie of that harvest. Make the widget's parts work and leave the layout to me. Tell me what to import.
 
-2. Import `DT_Barks` and `DT_Characters` from `Data/Story/`, and the block list table Claude made, with the row types Claude names.
+2. Import `DT_Barks` (row type **Bark Row**) and `DT_Characters` (**Story Character Row**) from `Data/Story/`, and `DT_RefusedNames` (**Refused Name Row**) from `Data/Core/`.
 
 ### Part 2: Your parts
 
