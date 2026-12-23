@@ -3033,6 +3033,7 @@ SAVE_AS_CSV = ("In LibreOffice, use File → Save As, tick Edit filter settings,
                "Field delimiter , (a comma).")
 BRING_BACK = "Bring it back: in VS Code's Source Control panel, right-click it and pick Discard Changes."
 SEE_CHANGES = "In VS Code's Source Control panel, click the file to see what changed since the last commit."
+OPEN_WITH_COMMAS = "When LibreOffice asks how to open the file, leave Detected picked, or pick Separated by and tick only Comma."
 
 
 class Cell(NamedTuple):
@@ -3182,7 +3183,7 @@ def read_table(path, relative=None):
             if sign in header[0]:
                 wrong(top, f"has {name} between its cells, and Unreal needs commas. " + SAVE_AS_CSV)
                 return None
-    if not check_header(table, kinds, wrong):
+    if not check_header(table, kinds, wrong, lines[1:]):
         table.unread = True     # every line would seem wrong next to a first line with cells missing
         return table
 
@@ -3257,7 +3258,17 @@ def stray_quote(cell):
     return None
 
 
-def check_header(table, kinds, wrong):
+def cut_by_a_spreadsheet(header, lines):
+    """The rows with text past the last column, in a file whose every line ends in as many cells as the first line has
+    empty column names at its end. A spreadsheet saves that after it cut a cell in two: LibreOffice does so at each
+    semicolon outside quotes when Semicolon is ticked next to Comma as the file opens. Empty if the file isn't like that."""
+    named = max((index + 1 for index, cell in enumerate(header) if cell.text.strip()), default=0)
+    if named == len(header) or any(len(line.cells) != len(header) for line in lines):
+        return []
+    return [line.cells[0].text for line in lines if any(cell.text.strip() for cell in line.cells[named:])]
+
+
+def check_header(table, kinds, wrong, lines=()):
     """The first line: the right column names, spelled the way the C++ spells them. False if the lines under it can't be
     read by it."""
     if kinds is None:
@@ -3271,6 +3282,13 @@ def check_header(table, kinds, wrong):
         return False
     if first.text != key:
         wrong(first, f'the first column is "{first.text}", and it holds the row names. Put {key}.')
+    cut = cut_by_a_spreadsheet(table.header, lines)
+    if cut:
+        while not rest[-1].text.strip():
+            unnamed = rest.pop()
+        wrong(unnamed, f"a spreadsheet pushed text past the last column in {f'row {cut[0]}' if len(cut) == 1 else f'{len(cut)} rows, {cut[0]} first'}, "
+                       "and put this empty column name above it. It cut a cell in two there, most likely at a semicolon: LibreOffice does "
+                       f"that when Semicolon is ticked as the file opens. {BRING_BACK} Then make your change again. {OPEN_WITH_COMMAS}")
     names = [cell.text for cell in rest]
     missing = [column for column in kinds if column not in names]
     for index, cell in enumerate(rest):
@@ -3291,7 +3309,7 @@ def check_header(table, kinds, wrong):
     if missing:
         wrong(first, f"the column{'s' if len(missing) > 1 else ''} {in_words(missing, 'and')} {'are' if len(missing) > 1 else 'is'} "
                      f"missing. {SEE_CHANGES}")
-    return len(rest) == len(kinds)
+    return not cut and len(rest) == len(kinds)
 
 
 def wrong_count(header, kinds, cells):
