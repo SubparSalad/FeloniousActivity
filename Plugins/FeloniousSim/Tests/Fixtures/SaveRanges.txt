@@ -637,3 +637,4 @@ deputy: Patience = 0 to 2000000000
 deputy: SecondsLeft = 0 to 2000000000
 deputy: Ending = 0 to 4
 deputy: Random.State = 0 to 4294967295
+selling: Orders[0].Bag.Score = -1 to 100

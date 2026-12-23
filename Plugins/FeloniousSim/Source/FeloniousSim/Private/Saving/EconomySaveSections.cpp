@@ -95,6 +95,7 @@ namespace SaveSim
 			constexpr std::uint16_t DoorAnswered = 17;
 			constexpr std::uint16_t BagSafety = 18;    // a save from before it reads as 100, a clean bag
 			constexpr std::uint16_t PreRolls = 19;     // version 4
+			constexpr std::uint16_t BagScore = 20;     // only where the price follows the score
 		}
 
 		namespace BillsField
@@ -258,6 +259,10 @@ namespace SaveSim
 			{
 				Object.WriteInt32(OrderField::PreRolls, Order.PreRolls);
 			}
+			if (Order.Bag.Score != EconomySim::FBag{}.Score) // the same way
+			{
+				Object.WriteFloat(OrderField::BagScore, Order.Bag.Score);
+			}
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
@@ -410,6 +415,7 @@ namespace SaveSim
 			Object.ReadBool(OrderField::DoorAnswered, Order.bDoorAnswered);
 			Object.ReadFloat(OrderField::BagSafety, Order.Bag.Safety);
 			Object.ReadInt32(OrderField::PreRolls, Order.PreRolls);
+			Object.ReadFloat(OrderField::BagScore, Order.Bag.Score); // missing: not known, -1
 			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
 				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
@@ -418,7 +424,8 @@ namespace SaveSim
 				&& Limits::IsMinute(Order.TextMinute) && Limits::IsMinute(Order.VisitMinute)
 				&& Limits::IsMinute(Order.LeaveMinute) && Limits::IsMinute(Order.KnockMinute)
 				&& Limits::IsCents(Order.AskPrice) && Limits::IsCents(Order.OfferPrice) && Limits::IsCents(Order.MiddlePrice)
-				&& Limits::IsCount(Order.PreRolls);
+				&& Limits::IsCount(Order.PreRolls)
+				&& Order.Bag.Score >= -1.f && Order.Bag.Score <= 100.f;
 			if (!bSensible)
 			{
 				OutProblem = "An order in the save is damaged.";

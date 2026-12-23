@@ -5,6 +5,8 @@
 // adding and multiplying, so the same seed id gives the same plant every time.
 
 #include "Growing/StrainGenetics.h"
+
+#include "Core/PresetRows.h"
 #include "Growing/StrainGeneticsColumns.h"
 
 #include <cmath>
@@ -165,7 +167,7 @@ namespace PlantSim
 
 	bool StrainGeneticsOn(const FGeneticsRules& Rules, int DemoVersion)
 	{
-		return Rules.bStrainGenetics && Rules.Version >= 1 && DemoVersion >= Rules.Version;
+		return Rules.bStrainGenetics && Rules.Version >= 1 && PresetRows::InPlay(Rules.Version, DemoVersion);
 	}
 
 	std::uint64_t LineIdFor(const char* RowName)
