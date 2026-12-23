@@ -190,6 +190,8 @@ def main() -> None:
             else:
                 held_file = held
             samples = cut(held_file, parts, filters)
+            # A few milliseconds makes an MP3 too short for some players to read, so it gets silence after.
+            samples += [0.0] * (RATE // 5 - len(samples))
             peak = max(abs(v) for v in samples)
             gain = min(level / loudest(samples), 0.98 / peak)
             data = array.array("f", (v * gain for v in samples)).tobytes()
