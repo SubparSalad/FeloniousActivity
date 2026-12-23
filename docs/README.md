@@ -105,7 +105,6 @@ The design docs are private for now, so these links open only for the project's 
 | [What goes wrong with a grow](proposals/grow-problems.md) | Written and tested, waiting for demo version 4: the closet's air, mold, pests and feeding problems, what each looks like and what fixes it, and how a bad batch reaches customers. |
 | [Patch notes](patch-notes/README.md) | What's new, for players and anybody curious. |
 | [Writing down a change](changes/README.md) | How each change gets into the changelog and the patch notes: one small file for each. |
-| [Where the build guides stopped](resume/build-guides.md) | A short-lived note from a paused job. It goes away with that job's pull request. |
 
 ## Guides still to come
 
