@@ -45,7 +45,7 @@ Doreen_Door_07,Doreen_Door,Door,Doreen,"I listen to a podcast about it. Not abou
 Mom_Voicemail2_01,Mom_Voicemail2,Voicemail,Mom,"Hi, it's me. Good news, the shoulder's healing. Bad news, the hospital sent a bill with a number on it I had to sit down for.",Mom_Voicemail2_02,,,,,,,,4,Time.Evening,,5,
 Mom_Voicemail2_02,Mom_Voicemail2,Voicemail,Mom,Don't worry about it. I'm only telling you so you don't hear it from your aunt. I'm picking up extra shifts at the care home.,Mom_Voicemail2_03,,,,,,,,,,,5,
 Mom_Voicemail2_03,Mom_Voicemail2,Voicemail,Mom,"I'm proud of you for getting your own place. I don't say it enough. I'm saying it to a machine, but it counts.",,,,,,,,,,,,5,
-Tut_Ready_01,Tut_Ready,Text,Plumber,"magnifier's in the drawer. look close. when the little hairs go from white to amber and it looks frosty, it's ready",Tut_Ready_02,,,,,,,,,Grow.Plant.Ready,,4,
+Tut_Ready_01,Tut_Ready,Text,Plumber,"magnifier's in the drawer. orange hairs are just a hint. look at the tiny resin heads. clear is early. cloudy with a few gone amber, it's ready",Tut_Ready_02,,,,,,,,,Grow.Plant.Ready,,4,
 Tut_Ready_02,Tut_Ready,Text,Plumber,cut early and it's weak. wait too long and it's sleepy. customers notice both,Tut_Ready_03,,,,,,,,,,,4,
 Tut_Ready_03,Tut_Ready,Text,Plumber,"scissors are in the drawer too. snip it, don't rip it",,,,,,,,,,,,4,
 Tut_Dry_01,Tut_Dry,Text,Plumber,"hang it upside down, like a bat. it takes as long as it takes",Tut_Dry_02,,,,,,,,,Grow.Plant.Harvested,Feature.Drying,4,"Only if drying ships in the first demo version. If it does, Tut_Bag should start on Product.Dried instead."

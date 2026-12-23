@@ -316,3 +316,4 @@ These arrived without being added to a part of the game in `Tools/status/systems
 
 - [docs/research/cannabis-books.md](research/cannabis-books.md)
 - [docs/resume/growing-true-to-life.md](resume/growing-true-to-life.md)
+- [docs/resume/ripeness-and-mold-texts.md](resume/ripeness-and-mold-texts.md)
