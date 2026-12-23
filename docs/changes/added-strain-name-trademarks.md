@@ -1,0 +1,1 @@
+A research page checks the game's real strain names against the US, EU, Benelux and, in part, Canadian trademark registers: Northern Lights and Maui Wowie can stay as names of plants, Master Kush needs a lawyer's look before the game is sold, and seed companies' names stay out, in [docs/research/strain-name-trademarks.md](../research/strain-name-trademarks.md).

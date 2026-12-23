@@ -13,7 +13,7 @@ Choices made without you, to go through together later. The facts behind them ar
 
 **Two sizes stay smaller than life.** Northern Lights Auto is 80 to 130 cm on record and ours is 60. At 80, every careless player loses the first plant and the rent. Maui Wowie is 120 cm or more and ours is 110, or 90 once the second packet is built, because the closet's lamp allows no more.
 
-**Trademarks.** Strain names have led to court cases before. "Maui Wowie" is registered in the US [for beer](https://trademarkregistration.app/Trademark/Details/90081369), and other companies have applied for it. The two filings I could open cover beer and business services, not games. I'm not a lawyer, so have all three names checked before the game is sold. The names are one column in two tables, so swapping one is quick, and the packets carry no company names or logos.
+**Trademarks.** Checked on 23 December 2026 in [strain names and trademarks](../research/strain-name-trademarks.md). Northern Lights and Maui Wowie are fine to keep as names of plants. **Master Kush is registered for seeds** in the Netherlands, Belgium and Luxembourg, by a seed company's founder. My pick: leave it for now, since it isn't in version one, and ask the lawyer before anything is sold. The other option: swap it for **Afghan Kush**, which has no live entry where we looked. Hindu Kush is no safer. I'm not a lawyer.
 
 ## Words on the packets
 
@@ -52,6 +52,7 @@ You picked a simple breeding version after week two, and that you name only what
 | When you type the name | At the first bag, in the box that exists | You've seen what grew before you name it | When the seeds go in the envelope |
 | Can you skip the name | No, but a button suggests one | That's how the box works today | A skip button, and the label keeps the parents' names |
 | How different plants of a cross are | A first cross is much alike, its own seeds twice as mixed | It's what F1 and F2 mean | More spread, and more plants too tall for the lamp |
+| The second strain | Master Kush, as a regular packet | It's in the tables with its real family | Afghan Kush, if a lawyer says [the name is taken](../research/strain-name-trademarks.md) |
 | Bag seed | Never pays, and gives you the first male | Measured: a female sells for a third of a Maui Wowie | Make it better than it is |
 
 ## Rules made simpler than life

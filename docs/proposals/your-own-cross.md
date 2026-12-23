@@ -86,7 +86,7 @@ So breeding pays in a name, in plants that suit your closet, and in the hunt for
 | `SeedRipeDays`, **new** | `DT_GeneticsRules` | 28. 0 switches the rule off, as on `VersionOne` | One guide says four to six weeks |
 | `bMixed`, **new** | `DT_Seeds` | True for bag seed and regular seed | Which seeds take their chances |
 | `Strain`, **new** | `DT_Seeds` | The `DT_PlantStrains` row this seed grows. Empty means the row of the same name | Two packets, feminized and regular, of one strain |
-| Regular Master Kush, **new row** | `DT_Seeds` | $8, half female, sold by Plumber by text like any seed | [The seed types](../research/cannabis-books.md#the-seed-types) |
+| Regular Master Kush, **new row** | `DT_Seeds` | $8, half female, sold by Plumber by text like any seed | [The seed types](../research/cannabis-books.md#the-seed-types). Its name is still [open before a sale](../research/strain-name-trademarks.md): it's a word in one table, so it can change until the end |
 | `SeedsPerEnvelope`, `EnvelopesKept`, **new** | `DT_GameRules` | 10 and 3 | Rule 8. 0 envelopes: seeds can't be kept |
 | `Breeding` | `Slices` of the run | Added the morning after the second pot arrives | Rows and lines of this step come in by it. The run's own list of slices is new in [step B1](../mobile-game.md#the-slices) |
 
