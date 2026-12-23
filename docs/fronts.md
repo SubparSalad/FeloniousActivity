@@ -2,7 +2,7 @@
 
 What it's like to own the laundromat: who comes in, what your hands do, how you write a page nobody questions, what an investigator sees when he does his laundry in your shop, and why it never turns into a second job. Then the fronts that come after it. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and M numbers are [mechanics](mechanics/README.md).
 
-**Status: the rules are written and tested, and switched off until stage 3,** when the laundromat opens ([how they work](../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)). Nothing you could see or press is built: no room, no page on a screen. The numbers live in the tables in [`Data/Fronts/`](../Data/Fronts/README.md), and `Tools/fronts.py` plays twelve weeks of owning the place through the game's own money code to check them.
+**Status: the rules are written and tested, and switched off until stage 3,** when the laundromat opens ([how they work](../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)). Nothing you could see or press is built: no room, no page on a screen. The numbers live in the tables in [`Data/Fronts/`](../Data/Fronts/README.md), and `Tools/fronts.py` plays twelve weeks of owning the place through the game's own money code to check them. A second read found a few things to fix before these rules merge: [where the work stands](resume/front-business.md).
 
 ## The short version
 
