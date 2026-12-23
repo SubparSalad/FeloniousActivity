@@ -235,12 +235,37 @@ button {
   z-index: 3;
 }
 
-#handbar.over {
+/* Spare room under the drawing is the bar's place for good (room.js), so the room hardly moves when it comes. */
+#room.roomy #handbar {
+  min-height: var(--hand-keep, 0px);
+}
+
+#room.roomy #handbar[hidden] {
+  display: block !important; /* over the rule for [hidden]: it keeps its place, unseen */
+  visibility: hidden;
+}
+
+#room.roomy #handbar .held {
+  box-sizing: border-box;
+  min-height: max(56px, var(--hand-keep, 0px));
+}
+
+/* A price to settle lies over the room as a card, from the bar's place upwards, and takes no room of its own. */
+#handbar.over .haggle {
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+#room:not(.roomy) #handbar.over {
+  height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+#room:not(.roomy) #handbar.over .haggle {
   bottom: 8px;
-  margin: 0;
 }
 
 .held {

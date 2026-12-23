@@ -556,7 +556,7 @@ function drawHand(now) {
       drawing_ = `<g transform="translate(0 18) scale(${scale})">${picture()}</g>`;
     }
     html = `<div class="held"><svg viewBox="-24 -24 48 48" aria-hidden="true">${drawing_}</svg><span><strong>${escapeHtml(name)}</strong>${more ? `<em class="${page.heldBag ? '' : 'hint'}">${escapeHtml(more)}</em>` : ''}</span>
-      ${page.held === 'stash' ? '<button class="btn small" data-act="table">To the table</button>' : page.pouring ? '' : '<button class="btn small" data-act="down">Put down</button>'}</div>`;
+      ${page.held === 'stash' ? '<button class="btn small" data-act="table">To the table</button>' : `<button class="btn small" data-act="down"${page.pouring ? ' style="visibility:hidden" disabled' : ''}>Put down</button>`}</div>`; // hidden, not gone, while pouring: the bar keeps its height under the finger
   } else if (room.spot === 'door' && caller) {
     const who = rules.contacts.find((c) => c.row === caller.customer);
     html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em class="hint">${view.bags.length ? 'Your bags are on the table' : 'Nothing is bagged yet'}</em></span><button class="btn small" data-act="table">${view.bags.length ? 'Get a bag' : 'To the table'}</button></div>`;
@@ -653,7 +653,9 @@ forgiveScrolls();
 function keepAcrossUpdates() {
   const hot = window.claude && window.claude.hot;
   if (!hot) return;
-  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' || core.takenOver ? '' : core.exportSave(), owner: core.owner }));
+  // On the title the device has the run already. Where this browser keeps nothing, the page's copy goes along.
+  const onDevice = () => view.phase === 'title' && (core.storageLasts || !core.hasSave());
+  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || core.takenOver || onDevice() ? '' : core.exportSave(), owner: core.owner }));
   const carryOn = (kept) => {
     // A tab that was opened in the meantime has the newer run: leave that one alone.
     if (kept && kept.save && (kept.owner === undefined || kept.owner === core.owner)) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); });
@@ -691,9 +693,15 @@ async function boot() {
     el: $('cover'),
     game: $('app'),
     takenOver: () => view.phase !== 'title' && core.takenOver,
+    deleted: () => !core.hasSave(),
     // Whatever a finger was holding down is let go of.
     onCover: () => { room.stopRunning(); window.dispatchEvent(new Event('blur')); },
-    onHere: () => { if (core.hasSave()) start(() => core.resume(), () => cover.check()); else { game.quit(); cover.check(); } },
+    onHere: () => {
+      const toTitle = () => { game.quit(); cover.check(); };
+      if (!core.hasSave()) { toTitle(); return; }
+      // A save that can't be read leaves nothing to play here either.
+      start(() => { const reply = core.resume(); if (!reply.ok) setTimeout(toTitle, 0); return reply; }, () => cover.check());
+    },
   });
   setInterval(beat, TICK_MS);
   keepAcrossUpdates();

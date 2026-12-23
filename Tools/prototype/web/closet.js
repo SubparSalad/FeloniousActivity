@@ -8,6 +8,7 @@ import { painter } from './dom.js';
 import { reasonText } from './words.js';
 
 const SOIL = { x: 190, y: 424 };   // the middle of the soil: the plant grows from here
+const LIGHT_HANDLE_Y = 190;        // a lamp hung high can be grabbed by its light, down to here
 
 // A few glints around the top of the plant, for the moment it reaches a new stage.
 // Drawn where the plant is: from the middle of the soil, with up as minus.
@@ -53,7 +54,8 @@ export function createCloset(game) {
     lamp: (ui) => {
       const y = SOIL.y + lampY(ui.view.lamp.heightCm);
       return {
-        id: 'lamp', name: 'Lamp', box: [SOIL.x - 46, y - 30, 92, 46], chipAt: [SOIL.x - 84, y + 6], mode: 'drag', hintKey: 'lamp',
+        // Hung high, the lamp itself can be under the goal strip on a small phone.
+        id: 'lamp', name: 'Lamp', box: [SOIL.x - 46, y - 30, 92, Math.max(46, LIGHT_HANDLE_Y - (y - 30))], chipAt: [SOIL.x - 84, y + 6], mode: 'drag', hintKey: 'lamp',
         verb: 'Drag up or down',
         onDragStart: () => { grab = ui.view.lamp.heightCm; },
         onDrag: (dx, dy) => game.lamp(grab - dy / PX_PER_CM),

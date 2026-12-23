@@ -6,6 +6,8 @@ const CARDS = {
     <h2>Turn your phone upright</h2><p class="dim">The game waits for you.</p>`,
   elsewhere: `<h2>This game is open in another tab</h2><p class="dim">Only one tab can keep your run. This one has stopped.</p>
     <button class="btn primary" type="button" data-act="here">Play here instead</button>`,
+  deleted: `<h2>This run was deleted in another tab</h2><p class="dim">Everything was deleted there, so this game has stopped.</p>
+    <button class="btn primary" type="button" data-act="here">Back to the title</button>`,
 };
 
 // The shape of the page says short and wide. The screen itself has the last word: a keyboard
@@ -15,10 +17,10 @@ const wideAndShort = window.matchMedia('(orientation: landscape) and (max-height
 const phoneSized = () => Math.min(window.screen.width, window.screen.height) <= 520;
 const sideways = () => wideAndShort.matches && phoneSized() && !window.screen.orientation?.type.startsWith('portrait');
 
-export function createCover({ el, game, takenOver, onCover, onHere }) {
+export function createCover({ el, game, takenOver, deleted, onCover, onHere }) {
   let shown = '';
   function check() {
-    const next = takenOver() ? 'elsewhere' : sideways() ? 'sideways' : '';
+    const next = takenOver() ? (deleted() ? 'deleted' : 'elsewhere') : sideways() ? 'sideways' : '';
     if (next === shown) return;
     shown = next;
     el.hidden = !next;

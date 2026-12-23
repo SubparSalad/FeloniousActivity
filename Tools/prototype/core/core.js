@@ -64,6 +64,8 @@ function openStorage() {
     holder,
     ours,
     claim() {
+      // What this page held back while another tab had the run is out of date by now.
+      if (!ours()) { memory.delete('save'); memory.delete('logs'); }
       try {
         // Out of the way first, and always as long, so that on a full device the new word takes the old one's room.
         real?.removeItem(`${KEY}owner`);
@@ -371,6 +373,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     },
     // The game that is on, or before one is, the one Continue opens.
     exportSave() {
+      if (sitting && !storage.ours()) return storage.get('save') ?? ''; // another tab has the newer one
       const { save } = ask('save');
       return save ? numbers.join(save, playing) : storage.get('save') ?? '';
     },
