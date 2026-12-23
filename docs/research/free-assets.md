@@ -36,6 +36,8 @@ So: **before the first Fab file is committed, the repository goes private.**
 
 Each page showed "Creative Commons 0". They're plain audio files, so no Unreal version applies (the money count is an AIFF file, which may need saving as WAV first). No credit is owed and all may sit in the repository.
 
+The browser game has been trying them since 23 December 2026 ([what plays where](../../Tools/prototype/web/sound-picks.js)).
+
 | Item | Replaces | Fit, to check by ear | Use or skip |
 | --- | --- | --- | --- |
 | [Knocking on Door](https://freesound.org/people/Fabrizio84/sounds/458007/) (Fabrizio84) | The knocks, such as `SW_Knock_Generic_01` | Cut one knock and play it in each regular's rhythm, so you can still tell who's there | Use |
