@@ -11,7 +11,7 @@
 #      differ anywhere, and has to end with the same plant, trays, bags, money and rent.
 #   3. The moments a normal week skips go as the design says: staying up too late, losing the
 #      flat, a dead plant, a light bag, a customer nobody answered, a save opened halfway
-#      through a sale.
+#      through a sale. Then the goal strip's line is checked at each step of a first day.
 #   4. The simulated players of Tools/test-sim.sh play a week in the page's playtest report and
 #      in the PC's. The logs and the reports have to match, byte for byte, on the robot's logs too.
 #   5. The page that walks through a playtest says what the log says, in the right order and with
@@ -125,6 +125,10 @@ done
 echo
 echo "The moments a week skips:"
 "$NODE" "$BUILD/scenarios.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
+echo "The goal strip's line, step by step:"
+"$NODE" "$BUILD/goals.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
 echo "The playtest report:"

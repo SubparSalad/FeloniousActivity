@@ -12,6 +12,8 @@ export const ROWS = [
   { key: 'HoldToUse', tab: 'Controls', name: 'Hold to use', help: 'Hold to pour and seal, or press once to start and again to stop.', fallback: 'Hold', options: [['Hold', 'Hold'], ['Toggle', 'Press on and off']] },
   { key: 'InteractionHints', tab: 'Controls', name: 'Interaction hints', help: 'The word shown on things you can use.', fallback: 'Always', options: [['Always', 'Always'], ['FirstTime', 'First time only'], ['Off', 'Off']] },
   { key: 'CameraMovement', tab: 'Controls', name: 'Camera movement', help: 'Reduced turns off sway, sliding and shake.', fallback: 'Full', options: [['Full', 'Full'], ['Reduced', 'Reduced']] },
+  // Only here: the PC game has no strip, so DT_Settings has no row for it (docs/mobile-game.md).
+  { key: 'GoalStrip', tab: 'Controls', name: 'Goal strip', help: 'A line at the top says what to do next and shows the jar against the rent. Off is the quiet room of the PC game.', fallback: true },
   { key: 'Vibration', tab: 'Controls', name: 'Vibration', help: 'The phone in your hand buzzes for texts and knocks.', fallback: true },
   { key: 'MasterVolume', tab: 'Sound', name: 'Everything', help: 'Turns all sound up or down together.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'CuesVolume', tab: 'Sound', name: 'Phone and knocks', help: 'The sounds that want an answer.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },

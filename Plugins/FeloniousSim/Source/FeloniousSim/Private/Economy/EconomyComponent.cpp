@@ -11,6 +11,7 @@
 #include "Saving/EconomySaveSections.h"
 #include "Saving/SaveGameSubsystem.h"
 #include "Saving/SaveSections.h"
+#include "../Saving/SaveLimits.h"
 #include "TimerManager.h"
 
 UEconomyComponent::UEconomyComponent()
@@ -73,8 +74,10 @@ void UEconomyComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 bool UEconomyComponent::HasServerAuthority() const
 {
+	// An actor that doesn't replicate has authority on every machine, a guest's too.
+	// So also ask that this isn't a guest's copy, or each guest would run a game of their own.
 	const AActor* Owner = GetOwner();
-	return Owner != nullptr && Owner->HasAuthority();
+	return Owner != nullptr && Owner->HasAuthority() && GetNetMode() != NM_Client;
 }
 
 void UEconomyComponent::ReportProblem(const FString& Message) const
@@ -137,6 +140,12 @@ void UEconomyComponent::AdvanceToMinute(int64 Minute)
 	{
 		return;
 	}
+	if (!SaveSim::Limits::IsMinute(Minute))
+	{
+		// The model would go there and save it, and the save would then be refused on loading.
+		ReportProblem(FString::Printf(TEXT("Advance To Minute was given minute %lld, which is below zero or later than a save can hold, so the clock wasn't moved."), static_cast<long long>(Minute)));
+		return;
+	}
 	EconomySim::FEvents Events;
 	EconomySim::AdvanceTo(Model, Setup, Minute, Events);
 	Publish(Events);
@@ -189,7 +198,17 @@ EEconomyOfferResult UEconomyComponent::DebugOfferBag(int32 OrderId, float Grams,
 	EconomySim::FBag Bag;
 	Bag.Grams = Grams;
 	Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
-	Bag.Safety = Safety;
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return EEconomyOfferResult::NotAtDoor;
+	}
+	if (!FMath::IsFinite(Safety))
+	{
+		// A counter-offer keeps the bag on the order, and a save with such a bag is refused on loading.
+		ReportProblem(TEXT("Debug Offer Bag was given a Safety that isn't a real number, so nothing was offered."));
+		return EEconomyOfferResult::NotAtDoor;
+	}
+	Bag.Safety = FMath::Clamp(Safety, 0.f, 100.f);
 	return OfferModelBag(OrderId, Bag);
 }
 
@@ -310,6 +329,7 @@ void UEconomyComponent::DebugSetTrust(FName Customer, float Trust)
 		return;
 	}
 	Model.Regulars[static_cast<size_t>(Index)].Trust = FMath::Clamp(static_cast<double>(Trust), 0.0, 100.0);
+	Publish({}); // so the change is saved, as with Debug Set Cash
 }
 
 bool UEconomyComponent::RestoreFromSave()
