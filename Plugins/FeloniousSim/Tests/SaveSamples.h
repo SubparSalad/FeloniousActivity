@@ -162,6 +162,7 @@ namespace SimTest
 			Pot.Troubles.Residue = 0.125f;
 			Pot.Genes.bHasGenome = true;
 			Pot.Genes.Genome = Genome(0.25f, false);
+			Pot.Genes.Evenness = 0.625f;
 			Pot.Genes.Luck[0] = -1.5f;
 			Pot.Genes.Luck[PlantSim::TraitCount - 1] = 2.25f;
 			Pot.Genes.Scent = PlantSim::EScent::FruityHerbal;
