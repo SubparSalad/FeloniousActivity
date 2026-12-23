@@ -1210,8 +1210,15 @@ input[type="range"]::-moz-range-thumb {
   margin: 0 0 2px;
 }
 
+/* Side by side while both words fit, and stacked on a small phone with large text. */
 .order .pair {
+  display: flex;
+  flex-wrap: wrap;
   margin-top: 10px;
+}
+
+.order .pair .btn {
+  flex: 1 1 40%;
 }
 
 .order .status {

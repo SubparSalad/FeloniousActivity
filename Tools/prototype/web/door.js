@@ -68,7 +68,11 @@ export function createDoor(game) {
       } else {
         list.push({ id: 'door', name: 'Front door', hintKey: 'door-close', box: [80, TOP, 96, FLOOR - TOP], chipAt: [128, 300], verb: 'Close', mode: 'tap', onTap: () => game.closeDoor() });
         if (door.caller && door.caller.status !== 'Haggling') {
-          list.push({ id: 'gap', name: 'The gap in the door', box: [180, 232, 104, 200], chipAt: [234, 356], verb: 'Hand over', reason: page.heldBag ? '' : 'Bring a bag', showReason: !page.heldBag, mode: 'tap', onTap: () => game.handOver() });
+          // The size written on the bag, which the player can see: never its true weight.
+          const held = view.bags.find((b) => b.number === page.heldBag);
+          const asked = held && held.size !== door.caller.package
+            ? `They asked for ${ui.rules.packages.find((p) => p.row === door.caller.package).displayName}` : '';
+          list.push({ id: 'gap', warning: asked, name: 'The gap in the door', box: [180, 232, 104, 200], chipAt: [234, 356], verb: 'Hand over', reason: page.heldBag ? '' : 'Bring a bag', showReason: !page.heldBag, mode: 'tap', onTap: () => game.handOver() });
         }
       }
       list.push({ id: 'jar', name: 'Cash jar', box: [306, 278, 54, 78], chipAt: [330, 274], verb: 'Count', mode: 'hold', holdMs: ui.rules.tuning.HoldCountMs, againVerb: 'Count: press again', onDone: () => game.countJar() });
