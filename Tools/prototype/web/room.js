@@ -61,6 +61,8 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     section.className = 'spot';
     section.dataset.spot = scene.id;
     section.setAttribute('aria-label', scene.name);
+    // A scene made of rendered pictures keeps them on a stage under its drawing (stage.js).
+    if (scene.stage) section.appendChild(scene.stage);
     const svg = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', role: 'group' }, section);
     const art = el('g', { class: 'art' }, svg);
     art.innerHTML = scene.build();
@@ -125,6 +127,10 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   const fit = () => {
     const scale = Math.min(host.clientWidth / SCENE_W, host.clientHeight / SCENE_H);
     state.scale = scale > 0 ? scale : 1;
+    // The stages are stretched the same way as the drawings: to the bottom, in the middle (stage.css).
+    host.style.setProperty('--u', state.scale.toFixed(5));
+    host.style.setProperty('--sx', `${((host.clientWidth - SCENE_W * state.scale) / 2).toFixed(2)}px`);
+    host.style.setProperty('--sy', `${(host.clientHeight - SCENE_H * state.scale).toFixed(2)}px`);
     const part = parts.get(state.spot);
     if (part && host.clientWidth !== width) host.scrollTo({ left: part.section.offsetLeft, behavior: 'auto' });
     width = host.clientWidth;

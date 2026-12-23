@@ -230,6 +230,7 @@ stateDiagram-v2
     Leaving --> [*]: the letter comes by text
 ```
 
+- **The same day, whoever sends it.** Heat posts its notice in the morning. An inspection ordered later, such as by the rival crew at 10, gets its notice right then and the flyer a few minutes behind it, so there are still two days to get ready.
 - **You hear it coming.** From about 9:40 they work down the hallway: a knock at 4D, voices, a knock at 4C. Yours is third and 4A is last.
 - **Mr. Pruitt knocks and Ms. Varga never does.** She stands behind him reading her clipboard.
 - **Inside**, she goes to `Spot_InsideDoor` (the smoke alarm), `Spot_InsideSink`, then `Spot_InsideCloset`. Mr. Pruitt stays by the door. The dog sits on your floor.

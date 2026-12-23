@@ -117,6 +117,102 @@ Four rules hold for all of them, and for anything added later:
 
 [Settings and accessibility](settings-and-accessibility.md#what-the-room-tells-you-checked-cue-by-cue) checks each cue one by one, for players who can't hear or can't tell colors apart. What does go on a screen is in [Screens and HUD](ui/README.md).
 
+## The browser game's pictures
+
+The browser game's room was a flat drawing, and it read as paper cut-outs. Looking at it closely, five things were missing, and they are the checklist for every place from now on:
+
+| What was missing | What a place has now |
+| --- | --- |
+| **Sides.** Every thing was an outline filled with one color | Things are rendered from 3D models, all from one camera, so they have a front, a top and an edge |
+| **Light from somewhere.** Light was a see-through shape laid over the drawing | Each lamp and window is rendered by itself, and the phone adds them up in the color of the hour. The wall beside the lamp is bright, the far corner is dark, and shadows fall away from the light |
+| **Weight.** Nothing touched the floor | Every thing has a soft shadow under it |
+| **Wear.** Flat, clean colors | The paints of this guide, with grain, scuffs and uneven boards |
+| **Life.** Nothing moved unless you touched it | The plant sways leaf by leaf, dust drifts in the lamp light, the door swings, soil pours |
+
+The closet is the first place made this way. The door, the table and the bed are still drawings, and follow in the same way.
+
+### How a place is made
+
+The scripts in [`Tools/browser-art/`](../Tools/browser-art/README.md) build a place as a small 3D set, in the paints of this guide, and render it with Blender, which is free. Nothing is bought, so the repository can stay public. A place is three kinds of picture:
+
+| Kind | What it is | Shown by |
+| --- | --- | --- |
+| **A wall** | Everything that never moves, rendered once under even light and once more, in gray, for each light alone. The phone multiplies and adds them, so one set of pictures gives every hour and every lamp height | `light.js` |
+| **Loose things** | The pot, the can, the lamp, the jars: each cut out with its own shadow, all on one sheet | `stage.js` |
+| **The plant** | Eighteen leaves and buds. The game puts the plant together from them, a little differently for every height and state of health | `plantshape.js`, `liveplant.js` |
+
+The colors and strengths of the light at each hour are in one file, `Tools/prototype/web/roomlight.js`. The game and the render scripts both read it, so a thing rendered for dusk sits right on a wall lit for dusk. Change the light there and nowhere else.
+
+The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
+
+### Tone by place
+
+This is not a bright, happy game. The room is dreary, and it only brightens where the place has earned it. A place's light and the way things move in it are chosen together:
+
+| Place | How it feels | Its light | How things move there |
+| --- | --- | --- | --- |
+| The room: door, table, bed | Dreary. Tired, cheap, a little too dark | Gray by day, deep orange at dusk, near dark at night under one weak bulb | Heavily. Things start slowly and stop slowly. Nothing bounces |
+| The closet with the lamp on | The one warm, bright spot, at every hour | The lamp's warm white, strong enough that the wall behind the plant glows | Lightly. Leaves sway, the plant perks up when it is watered and bobs when it reaches a new stage |
+| Screens and cards | Near-black, calm | Their own, as under [Colors on a screen](#colors-on-a-screen) | As the motion rules of the screens say |
+
+So a new place starts with one question: does the player feel safe and proud here, or watched and broke? A grow space, later a drying room, gets the warm light and the springy motion. A hallway, a street or a police desk stays gray and heavy. People are lit by the same file as the room they stand in, and they move the way the place does.
+
+### How things move
+
+- **Only two things ever change on a moving picture: where it is and how see-through it is.** A phone's graphics chip can do both by itself, without running any of the game's code, so a room at rest costs next to nothing.
+- **Two ways of moving,** both named in `stage.css`. *Heavy* is for the room and everything in it. *Springy*, which runs a little past its mark and settles, is only for a living plant and for a moment that went well.
+- **Small things happen where you can watch them.** The soil bag tips over the pot and the soil runs in. The seed drops. Water runs from the spout and splashes. A soaked pot drips. The door turns on its hinge and the lamp light spills out across the floor as it opens.
+- **The light is part of the motion.** Dusk comes on over a couple of seconds. Dragging the lamp moves its glow on the wall with it.
+- **Motion can be turned down.** With *Camera movement: Reduced*, or the phone's own setting, the loops stop and every change simply happens: nothing sways, tips or drops.
+- **A place you aren't looking at stands still.** Its loops stop until you face it again.
+
+### Chips, labels and dots on a picture
+
+A rendered place is busier than a flat one, so the rules for what lies over it are stricter:
+
+- **Words never lie straight on a picture.** A chip keeps its near-black panel, as under [Panels over the room](#panels-over-the-room).
+- **A chip sits beside its thing, not on it,** and never over the plant, the soil or the lamp's light. Those are the game's health display.
+- **A dot that marks something you can tap sits on that thing's top edge.** It has to show on the lamp-lit wall as well as in the dark.
+- **The amber ring still means "this is next",** and nothing in a picture is amber for any other reason. The lamp's light is warm white, not amber.
+- **Nothing in the layer over a picture loops while the room rests.** That layer is a drawing, and one looping thing in a drawing makes the phone work the whole page out again sixty times a second. Hints may pulse a few times and stop. What has to loop is made a picture and put on the stage, like the water and the drips.
+
+### What a phone has to do for it
+
+Measured on the closet, in a test browser with its processor slowed four times and made to draw sixty frames a second, counting how much of the time the page was busy:
+
+| | The old drawing | The pictures |
+| --- | --- | --- |
+| At rest, door shut | 25% | 9% |
+| At rest, seedling | 22% | 15% |
+| At rest, ripe plant | 22% | 26% |
+| Dragging the lamp | 34% | 58%, with at most one stall of 58 ms |
+| Watering | 27% | 46%, no stalls |
+
+Left alone, with nothing asking for frames, the page is busy 2% of the time with the old drawing and 3 to 4% with the pictures.
+
+The test browser draws everything with its processor and has no graphics chip, which is harder on pictures than a phone is. Nothing here has been tried on a real phone yet. Five rules keep it this cheap, and they hold for every new place:
+
+1. **No canvas that the game draws on by hand.** A lit wall is drawn by the graphics chip and shown as it is. A piece cut from it is handed over once as a still picture. Everything else is a plain picture. The first try used a hand-drawn canvas for each wall and each leaf, and the resting closet took 90% of the slowed processor.
+2. **Leaves that look alike share one picture.** Health comes in steps so that they do.
+3. **A wall is repainted only when its light changes,** less sharply while the light is moving, and sharp again when it rests. A phone that is slow at it is noticed once, at the start, and repaints less often.
+4. **Nothing loops in the drawing over a picture,** as above.
+5. **One motion to a box.** A box that plays two motions at once, such as a lean that never ends and a bob that plays once, is worked out by the page itself on every frame instead of by the graphics chip. With a whole plant inside the box, that cost more than everything else in the closet: watering fell from 55% busy to 46% when the bob got a box of its own inside the leaning one.
+
+### What this can and can't do
+
+It can make the room a place: light that is right at every hour, things with weight, a plant that looks alive. It holds up beside the look of a well-made mobile game, at about 300 KB a place.
+
+It can't do these yet, and this is what would close each gap:
+
+| Gap | What closes it |
+| --- | --- |
+| A thing can only be seen from the side it was rendered from. The can has two poses; a jar can't be turned in the hand | More poses for the things you handle, at a few KB each |
+| The plant throws no shadow on the wall or the floor | A soft shadow that grows with it. Small |
+| The room is bare: no stains, cables, posters or clutter | More modeling for each place. It costs time, not money |
+| The models are built by code, so they are simple. A hand-made or bought model of the lamp, the pot or the plant would look better close up | An artist, or bought models. That costs money and needs the director's yes, and bought files can't go in a public repository |
+| The close-ups (hands, the scale, the bud) are still drawings | The same scripts, one close-up at a time |
+| It has only been seen in one browser on a server | An afternoon with two real phones, an old Android and an iPhone |
+
 ## Fonts
 
 Three fonts, one voice each.
@@ -235,6 +331,7 @@ Pages had grown their own answers. These were the differences, and what every pa
 
 ## What hasn't been tested
 
+- **The browser game's pictures on a real phone,** and in Safari. So far they have only run in one browser on a server.
 - **All of it, in Unreal.** The first real look is in build weeks 5 to 7, when the plant stands under the lamp. Take a screenshot in black and white too: every state of the plant should still be clear.
 - **Fonts on things in the room,** on Linux.
 - **A real Steam Deck,** and somebody who really is color-blind. The numbers come from a standard simulation of how they see.

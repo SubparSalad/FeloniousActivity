@@ -1,0 +1,5 @@
+gear: Pieces[0].Gear.Condition = 0 to 1
+gear: Pieces[0].Gear.Finish = 0 to 1
+gear: Pieces[0].Gear.LastUsedDay = 0 to 2000000
+gear: Pieces[0].Gear.LifeScale = 1.40129846e-45 to 1000
+gear: Random.State = 0 to 4294967295

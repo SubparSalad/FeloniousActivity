@@ -129,7 +129,7 @@ name = "The phone and its orders"
 about = "Regulars text what they want. You say yes, no, or let it wait."
 stage = "1"
 version = 1
-design = ["docs/guides/demo-screens/phone.md", "docs/ui/README.md"]
+design = ["docs/guides/demo-screens/phone.md", "docs/ui/README.md", "docs/proposals/cheap-buyer-and-offers.md"]
 numbers = ["Data/Economy"]
 code = ["Economy", "Phone"]
 tests = ["EconomyModelTests.cpp", "FuzzSellTests.cpp", "PhoneLogTests.cpp"]
@@ -515,10 +515,10 @@ name = "Strains and breeding"
 about = "Seeds that each come out a little different, clones, males, and crosses you make yourself."
 stage = "3"
 version = 4
-design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "private:growing"]
+design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "docs/proposals/your-own-cross.md", "private:growing"]
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
-tests = ["StrainGeneticsTests.cpp", "DemoPlaythroughTests.cpp"]
+tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "DemoPlaythroughTests.cpp"]
 art = ["SourceArt/Growing/SM_Clone.glb", "SourceArt/Growing/SM_Plant_Male.glb"]
 
 [[system]]
@@ -613,8 +613,8 @@ name = "The town past the Halcyon"
 about = "Corvale: six districts that open a slice at a time, with places to rent, buy and avoid, and something to read on every wall."
 stage = "3"
 design = ["docs/world/README.md", "docs/world/town-guide.md"]
-numbers = ["Data/World"]
-content = ["docs/world/corvale-map.svg"]
+numbers = ["Data/World", "docs/level/street-layout.csv"]
+content = ["docs/world/corvale-map.svg", "docs/level/street-plan.png", "docs/level/street-views.png", "docs/level/street-pieces.png"]
 code = ["Property"]
 tests = ["PropertyModelTests.cpp", "PropertySaveTests.cpp"]
 coming = ["art"]
@@ -688,6 +688,18 @@ content = ["Data/Story/DT_StoryScenes.csv"]
 coming = ["numbers"]
 
 [[system]]
+name = "Discounts, fat bags and thin bags"
+about = "The price you agreed sticks, and now and then a customer still pushes for less, with a reason that is true or a bluff. You pick the price of a bag that's off as you hand it over."
+stage = "1"
+version = 4
+design = ["docs/mechanics/16-the-price-at-the-door.md"]
+numbers = ["Data/Economy/DT_HaggleReasons.csv", "Data/Economy/DT_HaggleRules.csv"]
+code = ["Economy"]
+tests = ["HaggleTests.cpp"]
+next = "The steps that put the rules in the game, starting with the price fixed at the yes"
+short = "The rules are built. Nothing in the game uses them yet"
+
+[[system]]
 name = "The last tenant was you"
 about = "Leave the apartment in one run, and the next run moves into the room you left: your note under the floorboard, and a building that talks about the last one. Picked from the second round of mechanics."
 stage = "4"
@@ -706,14 +718,14 @@ design = ["docs/marketing/steam-store-page.md", "docs/marketing/logo-and-capsule
 content = ["docs/marketing/steam-store-page.md#short-description"]
 art = ["docs/marketing/store-art", "SourceArt/Marketing/Fonts"]
 unreal = []
-next = "Draw the library pictures and page background for the blinds logo. Screenshots and a trailer need the finished room"
-short = "Logo pictures to draw, and screenshots need the finished room"
+next = "Every logo picture is drafted. Screenshots and a trailer need the finished room"
+short = "Logo pictures are drafted. Screenshots need the finished room"
 
 [[system]]
 name = "Devlogs, the trailer and press"
 about = "A post a month from now on, a picture list for every build week, three trailer cuts, what to send to press, and the community and wishlist plans."
 stage = "4"
-design = ["docs/marketing/README.md", "docs/marketing/calendar.md", "docs/marketing/screenshots.md", "docs/marketing/trailer.md", "docs/marketing/press-pitch.md", "docs/marketing/community.md", "docs/marketing/wishlists.md"]
+design = ["docs/marketing/README.md", "docs/marketing/calendar.md", "docs/marketing/screenshots.md", "docs/marketing/trailer.md", "docs/marketing/press-pitch.md", "docs/marketing/community.md", "docs/marketing/wishlists.md", "docs/marketing/phone-game-page.md"]
 content = ["docs/marketing/devlogs", "docs/marketing/storyboard"]
 unreal = []
 next = "The first devlog can go out once you've read it"

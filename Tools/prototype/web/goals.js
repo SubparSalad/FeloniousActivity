@@ -92,6 +92,20 @@ export function waysToFill(view, packages, orders) {
   return ways;
 }
 
+// The lessons a run gives once each. The core says which are up, the newest first, and with which
+// tray to look at (core/Lessons.cpp). The light is on the tool, never on the answer.
+const LESSONS = {
+  Look: { key: 'look', text: "It's what they're used to. Look closely" },
+  Price: { key: 'price', text: 'Look at your bud, then name a price' },
+};
+const LESSON_KEYS = Object.values(LESSONS).map((lesson) => lesson.key);
+
+function lessonGoal(view) {
+  const [up] = view.lessons.up;
+  if (!up) return null;
+  return { ...LESSONS[up.name], spot: 'table', thing: up.tray ? `look-${up.tray}` : 'phone', lesson: up };
+}
+
 // What to do next: { key, text, spot, thing }. `spot` is where it happens and
 // `thing` the id of what to touch there, both empty when there is only waiting.
 export function nextGoal(ui) {
@@ -156,6 +170,10 @@ export function nextGoal(ui) {
   if (toBag && ways.get(toBag.id).tray.where === 'closet') return carry();
   if (toBag) return goal('bag', `Bag ${sizeOf(ui, toBag.package)} for ${nameOf(ui, toBag.customer)} by ${core.clockText(toBag.visitMinute)}`, 'table', 'scale');
 
+  // The bud after the phone and the scale, which have a time on them.
+  const lesson = lessonGoal(view);
+  if (lesson) return lesson;
+
   if (!day1) {
     const later = chores();
     if (later) return later;
@@ -189,9 +207,15 @@ export function nextGoal(ui) {
 // `turnedAway` says that the caller at the door went without buying anything.
 const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'clear', 'short'];
 const ONLY_WAITS = ['wait', 'listen', 'noseeds', 'rent'];
-export function stepDone(from, to, turnedAway = false) {
+// What a lesson can push aside. The first day's chores go before lessons, so then they are done.
+const LATER = ['soil', 'seed', 'clear', 'stash', 'closet', 'bed'];
+// `learned` holds the names of the lessons that are done. A lesson's line that goes any other way
+// (sold out, or the morning) was not followed, so it gets no tick.
+export function stepDone(from, to, turnedAway = false, learned = [], day = 1) {
+  if (LESSON_KEYS.includes(from)) return from !== to && learned.some((name) => LESSONS[name].key === from);
   if (!from || !to || from === to || turnedAway) return false;
   if (CAME_UP.includes(to) || ONLY_WAITS.includes(from)) return false;
+  if (LESSON_KEYS.includes(to) && (from === 'bed' || (day > 1 && LATER.includes(from)))) return false;
   // A caller at the open door without a knock on the strip turned up on their own.
   if ((to === 'rush' || to === 'fetch') && !['knock', 'rush', 'fetch', 'stash'].includes(from)) return false;
   return true;
@@ -267,6 +291,8 @@ export function createGoalStrip(el, { onTap, onStep = () => {}, onBook = () => {
       el.hidden = !goal;
       if (!goal) { settle(); el.classList.remove(...ONE_SHOTS); return; }
       if (text.textContent !== goal.text) text.textContent = goal.text;
+      // A lesson counts from when its line could be read. The answer isn't needed: the next one has it.
+      if (goal.lesson && !goal.lesson.shown) ui.core.send(`saw line ${goal.lesson.name}`);
       // The arrow means "tap to turn there"; it goes once you are facing the place.
       line.classList.toggle('elsewhere', Boolean(goal.spot) && goal.spot !== here);
       line.disabled = !goal.spot || goal.spot === here;
@@ -277,7 +303,7 @@ export function createGoalStrip(el, { onTap, onStep = () => {}, onBook = () => {
       lastCents = ui.view.jar.cents;
       if (lastKey && lastKey !== goal.key && lastDay === day) {
         again('next'); // the little pop
-        if (stepDone(lastKey, goal.key, turnedAway)) {
+        if (stepDone(lastKey, goal.key, turnedAway, ui.view.lessons.done, day)) {
           again('ticked');
           onStep(lastKey, goal.key);
         }
