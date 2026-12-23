@@ -275,7 +275,7 @@ namespace SaveSim
 			Out.WriteFloat(MaleFlowersOpen, Plant.MaleFlowersOpen);
 		}
 		// Left out of a plant nothing has troubled, the same way.
-		if (std::any_of(std::begin(Plant.TroubleStress), std::end(Plant.TroubleStress), [](float Stress) { return Stress != 0.f; }))
+		if (std::any_of(std::begin(Plant.TroubleStress), std::end(Plant.TroubleStress), [](float Added) { return Added != 0.f; }))
 		{
 			Out.WriteFloats(TroubleStress, Plant.TroubleStress, PlantSim::TroubleCount);
 		}
@@ -346,9 +346,9 @@ namespace SaveSim
 		// A save from a game with fewer troubles has a shorter list; a longer one isn't ours.
 		const std::int64_t TroubleCounted = In.ReadFloats(TroubleStress, Plant.TroubleStress, PlantSim::TroubleCount);
 		bool bTroubleOk = TroubleCounted <= PlantSim::TroubleCount;
-		for (float Stress : Plant.TroubleStress)
+		for (float Added : Plant.TroubleStress)
 		{
-			bTroubleOk = bTroubleOk && Limits::IsAmount(Stress);
+			bTroubleOk = bTroubleOk && Limits::IsAmount(Added);
 		}
 		if (!Float.bAllGood || !bHistoryOk || !bGrowthOk || !bTroubleOk)
 		{
