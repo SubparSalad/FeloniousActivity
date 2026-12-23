@@ -30,8 +30,9 @@ if [[ "${1:-}" == --flags ]]; then # for Tools/tests/test_sim_speed.py
   exit
 fi
 
-# The list of models comes from Tools/test-sim.sh, so a new one there is built here too.
-mapfile -t MODELS < <(sed -n '/^for Model in/,/; do$/p' "$REPO_ROOT/Tools/test-sim.sh" | tr ' \\;' '\n' | grep /)
+# The models are found as Tools/test-sim.sh finds them, so a new one is built here too.
+source "$REPO_ROOT/Tools/sim-files.sh"
+mapfile -t MODELS < <(sim_models "$REPO_ROOT")
 if [[ "${1:-}" == --models ]]; then # for the same tests
   printf '%s\n' "${MODELS[@]}"
   exit

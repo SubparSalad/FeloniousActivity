@@ -22,7 +22,7 @@ The one-room demo, `L_Studio`, is also the **debug room**. There is no separate 
 
 | Command | What it does | Example |
 | --- | --- | --- |
-| `fa.Look` | Shows the plant, the buds, the money and the orders | `fa.Look` |
+| `fa.Look` | Shows the plant, the buds, the money and the orders, and whether the game is saving | `fa.Look` |
 | `fa.SkipHours` | Moves the game on by in-game hours, 1 to 336 (two weeks) | `fa.SkipHours 8` |
 | `fa.Grow` | Grows the plant to ripe, watered and fed, without moving the day | `fa.Grow` |
 | `fa.Flower` | Grows the plant until the hour it starts flowering, watered and fed, without moving the day | `fa.Flower` |
@@ -31,6 +31,7 @@ The one-room demo, `L_Studio`, is also the **debug room**. There is no separate 
 | `fa.Plant` | Sets the plant's stress, then health, each 0 to 1 | `fa.Plant 0.8 0.5` |
 | `fa.Cash` | Sets the money in the jar, in dollars | `fa.Cash 300` |
 | `fa.NextOrder` | Skips ahead until there is an order, up to 14 days. If one is already open, says which | `fa.NextOrder` |
+| `fa.DeleteSave` | Deletes the save, as starting a new run does. Press **Stop** and **▶ Play** afterwards: what was already playing can't save any more | `fa.DeleteSave` |
 
 ## Good to know
 
