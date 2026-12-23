@@ -3,6 +3,12 @@ description: Something in the game or the project is broken.
 title: "Bug: "
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **There's no public build yet.** The browser version is private while the developer tests it, and nothing has run in Unreal yet. A mistake in a page, a script or the code is worth reporting too.
+
+        Yours may already be listed in the [bug hunt](https://github.com/SubparSalad/FeloniousActivity/blob/main/docs/bug-hunt/README.md).
   - type: textarea
     id: what-happened
     attributes:
@@ -26,18 +32,29 @@ body:
     id: version
     attributes:
       label: Build or version
-      description: A version like 0.1.0, or "in the editor" with the date.
-      placeholder: in the editor, 2027-01-12
+      description: The browser version shows no number, so give the date you played. Once there are builds, give the number, such as 0.1.0.
+      placeholder: browser version, 2026-12-23
   - type: dropdown
     id: mode
     attributes:
       label: Mode
+      description: A Sandbox run is one started from the Sandbox button, with your own numbers.
       options:
-        - Solo
-        - Co-op (two players in the editor)
+        - Browser version, normal run
+        - Browser version, Sandbox run
+        - Unreal build, solo (later)
+        - Unreal build, co-op with two players (later)
+        - Not while playing (a page, a script or the code)
         - Not sure
   - type: textarea
     id: logs
     attributes:
       label: Screenshots or log
-      description: Drag in a screenshot, or paste the end of Saved/Logs/FeloniousActivity.log. Anyone can read this page, so take out your computer's name, your login name and folder paths first.
+      description: |
+        Drag in a screenshot, or paste what you have:
+
+        - **Browser version:** open Pause, then Playtest report, and press **Copy the log**. Attach a long one as a `.txt` file.
+        - **A script:** what the terminal printed.
+        - **An Unreal build, later:** the end of `Saved/Logs/FeloniousActivity.log`.
+
+        Anyone can read this page, so take out your computer's name, your login name and folder paths first.

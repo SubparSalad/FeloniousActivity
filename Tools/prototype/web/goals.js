@@ -25,11 +25,13 @@ function pileFor(view, size, held) {
 
 // Whether what's in hand covers this order and the ones already said yes to. A sealed bag
 // counts as the size written on it, which is all the player knows. Two trays don't go on
-// the pan together, so each bag still to be made has to come out of one tray.
-export function canFill({ bags, trays, scale, orders }, packages, order) {
+// the pan together, so each bag still to be made has to come out of one tray. The bag being
+// haggled over is already the haggler's: neither it nor their order is counted.
+export function canFill({ bags, trays, scale, orders, door }, packages, order) {
   const grams = (row) => packages.find((p) => p.row === row)?.grams || 0;
-  const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling'].includes(o.status));
-  const sealed = bags.map((b) => grams(b.size));
+  const offered = door?.caller?.status === 'Haggling' ? door.caller : null;
+  const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling'].includes(o.status) && o.id !== offered?.order);
+  const sealed = bags.filter((b) => !offered || b.number !== offered.bag).map((b) => grams(b.size));
   const loose = trays.map((t) => t.grams + (t.key === scale.tray ? scale.reading : 0));
   const slack = 0.05; // the weights arrive rounded to a tenth
   let baggies = scale.baggies;
