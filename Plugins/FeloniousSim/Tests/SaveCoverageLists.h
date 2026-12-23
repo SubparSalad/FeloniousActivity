@@ -243,7 +243,8 @@ inline constexpr char SaveParts[] = "it is a part of the save code itself";
 // Growing
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
-NOT_SAVED(PlantSim::FLamp, FromTables) // its numbers are in FPlantSave until the lamp saves itself
+NOT_SAVED(PlantSim::FLamp, FromTables) // the last one a pot heard about is in FPlantSave, with its height
+NOT_SAVED(PlantSim::FLampChain, FromTables)
 NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)

@@ -22,7 +22,7 @@ The one-room demo, `L_Studio`, is also the **debug room**. There is no separate 
 
 | Command | What it does | Example |
 | --- | --- | --- |
-| `fa.Look` | Shows the plant, the buds, the money and the orders, and whether the game is saving | `fa.Look` |
+| `fa.Look` | Shows the plant, how high its lamp hangs, the buds, the money and the orders, and whether the game is saving | `fa.Look` |
 | `fa.SkipHours` | Moves the game on by in-game hours, 1 to 336 (two weeks) | `fa.SkipHours 8` |
 | `fa.Grow` | Grows the plant to ripe, watered and fed, without moving the day | `fa.Grow` |
 | `fa.Flower` | Grows the plant until the hour it starts flowering, watered and fed, without moving the day | `fa.Flower` |

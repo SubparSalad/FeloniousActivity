@@ -114,8 +114,9 @@ namespace SaveSim
 		// call PlantSim::RestoreLine with StrainRow's row (the mother's, for a seed from a cross).
 		PlantSim::FPlantGenes Genes;
 
-		// The lamp the plant was last told about. Until the lamp saves itself (build
-		// week 9), the pot keeps these so the plant isn't left in the dark after a load.
+		// The lamp the plant was last told about, so it isn't left in the dark after a load. The
+		// height is also where the lamp itself hangs when the level starts again: it asks the pot
+		// (Get Lamp Start Notch), so it needs no section of its own. 0 cm: no lamp was ever hung.
 		float LampLightOutput = 0.f;
 		float LampBestDistanceCm = 0.f;
 		float LampBurnDistanceCm = 0.f;

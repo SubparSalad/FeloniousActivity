@@ -318,7 +318,16 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - Light: **Get Data Table Row** `DT_Equipment`, `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light**, as in week 5.
    - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height in **In Lamp Height Above Soil Cm**, and **In Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
 5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch, which is (Hang Max Cm − Hang Min Cm) ÷ Hang Step Cm, with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
-6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to the starting notch, which is (Hang Start Cm − Hang Min Cm) ÷ Hang Step Cm: notch 11, 80 cm above the soil, so the plant gets a lamp height from the start. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away. From the same Switch's **Remote** pin, call `OnRep_Notch` yourself (drag it in from **My Blueprint → Functions**). On a joining player's PC it only runs by itself when the notch isn't 0, so without this a lamp at its lowest notch would hang at the wrong height there.
+6. **Hang the lamp where it was left.** When the game starts, the lamp asks the pot which notch to start on. In a new run the pot says the starting notch: notch 11, 80 cm above the soil. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Once the game saves (week 20), the pot says the notch you left the lamp on. The question is a node Claude has written, **Get Lamp Start Notch**. In `BP_GrowLamp`, open the **Event Graph** tab:
+   1. Drag from the white arrow of **Event BeginPlay** onto empty space, type `Switch Has Authority` and press Enter. (If the graph has no Event BeginPlay, right-click empty space and type `BeginPlay`.)
+   2. Drag from the **Authority** arrow, type `Get Data Table Row` and press Enter. On the new node, set **Data Table** to `DT_Equipment` and **Row Name** to `Lamp_GC75`.
+   3. In **My Blueprint** on the left, drag `Plant` into the graph and choose **Get Plant**. Drag from its blue pin, type `Get Plant Growth` and press Enter. Drag from that node's blue pin, type `Get Lamp Start Notch` and press Enter.
+   4. Drag from **Out Row** on the Get Data Table Row node to **Lamp Row** on the Get Lamp Start Notch node.
+   5. Drag `Notch` in from **My Blueprint** and choose **Set Notch**. Drag from the **Row Found** arrow of Get Data Table Row to the white arrow on the left of Set Notch, and from **Return Value** of Get Lamp Start Notch to the **Notch** pin.
+   6. Drag from the **Remote** arrow of Switch Has Authority, type `OnRep_Notch` and press Enter. On a joining player's PC it only runs by itself when the notch isn't 0, so without this a lamp at its lowest notch would hang at the wrong height there.
+   7. Click **Compile**, then **Save**.
+
+   That's all the lamp does on BeginPlay. Setting a RepNotify variable in Blueprints runs its OnRep on the server too, so the plant hears the height straight away. Don't type a notch in here or add a **Set Lamp** of your own: the plant believes the last thing its lamp says, so a fixed height here would drop a raised lamp onto the plant at every load.
 7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a glowing material, as in [Lamp glow](../../level/room-effects.md#lamp-glow).
 8. In `BP_Plant`, delete the BeginPlay **Set Lamp** from week 5. The lamp tells the plant now.
 9. **Place it:** drag `BP_GrowLamp` into the closet and type Location 265, 175, 260, the `LampHanger` row of the [studio layout](../../level/studio-layout.md#placement-table). That puts `Hook` on the ceiling above the pot. If you placed `GrowLamp` and `LampHanger` by hand, delete both. In the new lamp's Details, set **Plant** to the `BP_Plant` in the level.
@@ -328,6 +337,8 @@ The plant model needs one number from the lamp: **the height from the soil to th
 ### Part 3: Too high, too low, just right
 
 Use the 2-minute day.
+
+Press **Play**. The lamp should hang 80 cm above the soil: press `~`, type `fa.Look`, press Enter and look for `Lamp over BP_Plant`. Then:
 
 1. **Too low:** once the plant is in its growing stage, lower the lamp to the bottom notch. Within an in-game day the top leaf tips go brown. Raise it a few notches: the burn stops spreading. It doesn't go away; burnt leaves stay burnt.
 2. **Too high:** start a new plant with the lamp at the top notch and leave it. It grows slowly and ends tall and thin for its size. If it doesn't look stretched enough, scale `PlantMesh`'s X and Y down with **Legginess** in `BP_Plant` (for example, X and Y × (1 − 0.4 × Legginess)). That 0.4 is only how thin it's drawn, not a tuning number for the game.
@@ -342,6 +353,8 @@ Use the 2-minute day.
 | The lamp moves but the plant doesn't care | Is **Plant** set on the lamp in the level? Is Set Lamp after the Authority pin? Print the height you send: it should be between about 25 and 140 |
 | No burn at the lowest notch | The height sent is too big: check the 19 cm, and that you took the new chain length off the hook's Z |
 | The chain stretches the wrong way | The hanger's pivot is its top: check `Chain` sits at the hook, and that `Lamp` moves down (negative Z) |
+| The lamp hangs at its lowest notch as soon as you press Play | It couldn't ask the pot. Click the lamp in the level and check that **Plant** is set in Details, and that **Out Row** goes to **Lamp Row** (Part 2, step 6) |
+| You want to know what the plant was told | Press `~` while playing, type `fa.Look` and press Enter. One line says how high the lamp over each pot hangs |
 
 ### Part 4: The session log
 

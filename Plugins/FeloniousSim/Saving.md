@@ -39,7 +39,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | --- | --- | --- | --- | --- |
 | Run info | 1 | none | The `DT_GameRules` row the run plays by, the build that last saved, and the run's seed: the one number the hallway plans everybody's days from, so a reload keeps every plan. It is left out until something sets it | Save subsystem |
 | Clock | 2 | none | In-game minutes since the run began (see below) | The clock, build week 4 |
-| Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about. From the release where strains differ (demo version 2), also the plant's own genes: every gene, the luck of its seed, how tired a mother is, and the pollen it caught; and from version 4 what is wrong with it, by `DT_GrowProblems` row name, the soil's pH and the leaf spray still on it | `UPlantGrowthComponent` |
+| Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about, with its height. The lamp has no section of its own: when the level starts it asks the pot which notch it was left on (**Get Lamp Start Notch**) and hangs itself there before it calls **Set Lamp**, because what Set Lamp says wins over the save. From the release where strains differ (demo version 2), also the plant's own genes: every gene, the luck of its seed, how tired a mother is, and the pollen it caught; and from version 4 what is wrong with it, by `DT_GrowProblems` row name, the soil's pH and the leaf spray still on it | `UPlantGrowthComponent` |
 | Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, and their rules row | `UProductBatchComponent` |
 | Grow room | 12 | the room's save id (`Closet` in the demo) | The closet's air, how much of each pest and mold is around, and the traps and helpful bugs still at work, by `DT_GrowProblems` row name | The grow room, demo version 4 only: not written before it |
 | Product | 20 | the product's save id (`Product1` in version one) | The product's name, empty until the player names it, and the strain it is made from | Feature 10 |
@@ -243,7 +243,6 @@ One mix still can't be told apart: a journal from another copy of the same run, 
 
 - **A customer at the door.** The order comes back as *at the door*, with the door answered or not, the offer and the counter-offer. The figure in the hallway is only put there by the **Visitor Arrived** event, which isn't sent again after loading. Build the figure from the open orders in the Economy View when the level starts.
 - **The phone's history.** Open orders come back. Texts already answered, the rent reminder and "rent taken" were one-off events and are gone after loading, and nothing says which texts were read.
-- **The lamp's height.** It is saved with the plant, but a lamp that sets its own height when the level starts wins over the saved one.
 
 **Not in the save, because nothing holds it yet:** seeds from the player's own plants (the bag of seeds in **Supplies** counts shop seeds by row), trim and other waste left lying in the room (demo version 2: a craft says how much it left, by `DT_CraftItems` row, and nothing keeps it yet), and the dice of a police search of the stash, which belong to that visit. Whoever builds one of these gives it a place in the save in the same change, and `Tools/check-saves.py` stops them if they forget.
 
@@ -259,8 +258,8 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 
 ## Test it in the editor
 
-1. Press **Play**. Water the plant and let a few in-game hours pass. Note the plant's stage and how it looks.
-2. Press **Stop**, then **Play** again. The plant should be exactly as you left it, not a new seed. The Output Log shows `Save: loaded ... changes from the journal.`
+1. Press **Play**. Water the plant and let a few in-game hours pass. Raise the lamp a few notches. Note the plant's stage, how it looks, and the lamp's height in `fa.Look`.
+2. Press **Stop**, then **Play** again. The plant should be exactly as you left it, not a new seed, and the lamp where you raised it to. The Output Log shows `Save: loaded ... changes from the journal.`
 3. Harvest into the tray, stop, and play again. The pot should be empty and the tray should hold the same weight.
 4. With the economy's test clock on (see [the plugin README](README.md)), play until after Lenny's first sale, note the day and the jar, then stop and play again. The day and the jar should carry on from where you stopped instead of starting again at day 1 with $60, and an order waiting on the phone should still be there.
 5. **Crash test:** while playing, kill the editor the hard way from another terminal with `pkill -9 UnrealEditor`. Open it again and press Play: at most the last in-game hour is lost.

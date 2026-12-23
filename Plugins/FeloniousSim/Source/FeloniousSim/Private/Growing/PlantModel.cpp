@@ -374,6 +374,19 @@ namespace PlantSim
 			&& IsReal(Lamp.BurnDistanceCm) && IsReal(HeightAboveSoilCm);
 	}
 
+	int LampStartNotch(const FLampChain& Chain, float LeftAtCm)
+	{
+		constexpr float SmallestNotchCm = 0.1f;
+		const float TopNotch = std::floor((Chain.HighestCm - Chain.LowestCm) / Chain.NotchCm + 0.01f);
+		if (!IsReal(TopNotch) || !(Chain.NotchCm >= SmallestNotchCm) || TopNotch < 1.f)
+		{
+			return 0; // not a chain
+		}
+		const float HangsAtCm = IsReal(LeftAtCm) && LeftAtCm > 0.f ? LeftAtCm : Chain.StartCm;
+		const float Notch = IsReal(HangsAtCm) ? std::round((HangsAtCm - Chain.LowestCm) / Chain.NotchCm) : 0.f;
+		return static_cast<int>(Smaller(AtLeast(Notch, 0.f), TopNotch));
+	}
+
 	FLight LightAtCanopy(const FLamp& Lamp, bool bLampOn, float DistanceCm)
 	{
 		FLight Light;
