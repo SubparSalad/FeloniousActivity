@@ -318,6 +318,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       reply = play(line);
     }
     if (reply.ok) {
+      learn('rules'); // a save goes on by the rules it was started with, a new run by the newest
       // A Sandbox run earns no stickers. Every run gets the device's book, and a new one its streak.
       const extra = [];
       if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
@@ -432,7 +433,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     importSave: (text) => open(String(text).replace(/\s+/g, '')),
 
     // ---- Other numbers
-    sliders, // { name, title, means, table, row, column, stops, game, text(value) }
+    sliders, // { name, title, means, table, rows, column, stops, game, text(value) }
     numbers: () => ({ ...playing }), // what this run changed, such as { Rent: 200 }
     savedNumbers: () => numbers.split(storage.get('save') ?? '').changes, // and the run Continue opens
     numbersText, // the same in words, one line each
