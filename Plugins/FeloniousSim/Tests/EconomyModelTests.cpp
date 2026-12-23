@@ -6,13 +6,16 @@
 // one, a full bag against a light one) rather than exact amounts, so retuning a
 // table only breaks a test if the rules stop making sense.
 
+#include "DoorWatch.h"
 #include "EconomyData.h"
+#include "Core/PresetRows.h"
 #include "PlantData.h"
 #include "TestFramework.h"
 
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
+#include "Saving/EconomySaveSections.h"
 
 #include <algorithm>
 #include <chrono>
@@ -423,11 +426,12 @@ SIM_TEST("the Unreal row structs have every column the economy model reads, and 
 	};
 	Check(Rules, "FGameRulesRow", { "DemoVersion", "StartDayOfWeek", "WakeUpHour", "NightStartHour", "StartingCashUSD",
 		"StartingPricePerGramUSD", "PlayerMinPricePerGramUSD", "PlayerMaxPricePerGramUSD", "EvictionDaysLate",
-		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes" });
+		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes", "FirstVisitHoursAfterText", "Slices", "bPriceFollowsScore",
+		"RefuseBelowSafety", "BranchGrams", "BranchQuality" });
 	Check(Rows, "FCustomerRow", { "Version", "UsualOrder", "OrdersPerWeek", "FirstDay", "PaysPerGramUSD", "HaggleLimitPerGramUSD",
 		"WalkAwayChanceAtLimit", "LightBagToleranceGrams", "WeeklyBudgetUSD", "PayDay" });
 	Check(Rows, "FPackageSizeRow", { "Version", "Grams", "StreetPriceUSD" });
-	Check(Rows, "FGradePriceRow", { "Version", "PriceMultiplier" });
+	Check(Rows, "FGradePriceRow", { "Version", "Slice", "AtScore", "PriceMultiplier" });
 	Check(Rows, "FBillRow", { "Version", "FixedAmountUSD", "PricePerUnitUSD", "IntervalDays", "FirstDueDay" });
 }
 
@@ -582,6 +586,72 @@ SIM_TEST("an order nobody answers expires at its visit time, and nobody knocks w
 	EXPECT_TRUE(OfType(Events, EEventType::VisitorArrived).empty(), "nobody knocked");
 }
 
+SIM_TEST("FirstVisitHoursAfterText brings only the run's first knock forward, to a quarter hour that many hours after their text")
+{
+	FSetup Early = Setup();
+	Early.Rules.FirstVisitHoursAfterText = 2;
+	EXPECT_TRUE(ValidateSetup(Early).empty(), "two hours is a fine rule");
+	for (std::uint64_t Seed = 1; Seed <= 50; ++Seed)
+	{
+		FEvents Ignored, Events;
+		FEconomy Economy = NewEconomy(Early, RunStart(), Seed, Ignored);
+		for (int Step = 0; Step < 7 * 24 * 4; ++Step) // every text answered within a quarter hour, for a week
+		{
+			FEvents New;
+			AdvanceTo(Economy, Early, Economy.Minute + 15, New);
+			for (const FEvent& Text : OfType(New, EEventType::OrderTexted))
+			{
+				AnswerOrder(Economy, Early, Text.OrderId, true, Events);
+				const std::string Who = "order " + std::to_string(Text.OrderId) + " of run " + std::to_string(Seed);
+				if (Text.OrderId == 1)
+				{
+					EXPECT_TRUE(Text.VisitMinute % 15 == 0 && Text.VisitMinute >= Text.Minute + 105 && Text.VisitMinute <= Text.Minute + 120,
+						Who + " knocks on a quarter hour, about two hours after the text");
+					EXPECT_TRUE(FindOrder(Economy, 1)->VisitMinute == Text.VisitMinute, Who + " keeps its time when answered in good time");
+				}
+				else
+				{
+					EXPECT_GE(HourOf(Text.VisitMinute), Early.Rules.VisitFirstHour, Who + " still knocks in the evening");
+				}
+			}
+		}
+	}
+}
+
+SIM_TEST("the run's first text waits for an answer until the evening, and a late yes gets an hour's notice")
+{
+	FSetup Early = Setup();
+	Early.Rules.FirstVisitHoursAfterText = 2;
+	FEvents Ignored, Texts;
+	FEconomy Economy = NewEconomy(Early, RunStart(), 3, Ignored);
+	while (OfType(Texts, EEventType::OrderTexted).empty())
+	{
+		AdvanceTo(Economy, Early, Economy.Minute + 5, Texts);
+	}
+	const FEvent Text = OfType(Texts, EEventType::OrderTexted).front();
+	const int Day = DayOf(Text.Minute);
+
+	// Nobody answers: past its knock time it is still waiting, nobody knocks, and it runs out at the evening.
+	FEconomy Waiting = Economy;
+	FEvents Later;
+	AdvanceTo(Waiting, Early, At(Day, Early.Rules.VisitFirstHour) - 1, Later);
+	EXPECT_TRUE(OfType(Later, EEventType::OrderExpired).empty(), "it still waits a minute before the evening");
+	EXPECT_TRUE(OfType(Later, EEventType::VisitorArrived).empty(), "nobody knocks without a yes");
+	AdvanceTo(Waiting, Early, At(Day, Early.Rules.VisitFirstHour), Later);
+	EXPECT_TRUE(OfType(Later, EEventType::OrderExpired).size() == 1, "and runs out then");
+
+	// A yes three hours after the text: the knock moves to an hour or so from now, on a quarter hour.
+	FEvents Answered;
+	AdvanceTo(Economy, Early, Text.Minute + 3 * MinutesPerHour, Answered);
+	const FMinute Yes = Economy.Minute;
+	EXPECT_TRUE(AnswerOrder(Economy, Early, Text.OrderId, true, Answered), "a late yes is still a yes");
+	const FMinute Knock = FindOrder(Economy, Text.OrderId)->VisitMinute;
+	EXPECT_TRUE(Knock % 15 == 0 && Knock >= Yes + MinutesPerHour && Knock < Yes + MinutesPerHour + 15, "an hour's notice, on a quarter hour");
+	AdvanceTo(Economy, Early, Knock, Answered);
+	const auto Knocks = OfType(Answered, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 1 && Knocks.front().Minute == Knock, "they knock at the time they now say");
+}
+
 SIM_TEST("an accepted order brings a knock at the visit time; a customer nobody answers gives up after the door wait")
 {
 	FEconomy Economy = Fresh(5);
@@ -692,6 +762,124 @@ SIM_TEST("once you've opened the door they know you're there: a customer who the
 	EXPECT_TRUE(!AnswerDoor(OnTheWay, Setup(), Order, Events), "nobody to open to before the knock");
 }
 
+// ---------------------------------------------------------------------------
+// Who is at the door, asked at any moment: the knock is sent only once, and a game that loads
+// a save, or a hallway that starts late, has missed it
+
+SIM_TEST("whoever is at the door can be asked for at any moment: nobody before the knock, the same knock again while they wait, see you or haggle, nobody once they've gone")
+{
+	const int Lenny = Customer("Lenny");
+	const int Kai = Customer("Kai");
+	FEconomy Economy = Fresh();
+	Economy.Orders.clear();
+	const auto Coming = [&Economy](int Who, FMinute Visit)
+	{
+		FOrder Order;
+		Order.Id = Economy.NextOrderId++;
+		Order.Customer = Who;
+		Order.Package = Setup().Customers[static_cast<size_t>(Who)].UsualOrder;
+		Order.Status = EOrderStatus::Accepted;
+		Order.VisitMinute = Visit;
+		Economy.Orders.push_back(Order);
+		return Order.Id;
+	};
+	const auto There = [&Economy] { return SimTest::EventTexts(VisitorsAtDoor(Economy, Setup())); };
+
+	// Kai ordered first, and Lenny comes first.
+	const int KaisOrder = Coming(Kai, At(1, 19));
+	const int LennysOrder = Coming(Lenny, At(1, 18));
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), At(1, 17, 59), Events);
+	EXPECT_TRUE(There() == "nobody", "a minute before the visit nobody is there, although both are on their way: " + There());
+
+	AdvanceTo(Economy, Setup(), At(1, 18), Events);
+	auto Knocks = OfType(Events, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 1 && Knocks[0].OrderId == LennysOrder && Knocks[0].bFirstVisit, "Lenny knocks, for the first time ever");
+	EXPECT_TRUE(There() == SimTest::EventTexts(Knocks), "asked in that same minute, the answer is his knock:\n      " + There());
+	AdvanceTo(Economy, Setup(), At(1, 18, 40), Events);
+	EXPECT_TRUE(There() == SimTest::EventTexts(Knocks), "forty minutes later it's still his knock, and still the minute he came:\n      " + There());
+
+	AdvanceTo(Economy, Setup(), At(1, 19, 10), Events);
+	Knocks = OfType(Events, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 2 && Knocks[1].OrderId == KaisOrder, "Kai knocks while Lenny is still waiting");
+	EXPECT_TRUE(There() == SimTest::EventTexts(Knocks), "both are there, first come first, whoever ordered first:\n      " + There());
+
+	// Seeing the door open, and haggling, change nothing about who stands there.
+	EXPECT_TRUE(AnswerDoor(Economy, Setup(), LennysOrder, Events) && There() == SimTest::EventTexts(Knocks), "opening the door to Lenny keeps both there");
+	SetPricePerGram(Economy, Setup(), CustomerRow("Lenny").HaggleLimitPerGram);
+	EXPECT_TRUE(OfferBag(Economy, Setup(), LennysOrder, Bag(UsualGrams(Lenny)), Events) == EOfferResult::Haggling, "Lenny makes a counter-offer");
+	EXPECT_TRUE(There() == SimTest::EventTexts(Knocks), "somebody who haggles is still at the door:\n      " + There());
+	EXPECT_TRUE(AnswerHaggle(Economy, Setup(), LennysOrder, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::Sold, "Lenny buys");
+	EXPECT_TRUE(There() == SimTest::EventText(Knocks[1]), "Lenny has gone, and Kai is still there:\n      " + There());
+	EXPECT_TRUE(SendAway(Economy, Setup(), KaisOrder, Events) && There() == "nobody", "Kai is sent away, and nobody is left");
+
+	// The next evening Lenny has been before, and nobody opens.
+	Coming(Lenny, At(2, 18));
+	AdvanceTo(Economy, Setup(), At(2, 18), Events);
+	Knocks = OfType(Events, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 3 && !Knocks[2].bFirstVisit && There() == SimTest::EventText(Knocks[2]), "his second visit isn't a first one:\n      " + There());
+	AdvanceTo(Economy, Setup(), At(2, 18) + Setup().Rules.DoorWaitMinutes - 1, Events);
+	EXPECT_TRUE(There() == SimTest::EventText(Knocks[2]), "he's there to the last minute of his patience");
+	AdvanceTo(Economy, Setup(), At(2, 18) + Setup().Rules.DoorWaitMinutes, Events);
+	EXPECT_TRUE(There() == "nobody", "and gone when it runs out");
+}
+
+SIM_TEST("two customers who knock in the very same minute are both there, in the order their knocks came")
+{
+	FEconomy Economy = Fresh();
+	Economy.Orders.clear();
+	for (const char* Name : { "Nadia", "Lenny" })
+	{
+		FOrder Order;
+		Order.Id = Economy.NextOrderId++;
+		Order.Customer = Customer(Name);
+		Order.Package = CustomerRow(Name).UsualOrder;
+		Order.Status = EOrderStatus::Accepted;
+		Order.VisitMinute = At(1, 20);
+		Economy.Orders.push_back(Order);
+	}
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), At(1, 20), Events);
+	const auto Knocks = OfType(Events, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 2 && SimTest::EventTexts(VisitorsAtDoor(Economy, Setup())) == SimTest::EventTexts(Knocks),
+		"two knocks, two at the door:\n      " + SimTest::EventTexts(VisitorsAtDoor(Economy, Setup())));
+}
+
+SIM_TEST("weeks of version one with somebody always looking at the door: every look gives the very knocks that were sent by who is there")
+{
+	SimTest::FDoorSeen Seen;
+	for (std::uint64_t Seed = 1; Seed <= 60; ++Seed)
+	{
+		SimTest::WatchTheDoor(Setup(), Seed, 21, Seen);
+	}
+	SimTest::PrintDoorSeen("version 1", Seen);
+	EXPECT_TRUE(Seen.Wrong == 0, std::to_string(Seen.Wrong) + " looks were wrong. The first: " + Seen.FirstWrong);
+	EXPECT_TRUE(Seen.Knocks > 1000 && Seen.Looks > 10 * Seen.Knocks / 2, "there was a lot to look at");
+	EXPECT_TRUE(Seen.Opened > 1000 && Seen.Haggling > 1000 && Seen.Together > 100 && Seen.FirstVisits > 100, "doors opened, haggles, two at once and first visits");
+}
+
+SIM_TEST("a save from before the minute of the knock was kept says they came at their visit time, and an order that is nobody's stands nobody at the door")
+{
+	int Id = 0;
+	FEconomy Economy = WithCustomerAtDoor(Customer("Kai"), Dollars(10), 1, Id); // KnockMinute is 0, as such a save loads
+	Economy.Orders[0].VisitMinute = At(1, 18);
+	Economy.Minute = At(1, 18, 25);
+	FEvents There = VisitorsAtDoor(Economy, Setup());
+	EXPECT_TRUE(Economy.Orders[0].KnockMinute == 0 && There.size() == 1 && There[0].Minute == At(1, 18), "a knock always comes at the visit time, so that is when it was");
+	EXPECT_TRUE(There.size() == 1 && There[0].Type == EEventType::VisitorArrived && There[0].OrderId == Id && There[0].Line == ELine::DoorHello && There[0].bFirstVisit,
+		"and the rest of the knock is there: " + SimTest::EventTexts(There));
+
+	for (const int Nobody : { -1, static_cast<int>(Setup().Customers.size()), std::numeric_limits<int>::max() })
+	{
+		Economy.Orders[0].Customer = Nobody;
+		EXPECT_TRUE(VisitorsAtDoor(Economy, Setup()).empty(), "customer " + std::to_string(Nobody) + " isn't anybody");
+	}
+	Economy.Orders[0].Customer = Customer("Kai");
+	Economy.Customers.clear();
+	EXPECT_TRUE(VisitorsAtDoor(Economy, Setup()).empty(), "an economy that never started has nobody at the door");
+	EXPECT_TRUE(VisitorsAtDoor(FEconomy(), FSetup()).empty(), "nor has an empty one");
+}
+
 SIM_TEST("a regular you turn down texts again the next day")
 {
 	FEconomy Economy = Fresh(11);
@@ -762,6 +950,52 @@ SIM_TEST("at or below a regular's usual price they pay; a little above, they hag
 	EXPECT_TRUE(Silly.Cash == Before, "no sale at a silly price");
 	EXPECT_TRUE(!Events.empty() && Events.back().Line == ELine::TooExpensive, "walking off uses the TooExpensive lines");
 	EXPECT_TRUE(FindOrder(Silly, Order) == nullptr, "the order is over");
+}
+
+SIM_TEST("while one customer is thinking about an offer, no bag can be offered to another, so one bag is never paid for twice")
+{
+	const int Kai = Customer("Kai");
+	const FCents High = (CustomerRow("Kai").PaysPerGram + CustomerRow("Kai").HaggleLimitPerGram) / 2;
+	int First = 0;
+	FEvents Events;
+	FEconomy Economy = WithCustomerAtDoor(Kai, High, 1, First);
+	FOrder Second = Economy.Orders.front();
+	Second.Id = Economy.NextOrderId++;
+	Second.Customer = Customer("Nadia");
+	Second.Package = Setup().Customers[static_cast<size_t>(Second.Customer)].UsualOrder;
+	Economy.Orders.push_back(Second);
+	const float Grams = std::max(UsualGrams(Kai), UsualGrams(Second.Customer));
+	EXPECT_TRUE(OfferBag(Economy, Setup(), First, Bag(UsualGrams(Kai)), Events) == EOfferResult::Haggling, "the first one haggles");
+
+	Events.clear();
+	const FCents Cash = Economy.Cash;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Second.Id, Bag(Grams), Events) == EOfferResult::AnswerFirst, "answer the first one first");
+	const FOrder* Waiting = FindOrder(Economy, Second.Id);
+	EXPECT_TRUE(Waiting != nullptr && Waiting->Status == EOrderStatus::AtDoor && !Waiting->bDoorAnswered && Events.empty() && Economy.Cash == Cash, "and nothing changes, not even the door");
+
+	EXPECT_TRUE(AnswerHaggle(Economy, Setup(), First, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::Sold, "the first is answered");
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Second.Id, Bag(Grams), Events) != EOfferResult::AnswerFirst, "then the next one can be served");
+}
+
+SIM_TEST("the price is set by the knock: a new price doesn't reach the customer already at the door")
+{
+	const int Index = Customer("Lenny");
+	const FCustomer& Row = CustomerRow("Lenny");
+	const float Grams = UsualGrams(Index);
+	int OrderId = 0;
+	FEconomy Economy = WithCustomerAtDoor(Index, Row.PaysPerGram, 1, OrderId);
+	Economy.Orders.back().Status = EOrderStatus::Accepted; // on their way, not knocking yet
+	Economy.Orders.back().LeaveMinute = 0;
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), Economy.Minute + 1, Events);
+	const FOrder* Knocking = FindOrder(Economy, OrderId);
+	EXPECT_TRUE(Knocking != nullptr && Knocking->Status == EOrderStatus::AtDoor, "they knock");
+	EXPECT_TRUE(Knocking != nullptr && Knocking->AskPrice == BagPrice(Row.PaysPerGram, Grams), "the asking price is fixed as they knock");
+
+	SetPricePerGram(Economy, Setup(), Setup().Rules.PlayerMaxPricePerGram);
+	const FCents Cash = Economy.Cash;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), OrderId, Bag(Grams), Events) == EOfferResult::Sold, "they pay what they were told");
+	EXPECT_TRUE(Economy.Cash - Cash == BagPrice(Row.PaysPerGram, Grams), "and no more");
 }
 
 SIM_TEST("meeting in the middle always sells, at the half-way price in whole dollars")
@@ -979,6 +1213,32 @@ SIM_TEST("three sales fill the jar in steps, and the day's summary counts them")
 	EXPECT_NEAR(Economy.Yesterday.GramsSold, Grams, 0.001f, "grams sold");
 	EXPECT_TRUE(Economy.Yesterday.CashAtEnd == Economy.Cash, "cash at the end of the day");
 	EXPECT_TRUE(Economy.Today.Day == 2 && Economy.Today.MoneyIn == 0, "day 2 starts a fresh ledger");
+}
+
+SIM_TEST("the lightest bag anybody takes: a hair less and nobody who orders can be sold it")
+{
+	const float Lightest = LightestBagTaken(Setup());
+	float SmallestOrder = 1e9f;
+	int WhoTakes = 0;
+	for (int Index = 0; Index < static_cast<int>(Setup().Customers.size()); ++Index)
+	{
+		SmallestOrder = std::min(SmallestOrder, UsualGrams(Index));
+		for (const float Grams : { Lightest, Lightest - 0.01f })
+		{
+			int Order = 0;
+			FEconomy Economy = WithCustomerAtDoor(Index, Setup().Rules.StartingPricePerGram, 1, Order);
+			FEvents Events;
+			const bool bTaken = OfferBag(Economy, Setup(), Order, Bag(Grams), Events) != EOfferResult::BagTooLight;
+			EXPECT_TRUE(!bTaken || Grams == Lightest, "nobody takes less than the lightest bag");
+			WhoTakes += bTaken ? 1 : 0;
+		}
+	}
+	EXPECT_GT(WhoTakes, 0, "somebody takes the lightest bag");
+	EXPECT_LT(Lightest, SmallestOrder, "a little short is still taken");
+	EXPECT_NEAR(SmallestOrderGrams(Setup()), SmallestOrder, 0.0001f, "the smallest bag anybody orders");
+	FSetup Nobody = Setup();
+	Nobody.Customers.clear();
+	EXPECT_NEAR(LightestBagTaken(Nobody) + SmallestOrderGrams(Nobody), 0.f, 0.0001f, "nobody orders, so there's no such bag");
 }
 
 SIM_TEST("a regular only texts when their budget covers their usual bag, and it refills on payday")
@@ -1510,4 +1770,263 @@ SIM_TEST("a bag handed over for a counter-offer is on the order until one event 
 		}
 	}
 	EXPECT_TRUE(bHeldPaid && bHeldWalked, "holding your price ends both ways, each with its one event");
+}
+
+SIM_TEST("a text sent ahead for a player who was away moves one order and adds none, and the knock keeps its hour")
+{
+	int Moved = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FEconomy Plain = Fresh(Seed);
+		FEconomy Ahead = Fresh(Seed);
+		FEvents PlainEvents;
+		FEvents AheadEvents;
+		for (int Day = 1; Day <= 7; ++Day)
+		{
+			AdvanceTo(Plain, Setup(), At(Day, Setup().Rules.WakeUpHour), PlainEvents);
+			AdvanceTo(Ahead, Setup(), At(Day, Setup().Rules.WakeUpHour), AheadEvents);
+			const size_t Before = OfType(AheadEvents, EEventType::OrderTexted).size();
+			const bool bSent = TextAhead(Ahead, Setup(), AheadEvents);
+			const auto Texts = OfType(AheadEvents, EEventType::OrderTexted);
+			EXPECT_TRUE(Texts.size() == Before + (bSent ? 1 : 0), "one text at most, and only when it says so");
+			if (bSent)
+			{
+				++Moved;
+				EXPECT_TRUE(Texts.back().Minute == Ahead.Minute, "it arrives now");
+				EXPECT_TRUE(!KeepsInTouch(Ahead, Setup(), Texts.back().Customer), "nobody says hello while their order is open");
+			}
+		}
+		AdvanceTo(Plain, Setup(), At(8, Setup().Rules.WakeUpHour), PlainEvents);
+		AdvanceTo(Ahead, Setup(), At(8, Setup().Rules.WakeUpHour), AheadEvents);
+		const auto First = OfType(PlainEvents, EEventType::OrderTexted);
+		const auto Second = OfType(AheadEvents, EEventType::OrderTexted);
+		EXPECT_TRUE(First.size() == Second.size(), "nobody who was away hears from more regulars");
+		std::vector<std::pair<FMinute, int>> FirstKnocks;
+		std::vector<std::pair<FMinute, int>> SecondKnocks;
+		for (const FEvent& Event : First)
+		{
+			FirstKnocks.emplace_back(Event.VisitMinute, Event.Customer);
+		}
+		for (const FEvent& Event : Second)
+		{
+			SecondKnocks.emplace_back(Event.VisitMinute, Event.Customer);
+		}
+		std::sort(FirstKnocks.begin(), FirstKnocks.end());
+		std::sort(SecondKnocks.begin(), SecondKnocks.end());
+		EXPECT_TRUE(FirstKnocks == SecondKnocks, "the same knocks at the same hours, seed " + std::to_string(Seed));
+	}
+	EXPECT_GT(static_cast<double>(Moved), 60.0, "texts sent ahead over 40 weeks");
+}
+
+// ---- The grower's cut: what a regular pays moves with the harvest's score (docs/proposals/perfect-weed-simulator.md)
+
+namespace
+{
+	const SimTest::FEconomyData& CutData()
+	{
+		static const SimTest::FEconomyData Loaded = SimTest::LoadEconomyData(RepoRoot() + "/Data", "GrowersCut");
+		return Loaded;
+	}
+
+	const FSetup& Cut()
+	{
+		return CutData().Setup;
+	}
+
+	// A bag of a regular's usual size whose bud scores this much.
+	FBag Scored(int CustomerIndex, float Score)
+	{
+		FBag Out = Bag(UsualGrams(CustomerIndex));
+		Out.Score = Score;
+		return Out;
+	}
+
+	float ScoreAt(PlantSim::EGrade Grade)
+	{
+		return Cut().GradeAtScore[static_cast<int>(Grade)];
+	}
+}
+
+SIM_TEST("a preset plays the rows of its version and of the slices it lists, and no others")
+{
+	EXPECT_TRUE(PresetRows::Lists("GrowersCut", "GrowersCut") && PresetRows::Lists("Other + GrowersCut", "GrowersCut")
+		&& PresetRows::Lists("Other+GrowersCut ", "Other"), "a list is names with + between them");
+	EXPECT_TRUE(!PresetRows::Lists("", "") && !PresetRows::Lists("GrowersCut", "") && !PresetRows::Lists("GrowersCut", "Grower")
+		&& !PresetRows::Lists("", "GrowersCut"), "an empty name or part of a name is in no list");
+	EXPECT_TRUE(PresetRows::InPlay(1, "", 1, ""), "a version one row");
+	EXPECT_TRUE(!PresetRows::InPlay(4, "", 1, "GrowersCut") && !PresetRows::InPlay(4, "GrowersCut", 1, ""), "a later row with no listed slice");
+	EXPECT_TRUE(PresetRows::InPlay(4, "GrowersCut", 1, "GrowersCut"), "a later row whose slice is listed");
+}
+
+SIM_TEST("the grower's cut brings every grade price and the price that follows the score; version one has neither")
+{
+	for (const std::string& Problem : CutData().Problems)
+	{
+		EXPECT_TRUE(false, Problem);
+	}
+	EXPECT_TRUE(ValidateSetup(Cut()).empty(), "the grower's cut's selling numbers make sense");
+	EXPECT_TRUE(Cut().Rules.bPriceFollowsScore && !Setup().Rules.bPriceFollowsScore, "only the cut's preset switches it on");
+	float Last = -1.f;
+	for (int Grade = 0; Grade < GradeCount; ++Grade)
+	{
+		EXPECT_TRUE(Cut().GradeAtScore[Grade] > Last, "each better grade is paid at a higher score");
+		Last = Cut().GradeAtScore[Grade];
+		EXPECT_TRUE(Setup().GradeMultiplier[Grade] == 1.f, "version one still prices every grade alike");
+	}
+}
+
+SIM_TEST("what a bag is worth moves point by point with its score, level past the ends, and goes by grade elsewhere")
+{
+	const int Lenny = Customer("Lenny");
+	const float Good = ScoreAt(PlantSim::EGrade::Good);
+	const float Loud = ScoreAt(PlantSim::EGrade::Loud);
+	EXPECT_NEAR(QualityPriceScale(Cut(), Scored(Lenny, Good)), 1.0, 1e-6, "the usual bud is worth the usual price");
+	EXPECT_NEAR(QualityPriceScale(Cut(), Scored(Lenny, Loud)), Cut().GradeMultiplier[static_cast<int>(PlantSim::EGrade::Loud)], 1e-6,
+		"a grade's own point pays its own multiplier");
+	EXPECT_NEAR(QualityPriceScale(Cut(), Scored(Lenny, 0.5f * (Good + Loud))),
+		0.5f * (1.f + Cut().GradeMultiplier[static_cast<int>(PlantSim::EGrade::Loud)]), 1e-6, "half way between two points, half way between their prices");
+	float Before = 0.f;
+	for (int Score = 0; Score <= 100; ++Score)
+	{
+		const float Scale = QualityPriceScale(Cut(), Scored(Lenny, static_cast<float>(Score)));
+		EXPECT_TRUE(Scale >= Before, "a better bud is never worth less");
+		if (static_cast<float>(Score) > ScoreAt(PlantSim::EGrade::Shake) && static_cast<float>(Score) <= ScoreAt(PlantSim::EGrade::Exotic))
+		{
+			EXPECT_TRUE(Scale > Before, "every point counts between the first and last");
+		}
+		Before = Scale;
+	}
+	EXPECT_NEAR(QualityPriceScale(Cut(), Scored(Lenny, 0.f)), Cut().GradeMultiplier[0], 1e-6, "level under the first point");
+	EXPECT_NEAR(QualityPriceScale(Cut(), Scored(Lenny, 100.f)), Cut().GradeMultiplier[GradeCount - 1], 1e-6, "level over the last");
+	EXPECT_NEAR(QualityPriceScale(Setup(), Scored(Lenny, Loud)), 1.0, 1e-6, "version one pays by grade whatever the score");
+	EXPECT_NEAR(QualityPriceScale(Cut(), Bag(1.f)), 1.0, 1e-6, "a bag with no score goes by its grade");
+}
+
+SIM_TEST("at the same asking price, a better bud sells where a worse one is haggled over")
+{
+	const int Lenny = Customer("Lenny");
+	const FCents Ask = Dollars(10.0);
+	FEvents Events;
+	int Order = 0;
+	FEconomy Good = WithCustomerAtDoor(Lenny, Ask, 1, Order);
+	EXPECT_TRUE(OfferBag(Good, Cut(), Order, Scored(Lenny, ScoreAt(PlantSim::EGrade::Loud)), Events) == EOfferResult::Sold,
+		"a well grown bud sells at once at a price over their usual");
+	FEconomy Plain = WithCustomerAtDoor(Lenny, Ask, 1, Order);
+	EXPECT_TRUE(OfferBag(Plain, Cut(), Order, Scored(Lenny, ScoreAt(PlantSim::EGrade::Good)), Events) == EOfferResult::Haggling,
+		"the usual bud at the same price is haggled over, as in version one");
+	EXPECT_TRUE(!IsFinalOffer(Plain, Cut(), Order), "that haggle can still go either way");
+}
+
+SIM_TEST("a regular who finds the bud worse than its price names theirs once: take it, or lose the sale")
+{
+	const int Lenny = Customer("Lenny");
+	const FCents Ask = Dollars(10.0); // fine for the usual bud: under their limit
+	const FBag Weak = Scored(Lenny, ScoreAt(PlantSim::EGrade::Mids));
+	const FCents Worth = BagPrice(static_cast<FCents>(std::llround(static_cast<double>(CustomerRow("Lenny").PaysPerGram)
+		* static_cast<double>(QualityPriceScale(Cut(), Weak)))), UsualGrams(Lenny));
+	for (const EHaggleAnswer Answer : { EHaggleAnswer::MeetInMiddle, EHaggleAnswer::Hold })
+	{
+		for (std::uint64_t Seed = 1; Seed <= 50; ++Seed)
+		{
+			FEvents Events;
+			int Order = 0;
+			FEconomy Economy = WithCustomerAtDoor(Lenny, Ask, Seed, Order);
+			const FCents Cash = Economy.Cash;
+			EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Weak, Events) == EOfferResult::Haggling, "they name their price instead of leaving");
+			const FOrder* Open = FindOrder(Economy, Order);
+			EXPECT_TRUE(Open != nullptr && Open->OfferPrice == Worth && Open->MiddlePrice == Worth, "their price is what this bud is worth to them");
+			EXPECT_TRUE(IsFinalOffer(Economy, Cut(), Order), "and it is the only one");
+			const EOfferResult Result = AnswerHaggle(Economy, Cut(), Order, Answer, Events);
+			if (Answer == EHaggleAnswer::MeetInMiddle)
+			{
+				EXPECT_TRUE(Result == EOfferResult::Sold && Economy.Cash == Cash + Worth, "taking their price sells at it");
+			}
+			else
+			{
+				EXPECT_TRUE(Result == EOfferResult::WalkedAway && Economy.Cash == Cash, "holding out loses the sale every time");
+			}
+		}
+	}
+	FEvents Events;
+	int Order = 0;
+	FEconomy Greedy = WithCustomerAtDoor(Lenny, Dollars(20.0), 1, Order);
+	EXPECT_TRUE(OfferBag(Greedy, Cut(), Order, Weak, Events) == EOfferResult::WalkedAway, "a price too high even for the usual bud sends them off");
+	FEconomy Old = WithCustomerAtDoor(Lenny, Dollars(20.0), 1, Order);
+	EXPECT_TRUE(OfferBag(Old, Setup(), Order, Weak, Events) == EOfferResult::WalkedAway, "version one is as it was");
+}
+
+// ---- The grower's cut: a moldy bag at the door, and the Plumber's branch (same design page)
+
+SIM_TEST("in the grower's cut a moldy bag is refused at the door and stays yours; version one takes it as before")
+{
+	const int Lenny = Customer("Lenny");
+	const FCents Price = CustomerRow("Lenny").PaysPerGram; // a price they pay without a word
+	// The page's half turns the line on: it has to have words for a refusal first.
+	FSetup Strict = Cut();
+	Strict.Rules.RefuseBelowSafety = 70.f;
+	const float Line = Strict.Rules.RefuseBelowSafety;
+	EXPECT_TRUE(Setup().Rules.RefuseBelowSafety == 0.f, "version one has no line");
+	FBag Moldy = Bag(UsualGrams(Lenny));
+	Moldy.Safety = Line - 1.f;
+
+	FEvents Events;
+	int Order = 0;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, Price, 1, Order);
+	const FCents Cash = Economy.Cash;
+	EXPECT_TRUE(OfferBag(Economy, Strict, Order, Moldy, Events) == EOfferResult::BagMoldy, "a moldy bag is refused");
+	const FOrder* Open = FindOrder(Economy, Order);
+	EXPECT_TRUE(Events.empty() && Economy.Cash == Cash && Economy.Today.BagsSold == 0 && Open != nullptr
+		&& Open->Status == EOrderStatus::AtDoor && Open->Bag.Grams == 0.f, "nothing changes: they're still at the door");
+	Moldy.Safety = std::nanf("");
+	EXPECT_TRUE(OfferBag(Economy, Strict, Order, Moldy, Events) == EOfferResult::BagMoldy, "a safety that isn't a number is refused too");
+	Moldy.Safety = Line;
+	EXPECT_TRUE(OfferBag(Economy, Strict, Order, Moldy, Events) == EOfferResult::Sold, "a bag right on the line sells");
+
+	FBag Crumb = Bag(0.1f);
+	Crumb.Safety = 0.f;
+	Economy = WithCustomerAtDoor(Lenny, Price, 1, Order);
+	EXPECT_TRUE(OfferBag(Economy, Strict, Order, Crumb, Events) == EOfferResult::BagTooLight, "the weight is looked at first");
+	Moldy.Safety = 0.f;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Order, Moldy, Events) == EOfferResult::Sold, "version one is as it was");
+}
+
+SIM_TEST("the grower's cut comes with a branch from the Plumber, about an eighth once dry; version one with none")
+{
+	const FRules& Rules = Cut().Rules;
+	const int Eighth = CutData().PackageIndex("Eighth");
+	EXPECT_TRUE(Eighth >= 0, "the cut sells eighths");
+	EXPECT_NEAR(Rules.BranchGrams, Eighth >= 0 ? Cut().PackageSizes[static_cast<size_t>(Eighth)].Grams : 0.f, 0.5, "about an eighth once dry");
+
+	const PlantSim::FStrain& Strain = PlantData().Strain("ShortNotice");
+	PlantSim::FRules Plants = PlantData().RulesRow("GrowersCut");
+	Plants.WetMoisture = 0.75f; // the page's half turns cutting wet on
+	PlantSim::FBatch Branch;
+	EXPECT_TRUE(PlantSim::GiftBranch(Strain, Plants, Rules.BranchGrams, Rules.BranchQuality, Branch), "a page can hang it");
+	EXPECT_NEAR(Branch.DryGrams / (1.f - Plants.DryMoisture), Rules.BranchGrams, 1e-4, "it dries to the preset's weight");
+	EXPECT_GT(PlantSim::WeightGrams(Branch), Rules.BranchGrams, "it comes fresh cut, so it weighs more today");
+	EXPECT_TRUE(!PlantSim::GiftBranch(Strain, Plants, Setup().Rules.BranchGrams, Setup().Rules.BranchQuality, Branch), "version one gives no branch");
+
+	FSetup Odd = Cut();
+	Odd.Rules.BranchQuality = 0.f;
+	Odd.Rules.RefuseBelowSafety = 170.f;
+	EXPECT_TRUE(ValidateSetup(Odd).size() == 2, "the setup check names a branch with no quality and a line above any score");
+}
+
+SIM_TEST("a final offer is still final after quitting and starting again")
+{
+	const int Lenny = Customer("Lenny");
+	FEvents Events;
+	int Order = 0;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, Dollars(10.0), 1, Order);
+	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Scored(Lenny, ScoreAt(PlantSim::EGrade::Mids)), Events) == EOfferResult::Haggling, "a weak bud gets their one price");
+
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, Cut());
+	FSetup Retuned = Cut(); // a later build, where this customer would now go far higher
+	Retuned.Customers[static_cast<size_t>(Lenny)].HaggleLimitPerGram = Dollars(30.0);
+	FEconomy Loaded = Fresh(999);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, Retuned, Loaded, Notes, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(IsFinalOffer(Loaded, Retuned, Order), "the price named is still their only one");
+	EXPECT_TRUE(AnswerHaggle(Loaded, Retuned, Order, EHaggleAnswer::Hold, Events) == EOfferResult::WalkedAway, "and holding out still loses the sale");
 }

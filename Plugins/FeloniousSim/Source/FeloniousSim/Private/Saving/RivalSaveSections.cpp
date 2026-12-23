@@ -71,12 +71,17 @@ namespace SaveSim
 		template <typename TFields, typename TRivals>
 		void RivalFields(TFields& Fields, TRivals& Rivals, const FRivalNames& Names)
 		{
-			auto& [Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays, bFolded,
+			auto& [Minute, RandomState, PlayerRandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays, bFolded,
 				TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, bOffered] = Rivals;
 			constexpr int LastDay = static_cast<int>(Limits::HighestDay);
 			Fields.Must(1);
 			Fields.Minute(1, Minute);
 			Fields.Bits(2, RandomState);
+			if constexpr (TFields::bReading)
+			{
+				PlayerRandomState = FirstPlayerDice(RandomState); // a save from before there were two rows
+			}
+			Fields.Bits(29, PlayerRandomState);
 			Fields.Whole(3, DecidedDay, 0, LastDay);
 			Fields.List(4, Blocks, [&Names](auto& Inner, auto& Block) { BlockFields(Inner, Block, Names); });
 			Fields.List(5, Ties, [&Names](auto& Inner, auto& Tie) { TieFields(Inner, Tie, Names); });

@@ -51,7 +51,7 @@ MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow 
 # The tests themselves are built without optimizing (-O0). Optimized, they take ten times as
 # long to build as the models do, which was most of the time this took.
 TEST_FLAGS=(-std=c++20 -O0 -ffp-contract=off -Wall -Wextra -Werror)
-INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
+INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests" -I "$BUILD_DIR")
 CORES="$(nproc)"
 
 # build <folder> <flags>: builds every file it is given a name for, one for each processor core at a time.
@@ -72,19 +72,10 @@ for Model in "${MODELS[@]}"; do
 done
 printf '%s\n' "${MODELS[@]}" | build "$SIM/Source/FeloniousSim/Private" "${MODEL_FLAGS[@]}"
 # The column checks are shared with Unreal too, so they get the strict build as well.
-printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/StrainGeneticsColumns.h"' '#include "Growing/GrowRoomColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
-  '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Custody/CustodyModel.h"' '#include "Road/RoadModel.h"' '#include "Rivals/RivalModel.h"' '#include "Property/PropertyModel.h"' '#include "Fronts/FrontModel.h"' '#include "Deputy/DeputyModel.h"' '#include "Progression/SkillModelColumns.h"' '#include "Gear/GearModelColumns.h"' \
-  '#include "Storage/StashModelColumns.h"' '#include "Nerve/NerveModelColumns.h"' '#include "Economy/CashBricksColumns.h"' '#include "Economy/PreRollsColumns.h"' \
-  'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
-  '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
-  '  PlantSim::ValidateGeneticsRules(PlantSim::FGeneticsRules{}, Count);' \
-  '  PlantSim::ValidateRoomRules(PlantSim::FRoomRules{}, Count); PlantSim::ValidateProblem(PlantSim::FProblemRule{}, Count); PlantSim::ValidateRemedy(PlantSim::FRemedy{}, Count);' \
-  '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
-  '  SkillSim::ValidateRules(SkillSim::FRules{}, Count); GearSim::ValidateWear(GearSim::FWear{}, Count); StashSim::ValidateData(StashSim::FData{}, Count); NerveSim::ValidateData(NerveSim::FData{}, Count); CashSim::ValidateData(CashSim::FData{}, Count); PreRollSim::ValidateData(PreRollSim::FData{}, Count);' \
-  '  HeatSim::ValidateData(HeatSim::FData{}, Count); CaseSim::ValidateData(CaseSim::FData{}, Count); CrewSim::ValidateData(CrewSim::FData{}, Count);' \
-  '  CustodySim::ValidateData(CustodySim::FData{}, Count); RoadSim::ValidateData(RoadSim::FData{}, Count); RivalSim::ValidateData(RivalSim::FData{}, Count); PropertySim::ValidateData(PropertySim::FData{}, Count); FrontSim::ValidateData(FrontSim::FData{}, Count); DeputySim::ValidateData(DeputySim::FData{}, Count); return N > 0 ? 0 : 1; }' \
-  > "$BUILD_DIR/ColumnsCheck.cpp"
+sim_columns_check "$REPO_ROOT" > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
+# The save systems with files of their own, which the save tests include.
+sim_save_list "$REPO_ROOT" "$BUILD_DIR/SaveSystemList.h"
 # They link in this order, which is the order they are shown in: every test file by the
 # alphabet, then the long playthroughs that Tools/sim-files.sh names.
 FOUND="$(sim_test_files "$REPO_ROOT")"

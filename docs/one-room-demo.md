@@ -18,7 +18,7 @@ The demo's room, `L_Studio`, is also the [debug room](guides/debug-room.md): the
 
 ## Version one: First harvest, first sale
 
-Week 1 starts when the learning months end: the Unreal project is committed, a character walks a gray-box space and a second player can connect.
+Week 1 starts when the learning months end: the Unreal project is committed, a character walks a gray-box space and a second player can connect. None of that is next yet: [decided on 23 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further before the engine is touched.
 
 | Weeks | Feature | Ideas |
 | --- | --- | --- |
@@ -77,10 +77,10 @@ Week 1 starts when the learning months end: the Unreal project is committed, a c
 **9. The scale and the bags** (#68, #195). Put buds on the scale, add or take a pinch to hit the order's weight, and seal the bag. A light or heavy bag is remembered. A stash jar in the closet holds a quarter's worth of Plumber's Choice from day 1 (`FrontedProductGrams` in `DT_GameRules`, free in version one), so the first bag can be weighed and sold while the plant grows ([why](proposals/opening-days.md)). It is never called just "the jar", which is the cash jar's name.
 - Done when: you make one exact bag, one light and one heavy, and the readout shows each true weight. The server decides the weight, not the screen.
 
-**10. Name your product** (#229). The first time you bag a harvest, you type a name. It goes on every bag label and into order texts.
-- Done when: the name shows on the label and in the next order text. A name on the block list, such as a real brand, is refused. From week 21 it survives a restart.
+**10. Name your product** (#229). *Changed on 23 December 2026: [you name a strain when you breed it yourself](to-review/open-choices.md#naming-your-product), not at the first harvest.* Until then the strain's own name goes on every bag label and into order texts. The first cross you grow asks for a name, and that name takes its place.
+- Done when: a bag from a bought seed shows the strain's name on the label and in the next order text, with nothing to type, and a bag from your own cross shows the name you typed. A name on the block list, such as a real brand, is refused. From week 21 it survives a restart. Breeding itself comes to the demo after week two.
 
-**11. The phone buzzes with orders** (#22 and #157, in their smallest form). A phone on the table buzzes. Pick it up to read a regular's text, with the amount, your product's name and a time, then accept or decline.
+**11. The phone buzzes with orders** (#22 and #157, in their smallest form). A phone on the table buzzes. Pick it up to read a regular's text, with the amount, the product's name and a time, then accept or decline.
 - Done when: an order arrives at its set time, the phone buzzes, and accept and decline both work. Order texts come from a data table, so new lines need no code.
 
 **12. Three regulars at the door** (#256, and #8 in its smallest form). After you accept, the regular knocks that evening. Open the door to the chain, hand over the bag and take the cash. Each regular is one data row: name, usual amount, what they pay and how much a light bag bothers them.

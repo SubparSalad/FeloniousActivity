@@ -37,6 +37,7 @@ import datetime
 import difflib
 import math
 import re
+import struct
 import subprocess
 import sys
 import unicodedata
@@ -63,6 +64,8 @@ WHOLE = re.compile(r"^-?\d+$", re.ASCII)
 #   MAY_BE_BLANK            text that can be left empty
 #   ("maybe", kind)         an empty cell, or that kind
 MAY_BE_BLANK = ("text", "may be blank")
+# The slice a row belongs to (Core/PresetRows.h). Blank on almost every row; check_slices has the rules.
+SLICE = MAY_BE_BLANK
 
 
 def row_of(*tables, none=True, any_time=False, also=()):
@@ -118,7 +121,7 @@ CASE_EVIDENCE = [
     "CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
     "PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
     "FrontAudit", "NetWorthGap", "KnownAssociates", "CrewArrest", "CrewStatement", "CrewTip",
-    "NotebookSeized",
+    "NotebookSeized", "NetWorthAnalysis",
 ]
 CASE_LINES = ["None", "ReasonableSuspicion", "ProbableCause", "BeyondReasonableDoubt"]
 CASE_WARRANTS = ["Search", "Arrest"]
@@ -200,7 +203,9 @@ ROAD_EFFECTS = ["None", "NamesReason", "Consents", "Refuses"]
 MAX_STOP_ANSWERS = 32
 MAX_VEHICLE_ROWS = 16
 # Presets of the one-room demo. Money washing, the case file, the crew, the road and the rival crew stay switched off in them.
-DEMO_PRESETS = ["VersionOne", "FullDemo"]
+DEMO_PRESETS = ["VersionOne", "GrowersCut", "FullDemo", "Phone"]
+# The Phone preset is GrowersCut, the browser game's new runs, at a phone's pace: these columns may differ, and no others.
+PHONE_PACE = ["RealMinutesPerGameDay", "DoorWaitMinutes", "FirstVisitHoursAfterText", "Notes"]
 
 # Progression (Data/Progression, docs/progression.md).
 # Release: when the full game first uses a row, in roadmap order. Version is the demo
@@ -334,8 +339,15 @@ DAY_OF_WEEK_ON_BAIL = ("int", 0, 31)
 ANY_PRIORS = 99   # MaxPriors that lets everyone in
 
 TABLES = {
+    "Core/DT_RunCard.csv": {
+        "GoodBudScore": ("num", 1, 100),
+        "EarnedUSD": PRICE,
+        "Notes": MAY_BE_BLANK,
+    },
     "Core/DT_GameRules.csv": {
         "DemoVersion": VERSION,
+        "Slices": MAY_BE_BLANK,
+        "bPriceFollowsScore": ("bool",),
         "PlantRules": row_of("DT_PlantRules", none=False),
         "CraftRules": row_of("DT_CraftRules", none=False),
         "SkillRules": row_of("DT_SkillRules", none=False),
@@ -347,6 +359,7 @@ TABLES = {
         "FrontVisitRules": row_of("DT_FrontVisitRules"),
         "RivalRules": row_of("DT_TurfRules"),
         "DeputyRules": row_of("DT_DeputyRules"),
+        "InvestigatorRules": row_of("DT_InvestigatorRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -356,6 +369,11 @@ TABLES = {
         "StartingCashUSD": MONEY,
         "StarterStrain": row_of("DT_Seeds"),
         "StarterSeedCount": ("int", 0, 20),
+        "SecondStrain": row_of("DT_Seeds"),
+        "SecondSeedCount": ("int", 0, 20),
+        "SecondSeedsDay": ("int", 0, 365),
+        "SecondSeedsHour": HOUR,
+        "SecondSeedsGear": row_of("DT_Equipment"),
         "PlayerMinPricePerGramUSD": PRICE,
         "PlayerMaxPricePerGramUSD": MONEY,
         "StartingPricePerGramUSD": MONEY,
@@ -363,6 +381,7 @@ TABLES = {
         "FirstTextBeforeHour": ("int", 0, 23),
         "VisitFirstHour": ("int", 0, 23),
         "DoorWaitMinutes": ("int", 1, 1440),
+        "FirstVisitHoursAfterText": ("int", 0, 12),
         "EvictionDaysLate": ("int", 0, 30),
         "FrontedProductGrams": ("num", 0, 1000),
         "FrontedDebtUSD": MONEY,
@@ -383,6 +402,9 @@ TABLES = {
         "PhoneRebuzzGameMinutes": ("int", 1, 1440),
         "PhoneRebuzzTimes": ("int", 0, 20),
         "BagTextDelayGameMinutes": ("int", 0, 1440),
+        "RefuseBelowSafety": ("num", 0, 100),
+        "BranchGrams": ("num", 0, 1000),
+        "BranchQuality": ("num", 0, 1),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {
@@ -424,16 +446,22 @@ TABLES = {
     },
     "Economy/DT_GradePrices.csv": {
         "Version": VERSION,
+        "Slice": SLICE,
+        "AtScore": ("num", 0, 100),
         "PriceMultiplier": ("num", 0, 10),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Seeds.csv": {
         "Version": VERSION,
+        "Slice": SLICE,
         "DisplayName": ("text",),
         "PriceUSD": MONEY,
         "SoldBy": ("enum", ["None", "Online", "Plumber"]),
         "FemaleChancePercent": PERCENT,
         "ScentFamily": ("enum", SCENTS[1:]),
+        "HiddenScent": ("enum", SCENTS),
+        "Lineage": ("text",),
+        "PeopleReport": ("text",),
         "ShopBlurb": ("text",),
         "Notes": MAY_BE_BLANK,
     },
@@ -507,6 +535,7 @@ TABLES = {
     },
     "Growing/DT_Equipment.csv": {
         "Version": VERSION,
+        "Slice": SLICE,
         "DisplayName": ("text",),
         "Brand": MAY_BE_BLANK,
         "Category": ("enum", ["Space", "Light", "Airflow", "Container", "GrowMedium", "Watering",
@@ -1794,6 +1823,22 @@ TABLES.update({
 # check_products() below; Tools/products.py plays the numbers.
 DEPUTY_SPOT = row_of("DT_DeputySpots", none=False)
 TABLES.update({     # the one-hour deputy test
+    "Law/DT_InvestigatorRules.csv": {
+        "Release": RELEASE,
+        "AssignAtMoneyStrength": ("num", 0.1, 1000),
+        "DrugThinBelow": ("num", 0, 1000),
+        "RecordsDays": ("int", 1, 60),
+        "AnswerDays": ("int", 1, 60),
+        "LookbackWeeks": ("int", 1, 26),
+        "MinUnexplainedUSD": ("num", 0.01, 1000000000),
+        "AccountantFeeUSD": ("num", 0, 1000000000),
+        "AccountantExplainsPercent": ("num", 0, 100),
+        "SettleTaxPercent": ("num", 0, 100),
+        "SettlePenaltyPercent": ("num", 0, 100),
+        "FindingUnitUSD": ("num", 0.01, 1000000000),
+        "CooldownDays": ("int", 0, 365),
+        "Notes": MAY_BE_BLANK,
+    },
     "Deputy/DT_DeputyRules.csv": {
         "CaseRules": row_of("DT_CaseRules", none=False),
         "CustodyRules": row_of("DT_CustodyRules", none=False),
@@ -2443,6 +2488,7 @@ TABLES.update({
         "FeedComfortMax": ("num", 0.001, 5),
         "FeedBurnMax": ("num", 0.001, 10),
         "FeedUseMultiplier": ("num", 0, 10),
+        "FeedPerCapful": ("num", 0, 10),
         "VegLightHours": ("num", 1, 24),
         "FlowerLightHours": ("num", 1, 24),
         "FlowerTriggerLightHours": HOURS,
@@ -2452,6 +2498,8 @@ TABLES.update({
         "UnstableStrainNightShare": SHARE,
         "GoodNightFade": ("num", 0, 5),
         "MaleFlowersOpenGameDays": ("num", 0, 30),
+        "FullNightTroubleBudGrowth": SHARE,
+        "RoomLightLevel": ("num", 0, 0.01),
         "StressThreshold": ("num", 0.01, 1),
         "DamageThreshold": SHARE,
         "StressGainPerGameDay": RATE,
@@ -2461,6 +2509,11 @@ TABLES.update({
         "PotencyScorePerPercent": ("num", 0, 20),
         "EarlyHarvestPotency": SHARE,
         "OverripePotencyLossPerDay": SHARE,
+        "AmberPotencyLoss": SHARE,
+        "RipeBudGrowthLoss": SHARE,
+        "RipeningSpreadGameHours": ("num", 0, 48),
+        "HairsTurnRipeness": ("num", 0, 2),
+        "HairsBrownRipeness": ("num", 0, 2),
         "PotencyStressPenalty": SHARE,
         "PotencyLowLightPenalty": SHARE,
         "AromaCareWeight": SHARE,
@@ -2486,6 +2539,18 @@ TABLES.update({
         "CureHalfDays": ("num", 0.1, 120),
         "DryJarAromaLossPerDay": SHARE,
         "MoldSafetyLossPerDay": PERCENT,
+        "RailDryingSpeed": ("num", 0.1, 10),
+        "UsualHarvestGrams": ("num", 0, 10000),
+        "FatBudDrying": ("num", 0, 0.9),
+        "TouchingMoldPerDay": ("num", 0, 10),
+        "SnapDays": ("num", 0, 60),
+        "JarDryingPace": SHARE,
+        "DampJarMoldPace": SHARE,
+        "SweatAtSnap": ("num", 0, 20),
+        "SweatRisePerDay": ("num", 0, 24),
+        "SweatAirPerDay": ("num", 0, 24),
+        "SweatAromaLossPerDay": SHARE,
+        "LidOffAromaLossPerDay": SHARE,
         "SmellAtRipe": ("num", 0, 10),
         "SmellVegFactor": SHARE,
         "WeightPotency": ("num", 0, 100),
@@ -2589,6 +2654,7 @@ TABLES.update({
         "Version": VERSION,
         "bStrainGenetics": ("bool",),
         "bPlayerBreeding": ("bool",),
+        "bTrueToType": ("bool",),
         "GerminationDaysSpread": SPREAD,
         "SeedlingDaysSpread": SPREAD,
         "VegDaysSpread": SPREAD,
@@ -2699,6 +2765,7 @@ TABLES.update({
         "Note": MAY_BE_BLANK,
     },
     BARKS: {
+        "Slice": SLICE,
         "Speaker": SPEAKER,
         "Situation": ("name",),
         "Channel": ("enum", STORY_CHANNELS),
@@ -3067,12 +3134,40 @@ NEEDED = {
 # tables points at them.
 LOOKED_UP = {
     "Law/DT_CaseRules.csv": {"Stage3": "the case file plays by it in stage 3", "Update2": "the case file plays by it once there is a crew"},
+    "Law/DT_InvestigatorRules.csv": {"Stage3": "the financial investigator plays by it in stage 3"},
     "Money/DT_MoneyRules.csv": {"Standard": "money washing plays by it"},
     "Progression/DT_SkillRules.csv": {"Arcade": "it's the preset with faster practice", "Hardcore": "it's the preset with rust"},
     "Progression/DT_SkillMilestones.csv": dict.fromkeys(MILESTONES_READ, "the skills look it up to know what you can do"),
     "Road/DT_RoadRules.csv": {"Update1": "the dog and the checkpoint arrive with it in Update 1"},
     "World/DT_PropertyRules.csv": {"Stage3": "renting the house plays by it in stage 3", "Update1": "the lock-up and the grow house arrive with it in Update 1"},
     "World/DT_TravelModes.csv": {"Walk": "you can always go on foot"},
+    "Core/DT_GameRules.csv": {"VersionOne": "the one-room demo plays by it"},
+    "Economy/DT_Bills.csv": {"Electricity": "the products page counts its price per unit"},
+    "Law/DT_CaseCharges.csv": {"SaleToUndercover": "it's the charge for a sale to an undercover officer"},
+    "Custody/DT_CustodyRules.csv": {"Update3": "the checks on getting caught play it"},
+    "Custody/DT_CustodyEvents.csv": {"HomeAgain": "it's the day you come home"},
+    "Custody/DT_Conditions.csv": {"ShowUp": "it holds the hour court opens", "BondCalls": "the calls on bail play by it",
+                                  "DeputyVisits": "the deputy's visits play by it", "Curfew": "appointments have to end before it",
+                                  **dict.fromkeys(["NoNewArrests", "StayAway", "Classes", "AnkleMonitor", "StayHome", "HoldAJob"],
+                                                  "it's a rule the custody code knows")},
+    "Custody/DT_DefenseWork.csv": dict.fromkeys(["RentPaid", "SteadyWork", "NoStrikes", "Strike", "CaughtLying", "SeenAgain"],
+                                                "it's something the custody code counts"),
+    "Fronts/DT_FrontChores.csv": dict.fromkeys(["CoinRun", "SayHello", "TakeOne"], "the checks on the laundromat play it"),
+    "Progression/DT_Pacing.csv": {"RealPace": "the checks on the laundromat play by it"},
+    "Progression/DT_Rungs.csv": dict.fromkeys(["Delivery", "Supplier", "Operator", "Boss"], "the products page and the rival checks use it"),
+    "Products/DT_LabBatches.csv": {"Double": "the products page compares against it"},
+    "Products/DT_LabSources.csv": dict.fromkeys(["BrickyardPit", "HarborDredge", "QuarryPond"], "the products page plays it"),
+    "Products/DT_ProductEvidence.csv": {"HospitalReport": "the products page plays it"},
+    "Products/DT_ProductListing.csv": {"OnTheCounter": "the products page plays it"},
+    "Rivals/DT_RivalEvidence.csv": dict.fromkeys(["RivalTalks", "SeenWithCrew"], "the checks on the rival crews play it"),
+    "Rivals/DT_RivalMoves.csv": {"CallItIn": "the checks on the rival crews play it"},
+    "Rivals/DT_RivalStanding.csv": {"SaidNoToTerms": "the checks on the rival crews play it"},
+    "Rivals/DT_TurfRules.csv": {"Update1": "the rival crews arrive with it in Update 1", "Update2": "the rival crews play by it in Update 2"},
+    "Custody/DT_Deals.csv": dict.fromkeys(["Today", "Midweek", "CourthouseSteps", "Cooperate"], "it's an offer the custody code makes"),
+    "Custody/DT_Lawyers.csv": {"PublicDefender": "it's the lawyer everybody gets", "Retained": "it's the lawyer you pay for"},
+    "Custody/DT_ReleaseRoutes.csv": dict.fromkeys(["PayInFull", "Bondsman", "Supervised"], "it's a way out that the checks play"),
+    "Products/DT_Products.csv": {"Flower": "every other product is measured against it"},
+    "Rivals/DT_RivalDeals.csv": {"KeepYourSide": "the rival crews and their story play by it", "PayTheTax": "the checks on the rival crews play it"},
     "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
     "Deputy/DT_DeputyJudge.csv": dict.fromkeys(
         ["Approved", "ApprovedThin", "ComeBackWithMore", "TooWeak", "NotCorroborated", "Stale", "Tainted", "NoPlaceNamed",
@@ -3096,7 +3191,7 @@ CLIMBS = {
         ("DamageThreshold <= StressThreshold", "A plant is stressed before it's hurt."),
         ("MinMoisture < DryMoisture <= WetMoisture", "Buds go from wet to dry to bone dry."),
         ("DryMoisture <= SellableMaxMoisture", "Buds that are dry enough for the jar are dry enough to sell."),
-        ("HarshDryDays < IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy."),
+        ("HarshDryDays <= IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy. Equal to IdealDryDays, anything quicker than the line costs."),
         ("JarDryActivity < JarMoldActivity", "A jar goes from too dry to right to moldy."),
         ("GradeMidsMin < GradeGoodMin < GradeLoudMin < GradeExoticMin", "Each grade needs a higher score than the one below it."),
     ],
@@ -3335,10 +3430,10 @@ def read_table(path, relative=None):
             table.unread = True
             wrong(start, "this line has no row name in its first cell. Put a name, or delete the line if nothing is on it.")
             continue
-        if not ROW_NAME.match(name) or name == "None":
+        if not ROW_NAME.match(name) or name.lower() == "none":
             fixed = re.sub(r"\W+", "_", re.sub(r"\s+", "", name), flags=re.ASCII).strip("_")
             wrong(start, f'the row name "{name}" has to be one word of letters, digits and _, starting with a letter.'
-                  + (f" Put {fixed}." if ROW_NAME.match(fixed) and fixed != "None" else ""), f"Row {name.strip()}")
+                  + (f" Put {fixed}." if ROW_NAME.match(fixed) and fixed.lower() != "none" else ""), f"Row {name.strip()}")
             table.unread = True
             continue
         if name.lower() in lower:
@@ -3635,7 +3730,10 @@ def number_problem(kind, value):
 
 
 def arrives_too_late(row, other):
-    """When a row this one points at only comes later, in the demo or in the full game: how to say so. Otherwise None."""
+    """When a row this one points at only comes later, in the demo or in the full game: how to say so. Otherwise None.
+    A preset can point at a later row whose slice it plays."""
+    if other.get("Slice") and other["Slice"] in slices_of(row):
+        return None
     mine, theirs = num(row, "DemoVersion" if "DemoVersion" in row else "Version"), num(other, "Version")
     if mine and theirs is not None and (theirs == 0 or theirs > mine):
         return ("never comes in the demo" if theirs == 0 else f"only arrives in demo version {theirs:g}"), f"is in version {mine:g}"
@@ -3674,6 +3772,8 @@ def cell_problem(kind, value, row=None, tables=None):
     """What's wrong with a cell and what to put instead, or None. Links need the row and every table; without them only
     the way the name is written is checked."""
     tag = kind[0]
+    if len(value) > 10_000:
+        return f"is {len(value):,} letters long, and 10,000 is the most a cell takes. Cut it."
     strange = strange_letters(value)
     if strange:
         return strange
@@ -3728,6 +3828,8 @@ def read_tables():
         where = f"Data/{relative}"
         if relative not in on_disk:
             problem(where, f"is missing. {BRING_BACK}")
+        elif relative in TABLES and not on_disk[relative].is_file():
+            problem(where, f"is a folder or a broken link, not a table. Delete it, then bring the table back. {BRING_BACK}")
         elif relative not in TABLES:
             problem(where, "is not a table the game knows, so nothing would read or check it. If it's a copy, move it out of Data/. "
                            "If it's a new table, ask Claude to add it to TABLES in Tools/check-data.py.")
@@ -3868,6 +3970,85 @@ def place(file, line, column):
     return f"{file}:{line}:{column}" if line else file
 
 
+SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", BARKS]
+
+
+def slices_of(row):
+    """The slices a preset lists: "GrowersCut" or "GrowersCut + Another"."""
+    # Only plain spaces come off, as in Core/PresetRows.h: with any other space the game wouldn't find the slice.
+    return [name.strip(" ") for name in (row.get("Slices") or "").split("+") if name.strip(" ")]
+
+
+def check_second_packet(rules):
+    """A second seed packet comes whole or not at all."""
+    for name, preset in (rules or {}).items():
+        at = f"Data/Core/DT_GameRules.csv, row {name}"
+        strain, gear = preset.get("SecondStrain") or "None", preset.get("SecondSeedsGear") or "None"
+        numbers = {column: num(preset, column) or 0 for column in ("SecondSeedCount", "SecondSeedsDay", "SecondSeedsHour")}
+        if strain == "None":
+            for column, value in numbers.items():
+                if value:
+                    problem(f"{at}, {column}", "SecondStrain is None, so there is no second packet. Put 0.")
+            if gear != "None":
+                problem(f"{at}, SecondSeedsGear", "SecondStrain is None, so there is no second packet. Put None.")
+            continue
+        for column in ("SecondSeedCount", "SecondSeedsDay"):
+            if numbers[column] < 1:
+                problem(f"{at}, {column}", f"has to be 1 or more, or the {strain} packet never comes. For no packet, put None in SecondStrain.")
+        last = num(preset, "DemoLengthDays") or 0
+        if last and numbers["SecondSeedsDay"] > last:
+            problem(f"{at}, SecondSeedsDay", f"the run is over after day {last:g}, so the packet never comes.")
+        if strain == preset.get("StarterStrain"):
+            problem(f"{at}, SecondStrain", f"{strain} is in the starter kit already. The second packet has to be another strain.")
+
+
+def check_slices(rows_of, rules, grades):
+    """A slice has to be on both ends, and a price that follows the score needs points that rise with the grade."""
+    used = {}
+    for table in SLICED_TABLES:
+        for name, row in (rows_of(table) or {}).items():
+            if row.get("Slice"):
+                used.setdefault(row["Slice"], f"Data/{table}, row {name}, Slice")
+                if table != "Economy/DT_GradePrices.csv" and (num(row, "Version") or 0) < 2:
+                    problem(f"Data/{table}, row {name}, Version",
+                            f"has to be 2 or more, because the row is only for the slice {row['Slice']}: version one would play it too.")
+    listed = {}
+    for name, row in (rules or {}).items():
+        for one in slices_of(row):
+            listed.setdefault(one, f"Data/Core/DT_GameRules.csv, row {name}, Slices")
+    for one, where in used.items():
+        if rules is not None and one not in listed:
+            problem(where, f"no preset in DT_GameRules lists the slice {one}, so this row would never be in play. "
+                           f"Check the spelling{', or add it to a preset' if not listed else ': ' + ', '.join(listed)}.")
+    for one, where in listed.items():
+        if one not in used:
+            problem(where, f"no row of {', '.join(sorted(t.split('/')[1][:-4] for t in SLICED_TABLES))} is in the slice {one}. Check the spelling.")
+
+    check_second_packet(rules)
+
+    for name, preset in (rules or {}).items():
+        if preset.get("bPriceFollowsScore") != "True" or not grades:
+            continue
+        points = [(grade, num(grades[grade], "AtScore")) for grade in GRADES if grade in grades
+                  and (num(grades[grade], "Version") <= num(preset, "DemoVersion") or grades[grade].get("Slice") in slices_of(preset))]
+        points = [(grade, at) for grade, at in points if at]
+        if not points:
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, bPriceFollowsScore",
+                    "the price follows the score, so DT_GradePrices needs an AtScore on at least one row this preset plays.")
+        for (higher, high), (lower, low) in zip(points, points[1:]):
+            if high <= low:
+                problem(f"Data/Economy/DT_GradePrices.csv, row {higher}, AtScore",
+                        f"{high:g} has to be above {lower}'s {low:g}: a better grade is paid at a higher score.")
+            more, less = num(grades[higher], "PriceMultiplier"), num(grades[lower], "PriceMultiplier")
+            if more is not None and less is not None and more <= less:
+                problem(f"Data/Economy/DT_GradePrices.csv, row {higher}, PriceMultiplier",
+                        f"{more:g} has to be above {lower}'s {less:g}, because the price follows the score: a better bud can't sell for less.")
+        if points and (len(points) < 2 or "Good" not in dict(points) or num(grades["Good"], "PriceMultiplier") != 1):
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, bPriceFollowsScore",
+                    "the price follows the score, so DT_GradePrices needs an AtScore on Good, with a PriceMultiplier of 1 (a "
+                    "regular's usual), and on at least one other row this preset plays.")
+
+
 def num(row, column):
     try:
         return float(row[column])
@@ -3968,7 +4149,7 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
 
 
 # The longest text that still fits its box at the largest text size. Screen rows wrap, so they have no limit.
-SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 24, "Hint": 40, "Tip": 110}
+SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 40, "Hint": 40, "Tip": 110}    # docs/ui/screen-text.md, "How long a row may be"
 
 
 def prototype_names():
@@ -3976,12 +4157,15 @@ def prototype_names():
     stash, suggestions = None, []
     path = ROOT / "Tools/prototype/names.csv"
     if path.is_file():
-        with path.open(newline="", encoding="utf-8") as file:
-            for row in csv.DictReader(file):
-                if row.get("Use") == "Stash":
-                    stash = row.get("Name")
-                elif row.get("Use") == "Suggestion":
-                    suggestions.append(row.get("Name") or "")
+        try:
+            with path.open(newline="", encoding="utf-8") as file:
+                for row in csv.DictReader(file):
+                    if row.get("Use") == "Stash":
+                        stash = row.get("Name")
+                    elif row.get("Use") == "Suggestion":
+                        suggestions.append(row.get("Name") or "")
+        except (UnicodeError, csv.Error):
+            problem("Tools/prototype/names.csv", f"can't be read as a table. {BRING_BACK}")
     return stash, suggestions
 
 
@@ -4187,8 +4371,11 @@ def check_soundscape(rows):
     where = f"Data/{SOUNDSCAPE}"
     places = {}
     if STUDIO_LAYOUT.is_file():
-        with STUDIO_LAYOUT.open(newline="", encoding="utf-8") as f:
-            places = {row["Name"]: row for row in csv.DictReader(f)}
+        try:
+            with STUDIO_LAYOUT.open(newline="", encoding="utf-8") as f:
+                places = {row["Name"]: row for row in csv.DictReader(f)}
+        except (UnicodeError, csv.Error, KeyError):
+            problem("docs/level/studio-layout.csv", f"can't be read as a table. {BRING_BACK}")
     files = {path.stem for path in SOUND_SOURCES.rglob("*.wav")}
     used = set()
     for name, row in rows.items():
@@ -6221,6 +6408,24 @@ def check_road(rows_of):
                 problem(f"Data/Progression/DT_Unlocks.csv, row {name}", "sells a vehicle that has no row in DT_Vehicles.")
 
 
+def game_minute(hour):
+    """An hour from a table as a minute of the day, rounded the way the game rounds it: in single precision, halves up."""
+    def single(value):
+        return struct.unpack("f", struct.pack("f", value))[0]
+    return math.floor(single(single(single(hour) * 60) + 0.5))
+
+
+def check_visit_clash(spot, visit, routine, person, away):
+    """Says if a visit meets a time its person is away. Both are (from, to) in minutes since midnight. A visit that runs
+    past midnight also meets the next day's routines, whatever weekday they're on."""
+    (start, end), (begins, ends) = visit, away
+    day = 24 * 60
+    if begins < end and start < ends:
+        problem(spot, f"{person} can be away then, in the routine {routine}. Move the visit.")
+    elif end > day and begins + day < end and start < ends + day:
+        problem(spot, f"the wait runs past midnight, and {person} can be away then, in the routine {routine}. Move the visit.")
+
+
 def check_hallway(rows_of):
     """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md), and nobody
     in two places at once."""
@@ -6262,7 +6467,7 @@ def check_hallway(rows_of):
         return {"Daily": set(WEEKDAYS), "Weekdays": set(WEEKDAYS[:5]), "Weekend": set(WEEKDAYS[5:])}.get(row["Days"], {row["Days"]})
 
     def minutes(row, slack=0):
-        return round(num(row, "FromHour") * 60) - slack, round(num(row, "ToHour") * 60) + slack
+        return game_minute(num(row, "FromHour")) - slack, game_minute(num(row, "ToHour")) + slack
 
     where = "Data/Hallway/DT_HallRoutines.csv"
     routines = rows_of("Hallway/DT_HallRoutines.csv") or {}
@@ -6287,11 +6492,13 @@ def check_hallway(rows_of):
         if row["Cause"] == "StoryDay" and not num(row, "Day"):
             problem(f"{where}, row {name}, Day", "is 0, and Cause is StoryDay. Put the day it happens.")
         start, end = minutes(row)
+        # Even a note takes a minute to slide under the door, after the wait if there is one.
+        at_the_end = 1 if row["IfNoAnswer"] in ("Note", "OwnKey") else 0
+        end += max(num(row, "WaitMinutes") + at_the_end, 1)
         for other, others in routines.items():
-            begins, ends = minutes(others, num(others, "VaryMinutes"))
-            if (others["Person"] in (row["Person"], row["With"]) and others["Place"] in ("Out", "Asleep")
-                    and begins < end + num(row, "WaitMinutes") and start < ends):
-                problem(f"{where}, row {name}, FromHour", f"{others['Person']} can be away then, in the routine {other}. Move the visit.")
+            if others["Person"] in (row["Person"], row["With"]) and others["Place"] in ("Out", "Asleep"):
+                check_visit_clash(f"{where}, row {name}, FromHour", (start, end), other, others["Person"],
+                                  minutes(others, num(others, "VaryMinutes")))
     for name, row in reactions.items():
         if row["Where"] in ("Out", "Asleep"):
             problem(f"Data/Hallway/DT_HallReactions.csv, row {name}, Where", f"is {row['Where']}, and nobody notices anything there. "
@@ -6342,6 +6549,14 @@ def check_hallway(rows_of):
                                ("Doreen_Noise", num(full, "NightNoiseLimitDb"), "NightNoiseLimitDb in DT_GameRules")):
         if name in reactions and line is not None and num(reactions[name], "AtLeast") != line:
             problem(f"{where}, row {name}, AtLeast", f"must be {line:g}, the same as {source}, or the sign would lie.")
+
+
+def check_investigator(rows_of):
+    """The financial investigator (Data/Law/DT_InvestigatorRules): it works the case file and reads the money."""
+    for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        if row.get("InvestigatorRules", "None") != "None" and "None" in (row.get("CaseRules", "None"), row.get("MoneyRules", "None")):
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, InvestigatorRules",
+                    "needs CaseRules and MoneyRules too: there is no paper trail to read, or no case file to add to.")
 
 
 def check_deputy(rows_of):
@@ -6785,6 +7000,24 @@ def check_products(rows_of):
             problem(spot("LabRules", name, "JarDiesAfterDays"), "should be at least twice JarFeedDays: one missed feeding never kills the jar.")
 
 
+def check_bond_discount(calls):
+    """As ValidateData in CustodyModel.h: BondReady takes a percentage off the bail."""
+    for name, row in calls.items():
+        if row.get("Effect") == "BondReady" and (num(row, "EffectAmount") or 0) > 100:
+            problem(f"Data/{PHONE_CALLS}, row {name}, EffectAmount",
+                    f"is {row['EffectAmount']}, and BondReady takes at most 100 percent off the bail. Put 100 or less.")
+
+
+def check_condition_hours(conditions):
+    """As ValidateData in CustodyModel.h: the two conditions that happen between two hours of one day."""
+    for name in ("BondCalls", "DeputyVisits"):
+        row = conditions.get(name, {})
+        start, end = num(row, "FromHour"), num(row, "ToHour")
+        if None not in (start, end) and not start < end:
+            problem(f"Data/Custody/DT_Conditions.csv, row {name}, FromHour",
+                    f"is {row['FromHour']}, and it has to be before ToHour ({row['ToHour']}) on the same day.")
+
+
 def check_custody(rows_of):
     """Links and design rules for what happens after an arrest (Data/Custody, docs/after-the-arrest.md).
     Tools/caught.py plays the numbers; this only checks that the tables fit together."""
@@ -6811,6 +7044,8 @@ def check_custody(rows_of):
     work, lawyers, deals = table("DT_DefenseWork"), table("DT_Lawyers"), table("DT_Deals")
     ladder, factors, events = table("DT_SentenceLadder"), table("DT_SentenceFactors"), table("DT_CustodyEvents")
     routines = table("DT_InsideRoutines")
+    check_bond_discount(calls)
+    check_condition_hours(conditions)
     if not rules:
         return
 
@@ -7062,6 +7297,17 @@ def check_rules(tables):
             problem(f"Data/Core/DT_GameRules.csv, row {name}, FirstTextBeforeHour",
                     f"{row['FirstTextBeforeHour']} has to be later than OrderTextFirstHour ({row['OrderTextFirstHour']}) and no later than "
                     f"VisitFirstHour ({row['VisitFirstHour']}): a regular's very first text comes between the two. Put 0 for not used.")
+        soon, night = (num(row, column) for column in ("FirstVisitHoursAfterText", "NightStartHour"))
+        if soon and (first_text or visits) + soon > night:
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, FirstVisitHoursAfterText",
+                    f"{row['FirstVisitHoursAfterText']} hours after a text that can come at {int(first_text or visits)}:00 is after NightStartHour "
+                    f"({row['NightStartHour']}). Make it smaller, or put 0 for not used.")
+    if "Phone" in (rules or {}) and "GrowersCut" in rules:
+        for column, value in rules["Phone"].items():
+            if column != "Name" and column not in PHONE_PACE and value != rules["GrowersCut"].get(column):
+                problem(f"Data/Core/DT_GameRules.csv, row Phone, {column}",
+                        f"{value} differs from GrowersCut's {rules['GrowersCut'].get(column)}. The Phone row is GrowersCut at a phone's pace: "
+                        f"only {', '.join(PHONE_PACE[:-1])} may differ.")
 
     if customers:
         where = "Data/Economy/DT_Customers.csv"
@@ -7086,6 +7332,8 @@ def check_rules(tables):
         if grades is not None and name not in grades:
             problem("Data/Economy/DT_GradePrices.csv", f"has no row {name}. The plant sim gives that grade, so it needs a price here.")
 
+    check_slices(rows_of, rules, grades)
+
     if seeds and plant_strains is not None:
         for name in seeds:
             if name not in plant_strains:
@@ -7098,6 +7346,10 @@ def check_rules(tables):
 
     for name, row in (plant_rules or {}).items():
         spot = f"Data/{PLANT_RULES}, row {name}"
+        brown = num(row, "HairsBrownRipeness")
+        if brown and not num(row, "HairsTurnRipeness") < brown:     # 0 means the hairs never brown
+            problem(f"{spot}, HairsTurnRipeness", f"{row['HairsTurnRipeness']} has to be below HairsBrownRipeness "
+                                                  f"({row['HairsBrownRipeness']}): the hairs start browning before they have all browned.")
         room, dry = num(row, "RoomMoisture"), num(row, "DryMoisture")
         if room >= dry and dry != num(row, "WetMoisture"):      # the two are the same where buds don't have to dry
             problem(f"{spot}, RoomMoisture", f"{row['RoomMoisture']} has to be below DryMoisture ({row['DryMoisture']}), or opening a jar "
@@ -7110,6 +7362,8 @@ def check_rules(tables):
         if row["bStrainGenetics"] != "True":
             if row["bPlayerBreeding"] == "True":
                 problem(f"{spot}, bPlayerBreeding", "is True, and breeding needs bStrainGenetics, which is False. Make both the same.")
+            if row["bTrueToType"] == "True":
+                problem(f"{spot}, bTrueToType", "is True, and only plants with genes can come true to type, but bStrainGenetics is False. Make both the same.")
             continue
         for column, why in (("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
                             ("RegularFemaleChancePercent", "crosses would only ever give males")):
@@ -7241,6 +7495,7 @@ def check_rules(tables):
 
     check_rivals(rows_of)
     check_deputy(rows_of)
+    check_investigator(rows_of)
     check_fronts(rows_of)
     check_products(rows_of)
 

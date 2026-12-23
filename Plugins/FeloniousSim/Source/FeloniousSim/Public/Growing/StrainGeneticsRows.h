@@ -33,6 +33,10 @@ struct FELONIOUSSIM_API FPlantGeneticsRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Switches")
 	bool bPlayerBreeding = false;
 
+	/** Every seed from a packet is female and smells as its packet says. Off means each seed takes its chances. Needs Strain Genetics on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Switches")
+	bool bTrueToType = false;
+
 	/** How far sprouting time spreads across plants of a strain with Stability 0, as a share (one standard deviation). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spread")
 	float GerminationDaysSpread = 0.f;

@@ -17,7 +17,12 @@
 //   each section:    type (2), key size (2), key, version (2), payload size (4), payload
 //   checksum         4 bytes: CRC-32 of every byte before it
 //
-// Journal, after the header, one record per save action:
+// Journal, after the header:
+//   mark             4 bytes: which snapshot its changes go on from. It is the CRC-32 of what that
+//                    snapshot holds (its bytes between the header and the checksum), so two
+//                    snapshots of the same moment have the same mark, whatever their layout
+//   checksum         4 bytes: CRC-32 of the 12 bytes before it
+// and then one record per save action:
 //   body size        4 bytes
 //   checksum         4 bytes: CRC-32 of the body
 //   body:            sequence (8), change count (2), then each change:
@@ -28,6 +33,10 @@
 //
 // Owner file: the 8-byte number of the store that opened the save last. It isn't
 // part of the save itself, so it has no header and a damaged one does no harm.
+//
+// Older layouts, still read:
+//   1  The journal had no mark and no checksum of it: its records came right after the header.
+//      The snapshot was as it is now.
 
 #include "Saving/SaveStore.h"
 
@@ -49,6 +58,8 @@ namespace SaveSim
 		constexpr std::uint16_t KindSnapshot = 1;
 		constexpr std::uint16_t KindJournal = 2;
 		constexpr std::size_t HeaderSize = 8;
+		static_assert(JournalHeaderSize == HeaderSize + 4 + 4, "a journal's header ends in its mark and the checksum");
+		constexpr std::uint16_t FirstMarkedLayout = 2; // journals before it don't say which snapshot they go on from
 		constexpr std::size_t RecordPrefixSize = 8; // body size and checksum
 		constexpr std::size_t SectionPrefixSize = 2 + 2 + 2 + 4; // type, key size, version and payload size
 		constexpr std::size_t MaxKeyBytes = 0xFFFF;
@@ -130,6 +141,45 @@ namespace SaveSim
 				return EDecode::Newer;
 			}
 			return Kind == ExpectedKind ? EDecode::Ok : EDecode::Damaged;
+		}
+
+		// The layout a file says it has. Only for one whose header ReadHeader has read.
+		std::uint16_t LayoutOf(const FBytes& File)
+		{
+			return Bytes::FCursor(File.data() + sizeof(Magic), 2).U16();
+		}
+
+		// What a journal is to the snapshot that was loaded.
+		enum class EJournalOf : std::uint8_t
+		{
+			ThisSnapshot,    // its changes go on from it
+			CantSay,         // its mark is damaged. Its changes have checksums of their own, and may be used
+			AnotherSnapshot, // its changes go on from some other moment, or some other copy of the run
+			Nothing          // it was cut off while it was being emptied: there is nothing in it
+		};
+
+		// Reads the rest of a journal's header, from right after its first eight bytes, and compares
+		// it with the loaded snapshot's layout and mark. Leaves the cursor at the first record.
+		EJournalOf ReadJournalMark(Bytes::FCursor& Cursor, const FBytes& Journal, std::uint16_t SnapshotLayout, std::uint32_t Mark)
+		{
+			if (LayoutOf(Journal) < FirstMarkedLayout)
+			{
+				// An old journal doesn't say. Beside an old snapshot it is used, as it always was. But the
+				// game that writes a newer snapshot empties the old journal right after, so beside one of
+				// those it is a leftover from that very moment, or it was put here from somewhere else.
+				return SnapshotLayout < FirstMarkedLayout ? EJournalOf::ThisSnapshot : EJournalOf::AnotherSnapshot;
+			}
+			if (Cursor.Remaining() < JournalHeaderSize - HeaderSize)
+			{
+				return EJournalOf::Nothing;
+			}
+			const std::uint32_t Said = Cursor.U32();
+			const std::uint32_t Checksum = Cursor.U32();
+			if (Crc32(Journal.data(), JournalHeaderSize - 4) != Checksum)
+			{
+				return EJournalOf::CantSay;
+			}
+			return Said == Mark ? EJournalOf::ThisSnapshot : EJournalOf::AnotherSnapshot;
 		}
 
 		void PutKey(FBytes& Out, const std::string& Key)
@@ -381,10 +431,19 @@ namespace SaveSim
 		return EDecode::Ok;
 	}
 
-	FBytes EncodeJournalHeader()
+	std::uint32_t SnapshotMark(const FBytes& Snapshot)
+	{
+		// Without the header, whose layout number says nothing about the moment. And without the
+		// checksum: with that at the end, any two snapshots of the same size would have the same mark.
+		return Snapshot.size() < HeaderSize + 4 ? 0 : Crc32(Snapshot.data() + HeaderSize, Snapshot.size() - HeaderSize - 4);
+	}
+
+	FBytes EncodeJournalHeader(std::uint32_t Mark)
 	{
 		FBytes Out;
 		PutHeader(Out, KindJournal);
+		Bytes::PutU32(Out, Mark);
+		Bytes::PutU32(Out, Crc32(Out.data(), Out.size()));
 		return Out;
 	}
 
@@ -502,6 +561,8 @@ namespace SaveSim
 		bool bSparePassedOver = false;
 		std::size_t PassedOverNote = 0;
 		std::uint64_t MainSequence = 0;
+		std::uint16_t SnapshotLayout = FileFormatVersion; // of the one that is loaded, like its mark
+		std::uint32_t Mark = 0;
 		const std::string Candidates[] = { SnapshotName(), NextName(), BackupName() };
 		for (const std::string& Name : Candidates)
 		{
@@ -567,6 +628,8 @@ namespace SaveSim
 				Sequence = ReadSequence;
 				Report.SnapshotFile = Name;
 				SnapshotBytes = Data.size();
+				SnapshotLayout = LayoutOf(Data);
+				Mark = SnapshotMark(Data);
 				// A good main file beside a newer .next one is still worth keeping, as the backup.
 				bSnapshotOnDiskIsGood = Name == SnapshotName() || (bSnapshotOnDiskIsGood && Name == NextName());
 				bNextIsNewest = Name == NextName();
@@ -641,13 +704,14 @@ namespace SaveSim
 		std::uint64_t Newest = Sequence; // the newest change there is a sign of, whether it can be used or not
 		bool bMissing = false;           // changes are missing before the ones in the journal
 		const bool bJournalDamaged = JournalHeader != EDecode::Ok && Journal.size() >= HeaderSize;
-		if (JournalHeader != EDecode::Ok)
+		const EJournalOf JournalOf = JournalHeader == EDecode::Ok ? ReadJournalMark(Cursor, Journal, SnapshotLayout, Mark) : EJournalOf::Nothing;
+		if (JournalOf == EJournalOf::Nothing)
 		{
 			// Left behind by a crash while the journal was being emptied, or damaged. A journal is
 			// always written by the same version as its snapshot, which was readable, so one that
 			// claims to be newer is damaged too. Either way the snapshot is the best that can be done.
 			Report.JournalBytesDropped = Journal.size();
-			if (bJournalDamaged)
+			if (bJournalDamaged && Journal.size() > JournalHeaderSize) // a shorter one holds no change, whatever its layout
 			{
 				Newest = std::max(Newest, NewestInJournal(Bytes::FCursor(Journal.data() + HeaderSize, Journal.size() - HeaderSize), Sequence));
 			}
@@ -667,13 +731,20 @@ namespace SaveSim
 				{
 					continue; // already in the snapshot
 				}
-				Newest = std::max(Newest, Record.Sequence);
-				if (bMissing || Record.Sequence != Sequence + 1)
+				// A record that is passed over takes every record after it along: they build on it.
+				if (Newest == Sequence && Record.Sequence != Sequence + 1)
 				{
 					// Changes are missing between the snapshot and this record: the snapshot
 					// came from the backup. Mixing older and newer sections could, say, keep a
 					// bag that was already sold, so the backup is used as it is.
 					bMissing = true;
+				}
+				Newest = std::max(Newest, Record.Sequence);
+				if (bMissing || JournalOf == EJournalOf::AnotherSnapshot)
+				{
+					// Another copy of the run counts its changes the same way, so its numbers can
+					// follow on from this snapshot by chance. Only the mark tells the two apart, and
+					// the other copy's cash on top of this one's bags would be a moment that never was.
 					continue;
 				}
 				Sequence = Record.Sequence;
@@ -692,6 +763,11 @@ namespace SaveSim
 			}
 		}
 
+		if (JournalOf == EJournalOf::CantSay && Report.JournalRecordsApplied > 0)
+		{
+			Report.Notes.push_back("The start of the journal is damaged, so whether it goes on from " + Report.SnapshotFile + " couldn't be checked. Its changes were used.");
+		}
+
 		// What was lost, in words, and whether the journal is worth keeping for a bug report. The
 		// power going out in the middle of the last change is the everyday case, and isn't.
 		const std::uint64_t Lost = Newest - Sequence;
@@ -708,6 +784,13 @@ namespace SaveSim
 				// the run than the file beside it, as when one file of a kept copy is put back alone.
 				: "The journal goes on from a later moment than " + Report.SnapshotFile + ", so its changes (at least " + HowMany
 					+ " since then) couldn't be used; the save was loaded from " + Report.SnapshotFile + " alone.");
+		}
+		else if (Lost > 0 && JournalOf == EJournalOf::AnotherSnapshot)
+		{
+			// Nothing is missing and nothing is damaged: only the mark says it.
+			bKeepJournalCopy = true;
+			Report.Notes.push_back("The journal belongs to another copy of this save, not to " + Report.SnapshotFile + ", so its changes (at least " + HowMany
+				+ ") weren't used; the save was loaded from " + Report.SnapshotFile + " alone.");
 		}
 		else if (bJournalDamaged)
 		{
@@ -955,7 +1038,7 @@ namespace SaveSim
 			return false;
 		}
 
-		const FBytes Header = EncodeJournalHeader();
+		const FBytes Header = EncodeJournalHeader(SnapshotMark(Snapshot));
 		if (!Storage.Write(JournalName(), Header))
 		{
 			return false;

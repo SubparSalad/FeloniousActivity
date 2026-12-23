@@ -65,6 +65,7 @@ namespace PlantSim
 		{ "FeedComfortMax", &FRules::FeedComfortMax, 0.001f, 5.f },
 		{ "FeedBurnMax", &FRules::FeedBurnMax, 0.001f, 10.f },
 		{ "FeedUseMultiplier", &FRules::FeedUseMultiplier, 0.f, 10.f },
+		{ "FeedPerCapful", &FRules::FeedPerCapful, 0.f, 10.f },
 		{ "VegLightHours", &FRules::VegLightHours, 1.f, 24.f },
 		{ "FlowerLightHours", &FRules::FlowerLightHours, 1.f, 24.f },
 		{ "FlowerTriggerLightHours", &FRules::FlowerTriggerLightHours, 0.f, 24.f },
@@ -74,6 +75,8 @@ namespace PlantSim
 		{ "UnstableStrainNightShare", &FRules::UnstableStrainNightShare, 0.f, 1.f },
 		{ "GoodNightFade", &FRules::GoodNightFade, 0.f, 5.f },
 		{ "MaleFlowersOpenGameDays", &FRules::MaleFlowersOpenGameDays, 0.f, 30.f },
+		{ "FullNightTroubleBudGrowth", &FRules::FullNightTroubleBudGrowth, 0.f, 1.f },
+		{ "RoomLightLevel", &FRules::RoomLightLevel, 0.f, 0.01f },
 		{ "StressThreshold", &FRules::StressThreshold, 0.01f, 1.f },
 		{ "DamageThreshold", &FRules::DamageThreshold, 0.f, 1.f },
 		{ "StressGainPerGameDay", &FRules::StressGainPerGameDay, 0.f, 50.f },
@@ -83,6 +86,11 @@ namespace PlantSim
 		{ "PotencyScorePerPercent", &FRules::PotencyScorePerPercent, 0.f, 20.f },
 		{ "EarlyHarvestPotency", &FRules::EarlyHarvestPotency, 0.f, 1.f },
 		{ "OverripePotencyLossPerDay", &FRules::OverripePotencyLossPerDay, 0.f, 1.f },
+		{ "AmberPotencyLoss", &FRules::AmberPotencyLoss, 0.f, 1.f },
+		{ "RipeBudGrowthLoss", &FRules::RipeBudGrowthLoss, 0.f, 1.f },
+		{ "RipeningSpreadGameHours", &FRules::RipeningSpreadGameHours, 0.f, 48.f },
+		{ "HairsTurnRipeness", &FRules::HairsTurnRipeness, 0.f, 2.f },
+		{ "HairsBrownRipeness", &FRules::HairsBrownRipeness, 0.f, 2.f },
 		{ "PotencyStressPenalty", &FRules::PotencyStressPenalty, 0.f, 1.f },
 		{ "PotencyLowLightPenalty", &FRules::PotencyLowLightPenalty, 0.f, 1.f },
 		{ "AromaCareWeight", &FRules::AromaCareWeight, 0.f, 1.f },
@@ -108,6 +116,18 @@ namespace PlantSim
 		{ "CureHalfDays", &FRules::CureHalfDays, 0.1f, 120.f },
 		{ "DryJarAromaLossPerDay", &FRules::DryJarAromaLossPerDay, 0.f, 1.f },
 		{ "MoldSafetyLossPerDay", &FRules::MoldSafetyLossPerDay, 0.f, 100.f },
+		{ "RailDryingSpeed", &FRules::RailDryingSpeed, 0.1f, 10.f },
+		{ "UsualHarvestGrams", &FRules::UsualHarvestGrams, 0.f, 10000.f },
+		{ "FatBudDrying", &FRules::FatBudDrying, 0.f, 0.9f },
+		{ "TouchingMoldPerDay", &FRules::TouchingMoldPerDay, 0.f, 10.f },
+		{ "SnapDays", &FRules::SnapDays, 0.f, 60.f },
+		{ "JarDryingPace", &FRules::JarDryingPace, 0.f, 1.f },
+		{ "DampJarMoldPace", &FRules::DampJarMoldPace, 0.f, 1.f },
+		{ "SweatAtSnap", &FRules::SweatAtSnap, 0.f, 20.f },
+		{ "SweatRisePerDay", &FRules::SweatRisePerDay, 0.f, 24.f },
+		{ "SweatAirPerDay", &FRules::SweatAirPerDay, 0.f, 24.f },
+		{ "SweatAromaLossPerDay", &FRules::SweatAromaLossPerDay, 0.f, 1.f },
+		{ "LidOffAromaLossPerDay", &FRules::LidOffAromaLossPerDay, 0.f, 1.f },
 		{ "SmellAtRipe", &FRules::SmellAtRipe, 0.f, 10.f },
 		{ "SmellVegFactor", &FRules::SmellVegFactor, 0.f, 1.f },
 		{ "WeightPotency", &FRules::WeightPotency, 0.f, 100.f },
@@ -165,6 +185,8 @@ namespace PlantSim
 		Require(Rules.WaterComfortMax < 1.f, "WaterComfortMax", "must be below 1");
 		Require(Rules.FeedComfortMin < Rules.FeedComfortMax, "FeedComfortMin", "must be below FeedComfortMax");
 		Require(Rules.FeedComfortMax < Rules.FeedBurnMax, "FeedComfortMax", "must be below FeedBurnMax");
+		Require(Rules.HairsBrownRipeness == 0.f || Rules.HairsTurnRipeness < Rules.HairsBrownRipeness,
+			"HairsTurnRipeness", "must be below HairsBrownRipeness");
 		Require(Rules.MinMoisture <= Rules.DryMoisture, "MinMoisture", "must not be above DryMoisture");
 		Require(Rules.DryMoisture <= Rules.WetMoisture, "DryMoisture", "must not be above WetMoisture");
 		Require(Rules.DryMoisture <= Rules.SellableMaxMoisture, "SellableMaxMoisture", "must not be below DryMoisture");

@@ -334,7 +334,10 @@ SIM_TEST("a file that doesn't start the way a save does is damaged, whatever the
 			FLoadReport Report;
 			const FSections Loaded = SimTest::Reopen(Disk, &Report);
 			const std::string Where = "byte " + std::to_string(At) + " of the journal as " + std::to_string(Byte);
-			EXPECT_TRUE(Report.bLoaded && Report.JournalRecordsApplied == 0 && Report.JournalBytesDropped == Whole.at(Journal).size(), Where + ": it isn't read");
+			// 1 is the number of the first layout, so there the header passes for an old journal's. What
+			// comes after it is no change of one, and no old journal goes on from a main file as new as this.
+			const std::size_t Read = At == 4 && Byte == 1 ? HeaderSize : 0;
+			EXPECT_TRUE(Report.bLoaded && Report.JournalRecordsApplied == 0 && Report.JournalBytesDropped == Whole.at(Journal).size() - Read, Where + ": it isn't read");
 			EXPECT_TRUE(Loaded.size() == 1 && Holds(Loaded, "Cash", "$200") && Report.Notes.size() == 1, Where + ": the main file is used alone, and the report says so");
 		}
 	}
@@ -376,7 +379,7 @@ namespace
 	// Where each record of a journal starts, and one more for where the last one ends.
 	std::vector<std::size_t> RecordStarts(const FBytes& Journal)
 	{
-		std::vector<std::size_t> Starts = { 8 };
+		std::vector<std::size_t> Starts = { JournalHeaderSize };
 		while (Starts.back() + 8 <= Journal.size())
 		{
 			const std::size_t At = Starts.back();
@@ -508,7 +511,7 @@ SIM_TEST("power lost while tidying up a save that never got into place loses not
 	Disk.Failing.clear();
 	// ...and the journal, which has the same changes, was damaged.
 	const std::string Journal = JournalName(Disk);
-	Disk.Files.at(Journal)[8 + 12] ^= 0x10;
+	Disk.Files.at(Journal)[JournalHeaderSize + 12] ^= 0x10;
 	const auto Before = Disk.Files;
 	{
 		FSections Sections;
@@ -607,7 +610,7 @@ SIM_TEST("keeping a copy of a damaged journal never takes the room the save itse
 	FMemoryStorage Whole;
 	SaveManyBags(Whole, 40);
 	const std::string Journal = JournalName(Whole);
-	Whole.Files.at(Journal)[8 + 12] ^= 0x10; // the first of the forty
+	Whole.Files.at(Journal)[JournalHeaderSize + 12] ^= 0x10; // the first of the forty
 	std::size_t Used = 0;
 	for (const auto& [Name, Bytes] : Whole.Files)
 	{
@@ -633,7 +636,11 @@ SIM_TEST("keeping a copy of a damaged journal never takes the room the save itse
 		EXPECT_TRUE(bCopy == AnyNote(Report, ".damaged"), Where + "and only promised when it is there");
 		if (Report.bCanWrite)
 		{
-			EXPECT_TRUE(Store.Put(200, "Lamp", Text("on")), Where + "and the next change still fits");
+			// The copy takes the room the journal had, and the emptied journal's own first bytes come on top.
+			const bool bRoomForNext = Free >= Whole.Files.at(Snapshot).size() + JournalHeaderSize;
+			const bool bSaved = Store.Put(200, "Lamp", Text("on"));
+			EXPECT_TRUE(bSaved || !bRoomForNext, Where + "and the next change still fits");
+			EXPECT_TRUE(bSaved == (Store.Problem() == ESaveProblem::None), Where + "or the player is told that it didn't");
 			++Saves;
 		}
 		Copies += bCopy ? 1 : 0;
@@ -848,6 +855,467 @@ SIM_TEST("one file of a kept copy put back alone loads as a moment the run reall
 		EXPECT_TRUE(Report.bLoaded && StepOf(Sections) != 0, "with " + Emptied + " emptied the save still loads as one moment of the run");
 		EXPECT_TRUE(StepOf(Sections) == (Emptied == Snapshot ? 30 : Emptied == Backup ? 43 : 40), Emptied + " emptied loads step " + std::to_string(StepOf(Sections)));
 	}
+}
+
+// ---- Two copies of one run that parted ways ----
+
+namespace
+{
+	const std::string JournalFile = "Run.fajournal";
+
+	// Remembers what the folder held after every step on the disk, which is every moment a sync
+	// program or a copy made by hand can catch it at.
+	class FWatchedStorage : public FMemoryStorage
+	{
+	public:
+		std::vector<std::map<std::string, FBytes>> Folders;
+
+		bool Write(const std::string& Name, const FBytes& Bytes) override { return Watch(FMemoryStorage::Write(Name, Bytes)); }
+		bool Append(const std::string& Name, const FBytes& Bytes) override { return Watch(FMemoryStorage::Append(Name, Bytes)); }
+		bool Rename(const std::string& From, const std::string& To) override { return Watch(FMemoryStorage::Rename(From, To)); }
+
+	private:
+		bool Watch(bool bDone)
+		{
+			std::map<std::string, FBytes> Now = Files;
+			Now.erase(OwnerFile); // not part of the save
+			if (Folders.empty() || Folders.back() != Now)
+			{
+				Folders.push_back(std::move(Now));
+			}
+			return bDone;
+		}
+	};
+
+	// Plays on from step From to step To. The cash and the bags change in turns, so one change in
+	// the journal holds only half of the moment it belongs to, and on top of any other moment it
+	// makes one that never was.
+	void PlayOn(FSaveStore& Store, const std::string& Who, int From, int To, int TidyEvery, std::vector<FSections>& OutMoments)
+	{
+		for (int Step = From; Step <= To; ++Step)
+		{
+			Store.Put(200, Step % 2 == 1 ? "Cash" : "Bags", Text(Who + " " + std::to_string(Step)));
+			OutMoments.push_back(Store.All());
+			if (Step % TidyEvery == 0)
+			{
+				Store.Compact();
+			}
+		}
+	}
+
+	bool IsOneOf(const FSections& Sections, const std::vector<FSections>& Moments)
+	{
+		return std::find(Moments.begin(), Moments.end(), Sections) != Moments.end();
+	}
+
+	// Such as "Bags: this 10, Cash: that 11".
+	std::string InWords(const FSections& Sections)
+	{
+		std::string Out;
+		for (const auto& [Id, Section] : Sections)
+		{
+			std::string Words;
+			FFieldReader(Section.Payload).ReadString(1, Words);
+			Out += (Out.empty() ? "" : ", ") + Id.Key + ": " + Words;
+		}
+		return Out;
+	}
+
+	// The run both copies come from: seven changes, the last two of them in the journal.
+	void PlayTogether(FMemoryStorage& Disk, std::vector<FSections>& OutMoments)
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		OutMoments.push_back(Store.All());
+		PlayOn(Store, "both", 1, 7, 5, OutMoments);
+	}
+
+	// The same file as the first file layout had it: its number in the header, and no mark in a journal.
+	FBytes InFirstLayout(FBytes File)
+	{
+		File[4] = 1;
+		if (File[6] == 2) // a journal
+		{
+			File.erase(File.begin() + 8, File.begin() + JournalHeaderSize);
+			return File;
+		}
+		const std::uint32_t Checksum = Crc32(File.data(), File.size() - 4);
+		for (std::size_t Index = 0; Index < 4; ++Index)
+		{
+			File[File.size() - 4 + Index] = static_cast<std::uint8_t>(Checksum >> (8 * Index));
+		}
+		return File;
+	}
+
+	// Two copies of one run, each opened and played on for seven more changes. The last four are in
+	// the journal: the same numbers, and files of the same size, in both.
+	struct FTwoCopies
+	{
+		std::vector<FSections> Moments;
+		FMemoryStorage This;
+		FMemoryStorage That;
+		FSections ThisAtItsTidyUp; // what the main file of this one holds
+		FSections ThisAtItsEnd;
+
+		FTwoCopies()
+		{
+			PlayTogether(This, Moments);
+			That.Files = This.Files;
+			FSaveStore Theirs(That, "Run");
+			Theirs.Load();
+			PlayOn(Theirs, "that", 8, 14, 10, Moments);
+			FSaveStore Store(This, "Run");
+			Store.Load();
+			PlayOn(Store, "this", 8, 10, 10, Moments);
+			ThisAtItsTidyUp = Store.All();
+			PlayOn(Store, "this", 11, 14, 100, Moments);
+			ThisAtItsEnd = Store.All();
+		}
+	};
+}
+
+SIM_TEST("files of two copies of one run, mixed in every way at every moment, always load as a moment one of the copies really had")
+{
+	for (const int ThatTidiesEvery : { 4, 3 })
+	{
+		FMemoryStorage Together;
+		std::vector<FSections> Moments;
+		PlayTogether(Together, Moments);
+
+		// The folder is copied to a second PC, and both are played on. Their changes have the same numbers.
+		FWatchedStorage This;
+		FWatchedStorage That;
+		This.Files = Together.Files;
+		That.Files = Together.Files;
+		{
+			FSaveStore Store(This, "Run");
+			Store.Load();
+			PlayOn(Store, "this", 8, 17, 4, Moments);
+		}
+		{
+			FSaveStore Store(That, "Run");
+			Store.Load();
+			PlayOn(Store, "that", 8, 17, ThatTidiesEvery, Moments);
+		}
+
+		// Then a sync program, or a hand, brings some files of one folder into the other.
+		const std::string Names[] = { Snapshot, Next, Backup, JournalFile };
+		int Mixes = 0;
+		int PassedOver = 0;
+		int Failures = 0;
+		for (const auto& Left : This.Folders)
+		{
+			for (const auto& Right : That.Folders)
+			{
+				for (unsigned From = 0; From < 16; ++From)
+				{
+					FMemoryStorage Mixed;
+					std::string What;
+					for (unsigned Index = 0; Index < 4; ++Index)
+					{
+						const bool bLeft = (From >> Index & 1u) != 0;
+						const auto File = (bLeft ? Left : Right).find(Names[Index]);
+						if (File != (bLeft ? Left : Right).end())
+						{
+							Mixed.Files[Names[Index]] = File->second;
+							What += (What.empty() ? "" : ", ") + Names[Index] + (bLeft ? " of this copy" : " of that copy");
+						}
+					}
+					const bool bAnySnapshot = Mixed.Files.count(Snapshot) + Mixed.Files.count(Next) + Mixed.Files.count(Backup) > 0;
+					FLoadReport Report;
+					const FSections Loaded = SimTest::Reopen(Mixed, &Report);
+					++Mixes;
+					PassedOver += AnyNote(Report, "belongs to another copy of this save, not to") ? 1 : 0;
+					const bool bGood = bAnySnapshot ? Report.bLoaded && IsOneOf(Loaded, Moments) : !Report.bLoaded;
+					// What loaded was written back whole, so the next start finds the same.
+					const bool bStays = !Report.bLoaded || SimTest::Reopen(Mixed) == Loaded;
+					if ((!bGood || !bStays) && ++Failures <= 3)
+					{
+						SimTest::Fail(__FILE__, __LINE__, What + " loads as " + InWords(Loaded) + (bStays ? "" : ", and as something else at the next start"));
+					}
+				}
+			}
+		}
+		EXPECT_TRUE(Mixes > 5000 && PassedOver > 100, "enough mixes were tried (" + std::to_string(Mixes) + "), and in enough of them the numbers of the other copy's journal follow on ("
+			+ std::to_string(PassedOver) + ")");
+		EXPECT_TRUE(Failures == 0, std::to_string(Failures) + " of " + std::to_string(Mixes) + " mixes loaded a moment that never was");
+	}
+}
+
+SIM_TEST("another copy's journal whose numbers happen to follow on is passed over, named in the log and kept for a bug report")
+{
+	const FTwoCopies Copies;
+	EXPECT_TRUE(Copies.This.Files.at(Snapshot).size() == Copies.That.Files.at(Snapshot).size() && Copies.This.Files.at(Snapshot) != Copies.That.Files.at(Snapshot),
+		"the two main files are of one size, so only what is in them tells them apart");
+
+	FMemoryStorage Mixed = Copies.This;
+	Mixed.Files[JournalFile] = Copies.That.Files.at(JournalFile);
+	FLoadReport Report;
+	const FSections Loaded = SimTest::Reopen(Mixed, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.bCanWrite && Report.Problem.empty() && Report.SnapshotFile == Snapshot, "the save loads from its own main file");
+	EXPECT_TRUE(Loaded == Copies.ThisAtItsTidyUp && Report.JournalRecordsApplied == 0, "as it was at its last tidy-up, with nothing of the other copy: " + InWords(Loaded));
+	EXPECT_TRUE(Report.ChangesLost == 4 && Report.Notes.size() == 1 && AnyNote(Report, "The journal belongs to another copy of this save, not to Run.fasave, so its changes (at least 4) weren't used")
+		&& AnyNote(Report, "loaded from Run.fasave alone") && !AnyNote(Report, "is damaged"), "the log says what was passed over: " + (Report.Notes.empty() ? "nothing" : Report.Notes[0]));
+	EXPECT_TRUE(Mixed.Files.count(JournalFile + ".damaged") == 1 && Mixed.Files.at(JournalFile + ".damaged") == Copies.That.Files.at(JournalFile), "and it is kept, byte for byte");
+
+	// The run goes on from there, and the journal it writes next is its own.
+	{
+		FSaveStore Store(Mixed, "Run");
+		Report = Store.Load();
+		EXPECT_TRUE(Report.Notes.empty() && Store.All() == Copies.ThisAtItsTidyUp && Store.LastSequence() == 14, "the next start has nothing to say, and counts on after the numbers the other copy used");
+		EXPECT_TRUE(Store.Put(200, "Cash", Text("next")), "a change is saved");
+	}
+	EXPECT_TRUE(Holds(SimTest::Reopen(Mixed, &Report), "Cash", "next") && Report.JournalRecordsApplied == 1 && Report.Notes.empty(), "and is there at the next start");
+
+	// A journal is only ever refused by a snapshot that isn't its own.
+	FMemoryStorage Alone = Copies.This;
+	EXPECT_TRUE(SimTest::Reopen(Alone, &Report) == Copies.ThisAtItsEnd && Report.JournalRecordsApplied == 4 && Report.Notes.empty(), "its own four changes load as always");
+
+	// The main file and the spare gone as well: the other copy's journal can't be a run of its own.
+	FMemoryStorage OnlyJournal;
+	OnlyJournal.Files[JournalFile] = Copies.That.Files.at(JournalFile);
+	SimTest::Reopen(OnlyJournal, &Report);
+	EXPECT_TRUE(!Report.bLoaded && OnlyJournal.Files.at(JournalFile) == Copies.That.Files.at(JournalFile), "a journal alone is refused and left as it is");
+}
+
+SIM_TEST("the mark is the moment's own: the same in both file layouts, and another one for any other moment")
+{
+	const FTwoCopies Copies;
+	const FBytes& Main = Copies.This.Files.at(Snapshot);
+	const std::uint32_t Mark = SnapshotMark(Main);
+	EXPECT_TRUE(InFirstLayout(Main) != Main && SnapshotMark(InFirstLayout(Main)) == Mark, "the layout doesn't change it");
+	EXPECT_TRUE(SnapshotMark(EncodeSnapshot(Copies.ThisAtItsTidyUp, 10)) == Mark, "the same moment written again has the same one");
+	EXPECT_TRUE(SnapshotMark(EncodeSnapshot(Copies.ThisAtItsTidyUp, 11)) != Mark, "another change number is another moment");
+	EXPECT_TRUE(SnapshotMark(Copies.That.Files.at(Snapshot)) != Mark, "and so is the other copy at the same number, in a file of the same size");
+	const FBytes Header = EncodeJournalHeader(Mark);
+	const FBytes& Own = Copies.This.Files.at(JournalFile);
+	EXPECT_TRUE(Header.size() == JournalHeaderSize && Own.size() > Header.size() && std::equal(Header.begin(), Header.end(), Own.begin()), "the journal starts with the mark of its main file");
+	std::set<std::uint32_t> Marks;
+	for (const FSections& Moment : Copies.Moments)
+	{
+		Marks.insert(SnapshotMark(EncodeSnapshot(Moment, 10)));
+	}
+	std::set<std::string> Different;
+	for (const FSections& Moment : Copies.Moments)
+	{
+		Different.insert(InWords(Moment));
+	}
+	EXPECT_TRUE(Marks.size() == Different.size() && Marks.size() > 15, "every different moment has one of its own: " + std::to_string(Marks.size()) + " for " + std::to_string(Different.size()));
+	for (std::size_t Size = 0; Size <= 12; ++Size)
+	{
+		EXPECT_TRUE(SnapshotMark(FBytes(Size, 7)) == 0, "a file too short to be a snapshot has none");
+	}
+}
+
+SIM_TEST("a journal whose mark is damaged still gives back every change: its changes have checksums of their own")
+{
+	const FTwoCopies Copies;
+	for (std::size_t At = 8; At < JournalHeaderSize; ++At)
+	{
+		for (int Flip = 1; Flip < 256; ++Flip)
+		{
+			FMemoryStorage Disk = Copies.This;
+			Disk.Files.at(JournalFile)[At] ^= static_cast<std::uint8_t>(Flip);
+			FLoadReport Report;
+			const FSections Loaded = SimTest::Reopen(Disk, &Report);
+			const std::string Where = "byte " + std::to_string(At) + " changed by " + std::to_string(Flip) + ": ";
+			EXPECT_TRUE(Report.bLoaded && Loaded == Copies.ThisAtItsEnd && Report.JournalRecordsApplied == 4 && Report.ChangesLost == 0 && Report.JournalBytesDropped == 0, Where + "nothing is lost");
+			EXPECT_TRUE(Report.Notes.size() == 1 && AnyNote(Report, "The start of the journal is damaged"), Where + "and the log says it couldn't be checked");
+		}
+	}
+
+	// With no change after it there is nothing to check, and nothing to say.
+	FMemoryStorage Disk = Copies.This;
+	Disk.Files.at(JournalFile).resize(JournalHeaderSize);
+	Disk.Files.at(JournalFile)[9] ^= 0x20;
+	FLoadReport Report;
+	EXPECT_TRUE(SimTest::Reopen(Disk, &Report) == Copies.ThisAtItsTidyUp && Report.Notes.empty() && Report.ChangesLost == 0, "an empty journal with a damaged mark says nothing");
+}
+
+SIM_TEST("a journal cut off while it was being emptied holds nothing, and nothing is called lost")
+{
+	const FTwoCopies Copies;
+	const FBytes Header(Copies.This.Files.at(JournalFile).begin(), Copies.This.Files.at(JournalFile).begin() + JournalHeaderSize);
+	for (std::size_t Size = 0; Size <= Header.size(); ++Size)
+	{
+		FMemoryStorage Disk = Copies.This;
+		Disk.Files[JournalFile] = FBytes(Header.begin(), Header.begin() + static_cast<std::ptrdiff_t>(Size));
+		FLoadReport Report;
+		const FSections Loaded = SimTest::Reopen(Disk, &Report);
+		EXPECT_TRUE(Report.bLoaded && Loaded == Copies.ThisAtItsTidyUp && Report.ChangesLost == 0 && Report.Notes.empty() && Report.JournalBytesDropped == (Size < Header.size() ? Size : 0),
+			"after " + std::to_string(Size) + " bytes: " + (Report.Notes.empty() ? "" : Report.Notes[0]));
+		EXPECT_TRUE(Disk.Files.count(JournalFile + ".damaged") == 0, "and no copy of it is kept");
+	}
+}
+
+SIM_TEST("the main save file damaged right after a start loses nothing: the spare is the same moment, so the journal goes on from it too")
+{
+	// The spare is the main file of the start before, and a start with nothing to add writes the same
+	// moment again. So the journal's changes fit on the spare as well as on the main file, and they
+	// have to be used on it: they may be a whole evening's play. Also right after the update that
+	// brought the mark, when the spare is still in the first file layout, and when the update itself
+	// finds the main file damaged, with everything still in the first.
+	struct FCase
+	{
+		std::string Which;
+		bool bSpareInFirst;
+		bool bAllInFirst;
+	};
+	for (const FCase& Case : { FCase{ "a spare in today's layout: ", false, false }, FCase{ "a spare in the first file layout: ", true, false }, FCase{ "every file in the first layout: ", true, true } })
+	{
+		const std::string& Which = Case.Which;
+		FMemoryStorage Disk;
+		std::vector<FSections> Moments;
+		{
+			FSaveStore Store(Disk, "Run");
+			Store.Load();
+			PlayOn(Store, "both", 1, 6, 6, Moments);
+		}
+		const auto AllInFirst = [&Disk]
+		{
+			for (const std::string& Name : { Snapshot, Backup, JournalFile })
+			{
+				Disk.Files.at(Name) = InFirstLayout(Disk.Files.at(Name));
+			}
+		};
+		if (Case.bSpareInFirst)
+		{
+			AllInFirst();
+		}
+		FSections End;
+		{
+			FSaveStore Store(Disk, "Run");
+			const FLoadReport Report = Store.Load();
+			EXPECT_TRUE(Report.bLoaded && Report.Notes.empty() && Store.All() == Moments.back(), Which + "the save loads");
+			PlayOn(Store, "then", 7, 10, 100, Moments);
+			End = Store.All();
+		}
+		EXPECT_TRUE(Disk.Files.at(Backup)[4] == (Case.bSpareInFirst ? 1 : FileFormatVersion) && Disk.Files.at(Snapshot)[4] == FileFormatVersion, Which + "that is what it is");
+		if (Case.bAllInFirst)
+		{
+			Disk.Files.at(Backup) = Disk.Files.at(Snapshot); // the game before the update wrote both
+			AllInFirst();
+		}
+		for (const bool bGone : { false, true })
+		{
+			FMemoryStorage Hurt = Disk;
+			Hurt.Files.at(Snapshot)[20] ^= 0x40;
+			if (bGone)
+			{
+				Hurt.Files.erase(Snapshot);
+			}
+			FLoadReport Report;
+			const FSections Loaded = SimTest::Reopen(Hurt, &Report);
+			EXPECT_TRUE(Report.bLoaded && Report.SnapshotFile == Backup && Loaded == End, Which + (bGone ? "main file gone, " : "main file damaged, ") + "everything is back: " + InWords(Loaded));
+			EXPECT_TRUE(Report.JournalRecordsApplied == 4 && Report.ChangesLost == 0, Which + "all four changes come from the journal");
+		}
+	}
+}
+
+// ---- Saves in the first file layout, from before the journal had its mark ----
+
+SIM_TEST("a save in the first file layout loads whole, journal and all, and is in today's layout from then on")
+{
+	const FTwoCopies Copies;
+	FMemoryStorage Old;
+	for (const std::string& Name : { Snapshot, Backup, JournalFile })
+	{
+		Old.Files[Name] = InFirstLayout(Copies.This.Files.at(Name));
+	}
+	EXPECT_TRUE(Old.Files.at(JournalFile).size() == Copies.This.Files.at(JournalFile).size() - 8, "its journal has no mark");
+	const auto Before = Old.Files;
+	FLoadReport Report;
+	EXPECT_TRUE(SimTest::Reopen(Old, &Report) == Copies.ThisAtItsEnd && Report.JournalRecordsApplied == 4 && Report.Notes.empty() && Report.ChangesLost == 0, "all of it loads, without a word");
+	EXPECT_TRUE(Old.Files.at(Snapshot)[4] == FileFormatVersion && Old.Files.at(JournalFile) == EncodeJournalHeader(SnapshotMark(Old.Files.at(Snapshot))),
+		"the main file is in today's layout, and the emptied journal has its mark");
+	EXPECT_TRUE(Old.Files.at(Backup) == Before.at(Snapshot), "and the spare is the old main file, as it was");
+
+	// The update's first start, with the power going at every step of it.
+	bool bFinished = false;
+	int Steps = 0;
+	for (; !bFinished && Steps < 5000; ++Steps)
+	{
+		FMemoryStorage Disk;
+		Disk.Files = Before;
+		Disk.CrashBudget = Steps;
+		{
+			FSaveStore Store(Disk, "Run");
+			Store.Load();
+		}
+		bFinished = !Disk.bCrashed;
+		Disk.bCrashed = false;
+		Disk.CrashBudget = -1;
+		const FSections Loaded = SimTest::Reopen(Disk, &Report);
+		EXPECT_TRUE(Report.bLoaded && Loaded == Copies.ThisAtItsEnd && Report.ChangesLost == 0 && !AnyNote(Report, "journal"),
+			"power lost after " + std::to_string(Steps) + " bytes: " + InWords(Loaded) + (Report.Notes.empty() ? "" : "; " + Report.Notes.back()));
+	}
+	EXPECT_TRUE(bFinished && Steps > 50, "every step was tried: " + std::to_string(Steps));
+}
+
+SIM_TEST("a journal in the first file layout is never put on top of a save in today's, even when its numbers follow on")
+{
+	const FTwoCopies Copies;
+	for (const std::string& Whose : { std::string("this"), std::string("that") })
+	{
+		// Such as an old copy of the folder, from before the update, with only its journal put back.
+		FMemoryStorage Disk = Copies.This;
+		Disk.Files[JournalFile] = InFirstLayout((Whose == "this" ? Copies.This : Copies.That).Files.at(JournalFile));
+		const FBytes Old = Disk.Files.at(JournalFile);
+		FLoadReport Report;
+		const FSections Loaded = SimTest::Reopen(Disk, &Report);
+		EXPECT_TRUE(Report.bLoaded && Loaded == Copies.ThisAtItsTidyUp && Report.JournalRecordsApplied == 0, "the main file is used alone: " + InWords(Loaded));
+		EXPECT_TRUE(Report.ChangesLost == 4 && Report.Notes.size() == 1 && AnyNote(Report, "The journal belongs to another copy of this save"), "the log says so");
+		EXPECT_TRUE(Disk.Files.count(JournalFile + ".damaged") == 1 && Disk.Files.at(JournalFile + ".damaged") == Old, "and the journal is kept");
+	}
+
+	// The other way round, an old main file with a newer journal, goes by the mark.
+	FMemoryStorage Own = Copies.This;
+	Own.Files.at(Snapshot) = InFirstLayout(Own.Files.at(Snapshot));
+	FLoadReport Report;
+	EXPECT_TRUE(SimTest::Reopen(Own, &Report) == Copies.ThisAtItsEnd && Report.Notes.empty(), "a journal that carries the mark of an old main file goes on from it");
+	FMemoryStorage Another = Copies.This;
+	Another.Files.at(Snapshot) = InFirstLayout(Copies.That.Files.at(Snapshot));
+	Another.Files.erase(Backup);
+	const FSections Loaded = SimTest::Reopen(Another, &Report);
+	EXPECT_TRUE(IsOneOf(Loaded, Copies.Moments) && Report.JournalRecordsApplied == 0 && AnyNote(Report, "belongs to another copy of this save"), "and never from another old main file: " + InWords(Loaded));
+}
+
+SIM_TEST("a journal whose first eight bytes are damaged counts what was lost right in both layouts, and an empty one lost nothing")
+{
+	const FTwoCopies Copies;
+	const FBytes Four = Copies.This.Files.at(JournalFile);
+	const FBytes None(Four.begin(), Four.begin() + JournalHeaderSize);
+	struct FCase
+	{
+		std::string What;
+		FBytes Bytes;
+		int Lost;
+	};
+	const FCase Cases[] = {
+		{ "four changes, today's layout", Four, 4 }, { "four changes, the first layout", InFirstLayout(Four), 4 },
+		{ "no changes, today's layout", None, 0 }, { "no changes, the first layout", InFirstLayout(None), 0 },
+	};
+	for (const FCase& Case : Cases)
+	{
+		FMemoryStorage Disk = Copies.This;
+		Disk.Files.at(JournalFile) = Case.Bytes;
+		Disk.Files.at(JournalFile)[0] = 'X';
+		FLoadReport Report;
+		const FSections Loaded = SimTest::Reopen(Disk, &Report);
+		EXPECT_TRUE(Report.bLoaded && Loaded == Copies.ThisAtItsTidyUp && Report.Notes.size() == 1 && AnyNote(Report, "The journal is damaged"), Case.What + ": the main file is used alone");
+		EXPECT_TRUE(Report.ChangesLost == Case.Lost, Case.What + ": " + std::to_string(Report.ChangesLost) + " called lost");
+		EXPECT_TRUE(static_cast<int>(Disk.Files.count(JournalFile + ".damaged")) == (Case.Lost > 0 ? 1 : 0), Case.What + ": a copy is kept only if something was lost");
+	}
+
+	// An old journal whose change is already in the main file, because the power went in the middle
+	// of the first tidy-up after the update: nothing in it is lost either.
+	FMemoryStorage Leftover = Copies.This;
+	Leftover.Files.at(JournalFile) = InFirstLayout(None);
+	const FBytes Record = EncodeJournalRecord(10, { { { 200, "Bags" }, false, Text("this 10") } });
+	Leftover.Files.at(JournalFile).insert(Leftover.Files.at(JournalFile).end(), Record.begin(), Record.end());
+	Leftover.Files.at(JournalFile)[1] = 'X';
+	FLoadReport Report;
+	EXPECT_TRUE(SimTest::Reopen(Leftover, &Report) == Copies.ThisAtItsTidyUp && Report.ChangesLost == 0, "a change the main file holds isn't called lost: " + std::to_string(Report.ChangesLost));
 }
 
 // ---- A save somebody made by hand ----

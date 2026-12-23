@@ -19,8 +19,9 @@
 // with -DFUZZ_GROW_SEEDS=20000 (it then prints what the plays walked through).
 //
 // One thing the search found is still counted here (see StalePans below): hours and burps
-// that leave the pan showing more than its batch weighs. Nothing in a play settles the pan,
-// so those pans reach SealBag, which has to lower them and refuse a reading that has gone.
+// that leave the pan showing more than its batch weighs. A grab settles the pan, but hours
+// and burps after the last grab don't, so those pans reach SealBag, which has to lower them
+// and refuse a reading that has gone.
 // Run them with: bash Tools/test-sim.sh
 
 #include "CraftData.h"
@@ -621,7 +622,7 @@ namespace
 				if (Batch.Stage == EBatchStage::Drying && Dice.Chance(JarChance))
 				{
 					const std::uint64_t Numbers = Folded(Batch);
-					MoveToJar(Batch);
+					MoveToJar(Batch, Rules);
 					++Counts.Jarred;
 					Holds(Play, Batch.Stage == EBatchStage::Curing, "the jar didn't take the batch");
 					Batch.Stage = EBatchStage::Drying;
@@ -648,18 +649,20 @@ namespace
 					const CraftSim::EGrab Grab = static_cast<CraftSim::EGrab>(Dice.Below(3));
 					const float Left = CraftSim::GramsLeftOffPan(Batch, Pan);
 					const float Added = CraftSim::AddToPan(Pan, Batch, Table.Rules, Grab, Grabs);
+					const float Settled = PanBefore < WeightGrams(Batch) ? PanBefore : WeightGrams(Batch);
 					Within(Play, Added, 0.f, Left, "a grab onto the pan");
-					// Buds that dried or were burped with some on the pan can leave the pan reading high; a grab never adds to that.
-					Holds(Play, Pan.TrueGrams <= WeightGrams(Batch) * 1.00001f || Pan.TrueGrams == PanBefore, "a grab put more on the pan than the batch holds", static_cast<double>(Pan.TrueGrams - WeightGrams(Batch)));
-					Holds(Play, Pan.TrueGrams >= PanBefore, "adding to the pan lightened it", static_cast<double>(Pan.TrueGrams));
+					// Buds that dried or were burped with some on the pan come off it before the grab lands.
+					Holds(Play, Pan.TrueGrams <= WeightGrams(Batch) * 1.00001f, "a grab left more on the pan than the batch holds", static_cast<double>(Pan.TrueGrams - WeightGrams(Batch)));
+					Holds(Play, Pan.TrueGrams >= Settled, "adding to the pan lightened it", static_cast<double>(Pan.TrueGrams));
 					break;
 				}
 				case 4:
 				{
 					const CraftSim::EGrab Grab = static_cast<CraftSim::EGrab>(Dice.Below(3));
-					const float Taken = CraftSim::TakeFromPan(Pan, Table.Rules, Grab, Grabs);
-					Within(Play, Taken, 0.f, PanBefore, "a grab off the pan");
-					Within(Play, Pan.TrueGrams, 0.f, PanBefore, "the pan after a grab came off");
+					const float Taken = CraftSim::TakeFromPan(Pan, Batch, Table.Rules, Grab, Grabs);
+					const float Settled = PanBefore < WeightGrams(Batch) ? PanBefore : WeightGrams(Batch);
+					Within(Play, Taken, 0.f, Settled, "a grab off the pan");
+					Within(Play, Pan.TrueGrams, 0.f, Settled, "the pan after a grab came off");
 					break;
 				}
 				case 5:
@@ -688,7 +691,7 @@ namespace
 							}
 							else
 							{
-								CraftSim::TakeFromPan(Pan, Table.Rules, Grab, Grabs);
+								CraftSim::TakeFromPan(Pan, Batch, Table.Rules, Grab, Grabs);
 							}
 						}
 					}

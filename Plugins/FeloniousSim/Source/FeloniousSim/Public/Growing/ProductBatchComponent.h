@@ -76,6 +76,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Batch")
 	bool HasProduct() const { return View.Stage != EProductBatchStage::Empty; }
 
+	/** Whether buds can be taken out now: it holds some, and its saving hasn't stopped (then Take Product gives none). Works for every player. Ask this before offering to take any. */
+	UFUNCTION(BlueprintPure, Category = "Batch")
+	bool CanTakeProduct() const { return HasProduct() && !View.bNotBeingSaved; }
+
+	/** Whether a harvest can be hung here now: it's empty, and its saving hasn't stopped (then Harvest Into is refused). Works for every player. Ask this and the pot's Can Harvest before offering a cut. */
+	UFUNCTION(BlueprintPure, Category = "Batch")
+	bool CanTakeHarvest() const { return !HasProduct() && !View.bNotBeingSaved; }
+
 	/** What every player sees of the batch. */
 	UFUNCTION(BlueprintPure, Category = "Batch")
 	FProductBatchView GetView() const { return View; }
@@ -109,6 +117,7 @@ private:
 	// Writes a mistake in the set-up to the log and, in red, on the screen.
 	void ReportProblem(const FString& Message) const;
 	void PublishView();
+	void StopSaving();
 	void TickTestClock();
 	FString GetSaveKey() const;
 	bool RestoreFromSave();

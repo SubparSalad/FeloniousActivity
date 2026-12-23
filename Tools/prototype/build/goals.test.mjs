@@ -133,6 +133,15 @@ const steps = {
     check(fill(room([0], { bags: ['Eighth', 'Quarter'], orders: [order(1, 'Eighth', 'Haggling')] }), 'Quarter'), 'the small bag goes to the small order');
     check(fill(room([8], { orders: [order(1, 'Quarter', 'Texted')] }), 'Quarter'), 'a text not answered takes nothing');
     check(!fill(room([8], { baggies: 0 }), 'Quarter'), 'buds with no baggie can\'t be sold');
+    // A promise nobody can keep doesn't stand in the way of one that can be kept.
+    check(fill(room([1], { bags: ['Eighth', 'Eighth'], orders: [order(1, 'Quarter', 'Accepted')] }), 'Eighth'), 'a bag for this one is on the table, whatever else was promised');
+    check(!fill(room([1], { bags: ['Eighth'], orders: [order(1, 'Quarter', 'Accepted'), order(2, 'Eighth', 'Accepted')] }), 'Eighth'), 'the only eighth is promised');
+    check(!fill(room([7], { orders: [order(1, 'Eighth', 'Accepted')] }), 'Quarter'), 'a yes to this one would break a promise that can be kept');
+    // A quarter on offer for an eighth is as good as gone, and so is the order it is haggled for.
+    const haggle = (sizes) => ({ ...room([0], { orders: [order(1, 'Eighth', 'Haggling')] }),
+      bags: sizes.map((size, i) => ({ number: i + 1, size })), door: { caller: { status: 'Haggling', order: 1, bag: 1 } } });
+    check(!fill(haggle(['Quarter', 'Eighth']), 'Quarter'), 'the quarter on offer can\'t be promised again');
+    check(fill(haggle(['Quarter', 'Eighth']), 'Eighth'), 'the eighth left over still can');
     // And on the real core: the jar covers the first quarter, and not an eighth on top of it.
     take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
     send('closet');
@@ -141,6 +150,53 @@ const steps = {
     check(canFill(view, packages, first), 'the first order can be filled from the jar');
     send('phone'); send(`read ${first.customer}`); send(`accept ${first.id}`);
     check(!canFill(view, packages, order(99, 'Eighth')), 'the jar is spoken for');
+  },
+  'the strip never asks for a bag that can\'t be made'() {
+    const names = core.rules.contacts.map((c) => c.row);
+    const order = (id, size, status = 'Accepted', minute = 1440 + 1100 + id) => ({ id, package: size, status, customer: names[id % 2], visitMinute: minute });
+    const day2 = (change) => ({ ...ui(), view: { ...view, clock: { ...view.clock, day: 2 }, closet: { opened: true }, orders: [], bags: [], trays: [],
+      pot: { ...view.pot, soil: true, planted: true, stage: 'Vegetative' }, phone: { ...view.phone, unread: 0 }, mattress: { lit: false }, ...change } });
+    const at = (caller) => ({ open: true, knocking: false, caller: { customer: names[0], order: 9, status: 'AtDoor', ...caller } });
+    const tray = (grams, where = 'table') => ({ key: 'Tray1', kind: 'stash', product: 'x', grams, where });
+    const bag = (number, size) => ({ number, size, product: 'x' });
+    const say = (change, key, thing, ...words) => {
+      const goal = nextGoal(day2(change));
+      check(goal.key === key && goal.thing === thing, `"${goal.text}" (${goal.key}, ${goal.thing}), expected ${key}, ${thing || 'nothing to touch'}`);
+      for (const word of words) check(goal.text.includes(word), `"${goal.text}" does not say "${word}"`);
+      check(goal.text.length <= 46, `"${goal.text}" is too long`);
+    };
+    say({ trays: [tray(8)], orders: [order(1, 'Eighth')] }, 'bag', 'scale', 'eighth');
+    say({ trays: [tray(8, 'closet')], orders: [order(1, 'Eighth')] }, 'stash', 'stash', 'Carry');
+    say({ trays: [tray(1)], bags: [bag(1, 'Quarter')], orders: [order(1, 'Eighth')] }, 'wait', '', 'Hand', 'quarter');
+    say({ trays: [tray(1)], orders: [order(1, 'Eighth')] }, 'wait', '', 'Not enough bud');
+    say({ trays: [tray(1)], orders: [order(1, 'Eighth'), order(2, 'Gram')] }, 'bag', 'scale', 'gram');
+    // The quarter is for the customer who asked for one, so there is nothing for the first.
+    say({ trays: [tray(1)], bags: [bag(1, 'Quarter')], orders: [order(1, 'Eighth'), order(2, 'Quarter')] }, 'wait', '', 'comes at');
+    // And at the open door.
+    say({ trays: [tray(8)], door: at({ package: 'Eighth' }) }, 'rush', 'scale', 'Weigh an eighth');
+    say({ trays: [tray(1)], bags: [bag(1, 'Quarter')], door: at({ package: 'Eighth' }) }, 'fetch', 'bag-1', 'Take a quarter');
+    say({ trays: [tray(1)], bags: [bag(1, 'Eighth')], door: at({ package: 'Quarter' }) }, 'short', 'door', 'nothing to sell');
+    page.held = 'bag:1';
+    say({ trays: [tray(1)], bags: [bag(1, 'Quarter')], door: at({ package: 'Eighth' }) }, 'hand', 'gap', 'Hand');
+    page.held = '';
+    // Rent that is in the jar is not asked for.
+    const paid = { jar: { cents: view.rent.cents } };
+    say(paid, 'rent', '', 'covered');
+    say({ jar: { cents: 0 } }, 'rent', '', 'rent by');
+  },
+  'the page is told which bag is being haggled over'() {
+    take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
+    send('closet'); send('stash');
+    until(() => view.orders.length > 0, 'the first text');
+    const first = view.orders[0];
+    send('phone'); send(`read ${first.customer}`); send(`accept ${first.id}`);
+    send('size Quarter');
+    for (let i = 0; i < 200 && view.scale.reading < view.scale.targetGrams - 0.05; i += 1) send(view.scale.targetGrams - view.scale.reading > 1 ? 'add pinch' : 'add crumb');
+    send('seal');
+    until(() => view.door.knocking, 'the knock');
+    send('door open'); send(`offer ${view.bags[0].number}`);
+    check(view.door.caller && view.door.caller.status === 'Haggling', `the caller haggles (${view.door.caller && view.door.caller.status})`);
+    check(view.door.caller.bag === view.bags[0].number, `the bag on offer is named (${view.door.caller.bag})`);
   },
   'an empty seed packet is said, not left to be found'() {
     take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
@@ -155,6 +211,18 @@ const steps = {
     const more = nextGoal({ ...ui(), view: { ...day2, pot: { ...day2.pot, seeds: 1 } } });
     check(more.key === 'seed', `with a seed left the strip says "${more.text}"`);
   },
+  'somebody waiting with the pan short and no more on the table: the stash jar comes over first'() {
+    take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
+    send('closet');
+    const jar = { key: 'stash', kind: 'stash', where: 'closet', grams: 8, product: '' };
+    const caller = { customer: 'Lenny', package: 'Quarter', status: 'AtDoor' };
+    const tray = { key: 'Tray1', kind: 'harvest', where: 'table', grams: 0, product: '' }; // all of it is on the pan
+    const waiting = { ...view, bags: [], orders: [{ id: 1, ...caller, visitMinute: 0 }], door: { ...view.door, caller }, trays: [jar, tray] };
+    const said = (reading) => nextGoal({ ...ui(), view: { ...waiting, scale: { ...view.scale, tray: 'Tray1', reading } } }).key;
+    check(said(0) === 'stash', `with an empty pan the strip says ${said(0)}`);
+    check(said(2) === 'stash', `with 2 g of a quarter on the pan it says ${said(2)}`);
+    check(said(8.9) === 'rush', `with a quarter already on the pan it says ${said(8.9)}`);
+  },
   'a tick is for a step you finished, never for something that came up'() {
     for (const [from, to] of [['closet', 'soil'], ['soil', 'seed'], ['seed', 'stash'], ['stash', 'listen'], ['answer', 'bag'], ['bag', 'wait'],
       ['knock', 'fetch'], ['knock', 'rush'], ['rush', 'fetch'], ['fetch', 'hand'], ['hand', 'rent'], ['hand', 'bed'], ['water', 'listen'], ['read', 'bag']]) {
@@ -164,6 +232,8 @@ const steps = {
       ['wait', 'bed'], ['rent', 'bed'], ['listen', 'rent'], ['bag', 'rush'], ['wait', 'fetch'], ['bag', 'bag'], ['', 'closet'], ['bed', '']]) {
       check(!stepDone(from, to), `${from || 'nothing'} to ${to || 'nothing'} is not a finished step`);
     }
+    // Shutting the door on somebody, or losing them over the price, finishes nothing.
+    for (const from of ['rush', 'fetch', 'hand', 'haggle', 'short']) check(!stepDone(from, 'rent', true), `a caller turned away at "${from}" is not a finished step`);
   },
   'cash counts up without going back, and ends on the exact sum'() {
     for (const [from, to] of [[0, 4000], [12550, 16550], [0, 250], [9999, 10000], [500, 500], [7000, 3000]]) {

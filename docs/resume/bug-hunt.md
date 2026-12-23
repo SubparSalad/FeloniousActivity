@@ -1,8 +1,8 @@
-# Bug hunt page
+# Bug hunt pages
 
-- **Status:** pull request open; waiting for checks and merge.
-- **Decisions:** a page beside the patch notes (`docs/bug-hunt/README.md`), linked from the front page. One file per bug in `docs/bug-hunt/bugs/`. Days are the day fixed; open bugs sit on top.
-- **Done:** `Tools/bugs.py`, tests, check-repo step 23, 86 bug files from history (fix commits and the changelog's Fixed list), The page is refreshed by `python3 Tools/bugs.py`, run by the daily checkers (no workflow writes to `main`).
+- **Status:** the pages that explain every fix are in a pull request from `claude/project-thread-23llvy`, waiting for checks and merge.
+- **Decisions:** one file per bug in `docs/bug-hunt/bugs/`, which also holds its explanation (Title, Page, Commit, two parts with diff blocks). `Tools/bugs.py` makes the first page and the eleven in `docs/bug-hunt/fixes/`. A fix without an explanation only gets a line in the check and in the list, so it never blocks a pull request.
+- **Done:** 187 fixes explained; the first 165 also checked by a second reader. `--code` compares quotes with their commits. The front page of the fixes (how to read one, eight common mistakes) is written by hand.
 - **Open question:** none.
-- **Next:** after merge, tell the coordinator the one line for other threads; mark open bugs fixed as pull requests 201, 203, 208 and 209 merge.
-- **Risk:** an open bug stays listed if its fixing thread doesn't add the `Fixed:` line.
+- **Next:** 1. merge. 2. The weekly bug checks explain any fix listed as "not explained yet", then run `python3 Tools/bugs.py --code` and `python3 Tools/bugs.py`. 3. Eight open bugs found by the readers wait for a fix.
+- **Risk:** threads that began before this merged add fixes without explaining them.

@@ -55,6 +55,8 @@ STRUCT_FILES = [DATA / "row-structs.md", *sorted(ROOT.glob("Plugins/*/Source/**/
 # Add a column here only if one of those is true of it.
 NOT_SHOWN = {
     "Notes",        # designer notes
+    "Slices",       # the slices a preset plays, by name, for the loaders
+    "Slice",        # the slice a row belongs to, by name
     "VoiceCard",    # how a voice should sound, for whoever makes it
     "ColorHex",     # a color code
     "SeenAs",       # what the room shows when a sound plays, for the builder

@@ -36,6 +36,7 @@ Reason_NothingPlanted,1,Reason,Nothing planted yet,Scissors or water at a pot wi
 Reason_NotReadyToCut,1,Reason,Not ready to cut,Scissors at a plant with no buds yet.
 Reason_NeedsScissors,1,Reason,Needs the scissors,A ripe plant with no scissors in hand.
 Reason_TrayFull,1,Reason,The tray is still full,Scissors at a ripe plant while the last harvest is still on the tray.
+Reason_NotBeingSaved,1,Reason,Not being saved,Scissors at a pot or the scale at a tray that has stopped saving. A red message says why. Players should never see this one.
 Reason_LampHighest,1,Reason,As high as it goes,The lamp at its top notch.
 Reason_LampLowest,1,Reason,As low as it goes,The lamp at its bottom notch.
 Reason_InUse,1,Reason,In use,The phone or the scale while the other player has it.
@@ -44,9 +45,12 @@ Reason_NothingLeft,1,Reason,Nothing left to weigh,At the scale: the tray or the 
 Reason_PanNotEmpty,1,Reason,Empty the pan first,At the scale: the buds on the pan are from another batch. Two batches never share a bag.
 Reason_PanEmpty,1,Reason,Nothing on the pan,At the scale: takes the place of the words Seal bag and Take back.
 Reason_NoBaggies,1,Reason,Out of baggies,At the scale: takes the place of the words Seal bag.
-Reason_NothingToSell,1,Reason,Nothing to sell yet,The smaller line on the phone's Accept button while there is no product.
+Reason_NothingToSell,1,Reason,Not enough to sell yet,The smaller line on the phone's Accept button while there is not enough product for an order.
 Reason_NeedsBag,1,Reason,Needs a sealed bag,A customer at the gap and something in hand that isn't a sealed bag.
 Reason_LessThanAsked,1,Reason,Less than they asked for,The customer won't take a bag that looks like a smaller size. 'They' is one person whose gender the line never says.
+Reason_PotTaken,4,Reason,The pot's taken,The grower's cut: a seed packet while a plant is in the pot.
+Reason_NothingToHang,4,Reason,Nothing to hang yet,The grower's cut: the drying line with no cut branch in the room.
+Reason_TooDampToBag,4,Reason,Too damp to bag. The stems still bend,The grower's cut: the scale while the only bud is still on the drying line. The thought BagDamp goes with it.
 Hint_PickUp,1,Hint,The same key puts it down,The first thing a player picks up.
 Hint_Phone,1,Hint,Esc or right click puts it back,The phone. Esc is the key's name.
 Hint_Phone_Pad,1,Hint,B puts it back,The phone with a gamepad. B is the button's name.
@@ -75,7 +79,7 @@ Price_Step,1,Screen,{Step} a step,How much one press of plus or minus moves the 
 Scale_OrderLine,1,Screen,{Customer} · {Amount} · around {Time},One accepted order at the scale.
 Scale_NoOrders,1,Screen,None right now,Under the heading Orders to fill.
 Scale_BagsMade,1,Screen,Bags made today: {Count},
-Weight_Grams,1,Screen,{Number} g,Every weight in the game. The number has one decimal place at most.
+Weight_Grams,1,Screen,{Number} g,"Every weight in the game. The number has one decimal place at most, or two on the jeweler's scale."
 Name_Empty,1,Screen,It needs a name.,Done was pressed with nothing typed. It is the product that needs the name.
 Name_Count,1,Screen,{Count} / {Most},Letters typed so far and how many there is room for: 5 / 24.
 Door_Offer,1,Screen,{Customer} offers {OfferPrice} for {Amount}.,
@@ -154,7 +158,7 @@ Difficulty_NormalLine,6,Screen,"Tight, and fair about it. Start here.",
 Difficulty_Realistic,6,Screen,Realistic,
 Difficulty_RealisticLine,6,Screen,"Less money, sharper neighbors, and nobody rounds down.",Rounds down: nobody lets you off a few dollars.
 Pace_Ask,6,Screen,How long should a day take?,Offered on its own and never hidden inside a difficulty.
-Pace_Minutes,6,Screen,{Minutes} minutes,15 or 22 or 30. Always more than one.
+Pace_Minutes,6,Screen,{Minutes} minutes,15 or 24 or 30. Always more than one.
 Pace_Line,6,Screen,Longer days give you more time to read and think. Nothing else changes.,
 Pace_DoorAsk,6,Screen,How long do people wait at the door?,
 Pace_DoorUsual,6,Screen,The usual,

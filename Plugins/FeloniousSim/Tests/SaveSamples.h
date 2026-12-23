@@ -37,6 +37,8 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/InvestigatorSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/FrontSaveSections.h"
@@ -161,6 +163,7 @@ namespace SimTest
 			Pot.Troubles.Residue = 0.125f;
 			Pot.Genes.bHasGenome = true;
 			Pot.Genes.Genome = Genome(0.25f, false);
+			Pot.Genes.Evenness = 0.625f;
 			Pot.Genes.Luck[0] = -1.5f;
 			Pot.Genes.Luck[PlantSim::TraitCount - 1] = 2.25f;
 			Pot.Genes.Scent = PlantSim::EScent::FruityHerbal;
@@ -184,6 +187,10 @@ namespace SimTest
 			Tray.Batch.DryGrams = 21.5f;
 			Tray.Batch.DaysToDry = 6.f;
 			Tray.Batch.DrySmoothnessScore = 0.8f;
+			Tray.Batch.Thickness = 1.25f;
+			Tray.Batch.Sweat = 0.5f;
+			Tray.Batch.SweatInside = 1.5f;
+			Tray.Batch.bAired = true;
 			return Tray;
 		}
 
@@ -353,7 +360,27 @@ namespace SimTest
 			SaveSim::FDaySave Save;
 			Save.Day = { 4, 0.125f, 0.25f, true, true, true, true, true };
 			Save.Phone = { true, 1, 3 * 1440 + 21 * 60 + 40 };
+			Save.Closet = { true, false, true, 8, 20 };
 			return Save;
+		}
+
+		// A bag sold on credit last night, with what Kai thinks of it still on its way; the rent nobody has read about;
+		// and an order that came with an older save, so nobody knows its words.
+		inline PhoneSim::FLog Phone()
+		{
+			using PhoneSim::EValueKind;
+			PhoneSim::FLog Log;
+			Log.Texts = {
+				{ "Kai", Now - 1000, "DT_Barks", "Kai_Order_02", { { "Amount", EValueKind::Package, 0, 0.f, "Quarter" }, { "Time", EValueKind::Minute, Now - 840, 0.f, "" },
+					{ "ProductName", EValueKind::Typed, 0, 0.f, "Hallway Haze" } }, 14, true },
+				{ "Pruitt", Now - 180, "DT_Barks", "Pruitt_RentReminder_01", { { "Rent", EValueKind::Cents, 16000, 0.f, "" }, { "RentDay", EValueKind::Day, 14, 0.f, "" } }, 0, false },
+				{ "Lenny", Now - 90, "", "", {}, 17, false },
+				{ "Nadia", Now - 5, "DT_Barks", "Nadia_LightBag_01", { { "Weight", EValueKind::Grams, 0, 3.8125f, "" }, { "MemoryMinutes", EValueKind::Count, 45, 0.f, "" } }, 0, true },
+			};
+			Log.OnTheWay = { { "Kai", Now + 15, "DT_Barks", "Kai_LightBag_01", { { "Weight", EValueKind::Grams, 0, 6.4375f, "" }, { "Amount", EValueKind::Package, 0, 0.f, "Quarter" },
+				{ "Price", EValueKind::Cents, 7000, 0.f, "" } }, 14, false } };
+			Log.Cards = { { 14, "Kai", "Quarter", Now - 840, true, PhoneSim::EEnding::Sold, 7000 }, { 17, "Lenny", "Eighth", Now + 480, false, PhoneSim::EEnding::Open, 0 } };
+			return Log;
 		}
 
 		// Two crafts' worth, some of it from buds that got a little mold.
@@ -398,6 +425,32 @@ namespace SimTest
 			Money.Salary = { { Now - 2000, 31000 } };
 			Money.NextBooksMinute = Now + 3000;
 			return Money;
+		}
+
+		// A letter waiting for an answer, after an accountant and an earlier settlement.
+		inline InvestigatorSim::FFile Investigator()
+		{
+			using namespace InvestigatorSim;
+			FFile File;
+			File.Minute = Now;
+			File.FirstDay = 2;
+			File.UsedThroughDay = 3;
+			File.Trail[0] = { 4, 90000, 25000 };
+			File.Trail[1] = { 9, 1100000, 0 };
+			File.TrailCount = 2;
+			File.ShownRead = { Now - 100, 2 };
+			File.PayRead = { Now - 2000, 1 };
+			File.Stage = EStage::Asking;
+			File.CaseNumber = 2;
+			File.DueMinute = Now + 3000;
+			File.NotBeforeMinute = Now - 500;
+			File.LetterDay = 10;
+			File.Amount = 1150000;
+			File.Explained = 460000;
+			File.bAccountant = true;
+			File.SettledMinute = Now - 4000;
+			File.BooksReadMinute = Now - 2000;
+			return File;
 		}
 
 		// An open case: a tip, a search under a warrant and what it found, one thing thrown out,

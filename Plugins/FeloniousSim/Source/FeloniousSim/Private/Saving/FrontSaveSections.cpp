@@ -134,10 +134,15 @@ namespace SaveSim
 		template <typename TFields, typename TFronts>
 		void FrontsFields(TFields& Fields, TFronts& Fronts, const FFrontNames& Names)
 		{
-			auto& [Minute, RandomState, Shops, AwayUntilDay] = Fronts;
+			auto& [Minute, RandomState, PlayerRandomState, Shops, AwayUntilDay] = Fronts;
 			Fields.Must(1);
 			Fields.Minute(1, Minute);
 			Fields.Bits(2, RandomState);
+			if constexpr (TFields::bReading)
+			{
+				PlayerRandomState = FirstPlayerDice(RandomState); // a save from before there were two rows
+			}
+			Fields.Bits(5, PlayerRandomState);
 			Fields.List(3, Shops, [&Names](auto& Inner, auto& Shop) { ShopFields(Inner, Shop, Names); });
 			Fields.Whole(4, AwayUntilDay, 0, LastDay);
 			if constexpr (TFields::bReading)

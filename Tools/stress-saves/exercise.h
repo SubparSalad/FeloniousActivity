@@ -3,6 +3,7 @@
 #pragma once
 
 #include "common.h"
+#include "SaveSystemList.h"
 
 namespace Stress
 {
@@ -46,7 +47,7 @@ namespace Stress
 			switch (Pick(Rng, 6))
 			{
 			case 0: case 1: CraftSim::AddToPan(Scale.Pan, Batch, T.CraftRules, Grab, Scale.Random); break;
-			case 2: CraftSim::TakeFromPan(Scale.Pan, T.CraftRules, Grab, Scale.Random); break;
+			case 2: CraftSim::TakeFromPan(Scale.Pan, Batch, T.CraftRules, Grab, Scale.Random); break;
 			case 3: GearSim::UseOn(Scale.Gear, T.ScaleWear, 1 + static_cast<int>(Pick(Rng, 30))); break;
 			case 4:
 			{
@@ -94,11 +95,14 @@ namespace Stress
 		static const float Speeds[] = { 0.f, 0.5f, 1.f, 3.f };
 		for (int Step = 0; Step < 60; ++Step)
 		{
-			switch (Pick(Rng, 12))
+			switch (Pick(Rng, 16))
 			{
-			case 0: PlantSim::MoveToJar(Tray.Batch); break;
+			case 0: PlantSim::MoveToJar(Tray.Batch, Rules); break;
 			case 1: PlantSim::Burp(Tray.Batch, Rules); break;
 			case 2: PlantSim::TakeGrams(Tray.Batch, static_cast<float>(Pick(Rng, 8))); break;
+			case 3: PlantSim::HangBatch(Tray.Batch, Rules, Pick(Rng, 2) == 1, 0.25f * static_cast<float>(Pick(Rng, 5))); break;
+			case 4: PlantSim::SetLid(Tray.Batch, Rules, Pick(Rng, 2) == 1); break;
+			case 5: PlantSim::BackToLine(Tray.Batch, Rules); break;
 			default: PlantSim::AdvanceBatchGameHour(Tray.Batch, Rules, Speeds[Pick(Rng, 4)]); break;
 			}
 			PlantSim::GradeBatch(Tray.Batch, Rules);
@@ -491,6 +495,13 @@ namespace Stress
 		{
 			switch (Id.Type)
 			{
+#define SIM_EXERCISE(System) \
+			case SimTest::SaveSystem::System::Kind: \
+				ExerciseLater<SimTest::SaveSystem::System::FSave>(SimTest::SaveSystem::System::Name, Section, Rng, C, bReadersOnly, 60, \
+					&SimTest::SaveSystem::System::Read, &SimTest::SaveSystem::System::Write, &SimTest::SaveSystem::System::Step); \
+				break;
+			SIM_SAVE_SYSTEMS(SIM_EXERCISE) // the ones with files of their own
+#undef SIM_EXERCISE
 			case SaveSim::Section::RunInfo:
 			{
 				SaveSim::FRunInfoSave Info, Again;
@@ -623,6 +634,9 @@ namespace Stress
 				break;
 			case SaveSim::Section::Day:
 				ExerciseLater<SaveSim::FDaySave>("day", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadDay, &SaveSim::WriteDay, &SimTest::PlayDay::Step);
+				break;
+			case SaveSim::Section::Phone:
+				ExerciseLater<PhoneSim::FLog>("phone", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadPhone, &SaveSim::WritePhone, &SimTest::PlayPhone::Step);
 				break;
 			case SaveSim::Section::Bank:
 			{

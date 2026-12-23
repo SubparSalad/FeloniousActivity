@@ -1,0 +1,1 @@
+The dialogue check (`python3 Tools/story.py check`) takes about a third less time. It plays the rival crews' story some nine hundred times over, and now sorts the scenes by what starts them once for each, instead of looking through all of them every day. It checks the same things.

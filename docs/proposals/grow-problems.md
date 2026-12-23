@@ -1,5 +1,7 @@
 # What goes wrong with a grow
 
+> **Strain names changed on 23 December 2026.** This page uses the old ones. Short Notice is now Northern Lights Auto, Quiet Neighbor is Master Kush and Rent Party is Maui Wowie ([why](../research/cannabis-books.md#strains-and-breeding)).
+
 **Status: the simulation is written and tested, and nothing in Unreal calls it yet.** It's switched off until the version that adds it. Every number is a first guess, tuned only with simulated grows, until somebody plays it. It covers #14, #15, #133, #289 and #290 from [the demo plan](../one-room-demo.md). How the code works is in [the plugin's README](../../Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4), and how to change the numbers is in [Data/README.md](../../Data/README.md#what-goes-wrong-with-a-grow-demo-version-4).
 
 ## The idea
@@ -63,10 +65,10 @@ Everything else is in the room already: a fan, an open door, a weaker lamp, less
 - With the starter lamp or the SP-100, a careful grower with an $18 clip fan, who leaves the closet open at night, sees nothing go wrong. The bigger strains also need filtered water.
 - There is time to act. With every usual mistake, planted at any hour of the day, the first sign comes at least 16 in-game hours before the harvest, and mostly days before. The tightest is Short Notice in a closet nobody looks after, at 18 hours. A player who acts half a day after the sign saves at least two thirds of the plant and has buds fit to sell. A jar that smells damp gives about 12 in-game hours.
 - A closet kept shut and still, watered every morning, gives a batch that makes people sick. Of a Short Notice worth $78 as it is, $62 is left once the moldy buds are thrown away. Rent Party's fat buds rot right through.
-- A careful second grow in that same closet sells for $146 (Short Notice) or $301 (Rent Party).
-- **The biggest lamp asks for more, on purpose.** The SP-200 is sold for two plants in the tent. It runs hot and dry enough to bring mites to everybody, even with the exhaust fan and the closet open at night. Over two plants it gives half as much again as the SP-100 over one if the mites are ignored (Short Notice) and about twice as much with the bigger strains. Helpful bugs win most of the rest back, and so does leaving the door open by day, which lets light and smell out. Over a single plant it only beats the SP-100 if the mites are dealt with, and for Short Notice only with the door open.
+- A careful second grow in that same closet sells for $146 (Short Notice) or $317 (Rent Party).
+- **The biggest lamp asks for more, on purpose.** The SP-200 is sold for two plants in the tent. It runs hot and dry enough to bring mites to everybody, even with the exhaust fan and the closet open at night. Over two plants it gives half as much again as the SP-100 over one if the mites are ignored (Short Notice) and about twice as much with the bigger strains. Helpful bugs win most of the rest back, and so does leaving the door open by day, which lets light and smell out. Rent Party is hardy enough that mites cost it only 8%, and bugs win none of that back. Over a single plant it only beats the SP-100 if the mites are dealt with, and for Short Notice only with the door open.
 - A Rent Party under the SP-100 that is never fed gives 49 g in place of 58 g.
-- An exhaust that dies in early flower costs a quarter (Rent Party) to 40% (Short Notice) of the harvest, not all of it.
+- An exhaust that dies in early flower costs 30% (Rent Party) to 40% (Short Notice) of the harvest, not all of it.
 
 ## Still to do in version 4
 

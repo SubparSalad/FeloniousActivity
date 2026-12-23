@@ -19,7 +19,7 @@ Each one ends with "Nothing found", or with what it found and the file that caus
 
 - After changing what a save holds or how it is read: `damage`, then `store`.
 - After changing the session log or its replay: `log`.
-- A new kind of saved section needs adding to `common.h`, `exercise.h` and `make_seeds.cpp` here, or the damaged saves won't reach it.
+- A new kind of saved section needs its file in [Tests/SaveSystems](../../Plugins/FeloniousSim/Tests/SaveSystems/README.md), or the damaged saves won't reach it. Nothing here has to name it.
 
 If `store` finds something, the seed it prints plays the same rounds again. The quick versions of its tests are in [SaveStressTests.cpp](../../Plugins/FeloniousSim/Tests/SaveStressTests.cpp) and run with `bash Tools/test-sim.sh`.
 

@@ -5,8 +5,11 @@
 // adding and multiplying, so the same seed id gives the same plant every time.
 
 #include "Growing/StrainGenetics.h"
+
+#include "Core/PresetRows.h"
 #include "Growing/StrainGeneticsColumns.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace PlantSim
@@ -108,6 +111,53 @@ namespace PlantSim
 			return std::fabs(StrainValue) * Share * std::sqrt(static_cast<float>(2 * GeneSlots));
 		}
 
+		float MeanCopy(const FGenome& Genome, int Trait)
+		{
+			float Sum = 0.f;
+			for (int Slot = 0; Slot < GeneSlots; ++Slot)
+			{
+				Sum += Genome.Copies[Trait][Slot][0] + Genome.Copies[Trait][Slot][1];
+			}
+			return Sum / static_cast<float>(2 * GeneSlots);
+		}
+
+		// How far a parent's two copies of a trait lie apart: the squared gaps, summed over its slots.
+		float CopyGaps(const FGenome& Genome, int Trait)
+		{
+			float Sum = 0.f;
+			for (int Slot = 0; Slot < GeneSlots; ++Slot)
+			{
+				const float Gap = Genome.Copies[Trait][Slot][0] - Genome.Copies[Trait][Slot][1];
+				Sum += Gap * Gap;
+			}
+			return Sum;
+		}
+
+		// How alike the seeds of a cross come out, on the same scale as a packet's Stability
+		// (1 is all the same, 0 is as mixed as a strain with Stability 0). A parent hands over
+		// one of its two copies in every slot, so only slots where its copies differ make its
+		// seeds differ, and a small difference matters less than a big one.
+		float EvennessOfCross(const FGenome& Mother, const FGenome& Father, const FGeneticsRules& Rules)
+		{
+			float Mixed = 0.f;
+			int Traits = 0;
+			for (int Trait = 0; Trait < TraitCount; ++Trait)
+			{
+				const float Value = 0.5f * (MeanCopy(Mother, Trait) + MeanCopy(Father, Trait));
+				const float Stray = CopySpread(Value, Spread(Rules, Trait));
+				if (Stray <= 0.f)
+				{
+					continue; // the same in every plant of a strain
+				}
+				// One of two copies, picked at random, varies by a quarter of the squared gap. A strain
+				// with Stability 0 varies by Stray squared in each of its 2 x GeneSlots copies.
+				const float Gaps = 0.25f * (CopyGaps(Mother, Trait) + CopyGaps(Father, Trait));
+				Mixed += Gaps / (static_cast<float>(2 * GeneSlots) * Stray * Stray);
+				++Traits;
+			}
+			return Traits > 0 ? Clamp01(1.f - Mixed / static_cast<float>(Traits)) : Clamp01(0.5f * (Mother.FounderStability + Father.FounderStability));
+		}
+
 		float DominanceOf(EScent Scent, const FGeneticsRules& Rules)
 		{
 			switch (Scent)
@@ -139,9 +189,15 @@ namespace PlantSim
 			return Random.Chance(0.5f) ? First : Second;
 		}
 
-		EScent RandomScent(FRandom& Random)
+		// One scent copy of an unsettled seed: the strain's own scent or the one on its
+		// other side, as likely as each other. Anything at all when nobody knows the other side.
+		EScent UnsettledScent(const FStrainLine& Line, FRandom& Random)
 		{
-			return static_cast<EScent>(Random.Below(ScentCount));
+			if (Line.bHidesAnyScent)
+			{
+				return static_cast<EScent>(Random.Below(ScentCount));
+			}
+			return Random.Below(2) == 0 ? Line.Scent : Line.HiddenScent;
 		}
 
 		void RollLuck(FPlantGenes& Genes, FRandom& Random)
@@ -165,7 +221,7 @@ namespace PlantSim
 
 	bool StrainGeneticsOn(const FGeneticsRules& Rules, int DemoVersion)
 	{
-		return Rules.bStrainGenetics && Rules.Version >= 1 && DemoVersion >= Rules.Version;
+		return Rules.bStrainGenetics && Rules.Version >= 1 && PresetRows::InPlay(Rules.Version, DemoVersion);
 	}
 
 	std::uint64_t LineIdFor(const char* RowName)
@@ -199,6 +255,7 @@ namespace PlantSim
 		FGenome& Genome = Genes.Genome;
 		const float Stable = Clamp01(Line.Strain.Stability / 100.f);
 		Genome.FounderStability = Stable;
+		Genes.Evenness = Stable;
 		FRandom Random(SeedId);
 
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
@@ -250,19 +307,19 @@ namespace PlantSim
 		Genome.AutoflowerCopies[0] = bAuto;
 		Genome.AutoflowerCopies[1] = bAuto;
 
-		if (Random.Chance(Stable))
+		if (Rules.bTrueToType || Random.Chance(Stable))
 		{
 			Genome.ScentCopies[0] = Line.Scent;
 			Genome.ScentCopies[1] = Line.Scent;
 		}
 		else
 		{
-			Genome.ScentCopies[0] = RandomScent(Random);
-			Genome.ScentCopies[1] = RandomScent(Random);
+			Genome.ScentCopies[0] = UnsettledScent(Line, Random);
+			Genome.ScentCopies[1] = UnsettledScent(Line, Random);
 		}
 		Genes.Scent = ShownScent(Genome, Rules, Random);
 
-		Genome.bMale = !Random.Chance(Line.FemaleChancePercent / 100.f);
+		Genome.bMale = !Random.Chance(Line.FemaleChancePercent / 100.f) && !Rules.bTrueToType;
 		RollLuck(Genes, Random);
 		return Genes;
 	}
@@ -297,6 +354,7 @@ namespace PlantSim
 		Genome.ScentCopies[0] = Mom.ScentCopies[Random.Below(2)];
 		Genome.ScentCopies[1] = Father.ScentCopies[Random.Below(2)];
 		Genome.FounderStability = 0.5f * (Mom.FounderStability + Father.FounderStability);
+		Child.Evenness = EvennessOfCross(Mom, Father, Rules);
 		Child.Scent = ShownScent(Genome, Rules, Random);
 
 		const float FemaleChance = bFatherSexReversed ? Rules.FeminizedFemaleChancePercent : Rules.RegularFemaleChancePercent;
@@ -310,12 +368,8 @@ namespace PlantSim
 		return SeedFromCross(Mother, Mother.bSeeded ? Mother.Father : Mother.Genome, Mother.bFatherSexReversed, Rules, SeedId);
 	}
 
-	float StabilityOf(const FPlantGenes& Genes, const FGeneticsRules& Rules)
+	float MatchingShare(const FGenome& Genome, const FGeneticsRules& Rules)
 	{
-		if (!Genes.bHasGenome)
-		{
-			return Clamp01(Genes.Line.Stability / 100.f);
-		}
 		int Slots = 0;
 		int Matching = 0;
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
@@ -327,13 +381,13 @@ namespace PlantSim
 			for (int Slot = 0; Slot < GeneSlots; ++Slot)
 			{
 				++Slots;
-				if (Genes.Genome.Copies[Trait][Slot][0] == Genes.Genome.Copies[Trait][Slot][1])
+				if (Genome.Copies[Trait][Slot][0] == Genome.Copies[Trait][Slot][1])
 				{
 					++Matching;
 				}
 			}
 		}
-		return Slots > 0 ? static_cast<float>(Matching) / static_cast<float>(Slots) : Clamp01(Genes.Genome.FounderStability);
+		return Slots > 0 ? static_cast<float>(Matching) / static_cast<float>(Slots) : Clamp01(Genome.FounderStability);
 	}
 
 	void RestoreLine(FPlantGenes& Genes, const FStrainLine& Line)
@@ -356,12 +410,7 @@ namespace PlantSim
 		const FGenome& Genome = Genes.Genome;
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
 		{
-			float Sum = 0.f;
-			for (int Slot = 0; Slot < GeneSlots; ++Slot)
-			{
-				Sum += Genome.Copies[Trait][Slot][0] + Genome.Copies[Trait][Slot][1];
-			}
-			float Value = Sum / static_cast<float>(2 * GeneSlots);
+			float Value = MeanCopy(Genome, Trait);
 			if (Spread(Rules, Trait) > 0.f)
 			{
 				Value *= 1.f + Rules.PhenotypeNoise * Genes.Luck[Trait];
@@ -374,11 +423,12 @@ namespace PlantSim
 
 		Out.FloweringType = Autoflowers(Genome) ? EFloweringType::Autoflower : EFloweringType::Photoperiod;
 
-		const float Stable = StabilityOf(Genes, Rules);
-		Out.Stability = 100.f * Stable;
+		// How alike its lot is, which a first cross of two stable strains has plenty of
+		// though none of its own copies match.
+		Out.Stability = 100.f * Clamp01(Genes.Evenness);
 
 		// Inbreeding costs vigor; a cross of different strains gains some.
-		float Vigor = 1.f - Rules.InbreedingVigorLoss * (Stable - Genome.FounderStability);
+		float Vigor = 1.f - Rules.InbreedingVigorLoss * (MatchingShare(Genome, Rules) - Genome.FounderStability);
 		if (Genes.bClone)
 		{
 			Vigor *= Clamp01(Genes.CloneVigor);
@@ -462,18 +512,28 @@ namespace PlantSim
 		return HasOpenMaleFlowers(Plant) && Pollinate(Genes, Plant, Genes, Plant, Rules);
 	}
 
+	std::uint32_t AdvancePlantHour(FPlant& Plant, FPlantGenes& Genes, const FGeneticsRules& GeneticsRules, const FRules& Rules,
+		const FLight& Light, const FSurroundings& Surroundings)
+	{
+		const std::uint32_t Events = AdvanceGameHour(Plant, Express(Genes, GeneticsRules), Rules, Light, Surroundings);
+		return SelfSeed(Genes, Plant, GeneticsRules) ? Events | Event::SeededItself : Events;
+	}
+
 	int SeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
 	{
 		if (!Genes.bSeeded || !(Plant.BudGrams > 0.f) || !(Plant.FlowerProgress > 0.f))
 		{
 			return 0;
 		}
-		// Bud growth is spread evenly over flowering, so the share grown since the
-		// pollen arrived is the share of flowering since then.
+		// Counted as if buds grew evenly over flowering: the share grown since the pollen
+		// arrived is the share of flowering since then. Broken nights slow the buds, and a
+		// seed that ripens late grows on past the end, so there it is only near.
 		const float Progress = Plant.FlowerProgress < 1.f ? Plant.FlowerProgress : 1.f;
 		const float SinceShare = Clamp01((Progress - Genes.PollinatedAtProgress) / Progress);
 		const float Seeds = Rules.SeedsPerSeededGram * Plant.BudGrams * SinceShare;
-		return Seeds > 0.f ? static_cast<int>(std::floor(Seeds + 0.5f)) : 0;
+		// The harvest is called seeded as soon as seeds slowed its buds (Harvest), and then there is one to find.
+		const float Fewest = Rules.SeedsPerSeededGram > 0.f && Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] > 0.f ? 1.f : 0.f;
+		return static_cast<int>(std::max(Fewest, std::floor(Seeds + 0.5f)));
 	}
 
 	bool ReverseSex(FPlantGenes& Female, const FPlant& Plant, const FGeneticsRules& Rules)
