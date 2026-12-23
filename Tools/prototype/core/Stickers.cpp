@@ -40,19 +40,29 @@ namespace Proto
 			return std::find(List.begin(), List.end(), Item) != List.end();
 		}
 
-		// One run's record put into another copy of it. A run's counts only grow, but for the lowest.
-		void SameRun(FStats& Into, const FStats& From, const std::vector<FJob>& Jobs)
+		// One run's record put into the book's copy of it. A run's counts only grow, but for the lowest. A
+		// name that no job here has is a later page's count: it stays, at the larger of the two. Of the
+		// latest run only what is counted over all runs goes in, and not a streak's run of the moment.
+		void SameRun(std::map<std::uint64_t, FStats>& Runs, std::uint64_t Id, const FStats& From, const std::vector<FJob>& Jobs, bool bLatest)
 		{
-			for (const FJob& Job : Jobs)
+			for (const auto& [Stat, Value] : From)
 			{
-				const auto Found = From.find(Job.Stat);
-				if (!Job.bAllRuns || Found == From.end())
+				bool bKnown = false;
+				bool bOverRuns = false;
+				bool bLowest = false;
+				for (const FJob& Job : Jobs)
 				{
-					continue;
+					const bool bIts = Job.Stat == Stat;
+					bKnown = bKnown || bIts || (Job.bStreak && Job.Stat + NowSuffix == Stat);
+					bOverRuns = bOverRuns || (bIts && Job.bAllRuns);
+					bLowest = bLowest || (bIts && Job.bAtMost);
 				}
-				const auto Had = Into.find(Job.Stat);
-				Into[Job.Stat] = Had == Into.end() ? Found->second
-					: Job.bAtMost ? std::min(Had->second, Found->second) : std::max(Had->second, Found->second);
+				if (!bLatest || bOverRuns || !bKnown)
+				{
+					FStats& Into = Runs[Id];
+					const auto Had = Into.find(Stat);
+					Into[Stat] = Had == Into.end() ? Value : bLowest ? std::min(Had->second, Value) : std::max(Had->second, Value);
+				}
 			}
 		}
 
@@ -180,19 +190,20 @@ namespace Proto
 		{
 			return;
 		}
-		for (FNamedProduct& Product : Names)
+		auto Old = std::find_if(Names.begin(), Names.end(), [&Name](const FNamedProduct& Product) { return Lower(Product.Name) == Lower(Name); });
+		if (Old != Names.end())
 		{
-			if (Lower(Product.Name) == Lower(Name))
-			{
-				Product.BestGrams = std::max(Product.BestGrams, Grams);
-				return;
-			}
+			Grams = std::max(Old->BestGrams, Grams);
+		}
+		else if (Names.size() >= MaxNamesKept)
+		{
+			Old = Names.begin(); // a full book lets go of its oldest
+		}
+		if (Old != Names.end())
+		{
+			Names.erase(Old);
 		}
 		Names.push_back({ Name, Grams });
-		if (Names.size() > MaxNamesKept)
-		{
-			Names.erase(Names.begin());
-		}
 	}
 
 	// ---- What happens in the game
@@ -311,24 +322,23 @@ namespace Proto
 			Out = !bFound ? Value : bAdd ? Out + Value : Job.bAtMost ? std::min(Out, Value) : std::max(Out, Value);
 			bFound = true;
 		};
+		Take(Run, false);
 		if (!Job.bAllRuns)
 		{
-			Take(Run, false);
 			return bFound;
 		}
-		FStats Mine = Run; // this run, at the most this copy or the device's ever saw of it
+		const auto Mine = Runs.find(RunId); // this run, at the most this copy or the device's ever saw of it
+		if (Mine != Runs.end())
+		{
+			Take(Mine->second, false);
+		}
 		for (const auto& [Id, Stats] : Runs)
 		{
-			if (Id == RunId)
-			{
-				SameRun(Mine, Stats, { Job });
-			}
-			else
+			if (Id != RunId)
 			{
 				Take(Stats, Job.bAdds);
 			}
 		}
-		Take(Mine, Job.bAdds);
 		return bFound;
 	}
 
@@ -360,7 +370,7 @@ namespace Proto
 		}
 	}
 
-	void FStickers::Keep(const FStickers& Kept, const std::vector<FJob>& Jobs)
+	void FStickers::Keep(const FStickers& Kept, const std::vector<FJob>& Jobs, bool bNewRun)
 	{
 		for (const std::string& Row : Kept.Earned)
 		{
@@ -371,14 +381,9 @@ namespace Proto
 		}
 		for (const auto& [Id, Stats] : Kept.Runs)
 		{
-			SameRun(Runs[Id], Stats, Jobs);
+			SameRun(Runs, Id, Stats, Jobs, false);
 		}
-		FStats Latest; // the run the book was written from
-		SameRun(Latest, Kept.Run, Jobs);
-		if (!Latest.empty())
-		{
-			SameRun(Runs[Kept.RunId], Latest, Jobs);
-		}
+		SameRun(Runs, Kept.RunId, Kept.Run, Jobs, true);
 		if (bNewRun)
 		{
 			for (const FJob& Job : Jobs)
@@ -390,9 +395,11 @@ namespace Proto
 					Run[Now] = Found->second;
 				}
 			}
-			bNewRun = false;
 		}
-		for (const FNamedProduct& Product : Kept.Names)
+		// This run's own names go in last, as the newest: a full book lets go of the other's first.
+		std::vector<FNamedProduct> Own = Kept.Names;
+		Own.swap(Names);
+		for (const FNamedProduct& Product : Own)
 		{
 			AddName(Product.Name, Product.BestGrams);
 		}
@@ -501,7 +508,7 @@ namespace Proto
 			bSound = bSound && Object.ReadString(1, Product.Name) && !Product.Name.empty();
 			Object.ReadFloat(2, Product.BestGrams);
 			bSound = bSound && std::isfinite(Product.BestGrams) && Product.BestGrams >= 0.f;
-			Loaded.Names.push_back(Product);
+			Loaded.AddName(Product.Name, Product.BestGrams); // a later page may keep more of them
 		}
 		In.ReadBool(EField::Counts, Loaded.bCounts);
 		In.ReadBool(EField::Thirsty, Loaded.bThirsty);
@@ -509,8 +516,7 @@ namespace Proto
 		In.ReadInt32(EField::WeekLost, Loaded.WeekLost);
 		In.ReadBool(EField::RentMissed, Loaded.bRentMissed);
 		In.ReadFloat(EField::BestGrams, Loaded.BestGrams);
-		bSound = bSound && Loaded.WeekSold >= 0 && Loaded.WeekLost >= 0 && std::isfinite(Loaded.BestGrams) && Loaded.BestGrams >= 0.f
-			&& Loaded.Names.size() <= MaxNamesKept;
+		bSound = bSound && Loaded.WeekSold >= 0 && Loaded.WeekLost >= 0 && std::isfinite(Loaded.BestGrams) && Loaded.BestGrams >= 0.f;
 		if (!bSound)
 		{
 			OutProblem = "The sticker book in this save is damaged.";

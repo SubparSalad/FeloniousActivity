@@ -63,15 +63,14 @@ namespace Proto
 	{
 		FStats Run;               // this run's counts
 		std::uint64_t RunId = 0;  // which run that is: its seed
-		std::map<std::uint64_t, FStats> Runs; // the other runs' counts that go over all runs, and this one's where the device's copy knows more
+		// The other runs' counts: the ones that go over all runs, and any that only a later page knows.
+		// This run is in it too where the device's copy knows more.
+		std::map<std::uint64_t, FStats> Runs;
 		std::vector<std::string> Earned; // DT_Achievements rows, in the order they were stuck in
 		std::vector<std::string> New;    // the ones stuck in at the last end of a day
 		std::vector<FNamedProduct> Names;
 		bool bCounts = true; // false in a Sandbox run: nothing is counted or stuck in
-		// Neither is saved
-		bool bFromOldSave = false; // worked out from a save that had no book
-		bool bNewRun = false;      // just started: it takes over the streak from the device's book
-
+		bool bFromOldSave = false; // worked out from a save that had no book. Not saved
 
 		// This run's notes
 		bool bThirsty = false;    // the plant in the pot has gone thirsty
@@ -89,8 +88,8 @@ namespace Proto
 		void EndOfDay(const std::vector<FJob>& Jobs); // sticks in whatever has been done
 
 		// Puts the device's copy of the book into this one. Nothing earned is ever lost, and nothing
-		// is counted twice.
-		void Keep(const FStickers& Kept, const std::vector<FJob>& Jobs);
+		// is counted twice. A run that has just started also goes on with the copy's latest streak.
+		void Keep(const FStickers& Kept, const std::vector<FJob>& Jobs, bool bNewRun);
 
 		// ---- What the page is told
 		bool Find(const FJob& Job, double& Out) const; // the job's number; false where nothing is counted
@@ -106,7 +105,7 @@ namespace Proto
 		void Highest(const char* Stat, double Value);
 		void Lowest(const char* Stat, double Value);
 		void Streak(const char* Stat, bool bKept);
-		void AddName(const std::string& Name, float Grams);
+		void AddName(const std::string& Name, float Grams); // as the newest, which goes last
 	};
 
 	void JobsJson(FJson& Json, const std::vector<FJob>& Jobs); // the "jobs" list of the rules

@@ -11,6 +11,9 @@ const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 const MINUTES_PER_DAY = 1440;
 const LOUD = 'Pruitt'; // MGMT writes in capitals, and so do the words filled into its texts
 const KEY = 'felonious-prototype.';
+// The sticker book's key. A later format takes a new one and merges this one in: older tabs keep writing `book`.
+const BOOK = 'book';
+const UNREAD = 'book.unread'; // an unreadable one, put aside
 const LOGS_KEPT = 20;
 const WRITE_EVERY_MS = 1000;
 
@@ -61,8 +64,11 @@ function openStorage() {
     lasts: (name) => !forgets && !memory.has(name),
     // Whether the newest under this name is only in the page's memory, because the device refused it.
     waits: (name) => memory.has(name),
+    // What the device itself holds, which may be another tab's.
+    held: (name) => (real ? real.getItem(KEY + name) : memory.get(name)) ?? null,
+    // The same, or this page's newer one waiting for room.
     get(name) {
-      return real && !memory.has(name) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
+      return memory.get(name) ?? this.held(name);
     },
     // False when the device is full: making room there is worth a try. Whatever else goes wrong,
     // room wouldn't help.
@@ -177,12 +183,13 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   let sitting = null; // { id, tester, started }, and { numbers } where the run changed some
   let writtenSaves = -1;
   let lastWrite = 0;
-  let bookSeen = null; // the device's sticker book as this page last had it in its run
+  let bookSeen; // the device's sticker book as this run last took it in, if it has
+  let ownBook = ''; // this page's own at its last write, even if the device refused it
 
   // The core sends the parts of the view that changed; the page always gets the whole of it.
   function play(line) {
     const reply = ask(String(line).replace(/[\r\n\0]+/g, ' '));
-    reply.changed = Object.keys(reply.view);
+    reply.changed = Object.keys(reply.view ?? {});
     view = { ...view, ...reply.view };
     reply.view = view;
     return reply;
@@ -207,15 +214,32 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     }
   }
 
-  // Puts the device's sticker book into the run, unless this page has had it already: a new run
-  // has none of it, and another tab may have added to it. False for a book from a newer page,
-  // which stays as it is.
-  function keepBook(replies = []) {
-    const stored = storage.get('book');
-    if (stored === null || stored === bookSeen) return true;
-    const reply = play(`book ${stored}`);
-    replies.push(reply);
-    if (reply.why === 'NewerSave') return false;
+  // Puts the device's sticker book into the run, unless it has had it already: a new run has none
+  // of it, and another tab may have added to it. False if that book has to stay: a newer page's, or
+  // an unreadable one there is no room to put aside.
+  function keepBook(replies = [], verb = 'book') {
+    const stored = storage.held(BOOK);
+    if (stored === bookSeen) return true;
+    const add = (text) => {
+      if (!text?.trim()) return 'None';
+      const reply = play(`${verb} ${text}`);
+      replies.push(reply);
+      if (reply.ok) verb = 'book'; // only the first one's streak goes on
+      return reply.why ?? 'BadSave'; // none if the core took it for a question
+    };
+    if (ownBook !== stored) add(ownBook);
+    const why = add(stored);
+    if (why) {
+      // The device's save has a book too. With no other there, it may be from before the book: its
+      // sales count then, but not a Sandbox run's.
+      const { save, changes } = numbers.split(storage.held('save') ?? '');
+      if (why !== 'None' || Object.keys(changes).length === 0) add(ask(`book of ${save}`).book);
+    }
+    if (why === 'NewerSave') return false;
+    if (why === 'BadSave') {
+      storage.set(UNREAD, stored);
+      if (storage.held(UNREAD) !== stored) return false;
+    }
     bookSeen = stored;
     return true;
   }
@@ -238,14 +262,14 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     };
     const bookIsOurs = keepBook(); // before the save is asked for, so it has the book too
     const save = view.phase === 'evicted' ? null : numbers.join(ask('save').save, playing);
-    const book = bookIsOurs ? ask('book').book : ''; // the sticker book outlasts the run
+    ownBook = ask('book').book; // the sticker book outlasts the run
     const log = ask('log').log;
     const mine = { ...sitting, day: view.clock.day, realMinutes: Math.round(ask('truth').sittingMs / 6000) / 10 };
     if (save === null) storage.remove('save'); // that run is over
     else put('save', () => save);
-    if (book) {
-      put('book', () => book);
-      bookSeen = book;
+    if (bookIsOurs && ownBook) {
+      put(BOOK, () => ownBook);
+      if (storage.held(BOOK) === ownBook) bookSeen = ownBook;
     }
     put(`log.${sitting.id}`, () => log);
     put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
@@ -273,11 +297,11 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       reply = play(line);
     }
     if (reply.ok) {
-      // A Sandbox run earns no stickers, and every run gets the device's book.
+      // A Sandbox run earns no stickers. Every run gets the device's book, and a new one its streak.
       const extra = [];
       if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
-      bookSeen = null; // this run hasn't had it yet
-      keepBook(extra);
+      bookSeen = undefined; // this run hasn't had it yet
+      keepBook(extra, line.startsWith('new') ? 'book new' : 'book');
       reply = { ...reply, view, changed: [...new Set([reply, ...extra].flatMap((one) => one.changed))] };
       const taken = new Set(logIndex().map((entry) => entry.id));
       let id = Date.now().toString(36);
@@ -390,7 +414,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     forget() {
       storage.clear();
       sitting = null;
-      bookSeen = null;
+      ownBook = '';
     },
   };
 }

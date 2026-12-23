@@ -178,9 +178,10 @@ namespace Proto
 		{
 			return FJson().Object().Str("save", R.Saves > 0 ? SaveText() : "").Close().Text();
 		}
-		if (Verb == "book" && Words.size() < 2)
+		if (Verb == "book" && (Words.size() < 2 || Words[1] == "of")) // this run's, or the one a save holds
 		{
-			return FJson().Object().Str("book", R.Phase == EPhase::Title ? "" : BookText()).Close().Text();
+			const std::string Book = Words.size() > 1 ? BookOf(WordAt(Words, 2)) : R.Phase == EPhase::Title ? "" : BookText(R.Stickers);
+			return FJson().Object().Str("book", Book).Close().Text();
 		}
 		if (Verb == "log")
 		{
@@ -235,7 +236,8 @@ namespace Proto
 		}
 		if (Verb == "book")
 		{
-			const std::string Problem = KeepBook(WordAt(Words, 1));
+			const bool bNewRun = Words[1] == "new";
+			const std::string Problem = KeepBook(WordAt(Words, bNewRun ? 2 : 1), bNewRun);
 			if (!Problem.empty())
 			{
 				Refuse(Problem);
@@ -321,7 +323,6 @@ namespace Proto
 		R.Phase = EPhase::Awake;
 		R.Seed = Seed;
 		R.Stickers.RunId = Seed;
-		R.Stickers.bNewRun = true;
 		// A label, never a name: letters and digits only, whatever was sent. The session log has no way to quote the rest.
 		R.Tester.clear();
 		for (const char Letter : Tester)
