@@ -1,5 +1,6 @@
-"""Tests for the row counts Tools/check-docs.py reads in Data/README.md: its first table says how many rows each
-data table has in which demo version, and a row added to a table used to leave the number behind.
+"""Tests for two parts of Tools/check-docs.py. The row counts it reads in Data/README.md: its first table says how
+many rows each data table has in which demo version, and a row added to a table used to leave the number behind.
+And the lost pages: a link to a folder reaches the pages in it, unless it has a README, which then does the telling.
 
 Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 """
@@ -77,6 +78,37 @@ class RowCounts(unittest.TestCase):
         # Further down the readme has tables with other columns, and a number in those means something else.
         header = "| File | What it holds | Rows | Unit |\n| --- | --- | --- | --- |\n"
         self.assertEqual(self.said_about("9 rows", "5 in v2", header=header), [])
+
+
+
+class LostPages(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(setattr, check_docs, "problems", check_docs.problems)
+        check_docs.problems = []
+
+    def lost(self, pages):
+        """The pages the check calls lost, where pages has the text of each. Both leave out the docs/ in front."""
+        pages = {"docs/" + name: text for name, text in pages.items()}
+        links = check_docs.check_links(pages, set(pages), check_docs.folders_of(pages))
+        self.assertEqual(check_docs.problems, [])
+        check_docs.check_lost_pages(pages, links)
+        return [problem.split(":")[0].removeprefix("docs/") for problem in check_docs.problems]
+
+    def test_a_page_without_a_link(self):
+        self.assertEqual(self.lost({"README.md": "# All", "new.md": "# New"}), ["new.md"])
+
+    def test_a_link_to_a_folder_reaches_its_pages(self):
+        pages = {"README.md": "[All of them](to-review/)", "to-review/one.md": "[Deeper](../two.md)", "two.md": "# Two"}
+        self.assertEqual(self.lost(pages), [])
+
+    def test_a_link_to_a_folder_reaches_no_folder_inside_it(self):
+        pages = {"README.md": "[All of them](to-review/)", "to-review/old/one.md": "# One"}
+        self.assertEqual(self.lost(pages), ["to-review/old/one.md"])
+
+    def test_a_folder_with_a_readme_lists_its_own_pages(self):
+        pages = {"README.md": "[Guides](guides/)", "guides/README.md": "[One](one.md)",
+                 "guides/one.md": "# One", "guides/two.md": "# Two"}
+        self.assertEqual(self.lost(pages), ["guides/two.md"])
 
 
 if __name__ == "__main__":

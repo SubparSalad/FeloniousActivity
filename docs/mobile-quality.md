@@ -7,7 +7,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md) as a phone game. How it *plays* is on [its own page](mobile-game.md). This page is about how finished it is |
-| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **24 pass**. The plan. Nothing in the game changed with this page |
+| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **25 pass**. The plan. Nothing in the game changed with this page |
 | **What doesn't** | 54 lines fail, and 6 were never measured |
 | **Not here** | The Unreal demo, and the rules of the game |
 
@@ -17,7 +17,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 - **The finish of a top phone game, not its mood.** Most of them are bright and cheerful. This one stays [worn, cramped, lived-in, muted and lamp-lit](visual-style.md#the-look-in-five-words): dark overall, and bright only where the place earns it, such as the closet under its lamp.
 - **Good today.** It starts in under 3 seconds on a slow phone, shows a press within 31 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing.
-- **Missing today.** Every room is flat shapes with no light or shadow. Of 40 things a player does, 23 make nothing move and 27 don't look pressed. A customer in the doorway stands perfectly still. There is no music, and every place sounds the same. Paying the rent, the win of the week, is one line in a list.
+- **Missing today.** Every room is flat shapes with no light or shadow. Of 40 things a player does, 23 make nothing move and 27 don't look pressed. A customer in the doorway stands perfectly still. There is no music. Paying the rent, the win of the week, is one line in a list.
 - **The first proof is in.** The graphics job's first picture of the closet, built in 3D with real light, already looks like a finished game's. That is the way for every room.
 - **The order:** the look first, then movement, sound, people, one interface, the big moments, and the last rough edges. The first sitting (title, closet, table, phone, door, bed) gets finished before anything else is touched.
 - **What it can't reach** by itself: people who act like a studio's drawn characters, a buzz on an iPhone, a run that survives on an iPhone, and proof on a real phone. [Each has a way and a price](#what-a-browser-game-can-and-cant-reach).
@@ -37,7 +37,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Art and light](#art-and-light) | 8 | 0 | 8 | | Flat shapes. The closet's lamp is the only light |
 | [Movement](#movement) | 8 | 1 | 7 | | Most things don't move, and every card pops in |
 | [Touch](#touch) | 5 | 2 | 3 | | Fast, but little looks pressed |
-| [Sound and music](#sound-and-music) | 7 | 5 | 2 | | Real sounds, loud enough. The places still sound alike, and there's no music |
+| [Sound and music](#sound-and-music) | 7 | 6 | 1 | | Real sounds, loud enough, and each place has its own. There's no music |
 | [Interface and type](#interface-and-type) | 8 | 0 | 7 | 1 | Tidy, but a web form's look, and too many sizes |
 | [The first minute](#the-first-minute) | 6 | 3 | 3 | | Starts at once. Then a four-minute wait |
 | [Pacing and rewards](#pacing-and-rewards) | 7 | 3 | 4 | | Fair and clear. The big moments are small |
@@ -45,7 +45,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |
 | [Access](#access) | 7 | 2 | 2 | 3 | Good settings, mostly untested |
 | [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' tools and cut-off words show |
-| **All** | **79** | **24** | **49** | **6** | |
+| **All** | **79** | **25** | **48** | **6** | |
 
 ## The checklist
 
@@ -92,7 +92,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | S1 | **Everything is heard.** All 40 actions and events | **Pass.** 40 of 40 on 23 December 2026, after [the sound update](to-review/game-sound.md): `sound.test.mjs` fails if one loses its sound |
 | S2 | **No bare tones.** Every sound is a recording or a designed sound | **Pass.** No tone is made by the page any more. 45 sounds, from 30 recordings and the project's own designed ones |
 | S3 | **No repeats in a row.** A sound you hear often has 4 takes, never the same twice running, each a little different in pitch (*ours*) | **Pass.** 21 sounds you hear often have 4 takes each, and none plays twice running |
-| S4 | **Each place has a voice:** the fridge by the table, the hall behind the door, the street through the window, the lamp in the closet | **Fail.** One low hum. The fridge's recording is in the folder, unused |
+| S4 | **Each place has a voice:** the fridge by the table, the hall behind the door, the street through the window, the lamp in the closet | **Pass.** Each place is led by its own sound, and the evening and the night change it. Small things come by themselves, such as steps on the stairs or a car. `sound.test.mjs` holds it to that |
 | S5 | **Music** for an ordinary day, a night and rent day, which steps back under a knock or a buzz and returns (*ours*: down 6 to 9 dB in 100 ms, back in 500). It loads last, has its own switch in Settings, and is skipped on a phone that says it's saving data | **Fail.** None in the game. Free pieces are picked on the [free assets page](research/free-assets.md) |
 | S6 | **Loud enough, and even.** Every file follows [the project's own loudness rule](audio/README.md#the-mix), and a minute of play comes out near -18 LUFS with no peak above -1, the level Sony asks of handheld games | **Pass.** A minute of play measures -19.0 LUFS with no peak above -1.3. It was -34.7. `sound-check.mjs` measures it |
 | S7 | **Good manners.** Sound starts at the first touch, fades out when you leave and back in when you return, has one mute, and lets the music you were already playing carry on | **Pass** in Chromium: it fades out in 0.16 seconds and back in, and Mute is the first thing under Settings, Sound. An iPhone is told to let your own music play on, which nobody has tried on one |
@@ -139,7 +139,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | --- | --- | --- |
 | L1 | **Under 450 KB before the title,** zipped | **Pass,** with little room. 416 with the sound update, whose scripts load after the title, and it was 373 two hours earlier: see [the old-phone limits](#the-old-phone-limits) |
 | L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.75 |
-| L3 | **Pictures, sounds and fonts under 3 MB, and music under 4 MB more,** none of the music asked for before the title | **Pass.** 0.70, most of it the sounds, and no music yet. The new look and the people will fill it: see [the old-phone limits](#the-old-phone-limits) |
+| L3 | **Pictures, sounds and fonts under 3 MB, and music under 4 MB more,** none of the music asked for before the title | **Pass.** 1.34, of which the sounds are 1.04, and no music yet. The new look and the people will fill it: see [the old-phone limits](#the-old-phone-limits) |
 | L4 | **Smooth.** On the slowed processor no frame takes over 34 ms, and nothing holds the page for over 50 | **Fail,** narrowly. Frames are 16.7 ms everywhere, but pouring once held the page for 86 ms and trimming for 60 to 73 |
 | L5 | **30 frames a second on a real old phone** with 2 GB of memory, with no more than a quarter of the frames slower than 34 ms | **Not measured.** No real phone has been used |
 | L6 | **No waiting between screens.** Every place, card and page opens within 100 ms, and a picture that arrives late fades in | **Pass.** 95 of 100 presses show within 70 ms, and nothing loads after the title. The new pictures must keep it so |

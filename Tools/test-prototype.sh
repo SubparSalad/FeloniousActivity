@@ -51,6 +51,7 @@ set -euo pipefail
 REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 BUILD="$REPO_ROOT/Tools/prototype/build"
 source "$BUILD/emsdk-env.sh"
+source "$BUILD/run-node.sh"
 source "$BUILD/compile.sh"
 
 CXX="${CXX:-}"
@@ -120,8 +121,8 @@ same() {
 
 echo
 echo "The robot's weeks:"
-"$NODE" "$BUILD/robot.mjs" play "$WEB" "$PLAYED"
-"$NODE" "$BUILD/robot.mjs" answer "$WEB" "$PLAYED"
+run_node "$BUILD/robot.mjs" play "$WEB" "$PLAYED"
+run_node "$BUILD/robot.mjs" answer "$WEB" "$PLAYED"
 echo
 echo "The same answers in every build:"
 for Lines in "$PLAYED"/*.lines; do
@@ -140,57 +141,21 @@ done
 
 echo
 echo "The moments a week skips:"
-"$NODE" "$BUILD/scenarios.mjs" "$WEB" || FAILED=$((FAILED + 1))
+run_node "$BUILD/scenarios.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
-echo
-echo "The goal strip's line, step by step:"
-"$NODE" "$BUILD/goals.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "Bedtime and the morning after:"
-"$NODE" "$BUILD/morning.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "The phone's clock, and coming back:"
-"$NODE" "$BUILD/away.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-echo "The sticker book:"
-"$NODE" "$BUILD/stickers.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo "The sounds:"
-"$NODE" "$BUILD/sound.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-"$NODE" "$BUILD/personal.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "Tapping and holding Add at the scale:"
-"$NODE" "$BUILD/repeat.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "The card at the end of a run:"
-"$NODE" "$BUILD/resultcard.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "What a bud tells about its grow, and the price that follows it:"
-"$NODE" "$BUILD/bud.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-"$NODE" "$BUILD/friends.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-"$NODE" "$BUILD/seats.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "The close-up drawings:"
-"$NODE" "$BUILD/closeups.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "The rendered pictures: their light, the plant's shape and their lists:"
-"$NODE" "$BUILD/pictures.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+# Every test of the page's own parts, whatever they are called: a new one named <part>.test.mjs in that
+# folder runs without a line here. Two pull requests that each added a line used to collide.
+Tests=("$BUILD"/*.test.mjs)
+[[ -f "${Tests[0]}" ]] || { echo "No test files found in $BUILD." >&2; exit 1; }
+for Test in "${Tests[@]}"; do
+  echo
+  echo "$(basename "$Test"):"
+  run_node "$Test" "$WEB" || FAILED=$((FAILED + 1))
+done
 
 echo
 echo "The playtest report:"
-"$NODE" "$BUILD/robot.mjs" report "$WEB" "$PLAYED"
+run_node "$BUILD/robot.mjs" report "$WEB" "$PLAYED"
 cd "$PLAYED" # the report prints the log's path, so both have to read it by the same one
 for Player in careful casual careless impatient pushy; do
   "$PC/replay" --example "$Player" "$BUILD_DIR/$Player.log"
@@ -206,11 +171,11 @@ done
 
 echo
 echo "The page that walks through a playtest:"
-"$NODE" "$REPO_ROOT/Tools/playtest/walk/walk.test.mjs" "$WEB" *.log.steps || FAILED=$((FAILED + 1))
+run_node "$REPO_ROOT/Tools/playtest/walk/walk.test.mjs" "$WEB" *.log.steps || FAILED=$((FAILED + 1))
 
 echo
 echo "Quick to arrive on a phone:"
-"$NODE" "$BUILD/budget.mjs" "$WEB" || FAILED=$((FAILED + 1))
+run_node "$BUILD/budget.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
 if [[ $FAILED -gt 0 ]]; then

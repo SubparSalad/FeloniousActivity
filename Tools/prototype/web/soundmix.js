@@ -5,17 +5,20 @@
 // sound.js brings this in once the title screen is up, and hands it the page's first touch.
 
 import { createSamples } from './samples.js';
-import { PICKS, GRABS, KNOCKS, PLACES, MIX } from './sound-picks.js';
+import { PICKS, GRABS, KNOCKS, PLACES, ODDS, ODD_EVERY, MIX } from './sound-picks.js';
 import { TAKES } from './sound-takes.js';
-import { sceneOf, soundsBetween } from './soundscene.js';
+import { loudHere, oddOne, sceneOf, soundsBetween } from './soundscene.js';
 
 const LEAVE_S = 0.15;  // how fast it fades when you put the phone away
 const RETURN_S = 0.6;  // and how slowly it comes back
 const FRESH_MS = 1000; // a sound asked for this soon after the first touch waits for the browser to start
 
 // make gives a new sound machine of the browser's, and first is the one a touch has already started, if any.
-export function createMix(settings, make, first = null, picks = PICKS) {
-  const samples = createSamples(TAKES, [...Object.keys(picks), ...Object.keys(PLACES)]);
+export function createMix(settings, make, first = null) {
+  const samples = createSamples(TAKES, [...Object.keys(PICKS), ...Object.keys(PLACES), ...Object.keys(ODDS)]);
+  // What comes by itself is a sound like any other, as loud as in the place where you hear it best.
+  const odds = Object.fromEntries(Object.entries(ODDS).map(([name, { hours, ...loud }]) => [name, { loud: Math.max(...Object.values(loud)), group: 'Background', wander: 0.03 }]));
+  const picks = { ...odds, ...PICKS };
   let audio = null;
   let bus = null;        // { door, master, duck, groups } of this audio
   let loops = {};        // name -> { gain, level }: the ones that run
@@ -24,6 +27,8 @@ export function createMix(settings, make, first = null, picks = PICKS) {
   let been = false;      // whether there was sound before, so the next start is a return
   let scene = null;
   const lastAt = {};     // name -> when it last played, for gap
+  let oddAt = 0;         // when the next thing comes by itself, in seconds
+  let oddBefore = '';
 
   // ---- Starting, leaving and coming back
 
@@ -50,7 +55,8 @@ export function createMix(settings, make, first = null, picks = PICKS) {
     }
     been = true;
     volumes(true);
-    if (scene) places();
+    oddLater();
+    if (scene) places(0.3);
   }
 
   // Ends everything softly when you leave the page. An iPhone takes the sound away then, and often never
@@ -159,13 +165,24 @@ export function createMix(settings, make, first = null, picks = PICKS) {
     loops[name].gain.setTargetAtTime(level, audio.currentTime, seconds);
   }
 
-  // What the place you stand in sounds like. Nothing while a card stops the game.
-  function places() {
-    const here = scene.phase === 'awake' && !scene.still;
-    for (const [name, loud] of Object.entries(PLACES)) {
-      const level = scene.spot === 'closet' && scene.lamp ? loud.opened : loud[scene.spot];
-      run(name, 'Background', here && level ? level : 0, 0.3);
-    }
+  // What the place you stand in sounds like. Nothing while a card stops the game. You walk from one to the
+  // next in a moment, and the hours change slowly.
+  function places(seconds) {
+    for (const [name, line] of Object.entries(PLACES)) run(name, 'Background', loudHere(line, scene), seconds);
+  }
+
+  const seconds = () => performance.now() / 1000;
+  function oddLater() { oddAt = seconds() + ODD_EVERY[0] + Math.random() * (ODD_EVERY[1] - ODD_EVERY[0]); }
+
+  // Now and then something happens in the building or on the street.
+  function oddOnes() {
+    if (seconds() < oddAt) return;
+    oddLater();
+    const name = oddOne(ODDS, scene, oddBefore, Math.random());
+    if (!name) return;
+    oddBefore = name;
+    if (Array.isArray(window.__soundLog)) window.__soundLog.push(name);
+    start(name, { loud: loudHere(ODDS[name], scene) / picks[name].loud });
   }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else back(); });
@@ -183,7 +200,10 @@ export function createMix(settings, make, first = null, picks = PICKS) {
       const before = scene;
       scene = sceneOf(page);
       for (const [name, at] of soundsBetween(before, scene)) play(name, '', at);
-      if (audio) places();
+      if (!audio) return;
+      const stayed = before && before.spot === scene.spot && before.still === scene.still && before.phase === scene.phase;
+      places(stayed && before.lamp === scene.lamp ? 2 : 0.3);
+      oddOnes();
     },
     stop,
   };

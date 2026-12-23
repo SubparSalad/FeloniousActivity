@@ -313,7 +313,7 @@ def fill(text, values):
 class Language:
     """The words of version one's screens in English, stretched, or in German."""
     # Names, and keys that have the same name everywhere.
-    SAME = {"", "Lenny", "LENNY", "FELONIOUS", "ACTIVITY", "0.1.0 prototype", "W A S D", "Q E", "E", "Tab", "Esc", "LMB", "RMB", "Enter"}
+    SAME = {"", "Lenny", "LENNY", "0.1.0 prototype", "W A S D", "Q E", "E", "Tab", "Esc", "LMB", "RMB", "Enter"}
 
     def __init__(self, name):
         self.name, self.missing = name, set()

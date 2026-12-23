@@ -78,12 +78,32 @@ export const KNOCKS = {
 };
 
 // What each part of the room sounds like: how loud a sound that runs on is while you stand there.
-// opened is for the closet once its door is open. Quiet and dark away from the plant, alive beside it.
-// All of a place together stays under 0.25: about 15 dB below what your hands do, or it tires the ear.
+// opened is the closet once its door is open, and doorway the front door while a customer stands in it.
+// hours is when it can be heard, from and until, and without it always (docs/audio/README.md has the day).
+// All of a place together stays under 0.25, well below what your hands do, or it tires the ear.
 export const PLACES = {
   LampHum: { closet: 0.06, opened: 0.12, table: 0.02, door: 0.01, bed: 0.02 },
+  Fridge: { closet: 0.02, opened: 0.01, table: 0.11, door: 0.03, bed: 0.03 },
+  Hall: { door: 0.09, doorway: 0.17 },
+  Neighbors: { closet: 0.01, table: 0.03, door: 0.07, doorway: 0.1, bed: 0.03, hours: [17, 22] }, // everyone is home
+  StreetDay: { closet: 0.01, table: 0.04, bed: 0.13, hours: [7, 20] },
+  StreetNight: { table: 0.03, bed: 0.12, hours: [20, 7] },
 };
+
+// What comes by itself now and then, and how loud it is from where you stand. None of it means anything:
+// a siren is always somebody else's night. Leaves needs a plant.
+export const ODDS = {
+  Leaves: { opened: 0.35 },
+  HallSteps: { table: 0.14, door: 0.4, bed: 0.1, hours: [7, 23] },
+  DoorDownHall: { closet: 0.1, table: 0.2, door: 0.4, bed: 0.15, hours: [7, 24] },
+  StepsOverhead: { closet: 0.22, opened: 0.18, table: 0.3, door: 0.22, bed: 0.35, hours: [6, 24] },
+  Pipes: { closet: 0.22, opened: 0.2, table: 0.3, door: 0.12, bed: 0.22, hours: [6, 23] },
+  HouseCreak: { closet: 0.2, opened: 0.15, table: 0.22, door: 0.3, bed: 0.3, hours: [21, 9] },
+  CarPass: { table: 0.12, bed: 0.4, hours: [20, 7] },
+  SirenFar: { table: 0.08, bed: 0.22, hours: [20, 5] },
+};
+export const ODD_EVERY = [25, 75]; // seconds from one to the next, somewhere in between
 
 // The whole mix. lift turns everything up to suit a phone's speaker, ceiling is the highest a peak may
 // reach (1 is the most there is), and a knock or a buzz pushes the background down to duckTo for duckFor.
-export const MIX = { lift: 3.8, ceiling: 0.84, duckTo: 0.4, duckFor: 0.9 };
+export const MIX = { lift: 4.2, ceiling: 0.84, duckTo: 0.4, duckFor: 0.9 };
