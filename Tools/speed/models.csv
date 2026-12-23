@@ -31,6 +31,7 @@ Deputy/DeputyModel,,A one-hour playtest for after stage 2 and switched off every
 Investigator/InvestigatorModel,,"New in stage 3 and switched off until then. It looks once an hour at one player's recent records; it needs a benchmark before it is switched on"
 Hallway/HallwayModel,Hallway,
 Hallway/HallwayEconomy,Hallway,
+Day/BudStory,,"A few sums when a harvest is looked at or sold. The best harvest it is held against is grown once, when the rules are read"
 Day/DayModel,,"A few sums when a text arrives, once a game minute for the phone, and at bedtime and in the morning. The jar is grown once, when a run starts"
 Naming/ProductName,,"Runs once, when a player names their first harvest"
 Progression/SkillModel,,"A handful of numbers for each player, when they do something"

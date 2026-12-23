@@ -6,8 +6,9 @@ A phone downloads every one of them before the game opens, so what the page neve
 - Tables that its code doesn't name. The compiler notes which files each of the page's programs
   is made from (the .d files beside what it compiled), so a table the code starts to read comes
   along by itself.
-- The lines of later versions in Data/Story, which the game would skip (InVersion in World.h),
-  and the achievements and counts of later versions, which the sticker book skips (LoadJobs).
+- The lines of later versions and other slices in Data/Story, which the game would skip
+  (InVersion in World.h), and the achievements and counts of later versions, which the sticker
+  book skips (LoadJobs).
 - What's written for whoever edits a table, in its Note or Notes column. The column stays, empty:
   no code asks what it says, and Tools/test-prototype.sh would show it if some did.
 
@@ -25,9 +26,15 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-VERSION = 1  # the demo version the page plays, as GameRulesRow in World.h says
 VERSIONED = ("DT_Achievements", "DT_TrackedStats")  # trimmed like the tables of Data/Story
 NOTES = ("Note", "Notes")  # columns for whoever edits the table
+
+
+def presets():
+    """The rows of DT_GameRules that the page plays, as Presets in World.h names them."""
+    names = re.findall(r'"(\w+)"', re.search(r"Presets\[\] = \{(.*?)\}", (REPO / "Tools/prototype/core/World.h").read_text()).group(1))
+    with open(REPO / "Data/Core/DT_GameRules.csv", newline="") as table:
+        return [row for row in csv.DictReader(table) if row["Name"] in names]
 
 
 def code(compiled):
@@ -40,14 +47,20 @@ def code(compiled):
     return files
 
 
-def this_version(text):
-    """A table without the rows of later versions."""
+def in_play(text, played):
+    """A table without the rows that none of these presets has in play, by PresetRows::InPlay's rule."""
+    version = max(int(preset["DemoVersion"]) for preset in played)
+    slices = {name.strip() for preset in played for name in preset["Slices"].split("+")} - {""}
     header, *rows = text.splitlines(keepends=True)
     columns = next(csv.reader([header]))
     if "Version" not in columns:
         return text
-    at = columns.index("Version")
-    return header + "".join(row for row in rows if int((next(csv.reader([row]), []) + [""] * len(columns))[at] or 0) <= VERSION)
+
+    def kept(row):
+        cells = dict(zip(columns, next(csv.reader([row]), [])))
+        return int(cells.get("Version") or 0) <= version or cells.get("Slice") in slices
+
+    return header + "".join(row for row in rows if kept(row))
 
 
 def without_notes(text):
@@ -67,6 +80,7 @@ def without_notes(text):
 
 def main(folder, compiled):
     named = set(re.findall(r"\bDT_\w+|[\w-]+(?=\.csv)", "\n".join(path.read_text() for path in code(compiled))))
+    played = presets()
     for part in ("Data", "Tools/prototype", "Tools/playtest", "Tools/balance"):
         for table in sorted((REPO / part).rglob("*.csv")):
             if table.stem not in named:
@@ -75,7 +89,7 @@ def main(folder, compiled):
             copy.parent.mkdir(parents=True, exist_ok=True)
             text = table.read_text(newline="")
             trim = table.parent.name == "Story" or table.stem in VERSIONED
-            copy.write_text(without_notes(this_version(text) if trim else text), newline="")
+            copy.write_text(without_notes(in_play(text, played) if trim else text), newline="")
 
 
 if __name__ == "__main__":

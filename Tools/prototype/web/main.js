@@ -16,6 +16,8 @@ import { createStation } from './station.js';
 import { createTrim } from './trim.js';
 import * as cards from './cards.js';
 import * as art from './art.js';
+import { createBud } from './bud.js';
+import { createReceipt, lastOfferButtons, loadBudPictures, priceChips } from './receipt.js';
 import { createCaptions } from './captions.js';
 import { createGoalStrip, nextGoal } from './goals.js';
 import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
@@ -67,6 +69,7 @@ const page = {
 };
 
 let screens = {};
+let receipt = null;  // what the door says about the sale just made
 let open = '';         // the screen that is up
 let under = [];        // and the ones it was opened from (pause, then settings)
 
@@ -144,6 +147,7 @@ function hear(cue) {
       break;
     }
     case 'Chain': sound.play('Chain'); break;
+    case 'Priced': receipt.priced(cue, core, rules); break;
     case 'CallerLeft':
       forAMoment('leaving', cue.customer, 650);
       break;
@@ -323,7 +327,15 @@ const game = {
     // The name goes on every bag, so a later harvest takes it without asking: say so.
     const named = view.trays.find((t) => t.kind === 'harvest' && t.product);
     if (named) toast(`These bags get the same name: ${named.product}`);
-    sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw(); },
+    sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw();
+    // The reveal: the harvest just cut, looked at closely.
+    const fresh = view.trays.filter((t) => t.kind === 'harvest').pop();
+    if (fresh && fresh.story) this.openBud(fresh.key);
+  },
+  // what is a tray's key, or the Priced cue of a sale at the door.
+  openBud(what) { screens.bud.show(what); this.open('bud'); },
+  // The phone, on its price page, wherever you were.
+  openPrice() { this.close(); room.goTo('table', true); screens.phone.toPrice(); this.open('phone'); },
 
   openDoor() { sound.play('Creak'); send('door open'); },
   closeDoor() { sound.play('DoorClose'); send('door close'); },
@@ -535,6 +547,7 @@ function draw() {
       if (calling) calls.push(calling);
       room.setCalling(calls, goal ? goal.spot : '');
       if (screens[open]) screens[open].update(now);
+      receipt.update({ covered: Boolean(open), spot: room.spot, phase: view.phase, above: $('handbar') });
       const atCloset = room.spot === 'closet';
       sound.room(view.phase !== 'awake' ? 0 : atCloset ? (view.closet.opened ? 0.035 : 0.02) : 0.008);
     } else if (screens[open]) {
@@ -570,8 +583,8 @@ function drawHand(now) {
   if (haggling) {
     const who = rules.contacts.find((c) => c.row === caller.customer);
     html = `<div class="haggle"><p>${escapeHtml(who.displayName)} offers <strong>${core.moneyText(caller.offerCents)}</strong> for ${escapeHtml(size(caller.package).displayName)}.</p>
-      <div class="pair"><button class="btn" data-act="hold">Hold your price<small>${core.moneyText(caller.askCents)} · may walk away</small></button>
-      <button class="btn" data-act="middle">Meet in the middle<small>${core.moneyText(caller.middleCents)} · a sure sale</small></button></div></div>`;
+      ${priceChips(caller.story, core)}<div class="pair">${caller.final ? lastOfferButtons(caller, core) : `<button class="btn" data-act="hold">Hold your price<small>${core.moneyText(caller.askCents)} · may walk away</small></button>
+      <button class="btn" data-act="middle">Meet in the middle<small>${core.moneyText(caller.middleCents)} · a sure sale</small></button>`}</div></div>`;
   } else if (page.held) {
     let name = '';
     let more = '';
@@ -579,8 +592,8 @@ function drawHand(now) {
     if (page.heldBag) {
       const bag = view.bags.find((b) => b.number === page.heldBag);
       name = bag.product;
-      more = capital(size(bag.size).displayName);
-      drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName)}</g>`;
+      more = capital(size(bag.size).displayName) + (bag.grade ? ` · ${bag.grade}` : '');
+      drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName, 1, bag.grade)}</g>`;
     } else {
       const [words, picture, scale] = ITEMS[page.held];
       name = words;
@@ -720,11 +733,13 @@ async function boot() {
   screens = {
     title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game), morning: cards.createMorning(game),
     eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game), book: createBook(game),
-    sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game),
+    sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game), bud: createBud(game),
   };
+  receipt = createReceipt(game, $('room'));
   room.goTo('closet', true);
   $('boot').remove();
   show('title');
+  loadBudPictures();
   cover = createCover({
     el: $('cover'),
     game: $('app'),

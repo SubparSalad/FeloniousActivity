@@ -106,7 +106,7 @@ export function nextGoal(ui) {
 
   // Somebody at the door comes before everything.
   const caller = door.caller;
-  if (caller && caller.status === 'Haggling') return goal('haggle', 'Hold your price, or meet in the middle', 'door');
+  if (caller && caller.status === 'Haggling') return goal('haggle', caller.final ? 'Take their offer, or no deal' : 'Hold your price, or meet in the middle', 'door');
   if (caller) {
     const who = nameOf(ui, caller.customer);
     const size = sizeOf(ui, caller.package);
