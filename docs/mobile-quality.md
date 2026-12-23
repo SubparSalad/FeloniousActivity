@@ -235,14 +235,14 @@ They stay. Two of the three never need to move. The third is where a finished ga
 
 | | Job | Its files | Done when | Can start |
 | --- | --- | --- | --- | --- |
-| 1 | **Spread the new look, scene by scene.** Help for the graphics job, which holds up the most lines: ten | One scene and one new stylesheet each: `door.js`, `table.js` with `station.js`, `bed.js`, the title | A1 to A5, A7, A8, M1, M7 and M8 pass on that scene, inside the limits | When the closet's pull request has merged and its rules are in the style guide. Then up to four at once |
+| 1 | **Spread the new look, scene by scene.** Help for the graphics job, which holds up the most lines: ten | One scene and one new stylesheet each: `door.js`, `table.js` with `station.js`, `bed.js`, the title | A1 to A5, A7, A8, M1, M7 and M8 pass on that scene, inside the limits | When the closet's pull request has merged and its rules are in the style guide, and pull request 291, which changes the table and the bed. Then up to four at once |
 | 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`. And `juice.js` | T1 and M4 pass: 40 of 40 look pressed, and no card, panel, page, toast or message pops. M3 for everything outside the scenes | Now. New files |
 | 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/` | S1 to S4, S6 and S7 pass, measured by a script. S5 is built and waits for the limit | Now. Nobody else is in these files |
 | 4 | **One command that scores this page** | New: `build/quality.mjs`, made from the scripts in `aaa-polish/scripts/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Now. A new file |
 | 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | After pull request 284, which changes `settings.js` and `sliders.js` |
-| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | After pull requests 284 and 285, which both change `cards.js` |
-| 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | After 284 and 285. The switch needs the owner's yes |
-| 8 | **Read every word** | `words.js`, `captions.js`, `about.js`, `cover.js` | R1 to R5, R7, R8 and X4 pass | After the play-test fixes have merged |
+| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | After pull requests 284 and 291, which both change `cards.js` |
+| 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | After 284 and 291, which both change `main.js`. The switch needs the owner's yes |
+| 8 | **Read every word** | `words.js`, `captions.js`, `about.js`, `cover.js` | R1 to R5, R7, R8 and X4 pass | After pull request 291, the rest of the play-test fixes |
 | 9 | **Hold it in a hand** | None. A one-page list for a real phone | L5, U8, X2 and X6 are answered, and so is how it feels and sounds | When the first sitting is finished. It needs the owner's phone |
 
 Jobs 2 to 6 and 8 are building. Job 7 touches saves, so it gets the save review before it merges. Everything new loads after the title.
