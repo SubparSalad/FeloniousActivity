@@ -638,6 +638,15 @@ code = ["Laundering"]
 tests = ["LaunderingModelTests.cpp"]
 
 [[system]]
+name = "The financial investigator"
+about = "When the drug evidence is thin, a detective can still win a case from your money, and you get a letter first."
+stage = "3"
+design = ["private:law"]
+numbers = ["Data/Law/DT_InvestigatorRules.csv"]
+code = ["Investigator"]
+tests = ["InvestigatorModelTests.cpp", "InvestigatorAttackTests.cpp", "InvestigatorBalanceTests.cpp", "InvestigatorSaveTests.cpp"]
+
+[[system]]
 name = "Vehicles and deliveries"
 about = "Bring orders to people's doors, choose where the product rides, and see a traffic stop coming."
 stage = "3"
