@@ -295,7 +295,7 @@ They carry on from the eight [rules above](#rules-for-teaching).
 9. **Say the first round out loud, then never again.** The first time a tool matters, the strip says the check and its sign ("Bend a stem. Dry ones snap"), waits with the player ("It didn't snap. Try it again later"), and says the answer when it turns ("It snapped: dry. Jar it and close the lid"). After that round it has nothing to say about that tool for the rest of the run, the way today's strip never says "water" after the first watering.
 10. **Show "not yet" first.** A new tool is offered before its answer is yes. The stem is bent the evening the branch is hung, and it bends. The loupe is held up when the hairs turn, while the resin heads are still clear. The next morning's snap means something because the player has felt the other thing.
 11. **The finishing tools are first tried on bud that isn't the rent.** The close look is first used on the stash jar, and the line, the stem, the jar and the lid on Plumber's branch. The stash jar is also the answer key: it is what "the usual" looks, feels and smells like, and the customers judge every later bud against it. Its label is written the way the player's own will be, so the good way is on show from the first minute as something Plumber did. The plant's tools can only be met on the player's own plant. There the first mistake is kept small by the rules: weight, never the plant.
-12. **No more than two new steps on a day, and none on a day rent is due.** That holds for a careful first run. The runs where it doesn't are counted [below](#what-appears-when).
+12. **No more than two new steps on a day, and none on a day rent is due.** That holds for a careful first run that cuts at night. The runs where it doesn't are counted [below](#what-appears-when).
 13. **Said plainly the first time, and written on the jar.** The first time a customer meets a cause, their line points back at the step, as a guess a buyer could make: "Did you dry this under a lamp?" After that their lines only say what they notice, and each cause keeps one clue that no other cause has, so "weak" from cutting early never sounds like "weak" from cutting late. And every jar carries a label in the player's own hand, which its bags and the texts about them carry too. It says what was done and what the player's own checks found: when it was cut and what the loupe showed, where it hung and for how long, whether the stems bent or snapped when it went in, how long it has been in glass and how often it was aired. A check never made reads "not checked". The label never says how the bud turned out. The customer's words and the label are the two halves of the trace, and the player joins them.
 
 Rule 7 above says the game speaks plainly in one place, the summary. That still holds. On the cut the customers speak plainly too, but in their own voices and about their own bag.
@@ -337,7 +337,7 @@ A careful first run that cuts at night, with those in place:
 
 A player who plants the quick seed again at the first replant meets `feed` and `price` on day 6 and the choice again on day 8. A slow plant started then is the third harvest and isn't sold inside the run. The result card says what is still in the room, and Keep playing picks it up.
 
-**Counted.** The hours come from runs of the real plant and selling rules and from the proposal's measurements. The script that lays them out by day is in the project's files as `learning-design/first-time-lines-by-day.py`. It counts the steps the strip asks for the first time, and leaves out the waiting lines.
+**Counted.** The hours come from runs of the real plant and selling rules and from the proposal's measurements. The script that lays them out by day is in the project's files as `learning-design/first-time-lines-by-day.py`. It counts the steps the strip asks for the first time. It leaves out the waiting lines and `ripe`, which ask for nothing.
 
 | First run | Day 4 | Day 5 | Day 6 | Most new steps on one day |
 | --- | --- | --- | --- | --- |
@@ -434,11 +434,10 @@ What the strip says is written, in [the browser game's plan](mobile-game.md#the-
 | The plain first remark, one for each cause | The three regulars, for `BudWeak`, `BudSleepy`, `BudHarsh`, `BudNoSmell`, `BudUncured`, `BudSmooth`, `BudSeeded`, `BudRefused` and the two new causes below | The same remark, ending in a buyer's guess at the step: pulled early, left too long on the plant, dried by a lamp or in a hurry, hung too long, never in a jar, the wait in the jar, light in its night, packed together wet. Said the first time a run meets that cause |
 | The usual | A regular, by text | Same as always. The baseline, heard about the stash jar |
 | Priced too low | A regular, at the door | Pleased, and says they'd have paid more |
-| Jarred damp | A regular, at the door | The smell is off, and it isn't mold yet. The notes' word is ammonia. Without this a first night on a damp jar can't be traced. Its guess: shut away wet |
+| Jarred damp | A regular, at the door | The smell is off, and it isn't mold yet. The notes' word is ammonia. Without this a first night on a damp jar can't be traced. Its guess: shut away wet. A later version's `JarDamp` lines may serve |
 | Overfed | A regular, by text | It crackles and tastes of chemicals, which is the notes' own sign. `BudBurnt` shows the tips at the door, and lamp burn looks the same, so only this line guesses at the bottle |
 | The slow packet | Plumber, by text, noon on day 3 | A slower seed is on the handle, for when the pot is free. Read the packet |
 | Past its best | The summary's plant line | A plant a full day past its best. It takes the place of `Summary_PlantReady` on the cut |
-| A jar that went in wet | The summary | Buds still soft after an airing |
 | Waiting for long nights | The summary's plant line | Big, green, no flowers: it is waiting for longer nights. From the second such night |
 | A night broken | The summary's plant line | Light reached the plant in its night. Once is forgiven |
 | A jar standing open | The mattress's second line, beside `JarNotAired` | A jar is standing open |
@@ -446,7 +445,7 @@ What the strip says is written, in [the browser game's plan](mobile-game.md#the-
 | Printed in the room | Two packet backs, the bottle's label, the loupe's card, the jar labels and the stash jar's label | What each object truly says. The slow packet: no flowers until the timer gives it long nights, how long a night it needs, and that it grows tall. The card: clear, cloudy, amber, "usually", and that this is how to choose when to cut. The bottle: fresh soil feeds a young plant by itself. A label: what was done and what was seen, never how it turned out |
 | Reasons on a greyed prompt | The look-at prompt | "The pot's taken." "Nothing to hang yet." "Too damp to bag. The stems still bend.", beside the thought `BagDamp` |
 
-**To bring onto the cut from later versions:** `Summary_Trouble_Hungry` and `Summary_Trouble_FeedBurn`, for the summary's plant line. Brown tips can be the bottle or the lamp, so that line can't say which.
+**To bring onto the cut from later versions:** `Summary_Trouble_Hungry` and `Summary_Trouble_FeedBurn`, for the summary's plant line. Brown tips can be the bottle or the lamp, so that line can't say which. And the `JarDamp` lines, for a jar that went in wet. The sign there is buds still soft after an airing: the summary's line speaks of fog.
 
 **For the fact pass:** the check against the book notes found no creak between bend and snap (`StemCreaks`) and no fog on the glass (`JarFog`, and the jar's row in the proposal).
 
@@ -468,7 +467,7 @@ Each goes in with the slice named, in the browser game.
 
 | Job | With slice | Done when |
 | --- | --- | --- |
-| Lessons on the strip: their order, their saved marks, the waiting lines, a tick only for a finished step, and lighting two things | 1, then its rows with each slice | The test in [the browser game's plan](mobile-game.md#the-strip-in-the-growers-cut) passes |
+| Lessons on the strip: their order, their saved marks, the waiting lines, a tick only for a finished step. Lighting two things at once comes with slice 6 | 1, then its rows with each slice | The test in [the browser game's plan](mobile-game.md#the-strip-in-the-growers-cut) passes |
 | The word at the thing, and its sound | 2, then with each check | Every check by feel answers with its word, and none says what to do |
 | The jar's label, on its bags and under the texts about them. The stash jar's own | 1 for the stash jar, then a line of it with each slice | A jar shows what was done and what was seen, "not checked" where nothing was, and a save keeps it |
 | The plain first remark and the clue each cause keeps | 1, then with each cause | The first remark about a cause is the plain one, once a run |
@@ -482,10 +481,10 @@ Each goes in with the slice named, in the browser game.
 
 Helpers worked on three drafts, each from a different side.
 
-- **Read as a first-timer, twice,** and once as a player who comes back. Thirty places to get lost. The worst: after one bend the strip went quiet and nothing brought the player back to the branch, a curious tap could use up a lesson before it was offered, "clear" under the loupe read as "all clear", and the card on coming back only opened in the morning.
-- **Checked against the book notes.** Thirty statements about the plant. Two were wrong (male flowers are little balls, not pods; lamp burn looks like feed burn) and four weren't in the notes (a creak between bend and snap, fog on the glass, a shut-in smell, loose buds from overfeeding). All six are changed.
+- **Read as a first-timer, three times,** and once as a player who comes back. Some forty places to get lost. The worst: after one bend the strip went quiet and nothing brought the player back to the branch, a curious tap could use up a lesson before it was offered, "clear" under the loupe read as "all clear", and the card on coming back only opened in the morning.
+- **Checked against the book notes.** Thirty statements about the plant. Two were wrong (male flowers are little balls, not pods; lamp burn looks like feed burn) and four weren't in the notes (a creak between bend and snap, fog on the glass, a shut-in smell, loose buds from overfeeding). All six are changed on these two pages. The creak and the fog are still in the proposal and in two written lines, and are flagged above for the fact pass.
 - **Checked against the game's code and the other pages.** The strip kept nothing, so "once a run" couldn't hold without a saved mark. Only one thing can light. Nothing in the plant's picture shows turning hairs.
-- **Played by 20,400 random two-week players** in a model of the strip's table. Nine holes, each closed by a second way for a line to go.
+- **Played by random two-week players, twice,** in a model of the strip's table: 20,400 on the first draft and 20,520 on this one. Nine holes the first time, each closed by a second way for a line to go. A second set this time, closed in the strip's rules. Those last fixes have not been replayed.
 - **Timed and paid on the real rules.** Five runs of the plant and selling rules gave the hours in the tables, the cap on what sells in two weeks, the unsold third harvest, Rent Party outgrowing the lamp, the night the slow plant reaches it, the branch that was a fiftieth of a gram too light to sell, and the missing soil rule.
 - **Not checked.** Nobody new has played any of it, so every line's wording is a first draft. The costs in the slice table are the jobs' targets, not today's numbers: today a damp jar and a crowded line cost nothing or everything, and a lamp left alone can cost the second rent. The hairs' hour and what a broken night costs before the flowers are targets for jobs that aren't done. The selling runs used the measurement's preset, a careful player and a free slow packet.
 
