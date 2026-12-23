@@ -21,7 +21,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Nerve/DT_NerveEvents.csv](Nerve/DT_NerveEvents.csv) | What rattles the player: a part that lasts until they sleep, and a jolt that fades within the hour. Later versions add what calms them. | not used | A patrol car slowing down, police at the door (v2) |
 | [Nerve/DT_NerveBands.csv](Nerve/DT_NerveBands.csv) | What Nerve does as it climbs: how steady the player's hands are, and how much a night's sleep helps. | not used | Steady, on edge, rattled, shaking (v2) |
 | [Progression/DT_SkillRules.csv](Progression/DT_SkillRules.csv) | How every skill grows: the XP curve, repeats that count less, the self-taught cap, lessons, rust and practice inside. One row per preset, named by `DT_GameRules`. | `VersionOne` (no growth) | `Demo`, `Standard`, `Arcade`, `Hardcore` |
-| [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle and how likely they walk if you hold your price, how much a light bag bothers them, budget and payday. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
+| [Economy/DT_Customers.csv](Economy/DT_Customers.csv) | Who buys: name, age, job, usual order, what they pay, how far they haggle and how likely they walk if you hold your price, how much a light bag bothers them, budget and payday. For haggling, too: how often they try for a discount, how often that is a bluff, whether they pay for extra or find a thin bag at home, and who never haggles. Nothing in the game reads those yet. | Lenny, Kai, Nadia | Undercover (v2), Stranger and Referral (v3) |
 | [Economy/DT_PackageSizes.csv](Economy/DT_PackageSizes.csv) | Bag sizes customers order, with the going street price of each. | Gram, Eighth, Quarter | Half (v2), Ounce (v4) |
 | [Economy/DT_GradePrices.csv](Economy/DT_GradePrices.csv) | How much each quality grade multiplies the price. `AtScore` is the harvest score that multiplier is paid at exactly, in a preset whose price follows the score. | Good | Exotic, Loud, Mids, Shake (v4) |
 | [Economy/DT_Seeds.csv](Economy/DT_Seeds.csv) | Strains as the shop sells them: real name, parents, what people report, price, seller, smell family. | Northern Lights Auto | Afghan Kush, Maui Wowie, Bagseed (v4) |
@@ -30,6 +30,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, what counts as a free sample, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Economy/DT_CashRules.csv](Economy/DT_CashRules.csv) | Cash banded into bricks: how much room a brick takes, and how long it takes to count cash by hand, loose and in bricks. How much goes into a brick is the `Band_Cash` recipe. One row, `Demo`. | not used | `Demo` (v3) |
 | [Economy/DT_PreRollRules.csv](Economy/DT_PreRollRules.csv) | Pre-rolls from Shake: the fixed price of one, and the most a customer takes per visit. How many come out of how much Shake is the `Roll_PreRolls` recipe. One row, `Demo`. | not used | `Demo` (v4) |
+| [Economy/DT_HaggleReasons.csv](Economy/DT_HaggleReasons.csv) | Why a customer asks for less: when each reason is true, whether it can be a bluff, what they offer, how likely they leave if you hold and how often it's picked. Nothing in the game reads it yet. The design is [the price at the door](../docs/mechanics/16-the-price-at-the-door.md). | not used | 6 reasons, in the browser game first |
+| [Economy/DT_HaggleRules.csv](Economy/DT_HaggleRules.csv) | The rest of the haggling numbers: how many pushes come by text, what a bluff does to the walk-out chance, and when a bag counts as thin or fat. One row, `Demo`. Nothing in the game reads it yet. | not used | `Demo`, in the browser game first |
 | [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 1 in v3, 20 in v4, 6 in v5 |
 | [Growing/DT_GrowRoomRules.csv](Growing/DT_GrowRoomRules.csv) | The air in the closet (heat, damp, how still it is), the soil's pH, and when a batch counts as bad. One row per `DT_PlantRules` row, with the same name. | `VersionOne` (no air, no problems) | `Demo`, `Standard` (v4) |
 | [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
@@ -161,6 +163,8 @@ Do this once per table, after the plugin is switched on and the editor is built.
 | `DT_TrustRules` | `TrustRulesRow` |
 | `DT_CashRules` | `CashRulesRow` |
 | `DT_PreRollRules` | `PreRollRulesRow` |
+| `DT_HaggleReasons` | `HaggleReasonRow` |
+| `DT_HaggleRules` | `HaggleRulesRow` |
 | `DT_PlantStrains` | `PlantStrainRow` |
 | `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
