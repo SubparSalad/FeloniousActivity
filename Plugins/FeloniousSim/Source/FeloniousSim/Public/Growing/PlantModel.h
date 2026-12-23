@@ -224,6 +224,20 @@ namespace PlantSim
 		inline constexpr std::uint32_t MaleFlowersOpened = 1u << 6; // they opened: the plant now sheds pollen and seeds itself
 	}
 
+	// What went wrong with a grow that a buyer can tell from the bud. The plant counts the stress
+	// each one caused, and a harvest remembers the worst. Saved as its number: add new ones at the end.
+	enum class ETrouble : std::uint8_t
+	{
+		None,
+		Dry,    // the pot dried out
+		Soaked, // the roots sat in water
+		Hungry, // short of food
+		Burnt,  // too much food, or a lamp too close
+		Dim,    // left in the dark
+		Count
+	};
+	inline constexpr int TroubleCount = static_cast<int>(ETrouble::Count);
+
 	// One growing plant. Lives on the server only.
 	struct FPlant
 	{
@@ -263,6 +277,9 @@ namespace PlantSim
 		float FlowerCareSum = 0.f;
 		float FlowerStressSum = 0.f;
 		float FlowerLightSum = 0.f;
+
+		// Stress each trouble has added since it began to flower, by ETrouble (None stays 0).
+		float TroubleStress[TroubleCount] = {};
 	};
 
 	// What a client needs to draw the plant. Everything else stays on the server.
@@ -304,6 +321,11 @@ namespace PlantSim
 		float MoldDays = 0.f;      // days spent in conditions where mold grows, and mold it brought from the plant
 		float CureHours = 0.f;
 		float Taint = 0.f;         // 0 to 100: points of safety and smoothness lost to what was sprayed on it (GrowProblems.h)
+
+		// What the grow was like, for what a buyer says about it.
+		float CutRipeness = -1.f;                  // 1 anywhere in the ripe window, under 1 cut early, over 1 left too long. Below 0: not known
+		ETrouble WorstTrouble = ETrouble::None;    // the trouble that stressed the plant most
+		float WorstTroubleStress = 0.f;            // how much stress that trouble added, so a passing one can be left unmentioned
 	};
 
 	// The batch's report card.
@@ -320,6 +342,11 @@ namespace PlantSim
 		EGrade Grade = EGrade::Shake;
 		bool bReadyToSell = false;
 		float WeightGrams = 0.f;
+
+		// The batch's memory of its grow, so a sealed bag carries it to the door.
+		float CutRipeness = -1.f;
+		ETrouble WorstTrouble = ETrouble::None;
+		float WorstTroubleStress = 0.f;
 	};
 
 	// Light from a lamp at a distance from the top of the plant. A lamp or a distance

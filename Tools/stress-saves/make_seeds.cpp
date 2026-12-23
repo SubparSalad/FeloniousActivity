@@ -158,6 +158,12 @@ int main(int, char** Args)
 		const auto Rivals = [](const RivalSim::FRivals& In) { return WriteRivals(In, SimTest::PlayRivals::Names()); };
 		const auto Property = [](const PropertySim::FProperty& In) { return WriteProperty(In, SimTest::PlayProperty::Names()); };
 		const auto Deputy = [](const DeputySim::FHour& In) { return WriteDeputy(In, SimTest::PlayDeputy::Names()); };
+#define SIM_SEEDS(System) \
+		Along(SimTest::SaveSystem::System::Kind, SimTest::SaveSystem::System::Key, SimTest::SaveSystem::System::Start(), 600, \
+			&SimTest::SaveSystem::System::Step, &SimTest::SaveSystem::System::Write); \
+		One(SimTest::SaveSystem::System::Kind, SimTest::SaveSystem::System::Key, SimTest::SaveSystem::System::Write(SimTest::SaveSystem::System::Example()));
+		SIM_SAVE_SYSTEMS(SIM_SEEDS) // the systems with files of their own
+#undef SIM_SEEDS
 		Along(Section::Plant, "Pot1", SimTest::PlayPot::NewPot("ShortNotice"), 1800, &SimTest::PlayPot::Step, &WritePlant);
 		Along(Section::Gear, DemoHomeSaveKey, FHomeGearSave(), 240, &SimTest::PlayGear::Step, &WriteHomeGear);
 		Along(Section::Stash, FloorStashSaveKey, FStashSave(), 240, &SimTest::PlayStash::Step, &WriteStash);

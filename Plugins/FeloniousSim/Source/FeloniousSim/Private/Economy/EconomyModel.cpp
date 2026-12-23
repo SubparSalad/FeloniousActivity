@@ -100,13 +100,14 @@ namespace EconomySim
 			return std::max(0.f, Setup.GradeMultiplier[Index]);
 		}
 
-		// What a customer pays without haggling, and the most they'll pay after one round,
-		// for a bag of this size and grade, in whole dollars. From version 3, trust moves both.
-		void CustomerPrices(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex, float Grams, PlantSim::EGrade Grade,
+		// What a customer pays without haggling, and the most they'll pay after one round, for a
+		// bag of this size whose bud is worth Scale times their usual (QualityPriceScale), in
+		// whole dollars. From version 3, trust moves both.
+		void CustomerPrices(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex, float Grams, float Scale,
 			FCents& OutUsual, FCents& OutLimit)
 		{
 			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(CustomerIndex)];
-			double Multiplier = static_cast<double>(GradeMultiplier(Setup, Grade));
+			double Multiplier = static_cast<double>(Scale);
 			if (Setup.Trust.bEnabled)
 			{
 				double Pay = 1.0;
@@ -693,6 +694,26 @@ namespace EconomySim
 				Problems.push_back("DT_GradePrices: PriceMultiplier can't be negative");
 			}
 		}
+		if (Setup.Rules.bPriceFollowsScore)
+		{
+			float Last = -1.f;
+			for (float At : Setup.GradeAtScore)
+			{
+				if (At < 0.f)
+				{
+					continue;
+				}
+				if (!(At > Last && At <= 100.f))
+				{
+					Problems.push_back("DT_GradePrices: AtScore must rise from grade to grade, and be 100 or less");
+				}
+				Last = At;
+			}
+			if (Last < 0.f)
+			{
+				Problems.push_back("DT_GradePrices: the price follows the score, so at least one row needs an AtScore");
+			}
+		}
 		for (const std::string& Problem : Regulars::Validate(Setup))
 		{
 			Problems.push_back(Problem);
@@ -850,23 +871,34 @@ namespace EconomySim
 		const float Grams = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
 		FCents Usual = 0;
 		FCents Limit = 0;
-		CustomerPrices(Economy, Setup, Order->Customer, Grams, Bag.Grade, Usual, Limit);
+		CustomerPrices(Economy, Setup, Order->Customer, Grams, QualityPriceScale(Setup, Bag), Usual, Limit);
 
 		Order->Bag = Bag;
+		// Priced by grade, or not a real score: there's nothing more to remember or save.
+		Order->Bag.Score = Setup.Rules.bPriceFollowsScore && Bag.Score >= 0.f ? std::min(Bag.Score, 100.f) : -1.f;
 		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
 		if (Order->AskPrice <= Usual)
 		{
 			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, Charm, OutEvents);
 			return EOfferResult::Sold;
 		}
-		if (Order->AskPrice > Limit)
+		const bool bFinalOffer = Order->AskPrice > Limit;
+		if (bFinalOffer)
 		{
-			Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
-			return EOfferResult::WalkedAway;
+			// Where the price follows the bud: a regular who would have paid this for their usual
+			// finds this bud isn't worth it, and names their price once before walking.
+			FCents UsualBudPrice = 0;
+			FCents UsualBudLimit = 0;
+			CustomerPrices(Economy, Setup, Order->Customer, Grams, 1.f, UsualBudPrice, UsualBudLimit);
+			if (!Setup.Rules.bPriceFollowsScore || Usual <= 0 || Order->AskPrice > UsualBudLimit)
+			{
+				Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
+				return EOfferResult::WalkedAway;
+			}
 		}
 		Order->Status = EOrderStatus::Haggling;
 		Order->OfferPrice = Usual;
-		Order->MiddlePrice = MiddlePriceFor(Order->AskPrice, Usual, Charm.BetterPriceShare);
+		Order->MiddlePrice = bFinalOffer ? Usual : MiddlePriceFor(Order->AskPrice, Usual, Charm.BetterPriceShare);
 		Order->LeaveMinute = std::max(Order->LeaveMinute, Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes));
 		FEvent Event = EventFor(Economy, Setup, *Order, EEventType::HaggleStarted, ELine::Haggle);
 		Event.Amount = Order->OfferPrice;
@@ -892,7 +924,13 @@ namespace EconomySim
 		const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order->Customer)];
 		FCents Usual = 0;
 		FCents Limit = 0;
-		CustomerPrices(Economy, Setup, Order->Customer, Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams, Order->Bag.Grade, Usual, Limit);
+		CustomerPrices(Economy, Setup, Order->Customer, Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams,
+			QualityPriceScale(Setup, Order->Bag), Usual, Limit);
+		if (IsFinalOffer(Economy, Setup, OrderId))
+		{
+			Walk(Economy, Setup, *Order, ELine::HeldLeaves, OutEvents); // they had named their price
+			return EOfferResult::WalkedAway;
+		}
 		const double Into = Limit > Usual
 			? static_cast<double>(Order->AskPrice - Usual) / static_cast<double>(Limit - Usual)
 			: 1.0;
@@ -955,7 +993,54 @@ namespace EconomySim
 		Bag.Grams = Sealed.TrueGrams;
 		Bag.Grade = Sealed.Quality.Grade;
 		Bag.Safety = Sealed.Quality.Safety;
+		Bag.Score = Sealed.Quality.Overall;
 		return Bag;
+	}
+
+	float QualityPriceScale(const FSetup& Setup, const FBag& Bag)
+	{
+		if (!Setup.Rules.bPriceFollowsScore || !(Bag.Score >= 0.f))
+		{
+			return GradeMultiplier(Setup, Bag.Grade);
+		}
+		// The two points nearest the score, one on each side.
+		int Below = -1;
+		int Above = -1;
+		for (int Index = 0; Index < GradeCount; ++Index)
+		{
+			const float At = Setup.GradeAtScore[Index];
+			if (At < 0.f)
+			{
+				continue;
+			}
+			if (At <= Bag.Score && (Below < 0 || At > Setup.GradeAtScore[Below]))
+			{
+				Below = Index;
+			}
+			if (At >= Bag.Score && (Above < 0 || At < Setup.GradeAtScore[Above]))
+			{
+				Above = Index;
+			}
+		}
+		if (Below < 0 && Above < 0)
+		{
+			return GradeMultiplier(Setup, Bag.Grade);
+		}
+		const float Low = GradeMultiplier(Setup, static_cast<PlantSim::EGrade>(Below < 0 ? Above : Below));
+		if (Below < 0 || Above < 0 || !(Setup.GradeAtScore[Above] > Setup.GradeAtScore[Below]))
+		{
+			return Low;
+		}
+		const float Share = (Bag.Score - Setup.GradeAtScore[Below]) / (Setup.GradeAtScore[Above] - Setup.GradeAtScore[Below]);
+		return Low + (GradeMultiplier(Setup, static_cast<PlantSim::EGrade>(Above)) - Low) * Share;
+	}
+
+	bool IsFinalOffer(const FEconomy& Economy, const FSetup& Setup, int OrderId)
+	{
+		// Meeting in the middle is always at least a dollar over their price, except in a final offer.
+		const FOrder* Order = FindOrder(Economy, OrderId);
+		return Setup.Rules.bPriceFollowsScore && Order != nullptr && Order->Status == EOrderStatus::Haggling
+			&& Order->MiddlePrice == Order->OfferPrice;
 	}
 
 	bool DollarsToCents(double Dollars, FCents& OutCents)

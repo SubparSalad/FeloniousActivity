@@ -2,6 +2,8 @@
 
 #include "Naming/NamingRows.h"
 
+#include "Core/PresetRows.h"
+
 #include <string>
 #include <utility>
 #include <vector>
@@ -28,7 +30,7 @@ bool BuildRefusedNames(const UDataTable* RefusedNamesTable, int32 DemoVersion, N
 	for (const TPair<FName, uint8*>& Pair : RefusedNamesTable->GetRowMap())
 	{
 		const FRefusedNameRow& Row = *reinterpret_cast<const FRefusedNameRow*>(Pair.Value);
-		if (Row.Version > DemoVersion)
+		if (!PresetRows::InPlay(Row.Version, DemoVersion))
 		{
 			continue;
 		}

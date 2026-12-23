@@ -3,6 +3,7 @@
 #pragma once
 
 #include "common.h"
+#include "SaveSystemList.h"
 
 namespace Stress
 {
@@ -491,6 +492,13 @@ namespace Stress
 		{
 			switch (Id.Type)
 			{
+#define SIM_EXERCISE(System) \
+			case SimTest::SaveSystem::System::Kind: \
+				ExerciseLater<SimTest::SaveSystem::System::FSave>(SimTest::SaveSystem::System::Name, Section, Rng, C, bReadersOnly, 60, \
+					&SimTest::SaveSystem::System::Read, &SimTest::SaveSystem::System::Write, &SimTest::SaveSystem::System::Step); \
+				break;
+			SIM_SAVE_SYSTEMS(SIM_EXERCISE) // the ones with files of their own
+#undef SIM_EXERCISE
 			case SaveSim::Section::RunInfo:
 			{
 				SaveSim::FRunInfoSave Info, Again;

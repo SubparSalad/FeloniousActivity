@@ -5,8 +5,8 @@
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md), from now on. It started as a test of the PC game's first week. It is now also a phone game of its own, and has to play like one |
-| **What exists** | This page, and step 1 of [the build order](#the-build-order): the goal strip. The prototype already had the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
-| **What doesn't** | Steps 2 to 6 |
+| **What exists** | This page, and steps 1 to 4 of [the build order](#the-build-order): the goal strip, the rewards, tomorrow at bedtime, and the jobs with the sticker book. The prototype already had the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
+| **What doesn't** | Steps 5 and 6 |
 | **Not here** | The Unreal demo. It keeps its quiet room: no goal strip, no pop-ups ([achievements](achievements.md#when-you-see-one)). Nothing on this page changes it |
 
 ## The short version
@@ -66,15 +66,70 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 | 1 | **The goal strip** and the guided first minute. *Built* | A new player reaches the first sale without reading anything but the strip, and the jar and the rent are on screen all day |
 | 2 | **Juice** on cash, finished steps, sealed bags and plant stages. *Built* | A sale feels like a payday with the sound off |
 | 3 | **Tomorrow, at bedtime** and a welcome back in the morning. *Built* | The summary says how the plant stands, when the knocks start and what the rent still needs, and the morning shows what grew overnight |
-| 4 | **Jobs and the sticker book** | The game counts the version-one achievements, the save keeps them, and old saves still open |
+| 4 | **Jobs and the sticker book**. *Built* | The game counts the version-one achievements, the save keeps them, and old saves still open |
 | 5 | **Texts while you were out** and the streak | After a real day away, one regular has written. Computed: how much easier rent gets |
 | 6 | **A shorter day and an earlier first customer**, if the slider test says so | Numbers in the tables, for the browser game only. The first sale lands inside 4 minutes |
 
 **How each step is built.** The page shows and the game core decides, as now. The strip works out its line from what the game already reports, so step 1 saves nothing new and every saved run keeps working. A switch in Settings (Controls, Goal strip) turns it off, which gives back the quiet room for testing the PC feel. A playtest report doesn't say yet whether the strip was on, so write it on the sheet.
 
+**How the sticker book works.** The twelve jobs are version one's rows in `DT_Achievements`, counted by the game core (`core/Stickers.cpp`), so a count is the same for every player of the same run. A star and a count on the goal strip open the book, and so does the pause menu. A sticker goes in when the day ends, on the summary card, and gives nothing. The book stays on the device through New run and losing the flat, and travels inside a copied save. A save from before the book keeps opening and gets what it can prove: sales, harvests, the product's name and rents paid. The page keeps those even when a New run or a pasted save takes the old save's place. A damaged book is put aside and recovered from the save where it can be, and a book from a newer page is left alone. A Sandbox run with changed numbers earns nothing. A name's best batch is its heaviest harvest, because version one shows no grade.
+
 **Why the summary doesn't say who is coming tomorrow.** The first plan said it would. But a customer texts and visits on the same day (`OrderTextFirstHour` and `VisitFirstHour` in `DT_GameRules`), and over 558 simulated nights nobody was ever booked for the next day at bedtime. Customers who book a day ahead would be a stronger reason to come back. That's a change of rules, so it belongs with steps 5 and 6 and the balance sweep.
 
 **Assumptions.** A phone player wants direction more than mystery in the first minute. Showing the jar's total all day doesn't spoil counting it by hand, which stays. Both are guesses until somebody new plays it.
+
+### The strip in the grower's cut
+
+*Design version 1, 23 December 2026. Not built. Each lesson goes in with its slice of [the grower's cut](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first). On which day each tool is first met, what each first mistake costs and how to test it with somebody new are in [the first ten minutes](first-ten-minutes.md#after-day-one-learning-the-growers-cut). On this part of the page "the drying line" is the thing in the room, and a "strip line" is what the strip says.*
+
+The cut adds eighteen lines to the strip, for ten lessons. A lesson is one tool's round: the drying line's has four lines and the loupe's three. Six rules keep it to one line at a time that never plays the game for you.
+
+1. **A first lesson is a whole round, said out loud.** The check ("Bend a stem. Dry ones snap"), a waiting line while the room does its part ("It didn't snap. Try it again later"), and the line when the answer turns ("It snapped: dry. Jar it and close the lid"). The first round may say the answer and what to do with it, as today's strip does for the first watering. Wherever the game allows, the check is offered before the answer is yes, so the first thing the player feels is "not yet".
+2. **After the first round, silence.** The strip never speaks of that tool again in the run. The game keeps one saved mark for each lesson in a run (shown, done), so a finished lesson can't come back after a reload, and a step only counts if it was done after its line showed. A curious tap on the loupe on day 2 doesn't use up the loupe's lesson. This is new: today the strip keeps nothing and the game counts none of this.
+3. **No line gets stuck.** Every lesson's line has a second way to go: when the thing it is about is gone (a branch sold off the drying line, a jar emptied, a plant cut or dead), when there is nothing left for it to ask (the pot is planted, the closet is shut, the balls are gone), the next morning for the lines that can wait, and for any line a full game day after it first showed. A line that goes that way gets no tick and no sound, because nothing was finished. Its lesson hasn't been had either: it is offered again the next time its moment comes, and not before. So in the table "the first" means the first since the lesson was last offered, and every lesson shows only until it has been had.
+4. **The door first, then the plant, then the phone, then the bud.** A caller or a knock comes before everything, and day 1's first chores keep their place. Then a lesson that starts from the living plant (`loupe`, `ripe`, `feed`, `dial`, `dark`, `pinch`), because a plant can't wait. Plant lessons go ahead of the phone for one game hour at most, counted from the first of them. Then texts and bags with a time on them, as today. Then `handle`, then the other lessons, with `price` and `look` last. Then the day's chores, where `choose` sits in `seed`'s place, a customer's hour and `bed`, as today. Then the waiting lines, and last the rent. One line shows at a time. When two lessons are due together, the newer one shows: the older has had its time on the strip.
+5. **The light is on the tool, never on the answer.** The loupe lights, not the bud that is ready. The dial lights, not a number on it. One exception: the first branch lights the drying line and not the rail by the lamp, because the good way is shown once and the shortcut is found.
+6. **A waiting line says "later", never "now".** There are three, one for each round that takes time: `drying`, `airing` and `ripening`. They light nothing. One holds the strip from its check until the player turns away from that spot, so the middle of the round is always seen. A caller, a text, a bag with a time on it and `bed` still come first. After that it shows only when nothing but the rent would, and it goes a game day after its check at the latest.
+
+| Slice | Key | What the strip says | Lights | Shows when | Done when | Goes without a tick when |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `look` | It's what they're used to. Look closely | The stash jar | The run's first text about a bag has been read and loose bud is left | A bud has been looked at closely | No loose bud is left, or the next morning |
+| 1 | `price` | Look at your bud, then name a price | Your own jar or bag, then the phone | A bag of your own harvest is sealed | The price page has been opened after a close look | That bag is sold, or the next morning |
+| 2 | `handle` | Something's on your door handle | The door | Plumber has left something there. Not a lesson: it shows every time | The handle is empty | A game day has passed. The thing stays there |
+| 2 | `hang` | Clip the branch to the drying line | The branch, then the drying line once it's in hand | A cut branch is in the room | A branch is clipped, on the drying line or the rail | No unhung branch is left |
+| 2 | `bend` | Bend a stem. Dry ones snap | A hung branch | A branch has just been clipped | A stem has been bent | Nothing is hanging |
+| 2 | `drying` | It didn't snap. Try it again later | Nothing | Waiting: the last bend didn't snap, and none has snapped yet in this run | A bend snaps | Nothing is hanging |
+| 2 | `snapped` | It snapped: dry. Take it down | That branch, then an empty cure jar | A bend snaps | The branch is down. From slice 3 the strip says "It snapped: dry. Jar it and close the lid", and it is done when those buds are in a closed jar | None of that bud is left on the drying line, in hand or in an open jar |
+| 3 | `squeeze` | Squeeze a bud: soft, lid off. Crisp, lid on | That jar | Buds in a closed cure jar have gone soft again, about a game hour after it was closed | A bud has been squeezed and the lid is off | That jar is empty |
+| 3 | `airing` | Lid's off. Lid back on when they're crisp | Nothing | Waiting: the jar from `squeeze` stands open | Its lid is back on | That jar is empty |
+| 4 | `loupe` | Magnify a bud with the loupe. Cloudy: ripe | The loupe | The hairs on a plant begin to turn. The resin heads are still clear | The loupe has been used on that plant | That plant is cut or dead |
+| 4 | `ripening` | Still clear. Look again later | Nothing | Waiting: that first look found the resin heads mostly clear | A look finds them mostly cloudy | That plant is cut or dead |
+| 4 | `ripe` | Cloudy. Cut for strength, or wait for weight | Nothing: the choice is the player's | A look through the loupe finds the heads mostly cloudy | The plant is cut | The plant is dead, or the next morning |
+| 5 | `feed` | Pale lower leaves are hungry. Try the bottle | The bottle, then the can | The lower leaves pale on a plant that is still building | A fed can has been poured on the pot | That plant is cut or dead |
+| 6 | `choose` | Two packets now. Read both, plant one | Both packets | The pot is empty with soil in it, both packets hold seed, and no such choice has been made in this run. It takes the place of "Plant a seed in the pot" | A seed is planted | A game day has passed: the strip goes back to "Plant a seed in the pot" |
+| 6 | `dial` | It flowers on long nights. Turn the dial | The outlet timer | A seed from the slow packet has just been planted and the dial hasn't been turned for it | The dial has been turned | That plant is gone, or the next morning |
+| 6 | `dark` | Lamp's off: its night. Keep it dark | The closet door and the room's light switch | A slow plant's lamp is off on its timer, the closet is open in a lit room and you are awake | The closet is shut or the room is dark | That night ends, or the plant is cut or dead |
+| 6 | `reorder` | No seeds left. Text Plumber for more | The phone | Every packet is empty. Not a lesson: it takes the place of "No seeds left to plant" | Seeds are ordered | |
+| 7 | `pinch` | Little balls among the buds? Pinch each one | The plant, never the balls on it | Male flowers are on a plant and the closet is open | A visit to the closet ends with none left | That plant is cut or dead |
+| 8 | | No new line. The result card opens by itself after the second rent | | | | |
+
+**The word at the thing.** A phone can't pass on what a hand feels, so the two checks done by feel answer with a word where the finger is: Bends or Snaps for a stem, and Soft, Crisp or Crumbles for a bud. The word says what the hand found, and the sound says the same. It never says what to do about it. One more word says what a small screen might hide: Touching, where two hung branches touch. The loupe needs no word. It shows the resin heads, and the card from its case is in view beside them.
+
+**In the room from the first minute.** Once its slice is in, each tool is in view from day 1 of a run: the drying line, the empty cure jars, the loupe, the bottle. One that can't be used yet says why when it is tapped ("Nothing to hang yet"), as the scale does today. The slow packet joins them on day 3 ("The pot's taken"), and the timer comes with it. A phone game shows the next thing locked. Here the lock is a reason.
+
+**The lamp gets no new line.** Version one teaches the chain on day 1, and every morning starts facing the plant and the lamp. The slow plant is where that habit is first needed, because it grows past a metre: its packet says it grows tall, the summary already has its line for a lamp too close, and what a lamp left alone costs is [counted](first-ten-minutes.md#what-appears-when).
+
+**Lines that change on the cut's preset.** Version one keeps today's.
+
+- `seed` ("Plant a seed in the pot") lights the shelf, not a packet, once there are two. Today the strip can light one thing only, so lighting two at once is part of slice 6.
+- `bed` reads "Nobody's due. Look around, or bed" while the drying line or a cure jar holds bud, in place of "Nothing left today. Go to bed". It names no place and no state.
+- The plant's verb today is "Harvest (early)", "Harvest" or "Harvest (late)". On the cut it reads "Harvest (early)" only until the hairs begin to turn, which anybody can see, and plain "Harvest" from then on. "(late)" is never shown. The first word still stops a first-timer from cutting a plant that has only just flowered, which would cost the batch. After it, the resin is the player's to read. The trimming screen's own help follows the same rule. Turning hairs are new: the plant's picture has to show them, and a number says how long before ripe they turn.
+- With bud only on the drying line, the scale's own reason carries the lesson: "Too damp to bag. The stems still bend."
+- At the two largest text sizes the strip takes up to three lines. Today it takes two, and its longest line already clips on a phone 320 pixels wide.
+
+**What the strip never says twice:** when to water, when to feed, when to take a branch down, when to air a jar, when to cut, when to raise the lamp. It never says at all which packet to plant or what to set the dial to. Those are the game.
+
+**Done when,** for the strip in each slice: a test plays scripted first runs and random ones, and fails if two lessons are up together, if one comes back after it was done, if one is up while a caller is at the door, if one is still up after its thing is gone, or if a lesson's line stays up for more than a game day. The table was played twice by random two-week players in a model. The first draft's 20,400 players found nine holes, each closed by a cell in the last column. This draft's 20,520 never had two lessons up together, a lesson back after it was done, or a lesson up with a caller at the door. They found a second set of holes: a step done before its line showed, a jar left open, "first" moments that could never come again, and a waiting line that hid a text or `bed`. Each is closed in rules 3, 4 and 6 above, and those fixes have not been replayed. The model is in the project's files as `learning-design/strip_model_v3.py`.
 
 ## While you're away
 
