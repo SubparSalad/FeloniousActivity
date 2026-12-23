@@ -11,7 +11,9 @@ const CARDS = {
 // The shape of the page says short and wide. The screen itself has the last word: a keyboard
 // or a frame around the page can make an upright phone look sideways from in here.
 const wideAndShort = window.matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)');
-const sideways = () => wideAndShort.matches && !window.screen.orientation?.type.startsWith('portrait');
+// A tablet lying down with its keyboard up is short too, so the card is for phone-sized screens.
+const phoneSized = () => Math.min(window.screen.width, window.screen.height) <= 520;
+const sideways = () => wideAndShort.matches && phoneSized() && !window.screen.orientation?.type.startsWith('portrait');
 
 export function createCover({ el, game, takenOver, onCover, onHere }) {
   let shown = '';

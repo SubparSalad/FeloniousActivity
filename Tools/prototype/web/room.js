@@ -380,6 +380,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       end: stop,
     });
     const step = () => {
+      if (host.closest('[inert]')) { letGo(); stop(); return; } // something came up over the room
       const share = (performance.now() - started) / length;
       setRing(thing.id, share);
       if (share < 1) {

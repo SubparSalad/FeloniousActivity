@@ -361,7 +361,7 @@ const game = {
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   newRun(numbers) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
   resume() { start(() => core.resume()); },
-  paste(text) { clearDrafts(); start(() => core.importSave(text)); },
+  paste(text) { start(() => { const reply = core.importSave(text); if (reply.ok) clearDrafts(); return reply; }); },
   lastRun: () => store.read(LAST_RUN),
   // Takes everything the page keeps off this device, and starts as on the first visit.
   forget() {
@@ -653,9 +653,10 @@ forgiveScrolls();
 function keepAcrossUpdates() {
   const hot = window.claude && window.claude.hot;
   if (!hot) return;
-  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' || core.takenOver ? '' : core.exportSave() }));
+  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' || core.takenOver ? '' : core.exportSave(), owner: core.owner }));
   const carryOn = (kept) => {
-    if (kept && kept.save) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); });
+    // A tab that was opened in the meantime has the newer run: leave that one alone.
+    if (kept && kept.save && (kept.owner === undefined || kept.owner === core.owner)) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); });
   };
   if (hot.ready) hot.ready(carryOn);
   else carryOn(hot.data);
@@ -691,7 +692,7 @@ async function boot() {
     game: $('app'),
     takenOver: () => view.phase !== 'title' && core.takenOver,
     // Whatever a finger was holding down is let go of.
-    onCover: () => { room.stopRunning(); sound.stop(); window.dispatchEvent(new Event('blur')); },
+    onCover: () => { room.stopRunning(); window.dispatchEvent(new Event('blur')); },
     onHere: () => { if (core.hasSave()) start(() => core.resume(), () => cover.check()); else { game.quit(); cover.check(); } },
   });
   setInterval(beat, TICK_MS);

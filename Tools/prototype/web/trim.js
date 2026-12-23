@@ -147,6 +147,8 @@ export function createTrim(game) {
     finishing = setTimeout(() => {
       const reply = game.send(`trim ${clean} ${total}`);
       if (reply.ok) game.harvested();
+      // The core's clock stands still while the page is hidden or sideways: wait for it.
+      else if (reply.why === 'TooFast') finish();
       else { game.refuse(reply.why); forget(); start(); }
     }, Math.max(900, opened + shortest - performance.now()));
   }
