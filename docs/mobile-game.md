@@ -122,7 +122,7 @@ Every other column of the `Phone` row has to equal `VersionOne`'s, and `python3 
 | First sale, casual player | 7.8 | 3.3, and by 3.7 in 19 runs of 20 |
 | First sales inside 4 minutes | none | 100% careful, 98% casual |
 
-The 2% that miss are casual players who held their price when the customer haggled, and lost that sale. A careful player had a bag sealed before the first knock in every run. The plant is untouched: its first harvest is 23.2 g on day 5 at either pace. Worked out from the tables, not measured: the first text comes between 10 a.m. and noon, so the first knock can't come later than 3.4 minutes in.
+The 2% that miss are casual players who held their price when the customer haggled, and lost that sale. A careful player had a bag sealed before the first knock in every run. The plant is untouched for those two: their first harvests are the same at either pace, on day 5 (23.2 g careful, 20.6 g casual). A player twice as slow cuts 2% less, 20.2 g instead of 20.6, because their slow taps take more of the shorter day. Worked out from the tables, not measured: the first text comes between 10 a.m. and noon, so the first knock can't come later than 3.4 minutes in.
 
 **Why it took a new number.** The first try was to move numbers the tables already had.
 
@@ -162,7 +162,7 @@ Even with knocks from noon, one can still fall as late as 9 p.m. Moving every kn
 **What to watch when you play.** Start a new run with Phone pace on, and keep a real clock beside it.
 
 - **Is a minute enough?** The text's card says "Knocks around" and the hour, and the strip repeats it. Say yes within about 20 seconds and the knock comes 53 to 60 real seconds after the text; that customer waits 75 more at the door. Is the first bag weighed and sealed by the knock, or does somebody stand there while you learn the scale?
-- **Do you answer the first text late?** It waits until 6 p.m., and a late yes brings the knock an hour after your yes (30 real seconds). Does an hour feel like enough to weigh and bag? Every later text runs out at its knock time, as on the PC.
+- **Do you answer the first text late?** It waits until 6 p.m., and a late yes brings the knock an hour after your yes (30 real seconds). Does an hour feel like enough to weigh and bag? In the robot runs, saying yes within 30 seconds still made a sale inside four minutes every time, and after a minute, two times in three. Every later text runs out at its knock time, as on the PC.
 - **Does the text cut into the planting?** It can come a minute and a half in.
 - **What happens after the sale?** Only one customer comes on day 1, and now they've been and gone by early afternoon. Does a new player go to bed, or wait for a knock that isn't coming?
 - **Does anything feel rushed?** The day, at seven and a half minutes, and the 75 seconds at the door.
