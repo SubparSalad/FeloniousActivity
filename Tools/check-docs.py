@@ -61,7 +61,7 @@ PROPOSED = {
 }
 
 # Pages that GitHub or a tool shows on its own, so nothing needs to link to them.
-STANDALONE = re.compile(r"^(CLAUDE\.md$|\.github/|docs/changes/)")
+STANDALONE = re.compile(r"^(CLAUDE\.md$|\.github/|docs/changes/|docs/resume/)")
 
 FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.S | re.M)
 CODE = re.compile(r"`[^`\n]*`")

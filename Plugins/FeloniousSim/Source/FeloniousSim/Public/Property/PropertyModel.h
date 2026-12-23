@@ -320,7 +320,7 @@ namespace PropertySim
 	// Pays what a place owes. OutTaken is how much of it was needed.
 	EResult Pay(FProperty& Property, const FData& Data, int Row, FCents Cents, FCents& OutTaken);
 
-	// Clean pay the bank can see, such as a front's (PaidToOwner when its books close).
+	// Clean pay the bank can see, such as a front's (LaunderingSim::CleanPay of the closed books).
 	void RecordPay(FProperty& Property, const FData& Data, FCents Cents);
 
 	// Police searched a place. Tell it only what they found: with no grow, nothing changes.
