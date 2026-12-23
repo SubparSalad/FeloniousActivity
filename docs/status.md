@@ -1,6 +1,6 @@
 # Where everything stands
 
-What exists for each part of the game, what comes next and which choices are open. `python3 Tools/status.py` makes this page from what is really in the repository, so don't edit it by hand: change [the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml) and run it again.
+What exists for each part of the game, what comes next and which choices are open. `python3 Tools/status.py` makes this page from what is really in the repository, so don't edit it by hand and leave it out of pull requests: change [the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml), and the daily checks bring this page up to date. It can be a day behind.
 
 <!-- The part up to the next marker follows the Unreal project. -->
 
@@ -35,6 +35,7 @@ Months 0 to 9.
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [The studio and the hallway](level/studio-layout.md) | ✅ | ✅ |  | ✅ | ✅ | [First month, week 3, then build week 2](guides/first-month/week-3.md) |
 | [Picking things up and using them](one-room-demo.md#the-features) | ✅ |  |  |  |  | [First month, week 4, then build week 3](guides/first-month/week-4.md) |
+| [The demo room as the debug room](guides/debug-room.md) | ✅ |  | ✅ |  |  | [Build week 1 on](guides/debug-room.md) |
 | [The clock, day and night](one-room-demo.md#the-features) | ✅ | ✅ |  |  |  | [Build week 4](guides/build-weeks/weeks-01-04.md#week-4-time-passes) |
 | [The plant, its water and its lamp](../Plugins/FeloniousSim/README.md#how-the-plant-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 5 to 9](guides/build-weeks/weeks-05-09.md) |
 | [Trimming, weighing and bagging](../Plugins/FeloniousSim/README.md#how-crafting-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 10 to 12](guides/build-weeks/weeks-10-13.md) |
@@ -314,7 +315,5 @@ New ideas, by number. One gets built after you keep it.
 
 These arrived without being added to a part of the game in `Tools/status/systems.toml`.
 
+- [docs/demo-readiness.md](demo-readiness.md)
 - [docs/research/cannabis-books.md](research/cannabis-books.md)
-- [docs/resume/github-pages.md](resume/github-pages.md)
-- [docs/resume/growing-true-to-life.md](resume/growing-true-to-life.md)
-- [docs/resume/mortgage-pay-long-game.md](resume/mortgage-pay-long-game.md)

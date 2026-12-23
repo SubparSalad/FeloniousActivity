@@ -2,7 +2,8 @@
 # Tools/status.py reads this file and Tools/status/plan.toml, looks for what is really
 # there, and writes docs/status.md and the phone page.
 #
-# Add a part, or a page, table or test to a part, then run: python3 Tools/status.py
+# Add a part, or a page, table or test to a part, then run: python3 Tools/status.py --check
+# Don't commit docs/status.md in a pull request: the daily checks bring it up to date.
 # Anything new that no part claims shows up in the summary under "Not sorted yet".
 #
 #   name     what the player would call it
@@ -48,6 +49,17 @@ weeks = "First month, week 4, then build week 3"
 guide = "docs/guides/first-month/week-4.md"
 
 [[system]]
+name = "The demo room as the debug room"
+about = "Commands typed while playing, to jump to a situation and see what's inside."
+stage = "1"
+version = 1
+design = ["docs/guides/debug-room.md"]
+code = ["Debug"]
+tests = ["DebugGrowerTests.cpp"]
+weeks = "Build week 1 on"
+guide = "docs/guides/debug-room.md"
+
+[[system]]
 name = "The clock, day and night"
 about = "A wall clock you read, and a window that goes from morning to dark while the day runs."
 stage = "1"
@@ -63,7 +75,7 @@ name = "The plant, its water and its lamp"
 about = "One plant that grows, droops, burns and recovers depending on how you treat it."
 stage = "1"
 version = 1
-design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "private:growing", "docs/resume/unbroken-nights.md"]
+design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "docs/proposals/perfect-weed-simulator.md", "docs/resume/perfect-weed-simulator.md", "private:growing", "docs/resume/unbroken-nights.md"]
 numbers = ["Data/Growing"]
 code = ["Growing"]
 tests = ["PlantModelTests.cpp"]

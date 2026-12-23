@@ -4,6 +4,8 @@ The one-room demo holds 109 kept ideas from the [design doc](https://claude.ai/a
 
 The readable version with the reasoning, a picture of the build order and every idea's version is the [one-room demo plan](https://claude.ai/artifact/QtYfhRUJ9hmutfghk7j1SW) (private to the project's owner). When the two disagree, the design docs win and this file is updated to match.
 
+The demo's room, `L_Studio`, is also the [debug room](guides/debug-room.md): the place to jump to a situation and try it by hand.
+
 ## How to use this file
 
 - Build the features in order, one at a time. Each one is small enough for one or two weeks and leaves the game playable.
@@ -116,13 +118,37 @@ The [playtest kit](playtest/README.md) has everything for it: [how to judge each
 
 | In version one | Comes back in |
 | --- | --- |
-| One strain, with seeds already in the starter kit | Version 4 |
-| No drying or curing: trimmed buds go straight to the scale (a gray-box shortcut) | Version 4 |
+| One strain, with seeds already in the starter kit | The grower's cut (a second strain), version 4 (the rest) |
+| No drying or curing: trimmed buds go straight to the scale (a gray-box shortcut) | The grower's cut |
 | One plant slot, no upgrades | Version 4 |
 | No heat, police, landlord or neighbors; the summary shows money, not heat or close calls | Version 2 |
 | Regulars forget yesterday | Version 3 |
 | Eviction is a plain end screen; one save, no slots | Version 6 |
-| No hands on screen; no switches, blinds, radio or fridge | Version 5 |
+| No light switch or timer, no feeding, no loupe, and customers pay the same for any bud | The grower's cut |
+| No hands on screen; no other switches, blinds, radio or fridge | Version 5 |
+
+## The grower's cut: what makes it a weed simulator
+
+Decided on 23 December 2026: the demo has to be the perfect weed simulator, and no proper demo is released before it is. [What that means, step by step from seed to sale](proposals/perfect-weed-simulator.md) gives five tests and the reasons. These eight must-haves are built **after version one's fun check**, so version one stays the early build you and your testers play in private.
+
+About 12 build weeks. The rules for all of them are written and tested in `Plugins/FeloniousSim` and switched off in version one; the weeks are the room side. The sizes are estimates until the first build weeks have been tried in the editor.
+
+| Order | Must-have | Your weeks | Done when |
+| --- | --- | --- | --- |
+| 1 | Drying on the line, with the stem snap and true wet weight on the scale | 2 | A branch hung too briefly gives harsh buds, one left in still damp air molds, and the scale shows the weight falling as it dries |
+| 2 | Curing in jars | 1 | Buds jarred too damp sweat and spoil, and buds cured well are called smoother by a customer |
+| 3 | The loupe at harvest | 1 | A tester cuts by the resin heads, and can say why the hairs alone misled them |
+| 4 | The bud tells its story: look closely at it, and customers react and pay by quality | 2 | A customer's words let the player name the step that went wrong, and a careful grow sells for clearly more |
+| 5 | Feeding, with leaves that answer | 2 | A tester sees burnt tips, holds back, and the next leaves come in clean |
+| 6 | Two seed packets: the autoflower and one strain that flowers by light | 1 | A tester can say what each packet promises and which they would plant next |
+| 7 | A light switch, the outlet timer and nights that must stay dark | 3 | A plant flowers because the player turned the timer, and a player who breaks its nights sees what that did |
+| 8 | A fact pass over every plant line on screen | 0 (Claude) | No line disagrees with the [book check](research/cannabis-books.md) |
+
+**Before week 1 of the cut,** Claude makes a rules preset that lets these in without the hallway and police, and measures the opening week's money again with drying on. Feature 7 waits for the broken-nights rule to be settled.
+
+**Reached when** the five tests on the proposal page pass: a first-time player names two true things they learned, somebody who has grown the plant marks nothing as wrong, and the careful grower earns clearly more in the week playthrough.
+
+The moved ideas are #17 (drying and curing), #16 (the magnifier), #288 (starter strains, one of them) and feeding. Versions 2 to 6 below keep their themes; version 4's size and the roadmap's dates will be counted again when the cut is planned.
 
 ## Later versions
 
