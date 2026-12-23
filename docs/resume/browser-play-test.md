@@ -1,13 +1,15 @@
 # Resume: play testing the browser prototype
 
-**Status (23 December 2026):** second play test done (pull requests 217 and its storage follow-up). Its worst findings are fixed and merged (pull request 246), page code only: a warning at Accept, one at Hand over for a wrong-size bag, "no seeds left" said in three places.
+**Status (23 December 2026):** third play test done on main as published that evening: five kinds of player, about 60 game days by hand, then every problem repeated on the newest build. 17 open bugs written down in [bugs/](../bug-hunt/bugs/), nothing fixed here. This is now the home of the daily play, every morning from 24 December.
 
-**Done:** `canFill` and the `noseeds` line in `web/goals.js`, the order card in `web/phone.js` (buttons stack on a small phone), the gap's warning in `web/door.js`, `plantStands` in `web/morning.js`, tests in `build/goals.test.mjs` and `build/morning.test.mjs`.
+**Dropped after repeating:** falling asleep by leaving the page mid-hold (fixed since by "coming back"); "Nothing left today. Go to bed" before a text (right: a gram sells to nobody).
 
-**Decisions:** a warning, never a refusal: a ripe plant can still be cut before the knock, and a light bag can still be handed over. The warning reads bag sizes as marked, never true weights. A heavy bag still sells at the ordered size's price, as designed: the customer texts about it later. No new system for the quiet mid-week: passed to "Design the demo's full grow cycle". The rest of the findings are taste, left for the developer.
+**Decisions:** play by touch, never judge from code; a problem counts once it is repeated on the newest build. The daily play reports and lists, it doesn't fix.
 
-**Open for the developer:** `prototype-checks/play-test-2/findings.md` in the project folder, points 2, 4, 5, 8, 9 and 11 to 22.
+**Baseline, a careful player:** seed in at press 6, first text 10:23 on day 1, first sale 20:13 on day 1, first cut day 5 at press 130, first sale of their own bud day 5 at 18:09, press 212. 23.6 g, rent paid.
 
-**Next 3 actions:** 1. second read done and acted on (one open bug: the haggled bag); merged. 2. build from main and update the private page over its live version. 3. ask how the warnings feel.
+**Where things are:** driver, how to use it, players' notes and taste points in the project folder, `prototype-checks/play-test-3/`; the daily numbers in `prototype-checks/daily-play/log.md`.
 
-**Risks:** the layout and touch scripts are scratch files in the project folder, not tests in the repository. "Build the next mobile step" also edits `web/`.
+**Next 3 actions:** 1. the daily play. 2. check each fixed bug from the list by hand once its fix is on main. 3. the developer picks from the taste points.
+
+**Risks:** Chromium with imitated touches, not a real phone. A clone without `git lfs pull` plays made-up tones.
