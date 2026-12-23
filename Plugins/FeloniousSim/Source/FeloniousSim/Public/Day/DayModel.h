@@ -73,7 +73,8 @@ namespace DaySim
 		FMinute RebuzzMinutes = 0; // game minutes between two buzzes
 	};
 
-	// Only bLit is worth saving. After a load, call WokeUp.
+	// Saved with the day's notes (Saving/DaySaveSections.h). After a load, call WokeUp, so
+	// whoever comes back hears about the text that waits.
 	struct FPhone
 	{
 		bool bLit = false;    // there is a text nobody has looked at
@@ -146,7 +147,7 @@ namespace DaySim
 
 	// ---- The day so far, as the summary needs it
 
-	// What happened since the last summary. Worth saving, all of it.
+	// What happened since the last summary. Saved, all of it (Saving/DaySaveSections.h).
 	struct FDay
 	{
 		int WokeDay = 1;
@@ -158,6 +159,10 @@ namespace DaySim
 		bool bShorted = false;       // a customer said a bag was light
 		bool bRentPaid = false;
 	};
+
+	// The notes a run starts with, and the ones for a save from before they were kept:
+	// awake since the day it is, and nothing has happened yet.
+	FDay FirstDay(FMinute Now);
 
 	// The pot as the summary looks at it. Plant is whatever is, or last was, in it.
 	struct FPot

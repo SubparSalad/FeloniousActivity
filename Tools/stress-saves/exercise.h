@@ -621,6 +621,9 @@ namespace Stress
 			case SaveSim::Section::PreRolls:
 				ExerciseLater<PreRollSim::FPile>("pre-rolls", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadPreRolls, &SaveSim::WritePreRolls, &SimTest::PlayPreRolls::Step);
 				break;
+			case SaveSim::Section::Day:
+				ExerciseLater<SaveSim::FDaySave>("day", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadDay, &SaveSim::WriteDay, &SimTest::PlayDay::Step);
+				break;
 			case SaveSim::Section::Bank:
 			{
 				const LaunderingSim::FSetup& Setup = SimTest::PlayBank::Tables();

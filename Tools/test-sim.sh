@@ -69,7 +69,7 @@ for Model in Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/
   Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections Saving/GrowRoomSaveSections \
   Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Saving/GearSaveSections \
-  Saving/BankSaveSections Saving/BrickSaveSections Saving/PreRollSaveSections Saving/CaseSaveSections Saving/CrewSaveSections Saving/CustodySaveSections Saving/RoadSaveSections Saving/RivalSaveSections Saving/PropertySaveSections Saving/FrontSaveSections Playtest/SessionLog; do
+  Saving/BankSaveSections Saving/BrickSaveSections Saving/PreRollSaveSections Saving/DaySaveSections Saving/CaseSaveSections Saving/CrewSaveSections Saving/CustodySaveSections Saving/RoadSaveSections Saving/RivalSaveSections Saving/PropertySaveSections Saving/FrontSaveSections Playtest/SessionLog; do
   MODELS+=("$Model")
   mkdir -p "$BUILD_DIR/$(dirname "$Model")"
 done
@@ -90,7 +90,7 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/Strain
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 # They link in this order, which is the order they are shown in: each model's own tests
 # first, then the playthroughs of version one's week and the full demo's 14 days.
-TEST_FILES=(PlantModelTests DebugGrowerTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests GearSaveTests BankSaveTests BrickSaveTests PreRollSaveTests CaseSaveTests CrewSaveTests CustodySaveTests RoadSaveTests RivalSaveTests PropertySaveTests FrontSaveTests SaveCoverageTests SaveRangesTests SaveFixtureTests EconomyModelTests EconomySaveTests CraftModelTests CraftTrailTests RecipeLearningTests RecipeNotebookTests StashModelTests NerveModelTests CashBricksTests PreRollTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests DayModelTests SkillModelTests GearModelTests HomemadeGearTests ScaleDriftTests CrewModelTests CustodyModelTests CaughtKeepsTests RoadModelTests RivalModelTests PropertyModelTests FrontModelTests SaveStressTests SessionLogTests WeekPlaythroughTests DemoPlaythroughTests WholeGameTests TestMain)
+TEST_FILES=(PlantModelTests DebugGrowerTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests GearSaveTests BankSaveTests BrickSaveTests PreRollSaveTests DaySaveTests CaseSaveTests CrewSaveTests CustodySaveTests RoadSaveTests RivalSaveTests PropertySaveTests FrontSaveTests SaveCoverageTests SaveRangesTests SaveFixtureTests EconomyModelTests EconomySaveTests CraftModelTests CraftTrailTests RecipeLearningTests RecipeNotebookTests StashModelTests NerveModelTests CashBricksTests PreRollTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests DayModelTests SkillModelTests GearModelTests HomemadeGearTests ScaleDriftTests CrewModelTests CustodyModelTests CaughtKeepsTests RoadModelTests RivalModelTests PropertyModelTests FrontModelTests SaveStressTests SessionLogTests WeekPlaythroughTests DemoPlaythroughTests WholeGameTests TestMain)
 printf '%s\n' "${TEST_FILES[@]}" | build "$SIM/Tests" "${TEST_FLAGS[@]}"
 OBJECTS=()
 for Name in "${MODELS[@]}" "${TEST_FILES[@]}"; do

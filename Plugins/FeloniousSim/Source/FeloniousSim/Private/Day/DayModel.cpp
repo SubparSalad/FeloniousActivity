@@ -139,6 +139,13 @@ namespace DaySim
 
 	// ---- The day so far
 
+	FDay FirstDay(FMinute Now)
+	{
+		FDay Today;
+		Today.WokeDay = EconomySim::DayOf(Now);
+		return Today;
+	}
+
 	bool RootsSoaked(const FPot& Pot, const PlantSim::FRules& Rules)
 	{
 		return Pot.bPlanted && Pot.Plant.RootWetness > Rules.WaterComfortMax;

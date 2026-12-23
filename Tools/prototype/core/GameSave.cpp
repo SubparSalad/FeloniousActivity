@@ -514,7 +514,7 @@ namespace Proto
 			Object.ReadString(2, Row);
 			Loaded.LastRow[About] = Row;
 		}
-		Loaded.Today.WokeDay = EconomySim::DayOf(Loaded.Economy.Minute);
+		static_cast<DaySim::FDay&>(Loaded.Today) = DaySim::FirstDay(Loaded.Economy.Minute); // for a save from before the day was kept
 		Extras.ReadInt32(EExtra::WokeDay, Loaded.Today.WokeDay);
 		Extras.ReadFloat(EExtra::TipBurnBefore, Loaded.Today.TipBurnBefore);
 		Extras.ReadFloat(EExtra::LegginessBefore, Loaded.Today.LegginessBefore);

@@ -13,6 +13,7 @@
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
+#include "Saving/DaySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
@@ -606,6 +607,8 @@ namespace SaveSim
 			return RunInfoVersion;
 		case Section::Clock:
 			return ClockVersion;
+		case Section::Day:
+			return DayVersion;
 		case Section::Plant:
 			return PlantVersion;
 		case Section::Batch:

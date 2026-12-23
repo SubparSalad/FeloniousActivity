@@ -29,6 +29,7 @@
 #include "Custody/CaughtKeeps.h"
 #include "Custody/CustodyModel.h"
 #include "Custody/CustodyPast.h"
+#include "Day/DayModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/PreRolls.h"
@@ -60,6 +61,7 @@
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
+#include "Saving/DaySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
@@ -84,6 +86,11 @@
 // The run and the clock: sections 1 and 2
 SAVE_FIELDS(SaveSim::FRunInfoSave, GameRulesRow, SavedByBuild, Seed)
 SAVE_FIELDS(SaveSim::FClockSave, GameMinutes)
+
+// The day's notes and the phone's light: section 3
+SAVE_FIELDS(SaveSim::FDaySave, Day, Phone)
+SAVE_FIELDS(DaySim::FDay, WokeDay, TipBurnBefore, LegginessBefore, bWokeSoaked, bWatered, bPlantDied, bShorted, bRentPaid)
+SAVE_FIELDS(DaySim::FPhone, bLit, BuzzesLeft, NextBuzz)
 
 // Growing: sections 10 to 12
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
@@ -235,6 +242,9 @@ inline constexpr char HandedOver[] = "a call takes it or gives it back at once, 
 inline constexpr char SaveParts[] = "it is a part of the save code itself";
 
 // Growing
+NOT_SAVED(DaySim::FPhoneRules, FromTables)
+NOT_SAVED(DaySim::FHours, FromTables)
+NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
 NOT_SAVED(PlantSim::FLamp, FromTables) // its numbers are in FPlantSave until the lamp saves itself

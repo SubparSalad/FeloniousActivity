@@ -332,7 +332,7 @@ namespace Proto
 
 		EconomySim::FEvents Start;
 		R.Economy = EconomySim::NewEconomy(Setup(), EconomySim::StartOfDay(1) + Setup().Rules.WakeUpHour * EconomySim::MinutesPerHour, Seed, Start);
-		R.Today.WokeDay = EconomySim::DayOf(Now());
+		static_cast<DaySim::FDay&>(R.Today) = DaySim::FirstDay(Now());
 		StartLog();
 		Handle(Start);
 		Saved();
