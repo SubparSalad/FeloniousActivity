@@ -204,7 +204,7 @@ Not found, so not claimed: what a sound designer charges for each sound, a licen
 
 ## The old-phone limits
 
-The two for the start stay. The third was raised, and music got an allowance of its own, when the owner said yes to "up to about 7 MB" on 23 December 2026. [The size check](../Tools/prototype/build/budget.mjs) holds all four, and GitHub runs it on every pull request.
+The two for the start stay. **There is no total limit any more:** at 21:15 UTC on 23 December 2026 the owner picked "No total limit, keep fast start", which replaces the "up to about 7 MB" from earlier that day. So the last two rows are going away. The size check still fails past them until a job takes them out of it. Everything that isn't needed for the start has to load after the title. [The size check](../Tools/prototype/build/budget.mjs) holds all four, and GitHub runs it on every pull request.
 
 | Limit | Today | Left | Will the plan fit? |
 | --- | --- | --- | --- |
