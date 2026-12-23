@@ -2222,3 +2222,167 @@ SIM_TEST("broken nights: they change nothing else about the plant")
 		&& Same.FlowerLightSum == Off.Plant.FlowerLightSum && Same.FlowerCareSum == Off.Plant.FlowerCareSum,
 		"its growth, stress and health are the same to the last digit: the seeds are the genetics' job");
 }
+
+// ---------------------------------------------------------------------------
+// Ripeness worth reading, and hunger that comes (slices 4 and 5 of
+// docs/proposals/perfect-weed-simulator.md). Every column is 0 on the other rules rows.
+
+namespace
+{
+	// RoundStrain flowers for 64 hours and keeps its best for 32, so ripeness is the flower
+	// progress less the seed's shift in 64ths of an hour.
+	FRules RipenessRules()
+	{
+		FRules Rules = RoundRules();
+		Rules.RipeningSpreadGameHours = 16.f; // a quarter of flowering either way
+		return Rules;
+	}
+
+	// The potency of a harvest from a full, well-lit, unstressed plant at this flower progress.
+	float PotencyAt(const FRules& Rules, float Progress)
+	{
+		FPlant Plant = ContentPlant(EStage::Ripe);
+		Plant.FlowerProgress = Progress;
+		Plant.BudGrams = 10.f;
+		Plant.FlowerStatHours = 1.f;
+		Plant.FlowerCareSum = 1.f;
+		Plant.FlowerLightSum = 1.f;
+		FBatch Batch;
+		return Harvest(Plant, RoundStrain(), Rules, 1.f, Batch) ? Batch.PotencyPercent : -1.f;
+	}
+}
+
+SIM_TEST("a seed ripens early or late by its own roll, and nothing moves without a spread")
+{
+	const FStrain Strain = RoundStrain();
+	FRules NoSpread = RoundRules();
+	FPlant Plain = NewPlant(NoSpread);
+	RollRipening(Plain, NoSpread, 0.f);
+	EXPECT_TRUE(Plain.RipenShift == 0.f, "no spread, no shift");
+
+	const FRules Rules = RipenessRules();
+	const auto RipenessOf = [&](float Roll, float Progress)
+	{
+		FPlant Plant = NewPlant(Rules);
+		RollRipening(Plant, Rules, Roll);
+		Plant.FlowerProgress = Progress;
+		return Ripeness(Plant, Strain, Rules);
+	};
+	EXPECT_NEAR(RipenessOf(0.f, 0.75f), 1.0, Close, "the earliest seed is ripe 16 hours early");
+	EXPECT_NEAR(RipenessOf(1.f, 1.25f), 1.0, Close, "the latest one 16 hours late");
+	EXPECT_NEAR(RipenessOf(0.5f, 1.f), 1.0, Close, "a middle roll is on the strain's hour");
+	EXPECT_NEAR(RipenessOf(0.75f, 1.f), 0.875, Close, "and a roll between is in between");
+	EXPECT_NEAR(RipenessOf(7.f, 1.25f), 1.0, Close, "a roll past 1 is the latest");
+	EXPECT_NEAR(RipenessOf(std::nanf(""), 1.f), 1.0, Close, "a roll that isn't a number is the middle one");
+
+	FPlant Huge = NewPlant(Rules);
+	Huge.RipenShift = -1000.f; // a save may hold any number
+	Huge.FlowerProgress = 0.75f;
+	EXPECT_NEAR(Ripeness(Huge, Strain, Rules), 1.0, Close, "a shift past the spread counts as the whole spread");
+}
+
+SIM_TEST("a seed's ripening hour moves its ripe stage, and the hours it ripens with it")
+{
+	const FRules Rules = RipenessRules();
+	const FStrain Strain = RoundStrain();
+	const auto RipeAtHour = [&](float Roll)
+	{
+		FGrower Grower;
+		Grower.LightHours = 24;
+		FPlant Plant = NewPlant(Rules);
+		RollRipening(Plant, Rules, Roll);
+		for (int Hour = 1; Hour <= 24 * 30; ++Hour)
+		{
+			TendOneHour(Plant, Strain, Rules, Grower, Hour - 1);
+			if (Plant.Stage == EStage::Ripe)
+			{
+				return Hour;
+			}
+		}
+		return 0;
+	};
+	const int Middle = RipeAtHour(0.5f);
+	EXPECT_TRUE(Middle > 0, "the middle seed ripens");
+	EXPECT_NEAR(RipeAtHour(0.f), Middle - 16, 1.01, "the earliest seed 16 hours sooner");
+	EXPECT_NEAR(RipeAtHour(1.f), Middle + 16, 1.01, "the latest one 16 hours later");
+}
+
+SIM_TEST("strength peaks when the heads are all cloudy and slides as the amber spreads, as the loupe shows")
+{
+	FRules Rules = RoundRules();
+	Rules.AmberPotencyLoss = 0.4f;
+	EXPECT_NEAR(PotencyAt(Rules, 0.5f), 16.0, Close, "half way through flower");
+	EXPECT_NEAR(PotencyAt(Rules, 1.f), 20.0, Close, "all cloudy: the peak");
+	EXPECT_NEAR(PotencyAt(Rules, 1.25f), 18.0, Close, "a quarter amber");
+	EXPECT_NEAR(PotencyAt(Rules, 1.5f), 16.0, Close, "half amber, as the window ends");
+	EXPECT_NEAR(PotencyAt(Rules, 1.75f), 20.0 * (1.0 - 0.05 * 16.0 / 24.0 - 0.4 * 0.75), Close,
+		"past the window it goes on losing to amber and to age");
+	for (float Progress : { 1.f, 1.1f, 1.3f, 1.5f })
+	{
+		FPlant Plant = ContentPlant(EStage::Ripe);
+		Plant.FlowerProgress = Progress;
+		const float Amber = LookOf(Plant, RoundStrain(), Rules).AmberShare;
+		EXPECT_NEAR(PotencyAt(Rules, Progress), 20.0 * (1.0 - 0.4 * Amber), Close,
+			"the potency falls with the amber the loupe shows, so the loupe can't mislead");
+	}
+}
+
+SIM_TEST("once ripe, weight only creeps on")
+{
+	FRules Rules = RoundRules();
+	const auto GainedInAnHour = [&](float Loss)
+	{
+		Rules.RipeBudGrowthLoss = Loss;
+		FPlant Plant = ContentPlant(EStage::Ripe);
+		Plant.FlowerProgress = 1.f;
+		AdvanceGameHour(Plant, RoundStrain(), Rules, FLight{ 1.f, 0.f });
+		return Plant.BudGrams;
+	};
+	EXPECT_NEAR(GainedInAnHour(0.f), 0.5, Close, "as before");
+	EXPECT_NEAR(GainedInAnHour(0.75f), 0.125, Close, "a quarter of the rate");
+}
+
+SIM_TEST("the hairs turn brown before the resin turns cloudy")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules();
+	const auto Hairs = [&](EStage Stage, float Progress)
+	{
+		FPlant Plant = ContentPlant(Stage);
+		Plant.FlowerProgress = Progress;
+		return LookOf(Plant, Strain, Rules);
+	};
+	EXPECT_TRUE(Hairs(EStage::Flowering, 0.9f).BrownHairShare == 0.f, "no browning unless the rules say");
+	Rules.HairsTurnRipeness = 0.25f;
+	Rules.HairsBrownRipeness = 0.75f;
+	EXPECT_NEAR(Hairs(EStage::Flowering, 0.2f).BrownHairShare, 0.0, Close, "all white at first");
+	EXPECT_NEAR(Hairs(EStage::Flowering, 0.5f).BrownHairShare, 0.5, Close, "half brown");
+	EXPECT_NEAR(Hairs(EStage::Flowering, 0.75f).BrownHairShare, 1.0, Close, "all brown");
+	EXPECT_NEAR(Hairs(EStage::Flowering, 0.75f).ClearShare, 0.25, Close, "while a quarter of the heads are still clear");
+	EXPECT_NEAR(Hairs(EStage::Vegetative, 0.f).BrownHairShare, 0.0, Close, "none before flowering");
+	EXPECT_NEAR(Hairs(EStage::Dead, 0.5f).BrownHairShare, 0.5, Close, "a plant that died in flower keeps its hairs");
+}
+
+SIM_TEST("plant food: the preset's capful, and a pot that holds only so much")
+{
+	FRules Rules = RoundRules();
+	Rules.FeedPerCapful = 0.4f;
+	FPlant Plant = ContentPlant(EStage::Vegetative);
+	FeedCapfuls(Plant, Rules, 1.f);
+	EXPECT_NEAR(Plant.Feed, 0.9, Close, "one capful");
+	FeedCapfuls(Plant, Rules, 0.5f);
+	EXPECT_NEAR(Plant.Feed, 1.1, Close, "half a capful");
+	FeedCapfuls(Plant, Rules, -3.f);
+	FeedCapfuls(Plant, Rules, std::nanf(""));
+	EXPECT_NEAR(Plant.Feed, 1.1, Close, "nothing taken back, and no number that isn't one");
+
+	Feed(Plant, 3e38f);
+	Feed(Plant, 3e38f);
+	EXPECT_NEAR(Plant.Feed, MostSoilFood, Close, "a huge amount twice stops at what the pot holds");
+	Water(Plant, Rules, 1e30f);
+	EXPECT_TRUE(std::isfinite(Plant.Feed), "and washing it out stays a number");
+
+	Plant.Feed = 1e30f; // a save from before the limit
+	AdvanceGameHour(Plant, RoundStrain(), Rules, FLight{ 1.f, 0.f });
+	EXPECT_TRUE(Plant.Feed <= MostSoilFood, "comes back into range in the next hour");
+}
