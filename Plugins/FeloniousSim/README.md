@@ -521,7 +521,7 @@ This is one hour, for after stage 2: the player is the sheriff's deputy, working
 
 - **Two doors that look alike.** 2C is growing. 1B brews beer and has done nothing wrong. Each has a file, and on the first morning both have a tip and one more card.
 - **A block buys one thing.** Legwork (`Work`), going back to check a card (`FollowUp`) or a knock (`Knock`). Three blocks a shift, three shifts. Checking a card makes it count in full, or shows it was wrong and clears 1B.
-- **A knock needs a true reason.** The player picks a card, and the server checks it: about this door, and still counting. With any other reason nothing that door gives can be used, and nothing that came from it either.
+- **A knock needs a true reason.** The player picks a card, and the server checks it: about this door, and still counting. With any other reason nothing that door gives can be used, and nothing that came from it either. At 1B it clears nobody: the block is gone, and you can come back with a better one.
 - **Catching a lie.** 2C says a few things (`DT_DeputyClaims`), and one card breaks each lie. The right one becomes a card of its own. Wrong ones use up their patience, and a lawyer ends the talk for good.
 - **2C notices.** Knocks, questions and a night with a signed warrant add up. `MoodOf` says how 2C looks from the street: easy, wary or dark. Dark means the plants and the cash are gone and the stash has moved, and the deputy can see that before spending a search on it.
 - **The judge says why.** `AskJudge` takes at most six cards, and its answer has one note for each. "Come back with more" is for a page that's close. When she signs a page that one argument in court would undo, `bThin` says so, and coming back another shift with more replaces the warrant.

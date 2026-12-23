@@ -366,6 +366,13 @@ namespace DeputySim
 		// The server checks the reason the deputy gave, before the door opens.
 		const CaseSim::EBasis Basis = IsReason(Hour, Data, Row.Door, Reason) ? BasisOf(Data, Lead) : CaseSim::EBasis::NoBasis;
 		SpendBlock(Hour, Data);
+		if (Row.Shows == EShows::Clears && Basis == CaseSim::EBasis::NoBasis)
+		{
+			// Nobody shows their brewery to a deputy who can't say why they came. The block is
+			// gone, and the door is still there for a better reason.
+			OutNews.bCantUse = true;
+			return EResult::Done;
+		}
 		Learn(Hour, Data, Lead, Basis, 0, OutNews);
 		if (Row.Shows == EShows::Clears)
 		{

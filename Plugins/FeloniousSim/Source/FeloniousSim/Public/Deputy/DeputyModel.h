@@ -323,6 +323,7 @@ namespace DeputySim
 	// A block spent going back to check a card.
 	EResult FollowUp(FHour& Hour, const FData& Data, int Lead, FNews& OutNews);
 	// A block at a door. Lead is the knock, and Reason the lead whose card says why: -1 for no reason.
+	// With no true reason 2C's words can't be used, and 1B isn't cleared.
 	EResult Knock(FHour& Hour, const FData& Data, int Lead, int Reason, FNews& OutNews);
 	// While talking: put a card on the table against something 2C said.
 	EResult ShowCard(FHour& Hour, const FData& Data, int Claim, int Lead, FNews& OutNews);

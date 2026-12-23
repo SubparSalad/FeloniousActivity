@@ -342,6 +342,19 @@ SIM_TEST("deputy: a knock with no true reason gives nothing anybody can use")
 	EXPECT_TRUE(KnockWith(-1) && KnockWith(Lead("Tip_1B")) && KnockWith(Lead("Doreen_4A")) && KnockWith(Lead("Brewer_1B")) && KnockWith(99),
 		"no reason, a card about 1B, a card you don't have and a card there isn't are not");
 
+	// 1B's door is no different: a wasted block, nothing cleared, and nobody there who'd help.
+	for (const int Reason : { -1, Lead("NightNote"), Lead("Knock_1B") })
+	{
+		FHour Wrong = Hour();
+		const float Before = Worth(Wrong, EDoor::Apt1B);
+		const int Blocks = Wrong.BlocksLeft;
+		FNews Answer;
+		EXPECT_TRUE(Knock(Wrong, Data(), Lead("Knock_1B"), Reason, Answer) == EResult::Done && Answer.bCantUse && !Answer.bCleared && !Wrong.bCleared, "no true reason, no glass of water");
+		EXPECT_TRUE(Wrong.BlocksLeft == Blocks - 1 && Worth(Wrong, EDoor::Apt1B) > 0.9f * Before, "the block is gone, and 1B's file is as good as it was");
+		EXPECT_TRUE(Do(Wrong, "Brewer_1B", Answer) == EResult::NotYet, "1B has nothing to say to you");
+		EXPECT_TRUE(Knock(Wrong, Data(), Lead("Knock_1B"), Lead("Tip_1B"), Answer) == EResult::Done && Answer.bCleared && !Answer.bCantUse, "until you come back and say why you're there");
+	}
+
 	// The judge says so, when it would have made the difference.
 	FHour Now = Hour();
 	DoAll(Now, { "Bin", "Neighbor_2D" });
