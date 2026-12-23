@@ -28,52 +28,52 @@ namespace Proto
 		return Lesson == ELesson::Look ? "Look" : "Price";
 	}
 
-	// Looked at after everything that happens. A lesson goes up when its moment begins, never because
-	// the moment is still there: a line that went without being followed waits for the next one.
+	bool FGame::JarHasBud() const
+	{
+		// What is on the pan counts: it isn't bagged yet, and it can go back.
+		return std::any_of(R.Trays.begin(), R.Trays.end(),
+			[](const FTray& Tray) { return Tray.bStash && Tray.bOnTable && PlantSim::WeightGrams(Tray.Batch) >= Crumbs; });
+	}
+
+	// Looked at after everything that happens: a line goes when its thing is gone, and in the morning once it has been read.
 	void FGame::UpdateLessons()
 	{
-		if (!TellsBuds() || R.Phase != EPhase::Awake)
-		{
-			return;
-		}
-		// They have read what somebody thinks of a bag, and there is some of what everybody is used to left to
-		// compare with. What is on the pan counts: it isn't bagged yet, and it can go back.
 		FLessonMark& Look = Mark(ELesson::Look);
-		const bool bHeard = std::any_of(R.Texts.begin(), R.Texts.end(), [](const FMessage& Text) { return Text.bRead && !Text.About.empty(); });
-		const bool bJar = std::any_of(R.Trays.begin(), R.Trays.end(),
-			[](const FTray& Tray) { return Tray.bStash && Tray.bOnTable && PlantSim::WeightGrams(Tray.Batch) >= Crumbs; });
-		const bool bMoment = bHeard && bJar;
-		if (bMoment && !Look.bMoment && !Look.bDone)
-		{
-			Look.bUp = true;
-			Look.Up = Now();
-			Look.Shown = -1;
-		}
-		Look.bMoment = bMoment;
-		Look.bUp = Look.bUp && bMoment;
-
-		// The bag it is about has been sold.
+		Look.bUp = Look.bUp && JarHasBud();
 		FLessonMark& Price = Mark(ELesson::Price);
 		Price.bUp = Price.bUp && FindBag(Price.Bag) != nullptr;
-
 		for (FLessonMark& Lesson : R.Lessons)
 		{
 			Lesson.bUp = Lesson.bUp && (Lesson.Shown < 0 || Now() < MorningAfter(Lesson.Shown, Setup().Rules.WakeUpHour));
 		}
 	}
 
-	void FGame::OwnBagSealed(int Number)
+	// A lesson's moment has come. One that went without being followed gets another chance at its next.
+	void FGame::LessonUp(ELesson Lesson, int Bag)
 	{
-		FLessonMark& Price = Mark(ELesson::Price);
-		if (!TellsBuds() || Price.bDone || Price.bUp)
+		FLessonMark& Next = Mark(Lesson);
+		if (!TellsBuds() || Next.bDone || Next.bUp)
 		{
 			return;
 		}
-		Price.bUp = true;
-		Price.bHalfway = false;
-		Price.Up = Now();
-		Price.Shown = -1;
-		Price.Bag = Number;
+		Next = FLessonMark();
+		Next.bUp = true;
+		Next.Up = Now();
+		Next.Bag = Bag;
+	}
+
+	// They have just read what somebody thinks of a bag. There has to be some left of what everybody is used to, to compare with.
+	void FGame::BagTextRead()
+	{
+		if (JarHasBud())
+		{
+			LessonUp(ELesson::Look, 0);
+		}
+	}
+
+	void FGame::OwnBagSealed(int Number)
+	{
+		LessonUp(ELesson::Price, Number);
 	}
 
 	// A step counts once its line has been read. Taken before that, the line still comes.
@@ -107,7 +107,10 @@ namespace Proto
 				Price.bHalfway = Price.bHalfway || (Price.bUp && Price.Shown >= 0);
 				R.bOwnBudSeen = true;
 			}
-			LessonDone(ELesson::Look);
+			else
+			{
+				LessonDone(ELesson::Look); // the line is about the jar: a card that opened by itself over a harvest isn't it
+			}
 		}
 		else if (What == "prices")
 		{
@@ -139,7 +142,8 @@ namespace Proto
 		for (const ELesson Lesson : Up)
 		{
 			const FLessonMark& Marked = Mark(Lesson);
-			// The bud to look at: the jar, or what the bag was filled from. Once it has been looked at, or when it's all bagged, none.
+			// The bud to look at: the jar, or what the bag was filled from. Once it has been looked at, none, and none when
+			// it's all bagged either, unless they have never seen a harvest up close: then the price page isn't enough yet.
 			std::string Tray;
 			if (Lesson == ELesson::Look)
 			{
@@ -148,7 +152,7 @@ namespace Proto
 			else if (const FShelfBag* Bag = Marked.bHalfway ? nullptr : FindBag(Marked.Bag))
 			{
 				const FTray* From = TrayOf(*Bag);
-				Tray = From != nullptr && PlantSim::WeightGrams(From->Batch) >= Crumbs ? From->Key : "";
+				Tray = From != nullptr && (PlantSim::WeightGrams(From->Batch) >= Crumbs || !R.bOwnBudSeen) ? From->Key : "";
 			}
 			Json.Object().Str("name", LessonName(Lesson)).Str("tray", Tray).Bool("shown", Marked.Shown >= 0).Close();
 		}

@@ -93,7 +93,7 @@ The cut adds eighteen lines to the strip, for ten lessons. A lesson is one tool'
 
 | Slice | Key | What the strip says | Lights | Shows when | Done when | Goes without a tick when |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `look` (*built*) | It's what they're used to. Look closely | The stash jar | The run's first text about a bag has been read and bud is left in the stash jar itself | A bud has been looked at closely | The stash jar is empty, or the next morning |
+| 1 | `look` (*built*) | It's what they're used to. Look closely | The stash jar | The run's first text about a bag has been read and bud is left in the stash jar itself. Every later one read is its next moment | The stash jar has been looked at closely | The stash jar is empty, or the next morning |
 | 1 | `price` (*built*) | Look at your bud, then name a price | Your own jar or bag, then the phone | A bag of your own harvest is sealed | The price page has been opened after a close look | That bag is sold, or the next morning |
 | 2 | `handle` | Something's on your door handle | The door | Plumber has left something there. Not a lesson: it shows every time | The handle is empty | A game day has passed. The thing stays there |
 | 2 | `hang` | Clip the branch to the drying line | The branch, then the drying line once it's in hand | A cut branch is in the room | A branch is clipped, on the drying line or the rail | No unhung branch is left |

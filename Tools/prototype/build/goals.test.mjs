@@ -527,6 +527,46 @@ const steps = {
     check(!up('Look') && !learned('Look'), 'look is up with the jar empty');
     check(!ticked('look'), 'an emptied jar ticked the line off');
   },
+  'an unfollowed look is said again when the next text about a bag is read, and a harvest\'s own card doesn\'t finish it'() {
+    take(core.newGame(START));
+    grow();
+    quiet();
+    heardAboutTheJar();
+    send('saw line Look');
+    send('saw bud own');
+    check(up('Look') && !learned('Look'), 'the harvest was looked at, not the jar the line is about');
+    send('sleep'); send('wake');
+    check(!up('Look'), 'look is still up the next morning');
+    const texts = () => view.phone.threads.flatMap((t) => t.entries).filter((e) => e.about).length;
+    const before = texts();
+    quiet();
+    check(!up('Look'), 'look came back with nothing new read');
+    pass(() => { if (texts() > before) return true; if (view.door.knocking) serve(() => harvested().key); else for (const o of view.orders.filter((e) => e.status === 'Texted')) send(`accept ${o.id}`); return false; }, 'another text about a bag');
+    check(!up('Look'), 'look is up before the new text is read');
+    quiet();
+    check(up('Look') && !up('Look').shown, 'the next text about a bag was read, and look was not offered again');
+    send('saw line Look');
+    send('saw bud stash');
+    check(learned('Look'), 'the second chance was not learned');
+  },
+  'a harvest that is all in bags can still be looked at, for somebody who never has'() {
+    take(core.newGame(START));
+    grow();
+    quiet();
+    send('size Quarter');
+    send(`tray ${harvested().key}`);
+    for (let bag = 0; bag < 20 && harvested().grams > 0; bag += 1) {
+      for (let i = 0; i < 12 && view.scale.reading < 7 && take(core.send('add handful')).ok; i += 1);
+      send('seal');
+    }
+    check(harvested().grams === 0, `${harvested().grams} g is left`);
+    says('price', 'table', `look-${harvested().key}`);
+    send('saw line Price');
+    send('saw bud own');
+    says('price', 'table', 'phone');
+    send('saw prices');
+    check(learned('Price'), 'the price page did not finish the lesson');
+  },
   'price comes with a bag of your own, goes when it is sold, and is learned at the price page'() {
     take(core.newGame(START));
     grow();

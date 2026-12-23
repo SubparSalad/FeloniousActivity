@@ -400,11 +400,10 @@ namespace Proto
 				Object.WriteString(1, LessonName(Lesson));
 				Object.WriteBool(2, Marked.bDone);
 				Object.WriteBool(3, Marked.bUp);
-				Object.WriteBool(4, Marked.bMoment);
-				Object.WriteBool(5, Marked.bHalfway);
-				Object.WriteInt64(6, Marked.Up);
-				Object.WriteInt64(7, Marked.Shown);
-				Object.WriteInt32(8, Bag == R.Bags.end() ? 0 : static_cast<std::int32_t>(Bag - R.Bags.begin()) + 1); // its place on the table, from 1
+				Object.WriteBool(4, Marked.bHalfway);
+				Object.WriteInt64(5, Marked.Up);
+				Object.WriteInt64(6, Marked.Shown);
+				Object.WriteInt32(7, Bag == R.Bags.end() ? 0 : static_cast<std::int32_t>(Bag - R.Bags.begin()) + 1); // its place on the table, from 1
 				Extras.WriteObject(EExtra::Lesson, Object);
 			}
 			Extras.WriteBool(EExtra::OwnBudSeen, R.bOwnBudSeen);
@@ -703,11 +702,10 @@ namespace Proto
 					FLessonMark& Marked = Loaded.Lessons[static_cast<std::size_t>(Lesson)];
 					Object.ReadBool(2, Marked.bDone);
 					Object.ReadBool(3, Marked.bUp);
-					Object.ReadBool(4, Marked.bMoment);
-					Object.ReadBool(5, Marked.bHalfway);
-					Object.ReadInt64(6, Marked.Up);
-					Object.ReadInt64(7, Marked.Shown);
-					Object.ReadInt32(8, Marked.Bag);
+					Object.ReadBool(4, Marked.bHalfway);
+					Object.ReadInt64(5, Marked.Up);
+					Object.ReadInt64(6, Marked.Shown);
+					Object.ReadInt32(7, Marked.Bag);
 				}
 			}
 		}

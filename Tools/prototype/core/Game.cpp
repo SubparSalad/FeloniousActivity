@@ -955,11 +955,13 @@ namespace Proto
 		{
 			const std::string Contact = WordAt(Words, 1);
 			bool bFound = false;
+			bool bAboutBag = false;
 			for (FMessage& Text : R.Texts)
 			{
 				if (Text.Contact == Contact)
 				{
 					bFound = true;
+					bAboutBag = bAboutBag || (!Text.bRead && !Text.About.empty());
 					Text.bRead = true;
 				}
 			}
@@ -967,6 +969,10 @@ namespace Proto
 			{
 				Refuse("NoSuchThread");
 				return true;
+			}
+			if (bAboutBag)
+			{
+				BagTextRead();
 			}
 			DaySim::ThreadRead(R.Phone, Unread());
 			Saved();

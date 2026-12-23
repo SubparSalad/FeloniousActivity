@@ -185,7 +185,6 @@ namespace Proto
 	{
 		bool bDone = false;   // the step was taken while the line was up. It never comes back
 		bool bUp = false;     // its moment has come: the strip says it as soon as nothing goes before it
-		bool bMoment = false; // whether the moment held when last looked at: the line goes up when that begins
 		bool bHalfway = false; // Price: they have looked at their own bud since the line was read
 		FMinute Up = 0;       // when the moment came
 		FMinute Shown = -1;   // when the strip first said it. -1: it hasn't
@@ -406,7 +405,10 @@ namespace Proto
 		// ---- Lessons.cpp
 		void UpdateLessons();
 		void Saw(const std::string& What, const std::string& Which); // the page says what the player has just been shown
+		void LessonUp(ELesson Lesson, int Bag);
+		void BagTextRead();
 		void OwnBagSealed(int Number);
+		bool JarHasBud() const; // the stash jar is on the table with something in it to look at
 		void LessonDone(ELesson Lesson);
 		FLessonMark& Mark(ELesson Lesson) { return R.Lessons[static_cast<std::size_t>(Lesson)]; }
 		const FLessonMark& Mark(ELesson Lesson) const { return R.Lessons[static_cast<std::size_t>(Lesson)]; }
