@@ -14,7 +14,7 @@ These steps were written ahead, without an editor to test them in. See [the note
 - [ ] You've read [how the case file works, in short](../../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short). Ten minutes, and it's the best explanation there is
 - [ ] You know this rule by heart: police here do what a news report says they do, and no more. No tactics, no equipment, no how-to, on screen or in a comment. See [the content rules](../../content-rules.md)
 
-**Two things are missing, and these weeks say so where they matter.** There's no design page for the officer on foot, so [week 45](#week-45-the-officer-on-tallow-street) uses the simplest rules that fit the case file. And the detective's whispers have no lines yet, so [week 44](#part-3-whispers) asks for them. Change either: you're the director.
+**Two things aren't decided yet, and these weeks say so where they matter.** There's no design page for the officer on foot, so [week 45](#week-45-the-officer-on-tallow-street) uses the simplest rules that fit the case file. And nobody has said what happens if you aren't home when they come at six ([week 46](#part-1-ask-claude-for-the-morning)). Both are yours: you're the director.
 
 ---
 
@@ -62,23 +62,31 @@ These numbers are what the rules really did when they were tried with the tables
 3. Do nothing, `fa.SkipHours 24` at a time. After about two weeks the leads have dried up and the case goes cold. A case made of nothing but light in the window takes about eight days.
 4. **New run,** then `fa.CaseAdd UndercoverBuy 3`. Three sales to Mitch, and nothing else. Two mornings later the lab's done, and the judge says no to a search, because it all comes from one man, and yes to an arrest. He's worth more than every neighbor in the building, and a case with him in it never goes cold.
 
-### Part 3: Whispers
+### Part 3: Signs
 
-There's no meter, so the case has to reach you some other way. The model picks one sign now and then: someone's **asking around**, the **same car twice**, **records pulled**, a **new customer who's too keen**, a **friend who hears something**. Some are false, on purpose.
+There's no meter, so the case has to reach you some other way. On some mornings the model picks a sign, and somebody brings it: a text from Lenny, a note from Doreen, a dark car across the street. [The signs](../../story/caught-story.md#the-signs) has all five, with who and when. Some are false, on purpose, and they use the same words as the true ones.
 
-1. The lines aren't written. Ask Claude:
+1. The lines are written. The game doesn't send the events for them yet, so ask Claude:
 
-   > Write the whispers for stage 2 in Data/Story: two or three lines each for AskingAround, SameCarTwice, RecordsPulled, NewCustomerTooKeen and FriendOnTheForce, true and false reading the same. Who says each: Doreen by note or at the door, by how she feels about me; Lenny at the bus stop or by text; Kai by text; Mr. Pruitt in capitals about the power company. Nobody in the game has a friend on the force who'd risk a job, so FriendOnTheForce is somebody's cousin who's usually wrong. Follow docs/story and the content rules, and show me the lines before you wire them.
+   > Build week 44 of docs/guides/build-weeks, part 3: the signs. Follow "The signs" in docs/story/caught-story.md and in "The story after an arrest" in Data/Story/README.md. First the row structs for DT_CaughtCast, DT_CaughtScenes and DT_CaughtLines, and let week 29's story player read all three: only rows whose Release is Stage2, and only those whose Build is Smallest.
+   >
+   > When the case's hour report has a whisper, send Case.Whisper. with its name, and play one scene for it, never all of them: the first in the table that fits, from somebody who's still around, that hasn't played for 28 days. Save the day each one last played. If none is left, nothing comes. Set what their OnlyIf column asks for: Doreen.Friend, Doreen.Cold or Doreen.Stranger, and Case.Has. with each kind of evidence in the file. A text comes within the hour, a note by noon, a knock from Doreen in the evening. Car_Window, Records_Bill and Keen_Thought wait until I look, or until Mitch leaves. If that hasn't happened by bedtime, the next scene that fits comes instead.
+   >
+   > Nothing on the screen or in a client's log may tell a false sign from a true one. For testing, server only: fa.Whisper with a sign's name sends that one now. Tests, broken once each: one scene and no more, the 28 days across a save and a load, and a player who has no regulars left. Then tell me which row type goes with which table.
 
-2. **SameCarTwice is a thing you see.** Ask for a plain dark car, not the patrol car, in the same parking spot two nights running. No text for that one, unless captions for sounds and signs are on.
+2. **Import the three tables** from the repository's `Data/Story` into `Content/FeloniousActivity/Data`: `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines`. **Reimport `DT_StoryTags`**, or the new events have no names.
+3. **The same car twice is a thing you see.** Drag in one more `BP_StreetCar` from week 36 and name it `Car_Dark`. Make its coat nearly black: plain, with no white on it, so nobody takes it for the patrol car. Give it a space you can see from the window. `Car_A`'s is a good one (move `Car_A` along to X `1160`). Ask Claude to show `Car_Dark` for two nights running when that sign comes, for every player and whether or not anybody looks, and to hide it the rest of the time.
+4. **The line on the power bill** (`Records_Bill`) needs a bill you can pick up and read. If there isn't one in your room, that scene is passed over and Mr. Pruitt texts you instead. Nothing's lost.
 
 ### Part 4: Test it
 
 1. Play four in-game days badly: closet open, no curtains, late customers. Then `fa.Case`. Read it aloud. Every line should be something you remember doing.
 2. Play four days well. There's nothing in it, or nothing that lasts.
-3. `fa.CaseReview` a few mornings in a row and note which whispers arrive.
-4. Save, load, `fa.Case`: the same file.
-5. **Two players:** the client's window has no case in its readout and `fa.Case` does nothing there. In a two-player game each player has their own file.
+3. `fa.CaseReview` a few mornings in a row and note which signs arrive.
+4. `fa.Whisper AskingAround`, three times over a few days. Three different people, one at a time. `fa.Whisper SameCarTwice`: after dark, look out of the window. Look again the next night.
+5. Do the same in a run with no case at all. Could you tell? You shouldn't be able to.
+6. Save, load, `fa.Case`: the same file. Nobody who has already told you something tells you again.
+7. **Two players:** the client's window has no case in its readout and `fa.Case` does nothing there. In a two-player game each player has their own file.
 
 **If it doesn't work:**
 
@@ -88,13 +96,15 @@ There's no meter, so the case has to reach you some other way. The model picks o
 | Heat goes up and the file stays empty | Skip an hour. The case reads heat once an hour, and only new heat |
 | Everything has strength 0 | Heat events need a row in `DT_CaseFeeds`. Two of them say `None` on purpose |
 | Two endings at once | `WarningEnding` still runs. Tell Claude |
+| `fa.Whisper` does nothing | Every scene of that sign has played in the last 28 days, which is how it should be. In a new run it means `DT_StoryTags` wasn't reimported |
+| Four people tell you the same thing in one morning | The story player starts every scene that fits. It has to stop after the first |
 
 **Done when:**
 
 - [ ] Every item in the file is something that happened in the room
 - [ ] Ten complaints about smell never add up to a warrant
 - [ ] Going quiet makes a case go cold in a week or two, unless you sold to Mitch
-- [ ] A whisper makes you look out of the window
+- [ ] A sign makes you look out of the window, and you can't tell a false one from a true one
 - [ ] It passes [every feature's network check](README.md#every-features-network-check)
 
 **Commits:** `feature: what people notice becomes a case file`, `feature: signs that somebody's asking about you`.
@@ -203,22 +213,23 @@ The player should feel watched, slow and small. They should see **who** came, **
 
 1. Paste:
 
-   > Build week 46 of docs/guides/build-weeks. When the case's hour report says bServeWarrant with a Search of 4B, plan it for that hour, 6 a.m. It wakes a sleeping player, and it waits for a customer to leave as the knock does. Heat.Raid.Started and the Deputy_Raid scene play at the door; after its line the door opens, chain or not, and four deputies come in: Coombs, the one from the street, and two others.
+   > Build week 46 of docs/guides/build-weeks. When the case's hour report says bServeWarrant with a Search of 4B, plan it for that hour, 6 a.m. It wakes a sleeping player, and it waits for a customer to leave as the knock does. Follow "The morning they come" in docs/story/caught-story.md: the lines are written. Send Case.Search.Started, and never Heat.Raid.Started. It plays Raid_Morning the first time in a run (Case.Searched.Never) and the shorter Raid_MorningAgain after that (Case.Searched.Before). The door opens after the first answer, whichever it is, or by itself if nobody gives one, chain or not, and four deputies come in: Coombs, the one from the street, and two others.
    >
    > The search is played, not explained. Each player is asked to the hallway and can stand there or sit on the stairs and watch through the open door. The officers walk between hiding spots, stand at each for its SearchSeconds, and open it. The order and what's missed come from the server, with a seed saved when the warrant's served so a reload can't roll again: everything lying about first, then spots by Obviousness from DT_HidingSpots, then the floorboard through StashSim's Search. Write that resolver in plain C++ as M4 describes FSearchResolver, for the warrant only, with its two tests. Nothing about how to hide or search better goes in a comment.
    >
-   > Fill FSearch from what was really found, call ResolveSearch, and return what it says. What's found is gone from the room, item by item, as they carry it out. An empty search cuts the case and they leave. When it's an Arrest warrant instead, the same morning without the search: the knock, the paper, and Arrest.
+   > Fill FSearch from what was really found, call ResolveSearch, and return what it says. What's found is gone from the room, item by item, as they carry it out. An empty search cuts the case, sends Case.Search.Empty, which plays Search_Nothing and what Doreen makes of it, and they leave. When it's an Arrest warrant instead, nobody searches: the Arrest_Warrant scene is the whole morning, and then Arrest.
    >
-   > Deputy_Raid was written for version two's evening: its third line says good evening, and it ends the run. Write a morning version for stage 2, two or three lines, without the ending. Then tell me what's left.
+   > Leave Deputy_Raid alone: it's the demo's evening raid, and VersionTwo still ends with it. One thing isn't decided: what happens if nobody's home at six. Don't choose. Give me two or three ways it could go and how each would feel, and wait for my answer. Then tell me what's left.
 
-2. If it's too much for one sitting: *"First the morning and an empty search. Then what's found."*
+2. **Not home at six?** You've been able to be out on Tallow Street since week 40, so it will happen. The design doesn't say yet, and this page won't guess. Read Claude's suggestions, sleep on it, and pick one. Until then, be home when you test.
+3. If it's too much for one sitting: *"First the morning and an empty search. Then what's found."*
 
 ### Part 2: Your parts
 
 1. **The knock.** Not the knock you know. Many hands at once, one long roll. Ask Claude to make it, like the police knock from week 37. The door shakes at strength 3 from the first second. Then a voice.
 2. **The light.** It's six in the morning and gray. The hallway's tubes are on, and through the window, blue and red on the ceiling, turning slowly, one color fading into the other over two seconds. Make it from what you have: a Blueprint `BP_RaidLight` with `Sweep` and its **Timeline** copied from [week 36's car](weeks-34-38.md#part-1-the-patrol-car), the Timeline set to **Loop**, placed on the street below your window. Ask Claude to switch it on for every player when the search starts, and off when they leave. [Never a flash.](../../settings-and-accessibility.md#motion-and-flashing)
-3. **The paper.** The first deputy hands you a sheet: `BP_Note` with a `Look` of its own. Your name, the unit, the date, a judge's signature, and what they may look for. Ask Claude to fill it from the ruling. A player who reads it can later say *"the smell got me the warrant"*. It's worth more than any effect.
-4. **Doreen opens her door on the chain.** She always does. If she's friendly she says something to them, not to you.
+3. **The paper.** The first deputy hands you a sheet: `BP_Note` with a `Look` of its own. The address, the date, what they may look for, and a judge's signature. Ask Claude to fill it from the ruling. A player who reads it can later say *"the smell got me the warrant"*. It's worth more than any effect.
+4. **Doreen opens her door on the chain.** She always does. If they find nothing she has something to say about it afterwards, at her door or on a note, and that's written too.
 5. **What goes out.** Things leave in clear bags and plain boxes: `SM_CardboardBox`. The plant goes last, whole, in somebody's arms, past every door on the floor. It should be a little sad and a little funny.
 6. **The room afterwards.** The [design](../../after-the-arrest.md#the-calendar) says how it looks: drawers out, the closet empty, one boot print on the mail, and one seed under the radiator, because every raid misses something. Ask Claude for a second set of positions for the loose props, `After A Search`, and lay them out yourself in the editor. This is the picture people will remember, so spend an evening on it.
 
@@ -227,10 +238,11 @@ The player should feel watched, slow and small. They should see **who** came, **
 1. `fa.CaseAdd UndercoverBuy 2`, `fa.HeatEvent LandlordSmellsGrow 2`, `fa.CaseReview`, `fa.Case`. The judge has signed a search warrant, for tomorrow at six. Sleep.
 2. **Six o'clock.** Everything on the table. They find it all.
 3. **Again, with everything under a well-made board** and the plant harvested. They might miss it. Load the same save and do nothing different: the same result. It's the seed.
-4. **An empty room.** They look, they leave, they're polite. `fa.Case`: about 60 before, about 42 after, and the detective waits days before asking again.
+4. **An empty room.** They look, they write *nothing*, you sign next to it, and they leave. Every drawer stays open. `fa.Case`: about 60 before, about 42 after, and the detective waits days before asking again.
 5. **The judge says no.** `fa.CaseAdd UndercoverBuy 3` in a new run, and two days. No to the search: strong enough, but from one source. Yes to an arrest, so this time they come for you and leave the drawers alone.
-6. **How long is it?** Under two minutes from the knock to the end. A player who has seen it can hold E to skip ahead, and never the first time.
-7. **Two players:** both are asked out to the hallway. Both see the same things carried past. If one's at the bus stop, they see the cars come first. Try to go in: a deputy at the door says no, nicely.
+6. **A second search in the same run.** Coombs knows you by now: the words at the door are other ones, and fewer.
+7. **How long is it?** Under two minutes from the knock to the end. A player who has seen it can hold E to skip ahead, and never the first time.
+8. **Two players:** both are asked out to the hallway. Both see the same things carried past. If one's at the bus stop, they see the cars come first. Try to go in: a deputy at the door says no, nicely.
 
 **If it doesn't work:**
 
@@ -240,6 +252,7 @@ The player should feel watched, slow and small. They should see **who** came, **
 | They walk past the board every time | Look at its concealment: a perfect board is missed most of the time, and that's what it's for |
 | Money's missing that nobody found | Print FSearch before ResolveSearch. The room and the report must say the same |
 | No warrant, however bad the case is | `fa.Case` prints the reason. *TooWeak*, *NotCorroborated* and *Stale* are three different games |
+| The evening raid's words, at six in the morning | `Heat.Raid.Started` was sent. On this preset it's `Case.Search.Started` |
 | It's 6 a.m. and nobody comes | The warrant is for the next morning, and it runs out after `ValidDays` |
 
 **Done when:**
@@ -281,7 +294,7 @@ What you want to see: the careless one arrested within about three weeks, the or
 
 | If | Change | In |
 | --- | --- | --- |
-| Arrests come out of nowhere | More whispers before more anything: `WhisperChancePerDay` | `DT_CaseRules` |
+| Arrests come out of nowhere | More signs before more anything: `WhisperChancePerDay` | `DT_CaseRules` |
 | The case never opens | Lower `OpenCaseAt` a little | `DT_CaseRules` |
 | Mitch is the only thing that matters | `UndercoverBuy`'s strength, or make his signs plainer | `DT_CaseEvidence`, `DT_HallReactions` |
 | The street feels empty | How often he walks | `DT_PatrolRules` |
