@@ -8,7 +8,7 @@ namespace DaySim
 {
 	// ---- The jar in the closet on the first morning
 
-	bool StartingJar(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float Grams,
+	bool CarefulHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
 		PlantSim::FBatch& OutBatch)
 	{
 		PlantSim::FPlant Grown = PlantSim::NewPlant(Rules);
@@ -21,8 +21,14 @@ namespace DaySim
 			}
 			PlantSim::AdvanceGameHour(Grown, Strain, Rules, Light);
 		}
+		return PlantSim::Harvest(Grown, Strain, Rules, TrimQuality, OutBatch);
+	}
+
+	bool StartingJar(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float Grams,
+		PlantSim::FBatch& OutBatch)
+	{
 		PlantSim::FBatch Cut;
-		if (!PlantSim::Harvest(Grown, Strain, Rules, Rules.DefaultTrimQuality, Cut))
+		if (!CarefulHarvest(Strain, Rules, Lamp, Rules.DefaultTrimQuality, Cut))
 		{
 			return false;
 		}

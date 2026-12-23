@@ -1,0 +1,103 @@
+// What a bud tells about its grow, and what each part of it costs. See BudStory.h.
+
+#include "Day/BudStory.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace DaySim
+{
+	namespace
+	{
+		// The share of its strength a harvest keeps when it is cut this far along (FBatch::CutRipeness):
+		// 1 in the ripe window. Asked of the plant model itself, by cutting a plant that has had nothing
+		// but perfect care, so the two can't come to disagree.
+		float StrengthWhenCut(float CutRipeness, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules)
+		{
+			PlantSim::FPlant Perfect;
+			Perfect.Stage = PlantSim::EStage::Ripe;
+			Perfect.FlowerProgress = CutRipeness;
+			Perfect.BudGrams = 1.f;
+			Perfect.FlowerStatHours = 1.f;
+			Perfect.FlowerCareSum = 1.f;
+			Perfect.FlowerLightSum = 1.f;
+			PlantSim::FBatch Cut;
+			if (!(Strain.PotencyPercent > 0.f) || !PlantSim::Harvest(Perfect, Strain, Rules, 1.f, Cut))
+			{
+				return 1.f;
+			}
+			return std::clamp(Cut.PotencyPercent / Strain.PotencyPercent, 0.f, 1.f);
+		}
+
+		EconomySim::FCents StreetPrice(float Score, EconomySim::FCents Usual, const EconomySim::FSetup& Setup, const PlantSim::FRules& Rules)
+		{
+			EconomySim::FBag Bag;
+			Bag.Score = Score;
+			Bag.Grade = PlantSim::GradeForScore(Score, Rules);
+			return static_cast<EconomySim::FCents>(std::llround(static_cast<double>(Usual)
+				* static_cast<double>(EconomySim::QualityPriceScale(Setup, Bag))));
+		}
+
+		EconomySim::FCents WholeDollars(EconomySim::FCents Cents)
+		{
+			return (Cents + 50) / 100 * 100;
+		}
+	}
+
+	FBudStory TellBud(const PlantSim::FBatch& Batch, const PlantSim::FBatch& Best, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules)
+	{
+		FBudStory Story;
+		const float Kept = Batch.CutRipeness >= 0.f ? StrengthWhenCut(Batch.CutRipeness, Strain, Rules) : 1.f;
+		Story.Cut = Batch.CutRipeness < 0.f ? ECutTime::Unknown
+			: Kept >= 1.f ? ECutTime::Right
+			: Batch.CutRipeness < 1.f ? ECutTime::Early : ECutTime::Late;
+		Story.Trouble = Batch.WorstTrouble;
+		Story.TrimQuality = std::clamp(Batch.TrimQuality, 0.f, 1.f);
+		Story.CareShare = Best.Care > 0.f ? std::clamp(Batch.Care / Best.Care, 0.f, 1.f) : 1.f;
+
+		// Start from the best, then let each thing that happened happen, one at a time.
+		const auto ScoreOf = [&Rules](const PlantSim::FBatch& Bud) { return PlantSim::GradeBatch(Bud, Rules).Overall; };
+		PlantSim::FBatch Bud = Batch;
+		Bud.Care = std::max(Best.Care, Batch.Care);
+		Bud.PotencyPercent = std::max(Best.PotencyPercent, Batch.PotencyPercent);
+		Bud.TrimQuality = std::max(Best.TrimQuality, Batch.TrimQuality);
+		Story.BestScore = ScoreOf(Bud);
+
+		Bud.Care = Batch.Care;
+		// The strength it had before the hour took its part.
+		Bud.PotencyPercent = std::clamp(Kept > 0.f ? Batch.PotencyPercent / Kept : Bud.PotencyPercent, Batch.PotencyPercent, Bud.PotencyPercent);
+		Story.ScoreAfter[static_cast<int>(EBudCause::Grow)] = ScoreOf(Bud);
+
+		Bud.PotencyPercent = Batch.PotencyPercent;
+		Story.ScoreAfter[static_cast<int>(EBudCause::Cut)] = ScoreOf(Bud);
+
+		Story.ScoreAfter[static_cast<int>(EBudCause::Trim)] = ScoreOf(Batch);
+		return Story;
+	}
+
+	FBudPrice PriceBud(const FBudStory& Story, const EconomySim::FSetup& Setup, const PlantSim::FRules& Rules, int Package)
+	{
+		FBudPrice Price;
+		if (Package < 0 || Package >= static_cast<int>(Setup.PackageSizes.size()))
+		{
+			return Price;
+		}
+		const EconomySim::FPackageSize& Size = Setup.PackageSizes[static_cast<std::size_t>(Package)];
+		Price.Usual = Size.StreetPrice;
+		Price.Best = WholeDollars(StreetPrice(Story.BestScore, Size.StreetPrice, Setup, Rules));
+		EconomySim::FCents Before = Price.Best;
+		for (int Index = 0; Index < BudCauseCount; ++Index)
+		{
+			const EconomySim::FCents After = WholeDollars(StreetPrice(Story.ScoreAfter[Index], Size.StreetPrice, Setup, Rules));
+			Price.Lost[Index] = Before - After;
+			Before = After;
+		}
+		Price.Worth = Before;
+		if (Size.Grams > 0.f)
+		{
+			Price.WorthPerGram = static_cast<EconomySim::FCents>(std::llround(
+				static_cast<double>(StreetPrice(Story.Score(), Size.StreetPrice, Setup, Rules)) / static_cast<double>(Size.Grams)));
+		}
+		return Price;
+	}
+}

@@ -46,6 +46,12 @@ namespace DaySim
 	inline constexpr float JarPourShare = 0.8f;
 	inline constexpr int JarGrowDaysMax = 60; // a strain that isn't ripe by then gives no jar
 
+	// The whole harvest of a careful grower: this strain, kept as above, cut the hour it is ripe
+	// and trimmed this well. False, with OutBatch untouched, when the strain never ripens or
+	// can't be cut.
+	bool CarefulHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
+		PlantSim::FBatch& OutBatch);
+
 	// The buds a careful grower would have cut from this strain, scaled to Grams as they
 	// weigh on the scale (DT_GameRules' FrontedProductGrams). Same strain and same rules as
 	// the player's own plant, so they sell the same. False, with OutBatch untouched, when
