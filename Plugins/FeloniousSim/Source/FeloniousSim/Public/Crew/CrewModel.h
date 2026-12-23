@@ -414,6 +414,8 @@ namespace CrewSim
 	// they also mind that at once, as two weeks of it (Underpaid): this week, and the
 	// one in which they ask again, which is free. So a raise given and taken back is
 	// never better than no raise, and a wage lowered in steps pays the two weeks once.
+	// One small gap is left: someone taught two levels between asking and the raise is
+	// still under their new worth when they get it, so taking it back skips the two weeks.
 	EResult SetWage(FCrew& Crew, const FData& Data, int Worker, FCents PerShift);
 	// New hours start with the next shift. A shift under way goes on if the new hours
 	// have it too; if they don't, it is called off, unworked and unpaid. A manager's
