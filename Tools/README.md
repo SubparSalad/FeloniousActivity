@@ -91,7 +91,8 @@ Several of these play systems that are written and tested, then switched off unt
 
 | Command | What it does |
 | --- | --- |
-| `python3 Tools/make-github-pictures.py` | Draws the banner and labels on these GitHub pages, with the blinds from the store art. |
+| `blender --background --python Tools/draw-banner.py` | Builds, lights and photographs the front page's banner, in a few minutes. Add `-- --quick` for a rough look. |
+| `python3 Tools/make-github-pictures.py` | Draws the labels on these GitHub pages. |
 | `python3 Tools/make-github-pictures.py --share` | Also makes the link preview picture, which you upload in the repository's settings on GitHub. |
 | `python3 Tools/make-store-art.py` | Draws [the blinds logo](../docs/marketing/logo-and-capsules.md), the three ideas not picked and their Steam store pictures, and `--png` adds PNG copies. |
 | `python3 Tools/make-storyboard.py` | Checks the [trailer's](../docs/marketing/trailer.md) shot list and draws it as a storyboard. |
