@@ -151,3 +151,54 @@ export function wireHold(button, { ms, settings, onDone, onStart }) {
 
   return { relabel: calm };
 }
+
+// A button that does its thing once for a tap, and again and again while it's held down.
+// The tap is the browser's own click. Whatever ends the press ends the repeating: lifting,
+// sliding off, scrolling, pressing something else, leaving the page. onStep says whether it
+// worked, and the first "no" is the last one.
+export function wireRepeat(button, { delay, every, onStep }) {
+  let timer = 0;
+  let repeated = false; // this press did its work already, so the click at its end is not one more
+
+  // What ends each kind of press. The document hears about it before any other button does. The
+  // window is only asked about itself: a "blur" passing through it may be another button's.
+  const always = [[window, 'blur', false], [document, 'visibilitychange', true], [document, 'pointerdown', true]];
+  const finger = [...always, [document, 'pointerup', true], [document, 'pointercancel', true], [button, 'pointerleave', false]];
+  const key = [...always, [document, 'keyup', true], [button, 'blur', false]];
+  let ends = [];
+
+  const stop = () => {
+    clearTimeout(timer);
+    for (const [target, type, capture] of ends) target.removeEventListener(type, stop, { capture });
+    ends = [];
+  };
+  const start = (press, wait) => {
+    stop();
+    repeated = false;
+    const step = () => {
+      repeated = true;
+      timer = setTimeout(step, every()); // first, so that a step which closes the screen can stop it
+      if (!onStep()) stop();
+    };
+    timer = setTimeout(step, wait);
+    ends = press;
+    for (const [target, type, capture] of ends) target.addEventListener(type, stop, { capture });
+  };
+
+  button.addEventListener('pointerdown', (event) => {
+    if (event.button > 0) return;
+    // A finger belongs to the button it came down on, wherever it slides. Let go of it, to see it leave.
+    if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId);
+    start(finger, delay());
+  });
+  // Enter clicks as it goes down, so its next one waits a beat longer. Space clicks as it comes up.
+  button.addEventListener('keydown', (event) => {
+    if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) start(key, delay() + every());
+  });
+  button.addEventListener('click', () => {
+    if (!repeated && !onStep()) stop();
+    repeated = false;
+  });
+
+  return { stop };
+}
