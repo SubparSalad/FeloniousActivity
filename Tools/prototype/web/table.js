@@ -111,8 +111,10 @@ export function createTable(game) {
         .map(({ tray, x, y }) => ({ tray, name: 'Tray of buds', box: [x - 23, y - 40, 46, 38] }));
       const jar = trays.find((t) => t.kind === 'stash' && t.story);
       if (jar) looks.push({ tray: jar, name: 'Stash jar', box: [JAR[0] - 19, JAR[1] - 46, 38, 46] });
+      // One tag speaks for them all: for the one the goal strip means, or else the first.
+      const meant = Math.max(0, looks.findIndex(({ tray }) => `look-${tray.key}` === page.wanted));
       const list = [
-        ...looks.map(({ tray, name, box }, i) => ({ id: `look-${tray.key}`, name, hintKey: 'look', shared: i > 0, box, chipAt: [292, 352], dotAt: [box[0] + box[2] / 2, box[1] + 8], verb: 'Look closely', mode: 'tap', onTap: () => game.openBud(tray.key) })),
+        ...looks.map(({ tray, name, box }, i) => ({ id: `look-${tray.key}`, name, hintKey: 'look', shared: i !== meant, box, chipAt: [292, 352], dotAt: [box[0] + box[2] / 2, box[1] + 8], verb: 'Look closely', mode: 'tap', onTap: () => game.openBud(tray.key) })),
         { id: 'note', name: "Pruitt's note", box: [10, 152, 62, 80], chipAt: [42, 150], verb: 'Read', mode: 'tap', onTap: () => game.open('note') },
         { id: 'phone', name: 'Phone', box: [40, 454, 90, 44], chipAt: [84, 450], verb: 'Pick up', mode: 'tap', onTap: () => game.open('phone') },
         { id: 'scale', name: 'Scale', box: [172, 414, 102, 52], chipAt: [188, 408], verb: 'Weigh and bag', reason: reasonText(view.can.weigh), mode: 'tap', onTap: () => game.open('station') },

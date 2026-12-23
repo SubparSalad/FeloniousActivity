@@ -26,6 +26,7 @@
 #include "Saving/SaveSections.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <initializer_list>
 #include <map>
@@ -100,6 +101,7 @@ namespace Proto
 		FSpoken Said;
 		int Order = 0;        // the order card under it, or 0
 		bool bRead = false;
+		std::string About;    // a text about a bag: the key of the tray it was filled from, for its label
 	};
 
 	// An order as the phone remembers it, also after the selling model has let it go.
@@ -122,7 +124,9 @@ namespace Proto
 		bool bOnTable = false; // false: still on the closet shelf
 		PlantSim::FBatch Batch;
 
-		// How selling it went, for the harvest's last line. All of it stays empty for the jar.
+		FMinute Cut = 0; // when it came off the plant, for its label. 0: not known, or the jar
+
+		// How selling it went, for the harvest's last line. Of it the jar only has what was heard.
 		float HarvestGrams = 0.f; // what came off the plant. 0: not known
 		float SoldGrams = 0.f;
 		FCents Made = 0;
@@ -166,6 +170,25 @@ namespace Proto
 		FSpoken Money;
 		FSpoken Plant;
 		std::vector<std::vector<FSpoken>> Harvests; // the last lines of each harvest that sold out today
+	};
+
+	// A lesson the goal strip gives once in a run (Lessons.cpp; docs/mobile-game.md, "The strip in the grower's cut").
+	enum class ELesson
+	{
+		Look,  // what they're used to: look closely at the stash jar
+		Price, // look at your own bud, then name a price
+	};
+	constexpr int LessonCount = 2;
+
+	// Where a run stands with one of them.
+	struct FLessonMark
+	{
+		bool bDone = false;   // the step was taken while the line was up. It never comes back
+		bool bUp = false;     // its moment has come: the strip says it as soon as nothing goes before it
+		bool bHalfway = false; // Price: they have looked at their own bud since the line was read
+		FMinute Up = 0;       // when the moment came
+		FMinute Shown = -1;   // when the strip first said it. -1: it hasn't
+		int Bag = 0;          // Price: the number of the bag it is about
 	};
 
 	// Everything that belongs to one run and one sitting.
@@ -212,6 +235,10 @@ namespace Proto
 		// What the regulars have told about themselves (docs/story/characters.md, "How you find things out")
 		std::vector<std::string> Told; // DT_Barks rows, as they were said: none is said twice
 		int ToldDay = 0;               // the game day of the last one: one a day, over everybody
+
+		// What the goal strip has taught
+		std::array<FLessonMark, LessonCount> Lessons;
+		bool bOwnBudSeen = false; // they have looked closely at a harvest of their own
 
 		// The door
 		bool bDoorOpen = false;
@@ -373,6 +400,20 @@ namespace Proto
 		void BudSold(float Grams, FCents Price);
 		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);
 		void WriteHarvestLines(); // at bedtime
+		std::string LabelJson(const FTray& Tray) const; // the label on a jar: what was done, in the hand of whoever did it
+
+		// ---- Lessons.cpp
+		void UpdateLessons();
+		void Saw(const std::string& What, const std::string& Which); // the page says what the player has just been shown
+		void LessonUp(ELesson Lesson, int Bag);
+		void BagTextRead();
+		void OwnBagSealed(int Number);
+		bool JarHasBud() const; // the stash jar is on the table with something in it to look at
+		void LessonDone(ELesson Lesson);
+		FLessonMark& Mark(ELesson Lesson) { return R.Lessons[static_cast<std::size_t>(Lesson)]; }
+		const FLessonMark& Mark(ELesson Lesson) const { return R.Lessons[static_cast<std::size_t>(Lesson)]; }
+		static const char* LessonName(ELesson Lesson);
+		std::string LessonsJson() const;
 
 		// ---- What is true right now
 		float PlantHeight() const;
@@ -385,6 +426,7 @@ namespace Proto
 		const FTray* TrayInUse() const;
 		FTray* FindTray(const std::string& Key);
 		float LooseGrams(const FTray& Tray) const; // without what is on the pan
+		const FShelfBag* FindBag(int Number) const;
 		FShelfBag* FindBag(int Number);
 		FOrderCard* FindCard(int OrderId);
 		const FOrderCard* FindCard(int OrderId) const;

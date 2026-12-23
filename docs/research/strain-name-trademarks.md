@@ -2,6 +2,8 @@
 
 *Checked on 23 December 2026. This is information, not legal advice. **Have a lawyer confirm it before the game is sold.***
 
+**Decided:** the developer chose **Afghan Kush** in place of Master Kush on 23 December 2026. What follows is what was found before that change.
+
 **The short version:** the two strains the demo starts with are fine to keep, as names of plants. **Master Kush is the one to settle before a sale:** the founder of a Dutch seed company has it registered for seeds in the Netherlands, Belgium and Luxembourg. It isn't in version one. No change was made to the game.
 
 | Name in the game | Verdict | Why, in a few words |

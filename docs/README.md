@@ -116,6 +116,7 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | [First-week balance](balance/week-one.md) | What does changing each main number do to version one's first week? |
 | [The grower's cut sweep](balance/grower-cut.md) | Does better bud earn clearly more over two weeks, while a careless first week still pays the rent? |
 | [The long game](balance/long-game.md) | Where does the economy break over eleven months of simulated play? |
+| [To review: police balance](to-review/police-balance.md) | Which police numbers were picked without you, and what would the other choices do? |
 
 ## Testing and playtests
 

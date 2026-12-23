@@ -3,6 +3,7 @@
 // The game keeps running while you look at it, and the row of places stays in
 // view, so a knock can still reach you.
 
+import { labelTape } from './bud.js';
 import { setHtml } from './dom.js';
 import { canFill } from './goals.js';
 import { ORDER_STATUS, capital, escapeHtml, reasonText, sizeText } from './words.js';
@@ -34,6 +35,12 @@ export function createPhone(game) {
     return found ? found.contactName || found.displayName : row;
   };
   const threadOf = (row) => ui.view.phone.threads.find((t) => t.contact === row);
+
+  // Under a text about a bag: the label of the jar or the harvest it was filled from.
+  function labelOf(key) {
+    const tray = key && ui.view.trays.find((t) => t.key === key);
+    return tray && tray.story ? labelTape(tray.story.label, ui.core, true) : '';
+  }
 
   // A small label above a text when it came on another day or much later.
   function stamp(minute) {
@@ -88,7 +95,7 @@ export function createPhone(game) {
       return thread.entries.map((entry) => {
         const label = entry.minute - before > 90 ? `<p class="stamp">${stamp(entry.minute)}</p>` : '';
         before = entry.minute;
-        return `${label}<p class="bubble ${contact === 'Pruitt' ? 'mono' : ''}">${escapeHtml(ui.core.text(entry.line))}</p>${entry.order ? orderCard(entry.order) : ''}`;
+        return `${label}<p class="bubble ${contact === 'Pruitt' ? 'mono' : ''}">${escapeHtml(ui.core.text(entry.line))}</p>${labelOf(entry.about)}${entry.order ? orderCard(entry.order) : ''}`;
       }).join('');
     },
     price() {
@@ -181,7 +188,7 @@ export function createPhone(game) {
     if (act === 'down') { game.close(); return; }
     if (act === 'back') { page = page === 'thread' ? 'texts' : 'home'; draft = null; }
     if (act === 'texts') page = 'texts';
-    if (act === 'price') { page = 'price'; draft = null; }
+    if (act === 'price') { page = 'price'; draft = null; game.send('saw prices'); }
     if (act === 'thread' || act === 'next') { openThread(button.dataset.contact); return; }
     if (act === 'less') draft = Math.max(minCents, draft - step);
     if (act === 'more') draft = Math.min(maxCents, draft + step);
@@ -203,7 +210,13 @@ export function createPhone(game) {
     opened(next) {
       ui = next;
       draft = null;
-      if (wanted) { page = wanted; wanted = ''; draw(); return; }
+      if (wanted) {
+        page = wanted;
+        wanted = '';
+        draw();
+        if (page === 'price') game.send('saw prices');
+        return;
+      }
       const unread = ui.view.phone.threads.find((t) => t.unread);
       if (unread) openThread(unread.contact);
       else { page = 'home'; draw(); }

@@ -219,6 +219,21 @@ const tests = {
     check(String(render) === String(game), `closet.py renders the clock at ${render} and closet.js turns its hands at ${game}`);
   },
 
+  'nothing shows through the shut door while the drawing fades off the pictures'() {
+    // Every part of the drawing fades by itself, so a shut door half faded shows what is under it.
+    const game = readFileSync(`${folder}/closet.js`, 'utf8');
+    check(/classList\.toggle\('door-shut', !view\.closet\.opened\)/.test(game), 'closet.js says on the drawing when the door is shut');
+    check(/<g data-inside><rect [^>]*url\(#closet-back\)/.test(game), "closet.js marks the closet's inside, in the frame's part, with data-inside");
+    // What is drawn before the door lies under it. These four are around the closet, not in it.
+    const AROUND = ['wall', 'spill', 'frame', 'clock'];
+    const drawn = [...game.slice(game.indexOf('build: () =>'), game.indexOf('update(root, ui)')).matchAll(/data-part="(\w+)"/g)].map(([, part]) => part);
+    check(drawn.at(-1) === 'door' && drawn.length > AROUND.length + 1, `closet.js draws the door over everything else: ${drawn}`);
+    const behind = ['[data-inside]', ...drawn.slice(0, -1).filter((part) => !AROUND.includes(part)).map((part) => `[data-part="${part}"]`)];
+    const rules = [...readFileSync(`${folder}/closet.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    const gone = new Set(rules.filter(([, , body]) => /visibility:\s*hidden/.test(body)).flatMap(([, names]) => names.split(',').map((name) => name.trim())));
+    for (const part of behind) check(gone.has(`.door-shut.pictures-in ${part}`), `closet.css: ${part} is behind the shut door and has to go at once in the fade`);
+  },
+
   'nothing the game loads at its start pulls a rendered place in'() {
     // A place is fetched at the first touch, so that the game's start stays small: closet.js does it
     // with import() inside a handler. One ordinary import of a place's code in a file the start loads,
