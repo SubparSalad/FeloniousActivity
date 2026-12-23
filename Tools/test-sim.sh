@@ -6,7 +6,7 @@
 # weeks of selling, trimming and bagging thousands of times, crafts that go wrong and
 # who hears them, a stash built, filled and searched, cash banded into bricks and
 # counted, pre-rolls rolled and sold, a thousand rough weeks of close calls,
-# months of money washing,
+# months of money washing, a hundred days of running a laundromat,
 # the police case file fed by heat and money signals, the people outside
 # the door planned against the selling code's own knocks, years of practice in every
 # skill, years of a crew working, stealing and talking, weeks of deliveries and
@@ -64,19 +64,19 @@ echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
 MODELS=()
 for Model in Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/CraftTrail Crafting/RecipeLearning Crafting/RecipeNotebook Storage/StashModel Nerve/NerveModel Economy/CashBricks Economy/PreRolls Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
-  Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Custody/CustodyModel Custody/CustodyPast Custody/CaughtKeeps Road/RoadModel Road/RoadCase Rivals/RivalModel Rivals/RivalStreet Property/PropertyModel Property/PropertyMoney \
+  Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Custody/CustodyModel Custody/CustodyPast Custody/CaughtKeeps Road/RoadModel Road/RoadCase Rivals/RivalModel Rivals/RivalStreet Property/PropertyModel Property/PropertyMoney Fronts/FrontModel \
   Hallway/HallwayModel Hallway/HallwayEconomy \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections Saving/GrowRoomSaveSections \
   Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Saving/GearSaveSections \
-  Saving/BankSaveSections Saving/BrickSaveSections Saving/PreRollSaveSections Saving/CaseSaveSections Saving/CrewSaveSections Saving/CustodySaveSections Saving/RoadSaveSections Saving/RivalSaveSections Saving/PropertySaveSections Playtest/SessionLog; do
+  Saving/BankSaveSections Saving/BrickSaveSections Saving/PreRollSaveSections Saving/CaseSaveSections Saving/CrewSaveSections Saving/CustodySaveSections Saving/RoadSaveSections Saving/RivalSaveSections Saving/PropertySaveSections Saving/FrontSaveSections Playtest/SessionLog; do
   MODELS+=("$Model")
   mkdir -p "$BUILD_DIR/$(dirname "$Model")"
 done
 printf '%s\n' "${MODELS[@]}" | build "$SIM/Source/FeloniousSim/Private" "${MODEL_FLAGS[@]}"
 # The column checks are shared with Unreal too, so they get the strict build as well.
 printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/StrainGeneticsColumns.h"' '#include "Growing/GrowRoomColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
-  '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Custody/CustodyModel.h"' '#include "Road/RoadModel.h"' '#include "Rivals/RivalModel.h"' '#include "Property/PropertyModel.h"' '#include "Progression/SkillModelColumns.h"' '#include "Gear/GearModelColumns.h"' \
+  '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Custody/CustodyModel.h"' '#include "Road/RoadModel.h"' '#include "Rivals/RivalModel.h"' '#include "Property/PropertyModel.h"' '#include "Fronts/FrontModel.h"' '#include "Progression/SkillModelColumns.h"' '#include "Gear/GearModelColumns.h"' \
   '#include "Storage/StashModelColumns.h"' '#include "Nerve/NerveModelColumns.h"' '#include "Economy/CashBricksColumns.h"' '#include "Economy/PreRollsColumns.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
   '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
@@ -85,12 +85,12 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/Strain
   '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
   '  SkillSim::ValidateRules(SkillSim::FRules{}, Count); GearSim::ValidateWear(GearSim::FWear{}, Count); StashSim::ValidateData(StashSim::FData{}, Count); NerveSim::ValidateData(NerveSim::FData{}, Count); CashSim::ValidateData(CashSim::FData{}, Count); PreRollSim::ValidateData(PreRollSim::FData{}, Count);' \
   '  HeatSim::ValidateData(HeatSim::FData{}, Count); CaseSim::ValidateData(CaseSim::FData{}, Count); CrewSim::ValidateData(CrewSim::FData{}, Count);' \
-  '  CustodySim::ValidateData(CustodySim::FData{}, Count); RoadSim::ValidateData(RoadSim::FData{}, Count); RivalSim::ValidateData(RivalSim::FData{}, Count); PropertySim::ValidateData(PropertySim::FData{}, Count); return N > 0 ? 0 : 1; }' \
+  '  CustodySim::ValidateData(CustodySim::FData{}, Count); RoadSim::ValidateData(RoadSim::FData{}, Count); RivalSim::ValidateData(RivalSim::FData{}, Count); PropertySim::ValidateData(PropertySim::FData{}, Count); FrontSim::ValidateData(FrontSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
 # They link in this order, which is the order they are shown in: each model's own tests
 # first, then the playthroughs of version one's week and the full demo's 14 days.
-TEST_FILES=(PlantModelTests DebugGrowerTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests GearSaveTests BankSaveTests BrickSaveTests PreRollSaveTests CaseSaveTests CrewSaveTests CustodySaveTests RoadSaveTests RivalSaveTests PropertySaveTests SaveCoverageTests SaveRangesTests SaveFixtureTests EconomyModelTests EconomySaveTests CraftModelTests CraftTrailTests RecipeLearningTests RecipeNotebookTests StashModelTests NerveModelTests CashBricksTests PreRollTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests GearModelTests HomemadeGearTests ScaleDriftTests CrewModelTests CustodyModelTests CaughtKeepsTests RoadModelTests RivalModelTests PropertyModelTests SaveStressTests SessionLogTests WeekPlaythroughTests DemoPlaythroughTests WholeGameTests TestMain)
+TEST_FILES=(PlantModelTests DebugGrowerTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests GearSaveTests BankSaveTests BrickSaveTests PreRollSaveTests CaseSaveTests CrewSaveTests CustodySaveTests RoadSaveTests RivalSaveTests PropertySaveTests FrontSaveTests SaveCoverageTests SaveRangesTests SaveFixtureTests EconomyModelTests EconomySaveTests CraftModelTests CraftTrailTests RecipeLearningTests RecipeNotebookTests StashModelTests NerveModelTests CashBricksTests PreRollTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests GearModelTests HomemadeGearTests ScaleDriftTests CrewModelTests CustodyModelTests CaughtKeepsTests RoadModelTests RivalModelTests PropertyModelTests FrontModelTests SaveStressTests SessionLogTests WeekPlaythroughTests DemoPlaythroughTests WholeGameTests TestMain)
 printf '%s\n' "${TEST_FILES[@]}" | build "$SIM/Tests" "${TEST_FLAGS[@]}"
 OBJECTS=()
 for Name in "${MODELS[@]}" "${TEST_FILES[@]}"; do

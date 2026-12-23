@@ -16,7 +16,7 @@ These steps were written ahead, without an editor to test them in. See [the note
 
 **This is the smallest version, on purpose.** The design has fourteen scenes and about nine weeks of work. [Its own advice](../../after-the-arrest.md#10-what-to-build-and-when) is to start with the parts you'd never cut: the photo, the guess, the file, a hearing, the week, and one screen for the end. The rest is in [the spare weeks](weeks-53-and-later.md), in order of value. In `DT_CaughtScenes` these are the rows marked `Smallest`.
 
-**There are no wireframes for these screens.** Part 1 of [week 50](#week-50-the-file-and-the-ways-out) starts by asking for them. Everything the screens say is written already.
+**The screens of weeks 50 to 52 are drawn.** Six pictures, with the rules and the keys for each, are under [After the arrest](../../ui/README.md#stage-2-after-the-arrest) on the screens page. What people say on them is written too. The drawings haven't been tried in Unreal.
 
 **About the money.** What day work pays and how often you can do it may still change, so these pages never say how much. It's `OddJobPayUSD`, `DayWorkPerWeek` and `BrokeBelowUSD` in [DT_CustodyRules](../../../Data/Custody/DT_CustodyRules.csv), and the `OddJob` row of [DT_DefenseWork](../../../Data/Custody/DT_DefenseWork.csv).
 
@@ -186,40 +186,38 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 **Before you start:** week 49 is merged. Branch `mcp/the-file`.
 
-### Part 1: Four screens, on paper first
+### Part 1: Look at the pictures first
 
-1. Paste:
-
-   > Before week 50 of docs/guides/build-weeks: draw wireframes for four screens in docs/ui/wireframes, in the same style and colors as the version two ones, and add their sections to docs/ui/README.md. The case file (who, when, how much it weighs in words, whether it has a weak spot, and the photo clipped to the corner). The bail sum, one line at a time. The ways out, side by side. And for week 52, the offer with the odds and the ladder. Text at the sizes the page asks for, readable on a TV from the sofa, and nothing told by color alone. Show me before you build.
-
-2. Look at them on your phone. If you can't read one there, it's too full.
+1. Open [After the arrest](../../ui/README.md#stage-2-after-the-arrest) on your phone and look at three of the six pictures: [the file](../../ui/wireframes/s2-01-case-file.svg), [the bail sum](../../ui/wireframes/s2-03-bail.svg) and [the ways out](../../ui/wireframes/s2-04-ways-out.svg). They're what you're building this week. The numbers in pink are explained under each picture.
+2. If a screen is too full for you, or you'd leave something out, say so now. Changing a picture takes Claude a few minutes. Changing a finished screen takes you an evening.
 
 ### Part 2: Ask Claude for the wiring
 
-> Build week 50 of docs/guides/build-weeks. WBP_CaseFile, WBP_BailSheet and WBP_WaysOut from the wireframes. The server sends each player a view of their own file: per kind, the DisplayName, the FileNote, day and hour, a word for the weight, and whether it has a weak spot. Never the raw strength, and never another player's. Requests, all checked on the server: AskAbout, ChooseRoute, PayBond. The scenes in order: LawyerVisit, BailHearing, WaysOut, then Send To Spot with Spot_BusStop. The bail lines come from BailSheet and each has its Bail_ line. WaysOut shows Bondsman, Supervised and WaitInside, each with what RouteOffer says; a closed one stays on screen with its reason. In solo the night cuts to morning; with two players the clock never jumps. While the file is open, show the mouse cursor and take the clicks, as the phone does.
+> Build week 50 of docs/guides/build-weeks from three pictures in docs/ui/wireframes, s2-01-case-file, s2-03-bail and s2-04-ways-out, and from "Stage 2: after the arrest" in docs/ui/README.md. WBP_CaseFile, WBP_BailSheet, WBP_WaysOut and WBP_WayOutCard, each full screen a C++ child of FAScreen with Shows Cursor on, and the keys from the table there. WBP_BailSheet and WBP_WaysOut have Can Close off: there's no way back from them. Of the ways out, only Bondsman, Supervised and WaitInside: three cards in the middle of the screen. Pay all of it and Take it today come later.
+>
+> The server sends each player a view of their own file. Per kind: its name, how many times, the day and hour of the last one, a word for the weight, whether it has a weak spot, whether the judge read it before signing, and whether it falls with the search. Never the raw strength or a total, and never another player's file. FileNote, YouDo and CostUSD come from DT_WeakSpots. Where Medium and Heavy begin are two new columns in DT_CustodyRules, with their check in Tools/check-data.py. Start from the first guess in docs/ui/README.md under "What the screens need from other code". The weight words, the weak spot words and a reason for each way out that's closed are new rows in DT_ScreenText.
+>
+> A C++ parent for my BP_CaseFile, with BPI_Usable: E on the folder, with the words of Verb_ReadNote, opens WBP_CaseFile for the player who pressed it. Opening it is Custody.File.Open. Closing it, or using up the questions, is Custody.File.Closed.
+>
+> Requests, all checked on the server: AskAbout, ChooseRoute, PayBond. The scenes in order: LawyerVisit, BailHearing, WaysOut, then Send To Spot with Spot_BusStop. The bail lines come from BailSheet, and each has its Bail_ line. The last line on screen is Custody.Bail.Added. BailSheet only has one sum for all the ties to the town, so keep which ones counted, and show a line for each: rent paid on time, a job, somebody who'd speak. WaysOut shows what RouteOffer says, and a closed way out stays on screen with its reason. In solo the night cuts to morning. With two players the clock never jumps.
 >
 > And a model, SM_CaseFolder: a plain paper folder 24 cm wide and 31 cm high with sheets in it, lying open side up, made as SM_Gift_Folder is in Tools/make-later-models.py but without the 4B on its tab. A row in the asset log.
 
 ### Part 3: Your parts
 
-1. **The room does half the work.** The warm lamp. Two chairs. She sits across from you, and the file is on the table between you, not on the screen. Import `SM_CaseFolder` and make `BP_CaseFile` (Actor) in `Jail/`: the folder as a **Static Mesh**, and on top of it, **Add → Widget**, named `Page`. In `Page`'s **Details**:
+1. **The room does half the work.** The warm lamp. Two chairs. She sits across from you, with the file on the table between you.
+   1. When Claude's part builds, reimport `DT_ScreenText` and `DT_CustodyRules`: right-click each → **Reimport**.
+   2. Import `SM_CaseFolder`.
+   3. In `Jail/`, right-click → **Blueprint Class**. Under **All Classes**, type the name of the parent Claude made for the folder, click it, then **Select**. Name it `BP_CaseFile`.
+   4. Open it. **Add → Static Mesh**, and in **Details** set **Static Mesh** to `SM_CaseFolder`. **Compile**, **Save**.
+   5. Drag it onto the table, turned so the player could read it.
 
-   | Setting | Value | Why |
-   | --- | --- | --- |
-   | **Widget Class** | `WBP_CaseFile` | Pick it first. Some of the settings below stay gray without it |
-   | **Space** | World | It lies on the table instead of sticking to the screen |
-   | **Draw Size** | 1000, 1400 | How many pixels the page has |
-   | **Scale** | 0.02 in all three boxes | One pixel is a centimeter in the world, so without this the page is 10 meters wide. With it, it's 20 × 28 cm |
-   | **Location** | 0, 0, 1 | Just above the paper |
-   | **Rotation** | Y 90 | Flat on its back. If you only see it from below, type -90. If it's upside down for you, turn Z by 180 |
-   | **Receive Hardware Input** | ticked | Otherwise a page in the world takes no notice of the mouse |
-
-   The camera leans over it. If the text is hard to read, show it as a normal screen instead. Readable beats clever.
-2. **Your guess, checked first.** Right: her pen's already on the line. Wrong: she lets you finish, and then puts it on another one.
-3. **Which lines to ask about.** She has time for a few. Each question is one short answer, her own. Then *"Take it home. Take all of it home."*
+   Look at the folder and press E: the file opens as a screen of its own, the way the note on the fridge does. **Esc** closes it, and that ends her visit. Nothing's lost, because the whole file goes home with you.
+2. **Your guess, checked first.** The file opens on the line that matters most: the strongest one with a weak spot. If that's the one you guessed, you get to be pleased for a second. If it isn't, that's how you find out.
+3. **Which lines to ask about.** She has time for a few: `QuestionsAtVisit` in `DT_Lawyers`. The button says how many are left. Each question is one short answer, her own. Then *"Take it home. Take all of it home."*
 4. **The hearing** is the same table with the trolley screen rolled in. The judge's half a second late: her mouth moves before the voice. Give the line's sound a delay of `0.5` seconds, and skip the mouth: she's a gray box in a robe with a very good chair.
-5. **The sum.** Each line of the bail lands with a small sound, and the total changes after it. Two of the lines go down. Those are the ones that tell a player that rent paid on time meant something.
-6. **The ways out.** Three cards of the same width. On each: the price now, the price later, the rules in one line each. No recommended one, no color for good and bad. **Wait inside** is always open.
+5. **The sum.** Each line of the bail lands with a small sound, and the total changes after it. The lines that go down have an arrow, a minus and a color, so you can tell without the color. They're what tells a player that rent paid on time meant something. A line that doesn't apply to you isn't there at all. When the sum is done she asks if you'd like to say anything: three answers, on the same buttons as at the door.
+6. **The ways out.** Your bail and your money at the top, and under them three cards of the same size. On each: the price today, the price later, and only the rules this one adds. No recommended one, no color for good and bad. **Wait inside** is always open. The picture has two more, **Pay all of it** and **Take it today**. They belong to the full version, so there's room for them and nothing else yet.
 7. **The bus stop.** Early light, the lamps still on. Your phone buzzes, eight times in a row. The doorstep, the lobby, four flights, your own door.
 
 ### Part 4: Test it
@@ -228,23 +226,25 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 2. `fa.Cash 0`, arrested, and out again. There has to be a way.
 3. Each of the three ways out, with `fa.Custody` after each: do the rules match the card?
 4. **Wait inside.** The week goes by in a few lines and you're in week 52's court. Until that's built, stop here.
-5. **An arrest with nothing in the file worth a charge** (`fa.Arrest warrant` with an empty case). They let you go, with a small scene of its own.
-6. **The room at home,** in the state they left it. Find the seed.
+5. **The file, read by somebody else.** Hand a friend the mouse and say nothing. Can they tell you which line to work on first, and why? Then once more with the largest text size, from the sofa.
+6. **An arrest with nothing in the file worth a charge** (`fa.Arrest warrant` with an empty case). They let you go, with a small scene of its own.
+7. **The room at home,** in the state they left it. Find the seed.
 
 **If it doesn't work:**
 
 | You see | Try |
 | --- | --- |
-| The file has one line when you know there are four | One line is one *kind*. Four smell complaints are one line. Is that clear on the page? If not, show how many |
-| The page is as big as the room, or you can't find it | `Page`'s **Scale** is still 1. It's 0.02 |
-| The page lies there and won't take a click | **Receive Hardware Input** is off, the mouse cursor isn't showing, or something invisible lies above the page |
-| The words on the table are blurred | Raise the widget's **Draw Size**, and scale the component down to match |
+| The file has one line when you know there are four | One line is one *kind*. Four smell complaints are one line, and under its name it says how many times. If it doesn't, tell Claude |
+| E on the folder does nothing | Open `BP_CaseFile` and look at the top right for **Parent class**. If it isn't the one Claude made: **File → Reparent Blueprint**, pick it, **Compile** |
+| The file opens and there's no mouse cursor | Open `WBP_CaseFile`: **Graph → Class Defaults**, and tick **Shows Cursor** |
+| Nearly every line says *Heavy*, or none does | The two numbers for where *Medium* and *Heavy* begin are a first guess. Tell Claude which lines feel wrong |
+| A box says `Weight_Heavy`, or nothing, where a word should be | `DT_ScreenText` wasn't reimported after Claude added the rows |
 | A way out is closed and doesn't say why | `RouteOffer`'s reason isn't shown. A gray button without a reason is a bug here |
 | You come home and the door's locked or somebody's in the way | The visitors' schedule didn't stop during the arrest. Ask Claude to send everybody home when it starts |
 
 **Done when:**
 
-- [ ] A tester reads their file and says *"oh, the bin"*
+- [ ] A tester reads their file and says *"oh, the bin"*, and knows which line to work on first
 - [ ] Broke players get out
 - [ ] Every number on a card is the number that's charged
 - [ ] It passes [every feature's network check](README.md#every-features-network-check)
@@ -267,7 +267,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
    > Build week 51 of docs/guides/build-weeks. The week on bail, server first: appointments (AppointmentsLeft, WorkSpot, DoWork, KeepDuty), the rules that apply (RuleApplies), the calendar's fixed days as scenes, and strikes. Skip the picked-at-random events for now.
    >
-   > BP_CaseFile from week 50, now on my own table too, and only while I'm on bail: E opens WBP_CaseFile with a Work on it button on each line that has a weak spot, with its YouDo text and cost, and a mark on the lines that are done. BP_RuleList on the fridge, a BP_Note with a Look, filled from the rules that apply to this player. WBP_Appointments at the front door: when I'm on bail or broke, holding E on the inside of the front door is Go out, and a tap still opens and shuts it as always. The prompt shows both lines. Go out lists what's left today, what each costs and pays, from the tables, and what my rules want this week, with its last day. Choosing one fades out, plays its scene or its one line, and moves the clock an hour at a time to what BackAt says, so nothing on the way is skipped. If a BondCall comes while I'm out, the phone rings in my pocket and I can answer it there. The cards read OddJob's pay and the shifts left from the data and never have a number of their own.
+   > BP_CaseFile from week 50, now on my own table too, and only while I'm on bail: E opens WBP_CaseFile as in docs/ui/wireframes/s2-02-file-at-home. The button for the chosen line says Work on it, with the appointments left today under it. When it can't be pressed it's greyed and says why: a new row in DT_ScreenText for each reason that has none. A line I've worked says Done, with a tick. Leave out the county's offer, which comes in week 52. BP_RuleList on the fridge, a BP_Note with a Look, filled from the rules that apply to this player. WBP_Appointments at the front door: when I'm on bail or broke, holding E on the inside of the front door is Go out, and a tap still opens and shuts it as always. The prompt shows both lines. Go out lists what's left today, what each costs and pays, from the tables, and what my rules want this week, with its last day. Choosing one fades out, plays its scene or its one line, and moves the clock an hour at a time to what BackAt says, so nothing on the way is skipped. If a BondCall comes while I'm out, the phone rings in my pocket and I can answer it there. The cards read OddJob's pay and the shifts left from the data and never have a number of their own.
    >
    > The three rules: BondCalls rings the phone, four rings, Answer or not. CheckIn is an appointment. DeputyVisits is the thirty-second knock with no way to keep them out. A visitor after curfew is BreakRule. For testing: fa.BailDay with a number, fa.BondCall, fa.DeputyVisit, fa.Strike.
 
@@ -275,7 +275,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 ### Part 2: Your parts
 
-1. **The file on the table.** Drag a second `BP_CaseFile` into your room and lay it by the scale, where bags go. It's in the way. That's right. A worked line gets a pencil tick, so the folder tells you how the week's going without opening it.
+1. **The file on the table.** Drag a second `BP_CaseFile` into your room and lay it by the scale, where bags go. It's in the way. That's right. It opens [the same screen as at the lawyer's table](../../ui/wireframes/s2-02-file-at-home.svg), with **Work on it** where **Ask** was. A line you've worked says *Done*, so one look at the page tells you how the week's going.
 2. **The list on the fridge.** One sheet, four or five lines, a magnet. It's `BP_Note` with a `Look` of its own.
 3. **The door's card.** Lay out `WBP_Appointments` like the price page: big rows, one button each. At the top, *"2 left today"* or *"Nothing more today"*. The rows that your rules need come first, with their last day.
 4. **Weak-spot scenes** are one line and a black screen. That's enough for now. For two of them you have the place: **the smell complaint** is a walk down your own hallway past each door, and **the patrol's light** is standing on Tallow Street at night looking up at your window. For those, let the player really go, and press E where the drain is, or where the car was.
@@ -326,18 +326,18 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 1. Paste:
 
-   > Build week 52 of docs/guides/build-weeks, part 1. TheOffer on its day by phone, with DealOffer and what I'd get, and an answer that stays open until its last evening: from the Phone, any time. RulingsCall: the Argued events one at a time, each with its line in the file changing while I watch; SearchFell and CaseDropped have their own scenes. Court morning: a reminder, then Go out on the front door offers Court. Late and missed as the model says.
+   > Build week 52 of docs/guides/build-weeks, part 1. TheOffer on its day by phone, with DealOffer and what I'd get, and an answer that stays open until its last evening: from the Phone, any time. Until then it's also on the file's page, as in s2-02-file-at-home. RulingsCall: the Argued events one at a time, each with its line in the file changing while I watch, as in the strip at the bottom of that picture, with new rows in DT_ScreenText for Cut down, Out and Stands; SearchFell and CaseDropped have their own scenes. Court morning: a reminder, then Go out on the front door offers Court. Late and missed as the model says.
    >
-   > WBP_Court from the wireframe, in the interview room with the flag moved: the last offer, GuiltyChance in words and percent, and what each choice would give, from SentenceIf and DealOffer, before I choose. Take the deal, Plead guilty, Make them prove it. Then the ladder: a marker that moves one rung for each of FSentence's steps with the step's own line, and stops. County is one line, a fade, and the days gone by; the room follows DT_CaughtCarryover. Fines and court costs in parts, with PayFine on the phone. For testing: fa.Court, fa.Sentence with a rung.
+   > WBP_Court from docs/ui/wireframes/s2-05-court and s2-06-sentence, a C++ child of FAScreen with Can Close off and the keys from docs/ui/README.md, in the interview room with the flag moved. The ladder on the left, with a tag on each rung where a button would put me. Three buttons: Take the offer, Plead guilty, Make them prove it. On each, what it gives, from DealOffer and SentenceIf, before I choose. On the third, GuiltyChance as a number and in words, and both ends of it. The words for the odds are new rows in DT_ScreenText, picked from that number. Then the sentence on the same ladder: one marker that moves a rung a second while each of FSentence's steps comes in beside it with its own line, and a dotted ring on every rung where it stopped. County is one line, a fade, and the days gone by; the room follows DT_CaughtCarryover. Fines and court costs in parts, with PayFine on the phone. For testing: fa.Court, fa.Sentence with a rung.
 
 2. The flag, the lamp and the chairs: ask for `Jail_Table` to have two dressings, `Interview` and `Court`, and a node that swaps them in the black.
 
 ### Part 2: Your parts
 
-1. **The rulings are the payoff.** Slow it down. The file's open on the table, the phone's at your ear, and each line you worked gets a pencil stroke through some of it, or all of it. If the search falls, everything that hangs off it goes in one breath, and there's a silence before she speaks.
-2. **The ladder** is a picture, not a table: seven rungs, a marker, and a line of text by each step. One second a step. The player should be able to add it up.
-3. **The odds.** A number *and* a word: `About one in four`. Never only a bar.
-4. **Three buttons, the same size.** Under each: what you'd get if you press it. Under *Make them prove it*, both.
+1. **The rulings are the payoff.** Slow it down. The file's open on the table, the phone's at your ear, and each line you worked gets a pencil stroke through some of it, or all of it. The strip at the bottom of [the picture](../../ui/wireframes/s2-02-file-at-home.svg) shows how a line can end: cut down, out, or still standing. If the search falls, everything that hangs off it goes in one breath, and there's a silence before she speaks.
+2. **The ladder** is a picture, not a table. Look at both of its moments: [before you choose](../../ui/wireframes/s2-05-court.svg), with a tag for each button, and [the sentence](../../ui/wireframes/s2-06-sentence.svg), with one marker that moves a rung a second. The player should be able to add it up.
+3. **The odds.** A number *and* words, such as *About one in four*. Never only a bar. When Claude's part builds, reimport `DT_ScreenText`, because the words are in it.
+4. **Three buttons, the same size.** On each: what you'd get if you press it. On *Make them prove it*, both. With no offer on the table, *Take the offer* is grey and says so.
 5. **County.** For now: the bunk, one line, black, and *"Ten days later"*. The bus stop again.
 6. **Home.** The plant, if somebody watered it. The rent. The regulars who stayed. It has to be possible to start again tonight, so check that there's a seed and a cup in reach.
 

@@ -27,7 +27,8 @@
 //   through the till on top of real sales is washed only up to that line (#27: a
 //   front can only wash what it could earn).
 // - Each week the books close: declared profit is taxed, and what's left is paid
-//   to the owner as clean salary, which raises Cover.
+//   to the owner as clean salary, which raises Cover. A front bought on terms pays
+//   its seller a share of that first, which is never the owner's income.
 // - Cover is the income the player's life can explain. The Cover meter compares
 //   the last 30 days of cash deposits and visible cash spending against it.
 // - The money signals (MoneySignals.h) go to the case file: big cash days, split
@@ -136,6 +137,8 @@ namespace LaunderingSim
 		float UncountedTradePercent = 0.f; // trade an onlooker can't count, as a share of what the customers seen coming in spent
 		FCents WeeklyFixedCosts = 0;     // rent, insurance, licences and the attendant, every week whatever it sells
 		FCents ExtraHourCost = 0;        // each hour open past the standard ones: an attendant's wage, from the front's row of DT_FrontRules
+		FCents DownPayment = 0;          // what its seller asks up front, in clean money, also from DT_FrontRules. 0: only the whole price will do
+		float SellerSharePercent = 0.f;  // then the seller's part of what each week leaves after tax, until the price is paid
 	};
 
 	// Everything the model reads from the data tables.
@@ -164,10 +167,15 @@ namespace LaunderingSim
 		FCents Profit = 0;         // declared profit: reported sales less all supplies and fixed costs (can be negative)
 		FCents Tax = 0;
 		FCents PaidToOwner = 0;    // clean money into the bank (after paying off any debt)
+		FCents PaidToSeller = 0;   // the seller's share, for a front bought on terms. Not the owner's income.
 		FCents OwnerPaidIn = 0;    // a losing week: what the owner covered from the bank
 		FCents DebtAfter = 0;      // bills the front still owes when the week closed
 		FMinute ClosedAt = 0;      // 0 while the week is still open
 	};
+
+	// What a closed week left the owner that they didn't just spend on supplies: what a bank would
+	// take for pay (PropertySim::RecordPay).
+	inline FCents CleanPay(const FBooks& Books) { return Books.PaidToOwner > Books.ExtraSupplies ? Books.PaidToOwner - Books.ExtraSupplies : 0; }
 
 	struct FFront
 	{
@@ -178,6 +186,10 @@ namespace LaunderingSim
 		FBooks ThisWeek;           // the open week
 		FBooks LastWeek;           // the last closed week: what the ledger shows
 		FCents Debt = 0;           // unpaid bills from losing weeks, paid off from the next profits
+		FCents SellerOwed = 0;     // what is left of the price, for a front bought on terms
+		int WorkingMachines = -1;  // how many of the machines ran, over the week. -1: every one (SetShop)
+		float ExtraUncountedPoints = 0.f; // on top of the type's UncountedTradePercent (SetShop)
+		FCents ExtraWeeklyCosts = 0;      // on top of the type's WeeklyFixedCosts (SetShop)
 	};
 
 	struct FDeposit
@@ -233,7 +245,8 @@ namespace LaunderingSim
 		BadAmount,      // zero, negative, or an hours or machine count out of range
 		NoSuchFront,
 		NotEnoughMoney, // the bank can't pay it
-		NoRoom          // the building can't fit more machines, or the week more than MostInAWeek
+		NoRoom,         // the building can't fit more machines, or the week more than MostInAWeek
+		AlreadyOwned    // a second front of this kind can't be bought on terms
 	};
 
 	enum class ECoverBand : std::uint8_t
@@ -313,6 +326,21 @@ namespace LaunderingSim
 
 	// Takes over a front of this type, paid from the bank. OutFront is its index.
 	EResult BuyFront(FMoney& Money, const FSetup& Setup, int Type, int& OutFront);
+
+	// The same on its seller's terms: DownPayment now, then SellerSharePercent of what
+	// each week leaves after tax, until the price is paid.
+	EResult BuyFrontOnTerms(FMoney& Money, const FSetup& Setup, int Type, int& OutFront);
+
+	// Extra clean money for the seller, from the bank. OutPaid is how much of it was owed.
+	EResult PaySeller(FMoney& Money, const FSetup& Setup, int Front, FCents Amount, FCents& OutPaid);
+
+	// The seller takes something off the price, such as for a machine you fixed yourself.
+	EResult TakeOffPrice(FMoney& Money, const FSetup& Setup, int Front, FCents Amount);
+
+	// What the code that runs the shop (Fronts/FrontModel.h) knows better than its type does:
+	// how many machines ran over the week, -1 for all of them, and what its upgrades change.
+	// Only machines that run count toward what the front could have sold.
+	EResult SetShop(FMoney& Money, const FSetup& Setup, int Front, int WorkingMachines, float ExtraUncountedPoints, FCents ExtraWeeklyCosts);
 
 	// Opening hours per week, 1 to 168. More hours, more it could sell, and each one
 	// past the standard hours costs ExtraHourCost. New hours count from the next week,

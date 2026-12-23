@@ -14,6 +14,7 @@
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
@@ -653,6 +654,8 @@ namespace SaveSim
 			return RivalsVersion;
 		case Section::Property:
 			return PropertyVersion;
+		case Section::Fronts:
+			return FrontsVersion;
 		default:
 			return 0;
 		}
