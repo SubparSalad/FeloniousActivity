@@ -8,7 +8,7 @@
 // changes, the sweep changes with it. Nothing here is a tuning value.
 //
 // Usage (the sweep script does this for you):
-//   SIM_REPO_ROOT=/path/to/copy ./week-sweep 100
+//   SIM_REPO_ROOT=/path/to/copy ./week-sweep 100 [choices]
 
 #include "WeekPlaythroughTests.cpp"
 
@@ -37,6 +37,7 @@ namespace
 		"texts_turned_down",
 		"texts_missed_asleep",
 		"knocks_missed_asleep",
+		"knocks_missed_awake", // knocks a waking player didn't get to
 		"walked_away",
 		"weight_remarks",
 		"awake_real",         // real minutes awake over the week
@@ -45,6 +46,8 @@ namespace
 		"waiting_share",      // share of waking time waiting for a knock that's coming
 		"neglect_share",      // share of waking time something needed doing and wasn't done
 		"longest_idle_real",  // the longest stretch of nothing to do, in real minutes
+		"idle_real",          // real minutes with nothing at all to do, over the week
+		"idle_real_early",    // the same, on the days before the first plant is cut (all week if it never is)
 		"problems",           // disagreements between the systems (should always be 0)
 	};
 
@@ -72,6 +75,13 @@ namespace
 			Neglected += Day.Neglected;
 			Longest = std::max(Longest, Day.LongestIdle);
 		}
+		// Days before the cut: the stretch when only the stash jar is there to sell.
+		FMinute IdleEarly = 0;
+		const int CutDay = Week.HarvestMinute >= 0 ? EconomySim::DayOf(Week.HarvestMinute) : static_cast<int>(std::size(Week.Days));
+		for (int Day = 1; Day < CutDay && Day < static_cast<int>(std::size(Week.Days)); ++Day)
+		{
+			IdleEarly += Week.Days[Day].Idle;
+		}
 		const auto Share = [Awake](FMinute Part) { return Awake > 0 ? static_cast<double>(Part) / static_cast<double>(Awake) : 0.0; };
 		return {
 			static_cast<double>(Week.RipeMinute),
@@ -95,6 +105,7 @@ namespace
 			static_cast<double>(Week.TextsTurnedAway),
 			static_cast<double>(Week.TextsMissedAsleep),
 			static_cast<double>(Week.KnocksMissedAsleep),
+			static_cast<double>(Week.KnocksMissedAwake),
 			static_cast<double>(Week.WalkedAway),
 			static_cast<double>(Week.LightRemarks + Week.HeavyRemarks),
 			RealMinutes(Awake),
@@ -103,8 +114,72 @@ namespace
 			Share(Waiting),
 			Share(Neglected),
 			RealMinutes(Longest),
+			RealMinutes(Idle),
+			RealMinutes(IdleEarly),
 			static_cast<double>(Week.Problems.size()),
 		};
+	}
+
+	// The careful player with one habit changed, for "which single choices decide the week".
+	// Each is a way of playing, not a tuning value: the numbers are the other players' own habits.
+	struct FChoice
+	{
+		const char* Name;
+		FStyle Style;
+	};
+
+	std::vector<FChoice> Choices()
+	{
+		std::vector<FChoice> Out;
+		const auto Add = [&Out](const char* Name, const auto& Change)
+		{
+			FStyle Style = Careful;
+			Change(Style);
+			Out.push_back({ Name, Style });
+		};
+		Add("Checks the plant every 3 hours, not every hour", [](FStyle& S) { S.CheckEveryHours = Casual.CheckEveryHours; });
+		Add("Checks the plant every 8 hours", [](FStyle& S) { S.CheckEveryHours = Careless.CheckEveryHours; });
+		Add("Lets the pot get as dry as the careless player does", [](FStyle& S) { S.WaterBelow = Careless.WaterBelow; });
+		Add("Moves the lamp only when it's clearly wrong", [](FStyle& S) { S.Lamp = Casual.Lamp; S.LampStartCm = Casual.LampStartCm; });
+		Add("Hangs the lamp once and forgets it", [](FStyle& S) { S.Lamp = Careless.Lamp; S.LampStartCm = Careless.LampStartCm; });
+		Add("Cuts the plant before it's ripe", [](FStyle& S) { S.CutAtFlowerProgress = Impatient.CutAtFlowerProgress; });
+		Add("Trims roughly", [](FStyle& S) { S.TrimClean = Careless.TrimClean; S.TrimSpread = Careless.TrimSpread; });
+		Add("Stops weighing within 0.2 g", [](FStyle& S) { S.Weigh = EWeighHabit::CloseEnough; });
+		Add("Rushes the weighing", [](FStyle& S) { S.Weigh = EWeighHabit::Rushed; });
+		Add("Asks $8 a gram", [](FStyle& S) { S.PricePerGramUSD = 8.0; });
+		Add("Asks $9 a gram", [](FStyle& S) { S.PricePerGramUSD = 9.0; });
+		Add("Asks $11 a gram", [](FStyle& S) { S.PricePerGramUSD = 11.0; });
+		Add("Asks $12 a gram", [](FStyle& S) { S.PricePerGramUSD = 12.0; });
+		Add("Holds the price when a regular haggles", [](FStyle& S) { S.Haggle = EHaggleAnswer::Hold; });
+		Add("Asks $11 a gram and holds it", [](FStyle& S) { S.PricePerGramUSD = Pushy.PricePerGramUSD; S.Haggle = Pushy.Haggle; });
+		Add("Goes to bed as soon as there's nothing to do", [](FStyle& S) { S.bSleepsWhenIdle = true; });
+		Add("Takes three times as long over every chore", [](FStyle& S) { S.ChoreTime = Slow.ChoreTime; });
+		Add("Doesn't get to half the knocks", [](FStyle& S) { S.MissesKnockChance = MissesDoor.MissesKnockChance; });
+		Add("Doesn't get to any knock", [](FStyle& S) { S.MissesKnockChance = 1.f; });
+		return Out;
+	}
+
+	bool PrintWeeks(const FStyle& Style, int Weeks)
+	{
+		std::printf(":[");
+		for (int Run = 1; Run <= Weeks; ++Run)
+		{
+			const std::vector<double> Row = Numbers(PlayWeek(Style, static_cast<std::uint64_t>(Run)));
+			if (Row.size() != std::size(Fields))
+			{
+				std::fprintf(stderr, "week-sweep: %zu numbers for %zu fields\n", Row.size(), std::size(Fields));
+				return false;
+			}
+			std::printf(Run > 1 ? ",[" : "[");
+			for (size_t Index = 0; Index < Row.size(); ++Index)
+			{
+				std::printf(Index > 0 ? "," : "");
+				PrintNumber(Row[Index]);
+			}
+			std::printf("]");
+		}
+		std::printf("]");
+		return true;
 	}
 
 	void PrintText(const std::string& Text)
@@ -133,6 +208,7 @@ namespace
 int main(int ArgCount, char** Args)
 {
 	const int Weeks = ArgCount > 1 ? std::atoi(Args[1]) : 100;
+	const bool bChoices = ArgCount > 2 && std::string(Args[2]) == "choices"; // also play the careful player with one habit changed
 	if (Weeks < 1)
 	{
 		std::fprintf(stderr, "Usage: week-sweep <weeks per player>\n");
@@ -167,29 +243,28 @@ int main(int ArgCount, char** Args)
 	std::printf("],\"players\":{");
 	if (DataProblems.empty())
 	{
-		for (size_t StyleIndex = 0; StyleIndex < std::size(AllStyles); ++StyleIndex)
+		for (size_t StyleIndex = 0; StyleIndex < std::size(SweepStyles); ++StyleIndex)
 		{
-			const FStyle& Style = *AllStyles[StyleIndex];
 			std::printf(StyleIndex > 0 ? "," : "");
-			PrintText(Style.Name);
-			std::printf(":[");
-			for (int Run = 1; Run <= Weeks; ++Run)
+			PrintText(SweepStyles[StyleIndex]->Name);
+			if (!PrintWeeks(*SweepStyles[StyleIndex], Weeks))
 			{
-				const std::vector<double> Row = Numbers(PlayWeek(Style, static_cast<std::uint64_t>(Run)));
-				if (Row.size() != std::size(Fields))
-				{
-					std::fprintf(stderr, "week-sweep: %zu numbers for %zu fields\n", Row.size(), std::size(Fields));
-					return 1;
-				}
-				std::printf(Run > 1 ? ",[" : "[");
-				for (size_t Index = 0; Index < Row.size(); ++Index)
-				{
-					std::printf(Index > 0 ? "," : "");
-					PrintNumber(Row[Index]);
-				}
-				std::printf("]");
+				return 1;
 			}
-			std::printf("]");
+		}
+	}
+	std::printf("},\"choices\":{");
+	if (DataProblems.empty() && bChoices)
+	{
+		const std::vector<FChoice> List = Choices();
+		for (size_t Index = 0; Index < List.size(); ++Index)
+		{
+			std::printf(Index > 0 ? "," : "");
+			PrintText(List[Index].Name);
+			if (!PrintWeeks(List[Index].Style, Weeks))
+			{
+				return 1;
+			}
 		}
 	}
 	std::printf("}}\n");

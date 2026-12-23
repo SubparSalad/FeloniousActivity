@@ -778,9 +778,11 @@ namespace CaseSim
 	bool AwaitingLab(const FCase& Case, const FData& Data, const FItem& Item);
 	const FItem* FindItem(const FCase& Case, int ItemId);
 
-	// The best affidavit the evidence allows: the strongest fresh item from each
-	// source first, then the next strongest. A search warrant's affidavit uses only
-	// evidence about the place it names. Returns how many ids it wrote.
+	// The best affidavit the evidence allows: of every choice of items that fits, the
+	// one that counts for most with the judge and that he would sign, or if he would
+	// sign none, the one that counts for most. Written strongest first. A search
+	// warrant's affidavit uses only evidence about the place it names. Returns how
+	// many ids it wrote.
 	int BuildAffidavit(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int* OutItems, int MaxCount);
 
 	// The place police would name in a search warrant: the tied place with the
