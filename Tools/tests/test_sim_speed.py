@@ -159,12 +159,17 @@ class StepCounterTest(unittest.TestCase):
         int Busy(int Times) { int Sum = 0; for (int I = 0; I < Times; ++I) { if (I % 3 != 1) { Sum += I; } } return Sum; }
         void Ask(int Times) { for (int I = 0; I < Times; ++I) { delete new int(I); } }
         void Move(char* To, const char* From, unsigned long Size) { std::memcpy(To, From, Size); }
+        void Grow(std::vector<unsigned char>& Bytes, const unsigned char* From, int Times)
+        {
+            for (int I = 0; I < Times; ++I) { Bytes.insert(Bytes.end(), From, From + 100); }
+        }
     """
     PROGRAM = """
         #include "StepCounter.h"
         #include <cstdio>
         #include <vector>
         int Busy(int Times); void Ask(int Times); void Move(char* To, const char* From, unsigned long Size);
+        void Grow(std::vector<unsigned char>& Bytes, const unsigned char* From, int Times);
         static void Print(const SimSpeed::FTally& Tally)
         {
             std::printf("%llu %llu %llu\\n", (unsigned long long)Tally.Steps, (unsigned long long)Tally.Allocations, (unsigned long long)Tally.BytesMoved);
@@ -178,26 +183,39 @@ class StepCounterTest(unittest.TestCase):
             StartCounting(); Ask(70); Print(StopCounting());
             std::vector<char> From(100000), To(100000);
             StartCounting(); Move(To.data(), From.data(), 64000); Print(StopCounting());
+            const std::vector<unsigned char> Page(100);
+            std::vector<unsigned char> Bytes;
+            StartCounting(); Grow(Bytes, Page.data(), 1000); Print(StopCounting());
         }
     """
 
-    def test_it_counts_steps_memory_and_moves_only_while_it_is_told_to(self):
+    @classmethod
+    def setUpClass(cls):
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name)
-            (folder / "Model.cpp").write_text(self.MODEL, encoding="utf-8")
-            (folder / "Program.cpp").write_text(self.PROGRAM, encoding="utf-8")
+            (folder / "Model.cpp").write_text(cls.MODEL, encoding="utf-8")
+            (folder / "Program.cpp").write_text(cls.PROGRAM, encoding="utf-8")
             flags = subprocess.run(["bash", ROOT / "Tools/sim-speed.sh", "--flags"], capture_output=True, text=True, check=True).stdout.split("\n")
             counted, link = flags[0].split(), flags[1].split()
             subprocess.run(["g++", *counted, "-c", "Model.cpp"], cwd=folder, check=True)
             subprocess.run(["g++", "-std=c++20", "-DSIM_SPEED_COUNTS", "-I", SPEED, "Program.cpp", SPEED / "StepCounter.cpp", "Model.o", *link, "-o", "program"],
                            cwd=folder, check=True)
             lines = subprocess.run([folder / "program"], capture_output=True, text=True, check=True).stdout.splitlines()
-        short, long, asking, moving = [[int(number) for number in line.split()] for line in lines]
-        self.assertGreater(short[0], 1000)
-        self.assertAlmostEqual(long[0] / short[0], 4, delta=0.05)
-        self.assertEqual(asking[1], 70)
-        self.assertEqual(moving[2], 64000)
-        self.assertEqual(short[1:], [0, 0])
+        cls.short, cls.long, cls.asking, cls.moving, cls.growing = [[int(number) for number in line.split()] for line in lines]
+
+    def test_it_counts_steps_and_only_while_it_is_told_to(self):
+        self.assertGreater(self.short[0], 1000)
+        self.assertAlmostEqual(self.long[0] / self.short[0], 4, delta=0.05)
+        self.assertEqual(self.short[1:], [0, 0])
+
+    def test_it_counts_memory_asked_for_and_moved(self):
+        self.assertEqual(self.asking[1], 70)
+        self.assertEqual(self.moving[2], 64000)
+
+    def test_a_growing_list_of_bytes_costs_moves_and_not_a_step_for_every_byte(self):
+        # From g++ 15 on, the C++ library moves these one at a time. Before, it asked for all of them at once.
+        self.assertLess(self.growing[0], 60_000)
+        self.assertGreater(self.growing[2], 100_000)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLE = ROOT / "Tools/speed/simulation.csv"
 NUMBERS = ("Work", "Busiest", "Did")
 
-MUCH_SLOWER = 1.5  # times the recorded work. Another version of the compiler moves it by a few hundredths
+MUCH_SLOWER = 1.5  # times the recorded work. Another version of g++ moves it by a few hundredths, and Fronts by a fifth
 SLOWER_HOUR = 2.0  # one busiest hour moves more than a whole run when what happens in it changes a little
 SHORT_HOUR = 100_000  # steps, about 0.04 milliseconds: nobody notices an hour shorter than this
 MUCH_FASTER = 0.5

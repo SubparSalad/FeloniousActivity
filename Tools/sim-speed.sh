@@ -21,10 +21,10 @@ SIM="$REPO_ROOT/Plugins/FeloniousSim"
 
 # Counting: g++ puts a call at every step (Tools/speed/StepCounter.cpp has it), and every copy
 # of a block of memory stays a call that can be counted. Optimized only a little (-Og),
-# because then two versions of g++ make nearly the same steps, and a fully optimized build
-# differs by a fifth between them. Another compiler counts something else altogether.
+# because then two versions of g++ make nearly the same steps, which a fully optimized build
+# doesn't. Another compiler counts something else altogether.
 COUNTED=(-std=c++20 -Og -ffp-contract=off -fno-exceptions -fno-rtti -fsanitize-coverage=trace-pc -mstringop-strategy=libcall)
-COUNTED_LINK=(-Wl,--wrap=memcpy,--wrap=memmove,--wrap=memset)
+COUNTED_LINK=(-Wl,--wrap=memcpy,--wrap=memmove,--wrap=memset -T "$REPO_ROOT/Tools/speed/library-bytes.ld")
 if [[ "${1:-}" == --flags ]]; then # for Tools/tests/test_sim_speed.py
   printf '%s\n' "${COUNTED[*]}" "${COUNTED_LINK[*]}"
   exit

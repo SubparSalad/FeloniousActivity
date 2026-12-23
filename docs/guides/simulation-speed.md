@@ -99,4 +99,4 @@ When a new model comes in, or the game gets a new thing it has many of:
 2. Add its row to `Tools/speed/simulation.csv`, with 0 for `Work`, `Busiest` and `Did`, and where the size comes from in `About`.
 3. Run `bash Tools/sim-speed.sh --record` with its name, then slow the model down on purpose and see that the check notices.
 
-**What the count can't see.** Time in the C++ library's own maths, and time spent waiting for memory. Use `--time` before and after a change that is about those. The count needs g++, because Clang counts other things. Between g++ 12, 13 and 14 it differs by 3% at most.
+**What the count can't see.** Time in the C++ library's own maths, and time spent waiting for memory. Use `--time` before and after a change that is about those. The count needs g++, because Clang counts other things. The recorded numbers are from g++ 15, which GitHub has. From g++ 12 to 16 they differ by a few percent, and `Fronts` by a fifth, so numbers recorded with another version are fine.

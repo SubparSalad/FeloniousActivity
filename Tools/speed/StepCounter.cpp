@@ -48,10 +48,27 @@ void operator delete(void* Memory, std::size_t) noexcept { std::free(Memory); }
 
 extern "C"
 {
+#ifdef SIM_SPEED_COUNTS
+	extern const char library_bytes_begin[]; // library-bytes.ld
+	extern const char library_bytes_end[];
+#endif
+
 	// The compiler puts a call to this at every step of the models.
 	void __sanitizer_cov_trace_pc()
 	{
-		Tally.Steps += bCounting ? 1 : 0;
+		if (!bCounting)
+		{
+			return;
+		}
+#ifdef SIM_SPEED_COUNTS
+		const char* const From = static_cast<const char*>(__builtin_return_address(0));
+		if (From >= library_bytes_begin && From < library_bytes_end)
+		{
+			++Tally.BytesMoved; // the library moving a byte, which counts the same however it does it
+			return;
+		}
+#endif
+		++Tally.Steps;
 	}
 
 #ifdef SIM_SPEED_COUNTS
