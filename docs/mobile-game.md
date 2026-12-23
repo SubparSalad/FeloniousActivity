@@ -316,6 +316,7 @@ Nothing here is built. Each store account costs money too (Apple $99 a year, Goo
 
 ## Links
 
+- How finished it is, line by line, and the jobs that finish it: [the quality bar](mobile-quality.md)
 - Rules and data: the [prototype's README](../Tools/prototype/README.md) and [how its parts talk](../Tools/prototype/interface.md)
 - The first week it was built to test: [one-room demo](one-room-demo.md), [first ten minutes](first-ten-minutes.md)
 - Stores and ratings for the PC game: [age ratings and store rules](research/age-ratings-and-stores.md)
