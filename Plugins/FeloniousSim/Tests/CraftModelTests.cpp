@@ -148,7 +148,7 @@ namespace
 			}
 			else
 			{
-				TakeFromPan(Pan, Rules, EGrab::Crumb, Random);
+				TakeFromPan(Pan, Batch, Rules, EGrab::Crumb, Random);
 			}
 		}
 		return -1;
@@ -544,6 +544,34 @@ SIM_TEST("feature 9's check: one exact, one light and one heavy bag, each rememb
 	EXPECT_NEAR(Before - PlantSim::WeightGrams(Batch), Sealed, 1e-3, "the batch lost exactly what went into the bags");
 }
 
+SIM_TEST("every bag sealed from a jar carries what its harvest remembers, for the customer to talk about")
+{
+	const PlantSim::FRules& Plant = Plants().RulesRow("VersionOne");
+	const float Pocket = Gear("Scale_Pocket", "EffectAmount");
+	const FStep& Weigh = RecipeRow("Bag_Zip").Steps[0];
+	const float Eighth = OrderGrams("Eighth");
+	PlantSim::FBatch Batch = GrowAndCut("ShortNotice", "VersionOne", 0.8f);
+	EXPECT_TRUE(Batch.WorstTrouble == PlantSim::ETrouble::None && Batch.CutRipeness >= 1.f, "a well-kept plant, cut ripe");
+	// As if it had been cut early, after a thirsty grow.
+	Batch.CutRipeness = 0.8f;
+	Batch.WorstTrouble = PlantSim::ETrouble::Dry;
+	Batch.WorstTroubleStress = 0.25f;
+	const auto Remembers = [](const PlantSim::FQuality& Card)
+	{
+		return Card.CutRipeness == 0.8f && Card.WorstTrouble == PlantSim::ETrouble::Dry && Card.WorstTroubleStress == 0.25f;
+	};
+
+	for (const char* Which : { "the first bag", "the second bag" })
+	{
+		FPan Pan;
+		Pan.TrueGrams = Eighth;
+		FBag Bag;
+		EXPECT_TRUE(SealBag(Pan, Batch, Plant, Weigh, Eighth, Pocket, 20.f, Bag), std::string(Which) + " seals");
+		EXPECT_TRUE(Remembers(Bag.Quality), std::string(Which) + " remembers");
+	}
+	EXPECT_TRUE(Remembers(PlantSim::GradeBatch(Batch, Plant)), "and so does what is left in the jar");
+}
+
 SIM_TEST("an exact bag never bothers a customer: every customer's light-bag tolerance is wider than the exact band")
 {
 	const float ExactBand = RecipeRow("Bag_Zip").Steps[0].PerfectBand;
@@ -578,7 +606,7 @@ SIM_TEST("the pan can't hold more than the batch has, and sealing an empty pan m
 	const float Before = PlantSim::WeightGrams(Batch);
 	EXPECT_TRUE(!SealBag(Empty, Batch, Plant, Weigh, 3.5f, 0.1f, 20.f, Bag), "an empty pan seals nothing");
 	EXPECT_NEAR(PlantSim::WeightGrams(Batch), Before, 1e-6, "and takes nothing from the batch");
-	EXPECT_NEAR(TakeFromPan(Empty, Rules, EGrab::Pinch, Random), 0.f, 1e-6, "nothing comes off an empty pan");
+	EXPECT_NEAR(TakeFromPan(Empty, Batch, Rules, EGrab::Pinch, Random), 0.f, 1e-6, "nothing comes off an empty pan");
 }
 
 SIM_TEST("two players, one jar: when the other player's hands shrink the jar under the pan, the scale drops to what is there and nothing seals at the old reading")
@@ -842,12 +870,13 @@ SIM_TEST("taking buds off the pan makes it lighter by exactly what came off, dow
 {
 	const FRules& Rules = RulesRow("VersionOne");
 	FRandom Random = SeededRandom(3);
+	const PlantSim::FBatch Jar = LastOfTheJar("VersionOne", 5.f);
 	FPan Pan;
 	Pan.TrueGrams = 3.5f;
 	for (const EGrab Grab : { EGrab::Crumb, EGrab::Pinch, EGrab::Handful })
 	{
 		const float Before = Pan.TrueGrams;
-		const float Taken = TakeFromPan(Pan, Rules, Grab, Random);
+		const float Taken = TakeFromPan(Pan, Jar, Rules, Grab, Random);
 		EXPECT_GT(Taken, 0.f, "something comes off");
 		EXPECT_NEAR(Pan.TrueGrams, Before - Taken, 1e-5, "and the pan loses it");
 	}
@@ -855,7 +884,7 @@ SIM_TEST("taking buds off the pan makes it lighter by exactly what came off, dow
 	float Off = 0.f;
 	for (int Tap = 0; Tap < 20; ++Tap)
 	{
-		Off += TakeFromPan(Pan, Rules, EGrab::Handful, Random);
+		Off += TakeFromPan(Pan, Jar, Rules, EGrab::Handful, Random);
 	}
 	EXPECT_TRUE(Pan.TrueGrams == 0.f, "the pan ends empty");
 	EXPECT_NEAR(Off, Left, 1e-5, "and gives back no more than it held");
@@ -1053,4 +1082,27 @@ SIM_TEST("nonsense values can't crash the crafting model or produce broken numbe
 	EXPECT_TRUE(Finite(ScaleReading(Nan, 0.1f)) && Finite(ScaleReading(3.5f, Nan)), "the scale never shows a broken number");
 	EXPECT_TRUE(SkillLevel(Empty, Nan) == 0, "broken practice is level 0");
 	EXPECT_TRUE(Finite(NextUnit(Random)), "the random numbers stay finite");
+}
+
+SIM_TEST("a grab on or off the pan, or a reading, settles the pan first when the jar has dried under it")
+{
+	const FRules& Rules = RulesRow("VersionOne");
+	PlantSim::FBatch Jar = LastOfTheJar("VersionOne", 3.f); // the pan was weighed when it held more
+	FRandom Random = SeededRandom(5);
+	const float Have = PlantSim::WeightGrams(Jar);
+
+	FPan Adding;
+	Adding.TrueGrams = Have + 1.f;
+	EXPECT_NEAR(AddToPan(Adding, Jar, Rules, EGrab::Pinch, Random), 0.f, 1e-6, "nothing left to add");
+	EXPECT_NEAR(Adding.TrueGrams, Have, 1e-5, "adding: the pan holds no more than the jar");
+
+	FPan Taking;
+	Taking.TrueGrams = Have + 1.f;
+	const float Taken = TakeFromPan(Taking, Jar, Rules, EGrab::Crumb, Random);
+	EXPECT_NEAR(Taking.TrueGrams, Have - Taken, 1e-5, "taking: off what is really there");
+
+	FPan Reading;
+	Reading.TrueGrams = Have + 1.f;
+	EXPECT_NEAR(ReadPan(Reading, Jar, 0.1f), ScaleReading(Have, 0.1f), 1e-6, "reading: what is really there");
+	EXPECT_NEAR(Reading.TrueGrams, Have, 1e-5, "and the pan is settled");
 }

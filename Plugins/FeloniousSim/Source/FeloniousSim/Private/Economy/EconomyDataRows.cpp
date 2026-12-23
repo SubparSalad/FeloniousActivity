@@ -23,6 +23,7 @@ static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::WalkedAway) == static_cast<uint8>(EconomySim::EOfferResult::WalkedAway), "EEconomyOfferResult must match EconomySim::EOfferResult");
+static_assert(static_cast<uint8>(EEconomyOfferResult::AnswerFirst) == static_cast<uint8>(EconomySim::EOfferResult::AnswerFirst), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EProductGrade::Shake) == static_cast<uint8>(PlantSim::EGrade::Shake), "EProductGrade must match PlantSim::EGrade");
 static_assert(static_cast<uint8>(EProductGrade::Exotic) == static_cast<uint8>(PlantSim::EGrade::Exotic) && EconomySim::GradeCount == 5, "EProductGrade must match PlantSim::EGrade");
 
@@ -179,7 +180,7 @@ namespace EconomyRows
 		for (const TPair<FName, uint8*>& Found : GradePrices->GetRowMap())
 		{
 			const FGradePriceRow* Price = reinterpret_cast<const FGradePriceRow*>(Found.Value);
-			if (Price == nullptr || !PresetRows::InPlay(Price->Version, ModelName(Price->Slice), RowsVersion, Slices))
+			if (Price == nullptr || !PresetRows::InPlay(Price->Version, std::string(TCHAR_TO_UTF8(*Price->Slice)), RowsVersion, Slices))
 			{
 				continue;
 			}

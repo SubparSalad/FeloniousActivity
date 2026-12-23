@@ -20,6 +20,7 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/InvestigatorSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -277,7 +278,7 @@ namespace SaveSim
 			Out.WriteFloat(MaleFlowersOpen, Plant.MaleFlowersOpen);
 		}
 		// Left out of a plant nothing has troubled, the same way.
-		if (std::any_of(std::begin(Plant.TroubleStress), std::end(Plant.TroubleStress), [](float Stress) { return Stress != 0.f; }))
+		if (std::any_of(std::begin(Plant.TroubleStress), std::end(Plant.TroubleStress), [](float Added) { return Added != 0.f; }))
 		{
 			Out.WriteFloats(TroubleStress, Plant.TroubleStress, PlantSim::TroubleCount);
 		}
@@ -350,12 +351,12 @@ namespace SaveSim
 		// Health is a share of 1 that an hour's growth is multiplied by, and the hours the
 		// plant has grown are divided by, so a few below zero would divide by nothing.
 		const bool bGrowthOk = std::fabs(Plant.Health) <= Limits::HighestShare && Plant.GrowthHours >= 0.f;
-		// A save from a game with fewer troubles has a shorter list; a longer one isn't ours.
-		const std::int64_t TroubleCounted = In.ReadFloats(TroubleStress, Plant.TroubleStress, PlantSim::TroubleCount);
-		bool bTroubleOk = TroubleCounted <= PlantSim::TroubleCount;
-		for (float Stress : Plant.TroubleStress)
+		// A save from a game with fewer troubles has a shorter list. One with more has a longer one, and keeps the ones this game knows.
+		In.ReadFloats(TroubleStress, Plant.TroubleStress, PlantSim::TroubleCount);
+		bool bTroubleOk = true;
+		for (float Added : Plant.TroubleStress)
 		{
-			bTroubleOk = bTroubleOk && Limits::IsAmount(Stress);
+			bTroubleOk = bTroubleOk && Limits::IsAmount(Added);
 		}
 		if (!Float.bAllGood || !bHistoryOk || !bGrowthOk || !bTroubleOk)
 		{
@@ -602,12 +603,12 @@ namespace SaveSim
 		Float(WorstTroubleStress, Batch.WorstTroubleStress);
 		std::int32_t TroubleValue = 0;
 		In.ReadInt32(WorstTrouble, TroubleValue);
-		if (!Float.bAllGood || TroubleValue < 0 || TroubleValue >= PlantSim::TroubleCount)
+		if (!Float.bAllGood || TroubleValue < 0)
 		{
 			OutProblem = "The harvested batch in the save is damaged.";
 			return false;
 		}
-		Batch.WorstTrouble = static_cast<PlantSim::ETrouble>(TroubleValue);
+		Batch.WorstTrouble = TroubleValue < PlantSim::TroubleCount ? static_cast<PlantSim::ETrouble>(TroubleValue) : PlantSim::ETrouble::None; // one of a later game
 		Out = Batch;
 		return true;
 	}
@@ -722,6 +723,8 @@ namespace SaveSim
 			return PropertyVersion;
 		case Section::Fronts:
 			return FrontsVersion;
+		case Section::Investigator:
+			return InvestigatorVersion;
 		case Section::Deputy:
 			return DeputyVersion;
 		default:

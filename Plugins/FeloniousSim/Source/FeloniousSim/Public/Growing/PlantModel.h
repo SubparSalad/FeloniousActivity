@@ -242,9 +242,10 @@ namespace PlantSim
 		Soaked, // the roots sat in water
 		Hungry, // short of food
 		Burnt,  // too much food, or a lamp too close
-		Dim     // left in the dark
+		Dim,    // left in the dark
+		Count
 	};
-	inline constexpr int TroubleCount = 6;
+	inline constexpr int TroubleCount = static_cast<int>(ETrouble::Count);
 
 	// One growing plant. Lives on the server only.
 	struct FPlant
@@ -286,7 +287,7 @@ namespace PlantSim
 		float FlowerStressSum = 0.f;
 		float FlowerLightSum = 0.f;
 
-		// Stress each trouble has added over the whole grow, by ETrouble (None stays 0).
+		// Stress each trouble has added since it began to flower, by ETrouble (None stays 0).
 		float TroubleStress[TroubleCount] = {};
 
 		// -1 to 1: this seed ripens early (below 0) or late. 0 until RollRipening.
@@ -335,7 +336,7 @@ namespace PlantSim
 		float Taint = 0.f;         // 0 to 100: points of safety and smoothness lost to what was sprayed on it (GrowProblems.h)
 
 		// What the grow was like, for what a buyer says about it.
-		float CutRipeness = -1.f;                  // ripeness at the cut, the seed's own hour included: 1 is ripe, under 1 early, over 1 left standing. Below 0: not known
+		float CutRipeness = -1.f;                  // 1 anywhere in the ripe window (the seed's own hour included), under 1 cut early, over 1 left too long. Below 0: not known
 		ETrouble WorstTrouble = ETrouble::None;    // the trouble that stressed the plant most
 		float WorstTroubleStress = 0.f;            // how much stress that trouble added, so a passing one can be left unmentioned
 	};

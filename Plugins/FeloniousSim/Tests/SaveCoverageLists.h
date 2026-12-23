@@ -43,11 +43,13 @@
 #include "Growing/StrainGeneticsColumns.h"
 #include "Hallway/HallwayModel.h"
 #include "Heat/HeatModel.h"
+#include "Investigator/InvestigatorModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Naming/ProductName.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
+#include "Progression/RunEnd.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
 #include "Fronts/FrontModel.h"
@@ -189,12 +191,17 @@ SAVE_FIELDS(CaseSim::FLink, Kind, Id)
 SAVE_FIELDS(CaseSim::FWarrant, bActive, Type, Place, ApprovedAtMinute, ServeAtMinute, ExpiresAtMinute, bServed)
 SAVE_FIELDS(CaseSim::FRuling, Type, Result, Reason, Strength, Needed, Sources, MinSources, Place, Items, Kinds, Weights, ItemCount)
 SAVE_FIELDS(CaseSim::FSearchMade, Item, Ruling)
+SAVE_FIELDS(InvestigatorSim::FFile, Minute, FirstDay, UsedThroughDay, Trail, TrailCount, ShownRead, PayRead, Stage, CaseNumber, DueMinute,
+	NotBeforeMinute, LetterDay, Amount, Explained, bAccountant, SettledMinute, BooksReadMinute)
+SAVE_FIELDS(InvestigatorSim::FDay, Day, Shown, Pay)
+SAVE_FIELDS(InvestigatorSim::FRead, Minute, Count)
 
 // The crew: section 61
 SAVE_FIELDS(CrewSim::FCrew, Minute, Seed, Workers, NextId, HiredOnce, Places, bBossAway, PolicePressure)
 SAVE_FIELDS(CrewSim::FWorker, Id, Hire, Role, Status, Left, RandomState, Post, AvailableFrom, ShiftStartHour, WorkDays, WorkWaiting, ShiftsThisWeek,
-	Wage, Asking, Earned, Due, DaysLate, bOnPayroll, Xp, MaxSkill, Loyalty, BaseLoyalty, Nerve, Reliability, Honesty, Knows, Met, bUndercover,
-	bInformant, NextReportAt, HeldUntil, bLawyer, LeftAt, bAngry, Handled, Short, Skimmed)
+	Wage, Asking, Earned, Due, DaysLate, bOnPayroll, bCashForDue, bCashForWeek, Xp, MaxSkill, Loyalty, BaseLoyalty, Nerve, Reliability, Honesty,
+	Knows, Met, bUndercover, bInformant,
+	NextReportAt, HeldUntil, bLawyer, LeftAt, bAngry, Handled, Short, Skimmed)
 SAVE_FIELDS(CrewSim::FPlace, Post, QuietWorkers)
 
 // The road: section 62
@@ -213,7 +220,7 @@ SAVE_FIELDS(CustodySim::FDocket, CaseNumber, PriorArrests, ArrestedAt, GaveAway,
 SAVE_FIELDS(CustodySim::FPast, bHelps, Ties, Speakers)
 SAVE_FIELDS(CustodySim::FTerms, Sets, FirstDay, Days, Strikes, LastKept, Breaks, NoticedOnDay, bCallRinging, CallAt, VisitAt, VisitsPlanned)
 // The first rival crew: section 64
-SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays,
+SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, PlayerRandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays,
 	bFolded, TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, bOffered)
 SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
 SAVE_FIELDS(RivalSim::FTie, Customer, Strikes, LastStrike, bWarned, bAsked, bAway, DaysAway)
@@ -230,7 +237,7 @@ SAVE_FIELDS(PropertySim::FPlace, Row, Hold, SinceDay, Deposit, bHoles, Rooms, Se
 	LoanPerWeek, bStreetMoney, NotBeforeDay)
 
 // Running a front business: section 66
-SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, Shops, AwayUntilDay)
+SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, PlayerRandomState, Shops, AwayUntilDay)
 SAVE_FIELDS(FrontSim::FShop, Front, WordPercent, Care, InUse, Broken, Upgrades, Served, TurnedAway, DaysSeen, CareSum, WorkingSum, GivenAway, bPageWritten, WrittenIn,
 	bPageFits, News, NextNews, bHeardNext, Ordered, OnTruck, Pile, OnTable, MoppedOn, LintedOn, FoldedOn, FindsSeen, FindsHeld, WeeksClosed, LastClosedOn, LastWeek,
 	WaitingSize, WaitingCents, Visit, LastVisitOn, InOrder)
@@ -347,6 +354,9 @@ NOT_SAVED(HeatSim::FData, FromTables)
 NOT_SAVED(HeatSim::FHourConditions, HandedOver, SmellInHallway, LightLeak, NoiseDb, bFoilInWindow)
 NOT_SAVED(HeatSim::FHourReport, HandedOver, Heat, Level, PreviousLevel, bNewDay, Response, ResponseLevel, bInspectionNow, bDayEnded, Yesterday)
 NOT_SAVED(HeatSim::FBreakdown, WorkedOut, Total, ByEvent, ByWitness)
+NOT_SAVED(InvestigatorSim::FRules, FromTables)
+NOT_SAVED(InvestigatorSim::FData, FromTables)
+NOT_SAVED(InvestigatorSim::FReport, HandedOver, Sign, Amount, DueMinute, ItemId)
 NOT_SAVED(CaseSim::FRules, FromTables)
 NOT_SAVED(CaseSim::FEvidenceRow, FromTables)
 NOT_SAVED(CaseSim::FFeedRow, FromTables)
@@ -391,7 +401,7 @@ NOT_SAVED(CustodySim::FSentence, WorkedOut, Steps, StepCount, AddsUpTo, Rung, Ro
 NOT_SAVED(CustodySim::FSentenceAsk, WorkedOut, WorstCharge, Charges, Convictions, ViewPoints, DealRungs, bArrestedOnBail, bLostInCourt)
 NOT_SAVED(CustodySim::FDealOffer, WorkedOut, Why, RungsDown, Sentence)
 NOT_SAVED(CustodySim::FKnown, "the story keeps these with its own state, and what counted is copied into FPast at the booking", bHelps, Talked)
-NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData, Property, PropertyData, Fronts, FrontData)
+NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData, Property, PropertyData, Fronts, FrontData, bSomebodyStillHome)
 NOT_SAVED(CustodySim::FLost, HandedOver, JarCash, StashCash, CleanMoney, Bags, Grams, Regulars, Crew, bFoundStash)
 NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew, Property, Fronts)
 
@@ -480,6 +490,12 @@ NOT_SAVED(DeputySim::FPage, WorkedOut, Ending, bCleared, bMissed, Verdict, Argue
 
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)
+NOT_SAVED(RunEndSim::FRunCardRules, FromTables)
+NOT_SAVED(RunEndSim::FRunTally, "no save section yet: it comes with the card in the game, and until then nothing keeps a tally", Earned, Bags, Grams,
+	CustomersLost, RentsPaid, LateNights, Harvests, BestScore, BestGrade)
+NOT_SAVED(RunEndSim::FRunCard, WorkedOut, Ending, Day, Stars, bKeptRoom, bGoodBud, bEarnedEnough, RentsPaid, RentsDue, LateNights, EarnedUSD, TargetUSD,
+	CashUSD, Harvests, BestScore, GoodScore, BestGrade, Bags, Grams, CustomersLost, LeftGrams)
+NOT_SAVED(RunEndSim::FKeptCard, "no save section yet: it comes with the card in the game, beside the tally", bTaken, Card)
 NOT_SAVED(SkillSim::FRules, FromTables)
 NOT_SAVED(SkillSim::FSource, FromTables)
 NOT_SAVED(SkillSim::FMilestone, FromTables)

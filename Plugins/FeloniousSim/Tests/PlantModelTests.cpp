@@ -2430,8 +2430,11 @@ SIM_TEST("a seed's own hour reaches the potency, the loupe, the hairs, the smell
 	FBatch Batch;
 	EXPECT_TRUE(Harvest(Early, Strain, Rules, 1.f, Batch), "it can be cut");
 	EXPECT_NEAR(Batch.PotencyPercent, 17.0, Close, "3/8 of the heads are amber");
-	EXPECT_NEAR(Batch.CutRipeness, 1.375, Close, "the harvest remembers this seed's ripeness, not the strain's");
-	EXPECT_NEAR(GradeBatch(Batch, Rules).CutRipeness, 1.375, Close, "and the report card carries it to the bag");
+	EXPECT_NEAR(Batch.CutRipeness, 1.0, Close, "this seed was inside its window, though the strain was 7/8 of the way");
+	EXPECT_NEAR(GradeBatch(Batch, Rules).CutRipeness, 1.0, Close, "and the report card carries it to the bag");
+	FBatch Stood;
+	EXPECT_TRUE(Harvest(SeedInFlower(-1.f, 1.25f), Strain, Rules, 1.f, Stood), "it can still be cut");
+	EXPECT_NEAR(Stood.CutRipeness, 1.25, Close, "a quarter of flowering past the end of this seed's window");
 	EXPECT_NEAR(LookOf(Early, Strain, Rules).AmberShare, 0.375, Close, "the loupe shows the amber");
 	EXPECT_NEAR(LookOf(Early, Strain, Rules).BrownHairShare, 1.0, Close, "and brown hairs");
 	EXPECT_NEAR(SmellOf(SeedInFlower(-1.f, 0.49f), Strain, Rules), 5.0 * 0.992, Close,
@@ -2580,4 +2583,322 @@ SIM_TEST("the Unreal plant look copies everything the model's look holds")
 			"PlantDataRows.cpp: FPlantLook::FromModel doesn't copy " + Name);
 	}
 	EXPECT_TRUE(Count >= 15, "FLook's values were found");
+}
+
+// What a harvest remembers: how ripe it was cut and the worst trouble its plant had, so a
+// buyer can talk about it. The exact sums use the made-up strain and rules above.
+
+namespace
+{
+	// The made-up rules with soil that never dries by itself, so an hour goes exactly as set.
+	FRules StillRules()
+	{
+		FRules Rules = RoundRules();
+		Rules.SoilDryingPerGameDay = 0.f;
+		return Rules;
+	}
+
+	// A flowering plant with buds to cut and no frame to drink with.
+	FPlant Budding()
+	{
+		FPlant Plant = ContentPlant(EStage::Flowering);
+		Plant.Frame = 0.f;
+		Plant.BudGrams = 5.f;
+		Plant.FlowerProgress = 0.5f;
+		return Plant;
+	}
+
+	// One hour's conditions. Left as it is, nothing is wrong.
+	struct FHour
+	{
+		float Water = 0.5f;
+		float Feed = 0.5f;
+		float Light = 1.f;     // what the lamp gives, this hour and all the day before it
+		float Burn = 0.f;      // how much too close the lamp is
+		float Condition = 1.f; // how well it copes with the heat, pests and mold around it
+	};
+
+	void Live(FPlant& Plant, const FHour& Hour, int Hours = 1)
+	{
+		const FStrain Strain = RoundStrain();
+		const FRules Rules = StillRules();
+		FSurroundings Around;
+		Around.Condition = Hour.Condition;
+		for (int Done = 0; Done < Hours; ++Done)
+		{
+			Plant.Water = Hour.Water;
+			Plant.RootWetness = Hour.Water;
+			Plant.Feed = Hour.Feed;
+			for (float& Past : Plant.LightHistory)
+			{
+				Past = Hour.Light;
+			}
+			AdvanceGameHour(Plant, Strain, Rules, FLight{ Hour.Light, Hour.Burn }, Around);
+		}
+	}
+
+	FBatch Cut(const FPlant& Plant)
+	{
+		return HarvestOrFail(Plant, RoundStrain(), RoundRules());
+	}
+
+	std::string TroubleName(ETrouble Trouble)
+	{
+		const char* const Names[TroubleCount] = { "nothing", "dry", "soaked", "hungry", "burnt", "dim" };
+		return Names[static_cast<int>(Trouble)];
+	}
+
+	double Tally(const FPlant& Plant, ETrouble Trouble)
+	{
+		return Plant.TroubleStress[static_cast<int>(Trouble)];
+	}
+
+	bool NoTroubleCounted(const FPlant& Plant)
+	{
+		for (float Stress : Plant.TroubleStress)
+		{
+			if (Stress != 0.f)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+}
+
+SIM_TEST("what a harvest remembers: each trouble alone is counted, and is the one the harvest reports")
+{
+	// An hour adds (0.8 - score) / 0.8 of 1.2 a day / 24, times the 0.6 of it this strain feels.
+	struct FCase
+	{
+		const char* What;
+		FHour Hour;
+		ETrouble Trouble;
+		double Added;
+	};
+	const FCase Cases[] = {
+		{ "a dry pot, score 0.5", { .Water = 0.2f }, ETrouble::Dry, 0.01125 },
+		{ "a wilting pot, score 0.2", { .Water = 0.14f }, ETrouble::Dry, 0.0225 },
+		{ "wet roots, score 0.75", { .Water = 0.85f }, ETrouble::Soaked, 0.001875 },
+		{ "drowned roots, score 0.5", { .Water = 1.f }, ETrouble::Soaked, 0.01125 },
+		{ "little food, score 0.3", { .Feed = 0.05f }, ETrouble::Hungry, 0.01875 },
+		{ "no food, score 0.2", { .Feed = 0.f }, ETrouble::Hungry, 0.0225 },
+		{ "too much food, score 0.5", { .Feed = 1.f }, ETrouble::Burnt, 0.01125 },
+		{ "a lamp too close, score 0.3", { .Burn = 0.7f }, ETrouble::Burnt, 0.01875 },
+		{ "very weak light, score 0.2", { .Light = 0.025f }, ETrouble::Dim, 0.0225 },
+		{ "no light at all, score 0", { .Light = 0.f }, ETrouble::Dim, 0.03 },
+	};
+	for (const FCase& Case : Cases)
+	{
+		const std::string What = Case.What;
+		FPlant Plant = Budding();
+		Live(Plant, Case.Hour);
+		for (int Index = 0; Index < TroubleCount; ++Index)
+		{
+			const ETrouble Trouble = static_cast<ETrouble>(Index);
+			EXPECT_NEAR(Tally(Plant, Trouble), Trouble == Case.Trouble ? Case.Added : 0.0, Close, What + ": counted as " + TroubleName(Trouble));
+		}
+		EXPECT_NEAR(Plant.Stress, Case.Added, Close, What + ": the plant's own stress");
+		const FBatch Batch = Cut(Plant);
+		EXPECT_TRUE(Batch.WorstTrouble == Case.Trouble, What + ": the harvest says " + TroubleName(Batch.WorstTrouble));
+		EXPECT_NEAR(Batch.WorstTroubleStress, Case.Added, Close, What + ": with the stress it added");
+	}
+}
+
+SIM_TEST("what a harvest remembers: too much food and a close lamp burn it once, by whichever is worse")
+{
+	FPlant Lamp = Budding();
+	Live(Lamp, { .Feed = 1.f, .Burn = 0.7f }); // food scores 0.5, the lamp 0.3
+	EXPECT_NEAR(Tally(Lamp, ETrouble::Burnt), 0.01875, Close, "the lamp's burn, without the food's on top");
+	EXPECT_NEAR(Lamp.Stress, 0.01875, Close, "as much as the plant's own stress");
+
+	FPlant Food = Budding();
+	Live(Food, { .Feed = 1.12f, .Burn = 0.3f }); // food scores 0.2, the lamp 0.7
+	EXPECT_NEAR(Tally(Food, ETrouble::Burnt), 0.0225, Close, "the food's burn, without the lamp's on top");
+
+	// So two small burns don't hide a worse thirst.
+	FPlant Thirsty = Budding();
+	Live(Thirsty, { .Water = 0.14f, .Feed = 1.04f, .Burn = 0.6f }); // the dry pot scores 0.2, each burn 0.4
+	EXPECT_TRUE(Cut(Thirsty).WorstTrouble == ETrouble::Dry, "the harvest says " + TroubleName(Cut(Thirsty).WorstTrouble));
+
+	// A close lamp on a hungry plant is two troubles, each counted.
+	FPlant Both = Budding();
+	Live(Both, { .Feed = 0.05f, .Burn = 0.5f }); // food scores 0.3, the lamp 0.5
+	EXPECT_NEAR(Tally(Both, ETrouble::Hungry), 0.01875, Close, "the hunger");
+	EXPECT_NEAR(Tally(Both, ETrouble::Burnt), 0.01125, Close, "and the lamp");
+}
+
+SIM_TEST("what a harvest remembers: the worst trouble wins, added up over the whole grow")
+{
+	FPlant Hungrier = Budding();
+	Live(Hungrier, { .Water = 0.2f, .Feed = 0.05f }); // the dry pot scores 0.5, little food 0.3
+	EXPECT_TRUE(Cut(Hungrier).WorstTrouble == ETrouble::Hungry, "the hunger was worse");
+	EXPECT_NEAR(Tally(Hungrier, ETrouble::Dry), 0.01125, Close, "the dry pot is counted too");
+	FPlant Drier = Budding();
+	Live(Drier, { .Water = 0.14f, .Feed = 0.05f }); // 0.2 against 0.3
+	EXPECT_TRUE(Cut(Drier).WorstTrouble == ETrouble::Dry, "the thirst was worse");
+
+	// Time adds up: three hours of a dry pot outweigh one in the dark, but not two.
+	FPlant Plant = Budding();
+	Live(Plant, { .Water = 0.2f }, 3);
+	Live(Plant, { .Light = 0.f });
+	EXPECT_TRUE(Cut(Plant).WorstTrouble == ETrouble::Dry, "three dry hours, 0.034, against one dark one, 0.03");
+	Live(Plant, { .Light = 0.f });
+	EXPECT_TRUE(Cut(Plant).WorstTrouble == ETrouble::Dim, "two dark hours, 0.06");
+
+	// Putting it right calms the plant, but the bud keeps what it went through.
+	const float Stressed = Plant.Stress;
+	Live(Plant, FHour{}, HoursPerDay);
+	EXPECT_LT(Plant.Stress, Stressed, "the plant's own stress fades");
+	const FBatch Later = Cut(Plant);
+	EXPECT_TRUE(Later.WorstTrouble == ETrouble::Dim, "the harvest still says it was left in the dark");
+	EXPECT_NEAR(Later.WorstTroubleStress, 0.06, Close, "and how much");
+}
+
+SIM_TEST("what a harvest remembers: a little off or a bad room is no grow trouble, and a seed only minds its soil")
+{
+	// Each of these scores 0.8 or more, the stress threshold: off, but not stress.
+	FPlant Nearly = Budding();
+	Live(Nearly, { .Water = 0.27f, .Feed = 0.35f, .Light = 0.11f, .Burn = 0.1f }, HoursPerDay);
+	Live(Nearly, { .Water = 0.75f, .Feed = 0.85f }, HoursPerDay);
+	EXPECT_TRUE(Nearly.Stress == 0.f && NoTroubleCounted(Nearly), "nothing is counted");
+	const FBatch Batch = Cut(Nearly);
+	EXPECT_TRUE(Batch.WorstTrouble == ETrouble::None && Batch.WorstTroubleStress == 0.f, "and the harvest has nothing to say");
+
+	// Heat, pests and mold stress a plant too, but they aren't one of these troubles.
+	FPlant Sick = Budding();
+	Live(Sick, { .Condition = 0.3f }, HoursPerDay);
+	EXPECT_GT(Sick.Stress, 0.f, "the plant feels the room");
+	EXPECT_TRUE(Cut(Sick).WorstTrouble == ETrouble::None, "but no grow trouble is remembered");
+
+	// A seed has no leaves to burn and lives on what it carries.
+	FPlant Seed = ContentPlant(EStage::Seed);
+	Live(Seed, { .Feed = 0.f, .Light = 0.f, .Burn = 1.f }, 3);
+	EXPECT_TRUE(Seed.Stage == EStage::Seed && NoTroubleCounted(Seed), "dark, unfed and burnt mean nothing to a seed");
+
+	// Nor is anything from before it began to flower: a buyer tastes the bud.
+	FPlant Leafy = ContentPlant(EStage::Vegetative);
+	Live(Leafy, { .Feed = 0.f, .Burn = 1.f }, 3);
+	EXPECT_GT(Leafy.Stress, 0.f, "a leafy plant feels it");
+	EXPECT_TRUE(Leafy.Stage == EStage::Vegetative && NoTroubleCounted(Leafy), "but nothing from before flowering is remembered");
+}
+
+SIM_TEST("what a harvest remembers: how far flowering had come when it was cut")
+{
+	// The round strain's ripe window is half its flowering, so anywhere from 1 to 1.5 is a ripe cut.
+	const std::pair<float, float> Cuts[] = { { 0.f, 0.f }, { 0.25f, 0.25f }, { 0.999f, 0.999f }, { 1.f, 1.f }, { 1.3f, 1.f }, { 1.5f, 1.f }, { 1.7f, 1.2f } };
+	for (const auto& [Progress, Remembered] : Cuts)
+	{
+		FPlant Plant = Budding();
+		Plant.FlowerProgress = Progress;
+		EXPECT_NEAR(Cut(Plant).CutRipeness, Remembered, Close, "cut at " + SimTest::Num(Progress));
+	}
+	FPlant Odd = Budding();
+	Odd.FlowerProgress = -0.5f;
+	EXPECT_NEAR(Cut(Odd).CutRipeness, 0, Close, "less than nothing reads as cut early, not as unknown");
+
+	// The same grow on the real numbers, cut young, ripe and late.
+	const FStrain& Strain = StrainRow("ShortNotice");
+	const FRules& Rules = RulesRow("Demo");
+	const float Window = Strain.RipeWindowDays / Strain.FloweringDays;
+	const auto CutWhen = [&](const std::function<bool(const FPlant&)>& Ready)
+	{
+		const FRun Run = Grow(Strain, Rules, FGrower{}, CropHours(Strain, Rules) * 2, Ready);
+		return HarvestOrFail(Run.Plant, Strain, Rules).CutRipeness;
+	};
+	const float Young = CutWhen([](const FPlant& Plant) { return Plant.Stage == EStage::Flowering && Plant.BudGrams > 1.f; });
+	const float Ripe = CutWhen(IsRipe);
+	const float Late = CutWhen([&](const FPlant& Plant) { return Plant.FlowerProgress > 1.f + Window; });
+	EXPECT_LT(Young, 1.f, "cut young");
+	EXPECT_NEAR(Ripe, 1.f, Close, "cut ripe, inside the window");
+	EXPECT_GT(Late, 1.f, "left standing");
+}
+
+SIM_TEST("what a harvest remembers: it stays with the bud through drying, curing and weighing out, onto its report card")
+{
+	const FRules& Rules = RulesRow("Demo");
+	FPlant Plant = Budding();
+	Live(Plant, { .Water = 0.14f }, 4);
+	const float Progress = Plant.FlowerProgress;
+	FBatch Batch = DryAndCure(HarvestOrFail(Plant, RoundStrain(), Rules), Rules, 1.f, 4.f);
+	TakeGrams(Batch, WeightGrams(Batch) / 2.f);
+	const FQuality Card = GradeBatch(Batch, Rules);
+	EXPECT_TRUE(Batch.Stage == EBatchStage::Curing && Card.bReadyToSell, "the buds went through the jar");
+	EXPECT_NEAR(Card.CutRipeness, Progress, Close, "how ripe it was cut");
+	EXPECT_TRUE(Card.WorstTrouble == ETrouble::Dry, "the report card says " + TroubleName(Card.WorstTrouble));
+	EXPECT_NEAR(Card.WorstTroubleStress, 4 * 0.0225, Close, "and how much stress it was");
+	EXPECT_TRUE(Batch.CutRipeness == Card.CutRipeness && Batch.WorstTrouble == Card.WorstTrouble
+		&& Batch.WorstTroubleStress == Card.WorstTroubleStress, "the jar keeps it for the next bag");
+
+	const FQuality Unknown = GradeBatch(FBatch{}, Rules);
+	EXPECT_TRUE(Unknown.CutRipeness < 0.f && Unknown.WorstTrouble == ETrouble::None && Unknown.WorstTroubleStress == 0.f,
+		"buds nobody cut have nothing remembered");
+}
+
+SIM_TEST("what a harvest remembers: a well-kept plant is cut ripe with no trouble, every strain, rules row and lamp")
+{
+	for (const std::string& RulesName : Data().RulesOrder)
+	{
+		const FRules& Rules = Data().RulesRow(RulesName);
+		for (const std::string& StrainName : Data().StrainOrder)
+		{
+			const FStrain& Strain = Data().Strain(StrainName);
+			for (const FLamp& Lamp : { StarterLamp, FullLamp })
+			{
+				FGrower Kept;
+				Kept.Lamp = Lamp;
+				const FRun Run = Grow(Strain, Rules, Kept, CropHours(Strain, Rules), IsRipe);
+				const FBatch Batch = HarvestOrFail(Run.Plant, Strain, Rules);
+				const std::string Where = StrainName + " on " + RulesName + (Lamp.LightOutput < 1.f ? ", starter lamp" : ", full lamp");
+				EXPECT_TRUE(Batch.WorstTrouble == ETrouble::None && Batch.WorstTroubleStress == 0.f,
+					Where + ": the harvest says " + TroubleName(Batch.WorstTrouble));
+				EXPECT_GE(Batch.CutRipeness, 1.f, Where);
+				EXPECT_LE(Batch.CutRipeness, 1.f + Strain.RipeWindowDays / Strain.FloweringDays, Where);
+			}
+		}
+	}
+}
+
+SIM_TEST("what a harvest remembers: careless growing is reported as what it was, on the real numbers")
+{
+	const FRules& Rules = RulesRow("Demo");
+	FGrower Forgetful; // waters only once the leaves hang
+	Forgetful.WaterBelow = 0.12f;
+	Forgetful.WaterShare = 0.6f;
+	FGrower Drowning; // waters every three hours, wet or not
+	Drowning.WaterEveryHours = 3;
+	FGrower Overfeeding;
+	Overfeeding.FeedBelow = 0.75f;
+	Overfeeding.FeedAmount = 0.4f;
+	FGrower Scorching; // the lamp 10 cm over the leaves, which burn closer than 30
+	Scorching.Lamp = FLamp{ 1.f, 10.f, 30.f };
+	FGrower Closet; // one hour of light a day
+	Closet.LightHours = 1;
+	Closet.bShortDaysWhenReady = false;
+	FGrower Stingy; // never feeds
+	Stingy.bFeeds = false;
+
+	struct FCase
+	{
+		const char* What;
+		const char* Strain;
+		FGrower Grower;
+		ETrouble Expected;
+	};
+	const FCase Cases[] = {
+		{ "forgetting to water", "ShortNotice", Forgetful, ETrouble::Dry },
+		{ "drowning the pot", "ShortNotice", Drowning, ETrouble::Soaked },
+		{ "pouring food on", "ShortNotice", Overfeeding, ETrouble::Burnt },
+		{ "hanging the lamp in the leaves", "ShortNotice", Scorching, ETrouble::Burnt },
+		{ "growing in a closet", "ShortNotice", Closet, ETrouble::Dim },
+		{ "never feeding a hungry strain", "RentParty", Stingy, ETrouble::Hungry },
+	};
+	for (const FCase& Case : Cases)
+	{
+		const FStrain& Strain = StrainRow(Case.Strain);
+		const FRun Run = Grow(Strain, Rules, Case.Grower, CropHours(Strain, Rules) * 2, IsRipe);
+		const FBatch Batch = HarvestOrFail(Run.Plant, Strain, Rules);
+		EXPECT_TRUE(Batch.WorstTrouble == Case.Expected, std::string(Case.What) + ": the harvest says " + TroubleName(Batch.WorstTrouble));
+		EXPECT_GT(Batch.WorstTroubleStress, 0.f, Case.What);
+	}
 }

@@ -855,6 +855,13 @@ namespace EconomySim
 		{
 			return EOfferResult::NotAtDoor;
 		}
+		// A haggling customer is remembered by the bag's numbers, not the bag, so with two players
+		// the same bag could go to the next one too, and both pay. Nothing moves until they're answered.
+		if (std::any_of(Economy.Orders.begin(), Economy.Orders.end(),
+			[OrderId](const FOrder& Other) { return Other.Id != OrderId && Other.Status == EOrderStatus::Haggling; }))
+		{
+			return EOfferResult::AnswerFirst;
+		}
 		OpenTo(Economy, Setup, *Order, OutEvents);
 		if (!std::isfinite(Bag.Grams) || Bag.Grams > MaxBagGrams || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
 		{
@@ -866,10 +873,8 @@ namespace EconomySim
 		CustomerPrices(Economy, Setup, Order->Customer, Grams, QualityPriceScale(Setup, Bag), Usual, Limit);
 
 		Order->Bag = Bag;
-		if (!Setup.Rules.bPriceFollowsScore)
-		{
-			Order->Bag.Score = -1.f; // priced by grade, so there's nothing more to remember or save
-		}
+		// Priced by grade, or not a real score: there's nothing more to remember or save.
+		Order->Bag.Score = Setup.Rules.bPriceFollowsScore && Bag.Score >= 0.f ? std::min(Bag.Score, 100.f) : -1.f;
 		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
 		if (Order->AskPrice <= Usual)
 		{
@@ -884,7 +889,7 @@ namespace EconomySim
 			FCents UsualBudPrice = 0;
 			FCents UsualBudLimit = 0;
 			CustomerPrices(Economy, Setup, Order->Customer, Grams, 1.f, UsualBudPrice, UsualBudLimit);
-			if (!Setup.Rules.bPriceFollowsScore || Order->AskPrice > UsualBudLimit)
+			if (!Setup.Rules.bPriceFollowsScore || Usual <= 0 || Order->AskPrice > UsualBudLimit)
 			{
 				Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
 				return EOfferResult::WalkedAway;
@@ -920,7 +925,7 @@ namespace EconomySim
 		FCents Limit = 0;
 		CustomerPrices(Economy, Setup, Order->Customer, Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams,
 			QualityPriceScale(Setup, Order->Bag), Usual, Limit);
-		if (Setup.Rules.bPriceFollowsScore && Order->AskPrice > Limit)
+		if (IsFinalOffer(Economy, Setup, OrderId))
 		{
 			Walk(Economy, Setup, *Order, ELine::HeldLeaves, OutEvents); // they had named their price
 			return EOfferResult::WalkedAway;
@@ -1031,17 +1036,10 @@ namespace EconomySim
 
 	bool IsFinalOffer(const FEconomy& Economy, const FSetup& Setup, int OrderId)
 	{
+		// Meeting in the middle is always at least a dollar over their price, except in a final offer.
 		const FOrder* Order = FindOrder(Economy, OrderId);
-		if (!Setup.Rules.bPriceFollowsScore || Order == nullptr || Order->Status != EOrderStatus::Haggling
-			|| !IsValidCustomer(Setup, Order->Customer) || !IsValidPackage(Setup, Order->Package))
-		{
-			return false;
-		}
-		FCents Usual = 0;
-		FCents Limit = 0;
-		CustomerPrices(Economy, Setup, Order->Customer, Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams,
-			QualityPriceScale(Setup, Order->Bag), Usual, Limit);
-		return Order->AskPrice > Limit;
+		return Setup.Rules.bPriceFollowsScore && Order != nullptr && Order->Status == EOrderStatus::Haggling
+			&& Order->MiddlePrice == Order->OfferPrice;
 	}
 
 	bool DollarsToCents(double Dollars, FCents& OutCents)
