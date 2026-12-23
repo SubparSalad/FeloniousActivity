@@ -36,3 +36,6 @@ export const SPOTS = [['closet', 'The closet, open'], ['table', 'The table'], ['
 
 // The hours you can stand there: what the button says, the clock's minute after midnight, and the window.
 export const HOURS = [['By day', 13 * 60, 'day'], ['In the evening', 19.5 * 60, 'orange'], ['At night', 23 * 60, 'dark']];
+
+// The music, by the names in web/music-takes.js. In the game each comes in softly, now and then.
+export const PIECES = [['day', 'An ordinary day'], ['neighbor', "The evening: 4C's record, through the wall"], ['night', 'The night'], ['rent', 'Rent day']];

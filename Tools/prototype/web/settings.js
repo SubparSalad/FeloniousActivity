@@ -22,7 +22,10 @@ export const ROWS = [
   { key: 'MasterVolume', tab: 'Sound', name: 'Everything', help: 'Turns all sound up or down together.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'CuesVolume', tab: 'Sound', name: 'Phone and knocks', help: 'The sounds that want an answer.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'EffectsVolume', tab: 'Sound', name: 'Things you do', help: 'Pouring, snipping, the scale, sealing bags, counting cash.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
-  { key: 'BackgroundVolume', tab: 'Sound', name: 'Room and street', help: "The lamp's hum.", fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
+  { key: 'BackgroundVolume', tab: 'Sound', name: 'Room and street', help: 'The lamp, the fridge, the hall, the street and the neighbors.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
+  // Only here: off, the browser game doesn't download the music at all.
+  { key: 'Music', tab: 'Sound', name: 'Music', help: 'A piece now and then. Off, it is never downloaded.', fallback: true },
+  { key: 'MusicVolume', tab: 'Sound', name: 'Music volume', help: 'How loud the music is.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'SoundCaptions', tab: 'Captions', name: 'Sound captions', help: 'Shows sounds that matter as words, such as [Phone buzzes]. Speech always shows.', fallback: false },
   { key: 'TextSize', tab: 'Captions', name: 'Text size', help: 'The size of everything you read: captions, prompts, the phone and menus.', fallback: 100, options: [[100, 'Normal'], [130, 'Large'], [160, 'Largest']] },
   { key: 'CaptionBackground', tab: 'Captions', name: 'Caption background', help: 'How dark the box behind captions is.', fallback: 75, min: 0, max: 100, step: 25, unit: '%' },

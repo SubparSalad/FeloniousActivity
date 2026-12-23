@@ -5,8 +5,10 @@
 // sound.js brings this in once the title screen is up, and hands it the page's first touch.
 
 import { createSamples } from './samples.js';
-import { PICKS, GRABS, KNOCKS, PLACES, ODDS, ODD_EVERY, MIX } from './sound-picks.js';
+import { MUSIC } from './music-takes.js';
+import { PICKS, GRABS, KNOCKS, PLACES, ODDS, ODD_EVERY, MUSIC_LOUD, MIX } from './sound-picks.js';
 import { TAKES } from './sound-takes.js';
+import { createMusic } from './soundmusic.js';
 import { loudHere, oddOne, sceneOf, soundsBetween } from './soundscene.js';
 
 const LEAVE_S = 0.15;  // how fast it fades when you put the phone away
@@ -19,6 +21,7 @@ export function createMix(settings, make, first = null) {
   // What comes by itself is a sound like any other, as loud as in the place where you hear it best.
   const odds = Object.fromEntries(Object.entries(ODDS).map(([name, { hours, ...loud }]) => [name, { loud: Math.max(...Object.values(loud)), group: 'Background', wander: 0.03 }]));
   const picks = { ...odds, ...PICKS };
+  const music = createMusic({ takes: MUSIC, loud: MUSIC_LOUD });
   let audio = null;
   let bus = null;        // { door, master, duck, groups } of this audio
   let loops = {};        // name -> { gain, level }: the ones that run
@@ -63,6 +66,7 @@ export function createMix(settings, make, first = null) {
   // gives the same one back (WebKit bugs 276016 and 291892), so coming back makes a new one.
   function stop() {
     if (!audio) return;
+    music.stop();
     const old = audio;
     const { gain } = bus.door;
     gain.cancelScheduledValues(old.currentTime);
@@ -204,6 +208,8 @@ export function createMix(settings, make, first = null) {
       const stayed = before && before.spot === scene.spot && before.still === scene.still && before.phase === scene.phase;
       places(stayed && before.lamp === scene.lamp ? 2 : 0.3);
       oddOnes();
+      // Switched off, it isn't even downloaded.
+      music.follow(settings.get('Music') === false ? null : scene, audio, bus.groups.Music);
     },
     stop,
   };
@@ -224,12 +230,12 @@ function mixer(audio) {
   const master = audio.createGain();
   master.gain.value = 0; // volumes() sets it
   master.connect(limiter).connect(ceiling).connect(door).connect(audio.destination);
-  const duck = audio.createGain(); // the background goes down under a knock or a buzz
+  const duck = audio.createGain(); // the background and the music go down under a knock or a buzz
   duck.connect(master);
   const groups = {};
-  for (const name of ['Cues', 'Effects', 'Background']) {
+  for (const name of ['Cues', 'Effects', 'Background', 'Music']) {
     groups[name] = audio.createGain();
-    groups[name].connect(name === 'Background' ? duck : master);
+    groups[name].connect(name === 'Background' || name === 'Music' ? duck : master);
   }
   return { door, master, duck, groups };
 }

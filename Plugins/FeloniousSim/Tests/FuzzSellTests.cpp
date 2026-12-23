@@ -1790,13 +1790,18 @@ SIM_TEST("random days in the hallway: routines and visits stay inside their hour
 		}
 
 		// A visit: inside its window, never sooner than AfterMinutes after its cause, on the first day with room.
+		// Inspection papers are the one exception: after today's window they come that day, on the minute.
 		const int Visit = static_cast<int>(Dice.Between(0, static_cast<std::int64_t>(Hall.Visits.size()) - 1));
 		const FVisit& Row = Hall.Visits[static_cast<size_t>(Visit)];
 		const HallwaySim::FMinute Cause = Dice.Between(0, 400 * HallwaySim::MinutesPerDay);
 		const HallwaySim::FMinute Soonest = Cause + Row.AfterMinutes;
 		const HallwaySim::FMinute When = PlanVisit(Hall, Visit, Cause, Seed);
 		Rule(When == PlanVisit(Hall, Visit, Cause, Seed), "the same visit planned twice came at different times");
-		if (When == Never)
+		if (Row.Cause == ECause::InspectionNotice && Soonest > HallwaySim::StartOfDay(HallwaySim::DayOf(Cause)) + Row.ToMinute)
+		{
+			Rule(When == Soonest, "inspection papers ordered after their window didn't come that day");
+		}
+		else if (When == Never)
 		{
 			Rule(Row.bTodayOnly && Soonest > HallwaySim::StartOfDay(HallwaySim::DayOf(Cause)) + Row.ToMinute, "a visit that had room today didn't happen");
 		}
