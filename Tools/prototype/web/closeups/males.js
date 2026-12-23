@@ -2,7 +2,7 @@
 //
 //   jointCloseUp({ sex, open, picked, seed })      JOINT_VIEW
 //     sex     'female': a small pod with two pale hairs in a V
-//             'male': balls on short stalks
+//             'male': grape-like balls, drop-shaped, hanging on stalks
 //     open    how far the male cluster has opened: false, true, or 0 to 1
 //     picked  indexes into MALE_FLOWERS already picked off: a cut stalk stays
 //   MALE_FLOWERS  [{ x, y, r }] in JOINT_VIEW units, for tapping one by one
@@ -10,45 +10,40 @@
 //   maleCluster({ open, seed })  a small cluster around (0, 0), about 30 across,
 //                                to lay on a bud or a plant
 //
-// Closed is a smooth round ball; open is a split five-point star with hanging
+// Closed is a plain pointed drop on a pale stalk; open is a split five-point star with hanging
 // yellow sacs and dust falling. One open cluster can seed a room.
 
 import { COLOR, along, dots, f1, real, serratedLeaf, stream } from './kit.js';
 
 export const JOINT_VIEW = [360, 380];
 export const MALE_FLOWERS = [
-  { x: 176, y: 92, r: 24 }, { x: 110, y: 128, r: 24 }, { x: 250, y: 124, r: 24 }, { x: 166, y: 166, r: 24 },
-  { x: 86, y: 200, r: 24 }, { x: 250, y: 200, r: 24 }, { x: 126, y: 256, r: 24 }, { x: 222, y: 270, r: 24 },
+  { x: 150, y: 108, r: 24 }, { x: 80, y: 190, r: 24 }, { x: 228, y: 194, r: 24 }, { x: 208, y: 108, r: 24 },
+  { x: 131, y: 202, r: 24 }, { x: 282, y: 188, r: 24 }, { x: 118, y: 272, r: 24 }, { x: 236, y: 268, r: 24 },
 ];
 // The order they open in.
 const ORDER = [3, 0, 5, 1, 7, 2, 4, 6];
 const NODE = [180, 228];
 // The cluster: a stalk from the joint to each fork (bent through `via`), and
-// from each fork the flowers in `buds` (indexes into MALE_FLOWERS).
+// from each fork the flowers in `buds` (indexes into MALE_FLOWERS), hanging.
+// The last two hang straight from the joint.
 const FORKS = [
-  { at: [136, 194], via: [150, 222], buds: [1, 4, 6] },
-  { at: [183, 134], via: [194, 182], buds: [0, 3] },
-  { at: [224, 194], via: [208, 224], buds: [2, 5, 7] },
+  { at: [180, 62], via: [182, 140], buds: [0, 3] },
+  { at: [106, 146], via: [150, 144], buds: [1, 4] },
+  { at: [256, 144], via: [210, 144], buds: [2, 5] },
+  { at: NODE, buds: [6, 7] },
 ];
 
 const amount = (v) => (v === true ? 1 : Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
 export const openFlowers = (open) => ORDER.slice(0, Math.ceil(amount(open) * ORDER.length - 1e-9));
 
-// The two little leaves that clasp a bud where its stalk comes in, at `angle`.
-function sepals(x, y, r, angle) {
-  const at = (turn, out) => along(x, y, angle + turn, r * out).map(f1).join(' ');
-  const root = at(0, 1.04);
-  return [1, -1].map((side) => `M${root}Q${at(side * 20, 1.14)} ${at(side * 48, 0.98)}Q${at(side * 14, 0.78)} ${root}Z`).join('');
-}
-
-// One closed bud: a ball with seams, or one split open into a star. `stalk` is
-// the angle its stalk comes in at, when it is big enough to show sepals.
-function flower(x, y, r, open, turn, stalk) {
+// One flower: closed, a drop hanging point down and leaning `tilt` degrees, or
+// split open into a star.
+function flower(x, y, r, open, turn, tilt) {
   if (!open) {
-    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#b4cf72" stroke="#5f7f35" stroke-width="${f1(r * 0.09)}"/>`
-      + `<path d="M${f1(x - r * 0.1)} ${f1(y - r)}Q${f1(x - r * 0.75)} ${f1(y)} ${f1(x - r * 0.05)} ${f1(y + r)}M${f1(x + r * 0.15)} ${f1(y - r * 0.98)}Q${f1(x + r * 0.7)} ${f1(y)} ${f1(x + r * 0.1)} ${f1(y + r * 0.98)}" stroke="#6f913d" stroke-width="${f1(r * 0.08)}" fill="none"/>`
-      + `<circle cx="${f1(x - r * 0.42)}" cy="${f1(y - r * 0.45)}" r="${f1(r * 0.18)}" fill="#e6f2bd"/>`
-      + (Number.isFinite(stalk) ? `<path d="${sepals(x, y, r, stalk)}" fill="#7f9c4a" stroke="#4d6b35" stroke-width="1.2" stroke-linejoin="round"/>` : '');
+    const at = (dx, dy) => `${f1(x + dx * r)} ${f1(y + dy * r)}`;
+    return `<path d="M${at(0, -0.85)}C${at(0.55, -0.85)} ${at(0.82, -0.35)} ${at(0.8, 0.15)}C${at(0.77, 0.66)} ${at(0.22, 0.8)} ${at(0, 1.18)}`
+      + `C${at(-0.22, 0.8)} ${at(-0.77, 0.66)} ${at(-0.8, 0.15)}C${at(-0.82, -0.35)} ${at(-0.55, -0.85)} ${at(0, -0.85)}Z"`
+      + ` fill="#ccdb4e" stroke="#1c220f" stroke-width="${f1(Math.max(0.9, r * 0.1))}" stroke-linejoin="round" transform="rotate(${f1(-tilt)} ${f1(x)} ${f1(y)})"/>`;
   }
   let petals = '';
   for (let i = 0; i < 5; i += 1) {
@@ -118,74 +113,72 @@ function female(random) {
   return out;
 }
 
-// The angle from a flower to where its curved stalk goes into the ball.
-function entry(from, bend, f) {
-  let [dx, dy] = [0, 0];
-  for (let back = 0.05; back < 1 && Math.hypot(dx, dy) < f.r; back += 0.05) {
-    const t = 1 - back;
-    dx = back * back * from[0] + 2 * back * t * bend[0] + t * t * f.x - f.x;
-    dy = back * back * from[1] + 2 * back * t * bend[1] + t * t * f.y - f.y;
-  }
-  return (Math.atan2(-dy, dx) * 180) / Math.PI;
-}
-
-// A green stalk with a dark edge.
-const stalks = (d, width) => (d
-  ? `<path d="${d}" stroke="#4d6b35" stroke-width="${width}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="#a3c272" stroke-width="${width / 2}" stroke-linecap="round" fill="none"/>`
+// A pale stalk with a darker edge.
+const stalks = (d, width, cap = 'round') => (d
+  ? `<path d="${d}" stroke="#56702f" stroke-width="${width}" stroke-linecap="${cap}" fill="none"/><path d="${d}" stroke="#dce8ae" stroke-width="${f1(width * 0.55)}" stroke-linecap="${cap}" fill="none"/>`
   : '');
 
-export function jointCloseUp(input = {}) {
-  const random = stream(real(input.seed, 3));
+export function jointCloseUp(input) {
+  const v = input || {};
+  const random = stream(real(v.seed, 3));
   let out = stemAndLeaves();
-  if (input.sex !== 'male') return out + female(random);
+  if (v.sex !== 'male') return out + female(random);
 
-  const picked = new Set(Array.isArray(input.picked) ? input.picked : []);
-  const open = new Set(openFlowers(input.open));
-  const [x, y] = NODE;
+  const picked = new Set(Array.isArray(v.picked) ? v.picked : []);
+  const open = new Set(openFlowers(v.open));
+  const lean = (i) => (((i * 29) % 40) - 20) * 0.6;
   let main = '';
   let twigs = '';
-  let cuts = '';
-  const comesIn = [];
+  let stubs = '';
+  let slices = '';
+  let forks = '';
   for (const { at: [fx, fy], via, buds } of FORKS) {
-    main += `M${x} ${y}Q${via[0]} ${via[1]} ${fx} ${fy}`;
+    if (via) {
+      main += `M${NODE[0]} ${NODE[1]}Q${via[0]} ${via[1]} ${fx} ${fy}`;
+      forks += `<circle cx="${fx}" cy="${fy}" r="5" fill="#86a864" stroke="#4d6b35" stroke-width="1.5"/>`;
+    }
     for (const i of buds) {
       const f = MALE_FLOWERS[i];
+      // Where the stalk goes in: the top of a drop, the middle of a star. It
+      // comes down on it from above, so the flower hangs.
+      const [tx, ty] = open.has(i) ? [f.x, f.y] : along(f.x, f.y, 90 + lean(i), f.r * 0.8);
+      const bend = [tx, Math.min(fy, f.y - f.r) - 14];
       if (picked.has(i)) {
-        // What is left: a short stalk with a pale cut end.
-        const far = Math.hypot(f.x - fx, f.y - fy);
-        const ex = fx + ((f.x - fx) / far) * 22;
-        const ey = fy + ((f.y - fy) / far) * 22;
-        twigs += `M${fx} ${fy}L${f1(ex)} ${f1(ey)}`;
-        cuts += `<circle cx="${f1(ex)}" cy="${f1(ey)}" r="5" fill="#eef3d2" stroke="#4d6b35" stroke-width="2"/>`;
+        // What is left: a stump, cut flat across. Longer at the joint, to clear it.
+        const far = Math.hypot(bend[0] - fx, bend[1] - fy);
+        const [ux, uy] = [(bend[0] - fx) / far, (bend[1] - fy) / far];
+        const long = via ? 15 : 30;
+        const [ex, ey] = [fx + ux * long, fy + uy * long];
+        stubs += `M${fx} ${fy}L${f1(ex)} ${f1(ey)}`;
+        slices += `M${f1(ex - uy * 6)} ${f1(ey + ux * 6)}L${f1(ex + uy * 6)} ${f1(ey - ux * 6)}`;
       } else {
-        const bend = [(fx + f.x) / 2, Math.min(fy, f.y) - 14];
-        twigs += `M${fx} ${fy}Q${f1(bend[0])} ${f1(bend[1])} ${f.x} ${f.y}`;
-        comesIn[i] = entry([fx, fy], bend, f);
+        twigs += `M${fx} ${fy}Q${f1(bend[0])} ${f1(bend[1])} ${f1(tx)} ${f1(ty)}`;
       }
     }
   }
-  out += stalks(main, 11) + stalks(twigs, 7)
-    + FORKS.map(({ at: [fx, fy] }) => `<circle cx="${fx}" cy="${fy}" r="6.5" fill="#86a864" stroke="#4d6b35" stroke-width="1.5"/>`).join('')
-    + cuts;
+  out += stalks(main, 10) + stalks(twigs, 6) + stalks(stubs, 8, 'butt') + forks
+    + (slices ? `<path d="${slices}" stroke="#2b2110" stroke-width="4.5" fill="none"/>` : '');
   MALE_FLOWERS.forEach((f, i) => {
-    if (picked.has(i)) return;
-    out += flower(f.x, f.y, f.r, open.has(i), 90 + (i * 29) % 40, comesIn[i]);
+    // Made for a picked flower too, so the others' dust stays where it was.
+    const dust = [];
     if (open.has(i)) {
-      const dust = [];
       for (let k = 0; k < 22; k += 1) dust.push([f.x + (random() - 0.5) * 70, f.y + 14 + random() * 74]);
-      out += `<path d="${dots(dust)}" stroke="#f7df6a" stroke-width="3.6" stroke-linecap="round" fill="none"/>`;
     }
+    if (picked.has(i)) return;
+    out += flower(f.x, f.y, f.r, open.has(i), 90 + (i * 29) % 40, lean(i));
+    if (dust.length) out += `<path d="${dots(dust)}" stroke="#f7df6a" stroke-width="3.6" stroke-linecap="round" fill="none"/>`;
   });
   return out;
 }
 
-export function maleCluster(input = {}) {
-  const random = stream(real(input.seed, 3));
-  const share = amount(input.open);
+export function maleCluster(input) {
+  const v = input || {};
+  const random = stream(real(v.seed, 3));
+  const share = amount(v.open);
   const spots = [[-9, -5], [8, -8], [0, 3], [-11, 9], [11, 7]];
   const open = Math.ceil(share * spots.length - 1e-9);
-  let out = `<path d="${spots.map(([x, y]) => `M0 -12Q${x} -10 ${x} ${y}`).join('')}" stroke="#4d6b35" stroke-width="1.6" fill="none"/>`;
-  spots.forEach(([x, y], i) => { out += flower(x, y, 6.2, i >= spots.length - open, 90 + i * 23); });
+  let out = stalks(spots.map(([x, y]) => `M0 -13Q${x} -14 ${x} ${y - 5}`).join(''), 2.6);
+  spots.forEach(([x, y], i) => { out += flower(x, y, 6.2, i >= spots.length - open, 90 + i * 23, x); });
   if (open) {
     const dust = [];
     for (let k = 0; k < 6 * open; k += 1) dust.push([(random() - 0.5) * 34, 4 + random() * 22]);

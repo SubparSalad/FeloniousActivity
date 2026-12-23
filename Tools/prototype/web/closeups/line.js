@@ -8,13 +8,17 @@
 //                                 A box takes in the clip, its tag and branch.
 //     clips  a number of empty clips, or one entry per clip:
 //            null (empty) or { dry, mold, tag, touch, seed }.
-//            touch leans the branch against the next one
+//            touch leans the branch against the next one until they meet.
+//            Clips are at most 60 apart, centred on the line
 //   branchCloseUp({ dry, mold, seed, name, note })   one branch, BRANCH_VIEW
 //   neighborsCloseUp({ dry, mold, touching, seed }) three side by side, BRANCH_VIEW
 //   clipTag({ name, note })       the paper tag. Stands on (0, 0).
 //   stemState(dry)                'bends', 'creaks' or 'snaps'
-//   stemTest({ dry, push })       bending the cut stem, STEM_VIEW. With push at
-//                                 0.05 or less it asks, and gives no answer
+//   stemTest({ dry, push, state })
+//                                 bending the cut stem, STEM_VIEW. With push at
+//                                 0.05 or less (the default, 0) it asks, and
+//                                 gives no answer. state, one of stemState's,
+//                                 overrides dry
 //   weighBranch({ grams, dry, exact, seed })         on the scale, WEIGH_VIEW
 //
 // dry is 0 (just cut) to 1 (bone dry); a branch keeps about a quarter of its
@@ -35,7 +39,12 @@ const SMALL = 0.28;
 // The side shoots: how far down the stem, and which side.
 const SHOOTS = [[0.11, -1], [0.2, 1], [0.36, -1], [0.45, 1], [0.59, -1], [0.67, 1]];
 
-const short = (text, n) => String(text ?? '').slice(0, n);
+const short = (text, n) => [...String(text ?? '')].slice(0, n).join('');
+// Attributes that squeeze text into `room` if it looks wider than that. The
+// widths are rough, in ems, and on the wide side.
+const ems = (c) => (/[MWmw@%]/.test(c) ? 1 : /[ Iijl1.,:;'!|]/.test(c) ? 0.35 : /[a-z0-9]/.test(c) ? 0.65 : c < '\u2000' ? 0.8 : 1.2);
+const squeeze = (text, size, room) => ([...text].reduce((sum, c) => sum + ems(c), 0) * size > room
+  ? `textLength="${f1(room)}" lengthAdjust="spacingAndGlyphs"` : '');
 const words = (x, y, text, size = 15, fill = COLOR.text, extra = '') =>
   `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-size="${f1(size)}" fill="${fill}" ${extra}>${escapeHtml(text)}</text>`;
 const path = (d, fill, stroke, width) =>
@@ -65,20 +74,21 @@ function lumpy(points, cx, cy, lump, sharp = false) {
   return `${d}Z`;
 }
 
-// What a branch is coloured at this dryness. Its shape says it too.
+// What a branch is coloured at this dryness. Its shape says it too. It ends
+// near straw, light enough to show on the gray room.
 function tones(dry) {
   const late = (dry - 0.55) * 2.2;
   return {
-    bud: mix(mix(COLOR.bud, '#919648', dry * 1.5), '#817a3a', late),
-    deep: mix(mix(COLOR.budShade, '#6a6d31', dry * 1.5), '#5a5424', late),
-    edge: mix('#355226', '#302b11', dry),
-    shine: mix(COLOR.budLight, '#c0b06a', dry),
-    leaf: mix(mix(COLOR.leaf, '#80893a', dry * 1.5), '#98823e', late),
-    leafEdge: mix('#27491f', '#453a18', dry),
-    vein: mix('#96bf74', '#b3a866', dry),
-    stem: mix(COLOR.stem, '#8a6f45', dry),
+    bud: mix(mix(COLOR.bud, '#a3a24e', dry * 1.5), COLOR.straw, late),
+    deep: mix(mix(COLOR.budShade, '#7c7a36', dry * 1.5), '#8a7132', late),
+    edge: mix('#355226', '#4a3a16', dry),
+    shine: mix(COLOR.budLight, '#e0cd8a', dry),
+    leaf: mix(mix(COLOR.leaf, '#8f9444', dry * 1.5), '#ab8f4c', late),
+    leafEdge: mix('#27491f', '#5c4a20', dry),
+    vein: mix('#96bf74', '#d2c07c', dry),
+    stem: mix(COLOR.stem, '#a68a55', dry),
     hair: mix(COLOR.hair, '#a55c24', dry),
-    resin: mix(COLOR.resin, '#d9cfa0', dry),
+    resin: mix(COLOR.resin, '#e6dcae', dry),
   };
 }
 
@@ -303,15 +313,16 @@ function peg(x, y, full, size = 1) {
 }
 
 // The paper tag, on its clip. Stands on (0, 0): 76 wide, up to 56 tall.
-export function clipTag(input = {}) {
-  const name = short(input.name, 9) || 'No name';
-  const note = short(input.note, 9);
+export function clipTag(input) {
+  const v = input || {};
+  const name = short(v.name, 9) || 'No name';
+  const note = short(v.note, 9);
   const h = note ? 42 : 27;
   return `<g transform="rotate(-3)"><path d="M0 ${-h - 12}V${-h + 4}" stroke="#d8dde4" stroke-width="1.6"/>`
     + `<path d="M-38 ${-h + 7}L-30 ${-h}H30L38 ${-h + 7}V0H-38Z" fill="${COLOR.paper}" stroke="#a89c80"/>`
     + `<circle cy="${-h + 5}" r="2.4" fill="${COLOR.ink}"/>`
-    + words(0, note ? -19 : -7, name, 13, COLOR.ink, 'font-weight="700" font-style="italic"')
-    + (note ? words(0, -5, note, 13, COLOR.ink, 'font-style="italic"') : '')
+    + words(0, note ? -19 : -7, name, 13, COLOR.ink, `font-weight="700" font-style="italic" ${squeeze(name, 13, 66)}`)
+    + (note ? words(0, -5, note, 13, COLOR.ink, `font-style="italic" ${squeeze(note, 13, 66)}`) : '')
     + '</g>';
 }
 
@@ -319,22 +330,22 @@ export function clipTag(input = {}) {
 function lineTag(x, y, text, gap) {
   const w = clamp(gap - 1, 1, 26);
   const size = Math.min(13, w * 0.6);
-  const letters = [...text].reduce((sum, c) => sum + (/[MWmw@%]/.test(c) ? 0.95 : /[ Iijl1.,:;'!|]/.test(c) ? 0.35 : 0.65), 0);
-  const squeeze = letters * size > w - 3 ? `textLength="${f1(Math.max(1, w - 3))}" lengthAdjust="spacingAndGlyphs"` : '';
   return `<rect x="${f1(x - w / 2)}" y="${f1(y - 24)}" width="${f1(w)}" height="17" rx="2" fill="${COLOR.paper}" stroke="#a89c80"/>`
-    + words(x, y - 11, text, size, COLOR.ink, squeeze);
+    + words(x, y - 11, text, size, COLOR.ink, squeeze(text, size, Math.max(1, w - 3)));
 }
 
-function spec(kind, input = {}) {
+function spec(kind, input) {
+  const v = input || {};
   const rail = kind === 'rail';
-  const width = clamp(input.width, 80, 800, rail ? 130 : 330);
-  const list = Array.isArray(input.clips) ? input.clips.slice(0, 12) : null;
-  const n = list ? list.length : Math.round(clamp(input.clips, 0, 12, rail ? 3 : 6));
+  const width = clamp(v.width, 80, 800, rail ? 130 : 330);
+  const list = Array.isArray(v.clips) ? v.clips.slice(0, 12) : null;
+  const n = list ? list.length : Math.round(clamp(v.clips, 0, 12, rail ? 3 : 6));
   const entries = Array.from({ length: n }, (_, i) => (list && list[i] && typeof list[i] === 'object' ? list[i] : null));
   const pad = rail ? 8 : 12;
-  const gap = n ? (width - pad * 2) / n : 0;
+  // Never so far apart that neighbors could not meet.
+  const gap = n ? Math.min(60, (width - pad * 2) / n) : 0;
   const clips = entries.map((entry, i) => {
-    const x = -width / 2 + pad + gap * (i + 0.5);
+    const x = gap * (i + 0.5 - n / 2);
     // The room line sags in the middle; the rail is stiff.
     const u = (x * 2) / width;
     const y = LINE_Y + (rail ? 0 : 9 * (1 - u * u));
@@ -343,11 +354,10 @@ function spec(kind, input = {}) {
   return { rail, width, gap, clips };
 }
 
-export function lineLayout(kind, input = {}) {
+export function lineLayout(kind, input) {
   const { clips, gap } = spec(kind, input);
-  const w = Math.min(gap, 60);
   return clips.map(({ x, y, entry }, i) => ({
-    index: i, x, y, full: Boolean(entry), box: [x - w / 2, y - 25, w, -y + 25],
+    index: i, x, y, full: Boolean(entry), box: [x - gap / 2, y - 25, gap, -y + 25],
   }));
 }
 
@@ -355,46 +365,88 @@ export function lineLayout(kind, input = {}) {
 // dots' h), so every pair is a point, and the points bound the drawing.
 const PAIR = /(-?[\d.]+) (-?[\d.]+)/g;
 const corners = (svg) => [...svg.matchAll(/ d="[^"]*"/g)].flatMap(([d]) => [...d.matchAll(PAIR)].map(([, x, y]) => [+x, +y]));
-// The same drawing pushed sideways, k across for each unit down.
-const leaned = (svg, k) => svg.replace(/ d="[^"]*"/g, (d) => d.replace(PAIR, (_, x, y) => `${f1(+x + k * y)} ${y}`));
+// Points along the drawn lines themselves. A curve's handles stick out past it,
+// so corners() would say two branches meet when they stop short.
+function drawn(svg) {
+  const out = [];
+  for (const [, d] of svg.matchAll(/ d="([^"]*)"/g)) {
+    let pen = [0, 0];
+    for (const [, command, numbers] of d.matchAll(/([MLQC])([^MLQCZh"]*)/g)) {
+      const ends = [...numbers.matchAll(PAIR)].map(([, x, y]) => [+x, +y]);
+      for (const t of command === 'M' ? [1] : [1 / 3, 2 / 3, 1]) {
+        let curve = [pen, ...ends];
+        while (curve.length > 1) curve = curve.slice(1).map(([x, y], i) => [lerp(curve[i][0], x, t), lerp(curve[i][1], y, t)]);
+        out.push(curve[0]);
+      }
+      pen = ends.at(-1) ?? pen;
+    }
+  }
+  return out;
+}
 
-// The room draws the same branches again and again, so the last few are kept,
-// with dryness and mold in small steps.
+// The same drawing with every point moved sideways to warp(x, y).
+const warped = (svg, warp) => svg.replace(/ d="[^"]*"/g, (d) => d.replace(PAIR, (_, x, y) => `${f1(warp(+x, +y))} ${y}`));
+
+// Where a touching branch reaches its neighbor, as shares of its way down, how
+// far past the middle between the clips it goes, and how far it may lean.
+const MEET = [0.55, 0.68];
+const OVER = 3;
+const MAX_LEAN = 14;
+
+// A side shoot with a bud on it, from the stem at x = `from` out `far` to one
+// side, at height y.
+function sprig(way, from, far, y, dry, random) {
+  const tone = tones(dry);
+  const ink = layers();
+  const length = lerp(64, 52, dry);
+  const x = way * Math.max(way * from, far - length * 0.94);
+  bud(ink, x, y - 10, way > 0 ? -20 : -160, length, lerp(17, 12, dry), dry, random, true);
+  return path(`M${f1(from)} ${f1(y - 34)}L${f1(x)} ${f1(y - 10)}`, 'none', tone.stem, lerp(6, 4.5, dry)) + paint(ink, tone);
+}
+
+// One branch posed on its clip. A free side stays within `half` of the clip and
+// the whole of it above `deep`. `left` and `right` say which sides have to reach
+// `mid`, past the middle towards a neighbor. With one, the branch leans that
+// way; in the middle of a run it can't. A side still short sends out a shoot.
+function pose({ art, points }, dry, seed, { sx, sy, left, right, half, deep, mid }) {
+  let [low, west, east] = [1, 1, 1];
+  for (const [x, y] of points) [low, west, east] = [Math.max(low, y), Math.max(west, -x), Math.max(east, x)];
+  const shrink = Math.min(1, deep / (sy * low), left ? 1 : half / (sx * west), right ? 1 : half / (sx * east));
+  const [a, b] = [sx * shrink, sy * shrink];
+  if (!left && !right) return { art, a, b, at: 0 };
+
+  const meet = drawn(art).filter(([, y]) => y >= low * MEET[0] && y <= low * MEET[1]);
+  let k = 0;
+  if (left !== right) {
+    const dir = right ? 1 : -1;
+    const need = Math.min(...meet.map(([x, y]) => (mid / a - dir * x) / y));
+    k = dir * clamp(need, 0, (Math.tan(rad(MAX_LEAN)) * sy) / sx);
+  }
+  const height = (low * (MEET[0] + MEET[1])) / 2;
+  // The shoots go behind the branch they grow from.
+  let shoots = '';
+  for (const way of [-1, 1]) {
+    if (!(way < 0 ? left : right)) continue;
+    const reach = Math.max(0, ...meet.map(([x, y]) => way * (x + k * y)));
+    if (a * reach < mid - 0.5) shoots += sprig(way, k * (height - 34), mid / a, height, dry, stream(seed + way));
+  }
+  return { art: shoots + (k ? warped(art, (x, y) => x + k * y) : art), a, b, at: b * height };
+}
+
+// The room draws the same branches again and again, so the last few are kept as
+// posed, with dryness and mold in small steps.
 const kept = new Map();
-function roomBranch(dry, mold, seed) {
+function roomBranch(dry, mold, seed, on) {
   const [d, m] = [Math.round(dry * 50) / 50, Math.ceil(mold * 20) / 20];
-  const key = `${d} ${m} ${seed}`;
+  const key = [d, m, seed, ...Object.values(on)].join(' ');
   let made = kept.get(key);
   if (!made) {
     const art = branch({ dry: d, mold: m, seed, lite: true });
-    made = { art, points: corners(art) };
-    if (kept.size >= 48) kept.clear();
+    made = pose({ art, points: corners(art) }, d, seed, on);
+    if (kept.size >= 64) kept.clear();
     kept.set(key, made);
   }
   return made;
-}
-
-// How far to push a branch towards a neighbor (dir 1 or -1, or 0 to hang
-// straight) and how much to shrink it, so that all of it stays within `half` of
-// its clip and no lower than `deep`.
-function fit(points, sx, sy, dir, half, deep) {
-  for (let lean = dir ? 20 : 0; ; lean -= 2) {
-    const k = (dir * Math.tan(rad(lean)) * sy) / sx;
-    let side = 1;
-    let low = 1;
-    let far = 0;
-    let at = 0;
-    for (const [x, y] of points) {
-      const across = sx * (x + k * y);
-      side = Math.max(side, Math.abs(across));
-      low = Math.max(low, sy * y);
-      if (across * dir > far) [far, at] = [across * dir, sy * y];
-    }
-    if (side <= half || lean <= (dir ? 8 : 0)) {
-      const shrink = Math.min(1, half / side, deep / low);
-      return { k, shrink, at: at * shrink };
-    }
-  }
 }
 
 function hanging(kind, input) {
@@ -407,21 +459,27 @@ function hanging(kind, input) {
       + `<circle cx="${-end}" cy="${LINE_Y}" r="3.6" fill="#c9ced6" stroke="#2b2f35"/><circle cx="${end}" cy="${LINE_Y}" r="3.6" fill="#c9ced6" stroke="#2b2f35"/>`;
   // One size for the whole line, set by the room between clips, so a wet branch
   // still looks bigger than a dry one. Crowded branches stay a bit longer.
-  const half = Math.max(0.5, Math.min(gap, 60) / 2 - 0.5);
+  const half = Math.max(0.5, gap / 2 - 0.5);
   const sx = Math.min(SMALL, half / HALF_WIDTH);
   const thousandths = (n) => Math.floor(n * 1000) / 1000;
   let marks = '';
   let tags = '';
   clips.forEach(({ x, y, entry }, i) => {
     if (!entry) { out += peg(x, y + 1, false); return; }
-    const sy = Math.min(SMALL, (-y - 8) / (BRANCH_LENGTH + 20), sx * 1.35);
-    // A touching branch and the one it touches lean in to meet.
-    const dir = entry.touch ? 1 : clips[i - 1]?.entry?.touch ? -1 : 0;
-    const { art, points } = roomBranch(share(entry.dry, 0), share(entry.mold, 0), real(entry.seed, i + 3));
-    const { k, shrink, at } = fit(points, sx, sy, dir, half - Math.min(1.5, half / 4), -y - 9);
-    out += `<g transform="translate(${f1(x)} ${f1(y + 7)}) scale(${thousandths(sx * shrink)} ${thousandths(sy * shrink)})">${k ? leaned(art, k) : art}</g>`;
+    const right = Boolean(entry.touch && clips[i + 1]?.entry);
+    const left = Boolean(clips[i - 1]?.entry?.touch);
+    const { art, a, b, at } = roomBranch(share(entry.dry, 0), share(entry.mold, 0), real(entry.seed, i + 3), {
+      sx,
+      sy: Math.min(SMALL, (-y - 8) / (BRANCH_LENGTH + 20), sx * 1.35),
+      left,
+      right,
+      half: half - Math.min(1.5, half / 4),
+      deep: -y - 9,
+      mid: gap / 2 + OVER,
+    });
+    out += `<g transform="translate(${f1(x)} ${f1(y + 7)}) scale(${thousandths(a)} ${thousandths(b)})">${art}</g>`;
     out += peg(x, y + 3, true);
-    if (dir === 1 && clips[i + 1]?.entry && gap <= 60) {
+    if (right) {
       marks += `<ellipse cx="${f1(x + gap / 2)}" cy="${f1(y + 7 + at)}" rx="5" ry="10" fill="none" stroke="${COLOR.focus}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
     }
     if (entry.tag) tags += lineTag(x, y, short(entry.tag, 3), gap);
@@ -429,59 +487,81 @@ function hanging(kind, input) {
   return out + marks + tags;
 }
 
-export const dryLine = (input = {}) => hanging('line', input);
-export const closetRail = (input = {}) => hanging('rail', input);
+export const dryLine = (input) => hanging('line', input);
+export const closetRail = (input) => hanging('rail', input);
 
 function dryWords(dry) {
   if (dry < 0.2) return 'Just hung: fat and soft';
   if (dry < 0.55) return 'Drying: leaves curling';
   if (dry < 0.85) return 'Nearly dry: shrunk';
-  return 'Dry: small, dark and curled';
+  return 'Dry: small, crisp and curled';
 }
 
-export function branchCloseUp(input = {}) {
-  const dry = share(input.dry, 0);
-  const mold = share(input.mold, 0);
-  const note = input.note ?? '';
+export function branchCloseUp(input) {
+  const v = input || {};
+  const dry = share(v.dry, 0);
+  const mold = share(v.mold, 0);
+  const note = v.note ?? '';
   let out = '<path d="M20 34Q180 46 340 34" stroke="#e6dcc3" stroke-width="3" fill="none"/>';
-  out += `<g transform="translate(180 48)">${branch({ dry, mold, seed: real(input.seed, 5), lite: false })}</g>`;
+  out += `<g transform="translate(180 48)">${branch({ dry, mold, seed: real(v.seed, 5), lite: false })}</g>`;
   out += peg(180, 45, true, 1.9);
-  if (input.name || note) out += `<g transform="translate(52 96)">${clipTag({ name: input.name, note })}</g>`;
+  if (v.name || note) out += `<g transform="translate(52 96)">${clipTag({ name: v.name, note })}</g>`;
   out += words(180, mold > 0 ? 390 : 406, dryWords(dry), 16);
   if (mold > 0) out += words(180, 412, 'Mold: gray fuzz on the bud', 15, COLOR.bad);
   return out;
 }
 
-export function neighborsCloseUp(input = {}) {
-  const dry = share(input.dry, 0.3);
-  const mold = share(input.mold, 0);
-  const touching = input.touching === true;
-  const seed = real(input.seed, 11);
+// Where the branch on the left reaches past the one on its right: one soft
+// patch over the rows they share, from their points on the screen.
+function overlap(west, east, middle) {
+  const ROW = 12;
+  const shared = [];
+  for (let top = 66; top <= 306; top += ROW) {
+    const xs = (points) => points.filter(([, y]) => y >= top && y < top + ROW).map(([x]) => x);
+    const lo = Math.max(middle - 30, Math.min(...xs(east)));
+    const hi = Math.min(middle + 30, Math.max(...xs(west)));
+    if (hi - lo > 2) shared.push([lo, hi, top]);
+  }
+  if (!shared.length) return '';
+  const mean = (i) => shared.reduce((sum, row) => sum + row[i], 0) / shared.length;
+  const wide = clamp(mean(1) - mean(0), 16, 40);
+  const x = (mean(0) + mean(1)) / 2 - wide / 2;
+  const top = shared[0][2];
+  const tall = shared.at(-1)[2] + ROW - top;
+  return `<rect x="${f1(x)}" y="${f1(top)}" width="${f1(wide)}" height="${f1(tall)}" rx="${f1(wide / 2)}" fill="${COLOR.focus}" fill-opacity="0.28" stroke="${COLOR.focus}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+}
+
+export function neighborsCloseUp(input) {
+  const v = input || {};
+  const dry = share(v.dry, 0.3);
+  const mold = share(v.mold, 0);
+  const touching = v.touching === true;
+  const seed = real(v.seed, 11);
   const arts = [0, 1, 2].map((i) => branch({ dry, mold: 0, seed: seed + i * 7, lite: false }));
   // One size, so dry still looks smaller than wet, trimmed if need be so that
   // branches apart keep a gap. Touching ones close up to how wide they are.
-  const reach = Math.max(...arts.flatMap((art) => corners(art).map(([x]) => Math.abs(x))));
-  const size = Math.min(0.56, 53 / reach);
+  const points = arts.map(corners);
+  const reach = Math.max(...points.flatMap((list) => list.map(([x]) => Math.abs(x))));
+  const size = f1(Math.min(0.56, 53 / reach) * 100) / 100;
   const spacing = touching ? Math.min(72, reach * size * 1.35) : 118;
   const xs = [180 - spacing, 180, 180 + spacing];
+  const tops = [57, 60, 57];
   let out = '<path d="M8 48Q180 64 352 48" stroke="#e6dcc3" stroke-width="3" fill="none"/>';
   xs.forEach((x, i) => {
-    const y = i === 1 ? 57 : 54;
-    out += `<g transform="translate(${f1(x)} ${y + 3}) scale(${f1(size * 100) / 100})">${arts[i]}</g>${peg(x, y, true, 1.5)}`;
+    out += `<g transform="translate(${f1(x)} ${tops[i]}) scale(${size})">${arts[i]}</g>${peg(x, tops[i] - 3, true, 1.5)}`;
   });
   if (touching) {
-    // Where two meet: a ring, mold if there is any, and air that turns back.
+    // Where two meet: the shared patch tinted, mold if there is any, and air
+    // that comes up and is stopped.
+    const placed = arts.map((art, i) => drawn(art).map(([x, y]) => [xs[i] + size * x, tops[i] + size * y]));
+    const meets = [180 - spacing / 2, 180 + spacing / 2];
+    meets.forEach((x, i) => { out += overlap(placed[i], placed[i + 1], x); });
     const random = stream(seed + 1);
-    for (const [x, y] of [[180 - spacing / 2, 138], [180 + spacing / 2, 170]]) {
-      if (mold > 0) out += fuzz(x, y, mold, random);
-      // A dark edge under the dashes, so the ring shows against the leaves.
-      for (const [ink, wide] of [[COLOR.panel, 6.5], [COLOR.focus, 3]]) {
-        out += `<ellipse cx="${f1(x)}" cy="${y}" rx="${f1(Math.min(23, spacing * 0.45))}" ry="32" fill="none" stroke="${ink}" stroke-width="${wide}" stroke-dasharray="7 5"/>`;
-      }
-    }
-    for (const [x, way] of [[150, -1], [210, 1]]) {
-      const back = x + way * 32;
-      out += path(`M${x} 352V276C${x} 248 ${back} 248 ${back} 276V324M${back - 9} 313L${back} 325L${back + 9} 313`, 'none', COLOR.focus, 3.5);
+    if (mold > 0) meets.forEach((x, i) => { out += fuzz(x, 138 + i * 32, mold, random); });
+    const half = clamp(spacing / 2 - 4, 8, 16);
+    for (const x of meets) {
+      out += path(`M${f1(x)} 352V262M${f1(x - 9)} 274L${f1(x)} 262L${f1(x + 9)} 274`, 'none', COLOR.focus, 3.5);
+      out += path(`M${f1(x - half)} 250H${f1(x + half)}`, 'none', COLOR.focus, 7);
     }
   } else {
     if (mold > 0) out += fuzz(180, 164, mold, stream(seed + 1));
@@ -522,9 +602,13 @@ function stemScale(state) {
   }).join('') + path('M121 259l8 6l-8 6M231 259l8 6l-8 6', 'none', COLOR.line, 2);
 }
 
-export function stemTest(input = {}) {
-  const dry = share(input.dry, 0);
-  const push = share(input.push, 1);
+// How dry each answer looks, for a caller that names the answer itself.
+const STEM_DRY = { bends: 0.3, creaks: 0.72, snaps: 1 };
+
+export function stemTest(input) {
+  const v = input || {};
+  const dry = Object.hasOwn(STEM_DRY, v.state) ? STEM_DRY[v.state] : share(v.dry, 0);
+  const push = share(v.push, 0);
   const bent = push > 0.05; // until then the stem keeps its answer to itself
   const state = bent ? stemState(dry) : 'rest';
   // Unbent, every stem is one colour; its own comes out as it gives.
@@ -588,21 +672,23 @@ export function stemTest(input = {}) {
   }
   if (bent) out += stemScale(state);
   const title = { rest: 'Bend the stem', bends: 'Bends', creaks: 'Creaks', snaps: 'Snaps!' }[state];
-  const sub = { rest: 'Feel how it gives', bends: 'Still wet inside', creaks: 'Nearly there', snaps: 'Dry through' }[state];
+  const sub = { rest: 'Feel how it gives', bends: 'Still wet inside', creaks: 'Nearly there', snaps: 'Ready to jar' }[state];
   out += words(180, 32, title, 24, COLOR.text, 'font-weight="700"') + words(180, 54, sub, 15, COLOR.dim);
   return out;
 }
 
-export function weighBranch(input = {}) {
-  const grams = clamp(input.grams, 0, 9999, 0);
-  const dry = share(input.dry, 0);
-  let out = `<g transform="translate(180 306) scale(3.5)">${scale(grams, input.exact === true)}</g>`;
+export function weighBranch(input) {
+  const v = input || {};
+  const grams = clamp(v.grams, 0, 9999, 0);
+  const dry = share(v.dry, 0);
+  let out = `<g transform="translate(180 306) scale(3.5)">${scale(grams, v.exact === true)}</g>`;
   if (grams > 0) {
     // Lying across the pan, cut end to the left, with its shadow under it.
     out += `<ellipse cx="180" cy="194" rx="${f1(lerp(116, 104, dry))}" ry="${f1(lerp(19, 14, dry))}" fill="#000" opacity="0.22"/>`;
-    out += `<g transform="translate(74 ${f1(lerp(170, 184, dry))}) rotate(-90) scale(0.72)">${branch({ dry, mold: 0, seed: real(input.seed, 5), lite: false })}</g>`;
+    out += `<g transform="translate(74 ${f1(lerp(170, 184, dry))}) rotate(-90) scale(0.72)">${branch({ dry, mold: 0, seed: real(v.seed, 5), lite: false })}</g>`;
   }
-  out += words(260, 274, 'g', 18, '#1a2417', 'font-weight="700"');
+  // The unit is printed on the body, clear of the screen.
+  out += words(286, 274, 'g', 18, COLOR.text, 'font-weight="700"');
   out += words(180, 24, grams <= 0 ? 'Empty pan' : dry < 0.2 ? 'Wet weight' : dry < 0.85 ? 'Still losing water' : 'Dry weight', 17, COLOR.text, 'font-weight="700"');
   return out;
 }
@@ -625,9 +711,9 @@ export const gallery = [
   close('Neighbors', 'Touching and moldy', BRANCH_VIEW, () => neighborsCloseUp({ touching: true, mold: 0.8, dry: 0.4 })),
   { group: 'Paper tag', title: 'Name and day', world: true, view: [110, 74], svg: () => `<g transform="translate(55 66)">${clipTag({ name: 'Porch', note: 'day 4' })}</g>` },
   { group: 'Paper tag', title: 'Name only', world: true, view: [110, 74], svg: () => `<g transform="translate(55 66)">${clipTag({ name: 'Porch' })}</g>` },
-  close('Stem test', 'Wet: bends', STEM_VIEW, () => stemTest({ dry: 0.3 })),
-  close('Stem test', 'Nearly: creaks', STEM_VIEW, () => stemTest({ dry: 0.72 })),
-  close('Stem test', 'Dry: snaps', STEM_VIEW, () => stemTest({ dry: 1 })),
+  close('Stem test', 'Wet: bends', STEM_VIEW, () => stemTest({ dry: 0.3, push: 1 })),
+  close('Stem test', 'Nearly: creaks', STEM_VIEW, () => stemTest({ dry: 0.72, push: 1 })),
+  close('Stem test', 'Dry: snaps', STEM_VIEW, () => stemTest({ dry: 1, push: 1 })),
   close('Weighing a branch', 'Empty', WEIGH_VIEW, () => weighBranch({})),
   close('Weighing a branch', 'Wet', WEIGH_VIEW, () => weighBranch({ grams: 38.4, dry: 0 })),
   close('Weighing a branch', 'Dry: about a quarter', WEIGH_VIEW, () => weighBranch({ grams: 9.6, dry: 1, exact: true })),

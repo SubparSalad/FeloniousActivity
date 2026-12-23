@@ -37,14 +37,14 @@ const FOOD_TOP = '#f0c48a';
 export function foodBottle(left = 1, capOn = true) {
   const amount = level(left);
   // A little in the bottle still shows.
-  const h = amount > 0 ? Math.max(3, 30 * amount) : 0;
+  const h = amount > 0 ? Math.max(3, 27 * amount) : 0;
   const glass = 'M-13 0V-32Q-13 -38 -5 -40V-45H5V-40Q13 -38 13 -32V0Z';
   return `<path d="${glass}" fill="#c9d2dc" fill-opacity="0.35"/>`
     + (h ? `<rect x="-11.5" y="${f1(-1.5 - h)}" width="23" height="${f1(h)}" fill="${FOOD}"/><path d="M-11.5 ${f1(-1.5 - h)}H11.5" stroke="${FOOD_TOP}" stroke-width="1.5"/>` : '')
     + `<path d="${glass}" fill="none" stroke="#dfe6ee"/>`
-    // A low, narrow label, so half full shows as half.
-    + '<rect x="-9" y="-15" width="18" height="11" fill="#eee7d8"/>'
-    + '<path d="M0 -14C-2 -11 -4 -9 -3.5 -7.5C-3 -4.5 3 -4.5 3.5 -7.5C4 -9 2 -11 0 -14Z" fill="#26221c"/>'
+    // The label sits up on the shoulder, so the body is clear to see into.
+    + '<path d="M-11 -29.5V-33Q-10.5 -38 -5 -39.5H5Q10.5 -38 11 -33V-29.5Z" fill="#eee7d8"/>'
+    + '<path d="M0 -38.8L1.6 -34L6 -36L3 -32.2L0 -32L-3 -32.2L-6 -36L-1.6 -34ZM-0.6 -32.5h1.2v2.3h-1.2Z" fill="#2f5a29"/>'
     + (capped(capOn)
       ? '<rect x="-7" y="-52" width="14" height="8" rx="1.5" fill="#9aa3b0" stroke="#dfe6ee"/><path d="M-3.5 -51v6M0 -51v6M3.5 -51v6" stroke="#5d6470"/>'
       // The cap set down beside it, mouth up.
@@ -162,10 +162,11 @@ function measureCap(amount, tilt = 0) {
     + '<ellipse cy="-18" rx="29" ry="6" fill="none" stroke="#eef1f5" stroke-width="2.5"/>';
 }
 
-export function foodCloseUp(input = {}) {
-  const left = level(input.left);
-  const pouring = Number.isFinite(input.pour);
-  const open = pouring || !capped(input.cap);
+export function foodCloseUp(input) {
+  const v = input || {};
+  const left = level(v.left);
+  const pouring = Number.isFinite(v.pour);
+  const open = pouring || !capped(v.cap);
   let out = '';
   if (!pouring) {
     const name = left <= 0 ? 'EMPTY' : left >= 0.85 ? 'FULL' : left >= 0.65 ? 'MOSTLY FULL' : left >= 0.35 ? 'HALF FULL' : 'LOW';
@@ -174,7 +175,7 @@ export function foodCloseUp(input = {}) {
     out += words(180, 322, name, 17, COLOR.text, 'font-weight="700"');
     return out;
   }
-  const poured = share(input.pour, 0.5);
+  const poured = share(v.pour, 0.5);
   out += `<g transform="translate(62 290) scale(0.72)">${bigBottle(left, false)}</g>`;
   out += `<g transform="translate(254 290) scale(3.2)">${can(0)}</g>`;
   // The mouth of the can, and the food spreading in it.
@@ -265,18 +266,21 @@ const bandMark = (kind, x) => (kind === 'auto'
 // A packet torn open along the top: what an empty one looks like.
 const TORN = 'M34 36L50 18L68 30L88 12L106 32L128 20L148 34L170 14L190 30L212 10L234 32L256 18L278 30L298 12L312 30L326 20V412Q326 422 316 422H44Q34 422 34 412Z';
 
-export function seedPacketCloseUp(input = {}) {
-  const kind = input.kind === 'light' ? 'light' : 'auto';
+export function seedPacketCloseUp(input) {
+  const v = input || {};
+  const kind = v.kind === 'light' ? 'light' : 'auto';
   const look = KINDS[kind];
   // Only real text goes on the packet. Anything else leaves no line, and the
   // name falls back to the usual one.
-  const written = (v) => (typeof v === 'string' && v.trim() !== '') || Number.isFinite(v);
-  const name = String(written(input.name) ? input.name : look.name).slice(0, 44);
-  const lines = (Array.isArray(input.lines) ? input.lines : look.lines)
+  const written = (text) => (typeof text === 'string' && text.trim() !== '') || Number.isFinite(text);
+  // Cut by whole characters, so an emoji is never split in two.
+  const cut = (text, most) => [...String(text)].slice(0, most).join('');
+  const name = cut(written(v.name) ? v.name : look.name, 44);
+  const lines = (Array.isArray(v.lines) ? v.lines : look.lines)
     .filter(written)
     .slice(0, 3)
-    .map((l) => String(l).slice(0, 34));
-  const left = Math.round(clamp(input.left, 0, 99, 5));
+    .map((l) => cut(l, 34));
+  const left = Math.round(clamp(v.left, 0, 99, 5));
 
   // A long name goes on two lines.
   let title = [name];
@@ -357,14 +361,15 @@ function lamp(x, y, lit) {
 
 const clockText = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
-export function timerDial(input = {}) {
-  const onHours = Math.round(clamp(input.onHours, 0, 24, 18));
-  const start = ((Math.round(real(input.start, 6)) % 24) + 24) % 24;
+export function timerDial(input) {
+  const v = input || {};
+  const onHours = Math.round(clamp(v.onHours, 0, 24, 18));
+  const start = ((Math.round(real(v.start, 6)) % 24) + 24) % 24;
   // Whole minutes, so the clock, the hand and the socket agree. The nudge keeps
   // 1/60 of an hour from reading as the minute before.
-  const minutes = Math.floor((((real(input.hour, 12) % 24) + 24) % 24) * 60 + 0.001) % 1440;
+  const minutes = Math.floor((((real(v.hour, 12) % 24) + 24) % 24) * 60 + 0.001) % 1440;
   const hour = minutes / 60;
-  const override = input.override === true;
+  const override = v.override === true;
   const isOn = (h) => ((h - start + 24) % 24) < onHours;
   const live = override || isOn(Math.floor(hour));
   const cx = 180;
@@ -383,8 +388,8 @@ export function timerDial(input = {}) {
   let pins = `<path d="${places}" fill="none" stroke="#3b414b"/>`;
   if (off) pins += `<path d="${off}" fill="#2a2f37" stroke="#8a929e" stroke-width="1.8"/>`;
   if (on) pins += `<path d="${on}" fill="#e9e4d6" stroke="#fff"/>`;
-  // With the override on, the dial has no say, and fades.
-  out += override ? `<g opacity="0.3">${pins}</g>` : pins;
+  // With the override on, every pin stands: the socket is on round the clock.
+  out += override ? `<path d="${places}" fill="#e9e4d6" stroke="#fff"/>` : pins;
   // The pin for the hour that is now, ringed.
   const now = Math.floor(hour);
   if (!override) out += `<path d="${isOn(now) ? slice(cx, cy, 104, 143, now + 0.07, now + 0.93) : slice(cx, cy, 105, 118, now + 0.13, now + 0.87)}" fill="none" stroke="${COLOR.focus}" stroke-width="3"/>`;
@@ -397,13 +402,20 @@ export function timerDial(input = {}) {
   const end = (start + onHours) % 24;
   const turns = onHours > 0 && onHours < 24;
   // A line across the pins where the socket switches, and its mark at the rim.
+  // With the override on, the saved hours are only a thin arc between the marks.
   let marks = '';
-  if (turns && !override) {
+  if (override && onHours > 0) {
+    const at = (h) => along(cx, cy, 90 - h * 15, 153).map(f1).join(' ');
+    out += turns
+      ? `<path d="M${at(start)}A153 153 0 ${onHours > 12 ? 1 : 0} 1 ${at(end)}" fill="none" stroke="${SUN}" stroke-width="2.5"/>`
+      : `<circle cx="${cx}" cy="${cy}" r="153" fill="none" stroke="${SUN}" stroke-width="2.5"/>`;
+  }
+  if (turns) {
     for (const [h, colour, mark] of [[start, SUN, sun], [end, MOON, moon]]) {
       const [a, b] = along(cx, cy, 90 - h * 15, 104);
       const [c, d] = along(cx, cy, 90 - h * 15, 145);
       const [x, y] = along(cx, cy, 90 - h * 15, 153);
-      out += `<path d="M${f1(a)} ${f1(b)}L${f1(c)} ${f1(d)}" stroke="${colour}" stroke-width="3" stroke-linecap="round"/>`;
+      if (!override) out += `<path d="M${f1(a)} ${f1(b)}L${f1(c)} ${f1(d)}" stroke="${colour}" stroke-width="3" stroke-linecap="round"/>`;
       marks += `<circle cx="${f1(x)}" cy="${f1(y)}" r="9" fill="${COLOR.panel}"/>${mark(x, y)}`;
     }
   }

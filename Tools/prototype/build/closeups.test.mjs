@@ -36,7 +36,7 @@ function sound(svg, what) {
 // What a page with a bug might send. Text must come out as text, never as tags.
 const NASTY = '<script>"&';
 const JUNK = [NaN, -5, 1e9, 'nonsense', undefined, true];
-const junk = (value) => Object.fromEntries(['trim', 'health', 'ripeness', 'trouble', 'nicks', 'seeds', 'seed', 'dry', 'mold', 'fill', 'fog', 'lid',
+const junk = (value) => Object.fromEntries(['trim', 'health', 'ripeness', 'trouble', 'nicks', 'budSeeds', 'seeds', 'seed', 'state', 'dry', 'mold', 'fill', 'fog', 'lid',
   'width', 'grams', 'push', 'press', 'feel', 'clear', 'cloudy', 'amber', 'hairs', 'hunger', 'burn', 'droop', 'left', 'cap', 'pour', 'kind',
   'onHours', 'start', 'hour', 'override', 'sex', 'open', 'picked', 'touching', 'exact'].map((key) => [key, value]));
 const named = { name: NASTY, note: NASTY, label: NASTY, lines: [NASTY, NASTY] };
@@ -81,14 +81,14 @@ const tests = {
     const { bud, line, jars, loupe, leaves, things, males } = modules;
     // [name, function, what it starts from, { value: another setting of it }]
     const table = [
-      ['budCloseUp', bud.budCloseUp, {}, { trim: 0.5, health: 0.3, ripeness: 'early', trouble: 'burn', nicks: 3, seeds: 4, seed: 9999 }],
+      ['budCloseUp', bud.budCloseUp, {}, { trim: 0.5, health: 0.3, ripeness: 'early', trouble: 'burn', nicks: 3, budSeeds: 4, seed: 9999 }],
       ['dryLine', line.dryLine, { clips: 3 }, { width: 200, clips: [{ dry: 1 }, null, null] }],
       ['closetRail', line.closetRail, { clips: 2 }, { width: 100, clips: 3 }],
       ['branchCloseUp', line.branchCloseUp, {}, { dry: 1, mold: 1, seed: 9999, name: 'Porch' }],
       ['branchCloseUp note', line.branchCloseUp, { name: 'Porch' }, { note: 'day 2' }],
       ['neighborsCloseUp', line.neighborsCloseUp, { touching: false }, { dry: 1, mold: 1, touching: true, seed: 9999 }],
       ['clipTag', line.clipTag, { name: 'A' }, { name: 'B', note: 'day 2' }],
-      ['stemTest', line.stemTest, { dry: 0 }, { dry: 1, push: 0.2 }],
+      ['stemTest', line.stemTest, { dry: 0, push: 1 }, { dry: 1, push: 0.2 }],
       ['weighBranch', line.weighBranch, { grams: 10 }, { grams: 20, dry: 1, exact: true, seed: 9999 }],
       ['jarCloseUp', jars.jarCloseUp, { fill: 0.6 }, { fill: 0.2, lid: false, fog: 0.8, mold: 0.8, label: 'Ash', seed: 9999 }],
       ['shelfJar', jars.shelfJar, { fill: 0.6 }, { fill: 0.2, lid: false, fog: 0.8, mold: 0.8, label: 'Ash', seed: 9999 }],
@@ -155,6 +155,47 @@ const tests = {
     const { seedPacketCloseUp, foodBottle } = modules.things;
     sound(seedPacketCloseUp({ lines: [null, undefined, 'One line'] }), 'packet with missing lines');
     check(foodBottle(1, 'off') === foodBottle(1, false), "foodBottle does not take 'off'");
+  },
+  'nothing at all draws a picture': () => {
+    for (const [name, module] of Object.entries(modules)) {
+      for (const [fn, draw] of Object.entries(module)) {
+        if (/CloseUp$|^(dryLine|closetRail|clipTag|stemTest|weighBranch|shelfJar|jarShelf|loupeView|timerDial|maleCluster)$/.test(fn)) sound(draw(null), `${name}.${fn}(null)`);
+      }
+    }
+  },
+  'the lens never un-ripens a head': () => {
+    const { headCounts } = modules.loupe;
+    let last = [20, 0, 0];
+    for (let i = 0; i <= 2000; i += 1) {
+      const t = i / 1000;
+      const now = headCounts({ clear: Math.max(0, 1 - t), cloudy: Math.min(t, 2 - t), amber: Math.max(0, t - 1) }, 20);
+      check(now[0] <= last[0] && now[2] >= last[2], `at ${t}: ${last} became ${now}`);
+      check(now[0] + now[1] + now[2] === 20, `at ${t}: ${now} is not 20 heads`);
+      last = now;
+    }
+    const huge = headCounts({ clear: 1e308, cloudy: 1e308, amber: 0 }, 20);
+    check(huge[2] === 0, `huge shares gave ${huge}`);
+  },
+  'a long name is never cut through an emoji': () => {
+    for (let n = 20; n < 50; n += 1) {
+      const text = `a${'\u{1F33F}'.repeat(n)}`;
+      const svg = modules.things.seedPacketCloseUp({ name: text, lines: [text] });
+      check(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(svg), `half an emoji with ${n}`);
+    }
+  },
+  'the stem and the squeeze wait to be asked': () => {
+    check(!/Snaps|Creaks|crk|Bends/.test(modules.line.stemTest({ dry: 1 })), 'stemTest answers with no push given');
+    check(!/crumbles|springs|Mushy/.test(modules.jars.squeezeCloseUp({ feel: 'crisp' })), 'squeezeCloseUp answers with no press given');
+    check(/Snaps/.test(modules.line.stemTest({ dry: 0, push: 1, state: 'snaps' })), 'stemTest does not take the game\'s own state');
+  },
+  'a plant not yet ready is drawn as cut early': () => {
+    const { budCloseUp } = modules.bud;
+    check(budCloseUp({ ripeness: 'no' }) === budCloseUp({ ripeness: 'early' }), "'no' is drawn as ripe");
+  },
+  'nearly equal jars still differ': () => {
+    const { shelfJar, jarCloseUp } = modules.jars;
+    check(jarCloseUp({ fill: 0.22 }) !== jarCloseUp({ fill: 0.27 }), 'close-up: 22% and 27% look the same');
+    check(shelfJar({ fill: 0.25 }) !== shelfJar({ fill: 0.31 }), 'shelf: 25% and 31% look the same');
   },
   'the layouts match what was asked for': () => {
     const { line, jars } = modules;

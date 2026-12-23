@@ -1,10 +1,11 @@
 // The close look at one fan leaf, for reading how the plant is doing.
 //
 //   leafCloseUp({ hunger, burn, droop, seed })
-//     hunger  0 to 1: yellow and narrower, the lowest fingers first, with wide
-//             green veins left behind. The lowest fingers hang a little too
-//     burn    0 to 1: too much food. A scorched edge, a pale yellow band, then
-//             crisp ragged brown tips that hook over
+//     hunger  0 to 1: short of nitrogen. The whole leaf pales to yellow, veins
+//             too, the lowest two pairs first: they are pale and hanging by 0.2
+//             while the upper fingers are still deep green
+//     burn    0 to 1: too much food. A scorched edge, a ragged yellow margin,
+//             then crisp brown tips that hook over
 //     droop   0 to 1: the stalk arches over and the whole leaf hangs from it.
 //             The soil is too dry or too wet: both do this
 //     seed    which leaf
@@ -16,16 +17,17 @@ import { COLOR, along, dots, f1, lerp, mix, real, share, stream } from './kit.js
 export const LEAF_VIEW = [360, 360];
 const STEPS = 22;
 const VEIN = '#a9cc84';
-const VEIN_LEFT = '#46782f'; // what stays green on a hungry leaf
+const VEIN_PALE = '#f7f0b4'; // the veins of a hungry leaf yellow with it
 
 // [direction, length, half width] of each finger, outermost first.
 const FINGERS = [[-18, 66, 11], [198, 66, 11], [21, 122, 18], [159, 122, 18], [55, 160, 23], [125, 160, 23], [90, 186, 26]];
 
 // One finger. Its middle line is walked step by step so it can bend: `droop`
 // and `sag` pull the far end towards the floor first, a burnt tip hooks back
-// on itself.
-function finger({ x, y, angle, length, halfWidth, droop, splay, sag, burn, pale, fill, edge }) {
-  const way = Math.cos((angle * Math.PI) / 180) < -0.01 ? -1 : 1;
+// on itself. `rest` is where the finger points on an upright leaf: it settles
+// which side the finger falls to.
+function finger({ x, y, angle, rest, length, halfWidth, droop, bend, splay, sag, burn, pale, fill, edge }) {
+  const way = Math.cos((rest * Math.PI) / 180) < -0.01 ? -1 : 1;
   // The last steps are the burnt ones: two at the first hint, half of them at worst.
   const burnt = burn > 0 ? Math.round(2 + 8 * burn) : 0;
   const from = STEPS - burnt;
@@ -33,9 +35,9 @@ function finger({ x, y, angle, length, halfWidth, droop, splay, sag, burn, pale,
   let [px, py] = [x, y];
   for (let i = 1; i <= STEPS; i += 1) {
     const t = i / STEPS;
-    let a = lerp(angle, way > 0 ? -90 + splay : 270 - splay, Math.min(0.95, droop * t * 1.6 + sag * t * t * 0.55));
+    let a = lerp(angle, way > 0 ? -90 + splay : 270 - splay, Math.min(0.95, bend * t * 1.6 + sag * t * t * 0.55));
     // Upright, a burnt tip claws upwards. Hanging, it curls in underneath.
-    if (i > from) a += way * (40 + 70 * burn) * (1 - 1.7 * droop) * ((i - from) / burnt);
+    if (i > from) a += way * (20 + 28 * burn) * Math.min(1, burn * 8) * (1 - 1.7 * droop) * ((i - from) / burnt);
     [px, py] = along(px, py, a, length / STEPS);
     spine.push([px, py, a]);
   }
@@ -63,16 +65,26 @@ function finger({ x, y, angle, length, halfWidth, droop, splay, sag, burn, pale,
     }
   }
   const vein = (d, colour, width) => `<path d="${d}" stroke="${colour}" stroke-width="${f1(width)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
-  // Hunger drains the leaf but not its veins: a green band widens around each.
-  if (pale > 0) out += vein(midrib, VEIN_LEFT, 1 + pale * halfWidth * 0.22) + vein(branches, VEIN_LEFT, 1 + pale * halfWidth * 0.12);
-  out += vein(midrib + branches, mix(VEIN, VEIN_LEFT, pale * 1.6), 1.5);
+  out += vein(midrib + branches, mix(VEIN, VEIN_PALE, pale), 1.5);
 
   if (burn > 0) {
     const band = from - 1 - Math.round(burn);
-    out += `<path d="${shape(band, from)}" fill="#f2d95c"/>`;
+    // A torn line across the finger, from one edge to the other: scorch never
+    // stops straight.
+    // (The two never cross: `jags` are in steps along the finger.)
+    const torn = (i, jags) => jags.map((jag, n) => {
+      const [ax, ay] = side(1, i);
+      const [bx, by] = side(-1, i);
+      const u = (n + 1) / 6;
+      return along(lerp(ax, bx, u), lerp(ay, by, u), spine[i][2], (jag * length) / STEPS);
+    });
+    const crisp = torn(from, [0.5, -0.7, 0.6, -0.4, 0.8]);
+    const yellow = torn(band, [-1.1, 0.2, -1.3, 0.4, -0.6]);
+    const edgeOf = (k, a, b) => steps(a, b).map((i) => side(k, i));
+    out += `<path d="${line([...edgeOf(1, band, from), ...crisp, ...edgeOf(-1, band, from).reverse(), ...[...yellow].reverse()])}Z" fill="#e8cf5a"/>`;
     // The scorch creeping down both edges.
     out += `<path d="${edgeLine(1, band - 3, from)}${edgeLine(-1, band - 3, from)}" stroke="#c4782c" stroke-width="${f1(1.6 + 2 * burn)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
-    out += `<path d="${shape(from, STEPS)}" fill="#8a481c" stroke="#e39a48" stroke-width="2.2" stroke-linejoin="round"/>`;
+    out += `<path d="${line([...edgeOf(1, from, STEPS), ...edgeOf(-1, from, STEPS).reverse(), ...[...crisp].reverse()])}Z" fill="#8a481c" stroke="#e39a48" stroke-width="2.2" stroke-linejoin="round"/>`;
     out += `<path d="${line(spine.slice(from, STEPS))}" stroke="#e3a866" stroke-width="1.2" fill="none"/>`;
     // Crumbs: dark flecks, one side and then the other.
     const flecks = steps(from + 1, STEPS - 2).map((i) => {
@@ -85,10 +97,11 @@ function finger({ x, y, angle, length, halfWidth, droop, splay, sag, burn, pale,
 }
 
 export function leafCloseUp(input = {}) {
-  const hunger = share(input.hunger, 0);
-  const burn = share(input.burn, 0);
-  const droop = share(input.droop, 0);
-  const random = stream(real(input.seed, 5));
+  const v = input || {};
+  const hunger = share(v.hunger, 0);
+  const burn = share(v.burn, 0);
+  const droop = share(v.droop, 0);
+  const random = stream(real(v.seed, 5));
 
   // Where the fingers meet. Drooping, the stalk climbs, arches over and hands
   // the leaf down from its end.
@@ -97,28 +110,42 @@ export function leafCloseUp(input = {}) {
   const stalk = mix(COLOR.stem, '#c2ba5c', hunger);
   let out = `<path d="M${f1(lerp(180, 124, droop))} 352C${f1(lerp(176, 108, droop))} ${f1(lerp(318, 140, droop))} ${f1(lerp(180, 206, droop))} ${f1(lerp(282, 34, droop))} ${f1(x)} ${f1(y)}" stroke="${stalk}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
 
-  FINGERS.forEach(([angle, length, halfWidth], i) => {
+  FINGERS.forEach(([rest, length, halfWidth], i) => {
     const pair = Math.floor(i / 2); // 0 is the lowest pair, 3 the middle finger
+    const middle = pair === 3;
     // Hunger starts at the bottom of the leaf and works up.
-    const pale = share((hunger - pair * 0.1) / 0.6);
+    const pale = share((hunger - [0, 0.03, 0.22, 0.4][pair]) / [0.22, 0.24, 0.5, 0.6][pair]);
     const green = mix(COLOR.leaf, i % 2 ? COLOR.leafDark : '#6aa94c', 0.25);
     let fill = mix(green, '#eadf6e', pale);
     if (pair < 2) fill = mix(fill, COLOR.straw, (hunger - 0.6) * (pair ? 1.2 : 2.5));
-    // Drooping, the fingers fold down under the stalk like a shut umbrella.
-    const shut = -90 + (90 - angle) * 0.72 + (i === 6 ? 6 : 0);
+    // The middle finger tips towards us, getting shorter until it is end on,
+    // then comes out underneath, pointing down. Below 0 means it has flipped.
+    const facing = droop < 0.35 ? 1 - droop / 0.35 : -Math.min(1, (droop - 0.35) / 0.3);
+    let angle;
+    if (middle) angle = facing < 0 ? -84 : rest;
+    else {
+      // Half way, the fingers hang as an open fan, 20 degrees or so apart. Fully
+      // drooped they fold down under the stalk like a shut umbrella.
+      const fan = rest > 90 ? [252, 228, 204][pair] : [-72, -48, -24][pair];
+      const shut = (rest > 90 ? 270 : -90) + (90 - rest) * 0.72;
+      angle = droop < 0.5 ? lerp(rest, fan, droop * 2) : lerp(fan, shut, (droop * 2 - 1) ** 2);
+    }
     out += finger({
       x,
       y,
-      // The long middle finger tips over first.
-      angle: lerp(angle, angle > 90 ? 360 + shut : shut, droop ** (i === 6 ? 1.2 : 2)) + (random() - 0.5) * 5,
+      rest,
+      angle: angle + (random() - 0.5) * 5,
       length: length * (0.96 + random() * 0.08) * (1 - 0.05 * pale * (4 - pair))
-        // Half way down the fingers swing towards us, so they look shorter.
-        * (1 - (i === 6 ? 0.2 : 0.08) * Math.sin(Math.PI * droop)),
-      halfWidth: halfWidth * (1 - 0.32 * pale) * (1 - 0.26 * droop),
+        * (middle ? Math.abs(facing) : 1) * (1 - (middle ? 0.15 : 0.08) * Math.sin(Math.PI * droop)),
+      // Thinner half way, where the fingers would otherwise merge into two wings.
+      halfWidth: halfWidth * (1 - 0.32 * pale) * (1 - 0.26 * droop)
+        * (middle ? Math.min(1, Math.abs(facing) * 3) : 1 - 0.34 * Math.sin(Math.PI * droop)),
       droop,
+      // Pointing up, the middle finger foreshortens instead of bending over.
+      bend: middle && facing > 0 ? 0 : droop ** 3,
       // Hanging tips still fan out a little, so the fingers can be counted.
-      splay: droop * Math.abs(90 - angle) * 0.22,
-      sag: pale * (pair ? 0.4 : 0.9),
+      splay: droop * Math.abs(90 - rest) * 0.22,
+      sag: pale * [0.9, 0.85, 0.35, 0][pair],
       burn: burn * (0.8 + random() * 0.2),
       pale,
       fill,
@@ -128,7 +155,7 @@ export function leafCloseUp(input = {}) {
   out += `<circle cx="${f1(x)}" cy="${f1(y)}" r="6" fill="${stalk}"/>`;
   // As big as the panel allows: half drooped, the fingers reach furthest.
   const grow = 1.12 + 0.08 * droop ** 3 - 0.06 * Math.sin(Math.PI * droop);
-  return `<g transform="translate(180 352) scale(${Math.round(grow * 100) / 100}) translate(-180 -352)">${out}</g>`;
+  return `<g transform="translate(180 352) scale(${Math.round(grow * 10000) / 10000}) translate(-180 -352)">${out}</g>`;
 }
 
 const shot = (title, input) => ({ group: 'Leaf close look', title, view: LEAF_VIEW, svg: () => leafCloseUp(input) });
