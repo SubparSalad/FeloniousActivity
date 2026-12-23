@@ -4,6 +4,7 @@ Found: 2026-12-23
 Fixed: 2026-12-23
 Where: game rules
 Commit: 1cfc287d615b
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/330
 Title: An arrest with nothing to charge wiped your case file
 Page: police
 
