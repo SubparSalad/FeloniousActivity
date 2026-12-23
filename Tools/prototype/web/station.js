@@ -10,6 +10,19 @@ import { capital, escapeHtml, reasonText, sizeText } from './words.js';
 
 const GRABS = [['handful', 'Handful'], ['pinch', 'Pinch'], ['crumb', 'Crumb']];
 
+// The size to weigh next: that of the first order to fill, by the time of its knock, that no
+// bag covers yet. Each bag covers one order. Empty where every order has its bag.
+function sizeWanted(view) {
+  const spare = view.bags.map((bag) => bag.size);
+  const orders = view.orders.filter((o) => o.status !== 'Texted').sort((a, b) => a.visitMinute - b.visitMinute);
+  for (const order of orders) {
+    const bag = spare.indexOf(order.package);
+    if (bag < 0) return order.package;
+    spare.splice(bag, 1);
+  }
+  return '';
+}
+
 export function createStation(game) {
   const paint = painter();
   const root = document.createElement('div');
@@ -20,6 +33,7 @@ export function createStation(game) {
       <div class="orders small" data-at="orders"></div>
     </div>
     <div class="station-table">
+      <div class="station-board">
       <svg viewBox="0 0 360 372" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <path d="M-200 -400 H560 V400 H-200 Z" fill="#6a5f52"/><path d="M-200 92 H560 M-200 252 H560" stroke="#5f5549" stroke-width="2"/>
         <g data-part="tray"></g>
@@ -29,6 +43,7 @@ export function createStation(game) {
       </svg>
       <button class="zone pan-zone" data-act="take" tabindex="-1" aria-label="Take buds back"></button>
       <button class="zone tray-zone" data-act="add" tabindex="-1" aria-label="Add buds to the pan"></button>
+      </div>
       <div class="tray-tabs" data-at="trays"></div>
     </div>
     <div class="station-foot">
@@ -59,7 +74,7 @@ export function createStation(game) {
     // Two harvests of the same product are told apart by a number, oldest first.
     const trayName = (t) => {
       const alike = trays.filter((other) => other.kind === t.kind && other.product === t.product);
-      return art.shortName(t.product || 'Your harvest', 16) + (alike.length > 1 ? ` ${alike.indexOf(t) + 1}` : '');
+      return (t.product || 'Your harvest') + (alike.length > 1 ? ` ${alike.indexOf(t) + 1}` : '');
     };
     // An emptied tray drops out of the row, unless it is the one being weighed from.
     const tabs = trays.filter((t) => t.grams > 0 || t.key === scale.tray);
@@ -146,6 +161,9 @@ export function createStation(game) {
       const chosen = trays.find((t) => t.key === ui.view.scale.tray);
       const usedUp = !chosen || (chosen.grams <= 0 && ui.view.scale.reading <= 0);
       if (usedUp && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
+      // And on the size somebody is waiting for. Buds on the pan were weighed for the size showing.
+      const size = sizeWanted(ui.view);
+      if (size && size !== ui.view.scale.size && ui.view.scale.reading <= 0) game.send(`size ${size}`);
       draw();
     },
     update(next) {
