@@ -1,5 +1,5 @@
 Name,Release,DisplayName,OfferDay,ExpiresDay,RungsDownWeak,RungsDownStrong,MaxSeverity,bCooperate,YouRead,Notes
 Today,Stage2,Take it today,0,0,1,1,3,False,"Sign here and there's no week. There's just what's on the paper.","At the bail hearing. One rung down and it's over, but the week's work never happens, so nothing else can help you. For players who want to get back to the game."
-Midweek,Stage2,The midweek call,4,5,1,1,4,False,"This is good until {Day}. After {Day} it's a different conversation.","By phone on day 4, and it ends the night before the rulings, so taking it or not is a bet on your own work. The day names follow the calendar."
+Midweek,Stage2,The midweek call,4,5,1,1,4,False,"This is good until {OfferEnds}. After {OfferEnds} it's a different conversation.","By phone on day 4, and it ends the night before the rulings, so taking it or not is a bet on your own work. The day names follow the calendar."
 CourthouseSteps,Stage2,The last offer,8,8,2,0,4,False,"I have twelve of these before lunch. Help me out here.","Weak means below beyond a reasonable doubt when court opens. A weak case gets two rungs, a strong one gets nothing: they'd rather try it."
 Cooperate,Update3,Tell them something,4,8,3,3,5,True,"Give us a name bigger than yours.","Works on any case and follows you everywhere after. Story and rival consequences come with Update 3."

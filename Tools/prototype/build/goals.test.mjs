@@ -133,6 +133,11 @@ const steps = {
     check(fill(room([0], { bags: ['Eighth', 'Quarter'], orders: [order(1, 'Eighth', 'Haggling')] }), 'Quarter'), 'the small bag goes to the small order');
     check(fill(room([8], { orders: [order(1, 'Quarter', 'Texted')] }), 'Quarter'), 'a text not answered takes nothing');
     check(!fill(room([8], { baggies: 0 }), 'Quarter'), 'buds with no baggie can\'t be sold');
+    // A quarter on offer for an eighth is as good as gone, and so is the order it is haggled for.
+    const haggle = (sizes) => ({ ...room([0], { orders: [order(1, 'Eighth', 'Haggling')] }),
+      bags: sizes.map((size, i) => ({ number: i + 1, size })), door: { caller: { status: 'Haggling', order: 1, bag: 1 } } });
+    check(!fill(haggle(['Quarter', 'Eighth']), 'Quarter'), 'the quarter on offer can\'t be promised again');
+    check(fill(haggle(['Quarter', 'Eighth']), 'Eighth'), 'the eighth left over still can');
     // And on the real core: the jar covers the first quarter, and not an eighth on top of it.
     take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
     send('closet');
@@ -141,6 +146,20 @@ const steps = {
     check(canFill(view, packages, first), 'the first order can be filled from the jar');
     send('phone'); send(`read ${first.customer}`); send(`accept ${first.id}`);
     check(!canFill(view, packages, order(99, 'Eighth')), 'the jar is spoken for');
+  },
+  'the page is told which bag is being haggled over'() {
+    take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
+    send('closet'); send('stash');
+    until(() => view.orders.length > 0, 'the first text');
+    const first = view.orders[0];
+    send('phone'); send(`read ${first.customer}`); send(`accept ${first.id}`);
+    send('size Quarter');
+    for (let i = 0; i < 200 && view.scale.reading < view.scale.targetGrams - 0.05; i += 1) send(view.scale.targetGrams - view.scale.reading > 1 ? 'add pinch' : 'add crumb');
+    send('seal');
+    until(() => view.door.knocking, 'the knock');
+    send('door open'); send(`offer ${view.bags[0].number}`);
+    check(view.door.caller && view.door.caller.status === 'Haggling', `the caller haggles (${view.door.caller && view.door.caller.status})`);
+    check(view.door.caller.bag === view.bags[0].number, `the bag on offer is named (${view.door.caller.bag})`);
   },
   'an empty seed packet is said, not left to be found'() {
     take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));

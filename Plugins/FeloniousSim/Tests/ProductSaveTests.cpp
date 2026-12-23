@@ -231,7 +231,7 @@ namespace
 		}
 		else
 		{
-			CraftSim::TakeFromPan(Bench.Pan, Rules, CraftSim::EGrab::Crumb, Bench.Random);
+			CraftSim::TakeFromPan(Bench.Pan, Bench.Jar, Rules, CraftSim::EGrab::Crumb, Bench.Random);
 		}
 		return false;
 	}
