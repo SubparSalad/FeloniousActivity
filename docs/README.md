@@ -26,6 +26,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Project status](status.md) | Where everything stands: what exists for each part of the game, the path to the fun check, the choices still open, and a reading order for somebody new. Made by `python3 Tools/status.py`. |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
+| [What the demo still lacks](demo-readiness.md) | Version one moment by moment: what is ready, what is missing and what only you can do in the editor, in the order it blocks a playable demo. |
 | [The first ten minutes](first-ten-minutes.md) | How version one teaches itself: the first frame, beat by beat, how each control is introduced, what a player who ignores everything sees, and how a second player is brought in. |
 | [Studio layout](level/studio-layout.md) | The one-room demo's level: a measured floor plan of the studio and the hallway, every gray box with the numbers to type into the editor, the window view, sight lines from the door, hiding spots for later versions, the lighting plan and the day's walking routes. Checked and drawn by `python Tools/make-studio-plan.py`, with a [step-by-step blockout guide](level/studio-blockout.md) for week 3. |
 | [Lighting the studio](level/room-lighting.md) | Every light in the one-room demo with the settings to type in, from paint colors to a sun that crosses the window, what each hour of the day should look like, and what to change when it looks wrong. |
@@ -107,6 +108,7 @@ The design docs are private for now, so these links open only for the project's 
 | [A solo cop career](proposals/solo-cop-career.md) | A design exploration: playing the law alone, with the crime game's case file from the other side of the desk. A shift walked through hour by hour, three chapters, what it would take to build, four roadmap options, and the one chosen: a one-hour test after stage 2. |
 | [A roadmap that fits your hours](proposals/roadmap-order.md) | Decided: the roadmap keeps its order. Every planned piece counted in build weeks, why stage 3 is half as full again as it can be, and the other order that was turned down. |
 | [What goes wrong with a grow](proposals/grow-problems.md) | Written and tested, waiting for demo version 4: the closet's air, mold, pests and feeding problems, what each looks like and what fixes it, and how a bad batch reaches customers. |
+| [The perfect weed simulator, in one room](proposals/perfect-weed-simulator.md) | A proposal waiting for a choice: what "perfect" means for the demo, the plant followed from seed to sale against the books and today's rules, and a finish line in three groups with a size for each. |
 | [Patch notes](patch-notes/README.md) | What's new, for players and anybody curious. |
 | [Writing down a change](changes/README.md) | How each change gets into the changelog and the patch notes: one small file for each. |
 

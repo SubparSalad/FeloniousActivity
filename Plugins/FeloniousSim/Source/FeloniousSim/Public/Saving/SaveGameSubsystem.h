@@ -96,6 +96,7 @@ private:
 	void ShowProblem(const FString& Message) const;
 	void ReportIfOpenedElsewhere();
 	bool Commit(std::vector<SaveSim::FChange> Changes);
+	void WatchForManyWrites();
 
 	TUniquePtr<SaveSim::IStorage> Storage;
 	TUniquePtr<SaveSim::FSaveStore> Store;
@@ -107,6 +108,11 @@ private:
 	// Changes held back while a save action is open (see FSaveActionScope).
 	int32 ActionDepth = 0;
 	std::vector<SaveSim::FChange> PendingChanges;
+
+	// Counts the writes of one frame, to say when they should be one save action.
+	uint64 WriteFrame = 0;
+	int32 WritesThisFrame = 0;
+	bool bSaidManyWrites = false;
 };
 
 /**
@@ -116,6 +122,9 @@ private:
  * (cash in, bag out), so a crash at the wrong moment can never keep both:
  *
  *     FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
+ *
+ * It also saves time: every write to the disk is waited for, so the game clock puts one
+ * around each in-game hour, and 200 pots cost one write instead of 200.
  *
  * While it is open, Find Section still returns what was saved before it.
  */
