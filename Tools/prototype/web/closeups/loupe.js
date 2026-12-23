@@ -7,8 +7,10 @@
 //                           0 to 1: pale and straight, then orange and curled
 //     seed                  which patch of bud
 //
-// Clear (early) is a see-through ring, cloudy (peak) a solid milky ball, amber
-// (fading) a smaller solid ball with a dark dot, so it reads without colour.
+// Clear (early) is a hollow see-through bubble, cloudy (peak) a fat solid white
+// ball, amber (fading) a shrivelled darker lump with a dark heart on a crooked
+// stalk, so it reads without colour. The more amber, the more the bud yellows
+// and the turned hairs darken.
 // Fills viewBox "0 0 360 360" (LOUPE_VIEW). Everything stays inside the lens.
 
 import { COLOR, clamp, f1, mix, real, share, stream } from './kit.js';
@@ -41,18 +43,39 @@ function ridge(y, bumps, lift, random) {
   return `${d}A${R} ${R} 0 ${y < C ? 1 : 0} 1 ${f1(from)} ${f1(y)}Z`;
 }
 
-function head(kind, x, y, r) {
+// A lumpy outline with two deep dents: a head that has started to shrivel.
+function shrivelled(x, y, r, random) {
+  const turn = random() * 2 * Math.PI;
+  const dent = 4 + Math.floor(random() * 3);
+  const points = Array.from({ length: 11 }, (_, i) => {
+    const a = turn + (i * 2 * Math.PI) / 11;
+    const reach = r * (i === 0 || i === dent ? 0.52 : 0.98 + random() * 0.26);
+    return [x + Math.cos(a) * reach, y + Math.sin(a) * reach];
+  });
+  // Rounded off: each corner pulls a curve between the middles of its two sides.
+  const mids = points.map(([px, py], i) => [(px + points[(i + 1) % 11][0]) / 2, (py + points[(i + 1) % 11][1]) / 2]);
+  const curves = points.map(([px, py], i) => `Q${f1(px)} ${f1(py)} ${f1(mids[i][0])} ${f1(mids[i][1])}`);
+  return `M${f1(mids[10][0])} ${f1(mids[10][1])}${curves.join('')}Z`;
+}
+
+function head(kind, x, y, r, random) {
   if (kind === 0) {
-    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#dcecff" fill-opacity="0.1" stroke="#e6f1ff" stroke-width="2.4"/>`
-      + `<path d="M${f1(x - r * 0.55)} ${f1(y - r * 0.1)}A${f1(r * 0.6)} ${f1(r * 0.6)} 0 0 1 ${f1(x - r * 0.1)} ${f1(y - r * 0.55)}" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>`;
+    // Clear: a thin-skinned bubble you can see through.
+    const s = r * 0.92;
+    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s)}" fill="#dcecff" fill-opacity="0.08" stroke="#e6f1ff" stroke-width="2.2"/>`
+      + `<path d="M${f1(x - s * 0.6)} ${f1(y - s * 0.1)}A${f1(s * 0.62)} ${f1(s * 0.62)} 0 0 1 ${f1(x - s * 0.1)} ${f1(y - s * 0.6)}M${f1(x + s * 0.42)} ${f1(y + s * 0.45)}h0.01" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
   }
   if (kind === 1) {
-    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#e4e6da" stroke="#fbfcf5" stroke-width="1.6"/>`
-      + `<circle cx="${f1(x - r * 0.2)}" cy="${f1(y - r * 0.2)}" r="${f1(r * 0.55)}" fill="#fbfcf6"/>`;
+    // Cloudy: full, milky and solid, with a glow round it.
+    const s = r * 1.1;
+    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s + 4)}" fill="#fbfcf5" opacity="0.22"/>`
+      + `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s)}" fill="#e9ebdf" stroke="#fff" stroke-width="1.6"/>`
+      + `<circle cx="${f1(x - r * 0.2)}" cy="${f1(y - r * 0.22)}" r="${f1(s * 0.52)}" fill="#fff"/>`;
   }
-  const s = r * 0.82;
-  return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s)}" fill="${COLOR.amber}" stroke="#f0bd5e" stroke-width="1.6"/>`
-    + `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s * 0.34)}" fill="${COLOR.crisp}"/>`;
+  // Amber: shrunken and dented, darker, with a dark heart.
+  const s = r * 0.92;
+  return `<path d="${shrivelled(x, y, s, random)}" fill="#b9761d" stroke="#f0bd5e" stroke-width="1.8" stroke-linejoin="round"/>`
+    + `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(s * 0.46)}" ry="${f1(s * 0.3)}" transform="rotate(${f1(random() * 180)} ${f1(x)} ${f1(y)})" fill="${COLOR.crisp}"/>`;
 }
 
 function pistil(x, y, way, length, turned) {
@@ -82,15 +105,20 @@ export function loupeView(input = {}) {
     const j = Math.floor(random() * (i + 1));
     [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
   }
+  // How far past its best the bud is.
+  const late = counts[2] / total;
 
   const hairCount = 14;
   const turned = [...Array(hairCount).keys()].map((i) => ((i * 9) % hairCount) < Math.round(turnedShare * hairCount));
 
   let out = `<circle cx="${C}" cy="${C}" r="${R}" fill="#121b14"/>`;
+  let heads = '';
   let next = 0;
   let h = 0;
   rows.forEach((row, level) => {
-    out += `<path d="${ridge(row.ground, 6 - level, row.lift, random)}" fill="${row.fill}" stroke="${row.edge}" stroke-width="2"/>`;
+    const fill = mix(row.fill, '#7d6a22', late * 0.65);
+    const edge = mix(row.edge, '#bda441', late * 0.65);
+    out += `<path d="${ridge(row.ground, 6 - level, row.lift, random)}" fill="${fill}" stroke="${edge}" stroke-width="2"/>`;
     let speck = '';
     for (let i = 0; i < 16; i += 1) {
       const x = 62 + random() * 236;
@@ -98,7 +126,7 @@ export function loupeView(input = {}) {
       // Only inside the lens: the bottom ridge is narrow.
       if (Math.hypot(x + 6 - C, y - C) < R - 14) speck += `M${f1(x)} ${f1(y)}q5 -6 11 -2`;
     }
-    out += `<path d="${speck}" stroke="${row.edge}" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7"/>`;
+    out += `<path d="${speck}" stroke="${edge}" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7"/>`;
 
     // Pistil hairs rise from this ridge, between the heads.
     const spots = [[[104, 1], [246, -1], [176, 1], [216, -1]], [[72, -1], [156, 1], [200, -1], [286, 1], [112, 1]], [[88, -1], [180, 1], [272, 1], [134, -1], [228, -1]]][level];
@@ -109,7 +137,8 @@ export function loupeView(input = {}) {
       h += 1;
     }
     strands.forEach((d, t) => {
-      if (d) out += `<path d="${d}" stroke="${t ? COLOR.hair : COLOR.hairEarly}" stroke-width="${f1(2.4 + level * 0.6)}" stroke-linecap="round" fill="none"/>`;
+      const colour = t ? mix(COLOR.hair, COLOR.hairLate, late * 0.9) : COLOR.hairEarly;
+      if (d) out += `<path d="${d}" stroke="${colour}" stroke-width="${f1(2.4 + level * 0.6)}" stroke-linecap="round" fill="none"/>`;
     });
 
     row.xs.forEach((baseX, i) => {
@@ -120,11 +149,23 @@ export function loupeView(input = {}) {
       const footX = x + (random() - 0.5) * 16;
       const footY = row.ground + 6;
       const midX = (x + footX) / 2 + (random() - 0.5) * 12;
-      const stalk = `M${f1(footX)} ${f1(footY)}Q${f1(midX)} ${f1((y + footY) / 2)} ${f1(x)} ${f1(y + row.r * 0.8)}`;
-      out += `<path d="${stalk}" stroke="${mix('#c9d6b4', row.fill, (2 - level) * 0.2)}" stroke-width="${f1(row.r * 0.34)}" stroke-linecap="round" fill="none"/>`;
-      out += head(kind, x, y, row.r);
+      // A fading head sags: its stalk buckles and tips it over. A whole row tips
+      // the same way, so neighbours don't pile up, and the rim stops the last one.
+      const sags = kind === 2;
+      const lean = level === 1 ? 1 : -1;
+      const hy = sags ? y + row.r * 0.8 : y;
+      const reach = Math.sqrt((R - 10 - row.r) ** 2 - (hy - C) ** 2);
+      const hx = sags ? clamp(x + lean * row.r * 1.3, C - reach, C + reach) : x;
+      const stalk = `M${f1(footX)} ${f1(footY)}Q${f1(midX)} ${f1((y + footY) / 2)} ${f1(x)} ${f1(sags ? y + row.r * 0.1 : y + row.r * 0.8)}`
+        + (sags ? `Q${f1(x)} ${f1(y - row.r * 0.6)} ${f1(x + lean * row.r * 0.5)} ${f1(y - row.r * 0.3)}L${f1(hx)} ${f1(hy)}` : '');
+      const stem = mix('#c9d6b4', fill, (2 - level) * 0.2);
+      out += `<path d="${stalk}" stroke="${sags ? mix(stem, '#b39350', 0.6) : stem}" stroke-width="${f1(row.r * (sags ? 0.27 : 0.34))}" stroke-linecap="round" fill="none"/>`;
+      // Its own stream, so a head's state never moves the others about.
+      heads += head(kind, hx, hy, row.r, stream(real(input.seed, 11) + 101 + next * 17));
     });
   });
+  // Every head sits on top, so no hair ever crosses one out.
+  out += heads;
 
   // The lens rim sits on top of everything.
   out += `<circle cx="${C}" cy="${C}" r="${R + 3}" fill="none" stroke="${COLOR.object}" stroke-width="12"/>`

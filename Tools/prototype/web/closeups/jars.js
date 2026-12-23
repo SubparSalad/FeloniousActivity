@@ -2,8 +2,9 @@
 //
 //   jarCloseUp({ fill, lid, fog, mold, label, seed })   JAR_VIEW
 //   shelfJar({ fill, lid, fog, mold, label, seed })     stands on (0, 0)
-//   jarShelf({ jars, width })     a board of jars, stands on (0, 0); null in the
-//                                 list is a gap
+//   jarShelf({ jars, width })     a board of jars, stands on (0, 0); null or a
+//                                 hole in the list is a gap. A crowded shelf
+//                                 has slimmer jars, each inside its tap box
 //   shelfLayout({ jars, width })  where each jar is, for hit-testing
 //   squeezeCloseUp({ feel, press })                     SQUEEZE_VIEW
 //
@@ -11,23 +12,41 @@
 //     fog    0 to 1, water on the glass: it was jarred too wet
 //     mold   0 to 1      label  the name, written by hand
 //     feel   'damp' (springs back), 'crisp' (crumbles) or 'moldy'
-//     press  0 is not touched, 1 is squeezed (the default)
+//     press  0 is not touched, 1 is squeezed (the default). The fingers reach
+//            the bud at 0.25, and only past that does it say what it feels like
 
-import { COLOR, along, clamp, dots, f1, lerp, mix, real, share, stream } from './kit.js';
+import { COLOR, along, clamp, dots, f1, lerp, mix, rad, real, share, stream } from './kit.js';
 import { escapeHtml } from '../words.js';
 
 export const JAR_VIEW = [360, 440];
 export const SQUEEZE_VIEW = [360, 340];
 export const FEELS = ['damp', 'crisp', 'moldy'];
 
-const HAND = "font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive";
-const words = (x, y, text, size = 15, fill = COLOR.text, extra = '') =>
-  `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-size="${size}" fill="${fill}" ${extra}>${escapeHtml(text)}</text>`;
+// Handwriting that phones already have: Bradley Hand on an iPhone, casual or
+// cursive on Android, Segoe Print on Windows.
+const HAND = "font-family: 'Bradley Hand', 'Noteworthy', 'Segoe Print', casual, 'Comic Sans MS', cursive";
+const INK = '#1d2c55';
 
-// Writing that wobbles a little, letter by letter.
-function written(x, y, text, size) {
-  const turns = [...text].map((_, i) => [-4, 3, -1, 4, -3, 1][i % 6]).join(' ');
-  return words(x, y, text, size, '#1d2c55', `rotate="${turns}" font-weight="700" font-style="italic" style="${HAND}"`);
+const words = (x, y, text, size = 15, fill = COLOR.text, extra = '') =>
+  `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-size="${f1(size)}" fill="${fill}" ${extra}>${escapeHtml(text)}</text>`;
+
+// The first n characters, without cutting one in half.
+const first = (text, n) => Array.from(text).slice(0, n).join('');
+
+// About how wide a name is, in ems: on the generous side, for any of the fonts.
+const ems = (text) => Array.from(text).reduce((sum, c) => sum + (/[MW@%]/.test(c) ? 1 : /[mw]/.test(c) ? 0.85
+  : /[A-Z0-9&]/.test(c) ? 0.68 : /[iljfrt.,:;'! ]/.test(c) ? 0.38 : c.codePointAt(0) > 0x2000 ? 1.2 : 0.56), 0);
+
+// Writing by hand: each letter sits and leans a little differently. A long name
+// is squeezed into `room`.
+function written(x, y, text, size, room) {
+  const letters = Array.from(text);
+  const lean = [-4, 2, -1, 3, -3, 1];
+  const lift = [0, -0.05, 0.03, -0.02, 0.05, -0.03];
+  const turns = letters.map((_, i) => lean[i % 6]).join(' ');
+  const steps = letters.map((_, i) => f1((lift[i % 6] - (i ? lift[(i - 1) % 6] : 0)) * size)).join(' ');
+  const fit = ems(text) * size > room * 0.95 ? ` textLength="${f1(room)}" lengthAdjust="spacingAndGlyphs"` : '';
+  return words(x, y, text, size, INK, `rotate="${turns}" dy="${steps}" font-weight="700" style="${HAND}"${fit}`);
 }
 
 // A teardrop from its base, pointing at `angle`.
@@ -40,8 +59,9 @@ function drop(x, y, angle, length, halfWidth) {
 }
 
 // A small bud about r from its middle to its edge: swollen bracts crowding
-// towards one end, curled hairs, frost.
-function nug(x, y, r, random, { lite = false, dull = 0 } = {}) {
+// towards one end, curled hairs, frost. Gives path data, so that a row of tiny
+// ones can share its elements.
+function nug(x, y, r, random, lite = false, dull = 0) {
   const tone = mix(mix('#8db45c', '#a9c96f', random()), '#77683a', dull);
   const edge = mix('#3f5c2a', '#3a2c14', dull);
   const axis = 90 + (random() - 0.5) * 150;
@@ -50,10 +70,12 @@ function nug(x, y, r, random, { lite = false, dull = 0 } = {}) {
   let shine = '';
   let hairs = '';
   const frost = [];
-  const bract = (bx, by, a, length, half) => {
-    const [sx, sy] = along(...along(bx, by, a, length * 0.35), a + 90, half * 0.4);
-    const [tx, ty] = along(...along(bx, by, a, length * 0.7), a + 90, half * 0.25);
-    shine += `M${f1(sx)} ${f1(sy)}L${f1(tx)} ${f1(ty)}`;
+  const bract = (bx, by, a, length, half, lit = true) => {
+    if (lit) {
+      const [sx, sy] = along(...along(bx, by, a, length * 0.35), a + 90, half * 0.4);
+      const [tx, ty] = along(...along(bx, by, a, length * 0.7), a + 90, half * 0.25);
+      shine += `M${f1(sx)} ${f1(sy)}L${f1(tx)} ${f1(ty)}`;
+    }
     frost.push(along(bx, by, a + 14, length * 0.6), along(bx, by, a - 12, length * 0.4));
     return drop(bx, by, a, length, half);
   };
@@ -65,7 +87,7 @@ function nug(x, y, r, random, { lite = false, dull = 0 } = {}) {
     const fat = 1 - t * 0.35;
     for (const side of [-1, 1]) {
       const a = axis + side * (lite ? 50 : lerp(72, 36, t)) + (random() - 0.5) * 18;
-      outer += bract(px, py, a, r * (0.84 + random() * 0.16) * fat, r * 0.44 * fat);
+      outer += bract(px, py, a, r * (0.84 + random() * 0.16) * fat, r * 0.44 * fat, !lite);
     }
     inner += bract(px, py, axis + (random() - 0.5) * 28, r * 0.72 * fat, r * 0.38 * fat);
   }
@@ -77,30 +99,52 @@ function nug(x, y, r, random, { lite = false, dull = 0 } = {}) {
     const [ex, ey] = along(px, py, a - 5, r * 0.46);
     hairs += `M${f1(px)} ${f1(py)}Q${f1(qx)} ${f1(qy)} ${f1(ex)} ${f1(ey)}`;
   }
+  return { tone, edge, dull, outer, inner, shine, hairs, frost };
+}
+
+function paint({ tone, edge, dull, outer, inner, shine, hairs, frost }, lite = false) {
   const width = lite ? 0.8 : 1.3;
   let out = `<path d="${outer}" fill="${mix(tone, edge, 0.3)}" stroke="${edge}" stroke-width="${width}" stroke-linejoin="round"/>`
     + `<path d="${inner}" fill="${tone}" stroke="${edge}" stroke-width="${width}" stroke-linejoin="round"/>`
     + `<path d="${shine}" stroke="${mix(COLOR.budLight, tone, dull * 0.7)}" stroke-width="${lite ? 1.1 : 2}" fill="none" stroke-linecap="round"/>`
-    + `<path d="${hairs}" stroke="${mix(COLOR.hair, COLOR.hairLate, dull)}" stroke-width="${lite ? 1.2 : 2}" fill="none" stroke-linecap="round"/>`;
+    + `<path d="${hairs}" stroke="${mix(COLOR.hair, COLOR.hairLate, dull)}" stroke-width="${lite ? 1.1 : 2}" fill="none" stroke-linecap="round"/>`;
   if (!lite) out += `<path d="${dots(frost)}" stroke="${COLOR.resin}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
   return out;
 }
 
-// Gray fuzz over a brown patch.
+// A round ball as path data, so that many can be one element.
+const ball = (x, y, r) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(r * 2)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-r * 2)} 0Z`;
+
+// Mold: brown rot with a lumpy, cobwebbed gray fur on it.
 function fuzz(x, y, r, random, lite = false) {
-  let out = `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * 0.85)}" fill="#6e5b3e" opacity="0.85"/>`;
+  // Balls scattered from the middle out, so no two patches have the same edge.
+  const blob = (count, spread, least, most) => {
+    let d = '';
+    for (let i = 0; i < count; i += 1) {
+      const [px, py] = along(x, y, i * 137.5 + random() * 40, r * spread * Math.sqrt((i + 0.5) / count));
+      d += ball(px, py, r * lerp(least, most, random()));
+    }
+    return d;
+  };
+  const rot = blob(lite ? 5 : 8, 0.95, 0.3, 0.5);
+  const fur = blob(lite ? 8 : 15, 0.7, 0.2, 0.38);
+  const tufts = blob(lite ? 3 : 7, 0.6, 0.1, 0.22);
   let strands = '';
-  const puffs = [];
-  for (let i = 0; i < (lite ? 12 : 48); i += 1) {
-    const a = random() * 360;
-    const [px, py] = along(x, y, a, Math.sqrt(random()) * r);
-    const [qx, qy] = along(px, py, a + (random() - 0.5) * 80, r * (0.25 + random() * 0.35));
-    strands += `M${f1(px)} ${f1(py)}L${f1(qx)} ${f1(qy)}`;
-    if (i % 2) puffs.push([px, py]);
+  const spores = [];
+  for (let i = 0; i < (lite ? 8 : 34); i += 1) {
+    const a = i * 137.5 + random() * 40;
+    const [px, py] = along(x, y, a, r * (0.35 + random() * 0.55));
+    const turn = a + (random() - 0.5) * 190;
+    const [qx, qy] = along(px, py, turn + 45, r * 0.3);
+    const [ex, ey] = along(px, py, turn, r * (0.3 + random() * 0.35));
+    strands += `M${f1(px)} ${f1(py)}Q${f1(qx)} ${f1(qy)} ${f1(ex)} ${f1(ey)}`;
+    if (i % 2) spores.push(along(x, y, a + 50, r * random() * 0.65));
   }
-  out += `<path d="${strands}" stroke="#f0f2ec" stroke-width="${lite ? 0.9 : 1.4}" stroke-linecap="round" fill="none"/>`
-    + `<path d="${dots(puffs)}" stroke="#c9cdc6" stroke-width="${f1(Math.max(1.6, r * 0.18))}" stroke-linecap="round" fill="none"/>`;
-  return out;
+  return `<path d="${rot}" fill="#4f3e29" opacity="0.9"/>`
+    + `<path d="${fur}" fill="#aeb4ab"/>`
+    + `<path d="${tufts}" fill="#dde0d9"/>`
+    + `<path d="${strands}" stroke="#f0f2ec" stroke-width="${lite ? 0.6 : 1.3}" stroke-linecap="round" fill="none"/>`
+    + `<path d="${dots(spores)}" stroke="#484c45" stroke-width="${lite ? 1.4 : 3}" stroke-linecap="round" fill="none"/>`;
 }
 
 function values(input) {
@@ -114,123 +158,216 @@ function values(input) {
   };
 }
 
-// Water on the inside of the glass: a haze, then drops with a glint and runs.
-function mist(x0, x1, y0, y1, amount, random, size) {
-  if (amount <= 0) return '';
-  let out = `<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(x1 - x0)}" height="${f1(y1 - y0)}" rx="${f1(14 * size)}" fill="#e8f1f6" opacity="${f1(amount * 0.42)}"/>`;
+// Water on the inside of the glass. A little: a few clear drops, the buds still
+// easy to see. A lot: a white veil that hides them, with drops all over and the
+// trails they ran down. `clear` is the label's box, where nothing would show.
+function mist(glass, [x0, x1, y0, y1], amount, random, size, clear) {
+  if (amount <= 0.05) return '';
+  const veil = 0.04 + 0.7 * amount ** 2.4;
+  let out = `<path d="${glass}Z" fill="#e4edf2" fill-opacity="${Math.round(veil * 100) / 100}"/>`;
+  const place = () => {
+    let x = 0;
+    let y = 0;
+    for (let tries = 0; tries < 6; tries += 1) {
+      x = lerp(x0 + 7 * size, x1 - 7 * size, random());
+      y = lerp(y0 + 9 * size, y1 - 9 * size, random() ** 1.25);
+      if (!clear || x < clear[0] || x > clear[1] || y < clear[2] || y > clear[3]) break;
+    }
+    return [x, y];
+  };
   let drops = '';
   let glints = '';
-  let runs = '';
-  const n = Math.round(amount * (size < 0.5 ? 16 : 70));
-  for (let i = 0; i < n; i += 1) {
-    const x = lerp(x0 + 6 * size, x1 - 6 * size, random());
-    // More of it high up, away from the buds.
-    const y = lerp(y0 + 6 * size, y1 - 14 * size, random() ** 1.6);
-    const r = Math.max(1.1, (2 + random() * 4.5) * size);
+  const bead = (x, y, r) => {
     drops += `M${f1(x)} ${f1(y - r * 1.5)}Q${f1(x + r * 1.3)} ${f1(y + r * 0.1)} ${f1(x)} ${f1(y + r)}Q${f1(x - r * 1.3)} ${f1(y + r * 0.1)} ${f1(x)} ${f1(y - r * 1.5)}Z`;
     glints += `M${f1(x - r * 0.3)} ${f1(y)}h0.01`;
-    if (i % 9 === 0) runs += `M${f1(x)} ${f1(y - r)}v${f1(-(14 + random() * 26) * size)}`;
+  };
+  const small = size < 0.5;
+  const many = Math.round(small ? 3 + amount * 13 : 6 + amount * 46);
+  for (let i = 0; i < many; i += 1) {
+    const [x, y] = place();
+    bead(x, y, Math.max(1.3, (3 + random() * 4) * size));
   }
-  out += `<path d="${runs}" stroke="#eef7fc" stroke-width="${f1(2.4 * size)}" stroke-linecap="round" opacity="0.6" fill="none"/>`
-    + `<path d="${drops}" fill="#d5eaf6" fill-opacity="0.75" stroke="#ffffff" stroke-width="${size < 0.5 ? 0.5 : 1}"/>`
-    + `<path d="${glints}" stroke="#ffffff" stroke-width="${f1(Math.max(1, 2.6 * size))}" stroke-linecap="round" fill="none"/>`;
+  // Only a really wet jar has water running down it.
+  const runs = amount > 0.45 ? Math.round((amount - 0.4) * (small ? 6 : 11)) : 0;
+  let trails = '';
+  let wet = '';
+  let heads = '';
+  for (let i = 0; i < runs; i += 1) {
+    const x = lerp(x0 + 9 * size, x1 - 9 * size, (i + 0.2 + random() * 0.6) / runs);
+    const from = lerp(y0, y1, 0.05 + random() * 0.3);
+    const long = (y1 - y0) * (0.3 + random() * 0.3);
+    const course = (dx) => `M${f1(x + dx)} ${f1(from)}c${f1(-6 * size)} ${f1(long * 0.3)} ${f1(6 * size)} ${f1(long * 0.65)} 0 ${f1(long)}`;
+    trails += course(0);
+    wet += course(4 * size);
+    const r = Math.max(2, 7.5 * size + (small ? 0 : 1));
+    const y = from + long + r * 0.4;
+    heads += `M${f1(x)} ${f1(y - r * 1.7)}Q${f1(x + r * 1.3)} ${f1(y)} ${f1(x + r * 0.8)} ${f1(y + r * 0.7)}Q${f1(x)} ${f1(y + r * 1.4)} ${f1(x - r * 0.8)} ${f1(y + r * 0.7)}Q${f1(x - r * 1.3)} ${f1(y)} ${f1(x)} ${f1(y - r * 1.7)}Z`;
+    glints += `M${f1(x - r * 0.35)} ${f1(y + r * 0.2)}h0.01`;
+  }
+  if (runs) {
+    out += `<path d="${trails}" stroke="#2a3740" stroke-opacity="0.36" stroke-width="${f1(9 * size)}" stroke-linecap="round" fill="none"/>`
+      + `<path d="${wet}" stroke="#ffffff" stroke-width="${f1(Math.max(0.8, 2 * size))}" stroke-linecap="round" fill="none"/>`;
+  }
+  out += `<path d="${drops}" fill="#cfe6f4" fill-opacity="0.8" stroke="#ffffff" stroke-width="${small ? 0.6 : 1.2}"/>`;
+  if (runs) out += `<path d="${heads}" fill="#e6f4fc" stroke="#4d6576" stroke-width="${small ? 0.6 : 1.4}"/>`;
+  out += `<path d="${glints}" stroke="#ffffff" stroke-width="${f1(Math.max(1, 2.8 * size))}" stroke-linecap="round" fill="none"/>`;
   return out;
 }
 
-// The buds in a jar whose inside runs from x0 to x1, with its floor at y1.
-function heap(x0, x1, y0, y1, v, r, lite) {
+// The buds in a jar. Its floor is at `floor`, a full jar's buds reach up to
+// `full`, and inside(y) is how far the glass goes each side of cx at a height.
+// The heap's top stands at `fill` of the way, so two levels never look alike.
+function heap(cx, floor, full, inside, v, big, lite) {
+  if (v.fill <= 0) return '';
   const random = stream(v.seed);
-  if (v.fill <= 0) return { svg: '', top: y1 };
-  const cols = Math.max(2, Math.round((x1 - x0) / (r * 1.55)));
-  const height = (y1 - y0) * v.fill;
-  const rows = Math.max(1, Math.round((height - r * 0.4) / (r * 1.35)));
-  const step = rows > 1 ? (height - r * 1.9) / (rows - 1) : 0;
-  let out = '';
+  const height = (floor - full) * v.fill;
+  // A low heap is made of small buds, so that it stays low.
+  const r = clamp(height / 1.7, big * 0.55, big);
+  const wide = inside(floor - big) * 2;
+  const cols = Math.max(2, Math.round(wide / (r * 1.6)));
+  const rows = height > r * 2 ? Math.ceil((height - r * 2) / (r * 1.35) - 0.2) + 1 : 1;
+  const step = rows > 1 ? (height - r * 2) / (rows - 1) : 0;
+  const gap = (wide - r * 2) / (cols - 1);
+  // Under a tenth full, the buds don't even cover the floor.
+  const few = Math.max(1, Math.ceil(cols * Math.min(1, v.fill / 0.1)));
   const spots = [];
+  let buds = '';
   for (let row = 0; row < rows; row += 1) {
-    const odd = row % 2;
-    const n = cols - odd;
-    const w = (x1 - x0 - r * 2) / (cols - 1);
+    const n = row ? cols - (row % 2) : few;
+    const shift = row ? (row % 2) / 2 : (cols - few) / 2;
+    const layer = [];
     for (let c = 0; c < n; c += 1) {
-      const x = x0 + r + w * (c + odd / 2) + (random() - 0.5) * r * 0.3;
-      const y = y1 - r * 0.95 - step * row + (random() - 0.5) * r * 0.25;
-      out += nug(x, y, r * (0.86 + random() * 0.14), random, { lite, dull: v.mold * 0.25 });
+      const y = floor - r * 0.95 - step * row + (random() - 0.5) * r * 0.2;
+      const reach = Math.max(0, inside(y - r * 0.5) - r);
+      const x = cx + clamp(r - wide / 2 + gap * (c + shift) + (random() - 0.5) * r * 0.3, -reach, reach);
+      layer.push(nug(x, y, r * (0.86 + random() * 0.14), random, lite, v.mold * 0.25));
       spots.push([x, y]);
     }
-  }
-  if (v.mold > 0) {
-    const n = Math.max(1, Math.round(v.mold * spots.length * 0.4));
-    for (let i = 0; i < n; i += 1) {
-      // Starting near the front and middle, where it is seen.
-      const [x, y] = spots[(Math.floor(spots.length / 2) + i * 5) % spots.length];
-      out += fuzz(x, y, r * lerp(0.55, 0.95, v.mold), random, lite);
+    if (!lite) buds += layer.map((bud) => paint(bud)).join('');
+    else {
+      const joined = { ...layer[0] };
+      for (const part of ['outer', 'inner', 'shine', 'hairs']) joined[part] = layer.map((bud) => bud[part]).join('');
+      buds += paint(joined, true);
     }
   }
-  return { svg: out, top: y1 - height };
+  // Shade behind the buds, so the heap reads as one mass up to its level.
+  const shade = spots.map(([x, y]) => ball(x, y, r * 0.74)).join('');
+  let out = `<path d="${shade}" fill="${mix('#2f4720', '#3a2c14', v.mold * 0.5)}"/>${buds}`;
+  if (v.mold > 0) {
+    // It starts in one place, low in the middle, and spreads from there.
+    const near = spots.map(([x, y]) => ({ x, y, far: Math.hypot(x - cx, y - floor + height * 0.45) * (0.6 + random()) }))
+      .sort((a, b) => a.far - b.far)
+      .slice(0, Math.max(1, Math.round(v.mold * spots.length * 0.45)));
+    const size = big * (lite ? lerp(0.8, 1.1, v.mold) : lerp(0.65, 0.95, v.mold));
+    // It grows inside the glass, so the patches keep off the walls.
+    const within = (x, y, room) => cx + clamp(x - cx, -Math.max(0, inside(y) - room), Math.max(0, inside(y) - room));
+    const above = (y) => Math.min(y, floor - size * 1.05);
+    for (const { x, y } of near) out += fuzz(within(x, y, size), above(y), size, random, lite);
+    // The first clue is one small dried leaf, then the gray fuzz.
+    const y = above(near[0].y);
+    const s = size * 1.25;
+    const x = within(near[0].x, y, s * 1.2);
+    out += `<path d="M${f1(x)} ${f1(y - size * 0.3)}q${f1(-s * 0.2)} ${f1(-s * 0.9)} ${f1(-s * 1.1)} ${f1(-s * 0.9)}q${f1(s * 0.05)} ${f1(s * 0.4)} ${f1(s * 0.35)} ${f1(s * 0.45)}l${f1(-s * 0.15)} ${f1(s * 0.2)}q${f1(s * 0.3)} ${f1(s * 0.35)} ${f1(s * 0.9)} ${f1(s * 0.25)}Z" fill="#8a6630" stroke="${COLOR.crisp}" stroke-width="${lite ? 0.8 : 1.6}" stroke-linejoin="round"/>`;
+  }
+  return out;
 }
+
+const CLOSE_GLASS = 'M112 82V100C112 116 66 120 66 152V382Q66 404 90 404H270Q294 404 294 382V152C294 120 248 116 248 100V82';
+// How far the inside goes each side of the middle: less up in the shoulders.
+const closeInside = (y) => 106 - 0.0163 * Math.max(0, 152 - Math.max(100, y)) ** 2;
 
 export function jarCloseUp(input = {}) {
   const v = values(input);
   const random = stream(v.seed + 1);
-  const glass = 'M112 82V100C112 116 66 120 66 152V382Q66 404 90 404H270Q294 404 294 382V152C294 120 248 116 248 100V82';
-  let out = `<path d="${glass}Z" fill="#9fb8c8" fill-opacity="0.12"/>`
+  const label = first(v.label, 12);
+  let out = `<path d="${CLOSE_GLASS}Z" fill="#9fb8c8" fill-opacity="0.12"/>`
     + '<ellipse cx="180" cy="406" rx="120" ry="7" fill="#000000" opacity="0.35"/>';
-  out += heap(74, 286, 122, 396, v, 33, false).svg;
-  out += mist(72, 288, 122, 396, v.fog, random, 1);
-  out += `<path d="${glass}" fill="none" stroke="#cfdde8" stroke-width="3" stroke-linejoin="round"/>`
-    + '<path d="M82 160V370M94 140q-10 4 -12 12M278 320V376" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.4" fill="none"/>'
-    + '<path d="M110 90H250M110 99H250" stroke="#cfdde8" stroke-width="3" stroke-linecap="round" fill="none"/>';
-  if (v.label) {
-    out += `<g transform="rotate(-2.5 180 316)"><rect x="104" y="291" width="152" height="50" rx="3" fill="${COLOR.paper}" stroke="#a89c80" stroke-width="1.5"/>`
-      + '<path d="M96 288l24 -5l4 13l-24 5ZM240 334l23 -6l5 13l-23 6Z" fill="#d9c58e" opacity="0.85"/>'
-      + written(180, 325, v.label.slice(0, 12), v.label.length > 9 ? 22 : 27) + '</g>';
+  out += heap(180, 398, 140, closeInside, v, 32, false);
+  out += mist(CLOSE_GLASS, [72, 288, 112, 394], v.fog, random, 1, label ? [100, 260, 146, 200] : null);
+  out += `<path d="${CLOSE_GLASS}" fill="none" stroke="#cfdde8" stroke-width="3" stroke-linejoin="round"/>`
+    + '<path d="M82 160V370M94 140q-10 4 -12 12M90 394Q180 401 270 394" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.35" fill="none"/>'
+    + '<path d="M110 90H250M110 99H250" stroke="#cfdde8" stroke-width="3" stroke-linecap="round" fill="none"/>'
+    // Marks in the glass at a quarter, a half and three quarters.
+    + '<path d="M278 333.5h14M270 269h22M278 204.5h14" stroke="#e8f1f6" stroke-width="3" stroke-linecap="round" opacity="0.8" fill="none"/>';
+  // The label sits up on the shoulder, so it never hides a low jar's buds.
+  if (label) {
+    const size = clamp(136 / ems(label), 15, 31);
+    const long = clamp(ems(label) * size * 0.9, 44, 132);
+    out += '<g transform="rotate(-2.5 180 173)">'
+      + `<path d="M106 150q37 -3 74 0t74 -1l1 24l-2 23q-36 3 -73 0t-73 2l-2 -25Z" fill="${COLOR.paper}" stroke="#a89c80" stroke-width="1.5" stroke-linejoin="round"/>`
+      + '<path d="M96 148l24 -6l4 13l-24 6ZM240 192l23 -6l5 13l-23 6Z" fill="#d9c58e" opacity="0.85"/>'
+      + written(180, 182, label, size, 136)
+      + `<path d="M${f1(180 - long / 2)} 190q${f1(long * 0.3)} -4 ${f1(long * 0.56)} -1t${f1(long * 0.44)} -3" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" fill="none"/>`
+      + '</g>';
   }
   if (v.lid) {
-    out += '<rect x="102" y="56" width="156" height="36" rx="6" fill="#b9bfc8" stroke="#6f7784" stroke-width="2"/>'
-      + '<path d="M114 64V86M128 64V86M142 64V86M156 64V86M170 64V86M184 64V86M198 64V86M212 64V86M226 64V86M240 64V86" stroke="#7c8490" stroke-width="3"/>'
-      + '<path d="M108 61H252" stroke="#eef1f5" stroke-width="3" stroke-linecap="round"/>';
+    out += '<path d="M104 60V86q0 6 6 6H250q6 0 6 -6V60" fill="#b9bfc8" stroke="#6f7784" stroke-width="2"/>'
+      + '<ellipse cx="180" cy="60" rx="76" ry="9" fill="#d5dae1" stroke="#6f7784" stroke-width="2"/>'
+      + '<ellipse cx="180" cy="60" rx="60" ry="5.5" fill="none" stroke="#a3abb7" stroke-width="1.5"/>'
+      + '<path d="M114 70V88M128 72V89M142 73V89M156 74V89M170 74V89M184 74V89M198 74V89M212 73V89M226 72V89M240 71V88" stroke="#7c8490" stroke-width="3" stroke-linecap="round"/>';
   } else {
-    out += '<ellipse cx="180" cy="82" rx="68" ry="9" fill="#101215" fill-opacity="0.6" stroke="#cfdde8" stroke-width="3"/>'
-      + '<g transform="translate(294 46) rotate(24)"><rect x="-52" y="-15" width="104" height="30" rx="6" fill="#b9bfc8" stroke="#6f7784" stroke-width="2"/>'
-      + '<path d="M-40 -8V9M-26 -8V9M-12 -8V9M2 -8V9M16 -8V9M30 -8V9M42 -8V9" stroke="#7c8490" stroke-width="3"/></g>'
+    // An open mouth with a thick lip, and the lid held up beside it.
+    out += '<ellipse cx="180" cy="82" rx="68" ry="11" fill="#07090b" stroke="#cfdde8" stroke-width="3"/>'
+      + '<path d="M112 82a68 11 0 0 0 136 0" fill="none" stroke="#eef5fa" stroke-width="5" stroke-linecap="round"/>'
+      + '<g transform="translate(294 38) rotate(22)"><path d="M-54 0V17a54 17 0 0 0 108 0V0" fill="#b9bfc8" stroke="#6f7784" stroke-width="2"/>'
+      + '<ellipse rx="54" ry="17" fill="#d5dae1" stroke="#6f7784" stroke-width="2"/>'
+      + '<ellipse rx="42" ry="12" fill="#8b929d" stroke="#6f7784" stroke-width="1.5"/>'
+      + '<path d="M-44 13v11M-30 17v12M-15 19v12M0 20v12M15 19v12M30 17v12M44 13v11" stroke="#6f7784" stroke-width="3" stroke-linecap="round"/></g>'
       // Air only rises where there is something to air.
-      + (v.fill > 0 ? `<path d="M150 66q-12 -12 0 -24t0 -24M180 66q-12 -12 0 -24t0 -24M210 66q-12 -12 0 -24t0 -24" stroke="${COLOR.good}" stroke-width="3" stroke-linecap="round" fill="none"/>` : '');
+      + (v.fill > 0 ? `<path d="M150 66q-12 -12 0 -24t0 -24M180 66q-12 -12 0 -24t0 -24M210 66q-12 -12 0 -24t0 -24" stroke="${COLOR.good}" stroke-width="3.5" stroke-linecap="round" fill="none"/>` : '');
   }
-  const state = v.mold > 0 ? 'Mold: gray fuzz on the buds'
-    : v.fog >= 0.5 ? 'Fogged glass: too damp'
-    : v.fog > 0.05 ? 'A few drops: still damp'
-      : v.fill <= 0 ? 'Empty' : v.lid ? 'Lid on, glass clear' : 'Lid off, airing';
-  out += words(180, 430, state, 16, v.mold > 0 ? COLOR.bad : COLOR.text);
+  const state = v.fill <= 0 ? 'Empty'
+    : v.mold > 0 ? 'Mold: gray fuzz on the buds'
+      : v.fog >= 0.5 ? 'Fogged glass: too damp'
+        : v.fog > 0.05 ? 'A few drops: still damp'
+          : v.lid ? 'Lid on, glass clear' : 'Lid off, airing';
+  out += words(180, 430, state, 16, v.mold > 0 && v.fill > 0 ? COLOR.bad : COLOR.text);
+  return out;
+}
+
+// The jar for the room, `half` its width: 28 unless the shelf is crowded.
+function smallJar(v, half) {
+  const random = stream(v.seed + 1);
+  const neck = (17 * half) / 28;
+  const glass = `M${f1(-neck)} -70V-66C${f1(-neck)} -62 ${f1(-half)} -62 ${f1(-half)} -54V-6Q${f1(-half)} 0 ${f1(6 - half)} 0`
+    + `H${f1(half - 6)}Q${f1(half)} 0 ${f1(half)} -6V-54C${f1(half)} -62 ${f1(neck)} -62 ${f1(neck)} -66V-70`;
+  const label = first(v.label, 6);
+  const wide = Math.min(44, half * 2 - 4);
+  let out = `<path d="${glass}Z" fill="#c3d6e4" fill-opacity="0.2"/>`;
+  out += heap(0, -1.5, -58, (y) => half - (y >= -55 ? 2 : 5), v, 8, true);
+  out += mist(glass, [3 - half, half - 3, -66, -3], v.fog, random, 0.45, label ? [-wide / 2, wide / 2, -63, -45] : null);
+  out += `<path d="${glass}" fill="none" stroke="#dce8f0" stroke-width="1.6"/>`
+    + `<path d="M${f1(5 - half)} -42V-8" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.4" stroke-linecap="round"/>`;
+  // Up on the shoulder, clear of all but a nearly full jar's buds.
+  if (label) {
+    out += `<rect x="${f1(-wide / 2)}" y="-61.5" width="${f1(wide)}" height="15.5" rx="1.5" fill="${COLOR.paper}" stroke="#a89c80" stroke-width="0.8"/>`
+      + written(0, -49.5, label, 12, wide - 4);
+  }
+  if (v.lid) {
+    const x = (20 * half) / 28;
+    out += `<rect x="${f1(-x)}" y="-81" width="${f1(x * 2)}" height="12" rx="2.5" fill="#c3c9d1" stroke="#565d68"/>`
+      + `<path d="M${[-0.65, -0.33, 0, 0.33, 0.65].map((t) => `${f1(x * t)} -78v7`).join('M')}" stroke="#6f7784" stroke-width="1.6"/>`;
+  } else {
+    // A dark open mouth, air rising from it, and the lid tipped off on the rim.
+    const long = (17 * half) / 28;
+    out += `<ellipse cy="-70" rx="${f1(neck)}" ry="3.6" fill="#07090b" stroke="#eef5fa" stroke-width="1.8"/>`
+      + (v.fill > 0 ? `<path d="M${f1(-neck * 0.95)} -74q-4 -2.5 0 -5t0 -5M${f1(-neck * 0.5)} -74q-4 -2.5 0 -5t0 -5" stroke="${COLOR.good}" stroke-width="1.8" stroke-linecap="round" fill="none"/>` : '')
+      + `<g transform="translate(${f1(half - 3 - long * 0.9)} -71.5) rotate(30)"><rect x="${f1(-long)}" y="-4.5" width="${f1(long * 2)}" height="9" rx="2.5" fill="#c3c9d1" stroke="#2f343c"/>`
+      + `<path d="M${[-0.6, -0.2, 0.2, 0.6].map((t) => `${f1(long * t)} -2v5`).join('M')}" stroke="#6f7784" stroke-width="1.4"/></g>`;
+  }
   return out;
 }
 
 // The jar for the room: 56 wide and about 82 tall.
 export function shelfJar(input = {}) {
-  const v = values(input);
-  const random = stream(v.seed + 1);
-  const glass = 'M-17 -70V-66C-17 -62 -28 -62 -28 -54V-6Q-28 0 -22 0H22Q28 0 28 -6V-54C28 -62 17 -62 17 -66V-70';
-  let out = `<path d="${glass}Z" fill="#c3d6e4" fill-opacity="0.2"/>`;
-  out += heap(-26, 26, -60, -2, v, 10, true).svg;
-  out += mist(-26, 26, -60, -2, v.fog, random, 0.45);
-  out += `<path d="${glass}" fill="none" stroke="#dce8f0" stroke-width="1.6"/>`
-    + '<path d="M-23 -52V-8" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.4" stroke-linecap="round"/>';
-  if (v.label) {
-    out += `<rect x="-26" y="-26" width="52" height="19" rx="2" fill="${COLOR.paper}" stroke="#a89c80" stroke-width="0.8"/>`
-      + written(0, -12, v.label.slice(0, 6), 13);
-  }
-  if (v.lid) {
-    out += '<rect x="-20" y="-81" width="40" height="12" rx="2.5" fill="#c3c9d1" stroke="#565d68"/>'
-      + '<path d="M-13 -78v7M-6 -78v7M1 -78v7M8 -78v7M15 -78v7" stroke="#6f7784" stroke-width="1.6"/>';
-  } else {
-    out += '<ellipse cy="-70" rx="17" ry="3" fill="#20242a" stroke="#dce8f0" stroke-width="1.6"/>'
-      // The lid stands against the foot of the jar.
-      + '<g transform="translate(30 -17) rotate(80)"><rect x="-17" y="-4" width="34" height="9" rx="2.5" fill="#c3c9d1" stroke="#565d68"/><path d="M-10 -2v5M-3 -2v5M4 -2v5M11 -2v5" stroke="#6f7784" stroke-width="1.4"/></g>';
-  }
-  return out;
+  return smallJar(values(input), 28);
 }
 
+// Up to eight, with any hole in the list made an ordinary gap.
+const listed = (input) => Array.from(Array.isArray(input.jars) ? input.jars.slice(0, 8) : []);
+
 export function shelfLayout(input = {}) {
-  const jars = Array.isArray(input.jars) ? input.jars.slice(0, 8) : [];
+  const jars = listed(input);
   const width = clamp(input.width, 80, 800, Math.max(1, jars.length) * 70 + 12);
   const gap = (width - 12) / Math.max(1, jars.length);
   return jars.map((jar, index) => {
@@ -241,25 +378,63 @@ export function shelfLayout(input = {}) {
 }
 
 export function jarShelf(input = {}) {
-  const jars = Array.isArray(input.jars) ? input.jars.slice(0, 8) : [];
+  const jars = listed(input);
   const width = clamp(input.width, 80, 800, Math.max(1, jars.length) * 70 + 12);
   const half = width / 2;
   let out = `<path d="M${-half + 18} -2v2l14 -2M${half - 18} -2v2l-14 -2" stroke="#2b2f35" stroke-width="3" fill="none"/>`
     + `<rect x="${f1(-half)}" y="-10" width="${f1(width)}" height="8" rx="2" fill="#8a6c4c" stroke="#4a3826"/>`;
   for (const spot of shelfLayout(input)) {
     const jar = jars[spot.index];
-    if (jar && typeof jar === 'object') out += `<g transform="translate(${f1(spot.x)} -10)">${shelfJar({ seed: spot.index + 2, ...jar })}</g>`;
+    if (!jar || typeof jar !== 'object') continue;
+    // Slimmer where the shelf is crowded, and smaller if even that is too wide,
+    // so a jar never reaches into the next one's tap box.
+    const room = spot.box[2] / 2 - 1.4;
+    const slim = clamp(room, 17, 28);
+    const scale = Math.round(Math.min(1, room / slim) * 1000) / 1000;
+    out += `<g transform="translate(${f1(spot.x)} -10) scale(${scale})">${smallJar(values({ seed: spot.index + 2, ...jar }), slim)}</g>`;
   }
   return out;
 }
 
-// A finger reaching in from the side of the picture, its tip at (x, y), `long`
-// back to the edge. way is 1 from the left, -1 from the right.
-function finger(x, y, way, long) {
-  return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${way} 1)">`
-    + `<path d="M${f1(-long)} -34L-30 -28C10 -28 10 29 -30 29L${f1(-long)} 38Z" fill="#b08a70" stroke="#6e503e" stroke-width="2.5" stroke-linejoin="round"/>`
-    + '<path d="M-34 -22C-16 -24 -6 -16 -5 -4C-14 -7 -26 -9 -40 -10Q-46 -18 -34 -22Z" fill="#d6b6a4" stroke="#8a6753" stroke-width="1.5"/>'
-    + '<path d="M-56 -26q-7 26 0 52M-64 -24q-5 20 0 42" stroke="#8a6753" stroke-width="1.6" fill="none"/></g>';
+// A thumb (from the left) or a first finger with the others curled under it
+// (from the right), its tip at (x, y), coming in a little from below.
+function finger(x, y, thumb) {
+  const way = thumb ? 1 : -1;
+  const c = Math.cos(rad(14));
+  const s = Math.sin(rad(14));
+  // Long enough to run out of the picture.
+  const reach = (thumb ? x : SQUEEZE_VIEW[0] - x) / c + 18;
+  // u is back from the tip, v across the finger, below being positive.
+  const draw = (steps) => steps.map(([command, ...points]) => command + points.map(([u, v]) => {
+    const back = Math.min(u, reach);
+    return `${f1(clamp(x + way * (v * s - back * c), 0, SQUEEZE_VIEW[0]))} ${f1(y + back * s + v * c)}`;
+  }).join(' ')).join('');
+  const skin = (d, fill = '#c29476') => `<path d="${d}Z" fill="${fill}" stroke="#6b4a37" stroke-width="2.5" stroke-linejoin="round"/>`;
+  let out = '';
+  if (!thumb) {
+    for (const [u, top, bottom] of [[92, 52, 76], [68, 26, 56]]) {
+      const round = u - (bottom - top) * 0.66;
+      if (reach > u + 8) out += skin(draw([['M', [reach, top]], ['L', [u, top]], ['C', [round, top], [round, bottom], [u, bottom]], ['L', [reach, bottom]]]), '#ab7f63');
+    }
+  }
+  out += skin(draw(thumb
+    ? [['M', [reach, -46]], ['L', [96, -37]], ['Q', [76, -30], [63, -33]], ['Q', [48, -38], [32, -31]],
+      ['C', [10, -31], [-3, -18], [-3, 0]], ['C', [-3, 18], [10, 31], [32, 31]],
+      ['L', [54, 29]], ['Q', [63, 25], [73, 31]], ['Q', [(73 + reach) / 2, 35], [reach, 47]]]
+    : [['M', [reach, -37]], ['L', [118, -32]], ['Q', [103, -35], [90, -26]], ['L', [62, -24]], ['Q', [51, -30], [39, -24]], ['L', [22, -23]],
+      ['C', [6, -23], [-3, -12], [-3, 1]], ['C', [-3, 14], [7, 24], [22, 24]],
+      ['L', [42, 24]], ['Q', [50, 20], [56, 26]], ['Q', [76, 31], [96, 27]], ['Q', [105, 23], [113, 29]], ['L', [reach, 40]]]));
+  // Light along the back, the creases over the joints, and the nail.
+  out += `<path d="${draw([['M', [50, thumb ? -23 : -16]], ['L', [reach, thumb ? -31 : -24]]])}" stroke="#d5ab90" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  const folds = thumb ? [[58, -20, 18], [66, -13, 10]] : [[49, -17, 14], [56, -10, 8], [101, -19, 18], [108, -12, 10]];
+  out += `<path d="${folds.filter(([u]) => u < reach - 8).map(([u, top, bottom]) => draw([['M', [u, top]], ['Q', [u + 7, (top + bottom) / 2], [u, bottom]]])).join('')}" stroke="#855f49" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+  const [u, v, long, high] = thumb ? [22, -13, 18, 12] : [17, -10, 14, 9];
+  const k = 0.55;
+  out += `<path d="${draw([['M', [u + long, v]], ['C', [u + long, v + high * k], [u + long * k, v + high], [u, v + high]],
+    ['C', [u - long * k, v + high], [u - long, v + high * k], [u - long, v]], ['C', [u - long, v - high * k], [u - long * k, v - high], [u, v - high]],
+    ['C', [u + long * k, v - high], [u + long, v - high * k], [u + long, v]]])}Z" fill="#e6c6ba" stroke="#855f49" stroke-width="1.8"/>`
+    + `<path d="${draw([['M', [u - long * 0.5, v - high * 0.72]], ['Q', [u - long * 1.02, v], [u - long * 0.5, v + high * 0.72]]])}" stroke="#fbf3ee" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+  return out;
 }
 
 export function squeezeCloseUp(input = {}) {
@@ -269,47 +444,85 @@ export function squeezeCloseUp(input = {}) {
   const CX = 180;
   const CY = 174;
   const R = 68;
+  // The first quarter of a press brings the fingers to the bud, the rest squeezes.
+  const arrive = Math.min(1, press / 0.25);
+  const grip = Math.max(0, (press - 0.25) / 0.75);
   // How far each finger tip stands from the middle.
-  const near = lerp(R * 1.42, feel === 'crisp' ? 30 : feel === 'moldy' ? 40 : 44, press);
+  const near = grip ? lerp(R, feel === 'crisp' ? 32 : feel === 'moldy' ? 40 : 44, grip) : lerp(R * 1.42, R, arrive);
   let out = '';
-  const flat = press > 0.05;
+  const flat = grip > 0;
+  const hands = finger(CX - near, CY, true) + finger(CX + near, CY, false);
   if (feel === 'crisp' && flat) {
-    // Broken apart: two halves, loose bits and dust.
-    const gap = 36 * press;
-    out += `<g transform="translate(${CX - 6} ${f1(CY - gap)}) rotate(-18)">${nug(0, 0, R * 0.62, random, { dull: 0.75 })}</g>`
-      + `<g transform="translate(${CX + 10} ${f1(CY + gap)}) rotate(24)">${nug(0, 0, R * 0.54, random, { dull: 0.75 })}</g>`
-      + `<path d="M${CX - 34} ${CY + 4}l18 -8l10 10l16 -12l12 9l18 -7" stroke="${COLOR.focus}" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+    // Broken apart: ragged pieces, loose bits and dust.
+    const gap = 40 * grip;
+    const piece = (x, y, turn, r) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${turn})">${paint(nug(0, 0, r, random, r < 20, 0.75), r < 20)}</g>`;
+    out += piece(CX - 8, CY - gap, -24, R * 0.62) + piece(CX + 12, CY + gap, 28, R * 0.52)
+      + piece(CX - 44 * grip, CY + 92 * grip, 70, R * 0.24) + piece(CX + 26 * grip, CY - 98 * grip, -50, R * 0.2)
+      + `<path d="M${CX - 36} ${CY + 6}l18 -10l9 11l15 -14l13 10l19 -9" stroke="${COLOR.focus}" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
     let bits = '';
     const dust = [];
-    for (let i = 0; i < Math.round(26 * press); i += 1) {
-      const x = CX + (random() - 0.5) * 150;
-      const y = CY + 34 + random() * 90 * press;
-      const s = 5 + random() * 9;
+    for (let i = 0; i < Math.ceil(28 * grip); i += 1) {
+      const x = CX + (random() - 0.5) * 160;
+      const y = CY + 46 + random() * 78 * grip;
+      const s = 6 + random() * 9;
       bits += `M${f1(x)} ${f1(y)}l${f1(s)} ${f1(-s * 0.4)}l${f1(-s * 0.3)} ${f1(s)}Z`;
       dust.push([x + (random() - 0.5) * 30, y + random() * 14]);
     }
-    out += `<path d="${bits}" fill="#9a8a48" stroke="#4a3c1c"/>`
-      + `<path d="${dots(dust)}" stroke="#c9ba7a" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+    out += `<path d="${bits}" fill="#a8934c" stroke="#4a3c1c"/>`
+      + `<path d="${dots(dust)}" stroke="#d3c386" stroke-width="3" stroke-linecap="round" fill="none"/>`
+      + hands
+      // The snap, over the fingers.
+      + `<path d="M${CX + 56} ${CY - 46}l15 -15M${CX + 66} ${CY - 36}l21 -5M${CX + 46} ${CY - 54}l3 -20M${CX - 56} ${CY - 46}l-15 -15M${CX - 66} ${CY - 36}l-21 -5M${CX - 46} ${CY - 54}l-3 -20" stroke="${COLOR.focus}" stroke-width="3.5" stroke-linecap="round" fill="none"/>`
+      + words(CX + 104, CY - 66, 'crk!', 22, COLOR.focus, 'font-weight="700" font-style="italic"');
   } else {
-    const sx = feel === 'moldy' ? lerp(1, 0.6, press) : lerp(1, 0.66, press);
-    const sy = feel === 'moldy' ? lerp(1, 1.06, press) : lerp(1, 1.18, press);
-    out += `<g transform="translate(${CX} ${CY}) scale(${f1(sx * 100) / 100} ${f1(sy * 100) / 100})">${nug(0, 0, R, random, { dull: feel === 'moldy' ? 0.55 : 0 })}`
-      + (feel === 'moldy' ? fuzz(-8, -14, 40, random) + fuzz(22, 32, 24, random) : '') + '</g>';
+    const sx = feel === 'moldy' ? lerp(1, 0.6, grip) : lerp(1, 0.66, grip);
+    const sy = feel === 'moldy' ? lerp(1, 1.06, grip) : lerp(1, 1.18, grip);
+    // Rot hides inside: untouched there is only a small patch to see.
+    const rot = 0.4 + 0.6 * grip;
+    // The shape it goes back to, behind the bud and fingers.
+    if (feel === 'damp' && flat) out += `<circle cx="${CX}" cy="${CY}" r="${R + 14}" fill="none" stroke="${COLOR.good}" stroke-width="3" stroke-dasharray="8 8"/>`;
+    out += `<g transform="translate(${CX} ${CY}) scale(${f1(sx * 100) / 100} ${f1(sy * 100) / 100})">${paint(nug(0, 0, R, random, false, feel === 'moldy' ? 0.55 : 0))}`
+      + (feel === 'moldy' ? fuzz(-6, -18, 36 * rot, random) + fuzz(14, 32, 26 * rot, random) : '') + '</g>';
+    out += hands;
     if (feel === 'damp' && flat) {
-      // The shape it goes back to, and arrows pushing out to it.
-      out += `<circle cx="${CX}" cy="${CY}" r="${R + 14}" fill="none" stroke="${COLOR.good}" stroke-width="2.5" stroke-dasharray="7 7"/>`
-        + `<path d="M${CX - 24} ${CY - 92}l-22 -22m0 13v-13h13M${CX + 24} ${CY - 92}l22 -22m0 13v-13h-13M${CX - 24} ${CY + 92}l-22 22m0 -13v13h13M${CX + 24} ${CY + 92}l22 22m0 -13v13h-13" stroke="${COLOR.good}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+      // Arrows pushing back out, and beads of damp.
+      out += `<path d="M${CX - 24} ${CY - 92}l-22 -22m0 13v-13h13M${CX + 24} ${CY - 92}l22 -22m0 13v-13h-13M${CX - 24} ${CY + 92}l-22 22m0 -13v13h13M${CX + 24} ${CY + 92}l22 22m0 -13v13h-13" stroke="${COLOR.good}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+      let beads = '';
+      const glints = [];
+      for (const [x, y, r] of [[-14, -46, 6], [17, -18, 5], [-6, 16, 7], [13, 48, 5.5], [-18, 58, 4.5]]) {
+        const s = r * grip;
+        beads += `M${f1(CX + x)} ${f1(CY + y - s * 1.6)}q${f1(s * 1.4)} ${f1(s * 1.7)} 0 ${f1(s * 2.6)}q${f1(-s * 1.4)} ${f1(-s * 0.9)} 0 ${f1(-s * 2.6)}Z`;
+        glints.push([CX + x - s * 0.25, CY + y]);
+      }
+      out += `<path d="${beads}" fill="#bfe0f5" stroke="#ffffff" stroke-width="1.4"/>`
+        + `<path d="${dots(glints)}" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
     }
     if (feel === 'moldy' && flat) {
-      const puffs = [];
-      for (let i = 0; i < Math.round(70 * press); i += 1) {
-        const up = random() < 0.65 ? 90 : 270;
-        puffs.push(along(CX, CY, up + (random() - 0.5) * 70, 80 + random() * 40));
+      // Soft rotten lumps dropping out, and gray dust puffing up.
+      let lumps = '';
+      for (const [x, y, r] of [[-12, 92, 11], [14, 108, 8], [-2, 124, 5]]) {
+        const s = r * grip;
+        lumps += ball(CX + x, CY + y, s) + ball(CX + x + s * 0.8, CY + y + s * 0.3, s * 0.6) + ball(CX + x - s * 0.6, CY + y + s * 0.5, s * 0.55);
       }
-      out += `<path d="${dots(puffs)}" stroke="#c9cdc6" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>`;
+      let haze = '';
+      let core = '';
+      const specks = [];
+      for (const [x, y, r] of [[-46, -86, 26], [42, -92, 24], [-54, 92, 22], [54, 96, 26], [2, -106, 16]]) {
+        const s = r * grip;
+        for (let i = 0; i < 18; i += 1) {
+          const [px, py] = along(CX + x, CY + y, i * 137.5 + random() * 40, s * Math.sqrt((i + 0.5) / 18));
+          const dot = ball(px, py, s * (0.14 + random() * 0.24));
+          if (i < 8) core += dot;
+          else haze += dot;
+          specks.push(along(CX + x, CY + y, random() * 360, s * (0.7 + random() * 0.9)));
+        }
+      }
+      out += `<path d="${lumps}" fill="#6b5a33"/>`
+        + `<path d="${haze}" fill="#c3c8bf" opacity="0.3"/>`
+        + `<path d="${core}" fill="#c3c8bf" opacity="0.42"/>`
+        + `<path d="${dots(specks)}" stroke="#d8dcd4" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
     }
   }
-  out += finger(CX - near, CY, 1, CX - near) + finger(CX + near, CY, -1, CX - near);
   const [title, sub] = !flat ? ['Squeeze a bud', 'Feel how it gives'] : {
     damp: ['Soft: springs back', 'Damp inside'],
     crisp: ['Crisp: crumbles', 'Too dry'],

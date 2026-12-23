@@ -117,6 +117,45 @@ const tests = {
     if (things.wallSwitch(true) === things.wallSwitch(false)) dead.push('wallSwitch.on');
     check(dead.length === 0, `these change nothing: ${dead.join(', ')}`);
   },
+  'a barely burnt leaf still draws': () => {
+    for (let burn = 0.001; burn <= 0.08; burn += 0.0025) sound(modules.leaves.leafCloseUp({ burn }), `leaf with burn ${burn}`);
+  },
+  'a jar with a little in it does not look empty': () => {
+    const { shelfJar, jarCloseUp } = modules.jars;
+    for (const [name, draw] of [['shelfJar', shelfJar], ['jarCloseUp', jarCloseUp]]) {
+      check(draw({ fill: 0.05 }) !== draw({ fill: 0 }), `${name}: a little looks like nothing`);
+      check(draw({ fill: 0.1 }) !== draw({ fill: 0.35 }), `${name}: 10% and 35% look the same`);
+    }
+  },
+  'the stem does not answer before it is bent': () => {
+    for (const dry of [0, 0.7, 1]) {
+      const svg = modules.line.stemTest({ dry, push: 0 });
+      check(!/Snaps|Creaks|crk|Bends/.test(svg), `stem at dry ${dry} answers with no push`);
+    }
+  },
+  'a tap on a tag lands on its clip': () => {
+    const [spot] = modules.line.lineLayout('line', { clips: [{ tag: 'd1' }] });
+    check(spot.box[1] <= spot.y - 24, `the box starts at ${spot.box[1]}, under the tag`);
+  },
+  'a shelf list with holes still draws': () => {
+    const jars = new Array(8);
+    jars[2] = { fill: 0.5 };
+    sound(modules.jars.jarShelf({ jars }), 'jarShelf with holes');
+    check(modules.jars.shelfLayout({ jars }).length === 8, 'every hole keeps its place');
+  },
+  'the timer says the minute it was given': () => {
+    for (let h = 0; h < 24; h += 1) {
+      for (let m = 0; m < 60; m += 1) {
+        const clock = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        check(modules.things.timerDial({ hour: h + m / 60 }).includes(clock), `${clock} is shown as something else`);
+      }
+    }
+  },
+  'odd packet lines and an open bottle draw as they should': () => {
+    const { seedPacketCloseUp, foodBottle } = modules.things;
+    sound(seedPacketCloseUp({ lines: [null, undefined, 'One line'] }), 'packet with missing lines');
+    check(foodBottle(1, 'off') === foodBottle(1, false), "foodBottle does not take 'off'");
+  },
   'the layouts match what was asked for': () => {
     const { line, jars } = modules;
     check(line.lineLayout('line', { clips: 6 }).length === 6, 'six clips, six places');
