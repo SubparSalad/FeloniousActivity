@@ -3813,12 +3813,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudNoSmell** · at the door · v4  
 *Grow cycle: Crumbles, faint smell*
 
-- It went to crumbs in my fingers. I put my nose right in. Not much there.
+- It went to crumbs in my fingers. I put my nose right in. Nobody home.
 
 **BudRefused** · at the door · v4  
 *Grow cycle: Grey fuzz, musty, bag refused*
 
-- Oh, no. That's grey fuzz, and it smells like my basement. I can't take that one.
+- Oh, no. That's gray fuzz, and it smells like my basement. I can't take that one.
 
 **BudSeeded** · at the door · v4  
 *Grow cycle: Seeds in the bud*
@@ -4337,7 +4337,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudHarsh** · phone text · v4  
 *Grow cycle: Dried too fast*
 
-- bro my THROAT. that was like smoking a paper bag
+- dude my THROAT. that was like smoking a paper bag
 
 **BudUncured** · phone text · v4  
 *Grow cycle: Fine, a bit harsh*
@@ -4430,7 +4430,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **LowQuality** · phone text · v4
 
-- This was cut too early or too late. Either way, it wasn't cut right.
+- This was grown badly or handled badly. Either way, it wasn't done right.
 
 **Smell** · at the door · v2
 
@@ -4729,7 +4729,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudLeafy** · at the door · v4  
 *Grow cycle: Rough trim, leaf on the bud*
 
-- I'm counting a fair amount of leaf. I assume it weighed something.
+- I'm counting nine leaves on it. I assume they weighed something.
 
 **BudLoose** · at the door · v4  
 *Grow cycle: Loose pale bud*
@@ -4749,7 +4749,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudRefused** · at the door · v4  
 *Grow cycle: Grey fuzz, musty, bag refused*
 
-- That's grey fuzz, and it smells musty. I won't be buying that bag.
+- That's gray fuzz, and it smells musty. I won't be buying that bag.
 
 **BudSeeded** · at the door · v4  
 *Grow cycle: Seeds in the bud*
@@ -5859,22 +5859,22 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BranchHang** · phone text · v4  
 *Grow cycle: Teaching: hang it away from the lamp*
 
-- rule 15. hang it upside down. not by the lamp. near the lamp is how you make toast. dark's nice. ish
+- hang it upside down. not by the lamp. near the lamp is how you make toast. dark's nice. ish
 
 **BranchStem** · phone text · v4  
 *Grow cycle: Teaching: the stem test*
 
-- rule 16. bend a stem. if it snaps, it's dry. if it folds, it's not. sometimes it just sulks
+- bend a stem. if it snaps, it's dry. if it folds, it's not. sometimes it just sulks
 
 **BranchJar** · phone text · v4  
 *Grow cycle: Teaching: jarring*
 
-- rule 17. dry goes in a jar. lid on. a clean one. it can have had pickles. it shouldn't smell like it
+- dry goes in a jar. lid on. a clean one. it can have had pickles. it shouldn't smell like it
 
 **BranchLid** · phone text · v4  
 *Grow cycle: Teaching: soft in the jar*
 
-- rule 18. goes soft again in the jar, that's the sweat. normal. lid off a while. not all week
+- goes soft again in the jar, that's the sweat. normal. lid off a while. not all week
 
 **SeedsLast** · phone text · v4  
 *Grow cycle: The last seed is planted*
@@ -7656,12 +7656,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **LookSmall** · looking at something · v4  
 *Grow cycle: Bud cut early*
 
-- Small, a thin bit of frost, little clear beads. It looks like a first draft.
+- Small, a thin bit of frost. It looks like a first draft.
 
 **LookAmber** · looking at something · v4  
 *Grow cycle: Bud cut late*
 
-- The beads have gone amber, and the green's turning brown. It looks tired.
+- The frost has gone amber, and the green's turning brown. It looks tired.
 
 **LookLoose** · looking at something · v4  
 *Grow cycle: Loose bud*
@@ -7691,7 +7691,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **LookMoldy** · looking at something · v4  
 *Grow cycle: Mold*
 
-- Grey fuzz in the middle. Smells like a towel left in a gym bag.
+- Gray fuzz in the middle. Smells like a towel left in a gym bag.
 
 **LookSeeds** · looking at something · v4  
 *Grow cycle: Seeded bud*
@@ -7746,7 +7746,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **JarMoldy** · looking at something · v4  
 *Grow cycle: Mold in the jar*
 
-- Grey fuzz in the jar, and it smells like a flooded basement.
+- Gray fuzz in the jar, and it smells like a flooded basement.
 
 **LoupeClear** · looking at something · v4  
 *Grow cycle: Loupe: clear heads*

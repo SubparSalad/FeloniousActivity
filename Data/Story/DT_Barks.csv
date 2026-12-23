@@ -259,7 +259,7 @@ Nadia_HeavyBag_01,Nadia,HeavyBag,Text,This was heavy. I'm not complaining. I am 
 Nadia_NoAnswer_01,Nadia,NoAnswer,Text,I was at your door at {Time}. You weren't. Noted.,1,
 Nadia_Waiting_01,Nadia,Waiting,Text,It's {Time}. The window is closing. I'm leaving in two minutes.,3,
 Nadia_GaveUp_01,Nadia,GaveUp,Text,Window missed. I've adjusted my expectations. Please adjust your schedule.,3,
-Nadia_LowQuality_01,Nadia,LowQuality,Text,"This was cut too early or too late. Either way, it wasn't cut right.",4,
+Nadia_LowQuality_01,Nadia,LowQuality,Text,"This was grown badly or handled badly. Either way, it wasn't done right.",4,
 Nadia_Smell_01,Nadia,Smell,Door,Your hallway smells like your apartment. That's a problem for both of us.,2,
 Nadia_Smell_02,Nadia,Smell,Door,I could smell your door from the stairwell. Fix that before I come back.,2,
 Nadia_Looks_01,Nadia,Looks,Text,It looked like it was packed in a hurry. Presentation is how I know you're careful.,4,
@@ -1187,19 +1187,19 @@ Narrator_WhoYouAreLater_01,Narrator,WhoYouAreLater,Prompt,"You can change any of
 Narrator_PlayerNameRefused_01,Narrator,PlayerNameRefused,Prompt,That won't fit on the mailbox. Try another.,5,"The name is empty, too long or blocked."
 Lenny_BudLeafy_01,Lenny,BudLeafy,Door,There's a lot of leaf on this one. I feel like I'm buying part of a salad.,4,"Grow cycle: Rough trim, leaf on the bud"
 Kai_BudLeafy_01,Kai,BudLeafy,Door,ok that's a lotta leaf. did it come with the whole bush,4,"Grow cycle: Rough trim, leaf on the bud"
-Nadia_BudLeafy_01,Nadia,BudLeafy,Door,I'm counting a fair amount of leaf. I assume it weighed something.,4,"Grow cycle: Rough trim, leaf on the bud"
+Nadia_BudLeafy_01,Nadia,BudLeafy,Door,I'm counting nine leaves on it. I assume they weighed something.,4,"Grow cycle: Rough trim, leaf on the bud"
 Lenny_BudLoose_01,Lenny,BudLoose,Door,"It's a bit loose and pale, isn't it. Like me in February. Oh well.",4,Grow cycle: Loose pale bud
 Kai_BudLoose_01,Kai,BudLoose,Door,huh. it's kinda fluffy. and pale. ok. sure,4,Grow cycle: Loose pale bud
 Nadia_BudLoose_01,Nadia,BudLoose,Door,It's pale and loose. I've looked twice. I don't have more to say.,4,Grow cycle: Loose pale bud
 Lenny_BudBurnt_01,Lenny,BudBurnt,Door,The tips are all brown and crispy. It looks like it had a long afternoon.,4,Grow cycle: Brown crisp tips
 Kai_BudBurnt_01,Kai,BudBurnt,Door,why's the ends all crunchy. it looks toasted already,4,Grow cycle: Brown crisp tips
 Nadia_BudBurnt_01,Nadia,BudBurnt,Door,The tips are brown and crisp. Most of the ones I can see.,4,Grow cycle: Brown crisp tips
-Lenny_BudNoSmell_01,Lenny,BudNoSmell,Door,It went to crumbs in my fingers. I put my nose right in. Not much there.,4,"Grow cycle: Crumbles, faint smell"
+Lenny_BudNoSmell_01,Lenny,BudNoSmell,Door,It went to crumbs in my fingers. I put my nose right in. Nobody home.,4,"Grow cycle: Crumbles, faint smell"
 Kai_BudNoSmell_01,Kai,BudNoSmell,Door,dude it's dust. i can barely smell it,4,"Grow cycle: Crumbles, faint smell"
 Nadia_BudNoSmell_01,Nadia,BudNoSmell,Door,It crumbled when I touched it. I've smelled stronger envelopes.,4,"Grow cycle: Crumbles, faint smell"
-Lenny_BudRefused_01,Lenny,BudRefused,Door,"Oh, no. That's grey fuzz, and it smells like my basement. I can't take that one.",4,"Grow cycle: Grey fuzz, musty, bag refused"
+Lenny_BudRefused_01,Lenny,BudRefused,Door,"Oh, no. That's gray fuzz, and it smells like my basement. I can't take that one.",4,"Grow cycle: Grey fuzz, musty, bag refused"
 Kai_BudRefused_01,Kai,BudRefused,Door,nah. it's got fuzz. smells like a wet towel. i'm not taking that,4,"Grow cycle: Grey fuzz, musty, bag refused"
-Nadia_BudRefused_01,Nadia,BudRefused,Door,"That's grey fuzz, and it smells musty. I won't be buying that bag.",4,"Grow cycle: Grey fuzz, musty, bag refused"
+Nadia_BudRefused_01,Nadia,BudRefused,Door,"That's gray fuzz, and it smells musty. I won't be buying that bag.",4,"Grow cycle: Grey fuzz, musty, bag refused"
 Lenny_BudSeeded_01,Lenny,BudSeeded,Door,There's seeds in it. I found two just standing here. I wasn't even looking.,4,Grow cycle: Seeds in the bud
 Kai_BudSeeded_01,Kai,BudSeeded,Door,wait are those seeds. why's there seeds,4,Grow cycle: Seeds in the bud
 Nadia_BudSeeded_01,Nadia,BudSeeded,Door,"I can see seeds. Four of them, without opening it up.",4,Grow cycle: Seeds in the bud
@@ -1216,7 +1216,7 @@ Lenny_BudSleepy_01,Lenny,BudSleepy,Text,I sat down to tell you about it and woke
 Kai_BudSleepy_01,Kai,BudSleepy,Text,not that strong but my eyelids weigh like. a lot. goodnight,4,Grow cycle: Cut late
 Nadia_BudSleepy_01,Nadia,BudSleepy,Text,It's milder than it looked and very sleepy. I reread one paragraph six times.,4,Grow cycle: Cut late
 Lenny_BudHarsh_01,Lenny,BudHarsh,Text,I coughed so long the neighbor knocked on the wall. I knocked back. Then I coughed again - Lenny,4,Grow cycle: Dried too fast
-Kai_BudHarsh_01,Kai,BudHarsh,Text,bro my THROAT. that was like smoking a paper bag,4,Grow cycle: Dried too fast
+Kai_BudHarsh_01,Kai,BudHarsh,Text,dude my THROAT. that was like smoking a paper bag,4,Grow cycle: Dried too fast
 Nadia_BudHarsh_01,Nadia,BudHarsh,Text,It's harsh. I counted nine coughs. It tastes like it was dried in a hurry.,4,Grow cycle: Dried too fast
 Lenny_BudUncured_01,Lenny,BudUncured,Text,It was perfectly all right. A little scratchy going down. I had a glass of water and then another - Lenny,4,"Grow cycle: Fine, a bit harsh"
 Kai_BudUncured_01,Kai,BudUncured,Text,it's good!! little scratchy tho. like a new sweater,4,"Grow cycle: Fine, a bit harsh"
@@ -1231,20 +1231,20 @@ Lenny_BudGreat_01,Lenny,BudGreat,Text,"I want to say this properly. It smelled l
 Kai_BudGreat_01,Kai,BudGreat,Text,"dude. DUDE. smells good, goes down easy. that's the one",4,Grow cycle: Everything right
 Nadia_BudGreat_01,Nadia,BudGreat,Text,I looked for something to criticize for twenty minutes. I have nothing to report.,4,Grow cycle: Everything right
 Plumber_BranchLeft_01,Plumber,BranchLeft,Text,left a branch on your door handle. it's in a bag. it's not a present. ok it's a small present,4,Grow cycle: Day 2: a cut branch on the handle
-Plumber_BranchHang_01,Plumber,BranchHang,Text,rule 15. hang it upside down. not by the lamp. near the lamp is how you make toast. dark's nice. ish,4,Grow cycle: Teaching: hang it away from the lamp
-Plumber_BranchStem_01,Plumber,BranchStem,Text,"rule 16. bend a stem. if it snaps, it's dry. if it folds, it's not. sometimes it just sulks",4,Grow cycle: Teaching: the stem test
-Plumber_BranchJar_01,Plumber,BranchJar,Text,rule 17. dry goes in a jar. lid on. a clean one. it can have had pickles. it shouldn't smell like it,4,Grow cycle: Teaching: jarring
-Plumber_BranchLid_01,Plumber,BranchLid,Text,"rule 18. goes soft again in the jar, that's the sweat. normal. lid off a while. not all week",4,Grow cycle: Teaching: soft in the jar
+Plumber_BranchHang_01,Plumber,BranchHang,Text,hang it upside down. not by the lamp. near the lamp is how you make toast. dark's nice. ish,4,Grow cycle: Teaching: hang it away from the lamp
+Plumber_BranchStem_01,Plumber,BranchStem,Text,"bend a stem. if it snaps, it's dry. if it folds, it's not. sometimes it just sulks",4,Grow cycle: Teaching: the stem test
+Plumber_BranchJar_01,Plumber,BranchJar,Text,dry goes in a jar. lid on. a clean one. it can have had pickles. it shouldn't smell like it,4,Grow cycle: Teaching: jarring
+Plumber_BranchLid_01,Plumber,BranchLid,Text,"goes soft again in the jar, that's the sweat. normal. lid off a while. not all week",4,Grow cycle: Teaching: soft in the jar
 Plumber_SeedsLast_01,Plumber,SeedsLast,Text,"that was your last seed. text me when you want more. or don't. no, do",4,Grow cycle: The last seed is planted
 Plumber_SeedsSent_01,Plumber,SeedsSent,Text,"seeds are on your door handle. don't make it weird. ok, a little weird is fine",4,Grow cycle: Seeds delivered
-Player_LookSmall_01,Player,LookSmall,Inspect,"Small, a thin bit of frost, little clear beads. It looks like a first draft.",4,Grow cycle: Bud cut early
-Player_LookAmber_01,Player,LookAmber,Inspect,"The beads have gone amber, and the green's turning brown. It looks tired.",4,Grow cycle: Bud cut late
+Player_LookSmall_01,Player,LookSmall,Inspect,"Small, a thin bit of frost. It looks like a first draft.",4,Grow cycle: Bud cut early
+Player_LookAmber_01,Player,LookAmber,Inspect,"The frost has gone amber, and the green's turning brown. It looks tired.",4,Grow cycle: Bud cut late
 Player_LookLoose_01,Player,LookLoose,Inspect,Loose and pale. You can see daylight through parts of it.,4,Grow cycle: Loose bud
 Player_LookBurnt_01,Player,LookBurnt,Inspect,"Brown tips, crisp as the bottom of a fry basket.",4,Grow cycle: Burnt tips
 Player_LookLeafy_01,Player,LookLeafy,Inspect,More leaf than bud. I trimmed this like I was late for something.,4,Grow cycle: Rough trim
 Player_LookGreenSmell_01,Player,LookGreenSmell,Inspect,Dry on the outside. Smells like a mowed lawn.,4,Grow cycle: Green smell
 Player_LookCrumbly_01,Player,LookCrumbly,Inspect,It crumbles to bits. The smell's mostly a rumor.,4,Grow cycle: Over-dried
-Player_LookMoldy_01,Player,LookMoldy,Inspect,Grey fuzz in the middle. Smells like a towel left in a gym bag.,4,Grow cycle: Mold
+Player_LookMoldy_01,Player,LookMoldy,Inspect,Gray fuzz in the middle. Smells like a towel left in a gym bag.,4,Grow cycle: Mold
 Player_LookSeeds_01,Player,LookSeeds,Inspect,Little hard seeds tucked all through it. Surprise. Lots of surprises.,4,Grow cycle: Seeded bud
 Player_LookGood_01,Player,LookGood,Inspect,"Tight, frosty, smells loud. Huh. I made that.",4,Grow cycle: Good bud
 Player_StemBends_01,Player,StemBends,Inspect,The stem just bends. Very flexible. Good for it.,4,"Grow cycle: Stem on the line, wet"
@@ -1255,7 +1255,7 @@ Player_JarFog_01,Player,JarFog,Inspect,The glass is fogged from the inside. Some
 Player_JarCrisp_01,Player,JarCrisp,Inspect,They rattle. Dry as crackers.,4,Grow cycle: Crisp in the jar
 Player_JarGreenSmell_01,Player,JarGreenSmell,Inspect,Smells like grass clippings with a lid on.,4,Grow cycle: Green smell in the jar
 Player_JarGoodSmell_01,Player,JarGoodSmell,Inspect,"Opened it and the smell filled the room. The whole room. Hello, neighbors.",4,Grow cycle: Good smell
-Player_JarMoldy_01,Player,JarMoldy,Inspect,"Grey fuzz in the jar, and it smells like a flooded basement.",4,Grow cycle: Mold in the jar
+Player_JarMoldy_01,Player,JarMoldy,Inspect,"Gray fuzz in the jar, and it smells like a flooded basement.",4,Grow cycle: Mold in the jar
 Player_LoupeClear_01,Player,LoupeClear,Inspect,"Tiny beads on stalks, clear as water. Like very small glass.",4,Grow cycle: Loupe: clear heads
 Player_LoupeCloudy_01,Player,LoupeCloudy,Inspect,The beads have gone milky. A whole tiny frosted field.,4,Grow cycle: Loupe: cloudy heads
 Player_LoupeSomeAmber_01,Player,LoupeSomeAmber,Inspect,"Mostly milky, with a few gone the color of honey.",4,Grow cycle: Loupe: some amber

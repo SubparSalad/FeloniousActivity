@@ -1,8 +1,7 @@
 # Resume: grow cycle words
-Status: lines written and added; PR being opened.
+Status: PR 249 open; full second pass done; merging once GitHub's checks pass.
 Decisions: rows are Version 4, Note starts "Grow cycle:"; no Slice column here ("Make better bud sell for more" adds it and tags them GrowersCut). Only Lenny, Kai, Nadia have cause lines.
-Done: 99 DT_Barks rows, 2 tokens, fact pass (keyword-filtered, no wrong plant text found).
+Done: 99 DT_Barks rows, 2 tokens, fact pass over every plant line (one wrong line fixed: Nadia_LowQuality).
 Open: none.
-Next: merge the PR; tell the slice threads the Situation names (Data/Story/README.md).
-Risks: the code may want other Situation names; rename rows to match.
-Note for an implementer: 20-game-check.md "Clear fixes" 1-2 are code bugs, not text.
+Next: merge PR 249; tell the slice threads the Situation names (Data/Story/README.md).
+Risks: the code may want other Situation names; rename rows to match. docs/story/demo-script.md is generated: after a merge conflict run python3 Tools/story.py build.
