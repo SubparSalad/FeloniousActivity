@@ -1,0 +1,39 @@
+# Answers from the cards
+
+What the developer picked on the cards of 23 December 2026, and the ideas they typed instead. Nothing here is built yet.
+
+## Prices, discounts and fat bags
+
+**The developer's own idea,** in their words: "You should set a price, but every now and again customers will try to get a discount out of you due to various reasons in game. When they get to the door, in text or call or in person they'll agree to the price and later possibly switch it up. We need a Random Number Generator system if we don't have one already to deal with that sort of thing. You should be able to over charge or undercharge depending on how fat the bags are."
+
+**The rule, as read from that:**
+
+1. You set the price. The customer agrees by text, on a call or in person, and that is the deal.
+2. Now and then a customer tries for less, when they order or at the door after agreeing. You hold your price, meet in the middle or give it to them. If you hold, they may walk.
+3. The bag's real weight counts. A fat bag can be sold for more, or at the agreed price to keep a customer happy. A skinny bag at full price is overcharging, and the customer may notice.
+4. Raising the price at the door without a fatter bag goes away. The third play test found it was the best way to make money.
+
+**What the game has now.** The economy already has one seeded random stream, so the same save plays out the same way (`Economy/EconomyModel.cpp`). It decides who texts when and who walks. A customer haggles only when your price is above their usual one, and a bag is priced by its size, not by what it really weighs. So the new parts are the discount tries and the price by weight.
+
+**Reasons a customer can give** (assumptions, each a row in a table):
+
+| Reason | When it is true | Where it comes from |
+| --- | --- | --- |
+| Short on cash | Just before their payday, or their weekly budget is nearly spent. `DT_Customers` has both | [The Week](https://theweek.com/articles/453341/secret-logic-drug-deals), on interviews with St. Louis dealers |
+| "I always buy from you" | They're a regular | [Vice](https://www.vice.com/sv/article/how-not-to-treat-weed-dealers-according-to-weed-dealers/), where dealers complain about it |
+| Can I pay you later? | Already planned for version 3 as `AsksForCreditChance` | The same article |
+| This looks small, or not as good as last time | The bag is light or the bud is weak | [Money Talks News](https://www.moneytalksnews.com/slideshows/selling-your-stuff-dont-fall-for-these-5-negotiating-tricks/), on ordinary private sales |
+| Somebody else is cheaper | Never checkable before rivals exist | The same article |
+| I only have big bills | A coin toss | The same article |
+
+**My picks, easy to change:** most reasons are true and some are a bluff, so knowing a customer's payday and habits pays off. Each customer has their own chance of trying it. The roll belongs to the order, so closing and opening the game never rolls it again.
+
+**For the job that builds it:** the chances and reasons are table rows, not code. Measure the first two weeks again afterwards, because haggling moves week one's rent. The row about the price in the third play test's list is answered by this.
+
+## Picked on the cards
+
+| Question | Picked | What it means |
+| --- | --- | --- |
+| What happens to bud your regulars don't buy in the first two weeks? | **Someone buys the extra cheap** | A new buyer takes leftovers by weight at a low price, so a big harvest always pays something. `ContactBuysPerGramUSD` is already a game rule, 0 on version one's row and 4 on the full demo's, and the economy model doesn't use it yet |
+| Can friends keep playing your shared game when you're away? | **Yes, anyone you invited** | [The friends design](../multiplayer.md) stays as it is: any member can open the room again and carry on |
+| What does losing your room cost after the first two weeks? | **Go back to an earlier result card** | [The plan after the fortnight](../mobile-game.md#after-the-fortnight) stays as it is: a card every two weeks is a save point. The first two weeks still start over from day 1 |
