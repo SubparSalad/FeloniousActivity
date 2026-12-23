@@ -154,7 +154,7 @@ SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders,
 	RegularsRandomState, Regulars)
 SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
-	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, PreRolls)
+	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls)
 SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety, Score)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
@@ -219,8 +219,10 @@ SAVE_FIELDS(CrewSim::FPlace, Post, QuietWorkers)
 SAVE_FIELDS(RoadSim::FRoad, Minute, RandomState, Vehicles, NextVehicle, Deliveries, Travelers)
 SAVE_FIELDS(RoadSim::FVehicle, Id, Row, Broken, Meters, BreaksAt, TagUntil, InNameOf)
 SAVE_FIELDS(RoadSim::FDelivery, Order, Customer, Place, From, Until, State)
-SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore)
-SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown)
+SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore, Ticketed)
+SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown, Load)
+SAVE_FIELDS(RoadSim::FHeld, Grams, ProofGrams, Cash, bTools)
+SAVE_FIELDS(RoadSim::FLoad, At)
 
 // An arrest: section 63
 SAVE_FIELDS(CustodySim::FCustody, Minute, RandomState, Phase, Convictions, bEverMissedCourt, Photo, Lawyer, Docket, Terms, Took, SlotsOnDay, SlotsUsed,
@@ -327,7 +329,7 @@ NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
 NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count)
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway)
 NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)
@@ -440,8 +442,6 @@ NOT_SAVED(RoadSim::FAnswerRow, FromTables)
 NOT_SAVED(RoadSim::FVehicleRow, FromTables)
 NOT_SAVED(RoadSim::FData, FromTables)
 NOT_SAVED(RoadSim::FEvent, HandedOver, Type, Minute, Order, Customer, Vehicle, Reason)
-NOT_SAVED(RoadSim::FHeld, WorkedOut, Grams, ProofGrams, Cash, bTools) // the server counts it from the items, which their own containers save
-NOT_SAVED(RoadSim::FLoad, WorkedOut, At)
 NOT_SAVED(RoadSim::FSeen, HandedOver, Vehicle, bLightsOn, bPhoneInHand, bSpeeding, bCheckpoint, bSuspect, bCarKnown)
 NOT_SAVED(RoadSim::FStopEnd, HandedOver, bOver, Reason, OnTicket, Ticket, bWarning, Vehicle, bPlateRun, bPattedDown, Search, FoundIn, Grams, Cash,
 	bTools, bLosesCar, bPassed, bClears, Minutes)
