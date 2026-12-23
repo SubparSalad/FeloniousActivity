@@ -64,6 +64,10 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.VegLightHours = VegLightHours;
 	Out.FlowerLightHours = FlowerLightHours;
 	Out.FlowerTriggerLightHours = FlowerTriggerLightHours;
+	Out.BrokenNightsToMaleFlowers = BrokenNightsToMaleFlowers;
+	Out.UnstableStrainNightShare = UnstableStrainNightShare;
+	Out.GoodNightFade = GoodNightFade;
+	Out.MaleFlowersOpenGameDays = MaleFlowersOpenGameDays;
 	Out.LightStarvationBelow = LightStarvationBelow;
 	Out.LowLightStretch = LowLightStretch;
 	Out.StressThreshold = StressThreshold;
@@ -127,6 +131,8 @@ FPlantLook FPlantLook::FromModel(const PlantSim::FLook& Look)
 	Out.Yellowing = Look.Yellowing;
 	Out.TipBurn = Look.TipBurn;
 	Out.Legginess = Look.Legginess;
+	Out.bMaleFlowers = Look.bMaleFlowers;
+	Out.MaleFlowersOpen = Look.MaleFlowersOpen;
 	Out.WaterLevel = Look.WaterLevel;
 	Out.ClearShare = Look.ClearShare;
 	Out.CloudyShare = Look.CloudyShare;

@@ -249,14 +249,22 @@ namespace PlantSim
 	bool ShowsPollenSacs(const FPlantGenes& Genes, const FPlant& Plant);
 
 	// Whether the plant is shedding pollen right now, so it can seed flowering
-	// females in the same room.
+	// females in the same room. A female whose male flowers have opened after broken
+	// nights sheds too, though she has no sacs to spot (FLook::bMaleFlowers shows hers).
 	bool ShedsPollen(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 
 	// Pollen from Father reaches Mother. Works when Father sheds pollen and Mother is
 	// a flowering female that isn't seeded yet. The first pollen wins. Returns true
 	// if Mother is now seeded. A plant can pollinate itself if it is sex-reversed.
+	// Pollen from any female gives feminized seeds.
 	bool Pollinate(FPlantGenes& Mother, const FPlant& MotherPlant, const FPlantGenes& Father,
 		const FPlant& FatherPlant, const FGeneticsRules& Rules);
+
+	// Broken nights (docs/proposals/broken-nights.md): a female whose male flowers have
+	// opened seeds herself with her own pollen. Call it every hour next to the plant
+	// model, or when the model reports Event::MaleFlowersOpened. Returns true the hour
+	// she becomes seeded; false if she already was, or genetics are off for her.
+	bool SelfSeed(FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 
 	// How many seeds a seeded plant gives at harvest. 0 for a plant that isn't seeded.
 	int SeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);

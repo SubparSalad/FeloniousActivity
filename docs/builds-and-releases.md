@@ -143,7 +143,7 @@ All of this is stage 4 work. The clicks are in [Steam builds](guides/steam-build
 - **Depots** are the boxes of files Steam hands out. The game has two: Linux and Windows. Steam gives each player the right one.
 - **Branches** are versions of the game side by side: `default` for everybody, and `playtest`, with a password, for people who own the game ([branches](https://partner.steamgames.com/doc/store/application/branches)).
 - **Before release,** a few friends get in with [Release State Override keys](https://partner.steamgames.com/doc/features/keys), and a crowd with [Steam Playtest](https://partner.steamgames.com/doc/features/playtest), which is free and keeps wishlists and reviews apart.
-- **Cloud saves** can carry a run between Linux and Windows ([Valve](https://partner.steamgames.com/doc/features/cloud)). Leave out `Run.faowner`, `Run.fasave.next`, `Run.fajournal.damaged` and `GameUserSettings.ini`, which belong to one PC.
+- **Cloud saves** can carry a run between Linux and Windows ([Valve](https://partner.steamgames.com/doc/features/cloud)). Leave out `Run.faowner`, `Run.fasave.next`, `Run.fajournal.damaged`, `Run.fasave.other` and `GameUserSettings.ini`, which belong to one PC.
 
 ## Crash reports
 

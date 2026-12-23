@@ -76,10 +76,6 @@ namespace SaveSim
 	FSection WriteRunInfo(const FRunInfoSave& Info);
 	bool ReadRunInfo(const FSection& Section, FRunInfoSave& Out, std::string& OutProblem);
 
-	// Whether a save's sections hold a run to continue: anything besides the run info, which
-	// the game writes by itself whenever it opens a save.
-	bool HoldsRun(const FSections& Sections);
-
 	// ---- Clock: section 2, one per save ----
 
 	inline constexpr std::uint16_t ClockVersion = 1;
@@ -172,4 +168,10 @@ namespace SaveSim
 	// Fails, with a message for the player, if any section was saved by a newer
 	// version of the game. Run it right after loading, before anything reads the save.
 	bool CheckVersions(const FSections& Sections, std::string& OutProblem);
+
+	// Whether a save holds a run somebody began: any part of one, and not only the run info, which
+	// the game writes at every start to note which build opened the save. The title screen's
+	// Continue goes by this, so a save that was only ever opened, or was deleted for a new run
+	// that never began, offers nothing to continue.
+	bool HoldsRun(const FSections& Sections);
 }
