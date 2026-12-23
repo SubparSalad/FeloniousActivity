@@ -1,8 +1,8 @@
 # Resume: make the data check catch bad tables
 
-Status: built and committed on claude/project-thread-jzzpny; being attacked and reviewed by six helpers.
+Status: built, attacked and reviewed; fixes committed on claude/project-thread-jzzpny; opening the pull request.
 Decisions: the guard for "the game refuses it" is Tools/check-loaders.py, run by check-repo.sh after the data check.
-Done: the four tool bugs and both gaps of the visit check (Python and C++); tests added; 1258 sim tests passed.
-Open questions: none.
-Next: 1) fix what the helpers find 2) merge main, run check-repo.sh 3) open one pull request, merge when checks pass.
-Risks: the guard builds C++ on first run (about 11 s here) and is skipped where there is no compiler.
+Done: the four tool bugs, the visit check (Python and C++), what six helpers found; 1330 sim tests passed.
+Open questions: none. Bugs found and left open have their own files in docs/bug-hunt/bugs/.
+Next: 1) tool tests and check-repo.sh 2) open one pull request 3) merge when checks pass.
+Risks: the guard builds C++ on first run (about 11 s) and is skipped where there is no compiler.

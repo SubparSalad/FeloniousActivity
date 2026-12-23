@@ -45,6 +45,7 @@ PROGRAM = r"""
 #include "GrowRoomData.h"
 #include "HallwayData.h"
 #include "HeatData.h"
+#include "InvestigatorData.h"
 #include "LaunderingData.h"
 #include "NerveData.h"
 #include "PlantData.h"
@@ -130,6 +131,7 @@ int main(int, char** Arguments)
 		Say(Of("fronts"), LoadFrontDataForPreset(Data, Preset, Money).Problems);
 		Say(Of("heat"), LoadHeatData(Data, Preset).Problems);
 		Say(Of("case"), LoadCaseDataForPreset(Data, Preset).Problems);
+		Say(Of("investigator"), LoadInvestigatorDataForPreset(Data, Preset).Problems);
 		Say(Of("crew"), LoadCrewDataForPreset(Data, Preset).Problems);
 		Say(Of("road"), LoadRoadDataForPreset(Data, Preset).Problems);
 		Say(Of("property"), LoadPropertyDataForPreset(Data, Preset).Problems);
@@ -144,6 +146,10 @@ int main(int, char** Arguments)
 	for (const std::string& Row : Rows(Data + "/Law/DT_CaseRules.csv"))
 	{
 		Say("case, " + Row, LoadCaseData(Data, Row).Problems);
+	}
+	for (const std::string& Row : Rows(Data + "/Law/DT_InvestigatorRules.csv"))
+	{
+		Say("investigator, " + Row, LoadInvestigatorData(Data, Row).Problems);
 	}
 	for (const std::string& Row : Rows(Data + "/Road/DT_RoadRules.csv"))
 	{
