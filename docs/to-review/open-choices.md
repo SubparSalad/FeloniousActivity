@@ -40,6 +40,7 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 | What does the game add first after your first two weeks? | **New customers** | [The order of the steps](../mobile-game.md#each-step-up-and-how-the-room-answers) stays as it is: new regulars, then the journal, tastes and a second pot |
 | What can you do when a customer wants more than you have? | **Offer them less by text** | New: you answer that you can do an eighth instead of a quarter, and they say yes or no. It answers the row about Lenny's quarters in [the third play test's list](play-test-3.md) |
 | May the phone game download more, for sharper pictures and music? | **Yes, up to about 7 MB** | The start stays as small as it is. [The limits in full](aaa-polish.md) are the first row of the polish job's list |
+| What happens if you cut a plant far too early? | **Warn me once, then let me** | New: the game says it's mostly leaf and asks if you're sure. Cut anyway and you get next to nothing. It answers the row about eight snips and 0.04 g in [the third play test's list](play-test-3.md) |
 | Is hitting the exact weight on the scale a skill? | **Yes, but after the growing steps** | [Bud by bud](../mechanics/01-bud-by-bud.md) is built once drying, curing and the rest are done, and before the demo goes out. It is idea D1 in [similar games](../research/similar-games.md), and it replaces holding Add |
 
 ## The two strains the demo starts with
