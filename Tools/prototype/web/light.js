@@ -8,9 +8,9 @@
 //
 // It draws only when a light changes, never every frame, so at rest it costs the battery nothing.
 // The sum is the same one as bake.py's mix() and tone.py: change one and change the others.
-// Tools/prototype/build/light.test.mjs holds the numbers they have to agree on.
+// Tools/prototype/build/pictures.test.mjs holds the numbers they have to agree on.
 
-const SLOTS = 6; // how many lamps can shine on one wall at a time
+export const SLOTS = 6; // how many lamps can shine on one wall at a time
 
 const VERTEX = `
 attribute vec2 corner;

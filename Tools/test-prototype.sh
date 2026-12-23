@@ -182,6 +182,10 @@ echo "The close-up drawings:"
 "$NODE" "$BUILD/closeups.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+echo "The rendered pictures: their light, the plant's shape and their lists:"
+"$NODE" "$BUILD/pictures.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 echo "The playtest report:"
 "$NODE" "$BUILD/robot.mjs" report "$WEB" "$PLAYED"
 cd "$PLAYED" # the report prints the log's path, so both have to read it by the same one

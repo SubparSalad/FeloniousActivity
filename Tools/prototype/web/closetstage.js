@@ -138,7 +138,7 @@ function build(node, things, plantPictures, mixer) {
   for (let i = 0; i < 3; i += 1) make('i', `puff p${i}`, pot);
   make('i', 'seed-drop', pot);
   // Water that has run through: three drops off the bottom of a pot that got too much.
-  for (let i = 1; i <= 3; i += 1) make('i', `drip d${i}`, pot);
+  for (let i = 1; i <= 3; i += 1) make('i', `seep seep-${i}`, pot);
   const plantSpot = make('div', 'plant-spot', inside);
   plantSpot.style.cssText = `left:${SOIL.x}px;top:${SOIL.y}px;`;
   const plant = createLivePlant(plantPictures);
@@ -320,8 +320,10 @@ function build(node, things, plantPictures, mixer) {
     now.soil = Boolean(pot_.soil);
     now.planted = Boolean(pot_.planted);
     pot.classList.toggle('filled', Boolean(pot_.soil));
+    // In steps of a fiftieth: while water is poured the number changes at every tick, and each
+    // change that reaches the page starts a new fade there.
     soil.dry.style.opacity = pot_.soil ? 1 : 0;
-    soil.wet.style.opacity = pot_.soil ? Math.min(1, water * 1.25) ** 0.9 : 0;
+    soil.wet.style.opacity = pot_.soil ? (Math.round(Math.min(1, water * 1.25) ** 0.9 * 50) / 50).toFixed(2) : 0;
     soil.soaked.style.opacity = !pot_.soil ? 0 : pot_.dripping ? 1 : pot_.rootsSoaked ? 0.8 : 0;
     dimple.classList.toggle('sown', pot_.stage === 'Seed');
 

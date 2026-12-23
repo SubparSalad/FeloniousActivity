@@ -401,7 +401,7 @@
 }
 
 /* Too much water runs out of the bottom of the pot. */
-.pot .drip {
+.pot .seep {
   width: 3px;
   height: 3px;
   border-radius: 50%;
@@ -410,18 +410,18 @@
 }
 
 /* They seep out at the foot of the pot and fall the last bit to the floor. */
-.pot .d1 { left: 172px; top: 490px; }
-.pot .d2 { left: 195px; top: 492.5px; }
-.pot .d3 { left: 210px; top: 490.5px; }
+.pot .seep-1 { left: 172px; top: 490px; }
+.pot .seep-2 { left: 195px; top: 492.5px; }
+.pot .seep-3 { left: 210px; top: 490.5px; }
 
-.pot.dripping .drip {
-  animation: drip-falls 0.9s ease-in infinite;
+.pot.dripping .seep {
+  animation: seep-falls 0.9s ease-in infinite;
 }
 
-.pot.dripping .d2 { animation-delay: 0.3s; }
-.pot.dripping .d3 { animation-delay: 0.55s; }
+.pot.dripping .seep-2 { animation-delay: 0.3s; }
+.pot.dripping .seep-3 { animation-delay: 0.55s; }
 
-@keyframes drip-falls {
+@keyframes seep-falls {
   0% { transform: translateY(-6px); opacity: 0; }
   25% { opacity: 1; }
   100% { transform: translateY(7px); opacity: 0; }
@@ -430,22 +430,22 @@
 /* Camera movement: Reduced. The water is a still run, and a soaked pot shows its drops hanging. */
 :root.calm .water.on .drop,
 :root.calm .water.on .splash,
-:root.calm .pot.dripping .drip {
+:root.calm .pot.dripping .seep {
   animation: none;
 }
 
-:root.calm .pot.dripping .drip {
+:root.calm .pot.dripping .seep {
   opacity: 0.9;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .water.on .drop,
   .water.on .splash,
-  .pot.dripping .drip {
+  .pot.dripping .seep {
     animation: none;
   }
 
-  .pot.dripping .drip {
+  .pot.dripping .seep {
     opacity: 0.9;
   }
 }

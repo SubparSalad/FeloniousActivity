@@ -1,6 +1,6 @@
 """Turns light into the colors a screen shows. The game's light mixer (Tools/prototype/web/light.js)
 does the same sum on the phone, so a loose thing rendered here sits right on a wall lit there.
-Change one and change the other: Tools/prototype/build/light.test.mjs holds the numbers they share."""
+Change one and change the other: Tools/prototype/build/pictures.test.mjs holds the numbers they share."""
 
 import numpy as np
 

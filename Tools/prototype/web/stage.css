@@ -70,10 +70,11 @@
 
 .plant-layer,
 .plant,
+.plant-body,
 .spray,
 .leaf,
 .blade,
-.bud,
+.plant-bud,
 .sway {
   width: 0;
   height: 0;
@@ -84,7 +85,7 @@
 .leaf,
 .blade,
 .stalk,
-.bud,
+.plant-bud,
 .stem {
   transition: transform 0.9s var(--springy);
 }
@@ -122,7 +123,7 @@
 .plant.slow .leaf,
 .plant.slow .blade,
 .plant.slow .stalk,
-.plant.slow .bud,
+.plant.slow .plant-bud,
 .plant.slow .stem {
   transition-duration: 1.9s;
 }
@@ -136,7 +137,7 @@
   opacity: 0;
 }
 
-.bud .sprite {
+.plant-bud .sprite {
   transition: opacity 1.4s ease;
 }
 
@@ -175,12 +176,15 @@
   50% { transform: rotate(0.6deg); }
 }
 
-.plant.perk {
-  animation: plant-perk 0.7s var(--springy) 1, plant-lean 9s ease-in-out 0.7s infinite;
+/* The bob is played on a box inside the leaning one. Two motions on one box can't both be left
+   to the phone's graphics chip: the page then works out every frame itself, and with a whole plant
+   inside the box that was measured at more than everything else the closet does. */
+.plant-body.perk {
+  animation: plant-perk 0.7s var(--springy) 1;
 }
 
-.plant.cheer {
-  animation: plant-cheer 0.9s var(--springy) 1, plant-lean 9s ease-in-out 0.9s infinite;
+.plant-body.cheer {
+  animation: plant-cheer 0.9s var(--springy) 1;
 }
 
 @keyframes plant-perk {
@@ -198,7 +202,8 @@
 /* Camera movement: Reduced, or a phone set to reduce motion. Nothing sways or bobs. What the
    plant has to tell you (taller, hanging, yellow) still changes, at once. */
 :root.calm .stage .sway,
-:root.calm .stage .plant {
+:root.calm .stage .plant,
+:root.calm .stage .plant .plant-body {
   animation: none;
 }
 
@@ -208,7 +213,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage .sway,
-  .stage .plant {
+  .stage .plant,
+  .stage .plant .plant-body {
     animation: none;
   }
 
