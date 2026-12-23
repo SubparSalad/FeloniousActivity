@@ -11,7 +11,7 @@ Everything for telling people about the game, written ahead of time. **Nothing h
 | [Community](community.md) | Which places to post in and which to skip, when to open a Discord, its rules, and what to say when something goes wrong | The first half, yes. Your own Discord waits for the demo. |
 | [Wishlists and festivals](wishlists.md) | What to do from the store page to launch, which festivals to enter, what costs money | No. It waits for the Steam page. **Nothing to enter in 2027.** |
 | [Press and creator pitch](press-pitch.md) | Short descriptions, a fact sheet, three emails and answers to hard questions | No. It waits for something people can play. |
-| [Logo and store art](logo-and-capsules.md) | Four ideas for the logo, each with Steam's pictures | Yes: pick one |
+| [Logo and store art](logo-and-capsules.md) | The logo (the blinds, picked 23 December 2026) and Steam's pictures, with the three ideas not chosen | No. Three sizes are still to draw. |
 | [Steam store page](steam-store-page.md) | The page's text, tags, pictures and trailer brief | No. It waits for demo version 2, or stage 4. |
 
 The [marketing plan](https://claude.ai/artifact/8jtiKVuAzsFZWkBs9PPvs7) (private to the project's owner) has the reasons and the goals. Which communities to use is now on the [community page](community.md), with what each one says about AI.
