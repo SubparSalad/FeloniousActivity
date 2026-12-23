@@ -47,7 +47,7 @@ Start from what the player does, feels and risks: **you check in on a plant and 
 
 | Left out | Why |
 | --- | --- |
-| Ads, purchases, paid currency, loot boxes | How the game earns money is your choice. Nothing is built until you choose ([options](#how-it-could-earn-money)) |
+| Ads, purchases, paid currency, loot boxes | None. The phone game is free, [picked on 23 December 2026](#how-it-could-earn-money) |
 | Energy bars and timers that stop you playing | They exist to sell the skip. Without a shop that takes real money they're only friction |
 | Notifications | A browser game can only send them once it's on the home screen, and asking early is the thing Apple says not to do |
 | Leaderboards, guilds, chat | They need accounts and a server, and the game is played alone |
@@ -388,6 +388,8 @@ One pull request each, in this order, each playable alone in the browser. Rules 
 - **Not measured:** what the gear does (today's core has one pot and one lamp, so the second pot is a stand-in: the harvest doubled); the friend rule itself (the days come from the robots' sale logs); pre-rolls, tastes, fading, air and smell in play. The robots ask one price and never miss a knock, which a person will. Nobody has played any of it.
 
 ## How it could earn money
+
+**Picked on 23 December 2026: nothing, it's the advert.** The phone game is free, with no ads and nothing to buy, and it links to the PC game's wishlist once that page exists. The other ways stay here in case you change your mind.
 
 Nothing here is built. Each store account costs money too (Apple $99 a year, Google $25 once), so none is opened without your yes.
 
