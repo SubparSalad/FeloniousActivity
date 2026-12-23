@@ -5,7 +5,7 @@ shut door now goes at once, and only the door, its frame and the wall fade.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
-Link: https://github.com/SubparSalad/FeloniousActivity/pull/NNN
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/334
 Commit: 56ff93a2a8c5
 Title: The shut closet turned see-through for a moment
 Page: browser-controls
