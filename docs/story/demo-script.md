@@ -546,9 +546,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The morning after the first harvest: three starter strains (idea #288).*
 
-**Plumber:** next one's your pick. northern lights, same as before. master kush. maui wowie
+**Plumber:** next one's your pick. northern lights, same as before. afghan kush. maui wowie
 
-**Plumber:** master kush keeps to itself. maui wowie pays better, and they can smell it from the stairs
+**Plumber:** afghan kush keeps to itself. maui wowie pays better, and they can smell it from the stairs
 
 - ▸ *Which one sells best?* → `03`
 - ▸ *Which one's safest?* → `04`
@@ -559,7 +559,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 → `05`
 
-`04` **Plumber:** none of them. master kush is the closest
+`04` **Plumber:** none of them. afghan kush is the closest
 
 `05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
 
@@ -7623,7 +7623,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_Strain_QuietNeighbor** · paper note · v4
 
-- Master Kush. Smells like a church in the woods. Won't flower unless it gets a long, dark night, every night.
+- Afghan Kush. Smells like a forest floor with pepper on it. Won't flower unless it gets a long, dark night, every night.
 
 **Journal_Strain_RentParty** · paper note · v4
 
@@ -7692,7 +7692,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
-- Master Kush. Master of what, the packet doesn't say.
+- Afghan Kush. From the Hindu Kush. I had to look up where that is.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 
