@@ -413,6 +413,52 @@ SIM_TEST("heat saved and loaded every few hours plays out exactly like heat that
 		+ std::to_string(Inspections) + ") and knocks (" + std::to_string(Knocks) + ")");
 }
 
+SIM_TEST("heat started part way through a run is hour for hour the heat of a run where nothing happened until then")
+{
+	const std::int64_t Day5 = 4 * HeatSim::MinutesPerDay;
+	// Midnight, the small hours, the wake-up hour, an afternoon and the last minute of the day.
+	for (const std::int64_t Now : { Day5, Day5 + 3 * 60, Day5 + 7 * 60, Day5 + 14 * 60 + 37, Day5 + 23 * 60 + 59 })
+	{
+		HeatSim::FHeat FromDayOne = HeatSim::NewHeat(Demo(), 11);
+		while (FromDayOne.Minute + HeatSim::MinutesPerHour <= Now)
+		{
+			HeatSim::AdvanceGameHour(FromDayOne, Demo(), {});
+		}
+		HeatSim::FHeat Late = HeatWhenMissing(Demo(), 11, Now);
+		std::string Why;
+		const std::string When = "started at minute " + std::to_string(Now);
+		EXPECT_TRUE(SameHeat(FromDayOne, Late, &Why), When + " (first difference: " + Why + ")");
+
+		bool bSame = true;
+		for (int Hour = 0; bSame && Hour < 10 * HeatSim::HoursPerDay; ++Hour)
+		{
+			const FHourLog A = PlayScriptedHour(FromDayOne, Demo());
+			const FHourLog B = PlayScriptedHour(Late, Demo());
+			bSame = SameHour(A, B);
+		}
+		EXPECT_TRUE(bSame && SameHeat(FromDayOne, Late, &Why), When + ": and the ten days after play the same");
+	}
+}
+
+SIM_TEST("a save with no heat gets heat at the save's clock, and that heat saves and loads")
+{
+	const std::int64_t Now = 4 * HeatSim::MinutesPerDay + 23 * 60 + 15;
+	const HeatSim::FHeat Heat = HeatWhenMissing(Demo(), 7, Now);
+	std::string Why;
+	EXPECT_TRUE(SameHeat(Heat, HeatSim::NewHeat(Demo(), 7, Now), &Why), "it is the model's heat for that time (first difference: " + Why + ")");
+	EXPECT_TRUE(Heat.Minute == Now - 15 && Heat.Today.Day == 5, "on day 5 at 23:00, not at minute " + std::to_string(Heat.Minute));
+
+	// Whatever the clock says, the save code must be able to read back what it was given.
+	for (const std::int64_t Clock : { Now, std::int64_t{ -5 }, std::numeric_limits<std::int64_t>::max() })
+	{
+		const HeatSim::FHeat Started = HeatWhenMissing(Demo(), 7, Clock);
+		HeatSim::FHeat Back;
+		std::string Problem;
+		EXPECT_TRUE(RoundTrip(Started, Back, Problem), "asked for minute " + std::to_string(Clock) + ": " + Problem);
+		EXPECT_TRUE(SameHeat(Started, Back, &Why), "and comes back the same (first difference: " + Why + ")");
+	}
+}
+
 SIM_TEST("a reload during an announced inspection keeps its day and hour, and a reload past it still brings the inspector")
 {
 	HeatSim::FHeat Heat = HeatSim::NewHeat(Demo(), 9);

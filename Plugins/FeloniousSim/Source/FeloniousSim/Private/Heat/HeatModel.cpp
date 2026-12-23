@@ -309,17 +309,28 @@ namespace HeatSim
 
 	FHeat NewHeat(const FData& Data, std::uint64_t Seed)
 	{
+		return NewHeat(Data, Seed, WakeUpMinute(Data.Rules));
+	}
+
+	FHeat NewHeat(const FData& Data, std::uint64_t Seed, std::int64_t Now)
+	{
 		// The game hands the run's one seed to every system, and the selling model starts its
 		// stream from the seed itself. Heat starts from a different number, or the patrol and
 		// the knock would follow the regulars' texts roll for roll. The case file and the
 		// regulars' memory each have a number of their own too; no seed brings two of these
 		// streams within millions of rolls of each other.
 		constexpr std::uint64_t HeatStream = 0xE7037ED1A0B428DBull;
+		// No clock reaches this (over 2,700 in-game years); past it, day numbers and saves stop fitting.
+		constexpr std::int64_t LatestStart = std::int64_t{ 1'000'000 } * MinutesPerDay;
+		const std::int64_t Wake = WakeUpMinute(Data.Rules);
+		const std::int64_t Within = Now < Wake ? Wake : (Now > LatestStart ? LatestStart : Now);
 		FHeat Heat;
-		Heat.Minute = WakeUpMinute(Data.Rules);
+		// Heat runs in whole hours: started mid-hour, its hours would never line up with the clock's.
+		Heat.Minute = FloorDiv(Within, MinutesPerHour) * MinutesPerHour;
 		Heat.RandomState = Seed ^ HeatStream;
 		Heat.HighestLevel = LevelFor(0.f, Data);
-		StartDay(Heat, DayOf(Heat.Minute));
+		// The day of the last wake-up, as AdvanceGameHour counts it: after midnight, still yesterday's.
+		StartDay(Heat, DayOf(Heat.Minute - Wake));
 		StartSummary(Heat, Data);
 		return Heat;
 	}
