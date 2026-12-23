@@ -349,7 +349,9 @@ The plant line is the safety net for a run that is going wrong without the playe
 
 ![Title screen](wireframes/v1-09-title.svg)
 
-**Shows:** Continue (only when a save exists, with its day and cash), New run, Settings, Quit, and the build number. With a save, New run asks first, and the safe answer has focus. It also asks when a save is there that the game can't open, because the red line may just have told the player to keep it.
+**Shows:** the game's logo and tagline, Continue (only when a save exists, with its day and cash), New run, Settings, Quit, and the build number. With a save, New run asks first, and the safe answer has focus. It also asks when a save is there that the game can't open, because the red line may just have told the player to keep it.
+
+**The logo** is [the blinds](../marketing/logo-and-capsules.md), shown as a picture and not typed words. It's the one color version, in the paper white of the other words: the logo's stronger red and blue are [only for store art](../marketing/logo-and-capsules.md#change-something). [Bringing the picture into Unreal](../guides/demo-screens/title.md#part-3-bring-in-the-logo) is part of the build guide.
 
 **Inputs:** mouse, or D-pad and A; Esc or B backs out of the question.
 

@@ -36,7 +36,7 @@ For people who like watching games get made. It says "gray boxes on purpose" in 
 | --- | --- | --- | --- | --- | --- |
 | 0:00.0 | 1.4 s | Knock | The front door rattling with Lenny's own knock | *[Knock knock. Knock.]* | `SW_Knock_Lenny_01`, `SW_FrontDoor_Rattle_01`, (`SW_Amb_Hallway_Loop`) |
 | 0:01.4 | 3.0 s | Handover | A bag going out and cash coming in through a gap ten centimeters wide | "Pass it through the chain? Like a drive-through." | `SW_DoorChain_Clank`, `SW_CashTake_01` |
-| 0:04.4 | 2.0 s | Title | The name on black | **Early prototype. Gray boxes on purpose.** | (`SW_Music_Neighbor4C_Loop`) |
+| 0:04.4 | 2.0 s | Title | The logo on black | **Early prototype. Gray boxes on purpose.** | (`SW_Music_Neighbor4C_Loop`) |
 | 0:06.4 | 2.4 s | FirstLight | The first frame of the game: waking up facing a closet with light coming out of it | **One room.** | (`SW_Amb_LampHum_Loop`) |
 | 0:08.8 | 2.4 s | Note | Reading the landlord's note on the fridge | "RENT IS $160 CASH EVERY SUNDAY." | `SW_ClosetCreak_Short` |
 | 0:11.2 | 1.6 s | JarEmpty | The cash jar on its shelf with $60 in the bottom | **You have $60.** | `SW_CashCount_01` |
@@ -47,7 +47,7 @@ For people who like watching games get made. It says "gray boxes on purpose" in 
 | 0:22.6 | 1.6 s | Name | Typing a name for the product | **Name it.** |  |
 | 0:24.2 | 1.8 s | Order | The phone buzzes on the table and Lenny's order text comes up | "An eighth of the Kevin please" | `SW_PhoneBuzz_01` |
 | 0:26.0 | 1.6 s | JarFull | Money landing in the jar, and the pile inside going up a step | **Make rent.** | `SW_CashCount_02` |
-| 0:27.6 | 2.4 s | EndCard | The name, then the tagline | **Suspected of everything. Convicted of nothing.** | `SW_FrontDoor_Close` |
+| 0:27.6 | 2.4 s | EndCard | The logo, then the tagline | **Suspected of everything. Convicted of nothing.** | `SW_FrontDoor_Close` |
 <!-- END GENERATED: cut-A -->
 
 ## Cut B: The knock
@@ -66,7 +66,7 @@ The one that matters most. It starts at the worst moment, goes back two weeks, s
 | 0:07.5 | 0.9 s | ClosetShut | The closet door swinging shut on a dark closet |  | `SW_ClosetCreak_Short` |
 | 0:08.4 | 1.2 s | ClearTable | Hands taking the bags off the table two at a time. Cut before they go anywhere |  | `SW_BagSeal_02` |
 | 0:09.6 | 1.4 s | Pounding | The door shaking without stopping and the chain swinging | *[Pounding on the door]* | `SW_Knock_Generic_02`, `SW_FrontDoor_Rattle_02` |
-| 0:11.0 | 2.0 s | Title | The name on black |  |  |
+| 0:11.0 | 2.0 s | Title | The logo on black |  |  |
 | 0:13.0 | 1.5 s | FirstLight | The first frame of the game: waking up facing a closet with light coming out of it | **Two weeks earlier.** | (`SW_Music_Neighbor4C_Loop`) |
 | 0:14.5 | 2.5 s | Grow | The plant going from sprout to ripe: four or five stages, cut on the same spot |  | `SW_SproutCrack` |
 | 0:17.0 | 1.0 s | Pour | Water going into the pot and the soil turning dark |  | `SW_PourWater_Start` |
@@ -84,7 +84,7 @@ The one that matters most. It starts at the worst moment, goes back two weeks, s
 | 0:37.9 | 2.8 s | OpenUp | The door opening onto its chain, and the deputy filling the gap | "Evening. We had a call about an odor on this floor." | `SW_FrontDoor_Open`, `SW_DoorChain_Clank` |
 | 0:40.7 | 0.8 s | Black | Black. One sound |  | `SW_FrontDoor_Close` |
 | 0:41.5 | 4.7 s | Caught | The caught ending's card, naming the reason | "What gave you away, biggest first: The smell. You got used to it. The hallway never did." | `SW_Score_Ending_Caught` |
-| 0:46.2 | 3.8 s | EndCard | The name, then the tagline | **Suspected of everything. Convicted of nothing.** |  |
+| 0:46.2 | 3.8 s | EndCard | The logo, then the tagline | **Suspected of everything. Convicted of nothing.** |  |
 <!-- END GENERATED: cut-B -->
 
 - **"Two weeks earlier"** fits the full demo's 14 days. If the save you film from is a different length, change the words to match.
@@ -107,7 +107,7 @@ Cut B with a second half. The door opens, and instead of ending, the game goes o
 | 0:07.5 | 0.9 s | ClosetShut | The closet door swinging shut on a dark closet |  | `SW_ClosetCreak_Short` |
 | 0:08.4 | 1.2 s | ClearTable | Hands taking the bags off the table two at a time. Cut before they go anywhere |  | `SW_BagSeal_02` |
 | 0:09.6 | 1.4 s | Pounding | The door shaking without stopping and the chain swinging | *[Pounding on the door]* | `SW_Knock_Generic_02`, `SW_FrontDoor_Rattle_02` |
-| 0:11.0 | 1.8 s | Title | The name on black |  |  |
+| 0:11.0 | 1.8 s | Title | The logo on black |  |  |
 | 0:12.8 | 1.4 s | FirstLight | The first frame of the game: waking up facing a closet with light coming out of it | **Two weeks earlier.** | (`SW_Music_Neighbor4C_Loop`) |
 | 0:14.2 | 2.5 s | Grow | The plant going from sprout to ripe: four or five stages, cut on the same spot |  | `SW_SproutCrack` |
 | 0:16.7 | 1.0 s | Pour | Water going into the pot and the soil turning dark |  | `SW_PourWater_Start` |
@@ -130,10 +130,27 @@ Cut B with a second half. The door opens, and instead of ending, the game goes o
 | 0:46.1 | 4.0 s | File | The lawyer opening the police file on the table: one clue, who saw it and when | "An officer saw a purple light, four floors up, from a moving car." | (`SW_Score_Ending_Caught`) |
 | 0:50.1 | 2.4 s | Release | The door opening onto early light, then the bus stop outside your building |  | (`SW_Amb_StreetDay_Loop`) |
 | 0:52.5 | 3.2 s | Again | Home again. The phone buzzes on the table | "Is the store open. I know it's not a store." | `SW_PhoneBuzz_01` |
-| 0:55.7 | 4.3 s | EndCard | The name, then the tagline | **Suspected of everything. Convicted of nothing.** |  |
+| 0:55.7 | 4.3 s | EndCard | The logo, then the tagline | **Suspected of everything. Convicted of nothing.** |  |
 <!-- END GENERATED: cut-C -->
 
 Gray frames with words are places that don't exist yet, not even as a floor plan. Plan those shots again when their sets are built.
+
+## The two title cards
+
+Every cut has a **Title** card early on and an **EndCard** at the end. Both show the [logo](logo-and-capsules.md), the blinds, in its full colors on black. The logo is the name, so don't type the name again.
+
+| Card | Under the logo |
+| --- | --- |
+| **Title**, cut A | "Early prototype. Gray boxes on purpose." |
+| **Title**, cuts B and C | Nothing |
+| **EndCard**, every cut | "Suspected of everything. Convicted of nothing." |
+
+To make one in Kdenlive:
+
+1. In a terminal in the project folder, run `python3 Tools/make-store-art.py --png`. The logo is then at `Saved/StoreArt/blinds/logo.png`, with nothing behind it.
+2. Add a black **color clip** to the lower video track, and put `logo.png` on the track above it.
+3. Add the **Transform** effect to the logo and set X 360, Y 300, W 1200 and H 383. That's for a 1920 x 1080 video.
+4. Type the line under it with a **title clip**, in Inter, the game's own font (`sudo pacman -S inter-font`).
 
 ## Short vertical clips
 
@@ -187,8 +204,8 @@ Every shot once, with where to stand. Positions are in the [studio layout](../le
 | **OpenUp** | The door opening onto its chain, and the deputy filling the gap. Line: `Deputy_CallAbout_SmellLeak_01` | -122, -196 | -6, -122, zoom 1.9x | The end of the thirty seconds | The knock (#273) and the visit at the door |
 | **Black** | Black. One sound |  | Made in the edit | None | The edit |
 | **Caught** | The caught ending's card, naming the reason. Line: `End_Caught_Card_03+Narrator_GaveAway_SmellLeak_01` |  | The game's own screen | Get caught with smell as the biggest cause | The warning ending (#274) |
-| **Title** | The name on black |  | Made in the edit | None | The edit |
-| **EndCard** | The name, then the tagline |  | Made in the edit | None | The edit |
+| **Title** | The logo on black |  | Made in the edit | None | The edit |
+| **EndCard** | The logo, then the tagline |  | Made in the edit | None | The edit |
 | **Photo** | The booking photo: stand on the painted feet and hold a face for a count of three |  | A new set | A first arrest | Booking (#160), stage 2 |
 | **Cell** | The cell door closing, seen from the bunk |  | A new set | The same arrest | The night in the cell (#160), stage 2 |
 | **File** | The lawyer opening the police file on the table: one clue, who saw it and when. Line: `docs/after-the-arrest.md` |  | The game's own screen | The same arrest. Pick the file's best line | The discovery scene (#215), stage 2 |
@@ -226,7 +243,7 @@ These come from a drawing, not the game. Check each one the first time the room 
 - [ ] Every shot is from the build people can play or will be sold.
 - [ ] Every line on screen is still in the game.
 - [ ] The [content rules checklist](../content-rules.md#checklist-for-a-new-feature) passes: nobody uses product, no hiding place is shown, no real brand is in the picture.
-- [ ] If AI made any picture, voice or music in it, the [AI disclosure](steam-store-page.md#ai-disclosure) says so.
+- [ ] If AI made any picture, voice or music in it, the [AI disclosure](steam-store-page.md#ai-disclosure) says so. That includes the logo: a script Claude wrote drew it.
 - [ ] The Steam version's end card has no "Wishlist now". The version for other sites may have one, once the page exists.
 - [ ] Valve's [trailer page](https://partner.steamgames.com/doc/store/trailer) was read again that month. It was last read on 22 December 2026.
 - [ ] Before any advertising in Australia, ask about the ["Check the Classification" rule](../research/age-ratings-and-stores.md#australia-step-by-step).
@@ -239,4 +256,4 @@ The tables come from two files: [trailer-shots.csv](trailer-shots.csv), one row 
 python3 Tools/make-storyboard.py
 ```
 
-It refuses a cut that runs the wrong length, a line that isn't in the game, words nobody has time to read, or a shot that needs a later version than its cut. Then it redraws the pictures. `--animatic B` also makes a rough video of cut B with the placeholder sounds, in `Saved/Trailer/`, which takes about five minutes. It needs Python's numpy and Pillow, and ffmpeg for the video.
+It refuses a cut that runs the wrong length, a line that isn't in the game, words nobody has time to read, or a shot that needs a later version than its cut. Then it redraws the pictures. `--animatic B` also makes a rough video of cut B with the placeholder sounds, in `Saved/Trailer/`, which takes about five minutes. It needs Python's numpy and Pillow, Chromium for the logo, and ffmpeg for the video.

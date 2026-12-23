@@ -1,0 +1,1 @@
+The plan for the title screen now shows the game's logo, the blinds, in its one color version, and the [title screen guide](../guides/demo-screens/title.md) says how to bring the picture into Unreal. It isn't built yet. The [trailer](../marketing/trailer.md)'s two title cards show the logo in full color, and its storyboard is redrawn to match.
