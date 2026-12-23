@@ -8,7 +8,7 @@ Choices made without asking, so the work could go on. Each is easy to change. Th
 
 **Why:** counted on the real plant and selling rules, the slow harvest is then sold from day 10 in 100 of 100 weeks, so a mistake with the timer or the dark reaches a customer inside the run. Both rents are paid in every week.
 
-**The other option:** after the first rent. Week one is lighter, with no more than two new steps on any day. But the slow plant is then the third harvest, and none of it sells before the two-week result card.
+**The other option:** after the first rent. Week one is lighter: the packet, the dial and the dark all move to day 8. But the slow plant is then the third harvest, and none of it sells before the two-week result card.
 
 **To change it:** one number on the cut's preset, the day the slow packet comes. [The two orders, counted](../first-ten-minutes.md#what-appears-when).
 

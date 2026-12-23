@@ -244,8 +244,8 @@ A run on the cut is two weeks and two rents. This is a Short Notice run played w
 | 1 | Plant, water. One packet on the shelf: the slow one comes on day 3 ([why](../first-ten-minutes.md#what-appears-when)) | Lenny, from the stash jar | As version one |
 | 2 | Seedling: water, lamp, no food | About 6 p.m. Plumber's branch is on the door handle. Hang it | Hanging |
 | 3 | The branch snaps. Jar it. Within the hour the buds feel soft: lid off a while. About noon the slow packet is on the door handle, to read | Sell it rough tonight, or hold it | The stem, the jar, the lid |
-| 4 | The hairs turn. Through the loupe the resin is still clear | "Smooth", from whoever gets the branch. About 10 p.m. the resin is cloudy: cut tonight for strength, then choose a packet and plant seed 2, or sleep for weight | The loupe. The second packet |
-| 5 | If cut last night: the harvest snaps late morning; jar it. With the slow seed, the dial that afternoon, and the lamp goes off at 6 | First sale of your own harvest, uncured, or hold it | The same steps on your own bud. The timer and the dark |
+| 4 | The hairs turn. Through the loupe the resin is still clear | "Smooth", from whoever gets the branch. About 10 p.m. the resin is cloudy: cut tonight for strength, then choose a packet and plant seed 2 (with the slow seed, turn the dial), or sleep for weight | The loupe. The second packet and the timer |
+| 5 | If cut last night: the harvest snaps late morning; jar it. With the slow seed, the lamp goes off at 6 | First sale of your own harvest, uncured, or hold it | The same steps on your own bud. The dark |
 | 6 | Plant 2's lower leaves pale: one capful. Lid. Look closely, and price it | Sell | Feeding. What it is worth |
 | 7 | Jars | Sell. Rent tonight | Rent |
 | 8 to 14 | Grow 2 is cut around day 8, or day 9 from the slow seed, and grow 3 around day 12. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | Seeds by text. Two grows compared. The result card after rent 2 |

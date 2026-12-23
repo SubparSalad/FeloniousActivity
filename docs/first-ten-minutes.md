@@ -276,7 +276,7 @@ The last row is the fun check's own first test ("they check on the plant without
 ### The short version
 
 - **The first plant is always the quick one, and it teaches the bud.** Day 1 the close look (on the stash jar), day 2 the line (on Plumber's branch), day 3 the jars (the same branch), day 4 the loupe (the player's own plant).
-- **The slow packet comes on day 3 and is first offered when the pot is next empty,** the night the first plant is cut. Its plant brings the timer and the dark on day 5.
+- **The slow packet comes on day 3 and is first offered when the pot is next empty,** the night the first plant is cut. Its plant brings the timer that same night and the dark on day 5.
 - **Feeding is taught on the second plant, on day 6.** The books say pale leaves near harvest are normal, so a first plant that goes pale on its last day would teach the wrong thing.
 - **The strip says each lesson once, as a whole round:** the check, a line that says "later" while the room does its part, and the answer. Then never again. A stem or a bud answers with a word at the thing: Bends, Snaps, Soft, Crisp.
 - **Every mistake comes back in a customer's words,** plainly the first time, and every jar has a label that says what was done to it and what the player saw. The player joins the two.
@@ -295,7 +295,7 @@ They carry on from the eight [rules above](#rules-for-teaching).
 9. **Say the first round out loud, then never again.** The first time a tool matters, the strip says the check and its sign ("Bend a stem. Dry ones snap"), waits with the player ("It didn't snap. Try it again later"), and says the answer when it turns ("It snapped: dry. Jar it and close the lid"). After that round it has nothing to say about that tool for the rest of the run, the way today's strip never says "water" after the first watering.
 10. **Show "not yet" first.** A new tool is offered before its answer is yes. The stem is bent the evening the branch is hung, and it bends. The loupe is held up when the hairs turn, while the resin heads are still clear. The next morning's snap means something because the player has felt the other thing.
 11. **The finishing tools are first tried on bud that isn't the rent.** The close look is first used on the stash jar, and the line, the stem, the jar and the lid on Plumber's branch. The stash jar is also the answer key: it is what "the usual" looks, feels and smells like, and the customers judge every later bud against it. Its label is written the way the player's own will be, so the good way is on show from the first minute as something Plumber did. The plant's tools can only be met on the player's own plant. There the first mistake is kept small by the rules: weight, never the plant.
-12. **No more than two new steps on a day, and none on a day rent is due.** That holds for a careful first run that cuts at night. The runs where it doesn't are counted [below](#what-appears-when).
+12. **No more than three new steps on a day, and none on a day rent is due.** That holds for a careful first run. The runs where it doesn't are counted [below](#what-appears-when).
 13. **Said plainly the first time, and written on the jar.** The first time a customer meets a cause, their line points back at the step, as a guess a buyer could make: "Did you dry this under a lamp?" After that their lines only say what they notice, and each cause keeps one clue that no other cause has, so "weak" from cutting early never sounds like "weak" from cutting late. And every jar carries a label in the player's own hand, which its bags and the texts about them carry too. It says what was done and what the player's own checks found: when it was cut and what the loupe showed, where it hung and for how long, whether the stems bent or snapped when it went in, how long it has been in glass and how often it was aired. A check never made reads "not checked". The label never says how the bud turned out. The customer's words and the label are the two halves of the trace, and the player joins them.
 
 Rule 7 above says the game speaks plainly in one place, the summary. That still holds. On the cut the customers speak plainly too, but in their own voices and about their own bag.
@@ -311,7 +311,8 @@ Four things are decided here. The first is a choice between two orders that were
 - *Why not later.* Customers' budgets cap what sells in two weeks at about $475, so a third harvest never sells inside the run, whatever it is. Counted with the slow packet held back until the morning after the first rent: its plant is the third, it is dry on day 13 or 14, and none of it is sold before the result card. Then nothing the timer, the dark or a broken night did could reach the door, which is the one place a mistake has to arrive.
 - *What this order gives.* Counted for Quiet Neighbor planted the night the first plant is cut, with the dial turned the next afternoon: ripe at 3 a.m. on day 9, dry that evening, 27 g, the first bag sold on the evening of day 10 and the first text about it the same day, in 100 of 100 weeks. Both rents are paid in every week.
 - *What it costs.* Everything new has been met by day 6, and week two brings no new tool: it is two grows compared, jar against jar. In money, nothing once the branch can be sold. With a branch too light to fill a bag, a player who cut at night ended $67 behind one who grew the quick seed three times, in 82 of 100 weeks. With a branch that sells, the two ended level.
-- *The slow packet has to be Quiet Neighbor, or a seed like it.* Rent Party grows to 139 cm against the chain's top notch at 140. It is sick even with the dial turned at once, and dies if it is turned late.
+- *Which seed the slow packet is belongs to [the seed choice job](proposals/perfect-weed-simulator.md#the-jobs-before-each-slice).* These counts used Quiet Neighbor, because today's Rent Party grows to 139 cm against the chain's top notch at 140 and is sick under the starter lamp. That job's later measurement picks Rent Party with two of its numbers changed, shorter and hardier. Nothing in the order here depends on which it is.
+- *The dial is taught the day the slow seed is planted.* This design first had `dial` wait until the plant was past seedling. The seed choice job counted both: with the dial turned at planting a careless player pays the second rent in 95 to 100 of 100 weeks, against 0 to 65 when it is turned at a later look. So `dial` follows `choose` at once, and the two are one moment: plant it, turn the dial.
 - *The slow plant is where the lamp first matters.* Version one teaches the chain on day 1, and a quick plant under a lamp nobody touches still sells. Quiet Neighbor grows to a metre. Under a lamp left at its starting height it is 30 cm away at bedtime on day 7 and burning by morning, and two thirds of the harvest is lost. With the dial turned a day later, the second rent was missed in 11 of 100 weeks. The strip says nothing new about the lamp: the packet says the plant grows tall, and every morning starts facing the plant and the lamp. The cost is for the seed job to bring down to weight.
 - *The dial is not held back.* Letting the slow plant grow leaves until after the first rent was counted as well. It adds 3 g, puts the first sale on day 12, and a lamp nobody raised kills the plant, which loses the second rent in 100 of 100 such weeks.
 
@@ -329,8 +330,8 @@ A careful first run that cuts at night, with those in place:
 | 2, 6 p.m. | The line | `handle`, `hang`, `bend`, and `drying` waits | Plumber's branch | The emptiest day of the week, and somebody else's bud. A knock comes first if there is one: nothing spoils in an hour |
 | 3, morning | The jars | `snapped` on waking, `squeeze` about an hour later, and `airing` waits | Plumber's branch | It hung overnight, and it goes soft again while the player is still in the room. At noon the slow packet comes, to read |
 | 4, morning | The loupe | `loupe`, and `ripening` waits. `ripe` when a later look finds it | The player's own plant | The hairs have turned and the plant looks ready. It isn't |
-| 4, night | The packets | `choose`, at the cut | The empty pot | The first harvest is hung with no line on the strip |
-| 5 | The timer and the room's switch | `dial` about 3 p.m., `dark` at 6 p.m. | The slow plant, before its first flower | The morning is practice: the first harvest is bent, jarred and aired with no line at all. A slip on the first dark evening costs a day and no seeds (assumption, for broken nights' next version) |
+| 4, night | The packets, and the timer | `choose` at the cut, then `dial` | The empty pot | The first harvest is hung with no line on the strip. The dial is turned the day the slow seed goes in |
+| 5 | The room's switch | `dark` at 6 p.m. | The slow plant, before its first flower | The morning is practice: the first harvest is bent, jarred and aired with no line at all. A slip on the first dark evening costs a day and nothing else (the seed choice job's measurement) |
 | 6 | The bottle, and the price | `feed` on waking. `price` when the first bag of their own is sealed | The second plant. The first harvest | The plant is still building, so the leaves answer |
 | 7 | Nothing | | | Rent |
 | 8 to 14 | Nothing, unless a night was broken: then `pinch` | | | The slow plant is cut on day 9 and first sold on day 10. The third seed goes in. Two harvests are sold side by side, and the result card comes after the second rent |
@@ -341,14 +342,14 @@ A player who plants the quick seed again at the first replant meets `feed` and `
 
 | First run | Day 4 | Day 5 | Day 6 | Most new steps on one day |
 | --- | --- | --- | --- | --- |
-| Careful, cuts at night, plants the slow seed | `loupe` 7 a.m. `choose` 10 p.m. | `dial` 3 p.m. `dark` 6 p.m. | `feed` 7 a.m. `price` | 2 |
+| Careful, cuts at night, plants the slow seed | `loupe` 7 a.m. `choose` and `dial` 10 p.m. | `dark` 6 p.m. | `feed` 7 a.m. `price` | 3 |
 | Careful, cuts at night, plants the quick seed again | `loupe` | Nothing | `feed`, `price` | 2 |
-| Careful, cuts on the morning of day 5 | `loupe` | `choose` 7 a.m. | `dial` 7 a.m. `feed` 1 p.m. `price`. `dark` 6 p.m. | **4, on day 6** |
-| Careless: cuts when the hairs turn, dries by the lamp, sells off the line | `loupe` and `choose` 7 a.m. `price` 12:30 p.m. | `dial` 7 a.m. `feed` 1 p.m. `dark` 6 p.m. | Nothing | 3 |
-| Sleeps through the branch, and finds the snap a morning late | `loupe`, `snapped`, `squeeze`. `choose` 10 p.m. | `dial`, `dark` | `feed`, `price` | **4, on day 4** |
-| No branch | `loupe` 7 a.m. `hang`, `bend`, `choose` 10 p.m. | `snapped` 10:30 a.m. `squeeze`. `dial` 3 p.m. `dark` 6 p.m. | `feed`, `price` | **4, on days 4 and 5** |
-| The other order: slow packet after the first rent | `loupe` | Nothing | `feed`, `price` | 2. Day 8: `choose`. Day 9: `dial`, `dark` |
-| The other order, and no branch | `loupe`. `hang`, `bend` 10 p.m. | `snapped`, `squeeze` | `feed`, `price` | 3, on day 4. Days 8 and 9 as above |
+| Careful, cuts on the morning of day 5 | `loupe` | `choose` and `dial` 7 a.m. `dark` 6 p.m. | `feed` 1 p.m. `price` | 3 |
+| Careless: cuts when the hairs turn, dries by the lamp, sells off the line | `loupe`, `choose` and `dial` 7 a.m. `price` 12:30 p.m. `dark` 6 p.m. | `feed` 1 p.m. | Nothing | **5, on day 4** |
+| Sleeps through the branch, and finds the snap a morning late | `loupe`, `snapped`, `squeeze`. `choose` and `dial` 10 p.m. | `dark` | `feed`, `price` | **5, on day 4** |
+| No branch | `loupe` 7 a.m. `hang`, `bend`, `choose` and `dial` 10 p.m. | `snapped` 10:30 a.m. `squeeze`. `dark` 6 p.m. | `feed`, `price` | **5, on day 4** |
+| The other order: slow packet after the first rent | `loupe` | Nothing | `feed`, `price` | 3, on day 8: `choose`, `dial`, `dark` |
+| The other order, and no branch | `loupe`. `hang`, `bend` 10 p.m. | `snapped`, `squeeze` | `feed`, `price` | 3, on days 4 and 8 |
 
 Days 1 to 3 are the same in every row but three: the sleeper hangs the branch on the morning of day 3, and the two runs without a branch have nothing there. No run has a first step on a rent day. `price` is on day 6 for a player who gives the first jar a day before bagging from it, which is an assumption.
 
@@ -382,7 +383,7 @@ For each slice: where the tool is first met, the mistake a first-timer is most l
 The branch is [the director's to reverse](proposals/perfect-weed-simulator.md#one-assumption-that-is-yours-to-reverse). Without it:
 
 - Days 2 and 3 stay quiet, as measured: three days of the first seven with only water, lamp and a sale, against one.
-- The line, the stem and the jars are first met on the player's own first harvest. Counted: `hang`, `bend` and `choose` together at the cut on the night of day 4, then `snapped`, `squeeze`, `dial` and `dark` on day 5. Seven new steps between 10 p.m. and 6 p.m. the next day, on the harvest that pays the first rent.
+- The line, the stem and the jars are first met on the player's own first harvest. Counted: `hang`, `bend`, `choose` and `dial` together at the cut on the night of day 4, then `snapped`, `squeeze` and `dark` on day 5. Seven new steps between 10 p.m. and 6 p.m. the next day, on the harvest that pays the first rent.
 - Rule 11 has nothing cheap to offer for those, so the jobs' targets carry all of it. A first hang by the lamp, a first missed snap and a first night on a damp jar each have to cost smell and never the batch.
 - The stash jar is still the answer key, and its label still shows the good way.
 - Plumber's texts about hanging, the stem, the jar and the lid have no branch to be about. They would be sent on the first harvest instead.
