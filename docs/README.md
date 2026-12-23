@@ -110,6 +110,7 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | [Radio tables](../Data/Radio/README.md) | What can the two news stations say, and what sets each item off? |
 | [Phone tables](../Data/Phone/README.md) | How does each contact write, and what sends each message? |
 | [First-week balance](balance/week-one.md) | What does changing each main number do to version one's first week? |
+| [The grower's cut sweep](balance/grower-cut.md) | Does better bud earn clearly more over two weeks, while a careless first week still pays the rent? |
 | [The long game](balance/long-game.md) | Where does the economy break over eleven months of simulated play? |
 
 ## Testing and playtests
@@ -151,6 +152,7 @@ These are drafts, not legal or money advice: nothing here has been posted, submi
 | --- | --- |
 | [Marketing drafts](marketing/README.md) | Where are the trailer, devlog, press, calendar and community drafts? |
 | [Logo and store art](marketing/logo-and-capsules.md) | Which logo was picked, and what does the drafted store art look like? |
+| [The GitHub banner](to-review/github-banner.md) | Which drawing is on the front page, and what are the other two? |
 | [Steam store page](marketing/steam-store-page.md) | What would the store page say, and which stage delivers each claim? |
 | [Legal drafts](legal/README.md) | What would the privacy notice, player license and credits say? |
 | [Budget and timeline](business/budget-and-timeline.md) | What would reaching Early Access cost, and when is each payment due? |
