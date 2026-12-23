@@ -314,5 +314,7 @@ New ideas, by number. One gets built after you keep it.
 
 These arrived without being added to a part of the game in `Tools/status/systems.toml`.
 
+- [docs/demo-readiness.md](demo-readiness.md)
 - [docs/research/cannabis-books.md](research/cannabis-books.md)
+- [docs/resume/demo-readiness.md](resume/demo-readiness.md)
 - [docs/resume/growing-true-to-life.md](resume/growing-true-to-life.md)
