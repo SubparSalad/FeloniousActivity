@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1660" viewBox="0 0 1920 1660">
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1690" viewBox="0 0 1920 1690">
 <title>8. End of the day</title>
-<rect width="1920" height="1660" fill="#f7f6f2"/>
+<rect width="1920" height="1690" fill="#f7f6f2"/>
 <text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">8.  End of the day</text>
 <text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Version 1  ·  WBP_DaySummary</text>
 <g transform="translate(0,96)">
@@ -67,22 +67,23 @@
 <circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
 <text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
 <text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The money line, from DT_Barks by priority: RentTomorrow (or</text>
-<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">RentTomorrowCovered), RentPaid, Shorted, NoSales, GoodDay, and FirstDay</text>
-<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">on day 1. Version 2 adds CloseCall, HighHeat and RentLate.</text>
-<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
-<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
-<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The plant line, only when something is wrong with the plant or it's</text>
-<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">ready, most urgent first: PlantDied, NothingPlanted, PlantReady,</text>
-<text x="88.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Burned, Soggy, Thirsty, Stretching.</text>
-<circle cx="58.0" cy="1482" r="16" fill="#e0457b"/>
-<text x="58.0" y="1489" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
-<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Money: MoneyInUSD, MoneyOutUSD and CashAtEndUSD from LastDay in the</text>
-<text x="88.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">economy view. The day's rent shows here as money out.</text>
-<circle cx="58.0" cy="1558" r="16" fill="#e0457b"/>
-<text x="58.0" y="1565" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
-<text x="88.0" y="1566" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Rent: RentUSD and DaysUntilRent. The seven dots are the week: the</text>
-<text x="88.0" y="1596" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">ringed one is today, and the bigger amber one with a $ is rent day, so</text>
-<text x="88.0" y="1626" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">it reads without color.</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">RentTomorrowCovered), RentPaid, Shorted, NoSales, GoodDay (MixedDay</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">when a customer was lost), and FirstDay on day 1. Version 2 adds</text>
+<text x="88.0" y="1368" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">CloseCall, HighHeat and RentLate.</text>
+<circle cx="58.0" cy="1406" r="16" fill="#e0457b"/>
+<text x="58.0" y="1413" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The plant line, only when something is wrong with the plant or it's</text>
+<text x="88.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">ready, most urgent first: PlantDied, NothingPlanted, PlantReady or</text>
+<text x="88.0" y="1474" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">PlantPastBest, Burned, Soggy, Thirsty, Stretching.</text>
+<circle cx="58.0" cy="1512" r="16" fill="#e0457b"/>
+<text x="58.0" y="1519" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="88.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Money: MoneyInUSD, MoneyOutUSD and CashAtEndUSD from LastDay in the</text>
+<text x="88.0" y="1550" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">economy view. The day's rent shows here as money out.</text>
+<circle cx="58.0" cy="1588" r="16" fill="#e0457b"/>
+<text x="58.0" y="1595" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="88.0" y="1596" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Rent: RentUSD and DaysUntilRent. The seven dots are the week: the</text>
+<text x="88.0" y="1626" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">ringed one is today, and the bigger amber one with a $ is rent day, so</text>
+<text x="88.0" y="1656" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">it reads without color.</text>
 <circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
 <text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
 <text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Product: BagsSold and GramsSold from the summary, bags left from the</text>

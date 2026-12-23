@@ -437,7 +437,6 @@ What the strip says is written, in [the browser game's plan](mobile-game.md#the-
 | Jarred damp | A regular, at the door | The smell is off, and it isn't mold yet. The notes' word is ammonia. Without this a first night on a damp jar can't be traced. Its guess: shut away wet. A later version's `JarDamp` lines may serve |
 | Overfed | A regular, by text | It crackles and tastes of chemicals, which is the notes' own sign. `BudBurnt` shows the tips at the door, and lamp burn looks the same, so only this line guesses at the bottle |
 | The slow packet | Plumber, by text, noon on day 3 | A slower seed is on the handle, for when the pot is free. Read the packet |
-| Past its best | The summary's plant line | A plant a full day past its best. It takes the place of `Summary_PlantReady` on the cut |
 | Waiting for long nights | The summary's plant line | Big, green, no flowers: it is waiting for longer nights. From the second such night |
 | A night broken | The summary's plant line | Light reached the plant in its night. Once is forgiven |
 | A jar standing open | The mattress's second line, beside `JarNotAired` | A jar is standing open |
@@ -501,6 +500,8 @@ Version one's rows in `Data/Story/DT_Barks.csv`, all checked by `Tools/story.py`
 | `Narrator_Summary_Burned_01` | `Summary_Burned` | The top leaves are going crispy. The lamp's too close. |
 | `Narrator_Summary_Stretching_01` | `Summary_Stretching` | Long, thin stems, reaching for a lamp that's too far away. |
 | `Narrator_Summary_PlantReady_01` | `Summary_PlantReady` | The plant looks finished. Tomorrow it's inventory. |
+| `Narrator_Summary_PlantPastBest_01` | `Summary_PlantPastBest` | The plant is past its best and getting further past it. Cut it now. |
+| `Narrator_Summary_MixedDay_01` | `Summary_MixedDay` | Money in. Somebody also left with none of your product. Call it a draw. |
 | `Narrator_Summary_PassedOut_01` | `Summary_PassedOut` | You fell asleep on the floor. The mattress was right there. |
 | `Narrator_Summary_RentTomorrowCovered_01` | `Summary_RentTomorrowCovered` | Rent is due tomorrow. The cash jar knows. The cash jar has it covered. |
 | `Lenny_NoAnswer_01` | `NoAnswer` | I knocked. Then I did the knock. Nothing. I'll try another day - Lenny |
@@ -515,6 +516,8 @@ The plant lines come from the plant's state at bedtime:
 - **Burned:** tip burn that rose today.
 - **Stretching:** legginess rising with the lamp farther than its best distance.
 - **Ready:** the `Ripe` stage.
+- **Past its best:** the `Overripe` stage.
+- **Mixed day:** the money line, not the plant's: bags were sold and a customer was lost the same day, where the day would otherwise have been a good one.
 
 The selling model's `VisitorLeft` event names `NoAnswer` as its line when nobody opened the door. It names no line when you opened it and they left with nothing: sent away, left standing there, or in the middle of a haggle.
 

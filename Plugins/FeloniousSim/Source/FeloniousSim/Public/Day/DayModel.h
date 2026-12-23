@@ -193,7 +193,8 @@ namespace DaySim
 		None,           // nothing to say: the plant is fine, or the pot is empty and so is the seed bag
 		PlantDied,      // it died since the last summary
 		NothingPlanted, // an empty pot, or a dead plant already mourned, and a seed to plant
-		PlantReady,     // ripe or overripe: cut it
+		PlantReady,     // ripe: cut it
+		PlantPastBest,  // overripe: cut it now
 		Burned,         // more tip burn than at the last summary
 		Soggy,          // watered today although the roots were soaked in the morning, and still are
 		Thirsty,
@@ -210,6 +211,7 @@ namespace DaySim
 		RentPaid,
 		Shorted,
 		GoodDay,             // bags sold (on day one only when there is no plant to talk about)
+		MixedDay,            // in GoodDay's place when a customer was lost too
 		FirstDay,
 		NoSales,
 	};

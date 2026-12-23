@@ -189,6 +189,7 @@ namespace DaySim
 		case EPlantLine::PlantDied: return "Summary_PlantDied";
 		case EPlantLine::NothingPlanted: return "Summary_NothingPlanted";
 		case EPlantLine::PlantReady: return "Summary_PlantReady";
+		case EPlantLine::PlantPastBest: return "Summary_PlantPastBest";
 		case EPlantLine::Burned: return "Summary_Burned";
 		case EPlantLine::Soggy: return "Summary_Soggy";
 		case EPlantLine::Thirsty: return "Summary_Thirsty";
@@ -208,6 +209,7 @@ namespace DaySim
 		case EMoneyLine::RentPaid: return "Summary_RentPaid";
 		case EMoneyLine::Shorted: return "Summary_Shorted";
 		case EMoneyLine::GoodDay: return "Summary_GoodDay";
+		case EMoneyLine::MixedDay: return "Summary_MixedDay";
 		case EMoneyLine::FirstDay: return "Summary_FirstDay";
 		case EMoneyLine::NoSales: return "Summary_NoSales";
 		case EMoneyLine::None: break;
@@ -241,9 +243,13 @@ namespace DaySim
 		{
 			return Pot.SeedsLeft > 0 ? EPlantLine::NothingPlanted : EPlantLine::None;
 		}
-		if (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe)
+		if (Plant.Stage == PlantSim::EStage::Ripe)
 		{
 			return EPlantLine::PlantReady;
+		}
+		if (Plant.Stage == PlantSim::EStage::Overripe)
+		{
+			return EPlantLine::PlantPastBest;
 		}
 		if (Plant.TipBurn > Today.TipBurnBefore)
 		{
@@ -299,7 +305,7 @@ namespace DaySim
 		}
 		if (Day.BagsSold > 0 && (Day.Day > 1 || bNoPlant))
 		{
-			return EMoneyLine::GoodDay;
+			return Day.CustomersLost > 0 ? EMoneyLine::MixedDay : EMoneyLine::GoodDay;
 		}
 		if (!bNoPlant) // the other two lines are about a plant that grew
 		{

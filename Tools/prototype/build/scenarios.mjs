@@ -303,6 +303,113 @@ const scenarios = {
     check(!view.summary.moneyLine.row.includes('Shorted'), 'nobody was shorted');
   },
 
+  'A new price waits for the next knock'() {
+    const order = firstOrder();
+    send(`accept ${order.id}`);
+    send(`price ${core.rules.price.minCents}`); // low enough that they pay without haggling
+    weigh(order.package);
+    send('seal');
+    until(() => view.door.knocking, 'the knock');
+    const card = () => view.phone.threads.find((t) => t.contact === order.customer).entries[0].order;
+    const told = card().bagPriceCents;
+    send(`price ${core.rules.price.maxCents}`);
+    same(card().bagPriceCents, told, 'the order card, with them knocking');
+    send('door open');
+    same(view.door.caller.bagPriceCents, told, 'the price at the door');
+    const before = view.jar.cents;
+    forget();
+    send(`offer ${newestBag()}`);
+    same([cues('CallerLeft').map((cue) => cue.how), view.jar.cents - before], [['Sold'], told], 'they pay what they were told');
+    same(card().bagPriceCents, told, 'the order card afterwards');
+  },
+
+  'Nobody asks for a loyal customer discount on their first visit'() {
+    for (let seed = 1; seed <= 8; seed += 1) {
+      let order = firstOrder(seed);
+      const who = order.customer;
+      let visits = 0;
+      for (let day = 0; day < 12 && visits < 2; day += 1) {
+        while (visits < 2 && hour() < 23) {
+          const theirs = view.orders.find((o) => o.customer === who && o.status === 'Texted');
+          if (theirs) send(`accept ${theirs.id}`);
+          if (view.door.knocking) {
+            send('door open');
+            if (view.door.caller.customer === who) {
+              if (!view.bags.length) { weigh(view.door.caller.package); send('seal'); }
+              forget();
+              send(`offer ${newestBag()}`);
+              visits += 1;
+              const haggle = cues('Say').map((cue) => cue.line.row).find((row) => row.includes('_Haggle'));
+              check(haggle, `seed ${seed}: no haggle on visit ${visits}`);
+              if (visits === 1) check(haggle !== 'Lenny_Haggle_02', `seed ${seed}: ${haggle} on a first visit`);
+              else if (who === 'Lenny') same(haggle, 'Lenny_Haggle_02', `seed ${seed}: the line that waited for a second visit`);
+            }
+            send('door close'); // the bag stays on the table for next time
+          }
+          take(core.tick(1000));
+        }
+        if (visits < 2) { nextDay(); check(view.phase === 'awake', 'evicted before the second visit'); }
+      }
+      same(visits, 2, `seed ${seed}: visits from ${who}`);
+    }
+  },
+
+  'A day that lost a customer is never one where nothing went wrong'() {
+    let seen = 0;
+    for (let seed = 1; seed <= 30 && !seen; seed += 1) {
+      start(seed);
+      send('closet');
+      send('stash');
+      // The jar holds one bag, so it waits for a day with two knocks: the first is turned away.
+      for (let day = 1; day <= 12 && view.phase === 'awake' && !seen; day += 1) {
+        let knocks = 0;
+        let sold = 0;
+        while (hour() < 23) {
+          for (const order of view.orders.filter((o) => o.status === 'Texted')) take(core.send(`accept ${order.id}`));
+          if (view.door.knocking) {
+            knocks += 1;
+            send('door open');
+            if (knocks === 2 && day > 1) {
+              weigh(view.door.caller.package);
+              send('seal');
+              send(`offer ${newestBag()}`);
+              if (view.door.caller) send('middle');
+              sold += 1;
+            } else send('door close');
+          }
+          take(core.tick(1000));
+        }
+        send('sleep');
+        if (sold) {
+          seen += 1;
+          check(view.summary.customersLost > 0 && view.summary.bagsSold > 0, 'a sale and a lost customer on the card');
+          check(view.summary.moneyLine.row.includes('_Summary_MixedDay_'), `the money line: ${view.summary.moneyLine.row}`);
+        }
+        if (view.phase === 'summary') send('wake');
+      }
+    }
+    check(seen > 0, 'no day with both a sale and a lost customer');
+  },
+
+  'A plant past its best is told to be cut now'() {
+    start(3);
+    plant();
+    send(`price ${core.rules.price.startCents}`);
+    let ready = '';
+    let late = '';
+    for (let day = 0; day < 12 && !late; day += 1) {
+      if (view.pot.soilWater < 0.5) pour(1.6);
+      send(`lamp ${(view.pot.heightCm + core.rules.lamp.bestGapCm + 4).toFixed(1)}`);
+      send('lamp end');
+      const atBedtime = view.pot.harvest; // the night's line is written before the night passes
+      const line = plantLineTonight();
+      if (atBedtime === 'ready') ready = ready || line;
+      if (atBedtime === 'late') late = line;
+      if (view.phase === 'summary') send('wake');
+    }
+    same([ready, late], ['Narrator_Summary_PlantReady_01', 'Narrator_Summary_PlantPastBest_01'], 'the plant lines, ripe and then past it');
+  },
+
   'A price nobody would pay ends in a haggle or a walk away, never a sale at that price'() {
     let haggles = 0;
     let walks = 0;

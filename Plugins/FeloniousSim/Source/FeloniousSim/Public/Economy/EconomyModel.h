@@ -177,9 +177,9 @@ namespace EconomySim
 		FMinute TextMinute = 0;       // when the phone buzzes
 		FMinute VisitMinute = 0;      // "around {Time}": when they knock
 		FMinute LeaveMinute = 0;      // at the door: when they give up
-		// While haggling: the bag on offer and the three prices.
+		// While haggling: the bag on offer and the three prices. AskPrice is set earlier, at the knock.
 		FBag Bag;
-		FCents AskPrice = 0;          // your price for the bag
+		FCents AskPrice = 0;          // your price for the bag, as it was when they knocked
 		FCents OfferPrice = 0;        // their counter-offer
 		FCents MiddlePrice = 0;       // half way between
 		// Version 3.
