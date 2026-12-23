@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1690" viewBox="0 0 1920 1690">
+<title>S2.4 The ways out, side by side</title>
+<rect width="1920" height="1690" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">S2.4  The ways out, side by side</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Stage 2 sketch  ·  WBP_WaysOut · WBP_WayOutCard</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
+<text x="10" y="26" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic"></text>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#000" stroke="none" stroke-width="2" opacity="0.65"/>
+<rect x="120" y="857" width="1680" height="143" rx="14" fill="#101215" stroke="none" stroke-width="2" opacity="0.75"/>
+<text x="160" y="895" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="700" fill="#f2b134" text-anchor="start">MS. ABARA</text>
+<text x="160" y="933" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Every door, side by side. They all lead to the same courtroom. Money buys you fewer rules. It doesn't buy you</text>
+<text x="160" y="970" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">a better case.</text>
+<rect x="60" y="40" width="1800" height="74" rx="16" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<text x="96" y="84" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#f3f1ec" text-anchor="start">Your bail is $12,000</text>
+<text x="1824" y="84" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="34" font-weight="700" fill="#f3f1ec" text-anchor="end">You have $400</text>
+<rect x="60" y="134" width="432" height="588" rx="16" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<rect x="84" y="604" width="384" height="94" rx="10" fill="#2a2e35" stroke="#3a3f47" stroke-width="2"/>
+<text x="108" y="642" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#9299a6" text-anchor="start">Choose</text>
+<text x="108" y="668" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#a7adb6" text-anchor="start">Not enough money</text>
+<text x="84" y="180" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#9299a6" text-anchor="start">Pay all of it</text>
+<text x="84" y="226" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#9299a6" text-anchor="start">Today</text>
+<text x="456" y="226" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#9299a6" text-anchor="end">$12,000</text>
+<text x="84" y="263" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#9299a6" text-anchor="start">Back</text>
+<text x="456" y="263" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#9299a6" text-anchor="end">All of it</text>
+<line x1="84" y1="281.3" x2="456" y2="281.3" stroke="#3a3f47" stroke-width="2"/>
+<text x="84" y="321" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#9299a6" text-anchor="start">All of it now. All of it back if</text>
+<text x="84" y="351" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#9299a6" text-anchor="start">you show up. Hardly any rules.</text>
+<rect x="516" y="134" width="432" height="588" rx="16" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<rect x="540" y="632" width="384" height="66" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
+<text x="564" y="670" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Choose</text>
+<text x="540" y="180" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">Use a bondsman</text>
+<text x="540" y="226" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Today</text>
+<text x="912" y="226" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#f3f1ec" text-anchor="end">$300</text>
+<text x="540" y="263" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">By Sunday</text>
+<text x="912" y="263" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#f3f1ec" text-anchor="end">$900</text>
+<text x="540" y="299" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Back</text>
+<text x="912" y="299" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#f3f1ec" text-anchor="end">Nothing</text>
+<line x1="540" y1="317.70000000000005" x2="912" y2="317.70000000000005" stroke="#3a3f47" stroke-width="2"/>
+<text x="540" y="358" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">A little now, the rest before</text>
+<text x="540" y="387" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">court, and you never see it</text>
+<text x="540" y="417" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">again. They call you every day.</text>
+<text x="540" y="461" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">The bondsman calls, every day</text>
+<rect x="972" y="134" width="432" height="588" rx="16" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<rect x="996" y="632" width="384" height="66" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1020" y="670" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Choose</text>
+<text x="996" y="180" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">Supervised release</text>
+<text x="996" y="226" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Today</text>
+<text x="1368" y="226" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#f3f1ec" text-anchor="end">$0</text>
+<line x1="996" y1="244.9" x2="1368" y2="244.9" stroke="#3a3f47" stroke-width="2"/>
+<text x="996" y="285" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Free. A curfew, check-ins, and a</text>
+<text x="996" y="315" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">deputy at your door when they</text>
+<text x="996" y="344" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">feel like it.</text>
+<text x="996" y="388" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">Check-ins, twice a week</text>
+<text x="996" y="420" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">Curfew, from ten to six</text>
+<text x="996" y="451" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" fill="#f3f1ec" text-anchor="start">Deputies stop by, twice a week</text>
+<rect x="1428" y="134" width="432" height="588" rx="16" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<rect x="1452" y="632" width="384" height="66" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1476" y="670" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Choose</text>
+<text x="1452" y="180" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#f3f1ec" text-anchor="start">Wait in county</text>
+<text x="1452" y="226" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#f3f1ec" text-anchor="start">Today</text>
+<text x="1824" y="226" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#f3f1ec" text-anchor="end">$0</text>
+<line x1="1452" y1="244.9" x2="1824" y2="244.9" stroke="#3a3f47" stroke-width="2"/>
+<text x="1452" y="285" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">Free. No rules to break. A week</text>
+<text x="1452" y="315" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">in county, and the case stays as</text>
+<text x="1452" y="344" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#f3f1ec" text-anchor="start">strong as it is.</text>
+<rect x="60" y="742" width="1800" height="95" rx="16" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<rect x="1364" y="757" width="460" height="66" rx="10" fill="#2a2e35" stroke="#5c636e" stroke-width="2"/>
+<text x="1388" y="795" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Take it today</text>
+<text x="96" y="780" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#f3f1ec" text-anchor="start">Or ten days in county, and it's over today.</text>
+<text x="96" y="813" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#a7adb6" text-anchor="start">Sign here and there's no week. There's just what's on the paper.</text>
+<rect x="44" y="1014" width="324.4" height="54" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<rect x="60" y="1024" width="72" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="96.0" y="1048.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Click</text>
+<text x="140" y="1048" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="156" y="1024" width="72" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="192.0" y="1048.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">D-pad</text>
+<rect x="234" y="1024" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="251.0" y="1048.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">A</text>
+<text x="280" y="1048" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Choose</text>
+<circle cx="1884" cy="86" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1884" y="95" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="440" cy="662" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="440" y="671" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="896" cy="640" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="896" y="649" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="1352" cy="640" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1352" y="649" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="1808" cy="640" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1808" y="649" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="1884" cy="782" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="1884" y="791" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<circle cx="90" cy="887" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="90" y="896" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The bail and the jar, side by side, because every card is a question</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">about those two numbers.</text>
+<circle cx="58.0" cy="1346" r="16" fill="#e0457b"/>
+<text x="58.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">A way out that's closed stays on screen, greyed, with its reason under</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">the button: RouteOffer's Why. Too serious a charge, too many arrests,</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">or not enough money.</text>
+<circle cx="58.0" cy="1452" r="16" fill="#e0457b"/>
+<text x="58.0" y="1459" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="88.0" y="1460" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Every card is the same: DisplayName, today's price, the rest and by</text>
+<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">which day, what comes back, YouRead from DT_ReleaseRoutes, then the</text>
+<text x="88.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">rules it adds. The prices are RouteOffer's, so a card always says what</text>
+<text x="88.0" y="1550" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">will be charged.</text>
+<circle cx="58.0" cy="1588" r="16" fill="#e0457b"/>
+<text x="58.0" y="1595" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="88.0" y="1596" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Only the rules that come with this way out, by name from DT_Conditions,</text>
+<text x="88.0" y="1626" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">with how often. The three that everybody gets (no new arrests, be in</text>
+<text x="88.0" y="1656" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">court, stay-away list) aren't repeated. They're on the fridge at home.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Waiting inside is never closed. The ring starts on the first card</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">that's open, from the left. No card is recommended, and no color says</text>
+<text x="1028.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">which is good.</text>
+<circle cx="998.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="998.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Today's deal isn't a way out: it ends the case. So it's a bar of its</text>
+<text x="1028.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">own, with where it lands said first (DealOffer). It comes with the full</text>
+<text x="1028.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">version. So does Pay all of it. The four-week version in week 50 has</text>
+<text x="1028.0" y="1474" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">the other three cards, in the middle of the screen, the same size.</text>
+<circle cx="998.0" cy="1512" r="16" fill="#e0457b"/>
+<text x="998.0" y="1519" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="1028.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Ways_Open. Choosing plays that person's own lines (Out_), and then the</text>
+<text x="1028.0" y="1550" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">bus stop.</text>
+</svg>

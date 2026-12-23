@@ -1,6 +1,6 @@
 # Screens and HUD
 
-Every screen the one-room demo's version one needs, with sketches for versions 2 and 3 and a look at what comes after. For each screen: a wireframe, what it shows and where that data comes from, the keys for keyboard and mouse and for a gamepad, how to build it in Unreal's UMG, and a test that says it's done.
+Every screen the one-room demo's version one needs, with sketches for versions 2 and 3, the arrest and court screens of stage 2, and a look at what comes after. For each screen: a wireframe, what it shows and where that data comes from, the keys for keyboard and mouse and for a gamepad, how to build it in Unreal's UMG, and a test that says it's done.
 
 **How they look:** [the visual style guide](../visual-style.md) has every color, size and font, and the reasons.
 
@@ -8,7 +8,7 @@ Every screen the one-room demo's version one needs, with sketches for versions 2
 
 **Status:** designed, not built. Each screen is built with the feature it belongs to in the [one-room demo build order](../one-room-demo.md), never before. The wireframes are gray boxes on purpose: final art waits for the fun check.
 
-The pictures are SVG files in [wireframes/](wireframes/), drawn at 1920 × 1080, the size Unreal's widget designer uses by default, so a box at x 1400 in a picture is at x 1400 in the designer. They are made by `python3 Tools/make-ui-wireframes.py`: change a screen there and run it again rather than editing the SVG by hand.
+The pictures are SVG files in [wireframes/](wireframes/), drawn at 1920 × 1080, the size Unreal's widget designer uses by default, so a box at x 1400 in a picture is at x 1400 in the designer. They are made by `python3 Tools/make-ui-wireframes.py`: change a screen there and run it again rather than editing the SVG by hand. Run it too after changing a table that a picture reads from.
 
 The small pictures on the screens (the phone's apps, the mouse buttons, the scale's grab sizes, the week's dots) are drawn and ready to import: [the icons](icons.md).
 
@@ -62,6 +62,12 @@ Sketches for later versions, so version one's widgets leave room for them:
 | V2.3 | The caught ending card | 2 | [v2-03](wireframes/v2-03-caught-card.svg) |
 | V3.1 | Phone apps: voicemail, calendar and goals | 3 | [v3-01](wireframes/v3-01-phone-apps.svg) |
 | V3.2 | The notebook and counting cash | 3 | [v3-02](wireframes/v3-02-notebook-and-cash.svg) |
+| S2.1 | The case file, at the lawyer's table | Stage 2 | [s2-01](wireframes/s2-01-case-file.svg) |
+| S2.2 | The same file, on your own table | Stage 2 | [s2-02](wireframes/s2-02-file-at-home.svg) |
+| S2.3 | The bail, added up out loud | Stage 2 | [s2-03](wireframes/s2-03-bail.svg) |
+| S2.4 | The ways out, side by side | Stage 2 | [s2-04](wireframes/s2-04-ways-out.svg) |
+| S2.5 | Court: the last offer, and three buttons | Stage 2 | [s2-05](wireframes/s2-05-court.svg) |
+| S2.6 | Court: the sentence, one step at a time | Stage 2 | [s2-06](wireframes/s2-06-sentence.svg) |
 | L.1 | Save slots, difficulty, the moved-up card | 4 to 6, stage 3 and 4 | [later-01](wireframes/later-01-menus-grow.svg) |
 
 ## Every line has a home
@@ -444,9 +450,9 @@ These rules keep the screens simple to build, cheap to run and safe with the ser
 10. **Folders and names.** Widgets go in `Content/FeloniousActivity/UI/` with the `WBP_` prefix ([naming and folders](../guides/naming-and-folders.md)). A widget used inside others (a button, a bubble, a key glyph) is still a `WBP_`, kept in `UI/Common/`.
 11. **Fonts.** Three, all free to sell inside a game: Inter for the interface, JetBrains Mono for MGMT's texts, the notes and the scale's number, and Caveat Brush for what Ash writes by hand. The files and their licenses are in `SourceArt/UI/Fonts/`, and [the style guide](../visual-style.md#fonts) says which goes where. Any new font has to come with a license that allows it, and as `.ttf`: `.otf` would need adding to `.gitattributes` in the same commit.
 
-## Versions 2 and 3, sketched
+## Versions 2 and 3 and stage 2, sketched
 
-These are sketches, not specs: enough to check that version one's widgets have room for them.
+These are sketches, not specs: enough to check that version one's widgets have room for them. [After the arrest](#stage-2-after-the-arrest) goes further, because weeks 50 to 52 are built from it.
 
 ### Version 2: someone is watching
 
@@ -481,6 +487,68 @@ These are sketches, not specs: enough to check that version one's widgets have r
 - **The notebook (#228)** is a physical book on the table, opened like a note, that writes itself from credit and trust events. Found in a search, it's evidence.
 - **Counting cash note by note (#69)** at the door, with a fake bill (#179) to catch by looking closer.
 
+### Stage 2: after the arrest
+
+Four screens for [what happens once you're caught](../after-the-arrest.md), in six pictures, because the file and the court each have two moments. They're built in [weeks 50 to 52](../guides/build-weeks/weeks-48-52.md#week-50-the-file-and-the-ways-out). What people say on them is from [the script](../story/caught-script.md), and nearly everything else from `Data/Custody` and `Data/Law`. All six show the same case, [the week played in the design](../after-the-arrest.md#a-week-played), so the numbers follow from one picture to the next.
+
+Four rules for all of them:
+
+- **What's said is the usual caption** at the bottom. Everything else ends above it.
+- **Longer words push things down, never out.** At normal text size, words as long as another language gets fit in all six pictures, and only the file's page may have to scroll. At the largest text size every box scrolls. The button for a line of the file, and *Go on*, stay in view. The cards of the ways out, and the three choices in court, scroll together with their words, never one by one. The script that draws these checks it each time and stops if something doesn't fit.
+- **Nothing by color alone.** Weights are squares and a word, sums have a sign and an arrow, and the chosen line has a thick bar.
+- **The server sends words and prices, never the case's strength.** There's no total on the file, on purpose: there's no meter for the case anywhere in the game.
+
+**The case file** (`WBP_CaseFile`, week 50)
+
+![The case file at the lawyer's table](wireframes/s2-01-case-file.svg)
+
+- **It opens as a screen of its own,** the way a note does, from the folder on the table. A page of 1000 × 1400 that lies on the table has to shrink to about three quarters before all of it is in view, and then its smallest words are 15 px instead of 20.
+- **The page has only the lines:** what, when, how much it weighs, and whether it has a weak spot. What the line says and what you can do about it is beside it, large, for the chosen line only.
+- **The search hangs together.** What it found is on one bar under it, and the lines the judge read come first. So before anybody explains it, the page shows what to push on.
+- An arrest without a search has no second half. The heading then says *What they have*.
+
+![The same file at home](wireframes/s2-02-file-at-home.svg)
+
+- **The same widget on your own table** in week 51. The button says *Work on it*, and a line you've worked says *Done* with a tick. In week 52 the rulings are drawn on it with a pencil while you're on the phone.
+
+**The bail sum** (`WBP_BailSheet`, week 50)
+
+![The bail sum](wireframes/s2-03-bail.svg)
+
+- One line at a time, each with the judge's own sentence. Lines that don't apply aren't there.
+
+**The ways out** (`WBP_WaysOut`, with `WBP_WayOutCard` for each card, week 50)
+
+![The ways out](wireframes/s2-04-ways-out.svg)
+
+- Cards of the same size, no recommended one. A closed one says why.
+- Week 50 builds three: the bondsman, supervised release and waiting inside. **Pay all of it** and **Take it today** come with the full version, and their room is already here.
+
+**Court** (`WBP_Court`, week 52)
+
+![Court: three buttons](wireframes/s2-05-court.svg)
+
+- Every choice says what it gives before you make it, in words and as a tag on the ladder. The odds are a word and a number.
+
+![Court: the sentence](wireframes/s2-06-sentence.svg)
+
+- The same ladder, now with one marker that moves while each step comes in beside it. The player can add it up.
+
+**Keys**
+
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Another line in the file | Click it, or the mouse wheel | D-pad up and down |
+| Ask about it, or work on it | Click the button, or Enter | A |
+| Close the file | Esc or right click | B |
+| Choose a way out | Click | D-pad and A |
+| Choose in court | Click, or 1, 2 and 3 | D-pad and A |
+| Go on | Click, or Enter | A |
+
+The bail, the ways out and court have no way back: Esc opens the pause menu there, as in the room.
+
+**Done when:** a tester who has never seen the file can say, without help, which line to work on first and why; a broke player finds a way out that's open; and before choosing in court, a tester can say where each button leads. All three once more at the largest text size, on a TV from the sofa. Two-player test: only the arrested player has these screens, and the other one's prices, lines and odds are never sent to them.
+
 ### Later
 
 ![How the menus grow](wireframes/later-01-menus-grow.svg)
@@ -507,6 +575,9 @@ Gaps found while designing, for whoever builds each feature:
 | Reading a save's day and cash without loading it | Screen 9 | Feature 16 |
 | A settings save separate from the run's save | Screen 11 | Feature 16 |
 | `WBP_Text`, the one text widget with four sizes | Every screen | Feature 2, before the first widget |
+| Rows in `DT_ScreenText` for the words that code picks: Light, Medium, Heavy, the five things a line can say about its weak spot, why a way out is closed, and the odds in words (*About one in four*) | Screens S2.1 to S2.5 | Weeks 50 and 52 |
+| Two numbers in a data table for where Medium and Heavy begin. A first guess is 10 and 25 points of strength for all of a kind together | Screens S2.1 and S2.2 | Week 50 |
+| Which ties to the town count (rent, a job, somebody who'd speak), not only how many | Screen S2.3 | Week 50 |
 
 ## Decisions for the director
 
