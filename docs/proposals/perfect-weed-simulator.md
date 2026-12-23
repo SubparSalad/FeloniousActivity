@@ -2,6 +2,8 @@
 
 **Status: decided on 23 December 2026.** You chose all eight must-haves. They are now [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) in the one-room demo build order, built after version one. The specials are still yours to pick, any time. This page stays as the record of why.
 
+**Design version 2, the same day:** [how the eight play as one grow](#one-grow-as-it-plays), measured, and cut into slices for the browser game. Measured as the numbers stand, careful growing pays nothing, so the price is built first.
+
 You set the bar: the one-room demo has to be the perfect weed simulator, and no proper demo is released before it is. This page says what that means for one room, follows the plant from seed to sale, and gives the finish line. Nothing is built by this page.
 
 *This is game design research, not a growing guide. It leaves out amounts, recipes and methods, like the [book check](../research/cannabis-books.md) it builds on.*
@@ -25,7 +27,7 @@ Perfect does not mean every idea. It means that one grow, in one room, is true f
 
 ## Where the game stands today
 
-- **Nothing runs in Unreal yet.** The Unreal project is made in session 5 of your first month. See "What the demo still lacks" ([pull request 206](https://github.com/SubparSalad/feloniousactivity/pull/206)).
+- **Nothing runs in Unreal yet, and it waits.** Decided on 23 December 2026: this side of the work goes much further before the engine is touched, so the cut is [played in the browser game first](#built-and-played-in-the-browser-first). The Unreal project is made in session 5 of your first month. See "What the demo still lacks" ([pull request 206](https://github.com/SubparSalad/feloniousactivity/pull/206)).
 - **The rules are far ahead of the room.** Drying, curing, feeding, the loupe, light-flowering strains, male plants, pollen, clones, air, mold and pests are all written in plain C++ in `Plugins/FeloniousSim` and covered by its tests. Version one switches them off.
 - **Most gray-box models and sounds for them exist too:** the drying line and clips, curing jars, loupe, outlet timer, plant food, clip fan, carbon filter, a male plant, a second pot, and the leaf signs (tip curl, lower leaf drop, fuzzy bud).
 
@@ -62,7 +64,7 @@ Book names are the short names from the [book check](../research/cannabis-books.
 | 6 | Air and smell | Runs a fan, vents the room, sniffs at the door. Stale damp air brings mold. Smell peaks at ripeness and cutting (Handbook, Horticulture) | **On:** the plant's smell is worked out, but nothing in version one reacts to it. **Off:** fan, filter, temperature, damp | A fan you aim, and a smell you can see hanging in the room that grows through flowering |
 | 7 | Training | Bends and ties a branch or pinches the top for a shorter, wider plant. It costs recovery time, and the books dispute how much it gains (Horticulture, Grow Bible) | **Missing.** Models of a topped plant exist, the rule doesn't | In a closet with a lamp on a chain, bending is how a real grower makes a tall plant fit |
 | 8 | Sexing | Inspects the joints. Males show small balls on stalks, females two pale hairs. One open male cluster can seed a room (Grow Bible, Rosenthal) | **Off:** males, pollen, seeded buds that are lighter and weaker. **Missing:** a stressed female growing male flowers | Looking closely at a joint, deciding, and pulling the plant before it opens |
-| 9 | Flowering | Switches to long nights and watches the stretch, then the first flowers in one to three weeks (Rosenthal, Horticulture) | **On** for the autoflower, by age. **Off** by light. The rule the book check found wrong is fixed: a plant now needs one long unbroken night to start flowering. What broken nights do to a plant already in flower is being designed now, in its own pull request | You turn the timer and the plant answers. Break the nights and it answers that too |
+| 9 | Flowering | Switches to long nights and watches the stretch, then the first flowers in one to three weeks (Rosenthal, Horticulture) | **On** for the autoflower, by age. **Off** by light. The rule the book check found wrong is fixed: a plant now needs one long unbroken night to start flowering. What broken nights do to a plant already in flower is written and tested: [broken nights](broken-nights.md), design version 2. On the cut's numbers it does nothing yet ([measured](#measured-first-on-todays-numbers-care-doesnt-pay)) | You turn the timer and the plant answers. Break the nights and it answers that too |
 | 10 | Harvest | Puts a magnifier on the resin heads: clear, cloudy, amber. Hair color is weak evidence. The window is days, not weeks (Horticulture, Rosenthal) | **On:** a ripe window, and strength that depends on when you cut. **Off:** the loupe | The loupe in your hand, and a judgment call. The naked eye misleads, as it really does |
 | 11 | Trimming | Snips leaf from bud. Slow, sticky work, and rough handling sheds resin (Botany, Horticulture) | **On:** trim quality changes how the bud looks. The hold-and-click trim is in the browser prototype | Good as planned for build week 10 |
 | 12 | Drying | Hangs branches somewhere dark and airy, bends a stem to test. Ready when it snaps. Rushed is harsh, slow and damp is mold. Fresh buds weigh about four times their dry weight (Botany, Horticulture) | **Off.** Version one cuts buds already dry, a gray-box shortcut | Clipping branches to the line, and bending a stem each day until it snaps |
@@ -101,7 +103,7 @@ Without these, a grower would say "that's not how it goes" inside one grow.
 | M4 | The bud tells its story: look closely at it, and customers react and pay by quality | Steps 16 and 17, and tests 3 and 5. Without it careful growing earns the same as careless | Off | 2 |
 | M5 | Feeding, with leaves that answer | Step 5. The other half of daily care beside water | Off | 2 |
 | M6 | Two seed packets: the autoflower and one strain that flowers by light | Steps 1 and 9. Gives the first real choice | Off | 1 |
-| M7 | A light switch, the outlet timer, the true flowering rule and broken nights | Steps 3 and 9. Indoors, the light cycle is the grower's main lever | Off. The flowering rule is fixed; broken nights are still being designed | 3 |
+| M7 | A light switch, the outlet timer, the true flowering rule and broken nights | Steps 3 and 9. Indoors, the light cycle is the grower's main lever | Off. The flowering rule is fixed, and broken nights are written and tested ([design version 2](broken-nights.md)). They need a version 3 for the cut's speed: see [the jobs](#the-jobs-before-each-slice) | 3 |
 | M8 | A fact pass over every plant line on screen | Test 4 | Claude only | 0 |
 
 **Total: about 12 build weeks, roughly three months of evenings, on top of version one's 26.**
@@ -137,17 +139,233 @@ Each of these is true to life, and each either muddies the basics for a first-ti
 | The player smoking, lab tests | Content rules: use never gives a perk, so it needs careful design first | Missing |
 | Upgrades and a skill that grows with practice | Progression, not simulation | Off |
 
+## One grow, as it plays
+
+*Design version 2, 23 December 2026. Version 1 of this page said what the eight must-haves are and why. This part says how they play together as one grow cycle, what was measured when they were switched on, and what has to change before they are worth playing. It is built and played in the browser game first; the Unreal side is a short note at the end. Every number marked "assumption" is a first guess until it is computed or played.*
+
+### What the player does, feels and risks
+
+- **Does:** keeps one plant alive, and then finishes what they cut. They hang it, bend a stem, jar it, lift the lid, look closely at what they made, and sell it to people who say what they think of it.
+- **Feels:** the room always holds something at a different point. Something growing, something hanging, something in glass, something on the scale. Patience has a sign you can touch, and hurry has a price you hear at the door.
+- **Risks:** every shortcut is open. Cut on the hairs, dry it by the lamp, jar it damp, look in on the plant in its dark hours. Each one saves time today and costs weight, smell, smoothness or a customer's good word later. The rent decides how tempting the shortcut is.
+
+### Measured first: on today's numbers, care doesn't pay
+
+Before any design, the opening week was played again with the eight switched on: version one's week, with buds cut wet, feeding on, cure jars, prices by grade, and Quiet Neighbor as a second seed. 100 weeks per kind of player, on the real simulation, the same random weeks in every row. Version one's own row came out exactly as [the balance report](../balance/week-one.md) has it, week for week, so the rows can be compared.
+
+| Player, first week | Version one today | The eight switched on |
+| --- | --- | --- |
+| Careful: dries on the line, cures in a jar | Rent paid 100 of 100, $171 left, first sale of their own harvest on day 5 | 100 of 100, **$104 left**, first sale on **day 6**, 10 g unsold |
+| Shortcut: careful with the plant, dries by the lamp, sells off the line | The same as careful | 100 of 100, **$151 left**, first sale on day 5. Between $104 and $171, by what is assumed about buds left hanging |
+| Careless, asking a price that matches the grade | 100 of 100, $69 left | 100 of 100, $39 left, $17 in the worst week |
+| Careless, leaving the phone's price alone | 100 of 100 | **Evicted in 100 of 100**, $1 short, because the regulars walk away from weak bud at $10 |
+
+Five things make it so. Each was read off the real rules, and the grows were run twice, by two helpers working apart.
+
+1. **No amount of care changes the price.** Prices move only when a harvest crosses into another grade. Under the starter lamp the best Short Notice that can be grown scores 72.7, and the next grade up starts at 75. Careless bud scores 52, lamp-dried 60, line-dried 65, cured 71: all but the first are "Good" and sell for the same money. A day in the jar lifts the score from 65.1 to 71.4 and earns $0.
+2. **Drying costs a selling day and gives nothing back.** That is the $67.
+3. **Two shortcuts are free.** Drying up to two thirds faster than the line costs nothing at all, so crowding the branches beside the lamp is the best way to hang. And a plant left in the pot until morning is 3.5 g heavier and just as strong, so the loupe's "cut at the first amber" is the losing play.
+4. **Feeding is never right.** A plant that is never fed stays just above hungry until it is ripe (0.277 against a line of 0.25), and one capful with every watering halves the harvest.
+5. **Quiet Neighbor loses to Short Notice.** Under the starter lamp on 12 hours of light it gives 27 g against 23 g, scores 62 against 71, and the careless player's lamp kills it in 100 of 100 weeks. Its real strength is low smell, and nothing in the cut reacts to smell.
+
+Also measured: one broken night changes nothing, because nothing in the game yet tells a plant with male flowers to seed itself, and the cut has no genetics rules for it. Over two weeks the careful player ends $70 ahead of the shortcut player ($215 against $145), but only because the measured shortcut player leaves buds hanging until they sell. Days with nothing to do but water, lamp and sleep fall from 4 of 7 to 3 of 7, and to 4 of 14 over the fortnight.
+
+So the design below does not start with the drying line. It starts with the price.
+
+### The round
+
+The eight must-haves are not eight more chores on one long line. They are stations, and a grow moves from one to the next:
+
+| Station | Holds | The check, by hand | The sign | The call |
+| --- | --- | --- | --- | --- |
+| The pot | One plant | Lift the pot, pour, feed, move the lamp, hold the loupe to a bud | The pot's weight, the leaves, the resin heads | Water? Feed? Cut tonight? |
+| The line | Cut branches | Bend a stem, or weigh a branch | It bends, creaks or snaps; the grams fall | Leave it, or take it down |
+| The cure jars | Dried buds | Lift the lid, squeeze a bud | Crisp or soft, fog on the glass, the smell | Air it, close it, or sell from it |
+| The scale | What is ready | Weigh and bag | Grams | Which jar for which customer |
+| The door | Bags | Hand one over | Their face and their words | Hold the price, or meet them |
+
+**The rule that makes it a round: the pot is free the moment the plant is cut, so the next seed goes in the same day.** From the first harvest on, the pot, the line and the jars hold different grows. Waiting on one is working on another.
+
+**The rhythm that keeps it calm: cut in the evening.** A branch cut at night snaps on the line the next morning, when the day starts at the stations anyway. A branch cut in the morning snaps in the evening, when the knocks come. The game never says so; a player who gets it wrong once has a busy evening and learns it.
+
+### Every step has a good way and a shortcut
+
+Similar games' best-liked chores are small hand games with a good and a bad way to do them, and the least liked is "put it in and press a button". Each step below has a good way, a shortcut that saves time, a moment when the shortcut tempts, and a sign afterwards. **The last column is what has to change before that is true**, from the measurements above; the jobs are listed further down.
+
+| Step | With your hands | The good way | The shortcut, and when it tempts | To make it true |
+| --- | --- | --- | --- | --- |
+| Sell (M4) | Bag and hand over, as in version one | Look closely first and price it for what it is | One price for everything | The price follows the bud, point by point |
+| Hang (M1) | Clip each branch: where, and how far apart | On the line, branches not touching | The rail by the lamp, when a knock is due tonight. Crowding, when the line is full | Anything quicker than the line costs smoothness. Touching branches mold |
+| Bend a stem, or weigh a branch (M1) | Bend a stem. Or weigh a branch when it goes up and again later | Take it down at the snap. A dry branch weighs a little over a quarter of what it did wet | Take it down early to free the line. Or forget it | Fat buds dry slower than thin ones, so the clock can't replace the stem |
+| Jar (M2) | Fill a jar, close it, lift the lid | Jar at the snap. When the buds feel soft again, leave the lid off a while | Jar it while the stems still bend, to clear the line before bed | The sweat, as its own number. A first mistake costs smell, not the jar |
+| Cure (M2) | Leave it in glass | Hold it a day: most of the gain comes in the first game day | Sell tonight. It tempts every time the phone buzzes | The price follows the bud |
+| Read the resin (M3) | Hold the loupe over a bud | Strongest at all cloudy; heaviest a few hours on, as the amber spreads. Choose | Cut on the hairs, which turn first, with an order waiting | Strength slides as amber spreads. No two seeds ripen on the same hour |
+| Feed (M5) | Tip a capful into the can before a pour | Feed when the lower leaves pale. Hold back when the tips brown. Never a seedling | A capful in every can "to be safe" | The soil has to run low once in a grow. A smaller capful |
+| Choose a packet (M6) | Pick up one of two packets and read it | The quick small one with rent close, the slow one with time in hand | The slow one in week one, because bigger sounds better | The second packet has to win at something the cut pays for |
+| Set the timer and keep the dark (M7) | Turn the dial. Switch the room light off before opening the closet at night | Lay the plant's night over your own sleep, and do the pot's chores before lights-out | One look with the light on, to water a drooping plant or to read the resin | The room's light has to reach an open closet. A broken night has to warn before it costs |
+| Pick the male flowers (M7) | Find each one among the buds and pinch it off | All of them, the day they show | Leaving them | Something has to seed the plant |
+
+### Every mistake arrives at the door
+
+Test 3 says each mistake has to reach a customer in words the player can trace. So each cause gets one sign on the bud and one kind of remark, through one of two channels. **At the door** the customer looks and smells, as a real buyer can. **In a text about 20 game minutes later** (`BagTextDelayGameMinutes`) they have smoked it. Regulars forget it by next week: remembering is version 3.
+
+| What went wrong | Seen when you look closely | Who says it, and how |
+| --- | --- | --- |
+| Cut early | Small buds, thin frost, clear heads under the loupe | Text: weak |
+| Cut late | Mostly amber heads | Text: weaker than it looks |
+| Thirsty, hungry or burnt in flower | Loose, pale buds | Door: a look and a shrug |
+| Rough trim | Leaf left on the bud | Door: "leafy" |
+| Dried too fast | Dry outside, a green smell | Text: harsh |
+| Left too long on the line | Crumbles when squeezed, faint smell | Door: "I can hardly smell it" |
+| Sold uncured | Nothing to see | Text: fine, a bit harsh. The same bud a day later: smooth |
+| Mold | Grey fuzz, a musty smell | Door: refused, below a set safety mark (assumption: 70 of 100). Nobody gets sick from a bag before version 3 |
+| Seeded | Seeds when you break a bud open | Door or text: "it's full of seeds" |
+
+Two things the harvest has to remember for this, which it doesn't today: how ripe it was when cut, and which trouble in flower was the worst. Today it keeps one care number, and the starter lamp alone pulls that down, so a remark built on it would blame a flawless grow. Remarks are measured against what the lamp allows. The words are rows in `DT_Barks`, one situation per cause in place of today's `LowQuality` and `HighQuality`.
+
+### How the clocks fit
+
+On the cut's preset a game day is 15 real minutes, so **a game hour is about 38 real seconds**, and sleep jumps to 7 a.m. Hours below are game hours, from the measured curves.
+
+- **Ripe.** Short Notice is ripe around 10 p.m. on day 4 and stays at its best for about 10 hours. Measured: cut that night it gives 19.4 g, cut at 6 the next morning 22.9 g at the same strength, and from about 8 a.m. the strength fades.
+- **The line.** A well-hung branch is dry 12 to 13 hours after it is cut. Left hanging 9 hours past that, it has lost a quarter of its smell and 2 points of 100.
+- **The jar.** The cure's gain: 3.5 points after 8 hours, 6.3 after a day, 7.2 after two.
+- **Sleep.** The line dries while you sleep, and so does a damp jar's trouble. The mattress prompt gains a line while any jar has not been aired since it was filled.
+- **The plant's night and yours.** A flowering plant that goes by light needs 12 dark hours, and you sleep 9. Three of its dark hours are hours you are awake, and the timer lets you choose which.
+- **The day's shape.** Orders text from 10 a.m. and knocks start at 6 p.m. Mornings belong to the pot, the line and the jars, afternoons to the scale, evenings to the door.
+- **How wide a window is, honestly.** The snap is about two game hours wide, which is 75 real seconds awake. Missing it must cost smell and never the batch, and nothing may spoil in less than a night.
+
+### Two weeks, day by day
+
+A run on the cut is two weeks and two rents. This is a Short Notice run played well, by the hour, with the changes in the last column of the steps table made.
+
+| Day | Morning, at the stations | Afternoon and evening | New this day |
+| --- | --- | --- | --- |
+| 1 | Choose a packet, plant, water | Lenny, from the stash jar | As version one |
+| 2 | Seedling: water, lamp, no food | About 6 p.m. Plumber's branch is on the door handle. Hang it | Hanging |
+| 3 | The branch snaps. Jar it. Within the hour the buds feel soft: lid off a while | Sell it rough tonight, or hold it | The stem, the jar, the lid |
+| 4 | Lower leaves pale: one capful | "Smooth", from whoever gets the branch. About 10 p.m. the loupe: cut tonight for strength, or sleep for weight | Feeding. The loupe |
+| 5 | If cut last night: plant seed 2; the harvest snaps late morning; jar it | First sale of your own harvest, uncured, or hold it | The same steps on your own bud |
+| 6 | Seedling 2. Lid. Look closely, and price it | Sell | What it is worth |
+| 7 | Jars | Sell. Rent tonight | Rent |
+| 8 to 14 | Grow 2 is cut around day 8 and grow 3 around day 12. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | Seeds by text. Two grows compared. The result card after rent 2 |
+
+**What it does not fix.** With one pot, some days are still only water, lamp and a sale: measured, 3 of the first 7 without the branch, 1 of 7 with it, and 4 of 14 over the fortnight. Those are what sleep is for, or what a second pot (special S1) would fill. And the third harvest is cut too late to be cured and sold inside the run; the result card shows it as what is still in the room.
+
+### What this answers from play test 2
+
+| Finding | Answer |
+| --- | --- |
+| Four or five days of a week have nothing to do (7) | Measured above: 4 of 7 becomes 3, or 1 with Plumber's branch |
+| The seeds run out and nothing says so (10) | Each packet shows what is left. Planting the last seed brings Plumber's text, and more can be ordered by text at the price in `DT_Seeds`, on the door handle the next morning |
+| 16 days with nothing to do (10) | The run ends after the second rent with a result card. Keep playing is one button, and seeds by text keep it alive |
+| The phone goes quiet when you have the most to sell (4) | Not solved here, and drying makes it worse: 10 g unsold in week one against 3.5 g. A regular stops texting when their budget is below their usual bag, about $310 between paydays for the three together. The jars turn waiting bud into better bud, which only helps once the price follows the bud |
+| You can accept an order you can't fill (1) | It bites harder here, because buds on the line can't be bagged. The accept screen should say what is ready to bag tonight |
+
+### The jobs before each slice
+
+Each is a small job for Claude in the plain C++ simulation and the tables, with tests, and each ends with the week measured again. None changes version one. The targets are what "done" means for the numbers; the numbers themselves are computed, not guessed here.
+
+| Job | What changes | Target | Book |
+| --- | --- | --- | --- |
+| **The price follows the bud** | What a regular will pay moves with the harvest's score point by point, around the stash jar's score as "the usual". Grade names stay as words, re-cut on the preset so they fit what the starter lamp can grow. A regular who finds the bud worse than its price names theirs once before walking | Over two weeks the careful player takes at least a quarter more than the shortcut player (assumption for "clearly more"). A careless first week at the phone's own price still pays rent in 95 of 100 | Buyers judge dryness, smell, seeds, stems and mold (Botany, Handbook) |
+| **How it was hung** | The spot sets the speed, and anything quicker than the line costs smoothness in proportion. Touching branches hold damp and mold instead of drying slower. Fat buds dry slower than thin ones | The lamp rail is never better than the line over two weeks, and always quicker tonight | Rushed or heated is harsh; slow and damp is mold; longer for fat buds (Handbook, Rosenthal, Horticulture) |
+| **The sweat** | A jarred harvest gets one new number for damp on the surface, apart from its weight. It rises in the first hours and falls while the lid is off. Soft buds are the usual sweat; fog on the glass means jarred too damp, and those go back on the line. A jar opened often no longer dries buds as fast as the line | A jar filled at the snap needs its lid lifted two or three times in two days. A first night slept on a damp jar costs smell, not the jar | Jarred buds feel damp again within hours; jars are opened often at first (Horticulture, Grow Bible, Botany). Rosenthal says seal and leave, so the books differ |
+| **Ripeness worth reading** | Strength peaks at all cloudy and slides as the amber spreads, while weight creeps on. Hairs turn before the resin. Each seed ripens a few hours early or late | Cutting on the hairs loses a third of the weight. Neither "tonight" nor "in the morning" wins every grow | Cloudy is the peak, amber fading; hair color is weak evidence (Horticulture, Rosenthal) |
+| **Hunger that comes** | Starting food, how fast it is used, and the capful's size on the preset | A Short Notice never fed shows pale lower leaves about a day before it is ripe and loses about a fifth of its weight. One capful at the sign fixes it. One with every can still burns | Hunger yellows the lower leaves, overfeeding burns the tips (Rosenthal, Horticulture) |
+| **A second packet worth planting** | Measure Quiet Neighbor again under the starter lamp, and Rent Party beside it. Then tune one, with its packet's words made true | The second packet beats Short Notice at weight or strength by enough to pay for its extra day, and a careless player's lamp doesn't kill it every time | Autoflowers are quicker and much smaller (the two trials) |
+| **Nights that can break** | Design version 3 of [broken nights](broken-nights.md) for this speed, where flowering lasts three nights. The room's light reaches the plant through an open closet (today only the lamp counts). The cut gets a genetics row so a plant can seed itself. Short Notice replanted under a dial left on 12 hours shows it | The first broken night warns and the second costs weight that the scale shows. Opening the closet with the room dark breaks nothing | One or two breaks may do nothing (Horticulture); Rosenthal disagrees |
+
+Smaller ones, with the slice that needs them: seeds by text; a harvest's last line in the day's summary, saying what it weighed, what it made per gram and the two remarks heard most; the run's end on day 14 (`DemoLengthDays`) with its result card.
+
+### The preset: how the eight come in alone
+
+Today a row of a table is in play when its `Version` is at or below the preset's `DemoVersion`. The loupe is a version 4 row, so it can't come in without version 2's hallway. The simulation compares version numbers in 19 places across 11 files.
+
+**Recommended: slices.** Rows get one new text column, `Slice`, empty on almost all of them and `GrowersCut` on the cut's rows. A preset gets a column `Slices`, a list. A row is in play when its version is low enough **or** its slice is on the preset's list. One function answers that in all 19 places, and `Tools/check-data.py` refuses a slice name that no row or no preset uses.
+
+- `DT_GameRules` gets a new row, `GrowersCut`: a copy of `VersionOne` with `Slices` set to `GrowersCut`, its plant rules set to a new `GrowersCut` row, and `DemoLengthDays` 14.
+- `DT_PlantRules` gets a new row of the same name: version one's numbers, with buds cut wet (`WetMoisture` 0.75) and each job's numbers as it lands. Grow speed and day length stay version one's.
+- Rows that get the slice: the drying line, the cure jars, the loupe, the outlet timer and the plant food in `DT_Equipment`; the second strain in `DT_Seeds`; `DT_GradePrices`; the new customer lines.
+- `VersionOne` has no slices, so it plays exactly as it does today and its saved fingerprints don't change. `FullDemo` reaches the same rows by version, as before.
+- A special picked later is one more slice name, such as a thin slice of version 2 for S4.
+
+Two other ways were weighed. Giving the cut its own version number between 1 and 2 means renumbering versions 2 to 6 everywhere they are named. A list of row names on the preset keeps the item tables untouched, but a renamed row silently drops out.
+
+### Data, failure, debug, saves and links
+
+- **Goes in:** what the player's hands do (which packet, capfuls, the dial, the room light, the cut hour, clip spots, take-down hour, jar hour, lid lifts, the price). **Comes out:** grams, the six marks of the report card the model already keeps (strength, smell, look, smoothness, safety, sameness), the customers' words, and cash.
+- **Data:** every number is a column in `DT_PlantRules`, `DT_GameRules`, `DT_Seeds`, `DT_Equipment`, `DT_GradePrices` or `DT_Barks`. The page's own hand-game timings go in the prototype's `tuning.csv`.
+- **Ways to fail, mildest first:** a rough batch that sells for less; a batch nobody praises; a seeded harvest; a moldy jar thrown out; a dead plant; a missed rent, which ends the run. Before the first rent the next harvest is four days off, so a lost first harvest can lose the run. That is why the first mistake at each new step has to cost smell or money and never the batch, as [the first ten minutes](../first-ten-minutes.md) already asks of version one.
+- **Debug:** in the browser, the Sandbox gets a "Jump to" list: a plant ripe tonight, branches an hour from the snap, a jar in its sweat, a flowering plant with one broken night, the last seed. In Unreal the same list becomes `fa.` commands in the debug room, beside `fa.Flower`, `fa.Nights` and `fa.PickFlowers`, which exist.
+- **Saves:** the plant's and the harvest's numbers are saved by the simulation already. New to save: where each branch hangs and what its clip tag says, which jar holds which harvest and whether its lid is off, the sweat, how ripe a harvest was cut and its worst trouble, each seed's own ripening hour, seeds left per packet, the dial and the two switches, the food left in the bottle, and each harvest's tally for its last line. A save names its preset, so a version one run stays a version one run after the page updates, and every slice adds one save from before it to the old saves that must still open.
+- **Links:** selling (the score changes what a regular pays), [the first ten minutes](../first-ten-minutes.md) (day 1 is untouched), [broken nights](broken-nights.md), [what goes wrong with a grow](grow-problems.md) (its air, pests and pH stay off), [the browser game's plan](../mobile-game.md) (the goal strip names a new step once and never says when).
+
+### Built and played in the browser first
+
+Decided on 23 December 2026: nothing is built in Unreal until this side is much further on. So the cut is built in the [browser game](../../Tools/prototype/README.md), on the real rules, one slice at a time. Each slice is one pull request, leaves the game playable, and ends with something for you to try on your phone. Claude builds them; your part is to play each and say what felt wrong. They start once the pull request that moves the game's logic out of the prototype (234) has merged.
+
+**The bud's story comes first.** The road further down this page put the drying line first. Measured, a line without prices that follow the bud teaches that the lamp wins. Version one already has three causes a customer can name: the trim, the plant's care and the hour it was cut. So slice 1 builds the close look, the remarks and the price on those, and every later slice adds its own causes to a loop that already answers.
+
+| Slice | You can now | Rules | The page | The save | Try this |
+| --- | --- | --- | --- | --- | --- |
+| 1. The bud tells its story (M4) | Look closely at a bud, hear what each customer thought, and be paid for what it is | The preset and slices. The price follows the bud. A harvest's last line. Seeds left show on the packet | The close look. Door remarks and after-texts by cause | The run's preset, how ripe a harvest was cut and its worst trouble, each harvest's tally | Sell one rough harvest and one careful one, and name what the customers noticed |
+| 2. The line (M1) | Cut wet, hang, bend a stem, weigh a branch, take it down | Buds cut wet. How it was hung | A line across the room and a rail in the closet. Clip, bend and weigh by hand. Damp buds refused at the bag, with the reason | Where branches hang, clip tags | Dry one harvest on the line and one by the lamp, and sell both |
+| 3. The cure jars (M2) | Jar, lift the lid, hold or sell. Plumber's branch on day 2, if you pick it | The sweat. A moldy bag is refused | Jars on the shelf, the squeeze, fog on the glass. The mattress's line about a jar not yet aired | Jars, lids, the sweat | Sleep on a damp jar once |
+| 4. The loupe (M3) | Read the resin and choose the hour to cut | Ripeness worth reading | The loupe view. The plant looks ready early | Each seed's own ripening hour | Cut one plant on the hairs and one on the resin |
+| 5. Feeding (M5) | Feed or hold back | Hunger that comes | The bottle and the cap. Pale leaves, burnt tips | Food left | Burn the tips, then bring the next leaves in clean |
+| 6. Two packets and the timer (M6, M7) | Choose a seed, flick the switches, turn the dial | A second packet worth planting. Seeds by text | Two packets to read. The room's switch, the dial, a dark room. The cure jars stay on the shelf, outside the closet, so an evening sale never opens it | The dial, the switches, seeds per packet | Make a plant flower by turning the timer |
+| 7. Broken nights (M7) | Break a night, find the flowers, pick them or weigh the loss | Nights that can break | Male flowers on the plant, picked one by one. Seeds in the bud | The plant's genes | Open the closet with the light on once, and save the harvest |
+| 8. The run (M8) | Play two weeks to a result card | The run ends on day 14. The fact pass | The result card. Keep playing | The run's end | Play a careless run and a careful one |
+
+After every slice the week is measured again with the same players, and a slice whose good way doesn't beat its shortcut over two weeks is not finished. After slice 8 the five tests at the top of this page can be checked in the browser.
+
+### Ways this could have gone
+
+1. **Switch the eight on in the build order and stop.** The least work. Measured above: careful growing pays less than it does in version one.
+2. **The round, with the price first (this design).** The pot is replanted the day it is cut, so the stations overlap, and nothing is built before the feedback that makes it matter. No new object beyond the must-haves.
+3. **A second pot** (special S1). Two plants at different ages fill the quiet days and let two grows be compared side by side. It is not picked, and it would sit on top of the round, not replace it.
+
+### One choice that is yours
+
+**Plumber's branch on day 2.** Day 2 is the emptiest day of the first week. That evening a text says there is something on your door handle: one fresh-cut branch from Plumber's own plant, about an eighth once dry, to finish yourself. The player learns the line, the stem, the jar and the lid on somebody else's bud while their own seed grows, and does it again on their own harvest on day 5. Measured with a larger branch (10 g dry): quiet days in week one fall from 3 to 1, the careful player's money doesn't change, and more bud is left unsold. Without it, the line and the jars are first met on the player's own first harvest, where a mistake costs the most.
+
+### Where the ideas not picked would fit
+
+| Idea | It would join at |
+| --- | --- |
+| S1, a second pot, and S2, bag seed and the male | The pot. The round treats one pot as a choice, not a limit |
+| S3, air and a clip fan | The line: the room's air takes over from "how it was hung" |
+| S4, a neighbor who smells it | The line and harvest day, when smell peaks, and Quiet Neighbor's reason to exist. One more slice name on the preset |
+| S5, bending a tall plant | The pot, between the timer and the loupe |
+| S6, the damp bag | The scale: buds between the snap and too damp to bag |
+| S7, stored buds fade | The cure jars: gives holding a jar a far end |
+| S8, a grow journal | A harvest's last line is its first page |
+| S9, customers who differ in strength | The door: the regulars' own weights for strength, smell and look are in their rows already |
+| D1, an exact bag as a skill | The scale. Nothing here depends on it |
+
+### Unreal, later
+
+Nothing in this part needs Unreal to be judged. When the room is built, the rules, the tables and the preset carry over unchanged, each slice becomes one of the grower's cut build weeks in the [build order](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator), and the hand games have to be judged again in 3D, as bagging does.
+
+### How this part was checked, and what wasn't
+
+- **Measured:** seven setups, 100 weeks each for five kinds of player, plus curves for the cut hour, the drying speed, the jar and the cure, on a scratch copy of the tables and the week playthrough's own code. The real tables were not changed. The scratch code and the full tables are in the project's files under `grow-cycle/`, not in this repository; making it a kept sweep beside `Tools/balance-sweep.sh` is the first job of slice 1.
+- **Attacked:** a second helper read this design against the rules, the books and play test 2, and compiled the plant model to check single grows. Its 24 findings are folded in above; the five in "Measured first" were found by both.
+- **Not measured:** a player who stays up to cut on the evening the plant is ripe; anything in the jobs table, whose targets are still to be met; the hand games, which no number can judge.
+- **Simplified in the measurement:** the shortcut and careless players leave buds on the line until they sell, and a jar's sweat doesn't exist yet, so every jar filled at the snap was perfect.
+
 ## What this costs, honestly
 
 - **Time.** Version one is 26 build weeks. The must-haves make it about 38 before a proper demo could be called a weed simulator, and [version 6's sharing pieces](../one-room-demo.md#later-versions) (endings, save slots, a feedback button, about 6 weeks) still stand between that and a release.
 - **Order.** The must-haves are mostly version 4's growing ideas, pulled ahead of version 2 (someone is watching) and version 3 (customers who remember). If nothing else moves, the hallway and police slip by about three months. The [roadmap order](roadmap-order.md) you decided would need a look.
-- **A longer first grow.** A light-flowering plant takes about a game day longer than the autoflower, and hanging the buds dry adds about 14 in-game hours on the demo rules (measured in the book check). The opening week's money was tuned without either, so it must be measured again with the week playthrough before any number changes.
+- **A longer first grow.** A light-flowering plant takes about a game day longer than the autoflower, and hanging the buds dry adds about 14 in-game hours on the demo rules (measured in the book check). The opening week's money was tuned without either, so it had to be measured again before any number changes. It was: [the careful grower's first sale moves from day 5 to day 6, and $67 of the first week's cushion goes](#measured-first-on-todays-numbers-care-doesnt-pay).
 - **More to break.** Every hands-on step is one more thing to test in two windows and one more guide written ahead of the editor.
 
 ## The road there
 
 1. **Version one as written, build weeks 1 to 26.** It ends with the fun check. This is the early playable build: private, for you and your testers at Checkpoints A and B. Nothing is released.
-2. **The grower's cut: the must-haves, about 12 weeks.** Harvest side first (M1, M2, M3, M4), because it needs no new plant behavior and each week ends in something you can play. Then M5. Then M6 and M7 together, once the broken-nights rule is settled. A private build after each.
+2. **The grower's cut: the must-haves.** Played in the browser game first, in [eight slices](#built-and-played-in-the-browser-first): M4 first, because measured without it the shortcuts win, then M1, M2, M3, M5, then M6 and M7 together. The about 12 build weeks in the room come after, in the same order, and count only what the browser can't judge: the hands.
 3. **The specials you picked.**
 4. **Only then** the pieces a release needs.
 
