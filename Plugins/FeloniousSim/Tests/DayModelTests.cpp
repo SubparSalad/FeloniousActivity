@@ -14,6 +14,7 @@
 #include "PlantData.h"
 #include "TestFramework.h"
 
+#include "Core/PresetRows.h"
 #include "Day/DayModel.h"
 
 #include <algorithm>
@@ -684,6 +685,24 @@ SIM_TEST("burnt tips are blamed on the food when the food is what burns them and
 			&& Row[static_cast<std::size_t>(SpeakerAt)] == DaySim::SummarySpeaker && Row[static_cast<std::size_t>(SituationAt)] == "Summary_Trouble_FeedBurn";
 	};
 	EXPECT_TRUE(std::any_of(Barks.Rows.begin(), Barks.Rows.end(), IsTheFoodLine), "DT_Barks has the narrator's food line");
+	// Hunger is on for the grower's cut, so the line has to be in play there.
+	const SimTest::FCsvTable Presets = SimTest::ReadCsv(RepoRoot() + "/Data/Core/DT_GameRules.csv");
+	const auto In = [](const SimTest::FCsvTable& Table, const std::vector<std::string>& Row, const char* Column)
+	{
+		const int At = SimTest::ColumnIndex(Table, Column);
+		return At >= 0 && static_cast<std::size_t>(At) < Row.size() ? Row[static_cast<std::size_t>(At)] : std::string();
+	};
+	bool bOnTheCut = false;
+	for (const std::vector<std::string>& Preset : Presets.Rows)
+	{
+		if (In(Presets, Preset, "Name") != "GrowersCut") { continue; }
+		for (const std::vector<std::string>& Row : Barks.Rows)
+		{
+			bOnTheCut |= IsTheFoodLine(Row) && PresetRows::InPlay(std::atoi(In(Barks, Row, "Version").c_str()), In(Barks, Row, "Slice"),
+				std::atoi(In(Presets, Preset, "DemoVersion").c_str()), In(Presets, Preset, "Slices"));
+		}
+	}
+	EXPECT_TRUE(bOnTheCut, "the food line is in play on the GrowersCut preset");
 
 	// The summary and the debug room hear the same answer as the look.
 	const auto Look = [&](bool bFoodLine)

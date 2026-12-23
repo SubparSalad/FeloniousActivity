@@ -1154,7 +1154,7 @@ Narrator_Summary_RegularLost_01,Narrator,Summary_RegularLost,Summary,A regular s
 Narrator_Summary_CreditGiven_01,Narrator,Summary_CreditGiven,Summary,One bag went out for a promise. Promises don't pay {RentDay}.,3,A bag went on the book today.,
 Narrator_Summary_CreditRepaid_01,Narrator,Summary_CreditRepaid,Summary,Somebody paid you back. Mark the date.,3,A debt came back today.,
 Narrator_Summary_Trouble_Hungry_01,Narrator,Summary_Trouble_Hungry,Summary,The plant is dropping its lowest leaves. Somebody skipped its dinner.,4,,
-Narrator_Summary_Trouble_FeedBurn_01,Narrator,Summary_Trouble_FeedBurn,Summary,The leaf tips are curling. That was a second helping it didn't want.,4,,
+Narrator_Summary_Trouble_FeedBurn_01,Narrator,Summary_Trouble_FeedBurn,Summary,The leaf tips are curling. That was a second helping it didn't want.,4,,GrowersCut
 Narrator_Summary_Trouble_PhLockout_01,Narrator,Summary_Trouble_PhLockout,Summary,"The new leaves are twisted. There's plenty of food in that pot, and the plant can't reach any of it.",4,,
 Narrator_Summary_Trouble_HeatStress_01,Narrator,Summary_Trouble_HeatStress,Summary,The leaves folded up like tacos. It's too hot in there for anybody.,4,,
 Narrator_Summary_Trouble_SpiderMites_01,Narrator,Summary_Trouble_SpiderMites,Summary,"Something small has moved in on the plant. It came quickly, and it brought family.",4,,

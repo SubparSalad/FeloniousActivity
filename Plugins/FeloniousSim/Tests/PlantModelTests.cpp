@@ -2330,16 +2330,19 @@ SIM_TEST("strength peaks when the heads are all cloudy and slides as the amber s
 SIM_TEST("once ripe, weight only creeps on")
 {
 	FRules Rules = RoundRules();
-	const auto GainedInAnHour = [&](float Loss)
+	const auto GainedInAnHour = [&](float Loss, EStage Stage = EStage::Ripe, float Progress = 1.f)
 	{
 		Rules.RipeBudGrowthLoss = Loss;
-		FPlant Plant = ContentPlant(EStage::Ripe);
-		Plant.FlowerProgress = 1.f;
+		FPlant Plant = ContentPlant(Stage);
+		Plant.FlowerProgress = Progress;
 		AdvanceGameHour(Plant, RoundStrain(), Rules, FLight{ 1.f, 0.f });
 		return Plant.BudGrams;
 	};
 	EXPECT_NEAR(GainedInAnHour(0.f), 0.5, Close, "as before");
 	EXPECT_NEAR(GainedInAnHour(0.75f), 0.125, Close, "a quarter of the rate");
+	const float Flowering = GainedInAnHour(0.f, EStage::Flowering, 0.25f);
+	EXPECT_GT(Flowering, 0.f, "buds grow in flower");
+	EXPECT_NEAR(GainedInAnHour(0.75f, EStage::Flowering, 0.25f), Flowering, Close, "and only a ripe plant's growth slows");
 }
 
 SIM_TEST("the hairs turn brown before the resin turns cloudy")

@@ -3132,7 +3132,6 @@ CLIMBS = {
         ("WaterWiltPoint < WaterComfortMin < WaterComfortMax < 1", "A pot goes from wilting to comfortable to too wet, and 1 is full."),
         ("FeedComfortMin < FeedComfortMax < FeedBurnMax", "A pot goes from hungry to comfortable to burnt."),
         ("DamageThreshold <= StressThreshold", "A plant is stressed before it's hurt."),
-        ("HairsTurnRipeness <= HairsBrownRipeness", "The hairs start browning before they have all browned."),
         ("MinMoisture < DryMoisture <= WetMoisture", "Buds go from wet to dry to bone dry."),
         ("DryMoisture <= SellableMaxMoisture", "Buds that are dry enough for the jar are dry enough to sell."),
         ("HarshDryDays < IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy."),
@@ -7201,6 +7200,10 @@ def check_rules(tables):
 
     for name, row in (plant_rules or {}).items():
         spot = f"Data/{PLANT_RULES}, row {name}"
+        brown = num(row, "HairsBrownRipeness")
+        if brown and not num(row, "HairsTurnRipeness") < brown:     # 0 means the hairs never brown
+            problem(f"{spot}, HairsTurnRipeness", f"{row['HairsTurnRipeness']} has to be below HairsBrownRipeness "
+                                                  f"({row['HairsBrownRipeness']}): the hairs start browning before they have all browned.")
         room, dry = num(row, "RoomMoisture"), num(row, "DryMoisture")
         if room >= dry and dry != num(row, "WetMoisture"):      # the two are the same where buds don't have to dry
             problem(f"{spot}, RoomMoisture", f"{row['RoomMoisture']} has to be below DryMoisture ({row['DryMoisture']}), or opening a jar "
