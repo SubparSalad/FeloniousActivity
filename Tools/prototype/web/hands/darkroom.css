@@ -1,0 +1,104 @@
+/* The dark room hand game. Shared heading styles come from room.css. */
+
+/* ---------- The dark room ---------- */
+
+.darkroom { background: #05070a; position: relative; }
+
+/* A short head, so the drawing gets the room. All of its text follows the Text size setting. */
+.darkroom .hand-head { padding: 6px 12px 4px; }
+.dark-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; }
+.darkroom .hand-head h2 { margin: 0; font-size: var(--fs-caption); line-height: 1.2; }
+.dark-when { color: #8693ad; font-size: var(--fs-small); }
+
+/* The help and the bad news share one place, so the drawing never moves under your thumb. */
+.dark-slot { display: grid; margin-top: 2px; }
+.dark-slot > * { grid-area: 1 / 1; }
+.darkroom .dark-slot p { min-height: 0; margin: 0; font-size: var(--fs-body); line-height: 1.3; }
+.dark-leak { visibility: hidden; font-size: var(--fs-body); line-height: 1.3; }
+.dark-leak[data-state="broken"] { visibility: visible; }
+.dark-leak b { display: block; color: var(--bad); }
+.dark-leak span { display: block; font-size: var(--fs-small); color: var(--dim); }
+
+/* Kept off the very bottom edge, where a swipe up to lift the pot would be the phone's own gesture. */
+.dark-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.darkroom .dark-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* What your thumb is on, above the drawing. */
+.dark-name {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  margin: 0;
+  color: #dfe5f2;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+}
+
+.dark-name span:not(:empty) {
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: rgba(5, 7, 10, 0.85);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.dark-hit { fill: transparent; pointer-events: all; }
+.darkroom [data-at="ghosts"] rect { fill: none; stroke: #5d6a82; stroke-width: 2; stroke-dasharray: 6 5; }
+.darkroom [data-at="ghosts"] rect.on { stroke: #b9c8ea; stroke-width: 3; stroke-dasharray: none; }
+
+/* --u is drawing units in one screen px, so these are the same size as the page's other small print. */
+.darkroom [data-at="ghosts"] text {
+  fill: #9aa6bf;
+  font-family: var(--ui);
+  font-size: calc(var(--fs-small) * var(--u, 1));
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #05070a;
+  stroke-width: 4;
+  pointer-events: none;
+}
+
+.dark-hand { fill: rgba(185, 200, 234, 0.16); stroke: #8fa0c4; stroke-width: 2; pointer-events: none; }
+
+/* The pot in your hand. */
+.dark-gauge { fill: none; stroke: #39425a; stroke-width: 7; stroke-linecap: round; }
+.dark-gauge-at { fill: none; stroke: #b9c8ea; stroke-width: 7; stroke-linecap: round; }
+.dark-floor { fill: none; stroke: #5d6a82; stroke-width: 3; stroke-dasharray: 6 5; }
+.dark-pot { fill: rgba(185, 200, 234, 0.18); stroke: #b9c8ea; stroke-width: 3; stroke-linejoin: round; }
+.dark-hold { fill: none; stroke: var(--focus); stroke-width: 8; stroke-linecap: round; }
+
+/* Big text on a narrow phone: the time alone, so it fits beside the title. */
+@media (max-width: 420px) {
+  :root.ts-large .dark-night,
+  :root.ts-largest .dark-night { display: none; }
+}
+
+/* A phone held sideways: the room on the left, the words on the right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .screen.hand.darkroom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 40%);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .darkroom .dark-stage { grid-column: 1; grid-row: 1; }
+
+  /* Words that don't fit scroll, from the top. */
+  .darkroom .hand-head {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    max-height: 100%;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+}
