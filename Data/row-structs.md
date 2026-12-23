@@ -2653,6 +2653,10 @@ The tables in [`Products/`](Products/README.md) start in Update 1, so they have 
 
 The tables in [`Rivals/`](Rivals/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is [Rivals/README.md](Rivals/README.md), the model that reads the stage 3 rows ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `RivalRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
 
+## Deputy rows: not yet
+
+The tables in [`Deputy/`](Deputy/README.md) belong to the one-hour test after stage 2, so they have no Unreal row structs yet and nothing before then imports them. Until then the column reference is [Deputy/README.md](Deputy/README.md), the model that reads them ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Deputy/DeputyModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Deputy/DeputyModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `DeputyRules` in `DT_GameRules` (`None` in every preset), which is already in `FGameRulesRow`.
+
 ## Rows for running a front: not yet
 
 The tables in [`Fronts/`](Fronts/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is [Fronts/README.md](Fronts/README.md), the model that reads the stage 3 rows ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Fronts/FrontModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Fronts/FrontModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `FrontVisitRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.

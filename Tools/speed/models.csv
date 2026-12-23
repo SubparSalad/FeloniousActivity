@@ -27,6 +27,7 @@ Rivals/RivalStreet,Rivals,
 Property/PropertyModel,Places,
 Property/PropertyMoney,,Runs once for each place a player pays for
 Fronts/FrontModel,,New in stage 3 and switched off until then. It needs a benchmark of its own (customers every hour in eight shops) before it is switched on
+Deputy/DeputyModel,,A one-hour playtest for after stage 2 and switched off everywhere. It moves only when the player does something; nothing runs every hour
 Hallway/HallwayModel,Hallway,
 Hallway/HallwayEconomy,Hallway,
 Naming/ProductName,,"Runs once, when a player names their first harvest"
@@ -54,4 +55,5 @@ Saving/RoadSaveSections,Save Load,
 Saving/RivalSaveSections,Save Load,
 Saving/PropertySaveSections,Save Load,
 Saving/FrontSaveSections,Save Load,
+Saving/DeputySaveSections,,The deputy test's save: switched off everywhere and written only when the player does something
 Playtest/SessionLog,,"Writes a line for each thing a player does, in a playtest only"

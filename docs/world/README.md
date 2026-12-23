@@ -19,7 +19,7 @@ The town lives in tables, in [Data/World](../../Data/World/README.md). The maps 
 
 | District | What it's for | What changes when you get there |
 | --- | --- | --- |
-| **Kilnside** (stage 2) | Home, the first regulars and the first time you're watched. | A patrol on the street can see who comes to your door. |
+| **Kilnside** (stage 2) | Home, the first regulars and the first time you're watched. | [A deputy on the street](../street-deputy.md) can see your window, and what you carry. |
 | **Calder** (stage 3) | The neighborhood you learn by heart: a house, a front, shops and a rival. | City police, a rival crew, and a car worth having. |
 | **Ropewalk** (Update 1) | The port. Wholesale costs 20% less here (DT_Backgrounds, `PortTown`). | One bridge in and out, so a checkpoint means something. |
 | **Pellmoor** (Update 2) | The suburb: quiet houses to hide things in, and customers with money. | Low patrols, but neighbors who write things down. |
@@ -153,7 +153,7 @@ These rules are written and tested ([how they work](../../Plugins/FeloniousSim/R
 - **Nobody throws you out while you're locked up.** A date on a letter waits until two weeks after you're home, or after the booking if you're let go the same day. A long sentence ends every lease, and what you own waits for you.
 - **Lose your home and you're back in the studio.** 4B is always there, for its rent.
 
-**What it did to the long climb.** In the [eleven-month playthrough](../balance/long-game.md) the players now rent through these rules. The first car, the laundromat, the first hire and the Boss rung all came within about a week of where they were. A mortgage on the house is possible from about day 220 for the careful player, the earliest. Buying it is a real choice: it pushes the way out from day 267 to about day 330 for that player, and 29 of 80 didn't get there in eleven months.
+**What it did to the long climb.** In the [eleven-month playthrough](../balance/long-game.md) the players now rent through these rules. The first car, the laundromat, the first hire and the Boss rung all came within about a week of where they were. A mortgage on the house is possible from about day 220 for the careful player, the earliest. Buying it is a real choice: it pushes the way out from day 267 to about day 323 for that player, and 28 of 80 didn't get there in eleven months. The bank counts a front's pay less the soap its owner bought, which is about a fifth lower, and that moved none of these days: the down payment is what the player waits for.
 
 **What's left open.** Tenants, prices that move with the block, and the four places that aren't in the list or a front: the halfway room, the flat, the boat shed and the farm. They have rows, and wait for their updates. Who holds a block is up to who sells there, never to who owns a house on it ([rivals](../rivals.md)). A house also keeps savings out of the county's reach: a prison stay takes a quarter of the bank and none of a house, and selling costs 8%. That matters from Update 3, and wants another look then.
 

@@ -371,7 +371,8 @@ namespace LongGame
 			{
 				if (Event.Type == LaunderingSim::EEventType::BooksClosed)
 				{
-					PropertySim::RecordPay(Property, World.Property.Data, Event.Amount);
+					// What the bank counts is the pay less the soap the owner bought, not the whole payout.
+					PropertySim::RecordPay(Property, World.Property.Data, LaunderingSim::CleanPay(Money.Fronts[static_cast<size_t>(Event.Front)].LastWeek));
 					Result.Washed += static_cast<double>(Event.Amount) / 100.0;
 					WeekWashed += static_cast<double>(Event.Amount) / 100.0;
 				}

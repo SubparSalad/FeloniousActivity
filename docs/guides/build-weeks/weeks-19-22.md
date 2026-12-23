@@ -92,7 +92,7 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
 
 ### Part 3: The mattress and the summary
 
-1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held, and **Verb** `Sleep` from 10 p.m. (`NightStartHour` in `DT_GameRules`) until you wake (`WakeUpHour`), and `Sleep until morning` the rest of the day. So at 1 a.m. it still says `Sleep`. The two words teach that sleeping skips a quiet afternoon. Replace the plain mattress box in `L_Studio` with it.
+1. Make `BP_Mattress` in `Environment/Studio`: the mattress gray box from [session 13](../first-month/week-3.md#session-13-door-window-closet-and-furniture) as its mesh, and **BPI_Usable**. Claude's code does the sleeping; your **Get Use Prompt** returns **Action** `HoldInteract`, so the HUD shows a ring that fills while E is held. Its **Verb** comes from **Screen Text**: the row `Verb_Sleep` (*Sleep*) from 10 p.m. (`NightStartHour` in `DT_GameRules`) until you wake (`WakeUpHour`), and `Verb_SleepEarly` (*Sleep until morning*) the rest of the day. The hour is the Game Clock's **Get Hour Of Day**, which every PC can read, and both hours come from the `DT_GameRules` row, never typed into the Blueprint. So at 1 a.m. it still says `Sleep`. The two words teach that sleeping skips a quiet afternoon. Replace the plain mattress box in `L_Studio` with it.
 2. **Lay out `WBP_DaySummary`** from the [screen design's picture](../../ui/README.md#8-end-of-the-day), [piece by piece](../demo-screens/end-of-the-day.md), with the numbers in two cards. From the Economy View's **Last Day**: the day number, **Money In USD**, **Money Out USD** (rent counts as money out), **Bags Sold**, **Grams Sold**, **Orders Texted**, **Customers Lost** and **Cash At End USD**. From Claude's additions: the product left (bags on the table and grams on the tray). From the view: **Rent USD** and **Days Until Rent**, as seven dots for the week. At the top, two Narrator lines that fit the day, from the line picker (**Speaker** `Narrator`, **Channel** `Summary`). Claude's code picks the situations on the server; you lay out two text blocks and hide the second when it's empty. The **money line** is the first that fits, in this order:
 
    | Order | The day | Situation |
@@ -222,7 +222,7 @@ The 49 placeholder sounds were made by `Tools/make-placeholder-sounds.py` and ar
 
 1. Paste:
 
-   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, and each bag sealed. BP_Plant also needs one each time a pour runs past full, soil goes in, a seed is planted and a plant sprouts; if the water looks from docs/level/room-effects.md already gave it the first of those, use that one. All of these fire as it happens, and never when a save loads or a friend joins. Pick each regular's knock sound from the Knock column of DT_HallPeople, with Generic for anyone without their own, and play it for every knock, the second and third ones too. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
+   > Build week 22 of docs/guides/build-weeks. I'm adding sounds in Blueprints. Give every PC an event when a player starts and stops pouring, each trim cut, each grab on the scale and when the reading settles, each bag sealed, and each notch BP_GrowLamp moves. BP_Plant also needs one each time a pour runs past full, soil goes in, a seed is planted and a plant sprouts; if the water looks from docs/level/room-effects.md already gave it the first of those, use that one. All of these fire as it happens, and never when a save loads or a friend joins. Pick each regular's knock sound from the Knock column of DT_HallPeople, with Generic for anyone without their own, and play it for every knock, the second and third ones too. Play the cash-count sound with the jar's counting caption from week 18. Add sound captions from Data/UI/DT_SoundCaptions.csv, with its row struct from Data/row-structs.md: a Show Sound Caption node that takes a row name, looks up the words and shows them through WBP_Captions, off by default behind the SoundCaptions row of DT_Settings, which the settings screen shows in week 23. Tell me where each event is.
 
 ### Part 3: Wire the sounds
 
@@ -230,14 +230,15 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 
 | Sound | Where | When |
 | --- | --- | --- |
-| `MS_PhoneBuzz` | `BP_Phone` | **On Economy Event**: Order Texted, Rent Reminder, Bill Paid. **Play Sound at Location** at the phone |
+| `MS_PhoneBuzz` | `BP_Phone` | Wherever week 14's wiggle starts, so no buzz is silent: Order Texted, Rent Reminder and Bill Paid from **On Economy Event**, and Claude's repeat buzzes and the text after a missed knock. **Play Sound at Location** at the phone |
 | `SW_PourWater_Start`, `_Loop`, `_Stop` | The watering can | On pour start: play Start, and **Spawn Sound Attached** the Loop, keeping it in a variable. On pour stop: **Fade Out** the loop over 0.3 s and play Stop |
 | `MS_Snip` | The trim | Each cut |
 | `MS_ScaleTap`, `SW_Scale_Beep` | `BP_Scale` | A tap for each grab; the beep when the reading settles |
 | `MS_BagSeal` | `BP_Baggie` or `BP_Scale` | Each seal |
 | `MS_Knock_…` | `BP_FrontDoor` | Each knock from `BP_Visitor`, the second and third ones too. `Knock` in `DT_HallPeople` picks the sound |
 | `MS_CashTake` | `BP_FrontDoor` | Sale Completed |
-| `MS_CashCount` | `BP_CashJar` | When you hold E to count it, with the caption |
+| `MS_CashCount` | Claude's code, from Part 2 | With the counting caption, for the player who counts. Nothing to wire: the jar's **On Used** runs on the server only, so a sound played there would reach the host alone |
+| `MS_CashCount` | `BP_CashJar` | Also when the jar fills after a sale, as [the first ten minutes](../../first-ten-minutes.md) has it: in the jar's Event Graph, bind the game state's Economy **On Economy Event** on BeginPlay (every PC, no Switch) and, when **Type** is **Sale Completed**, **Play Sound at Location** at the jar. `MS_CashTake` is the hand at the door, and this is the money landing |
 | `SW_FrontDoor_Open`, `SW_DoorChain_Clank`, `SW_FrontDoor_Close` | `BP_FrontDoor` | In `UpdateSwing`, where **bChained** is true: when it starts to open, when the chain stops it, and when it shuts |
 | `SW_ClosetCreak_Long` | `BP_FrontDoor` too | In `UpdateSwing`, where **bChained** is false: when it starts to open |
 | `MS_DoorRattle` | `BP_FrontDoor` | With the last, hardest hit of a knock |
@@ -245,9 +246,9 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 | `MS_SeedPat` | `BP_Plant` | Claude's event: a seed is planted |
 | `SW_OverflowDrip` | `BP_Plant` | Claude's event: a pour runs past full, and the extra drips out |
 | `SW_SproutCrack` | `BP_Plant` | Claude's event: the plant sprouts. Not **On Stage Changed**, which only the server gets |
-| `MS_LampChain` | `BP_GrowLamp` | Each notch |
+| `MS_LampChain` | `BP_GrowLamp` | Claude's event: the lamp moves a notch. Not `OnRep_Notch`, which also runs when the game starts and when a friend joins |
 
-The closet's door is a child of the front door, so both share one `UpdateSwing`, and there's nothing to wire in `BP_ClosetDoor`. Start with a **Branch** on **bChained**: **True** is the front door, **False** is the closet.
+The closet's door is a child of the front door, so both share one `UpdateSwing`, and there's nothing to wire in `BP_ClosetDoor`. Start with a **Branch** on **bChained**: **True** is the front door, **False** is the closet. The knock, the rattle and `MS_CashTake` belong to the front door alone, so they go after the **Branch** on **bChained** you put in front of the knock in weeks 15 and 16. Without it the closet's door plays them too.
 
 Beside each **Play Sound**, call Claude's **Show Sound Caption** with the matching row of `DT_SoundCaptions` (import it first; its row type is `SoundCaptionRow`). The table's `SeenAs` column says what the room shows at the same moment. If a sound carries news and nothing in the room shows it, a deaf player misses it: fix that before moving on.
 
@@ -288,9 +289,17 @@ Version one has no tutorial. When a new player gets stuck, the room makes a smal
 
 ### Part 6, optional: the building around you
 
-The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). At least bring in the lamp's hum, which leads a new player to the closet.
+The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). 
 
-You can hear a whole day of it now, without Unreal: `python Tools/preview-soundscape.py`.
+**The lamp's hum is not optional.** [The first ten minutes](../../first-ten-minutes.md) uses it to lead a new player to the closet. If you skip the rest of this part, do these five steps:
+
+1. From your file manager, drag `SW_Amb_LampHum_Loop.wav` from `SourceArt/Audio/Ambience/` into `Content/FeloniousActivity/Audio`.
+2. Double-click it in the Content Browser, tick **Looping** in its Details, set **Sound Class** to `SC_Background`, and press Ctrl+S.
+3. Open `BP_GrowLamp`. Click **Add** → **Audio**, name it `Hum`, and set its **Sound** to `SW_Amb_LampHum_Loop`. Tick **Override Attenuation**, and set **Inner Radius** to 100 and **Falloff Distance** to 500, so it's quiet at the mattress and clear at the closet door.
+4. Compile, save and press Play. With your eyes shut you should be able to walk to the closet by ear, and the Background slider in Settings should turn it down.
+5. If you build the whole part later, delete `Hum` from `BP_GrowLamp` first: the soundscape player plays the same loop from its `LampHum` row, and two of them would be twice as loud.
+
+You can hear a whole day of it now, without Unreal: `python3 Tools/preview-soundscape.py`.
 
 **If it doesn't work:**
 
