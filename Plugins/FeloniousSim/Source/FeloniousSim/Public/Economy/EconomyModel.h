@@ -375,6 +375,16 @@ namespace EconomySim
 	// Sets your price per gram, clamped to the rules' limits. Returns the price set.
 	FCents SetPricePerGram(FEconomy& Economy, const FSetup& Setup, FCents PricePerGram);
 
+	// Sends today's next planned order text now instead of at its hour, for a player who comes
+	// back after a real day away (the browser game). It moves a text that was coming anyway and
+	// never makes one, so nobody buys more for it. The knock keeps its hour. Returns false when
+	// no text is planned for the rest of today.
+	bool TextAhead(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents);
+
+	// Whether this regular has written before, still would today and has no order open, so they
+	// might just say hello.
+	bool KeepsInTouch(const FEconomy& Economy, const FSetup& Setup, int Customer);
+
 	// Accepts or declines a texted order. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
 
@@ -427,6 +437,11 @@ namespace EconomySim
 	// score and safety it was sealed with, never what the scale showed or what a player's game says.
 	// The handover always goes through this, so a client can't sell a gram as an eighth.
 	FBag BagForSale(const CraftSim::FBag& Sealed);
+
+	// What the smallest bag anybody orders here should weigh, and the lightest bag they'd still take
+	// for it. Buds that don't fill the first, and a bag under the second, are leftovers. 0 without customers.
+	float SmallestOrderGrams(const FSetup& Setup);
+	float LightestBagTaken(const FSetup& Setup);
 
 	// What this bag is worth to a regular, as a multiplier on what they pay for their usual.
 	// By grade, unless the rules say the price follows the score: then it moves in a straight

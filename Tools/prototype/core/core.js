@@ -112,7 +112,7 @@ function openStorage() {
     clear() {
       memory.clear();
       const names = real ? Array.from({ length: real.length }, (_, index) => real.key(index)) : [];
-      for (const name of names) if (name.startsWith(KEY)) real.removeItem(name);
+      for (const name of names) if (name.startsWith(KEY) || name.startsWith(`crew/${KEY}`)) real.removeItem(name); // crew/: the friends page's run
     },
   };
 }
@@ -201,7 +201,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   let view = ask('view');
   let sitting = null; // { id, tester, started }, and { numbers } where the run changed some
   let writtenSaves = -1;
-  let lastWrite = 0;
+  let lastWrite = -Infinity; // by performance.now(): the phone's clock can be set back mid-game
   let bookSeen; // the device's sticker book as this run last took it in, if it has
   let ownBook = ''; // this page's own at its last write, even if the device refused it
 
@@ -267,7 +267,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   // Writes the game exactly as it stands.
   function write() {
     if (!sitting || !storage.ours()) return;
-    lastWrite = Date.now();
+    lastWrite = performance.now();
     writtenSaves = view.saves;
     const others = logIndex().filter((entry) => entry.id !== sitting.id);
     for (const old of others.splice(0, Math.max(0, others.length + 1 - LOGS_KEPT))) storage.remove(`log.${old.id}`);
@@ -298,7 +298,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   // While playing, only when the game has something new worth keeping, and not too often.
   function keep(now) {
-    if (view.saves !== writtenSaves && (now || Date.now() - lastWrite >= WRITE_EVERY_MS)) write();
+    if (view.saves !== writtenSaves && (now || performance.now() - lastWrite >= WRITE_EVERY_MS)) write();
   }
 
   // A phone can close a page without warning, so the game is written on the way out.
@@ -318,6 +318,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       reply = play(line);
     }
     if (reply.ok) {
+      learn('rules'); // a save goes on by the rules it was started with, a new run by the newest
       // A Sandbox run earns no stickers. Every run gets the device's book, and a new one its streak.
       const extra = [];
       if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
@@ -432,7 +433,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     importSave: (text) => open(String(text).replace(/\s+/g, '')),
 
     // ---- Other numbers
-    sliders, // { name, title, means, table, row, column, stops, game, text(value) }
+    sliders, // { name, title, means, table, rows, column, stops, game, text(value) }
     numbers: () => ({ ...playing }), // what this run changed, such as { Rent: 200 }
     savedNumbers: () => numbers.split(storage.get('save') ?? '').changes, // and the run Continue opens
     numbersText, // the same in words, one line each

@@ -443,7 +443,7 @@ namespace CustodySim
 		FFactorRow Factors[FactorCount];
 		FEventRow Events[MaxEvents];
 		int EventCount = 0;
-		int Calendar[CalendarCount] = { -1, -1, -1 }; // index into Events
+		int Calendar[CalendarCount] = { -1, -1, -1, -1 }; // index into Events, -1 for a row that is missing
 	};
 
 	// ----- The state

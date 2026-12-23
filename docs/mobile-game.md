@@ -67,7 +67,7 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 | 2 | **Juice** on cash, finished steps, sealed bags and plant stages. *Built* | A sale feels like a payday with the sound off |
 | 3 | **Tomorrow, at bedtime** and a welcome back in the morning. *Built* | The summary says how the plant stands, when the knocks start and what the rent still needs, and the morning shows what grew overnight |
 | 4 | **Jobs and the sticker book**. *Built* | The game counts the version-one achievements, the save keeps them, and old saves still open |
-| 5 | **Texts while you were out** and the streak | After a real day away, one regular has written. Computed: how much easier rent gets |
+| 5 | **Texts while you were out** and the streak. *Built* | After a real day away, one regular has written. Computed: how much easier rent gets |
 | 6 | **A shorter day and an earlier first customer**, if the slider test says so | Numbers in the tables, for the browser game only. The first sale lands inside 4 minutes |
 
 **How each step is built.** The page shows and the game core decides, as now. The strip works out its line from what the game already reports, so step 1 saves nothing new and every saved run keeps working. A switch in Settings (Controls, Goal strip) turns it off, which gives back the quiet room for testing the PC feel. A playtest report doesn't say yet whether the strip was on, so write it on the sheet.
@@ -141,6 +141,16 @@ The cut adds eighteen lines to the strip, for ten lessons. A lesson is one tool'
 | --- | --- | --- |
 | **The night passes while you're away** (chosen) | You play a day, go to bed, close the game. Next time, it's morning: the plant is taller, the phone has texts | Small. Almost only what the page shows. The tense week stays as it is |
 | **The real clock** | The plant grows by the hour whether you play or not, and you drop in to water, bag and sell | A new set of rules and a new balance for watering, orders and rent. It becomes a calmer game, and a different one from the PC demo |
+
+### Texts while you were out
+
+Come back after a day and a regular has written. It's the next order that was coming that day anyway, arriving at once instead of late in the morning, with its knock at the same hour and as long as ever to answer. If nobody was going to order, somebody with nothing open says hello. There is at most one a real day (`AwayTextHours`, 20, so an evening player gets one though the hour drifts) and one a game day, and none before you're up.
+
+The streak is a count of the days you've dropped in, on the morning card. It only goes up, and it pays nothing.
+
+**Computed: rent gets no easier.** `bash Tools/balance-sweep.sh --comes-back --weeks 500` plays every simulated player back after a day before every game morning. None of 4,000 weeks ended differently, at $160 or at $200.
+
+Because the text and the count are worth nothing, setting the phone's clock gains nothing. **Assumption:** a text that is sometimes only a hello is still worth coming back for. Watch for it when somebody new plays.
 
 ## After the fortnight
 

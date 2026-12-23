@@ -1008,6 +1008,32 @@ SIM_TEST("three sales fill the jar in steps, and the day's summary counts them")
 	EXPECT_TRUE(Economy.Today.Day == 2 && Economy.Today.MoneyIn == 0, "day 2 starts a fresh ledger");
 }
 
+SIM_TEST("the lightest bag anybody takes: a hair less and nobody who orders can be sold it")
+{
+	const float Lightest = LightestBagTaken(Setup());
+	float SmallestOrder = 1e9f;
+	int WhoTakes = 0;
+	for (int Index = 0; Index < static_cast<int>(Setup().Customers.size()); ++Index)
+	{
+		SmallestOrder = std::min(SmallestOrder, UsualGrams(Index));
+		for (const float Grams : { Lightest, Lightest - 0.01f })
+		{
+			int Order = 0;
+			FEconomy Economy = WithCustomerAtDoor(Index, Setup().Rules.StartingPricePerGram, 1, Order);
+			FEvents Events;
+			const bool bTaken = OfferBag(Economy, Setup(), Order, Bag(Grams), Events) != EOfferResult::BagTooLight;
+			EXPECT_TRUE(!bTaken || Grams == Lightest, "nobody takes less than the lightest bag");
+			WhoTakes += bTaken ? 1 : 0;
+		}
+	}
+	EXPECT_GT(WhoTakes, 0, "somebody takes the lightest bag");
+	EXPECT_LT(Lightest, SmallestOrder, "a little short is still taken");
+	EXPECT_NEAR(SmallestOrderGrams(Setup()), SmallestOrder, 0.0001f, "the smallest bag anybody orders");
+	FSetup Nobody = Setup();
+	Nobody.Customers.clear();
+	EXPECT_NEAR(LightestBagTaken(Nobody) + SmallestOrderGrams(Nobody), 0.f, 0.0001f, "nobody orders, so there's no such bag");
+}
+
 SIM_TEST("a regular only texts when their budget covers their usual bag, and it refills on payday")
 {
 	const int Lenny = Customer("Lenny");
@@ -1537,6 +1563,52 @@ SIM_TEST("a bag handed over for a counter-offer is on the order until one event 
 		}
 	}
 	EXPECT_TRUE(bHeldPaid && bHeldWalked, "holding your price ends both ways, each with its one event");
+}
+
+SIM_TEST("a text sent ahead for a player who was away moves one order and adds none, and the knock keeps its hour")
+{
+	int Moved = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FEconomy Plain = Fresh(Seed);
+		FEconomy Ahead = Fresh(Seed);
+		FEvents PlainEvents;
+		FEvents AheadEvents;
+		for (int Day = 1; Day <= 7; ++Day)
+		{
+			AdvanceTo(Plain, Setup(), At(Day, Setup().Rules.WakeUpHour), PlainEvents);
+			AdvanceTo(Ahead, Setup(), At(Day, Setup().Rules.WakeUpHour), AheadEvents);
+			const size_t Before = OfType(AheadEvents, EEventType::OrderTexted).size();
+			const bool bSent = TextAhead(Ahead, Setup(), AheadEvents);
+			const auto Texts = OfType(AheadEvents, EEventType::OrderTexted);
+			EXPECT_TRUE(Texts.size() == Before + (bSent ? 1 : 0), "one text at most, and only when it says so");
+			if (bSent)
+			{
+				++Moved;
+				EXPECT_TRUE(Texts.back().Minute == Ahead.Minute, "it arrives now");
+				EXPECT_TRUE(!KeepsInTouch(Ahead, Setup(), Texts.back().Customer), "nobody says hello while their order is open");
+			}
+		}
+		AdvanceTo(Plain, Setup(), At(8, Setup().Rules.WakeUpHour), PlainEvents);
+		AdvanceTo(Ahead, Setup(), At(8, Setup().Rules.WakeUpHour), AheadEvents);
+		const auto First = OfType(PlainEvents, EEventType::OrderTexted);
+		const auto Second = OfType(AheadEvents, EEventType::OrderTexted);
+		EXPECT_TRUE(First.size() == Second.size(), "nobody who was away hears from more regulars");
+		std::vector<std::pair<FMinute, int>> FirstKnocks;
+		std::vector<std::pair<FMinute, int>> SecondKnocks;
+		for (const FEvent& Event : First)
+		{
+			FirstKnocks.emplace_back(Event.VisitMinute, Event.Customer);
+		}
+		for (const FEvent& Event : Second)
+		{
+			SecondKnocks.emplace_back(Event.VisitMinute, Event.Customer);
+		}
+		std::sort(FirstKnocks.begin(), FirstKnocks.end());
+		std::sort(SecondKnocks.begin(), SecondKnocks.end());
+		EXPECT_TRUE(FirstKnocks == SecondKnocks, "the same knocks at the same hours, seed " + std::to_string(Seed));
+	}
+	EXPECT_GT(static_cast<double>(Moved), 60.0, "texts sent ahead over 40 weeks");
 }
 
 // ---- The grower's cut: what a regular pays moves with the harvest's score (docs/proposals/perfect-weed-simulator.md)

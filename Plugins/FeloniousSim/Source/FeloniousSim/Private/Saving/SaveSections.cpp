@@ -37,7 +37,7 @@ namespace SaveSim
 	// Add it to WritePlantModel and ReadPlantModel (or the batch pair) below with a new
 	// field number, then update the size here. That keeps every field in the save.
 	static_assert(sizeof(PlantSim::FPlant) == 228, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
-	static_assert(sizeof(PlantSim::FBatch) == 76, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FBatch) == 80, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
 
 	namespace
 	{
@@ -134,6 +134,7 @@ namespace SaveSim
 			constexpr std::uint16_t CutRipeness = 17;
 			constexpr std::uint16_t WorstTrouble = 18;
 			constexpr std::uint16_t WorstTroubleStress = 19;
+			constexpr std::uint16_t Light = 48; // 32 to 47 are the drying line's and the jar's
 		}
 
 		// Reads floats and remembers whether any of them was not a real number of a
@@ -390,7 +391,7 @@ namespace SaveSim
 		template <typename TFields, typename TGenes>
 		void GenesFields(TFields& Fields, TGenes& Genes)
 		{
-			auto& [bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded, PollinatedAtProgress, Father,
+			auto& [bHasGenome, Line, Genome, Evenness, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded, PollinatedAtProgress, Father,
 				bFatherSexReversed] = Genes;
 			// Line isn't saved: it is the strain row's numbers, and PlantSim::RestoreLine puts them back.
 			Fields.Must(1);
@@ -406,6 +407,7 @@ namespace SaveSim
 			Fields.Share(10, PollinatedAtProgress);
 			Fields.Object(11, [&Genes](auto& Inner) { GenomeFields(Inner, Genes.Father); });
 			Fields.Bool(12, bFatherSexReversed);
+			Fields.Share(13, Evenness);
 		}
 	}
 
@@ -420,6 +422,12 @@ namespace SaveSim
 		PlantSim::FPlantGenes Genes;
 		FFieldsIn Fields(In);
 		GenesFields(Fields, Genes);
+		if (!In.Has(13))
+		{
+			// A save from before Evenness: its strains' own Stability is exact for a bought seed,
+			// a little low for a first cross and too high for most later ones, whose parents aren't saved.
+			Genes.Evenness = Genes.Genome.FounderStability;
+		}
 		if (!Fields.IsGood())
 		{
 			OutProblem = "The plant's genes in the save are damaged.";
@@ -556,6 +564,10 @@ namespace SaveSim
 		{
 			Out.WriteFloat(WorstTroubleStress, Batch.WorstTroubleStress);
 		}
+		if (Batch.Light != PlantSim::FBatch{}.Light)
+		{
+			Out.WriteFloat(Light, Batch.Light);
+		}
 	}
 
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem)
@@ -594,6 +606,7 @@ namespace SaveSim
 		Float(Taint, Batch.Taint);
 		Float(CutRipeness, Batch.CutRipeness);
 		Float(WorstTroubleStress, Batch.WorstTroubleStress);
+		Float(Light, Batch.Light);
 		std::int32_t TroubleValue = 0;
 		In.ReadInt32(WorstTrouble, TroubleValue);
 		if (!Float.bAllGood || TroubleValue < 0)

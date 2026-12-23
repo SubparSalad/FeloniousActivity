@@ -59,6 +59,7 @@ Several of these play systems that are written and tested, then switched off unt
 | Command | What it does |
 | --- | --- |
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports [what it does](../docs/balance/week-one.md). |
+| `bash Tools/cut-sweep.sh` | Plays two weeks of the grower's cut and reports [its two price targets](../docs/balance/grower-cut.md). |
 | `bash Tools/long-game.sh` | Plays eleven months as six kinds of player and reports [where the economy breaks](../docs/balance/long-game.md). |
 | `python3 Tools/pacing.py` | Works out how many real hours the [climb from a broke start](../docs/progression.md) takes. |
 | `python3 Tools/caught.py` | Works out what happens [after an arrest](../docs/after-the-arrest.md), to check that getting caught stays fair. |
@@ -91,7 +92,8 @@ Several of these play systems that are written and tested, then switched off unt
 
 | Command | What it does |
 | --- | --- |
-| `python3 Tools/make-github-pictures.py` | Draws the banner and labels on these GitHub pages, with the blinds from the store art. |
+| `blender --background --python Tools/draw-banner.py` | Builds, lights and photographs the front page's banner, in a few minutes. Add `-- --quick` for a rough look. |
+| `python3 Tools/make-github-pictures.py` | Draws the labels on these GitHub pages. |
 | `python3 Tools/make-github-pictures.py --share` | Also makes the link preview picture, which you upload in the repository's settings on GitHub. |
 | `python3 Tools/make-store-art.py` | Draws [the blinds logo](../docs/marketing/logo-and-capsules.md), the three ideas not picked and their Steam store pictures, and `--png` adds PNG copies. |
 | `python3 Tools/make-storyboard.py` | Checks the [trailer's](../docs/marketing/trailer.md) shot list and draws it as a storyboard. |
