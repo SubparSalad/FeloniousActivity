@@ -82,6 +82,7 @@ Door_Offer,1,Screen,{Customer} offers {OfferPrice} for {Amount}.,
 Door_Hold,1,Screen,{Price} · may walk away,Under the button Hold your price. It is the customer who may walk away.
 Door_Meet,1,Screen,{MiddlePrice} · a sure sale,Under the button Meet in the middle.
 Sleep_Waiting,1,Screen,{Asleep} of {Players} asleep,Two players: the night waits until both lie down.
+Sleep_OrderComing,1,Screen,{Customer} is coming at {Time},"The mattress prompt's second line while an accepted order is still to come: Lenny is coming at 9 p.m. Sleeping still works, and the player misses the knock if they sleep through it."
 Jar_Count,1,Screen,You count it: {Cash}.,The caption when the player counts the money in the cash jar.
 Summary_RentDue,1,Screen,"Rent {Rent} is due in {DaysLeft} {DaysLeft}|plural(one=day,other=days), on {RentDay}",
 Summary_MoneyIn,1,Screen,+{Money},Next to the word In: what came in today: +$101.
