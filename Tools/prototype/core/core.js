@@ -55,14 +55,34 @@ function openStorage() {
     if (!isFull(error)) real = null; // a full device still holds what it held, and can be read
   }
   const forgets = real === null || forgetsWhenItQuits();
+  // Which tab's game this device is keeping. A tab says so when it starts or continues a run, and
+  // one that finds another's word there stops writing, so an old copy never lands on a newer one.
+  const holder = () => { try { return real?.getItem(`${KEY}owner`) ?? null; } catch (error) { return null; } };
+  let mine = holder();
+  const ours = () => holder() === mine;
   return {
+    holder,
+    ours,
+    claim() {
+      // What this page held back while another tab had the run is out of date by now.
+      if (!ours()) { memory.delete('save'); memory.delete('logs'); }
+      try {
+        // Out of the way first, and always as long, so that on a full device the new word takes the old one's room.
+        real?.removeItem(`${KEY}owner`);
+        real?.setItem(`${KEY}owner`, `${Date.now()}${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`);
+      } catch (error) { /* a full device that never had one */ }
+      mine = holder();
+    },
     // Whether what is kept under this name outlasts the page. Not in a browser that forgets, and not
     // while it is only in the page's memory because the device's storage filled up.
     lasts: (name) => !forgets && !memory.has(name),
     // Whether the newest under this name is only in the page's memory, because the device refused it.
     waits: (name) => memory.has(name),
+    // Whether that is for want of room, rather than a browser that keeps nothing at all.
+    full: (name) => !forgets && memory.has(name),
     get(name) {
-      return real && !memory.has(name) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
+      // What only this page holds is out of date once another tab has the run.
+      return real && (!memory.has(name) || !ours()) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
     },
     // False when the device is full: making room there is worth a try. Whatever else goes wrong,
     // room wouldn't help.
@@ -217,7 +237,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   // Writes the game exactly as it stands.
   function write() {
-    if (!sitting) return;
+    if (!sitting || !storage.ours()) return;
     lastWrite = Date.now();
     writtenSaves = view.saves;
     const others = logIndex().filter((entry) => entry.id !== sitting.id);
@@ -274,6 +294,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       sitting = { id, tester: tester ?? ask('truth').tester, started: new Date().toISOString() };
       if (Object.keys(playing).length > 0) sitting.numbers = playing;
       if (rules.gameRules === PHONE_ROW) sitting.phone = true;
+      storage.claim();
       write();
     } else if (gone) {
       sitting = null; // there is no game to write over what the device holds
@@ -310,6 +331,9 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     engine,
     get rules() { return rules; }, // new ones once a run with other numbers starts
     get storageLasts() { return storage.lasts('save'); }, // false too once storage is too full for the run
+    get storageFull() { return storage.full('save'); }, // the device keeps an older state than the page has
+    get takenOver() { return Boolean(sitting) && !storage.ours(); }, // another tab has the run now
+    get owner() { return storage.holder(); }, // whose word is on the device
     hasSave: () => storage.get('save') !== null,
     // phone: play at a phone's pace (Settings, Phone pace), by the Phone row of the game rules.
     newGame({ seed, tester, numbers: changes, phone = false } = {}) {
@@ -374,6 +398,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     },
     // The game that is on, or before one is, the one Continue opens.
     exportSave() {
+      if (sitting && !storage.ours()) return storage.get('save') ?? ''; // another tab has the newer one
       const { save } = ask('save');
       return save ? numbers.join(save, playing) : storage.get('save') ?? '';
     },

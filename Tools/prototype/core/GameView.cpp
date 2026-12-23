@@ -237,6 +237,7 @@ namespace Proto
 				if (bHaggling)
 				{
 					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
+					Json.Int("bag", R.OfferedBag); // the one on offer is as good as gone
 				}
 				Json.Close();
 			}

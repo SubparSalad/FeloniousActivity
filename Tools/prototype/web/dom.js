@@ -117,6 +117,7 @@ export function wireHold(button, { ms, settings, onDone, onStart }) {
       button.removeEventListener('pointercancel', stop);
     };
     const step = () => {
+      if (button.closest('[inert]')) { stop(); return; } // something came up over the button
       const share = (performance.now() - start) / length;
       fill(share);
       if (share >= 1) {

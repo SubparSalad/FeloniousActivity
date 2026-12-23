@@ -85,6 +85,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName DeputyRules;
 
+	/** Row name in DT_InvestigatorRules (the detective who works the money when the drug evidence is thin), or None: no investigator in this preset. It arrives in stage 3, with the money signals. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName InvestigatorRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;

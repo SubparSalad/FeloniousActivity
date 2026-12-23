@@ -5,9 +5,10 @@ import { aboutPage } from './about.js';
 import { bag } from './art.js';
 import { sparkles } from './closet.js';
 import { copyText, moveSlider, setHtml, showQuestion, slider } from './dom.js';
+import { NAME_DRAFT } from './drafts.js';
 import { eveningLine, morningRows, overnight, overnightText, plantStands, tomorrowRows } from './morning.js';
 import { drawPlant, drawPot } from './plant.js';
-import { ABOUT, ROWS, TABS } from './settings.js';
+import { ABOUT, ROWS, store, TABS } from './settings.js';
 import { openWalk } from './walk.js';
 import { escapeHtml, gramsText, reasonText, startOverText } from './words.js';
 
@@ -38,7 +39,7 @@ function changedNumbers(core) {
 }
 
 // For the two pages people leave from, where the browser won't keep the run.
-const FORGETS = '<p class="keep">This browser forgets your run when it closes. To keep it, open Playtest report and press Copy the save.</p>';
+const notKept = (core) => `<p class="keep">${core.storageFull ? "This device is out of storage, so your newest play isn't kept." : 'This browser forgets your run when it closes.'} To keep it, open Playtest report and press Copy the save.</p>`;
 
 export function createTitle(game) {
   const root = make('screen title');
@@ -59,7 +60,7 @@ export function createTitle(game) {
         ${ui.core.logs().length ? '<button class="btn quiet wide" data-act="playtest">Playtest report</button>' : ''}
         ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
     : '<button class="btn quiet wide" data-act="paste">Use a copied save</button>'}</div>`}
-      ${ui.core.storageLasts ? '' : FORGETS}
+      ${ui.core.storageLasts ? '' : notKept(ui.core)}
       <p class="dim small foot">Browser prototype of demo version one. Gray boxes on purpose: it's here to find out whether growing, bagging and selling is fun.</p>`);
   };
   let ui = null;
@@ -114,7 +115,7 @@ export function createNaming(game) {
   }
   function done() {
     const reply = game.send(`name ${box.value.trim()}`);
-    if (reply.ok) return;
+    if (reply.ok) { store.write(NAME_DRAFT, null); return; }
     game.sound('Refuse');
     at('refusal').textContent = reply.why === 'NameRefused' ? ui.core.text(ui.rules.nameRefused) : reasonText(reply.why);
   }
@@ -123,6 +124,7 @@ export function createNaming(game) {
     const clean = box.value.replace(/[^\p{L}\p{N} '\-]/gu, '').replace(/ {2,}/g, ' ');
     if (clean !== box.value) box.value = clean;
     at('refusal').textContent = '';
+    store.write(NAME_DRAFT, box.value);
     preview();
   });
   box.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); done(); } });
@@ -133,7 +135,8 @@ export function createNaming(game) {
     opened(next) {
       ui = next;
       box.maxLength = ui.rules.tuning.NameMaxLength;
-      box.value = '';
+      // A name typed before the page was closed is still there.
+      box.value = String(store.read(NAME_DRAFT) ?? '').slice(0, box.maxLength);
       at('refusal').textContent = '';
       at('prompt').textContent = ui.core.text(ui.rules.namePrompt);
       preview();
@@ -141,6 +144,7 @@ export function createNaming(game) {
     update(next) { ui = next; },
     suggested(text) {
       box.value = text;
+      store.write(NAME_DRAFT, text);
       at('refusal').textContent = '';
       preview();
     },
@@ -183,8 +187,12 @@ export function createSummary(game) {
       <div class="card"><h3>Product</h3><dl class="rows">
         ${row('Bags sold', s.bagsSold ? `${s.bagsSold} · ${gramsText(s.gramsSold)}` : '0')}${row('Bags on the table', s.bagsOnTable)}${row('Buds left', gramsText(s.gramsOnTrays))}
         ${row('Orders', s.ordersTexted)}${row('Customers lost', s.customersLost, s.customersLost ? 'bad' : '')}</dl></div>`);
-    setHtml(foot, `<p class="saved ${s.saved ? 'good' : 'dim'}">${!s.saved ? 'Saving' : `✓ Saved${core.storageLasts ? '<span class="away">It\'s morning when you come back</span>' : ''}`}</p>
-      <button class="btn" data-act="quit">Save and quit</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button>`);
+    // Where the run won't be kept, the card says so and promises nothing.
+    const saved = core.storageLasts
+      ? `<p class="saved ${s.saved ? 'good' : 'dim'}">${s.saved ? '✓ Saved<span class="away">It\'s morning when you come back</span>' : 'Saving'}</p>`
+      : notKept(core);
+    setHtml(foot, `${saved}
+      <button class="btn" data-act="quit">${core.storageLasts ? 'Save and quit' : 'Quit to title'}</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button>`);
   }
   return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); body.scrollTop = 0; }, update: draw };
 }
@@ -266,7 +274,7 @@ export function createPause(game) {
     setHtml(root, `<div class="screen-body"><h1>Paused</h1><p class="dim">${core.dayText(view.clock.minute)} · ${core.clockText(view.clock.minute)}</p>
       <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="settings">Settings</button>
         <button class="btn wide" data-act="playtest">Playtest report</button><button class="btn wide" data-act="quit">Quit to title</button></div>
-      ${core.storageLasts ? '<p class="dim small">Your run is saved as you play.</p>' : FORGETS}
+      ${core.storageLasts ? '<p class="dim small">Your run is saved as you play.</p>' : notKept(core)}
       ${changedNumbers(core)}
       <div class="card"><h3>Controls</h3><dl class="controls">${CONTROLS.map(([how, what]) => `<dt>${how}</dt><dd>${what}</dd>`).join('')}</dl></div></div>`);
   }

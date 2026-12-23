@@ -1,6 +1,6 @@
 # The browser game as a mobile game
 
-*Version 2, 23 December 2026: step 6 is built and measured ([the phone's pace](#the-phones-pace)). Research from the same day; store rules are research, not legal advice.*
+*Version 3, 23 December 2026: step 6 is built and measured ([the phone's pace](#the-phones-pace)). Version 2 added [After the fortnight](#after-the-fortnight). Research from the same day; store rules are research, not legal advice.*
 
 | | |
 | --- | --- |
@@ -12,6 +12,8 @@
 ## The short version
 
 The game already looks like a phone game. When this plan was written it didn't yet *play* like one: you couldn't see your money or your goal while you played, nothing told a new player what to do for the first minute, nothing happened between visits, and nothing asked you back tomorrow. The plan fixes those four first, in that order, and leaves out everything that sells something. The rules of the simulation stay the real ones, and the cannabis facts stay true to [the books](research/cannabis-books.md). The one thing the browser game has to itself is its pace, a shorter day and an earlier first customer, and Settings can switch that off ([the phone's pace](#the-phones-pace)).
+
+What keeps a player once the first two weeks are over is its own part, further down: [After the fortnight](#after-the-fortnight). Measured, a run doesn't run out of seeds so much as buyers, so that part grows the list of regulars first and puts gear on sale when the phone can pay for it.
 
 ## What phone games do today
 
@@ -38,7 +40,7 @@ Start from what the player does, feels and risks: **you check in on a plant and 
 | A reason to come back each day | **Yes** | The phone is the hook, and it is already in the fiction: texts that arrived while you were out, once per real day, and a line at bedtime about what tomorrow brings. A streak that never punishes a missed day |
 | Things keep growing while you're away | **Yes, one night** | You go to bed, close the game, and it's morning when you come back: the card shows what grew ([the choice](#while-youre-away)) |
 | Short sittings | **Yes** | A 12-minute day: seven and a half minutes from waking to night instead of almost nine and a half, with the first sale around the third ([the phone's pace](#the-phones-pace)). The Sandbox's day slider still goes down to 10, to feel a shorter one. Leaving mid-day already loses nothing |
-| Upgrades and unlocks | **Later** | They arrive with the demo's later versions (a better lamp, a second pot). When they exist, the next one always shows, locked, with its price |
+| Upgrades and unlocks | **Yes, after the fortnight** | A catalog on the phone, with the next thing always on show, greyed, with its price. Each step up switches on one of the grower's cut's specials ([After the fortnight](#after-the-fortnight)) |
 | A run that's still there tomorrow, and an icon on the home screen | **Your choice** | An iPhone forgets the run when the browser closes, because the game lives inside another site's page. Its own web address would fix that and allow "Add to Home Screen". That makes the game public |
 
 ## What stays out
@@ -46,11 +48,11 @@ Start from what the player does, feels and risks: **you check in on a plant and 
 | Left out | Why |
 | --- | --- |
 | Ads, purchases, paid currency, loot boxes | How the game earns money is your choice. Nothing is built until you choose ([options](#how-it-could-earn-money)) |
-| Energy bars and timers that stop you playing | They exist to sell the skip. Without a shop they're only friction |
+| Energy bars and timers that stop you playing | They exist to sell the skip. Without a shop that takes real money they're only friction |
 | Notifications | A browser game can only send them once it's on the home screen, and asking early is the thing Apple says not to do |
 | Leaderboards, guilds, chat | They need accounts and a server, and the game is played alone |
 | Limited-time events | They need somebody running them every week |
-| Starting over for a bonus ("prestige") | Losing the flat and starting again is already the game's own version of it |
+| Starting over for a bonus ("prestige") | Losing the flat and starting again is already the game's own version of it, and a new run keeps nothing that makes it easier |
 | Helpers that play for you | Crew belongs to the PC game's later versions |
 | Hints that read the plant for you | Reading the plant is the skill. The strip never says "water now" after the first time |
 | Any reward for using drugs, and any real-world how-to | [Content rules](content-rules.md), and Google's store rule below |
@@ -89,7 +91,7 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 
 **Built on 23 December 2026, as step 6.** The browser game plays the first week at a pace of its own. The PC demo keeps its numbers and never reads these.
 
-**What you feel.** The phone still buzzes late in the first morning, which is now about two minutes in. Say yes, and the knock comes about a minute later instead of five, so the first sale lands around the third minute, inside a first short sitting. Days are a little shorter: seven and a half minutes from waking to bedtime instead of almost nine and a half, so a week up to rent day takes 53 minutes of play instead of 66. A customer at the door still waits 75 real seconds. Nothing else about the week moves: every later customer knocks in the evening, the first plant is cut on the same day at the same weight, and the rent is the same.
+**What you feel.** The phone still buzzes late in the first morning, which is now about two minutes in. Say yes, and the knock comes about a minute later instead of five, so the first sale lands around the third minute, inside a first short sitting. Take your time and nothing is lost: that first text waits until the evening, and a late yes gets an hour's notice. Days are a little shorter: seven and a half minutes from waking to bedtime instead of almost nine and a half, so a week up to rent day takes 53 minutes of play instead of 66. A customer at the door still waits 75 real seconds. Nothing else about the week moves: every later customer knocks in the evening, the first plant is cut on the same day at the same weight, and the rent is the same.
 
 **The three numbers.** They have a row of their own, `Phone`, in `Data/Core/DT_GameRules.csv`, next to the PC demo's `VersionOne`.
 
@@ -97,7 +99,7 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 | --- | --- | --- | --- |
 | `RealMinutesPerGameDay` | 15 | 12 | Real minutes in one game day. You're awake from 7 a.m. to 10 p.m., which is 9.4 minutes at 15 and 7.5 at 12 |
 | `DoorWaitMinutes` | 120 | 150 | Game minutes a customer waits at the door. Raised so that it stays 75 real seconds |
-| `FirstVisitHoursAfterText` | 0, which means off | 2 | Game hours from the first text of a run to that customer's knock, on a quarter hour: 53 to 60 real seconds. Only the run's very first customer. Everybody after them knocks from 6 p.m. |
+| `FirstVisitHoursAfterText` | 0, which means off | 2 | Game hours from the first text of a run to that customer's knock, on a quarter hour: 53 to 60 real seconds. A text nobody has answered waits until 6 p.m., and a yes with less than an hour to go moves the knock to an hour after the yes. Only the run's very first customer. Everybody after them knocks from 6 p.m. |
 
 Every other column of the `Phone` row has to equal `VersionOne`'s, and `python3 Tools/check-data.py` stops if one doesn't, so the two weeks can't drift apart. A number they share, such as the starting price, is changed in both rows.
 
@@ -157,11 +159,165 @@ Even with knocks from noon, one can still fall as late as 9 p.m. Moving every kn
 
 **What to watch when you play.** Start a new run with Phone pace on, and keep a real clock beside it.
 
-- **Is a minute enough?** The text's card says "Knocks around" and the hour, and the strip repeats it. The knock comes 53 to 60 real seconds after the text, and that customer waits 75 more at the door. Is the first bag weighed and sealed by the knock, or does somebody stand there while you learn the scale?
-- **Is the text answered in time?** A text nobody has said yes to by its knock time runs out: nobody knocks, and that customer texts again another day. The early knock is only for the first text of a run, so after a missed one the next customer comes in the evening.
+- **Is a minute enough?** The text's card says "Knocks around" and the hour, and the strip repeats it. Say yes within about 20 seconds and the knock comes 53 to 60 real seconds after the text; that customer waits 75 more at the door. Is the first bag weighed and sealed by the knock, or does somebody stand there while you learn the scale?
+- **Do you answer the first text late?** It waits until 6 p.m., and a late yes brings the knock an hour after your yes (30 real seconds). Does an hour feel like enough to weigh and bag? Every later text runs out at its knock time, as on the PC.
 - **Does the text cut into the planting?** It can come a minute and a half in.
 - **What happens after the sale?** Only one customer comes on day 1, and now they've been and gone by early afternoon. Does a new player go to bed, or wait for a knock that isn't coming?
 - **Does anything feel rushed?** The day, at seven and a half minutes, and the 75 seconds at the door.
+
+## After the fortnight
+
+*Design version 1, 23 December 2026. Nothing here is built. It is for the browser game only: the Unreal demo's versions keep their order, which is decided at the fun check. It assumes the [grow cycle's eight slices](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first) exist: prices that follow the bud, the line, the jars, two packets, the timer, seeds by text, and a result card after the second rent with a **Keep playing** button. This part is what that button leads to. It stays in the one room.*
+
+### Measured first: what a run is short of
+
+Two robot players, a careful one and a careless one, played the browser's own game core on today's version-one rules: 200 runs each for 56 days, then 100 runs each for 70 days with new regulars added to the customer table. They accept every order they can fill, ask one price and never miss a knock. The full tables and the scripts are in the project's files, under `past-week-two/`.
+
+| | Careful | Careless |
+| --- | --- | --- |
+| **With the packet's three seeds:** last plant cut | day 12 | day 12 |
+| Last bag sold | day 19 | day 12 (12 to 17) |
+| Nothing left to do from | day 20 | day 13 (13 to 18) |
+| Evicted | day 35 (28 to 35) | day 21 |
+| **With seeds that never run out, weeks 2 to 8:** taken in a week | $214 | $204 |
+| Left after rent, each week | $44, about $20 once seeds cost $12 | the same |
+| Harvested in a week | about 40 g | 22 g |
+| Unsold on day 56 | 134 g | 17 g |
+| Days a week with nothing to do | 3 to 4 | 4 to 5 |
+| Crumbs no order fits, on day 28 | 7.4 g | 6.5 g |
+
+| New regulars, one a week from day 17 | none | 1 | 2 | 3 | 4 to 6 |
+| --- | --- | --- | --- | --- | --- |
+| Careful: taken a week, weeks 5 to 9 | $204 | $239 | $274 | $408 to $475 | $341 to $545 |
+| Careful: what stops it | budgets, and how often they order | the same | the same | the same | more and more, the bud running out |
+| Careless: taken a week | $204 | $204 to $207 | the same | the same | the same |
+
+Five things follow, and they set the order of everything below.
+
+1. **Seeds by text keep the run alive and change nothing else.** The two players take the same money for opposite reasons. The careful one grows twice what three regulars buy: Lenny spends $143.60 of his $170 a week, Kai $35 of $60, Nadia $35 of $80, and even with every budget ten times larger and every regular ordering twice as often a week takes $356. The careless one sells every gram: 22 g a week is all there is.
+2. **New regulars double a careful week and do nothing for a careless one.** Three more take a careful week from $204 to $408. The careless player gets the same texts and can't fill them: texts nobody fills rise from 4 a week to 35.
+3. **So gear pays only once both are there.** One pot carries a careful player to about $370 a week, which the fourth new regular passes. A second pot before then grows bud nobody buys and doubles the seed bill.
+4. **Prices alone can't pace it.** With two new regulars the careful robot buys four parcels in five days and the last by day 34. The careless one, whose gear adds nothing in today's core, reaches the 100-watt lamp on day 89. With its harvest doubled, as a stand-in for a second pot, it has everything by day 40.
+5. **The referral rule that exists can't carry it as it is.** It needs the whole trust system on, and it rolls dice. Switched on with Nadia's friend, the first new buyer comes on day 40, in 73 of 100 careful runs, and a week takes $33 more. Careless players take $18 less, and 7 of 100 lose the flat, because trust brings its other rules with it.
+
+### What the player does, feels and risks
+
+**Your name gets around. Every week somebody new texts, there is one thing you're saving for, and every step up gives the room a new way to answer back.**
+
+- **Does:** serves a growing list of regulars who each like something different, keeps two grows going to have the right jar for each, and chooses what the jar buys: the next step up, the cure for the last one, or nothing yet.
+- **Feels:** the phone filling with people who were told about you, and the closet turning into a grow room. Getting better shows: this fortnight's card beats your own best.
+- **Risks:** rent never stops, and a bigger grow has troubles a one-pot grower never met: a jar going stale, damp air, a male among the seeds, a smell in the hallway. The first time each one bites it costs smell or money, never the batch and never the run.
+
+### What holds phone players past the first weeks
+
+| What the sources say | Where from | Here |
+| --- | --- | --- |
+| Growing stronger, through upgrades that get dearer, so the player has to plan what to buy | [GameAnalytics on idle games](https://www.gameanalytics.com/blog/how-to-keep-players-engaged-and-coming-back-to-your-idle-game) | **The catalog:** the next thing to save for is always on show with its price |
+| New goals brought in a layer at a time, and the pleasure of finding out how a new part works | [GameAnalytics on games played for years](https://www.gameanalytics.com/blog/exploring-motivation-people-play-games-years) | New rules come one at a time, each a few mornings after the step up that earns it. The nine specials are those rules |
+| Collecting, and finishing every page | Same | The sticker book of step 4, a page per product name, and the journal's pages |
+| Making something that is yours | Same | Your names on the jars, and a journal that is the story of your grows |
+| Big goals cut into small steps with the next milestone in sight | [Google Play on games that retain](https://medium.com/googleplaydev/understanding-games-that-retain-1847b16c86a7) | The strip shows the next parcel beside the jar and the rent. Behind them, on every card, is the far goal: moving up |
+| Timed events and guilds | The idle-games page above | Still out ([What stays out](#what-stays-out)). The daily reason to come back is step 5's texts. A new number and a parcel on its way add to it, and both belong to the game |
+
+### Four small parts
+
+**The block grows who buys, the catalog grows what you can make, the room answers each step up, and the record shows you getting better.** All four rest on one mechanism. The grow cycle's design lets a table row into play when its version is low enough or its slice is on the preset's list, with one function to answer that everywhere (designed, not built yet). This adds one more place for that function to look: **the run's own list of slices.** So a special is what the grow cycle said it would be: one more slice name. A slice gets on a run's list in only two ways, and neither is luck: a parcel arrives, or a set number of mornings pass after something else happened.
+
+**1. The block.** From the morning after the first result card, a regular who has had two fair bags from you since they last sent anybody passes your number on, and a new adult regular texts for the first time. A fair bag is one within that regular's own tolerance for weight, sold and not refunded. A light bag sets their count back to nothing, and pre-rolls don't count. One new number a week at most, six in all. Nobody leaves for good, so the chain can't break.
+
+- The first two are in the story already: Tobes, Kai's friend, and Wren, Nadia's. Here they come without fake bills, credit, or anybody they vouch for. Four are new rows, and at least one buys quarters.
+- It doesn't use trust. Computed from the robots' own sales, counted from day 15: a new number every seven days for both players, the first on day 21 (careful) or 24 (careless). With the first fortnight's bags counted too, the first comes the morning after the card.
+- **The phone says why it is quiet.** A regular whose week's money is gone says so ("that's me till Friday"). One who is about to send somebody says that too. Without those lines a quiet phone and full jars teach the wrong lesson: grow more.
+
+**2. The catalog.** The phone gets a second page. In the story the gear comes from Denise at the garden store, in version 4, with a driver at the door. The browser borrows her shop as a plain list and a parcel on the mat. Her lines, and the driver who can see the grow, stay with version 4.
+
+- Seeds stay with Plumber by text. Everything else is a row in `DT_Equipment`, at the price it has there. A notebook and soft ties are new rows.
+- **A line opens when the phone has enough numbers on it,** which is when the thing starts to pay. The catalog shows what is open, and one greyed line: the next thing, its price, and how many numbers it is waiting for. `DT_Unlocks` already has the words for that (`Route` Purchase, `ReqKind` Customers with an amount).
+- **Ordered tonight, on the doormat in the morning.** The bedtime card says a parcel is coming.
+- Once this week's rent is in the jar, the strip shows the next line beside it. The catalog warns once when an order would leave less than the rent due within two days. Buying anyway is the player's own risk.
+
+**3. The room answers.** A step up brings its trouble with it, a set number of mornings later, and never two new rules on one morning. The trouble comes from the size of the grow, not from buying its cure. The cure is on sale from the morning the step up arrives, so a player who thinks ahead is ready, and it cuts the trouble down without ending it. Money the room takes, a refund or a fee, never falls due on a rent day: it waits until the morning after.
+
+**4. The record.** The result card comes back every 14 days and compares the fortnight with your own best: the most taken, the most fair bags, the best mark a harvest got. It needs no parcel.
+
+- **Moving up is a check on that card, not something you buy.** Every rent paid and the sum in the jar, and Plumber makes the offer the story already has: two rooms and a basement on Calder Street. The card says the browser game is complete and where the story goes on. **Keep playing** still works, and nothing new comes after it.
+- **The card is a bookmark.** The last two are kept, and a run that loses the flat can go back to either, whole, with its records as they stood. The card for a lost flat says which rent failed and by how much.
+- The journal (special S8, a notebook from the catalog) adds the page behind each number. It is Ash's grow journal, which version 4 already plans, with its pages already written.
+
+### Each step up, and how the room answers
+
+**The order is my recommendation and an assumption: you haven't picked any specials, and any line can be moved or dropped.** It follows three rules. A thing goes on sale when the phone can pay for it. The cheapest comes first. A rule that takes something away arrives only after the thing that makes it fair. As specials that is S8, S9, S1 with S2, S3, S7, S6, S4, S5.
+
+| Step up | Opens | What it's for | How the room answers, mornings later | What you do about it |
+| --- | --- | --- | --- | --- |
+| **The block** | The morning after the first card: one new number a week | Buyers: the only thing a careful grower is short of | 4 mornings after the first new number, **tastes (S9)**: a regular scores a jar by their own weights for strength, smell and look, and tips for the scent they like. 3 mornings after the seventh number, **old jars fade (S7)**. 3 mornings after the eighth, **the damp bag (S6)**: the bag no longer refuses damp buds | The right jar for each regular. Sell the old jar first, or roll it. Bag it damp for a heavier bag tonight, and find out |
+| **Rolling papers,** $3 | With the first card | Crumbs and spare bud leave one gram at a time, for a regular's change | Nothing | |
+| **A notebook,** $4 | With the first card | **The journal (S8)** | Nothing | |
+| **The tent kit:** tent, pot and a second lamp, $130 | Six numbers | Two pots, each under its own lamp and dial. All a careless grower is short of is bud, and the kit doubles it. Two packets growing at once. It fills the empty days | The next morning, **bag seed (S2):** Plumber sends a few free seeds found in a bag, and half are male. 5 mornings on, **air (S3):** damp, still air rots buds | Find the male and pull it before it seeds the pot beside it. A clip fan, $18, and a meter, $11 |
+| **The 100-watt lamp,** $110 | Seven numbers | Heavier, denser harvests from a packet that can use the light | 5 mornings on, **smell (S4):** a neighbor notices, first as a note under the door | The filter kit, $70 |
+| **Soft ties,** $4, and **the 200-watt lamp,** $190 | Eight numbers | **Bending (S5):** a tall plant tied down to fit under a stronger lamp | Nothing: bending is the skill | |
+| **Moving up** | A check on every card from day 28 | The ending | Plumber's offer, and a card that says the game is complete | |
+
+For a player who keeps pace that is something new every three to seven days: numbers on days 16, 23, 30, 37, 44 and 51, tastes on day 20, the kit on day 31 with bag seed the day after and air on day 36, the lamp on day 38, fading on day 40, smell on day 43, bending on day 45, the damp bag on day 47, and the cards on days 28, 42, 56 and 70. Every wait is a number in the table.
+
+### The slices
+
+One pull request each, in this order, each playable alone in the browser. Rules are plain C++ in the simulation with tests, numbers are table columns, and the page only shows. "Target" is what the month has to measure before the slice counts as done, with the same robot players each time. Numbers in a target that aren't measurements from above are assumptions to tune.
+
+| | Slice | Rules | Data | The save keeps | Target, measured |
+| --- | --- | --- | --- | --- | --- |
+| B1 | **The block** | New, small: the run's own slices, and a friend sent by counted fair bags with trust off. The simulation has referrals, but they need trust and dice. A sale already records what a fair bag needs; nothing counts them per regular yet | Six regulars in `DT_Customers`: Tobes and Wren without fake bills or credit, and four new adults. Their lines in `Data/Story/DT_Barks.csv`, with the two that say why the phone is quiet. Two numbers on the preset: fair bags per friend, days between new numbers | The run's slices, fair bags counted per regular, who has sent whom | The careful robot takes at least $400 a week by week 5 (computed with plain rows: $408; today $204), and days with no order fall from 4 a week to about 2. The careless robot's week doesn't fall below today's $204. A robot that only sells light bags gets no new number |
+| B2 | **The catalog and the first parcel** | New: catalog lines, orders, the parcel, the warning. On: pre-rolls, changed for this preset to take any bud, one gram and one paper at a time from any tray. The simulation has pre-rolls for shake only, six grams at a time, and the browser's game core doesn't call them yet | The catalog's rows in `DT_Unlocks`, with a new kind of grant for a slice and a wait in mornings. `RollingPapers_50`. The page's own timings in `tuning.csv` | Open orders, parcels arrived, pre-rolls | No crumbs over 1 g left unsellable on day 28 (today 7.4 g). Pre-rolls bring the careful robot $25 to $60 a week: $60 is the most that three a visit allows, by arithmetic on the measured visits, not by play. Rolling never beats bagging the same bud for a regular who would have bought the bag. No order leaves a run short of rent without the warning having shown |
+| B3 | **The card every fortnight** | The card repeats on a new preset number of days; `DemoLengthDays` stays the first card's day. Records, two bookmarks, the moving-up check and its card | `MovingUpSavingsUSD` on the browser's preset (0 there today; $300 is the full demo's). `DT_TrackedStats` rows for the records. The ending's words | The best of each record, cards shown, the two bookmarks | Every line on the card is true over 200 random fortnights. No record rises in a fortnight of only watering and sleeping. A run sent back to a bookmark plays on exactly as a run saved there. The careful robot passes the moving-up check on day 56 or 70 and never on day 42 |
+| B4 | **The journal** (S8) | New: the journal writes from the event list, and only what the player did and saw. A page shows once the player has met the thing it is about | A notebook row in `DT_Equipment`. The `Journal_` lines already in `DT_Barks` | Journal pages | No page shows a number the room hides, checked against a list of what a page may show. A run replayed from its session log writes the same pages |
+| B5 | **Tastes** (S9) | A regular scores a jar by their own weights, and a liked scent adds a tip on top of your price. A wrong scent takes nothing off. What each regular said goes on their page in the journal | `PreferredScent` and the three weights are in the rows already. One preset number for the tip. New remarks in `DT_Barks` | Nothing new | The right jar for each regular takes at least a tenth more over a fortnight than the oldest jar first, for a robot that never changes its price |
+| B6 | **A second pot** (S1) | The core's one pot becomes two, and everything a pot does takes "which pot", its lamp and dial included. Its own short spec first (below) | `GrowTent_2x4`, `Pot_11L`, `Lamp_GC75` | Each pot's plant and lamp, as the one pot is kept today | Days with nothing to do fall to at most 1 a week (today 3 to 4). With six numbers on the phone the kit pays for itself within three harvests for the careless robot, seeds included. The busiest day stays under 130 taps (a one-pot harvest day is 87 today), and the robot misses no knock for chores |
+| B7 | **Bag seed and the male** (S2) | On: a seed's sex. A male left in flower seeds the pot beside it. Plumber's gift by text. Needs the grow cycle's slice 7, which gives the plant its genes | `Bagseed` in `DT_Seeds`: free, half female, and it flowers by the timer. `DT_GeneticsRules` | Each plant's sex | A male pulled the day its flowers show costs nothing but the pot's time. Left two more days it costs about a third of the other harvest's price. Over a month bag seed beats bought seed only for the player who checks |
+| B8 | **Air** (S3) | On: the room's air, as the simulation already models it, with bud rot alone from its list of troubles. Today one switch turns on all of them, so that needs a new column. The air takes over from "how it was hung" on the line | `Fan_Clip`, `Meter_ThermoHygro`, `DT_GrowRoomRules`, `DT_GrowProblems` | The room's air, the fan's switch | Two plants in a closed tent with no fan meet rot weather at least one night in three. With the fan, at most one in ten. The first rot costs a branch, not the harvest |
+| B9 | **Old jars fade** (S7) | Strength and smell slide with a jar's age. The count starts the morning the rule comes on, so no jar drops overnight | New columns in `DT_PlantRules` | When each jar's count began | A jar loses nothing in its first week and no more than a fifth of its price per week after. Jars held for a month always take less than selling steadily |
+| B10 | **The damp bag** (S6) | Bagging damp is allowed, weighs more, and can mold in the bag | The damp limits in `DT_PlantRules` | Each bag's damp | The damp bag takes more tonight and less over the fortnight in 95 of 100 runs. A moldy bag costs a refund and that regular's next order, never the regular |
+| B11 | **The 100-watt lamp and the neighbor** (S4) | Measured first, per packet: what the lamp adds. On: smell from the plants and the line. New: one neighbor. A thin slice of version 2, with its own short spec first. Recommended: a note under the door, then a fee from Mr. Pruitt on the next rent, never the flat | `Lamp_SP100`, `Exhaust_FilterKit` (its row cuts smell by a share), the neighbor's row and lines | What the neighbor has noticed | The lamp pays for itself within three harvests for a player whose bud runs out before the texts do. Under it, a flowering plant with no filter is noticed within a week. With the filter, two plants are not, and a room hung full still can be |
+| B12 | **Bending, and the 200-watt lamp** (S5) | New: a stem tied down grows sideways. Its own short spec first. The lamp goes on sale only with a packet that can use it: Short Notice tops out at 28 g under any lamp | `Lamp_SP200`, a ties row in `DT_Equipment`, columns in `DT_PlantRules` | Each tie | A tied plant under the big lamp gives at least 15 percent more than one that grew into it. A careless tie snaps one branch |
+
+**What has to be in first.** The grow cycle's slice 1 (the preset's slices, prices that follow the bud, and the kept sweep these targets are measured with) before B1. Its slice 6 (two packets, the timer) before B5 and B6 mean anything, and its slice 7 before B7. Its slice 8 (the result card) before B3; until then B1 starts on day 15. And a run has to still be there next week: on an iPhone that needs the game's own web address, which is your open choice in [What fits](#what-fits-and-what-the-player-gets).
+
+**What B6's spec has to settle.** Where the two pots stand, and that there are two in all, not three. Whether each has its own lamp and dial (recommended: no rule for sharing light exists, and one dial can't suit an autoflower and a plant that flowers by the timer) or they share. What a male can seed when the other pot is empty. Whether seeds found in a seeded harvest can be planted.
+
+**Files.** Every slice touches the same three places, so they are built one after another, not side by side: the simulation (`Plugins/FeloniousSim`: `RegularsModel` for B1, a new small model for the catalog from B2 on, then the model each rule lives in), the game core (`Tools/prototype/core`), and the page (`Tools/prototype/web`: `phone.js` for the catalog, `door.js` for the parcel, `goals.js` for the strip, `cards.js` and `morning.js` for the cards, `closet.js` and `plant.js` from B6 on). Each adds its commands to `interface.md`, a saved game to `build/old-saves` and a check to `Tools/test-prototype.sh`. Rows that only this part uses come into play by slice alone, so the full demo doesn't pick them up by version, and `Tools/check-data.py` has to learn that a run can add a slice. The page has to stay under 1,200 KB before the game opens and stands close to that, so each slice says what it adds and makes room first. The words, the regulars' rows and the drawings can be made beside the code.
+
+**The whole month, measured.** A month of play is taken as days 15 to 70: eight more rents. That is an assumption of two game days per real day, from sittings of 3 to 8 minutes, 4 to 6 times a day. The targets for the whole: something new at least every seven days up to day 56, and never two rules on one morning; a careful robot takes $400 a week by week 5 and moves up on day 56 or 70; a careless one has the tent kit by day 35 and never loses the flat to a parcel it was warned about; and growing the room reaches the ending at least a fortnight sooner than buying nothing.
+
+### Failure, saves, debug and links
+
+- **Goes in:** what the player orders, which pot gets which seed, which jar goes to which regular, when a jar is sold. **Comes out:** grams, the report card's marks, the regulars' words, cash, new numbers on the phone, the next line of the catalog, and the records.
+- **Ways to fail, mildest first:** a light bag that sets a regular's count back; a parcel that leaves the jar short before rent (warned once); a jar gone stale; a moldy bag; a rotten branch; a seeded harvest; a note under the door; a missed rent. A missed rent still loses the flat. After the first card the run can go back to one of its last two cards, so the most it costs is a fortnight or two. **What a new run keeps:** the sticker book, the journal and the pages for your product names. Nothing that makes it easier, so it is not "starting over for a bonus".
+- **Saves:** a slice only ever gets added to the run's list, so an old save opens as a run with an empty list and plays as it did. A run that passed the result card before B1 exists gets the block the next morning. Every chance in this part (a seed's sex) is drawn from the run's own number, so going back to a card, reopening the page or a second tab never rolls it again. Each slice adds a saved game from before it to the old-saves check.
+- **Debug:** the Sandbox's "Jump to" list gets: the morning after the result card, a new regular's first text, a parcel on the doormat, each answer on its first morning, two plants in flower, a jar past its best, a card that passes the moving-up check. A Sandbox switch puts every slice on at once, to test rules together. A Sandbox run with changed numbers or a jump earns no stickers and no records. The Unreal debug room gets the same as `fa.` commands when these rules reach Unreal, which is not now.
+- **Links:** the [grow cycle](proposals/perfect-weed-simulator.md#one-grow-as-it-plays) (the preset's slices, the stations, the result card), steps 4 and 5 above (the sticker book, texts while you were out), [achievements](achievements.md), the [story](story/demo-story.md) for Tobes, Wren, Denise and the moving-up ending, and [the one-room demo](one-room-demo.md), whose versions 2 to 6 own these rules in Unreal. Pre-rolls are sold, never used, and every regular is an adult ([content rules](content-rules.md)). The journal is a diary of what happened and never a manual.
+
+### Assumptions, yours to reverse
+
+1. **The order,** and that all nine specials are in. Dropping one is deleting its row.
+2. **The catalog is paced by the phone,** not by price alone and not by a fixed order of parcels. The other way, a shop with everything on sale from day 15, is simpler to build, and measured it is either bought out in a week or out of reach.
+3. **New regulars are certain, not lucky:** two fair bags, one new number a week at most, six in all.
+4. **Each pot has its own lamp and dial,** so the tent kit is $130, the three rows' prices added.
+5. **The card is a bookmark.** The hard way, where a lost flat in week six means day 1 again, is how the first fortnight plays and stays so.
+6. **Moving up at $1,000,** as a start. With two new regulars and one pot the careful robot's jar passes that on day 69, and $300 on day 48, before half the room's answers have shown. The sum has to be measured again once the block and the second pot exist.
+7. **Two game days per real day** is the pace everything above is spread over.
+
+### Ways not taken
+
+- **The power bill.** The row exists (`Electricity`, version 2). Even burning all day and night, the 100-watt lamp would add $3.06 a week, while the row's baseline of 10 kWh a day costs $12.74 a week and has nothing to do with growing. A rule that small isn't worth its line on the summary here. It belongs with version 2, where a jump in the bill is something a watcher can see.
+- **Deeds that open a rule** ("keep a jar ten days", "a day with more orders than bud"). The first draft had them. Played against, each could be farmed, missed for ever or left to luck, and one missed deed hid the rest of the game. A count of fair bags and a set number of mornings can't be gamed and never stick.
+- **Parcels in one fixed order, with moving up as the last thing to buy.** The second draft. It made a player buy a tent they had no buyers for, and it left them poorer in the same room at the end.
+- **Trust switched on for referrals.** Measured above: it helps the careful player a little and costs some careless ones the flat.
+
+### How this part was checked
+
+- **Measured twice** on the browser's own game core, built for the PC: 200 runs of each player for 56 days, then 14 setups of 100 runs for 70 days. Both tables above are from those runs.
+- **Attacked twice as a player** hunting shortcuts, boredom and broken rules: 21 findings on the first draft, 19 on the second. The gates changed both times because of them.
+- **Every claim about a table, the code or another page was checked,** 94 in all, and the 19 that were wrong or half right are corrected here. The pages around this one were read for contradictions, and 18 were settled.
+- **Not measured:** what the gear does (today's core has one pot and one lamp, so the second pot is a stand-in: the harvest doubled); the friend rule itself (the days come from the robots' sale logs); pre-rolls, tastes, fading, air and smell in play. The robots ask one price and never miss a knock, which a person will. Nobody has played any of it.
 
 ## How it could earn money
 
