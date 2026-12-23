@@ -246,7 +246,7 @@ name = "Story and dialogue"
 about = "Ash, the regulars, the neighbor, the landlord, two growing teachers and Mom: every line they say, and four endings."
 stage = "1"
 version = 1
-design = ["docs/story/demo-story.md", "private:story"]
+design = ["docs/story/demo-story.md", "docs/story/characters.md", "private:story"]
 numbers = ["Data/Story"]
 code = ["Story"]
 content = ["docs/story/demo-script.md"]
@@ -315,7 +315,7 @@ guide = "docs/guides/tests-in-unreal.md"
 
 [[system]]
 name = "Co-op for up to four"
-about = "Friends can join the demo to help test it and play it through; this is designed and not built yet."
+about = "Friends can join the demo to help test it and play it through. So far two windows of one browser share a room."
 stage = "1"
 design = ["docs/multiplayer.md"]
 coming = ["code"]
