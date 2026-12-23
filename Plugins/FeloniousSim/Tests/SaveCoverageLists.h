@@ -181,7 +181,7 @@ SAVE_FIELDS(CashSim::FBrick, Cash, Finish)
 
 // Heat: section 40
 SAVE_FIELDS(SaveSim::FHeatSave, RulesRow, Heat)
-SAVE_FIELDS(HeatSim::FHeat, Minute, Marks, MarkCount, RandomState, OnceFired, HighestLevel, Today, LifetimeAdded, InspectionAtMinute)
+SAVE_FIELDS(HeatSim::FHeat, Minute, Marks, MarkCount, RandomState, OnceFired, HighestLevel, LastLevel, Today, LifetimeAdded, InspectionAtMinute)
 SAVE_FIELDS(HeatSim::FMark, Event, Heat, AddedAtMinute)
 SAVE_FIELDS(HeatSim::FDayLog, Day, StartHeat, Added, Visitors, Responses, ResponseCount)
 
