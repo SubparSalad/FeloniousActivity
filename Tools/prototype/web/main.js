@@ -359,6 +359,7 @@ const game = {
   forget() {
     core.forget();
     store.clear();
+    page.evening = null;
     settings.forget();
     this.quit();
     toast('Everything is deleted');

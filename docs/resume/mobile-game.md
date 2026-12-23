@@ -8,9 +8,7 @@
 
 **Open questions for the owner:** how the game earns money, and whether it gets its own public web address (an iPhone forgets the run without one).
 
-**Next 3 actions:**
+**Next 3 actions** (merge `main` before each pull request, because other threads change `Tools/prototype`)**:**
 1. After step 3 merges, publish `main`'s build to the private page (artifact KLX8QZreUabJNdqifxfs9Z), on top of whatever version is live then.
 2. Step 4, jobs and the sticker book: changes the save, so old saves have to open.
 3. Step 6 needs numbers first: the first customer comes 7.5 minutes in (200 runs); find table values that bring the first sale inside 4. Customers who book a day ahead would fit there too.
-
-**Risks:** other threads change `Tools/prototype`. Merge `main` before each pull request.
