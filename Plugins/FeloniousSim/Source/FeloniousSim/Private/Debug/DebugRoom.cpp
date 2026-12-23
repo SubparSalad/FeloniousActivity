@@ -158,8 +158,10 @@ namespace
 			const FPlantLook Seen = Plant->GetLook();
 			const FString Name = GetNameSafe(Plant->GetOwner());
 			Lines.Add(Seen.bHasPlant
-				? FString::Printf(TEXT("Plant in %s: %s, %.0f cm, water %.0f%%, droop %.0f%%%s%s"), *Name,
+				? FString::Printf(TEXT("Plant in %s: %s, %.0f cm, water %.0f%%, droop %.0f%%%s%s%s%s"), *Name,
 					StageName(Seen.Stage), Seen.HeightCm, Seen.WaterLevel * 100.f, Seen.Droop * 100.f,
+					Seen.bWaitingForNight ? TEXT(", two white hairs at a joint: ready to flower, waiting for a whole night") : TEXT(""),
+					Seen.bNightLeaves ? TEXT(", new leaf among the buds: a broken night") : TEXT(""),
 					!Seen.bMaleFlowers ? TEXT("") : Seen.MaleFlowersOpen >= 1.f ? TEXT(", male flowers open") : TEXT(", male flowers"),
 					SavingText(Seen.bNotBeingSaved))
 				: FString::Printf(TEXT("Plant in %s: empty pot%s"), *Name, SavingText(Seen.bNotBeingSaved)));
@@ -265,6 +267,22 @@ namespace
 				Plant->DebugBreakNights(Break);
 			}
 			FeloniousDebug::Say(Out, FString::Printf(TEXT("%s: %s"), *GetNameSafe(Plant->GetOwner()), *Plant->DebugDescribeNights()));
+		}
+		if (Plants.Num() == 0)
+		{
+			FeloniousDebug::Say(Out, TEXT("There's no plant in this level."));
+		}
+	}
+
+	void RoomLight(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
+	{
+		const TArray<UPlantGrowthComponent*> Plants = FindAll<UPlantGrowthComponent>(World);
+		for (UPlantGrowthComponent* Plant : Plants)
+		{
+			const FString Name = GetNameSafe(Plant->GetOwner());
+			FeloniousDebug::Say(Out, Plant->LetRoomLightIn()
+				? FString::Printf(TEXT("%s: the room's light got in during this in-game hour."), *Name)
+				: FString::Printf(TEXT("%s: nothing happened. The pot is empty, the plant is dead, or its rules row takes no notice of the room (RoomLightLevel is 0)."), *Name));
 		}
 		if (Plants.Num() == 0)
 		{
@@ -407,6 +425,8 @@ namespace
 		TEXT("Grows the plant to ripe, watered and fed, without moving the day."), &Grow);
 	const FeloniousDebug::FCommand FlowerCommand(TEXT("fa.Flower"),
 		TEXT("Grows the plant until it starts flowering, watered and fed, without moving the day."), &Flower);
+	const FeloniousDebug::FCommand RoomLightCommand(TEXT("fa.RoomLight"),
+		TEXT("Lets the room's light reach the plant for the in-game hour that is passing, as a look into the closet does: fa.RoomLight"), &RoomLight);
 	const FeloniousDebug::FCommand NightsCommand(TEXT("fa.Nights"),
 		TEXT("Shows a flowering plant's night trouble. With a number, breaks that many nights first: fa.Nights 3"), &Nights);
 	const FeloniousDebug::FCommand PickFlowersCommand(TEXT("fa.PickFlowers"),

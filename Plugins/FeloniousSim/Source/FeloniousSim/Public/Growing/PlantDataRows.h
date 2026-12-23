@@ -232,6 +232,14 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float MaleFlowersOpenGameDays = 0.f;
 
+	/** How fast buds fill while night trouble is full, whether or not the male flowers were picked off. 1 is no slower. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float FullNightTroubleBudGrowth = 1.f;
+
+	/** What an hour of room light on a plant in the dark goes on its record as: enough to break its night, too little to grow on. 0 means the room's light never reaches a plant. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float RoomLightLevel = 0.f;
+
 	/** Daily light below this stresses the plant. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float LightStarvationBelow = 0.f;
@@ -566,6 +574,14 @@ struct FELONIOUSSIM_API FPlantLook
 	/** 0 to 1: how swollen the male flowers are. At 1 they are open and shed pollen, and it is too late to pick them. */
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float MaleFlowersOpen = 0.f;
+
+	/** New leaf among the buds after a broken night. It stays until good nights have undone it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bNightLeaves = false;
+
+	/** Two white hairs where a leaf meets the stem: old enough to flower, and only a whole unbroken night is missing. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bWaitingForNight = false;
 
 	/** 0 to 1: how wet the soil is; dark soil when high. */
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")

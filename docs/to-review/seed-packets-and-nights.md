@@ -1,0 +1,16 @@
+# To review: seed packets and broken nights
+
+Choices made without you, to go through together later. This is the rules half: nothing on screen uses it yet, so every one is cheap to change.
+
+| Choice | My pick | Why | The other way |
+| --- | --- | --- | --- |
+| How long the new leaf stays among the buds | As long as there is any night trouble, also after male flowers have come and been picked | One sign for "its nights are not right yet", gone after two whole nights for each broken one | Hide it once the male flowers show |
+| What a harvest says went wrong | Seeds first, always. Broken nights take their turn with thirst, hunger and burn, by how much each held the plant back | Seeds are what a customer finds in the bag | Broken nights always second |
+| Mites on Maui Wowie in demo version 4 | Left as they came out: it's hardy now, so mites cost it 8% and helpful bugs win nothing back | The two new numbers are for the one-room demo, and version 4 gets its own tuning | Give version 4 a Maui Wowie of its own |
+| A look into the closet in Unreal, then quitting within the same game hour | The look is forgotten | Unreal has no day in its save yet. The browser game remembers it | Save it with the pot until the day is there |
+| When the second packet comes | Noon on day 3, two seeds, the lamp's timer with it | What the teaching design counted on: day 1 stays simple, and it is there when the pot first comes free | Another day, hour or count: each is one number on the preset. Day 1 puts it in the starter kit |
+| How the game remembers that it came | By the strain's line in the seed count, which stays when the last seed is planted | Nothing new in the save, and a run that is already past day 3 still gets it | A yes or no of its own in the save |
+| Whether a packet's seeds differ from each other on the cut | No: every seed is female and grows and smells as its packet says | With one pot, a male or an odd one out would cost the first rent and teach nothing | Small differences from seed to seed: the spreads in the cut's row of `DT_GeneticsRules` |
+| Seeds found in the player's own bud | They cost weight and strength, and can't be planted | A simple cross comes after week two, as you picked | Let the player plant them |
+| Whether the slow seed pays more than the quick one | No: planted second it's a draw or a few dollars better on today's tables, and with the new drying and hunger switched on it costs a careful player about $85 over two weeks | Its reward is the bigger jar, the louder bud and the new things to do. Nobody in the demo buys by weight yet | A regular who buys by weight, or a higher price for loud bud |
+| The first slow sale by day 10, once drying and hunger are switched on | Left for the job that switches them on. A careful player makes it in 65 of 100 weeks, and everyone by day 12 | It comes from the drying numbers and not from the nights | Shorten the slow strain's flowering, or bring its packet earlier: one number each |

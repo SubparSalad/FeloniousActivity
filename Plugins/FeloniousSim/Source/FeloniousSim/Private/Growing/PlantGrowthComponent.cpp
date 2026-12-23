@@ -130,6 +130,7 @@ void UPlantGrowthComponent::PlantSeed()
 	}
 	Model = PlantSim::NewPlant(ModelRules);
 	bHasPlant = true;
+	bRoomLightThisHour = false;
 	PublishLook();
 }
 
@@ -149,7 +150,10 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 		const PlantSim::FLamp ModelLamp{ Lamp.LightOutput, Lamp.BestDistanceCm, Lamp.BurnDistanceCm };
 		const float DistanceCm = LampHeightAboveSoilCm - PlantSim::HeightCm(Model, ModelStrain, ModelRules);
 		const PlantSim::FLight Light = PlantSim::LightAtCanopy(ModelLamp, bLampOn, DistanceCm);
-		const uint32 Events = PlantSim::AdvanceGameHour(Model, ModelStrain, ModelRules, Light);
+		PlantSim::FSurroundings Surroundings;
+		Surroundings.bRoomLight = bRoomLightThisHour;
+		bRoomLightThisHour = false; // the next hour is dark until somebody says otherwise
+		const uint32 Events = PlantSim::AdvanceGameHour(Model, ModelStrain, ModelRules, Light, Surroundings);
 		// A listener may ask Get Look, so the look is brought up to date before the news is told.
 		// Players are sent it, and On Look Changed fires, once the whole skip is done.
 		Look = CurrentLook();
@@ -260,6 +264,16 @@ void UPlantGrowthComponent::SetLamp(const FGrowLampLight& InLamp, float InLampHe
 	bLampOn = bInLampOn;
 	bToldAboutLamp = true;
 	WriteToSave();
+}
+
+bool UPlantGrowthComponent::LetRoomLightIn()
+{
+	if (!HasServerAuthority() || !bRowsLoaded || !bHasPlant || Model.Stage == PlantSim::EStage::Dead || !(ModelRules.RoomLightLevel > 0.f))
+	{
+		return false;
+	}
+	bRoomLightThisHour = true;
+	return true;
 }
 
 int32 UPlantGrowthComponent::GetLampStartNotch(const FEquipmentRow& LampRow) const
@@ -442,8 +456,11 @@ FString UPlantGrowthComponent::DebugDescribeNights() const
 	const FString Due = Model.NightHours < 0
 		? FString(TEXT("Its nights count from the next light it sees."))
 		: FString::Printf(TEXT("Its next whole night is due within %d in-game hours."), PlantSim::HoursPerDay - Model.NightHours);
-	return FString::Printf(TEXT("Night trouble %d%%: one broken night adds %d%%. %s %s"),
-		FMath::RoundToInt(Model.NightTrouble * 100.f), FMath::RoundToInt(Gain * 100.f), *Due, *Flowers);
+	const bool bSlowBuds = Model.NightTrouble >= 1.f && ModelRules.FullNightTroubleBudGrowth < 1.f;
+	const FString Buds = !bSlowBuds ? FString()
+		: FString::Printf(TEXT(" Its buds grow at %d%% of the usual speed until it gets a whole night."), FMath::RoundToInt(ModelRules.FullNightTroubleBudGrowth * 100.f));
+	return FString::Printf(TEXT("Night trouble %d%%: one broken night adds %d%%. %s %s%s"),
+		FMath::RoundToInt(Model.NightTrouble * 100.f), FMath::RoundToInt(Gain * 100.f), *Due, *Flowers, *Buds);
 }
 
 void UPlantGrowthComponent::TickTestClock()

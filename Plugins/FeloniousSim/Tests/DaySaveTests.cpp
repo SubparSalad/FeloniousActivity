@@ -65,6 +65,11 @@ SIM_TEST("day save: weeks of texts, watering, sales and nights end the same with
 	Forgets("that the phone was lit", [](FDaySave& Out) { Out.Phone.bLit = false; });
 	Forgets("how often the phone still buzzes", [](FDaySave& Out) { Out.Phone.BuzzesLeft = 0; });
 	Forgets("when the phone buzzes next", [](FDaySave& Out) { Out.Phone.NextBuzz = 0; });
+	Forgets("that the closet stood open", [](FDaySave& Out) { Out.Closet.bDoorOpen = false; });
+	Forgets("that the room's light was off", [](FDaySave& Out) { Out.Closet.bSwitchOn = true; });
+	Forgets("a look in the dark a moment ago", [](FDaySave& Out) { Out.Closet.bLitThisHour = false; });
+	Forgets("when the lamp comes on", [](FDaySave& Out) { Out.Closet.LampOnHour = 0; });
+	Forgets("when the lamp goes off", [](FDaySave& Out) { Out.Closet.LampOffHour = 0; });
 }
 
 SIM_TEST("day save: every value comes back, and numbers that would break the day are refused")
@@ -76,6 +81,8 @@ SIM_TEST("day save: every value comes back, and numbers that would break the day
 	EXPECT_TRUE(Back.Day.WokeDay == 4 && Back.Day.TipBurnBefore == 0.125f && Back.Day.LegginessBefore == 0.25f && Back.Day.bWokeSoaked && Back.Day.bWatered
 		&& Back.Day.bPlantDied && Back.Day.bShorted && Back.Day.bRentPaid, "the day's notes come back");
 	EXPECT_TRUE(Back.Phone.bLit && Back.Phone.BuzzesLeft == 1 && Back.Phone.NextBuzz == Sample.Phone.NextBuzz, "the phone comes back");
+	EXPECT_TRUE(Back.Closet.bDoorOpen && !Back.Closet.bSwitchOn && Back.Closet.bLitThisHour && Back.Closet.LampOnHour == 8 && Back.Closet.LampOffHour == 20,
+		"the closet comes back");
 
 	// A first morning: nothing set. It loads as it is, not as the sample that was there before.
 	Back = Sample;
@@ -105,6 +112,8 @@ SIM_TEST("day save: every value comes back, and numbers that would break the day
 	Refused("legginess that is no number", With([](FDaySave& S) { S.Day.LegginessBefore = std::numeric_limits<float>::infinity(); }));
 	Refused("fewer buzzes left than none", With([](FDaySave& S) { S.Phone.BuzzesLeft = -1; }));
 	Refused("a buzz before the run began", With([](FDaySave& S) { S.Phone.NextBuzz = -60; }));
+	Refused("a lamp that comes on at 24", With([](FDaySave& S) { S.Closet.LampOnHour = 24; }));
+	Refused("a lamp that goes off before midnight began", With([](FDaySave& S) { S.Closet.LampOffHour = -1; }));
 
 	// Read as day 1, a player up since day 4 would be long past passing out.
 	FSection LostDay = WriteDay(Sample);
@@ -119,6 +128,13 @@ SIM_TEST("day save: every value comes back, and numbers that would break the day
 	NoPhone.Payload = SimTest::WithoutField(NoPhone.Payload, { 2 });
 	FDaySave Dark;
 	EXPECT_TRUE(ReadDay(NoPhone, Dark, Problem) && !Dark.Phone.bLit && Dark.Day.WokeDay == 4, "no phone in the save: a dark phone, and the day still loads");
+
+	// Nor does a save from before the closet had a door: it is shut, and its lamp always on.
+	FSection NoCloset = WriteDay(Sample);
+	NoCloset.Payload = SimTest::WithoutField(NoCloset.Payload, { 3 });
+	FDaySave Shut;
+	EXPECT_TRUE(ReadDay(NoCloset, Shut, Problem) && !Shut.Closet.bDoorOpen && Shut.Closet.bSwitchOn && !Shut.Closet.bLitThisHour
+		&& DaySim::DialHasLampOn(Shut.Closet, 3) && Shut.Day.WokeDay == 4, "no closet in the save: a shut one with its lamp always on, and the day still loads");
 
 	FSection Newer = WriteDay(Sample);
 	Newer.Version = DayVersion + 1;

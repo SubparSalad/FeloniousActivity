@@ -434,6 +434,10 @@ class WhatTheGameNeeds(Workshop):
                 self.assert_says(f"Row Standard, column {column}: ", count=1)
                 self.set_cell("Growing/DT_GeneticsRules.csv", "Standard", column, was)
 
+    def test_packets_true_to_type_without_genes(self):
+        self.set_cell("Growing/DT_GeneticsRules.csv", "VersionOne", "bTrueToType", "True")
+        self.assert_says("Row VersionOne, column bTrueToType: is True, and only plants with genes can come true to type", count=1)
+
     def test_two_heat_levels_that_start_together(self):
         self.set_cell("Heat/DT_HeatLevels.csv", "Noticed", "MinHeat", "0")
         self.assert_says("Row Noticed, column MinHeat: 0 has to be above", count=1)
@@ -1206,6 +1210,26 @@ class WhatGoesWrongWithAGrow(Workshop):
     def test_fresh_soil_a_plant_cant_feed_from(self):
         self.set_cell(self.ROOM, "Demo", "StartPh", "7.4")
         self.assert_says("Row Demo, column StartPh", "between PhLow (6) and PhHigh (7)", count=1)
+
+    def test_a_second_packet_that_never_comes(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "SecondSeedCount", "0")
+        self.assert_says("Row GrowersCut, column SecondSeedCount", "never comes", count=2)  # the Phone row plays the same
+
+    def test_a_second_packet_after_the_run_is_over(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "SecondSeedsDay", "15")
+        self.assert_says("Row GrowersCut, column SecondSeedsDay", "over after day 14", count=2)  # the Phone row plays the same
+
+    def test_a_second_packet_of_the_starter_strain(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "SecondStrain", "ShortNotice")
+        self.assert_says("Row GrowersCut, column SecondStrain", "starter kit already", count=2)  # the Phone row plays the same
+
+    def test_half_a_second_packet(self):
+        self.set_cell("Core/DT_GameRules.csv", "VersionOne", "SecondSeedsDay", "3")
+        self.assert_says("Row VersionOne, column SecondSeedsDay", "no second packet", count=1)
+
+    def test_a_second_packet_whose_slice_the_preset_doesnt_play(self):
+        self.set_cell("Economy/DT_Seeds.csv", "RentParty", "Slice", "")
+        self.assert_says("Row GrowersCut, column SecondStrain", "only arrives in demo version 4", count=2)  # the Phone row plays the same
 
     def test_a_plant_preset_without_a_room(self):
         self.replace(self.ROOM, "Standard,4,", "Standrd,4,")

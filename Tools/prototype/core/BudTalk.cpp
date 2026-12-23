@@ -44,6 +44,8 @@ namespace Proto
 			case ETrouble::Hungry: return "Hungry";
 			case ETrouble::Burnt: return "Burnt";
 			case ETrouble::Dim: return "Dim";
+			case ETrouble::BrokenNights: return "Airy";
+			case ETrouble::Seeded: return "Seeded";
 			case ETrouble::Count: break;
 			}
 			return "";
@@ -60,6 +62,8 @@ namespace Proto
 			case ETrouble::Hungry: return "hungry";
 			case ETrouble::Burnt: return "burn";
 			case ETrouble::Dim: return "weak";
+			case ETrouble::BrokenNights: return "weak"; // small uneven buds, until airy and seeded buds have pictures of their own
+			case ETrouble::Seeded: return "none";
 			case ETrouble::Count: break;
 			}
 			return "none";

@@ -16,6 +16,7 @@
 
 #include "Core/PresetRows.h"
 #include "Day/DayModel.h"
+#include "Saving/ProductSaveSections.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -1216,4 +1217,73 @@ SIM_TEST("every summary line the code can pick has words in DT_Barks, and every 
 			EXPECT_TRUE(Picked.count(Situation) == 1, "version one's row for " + Situation + " is never said: no line picks it");
 		}
 	}
+}
+
+// ---- The second seed packet
+
+namespace
+{
+	DaySim::FSecondPacket PacketOf(const std::string& Preset)
+	{
+		const auto Rule = [&Preset](const char* Name)
+		{
+			const std::string Text = SimTest::FCraftData::Text(World().Crafts.GameRules, Preset, Name);
+			return Text == "None" ? std::string() : Text;
+		};
+		return { Rule("SecondStrain"), std::atoi(Rule("SecondSeedCount").c_str()), std::atoi(Rule("SecondSeedsDay").c_str()),
+			std::atoi(Rule("SecondSeedsHour").c_str()), Rule("SecondSeedsGear") };
+	}
+}
+
+SIM_TEST("the second packet: two Rent Party seeds and the timer are at the door at noon on day 3 of the grower's cut and its phone pace, and nowhere else")
+{
+	const DaySim::FSecondPacket Cut = PacketOf("GrowersCut");
+	const DaySim::FSecondPacket Phone = PacketOf("Phone");
+	EXPECT_TRUE(Phone.Strain == Cut.Strain && Phone.SeedCount == Cut.SeedCount && Phone.Day == Cut.Day && Phone.Hour == Cut.Hour && Phone.Gear == Cut.Gear, "the phone's pace brings the same packet");
+	EXPECT_TRUE(Cut.Strain == "RentParty" && Cut.SeedCount == 2 && Cut.Gear == "Timer_Outlet", "the slow seed comes with what it needs");
+	EXPECT_TRUE(!DaySim::SecondPacketIsHere(Cut, At(1, 7)) && !DaySim::SecondPacketIsHere(Cut, At(3, 11, 59)), "not before");
+	EXPECT_TRUE(DaySim::SecondPacketIsHere(Cut, At(3, 12)) && DaySim::SecondPacketIsHere(Cut, At(14, 7)), "from noon on day 3");
+	for (const char* Preset : { "VersionOne", "FullDemo", "FullGame" })
+	{
+		EXPECT_TRUE(!DaySim::SecondPacketIsHere(PacketOf(Preset), At(300, 12)), std::string("never on ") + Preset);
+	}
+	const FWorld& W = World();
+	EXPECT_TRUE(W.Plants.Strain(Cut.Strain).FloweringType == PlantSim::EFloweringType::Photoperiod, "it is the strain that needs the dark");
+}
+
+SIM_TEST("the second packet: it is taken once, whenever the clock is looked at and however many seeds are left")
+{
+	const DaySim::FSecondPacket Packet = PacketOf("GrowersCut");
+	std::map<std::string, std::int32_t> Seeds{ { "ShortNotice", 2 } };
+	std::map<std::string, std::int32_t> Items;
+	int Came = 0;
+	for (FMinute Now = At(1, 7); Now < At(8, 0); Now += 37)
+	{
+		if (DaySim::TakeSecondPacket(Packet, Now, Seeds, Items))
+		{
+			++Came;
+			EXPECT_TRUE(Now >= At(3, 12) && Now < At(3, 13), "at noon on day 3");
+			EXPECT_TRUE(Seeds.at("RentParty") == 2 && Items.at("Timer_Outlet") == 1 && Seeds.at("ShortNotice") == 2, "with its seeds and the timer, and nothing else changed");
+		}
+		if (Now > At(5, 0))
+		{
+			Seeds["RentParty"] = 0; // both planted
+		}
+	}
+	EXPECT_NEAR(Came, 1, 0, "once");
+	EXPECT_NEAR(Seeds.at("RentParty"), 0, 0, "and planted seeds don't come back");
+
+	// Asleep at noon, or an older run that is already past it: it is there at the next look.
+	std::map<std::string, std::int32_t> Late{ { "ShortNotice", 1 } };
+	std::map<std::string, std::int32_t> Owned{ { "Timer_Outlet", 1 } };
+	EXPECT_TRUE(DaySim::TakeSecondPacket(Packet, At(6, 7), Late, Owned) && Late.at("RentParty") == 2 && Owned.at("Timer_Outlet") == 1, "a second timer isn't handed out");
+
+	// It comes through the save: a strain with no seeds left stays on the list.
+	SaveSim::FSuppliesSave Things;
+	Things.Seeds = Seeds;
+	Things.Items = Items;
+	SaveSim::FSuppliesSave Loaded;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadSupplies(SaveSim::WriteSupplies(Things), Loaded, Problem), "saved: " + Problem);
+	EXPECT_TRUE(!DaySim::TakeSecondPacket(Packet, At(8, 0), Loaded.Seeds, Loaded.Items), "so it doesn't come again after a reload");
 }

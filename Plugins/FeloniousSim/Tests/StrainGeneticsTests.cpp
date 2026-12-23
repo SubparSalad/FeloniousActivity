@@ -397,12 +397,16 @@ SIM_TEST("genetics: every strain number except Stability is inherited, each as e
 // ---------------------------------------------------------------------------
 // The switch: version one is unchanged
 
-SIM_TEST("genetics: version one's row is off, and no row can switch genetics on before demo version 4")
+SIM_TEST("genetics: version one's row is off, and no row but the grower's cut can switch genetics on before demo version 4")
 {
 	EXPECT_TRUE(!GeneticsRow("VersionOne").bStrainGenetics, "VersionOne has genetics off");
 	EXPECT_TRUE(!GeneticsRow("VersionOne").bPlayerBreeding, "VersionOne has breeding off");
 	for (const std::string& Name : Genetics().RulesOrder)
 	{
+		if (Name == "GrowersCut")
+		{
+			continue; // a preset of its own, with genes from the start: BrokenNightsTests.cpp
+		}
 		const FGeneticsRules& Rules = Genetics().RulesRow(Name);
 		for (int Version = 1; Version <= 3; ++Version)
 		{

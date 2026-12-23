@@ -360,6 +360,7 @@ namespace SimTest
 			SaveSim::FDaySave Save;
 			Save.Day = { 4, 0.125f, 0.25f, true, true, true, true, true };
 			Save.Phone = { true, 1, 3 * 1440 + 21 * 60 + 40 };
+			Save.Closet = { true, false, true, 8, 20 };
 			return Save;
 		}
 

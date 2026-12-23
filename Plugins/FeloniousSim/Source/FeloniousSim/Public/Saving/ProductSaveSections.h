@@ -54,7 +54,9 @@ namespace SaveSim
 
 	struct FSuppliesSave
 	{
-		std::map<std::string, std::int32_t> Seeds; // DT_Seeds row name: seeds left
+		// DT_Seeds row name: seeds left. Keep a strain with 0 left: being on the list is how
+		// DaySim::TakeSecondPacket knows that its packet has come.
+		std::map<std::string, std::int32_t> Seeds;
 		std::map<std::string, std::int32_t> Items; // DT_Equipment row name: uses left, such as empty baggies
 	};
 
