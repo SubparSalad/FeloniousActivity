@@ -27,6 +27,11 @@ namespace CraftSim
 			return A < B ? A : B;
 		}
 
+		// Taking grams out of a batch rounds. When somebody else takes exactly what is off the pan,
+		// the batch can be left a few millionths of a gram short of the pan. Less than half a
+		// milligram coming off the pan is that rounding, never buds, and no reason to refuse a seal.
+		constexpr float RoundingHairGrams = 0.0005f;
+
 		// A whole level from a table number, safe against NaN and nonsense.
 		int WholeLevel(float Value)
 		{
@@ -330,6 +335,15 @@ namespace CraftSim
 		return Positive(Average * (1.f + Variation * (2.f * NextUnit(Random) - 1.f)));
 	}
 
+	float SettlePan(FPan& Pan, const PlantSim::FBatch& Batch)
+	{
+		// A pan that isn't a real number holds nothing anybody weighed.
+		const float On = std::isfinite(Pan.TrueGrams) ? Positive(Pan.TrueGrams) : 0.f;
+		const float Have = Positive(PlantSim::WeightGrams(Batch));
+		Pan.TrueGrams = Smaller(On, Have);
+		return On - Pan.TrueGrams;
+	}
+
 	float GramsLeftOffPan(const PlantSim::FBatch& Batch, const FPan& Pan)
 	{
 		return Positive(PlantSim::WeightGrams(Batch) - Positive(Pan.TrueGrams));
@@ -377,7 +391,17 @@ namespace CraftSim
 	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
 		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag, float ScaleDriftGrams)
 	{
+		// The batch may have shrunk under the pan since the pan last settled: the other player's
+		// hands in the jar, a burp, hours of drying. The pan settles first, whatever comes next, so
+		// no buds stay on the scale that are nowhere. If that makes the scale show less than it did
+		// a moment ago, nothing is sealed: the player sees the new reading and decides.
+		const float ShownBefore = ScaleReading(Pan.TrueGrams, ScaleStepGrams, ScaleDriftGrams);
+		const float CameOff = SettlePan(Pan, Batch);
 		if (!(Pan.TrueGrams > 0.f))
+		{
+			return false;
+		}
+		if (CameOff > RoundingHairGrams && ScaleReading(Pan.TrueGrams, ScaleStepGrams, ScaleDriftGrams) < ShownBefore)
 		{
 			return false;
 		}
