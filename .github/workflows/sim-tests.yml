@@ -60,42 +60,12 @@ jobs:
     name: Simulation under memory checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Compiling under the checks is most of this job, so a pull request reuses the files that main compiled.
-    # ccache compiles a file again when its text with every header filled in, its flags or the compiler differ.
-    # A run on main compiles everything from scratch. Every test runs every time.
-    env:
-      CCACHE_DIR: /tmp/ccache
-      CCACHE_NODIRECT: 1
-      CCACHE_COMPILERCHECK: "%compiler% --version"
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
-      # If this step fails, the job goes on and compiles everything, only slower.
-      - name: Set up the compiler cache
-        continue-on-error: true
-        run: |
-          command -v ccache || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ccache; }
-          mkdir /tmp/ccache-bin
-          ln -s "$(command -v ccache)" /tmp/ccache-bin/clang++
-          echo /tmp/ccache-bin >> "$GITHUB_PATH"
-      - name: Fetch the files main compiled
-        if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v6
-        with:
-          path: /tmp/ccache
-          key: memory-checks-${{ github.run_id }}
-          restore-keys: memory-checks-
       - name: Build and run the tests under Clang's memory and number checks
         run: bash Tools/stress-saves/run.sh suite
-      - name: Say how much was reused
-        run: ccache --show-stats || true
-      - name: Keep the compiled files for pull requests
-        if: github.event_name == 'push'
-        uses: actions/cache/save@v6
-        with:
-          path: /tmp/ccache
-          key: memory-checks-${{ github.run_id }}-${{ github.run_attempt }}
 
   speed:
     name: Simulation speed
