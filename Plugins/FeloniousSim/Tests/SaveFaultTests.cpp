@@ -17,6 +17,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <limits>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -29,6 +31,7 @@ namespace
 	const std::string Snapshot = "Run.fasave";
 	const std::string Next = "Run.fasave.next";
 	const std::string Backup = "Run.fasave.backup";
+	const std::string OtherCopy = "Run.fasave.other";
 	const std::string OwnerFile = "Run.faowner";
 
 	// A disk where the steps named in Failing go wrong, and every other step works.
@@ -676,4 +679,381 @@ SIM_TEST("with the main save file and the journal both damaged, it says the newe
 	Try("a change in the middle damaged", Starts[60] + 12, Starts.back(), Newer);
 	Try("its last change cut off", 0, Starts.back() - 3, Newer);
 	Try("only one change in it, and that one cut off", 0, Starts[1] - 3, 1);
+}
+
+// ---- Save folders put back by hand ----
+//
+// Nothing the game does itself leaves these behind. A player does, by copying a kept copy of
+// the save back over the folder instead of replacing the folder, or by copying one file of it;
+// so does a program that keeps two PCs' folders the same, one file at a time.
+
+namespace
+{
+	// A run that sells a bag at every step: the cash and the bags left always change together.
+	// OutCopies gets the files as they were after the steps asked for, as a copy of the folder would hold them.
+	void PlaySales(FMemoryStorage& Disk, int Steps, const std::set<int>& CopyAfter, std::map<int, std::map<std::string, FBytes>>& OutCopies, int TidyEvery = 10)
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		for (int Step = 1; Step <= Steps; ++Step)
+		{
+			Store.Apply({ { { 200, "Cash" }, false, Text("$" + std::to_string(Step * 10)) }, { { 200, "Bags" }, false, Text(std::to_string(100 - Step)) } });
+			if (CopyAfter.count(Step) == 1)
+			{
+				OutCopies[Step] = Disk.Files;
+			}
+			if (Step % TidyEvery == 0)
+			{
+				Store.Compact(); // the player slept
+			}
+		}
+	}
+
+	// Whether the save is the run exactly as it was after this step.
+	bool IsStep(const FSections& Sections, int Step)
+	{
+		return Sections.size() == 2 && Holds(Sections, "Cash", "$" + std::to_string(Step * 10)) && Holds(Sections, "Bags", std::to_string(100 - Step));
+	}
+
+	// Which step the save is at, or 0 if the cash and the bags are from different moments.
+	int StepOf(const FSections& Sections)
+	{
+		for (int Step = 1; Step <= 100; ++Step)
+		{
+			if (IsStep(Sections, Step))
+			{
+				return Step;
+			}
+		}
+		return 0;
+	}
+}
+
+SIM_TEST("a kept copy of the save copied back over the folder is the run that loads, not the spare file the newer run left beside it")
+{
+	FMemoryStorage Disk;
+	std::map<int, std::map<std::string, FBytes>> Copies;
+	PlaySales(Disk, 40, { 5, 25 }, Copies);
+	EXPECT_TRUE(Disk.Files.count(Backup) == 1 && Copies[5].count(Backup) == 0, "the run has a spare file by now, and the copy from its first hour has none");
+
+	// The copy from the first session goes back over the folder. Its files replace the ones of
+	// the same name, and the newer run's spare file stays where it was.
+	FMemoryStorage Early = Disk;
+	for (const auto& [Name, Bytes] : Copies[5])
+	{
+		Early.Files[Name] = Bytes;
+	}
+	FLoadReport Report;
+	FSections Sections = SimTest::Reopen(Early, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.bCanWrite && Report.SnapshotFile == Snapshot, "the main file that was put back is the one that loads: " + Report.SnapshotFile);
+	EXPECT_TRUE(IsStep(Sections, 5), "and the run is where the copy was made, at step 5, not at step " + std::to_string(StepOf(Sections)));
+	EXPECT_TRUE(Report.ChangesLost == 0 && Report.Problem.empty(), "nothing is called lost or damaged");
+	EXPECT_TRUE(Report.Notes.size() == 1 && Report.Notes[0].find("was passed over") != std::string::npos && Report.Notes[0].find("kept as " + OtherCopy) != std::string::npos,
+		"and the log says the spare file was passed over, and where it is now");
+
+	// Passing it over was a guess about which run the player meant, so nothing is thrown away on
+	// it: the tidy-up that follows doesn't write over the spare file, which is kept under a name
+	// the game never reads.
+	const FBytes NewerSpare = Disk.Files[Backup];
+	const auto StillKept = [&NewerSpare](const FMemoryStorage& On)
+	{
+		const auto File = On.Files.find(OtherCopy);
+		return File != On.Files.end() && File->second == NewerSpare;
+	};
+	FSections Kept;
+	EXPECT_TRUE(StillKept(Early) && ReadSnapshot(Early, OtherCopy, Kept) && IsStep(Kept, 30), "the spare file the newer run left is kept, byte for byte, as " + OtherCopy);
+	Sections = SimTest::Reopen(Early, &Report);
+	EXPECT_TRUE(IsStep(Sections, 5) && Report.Notes.empty(), "and it is still there at the next start, with nothing more to say");
+	EXPECT_TRUE(StillKept(Early), "the kept file is left alone by later starts");
+	{
+		// Played on and slept: the kept file is still not part of the save.
+		FSaveStore Store(Early, "Run");
+		Store.Load();
+		Store.Put(200, "Cash", Text("$60"));
+		Store.Put(200, "Bags", Text("94"));
+		EXPECT_TRUE(Store.Compact() && Store.Compact() && StillKept(Early), "nor by playing on and sleeping twice");
+	}
+	EXPECT_TRUE(IsStep(SimTest::Reopen(Early), 6), "and the run that was put back goes on from where it was");
+
+	// If the newer run was the one wanted after all, the kept file is it: put in the main file's
+	// place by hand, with the rest of the folder taken away, it loads.
+	FMemoryStorage Wanted;
+	Wanted.Files[Snapshot] = Early.Files[OtherCopy];
+	EXPECT_TRUE(IsStep(SimTest::Reopen(Wanted, &Report), 30) && Report.Problem.empty(), "the kept file loads as the newer run at its last tidy-up but one");
+
+	// Delete Save takes it along, like every other file of the old run.
+	{
+		FSaveStore Store(Early, "Run");
+		Store.Load();
+		EXPECT_TRUE(Store.DeleteSave() && Early.Files.count(OtherCopy) == 0, "a new run doesn't keep the old run's set-aside file");
+	}
+
+	// A later copy has a spare file of its own, so every file is replaced.
+	FMemoryStorage Later = Disk;
+	for (const auto& [Name, Bytes] : Copies[25])
+	{
+		Later.Files[Name] = Bytes;
+	}
+	Sections = SimTest::Reopen(Later, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 25), "a copy from step 25 loads as step 25");
+}
+
+SIM_TEST("one file of a kept copy put back alone loads as a moment the run really had, never as cash from one and bags from another")
+{
+	FMemoryStorage Disk;
+	std::map<int, std::map<std::string, FBytes>> Copies;
+	PlaySales(Disk, 43, { 25, 43 }, Copies);
+
+	// Only the main file of the older copy, beside the newer run's journal and spare.
+	FMemoryStorage OnlyMain = Disk;
+	OnlyMain.Files[Snapshot] = Copies[25].at(Snapshot);
+	FLoadReport Report;
+	FSections Sections = SimTest::Reopen(OnlyMain, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 20), "the main file loads as it is, the run at its last sleep before the copy (step 20), not step " + std::to_string(StepOf(Sections)));
+	EXPECT_TRUE(Report.ChangesLost == 23 && Report.JournalRecordsApplied == 0, "the newer run's journal goes on from step 40, so none of it is put on top of step 20");
+	EXPECT_TRUE(Report.Notes.size() == 2 && Report.Notes[0].find("Run.fasave.backup is from a later moment") != std::string::npos
+		&& Report.Notes[1].find("loaded from Run.fasave alone") != std::string::npos && Report.Notes[1].find("is damaged") == std::string::npos,
+		"and the log says what happened to the spare and to the journal, without calling a good file damaged");
+	EXPECT_TRUE(OnlyMain.Files.count("Run.fajournal.damaged") == 1, "and they are kept beside the save for a bug report");
+
+	// Only the journal of the older copy, beside the newer run's main file.
+	FMemoryStorage OnlyJournal = Disk;
+	OnlyJournal.Files["Run.fajournal"] = Copies[25].at("Run.fajournal");
+	Sections = SimTest::Reopen(OnlyJournal, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 40), "an older journal changes nothing: every change in it is already in the main file");
+
+	// The main file deleted by hand: the spare is the newest whole copy there is.
+	FMemoryStorage NoMain = Disk;
+	NoMain.Files.erase(Snapshot);
+	Sections = SimTest::Reopen(NoMain, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.SnapshotFile == Backup && IsStep(Sections, 30), "without a main file the spare loads, as step 30");
+	EXPECT_TRUE(StepOf(Sections) != 0, "and the journal's later changes are not put on top of it");
+
+	// The spare put where the main file was, to go back one sleep.
+	FMemoryStorage SpareAsMain = Disk;
+	SpareAsMain.Files[Snapshot] = SpareAsMain.Files.at(Backup);
+	Sections = SimTest::Reopen(SpareAsMain, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 30), "the spare copied over the main file goes back one sleep, to step 30");
+
+	// The two files swapped by name, and an empty file where each should be.
+	FMemoryStorage Swapped = Disk;
+	std::swap(Swapped.Files.at(Snapshot), Swapped.Files.at("Run.fajournal"));
+	Sections = SimTest::Reopen(Swapped, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 30) && Report.SnapshotFile == Backup, "a journal named as the main file isn't a save: the spare loads");
+	for (const std::string& Emptied : { Snapshot, std::string("Run.fajournal"), Backup })
+	{
+		FMemoryStorage Empty = Disk;
+		Empty.Files[Emptied].clear();
+		Sections = SimTest::Reopen(Empty, &Report);
+		EXPECT_TRUE(Report.bLoaded && StepOf(Sections) != 0, "with " + Emptied + " emptied the save still loads as one moment of the run");
+		EXPECT_TRUE(StepOf(Sections) == (Emptied == Snapshot ? 30 : Emptied == Backup ? 43 : 40), Emptied + " emptied loads step " + std::to_string(StepOf(Sections)));
+	}
+}
+
+// ---- A save somebody made by hand ----
+
+SIM_TEST("a save file forged to hold the last change number there can be never loses a change in silence: above the limit it is refused, at the limit every change is saved or refused out loud")
+{
+	// Every change has a number one higher than the last. The game never gets near the highest:
+	// a change a second for a billion years doesn't. A file that claims it was made by hand, and
+	// counting on from it starts again at zero, below everything already saved.
+	const std::uint64_t Highest = ~std::uint64_t(0);
+	const auto Says = [](const FSaveStore& Store) { return std::string(ProblemRow(Store.Problem())); };
+	FSections Forged;
+	Forged[{ 200, "Cash" }] = Text("$999999");
+	for (const std::uint64_t Claimed : { Highest, Highest - 1, HighestSequence + 1 })
+	{
+		const std::string With = "claiming change " + std::to_string(Claimed) + ": ";
+		FMemoryStorage Disk;
+		Disk.Files[Snapshot] = EncodeSnapshot(Forged, Claimed);
+		const FBytes Before = Disk.Files[Snapshot];
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load();
+		EXPECT_TRUE(!Report.bLoaded && !Store.CanWrite() && Says(Store) == "Save_Damaged", With + "the file is called damaged: " + Says(Store));
+		EXPECT_TRUE(Disk.Files[Snapshot] == Before, With + "and is left as it was");
+	}
+
+	// A file forged to stand at the limit itself, or a few changes short of it, loads. The store
+	// never counts past the limit: a change numbered above it would be refused at the next start,
+	// which is the same silent loss one step later. So every sale is either saved for good or
+	// refused out loud, over as many starts as it takes to run out of numbers.
+	for (const std::uint64_t Short : { 0u, 1u, 3u, 7u })
+	{
+		const std::string With = std::to_string(Short) + " short of the limit: ";
+		FMemoryStorage Disk;
+		Disk.Files[Snapshot] = EncodeSnapshot(Forged, HighestSequence - Short);
+		std::uint64_t Accepted = 0;
+		std::uint64_t Refused = 0;
+		for (int Start = 1; Start <= 3; ++Start)
+		{
+			FSaveStore Store(Disk, "Run");
+			const FLoadReport Report = Store.Load();
+			EXPECT_TRUE(Report.bLoaded && Report.ChangesLost == 0 && Store.LastSequence() == HighestSequence - Short + Accepted,
+				With + "start " + std::to_string(Start) + " loads with every change that was accepted, and none called lost");
+			EXPECT_TRUE(Holds(Store.All(), "Cash", Accepted == 0 ? "$999999" : "$" + std::to_string(Accepted)), With + "the cash is the last sale that was accepted");
+			for (int Sale = 1; Sale <= 5; ++Sale)
+			{
+				const bool bRoom = Store.LastSequence() < HighestSequence;
+				const bool bSaved = Store.Put(200, "Cash", Text("$" + std::to_string(Accepted + 1)));
+				EXPECT_TRUE(bSaved == bRoom, With + (bRoom ? "a sale with a number left for it is saved" : "a sale past the last number is refused"));
+				Accepted += bSaved ? 1 : 0;
+				Refused += bSaved ? 0 : 1;
+				EXPECT_TRUE(bSaved || (!Store.CanWrite() && Says(Store) == "Save_Damaged"), With + "and the refusal is said, as a damaged save: " + Says(Store));
+			}
+			EXPECT_TRUE(Store.LastSequence() <= HighestSequence, With + "the count never passes the limit");
+		}
+		EXPECT_TRUE(Accepted == Short && Refused == 15 - Short, With + std::to_string(Accepted) + " sales were saved and " + std::to_string(Refused) + " refused");
+		FLoadReport Last;
+		EXPECT_TRUE(Holds(SimTest::Reopen(Disk, &Last), "Cash", Short == 0 ? "$999999" : "$" + std::to_string(Short)) && Last.bLoaded && Last.Problem.empty(),
+			With + "and the save still loads, as it was after the last sale it took");
+	}
+
+	// The limit and a last change torn off after it: the torn change gets no number past the limit either.
+	{
+		FMemoryStorage Disk;
+		Disk.Files[Snapshot] = EncodeSnapshot(Forged, HighestSequence);
+		{
+			FSaveStore Store(Disk, "Run");
+			Store.Load();
+		}
+		const std::string Journal = JournalName(Disk);
+		Disk.Files[Journal].push_back(0x55); // the start of a change that never finished
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load();
+		EXPECT_TRUE(Report.bLoaded && Store.LastSequence() == HighestSequence && Report.ChangesLost == 1, "a torn change after the last number leaves the save at the last number");
+		EXPECT_TRUE(Holds(SimTest::Reopen(Disk), "Cash", "$999999"), "and it loads again at the next start");
+	}
+
+	// The same number forged into the journal, after a real change: the real change is kept, the
+	// forged one is so many torn bytes, and what the player does next is still there afterwards.
+	for (const std::uint64_t Claimed : { Highest, HighestSequence + 1 })
+	{
+		const std::string With = "a journal claiming change " + std::to_string(Claimed) + ": ";
+		FMemoryStorage Disk;
+		{
+			FSaveStore Store(Disk, "Run");
+			Store.Load();
+			Store.Put(200, "Cash", Text("$10"));
+			Store.Put(200, "Bags", Text("99"));
+		}
+		const FBytes Record = EncodeJournalRecord(Claimed, { { { 200, "Cash" }, false, Text("$999999") } });
+		const std::string Journal = JournalName(Disk);
+		Disk.Files[Journal].insert(Disk.Files[Journal].end(), Record.begin(), Record.end());
+
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load();
+		// Bytes that are no change are read as a last change cut off by a power cut, so one number is passed over for it.
+		EXPECT_TRUE(Report.bLoaded && Store.CanWrite() && Store.LastSequence() == 3 && Report.ChangesLost == 1,
+			With + "the save loads just past its last real change, at " + std::to_string(Store.LastSequence()) + " with " + std::to_string(Report.ChangesLost) + " lost");
+		EXPECT_TRUE(Holds(Store.All(), "Cash", "$10") && Holds(Store.All(), "Bags", "99"), With + "with the real cash and bags");
+		EXPECT_TRUE(Store.Put(200, "Bags", Text("98")) && Store.LastSequence() == 4, With + "the next sale is change 4");
+		EXPECT_TRUE(Holds(SimTest::Reopen(Disk), "Bags", "98"), With + "and it is still there at the next start");
+	}
+
+	// A forged change the store can read, at the limit or just short of it, counts as a later
+	// moment of the run: the real cash and bags load, the count stands where the forged change
+	// put it, and from there every sale is saved for good or refused out loud, as above.
+	for (const std::uint64_t Short : { 0u, 2u })
+	{
+		const std::string With = "a journal claiming a change " + std::to_string(Short) + " short of the limit: ";
+		FMemoryStorage Disk;
+		{
+			FSaveStore Store(Disk, "Run");
+			Store.Load();
+			Store.Put(200, "Cash", Text("$10"));
+			Store.Put(200, "Bags", Text("99"));
+		}
+		const FBytes Record = EncodeJournalRecord(HighestSequence - Short, { { { 200, "Cash" }, false, Text("$999999") } });
+		const std::string Journal = JournalName(Disk);
+		Disk.Files[Journal].insert(Disk.Files[Journal].end(), Record.begin(), Record.end());
+
+		int Bags = 99;
+		std::uint64_t Accepted = 0;
+		for (int Start = 1; Start <= 3; ++Start)
+		{
+			FSaveStore Store(Disk, "Run");
+			const FLoadReport Report = Store.Load();
+			EXPECT_TRUE(Report.bLoaded && Store.LastSequence() == HighestSequence - Short + Accepted, With + "start " + std::to_string(Start) + " stands where the forged change and the sales since put it");
+			EXPECT_TRUE(Report.ChangesLost == (Start == 1 ? std::numeric_limits<int>::max() : 0), With + "the changes called lost are a number, not an overflow: " + std::to_string(Report.ChangesLost));
+			EXPECT_TRUE(Holds(Store.All(), "Cash", "$10") && Holds(Store.All(), "Bags", std::to_string(Bags)), With + "the real cash is there, and every bag sale that was accepted");
+			for (int Sale = 1; Sale <= 3; ++Sale)
+			{
+				const bool bRoom = Store.LastSequence() < HighestSequence;
+				const bool bSaved = Store.Put(200, "Bags", Text(std::to_string(Bags - 1)));
+				EXPECT_TRUE(bSaved == bRoom && (bSaved || Says(Store) == "Save_Damaged"), With + "a sale is saved while a number is left, and refused out loud after");
+				Bags -= bSaved ? 1 : 0;
+				Accepted += bSaved ? 1 : 0;
+			}
+		}
+		EXPECT_TRUE(Accepted == Short && Holds(SimTest::Reopen(Disk), "Bags", std::to_string(Bags)), With + "nothing that was called saved is missing after three starts");
+	}
+}
+
+// ---- A save with no run in it ----
+
+SIM_TEST("a save that was only opened, or deleted for a new run that never began, holds no run to continue; once something of a run is saved it does")
+{
+	// What the game does at every start: read the save, ask whether it holds a run (the title
+	// screen's Continue goes by the answer), and only then note which build opened it.
+	struct FStart
+	{
+		bool bFilesFound = false; // what Continue went by before: the files are there and load
+		bool bRunFound = false;   // what it goes by now
+	};
+	const auto Start = [](FMemoryStorage& Disk, const auto& Play) {
+		FSaveStore Store(Disk, "Run");
+		const FLoadReport Report = Store.Load(&CheckVersions);
+		FStart Found;
+		Found.bFilesFound = Report.bLoaded && Report.bFoundSave;
+		Found.bRunFound = Found.bFilesFound && HoldsRun(Store.All());
+		FRunInfoSave Info;
+		Info.GameRulesRow = "VersionOne";
+		Info.SavedByBuild = "a test";
+		EXPECT_TRUE(Store.Put(Section::RunInfo, "", WriteRunInfo(Info)), "The start notes which build opened the save");
+		Play(Store);
+		return Found;
+	};
+	const auto Nothing = [](FSaveStore&) {};
+
+	FMemoryStorage Disk;
+	FStart Found = Start(Disk, Nothing);
+	EXPECT_TRUE(!Found.bFilesFound && !Found.bRunFound, "The very first start finds no save and no run");
+
+	// The game was opened and closed at the title. The save files are there now, with only the
+	// note about the build in them, and there is nothing to continue. Twice, because each start
+	// writes that note again.
+	for (int Again = 0; Again < 2; ++Again)
+	{
+		Found = Start(Disk, Nothing);
+		EXPECT_TRUE(Found.bFilesFound, "A save that was only opened is found as files");
+		EXPECT_TRUE(!Found.bRunFound, "A save that was only opened holds no run to continue");
+	}
+
+	// A run begins in this start: the clock is the first thing a new run saves.
+	Found = Start(Disk, [](FSaveStore& Store) {
+		EXPECT_TRUE(Store.Put(Section::Clock, "", WriteClock(FClockSave{})), "The new run's clock is saved");
+		EXPECT_TRUE(HoldsRun(Store.All()), "From then on there is a run to continue, in the same session too");
+	});
+	EXPECT_TRUE(!Found.bRunFound, "The start a run begins in found none itself");
+	Found = Start(Disk, Nothing);
+	EXPECT_TRUE(Found.bRunFound, "The start after it finds a run to continue");
+
+	// Delete Save, and the game is closed before a new run begins.
+	Found = Start(Disk, [](FSaveStore& Store) {
+		EXPECT_TRUE(Store.DeleteSave(), "The save can be deleted");
+		EXPECT_TRUE(!HoldsRun(Store.All()), "Right after the delete there is nothing to continue");
+	});
+	EXPECT_TRUE(Found.bRunFound, "The run was there at the start it was deleted in");
+	for (int Again = 0; Again < 2; ++Again)
+	{
+		Found = Start(Disk, Nothing);
+		EXPECT_TRUE(!Found.bRunFound, "A deleted save holds no run to continue");
+	}
+
+	// And a run begun after a delete is found like any other.
+	Found = Start(Disk, [](FSaveStore& Store) {
+		EXPECT_TRUE(Store.Put(Section::Clock, "", WriteClock(FClockSave{})), "The next run's clock is saved");
+	});
+	Found = Start(Disk, Nothing);
+	EXPECT_TRUE(Found.bRunFound, "A run begun after a delete is found at the next start");
 }

@@ -298,7 +298,16 @@ namespace EconomySim
 					{
 						continue;
 					}
-					Ready = From + static_cast<FMinute>(std::ceil((1.0 - State.Urge) / Rate - WholeMinuteSlack));
+					// A regular who orders almost never (a rate close to nothing in the table) can be
+					// more minutes away than a whole number holds, and turning that into one is
+					// undefined in C++: it came out as "long ago", so they texted every day. Any
+					// wait that ends after today's texts is simply not today.
+					const double Wait = std::ceil((1.0 - State.Urge) / Rate - WholeMinuteSlack);
+					if (!(Wait < static_cast<double>(WindowEnd - From)))
+					{
+						continue;
+					}
+					Ready = From + static_cast<FMinute>(Wait);
 				}
 				Ready = std::max(Ready, WindowStart);
 				if (Ready >= WindowEnd)
@@ -664,13 +673,16 @@ namespace EconomySim
 			{
 				Problems.push_back(Where + "the amount can't be negative");
 			}
-			if (Bill.IntervalDays < 1)
+			// The top is the one Tools/check-data.py holds the table to. Past it, the day a bill is
+			// next due leaves what a save can hold, and the run couldn't be loaded again.
+			constexpr int MostDays = 365;
+			if (Bill.IntervalDays < 1 || Bill.IntervalDays > MostDays)
 			{
-				Problems.push_back(Where + "IntervalDays must be 1 or more");
+				Problems.push_back(Where + "IntervalDays must be 1 to 365");
 			}
-			if (Bill.FirstDueDay < 1)
+			if (Bill.FirstDueDay < 1 || Bill.FirstDueDay > MostDays)
 			{
-				Problems.push_back(Where + "FirstDueDay must be 1 or later");
+				Problems.push_back(Where + "FirstDueDay must be 1 to 365");
 			}
 		}
 		for (float Multiplier : Setup.GradeMultiplier)

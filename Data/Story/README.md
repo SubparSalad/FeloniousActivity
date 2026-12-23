@@ -24,7 +24,7 @@ GitHub runs `python3 Tools/story.py check` on every push, so a broken link or a 
 
 Customers also have a row in `Data/Economy/DT_Customers.csv` (prices, budgets, how often they order). The row names are the same in both tables, and the check fails if a customer's DisplayName, Age or Version differs between them, so the two tables can't drift apart.
 
-When saving from a spreadsheet, keep the file as CSV in UTF-8, with commas between cells.
+When saving from a spreadsheet, keep the file as CSV in UTF-8, with commas between cells. When opening it there, have it cut at commas only, because these tables have semicolons inside their texts: [the clicks](../../docs/guides/changing-numbers.md#with-a-spreadsheet).
 
 ## How scenes play
 
@@ -347,15 +347,16 @@ The demo is in English, but the tables are ready for other languages. [Keeping t
 
 ## Importing into Unreal
 
-Each data table needs a row structure whose fields match the column names (the first column, **Name**, becomes the row name). Claude writes these structures when the phone and the door are built (version one, features 11 and 12). The field types:
+Each data table needs a row structure whose fields match the column names (the first column, **Name**, becomes the row name). The simulation plugin brings them, in [`StoryRows.h`](../../Plugins/FeloniousSim/Source/FeloniousSim/Public/Story/StoryRows.h): **Story Character Row** for `DT_Characters`, **Bark Row** for `DT_Barks` and **Story Scene Row** for `DT_StoryScenes`. The field types:
 
 | Columns | Type |
 | --- | --- |
 | Line, Choice1, Choice2, Choice3, DisplayName, ContactName | Text |
-| Scene, Speaker, Situation, Channel, Next, Choice1Next, Choice2Next, Choice3Next | Name |
-| Event, StartsOn, OnlyIf | Name, holding a Gameplay Tag's name |
-| Day, Version, Age | Integer |
+| Scene, Speaker, Situation | Name |
+| Channel | The Story Channel list (`EStoryChannel`) |
+| Version | Integer |
 | Role, Voice, Note | String |
+| Next, Choice1Next, Choice2Next, Choice3Next, Event, StartsOn, OnlyIf, Day, Age | String, because these cells can be empty and an empty cell only imports cleanly into text. `StoryRowName` in the same file turns one into a Name |
 
 Then, for each CSV:
 

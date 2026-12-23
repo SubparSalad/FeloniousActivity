@@ -795,6 +795,192 @@ scenarios['A browser that will forget the run says so'] = async () => {
   same(kept, [false, true, true, true], 'does the run outlast the browser?');
 };
 
+scenarios["A list of sittings that can't be read is an empty one, and the page still opens"] = async () => {
+  const one = '{"id":"abc","tester":"P1","started":"2026-12-23T10:00:00.000Z","day":1,"realMinutes":1}';
+  for (const [text, readable] of [['not a list', 0], ['{"id":"x"}', 0], ['"words"', 0], ['[null,7,{"id":7},{"tester":"P1"}]', 0], ['', 0], [`[null,${one}]`, 1]]) {
+    await inBrowser(async (leave, kept) => {
+      kept.set('felonious-prototype.logs', text);
+      kept.set('felonious-prototype.log.abc', 'a log');
+      const page = await loadCore({ engine: process.argv[3] });
+      same(page.logs().map((entry) => entry.id), readable ? ['abc'] : [], `the sittings read from ${JSON.stringify(text)}`);
+      check(page.newGame({ seed: 7, tester: 'P1' }).ok, 'a run starts');
+      for (const command of ['closet', 'soil', 'seed', 'sleep', 'wake']) page.send(command);
+      leave();
+      same([page.hasSave(), page.logs().length], [true, readable + 1], 'the run and its sitting are kept');
+    });
+  }
+};
+
+// A device with only so much room. A browser refuses a write that doesn't fit, and so does this.
+function smallDevice() {
+  const kept = new Map();
+  const refusal = (name, why) => Object.assign(new Error(why), { name });
+  const device = {
+    kept,
+    room: Infinity,
+    broken: false, // true: it takes nothing any more, whatever the room
+    used: () => [...kept].reduce((sum, [key, value]) => sum + key.length + value.length, 0),
+    localStorage: {
+      get length() { return kept.size; },
+      key: (index) => [...kept.keys()][index] ?? null,
+      getItem: (key) => kept.get(key) ?? null,
+      setItem(key, value) {
+        if (device.broken) throw refusal('SecurityError', 'The operation is insecure.');
+        const before = kept.get(key);
+        kept.set(key, value);
+        if (device.used() <= device.room) return;
+        if (before === undefined) kept.delete(key);
+        else kept.set(key, before);
+        throw refusal('QuotaExceededError', 'The quota has been exceeded.');
+      },
+      removeItem: (key) => kept.delete(key),
+    },
+  };
+  return device;
+}
+
+// Visits to the page on one device. Each opens the page, plays, closes it and leaves a sitting.
+function visitsOn(device) {
+  const sittings = [];
+  const visit = (play) => inBrowser(async (leave) => {
+    const page = await loadCore({ engine: process.argv[3] });
+    await play(page);
+    leave();
+    sittings.push(page.logs().at(-1).id);
+  }, { localStorage: device.localStorage });
+  return { visit, sittings, logs: () => sittings.map((id) => device.kept.has(`felonious-prototype.log.${id}`)) };
+}
+const aDay = (page) => { for (const command of ['sleep', 'wake']) page.send(command); };
+const firstDay = (page) => {
+  page.newGame({ seed: 7, tester: 'P1' });
+  for (const command of ['closet', 'soil', 'seed']) page.send(command);
+  aDay(page);
+};
+const anotherDay = (page) => { page.resume(); aDay(page); };
+
+scenarios['When storage fills up, the logs of older sittings make room for the run, oldest first'] = async () => {
+  const device = smallDevice();
+  const { visit, sittings, logs } = visitsOn(device);
+  await visit(firstDay);
+  await visit(anotherDay);
+  same(logs(), [true, true], 'both logs, while there is room');
+
+  // Room for less than one more log: the third sitting's only fits once the first one's is gone.
+  device.room = device.used() + Math.floor(device.kept.get(`felonious-prototype.log.${sittings[0]}`).length * 3 / 4);
+  let clock = null;
+  await visit((page) => {
+    anotherDay(page);
+    clock = page.view().clock;
+    check(page.storageLasts, 'the run is kept on the device');
+  });
+  same(logs(), [false, true, true], 'the oldest log went, and only that one');
+  same(JSON.parse(device.kept.get('felonious-prototype.logs')).map((entry) => entry.id), sittings.slice(1), 'the sittings the device lists');
+
+  // And where it is the run itself that no longer fits: a sitting starts with room, then the device fills up.
+  device.room = Infinity;
+  await visit((page) => {
+    same(page.resume().view.clock, clock, 'the clock the run goes on from');
+    device.room = device.used() + 200; // less than a night adds to the run
+    page.send('sleep');
+    check(page.storageLasts, 'the run is kept the moment it is written, ahead of an older log');
+    page.send('wake');
+    clock = page.view().clock;
+  });
+  same(logs(), [false, false, true, true], 'the next oldest log went for the run');
+
+  device.room = Infinity;
+  await visit((page) => { same(page.resume().view.clock, clock, 'the clock the run goes on from after that'); });
+};
+
+scenarios["A run the device has no room for stays in the page's memory, and the page says so"] = async () => {
+  const device = smallDevice();
+  let day = 0;
+  await inBrowser(async (leave) => {
+    const page = await loadCore({ engine: process.argv[3] });
+    page.newGame({ seed: 7, tester: 'P1' });
+    for (const command of ['closet', 'soil', 'seed']) page.send(command);
+    leave();
+    check(page.storageLasts, 'with room, the run is kept');
+    const stored = device.kept.get('felonious-prototype.save');
+
+    device.room = device.used(); // something else filled the rest, and no older log is there to give up
+    aDay(page);
+    leave();
+    check(!page.storageLasts, 'the page knows the run is only in its memory');
+    same(device.kept.get('felonious-prototype.save'), stored, 'the device still holds the run as it was');
+    day = page.view().clock.day;
+
+    device.room = Infinity;
+    aDay(page);
+    leave();
+    check(page.storageLasts, 'with room again, the run is kept again');
+    same(page.view().clock.day, day + 1, 'the day it played on to');
+  }, { localStorage: device.localStorage });
+  await inBrowser(async () => {
+    const page = await loadCore({ engine: process.argv[3] });
+    same(page.resume().view.clock.day, day + 1, 'the day the run goes on from');
+  }, { localStorage: device.localStorage });
+};
+
+scenarios["A sitting whose log never reached the device isn't offered for a report"] = async () => {
+  const device = smallDevice();
+  device.room = 300; // enough for the list of sittings, not for a run or its log
+  await inBrowser(async (leave) => {
+    const page = await loadCore({ engine: process.argv[3] });
+    check(page.storageLasts, 'before there is a run, nothing is missing');
+    page.newGame({ seed: 7, tester: 'P1' });
+    leave();
+    check(!page.storageLasts, 'the page knows the run is only in its memory');
+    same(page.logs().length, 1, 'the sittings to report on while the page is open');
+  }, { localStorage: device.localStorage });
+  check(device.kept.has('felonious-prototype.logs'), 'the list of sittings did fit');
+  await inBrowser(async () => {
+    const page = await loadCore({ engine: process.argv[3] });
+    same([page.hasSave(), page.logs().length], [false, 0], 'a run to continue, and sittings to report on');
+  }, { localStorage: device.localStorage });
+};
+
+scenarios["A log that is only in the page's memory isn't given up, because that makes no room"] = async () => {
+  const device = smallDevice();
+  device.room = 300; // enough for the list of sittings, not for a run or its log
+  await inBrowser(async (leave) => {
+    const page = await loadCore({ engine: process.argv[3] });
+    page.newGame({ seed: 7, tester: 'P1' });
+    page.newGame({ seed: 8, tester: 'P1' });
+    leave();
+    same(page.logs().length, 2, 'the sittings to report on while the page is open');
+  }, { localStorage: device.localStorage });
+};
+
+scenarios['Storage that fails for another reason than room costs no older logs'] = async () => {
+  const device = smallDevice();
+  const { visit, logs } = visitsOn(device);
+  await visit(firstDay);
+  await visit(anotherDay);
+  await visit((page) => {
+    page.resume();
+    device.broken = true; // as when the browser's settings change under the page
+    aDay(page);
+    check(!page.storageLasts, 'the page knows the run is only in its memory');
+  });
+  same(logs(), [true, true, true], 'every log is still on the device');
+};
+
+scenarios['A device that is full when the page opens still shows the run it holds'] = async () => {
+  const device = smallDevice();
+  const { visit, logs } = visitsOn(device);
+  await visit(firstDay);
+  let clock = null;
+  await visit((page) => { anotherDay(page); clock = page.view().clock; });
+  device.room = device.used(); // to the last character: not even the page's first small write fits
+  await visit((page) => {
+    check(page.hasSave(), 'the run on the device is there to continue');
+    same(page.resume().view.clock, clock, 'the clock it goes on from');
+    check(page.storageLasts, 'the run is kept, where older logs made room');
+  });
+  same(logs().at(-1), true, "the new sitting's log is on the device");
+};
+
 // ---- The page's sound
 
 scenarios['Sound starts when a finger lifts, and again after you left the page'] = async () => {

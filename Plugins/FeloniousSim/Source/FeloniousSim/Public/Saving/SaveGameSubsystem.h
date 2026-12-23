@@ -56,11 +56,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool SaveNow();
 
-	/** Deletes the save, for a new run. Reload the level afterwards so everything starts fresh. False, and nothing deleted, on a client. */
+	/**
+	 * Deletes the save, for a new run, and ends the run being played: whatever was already
+	 * playing saves nothing more (see Get Run Number), so what the open level still does (a
+	 * fade, the rest of the frame, a customer walking off) can't bring the deleted run back.
+	 * Open the level again afterwards: what begins play there is the new run, and saves.
+	 * False, and nothing deleted, on a client.
+	 */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool DeleteSave();
 
-	/** Whether a save from an earlier session was found when the game started. Always false on a client. */
+	/**
+	 * Whether the save holds a run right now: what the title screen's Continue goes by. A save
+	 * that was only ever opened, or was deleted for a new run that hasn't saved anything yet,
+	 * holds none. One begun in this session counts as soon as its first part is saved, so a
+	 * trip back to the title offers it. Always false on a client.
+	 */
 	UFUNCTION(BlueprintPure, Category = "Save")
 	bool HasLoadedSave();
 
@@ -81,17 +92,33 @@ public:
 	/** A saved section, or null if the save has none (a fresh run, or a new object). */
 	const SaveSim::FSection* FindSection(uint16 Type, const FString& Key);
 
-	/** Saves a section. Cheap when nothing changed. */
-	bool WriteSection(uint16 Type, const FString& Key, SaveSim::FSection Section);
+	/**
+	 * Which run the save holds now: a number that goes up every time Delete Save is called.
+	 * Whatever saves takes it once, at Begin Play, just before it reads the save, and hands it
+	 * to Write Section and Remove Section. A write that carries an older number is refused,
+	 * because its writer belongs to a run that was deleted. That is what keeps a level that
+	 * plays on after Delete Save (a fade, the rest of the frame, a game state carried through
+	 * seamless travel) from putting the old run back into the new run's save. Something that
+	 * lives on into the next level takes the number again when it reads the save there.
+	 */
+	int32 GetRunNumber() const { return RunNumber; }
 
-	/** Deletes a section, such as a bag that was sold. */
-	bool RemoveSection(uint16 Type, const FString& Key);
+	/** How many writes from before the last Delete Save were refused since. For "fa.Look" and tests. */
+	int32 GetOldRunWritesRefused() const { return OldRunWritesRefused; }
+
+	/** Saves a section, for whoever read the save in run FromRun (see Get Run Number). Cheap when nothing changed. */
+	bool WriteSection(uint16 Type, const FString& Key, SaveSim::FSection Section, int32 FromRun);
+
+	/** Deletes a section, such as a bag that was sold. FromRun as for Write Section. */
+	bool RemoveSection(uint16 Type, const FString& Key, int32 FromRun);
 
 private:
 	friend class FSaveActionScope;
 
 	/** Whether this copy of the game has the save: the server's, and not in a level made for a test. */
 	bool MayUseSave() const;
+	/** Whether a write may go into the save: its writer read the run the save holds now. */
+	bool IsThisRun(int32 FromRun);
 	void EnsureLoaded();
 	void ShowProblem(const FString& Message) const;
 	void ReportIfOpenedElsewhere();
@@ -104,6 +131,11 @@ private:
 	FString OpenFolder;
 	bool bLoadAttempted = false;
 	bool bReportedOpenedElsewhere = false;
+
+	// Goes up with every Delete Save (see Get Run Number), and how many writes from runs before
+	// it were refused since the last one.
+	int32 RunNumber = 0;
+	int32 OldRunWritesRefused = 0;
 
 	// Changes held back while a save action is open (see FSaveActionScope).
 	int32 ActionDepth = 0;
