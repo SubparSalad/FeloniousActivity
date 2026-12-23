@@ -170,6 +170,8 @@ namespace FrontSim
 				return EResult::NotEnoughMoney;
 			case LaunderingSim::EResult::NoRoom:
 				return EResult::NoRoom;
+			case LaunderingSim::EResult::AlreadyOwned:
+				return EResult::AlreadyYours;
 			case LaunderingSim::EResult::BadAmount:
 				break;
 			}
@@ -510,14 +512,15 @@ namespace FrontSim
 			{
 				return EWords::NoPage;
 			}
-			if (Shop.WrittenIn <= 0)
+			const FCents Till = Here.Books->LastWeek.CashThroughTill; // what the page says, and anything added since
+			if (Till <= 0)
 			{
 				return FullPercent >= Data.Visit.BusyWeekPercent ? EWords::HonestBusy : EWords::HonestQuiet;
 			}
 			// She knows who came in and what ran, so she goes by those. The soap is printed on its box.
 			const LaunderingSim::FBooks& Page = Here.Books->LastWeek;
 			const double Hides = static_cast<double>(std::max<FCents>(0, std::min(Page.Capacity, Page.TrafficSupport) - Page.RealSales));
-			const double Wrote = static_cast<double>(Shop.WrittenIn);
+			const double Wrote = static_cast<double>(Till);
 			if (Wrote > Hides && !Shop.bPageFits)
 			{
 				return Wrote > Hides * static_cast<double>(Here.Kind->FarOverFromShare) ? EWords::FarOver : EWords::Over;
@@ -530,7 +533,8 @@ namespace FrontSim
 		{
 			FShop& Shop = *Here.Shop;
 			const FKind& Kind = *Here.Kind;
-			if (Shop.bPageWritten && Shop.bPageFits)
+			// Cash put through the till some other way after you wrote is not part of the page that fit.
+			if (Shop.bPageWritten && Shop.bPageFits && Here.Books->LastWeek.CashThroughTill == Shop.WrittenIn)
 			{
 				Size = 0.f; // it was fine when you wrote it, and nobody writes to you about one good evening
 				Gap = 0;
@@ -626,9 +630,10 @@ namespace FrontSim
 				AddTo(Shop.Pile, Boxes);
 				Tell(OutEvents, Fronts, Shop, EEvent::SoapCame).Count = Boxes;
 			}
-			if (Shop.Visit.Step == EVisitStep::Planned && Day >= Shop.Visit.LetterDay)
+			if (Shop.Visit.Step == EVisitStep::Planned && Day >= Shop.Visit.LetterDay && Day >= Fronts.AwayUntilDay)
 			{
 				Shop.Visit.Step = EVisitStep::Lettered;
+				Shop.Visit.Day = std::max(Shop.Visit.Day, Day + World.Data.Visit.VisitAfterLetterDays); // a late letter still gives notice
 				FEvent& Letter = Tell(OutEvents, Fronts, Shop, EEvent::LetterSent);
 				Letter.Day = Shop.Visit.Day;
 				Letter.bAudit = Shop.WaitingSize > 0.f;
@@ -789,6 +794,17 @@ namespace FrontSim
 			LaunderingSim::AdvanceTo(World.Money, World.Setup, Minute, OutSignals, OutMoney);
 			return;
 		}
+		// The shops and the bank only ever move together, and nothing was done on a day to come.
+		// A damaged save that says otherwise goes by the bank.
+		Fronts.Minute = World.Money.Minute;
+		const int Today = DayOf(Fronts);
+		for (FShop& Shop : Fronts.Shops)
+		{
+			for (int* Day : { &Shop.MoppedOn, &Shop.LintedOn, &Shop.FoldedOn, &Shop.LastClosedOn, &Shop.LastVisitOn })
+			{
+				*Day = std::min(*Day, Today);
+			}
+		}
 		if (Minute <= Fronts.Minute)
 		{
 			return;
@@ -821,6 +837,31 @@ namespace FrontSim
 		}
 		Fronts.Minute = Minute;
 		RunBooks(Fronts, World, Minute, OutSignals, OutMoney, OutEvents);
+	}
+
+	void LockedUp(FFronts& Fronts, const FData& Data, int HomeDay, FEvents& OutEvents)
+	{
+		if (!Data.bEnabled)
+		{
+			return;
+		}
+		Fronts.AwayUntilDay = std::max(Fronts.AwayUntilDay, HomeDay);
+		for (FShop& Shop : Fronts.Shops)
+		{
+			if (Shop.Visit.Step == EVisitStep::Lettered && Shop.Visit.Day <= HomeDay)
+			{
+				Shop.Visit.Step = EVisitStep::Planned;
+				Tell(OutEvents, Fronts, Shop, EEvent::VisitPutOff).Day = HomeDay;
+			}
+		}
+	}
+
+	void CameHome(FFronts& Fronts, const FData& Data)
+	{
+		if (Data.bEnabled)
+		{
+			Fronts.AwayUntilDay = std::min(Fronts.AwayUntilDay, DayOf(Fronts));
+		}
 	}
 
 	// ----- your hands -----

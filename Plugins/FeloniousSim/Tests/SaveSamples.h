@@ -740,6 +740,7 @@ namespace SimTest
 			Shop.InOrder = 2;
 			FFronts Fronts;
 			Fronts.Minute = Now;
+			Fronts.AwayUntilDay = 14;
 			Fronts.RandomState = 0xFEDCBA9876543210ull;
 			Fronts.Shops = { Shop };
 			return Fronts;

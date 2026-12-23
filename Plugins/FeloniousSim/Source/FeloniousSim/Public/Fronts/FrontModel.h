@@ -362,6 +362,7 @@ namespace FrontSim
 		FMinute Minute = 0;
 		std::uint64_t RandomState = 0;
 		std::vector<FShop> Shops;
+		int AwayUntilDay = 0;      // you're locked up until this day, so he doesn't write (LockedUp)
 	};
 
 	// ----- what it tells you -----
@@ -378,7 +379,8 @@ namespace FrontSim
 		NotNow,          // the page is written on the day the books close, while the shop is up
 		NotHere,         // the regular isn't in
 		NoSoap,          // more than the soap could have washed
-		NoRoom           // the books can't hold a week that big
+		NoRoom,          // the books can't hold a week that big
+		AlreadyYours     // you have one of this kind: nobody sells you a second on terms
 	};
 
 	enum class EEvent : std::uint8_t
@@ -395,6 +397,7 @@ namespace FrontSim
 		VisitStarted,
 		VisitAnswered, // Count: good answers. bAudit: it was about something, so he writes Noted
 		AuditPassed,   // he writes In order
+		VisitPutOff,   // you're locked up on the day he said, so he'll write again
 		Count
 	};
 	inline constexpr int EventCount = static_cast<int>(EEvent::Count);
@@ -402,6 +405,7 @@ namespace FrontSim
 	inline constexpr const char* EventNames[EventCount] = {
 		"Front.Customer.Left", "Front.Machine.Broke", "Front.Machine.Fixed", "Front.Soap.Came", "Front.Find.Returned", "Front.Page.Closed",
 		"Front.Week.Clean", "Front.Seller.PaidOff", "Front.Letter.Sent", "Front.Visit.Started", "Front.Visit.Answered", "Front.Audit.Passed",
+		"Front.Visit.PutOff",
 	};
 
 	struct FEvent
@@ -434,9 +438,16 @@ namespace FrontSim
 	// Runs the shops and the books forward together, an hour at a time: call it in place of
 	// LaunderingSim::AdvanceTo. One call for a week gives the same as a call an hour. OutSignals
 	// gets what the money model sends, but a page that doesn't add up only once the investigator
-	// has been. Tell PropertySim::RecordPay what each BooksClosed event paid, as before: the
-	// seller's share is already out of it.
+	// has been. Tell PropertySim::RecordPay what each closed week left as pay: the books'
+	// LaunderingSim::CleanPay, which takes the soap bought out of what was paid (the seller's
+	// share is already out).
 	void AdvanceTo(FFronts& Fronts, const FWorld& World, FMinute Minute, LaunderingSim::FSignals& OutSignals, LaunderingSim::FEvents& OutMoney, FEvents& OutEvents);
+
+	// You won't be home before HomeDay: he doesn't write until then, and a visit that fell due while
+	// you're away is put off until a new letter. One already under way goes on, so getting booked
+	// takes back no answer. CameHome, when you're home before that day. CustodySim::Follow calls both.
+	void LockedUp(FFronts& Fronts, const FData& Data, int HomeDay, FEvents& OutEvents);
+	void CameHome(FFronts& Fronts, const FData& Data);
 
 	// ----- your hands -----
 

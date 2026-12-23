@@ -173,6 +173,10 @@ namespace LaunderingSim
 		FMinute ClosedAt = 0;      // 0 while the week is still open
 	};
 
+	// What a closed week left the owner that they didn't just spend on supplies: what a bank would
+	// take for pay (PropertySim::RecordPay).
+	inline FCents CleanPay(const FBooks& Books) { return Books.PaidToOwner > Books.ExtraSupplies ? Books.PaidToOwner - Books.ExtraSupplies : 0; }
+
 	struct FFront
 	{
 		int Type = -1;             // index into FSetup::FrontTypes
@@ -241,7 +245,8 @@ namespace LaunderingSim
 		BadAmount,      // zero, negative, or an hours or machine count out of range
 		NoSuchFront,
 		NotEnoughMoney, // the bank can't pay it
-		NoRoom          // the building can't fit more machines, or the week more than MostInAWeek
+		NoRoom,         // the building can't fit more machines, or the week more than MostInAWeek
+		AlreadyOwned    // a second front of this kind can't be bought on terms
 	};
 
 	enum class ECoverBand : std::uint8_t

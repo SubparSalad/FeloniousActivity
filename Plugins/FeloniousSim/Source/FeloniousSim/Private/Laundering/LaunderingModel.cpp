@@ -490,6 +490,11 @@ namespace LaunderingSim
 			{
 				return EResult::NoSuchFront;
 			}
+			// Nobody sells you, on terms, a second one of what you have: each would be another week's washing for one down payment.
+			if (bOnTerms && std::any_of(Money.Fronts.begin(), Money.Fronts.end(), [Type](const FFront& Owned) { return Owned.Type == Type; }))
+			{
+				return EResult::AlreadyOwned;
+			}
 			const FFrontType& Row = Setup.FrontTypes[static_cast<size_t>(Type)];
 			const FCents Now = bOnTerms && Row.DownPayment > 0 ? Row.DownPayment : Row.Price;
 			if (Money.Bank < Now)

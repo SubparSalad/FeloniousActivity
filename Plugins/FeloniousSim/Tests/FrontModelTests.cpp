@@ -797,3 +797,87 @@ SIM_TEST("fronts: a hundred days take well under a second")
 	const double Seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
 	EXPECT_TRUE(Seconds < 0.5 * SimTest::SpeedAllowance, "it took " + Num(Seconds) + " seconds");
 }
+
+SIM_TEST("fronts: nobody sells you a second laundromat on terms")
+{
+	FFrontRun Run(1, 5'000);
+	EXPECT_TRUE(Run.Buy() == EResult::Done, "the first is yours");
+	const FCents Bank = Run.Money.Bank;
+	EXPECT_TRUE(Run.Buy() == EResult::AlreadyYours && Run.Money.Bank == Bank && Run.Fronts.Shops.size() == 1 && Run.Money.Fronts.size() == 1, "a second costs nothing and gives nothing");
+	Run.Money.Bank = Usd(100'000);
+	int Bought = -1;
+	EXPECT_TRUE(LaunderingSim::BuyFront(Run.Money, Run.Setup, SimTest::FrontMoneyTables().FrontType("Laundromat"), Bought) == LaunderingSim::EResult::Done, "at the whole price, as before");
+}
+
+SIM_TEST("fronts: cash put through the till some other way is not forgiven by a page that fit")
+{
+	for (const bool bCashFirst : { false, true })
+	{
+		FFrontRun Run = Settled();
+		const int Sunday = LaunderingSim::DayOf(Run.Money.NextBooksMinute);
+		Run.GoTo(Sunday, 22);
+		const int Clean = Run.Count(EEvent::WeekClean);
+		if (bCashFirst)
+		{
+			LaunderingSim::PutCashThroughTill(Run.Money, Run.Setup, Run.Front, Usd(5000));
+		}
+		EXPECT_TRUE(WritePage(Run.Fronts, Run.World(), Run.Front, 0, 0) == EResult::Done, "an honest page");
+		if (!bCashFirst)
+		{
+			LaunderingSim::PutCashThroughTill(Run.Money, Run.Setup, Run.Front, Usd(50'000));
+		}
+		Run.GoTo(Sunday + 1, 0);
+		EXPECT_TRUE(Run.Shop().WaitingSize > 0.f && Run.Count(EEvent::WeekClean) == Clean, std::string("it waits for his visit, cash ") + (bCashFirst ? "before" : "after") + " the page");
+		EXPECT_TRUE(Run.Shop().LastWeek.Words != EWords::HonestQuiet && Run.Shop().LastWeek.Words != EWords::HonestBusy, "and Lorna goes by the till");
+	}
+}
+
+SIM_TEST("fronts: Mr. Ledbetter doesn't write while you're locked up, and a visit under way goes on")
+{
+	FFrontRun Run = Settled();
+	const FVisitRules& Rules = Run.Data.Visit;
+	WriteTooMuch(Run, Usd(800));
+	const int Day = Run.Shop().Visit.Day;
+	const float Waiting = Run.Shop().WaitingSize;
+	Run.GoTo(Day - Rules.VisitAfterLetterDays, 7);
+	EXPECT_TRUE(Run.Shop().Visit.Step == EVisitStep::Lettered, "the letter has come");
+	LockedUp(Run.Fronts, Run.Data, Day + 3, Run.Events);
+	EXPECT_TRUE(Run.Shop().Visit.Step == EVisitStep::Planned && Run.Count(EEvent::VisitPutOff) == 1, "put off");
+	Run.GoTo(Day + 2, 20);
+	EXPECT_TRUE(QuestionNow(Run.Fronts, Run.Front) == -1 && Run.Shop().Visit.Step == EVisitStep::Planned && Run.Letters() == 0, "he doesn't come, or write");
+	EXPECT_TRUE(Run.Shop().WaitingSize == Waiting, "and what he wrote to you about is still there");
+	Run.GoTo(Day + 3, 7);
+	EXPECT_TRUE(Run.Shop().Visit.Step == EVisitStep::Lettered && Run.Shop().Visit.Day == Day + 3 + Rules.VisitAfterLetterDays, "a new letter gives the same notice");
+	Run.GoTo(Run.Shop().Visit.Day, Rules.VisitHour);
+	EXPECT_TRUE(QuestionNow(Run.Fronts, Run.Front) >= 0, "and he asks");
+	LockedUp(Run.Fronts, Run.Data, LaunderingSim::DayOf(Run.Fronts.Minute) + 5, Run.Events);
+	EXPECT_TRUE(Run.Shop().Visit.Step == EVisitStep::Here, "a visit under way goes on");
+}
+
+SIM_TEST("fronts: home early, the letter comes the next morning, and an old page still counts")
+{
+	FFrontRun Run = Settled();
+	const FVisitRules& Rules = Run.Data.Visit;
+	WriteTooMuch(Run, Usd(800));
+	const int Planned = Run.Shop().Visit.Day;
+	LockedUp(Run.Fronts, Run.Data, Planned + 60, Run.Events);
+	Run.GoTo(Planned + 10, 8);
+	EXPECT_TRUE(Run.Shop().Visit.Step == EVisitStep::Planned && Run.Shop().WaitingSize > 0.f, "waiting");
+	CameHome(Run.Fronts, Run.Data);
+	Run.GoTo(Planned + 11, 7);
+	EXPECT_TRUE(Run.Shop().Visit.Step == EVisitStep::Lettered && Run.Last(EEvent::LetterSent)->bAudit, "the letter comes, about the same page");
+	Run.GoTo(Run.Shop().Visit.Day, Rules.VisitHour + Laundromat().HoursPerVisit);
+	EXPECT_TRUE(Run.Letters() == 1, "and what he writes down that day goes on the file");
+}
+
+SIM_TEST("fronts: a shop clock that disagrees with the bank's goes by the bank")
+{
+	FFrontRun Run = Settled();
+	const LaunderingSim::FMinute Now = Run.Fronts.Minute;
+	Run.Fronts.Minute += 60 * 24 * 60;
+	Run.Shop().MoppedOn = LaunderingSim::DayOf(Run.Fronts.Minute);
+	const int Weeks = Run.Shop().WeeksClosed;
+	Run.AdvanceTo(Now + 14 * 24 * 60);
+	EXPECT_TRUE(Run.Shop().WeeksClosed >= Weeks + 2, "the books still close");
+	EXPECT_TRUE(Run.Shop().MoppedOn <= LaunderingSim::DayOf(Run.Fronts.Minute), "and nothing was done on a day to come");
+}

@@ -30,6 +30,7 @@
 #include "Custody/CustodyModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
+#include "Fronts/FrontModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Progression/Carryover.h"
 #include "Property/PropertyModel.h"
@@ -56,6 +57,8 @@ namespace CustodySim
 		const CrewSim::FData* CrewData = nullptr;
 		PropertySim::FProperty* Property = nullptr;  // places rented and owned past the studio
 		const PropertySim::FData* PropertyData = nullptr;
+		FrontSim::FFronts* Fronts = nullptr;         // the businesses you run
+		const FrontSim::FData* FrontData = nullptr;
 	};
 
 	// What went, for the property sheet and the end-of-day screen.
@@ -77,6 +80,7 @@ namespace CustodySim
 		EconomySim::FEvents Economy; // StoppedTexting, for each regular who's gone
 		CrewSim::FEvents Crew;
 		PropertySim::FEvents Property; // PlaceLost, for each lease a prison sentence ends
+		FrontSim::FEvents Fronts;      // VisitPutOff, when he was due while you're away
 	};
 
 	// The share of a holding still left once To applies, from 0 to 1, when From already has:

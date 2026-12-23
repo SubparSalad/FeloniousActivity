@@ -1363,7 +1363,12 @@ namespace SimTest::PlayFronts
 		FBusiness Business;
 		Business.Money = LaunderingSim::NewMoney(PlayBank::Tables(), Fronts.Minute);
 		Business.Money.Bank = 100000000;
-		for (int Front = 0, Bought = -1; Front < 3; ++Front)
+		int Fronted = 0; // books for the shops that are loaded
+		for (const FShop& Shop : Fronts.Shops)
+		{
+			Fronted = std::max(Fronted, Shop.Front + 1);
+		}
+		for (int Front = 0, Bought = -1; Front < Fronted; ++Front)
 		{
 			LaunderingSim::BuyFront(Business.Money, PlayBank::Tables(), SimTest::SaveTables().Money.FrontType("Laundromat"), Bought);
 		}
@@ -1392,6 +1397,15 @@ namespace SimTest::PlayFronts
 			Next = Shop.Visit.Step == EVisitStep::Lettered && Comes > Fronts.Minute && !Dice.OneIn(4) ? std::min(Next, Comes) : Next;
 		}
 		AdvanceTo(Fronts, World, Next, Signals, Books, Events);
+		const bool bDue = std::any_of(Fronts.Shops.begin(), Fronts.Shops.end(), [](const FShop& Each) { return Each.Visit.Step == EVisitStep::Lettered; });
+		if (Dice.OneIn(bDue ? 4 : 40)) // the owner is picked up for a few days, or gets home
+		{
+			LockedUp(Fronts, Tables(), LaunderingSim::DayOf(Fronts.Minute) + Dice.Below(12), Events);
+		}
+		else if (Dice.OneIn(40))
+		{
+			CameHome(Fronts, Tables());
+		}
 
 		const FShop* const Shop = Fronts.Shops.empty() ? nullptr : &Fronts.Shops[static_cast<std::size_t>(Dice.Below(static_cast<int>(Fronts.Shops.size())))];
 		const int Front = Shop ? Shop->Front : 0;
@@ -1406,8 +1420,22 @@ namespace SimTest::PlayFronts
 		switch (QuestionNow(Fronts, Front) >= 0 ? 15 : Choice)
 		{
 		case 0:
-			Result = Fronts.Shops.size() < 2 ? Buy(Fronts, World, SimTest::SaveTables().Money.FrontType("Laundromat"), Found) : EResult::Done;
+		{
+			const int Type = SimTest::SaveTables().Money.FrontType("Laundromat");
+			if (Fronts.Shops.size() == 1) // nobody sells a second on terms: this one is bought outright, and run like the first
+			{
+				int Bought = -1;
+				if (LaunderingSim::BuyFront(Business.Money, PlayBank::Tables(), Type, Bought) == LaunderingSim::EResult::Done)
+				{
+					FShop Second = Fronts.Shops[0];
+					Second.Front = Bought;
+					Second.Visit = FVisit{};
+					Fronts.Shops.push_back(Second);
+				}
+			}
+			Result = Fronts.Shops.size() < 2 ? Buy(Fronts, World, Type, Found) : EResult::AlreadyYours;
 			break;
+		}
 		case 1:
 			Result = SayHello(Fronts, World, Front, Words);
 			break;

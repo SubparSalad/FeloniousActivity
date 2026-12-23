@@ -2,7 +2,7 @@
 
 What it's like to own the laundromat: who comes in, what your hands do, how you write a page nobody questions, what an investigator sees when he does his laundry in your shop, and why it never turns into a second job. Then the fronts that come after it. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and M numbers are [mechanics](mechanics/README.md).
 
-**Status: the rules are written and tested, and switched off until stage 3,** when the laundromat opens ([how they work](../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)). Nothing you could see or press is built: no room, no page on a screen. The numbers live in the tables in [`Data/Fronts/`](../Data/Fronts/README.md), and `Tools/fronts.py` plays twelve weeks of owning the place through the game's own money code to check them. A second read found a few things to fix before these rules merge: [where the work stands](resume/front-business.md).
+**Status: the rules are written and tested, and switched off until stage 3,** when the laundromat opens ([how they work](../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)). Nothing you could see or press is built: no room, no page on a screen. The numbers live in the tables in [`Data/Fronts/`](../Data/Fronts/README.md), and `Tools/fronts.py` plays twelve weeks of owning the place through the game's own money code to check them.
 
 ## The short version
 
@@ -96,6 +96,8 @@ Two numbers and a stamp. It takes about two real minutes, it's the only paperwor
 *And the drop-offs* is the lie, and the page is polite enough not to say so. Whatever you write there goes into the till in cash, out of your own pocket. If you don't come on Sunday, Lorna writes down what's in the coin boxes and nothing else.
 
 The first page you ever write is an honest one, because the first soap hasn't come yet.
+
+A page that fits when you write it stays forgiven only while the till holds exactly what you wrote. If more cash goes through the till another way that week, the page counts as one that doesn't add up, and the cash waits for his visit. Lorna's words go by what is in the till, too.
 
 ### Finding the line
 
@@ -302,6 +304,8 @@ Those are points in [the case file](../Plugins/FeloniousSim/README.md#how-the-ca
 
 **Off duty.** Once he's written *In order* twice and the shop is three quarters full, he turns up on a Saturday. *It's Saturday. I'm nobody on a Saturday. Is that one free?* The best thing that can happen to a laundromat in this town is that the investigator does his laundry there.
 
+**Locked up.** While you're inside, he doesn't write. A visit that was announced and falls due by the day you get home is put off, and a new letter comes once you're home. A visit already under way goes on, so getting booked takes back no answer you gave.
+
 ## Why it isn't a second job
 
 Games about running a shop get praised for the first ten hours and called a grind after that. So these are rules, and `Tools/fronts.py --check` holds the ones a script can:
@@ -320,6 +324,8 @@ Games about running a shop get praised for the first ten hours and called a grin
 Lorna wants $9,000, which is over seven months of the income a new player can explain. So she sells it the way people sell to somebody they like: **$500 down, and then half of what each week leaves after tax, until the rest is paid.** Each dead machine you fix takes $250 off.
 
 With three visits a week she's paid in about 17 weeks, sooner if you put in extra clean money. She won't take cash. *I'd rather it came through the book, hon.*
+
+You can have only one of these on terms. A second one on terms is refused. Buying at the whole price is unchanged.
 
 **When it comes.** In [the long game's playthrough](balance/long-game.md) a player with $1,200 a month to explain has the $500 after about 46 to 52 real hours, where the economy design hoped for 40 to 55. That also needs the quicker start it plays with: the Plumber's ounce at $120 and a first car at $600. If either of those changes, the down payment needs another look.
 
@@ -457,8 +463,9 @@ The money model does the books, the tax and what's believable. The front model, 
 
 - **It saves** the talk, the state of each machine, the finds already seen, the pile, the order, what's owed to Lorna, and what's waiting for the visit. So reloading never takes back a letter.
 - **Clients see** the room, the page and the card. The line stays on the server until Bookkeeping 4. On Sunday evening it leaves room for whoever is still to come before closing, and a page that fits when you write it never brings a letter.
-- **New shared events:** `Front.Customer.Left`, `Front.Machine.Broke`, `Front.Machine.Fixed`, `Front.Soap.Came`, `Front.Find.Returned`, `Front.Page.Closed`, `Front.Seller.PaidOff`, `Front.Letter.Sent`, `Front.Visit.Started`, `Front.Visit.Answered`, and the two the skills were waiting for, `Front.Week.Clean` and `Front.Audit.Passed`.
+- **New shared events:** `Front.Customer.Left`, `Front.Machine.Broke`, `Front.Machine.Fixed`, `Front.Soap.Came`, `Front.Find.Returned`, `Front.Page.Closed`, `Front.Seller.PaidOff`, `Front.Letter.Sent`, `Front.Visit.Started`, `Front.Visit.Answered`, and the two the skills were waiting for, `Front.Week.Clean` and `Front.Audit.Passed`. `Front.Visit.PutOff` comes when you're locked up on the day he was due: he writes again once you're home.
 - **Left for later:** Mr. Ledbetter doing his own washing on a Saturday, the one thing Lorna asks you, and the lines each regular has already told you.
+- `DT_CaughtCarryover` keeps 75% of fronts after prison, and no code reads it before Update 3.
 
 **Changes the money model needed.** The first five are made. The last two aren't yet, because they change the money rules for everybody and not only for fronts:
 
@@ -533,6 +540,7 @@ Each has a recommendation, and the tables already follow it.
 | N4 | Does Lorna ever find out? | One scene, late in stage 3. She asks once, and you decide. |
 | N5 | The visit as text first, and a scene only if there's time? | Yes |
 | N7 | New machines at $750 instead of $1,500? | Yes, once the money across the whole game has been checked with it |
+| N8 | Does an old page still count after an arrest? | Yes. What he writes on the day of his visit is new evidence, and the owner can answer it. Dropping what waits at a sentence would make the week before court free. |
 
 ## Where the numbers come from
 

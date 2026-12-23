@@ -216,7 +216,7 @@ SAVE_FIELDS(PropertySim::FPlace, Row, Hold, SinceDay, Deposit, bHoles, Rooms, Se
 	LoanPerWeek, bStreetMoney, NotBeforeDay)
 
 // Running a front business: section 66
-SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, Shops)
+SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, Shops, AwayUntilDay)
 SAVE_FIELDS(FrontSim::FShop, Front, WordPercent, Care, InUse, Broken, Upgrades, Served, TurnedAway, DaysSeen, CareSum, WorkingSum, GivenAway, bPageWritten, WrittenIn,
 	bPageFits, News, NextNews, bHeardNext, Ordered, OnTruck, Pile, OnTable, MoppedOn, LintedOn, FoldedOn, FindsSeen, FindsHeld, WeeksClosed, LastClosedOn, LastWeek,
 	WaitingSize, WaitingCents, Visit, LastVisitOn, InOrder)
