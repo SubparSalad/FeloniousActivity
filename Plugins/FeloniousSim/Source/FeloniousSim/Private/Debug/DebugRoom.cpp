@@ -122,6 +122,12 @@ namespace
 		return TEXT("?");
 	}
 
+	/** The end of a pot's or a tray's line. A pot that isn't being saved can't be harvested, nor a tray emptied or filled. */
+	const TCHAR* SavingText(bool bNotBeingSaved)
+	{
+		return bNotBeingSaved ? TEXT(", NOT being saved") : TEXT("");
+	}
+
 	FString ClockText(int64 Minute)
 	{
 		return FString::Printf(TEXT("day %d, %02d:%02d"), EconomySim::DayOf(Minute), EconomySim::HourOf(Minute),
@@ -152,17 +158,18 @@ namespace
 			const FPlantLook Seen = Plant->GetLook();
 			const FString Name = GetNameSafe(Plant->GetOwner());
 			Lines.Add(Seen.bHasPlant
-				? FString::Printf(TEXT("Plant in %s: %s, %.0f cm, water %.0f%%, droop %.0f%%%s"), *Name,
+				? FString::Printf(TEXT("Plant in %s: %s, %.0f cm, water %.0f%%, droop %.0f%%%s%s"), *Name,
 					StageName(Seen.Stage), Seen.HeightCm, Seen.WaterLevel * 100.f, Seen.Droop * 100.f,
-					!Seen.bMaleFlowers ? TEXT("") : Seen.MaleFlowersOpen >= 1.f ? TEXT(", male flowers open") : TEXT(", male flowers"))
-				: FString::Printf(TEXT("Plant in %s: empty pot"), *Name));
+					!Seen.bMaleFlowers ? TEXT("") : Seen.MaleFlowersOpen >= 1.f ? TEXT(", male flowers open") : TEXT(", male flowers"),
+					SavingText(Seen.bNotBeingSaved))
+				: FString::Printf(TEXT("Plant in %s: empty pot%s"), *Name, SavingText(Seen.bNotBeingSaved)));
 			Lines.Add(FString::Printf(TEXT("Lamp over %s: %s"), *Name, *Plant->DebugDescribeLamp()));
 		}
 		for (const UProductBatchComponent* Batch : FindAll<UProductBatchComponent>(World))
 		{
 			const FProductBatchView Seen = Batch->GetView();
-			Lines.Add(FString::Printf(TEXT("Buds in %s: %s, %.1f g, moisture %.0f%%"), *GetNameSafe(Batch->GetOwner()),
-				StageName(Seen.Stage), Seen.WeightGrams, Seen.Moisture * 100.f));
+			Lines.Add(FString::Printf(TEXT("Buds in %s: %s, %.1f g, moisture %.0f%%%s"), *GetNameSafe(Batch->GetOwner()),
+				StageName(Seen.Stage), Seen.WeightGrams, Seen.Moisture * 100.f, SavingText(Seen.bNotBeingSaved)));
 		}
 		for (const UEconomyComponent* Economy : FindAll<UEconomyComponent>(World))
 		{

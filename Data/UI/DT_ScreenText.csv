@@ -36,6 +36,7 @@ Reason_NothingPlanted,1,Reason,Nothing planted yet,Scissors or water at a pot wi
 Reason_NotReadyToCut,1,Reason,Not ready to cut,Scissors at a plant with no buds yet.
 Reason_NeedsScissors,1,Reason,Needs the scissors,A ripe plant with no scissors in hand.
 Reason_TrayFull,1,Reason,The tray is still full,Scissors at a ripe plant while the last harvest is still on the tray.
+Reason_NotBeingSaved,1,Reason,Not being saved,Scissors at a pot or the scale at a tray that has stopped saving. A red message says why. Players should never see this one.
 Reason_LampHighest,1,Reason,As high as it goes,The lamp at its top notch.
 Reason_LampLowest,1,Reason,As low as it goes,The lamp at its bottom notch.
 Reason_InUse,1,Reason,In use,The phone or the scale while the other player has it.

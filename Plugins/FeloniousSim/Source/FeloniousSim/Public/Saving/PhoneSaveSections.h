@@ -8,8 +8,9 @@
 //
 // Write it in the same action as whatever changed it. An order's event changes the money side and
 // the phone at once, so a crash can't leave an order open in one and ended in the other. The Economy
-// component saves before it sends its events, so open the FSaveActionScope around the call to it.
-// Reading a thread changes the phone's light too (section 3).
+// component keeps its save action open while it sends its events, so write this one while handling
+// them. Reading a thread changes the phone's light too (section 3): open an FSaveActionScope around
+// the two.
 //
 // After loading, call PhoneSim::MatchOrders once with the money side as it loaded: a customer who
 // is gone from the tables takes their open order with them. A save from before this section has

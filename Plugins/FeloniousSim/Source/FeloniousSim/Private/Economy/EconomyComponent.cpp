@@ -480,6 +480,10 @@ FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Even
 
 void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 {
+	// Whatever is saved by those who hear of this change below is saved with it, as one action. The
+	// phone's log writes an order's text down that way, so a crash can't keep one and lose the other.
+	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
+
 	FEconomyView Next;
 	Next.bReady = true;
 	Next.Minute = Model.Minute;
@@ -541,8 +545,7 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 	View = MoveTemp(Next);
 	MARK_PROPERTY_DIRTY_FROM_NAME(UEconomyComponent, View, this);
 
-	// Every change to the economy ends here, so this is where it gets saved, before
-	// anything reacts to it.
+	// Every change to the economy ends here, so this is where it gets saved.
 	WriteToSave();
 
 	OnViewChanged.Broadcast(View);

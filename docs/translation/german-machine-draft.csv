@@ -36,6 +36,7 @@ DT_ScreenText,Reason_NothingPlanted,Text,Nothing planted yet,Noch nichts eingepf
 DT_ScreenText,Reason_NotReadyToCut,Text,Not ready to cut,Noch nicht schnittreif
 DT_ScreenText,Reason_NeedsScissors,Text,Needs the scissors,Braucht die Schere
 DT_ScreenText,Reason_TrayFull,Text,The tray is still full,Das Tablett ist noch voll
+DT_ScreenText,Reason_NotBeingSaved,Text,Not being saved,Wird nicht gespeichert
 DT_ScreenText,Reason_LampHighest,Text,As high as it goes,Höher geht's nicht
 DT_ScreenText,Reason_LampLowest,Text,As low as it goes,Tiefer geht's nicht
 DT_ScreenText,Reason_InUse,Text,In use,Wird gerade benutzt

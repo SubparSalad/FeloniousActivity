@@ -1,18 +1,22 @@
 // What must never reach a save, tested as the game would do it: buds from a plant the
-// save doesn't know about, a number too big to load back, and a harvest that arrives
-// before the tray has read its own save. Each of these once wrote a save that came
-// back with a second crop, or without the pot or the buds.
+// save doesn't know about, a number too big to load back, a harvest that arrives before
+// the tray has read its own save, anything on top of a pot or a tray that couldn't be read,
+// and an order without its text. Most of these once wrote a save that came back with a
+// second crop, or without the pot or the buds.
 //
 // The files are in Saved/SaveGames/FeloniousTests/, never in the folder of the run
 // you're playing. Each test checks that first, and does nothing if it isn't so.
 
 #include "Saving/SaveGameSubsystem.h"
 
+#include "Economy/EconomyComponent.h"
 #include "Growing/PlantDataRows.h"
 #include "Growing/PlantGrowthComponent.h"
 #include "Growing/ProductBatchComponent.h"
 #include "Misc/AutomationTest.h"
+#include "Saving/SaveSections.h"
 #include "Tests/TestRoom.h"
+#include "Tests/TestWatcher.h"
 
 namespace
 {
@@ -120,8 +124,10 @@ bool FSaveStandInPlantTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("A tray that saves isn't marked"), Room.Tray->GetView().bNotBeingSaved);
 		TestFalse(TEXT("An empty tray offers nothing"), Room.Tray->CanTakeProduct());
 		TestTrue(TEXT("The tray is empty: one plant gave no second crop"), !Room.Tray->HasProduct());
+		TestTrue(TEXT("An empty tray can take a harvest"), Room.Tray->CanTakeHarvest());
 		TestTrue(TEXT("The saved plant can be harvested"), Room.Pot->HarvestInto(Room.Tray) && Room.Tray->HasProduct());
 		TestTrue(TEXT("And its buds are offered"), Room.Tray->CanTakeProduct());
+		TestFalse(TEXT("A full tray can't take another"), Room.Tray->CanTakeHarvest());
 		return GuardedClearSave(*this, Room);
 	}
 }
@@ -219,8 +225,11 @@ bool FSaveHugePotNumberTest::RunTest(const FString& Parameters)
 
 		// Plant food by the trainload: a real number, but more than a save can hold. Written down,
 		// it would stop the pot loading ever again, so the save has to keep the plant as it last was.
+		UTestWatcher* Watcher = NewObject<UTestWatcher>(Pot);
+		Watcher->WatchPot(*Pot);
 		Pot->AddFeed(1.0e13f);
 		TestTrue(TEXT("The pot's look says it isn't being saved"), Pot->GetLook().bNotBeingSaved);
+		TestTrue(TEXT("Whoever draws the pot heard it at once"), Watcher->LastLook.bNotBeingSaved);
 		TestFalse(TEXT("No harvest is offered"), Pot->CanHarvest());
 
 		// What is on screen now isn't what the save holds, so it can't go to the tray either: the
@@ -282,9 +291,12 @@ bool FSaveHugeBudNumberTest::RunTest(const FString& Parameters)
 
 		// A drying spot hotter than the sun: a real number, but an hour of it leaves the buds with
 		// numbers a save can't hold. The save has to keep them as they last were.
+		UTestWatcher* Watcher = NewObject<UTestWatcher>(Room.Tray);
+		Watcher->WatchTray(*Room.Tray);
 		Room.Tray->DryingSpeed = 1.0e20f;
 		Room.Tray->AdvanceGameHours(1);
 		TestTrue(TEXT("The tray's view says they aren't being saved"), Room.Tray->GetView().bNotBeingSaved);
+		TestTrue(TEXT("Whoever draws the tray heard it at once"), Watcher->LastView.bNotBeingSaved);
 		TestTrue(TEXT("The buds are still there to look at"), Room.Tray->HasProduct());
 		TestFalse(TEXT("They aren't offered"), Room.Tray->CanTakeProduct());
 
@@ -326,6 +338,7 @@ bool FSaveUnloadedTrayTest::RunTest(const FString& Parameters)
 
 	// The tray is meant to complain here, in red. Anything else that goes wrong still fails the test.
 	AddExpectedError(TEXT("which isn't in Rules Table"), EAutomationExpectedErrorFlags::Contains, 0);
+	AddExpectedError(TEXT("so nothing new can be hung here"), EAutomationExpectedErrorFlags::Contains, 0);
 
 	// The first evening: a harvest on the tray, saved.
 	{
@@ -362,8 +375,150 @@ bool FSaveUnloadedTrayTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(TEXT("Its view says it isn't being saved"), Tray->GetView().bNotBeingSaved);
 		TestFalse(TEXT("It offers nothing"), Tray->CanTakeProduct());
+
+		// It looks empty, but the save still holds a harvest here. A new one would be lost when the
+		// first comes back, so no cut is offered, and one that comes anyway stays in its pot.
+		TestFalse(TEXT("It can't take a harvest"), Tray->CanTakeHarvest());
+		SimTests::FRoom::HangLamp(*Room.Pot);
+		SimTests::FRoom::GrowUntilRipe(*Room.Pot);
+		if (!TestTrue(TEXT("Another plant got ripe"), Room.Pot->CanHarvest()))
+		{
+			return false;
+		}
+		TestFalse(TEXT("It refuses one"), Room.Pot->HarvestInto(Tray));
+		TestTrue(TEXT("The plant is still in its pot, and ripe"), Room.Pot->CanHarvest());
+	}
+
+	// Once the name is put back, the first harvest is there again.
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false))
+		{
+			return false;
+		}
+		UProductBatchComponent* Tray = Room.AddTray(*this, Tables, true);
+		TestTrue(TEXT("The first harvest is back, and offered"), Tray != nullptr && Tray->CanTakeProduct());
 		return GuardedClearSave(*this, Room);
 	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveUnreadableTest, "FeloniousActivity.Save.A pot and a tray that can't be read are left as they are",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FSaveUnreadableTest::RunTest(const FString& Parameters)
+{
+	SimTests::FPlantTables Tables;
+	if (!Tables.Read(*this))
+	{
+		return false;
+	}
+
+	// The pot and the tray are meant to complain here, in red. Anything else that goes wrong still fails the test.
+	AddExpectedError(TEXT("couldn't load this pot from the save"), EAutomationExpectedErrorFlags::Contains, 0);
+	AddExpectedError(TEXT("couldn't load these buds from the save"), EAutomationExpectedErrorFlags::Contains, 0);
+	AddExpectedError(TEXT("so its plant can't be harvested"), EAutomationExpectedErrorFlags::Contains, 0);
+
+	// A plant and buds whose saved bytes make no sense, in a file that is fine: the slip of some
+	// other version of the game.
+	SaveSim::FSection Plant;
+	Plant.Version = SaveSim::PlantVersion;
+	Plant.Payload = { 1, 2, 3 };
+	SaveSim::FSection Buds;
+	Buds.Version = SaveSim::BatchVersion;
+	Buds.Payload = { 4, 5, 6, 7 };
+	const auto StillThere = [&](const SimTests::FRoom& Room)
+	{
+		USaveGameSubsystem* Save = USaveGameSubsystem::Get(Room.Pot);
+		const SaveSim::FSection* PlantNow = Save->FindSection(SaveSim::Section::Plant, TEXT("TestPot"));
+		const SaveSim::FSection* BudsNow = Save->FindSection(SaveSim::Section::Batch, TEXT("TestTray"));
+		return PlantNow != nullptr && *PlantNow == Plant && BudsNow != nullptr && *BudsNow == Buds;
+	};
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false) || !GuardedClearSave(*this, Room))
+		{
+			return false;
+		}
+		USaveGameSubsystem* Save = USaveGameSubsystem::Get(Room.Pot);
+		TestTrue(TEXT("Both were saved"), Save->WriteSection(SaveSim::Section::Plant, TEXT("TestPot"), Plant, Save->GetRunNumber())
+			&& Save->WriteSection(SaveSim::Section::Batch, TEXT("TestTray"), Buds, Save->GetRunNumber()) && StillThere(Room));
+	}
+
+	// The room plays on with what it can show: a new seed and an empty tray. Neither is saved, or the
+	// plant and the buds would be gone for the version that can read them.
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), true))
+		{
+			return false;
+		}
+		TestTrue(TEXT("The pot's look says it isn't being saved"), Room.Pot->GetLook().bNotBeingSaved);
+		TestTrue(TEXT("The tray's view says so too"), Room.Tray->GetView().bNotBeingSaved);
+		SimTests::FRoom::HangLamp(*Room.Pot);
+		SimTests::FRoom::GrowUntilRipe(*Room.Pot);
+		Room.Tray->AdvanceGameHours(5);
+		TestTrue(TEXT("The new plant got ripe"), Room.Pot->GetLook().Stage == EPlantStage::Ripe);
+		TestFalse(TEXT("No harvest is offered"), Room.Pot->CanHarvest() || Room.Tray->CanTakeHarvest());
+		TestFalse(TEXT("And none is possible"), Room.Pot->HarvestInto(Room.Tray));
+		TestTrue(TEXT("The save still holds both as they were"), StillThere(Room));
+	}
+
+	// And so do the files, after the game was closed.
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false))
+		{
+			return false;
+		}
+		TestTrue(TEXT("Closing the game changed neither"), StillThere(Room));
+		return GuardedClearSave(*this, Room);
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveTextWithOrderTest, "FeloniousActivity.Save.An order and its text are saved together",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FSaveTextWithOrderTest::RunTest(const FString& Parameters)
+{
+	SimTests::FPlantTables Plants;
+	SimTests::FMoneyTables Tables;
+	if (!Plants.Read(*this) || !Tables.Read(*this))
+	{
+		return false;
+	}
+	SimTests::FRoom Room;
+	if (!Room.Open(*this, Plants, TEXT("ShortNotice"), false) || !GuardedClearSave(*this, Room))
+	{
+		return false;
+	}
+	UEconomyComponent* Money = Room.AddMoney(*this, Tables, true);
+	if (Money == nullptr)
+	{
+		return false;
+	}
+
+	// The first customer texts. The money side saves the order, and the phone, which hears of it from
+	// the event, saves the text.
+	UTestWatcher* Phone = NewObject<UTestWatcher>(Money);
+	Phone->SaveTextsOf(*Money);
+	SaveSim::FSection Before;
+	for (int32 Hour = 0; Hour < 48 && Phone->TextsSaved == 0; ++Hour)
+	{
+		Before = Phone->SavedNow(SaveSim::Section::Orders);
+		Money->AdvanceGameMinutes(60);
+	}
+	if (!TestTrue(TEXT("Somebody texted an order"), Phone->TextsSaved > 0))
+	{
+		return false;
+	}
+
+	// Both reach the save in one go, when everybody has heard. Were the order there already while the
+	// phone was still writing, a crash just then would keep it and lose its text.
+	TestTrue(TEXT("The order wasn't in the save yet when the phone saved its text"), Phone->OrdersThen == Before);
+	TestFalse(TEXT("The order is in the save now"), Phone->SavedNow(SaveSim::Section::Orders) == Before);
+	const SaveSim::FBytes Texts = Phone->SavedNow(SaveSim::Section::Phone).Payload;
+	TestTrue(TEXT("And so is its text"), Texts.size() == 1 && Texts[0] == Phone->TextsSaved);
+	return GuardedClearSave(*this, Room);
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveEarlyHarvestTest, "FeloniousActivity.Save.A harvest before the tray has started is refused",
