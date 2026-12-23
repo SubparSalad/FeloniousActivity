@@ -6,13 +6,15 @@ The rules for who knocks, who texts and when, and lines that said the wrong thin
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**22 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**24 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
 - [A door path with no real length gave a nonsense walk time](#a-door-path-with-no-real-length-gave-a-nonsense-walk-time)
+- [A regular took every moldy free sample you handed over](#a-regular-took-every-moldy-free-sample-you-handed-over)
 - [A regular who almost never orders texted every day](#a-regular-who-almost-never-orders-texted-every-day)
 - [A visitor on the way gave up at the first knock](#a-visitor-on-the-way-gave-up-at-the-first-knock)
 - [Lenny's years on the buses didn't add up](#lennys-years-on-the-buses-didnt-add-up)
 - [Nadia blamed all weak bud on the day it was cut](#nadia-blamed-all-weak-bud-on-the-day-it-was-cut)
+- [Regulars could still change their minds after you were evicted](#regulars-could-still-change-their-minds-after-you-were-evicted)
 - [The bus stop's description got the checkpoint backwards](#the-bus-stops-description-got-the-checkpoint-backwards)
 - [The day-length choices left out the full demo's own day](#the-day-length-choices-left-out-the-full-demos-own-day)
 - [The midweek deal would have shown the wrong day](#the-midweek-deal-would-have-shown-the-wrong-day)
@@ -66,6 +68,40 @@ This turns a walk to the door, measured in centimetres, into minutes of game tim
 ```
 
 `!` means "not". `!(Centimetres > 0.0)` is true for anything that isn't clearly more than zero, so "not a number" is now turned away. The minutes are also checked before they become a whole number, and anything past `MaxWalkMinutes`, far longer than any game lasts, counts as no walk at all. An automated test tries several impossible distances.
+
+## A regular took every moldy free sample you handed over
+
+A regular used to take every moldy free sample handed over in one visit, twelve of twelve. Now they take one. They take no other while it's still going to make them sick, or while they remember that it did. Samples belong to demo version 3, which can't be played yet.
+
+*Fixed 23 December 2026.* [Pull request 255](https://github.com/SubparSalad/FeloniousActivity/pull/255), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/370afc405caf).
+
+**What was broken**
+
+```diff
+@@ RegularsModel.cpp @@
+  const bool bRemembersOne = std::any_of(Regular.Memories.begin(), …
+-   { return Memory.Event == ETrustEvent::LikedSample || Memory.Event == ETrustEvent::DislikedSample; });
+- if (Regular.SampleMinute > 0 || bRemembersOne)
+  …
+  if (Sample.Safety < Setup.Trust.Rules.SickBelowSafety)
+  {
+!   OnProductSold(Economy, Setup, Customer, Sample.Safety);
+    return true;
+```
+
+This decides whether a customer takes a free sample. `SampleMinute` is when they will try the one they have, and `any_of` asks whether any of their memories is about a sample. A moldy sample took a different path. `OnProductSold` booked the sickness it would cause, and `return true`, which means "taken", left before `SampleMinute` was ever set. So the next one found nothing waiting and nothing remembered, and they took that too.
+
+**What fixed it**
+
+```diff
+@@ RegularsModel.cpp @@
++ { return … || Memory.Event == ETrustEvent::SoldBadBatch; });
++ if (Regular.SampleMinute > 0 || Regular.SickMinute > 0 || bRemembersOne)
+  {
+    return false;
+```
+
+`SickMinute` is set while a sickness is on its way, and `SoldBadBatch` is the memory left once it arrives. Either one now means `return false`, so you keep your sample. An automated test hands over one moldy sample and then eleven more, and none of the eleven is taken.
 
 ## A regular who almost never orders texted every day
 
@@ -189,6 +225,34 @@ two lower grades of bud. A grade doesn't say why the bud came out that way, so n
 
 The new words are true whatever the cause was. A line can only blame something the game knows when it picks the
 line.
+
+## Regulars could still change their minds after you were evicted
+
+After eviction, when the run is over, another part of the game could still change what a customer remembers and how much they trust you. Now nothing new is recorded.
+
+*Fixed 23 December 2026.* [Pull request 255](https://github.com/SubparSalad/FeloniousActivity/pull/255), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/370afc405caf), [2](https://github.com/SubparSalad/FeloniousActivity/commit/06eb795f263b).
+
+**What was broken**
+
+```diff
+@@ RegularsModel.cpp @@
+  double RecordTrustEvent(FEconomy& Economy, …
+  {
+-   if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || …
+```
+
+`RecordTrustEvent` is how other parts of the game make a customer remember something, which can raise or lower their trust. This first line decides whether to refuse. It asked whether trust is switched on and whether the customer is real, but never whether you had been evicted, which ends the run.
+
+**What fixed it**
+
+```diff
+@@ RegularsModel.cpp @@
++ if (Economy.bEvicted || !Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || …
+@@ CaughtKeeps.cpp @@
++ if (Economy.bEvicted || !Setup.Trust.bEnabled || Share >= 1.0)
+```
+
+`bEvicted` is the yes or no note that the run is over, and `||` means "or", so it is now enough on its own to leave without changing anything. A second change in the same pull request added the check to two more places: a regular going over to a rival crew or coming back, and an arrest scaring regulars off. Automated tests evict the player and then check that the customers stay as they were.
 
 ## The bus stop's description got the checkpoint backwards
 

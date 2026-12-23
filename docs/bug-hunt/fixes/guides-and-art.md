@@ -6,12 +6,14 @@ Written guides with wrong instructions, and pictures and models that looked wron
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**9 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**11 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
 - [A friend would not have seen the curtains open](#a-friend-would-not-have-seen-the-curtains-open)
 - [A friend's end-of-day card would have shown the day before](#a-friends-end-of-day-card-would-have-shown-the-day-before)
 - [A friend's lamp could have slid up as the game started](#a-friends-lamp-could-have-slid-up-as-the-game-started)
 - [Doreen's podcast played while Doreen was out](#doreens-podcast-played-while-doreen-was-out)
+- [The guide expected a new plant model to reset its own materials](#the-guide-expected-a-new-plant-model-to-reset-its-own-materials)
+- [The guide's plant leaves would have vanished from one side](#the-guides-plant-leaves-would-have-vanished-from-one-side)
 - [The list of data tables had fallen behind the tables](#the-list-of-data-tables-had-fallen-behind-the-tables)
 - [Small leaves would have barely shown burnt tips](#small-leaves-would-have-barely-shown-burnt-tips)
 - [The build weeks skipped steps and disagreed with other pages](#the-build-weeks-skipped-steps-and-disagreed-with-other-pages)
@@ -126,6 +128,60 @@ podcast was set to play through both.
 
 14.25 means a quarter past two, after both outings have ended. The sound has one start hour for every day, so it
 now stays quiet on some mornings when she is home.
+
+## The guide expected a new plant model to reset its own materials
+
+Build week 7 said that swapping the plant's model puts its own materials back. It doesn't: the materials set on the old model stay, slot for slot, so the leaf material could land on the wrong part of the next model. The guide now clears them after every swap. Nobody has tried the new steps in the editor yet.
+
+*Fixed 23 December 2026.* [Pull request 254](https://github.com/SubparSalad/FeloniousActivity/pull/254), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/c75530d7dbac).
+
+**What was broken**
+
+```diff
+@@ weeks-05-09.md @@
+- 3. Both ways: **Set Material by Name** … because swapping the model puts its own material back.
+```
+
+The build weeks are click-by-click steps for making the game in Unreal. A material is what gives a surface its look, and a slot is one paintable part of a model, such as the leaves or the stem. This step assumed that a new model arrives with its own materials on. It doesn't. What you set on a slot stays on that slot number when the model changes, and on the next model that number can be a different part of the plant.
+
+**What fixed it**
+
+```diff
+@@ weeks-05-09.md @@
++ 1. **Clear the old materials first.** …
++ … From **Loop Body**, add **Set Material** on `PlantMesh`. … leave **Material** empty.
++ 2. **Skip a dead plant.** …
++ 5. Both ways: **Set Material by Name** … because step 1 takes it off each time.
+```
+
+A new first step goes through every slot and empties it, so each model shows its own materials again. A **For Each Loop** does the same thing once for every item in a list. After that the leaf material is put on again, finding its slot by name. A dead plant has no leaf slot, so the second step leaves it out, which avoids red error messages.
+
+## The guide's plant leaves would have vanished from one side
+
+Build week 7 never said to tick Two Sided on the plant's leaf material. The leaves are flat sheets, so from one side they would have been gone. The step is in the guide now, with a check from above and from below.
+
+*Fixed 23 December 2026.* [Pull request 254](https://github.com/SubparSalad/FeloniousActivity/pull/254), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/c75530d7dbac).
+
+**What was broken**
+
+```diff
+@@ weeks-05-09.md @@
+! 1. In `Growing/`, right-click → **Material**, named `M_PlantLeaf`. Open it.
+```
+
+This step made the material, the look of the plant's leaves, and went straight on to their colors. Unreal draws only the front of a surface unless its material is marked **Two Sided**. A leaf here is one flat sheet with no back of its own, so anybody looking from the other side would have seen nothing there.
+
+**What fixed it**
+
+```diff
+@@ weeks-05-09.md @@
++ 1. In `Growing/`, … Open it. Then make it two-sided:
++ - Find the **Material** section in Details and tick the box next to **Two Sided**. …
++ The leaves are flat sheets with no thickness. …
++ … drag to see the leaves from above and from below: they should be there both ways. …
+```
+
+The step now says where the tick box is and why it matters. A check a few steps later has you turn the model and look at the leaves from both sides, and the table of problems got a row for leaves that vanish.
 
 ## The list of data tables had fallen behind the tables
 

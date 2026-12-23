@@ -6,16 +6,18 @@ The rules for the plant, the lamp, the jar, the scale and the bags.
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**19 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**21 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
 - [A bag the scale read as right was marked light](#a-bag-the-scale-read-as-right-was-marked-light)
 - [A lamp swapped during a long skip wasn't noticed](#a-lamp-swapped-during-a-long-skip-wasnt-noticed)
 - [A lamp switching every six hours made a plant flower](#a-lamp-switching-every-six-hours-made-a-plant-flower)
+- [A pinch on the scale counted buds the jar no longer had](#a-pinch-on-the-scale-counted-buds-the-jar-no-longer-had)
 - [A ripe plant with no buds could be cut for an empty batch](#a-ripe-plant-with-no-buds-could-be-cut-for-an-empty-batch)
 - [An empty pot went on growing after the harvest](#an-empty-pot-went-on-growing-after-the-harvest)
 - [Every guest's computer grew a plant of its own](#every-guests-computer-grew-a-plant-of-its-own)
 - [Guests ran their own drying tray and money](#guests-ran-their-own-drying-tray-and-money)
 - [News from the pot arrived before the plant's new look](#news-from-the-pot-arrived-before-the-plants-new-look)
+- [One bag could be paid for by two customers](#one-bag-could-be-paid-for-by-two-customers)
 - [One plant could fill two drying trays](#one-plant-could-fill-two-drying-trays)
 - [The jeweler's scale was held to one decimal place](#the-jewelers-scale-was-held-to-one-decimal-place)
 - [The scale showed buds that had already left the jar](#the-scale-showed-buds-that-had-already-left-the-jar)
@@ -126,6 +128,42 @@ A photoperiod plant starts to flower when its nights get long, and `LightHistory
 ```
 
 The new code looks for the longest unbroken night. `Run` counts dark hours in a row, going back to 0 at every lit hour, and `Longest` keeps the best run so far. `%` is the remainder after dividing, so walking the 24 hours twice joins the end of the list to its start, and a night that runs over that join still counts as one. The catch is that this also joins the newest hour to the oldest, so right after the lamp's timing changes, two short stretches of dark can still count as one night. Flowering now needs a night of at least 12 hours, and the automated tests try a steady timer, six on and six off, and a lamp check in the night.
+
+## A pinch on the scale counted buds the jar no longer had
+
+When the jar dried out or was burped while buds sat on the scale, adding or taking a pinch worked from the old weight, so the pan could show more than there was. Now the scale catches up with the jar before every pinch.
+
+*Fixed 23 December 2026.* [Pull request 255](https://github.com/SubparSalad/FeloniousActivity/pull/255), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/370afc405caf).
+
+**What was broken**
+
+```diff
+@@ CraftModel.cpp @@
+  float AddToPan(FPan& Pan, const PlantSim::FBatch& Batch, …
+  …
+! const float Added = Smaller(GrabSize(Rules, Grab, Random), GramsLeftOffPan(Batch, Pan));
+  …
+- float TakeFromPan(FPan& Pan, const FRules& Rules, EGrab Grab, FRandom& Random)
+  …
+  const float Taken = Smaller(GrabSize(Rules, Grab, Random), Positive(Pan.TrueGrams));
+```
+
+The buds on the scale's pan still belong to the jar, and drying or a burp makes the jar lighter without touching the pan. `AddToPan` asked how much of the jar was left off the pan, which is nothing once the pan shows more than the jar holds, but it left the too-heavy pan as it was. `TakeFromPan` was never even shown the jar (`Batch`), so it took its pinch off the old number.
+
+**What fixed it**
+
+```diff
+@@ CraftModel.cpp @@
+  float AddToPan(FPan& Pan, const PlantSim::FBatch& Batch, …
+  {
++   SettlePan(Pan, Batch);
+  …
++ float TakeFromPan(FPan& Pan, const PlantSim::FBatch& Batch, const FRules& Rules, …
+  {
++   SettlePan(Pan, Batch);
+```
+
+`SettlePan` lowers the pan to what the jar still holds. Adding and taking now both call it before they do anything else, and `TakeFromPan` is handed the jar so that it can. A new `ReadPan` does the same before it reads the scale. An automated test puts more on the pan than its jar holds, then adds, takes and reads.
 
 ## A ripe plant with no buds could be cut for an empty batch
 
@@ -289,6 +327,41 @@ The pot keeps the real plant in `Model` and a picture of it in `Look`, which is 
 ```
 
 `LookOf` works out how the plant looks now, and the new line stores that in `Look` right after each hour or night, before any news goes out. `Events` notes what happened, so it can be announced once the picture is ready. Players are still sent the look only once, when the whole skip is over.
+
+## One bag could be paid for by two customers
+
+With two players, one sealed bag could be paid for twice. A customer who makes a counter-offer is remembered with the bag's numbers, not the bag, so the same bag could go to the next customer at the door while the first was still thinking, and both paid. Now no bag can be offered to anyone else until the waiting customer is answered. The bag itself is still shared: the game rules don't take it out of the room, so the Unreal hand-over, not built yet, must hold it while a customer thinks, as the browser game does.
+
+*Fixed 23 December 2026.* [Pull request 255](https://github.com/SubparSalad/FeloniousActivity/pull/255), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/370afc405caf).
+
+**What was broken**
+
+```diff
+@@ EconomyModel.cpp @@
+  if (Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::AtDoor
+    …
+  {
+    return EOfferResult::NotAtDoor;
+  }
+! OpenTo(Economy, Setup, *Order, OutEvents);
+  …
+  Order->Bag = Bag;
+```
+
+`OfferBag` runs when you hold out a bag to a customer. It checked that their order was at the door and then carried on. `Order->Bag = Bag` writes a copy of the bag's numbers, such as its weight and grade, onto the order, while the bag itself stays where it was. So while one customer was still haggling over it, another player could offer the same bag to the next one. The `!` line is where the question about that was missing.
+
+**What fixed it**
+
+```diff
+@@ EconomyModel.cpp @@
++ if (std::any_of(Economy.Orders.begin(), Economy.Orders.end(),
++   [OrderId](const FOrder& Other) { return Other.Id != OrderId && Other.Status == EOrderStatus::Haggling; }))
++ {
++   return EOfferResult::AnswerFirst;
++ }
+```
+
+`any_of` looks through all the orders for another one that is `Haggling`. `!=` means "is not", so your own order doesn't count. If there is one, `return` leaves with a new answer, `AnswerFirst`, and nothing changes. The rules can't tell bags apart, so they hold back every bag until that haggle is answered. The browser game understands the new answer too, and an automated test brings two customers to the door at once.
 
 ## One plant could fill two drying trays
 

@@ -6,17 +6,22 @@ The rules for cash, the bank, the people you pay and the crew across town. Most 
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**11 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**16 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
 - [A giant deposit could wrap the bank balance below zero](#a-giant-deposit-could-wrap-the-bank-balance-below-zero)
 - [A manager who never worked still did the whole job](#a-manager-who-never-worked-still-did-the-whole-job)
 - [A raise given and taken back beat giving no raise at all](#a-raise-given-and-taken-back-beat-giving-no-raise-at-all)
 - [A wrong table row could have turned street cash clean](#a-wrong-table-row-could-have-turned-street-cash-clean)
 - [Cutting a wage to one cent made firing cost five cents](#cutting-a-wage-to-one-cent-made-firing-cost-five-cents)
+- [Money spent after an arrest went unnoticed for the rest of the day](#money-spent-after-an-arrest-went-unnoticed-for-the-rest-of-the-day)
+- [Padded takings hid spending from the money investigator](#padded-takings-hid-spending-from-the-money-investigator)
 - [Paying wages a few cents at a time cost no tax](#paying-wages-a-few-cents-at-a-time-cost-no-tax)
+- [Settling one tax letter wiped an earlier finding too](#settling-one-tax-letter-wiped-an-earlier-finding-too)
 - [Signing a deal and breaking it cancelled every rival move](#signing-a-deal-and-breaking-it-cancelled-every-rival-move)
+- [The money investigator got three sums wrong](#the-money-investigator-got-three-sums-wrong)
 - [Two huge piles of cash counted as no cash at all](#two-huge-piles-of-cash-counted-as-no-cash-at-all)
 - [Two loopholes let extra street money through the laundromat](#two-loopholes-let-extra-street-money-through-the-laundromat)
+- [You could pay to answer a case that had already gone cold](#you-could-pay-to-answer-a-case-that-had-already-gone-cold)
 - [A late court bill could take the rent money out of the jar](#a-late-court-bill-could-take-the-rent-money-out-of-the-jar)
 - [The crew had one excuse each, and a one-seat van gave lifts](#the-crew-had-one-excuse-each-and-a-one-seat-van-gave-lifts)
 
@@ -179,6 +184,74 @@ Severance is the money you hand somebody when you let them go. `bSoftened` notes
 
 A new function, `FullSeverance`, works out a week's pay. `AskedWage` is what they'd ask at their skill today, and `A ? B : C` picks B when A is true and C when it isn't, here the bigger of that wage and the one they have now. So however far you cut the wage on the way out, a week never costs less than five shifts at what they'd ask. Somebody paid more than that has their week counted at the higher wage, though cutting it back to what they'd ask still lowers the week.
 
+## Money spent after an arrest went unnoticed for the rest of the day
+
+After an arrest, the money investigator ignored everything you spent for the rest of that day. Spending flags about money from before the arrest, even money you had already settled, could also turn up again in the next case. Now only what was spent before the investigator hears of the arrest is set aside. The investigator is switched off until a later stage.
+
+*Fixed 23 December 2026.* [Pull request 252](https://github.com/SubparSalad/FeloniousActivity/pull/252), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/6d7f81edf72c).
+
+**What was broken**
+
+```diff
+@@ InvestigatorModel.cpp @@
+  if (Case.CaseNumber != File.CaseNumber)
+  {
+    …
+-   File.UsedThroughDay = Today;
+-   File.SettledMinute = 0;
+```
+
+This runs when the investigator sees that the case has a new number, which is how they learn of an arrest. `UsedThroughDay` means that days up to this one are dealt with and aren't counted again, so setting it to `Today` wrote off the whole day, including hours that hadn't happened yet. `SettledMinute` remembers that some money is already dealt with while the Cover meter, the game's tally of unexplained spending, still shows it. Setting it to 0 forgot that, so old money could be flagged again.
+
+**What fixed it**
+
+```diff
+@@ InvestigatorModel.cpp @@
++ if (File.TrailCount > 0 && File.Trail[File.TrailCount - 1].Day == Today)
++ {
++   File.Trail[File.TrailCount - 1].Shown = 0;
++   File.Trail[File.TrailCount - 1].Pay = 0;
++ }
++ File.UsedThroughDay = Today - 1;
++ // The Cover meter still shows that money for a month, and it mustn't come back.
++ File.SettledMinute = std::max<std::int64_t>(File.Minute, 1);
+```
+
+The trail is the investigator's list of days, and `TrailCount - 1` is its last line, because counting starts at 0. If that line is today's, what is on it so far is wiped, and today stays open for anything spent later. The arrest is now remembered in `SettledMinute`, so for a month, while nothing new worth a case shows, flags about the old money are taken back out of the case file. An automated test arrests the player, buys three cars the same day and checks that the money counts.
+
+## Padded takings hid spending from the money investigator
+
+Takings a front business declared that it could never have earned still counted as honest pay, so padding the books also hid spending from the money investigator. Only takings the business could have earned count now. The investigator is switched off until a later stage.
+
+*Fixed 23 December 2026.* [Pull request 252](https://github.com/SubparSalad/FeloniousActivity/pull/252), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/6d7f81edf72c).
+
+**What was broken**
+
+```diff
+@@ InvestigatorModel.cpp @@
+  ReadNew(Money.Salary, File.PayRead, …
+  {
+    …
+!   Line.Pay = AddUp(Line.Pay, Entry.Amount);
+  });
+```
+
+The investigator keeps a line for each day, with the money you were seen to spend or bank, and the honest pay that explains it. This adds what your front businesses paid you to the pay side. A front's books can declare sales it never made, if you put extra cash through the till, and that was paid out to you too. Nothing here asked whether the business could have earned that much, so the padding explained your spending like real pay.
+
+**What fixed it**
+
+```diff
+@@ InvestigatorModel.cpp @@
++ for (const LaunderingSim::FFront& Front : Money.Fronts)
+  …
++ const FCents Over = std::max<FCents>(0, Books.Reported - Books.Believable);
++ const FCents Kept = Percent(Over, std::max(0.f, 100.f - MoneySetup.Laws.IncomeTaxPercent), false);
+  …
++ Line.Pay = std::max<FCents>(0, Line.Pay - Kept);
+```
+
+`for` goes through your fronts one at a time and reads each one's last week of books. `Reported` is what the books declared and `Believable` is the most the business could have taken, so `Over` is the padding. `Kept` is what is left of it after income tax, and that now comes off the day's honest pay. `std::max` with a 0 stops a number going below nothing. An automated test puts far more cash through a laundromat than it could earn, buys cars, and checks that a letter still comes.
+
 ## Paying wages a few cents at a time cost no tax
 
 Wages paid through a front cost 8% tax on top, worked out on each payment and rounded to the nearest cent. On a payment of six cents that rounds to nothing, so a week's wages paid six cents at a time cost no tax at all. Now the tax on each payment is rounded up, and paying in pieces never costs less than paying at once. This is the crew of Update 2, which isn't in the game yet.
@@ -206,6 +279,36 @@ This works out the tax on one payment, and `std::llround` rounds it to the neare
 ```
 
 `Rate` is the tax in ten-thousandths, 800 for 8%, so the sum needs whole numbers only. Dividing whole numbers throws away the remainder, so adding 9999 before dividing by 10000 rounds any leftover up to a whole cent. `%` gives what is left after a division, and it is used here to split a huge payment so that no step grows too big. Six cents now carries one cent of tax.
+
+## Settling one tax letter wiped an earlier finding too
+
+Settling a later tax letter also removed an earlier net worth analysis the investigator had already filed, so a player could clear a finding by paying for the next letter. Settling now takes only the money meter's spending flags, never a filed analysis. The investigator is switched off until a later stage.
+
+*Fixed 23 December 2026.* [Pull request 252](https://github.com/SubparSalad/FeloniousActivity/pull/252), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/6d7f81edf72c).
+
+**What was broken**
+
+```diff
+@@ InvestigatorModel.cpp @@
+- bool IsLifestyle(CaseSim::EEvidence Kind)
+  …
+- return Kind == CaseSim::EEvidence::NetWorthGap || Kind == CaseSim::EEvidence::NetWorthAnalysis;
+  …
+- WithdrawLifestyle(Case, [Sent, bNothingNew](…
+```
+
+The case file is the police's pile of evidence against you. A `NetWorthGap` in it is a flag that you spend more than you can explain. A `NetWorthAnalysis` is the investigator's written finding, filed when a letter went unanswered. `IsLifestyle` said yes to both kinds (`||` means "or"). So settling withdrew both kinds, for everything already in the file when the new letter went out, and an earlier finding was always in there by then.
+
+**What fixed it**
+
+```diff
+@@ InvestigatorModel.cpp @@
++ if (Item.Kind == CaseSim::EEvidence::NetWorthGap && !Item.bWithCourt && … && Which(Item))
+  …
+    CaseSim::WithdrawItem(Case, Item.Id);
+```
+
+The rule now names one kind only. A piece of evidence is taken out when it is a spending flag (`&&` means "and"), isn't with a court yet (`!` means "not"), belongs to this case and passes the test that was handed in, `Which`. A finding that was already filed stays, since nobody paid for that money. An automated test leaves one letter unanswered, settles a later, smaller one, and checks that the first finding is still there.
 
 ## Signing a deal and breaking it cancelled every rival move
 
@@ -242,6 +345,42 @@ A rival crew's next move waits in a slot called `Pending`, and `FPending()` is a
 ```
 
 Signing now leaves the move in `Pending`. `EMove::Count` stands for "no move", so `bPending` now means a move is waiting and no deal is holding it back (`!=` means "is not", `!` means "not", `&&` means "and" and `||` means "or"). When a deal ends, the move is forgotten unless you were the one who broke it. And once a waiting move's hour has come, signing answers `NotNow` until it has landed. A later change in the same pull request also forgets the move when a deal that renews itself has been kept for a whole term.
+
+## The money investigator got three sums wrong
+
+The money investigator got three sums wrong. Paying a settlement or an accountant from old savings still excused new unexplained money, any stay in a cell gave a waiting letter its full answer time all over again, and one shop's padded books could cancel another shop's honest pay. All three are fixed. The investigator is switched off until a later stage.
+
+*Fixed 23 December 2026.* [Pull request 252](https://github.com/SubparSalad/FeloniousActivity/pull/252), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/03938bb1822b).
+
+**What was broken**
+
+```diff
+@@ InvestigatorModel.cpp @@
+! const FCents Covered = std::min(Paid, std::max<FCents>(0, Shown - Pay));
+  …
+- const int Days = File.Stage == EStage::Asking ? Data.Rules.AnswerDays : 0;
+- const std::int64_t Back = LaunderingSim::StartOfDay(HomeDay) + … Days …
+- File.DueMinute = std::max(File.DueMinute, Back);
+  …
+- const FCents Kept = Percent(Over, std::max(0.f, 100.f - MoneySetup.Laws.IncomeTaxPercent), false);
+```
+
+The first line decides how much new money to excuse because it went on the settlement or the accountant, at most the price, `Paid`. It never asked where the payment came from, so paying from old savings excused new money too. The next three run after a stay in a cell, and moved a waiting letter's date to a full answer time after you got home, however short the stay. The last is the padding taken off a day's pay. That pay is all your shops added together, so taking off more than the padded shop had paid in ate into the others.
+
+**What fixed it**
+
+```diff
+@@ InvestigatorModel.cpp @@
++ Paid = std::min(Paid, std::max<FCents>(0, Deposited - Money.Bank));
+  …
++ const int Held = std::max(0, HomeDay - LaunderingSim::DayOf(File.Minute));
++ File.DueMinute += static_cast<std::int64_t>(Held) * MinutesPerDay;
+  …
++ const FCents Earned = std::max<FCents>(0, Books.Profit - Books.Tax - Books.PaidToSeller);
++ const FCents Kept = std::min(Earned, Percent(Over, …
+```
+
+`Deposited` adds up the recent cash deposits made since the letter, and `Money.Bank` is what is left after paying. So only the part of the price that old savings couldn't cover is excused. `Held` counts the days away, and `+=` adds them to the date the letter already had. `Earned` is what that one shop really paid you, and `std::min` picks the smaller number, so a shop can't cancel more than its own pay. Nothing calls the part for a stay in a cell yet, which waits for stage 3.
 
 ## Two huge piles of cash counted as no cash at all
 
@@ -334,6 +473,38 @@ The investigator announces a visit by letter. This asked only whether the day fo
 ```
 
 `AwayUntilDay` is the day you get out, which the arrest code now passes on, and no letter goes out before it. A visit that was announced for a day you'll miss is put off, and one already under way goes on. The same change also makes a damaged save, where the shop's clock and the bank's disagree, go by the bank's.
+
+## You could pay to answer a case that had already gone cold
+
+The accountant and the tax settlement took money even when the case had already gone cold, so a player could pay for nothing. Both now need the case to be open. The investigator is switched off until a later stage.
+
+*Fixed 23 December 2026.* [Pull request 252](https://github.com/SubparSalad/FeloniousActivity/pull/252), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/6d7f81edf72c).
+
+**What was broken**
+
+```diff
+@@ InvestigatorModel.cpp @@
+- EAnswer HireAccountant(FFile& File, const FData& Data, LaunderingSim::FMoney& Money, …
+  …
+- if (File.Stage != EStage::Asking)
+  …
+- if (File.Stage != EStage::Asking || Case.CaseNumber != File.CaseNumber)
+```
+
+These lines belong to the two ways of paying to answer the investigator's letter, an accountant and a settlement. `Stage` says how far the inquiry has got, and `Asking` means a letter is out (`!=` means "is not"). The investigator only closes the inquiry on a cold case at their next look, so until then the stage still said `Asking`. The accountant's code was never even handed the case. The settlement checked which case it was, but not whether that case was still open.
+
+**What fixed it**
+
+```diff
+@@ InvestigatorModel.cpp @@
++ EAnswer HireAccountant(FFile& File, const FData& Data, const CaseSim::FCase& Case, …
+  …
++ if (File.Stage != EStage::Asking || Case.CaseNumber != File.CaseNumber || Case.State != CaseSim::ECaseState::Open)
+  {
+    return EAnswer::NothingAsked;
+```
+
+The accountant's code is now given the case, so it can ask. `||` means "or", so any one of these three is enough to leave with "nothing asked", before any money moves. A case that has gone cold is not `Open`. An automated test lets a case go cold, tries to settle, and checks that the bank keeps every cent.
 
 ## A late court bill could take the rent money out of the jar
 

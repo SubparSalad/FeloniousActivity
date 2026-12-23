@@ -6,12 +6,13 @@ The rules for how much the police notice, and for what happens when they come. M
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**12 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**13 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
 - [A deputy sent even those meant to stay back to the stairs](#a-deputy-sent-even-those-meant-to-stay-back-to-the-stairs)
 - [A sentence with no end could cost you your place](#a-sentence-with-no-end-could-cost-you-your-place)
 - [Changing the wake-up hour gave a save two mornings, or none](#changing-the-wake-up-hour-gave-a-save-two-mornings-or-none)
 - [Heat picked up after midnight was on no day's summary](#heat-picked-up-after-midnight-was-on-no-days-summary)
+- [One player's arrest sent away the other player's customer](#one-players-arrest-sent-away-the-other-players-customer)
 - [The police could knock before the inspection notice went up](#the-police-could-knock-before-the-inspection-notice-went-up)
 - [A knock at 10 p.m. sharp could count as an evening visit](#a-knock-at-10-pm-sharp-could-count-as-an-evening-visit)
 - [An arrest scared off a regular who had already left you](#an-arrest-scared-off-a-regular-who-had-already-left-you)
@@ -165,6 +166,46 @@ The day's summary couldn't show the heat picked up between midnight and waking u
 ```
 
 `DayOf` gives the day number of a time, so the two differ (`!=`) only when midnight passed in this hour. Then the report carries a copy of the finished log, `Yesterday`, and `StartSummary` starts the heat part afresh for the new day. `StartDay` still runs at wake-up, but it now clears only the visitors and close calls. A new test plays six days, with a lamp showing through the window one night, and checks that every bit of heat lands on a summary.
+
+## One player's arrest sent away the other player's customer
+
+With two players, one player's arrest was done to the whole room: it sent away the customer the other player was serving and cancelled tonight's order, though somebody was still home. Now, when the rules are told somebody is still home, the customer at the door or haggling stays, and so do today's orders that were already texted, and those customers aren't scared off. An arrest before the day's texts go out still costs that day's orders, because every regular holds off while somebody is inside. The jar, the bags, the regulars who hold off and the rent are still shared and still taken or changed as before: who pays for an arrest is an open choice in the multiplayer plan. Co-op with arrests comes with stage 3.
+
+*Fixed 23 December 2026.* [Pull request 255](https://github.com/SubparSalad/FeloniousActivity/pull/255), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/370afc405caf), [2](https://github.com/SubparSalad/FeloniousActivity/commit/06eb795f263b).
+
+**What was broken**
+
+```diff
+@@ CaughtKeeps.cpp @@
+  Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
+-   [Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer; }), …
+  …
+- Economy.Orders.clear();
+```
+
+An order is the game's note of somebody who has texted, is coming over or stands at the door. After an arrest, some regulars are scared off, and the first piece removed every order of each of them (`==` asks whether two things are the same). `clear` then emptied the whole list once somebody was taken inside. Neither line could ask whether anybody was still at home, because nothing told this code about a second player.
+
+**What fixed it**
+
+```diff
+@@ CaughtKeeps.cpp @@
++ const bool bAtTheDoor = Order.Status == EOrderStatus::AtDoor || Order.Status == EOrderStatus::Haggling;
++ const bool bTonight = (Order.Status == EOrderStatus::Texted || Order.Status == EOrderStatus::Accepted)
++   && CaseSim::DayOf(Order.VisitMinute) <= CaseSim::DayOf(Has.Economy->Minute);
++ return Has.bSomebodyStillHome && (bAtTheDoor || bTonight);
+  …
++ Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
++   [&Has](const EconomySim::FOrder& Order) { return !StaysForWhoeverIsHome(Has, Order); }), …
+```
+
+`bSomebodyStillHome` is a new yes or no note that says another player was not arrested. The first four lines are the new question asked about each order. It stays when somebody is home (`&&` means "and") and its customer is at the door, haggling, or expected today (`||` means "or"). `remove_if` now removes only the orders that don't stay, because `!` means "not". The removal for scared-off regulars asks the same question.
+
+```diff
+@@ CaughtKeeps.cpp @@
++ else if (!Regular.bElsewhere && !IsServedByWhoeverIsHome(Has, static_cast<int>(Index))) // …
+```
+
+A second change, in the same pull request, was about who gets scared. Keeping the order was not enough, as the same customer could still stop texting and say goodbye while standing at the other player's door. Now anybody with an order that stays is left off the list of people to scare. An automated test arrests one player with a partner at home, then serves the customers who stayed. Nothing in the game sets the new note yet.
 
 ## The police could knock before the inspection notice went up
 

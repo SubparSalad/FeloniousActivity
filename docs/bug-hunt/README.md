@@ -92,7 +92,9 @@ Every bug found in Felonious Activity so far: what went wrong, what was done abo
 - [A lamp swapped during a long skip wasn't noticed](fixes/growing.md#a-lamp-swapped-during-a-long-skip-wasnt-noticed)
 - [A lamp switching every six hours made a plant flower](fixes/growing.md#a-lamp-switching-every-six-hours-made-a-plant-flower)
 - [A manager who never worked still did the whole job](fixes/money.md#a-manager-who-never-worked-still-did-the-whole-job)
+- [A pinch on the scale counted buds the jar no longer had](fixes/growing.md#a-pinch-on-the-scale-counted-buds-the-jar-no-longer-had)
 - [A raise given and taken back beat giving no raise at all](fixes/money.md#a-raise-given-and-taken-back-beat-giving-no-raise-at-all)
+- [A regular took every moldy free sample you handed over](fixes/people-and-words.md#a-regular-took-every-moldy-free-sample-you-handed-over)
 - [A regular who almost never orders texted every day](fixes/people-and-words.md#a-regular-who-almost-never-orders-texted-every-day)
 - [A ripe plant with no buds could be cut for an empty batch](fixes/growing.md#a-ripe-plant-with-no-buds-could-be-cut-for-an-empty-batch)
 - [A sentence with no end could cost you your place](fixes/police.md#a-sentence-with-no-end-could-cost-you-your-place)
@@ -105,15 +107,22 @@ Every bug found in Felonious Activity so far: what went wrong, what was done abo
 - [Guests ran their own drying tray and money](fixes/growing.md#guests-ran-their-own-drying-tray-and-money)
 - [Heat picked up after midnight was on no day's summary](fixes/police.md#heat-picked-up-after-midnight-was-on-no-days-summary)
 - [Lenny's years on the buses didn't add up](fixes/people-and-words.md#lennys-years-on-the-buses-didnt-add-up)
+- [Money spent after an arrest went unnoticed for the rest of the day](fixes/money.md#money-spent-after-an-arrest-went-unnoticed-for-the-rest-of-the-day)
 - [Nadia blamed all weak bud on the day it was cut](fixes/people-and-words.md#nadia-blamed-all-weak-bud-on-the-day-it-was-cut)
 - [News from the pot arrived before the plant's new look](fixes/growing.md#news-from-the-pot-arrived-before-the-plants-new-look)
+- [One bag could be paid for by two customers](fixes/growing.md#one-bag-could-be-paid-for-by-two-customers)
 - [One plant could fill two drying trays](fixes/growing.md#one-plant-could-fill-two-drying-trays)
+- [One player's arrest sent away the other player's customer](fixes/police.md#one-players-arrest-sent-away-the-other-players-customer)
+- [Padded takings hid spending from the money investigator](fixes/money.md#padded-takings-hid-spending-from-the-money-investigator)
 - [Paying wages a few cents at a time cost no tax](fixes/money.md#paying-wages-a-few-cents-at-a-time-cost-no-tax)
+- [Regulars could still change their minds after you were evicted](fixes/people-and-words.md#regulars-could-still-change-their-minds-after-you-were-evicted)
+- [Settling one tax letter wiped an earlier finding too](fixes/money.md#settling-one-tax-letter-wiped-an-earlier-finding-too)
 - [Signing a deal and breaking it cancelled every rival move](fixes/money.md#signing-a-deal-and-breaking-it-cancelled-every-rival-move)
 - [The bus stop's description got the checkpoint backwards](fixes/people-and-words.md#the-bus-stops-description-got-the-checkpoint-backwards)
 - [The day-length choices left out the full demo's own day](fixes/people-and-words.md#the-day-length-choices-left-out-the-full-demos-own-day)
 - [The jeweler's scale was held to one decimal place](fixes/growing.md#the-jewelers-scale-was-held-to-one-decimal-place)
 - [The midweek deal would have shown the wrong day](fixes/people-and-words.md#the-midweek-deal-would-have-shown-the-wrong-day)
+- [The money investigator got three sums wrong](fixes/money.md#the-money-investigator-got-three-sums-wrong)
 - [The neighbor's follow-up visits came hours late](fixes/people-and-words.md#the-neighbors-follow-up-visits-came-hours-late)
 - [The police could knock before the inspection notice went up](fixes/police.md#the-police-could-knock-before-the-inspection-notice-went-up)
 - [The scale showed buds that had already left the jar](fixes/growing.md#the-scale-showed-buds-that-had-already-left-the-jar)
@@ -123,16 +132,7 @@ Every bug found in Felonious Activity so far: what went wrong, what was done abo
 - [Two loopholes let extra street money through the laundromat](fixes/money.md#two-loopholes-let-extra-street-money-through-the-laundromat)
 - [Two of Plumber's lines shared one name](fixes/people-and-words.md#two-of-plumbers-lines-shared-one-name)
 - [Wren was said to knock later than the game ever lets her](fixes/people-and-words.md#wren-was-said-to-knock-later-than-the-game-ever-lets-her)
-- With two players, one player's arrest was done to the whole room: it sent away the customer the other player was serving and cancelled tonight's order, though somebody was still home. Now, when the rules are told somebody is still home, the customer at the door or haggling stays, and so do today's orders that were already texted, and those customers aren't scared off. An arrest before the day's texts go out still costs that day's orders, because every regular holds off while somebody is inside. The jar, the bags, the regulars who hold off and the rent are still shared and still taken or changed as before: who pays for an arrest is an open choice in the multiplayer plan. Co-op with arrests comes with stage 3.
-- The accountant and the tax settlement took money even when the case had already gone cold, so a player could pay for nothing. Both now need the case to be open. The investigator is switched off until a later stage.
-- Takings a front business declared that it could never have earned still counted as honest pay, so padding the books also hid spending from the money investigator. Only takings the business could have earned count now. The investigator is switched off until a later stage.
-- After an arrest, the money investigator ignored everything spent for the rest of that day, and a settlement or spending flag from before the arrest could come back. Now only the money the case went to court over is set aside. The investigator is switched off until a later stage.
-- The money investigator could be fooled in three ways: paying from old savings let new dirty spending pass as settlement money, repeated one-night arrests renewed the whole answer time, and one shop's padded books could eat another shop's honest pay. All three are fixed. The investigator is switched off until a later stage.
-- Settling a later tax letter also removed an earlier net worth analysis the investigator had already filed, so a player could clear a finding by paying for the next letter. Settling now takes only the money meter's spending flags, never a filed analysis. The investigator is switched off until a later stage.
-- A regular used to take every moldy free sample handed over in one visit, twelve of twelve. Now they take one. They take no other while it's still going to make them sick, or while they remember that it did. Samples belong to demo version 3, which can't be played yet.
-- With two players, one sealed bag could be paid for twice. A customer who makes a counter-offer is remembered with the bag's numbers, not the bag, so the same bag could go to the next customer at the door while the first was still thinking, and both paid. Now no bag can be offered to anyone else until the waiting customer is answered. The bag itself is still shared: the game rules don't take it out of the room, so the Unreal hand-over, not built yet, must hold it while a customer thinks, as the browser game does.
-- After eviction, when the run is over, another part of the game could still change what a customer remembers and how much they trust you. Now nothing new is recorded.
-- When the jar dried out or was burped while buds sat on the scale, adding or taking a pinch worked from the old weight, so the pan could show more than there was. Now the scale catches up with the jar before every pinch.
+- [You could pay to answer a case that had already gone cold](fixes/money.md#you-could-pay-to-answer-a-case-that-had-already-gone-cold)
 
 **Saves**
 
@@ -162,9 +162,9 @@ Every bug found in Felonious Activity so far: what went wrong, what was done abo
 - [A friend would not have seen the curtains open](fixes/guides-and-art.md#a-friend-would-not-have-seen-the-curtains-open)
 - [A friend's end-of-day card would have shown the day before](fixes/guides-and-art.md#a-friends-end-of-day-card-would-have-shown-the-day-before)
 - [A friend's lamp could have slid up as the game started](fixes/guides-and-art.md#a-friends-lamp-could-have-slid-up-as-the-game-started)
+- [The guide expected a new plant model to reset its own materials](fixes/guides-and-art.md#the-guide-expected-a-new-plant-model-to-reset-its-own-materials)
+- [The guide's plant leaves would have vanished from one side](fixes/guides-and-art.md#the-guides-plant-leaves-would-have-vanished-from-one-side)
 - [The list of data tables had fallen behind the tables](fixes/guides-and-art.md#the-list-of-data-tables-had-fallen-behind-the-tables)
-- Build week 7 said that swapping the plant's model puts its own materials back. It doesn't: the materials set on the old model stay, slot for slot, so the leaf material could land on the wrong part of the next model. The guide now clears them after every swap. Nobody has tried the new steps in the editor yet.
-- Build week 7 never said to tick Two Sided on the plant's leaf material. The leaves are flat sheets, so from one side they would have been gone. The step is in the guide now, with a check from above and from below.
 
 **Tools**
 
