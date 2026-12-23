@@ -1,6 +1,6 @@
 Name,Speaker,Situation,Channel,Line,Version,Note,Slice
 Lenny_FirstOrder_01,Lenny,FirstOrder,Text,Hello this is Lenny. A man at the bus stop gave me your number. He said you're the new guy. Or gal. Or whoever. He did not specify. One bag around {Time}? - Lenny,1,,
-Lenny_Order_01,Lenny,Order,Text,"Good evening. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny",1,,
+Lenny_Order_01,Lenny,Order,Text,"Good day. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny",1,,
 Lenny_Order_02,Lenny,Order,Text,"Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny",1,,
 Lenny_Order_03,Lenny,Order,Text,Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny,1,,
 Lenny_Order_04,Lenny,Order,Text,"Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny",1,,
@@ -8,19 +8,54 @@ Lenny_Order_05,Lenny,Order,Voicemail,"Hello, this is a voicemail. From Lenny. Yo
 Lenny_Declined_01,Lenny,Declined,Text,That's all right. I'll survive. Probably. LOL - Lenny,1,,
 Lenny_Declined_02,Lenny,Declined,Text,Understood. I will wait by the phone. Not literally. My back won't let me - Lenny,1,"Turned-down replies for the dry spell between the stash jar running out and the first harvest, so one line doesn't repeat (docs/proposals/opening-days.md).",
 Lenny_Declined_03,Lenny,Declined,Text,No problem at all. Tell the plant I said hello. LOL - Lenny,1,,
+Lenny_Declined_04,Lenny,Declined,Text,"That's fine. I had the evening set aside, so now I have an evening. I'll think of something - Lenny",1,,
+Lenny_Declined_05,Lenny,Declined,Text,"No harm done. I'll listen for the number nine instead. It's due, which means nothing - Lenny",1,,
+Lenny_Declined_06,Lenny,Declined,Text,Understood. Please don't feel bad. I have a crossword and a working lamp. I'm practically busy - Lenny,1,,
+Lenny_Declined_07,Lenny,Declined,Text,"Not to worry. I'd already put my shoes on, so I'll take them for a walk round the kitchen - Lenny",1,,
+Lenny_Declined_08,Lenny,Declined,Text,All right. I'll put the envelope back in the drawer. It was looking forward to this more than I was - Lenny,1,,
 Lenny_DoorHello_01,Lenny,DoorHello,Door,Knock knock. Knock. It's Lenny. Obviously.,1,,
-Lenny_DoorHello_02,Lenny,DoorHello,Door,It's Lenny. I'd wave but you can't see me. I'm waving.,1,,
+Lenny_DoorHello_02,Lenny,DoorHello,Door,It's Lenny. I'm leaning on your wall. I'll put it back how I found it.,1,,
+Lenny_DoorHello_03,Lenny,DoorHello,Door,It's Lenny. I stopped on the third floor to look at a radiator. There was nothing to see. I needed the stop.,1,,
+Lenny_DoorHello_04,Lenny,DoorHello,Door,It's Lenny. I have soup in the bag and money in the envelope. Please don't let me mix those up again.,1,,
+Lenny_DoorHello_05,Lenny,DoorHello,Door,Hello. It's Lenny. I'm early. I walked slower and I'm still early. I don't know what to tell you.,1,,
+Lenny_DoorHello_06,Lenny,DoorHello,Door,"It's Lenny. That was the knock. If it ever sounds wrong, it's the door. It's never me.",1,,
+Lenny_DoorHello_07,Lenny,DoorHello,Door,It's Lenny. Your chain's on. Good. Mine broke years ago. Nobody's noticed. Nobody's tried.,1,,
 Lenny_Haggle_01,Lenny,Haggle,Door,"Would you take {OfferPrice}? I found a coupon. It's for soup, but it's the spirit of the thing.",1,,
-Lenny_Haggle_02,Lenny,Haggle,Door,{OfferPrice}? For a loyal customer? For a man with one working knee?,1,,
-Lenny_MetInMiddle_01,Lenny,MetInMiddle,Door,{MiddlePrice}. You're a saint. A criminal saint. They have those.,1,,
-Lenny_HeldPays_01,Lenny,HeldPays,Door,Worth a shot. Here you go. Pleasure doing crimes with you.,1,,
-Lenny_HeldLeaves_01,Lenny,HeldLeaves,Door,Then I'm afraid I'm going to go sit in my car and think about my choices. Goodnight.,1,,
-Lenny_TooExpensive_01,Lenny,TooExpensive,Door,{Price}? I could buy a used tire for that. Not a good one. But still.,1,,
+Lenny_Haggle_02,Lenny,Haggle_Again,Door,{OfferPrice}? For a loyal customer? For a man with one working knee?,1,,
+Lenny_Haggle_03,Lenny,Haggle,Door,"{OfferPrice}? I ask because the bus fare went up, and nobody haggled with me about that.",1,,
+Lenny_Haggle_04,Lenny,Haggle,Door,Would {OfferPrice} do? I had a discount at the depot canteen for thirty years. I mention it as precedent.,1,,
+Lenny_Haggle_05,Lenny,Haggle,Door,{OfferPrice}. I'm told you start low and act hurt. I'm not acting. It's my back.,1,,
+Lenny_Haggle_06,Lenny,Haggle,Door,"{OfferPrice}, and I'll tell you what's wrong with your radiator. I can tell from here. It isn't good news.",1,,
+Lenny_Haggle_07,Lenny,Haggle,Door,I can do {OfferPrice}. I could do more when my check comes. The check keeps its own hours.,1,,
+Lenny_MetInMiddle_01,Lenny,MetInMiddle,Door,{MiddlePrice}. Thank you. I'll break it to the envelope gently. It was braced for worse.,1,,
+Lenny_HeldPays_01,Lenny,HeldPays,Door,"Worth asking. Full price, then. It's all fives. I counted them on the bus, which I don't recommend.",1,,
+Lenny_HeldLeaves_01,Lenny,HeldLeaves,Door,Then I'll go and sit in my car. It doesn't run. It's where I do my thinking. Goodnight.,1,,
+Lenny_TooExpensive_01,Lenny,TooExpensive,Door,{Price}? I rebuilt a gearbox for less. It was 1994 and it was the county's gearbox. But still.,1,,
 Lenny_Thanks_01,Lenny,Thanks,Door,Thank you. You're the most dependable person in my life. That's not a compliment to my life.,1,,
-Lenny_Thanks_02,Lenny,Thanks,Door,Pleasure as always. Same knock next time.,1,,
-Lenny_LightBag_01,Lenny,LightBag,Door,Small question. This bag feels light. Either that or my hands are getting stronger.,1,,
+Lenny_Thanks_02,Lenny,Thanks_Again,Door,Thank you. That was my errand for today. I had one errand and I did it well.,1,,
+Lenny_Thanks_03,Lenny,Thanks,Door,Thank you. I'm going to lean here one more minute. It isn't you. It's the four flights back down.,1,,
+Lenny_Thanks_04,Lenny,Thanks,Door,Thank you. I'll walk home past the depot. It isn't on the way. It's never been on the way.,1,,
+Lenny_Thanks_05,Lenny,Thanks,Door,Thank you. I've written you on the calendar. You're the only thing on it that isn't trash day.,1,,
+Lenny_Thanks_06,Lenny,Thanks_Again,Door,Thank you. All fives again. I ask for them specially. The woman at the bank has stopped asking why.,1,,
+Lenny_Thanks_07,Lenny,Thanks,Door,Thank you. You opened the door like you expected me. I'm going to think about that on the bus.,1,,
+Lenny_LightBag_01,Lenny,LightBag,Door,Small question. I have a scale in my pocket. I'd rather not introduce the two of you. Is this bag light?,1,,
+Lenny_LightBag_02,Lenny,LightBag,Door,I don't like to say it. The bag's a little shy. I'll weigh it at home and hope I owe you an apology.,1,,
+Lenny_LightBag_03,Lenny,LightBag,Door,This one's light. I held a lot of bolts in thirty years. The hand knows. The hand is rarely thanked.,1,,
+Lenny_LightBag_04,Lenny,LightBag,Door,"It feels under. I could be wrong. I was wrong in 1996, about a fan belt. That felt different.",1,,
+Lenny_LightBag_05,Lenny,LightBag,Door,"A little light, I think. I'm not upset. I'd rather hear it from you than from the scale. The scale gloats.",1,,
+Lenny_LightBag_06,Lenny,LightBag,Door,Is this the whole bag? I ask because the envelope was the whole envelope.,1,,
 Lenny_HeavyBag_01,Lenny,HeavyBag,Text,The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny,1,,
+Lenny_HeavyBag_02,Lenny,HeavyBag,Text,I weighed it. Then I weighed a can of soup to check the scale. The scale is fine. You were generous. Thank you - Lenny,1,,
+Lenny_HeavyBag_03,Lenny,HeavyBag,Text,"There was extra in the bag. I assume on purpose. If not, please don't tell me. I've already been pleased - Lenny",1,,
+Lenny_HeavyBag_04,Lenny,HeavyBag,Text,The scale said over. It has never said over. It's been in the family since before the argument - Lenny,1,,
+Lenny_HeavyBag_05,Lenny,HeavyBag,Text,"Somebody put in more than I paid for. People have given me extra before, but it was usually advice - Lenny",1,,
+Lenny_HeavyBag_06,Lenny,HeavyBag,Text,The bag was heavy. I'd like to pay the difference in fives. I only have the one five. So thank you instead - Lenny,1,,
 Lenny_NoAnswer_01,Lenny,NoAnswer,Text,I knocked. Then I did the knock. Nothing. I'll try another day - Lenny,1,"Sent when a regular gives up knocking because nobody opened the door, so a missed knock is never silent.",
+Lenny_NoAnswer_02,Lenny,NoAnswer,Text,I did the knock twice. Then I waited about the length of one bus. Then I went. The knock was fine both times - Lenny,1,,
+Lenny_NoAnswer_03,Lenny,NoAnswer,Text,"I was at your door. I told it I'd come back. It's a good listener, your door - Lenny",1,,
+Lenny_NoAnswer_04,Lenny,NoAnswer,Text,I knocked and stood there holding the soup. The soup got heavier. I'll come again when it's lighter - Lenny,1,,
+Lenny_NoAnswer_05,Lenny,NoAnswer,Text,You weren't in. That's allowed. I've written it on the envelope so I don't take it personally - Lenny,1,,
+Lenny_NoAnswer_06,Lenny,NoAnswer,Text,"Four flights up, four down, and I didn't see you. My knee would like that noted. I am fine - Lenny",1,,
 Lenny_Waiting_01,Lenny,Waiting,Text,I'm outside. It's cold. I'm not complaining. I'm describing - Lenny,3,,
 Lenny_GaveUp_01,Lenny,GaveUp,Text,I waited. Then I went home. Then I watched a show about people who wait - Lenny,3,,
 Lenny_LowQuality_01,Lenny,LowQuality,Text,The {ProductName} was weak. Like decaf. I respect the effort - Lenny,4,,
@@ -40,11 +75,16 @@ Lenny_Tip_01,Lenny,Tip,Door,Keep the change. I don't know how much change there 
 Lenny_OrderWindow_01,Lenny,OrderWindow,Text,"{Amount} please, any time between {WindowStart} and {WindowEnd}. I'll be the one knocking - Lenny",3,,
 Lenny_Order_06,Lenny,Order,Text,"The bus was late today. I fixed buses for thirty years, so I took it personally. {Amount} around {Time} please - Lenny",3,,
 Lenny_Order_07,Lenny,Order,Text,I told myself I'd wait a few more days. I'm not a good listener. {Amount} around {Time} - Lenny,3,,
+Lenny_Order_08,Lenny,Order,Text,"I have counted my fives twice and got the same number both times, which is new. {Amount} around {Time} please - Lenny",1,,
+Lenny_Order_09,Lenny,Order,Text,"Hello it's Lenny. I am at the grocery store. They are out of the soup I like, so the day needs rescuing. {Amount}, {Time} - Lenny",1,,
+Lenny_Order_10,Lenny,Order,Text,"I walked to the bus stop and back to see if I could. I could. {Amount} of the {ProductName} at {Time}, if that suits - Lenny",1,,
+Lenny_Order_11,Lenny,Order,Text,"I typed this with one finger and it took a while, so please read it slowly. {Amount}, around {Time} - Lenny",1,,
+Lenny_Order_12,Lenny,Order,Text,Please put me down for {Amount} around {Time}. I like being put down for things. It doesn't happen as often as you'd think - Lenny,1,,
 Lenny_Order_Wary_01,Lenny,Order_Wary,Text,"Hello. {Amount} around {Time}, if you're in. If you're not in, that's all right too. I'd just like to know which - Lenny",3,,
 Lenny_Order_Wary_02,Lenny,Order_Wary,Text,{Amount} around {Time} please. I'm keeping my hopes at a medium height - Lenny,3,,
 Lenny_Order_Loyal_01,Lenny,Order_Loyal,Text,"Hello, friend. I'm allowed to say that now. I checked with myself. {Amount} of the {ProductName} around {Time} please - Lenny",3,,
 Lenny_Order_Loyal_02,Lenny,Order_Loyal,Text,{Amount} around {Time}? I told the pharmacist about you. Only that you're punctual. She was impressed - Lenny,3,,
-Lenny_Order_Loyal_03,Lenny,Order_Loyal,Text,"Good evening. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny",3,,
+Lenny_Order_Loyal_03,Lenny,Order_Loyal,Text,"Good day. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny",3,,
 Lenny_DoorHello_Wary_01,Lenny,DoorHello_Wary,Door,It's Lenny. I did the short knock. The full knock is for when things are good.,3,,
 Lenny_DoorHello_Wary_02,Lenny,DoorHello_Wary,Door,"It's Lenny. I brought a magazine, in case I'm out here a while.",3,,
 Lenny_DoorHello_Loyal_01,Lenny,DoorHello_Loyal,Door,Knock knock. Knock. I added a little flourish at the end. You've earned a flourish.,3,,
@@ -120,24 +160,59 @@ Lenny_NewProduct_01,Lenny,NewProduct,Text,You have a new one. {ProductName}. I'l
 Lenny_RoomNoticed_01,Lenny,RoomNoticed,Door,"You changed something. I can only see four inches of it, but it's a nicer four inches.",5,Said through the gap the first time there's something new in sight.,
 Kai_FirstOrder_01,Kai,FirstOrder,Text,"yo it's kai. word is you got something now?? we got laid off by the same robot so i get first dibs. one bag, {Time}?",1,,
 Kai_Order_01,Kai,Order,Text,yo u open? need {Amount}. maybe more. no. {Amount}. {Time},1,,
-Kai_Order_02,Kai,Order,Text,"{ProductName} restock? asking for me. {Amount}, {Time}",1,,
+Kai_Order_02,Kai,Order,Text,"is the {ProductName} back. asking for a friend. the friend is me. {Amount}, {Time}",1,,
 Kai_Order_03,Kai,Order,Text,{Amount} pls. i'll be there at {Time}. or a little after. i'll be there,1,,
-Kai_Order_04,Kai,Order,Text,"big day today. jk nothing happened. {Amount}, {Time}",1,,
-Kai_Declined_01,Kai,Declined,Text,all good. tomorrow tho?,1,,
+Kai_Order_04,Kai,Order,Text,"u know what i miss. the tape gun. don't tell anybody. {Amount}, {Time}",1,,
+Kai_Declined_01,Kai,Declined,Text,all good. tomorrow tho? i can do tomorrow. i can do any tomorrow,1,,
 Kai_Declined_02,Kai,Declined,Text,dry?? its ok. text me the SECOND,1,,
 Kai_Declined_03,Kai,Declined,Text,no stress. im telling ppl ur worth the wait,1,,
+Kai_Declined_04,Kai,Declined,Text,np. i'll go ride around. that's not sad it's cardio,1,,
+Kai_Declined_05,Kai,Declined,Text,all good. if u ever need somebody to go get stuff i have a bike and no plans. just saying,1,,
+Kai_Declined_06,Kai,Declined,Text,that's fine. even the vending machine at the warehouse ran out. b4 was always out. i loved b4,1,,
+Kai_Declined_07,Kai,Declined,Text,ok. i'm not sad. i typed a sad thing and deleted it. this is the second draft,1,,
+Kai_Declined_08,Kai,Declined,Text,copy. is copy a thing people say. i'm saying it. copy,1,,
 Kai_DoorHello_01,Kai,DoorHello,Door,it's kai. the chain thing still gets me. so professional,1,,
-Kai_DoorHello_02,Kai,DoorHello,Door,open up it's me. there's a cat in your hallway staring at me like i owe it money,1,,
+Kai_DoorHello_02,Kai,DoorHello,Door,it's me. i sat down already. take ur time. the floor out here is actually pretty good,1,,
+Kai_DoorHello_03,Kai,DoorHello,Door,it's me. took the stairs two at a time. three at a time once. that one was a mistake,1,,
+Kai_DoorHello_04,Kai,DoorHello,Door,yo it's kai. i'm starving. don't feed me. i'm just reporting it,1,,
+Kai_DoorHello_05,Kai,DoorHello,Door,it's kai. i ring buzzers all day and nobody talks. so heads up. i'm gonna talk,1,,
+Kai_DoorHello_06,Kai,DoorHello,Door,open up. i locked the bike to ur railing. and the other railing. it's got trust issues,1,,
+Kai_DoorHello_07,Kai,DoorHello,Door,it's kai. i practiced a cool way to say hi on the stairs. forgot it on the last step. hi,1,,
 Kai_Haggle_01,Kai,Haggle,Door,{OfferPrice}? family discount. we're basically family. we got fired by the same robot,1,,
+Kai_Haggle_02,Kai,Haggle,Door,{OfferPrice}? i'd say employee discount but neither of us is an employee,1,,
+Kai_Haggle_03,Kai,Haggle,Door,ok hear me out. {OfferPrice}. and i owe u a favor. i'm great at favors. i'm fast and i have a bike,1,,
+Kai_Haggle_04,Kai,Haggle,Door,{OfferPrice}? that's what's left after the bike took its cut. the bike always takes a cut,1,,
+Kai_Haggle_05,Kai,Haggle,Door,{OfferPrice}. i did the math on the stairs. then i did it again and got more. so let's go with the first one,1,,
+Kai_Haggle_06,Kai,Haggle,Door,can u do {OfferPrice}. i'll sit here and look sad. i'm already sitting. so halfway there,1,,
 Kai_MetInMiddle_01,Kai,MetInMiddle,Door,{MiddlePrice}. deal. this is how business works right? i've seen movies,1,,
 Kai_HeldPays_01,Kai,HeldPays,Door,ok ok. full price. for the robot survivors fund,1,,
-Kai_HeldLeaves_01,Kai,HeldLeaves,Door,nah i'm good. love u tho. text me when ur feeling generous,1,,
+Kai_HeldLeaves_01,Kai,HeldLeaves,Door,ok no. it's fine. i'm fine. i got another guy. i don't got another guy. bye,1,,
 Kai_TooExpensive_01,Kai,TooExpensive,Door,{Price}?? i got laid off. YOU got laid off. we were there,1,,
 Kai_Thanks_01,Kai,Thanks,Door,ur the goat. not a real goat. that would be weird,1,,
-Kai_Thanks_02,Kai,Thanks,Door,love u. not in a weird way. in a customer way,1,,
+Kai_Thanks_02,Kai,Thanks,Door,W. see u tomorrow. probably not tomorrow. see u tomorrow tho,1,,
+Kai_Thanks_03,Kai,Thanks,Door,W. best part of my day. the rest of my day was somebody yelling a gate code at me,1,,
+Kai_Thanks_04,Kai,Thanks_Again,Door,thanks. u ever notice u never mess up an order. i mess up like one in ten. one in eight,1,,
+Kai_Thanks_05,Kai,Thanks,Door,say less. ok i'm gonna say a little more. thanks. ok that's it,1,,
+Kai_Thanks_06,Kai,Thanks_Again,Door,we're good at this. u at this part. me at the showing up part. that's a team,1,,
+Kai_Thanks_07,Kai,Thanks,Door,thanks. gonna go eat tacos about it. u can't leave so i'll describe them later,1,,
 Kai_LightBag_01,Kai,LightBag,Door,uh this feels light? not accusing. just vibes. light vibes,1,,
-Kai_HeavyBag_01,Kai,HeavyBag,Text,yo u put extra in that?? ur too good to me,1,,
-Kai_NoAnswer_01,Kai,NoAnswer,Text,yo i was at ur door. knocked like a hundred times. text me when ur alive,1,,
+Kai_LightBag_02,Kai,LightBag,Door,this feels kinda light? i'm gonna laugh so it's not weird. ha. ok it's still weird,1,,
+Kai_LightBag_03,Kai,LightBag,Door,is this light or am i hungry. stuff feels light when i'm hungry. no. it's light,1,,
+Kai_LightBag_04,Kai,LightBag,Door,it's a little under i think. it's cool. you'd tell me if it was on purpose right. you'd tell me,1,,
+Kai_LightBag_05,Kai,LightBag,Door,ok this is light. i'm not mad. i'm doing the thing where i talk fast. u know the thing. anyway,1,,
+Kai_LightBag_06,Kai,LightBag,Door,feels short. it's fine. my scale at home is for pasta so who knows. it knows. it's pretty good,1,,
+Kai_HeavyBag_01,Kai,HeavyBag,Text,yo this is over. weighed it on the kitchen scale twice. three times. u did that on purpose right,1,,
+Kai_HeavyBag_02,Kai,HeavyBag,Text,yo. bag was over. u didn't have to. now i gotta be a better customer. i'll knock nicer or something,1,,
+Kai_HeavyBag_03,Kai,HeavyBag,Text,extra?? for me?? i checked the bag for a note. there's no note. i'm counting it as a note,1,,
+Kai_HeavyBag_04,Kai,HeavyBag,Text,weighed it. heavy. i stood in my kitchen and said thank you out loud. to nobody. so i'm saying it here,1,,
+Kai_HeavyBag_05,Kai,HeavyBag,Text,that bag was fat. i owe u one. put it on my tab. i don't have a tab. start a tab that's just favors,1,,
+Kai_HeavyBag_06,Kai,HeavyBag,Text,W bag. big W. this is what i mean when i say us,1,,
+Kai_NoAnswer_01,Kai,NoAnswer,Text,knocked 3 times. then 3 more. that's 6. 7 with the one i did with my foot. text me when ur around,1,,
+Kai_NoAnswer_02,Kai,NoAnswer,Text,yo i knocked. then i knocked quieter in case loud was the problem. it wasn't. hit me up,1,,
+Kai_NoAnswer_03,Kai,NoAnswer,Text,came by. no answer. waited ten min. twelve. met ur hallway cat. we're not friends yet,1,,
+Kai_NoAnswer_04,Kai,NoAnswer,Text,missed u. it's fine. gonna go bring a burrito to somebody who also won't open the door,1,,
+Kai_NoAnswer_05,Kai,NoAnswer,Text,no answer so i left. then came back. then left for real. if u heard two sets of knocks that was both me,1,,
+Kai_NoAnswer_06,Kai,NoAnswer,Text,you ok? not asking as a customer. just asking. text me,1,,
 Kai_Waiting_01,Kai,Waiting,Text,yo i'm outside. ur hallway is spooky,3,,
 Kai_GaveUp_01,Kai,GaveUp,Text,waited like 20 min. u good? text me,3,,
 Kai_LowQuality_01,Kai,LowQuality,Text,ngl this batch is mid. still love u,4,,
@@ -158,6 +233,11 @@ Kai_Tip_01,Kai,Tip,Door,keep a little extra. for the robot survivors fund,3,,
 Kai_OrderWindow_01,Kai,OrderWindow,Text,{Amount}? i'm around like {WindowStart} to {WindowEnd}. after that i'm a pumpkin,3,,
 Kai_Order_05,Kai,Order,Text,yo. {Amount} at {Time}? i biked four sandwiches across town today and nobody tipped,3,,
 Kai_Order_06,Kai,Order,Text,{Amount} {Time}? my app gave me a gold star today. it's not worth anything. i asked,3,,
+Kai_Order_07,Kai,Order,Text,"it's basically payday. it's this week. that counts. {Amount}, {Time}, before i buy something dumb",1,,
+Kai_Order_08,Kai,Order,Text,"bike chain came off by the viaduct. fixed it with my hands. don't shake my hand. {Amount}, {Time}",1,,
+Kai_Order_09,Kai,Order,Text,"u got anything that smells like fruit. any fruit. i'm not picky i'm just specific. {Amount}, {Time}",1,,
+Kai_Order_10,Kai,Order,Text,"{Amount}, {Time}? i'll knock 3 times so u know it's me. everybody knocks 3 times. i'll knock 3 times better",1,,
+Kai_Order_11,Kai,Order,Text,yo. {Amount}. {Time}. that's the whole text. i had a joke but i'm saving it for the door,1,,
 Kai_Order_Wary_01,Kai,Order_Wary,Text,hey. {Amount} at {Time}? if ur around. no worries if not. some worries,3,,
 Kai_Order_Wary_02,Kai,Order_Wary,Text,{Amount} {Time}. keeping it simple today,3,,
 Kai_Order_Loyal_01,Kai,Order_Loyal,Text,yoooo it's ur favorite. {Amount} at {Time}. u don't even have to say it,3,,
@@ -239,24 +319,59 @@ Kai_RightScent_01,Kai,RightScent,Text,this one smells like a candy store that's 
 Kai_NewProduct_01,Kai,NewProduct,Text,{ProductName}??? there's a SECOND one?? you have a catalog. you're a brand,4,,
 Kai_RoomNoticed_01,Kai,RoomNoticed,Door,wait. is that new. it looks like a person lives in there now,5,,
 Nadia_FirstOrder_01,Nadia,FirstOrder,Text,"Hello. Kai gave me this number. I'm Nadia. I'll be brief. One bag at {Time}. I'll be on time, and I'd appreciate the same.",1,,
-Nadia_Order_01,Nadia,Order,Text,{Amount}. {Time}. Thank you.,1,,
+Nadia_Order_01,Nadia,Order,Text,"{Amount}. {Time}. If it smells of pine, say so. If it doesn't, don't say it does.",1,,
 Nadia_Order_02,Nadia,Order,Text,"{Amount}, same as last time, at {Time}. Please be the same person you were last time.",1,,
 Nadia_Order_03,Nadia,Order,Text,"It's been a long week. Don't respond to that. {Amount}, {Time}.",1,,
-Nadia_Declined_01,Nadia,Declined,Text,Understood. I'll note it.,1,,
+Nadia_Declined_01,Nadia,Declined,Text,"Understood. A clear no, in writing. I work with attorneys who can't manage that.",1,,
 Nadia_Declined_02,Nadia,Declined,Text,That's fine. I'd rather hear no than get a light bag.,1,,
 Nadia_Declined_03,Nadia,Declined,Text,Noted. I'll ask again in a day or two. Please don't make me ask three times.,1,,
+Nadia_Declined_04,Nadia,Declined,Text,Thank you for the prompt answer. I'll adjust. I'm good at adjusting. It's most of my job.,1,,
+Nadia_Declined_05,Nadia,Declined,Text,No is acceptable. Maybe is not. You chose correctly.,1,,
+Nadia_Declined_06,Nadia,Declined,Text,Understood. I'll tell the person it's for that it's delayed. I won't say why. I never do.,1,,
+Nadia_Declined_07,Nadia,Declined,Text,Received. I won't ask where it all went. That's a courtesy and also a habit.,1,,
+Nadia_Declined_08,Nadia,Declined,Text,"All right. When there's more, send one word. I don't need a sentence. I rarely do.",1,,
 Nadia_DoorHello_01,Nadia,DoorHello,Door,Nadia. On time.,1,,
-Nadia_DoorHello_02,Nadia,DoorHello,Door,It's me. I'd like to be gone in under a minute.,1,,
-Nadia_Haggle_01,Nadia,Haggle,Door,I'll pay {OfferPrice}. That's not an opening bid. It's my number.,1,,
+Nadia_DoorHello_02,Nadia,DoorHello,Door,Nadia. The hallway's empty. I'd like to be gone while it still is.,1,,
+Nadia_DoorHello_03,Nadia,DoorHello,Door,Nadia. I knocked quietly and you heard it. That's the arrangement working.,1,,
+Nadia_DoorHello_04,Nadia,DoorHello,Door,Nadia. My watch says I'm on time. Your clock may differ. Mine is the one I'd take to court.,1,,
+Nadia_DoorHello_05,Nadia,DoorHello,Door,"Nadia. Bag, money, stairs. In that order. Conversation isn't on the list. That's not a judgment.",1,,
+Nadia_DoorHello_06,Nadia,DoorHello,Door,It's Nadia. I heard you check the peephole. Good. Keep doing that. Do it for everyone.,1,,
+Nadia_DoorHello_07,Nadia,DoorHello,Door,"Nadia. Before you ask, I'm well. Before I ask, so are you. Good. That's the small talk.",1,,
+Nadia_Haggle_01,Nadia,Haggle,Door,{OfferPrice}. I worked it out before I left the office. It doesn't go up on the stairs.,1,,
+Nadia_Haggle_02,Nadia,Haggle,Door,My number is {OfferPrice}. I've been wrong about a number once. I was nine and it was long division.,1,,
+Nadia_Haggle_03,Nadia,Haggle,Door,"{OfferPrice}. You can say no. I'd think no less of you. I'd simply leave, on time.",1,,
+Nadia_Haggle_04,Nadia,Haggle,Door,"{OfferPrice}. That's what it's worth to me, weighed. This is a finding, not a negotiation.",1,,
+Nadia_Haggle_05,Nadia,Haggle,Door,"{OfferPrice}, and I keep coming. More, and I come less often. That's arithmetic, not pressure.",1,,
+Nadia_Haggle_06,Nadia,Haggle,Door,Would you take {OfferPrice}? That's a real question. I don't ask many.,1,,
 Nadia_MetInMiddle_01,Nadia,MetInMiddle,Door,{MiddlePrice}. Fine. I'll remember that you're flexible. That's a compliment and a warning.,1,,
-Nadia_HeldPays_01,Nadia,HeldPays,Door,Fine. You're consistent. I'll pay for consistent.,1,,
-Nadia_HeldLeaves_01,Nadia,HeldLeaves,Door,Then we're done for today. I don't negotiate twice.,1,,
-Nadia_TooExpensive_01,Nadia,TooExpensive,Door,"No. That isn't a price, that's a test. I don't take tests anymore.",1,,
+Nadia_HeldPays_01,Nadia,HeldPays,Door,Fine. Full price. I respect a number that doesn't move when it's pushed.,1,,
+Nadia_HeldLeaves_01,Nadia,HeldLeaves,Door,Then no. I asked once. Asking twice is how people end up agreeing to things.,1,,
+Nadia_TooExpensive_01,Nadia,TooExpensive,Door,"No. I've read contracts with kinder numbers in them, and those were written to hurt people.",1,,
 Nadia_Thanks_01,Nadia,Thanks,Door,Correct weight. Thank you. You'd be surprised how rare that is.,1,,
-Nadia_Thanks_02,Nadia,Thanks,Door,Good. See you next week. Probably.,1,,
+Nadia_Thanks_02,Nadia,Thanks_Again,Door,"Good. Fifty seconds, door to stairs. We're both improving.",1,,
+Nadia_Thanks_03,Nadia,Thanks,Door,Thank you. I'll weigh it at home. Not because of you. Because of everybody before you.,1,,
+Nadia_Thanks_04,Nadia,Thanks_Again,Door,That's everything. You do one thing and you do it the same each time. Don't let anyone talk you into two.,1,,
+Nadia_Thanks_05,Nadia,Thanks,Door,Thank you. It is what you said it was. People underestimate how much I like that sentence.,1,,
+Nadia_Thanks_06,Nadia,Thanks,Door,"Thank you. Exact change, exact bag. If the rest of my week goes like this I'll be suspicious.",1,,
+Nadia_Thanks_07,Nadia,Thanks,Door,"Good. I'm leaving now. If anyone asks, I was never particularly here.",1,,
 Nadia_LightBag_01,Nadia,LightBag,Text,This is {Weight}. I paid for {BagWeight}. I'm not angry. I'm documenting.,1,,
+Nadia_LightBag_02,Nadia,LightBag,Text,{Weight} for {BagWeight}. Two grams has cost people more than you'd think. That was a joke. I make very few.,1,,
+Nadia_LightBag_03,Nadia,LightBag,Text,"My scale says {Weight}. I weighed it twice, and then I weighed the test weight. It's you.",1,,
+Nadia_LightBag_04,Nadia,LightBag,Text,"{Weight}. I ordered {BagWeight}. Small numbers are the ones people get away with. Not here, please.",1,,
+Nadia_LightBag_05,Nadia,LightBag,Text,It came to {Weight}. I'm telling you rather than someone else. Notice that.,1,,
+Nadia_LightBag_06,Nadia,LightBag,Text,"{Weight}, not {BagWeight}. Fix the scale or fix the habit. I don't need to know which it was.",1,,
 Nadia_HeavyBag_01,Nadia,HeavyBag,Text,This was heavy. I'm not complaining. I am noticing.,1,,
+Nadia_HeavyBag_02,Nadia,HeavyBag,Text,"This was {Weight}. Over. Thank you, and don't do it for everyone. Generous people get counted too.",1,,
+Nadia_HeavyBag_03,Nadia,HeavyBag,Text,It weighed over. I looked for an error in your favor and found one in mine. I've noted it as a kindness.,1,,
+Nadia_HeavyBag_04,Nadia,HeavyBag,Text,More than I paid for. I don't accept gifts as a rule. I weighed the rule against the bag and the bag won.,1,,
+Nadia_HeavyBag_05,Nadia,HeavyBag,Text,"Over by a little. I'd rather it were exact. But if it has to be wrong, this is the direction.",1,,
+Nadia_HeavyBag_06,Nadia,HeavyBag,Text,Heavy. That's the first number this week that was wrong the right way.,1,,
 Nadia_NoAnswer_01,Nadia,NoAnswer,Text,I was at your door at {Time}. You weren't. Noted.,1,,
+Nadia_NoAnswer_02,Nadia,NoAnswer,Text,"I knocked three times, evenly, at {Time}. I don't knock a fourth. Tell me you're all right. One word will do.",1,,
+Nadia_NoAnswer_03,Nadia,NoAnswer,Text,"No answer at {Time}. I waited ninety seconds, which for me is a long time in that hallway.",1,,
+Nadia_NoAnswer_04,Nadia,NoAnswer,Text,You didn't open. I'm choosing the dull explanation. Please confirm it's the dull one.,1,,
+Nadia_NoAnswer_05,Nadia,NoAnswer,Text,At {Time} I was at your door and you weren't behind it. I've left it out of my notes. For now.,1,,
+Nadia_NoAnswer_06,Nadia,NoAnswer,Text,"I missed you at {Time}. If something is wrong, say so plainly. If nothing is, please be home next time. Thank you.",1,,
 Nadia_Waiting_01,Nadia,Waiting,Text,It's {Time}. The window is closing. I'm leaving in two minutes.,3,,
 Nadia_GaveUp_01,Nadia,GaveUp,Text,Window missed. I've adjusted my expectations. Please adjust your schedule.,3,,
 Nadia_LowQuality_01,Nadia,LowQuality,Text,"This was grown badly or handled badly. Either way, it wasn't done right.",4,,
@@ -275,6 +390,11 @@ Nadia_Tip_01,Nadia,Tip,Door,There's a little extra in there. For consistency. Do
 Nadia_OrderWindow_01,Nadia,OrderWindow,Text,{Amount}. Between {WindowStart} and {WindowEnd}. Not before. Not after.,3,,
 Nadia_Order_04,Nadia,Order,Text,{Amount} at {Time}. I have a hearing tomorrow. It isn't mine.,3,,
 Nadia_Order_05,Nadia,Order,Text,"{Time}. {Amount}. If that changes, tell me before I leave, not after.",3,,
+Nadia_Order_06,Nadia,Order,Text,{Amount} at {Time}. I'll be on the stairs at one minute to. You won't see me. That's deliberate.,1,,
+Nadia_Order_07,Nadia,Order,Text,"{Amount}. {Time}. Today I've weighed my mail, my keys and one pear. Yours will be the fourth thing.",1,,
+Nadia_Order_08,Nadia,Order,Text,"I'd like {Amount} at {Time}. The best you have. I'll know if it isn't, and so will you, which is worse.",1,,
+Nadia_Order_09,Nadia,Order,Text,"{Amount}, {Time}. This message contains no adjectives on purpose.",1,,
+Nadia_Order_10,Nadia,Order,Text,{Amount} at {Time}. I've read other people's handwriting all day. I'd like one thing that is exactly what it says.,1,,
 Nadia_Order_Wary_01,Nadia,Order_Wary,Text,{Amount}. {Time}. I'm reviewing the arrangement.,3,,
 Nadia_Order_Wary_02,Nadia,Order_Wary,Text,{Amount} at {Time}. There's another number I could text. I'd rather not have to train someone new.,3,,
 Nadia_Order_Loyal_01,Nadia,Order_Loyal,Text,"{Amount} at {Time}, please. You may notice I said please.",3,,
@@ -607,7 +727,7 @@ Plumber_Buyback_01,Plumber,Buyback,Text,"harvest's in? i'll take it all for {Buy
 Plumber_DebtReminder_01,Plumber,DebtReminder,Text,{Debt} by day {DebtDueDay}. i'm not reminding you. i'm just saying numbers,4,,
 Plumber_DebtReminder_02,Plumber,DebtReminder,Text,tuition. day {DebtDueDay},4,,
 Plumber_DebtLate_01,Plumber,DebtLate,Text,"you're late, student. late is a habit. don't start habits",4,,
-Plumber_JarDamp_01,Plumber,JarDamp,Text,foggy glass? lid off. now. that's the last free warning a jar gives you,4,Cure.Jar.Damp: opening the jar in time saves the batch.,
+Plumber_JarDamp_01,Plumber,JarDamp,Text,still soft after an airing? it went in wet. get it out of there. that's the last free warning a jar gives you,4,"Cure.Jar.Damp: opening the jar in time saves the batch. Also the cut: a jar that went in wet, still soft after an airing.",GrowersCut
 Plumber_HarvestEarly_01,Plumber,HarvestEarly,Text,you cut it early. i get it. i was broke once too,4,,
 Plumber_HarvestLate_01,Plumber,HarvestLate,Text,you waited too long. now it's sleepy. sell it to somebody who can't sleep,4,,
 Plumber_Advice_Hungry_01,Plumber,Advice_Hungry,Text,"it's eating itself from the bottom up. feed it. a little. it's a plant, not a buffet",4,"Sent when the player hasn't met Denise yet, or asks Plumber.",
@@ -684,7 +804,7 @@ NewsCalm_News_GardenShow_01,NewsCalm,News_GardenShow,Radio,The Kilnside garden s
 NewsCalm_News_Dry_01,NewsCalm,News_Dry,Radio,No rain today. The forecast calls it a day.,5,,
 NewsCalm_News_Rain_01,NewsCalm,News_Rain,Radio,Rain today. The weather service recommends being indoors.,5,,
 NewsCalm_News_Storm_01,NewsCalm,News_Storm,Radio,A storm is on its way. The power company asks everyone to put a candle where they can find it in the dark.,5,The morning before an outage caused by a storm: the player's one warning.,
-NewsCalm_News_Outage_01,NewsCalm,News_Outage,Radio,"Power is back on in most of Kilnside. The company blames a squirrel. The squirrel couldn't be reached.",5,The first bulletin after Power.Restored.,
+NewsCalm_News_Outage_01,NewsCalm,News_Outage,Radio,Power is back on in most of Kilnside. The company blames a squirrel. The squirrel couldn't be reached.,5,The first bulletin after Power.Restored.,
 NewsCalm_News_Friendly_01,NewsCalm,News_Friendly,Radio,A survey finds Kilnside is the friendliest neighborhood in the county. People drop in. They don't stay long.,5,,
 NewsCalm_News_NightOwls_01,NewsCalm,News_NightOwls,Radio,Kilnside residents are staying up later. A sleep expert advises against it. She was reached at one in the morning.,5,,
 NewsCalm_News_Stairs_01,NewsCalm,News_Stairs,Radio,A Tallow Street landlord says his stairs are wearing out early. He has asked people to use them less.,5,,
@@ -834,7 +954,7 @@ Player_Inspect_Mattress_01,Player,Inspect_Mattress,Inspect,It came with the apar
 Player_Inspect_CashJar_01,Player,Inspect_CashJar,Inspect,A pickle jar full of money. Less dignified than a bank. Asks fewer questions.,5,,
 Player_Inspect_CashJarEmpty_01,Player,Inspect_CashJarEmpty,Inspect,It's empty. It's just a jar.,5,,
 Player_Inspect_StashJar_01,Player,Inspect_StashJar,Inspect,"A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.",1,"Looking at the stash jar in the closet. It holds FrontedProductGrams of ready buds (8 g in version one, free), and its name fills {ProductName} until the player names their own harvest. Nobody says who Plumber is until version 3.",
-Player_Inspect_SeedPacket_01,Player,Inspect_SeedPacket,Inspect,"Short Notice, says the packet. That's also how my last job ended.",1,"Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off.",
+Player_Inspect_SeedPacket_01,Player,Inspect_SeedPacket,Inspect,"Northern Lights Auto, says the packet. People fly a long way to see those. Mine are going in a closet.",1,"Shows once for each player, the first time they pick up the seed packet. Northern Lights Auto is the strain's name, so another strain needs its own situation. Auto is short for autoflower: it flowers by age.",
 Player_Inspect_Soil_01,Player,Inspect_Soil,Inspect,Somebody paid money for this dirt. There's a whole planet of it outside for free.,1,"Shows once for each player, the first time they pick up the potting mix.",
 Player_Inspect_Pot_01,Player,Inspect_Pot,Inspect,A pot made of cloth. It's sturdier than it sounds. Most things here aren't.,1,"Shows once for each player, the first time they fill the pot.",
 Player_Inspect_Lamp_01,Player,Inspect_Lamp,Inspect,"One lamp, pointed at one pot. That's the whole company.",1,"Shows once for each player, the first time they raise or lower the lamp. The company is the player's business.",
@@ -917,7 +1037,7 @@ Player_Recovered_03,Player,Recovered,Thought,It's better. I'm not going to say I
 Player_JarOpened_01,Player,JarOpened,Thought,It smells less like a lawn and more like a plan.,4,,
 Player_JarOpened_02,Player,JarOpened,Thought,"Lid off, lid on. I have a routine now, and it's with glass.",4,,
 Player_JarOpened_03,Player,JarOpened,Thought,"A minute of fresh air, every day. It's better looked after than I am.",4,,
-Player_JarDamp_01,Player,JarDamp,Thought,"The inside of the jar's all fogged up. It needs air, or it's going to need a trash can.",4,,
+Player_JarDamp_01,Player,JarDamp,Thought,The buds in here are still soft. They should be over that by now.,4,"Also the cut: a jar that went in wet, still soft after an airing.",GrowersCut
 Player_Topped_01,Player,Topped,Thought,I cut the top off a healthy plant. On purpose. With confidence.,4,,
 Player_Trained_01,Player,Trained,Thought,I bent the branches down and tied them. Now they all think they're the tallest.,4,Training: spreading the branches out so the light reaches all of them (#291).,
 Player_Seeded_01,Player,Seeded,Inspect,There are seeds in the buds. Free seeds. The most expensive free seeds I've ever had.,4,,
@@ -933,9 +1053,9 @@ Player_SkillUp_Horticulture_02,Player,SkillUp_Horticulture,Thought,I used to wat
 Player_SkillUp_Engineering_01,Player,SkillUp_Engineering,Thought,I put that up without losing a screw or blacking out the building.,4,,
 Player_SkillUp_Engineering_02,Player,SkillUp_Engineering,Thought,"I fixed it instead of buying another one. Somewhere, a bus mechanic is proud.",4,Lenny is a retired bus mechanic.,
 Player_Journal_FirstPage_01,Player,Journal_FirstPage,Note,"GROW JOURNAL. If found, this is about tomatoes.",4,The first page (#293). The journal is in Ash's handwriting and writes a line when something is learned.,
-Player_Journal_Strain_ShortNotice_01,Player,Journal_Strain_ShortNotice,Note,Short Notice. Small and quick. Flowers when it feels like it.,4,,
-Player_Journal_Strain_QuietNeighbor_01,Player,Journal_Strain_QuietNeighbor,Note,"Quiet Neighbor. Smells like a hike. Won't flower unless it gets a long, dark night, every night.",4,,
-Player_Journal_Strain_RentParty_01,Player,Journal_Strain_RentParty,Note,Rent Party. Huge. You can smell it from the stairs. Gets sick if you look at it wrong.,4,,
+Player_Journal_Strain_ShortNotice_01,Player,Journal_Strain_ShortNotice,Note,Northern Lights Auto. Small and quick. Flowers when it feels like it.,4,,
+Player_Journal_Strain_QuietNeighbor_01,Player,Journal_Strain_QuietNeighbor,Note,"Master Kush. Smells like a church in the woods. Won't flower unless it gets a long, dark night, every night.",4,,
+Player_Journal_Strain_RentParty_01,Player,Journal_Strain_RentParty,Note,"Maui Wowie. Pineapple, all the way to the stairs. Takes its time, and wants its nights dark.",4,,
 Player_Journal_Strain_Bagseed_01,Player,Journal_Strain_Bagseed,Note,Bagseed. No two alike. About half turn out male. Check every one.,4,Male plants make no buds (#292).,
 Player_Journal_Topped_01,Player,Journal_Topped,Note,Cut the top off. It grew two. No hard feelings.,4,,
 Player_Journal_Trained_01,Player,Journal_Trained,Note,Tied the branches down flat. More light on more buds. It looks like it's surrendering.,4,,
@@ -948,11 +1068,11 @@ Player_Journal_HarvestPeak_01,Player,Journal_HarvestPeak,Note,"Resin heads cloud
 Player_Journal_HarvestLate_01,Player,Journal_HarvestLate,Note,"Gave it one more day to get better. It got worse. There's a lesson there, and it isn't about plants.",4,,
 Player_Journal_Dried_01,Player,Journal_Dried,Note,Hung it slowly. Little stems snap. No lawn smell.,4,,
 Player_Journal_Cured_01,Player,Journal_Cured,Note,The jar was worth the wait. I'm as surprised as anybody.,4,,
-Player_Journal_JarDamp_01,Player,Journal_JarDamp,Note,Foggy glass = too damp. Lid off till it clears. Caught this one.,4,,
+Player_Journal_JarDamp_01,Player,Journal_JarDamp,Note,Still soft after an airing = went in too damp. Got it out of there. Caught this one.,4,,
 Player_Journal_BadBatch_01,Player,Journal_BadBatch,Note,"Mold in the jar, all of it. Next time, open the lid every day.",4,,
 Player_Journal_Recovered_01,Player,Journal_Recovered,Note,"It got better. Wrote down everything I did, in case it was me.",4,,
-Player_Inspect_SeedPacket_QuietNeighbor_01,Player,Inspect_SeedPacket_QuietNeighbor,Inspect,"Quiet Neighbor. I've lived next to a lot of people, and never one of those.",4,,
-Player_Inspect_SeedPacket_RentParty_01,Player,Inspect_SeedPacket_RentParty,Inspect,"Rent Party. Big, loud, and the whole floor finds out. It's right there in the name.",4,,
+Player_Inspect_SeedPacket_QuietNeighbor_01,Player,Inspect_SeedPacket_QuietNeighbor,Inspect,"Master Kush. Master of what, the packet doesn't say.",4,,
+Player_Inspect_SeedPacket_RentParty_01,Player,Inspect_SeedPacket_RentParty,Inspect,Maui Wowie. The closest I'm getting to a beach this year.,4,,
 Player_Inspect_SeedPacket_Bagseed_01,Player,Inspect_SeedPacket_Bagseed,Inspect,"Seeds from the bottom of somebody else's bag. No packet, no name, no promises.",4,,
 Player_Inspect_Lamp_SP100_01,Player,Inspect_Lamp_SP100,Inspect,A new lamp. The old one's going to hear about this.,4,,
 Player_Inspect_GrowTent_2x4_01,Player,Inspect_GrowTent_2x4,Inspect,"A tent, in an apartment, in a building. The plants are camping.",4,,
@@ -1108,6 +1228,7 @@ Narrator_GaveAway_CustomerSick_01,Narrator,GaveAway_CustomerSick,Ending,"A bad b
 Narrator_Summary_FirstDay_01,Narrator,Summary_FirstDay,Summary,"Day one. You own a plant, a lamp and a small amount of hope.",1,,
 Narrator_Summary_GoodDay_01,Narrator,Summary_GoodDay,Summary,Good day. The cash jar is heavier and the hallway is quieter than you deserve.,1,,
 Narrator_Summary_GoodDay_02,Narrator,Summary_GoodDay,Summary,Money in. Nothing went wrong. Enjoy it while it lasts.,1,,
+Narrator_Summary_MixedDay_01,Narrator,Summary_MixedDay,Summary,Money in. Somebody also left with none of your product. Call it a draw.,1,Bags sold on a day that lost a customer.,
 Narrator_Summary_NoSales_01,Narrator,Summary_NoSales,Summary,No sales. The plant grew. The rent didn't care.,1,,
 Narrator_Summary_HeatRose_01,Narrator,Summary_HeatRose,Summary,You made money. You also made an impression. Neighbors remember impressions.,2,When heat climbed to a higher level during the day. The summary also lists the day's biggest causes by their DisplayName in DT_HeatEvents.,
 Narrator_Summary_HeatFell_01,Narrator,Summary_HeatFell,Summary,"Quiet day. The building is forgetting you, a little at a time.",2,When heat dropped to a lower level during the day.,
@@ -1132,6 +1253,7 @@ Narrator_Summary_Soggy_01,Narrator,Summary_Soggy,Summary,"The pot stayed soaked 
 Narrator_Summary_Burned_01,Narrator,Summary_Burned,Summary,The top leaves are going crispy. The lamp's too close.,1,Tip burn rose today.,
 Narrator_Summary_Stretching_01,Narrator,Summary_Stretching,Summary,"Long, thin stems, reaching for a lamp that's too far away.",1,The plant is stretching with the lamp farther than its best distance.,
 Narrator_Summary_PlantReady_01,Narrator,Summary_PlantReady,Summary,The plant looks finished. Tomorrow it's inventory.,1,The plant turned ripe today.,
+Narrator_Summary_PlantPastBest_02,Narrator,Summary_PlantPastBest,Summary,The plant is past its best and getting further past it. Cut it now.,1,The plant is overripe.,
 Narrator_Summary_PassedOut_01,Narrator,Summary_PassedOut,Summary,You fell asleep on the floor. The mattress was right there.,1,The day ended at PassOutHour because nobody went to bed.,
 Narrator_Goal_11,Narrator,Goal,Goal,Make two sales to the same person,3,Goals 11 to 13 follow the first rent and lead into the regulars.,
 Narrator_Goal_12,Narrator,Goal,Goal,Get paid back what you're owed,3,,
@@ -1153,8 +1275,8 @@ Narrator_Summary_BadBatchThrown_01,Narrator,Summary_BadBatchThrown,Summary,You t
 Narrator_Summary_RegularLost_01,Narrator,Summary_RegularLost,Summary,A regular stopped texting. The phone's quieter. So is the jar.,3,Someone's trust fell so low that they said goodbye today.,
 Narrator_Summary_CreditGiven_01,Narrator,Summary_CreditGiven,Summary,One bag went out for a promise. Promises don't pay {RentDay}.,3,A bag went on the book today.,
 Narrator_Summary_CreditRepaid_01,Narrator,Summary_CreditRepaid,Summary,Somebody paid you back. Mark the date.,3,A debt came back today.,
-Narrator_Summary_Trouble_Hungry_01,Narrator,Summary_Trouble_Hungry,Summary,The plant is dropping its lowest leaves. Somebody skipped its dinner.,4,,
-Narrator_Summary_Trouble_FeedBurn_01,Narrator,Summary_Trouble_FeedBurn,Summary,The leaf tips are curling. That was a second helping it didn't want.,4,,
+Narrator_Summary_Trouble_Hungry_01,Narrator,Summary_Trouble_Hungry,Summary,The lowest leaves are fading to yellow. Somebody skipped its dinner.,4,,GrowersCut
+Narrator_Summary_Trouble_FeedBurn_01,Narrator,Summary_Trouble_FeedBurn,Summary,The leaf tips have gone brown and crisp. That's too much of something.,4,"Brown tips can be the bottle or the lamp, so it doesn't say which.",GrowersCut
 Narrator_Summary_Trouble_PhLockout_01,Narrator,Summary_Trouble_PhLockout,Summary,"The new leaves are twisted. There's plenty of food in that pot, and the plant can't reach any of it.",4,,
 Narrator_Summary_Trouble_HeatStress_01,Narrator,Summary_Trouble_HeatStress,Summary,The leaves folded up like tacos. It's too hot in there for anybody.,4,,
 Narrator_Summary_Trouble_SpiderMites_01,Narrator,Summary_Trouble_SpiderMites,Summary,"Something small has moved in on the plant. It came quickly, and it brought family.",4,,
@@ -1163,7 +1285,7 @@ Narrator_Summary_Trouble_PowderyMildew_01,Narrator,Summary_Trouble_PowderyMildew
 Narrator_Summary_Trouble_BudRot_01,Narrator,Summary_Trouble_BudRot,Summary,One bud has gone gray and soft. The ones touching it are fine. So far.,4,,
 Narrator_Summary_Trouble_RootRot_01,Narrator,Summary_Trouble_RootRot,Summary,"The plant's gone limp in a wet pot. Down where nobody looks, the roots are giving up.",4,,
 Narrator_Summary_Recovered_01,Narrator,Summary_Recovered,Summary,The plant got better. You did that. Nobody else was even looking.,4,,
-Narrator_Summary_JarDamp_01,Narrator,Summary_JarDamp,Summary,"One of the jars is foggy on the inside. Leave the lid off tonight, or throw it out later.",4,,
+Narrator_Summary_JarDamp_01,Narrator,Summary_JarDamp,Summary,"One jar was filled too damp, and the buds are still soft. Shut in there, they'll start to smell wrong.",4,"On the cut: a jar that went in wet, still soft at bedtime after an airing. Not the usual sweat, which one airing settles.",GrowersCut
 Narrator_Summary_Drying_01,Narrator,Summary_Drying,Summary,The harvest is hanging up. It's worth less today than it will be. Try not to stare at it.,4,,
 Narrator_Summary_Cured_01,Narrator,Summary_Cured,Summary,"The jars are ready. Some time in the dark, doing nothing, and they came out better. Some of us could learn from that.",4,,
 Narrator_Summary_HarvestEarly_01,Narrator,Summary_HarvestEarly,Summary,You cut it early. It'll sell. It won't be anybody's favorite.,4,,
@@ -1172,7 +1294,7 @@ Narrator_Summary_HarvestLate_01,Narrator,Summary_HarvestLate,Summary,"You waited
 Narrator_Summary_BetterHarvest_01,Narrator,Summary_BetterHarvest,Summary,"This harvest beat the last one. Write down what you did, before you decide it was luck.",4,,
 Narrator_Summary_WorseHarvest_01,Narrator,Summary_WorseHarvest,Summary,The last harvest was better. Somewhere in that journal is the reason.,4,,
 Narrator_Summary_MaleSeen_01,Narrator,Summary_MaleSeen,Summary,"One of the plants is male. He won't earn you a cent, and he'll cost you the others.",4,,
-Narrator_Summary_Seeded_01,Narrator,Summary_Seeded,Summary,The buds are full of seeds. Somebody met somebody.,4,,
+Narrator_Summary_Seeded_01,Narrator,Summary_Seeded,Summary,There are seeds in the buds. Somebody met somebody.,4,,
 Narrator_Summary_CloneRooted_01,Narrator,Summary_CloneRooted,Summary,The cutting took. You own two of the same plant and one less reason to call Plumber.,4,,
 Narrator_Summary_DeliverySeesGrow_01,Narrator,Summary_DeliverySeesGrow,Summary,A man saw your closet for nine seconds. He'll describe it as a minute.,4,,
 Narrator_Summary_Shift_01,Narrator,Summary_Shift,Summary,Six hours at the garden store. It's the only money in the jar with a receipt.,5,,
@@ -1188,12 +1310,40 @@ Narrator_PlayerNameRefused_01,Narrator,PlayerNameRefused,Prompt,That won't fit o
 Lenny_WhileOut_01,Lenny,WhileOut,Text,Hello. No order. I only wanted to report that the number nine was on time. I've written it down - Lenny,1,"Waiting for a player who was away a real day, when nobody was going to order (browser game).",
 Lenny_WhileOut_02,Lenny,WhileOut,Text,Hello. I sat on the bench across from your building for a bit. It's a very good bench. No need to reply - Lenny,1,,
 Lenny_WhileOut_03,Lenny,WhileOut,Text,I found a button on the bus. It isn't yours or you'd have said. I'm keeping it safe - Lenny,1,,
+Lenny_PersonalRare_03,Lenny,PersonalRare_OwnHarvest,Door,So you grew this one yourself. In my house the plants never made it. There was a budget and everything.,1,FirstHarvestSold,
+Lenny_Personal_01,Lenny,Personal,Door,Two and one. That's the knock. Never one and two. One and two means something else entirely.,1,"Step 1 of 7, tell: the knock. At the door after a good sale, once, in order.",
+Lenny_Personal_02,Lenny,Personal,Door,Today's envelope says gas. It isn't gas money. The envelopes are not a reliable source.,1,"Step 2 of 7, tell: the envelope. At the door after a good sale, once, in order.",
+Lenny_PersonalRare_02,Lenny,PersonalRare_RentDay,Door,I passed your landlord on the stairs with his envelopes. We nodded. Envelope people know each other.,1,RentDay,
+Lenny_Personal_03,Lenny,Personal,Door,The scale in my pocket is older than you. It was a wedding present. I don't say who from.,1,"Step 3 of 7, tell: the scale. At the door after a good sale, once, in order.",
+Lenny_Personal_04,Lenny,Personal,Door,"Two and one on the side of a bus means all clear, pull out. I did it every morning. Same bus. Same driver.",1,"Step 4 of 7, reason: the knock. At the door after a good sale, once, in order.",
+Lenny_Personal_05,Lenny,Personal,Door,"I didn't write plant money. Bernie did. She drove the nine, labeled everything, and killed every plant we had.",1,"Step 5 of 7, reason: the envelope. He said in Lenny_FirstDoor_02 that he wrote it; this takes it back. At the door after a good sale, once, in order.",
+Lenny_Personal_06,Lenny,Personal,Door,My sister gave us the scale. In '87 she told our mother I'd left school for the depot. I had. That's not the point.,1,"Step 6 of 7, reason: the scale. At the door after a good sale, once, in order.",
+Lenny_Personal_07,Lenny,Personal,Door,"A man at the stop wanted to talk. I said I couldn't, I was expected. I've waited some time to say that.",1,"Step 7 of 7, reason: what he wants. Stops before the bad night, and nobody says what happened to Bernie. At the door after a good sale, once, in order.",
 Kai_WhileOut_01,Kai,WhileOut,Text,yo a pigeon followed me six blocks. we're friends now i guess,1,,
 Kai_WhileOut_02,Kai,WhileOut,Text,no order. just checking the phone still works. it does. W,1,,
 Kai_WhileOut_03,Kai,WhileOut,Text,made rice. didn't burn it. telling everybody,1,,
+Kai_PersonalRare_03,Kai,PersonalRare_OwnHarvest,Door,wait you grew this. from dirt. we used to tape boxes. now one of us makes a whole product. i'm so proud of us,1,FirstHarvestSold,
+Kai_Personal_01,Kai,Personal,Door,i keep saying see u tomorrow. i'm not coming tomorrow. i just like how it sounds,1,"Step 1 of 7, tell: see you tomorrow. At the door after a good sale, once, in order.",
+Kai_PersonalRare_01,Kai,PersonalRare_LateNight,Door,it's so late. i was gonna say see u tomorrow but it's basically tomorrow. so. see you today,1,LateNight,
+Kai_Personal_02,Kai,Personal,Door,don't look at the square on my hoodie. it's a design choice. i designed it with a fork,1,"Step 2 of 7, tell: the square on the hoodie. At the door after a good sale, once, in order.",
+Kai_Personal_03,Kai,Personal,Door,fun fact the warehouse gave me a gift card once. for helping. twenty five bucks. thirty. no it was twenty five,1,"Step 3 of 7, tell: the gift card. At the door after a good sale, once, in order.",
+Kai_Personal_04,Kai,Personal,Door,the square was the warehouse logo. picked it off on the bus home. same day. took the whole ride,1,"Step 4 of 7, reason: the square. At the door after a good sale, once, in order.",
+Kai_PersonalRare_02,Kai,PersonalRare_RecordPlaying,Door,that record's on again. same one every time. respect. i can't even keep the same couch,1,RecordPlaying,
+Kai_Personal_05,Kai,Personal,Door,the gift card was for wearing gloves with wires in them. they asked who wanted to. my hand just went up,1,"Step 5 of 7, reason: the gift card. At the door after a good sale, once, in order.",
+Kai_Personal_06,Kai,Personal,Door,did u ever watch the robot tape. it does a little tear at the end. i do a little tear at the end. anyway,1,"Step 6 of 7, reason: the gloves. Stops before the truth: he never says he trained it or that he knew. At the door after a good sale, once, in order.",
+Kai_Personal_07,Kai,Personal,Door,the warehouse was the first place that ever gave me a locker. you could give me like a hook. i'd take a hook,1,"Step 7 of 7, reason: what he wants. He writes you, so he means it. At the door after a good sale, once, in order.",
 Nadia_WhileOut_01,Nadia,WhileOut,Text,Nothing to order. I've finished a crossword in 11 minutes and there was nobody to tell.,1,,
 Nadia_WhileOut_02,Nadia,WhileOut,Text,Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.,1,,
 Nadia_WhileOut_03,Nadia,WhileOut,Text,Only a note: the corner store now closes at 9. I found this out at 9:04.,1,,
+Nadia_PersonalRare_03,Nadia,PersonalRare_OwnHarvest,Door,You grew this yourself. Then the number on the bag is yours alone. Nobody to blame. I find that reassuring.,1,FirstHarvestSold,
+Nadia_Personal_01,Nadia,Personal,Door,"Forty-one seconds, door to stairs. I time it. It isn't about you.",1,"Step 1 of 7, tell: gone in under a minute. At the door after a good sale, once, in order.",
+Nadia_Personal_02,Nadia,Personal,Door,You haven't asked who it's for. I've noticed. Continue not asking.,1,"Step 2 of 7, tell: it is not for her. She never says what it is for. At the door after a good sale, once, in order.",
+Nadia_Personal_03,Nadia,Personal,Door,Everyone has a number they can't leave alone. Mine is two grams. You didn't ask. Correct.,1,"Step 3 of 7, tell: two grams. At the door after a good sale, once, in order.",
+Nadia_Personal_04,Nadia,Personal,Door,The record through your wall is twenty-one minutes a side. Between sides a door can open. I'm gone by then.,1,"Step 4 of 7, reason: why under a minute. Nobody says who lives behind the wall. At the door after a good sale, once, in order.",
+Nadia_PersonalRare_01,Nadia,PersonalRare_RecordPlaying,Door,Side two has just started. That gives me twenty-one minutes. I've never needed more than one.,1,RecordPlaying,
+Nadia_Personal_05,Nadia,Personal,Door,A report once said thirty grams. The bag was twenty-eight. Nobody weighed it again. I weigh everything again.,1,"Step 5 of 7, reason: two grams. Stops before the truth: no brother, no four years, no car. At the door after a good sale, once, in order.",
+Nadia_Personal_06,Nadia,Personal,Door,I keep a folder at home with my name on it. It's been empty nineteen years. I still check.,1,"Step 6 of 7, tell: the empty folder. At the door after a good sale, once, in order.",
+Nadia_Personal_07,Nadia,Personal,Door,You're young. Please keep the chain on when it isn't me. I've asked once. I don't ask twice.,1,"Step 7 of 7, reason: what she thinks of Ash. She is worried, so she is polite. At the door after a good sale, once, in order.",
 Lenny_BudLeafy_01,Lenny,BudLeafy,Door,There's a lot of leaf on this one. I feel like I'm buying part of a salad.,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut
 Kai_BudLeafy_01,Kai,BudLeafy,Door,ok that's a lotta leaf. did it come with the whole bush,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut
 Nadia_BudLeafy_01,Nadia,BudLeafy,Door,I'm counting nine leaves on it. I assume they weighed something.,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut
@@ -1211,7 +1361,7 @@ Kai_BudRefused_01,Kai,BudRefused,Door,nah. it's got fuzz. smells like a wet towe
 Nadia_BudRefused_01,Nadia,BudRefused,Door,"That's gray fuzz, and it smells musty. I won't be buying that bag.",4,"Grow cycle: Grey fuzz, musty, bag refused",GrowersCut
 Lenny_BudSeeded_01,Lenny,BudSeeded,Door,There's seeds in it. I found two just standing here. I wasn't even looking.,4,Grow cycle: Seeds in the bud,GrowersCut
 Kai_BudSeeded_01,Kai,BudSeeded,Door,wait are those seeds. why's there seeds,4,Grow cycle: Seeds in the bud,GrowersCut
-Nadia_BudSeeded_01,Nadia,BudSeeded,Door,"I can see seeds. Four of them, without opening it up.",4,Grow cycle: Seeds in the bud,GrowersCut
+Nadia_BudSeeded_01,Nadia,BudSeeded,Door,"I can see seeds. Two of them, without opening it up.",4,Grow cycle: Seeds in the bud,GrowersCut
 Lenny_BudGood_01,Lenny,BudGood,Door,"Oh, look at that. And the smell came right through the gap. That's very nice.",4,Grow cycle: Looks and smells right,GrowersCut
 Kai_BudGood_01,Kai,BudGood,Door,ok WOW. that smells so good. you did that??,4,Grow cycle: Looks and smells right,GrowersCut
 Nadia_BudGood_01,Nadia,BudGood,Door,"Good color, clean trim, strong smell. I looked for a problem and didn't find one.",4,Grow cycle: Looks and smells right,GrowersCut
@@ -1220,7 +1370,7 @@ Kai_BudWorthLess_01,Kai,BudWorthLess,Door,for this one? {OfferPrice}. that's wha
 Nadia_BudWorthLess_01,Nadia,BudWorthLess,Door,"For this bag, {OfferPrice}. I'm saying it once.",4,Grow cycle: Bud is worse than the asking price,GrowersCut
 Lenny_BudWeak_01,Lenny,BudWeak,Text,"I had some after my soup, then washed the pot and waited. I kept waiting. It's a very gentle one. LOL - Lenny",4,Grow cycle: Cut early,GrowersCut
 Kai_BudWeak_01,Kai,BudWeak,Text,ok it's been 20 min and i'm just. sitting here. same guy as before,4,Grow cycle: Cut early,GrowersCut
-Nadia_BudWeak_01,Nadia,BudWeak,Text,Twenty-one minutes. It's weak. I filled in a tax form afterwards without a single mistake.,4,Grow cycle: Cut early,GrowersCut
+Nadia_BudWeak_01,Nadia,BudWeak,Text,Eighteen minutes. It's weak. I filled in a tax form afterwards without a single mistake.,4,Grow cycle: Cut early,GrowersCut
 Lenny_BudSleepy_01,Lenny,BudSleepy,Text,I sat down to tell you about it and woke up with the remote on my chest. Not strong. Just heavy - Lenny,4,Grow cycle: Cut late,GrowersCut
 Kai_BudSleepy_01,Kai,BudSleepy,Text,not that strong but my eyelids weigh like. a lot. goodnight,4,Grow cycle: Cut late,GrowersCut
 Nadia_BudSleepy_01,Nadia,BudSleepy,Text,It's milder than it looked and very sleepy. I reread one paragraph six times.,4,Grow cycle: Cut late,GrowersCut
@@ -1229,13 +1379,13 @@ Kai_BudHarsh_01,Kai,BudHarsh,Text,dude my THROAT. that was like smoking a paper 
 Nadia_BudHarsh_01,Nadia,BudHarsh,Text,It's harsh. I counted nine coughs. It tastes like it was dried in a hurry.,4,Grow cycle: Dried too fast,GrowersCut
 Lenny_BudUncured_01,Lenny,BudUncured,Text,It was perfectly all right. A little scratchy going down. I had a glass of water and then another - Lenny,4,"Grow cycle: Fine, a bit harsh",GrowersCut
 Kai_BudUncured_01,Kai,BudUncured,Text,it's good!! little scratchy tho. like a new sweater,4,"Grow cycle: Fine, a bit harsh",GrowersCut
-Nadia_BudUncured_01,Nadia,BudUncured,Text,"It's fine. A little harsh, with a grassy edge. I'd call it unfinished.",4,"Grow cycle: Fine, a bit harsh",GrowersCut
+Nadia_BudUncured_01,Nadia,BudUncured,Text,It's fine. A little scratchy. I'd call it unfinished.,4,"Grow cycle: Fine, a bit harsh",GrowersCut
 Lenny_BudSmooth_01,Lenny,BudSmooth,Text,"I didn't cough once. I sat by the window expecting to, with the water ready. Very smooth. LOL - Lenny",4,Grow cycle: Cured well,GrowersCut
 Kai_BudSmooth_01,Kai,BudSmooth,Text,ok that was SMOOTH. zero coughs. i checked,4,Grow cycle: Cured well,GrowersCut
 Nadia_BudSmooth_01,Nadia,BudSmooth,Text,"No coughing, clean taste. Someone took their time with this. I noticed.",4,Grow cycle: Cured well,GrowersCut
-Lenny_BudSeeded_02,Lenny,BudSeeded,Text,One popped while I was at it and I spilled my tea. I've got a little pile of them in a saucer now - Lenny,4,Grow cycle: Full of seeds,GrowersCut
-Kai_BudSeeded_02,Kai,BudSeeded,Text,something just popped. it's all seeds in there. i got like a handful,4,Grow cycle: Full of seeds,GrowersCut
-Nadia_BudSeeded_02,Nadia,BudSeeded,Text,I removed twenty-three seeds. I lined them up. I paid for those by weight.,4,Grow cycle: Full of seeds,GrowersCut
+Lenny_BudSeeded_02,Lenny,BudSeeded,Text,One popped while I was smoking and I spilled my tea. I've got three of the seeds in a saucer now - Lenny,4,"Grow cycle: Seeds, heard while smoking. About one in every gram or two",GrowersCut
+Kai_BudSeeded_02,Kai,BudSeeded,Text,"something just popped. there's seeds in there. i got 2. no, 4",4,"Grow cycle: Seeds, heard while smoking. About one in every gram or two",GrowersCut
+Nadia_BudSeeded_02,Nadia,BudSeeded,Text,I removed three seeds. I lined them up. I paid for those by weight.,4,"Grow cycle: Seeds, heard while smoking. About one in every gram or two",GrowersCut
 Lenny_BudGreat_01,Lenny,BudGreat,Text,"I want to say this properly. It smelled lovely, it went down easy, and I've no complaints. None. LOL - Lenny",4,Grow cycle: Everything right,GrowersCut
 Kai_BudGreat_01,Kai,BudGreat,Text,"dude. DUDE. smells good, goes down easy. that's the one",4,Grow cycle: Everything right,GrowersCut
 Nadia_BudGreat_01,Nadia,BudGreat,Text,I looked for something to criticize for twenty minutes. I have nothing to report.,4,Grow cycle: Everything right,GrowersCut
@@ -1254,13 +1404,12 @@ Player_LookLeafy_01,Player,LookLeafy,Inspect,More leaf than bud. I trimmed this 
 Player_LookGreenSmell_01,Player,LookGreenSmell,Inspect,Dry on the outside. Smells like a mowed lawn.,4,Grow cycle: Green smell,GrowersCut
 Player_LookCrumbly_01,Player,LookCrumbly,Inspect,It crumbles to bits. The smell's mostly a rumor.,4,Grow cycle: Over-dried,GrowersCut
 Player_LookMoldy_01,Player,LookMoldy,Inspect,Gray fuzz in the middle. Smells like a towel left in a gym bag.,4,Grow cycle: Mold,GrowersCut
-Player_LookSeeds_01,Player,LookSeeds,Inspect,Little hard seeds tucked all through it. Surprise. Lots of surprises.,4,Grow cycle: Seeded bud,GrowersCut
+Player_LookSeeds_01,Player,LookSeeds,Inspect,A few hard little seeds tucked inside. Surprise.,4,Grow cycle: Seeded bud,GrowersCut
 Player_LookGood_01,Player,LookGood,Inspect,"Tight, frosty, smells loud. Huh. I made that.",4,Grow cycle: Good bud,GrowersCut
 Player_StemBends_01,Player,StemBends,Inspect,The stem just bends. Very flexible. Good for it.,4,"Grow cycle: Stem on the line, wet",GrowersCut
-Player_StemCreaks_01,Player,StemCreaks,Inspect,"The stem bends and creaks, like my knees.",4,"Grow cycle: Stem on the line, nearly dry",GrowersCut
 Player_StemSnaps_01,Player,StemSnaps,Inspect,Snap. A clean little crack.,4,"Grow cycle: Stem on the line, dry",GrowersCut
 Player_JarSoft_01,Player,JarSoft,Inspect,The buds were crisp going in. Now they're soft again.,4,Grow cycle: Sweating in the jar,GrowersCut
-Player_JarFog_01,Player,JarFog,Inspect,The glass is fogged from the inside. Something in there is breathing.,4,Grow cycle: Fog on the glass,GrowersCut
+Player_JarSharpSmell_01,Player,JarSharpSmell,Inspect,Sharp. It smells like somebody cleaned a window in there.,4,"Grow cycle: Sharp smell, jarred too damp. Not mold yet",GrowersCut
 Player_JarCrisp_01,Player,JarCrisp,Inspect,They rattle. Dry as crackers.,4,Grow cycle: Crisp in the jar,GrowersCut
 Player_JarGreenSmell_01,Player,JarGreenSmell,Inspect,Smells like grass clippings with a lid on.,4,Grow cycle: Green smell in the jar,GrowersCut
 Player_JarGoodSmell_01,Player,JarGoodSmell,Inspect,"Opened it and the smell filled the room. The whole room. Hello, neighbors.",4,Grow cycle: Good smell,GrowersCut
@@ -1293,3 +1442,102 @@ Narrator_HeardGreat_01,Narrator,HeardGreat,Summary,Heard: really good.,4,Grow cy
 Narrator_RunEndGood_01,Narrator,RunEndGood,Summary,Two weeks. Both rents paid. People liked what you grew.,4,"Grow cycle: Run done, good bud",GrowersCut
 Narrator_RunEndRough_01,Narrator,RunEndRough,Summary,"Two weeks. Both rents paid. The bud was rough, and people said so.",4,"Grow cycle: Run done, rough bud",GrowersCut
 Narrator_RunEndStillHere_01,Narrator,RunEndStillHere,Summary,"Two weeks. Part of a harvest is still in the room, unsold.",4,"Grow cycle: Run done, unsold harvest",GrowersCut
+Lenny_BudWeak_First_01,Lenny,BudWeak_First,Text,"It's very mild. I let a bus out of the depot a day early once, and it got as far as the gate. Was this one picked early? - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: cut early,GrowersCut
+Kai_BudWeak_First_01,Kai,BudWeak_First,Text,"5 min, nothing. 20 min, still nothing. did you cut it early?? feels like it wasn't done yet",4,Grow cycle: The first time a run meets this cause. Guess: cut early,GrowersCut
+Nadia_BudWeak_First_01,Nadia,BudWeak_First,Text,It's weak. At work I can tell when something was filed before it was finished. I'd say this was cut early.,4,Grow cycle: The first time a run meets this cause. Guess: cut early,GrowersCut
+Lenny_BudSleepy_First_01,Lenny,BudSleepy_First,Text,"It isn't strong, it's heavy. If I'm left sitting too long I seize up as well. Was this one left on the plant a while? - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: left on the plant too long,GrowersCut
+Kai_BudSleepy_First_01,Kai,BudSleepy_First,Text,not even strong. just sleepy. i sat down for 1 min and it was 15. was it on the plant too long or something,4,Grow cycle: The first time a run meets this cause. Guess: left on the plant too long,GrowersCut
+Nadia_BudSleepy_First_01,Nadia,BudSleepy_First,Text,"Milder than it looked, and very sleepy. I'd guess it was left on the plant past its date. I don't accept late files either.",4,Grow cycle: The first time a run meets this cause. Guess: left on the plant too long,GrowersCut
+Lenny_BudHarsh_First_01,Lenny,BudHarsh_First,Text,"My throat has filed a complaint. It tastes green, too. Was this dried next to a lamp, or only in a hurry? - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry,GrowersCut
+Kai_BudHarsh_First_01,Kai,BudHarsh_First,Text,"my THROAT. 1 puff, 9 coughs. ok 12. it tastes like a lawn. did you dry it by the lamp??",4,Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry,GrowersCut
+Nadia_BudHarsh_First_01,Nadia,BudHarsh_First,Text,"It's harsh, and it tastes of cut grass. I'd guess it was dried in a hurry. Next to a lamp, possibly.",4,Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry,GrowersCut
+Lenny_BudNoSmell_First_01,Lenny,BudNoSmell_First,Door,"Oh, it's gone to crumbs, and there's hardly any smell. Did it hang too long? I have shirts like that.",4,Grow cycle: The first time a run meets this cause. Guess: hung too long,GrowersCut
+Kai_BudNoSmell_First_01,Kai,BudNoSmell_First,Door,i can't smell it and it's in 2 pieces. ok now 10. did you forget it was hanging up??,4,Grow cycle: The first time a run meets this cause. Guess: hung too long,GrowersCut
+Nadia_BudNoSmell_First_01,Nadia,BudNoSmell_First,Door,"It crumbles, and there's almost no smell. I'd guess somebody hung it up and forgot it.",4,Grow cycle: The first time a run meets this cause. Guess: hung too long,GrowersCut
+Lenny_BudUncured_First_01,Lenny,BudUncured_First,Text,"It was all right, only a touch scratchy. My soup's the same on the first day. Did this one get any time in a jar? - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar,GrowersCut
+Kai_BudUncured_First_01,Kai,BudUncured_First,Text,it's good!! 7 out of 10. ok 8. little scratchy tho. did it get any jar time,4,Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar,GrowersCut
+Nadia_BudUncured_First_01,Nadia,BudUncured_First,Text,"It's fine. A bit scratchy. I'd guess it had very little time in a jar, or none.",4,Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar,GrowersCut
+Lenny_BudSmooth_First_01,Lenny,BudSmooth_First,Text,"Smooth as a new gearbox, and I've met some gearboxes. Did you leave this in a jar a while? It was worth it - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: the wait in the jar,GrowersCut
+Kai_BudSmooth_First_01,Kai,BudSmooth_First,Text,0 coughs. ZERO. did you leave this in a jar for like 1 day. 2?? so smooth,4,Grow cycle: The first time a run meets this cause. Guess: the wait in the jar,GrowersCut
+Nadia_BudSmooth_First_01,Nadia,BudSmooth_First,Text,"Smooth, with a clean taste. I'd guess it was given time in a jar. I'll notice if the next one isn't.",4,Grow cycle: The first time a run meets this cause. Guess: the wait in the jar,GrowersCut
+Lenny_BudSeeded_First_01,Lenny,BudSeeded_First,Door,There's seeds in it. Was there a light on it at night? We had a cactus that never forgave us for that.,4,Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark,GrowersCut
+Kai_BudSeeded_First_01,Kai,BudSeeded_First,Door,"wait there's a seed. no, 2. did a light get left on at night or something",4,Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark,GrowersCut
+Nadia_BudSeeded_First_01,Nadia,BudSeeded_First,Door,There are seeds in this. I'd guess something lit it up at night. I count those as weight I didn't order.,4,Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark,GrowersCut
+Lenny_BudAiry_01,Lenny,BudAiry,Door,"It's mostly air, isn't it, with little leaves growing up through it. Like a hedge somebody gave up on.",4,"Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it",GrowersCut
+Kai_BudAiry_01,Kai,BudAiry,Door,"this one's like half air. and there's leaves growing out of it. 3. no, 6",4,"Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it",GrowersCut
+Nadia_BudAiry_01,Nadia,BudAiry,Door,"It's airy, with leaves growing up through it. It takes up more room than it has earned.",4,"Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it",GrowersCut
+Lenny_BudAiry_First_01,Lenny,BudAiry_First,Door,"It's very airy, and there's leaves growing up the middle. Was a light left on at night? I'm no good after that either.",4,Grow cycle: The first time a run meets this cause. Guess: light in its night,GrowersCut
+Kai_BudAiry_First_01,Kai,BudAiry_First,Door,"it's like half air. there's leaves growing out the middle, like 4. 7?? did its light stay on at night",4,Grow cycle: The first time a run meets this cause. Guess: light in its night,GrowersCut
+Nadia_BudAiry_First_01,Nadia,BudAiry_First,Door,"It's airy, with leaves growing up through it. I'd guess its nights weren't dark.",4,Grow cycle: The first time a run meets this cause. Guess: light in its night,GrowersCut
+Lenny_BudRefused_First_01,Lenny,BudRefused_First,Door,"Oh dear, that's gray fuzz. Was it packed in together wet? I lost a good coat that way. I'll have to pass.",4,Grow cycle: The first time a run meets this cause. Guess: packed together wet,GrowersCut
+Kai_BudRefused_First_01,Kai,BudRefused_First,Door,"nah that's fuzz. 1 spot. no, 4. was it all squished together wet?? can't take that",4,Grow cycle: The first time a run meets this cause. Guess: packed together wet,GrowersCut
+Nadia_BudRefused_First_01,Nadia,BudRefused_First,Door,That's mold. I'd guess it was packed together while it was still wet. I won't be buying it.,4,Grow cycle: The first time a run meets this cause. Guess: packed together wet,GrowersCut
+Lenny_BudJarDamp_01,Lenny,BudJarDamp,Door,"Ooh, that's sharp. Like window cleaner. I can't see anything wrong with it. It's only my nose that objects.",4,"Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet",GrowersCut
+Kai_BudJarDamp_01,Kai,BudJarDamp,Door,looks ok but it smells like a mop bucket. like 2 mop buckets,4,"Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet",GrowersCut
+Nadia_BudJarDamp_01,Nadia,BudJarDamp,Door,"It smells sharp. Ammonia, faintly. I looked for mold and there isn't any.",4,"Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet",GrowersCut
+Lenny_BudJarDamp_First_01,Lenny,BudJarDamp_First,Door,"That's a sharp smell, like window cleaner. Was it shut in a jar wet? My lunchbox used to do that.",4,Grow cycle: The first time a run meets this cause. Guess: shut away wet,GrowersCut
+Kai_BudJarDamp_First_01,Kai,BudJarDamp_First,Door,"ok it smells like cleaning spray. 1 spray. no, 5. did it go in the jar wet??",4,Grow cycle: The first time a run meets this cause. Guess: shut away wet,GrowersCut
+Nadia_BudJarDamp_First_01,Nadia,BudJarDamp_First,Door,"It smells of ammonia, and I don't see mold. I'd guess it was shut in a jar while it was still damp.",4,Grow cycle: The first time a run meets this cause. Guess: shut away wet,GrowersCut
+Lenny_BudOverfed_01,Lenny,BudOverfed,Text,"It crackled away like my old radio, and it tasted the way the depot floor smells. I had a mint - Lenny",4,Grow cycle: Overfed: it crackles and tastes of chemicals,GrowersCut
+Kai_BudOverfed_01,Kai,BudOverfed,Text,it crackles the whole time. and it tastes like a battery. like 2 batteries,4,Grow cycle: Overfed: it crackles and tastes of chemicals,GrowersCut
+Nadia_BudOverfed_01,Nadia,BudOverfed,Text,"It crackles, and it tastes of chemicals. It was put out after four minutes.",4,Grow cycle: Overfed: it crackles and tastes of chemicals,GrowersCut
+Lenny_BudOverfed_First_01,Lenny,BudOverfed_First,Text,"It crackles, and there's a taste of chemicals. Did it get too much plant food? I'm the same with the salt - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: too much from the bottle,GrowersCut
+Kai_BudOverfed_First_01,Kai,BudOverfed_First,Text,it's crackling and it tastes like chemicals. how much plant food did this eat. 1 bottle?? 3??,4,Grow cycle: The first time a run meets this cause. Guess: too much from the bottle,GrowersCut
+Nadia_BudOverfed_First_01,Nadia,BudOverfed_First,Text,"It crackles, and it tastes of chemicals. I'd guess too much plant food. Somebody was generous, and not with me.",4,Grow cycle: The first time a run meets this cause. Guess: too much from the bottle,GrowersCut
+Lenny_BudUsual_01,Lenny,BudUsual,Text,"I got home, sat down and had a little. Same as always. I like things that are the same as always - Lenny",4,"Grow cycle: The usual: the stash jar, or bud that is just like it",GrowersCut
+Kai_BudUsual_01,Kai,BudUsual,Text,yep that's the usual. same as always. told 3 people. ok 5,4,"Grow cycle: The usual: the stash jar, or bud that is just like it",GrowersCut
+Nadia_BudUsual_01,Nadia,BudUsual,Text,It's what I'm used to. No better and no worse. I compare everything else to it.,4,"Grow cycle: The usual: the stash jar, or bud that is just like it",GrowersCut
+Lenny_BudUnderpriced_01,Lenny,BudUnderpriced,Door,"{Price}? I brought more fives than that. I shouldn't have said so, should I. It's a lovely one.",4,Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs,GrowersCut
+Kai_BudUnderpriced_01,Kai,BudUnderpriced,Door,"only {Price}?? i would've paid more. like, more more. forget i said that",4,Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs,GrowersCut
+Nadia_BudUnderpriced_01,Nadia,BudUnderpriced,Door,"{Price}. I'd have paid more for this one. That's information, not a tip.",4,Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs,GrowersCut
+Plumber_PacketSlow_01,Plumber,PacketSlow,Text,"new seed on your door handle, and a timer for the lamp. a slow one, for when the pot's free. homework: read the packet. twice. ok, once",4,Grow cycle: Noon on day 3: the slow packet and the timer are on the handle,GrowersCut
+Plumber_Label_Cut_01,Plumber,Label_Cut,Note,cut: when the loupe said cloudy,4,"Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice",GrowersCut
+Plumber_Label_Hung_01,Plumber,Label_Hung,Note,"hung: on the line, not by the lamp",4,"Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice",GrowersCut
+Plumber_Label_Stems_01,Plumber,Label_Stems,Note,stems: snapped,4,"Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice",GrowersCut
+Plumber_Label_Glass_01,Plumber,Label_Glass,Note,"in glass: two days, aired twice",4,"Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice",GrowersCut
+Player_LookAiry_01,Player,LookAiry,Inspect,"Airy, with little leaves growing right up through it. It changed its mind halfway.",4,Grow cycle: Bud from broken nights,GrowersCut
+Player_JarLeftOpen_01,Player,JarLeftOpen,Prompt,"One of the jars is standing open. Very relaxed, for a jar.",4,"Grow cycle: The mattress's second line, beside JarNotAired",GrowersCut
+Player_Label_Cut_01,Player,Label_Cut,Note,"Cut: day {OnDay}, {Time}",4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeClear_01,Player,Label_LoupeClear,Note,Loupe: mostly clear,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeCloudy_01,Player,Label_LoupeCloudy,Note,Loupe: mostly cloudy,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeSomeAmber_01,Player,Label_LoupeSomeAmber,Note,"Loupe: cloudy, some amber",4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeAmber_01,Player,Label_LoupeAmber,Note,Loupe: mostly amber,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeNotChecked_01,Player,Label_LoupeNotChecked,Note,Loupe: not checked,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_HungLine_01,Player,Label_HungLine,Note,"Hung: on the line, {HungFor}",4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_HungRail_01,Player,Label_HungRail,Note,"Hung: on the rail by the lamp, {HungFor}",4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_StemsSnapped_01,Player,Label_StemsSnapped,Note,Stems: snapped,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_StemsBent_01,Player,Label_StemsBent,Note,Stems: still bent,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_StemsNotChecked_01,Player,Label_StemsNotChecked,Note,Stems: not checked,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_Glass_01,Player,Label_Glass,Note,In glass: {InGlass},4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_Aired_01,Player,Label_Aired,Note,Aired: {TimesAired},4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_NotAired_01,Player,Label_NotAired,Note,Aired: not yet,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Narrator_Packet_ShortNotice_01,Narrator,Packet_ShortNotice,Note,"Quick and small. Flowers when it's old enough, whatever the nights are like. No timer needed. It likes long days under the lamp.",4,Grow cycle: The back of the quick packet. {StrainName} is on the front,GrowersCut
+Narrator_Packet_RentParty_01,Narrator,Packet_RentParty,Note,"Slow and heavy. No flowers until the timer gives it long nights: 12 hours of dark, every night, without a break. Grows taller than the quick one, so mind the lamp.",4,Grow cycle: The back of the slow packet. {StrainName} is on the front,GrowersCut
+Narrator_Label_Food_Plant_01,Narrator,Label_Food_Plant,Note,"Plant food. One capful in the can, then water as usual. Fresh soil feeds a young plant by itself.",4,Grow cycle: The bottle's label,GrowersCut
+Narrator_Card_Loupe_60x_01,Narrator,Card_Loupe_60x,Note,"When to cut: look at the tiny heads on the stalks, not the hairs. Clear: usually too soon. Cloudy: usually at its strongest. Amber: usually more weight, less strength and sleepier.",4,"Grow cycle: The card in the loupe's case, in view beside the resin heads",GrowersCut
+Narrator_Summary_PlantPastBest_01,Narrator,Summary_PlantPastBest,Summary,The plant's best day has come and gone. The plant is still in the pot.,4,Grow cycle: A plant a full day past its best. On the cut it takes the place of Summary_PlantReady,GrowersCut
+Narrator_Summary_WaitingForNight_01,Narrator,Summary_WaitingForNight,Summary,"Big, green, and not one flower. It's waiting for longer nights.",4,Grow cycle: From the second night a slow plant old enough to flower has had no long night,GrowersCut
+Narrator_Summary_NightBroken_01,Narrator,Summary_NightBroken,Summary,Light got into the plant's night. It lets that go once.,4,"Grow cycle: The night was judged broken, and the meter is short of full",GrowersCut
+Narrator_Summary_NightBrokenAgain_01,Narrator,Summary_NightBrokenAgain,Summary,Light got into the plant's night again. This one comes out of the buds.,4,Grow cycle: The meter is full: a second broken night costs weight,GrowersCut
+Narrator_HeardJarDamp_01,Narrator,HeardJarDamp,Summary,Heard: smells sharp.,4,Grow cycle: Jarred damp remark heard most,GrowersCut
+Narrator_HeardOverfed_01,Narrator,HeardOverfed,Summary,Heard: tastes of chemicals.,4,Grow cycle: Overfed remark heard most,GrowersCut
+Narrator_HeardAiry_01,Narrator,HeardAiry,Summary,Heard: airy.,4,Grow cycle: Airy bud remark heard most,GrowersCut
+Narrator_HeardUncured_01,Narrator,HeardUncured,Summary,Heard: a little scratchy.,4,Grow cycle: Uncured remark heard most,GrowersCut
+Narrator_HeardUsual_01,Narrator,HeardUsual,Summary,Heard: the usual.,4,Grow cycle: The usual remark heard most,GrowersCut
+Narrator_Back_Clock_01,Narrator,Back_Clock,Prompt,The clock stopped when you left.,4,"Grow cycle: The card on coming back. Its first line, under the day and the hour",GrowersCut
+Narrator_Back_Pot_01,Narrator,Back_Pot,Prompt,"In the pot since day {OnDay}, {Time}: {StrainName}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Line_01,Narrator,Back_Line,Prompt,"On the line since day {OnDay}, {Time}: {WhichBud}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Rail_01,Narrator,Back_Rail,Prompt,"On the rail by the lamp since day {OnDay}, {Time}: {WhichBud}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Tray_01,Narrator,Back_Tray,Prompt,"On the tray since day {OnDay}, {Time}: {WhichBud}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_JarShut_01,Narrator,Back_JarShut,Prompt,"In a jar since day {OnDay}, {Time}: {WhichBud}, lid on.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_JarOpen_01,Narrator,Back_JarOpen,Prompt,"In a jar since day {OnDay}, {Time}: {WhichBud}, lid off.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Bagged_01,Narrator,Back_Bagged,Prompt,"Bagged since day {OnDay}, {Time}: {WhichBud}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Handle_01,Narrator,Back_Handle,Prompt,"On your door handle since day {OnDay}, {Time}: something from Plumber.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_LampOff_01,Narrator,Back_LampOff,Prompt,The lamp is off on its timer.,4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_SignLine_01,Narrator,Back_SignLine,Prompt,Dry stems snap.,4,"Grow cycle: The card on coming back. After a real day or more, under a line about the line or the rail",GrowersCut
+Narrator_Back_SignJar_01,Narrator,Back_SignJar,Prompt,Soft buds want air.,4,"Grow cycle: The card on coming back. After a real day or more, under a line about a jar",GrowersCut
+Narrator_Back_New_01,Narrator,Back_New,Prompt,New in the room,4,Grow cycle: The card on coming back. After an update that added a slice: the heading over the objects below,GrowersCut
+Narrator_Back_New_Line_Dry_01,Narrator,Back_New_Line_Dry,Prompt,"A drying line, strung across the room.",4,"Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built",GrowersCut
+Narrator_Back_New_Jars_Cure_01,Narrator,Back_New_Jars_Cure,Prompt,"Empty glass jars, on the shelf.",4,"Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built",GrowersCut
+Narrator_Back_New_Loupe_60x_01,Narrator,Back_New_Loupe_60x,Prompt,"A jeweler's loupe in its case, on the table.",4,"Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built",GrowersCut
+Narrator_Back_New_Food_Plant_01,Narrator,Back_New_Food_Plant,Prompt,"A bottle of plant food, on the shelf.",4,"Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built",GrowersCut

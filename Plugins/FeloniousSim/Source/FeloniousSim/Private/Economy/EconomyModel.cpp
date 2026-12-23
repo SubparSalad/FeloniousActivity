@@ -136,12 +136,41 @@ namespace EconomySim
 			return 0.5f * (Grams + Smaller);
 		}
 
+		// The run's very first customer, when the rules bring their visit forward (FirstVisitHoursAfterText).
+		bool IsEarlyFirst(const FSetup& Setup, const FOrder& Order)
+		{
+			return Setup.Rules.FirstVisitHoursAfterText > 0 && Order.Id == 1;
+		}
+
+		// When an unanswered text runs out: at the visit, but the early first customer keeps waiting for
+		// an answer until the evening, when the knocks start for everybody else.
+		FMinute ExpiryMinute(const FSetup& Setup, const FOrder& Order)
+		{
+			const FMinute Evening = StartOfDay(DayOf(Order.VisitMinute)) + Setup.Rules.VisitFirstHour * MinutesPerHour;
+			return IsEarlyFirst(Setup, Order) ? std::max(Order.VisitMinute, Evening) : Order.VisitMinute;
+		}
+
+		// The smallest package that is anybody's usual order, or -1.
+		int SmallestOrder(const FSetup& Setup)
+		{
+			int Smallest = -1;
+			for (const FCustomer& Customer : Setup.Customers)
+			{
+				if (IsValidPackage(Setup, Customer.UsualOrder) && (Smallest < 0
+					|| Setup.PackageSizes[static_cast<size_t>(Customer.UsualOrder)].Grams < Setup.PackageSizes[static_cast<size_t>(Smallest)].Grams))
+				{
+					Smallest = Customer.UsualOrder;
+				}
+			}
+			return Smallest;
+		}
+
 		FMinute PendingMinute(const FSetup& Setup, const FOrder& Order)
 		{
 			switch (Order.Status)
 			{
 			case EOrderStatus::Planned: return Order.TextMinute;
-			case EOrderStatus::Texted: return Order.VisitMinute; // unanswered by then, it expires
+			case EOrderStatus::Texted: return ExpiryMinute(Setup, Order);
 			case EOrderStatus::Accepted: return Order.VisitMinute;
 			case EOrderStatus::AtDoor: return Regulars::NextDoorMinute(Setup, Order); // from version 3, a text from outside first
 			case EOrderStatus::Haggling: return Order.LeaveMinute;
@@ -334,6 +363,13 @@ namespace EconomySim
 				}
 				Order.TextMinute = RandomBetween(Economy.RandomState, Ready, TextsEnd);
 				Order.VisitMinute = PickVisitMinute(Economy, Setup, Day, Order.TextMinute);
+				// The run's very first customer can knock soon after their text, so a new player sells something
+				// in the first sitting. The evening hour above is still picked, so every other roll stays the same.
+				if (IsEarlyFirst(Setup, Order))
+				{
+					const FMinute Soon = Order.TextMinute + Rules.FirstVisitHoursAfterText * MinutesPerHour;
+					Order.VisitMinute = Soon - Soon % (MinutesPerHour / 4); // on a quarter hour, as a clock is read
+				}
 				Economy.Orders.push_back(Order);
 			}
 		}
@@ -460,6 +496,11 @@ namespace EconomySim
 					{
 						Order.Status = EOrderStatus::AtDoor;
 						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
+						// The price they've been told: a new one on the phone waits for the next knock.
+						if (IsValidPackage(Setup, Order.Package))
+						{
+							Order.AskPrice = BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+						}
 						FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
 						Event.bFirstVisit = State.Visits == 0;
 						State.Visits += 1;
@@ -603,6 +644,12 @@ namespace EconomySim
 		{
 			Problems.push_back("DoorWaitMinutes must be above 0, or customers leave before you can open the door");
 		}
+		const int LatestTextHour = Rules.FirstTextBeforeHour != 0 ? Rules.FirstTextBeforeHour : Rules.VisitFirstHour;
+		if (Rules.FirstVisitHoursAfterText < 0
+			|| (Rules.FirstVisitHoursAfterText > 0 && LatestTextHour + Rules.FirstVisitHoursAfterText > Rules.NightStartHour))
+		{
+			Problems.push_back("FirstVisitHoursAfterText must be 0 (off), or small enough that the first visit is before NightStartHour");
+		}
 		if (Rules.StartingCash < 0)
 		{
 			Problems.push_back("StartingCashUSD can't be negative");
@@ -618,6 +665,14 @@ namespace EconomySim
 		if (Rules.EvictionDaysLate < 0)
 		{
 			Problems.push_back("EvictionDaysLate can't be negative");
+		}
+		if (!(Rules.RefuseBelowSafety >= 0.f && Rules.RefuseBelowSafety <= 100.f))
+		{
+			Problems.push_back("RefuseBelowSafety must be from 0 (never) to 100");
+		}
+		if (!(Rules.BranchGrams >= 0.f) || (Rules.BranchGrams > 0.f && !(Rules.BranchQuality > 0.f && Rules.BranchQuality <= 1.f)))
+		{
+			Problems.push_back("BranchGrams can't be negative, and a branch needs a BranchQuality above 0 and no more than 1");
 		}
 
 		if (Setup.PackageSizes.empty())
@@ -867,6 +922,13 @@ namespace EconomySim
 		if (bAccept)
 		{
 			Order->Status = EOrderStatus::Accepted;
+			// A yes that comes close to the early first visit, or after it, moves the knock: there is always
+			// an hour to weigh the bag.
+			if (IsEarlyFirst(Setup, *Order) && Order->VisitMinute < Economy.Minute + MinutesPerHour)
+			{
+				const FMinute Soon = Economy.Minute + MinutesPerHour + MinutesPerHour / 4 - 1;
+				Order->VisitMinute = Soon - Soon % (MinutesPerHour / 4);
+			}
 			Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
 			return true;
 		}
@@ -910,6 +972,11 @@ namespace EconomySim
 		{
 			return EOfferResult::BagTooLight;
 		}
+		// A moldy bag, where the rules have a line for it. A safety that isn't a number is under any line.
+		if (Setup.Rules.RefuseBelowSafety > 0.f && !(Bag.Safety >= Setup.Rules.RefuseBelowSafety))
+		{
+			return EOfferResult::BagMoldy;
+		}
 		const float Grams = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
 		FCents Usual = 0;
 		FCents Limit = 0;
@@ -918,7 +985,10 @@ namespace EconomySim
 		Order->Bag = Bag;
 		// Priced by grade, or not a real score: there's nothing more to remember or save.
 		Order->Bag.Score = Setup.Rules.bPriceFollowsScore && Bag.Score >= 0.f ? std::min(Bag.Score, 100.f) : -1.f;
-		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
+		if (Order->AskPrice <= 0) // a save from before the price was fixed at the knock
+		{
+			Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
+		}
 		if (Order->AskPrice <= Usual)
 		{
 			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, Charm, OutEvents);
@@ -1075,6 +1145,18 @@ namespace EconomySim
 		}
 		const float Share = (Bag.Score - Setup.GradeAtScore[Below]) / (Setup.GradeAtScore[Above] - Setup.GradeAtScore[Below]);
 		return Low + (GradeMultiplier(Setup, static_cast<PlantSim::EGrade>(Above)) - Low) * Share;
+	}
+
+	float SmallestOrderGrams(const FSetup& Setup)
+	{
+		const int Package = SmallestOrder(Setup);
+		return Package < 0 ? 0.f : Setup.PackageSizes[static_cast<size_t>(Package)].Grams;
+	}
+
+	float LightestBagTaken(const FSetup& Setup)
+	{
+		const int Package = SmallestOrder(Setup);
+		return Package < 0 ? 0.f : SmallestAcceptableGrams(Setup, Package);
 	}
 
 	bool IsFinalOffer(const FEconomy& Economy, const FSetup& Setup, int OrderId)

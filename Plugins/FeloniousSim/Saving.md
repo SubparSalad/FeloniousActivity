@@ -41,7 +41,7 @@ To keep a copy of a run, or go back to one, follow [Backups and recovery](../../
 | Clock | 2 | none | In-game minutes since the run began (see below) | The clock, build week 4 |
 | Day | 3 | none | The notes the day's summary is picked from (which day the player woke on, what the plant's burn and stretch are measured from, whether it was watered, a light bag, the rent) and the phone's light with its buzzes still to come (`DaySaveSections.h`). Without it a game closed after midnight would let the player stay up a night longer | Sleep and the phone, build weeks 14 and 20 |
 | Plant | 10 | the pot's Save Id | The whole plant model, its strain and rules rows, and the lamp it was last told about, with its height. The lamp has no section of its own: when the level starts it asks the pot which notch it was left on (**Get Lamp Start Notch**) and hangs itself there before it calls **Set Lamp**, because what Set Lamp says wins over the save. From the release where strains differ (demo version 2), also the plant's own genes: every gene, the luck of its seed, how tired a mother is, and the pollen it caught; and from version 4 what is wrong with it, by `DT_GrowProblems` row name, the soil's pH and the leaf spray still on it. It also saves the stress each grow trouble has added since the plant began to flower (dry, soaked, hungry, burnt, dim), once there is any | `UPlantGrowthComponent` |
-| Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, their rules row, and what the harvest remembers: how ripe it was cut (`CutRipeness`) and its worst trouble (`WorstTrouble`, `WorstTroubleStress`) | `UProductBatchComponent` |
+| Batch | 11 | the tray's Save Id | The harvested buds, drying or curing, their rules row, and what the harvest remembers: how ripe it was cut (`CutRipeness`) and its worst trouble (`WorstTrouble`, `WorstTroubleStress`), and the light its buds got (`Light`); in the grower's cut also [how they hung and their sweat](#drying-and-jars-in-the-save-the-growers-cut) | `UProductBatchComponent` |
 | Grow room | 12 | the room's save id (`Closet` in the demo) | The closet's air, how much of each pest and mold is around, and the traps and helpful bugs still at work, by `DT_GrowProblems` row name | The grow room, demo version 4 only: not written before it |
 | Product | 20 | the product's save id (`Product1` in version one) | The product's name, empty until the player names it, and the strain it is made from | Feature 10 |
 | Supplies | 21 | none | Seeds left by `DT_Seeds` row, and supplies left by `DT_Equipment` row, such as empty baggies | The starter kit, then feature 9 |
@@ -207,6 +207,24 @@ How the grow room will use it (written ahead; nothing calls it yet):
 1. On the server only: `FindSection(SaveSim::Section::GrowRoom, TEXT("Closet"))`. If there is one, `SaveSim::ReadGrowRoom` it; if not, or it is refused, start with `PlantSim::NewGrowRoom`.
 2. After every `AdvanceGrowRoom` and every remedy, write the room and its plants in one `FSaveActionScope`, so mites can't be on the plant and gone from the room after a crash.
 3. A remedy that uses up an item changes **Supplies** too: put it in the same save action.
+
+## Drying and jars in the save (the grower's cut)
+
+How a harvest hangs and how its jar sweats are saved with its buds, as fields 32 to 38 of the batch in the **Batch** section. Each is written only while it differs from its plain value. So a save from before them loads as a batch hung on the line with a dry, closed jar, and version one's save stays the same to the byte.
+
+| Field | What it holds | Plain value, left out |
+| --- | --- | --- |
+| 32 `OnRail` | It hangs on the rail by the lamp, not on the line | On the line |
+| 33 `Touching` | The share of its branches that touch | 0 |
+| 34 `Thickness` | How much longer its buds take to dry than a usual harvest's | 1 |
+| 35 `Sweat` | The sweat on the surface of jarred buds | 0 |
+| 36 `SweatInside` | The damp still to come out from inside | 0 |
+| 37 `LidOff` | The jar's lid is off | Lid on |
+| 38 `Aired` | The lid has been lifted since the jar was filled | Not yet |
+
+- **One is worked out once and then kept.** `Thickness` comes from `UsualHarvestGrams` and `FatBudDrying` when the plant is cut. A change to those numbers reaches only what is cut after it. A branch on the rail dries at whatever `RailDryingSpeed` says now.
+- **A number outside its sensible range is refused as damaged:** `Touching` 0 to 1, and `Thickness`, `Sweat` and `SweatInside` 0 to 1,000.
+- **Nothing in Unreal hangs a branch or lifts a lid yet.** These are written ahead, like the rules.
 
 ## Later systems in the save
 

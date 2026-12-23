@@ -1,0 +1,16 @@
+# The cast, rendered
+
+Six people for the browser game's door, and the look the 3D version should aim for. **They aren't in the game yet:** the next step is making them move.
+
+![Lenny, Kai, Nadia, Dusty, Mitch and Deputy Coombs side by side in a dark hallway](lineup.jpg)
+
+| File | What it is |
+| --- | --- |
+| `lenny.png` and so on | The whole person, feet on the bottom edge, see-through around them. 6.81 pixels to a centimeter, so everybody's height is right next to everybody else |
+| `lenny_head.png` and so on | The same person's head and shoulders, for texts and close-ups |
+
+- **Light:** warm from the room at the front left, cool from the hallway's tubes above and behind.
+- **Nobody is based on a real person.** The signs of hard use on Dusty come from what treatment centers describe: weight loss, sores that heal slowly, uneven skin, dark eyes, thin hair.
+- **Everybody is an adult,** and [Who everybody is](../../../docs/story/characters.md) has their stories.
+- **Where the pictures and the [character sheets](../../prompts/cast-demo.md) disagree** (Lenny's jacket, Nadia's hands, Kai's pose), the pictures are newer. The sheets catch up when the people go into the game.
+- **Credits** for the clothes: [the credits page](../../../docs/legal/credits.md#the-peoples-pictures).

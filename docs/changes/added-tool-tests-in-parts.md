@@ -1,0 +1,1 @@
+`python3 Tools/test-tools.py --part 2/3` runs the second of three parts of the tool tests, so that three computers can each run one at the same time. The parts together are every test, each once, and take about as long as each other.

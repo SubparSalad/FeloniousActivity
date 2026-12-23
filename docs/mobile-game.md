@@ -1,17 +1,17 @@
 # The browser game as a mobile game
 
-*Version 2, 23 December 2026: adds [After the fortnight](#after-the-fortnight). Research from the same day; store rules are research, not legal advice.*
+*Version 3, 23 December 2026: step 6 is built and measured ([the phone's pace](#the-phones-pace)). Version 2 added [After the fortnight](#after-the-fortnight). Research from the same day; store rules are research, not legal advice.*
 
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md), from now on. It started as a test of the PC game's first week. It is now also a phone game of its own, and has to play like one |
-| **What exists** | This page, and steps 1 to 4 of [the build order](#the-build-order): the goal strip, the rewards, tomorrow at bedtime, and the jobs with the sticker book. The prototype already had the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
-| **What doesn't** | Steps 5 and 6 |
-| **Not here** | The Unreal demo. It keeps its quiet room: no goal strip, no pop-ups ([achievements](achievements.md#when-you-see-one)). Nothing on this page changes it |
+| **What exists** | This page, and all six steps of [the build order](#the-build-order): the goal strip, the rewards, tomorrow at bedtime, the jobs with the sticker book, texts while you were out, and [the phone's pace](#the-phones-pace). The prototype already had the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
+| **What doesn't** | [After the fortnight](#after-the-fortnight) |
+| **Not here** | The Unreal demo. It keeps its quiet room and its 15-minute day: no goal strip, no pop-ups ([achievements](achievements.md#when-you-see-one)). Nothing on this page changes it |
 
 ## The short version
 
-The game already looks like a phone game. It doesn't yet *play* like one: you can't see your money or your goal while you play, nothing tells a new player what to do for the first minute, nothing happens between visits, and nothing asks you back tomorrow. The plan fixes those four first, in that order, and leaves out everything that sells something. The rules of the simulation stay the real ones, and the cannabis facts stay true to [the books](research/cannabis-books.md).
+The game already looks like a phone game. When this plan was written it didn't yet *play* like one: you couldn't see your money or your goal while you played, nothing told a new player what to do for the first minute, nothing happened between visits, and nothing asked you back tomorrow. The plan fixes those four first, in that order, and leaves out everything that sells something. The rules of the simulation stay the real ones, and the cannabis facts stay true to [the books](research/cannabis-books.md). The one thing the browser game has to itself is its pace, a shorter day and an earlier first customer, and Settings can switch that off ([the phone's pace](#the-phones-pace)).
 
 What keeps a player once the first two weeks are over is its own part, further down: [After the fortnight](#after-the-fortnight). Measured, a run doesn't run out of seeds so much as buyers, so that part grows the list of regulars first and puts gear on sale when the phone can pay for it.
 
@@ -19,12 +19,12 @@ What keeps a player once the first two weeks are over is its own part, further d
 
 | What the numbers say | Where from | What it means here |
 | --- | --- | --- |
-| A typical sitting lasts 3 to 3.5 minutes. The best tenth of games reach 8. Players come back 4 to 6 times a day | GameAnalytics' 2026 report on 16,262 games, as told by [Innovecs](https://www.innovecsgames.com/blog/mobile-game-retention-benchmarks/) | One game day takes a little over 9 minutes of play. That is one long sitting. A day has to be worth leaving halfway and easy to pick up again |
+| A typical sitting lasts 3 to 3.5 minutes. The best tenth of games reach 8. Players come back 4 to 6 times a day | GameAnalytics' 2026 report on 16,262 games, as told by [Innovecs](https://www.innovecsgames.com/blog/mobile-game-retention-benchmarks/) | From waking to bedtime, one game day takes 7.5 minutes of play at the phone's pace, and 9.4 at the PC's. That is still one long sitting. A day has to be worth leaving halfway and easy to pick up again |
 | Idle games do better: sittings near 8 minutes, 5.3 a day | [GameAnalytics](https://www.gameanalytics.com/blog/how-to-keep-players-engaged-and-coming-back-to-your-idle-game) | A slow game about waiting for a plant is the right kind of game for a phone |
 | Of 100 new players, 22 come back the next day, 4 after a week, fewer than 1 after a month. For the best tenth: 40, 12 and 4 | [GameAnalytics' 2026 report](https://investgame.net/wp-content/uploads/2026/01/2026-01-20-Mobile_retention_benchmarks_2026.pdf) | Most of the work is the first day |
-| Players leave if the game hasn't shown its worth in the first 5 to 15 minutes | Same report | The first sale has to come inside the first sitting. Today the first text comes after 2.5 minutes and the first customer after 7.5 (the middle of 200 runs, range 6.9 to 8.8): too late for a short sitting |
-| Start playing at once. No menus first. Teach one step at a time, by doing. Ask for nothing until the player knows the game | [Apple's advice for game makers](https://developer.apple.com/app-store/onboarding-for-games/) | Today a new player meets a menu of four buttons, then a silent room. The first hint comes after 60 seconds |
-| Give a goal beyond the tutorial by day two or three, and a reason to come back tomorrow that belongs to the daily loop | Innovecs, above | Rent is the goal. It's only shown at bedtime |
+| Players leave if the game hasn't shown its worth in the first 5 to 15 minutes | Same report | The first sale has to come inside the first sitting. At the PC's pace the first text comes after 2.5 minutes and the first customer after 7.5 (the middle of 200 runs, range 6.9 to 8.8): too late for a short sitting. At [the phone's pace](#the-phones-pace) the text comes after 2.0 minutes, the knock after 2.9 and the sale after 3.1 |
+| Start playing at once. No menus first. Teach one step at a time, by doing. Ask for nothing until the player knows the game | [Apple's advice for game makers](https://developer.apple.com/app-store/onboarding-for-games/) | When this plan was written a new player met a menu of four buttons, then a silent room, and the first hint came after 60 seconds. Since step 1 the strip leads from the first tap |
+| Give a goal beyond the tutorial by day two or three, and a reason to come back tomorrow that belongs to the daily loop | Innovecs, above | Rent is the goal. It was only shown at bedtime; since step 1 the strip shows it all day |
 
 ## What fits, and what the player gets
 
@@ -39,7 +39,7 @@ Start from what the player does, feels and risks: **you check in on a plant and 
 | Collections | **Yes, small** | A sticker book of those jobs, and a page for every product name you made up, with its best batch |
 | A reason to come back each day | **Yes** | The phone is the hook, and it is already in the fiction: texts that arrived while you were out, once per real day, and a line at bedtime about what tomorrow brings. A streak that never punishes a missed day |
 | Things keep growing while you're away | **Yes, one night** | You go to bed, close the game, and it's morning when you come back: the card shows what grew ([the choice](#while-youre-away)) |
-| Short sittings | **Yes, test first** | Try a 10-minute day with the Sandbox's day slider (6 minutes from waking to night, instead of 9) before changing any number. Leaving mid-day already loses nothing |
+| Short sittings | **Yes** | A 12-minute day: seven and a half minutes from waking to night instead of almost nine and a half, with the first sale around the third ([the phone's pace](#the-phones-pace)). The Sandbox's day slider still goes down to 10, to feel a shorter one. Leaving mid-day already loses nothing |
 | Upgrades and unlocks | **Yes, after the fortnight** | A catalog on the phone, with the next thing always on show, greyed, with its price. Each step up switches on one of the grower's cut's specials ([After the fortnight](#after-the-fortnight)) |
 | A run that's still there tomorrow, and an icon on the home screen | **Your choice** | An iPhone forgets the run when the browser closes, because the game lives inside another site's page. Its own web address would fix that and allow "Add to Home Screen". That makes the game public |
 
@@ -68,13 +68,13 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 | 3 | **Tomorrow, at bedtime** and a welcome back in the morning. *Built* | The summary says how the plant stands, when the knocks start and what the rent still needs, and the morning shows what grew overnight |
 | 4 | **Jobs and the sticker book**. *Built* | The game counts the version-one achievements, the save keeps them, and old saves still open |
 | 5 | **Texts while you were out** and the streak. *Built* | After a real day away, one regular has written. Computed: how much easier rent gets |
-| 6 | **A shorter day and an earlier first customer**, if the slider test says so | Numbers in the tables, for the browser game only. The first sale lands inside 4 minutes |
+| 6 | **A shorter day and an earlier first customer.** *Built* | Numbers in the tables, for the browser game only. The first sale lands inside 4 minutes. Measured: it does in every careful run and in 98% of casual ones ([the phone's pace](#the-phones-pace)) |
 
 **How each step is built.** The page shows and the game core decides, as now. The strip works out its line from what the game already reports, so step 1 saves nothing new and every saved run keeps working. A switch in Settings (Controls, Goal strip) turns it off, which gives back the quiet room for testing the PC feel. A playtest report doesn't say yet whether the strip was on, so write it on the sheet.
 
-**How the sticker book works.** The twelve jobs are version one's rows in `DT_Achievements`, counted by the game core (`core/Stickers.cpp`), so a count is the same for every player of the same run. A star and a count on the goal strip open the book, and so does the pause menu. A sticker goes in when the day ends, on the summary card, and gives nothing. The book stays on the device through New run and losing the flat, and travels inside a copied save. A save from before the book keeps opening and gets what it can prove: sales, harvests, the product's name and rents paid. The page keeps those even when a New run or a pasted save takes the old save's place. A damaged book is put aside and recovered from the save where it can be, and a book from a newer page is left alone. A Sandbox run with changed numbers earns nothing. A name's best batch is its heaviest harvest, because version one shows no grade.
+**How the sticker book works.** The eleven jobs are version one's rows in `DT_Achievements`, counted by the game core (`core/Stickers.cpp`), so a count is the same for every player of the same run. A star and a count on the goal strip open the book, and so does the pause menu. A sticker goes in when the day ends, on the summary card, and gives nothing. The book stays on the device through New run and losing the flat, and travels inside a copied save. A save from before the book keeps opening and gets what it can prove: sales, harvests, the product's name and rents paid. The page keeps those even when a New run or a pasted save takes the old save's place. A damaged book is put aside and recovered from the save where it can be, and a book from a newer page is left alone. A Sandbox run with changed numbers earns nothing. A name's best batch is its heaviest harvest, because version one shows no grade.
 
-**Why the summary doesn't say who is coming tomorrow.** The first plan said it would. But a customer texts and visits on the same day (`OrderTextFirstHour` and `VisitFirstHour` in `DT_GameRules`), and over 558 simulated nights nobody was ever booked for the next day at bedtime. Customers who book a day ahead would be a stronger reason to come back. That's a change of rules, so it belongs with steps 5 and 6 and the balance sweep.
+**Why the summary doesn't say who is coming tomorrow.** The first plan said it would. But a customer texts and visits on the same day (`OrderTextFirstHour` and `VisitFirstHour` in `DT_GameRules`), and over 558 simulated nights nobody was ever booked for the next day at bedtime. Customers who book a day ahead would be a stronger reason to come back. That's a change of rules, so it belongs with step 5 and the balance sweep. Step 6 didn't add it: it moves one knock and books nobody ahead.
 
 **Assumptions.** A phone player wants direction more than mystery in the first minute. Showing the jar's total all day doesn't spoil counting it by hand, which stays. Both are guesses until somebody new plays it.
 
@@ -151,6 +151,84 @@ The streak is a count of the days you've dropped in, on the morning card. It onl
 **Computed: rent gets no easier.** `bash Tools/balance-sweep.sh --comes-back --weeks 500` plays every simulated player back after a day before every game morning. None of 4,000 weeks ended differently, at $160 or at $200.
 
 Because the text and the count are worth nothing, setting the phone's clock gains nothing. **Assumption:** a text that is sometimes only a hello is still worth coming back for. Watch for it when somebody new plays.
+
+## The phone's pace
+
+**Built on 23 December 2026, as step 6.** The browser game plays the first week at a pace of its own: the [grower's cut](one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator), which new runs play by, on a shorter day. The PC demo keeps its numbers and never reads these.
+
+**What you feel.** The phone still buzzes late in the first morning, which is now about two minutes in. Say yes, and the knock comes about a minute later instead of five, so the first sale lands around the third minute, inside a first short sitting. Take your time and nothing is lost: that first text waits until the evening, and a late yes gets an hour's notice. Days are a little shorter: seven and a half minutes from waking to bedtime instead of almost nine and a half, so a week up to rent day takes 53 minutes of play instead of 66. A customer at the door still waits 75 real seconds. Nothing else about the week moves: every later customer knocks in the evening, the first plant is cut on the same day at the same weight, and the rent is the same.
+
+**The three numbers.** They have a row of their own, `Phone`, in `Data/Core/DT_GameRules.csv`, next to `GrowersCut`, the rules it copies.
+
+| Column | GrowersCut | Phone | What it does |
+| --- | --- | --- | --- |
+| `RealMinutesPerGameDay` | 15 | 12 | Real minutes in one game day. You're awake from 7 a.m. to 10 p.m., which is 9.4 minutes at 15 and 7.5 at 12 |
+| `DoorWaitMinutes` | 120 | 150 | Game minutes a customer waits at the door. Raised so that it stays 75 real seconds |
+| `FirstVisitHoursAfterText` | 0, which means off | 2 | Game hours from the first text of a run to that customer's knock, on a quarter hour: 53 to 60 real seconds. A text nobody has answered waits until 6 p.m., and a yes with less than an hour to go moves the knock to an hour after the yes. Only the run's very first customer. Everybody after them knocks from 6 p.m. |
+
+Every other column of the `Phone` row has to equal `GrowersCut`'s, and `python3 Tools/check-data.py` stops if one doesn't, so the two weeks can't drift apart. A number they share, such as the starting price, is changed in both rows.
+
+**Turning it off.** **Settings, Controls, Phone pace.** Off is the PC demo's pace: a 15-minute day and a first knock in the evening.
+
+- **It counts from your next new run.** A run keeps the pace it started with, because its save remembers which row it plays by. **Continue**, a save pasted in from another phone and a run begun before this change all go on as they were.
+- **The game says when a run is at phone pace:** on a card on the pause screen, and at the top of the playtest report. The report's target times and its simulated players are still the PC demo's, at either pace.
+- **The Sandbox follows the switch.** Its sliders move the numbers of the row the next run plays by, so with Phone pace on the day slider's own mark sits at 12 minutes.
+- **It is checked on every change** by `bash Tools/test-prototype.sh`: [what is checked](../Tools/prototype/README.md#what-is-checked), number 10.
+
+**Measured.** Robots played the real game core, the same code the page runs: 200 runs as a careful player and 200 as a casual one, each from day 1 to day 7. Times are real minutes from the start of a run, in the middle run of the 200.
+
+| | PC pace (`GrowersCut`) | Phone pace (`Phone`) |
+| --- | --- | --- |
+| First text | 2.5 | 2.0 |
+| First knock | 7.5 (6.9 to 8.8) | 2.9 |
+| First sale, careful player | 7.7 | 3.1, and by 3.6 in 19 runs of 20 |
+| First sale, casual player | 7.8 | 3.3, and by 3.7 in 19 runs of 20 |
+| First sales inside 4 minutes | none | 100% careful, 98% casual |
+
+The 2% that miss are casual players who held their price when the customer haggled, and lost that sale. A careful player had a bag sealed before the first knock in every run. The plant is untouched for those two: their first harvests are the same at either pace, on day 5 (23.2 g careful, 20.6 g casual). A player twice as slow cuts 2% less, 20.2 g instead of 20.6, because their slow taps take more of the shorter day. Worked out from the tables, not measured: the first text comes between 10 a.m. and noon, so the first knock can't come later than 3.4 minutes in.
+
+**Why it took a new number.** The first try was to move numbers the tables already had.
+
+| Tried | First sales inside 4 minutes |
+| --- | --- |
+| The PC's numbers: a 15-minute day, knocks from 6 p.m. | none |
+| The best of 96 mixes of day length (15, 12, 10 or 8 minutes), first knock hour (6, 4 or 2 p.m., or noon) and text hours: an 8-minute day with knocks from noon | 73% |
+| A 12-minute day, and the run's first customer 2 hours after their text | 100% careful, 98% casual |
+
+Even with knocks from noon, one can still fall as late as 9 p.m. Moving every knock earlier was turned down as well, for what it did to the rest of the week: the players who go to bed early lost $39 to $77 a week in missed sales. So one customer moved, the first of a run, and the week after them is the one that was already balanced.
+
+**The money didn't move.** Eight kinds of robot player, [the balance sweep's](balance/week-one.md#the-players), played 500 weeks each at every day length from 15 minutes down to 8. Rent was paid as often as at 15 minutes, and the money left after rent in a typical week was the same at every length.
+
+| Player | Left after rent |
+| --- | --- |
+| careful, casual, slow | $171 |
+| careless | $69 |
+
+**Why not shorter.** [The grow cycle](proposals/perfect-weed-simulator.md#one-grow-as-it-plays) will add drying, jars and feeding to a day. Counted at 3 seconds an action:
+
+| Game day | Awake | A cutting day's 72 actions take | A normal day's 30 take |
+| --- | --- | --- | --- |
+| 15 minutes | 9.4 minutes | 38% of the waking day | 16% |
+| **12 minutes** | **7.5 minutes** | **48%** | **20%** |
+| 10 minutes | 6.3 minutes | 58% | 24% |
+| 8 minutes | 5.0 minutes | 72% | 30% |
+
+12 is the shortest day that leaves room: the chores of the busiest day take under half of it.
+
+**Assumptions,** each a guess until somebody plays:
+
+- **The action counts.** 72 actions on a cutting day and 30 on a normal one, at 3 seconds each, are an estimate. The grow cycle isn't built yet, so nobody has counted a real day of it. Its design also sized its windows for a 15-minute day: the stem snap is two game hours wide, which is 75 real seconds at 15 and 60 at 12.
+- **Four minutes** is the build order's line for a first sitting. A typical sitting lasts 3 to 3.5 minutes, so a first sale at 3.1 only just fits one.
+- **A robot knows where everything is.** A new player reads, looks around and taps the wrong thing, so their first sale will come later than a robot's.
+- **The money robots work by the game's clock,** so a shorter day can't hurry them. Their result shows that a shorter day leaves the week's money alone. It can't show whether a thumb keeps up, which is what the action count stands in for.
+
+**What to watch when you play.** Start a new run with Phone pace on, and keep a real clock beside it.
+
+- **Is a minute enough?** The text's card says "Knocks around" and the hour, and the strip repeats it. Say yes within about 20 seconds and the knock comes 53 to 60 real seconds after the text; that customer waits 75 more at the door. Is the first bag weighed and sealed by the knock, or does somebody stand there while you learn the scale?
+- **Do you answer the first text late?** It waits until 6 p.m., and a late yes brings the knock an hour after your yes (30 real seconds). Does an hour feel like enough to weigh and bag? In the robot runs, saying yes within 30 seconds still made a sale inside four minutes every time, and after a minute, two times in three. Every later text runs out at its knock time, as on the PC.
+- **Does the text cut into the planting?** It can come a minute and a half in.
+- **What happens after the sale?** Only one customer comes on day 1, and now they've been and gone by early afternoon. Does a new player go to bed, or wait for a knock that isn't coming?
+- **Does anything feel rushed?** The day, at seven and a half minutes, and the 75 seconds at the door.
 
 ## After the fortnight
 
@@ -259,16 +337,19 @@ One pull request each, in this order, each playable alone in the browser. Rules 
 | B4 | **The journal** (S8) | New: the journal writes from the event list, and only what the player did and saw. A page shows once the player has met the thing it is about | A notebook row in `DT_Equipment`. The `Journal_` lines already in `DT_Barks` | Journal pages | No page shows a number the room hides, checked against a list of what a page may show. A run replayed from its session log writes the same pages |
 | B5 | **Tastes** (S9) | A regular scores a jar by their own weights, and a liked scent adds a tip on top of your price. A wrong scent takes nothing off. What each regular said goes on their page in the journal | `PreferredScent` and the three weights are in the rows already. One preset number for the tip. New remarks in `DT_Barks` | Nothing new | The right jar for each regular takes at least a tenth more over a fortnight than the oldest jar first, for a robot that never changes its price |
 | B6 | **A second pot** (S1) | The core's one pot becomes two, and everything a pot does takes "which pot", its lamp and dial included. Its own short spec first (below) | `GrowTent_2x4`, `Pot_11L`, `Lamp_GC75` | Each pot's plant and lamp, as the one pot is kept today | Days with nothing to do fall to at most 1 a week (today 3 to 4). With six numbers on the phone the kit pays for itself within three harvests for the careless robot, seeds included. The busiest day stays under 130 taps (a one-pot harvest day is 87 today), and the robot misses no knock for chores |
-| B7 | **Bag seed and the male** (S2) | On: a seed's sex. A male left in flower seeds the pot beside it. Plumber's gift by text. Needs the grow cycle's slice 7, which gives the plant its genes | `Bagseed` in `DT_Seeds`: free, half female, and it flowers by the timer. `DT_GeneticsRules` | Each plant's sex | A male pulled the day its flowers show costs nothing but the pot's time. Left two more days it costs about a third of the other harvest's price. Over a month bag seed beats bought seed only for the player who checks |
+| B7 | **Bag seed, the male, and your own cross** (S2) | On: a seed's sex. Seeds from a pollinated plant can be planted, and [the cross you grow gets the name you type](to-review/open-choices.md#naming-your-product), picked on 23 December 2026; that half needs its own short spec first. A male left in flower seeds the pot beside it. Plumber's gift by text. Needs the grow cycle's slice 7, which gives the plant its genes | `Bagseed` in `DT_Seeds`: free, half female, and it flowers by the timer. A regular packet of Master Kush in the catalog, half male and $8 ([why](research/cannabis-books.md#the-seed-types)). `DT_GeneticsRules` | Each plant's sex | A male pulled the day its flowers show costs nothing but the pot's time. Left two more days it costs about a third of the other harvest's price. Over a month bag seed beats bought seed only for the player who checks |
+| B7b | **The F1 packets** | New, small: a packet made from two steady parent strains, which the simulation can already cross, and one number for how much seed a plant sets. On sale once you have bagged a cross of your own | Two rows in `DT_Seeds`, Northern Lights x Maui Wowie as an F1 ($20) and as its seedless triploid ($36). [What they are](research/cannabis-books.md#the-seed-types) | Nothing new | Under the same care, two F1 plants land within a tenth of each other. Seeds saved from one spread at least four times as wide (measured on the demo's rules: seven times). Beside a loose male, the triploid loses under 2 percent of its weight |
 | B8 | **Air** (S3) | On: the room's air, as the simulation already models it, with bud rot alone from its list of troubles. Today one switch turns on all of them, so that needs a new column. The air takes over from "how it was hung" on the line | `Fan_Clip`, `Meter_ThermoHygro`, `DT_GrowRoomRules`, `DT_GrowProblems` | The room's air, the fan's switch | Two plants in a closed tent with no fan meet rot weather at least one night in three. With the fan, at most one in ten. The first rot costs a branch, not the harvest |
 | B9 | **Old jars fade** (S7) | Strength and smell slide with a jar's age. The count starts the morning the rule comes on, so no jar drops overnight | New columns in `DT_PlantRules` | When each jar's count began | A jar loses nothing in its first week and no more than a fifth of its price per week after. Jars held for a month always take less than selling steadily |
 | B10 | **The damp bag** (S6) | Bagging damp is allowed, weighs more, and can mold in the bag | The damp limits in `DT_PlantRules` | Each bag's damp | The damp bag takes more tonight and less over the fortnight in 95 of 100 runs. A moldy bag costs a refund and that regular's next order, never the regular |
 | B11 | **The 100-watt lamp and the neighbor** (S4) | Measured first, per packet: what the lamp adds. On: smell from the plants and the line. New: one neighbor. A thin slice of version 2, with its own short spec first. Recommended: a note under the door, then a fee from Mr. Pruitt on the next rent, never the flat | `Lamp_SP100`, `Exhaust_FilterKit` (its row cuts smell by a share), the neighbor's row and lines | What the neighbor has noticed | The lamp pays for itself within three harvests for a player whose bud runs out before the texts do. Under it, a flowering plant with no filter is noticed within a week. With the filter, two plants are not, and a room hung full still can be |
-| B12 | **Bending, and the 200-watt lamp** (S5) | New: a stem tied down grows sideways. Its own short spec first. The lamp goes on sale only with a packet that can use it: Short Notice tops out at 28 g under any lamp | `Lamp_SP200`, a ties row in `DT_Equipment`, columns in `DT_PlantRules` | Each tie | A tied plant under the big lamp gives at least 15 percent more than one that grew into it. A careless tie snaps one branch |
+| B12 | **Bending, and the 200-watt lamp** (S5) | New: a stem tied down grows sideways. Its own short spec first. The lamp goes on sale only with a packet that can use it: Northern Lights Auto tops out at 28 g under any lamp | `Lamp_SP200`, a ties row in `DT_Equipment`, columns in `DT_PlantRules` | Each tie | A tied plant under the big lamp gives at least 15 percent more than one that grew into it. A careless tie snaps one branch |
 
 **What has to be in first.** The grow cycle's slice 1 (the preset's slices, prices that follow the bud, and the kept sweep these targets are measured with) before B1. Its slice 6 (two packets, the timer) before B5 and B6 mean anything, and its slice 7 before B7. Its slice 8 (the result card) before B3; until then B1 starts on day 15. And a run has to still be there next week: on an iPhone that needs the game's own web address, which is your open choice in [What fits](#what-fits-and-what-the-player-gets).
 
-**What B6's spec has to settle.** Where the two pots stand, and that there are two in all, not three. Whether each has its own lamp and dial (recommended: no rule for sharing light exists, and one dial can't suit an autoflower and a plant that flowers by the timer) or they share. What a male can seed when the other pot is empty. Whether seeds found in a seeded harvest can be planted.
+**What B6's spec has to settle.** Where the two pots stand, and that there are two in all, not three. Whether each has its own lamp and dial (recommended: no rule for sharing light exists, and one dial can't suit an autoflower and a plant that flowers by the timer) or they share. What a male can seed when the other pot is empty. Seeds found in a seeded harvest can be planted from B7 on.
+
+**What B7's spec has to settle.** How many seeds you can keep. A seeded harvest holds dozens (about 90 on the full demo's Maui Wowie), so without a limit nobody buys a packet again: recommended, an envelope that holds ten. When two seeds count as the same cross: recommended, when they have the same two parents, so one name covers the lot and its next harvests. And the family: the simulation remembers only the mother's strain, and a label that says what you crossed needs both. One fact to teach there: the first cross of Northern Lights Auto with anything else needs the timer, and a quarter of the cross after it flowers by age again.
 
 **Files.** Every slice touches the same three places, so they are built one after another, not side by side: the simulation (`Plugins/FeloniousSim`: `RegularsModel` for B1, a new small model for the catalog from B2 on, then the model each rule lives in), the game core (`Tools/prototype/core`), and the page (`Tools/prototype/web`: `phone.js` for the catalog, `door.js` for the parcel, `goals.js` for the strip, `cards.js` and `morning.js` for the cards, `closet.js` and `plant.js` from B6 on). Each adds its commands to `interface.md`, a saved game to `build/old-saves` and a check to `Tools/test-prototype.sh`. Rows that only this part uses come into play by slice alone, so the full demo doesn't pick them up by version, and `Tools/check-data.py` has to learn that a run can add a slice. The page has to stay under 1,200 KB before the game opens and stands close to that, so each slice says what it adds and makes room first. The words, the regulars' rows and the drawings can be made beside the code.
 
@@ -326,6 +407,8 @@ Nothing here is built. Each store account costs money too (Apple $99 a year, Goo
 
 ## Links
 
+- How finished it is, line by line, and the jobs that finish it: [the quality bar](mobile-quality.md)
 - Rules and data: the [prototype's README](../Tools/prototype/README.md) and [how its parts talk](../Tools/prototype/interface.md)
+- The pace's numbers: the `Phone` row of [the game rules](../Data/Core/DT_GameRules.csv), and [what each row of that table is for](../Data/README.md#demo-versions)
 - The first week it was built to test: [one-room demo](one-room-demo.md), [first ten minutes](first-ten-minutes.md)
 - Stores and ratings for the PC game: [age ratings and store rules](research/age-ratings-and-stores.md)

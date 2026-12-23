@@ -6,10 +6,10 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 103 |
+| v1 | 9 | 253 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
-| v4 | 108 | 288 |
+| v4 | 109 | 386 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
 
@@ -249,7 +249,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 - ▸ *I named it Kevin* → `03`
 - ▸ *I would never* → `04`
 
-`03` **Plumber:** kevin is inventory, student. inventory gets a name when it's in a bag
+`03` **Plumber:** kevin is inventory, student. and it's already got a name. it's on the packet
 
 `04` **Plumber:** good. it's inventory
 
@@ -344,7 +344,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Plumber:** when the little stems snap, it's dry. now put it in a jar and pretend you forgot about it
 
-**Plumber:** open the lid once a day. if the glass is foggy, leave it open. foggy is how it starts going bad
+**Plumber:** open the lid once a day. if the buds feel damp again, leave it open a while. damp is how it starts going bad
 
 - ▸ *Can't I sell it now?* → `03`
 - ▸ *How long?* → `04`
@@ -534,9 +534,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Plumber:** look at you. a farmer
 
-> *The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.*
+> *A bought strain sells under its own name, which fills {ProductName}. No naming box: that waits for a cross the player bred.*
 
-**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one  
+**Plumber:** weigh it. bag it. the strain's name goes on the label. nobody texts asking for "plant number one"  
 <sub>event `Story.Tutorial.Harvested`</sub>
 
 
@@ -546,9 +546,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The morning after the first harvest: three starter strains (idea #288).*
 
-**Plumber:** next one's your pick. short notice, same as before. quiet neighbor. rent party
+**Plumber:** next one's your pick. northern lights, same as before. master kush. maui wowie
 
-**Plumber:** quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
+**Plumber:** master kush keeps to itself. maui wowie pays better, and they can smell it from the stairs
 
 - ▸ *Which one sells best?* → `03`
 - ▸ *Which one's safest?* → `04`
@@ -559,7 +559,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 → `05`
 
-`04` **Plumber:** none of them. quiet's the closest
+`04` **Plumber:** none of them. master kush is the closest
 
 `05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
 
@@ -615,12 +615,23 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `05` **Plumber:** sure. trade a harvest for a handful of maybe. some people do. some people also fish
 
 
+### Tut_Bagged
+
+*v3 · phone text · on `Product.Bagged`*
+
+> *The first bag sealed from the player's own harvest.*
+
+**Plumber:** {ProductName}. good name. not yours. breed your own someday and you get to pick  
+<sub>event `Story.Tutorial.ReadyToSell`</sub>
+
+
 ### Tut_Named
 
-*v3 · phone text · on `Product.Named`*
+*v4 · phone text · on `Product.Named`*
 
-**Plumber:** {ProductName}. sure. i've heard worse. i've sold worse  
-<sub>event `Story.Tutorial.ReadyToSell`</sub>
+> *The player has named a cross they bred themselves.*
+
+**Plumber:** {ProductName}. sure. i've heard worse. i've sold worse
 
 
 ### Plumber_Buyback
@@ -644,7 +655,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v3 · phone text · on `Story.Tutorial.ReadyToSell`*
 
-> *The first time there's something to sell: the fronted ounce on day 1 if it's in the game, otherwise the first named harvest.*
+> *The first time there's something to sell: the fronted ounce on day 1 if it's in the game, otherwise the first bag of their own harvest.*
 
 **Plumber:** price is yours. around here a bag goes {PriceLow} to {PriceHigh}. go high and they walk. go low and they tell everybody, which isn't all good
 
@@ -3392,10 +3403,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Order** · phone text · v1
 
-- Good evening. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny
+- Good day. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny
 - Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny
 - Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny
 - Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny
+- I have counted my fives twice and got the same number both times, which is new. {Amount} around {Time} please - Lenny
+- Hello it's Lenny. I am at the grocery store. They are out of the soup I like, so the day needs rescuing. {Amount}, {Time} - Lenny
+- I walked to the bus stop and back to see if I could. I could. {Amount} of the {ProductName} at {Time}, if that suits - Lenny
+- I typed this with one finger and it took a while, so please read it slowly. {Amount}, around {Time} - Lenny
+- Please put me down for {Amount} around {Time}. I like being put down for things. It doesn't happen as often as you'd think - Lenny
 
 **Order** · voicemail · v3
 
@@ -3407,50 +3423,91 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - That's all right. I'll survive. Probably. LOL - Lenny
 - Understood. I will wait by the phone. Not literally. My back won't let me - Lenny
 - No problem at all. Tell the plant I said hello. LOL - Lenny
+- That's fine. I had the evening set aside, so now I have an evening. I'll think of something - Lenny
+- No harm done. I'll listen for the number nine instead. It's due, which means nothing - Lenny
+- Understood. Please don't feel bad. I have a crossword and a working lamp. I'm practically busy - Lenny
+- Not to worry. I'd already put my shoes on, so I'll take them for a walk round the kitchen - Lenny
+- All right. I'll put the envelope back in the drawer. It was looking forward to this more than I was - Lenny
 
 **DoorHello** · at the door · v1
 
 - Knock knock. Knock. It's Lenny. Obviously.
-- It's Lenny. I'd wave but you can't see me. I'm waving.
+- It's Lenny. I'm leaning on your wall. I'll put it back how I found it.
+- It's Lenny. I stopped on the third floor to look at a radiator. There was nothing to see. I needed the stop.
+- It's Lenny. I have soup in the bag and money in the envelope. Please don't let me mix those up again.
+- Hello. It's Lenny. I'm early. I walked slower and I'm still early. I don't know what to tell you.
+- It's Lenny. That was the knock. If it ever sounds wrong, it's the door. It's never me.
+- It's Lenny. Your chain's on. Good. Mine broke years ago. Nobody's noticed. Nobody's tried.
 
 **Haggle** · at the door · v1
 
 - Would you take {OfferPrice}? I found a coupon. It's for soup, but it's the spirit of the thing.
+- {OfferPrice}? I ask because the bus fare went up, and nobody haggled with me about that.
+- Would {OfferPrice} do? I had a discount at the depot canteen for thirty years. I mention it as precedent.
+- {OfferPrice}. I'm told you start low and act hurt. I'm not acting. It's my back.
+- {OfferPrice}, and I'll tell you what's wrong with your radiator. I can tell from here. It isn't good news.
+- I can do {OfferPrice}. I could do more when my check comes. The check keeps its own hours.
+
+**Haggle_Again** · at the door · v1
+
 - {OfferPrice}? For a loyal customer? For a man with one working knee?
 
 **MetInMiddle** · at the door · v1
 
-- {MiddlePrice}. You're a saint. A criminal saint. They have those.
+- {MiddlePrice}. Thank you. I'll break it to the envelope gently. It was braced for worse.
 
 **HeldPays** · at the door · v1
 
-- Worth a shot. Here you go. Pleasure doing crimes with you.
+- Worth asking. Full price, then. It's all fives. I counted them on the bus, which I don't recommend.
 
 **HeldLeaves** · at the door · v1
 
-- Then I'm afraid I'm going to go sit in my car and think about my choices. Goodnight.
+- Then I'll go and sit in my car. It doesn't run. It's where I do my thinking. Goodnight.
 
 **TooExpensive** · at the door · v1
 
-- {Price}? I could buy a used tire for that. Not a good one. But still.
+- {Price}? I rebuilt a gearbox for less. It was 1994 and it was the county's gearbox. But still.
 
 **Thanks** · at the door · v1
 
 - Thank you. You're the most dependable person in my life. That's not a compliment to my life.
-- Pleasure as always. Same knock next time.
+- Thank you. I'm going to lean here one more minute. It isn't you. It's the four flights back down.
+- Thank you. I'll walk home past the depot. It isn't on the way. It's never been on the way.
+- Thank you. I've written you on the calendar. You're the only thing on it that isn't trash day.
+- Thank you. You opened the door like you expected me. I'm going to think about that on the bus.
+
+**Thanks_Again** · at the door · v1
+
+- Thank you. That was my errand for today. I had one errand and I did it well.
+- Thank you. All fives again. I ask for them specially. The woman at the bank has stopped asking why.
 
 **LightBag** · at the door · v1
 
-- Small question. This bag feels light. Either that or my hands are getting stronger.
+- Small question. I have a scale in my pocket. I'd rather not introduce the two of you. Is this bag light?
+- I don't like to say it. The bag's a little shy. I'll weigh it at home and hope I owe you an apology.
+- This one's light. I held a lot of bolts in thirty years. The hand knows. The hand is rarely thanked.
+- It feels under. I could be wrong. I was wrong in 1996, about a fan belt. That felt different.
+- A little light, I think. I'm not upset. I'd rather hear it from you than from the scale. The scale gloats.
+- Is this the whole bag? I ask because the envelope was the whole envelope.
 
 **HeavyBag** · phone text · v1
 
 - The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny
+- I weighed it. Then I weighed a can of soup to check the scale. The scale is fine. You were generous. Thank you - Lenny
+- There was extra in the bag. I assume on purpose. If not, please don't tell me. I've already been pleased - Lenny
+- The scale said over. It has never said over. It's been in the family since before the argument - Lenny
+- Somebody put in more than I paid for. People have given me extra before, but it was usually advice - Lenny
+- The bag was heavy. I'd like to pay the difference in fives. I only have the one five. So thank you instead - Lenny
 
 **NoAnswer** · phone text · v1  
 *Sent when a regular gives up knocking because nobody opened the door, so a missed knock is never silent.*
 
 - I knocked. Then I did the knock. Nothing. I'll try another day - Lenny
+- I did the knock twice. Then I waited about the length of one bus. Then I went. The knock was fine both times - Lenny
+- I was at your door. I told it I'd come back. It's a good listener, your door - Lenny
+- I knocked and stood there holding the soup. The soup got heavier. I'll come again when it's lighter - Lenny
+- You weren't in. That's allowed. I've written it on the envelope so I don't take it personally - Lenny
+- Four flights up, four down, and I didn't see you. My knee would like that noted. I am fine - Lenny
 
 **Waiting** · phone text · v3
 
@@ -3537,7 +3594,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hello, friend. I'm allowed to say that now. I checked with myself. {Amount} of the {ProductName} around {Time} please - Lenny
 - {Amount} around {Time}? I told the pharmacist about you. Only that you're punctual. She was impressed - Lenny
-- Good evening. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
+- Good day. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
 
 **DoorHello_Wary** · at the door · v3
 
@@ -3802,6 +3859,27 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Hello. I sat on the bench across from your building for a bit. It's a very good bench. No need to reply - Lenny
 - I found a button on the bus. It isn't yours or you'd have said. I'm keeping it safe - Lenny
 
+**PersonalRare_OwnHarvest** · at the door · v1  
+*FirstHarvestSold*
+
+- So you grew this one yourself. In my house the plants never made it. There was a budget and everything.
+
+**Personal** · at the door · v1  
+*Step 1 of 7, tell: the knock. At the door after a good sale, once, in order.*
+
+- Two and one. That's the knock. Never one and two. One and two means something else entirely.
+- Today's envelope says gas. It isn't gas money. The envelopes are not a reliable source.
+- The scale in my pocket is older than you. It was a wedding present. I don't say who from.
+- Two and one on the side of a bus means all clear, pull out. I did it every morning. Same bus. Same driver.
+- I didn't write plant money. Bernie did. She drove the nine, labeled everything, and killed every plant we had.
+- My sister gave us the scale. In '87 she told our mother I'd left school for the depot. I had. That's not the point.
+- A man at the stop wanted to talk. I said I couldn't, I was expected. I've waited some time to say that.
+
+**PersonalRare_RentDay** · at the door · v1  
+*RentDay*
+
+- I passed your landlord on the stairs with his envelopes. We nodded. Envelope people know each other.
+
 **BudLeafy** · at the door · v4  
 *Grow cycle: Rough trim, leaf on the bud*
 
@@ -3868,14 +3946,94 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - I didn't cough once. I sat by the window expecting to, with the water ready. Very smooth. LOL - Lenny
 
 **BudSeeded** · phone text · v4  
-*Grow cycle: Full of seeds*
+*Grow cycle: Seeds, heard while smoking. About one in every gram or two*
 
-- One popped while I was at it and I spilled my tea. I've got a little pile of them in a saucer now - Lenny
+- One popped while I was smoking and I spilled my tea. I've got three of the seeds in a saucer now - Lenny
 
 **BudGreat** · phone text · v4  
 *Grow cycle: Everything right*
 
 - I want to say this properly. It smelled lovely, it went down easy, and I've no complaints. None. LOL - Lenny
+
+**BudWeak_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: cut early*
+
+- It's very mild. I let a bus out of the depot a day early once, and it got as far as the gate. Was this one picked early? - Lenny
+
+**BudSleepy_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: left on the plant too long*
+
+- It isn't strong, it's heavy. If I'm left sitting too long I seize up as well. Was this one left on the plant a while? - Lenny
+
+**BudHarsh_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry*
+
+- My throat has filed a complaint. It tastes green, too. Was this dried next to a lamp, or only in a hurry? - Lenny
+
+**BudNoSmell_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: hung too long*
+
+- Oh, it's gone to crumbs, and there's hardly any smell. Did it hang too long? I have shirts like that.
+
+**BudUncured_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar*
+
+- It was all right, only a touch scratchy. My soup's the same on the first day. Did this one get any time in a jar? - Lenny
+
+**BudSmooth_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: the wait in the jar*
+
+- Smooth as a new gearbox, and I've met some gearboxes. Did you leave this in a jar a while? It was worth it - Lenny
+
+**BudSeeded_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark*
+
+- There's seeds in it. Was there a light on it at night? We had a cactus that never forgave us for that.
+
+**BudAiry** · at the door · v4  
+*Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it*
+
+- It's mostly air, isn't it, with little leaves growing up through it. Like a hedge somebody gave up on.
+
+**BudAiry_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night*
+
+- It's very airy, and there's leaves growing up the middle. Was a light left on at night? I'm no good after that either.
+
+**BudRefused_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: packed together wet*
+
+- Oh dear, that's gray fuzz. Was it packed in together wet? I lost a good coat that way. I'll have to pass.
+
+**BudJarDamp** · at the door · v4  
+*Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet*
+
+- Ooh, that's sharp. Like window cleaner. I can't see anything wrong with it. It's only my nose that objects.
+
+**BudJarDamp_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: shut away wet*
+
+- That's a sharp smell, like window cleaner. Was it shut in a jar wet? My lunchbox used to do that.
+
+**BudOverfed** · phone text · v4  
+*Grow cycle: Overfed: it crackles and tastes of chemicals*
+
+- It crackled away like my old radio, and it tasted the way the depot floor smells. I had a mint - Lenny
+
+**BudOverfed_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: too much from the bottle*
+
+- It crackles, and there's a taste of chemicals. Did it get too much plant food? I'm the same with the salt - Lenny
+
+**BudUsual** · phone text · v4  
+*Grow cycle: The usual: the stash jar, or bud that is just like it*
+
+- I got home, sat down and had a little. Same as always. I like things that are the same as always - Lenny
+
+**BudUnderpriced** · at the door · v4  
+*Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs*
+
+- {Price}? I brought more fives than that. I shouldn't have said so, should I. It's a lovely one.
 
 ### Kai
 
@@ -3886,24 +4044,44 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Order** · phone text · v1
 
 - yo u open? need {Amount}. maybe more. no. {Amount}. {Time}
-- {ProductName} restock? asking for me. {Amount}, {Time}
+- is the {ProductName} back. asking for a friend. the friend is me. {Amount}, {Time}
 - {Amount} pls. i'll be there at {Time}. or a little after. i'll be there
-- big day today. jk nothing happened. {Amount}, {Time}
+- u know what i miss. the tape gun. don't tell anybody. {Amount}, {Time}
+- it's basically payday. it's this week. that counts. {Amount}, {Time}, before i buy something dumb
+- bike chain came off by the viaduct. fixed it with my hands. don't shake my hand. {Amount}, {Time}
+- u got anything that smells like fruit. any fruit. i'm not picky i'm just specific. {Amount}, {Time}
+- {Amount}, {Time}? i'll knock 3 times so u know it's me. everybody knocks 3 times. i'll knock 3 times better
+- yo. {Amount}. {Time}. that's the whole text. i had a joke but i'm saving it for the door
 
 **Declined** · phone text · v1
 
-- all good. tomorrow tho?
+- all good. tomorrow tho? i can do tomorrow. i can do any tomorrow
 - dry?? its ok. text me the SECOND
 - no stress. im telling ppl ur worth the wait
+- np. i'll go ride around. that's not sad it's cardio
+- all good. if u ever need somebody to go get stuff i have a bike and no plans. just saying
+- that's fine. even the vending machine at the warehouse ran out. b4 was always out. i loved b4
+- ok. i'm not sad. i typed a sad thing and deleted it. this is the second draft
+- copy. is copy a thing people say. i'm saying it. copy
 
 **DoorHello** · at the door · v1
 
 - it's kai. the chain thing still gets me. so professional
-- open up it's me. there's a cat in your hallway staring at me like i owe it money
+- it's me. i sat down already. take ur time. the floor out here is actually pretty good
+- it's me. took the stairs two at a time. three at a time once. that one was a mistake
+- yo it's kai. i'm starving. don't feed me. i'm just reporting it
+- it's kai. i ring buzzers all day and nobody talks. so heads up. i'm gonna talk
+- open up. i locked the bike to ur railing. and the other railing. it's got trust issues
+- it's kai. i practiced a cool way to say hi on the stairs. forgot it on the last step. hi
 
 **Haggle** · at the door · v1
 
 - {OfferPrice}? family discount. we're basically family. we got fired by the same robot
+- {OfferPrice}? i'd say employee discount but neither of us is an employee
+- ok hear me out. {OfferPrice}. and i owe u a favor. i'm great at favors. i'm fast and i have a bike
+- {OfferPrice}? that's what's left after the bike took its cut. the bike always takes a cut
+- {OfferPrice}. i did the math on the stairs. then i did it again and got more. so let's go with the first one
+- can u do {OfferPrice}. i'll sit here and look sad. i'm already sitting. so halfway there
 
 **MetInMiddle** · at the door · v1
 
@@ -3915,7 +4093,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **HeldLeaves** · at the door · v1
 
-- nah i'm good. love u tho. text me when ur feeling generous
+- ok no. it's fine. i'm fine. i got another guy. i don't got another guy. bye
 
 **TooExpensive** · at the door · v1
 
@@ -3924,19 +4102,42 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Thanks** · at the door · v1
 
 - ur the goat. not a real goat. that would be weird
-- love u. not in a weird way. in a customer way
+- W. see u tomorrow. probably not tomorrow. see u tomorrow tho
+- W. best part of my day. the rest of my day was somebody yelling a gate code at me
+- say less. ok i'm gonna say a little more. thanks. ok that's it
+- thanks. gonna go eat tacos about it. u can't leave so i'll describe them later
+
+**Thanks_Again** · at the door · v1
+
+- thanks. u ever notice u never mess up an order. i mess up like one in ten. one in eight
+- we're good at this. u at this part. me at the showing up part. that's a team
 
 **LightBag** · at the door · v1
 
 - uh this feels light? not accusing. just vibes. light vibes
+- this feels kinda light? i'm gonna laugh so it's not weird. ha. ok it's still weird
+- is this light or am i hungry. stuff feels light when i'm hungry. no. it's light
+- it's a little under i think. it's cool. you'd tell me if it was on purpose right. you'd tell me
+- ok this is light. i'm not mad. i'm doing the thing where i talk fast. u know the thing. anyway
+- feels short. it's fine. my scale at home is for pasta so who knows. it knows. it's pretty good
 
 **HeavyBag** · phone text · v1
 
-- yo u put extra in that?? ur too good to me
+- yo this is over. weighed it on the kitchen scale twice. three times. u did that on purpose right
+- yo. bag was over. u didn't have to. now i gotta be a better customer. i'll knock nicer or something
+- extra?? for me?? i checked the bag for a note. there's no note. i'm counting it as a note
+- weighed it. heavy. i stood in my kitchen and said thank you out loud. to nobody. so i'm saying it here
+- that bag was fat. i owe u one. put it on my tab. i don't have a tab. start a tab that's just favors
+- W bag. big W. this is what i mean when i say us
 
 **NoAnswer** · phone text · v1
 
-- yo i was at ur door. knocked like a hundred times. text me when ur alive
+- knocked 3 times. then 3 more. that's 6. 7 with the one i did with my foot. text me when ur around
+- yo i knocked. then i knocked quieter in case loud was the problem. it wasn't. hit me up
+- came by. no answer. waited ten min. twelve. met ur hallway cat. we're not friends yet
+- missed u. it's fine. gonna go bring a burrito to somebody who also won't open the door
+- no answer so i left. then came back. then left for real. if u heard two sets of knocks that was both me
+- you ok? not asking as a customer. just asking. text me
 
 **Waiting** · phone text · v3
 
@@ -4297,6 +4498,32 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - no order. just checking the phone still works. it does. W
 - made rice. didn't burn it. telling everybody
 
+**PersonalRare_OwnHarvest** · at the door · v1  
+*FirstHarvestSold*
+
+- wait you grew this. from dirt. we used to tape boxes. now one of us makes a whole product. i'm so proud of us
+
+**Personal** · at the door · v1  
+*Step 1 of 7, tell: see you tomorrow. At the door after a good sale, once, in order.*
+
+- i keep saying see u tomorrow. i'm not coming tomorrow. i just like how it sounds
+- don't look at the square on my hoodie. it's a design choice. i designed it with a fork
+- fun fact the warehouse gave me a gift card once. for helping. twenty five bucks. thirty. no it was twenty five
+- the square was the warehouse logo. picked it off on the bus home. same day. took the whole ride
+- the gift card was for wearing gloves with wires in them. they asked who wanted to. my hand just went up
+- did u ever watch the robot tape. it does a little tear at the end. i do a little tear at the end. anyway
+- the warehouse was the first place that ever gave me a locker. you could give me like a hook. i'd take a hook
+
+**PersonalRare_LateNight** · at the door · v1  
+*LateNight*
+
+- it's so late. i was gonna say see u tomorrow but it's basically tomorrow. so. see you today
+
+**PersonalRare_RecordPlaying** · at the door · v1  
+*RecordPlaying*
+
+- that record's on again. same one every time. respect. i can't even keep the same couch
+
 **BudLeafy** · at the door · v4  
 *Grow cycle: Rough trim, leaf on the bud*
 
@@ -4363,14 +4590,94 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - ok that was SMOOTH. zero coughs. i checked
 
 **BudSeeded** · phone text · v4  
-*Grow cycle: Full of seeds*
+*Grow cycle: Seeds, heard while smoking. About one in every gram or two*
 
-- something just popped. it's all seeds in there. i got like a handful
+- something just popped. there's seeds in there. i got 2. no, 4
 
 **BudGreat** · phone text · v4  
 *Grow cycle: Everything right*
 
 - dude. DUDE. smells good, goes down easy. that's the one
+
+**BudWeak_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: cut early*
+
+- 5 min, nothing. 20 min, still nothing. did you cut it early?? feels like it wasn't done yet
+
+**BudSleepy_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: left on the plant too long*
+
+- not even strong. just sleepy. i sat down for 1 min and it was 15. was it on the plant too long or something
+
+**BudHarsh_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry*
+
+- my THROAT. 1 puff, 9 coughs. ok 12. it tastes like a lawn. did you dry it by the lamp??
+
+**BudNoSmell_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: hung too long*
+
+- i can't smell it and it's in 2 pieces. ok now 10. did you forget it was hanging up??
+
+**BudUncured_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar*
+
+- it's good!! 7 out of 10. ok 8. little scratchy tho. did it get any jar time
+
+**BudSmooth_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: the wait in the jar*
+
+- 0 coughs. ZERO. did you leave this in a jar for like 1 day. 2?? so smooth
+
+**BudSeeded_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark*
+
+- wait there's a seed. no, 2. did a light get left on at night or something
+
+**BudAiry** · at the door · v4  
+*Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it*
+
+- this one's like half air. and there's leaves growing out of it. 3. no, 6
+
+**BudAiry_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night*
+
+- it's like half air. there's leaves growing out the middle, like 4. 7?? did its light stay on at night
+
+**BudRefused_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: packed together wet*
+
+- nah that's fuzz. 1 spot. no, 4. was it all squished together wet?? can't take that
+
+**BudJarDamp** · at the door · v4  
+*Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet*
+
+- looks ok but it smells like a mop bucket. like 2 mop buckets
+
+**BudJarDamp_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: shut away wet*
+
+- ok it smells like cleaning spray. 1 spray. no, 5. did it go in the jar wet??
+
+**BudOverfed** · phone text · v4  
+*Grow cycle: Overfed: it crackles and tastes of chemicals*
+
+- it crackles the whole time. and it tastes like a battery. like 2 batteries
+
+**BudOverfed_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: too much from the bottle*
+
+- it's crackling and it tastes like chemicals. how much plant food did this eat. 1 bottle?? 3??
+
+**BudUsual** · phone text · v4  
+*Grow cycle: The usual: the stash jar, or bud that is just like it*
+
+- yep that's the usual. same as always. told 3 people. ok 5
+
+**BudUnderpriced** · at the door · v4  
+*Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs*
+
+- only {Price}?? i would've paid more. like, more more. forget i said that
 
 ### Nadia
 
@@ -4380,24 +4687,44 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Order** · phone text · v1
 
-- {Amount}. {Time}. Thank you.
+- {Amount}. {Time}. If it smells of pine, say so. If it doesn't, don't say it does.
 - {Amount}, same as last time, at {Time}. Please be the same person you were last time.
 - It's been a long week. Don't respond to that. {Amount}, {Time}.
+- {Amount} at {Time}. I'll be on the stairs at one minute to. You won't see me. That's deliberate.
+- {Amount}. {Time}. Today I've weighed my mail, my keys and one pear. Yours will be the fourth thing.
+- I'd like {Amount} at {Time}. The best you have. I'll know if it isn't, and so will you, which is worse.
+- {Amount}, {Time}. This message contains no adjectives on purpose.
+- {Amount} at {Time}. I've read other people's handwriting all day. I'd like one thing that is exactly what it says.
 
 **Declined** · phone text · v1
 
-- Understood. I'll note it.
+- Understood. A clear no, in writing. I work with attorneys who can't manage that.
 - That's fine. I'd rather hear no than get a light bag.
 - Noted. I'll ask again in a day or two. Please don't make me ask three times.
+- Thank you for the prompt answer. I'll adjust. I'm good at adjusting. It's most of my job.
+- No is acceptable. Maybe is not. You chose correctly.
+- Understood. I'll tell the person it's for that it's delayed. I won't say why. I never do.
+- Received. I won't ask where it all went. That's a courtesy and also a habit.
+- All right. When there's more, send one word. I don't need a sentence. I rarely do.
 
 **DoorHello** · at the door · v1
 
 - Nadia. On time.
-- It's me. I'd like to be gone in under a minute.
+- Nadia. The hallway's empty. I'd like to be gone while it still is.
+- Nadia. I knocked quietly and you heard it. That's the arrangement working.
+- Nadia. My watch says I'm on time. Your clock may differ. Mine is the one I'd take to court.
+- Nadia. Bag, money, stairs. In that order. Conversation isn't on the list. That's not a judgment.
+- It's Nadia. I heard you check the peephole. Good. Keep doing that. Do it for everyone.
+- Nadia. Before you ask, I'm well. Before I ask, so are you. Good. That's the small talk.
 
 **Haggle** · at the door · v1
 
-- I'll pay {OfferPrice}. That's not an opening bid. It's my number.
+- {OfferPrice}. I worked it out before I left the office. It doesn't go up on the stairs.
+- My number is {OfferPrice}. I've been wrong about a number once. I was nine and it was long division.
+- {OfferPrice}. You can say no. I'd think no less of you. I'd simply leave, on time.
+- {OfferPrice}. That's what it's worth to me, weighed. This is a finding, not a negotiation.
+- {OfferPrice}, and I keep coming. More, and I come less often. That's arithmetic, not pressure.
+- Would you take {OfferPrice}? That's a real question. I don't ask many.
 
 **MetInMiddle** · at the door · v1
 
@@ -4405,32 +4732,55 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **HeldPays** · at the door · v1
 
-- Fine. You're consistent. I'll pay for consistent.
+- Fine. Full price. I respect a number that doesn't move when it's pushed.
 
 **HeldLeaves** · at the door · v1
 
-- Then we're done for today. I don't negotiate twice.
+- Then no. I asked once. Asking twice is how people end up agreeing to things.
 
 **TooExpensive** · at the door · v1
 
-- No. That isn't a price, that's a test. I don't take tests anymore.
+- No. I've read contracts with kinder numbers in them, and those were written to hurt people.
 
 **Thanks** · at the door · v1
 
 - Correct weight. Thank you. You'd be surprised how rare that is.
-- Good. See you next week. Probably.
+- Thank you. I'll weigh it at home. Not because of you. Because of everybody before you.
+- Thank you. It is what you said it was. People underestimate how much I like that sentence.
+- Thank you. Exact change, exact bag. If the rest of my week goes like this I'll be suspicious.
+- Good. I'm leaving now. If anyone asks, I was never particularly here.
+
+**Thanks_Again** · at the door · v1
+
+- Good. Fifty seconds, door to stairs. We're both improving.
+- That's everything. You do one thing and you do it the same each time. Don't let anyone talk you into two.
 
 **LightBag** · phone text · v1
 
 - This is {Weight}. I paid for {BagWeight}. I'm not angry. I'm documenting.
+- {Weight} for {BagWeight}. Two grams has cost people more than you'd think. That was a joke. I make very few.
+- My scale says {Weight}. I weighed it twice, and then I weighed the test weight. It's you.
+- {Weight}. I ordered {BagWeight}. Small numbers are the ones people get away with. Not here, please.
+- It came to {Weight}. I'm telling you rather than someone else. Notice that.
+- {Weight}, not {BagWeight}. Fix the scale or fix the habit. I don't need to know which it was.
 
 **HeavyBag** · phone text · v1
 
 - This was heavy. I'm not complaining. I am noticing.
+- This was {Weight}. Over. Thank you, and don't do it for everyone. Generous people get counted too.
+- It weighed over. I looked for an error in your favor and found one in mine. I've noted it as a kindness.
+- More than I paid for. I don't accept gifts as a rule. I weighed the rule against the bag and the bag won.
+- Over by a little. I'd rather it were exact. But if it has to be wrong, this is the direction.
+- Heavy. That's the first number this week that was wrong the right way.
 
 **NoAnswer** · phone text · v1
 
 - I was at your door at {Time}. You weren't. Noted.
+- I knocked three times, evenly, at {Time}. I don't knock a fourth. Tell me you're all right. One word will do.
+- No answer at {Time}. I waited ninety seconds, which for me is a long time in that hallway.
+- You didn't open. I'm choosing the dull explanation. Please confirm it's the dull one.
+- At {Time} I was at your door and you weren't behind it. I've left it out of my notes. For now.
+- I missed you at {Time}. If something is wrong, say so plainly. If nothing is, please be home next time. Thank you.
 
 **Waiting** · phone text · v3
 
@@ -4745,6 +5095,27 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.
 - Only a note: the corner store now closes at 9. I found this out at 9:04.
 
+**PersonalRare_OwnHarvest** · at the door · v1  
+*FirstHarvestSold*
+
+- You grew this yourself. Then the number on the bag is yours alone. Nobody to blame. I find that reassuring.
+
+**Personal** · at the door · v1  
+*Step 1 of 7, tell: gone in under a minute. At the door after a good sale, once, in order.*
+
+- Forty-one seconds, door to stairs. I time it. It isn't about you.
+- You haven't asked who it's for. I've noticed. Continue not asking.
+- Everyone has a number they can't leave alone. Mine is two grams. You didn't ask. Correct.
+- The record through your wall is twenty-one minutes a side. Between sides a door can open. I'm gone by then.
+- A report once said thirty grams. The bag was twenty-eight. Nobody weighed it again. I weigh everything again.
+- I keep a folder at home with my name on it. It's been empty nineteen years. I still check.
+- You're young. Please keep the chain on when it isn't me. I've asked once. I don't ask twice.
+
+**PersonalRare_RecordPlaying** · at the door · v1  
+*RecordPlaying*
+
+- Side two has just started. That gives me twenty-one minutes. I've never needed more than one.
+
 **BudLeafy** · at the door · v4  
 *Grow cycle: Rough trim, leaf on the bud*
 
@@ -4773,7 +5144,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudSeeded** · at the door · v4  
 *Grow cycle: Seeds in the bud*
 
-- I can see seeds. Four of them, without opening it up.
+- I can see seeds. Two of them, without opening it up.
 
 **BudGood** · at the door · v4  
 *Grow cycle: Looks and smells right*
@@ -4788,7 +5159,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudWeak** · phone text · v4  
 *Grow cycle: Cut early*
 
-- Twenty-one minutes. It's weak. I filled in a tax form afterwards without a single mistake.
+- Eighteen minutes. It's weak. I filled in a tax form afterwards without a single mistake.
 
 **BudSleepy** · phone text · v4  
 *Grow cycle: Cut late*
@@ -4803,7 +5174,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudUncured** · phone text · v4  
 *Grow cycle: Fine, a bit harsh*
 
-- It's fine. A little harsh, with a grassy edge. I'd call it unfinished.
+- It's fine. A little scratchy. I'd call it unfinished.
 
 **BudSmooth** · phone text · v4  
 *Grow cycle: Cured well*
@@ -4811,14 +5182,94 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - No coughing, clean taste. Someone took their time with this. I noticed.
 
 **BudSeeded** · phone text · v4  
-*Grow cycle: Full of seeds*
+*Grow cycle: Seeds, heard while smoking. About one in every gram or two*
 
-- I removed twenty-three seeds. I lined them up. I paid for those by weight.
+- I removed three seeds. I lined them up. I paid for those by weight.
 
 **BudGreat** · phone text · v4  
 *Grow cycle: Everything right*
 
 - I looked for something to criticize for twenty minutes. I have nothing to report.
+
+**BudWeak_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: cut early*
+
+- It's weak. At work I can tell when something was filed before it was finished. I'd say this was cut early.
+
+**BudSleepy_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: left on the plant too long*
+
+- Milder than it looked, and very sleepy. I'd guess it was left on the plant past its date. I don't accept late files either.
+
+**BudHarsh_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry*
+
+- It's harsh, and it tastes of cut grass. I'd guess it was dried in a hurry. Next to a lamp, possibly.
+
+**BudNoSmell_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: hung too long*
+
+- It crumbles, and there's almost no smell. I'd guess somebody hung it up and forgot it.
+
+**BudUncured_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar*
+
+- It's fine. A bit scratchy. I'd guess it had very little time in a jar, or none.
+
+**BudSmooth_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: the wait in the jar*
+
+- Smooth, with a clean taste. I'd guess it was given time in a jar. I'll notice if the next one isn't.
+
+**BudSeeded_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark*
+
+- There are seeds in this. I'd guess something lit it up at night. I count those as weight I didn't order.
+
+**BudAiry** · at the door · v4  
+*Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it*
+
+- It's airy, with leaves growing up through it. It takes up more room than it has earned.
+
+**BudAiry_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: light in its night*
+
+- It's airy, with leaves growing up through it. I'd guess its nights weren't dark.
+
+**BudRefused_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: packed together wet*
+
+- That's mold. I'd guess it was packed together while it was still wet. I won't be buying it.
+
+**BudJarDamp** · at the door · v4  
+*Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet*
+
+- It smells sharp. Ammonia, faintly. I looked for mold and there isn't any.
+
+**BudJarDamp_First** · at the door · v4  
+*Grow cycle: The first time a run meets this cause. Guess: shut away wet*
+
+- It smells of ammonia, and I don't see mold. I'd guess it was shut in a jar while it was still damp.
+
+**BudOverfed** · phone text · v4  
+*Grow cycle: Overfed: it crackles and tastes of chemicals*
+
+- It crackles, and it tastes of chemicals. It was put out after four minutes.
+
+**BudOverfed_First** · phone text · v4  
+*Grow cycle: The first time a run meets this cause. Guess: too much from the bottle*
+
+- It crackles, and it tastes of chemicals. I'd guess too much plant food. Somebody was generous, and not with me.
+
+**BudUsual** · phone text · v4  
+*Grow cycle: The usual: the stash jar, or bud that is just like it*
+
+- It's what I'm used to. No better and no worse. I compare everything else to it.
+
+**BudUnderpriced** · at the door · v4  
+*Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs*
+
+- {Price}. I'd have paid more for this one. That's information, not a tip.
 
 ### Tobes
 
@@ -5813,9 +6264,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - you're late, student. late is a habit. don't start habits
 
 **JarDamp** · phone text · v4  
-*Cure.Jar.Damp: opening the jar in time saves the batch.*
+*Cure.Jar.Damp: opening the jar in time saves the batch. Also the cut: a jar that went in wet, still soft after an airing.*
 
-- foggy glass? lid off. now. that's the last free warning a jar gives you
+- still soft after an airing? it went in wet. get it out of there. that's the last free warning a jar gives you
 
 **HarvestEarly** · phone text · v4
 
@@ -5904,6 +6355,31 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Grow cycle: Seeds delivered*
 
 - seeds are on your door handle. don't make it weird. ok, a little weird is fine
+
+**PacketSlow** · phone text · v4  
+*Grow cycle: Noon on day 3: the slow packet and the timer are on the handle*
+
+- new seed on your door handle, and a timer for the lamp. a slow one, for when the pot's free. homework: read the packet. twice. ok, once
+
+**Label_Cut** · paper note · v4  
+*Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice*
+
+- cut: when the loupe said cloudy
+
+**Label_Hung** · paper note · v4  
+*Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice*
+
+- hung: on the line, not by the lamp
+
+**Label_Stems** · paper note · v4  
+*Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice*
+
+- stems: snapped
+
+**Label_Glass** · paper note · v4  
+*Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice*
+
+- in glass: two days, aired twice
 
 ### Mom
 
@@ -6754,9 +7230,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
 **Inspect_SeedPacket** · looking at something · v1  
-*Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off.*
+*Shows once for each player, the first time they pick up the seed packet. Northern Lights Auto is the strain's name, so another strain needs its own situation. Auto is short for autoflower: it flowers by age.*
 
-- Short Notice, says the packet. That's also how my last job ended.
+- Northern Lights Auto, says the packet. People fly a long way to see those. Mine are going in a closet.
 
 **Inspect_Soil** · looking at something · v1  
 *Shows once for each player, the first time they pick up the potting mix.*
@@ -7080,9 +7556,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Lid off, lid on. I have a routine now, and it's with glass.
 - A minute of fresh air, every day. It's better looked after than I am.
 
-**JarDamp** · a thought, shown as a subtitle · v4
+**JarDamp** · a thought, shown as a subtitle · v4  
+*Also the cut: a jar that went in wet, still soft after an airing.*
 
-- The inside of the jar's all fogged up. It needs air, or it's going to need a trash can.
+- The buds in here are still soft. They should be over that by now.
 
 **Topped** · a thought, shown as a subtitle · v4
 
@@ -7142,15 +7619,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_Strain_ShortNotice** · paper note · v4
 
-- Short Notice. Small and quick. Flowers when it feels like it.
+- Northern Lights Auto. Small and quick. Flowers when it feels like it.
 
 **Journal_Strain_QuietNeighbor** · paper note · v4
 
-- Quiet Neighbor. Smells like a hike. Won't flower unless it gets a long, dark night, every night.
+- Master Kush. Smells like a church in the woods. Won't flower unless it gets a long, dark night, every night.
 
 **Journal_Strain_RentParty** · paper note · v4
 
-- Rent Party. Huge. You can smell it from the stairs. Gets sick if you look at it wrong.
+- Maui Wowie. Pineapple, all the way to the stairs. Takes its time, and wants its nights dark.
 
 **Journal_Strain_Bagseed** · paper note · v4  
 *Male plants make no buds (#292).*
@@ -7203,7 +7680,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_JarDamp** · paper note · v4
 
-- Foggy glass = too damp. Lid off till it clears. Caught this one.
+- Still soft after an airing = went in too damp. Got it out of there. Caught this one.
 
 **Journal_BadBatch** · paper note · v4
 
@@ -7215,11 +7692,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
-- Quiet Neighbor. I've lived next to a lot of people, and never one of those.
+- Master Kush. Master of what, the packet doesn't say.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 
-- Rent Party. Big, loud, and the whole floor finds out. It's right there in the name.
+- Maui Wowie. The closest I'm getting to a beach this year.
 
 **Inspect_SeedPacket_Bagseed** · looking at something · v4
 
@@ -7715,7 +8192,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **LookSeeds** · looking at something · v4  
 *Grow cycle: Seeded bud*
 
-- Little hard seeds tucked all through it. Surprise. Lots of surprises.
+- A few hard little seeds tucked inside. Surprise.
 
 **LookGood** · looking at something · v4  
 *Grow cycle: Good bud*
@@ -7727,11 +8204,6 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - The stem just bends. Very flexible. Good for it.
 
-**StemCreaks** · looking at something · v4  
-*Grow cycle: Stem on the line, nearly dry*
-
-- The stem bends and creaks, like my knees.
-
 **StemSnaps** · looking at something · v4  
 *Grow cycle: Stem on the line, dry*
 
@@ -7742,10 +8214,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - The buds were crisp going in. Now they're soft again.
 
-**JarFog** · looking at something · v4  
-*Grow cycle: Fog on the glass*
+**JarSharpSmell** · looking at something · v4  
+*Grow cycle: Sharp smell, jarred too damp. Not mold yet*
 
-- The glass is fogged from the inside. Something in there is breathing.
+- Sharp. It smells like somebody cleaned a window in there.
 
 **JarCrisp** · looking at something · v4  
 *Grow cycle: Crisp in the jar*
@@ -7836,6 +8308,86 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Grow cycle: A jar not yet aired*
 
 - There's a jar I haven't opened since I filled it. It's been in there with itself.
+
+**LookAiry** · looking at something · v4  
+*Grow cycle: Bud from broken nights*
+
+- Airy, with little leaves growing right up through it. It changed its mind halfway.
+
+**JarLeftOpen** · on-screen prompt · v4  
+*Grow cycle: The mattress's second line, beside JarNotAired*
+
+- One of the jars is standing open. Very relaxed, for a jar.
+
+**Label_Cut** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Cut: day {OnDay}, {Time}
+
+**Label_LoupeClear** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: mostly clear
+
+**Label_LoupeCloudy** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: mostly cloudy
+
+**Label_LoupeSomeAmber** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: cloudy, some amber
+
+**Label_LoupeAmber** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: mostly amber
+
+**Label_LoupeNotChecked** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Loupe: not checked
+
+**Label_HungLine** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Hung: on the line, {HungFor}
+
+**Label_HungRail** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Hung: on the rail by the lamp, {HungFor}
+
+**Label_StemsSnapped** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Stems: snapped
+
+**Label_StemsBent** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Stems: still bent
+
+**Label_StemsNotChecked** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Stems: not checked
+
+**Label_Glass** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- In glass: {InGlass}
+
+**Label_Aired** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Aired: {TimesAired}
+
+**Label_NotAired** · paper note · v4  
+*Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out*
+
+- Aired: not yet
 
 ### 
 
@@ -7960,6 +8512,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Good day. The cash jar is heavier and the hallway is quieter than you deserve.
 - Money in. Nothing went wrong. Enjoy it while it lasts.
 
+**Summary_MixedDay** · end-of-day summary · v1  
+*Bags sold on a day that lost a customer.*
+
+- Money in. Somebody also left with none of your product. Call it a draw.
+
 **Summary_NoSales** · end-of-day summary · v1
 
 - No sales. The plant grew. The rent didn't care.
@@ -8064,6 +8621,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - The plant looks finished. Tomorrow it's inventory.
 
+**Summary_PlantPastBest** · end-of-day summary · v1  
+*The plant is overripe.*
+
+- The plant is past its best and getting further past it. Cut it now.
+
 **Summary_PassedOut** · end-of-day summary · v1  
 *The day ended at PassOutHour because nobody went to bed.*
 
@@ -8133,11 +8695,12 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Summary_Trouble_Hungry** · end-of-day summary · v4
 
-- The plant is dropping its lowest leaves. Somebody skipped its dinner.
+- The lowest leaves are fading to yellow. Somebody skipped its dinner.
 
-**Summary_Trouble_FeedBurn** · end-of-day summary · v4
+**Summary_Trouble_FeedBurn** · end-of-day summary · v4  
+*Brown tips can be the bottle or the lamp, so it doesn't say which.*
 
-- The leaf tips are curling. That was a second helping it didn't want.
+- The leaf tips have gone brown and crisp. That's too much of something.
 
 **Summary_Trouble_PhLockout** · end-of-day summary · v4
 
@@ -8171,9 +8734,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - The plant got better. You did that. Nobody else was even looking.
 
-**Summary_JarDamp** · end-of-day summary · v4
+**Summary_JarDamp** · end-of-day summary · v4  
+*On the cut: a jar that went in wet, still soft at bedtime after an airing. Not the usual sweat, which one airing settles.*
 
-- One of the jars is foggy on the inside. Leave the lid off tonight, or throw it out later.
+- One jar was filled too damp, and the buds are still soft. Shut in there, they'll start to smell wrong.
 
 **Summary_Drying** · end-of-day summary · v4
 
@@ -8209,7 +8773,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Summary_Seeded** · end-of-day summary · v4
 
-- The buds are full of seeds. Somebody met somebody.
+- There are seeds in the buds. Somebody met somebody.
 
 **Summary_CloneRooted** · end-of-day summary · v4
 
@@ -8331,6 +8895,156 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Two weeks. Part of a harvest is still in the room, unsold.
 
+**Packet_ShortNotice** · paper note · v4  
+*Grow cycle: The back of the quick packet. {StrainName} is on the front*
+
+- Quick and small. Flowers when it's old enough, whatever the nights are like. No timer needed. It likes long days under the lamp.
+
+**Packet_RentParty** · paper note · v4  
+*Grow cycle: The back of the slow packet. {StrainName} is on the front*
+
+- Slow and heavy. No flowers until the timer gives it long nights: 12 hours of dark, every night, without a break. Grows taller than the quick one, so mind the lamp.
+
+**Label_Food_Plant** · paper note · v4  
+*Grow cycle: The bottle's label*
+
+- Plant food. One capful in the can, then water as usual. Fresh soil feeds a young plant by itself.
+
+**Card_Loupe_60x** · paper note · v4  
+*Grow cycle: The card in the loupe's case, in view beside the resin heads*
+
+- When to cut: look at the tiny heads on the stalks, not the hairs. Clear: usually too soon. Cloudy: usually at its strongest. Amber: usually more weight, less strength and sleepier.
+
+**Summary_PlantPastBest** · end-of-day summary · v4  
+*Grow cycle: A plant a full day past its best. On the cut it takes the place of Summary\_PlantReady*
+
+- The plant's best day has come and gone. The plant is still in the pot.
+
+**Summary_WaitingForNight** · end-of-day summary · v4  
+*Grow cycle: From the second night a slow plant old enough to flower has had no long night*
+
+- Big, green, and not one flower. It's waiting for longer nights.
+
+**Summary_NightBroken** · end-of-day summary · v4  
+*Grow cycle: The night was judged broken, and the meter is short of full*
+
+- Light got into the plant's night. It lets that go once.
+
+**Summary_NightBrokenAgain** · end-of-day summary · v4  
+*Grow cycle: The meter is full: a second broken night costs weight*
+
+- Light got into the plant's night again. This one comes out of the buds.
+
+**HeardJarDamp** · end-of-day summary · v4  
+*Grow cycle: Jarred damp remark heard most*
+
+- Heard: smells sharp.
+
+**HeardOverfed** · end-of-day summary · v4  
+*Grow cycle: Overfed remark heard most*
+
+- Heard: tastes of chemicals.
+
+**HeardAiry** · end-of-day summary · v4  
+*Grow cycle: Airy bud remark heard most*
+
+- Heard: airy.
+
+**HeardUncured** · end-of-day summary · v4  
+*Grow cycle: Uncured remark heard most*
+
+- Heard: a little scratchy.
+
+**HeardUsual** · end-of-day summary · v4  
+*Grow cycle: The usual remark heard most*
+
+- Heard: the usual.
+
+**Back_Clock** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. Its first line, under the day and the hour*
+
+- The clock stopped when you left.
+
+**Back_Pot** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- In the pot since day {OnDay}, {Time}: {StrainName}.
+
+**Back_Line** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- On the line since day {OnDay}, {Time}: {WhichBud}.
+
+**Back_Rail** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- On the rail by the lamp since day {OnDay}, {Time}: {WhichBud}.
+
+**Back_Tray** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- On the tray since day {OnDay}, {Time}: {WhichBud}.
+
+**Back_JarShut** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- In a jar since day {OnDay}, {Time}: {WhichBud}, lid on.
+
+**Back_JarOpen** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- In a jar since day {OnDay}, {Time}: {WhichBud}, lid off.
+
+**Back_Bagged** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- Bagged since day {OnDay}, {Time}: {WhichBud}.
+
+**Back_Handle** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- On your door handle since day {OnDay}, {Time}: something from Plumber.
+
+**Back_LampOff** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. One line for each place that holds something*
+
+- The lamp is off on its timer.
+
+**Back_SignLine** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. After a real day or more, under a line about the line or the rail*
+
+- Dry stems snap.
+
+**Back_SignJar** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. After a real day or more, under a line about a jar*
+
+- Soft buds want air.
+
+**Back_New** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. After an update that added a slice: the heading over the objects below*
+
+- New in the room
+
+**Back_New_Line_Dry** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
+
+- A drying line, strung across the room.
+
+**Back_New_Jars_Cure** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
+
+- Empty glass jars, on the shelf.
+
+**Back_New_Loupe_60x** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
+
+- A jeweler's loupe in its case, on the table.
+
+**Back_New_Food_Plant** · on-screen prompt · v4  
+*Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
+
+- A bottle of plant food, on the shelf.
+
 ## Words the game fills in
 
 - **{Amount}** How much the customer wants, as a bag count or weight. *From: the order.*
@@ -8345,6 +9059,8 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{EvictionDeadline}** The day Ash has to be out. *From: DT_Bills.*
 - **{GraceDay}** The last day late rent is accepted. *From: DT_Bills.*
 - **{HarvestGrams}** What the finished harvest weighed, in grams. *From: the harvest.*
+- **{HungFor}** How long it hung, with its unit, such as 13 hours. *From: the harvest.*
+- **{InGlass}** How long it has been in a jar, with its unit, such as 9 hours or 2 days. *From: the harvest.*
 - **{InspectionDay}** The day of the building inspection. *From: the event that announces it.*
 - **{JarAtEnd}** What was left in the jar when the last day ended, after any rent. *From: CashAtEnd in the economy's day ledger.*
 - **{LastDay}** The last day of the demo. Its ending comes the next morning. *From: DemoLengthDays in DT_GameRules.*
@@ -8355,6 +9071,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{MiddlePrice}** Halfway between the player's price and the customer's offer. *From: the haggle.*
 - **{MovingUpSavings}** What has to be left in the jar after the last day for the moving-up ending. *From: MovingUpSavingsUSD in DT_GameRules.*
 - **{OfferPrice}** The customer's counter-offer. *From: the customer's row in DT_Customers.*
+- **{OnDay}** The day of the run a line is about, as a number: when a plant was sown or cut, a branch hung or a jar filled. *From: the plant, the drying line or the jar.*
 - **{Owed}** What a regular owes for bags on the book. *From: the regulars' credit (version 3).*
 - **{PackageFee}** What Plumber pays for holding the box. *From: DT_GameRules.*
 - **{PerGram}** What that harvest sold for, per gram, as money. *From: the harvest's tally.*
@@ -8364,13 +9081,16 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{Price}** The player's asking price for this order. *From: the price set on the phone.*
 - **{PriceHigh}** The top of the usual street price for a bag. *From: DT_Customers.*
 - **{PriceLow}** The bottom of the usual street price for a bag. *From: DT_Customers.*
-- **{ProductName}** The name the player gave the product being sold. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4. *From: the naming box.*
+- **{ProductName}** The name on the bag: the strain's own, or the one the player gave a cross they bred. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4. *From: DisplayName in DT_Seeds, or the naming box for a cross.*
 - **{Rent}** Weekly rent. *From: Rent in DT_Bills.*
 - **{RentDay}** The day of the week rent is due. *From: DT_Bills.*
 - **{RentIncrease}** How much rent goes up after Pruitt sees something new. *From: DT_Bills.*
 - **{RentOwed}** Rent owed at eviction, with fees. *From: the rent system.*
+- **{StrainName}** The name on a seed packet. *From: DisplayName in DT_Seeds.*
 - **{Time}** A time of day, such as 8 p.m. *From: the order or event.*
+- **{TimesAired}** How often a jar's lid has been off, such as once or 3 times. *From: the jar.*
 - **{VisitorsToday}** How many people knocked today. *From: the heat system.*
 - **{Weight}** What the bag actually weighed. *From: the scale.*
+- **{WhichBud}** Which bud a place holds, such as Plumber's branch or your first harvest. *From: the harvest.*
 - **{WindowEnd}** End of the customer's meeting window. *From: the order (version 3).*
 - **{WindowStart}** Start of the customer's meeting window. *From: the order (version 3).*

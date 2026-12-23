@@ -156,7 +156,7 @@ PR numbers say where the work landed.
 | A harvest cut early weighs less | #195 | Demo version 1 | Simulated (merged) |
 | Trim over a tray, weigh a pinch at a time | #195, #68 | Demo version 1 | Simulated: crafting rules for the trim and the scale (PR 13) |
 | A light bag gets noticed | #68 | Demo version 1 | Simulated: a light bag gets a grumble, one that looks a size smaller is refused (PR 11) |
-| Name your product, customers ask for it | #229 | Demo version 1 | Written: order texts carry the product's name |
+| Name your product, customers ask for it | #229 | With the first strain the player breeds ([changed on 23 December 2026](../to-review/open-choices.md#naming-your-product)) | Written: order texts carry the name. Until then they carry the strain's own |
 | Dry and cure it well, it sells for more | #16, #17 | Stage 3 (demo version 4) | Simulated: drying, curing and a grade from Shake to Exotic (merged). Price by grade is designed. |
 | Orders by text, haggling | #22, #270 | Demo version 1 | Simulated (PR 11) |
 | Routines, budgets, long memories | #8, #21, #242 | Stage 3 (demo version 3) | Simulated: budgets (PR 11), and what each regular remembers, when they're home and where they go |

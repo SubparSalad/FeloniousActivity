@@ -1,5 +1,5 @@
 // Keeps the browser prototype quick to arrive on a phone. It fails (exit 1) when the built
-// page breaks one of three limits, and prints every number whether it fails or not.
+// page breaks one of four limits, and prints every number whether it fails or not.
 //
 //   node budget.mjs <built web folder>        (without one, Saved/Prototype/web)
 //
@@ -7,7 +7,9 @@
 //    zipped, as a server sends it.
 // 2. Time to the title screen: a few first visits on a slow phone connection with a slow
 //    processor. The middle time counts.
-// 3. Pictures, sounds and fonts: every file in the folder that isn't code, added up.
+// 3. Pictures, sounds and fonts: every file in the folder that isn't code or music, added up.
+// 4. Music: every file in the music folder, added up. Music loads last, so the check also
+//    fails when the page asks for any of it before the title screen.
 //
 // It needs node 22 and nothing else. It serves the folder itself and drives Chrome: the one
 // $CHROME names, or else google-chrome, google-chrome-stable, chromium, chromium-browser or
@@ -26,7 +28,10 @@ import { gzipSync } from 'node:zlib';
 
 const BEFORE_TITLE_BYTES = 450 * 1024; // zipped, everything asked for before the title screen
 const TITLE_MS = 4000; // the middle time of the visits
-const NOT_CODE_BYTES = 2 * 1024 * 1024; // pictures, sounds, fonts and the like, as they lie in the folder
+const NOT_CODE_BYTES = 3 * 1024 * 1024; // pictures, sounds, fonts and the like, as they lie in the folder
+const MUSIC_BYTES = 4 * 1024 * 1024; // the music, as it lies in its own folder
+// The owner raised the third from 2 MB and added the fourth on 23 December 2026. The two for
+// the start didn't move. What each costs a slow phone: docs/mobile-quality.md, "The old-phone limits".
 
 // ---- The phone the time is measured on: a slow connection and a slow processor
 
@@ -38,8 +43,10 @@ const CPU_SLOWDOWN = 4;
 const SCREEN = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
 const GIVE_UP_MS = 30000; // a visit that takes this long is broken
 
-// Files that are code. Everything else in the folder counts against NOT_CODE_BYTES.
+// Files that are code. Everything else in the folder counts against NOT_CODE_BYTES, or against
+// MUSIC_BYTES when it's in the music folder.
 const CODE = new Set(['.html', '.htm', '.js', '.mjs', '.cjs', '.css', '.json', '.map', '.wasm']);
+const MUSIC_FOLDER = 'music/'; // from the top of the built folder
 // What the server calls each kind of file. A browser won't run a script that is called anything else.
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
@@ -356,12 +363,24 @@ if (results) {
   if (process.env.CI) failures.push('the time was not checked, and $CI is set');
 }
 
-// 3. Pictures, sounds and fonts.
-const notCode = allFiles().filter((name) => !CODE.has(extname(name).toLowerCase()));
+// 3. Pictures, sounds and fonts. Music is weighed by itself, below.
+const isMusic = (name) => name.startsWith(MUSIC_FOLDER) && !CODE.has(extname(name).toLowerCase());
+const notCode = allFiles().filter((name) => !CODE.has(extname(name).toLowerCase()) && !isMusic(name));
 const diskSize = (name) => contentOf(name).length;
 const inline = allFiles().filter((name) => CODE.has(extname(name).toLowerCase())).reduce((sum, name) => sum + [...contentOf(name).toString('latin1').matchAll(/data:(?:image|audio|video|font)\/[\w.+-]+;base64,([A-Za-z0-9+\/=]{256,})/g)].reduce((n, m) => n + Math.floor(m[1].length * 0.75), 0), 0);
 judge('Pictures, sounds and fonts in the folder', notCode.reduce((sum, name) => sum + diskSize(name), inline), NOT_CODE_BYTES, kb,
   notCode.length ? `${notCode.length} files. The biggest: ${biggest(notCode, diskSize)}.` : 'There are none.');
+
+// 4. Music: under its own budget, and never before the title screen. With no visit to count,
+// "before the title screen" is the same guess as above.
+const music = allFiles().filter(isMusic);
+judge('Music in the folder', music.reduce((sum, name) => sum + diskSize(name), 0), MUSIC_BYTES, kb,
+  music.length ? `${music.length} files in ${MUSIC_FOLDER}. The biggest: ${biggest(music, diskSize)}.` : `There is none: no files in ${MUSIC_FOLDER}.`);
+const early = [...new Set((results ? results.flatMap((result) => result.files) : before).filter(isMusic))];
+if (early.length) {
+  console.log(`OVER  Music is asked for before the title screen, and it has to load last: ${early.slice(0, 3).join(', ')}`);
+  failures.push('music before the title screen');
+}
 
 console.log(failures.length ? `\nFAILED: ${failures.join('; ')}.` : results ? '\nAll within budget.' : '\nThe sizes are within budget. THE TIME WAS NOT CHECKED.');
 process.exitCode = failures.length ? 1 : 0;

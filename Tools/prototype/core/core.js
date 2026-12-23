@@ -5,7 +5,7 @@
 // session logs in this browser's own storage. Nothing here decides anything about the game,
 // and nothing is ever sent anywhere. Tools/prototype/interface.md lists every call.
 
-import { createNumbers } from './numbers.js';
+import { createNumbers, PHONE_ROW } from './numbers.js';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MINUTES_PER_DAY = 1440;
@@ -175,7 +175,11 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   const storage = openStorage();
   const numbers = createNumbers((path) => module.FS.readFile(`/${path}`, { encoding: 'utf8' }));
-  const sliders = numbers.sliders.map((slider) => ({ ...slider, text: NUMBER_WORDS[slider.format] }));
+  // The sliders of each pace, with their words. A run at a phone's pace plays by the Phone row of
+  // the game rules, whose day is shorter (docs/mobile-game.md, step 6).
+  const withWords = (phone) => numbers.slidersFor(phone).map((slider) => ({ ...slider, text: NUMBER_WORDS[slider.format] }));
+  const sliders = [withWords(false), withWords(true)];
+  const slidersFor = (phone) => sliders[phone ? 1 : 0];
 
   let rules = null;
   let packages = null;
@@ -318,6 +322,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       reply = play(line);
     }
     if (reply.ok) {
+      learn('rules'); // a save goes on by the rules it was started with, a new run by the newest
       // A Sandbox run earns no stickers. Every run gets the device's book, and a new one its streak.
       const extra = [];
       if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
@@ -329,6 +334,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       while (taken.has(id)) id += 'b';
       sitting = { id, tester: tester ?? ask('truth').tester, started: new Date().toISOString() };
       if (Object.keys(playing).length > 0) sitting.numbers = playing;
+      if (rules.gameRules === PHONE_ROW) sitting.phone = true;
       storage.claim();
       write();
     }
@@ -354,7 +360,8 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     return lines.join('\n');
   }
 
-  const numbersText = (changes) => sliders.filter(({ name }) => name in changes)
+  // phone: whether the run these numbers are for plays at a phone's pace. Left out, the run that is on.
+  const numbersText = (changes, phone = rules.gameRules === PHONE_ROW) => slidersFor(phone).filter(({ name }) => name in changes)
     .map(({ name, title, text, game }) => `${title}: ${text(changes[name])} (the game: ${text(game)})`).join('\n');
 
   return {
@@ -365,10 +372,11 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     get takenOver() { return Boolean(sitting) && !storage.ours(); }, // another tab has the run now
     get owner() { return storage.holder(); }, // whose word is on the device
     hasSave: () => storage.get('save') !== null,
-    newGame({ seed, tester, numbers: changes } = {}) {
+    // phone: play at a phone's pace (Settings, Phone pace), by the Phone row of the game rules.
+    newGame({ seed, tester, numbers: changes, phone = false } = {}) {
       const label = String(tester ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'P1';
       const number = Number.isSafeInteger(seed) && seed >= 0 && seed < 1e15 ? seed : Date.now() % 1000000;
-      return sit(`new ${number} ${label}`, numbers.clean(changes), label);
+      return sit(`new ${number} ${label}${phone ? ' phone' : ''}`, numbers.clean(changes, phone), label);
     },
     resume() {
       write(); // Continue after quitting to the title goes on from there
@@ -396,26 +404,28 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     async report(ids) {
       const chosen = this.logs().filter((entry) => (ids ?? [entry.id]).includes(entry.id) && entry.text)
         .map((entry, index) => ({ ...entry, file: `/${entry.tester}-${index + 1}.log` }));
-      const alike = new Map();
+      const alike = new Map(); // what is said above each group of runs, and the runs
       for (const entry of chosen) {
-        const changes = numbersText(entry.numbers ?? {});
-        alike.set(changes, [...(alike.get(changes) ?? []), entry]);
+        const words = numbersText(entry.numbers ?? {}, Boolean(entry.phone));
+        const above = words ? `Played in the Sandbox${entry.phone ? ', at phone pace' : ''}\n${words}` : entry.phone ? 'Played at phone pace' : '';
+        alike.set(above, [...(alike.get(above) ?? []), entry]);
       }
       const parts = [];
-      for (const [changes, entries] of alike) {
+      for (const [above, entries] of alike) {
         const text = await replay([], entries);
-        const heading = changes ? `Played in the Sandbox\n${changes}\n\n` : alike.size > 1 ? "Played by the game's own numbers\n\n" : '';
-        parts.push(heading + text);
+        const heading = above || (alike.size > 1 ? "Played by the game's own numbers" : '');
+        parts.push(heading ? `${heading}\n\n${text}` : text);
       }
       return parts.join('\n\n');
     },
     // One sitting's log, as Tools/replay-session.sh takes it on a PC. A log only plays the same by the
     // same tables, so a run that changed numbers has them above it: for the script, then in words.
     exportLog(id) {
-      const { text = '', numbers: changes = {} } = this.logs().find((entry) => entry.id === id) ?? {};
+      const { text = '', numbers: changes = {}, phone = false } = this.logs().find((entry) => entry.id === id) ?? {};
       if (!text || Object.keys(changes).length === 0) return text;
       const given = Object.entries(changes).map(([name, value]) => `${name}=${value}`).join(' ');
-      return `# numbers ${given}\n${numbersText(changes).replace(/^/gm, '# ')}\n${text}`;
+      const words = `${phone ? 'At phone pace\n' : ''}${numbersText(changes, phone)}`;
+      return `# numbers ${given}\n${words.replace(/^/gm, '# ')}\n${text}`;
     },
     // The same sitting step by step, for the page that walks through it (Tools/playtest/walk/walk.js).
     async steps(id) {
@@ -432,7 +442,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     importSave: (text) => open(String(text).replace(/\s+/g, '')),
 
     // ---- Other numbers
-    sliders, // { name, title, means, table, row, column, stops, game, text(value) }
+    sliders: slidersFor(false), // { name, title, means, table, rows, column, stops, game, text(value) }, at the PC game's pace
+    slidersFor, // the same for a run at a phone's pace (true) or the PC game's (false)
+    phonePace: () => rules.gameRules === PHONE_ROW, // whether the run that is on plays at a phone's pace
+    phoneRow: PHONE_ROW,
     numbers: () => ({ ...playing }), // what this run changed, such as { Rent: 200 }
     savedNumbers: () => numbers.split(storage.get('save') ?? '').changes, // and the run Continue opens
     numbersText, // the same in words, one line each

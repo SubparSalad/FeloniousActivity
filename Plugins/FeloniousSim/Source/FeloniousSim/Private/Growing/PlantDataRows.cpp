@@ -61,6 +61,7 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.FeedComfortMax = FeedComfortMax;
 	Out.FeedBurnMax = FeedBurnMax;
 	Out.FeedUseMultiplier = FeedUseMultiplier;
+	Out.FeedPerCapful = FeedPerCapful;
 	Out.VegLightHours = VegLightHours;
 	Out.FlowerLightHours = FlowerLightHours;
 	Out.FlowerTriggerLightHours = FlowerTriggerLightHours;
@@ -79,6 +80,11 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.PotencyScorePerPercent = PotencyScorePerPercent;
 	Out.EarlyHarvestPotency = EarlyHarvestPotency;
 	Out.OverripePotencyLossPerDay = OverripePotencyLossPerDay;
+	Out.AmberPotencyLoss = AmberPotencyLoss;
+	Out.RipeBudGrowthLoss = RipeBudGrowthLoss;
+	Out.RipeningSpreadGameHours = RipeningSpreadGameHours;
+	Out.HairsTurnRipeness = HairsTurnRipeness;
+	Out.HairsBrownRipeness = HairsBrownRipeness;
 	Out.PotencyStressPenalty = PotencyStressPenalty;
 	Out.PotencyLowLightPenalty = PotencyLowLightPenalty;
 	Out.AromaCareWeight = AromaCareWeight;
@@ -104,6 +110,18 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.CureHalfDays = CureHalfDays;
 	Out.DryJarAromaLossPerDay = DryJarAromaLossPerDay;
 	Out.MoldSafetyLossPerDay = MoldSafetyLossPerDay;
+	Out.RailDryingSpeed = RailDryingSpeed;
+	Out.UsualHarvestGrams = UsualHarvestGrams;
+	Out.FatBudDrying = FatBudDrying;
+	Out.TouchingMoldPerDay = TouchingMoldPerDay;
+	Out.SnapDays = SnapDays;
+	Out.JarDryingPace = JarDryingPace;
+	Out.DampJarMoldPace = DampJarMoldPace;
+	Out.SweatAtSnap = SweatAtSnap;
+	Out.SweatRisePerDay = SweatRisePerDay;
+	Out.SweatAirPerDay = SweatAirPerDay;
+	Out.SweatAromaLossPerDay = SweatAromaLossPerDay;
+	Out.LidOffAromaLossPerDay = LidOffAromaLossPerDay;
 	Out.SmellAtRipe = SmellAtRipe;
 	Out.SmellVegFactor = SmellVegFactor;
 	Out.WeightPotency = WeightPotency;
@@ -137,6 +155,7 @@ FPlantLook FPlantLook::FromModel(const PlantSim::FLook& Look)
 	Out.ClearShare = Look.ClearShare;
 	Out.CloudyShare = Look.CloudyShare;
 	Out.AmberShare = Look.AmberShare;
+	Out.BrownHairShare = Look.BrownHairShare;
 	return Out;
 }
 

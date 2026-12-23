@@ -1,11 +1,11 @@
 Lever,Name,Means,Table,Rows,Columns,Change,Values,Format,Slider
-StartingCash,Cash in the jar on day 1,The money you start the week with.,Data/Core/DT_GameRules.csv,VersionOne,StartingCashUSD,set,0;20;40;60;80;100;120,money,
+StartingCash,Cash in the jar on day 1,The money you start the week with.,Data/Core/DT_GameRules.csv,VersionOne;GrowersCut,StartingCashUSD,set,0;20;40;60;80;100;120,money,
 Rent,Weekly rent,What the landlord takes from the jar at the end of rent day.,Data/Economy/DT_Bills.csv,Rent,FixedAmountUSD,set,100;120;140;160;180;200;220,money,yes
-AskingPrice,Your price per gram,"The price the phone starts on, until you change it there.",Data/Core/DT_GameRules.csv,VersionOne,StartingPricePerGramUSD,set,7;8;9;10;11;12;13,money,yes
+AskingPrice,Your price per gram,"The price the phone starts on, until you change it there.",Data/Core/DT_GameRules.csv,VersionOne;GrowersCut,StartingPricePerGramUSD,set,7;8;9;10;11;12;13,money,yes
 BuyersPay,What the regulars will pay,"Each regular's price without haggling and the most they'll go to, both scaled together.",Data/Economy/DT_Customers.csv,*,PaysPerGramUSD;HaggleLimitPerGramUSD,times,0.7;0.8;0.9;1;1.1;1.2;1.3,share,
 OrdersPerWeek,How often the regulars order,"How many times a week each regular wants to buy, all scaled together.",Data/Economy/DT_Customers.csv,*,OrdersPerWeek,times,0.6;0.8;1;1.2;1.4;1.6,share,
 FirstText,First day anyone texts,"No regular texts before this day. Now Lenny starts on day 1, Kai on day 2 and Nadia on day 3.",Data/Economy/DT_Customers.csv,*,FirstDay,atleast,1;2;3;4;5,day,
-FirstTextHour,Latest hour for a first text,"A regular's very first text comes before this hour. The later it is, the longer the phone can stay quiet on day 1.",Data/Core/DT_GameRules.csv,VersionOne,FirstTextBeforeHour,set,11;12;13;14;15;16;17;18,hour,yes
-PlantYield,Most a plant can yield,The dry weight of a perfect Short Notice plant. The starter lamp gives about four fifths of it.,Data/Growing/DT_PlantStrains.csv,ShortNotice,MaxDryYieldGrams,set,16;20;24;28;32;36;40,grams,
-GrowSpeed,How fast plants grow,How many times faster than real life the plant grows. Higher means it ripens sooner.,Data/Growing/DT_PlantRules.csv,VersionOne,BiologySpeed,set,14;16;18;20;22;24;26;28,number,yes
-DayLength,Real minutes in a game day,"How long one in-game day lasts in real minutes. It changes how long everything feels, not what happens.",Data/Core/DT_GameRules.csv,VersionOne,RealMinutesPerGameDay,set,10;12;15;18;20;25,minutes,yes
+FirstTextHour,Latest hour for a first text,"A regular's very first text comes before this hour. The later it is, the longer the phone can stay quiet on day 1.",Data/Core/DT_GameRules.csv,VersionOne;GrowersCut,FirstTextBeforeHour,set,11;12;13;14;15;16;17;18,hour,yes
+PlantYield,Most a plant can yield,The dry weight of a perfect Northern Lights Auto plant. The starter lamp gives about four fifths of it.,Data/Growing/DT_PlantStrains.csv,ShortNotice,MaxDryYieldGrams,set,16;20;24;28;32;36;40,grams,
+GrowSpeed,How fast plants grow,How many times faster than real life the plant grows. Higher means it ripens sooner.,Data/Growing/DT_PlantRules.csv,VersionOne;GrowersCut,BiologySpeed,set,14;16;18;20;22;24;26;28,number,yes
+DayLength,Real minutes in a game day,"How long one in-game day lasts in real minutes. It changes how long everything feels, not what happens.",Data/Core/DT_GameRules.csv,VersionOne;GrowersCut,RealMinutesPerGameDay,set,10;12;15;18;20;25,minutes,yes

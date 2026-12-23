@@ -8,23 +8,56 @@ namespace DaySim
 {
 	// ---- The jar in the closet on the first morning
 
-	bool StartingJar(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float Grams,
-		PlantSim::FBatch& OutBatch)
+	bool CarefulHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
+		PlantSim::FBatch& OutBatch, int HoursRipe)
 	{
 		PlantSim::FPlant Grown = PlantSim::NewPlant(Rules);
 		const PlantSim::FLight Light = PlantSim::LightAtCanopy(Lamp, true, Lamp.BestDistanceCm);
-		for (int Hour = 0; Hour < PlantSim::HoursPerDay * JarGrowDaysMax && Grown.Stage != PlantSim::EStage::Ripe; ++Hour)
+		for (int Hour = 0; Hour < PlantSim::HoursPerDay * JarGrowDaysMax; ++Hour)
 		{
+			if (Grown.Stage == PlantSim::EStage::Ripe && HoursRipe-- <= 0)
+			{
+				break;
+			}
 			if (Grown.Water < Rules.WaterComfortMin + JarWaterMargin)
 			{
 				PlantSim::Water(Grown, Rules, JarPourShare);
 			}
+			if (Rules.FeedUseMultiplier > 0.f && Grown.Feed < Rules.FeedComfortMin)
+			{
+				PlantSim::FeedCapfuls(Grown, Rules, 1.f);
+			}
 			PlantSim::AdvanceGameHour(Grown, Strain, Rules, Light);
 		}
+		return PlantSim::Harvest(Grown, Strain, Rules, TrimQuality, OutBatch);
+	}
+
+	bool StartingJar(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float Grams,
+		PlantSim::FBatch& OutBatch)
+	{
 		PlantSim::FBatch Cut;
-		if (!PlantSim::Harvest(Grown, Strain, Rules, Rules.DefaultTrimQuality, Cut))
+		if (!CarefulHarvest(Strain, Rules, Lamp, Rules.DefaultTrimQuality, Cut))
 		{
 			return false;
+		}
+		if (Cut.Moisture > Rules.DryMoisture) // cut wet
+		{
+			// Looked at every biological hour, so it comes down once dry: a whole game hour can be
+			// most of a day of hanging too long, which costs smell.
+			PlantSim::FRules Watched = Rules;
+			Watched.BiologySpeed = std::min(Rules.BiologySpeed, 1.f);
+			const float Longest = static_cast<float>(PlantSim::HoursPerDay * JarDryDaysMax);
+			while (Watched.BiologySpeed > 0.f && Cut.DryProgress < 1.f && Cut.DryingHours < Longest)
+			{
+				PlantSim::AdvanceBatchGameHour(Cut, Watched, 1.f);
+			}
+			if (Cut.DryProgress < 1.f)
+			{
+				return false;
+			}
+			PlantSim::MoveToJar(Cut, Rules);
+			Cut.SweatInside = 0.f; // and aired until the sweat is done
+			Cut.bAired = true;
 		}
 		const float Weight = PlantSim::WeightGrams(Cut);
 		Cut.DryGrams *= Weight > 0.f ? std::max(0.f, Grams) / Weight : 0.f;
@@ -34,19 +67,19 @@ namespace DaySim
 
 	// ---- The name on the label
 
-	bool WaitsForName(const std::string& ProductName, bool bFromStartingJar)
+	bool WaitsForName(const std::string& GivenName, bool bOwnCross)
 	{
-		return ProductName.empty() && !bFromStartingJar;
+		return bOwnCross && GivenName.empty();
 	}
 
-	const std::string& NameOnBag(const std::string& ProductName, const std::string& JarName, bool bFromStartingJar)
+	const std::string& NameOnBag(const std::string& GivenName, const std::string& StrainName, const std::string& JarName, bool bFromStartingJar)
 	{
-		return bFromStartingJar ? JarName : ProductName;
+		return bFromStartingJar ? JarName : GivenName.empty() ? StrainName : GivenName;
 	}
 
-	const std::string& NameOnSale(const std::string& ProductName, const std::string& JarName)
+	const std::string& NameOnSale(const std::string& GivenName, const std::string& StrainName, const std::string& JarName, bool bHarvested)
 	{
-		return ProductName.empty() ? JarName : ProductName;
+		return NameOnBag(GivenName, StrainName, JarName, !bHarvested);
 	}
 
 	// ---- The phone buzzing again
@@ -189,7 +222,9 @@ namespace DaySim
 		case EPlantLine::PlantDied: return "Summary_PlantDied";
 		case EPlantLine::NothingPlanted: return "Summary_NothingPlanted";
 		case EPlantLine::PlantReady: return "Summary_PlantReady";
+		case EPlantLine::PlantPastBest: return "Summary_PlantPastBest";
 		case EPlantLine::Burned: return "Summary_Burned";
+		case EPlantLine::FeedBurned: return "Summary_Trouble_FeedBurn";
 		case EPlantLine::Soggy: return "Summary_Soggy";
 		case EPlantLine::Thirsty: return "Summary_Thirsty";
 		case EPlantLine::Stretching: return "Summary_Stretching";
@@ -208,6 +243,7 @@ namespace DaySim
 		case EMoneyLine::RentPaid: return "Summary_RentPaid";
 		case EMoneyLine::Shorted: return "Summary_Shorted";
 		case EMoneyLine::GoodDay: return "Summary_GoodDay";
+		case EMoneyLine::MixedDay: return "Summary_MixedDay";
 		case EMoneyLine::FirstDay: return "Summary_FirstDay";
 		case EMoneyLine::NoSales: return "Summary_NoSales";
 		case EMoneyLine::None: break;
@@ -229,8 +265,24 @@ namespace DaySim
 		return !Pot.bPlanted || Pot.Plant.Stage == PlantSim::EStage::Dead;
 	}
 
+	namespace
+	{
+		// Whether it is the food that burns the plant: the soil is too rich, and burns at least as hard as the lamp.
+		bool FoodBurns(const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp)
+		{
+			const float TooMuch = Pot.Plant.Feed - Rules.FeedComfortMax;
+			if (!(TooMuch > 0.f))
+			{
+				return false;
+			}
+			const float FromFood = TooMuch / (Rules.FeedBurnMax - Rules.FeedComfortMax); // 1 at FeedBurnMax, as PlantSim burns
+			const float Distance = Pot.LampCm - PlantSim::HeightCm(Pot.Plant, Strain, Rules);
+			return FromFood >= PlantSim::LightAtCanopy(Lamp, true, Distance).Burn;
+		}
+	}
+
 	EPlantLine PlantLine(const FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp)
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
 		const PlantSim::FPlant& Plant = Pot.Plant;
 		if (Today.bPlantDied)
@@ -241,13 +293,17 @@ namespace DaySim
 		{
 			return Pot.SeedsLeft > 0 ? EPlantLine::NothingPlanted : EPlantLine::None;
 		}
-		if (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe)
+		if (Plant.Stage == PlantSim::EStage::Ripe)
 		{
 			return EPlantLine::PlantReady;
 		}
+		if (Plant.Stage == PlantSim::EStage::Overripe)
+		{
+			return EPlantLine::PlantPastBest;
+		}
 		if (Plant.TipBurn > Today.TipBurnBefore)
 		{
-			return EPlantLine::Burned;
+			return bFeedBurnLine && FoodBurns(Pot, Strain, Rules, Lamp) ? EPlantLine::FeedBurned : EPlantLine::Burned;
 		}
 		// More water on a pot that was still soaked: one full pour can't do this, however early the day ends.
 		if (Today.bWokeSoaked && Today.bWatered && RootsSoaked(Pot, Rules) && Plant.Water > Rules.WaterComfortMax)
@@ -267,9 +323,9 @@ namespace DaySim
 	}
 
 	EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp)
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
-		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp);
+		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp, bFeedBurnLine);
 		Today.bPlantDied = false;
 		Today.TipBurnBefore = Pot.Plant.TipBurn;
 		Today.LegginessBefore = Pot.Plant.Legginess;
@@ -299,7 +355,7 @@ namespace DaySim
 		}
 		if (Day.BagsSold > 0 && (Day.Day > 1 || bNoPlant))
 		{
-			return EMoneyLine::GoodDay;
+			return Day.CustomersLost > 0 ? EMoneyLine::MixedDay : EMoneyLine::GoodDay;
 		}
 		if (!bNoPlant) // the other two lines are about a plant that grew
 		{
@@ -333,7 +389,7 @@ namespace DaySim
 	}
 
 	std::vector<std::string> LookLines(const FDay& Today, const FPhone& Phone, const FPot& Pot, FMinute Now, const FHours& Hours,
-		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp)
+		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, bool bFeedBurnLine)
 	{
 		std::vector<std::string> Lines;
 		Lines.push_back("Day: it is " + Clock(Now) + (IsNight(Now, Hours) ? " (night)" : " (day)") + ", awake since day " + std::to_string(Today.WokeDay)
@@ -341,7 +397,7 @@ namespace DaySim
 		Lines.push_back(!Phone.bLit ? std::string("Phone: dark.")
 			: Phone.BuzzesLeft > 0 ? "Phone: lit, buzzes again at " + Clock(Phone.NextBuzz) + " (" + std::to_string(Phone.BuzzesLeft) + " left)."
 			: std::string("Phone: lit, and done buzzing."));
-		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp);
+		const EPlantLine Line = PlantLine(Today, Pot, Strain, Rules, Lamp, bFeedBurnLine);
 		Lines.push_back(std::string("Summary: the plant line now would be ") + (Line == EPlantLine::None ? "nothing" : Situation(Line))
 			+ (Today.bWatered ? ". Watered today" : ". Not watered today") + (Today.bWokeSoaked ? ", woke soaked" : "") + (Today.bShorted ? ", a light bag" : "")
 			+ (Today.bRentPaid ? ", rent paid" : "") + ".");

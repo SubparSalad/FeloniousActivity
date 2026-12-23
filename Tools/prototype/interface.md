@@ -20,8 +20,8 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | --- | --- |
 | `rules` | The numbers and lines that never change during a run: see [Rules](#rules). |
 | `tables` | Reads every table again, for a page that has [changed some of their numbers](#the-sandboxs-numbers). The game that was on is over. Answers like `rules`. |
-| `new <seed> <tester>` | Starts day 1 and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. Answers with a [reply](#the-reply). |
-| `resume <save>` | Continues from a save made by `save`, and starts a new sitting's log. A reply. |
+| `new <seed> <tester> [phone]` | Starts day 1, by the newest rules (`NewRunPreset` in `core/World.h`), and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. With `phone` on the end it plays by the `Phone` row instead: those rules at [a phone's pace](../../docs/mobile-game.md#the-phones-pace). Answers with a [reply](#the-reply). |
+| `resume <save>` | Continues from a save made by `save`, by the rules that run was started with, and starts a new sitting's log. A reply. One that can't be opened leaves the game that was on as it is. Rules this page doesn't know are refused with `NewerSave`. |
 | `tick <ms>` | Real milliseconds since the last tick. A reply. |
 | `view` | The whole [view](#the-view), changing nothing. |
 | `save` | `{"save":"..."}`: the game as it is right now, as one word of plain text, or `""` before `new`. |
@@ -30,13 +30,14 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | `book <text>` | Adds a book kept earlier to the run that's on: stickers, names and counts, nothing counted twice, but not the book's streak. A reply, refused with `BadSave` or `NewerSave`, and nothing changes. |
 | `book new <text>` | The same for a run just started, which also takes the book's streak. |
 | `sandbox` | This run plays by other numbers than the game's own, so it earns no stickers. A reply. |
+| `cross` | What you harvest in this sitting counts as a cross you bred yourself, so its first bag asks for a name. A reply. The page never sends it: it's how the tests reach the naming box until [breeding](../../docs/mobile-game.md#the-slices) (step B7) is built. |
 | `log` | `{"log":"..."}`: this sitting's [session log](../../docs/playtest/session-log.md). |
 | `state` | `{"state":{"Plant:Pot1":"...","Batch:Tray1":"...","Money":"...","Bags:Shelf":"..."}}`: the save sections the session log starts from, as hexadecimal, for the test that replays the log. Compare them right after a `wake`, where the log's last line is the game's last minute. `Orders` holds a running sum that a replay adds up in bigger steps, so its last digit may differ. |
-| `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health), for a designer's readout and for the test. |
+| `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health, and what each regular has told about themselves: `told`, `stepsTold` of `steps`, `nextStep`, and the `toldDay` of the last one), for a designer's readout and for the test. |
 
 ### Time
 
-The page calls `tick` about ten times a second while it is visible, with the real milliseconds since the last call. Pausing is simply not ticking. The core adds the time to the sitting's clock and moves the game on in whole game minutes: 625 real milliseconds each, from `RealMinutesPerGameDay` in `DT_GameRules`. One call never adds more than `TickMaxMs`.
+The page calls `tick` about ten times a second while it is visible, with the real milliseconds since the last call. Pausing is simply not ticking. The core adds the time to the sitting's clock and moves the game on in whole game minutes: 625 real milliseconds each at the PC's pace and 500 at the phone's, from `RealMinutesPerGameDay` in `DT_GameRules`. One call never adds more than `TickMaxMs`.
 
 Game minutes only pass while the [phase](#the-view) is `awake`. `sleep` runs the whole night inside one call.
 
@@ -80,8 +81,8 @@ Every action is one line. Words are separated by single spaces.
 | `size <package>` | Make this bag size, such as `Eighth`. | `NoSuchSize` |
 | `add <grab>` | Drop a `handful`, `pinch` or `crumb` from the tray onto the pan. | `NothingToWeigh`, `TrayEmpty`, `NoSuchGrab` |
 | `take <grab>` | Take one back off the pan. | `PanEmpty`, `NoSuchGrab` |
-| `seal` | Seal what is on the pan into a bag. The first bag of your own harvest opens the naming box instead, and seals once the name is in. | `PanEmpty`, `NoBaggies`, `NameFirst` |
-| `name <text>` | The product's name, typed by the player. | `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused` |
+| `seal` | Seal what is on the pan into a bag. A harvest's bag carries the strain's name. The first bag of a cross you bred opens the naming box instead, and seals once the name is in. | `PanEmpty`, `NoBaggies`, `NameFirst` |
+| `name <text>` | The name of the player's own cross, as they typed it. | `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused` |
 | `suggest` | Ask for an invented name to put in the box. It comes back as a cue. | `NotNaming` |
 | `door open` | Open the door as far as the chain. | |
 | `door close` | Close it. Somebody still waiting for a bag is sent away. | |
@@ -143,15 +144,15 @@ While the naming box or the trimming is open, every other action is refused with
 | `clock` | `minute` counts game minutes from midnight at the start of day 1, like every clock in the simulation. `weekday` is 0 for Monday to 6 for Sunday. `window` is `day`, `orange` or `dark`. `night` turns true at `NightStartHour`. |
 | `pot` | `stage` is `Seed`, `Seedling`, `Vegetative`, `Flowering`, `Ripe`, `Overripe` or `Dead`, and empty with nothing planted. The numbers from `size` to `legginess` are the plant model's own look (`PlantSim::FLook`), each 0 to 1 except the height. `soilWater` runs from 0, dust dry, to 1, soaked, and already includes a pour in progress. `soilLook` is `pale` below the comfort band, `dark` inside it and `soaked` above it. `rootsSoaked` means the roots have stayed too wet for a while: a damp ring under the pot. `dripping` is true while water runs out of the bottom. `harvest` is `no`, `early`, `ready` or `late`. |
 | `lamp` | `gapCm` is from the lamp down to the top of the plant, or to the soil with nothing planted. `harsh` means closer than the burn distance. |
-| `trays` | Loose buds. `kind` is `stash` for the jar that was in the closet on day 1 and `harvest` for a tray you cut. `where` is `closet` or `table`. `grams` is what the tray weighs, to a tenth, without what is on the pan. `product` is empty for a harvest that has no name yet. |
+| `trays` | Loose buds. `kind` is `stash` for the jar that was in the closet on day 1 and `harvest` for a tray you cut. `where` is `closet` or `table`. `grams` is what the tray weighs, to a tenth, without what is on the pan. `product` is empty for a harvest that has no name yet. `story` is [what the bud tells](#a-buds-story), or null. |
 | `scale` | `reading` is what the display shows: the true weight on the pan, rounded to the scale's step by the core. `exact` is true while the reading equals the target. |
-| `bags` | Sealed bags on the table. A label has the product and the size, never the weight and never whether it came out light. |
+| `bags` | Sealed bags on the table. A label has the product and the size, never the weight and never whether it came out light. By the rules where the price follows the bud, `from` is the key of the tray it was filled from and `grade` the word stamped on it; otherwise both are empty. |
 | `orders` | Open orders, oldest first. `status` is `Texted`, `Accepted`, `AtDoor` or `Haggling`. |
 | `phone` | `lit` means an unread text that nobody has picked the phone up for. An entry's `order` card keeps its last `status` after the order ends: `Declined`, `Missed`, `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. Its `bagPriceCents` is what that bag costs at your price now while the order is open, and what was paid once it is sold. Threads are newest first; entries are oldest first. |
-| `door` | Through a shut door there is only the knock. `caller` is filled in while the door is open and somebody is there: `{ "customer", "order", "package", "status", "firstVisit", "bagPriceCents", "askCents", "offerCents", "middleCents", "bag" }`, the last four only while haggling (`bag` is the number on the bag on offer). `behind` counts who waits in the hallway behind them. |
+| `door` | Through a shut door there is only the knock. `caller` is filled in while the door is open and somebody is there: `{ "customer", "order", "package", "status", "firstVisit", "bagPriceCents", "askCents", "offerCents", "middleCents", "bag", "final", "story" }`, the last six only while haggling. `bag` is the number on the bag on offer. `final` means they have named their price once: `middle` takes the offer as it stands, and `hold` always loses the sale. `story` is [the bag's](#a-buds-story), priced for the size they came for. `behind` counts who waits in the hallway behind them. |
 | `mattress` | `prompt` is `SleepUntilMorning` before night and `Sleep` after. `lit` is the beam of light that says nothing is left to do. `coming` is the next accepted order still to arrive, `{ "customer", "visitMinute" }`. |
 | `can` | For each action, an empty text when it would work now, or the reason it wouldn't, for greyed prompts. `weigh` is about walking up to the scale, so buds on the pan or on any tray on the table are enough. `add` can still be refused there. |
-| `summary` | Filled in the `summary` phase: `{ "day", "weekday", "passedOut", "moneyLine", "plantLine", "moneyInCents", "moneyOutCents", "cashCents", "bagsSold", "gramsSold", "bagsOnTable", "gramsOnTrays", "ordersTexted", "customersLost", "rentCents", "daysUntilRent", "rentWeekday", "saved" }`. The two lines are [lines](#lines). `plantLine` is null on a day the plant is fine, and `moneyLine` is null when the plant line has already said it all. |
+| `summary` | Filled in the `summary` phase: `{ "day", "weekday", "passedOut", "moneyLine", "plantLine", "moneyInCents", "moneyOutCents", "cashCents", "bagsSold", "gramsSold", "bagsOnTable", "gramsOnTrays", "ordersTexted", "customersLost", "rentCents", "daysUntilRent", "rentWeekday", "saved", "harvests" }`. `harvests` has a list of lines for each harvest that sold out that day. The two lines are [lines](#lines). `plantLine` is null on a day the plant is fine, and `moneyLine` is null when the plant line has already said it all. |
 | `ending` | Filled in the `evicted` phase: `{ "line", "day" }`. |
 | `saves` | Counts the save actions written so far. When it changes, there is a newer `save`. |
 | `book` | The sticker book: `counts` (false in a Sandbox run), `earned` and `new` (job rows; `new` are the stickers of the day that just ended), `have` (progress of the jobs whose `of` isn't 0, by row) and `names` (`{ "name", "grams" }`, the heaviest harvest of each product, 0 where none was recorded). |
@@ -179,6 +180,7 @@ A cue is an object: its type under `cue`, and what it carries beside it, such as
 | `Knock` | `knock`, `again` | Somebody knocks on the shut door. `knock` is a `DT_SoundCaptions` row, such as `Knock_Lenny`. |
 | `Say` | `line`, `where` | Somebody says a line now. `where` is `door`, or `thought` for the player's own. |
 | `Chain` | | The door opened to the chain. |
+| `Priced` | `customer`, `result`, `askCents`, `paidCents`, `story` | How a sale of bud with [a story](#a-buds-story) ended, once: `Sold`, right after `Cash`, or `WalkedAway`, before `CallerLeft`, with `paidCents` 0. |
 | `CallerLeft` | `customer`, `how` | The person at the door went: `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. |
 | `Cash` | `cents` | Cash came through the gap into the jar. |
 | `JarCount` | `cents` | The jar was counted. |
@@ -197,13 +199,39 @@ Sounds for the player's own actions (the soil pouring, the snip) need no cue: th
 
 `NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NothingPlanted`, `NothingToCut`, `NotTrimming`, `TooFast`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `NotHaggling`, and for a save that can't be read `BadSave` or `NewerSave`.
 
+## A bud's story
+
+What a harvest is like, why, and how that became its price. It's null by rules where every bag of a grade costs the same (`VersionOne`).
+
+```
+{
+  "stash": false, "grade": "Mids", "flawless": false,
+  "harvestGrams": 14.5, "bestGrams": 23.4,
+  "look": { "trim": 0.3, "health": 0.72, "ripeness": "ready", "trouble": "burn" },
+  "lines": [ { ... }, { ... } ],
+  "price": { "package": "Eighth", "bestCents": 3800, "usualCents": 3500, "worthCents": 3000, "perGramCents": 850,
+             "steps": [ { "cause": "Grow", "kind": "Burnt", "cents": -500 },
+                        { "cause": "Cut",  "kind": "Fine",  "cents": 0 },
+                        { "cause": "Trim", "kind": "Rough", "cents": -300 } ] }
+}
+```
+
+- **Held against the best.** `bestCents` is what this strain could have fetched under this lamp, grown and cut with the most careful hands, and `bestGrams` what that would have weighed. The lamp itself is never blamed. `usualCents` is the street price of the bag, for ordinary bud.
+- **It adds up.** `bestCents` and every step together are exactly `worthCents`, in whole dollars. The steps come in the order they happened. The model is `Day/BudStory.h` in the simulation, and Unreal's screens can use the same one.
+- **`kind`** is `Fine`, or what went wrong. Grow: `Dry`, `Soaked`, `Burnt` (the lamp too close), `Dim` (too far) or `Uneven` (nothing in particular, a little too often). Cut: `Early` or `Late`. Trim: `Rough`. A mistake is named from `BudRemarkPoints` in `tuning.csv` on; a smaller one is `Fine` and may still have a dollar in `cents`. `flawless` is true only when no step cost anything, so the page never says so beside money lost. Nobody can feed the plant in the browser yet, so a pot that ran out of food was washed out by the can and is told as `Soaked`.
+- **`look`** goes straight into the drawing (`web/closeups/bud.js`), and never shows a fault that the words leave out.
+- **`lines`** are [lines](#lines) of the player's own, one for each thing wrong or one good one. Only a tray's story has them.
+- **The stash jar** came from somebody else: `stash` is true, there are no steps, and `bestCents` is `worthCents`.
+
+What customers say about a bud comes as an ordinary `Say` at the door (what can be seen: leaf, loose, burnt, or nothing wrong) and as a text later (what they found out: weak, sleepy, or great). Each of them says each thing once a harvest. Nobody praises a bag they found light. The night a harvest sells out, `summary.harvests` has its last lines: what it weighed and made, and the two remarks heard most. Sold out means that the buds left don't fill the smallest bag anybody orders, and no bag of it is left that somebody would take. A page closed on that card gets the lines again the next night.
+
 ## Rules
 
 `rules` answers with what a page needs once, at the start:
 
 ```
 {
-  "build": "prototype", "gameRules": "VersionOne",
+  "build": "prototype", "gameRules": "GrowersCut",
   "msPerGameMinute": 625, "wakeUpHour": 7, "nightStartHour": 22, "visitFirstHour": 18, "startWeekday": 0,
   "tuning": { "PourSliceMaxMs": 250, "LampMinCm": 25, "LampMaxCm": 140, ... },
   "lamp": { "bestGapCm": 40, "burnGapCm": 25 },

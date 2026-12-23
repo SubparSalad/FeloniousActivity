@@ -1,5 +1,7 @@
 # The first ten minutes
 
+> **Strain names changed on 23 December 2026.** This page uses the old ones. Short Notice is now Northern Lights Auto, Quiet Neighbor is Master Kush and Rent Party is Maui Wowie ([why](research/cannabis-books.md#strains-and-breeding)).
+
 How version one of the one-room demo teaches itself: what the player sees when the game starts, how each control and system gets introduced, what happens to a player who ignores everything, and how a second player is brought in. The room does the teaching. The only on-screen help is the look-at prompt, which shows which key does what, and one line on the end-of-day summary.
 
 Nothing here is a feature of its own. Each piece goes in with the build-order feature it belongs to ([what this adds to the build order](#what-this-adds-to-the-build-order)). Version one has no tutorial texts: Plumber's lessons by text (#217) and the short goal list (#220) arrive in version 3 and sit on top of this design, which stays the fallback underneath them.
@@ -98,7 +100,7 @@ Version one has a stash jar of 8 g of product in the closet, from the `FrontedPr
 | S7 | at the door | Price, and one haggle | Your price, holding or meeting in the middle | The phone's price starts at `StartingPricePerGramUSD` ($10 a gram). That's above Lenny's usual $9, so Lenny's first visit teaches the haggle, with two buttons: hold your price, or meet in the middle. Kai and Nadia pay $10 without a fuss | Choice buttons | `Sale.Completed` |
 | S8 | straight after | The jar fills | Money lives in the jar | Cash comes through the gap, and the jar beside the door gets visibly fuller, with the counting sound. There's nothing to carry: the sale and the money are one step, so a crash can't lose either | none | |
 
-**Naming waits for the player's own harvest.** The naming prompt ("Name your product...") is one of the best moments in the loop. Because the jar comes already named Plumber's Choice, the first product the player names is the one they grew.
+**Naming waits for the player's own cross.** *Changed on 23 December 2026, [the developer's idea](to-review/open-choices.md#naming-your-product).* The jar comes named Plumber's Choice, and a harvest from a bought seed carries its strain's real name. The naming prompt ("Name your product...") comes when the player bags the first strain they bred themselves, after week two, so it isn't part of the first ten minutes any more. The browser game still asks at the first harvest until that is built.
 
 **Without the jar**, the regulars still text from their `FirstDay`, before there's anything to sell (the week playthrough counted 9 texts turned down before the first harvest). Holding those texts back until there's product would cost money, the pacing work found, because a regular's wish to buy builds from their first day. So the phone teaches it instead: while there's nothing to sell, **Accept** is greyed with the reason "Not enough to sell yet", and only Decline works. The regular answers with their `Declined` line ("That's all right. I'll survive. Probably. LOL - Lenny") and texts again tomorrow. The player learns the phone and the regulars before the harvest, and S4 to S8 happen once the first bag is sealed.
 
@@ -117,7 +119,7 @@ Version one has a stash jar of 8 g of product in the closet, from the `FrontedPr
 | Phone (E on the table) | 0:00, face up | 0:20 to look; the first text to use | Its rattle and lit screen | Opens to the newest unread text | Ignoring it: it buzzes again, up to three times, then the order expires. Not enough to sell yet: Accept is greyed and says so |
 | Harvest and trim (LMB) | 0:00, tray and scissors on the table | day 4 or 5 | The ripe look, and the night's plant line: "The plant looks finished. Tomorrow it's inventory." | The snip sound; the buds land in the tray | Cutting early: allowed, with less weight. The prompt says "Harvest (early)" while it's still flowering |
 | Scale and bags (LMB, RMB, 1 to 3, hold F) | 0:00, on the table, greyed | the first bag | The panel beside it, which shows the target once you pick a bag size | Taps, a beep when the number settles, the seal sound | A light bag: the regular grumbles at the door, Nadia by text |
-| Naming | | the first sealed bag of your own harvest | The naming prompt (`Narrator_NamePrompt_01`) | The name is on the bag's label | A real brand: "That name belongs to somebody else." |
+| Naming | | the first sealed bag of a strain you bred, after week two | The naming prompt (`Narrator_NamePrompt_01`) | The name is on the bag's label | A real brand: "That name belongs to somebody else." |
 | Door and chain (E) | 0:00, one turn away | the first knock | Each regular's own knock, and the door rattling | The chain stops the door with a clank | Not answering: they knock again every 15 to 30 game minutes for 75 real seconds, then text to say they came ([new lines](#lines-this-page-added)) |
 | Price and haggle | the phone's price page | the first visit | The regular's counter-offer and two buttons | They pay, or they leave | A silly price: they leave, and the summary says no sales |
 | Cash jar (hold E to count) | 0:00, $60 inside | the first sale | The jar next to the door fills by itself when they pay | The jar fills in steps, with the counting sound | none possible: a sale's cash goes straight in |
@@ -235,7 +237,7 @@ Small additions to features that are already in [the build order](one-room-demo.
 | 7. The lamp | Starts on at 80 cm above the soil, on a chain that travels 25 to 140 cm; the light pool sized from `BestDistanceCm` and `BurnDistanceCm` | The pool covers the plant at the best distance and turns harsh below the burn distance |
 | 8. Harvest and trim | "Harvest (early)" while flowering; the "ready" plant line | |
 | 9. The scale and the bags | The target for the picked bag size shown beside the reading; the beep when the reading has settled | Player 2 can read the weight off the scale model (already in the screens spec) |
-| 10. Name your product | The prompt on the first sealed bag of the player's own harvest only | |
+| 10. Name your product | Moved: the prompt comes on the first sealed bag of a strain the player bred, after week two | |
 | 11. The phone | Rattle and lit screen; a buzz again each game hour, up to three times; Accept greyed with "Not enough to sell yet" while there isn't enough for an order | An unread text buzzes again, and stops after three. With nothing to sell, Accept says why it's greyed |
 | 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 15 to 30 game minutes (`KnockAgainMinutes` in `DT_HallPeople`), the chain's clank; the `NoAnswer` text when they give up on a door nobody opened. `DoorWaitMinutes` in the `VersionOne` rules was raised from 60 to 120 game minutes for this (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text. A customer you opened the door to leaves without one |
 | 13. Your price | The price starts at `StartingPricePerGramUSD` | |
@@ -366,7 +368,7 @@ For each slice: where the tool is first met, the mistake a first-timer is most l
 | 4. The loupe | Their own first plant | Cutting when the hairs turn, because the plant looks ready | A third of the weight, and strength | The scale. Text: weak, and thin to look at | The hairs turn first. The resin is the sign |
 | 5. Feeding | Their second plant | A capful in every can after the first one worked | Brown tips a day later, and weight. Never the plant | The summary's plant line that night. Text: it crackles and tastes of chemicals | The leaves ask. More isn't safer |
 | 6. Two packets and the timer | The first empty pot | Planting the slow one and leaving the dial alone. Or never raising the lamp | Days: a big green plant with no flowers. Or more than half the harvest, burnt | The summary's line from the second such night. Regulars asking when. A harsh white pool of light on the leaves, then the scale | The dial is the lever. What the packet says is true |
-| 7. Broken nights | The slow plant's nights | Opening the closet with the room light on, to water or to use the loupe | Before the flowers: a day. The first night in flower: a warning and nothing else. The second: weight | The summary's line, when broken nights' own rule judges the night. Then little balls among the buds. Then "it's full of seeds" | The dark is part of the plant's day |
+| 7. Broken nights | The slow plant's nights | Opening the closet with the room light on, to water or to use the loupe | Before the flowers: a day. The first night in flower: a warning and nothing else. The second: weight | The summary's line, when broken nights' own rule judges the night. Then little balls among the buds. Then "there's seeds in it" | The dark is part of the plant's day |
 | 8. The run | Day 14 | A careless first run | Nothing: it is the comparison | The result card: each harvest's grams, dollars a gram and its two most-heard remarks | Care pays, and why |
 
 **Three things on the pot change with these slices,** because each would read the plant for the player:
@@ -421,33 +423,34 @@ Write on the sheet whether the goal strip was on. The same run with the strip of
 
 ### Lines this part needs
 
-What the strip says is written, in [the browser game's plan](mobile-game.md#the-strip-in-the-growers-cut). The grow cycle's other lines are written too, [by Situation](../Data/Story/README.md#the-grow-cycles-lines), and this design uses them as they are. Below: when two groups of them play, and the short list that doesn't exist yet. Every new line passes the [book check](research/cannabis-books.md) and the [content rules](content-rules.md).
+What the strip says is written, in [the browser game's plan](mobile-game.md#the-strip-in-the-growers-cut). The grow cycle's other lines are written too, [by Situation](../Data/Story/README.md#the-grow-cycles-lines). Below: when two groups of them play, and what each of the lines written for this design has to get across. Every new line passes the [book check](research/cannabis-books.md) and the [content rules](content-rules.md).
 
 **Plumber says the first round too.** His five texts about the branch are the same lessons in his voice, so each is sent at the moment its strip line would show: `BranchLeft` with the branch at 6 p.m., `BranchHang` when the branch comes off the handle, `BranchStem` when it is clipped, `BranchJar` at the first snap and `BranchLid` when the jarred buds first go soft. The phone comes before a bud lesson on the strip, so the text is read first and the strip then lights the thing. With the strip off, his texts are the whole lesson.
 
 **What a close look says is the word at the thing, in full.** `StemBends` and `StemSnaps`, `JarSoft` and `JarCrisp`, the four `Loupe` lines, `HairsTurned`, `NightBroken` and `MaleSeen`. The one-word forms (Bends, Snaps, Soft, Crisp, Crumbles, Touching) are new and belong to the screen.
 
-**Still to write.** Who says each and in how many ways is the words job's call, and so is every word in the last column: those are what a line has to get across, not the line.
+**Written for this design.** The last column is what a line has to get across, not the line. The words are in `DT_Barks`, under the Situation in the first column. What was picked while writing them, and the other options, is in [the list to review](to-review/teaching-lines.md).
 
 | Line | Who, and where | Has to get across |
 | --- | --- | --- |
-| The plain first remark, one for each cause | The three regulars, for `BudWeak`, `BudSleepy`, `BudHarsh`, `BudNoSmell`, `BudUncured`, `BudSmooth`, `BudSeeded`, `BudRefused` and the two new causes below | The same remark, ending in a buyer's guess at the step: pulled early, left too long on the plant, dried by a lamp or in a hurry, hung too long, never in a jar, the wait in the jar, light in its night, packed together wet. Said the first time a run meets that cause |
-| The usual | A regular, by text | Same as always. The baseline, heard about the stash jar |
-| Priced too low | A regular, at the door | Pleased, and says they'd have paid more |
-| Jarred damp | A regular, at the door | The smell is off, and it isn't mold yet. The notes' word is ammonia. Without this a first night on a damp jar can't be traced. Its guess: shut away wet. A later version's `JarDamp` lines may serve |
-| Overfed | A regular, by text | It crackles and tastes of chemicals, which is the notes' own sign. `BudBurnt` shows the tips at the door, and lamp burn looks the same, so only this line guesses at the bottle |
-| The slow packet | Plumber, by text, noon on day 3 | A slower seed is on the handle, for when the pot is free. Read the packet |
-| Past its best | The summary's plant line | A plant a full day past its best. It takes the place of `Summary_PlantReady` on the cut |
-| Waiting for long nights | The summary's plant line | Big, green, no flowers: it is waiting for longer nights. From the second such night |
-| A night broken | The summary's plant line | Light reached the plant in its night. Once is forgiven |
-| A jar standing open | The mattress's second line, beside `JarNotAired` | A jar is standing open |
-| The card on coming back | The card | "The clock stopped when you left." A place, what it holds and since when on the game's clock. An object's name and where it stands |
-| Printed in the room | Two packet backs, the bottle's label, the loupe's card, the jar labels and the stash jar's label | What each object truly says. The slow packet: no flowers until the timer gives it long nights, how long a night it needs, and that it grows tall. The card: clear, cloudy, amber, "usually", and that this is how to choose when to cut. The bottle: fresh soil feeds a young plant by itself. A label: what was done and what was seen, never how it turned out |
-| Reasons on a greyed prompt | The look-at prompt | "The pot's taken." "Nothing to hang yet." "Too damp to bag. The stems still bend.", beside the thought `BagDamp` |
+| The plain first remark, one for each cause: `_First` on the cause's Situation | The three regulars, for `BudWeak`, `BudSleepy`, `BudHarsh`, `BudNoSmell`, `BudUncured`, `BudSmooth`, `BudSeeded`, `BudRefused` and the three new causes below | The same remark, ending in a buyer's guess at the step: pulled early, left too long on the plant, dried by a lamp or in a hurry, hung too long, never in a jar, the wait in the jar, light in its night, packed together wet. Said the first time a run meets that cause |
+| The usual: `BudUsual` | A regular, by text | Same as always. The baseline, heard about the stash jar |
+| Priced too low: `BudUnderpriced` | A regular, at the door | Pleased, and says they'd have paid more |
+| Airy bud: `BudAiry` | A regular, at the door | Mostly air, with leaves growing up through it: its nights were broken twice. Its guess: light in its night. A bag with seeds in it says seeds first |
+| Jarred damp: `BudJarDamp` | A regular, at the door | The smell is off, and it isn't mold yet. The notes' word is ammonia. Without this a first night on a damp jar can't be traced. Its guess: shut away wet |
+| Overfed: `BudOverfed` | A regular, by text | It crackles and tastes of chemicals, which is the notes' own sign. `BudBurnt` shows the tips at the door, and lamp burn looks the same, so only this line guesses at the bottle |
+| The slow packet: `PacketSlow` | Plumber, by text, noon on day 3 | A slower seed is on the handle, for when the pot is free. Read the packet |
+| Past its best: `Summary_PlantPastBest` | The summary's plant line | A plant a full day past its best. It takes the place of `Summary_PlantReady` on the cut |
+| Waiting for long nights: `Summary_WaitingForNight` | The summary's plant line | Big, green, no flowers: it is waiting for longer nights. From the second such night |
+| A night broken: `Summary_NightBroken`, then `Summary_NightBrokenAgain` | The summary's plant line | Light reached the plant in its night. Once is forgiven. The second time it costs weight |
+| A jar standing open: `JarLeftOpen` | The mattress's second line, beside `JarNotAired` | A jar is standing open |
+| The card on coming back: `Back_...` | The card | "The clock stopped when you left." A place, what it holds and since when on the game's clock. An object's name and where it stands |
+| Printed in the room: `Packet_...`, `Label_...`, `Card_Loupe_60x` | Two packet backs, the bottle's label, the loupe's card, the jar labels and the stash jar's label | What each object truly says. The slow packet: no flowers until the timer gives it long nights, how long a night it needs, and that it grows tall. The card: clear, cloudy, amber, "usually", and that this is how to choose when to cut. The bottle: fresh soil feeds a young plant by itself. A label: what was done and what was seen, never how it turned out |
+| Reasons on a greyed prompt: `Reason_...` in `DT_ScreenText` | The look-at prompt | "The pot's taken." "Nothing to hang yet." "Too damp to bag. The stems still bend.", beside the thought `BagDamp` |
 
-**To bring onto the cut from later versions:** `Summary_Trouble_Hungry` and `Summary_Trouble_FeedBurn`, for the summary's plant line. Brown tips can be the bottle or the lamp, so that line can't say which. And the `JarDamp` lines, for a jar that went in wet. The sign there is buds still soft after an airing: the summary's line speaks of fog.
+**Brought onto the cut from later versions,** with their words changed to fit: `Summary_Trouble_Hungry` and `Summary_Trouble_FeedBurn`, for the summary's plant line. Brown tips can be the bottle or the lamp, so that line doesn't say which. And the `JarDamp` lines, for a jar that went in wet. The sign there is buds still soft after an airing.
 
-**For the fact pass:** the check against the book notes found no creak between bend and snap (`StemCreaks`) and no fog on the glass (`JarFog`, and the jar's row in the proposal).
+**Settled against the book notes.** A stem bends or it snaps: the notes have nothing in between, so the creak is gone from the words and from [the proposal](proposals/perfect-weed-simulator.md). They don't mention fog on a jar's glass either. What they do give for a jar filled too damp is buds that feel moist again, and a smell of ammonia. So the glass says nothing, the squeeze and the nose do, and `JarSharpSmell` is what the player's own nose finds.
 
 ### For the day's length
 
@@ -482,7 +485,7 @@ Each goes in with the slice named, in the browser game.
 Helpers worked on three drafts, each from a different side.
 
 - **Read as a first-timer, three times,** and once as a player who comes back. Some forty places to get lost. The worst: after one bend the strip went quiet and nothing brought the player back to the branch, a curious tap could use up a lesson before it was offered, "clear" under the loupe read as "all clear", and the card on coming back only opened in the morning.
-- **Checked against the book notes.** Thirty statements about the plant. Two were wrong (male flowers are little balls, not pods; lamp burn looks like feed burn) and four weren't in the notes (a creak between bend and snap, fog on the glass, a shut-in smell, loose buds from overfeeding). All six are changed on these two pages. The creak and the fog are still in the proposal and in two written lines, and are flagged above for the fact pass.
+- **Checked against the book notes.** Thirty statements about the plant. Two were wrong (male flowers are little balls, not pods; lamp burn looks like feed burn) and four weren't in the notes (a creak between bend and snap, fog on the glass, a shut-in smell, loose buds from overfeeding). All six are changed on these two pages. The creak and the fog are gone from the proposal and the written lines too.
 - **Checked against the game's code and the other pages.** The strip kept nothing, so "once a run" couldn't hold without a saved mark. Only one thing can light. Nothing in the plant's picture shows turning hairs.
 - **Played by random two-week players, twice,** in a model of the strip's table: 20,400 on the first draft and 20,520 on this one. Nine holes the first time, each closed by a second way for a line to go. A second set this time, closed in the strip's rules. Those last fixes have not been replayed.
 - **Timed and paid on the real rules.** Six runs of the plant and selling rules gave the hours in the tables, the cap on what sells in two weeks, the unsold third harvest, today's Rent Party outgrowing the lamp, the branch that was a fiftieth of a gram too light to sell, and the missing soil rule. The last run played the slow seed as the seed choice job changed it: 100 two-week runs each for a careful, a casual and a careless player, cutting at night or in the morning, with the branch and without.

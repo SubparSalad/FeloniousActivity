@@ -169,7 +169,8 @@ await check('the whole first day stays the same in every window, and a late frie
   let turn = 0;
   for (let round = 0; round < 6; round += 1) {
     for (const line of lines) {
-      play(players[turn % players.length], line);
+      // The night waits for both of them to lie down.
+      for (const player of line === 'sleep' ? players : [players[turn % players.length]]) play(player, line);
       turn += 1;
       for (let i = 0; i < 7; i += 1) tick(900);
     }
@@ -198,6 +199,63 @@ await check('a friend\'s pause screen has its words, and quitting to the title s
   two.page.view = { phase: 'title' };
   for (let i = 0; i < 20; i += 1) tick(100);
   assert.equal(two.page.view.phase, 'title');
+});
+
+await check('the host pressing Continue takes nothing out of a friend\'s hands', async () => {
+  const { hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  play(two, 'closet');
+  play(two, 'soil');
+  play(two, 'seed');
+  play(two, 'pour 250');
+  play(hostPlayer, 'sleep');
+  play(hostPlayer, 'closet'); // up again
+  play(hostPlayer, 'count');
+  assert.equal(hostPlayer.core.view().room.can, 2, 'before Continue');
+  hostPlayer.page.take(hostPlayer.core.resume());
+  assert.equal(hostPlayer.core.view().room.can, 2);
+});
+
+await check('a friend who sends pours in a flood waters no faster than the can does', async () => {
+  const { hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  play(two, 'closet');
+  play(two, 'soil');
+  play(two, 'seed');
+  const before = hostPlayer.core.view().pot.soilWater;
+  for (let i = 0; i < 40; i += 1) play(two, 'pour 250');
+  const flooded = hostPlayer.core.view().pot.soilWater - before;
+  play(two, 'pour end');
+  assert.ok(flooded > 0, 'nothing was poured at all');
+  const { PourMsPerSecondMax, PourPotSharePerSecond } = hostPlayer.core.rules.tuning;
+  assert.ok(flooded <= (2 * PourMsPerSecondMax * PourPotSharePerSecond) / 1000 + 0.02, `40 pours at once added ${flooded}`);
+});
+
+await check('stepping away from the scale or the door is said for you', async () => {
+  const { walkedOff } = await web('friends/seen.js');
+  const view = { phase: 'awake', room: { scale: 2, door: 2 }, door: { caller: null } };
+  assert.deepEqual(walkedOff(view, 2, '', 'closet'), ['letgo scale', 'letgo door']);
+  assert.deepEqual(walkedOff(view, 2, 'station', 'door'), []);
+  assert.deepEqual(walkedOff(view, 1, '', 'closet'), []);
+  assert.deepEqual(walkedOff({ ...view, door: { caller: { status: 'Haggling' } } }, 2, 'naming', 'table'), []);
+});
+
+await check('anybody can pause the room for everyone, and anybody can carry on', async () => {
+  const { hostPlayer, guest, play, tick } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  play(two, 'pause');
+  assert.equal(two.side.paused(), 2);
+  const minute = hostPlayer.core.view().clock.minute;
+  tick(5000);
+  assert.equal(hostPlayer.core.view().clock.minute, minute, 'the clock ran while paused');
+  assert.equal((await guest('late')).side.paused(), 2, 'a late friend did not hear of the pause');
+  play(hostPlayer, 'unpause');
+  assert.equal(two.side.paused(), 0);
+  tick(5000);
+  assert.ok(hostPlayer.core.view().clock.minute > minute);
 });
 
 await check('a host that reloads or forgets a friend gets them back', async () => {

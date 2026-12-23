@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "Room/SeatModel.h"
 #include "SaveCoverage.h"
 
 #include "Case/CaseModel.h"
@@ -29,6 +30,7 @@
 #include "Custody/CaughtKeeps.h"
 #include "Custody/CustodyModel.h"
 #include "Custody/CustodyPast.h"
+#include "Day/BudStory.h"
 #include "Day/DayModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
@@ -101,7 +103,7 @@ SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles
 	LampHeightAboveSoilCm, bLampOn)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
-	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress)
+	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress, RipenShift)
 SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Evenness, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
 	PollinatedAtProgress, Father, bFatherSexReversed)
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
@@ -109,7 +111,7 @@ SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, Fou
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
 SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
-	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress)
+	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light, AmberLoss, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
 SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
 	CutRipeness, WorstTrouble, WorstTroubleStress)
 SAVE_FIELDS(SaveSim::FGrowRoomSave, RulesRow, Room)
@@ -259,6 +261,8 @@ inline constexpr char SaveParts[] = "it is a part of the save code itself";
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
+NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
+NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
 NOT_SAVED(PlantSim::FLamp, FromTables) // the last one a pot heard about is in FPlantSave, with its height
@@ -268,7 +272,7 @@ NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
 NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, WaterLevel, ClearShare, CloudyShare,
-	AmberShare)
+	AmberShare, BrownHairShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
 NOT_SAVED(PlantSim::FProblemRule, FromTables)
 NOT_SAVED(PlantSim::FProblemRules, FromTables)
@@ -531,6 +535,10 @@ NOT_SAVED(SaveSim::FLoadReport, SaveParts)
 // ---------------------------------------------------------------------------
 // Things that aren't a struct
 // ---------------------------------------------------------------------------
+
+// Who is in the room and who holds what (Room/SeatModel.h): only for as long as people are playing.
+NOT_SAVED(SeatSim::FRoster, "who is in the room is whoever is there now; a run opens with everybody up", bIn, bLyingDown, IdleMs, LeftMs)
+NOT_SAVED(SeatSim::FHolds, "nobody is holding anything when a game is opened again", By)
 
 NOT_SAVED_OTHER(PlantSim::TNumberColumn, "it says which column of a table goes into which number")
 NOT_SAVED_OTHER(FBytes, "it is the bytes of the save themselves")

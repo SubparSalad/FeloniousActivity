@@ -26,6 +26,8 @@ FineAmount,The whole fine.,FineUSD in DT_SentenceLadder (stage 2)
 GraceDay,The last day late rent is accepted.,DT_Bills
 GuiltyPercent,"The chance of a guilty verdict, as a percent.",the odds the screen shows before the choice (stage 2)
 HarvestGrams,"What the finished harvest weighed, in grams.",the harvest
+HungFor,"How long it hung, with its unit, such as 13 hours.",the harvest
+InGlass,"How long it has been in a jar, with its unit, such as 9 hours or 2 days.",the harvest
 InspectionDay,The day of the building inspection.,the event that announces it
 JarAtEnd,"What was left in the jar when the last day ended, after any rent.",CashAtEnd in the economy's day ledger
 LastDay,The last day of the demo. Its ending comes the next morning.,DemoLengthDays in DT_GameRules
@@ -38,6 +40,7 @@ MiddlePrice,Halfway between the player's price and the customer's offer.,the hag
 MovingUpSavings,What has to be left in the jar after the last day for the moving-up ending.,MovingUpSavingsUSD in DT_GameRules
 OfferEnds,The last day the midweek offer is good.,ExpiresDay of Midweek in DT_Deals (stage 2)
 OfferPrice,The customer's counter-offer.,the customer's row in DT_Customers
+OnDay,"The day of the run a line is about, as a number: when a plant was sown or cut, a branch hung or a jar filled.","the plant, the drying line or the jar"
 Owed,What a regular owes for bags on the book.,the regulars' credit (version 3)
 PackageFee,What Plumber pays for holding the box.,DT_GameRules
 PerGram,"What that harvest sold for, per gram, as money.",the harvest's tally
@@ -47,7 +50,7 @@ PowerIncrease,"How much the electric bill went up, as a percent.",DT_Bills
 Price,The player's asking price for this order.,the price set on the phone
 PriceHigh,The top of the usual street price for a bag.,DT_Customers
 PriceLow,The bottom of the usual street price for a bag.,DT_Customers
-ProductName,"The name the player gave the product being sold. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4.",the naming box
+ProductName,"The name on the bag: the strain's own, or the one the player gave a cross they bred. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4.","DisplayName in DT_Seeds, or the naming box for a cross"
 Questions,How many questions the lawyer has time for.,QuestionsAtVisit in DT_Lawyers (stage 2)
 Raise,The wage per shift somebody on the crew asks for.,the crew: their wage at today's skill (Update 2)
 Rent,Weekly rent.,Rent in DT_Bills
@@ -57,10 +60,13 @@ RentOwed,"Rent owed at eviction, with fees.",the rent system
 RentWaitDays,How many more days Mr. Pruitt waits for the rent after the call.,EffectAmount of Pruitt in DT_PhoneCalls (stage 2)
 RulingsDay,The day the judge's rulings come.,the bail week's calendar (stage 2)
 SentenceDays,How many days the sentence runs.,DaysOutside in DT_SentenceLadder (stage 2)
+StrainName,The name on a seed packet.,DisplayName in DT_Seeds
 Time,"A time of day, such as 8 p.m.",the order or event
+TimesAired,"How often a jar's lid has been off, such as once or 3 times.",the jar
 UpFront,"A week's wage, which nobody starts without.",the crew: five shifts at the wage they ask (Update 2)
 VisitorsToday,How many people knocked today.,the heat system
 WagesOwed,Everything somebody on the crew is still owed from a payday.,the crew: their overdue wages (Update 2)
 Weight,What the bag actually weighed.,the scale
+WhichBud,"Which bud a place holds, such as Plumber's branch or your first harvest.",the harvest
 WindowEnd,End of the customer's meeting window.,the order (version 3)
 WindowStart,Start of the customer's meeting window.,the order (version 3)

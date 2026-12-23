@@ -9,6 +9,7 @@
 //   Game.cpp      the player's commands, the clock, the phone, the door and the night
 //   GameView.cpp  what the screens are told
 //   GameSave.cpp  saving, loading and the start of a session log
+//   BudTalk.cpp   what a harvest is like, what it's worth, and what customers say about it
 //   Stickers.cpp  the sticker book: the version-one achievements and the product names
 
 #pragma once
@@ -17,12 +18,16 @@
 #include "Stickers.h"
 #include "World.h"
 
+#include "Day/BudStory.h"
 #include "Day/DayModel.h"
 #include "Hallway/HallwayEconomy.h"
 #include "Playtest/SessionLog.h"
+#include "Room/SeatModel.h"
 #include "Saving/SaveSections.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <initializer_list>
 #include <map>
 #include <string>
 #include <utility>
@@ -34,6 +39,7 @@ namespace Proto
 
 	// The save ids of the few things version one has, as the session log and the save name them.
 	inline constexpr const char* PotKey = "Pot1";
+	inline constexpr const char* StashKey = "Tray1"; // the jar's own tray
 	inline constexpr const char* ShelfKey = "Shelf";
 	inline constexpr const char* ScaleKey = "Scale";
 	inline constexpr const char* BaggieRow = "Baggies_100";
@@ -82,6 +88,8 @@ namespace Proto
 		FCents Price = 0;
 		float Grams = 0.f;
 		std::string Product;
+		float HarvestGrams = 0.f;
+		FCents PerGram = 0;
 	};
 
 	// One text on the phone.
@@ -113,6 +121,14 @@ namespace Proto
 		bool bStash = false;   // the jar that was in the closet on day 1
 		bool bOnTable = false; // false: still on the closet shelf
 		PlantSim::FBatch Batch;
+
+		// How selling it went, for the harvest's last line. All of it stays empty for the jar.
+		float HarvestGrams = 0.f; // what came off the plant. 0: not known
+		float SoldGrams = 0.f;
+		FCents Made = 0;
+		std::vector<std::string> Heard; // "Kai BudLeafy": who said what about it. Nobody says the same thing twice
+		bool bToldLast = false;         // its last line has been in a summary, and read
+		bool bTelling = false;          // it has been in one that nobody has read yet: closing the page there doesn't lose it
 	};
 
 	// A sealed bag on the table.
@@ -120,6 +136,7 @@ namespace Proto
 	{
 		int Number = 0;        // as this sitting's session log counts them
 		bool bStash = false;
+		std::string From;      // the key of the tray it was filled from. Empty: from a save that didn't say
 		CraftSim::FBag Bag;
 	};
 
@@ -148,6 +165,7 @@ namespace Proto
 		bool bNoPlant = false; // the plant line is about a dead plant or an empty pot
 		FSpoken Money;
 		FSpoken Plant;
+		std::vector<std::vector<FSpoken>> Harvests; // the last lines of each harvest that sold out today
 	};
 
 	// Everything that belongs to one run and one sitting.
@@ -176,10 +194,10 @@ namespace Proto
 		CraftSim::FPan Pan;
 		CraftSim::FRandom Hands;
 		std::vector<FShelfBag> Bags;
-		std::string ProductName;
+		std::string ProductName; // what the player called their own cross. Empty: bags say the strain's name
+		bool bOwnCross = false;  // the harvest is a cross they bred. Only the command 'cross' sets it, until the game has breeding
 		bool bNaming = false;
 		bool bNameRefused = false;
-		bool bTrimming = false;
 		std::int64_t TrimStartedMs = 0;
 
 		// The phone
@@ -190,6 +208,10 @@ namespace Proto
 		std::string LastContact;
 		CraftSim::FRandom Story;                   // which of a character's lines comes next
 		std::map<std::string, std::string> LastRow; // by speaker and situation, so a line doesn't repeat at once
+
+		// What the regulars have told about themselves (docs/story/characters.md, "How you find things out")
+		std::vector<std::string> Told; // DT_Barks rows, as they were said: none is said twice
+		int ToldDay = 0;               // the game day of the last one: one a day, over everybody
 
 		// The door
 		bool bDoorOpen = false;
@@ -212,10 +234,10 @@ namespace Proto
 		int BagsNumbered = 0;
 
 		// Hands still on something: one watering or one lamp move is logged when they let go.
-		bool bPouring = false;
+		// Who holds what is nobody's to keep in a save: it is this sitting's.
+		SeatSim::FHolds Holds; // the can while it pours, the chain, the trim, the scale, the door
 		float PouredShare = 0.f;
 		std::int64_t SincePourMs = 0;
-		bool bLampHeld = false;
 
 		// The nudges' timers, in real time awake
 		int TeachingStep = -1;
@@ -232,12 +254,36 @@ namespace Proto
 		// One line of text in, one line of JSON out.
 		std::string Call(const std::string& Line);
 
+		// Whether a run is on. A game that was asked to resume a save it can't read has none.
+		bool Playing() const { return R.Phase != EPhase::Title; }
+
+		// Says why another game couldn't open a save, and that nothing changed in this one.
+		std::string StaysOn(const FGame& Tried);
+
+		// The DT_GameRules row the run in this save plays by, or nothing if the save can't be read.
+		static std::string PresetOf(const std::string& SaveText);
+
 	private:
 		const FWorld& W;
 		FRun R;
 
+		// Who is playing. A game alone is seat 1, and none of this changes anything for it.
+		SeatSim::FRoster Roster;
+		bool bShared = false; // somebody has joined, so the view says who is here
+		int Seat = 1;         // whose command is being answered
+		int PriceBy = 0;      // who set the price that stands
+
+		bool Mine(SeatSim::EThing Thing) const { return SeatSim::HasIt(R.Holds, Thing, Seat); }
+		bool Held(SeatSim::EThing Thing) const { return SeatSim::Holder(R.Holds, Thing) != 0; }
+		std::int64_t CountsAsleepMs() const;
+		void Comings(const std::string& Verb, const std::vector<std::string>& Words); // join and leave
+		void LetGoOfSeat(int Who); // everything a seat holds, as if they had let go of it
+		void SleepIfAllAre();
+		std::string RoomJson() const; // who is here, who sleeps and who holds what
+
 		// The answer being put together
 		std::string Why;
+		FCents HaggledFrom = 0; // what you asked in the haggle being answered, or 0
 		std::vector<std::string> Cues;
 		std::map<std::string, std::string> Shown; // each part of the view as the page last got it
 
@@ -299,8 +345,34 @@ namespace Proto
 		FSpoken Fill(const std::string& Row, const std::string& Text, const FMention& Mention) const;
 		// Says a character's next line for a situation, wherever its row says it is said.
 		void Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId = 0);
-		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StashName, bStash); }
-		const std::string& ProductOnSale() const { return DaySim::NameOnSale(R.ProductName, W.StashName); }
+		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StrainDisplayName, W.StashName, bStash); }
+		const std::string& ProductOnSale() const
+		{
+			const bool bHarvested = std::any_of(R.Trays.begin(), R.Trays.end(), [](const FTray& Tray) { return !Tray.bStash; });
+			return DaySim::NameOnSale(R.ProductName, W.StrainDisplayName, W.StashName, bHarvested);
+		}
+
+		// ---- What people tell you
+		// After a sale: perhaps one more line at the door, about the person who bought the bag.
+		bool OpenUp(const std::string& Speaker, const FMention& Mention); // whether anything was said
+		// The line they would say now: a PersonalRare_ whose moment it is and whose steps above are told, or their next step. Null when all is said.
+		const FBarkRow* NextPersonal(const std::string& Speaker);
+		bool IsTheMoment(const std::string& When); // what follows PersonalRare_
+		bool WasTold(const std::string& Row) const { return std::find(R.Told.begin(), R.Told.end(), Row) != R.Told.end(); }
+
+		// ---- BudTalk.cpp
+		bool TellsBuds() const { return Setup().Rules.bPriceFollowsScore; } // in older rules a bud's story moves no price, so none is told
+		const FTray* TrayOf(const FShelfBag& Bag) const;
+		FTray* TrayOf(const FShelfBag& Bag);
+		bool IsNamed(const DaySim::FBudStory& Story, DaySim::EBudCause Cause) const; // it cost enough to be worth a word
+		bool NothingToFault(const DaySim::FBudStory& Story, std::initializer_list<DaySim::EBudCause> Causes) const;
+		std::string BudJson(const FTray& Tray, int Package, bool bLines) const;
+		bool Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
+		bool RemarkAtDoor(const std::string& Speaker, const FMention& Mention); // whether anything was said
+		void RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag);
+		void BudSold(float Grams, FCents Price);
+		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);
+		void WriteHarvestLines(); // at bedtime
 
 		// ---- What is true right now
 		float PlantHeight() const;
@@ -319,6 +391,7 @@ namespace Proto
 		std::string StatusOf(const FOrderCard& Card) const;
 		std::string KnockOf(int OrderId) const; // a DT_SoundCaptions row
 		FCents PriceOf(int Package) const;
+		FCents AskOf(const FOrderCard& Card) const;
 		int Unread() const;
 		bool NothingPending() const;
 		bool HasEnoughForAnOrder() const;
@@ -353,6 +426,7 @@ namespace Proto
 		std::string TruthJson() const;
 		std::string SpokenJson(const FSpoken& Said) const;
 		static const char* StageRow(PlantSim::EStage Stage);
+		static const char* GradeWord(PlantSim::EGrade Grade); // the DT_GradePrices row
 
 		// ---- GameSave.cpp
 		void Saved() { ++R.Saves; }

@@ -14,6 +14,7 @@
 #include "PlantData.h"
 #include "TestFramework.h"
 
+#include "Core/PresetRows.h"
 #include "Day/DayModel.h"
 
 #include <algorithm>
@@ -79,6 +80,25 @@ namespace
 	FMinute At(int Day, int Hour, int Minute = 0)
 	{
 		return EconomySim::StartOfDay(Day) + Hour * MinutesPerHour + Minute;
+	}
+
+	// The grower's cut's plant rules, as DT_GameRules names them, with plants eating.
+	const PlantSim::FRules& GrowersCutRules()
+	{
+		static const PlantSim::FRules Rules = SimTest::WithFeedingAndLoupe(
+			World().Plants.RulesRow(SimTest::FCraftData::Text(World().Crafts.GameRules, "GrowersCut", "PlantRules")));
+		return Rules;
+	}
+
+	// Every field the same, to the last bit.
+	bool SameBatch(const PlantSim::FBatch& A, const PlantSim::FBatch& B)
+	{
+		return A.Stage == B.Stage && A.DryGrams == B.DryGrams && A.Moisture == B.Moisture && A.PotencyPercent == B.PotencyPercent
+			&& A.Care == B.Care && A.AromaPotential == B.AromaPotential && A.Consistency == B.Consistency && A.TrimQuality == B.TrimQuality
+			&& A.DryingHours == B.DryingHours && A.DryProgress == B.DryProgress && A.DaysToDry == B.DaysToDry
+			&& A.DrySmoothnessScore == B.DrySmoothnessScore && A.AromaKeep == B.AromaKeep && A.MoldDays == B.MoldDays
+			&& A.CureHours == B.CureHours && A.Taint == B.Taint && A.CutRipeness == B.CutRipeness
+			&& A.WorstTrouble == B.WorstTrouble && A.WorstTroubleStress == B.WorstTroubleStress;
 	}
 
 	// A healthy plant in the middle of growing, with the lamp where it belongs: the summary has nothing to say about it.
@@ -176,6 +196,8 @@ SIM_TEST("the jar on the first morning weighs what the table says and is the sta
 	PlantSim::FBatch Scaled = Whole;
 	Scaled.DryGrams *= W.JarGrams / PlantSim::WeightGrams(Whole);
 	EXPECT_TRUE(Scaled.DryGrams == Jar.DryGrams, "the jar's dry grams");
+	// Version one's plants don't eat and its buds come off dry, so its jar is this and no more, to the last bit.
+	EXPECT_TRUE(SameBatch(Scaled, Jar), "version one's jar is the watered plant's cut, scaled: no food, no drying");
 	Scaled.DryGrams = Jar.DryGrams = 0.f;
 	const PlantSim::FQuality JarQuality = PlantSim::GradeBatch(Jar, W.Rules);
 	const PlantSim::FQuality WholeQuality = PlantSim::GradeBatch(Scaled, W.Rules);
@@ -211,21 +233,104 @@ SIM_TEST("a jar of any strain weighs what was asked, an empty one is empty, and 
 	EXPECT_NEAR(Untouched.DryGrams, 2.5f, 0.f, "a refused jar changes nothing");
 }
 
+SIM_TEST("under the grower's cut the jar is fed as it grows, so it sells as the usual")
+{
+	const FWorld& W = World();
+	const PlantSim::FRules& Cut = GrowersCutRules();
+	EXPECT_TRUE(Cut.FeedUseMultiplier > 0.f, "the grower's cut's plants eat");
+	EXPECT_TRUE(SimTest::FCraftData::Text(W.Crafts.GameRules, "GrowersCut", "StarterStrain") == SimTest::FCraftData::Text(W.Crafts.GameRules, RulesRow, "StarterStrain"),
+		"the grower's cut starts with version one's strain");
+	PlantSim::FBatch Jar;
+	EXPECT_TRUE(DaySim::StartingJar(W.Strain, Cut, W.Lamp, W.JarGrams, Jar), "the starter strain gives a jar");
+
+	// The same plant, grown here by the words of the rule: a pour before it is thirsty, a capful when the soil runs low.
+	PlantSim::FPlant Plant = PlantSim::NewPlant(Cut);
+	int Capfuls = 0;
+	for (int Hour = 0; Hour < 24 * 60 && Plant.Stage != PlantSim::EStage::Ripe; ++Hour)
+	{
+		if (Plant.Water < Cut.WaterComfortMin + 0.05f)
+		{
+			PlantSim::Water(Plant, Cut, 0.8f);
+		}
+		if (Plant.Feed < Cut.FeedComfortMin)
+		{
+			PlantSim::FeedCapfuls(Plant, Cut, 1.f);
+			++Capfuls;
+		}
+		PlantSim::AdvanceGameHour(Plant, W.Strain, Cut, PlantSim::LightAtCanopy(W.Lamp, true, W.Lamp.BestDistanceCm));
+	}
+	EXPECT_GT(Capfuls, 0, "the soil runs low before the plant is ripe, so it takes a capful");
+	EXPECT_NEAR(Plant.TroubleStress[static_cast<int>(PlantSim::ETrouble::Hungry)], 0.f, 0.f, "never hungry");
+	EXPECT_NEAR(Plant.TipBurn, 0.f, 0.f, "and never burnt");
+	PlantSim::FBatch Whole;
+	EXPECT_TRUE(PlantSim::Harvest(Plant, W.Strain, Cut, Cut.DefaultTrimQuality, Whole), "it can be cut");
+	Whole.DryGrams *= W.JarGrams / PlantSim::WeightGrams(Whole);
+	EXPECT_TRUE(SameBatch(Whole, Jar), "the jar is that harvest, scaled");
+
+	// A regular pays their usual at Good's score (DT_GradePrices), and the jar is what they are used to.
+	const SimTest::FEconomyData Prices = SimTest::LoadEconomyData(RepoRoot() + "/Data", "GrowersCut");
+	const float Usual = Prices.Setup.GradeAtScore[static_cast<int>(PlantSim::EGrade::Good)];
+	EXPECT_GT(Usual, 0.f, "the grower's cut prices by score");
+	EXPECT_NEAR(PlantSim::GradeBatch(Jar, Cut).Overall, Usual, 0.5f, "the jar is the usual");
+}
+
+SIM_TEST("where the buds come off wet, the jar's are hung until dry, no longer, and jarred")
+{
+	const FWorld& W = World();
+	// The full demo's and the full game's rows cut wet today, and the grower's cut will once drying comes in.
+	PlantSim::FRules CutWet = GrowersCutRules();
+	CutWet.WetMoisture = W.Plants.RulesRow("Demo").WetMoisture;
+	const std::vector<std::pair<std::string, PlantSim::FRules>> Rows = {
+		{ "the grower's cut with wet buds", CutWet },
+		{ "Demo", W.Plants.RulesRow("Demo") },
+		{ "Standard", W.Plants.RulesRow("Standard") },
+	};
+	for (const auto& [Name, Rules] : Rows)
+	{
+		EXPECT_GT(Rules.WetMoisture, Rules.SellableMaxMoisture, Name + " cuts buds too wet to sell");
+		PlantSim::FBatch Jar;
+		EXPECT_TRUE(DaySim::StartingJar(W.Strain, Rules, W.Lamp, W.JarGrams, Jar), Name + ": a jar");
+		const PlantSim::FQuality Quality = PlantSim::GradeBatch(Jar, Rules);
+		EXPECT_TRUE(Quality.bReadyToSell, Name + ": the jar's buds are dry enough to sell");
+		EXPECT_NEAR(PlantSim::WeightGrams(Jar), W.JarGrams, 0.001f, Name + ": weighed dry");
+		EXPECT_TRUE(Jar.Stage == PlantSim::EBatchStage::Curing && Jar.DryProgress >= 1.f, Name + ": dried on the line, then jarred");
+		EXPECT_TRUE(Jar.AromaKeep == 1.f && Jar.MoldDays == 0.f, Name + ": taken down once dry, so no smell was lost and nothing molded");
+
+		// The same plant on rules that cut dry gives the same grade: drying like a careful grower costs nothing.
+		PlantSim::FRules CutDry = Rules;
+		CutDry.WetMoisture = CutDry.DryMoisture;
+		PlantSim::FBatch Dry;
+		EXPECT_TRUE(DaySim::StartingJar(W.Strain, CutDry, W.Lamp, W.JarGrams, Dry), Name + ": a jar cut dry");
+		EXPECT_NEAR(Quality.Overall, PlantSim::GradeBatch(Dry, CutDry).Overall, 0.001f, Name + ": the same score as buds cut dry");
+	}
+
+	// Buds that never dry would never sell, so they make no jar, and what was passed in stays as it was.
+	PlantSim::FRules NeverDries = CutWet;
+	NeverDries.IdealDryDays = 0.f;
+	PlantSim::FBatch Untouched;
+	Untouched.DryGrams = 2.5f;
+	EXPECT_TRUE(!DaySim::StartingJar(W.Strain, NeverDries, W.Lamp, W.JarGrams, Untouched), "buds that never dry give no jar");
+	EXPECT_NEAR(Untouched.DryGrams, 2.5f, 0.f, "a refused jar changes nothing");
+}
+
 // ---------------------------------------------------------------------------
 // The name on the label
 
-SIM_TEST("only the first bag of your own harvest waits for a name, and a jar bag keeps the jar's")
+SIM_TEST("a strain sells under its own name, and only a cross you bred waits for one from you")
 {
 	const std::string Jar = "Plumber's Choice";
-	EXPECT_TRUE(DaySim::WaitsForName("", false), "your own first bag waits for a name");
-	EXPECT_TRUE(!DaySim::WaitsForName("", true), "a bag from the jar doesn't: the jar has its name");
-	EXPECT_TRUE(!DaySim::WaitsForName("Closet Gold", false), "the second bag of your own doesn't: it's named");
-	EXPECT_TRUE(!DaySim::WaitsForName("Closet Gold", true), "nor a jar bag after that");
+	const std::string Strain = "Northern Lights Auto";
+	EXPECT_TRUE(!DaySim::WaitsForName("", false), "the first bag of a bought strain, or of the jar, seals at once");
+	EXPECT_TRUE(DaySim::WaitsForName("", true), "the first bag of your own cross waits for a name");
+	EXPECT_TRUE(!DaySim::WaitsForName("Closet Gold", true), "the second bag of it doesn't: it's named");
 
-	EXPECT_TRUE(DaySim::NameOnBag("Closet Gold", Jar, true) == Jar, "a jar bag carries the jar's name");
-	EXPECT_TRUE(DaySim::NameOnBag("Closet Gold", Jar, false) == "Closet Gold", "your own carries yours");
-	EXPECT_TRUE(DaySim::NameOnSale("", Jar) == Jar, "until you have named something, you sell the jar's");
-	EXPECT_TRUE(DaySim::NameOnSale("Closet Gold", Jar) == "Closet Gold", "then your own");
+	EXPECT_TRUE(DaySim::NameOnBag("", Strain, Jar, true) == Jar, "a jar bag carries the jar's name");
+	EXPECT_TRUE(DaySim::NameOnBag("Closet Gold", Strain, Jar, true) == Jar, "also once you have named something");
+	EXPECT_TRUE(DaySim::NameOnBag("", Strain, Jar, false) == Strain, "a harvest carries its strain's");
+	EXPECT_TRUE(DaySim::NameOnBag("Closet Gold", Strain, Jar, false) == "Closet Gold", "or the name you gave it, as in a save from before this rule");
+	EXPECT_TRUE(DaySim::NameOnSale("", Strain, Jar, false) == Jar, "until your first harvest, you sell the jar's");
+	EXPECT_TRUE(DaySim::NameOnSale("", Strain, Jar, true) == Strain, "then the strain you grew");
+	EXPECT_TRUE(DaySim::NameOnSale("Closet Gold", Strain, Jar, true) == "Closet Gold", "or what you called it");
 }
 
 // ---------------------------------------------------------------------------
@@ -438,7 +543,7 @@ SIM_TEST("the summary's plant line says the most urgent thing")
 	Pot.Plant.Stage = PlantSim::EStage::Ripe;
 	EXPECT_LINE(Line(Wet, Pot), EPlantLine::PlantReady, "ripe beats every complaint");
 	Pot.Plant.Stage = PlantSim::EStage::Overripe;
-	EXPECT_LINE(Line(Wet, Pot), EPlantLine::PlantReady, "and so does overripe");
+	EXPECT_LINE(Line(Wet, Pot), EPlantLine::PlantPastBest, "and past its best it says to cut it now");
 
 	DaySim::FDay Died = Wet;
 	Died.bPlantDied = true;
@@ -528,10 +633,92 @@ SIM_TEST("an empty pot asks for a seed while there is one, in day one's words on
 	EXPECT_TRUE(std::string(DaySim::FixedRow(EPlantLine::NothingPlanted, 1)) == "Narrator_Summary_NothingPlanted_01", "day one has its own words for an empty pot");
 	EXPECT_TRUE(std::string(DaySim::FixedRow(EPlantLine::NothingPlanted, 2)) == "Narrator_Summary_NothingPlanted_02", "day two has others");
 	EXPECT_TRUE(std::string(DaySim::FixedRow(EPlantLine::NothingPlanted, 9)) == "Narrator_Summary_NothingPlanted_02", "and so has every day after");
-	for (const EPlantLine Any : { EPlantLine::None, EPlantLine::PlantDied, EPlantLine::PlantReady, EPlantLine::Burned, EPlantLine::Soggy, EPlantLine::Thirsty, EPlantLine::Stretching })
+	for (const EPlantLine Any : { EPlantLine::None, EPlantLine::PlantDied, EPlantLine::PlantReady, EPlantLine::PlantPastBest, EPlantLine::Burned,
+			 EPlantLine::FeedBurned, EPlantLine::Soggy, EPlantLine::Thirsty, EPlantLine::Stretching })
 	{
 		EXPECT_TRUE(DaySim::FixedRow(Any, 1) == nullptr, Name(Any) + " may be any row of its situation");
 	}
+}
+
+SIM_TEST("burnt tips are blamed on the food when the food is what burns them and its line is in play")
+{
+	const FWorld& W = World();
+	const PlantSim::FRules& Rules = GrowersCutRules();
+	const DaySim::FDay Morning;
+	DaySim::FPot Pot = FinePot(W);
+	Pot.Plant.TipBurn = 0.1f;
+	const float Height = PlantSim::HeightCm(Pot.Plant, W.Strain, Rules);
+	const auto Said = [&](bool bFoodLine) { return DaySim::PlantLine(Morning, Pot, W.Strain, Rules, W.Lamp, bFoodLine); };
+
+	Pot.Plant.Feed = Rules.FeedComfortMax + 0.1f;
+	EXPECT_LINE(Said(true), EPlantLine::FeedBurned, "overfed, with the lamp where it belongs");
+	EXPECT_LINE(Said(false), EPlantLine::Burned, "with no food line in play, what it said before");
+	EXPECT_LINE(DaySim::PlantLine(Morning, Pot, W.Strain, Rules, W.Lamp), EPlantLine::Burned, "a caller that says nothing about the line has none");
+
+	// Soil at the top of comfort doesn't burn, so a lamp this close is the cause.
+	Pot.Plant.Feed = Rules.FeedComfortMax;
+	Pot.LampCm = Height + W.Lamp.BurnDistanceCm * 0.5f;
+	EXPECT_LINE(Said(true), EPlantLine::Burned, "a close lamp on a well-fed plant");
+
+	// Both at once: whichever burns harder. A lamp at half its burn distance burns half as hard as it can.
+	Pot.Plant.Feed = Rules.FeedBurnMax;
+	EXPECT_LINE(Said(true), EPlantLine::FeedBurned, "food at its worst beats a lamp half as bad");
+	Pot.Plant.Feed = Rules.FeedComfortMax + 0.1f * (Rules.FeedBurnMax - Rules.FeedComfortMax);
+	EXPECT_LINE(Said(true), EPlantLine::Burned, "a touch too much food loses to a close lamp");
+
+	// Told only when it got worse, and it sits where the burn line sits.
+	Pot = FinePot(W);
+	Pot.Plant.Feed = Rules.FeedBurnMax;
+	EXPECT_LINE(Said(true), EPlantLine::None, "overfed, but the tips no worse than at the last summary");
+	Pot.Plant.TipBurn = 0.1f;
+	Pot.Plant.Water = Rules.WaterComfortMin - 0.01f;
+	EXPECT_LINE(Said(true), EPlantLine::FeedBurned, "burnt beats thirsty");
+	Pot.Plant.Stage = PlantSim::EStage::Ripe;
+	EXPECT_LINE(Said(true), EPlantLine::PlantReady, "ripe beats burnt");
+	Pot.Plant.Stage = PlantSim::EStage::Vegetative;
+
+	// The words are there to be said, by the situation's name.
+	EXPECT_TRUE(std::string(DaySim::Situation(EPlantLine::FeedBurned)) == "Summary_Trouble_FeedBurn", "the food line's situation");
+	const SimTest::FCsvTable Barks = SimTest::ReadCsv(RepoRoot() + "/Data/Story/DT_Barks.csv");
+	const int SpeakerAt = SimTest::ColumnIndex(Barks, "Speaker");
+	const int SituationAt = SimTest::ColumnIndex(Barks, "Situation");
+	EXPECT_TRUE(SpeakerAt >= 0 && SituationAt >= 0, "DT_Barks.csv has Speaker and Situation columns");
+	const auto IsTheFoodLine = [&](const std::vector<std::string>& Row)
+	{
+		return SpeakerAt >= 0 && SituationAt >= 0 && Row.size() > static_cast<std::size_t>(std::max(SpeakerAt, SituationAt))
+			&& Row[static_cast<std::size_t>(SpeakerAt)] == DaySim::SummarySpeaker && Row[static_cast<std::size_t>(SituationAt)] == "Summary_Trouble_FeedBurn";
+	};
+	EXPECT_TRUE(std::any_of(Barks.Rows.begin(), Barks.Rows.end(), IsTheFoodLine), "DT_Barks has the narrator's food line");
+	// Hunger is on for the grower's cut, so the line has to be in play there.
+	const SimTest::FCsvTable Presets = SimTest::ReadCsv(RepoRoot() + "/Data/Core/DT_GameRules.csv");
+	const auto In = [](const SimTest::FCsvTable& Table, const std::vector<std::string>& Row, const char* Column)
+	{
+		const int At = SimTest::ColumnIndex(Table, Column);
+		return At >= 0 && static_cast<std::size_t>(At) < Row.size() ? Row[static_cast<std::size_t>(At)] : std::string();
+	};
+	bool bOnTheCut = false;
+	for (const std::vector<std::string>& Preset : Presets.Rows)
+	{
+		if (In(Presets, Preset, "Name") != "GrowersCut") { continue; }
+		for (const std::vector<std::string>& Row : Barks.Rows)
+		{
+			bOnTheCut |= IsTheFoodLine(Row) && PresetRows::InPlay(std::atoi(In(Barks, Row, "Version").c_str()), In(Barks, Row, "Slice"),
+				std::atoi(In(Presets, Preset, "DemoVersion").c_str()), In(Presets, Preset, "Slices"));
+		}
+	}
+	EXPECT_TRUE(bOnTheCut, "the food line is in play on the GrowersCut preset");
+
+	// The summary and the debug room hear the same answer as the look.
+	const auto Look = [&](bool bFoodLine)
+	{
+		const std::vector<std::string> Lines = DaySim::LookLines(Morning, DaySim::FPhone(), Pot, At(3, 22), W.Hours, W.Strain, Rules, W.Lamp, bFoodLine);
+		return Lines.empty() ? std::string() : Lines.back();
+	};
+	EXPECT_TRUE(Look(true).find("Summary_Trouble_FeedBurn.") != std::string::npos, "the debug room: " + Look(true));
+	EXPECT_TRUE(Look(false).find("Summary_Burned.") != std::string::npos, "the debug room without the line: " + Look(false));
+	DaySim::FDay Today;
+	EXPECT_LINE(DaySim::TakePlantLine(Today, Pot, W.Strain, Rules, W.Lamp, true), EPlantLine::FeedBurned, "the summary's line");
+	EXPECT_NEAR(Today.TipBurnBefore, 0.1f, 0.f, "and the burn is measured from now");
 }
 
 SIM_TEST("taking the plant line starts the next summary: a death is told once")
@@ -568,14 +755,18 @@ namespace
 		bool bDrowns = false;       // tops the pot up every hour awake
 		float LampGapCm = 0.f;      // how far above the plant the lamp is kept; 0 for its best distance
 		int Days = 70;
+		bool bOverfeeds = false;    // a capful every morning, hungry or not
+		const PlantSim::FRules* Rules = nullptr; // another preset's plant rules; nullptr for version one's
+		bool bFoodLine = false;     // the food's burn line is in play
 	};
 
 	std::vector<EPlantLine> NightsOf(const FGrow& Grow, PlantSim::EStage* OutLastStage = nullptr)
 	{
 		const FWorld& W = World();
+		const PlantSim::FRules& Rules = Grow.Rules != nullptr ? *Grow.Rules : W.Rules;
 		DaySim::FPot Pot;
 		Pot.bPlanted = true;
-		Pot.Plant = PlantSim::NewPlant(W.Rules);
+		Pot.Plant = PlantSim::NewPlant(Rules);
 		Pot.SeedsLeft = W.Seeds - 1;
 		DaySim::FDay Today;
 		DaySim::SeedPlanted(Today);
@@ -587,36 +778,40 @@ namespace
 			{
 				if (Grow.bDrowns)
 				{
-					PlantSim::Water(Pot.Plant, W.Rules, 1.f);
+					PlantSim::Water(Pot.Plant, Rules, 1.f);
 					DaySim::Watered(Today);
 				}
-				else if (Grow.bWaters && Pot.Plant.Water < W.Rules.WaterComfortMin + DaySim::JarWaterMargin)
+				else if (Grow.bWaters && Pot.Plant.Water < Rules.WaterComfortMin + DaySim::JarWaterMargin)
 				{
-					PlantSim::Water(Pot.Plant, W.Rules, DaySim::JarPourShare);
+					PlantSim::Water(Pot.Plant, Rules, DaySim::JarPourShare);
 					DaySim::Watered(Today);
 				}
-				Pot.LampCm = PlantSim::HeightCm(Pot.Plant, W.Strain, W.Rules) + Gap;
+				Pot.LampCm = PlantSim::HeightCm(Pot.Plant, W.Strain, Rules) + Gap;
 			}
-			const float Distance = Pot.LampCm - PlantSim::HeightCm(Pot.Plant, W.Strain, W.Rules);
-			DaySim::PlantHourPassed(Today, PlantSim::AdvanceGameHour(Pot.Plant, W.Strain, W.Rules, PlantSim::LightAtCanopy(W.Lamp, true, Distance)));
+			const float Distance = Pot.LampCm - PlantSim::HeightCm(Pot.Plant, W.Strain, Rules);
+			DaySim::PlantHourPassed(Today, PlantSim::AdvanceGameHour(Pot.Plant, W.Strain, Rules, PlantSim::LightAtCanopy(W.Lamp, true, Distance)));
 		};
 		for (int Day = 1; Day <= Grow.Days; ++Day)
 		{
+			if (Grow.bOverfeeds && Pot.Plant.Stage != PlantSim::EStage::Dead)
+			{
+				PlantSim::FeedCapfuls(Pot.Plant, Rules, 1.f);
+			}
 			for (int Awake = W.Hours.WakeUpHour; Awake < 23; ++Awake)
 			{
 				Hour(true);
 			}
-			EPlantLine Line = DaySim::TakePlantLine(Today, Pot, W.Strain, W.Rules, W.Lamp);
+			EPlantLine Line = DaySim::TakePlantLine(Today, Pot, W.Strain, Rules, W.Lamp, Grow.bFoodLine);
 			for (int Asleep = 23; Asleep < 24 + W.Hours.WakeUpHour; ++Asleep)
 			{
 				Hour(false);
 			}
 			if (Today.bPlantDied)
 			{
-				Line = DaySim::TakePlantLine(Today, Pot, W.Strain, W.Rules, W.Lamp);
+				Line = DaySim::TakePlantLine(Today, Pot, W.Strain, Rules, W.Lamp, Grow.bFoodLine);
 			}
 			Lines.push_back(Line);
-			Today = DaySim::NextDay(Today, Day + 1, DaySim::RootsSoaked(Pot, W.Rules));
+			Today = DaySim::NextDay(Today, Day + 1, DaySim::RootsSoaked(Pot, Rules));
 		}
 		if (OutLastStage != nullptr)
 		{
@@ -662,7 +857,7 @@ SIM_TEST("real plant: a careful grow hears nothing until the plant is ready")
 	for (std::size_t Night = static_cast<std::size_t>(Ready); Night <= Lines.size() && Ready > 0; ++Night)
 	{
 		const EPlantLine Line = Lines[Night - 1];
-		EXPECT_TRUE(Line == EPlantLine::PlantReady || Line == EPlantLine::PlantDied || Line == EPlantLine::NothingPlanted,
+		EXPECT_TRUE(Line == EPlantLine::PlantReady || Line == EPlantLine::PlantPastBest || Line == EPlantLine::PlantDied || Line == EPlantLine::NothingPlanted,
 			"a plant left standing says \"ready\" every night until it dies, not " + Name(Line));
 	}
 	std::printf("  careful: ready on night %d\n", Ready);
@@ -703,6 +898,26 @@ SIM_TEST("real plant: a lamp hung too high is called stretching, and too low bur
 	EXPECT_TRUE(Count(Near, EPlantLine::Burned) > 0, "a lamp at half its burn distance:" + Told(Near));
 	EXPECT_TRUE(Count(Near, EPlantLine::Stretching) == 0, "a near lamp never stretches a plant:" + Told(Near));
 	std::printf("  lamp too high: stretching first on night %d; too low: burned first on night %d\n", First(Far, EPlantLine::Stretching), First(Near, EPlantLine::Burned));
+}
+
+SIM_TEST("real plant: an overfed one is told it's the food, where the food's line is in play")
+{
+	FGrow Fed;
+	Fed.Rules = &GrowersCutRules();
+	Fed.bOverfeeds = true;
+	Fed.Days = 20;
+	Fed.bFoodLine = true;
+	const std::vector<EPlantLine> With = NightsOf(Fed);
+	EXPECT_TRUE(Count(With, EPlantLine::FeedBurned) > 0, "a capful every morning:" + Told(With));
+	EXPECT_TRUE(Count(With, EPlantLine::Burned) == 0, "the lamp is well hung, so it is never blamed:" + Told(With));
+
+	// Night for night the same grow, but for which words the burn gets.
+	Fed.bFoodLine = false;
+	const std::vector<EPlantLine> Without = NightsOf(Fed);
+	std::vector<EPlantLine> Renamed = With;
+	std::replace(Renamed.begin(), Renamed.end(), EPlantLine::FeedBurned, EPlantLine::Burned);
+	EXPECT_TRUE(Renamed == Without, "without the line:" + Told(Without));
+	std::printf("  overfed: the food blamed first on night %d\n", First(With, EPlantLine::FeedBurned));
 }
 
 SIM_TEST("real plant: a pot topped up all day is called soggy from the second night")
@@ -751,6 +966,12 @@ SIM_TEST("the summary's money line says the most urgent thing")
 	EXPECT_LINE(Money(Quiet, false, false, EconomyAfter(3, 2, 6000, 7)), EMoneyLine::GoodDay, "a later day with sales");
 	EXPECT_LINE(Money(Quiet, false, false, EconomyAfter(2, 1, 6000, 7)), EMoneyLine::GoodDay, "day two already counts as a later day");
 	EXPECT_LINE(Money(Quiet, false, false, EconomyAfter(2, 0, 6000, 7)), EMoneyLine::NoSales, "and has the later days' words for no sales");
+
+	EconomySim::FEconomy Lost = EconomyAfter(3, 2, 6000, 7);
+	Lost.Yesterday.CustomersLost = 1;
+	EXPECT_LINE(Money(Quiet, false, false, Lost), EMoneyLine::MixedDay, "sales, but somebody left with nothing");
+	Lost.Yesterday.BagsSold = 0;
+	EXPECT_LINE(Money(Quiet, false, false, Lost), EMoneyLine::NoSales, "nothing sold is still nothing sold");
 
 	DaySim::FDay Today;
 	Today.bShorted = true;
@@ -972,17 +1193,17 @@ SIM_TEST("every summary line the code can pick has words in DT_Barks, and every 
 		}
 	}
 	std::set<std::string> Picked;
-	for (const EPlantLine Line : { EPlantLine::PlantDied, EPlantLine::NothingPlanted, EPlantLine::PlantReady, EPlantLine::Burned, EPlantLine::Soggy, EPlantLine::Thirsty, EPlantLine::Stretching })
+	for (const EPlantLine Line : { EPlantLine::PlantDied, EPlantLine::NothingPlanted, EPlantLine::PlantReady, EPlantLine::PlantPastBest, EPlantLine::Burned, EPlantLine::Soggy, EPlantLine::Thirsty, EPlantLine::Stretching })
 	{
 		Picked.insert(DaySim::Situation(Line));
 		EXPECT_TRUE(Situations.count(DaySim::Situation(Line)) == 1, std::string("the narrator has a version one row for ") + DaySim::Situation(Line));
 	}
-	for (const EMoneyLine Line : { EMoneyLine::PassedOut, EMoneyLine::RentTomorrowCovered, EMoneyLine::RentTomorrow, EMoneyLine::RentPaid, EMoneyLine::Shorted, EMoneyLine::GoodDay, EMoneyLine::FirstDay, EMoneyLine::NoSales })
+	for (const EMoneyLine Line : { EMoneyLine::PassedOut, EMoneyLine::RentTomorrowCovered, EMoneyLine::RentTomorrow, EMoneyLine::RentPaid, EMoneyLine::Shorted, EMoneyLine::GoodDay, EMoneyLine::MixedDay, EMoneyLine::FirstDay, EMoneyLine::NoSales })
 	{
 		Picked.insert(DaySim::Situation(Line));
 		EXPECT_TRUE(Situations.count(DaySim::Situation(Line)) == 1, std::string("the narrator has a version one row for ") + DaySim::Situation(Line));
 	}
-	EXPECT_TRUE(Picked.size() == 15, "every line has a situation of its own");
+	EXPECT_TRUE(Picked.size() == 17, "every line has a situation of its own");
 	EXPECT_TRUE(std::string(DaySim::Situation(EPlantLine::None)).empty() && std::string(DaySim::Situation(EMoneyLine::None)).empty(), "no line, no situation");
 	for (const int Day : { 1, 2 })
 	{

@@ -27,6 +27,9 @@ const FLOOR = 484;
 const SHELF_Y = 322;
 const BOX_Y = 446;
 
+// The core calls a pot with any plant in it taken. A dead one isn't growing: it has to come out.
+const takenText = (pot) => reasonText(pot.stage === 'Dead' ? 'DeadPlant' : 'AlreadyPlanted');
+
 // The hands of the rendered wall clock, which has none of its own. Drawn where that clock hangs.
 function clockHands(minute) {
   const m = ((minute % 720) + 720) % 720;
@@ -73,10 +76,10 @@ export function createCloset(game) {
       const top = Math.min(SOIL.y - 8, SOIL.y + topY);
       const base = { id: 'pot', name: pot.planted ? 'Plant' : 'Pot', box: [146, 416, 88, 70], chipAt: [SOIL.x, 512], mode: 'tap' };
       if (page.held === 'soil') return { ...base, verb: 'Fill the pot', reason: reasonText(view.can.soil), hintKey: 'fill', onTap: () => game.fillPot() };
-      if (page.held === 'seeds') return { ...base, verb: 'Plant a seed', reason: reasonText(view.can.seed), hintKey: 'seed', onTap: () => game.plantSeed() };
+      if (page.held === 'seeds') return { ...base, verb: 'Plant a seed', reason: view.can.seed === 'AlreadyPlanted' ? takenText(pot) : reasonText(view.can.seed), hintKey: 'seed', onTap: () => game.plantSeed() };
       if (page.held === 'can') {
         return {
-          ...base, box: [128, 396, 124, 92], mode: 'pour', verb: 'Hold to pour', stopVerb: page.toggles ? 'Press to stop' : 'Pouring', hintKey: 'pour',
+          ...base, box: [128, 396, 124, 92], mode: 'pour', verb: page.toggles ? 'Press to pour' : 'Hold to pour', stopVerb: page.toggles ? 'Press to stop' : 'Pouring', hintKey: 'pour',
           reason: reasonText(view.can.pour), onStart: () => game.pourStart(), onTick: (ms) => game.pour(ms), onEnd: () => game.pourEnd(),
         };
       }
@@ -232,7 +235,7 @@ export function createCloset(game) {
       const list = [things.pot(ui), things.lamp(ui)];
       const free = !page.pouring;
       if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: [250, SHELF_Y - 58, 50, 58], chipAt: [284, SHELF_Y - 62], verb: 'Pick up', reason: view.pot.soil ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
-      if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: [310, SHELF_Y - 36, 32, 40], chipAt: [322, SHELF_Y + 34], dotAt: [326, SHELF_Y - 44], verb: 'Pick up', reason: view.pot.planted ? reasonText('AlreadyPlanted') : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', showReason: !view.pot.planted && view.pot.seeds < 1, mode: 'tap', onTap: () => game.pickUp('seeds') });
+      if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: [310, SHELF_Y - 36, 32, 40], chipAt: [322, SHELF_Y + 34], dotAt: [326, SHELF_Y - 44], verb: 'Pick up', reason: view.pot.planted ? takenText(view.pot) : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', showReason: !view.pot.planted && view.pot.seeds < 1, mode: 'tap', onTap: () => game.pickUp('seeds') });
       if (free && view.trays.some((t) => t.where === 'closet')) list.push({ id: 'stash', name: 'Stash jar', box: [282, BOX_Y - 44, 40, 48], chipAt: [302, BOX_Y - 46], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('stash') });
       if (free && page.canAt === 'closet' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [94, FLOOR - 38, 52, 44], chipAt: [104, FLOOR - 40], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });
       return list;

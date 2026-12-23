@@ -30,7 +30,7 @@ Tut_Sleep_01,Tut_Sleep,Text,Plumber,it grows while you sleep. so sleep,Tut_Sleep
 Tut_Sleep_02,Tut_Sleep,Text,Plumber,that mattress is a time machine. a lumpy one,,,,,,,,,,,,3,
 Tut_Growing_01,Tut_Growing,Text,Plumber,see that? it's alive. don't name it,Tut_Growing_02,,,,,,,,,Grow.Plant.StageChanged,,3,
 Tut_Growing_02,Tut_Growing,Text,Plumber,you're going to name it,,I named it Kevin,Tut_Growing_03,I would never,Tut_Growing_04,,,,,,,3,
-Tut_Growing_03,Tut_Growing,Text,Plumber,"kevin is inventory, student. inventory gets a name when it's in a bag",,,,,,,,,,,,3,
+Tut_Growing_03,Tut_Growing,Text,Plumber,"kevin is inventory, student. and it's already got a name. it's on the packet",,,,,,,,,,,,3,
 Tut_Growing_04,Tut_Growing,Text,Plumber,good. it's inventory,,,,,,,,,,,,3,
 Tut_Thirsty_01,Tut_Thirsty,Text,Plumber,your plant looks like me on a monday. water it,,,,,,,,,,Grow.Plant.Thirsty,,3,
 Tut_Drowning_01,Tut_Drowning,Text,Plumber,"easy. it's a plant, not a fish. let the soil dry out",,,,,,,,,,Grow.Plant.Overwatered,,3,
@@ -51,7 +51,7 @@ Tut_Ready_03,Tut_Ready,Text,Plumber,"scissors are in the drawer too. snip it, do
 Tut_Dry_01,Tut_Dry,Text,Plumber,"hang it upside down, like a bat. it takes as long as it takes",Tut_Dry_02,,,,,,,,,Grow.Plant.Harvested,Feature.Drying,4,"Only if drying ships in the first demo version. If it does, Tut_Bag should start on Product.Dried instead."
 Tut_Dry_02,Tut_Dry,Text,Plumber,rush it and it tastes like a lawn. nobody pays for lawn,,,,,,,,,,,,4,
 Plumber_Jars_01,Plumber_Jars,Text,Plumber,"when the little stems snap, it's dry. now put it in a jar and pretend you forgot about it",Plumber_Jars_02,,,,,,,,,Product.Dried,,4,Curing (idea #17): the wait that turns a fair harvest into a good one.
-Plumber_Jars_02,Plumber_Jars,Text,Plumber,"open the lid once a day. if the glass is foggy, leave it open. foggy is how it starts going bad",,Can't I sell it now?,Plumber_Jars_03,How long?,Plumber_Jars_04,,,,,,,4,
+Plumber_Jars_02,Plumber_Jars,Text,Plumber,"open the lid once a day. if the buds feel damp again, leave it open a while. damp is how it starts going bad",,Can't I sell it now?,Plumber_Jars_03,How long?,Plumber_Jars_04,,,,,,,4,
 Plumber_Jars_03,Plumber_Jars,Text,Plumber,"you can. it's worth less now and more later. that's this whole class, by the way",Plumber_Jars_05,,,,,,,,,,,4,
 Plumber_Jars_04,Plumber_Jars,Text,Plumber,till it smells like something you'd buy. then a little longer,Plumber_Jars_05,,,,,,,,,,,4,
 Plumber_Jars_05,Plumber_Jars,Text,Plumber,rule 12. anybody can grow it. the money's in the waiting,,,,,,,,,,,,4,
@@ -92,11 +92,11 @@ Tut_Bag_01,Tut_Bag,Text,Plumber,before they knock: the scale. a bag is {BagWeigh
 Tut_Bag_02,Tut_Bag,Text,Plumber,rule 3. people weigh what they buy. some of them out loud,Tut_Bag_03,,,,,,,,,,,3,
 Tut_Bag_03,Tut_Bag,Text,Plumber,short somebody and you save a little today and lose a customer forever. your call. it's always your call,,,,,,,,,,,,3,
 Tut_Harvested_01,Tut_Harvested,Text,Plumber,look at you. a farmer,Tut_Harvested_02,,,,,,,,,Grow.Plant.Harvested,,3,
-Tut_Harvested_02,Tut_Harvested,Text,Plumber,"first bag you seal gets a name. nobody texts asking for ""plant number one."" make it a good one",,,,,,,,Story.Tutorial.Harvested,,,,3,The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.
-Plumber_Strains_01,Plumber_Strains,Text,Plumber,"next one's your pick. short notice, same as before. quiet neighbor. rent party",Plumber_Strains_02,,,,,,,,,Time.Morning,Story.Tutorial.Harvested,4,The morning after the first harvest: three starter strains (idea #288).
-Plumber_Strains_02,Plumber_Strains,Text,Plumber,"quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs",,Which one sells best?,Plumber_Strains_03,Which one's safest?,Plumber_Strains_04,,,,,,,4,
+Tut_Harvested_02,Tut_Harvested,Text,Plumber,"weigh it. bag it. the strain's name goes on the label. nobody texts asking for ""plant number one""",,,,,,,,Story.Tutorial.Harvested,,,,3,"A bought strain sells under its own name, which fills {ProductName}. No naming box: that waits for a cross the player bred."
+Plumber_Strains_01,Plumber_Strains,Text,Plumber,"next one's your pick. northern lights, same as before. master kush. maui wowie",Plumber_Strains_02,,,,,,,,,Time.Morning,Story.Tutorial.Harvested,4,The morning after the first harvest: three starter strains (idea #288).
+Plumber_Strains_02,Plumber_Strains,Text,Plumber,"master kush keeps to itself. maui wowie pays better, and they can smell it from the stairs",,Which one sells best?,Plumber_Strains_03,Which one's safest?,Plumber_Strains_04,,,,,,,4,
 Plumber_Strains_03,Plumber_Strains,Text,Plumber,depends who's knocking. some of them like fruit. some of them like a forest. they'll tell you which. you just have to read your texts,Plumber_Strains_05,,,,,,,,,,,4,Kai likes the fruity one and Nadia the piney one (PreferredScent in DT_Customers). Their RightScent lines say so.
-Plumber_Strains_04,Plumber_Strains,Text,Plumber,none of them. quiet's the closest,Plumber_Strains_05,,,,,,,,,,,4,
+Plumber_Strains_04,Plumber_Strains,Text,Plumber,none of them. master kush is the closest,Plumber_Strains_05,,,,,,,,,,,4,
 Plumber_Strains_05,Plumber_Strains,Text,Plumber,"rule 9. grow what the room can hide, not what the jar wants",,,,,,,,,,,,4,
 Plumber_Seeds_01,Plumber_Seeds,Text,Plumber,you planted the ones from the bottom of my jar? those aren't seeds. those are rumors,Plumber_Seeds_02,,,,,,,,,Grow.Planted.Bagseed,,4,The player planted the free seeds found in the ounce.
 Plumber_Seeds_02,Plumber_Seeds,Text,Plumber,half of them come out male. i'll explain when it comes up. it comes up,,,,,,,,,,,,4,
@@ -109,11 +109,12 @@ Plumber_Male_02,Plumber_Male,Text,Plumber,that's a male. he won't make you anyth
 Plumber_Male_03,Plumber_Male,Text,Plumber,rule 11. one of them has to go. you know which one,,He's gone,Plumber_Male_04,I could use free seeds,Plumber_Male_05,,,,,,,4,
 Plumber_Male_04,Plumber_Male,Text,Plumber,good. don't say goodbye. it's a plant,,,,,,,,,,,,4,
 Plumber_Male_05,Plumber_Male,Text,Plumber,sure. trade a harvest for a handful of maybe. some people do. some people also fish,,,,,,,,,,,,4,
-Tut_Named_01,Tut_Named,Text,Plumber,{ProductName}. sure. i've heard worse. i've sold worse,,,,,,,,Story.Tutorial.ReadyToSell,,Product.Named,,3,
+Tut_Bagged_01,Tut_Bagged,Text,Plumber,{ProductName}. good name. not yours. breed your own someday and you get to pick,,,,,,,,Story.Tutorial.ReadyToSell,,Product.Bagged,,3,The first bag sealed from the player's own harvest.
+Tut_Named_01,Tut_Named,Text,Plumber,{ProductName}. sure. i've heard worse. i've sold worse,,,,,,,,,,Product.Named,,4,The player has named a cross they bred themselves.
 Plumber_Buyback_04,Plumber_Buyback,Text,Plumber,or i take the whole harvest off your hands right now for {BuybackPrice}. less money. no knocking,,I'll sell it myself,Plumber_Buyback_03,"Take it, Plumber",Plumber_Buyback_02,,,,,Grow.Plant.Harvested,Story.FirstSale.Done,4,"From the second harvest on, once Ash has sold by hand. Later harvests use Plumber's Buyback line instead."
 Plumber_Buyback_02,Plumber_Buyback,Text,Plumber,"easy money for me, safe money for you. but rent's every week, student. so is this conversation",,,,,,,,Story.Buyback.Taken,,,,4,
 Plumber_Buyback_03,Plumber_Buyback,Text,Plumber,good answer,,,,,,,,,,,,4,
-Tut_Door_01,Tut_Door,Text,Plumber,"price is yours. around here a bag goes {PriceLow} to {PriceHigh}. go high and they walk. go low and they tell everybody, which isn't all good",Tut_Door_02,,,,,,,,,Story.Tutorial.ReadyToSell,,3,"The first time there's something to sell: the fronted ounce on day 1 if it's in the game, otherwise the first named harvest."
+Tut_Door_01,Tut_Door,Text,Plumber,"price is yours. around here a bag goes {PriceLow} to {PriceHigh}. go high and they walk. go low and they tell everybody, which isn't all good",Tut_Door_02,,,,,,,,,Story.Tutorial.ReadyToSell,,3,"The first time there's something to sell: the fronted ounce on day 1 if it's in the game, otherwise the first bag of their own harvest."
 Tut_Door_02,Tut_Door,Text,Plumber,i gave your number to somebody. Lenny. he's harmless. mostly to himself,Tut_Door_03,,,,,,,,,,,3,
 Tut_Door_03,Tut_Door,Text,Plumber,"rule 4. you sell through the door, chain on. window first, then peephole. two looks are free. nobody comes in. nobody",,Why nobody?,Tut_Door_04,Got it,Tut_Door_05,,,,,,,3,
 Tut_Door_04,Tut_Door,Text,Plumber,"because a room tells on you. the smell, the lamp, the plant. a door only tells them you have a door",Tut_Door_05,,,,,,,,,,,3,

@@ -11,6 +11,7 @@ namespace Proto
 	namespace
 	{
 		constexpr int LookPlaces = 3; // a thousandth is finer than any screen draws
+		constexpr float LookBagGrams = 3.5f; // a tray is priced by the eighth, the bag most regulars buy
 
 		const char* PhaseName(EPhase Phase)
 		{
@@ -118,7 +119,7 @@ namespace Proto
 			Json.Fixed("soilWater", R.bSoil ? Shown : 0.f, LookPlaces);
 			Json.Str("soilLook", !R.bSoil ? "" : Shown < W.PlantRules->WaterComfortMin ? "pale" : Shown > W.PlantRules->WaterComfortMax ? "soaked" : "dark");
 			Json.Bool("rootsSoaked", RootsSoaked());
-			Json.Bool("dripping", R.bPouring && Water > 1.f);
+			Json.Bool("dripping", Held(SeatSim::EThing::Can) && Water > 1.f);
 			Json.Str("harvest", !bCanCut ? "no" : R.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : R.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
 			Part("pot", Json.Close().Text());
 		}
@@ -137,7 +138,8 @@ namespace Proto
 			for (const FTray& Tray : R.Trays)
 			{
 				Json.Object().Str("key", Tray.Key).Str("kind", Tray.bStash ? "stash" : "harvest").Str("product", Product(Tray.bStash));
-				Json.Str("where", Tray.bOnTable ? "table" : "closet").Fixed("grams", LooseGrams(Tray), 1).Close();
+				Json.Str("where", Tray.bOnTable ? "table" : "closet").Fixed("grams", LooseGrams(Tray), 1);
+				Json.Raw("story", BudJson(Tray, W.PackageByGrams(LookBagGrams), true)).Close();
 			}
 			Part("trays", Json.Close().Text());
 		}
@@ -158,7 +160,8 @@ namespace Proto
 			{
 				const int Package = W.PackageByGrams(Bag.Bag.TargetGrams);
 				Json.Object().Int("number", Bag.Number).Str("product", Product(Bag.bStash));
-				Json.Str("size", Package < 0 ? "" : Setup().PackageSizes[static_cast<std::size_t>(Package)].Name).Close();
+				Json.Str("size", Package < 0 ? "" : Setup().PackageSizes[static_cast<std::size_t>(Package)].Name);
+				Json.Str("from", TellsBuds() ? Bag.From : "").Str("grade", TellsBuds() ? GradeWord(Bag.Bag.Quality.Grade) : "").Close();
 			}
 			Part("bags", Json.Close().Text());
 		}
@@ -166,7 +169,7 @@ namespace Proto
 		const auto CardJson = [this](const FOrderCard& Card, FJson& Json)
 		{
 			Json.Str("package", Setup().PackageSizes[static_cast<std::size_t>(Card.Package)].Name).Int("visitMinute", Card.VisitMinute);
-			Json.Str("status", StatusOf(Card)).Int("bagPriceCents", Card.Ended.empty() ? PriceOf(Card.Package) : Card.Price);
+			Json.Str("status", StatusOf(Card)).Int("bagPriceCents", Card.Ended.empty() ? AskOf(Card) : Card.Price);
 		};
 		{
 			FJson Json;
@@ -233,11 +236,15 @@ namespace Proto
 				const bool bHaggling = Order->Status == EconomySim::EOrderStatus::Haggling;
 				Json.Object("caller").Str("customer", Setup().Customers[static_cast<std::size_t>(Order->Customer)].Name).Int("order", Order->Id);
 				Json.Str("package", Setup().PackageSizes[static_cast<std::size_t>(Order->Package)].Name).Str("status", StatusOf(*Card));
-				Json.Bool("firstVisit", Card->bFirstVisit).Int("bagPriceCents", PriceOf(Order->Package));
+				Json.Bool("firstVisit", Card->bFirstVisit).Int("bagPriceCents", AskOf(*Card));
 				if (bHaggling)
 				{
 					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
 					Json.Int("bag", R.OfferedBag); // the one on offer is as good as gone
+					Json.Bool("final", EconomySim::IsFinalOffer(R.Economy, Setup(), Order->Id));
+					const auto Offered = std::find_if(R.Bags.begin(), R.Bags.end(), [this](const FShelfBag& Bag) { return Bag.Number == R.OfferedBag; });
+					const FTray* From = Offered == R.Bags.end() ? nullptr : TrayOf(*Offered);
+					Json.Raw("story", From == nullptr ? "null" : BudJson(*From, Order->Package, false));
 				}
 				Json.Close();
 			}
@@ -272,7 +279,11 @@ namespace Proto
 		}
 
 		Part("naming", FJson().Object().Bool("open", R.bNaming).Bool("refused", R.bNameRefused).Close().Text());
-		Part("trim", FJson().Object().Bool("open", R.bTrimming).Close().Text());
+		Part("trim", FJson().Object().Bool("open", Held(SeatSim::EThing::Trim)).Close().Text());
+		if (bShared) // a game alone is answered as it always was
+		{
+			Part("room", RoomJson());
+		}
 		Part("can", FJson().Object().Str("soil", WhyNotSoil()).Str("seed", WhyNotSeed()).Str("pour", WhyNotPour()).Str("cut", WhyNotCut())
 			.Str("clear", WhyNotClear()).Str("stash", WhyNotStash()).Str("weigh", WhyNotWeigh()).Str("seal", WhyNotSeal())
 			.Str("accept", WhyNotAccept()).Str("sleep", "").Close().Text());
@@ -294,6 +305,17 @@ namespace Proto
 			{
 				Json.Raw(Key, Line->Row.empty() ? "null" : SpokenJson(*Line));
 			}
+			Json.Array("harvests");
+			for (const std::vector<FSpoken>& Lines : R.Summary.Harvests)
+			{
+				Json.Array();
+				for (const FSpoken& Line : Lines)
+				{
+					Json.RawItem(SpokenJson(Line));
+				}
+				Json.Close();
+			}
+			Json.Close();
 			Json.Int("moneyInCents", Ended.MoneyIn).Int("moneyOutCents", Ended.MoneyOut).Int("cashCents", Ended.CashAtEnd);
 			Json.Int("bagsSold", Ended.BagsSold).Fixed("gramsSold", Ended.GramsSold, 1).Int("bagsOnTable", static_cast<long long>(R.Bags.size()));
 			Json.Fixed("gramsOnTrays", Loose, 1).Int("ordersTexted", Ended.OrdersTexted).Int("customersLost", Ended.CustomersLost);
@@ -318,6 +340,33 @@ namespace Proto
 	}
 
 	// ---- Lines, as the table's row and its raw values
+
+	std::string FGame::RoomJson() const
+	{
+		using SeatSim::EThing;
+		FJson Json;
+		Json.Object().Array("players");
+		for (int Who = 1; Who <= SeatSim::MaxSeats; ++Who)
+		{
+			if (SeatSim::InRoom(Roster, Who))
+			{
+				Json.IntItem(Who);
+			}
+		}
+		Json.Close().Array("asleep"); // lying down, or away long enough to count
+		for (int Who = 1; Who <= SeatSim::MaxSeats; ++Who)
+		{
+			if (SeatSim::Asleep(Roster, Who, CountsAsleepMs()))
+			{
+				Json.IntItem(Who);
+			}
+		}
+		Json.Close();
+		Json.Int("can", SeatSim::Holder(R.Holds, EThing::Can)).Int("lamp", SeatSim::Holder(R.Holds, EThing::Lamp));
+		Json.Int("trim", SeatSim::Holder(R.Holds, EThing::Trim)).Int("scale", SeatSim::Holder(R.Holds, EThing::Scale));
+		Json.Int("door", SeatSim::Holder(R.Holds, EThing::Door)).Int("priceBy", PriceBy);
+		return Json.Close().Text();
+	}
 
 	std::string FGame::SpokenJson(const FSpoken& Said) const
 	{
@@ -361,7 +410,7 @@ namespace Proto
 	{
 		const EconomySim::FRules& Rules = Setup().Rules;
 		FJson Json;
-		Json.Object().Str("build", BuildName).Str("gameRules", GameRulesRow).Int("msPerGameMinute", W.MsPerGameMinute);
+		Json.Object().Str("build", BuildName).Str("gameRules", W.Preset).Int("msPerGameMinute", W.MsPerGameMinute);
 		JobsJson(Json, W.Jobs);
 		Json.Int("wakeUpHour", Rules.WakeUpHour).Int("nightStartHour", Rules.NightStartHour).Int("visitFirstHour", Rules.VisitFirstHour).Int("startWeekday", static_cast<int>(Rules.StartDayOfWeek));
 		Json.Object("tuning");
@@ -466,8 +515,31 @@ namespace Proto
 			const EconomySim::FCustomer& Customer = Setup().Customers[Index];
 			const EconomySim::FCustomerState& State = R.Economy.Customers[Index];
 			Json.Object().Str("customer", Customer.Name).Int("paysPerGramCents", Customer.PaysPerGram).Int("limitPerGramCents", Customer.HaggleLimitPerGram);
-			Json.Int("budgetLeftCents", State.BudgetLeft).Int("visits", State.Visits).Close();
+			Json.Int("budgetLeftCents", State.BudgetLeft).Int("visits", State.Visits);
+			// Who is on which step: what they have told, and the step that comes next.
+			std::string Next;
+			int Steps = 0;
+			int Done = 0;
+			for (const FBarkRow& Row : W.Barks)
+			{
+				if (Row.Speaker == Customer.Name && Row.Situation == PersonalSituation)
+				{
+					++Steps;
+					Done += WasTold(Row.Name) ? 1 : 0;
+					Next = Next.empty() && !WasTold(Row.Name) ? Row.Name : Next;
+				}
+			}
+			Json.Int("steps", Steps).Int("stepsTold", Done).Str("nextStep", Next).Array("told");
+			for (const std::string& Told : R.Told)
+			{
+				const FBarkRow* Row = W.Bark(Told);
+				if (Row != nullptr && Row->Speaker == Customer.Name)
+				{
+					Json.StrItem(Told);
+				}
+			}
+			Json.Close().Close();
 		}
-		return Json.Close().Close().Text();
+		return Json.Close().Int("toldDay", R.ToldDay).Close().Text();
 	}
 }

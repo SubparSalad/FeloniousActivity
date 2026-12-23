@@ -59,6 +59,7 @@ The [table for Unreal](#two-players-at-once) holds here too. What the browser ga
 | Pouring, moving the lamp | The first to start holds the can or the chain until they let go. Somebody else's action no longer ends your pour (today any other command does) |
 | Naming box, trimming | They belong to the player who opened them. Everybody else carries on and sees "Sam is trimming". Today they block every command, and the page pulls every player into the box |
 | Sleeping | The night passes when every player in the room has lain down. The mattress shows "2 of 3 asleep". A player away for `AwayCountsAsleepMinutes` counts as asleep |
+| Looking and walking away | With others in the room, a look at the phone, a text, the plant or the jar's count takes nothing from your hands and gets you up from nothing. Stepping away from the scale or the door frees it; a customer who is haggling keeps the door |
 | Pausing | A menu or a hidden tab never stops the room's clock. **Pause for everyone** does, for all, and says who pressed it. The clock also stops while nobody is in the room |
 | One-off sounds and lines | A knock, a buzz and cash are for the room. A thought, a name suggestion, the jar's count and "that's taken" are for the player who acted |
 | Teaching nudges | Sent to everybody; each device hides the hints its player has finished with (*assumption*) |
@@ -156,6 +157,7 @@ New rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and t
 | `AwayCountsAsleepMinutes` | 5 | An idle player no longer holds up the night |
 | `KnocksAllowed` | 3 | How often a newcomer may ask to be let in |
 | `PourMsPerSecondMax` | 1100 | The most pouring one seat may claim per real second, whatever its messages say |
+| `LeftStillCountsSeconds` | 30 | The night waits this long after somebody leaves, so a friend whose page reloads is not slept through |
 
 ### Messages
 
@@ -246,7 +248,7 @@ Each step is one pull request with its own test.
 
 Steps 1 and 2 share no files and can be built side by side. Steps 2 and 3 both change the core.
 
-**Built so far:** step 1, in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). Still missing from it: letting a newcomer in, pings and steadiness, and changing the host, which are steps 3 and 5.
+**Built so far:** steps 1 and 2, in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). The seats are `Plugins/FeloniousSim/Source/FeloniousSim/Public/Room/SeatModel.h`, checked by its own tests and by two robots sharing a run (`Tools/prototype/build/seats.test.mjs`). Still missing: the host change (step 3), a way between two PCs (step 4), and letting a newcomer in, pings and steadiness (step 5).
 
 ### Scale check
 
