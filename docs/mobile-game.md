@@ -299,7 +299,7 @@ Five things follow, and they set the order of everything below.
 - Seeds stay with Plumber by text. Everything else is a row in `DT_Equipment`, at the price it has there. A notebook and soft ties are new rows.
 - **Everything is on sale from the first morning, if you can pay.** The developer picked this on a card on 23 December 2026, in place of lines that opened with the numbers on the phone. A line you can't pay for yet is greyed, with its price. [Lamps, pots and buying gear](proposals/lamps-and-gear.md) has what each piece gives and when players can afford it.
 - **Ordered tonight, on the doormat in the morning.** The bedtime card says a parcel is coming.
-- Once this week's rent is in the jar, the strip shows the next line beside it. The catalog warns once when an order would leave less than the rent due within three days ([why three](proposals/lamps-and-gear.md#does-it-pay-computed)). Buying anyway is the player's own risk.
+- Once this week's rent is in the jar, the strip shows the next line beside it. The catalog warns once when an order would leave less than the rent due within two days. Buying anyway is the player's own risk.
 
 **3. The room answers.** A step up brings its trouble with it, a set number of mornings later, and never two new rules on one morning. The trouble comes from the size of the grow, not from buying its cure. The mornings are counted from the parcel, or from the first card if that is later. The cure is always on sale, so a player who thinks ahead is ready, and it cuts the trouble down without ending it. Money the room takes, a refund or a fee, never falls due on a rent day: it waits until the morning after.
 

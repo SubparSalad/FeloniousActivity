@@ -136,7 +136,7 @@ Her past, her secret, how she talks and what she looks like are in [Who everybod
 | Her text | Between 10 in the morning and noon | Time to decide, and time to trim or jar something first |
 | Her knock | On a quarter hour between 7 and 9 in the evening, never within half an hour of a regular's | The door has one caller at a time |
 | She only texts if you have enough extra | 7 grams or more of dry bud, not counting what's promised to an accepted order | A text you can't use is noise. The story's reason: Kai talks |
-| She takes at most | 28 grams a visit | It's a biscuit tin. Even full it pays $112, less than the $160 rent, so nobody can live off Val |
+| She takes at most | 28 grams a visit | It's a biscuit tin. Even full it pays $112, less than the $160 rent, so nobody can live off Val. Once the grow is bigger than one pot she takes the rest too, at $2 a gram ([lamps, pots and buying gear](lamps-and-gear.md#does-it-pay-computed)) |
 | If you say no, or don't open | She comes back next Saturday. It costs nothing | She has other rooms to empty |
 
 The exact minutes of the text and the knock are the only things rolled, from a saved stream of her own. **Her price is never a dice roll.**
