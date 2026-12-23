@@ -38,6 +38,21 @@ Jarring early saves little or no time and ruins the batch with mold. Buds that a
 
 **A plant flowers because of one long, unbroken night.** Botany and Rosenthal both say this. The game counts the lit hours in the last day instead, so two short nights add up to one long one, and a lamp switched on and off twice a day makes a plant flower. The fix is small: look for the longest dark stretch. A steady timer would flower at the same hour as today. It only affects the strains that flower by light, not version one's.
 
+## Autoflowers
+
+An autoflower flowers when it reaches an age, whatever the light does. Version one's only strain is one. The books say little: Botany, Rosenthal, the Grow Bible and History describe the small wild type it is linked to, and Horticulture says autoflowers make poor mother plants. So this part also uses recent studies from the web, read in summary on 23 December 2026.
+
+| What is known | How sure | In the game |
+| --- | --- | --- |
+| It can't be held in leafy growth, so ordinary cuttings don't work ([preprint](https://www.biorxiv.org/content/10.1101/2024.09.19.613882v1.full.pdf), Horticulture) | Fairly. A lab can do it | Cuttings are refused: right |
+| One form of the trait is hidden unless both parents pass it on. Two plants that carry it give about one autoflower in four ([study](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2022.991680/pdf)). A second form needs only one parent ([study](https://3crbio.com/wp-content/uploads/2024/05/The-Plant-Journal-2024-Dowling-A-FLOWERING-LOCUS-T-ortholog-is-associated-with-photoperiod%E2%80%90insensitive-flowering-in.pdf)) | High | Breeding uses the hidden form only: a fair simplification |
+| Quicker and much smaller than plants that wait for long nights ([field trial](https://journals.ashs.org/horttech/view/journals/horttech/33/1/article-p138.xml), [greenhouse trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC13374136/)) | Fairly high, from few varieties | Smallest harvest and quickest: right |
+| Early ones were weak. The gap has narrowed, though the greenhouse trial still found about 10% strength against 15 to 18% | Low to medium | 14%, against 13 to 20%: reasonable |
+| It runs on a fixed clock, so lost growth is not made up by waiting | A reasonable inference, not tested | Stress costs size and never delays flowering: right |
+| "Easy for beginners" and "doesn't smell" are mostly seed sellers talking | Unproven either way | The seed packet calls it forgiving, which is fine as a sales line |
+
+The link to the wild "ruderalis" type is likely but not proven, and botanists disagree that it is a species of its own. **Nothing about autoflowers needs fixing.** An idea for later: the second, dominant form as a surprise in breeding.
+
 ## Ideas to pick from
 
 None of these are built. "Size" is a guess at the work: small is a day or so, medium a few days, large a system of its own.
