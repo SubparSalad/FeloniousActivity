@@ -43,6 +43,8 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | --- | --- |
 | [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
+| [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
+| [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
 
 ## Later in the game
 
@@ -62,7 +64,7 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
 | [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
 | [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
-| [Multiplayer](multiplayer.md) | How will co-op work: what lives on the server, and who owns a save? |
+| [Multiplayer](multiplayer.md) | How do friends join the demo in the browser game, who hosts, and what happens when the host drops? Then how will co-op work in Unreal: what lives on the server, and who owns a save? |
 | [Mods, cheats and security](mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
 
 ## The world and the story

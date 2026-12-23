@@ -57,7 +57,7 @@ struct FELONIOUSSIM_API FEquipmentRow : public FTableRowBase
 
 	/** A slice this row belongs to, or None. A preset that lists the slice has this gear in play whatever its Version (DT_GameRules' Slices). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
-	FName Slice;
+	FString Slice;
 
 	/** Name in the shop and when you look at it. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")

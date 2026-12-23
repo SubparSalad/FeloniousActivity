@@ -536,6 +536,21 @@ namespace PlantSim
 			// A mild problem only stresses the plant; a bad one also injures it.
 			const float Deficit = (Rules.StressThreshold - Worst) / Rules.StressThreshold;
 			Plant.Stress += Deficit * Rules.StressGainPerGameDay * Shrug / Day;
+			// What the buyer may taste later: each thing that is stressing it gets its own tally.
+			const auto Count = [&Plant, &Rules, Shrug, Day](ETrouble Trouble, float Score)
+			{
+				if (Score < Rules.StressThreshold && IsFloweringStage(Plant.Stage))
+				{
+					Plant.TroubleStress[static_cast<int>(Trouble)] +=
+						(Rules.StressThreshold - Score) / Rules.StressThreshold * Rules.StressGainPerGameDay * Shrug / Day;
+				}
+			};
+			const bool bShortOfFood = Plant.Feed < Rules.FeedComfortMin;
+			Count(Plant.Water < Rules.WaterComfortMin ? ETrouble::Dry : ETrouble::Soaked, WaterOk);
+			Count(ETrouble::Hungry, bShortOfFood ? FoodOk : 1.f);
+			// Too much food and a close lamp burn it the same way, so only the worse one counts.
+			Count(ETrouble::Burnt, Smaller(bShortOfFood ? 1.f : FoodOk, 1.f - LampBurn));
+			Count(ETrouble::Dim, Starving);
 			if (Worst < Rules.DamageThreshold)
 			{
 				const float Damage = (Rules.DamageThreshold - Worst) / Rules.DamageThreshold;
@@ -724,6 +739,17 @@ namespace PlantSim
 		Batch.AromaPotential = Strain.AromaPotential;
 		Batch.Consistency = Strain.Stability;
 		Batch.TrimQuality = Clamp01(TrimQuality);
+		// 1 anywhere in the ripe window, so over 1 means it stood too long.
+		const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
+		Batch.CutRipeness = Plant.FlowerProgress > 1.f ? AtLeast(Plant.FlowerProgress - Window, 1.f) : AtLeast(Plant.FlowerProgress, 0.f);
+		for (int Trouble = 1; Trouble < TroubleCount; ++Trouble)
+		{
+			if (Plant.TroubleStress[Trouble] > Batch.WorstTroubleStress)
+			{
+				Batch.WorstTrouble = static_cast<ETrouble>(Trouble);
+				Batch.WorstTroubleStress = Plant.TroubleStress[Trouble];
+			}
+		}
 		// A heavier harvest off the same pot has fatter buds, which dry slower.
 		if (Rules.UsualHarvestGrams > 0.f)
 		{
@@ -1029,6 +1055,9 @@ namespace PlantSim
 				+ Quality.Consistency * Rules.WeightConsistency) / WeightSum;
 		}
 		Quality.Grade = GradeForScore(Quality.Overall, Rules);
+		Quality.CutRipeness = Batch.CutRipeness;
+		Quality.WorstTrouble = Batch.WorstTrouble;
+		Quality.WorstTroubleStress = Batch.WorstTroubleStress;
 		Quality.bReadyToSell = Batch.DryGrams > 0.f && Batch.Moisture <= Rules.SellableMaxMoisture;
 		Quality.WeightGrams = WeightGrams(Batch);
 		return Quality;

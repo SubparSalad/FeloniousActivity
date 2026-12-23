@@ -544,6 +544,34 @@ SIM_TEST("feature 9's check: one exact, one light and one heavy bag, each rememb
 	EXPECT_NEAR(Before - PlantSim::WeightGrams(Batch), Sealed, 1e-3, "the batch lost exactly what went into the bags");
 }
 
+SIM_TEST("every bag sealed from a jar carries what its harvest remembers, for the customer to talk about")
+{
+	const PlantSim::FRules& Plant = Plants().RulesRow("VersionOne");
+	const float Pocket = Gear("Scale_Pocket", "EffectAmount");
+	const FStep& Weigh = RecipeRow("Bag_Zip").Steps[0];
+	const float Eighth = OrderGrams("Eighth");
+	PlantSim::FBatch Batch = GrowAndCut("ShortNotice", "VersionOne", 0.8f);
+	EXPECT_TRUE(Batch.WorstTrouble == PlantSim::ETrouble::None && Batch.CutRipeness >= 1.f, "a well-kept plant, cut ripe");
+	// As if it had been cut early, after a thirsty grow.
+	Batch.CutRipeness = 0.8f;
+	Batch.WorstTrouble = PlantSim::ETrouble::Dry;
+	Batch.WorstTroubleStress = 0.25f;
+	const auto Remembers = [](const PlantSim::FQuality& Card)
+	{
+		return Card.CutRipeness == 0.8f && Card.WorstTrouble == PlantSim::ETrouble::Dry && Card.WorstTroubleStress == 0.25f;
+	};
+
+	for (const char* Which : { "the first bag", "the second bag" })
+	{
+		FPan Pan;
+		Pan.TrueGrams = Eighth;
+		FBag Bag;
+		EXPECT_TRUE(SealBag(Pan, Batch, Plant, Weigh, Eighth, Pocket, 20.f, Bag), std::string(Which) + " seals");
+		EXPECT_TRUE(Remembers(Bag.Quality), std::string(Which) + " remembers");
+	}
+	EXPECT_TRUE(Remembers(PlantSim::GradeBatch(Batch, Plant)), "and so does what is left in the jar");
+}
+
 SIM_TEST("an exact bag never bothers a customer: every customer's light-bag tolerance is wider than the exact band")
 {
 	const float ExactBand = RecipeRow("Bag_Zip").Steps[0].PerfectBand;

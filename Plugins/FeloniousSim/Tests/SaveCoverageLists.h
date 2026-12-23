@@ -101,7 +101,7 @@ SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles
 	LampHeightAboveSoilCm, bLampOn)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
-	FlowerCareSum, FlowerStressSum, FlowerLightSum)
+	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress)
 SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
 	PollinatedAtProgress, Father, bFatherSexReversed)
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
@@ -109,8 +109,9 @@ SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, Fou
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
 SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
-	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
-SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams)
+	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
+SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
+	CutRipeness, WorstTrouble, WorstTroubleStress)
 SAVE_FIELDS(SaveSim::FGrowRoomSave, RulesRow, Room)
 SAVE_FIELDS(PlantSim::FGrowRoom, Air, PotWaterLost, Around, TakenPerDay, WorksDays)
 SAVE_FIELDS(PlantSim::FRoomAir, TemperatureC, VaporKpa, Stir)

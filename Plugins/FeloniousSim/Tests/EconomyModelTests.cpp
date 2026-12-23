@@ -14,6 +14,7 @@
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
+#include "Saving/EconomySaveSections.h"
 
 #include <algorithm>
 #include <chrono>
@@ -1727,4 +1728,23 @@ SIM_TEST("the grower's cut comes with a branch from the Plumber, about an eighth
 	Odd.Rules.BranchQuality = 0.f;
 	Odd.Rules.RefuseBelowSafety = 170.f;
 	EXPECT_TRUE(ValidateSetup(Odd).size() == 2, "the setup check names a branch with no quality and a line above any score");
+}
+
+SIM_TEST("a final offer is still final after quitting and starting again")
+{
+	const int Lenny = Customer("Lenny");
+	FEvents Events;
+	int Order = 0;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, Dollars(10.0), 1, Order);
+	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Scored(Lenny, ScoreAt(PlantSim::EGrade::Mids)), Events) == EOfferResult::Haggling, "a weak bud gets their one price");
+
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, Cut());
+	FSetup Retuned = Cut(); // a later build, where this customer would now go far higher
+	Retuned.Customers[static_cast<size_t>(Lenny)].HaggleLimitPerGram = Dollars(30.0);
+	FEconomy Loaded = Fresh(999);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, Retuned, Loaded, Notes, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(IsFinalOffer(Loaded, Retuned, Order), "the price named is still their only one");
+	EXPECT_TRUE(AnswerHaggle(Loaded, Retuned, Order, EHaggleAnswer::Hold, Events) == EOfferResult::WalkedAway, "and holding out still loses the sale");
 }
