@@ -1,136 +1,105 @@
 <div align="center">
 
+<img src="docs/pictures/banner.svg" width="100%" alt="Two fingers part a window blind and an eye looks out, with red light on one side and blue on the other">
+
 # Felonious Activity
 
 **Suspected of everything. Convicted of nothing.**
 
-A crime empire sim where you grow it, sell it, wash the money and stay one step ahead of a case that builds against you.
+A crime empire sim that starts with one room, one plant and rent due on Sunday.
 
-![Engine](https://img.shields.io/badge/Unreal_Engine-5.9-0E1128?logo=unrealengine&logoColor=white)
-![Target](https://img.shields.io/badge/target-PC_·_Steam-1b2838?logo=steam&logoColor=white)
-![Dev](https://img.shields.io/badge/developed_on-CachyOS_(Linux)-08A07C?logo=linux&logoColor=white)
-![Stage](https://img.shields.io/badge/stage-1_·_prototype-orange)
-![Status](https://img.shields.io/badge/status-in_development-yellow)
-
-**[Patch notes](docs/patch-notes/README.md)** · **[Bug hunt](docs/bug-hunt/README.md)** · [Roadmap](docs/roadmap.md) · [Project status](docs/status.md)
+**Home** · [Project status](docs/status.md) · [Roadmap](docs/roadmap.md) · [Patch notes](docs/patch-notes/README.md) · [Bug hunt](docs/bug-hunt/README.md) · [All docs](docs/README.md)
 
 </div>
 
----
+> [!NOTE]
+> **In development, with nothing public to play yet.** What runs today is a browser version of the first week, which the developer tests on a phone. The 3D game in Unreal Engine 5 comes after it.
 
-## About the game
+## The game
 
-Felonious Activity starts in one run-down studio apartment with one plant, a cheap lamp and weekly rent due. Grow it, weigh and bag it by hand, take orders by text, and sell at the door. Every sale makes money, and every sale leaves something behind: smell in the hallway, a nosy neighbor, a climbing power bill, a patrol car that slows down outside.
+You move into a run-down studio apartment with a cheap lamp and a cash jar that won't cover the rent. You grow one plant in the closet, weigh and bag it by hand, answer the texts and sell at the door.
 
-The game grows in updates from there: a neighborhood, cooked products with invented chemistry, front businesses and laundering, a prison game where an arrest becomes a new chapter, community servers, and eventually a player-run law side that is a full investigation game of its own.
+Every sale makes money. In the full game, every sale also leaves something behind: a smell in the hallway, a neighbor who noticed, a power bill that climbs. The police never see a meter. They have a file, and it fills up with what people saw, smelled and heard.
 
-It is built in Unreal Engine 5.9 by a solo developer working with Claude, natively on Linux (CachyOS).
+<p align="center">
+  <picture>
+    <source media="(max-width: 700px)" srcset="docs/pictures/browser-game-narrow.png">
+    <img src="docs/pictures/browser-game.png" width="100%" alt="Four screens of the browser version: a flowering plant under a lamp in the closet, a text from Lenny with an order, buds on a scale that reads exactly 7.0 grams, and Lenny haggling through the door chain">
+  </picture>
+  <br>
+  <em>The browser version, December 2026</em>
+</p>
 
-## Where it stands
+1. **Grow.** Water, light and patience. You read the plant by looking at it.
+2. **Answer.** A regular texts an order and a time. Say yes and you have to have it.
+3. **Weigh.** Bag it to the tenth of a gram. Customers notice a light bag.
+4. **Sell.** They haggle through the door chain, the cash goes in the jar, and the rent comes out on Sunday.
 
-| Stage | What it is | Status |
-| --- | --- | --- |
-| **1. Prototype** | One room, one plant. Grow, bag, sell, see the day's result. Played solo. | 🔨 In progress |
-| 2. Heat and AI cops | Smell and noise, witnesses, a patrolling cop, a warrant, a raid, arrest and bail. | Planned |
-| 3. Playable slice | One neighborhood, living residents, the phone hub, a front business, a car, co-op for up to 4. | Planned |
-| 4. Demo, then Early Access | Steam page, free demo, playtests, then launch with a public roadmap. | Planned |
-| Updates 1 to 5 | Cooking, fronts and crews, prison and courts, community servers, player cops. | Planned |
+## What works today
 
-The full order, and what "done" means for each stage, is in [the roadmap](docs/roadmap.md). What exists for each part of the game, what comes next and which choices are open is in [the project status](docs/status.md).
+| Where&nbsp;it&nbsp;stands | What it is |
+| --- | --- |
+| ![Playable](docs/pictures/label-playable.svg) | **The first week, in a phone browser:** one plant, three regulars, haggling and rent. It's private while it's being tested. [How it works](Tools/prototype/README.md) |
+| ![Tested](docs/pictures/label-tested.svg) | **Rules for later, written and tested, then switched off until their turn:** the police case, arrest and court, rival crews, strains, plant problems and a laundromat that washes money. [How they work](Plugins/FeloniousSim/README.md) |
+| ![Planned](docs/pictures/label-planned.svg) | **The 3D game.** Nothing runs in Unreal yet. The room is measured, and placeholder models, sounds and build guides are waiting for it. |
 
-The Unreal build waits: [decided on 23 December 2026](docs/proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further before the engine is touched.
+[Project status](docs/status.md) goes through it part by part.
 
-## What's in this repository
+## Where it's going
+
+| &nbsp;&nbsp;&nbsp;When&nbsp;&nbsp;&nbsp; | What it brings |
+| --- | --- |
+| ![Now](docs/pictures/label-now.svg) | **One room, in the browser:** the first week, made to play like a phone game. |
+| ![Next](docs/pictures/label-next.svg) | **A deeper grow, still in the browser:** drying, curing, feeding, and light and dark. |
+| ![Later](docs/pictures/label-later.svg) | **The same room in 3D,** built in Unreal Engine 5. |
+| ![Later](docs/pictures/label-later.svg) | **Heat:** neighbors, a patrol car, a warrant, a raid, and a week out on bail. |
+| ![Later](docs/pictures/label-later.svg) | **A neighborhood:** a front business, a car, a rival crew and co-op for up to four. Then Early Access. |
+| ![Later](docs/pictures/label-later.svg) | **After launch:** invented products, a crew of your own, prison, community servers and player cops. |
+
+The [roadmap](docs/roadmap.md) has the order and says when each step counts as done.
+
+## Look around
+
+| If you want to | Go to |
+| --- | --- |
+| See what's new | [Patch notes](docs/patch-notes/README.md) |
+| See what broke and how it was fixed | [Bug hunt](docs/bug-hunt/README.md) |
+| Read how the game is designed | [All docs](docs/README.md), starting with the [one-room demo](docs/one-room-demo.md) |
+| Know what the game will never do | [Content rules](docs/content-rules.md) |
+| Read the code behind it | [The simulation](Plugins/FeloniousSim/README.md) in C++, and [every number](Data/README.md) as a table |
+| Report a bug or share an idea | [Open an issue](https://github.com/SubparSalad/FeloniousActivity/issues/new/choose) |
+
+## Working on it
+
+The rules of the game are plain C++ that runs without a game engine, so they can be tested on any Linux PC with a compiler:
+
+```bash
+bash Tools/test-sim.sh           # test the simulation
+bash Tools/build-prototype.sh    # build the browser version (needs Emscripten)
+bash Tools/check-repo.sh         # check files, tables and links before a push
+```
+
+[Tools](Tools/README.md) lists every command, and [Contributing](CONTRIBUTING.md) says how a change gets in.
+
+<details>
+<summary><b>What's in each folder</b></summary>
 
 ```text
 FeloniousActivity/
-├── .github/          Issue forms, the pull request checklist and automatic repo checks
-├── Config/           Unreal project settings                  ┐
-├── Content/          Game assets (stored with Git LFS)        │ added when the Unreal
-├── Source/           C++ game code                            │ project is created
-├── FeloniousActivity.uproject                                 ┘
-├── Plugins/          The simulations in C++ (plant, selling, heat, saves) and their tests
-├── Data/             Game numbers as CSV files that Unreal imports as data tables
-├── SourceArt/        Sounds and models to import into Content/, with the asset log
-├── docs/             Roadmap, build guides, screen and level designs, content rules, patch notes
-├── Tools/            Helper scripts: open the editor, build, tests, checks, generated pages
-├── CHANGELOG.md      Every notable change, newest first
-├── CONTRIBUTING.md   How a change gets into the project
-├── CLAUDE.md         The rules every Claude Code session reads first
-└── README.md         You are here
+├── Data/             Every number and line of dialogue, as tables
+├── Plugins/          The simulation in C++, and its tests
+├── SourceArt/        Models, sounds and fonts, with their licenses
+├── Tools/            The browser version, and the scripts that check, test and draw
+├── docs/             Plans, designs, guides, patch notes and the bug hunt
+└── .github/          Issue forms, the pull request checklist and automatic checks
 ```
 
-Big binary files (Unreal assets, textures, audio, 3D models) are stored with [Git LFS](https://git-lfs.com), so the repository stays fast to clone. Temporary Unreal folders such as `Saved/`, `Intermediate/` and `DerivedDataCache/` are never committed.
+Big files, such as models, sounds and pictures, are stored with [Git LFS](https://git-lfs.com).
 
-## Getting started
+</details>
 
-1. Set up CachyOS and get the project running: [Project setup](docs/guides/project-setup.md)
-2. Learn the save-test-commit loop: [Saving your work](docs/guides/saving-your-work.md), and keep a copy elsewhere: [Backups and recovery](docs/guides/backups-and-recovery.md)
-3. Keep files tidy as the game grows: [Naming and folders](docs/guides/naming-and-folders.md)
+## Who makes it
 
-New to Unreal? [Your first month](docs/guides/first-month/README.md) takes you through all three, session by session, and ends with a gray-box studio you can walk around. After it, the [build weeks](docs/guides/build-weeks/README.md) hook up the one-room demo week by week, and then stage 2. Alongside both: [Working with Claude](docs/guides/working-with-claude.md), [Unreal on Linux](docs/guides/unreal-on-linux.md), [Testing your work](docs/guides/testing-your-work.md) and [Unreal words](docs/guides/unreal-words.md).
+One developer designs, directs and tests it. The code is written with Claude, an AI, which also drafts the dialogue and these pages.
 
-Day to day, from the repository folder:
-
-| Command | What it does |
-| --- | --- |
-| `bash Tools/open-editor.sh` | Opens the project in the Unreal Editor |
-| `bash Tools/build-editor.sh` | Compiles the C++ code (close the editor first) |
-| `bash Tools/generate-project-files.sh` | Refreshes the VS Code project after adding C++ files |
-| `bash Tools/test-sim.sh` | Runs the simulations' automatic tests, without Unreal |
-| `bash Tools/sim-speed.sh` | Checks that no change made the simulations much slower at the size the game grows to ([how to read it](docs/guides/simulation-speed.md)) |
-| `bash Tools/check-repo.sh` | Run before every push. Checks big files are in Git LFS and nothing generated is committed, then checks the data tables, the long climb's pacing and the docs |
-| `python3 Tools/check-data.py` | Checks every cell of the data tables in `Data/` before you import them, and says what to put where one is wrong ([how to read it](docs/guides/changing-numbers.md)) |
-| `python3 Tools/check-docs.py` | Checks the docs: every link and file name |
-| `python3 Tools/status.py --check` | Says whether the list of parts still fits the repository after you add a page, a table or code. Without `--check` it brings [the project status](docs/status.md) up to date, which the weekly bug checks do on Tuesdays and pull requests don't. `--page` builds it as a page for a phone |
-| `python3 Tools/story.py build` | Checks the dialogue tables and rebuilds the readable script after you edit a line |
-| `python3 Tools/make-studio-plan.py` | Checks the studio's floor plan and redraws it after you move something |
-| `python3 Tools/preview-hallway.py` | Draws what you see of the hallway through the door's chain gap and through the peephole |
-| `python3 Tools/preview-lighting.py` | Works out how bright the studio gets at each hour, and checks the plant can still be read. Add `--pictures` to draw it |
-| `python3 Tools/make-style-sheet.py` | Measures the game's colors, finds pages that use an old one, and redraws [the sheet](docs/visual-style.svg) after you change one |
-| `python3 Tools/make-world-map.py` | Checks the town past the one-room demo and redraws its maps after you change a table |
-| `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports what it does to rent and sales |
-| `bash Tools/long-game.sh` | Plays eleven months as six kinds of player and reports where the whole economy breaks |
-| `bash Tools/replay-session.sh` | Turns the logs of a playtest into a page of facts, beside the simulated players |
-| `bash Tools/build-prototype.sh` | Builds version one as a page you can play in a phone browser, on the real simulation ([how](Tools/prototype/README.md)) |
-| `bash Tools/test-prototype.sh` | Checks that page plays the same game in a browser as on a PC |
-| `bash Tools/package-game.sh` | Packages a build you can play without the editor. Add `--shipping` for a build you give to somebody |
-| `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
-| `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
-| `python3 Tools/test-tools.py` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
-| `python3 Tools/bugs.py` | Makes the [bug hunt page](docs/bug-hunt/README.md) from one small file for each bug ([how](docs/bug-hunt/how-to.md)). The weekly bug checks run it on Tuesdays |
-| `python3 Tools/changes.py` | Shows the changes waiting for the changelog and the next patch notes. `--gather` puts them there ([how](docs/changes/README.md)) |
-
-## Docs
-
-| Doc | What it covers |
-| --- | --- |
-| [Design docs](docs/README.md) | The index of every doc: the full design doc, tech plan, screens, floor plan, story and research |
-| [Project status](docs/status.md) | What exists for each part of the game, what's next, the choices still open and a reading order |
-| [Roadmap](docs/roadmap.md) | Release order, stage by stage |
-| [One-room demo plan](docs/one-room-demo.md) | What the first playable version holds, and the order it gets built in |
-| [Game data](Data/README.md) | Every tunable number as a data table: what each file is, how to import it and how the numbers were chosen |
-| [Simulation plugin](Plugins/FeloniousSim/README.md) | How the plant, selling, heat, saves and crafting work, how to test them and how to switch them on in Unreal |
-| [Content rules](docs/content-rules.md) | The ten rules every feature, asset and line of dialogue must pass |
-| [Patch notes](docs/patch-notes/README.md) | What's new, for players and anybody curious |
-| [Bug hunt](docs/bug-hunt/README.md) | Every bug found and what was done about it, by date |
-| [Changelog](CHANGELOG.md) | Every change, with the technical ones, newest first |
-| [Contributing](CONTRIBUTING.md) | How a change gets into the project, from a branch to a merge |
-
-## Commit messages
-
-Every commit starts with its type, so the history can be read at a glance:
-
-| Type | Use it for | Example |
-| --- | --- | --- |
-| `feature:` | Something new the player can do or see | `feature: plant grows through three stages` |
-| `fix:` | Something broken that now works | `fix: watering can no longer floats after drop` |
-| `balance:` | Numbers: prices, timings, growth rates | `balance: rent raised from 200 to 250` |
-| `art:` | Models, materials, lighting, sound, animation | `art: replace gray-box lamp with final model` |
-| `performance:` | Faster or lighter, nothing else changes | `performance: plant sim ticks hourly, not every frame` |
-| `docs:` | Docs, guides and patch notes | `docs: add growing guide` |
-| `tools:` | Repo setup, scripts and editor tools | `tools: track .wav files with Git LFS` |
-
-## License
-
-Copyright © 2026 SubparSalad. All rights reserved. The source is public to read, but it is not open source: no part of the game may be copied or reused without permission. See [LICENSE](LICENSE).
+Copyright © 2026 SubparSalad. All rights reserved. The code is public to read, but it isn't open source: no part of the game may be copied or reused without permission. See the [license](LICENSE).
