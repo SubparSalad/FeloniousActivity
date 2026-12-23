@@ -209,6 +209,8 @@ This is everything that should be running by itself:
 
 **Nothing on Event Tick?** Type `stat game` in the test build for a list of what the game's logic spends its time on, then `dumpticks`, which writes everything that runs every frame into the log. Quit, and ask Claude to read the log.
 
+**Is it the simulation's own sums?** `bash Tools/sim-speed.sh --time` shows how many milliseconds each part takes with 600 customers and 200 plants, without Unreal ([how to read it](simulation-speed.md#how-long-is-that-really)). If those are small, it's a Blueprint.
+
 **Slow only with two players?** Try it with two real builds before you worry. In the editor, one PC is playing both.
 
 ### Resolution and TSR

@@ -12,7 +12,7 @@ How a change gets into Felonious Activity. It's for the developer and for every 
 4. **Write down what changed,** in a new file in [docs/changes](docs/changes/README.md). It takes a minute, and it's what the changelog and the patch notes are made from. **Never add a line to `CHANGELOG.md` yourself.** That's where pull requests used to collide.
 5. **Commit** with a message that starts with [its type](README.md#commit-messages), such as `fix: tapping the lamp no longer drops it`.
 6. **Check it:** `bash Tools/check-repo.sh`. It says what's wrong and what to do about it. If you changed the simulation, run `bash Tools/test-sim.sh` too.
-7. **Open a pull request** and fill in its checklist. GitHub runs the same checks, and the change merges once they pass.
+7. **Open a pull request** and fill in its checklist. GitHub runs the same checks, and the change merges once they pass and any review it needs is done.
 
 New to Git, or stuck? [Saving your work](docs/guides/saving-your-work.md) has every click, and how to undo each kind of mistake.
 
@@ -23,7 +23,7 @@ Two pull requests that change the same line stop each other. A few files are tou
 | File | What to do |
 | --- | --- |
 | `CHANGELOG.md` | Leave it alone. Add [a file in docs/changes](docs/changes/README.md) |
-| `docs/status.md` | Don't solve a conflict by hand. Bring in `main`, run `python3 Tools/status.py`, and commit what it writes |
+| `docs/status.md` | Leave it alone. Pull requests don't commit it: the daily checks bring it up to date. If it conflicts anyway, take main's copy: `git checkout origin/main -- docs/status.md` |
 | The test count in the [simulation's README](Plugins/FeloniousSim/README.md) | Bring in `main` last, and `python3 Tools/check-docs.py` says what the number has to be |
 
 Bring in `main` right before you merge: `git fetch origin main`, then `git merge origin/main`.

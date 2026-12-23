@@ -34,6 +34,35 @@ A worry was that opening a jar again and again could stand in for drying. It was
 
 Jarring early saves little or no time and ruins the batch with mold. Buds that are nearly dry lose less (safety 44 to 82 out of 100). That is how the books describe it, so **nothing needs fixing here**. Version one has no drying stage at all: buds are cut already dry.
 
+## Fact check: times, sizes and strengths
+
+The rule from the developer: the game uses facts. Plant speed is the exception, because real grows take months. So the test is whether the proportions are true, not the hours.
+
+| In the game (strain rows, in plant days) | The books and trials | Verdict |
+| --- | --- | --- |
+| Sprouting 2 days | Usually 2 to 14 days (Grow Bible, Horticulture) | True, at the quick end |
+| Seedling 10 to 12 days | 1 to 6 weeks (Grow Bible, Handbook) | True |
+| Leafy growth 14 to 18 days before flowering can start | 1 to 5 months, as long as the grower chooses (Grow Bible) | Short on purpose. The grower still chooses when to end it on the strains that flower by light |
+| Flowering 42 days (autoflower), 56 and 63 days (the others) | Commonly 6 to 10 weeks (Horticulture) | True |
+| Autoflower ripe 72 days from seed, the others about 85 to 91 | Autoflowers about 60 days against 74 to 85 (greenhouse trial) | True in proportion |
+| Best window to cut: 8 to 12 days | Perhaps 5 to 7 days (Horticulture) | A little kind |
+| Drying: gentle from 6 days, best at 10, mold after 16 | 5 to 7 days (Horticulture), at least a week (Handbook). The books differ; the game sits between them | True |
+| Curing: half the gain in the first 7 days | Days to 2 weeks (Horticulture), up to 8 weeks (Grow Bible) | True, following Horticulture |
+| Fresh buds are three quarters water | Dry weight is about a quarter of fresh (Botany, Horticulture) | True |
+| Autoflower harvest 28 g against 45 to 95 g | A third to a ninth per plant (the two trials) | True |
+| Strength 13 to 20% | Street average about 12% in 2014, the best past 25% (Health) | True |
+| Bought seed 99% female, loose bag seed 50% | About half of ordinary seed is male (Botany, Rosenthal) | True |
+| Cut early: half strength. Cut late: strength fades | Early is weaker, late is fading and sleepier (Botany, Horticulture) | True |
+
+**The proportions hold, so no speed or balance numbers need to change**, and the demo's first week stays as tuned.
+
+**Bent on purpose, and kept:** plants live about 18 to 20 times faster than real ones. Version one cuts buds already dry, because it has no drying step yet. Damp buds can't be bagged (idea 1).
+
+**Game text that contradicts the books** (demo version 4 lines; a text fix has been handed on):
+
+- The contact says to cut when "the little hairs go from white to amber", and the journal says "hairs mostly amber". Hairs turn from white to orange-brown. It is the resin heads, seen through the magnifier, that go from clear to cloudy to amber, and the game's own model puts the peak at cloudy with amber only starting (Horticulture; Rosenthal prefers amber, so the books differ and the game follows Horticulture).
+- The sick-customer messages describe a stomach illness. See the smaller notes below.
+
 ## One rule that is wrong
 
 **A plant flowers because of one long, unbroken night.** Botany and Rosenthal both say this. The game counts the lit hours in the last day instead, so two short nights add up to one long one, and a lamp switched on and off twice a day makes a plant flower. The fix is small: look for the longest dark stretch. A steady timer would flower at the same hour as today. It only affects the strains that flower by light, not version one's.
