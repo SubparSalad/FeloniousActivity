@@ -36,6 +36,14 @@ Type these into the console while playing, and press Enter.
 | `show collision` | Draws collision shapes, including invisible walls. Type it again to turn it off |
 | `slomo 0.25` | Slow motion, to watch something that happens too fast. `slomo 1` is normal speed |
 | `t.MaxFPS 30` | Caps the frame rate, to feel the game on a slower PC. `t.MaxFPS 0` removes the cap |
+| `fa.Look` | Shows what the plant, the buds, the money and the orders are doing |
+| `fa.SkipHours 8` | Moves the game on by 8 in-game hours |
+| `fa.Grow` | Grows the plant to ripe without moving the day |
+| `fa.Plant 0.8 0.5` | Sets the plant's stress and health, 0 to 1 |
+| `fa.Cash 300` | Puts $300 in the jar |
+| `fa.NextOrder` | Skips ahead until a customer texts |
+
+The `fa.` commands are the project's own, and have not been tried in Unreal yet. [The debug room](debug-room.md) explains them.
 
 Write down `stat fps` in the same spot of the studio now and then. A sudden drop after a change is a bug too. For numbers you can trust, use a packaged build: [Measuring speed](measuring-speed.md). To find what's behind a drop: [When the game is slow](when-the-game-is-slow.md).
 
@@ -95,6 +103,8 @@ bash Tools/test-sim.sh
 ```
 
 It takes a minute or two and ends by saying how many tests passed. If one fails, don't change the test: tell Claude which one, and what you changed. [The plugin's README](../../Plugins/FeloniousSim/README.md#run-the-tests-on-your-pc) says what it needs.
+
+A second check plays the simulations at the size the game grows to, and says when a change made one much slower. `bash Tools/sim-speed.sh` runs it, and [The simulation's speed](simulation-speed.md) says how to read it.
 
 Tests that need Unreal itself join them in [build week 1](build-weeks/weeks-01-04.md#part-5-the-first-automated-test-in-the-editor): your imported tables, the pot, and a save that is written and loaded. They run with one command too, and [Tests inside Unreal](tests-in-unreal.md) explains them:
 

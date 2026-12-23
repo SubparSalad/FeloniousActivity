@@ -1073,7 +1073,7 @@ SIM_TEST("the affidavit: a detective with more kinds of evidence than places lis
 
 SIM_TEST("the affidavit: no other choice of items would have done better with the judge, in 300 made-up cases")
 {
-	const FData Data = Exact(Stage2());
+	const FData Table = Exact(Stage2());
 	const EEvidence Kinds[] = { EEvidence::NeighborTip, EEvidence::SmellComplaint, EEvidence::WitnessStatement, EEvidence::UtilityRecords,
 		EEvidence::TrashPull, EEvidence::PatrolSighting, EEvidence::CustomerTalks, EEvidence::UndercoverBuy, EEvidence::PlainView,
 		EEvidence::KnownAssociates, EEvidence::CrewStatement, EEvidence::CrewTip };
@@ -1083,11 +1083,26 @@ SIM_TEST("the affidavit: no other choice of items would have done better with th
 	int Signed = 0;
 	for (int Run = 0; Run < 300; ++Run)
 	{
+		// Every other case is judged by other rules than the table's: how many sources a warrant
+		// needs, what a source needs to count, where the line is, and whether extra sources add anything.
+		FData Data = Table;
+		if (Run % 2 == 1)
+		{
+			for (FWarrantRow& Row : Data.Warrants)
+			{
+				Row.MinSources = 1 + static_cast<int>(Next(3));
+			}
+			Data.Rules.SourceCountsFrom = 4.f * static_cast<float>(Next(4));
+			Data.Rules.ProbableCauseAt = 5.f + static_cast<float>(Next(30));
+			Data.Rules.CorroborationPercent = Run % 4 == 1 ? 0.f : Data.Rules.CorroborationPercent;
+		}
 		FCase Case = Start(Data);
 		const int Count = 2 + static_cast<int>(Next(11)); // 2 to 12 items
 		for (int Index = 0; Index < Count; ++Index)
 		{
-			const EEvidence Kind = Kinds[Next(static_cast<std::uint32_t>(KindCount))];
+			// Under the other rules half the items are undercover buys, so one strong source
+			// often competes with a second, weaker one for the last place.
+			const EEvidence Kind = Run % 2 == 1 && Next(2) == 0 ? EEvidence::UndercoverBuy : Kinds[Next(static_cast<std::uint32_t>(KindCount))];
 			// Mostly weak, sometimes strong, and often just either side of the 5 points a source needs to count.
 			const std::uint32_t Shape = Next(4);
 			const float Strength = Shape == 0 ? 0.25f * static_cast<float>(1 + Next(8)) : Shape == 1 ? 4.f + 0.25f * static_cast<float>(Next(9))
@@ -1096,7 +1111,7 @@ SIM_TEST("the affidavit: no other choice of items would have done better with th
 		}
 		const EWarrant Type = Run % 3 == 2 ? EWarrant::Arrest : EWarrant::Search;
 		const FLink Place = Type == EWarrant::Search ? Home : Me;
-		const int Room = Run % 5 == 4 ? 3 : Data.Warrants[static_cast<int>(Type)].MaxItems;
+		const int Room = Run % 2 == 1 ? 1 + static_cast<int>(Next(4)) : Run % 5 == 4 ? 3 : Data.Warrants[static_cast<int>(Type)].MaxItems;
 		int Items[MaxAffidavitItems] = {};
 		const int Listed = BuildAffidavit(Case, Data, Type, Place, Items, Room);
 		const FRuling Ruling = JudgeWarrant(Case, Data, Type, Items, Listed, Place);
