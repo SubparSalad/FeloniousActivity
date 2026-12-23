@@ -26,6 +26,10 @@ namespace CraftSim
 			return A < B ? A : B;
 		}
 
+		// A pan holding the whole batch can come out a hair heavier than the batch, from rounding
+		// in the sum of its grabs. Less than half a milligram is that hair, never buds.
+		constexpr float ReadingNoiseGrams = 0.0005f;
+
 		// A whole level from a table number, safe against NaN and nonsense.
 		int WholeLevel(float Value)
 		{
@@ -329,6 +333,14 @@ namespace CraftSim
 		return Positive(Average * (1.f + Variation * (2.f * NextUnit(Random) - 1.f)));
 	}
 
+	float SettlePan(FPan& Pan, const PlantSim::FBatch& Batch)
+	{
+		const float On = Positive(Pan.TrueGrams);
+		const float Have = Positive(PlantSim::WeightGrams(Batch));
+		Pan.TrueGrams = Smaller(On, Have);
+		return On - Pan.TrueGrams;
+	}
+
 	float GramsLeftOffPan(const PlantSim::FBatch& Batch, const FPan& Pan)
 	{
 		return Positive(PlantSim::WeightGrams(Batch) - Positive(Pan.TrueGrams));
@@ -369,7 +381,17 @@ namespace CraftSim
 	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
 		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag, float ScaleDriftGrams)
 	{
+		// The batch may have shrunk under the pan since the last grab: the other player's hands in
+		// the jar, a burp, hours of drying. The pan settles first, whatever comes next, so no buds
+		// stay on the scale that are nowhere. If the scale then shows less than it did, nothing is
+		// sealed: a bag never seals at a weight the scale wasn't showing.
+		const float ShownBefore = ScaleReading(Pan.TrueGrams, ScaleStepGrams, ScaleDriftGrams);
+		SettlePan(Pan, Batch);
 		if (!(Pan.TrueGrams > 0.f))
+		{
+			return false;
+		}
+		if (ShownBefore - ScaleReading(Pan.TrueGrams, ScaleStepGrams, ScaleDriftGrams) > ReadingNoiseGrams)
 		{
 			return false;
 		}

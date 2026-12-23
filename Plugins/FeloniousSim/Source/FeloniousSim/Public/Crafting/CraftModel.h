@@ -250,11 +250,21 @@ namespace CraftSim
 	// The size of one grab.
 	float GrabSize(const FRules& Rules, EGrab Grab, FRandom& Random);
 
-	// Buds on the scale pan. They stay part of their batch until the bag is sealed.
+	// Buds on the scale pan. They stay part of their batch until the bag is sealed, so the pan
+	// can never hold more than its batch has. The pan's own grabs keep to that. Anything else that
+	// shrinks the batch doesn't know about the pan: the other player's hands in the jar, a burp,
+	// hours of drying. See SettlePan.
 	struct FPan
 	{
 		float TrueGrams = 0.f;
 	};
+
+	// Lowers the pan to what its batch still has, when the batch has shrunk under it. Returns the
+	// grams that came off the pan: 0 when the batch covers it. Call it after anything but the
+	// pan's own grabs and SealBag changed the batch, and before showing the reading, so the scale
+	// never shows buds that are gone. Whoever else takes from the batch may take GramsLeftOffPan
+	// at most: the buds on the pan are spoken for.
+	float SettlePan(FPan& Pan, const PlantSim::FBatch& Batch);
 
 	// Grams of the batch not already on the pan.
 	float GramsLeftOffPan(const PlantSim::FBatch& Batch, const FPan& Pan);
@@ -293,6 +303,9 @@ namespace CraftSim
 	// Returns false, and changes nothing, if the pan is empty or the buds are still too
 	// wet to sell (PlantSim::FQuality::bReadyToSell): fresh-cut buds weigh four times what
 	// they do dry, and nobody pays for the water. Ask before the player starts weighing.
+	// It settles the pan first (SettlePan). If the scale then shows less than it did, it returns
+	// false with only the pan changed: show the new reading and let the player decide, because a
+	// bag never seals at a weight the scale wasn't showing.
 	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
 		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag, float ScaleDriftGrams = 0.f);
 }

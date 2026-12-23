@@ -879,6 +879,9 @@ namespace
 			GearSim::FGear& Scale = Gear.at("Scale_Pocket");
 			GearSim::UseOn(Scale, ScaleRow, static_cast<int>(Economy.Minute / EconomySim::MinutesPerDay) + 1);
 			const float Drift = GearSim::ScaleDrift(Scale, ScaleRow);
+			// Buds can sit on the pan for days while the tray dries, is burped and is picked over. The
+			// scale is read after the pan has settled to what is left of the tray, as the game shows it.
+			Did["found less on the scale than was left on it"] += CraftSim::SettlePan(Tray.Pan, Tray.Batch) > 0.f ? 1 : 0;
 			for (int Grab = 0; Grab < 60 && CraftSim::ScaleReading(Tray.Pan.TrueGrams, DisplayStep, Drift) < Wanted; ++Grab)
 			{
 				const bool bClose = Tray.Pan.TrueGrams > Wanted - 1.f;
@@ -1423,6 +1426,7 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 		Happened(2, "lost the stash");
 		Happened(2, "took the new look off the stash");
 		Happened(2, "crafted with shaking hands");
+		Happened(2, "found less on the scale than was left on it");
 		Happened(3, "banded a brick");
 		Happened(3, "moved a brick");
 		Happened(4, "seeded a plant");
