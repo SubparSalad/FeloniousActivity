@@ -1,0 +1,9 @@
+Name,Version,Order,CompletesOn,StartsAfter,Clock,StallFor,Plays,NudgeTarget,NudgeSound,NudgeMotion,Notes
+OpenCloset,1,1,Room.Closet.Opened,Awake,RealSeconds,60,OncePerDay,BP_ClosetDoor,SW_ClosetCreak_Short,Curve_ClosetDoor_Creak,"The closet door creaks open a few centimetres and the lamp's hum swells for a moment. Only while the door is shut."
+FillPot,1,2,Grow.Pot.Filled,OpenCloset,RealSeconds,45,OncePerDay,BP_SoilBag,SW_SoilBagSlump,Curve_SoilBag_Slump,"The soil bag slumps on the shelf with a soft thump."
+PlantSeed,1,3,Grow.Seed.Planted,FillPot,RealSeconds,45,OncePerDay,BP_SeedPacket,SW_SeedPacketRattle,Curve_SeedPacket_Rattle,"The seed packet slides on the shelf and rattles."
+FirstWatering,1,4,Grow.Plant.Watered,PlantSeed,RealSeconds,90,OncePerDay,BP_WateringCan,SW_CanDrip,Curve_Drip_Fall,"A single drip from the watering can's spout."
+SkipQuiet,1,5,Time.Sleep.Started,NothingPending,RealSeconds,45,OncePerQuietStretch,BP_Mattress,MS_Yawn,None,"Before night, with nothing pending: a yawn, and a beam of light falls across the mattress. While there's enough to sell for one order it also waits until VisitFirstHour in DT_GameRules."
+GoToBed,1,6,Time.Sleep.Started,NightStart,GameMinutes,30,OncePerDay,BP_Mattress,MS_Yawn,None,"After NightStartHour in DT_GameRules: a yawn, and the closet light finds the mattress."
+ReadText,1,7,Phone.Opened,TextArrives,Phone,0,UntilDone,BP_Phone,MS_PhoneBuzz,None,"The phone buzzes again. How often and how many times are the phone's own numbers in DT_GameRules, so StallFor stays 0."
+AnswerDoor,1,8,Visitor.Answered,Knock,Door,0,UntilDone,BP_FrontDoor,None,None,"The regular knocks again with their own knock (Knock and KnockAgainMinutes in DT_HallPeople) until DoorWaitMinutes in DT_GameRules runs out, so StallFor stays 0."
