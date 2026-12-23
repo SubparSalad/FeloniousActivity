@@ -14,7 +14,7 @@ The game is an early prototype with nothing public to play yet, and these pages 
 | --- | --- |
 | [Project status](status.md) | What exists for each part of the game, and what comes next? |
 | [Roadmap](roadmap.md) | What gets built, in what order, and what counts as done at each stage? |
-| [One-room demo](one-room-demo.md) | What goes into the first playable version, feature by feature? |
+| [One-room demo](one-room-demo.md) | What goes into version one of the demo, feature by feature? |
 | [Browser version](../Tools/prototype/README.md) | What can be played today, and how does it differ from the planned game? |
 | [Content rules](content-rules.md) | Which rules must every feature and line of text pass? |
 | [Patch notes](patch-notes/README.md) | What's new, told without technical detail or story spoilers? |
@@ -41,7 +41,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 
 | Page | What it answers |
 | --- | --- |
-| [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try another number, and what gets checked? |
+| [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, and how could it earn money? |
 
 ## Later in the game
@@ -50,7 +50,7 @@ These are mostly designs for after version one, some with rules written, tested 
 
 | Page | What it answers |
 | --- | --- |
-| [Progression](progression.md) | How does a player climb from one room to the way out? |
+| [Progression](progression.md) | How does a player climb from one room to going legit or walking away? |
 | [The deputy on your street](street-deputy.md) | What does the deputy on foot see from stage 2, and what happens then? |
 | [After the arrest](after-the-arrest.md) | What do you do once caught, from booking to court and jail? |
 | [Front businesses](fronts.md) | How does owning the laundromat work, and what can an investigator see? |
@@ -61,7 +61,7 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Grow problems](proposals/grow-problems.md) | What can go wrong with a grow from demo version 4, and what fixes it? |
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
 | [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
-| [Achievements](achievements.md) | What will the game remember and reward about how you played? |
+| [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
 | [Multiplayer](multiplayer.md) | How will co-op work: what lives on the server, and who owns a save? |
 | [Mods, cheats and security](mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
 
@@ -86,7 +86,7 @@ These pages say how the demo should look, move and sound.
 
 | Page | What it answers |
 | --- | --- |
-| [Visual style](visual-style.md) | Which colors and fonts does version one use, shown on [one sheet](visual-style.svg)? |
+| [Visual style](visual-style.md) | Which colors and fonts are proposed for version one, shown on [one sheet](visual-style.svg)? |
 | [Character sheets](../SourceArt/prompts/characters.md) | How do people stay recognizable across pictures, and what do they look like [side by side](../SourceArt/Characters/cast-lineup.svg)? |
 | [Movement and animation](animation/README.md) | What has to move in version one, and how can it be done free? |
 | [Lighting](level/room-lighting.md) | How should the studio be lit at each hour, setting by setting? |
@@ -100,11 +100,11 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | Page | What it answers |
 | --- | --- |
 | [Simulation plugin](../Plugins/FeloniousSim/README.md) | How does each system work in the code, and how is it tested? |
-| [Saving and loading](../Plugins/FeloniousSim/Saving.md) | What does the save file hold, and why doesn't it break? |
+| [Saving and loading](../Plugins/FeloniousSim/Saving.md) | What does the save file hold, and how is it kept from breaking? |
 | [Game data](../Data/README.md) | Which tables hold the game's numbers, and how were they chosen? |
 | [Changing a number](guides/changing-numbers.md) | How do you change a price or other number, and check it? |
 | [Story tables](../Data/Story/README.md) | Where are the lines for the demo, [arrest](../Data/Story/README.md#the-story-after-an-arrest), [rival](../Data/Story/README.md#the-rival-crews-story) and [crew](../Data/Story/README.md#what-the-crew-says) stories? |
-| [Character tables](../Data/Character/README.md) | What can a player choose for their character, table by table? |
+| [Character tables](../Data/Character/README.md) | What will a player be able to choose for their character, table by table? |
 | [Radio tables](../Data/Radio/README.md) | What can the two news stations say, and what sets each item off? |
 | [Phone tables](../Data/Phone/README.md) | How does each contact write, and what sends each message? |
 | [First-week balance](balance/week-one.md) | What does changing each main number do to version one's first week? |
@@ -143,7 +143,7 @@ This is what was looked up, and what was proposed and decided.
 
 ## Store, marketing and legal
 
-These are drafts written ahead: nothing here has been posted, submitted, signed or bought.
+These are drafts, not legal or money advice: nothing here has been posted, submitted, signed or bought.
 
 | Page | What it answers |
 | --- | --- |
@@ -181,7 +181,7 @@ For when the Unreal build's turn comes: the browser game goes much further first
 | [Your first month](guides/first-month/README.md) | How do you go from never opening Unreal to walking around the studio? |
 | [Build weeks](guides/build-weeks/README.md) | How do you hook the game up in Unreal, week by week? |
 | [When it doesn't work](guides/build-weeks/when-it-doesnt-work.md) | What do you check when a build week goes wrong? |
-| [First build](guides/first-build.md) | What do you do when the first build stops? |
+| [First build](guides/first-build.md) | What do you do when a first build fails? |
 | [Demo screens](guides/demo-screens/README.md) | How do you build version one's 12 screens in the widget editor? |
 | [Blueprint or C++?](guides/blueprint-or-cpp.md) | Does a new thing belong in Blueprints or in C++? |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where does CachyOS differ from Windows tutorials? |
@@ -191,20 +191,20 @@ For when the Unreal build's turn comes: the browser game goes much further first
 
 <details><summary>Design docs, private: they open only for the project's owner</summary>
 
-The living design docs are Claude Docs, and when a page here disagrees with one, the design doc wins.
+The living design docs are Claude Docs, and when a page here disagrees with one, the design doc wins and the page gets updated.
 
 | Doc | What it answers |
 | --- | --- |
 | [Design doc and release order](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) | Which ideas are kept or cut, and in what order do they release? |
-| [Unreal Engine tech plan](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n) | How is the game built, with what milestones, costs and risks? |
+| [Unreal Engine tech plan](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n) | How will the game be built, with what milestones, costs and risks? |
 | [One-room demo plan](https://claude.ai/artifact/QtYfhRUJ9hmutfghk7j1SW) | In what order is version one built, and which version gets each idea? |
 | [Growing and production systems](https://claude.ai/artifact/QvJEPxNW21wyGBC63g6keb) | How do plants, pests, genetics, harvest and the invented lab work? |
 | [Law side: cops, courts and prison](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | How do police, courts and prison work, and what gets built first? |
 | [Economy, money and laundering](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk) | How do prices, customers, money, fronts and laundering work? |
-| [Story and real-world research](https://claude.ai/artifact/PUDESLYiohRfpaKRWcnEuz) | What are the acts and endings, and which real numbers back them? |
+| [Story and real-world research](https://claude.ai/artifact/PUDESLYiohRfpaKRWcnEuz) | What are the acts and endings, and what are the real numbers on prices, policing and prison? |
 | [Crafting system](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy) | How does the player make things by hand, and in which version? |
-| [Outside ideas](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) | Which ideas came from reviews, other games and events, with what evidence? |
-| [Character creation](https://claude.ai/artifact/SCpM5RJLNjG3r4ep1rGCm9) | What can players set for their character, and how is it built? |
+| [Outside ideas](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) | Which ideas came from player reviews, other games, game theory and real events, with what evidence? |
+| [Character creation](https://claude.ai/artifact/SCpM5RJLNjG3r4ep1rGCm9) | What will players be able to set for their character, and how would it be built? |
 
 </details>
 

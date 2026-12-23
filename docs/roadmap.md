@@ -8,13 +8,13 @@ What is being made now, what comes next and what comes later, as Felonious Activ
 
 | Step | What it is | Where it stands |
 | --- | --- | --- |
-| [Browser version](#now-the-browser-version) | The one-room demo as a phone game, on the same rules the 3D game will use. | Now |
-| [Stage 1 in Unreal](#before-launch) | The same room in 3D, built once the browser game has gone much further. | Next |
-| [Stage 2](#stage-2-heat-and-ai-cops) | Heat and AI cops: somebody notices what you do, up to a raid, arrest and bail. | Later |
-| [The deputy test](#the-deputy-test-one-hour-as-a-cop) | One hour played as a sheriff's deputy, to decide about a cop career. | Later |
-| [Stage 3](#stage-3-playable-slice) | One small neighborhood with residents, a front business, a car and co-op. | Later |
-| [Stage 4](#stage-4-demo-then-early-access) | A Steam page, a free demo and playtests, then Early Access. | Later |
-| [After launch](#after-launch) | Five updates, from cooked products to player cops, then more towns and products. | Later |
+| [Browser version](#now-the-browser-version) | The one-room demo as a phone game, on the same rules the 3D game will use. | ![Now](pictures/label-now.svg) |
+| [Stage 1 in Unreal](#before-launch) | The same room in 3D, built once the browser game has gone much further. | ![Later](pictures/label-later.svg) |
+| [Stage 2](#stage-2-heat-and-ai-cops) | Heat and AI cops: somebody notices what you do, up to a raid, arrest and bail. | ![Later](pictures/label-later.svg) |
+| [The deputy test](#the-deputy-test-one-hour-as-a-cop) | One hour played as a sheriff's deputy, to decide about a cop career. | ![Later](pictures/label-later.svg) |
+| [Stage 3](#stage-3-playable-slice) | One small neighborhood with residents, a front business, a car and co-op. | ![Later](pictures/label-later.svg) |
+| [Stage 4](#stage-4-demo-then-early-access) | A Steam page, a free demo and playtests, then Early Access. | ![Later](pictures/label-later.svg) |
+| [After launch](#after-launch) | Five updates, from cooked products to player cops, then more towns and products. | ![Later](pictures/label-later.svg) |
 
 Month ranges are estimates, assuming about 20 to 30 hours a week. The fun check at the end of stage 1 is the first real measure of pace.
 
@@ -30,14 +30,16 @@ It is also a phone game of its own and has to play like one, so it follows this 
 
 | Step | What you get | Where it stands |
 | --- | --- | --- |
-| 1. The goal strip | A guided first minute, with the jar and the rent on screen all day. | Done |
-| 2. Rewards | Cash, finished steps, sealed bags and new plant stages each get a moment. | Done |
-| 3. Tomorrow, at bedtime | One night passes while you're away, and the morning shows what grew. | Done |
-| 4. Jobs and the sticker book | Version one's achievements become jobs the game counts, and old saves still open. | Next |
-| 5. Texts while you were out | After a real day away, one regular has written, with a streak that never punishes a missed day. | Later |
-| 6. Shorter day | An earlier first customer and a shorter day, if a test with the day slider agrees. | Later |
+| 1. The goal strip | A guided first minute, with the jar and the rent on screen all day. | ![Done](pictures/label-done.svg) |
+| 2. Rewards | Cash, finished steps, sealed bags and new plant stages each get a moment. | ![Done](pictures/label-done.svg) |
+| 3. Tomorrow, at bedtime | One night passes while you're away, and the morning shows what grew. | ![Done](pictures/label-done.svg) |
+| 4. Jobs and the sticker book | Version one's achievements become a list of jobs to tick off, and old saves still open. | ![Next](pictures/label-next.svg) |
+| 5. Texts while you were out | After a real day away, one regular has written, with a streak that never punishes a missed day. | ![Later](pictures/label-later.svg) |
+| 6. Shorter day | An earlier first customer and a shorter day, if a playtest says so. | ![Later](pictures/label-later.svg) |
 
-Step 6 needs numbers first: the first customer now comes about 7.5 minutes in, and the aim is a first sale within 4 minutes.
+Step 6 needs new numbers in the data tables: the first customer now comes about 7.5 minutes in, and the aim is a first sale within 4 minutes.
+
+The [grower's cut](#the-growers-cut-before-any-proper-demo), further down, is also planned to be played here first.
 
 ## Before launch
 
@@ -85,7 +87,7 @@ No proper demo is released until the one-room demo is the perfect weed simulator
 
 In Unreal they are about 12 build weeks, after version one's fun check. The plan is to play them in the browser game first, in [eight slices](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first).
 
-If nothing else moves, stage 2's hallway and police slip by about three months.
+If nothing else moves, stage 2's hallway and police slip by about three months. The dates on this page will be counted again when the cut is planned.
 
 #### Later one-room demo versions
 
@@ -111,7 +113,7 @@ Heat and evidence arrive: smell and noise meters, witnesses and a patrolling cop
 
 What you do from the handcuffs to the end of the case is worked out in [After the arrest](after-the-arrest.md). Its rules are written, tested and switched off.
 
-Its [screens are drawn](ui/README.md#stage-2-after-the-arrest), and none of it is in Unreal yet. Stage 2 starts with the smallest version of the arrest, about 4 build weeks; all of it is about 9.
+Its [screens are drawn](ui/README.md#stage-2-after-the-arrest), and none of it is in Unreal yet. Stage 2 starts with the smallest version of the arrest, about 4 build weeks. The whole arrest is about 9.
 
 <details>
 <summary>Build weeks 27 to 52, and idea numbers</summary>
@@ -225,6 +227,6 @@ Every kept idea not listed here joins the stage of the idea it builds on. The st
 
 ## How this page is made
 
-- This is the release order from the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) (a private link, for the project's owner). Numbers like #2 are idea numbers there.
+- This is the release order from the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) (a private link, for the project's owner). Numbers like #2 are idea numbers there, and L30 comes from the law side design.
 - **Rule:** a new idea goes on this list, not into the stage being built.
-- [Project status](status.md) is made from the stage with the hammer and from these checkboxes, so tick a box rather than rewording it.
+- [Project status](status.md) reads the stage with the hammer and these checkboxes, so tick a box rather than rewording it.

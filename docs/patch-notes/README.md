@@ -4,7 +4,8 @@ What's new in Felonious Activity, newest first, without the technical parts and 
 
 [Home](../../README.md) · [Project status](../status.md) · [Roadmap](../roadmap.md) · **Patch notes** · [Bug hunt](../bug-hunt/README.md) · [All docs](../README.md)
 
-**Can you play it?** Not yet. A browser version with one room exists, but it is private, for the developer to test, and there is no public link.
+> [!NOTE]
+> **Can you play it?** Not yet. A browser version with one room exists, but it is private, for the developer to test, and there is no public link.
 
 The first build will be **0.1.0**, a one-room prototype. Until then these notes cover the browser version and what's being built.
 

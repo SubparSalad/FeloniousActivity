@@ -32,6 +32,10 @@ coming = ["code"]
 
 TODAY = 'today = { text = "Play [the plant](@/plant.md#build-it)." }\n'
 
+# The two label pictures, as the summary writes them.
+TESTED = "![Tested, switched off](pictures/label-tested.svg)"
+PLANNED = "![Only planned](pictures/label-planned.svg)"
+
 PLAN = """
 private = {}
 """ + TODAY + """list = [{ heading = "@/plant.md#decisions-for-you", time = "now", later = { P3 = "2" } }]
@@ -105,6 +109,8 @@ class StatusTest(unittest.TestCase):
         self.write("@/README.md", "# Docs\n")
         self.write("@/plant.md", PLANT)
         self.write("@/heat.md", "# Heat\n")
+        for label in ("tested", "planned"):
+            self.write(f"@/pictures/label-{label}.svg", "<svg/>\n")
         self.write("Data/" + "Growing/Plant.csv", "Name\n")
         self.write(".gitignore", "Saved/\n")
         subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
@@ -126,7 +132,7 @@ class StatusTest(unittest.TestCase):
     def test_a_fresh_summary_passes(self):
         self.assertIn("matches the repository", self.run_script("--check"))
         self.assertIn("| [The plant](plant.md) | ✅ | ✅ |  |  |  | [Build week 5](plant.md#build-it) |", self.summary())
-        self.assertIn("| Only planned |", self.summary())
+        self.assertIn(f"| [Heat](heat.md) | {PLANNED} | ✅ |  |", self.summary())
 
     def git(self, *arguments):
         subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
@@ -269,7 +275,7 @@ class StatusTest(unittest.TestCase):
         self.run_script()
         self.assertIn("| Stage 2 (1 part) | None needed | 1 of 1 |", self.summary())
         self.assertIn("<summary>1 part, 1 with tested code</summary>", self.summary())
-        self.assertIn("| Tested, switched off |", self.summary())
+        self.assertIn(f"| [Heat](heat.md) | {TESTED} | ✅ |  | ✅ |", self.summary())
 
     def test_only_stages_still_to_come_are_folded_away(self):
         parts = self.summary().split("## What exists for each part")[1].split("<!--")[0]
@@ -294,7 +300,7 @@ class StatusTest(unittest.TestCase):
     def test_short_words_are_for_the_summary_and_the_phone_keeps_next(self):
         self.write("Tools/status/systems.toml", SYSTEMS + 'next = "A long wait. It has two sentences."\nshort = "Waits for the launch"\n')
         self.run_script()
-        self.assertIn("| Waits for the launch |", self.summary())
+        self.assertIn(f"| {PLANNED} Waits for the launch |", self.summary())
         self.assertNotIn("A long wait", self.summary())
         self.run_script("--page")
         page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
@@ -313,6 +319,65 @@ class StatusTest(unittest.TestCase):
         page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
         self.assertIn("At your PC: grow it", page)
         self.assertIn("You are here", page)
+
+    def test_short_without_next_is_a_typo_worth_naming(self):
+        self.write("Tools/status/systems.toml", SYSTEMS + 'short = "Waits for the launch"\n')
+        self.assertIn('"Heat": `short` is `next` said for ' + named("@/status.md"), self.run_script(code=1))
+
+    def test_a_later_part_with_nothing_left_to_make_isnt_called_planned(self):
+        paper = SYSTEMS.replace('coming = ["code"]', 'unreal = []')
+        self.write("Tools/status/systems.toml", paper)
+        self.run_script()
+        self.assertIn("| [Heat](heat.md) | Written, nothing to build | ✅ |", self.summary())
+        self.write("Tools/status/systems.toml", paper + 'next = "Waits for a reader"\n')
+        self.run_script()
+        self.assertIn("| [Heat](heat.md) | Waits for a reader | ✅ |", self.summary())
+        self.write("Tools/status/systems.toml", SYSTEMS.replace('coming = ["code"]\n', ""))
+        self.run_script()
+        self.assertIn(f"| [Heat](heat.md) | {PLANNED} | ✅ |", self.summary())  # Still to be made in Unreal.
+
+    def test_the_label_pictures_have_to_be_there(self):
+        (self.root / named("@/pictures/label-planned.svg")).unlink()
+        self.assertIn(named("@/pictures/label-planned.svg doesn't exist"), self.run_script("--check", code=1))
+
+    def test_a_new_asset_on_top_of_mains_copy_is_fine(self):
+        self.becomes_main()
+        self.write("Game.uproject", "{}")
+        self.assertIn("ticks it off", self.run_script("--check"))
+
+    def test_a_later_parts_asset_changes_only_the_unreal_part(self):
+        self.write("Tools/status/systems.toml", SYSTEMS.replace('coming = ["code"]', 'unreal = ["BP_Heat"]'))
+        self.run_script()
+        self.becomes_main()
+        self.write("Content/Heat/BP_Heat.uasset", "")
+        self.assertIn("ticks it off", self.run_script("--check"))
+
+    def test_the_phone_page_calls_code_tested_only_where_it_counts_tests(self):
+        self.write("Plugins/" + "FeloniousSim/Source/FeloniousSim/Public/Growing/Row.h", "struct FRow {};\n")
+        self.write("Tools/status/systems.toml", SYSTEMS.replace('unreal = ["BP_Plant"]', 'unreal = ["BP_Plant"]\ncode = ["Growing"]'))
+        self.run_script()
+        self.assertIn("| Version one, now (1 part) | 1 of 1 | 0 of 1 |", self.summary())
+        self.run_script("--page")
+        page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
+        self.assertIn("Code: 1 of 1 for version one", page)
+        self.assertNotIn("Tested code", page)
+
+    def test_without_a_play_link_the_phone_page_still_puts_the_browser_game_first(self):
+        self.run_script("--page")
+        page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
+        browser, choices, unreal = (page.index(words) for words in
+                                    ("the browser version comes first", "When you have a minute", "Later, at your PC"))
+        self.assertTrue(browser < choices < unreal)
+        self.assertIn(named('class="go quiet" href="https://github.com/SubparSalad/FeloniousActivity/blob/main/'
+                            '@/plant.md#build-it">Open the guide'), page)
+        self.assertIn("Build week 5 · Unreal, later", page)
+        self.assertNotIn("At your PC", page)
+        self.write("Game.uproject", "{}")
+        self.run_script("--page")
+        page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
+        self.assertNotIn("the browser version comes first", page)
+        self.assertLess(page.index("At your PC: grow it"), page.index("When you have a minute"))
+        self.assertIn("Build week 5 · At your PC", page)
 
 
 if __name__ == "__main__":

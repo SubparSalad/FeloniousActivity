@@ -63,7 +63,7 @@ MAIN = "origin/main"
 TAKE_MAINS = f"git checkout {MAIN} -- {SUMMARY}"
 
 # What a part can have, in the order it usually gets made.
-FACETS = {"design": "Design", "numbers": "Numbers", "code": "Tested code",
+FACETS = {"design": "Design", "numbers": "Numbers", "code": "Code",
           "content": "Words and drawings", "art": "Art and sound", "unreal": "In Unreal"}
 BEFORE_UNREAL = [facet for facet in FACETS if facet != "unreal"]
 SHORT = {"design": "Design", "numbers": "Numbers", "code": "Code", "content": "Words", "art": "Art"}  # the summary's columns
@@ -72,6 +72,8 @@ FIELDS = {"name", "about", "stage", "version", "tests", "coming", "next", "short
 # The row of links every public page starts with. This page is in bold.
 NAV = ("[Home](../README.md) · **Project status** · [Roadmap](roadmap.md) · [Patch notes](patch-notes/README.md) · "
        "[Bug hunt](bug-hunt/README.md) · [All docs](README.md)")
+# The small coloured pictures the summary uses for a later part's state. Their words are the alt text.
+LABELS = {"tested": "docs/pictures/label-tested.svg", "planned": "docs/pictures/label-planned.svg"}
 
 CHOICES = re.compile(r"\b(decisions?|choices?|questions?|settled)\b", re.I)
 FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.S | re.M)
@@ -204,6 +206,8 @@ def look_at(repository, plan, system, stages):
     for field in ("name", "about", "stage", "design"):
         if not system.get(field):
             problem(where, f"it has no {field}.")
+    if system.get("short") and not system.get("next"):
+        problem(where, "`short` is `next` said for docs/status.md, so it needs a `next` too.")
     if system.get("stage") not in stages:
         problem(where, f"stage \"{system.get('stage')}\" isn't a [[group]] in {PLAN}.")
     coming = system.get("coming", [])
@@ -494,39 +498,58 @@ def write_glance(state):
             cells.append(f"{len(done)} of {len(need)}" if need else "None needed")
         name = re.split(r"[:,]", group["title"])[0] + (", now" if group["stage"] == state["current"] else "")
         lines.append(f"| {name} ({counted(len(inside), 'part')}) | {' | '.join(cells)} |")
-    return lines + ["", "Numbers are the data tables. Tested code is C++ simulation code that has tests of its own. "
-                        "Code for later stages stays switched off until their turn."]
+    return lines + ["", "Numbers means data tables and helper scripts. Tested code is C++ simulation code that has tests "
+                        "of its own. Code for later stages stays switched off until their turn."]
 
 
 def write_parts(state):
-    """A table for each stage, with a mark for each thing a part has. Stages still to come are folded away."""
+    """A table for each stage, with a mark for each thing a part has. Stages still to come are folded away.
+
+    Where a later part stands comes right after its name, so a phone shows it without scrolling sideways."""
     lines = ["## What exists for each part", "",
              "✅ means it's in the repository, ⬜ means it's still to come, and an empty cell means the part doesn't need it.", "",
-             "Words means dialogue, maps and sheets, and Art means models, sounds and pictures. Tap a later stage "
-             "to open it. Months are estimates."]
+             "Words means dialogue and other writing, drawings and maps. Art means models, sounds and pictures. "
+             "Months are estimates.", "",
+             f"Tap the line under a later stage to open it. There, {label('tested', 'Tested, switched off')} means written, "
+             f"tested and switched off, and {label('planned', 'Only planned')} means still to be made."]
+    heads = " | ".join(SHORT[facet] for facet in BEFORE_UNREAL)
+    dashes = " | ".join(":---:" for _ in BEFORE_UNREAL)
     for group, inside, later in by_stage(state):
-        table = [f"| Part | {' | '.join(SHORT[facet] for facet in BEFORE_UNREAL)} | {'Where it stands' if later else 'Unreal guide'} |",
-                 f"| --- | {' | '.join(':---:' for _ in BEFORE_UNREAL)} | --- |"]
+        table = ([f"| Part | Where it stands | {heads} |", f"| --- | --- | {dashes} |"] if later else
+                 [f"| Part | {heads} | Unreal guide |", f"| --- | {dashes} | --- |"])
         for part in inside:
             marks = " | ".join({"there": "✅", "coming": "⬜", "none": ""}[part["state"][facet]] for facet in BEFORE_UNREAL)
             if later:
-                last = stands(part)
+                table.append(f"| {name_link(part)} | {stands(part)} | {marks} |")
             else:
-                last = f"[{part.get('weeks', 'Its build week')}]({from_docs(part['guide'])})" if part.get("guide") else ""
-            table.append(f"| {name_link(part)} | {marks} | {last} |")
+                link = f"[{part.get('weeks', 'Its build week')}]({from_docs(part['guide'])})" if part.get("guide") else ""
+                table.append(f"| {name_link(part)} | {marks} | {link} |")
         if later:
             table = folded(f"{counted(len(inside), 'part')}, {len(tested(inside)) or 'none'} with tested code", table)
         lines += ["", f"### {group['title']}", "", f"{group['when']}.", "", *table]
     return lines
 
 
+def label(kind, words):
+    """One of the LABELS pictures, with the words as its alt text."""
+    return f"![{words}]({from_docs(LABELS[kind])})"
+
+
 def stands(part):
-    """The last column for a part whose stage hasn't come: built and switched off, or only planned."""
-    if said := part.get("short") or part.get("next"):
-        return said
-    if part["state"]["code"] != "there":
-        return "Only planned"
-    return "Tested, switched off" if part["test_count"] else "Written, switched off"
+    """Where a part of a later stage stands: written and switched off, or only planned, then what it waits for.
+
+    A part with nothing left to make, such as a research page, says what it waits for, or that it's written. Nothing
+    here may depend on which assets have arrived: only the part between the Unreal markers follows the project."""
+    waits = part.get("short") or part.get("next")
+    if part["state"]["code"] == "there":
+        if not part["test_count"]:
+            return "Written, switched off"
+        picture = label("tested", "Tested, switched off")
+    elif part["missing"] or part["state"]["unreal"] != "none":
+        picture = label("planned", "Only planned")
+    else:
+        return waits or "Written, nothing to build"
+    return f"{picture} {waits}" if waits else picture
 
 
 def name_link(part):
@@ -753,24 +776,28 @@ def button(place, words, repository=None, quiet=False):
 
 
 def page_next(state, play, count):
-    here = state["here"]
+    """The cards under "Next for you". Until the Unreal project exists, the browser game is first and Unreal is last."""
+    here, early = state["here"], waiting_for_unreal(state)
     cards = []
     if play:
         cards.append("<h3>On your phone: play the first week</h3><p>Version one runs in your browser, on the game's real "
                      "numbers. What's fun and what drags is the most useful thing you can tell us now.</p>"
                      f"<p>{button(play, 'Play it')}</p>")
+    elif early:
+        cards.append("<h3>On your phone: the browser version comes first</h3><p>Version one runs in a phone browser, on the "
+                     "game's real numbers. Open it from your private link, and say what's fun and what drags.</p>")
     if here:
-        early = waiting_for_unreal(state)
-        cards.append(
+        unreal = (
             f"<h3>{'Later, at your PC' if early else 'At your PC'}: {esc(here['first'][:1].lower() + here['first'][1:])}</h3>"
             f"<p>{esc(here['part'])}. "
             + ("It waits while the browser game goes much further. This page can't see your work until session 5 makes the project."
                if early else f"You end it with: {esc(here['name'][:1].lower() + here['name'][1:])}.")
-            + f"</p><p>{button(here['start'], 'Open the guide')}</p>")
+            + f"</p><p>{button(here['start'], 'Open the guide', quiet=early)}</p>")
     else:
-        cards.append("<h3>The fun check is done</h3><p>Every step of version one is ticked off.</p>")
-    cards.append(f"<h3>When you have a minute: {count} choices about version one</h3><p>Nothing is held up by them: "
-                 f"the designs follow the suggested answers. Mark the ones you'd like to change.</p><p>{button('#choices', 'See them', quiet=True)}</p>")
+        unreal = "<h3>The fun check is done</h3><p>Every step of version one is ticked off.</p>"
+    choices = (f"<h3>When you have a minute: {count} choices about version one</h3><p>Nothing is held up by them: the "
+               f"designs follow the suggested answers. Mark the ones you'd like to change.</p><p>{button('#choices', 'See them', quiet=True)}</p>")
+    cards += [choices, unreal] if early else [unreal, choices]
     return "".join(f'<div class="card">{card}</div>' for card in cards)
 
 
@@ -806,7 +833,7 @@ def page_path(state):
 
 def page_parts(state):
     repository, out = state["repository"], []
-    who = {"pc": "At your PC", "claude": "Claude", "wait": ""}
+    who = {"pc": "Unreal, later" if waiting_for_unreal(state) else "At your PC", "claude": "Claude", "wait": ""}
     for group in state["plan"]["group"]:
         inside = [part for part in state["parts"] if part["stage"] == group["stage"]]
         if not inside:
@@ -980,6 +1007,8 @@ def main():
     for _, target in LINK.findall(today):
         if "://" not in target:
             repository.exists(target, f"{PLAN}, [today]")
+    for picture in LABELS.values():
+        repository.exists(picture, "Tools/status.py, the labels")
     steps, here = walk_path(repository, plan)
     state = {"repository": repository, "plan": plan, "current": current, "steps": steps, "here": here,
              "parts": [look_at(repository, plan, system, stages) for system in systems],
