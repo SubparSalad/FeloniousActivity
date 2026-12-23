@@ -214,18 +214,21 @@ SIM_TEST("a jar of any strain weighs what was asked, an empty one is empty, and 
 // ---------------------------------------------------------------------------
 // The name on the label
 
-SIM_TEST("only the first bag of your own harvest waits for a name, and a jar bag keeps the jar's")
+SIM_TEST("a strain sells under its own name, and only a cross you bred waits for one from you")
 {
 	const std::string Jar = "Plumber's Choice";
-	EXPECT_TRUE(DaySim::WaitsForName("", false), "your own first bag waits for a name");
-	EXPECT_TRUE(!DaySim::WaitsForName("", true), "a bag from the jar doesn't: the jar has its name");
-	EXPECT_TRUE(!DaySim::WaitsForName("Closet Gold", false), "the second bag of your own doesn't: it's named");
-	EXPECT_TRUE(!DaySim::WaitsForName("Closet Gold", true), "nor a jar bag after that");
+	const std::string Strain = "Northern Lights Auto";
+	EXPECT_TRUE(!DaySim::WaitsForName("", false), "the first bag of a bought strain, or of the jar, seals at once");
+	EXPECT_TRUE(DaySim::WaitsForName("", true), "the first bag of your own cross waits for a name");
+	EXPECT_TRUE(!DaySim::WaitsForName("Closet Gold", true), "the second bag of it doesn't: it's named");
 
-	EXPECT_TRUE(DaySim::NameOnBag("Closet Gold", Jar, true) == Jar, "a jar bag carries the jar's name");
-	EXPECT_TRUE(DaySim::NameOnBag("Closet Gold", Jar, false) == "Closet Gold", "your own carries yours");
-	EXPECT_TRUE(DaySim::NameOnSale("", Jar) == Jar, "until you have named something, you sell the jar's");
-	EXPECT_TRUE(DaySim::NameOnSale("Closet Gold", Jar) == "Closet Gold", "then your own");
+	EXPECT_TRUE(DaySim::NameOnBag("", Strain, Jar, true) == Jar, "a jar bag carries the jar's name");
+	EXPECT_TRUE(DaySim::NameOnBag("Closet Gold", Strain, Jar, true) == Jar, "also once you have named something");
+	EXPECT_TRUE(DaySim::NameOnBag("", Strain, Jar, false) == Strain, "a harvest carries its strain's");
+	EXPECT_TRUE(DaySim::NameOnBag("Closet Gold", Strain, Jar, false) == "Closet Gold", "or the name you gave it, as in a save from before this rule");
+	EXPECT_TRUE(DaySim::NameOnSale("", Strain, Jar, false) == Jar, "until your first harvest, you sell the jar's");
+	EXPECT_TRUE(DaySim::NameOnSale("", Strain, Jar, true) == Strain, "then the strain you grew");
+	EXPECT_TRUE(DaySim::NameOnSale("Closet Gold", Strain, Jar, true) == "Closet Gold", "or what you called it");
 }
 
 // ---------------------------------------------------------------------------

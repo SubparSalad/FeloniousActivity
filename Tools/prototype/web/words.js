@@ -22,7 +22,7 @@ const REASONS = {
   TrayEmpty: 'Nothing left on the tray',
   PanEmpty: 'Nothing on the pan',
   NoBaggies: 'Out of baggies',
-  NameFirst: 'Name your product first',
+  NameFirst: 'Name your strain first',
   TrimFirst: 'Finish trimming first',
   NameEmpty: 'It needs a name',
   NameTooLong: 'That name is too long',

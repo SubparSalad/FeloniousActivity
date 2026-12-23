@@ -305,198 +305,199 @@ Tag303,Package.PickedUp,Package favor. Starts or gates Plumber_PackageDone.
 Tag304,Power.Bill.High,Power and bills. Starts or gates Pruitt_PowerBill.
 Tag305,Power.Outage,"Power and bills. Starts or gates Doreen_OutageCold, Doreen_OutageWarm, Kai_Outage, Outage_Dark, Plumber_Outage, Pruitt_Outage."
 Tag306,Power.Restored,Power and bills. Starts or gates Power_Back.
-Tag307,Product.Batch.Bad,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Starts or gates Batch_Bad."
-Tag308,Product.Batch.Kept,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Fired in Batch_Bad."
-Tag309,Product.Batch.ThrownOut,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Fired in Batch_Bad. Starts or gates Plumber_BatchOut."
-Tag310,Product.Dried,"Harvest, scale and naming. Starts or gates Plumber_Jars."
-Tag311,Product.Named,"Harvest, scale and naming. Starts or gates Tut_Named."
-Tag312,Rent.Late,Fired by the dialogue; the economy applies it. Fired in Pruitt_FirstShort.
-Tag313,Rent.Paid,"Economy: a rent went through. Starts or gates MoveUp_HintPlumber, MoveUp_HintPruitt."
-Tag314,Rent.Pay,Fired by the dialogue; the economy checks the cash and pays the rent. Fired in Pruitt_FirstRent.
-Tag315,Rent.Raise,Fired by the dialogue; the economy applies it. Fired in Pruitt_NiceThings.
-Tag316,Rent.Surcharge,Fired by the dialogue; the economy applies it. Fired in Pruitt_PowerBill.
-Tag317,Rival.Answer.LetItEnd,Fired by the dialogue; the rival rules act on it (Tools/rival_story.py). Fired in Deal_ThreeDays.
-Tag318,Rival.Answer.Sign,"Fired by the dialogue; the rival rules act on it (Tools/rival_story.py). Fired in Billie_CloseTrouble, Offer_First, SitDown_Trouble, SitDown_TroubleAgain."
-Tag319,Rival.Crew.Folded,"The rival crews: Tools/rival_story.py says when. Starts or gates Gone_Billie, Gone_Pearl, Gone_Plumber, Gone_Rory, Gone_Window."
-Tag320,Rival.Deal.BrokenByThem,The rival crews: Tools/rival_story.py says when. Starts or gates Broken_ByThem.
-Tag321,Rival.Deal.BrokenByYou,"The rival crews: Tools/rival_story.py says when. Starts or gates Broken_ByYou, Broken_ByYouAgain."
-Tag322,Rival.Deal.Ended,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_Ended, Deal_EndedAgain."
-Tag323,Rival.Deal.Line,"The rival crews: Tools/rival_story.py says when. Starts or gates Line_Again, Line_First."
-Tag324,Rival.Deal.NeedsTwo,The rival crews: Tools/rival_story.py says when. Starts or gates Sign_BothOfYou.
-Tag325,Rival.Deal.Offered,"The rival crews: Tools/rival_story.py says when. Starts or gates Offer_Again, Offer_First."
-Tag326,Rival.Deal.Signed,"The rival crews: Tools/rival_story.py says when. Starts or gates Signed_Again, Signed_First."
-Tag327,Rival.Home.Elsewhere,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_ByMail, Billie_AtTheCorner, Face_Van, Osei_WrongDoor."
-Tag328,Rival.Home.Halcyon,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_Who, Billie_Trouble, Face_Window, Osei_Shirts."
-Tag329,Rival.InAll.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Deal, Deal_Invite, Pearl_Deal, Rory_Deal."
-Tag330,Rival.InAll.Quiet,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Quiet, Faye_Hello, Pearl_Quiet, Quiet_Invite, Rory_Quiet."
-Tag331,Rival.InAll.Trouble,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_AtTheCorner, Billie_Trouble, Pearl_Trouble, Rory_Trouble."
-Tag332,Rival.Move.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Rory_Card, Rory_CardAgain."
-Tag333,Rival.Now.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_AskedForYou, Deal_ThreeDays."
-Tag334,Rival.Now.Quiet,The rival crews: Tools/rival_story.py says when. Starts or gates Quiet_Ticket.
-Tag335,Rival.Regular.LeftForThem,"The rival crews: Tools/rival_story.py says when. Starts or gates Faye_Took, Faye_TookAgain."
-Tag336,Rival.Regular.Told,"The rival crews: Tools/rival_story.py says when. Starts or gates Faye_Why, Faye_WhyAgain."
-Tag337,Rival.Sign.LandlordWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Osei_Shirts, Osei_WrongDoor."
-Tag338,Rival.SitDown.Done,"The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_Deal, SitDown_DealAgain, SitDown_First, SitDown_Trouble, SitDown_TroubleAgain."
-Tag339,Rival.SitDown.NotNow,"The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_Gone, SitDown_NobodyToAsk, SitDown_NothingToSay, SitDown_Ticket."
-Tag340,Rival.SitDown.TooSoon,The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_TooSoon.
-Tag341,Rival.Step.Notice,"The rival crews: Tools/rival_story.py says when. Starts or gates Notice_Again, Notice_Card."
-Tag342,Rival.Step.Warning,The rival crews: Tools/rival_story.py says when. Starts or gates Plumber_Warning.
-Tag343,Rival.Step.Watching,"The rival crews: Tools/rival_story.py says when. Starts or gates Face_Van, Face_Window, Rory_Bus."
-Tag344,Rival.StepDown.Notice,The rival crews: Tools/rival_story.py says when. Starts or gates Easier_Notice.
-Tag345,Rival.StepDown.Watching,The rival crews: Tools/rival_story.py says when. Starts or gates Easier_Watching.
-Tag346,Rival.Story.OverAboutThem,The rival crews: Tools/rival_story.py says when. Starts or gates Pearl_StoryOver.
-Tag347,Rival.Story.OverAboutYou,The rival crews: Tools/rival_story.py says when. Starts or gates Kai_StoryOver.
-Tag348,Rival.Traced.LeanOnRegular,"The rival crews: Tools/rival_story.py says when. Starts or gates Traced_LeanOnRegular, Traced_LeanOnRegularAgain."
-Tag349,Rival.Traced.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Traced_SpreadWord, Traced_SpreadWordAgain."
-Tag350,Room.Closet.Opened,"Room and its objects. Starts or gates Tut_FrontedOunce, Tut_Plant."
-Tag351,Room.Feels.Home,"Room and its objects. Starts or gates Home_First, Plumber_Decorating, Pruitt_Pictures."
-Tag352,Room.Floorboard.Opened,"Room and its objects. Starts or gates Floorboard_Found, Secret_Floorboard, Secret_FloorboardShort."
-Tag353,Room.Gift.BusPhoto,Fired by the dialogue; the thing appears in the room. Fired in Lenny_Photo.
-Tag354,Room.Gift.Folder,Fired by the dialogue; the thing appears in the room. Fired in Nadia_Folder.
-Tag355,Room.Gift.GhostDrawing,Fired by the dialogue; the thing appears in the room. Fired in Mom_Box.
-Tag356,Room.Gift.IndexCard,Fired by the dialogue; the thing appears in the room. Fired in Referral_Card.
-Tag357,Room.Gift.MitchCard,Fired by the dialogue; the thing appears in the room. Fired in Undercover_Card.
-Tag358,Room.Gift.NameTag,Fired by the dialogue; the thing appears in the room. Fired in Denise_Job.
-Tag359,Room.Gift.Tin,Fired by the dialogue; the thing appears in the room. Fired in Doreen_Tin.
-Tag360,Room.Gift.TobesClock,Fired by the dialogue; the thing appears in the room. Fired in Stranger_Clock.
-Tag361,Room.Gift.Tomato,Fired by the dialogue; the thing appears in the room. Fired in Denise_Tomato.
-Tag362,Room.Gift.VendingLabel,Fired by the dialogue; the thing appears in the room. Fired in Kai_VendingMachine.
-Tag363,Room.Gift.Wrench,Fired by the dialogue; the thing appears in the room. Fired in Lenny_Wrench.
-Tag364,Room.Grow.Hidden,"Room and its objects. Starts or gates Deputy_Clean, Driver_Clean, Inspection_Clean, Repairman_Clean."
-Tag365,Room.Grow.Visible,"Room and its objects. Starts or gates Deputy_Caught, Driver_Seen, Inspection_Seen, Repairman_Seen."
-Tag366,Room.Pipe.Burst,"Room and its objects. Starts or gates Plumber_RealPlumber, Pruitt_PipeText."
-Tag367,Room.Seed.Found,"Room and its objects. Fired in Home_Seed, Home_SeedLater."
-Tag368,Room.Upgrades.Visible,Room and its objects. Starts or gates Pruitt_NiceThings.
-Tag369,Sale.Completed,Sales at the door. Starts or gates Tut_FirstSale.
-Tag370,Story.Ask.Doreen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_Who. Starts or gates Doreen_Billie, Doreen_BillieCold."
-Tag371,Story.Ask.DoreenByMail,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail. Starts or gates Doreen_ByMail, Doreen_ByMailCold."
-Tag372,Story.Ask.Plumber,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail, Ask_Who. Starts or gates Plumber_Billie."
-Tag373,Story.Billie.Asked,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Ticket. Starts or gates Billie_Semester, Billie_YouAndMe."
-Tag374,Story.Billie.Chair,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Deal, Billie_Quiet, SitDown_First. Starts or gates Plumber_BusStop, Plumber_Doorstep."
-Tag375,Story.Billie.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_YouAndMe. Starts or gates Billie_AtTheCorner, Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Billie_Deal, Billie_Quiet, Billie_Trouble, Deal_Invite, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble, Plumber_BusStop, Plumber_Doorstep, Quiet_Invite, SitDown_Deal, SitDown_First, SitDown_Trouble."
-Tag376,Story.Billie.Named,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Ticket, Billie_Trouble, Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Plumber_Billie, Rory_Rest. Starts or gates Ask_ByMail, Ask_Same, Ask_Who, SitDown_NobodyToAsk, SitDown_NothingToSay."
-Tag377,Story.Billie.Sits,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Deal, Billie_Quiet, Billie_Trouble, SitDown_First. Starts or gates Billie_Ticket."
-Tag378,Story.Boat.No,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Rule_CheckInNoBoat.
-Tag379,Story.Boat.Yes,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Probation_DoneBoat, Rule_CheckInBoat."
-Tag380,Story.Buyback.Taken,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Buyback.
-Tag381,Story.Card.Noticed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Notice_Card. Starts or gates Notice_Again.
-Tag382,Story.Card.Read,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Notice_Card, Quiet_Ticket. Starts or gates Ask_ByMail, Ask_Same, Ask_Who."
-Tag383,Story.Deal.BrokeIt,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Broken_ByYou. Starts or gates Broken_ByYou, Broken_ByYouAgain, Broken_Halves."
-Tag384,Story.Deal.EndedOnce,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Deal_Ended. Starts or gates Deal_Ended, Deal_EndedAgain."
-Tag385,Story.Deal.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First.
-Tag386,Story.Deal.Signed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Signed_First. Starts or gates Broken_Halves, Signed_Again, Signed_First."
-Tag387,Story.Debt.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Front.
-Tag388,Story.Denise.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Hello. Starts or gates Denise_Cuttings, Denise_Job, Denise_Tomato, End_MoveUp_Denise."
-Tag389,Story.Denise.Taught,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Offer. Starts or gates Plumber_Jealous.
-Tag390,Story.Doreen.Cold,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Doreen_KnockCold, Doreen_OutageCold, Doreen_Warning, End_Caught_DoreenCold, End_Evicted_DoreenCold, End_MoveUp_DoreenCold, End_Stayed_DoreenCold."
-Tag391,Story.Doreen.Friendly,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_KnockWarm, Doreen_Lookout, Doreen_OutageWarm, Doreen_Tin, Doreen_VisitorsWarm, End_Caught_DoreenWarm, End_Evicted_DoreenWarm, End_MoveUp_DoreenWarm, End_Stayed_DoreenWarm."
-Tag392,Story.Doreen.Hostile,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Warning.
-Tag393,Story.Doreen.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_NotesWarm. Starts or gates Doreen_Caller.
-Tag394,Story.Doreen.Lookout,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Lookout.
-Tag395,Story.Doreen.Thawed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Key_DoreenCold, Key_DoreenNew. Starts or gates Court_DoreenThawed."
-Tag396,Story.Doreen.Told,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Caller. Starts or gates Court_DoreenTold.
-Tag397,Story.Driver.Saw,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Driver_Seen.
-Tag398,Story.Evicted.KeysReturned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Evicted_Door. Starts or gates End_Evicted_Card, End_Evicted_DoreenCold, End_Evicted_DoreenWarm, End_Evicted_Floorboard, End_Evicted_Kai, End_Evicted_Lenny, End_Evicted_Mom, End_Evicted_Nadia, End_Evicted_PlumberOwed, End_Evicted_PlumberPaid, End_Evicted_Rival."
-Tag399,Story.Face.Seen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Face_Van, Face_Window."
-Tag400,Story.Faye.Asks,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Why, Faye_WhyAgain. Starts or gates Faye_Asks, Faye_WhyAgain."
-Tag401,Story.Faye.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Asks, Faye_Hello, Faye_Mint. Starts or gates Faye_Hello, Faye_Took, Faye_TookAgain, Faye_Why, Faye_WhyAgain."
-Tag402,Story.Faye.Took,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Took, Faye_TookAgain. Starts or gates Faye_Mint, Faye_TookAgain."
-Tag403,Story.Fifteen.Heard,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Gone_Billie. Starts or gates Plumber_Fifteen."
-Tag404,Story.FirstSale.Done,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FirstSale. Starts or gates Kai_Hello, Lenny_Credit, Lenny_Voicemail_Bus, Plumber_Buyback, Plumber_Package, Plumber_Store."
-Tag405,Story.Gone.Rail,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Billie. Starts or gates Gone_Jacket, Gone_JacketWorn."
-Tag406,Story.Jacket.Kept,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Jacket, Jacket_Deal, Jacket_Quiet, Jacket_Trouble. Starts or gates Rory_Jacket."
-Tag407,Story.Jacket.Offered,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Jacket, Jacket_Deal, Jacket_Quiet, Jacket_Trouble. Starts or gates Gone_Jacket, Gone_JacketWorn, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble."
-Tag408,Story.Jacket.Returned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Jacket_Quiet, Jacket_Trouble."
-Tag409,Story.Kai.Friend,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Tacos. Starts or gates End_MoveUp_Kai, Kai_Sunday, Kai_VendingMachine."
-Tag410,Story.Kai.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
-Tag411,Story.Kai.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
-Tag412,Story.Kai.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello. Starts or gates Kai_Outage, Kai_PlusOne, Kai_PocketDial, Kai_RobotCall, Nadia_Hello."
-Tag413,Story.Kai.Visited,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_FirstDoor. Starts or gates After_HomeKai, Back_Kai, Dropped_Kai, End_Caught_Kai, End_Evicted_Kai, End_Stayed_Kai, Kai_Tacos, Kai_WantsIn, News_Kai."
-Tag414,Story.Kai.Warned,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PocketDial.
-Tag415,Story.Key.Doreen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key, LastNight_KeyNoKai. Starts or gates Home_KeyDoreen, Key_DoreenCold, Key_DoreenNew, Key_DoreenWarm."
-Tag416,Story.Key.Kai,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key. Starts or gates Home_KeyKai, Key_Kai."
-Tag417,Story.Key.Kept,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key, LastNight_KeyNoKai. Starts or gates Home_KeyKept."
-Tag418,Story.LastWord.Home,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Home.
-Tag419,Story.LastWord.Plain,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Plain.
-Tag420,Story.LastWord.Sorry,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Sorry.
-Tag421,Story.Lenny.CreditCut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text. Starts or gates Lenny_CreditCut.
-Tag422,Story.Lenny.CreditKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text.
-Tag423,Story.Lenny.Fronted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_Late, LennysSister_Text."
-Tag424,Story.Lenny.HalfPaid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
-Tag425,Story.Lenny.Helped,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Lenny_AfterHelped.
-Tag426,Story.Lenny.PhotoKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Photo. Starts or gates End_MoveUp_LennyPhoto.
-Tag427,Story.Lenny.Pressed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
-Tag428,Story.Lenny.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_PaidCash.
-Tag429,Story.Lenny.SentHome,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Lenny_AfterSentHome.
-Tag430,Story.Lenny.SoldAnyway,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Doreen_SawLenny, Lenny_AfterSold, Lenny_Photo."
-Tag431,Story.Lenny.Steadier,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_AfterHelped, Lenny_AfterSentHome. Starts or gates Lenny_Wrench."
-Tag432,Story.Lenny.WrenchKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Wrench. Starts or gates End_MoveUp_Lenny.
-Tag433,Story.Lie.Cousin,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_One. Starts or gates Lie_Cousin.
-Tag434,Story.Lie.Deliveries,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_Two. Starts or gates Lie_Deliveries.
-Tag435,Story.Lie.Visitors,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_Three. Starts or gates Lie_Visitors.
-Tag436,Story.Line.Crossed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Line_First. Starts or gates Line_Again, Line_First."
-Tag437,Story.Mom.Job.Deliveries,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomDeliveries, Mom_AfterDeliveries."
-Tag438,Story.Mom.Job.NotSaid,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomNotSaid, Mom_AfterNotSaid."
-Tag439,Story.Mom.Job.Plants,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomPlants, Mom_AfterPlants."
-Tag440,Story.Mom.Job.Service,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomService, Mom_AfterService."
-Tag441,Story.Mom.Knows,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call. Starts or gates End_MoveUp_MomKnows, Mom_AfterKnows."
-Tag442,Story.Mom.KnowsGarden,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_GardenJob.
-Tag443,Story.Mom.Missed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call.
-Tag444,Story.Mom.PickedUp,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call. Starts or gates Mom_AfterDeliveries, Mom_AfterNotSaid, Mom_AfterPlants, Mom_AfterService."
-Tag445,Story.MoveUp.Accepted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Cousin, End_MoveUp_Plumber. Starts or gates End_MoveUp_Boxes, End_MoveUp_Card, End_MoveUp_Denise, End_MoveUp_DoreenCold, End_MoveUp_DoreenWarm, End_MoveUp_Floorboard, End_MoveUp_Kai, End_MoveUp_KaiShort, End_MoveUp_Lenny, End_MoveUp_LennyPhoto, End_MoveUp_LennyShort, End_MoveUp_Mom, End_MoveUp_MomDeliveries, End_MoveUp_MomKnows, End_MoveUp_MomNotSaid, End_MoveUp_MomPlants, End_MoveUp_MomService, End_MoveUp_Nadia, End_MoveUp_NadiaShort, End_MoveUp_OldJob, End_MoveUp_Pruitt, End_MoveUp_Tease, End_MoveUp_Tobes, End_MoveUp_Window, End_MoveUp_Wishlist, End_MoveUp_Wren."
-Tag446,Story.MoveUp.Window,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Window.
-Tag447,Story.Norris.Advice,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Cell_Evening. Starts or gates File_Norris.
-Tag448,Story.Norris.Orange,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Cell_Dawn, Cell_DawnAgain. Starts or gates Court_Norris."
-Tag449,Story.Offer.Made,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First. Starts or gates Offer_Again, Offer_First."
-Tag450,Story.Osei.Shirts,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Osei_Shirts, Osei_WrongDoor. Starts or gates Osei_After."
-Tag451,Story.Package.Accepted,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package. Starts or gates Plumber_PackageDone.
-Tag452,Story.Package.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package.
-Tag453,Story.Pearl.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pearl_Hotel. Starts or gates Pearl_Deal, Pearl_Quiet, Pearl_Trouble."
-Tag454,Story.Pearl.Stops,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pearl_Deal, Pearl_Quiet, Pearl_Trouble. Starts or gates Pearl_Hotel."
-Tag455,Story.Pruitt.Warned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pruitt_InspectionFailed, Pruitt_InspectionGrowSeen."
-Tag456,Story.Referral.Loud,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
-Tag457,Story.Referral.Quiet,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
-Tag458,Story.Repairman.Paid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
-Tag459,Story.Repairman.Talks,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
-Tag460,Story.Rival.NoteRead,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rival_Note. Starts or gates Ask_Same, Billie_Semester, End_Evicted_Rival, End_Stayed_Rival, Plumber_Rival."
-Tag461,Story.Rory.Jacket,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Jacket.
-Tag462,Story.Rory.Rest,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Found, Rory_NotFound. Starts or gates Rory_Rest."
-Tag463,Story.Rory.Seen,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Bus.
-Tag464,Story.Rory.Starts,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Card, Rory_Deal, Rory_Quiet, Rory_Trouble. Starts or gates Rory_Window."
-Tag465,Story.Rory.Told,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Rest. Starts or gates Plumber_Graduated, Rory_Card, Rory_CardAgain, Rory_Deal, Rory_Jacket, Rory_Quiet, Rory_Trouble."
-Tag466,Story.Rory.Window,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Window. Starts or gates Rory_Found, Rory_NotFound."
-Tag467,Story.Secret.Found,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Secret_Floorboard, Secret_FloorboardShort. Starts or gates End_MoveUp_Floorboard, Rory_Found, Rory_NotFound."
-Tag468,Story.Sheet.Read,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Property_Sheet. Starts or gates Property_SheetRight, Property_SheetWrong."
-Tag469,Story.Sheet.Wrong,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Property_SheetWrong. Starts or gates File_Sheet.
-Tag470,Story.SitDown.Deal,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in SitDown_Deal. Starts or gates SitDown_DealAgain.
-Tag471,Story.SitDown.Trouble,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in SitDown_Trouble. Starts or gates SitDown_TroubleAgain.
-Tag472,Story.Stayed.Mailbox,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Stayed_Mailbox.
-Tag473,Story.Stayed.Settled,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Stayed_Pruitt. Starts or gates End_Stayed_Card, End_Stayed_DoreenCold, End_Stayed_DoreenWarm, End_Stayed_Kai, End_Stayed_Mailbox, End_Stayed_Mom, End_Stayed_PlumberOwed, End_Stayed_PlumberPaid, End_Stayed_PruittCousin, End_Stayed_Rival, End_Stayed_Wishlist."
-Tag474,Story.Stranger.ClockRefused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Clock.
-Tag475,Story.Stranger.Coming,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PlusOne. Starts or gates End_MoveUp_Tobes, Stranger_Door."
-Tag476,Story.Stranger.FakeBill,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_FakeBill. Starts or gates Kai_FakeBill.
-Tag477,Story.Stranger.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door.
-Tag478,Story.Stranger.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door. Starts or gates Stranger_Closets.
-Tag479,Story.Tobes.Placed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Rest.
-Tag480,Story.Traced.Free,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Traced_LeanOnRegular. Starts or gates Traced_LeanOnRegularAgain.
-Tag481,Story.Traced.Word,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Traced_SpreadWord. Starts or gates Traced_SpreadWordAgain.
-Tag482,Story.Tutorial.Harvested,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Harvested. Starts or gates Plumber_Strains.
-Tag483,Story.Tutorial.ReadyToSell,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FrontedOunce, Tut_Named. Starts or gates Tut_Door."
-Tag484,Story.Tutorial.RulesDone,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Door. Starts or gates Lenny_First.
-Tag485,Story.Tutorial.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_MoveIn. Starts or gates Plumber_Front.
-Tag486,Supply.Ordered,Fired by the dialogue; the economy applies it. Starts or gates Plumber_Squeeze.
-Tag487,Supply.PriceRaise,Fired by the dialogue; the economy applies it. Fired in Plumber_Squeeze. Starts or gates Denise_Cuttings.
-Tag488,Time.Evening,"Clock: fired at each time of day. Starts or gates Denise_Job, Doreen_Door, Doreen_SawLenny, Doreen_Tin, Kai_PlusOne, Kai_PocketDial, Kai_RobotCall, Lenny_Voicemail_Bus, LennysSister_Text, Mom_GardenJob, Mom_Voicemail1, Mom_Voicemail2, Mom_Voicemail3, Nadia_Case, Nadia_Hello, Nadia_Voicemail, Plumber_Package."
-Tag489,Time.Morning,"Clock: fired at each time of day. Starts or gates Kai_FakeBill, Kai_HeardGood, Kai_HeardLight, Kai_Hello, Kai_Sunday, Kai_Tacos, Lenny_AfterHelped, Lenny_AfterSentHome, Lenny_AfterSold, Lenny_Credit, Lenny_CreditCut, Lenny_Late, Lenny_PaidCash, Mom_Box, Mom_Call, Mom_Text, Nadia_AboutWren, Plumber_Calendar, Plumber_Strains, Rival_Note, Robot_Voicemail1, Robot_Voicemail2, Stranger_Closets, Tut_MoveIn."
-Tag490,Time.Night,"Clock: fired at each time of day. Starts or gates Referral_Slow, Tut_Sleep."
-Tag491,Visitor.Arrived.DeliveryDriver,"Door: fired when someone knocks. Starts or gates Driver_Clean, Driver_Seen."
-Tag492,Visitor.Arrived.Inspector,"Door: fired when someone knocks. Starts or gates Inspection_Clean, Inspection_Seen."
-Tag493,Visitor.Arrived.Kai,"Door: fired when someone knocks. Starts or gates Kai_FirstDoor, Kai_VendingMachine, Kai_WantsIn."
-Tag494,Visitor.Arrived.Lenny,"Door: fired when someone knocks. Starts or gates Lenny_FirstDoor, Lenny_Photo, Lenny_Trouble, Lenny_Wrench."
-Tag495,Visitor.Arrived.Nadia,"Door: fired when someone knocks. Starts or gates Nadia_FirstDoor, Nadia_Folder."
-Tag496,Visitor.Arrived.Plumber,"Door: fired when someone knocks. Starts or gates Plumber_CollectPaid, Plumber_CollectShort."
-Tag497,Visitor.Arrived.Pruitt,"Door: fired when someone knocks. Starts or gates Pruitt_FirstRent, Pruitt_FirstShort, Pruitt_NiceThings."
-Tag498,Visitor.Arrived.Referral,"Door: fired when someone knocks. Starts or gates Referral_Card, Referral_FirstDoor."
-Tag499,Visitor.Arrived.Repairman,"Door: fired when someone knocks. Starts or gates Repairman_Clean, Repairman_Seen."
-Tag500,Visitor.Arrived.Stranger,"Door: fired when someone knocks. Starts or gates Stranger_Clock, Stranger_Door."
-Tag501,Visitor.Arrived.Undercover,Door: fired when someone knocks. Starts or gates Undercover_Card.
+Tag307,Product.Bagged,"Harvest, scale and naming. Starts or gates Tut_Bagged."
+Tag308,Product.Batch.Bad,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Starts or gates Batch_Bad."
+Tag309,Product.Batch.Kept,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Fired in Batch_Bad."
+Tag310,Product.Batch.ThrownOut,"A harvest gone bad: the plant simulation finds it, the dialogue says what the player did with it. Fired in Batch_Bad. Starts or gates Plumber_BatchOut."
+Tag311,Product.Dried,"Harvest, scale and naming. Starts or gates Plumber_Jars."
+Tag312,Product.Named,"Harvest, scale and naming. Starts or gates Tut_Named."
+Tag313,Rent.Late,Fired by the dialogue; the economy applies it. Fired in Pruitt_FirstShort.
+Tag314,Rent.Paid,"Economy: a rent went through. Starts or gates MoveUp_HintPlumber, MoveUp_HintPruitt."
+Tag315,Rent.Pay,Fired by the dialogue; the economy checks the cash and pays the rent. Fired in Pruitt_FirstRent.
+Tag316,Rent.Raise,Fired by the dialogue; the economy applies it. Fired in Pruitt_NiceThings.
+Tag317,Rent.Surcharge,Fired by the dialogue; the economy applies it. Fired in Pruitt_PowerBill.
+Tag318,Rival.Answer.LetItEnd,Fired by the dialogue; the rival rules act on it (Tools/rival_story.py). Fired in Deal_ThreeDays.
+Tag319,Rival.Answer.Sign,"Fired by the dialogue; the rival rules act on it (Tools/rival_story.py). Fired in Billie_CloseTrouble, Offer_First, SitDown_Trouble, SitDown_TroubleAgain."
+Tag320,Rival.Crew.Folded,"The rival crews: Tools/rival_story.py says when. Starts or gates Gone_Billie, Gone_Pearl, Gone_Plumber, Gone_Rory, Gone_Window."
+Tag321,Rival.Deal.BrokenByThem,The rival crews: Tools/rival_story.py says when. Starts or gates Broken_ByThem.
+Tag322,Rival.Deal.BrokenByYou,"The rival crews: Tools/rival_story.py says when. Starts or gates Broken_ByYou, Broken_ByYouAgain."
+Tag323,Rival.Deal.Ended,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_Ended, Deal_EndedAgain."
+Tag324,Rival.Deal.Line,"The rival crews: Tools/rival_story.py says when. Starts or gates Line_Again, Line_First."
+Tag325,Rival.Deal.NeedsTwo,The rival crews: Tools/rival_story.py says when. Starts or gates Sign_BothOfYou.
+Tag326,Rival.Deal.Offered,"The rival crews: Tools/rival_story.py says when. Starts or gates Offer_Again, Offer_First."
+Tag327,Rival.Deal.Signed,"The rival crews: Tools/rival_story.py says when. Starts or gates Signed_Again, Signed_First."
+Tag328,Rival.Home.Elsewhere,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_ByMail, Billie_AtTheCorner, Face_Van, Osei_WrongDoor."
+Tag329,Rival.Home.Halcyon,"The rival crews: Tools/rival_story.py says when. Starts or gates Ask_Who, Billie_Trouble, Face_Window, Osei_Shirts."
+Tag330,Rival.InAll.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Deal, Deal_Invite, Pearl_Deal, Rory_Deal."
+Tag331,Rival.InAll.Quiet,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_Quiet, Faye_Hello, Pearl_Quiet, Quiet_Invite, Rory_Quiet."
+Tag332,Rival.InAll.Trouble,"The rival crews: Tools/rival_story.py says when. Starts or gates Billie_AtTheCorner, Billie_Trouble, Pearl_Trouble, Rory_Trouble."
+Tag333,Rival.Move.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Rory_Card, Rory_CardAgain."
+Tag334,Rival.Now.Deal,"The rival crews: Tools/rival_story.py says when. Starts or gates Deal_AskedForYou, Deal_ThreeDays."
+Tag335,Rival.Now.Quiet,The rival crews: Tools/rival_story.py says when. Starts or gates Quiet_Ticket.
+Tag336,Rival.Regular.LeftForThem,"The rival crews: Tools/rival_story.py says when. Starts or gates Faye_Took, Faye_TookAgain."
+Tag337,Rival.Regular.Told,"The rival crews: Tools/rival_story.py says when. Starts or gates Faye_Why, Faye_WhyAgain."
+Tag338,Rival.Sign.LandlordWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Osei_Shirts, Osei_WrongDoor."
+Tag339,Rival.SitDown.Done,"The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_Deal, SitDown_DealAgain, SitDown_First, SitDown_Trouble, SitDown_TroubleAgain."
+Tag340,Rival.SitDown.NotNow,"The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_Gone, SitDown_NobodyToAsk, SitDown_NothingToSay, SitDown_Ticket."
+Tag341,Rival.SitDown.TooSoon,The rival crews: Tools/rival_story.py says when. Starts or gates SitDown_TooSoon.
+Tag342,Rival.Step.Notice,"The rival crews: Tools/rival_story.py says when. Starts or gates Notice_Again, Notice_Card."
+Tag343,Rival.Step.Warning,The rival crews: Tools/rival_story.py says when. Starts or gates Plumber_Warning.
+Tag344,Rival.Step.Watching,"The rival crews: Tools/rival_story.py says when. Starts or gates Face_Van, Face_Window, Rory_Bus."
+Tag345,Rival.StepDown.Notice,The rival crews: Tools/rival_story.py says when. Starts or gates Easier_Notice.
+Tag346,Rival.StepDown.Watching,The rival crews: Tools/rival_story.py says when. Starts or gates Easier_Watching.
+Tag347,Rival.Story.OverAboutThem,The rival crews: Tools/rival_story.py says when. Starts or gates Pearl_StoryOver.
+Tag348,Rival.Story.OverAboutYou,The rival crews: Tools/rival_story.py says when. Starts or gates Kai_StoryOver.
+Tag349,Rival.Traced.LeanOnRegular,"The rival crews: Tools/rival_story.py says when. Starts or gates Traced_LeanOnRegular, Traced_LeanOnRegularAgain."
+Tag350,Rival.Traced.SpreadWord,"The rival crews: Tools/rival_story.py says when. Starts or gates Traced_SpreadWord, Traced_SpreadWordAgain."
+Tag351,Room.Closet.Opened,"Room and its objects. Starts or gates Tut_FrontedOunce, Tut_Plant."
+Tag352,Room.Feels.Home,"Room and its objects. Starts or gates Home_First, Plumber_Decorating, Pruitt_Pictures."
+Tag353,Room.Floorboard.Opened,"Room and its objects. Starts or gates Floorboard_Found, Secret_Floorboard, Secret_FloorboardShort."
+Tag354,Room.Gift.BusPhoto,Fired by the dialogue; the thing appears in the room. Fired in Lenny_Photo.
+Tag355,Room.Gift.Folder,Fired by the dialogue; the thing appears in the room. Fired in Nadia_Folder.
+Tag356,Room.Gift.GhostDrawing,Fired by the dialogue; the thing appears in the room. Fired in Mom_Box.
+Tag357,Room.Gift.IndexCard,Fired by the dialogue; the thing appears in the room. Fired in Referral_Card.
+Tag358,Room.Gift.MitchCard,Fired by the dialogue; the thing appears in the room. Fired in Undercover_Card.
+Tag359,Room.Gift.NameTag,Fired by the dialogue; the thing appears in the room. Fired in Denise_Job.
+Tag360,Room.Gift.Tin,Fired by the dialogue; the thing appears in the room. Fired in Doreen_Tin.
+Tag361,Room.Gift.TobesClock,Fired by the dialogue; the thing appears in the room. Fired in Stranger_Clock.
+Tag362,Room.Gift.Tomato,Fired by the dialogue; the thing appears in the room. Fired in Denise_Tomato.
+Tag363,Room.Gift.VendingLabel,Fired by the dialogue; the thing appears in the room. Fired in Kai_VendingMachine.
+Tag364,Room.Gift.Wrench,Fired by the dialogue; the thing appears in the room. Fired in Lenny_Wrench.
+Tag365,Room.Grow.Hidden,"Room and its objects. Starts or gates Deputy_Clean, Driver_Clean, Inspection_Clean, Repairman_Clean."
+Tag366,Room.Grow.Visible,"Room and its objects. Starts or gates Deputy_Caught, Driver_Seen, Inspection_Seen, Repairman_Seen."
+Tag367,Room.Pipe.Burst,"Room and its objects. Starts or gates Plumber_RealPlumber, Pruitt_PipeText."
+Tag368,Room.Seed.Found,"Room and its objects. Fired in Home_Seed, Home_SeedLater."
+Tag369,Room.Upgrades.Visible,Room and its objects. Starts or gates Pruitt_NiceThings.
+Tag370,Sale.Completed,Sales at the door. Starts or gates Tut_FirstSale.
+Tag371,Story.Ask.Doreen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_Who. Starts or gates Doreen_Billie, Doreen_BillieCold."
+Tag372,Story.Ask.DoreenByMail,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail. Starts or gates Doreen_ByMail, Doreen_ByMailCold."
+Tag373,Story.Ask.Plumber,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Ask_ByMail, Ask_Who. Starts or gates Plumber_Billie."
+Tag374,Story.Billie.Asked,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Ticket. Starts or gates Billie_Semester, Billie_YouAndMe."
+Tag375,Story.Billie.Chair,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_Deal, Billie_Quiet, SitDown_First. Starts or gates Plumber_BusStop, Plumber_Doorstep."
+Tag376,Story.Billie.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_YouAndMe. Starts or gates Billie_AtTheCorner, Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Billie_Deal, Billie_Quiet, Billie_Trouble, Deal_Invite, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble, Plumber_BusStop, Plumber_Doorstep, Quiet_Invite, SitDown_Deal, SitDown_First, SitDown_Trouble."
+Tag377,Story.Billie.Named,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Ticket, Billie_Trouble, Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Plumber_Billie, Rory_Rest. Starts or gates Ask_ByMail, Ask_Same, Ask_Who, SitDown_NobodyToAsk, SitDown_NothingToSay."
+Tag378,Story.Billie.Sits,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_AtTheCorner, Billie_Deal, Billie_Quiet, Billie_Trouble, SitDown_First. Starts or gates Billie_Ticket."
+Tag379,Story.Boat.No,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Rule_CheckInNoBoat.
+Tag380,Story.Boat.Yes,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Boat_File. Starts or gates Probation_DoneBoat, Rule_CheckInBoat."
+Tag381,Story.Buyback.Taken,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Buyback.
+Tag382,Story.Card.Noticed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Notice_Card. Starts or gates Notice_Again.
+Tag383,Story.Card.Read,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Notice_Card, Quiet_Ticket. Starts or gates Ask_ByMail, Ask_Same, Ask_Who."
+Tag384,Story.Deal.BrokeIt,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Broken_ByYou. Starts or gates Broken_ByYou, Broken_ByYouAgain, Broken_Halves."
+Tag385,Story.Deal.EndedOnce,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Deal_Ended. Starts or gates Deal_Ended, Deal_EndedAgain."
+Tag386,Story.Deal.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First.
+Tag387,Story.Deal.Signed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Signed_First. Starts or gates Broken_Halves, Signed_Again, Signed_First."
+Tag388,Story.Debt.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Front.
+Tag389,Story.Denise.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Hello. Starts or gates Denise_Cuttings, Denise_Job, Denise_Tomato, End_MoveUp_Denise."
+Tag390,Story.Denise.Taught,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Denise_Offer. Starts or gates Plumber_Jealous.
+Tag391,Story.Doreen.Cold,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_Billie, Doreen_BillieCold, Doreen_ByMail, Doreen_ByMailCold, Doreen_KnockCold, Doreen_OutageCold, Doreen_Warning, End_Caught_DoreenCold, End_Evicted_DoreenCold, End_MoveUp_DoreenCold, End_Stayed_DoreenCold."
+Tag392,Story.Doreen.Friendly,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Door. Starts or gates Doreen_KnockWarm, Doreen_Lookout, Doreen_OutageWarm, Doreen_Tin, Doreen_VisitorsWarm, End_Caught_DoreenWarm, End_Evicted_DoreenWarm, End_MoveUp_DoreenWarm, End_Stayed_DoreenWarm."
+Tag393,Story.Doreen.Hostile,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Warning.
+Tag394,Story.Doreen.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_NotesWarm. Starts or gates Doreen_Caller.
+Tag395,Story.Doreen.Lookout,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Lookout.
+Tag396,Story.Doreen.Thawed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Key_DoreenCold, Key_DoreenNew. Starts or gates Court_DoreenThawed."
+Tag397,Story.Doreen.Told,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Doreen_Caller. Starts or gates Court_DoreenTold.
+Tag398,Story.Driver.Saw,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Driver_Seen.
+Tag399,Story.Evicted.KeysReturned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Evicted_Door. Starts or gates End_Evicted_Card, End_Evicted_DoreenCold, End_Evicted_DoreenWarm, End_Evicted_Floorboard, End_Evicted_Kai, End_Evicted_Lenny, End_Evicted_Mom, End_Evicted_Nadia, End_Evicted_PlumberOwed, End_Evicted_PlumberPaid, End_Evicted_Rival."
+Tag400,Story.Face.Seen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Face_Van, Face_Window."
+Tag401,Story.Faye.Asks,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Why, Faye_WhyAgain. Starts or gates Faye_Asks, Faye_WhyAgain."
+Tag402,Story.Faye.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Asks, Faye_Hello, Faye_Mint. Starts or gates Faye_Hello, Faye_Took, Faye_TookAgain, Faye_Why, Faye_WhyAgain."
+Tag403,Story.Faye.Took,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Faye_Took, Faye_TookAgain. Starts or gates Faye_Mint, Faye_TookAgain."
+Tag404,Story.Fifteen.Heard,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Billie_CloseDeal, Billie_CloseQuiet, Billie_CloseTrouble, Gone_Billie. Starts or gates Plumber_Fifteen."
+Tag405,Story.FirstSale.Done,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_FirstSale. Starts or gates Kai_Hello, Lenny_Credit, Lenny_Voicemail_Bus, Plumber_Buyback, Plumber_Package, Plumber_Store."
+Tag406,Story.Gone.Rail,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Billie. Starts or gates Gone_Jacket, Gone_JacketWorn."
+Tag407,Story.Jacket.Kept,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Jacket, Jacket_Deal, Jacket_Quiet, Jacket_Trouble. Starts or gates Rory_Jacket."
+Tag408,Story.Jacket.Offered,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Gone_Jacket, Jacket_Deal, Jacket_Quiet, Jacket_Trouble. Starts or gates Gone_Jacket, Gone_JacketWorn, Jacket_Deal, Jacket_Quiet, Jacket_Ready, Jacket_Trouble."
+Tag409,Story.Jacket.Returned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Jacket_Quiet, Jacket_Trouble."
+Tag410,Story.Kai.Friend,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Tacos. Starts or gates End_MoveUp_Kai, Kai_Sunday, Kai_VendingMachine."
+Tag411,Story.Kai.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
+Tag412,Story.Kai.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_WantsIn.
+Tag413,Story.Kai.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello. Starts or gates Kai_Outage, Kai_PlusOne, Kai_PocketDial, Kai_RobotCall, Nadia_Hello."
+Tag414,Story.Kai.Visited,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_FirstDoor. Starts or gates After_HomeKai, Back_Kai, Dropped_Kai, End_Caught_Kai, End_Evicted_Kai, End_Stayed_Kai, Kai_Tacos, Kai_WantsIn, News_Kai."
+Tag415,Story.Kai.Warned,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PocketDial.
+Tag416,Story.Key.Doreen,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key, LastNight_KeyNoKai. Starts or gates Home_KeyDoreen, Key_DoreenCold, Key_DoreenNew, Key_DoreenWarm."
+Tag417,Story.Key.Kai,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key. Starts or gates Home_KeyKai, Key_Kai."
+Tag418,Story.Key.Kept,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LastNight_Key, LastNight_KeyNoKai. Starts or gates Home_KeyKept."
+Tag419,Story.LastWord.Home,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Home.
+Tag420,Story.LastWord.Plain,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Plain.
+Tag421,Story.LastWord.Sorry,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Work_WriteAStatement. Starts or gates LastWord_Sorry.
+Tag422,Story.Lenny.CreditCut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text. Starts or gates Lenny_CreditCut.
+Tag423,Story.Lenny.CreditKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in LennysSister_Text.
+Tag424,Story.Lenny.Fronted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_Late, LennysSister_Text."
+Tag425,Story.Lenny.HalfPaid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
+Tag426,Story.Lenny.Helped,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Lenny_AfterHelped.
+Tag427,Story.Lenny.PhotoKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Photo. Starts or gates End_MoveUp_LennyPhoto.
+Tag428,Story.Lenny.Pressed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Late.
+Tag429,Story.Lenny.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Credit. Starts or gates Lenny_PaidCash.
+Tag430,Story.Lenny.SentHome,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Lenny_AfterSentHome.
+Tag431,Story.Lenny.SoldAnyway,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Trouble. Starts or gates Doreen_SawLenny, Lenny_AfterSold, Lenny_Photo."
+Tag432,Story.Lenny.Steadier,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_AfterHelped, Lenny_AfterSentHome. Starts or gates Lenny_Wrench."
+Tag433,Story.Lenny.WrenchKept,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Lenny_Wrench. Starts or gates End_MoveUp_Lenny.
+Tag434,Story.Lie.Cousin,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_One. Starts or gates Lie_Cousin.
+Tag435,Story.Lie.Deliveries,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_Two. Starts or gates Lie_Deliveries.
+Tag436,Story.Lie.Visitors,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Questions_Three. Starts or gates Lie_Visitors.
+Tag437,Story.Line.Crossed,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Line_First. Starts or gates Line_Again, Line_First."
+Tag438,Story.Mom.Job.Deliveries,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomDeliveries, Mom_AfterDeliveries."
+Tag439,Story.Mom.Job.NotSaid,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomNotSaid, Mom_AfterNotSaid."
+Tag440,Story.Mom.Job.Plants,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomPlants, Mom_AfterPlants."
+Tag441,Story.Mom.Job.Service,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Text. Starts or gates End_MoveUp_MomService, Mom_AfterService."
+Tag442,Story.Mom.Knows,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call. Starts or gates End_MoveUp_MomKnows, Mom_AfterKnows."
+Tag443,Story.Mom.KnowsGarden,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_GardenJob.
+Tag444,Story.Mom.Missed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call.
+Tag445,Story.Mom.PickedUp,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Mom_Call. Starts or gates Mom_AfterDeliveries, Mom_AfterNotSaid, Mom_AfterPlants, Mom_AfterService."
+Tag446,Story.MoveUp.Accepted,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Cousin, End_MoveUp_Plumber. Starts or gates End_MoveUp_Boxes, End_MoveUp_Card, End_MoveUp_Denise, End_MoveUp_DoreenCold, End_MoveUp_DoreenWarm, End_MoveUp_Floorboard, End_MoveUp_Kai, End_MoveUp_KaiShort, End_MoveUp_Lenny, End_MoveUp_LennyPhoto, End_MoveUp_LennyShort, End_MoveUp_Mom, End_MoveUp_MomDeliveries, End_MoveUp_MomKnows, End_MoveUp_MomNotSaid, End_MoveUp_MomPlants, End_MoveUp_MomService, End_MoveUp_Nadia, End_MoveUp_NadiaShort, End_MoveUp_OldJob, End_MoveUp_Pruitt, End_MoveUp_Tease, End_MoveUp_Tobes, End_MoveUp_Window, End_MoveUp_Wishlist, End_MoveUp_Wren."
+Tag447,Story.MoveUp.Window,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_MoveUp_Window.
+Tag448,Story.Norris.Advice,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Cell_Evening. Starts or gates File_Norris.
+Tag449,Story.Norris.Orange,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Cell_Dawn, Cell_DawnAgain. Starts or gates Court_Norris."
+Tag450,Story.Offer.Made,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Offer_First. Starts or gates Offer_Again, Offer_First."
+Tag451,Story.Osei.Shirts,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Osei_Shirts, Osei_WrongDoor. Starts or gates Osei_After."
+Tag452,Story.Package.Accepted,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package. Starts or gates Plumber_PackageDone.
+Tag453,Story.Package.Refused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Plumber_Package.
+Tag454,Story.Pearl.Met,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pearl_Hotel. Starts or gates Pearl_Deal, Pearl_Quiet, Pearl_Trouble."
+Tag455,Story.Pearl.Stops,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pearl_Deal, Pearl_Quiet, Pearl_Trouble. Starts or gates Pearl_Hotel."
+Tag456,Story.Pruitt.Warned,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Pruitt_InspectionFailed, Pruitt_InspectionGrowSeen."
+Tag457,Story.Referral.Loud,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
+Tag458,Story.Referral.Quiet,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_Hello.
+Tag459,Story.Repairman.Paid,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
+Tag460,Story.Repairman.Talks,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Repairman_Seen.
+Tag461,Story.Rival.NoteRead,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rival_Note. Starts or gates Ask_Same, Billie_Semester, End_Evicted_Rival, End_Stayed_Rival, Plumber_Rival."
+Tag462,Story.Rory.Jacket,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Jacket.
+Tag463,Story.Rory.Rest,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Found, Rory_NotFound. Starts or gates Rory_Rest."
+Tag464,Story.Rory.Seen,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Bus.
+Tag465,Story.Rory.Starts,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Card, Rory_Deal, Rory_Quiet, Rory_Trouble. Starts or gates Rory_Window."
+Tag466,Story.Rory.Told,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Rest. Starts or gates Plumber_Graduated, Rory_Card, Rory_CardAgain, Rory_Deal, Rory_Jacket, Rory_Quiet, Rory_Trouble."
+Tag467,Story.Rory.Window,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Window. Starts or gates Rory_Found, Rory_NotFound."
+Tag468,Story.Secret.Found,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Secret_Floorboard, Secret_FloorboardShort. Starts or gates End_MoveUp_Floorboard, Rory_Found, Rory_NotFound."
+Tag469,Story.Sheet.Read,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Property_Sheet. Starts or gates Property_SheetRight, Property_SheetWrong."
+Tag470,Story.Sheet.Wrong,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Property_SheetWrong. Starts or gates File_Sheet.
+Tag471,Story.SitDown.Deal,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in SitDown_Deal. Starts or gates SitDown_DealAgain.
+Tag472,Story.SitDown.Trouble,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in SitDown_Trouble. Starts or gates SitDown_TroubleAgain.
+Tag473,Story.Stayed.Mailbox,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Stayed_Mailbox.
+Tag474,Story.Stayed.Settled,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in End_Stayed_Pruitt. Starts or gates End_Stayed_Card, End_Stayed_DoreenCold, End_Stayed_DoreenWarm, End_Stayed_Kai, End_Stayed_Mailbox, End_Stayed_Mom, End_Stayed_PlumberOwed, End_Stayed_PlumberPaid, End_Stayed_PruittCousin, End_Stayed_Rival, End_Stayed_Wishlist."
+Tag475,Story.Stranger.ClockRefused,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Clock.
+Tag476,Story.Stranger.Coming,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Kai_PlusOne. Starts or gates End_MoveUp_Tobes, Stranger_Door."
+Tag477,Story.Stranger.FakeBill,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_FakeBill. Starts or gates Kai_FakeBill.
+Tag478,Story.Stranger.KeptOut,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door.
+Tag479,Story.Stranger.LetIn,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Stranger_Door. Starts or gates Stranger_Closets.
+Tag480,Story.Tobes.Placed,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Rory_Rest.
+Tag481,Story.Traced.Free,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Traced_LeanOnRegular. Starts or gates Traced_LeanOnRegularAgain.
+Tag482,Story.Traced.Word,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Traced_SpreadWord. Starts or gates Traced_SpreadWordAgain.
+Tag483,Story.Tutorial.Harvested,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Harvested. Starts or gates Plumber_Strains.
+Tag484,Story.Tutorial.ReadyToSell,"Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Bagged, Tut_FrontedOunce. Starts or gates Tut_Door."
+Tag485,Story.Tutorial.RulesDone,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_Door. Starts or gates Lenny_First.
+Tag486,Story.Tutorial.Started,Set by the dialogue: a story flag other scenes can check with OnlyIf. Fired in Tut_MoveIn. Starts or gates Plumber_Front.
+Tag487,Supply.Ordered,Fired by the dialogue; the economy applies it. Starts or gates Plumber_Squeeze.
+Tag488,Supply.PriceRaise,Fired by the dialogue; the economy applies it. Fired in Plumber_Squeeze. Starts or gates Denise_Cuttings.
+Tag489,Time.Evening,"Clock: fired at each time of day. Starts or gates Denise_Job, Doreen_Door, Doreen_SawLenny, Doreen_Tin, Kai_PlusOne, Kai_PocketDial, Kai_RobotCall, Lenny_Voicemail_Bus, LennysSister_Text, Mom_GardenJob, Mom_Voicemail1, Mom_Voicemail2, Mom_Voicemail3, Nadia_Case, Nadia_Hello, Nadia_Voicemail, Plumber_Package."
+Tag490,Time.Morning,"Clock: fired at each time of day. Starts or gates Kai_FakeBill, Kai_HeardGood, Kai_HeardLight, Kai_Hello, Kai_Sunday, Kai_Tacos, Lenny_AfterHelped, Lenny_AfterSentHome, Lenny_AfterSold, Lenny_Credit, Lenny_CreditCut, Lenny_Late, Lenny_PaidCash, Mom_Box, Mom_Call, Mom_Text, Nadia_AboutWren, Plumber_Calendar, Plumber_Strains, Rival_Note, Robot_Voicemail1, Robot_Voicemail2, Stranger_Closets, Tut_MoveIn."
+Tag491,Time.Night,"Clock: fired at each time of day. Starts or gates Referral_Slow, Tut_Sleep."
+Tag492,Visitor.Arrived.DeliveryDriver,"Door: fired when someone knocks. Starts or gates Driver_Clean, Driver_Seen."
+Tag493,Visitor.Arrived.Inspector,"Door: fired when someone knocks. Starts or gates Inspection_Clean, Inspection_Seen."
+Tag494,Visitor.Arrived.Kai,"Door: fired when someone knocks. Starts or gates Kai_FirstDoor, Kai_VendingMachine, Kai_WantsIn."
+Tag495,Visitor.Arrived.Lenny,"Door: fired when someone knocks. Starts or gates Lenny_FirstDoor, Lenny_Photo, Lenny_Trouble, Lenny_Wrench."
+Tag496,Visitor.Arrived.Nadia,"Door: fired when someone knocks. Starts or gates Nadia_FirstDoor, Nadia_Folder."
+Tag497,Visitor.Arrived.Plumber,"Door: fired when someone knocks. Starts or gates Plumber_CollectPaid, Plumber_CollectShort."
+Tag498,Visitor.Arrived.Pruitt,"Door: fired when someone knocks. Starts or gates Pruitt_FirstRent, Pruitt_FirstShort, Pruitt_NiceThings."
+Tag499,Visitor.Arrived.Referral,"Door: fired when someone knocks. Starts or gates Referral_Card, Referral_FirstDoor."
+Tag500,Visitor.Arrived.Repairman,"Door: fired when someone knocks. Starts or gates Repairman_Clean, Repairman_Seen."
+Tag501,Visitor.Arrived.Stranger,"Door: fired when someone knocks. Starts or gates Stranger_Clock, Stranger_Door."
+Tag502,Visitor.Arrived.Undercover,Door: fired when someone knocks. Starts or gates Undercover_Card.

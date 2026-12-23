@@ -61,7 +61,7 @@ function bookHtml(ui) {
     ${view.book.counts ? '' : '<p class="bad">This is a Sandbox run, so nothing new goes in the book.</p>'}
     <div class="card"><h3>Jobs</h3>${todo.length ? `<ul class="jobs">${jobs}</ul>` : '<p>Every sticker is in the book.</p>'}</div>
     <div class="card"><h3>Stickers</h3><ul class="stickers">${stickers}</ul></div>
-    <div class="card"><h3>Your products</h3>${names ? `<dl class="rows names">${names}</dl>` : '<p class="dim">The first name you make up goes here.</p>'}</div>`;
+    <div class="card"><h3>Your products</h3>${names ? `<dl class="rows names">${names}</dl>` : '<p class="dim">When you breed a strain of your own, its name goes here.</p>'}</div>`;
 }
 
 export function createBook(game) {
