@@ -231,16 +231,13 @@ The plant goes back to its real health within an in-game hour or so, because the
 
 How fast the can pours is a tuning number, so it lives in data.
 
-1. Ask Claude:
-
-   > Build week 8, part 1. Add the watering can's pour speed, as the share of a pot it pours per second, to the WateringCan row of DT_Equipment, using its Effect and EffectAmount columns if they fit, with check-data.py updated in the same commit. Start at a quarter of a pot per second. Then tell me how BP_Plant should read it.
-
-2. **Reimport** `DT_Equipment` and check the row.
+1. It's already there. The `WateringCan` row of `DT_Equipment` has a column `PourPotSharePerSecond`: the share of one pot the can pours each second you hold it. It starts at 0.25, a quarter of a pot per second.
+2. **Reimport** `DT_Equipment`, open it, click the `WateringCan` row and check **Pour Pot Share Per Second** says 0.25.
 
 ### Part 2: Pour
 
 1. In `BP_Plant`'s **On Used**, add a case: when **Action** is `HoldUse` and **Held Item** is your watering can Blueprint (a **Cast To** on the can succeeds):
-   - **Get Data Table Row** `DT_Equipment`, `WateringCan`, and read the pour speed the way Claude said.
+   - **Get Data Table Row** `DT_Equipment`, `WateringCan`, and read **Pour Pot Share Per Second** from **Break Equipment Row**. That's the pour speed.
    - Call Plant Growth's **Add Water** with **Pot Share** = pour speed × **Seconds**. **Seconds** is timed by the server and is at most a quarter of a second per call (week 3), so a pour can never be bigger than the player really held it.
 2. **Get Use Prompt:** holding the can, **Verb** `Pour` and **Action** `HoldUse`. The HUD shows `LMB  Pour` with a ring that fills while you hold. With nothing planted, turn **Can Use Now** off, with **Reason** `Needs soil first` when there's no soil and `Nothing planted yet` when there is.
 3. Delete the **5** test key from `BP_Player`.
@@ -304,11 +301,8 @@ The plant model needs one number from the lamp: **the height from the soil to th
 
 ### Part 1: The lamp's chain in data
 
-1. Ask Claude:
-
-   > Build week 9, part 1. The grow lamp hangs on a chain with notches. Put the notch spacing and the number of notches in data, wherever fits best with DT_Equipment and check-data.py, so the lowest notch hangs the lamp about 25 cm above the soil and the highest about 140 cm. Add the notch it starts at too, the one nearest 80 cm above the soil, as docs/level/studio-layout.md hangs it. Tell me the row and column names.
-
-2. Reimport whichever table changed.
+1. It's already there. The `Lamp_GC75` row of `DT_Equipment` has four columns for the chain, all in centimeters above the soil: `HangMinCm` (25, the lowest notch), `HangMaxCm` (140, the highest), `HangStepCm` (5, one notch) and `HangStartCm` (80, where it hangs on day 1, as the [studio layout](../../level/studio-layout.md) hangs it). That makes notch 0 the lowest and notch 23 the highest, and the lamp starts on notch 11.
+2. **Reimport** `DT_Equipment`, open it, click the `Lamp_GC75` row and check those four numbers.
 
 ### Part 2: Build BP_GrowLamp
 
@@ -319,12 +313,12 @@ The plant model needs one number from the lamp: **the height from the soil to th
    - `Lamp`: Static Mesh `SM_GrowLamp_GC75`, attached to `Hook`.
    - `Light`: a **Rect Light** attached to `Lamp`, pointing straight down. Move your closet Rect Light's settings from [session 14](../first-month/week-3.md#session-14-light-the-studio) onto it, then delete the old one from the level. Its Intensity is 40 lumens ([why so few](../../level/room-lighting.md#the-closet-lamp-closet_growlight)).
 3. **Variables:** `Notch` (Integer, **RepNotify**), and `Plant` (type `BP_Plant`, Object Reference, **Instance Editable**).
-4. **OnRep_Notch** (every PC): read the notch spacing and count from the data table, work out the chain length so the lamp hangs at that notch, **Set Relative Scale 3D** on `Chain` with Z = length ÷ 100, and **Set Relative Location** on `Lamp` at Z = -length. Then, only on the server (**Switch Has Authority → Authority**), tell the plant:
+4. **OnRep_Notch** (every PC): read **Hang Min Cm** and **Hang Step Cm** from the `Lamp_GC75` row of `DT_Equipment`. The lamp hangs Hang Min Cm + Notch × Hang Step Cm above the soil. Work out the chain length so the lamp hangs at that height, **Set Relative Scale 3D** on `Chain` with Z = length ÷ 100, and **Set Relative Location** on `Lamp` at Z = -length. Then, only on the server (**Switch Has Authority → Authority**), tell the plant:
    - Lamp height above soil = `Hook`'s **World Location Z** − the chain length you just worked out − (`Plant`'s **Actor Location Z** + 19). The 19 is the top of the soil in the pot model. Don't read it from `Lamp`: if you make the lamp glide to its notch later, it's still at the old height when this runs.
    - Light: **Get Data Table Row** `DT_Equipment`, `Lamp_GC75` → **Break Equipment Row** → **Make Grow Lamp Light**, as in week 5.
-   - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height and **Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
-5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
-6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to the starting notch from the data, about 80 cm above the soil, so the plant gets a lamp height from the start. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away. From the same Switch's **Remote** pin, call `OnRep_Notch` yourself (drag it in from **My Blueprint → Functions**). On a joining player's PC it only runs by itself when the notch isn't 0, so without this a lamp at its lowest notch would hang at the wrong height there.
+   - `Plant` → **Plant Growth** → **Set Lamp** with the light, the height in **In Lamp Height Above Soil Cm**, and **In Lamp On** ticked. Version one's lamp stays on day and night; a timer comes with version 4.
+5. **Add BPI_Usable.** **On Used:** `AdjustUp` (the mouse wheel rolled forward, from week 3) raises one notch and `AdjustDown` lowers one, kept between 0 and the top notch, which is (Hang Max Cm − Hang Min Cm) ÷ Hang Step Cm, with a **Clamp (Integer)**. The server steps it one notch per call, so a player's PC never says what height to use. **Get Use Prompt:** **Verb** `Raise or lower`, **Action** `Adjust`; at the top or bottom notch, add the reason (`As high as it goes`).
+6. **Event BeginPlay → Switch Has Authority → Authority:** set **Notch** to the starting notch, which is (Hang Start Cm − Hang Min Cm) ÷ Hang Step Cm: notch 11, 80 cm above the soil, so the plant gets a lamp height from the start. That height grows a plant you can sell even if nobody touches the lamp ([why](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). Because setting a RepNotify variable in Blueprints runs its OnRep on the server too, the plant hears about it straight away. From the same Switch's **Remote** pin, call `OnRep_Notch` yourself (drag it in from **My Blueprint → Functions**). On a joining player's PC it only runs by itself when the notch isn't 0, so without this a lamp at its lowest notch would hang at the wrong height there.
 7. **The lamp's glow:** give the lamp's `Graybox_Emitter` slot a glowing material, as in [Lamp glow](../../level/room-effects.md#lamp-glow).
 8. In `BP_Plant`, delete the BeginPlay **Set Lamp** from week 5. The lamp tells the plant now.
 9. **Place it:** drag `BP_GrowLamp` into the closet and type Location 265, 175, 260, the `LampHanger` row of the [studio layout](../../level/studio-layout.md#placement-table). That puts `Hook` on the ceiling above the pot. If you placed `GrowLamp` and `LampHanger` by hand, delete both. In the new lamp's Details, set **Plant** to the `BP_Plant` in the level.
@@ -380,7 +374,7 @@ Grow one plant to ready with good care, and let another die of neglect. Both sho
 - [ ] **Checkpoint A:** one plant grown to ready with good care and one dead of neglect, and someone else can tell which is which by looking
 - [ ] One first-timer has played for 15 minutes while you watched, and you've written down where they stalled
 
-**Commits:** `balance: the lamp chain's notches in data`, `feature: raise and lower the grow lamp on its chain`, `art: the grow lamp glows`, `tools: the game keeps a session log for playtests`. Then tick **Weeks 5 to 9** on the [roadmap](../../roadmap.md).
+**Commits:** `feature: raise and lower the grow lamp on its chain`, `art: the grow lamp glows`, `tools: the game keeps a session log for playtests`. Then tick **Weeks 5 to 9** on the [roadmap](../../roadmap.md).
 
 ---
 

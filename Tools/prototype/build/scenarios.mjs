@@ -127,6 +127,13 @@ const scenarios = {
     same(view.summary.moneyLine, null, 'the money line');
   },
 
+  'A tester label is letters and digits, whatever was sent'() {
+    start();
+    take(core.send('new 7 a=b"x\\9'));
+    same(core.truth().tester, 'abx9', 'the label');
+    check(!core.log().includes('a=b'), 'the session log has only the cleaned label');
+  },
+
   'Staying up until 2 in the morning ends the day on the floor'() {
     start();
     plant();
@@ -495,7 +502,7 @@ const scenarios = {
       send('wake');
     }
     same(view.pot.stage, 'Dead', 'the plant');
-    check(line, 'the night before had something to say about it');
+    same(line, 'Narrator_Summary_PlantDied_01', 'the summary you wake up to, whether it died by day or in the night');
     refused('cut', 'NothingToCut');
     refused('seed', 'AlreadyPlanted');
     send('clear');

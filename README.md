@@ -12,7 +12,7 @@ A crime empire sim where you grow it, sell it, wash the money and stay one step 
 ![Stage](https://img.shields.io/badge/stage-1_·_prototype-orange)
 ![Status](https://img.shields.io/badge/status-in_development-yellow)
 
-**[Patch notes](docs/patch-notes/README.md)** · [Roadmap](docs/roadmap.md) · [Project status](docs/status.md)
+**[Patch notes](docs/patch-notes/README.md)** · **[Bug hunt](docs/bug-hunt/README.md)** · [Roadmap](docs/roadmap.md) · [Project status](docs/status.md)
 
 </div>
 
@@ -79,7 +79,7 @@ Day to day, from the repository folder:
 | `bash Tools/sim-speed.sh` | Checks that no change made the simulations much slower at the size the game grows to ([how to read it](docs/guides/simulation-speed.md)) |
 | `bash Tools/check-repo.sh` | Run before every push. Checks big files are in Git LFS and nothing generated is committed, then checks the data tables, the long climb's pacing and the docs |
 | `python3 Tools/check-data.py` | Checks every cell of the data tables in `Data/` before you import them, and says what to put where one is wrong ([how to read it](docs/guides/changing-numbers.md)) |
-| `python3 Tools/check-docs.py` | Checks the docs: every link, file name and test count |
+| `python3 Tools/check-docs.py` | Checks the docs: every link and file name |
 | `python3 Tools/status.py --check` | Says whether the list of parts still fits the repository after you add a page, a table or code. Without `--check` it brings [the project status](docs/status.md) up to date, which the daily checks do and pull requests don't. `--page` builds it as a page for a phone |
 | `python3 Tools/story.py build` | Checks the dialogue tables and rebuilds the readable script after you edit a line |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's floor plan and redraws it after you move something |
@@ -96,6 +96,7 @@ Day to day, from the repository folder:
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
 | `python3 Tools/test-tools.py` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
+| `python3 Tools/bugs.py` | Makes the [bug hunt page](docs/bug-hunt/README.md) from one small file for each bug ([how](docs/bug-hunt/how-to.md)). The daily bug checks run it |
 | `python3 Tools/changes.py` | Shows the changes waiting for the changelog and the next patch notes. `--gather` puts them there ([how](docs/changes/README.md)) |
 
 ## Docs
@@ -110,6 +111,7 @@ Day to day, from the repository folder:
 | [Simulation plugin](Plugins/FeloniousSim/README.md) | How the plant, selling, heat, saves and crafting work, how to test them and how to switch them on in Unreal |
 | [Content rules](docs/content-rules.md) | The ten rules every feature, asset and line of dialogue must pass |
 | [Patch notes](docs/patch-notes/README.md) | What's new, for players and anybody curious |
+| [Bug hunt](docs/bug-hunt/README.md) | Every bug found and what was done about it, by date |
 | [Changelog](CHANGELOG.md) | Every change, with the technical ones, newest first |
 | [Contributing](CONTRIBUTING.md) | How a change gets into the project, from a branch to a merge |
 

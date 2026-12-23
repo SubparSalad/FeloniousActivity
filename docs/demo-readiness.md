@@ -16,8 +16,8 @@ Version one of the [one-room demo](one-room-demo.md), moment by moment: what is 
 | --- | --- | --- | --- |
 | 1 | The Unreal project: make it, switch the plugin on, import the tables, run the tests inside Unreal | You, [first month](guides/first-month/README.md) then [build week 1](guides/build-weeks/weeks-01-04.md) | Everything |
 | 2 | First real compile of the plugin. It has only ever been compiled against stand-ins in `Tools/unreal-stubs`, so expect errors here; [first build](guides/first-build.md) lists the likely ones | You run it, Claude fixes | Everything |
-| 3 | Sunrise and sunset hours are not in `DT_GameRules` | Claude (job 2) | Week 4, time passes |
-| 4 | The watering can's pour speed and the lamp's chain heights are only in the browser prototype's numbers | Claude (job 2) | Weeks 8 and 9 |
+| 3 | Done: sunrise and sunset hours are in `DT_GameRules` | Claude (job 2) | Week 4, time passes |
+| 4 | Done: the watering can's pour speed and the lamp's chain heights are in `DT_Equipment` | Claude (job 2) | Weeks 8 and 9 |
 | 5 | The stash jar's 8 grams are never handed out by the plugin, only by the prototype | Claude (job 4) | Week 11, the first sale on day 1 |
 | 6 | The list of refused product names doesn't exist, and nothing checks a name | Claude (job 1) | Week 13, feature 10 can't pass its test |
 | 7 | No C++ row types for the line, screen text, equipment and crafting tables | Claude (job 5) | Weeks 10 to 14, importing those tables |
@@ -42,13 +42,13 @@ Version one of the [one-room demo](one-room-demo.md), moment by moment: what is 
 | 7 | The lamp and its height | Burn and stretch rules, tested; lamp, hanger, notch sounds and motions | Start height and chain travel in the table (job 2) | Build the lamp Blueprint, then **Checkpoint A** with a first-time player |
 | 8 | Harvest and trim by hand | Harvest and trim rules, tested; tray, scissors, bud; snip sounds | Number of cuts is only in the prototype (job 2) | Import the props, the hold-and-click trim |
 | 9 | The scale and the bags | Weighing rules, bag sizes, scale, bags, stash jar model, scale screen, 8 grams set in `DT_GameRules` | The plugin never hands out the stash jar's grams (job 4) | Lay out the scale screen, make one exact, one light and one heavy bag |
-| 10 | Name your product | Name screen, prompt and refusal lines, the name's place in the save | The refused-names table and the check (job 1); a length limit, where two docs say 16 and 24 (job 2) | Lay out the name screen, try a refused name |
+| 10 | Name your product | Name screen, prompt and refusal lines, the name's place in the save | The refused-names table and the check (job 1); a length limit, now `ProductNameMaxLength` 24 in `DT_GameRules`, to be passed to the check | Lay out the name screen, try a refused name |
 | 11 | The phone buzzes with orders | Order rules, tested; every order text for three regulars; phone model, buzz, screens | Re-buzz timing in the table (job 2); the row type for the lines table (job 5) | Lay out the phone, accept and decline |
 | 12 | Three regulars at the door | Lenny, Kai and Nadia as rows with what they pay and how much a light bag bothers them; hello, thanks and grumble lines; three bodies, knocks, cash | Nothing | Dress the visitor, the knock and hand-over, player 2 watching |
 | 13 | Your price and one line of haggling | Haggle rules and each regular's limits; every haggle line; price and door screens | Price step in the table (job 2) | Lay out the price page, try a fair, a high and a silly price |
 | 14 | The cash jar | Cash lives in the rules; jar model and fill; counting sounds | Nothing here; the "refuse cash from the player's side" test is week 18 work | Place the jar, three sales, then **Checkpoint B** |
 | 15 | Weekly rent | Rent of 160 every 7 days, reminder and rent-taken texts, eviction line and screen drawing | Nothing | Lay out the eviction screen, run to day 7 rich and poor |
-| 16 | End the day: summary, sleep and save | Save system, heavily tested; all 18 summary lines; summary, title and settings drawings; yawns; the mattress's "is coming at" line (added with this page) | Sleep, passing out and line choosing in the plugin (job 4); pass-out hour in the table (job 2) | Lay out the summary, then sleep, quit and restart |
+| 16 | End the day: summary, sleep and save | Save system, heavily tested; all 18 summary lines; summary, title and settings drawings; yawns; the mattress's "is coming at" line (added with this page) | Sleep, passing out and line choosing in the plugin (job 4); the pass-out hour is in the table | Lay out the summary, then sleep, quit and restart |
 | 17 | Satisfying sounds | All six, 49 placeholder files in all, captions for each | Nothing | Drag them in, make the 14 MetaSounds, wire them, the sound-off test |
 | + | [Nudges for a player who stalls](first-ten-minutes.md#nudges-for-a-player-who-stalls) | Every sound and motion; timings in the prototype | The `DT_Onboarding` table (job 3) | Wire each nudge in week 22 |
 
@@ -57,7 +57,7 @@ Version one of the [one-room demo](one-room-demo.md), moment by moment: what is 
 Each is a job another thread can take. None needs the editor.
 
 1. **Refused product names.** A new table of blocked names, its row type, a data check and a server-side check that ignores case and spaces. Needed by week 13.
-2. **Numbers that live only in the prototype.** Sunrise, sunset and pass-out hours, pour speed, lamp start height and travel, trim cuts, price step, name length (settle 16 or 24), phone re-buzz and the bag-text delay move from `Tools/prototype/tuning.csv` into the data tables, with their row types and checks. First needed by week 4.
+2. **Numbers that live only in the prototype. Done:** they are in `DT_GameRules`, `DT_Equipment` and `DT_RecipeSteps`, and product names stay 24 characters. The job was: Sunrise, sunset and pass-out hours, pour speed, lamp start height and travel, trim cuts, price step, name length (settle 16 or 24), phone re-buzz and the bag-text delay move from `Tools/prototype/tuning.csv` into the data tables, with their row types and checks. First needed by week 4.
 3. **The nudge table.** `DT_Onboarding` with the eight steps from the first ten minutes. Needed by week 22.
 4. **Game glue in the plugin.** The stash jar's starting product, naming on the first own bag, phone re-buzz, sleep and passing out, and choosing the summary's money and plant lines exist only in `Tools/prototype/core/Game.cpp`. They move into `Plugins/FeloniousSim` with tests. First needed by week 11.
 5. **Row types.** C++ row types for the tables that have none: lines, characters, story scenes, screen text, captions, soundscape, settings, equipment and the crafting tables. First needed by week 10.

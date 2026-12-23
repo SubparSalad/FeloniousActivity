@@ -16,7 +16,8 @@ What it checks, in every Markdown page (and paths in scripts too):
      Where a page says `Something` in `DT_SomeTable`, the table has it.
   4. Lost pages: every page can be reached by following links from docs/README.md.
   5. The front page: README.md's folder tree lists every top-level folder.
-  6. The test count in the simulation plugin's README is the real number of tests.
+  6. The simulation plugin's README doesn't say how many tests there are. Every pull
+     request with a new test used to change that number, so any two of them collided.
   7. The playtest targets: the printed sheet and the first ten minutes' page give
      the same times as Tools/playtest/targets.csv.
 
@@ -51,7 +52,8 @@ PROPOSED = {
     # docs/mechanics/
     "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HidingSpots", "DT_Items",
     "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
-    "DT_SmellRooms", "DT_SmellSources", "DT_Wallets", "DT_WarmthEvents", "DT_Witnesses",
+    "DT_SmellRooms", "DT_SmellSources", "DT_TenantLessons", "DT_TenantRules", "DT_Wallets",
+    "DT_WarmthEvents", "DT_Witnesses",
     # docs/guides/build-weeks/weeks-39-43.md
     "DT_StreetPeople",
     # docs/guides/build-weeks/weeks-44-47.md
@@ -61,7 +63,7 @@ PROPOSED = {
 }
 
 # Pages that GitHub or a tool shows on its own, so nothing needs to link to them.
-STANDALONE = re.compile(r"^(CLAUDE\.md$|\.github/|docs/changes/|docs/resume/)")
+STANDALONE = re.compile(r"^(CLAUDE\.md$|\.github/|docs/changes/|docs/bug-hunt/bugs/|docs/resume/)")
 
 FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.S | re.M)
 CODE = re.compile(r"`[^`\n]*`")
@@ -75,7 +77,6 @@ ASSET = re.compile(r"\b(?:DT|SM|SW|Curve)_\w+")
 IN_TABLE = re.compile(
     r"`(\w+)`(?: \([^)]*\))?(?: (?:columns?|row|preset))? (?:in|of|from) (?:the )?"
     r"(?:`(\w+)` (?:row|rows|rules|preset) (?:in|of) (?:the )?)?`(?:\w+/)*(DT_\w+)`")
-SIM_TEST = re.compile(r"^\s*SIM_TEST\(", re.M)
 COUNT_CLAIM = re.compile(r"\b(\d+)(?: of (\d+))? tests\b")
 
 problems = []
@@ -206,12 +207,10 @@ def check_front_page(files):
 
 def check_test_count(pages, files):
     readme = f"{PLUGIN}/README.md"
-    tests = sum(len(SIM_TEST.findall((ROOT / name).read_text(encoding="utf-8")))
-                for name in files if name.startswith(f"{PLUGIN}/Tests/") and name.endswith(".cpp"))
     for number, line in enumerate(pages.get(readme, "").split("\n"), 1):
         for claim in COUNT_CLAIM.finditer(line):
-            if any(int(count) != tests for count in claim.groups() if count):
-                problem(f"{readme}:{number}", f"it says \"{claim.group(0)}\", but there are {tests} tests now.")
+            problem(f"{readme}:{number}", f"it says \"{claim.group(0)}\". Leave the number of tests out: two pull requests "
+                    "that each add a test would collide on it. `bash Tools/test-sim.sh` prints the number.")
 
 
 def check_playtest_targets():
@@ -255,7 +254,7 @@ def main():
             print(f"  ✗ {line}")
         print(f"\nFound {len(problems)} problem(s) in the docs.")
         return 1
-    print(f"  ✓ Docs: {len(pages)} pages read, links, names, the test count and the playtest targets are right.")
+    print(f"  ✓ Docs: {len(pages)} pages read, links, names and the playtest targets are right, and no test count is written down.")
     return 0
 
 

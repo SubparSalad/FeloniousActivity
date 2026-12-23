@@ -704,6 +704,20 @@ namespace Stress
 					[&Names](const FBusiness& In) { return SaveSim::WriteFronts(In.Fronts, Names); }, &SimTest::PlayFronts::Step);
 				break;
 			}
+			case SaveSim::Section::Deputy:
+			{
+				const SaveSim::FDeputyNames& Names = SimTest::PlayDeputy::Names();
+				ExerciseLater<DeputySim::FHour>("deputy", Section, Rng, C, bReadersOnly, 60,
+					[&Names](const FSection& In, DeputySim::FHour& Out, std::string& Problem)
+					{
+						const bool bLoaded = SaveSim::ReadDeputy(In, Names, Out, Problem);
+						static const DeputySim::FHour Fresh = SimTest::PlayDeputy::Start();
+						std::copy(std::begin(Fresh.Files), std::end(Fresh.Files), Out.Files); // the case files have sections of their own
+						return bLoaded;
+					},
+					[&Names](const DeputySim::FHour& In) { return SaveSim::WriteDeputy(In, Names); }, &SimTest::PlayDeputy::Step);
+				break;
+			}
 			case SaveSim::Section::Money: Money = &Section; break;
 			case SaveSim::Section::Orders: Orders = &Section; break;
 			case SaveSim::Section::Bills: Bills = &Section; break;

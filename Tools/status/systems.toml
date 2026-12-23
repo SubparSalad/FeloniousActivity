@@ -381,6 +381,15 @@ weeks = "Build weeks 44 to 47"
 guide = "docs/guides/build-weeks/weeks-44-47.md"
 
 [[system]]
+name = "The deputy on your street"
+about = "Some nights a second deputy walks Tallow Street, and how he treats you says where the case stands."
+stage = "2"
+design = ["docs/street-deputy.md"]
+weeks = "Build week 45"
+guide = "docs/guides/build-weeks/weeks-44-47.md#week-45-the-officer-on-tallow-street"
+coming = ["numbers", "code"]
+
+[[system]]
 name = "After the arrest"
 about = "Booking, one phone call from memory, a night in the cell, and a week on bail taking the case apart."
 stage = "2"
@@ -396,8 +405,11 @@ guide = "docs/guides/build-weeks/weeks-48-52.md"
 name = "The deputy test"
 about = "One case at the Halcyon, played alone from the other side of the door."
 stage = "test"
-design = ["docs/proposals/solo-cop-career.md"]
-coming = ["numbers", "code", "content"]
+design = ["docs/proposals/solo-cop-career.md", "Plugins/FeloniousSim/README.md#how-the-deputy-test-works-in-short"]
+numbers = ["Data/Deputy"]
+code = ["Deputy"]
+tests = ["DeputyModelTests.cpp", "DeputySaveTests.cpp"]
+coming = ["content"]
 
 # ------------------------------------------------------- Versions 3 to 5, stage 3
 
@@ -646,6 +658,15 @@ content = ["Data/Story/DT_StoryScenes.csv"]
 coming = ["numbers"]
 
 [[system]]
+name = "The last tenant was you"
+about = "Leave the apartment in one run, and the next run moves into the room you left: your note under the floorboard, and a building that talks about the last one. Picked from the second round of mechanics."
+stage = "4"
+version = 6
+design = ["docs/mechanics/12-the-last-tenant-was-you.md"]
+coming = ["numbers", "code"]
+next = "Version 6's endings, the loose floorboard from version 2, and the player's own file"
+
+[[system]]
 name = "The Steam page"
 about = "What the store page says, what it shows, and which stage makes each claim true."
 stage = "4"
@@ -723,6 +744,23 @@ stage = "after"
 design = ["docs/multiplayer.md", "private:tech"]
 coming = ["code"]
 next = "Needs Unreal built from source first"
+
+[[system]]
+name = "Sandbox run"
+about = "A kind of run with the cheats built in, marked in its save so it earns no achievements."
+stage = "4"
+version = 6
+design = ["docs/mods-cheats-and-security.md#built-in-cheats-the-sandbox-run"]
+coming = ["code"]
+next = "Builds on the debug room's commands, with the difficulty presets"
+
+[[system]]
+name = "Mods"
+about = "After launch. Players add strains, prices, customers and rule presets as plain table files."
+stage = "after"
+design = ["docs/mods-cheats-and-security.md"]
+coming = ["code"]
+next = "A proposed place on the roadmap. Waits for the Early Access launch"
 
 [[system]]
 name = "Player cops"

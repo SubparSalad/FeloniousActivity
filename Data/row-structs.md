@@ -298,6 +298,10 @@ struct FELONIOUSACTIVITY_API FRecipeStepRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Quality")
 	float QualityWeight = 1.f;
 
+	/** How many times the step asks for its move: the cuts in the trim mini-game. 0 means the step is one go. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Step")
+	int32 Repeats = 0;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
@@ -689,6 +693,26 @@ struct FELONIOUSACTIVITY_API FEquipmentRow : public FTableRowBase
 	/** How strong the effect is. Its unit depends on Effect. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
 	float EffectAmount = 0.f;
+
+	/** A watering can: the share of one pot it pours each real second the player holds it. 0 for everything else. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Watering")
+	float PourPotSharePerSecond = 0.f;
+
+	/** A hanging lamp: centimeters above the soil it hangs on day 1. 0 for everything that doesn't hang. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hanging")
+	float HangStartCm = 0.f;
+
+	/** The lowest the chain lets it hang, in centimeters above the soil. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hanging")
+	float HangMinCm = 0.f;
+
+	/** The highest the chain lets it hang, in centimeters above the soil. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hanging")
+	float HangMaxCm = 0.f;
+
+	/** One notch of the chain, in centimeters. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hanging")
+	float HangStepCm = 0.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
@@ -3540,6 +3564,10 @@ The tables in [`Products/`](Products/README.md) start in Update 1, so they have 
 ## Rival rows: not yet
 
 The tables in [`Rivals/`](Rivals/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is [Rivals/README.md](Rivals/README.md), the model that reads the stage 3 rows ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `RivalRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
+
+## Deputy rows: not yet
+
+The tables in [`Deputy/`](Deputy/README.md) belong to the one-hour test after stage 2, so they have no Unreal row structs yet and nothing before then imports them. Until then the column reference is [Deputy/README.md](Deputy/README.md), the model that reads them ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Deputy/DeputyModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Deputy/DeputyModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `DeputyRules` in `DT_GameRules` (`None` in every preset), which is already in `FGameRulesRow`.
 
 ## Rows for running a front: not yet
 

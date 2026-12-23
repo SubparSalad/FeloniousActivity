@@ -13,6 +13,7 @@
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
+#include "Saving/DeputySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
@@ -676,6 +677,8 @@ namespace SaveSim
 			return PropertyVersion;
 		case Section::Fronts:
 			return FrontsVersion;
+		case Section::Deputy:
+			return DeputyVersion;
 		default:
 			return 0;
 		}
