@@ -63,7 +63,8 @@ jobs:
 
   speed:
     name: Simulation speed
-    runs-on: ubuntu-latest
+    # The recorded numbers are from this image's g++ 15. A newer image would bring another compiler.
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
