@@ -28,6 +28,7 @@ public:
 	T* GetOwner() const;
 	virtual UWorld* GetWorld() const override final;
 	ENetMode GetNetMode() const;
+	bool IsRegistered() const;
 	ENetRole GetOwnerRole() const;
 
 	void SetIsReplicated(bool ShouldReplicate);
