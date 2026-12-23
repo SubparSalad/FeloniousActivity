@@ -843,13 +843,13 @@ class Compiler:
         if not nm:
             return
         wanted, there = defaultdict(set), set()
-        for each in objects:
-            listing = subprocess.run([nm, "-C", str(each)], capture_output=True, text=True).stdout
-            for kind, name in re.findall(r"^(?:[0-9a-f]+)?\s+([A-Za-z]) (.+)$", listing, re.M):
-                if kind == "U":
-                    wanted[name].add(each.name.rsplit("-", 1)[0])
-                else:
-                    there.add(name)
+        # One nm for every object: starting it once per file took far longer than the reading. -A puts the file on each line.
+        listing = subprocess.run([nm, "-C", "-A", *map(str, objects)], capture_output=True, text=True).stdout
+        for path, kind, name in re.findall(r"^(.+?\.o):(?: ?[0-9a-f]+)?\s+([A-Za-z]) (.+)$", listing, re.M):
+            if kind == "U":
+                wanted[name].add(Path(path).name.rsplit("-", 1)[0])
+            else:
+                there.add(name)
         ours = {found.name for source in self.checker.headers for found in source.types}
         for source in [*self.checker.headers, *self.checker.others]:
             ours |= set(re.findall(r"\bnamespace\s+(\w+)\s*\{", source.bare))
