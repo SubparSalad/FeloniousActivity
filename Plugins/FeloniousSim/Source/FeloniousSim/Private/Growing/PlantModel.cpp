@@ -377,10 +377,14 @@ namespace PlantSim
 	int LampStartNotch(const FLampChain& Chain, float LeftAtCm)
 	{
 		constexpr float SmallestNotchCm = 0.1f;
-		const float TopNotch = std::floor((Chain.HighestCm - Chain.LowestCm) / Chain.NotchCm + 0.01f);
-		if (!IsReal(TopNotch) || !(Chain.NotchCm >= SmallestNotchCm) || TopNotch < 1.f)
+		if (!(Chain.NotchCm >= SmallestNotchCm))
 		{
-			return 0; // not a chain
+			return 0; // gear that doesn't hang
+		}
+		const float TopNotch = std::floor((Chain.HighestCm - Chain.LowestCm) / Chain.NotchCm + 0.01f);
+		if (!IsReal(TopNotch) || TopNotch < 1.f)
+		{
+			return 0; // a chain with no travel
 		}
 		const float HangsAtCm = IsReal(LeftAtCm) && LeftAtCm > 0.f ? LeftAtCm : Chain.StartCm;
 		const float Notch = IsReal(HangsAtCm) ? std::round((HangsAtCm - Chain.LowestCm) / Chain.NotchCm) : 0.f;
