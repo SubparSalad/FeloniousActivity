@@ -62,6 +62,7 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Invented products](products.md) | What do you sell after the first plant, and who buys each one? |
 | [Grow problems](proposals/grow-problems.md) | What can go wrong with a grow from demo version 4, and what fixes it? |
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
+| [Lamps, pots and buying gear](proposals/lamps-and-gear.md) | How do several plants share a lamp, what can you buy to grow bigger, and does it pay? |
 | [Your own cross](proposals/your-own-cross.md) | How do you find a male plant, breed your own strain and name it, after week two? |
 | [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the price at the door](mechanics/16-the-price-at-the-door.md) and [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
 | [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
