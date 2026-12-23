@@ -492,9 +492,11 @@ namespace PlantSim
 						(Rules.StressThreshold - Score) / Rules.StressThreshold * Rules.StressGainPerGameDay * Shrug / Day;
 				}
 			};
+			const bool bShortOfFood = Plant.Feed < Rules.FeedComfortMin;
 			Count(Plant.Water < Rules.WaterComfortMin ? ETrouble::Dry : ETrouble::Soaked, WaterOk);
-			Count(Plant.Feed < Rules.FeedComfortMin ? ETrouble::Hungry : ETrouble::Burnt, FoodOk);
-			Count(ETrouble::Burnt, 1.f - LampBurn);
+			Count(ETrouble::Hungry, bShortOfFood ? FoodOk : 1.f);
+			// Too much food and a close lamp burn it the same way, so only the worse one counts.
+			Count(ETrouble::Burnt, Smaller(bShortOfFood ? 1.f : FoodOk, 1.f - LampBurn));
 			Count(ETrouble::Dim, Starving);
 			if (Worst < Rules.DamageThreshold)
 			{
