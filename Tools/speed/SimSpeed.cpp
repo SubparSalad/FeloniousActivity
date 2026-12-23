@@ -41,6 +41,7 @@
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/PropertySaveSections.h"
@@ -123,6 +124,8 @@ namespace SimSpeed
 
 	std::string DataFolder() { return std::string(std::getenv("SIM_REPO_ROOT")) + "/Data"; }
 	int HourAt(FMinute Minute) { return HeatSim::HourOfDay(Minute); }
+
+#include "ShopSpeed.h"
 
 	// ----- selling: the whole town texts, knocks, haggles and remembers
 
@@ -854,7 +857,7 @@ namespace SimSpeed
 		const SimTest::FSaveTables& Tables = SimTest::SaveTables();
 		const std::set<std::uint16_t> Played = { SaveSim::Section::Clock, SaveSim::Section::Plant, SaveSim::Section::Heat, SaveSim::Section::Bank,
 			SaveSim::Section::Case, SaveSim::Section::Crew, SaveSim::Section::Road, SaveSim::Section::Rivals, SaveSim::Section::Property,
-			SaveSim::Section::Batch, SaveSim::Section::Supplies, SaveSim::Section::Bags, SaveSim::Section::Stash, SaveSim::Section::Bricks };
+			SaveSim::Section::Batch, SaveSim::Section::Supplies, SaveSim::Section::Bags, SaveSim::Section::Stash, SaveSim::Section::Bricks, SaveSim::Section::Fronts };
 		FSeller Seller;
 		FGarden Garden;
 		FRivalCrew Rivals{ Seller };
@@ -862,6 +865,7 @@ namespace SimSpeed
 		FHotPlaces Hot;
 		FPoliceWork Police;
 		FShops Shops;
+		FShopFronts Counters; // the same eight businesses run as shops, for their part of the save
 		FAddresses Addresses;
 		FDrivers Drivers;
 		SaveSim::FRoadNames RoadNames;
@@ -879,7 +883,7 @@ namespace SimSpeed
 
 		// A save grows with its plants and its customers alike: three customers for every pot.
 		FRun(const FWorld& World, int Size)
-			: Seller(World, 3 * Size), Garden(World, Size), Crew(World, 12), Hot(World, 19), Police(World, 19), Shops(World, 8), Addresses(19), Drivers(World, 48)
+			: Seller(World, 3 * Size), Garden(World, Size), Crew(World, 12), Hot(World, 19), Police(World, 19), Shops(World, 8), Counters(World, 8), Addresses(19), Drivers(World, 48)
 		{
 			RoadNames.Vehicles = World.Road.VehicleNames;
 			RivalNames.Blocks = Tables.Rivals.BlockNames;
@@ -1010,6 +1014,7 @@ namespace SimSpeed
 			Hour(Hot);
 			Hour(Police);
 			Hour(Shops);
+			Hour(Counters);
 			Hour(Addresses);
 			Hour(Drivers);
 			for (PlantSim::FBatch& Jar : Jars) // they cure on, as the pots' batches do in the garden
@@ -1047,6 +1052,7 @@ namespace SimSpeed
 			Store.Put(Section::Crew, "", WriteCrew(Crew.Crew, Tables.Crew.HireNames));
 			Store.Put(Section::Case, "", WriteCase(Police.Case));
 			Store.Put(Section::Bank, "", WriteBank(Shops.Money, Shops.Setup));
+			Store.Put(Section::Fronts, "", WriteFronts(Counters.Fronts, Tables.FrontNames));
 			Store.Put(Section::Road, "", WriteRoad(Drivers.Road, RoadNames));
 			Store.Put(Section::Rivals, "", WriteRivals(Rivals.Rivals, RivalNames));
 			Store.Put(Section::Property, "", WriteProperty(Addresses.Property, Tables.Property.PlaceNames));
@@ -1110,6 +1116,7 @@ namespace SimSpeed
 			Take(Section::Crew, "", CrewSim::FCrew{}, With(&ReadCrew, Tables.Crew.HireNames));
 			Take(Section::Case, "", CaseSim::FCase{}, &ReadCase);
 			Take(Section::Bank, "", LaunderingSim::FMoney{}, With(&ReadBank, Shops.Setup));
+			Take(Section::Fronts, "", FrontSim::FFronts{}, With(&ReadFronts, Tables.FrontNames));
 			Take(Section::Road, "", RoadSim::FRoad{}, With(&ReadRoad, RoadNames));
 			Take(Section::Rivals, "", RivalSim::FRivals{}, With(&ReadRivals, RivalNames));
 			Take(Section::Property, "", PropertySim::FProperty{}, With(&ReadProperty, Tables.Property.PlaceNames));
@@ -1199,6 +1206,7 @@ namespace SimSpeed
 		{ "Heat", "points of heat", &PlayPart<FHotPlaces> },
 		{ "Case", "reports", &PlayPart<FPoliceWork> },
 		{ "Fronts", "weeks of books", &PlayPart<FShops> },
+		{ "Shops", "customers served", &PlayPart<FShopFronts> },
 		{ "Places", "bills paid", [](const FWorld&, int Size, int Days, FMeter& Meter) { return Play(FAddresses(Size), Days, Meter); } },
 		{ "Road", "deliveries", &PlayPart<FDrivers> },
 		{ "Plants", "harvests", &PlayPart<FGarden> },

@@ -7,6 +7,7 @@ Heat,Heat,19,28,331409283,886108,36176,g++ 15,"Every place there is to rent or b
 Police,Case,19,28,1758875694,4756691,504,g++ 15,"The case file hearing from all those places, the bank and the crew, with a search every week"
 PoliceQuiet,Case,1,56,32822903,122843,51,g++ 15,"The same for a seller with one place, whose file never fills up"
 Fronts,Fronts,8,56,4630587,24463,64,g++ 15,Eight businesses (docs/fronts.md) with customers at every till
+Shops,Shops,8,56,10479776,28185,32220,g++ 15,"Eight shops, one for each front in docs/fronts.md (all laundromats: only that one has rules), with DT_FrontTypes' most machines, every upgrade, open day and night, DT_FrontWeeks' busiest week, every question answered"
 Places,Places,19,56,5478122,4995,115,g++ 15,"All of those places rented or bought, wired, and their bills paid every evening"
 Road,Road,48,28,2487823,79847,1344,g++ 15,"The most deliveries the road model holds, each evening, shared by four players"
 Warehouse,Plants,200,56,251542623,206521,400,g++ 15,"A warehouse full of plants (DT_Properties) in one room, grown, dried and cured"
