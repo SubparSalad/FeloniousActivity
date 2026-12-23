@@ -364,7 +364,7 @@ namespace Proto
 				W.NameSuggestions.push_back(Cell(Row, Column(Names, "Name")));
 			}
 		}
-		if (W.Tune("PourSliceMaxMs") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.Tune("WeekNobodyLostMinBags") <= 0.0 || W.StashName.empty())
+		if (W.Tune("PourSliceMaxMs") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.Tune("AwayCountsAsleepMinutes") <= 0.0 || W.Tune("WeekNobodyLostMinBags") <= 0.0 || W.StashName.empty())
 		{
 			W.Problems.push_back("Tools/prototype/tuning.csv or names.csv is missing rows the prototype needs");
 		}

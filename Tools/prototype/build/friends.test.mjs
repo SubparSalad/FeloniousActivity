@@ -169,7 +169,8 @@ await check('the whole first day stays the same in every window, and a late frie
   let turn = 0;
   for (let round = 0; round < 6; round += 1) {
     for (const line of lines) {
-      play(players[turn % players.length], line);
+      // The night waits for both of them to lie down.
+      for (const player of line === 'sleep' ? players : [players[turn % players.length]]) play(player, line);
       turn += 1;
       for (let i = 0; i < 7; i += 1) tick(900);
     }

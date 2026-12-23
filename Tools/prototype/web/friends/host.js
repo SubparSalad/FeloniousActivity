@@ -1,5 +1,7 @@
 // The host's side: this window plays the rules, for itself and for the friends in the room.
 // It looks like the ordinary core to the screens, so none of them know about friends.
+import { seen, touched } from './seen.js';
+
 
 // The only lines a friend's window may send. Anything else (new, resume, tick, save, truth…)
 // is the host's alone, so a friend can't start a run over or speed the clock up.
@@ -20,12 +22,33 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
   let term = 0;
   let seat = 1;
   let friends = 0;
+  let shared = false;           // has had a friend: from then on the rules are told who is who
+  let here = new Set([1]);      // the seats in the room
+  let told = new Set([1]);      // the seats the rules were last told are here
   let last = clock.now();
   let unsnapped = false;
   let lastSnap = last;
   const listeners = [];
 
-  const nothing = () => ({ ok: true, why: '', cues: [], changed: [], view: real.view() });
+  // What this window's own screens draw: the shared view as this seat sees it.
+  const mine = (reply) => ({ ...reply, view: seen(reply.view, seat), changed: touched(reply.changed) });
+  const nothing = () => mine({ ok: true, why: '', cues: [], changed: [], view: real.view() });
+  // A line of this player's own says whose it is, once there is anybody to tell it from.
+  const own = (line) => (shared && PLAYER_VERBS.has(line.split(' ')[0]) ? `as ${seat} ${line}` : line);
+
+  // The rules keep who is here, so they can tell who holds what and when everybody sleeps.
+  // After a run is opened they are told all of it again: opening one can start them afresh.
+  function seatThem(all = false) {
+    if (!shared || real.takenOver) return;
+    for (let s = 1; s <= 4; s += 1) {
+      if (!all && here.has(s) === told.has(s)) continue;
+      const line = here.has(s) ? `join ${s}` : `leave ${s}`;
+      const reply = real.send(line);
+      publish([line], reply, seat);
+      page()?.take(mine(reply));
+    }
+    told = new Set(here);
+  }
 
   function publish(lines, reply, by, n = 0) {
     const changed = reply.changed || [];
@@ -47,14 +70,15 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
 
   function apply({ seat: by, n, line }) {
     // Another window has taken the run over: this one plays no more of it.
-    const reply = PLAYER_VERBS.has(line.split(' ')[0]) && !real.takenOver ? real.send(line) : { ok: false, why: 'Unknown' };
+    const said = `as ${by} ${line}`;
+    const reply = PLAYER_VERBS.has(line.split(' ')[0]) && !real.takenOver ? real.send(said) : { ok: false, why: 'Unknown' };
     if (!reply.ok) {
       if (reply.changed?.length) publish([], reply, by);
       wire.send({ t: 'refused', term, seat: by, n, why: reply.why });
       return;
     }
-    publish([line], reply, by, n);
-    page()?.take({ ...reply, cues: (reply.cues || []).filter((cue) => !personal(cue)) });
+    publish([said], reply, by, n);
+    page()?.take(mine({ ...reply, cues: (reply.cues || []).filter((cue) => !personal(cue)) }));
   }
 
   // With a friend in the room the clock is the room's, not the screen's: a menu or a hidden
@@ -69,7 +93,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
         ms -= step;
         const reply = real.tick(step);
         publish([`tick ${Math.round(step)}`], reply, seat);
-        page()?.take(reply);
+        page()?.take(mine(reply));
       }
     }
     if (unsnapped && now - lastSnap >= SNAP_EVERY_MS) snap();
@@ -77,7 +101,12 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
 
   function onMessage(msg) {
     if (msg.t === 'welcome') { seat = msg.seat; term = msg.term; snap(); }
-    else if (msg.t === 'who') { friends = msg.here.length - 1; }
+    else if (msg.t === 'who') {
+      friends = msg.here.length - 1;
+      here = new Set(msg.here.map((player) => player.seat));
+      shared ||= friends > 0;
+      seatThem();
+    }
     else if (msg.t === 'joined') snap();
     else if (msg.t === 'cmd') apply(msg);
     for (const hear of listeners) hear(msg);
@@ -85,17 +114,23 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
 
   // The real core, with everything that changes the game passed on to the room.
   const core = Object.defineProperties({}, Object.getOwnPropertyDescriptors(real));
-  const started = (reply) => { if (reply.ok) snap(); return reply; };
+  const started = (reply) => {
+    if (reply.ok) { seatThem(true); snap(); }
+    return mine({ ...reply, view: real.view() });
+  };
+  core.view = () => seen(real.view(), seat);
   core.send = (line) => {
-    const reply = real.send(line);
-    if (reply.ok) publish([line], reply, seat);
-    return reply;
+    const said = own(line);
+    const reply = real.send(said);
+    // A refusal can still have let something go.
+    if (reply.ok || reply.changed?.length) publish(reply.ok ? [said] : [], reply, seat);
+    return mine(reply);
   };
   core.tick = (ms) => {
     if (friends) return nothing();
     const reply = real.tick(ms);
     publish([`tick ${Math.round(ms)}`], reply, seat);
-    return reply;
+    return mine(reply);
   };
   core.newGame = (options) => started(real.newGame(options));
   core.resume = () => started(real.resume());
@@ -104,6 +139,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
   return {
     core,
     onMessage,
+    seat: () => seat,
     connect(made) { wire = made; clock.every(beat, CLOCK_MS); },
     listen: (fn) => listeners.push(fn),
     beat, // for tests

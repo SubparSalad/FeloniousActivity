@@ -30,5 +30,6 @@ export async function loadCore(options) {
   const side = (asked ? guestCore : hostCore)(real, () => window.fa);
   side.listen(panel);
   side.connect((asked ? join : serve)(code, me, side.onMessage));
+  setInterval(() => panel.busy(side.core.view(), side.seat()), 300); // who is doing what
   return side.core;
 }

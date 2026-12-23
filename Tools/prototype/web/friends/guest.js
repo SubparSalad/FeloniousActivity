@@ -1,5 +1,6 @@
 // A friend's side: no game is played in this window. What the player does goes to the host,
 // and the screens draw what comes back. It looks like the ordinary core to them.
+import { seen, touched } from './seen.js';
 
 // The commands whose answer the view already knows, under `can`, so the screens can say no
 // at once. The host's answer is the one that counts.
@@ -16,7 +17,8 @@ export function guestCore(real, page) {
   let entered = false; // has been in the room once: quitting to the title stays there
   const listeners = [];
 
-  const reply = (ok, why = '', changed = [], cues = []) => ({ ok, why, cues, changed, view });
+  const mine = () => seen(view, seat); // the shared view as this seat sees it
+  const reply = (ok, why = '', changed = [], cues = []) => ({ ok, why, cues, changed: touched(changed), view: mine() });
 
   // Gives the screens what arrived. Somebody still on the title is let into the room.
   function show(changed, cues) {
@@ -35,7 +37,7 @@ export function guestCore(real, page) {
     at.game.refuse(why);
     if (verb === 'name' && why === 'NameRefused') at.take(reply(true, '', [], [{ cue: 'Say', where: 'thought', line: core.rules.nameRefused }]));
     // The trim screen has already put its scissors down: open it again, fresh.
-    if (verb === 'trim' && view.trim?.open) {
+    if (verb === 'trim' && mine().trim?.open) {
       at.game.close();
       at.take(reply(true, '', ['trim']));
     }
@@ -71,7 +73,7 @@ export function guestCore(real, page) {
 
   function send(line) {
     const verb = line.split(' ')[0];
-    const no = line !== 'pour end' && CAN.has(verb) ? view.can?.[verb] : '';
+    const no = line !== 'pour end' && CAN.has(verb) ? mine().can?.[verb] : '';
     if (no) return reply(false, no);
     // A screen that asks again on every redraw is asked once.
     if (verb === 'read' && [...waiting.values()].includes(line)) return reply(true);
@@ -93,7 +95,7 @@ export function guestCore(real, page) {
   Object.assign(core, {
     send,
     tick: () => reply(true),
-    view: () => view,
+    view: () => mine(),
     hasSave: () => false,
     newGame: enter,
     resume: enter,
@@ -108,5 +110,5 @@ export function guestCore(real, page) {
     forget: () => {},
   });
 
-  return { core, onMessage, connect(made) { wire = made; }, listen: (fn) => listeners.push(fn) };
+  return { core, onMessage, seat: () => seat, connect(made) { wire = made; }, listen: (fn) => listeners.push(fn) };
 }

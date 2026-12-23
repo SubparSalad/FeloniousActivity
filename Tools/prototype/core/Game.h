@@ -22,6 +22,7 @@
 #include "Day/DayModel.h"
 #include "Hallway/HallwayEconomy.h"
 #include "Playtest/SessionLog.h"
+#include "Room/SeatModel.h"
 #include "Saving/SaveSections.h"
 
 #include <cstdint>
@@ -195,7 +196,6 @@ namespace Proto
 		std::string ProductName;
 		bool bNaming = false;
 		bool bNameRefused = false;
-		bool bTrimming = false;
 		std::int64_t TrimStartedMs = 0;
 
 		// The phone
@@ -228,10 +228,10 @@ namespace Proto
 		int BagsNumbered = 0;
 
 		// Hands still on something: one watering or one lamp move is logged when they let go.
-		bool bPouring = false;
+		// Who holds what is nobody's to keep in a save: it is this sitting's.
+		SeatSim::FHolds Holds; // the can while it pours, the chain, the trim, the scale, the door
 		float PouredShare = 0.f;
 		std::int64_t SincePourMs = 0;
-		bool bLampHeld = false;
 
 		// The nudges' timers, in real time awake
 		int TeachingStep = -1;
@@ -260,6 +260,20 @@ namespace Proto
 	private:
 		const FWorld& W;
 		FRun R;
+
+		// Who is playing. A game alone is seat 1, and none of this changes anything for it.
+		SeatSim::FRoster Roster;
+		bool bShared = false; // somebody has joined, so the view says who is here
+		int Seat = 1;         // whose command is being answered
+		int PriceBy = 0;      // who set the price that stands
+
+		bool Mine(SeatSim::EThing Thing) const { return SeatSim::HasIt(R.Holds, Thing, Seat); }
+		bool Held(SeatSim::EThing Thing) const { return SeatSim::Holder(R.Holds, Thing) != 0; }
+		std::int64_t CountsAsleepMs() const;
+		void Comings(const std::string& Verb, const std::vector<std::string>& Words); // join and leave
+		void LetGoOfSeat(int Who); // everything a seat holds, as if they had let go of it
+		void SleepIfAllAre();
+		std::string RoomJson() const; // who is here, who sleeps and who holds what
 
 		// The answer being put together
 		std::string Why;

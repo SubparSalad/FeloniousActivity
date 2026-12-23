@@ -1,5 +1,7 @@
 // The small line at the top of a friends game: the room's code, who is here, and the link
 // to send to a friend.
+import { doing } from './seen.js';
+
 
 export function createPanel({ hosting, code, link }) {
   const box = document.createElement('div');
@@ -9,6 +11,9 @@ export function createPanel({ hosting, code, link }) {
     + 'padding:3px 10px;border-radius:999px;background:rgba(16,18,21,.85);color:#e8e6e1;font:12px/1.4 system-ui,sans-serif;white-space:nowrap';
   const words = document.createElement('span');
   box.append(words);
+  const busy = document.createElement('span');
+  busy.style.color = '#c9b98a';
+  box.append(busy);
   if (hosting) {
     const copy = document.createElement('button');
     copy.type = 'button';
@@ -43,9 +48,14 @@ export function createPanel({ hosting, code, link }) {
   };
   say();
 
-  return (msg) => {
+  const names = new Map(); // seat → name, from the room
+  const hear = (msg) => {
     if (msg.t === 'welcome') { seat = msg.seat; if (!hosting) state = 'waiting'; }
-    else if (msg.t === 'who') count = msg.here.length;
+    else if (msg.t === 'who') {
+      count = msg.here.length;
+      names.clear();
+      for (const player of msg.here) names.set(player.seat, player.name);
+    }
     else if (msg.t === 'snap' && !hosting) state = msg.data.view.phase === 'title' ? 'waiting' : 'playing';
     else if (msg.t === 'hostgone' && !hosting) state = 'gone';
     else if (msg.t === 'full') state = 'full';
@@ -53,4 +63,9 @@ export function createPanel({ hosting, code, link }) {
     else return;
     say();
   };
+  hear.busy = (view, mySeat) => {
+    const text = doing(view, mySeat, (other) => names.get(other) || `Player ${other}`);
+    if (busy.textContent !== text) busy.textContent = text;
+  };
+  return hear;
 }
