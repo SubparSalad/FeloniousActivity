@@ -76,6 +76,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Batch")
 	bool HasProduct() const { return View.Stage != EProductBatchStage::Empty; }
 
+	/** Whether buds can be taken out now: it holds some, and they are being saved. Works for every player. Ask this before offering to take any. */
+	UFUNCTION(BlueprintPure, Category = "Batch")
+	bool CanTakeProduct() const { return HasProduct() && !View.bNotBeingSaved; }
+
 	/** What every player sees of the batch. */
 	UFUNCTION(BlueprintPure, Category = "Batch")
 	FProductBatchView GetView() const { return View; }
@@ -109,6 +113,7 @@ private:
 	// Writes a mistake in the set-up to the log and, in red, on the screen.
 	void ReportProblem(const FString& Message) const;
 	void PublishView();
+	void StopSaving();
 	void TickTestClock();
 	FString GetSaveKey() const;
 	bool RestoreFromSave();

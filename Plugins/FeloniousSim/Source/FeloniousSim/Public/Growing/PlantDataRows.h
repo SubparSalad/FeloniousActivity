@@ -453,6 +453,10 @@ struct FELONIOUSSIM_API FPlantLook
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	bool bHasPlant = false;
 
+	/** True when the save isn't keeping up with this pot, so its plant can't be harvested: a red message says why. Ask Can Harvest before offering a cut. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bNotBeingSaved = false;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	EPlantStage Stage = EPlantStage::Seed;
 
@@ -524,6 +528,10 @@ struct FELONIOUSSIM_API FProductBatchView
 	/** 0 to 1: share of the weight that is water. Fresh buds are wet; dry ones crisp. */
 	UPROPERTY(BlueprintReadOnly, Category = "Batch")
 	float Moisture = 0.f;
+
+	/** True when the save isn't keeping up with these buds (or couldn't load them), so none can be taken: a red message says why. Ask Can Take Product before offering it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Batch")
+	bool bNotBeingSaved = false;
 };
 
 /** A batch's report card. Only the server knows it; what players learn of it is up to the game. */

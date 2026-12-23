@@ -41,6 +41,7 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | **Save: A lamp number too big to save is refused** | Hands the pot a lamp in the trillions, then closes and opens the room | A pot that can never be loaded again after one bad lamp setting |
 | **Save: A pot with a number too big to save keeps its last save** | Feeds a ripe plant by the trainload, tries to harvest it, then closes and opens the room | A plant that is written down and can't be loaded again, or buds cut from a plant the save still holds |
 | **Save: Buds with a number too big to save keep their last save** | Dries a harvest for an hour at an impossible speed, tries to take some, then closes and opens the room | Buds that are written down and can't be loaded again, or bagged while the save still holds them |
+| **Save: A tray that couldn't load its buds says so** | Saves a harvest on the tray, renames the rules row so the tray can't load it, and asks what it offers | A prompt that offers buds from a tray that isn't being saved |
 | **Save: A harvest before the tray has started is refused** | Sends a harvest to a tray whose Begin Play hasn't run yet, with buds already saved in it | A harvest lost because the level was still starting: the new buds, or the ones saved in the tray |
 
 **They never touch the game you're playing.** While Unreal runs tests, the save goes to its own folder, `Saved/SaveGames/FeloniousTests`. Your run is in `Saved/SaveGames/Felonious`. The save tests check that first, and stop without writing anything if it isn't so.

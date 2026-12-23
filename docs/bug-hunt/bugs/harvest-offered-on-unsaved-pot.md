@@ -1,4 +1,5 @@
-A pot that has stopped saving (its saved plant couldn't be loaded, or a number in it got too big for a save) refuses to be harvested and says why in red, but Can Harvest still says yes. A prompt built on it offers a cut that does nothing. The tray does the same: it shows its grams and gives none.
+A pot that has stopped saving (its saved plant couldn't be loaded, or a number in it got too big for a save) refused to be harvested, but Can Harvest still said yes, so a prompt built on it offered a cut that did nothing. The tray did the same: it showed its grams and gave none. Now Can Harvest says no for such a pot, on a guest's PC too, and the tray has Can Take Product to ask before offering its buds.
 
 Found: 2026-12-23
+Fixed: 2026-12-23
 Where: saves

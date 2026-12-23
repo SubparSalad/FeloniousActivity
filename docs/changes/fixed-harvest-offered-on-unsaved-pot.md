@@ -1,0 +1,1 @@
+A pot that isn't being saved no longer says it can be harvested: **Can Harvest** answers no, on a guest's PC too. The tray still shows its buds, and its new **Can Take Product** says whether any can be taken out. Both refusals and their red messages are as before.

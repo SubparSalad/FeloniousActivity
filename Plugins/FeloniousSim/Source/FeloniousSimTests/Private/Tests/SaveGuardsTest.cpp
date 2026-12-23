@@ -97,13 +97,15 @@ bool FSaveStandInPlantTest::RunTest(const FString& Parameters)
 		}
 		SimTests::FRoom::HangLamp(*Room.Pot);
 		SimTests::FRoom::GrowUntilRipe(*Room.Pot);
-		if (!TestTrue(TEXT("The stand-in got ripe"), Room.Pot->CanHarvest()))
+		if (!TestTrue(TEXT("The stand-in got ripe"), Room.Pot->GetLook().Stage == EPlantStage::Ripe))
 		{
 			return false;
 		}
+		TestTrue(TEXT("Its look says it isn't being saved"), Room.Pot->GetLook().bNotBeingSaved);
+		TestFalse(TEXT("No harvest is offered for the stand-in"), Room.Pot->CanHarvest());
 		TestFalse(TEXT("The stand-in can't be harvested"), Room.Pot->HarvestInto(Room.Tray));
 		TestTrue(TEXT("The tray stays empty"), !Room.Tray->HasProduct());
-		TestTrue(TEXT("The stand-in is still in its pot"), Room.Pot->CanHarvest());
+		TestTrue(TEXT("The stand-in is still in its pot"), Room.Pot->GetLook().bHasPlant);
 	}
 
 	// Once the name is put back there is one ripe plant and no buds, as on the first evening.
@@ -114,8 +116,12 @@ bool FSaveStandInPlantTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		TestTrue(TEXT("The saved plant is back, and ripe"), Room.Pot->CanHarvest());
+		TestFalse(TEXT("A pot that saves isn't marked"), Room.Pot->GetLook().bNotBeingSaved);
+		TestFalse(TEXT("A tray that saves isn't marked"), Room.Tray->GetView().bNotBeingSaved);
+		TestFalse(TEXT("An empty tray offers nothing"), Room.Tray->CanTakeProduct());
 		TestTrue(TEXT("The tray is empty: one plant gave no second crop"), !Room.Tray->HasProduct());
 		TestTrue(TEXT("The saved plant can be harvested"), Room.Pot->HarvestInto(Room.Tray) && Room.Tray->HasProduct());
+		TestTrue(TEXT("And its buds are offered"), Room.Tray->CanTakeProduct());
 		return GuardedClearSave(*this, Room);
 	}
 }
@@ -214,6 +220,8 @@ bool FSaveHugePotNumberTest::RunTest(const FString& Parameters)
 		// Plant food by the trainload: a real number, but more than a save can hold. Written down,
 		// it would stop the pot loading ever again, so the save has to keep the plant as it last was.
 		Pot->AddFeed(1.0e13f);
+		TestTrue(TEXT("The pot's look says it isn't being saved"), Pot->GetLook().bNotBeingSaved);
+		TestFalse(TEXT("No harvest is offered"), Pot->CanHarvest());
 
 		// What is on screen now isn't what the save holds, so it can't go to the tray either: the
 		// save would keep the ripe plant, and the tray would get its buds as well.
@@ -270,11 +278,15 @@ bool FSaveHugeBudNumberTest::RunTest(const FString& Parameters)
 		}
 		Room.Tray->AdvanceGameHours(5);
 		Grams = Room.Tray->GetView().WeightGrams;
+		TestTrue(TEXT("Buds that are saved are offered"), Room.Tray->CanTakeProduct());
 
 		// A drying spot hotter than the sun: a real number, but an hour of it leaves the buds with
 		// numbers a save can't hold. The save has to keep them as they last were.
 		Room.Tray->DryingSpeed = 1.0e20f;
 		Room.Tray->AdvanceGameHours(1);
+		TestTrue(TEXT("The tray's view says they aren't being saved"), Room.Tray->GetView().bNotBeingSaved);
+		TestTrue(TEXT("The buds are still there to look at"), Room.Tray->HasProduct());
+		TestFalse(TEXT("They aren't offered"), Room.Tray->CanTakeProduct());
 
 		// And none of them can be bagged: the save would give the same buds back as well.
 		FPlantQualityReport Report;
@@ -288,8 +300,68 @@ bool FSaveHugeBudNumberTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		TestTrue(FString::Printf(TEXT("The tray holds the same %.1f g it last saved"), Grams), Grams > 1.f && Room.Tray->GetView().WeightGrams == Grams);
+		TestTrue(TEXT("And they are offered again"), Room.Tray->CanTakeProduct() && !Room.Tray->GetView().bNotBeingSaved);
 		FPlantQualityReport Report;
 		TestTrue(TEXT("And they can be taken again"), Room.Tray->TakeProduct(1.f, Report) > 0.f);
+		return GuardedClearSave(*this, Room);
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveUnloadedTrayTest, "FeloniousActivity.Save.A tray that couldn't load its buds says so",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FSaveUnloadedTrayTest::RunTest(const FString& Parameters)
+{
+	SimTests::FPlantTables Tables;
+	SimTests::FPlantTables Renamed;
+	if (!Tables.Read(*this) || !Renamed.Read(*this))
+	{
+		return false;
+	}
+	Renamed.Rules = SimTests::ReadTable(*this, TEXT("Growing/DT_PlantRules.csv"), FPlantRulesRow::StaticStruct(), TEXT("VersionOne,"), TEXT("NewName,"));
+	if (!Renamed.Rules.IsValid())
+	{
+		return false;
+	}
+
+	// The tray is meant to complain here, in red. Anything else that goes wrong still fails the test.
+	AddExpectedError(TEXT("which isn't in Rules Table"), EAutomationExpectedErrorFlags::Contains, 0);
+
+	// The first evening: a harvest on the tray, saved.
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false) || !GuardedClearSave(*this, Room))
+		{
+			return false;
+		}
+		UPlantGrowthComponent* Pot = Room.AddPot(*this, Tables, TEXT("ShortNotice"), false);
+		UProductBatchComponent* Tray = Room.AddTray(*this, Tables, true);
+		if (Pot == nullptr || Tray == nullptr)
+		{
+			return false;
+		}
+		SimTests::FRoom::HangLamp(*Pot);
+		SimTests::FRoom::GrowUntilRipe(*Pot);
+		if (!TestTrue(TEXT("The plant was harvested"), Pot->HarvestInto(Tray)))
+		{
+			return false;
+		}
+	}
+
+	// The rules row is renamed, so the tray can't load its buds. It shows none, and says why.
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false))
+		{
+			return false;
+		}
+		UProductBatchComponent* Tray = Room.AddTray(*this, Renamed, true);
+		if (Tray == nullptr)
+		{
+			return false;
+		}
+		TestTrue(TEXT("Its view says it isn't being saved"), Tray->GetView().bNotBeingSaved);
+		TestFalse(TEXT("It offers nothing"), Tray->CanTakeProduct());
 		return GuardedClearSave(*this, Room);
 	}
 }

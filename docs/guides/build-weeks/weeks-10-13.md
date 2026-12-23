@@ -64,7 +64,7 @@ Version one leaves drying and curing out on purpose: the `VersionOne` row of `DT
 
 | You see | Try |
 | --- | --- |
-| *Harvest Into* does nothing | **Can Harvest** must be true (the plant is flowering or later with buds on it), and the tray must be empty. A tray that already holds buds refuses a second harvest |
+| *Harvest Into* does nothing | **Can Harvest** must be true (the plant is flowering or later with buds on it), and the tray must be empty. A tray that already holds buds refuses a second harvest. **Can Harvest** is also false for a pot that isn't being saved, and a red message says why |
 | The tray's weight differs from the readout by more than a tenth | Tell Claude both numbers. The readout and the tray should use the same weight, water included |
 | Buds show only in the server window | `BP_TrimTray` doesn't have **Replicates** ticked |
 | The mini-game feels unfair | The number of cuts and the step's windows are in data: `DT_RecipeSteps` (`Trim_Hand_1`: perfect band 0.1, window 0.7). Change them in the CSV, check, reimport |
@@ -135,6 +135,7 @@ Claude builds the logic; you dress it and lay it out.
 | --- | --- |
 | The reading jumps by a whole gram | The scale step came through wrong: open `DT_Equipment` and check the `Scale_Pocket` row: **Effect** should say `ScaleStepGrams` and **Effect Amount** `0.1` |
 | A bag the scale called 3.5 is called light | That can be right: 3.44 shows as 3.4, but 3.46 shows as 3.5 and is still 0.04 under. Only a bag more than 0.05 off is light or heavy. Check the debug print |
+| Nothing comes off a tray that still shows its grams | The tray isn't being saved (a red message says why), so ask its **Can Take Product**, not **Has Product**, before offering to weigh from it |
 | The tray's weight doesn't add up | Tell Claude the numbers: grams must never appear or vanish between the tray, the pan and the bags. The plugin's week playthrough test checks this in plain C++ |
 | The reading is different in the two windows | The reading must come from the server. Tell Claude which window is right |
 | You walk around while weighing | `IMC_Room` is still on. Entering the station must remove it and add `IMC_Station`; stepping away swaps them back |
