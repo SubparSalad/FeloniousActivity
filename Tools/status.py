@@ -341,7 +341,7 @@ def browser_line(state):
 def write_numbers(state):
     """What goes between README.md's two number markers. No date, or the check would fail the next morning."""
     lines = [browser_line(state), "",
-             "| The 3D game, stage by stage | Groundwork | Built in 3D |", "| --- | ---: | ---: |"]
+             "| Stage | Groundwork | In 3D |", "| --- | ---: | ---: |"]
     for group in state["plan"]["group"]:
         inside = [part for part in state["parts"] if part["stage"] == group["stage"]]
         lines.append(f"| {group['row']} | {percent(*groundwork(inside))} | {percent(*built_in_3d(inside))} |")

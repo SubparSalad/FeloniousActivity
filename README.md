@@ -41,7 +41,7 @@ Every sale makes money. In the full game, as planned, everything you do will als
 
 **The browser version is 50% of the way** through its plan as a phone game: 3 of 6 steps are built.
 
-| The 3D game, stage by stage | Groundwork | Built in 3D |
+| Stage | Groundwork | In 3D |
 | --- | ---: | ---: |
 | **One room:** grow, bag, sell and make rent, with friends able to join | 94% | 0% |
 | **Heat:** neighbors, a patrol car, a warrant, a raid and bail | 84% | 0% |
@@ -105,12 +105,12 @@ Building the browser version also needs Emscripten. [Tools](Tools/README.md) lis
 
 ```text
 FeloniousActivity/
-├── Data/       Numbers and dialogue, as tables
-├── Plugins/    The simulation in C++, with tests
-├── SourceArt/  Models, sounds and fonts
-├── Tools/      The browser version and scripts
-├── docs/       Plans, designs, guides and notes
-└── .github/    Issue forms and automatic checks
+├── Data/       Numbers, words
+├── Plugins/    Simulation code
+├── SourceArt/  Art and sound
+├── Tools/      Game and scripts
+├── docs/       Plans and guides
+└── .github/    Checks and forms
 ```
 
 Big files, such as models, sounds and pictures, are stored with [Git LFS](https://git-lfs.com).

@@ -158,7 +158,7 @@ class StatusTest(unittest.TestCase):
         inside, bottom = rest.split(END)
         self.assertEqual((top, bottom), ("# Game\n\n", "\n\nMore words.\n"))
         self.assertTrue(inside.startswith("\n\n**The browser version is 50% of the way** through its plan as a phone game: "
-                                          "1 of 2 steps is built.\n\n| The 3D game, stage by stage | Groundwork | Built in 3D |\n"))
+                                          "1 of 2 steps is built.\n\n| Stage | Groundwork | In 3D |\n"))
         self.assertIn("| **One room:** a plant | 100% | 0% |\n| **Heat:** a knock | 50% | 0% |\n", inside)
         self.assertTrue(inside.endswith("about once a week.\n\n"))
         self.assertIn("| Version one, now | 100% | 0% |\n| Stage 2 | 50% | 0% |", self.summary())
