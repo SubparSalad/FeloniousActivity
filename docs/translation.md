@@ -61,9 +61,9 @@ Keep this for each text instead:
 | When, and whose thread | minute 6,882, `Lenny` | |
 | The raw values it needs | Amount: row `Quarter`. Time: minute 6,900. ProductName: Kevin | "a quarter", "8 p.m." |
 
-Each player's PC then turns that into a sentence when it draws the bubble. It's also smaller to send. The one catch: a row that's deleted leaves a hole in old saves, which is one more reason not to delete rows. If a row is missing, skip the bubble.
+Each player's PC then turns that into a sentence when it draws the bubble. It's also smaller to send. The one catch: a row that's deleted leaves a hole in old saves, which is one more reason not to delete rows. If a row is missing, skip the bubble and keep its order's card.
 
-This is for [issue 23](https://github.com/SubparSalad/feloniousactivity/issues/23), built in week 14.
+This is for [issue 23](https://github.com/SubparSalad/feloniousactivity/issues/23). The log and its place in the save are written and tested (`Phone/PhoneLog.h` in the plugin); week 14 builds the phone on them.
 
 ## Filling in the words
 
