@@ -470,10 +470,10 @@ Each goes in with the slice named, in the browser game.
 
 | Job | With slice | Done when |
 | --- | --- | --- |
-| Lessons on the strip: their order, their saved marks, the waiting lines, a tick only for a finished step. Lighting two things at once comes with slice 6 | 1, then its rows with each slice | The test in [the browser game's plan](mobile-game.md#the-strip-in-the-growers-cut) passes |
+| Lessons on the strip: their order, their saved marks, the waiting lines, a tick only for a finished step. Lighting two things at once comes with slice 6. *Built in the browser for slice 1: `look` and `price`, with no waiting lines yet* | 1, then its rows with each slice | The test in [the browser game's plan](mobile-game.md#the-strip-in-the-growers-cut) passes |
 | The word at the thing, and its sound | 2, then with each check | Every check by feel answers with its word, and none says what to do |
-| The jar's label, on its bags and under the texts about them. The stash jar's own | 1 for the stash jar, then a line of it with each slice | A jar shows what was done and what was seen, "not checked" where nothing was, and a save keeps it |
-| The plain first remark and the clue each cause keeps | 1, then with each cause | The first remark about a cause is the plain one, once a run |
+| The jar's label, on its bags and under the texts about them. The stash jar's own. *Built in the browser for slice 1: the stash jar's label and a harvest's first line (when it was cut), under the texts too. The sealed bag's own drawing doesn't show it yet* | 1 for the stash jar, then a line of it with each slice | A jar shows what was done and what was seen, "not checked" where nothing was, and a save keeps it |
+| The plain first remark and the clue each cause keeps. *The plain first remark is built in the browser* | 1, then with each cause | The first remark about a cause is the plain one, once a run |
 | "Harvest (early)" until the hairs turn, with hairs that show | 4 | A plant that has only just flowered still says "(early)", and one with turned hairs doesn't |
 | Plumber's branch with the line, drying to 4 g, and his five texts each at its moment. The slow packet's day on the preset, with its text | 2 and 6 | A first run starts with one packet, and the second is on the handle at noon on day 3 |
 | The card on coming back, at any hour: where things are, new in the room | 3, when two places can hold something | A tester handed a half-played run can say what is where without opening anything |

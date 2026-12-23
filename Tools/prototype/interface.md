@@ -92,9 +92,10 @@ Every action is one line. Words are separated by single spaces.
 | `count` | Count the jar. The total comes back as a cue. | |
 | `sleep` | Lie down. The night passes, the game saves, and the phase becomes `summary`. | |
 | `wake` | Leave the summary. The next morning starts. | `NotAsleep` |
+| `saw <what> <which>` | The page tells the core what the player has just been shown, for [the strip's lessons](../../docs/mobile-game.md#the-strip-in-the-growers-cut). `saw line Look` or `saw line Price`: the strip has said that lesson. `saw bud stash` or `saw bud own`: a close look at the stash jar, or at bud of your own. `saw prices`: the price page is open. Nothing in the room changes by it, and it lets go of nothing. | `Unknown` |
 | `back` | Somebody is back after a day away (the page reads the clock). One text that was coming today arrives now, or a regular says hello; at most once a game day, and nothing before waking. | |
 
-While the naming box or the trimming is open, every other action is refused with `NameFirst` or `TrimFirst`, and the clock keeps running, so the page keeps calling `tick`. Before `new` or `resume` everything is refused with `NotStarted`, and outside the `awake` phase with `NotAwake`.
+While the naming box or the trimming is open, every other action but `saw` is refused with `NameFirst` or `TrimFirst`, and the clock keeps running, so the page keeps calling `tick`. Before `new` or `resume` everything is refused with `NotStarted`, and outside the `awake` phase with `NotAwake`.
 
 **Who times a hold.** The page times the gesture, the core owns the amount. For pouring the page reports time as it passes and the core turns it into water. Sealing, sleeping and counting are safety holds: the page runs the hold (`HoldSealMs`, `HoldSleepMs`, `HoldCountMs`) and then sends the one line. Holding Add or Take back at the scale is neither: the page sends one ordinary `add` or `take` for every grab, the first after `HoldGrabDelayMs` and the next every `HoldGrabEveryMs`, so the core can't tell a hold from quick taps.
 
@@ -121,7 +122,7 @@ While the naming box or the trimming is open, every other action is refused with
                  "status": "Accepted", "bagPriceCents": 7000 } ],
   "phone":   { "lit": true, "unread": 1, "priceCents": 1000,
                "threads": [ { "contact": "Lenny", "unread": 1, "entries": [
-                 { "minute": 610, "line": { ... }, "order": { "id": 1, "package": "Quarter",
+                 { "minute": 610, "line": { ... }, "about": "", "order": { "id": 1, "package": "Quarter",
                    "visitMinute": 1260, "status": "Texted", "bagPriceCents": 7000 } } ] } ] },
   "door":    { "open": false, "knocking": true, "knock": "Knock_Lenny", "caller": null, "behind": 0 },
   "jar":     { "cents": 6000 },
@@ -134,6 +135,7 @@ While the naming box or the trimming is open, every other action is refused with
                "accept": "", "sleep": "" },
   "summary": null,
   "ending":  null,
+  "lessons": { "up": [ { "name": "Look", "tray": "Tray1", "shown": false } ], "done": [] },
   "saves":   12
 }
 ```
@@ -148,12 +150,13 @@ While the naming box or the trimming is open, every other action is refused with
 | `scale` | `reading` is what the display shows: the true weight on the pan, rounded to the scale's step by the core. `exact` is true while the reading equals the target. |
 | `bags` | Sealed bags on the table. A label has the product and the size, never the weight and never whether it came out light. By the rules where the price follows the bud, `from` is the key of the tray it was filled from and `grade` the word stamped on it; otherwise both are empty. |
 | `orders` | Open orders, oldest first. `status` is `Texted`, `Accepted`, `AtDoor` or `Haggling`. |
-| `phone` | `lit` means an unread text that nobody has picked the phone up for. An entry's `order` card keeps its last `status` after the order ends: `Declined`, `Missed`, `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. Its `bagPriceCents` is what that bag costs at your price now while the order is open, and what was paid once it is sold. Threads are newest first; entries are oldest first. |
+| `phone` | `lit` means an unread text that nobody has picked the phone up for. An entry's `order` card keeps its last `status` after the order ends: `Declined`, `Missed`, `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. Its `bagPriceCents` is what that bag costs at your price now while the order is open, and what was paid once it is sold. Threads are newest first; entries are oldest first. A text about a bag has `about`, the key of the tray the bag was filled from, so the page can put that tray's label under it. It's empty on every other text. |
 | `door` | Through a shut door there is only the knock. `caller` is filled in while the door is open and somebody is there: `{ "customer", "order", "package", "status", "firstVisit", "bagPriceCents", "askCents", "offerCents", "middleCents", "bag", "final", "story" }`, the last six only while haggling. `bag` is the number on the bag on offer. `final` means they have named their price once: `middle` takes the offer as it stands, and `hold` always loses the sale. `story` is [the bag's](#a-buds-story), priced for the size they came for. `behind` counts who waits in the hallway behind them. |
 | `mattress` | `prompt` is `SleepUntilMorning` before night and `Sleep` after. `lit` is the beam of light that says nothing is left to do. `coming` is the next accepted order still to arrive, `{ "customer", "visitMinute" }`. |
 | `can` | For each action, an empty text when it would work now, or the reason it wouldn't, for greyed prompts. `weigh` is about walking up to the scale, so buds on the pan or on any tray on the table are enough. `add` can still be refused there. |
 | `summary` | Filled in the `summary` phase: `{ "day", "weekday", "passedOut", "moneyLine", "plantLine", "moneyInCents", "moneyOutCents", "cashCents", "bagsSold", "gramsSold", "bagsOnTable", "gramsOnTrays", "ordersTexted", "customersLost", "rentCents", "daysUntilRent", "rentWeekday", "saved", "harvests" }`. `harvests` has a list of lines for each harvest that sold out that day. The two lines are [lines](#lines). `plantLine` is null on a day the plant is fine, and `moneyLine` is null when the plant line has already said it all. |
 | `ending` | Filled in the `evicted` phase: `{ "line", "day" }`. |
+| `lessons` | The strip's lessons, which each run gives once. `up` are those whose moment has come, newest first: `name` is `Look` or `Price`, `tray` is the key of the tray with the bud to look at, and `shown` is true once `saw line` has been sent. For `Price`, `tray` is empty once that bud has been looked at, or when all of it is in bags and they have seen a harvest up close before. `done` holds the names of the lessons that are learned. |
 | `saves` | Counts the save actions written so far. When it changes, there is a newer `save`. |
 | `book` | The sticker book: `counts` (false in a Sandbox run), `earned` and `new` (job rows; `new` are the stickers of the day that just ended), `have` (progress of the jobs whose `of` isn't 0, by row) and `names` (`{ "name", "grams" }`, the heaviest harvest of each product, 0 where none was recorded). |
 
@@ -205,7 +208,9 @@ What a harvest is like, why, and how that became its price. It's null by rules w
 
 ```
 {
-  "stash": false, "grade": "Mids", "flawless": false,
+  "stash": false,
+  "label": { "name": "Northern Lights", "hand": "Player", "lines": [ { ... } ] },
+  "grade": "Mids", "flawless": false,
   "harvestGrams": 14.5, "bestGrams": 23.4,
   "look": { "trim": 0.3, "health": 0.72, "ripeness": "ready", "trouble": "burn" },
   "lines": [ { ... }, { ... } ],
@@ -216,6 +221,7 @@ What a harvest is like, why, and how that became its price. It's null by rules w
 }
 ```
 
+- **`label`** is the writing on the jar: what was done to it, never how it turned out. `name` is the product, `hand` is who wrote it (`Plumber` on the stash jar, `Player` on your own) and `lines` are [lines](#lines). So far a label has one line, about the cut. A harvest saved before labels existed has none.
 - **Held against the best.** `bestCents` is what this strain could have fetched under this lamp, grown and cut with the most careful hands, and `bestGrams` what that would have weighed. The lamp itself is never blamed. `usualCents` is the street price of the bag, for ordinary bud.
 - **It adds up.** `bestCents` and every step together are exactly `worthCents`, in whole dollars. The steps come in the order they happened. The model is `Day/BudStory.h` in the simulation, and Unreal's screens can use the same one.
 - **`kind`** is `Fine`, or what went wrong. Grow: `Dry`, `Soaked`, `Burnt` (the lamp too close), `Dim` (too far) or `Uneven` (nothing in particular, a little too often). Cut: `Early` or `Late`. Trim: `Rough`. A mistake is named from `BudRemarkPoints` in `tuning.csv` on; a smaller one is `Fine` and may still have a dollar in `cents`. `flawless` is true only when no step cost anything, so the page never says so beside money lost. Nobody can feed the plant in the browser yet, so a pot that ran out of food was washed out by the can and is told as `Soaked`.
@@ -224,6 +230,8 @@ What a harvest is like, why, and how that became its price. It's null by rules w
 - **The stash jar** came from somebody else: `stash` is true, there are no steps, and `bestCents` is `worthCents`.
 
 What customers say about a bud comes as an ordinary `Say` at the door (what can be seen: leaf, loose, burnt, or nothing wrong) and as a text later (what they found out: weak, sleepy, or great). Each of them says each thing once a harvest. Nobody praises a bag they found light. The night a harvest sells out, `summary.harvests` has its last lines: what it weighed and made, and the two remarks heard most. Sold out means that the buds left don't fill the smallest bag anybody orders, and no bag of it is left that somebody would take. A page closed on that card gets the lines again the next night.
+
+The first time a run meets a fault or a finish, the customer says it plainly and guesses at the step (the bark's situation with `_First` on the end, such as `BudWeak_First`), if they have such a line. After that it's only their own way of putting it. Somebody who buys from the stash jar texts that it's the usual (`BudUsual`), unless the bag was light.
 
 ## Rules
 

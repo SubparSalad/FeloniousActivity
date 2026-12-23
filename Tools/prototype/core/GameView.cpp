@@ -209,7 +209,7 @@ namespace Proto
 					{
 						continue;
 					}
-					Json.Object().Int("minute", Text.Minute).Raw("line", SpokenJson(Text.Said));
+					Json.Object().Int("minute", Text.Minute).Raw("line", SpokenJson(Text.Said)).Str("about", Text.About);
 					if (const FOrderCard* Card = Text.Order != 0 ? FindCard(Text.Order) : nullptr)
 					{
 						Json.Object("order").Int("id", Card->Id);
@@ -221,6 +221,7 @@ namespace Proto
 				Json.Close().Close();
 			}
 			Part("phone", Json.Close().Close().Text());
+			Part("lessons", LessonsJson());
 		}
 
 		{
