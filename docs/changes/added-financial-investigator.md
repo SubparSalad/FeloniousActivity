@@ -1,0 +1,3 @@
+The rules for the financial investigator, the law design's "Capone route", for stage 3 onward and switched off until then. When the drug evidence is thin and the money evidence has built up, a detective who works the money asks your bank for records, then writes you a letter naming the money your life doesn't explain. You can hire an accountant, settle with back tax and a penalty, or say nothing, and only after the letter's date does it reach the case file. Spending within what your life explains never draws a letter.
+
+Coming: in a later stage, a detective who follows your money, and a letter that asks where it came from.
