@@ -31,8 +31,13 @@ for (const file of filesIn(base)) {
 let copies = 0;
 const copyOfBase = () => { const made = join(scratch, `from-${++copies}`); cpSync(base, made, { recursive: true }); return made; };
 const valuesFile = (values) => { const file = join(scratch, `values-${++copies}.json`); writeFileSync(file, typeof values === 'string' ? values : JSON.stringify(values)); return file; };
+// The real lines for the top of the page, with stand-ins for its two pictures.
+const kit = join(scratch, 'page');
+mkdirSync(kit);
+cpSync(join(repo, 'docs/marketing/phone-page/head.html'), join(kit, 'head.html'));
+for (const name of ['share.png', 'icon.png']) writeFileSync(join(kit, name), `stand-in for ${name}`);
 function run(args, env = {}) {
-  const done = spawnSync('bash', [script, ...args], { encoding: 'utf8', env: { ...process.env, NODE: process.execPath, ...env } });
+  const done = spawnSync('bash', [script, '--page', kit, ...args], { encoding: 'utf8', env: { ...process.env, NODE: process.execPath, ...env } });
   return { ok: done.status === 0, said: `${done.stdout}${done.stderr}` };
 }
 function works(args, env) {
@@ -65,6 +70,7 @@ for (const gone of ['hands', 'closeups/preview.html', 'closeups/README.md']) che
 for (const here of ['index.html', 'friends.html', 'friends/start.js', 'closeups/bud.js', 'closeups/kit.js', 'sim-js.mjs', 'report.mjs']) {
   check(!existsSync(join(base, here)) || existsSync(join(out, here)), `${here} is missing from the upload folder`);
 }
+check(readFileSync(join(out, 'index.html'), 'utf8') === readFileSync(join(base, 'index.html'), 'utf8') && !existsSync(join(out, 'share.png')), 'Without an address the page has to stay as it was built');
 check(existsSync(`${out}.made-by-package-web`) && !filesIn(out).some((file) => file.includes('made-by')), 'The note has to be beside the folder, not in it');
 works(['--from', base, out]); // the file in the repository, and a second run into the same folder
 const shipped = JSON.parse(readFileSync(join(repo, 'Tools/prototype/website.json'), 'utf8'));
@@ -86,6 +92,20 @@ const written = await switchesOf(out);
 check(same(written.ONLINE, odd), `Odd values changed on the way: ${JSON.stringify(written.ONLINE)}`);
 check(written.problems().length === 0 && !readFileSync(join(out, 'online.js'), 'utf8').includes('</script>'), 'online.js is not as it should be');
 console.log('  ✓ A full set arrives, and quotes and </script> stay plain text');
+
+// ---- With an address, the page gets its own title and a card for shared links
+
+const top = readFileSync(join(out, 'index.html'), 'utf8').split('</head>')[0];
+for (const [what, times] of [['<title>', 1], ['name="description"', 1], ['prototype', 0], ['{{', 0], ['property="og:image" content="https://example.com/share.png"', 1], ['property="og:url" content="https://example.com/"', 1], ['name="viewport"', 1], ['rel="stylesheet"', (readFileSync(join(base, 'index.html'), 'utf8').match(/rel="stylesheet"/g) || []).length]]) {
+  check(top.split(what).length - 1 === times, `The top of the page should have ${what} ${times} times:\n${top}`);
+}
+const [, title] = top.match(/<title>(.*)<\/title>/);
+const [, line] = top.match(/name="description" content="([^"]*)"/);
+check(title.length <= 60 && line.length <= 155, `Search pages cut off a title over 60 characters and a description over 155. These have ${title.length} and ${line.length}`);
+for (const name of ['share.png', 'icon.png']) check(readFileSync(join(out, name), 'utf8') === `stand-in for ${name}`, `${name} didn't come along`);
+const words = readFileSync(join(repo, 'docs/marketing/phone-game-page.md'), 'utf8');
+for (const said_ of [title, line, top.match(/og:description" content="([^"]*)"/)[1]]) check(words.includes(said_), `docs/marketing/phone-game-page.md doesn't have these words, which are in phone-page/head.html: ${said_}`);
+console.log('  ✓ With an address, the page gets its title, its description and a picture for shared links');
 
 // ---- Refused, and the last good folder stays as it was
 
