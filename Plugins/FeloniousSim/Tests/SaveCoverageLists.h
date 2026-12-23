@@ -43,6 +43,7 @@
 #include "Growing/StrainGeneticsColumns.h"
 #include "Hallway/HallwayModel.h"
 #include "Heat/HeatModel.h"
+#include "Investigator/InvestigatorModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Naming/ProductName.h"
 #include "Laundering/MoneySignals.h"
@@ -188,6 +189,10 @@ SAVE_FIELDS(CaseSim::FLink, Kind, Id)
 SAVE_FIELDS(CaseSim::FWarrant, bActive, Type, Place, ApprovedAtMinute, ServeAtMinute, ExpiresAtMinute, bServed)
 SAVE_FIELDS(CaseSim::FRuling, Type, Result, Reason, Strength, Needed, Sources, MinSources, Place, Items, Kinds, Weights, ItemCount)
 SAVE_FIELDS(CaseSim::FSearchMade, Item, Ruling)
+SAVE_FIELDS(InvestigatorSim::FFile, Minute, FirstDay, UsedThroughDay, Trail, TrailCount, ShownRead, PayRead, Stage, CaseNumber, DueMinute,
+	NotBeforeMinute, LetterDay, Amount, Explained, bAccountant, GapShare, SettledMinute)
+SAVE_FIELDS(InvestigatorSim::FDay, Day, Shown, Pay)
+SAVE_FIELDS(InvestigatorSim::FRead, Minute, Count)
 
 // The crew: section 61
 SAVE_FIELDS(CrewSim::FCrew, Minute, Seed, Workers, NextId, HiredOnce, Places, bBossAway, PolicePressure)
@@ -346,6 +351,9 @@ NOT_SAVED(HeatSim::FData, FromTables)
 NOT_SAVED(HeatSim::FHourConditions, HandedOver, SmellInHallway, LightLeak, NoiseDb, bFoilInWindow)
 NOT_SAVED(HeatSim::FHourReport, HandedOver, Heat, Level, PreviousLevel, bNewDay, Response, ResponseLevel, bInspectionNow, bDayEnded, Yesterday)
 NOT_SAVED(HeatSim::FBreakdown, WorkedOut, Total, ByEvent, ByWitness)
+NOT_SAVED(InvestigatorSim::FRules, FromTables)
+NOT_SAVED(InvestigatorSim::FData, FromTables)
+NOT_SAVED(InvestigatorSim::FReport, HandedOver, Sign, Amount, DueMinute, ItemId)
 NOT_SAVED(CaseSim::FRules, FromTables)
 NOT_SAVED(CaseSim::FEvidenceRow, FromTables)
 NOT_SAVED(CaseSim::FFeedRow, FromTables)

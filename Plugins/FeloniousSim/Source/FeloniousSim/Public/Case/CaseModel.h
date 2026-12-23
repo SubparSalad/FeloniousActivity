@@ -145,6 +145,8 @@ namespace CaseSim
 		CrewTip,         // someone who works, or worked, for the player let it slip
 		// Found in a search too, from demo version 4. New kinds go last, so the numbers above never change.
 		NotebookSeized,  // the player's notebook, when it says anything about product (CraftSim::IsEvidence)
+		// The financial investigator's finding (Investigator/InvestigatorModel.h), stage 3.
+		NetWorthAnalysis,
 		Count
 	};
 	inline constexpr int EvidenceCount = static_cast<int>(EEvidence::Count);
@@ -154,7 +156,7 @@ namespace CaseSim
 		"CustomerTalks", "UndercoverBuy", "PlainView", "SearchRecord", "ProductSeized", "GrowSeized",
 		"PackagingSeized", "CashSeized", "PhoneSeized", "LargeCashReport", "StructuringFlag", "BigCashPurchase",
 		"FrontAudit", "NetWorthGap", "KnownAssociates", "CrewArrest", "CrewStatement", "CrewTip",
-		"NotebookSeized",
+		"NotebookSeized", "NetWorthAnalysis",
 	};
 
 	// The money signals the laundering code sends (LaunderingSim::ESignal), by the

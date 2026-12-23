@@ -1,0 +1,2 @@
+Name,Release,AssignAtMoneyStrength,DrugThinBelow,RecordsDays,AnswerDays,LookbackWeeks,MinUnexplainedUSD,AccountantFeeUSD,AccountantExplainsPercent,SettleTaxPercent,SettlePenaltyPercent,FindingUnitUSD,CooldownDays,Notes
+Stage3,Stage3,10,35,7,14,12,5000,1500,40,30,40,10000,30,"The financial investigator (L31): the detective who works the money when the drug evidence is thin. Assumptions to tune in the long game."
