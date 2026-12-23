@@ -459,6 +459,7 @@ namespace EconomySim
 					{
 						Order.Status = EOrderStatus::AtDoor;
 						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
+						// VisitorsAtDoor gives this event again, so whatever it says has to be worked out there too.
 						FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
 						Event.bFirstVisit = State.Visits == 0;
 						State.Visits += 1;
@@ -982,6 +983,28 @@ namespace EconomySim
 			}
 		}
 		return nullptr;
+	}
+
+	FEvents VisitorsAtDoor(const FEconomy& Economy, const FSetup& Setup)
+	{
+		FEvents Knocks;
+		for (const FOrder& Order : Economy.Orders)
+		{
+			if ((Order.Status != EOrderStatus::AtDoor && Order.Status != EOrderStatus::Haggling)
+				|| !IsValidCustomer(Setup, Order.Customer) || static_cast<size_t>(Order.Customer) >= Economy.Customers.size())
+			{
+				continue;
+			}
+			FEvent Knock = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
+			// A knock comes at the minute of the visit, so that stands in for one that was never saved.
+			Knock.Minute = Order.KnockMinute > 0 ? Order.KnockMinute : Order.VisitMinute;
+			Knock.bFirstVisit = Economy.Customers[static_cast<size_t>(Order.Customer)].Visits <= 1; // the knock itself was counted
+			Regulars::RecallKnock(Economy, Setup, Knock);
+			Knocks.push_back(Knock);
+		}
+		// The orders are in the order they were made. Two in the same minute knocked in that order too.
+		std::stable_sort(Knocks.begin(), Knocks.end(), [](const FEvent& A, const FEvent& B) { return A.Minute < B.Minute; });
+		return Knocks;
 	}
 
 	int DaysUntilDue(const FEconomy& Economy, int Bill)

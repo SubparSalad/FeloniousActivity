@@ -258,7 +258,10 @@ bool UEconomyComponent::AnswerDoor(int32 OrderId)
 	}
 	EconomySim::FEvents Events;
 	const bool bAnswered = EconomySim::AnswerDoor(Model, Setup, OrderId, Events);
-	Publish(Events);
+	if (bAnswered)
+	{
+		Publish(Events); // only then: a room that answers its open door on every On View Changed would never be done
+	}
 	return bAnswered;
 }
 
@@ -272,6 +275,19 @@ bool UEconomyComponent::SendAway(int32 OrderId)
 	const bool bSent = EconomySim::SendAway(Model, Setup, OrderId, Events);
 	Publish(Events);
 	return bSent;
+}
+
+TArray<FEconomyEvent> UEconomyComponent::GetVisitorsAtDoor() const
+{
+	TArray<FEconomyEvent> Visitors;
+	if (HasServerAuthority() && bRowsLoaded)
+	{
+		for (const EconomySim::FEvent& Knock : EconomySim::VisitorsAtDoor(Model, Setup))
+		{
+			Visitors.Add(ToBlueprintEvent(Knock));
+		}
+	}
+	return Visitors;
 }
 
 float UEconomyComponent::BagPriceUSD(float PricePerGramUSD, float Grams)
@@ -495,6 +511,7 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 		OrderView.OfferUSD = EconomyRows::ToDollars(Order.OfferPrice);
 		OrderView.MiddleUSD = EconomyRows::ToDollars(Order.MiddlePrice);
 		OrderView.bOnCredit = Order.bOnCredit;
+		OrderView.bDoorAnswered = Order.bDoorAnswered;
 	}
 	const EconomySim::FDayLedger& Day = Model.Yesterday;
 	Next.LastDay.Day = Day.Day;

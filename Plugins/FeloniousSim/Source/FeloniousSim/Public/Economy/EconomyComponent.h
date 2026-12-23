@@ -156,8 +156,9 @@ public:
 	/**
 	 * Tells the customer of this order that you've opened the door, so they know you're in: if they
 	 * leave with nothing after that, they don't text that nobody answered. Call it when the door
-	 * opens on somebody, and when somebody steps up to a door that is already open. Returns false
-	 * if nobody is there, or if they have seen the door open before. Server only.
+	 * opens on somebody, and when somebody steps up to a door that is already open. Returns true the
+	 * first time they see it open, which is when they say hello. After that (even if the game was saved
+	 * and loaded in between), or if nobody is there, it returns false and changes nothing. Server only.
 	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	bool AnswerDoor(int32 OrderId);
@@ -165,6 +166,21 @@ public:
 	/** Closes the door on the customer of this order without selling. Returns false if nobody is there. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	bool SendAway(int32 OrderId);
+
+	/**
+	 * Who is standing at the front door right now, knocking or haggling, first come first. For each
+	 * of them you get their Visitor Arrived event again, with their hello. The event itself comes only
+	 * once, at the knock, so a game that is loaded with somebody at the door never hears it.
+	 *
+	 * So let this list decide who stands in the hallway, and let the event only play the knock. Ask on
+	 * Begin Play and on every On View Changed. If Get View isn't Ready, wait for the next one. Give every
+	 * Order Id on the list one figure, and take away a figure whose Order Id has gone. Whoever is on
+	 * the first list was already standing there; anybody new on a later one walks in.
+	 *
+	 * Empty until the economy has started. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintPure = false, BlueprintAuthorityOnly, Category = "Economy")
+	TArray<FEconomyEvent> GetVisitorsAtDoor() const;
 
 	/** What every player sees of the money side. */
 	UFUNCTION(BlueprintPure, Category = "Economy")
@@ -189,14 +205,18 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
 	void DebugSetTrust(FName Customer, float Trust);
 
-	/** Fires for every player whenever cash, price, orders or the summary change. Update the jar, phone and summary from it. */
+	/**
+	 * Fires for every player whenever cash, price, orders or the summary change. Update the jar, phone and
+	 * summary from it. On the server it comes just before the events of the same moment (On Economy Event).
+	 */
 	UPROPERTY(BlueprintAssignable, Category = "Economy")
 	FOnEconomyViewChanged OnViewChanged;
 
 	/**
 	 * Fires for every player, once per thing that happens, in order: a buzz, a knock, a sale,
 	 * rent. Show it, play it, or pick a line from DT_Barks by its Line. Only the server should
-	 * change anything because of it (Switch Has Authority).
+	 * change anything because of it (Switch Has Authority). Nothing is sent again after loading a
+	 * save: what is still going on is in Get View, and who is at the door in Get Visitors At Door.
 	 */
 	UPROPERTY(BlueprintAssignable, Category = "Economy")
 	FOnEconomyEvent OnEconomyEvent;

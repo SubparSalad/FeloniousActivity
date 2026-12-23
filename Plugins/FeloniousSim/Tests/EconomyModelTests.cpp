@@ -6,6 +6,7 @@
 // one, a full bag against a light one) rather than exact amounts, so retuning a
 // table only breaks a test if the rules stop making sense.
 
+#include "DoorWatch.h"
 #include "EconomyData.h"
 #include "PlantData.h"
 #include "TestFramework.h"
@@ -690,6 +691,124 @@ SIM_TEST("once you've opened the door they know you're there: a customer who the
 	OnTheWay.Orders[0].Status = EOrderStatus::Accepted;
 	OnTheWay.Orders[0].VisitMinute = OnTheWay.Minute + 60;
 	EXPECT_TRUE(!AnswerDoor(OnTheWay, Setup(), Order, Events), "nobody to open to before the knock");
+}
+
+// ---------------------------------------------------------------------------
+// Who is at the door, asked at any moment: the knock is sent only once, and a game that loads
+// a save, or a hallway that starts late, has missed it
+
+SIM_TEST("whoever is at the door can be asked for at any moment: nobody before the knock, the same knock again while they wait, see you or haggle, nobody once they've gone")
+{
+	const int Lenny = Customer("Lenny");
+	const int Kai = Customer("Kai");
+	FEconomy Economy = Fresh();
+	Economy.Orders.clear();
+	const auto Coming = [&Economy](int Who, FMinute Visit)
+	{
+		FOrder Order;
+		Order.Id = Economy.NextOrderId++;
+		Order.Customer = Who;
+		Order.Package = Setup().Customers[static_cast<size_t>(Who)].UsualOrder;
+		Order.Status = EOrderStatus::Accepted;
+		Order.VisitMinute = Visit;
+		Economy.Orders.push_back(Order);
+		return Order.Id;
+	};
+	const auto There = [&Economy] { return SimTest::EventTexts(VisitorsAtDoor(Economy, Setup())); };
+
+	// Kai ordered first, and Lenny comes first.
+	const int KaisOrder = Coming(Kai, At(1, 19));
+	const int LennysOrder = Coming(Lenny, At(1, 18));
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), At(1, 17, 59), Events);
+	EXPECT_TRUE(There() == "nobody", "a minute before the visit nobody is there, although both are on their way: " + There());
+
+	AdvanceTo(Economy, Setup(), At(1, 18), Events);
+	auto Knocks = OfType(Events, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 1 && Knocks[0].OrderId == LennysOrder && Knocks[0].bFirstVisit, "Lenny knocks, for the first time ever");
+	EXPECT_TRUE(There() == SimTest::EventTexts(Knocks), "asked in that same minute, the answer is his knock:\n      " + There());
+	AdvanceTo(Economy, Setup(), At(1, 18, 40), Events);
+	EXPECT_TRUE(There() == SimTest::EventTexts(Knocks), "forty minutes later it's still his knock, and still the minute he came:\n      " + There());
+
+	AdvanceTo(Economy, Setup(), At(1, 19, 10), Events);
+	Knocks = OfType(Events, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 2 && Knocks[1].OrderId == KaisOrder, "Kai knocks while Lenny is still waiting");
+	EXPECT_TRUE(There() == SimTest::EventTexts(Knocks), "both are there, first come first, whoever ordered first:\n      " + There());
+
+	// Seeing the door open, and haggling, change nothing about who stands there.
+	EXPECT_TRUE(AnswerDoor(Economy, Setup(), LennysOrder, Events) && There() == SimTest::EventTexts(Knocks), "opening the door to Lenny keeps both there");
+	SetPricePerGram(Economy, Setup(), CustomerRow("Lenny").HaggleLimitPerGram);
+	EXPECT_TRUE(OfferBag(Economy, Setup(), LennysOrder, Bag(UsualGrams(Lenny)), Events) == EOfferResult::Haggling, "Lenny makes a counter-offer");
+	EXPECT_TRUE(There() == SimTest::EventTexts(Knocks), "somebody who haggles is still at the door:\n      " + There());
+	EXPECT_TRUE(AnswerHaggle(Economy, Setup(), LennysOrder, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::Sold, "Lenny buys");
+	EXPECT_TRUE(There() == SimTest::EventText(Knocks[1]), "Lenny has gone, and Kai is still there:\n      " + There());
+	EXPECT_TRUE(SendAway(Economy, Setup(), KaisOrder, Events) && There() == "nobody", "Kai is sent away, and nobody is left");
+
+	// The next evening Lenny has been before, and nobody opens.
+	Coming(Lenny, At(2, 18));
+	AdvanceTo(Economy, Setup(), At(2, 18), Events);
+	Knocks = OfType(Events, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 3 && !Knocks[2].bFirstVisit && There() == SimTest::EventText(Knocks[2]), "his second visit isn't a first one:\n      " + There());
+	AdvanceTo(Economy, Setup(), At(2, 18) + Setup().Rules.DoorWaitMinutes - 1, Events);
+	EXPECT_TRUE(There() == SimTest::EventText(Knocks[2]), "he's there to the last minute of his patience");
+	AdvanceTo(Economy, Setup(), At(2, 18) + Setup().Rules.DoorWaitMinutes, Events);
+	EXPECT_TRUE(There() == "nobody", "and gone when it runs out");
+}
+
+SIM_TEST("two customers who knock in the very same minute are both there, in the order their knocks came")
+{
+	FEconomy Economy = Fresh();
+	Economy.Orders.clear();
+	for (const char* Name : { "Nadia", "Lenny" })
+	{
+		FOrder Order;
+		Order.Id = Economy.NextOrderId++;
+		Order.Customer = Customer(Name);
+		Order.Package = CustomerRow(Name).UsualOrder;
+		Order.Status = EOrderStatus::Accepted;
+		Order.VisitMinute = At(1, 20);
+		Economy.Orders.push_back(Order);
+	}
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), At(1, 20), Events);
+	const auto Knocks = OfType(Events, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 2 && SimTest::EventTexts(VisitorsAtDoor(Economy, Setup())) == SimTest::EventTexts(Knocks),
+		"two knocks, two at the door:\n      " + SimTest::EventTexts(VisitorsAtDoor(Economy, Setup())));
+}
+
+SIM_TEST("weeks of version one with somebody always looking at the door: every look gives the very knocks that were sent by who is there")
+{
+	SimTest::FDoorSeen Seen;
+	for (std::uint64_t Seed = 1; Seed <= 60; ++Seed)
+	{
+		SimTest::WatchTheDoor(Setup(), Seed, 21, Seen);
+	}
+	SimTest::PrintDoorSeen("version 1", Seen);
+	EXPECT_TRUE(Seen.Wrong == 0, std::to_string(Seen.Wrong) + " looks were wrong. The first: " + Seen.FirstWrong);
+	EXPECT_TRUE(Seen.Knocks > 1000 && Seen.Looks > 10 * Seen.Knocks / 2, "there was a lot to look at");
+	EXPECT_TRUE(Seen.Opened > 1000 && Seen.Haggling > 1000 && Seen.Together > 100 && Seen.FirstVisits > 100, "doors opened, haggles, two at once and first visits");
+}
+
+SIM_TEST("a save from before the minute of the knock was kept says they came at their visit time, and an order that is nobody's stands nobody at the door")
+{
+	int Id = 0;
+	FEconomy Economy = WithCustomerAtDoor(Customer("Kai"), Dollars(10), 1, Id); // KnockMinute is 0, as such a save loads
+	Economy.Orders[0].VisitMinute = At(1, 18);
+	Economy.Minute = At(1, 18, 25);
+	FEvents There = VisitorsAtDoor(Economy, Setup());
+	EXPECT_TRUE(Economy.Orders[0].KnockMinute == 0 && There.size() == 1 && There[0].Minute == At(1, 18), "a knock always comes at the visit time, so that is when it was");
+	EXPECT_TRUE(There.size() == 1 && There[0].Type == EEventType::VisitorArrived && There[0].OrderId == Id && There[0].Line == ELine::DoorHello && There[0].bFirstVisit,
+		"and the rest of the knock is there: " + SimTest::EventTexts(There));
+
+	for (const int Nobody : { -1, static_cast<int>(Setup().Customers.size()), std::numeric_limits<int>::max() })
+	{
+		Economy.Orders[0].Customer = Nobody;
+		EXPECT_TRUE(VisitorsAtDoor(Economy, Setup()).empty(), "customer " + std::to_string(Nobody) + " isn't anybody");
+	}
+	Economy.Orders[0].Customer = Customer("Kai");
+	Economy.Customers.clear();
+	EXPECT_TRUE(VisitorsAtDoor(Economy, Setup()).empty(), "an economy that never started has nobody at the door");
+	EXPECT_TRUE(VisitorsAtDoor(FEconomy(), FSetup()).empty(), "nor has an empty one");
 }
 
 SIM_TEST("a regular you turn down texts again the next day")

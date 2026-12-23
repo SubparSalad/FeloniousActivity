@@ -20,6 +20,7 @@ namespace
 	// once would drop a second player.
 	constexpr int32 MostHoursAtOnce = 24 * 14;
 	constexpr int32 MostHoursWaitingForAnOrder = 24 * 14;
+	constexpr int32 MostHoursWaitingForAVisitor = 24 * 14;
 
 	FeloniousDebug::FTimeSkipper TimeSkipper = nullptr;
 
@@ -121,6 +122,28 @@ namespace
 		return TEXT("?");
 	}
 
+	FString ClockText(int64 Minute)
+	{
+		return FString::Printf(TEXT("day %d, %02d:%02d"), EconomySim::DayOf(Minute), EconomySim::HourOf(Minute),
+			static_cast<int32>(Minute % EconomySim::MinutesPerHour));
+	}
+
+	/** One line for each customer at the door: who, since when, until when, and if you have opened to them. */
+	TArray<FString> DescribeVisitors(const UEconomyComponent& Economy)
+	{
+		TArray<FString> Lines;
+		for (const FEconomyEvent& Visitor : Economy.GetVisitorsAtDoor())
+		{
+			const EconomySim::FOrder* Order = EconomySim::FindOrder(Economy.GetModel(), Visitor.OrderId);
+			if (Order != nullptr)
+			{
+				Lines.Add(FString::Printf(TEXT("At the door: %s, since %s, until %s, %s"), *Visitor.Customer.ToString(), *ClockText(Visitor.Minute),
+					*ClockText(Order->LeaveMinute), Order->bDoorAnswered ? TEXT("you opened to them") : TEXT("not opened yet")));
+			}
+		}
+		return Lines;
+	}
+
 	void Look(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
 	{
 		TArray<FString> Lines;
@@ -152,6 +175,7 @@ namespace
 				Lines.Add(FString::Printf(TEXT("Order %d from %s: %s, asks $%.2f"), Order.OrderId,
 					*Order.Customer.ToString(), StatusName(Order.Status), Order.AskUSD));
 			}
+			Lines.Append(DescribeVisitors(*Economy));
 			for (const FEconomyRegularView& Regular : Seen.Regulars)
 			{
 				Lines.Add(Economy->DebugDescribeRegular(Regular.Customer));
@@ -317,6 +341,42 @@ namespace
 			*Order.Customer.ToString(), StatusName(Order.Status)));
 	}
 
+	void NextVisitor(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
+	{
+		UEconomyComponent* Economy = FindEconomy(World, Out);
+		if (!Economy)
+		{
+			return;
+		}
+		int32 Hours = 0;
+		while (Economy->GetVisitorsAtDoor().Num() == 0 && Hours < MostHoursWaitingForAVisitor)
+		{
+			const FEconomyView Seen = Economy->GetView();
+			for (const FEconomyOrderView& Order : Seen.Orders)
+			{
+				if (Order.Status == EEconomyOrderStatus::Texted)
+				{
+					Economy->AnswerOrder(Order.OrderId, true);
+				}
+			}
+			SkipHours(World, 1); // they wait an hour or more (Door Wait Minutes), so nobody comes and goes in between
+			++Hours;
+		}
+		const TArray<FString> Lines = DescribeVisitors(*Economy);
+		if (Lines.Num() == 0)
+		{
+			FeloniousDebug::Say(Out, FString::Printf(TEXT("Nobody came in %d hours. Type fa.Look to see why."), Hours));
+			return;
+		}
+		FString All = Hours > 0 ? FString::Printf(TEXT("After %d hours."), Hours) : FString(TEXT("Somebody is there already."));
+		for (const FString& Line : Lines)
+		{
+			All += TEXT("\n");
+			All += Line;
+		}
+		FeloniousDebug::Say(Out, All);
+	}
+
 	void Run(FeloniousDebug::FCommandFunction Function, const TArray<FString>& Args, UWorld* World, FOutputDevice& Out)
 	{
 		if (!World || !World->IsGameWorld())
@@ -350,6 +410,8 @@ namespace
 		TEXT("Sets the money in the jar, in dollars: fa.Cash 300"), &SetCash);
 	const FeloniousDebug::FCommand NextOrderCommand(TEXT("fa.NextOrder"),
 		TEXT("Skips ahead until there is an order. If one is already open, says which."), &NextOrder);
+	const FeloniousDebug::FCommand NextVisitorCommand(TEXT("fa.NextVisitor"),
+		TEXT("Says yes to every order and skips ahead until somebody is at the door. If somebody already is, says who."), &NextVisitor);
 }
 
 namespace FeloniousDebug
