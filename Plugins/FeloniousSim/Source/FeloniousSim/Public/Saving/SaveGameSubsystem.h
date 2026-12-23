@@ -70,7 +70,8 @@ public:
 	 * Whether the save holds a run right now: what the title screen's Continue goes by. A save
 	 * that was only ever opened, or was deleted for a new run that hasn't saved anything yet,
 	 * holds none. One begun in this session counts as soon as its first part is saved, so a
-	 * trip back to the title offers it. Always false on a client.
+	 * trip back to the title offers it: ask each time the title opens. False too for a save the
+	 * game couldn't open (Get Problem Row says why), and always on a client.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Save")
 	bool HasLoadedSave();

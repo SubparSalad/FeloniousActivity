@@ -2,7 +2,7 @@
 
 A test is a small program that checks one thing in your game and says pass or fail. Unreal can run them for you with one click or one command. This page says what's worth testing that way, how to run the tests that are already written, what to do when one goes red, and how to build one yourself.
 
-> **Written ahead, not yet tried in Unreal.** The five tests on this page are real code, but nobody has run them in Unreal. They compile against [stand-ins for Unreal's headers](../../Tools/unreal-stubs/README.md) that we wrote by hand, and they passed in a small pretend Unreal, where eight mistakes put in on purpose each made one fail. The first real build may still complain about something in them. That's why they stay switched off until [Part 1](#part-1-switch-the-tests-on), and why a problem in them can't stop the game itself from building. If something looks different from this page, tell Claude what you see and fix the page together.
+> **Written ahead, not yet tried in Unreal.** The nine tests on this page are real code, but nobody has run them in Unreal. They compile against [stand-ins for Unreal's headers](../../Tools/unreal-stubs/README.md) that we wrote by hand, and they passed in a small pretend Unreal, where eight mistakes put in on purpose each made one fail. The first real build may still complain about something in them. That's why they stay switched off until [Part 1](#part-1-switch-the-tests-on), and why a problem in them can't stop the game itself from building. If something looks different from this page, tell Claude what you see and fix the page together.
 
 **Once it's set up, this is all you need day to day:**
 
@@ -20,7 +20,7 @@ bash Tools/test-unreal.sh
 
 If a rule is wrong, the first kind should catch it. So the tests here don't check the rules again. They answer another question: *the rule is right, but did it reach the game?*
 
-## The five tests that are ready
+## The tests that are ready
 
 They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps them up to date. You don't need to read them.
 
@@ -31,6 +31,10 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray, then tries to cut a second one into the same tray | Product that disappears, is made twice, or is written over |
 | **Save: The pot and the tray come back** | Grows half a plant, closes, opens it again (once with the lamp starting before the pot), ripens and harvests it, closes and opens once more | Anything that isn't saved, or comes back different |
 | **Save: A renamed strain does not lose the plant** | Loads a save whose strain is missing from the table, then puts the name back | A save that gets overwritten because it couldn't be read |
+| **Save: A game that was only opened and closed leaves nothing to continue** | Opens the save and closes it twice without starting a run | A **Continue** button with no run behind it |
+| **Save: A run started since the game opened can be continued** | Starts a run in a game that had no save, asks whether there is a run to continue, and asks again after **Delete Save** | No **Continue** for the run you just played, so **New run** would delete it without asking |
+| **Save: After a delete that could not finish the save still reads back what is saved next** | Blocks the save's fresh file while **Delete Save** runs, as a full disk would, then plays a new run and loads it again without closing | A new run that starts over on top of itself after a delete went wrong |
+| **Save: A game that never closed comes back from its journal** | Grows a plant for 50 in-game hours, then opens a second game on the same save without closing the first, as after a crash | Changes that were never written to the journal, or can't be read back from it |
 
 **They never touch the game you're playing.** While Unreal runs tests, the save goes to its own folder, `Saved/SaveGames/FeloniousTests`. Your run is in `Saved/SaveGames/Felonious`. The save tests check that first, and stop without writing anything if it isn't so.
 
@@ -88,10 +92,14 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
      ✓ FeloniousActivity.Data.Imported tables match their CSV files
      ✓ FeloniousActivity.Pot.Grows for 100 in-game days
      ✓ FeloniousActivity.Pot.Harvest fills the tray and empties the pot
+     ✓ FeloniousActivity.Save.A game that never closed comes back from its journal
+     ✓ FeloniousActivity.Save.A game that was only opened and closed leaves nothing to continue
      ✓ FeloniousActivity.Save.A renamed strain does not lose the plant
+     ✓ FeloniousActivity.Save.A run started since the game opened can be continued
+     ✓ FeloniousActivity.Save.After a delete that could not finish the save still reads back what is saved next
      ✓ FeloniousActivity.Save.The pot and the tray come back
 
-   All 5 tests passed.
+   All 9 tests passed.
    ```
 
 It only says that when every test in the code really ran. A test that was skipped, didn't finish, or passed while something logged an error gets a ✗ too.
@@ -233,7 +241,7 @@ From now on, if someone changes `DrawPlant` and the plant stops changing its mod
 ## Done when
 
 - [ ] **Tools → Test Automation** shows the five **FeloniousActivity** tests, all green
-- [ ] `bash Tools/test-unreal.sh` ends with *All 5 tests passed*
+- [ ] `bash Tools/test-unreal.sh` ends with *All 9 tests passed*
 - [ ] You've seen the Data test go red and green again
 - [ ] After weeks 5 and 6: your own pot test passes, and went red with 10 hours
 
