@@ -13,7 +13,7 @@ Page: people-and-words
 
 ```diff
 @@ DT_Barks.csv @@
-- Lenny_Thanks_02,Lenny,Thanks,Door,Pleasure as always. Same knock next time.
+- Lenny_Thanks_02,Lenny,Thanks,Door,Pleasure as always. Same knock next time.,1,,
 ```
 
 This is a row of the dialogue table. The third column, `Thanks`, says when the line can be said: after any sale.
@@ -23,7 +23,7 @@ Nothing in it says that the line only fits somebody who has been here before, so
 
 ```diff
 @@ DT_Barks.csv @@
-+ Lenny_Thanks_02,Lenny,Thanks_Again,Door,Pleasure as always. Same knock next time.
++ Lenny_Thanks_02,Lenny,Thanks_Again,Door,Pleasure as always. Same knock next time.,1,,
 ```
 
 `Thanks_Again` is the same moment, but only from a customer's second visit on. The game already knew that ending:
