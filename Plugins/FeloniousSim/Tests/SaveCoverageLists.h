@@ -48,6 +48,7 @@
 #include "Progression/Carryover.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
+#include "Fronts/FrontModel.h"
 #include "Property/PropertyModel.h"
 #include "Property/PropertyMoney.h"
 #include "Rivals/RivalModel.h"
@@ -60,6 +61,7 @@
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
@@ -142,9 +144,10 @@ SAVE_FIELDS(EconomySim::FMemory, Event, Minute, Strength, Detail, LastSaidInText
 
 // Money washing: section 34
 SAVE_FIELDS(LaunderingSim::FMoney, bEnabled, Minute, Bank, Fronts, Deposits, Payments, Visible, Salary, NextBooksMinute)
-SAVE_FIELDS(LaunderingSim::FFront, Type, OpenHoursPerWeek, NextOpenHours, Machines, ThisWeek, LastWeek, Debt)
+SAVE_FIELDS(LaunderingSim::FFront, Type, OpenHoursPerWeek, NextOpenHours, Machines, ThisWeek, LastWeek, Debt, SellerOwed, WorkingMachines, ExtraUncountedPoints,
+	ExtraWeeklyCosts)
 SAVE_FIELDS(LaunderingSim::FBooks, RealSales, CashThroughTill, ExtraSupplies, CustomerSupplies, Reported, Capacity, SupplySupport, TrafficSupport,
-	Believable, FixedCosts, Profit, Tax, PaidToOwner, OwnerPaidIn, DebtAfter, ClosedAt)
+	Believable, FixedCosts, Profit, Tax, PaidToOwner, PaidToSeller, OwnerPaidIn, DebtAfter, ClosedAt)
 SAVE_FIELDS(LaunderingSim::FDeposit, Minute, Amount, bDayReported, bCountedInFlag)
 SAVE_FIELDS(LaunderingSim::FCashPayment, Minute, Amount, Seller, bReported)
 SAVE_FIELDS(LaunderingSim::FDated, Minute, Amount)
@@ -211,6 +214,16 @@ SAVE_FIELDS(RivalSim::FDeal, bOn, DaysKept, DaysLeft, DaysOver, bRenew)
 SAVE_FIELDS(PropertySim::FProperty, Minute, Places, Home, InsideUntilDay, PayThisWeek, ProvenPay)
 SAVE_FIELDS(PropertySim::FPlace, Row, Hold, SinceDay, Deposit, bHoles, Rooms, Searches, NextBillDay, Owed, LateSinceDay, bFeeAdded, OutDay, LoanLeft,
 	LoanPerWeek, bStreetMoney, NotBeforeDay)
+
+// Running a front business: section 66
+SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, Shops, AwayUntilDay)
+SAVE_FIELDS(FrontSim::FShop, Front, WordPercent, Care, InUse, Broken, Upgrades, Served, TurnedAway, DaysSeen, CareSum, WorkingSum, GivenAway, bPageWritten, WrittenIn,
+	bPageFits, News, NextNews, bHeardNext, Ordered, OnTruck, Pile, OnTable, MoppedOn, LintedOn, FoldedOn, FindsSeen, FindsHeld, WeeksClosed, LastClosedOn, LastWeek,
+	WaitingSize, WaitingCents, Visit, LastVisitOn, InOrder)
+SAVE_FIELDS(FrontSim::FBroken, Machine, Fault, bOld, FixedOn)
+SAVE_FIELDS(FrontSim::FLastWeek, Words, FullPercent, News, TurnedAway)
+SAVE_FIELDS(FrontSim::FVisit, Step, LetterDay, Day, Asked)
+SAVE_FIELDS(FrontSim::FAsked, Question, Answer)
 
 // ---------------------------------------------------------------------------
 // Not saved
@@ -355,9 +368,9 @@ NOT_SAVED(CustodySim::FSentence, WorkedOut, Steps, StepCount, AddsUpTo, Rung, Ro
 NOT_SAVED(CustodySim::FSentenceAsk, WorkedOut, WorstCharge, Charges, Convictions, ViewPoints, DealRungs, bArrestedOnBail, bLostInCourt)
 NOT_SAVED(CustodySim::FDealOffer, WorkedOut, Why, RungsDown, Sentence)
 NOT_SAVED(CustodySim::FKnown, "the story keeps these with its own state, and what counted is copied into FPast at the booking", bHelps, Talked)
-NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData, Property, PropertyData)
+NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData, Property, PropertyData, Fronts, FrontData)
 NOT_SAVED(CustodySim::FLost, HandedOver, JarCash, StashCash, CleanMoney, Bags, Grams, Regulars, Crew, bFoundStash)
-NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew, Property)
+NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew, Property, Fronts)
 
 // The crew
 NOT_SAVED(CrewSim::FRules, FromTables)
@@ -416,6 +429,22 @@ NOT_SAVED(PropertySim::FGives, WorkedOut, PlantSpots, CrewSlots, StashLevel, Pow
 NOT_SAVED(PropertySim::FEvent, HandedOver, Type, Minute, Row, Cents, Day, Why, Money)
 NOT_SAVED(PropertySim::FPurse, "it only points at the jar and the bank, which save themselves", Cash, Money, Setup, Signals)
 
+// Running a front business
+NOT_SAVED(FrontSim::FKind, FromTables)
+NOT_SAVED(FrontSim::FChoreRow, FromTables)
+NOT_SAVED(FrontSim::FFaultRow, FromTables)
+NOT_SAVED(FrontSim::FFindRow, FromTables)
+NOT_SAVED(FrontSim::FRegularRow, FromTables)
+NOT_SAVED(FrontSim::FNewsRow, FromTables)
+NOT_SAVED(FrontSim::FQuestionRow, FromTables)
+NOT_SAVED(FrontSim::FUpgradeRow, FromTables)
+NOT_SAVED(FrontSim::FVisitRules, FromTables)
+NOT_SAVED(FrontSim::FData, FromTables)
+NOT_SAVED(FrontSim::FEvent, HandedOver, Type, Minute, Front, Index, Count, Cents, Day, bByYou, bAudit)
+NOT_SAVED(FrontSim::FWorld, "it only points at the tables and at the bank, which saves itself", Data, Money, Setup)
+NOT_SAVED(FrontSim::FPage, WorkedOut, bCanWrite, InTheBoxes, SoapFor, Line, BoxesInBack, MostBoxes, BoxPrice, BoxWashes, SellerOwed)
+NOT_SAVED(FrontSim::FRoom, WorkedOut, bOpen, People, Machines, Working, Free, Pile, OnTable, Shine, bBagsOnShelf)
+
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)
 NOT_SAVED(SkillSim::FRules, FromTables)
@@ -437,6 +466,7 @@ NOT_SAVED(SessionSim::FLog, "it is the session log read back, which is a file of
 // The save code
 NOT_SAVED(SaveSim::FEconomySave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
+NOT_SAVED(SaveSim::FFrontNames, FromTables)
 NOT_SAVED(SaveSim::FCustodyNames, FromTables)
 NOT_SAVED(SaveSim::FRivalNames, FromTables)
 NOT_SAVED(SaveSim::FFieldWriter, SaveParts)

@@ -98,14 +98,16 @@ namespace LaunderingSim
 			const FBooks& Books = Front.ThisWeek;
 			FFrontLimit Limit;
 			const double Hours = static_cast<double>(Front.OpenHoursPerWeek) / static_cast<double>(std::max(1, Type.StandardOpenHoursPerWeek));
-			const double Machines = static_cast<double>(Front.Machines) / static_cast<double>(std::max(1, Type.StandardMachines));
+			const int Running = Front.WorkingMachines < 0 ? Front.Machines : std::min(Front.WorkingMachines, Front.Machines);
+			const double Machines = static_cast<double>(Running) / static_cast<double>(std::max(1, Type.StandardMachines));
+			const double Uncounted = std::clamp(static_cast<double>(Type.UncountedTradePercent) + static_cast<double>(Front.ExtraUncountedPoints), 0.0, 100.0);
 			Limit.Capacity = Round(static_cast<double>(Type.TypicalWeeklySales) * Hours * Machines * WeekShare(OpenedAt, CloseAt));
 			// Real customers' own supplies are bought as they go, so real sales are
 			// always supplied; extra supplies make room for sales on top.
 			Limit.SupplySupport = Type.SupplyCostPercent > 0.f
 				? Books.RealSales + Round(static_cast<double>(Books.ExtraSupplies) * 100.0 / static_cast<double>(Type.SupplyCostPercent))
 				: Limit.Capacity;
-			Limit.TrafficSupport = Round(static_cast<double>(Books.RealSales) * (100.0 + static_cast<double>(Type.UncountedTradePercent)) / 100.0);
+			Limit.TrafficSupport = Round(static_cast<double>(Books.RealSales) * (100.0 + Uncounted) / 100.0);
 			// Real sales always explain themselves, even past what the hours suggest.
 			Limit.Believable = std::max(Books.RealSales, std::min({ Limit.Capacity, Limit.SupplySupport, Limit.TrafficSupport }));
 			Limit.ReportedSoFar = Books.RealSales + Books.CashThroughTill;
@@ -143,7 +145,7 @@ namespace LaunderingSim
 			Books.TrafficSupport = Limit.TrafficSupport;
 			Books.Believable = Limit.Believable;
 			const int ExtraHours = std::max(0, Front.OpenHoursPerWeek - Type.StandardOpenHoursPerWeek);
-			Books.FixedCosts = Round(static_cast<double>(Type.WeeklyFixedCosts + Type.ExtraHourCost * ExtraHours) * WeekShare(OpenedAt, Money.Minute));
+			Books.FixedCosts = Round(static_cast<double>(Type.WeeklyFixedCosts + Front.ExtraWeeklyCosts + Type.ExtraHourCost * ExtraHours) * WeekShare(OpenedAt, Money.Minute));
 			Books.CustomerSupplies = PercentOf(Books.RealSales, Type.SupplyCostPercent);
 			Books.Profit = Books.Reported - Books.CustomerSupplies - Books.ExtraSupplies - Books.FixedCosts;
 			Books.Tax = Books.Profit > 0 ? PercentOf(Books.Profit, Setup.Laws.IncomeTaxPercent) : 0;
@@ -156,6 +158,10 @@ namespace LaunderingSim
 			Net -= Repaid;
 			if (Net >= 0)
 			{
+				// The seller's share is of what the week really left, so after the extra supplies too.
+				Books.PaidToSeller = std::min(Front.SellerOwed, PercentOf(std::max<FCents>(0, Net - Books.ExtraSupplies), Type.SellerSharePercent));
+				Front.SellerOwed -= Books.PaidToSeller;
+				Net -= Books.PaidToSeller;
 				Money.Bank += Net;
 				Books.PaidToOwner = Net;
 			}
@@ -170,8 +176,8 @@ namespace LaunderingSim
 			Books.DebtAfter = Front.Debt;
 			Books.ClosedAt = Money.Minute;
 
-			// Declared income after tax is what the owner's life can now explain.
-			const FCents Earned = Books.Profit - Books.Tax;
+			// Declared income after tax is what the owner's life can now explain. The seller's share never was theirs.
+			const FCents Earned = Books.Profit - Books.Tax - Books.PaidToSeller;
 			if (Earned > 0)
 			{
 				Money.Salary.push_back({ Money.Minute, Earned });
@@ -263,6 +269,9 @@ namespace LaunderingSim
 			Require(Type.SupplyCostPercent > 0.f && Type.SupplyCostPercent <= 100.f, Where + "SupplyCostPercent must be above 0 and at most 100");
 			Require(Type.UncountedTradePercent >= 0.f && Type.UncountedTradePercent <= 100.f, Where + "UncountedTradePercent must be 0 to 100");
 			Require(Type.WeeklyFixedCosts >= 0 && Type.WeeklyFixedCosts <= MaxMoney, Where + "WeeklyFixedCostsUSD must be 0 to 100,000,000");
+			Require(Type.DownPayment >= 0 && Type.DownPayment <= Type.Price, Where + "DownPaymentUSD in DT_FrontRules must be 0 up to its price");
+			Require(Type.SellerSharePercent >= 0.f && Type.SellerSharePercent <= 100.f, Where + "SellerSharePercent in DT_FrontRules must be 0 to 100");
+			Require(Type.DownPayment == 0 || Type.DownPayment == Type.Price || Type.SellerSharePercent > 0.f, Where + "SellerSharePercent in DT_FrontRules must be above 0, or the seller is never paid");
 			Require(Type.ExtraHourCost >= 0 && Type.ExtraHourCost <= MaxMoney, Where + "ExtraHourCostUSD in DT_FrontRules must be 0 to 100,000,000");
 		}
 		return Problems;
@@ -468,30 +477,117 @@ namespace LaunderingSim
 		return Result;
 	}
 
+	namespace
+	{
+		EResult TakeOver(FMoney& Money, const FSetup& Setup, int Type, bool bOnTerms, int& OutFront)
+		{
+			OutFront = -1;
+			if (!IsOn(Money, Setup))
+			{
+				return EResult::Off;
+			}
+			if (Type < 0 || Type >= static_cast<int>(Setup.FrontTypes.size()))
+			{
+				return EResult::NoSuchFront;
+			}
+			// Nobody sells you, on terms, a second one of what you have: each would be another week's washing for one down payment.
+			if (bOnTerms && std::any_of(Money.Fronts.begin(), Money.Fronts.end(), [Type](const FFront& Owned) { return Owned.Type == Type; }))
+			{
+				return EResult::AlreadyOwned;
+			}
+			const FFrontType& Row = Setup.FrontTypes[static_cast<size_t>(Type)];
+			const FCents Now = bOnTerms && Row.DownPayment > 0 ? Row.DownPayment : Row.Price;
+			if (Money.Bank < Now)
+			{
+				return EResult::NotEnoughMoney;
+			}
+			Money.Bank -= Now;
+			FFront Front;
+			Front.Type = Type;
+			Front.OpenHoursPerWeek = Row.StandardOpenHoursPerWeek;
+			Front.Machines = Row.StandardMachines;
+			Front.ThisWeek.ClosedAt = Money.Minute; // the first week opens now
+			Front.SellerOwed = Row.Price - Now;
+			Money.Fronts.push_back(Front);
+			OutFront = static_cast<int>(Money.Fronts.size()) - 1;
+			return EResult::Done;
+		}
+	}
+
 	EResult BuyFront(FMoney& Money, const FSetup& Setup, int Type, int& OutFront)
 	{
-		OutFront = -1;
+		return TakeOver(Money, Setup, Type, false, OutFront);
+	}
+
+	EResult BuyFrontOnTerms(FMoney& Money, const FSetup& Setup, int Type, int& OutFront)
+	{
+		return TakeOver(Money, Setup, Type, true, OutFront);
+	}
+
+	EResult PaySeller(FMoney& Money, const FSetup& Setup, int Front, FCents Amount, FCents& OutPaid)
+	{
+		OutPaid = 0;
 		if (!IsOn(Money, Setup))
 		{
 			return EResult::Off;
 		}
-		if (Type < 0 || Type >= static_cast<int>(Setup.FrontTypes.size()))
+		if (!HasFront(Money, Setup, Front))
 		{
 			return EResult::NoSuchFront;
 		}
-		const FFrontType& Row = Setup.FrontTypes[static_cast<size_t>(Type)];
-		if (Money.Bank < Row.Price)
+		FCents& Owed = Money.Fronts[static_cast<size_t>(Front)].SellerOwed;
+		if (Amount <= 0 || Owed <= 0)
+		{
+			return EResult::BadAmount;
+		}
+		const FCents Paid = std::min(Amount, Owed);
+		if (Money.Bank < Paid)
 		{
 			return EResult::NotEnoughMoney;
 		}
-		Money.Bank -= Row.Price;
-		FFront Front;
-		Front.Type = Type;
-		Front.OpenHoursPerWeek = Row.StandardOpenHoursPerWeek;
-		Front.Machines = Row.StandardMachines;
-		Front.ThisWeek.ClosedAt = Money.Minute; // the first week opens now
-		Money.Fronts.push_back(Front);
-		OutFront = static_cast<int>(Money.Fronts.size()) - 1;
+		Money.Bank -= Paid;
+		Owed -= Paid;
+		OutPaid = Paid;
+		return EResult::Done;
+	}
+
+	EResult TakeOffPrice(FMoney& Money, const FSetup& Setup, int Front, FCents Amount)
+	{
+		if (!IsOn(Money, Setup))
+		{
+			return EResult::Off;
+		}
+		if (!HasFront(Money, Setup, Front))
+		{
+			return EResult::NoSuchFront;
+		}
+		if (Amount < 0)
+		{
+			return EResult::BadAmount;
+		}
+		FCents& Owed = Money.Fronts[static_cast<size_t>(Front)].SellerOwed;
+		Owed -= std::min(Amount, Owed);
+		return EResult::Done;
+	}
+
+	EResult SetShop(FMoney& Money, const FSetup& Setup, int Front, int WorkingMachines, float ExtraUncountedPoints, FCents ExtraWeeklyCosts)
+	{
+		if (!IsOn(Money, Setup))
+		{
+			return EResult::Off;
+		}
+		if (!HasFront(Money, Setup, Front))
+		{
+			return EResult::NoSuchFront;
+		}
+		FFront& Shop = Money.Fronts[static_cast<size_t>(Front)];
+		if (WorkingMachines < -1 || WorkingMachines > Shop.Machines || !(std::fabs(ExtraUncountedPoints) <= 100.f) || ExtraWeeklyCosts < 0 || ExtraWeeklyCosts > MostInAWeek)
+		{
+			return EResult::BadAmount;
+		}
+		Shop.WorkingMachines = WorkingMachines;
+		Shop.ExtraUncountedPoints = ExtraUncountedPoints;
+		Shop.ExtraWeeklyCosts = ExtraWeeklyCosts;
 		return EResult::Done;
 	}
 
