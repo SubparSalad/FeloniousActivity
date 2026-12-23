@@ -3,7 +3,7 @@
 # there, and writes docs/status.md and the phone page.
 #
 # Add a part, or a page, table or test to a part, then run: python3 Tools/status.py --check
-# Don't commit docs/status.md in a pull request: the daily checks bring it up to date.
+# Don't commit docs/status.md in a pull request: the weekly checks bring it up to date.
 # Anything new that no part claims shows up in the summary under "Not sorted yet".
 #
 #   name     what the player would call it
@@ -21,6 +21,7 @@
 #            An empty list, [], means it has nothing of its own to make in Unreal
 #   coming   what it still needs before Unreal: "numbers", "code", "content" or "art"
 #   next     what it waits for, when that isn't Claude making what's in `coming`
+#   short    `next` said for docs/status.md, where `next` is too long or speaks to the director
 #   weeks    when it's built, for the stage being built now, and `guide` says how
 
 # ------------------------------------------------------- Version one, stage 1
@@ -670,6 +671,7 @@ version = 6
 design = ["docs/mechanics/12-the-last-tenant-was-you.md"]
 coming = ["numbers", "code"]
 next = "Version 6's endings, the loose floorboard from version 2, and the player's own file"
+short = "Waits for version 6's endings, version 2's floorboard and the player's own file"
 
 [[system]]
 name = "The Steam page"
@@ -681,6 +683,7 @@ content = ["docs/marketing/steam-store-page.md#short-description"]
 art = ["docs/marketing/store-art", "SourceArt/Marketing/Fonts"]
 unreal = []
 next = "Draw the library pictures and page background for the blinds logo. Screenshots and a trailer need the finished room"
+short = "Logo pictures to draw, and screenshots need the finished room"
 
 [[system]]
 name = "Devlogs, the trailer and press"
@@ -690,6 +693,7 @@ design = ["docs/marketing/README.md", "docs/marketing/calendar.md", "docs/market
 content = ["docs/marketing/devlogs", "docs/marketing/storyboard"]
 unreal = []
 next = "The first devlog can go out once you've read it"
+short = "The first devlog waits for the developer to read it"
 
 [[system]]
 name = "Age ratings and store rules"
@@ -714,6 +718,7 @@ design = ["docs/translation.md"]
 numbers = ["Tools/check-text.py", "Tools/draw-screens.py"]
 coming = ["content"]
 next = "Play the game with stretched text in week 23. Translating waits until the lines stop changing"
+short = "Translating waits until the lines stop changing"
 
 # ------------------------------------------------------- After launch
 
@@ -766,6 +771,7 @@ stage = "after"
 design = ["docs/mods-cheats-and-security.md"]
 coming = ["code"]
 next = "A proposed place on the roadmap. Waits for the Early Access launch"
+short = "Proposed, and waits for the Early Access launch"
 
 [[system]]
 name = "Player cops"

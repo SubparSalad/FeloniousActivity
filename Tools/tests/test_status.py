@@ -30,9 +30,11 @@ design = ["@/heat.md"]
 coming = ["code"]
 """
 
+TODAY = 'today = { text = "Play [the plant](@/plant.md#build-it)." }\n'
+
 PLAN = """
 private = {}
-list = [{ heading = "@/plant.md#decisions-for-you", time = "now", later = { P3 = "2" } }]
+""" + TODAY + """list = [{ heading = "@/plant.md#decisions-for-you", time = "now", later = { P3 = "2" } }]
 [ignore]
 pages = ["@/README.md", "@/roadmap.md"]
 [[group]]
@@ -124,7 +126,7 @@ class StatusTest(unittest.TestCase):
     def test_a_fresh_summary_passes(self):
         self.assertIn("matches the repository", self.run_script("--check"))
         self.assertIn("| [The plant](plant.md) | ✅ | ✅ |  |  |  | [Build week 5](plant.md#build-it) |", self.summary())
-        self.assertIn("Claude can prepare its code", self.summary())
+        self.assertIn("| Only planned |", self.summary())
 
     def git(self, *arguments):
         subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
@@ -192,15 +194,21 @@ class StatusTest(unittest.TestCase):
         self.assertIn("take it out of `coming`", self.run_script(code=1))
 
     def test_unreal_progress_never_fails_the_check(self):
-        self.assertIn("| [Week 1](plant.md) | The project | **You are here** |", self.summary())
+        self.assertIn("| [Week 1](plant.md) | The project | Not yet |", self.summary())
+        self.assertIn("nothing has run in the real Unreal editor", self.summary())
+        self.assertIn("None of the 2 steps to the fun check is done yet.", self.summary())
         self.write("Game.uproject", "{}")
         self.assertIn("ticks it off", self.run_script("--check"))
         self.run_script()
-        self.assertIn("| [Week 5](plant.md) | The plant | **You are here** |", self.summary())
+        self.assertIn("| [Week 1](plant.md) | The project | Done |", self.summary())
+        self.assertIn("| [Week 5](plant.md) | The plant | Not yet |", self.summary())
+        self.assertIn("1 of the 2 steps to the fun check is done.", self.summary())
+        self.assertNotIn("nothing has run", self.summary())
         self.write("Content/Plants/BP_Plant.uasset", "")
         self.assertIn("ticks it off", self.run_script("--check"))
         self.run_script()
-        self.assertNotIn("You are here", self.summary())
+        self.assertNotIn("Not yet", self.summary())
+        self.assertIn("All 2 steps to the fun check are done.", self.summary())
         self.assertIn("- The plant: `BP_Plant`", self.summary())
 
     def test_a_ticked_roadmap_box_counts_for_the_steps_before_it(self):
@@ -215,6 +223,7 @@ class StatusTest(unittest.TestCase):
         self.assertNotIn("sing", now)
         self.assertIn("  - P3 Does it sing?", later)
         self.assertNotIn("Is it tall", text)
+        self.assertIn("<summary>1 choice</summary>", now)
         self.write("@/heat.md", "# Heat\n\n## Open questions\n\n- **Is it hot?** Maybe.\n  It depends.\n- **Cold.** Decided: never.\n")
         self.run_script()
         undated = self.summary().split("### No date yet")[1]
@@ -231,6 +240,79 @@ class StatusTest(unittest.TestCase):
         self.assertNotIn("play the first week", page)
         self.run_script("--page", "--play", "https://example.com/play")
         self.assertIn('href="https://example.com/play"', (self.root / "Saved/Status/index.html").read_text(encoding="utf-8"))
+
+    def test_a_stranger_reads_what_can_be_played_first(self):
+        top = self.summary().split("## At a glance")[0]
+        self.assertTrue(top.startswith("# Where everything stands\n\n"))
+        self.assertIn("\n[Home](../README.md) · **Project status** · [Roadmap](roadmap.md)", top)
+        self.assertIn("## What can be played today\n\nPlay [the plant](plant.md#build-it).\n", top)
+
+    def test_the_words_at_the_top_have_to_be_there_and_lead_somewhere(self):
+        self.write("Tools/status/plan.toml", PLAN.replace(TODAY, ""))
+        self.assertIn("[today] has no text", self.run_script(code=1))
+        self.write("Tools/status/plan.toml", PLAN.replace(TODAY, 'today = { text = "Play [it](@/gone.md)." }\n'))
+        self.assertIn(named("@/gone.md doesn't exist"), self.run_script(code=1))
+
+    def test_the_glance_table_is_counted_and_only_code_with_tests_is_tested(self):
+        self.assertIn("All 2 parts of the game have a design.", self.summary())
+        self.assertIn("| Version one, now (1 part) | 1 of 1 | None needed |", self.summary())
+        self.assertIn("| Stage 2 (1 part) | None needed | 0 of 1 |", self.summary())
+        self.assertIn("<summary>1 part, none with tested code</summary>", self.summary())
+        self.write("Plugins/" + "FeloniousSim/Source/FeloniousSim/Public/Heat/Made.h", "struct FHeat {};\n")
+        written = SYSTEMS.replace('coming = ["code"]', 'code = ["Heat"]')
+        self.write("Tools/status/systems.toml", written)
+        self.run_script()
+        self.assertIn("| Stage 2 (1 part) | None needed | 0 of 1 |", self.summary())
+        self.assertIn("| Written, switched off |", self.summary())
+        self.write("Plugins/" + "FeloniousSim/Tests/MadeHeatTests.cpp", "SIM_TEST(HeatFades)\n{\n}\n")
+        self.write("Tools/status/systems.toml", written + 'tests = ["MadeHeatTests.cpp"]\n')
+        self.run_script()
+        self.assertIn("| Stage 2 (1 part) | None needed | 1 of 1 |", self.summary())
+        self.assertIn("<summary>1 part, 1 with tested code</summary>", self.summary())
+        self.assertIn("| Tested, switched off |", self.summary())
+
+    def test_only_stages_still_to_come_are_folded_away(self):
+        parts = self.summary().split("## What exists for each part")[1].split("<!--")[0]
+        first, later = parts.split("### Stage 2")
+        self.assertNotIn("<details>", first)
+        self.assertIn("| Unreal guide |", first)
+        self.assertIn("<details>", later)
+        self.assertIn("| Where it stands |", later)
+        self.write("@/roadmap.md", "# Roadmap\n\n### Stage 1: One room\n\n- [ ] Weeks 5: a plant\n\n### Stage 2: Heat 🔨\n")
+        self.run_script()
+        parts = self.summary().split("## What exists for each part")[1].split("<!--")[0]
+        self.assertNotIn("<details>", parts)
+        self.assertNotIn("Where it stands", parts)
+
+    def test_a_design_only_the_owner_can_open_is_marked(self):
+        law = 'private = { law = { title = "Law", link = "https://example.com/law" } }'
+        self.write("Tools/status/plan.toml", PLAN.replace("private = {}", law))
+        self.write("Tools/status/systems.toml", SYSTEMS.replace('design = ["@/heat.md"]', 'design = ["private:law"]'))
+        self.run_script()
+        self.assertIn("| [Heat](https://example.com/law) (private) |", self.summary())
+
+    def test_short_words_are_for_the_summary_and_the_phone_keeps_next(self):
+        self.write("Tools/status/systems.toml", SYSTEMS + 'next = "A long wait. It has two sentences."\nshort = "Waits for the launch"\n')
+        self.run_script()
+        self.assertIn("| Waits for the launch |", self.summary())
+        self.assertNotIn("A long wait", self.summary())
+        self.run_script("--page")
+        page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
+        self.assertIn("A long wait. It has two sentences.", page)
+        self.assertNotIn("Waits for the launch", page)
+
+    def test_on_the_phone_page_the_browser_game_goes_before_unreal(self):
+        self.run_script("--page", "--play", "https://example.com/play")
+        page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
+        self.assertLess(page.index("play the first week"), page.index("Later, at your PC: make it"))
+        self.assertIn("Next in Unreal", page)
+        self.assertNotIn("You are here", page)
+        self.assertNotIn("needs you at your PC", page)
+        self.write("Game.uproject", "{}")
+        self.run_script("--page")
+        page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
+        self.assertIn("At your PC: grow it", page)
+        self.assertIn("You are here", page)
 
 
 if __name__ == "__main__":

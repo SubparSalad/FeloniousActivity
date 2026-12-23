@@ -1,6 +1,17 @@
-# The rest of what Tools/status.py needs: the stages, the path to the fun check, when each
-# open choice starts to matter, and a reading order. The parts of the game themselves are
-# in Tools/status/systems.toml.
+# The rest of what Tools/status.py needs: what can be played today, the stages, the path to the
+# fun check, when each open choice starts to matter, and a reading order. The parts of the game
+# themselves are in Tools/status/systems.toml.
+
+# The first thing docs/status.md says, so a stranger reads it before anything else. Two or three
+# sentences, on what somebody can play today. Links are written from the repository's root, like
+# every path here, and the check says when one stops leading anywhere.
+[today]
+text = """
+The browser version is one room, one plant, three regulars and a week with rent on Sunday, played in a phone browser. \
+It runs on the same C++ simulation and data tables the 3D game will use \
+([how it works](Tools/prototype/README.md) and [its plan as a phone game](docs/mobile-game.md)). \
+It is private: the developer tests it, and there is no public link.
+"""
 
 # The owner's design docs. The links open only for the project's owner.
 [private]
