@@ -17,6 +17,7 @@ on:
       - Data/**
       - Tools/build-prototype.sh
       - Tools/test-prototype.sh
+      - Tools/package-web.sh
       - Tools/prototype/**
       - Tools/playtest/**
       - Tools/balance/*.csv
@@ -40,6 +41,7 @@ env:
     Data/**
     Tools/build-prototype.sh
     Tools/test-prototype.sh
+    Tools/package-web.sh
     Tools/prototype/**
     Tools/playtest/**
     Tools/balance/*.csv
