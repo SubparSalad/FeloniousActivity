@@ -29,6 +29,15 @@ namespace DaySim
 			return std::clamp(Cut.PotencyPercent / Strain.PotencyPercent, 0.f, 1.f);
 		}
 
+		// What to call a grow that fell short by this much strength. A trouble can take at most its
+		// own stress times the penalty for stress. When it explains less than half of what is
+		// missing, the rest was the light, which weakens a plant long before it stresses one.
+		PlantSim::ETrouble TroubleBehind(const PlantSim::FBatch& Batch, float MissingPotency, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules)
+		{
+			const float Explained = Rules.PotencyStressPenalty * Batch.WorstTroubleStress * Strain.PotencyPercent;
+			return MissingPotency > 2.f * Explained + 0.01f ? PlantSim::ETrouble::Dim : Batch.WorstTrouble;
+		}
+
 		EconomySim::FCents StreetPrice(float Score, EconomySim::FCents Usual, const EconomySim::FSetup& Setup, const PlantSim::FRules& Rules)
 		{
 			EconomySim::FBag Bag;
@@ -51,7 +60,6 @@ namespace DaySim
 		Story.Cut = Batch.CutRipeness < 0.f ? ECutTime::Unknown
 			: Kept >= 1.f ? ECutTime::Right
 			: Batch.CutRipeness < 1.f ? ECutTime::Early : ECutTime::Late;
-		Story.Trouble = Batch.WorstTrouble;
 		Story.TrimQuality = std::clamp(Batch.TrimQuality, 0.f, 1.f);
 		Story.CareShare = Best.Care > 0.f ? std::clamp(Batch.Care / Best.Care, 0.f, 1.f) : 1.f;
 
@@ -65,7 +73,9 @@ namespace DaySim
 
 		Bud.Care = Batch.Care;
 		// The strength it had before the hour took its part.
-		Bud.PotencyPercent = std::clamp(Kept > 0.f ? Batch.PotencyPercent / Kept : Bud.PotencyPercent, Batch.PotencyPercent, Bud.PotencyPercent);
+		const float BestPotency = Bud.PotencyPercent;
+		Bud.PotencyPercent = std::clamp(Kept > 0.f ? Batch.PotencyPercent / Kept : BestPotency, Batch.PotencyPercent, BestPotency);
+		Story.Trouble = TroubleBehind(Batch, BestPotency - Bud.PotencyPercent, Strain, Rules);
 		Story.ScoreAfter[static_cast<int>(EBudCause::Grow)] = ScoreOf(Bud);
 
 		Bud.PotencyPercent = Batch.PotencyPercent;

@@ -186,6 +186,12 @@ SIM_TEST("each thing done badly is the thing the bud blames, and it costs money"
 	EXPECT_TRUE(Tell(Grow({ -1.f, -1.f, 1.9f, 1.f })).Cut == ECutTime::Late, "cut after the ripe window");
 	EXPECT_TRUE(Tell(Grow({ W.Rules.WaterComfortMin * 0.3f, -1.f, 1.f, 1.f })).Trouble == ETrouble::Dry, "a dry pot is remembered as dry");
 	EXPECT_TRUE(Tell(Grow({ -1.f, W.Lamp.BurnDistanceCm * 0.3f, 1.f, 1.f })).Trouble == ETrouble::Burnt, "a lamp too close is remembered as burnt");
+	EXPECT_TRUE(Tell(Grow({ -1.f, W.Lamp.BestDistanceCm * 1.6f, 1.f, 1.f })).Trouble == ETrouble::Dim, "a lamp too far is told as weak light, though it stressed nothing");
+	PlantSim::FBatch Far = Grow({ -1.f, W.Lamp.BestDistanceCm * 1.6f, 1.f, 1.f });
+	Far.WorstTrouble = ETrouble::Dry;
+	Far.WorstTroubleStress = 0.02f;
+	EXPECT_TRUE(Tell(Far).Trouble == ETrouble::Dim, "one dry hour doesn't take the blame for weeks of weak light");
+	EXPECT_TRUE(Tell(Grow({})).Trouble == ETrouble::None, "a careful grow had no trouble");
 }
 
 SIM_TEST("everything done badly at once still adds up, step by step")

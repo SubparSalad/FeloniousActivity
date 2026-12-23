@@ -41,7 +41,7 @@ namespace DaySim
 		float CareShare = 0.f;             // how the plant was kept against the best it could be, 0 to 1
 		float TrimQuality = 0.f;           // 0 to 1
 		ECutTime Cut = ECutTime::Unknown;
-		PlantSim::ETrouble Trouble = PlantSim::ETrouble::None; // what stressed the plant most, if anything did
+		PlantSim::ETrouble Trouble = PlantSim::ETrouble::None; // what held the plant back most. None with points lost: small things, such as a pot a bit too dry too often
 
 		float Score() const { return ScoreAfter[BudCauseCount - 1]; }
 		// The points of score this cause took, 0 or more.
