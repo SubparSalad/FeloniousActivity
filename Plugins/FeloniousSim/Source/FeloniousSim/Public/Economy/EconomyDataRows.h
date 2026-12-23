@@ -151,6 +151,26 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Memory")
 	bool bIsUndercover = false;
 
+	/** Chance a visit that they push for a discount although the price suits them, 0 to 1. The rules are in Economy/Haggle.h. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Haggling")
+	float DiscountTryChance = 0.f;
+
+	/** Share of those pushes that are a bluff, 0 to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Haggling")
+	float BluffShare = 0.f;
+
+	/** Chance that they pay for the extra in a fat bag, 0 to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Haggling")
+	float TakesExtraChance = 0.f;
+
+	/** Chance that they find out at home about a thin bag that didn't show at the door, 0 to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Haggling")
+	float NoticesAtHomeChance = 0.f;
+
+	/** Never pushes and never checks a bag. Something to notice about a buyer. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Haggling")
+	bool bNeverHaggles = false;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;

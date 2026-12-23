@@ -49,6 +49,7 @@ PROGRAM = r"""
 #include "LaunderingData.h"
 #include "NerveData.h"
 #include "PlantData.h"
+#include "HaggleData.h"
 #include "PreRollData.h"
 #include "PropertyData.h"
 #include "RecipeLearningData.h"
@@ -141,6 +142,7 @@ int main(int, char** Arguments)
 		Say(Of("nerve"), LoadNerveData(Data, Preset).Problems);
 		Say(Of("cash"), LoadCashData(Data, Preset).Problems);
 		Say(Of("pre-rolls"), LoadPreRollData(Data, Preset).Problems);
+		Say(Of("haggling"), LoadHaggleData(Data, 1).Problems);
 	}
 	// Some rows of these are picked by no preset yet, and their own tests load them.
 	for (const std::string& Row : Rows(Data + "/Law/DT_CaseRules.csv"))

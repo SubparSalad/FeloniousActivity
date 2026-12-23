@@ -11,6 +11,7 @@ Storage/StashModel,,"One hiding spot at a time, when a player opens it"
 Nerve/NerveModel,,One number for each player
 Economy/CashBricks,,Runs when a player bands or spends cash
 Economy/PreRolls,,Runs when a player rolls or sells one
+Economy/Haggle,,"Nothing calls it yet. A few additions for each visit"
 Economy/EconomyModel,Town TownCrowd,
 Economy/RegularsModel,Town TownCrowd,
 Heat/HeatModel,Heat,
