@@ -483,6 +483,19 @@ namespace PlantSim
 			// A mild problem only stresses the plant; a bad one also injures it.
 			const float Deficit = (Rules.StressThreshold - Worst) / Rules.StressThreshold;
 			Plant.Stress += Deficit * Rules.StressGainPerGameDay * Shrug / Day;
+			// What the buyer may taste later: each thing that is stressing it gets its own tally.
+			const auto Count = [&Plant, &Rules, Shrug, Day](ETrouble Trouble, float Score)
+			{
+				if (Score < Rules.StressThreshold)
+				{
+					Plant.TroubleStress[static_cast<int>(Trouble)] +=
+						(Rules.StressThreshold - Score) / Rules.StressThreshold * Rules.StressGainPerGameDay * Shrug / Day;
+				}
+			};
+			Count(Plant.Water < Rules.WaterComfortMin ? ETrouble::Dry : ETrouble::Soaked, WaterOk);
+			Count(Plant.Feed < Rules.FeedComfortMin ? ETrouble::Hungry : ETrouble::Burnt, FoodOk);
+			Count(ETrouble::Burnt, 1.f - LampBurn);
+			Count(ETrouble::Dim, Starving);
 			if (Worst < Rules.DamageThreshold)
 			{
 				const float Damage = (Rules.DamageThreshold - Worst) / Rules.DamageThreshold;
@@ -671,6 +684,15 @@ namespace PlantSim
 		Batch.AromaPotential = Strain.AromaPotential;
 		Batch.Consistency = Strain.Stability;
 		Batch.TrimQuality = Clamp01(TrimQuality);
+		Batch.CutRipeness = AtLeast(Plant.FlowerProgress, 0.f);
+		for (int Trouble = 1; Trouble < TroubleCount; ++Trouble)
+		{
+			if (Plant.TroubleStress[Trouble] > Batch.WorstTroubleStress)
+			{
+				Batch.WorstTrouble = static_cast<ETrouble>(Trouble);
+				Batch.WorstTroubleStress = Plant.TroubleStress[Trouble];
+			}
+		}
 		OutBatch = Batch;
 		return true;
 	}
@@ -832,6 +854,9 @@ namespace PlantSim
 				+ Quality.Consistency * Rules.WeightConsistency) / WeightSum;
 		}
 		Quality.Grade = GradeForScore(Quality.Overall, Rules);
+		Quality.CutRipeness = Batch.CutRipeness;
+		Quality.WorstTrouble = Batch.WorstTrouble;
+		Quality.WorstTroubleStress = Batch.WorstTroubleStress;
 		Quality.bReadyToSell = Batch.DryGrams > 0.f && Batch.Moisture <= Rules.SellableMaxMoisture;
 		Quality.WeightGrams = WeightGrams(Batch);
 		return Quality;
