@@ -1,8 +1,7 @@
 # Resume: fix what the third play test found
 
-**Status (23 December 2026):** part 1 written and tested: the goal strip, the money pill, unread texts, the seal and the mattress (8 bugs).
-**Decisions:** small parts that each work alone, worst bugs first. Labels become pressable (the tester's advice). Taste points that are left go in `docs/to-review/play-test-3.md`.
-**Done:** part 1.
-**Next 3 actions:** 1. part 2: the rules and end-of-day lines (Lenny's loyal customer, a new price at the open door, a lost customer, an overripe plant). 2. part 3: closet, trimming, small screens, the missing-sounds warning. 3. part 4: pressable labels and clear taste fixes, then update the private play page.
-**Open questions:** none.
-**Risks:** other threads change `goals.js`, `main.js`, `plant.js` and `Game.cpp`; merge `main` before merging.
+**Status (23 December 2026):** done. All 17 bugs, the two older ones and Lenny's two "regular customer" lines are fixed and merged (pull requests 280 and 291, and a one-word third). The private play page has them.
+**Decisions:** what was picked, and what is left for the developer, is in [the review list](../to-review/play-test-3.md). The price is fixed at the knock, in the order's own saved price, so the save format didn't change.
+**Next 3 actions:** 1. the daily play checks each fix by hand. 2. the "Read every word" job takes the touch sizes and texts that [the quality page](../mobile-quality.md) still counts. 3. nothing else here.
+**Open questions:** the "yours to decide" half of the review list.
+**Risks:** other threads change `goals.js`, `room.js`, `closet.js` and `Game.cpp`; merge `main` before merging. The scripts that press every label are in the project folder, `prototype-checks/play-test-3/` (`labels.cjs`, `repro.cjs`, `evict.cjs`).

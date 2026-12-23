@@ -46,6 +46,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
 | [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
 | [To review: the third play test](to-review/play-test-3.md) | What was picked without you while fixing it, and which of its suggestions are yours to decide? |
+| [Answers from the cards](to-review/open-choices.md) | What did the developer pick on the cards, and how do discounts and fat bags work? |
 | [To review: the characters](to-review/characters.md) | Which pasts and secrets were picked for the characters, and what are the other options? |
 
 ## Later in the game
@@ -130,6 +131,7 @@ This is how the game gets tried and checked; the Unreal steps are written ahead 
 | [Measuring speed](guides/measuring-speed.md) | How do you measure speed at three spots in the studio? |
 | [When the game is slow](guides/when-the-game-is-slow.md) | What is making the room slow, and how do you fix it? |
 | [Simulation speed](guides/simulation-speed.md) | Did a change make growing, selling or the police much slower? |
+| [GitHub's checks](guides/github-checks.md) | What does GitHub check on a pull request, and why is a check missing from it? |
 | [Save stress test](../Tools/stress-saves/README.md) | How are save files tested against damage, crashes and full disks? |
 
 ## Research and proposals

@@ -90,48 +90,50 @@ The developer asked on 23 December 2026 whether the strains make sense for linea
 
 ### The real strains behind the rows
 
-The row names in the tables stay, so saves and other work don't break. What the player reads becomes the real name.
+The row names in the tables stay, so saves and other work don't break. What the player reads is the real name.
+
+The developer picked the demo's two seeds, both old classics: Northern Lights and Maui Wowie. Neither one flowers by age, so the quick first plant is Northern Lights **Auto**, a real seed that many shops sell. The third strain, for later, is Claude's pick.
 
 | Row | Real strain | Parents on record | Smells | People report |
 | --- | --- | --- | --- | --- |
-| `ShortNotice` | **Blueberry Auto** | Blueberry and an autoflower ([one breeder](https://www.seedfinder.eu/strain-info/Blueberry_Automatic/Zambeza/), [another](https://dutch-passion.com/en/seeds/product/autoblueberry/)) | Sweet blueberry, berry | [Relaxed, happy, sleepy](https://www.leafly.com/strains/blueberry) |
-| `QuietNeighbor` | **Northern Lights** | [Afghani and Thai](https://www.leafly.com/strains/northern-lights) | Pine, earth, wood, sometimes a soft fruity note | Sleepy, relaxed, hungry |
-| `RentParty` | **Lemon Skunk** | [Skunk #1 and Citral](https://www.zamnesia.com/12701-royal-queen-seeds-lemon-skunk.html) | Lemon and earth with a peppery kick, skunk | [Happy, uplifted, euphoric](https://www.leafly.com/strains/lemon-skunk) |
+| `ShortNotice` | **Northern Lights Auto** | [Northern Lights and a wild autoflower](https://seedfinder.eu/en/strain-info/northern-light-automatic/royal-queen-seeds) | Pine and earth, a little fruit and lemon ([one seller](https://royalqueenseeds.es/semillas-autoflorecientes/125-northern-light-automatic.html), [another](https://sensiseeds.com/en/autoflowering/northern-lights-autoflowering?page=7)) | [Sleepy, relaxed, hungry](https://www.leafly.com/strains/northern-lights) |
+| `RentParty` | **Maui Wowie** | [Hawaiian and unknown](https://www.leafly.com/strains/maui-wowie) | Pineapple, tropical fruit, citrus, with some pine and earth under it | Energetic, uplifted, happy |
+| `QuietNeighbor` | **Master Kush** | [Two strains from the Hindu Kush mountains](https://www.leafly.com/strains/master-kush) | Earth, citrus, incense and hash, with pepper and pine | Relaxed, sleepy, tingly |
 | `Bagseed` | None, which is the fact | Unknown, by definition (Horticulture p. 883) | Anything | Anything |
 
-One family tree joins them. Afghani plants are behind Northern Lights, behind Blueberry, and behind Skunk #1, which is a parent of Lemon Skunk.
-
 ```text
-Afghani ─┬─ with Thai ──────────────── Northern Lights
-         ├─ with Thai ── Blueberry ─── with an autoflower ── Blueberry Auto
-         └─ with Colombian and Mexican ── Skunk #1 ── with Citral ── Lemon Skunk
+Afghani ──── with Thai ──── Northern Lights ──── with a wild autoflower ──── Northern Lights Auto
+Two Hindu Kush strains, from the same mountains as Afghani ──── Master Kush
+Hawaiian, before that unknown ──── Maui Wowie
 ```
+
+The Handbook names Maui Wowie among the real strains (p. 29 to 30). Botany describes Hindu Kush plants as early, broad-leaved and dense, and skunky even as seedlings.
 
 **Where the record is disputed**
 
-- **Northern Lights:** Afghani only, or with some Thai. [Royal Queen Seeds](https://www.royalqueenseeds.com/us/feminized-cannabis-seeds/119-northern-light.html) sells its own line crossed with itself, and [Weedmaps](https://weedmaps.com/strains/northern-lights) calls the early breeding partly undocumented.
-- **Lemon Skunk:** Skunk #1 and Citral by Royal Queen Seeds and [Green House](https://seedfinder.eu/en/strain-info/lemon-skunk/green-house-seeds), two different Skunk plants by [DNA Genetics](https://seedfinder.eu/en/strain-info/lemon-skunk/dna-genetics-seeds).
-- **Blueberry:** Afghani and Thai in most lists, Purple Thai and Thai in Leafly's own text.
-- **Skunk #1:** half Colombian, a quarter Mexican and a quarter Afghani [by its seller](https://sensiseeds.com/en/blog/cannabis-strain-focus-skunk-1-sensi-seeds), with no outside check found.
-- **The wild autoflower** in Blueberry Auto: one breeder lists it as unknown, the other says only that it was mostly indica.
+- **Northern Lights:** Afghani only, or with some Thai. [Weedmaps](https://weedmaps.com/strains/northern-lights) calls the early breeding partly undocumented.
+- **Northern Lights Auto:** the seller says Northern Lights and an autoflower. [One shop](https://www.zamnesia.com/122-royal-queen-seeds-northern-light-automatic.html) lists quite different parents for the very same packet.
+- **Maui Wowie:** nobody wrote its parents down. Leafly says Hawaiian and unknown, [Weedmaps](https://weedmaps.com/strains/maui-wowie) lists a Jamaican plant and says the starting point is lost. It comes from growers on Maui in the 1970s.
+- **Master Kush:** both parents from the Hindu Kush, or one from India and one from Afghanistan by [its own seller](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush).
+- **How strong they smell:** two shops put Northern Lights on their lists of quiet strains, and one adds Master Kush, "many users report very little smell". A grower elsewhere calls Master Kush the smelliest they have grown.
 
 ### Do the numbers fit?
 
 | | In the game | On record for the real strain | A second source | Verdict |
 | --- | --- | --- | --- | --- |
-| Blueberry Auto, seed to ripe | 72 plant days | 55 to 70 | About 60 after planting out ([greenhouse trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC13374136/)) | A little slow. Plant speed is a game choice |
-| Height | 60 cm | 50 to 90 cm | About 65 cm (same trial) | Fits |
-| Best harvest | 28 g | About 50 g at home | 20 to 29 g on average for the two kinds in the same trial, weighed whole and dry | Fits the trial. Version one's prices are set on it |
-| Strength | 14% | 14% | About 10% (same trial) | Fits the shops, generous by the trial |
-| Northern Lights, flowering | 56 days | 45 to 60 | 38 to 123 across 176 kinds ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10648736/)) | Fits |
-| Height | 80 cm | 80 to 150 cm | None found | Fits at the low end, right for a small lamp |
-| Best harvest | 75 g | 50 to 60 g, and 82 g in one grow diary | 6 to 177 g across 176 kinds | Fits |
-| Strength | 17% | 16 to 19% | None found | Fits |
-| Smell, the lowest | 35 of 100 | Shops list it as low in smell | None found | Unproven, kept |
-| Lemon Skunk, flowering | 63 days | 50 to 63 | 34 to 50 across 121 kinds, counted differently ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8235858/)) | Fits |
-| Height | 110 cm, and 90 once [the cut's packet](../proposals/perfect-weed-simulator.md#the-second-packet-is-rent-party) is built | 80 to 120 cm. One breeder says tall | None found | Both fit |
-| Best harvest | 95 g | 400 to 650 g per square meter | 15 to 210 g across 121 kinds | Fits |
-| Strength | 20% | 17 to 24%, 19% on average | None found | Fits |
+| Northern Lights Auto, seed to ripe | 72 plant days | 70 to 85, and 11 to 13 weeks at another seller | About 60 after planting out, other autoflowers ([greenhouse trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC13374136/)) | Fits |
+| Height | 60 cm | 80 to 130 cm | About 65 cm (same trial) | **Too short for this strain.** Measured at 80 cm, every careless player loses the first plant and the rent, so it stays 60 |
+| Best harvest | 28 g | About 90 g indoors in good conditions | 20 to 29 g on average for the two kinds in the same trial, weighed whole and dry | Fits the trial. Version one's prices are set on it |
+| Strength | 14% | 14% | About 10% (same trial) | Fits the seller exactly, generous by the trial |
+| Maui Wowie, flowering | 63 days | 56 to 77, and up to 105 at one seller | 34 to 50 across 121 kinds, counted differently ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8235858/)) | Fits |
+| Height | 110 cm, and 90 once [the cut's packet](../proposals/perfect-weed-simulator.md#the-second-packet-is-rent-party) is built | "Tall": [120 to 180 cm](https://seedfinder.eu/de/strain-info/maui-wowie/the-landrace-team), or [180 to 220 cm](https://www.msnlseeds.com/maui-wowie-feminized-seeds) | None found | **Shorter than life.** A small pot and long nights from early on keep a plant shorter, and the closet's lamp allows no more. A game choice |
+| Best harvest | 95 g | [300 to 400 g](https://www.msnlseeds.com/maui-wowie-feminized-seeds) per square meter | 15 to 210 g across 121 kinds | Fits |
+| Strength | 20% | [18](https://www.msnlseeds.com/maui-wowie-feminized-seeds), [19](https://www.leafly.com/strains/maui-wowie), [20](https://ilovegrowingmarijuana.com/strains/maui-wowie), and [16 to 24%](https://weedmaps.com/strains/maui-wowie) | None found | Fits |
+| How easy it is | Hardiness 45, and 75 once the cut's packet is built | "Easy" at two sellers, one adds high resistance to disease | None found | The cut's number fits better |
+| Master Kush, flowering | 56 days | [50 to 55](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush) | 38 to 123 across 176 kinds ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10648736/)) | Fits |
+| Height | 80 cm | "Compact", no number | None found | Fits |
+| Best harvest | 75 g | [400 to 500 g](https://www.leafly.com/strains/master-kush) per square meter | 6 to 177 g across 176 kinds | Fits |
+| Strength | 17% | 17% | Skunk and Northern Lights indoors, 10 to 20% (Science p. 235) | Fits exactly |
 
 Smell strength, Stability, Hardiness, water and food have no number on record to match. They stay game choices, listed with the rest in [to review](../to-review/strain-lineage.md).
 

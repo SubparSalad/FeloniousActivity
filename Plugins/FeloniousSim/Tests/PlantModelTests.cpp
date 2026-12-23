@@ -184,7 +184,7 @@ namespace
 		{
 			AdvanceBatchGameHour(Batch, Rules, DryingSpeed);
 		}
-		MoveToJar(Batch);
+		MoveToJar(Batch, Rules);
 		const int CureHours = static_cast<int>(std::ceil(CureBioDays * HoursPerDay / Rules.BiologySpeed));
 		for (int Hour = 0; Hour < CureHours; ++Hour)
 		{
@@ -867,7 +867,7 @@ SIM_TEST("jarring buds too wet grows mold unless the jar is burped")
 	{
 		AdvanceBatchGameHour(Damp, Rules, 1.f);
 	}
-	MoveToJar(Damp);
+	MoveToJar(Damp, Rules);
 	FBatch Burped = Damp;
 	const int Hours = Days(10.f / Rules.BiologySpeed);
 	for (int Hour = 0; Hour < Hours; ++Hour)
@@ -898,7 +898,7 @@ SIM_TEST("opening a wet jar over and over never dries the buds faster than hangi
 	};
 
 	FBatch Jarred = Cut;
-	MoveToJar(Jarred);
+	MoveToJar(Jarred, Rules);
 	OpenManyTimes(Jarred);
 	EXPECT_NEAR(WeightGrams(Jarred), WeightGrams(Cut), 0.01, "no time has passed, so the water is still in them");
 	EXPECT_TRUE(!GradeBatch(Jarred, Rules).bReadyToSell, "straight from the plant, through the jar, and still not ready");
@@ -924,7 +924,7 @@ SIM_TEST("opening a wet jar over and over never dries the buds faster than hangi
 	{
 		AdvanceBatchGameHour(Damp, Rules, 1.f);
 	}
-	MoveToJar(Damp);
+	MoveToJar(Damp, Rules);
 	EXPECT_GT(JarWaterActivity(Damp, Rules), Rules.JarMoldActivity, "damp enough to mold");
 	for (int Hour = 0; Hour < 4; ++Hour)
 	{

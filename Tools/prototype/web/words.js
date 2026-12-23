@@ -8,6 +8,7 @@ const REASONS = {
   HasSoil: 'The pot is full already',
   NeedsSoil: 'Needs soil first',
   AlreadyPlanted: 'Something is growing already',
+  DeadPlant: 'Clear it out first',
   NoSeeds: 'No seeds left',
   NothingPlanted: 'Nothing planted yet',
   NothingToCut: 'Not ready to cut',

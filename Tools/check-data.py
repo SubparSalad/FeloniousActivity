@@ -203,7 +203,9 @@ ROAD_EFFECTS = ["None", "NamesReason", "Consents", "Refuses"]
 MAX_STOP_ANSWERS = 32
 MAX_VEHICLE_ROWS = 16
 # Presets of the one-room demo. Money washing, the case file, the crew, the road and the rival crew stay switched off in them.
-DEMO_PRESETS = ["VersionOne", "GrowersCut", "FullDemo"]
+DEMO_PRESETS = ["VersionOne", "GrowersCut", "FullDemo", "Phone"]
+# The Phone preset is GrowersCut, the browser game's new runs, at a phone's pace: these columns may differ, and no others.
+PHONE_PACE = ["RealMinutesPerGameDay", "DoorWaitMinutes", "FirstVisitHoursAfterText", "Notes"]
 
 # Progression (Data/Progression, docs/progression.md).
 # Release: when the full game first uses a row, in roadmap order. Version is the demo
@@ -374,6 +376,7 @@ TABLES = {
         "FirstTextBeforeHour": ("int", 0, 23),
         "VisitFirstHour": ("int", 0, 23),
         "DoorWaitMinutes": ("int", 1, 1440),
+        "FirstVisitHoursAfterText": ("int", 0, 12),
         "EvictionDaysLate": ("int", 0, 30),
         "FrontedProductGrams": ("num", 0, 1000),
         "FrontedDebtUSD": MONEY,
@@ -394,6 +397,9 @@ TABLES = {
         "PhoneRebuzzGameMinutes": ("int", 1, 1440),
         "PhoneRebuzzTimes": ("int", 0, 20),
         "BagTextDelayGameMinutes": ("int", 0, 1440),
+        "RefuseBelowSafety": ("num", 0, 100),
+        "BranchGrams": ("num", 0, 1000),
+        "BranchQuality": ("num", 0, 1),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {
@@ -449,6 +455,8 @@ TABLES = {
         "FemaleChancePercent": PERCENT,
         "ScentFamily": ("enum", SCENTS[1:]),
         "HiddenScent": ("enum", SCENTS),
+        "Lineage": ("text",),
+        "PeopleReport": ("text",),
         "ShopBlurb": ("text",),
         "Notes": MAY_BE_BLANK,
     },
@@ -2518,6 +2526,18 @@ TABLES.update({
         "CureHalfDays": ("num", 0.1, 120),
         "DryJarAromaLossPerDay": SHARE,
         "MoldSafetyLossPerDay": PERCENT,
+        "RailDryingSpeed": ("num", 0.1, 10),
+        "UsualHarvestGrams": ("num", 0, 10000),
+        "FatBudDrying": ("num", 0, 0.9),
+        "TouchingMoldPerDay": ("num", 0, 10),
+        "SnapDays": ("num", 0, 60),
+        "JarDryingPace": SHARE,
+        "DampJarMoldPace": SHARE,
+        "SweatAtSnap": ("num", 0, 20),
+        "SweatRisePerDay": ("num", 0, 24),
+        "SweatAirPerDay": ("num", 0, 24),
+        "SweatAromaLossPerDay": SHARE,
+        "LidOffAromaLossPerDay": SHARE,
         "SmellAtRipe": ("num", 0, 10),
         "SmellVegFactor": SHARE,
         "WeightPotency": ("num", 0, 100),
@@ -3157,7 +3177,7 @@ CLIMBS = {
         ("DamageThreshold <= StressThreshold", "A plant is stressed before it's hurt."),
         ("MinMoisture < DryMoisture <= WetMoisture", "Buds go from wet to dry to bone dry."),
         ("DryMoisture <= SellableMaxMoisture", "Buds that are dry enough for the jar are dry enough to sell."),
-        ("HarshDryDays < IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy."),
+        ("HarshDryDays <= IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy. Equal to IdealDryDays, anything quicker than the line costs."),
         ("JarDryActivity < JarMoldActivity", "A jar goes from too dry to right to moldy."),
         ("GradeMidsMin < GradeGoodMin < GradeLoudMin < GradeExoticMin", "Each grade needs a higher score than the one below it."),
     ],
@@ -7235,6 +7255,17 @@ def check_rules(tables):
             problem(f"Data/Core/DT_GameRules.csv, row {name}, FirstTextBeforeHour",
                     f"{row['FirstTextBeforeHour']} has to be later than OrderTextFirstHour ({row['OrderTextFirstHour']}) and no later than "
                     f"VisitFirstHour ({row['VisitFirstHour']}): a regular's very first text comes between the two. Put 0 for not used.")
+        soon, night = (num(row, column) for column in ("FirstVisitHoursAfterText", "NightStartHour"))
+        if soon and (first_text or visits) + soon > night:
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, FirstVisitHoursAfterText",
+                    f"{row['FirstVisitHoursAfterText']} hours after a text that can come at {int(first_text or visits)}:00 is after NightStartHour "
+                    f"({row['NightStartHour']}). Make it smaller, or put 0 for not used.")
+    if "Phone" in (rules or {}) and "GrowersCut" in rules:
+        for column, value in rules["Phone"].items():
+            if column != "Name" and column not in PHONE_PACE and value != rules["GrowersCut"].get(column):
+                problem(f"Data/Core/DT_GameRules.csv, row Phone, {column}",
+                        f"{value} differs from GrowersCut's {rules['GrowersCut'].get(column)}. The Phone row is GrowersCut at a phone's pace: "
+                        f"only {', '.join(PHONE_PACE[:-1])} may differ.")
 
     if customers:
         where = "Data/Economy/DT_Customers.csv"

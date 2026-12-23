@@ -110,7 +110,7 @@ SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, Fou
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
 SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
-	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light)
+	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
 SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
 	CutRipeness, WorstTrouble, WorstTroubleStress)
 SAVE_FIELDS(SaveSim::FGrowRoomSave, RulesRow, Room)

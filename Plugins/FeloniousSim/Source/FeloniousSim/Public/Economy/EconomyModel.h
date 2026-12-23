@@ -90,7 +90,11 @@ namespace EconomySim
 		int VisitFirstHour = 0;                     // ...until this one, when the knocks begin (until NightStartHour)
 		int FirstTextBeforeHour = 0;                // a regular's very first text comes before this hour (0: any time in that window)
 		int DoorWaitMinutes = 0;                    // how long a customer waits at the door before giving up
+		int FirstVisitHoursAfterText = 0;           // the run's very first visit comes this long after its text (0: like every other)
 		bool bPriceFollowsScore = false;            // what they'll pay moves with the harvest's score, point by point, not by grade
+		float RefuseBelowSafety = 0.f;              // a bag with less FBag::Safety than this is refused at the door (0: never)
+		float BranchGrams = 0.f;                    // Plumber's branch: its weight once dry (0: no branch)...
+		float BranchQuality = 0.f;                  // ...and how well it was grown, 0 to 1. Both go to PlantSim::GiftBranch
 	};
 
 	// One row of DT_PackageSizes: a bag size customers order.
@@ -177,9 +181,9 @@ namespace EconomySim
 		FMinute TextMinute = 0;       // when the phone buzzes
 		FMinute VisitMinute = 0;      // "around {Time}": when they knock
 		FMinute LeaveMinute = 0;      // at the door: when they give up
-		// While haggling: the bag on offer and the three prices.
+		// While haggling: the bag on offer and the three prices. AskPrice is set earlier, at the knock.
 		FBag Bag;
-		FCents AskPrice = 0;          // your price for the bag
+		FCents AskPrice = 0;          // your price for the bag, as it was when they knocked
 		FCents OfferPrice = 0;        // their counter-offer
 		FCents MiddlePrice = 0;       // half way between
 		// Version 3.
@@ -341,7 +345,8 @@ namespace EconomySim
 		Sold,
 		Haggling,    // they countered; answer with AnswerHaggle
 		WalkedAway,
-		AnswerFirst  // another customer is waiting on your answer to their offer: answer that first, nothing changes
+		AnswerFirst, // another customer is waiting on your answer to their offer: answer that first, nothing changes
+		BagMoldy     // the bag's Safety is under RefuseBelowSafety (mold or leaf spray): refused, nothing changes. New answers go last
 	};
 
 	enum class EHaggleAnswer : std::uint8_t
@@ -403,8 +408,8 @@ namespace EconomySim
 	bool AnswerDoor(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);
 
 	// Hands a bag through the chain to the customer at the door for this order.
-	// Who has the bag afterwards: on Sold it's theirs; on NotAtDoor, BagTooLight, AnswerFirst and WalkedAway it
-	// never left your hands. On Haggling it is on the order (FOrder::Bag) while they wait for your
+	// Who has the bag afterwards: on Sold it's theirs; on NotAtDoor, BagTooLight, BagMoldy, AnswerFirst
+	// and WalkedAway it never left your hands. On Haggling it is on the order (FOrder::Bag) while they wait for your
 	// answer: whoever handed it over keeps it out of the player's hands until the order ends, so it
 	// can't be shown to a second customer meanwhile, and no other bag is taken for this order. The
 	// order then ends with exactly one event that carries its id: SaleCompleted (the bag is theirs),

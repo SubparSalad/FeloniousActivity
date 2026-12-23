@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 103 |
+| v1 | 9 | 105 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
 | v4 | 108 | 386 |
@@ -546,9 +546,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The morning after the first harvest: three starter strains (idea #288).*
 
-**Plumber:** next one's your pick. short notice, same as before. quiet neighbor. rent party
+**Plumber:** next one's your pick. northern lights, same as before. master kush. maui wowie
 
-**Plumber:** quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
+**Plumber:** master kush keeps to itself. maui wowie pays better, and they can smell it from the stairs
 
 - ▸ *Which one sells best?* → `03`
 - ▸ *Which one's safest?* → `04`
@@ -559,7 +559,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 → `05`
 
-`04` **Plumber:** none of them. quiet's the closest
+`04` **Plumber:** none of them. master kush is the closest
 
 `05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
 
@@ -3392,7 +3392,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Order** · phone text · v1
 
-- Good evening. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny
+- Good day. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny
 - Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny
 - Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny
 - Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny
@@ -3416,6 +3416,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Haggle** · at the door · v1
 
 - Would you take {OfferPrice}? I found a coupon. It's for soup, but it's the spirit of the thing.
+
+**Haggle_Again** · at the door · v1
+
 - {OfferPrice}? For a loyal customer? For a man with one working knee?
 
 **MetInMiddle** · at the door · v1
@@ -3437,6 +3440,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Thanks** · at the door · v1
 
 - Thank you. You're the most dependable person in my life. That's not a compliment to my life.
+
+**Thanks_Again** · at the door · v1
+
 - Pleasure as always. Same knock next time.
 
 **LightBag** · at the door · v1
@@ -3537,7 +3543,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hello, friend. I'm allowed to say that now. I checked with myself. {Amount} of the {ProductName} around {Time} please - Lenny
 - {Amount} around {Time}? I told the pharmacist about you. Only that you're punctual. She was impressed - Lenny
-- Good evening. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
+- Good day. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
 
 **DoorHello_Wary** · at the door · v3
 
@@ -7019,9 +7025,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
 **Inspect_SeedPacket** · looking at something · v1  
-*Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off.*
+*Shows once for each player, the first time they pick up the seed packet. Northern Lights Auto is the strain's name, so another strain needs its own situation. Auto is short for autoflower: it flowers by age.*
 
-- Short Notice, says the packet. That's also how my last job ended.
+- Northern Lights Auto, says the packet. People fly a long way to see those. Mine are going in a closet.
 
 **Inspect_Soil** · looking at something · v1  
 *Shows once for each player, the first time they pick up the potting mix.*
@@ -7408,15 +7414,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_Strain_ShortNotice** · paper note · v4
 
-- Short Notice. Small and quick. Flowers when it feels like it.
+- Northern Lights Auto. Small and quick. Flowers when it feels like it.
 
 **Journal_Strain_QuietNeighbor** · paper note · v4
 
-- Quiet Neighbor. Smells like a hike. Won't flower unless it gets a long, dark night, every night.
+- Master Kush. Smells like a church in the woods. Won't flower unless it gets a long, dark night, every night.
 
 **Journal_Strain_RentParty** · paper note · v4
 
-- Rent Party. Huge. You can smell it from the stairs. Takes its time, and wants its nights dark.
+- Maui Wowie. Pineapple, all the way to the stairs. Takes its time, and wants its nights dark.
 
 **Journal_Strain_Bagseed** · paper note · v4  
 *Male plants make no buds (#292).*
@@ -7481,11 +7487,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
-- Quiet Neighbor. I've lived next to a lot of people, and never one of those.
+- Master Kush. Master of what, the packet doesn't say.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 
-- Rent Party. Big, loud, and the whole floor finds out. It's right there in the name.
+- Maui Wowie. The closest I'm getting to a beach this year.
 
 **Inspect_SeedPacket_Bagseed** · looking at something · v4
 
@@ -8301,6 +8307,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Good day. The cash jar is heavier and the hallway is quieter than you deserve.
 - Money in. Nothing went wrong. Enjoy it while it lasts.
 
+**Summary_MixedDay** · end-of-day summary · v1  
+*Bags sold on a day that lost a customer.*
+
+- Money in. Somebody also left with none of your product. Call it a draw.
+
 **Summary_NoSales** · end-of-day summary · v1
 
 - No sales. The plant grew. The rent didn't care.
@@ -8404,6 +8415,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *The plant turned ripe today.*
 
 - The plant looks finished. Tomorrow it's inventory.
+
+**Summary_PlantPastBest** · end-of-day summary · v1  
+*The plant is overripe.*
+
+- The plant is past its best and getting further past it. Cut it now.
 
 **Summary_PassedOut** · end-of-day summary · v1  
 *The day ended at PassOutHour because nobody went to bed.*

@@ -29,10 +29,14 @@ function wire(root, actions) {
   });
 }
 
-// Which numbers this run changed, for the cards that stop it. Nothing for a run by the game's own.
+// Which numbers this run changed, and whether it plays at phone pace, for the cards that stop it.
+// Nothing for a run at the PC game's pace by the game's own numbers.
 function changedNumbers(core) {
-  const lines = core.numbersText(core.numbers());
-  return lines ? `<div class="card changed"><h3>Sandbox run</h3>${lines.split('\n').map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>` : '';
+  const lines = core.numbersText(core.numbers()).split('\n').filter(Boolean);
+  const phone = core.phonePace();
+  if (!lines.length && !phone) return '';
+  const said = !phone ? lines : lines.length ? ['At phone pace', ...lines] : ['A shorter day, and the first customer knocks soon after the first text.'];
+  return `<div class="card changed"><h3>${lines.length ? 'Sandbox run' : 'Phone pace'}</h3>${said.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>`;
 }
 
 // For the two pages people leave from, where the browser won't keep the run.
@@ -251,11 +255,14 @@ export function createEviction(game) {
     const text = core.text(view.ending.line);
     // The first word is the headline, as on a notice.
     const [, head, rest] = text.match(/^(\S+)\s+([\s\S]*)$/) || [null, text, ''];
-    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>
+    const short = view.rent.cents - view.jar.cents;
+    const money = (cents) => `<strong>${core.moneyText(cents)}</strong>`;
+    const missing = short > 0 ? `<p>The rent was ${money(view.rent.cents)} and the jar held ${money(view.jar.cents)}. You were ${money(short)} short.</p>` : '';
+    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>${missing}
       ${changed}
       ${newStickersHtml(ui)}
       <div class="stack"><button class="btn quiet wide" data-act="sliders">Sandbox</button><button class="btn quiet wide" data-act="playtest">Playtest report</button></div></div>
-      <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${changed ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
+      <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${Object.keys(numbers).length ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
 }
@@ -348,9 +355,9 @@ export function createPlaytest(game) {
   let runs = []; // newest first
   let report = '';
   const chosen = () => runs.find((run) => run.id === at('run').value);
-  function runName({ started, realMinutes, numbers }) {
+  function runName({ started, realMinutes, numbers, phone }) {
     const when = new Date(started).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-    return `${when}, ${Math.max(1, Math.round(realMinutes))} min${numbers ? ', Sandbox' : ''}`;
+    return `${when}, ${Math.max(1, Math.round(realMinutes))} min${numbers ? ', Sandbox' : ''}${phone ? ', phone pace' : ''}`;
   }
   function stopWalking() {
     root.classList.remove('walking');

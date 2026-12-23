@@ -29,9 +29,9 @@ const cues = (name) => heard.filter((cue) => cue.cue === name);
 const said = (situation) => cues('Say').some((cue) => cue.line.row.includes(`_${situation}_`));
 const texted = (contact, situation) => view.phone.threads.some((t) => t.contact === contact && t.entries.some((e) => e.line.row.includes(`_${situation}_`)));
 
-function start(seed = 7, numbers = {}) {
+function start(seed = 7, numbers = {}, phone = false) {
   forget();
-  take(core.newGame({ seed, tester: 'P1', numbers }));
+  take(core.newGame({ seed, tester: 'P1', numbers, phone }));
 }
 function send(command) {
   const reply = take(core.send(command));
@@ -81,8 +81,8 @@ function weigh(size, grams = 0) {
 const emptyOntoPan = () => { while (take(core.send('add handful')).ok); };
 const newestBag = () => view.bags[view.bags.length - 1].number;
 // A day-one player with a stash, a first order and whatever bag was asked for.
-function firstOrder(seed = 7, numbers = {}) {
-  start(seed, numbers);
+function firstOrder(seed = 7, numbers = {}, phone = false) {
+  start(seed, numbers, phone);
   send('closet');
   send('stash');
   until(() => view.orders.length > 0, 'the first order');
@@ -301,6 +301,133 @@ const scenarios = {
     check(texted(contact, 'HeavyBag'), 'a text about the heavy bag');
     send('sleep');
     check(!view.summary.moneyLine.row.includes('Shorted'), 'nobody was shorted');
+  },
+
+  'A new price waits for the next knock'() {
+    const order = firstOrder();
+    send(`accept ${order.id}`);
+    send(`price ${core.rules.price.minCents}`); // low enough that they pay without haggling
+    weigh(order.package);
+    send('seal');
+    until(() => view.door.knocking, 'the knock');
+    const card = () => view.phone.threads.find((t) => t.contact === order.customer).entries[0].order;
+    const told = card().bagPriceCents;
+    send(`price ${core.rules.price.maxCents}`);
+    same(card().bagPriceCents, told, 'the order card, with them knocking');
+    send('door open');
+    same(view.door.caller.bagPriceCents, told, 'the price at the door');
+    const before = view.jar.cents;
+    forget();
+    send(`offer ${newestBag()}`);
+    same([cues('CallerLeft').map((cue) => cue.how), view.jar.cents - before], [['Sold'], told], 'they pay what they were told');
+    same(card().bagPriceCents, told, 'the order card afterwards');
+  },
+
+  'Nobody says "as always" the first time they buy'() {
+    let thanked = 0;
+    for (let seed = 1; seed <= 16; seed += 1) {
+      const order = firstOrder(seed);
+      send(`accept ${order.id}`);
+      send(`price ${core.rules.price.minCents}`); // cheap, so nobody haggles
+      weigh(order.package);
+      send('seal');
+      until(() => view.door.knocking, 'the knock');
+      send('door open');
+      forget();
+      send(`offer ${newestBag()}`);
+      const thanks = cues('Say').map((cue) => cue.line.row).find((row) => row.includes('_Thanks'));
+      if (thanks) thanked += 1;
+      check(thanks !== 'Lenny_Thanks_02', `seed ${seed}: ${thanks} on a first visit`);
+    }
+    check(thanked >= 8, `only ${thanked} first sales had a thank you`);
+  },
+
+  'Nobody asks for a loyal customer discount on their first visit'() {
+    for (let seed = 1; seed <= 8; seed += 1) {
+      let order = firstOrder(seed);
+      const who = order.customer;
+      let visits = 0;
+      for (let day = 0; day < 12 && visits < 2; day += 1) {
+        while (visits < 2 && hour() < 23) {
+          const theirs = view.orders.find((o) => o.customer === who && o.status === 'Texted');
+          if (theirs) send(`accept ${theirs.id}`);
+          if (view.door.knocking) {
+            send('door open');
+            if (view.door.caller.customer === who) {
+              if (!view.bags.length) { weigh(view.door.caller.package); send('seal'); }
+              forget();
+              send(`offer ${newestBag()}`);
+              visits += 1;
+              const haggle = cues('Say').map((cue) => cue.line.row).find((row) => row.includes('_Haggle'));
+              check(haggle, `seed ${seed}: no haggle on visit ${visits}`);
+              if (visits === 1) check(haggle !== 'Lenny_Haggle_02', `seed ${seed}: ${haggle} on a first visit`);
+              else if (who === 'Lenny') same(haggle, 'Lenny_Haggle_02', `seed ${seed}: the line that waited for a second visit`);
+            }
+            send('door close'); // the bag stays on the table for next time
+          }
+          take(core.tick(1000));
+        }
+        if (visits < 2) { nextDay(); check(view.phase === 'awake', 'evicted before the second visit'); }
+      }
+      same(visits, 2, `seed ${seed}: visits from ${who}`);
+    }
+  },
+
+  'A day that lost a customer is never one where nothing went wrong'() {
+    let seen = 0;
+    for (let seed = 1; seed <= 30 && !seen; seed += 1) {
+      start(seed);
+      send('closet');
+      send('stash');
+      // The jar holds one bag, so it waits for a day with two knocks: the first is turned away.
+      for (let day = 1; day <= 12 && view.phase === 'awake' && !seen; day += 1) {
+        let knocks = 0;
+        let sold = 0;
+        while (hour() < 23) {
+          for (const order of view.orders.filter((o) => o.status === 'Texted')) take(core.send(`accept ${order.id}`));
+          if (view.door.knocking) {
+            knocks += 1;
+            send('door open');
+            if (knocks === 2 && day > 1) {
+              weigh(view.door.caller.package);
+              send('seal');
+              send(`offer ${newestBag()}`);
+              if (view.door.caller) send('middle');
+              sold += 1;
+            } else send('door close');
+          }
+          take(core.tick(1000));
+        }
+        send('sleep');
+        if (sold) {
+          seen += 1;
+          check(view.summary.customersLost > 0 && view.summary.bagsSold > 0, 'a sale and a lost customer on the card');
+          check(view.summary.moneyLine.row.includes('_Summary_MixedDay_'), `the money line: ${view.summary.moneyLine.row}`);
+        }
+        if (view.phase === 'summary') send('wake');
+      }
+    }
+    check(seen > 0, 'no day with both a sale and a lost customer');
+  },
+
+  'A plant past its best is told to be cut now'() {
+    start(3);
+    plant();
+    send(`price ${core.rules.price.startCents}`);
+    let ready = '';
+    let late = '';
+    for (let day = 0; day < 12 && !late; day += 1) {
+      if (view.pot.soilWater < 0.5) pour(1.6);
+      send(`lamp ${(view.pot.heightCm + core.rules.lamp.bestGapCm + 4).toFixed(1)}`);
+      send('lamp end');
+      const atBedtime = view.pot.harvest; // the night's line is written before the night passes
+      const line = plantLineTonight();
+      if (atBedtime === 'ready') ready = ready || line;
+      if (atBedtime === 'late') late = line;
+      if (view.phase === 'summary') send('wake');
+    }
+    // The grower's cut has a past-its-best line of its own beside version one's, and either will do.
+    same([ready, late.replace(/_\d+$/, '')], ['Narrator_Summary_PlantReady_01', 'Narrator_Summary_PlantPastBest'], 'the plant lines, ripe and then past it');
   },
 
   'A price nobody would pay ends in a haggle or a walk away, never a sale at that price'() {
@@ -1032,6 +1159,7 @@ const cellsOf = (line) => line.match(/(?:"(?:[^"]|"")*"|[^",]*)(?:,|$)/g).map((c
 scenarios['Every stop of every slider is one changed cell in each row it names'] = () => {
   const numbers = createNumbers(table);
   check(numbers.sliders.length > 0, 'there are sliders');
+  const atPhonePace = new Map(numbers.slidersFor(true).map(({ name, game }) => [name, game]));
   for (const { name, table: path, rows, column, stops, game } of numbers.sliders) {
     check(stops.length > 2 && stops.includes(game), `${name} has somewhere to go from the game's own number`);
     const before = table(path).split('\n');
@@ -1039,11 +1167,13 @@ scenarios['Every stop of every slider is one changed cell in each row it names']
     for (const value of stops) {
       const after = new Map(numbers.tables({ [name]: value })).get(path).split('\n');
       const changed = after.map((line, index) => index).filter((index) => after[index] !== before[index]);
-      same(changed.map((index) => cellsOf(after[index])[0]).sort(), value === game ? [] : [...rows].sort(), `the rows of ${path} changed for ${name} at ${value}`);
+      // The Phone row's own number can differ, such as its day: it changes unless it already holds the value.
+      const own = (row) => (row === 'Phone' ? atPhonePace.get(name) : game);
+      same(changed.map((index) => cellsOf(after[index])[0]).sort(), rows.filter((row) => own(row) !== value).sort(), `the rows of ${path} changed for ${name} at ${value}`);
       for (const index of changed) {
         const cells = cellsOf(after[index]);
         const old = cellsOf(before[index]);
-        same([cells[at], Number(old[at])], [String(value), game], `the cell ${name} changes in ${cells[0]}`);
+        same([cells[at], Number(old[at])], [String(value), own(cells[0])], `the cell ${name} changes in ${cells[0]}`);
         check(cells.every((cell, place) => place === at || cell === old[place]) && cells.length === old.length, `${name} at ${value} changed more than its own cell in ${cells[0]}`);
       }
     }
@@ -1172,6 +1302,112 @@ scenarios['Every run can be stepped through and copied out, with the numbers it 
   same(core.exportLog(own), log(own), 'the log of a run by the game\'s own numbers');
   same(core.exportLog(other), ['# numbers Rent=200 AskingPrice=9 GrowSpeed=28', ...words.map((line) => `# ${line}`), log(other)].join('\n'), 'the log of a run by other numbers');
   same([core.exportLog('none'), await core.steps('none')], ['', null], 'a run that isn\'t there');
+};
+
+// ---- Phone pace: the Phone row of the game rules (docs/mobile-game.md, step 6)
+
+// until(), half a second at a time: one game minute at most, so what happens is seen in the minute it comes.
+const untilClosely = (done, what) => { for (let ticks = 0; !done(); ticks += 1) { check(ticks < 5000, `waited for ${what}`); take(core.tick(500)); } };
+// A new run with the first text answered yes, up to the first knock.
+function firstKnock(seed, phone) {
+  const order = firstOrder(seed, {}, phone);
+  const text = view.phone.threads.flatMap((thread) => thread.entries).find((entry) => entry.order?.id === order.id).minute;
+  send(`accept ${order.id}`);
+  untilClosely(() => view.door.knocking, 'the knock');
+  return { text, knock: view.clock.minute };
+}
+
+scenarios['At phone pace the first knock comes about two hours after the first text, at the PC pace from 6 PM'] = () => {
+  for (let seed = 1; seed <= 6; seed += 1) {
+    const { text, knock } = firstKnock(seed, true);
+    check(knock - text >= 105 && knock - text <= 120, `seed ${seed} at phone pace: the knock is ${knock - text} game minutes after the text`);
+    const seconds = (knock - core.rules.wakeUpHour * 60) * core.rules.msPerGameMinute / 1000;
+    check(seconds < 240, `seed ${seed} at phone pace: the knock is ${seconds} real seconds in, and the first sale should be inside four minutes`);
+    same(firstKnock(seed, false).text, text, `seed ${seed}: when the first text comes, at either pace`);
+    check(hour() >= 18, `seed ${seed} at the PC pace: the knock is at hour ${hour()}, before 6 PM`);
+  }
+};
+
+scenarios['Only the first knock of a run is early at phone pace: the second customer knocks in the evening'] = () => {
+  for (let seed = 1; seed <= 6; seed += 1) {
+    firstKnock(seed, true);
+    nextDay();
+    // Kai's very first text, on day two, comes before noon, as Lenny's did.
+    until(() => view.orders.some((order) => order.customer === 'Kai'), 'Kai to text');
+    check(hour() < 12, `seed ${seed}: Kai texted at hour ${hour()}`);
+    send(`accept ${view.orders.find((order) => order.customer === 'Kai').id}`);
+    until(() => view.door.knocking, 'the knock');
+    same([view.clock.day, hour() >= 18], [2, true], `seed ${seed}: the day of Kai's knock at hour ${hour()}, and whether that is evening`);
+    check(view.orders.every((order) => order.visitMinute % 1440 >= 18 * 60), `seed ${seed}: a later visit before 6 PM: ${JSON.stringify(view.orders)}`);
+    send('door open');
+    same(view.door.caller.customer, 'Kai', `seed ${seed}: who knocked`);
+  }
+};
+
+scenarios['At phone pace the first text waits until the evening, and a yes after the knock time brings an hour\'s notice'] = () => {
+  const late = firstOrder(3, {}, true);
+  const open = () => view.orders.find((order) => order.id === late.id);
+  untilClosely(() => view.clock.minute >= late.visitMinute + 60, 'an hour past the knock it gave');
+  check(open(), 'the first text is still on the phone, unanswered, past its knock time');
+  same(view.door.knocking, false, 'nobody knocks without a yes');
+  send(`accept ${late.id}`);
+  const yes = view.clock.minute;
+  const knock = open().visitMinute;
+  check(knock % 15 === 0 && knock >= yes + 60 && knock < yes + 75, `a late yes at minute ${yes} gives a knock at ${knock}`);
+  untilClosely(() => view.door.knocking, 'the knock');
+  same(view.clock.minute, knock, 'when they knock');
+  // Nobody ever answers: it runs out in the evening.
+  firstOrder(3, {}, true);
+  untilClosely(() => view.clock.minute % 1440 >= 18 * 60, 'the evening');
+  same(view.orders.filter((order) => order.id === 1).length, 0, 'the first text, after the evening began');
+};
+
+scenarios['A saved run goes on at its own pace, whatever the page was playing'] = () => {
+  const open = (save) => { const reply = take(core.importSave(save)); check(reply.ok, `the save was refused: ${reply.why}`); };
+  const pace = () => [core.rules.gameRules, core.rules.msPerGameMinute, core.phonePace()];
+  // Nobody opens the door, so the customer gives up, and the night is played out.
+  const night = () => {
+    untilClosely(() => view.door.knocking, 'the knock');
+    const knock = view.clock.minute;
+    untilClosely(() => !view.door.knocking, 'them to give up');
+    const waited = view.clock.minute - knock;
+    nextDay();
+    return { waited, save: core.exportSave() };
+  };
+  send(`accept ${firstOrder(7, {}, true).id}`);
+  const saved = core.exportSave();
+  const played = night();
+  same([played.waited, played.waited * core.rules.msPerGameMinute], [150, 75000], 'the wait at the door, in game minutes and real milliseconds');
+  start();
+  same(pace(), ['GrowersCut', 625, false], 'a new run at the PC pace');
+  open(saved);
+  same(pace(), ['Phone', 500, true], 'after opening the phone run');
+  check(core.log().split('\n')[0].includes(' rules=Phone '), 'the new sitting\'s log names the row');
+  same(night(), played, 'the same future after the save');
+  // The other way round, and a save from before there was a phone pace.
+  firstOrder();
+  const own = core.exportSave();
+  const old = readFileSync(new URL('./old-saves/2026-12-22-haggle.save', import.meta.url), 'utf8');
+  for (const [which, save, row] of [['a run at the PC pace', own, 'GrowersCut'], ['an old save', old, 'VersionOne']]) {
+    start(7, {}, true);
+    open(save);
+    same(pace(), [row, 625, false], `after opening ${which}`);
+  }
+};
+
+scenarios['The report plays a phone run by the row its log names'] = async () => {
+  const order = firstOrder(7, {}, true);
+  send(`accept ${order.id}`);
+  weigh(order.package);
+  send('seal');
+  untilClosely(() => view.door.knocking, 'the knock');
+  // Opened 130 minutes after the knock: too late at the PC game's pace, still in time at a phone's.
+  const knock = view.clock.minute;
+  untilClosely(() => view.clock.minute >= knock + 130, 'a while at the door');
+  for (const command of ['door open', `offer ${newestBag()}`]) send(command);
+  const text = await core.report([core.logs().at(-1).id]);
+  check(text.startsWith('Played at phone pace\n'), `the report doesn't say the pace: ${text.slice(0, 200)}`);
+  check(text.includes('the same plant, bags and cash as in the game'), `the report says: ${text.slice(0, 700)}`);
 };
 
 // ---- How long a phone waits

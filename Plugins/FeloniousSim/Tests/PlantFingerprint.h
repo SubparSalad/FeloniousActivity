@@ -248,7 +248,7 @@ namespace SimTest
 			{
 				if (Batch.Stage == EBatchStage::Drying && Batch.DryProgress >= JarAt)
 				{
-					MoveToJar(Batch);
+					MoveToJar(Batch, Rules);
 					++Counts.Jarred;
 				}
 				if (bOpenJars && Batch.Stage == EBatchStage::Curing && Hour % BurpEvery == 0)

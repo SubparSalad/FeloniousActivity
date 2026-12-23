@@ -154,7 +154,7 @@ Every mode runs on Real pace. Game pace stays beside it as the comparison, and i
 | An in-game day | 48 real minutes (E9) | 24 real minutes, the demo's day |
 | Sleep | Nobody can skip, as on a server | Skips 10 pm to 7 am, so a day takes 15 real minutes |
 | Plants | 3.5 biological days per in-game day (G29 Standard) | 7 (G29 Arcade) |
-| First own crop of Short Notice | Day 21, about 16.5 hours | Day 10, about 2.6 hours |
+| First own crop of Northern Lights Auto | Day 21, about 16.5 hours | Day 10, about 2.6 hours |
 | First $1,000 earned | Day 23, about **18.4 hours** | Day 23, about **5.8 hours** |
 | The door | 11.2 hours | 3.5 hours |
 | On the road | 28 hours | 8.8 hours |

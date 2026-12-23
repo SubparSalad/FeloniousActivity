@@ -8,13 +8,21 @@
 #      have every slider of the Sandbox at one end, then at the other. The PC plays
 #      those by tables that the balance sweep's code has changed, not the page's.
 #      Some days the player comes back after a real day away ('back'), so a text that
-#      comes before its time and a regular's hello are compared as well.
-#   2. Each sitting's session log is played again from its text alone. The replay may not
-#      differ anywhere, and has to end with the same plant, trays, bags, money and rent.
+#      comes before its time and a regular's hello are compared as well. An eighth
+#      week is played at the phone's pace, by the Phone row of DT_GameRules
+#      (docs/mobile-game.md, "The phone's pace"). It is closed and opened again twice, with
+#      the PC demo's row loaded in between, so its save has to bring its own row back.
+#   2. Each sitting's session log is played again from its text alone, by the row of
+#      DT_GameRules that its first line names. The replay may not differ anywhere, and has
+#      to end with the same plant, trays, bags, money and rent.
 #   3. The moments a normal week skips go as the design says: staying up too late, losing the
 #      flat, a dead plant, a light bag, a customer nobody answered, a save opened halfway
-#      through a sale. Then the goal strip's line is checked at each step of a first day, and
-#      every way to press Add at the scale: by finger, mouse and keyboard, tapped and held.
+#      through a sale. At the phone's pace: the first knock of a run comes about two game
+#      hours after the first text and inside four real minutes, the next customer knocks in
+#      the evening as before, a customer waits the same 75 real seconds at the door, a saved
+#      run keeps the pace it started with, and the report plays a run by the row its log
+#      names. Then the goal strip's line is checked at each step of a first day, and every
+#      way to press Add at the scale: by finger, mouse and keyboard, tapped and held.
 #      And the phone's clock is set every which way, and the run quit, reloaded and pasted
 #      back: none of it may pay or lose a run (Tools/prototype/build/away.test.mjs).
 #   4. The simulated players of Tools/test-sim.sh play a week in the page's playtest report and

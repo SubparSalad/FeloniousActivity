@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the picture over the front page: two fingers part a blind, an eye looks out, and police lights shine on it all.
+"""Draw the picture over the front page: a hand pulls a blind down, an eye looks out, and police lights shine on it all.
 
     docs/pictures/banner.webp           over the front page, 2560 x 640 with round, see-through corners
     docs/pictures/banner-narrow.webp    the middle of it, 1280 x 640, for phones
@@ -42,12 +42,12 @@ SHARE_SIZE = (1280, 640)
 CORNER = 32                     # the round corners, and outside them it's see-through
 SAMPLES = 48                    # how many times each dot is measured. More is smoother and slower
 
-EYE = (0.95, 0.22)              # the middle of the eye, x and z
-FINGERS = (-2.02, -0.72)        # where the two fingers hook over the slat
+EYE = (1.40, 0.22)              # the middle of the eye, x and z
+FINGERS = (-0.90, -1.90, -2.66, -3.33)      # where the fingers hook over the slat: index, middle, ring, little
 PITCH, WIDTH = 0.74, 0.98       # from one slat to the next, and how wide a slat is
-OPEN_UP, OPEN_DOWN = 1.44, 1.16     # how far the slats are pushed apart
-OPEN_X, OPEN_WIDE = 0.35, 4.3
-DEPTH = 2.9                     # how far behind the slats the eye is
+OPEN_UP, OPEN_DOWN = 1.60, 1.16     # how far the slats are pushed apart
+OPEN_X, OPEN_WIDE = -0.70, 5.0
+DEPTH = 3.3                     # how far behind the slats the eye is
 BALL = 1.62                     # the eyeball
 IRIS, PUPIL = 0.64, 0.40
 GAZE = (0.03, 0.04)             # straight at you
@@ -225,7 +225,7 @@ def push(x, away, way):
     lens = np.exp(-1.4 * (np.abs(x - OPEN_X) / OPEN_WIDE) ** 2.2)
     if way > 0:
         return OPEN_UP * lens * np.exp(-away / (PITCH * 2.1))
-    pull = sum(bell(np.abs(x - finger), 1.5) for finger in FINGERS) / 1.35      # below, the fingers pull it down further
+    pull = sum(bell(np.abs(x - finger), 1.1) for finger in FINGERS) / 2.1       # below, the fingers pull it down further
     return (OPEN_DOWN * lens + 0.26 * pull) * np.exp(-away / (PITCH * 2.0))
 
 
@@ -236,9 +236,9 @@ def slat_edge(x, count, way, part):
 
 
 def draw_blinds():
-    metal = Material("slat", light("#4b4644"), 0.34, Coat_Weight=0.35, Coat_Roughness=0.22)
+    metal = Material("slat", light("#46433f"), 0.34, Coat_Weight=0.35, Coat_Roughness=0.22)
     worn = metal.nodes.new("ShaderNodeMapRange")            # old slats: shiny here, dull there
-    for i, value in enumerate((0.35, 0.7, 0.26, 0.52), 1):
+    for i, value in enumerate((0.35, 0.7, 0.30, 0.62), 1):
         worn.inputs[i].default_value = value
     metal.links.new(metal.noise(2.2, 8, (0.5, 1, 2.2)), worn.inputs[0])
     metal.links.new(worn.outputs[0], metal.main.inputs["Roughness"])
@@ -259,17 +259,19 @@ def draw_blinds():
             shape("slat", np.stack(outline, 1).reshape(-1, 3), grid(len(x), len(outline), True, True), metal.made)
 
     # The lamp-lit room shows as thin lines between the slats, brightest by the opening.
-    room = shining("room", None, 2.6, streetside=True)
-    x, steps = np.linspace(-13, 13, 261), np.linspace(0.5, 11 * PITCH, 110)
+    room = shining("room", None, 1.7, streetside=True)
+    x, steps = np.linspace(-13, 13, 261), np.linspace(0.66, 11 * PITCH, 110)
     for way in (1, -1):
         points = np.stack([np.stack([x, np.full_like(x, 0.62), way * (away + push(x, away, way))], 1) for away in steps]).reshape(-1, 3)
         sheet = shape("sheet", points, grid(len(steps), len(x)), room)
         far = np.hypot(points[:, 0] - OPEN_X, points[:, 2] * 1.6)
         near = bell(far, 4)[:, None]
-        color = (np.array(light("#ffd27a")) * near + np.array(light("#d9701c")) * (1 - near)) * (0.10 + 0.9 * bell(far, 5.2))[:, None]
+        color = (np.array(light("#f2c179")) * near + np.array(light("#b9692a")) * (1 - near)) * (0.10 + 0.9 * bell(far, 5.2))[:, None]
         paint = sheet.data.color_attributes.new("paint", "FLOAT_COLOR", "POINT")
         paint.data.foreach_set("color", np.concatenate([color, np.ones((len(points), 1))], 1).astype(np.float32).ravel())
 
+    dark = Material("dark", (0.004, 0.004, 0.005), 1.0, Specular_IOR_Level=0.0).made        # past the face it's only dark
+    shape("dark", [(-14, 7, -9), (14, 7, -9), (14, 7, 9), (-14, 7, 9)], [(0, 1, 2, 3)], dark)
     cord = Material("cord", (0.10, 0.09, 0.09), 0.8).made
     for x in (-7.35, 7.55):
         shape("cord", *tube([(x, -0.52, z) for z in np.linspace(-9, 9, 60)], np.full(60, 0.045), 10), cord)
@@ -304,7 +306,7 @@ def face_depth(u, v):
     """How deep the skin is at u, v. Smaller is closer to the street."""
     bone = DEPTH + 0.56 + 0.035 * (u - 0.2) ** 2 * (u > 0.2) + 0.02 * v * v
     bone = bone - 1.05 * bell(v - 1.30 - 0.06 * u, 0.66) * (1 - 0.35 * smooth(1.2, 3.6, u))       # the bone over the eye
-    bone = bone - 1.35 * smooth(-1.35, -3.3, u) * (1 - 0.15 * v)                                  # the nose
+    bone = bone - 0.60 * smooth(-1.35, -3.3, u) * (1 - 0.15 * v)                                  # the nose
     bone = bone - 0.55 * smooth(-0.35, -1.9, v) * smooth(-2.6, -0.6, u)                           # the cheek
     # The lids lie over the eyeball, and run into the bone without an edge.
     far = np.hypot(u, v * 1.1)
@@ -355,7 +357,7 @@ def draw_skin():
         else:       # the lid's own thickness, going in to the eyeball
             depth = ball(a, b, BALL + 0.02) - 0.14 * (1 - min(1, {-0.10: 0.10, -0.05: 0.06, -0.02: 0.02, 0: 0}[reach] / 0.10)) - (0.05 if reach == 0 else 0)
         rows.append(np.stack([a + EYE[0], depth, b + EYE[1]], 1))
-    return shape("face", np.concatenate(rows), grid(len(rows), count, True), skin("face", light("#9c6644"), 0.40, 1.0))
+    return shape("face", np.concatenate(rows), grid(len(rows), count, True), skin("face", light("#94664b"), 0.40, 1.0))
 
 
 def paint_eye(size=1400):
@@ -495,9 +497,17 @@ def bones(joints, soft=0.24):
     return np.stack([np.interp(along, walked, line[:, i]) for i in range(3)], 1), along, [np.interp(a, t, walked) for a in at]
 
 
-def draw_finger(tip, last, middle, knuckle, size, seed, flesh, horn):
+def closed(rows):
+    """Points and faces of a tube with both its ends shut. rows: rings of points."""
+    around, count = len(rows[0]), len(rows)
+    faces = grid(count, around, True) + [(i, (i + 1) % around, count * around) for i in range(around)]
+    faces += [((count - 1) * around + (i + 1) % around, (count - 1) * around + i, count * around + 1) for i in range(around)]
+    return np.concatenate([np.asarray(rows).reshape(-1, 3), [np.mean(rows[0], 0), np.mean(rows[-1], 0)]]), faces
+
+
+def draw_finger(joints, size, seed, horn):
     paint = np.random.default_rng(seed)
-    line, along, (_, second, first, long) = bones([knuckle, middle, last, tip])
+    line, along, (_, third, second, first, long) = bones(joints)
     left, count = long - along, len(along)              # left: how far it still is to the tip
     way = np.gradient(line, axis=0)
     way /= np.linalg.norm(way, axis=1)[:, None]
@@ -508,8 +518,9 @@ def draw_finger(tip, last, middle, knuckle, size, seed, flesh, horn):
 
     slim = smooth(first, second, along)
     round_ = np.sqrt(np.clip(1 - np.clip(1 - left / size, 0, 1) ** 2.2, 0, 1))
-    wide = size * (0.97 + 0.07 * bell(along - first, 0.36) + 0.13 * bell(along - second, 0.42) + 0.10 * slim - 0.04 * bell(left - size * 1.7, size * 0.8)) * round_
-    top = size * (0.86 + 0.08 * bell(along - first, 0.3) + 0.16 * bell(along - second, 0.42) + 0.08 * slim - 0.12 * bell(left - size * 0.5, size)) * round_
+    wide = size * (0.97 + 0.07 * bell(along - first, 0.36) + 0.13 * bell(along - second, 0.42) + 0.10 * slim + 0.10 * bell(along - third, 0.36)
+                   - 0.07 * bell(along - (first + second) / 2, 0.30) - 0.07 * bell(along - (second + third) / 2, 0.36) - 0.10 * bell(left - size * 0.6, size * 1.1)) * round_
+    top = size * (0.86 + 0.08 * bell(along - first, 0.3) + 0.16 * bell(along - second, 0.42) + 0.08 * slim + 0.30 * bell(along - third, 0.30) - 0.12 * bell(left - size * 0.5, size)) * round_
     pad = size * (0.90 + 0.12 * bell(left - size, size * 0.9)) * round_
     turn = np.linspace(0, math.tau, 120, endpoint=False)
     c, s = np.cos(turn), np.sin(turn)
@@ -537,8 +548,7 @@ def draw_finger(tip, last, middle, knuckle, size, seed, flesh, horn):
     tendon = 0.025 * bell(c, 0.28) * (s > 0) * smooth(second, second - 0.8, along)[:, None]
     grow = 1 - (creases - swell - tendon) / size
     points = line[:, None] + side[:, None] * (across * grow)[..., None] + back[:, None] * (up * grow)[..., None]
-    faces = grid(count, 120, True, bool(np.cross(side[0], back[0]) @ way[0] < 0))
-    shape("finger", points.reshape(-1, 3), faces, flesh)
+    flesh = closed(points)
 
     rows, columns, points, uv = 50, 60, [], []
 
@@ -559,19 +569,66 @@ def draw_finger(tip, last, middle, knuckle, size, seed, flesh, horn):
             uv.append((j / (columns - 1), p))
     sheet = shape("nail", points, grid(rows, columns), horn, uv).modifiers.new("thick", "SOLIDIFY")
     sheet.thickness, sheet.offset = 0.03 * size / 0.5, 0
+    return flesh
 
 
 def draw_hand():
-    flesh = skin("hand", light("#b27245"), 0.42, 1.15)
+    flesh = skin("hand", light("#a06d4e"), 0.44, 1.15)
     horn = Material("nail", light("#cf9a78"), 0.34, Subsurface_Weight=0.35, Subsurface_Scale=0.08, Coat_Weight=0.25, Coat_Roughness=0.2)
     where, split = horn.nodes.new("ShaderNodeUVMap"), horn.nodes.new("ShaderNodeSeparateXYZ")
     where.uv_map = "uv"
     horn.links.new(where.outputs[0], split.inputs[0])
     horn.ramp(split.outputs[1], [(at, light(c)) for at, c in ((0, "#d9ab8b"), (0.20, "#d3a07e"), (0.30, "#bf8160"), (0.93, "#bd7d5c"), (0.97, "#d8b896"), (1, "#e6cdb2"))])
-    # From the hand inside, over the slat's edge, to the tip outside.
-    for x, size, tip, lean, seed in ((FINGERS[0], 0.49, -2.12, 0.42, 5), (FINGERS[1], 0.47, -2.02, 0.30, 9)):
-        edge = float(slat_edge(x, 0, -1, 0))
-        draw_finger((x + 0.16 * lean, -1.02, tip), (x, -0.42, edge + 0.36), (x - lean * 1.3, 1.15, edge + 1.42), (x - lean * 4.2, 2.3, edge + 2.7), size, seed, flesh, horn.made)
+    # Their right hand, reaching down from the upper left. For each finger: where it crosses the slat, how thick it is,
+    # where its tip ends, its middle joint and its knuckle.
+    wrist, parts, knuckles = np.array([-4.45, 2.5, 3.4]), [], []
+    for x, size, tip, middle, knuckle, seed in ((FINGERS[0], 0.405, (-0.70, -1.90), (-1.32, 0.86, -0.26), (-1.96, 1.32, 0.94), 9),
+                                                (FINGERS[1], 0.420, (-1.86, -2.12), (-2.24, 0.72, -0.10), (-2.66, 1.20, 1.10), 5),
+                                                (FINGERS[2], 0.395, (-2.66, -2.02), (-2.96, 0.78, -0.20), (-3.25, 1.28, 0.98), 12),
+                                                (FINGERS[3], 0.335, (-3.38, -1.76), (-3.58, 0.88, -0.44), (-3.76, 1.42, 0.72), 21)):
+        edge, knuckle = float(slat_edge(x, 0, -1, 0)), np.array(knuckle)
+        inside = knuckle + (wrist - knuckle) * 0.45 + [0, 0.12, 0]
+        parts.append(draw_finger((inside, knuckle, middle, (x, -0.38, edge + 0.31), (tip[0], -0.92, tip[1])), size, seed, horn.made))
+        knuckles.append(knuckle)
+    # The back of the hand: a flat tube from the knuckles to the wrist, with a tendon to every finger.
+    knuckles = np.array(knuckles)
+    across = knuckles[0] - knuckles[-1]
+    across /= np.linalg.norm(across)
+    front = knuckles.mean(0) + [0, 0.06, 0]
+    way = (wrist - front) / np.linalg.norm(wrist - front)
+    up = np.cross(way, across)
+    up *= np.sign(-up[1]) / np.linalg.norm(up)
+    turn, rows = np.linspace(0, math.tau, 160, endpoint=False), []
+    c, s = np.cos(turn), np.sin(turn)
+    for t in np.linspace(-0.13, 1, 120):
+        end = math.sqrt(max(0.0, 1 - (1 - min(1, (t + 0.13) / 0.16)) ** 2))
+        wide, high = (1.30 - 0.42 * smooth(0.1, 0.9, t)) * (0.6 + 0.4 * end), (0.40 + 0.12 * smooth(0, 0.6, t)) * end
+        ridge = sum(bell(c * wide - (0.98 - i * 0.65) * (1 - 0.55 * t), 0.11) for i in range(4)) * 0.05 * (s > 0) * smooth(-0.02, 0.10, t) * (1 - smooth(0.5, 0.9, t))
+        rows.append(front + (wrist - front) * t + across * (np.sign(c) * np.abs(c) ** 0.8 * wide)[:, None] + up * (np.sign(s) * np.abs(s) ** 0.85 * high + ridge)[:, None])
+    parts.append(closed(rows))
+    # One skin over all of it, or the seams between the parts would show. Then the skin between the knuckles is eased.
+    points, faces = [], []
+    for more, squares in parts:
+        start = sum(map(len, points))
+        faces += [tuple(i + start for i in square) for square in squares]
+        points.append(more)
+    rough = shape("rough hand", np.concatenate(points), faces, flesh)
+    cover = rough.modifiers.new("cover", "REMESH")
+    cover.mode, cover.voxel_size = "VOXEL", 0.014
+    covered = rough.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    points, ends = np.empty(len(covered.vertices) * 3), np.empty(len(covered.edges) * 2, int)
+    covered.vertices.foreach_get("co", points)
+    covered.edges.foreach_get("vertices", ends)
+    faces = [tuple(face.vertices) for face in covered.polygons]
+    points, (a, b) = points.reshape(-1, 3), ends.reshape(-1, 2).T
+    near = np.bincount(np.concatenate([a, b]), minlength=len(points))[:, None]
+    middle = np.interp(points[:, 0], [-3.58, -2.96, -2.24, -1.32], [-0.44, -0.20, -0.10, -0.26])
+    easy = (0.12 + 0.88 * smooth(0.45, 0.85, points[:, 2] - middle))[:, None]
+    for turn in range(60):       # everything a little, then only the back of the hand
+        total = np.stack([np.bincount(np.concatenate([a, b]), np.concatenate([points[b, i], points[a, i]]), len(points)) for i in range(3)], 1)
+        points = points + (total / near - points) * 0.6 * (np.maximum(easy, 0.5) if turn < 3 else easy * (easy > 0.2) if turn > 5 else easy)
+    bpy.data.objects.remove(rough)
+    shape("finger", points, faces, flesh)
 
 
 # ---------------------------------------------------------------------------
@@ -613,16 +670,16 @@ def draw_lights(wet):
     # The police lights, on the blinds and on the person.
     lamp((-12.6, -3.7, 2.4), (-8, 0, -0.3), 1.8, 1840, red, blinds)
     lamp((12.9, -3.7, 2.6), (8.3, 0, -0.1), 1.8, 2200, blue, blinds)
-    lamp((-13, -4.6, 1.8), (-1.5, 0, -0.6), 1.4, 990, red, person)
+    lamp((-13, -4.6, 1.8), (-1.5, 0, -0.6), 1.4, 620, red, person)
     # These two reach past the slats, which would keep nearly all of it off the face.
     lamp((-10, -6.2, 1.2), (-0.6, 2.5, 0.2), 1.2, 120, red, person, person)
     lamp((11, -5.2, 2.4), (2.2, 2.5, 0), 1.2, 700, blue, person, person)
     # A street light on the eye, a little on the hand and less on the slats.
-    lamp((6.2, -16, 2.3), (EYE[0] + 0.35, 3, EYE[1]), 0.20, 18400, light("#ffcb94"), person, beam=13.5)
-    lamp((-5, -16, 6), (-1.6, 0, -0.8), 1.5, 1054, light("#ffd0a0"), hand)
+    lamp((6.2, -16, 2.3), (EYE[0] + 0.35, 3, EYE[1]), 0.20, 15500, light("#ffd2a6"), person, beam=13.5)
+    lamp((-3.5, -16, 2.0), (-2.4, 1, 0), 1.0, 560, light("#ffd9b8"), hand)
     lamp((3, -26, 9), (0, 0, 0), 3, 500, (1, 0.80, 0.62), blinds)
     # The lamp in the room, on the slats' edges and from below on the face.
-    for place, at, size, power, color, who in (((-1.8, 1.15, 2.4), (-0.68, 0.1, -0.7), 1.2, 14.4, "#ffb050", blinds), ((4.2, 1.15, 1.8), (2.92, 0.1, -0.7), 1.2, 14.4, "#ffb050", blinds),
+    for place, at, size, power, color, who in (((-1.8, 1.15, 2.4), (-0.68, 0.1, -0.7), 1.2, 9.5, "#f5b266", blinds), ((4.2, 1.15, 1.8), (2.92, 0.1, -0.7), 1.2, 9.5, "#f5b266", blinds),
                                                ((1.2, 0.9, -1.9), (EYE[0], DEPTH + 0.4, 0.3), 1.0, 5, "#ff9a3c", person)):
         lamp(place, at, size, power, light(color), who).visible_glossy = False
     sky = bpy.data.worlds.new("night")
@@ -699,7 +756,7 @@ def develop(raw, grain=0.005, dark_edges=0.35):
     """From raw light to a picture: a glow round what's bright, darker top and bottom, deeper darks, a little grain."""
     high, wide, _ = raw.shape
     unit = wide / 1280
-    raw = raw * 2 ** 0.25
+    raw = raw * 2 ** 0.28
     bright = np.clip(raw - 0.55, 0, 3)[::4, ::4]
     glow = blur(bright, 5 * unit / 4) * 0.6 + blur(bright, 22 * unit / 4) * 0.4
     raw = raw + blur(np.repeat(np.repeat(glow, 4, 0), 4, 1)[:high, :wide], 2) * 0.40
@@ -710,6 +767,7 @@ def develop(raw, grain=0.005, dark_edges=0.35):
     kept = raw / np.maximum(strong, 1e-5) * (1 - np.exp(-strong * 1.15)) * 0.8 + (1 - np.exp(-raw * 1.15)) * 0.2
     seen = np.clip(np.where(kept <= 0.0031308, kept * 12.92, 1.055 * np.maximum(kept, 1e-6) ** (1 / 2.4) - 0.055), 0, 1)
     seen = seen * 0.38 + seen * seen * (3 - 2 * seen) * 0.62
+    seen = np.clip(seen + (seen.mean(2, keepdims=True) - seen) * 0.10, 0, 1)            # a little less color
     speckle = blur(np.random.default_rng(1).normal(0, 1, (high, wide)), 0.35 * unit)
     return np.clip(seen + (speckle / speckle.std() * grain)[..., None] * (1 - seen * 0.6), 0, 1)
 

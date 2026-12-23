@@ -284,7 +284,7 @@ namespace
 			{
 				PlantSim::AdvanceBatchGameHour(Jar.Buds, Rules, 1.f);
 			}
-			PlantSim::MoveToJar(Jar.Buds);
+			PlantSim::MoveToJar(Jar.Buds, Rules);
 			Jar.Buds.DryGrams *= static_cast<float>(Rule("FrontedProductGrams")) / PlantSim::WeightGrams(Jar.Buds);
 			Jar.bReady = true;
 			Jars.push_back(Jar);
@@ -385,7 +385,7 @@ namespace
 				PlantSim::AdvanceBatchGameHour(Jar.Buds, Rules, Jar.Grow < 0 ? 1.f : Habits(Jar.Grow).DryingSpeed);
 				if (!Jar.bReady && bAwake && Jar.Buds.DryProgress >= 1.f)
 				{
-					PlantSim::MoveToJar(Jar.Buds);
+					PlantSim::MoveToJar(Jar.Buds, Rules);
 					Jar.bReady = true;
 					Result.Grows[Jar.Grow].DryMinute = Now;
 					Result.Grows[Jar.Grow].Grams = PlantSim::WeightGrams(Jar.Buds);
