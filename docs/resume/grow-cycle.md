@@ -6,7 +6,7 @@
 
 **Done:** week measured with the eight on (7 setups, 100 weeks, 5 players, curves); design attacked by a second helper (24 findings, folded in); stale broken-nights lines fixed in both pages; change note.
 
-**Open questions:** Plumber's branch on day 2, yes or no (the developer). Which second strain, Quiet Neighbor retuned or Rent Party (the slice 6 number job decides by measuring).
+**Open questions:** Plumber's branch on day 2 is in as an assumption the developer can reverse (the coordinator's call, 23 December; one preset number, 0 for none). Which second strain, Quiet Neighbor retuned or Rent Party (the slice 6 number job decides by measuring).
 
 **Next 3 actions (for the coordinator to hand out, after pull request 234 merges):**
 1. Slice 1: the preset and `Slice` column, the price that follows the bud, the close look and remarks. First make the scratch measurement a kept sweep (`grow-cycle/measure-harness.tar.gz` in the project's files).
