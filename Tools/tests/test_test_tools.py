@@ -5,6 +5,7 @@ Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 
 import multiprocessing
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -70,6 +71,22 @@ class TestToolsTest(unittest.TestCase):
         self.assertIn("1 was skipped", output)
         self.assertIn("the fonts aren't downloaded", output)
         self.assertIn("test_needs_the_fonts", output)
+
+    def test_the_shares_run_every_test_exactly_once(self):
+        self.write("test_a.py", "import pathlib, unittest\n\nclass A(unittest.TestCase):\n" + "".join(
+            f"    def test_{letter}(self):\n        with open('ran', 'a') as ran:\n            ran.write('{letter}')\n" for letter in "abcde"))
+        for part, count in (("1/2", 3), ("2/2", 2)):
+            done = subprocess.run([sys.executable, "Tools/test-tools.py", "--part", part], cwd=self.root,
+                                  capture_output=True, text=True, timeout=60)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertIn(f"All {count} tests", done.stdout)
+        self.assertEqual(sorted((self.root / "ran").read_text()), list("abcde"))
+
+    def test_github_runs_every_share(self):
+        workflow = (TOOLS.parent / ".github/workflows/repo-check.yml").read_text(encoding="utf-8")
+        shares = re.findall(r"run: python3 Tools/test-tools\.py --part (\d+)/(\d+)$", workflow, re.MULTILINE)
+        self.assertTrue(shares)
+        self.assertEqual(sorted(shares), [(str(number), str(len(shares))) for number in range(1, len(shares) + 1)])
 
     def still_running(self):
         """Every process working in this folder, which only the runner and what it started do."""

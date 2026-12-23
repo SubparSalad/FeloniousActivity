@@ -3,6 +3,7 @@
 
     python3 Tools/test-tools.py                  every test
     python3 Tools/test-tools.py test_check_data  only the tests whose name has these words in it
+    python3 Tools/test-tools.py --part 1/2       every second test; with --part 2/2, the rest
 
 They are the same tests as `python3 -m unittest discover -s Tools/tests`, which runs them one after another
 and takes over four minutes, because most of them read all the data tables again.
@@ -60,12 +61,25 @@ def run_one(place, name):
     return result.testsRun, wrong, [f"{case.id()}: {reason}" for case, reason in result.skipped]
 
 
+def share(text):
+    """Reads "--part 2/3": the second of three equal shares of the tests."""
+    number, slash, of = text.partition("/")
+    if not (slash and number.isdecimal() and of.isdecimal() and 1 <= int(number) <= int(of)):
+        raise argparse.ArgumentTypeError(f"write a share such as 1/2, not {text}")
+    return int(number), int(of)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Runs every test in Tools/tests, several at once.")
     parser.add_argument("words", nargs="*", help="run only the tests whose name has one of these words in it")
-    words = parser.parse_args().words
+    parser.add_argument("--part", type=share, default=(1, 1), metavar="N/M",
+                        help="run share N of M, so that GitHub can run the shares side by side")
+    options = parser.parse_args()
+    words, (number, of) = options.words, options.part
     names = [test.id() for test in every_test()]
     chosen = [(place, name) for place, name in enumerate(names) if not words or any(word in name for word in words)]
+    # Dealt out like cards, so the slow tests of one file don't all land in the same share.
+    chosen = chosen[number - 1::of]
     if not chosen:
         print(f"  ✗ No test in Tools/tests has {' or '.join(words) or 'a name'} in its name.")
         return 1
@@ -88,7 +102,8 @@ def main():
         for skip in skipped:
             print(f"      - {skip}")
         return 0
-    print(f"  ✓ All {ran} tests of the scripts in Tools passed in {seconds} seconds.")
+    which = "" if of == 1 else f" in share {number} of {of}"
+    print(f"  ✓ All {ran} tests of the scripts in Tools{which} passed in {seconds} seconds.")
     return 0
 
 

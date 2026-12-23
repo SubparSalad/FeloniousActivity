@@ -58,6 +58,7 @@ case $what in
     # The first thing found in a test stops that test, and its output has the place it happened.
     build B="$work/suite" F="-O2 -g1 -fno-omit-frame-pointer -fsanitize=address,undefined,float-divide-by-zero -fno-sanitize-recover=all" "$work/suite/sim-tests"
     count=$("$work/suite/sim-tests" --count)
+    echo "Built. Running $count tests." # the time beside this line in GitHub's log splits building from testing
     rm -rf "$work/suite/out"
     mkdir -p "$work/suite/out"
     export ASAN_OPTIONS=detect_leaks=1

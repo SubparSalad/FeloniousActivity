@@ -3,8 +3,8 @@ name: Repo check
 # Keeps the repository clean: big files in Git LFS, no generated Unreal
 # folders, no secret files, data tables that read cleanly, docs whose links and
 # names are right, and a game version that fits its save format. The checks run in
-# seconds, and the tests of the scripts at the end take two to four minutes. It
-# doesn't download LFS files.
+# seconds. The tests of the scripts take a few minutes, so two jobs run half each,
+# side by side. It doesn't download LFS files.
 
 on:
   push:
@@ -24,8 +24,8 @@ jobs:
   check:
     name: Big files, generated folders and secrets
     runs-on: ubuntu-latest
-    # The tests at the end took 215 of the 300 seconds this job had, on a slow day at
-    # GitHub, and every new test adds to that.
+    # All the tests once took 215 of 300 seconds here, on a slow day at GitHub, and every
+    # new test adds to that.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -41,5 +41,18 @@ jobs:
         run: python3 Tools/later-props.py --check
       - name: Check the town map
         run: python3 Tools/make-world-map.py --check
-      - name: Test the scripts that check the data tables, package, version and time a build and write the project status
-        run: python3 Tools/test-tools.py
+      - name: Test the scripts that check the data tables, package, version and time a build and write the project status (first half)
+        run: python3 Tools/test-tools.py --part 1/2
+
+  # The other half of the same tests. Change both "--part" numbers together.
+  more-script-tests:
+    name: Script tests, second half
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          fetch-depth: 0
+      - name: Test the scripts (second half)
+        run: python3 Tools/test-tools.py --part 2/2
