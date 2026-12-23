@@ -1,6 +1,6 @@
 # Playing the law, alone: a design for a solo cop career
 
-**Status: decided on 21 December 2026.** You chose option B: [one hour as the deputy](#the-first-test-the-other-side-of-the-door) after stage 2, then decide about the career. The test is on the [roadmap](../roadmap.md#the-deputy-test-one-hour-as-a-cop), and the career itself isn't. Nothing here is built, and none of it belongs to stage 1. The rest of this page is as it was when you chose.
+**Status: decided on 21 December 2026.** You chose option B: [one hour as the deputy](#the-first-test-the-other-side-of-the-door) after stage 2, then decide about the career. The test is on the [roadmap](../roadmap.md#the-deputy-test-one-hour-as-a-cop), and the career itself isn't. The rules of the one-hour test are built ahead and switched off ([how they work, in short](../../Plugins/FeloniousSim/README.md#how-the-deputy-test-works-in-short)); nothing of the career is, and none of it belongs to stage 1. The rest of this page is as it was when you chose, with a note where the test changed something.
 
 Numbers like #32 are idea numbers in the design doc, and L30 is an idea in the law side design. "I" is Claude.
 
@@ -80,7 +80,7 @@ What that says:
 
 ### Changes the case file code would need
 
-None of these are urgent, and none belong in stage 1.
+None of these are urgent, and none belong in stage 1. The first four are done, for the one-hour test. The department belongs to the career.
 
 | Today | Needed |
 | --- | --- |
@@ -203,6 +203,8 @@ These are build weeks of about 20 hours, and they assume stages 2 and 3 work. Th
 | **Total** | **3** | **5** | **8** |
 
 **Done when:** three people who haven't seen it play the hour. At least two ask for another case without being prompted, all three can say why the judge said no, and a second try with the stash somewhere else doesn't feel the same.
+
+**What's built so far:** the rules of the hour, in code that runs without Unreal, with [its numbers and its words](../../Data/Deputy/README.md) in tables. Simulated deputies play it in every order. There's never enough for a warrant on the first shift, there are 15 different ways to have one by the second, and the neighbor who did nothing can't be raided. What's left is everything you see and touch: the clipboard, the talk at the door and the search. Whether it's fun is still for three people to say.
 
 **Before that, for almost nothing:** the case file code already runs without Unreal. Claude could wrap it in a text version of the detective's desk that you play in a terminal: a list of leads, three outings a day and a judge. It can't show whether the search is fun, but it can show whether choosing leads is, and it would cost none of your build weeks.
 

@@ -975,6 +975,156 @@ SIM_TEST("a warrant built on an item of a kind that doesn't exist, as a damaged 
 	EXPECT_TRUE(Ruling.Result == ERuling::Denied && Ruling.Strength == 0.f && Ruling.Weights[0] == 0.f, "an item of no known kind has none");
 }
 
+namespace
+{
+	// One confirmed item about the home, put straight into the file at a strength of its own.
+	int Plant(FCase& Case, EEvidence Kind, float Strength)
+	{
+		FItem Item;
+		Item.Id = Case.NextItemId++;
+		Item.CaseNumber = Case.CaseNumber;
+		Item.Kind = Kind;
+		Item.Strength = Strength;
+		Item.AddedAtMinute = Case.Minute;
+		Item.LastAtMinute = Case.Minute;
+		Item.Links[0] = Home;
+		Item.LinkCount = 1;
+		Item.bConfirmed = true;
+		Case.Items[Case.ItemCount++] = Item;
+		return Item.Id;
+	}
+
+	// The best any affidavit of up to Room items could do, found by trying every one of them:
+	// the strongest one the judge signs, or if he signs none, the strongest.
+	FRuling BestAffidavitByTryingAll(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int Room)
+	{
+		FRuling Best;
+		Best.Strength = -1.f;
+		const int Count = Case.ItemCount;
+		for (unsigned Mask = 0; Mask < (1u << Count); ++Mask)
+		{
+			int Items[MaxAffidavitItems] = {};
+			int Listed = 0;
+			for (int Index = 0; Index < Count && Listed <= Room; ++Index)
+			{
+				if ((Mask >> Index & 1u) != 0)
+				{
+					if (Listed < Room)
+					{
+						Items[Listed] = Case.Items[Index].Id;
+					}
+					++Listed;
+				}
+			}
+			if (Listed > Room)
+			{
+				continue;
+			}
+			const FRuling Ruling = JudgeWarrant(Case, Data, Type, Items, Listed, Place);
+			const bool bSigned = Ruling.Result == ERuling::Approved;
+			const bool bBestSigned = Best.Result == ERuling::Approved;
+			if (Best.Strength < 0.f || (bSigned && !bBestSigned) || (bSigned == bBestSigned && Ruling.Strength > Best.Strength))
+			{
+				Best = Ruling;
+			}
+		}
+		return Best;
+	}
+}
+
+SIM_TEST("the affidavit: a detective with more kinds of evidence than places lists the strongest, so tips never push the undercover buys out")
+{
+	const FData Data = Exact(Stage2());
+	const FWarrantRow& SearchRow = Data.Warrants[static_cast<int>(EWarrant::Search)];
+	FCase Case = Start(Data);
+	// A noisy seller: a weak item from each of six sources that come before the undercover
+	// officer in the list of sources, which is every place a search warrant's affidavit has...
+	const EEvidence Weak[] = { EEvidence::NeighborTip, EEvidence::SmellComplaint, EEvidence::WitnessStatement,
+		EEvidence::UtilityRecords, EEvidence::PatrolSighting, EEvidence::CustomerTalks };
+	const float WeakStrength[] = { 0.3f, 0.5f, 0.7f, 0.9f, 1.1f, 5.5f };
+	EXPECT_TRUE(SearchRow.MaxItems == 6, "a search warrant's affidavit has six places");
+	for (int Index = 0; Index < 6; ++Index)
+	{
+		Plant(Case, Weak[Index], WeakStrength[Index]);
+	}
+	// ...and three sales to the undercover officer, the strongest evidence there is.
+	BuildHomeCase(Case, Data, 3, false);
+	const float Needed = LineStrength(SearchRow.NeedsLine, Data);
+	EXPECT_TRUE(Strength(Case, Data) >= Needed, "the whole case is past the line: " + SimTest::Num(Strength(Case, Data)) + " of " + SimTest::Num(Needed));
+
+	int Items[MaxAffidavitItems] = {};
+	const int Count = BuildAffidavit(Case, Data, EWarrant::Search, Home, Items, MaxAffidavitItems);
+	EXPECT_TRUE(Count == 6, "the affidavit is full");
+	int BuysListed = 0;
+	for (int Index = 0; Index < Count; ++Index)
+	{
+		const FItem* Item = FindItem(Case, Items[Index]);
+		BuysListed += Item != nullptr && Item->Kind == EEvidence::UndercoverBuy ? 1 : 0;
+	}
+	EXPECT_TRUE(BuysListed == 3, "all three buys are in it: " + std::to_string(BuysListed));
+	const FRuling Ruling = JudgeWarrant(Case, Data, EWarrant::Search, Items, Count, Home);
+	EXPECT_TRUE(Ruling.Result == ERuling::Approved && Ruling.Sources >= SearchRow.MinSources,
+		"and the judge signs it: " + SimTest::Num(Ruling.Strength) + " of " + SimTest::Num(Needed) + ", " + ReasonNames[static_cast<int>(Ruling.Reason)]);
+	for (int Index = 1; Index < Count; ++Index)
+	{
+		EXPECT_TRUE(Ruling.Weights[Index] <= Ruling.Weights[Index - 1], "strongest first, as the ruling screen lists them");
+	}
+}
+
+SIM_TEST("the affidavit: no other choice of items would have done better with the judge, in 300 made-up cases")
+{
+	const FData Table = Exact(Stage2());
+	const EEvidence Kinds[] = { EEvidence::NeighborTip, EEvidence::SmellComplaint, EEvidence::WitnessStatement, EEvidence::UtilityRecords,
+		EEvidence::TrashPull, EEvidence::PatrolSighting, EEvidence::CustomerTalks, EEvidence::UndercoverBuy, EEvidence::PlainView,
+		EEvidence::KnownAssociates, EEvidence::CrewStatement, EEvidence::CrewTip };
+	const int KindCount = static_cast<int>(sizeof(Kinds) / sizeof(Kinds[0]));
+	std::uint32_t Seed = 20261223u;
+	const auto Next = [&Seed](std::uint32_t Below) { Seed = Seed * 1664525u + 1013904223u; return (Seed >> 8) % Below; };
+	int Signed = 0;
+	for (int Run = 0; Run < 300; ++Run)
+	{
+		// Every other case is judged by other rules than the table's: how many sources a warrant
+		// needs, what a source needs to count, where the line is, and whether extra sources add anything.
+		FData Data = Table;
+		if (Run % 2 == 1)
+		{
+			for (FWarrantRow& Row : Data.Warrants)
+			{
+				Row.MinSources = 1 + static_cast<int>(Next(3));
+			}
+			Data.Rules.SourceCountsFrom = 4.f * static_cast<float>(Next(4));
+			Data.Rules.ProbableCauseAt = 5.f + static_cast<float>(Next(30));
+			Data.Rules.CorroborationPercent = Run % 4 == 1 ? 0.f : Data.Rules.CorroborationPercent;
+		}
+		FCase Case = Start(Data);
+		const int Count = 2 + static_cast<int>(Next(11)); // 2 to 12 items
+		for (int Index = 0; Index < Count; ++Index)
+		{
+			// Under the other rules half the items are undercover buys, so one strong source
+			// often competes with a second, weaker one for the last place.
+			const EEvidence Kind = Run % 2 == 1 && Next(2) == 0 ? EEvidence::UndercoverBuy : Kinds[Next(static_cast<std::uint32_t>(KindCount))];
+			// Mostly weak, sometimes strong, and often just either side of the 5 points a source needs to count.
+			const std::uint32_t Shape = Next(4);
+			const float Strength = Shape == 0 ? 0.25f * static_cast<float>(1 + Next(8)) : Shape == 1 ? 4.f + 0.25f * static_cast<float>(Next(9))
+				: Shape == 2 ? 20.f : 1.f + static_cast<float>(Next(15));
+			Plant(Case, Kind, Strength);
+		}
+		const EWarrant Type = Run % 3 == 2 ? EWarrant::Arrest : EWarrant::Search;
+		const FLink Place = Type == EWarrant::Search ? Home : Me;
+		const int Room = Run % 2 == 1 ? 1 + static_cast<int>(Next(4)) : Run % 5 == 4 ? 3 : Data.Warrants[static_cast<int>(Type)].MaxItems;
+		int Items[MaxAffidavitItems] = {};
+		const int Listed = BuildAffidavit(Case, Data, Type, Place, Items, Room);
+		const FRuling Ruling = JudgeWarrant(Case, Data, Type, Items, Listed, Place);
+		const FRuling Best = BestAffidavitByTryingAll(Case, Data, Type, Place, Room);
+		const std::string Where = " (case " + std::to_string(Run) + ": " + SimTest::Num(Ruling.Strength) + " against " + SimTest::Num(Best.Strength) + ")";
+		EXPECT_TRUE(Listed >= 0 && Listed <= Room, "it keeps to the places it has" + Where);
+		EXPECT_TRUE((Ruling.Result == ERuling::Approved) == (Best.Result == ERuling::Approved), "signed whenever any affidavit would be" + Where);
+		EXPECT_TRUE(Ruling.Strength >= Best.Strength - 1e-3f, "and as strong as the strongest" + Where);
+		Signed += Ruling.Result == ERuling::Approved ? 1 : 0;
+	}
+	EXPECT_TRUE(Signed > 30 && Signed < 270, "the made-up cases include signed and refused ones: " + std::to_string(Signed));
+}
+
 SIM_TEST("the judge: evidence older than FreshDays counts for StaleShare, and evidence that was thrown out taints an affidavit")
 {
 	const FData Data = Exact(Stage2());
@@ -1005,6 +1155,95 @@ SIM_TEST("the judge: evidence older than FreshDays counts for StaleShare, and ev
 	const int Twice[] = { View, View, View };
 	EXPECT_NEAR(JudgeWarrant(Tainted, Data, EWarrant::Arrest, Twice, 3, Me).Strength, ItemStrengthNow(Tainted, Data, *FindItem(Tainted, View)),
 		1e-4, "an item listed three times counts once");
+}
+
+SIM_TEST("the judge reads MaxItems items and no more: a longer list is cut before anything is weighed, whoever sent it")
+{
+	const FData Data = Exact(Stage2());
+	const int Most = Data.Warrants[static_cast<int>(EWarrant::Arrest)].MaxItems;
+	FCase Case = Start(Data);
+	int Items[40] = {};
+	for (int& Item : Items)
+	{
+		Item = RecordEvidence(Case, Data, EEvidence::UndercoverBuy, 0.1f, Home, EBasis::Undercover, 0); // many tiny buys
+	}
+	const FRuling Everything = JudgeWarrant(Case, Data, EWarrant::Arrest, Items, 40, Me);
+	const FRuling Allowed = JudgeWarrant(Case, Data, EWarrant::Arrest, Items, Most, Me);
+	EXPECT_TRUE(Allowed.Strength > 0.f && Everything.ItemCount == Most, "it reads the first MaxItems");
+	EXPECT_NEAR(Everything.Strength, Allowed.Strength, 1e-4, "and the rest of the pile adds nothing");
+	EXPECT_TRUE(Strength(Case, Data) > Allowed.Strength * 2.f, "though the file itself is much thicker");
+}
+
+SIM_TEST("a file a player works opens when it's handed over, and from then on nobody else confirms, asks a judge, serves a warrant or drops it")
+{
+	const FData Data = Exact(Stage2());
+	FCase Theirs = Start(Data);
+	BuildHomeCase(Theirs, Data);
+	RecordEvidence(Theirs, Data, EEvidence::NeighborTip, 1.f, Home, EBasis::Report, 0);
+	FCase Yours = Theirs;
+	HandToPlayer(Yours, Data);
+	EXPECT_TRUE(Yours.bWorkedByPlayer && Yours.State == ECaseState::Open && Yours.OpenedAtMinute == Yours.Minute, "it's open from the first minute");
+	EXPECT_TRUE(!Theirs.bWorkedByPlayer, "any other file is the detective's");
+
+	const std::vector<FHourReport> Detective = RunHours(Theirs, Data, 2 * HoursPerDay);
+	EXPECT_TRUE(std::any_of(Detective.begin(), Detective.end(), [](const FHourReport& Hour) { return Hour.bServeWarrant; }), "the detective gets this one to the door by the next morning");
+	for (const FHourReport& Hour : RunHours(Yours, Data, 2 * HoursPerDay))
+	{
+		EXPECT_TRUE(!Hour.bReview && Hour.Confirmed == 0 && Hour.RulingCount == 0 && !Hour.bServeWarrant && Hour.Whisper == EWhisper::None && !Hour.bCaseWentCold,
+			"nothing happens to yours by itself");
+	}
+	EXPECT_TRUE(!Yours.Warrant.bActive && !LastOfKind(Yours, EEvidence::NeighborTip)->bConfirmed, "no warrant, and the tip still waits for you");
+
+	// A warrant you were given waits for you, and runs out like any other.
+	int Items[MaxAffidavitItems] = {};
+	const int Count = BuildAffidavit(Yours, Data, EWarrant::Search, Home, Items, MaxAffidavitItems);
+	EXPECT_TRUE(RequestWarrant(Yours, Data, EWarrant::Search, Items, Count, Home).Result == ERuling::Approved, "the judge signs yours when you ask");
+	const std::vector<FHourReport> Waiting = RunHours(Yours, Data, (Data.Warrants[0].ValidDays + 2) * HoursPerDay);
+	EXPECT_TRUE(std::none_of(Waiting.begin(), Waiting.end(), [](const FHourReport& Hour) { return Hour.bServeWarrant; }), "nobody goes in without you");
+	EXPECT_TRUE(std::count_if(Waiting.begin(), Waiting.end(), [](const FHourReport& Hour) { return Hour.bWarrantExpired; }) == 1 && !Yours.Warrant.bActive, "and it runs out");
+
+	// Leads that dried up long ago don't close it either: that's for the player to say.
+	FCase Thin = Start(Data);
+	HandToPlayer(Thin, Data);
+	RunHours(Thin, Data, 30 * HoursPerDay);
+	EXPECT_TRUE(Thin.State == ECaseState::Open, "an empty file stays on your desk");
+
+	FCase Off = Start(FData{});
+	HandToPlayer(Off, FData{});
+	EXPECT_TRUE(!Off.bWorkedByPlayer && Off.State == ECaseState::Leads, "with the case file switched off there is no file to hand over");
+}
+
+SIM_TEST("an officer's own legwork counts by its row's Strength, each witness is a card of their own, and following one up or taking it back moves only that card")
+{
+	const FData Data = Exact(Stage2());
+	for (const EEvidence Kind : { EEvidence::NeighborTip, EEvidence::WitnessStatement, EEvidence::TrashPull, EEvidence::PatrolSighting })
+	{
+		EXPECT_TRUE(Row(Data, Kind).Strength > 0.f, std::string("police can record this by hand: ") + EvidenceNames[static_cast<int>(Kind)]);
+	}
+	constexpr FLink NextDoor{ ELinkKind::Person, 71 };
+	constexpr FLink Upstairs{ ELinkKind::Person, 72 };
+	FCase Case = Start(Data);
+	HandToPlayer(Case, Data);
+	const int First = RecordLegwork(Case, Data, EEvidence::WitnessStatement, 1.f, Home, NextDoor, EBasis::Report, 0);
+	const int Second = RecordLegwork(Case, Data, EEvidence::WitnessStatement, 0.5f, Home, Upstairs, EBasis::Report, 0);
+	EXPECT_TRUE(First > 0 && Second > 0 && First != Second, "two people on the same day are two statements");
+	const float Full = Row(Data, EEvidence::WitnessStatement).Strength;
+	EXPECT_NEAR(NowOf(Case, Data, First), Full * Data.Rules.UnconfirmedShare, 1e-4, "somebody's word, until it's followed up");
+	EXPECT_NEAR(NowOf(Case, Data, Second), 0.5f * Full * Data.Rules.UnconfirmedShare, 1e-4, "half as good a look, half as much");
+
+	EXPECT_TRUE(ConfirmItem(Case, Data, First) && !ConfirmItem(Case, Data, First), "followed up, once");
+	EXPECT_NEAR(NowOf(Case, Data, First), Full, 1e-4, "it counts in full");
+	EXPECT_NEAR(NowOf(Case, Data, Second), 0.5f * Full * Data.Rules.UnconfirmedShare, 1e-4, "and the other one is as it was");
+
+	const float Before = Strength(Case, Data);
+	EXPECT_TRUE(WithdrawItem(Case, First) && !WithdrawItem(Case, First), "they were wrong after all: taken back, once");
+	EXPECT_TRUE(NowOf(Case, Data, First) == 0.f && Strength(Case, Data) < Before && FindItem(Case, First) != nullptr, "it stays on file and counts for nothing");
+	EXPECT_TRUE(!ConfirmItem(Case, Data, First), "and can't be followed up into something again");
+
+	const int Seen = RecordLegwork(Case, Data, EEvidence::PatrolSighting, 1.f, Home, Home, EBasis::PlainView, 0);
+	EXPECT_TRUE(FindItem(Case, Seen)->LinkCount == 1 && !ConfirmItem(Case, Data, Seen), "what the officer saw themselves has no witness, and nothing to follow up");
+	const int Peeked = RecordLegwork(Case, Data, EEvidence::PatrolSighting, 1.f, Home, Home, EBasis::NoBasis, 0);
+	EXPECT_TRUE(NowOf(Case, Data, Peeked) == 0.f && !WithdrawItem(Case, 999) && !ConfirmItem(Case, Data, 999), "a look with no reason counts for nothing, and there is no item 999");
 }
 
 SIM_TEST("a signed warrant is served at the next ServeHour, once, and expires ValidDays later if police never use it")

@@ -154,6 +154,9 @@ namespace StashSim
 	// Minute is now: new work is easier to find until it looks old.
 	FSpot SpotOf(const FStash& Stash, const FData& Data, FMinute Minute);
 
+	// Does somebody searching a spot this well hidden (0 to 100) miss it this time?
+	bool Overlooked(float Concealment, CraftSim::FRandom& Random);
+
 	// A searcher checks this spot, at this minute. Random is the search's own stream, saved with it, so a
 	// reload can't re-roll the search. What they find is gone from the stash.
 	FFound Search(FStash& Stash, const FData& Data, FMinute Minute, CraftSim::FRandom& Random);

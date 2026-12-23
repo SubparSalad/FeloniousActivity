@@ -82,6 +82,10 @@ STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactNa
 # can't be translated cost a rebuild.
 NO_STRUCT_YET = {
     "Crew/DT_CrewRoles.csv": {"WorkUnit"},
+    "Deputy/DT_DeputyClaims.csv": {"Says", "Caught", "Shrug"},
+    "Deputy/DT_DeputyHides.csv": {"Tell"},
+    "Deputy/DT_DeputyJudge.csv": {"Line"},
+    "Deputy/DT_DeputyLeads.csv": {"Who", "Card", "FollowUp"},
     "Fronts/DT_FrontFaults.csv": {"WhatYouSee", "WhatYouDo"},
     "Fronts/DT_FrontFinds.csv": {"FindText", "ReturnText"},
     "Fronts/DT_FrontLines.csv": {"Line"},
