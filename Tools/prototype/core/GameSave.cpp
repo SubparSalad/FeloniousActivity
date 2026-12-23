@@ -382,14 +382,29 @@ namespace Proto
 		return ToText(SaveSim::EncodeSnapshot(Sections(), static_cast<std::uint64_t>(R.Saves)));
 	}
 
-	std::string FGame::BookText() const
+	std::string FGame::BookText(const FStickers& Book)
 	{
 		SaveSim::FSections Out;
-		Out[{ StickersType, "" }] = R.Stickers.Write();
+		Out[{ StickersType, "" }] = Book.Write();
 		return ToText(SaveSim::EncodeSnapshot(Out, 0));
 	}
 
-	std::string FGame::KeepBook(const std::string& Text)
+	std::string FGame::BookOf(const std::string& Save) const
+	{
+		std::string Problem;
+		FRun Loaded = Load(Save, Problem);
+		if (!Problem.empty())
+		{
+			return "";
+		}
+		if (Loaded.Stickers.bFromOldSave)
+		{
+			Loaded.Stickers.EndOfDay(W.Jobs); // replaced, that run's day never ends: what it proves goes in now
+		}
+		return BookText(Loaded.Stickers);
+	}
+
+	std::string FGame::KeepBook(const std::string& Text, bool bNewRun)
 	{
 		FBytes Bytes;
 		SaveSim::FSections Stored;
@@ -414,7 +429,7 @@ namespace Proto
 		{
 			return Found->second.Version > StickersVersion ? "NewerSave" : "BadSave";
 		}
-		R.Stickers.Keep(Kept, W.Jobs);
+		R.Stickers.Keep(Kept, W.Jobs, bNewRun);
 		return "";
 	}
 
@@ -458,22 +473,23 @@ namespace Proto
 
 	// ---- Reading
 
-	bool FGame::Resume(const std::string& Text, std::string& OutWhy)
+	FRun FGame::Load(const std::string& Text, std::string& OutWhy) const
 	{
+		FRun Loaded;
 		FBytes Bytes;
 		SaveSim::FSections Saved;
 		std::uint64_t Sequence = 0;
 		OutWhy = "BadSave";
 		if (Text.empty() || !FromText(Text, Bytes))
 		{
-			return false;
+			return Loaded;
 		}
 		const SaveSim::EDecode Decoded = SaveSim::DecodeSnapshot(Bytes, Saved, Sequence);
 		std::string Problem;
 		if (Decoded != SaveSim::EDecode::Ok || !SaveSim::CheckVersions(Saved, Problem))
 		{
 			OutWhy = Decoded == SaveSim::EDecode::Damaged ? "BadSave" : "NewerSave";
-			return false;
+			return Loaded;
 		}
 		const auto Find = [&Saved](std::uint16_t Type, const std::string& Key) -> const SaveSim::FSection*
 		{
@@ -498,17 +514,16 @@ namespace Proto
 			|| !SaveSim::ReadProduct(*ProductSection, Product, Problem)
 			|| !SaveSim::OpenSection(*ExtrasSection, ExtrasVersion, "prototype", Extras, Problem))
 		{
-			return false;
+			return Loaded;
 		}
 
-		FRun Loaded;
 		EconomySim::FEvents Ignored;
 		std::vector<std::string> Notes;
 		Loaded.Economy = EconomySim::NewEconomy(Setup(), EconomySim::StartOfDay(1) + Setup().Rules.WakeUpHour * EconomySim::MinutesPerHour, 0, Ignored);
 		if (!SaveSim::ReadEconomy(Find(SaveSim::Section::Money, ""), Find(SaveSim::Section::Orders, ""), Find(SaveSim::Section::Bills, ""),
 				Setup(), Loaded.Economy, Notes, Problem))
 		{
-			return false;
+			return Loaded;
 		}
 		Loaded.bPlanted = Pot.bHasPlant;
 		Loaded.Plant = Pot.bHasPlant ? Pot.Plant : PlantSim::FPlant();
@@ -552,7 +567,7 @@ namespace Proto
 			const SaveSim::FSection* Section = Find(SaveSim::Section::Batch, Tray.Key);
 			if (Section == nullptr || !SaveSim::ReadBatch(*Section, Batch, Problem))
 			{
-				return false;
+				return Loaded;
 			}
 			Tray.Batch = Batch.Batch;
 			Loaded.Trays.push_back(Tray);
@@ -620,7 +635,7 @@ namespace Proto
 			if (!FStickers::Read(*Section, Loaded.Stickers, Problem))
 			{
 				OutWhy = Section->Version > StickersVersion ? "NewerSave" : "BadSave";
-				return false;
+				return Loaded;
 			}
 		}
 		else
@@ -631,8 +646,18 @@ namespace Proto
 
 		// A save made over the summary comes back in the morning it leads to.
 		Loaded.Phase = Loaded.Economy.bEvicted ? EPhase::Evicted : EPhase::Awake;
-		R = Loaded;
 		OutWhy.clear();
+		return Loaded;
+	}
+
+	bool FGame::Resume(const std::string& Text, std::string& OutWhy)
+	{
+		FRun Loaded = Load(Text, OutWhy);
+		if (!OutWhy.empty())
+		{
+			return false;
+		}
+		R = std::move(Loaded);
 		StartLog();
 		UpdateDoor();
 		if (DaySim::WokeUp(R.Phone, PhoneRules(), Now()))

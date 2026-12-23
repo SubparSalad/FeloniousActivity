@@ -1,7 +1,7 @@
 // The sticker book (web/book.js): the game core counts the version-one achievements and keeps them,
 // played here by the real core. The robot's careful player grows, sells and pays rent; then the
 // page's own side (core.js) is checked for what has to survive: the save, a new run, an eviction,
-// an old save and a Sandbox run.
+// an old save, a Sandbox run, a second tab, a full device and a book this page can't read.
 //
 // Usage: node stickers.test.mjs <built web folder>
 
@@ -29,13 +29,17 @@ async function week({ seed = 1, days = 14, reopen = [], rename = '', style = {} 
   return { book: robot.view.book, robot, log: JSON.parse(raw('log')).log };
 }
 
-// The same book as a newer game would have written it: its section says a later version, and the
-// checksum at the end agrees.
-function newerBook(text) {
-  const bytes = Buffer.from(text, 'base64url');
+// ---- Books that this page would not write, made by changing the bytes of one that it did
+
+// Where the book's section starts. From there its version is 4 bytes on, its size 6, and what it holds 10.
+function sectionOf(bytes) {
   const at = bytes.indexOf(Buffer.from([0x61, 0xEA, 0, 0])); // section 60001, no key
   check(at > 0, 'the book has its section');
-  bytes.writeUInt16LE(bytes.readUInt16LE(at + 4) + 1, at + 4);
+  return at;
+}
+
+// Changed bytes as text, with the checksum at the end made to agree with them.
+function sealed(bytes) {
   let crc = 0xFFFFFFFF;
   for (const byte of bytes.subarray(0, -4)) {
     crc ^= byte;
@@ -45,27 +49,68 @@ function newerBook(text) {
   return bytes.toString('base64url');
 }
 
-// One count of a saved run: the double that follows its name.
-function count(save, name) {
-  const bytes = Buffer.from(save.split('.')[0], 'base64url');
-  const at = bytes.indexOf(name);
-  return at < 0 ? undefined : bytes.readDoubleLE(at + name.length + 7); // 7: the next field's tag, type and size
+// The same book as a newer game would have written it: its section says a later version.
+function newerBook(text) {
+  const bytes = Buffer.from(text, 'base64url');
+  const at = sectionOf(bytes);
+  bytes.writeUInt16LE(bytes.readUInt16LE(at + 4) + 1, at + 4);
+  return sealed(bytes);
 }
 
+// The same book with one of its counts under another name, which has to be as long as the old one.
+function renamedCount(text, from, to) {
+  const bytes = Buffer.from(text, 'base64url');
+  for (let at = bytes.indexOf(from); at >= 0; at = bytes.indexOf(from)) bytes.write(to, at);
+  return sealed(bytes);
+}
+
+// The same book with this many more product names in it.
+function withNames(text, many) {
+  const bytes = Buffer.from(text, 'base64url');
+  const at = sectionOf(bytes);
+  const size = bytes.readUInt32LE(at + 6);
+  const end = at + 10 + size;
+  const field = (tag, type, value) => Buffer.from([tag, 0, type, value.length, 0, 0, 0, ...value]); // for less than 256 bytes
+  const names = Buffer.concat(Array.from({ length: many }, (_, index) => // a product: its name, and no harvest seen
+    field(5, 7, [...field(1, 6, Buffer.from(`Blend ${index + 1}`)), ...field(2, 5, Buffer.alloc(4))])));
+  bytes.writeUInt32LE(size + names.length, at + 6);
+  return sealed(Buffer.concat([bytes.subarray(0, end), names, bytes.subarray(end)]));
+}
+
+// Every count under one name in a save or a book, one for each run in it: the double that follows the name.
+function counts(save, name) {
+  const bytes = Buffer.from(save.split('.')[0], 'base64url');
+  const found = [];
+  for (let at = bytes.indexOf(name); at >= 0; at = bytes.indexOf(name, at + 1)) {
+    found.push(bytes.readDoubleLE(at + name.length + 7)); // 7: the next field's tag, type and size
+  }
+  return found;
+}
+
+// The first of them. A save has its own run's before the other runs'.
+const count = (save, name) => counts(save, name)[0];
+
 // ---- The page's side, in a browser's storage made of a Map
+
+const SAVE = 'felonious-prototype.save';
+const BOOK = 'felonious-prototype.book';
 
 async function onDevice(play) {
   const kept = new Map();
   const storage = {
+    full: false, // true: there is no room left, and it refuses to write as a browser does
     get length() { return kept.size; },
     key: (index) => [...kept.keys()][index] ?? null,
     getItem: (key) => kept.get(key) ?? null,
-    setItem: (key, value) => kept.set(key, value),
+    setItem(key, value) {
+      if (storage.full) throw Object.assign(new Error('The quota has been exceeded.'), { name: 'QuotaExceededError' });
+      kept.set(key, value);
+    },
     removeItem: (key) => kept.delete(key),
   };
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
   try {
-    await play(async () => loadCore({ engine: process.argv[3] }), kept);
+    await play(async () => loadCore({ engine: process.argv[3] }), kept, storage);
   } finally {
     delete globalThis.localStorage;
   }
@@ -131,6 +176,39 @@ function player(core) {
     },
   };
   return game;
+}
+
+// The title screen's ways into a run.
+const waysIn = {
+  'New run': (core) => core.newGame({ seed: 8, tester: 'P1', numbers: {} }),
+  Continue: (core) => core.resume(),
+  'a pasted save': (core, pasted) => core.importSave(pasted),
+};
+const everyWay = (what) => Object.fromEntries(Object.keys(waysIn).map((way) => [way, what]));
+
+// Goes in each way, every time on another device that `prepare` has left something on, and gives
+// what `look` sees there, or the error that stopped it. The pasted save is a run that sold nothing.
+async function goInEveryWay(prepare, look) {
+  let pasted = '';
+  await onDevice(async (load) => {
+    const game = player(await load());
+    game.start(21);
+    pasted = game.core.exportSave();
+  });
+  const seen = {};
+  for (const [way, goIn] of Object.entries(waysIn)) {
+    await onDevice(async (load, kept) => {
+      await prepare(load, kept);
+      const core = await load();
+      try {
+        goIn(core, pasted);
+        seen[way] = look(core.view(), kept);
+      } catch (error) {
+        seen[way] = error.message;
+      }
+    });
+  }
+  return seen;
 }
 
 const steps = {
@@ -247,18 +325,100 @@ const steps = {
     });
   },
 
-  async 'two tabs on one device do not take stickers from each other'() {
+  async 'a new run carries on the run of exact bags'() {
     await onDevice(async (load) => {
+      const game = player(await load());
+      game.start();
+      game.sellFirst();
+      game.nextDay();
+      game.start(8);
+      same(count(game.core.exportSave(), 'ExactBagsInARow.now'), 1, 'the run of exact bags');
+    });
+  },
+
+  async 'two tabs on one device do not take stickers from each other'() {
+    await onDevice(async (load, kept) => {
       const one = player(await load());
       one.start(7);
       const two = player(await load());
       two.take(two.core.resume());
       one.sellFirst();
       one.nextDay();
-      two.send('closet'); // the other tab writes, knowing nothing of the sale
+      const before = kept.get('felonious-prototype.save');
+      two.toBed(); // the other tab writes, knowing nothing of the sale
+      check(kept.get('felonious-prototype.save') !== before, 'the other tab wrote');
       const three = player(await load());
       three.start(8);
       has(three.view.book.earned, ['OpenForBusiness'], 'the sticker is still on the device');
+    });
+  },
+
+  async 'two tabs on a device with no book yet each keep their own run of exact bags'() {
+    const inARow = [];
+    await onDevice(async (load) => {
+      const one = player(await load());
+      one.start(7);
+      const two = player(await load());
+      two.start(8);
+      two.sellFirst();
+      two.nextDay(); // the device's book is the second tab's now, with one exact bag in a row
+      one.core.logs(); // writes the first tab's run down, which gets it that book
+      one.sellFirst();
+      inARow.push(count(one.core.exportSave(), 'ExactBagsInARow.now'));
+    });
+    await onDevice(async (load) => {
+      const one = player(await load());
+      one.start(7);
+      one.sellFirst();
+      const two = player(await load());
+      two.start(8);
+      two.sellTooMuch();
+      two.nextDay(); // this time with none in a row
+      one.core.logs();
+      inARow.push(count(one.core.exportSave(), 'ExactBagsInARow.now'));
+    });
+    same(inARow, [1, 1], 'after its one exact bag, the first tab\'s run of them, beside an exact one and a wrong size in the second');
+  },
+
+  async 'a tab the device had no room for does not write over the other tab\'s book later'() {
+    await onDevice(async (load, kept, storage) => {
+      const one = player(await load());
+      one.start(7);
+      const before = kept.get(BOOK);
+      storage.full = true;
+      one.sellFirst();
+      one.nextDay();
+      same(kept.get(BOOK), before, 'the book on a full device');
+      const madeInOne = one.view.book.have.FirstThousand;
+      storage.full = false;
+      const two = player(await load());
+      two.start(8);
+      two.sellFirst();
+      two.nextDay();
+      const madeInTwo = two.view.book.have.FirstThousand;
+      one.nextDay(); // there is room again
+      const three = player(await load());
+      three.start(9);
+      same(three.view.book.have.FirstThousand, madeInOne + madeInTwo, 'the money made in both tabs');
+    });
+  },
+
+  async 'a count this page has no name for is still in the book after it is written again'() {
+    await onDevice(async (load, kept) => {
+      for (const seed of [7, 8]) { // the run the book is written from, and one before it
+        const game = player(await load());
+        game.start(seed);
+        game.sellFirst();
+        game.nextDay();
+      }
+      const stored = renamedCount(kept.get(BOOK), 'MoneyEarned', 'FutureCount');
+      const want = counts(stored, 'FutureCount');
+      same(want.length, 2, 'the runs with that count');
+      kept.set(BOOK, stored);
+      const game = player(await load());
+      game.start(9);
+      check(kept.get(BOOK) !== stored, 'the book was not written again');
+      same(counts(kept.get(BOOK), 'FutureCount'), want, 'the count of each run');
     });
   },
 
@@ -289,6 +449,47 @@ const steps = {
     });
   },
 
+  async 'a damaged book is set aside as it was, and the save on the device gives its stickers back'() {
+    let damaged = '';
+    let money = 0;
+    const seen = await goInEveryWay(async (load, kept) => {
+      const game = player(await load());
+      game.start();
+      game.sellFirst();
+      game.nextDay();
+      money = game.view.book.have.FirstThousand;
+      damaged = kept.get(BOOK).slice(0, -9); // its end never reached the device
+      kept.set(BOOK, damaged);
+    }, ({ book }, kept) => [kept.get(`${BOOK}.unread`) === damaged, book.earned, book.have.FirstThousand]);
+    same(seen, everyWay([true, ['OpenForBusiness'], money]), 'whether it was set aside, the stickers and the money');
+  },
+
+  async 'a book with more than a hundred names is not a damaged one'() {
+    await onDevice(async (load, kept) => {
+      const first = player(await load());
+      first.start();
+      first.sellFirst();
+      first.nextDay();
+      const { earned, have } = first.view.book;
+      kept.set(BOOK, withNames(kept.get(BOOK), 150));
+      kept.delete(SAVE); // so only the book knows of the stickers
+      const game = player(await load());
+      game.start(8);
+      const { book } = game.view;
+      same([book.earned, book.have, book.names.length >= 100], [earned, have, true], 'the stickers, the counts, and a hundred names or more');
+    });
+  },
+
+  async 'a blank book on the device stops neither a new run, nor Continue, nor a pasted save'() {
+    for (const blank of ['', ' ']) {
+      const seen = await goInEveryWay(async (load, kept) => {
+        player(await load()).start();
+        kept.set(BOOK, blank);
+      }, (view, kept) => [view.phase, kept.get(BOOK).trim() !== '']);
+      same(seen, everyWay(['awake', true]), `the phase, and whether the device has a book again, with ${JSON.stringify(blank)} for one`);
+    }
+  },
+
   async 'a copied save carries the book to another device'() {
     let copied = '';
     await onDevice(async (load) => {
@@ -302,6 +503,22 @@ const steps = {
       const game = player(await load());
       game.take(game.core.importSave(copied));
       has(game.view.book.earned, ['OpenForBusiness'], 'on the other phone');
+    });
+  },
+
+  async 'a copied save keeps its own product name on a device that has a hundred'() {
+    const own = 'Copied Blend';
+    const { robot, book } = await week({ rename: own });
+    same(book.names.map((product) => product.name), [own], 'the name in the copied save');
+    await onDevice(async (load, kept) => {
+      player(await load()).start();
+      kept.set(BOOK, withNames(kept.get(BOOK), 100));
+      const game = player(await load());
+      game.take(game.core.importSave(robot.ask('save').save));
+      const again = player(await load()); // and what the device keeps
+      again.start(9);
+      const seen = [game, again].map(({ view }) => [view.book.names.some((product) => product.name === own), view.book.names.length >= 100]);
+      same(seen, [[true, true], [true, true]], 'its own name, and a hundred names or more, then and in the next run');
     });
   },
 
@@ -333,6 +550,18 @@ const steps = {
       lacks(game.view.book.earned, ['NotADryDay', 'ToTheGram', 'EverybodyGotTheirs'], 'what nobody watched does not');
       check(game.view.book.have.FirstThousand > 0 && game.view.book.names.length === 1, `money and name: ${JSON.stringify(game.view.book)}`);
     });
+  },
+
+  async 'a new run or a pasted save over a save from before the book leaves its name and money in the book'() {
+    const old = readFileSync(new URL('./old-saves/2026-12-23-before-stickers.save', import.meta.url), 'utf8').trim();
+    const seen = await goInEveryWay((load, kept) => { kept.set(SAVE, old); }, ({ book }) => [book.names.map((product) => product.name), book.have.FirstThousand]);
+    const [names, money] = seen.Continue; // the old save's own
+    check(names.length === 1 && money > 0, `the old save holds a name and money: ${JSON.stringify(seen.Continue)}`);
+    same(seen, everyWay([names, money]), 'the names and the money in the book');
+    // The stickers it proves: replaced, that run's day never ends, so they go in at once.
+    const proven = ['FromScratch', 'OpenForBusiness', 'StillHere'];
+    const stuck = await goInEveryWay((load, kept) => { kept.set(SAVE, old); }, ({ book }) => proven.filter((row) => book.earned.includes(row)));
+    same([stuck['New run'], stuck['a pasted save']], [proven, proven], 'the stickers of the save it replaces');
   },
 
   async 'a Sandbox run earns nothing, and keeps the book for later'() {

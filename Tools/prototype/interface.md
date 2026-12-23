@@ -26,7 +26,9 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | `view` | The whole [view](#the-view), changing nothing. |
 | `save` | `{"save":"..."}`: the game as it is right now, as one word of plain text, or `""` before `new`. |
 | `book` | `{"book":"..."}`: the sticker book as one word of plain text, to keep outside the run, or `""` before `new`. |
-| `book <text>` | Adds a book kept earlier to the run that's on: stickers, names and counts, nothing counted twice. A reply, refused with `BadSave` or `NewerSave`, and nothing changes. |
+| `book of <save>` | `{"book":"..."}`: the sticker book that save holds, or `""`, changing nothing. |
+| `book <text>` | Adds a book kept earlier to the run that's on: stickers, names and counts, nothing counted twice, but not the book's streak. A reply, refused with `BadSave` or `NewerSave`, and nothing changes. |
+| `book new <text>` | The same for a run just started, which also takes the book's streak. |
 | `sandbox` | This run plays by other numbers than the game's own, so it earns no stickers. A reply. |
 | `log` | `{"log":"..."}`: this sitting's [session log](../../docs/playtest/session-log.md). |
 | `state` | `{"state":{"Plant:Pot1":"...","Batch:Tray1":"...","Money":"...","Bags:Shelf":"..."}}`: the save sections the session log starts from, as hexadecimal, for the test that replays the log. Compare them right after a `wake`, where the log's last line is the game's last minute. `Orders` holds a running sum that a replay adds up in bigger steps, so its last digit may differ. |
@@ -263,6 +265,8 @@ core.forget()                    // removes the save, the sticker book and the l
 Every reply from `core.js` also carries `changed`, the names of the view's parts that differ from the reply before, so a screen can redraw only what moved.
 
 `core.js` keeps the save, the sticker book (`book`) and the logs in the browser's own storage, on the device, under names that begin with `felonious-prototype.`. The book outlasts the run: every new or opened run gets it, and a book from a newer page is never written over. The screens keep the settings, the numbers tried and the title's summary of the last run under names that begin with `fa.`. **Settings, About, Delete everything** clears both. Nothing is sent anywhere: [the session log's privacy rule](../../docs/playtest/session-log.md#privacy) holds here too.
+
+Before a New run or a pasted save takes the place of a save from before the book, the page keeps that save's counts and names. A damaged book is put aside under `book.unread` and recovered from the save where it can be. A later book format takes a new storage key and merges `book` in, because a tab still open on an older page keeps writing `book`.
 
 Only the logs of the latest sittings are kept (`LOGS_KEPT` in `core.js`). Where the device's storage is full, the run comes before them: the logs of older sittings that the device holds go, oldest first, until the run fits. Where it still doesn't fit, or storage fails for another reason than room, the run stays in the page's memory and `core.storageLasts` is false until a later write succeeds. A device that is full when the page opens is still read, so its run is there to continue. A list of sittings that can't be read counts as an empty one: the logs it named stay on the device until **Delete everything**. A sitting whose log never reached the device isn't in `core.logs()`. All of this holds for one page on a run: a second page open on the same run counts the first one's sitting as an older one.
 
