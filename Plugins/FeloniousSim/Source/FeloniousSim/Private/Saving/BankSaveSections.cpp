@@ -37,7 +37,7 @@ namespace SaveSim
 		void BooksFields(TFields& Fields, TBooks& Books)
 		{
 			auto& [RealSales, CashThroughTill, ExtraSupplies, CustomerSupplies, Reported, Capacity, SupplySupport, TrafficSupport, Believable,
-				FixedCosts, Profit, Tax, PaidToOwner, OwnerPaidIn, DebtAfter, ClosedAt] = Books;
+				FixedCosts, Profit, Tax, PaidToOwner, PaidToSeller, OwnerPaidIn, DebtAfter, ClosedAt] = Books;
 			Fields.Cents(1, RealSales);
 			Fields.Cents(2, CashThroughTill);
 			Fields.Cents(3, ExtraSupplies);
@@ -54,13 +54,14 @@ namespace SaveSim
 			Fields.Cents(14, OwnerPaidIn);
 			Fields.Cents(15, DebtAfter);
 			Fields.Minute(16, ClosedAt);
+			Fields.Cents(17, PaidToSeller);
 			Fields.Check(RealSales <= LaunderingSim::MostInAWeek && CashThroughTill <= LaunderingSim::MostInAWeek && ExtraSupplies <= LaunderingSim::MostInAWeek);
 		}
 
 		template <typename TFields, typename TFront>
 		void FrontFields(TFields& Fields, TFront& Front, const FTypeNames& TypeNames)
 		{
-			auto& [Type, OpenHoursPerWeek, NextOpenHours, Machines, ThisWeek, LastWeek, Debt] = Front;
+			auto& [Type, OpenHoursPerWeek, NextOpenHours, Machines, ThisWeek, LastWeek, Debt, SellerOwed, WorkingMachines, ExtraUncountedPoints, ExtraWeeklyCosts] = Front;
 			Fields.RowOrNone(1, Type, TypeNames);
 			Fields.Whole(2, OpenHoursPerWeek, 0, LaunderingSim::HoursPerWeek);
 			Fields.Whole(3, Machines, 0, MostMachines);
@@ -68,6 +69,11 @@ namespace SaveSim
 			Fields.Object(5, [&Front](auto& Inner) { BooksFields(Inner, Front.LastWeek); });
 			Fields.Cents(6, Debt);
 			Fields.Whole(7, NextOpenHours, 0, LaunderingSim::HoursPerWeek);
+			Fields.Cents(8, SellerOwed);
+			Fields.Whole(9, WorkingMachines, -1, MostMachines);
+			Fields.Number(10, ExtraUncountedPoints);
+			Fields.Cents(11, ExtraWeeklyCosts);
+			Fields.Check(ExtraUncountedPoints >= -100.f && ExtraUncountedPoints <= 100.f && ExtraWeeklyCosts <= LaunderingSim::MostInAWeek);
 		}
 
 		template <typename TFields, typename TDeposit>

@@ -1072,3 +1072,67 @@ SIM_TEST("the one-room demo plays exactly the same with the money layer attached
 		EXPECT_GT(On.MoneyEvents, 0, Name + ": switched on, the weekly checks run");
 	}
 }
+
+SIM_TEST("a front bought on terms: a little now, then half of what each week leaves, and never a cent more than the price")
+{
+	const FFrontType& Row = LaundromatRow();
+	int Front = -1;
+	FMoney Poor = NewPlayer(Row.DownPayment - 1);
+	EXPECT_TRUE(Row.DownPayment > 0 && BuyFrontOnTerms(Poor, Setup(), Laundromat(), Front) == EResult::NotEnoughMoney && Poor.Fronts.empty(), "the down payment has to be there");
+	FMoney Money = NewPlayer(Row.DownPayment);
+	EXPECT_TRUE(BuyFrontOnTerms(Money, Setup(), Laundromat(), Front) == EResult::Done && Money.Bank == 0 && Money.Fronts[0].SellerOwed == Row.Price - Row.DownPayment, "the rest is owed");
+	FCents Paid = Row.DownPayment;
+	FCents Kept = 0;
+	int Weeks = 0;
+	while (Money.Fronts[0].SellerOwed > 0 && Weeks < 200)
+	{
+		RecordRealSales(Money, Setup(), Front, Row.TypicalWeeklySales);
+		const FCents Bank = Money.Bank;
+		const FCents Owed = Money.Fronts[0].SellerOwed;
+		Advance(Money, Money.NextBooksMinute);
+		const FBooks& Page = Money.Fronts[0].LastWeek;
+		++Weeks;
+		EXPECT_TRUE(Owed - Money.Fronts[0].SellerOwed == Page.PaidToSeller && Page.PaidToSeller <= Owed, "what she gets comes off what she's owed");
+		EXPECT_TRUE(Page.Profit - Page.Tax == Page.PaidToOwner + Page.PaidToSeller && Money.Bank == Bank + Page.PaidToOwner, "and every cent after tax goes to one of you");
+		EXPECT_TRUE(Page.PaidToOwner >= Page.PaidToSeller || Page.PaidToSeller - Page.PaidToOwner <= 1, "never more than half to her");
+		Paid += Page.PaidToSeller;
+		Kept += Page.PaidToOwner;
+	}
+	EXPECT_TRUE(Paid == Row.Price && Weeks > 5 && Weeks < 40, "in " + std::to_string(Weeks) + " full weeks she has " + Cash(Paid));
+	FCents Salary = 0;
+	for (const FDated& Pay : Money.Salary)
+	{
+		Salary += Pay.Amount;
+	}
+	EXPECT_TRUE(Salary <= Kept, "her half never explains your spending");
+
+	// A losing week isn't her problem, and asks nothing of what she is owed.
+	FMoney Quiet = NewPlayer(Row.DownPayment + Dollars(5000));
+	BuyFrontOnTerms(Quiet, Setup(), Laundromat(), Front);
+	const FCents Owed = Quiet.Fronts[0].SellerOwed;
+	Advance(Quiet, Quiet.NextBooksMinute);
+	EXPECT_TRUE(Quiet.Fronts[0].LastWeek.Profit < 0 && Quiet.Fronts[0].LastWeek.PaidToSeller == 0 && Quiet.Fronts[0].SellerOwed == Owed, "a week that loses money pays her nothing");
+	FCents Taken = 0;
+	EXPECT_TRUE(PaySeller(Quiet, Setup(), Front, 0, Taken) == EResult::BadAmount && PaySeller(Quiet, Setup(), Front, Owed, Taken) == EResult::NotEnoughMoney && Taken == 0, "she takes real money, that you have");
+	EXPECT_TRUE(TakeOffPrice(Quiet, Setup(), Front, Owed - 100) == EResult::Done && PaySeller(Quiet, Setup(), Front, Dollars(50), Taken) == EResult::Done && Taken == 100 && Quiet.Fronts[0].SellerOwed == 0, "and only what's left");
+	EXPECT_TRUE(TakeOffPrice(Quiet, Setup(), Front, Dollars(1000)) == EResult::Done && Quiet.Fronts[0].SellerOwed == 0, "a favor never turns into money back");
+}
+
+SIM_TEST("what a shop's code knows about it changes what the books can hide, and a front without one is as before")
+{
+	const FFrontType& Row = LaundromatRow();
+	int Front = -1;
+	FMoney Money = WithLaundromat(Front, Dollars(1000));
+	RecordRealSales(Money, Setup(), Front, Dollars(1000));
+	const FFrontLimit Before = FrontLimit(Money, Setup(), Front);
+	EXPECT_TRUE(SetShop(Money, Setup(), Front, Row.StandardMachines / 2, 10.f, Dollars(25)) == EResult::Done, "half the machines, and ten points more trade nobody counts");
+	const FFrontLimit After = FrontLimit(Money, Setup(), Front);
+	EXPECT_TRUE(Before.Capacity == Row.TypicalWeeklySales && After.Capacity == Row.TypicalWeeklySales / 2 && After.TrafficSupport == Before.TrafficSupport + Dollars(100), "half as much could have been washed");
+	Advance(Money, Money.NextBooksMinute);
+	EXPECT_TRUE(Money.Fronts[0].LastWeek.FixedCosts == Row.WeeklyFixedCosts + Dollars(25), "and the week costs more");
+	EXPECT_TRUE(SetShop(Money, Setup(), Front, -1, 0.f, 0) == EResult::Done, "back to nothing special");
+	RecordRealSales(Money, Setup(), Front, Dollars(1000));
+	EXPECT_TRUE(FrontLimit(Money, Setup(), Front).Capacity == Before.Capacity && FrontLimit(Money, Setup(), Front).TrafficSupport == Before.TrafficSupport, "it's a front like any other again");
+	EXPECT_TRUE(SetShop(Money, Setup(), Front, Row.StandardMachines + 1, 0.f, 0) == EResult::BadAmount && SetShop(Money, Setup(), Front, 1, std::numeric_limits<float>::quiet_NaN(), 0) == EResult::BadAmount
+		&& SetShop(Money, Setup(), Front, 1, 0.f, -1) == EResult::BadAmount && SetShop(Money, Setup(), 9, 1, 0.f, 0) == EResult::NoSuchFront, "and nonsense is refused");
+}

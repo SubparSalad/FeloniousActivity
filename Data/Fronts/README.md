@@ -2,7 +2,7 @@
 
 The tables behind running a front: the laundromat's customers, chores, page, soap and visits, and first numbers for the fronts that come after it. The design, with the reasons and the twelve weeks they were tested on, is [docs/fronts.md](../../docs/fronts.md).
 
-**Nothing reads these yet except the tools.** The laundromat opens in stage 3, so version one doesn't import them and they have no Unreal row structs. This page is the column reference until the model is built. `python3 Tools/check-data.py` checks the columns, links and design rules, and `python3 Tools/fronts.py` plays twelve weeks of owning the shop with them.
+**Switched off until stage 3,** when the laundromat opens. `DT_GameRules` names a row of `DT_FrontVisitRules` in its `FrontVisitRules` column. `None`, as both demo presets say, means there's no shop to run. The rules that read these tables are built and tested ([how they work](../../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)), but version one doesn't import them and they have no Unreal row structs yet, so this page is the column reference. `python3 Tools/check-data.py` checks the columns, links and design rules, and `python3 Tools/fronts.py` plays twelve weeks of owning the shop with them.
 
 What a front sells, costs and can hide is not in here. That is `DT_FrontTypes` in [`Data/Money/`](../README.md#money-stage-3-switched-off-in-the-demo), which the money model reads.
 
@@ -45,6 +45,7 @@ One row per front type, with the same name as its row in `DT_FrontTypes` or `DT_
 | `TimesAWeek` | The most often it's worth doing: 1 or once a day at most |
 | `CarePoints`, `FixesMachines`, `BoxesGivenAway`, `bCalms` | What it does: care points added, machines fixed, boxes moved to the table, and whether it calms the player down |
 | `PartsUSD` | What doing it costs |
+| `FindsIn`, `FindPercent` | Where something can turn up while you do it (`FoundIn` in `DT_FrontFinds`), and how often. `None` and 0 when nothing does. |
 | `Does`, `PlayerText` | What it's for, in the design's words and in the player's |
 | `WhoElseDoesIt`, `StopsWhen` | Who does it if you don't, and when you can stop. Never blank. |
 
@@ -66,6 +67,8 @@ One row per front type, with the same name as its row in `DT_FrontTypes` or `DT_
 | `Regular` | Whose it is, a row of `DT_FrontRegulars`, or None |
 | `WordIfReturned`, `CashIfKeptUSD` | What giving it back does for the shop's name, in points, and what keeping it is worth |
 | `FindText`, `ReturnText` | What the player reads. `ReturnText` is blank when there's nobody to give it to. |
+| `bRepeats` | It can turn up again once everything else in the same place has. Everything else turns up once. |
+| `Needs` | `Pressers`: only once the rival crew knows your name. `None`: from the start. |
 
 ## DT_FrontRegulars: who you get to know
 
@@ -101,6 +104,7 @@ One row per front type, with the same name as its row in `DT_FrontTypes` or `DT_
 | `OfficeName`, `VisitorName` | Both invented |
 | `FirstVisitWeek`, `RoutineEveryWeeks` | The visit that teaches you the round, and how often he looks in after that |
 | `LetterAfterDays`, `VisitAfterLetterDays`, `LeastWeeksBetween` | After a page that didn't add up: days to the letter, days from letter to visit (never 0), and the least time between two visits |
+| `VisitHour` | When he comes in, on the day the letter says. The shop has to be open. |
 | `QuestionsToYou`, `QuestionsToAttendant` | How many he asks each of you |
 | `GoodAnswerShare`, `CaughtLieShare` | How much smaller each good answer makes what he writes down, and how much bigger each story the room gives away does |
 | `SparePileBoxes`, `ChairsBusyFrom`, `BusyWeekPercent` | What counts as a small pile, as people in the chairs, and as a busy week |

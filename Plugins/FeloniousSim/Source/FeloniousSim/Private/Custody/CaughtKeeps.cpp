@@ -241,12 +241,16 @@ namespace CustodySim
 
 	namespace
 	{
-		// The places past the studio have bills and letters of their own.
+		// The places past the studio have bills and letters of their own, and so does the man who reads a shop's books.
 		void PlacesWait(const FHoldings& Has, const FData& Data, int HomeDay, bool bLong, FHeard& OutHeard)
 		{
 			if (Data.Rules.bEnabled && Has.Property != nullptr && Has.PropertyData != nullptr)
 			{
 				PropertySim::LockedUp(*Has.Property, *Has.PropertyData, HomeDay, bLong, OutHeard.Property);
+			}
+			if (Data.Rules.bEnabled && Has.Fronts != nullptr && Has.FrontData != nullptr)
+			{
+				FrontSim::LockedUp(*Has.Fronts, *Has.FrontData, HomeDay, OutHeard.Fronts);
 			}
 		}
 	}
@@ -271,6 +275,10 @@ namespace CustodySim
 			if (Data.Rules.bEnabled && Has.Property != nullptr && Has.PropertyData != nullptr)
 			{
 				PropertySim::CameHome(*Has.Property, *Has.PropertyData);
+			}
+			if (Data.Rules.bEnabled && Has.Fronts != nullptr && Has.FrontData != nullptr)
+			{
+				FrontSim::CameHome(*Has.Fronts, *Has.FrontData);
 			}
 			break;
 		case EEventType::Sentenced:
