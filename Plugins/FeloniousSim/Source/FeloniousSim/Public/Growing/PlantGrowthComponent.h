@@ -103,7 +103,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Plant")
 	int32 GetLampStartNotch(const FEquipmentRow& LampRow) const;
 
-	/** For the debug room's "fa.Look": how high the lamp this pot was last told about hangs. Server only. */
+	/** For the debug room's "fa.Look": how high the lamp this pot was last told about hangs. Only the server knows. */
 	FString DebugDescribeLamp() const;
 
 	/**

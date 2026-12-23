@@ -1429,3 +1429,15 @@ SIM_TEST("Getting booked keeps the man who reads a shop's books away until you'r
 	Follow(Has, NewCustody(1, At(55, 12)), Later.Data, Carryover(), Event, 0, Heard);
 	EXPECT_TRUE(Fronts.AwayUntilDay == 55, "home early, and he knows");
 }
+
+SIM_TEST("money that comes back from court never takes the bank past what it can hold")
+{
+	FStory Story(1, Custody2().Data);
+	Story.Player.Money.Bank = LaunderingSim::MostOnTheBooks - Dollars(10);
+	Story.Custody.ToBank = Dollars(7500); // bail on its way back
+	const FCents Purse = PurseOf(Story.Has()) + Story.Custody.ToBank;
+	Settle(Story.Has(), Story.Custody, Purse, Story.Signals);
+	EXPECT_TRUE(Story.Player.Money.Bank == LaunderingSim::MostOnTheBooks && Story.Custody.ToBank == 0,
+		"it stops at the most a bank holds, which is also the most a save holds: " + std::to_string(Story.Player.Money.Bank));
+	EXPECT_TRUE(PurseOf(Story.Has()) == Purse, "and what didn't fit came back as cash, so not a cent is lost");
+}

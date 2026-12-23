@@ -18,8 +18,9 @@
 // seeds runs here, in well under a tenth of a second. To search much wider, build this file
 // with -DFUZZ_GROW_SEEDS=20000 (it then prints what the plays walked through).
 //
-// One thing the search found that is counted here, not failed, because its fix belongs
-// to code another change owns (see StalePans below).
+// One thing the search found is still counted here (see StalePans below): hours and burps
+// that leave the pan showing more than its batch weighs. Nothing in a play settles the pan,
+// so those pans reach SealBag, which has to lower them and refuse a reading that has gone.
 // Run them with: bash Tools/test-sim.sh
 
 #include "CraftData.h"
@@ -102,6 +103,7 @@ namespace
 		int MadeUpRows = 0;
 		int ExactBags = 0;
 		int StalePans = 0; // hours and burps that left the pan showing more than the batch weighs
+		int OldReadings = 0; // seals refused because the scale showed less once the pan had settled
 		long long Steps = 0;
 	};
 
@@ -693,14 +695,31 @@ namespace
 					const float OnPan = Pan.TrueGrams;
 					const FQuality Card = GradeBatch(Batch, Rules);
 					const float Have = WeightGrams(Batch);
+					// Hours and burps may have shrunk the batch under the pan (StalePans). SealBag lowers
+					// the pan to what is left first, and seals nothing if the scale shows less for it.
+					const float Settled = OnPan < Have ? OnPan : Have;
+					const bool bSellable = Settled > 0.f && Card.bReadyToSell;
+					const bool bShowsLess = CraftSim::ScaleReading(Settled, ScaleStep, Drift) < CraftSim::ScaleReading(OnPan, ScaleStep, Drift);
 					CraftSim::FBag Bag;
 					Bag.TrueGrams = -7.f;
 					const bool bSealed = CraftSim::SealBag(Pan, Batch, Rules, Table.Weigh, Target, ScaleStep, SmellCut, Bag, Drift);
-					Holds(Play, bSealed == (OnPan > 0.f && Card.bReadyToSell), "a bag seals exactly when there are sellable buds on the pan");
+					if (!bShowsLess)
+					{
+						Holds(Play, bSealed == bSellable, "a bag seals exactly when there are sellable buds on the pan");
+					}
+					else
+					{
+						// Less than a milligram off the pan is the rounding of a weight, and may still seal.
+						Holds(Play, !bSealed || (bSellable && OnPan - Settled < 0.001f), "a bag sealed at a reading the scale no longer shows",
+							static_cast<double>(OnPan - Settled));
+						Counts.OldReadings += !bSealed && bSellable ? 1 : 0;
+					}
 					if (!bSealed)
 					{
 						++Counts.SealsRefused;
-						Holds(Play, Bag.TrueGrams == -7.f && Pan.TrueGrams == OnPan && Folded(Batch) == Folded(Before), "a refused seal changed something");
+						Holds(Play, Bag.TrueGrams == -7.f && Folded(Batch) == Folded(Before), "a refused seal changed the batch or made a bag");
+						Holds(Play, Pan.TrueGrams == Settled, "a refused seal left the pan at something other than what the batch covers",
+							static_cast<double>(Pan.TrueGrams - Settled));
 						break;
 					}
 					++Counts.BagsSealed;
@@ -764,6 +783,7 @@ namespace
 		// Last, the rest of it in one bag: handfuls until nothing is left off the pan, then seal.
 		// The jar must be empty to the last crumb, not left with dust nobody can weigh.
 		Play.Step = 200000;
+		CraftSim::SettlePan(Pan, Batch); // the scale is read after it has settled, as the game shows it
 		for (int Tap = 0; Tap < 300 && CraftSim::GramsLeftOffPan(Batch, Pan) > 0.f; ++Tap)
 		{
 			CraftSim::AddToPan(Pan, Batch, Table.Rules, CraftSim::EGrab::Handful, Grabs);
@@ -864,9 +884,9 @@ SIM_TEST("random play, seed to sealed bag: no bad numbers, nothing out of range,
 #if FUZZ_GROW_SEEDS > 1000
 	// The wide search says what it walked. The fixed seeds print nothing.
 	std::printf("    fingerprint %llx\n", static_cast<unsigned long long>(All));
-	std::printf("    %d plays, %lld steps: %d harvests (%d early), %d deaths, %d jarred, %d burps, %d bags, %d seals refused, %d jars emptied, %d stale pans, %d exact bags, %d made-up rows, %d empty harvests\n",
+	std::printf("    %d plays, %lld steps: %d harvests (%d early), %d deaths, %d jarred, %d burps, %d bags, %d seals refused (%d over a reading that had gone), %d jars emptied, %d stale pans, %d exact bags, %d made-up rows, %d empty harvests\n",
 		Counts.Plays, Counts.Steps, Counts.Harvests, Counts.EarlyCuts, Counts.Deaths, Counts.Jarred, Counts.Burps, Counts.BagsSealed,
-		Counts.SealsRefused, Counts.JarsEmptied, Counts.StalePans, Counts.ExactBags, Counts.MadeUpRows, Counts.EmptyHarvests);
+		Counts.SealsRefused, Counts.OldReadings, Counts.JarsEmptied, Counts.StalePans, Counts.ExactBags, Counts.MadeUpRows, Counts.EmptyHarvests);
 #endif
 }
 

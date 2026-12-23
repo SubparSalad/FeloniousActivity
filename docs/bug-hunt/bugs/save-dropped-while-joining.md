@@ -1,0 +1,4 @@
+While a player's own game is trying to join a friend's game, nothing it does is saved, and nothing says so. The save code refuses every write while Unreal calls the world a client, and Epic's own bug list (UE-274620, for 5.6) says Unreal already does that for a world whose join is still connecting. If the join then fails or is cancelled and the player carries on alone, what was written in those seconds is gone for good, while anything that saves its whole state again later catches up. In the proof a sale made during the join keeps its cash after a restart and has its bag back on the shelf. Shown on stand-in headers with the daily Unreal check's save harness, last on main of 23 December 2026. Not tried in Unreal, and whether 5.9 still answers "client" there needs a real build. Joining comes with stage 3, so nobody can meet it yet.
+
+Found: 2026-12-23
+Where: saves

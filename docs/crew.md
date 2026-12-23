@@ -98,6 +98,7 @@ Eighteen rows in `DT_CrewLoyalty`. These are the ones that matter most.
 | Give the raise they asked for | +8 | |
 | Ignore it, each week | -4 | |
 | Cut their wage | -40 for all of it, less for a smaller cut, and never less than -8 | |
+| Cut it from what they're worth to under that, when they weren't asking for a raise | another -8 at once: two weeks of being ignored. Lowered in steps, it's still charged once | |
 | Pay their bail | +20 | +3 |
 | Send a lawyer | +8 | +1 |
 | Leave them inside | -25 | -6 |
@@ -111,7 +112,7 @@ Left alone, loyalty drifts back toward the person's own level, a point a week. N
 Wages fall due on Friday at 18:00. You choose how to pay each person.
 
 - **Cash** is dirty money leaving the building. There's no tax and no record. People notice someone with cash and no job, so cash workers let things slip half again as often.
-- **Payroll** goes through a front: clean money, 8% tax on top, and a real job on paper. It also leaves a record that the person works for you, so if they're arrested, police don't have to work that out.
+- **Payroll** goes through a front: clean money, 8% tax on top (rounded up to the cent on each payment, so paying in small pieces never saves any), and a real job on paper. It also leaves a record that the person works for you, so if they're arrested, police don't have to work that out.
 
 Late wages are the fastest way to lose a crew. This is how many of four people are still with you two months after one late payday, once you've settled up:
 
@@ -175,7 +176,7 @@ Bail gets them out the same day, before the first night. Someone who talks goes 
 
 ### When someone leaves
 
-People quit when loyalty is low, walk when they're nervous and there are patrols about, drift off after you're caught, or take a rival's offer (usually half as much again, and only the loyal say no). Someone who leaves angry can call the tip line for two weeks. A full week's pay as severance (five shifts, even for someone who works fewer) prevents that every time.
+People quit when loyalty is low, walk when they're nervous and there are patrols about, drift off after you're caught, or take a rival's offer (usually half as much again, and only the loyal say no). Someone who leaves angry can call the tip line for two weeks. A full week's pay as severance (five shifts, even for someone who works fewer) prevents that every time. The week is counted at their wage or at the wage they'd ask for, whichever is more, so cutting someone's wage on the way out doesn't make it cheaper.
 
 ## How it adds up
 
@@ -197,6 +198,8 @@ So there are two ways to be safe. You can be good to people, or you can keep you
 ## A manager
 
 A manager does four things: keeps work moving while you're away, stops most theft, hires people who never meet you, and stands between you and everyone else.
+
+They do them on the days they work: for a day from the hour each of their shifts begins. A manager with no shifts costs nothing and manages nothing, and a manager who works Monday to Friday isn't watching anyone you put to work on a Sunday. Their hours can't be changed while they're at work, because the others have had their day since it began. Change them after the shift.
 
 They also know all of it. They're the best-paid person on the crew, the most tempting for a rival to hire away, and the worst one to leave inside. Kai is written for this job, and he's 26 and wants to be asked.
 

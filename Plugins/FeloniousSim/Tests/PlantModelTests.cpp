@@ -653,7 +653,7 @@ SIM_TEST("a lamp starts on the notch it was left on, and on its day-1 notch when
 	{
 		EXPECT_TRUE(LampStartNotch(Chain, 25.f + 5.f * static_cast<float>(Notch)) == Notch, "left on this notch");
 	}
-	// The Blueprint measures the height in the level, so it can be a hair off the notch.
+	// The Blueprint works the height out from the notch, so it can be a hair off.
 	EXPECT_TRUE(LampStartNotch(Chain, 109.98f) == 17, "a hair under");
 	EXPECT_TRUE(LampStartNotch(Chain, 110.02f) == 17, "a hair over");
 

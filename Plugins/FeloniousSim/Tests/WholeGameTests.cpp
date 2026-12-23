@@ -873,12 +873,50 @@ namespace
 			Did["rolled pre-rolls"] += bRolled ? 1 : 0;
 		}
 
+		// What pressing seal would do right now, without a look at the scale first, as when a friend's
+		// hand was in the tray that very moment. Tried on copies, so the game itself goes on by the
+		// rule. The model has to refuse a reading that has gone, take nothing, drop the pan to what is
+		// left, and seal that at the next press.
+		void PressSealWithoutLooking(const FTray& Tray, float Wanted, float Drift)
+		{
+			PlantSim::FBatch Batch = Tray.Batch;
+			CraftSim::FPan Pan = Tray.Pan;
+			const float Left = PlantSim::WeightGrams(Batch);
+			if (!(Pan.TrueGrams > Left) || !PlantSim::GradeBatch(Batch, Tables.PlantRules).bReadyToSell)
+			{
+				return;
+			}
+			const CraftSim::FStep& Weigh = Tables.Crafts.Recipe("Bag_Zip").Steps[0];
+			const float Shown = CraftSim::ScaleReading(Pan.TrueGrams, DisplayStep, Drift);
+			CraftSim::FBag Bag;
+			if (CraftSim::SealBag(Pan, Batch, Tables.PlantRules, Weigh, Wanted, DisplayStep, 20.f, Bag, Drift))
+			{
+				// The tray was short by less than this scale can show.
+				Expect(std::fabs(Bag.ShownGrams - Shown) <= DisplayStep + 0.001f, "a bag sealed without a look still reads what the scale showed");
+				return;
+			}
+			++Did["pressed seal on a reading that had gone"];
+			Expect(PlantSim::WeightGrams(Batch) == Left, "a refused seal takes nothing out of the tray");
+			Expect(Pan.TrueGrams == Left, "and drops the pan to what is left of the tray");
+			Expect(!(Left > 0.f) || CraftSim::ScaleReading(Pan.TrueGrams, DisplayStep, Drift) < Shown,
+				"a seal is refused over the pan only when the scale then shows less than it did");
+			if (Left > 0.f)
+			{
+				Expect(CraftSim::SealBag(Pan, Batch, Tables.PlantRules, Weigh, Wanted, DisplayStep, 20.f, Bag, Drift), "the next press seals what is left");
+				Expect(Bag.TrueGrams == Left && PlantSim::WeightGrams(Batch) == 0.f && Pan.TrueGrams == 0.f, "all of it, and no more");
+			}
+		}
+
 		void Seal(FTray& Tray, float Wanted)
 		{
 			const GearSim::FWear ScaleRow = Wear("Scale_Pocket");
 			GearSim::FGear& Scale = Gear.at("Scale_Pocket");
 			GearSim::UseOn(Scale, ScaleRow, static_cast<int>(Economy.Minute / EconomySim::MinutesPerDay) + 1);
 			const float Drift = GearSim::ScaleDrift(Scale, ScaleRow);
+			// Buds can sit on the pan for days while the tray dries, is burped and is picked over. The
+			// scale is read after the pan has settled to what is left of the tray, as the game shows it.
+			PressSealWithoutLooking(Tray, Wanted, Drift);
+			Did["found less on the scale than was left on it"] += CraftSim::SettlePan(Tray.Pan, Tray.Batch) > 0.f ? 1 : 0;
 			for (int Grab = 0; Grab < 60 && CraftSim::ScaleReading(Tray.Pan.TrueGrams, DisplayStep, Drift) < Wanted; ++Grab)
 			{
 				const bool bClose = Tray.Pan.TrueGrams > Wanted - 1.f;
@@ -892,6 +930,7 @@ namespace
 			}
 			const float Before = PlantSim::WeightGrams(Tray.Batch);
 			const float DryBefore = Tray.Batch.DryGrams;
+			const float Shown = CraftSim::ScaleReading(Tray.Pan.TrueGrams, DisplayStep, Drift);
 			FSealed Sealed;
 			const bool bSealed = CraftSim::SealBag(Tray.Pan, Tray.Batch, Tables.PlantRules, Tables.Crafts.Recipe("Bag_Zip").Steps[0], Wanted, DisplayStep,
 				20.f, Sealed.Bag, Drift);
@@ -900,6 +939,8 @@ namespace
 			{
 				return;
 			}
+			// Taking the buds out of the tray rounds, so the bag can read one step of the scale off.
+			Expect(std::fabs(Sealed.Bag.ShownGrams - Shown) <= DisplayStep + 0.001f, "a bag reads what the scale showed when seal was pressed");
 			Expect(std::fabs(Before - PlantSim::WeightGrams(Tray.Batch) - Sealed.Bag.TrueGrams) < 0.002f, "what goes into a bag comes out of the tray");
 			Sealed.DryGrams = static_cast<double>(DryBefore) - static_cast<double>(Tray.Batch.DryGrams);
 			Bags.push_back(Sealed);
@@ -1423,6 +1464,8 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 		Happened(2, "lost the stash");
 		Happened(2, "took the new look off the stash");
 		Happened(2, "crafted with shaking hands");
+		Happened(2, "found less on the scale than was left on it");
+		Happened(2, "pressed seal on a reading that had gone");
 		Happened(3, "banded a brick");
 		Happened(3, "moved a brick");
 		Happened(4, "seeded a plant");

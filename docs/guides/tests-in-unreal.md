@@ -2,7 +2,7 @@
 
 A test is a small program that checks one thing in your game and says pass or fail. Unreal can run them for you with one click or one command. This page says what's worth testing that way, how to run the tests that are already written, what to do when one goes red, and how to build one yourself.
 
-> **Written ahead, not yet tried in Unreal.** The nine tests on this page are real code, but nobody has run them in Unreal. They compile against [stand-ins for Unreal's headers](../../Tools/unreal-stubs/README.md) that we wrote by hand, and they passed in a small pretend Unreal, where eight mistakes put in on purpose each made one fail. The first real build may still complain about something in them. That's why they stay switched off until [Part 1](#part-1-switch-the-tests-on), and why a problem in them can't stop the game itself from building. If something looks different from this page, tell Claude what you see and fix the page together.
+> **Written ahead, not yet tried in Unreal.** The tests on this page are real code, but nobody has run them in Unreal. They compile against [stand-ins for Unreal's headers](../../Tools/unreal-stubs/README.md) that we wrote by hand, and they passed in a small pretend Unreal, where eight mistakes put in on purpose each made one fail, and five of the save tests failed until the fix each one guards was written. The first real build may still complain about something in them. That's why they stay switched off until [Part 1](#part-1-switch-the-tests-on), and why a problem in them can't stop the game itself from building. If something looks different from this page, tell Claude what you see and fix the page together.
 
 **Once it's set up, this is all you need day to day:**
 
@@ -29,13 +29,19 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | **Data: Imported tables match their CSV files** | Compares every table in `Content/FeloniousActivity` whose name starts with `DT_` with the CSV of the same name | You changed a number in the CSV and forgot to **Reimport**, or a table was imported under another name |
 | **Pot: Grows for 100 in-game days** | Puts a pot of Short Notice in an empty test world and looks after it, hour by hour, for 100 days. (`Tools/test-sim.sh` does it for every strain) | The Plant Growth component losing hours, water or the lamp on the way to the rules |
 | **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray, then tries to cut a second one into the same tray | Product that disappears, is made twice, or is written over |
-| **Save: The lamp hangs where it was left** | Raises the lamp, closes, opens it again (once with the pot starting first, once with the lamp), and grows the plant on beside one whose lamp never moved | A lamp that drops back to its day-1 height on every load and burns a tall plant |
+| **Save: The lamp hangs where it was left** | Raises the lamp, closes, opens it again (once with the pot starting first, once with the lamp), and compares the plant with one whose lamp was raised once and then left alone | A lamp that drops back to its day-1 height on every load and burns a tall plant |
 | **Save: The pot and the tray come back** | Grows half a plant, closes, opens it again (once with the lamp starting before the pot), ripens and harvests it, closes and opens once more | Anything that isn't saved, or comes back different |
 | **Save: A renamed strain does not lose the plant** | Loads a save whose strain is missing from the table, then puts the name back | A save that gets overwritten because it couldn't be read |
 | **Save: A game that was only opened and closed leaves nothing to continue** | Opens the save and closes it twice without starting a run | A **Continue** button with no run behind it |
 | **Save: A run started since the game opened can be continued** | Starts a run in a game that had no save, asks whether there is a run to continue, and asks again after **Delete Save** | No **Continue** for the run you just played, so **New run** would delete it without asking |
 | **Save: After a delete that could not finish the save still reads back what is saved next** | Blocks the save's fresh file while **Delete Save** runs, as a full disk would, then plays a new run and loads it again without closing | A new run that starts over on top of itself after a delete went wrong |
 | **Save: A game that never closed comes back from its journal** | Grows a plant for 50 in-game hours, then opens a second game on the same save without closing the first, as after a crash | Changes that were never written to the journal, or can't be read back from it |
+| **Save: A deleted save is not brought back by what plays on** | Deletes the save for a new run while the old pot is still growing in the open level, starts the new run's pot beside it, then closes and opens the game | A deleted run that comes back, or a new run that is written over, because something from the old run saved once more |
+| **Save: A stand-in plant can't be harvested** | Renames a ripe plant's strain so the pot can't load it, grows the stand-in seed the pot shows instead, and tries to cut that | One plant giving two crops: the one in the save, and the stand-in's buds |
+| **Save: A lamp number too big to save is refused** | Hands the pot a lamp in the trillions, then closes and opens the room | A pot that can never be loaded again after one bad lamp setting |
+| **Save: A pot with a number too big to save keeps its last save** | Feeds a ripe plant by the trainload, tries to harvest it, then closes and opens the room | A plant that is written down and can't be loaded again, or buds cut from a plant the save still holds |
+| **Save: Buds with a number too big to save keep their last save** | Dries a harvest for an hour at an impossible speed, tries to take some, then closes and opens the room | Buds that are written down and can't be loaded again, or bagged while the save still holds them |
+| **Save: A harvest before the tray has started is refused** | Sends a harvest to a tray whose Begin Play hasn't run yet, with buds already saved in it | A harvest lost because the level was still starting: the new buds, or the ones saved in the tray |
 
 **They never touch the game you're playing.** While Unreal runs tests, the save goes to its own folder, `Saved/SaveGames/FeloniousTests`. Your run is in `Saved/SaveGames/Felonious`. The save tests check that first, and stop without writing anything if it isn't so.
 
@@ -93,15 +99,21 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
      ✓ FeloniousActivity.Data.Imported tables match their CSV files
      ✓ FeloniousActivity.Pot.Grows for 100 in-game days
      ✓ FeloniousActivity.Pot.Harvest fills the tray and empties the pot
+     ✓ FeloniousActivity.Save.A deleted save is not brought back by what plays on
      ✓ FeloniousActivity.Save.A game that never closed comes back from its journal
      ✓ FeloniousActivity.Save.A game that was only opened and closed leaves nothing to continue
+     ✓ FeloniousActivity.Save.A harvest before the tray has started is refused
+     ✓ FeloniousActivity.Save.A lamp number too big to save is refused
+     ✓ FeloniousActivity.Save.A pot with a number too big to save keeps its last save
      ✓ FeloniousActivity.Save.A renamed strain does not lose the plant
      ✓ FeloniousActivity.Save.A run started since the game opened can be continued
+     ✓ FeloniousActivity.Save.A stand-in plant can't be harvested
      ✓ FeloniousActivity.Save.After a delete that could not finish the save still reads back what is saved next
+     ✓ FeloniousActivity.Save.Buds with a number too big to save keep their last save
      ✓ FeloniousActivity.Save.The lamp hangs where it was left
      ✓ FeloniousActivity.Save.The pot and the tray come back
 
-   All 9 tests passed.
+   All 16 tests passed.
    ```
 
 It only says that when every test in the code really ran. A test that was skipped, didn't finish, or passed while something logged an error gets a ✗ too.
@@ -145,7 +157,7 @@ Ask for a test when a feature is finished and you've played it, in the same bran
 
 | Build week | Ask Claude for a test that… |
 | --- | --- |
-| 1 | Nothing new. Switch on the five above |
+| 1 | Nothing new. Switch on the ones above |
 | 4: the clock | skips 8 hours and counts that **On Hour Passed** fired 8 times, in order. The week's own prompt already asks for it |
 | 5 and 6: the plant | checks how your Blueprints are set up ([the prompt is below](#the-test-that-checks-your-blueprints)). Then build [your own test](#part-5-build-one-yourself), the pot that draws its plant |
 | 9: the lamp | spawns `BP_Plant` and `BP_GrowLamp`, moves the lamp down its chain, and checks the pot is told the new height |
@@ -178,7 +190,7 @@ A tick box that got unticked is the most common thing that breaks in a Blueprint
 
 ## Part 5: Build one yourself
 
-This one is made with Blueprint nodes, and it checks something the five ready tests can't: that **your** `DrawPlant` function really shows the right model. Do it at the end of build weeks 5 and 6. It takes about half an hour.
+This one is made with Blueprint nodes, and it checks something the ready tests can't: that **your** `DrawPlant` function really shows the right model. Do it at the end of build weeks 5 and 6. It takes about half an hour.
 
 The idea: a small level with one pot in it. The test lets a day pass at once and looks at which model the pot shows. After 24 hours, Short Notice is past its seedling and hasn't started to flower, so it has to be `SM_Plant_Vegetative`.
 
@@ -242,8 +254,8 @@ From now on, if someone changes `DrawPlant` and the plant stops changing its mod
 
 ## Done when
 
-- [ ] **Tools → Test Automation** shows the five **FeloniousActivity** tests, all green
-- [ ] `bash Tools/test-unreal.sh` ends with *All 9 tests passed*
+- [ ] **Tools → Test Automation** shows the **FeloniousActivity** tests from the table above, all green
+- [ ] `bash Tools/test-unreal.sh` ends with *All … tests passed*
 - [ ] You've seen the Data test go red and green again
 - [ ] After weeks 5 and 6: your own pot test passes, and went red with 10 hours
 
@@ -255,7 +267,7 @@ These come from older pages, forum answers or memory, because Epic's 5.9 pages d
 - the names of the nodes in Part 5, and that a failed **Assert** still fails the test when **Finish Test** says **Succeeded**. Step 3 of *Run it, then break it* shows you;
 - that `GIsAutomationTesting`, the switch the save uses to pick the tests' folder, still exists in 5.9. If it's gone, the plugin's first build stops at that name, and Claude finds what to do in [the stand-ins' list](../../Tools/unreal-stubs/README.md#what-it-cant-see). If it's there but never switches on, the save tests refuse to run;
 - that a level's name still contains `L_Test_` while it plays. Unreal puts its own letters in front of it. If this is wrong, a test level saves like any other. [Week 20](build-weeks/weeks-19-22.md#part-2-turn-on-saving-for-the-pot-the-tray-and-the-money) has you look once, before there's a run worth losing;
-- that `bElevateLogWarningsToErrors` is what makes a warning fail a test. The name comes from Epic's answer on the forum. Without it, the renamed-strain test may go red over a warning about the missing row;
+- that `bElevateLogWarningsToErrors` is what makes a warning fail a test. The name comes from Epic's answer on the forum. Without it, the renamed-strain and stand-in plant tests may go red over a warning about the missing row, and the save tests over one about more than 20 separate saves in one frame (a whole test runs in one);
 - that errors a test expects (the renamed strain) aren't listed as errors in the results file. If they are, that test shows a ✗ with *Unreal calls it a pass, but it logged an error*. Tell Claude;
 - the flags `Tools/test-unreal.sh` uses to start Unreal without a window (`-unattended -nopause -nosplash -nullrhi -nosound -stdout`), and what running the tests that way costs in minutes on your PC.
 

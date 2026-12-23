@@ -197,6 +197,7 @@ bool FSaveLampHeightTest::RunTest(const FString& Parameters)
 		}
 		StartsOnNotch(*this, bLampFirst ? TEXT("The lamp is where it was left when it starts first") : TEXT("The lamp is where it was left when the pot starts first"),
 			*Pot, Raised);
+		TestTrue(TEXT("fa.Look says where it hangs"), Pot->DebugDescribeLamp() == TEXT("on, 110 cm above the soil"));
 		SimTests::FRoom::LookAfter(*Pot, 24);
 		AtTheEnd = Pot->GetLook();
 	}

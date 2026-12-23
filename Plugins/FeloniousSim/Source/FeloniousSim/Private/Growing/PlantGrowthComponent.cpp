@@ -14,6 +14,8 @@
 #include "Saving/SaveSections.h"
 #include "TimerManager.h"
 
+#include "../Saving/SaveLimits.h"
+
 UPlantGrowthComponent::UPlantGrowthComponent()
 {
 	// The plant changes once per in-game hour, never per frame.
@@ -77,8 +79,10 @@ void UPlantGrowthComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 bool UPlantGrowthComponent::HasServerAuthority() const
 {
+	// An actor that doesn't replicate has authority on every machine, a guest's too.
+	// So also ask that this isn't a guest's copy, or each guest would grow a plant of their own.
 	const AActor* Owner = GetOwner();
-	return Owner != nullptr && Owner->HasAuthority();
+	return Owner != nullptr && Owner->HasAuthority() && GetNetMode() != NM_Client;
 }
 
 void UPlantGrowthComponent::ReportProblem(const FString& Message) const
@@ -136,12 +140,19 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 		return;
 	}
 
-	const PlantSim::FLamp ModelLamp{ Lamp.LightOutput, Lamp.BestDistanceCm, Lamp.BurnDistanceCm };
-	for (int32 Hour = 0; Hour < Hours; ++Hour)
+	// Whatever listens to the news below may harvest the plant there and then. The hours that are
+	// left then have no plant to pass over, so the skip ends instead of growing an empty pot.
+	for (int32 Hour = 0; Hour < Hours && bHasPlant; ++Hour)
 	{
+		// The lamp is looked at again every hour, because a listener may have changed it in the hour
+		// before. A skip of many hours then comes out as that many single hours would.
+		const PlantSim::FLamp ModelLamp{ Lamp.LightOutput, Lamp.BestDistanceCm, Lamp.BurnDistanceCm };
 		const float DistanceCm = LampHeightAboveSoilCm - PlantSim::HeightCm(Model, ModelStrain, ModelRules);
 		const PlantSim::FLight Light = PlantSim::LightAtCanopy(ModelLamp, bLampOn, DistanceCm);
 		const uint32 Events = PlantSim::AdvanceGameHour(Model, ModelStrain, ModelRules, Light);
+		// A listener may ask Get Look, so the look is brought up to date before the news is told.
+		// Players are sent it, and On Look Changed fires, once the whole skip is done.
+		Look = FPlantLook::FromModel(PlantSim::LookOf(Model, ModelStrain, ModelRules));
 
 		if (Events & PlantSim::Event::StageChanged)
 		{
@@ -190,6 +201,8 @@ void UPlantGrowthComponent::DebugGrowTo(PlantSim::EStage Until)
 	PlantSim::GrowToStage(Model, ModelStrain, ModelRules, 24 * 200, Until);
 	if (Model.Stage != Before)
 	{
+		// A listener may ask Get Look, so the look is brought up to date before the news is told.
+		Look = FPlantLook::FromModel(PlantSim::LookOf(Model, ModelStrain, ModelRules));
 		OnStageChanged.Broadcast(static_cast<EPlantStage>(Model.Stage));
 	}
 	PublishLook();
@@ -233,11 +246,13 @@ void UPlantGrowthComponent::SetLamp(const FGrowLampLight& InLamp, float InLampHe
 	{
 		return;
 	}
-	// The lamp is saved with the pot, and the save refuses numbers that aren't real, so one
-	// such number here would stop the pot loading for the rest of the run.
-	if (!PlantSim::IsUsableLamp(PlantSim::FLamp{ InLamp.LightOutput, InLamp.BestDistanceCm, InLamp.BurnDistanceCm }, InLampHeightAboveSoilCm))
+	// The lamp is saved with the pot, and the save refuses numbers that aren't real or are bigger
+	// than it can hold, so one such number here would stop the pot loading ever again.
+	const bool bFitsInASave = SaveSim::Limits::IsNumber(InLamp.LightOutput) && SaveSim::Limits::IsNumber(InLamp.BestDistanceCm)
+		&& SaveSim::Limits::IsNumber(InLamp.BurnDistanceCm) && SaveSim::Limits::IsNumber(InLampHeightAboveSoilCm);
+	if (!bFitsInASave || !PlantSim::IsUsableLamp(PlantSim::FLamp{ InLamp.LightOutput, InLamp.BestDistanceCm, InLamp.BurnDistanceCm }, InLampHeightAboveSoilCm))
 	{
-		ReportProblem(TEXT("Set Lamp was given a number that isn't a real number, so the lamp was left as it was."));
+		ReportProblem(TEXT("Set Lamp was given a number that isn't a real number, or is too big for a save to hold, so the lamp was left as it was."));
 		return;
 	}
 	Lamp = InLamp;
@@ -268,6 +283,10 @@ int32 UPlantGrowthComponent::GetLampStartNotch(const FEquipmentRow& LampRow) con
 
 FString UPlantGrowthComponent::DebugDescribeLamp() const
 {
+	if (!HasServerAuthority())
+	{
+		return TEXT("only the host's game knows");
+	}
 	if (LampHeightAboveSoilCm <= 0.f)
 	{
 		return TEXT("none yet");
@@ -281,6 +300,14 @@ bool UPlantGrowthComponent::HarvestInto(UProductBatchComponent* Batch, float Tri
 	{
 		return false;
 	}
+	if (bKeepSaveUntouched)
+	{
+		// The save holds another plant in this pot than the one on screen: one that couldn't be loaded,
+		// or this one as it was before a number in it got too big to save. The save would keep that
+		// plant while the tray saved these buds, and one plant would have given two crops.
+		ReportProblem(TEXT("this pot isn't being saved (an earlier message says why), so its plant can't be harvested: the save would keep the plant, and the tray would save its buds as well. Fix what the earlier message names, then press Play again."));
+		return false;
+	}
 
 	// The tray fills and the pot empties as one save action, so a crash in between
 	// can't leave the buds in both (or in neither).
@@ -292,13 +319,23 @@ bool UPlantGrowthComponent::HarvestInto(UProductBatchComponent* Batch, float Tri
 	{
 		return false;
 	}
-	if (!Batch->ReceiveHarvest(Cut, Rules))
-	{
-		return false;
-	}
 
+	// The pot is emptied before the tray is told, and the plant is put back if the tray refuses.
+	// Whatever listens to the tray acts the moment it fills: it may plant the next seed, which
+	// emptying the pot afterwards would throw away, or ask for this harvest again for a second
+	// tray, which must find the plant already cut. Get Look shows the empty pot by then too.
+	const PlantSim::FPlant Standing = Model;
+	const FPlantLook StandingLook = Look;
 	Model = PlantSim::FPlant();
 	bHasPlant = false;
+	Look = FPlantLook();
+	if (!Batch->ReceiveHarvest(Cut, Rules))
+	{
+		Model = Standing;
+		bHasPlant = true;
+		Look = StandingLook;
+		return false;
+	}
 	PublishLook();
 	return true;
 }
@@ -362,9 +399,13 @@ void UPlantGrowthComponent::DebugBreakNights(int32 Nights)
 		ReportProblem(FString::Printf(TEXT("Debug Break Nights did nothing. %s"), *DebugDescribeNights()));
 		return;
 	}
-	for (int32 Night = 0; Night < Nights; ++Night)
+	// As with the hours above: the look comes before the news, so that a listener who asks
+	// Get Look sees the male flowers it is being told of, and the nights end with the plant.
+	for (int32 Night = 0; Night < Nights && bHasPlant; ++Night)
 	{
-		BroadcastNightEvents(PlantSim::NightPassed(Model, ModelStrain, ModelRules, true));
+		const uint32 Events = PlantSim::NightPassed(Model, ModelStrain, ModelRules, true);
+		Look = FPlantLook::FromModel(PlantSim::LookOf(Model, ModelStrain, ModelRules));
+		BroadcastNightEvents(Events);
 	}
 	PublishLook();
 }
@@ -498,7 +539,21 @@ void UPlantGrowthComponent::WriteToSave()
 	Pot.LampBurnDistanceCm = Lamp.BurnDistanceCm;
 	Pot.LampHeightAboveSoilCm = LampHeightAboveSoilCm;
 	Pot.bLampOn = bLampOn;
-	Save->WriteSection(SaveSim::Section::Plant, GetSaveKey(), SaveSim::WritePlant(Pot), SaveRun);
+	SaveSim::FSection Section = SaveSim::WritePlant(Pot);
+
+	// Loading refuses a number that is bigger than a save can hold (SaveLimits.h), so a pot that
+	// wrote one down could never be loaded again. Before anything is written it is read back the
+	// way loading would read it. If that fails, the save keeps what it last held.
+	SaveSim::FPlantSave ReadBack;
+	std::string Problem;
+	if (!SaveSim::ReadPlant(Section, ReadBack, Problem))
+	{
+		bKeepSaveUntouched = true;
+		ReportProblem(FString::Printf(TEXT("a number in this pot got too big for a save to hold (read back, it said: %s). The pot isn't saved again in this run, and the save keeps what it last held. Stop, and press Play again to carry on from there."),
+			UTF8_TO_TCHAR(Problem.c_str())));
+		return;
+	}
+	Save->WriteSection(SaveSim::Section::Plant, GetSaveKey(), MoveTemp(Section), SaveRun);
 }
 
 void UPlantGrowthComponent::OnRep_Look()

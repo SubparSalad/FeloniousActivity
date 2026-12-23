@@ -1,0 +1,1 @@
+Payroll tax is now rounded up on each payment ([the crew](../crew.md), Update 2, not in the game yet). Before, it was rounded to the nearest cent, so a wage paid six cents at a time cost no tax at all. Wages in whole dollars cost exactly what they did.

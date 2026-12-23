@@ -1,4 +1,4 @@
-A drying tray that had a problem with its save still took a harvest, which would then have been lost. Now it doesn't take a harvest it would lose.
+A drying tray whose saved buds couldn't be loaded, or that had no rules table while it was set to save, still took a harvest, which was then lost. Now it refuses, the plant stays in its pot, and a red message says what to set.
 
 Found: 2026-12-23
 Fixed: 2026-12-23

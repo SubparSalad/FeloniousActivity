@@ -130,7 +130,7 @@ The words the [build weeks](build-weeks/README.md) add.
 | **Gameplay Tag** | A dotted name such as `Time.Morning` that names an event or a kind of thing, picked from a list instead of typed, so it can't be misspelled |
 | **Switch Has Authority** | A Blueprint node with two exits: **Authority** runs on the server's copy, **Remote** on a player's. Anything that changes the game goes after Authority |
 | **Is Local Controller** | True only on the PC of the player that controller belongs to. Widgets are made after it, so each player gets their own screens |
-| **RepNotify** | A replicated variable that runs a function, `OnRep_…`, on every PC when it changes. The door's `bOpen` uses one to swing |
+| **RepNotify** | A replicated variable that runs a function, `OnRep_…`, on every PC when it changes. The door's `bOpen` uses one to swing. Set in a Blueprint, that includes the server's own PC. Written in C++, the function runs on the other PCs only, so the code has to call it for the server itself |
 | **Push model** | A faster way for the server to send changes: it sends a property only when the code marks it changed. Switched on with `net.IsPushModelEnabled=1` |
 | **Owning connection** | The player a thing belongs to. A client can only send a Run on Server request through things it owns (its character, controller or player state), which is why requests go through abilities |
 | **Network Emulation** | An editor setting that adds lag and lost packets to the two-player test. The **Bad** profile is the one each feature is tried with |
