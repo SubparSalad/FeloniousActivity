@@ -855,8 +855,18 @@ class Compiler:
         root = self.checker.root
         made = self.folder / "Objects" / module / f"{path.stem}-{abs(hash(str(path)))}.o"
         made.parent.mkdir(parents=True, exist_ok=True)
-        first = ["-include-pch", str(self.precompiled[module])] if module in self.precompiled else ["-include", "CoreMinimal.h"]
-        result = subprocess.run([*self.arguments(module), *first, "-c", str(path), "-o", str(made)], capture_output=True, text=True, cwd=root)
+
+        def clang(*first):
+            return subprocess.run([*self.arguments(module), *first, "-c", str(path), "-o", str(made)], capture_output=True, text=True, cwd=root)
+
+        ahead = self.precompiled.get(module)
+        result = clang("-include-pch", str(ahead)) if ahead else None
+        if result is None or result.returncode != 0:
+            # The precompiled header is only there for speed. Whatever fails with it is compiled again the plain way, and
+            # that is what gets reported: clang 18 with a newer libc++ calls good code wrong when the header is precompiled.
+            result = clang("-include", "CoreMinimal.h")
+            if ahead and result.returncode == 0:
+                self.precompiled.pop(module, None)
         if result.returncode == 0:
             return made
         text = result.stderr.replace(str(root) + "/", "").replace(str(self.folder / "Pasted") + "/", "Data/row-structs.md, ")
