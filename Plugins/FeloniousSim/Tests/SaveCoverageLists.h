@@ -29,6 +29,7 @@
 #include "Custody/CaughtKeeps.h"
 #include "Custody/CustodyModel.h"
 #include "Custody/CustodyPast.h"
+#include "Day/BudStory.h"
 #include "Day/DayModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
@@ -109,7 +110,7 @@ SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, Fou
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
 SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
-	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress)
+	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light)
 SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
 	CutRipeness, WorstTrouble, WorstTroubleStress)
 SAVE_FIELDS(SaveSim::FGrowRoomSave, RulesRow, Room)
@@ -259,6 +260,8 @@ inline constexpr char SaveParts[] = "it is a part of the save code itself";
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
+NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
+NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
 NOT_SAVED(PlantSim::FLamp, FromTables) // the last one a pot heard about is in FPlantSave, with its height

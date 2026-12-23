@@ -160,6 +160,10 @@ echo "The card at the end of a run:"
 "$NODE" "$BUILD/resultcard.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+echo "What a bud tells about its grow, and the price that follows it:"
+"$NODE" "$BUILD/bud.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 "$NODE" "$BUILD/friends.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo

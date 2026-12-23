@@ -23,7 +23,7 @@ namespace Proto
 		using SaveSim::FFieldWriter;
 
 		constexpr std::uint16_t ExtrasType = 60000; // the game's own types stay in the hundreds
-		constexpr std::uint16_t ExtrasVersion = 1;
+		constexpr std::uint16_t ExtrasVersion = 2; // 2: played by other rules than VersionOne, which a page from before them would have ignored
 
 		// Field numbers of the extras. Written into saves: never change or reuse one.
 		enum EExtra : std::uint16_t
@@ -58,11 +58,10 @@ namespace Proto
 			WokeSoaked = 28,
 			WateredToday = 29,
 			AwayDay = 30,    // one waiting text a game day (Away.cpp)
-			// Save note: 31 to 33 arrived with what people tell you. A save from before has none of them and
+			// Save note: 31 and 32 arrived with what people tell you. A save from before has none of them and
 			// opens with nothing told. A reader skips tags it doesn't know, so ExtrasVersion stays 1.
 			Told = 31,          // one row name per line said, in the order they were said
-			BoughtOwnGrown = 32, // one regular per entry
-			ToldDay = 33,
+			ToldDay = 32,
 		};
 
 		void WriteMessage(FFieldWriter& Out, std::uint16_t Tag, const FMessage& Message)
@@ -257,7 +256,7 @@ namespace Proto
 	SaveSim::FSections FGame::Sections() const
 	{
 		SaveSim::FSections Out;
-		Out[{ SaveSim::Section::RunInfo, "" }] = SaveSim::WriteRunInfo({ GameRulesRow, BuildName });
+		Out[{ SaveSim::Section::RunInfo, "" }] = SaveSim::WriteRunInfo({ W.Preset, BuildName });
 
 		SaveSim::FClockSave Clock;
 		Clock.GameMinutes = Now();
@@ -321,12 +320,25 @@ namespace Proto
 			Object.WriteString(1, Tray.Key);
 			Object.WriteBool(2, Tray.bStash);
 			Object.WriteBool(3, Tray.bOnTable);
+			if (Tray.HarvestGrams > 0.f)
+			{
+				Object.WriteFloat(4, Tray.HarvestGrams);
+				Object.WriteFloat(5, Tray.SoldGrams);
+				Object.WriteInt64(6, Tray.Made);
+				Object.WriteBool(7, Tray.bToldLast);
+				for (const std::string& Said : Tray.Heard)
+				{
+					Object.WriteString(8, Said);
+				}
+				Object.WriteBool(9, Tray.bTelling);
+			}
 			Extras.WriteObject(EExtra::TrayPlace, Object);
 		}
 		for (std::size_t Index = 0; Index < R.Bags.size(); ++Index)
 		{
 			FFieldWriter Object;
 			Object.WriteBool(1, R.Bags[Index].bStash);
+			Object.WriteString(2, R.Bags[Index].From);
 			Extras.WriteObject(EExtra::BagFrom, Object);
 			if (R.Bags[Index].Number == R.OfferedBag)
 			{
@@ -364,10 +376,6 @@ namespace Proto
 		{
 			Extras.WriteString(EExtra::Told, Row);
 		}
-		for (const std::string& Name : R.BoughtOwnGrown)
-		{
-			Extras.WriteString(EExtra::BoughtOwnGrown, Name);
-		}
 		Extras.WriteInt32(EExtra::ToldDay, R.ToldDay);
 		Extras.WriteInt32(EExtra::WokeDay, R.Today.WokeDay);
 		Extras.WriteInt32(EExtra::AwayDay, R.AwayDay);
@@ -386,7 +394,7 @@ namespace Proto
 				Extras.WriteString(EExtra::Nudged, Step);
 			}
 		}
-		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(ExtrasVersion, Extras);
+		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(W.Preset == Presets[0] ? std::uint16_t{ 1 } : ExtrasVersion, Extras);
 		Out[{ StickersType, "" }] = R.Stickers.Write();
 		return Out;
 	}
@@ -475,7 +483,7 @@ namespace Proto
 		{
 			Bag.Number = ++R.BagsNumbered;
 		}
-		Log(SessionSim::Started(BuildName, GameRulesRow, R.Tester), Now(), 0);
+		Log(SessionSim::Started(BuildName, W.Preset, R.Tester), Now(), 0);
 		for (const auto& [Id, Section] : Sections())
 		{
 			if (BelongsInLog(Id.Type))
@@ -486,6 +494,21 @@ namespace Proto
 	}
 
 	// ---- Reading
+
+	std::string FGame::PresetOf(const std::string& SaveText)
+	{
+		FBytes Bytes;
+		SaveSim::FSections Saved;
+		std::uint64_t Sequence = 0;
+		SaveSim::FRunInfoSave Info;
+		std::string Problem;
+		if (SaveText.empty() || !FromText(SaveText, Bytes) || SaveSim::DecodeSnapshot(Bytes, Saved, Sequence) != SaveSim::EDecode::Ok)
+		{
+			return "";
+		}
+		const auto Found = Saved.find({ SaveSim::Section::RunInfo, "" });
+		return Found != Saved.end() && SaveSim::ReadRunInfo(Found->second, Info, Problem) ? Info.GameRulesRow : "";
+	}
 
 	FRun FGame::Load(const std::string& Text, std::string& OutWhy) const
 	{
@@ -528,6 +551,7 @@ namespace Proto
 			|| !SaveSim::ReadProduct(*ProductSection, Product, Problem)
 			|| !SaveSim::OpenSection(*ExtrasSection, ExtrasVersion, "prototype", Extras, Problem))
 		{
+			OutWhy = ExtrasSection != nullptr && ExtrasSection->Version > ExtrasVersion ? "NewerSave" : "BadSave";
 			return Loaded;
 		}
 
@@ -578,6 +602,12 @@ namespace Proto
 			Object.ReadString(1, Tray.Key);
 			Object.ReadBool(2, Tray.bStash);
 			Object.ReadBool(3, Tray.bOnTable);
+			Object.ReadFloat(4, Tray.HarvestGrams);
+			Object.ReadFloat(5, Tray.SoldGrams);
+			Object.ReadInt64(6, Tray.Made);
+			Object.ReadBool(7, Tray.bToldLast);
+			Tray.Heard = Object.ReadStrings(8);
+			Object.ReadBool(9, Tray.bTelling);
 			const SaveSim::FSection* Section = Find(SaveSim::Section::Batch, Tray.Key);
 			if (Section == nullptr || !SaveSim::ReadBatch(*Section, Batch, Problem))
 			{
@@ -594,6 +624,7 @@ namespace Proto
 			if (Index < Origins.size())
 			{
 				Origins[Index].ReadBool(1, Bag.bStash);
+				Origins[Index].ReadString(2, Bag.From);
 			}
 			Loaded.Bags.push_back(Bag);
 		}
@@ -627,7 +658,6 @@ namespace Proto
 			Loaded.LastRow[About] = Row;
 		}
 		Loaded.Told = Extras.ReadStrings(EExtra::Told);
-		Loaded.BoughtOwnGrown = Extras.ReadStrings(EExtra::BoughtOwnGrown);
 		Extras.ReadInt32(EExtra::ToldDay, Loaded.ToldDay);
 		static_cast<DaySim::FDay&>(Loaded.Today) = DaySim::FirstDay(Loaded.Economy.Minute); // for a save from before the day was kept
 		Extras.ReadInt32(EExtra::WokeDay, Loaded.Today.WokeDay);
@@ -672,6 +702,11 @@ namespace Proto
 		FRun Loaded = Load(Text, OutWhy);
 		if (!OutWhy.empty())
 		{
+			return false;
+		}
+		if (PresetOf(Text) != W.Preset)
+		{
+			OutWhy = "NewerSave"; // rules this page has never heard of: Main.cpp hands every other save to a game that plays by its own
 			return false;
 		}
 		R = std::move(Loaded);

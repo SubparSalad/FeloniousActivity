@@ -89,7 +89,7 @@ GROWER_VERSION = 4      # the demo version these lines arrive in
 # Fired by a scene that leaves something in the room: Room.Gift.<name>. It needs an Inspect_<name> line.
 GIFT = "Room.Gift."
 # What may follow PersonalRare_ in a Situation: the moments the game knows (FGame::IsTheMoment in the browser prototype).
-MOMENTS = ("RentDay", "LateNight", "RecordPlaying", "FirstHarvestSold")
+MOMENTS = ("RentDay", "LateNight", "RecordPlaying", "OwnHarvest")
 # A second version of an Inspect line, for once the room is the player's own (Room.Feels.Home).
 HOME = "_Home"
 # And a third, for the boxes: after Story.MoveUp.Accepted, until the keys go back.

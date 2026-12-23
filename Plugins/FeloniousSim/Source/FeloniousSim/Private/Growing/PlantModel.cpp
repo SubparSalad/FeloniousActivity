@@ -683,6 +683,7 @@ namespace PlantSim
 		Batch.Moisture = Rules.WetMoisture;
 		Batch.PotencyPercent = Strain.PotencyPercent * RipenessPotencyShare(Plant, Strain, Rules) * CareShare;
 		Batch.Care = Clamp01(AverageCare);
+		Batch.Light = Clamp01(AverageLight);
 		Batch.AromaPotential = Strain.AromaPotential;
 		Batch.Consistency = Strain.Stability;
 		Batch.TrimQuality = Clamp01(TrimQuality);

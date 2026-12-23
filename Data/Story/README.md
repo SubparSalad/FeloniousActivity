@@ -43,7 +43,7 @@ Each row of `DT_StoryScenes.csv` is one line. Rows with the same **Scene** sit t
 
 `DT_Barks.csv` is for things that happen again and again. The game picks a random row that matches the **Speaker**, the **Situation** (such as `Order`, `Haggle` or `LightBag`) and the **Channel**. To add variety, add a row with the same three and a new row name.
 
-**What people tell you.** Two kinds of situation are never picked at random: `Personal` and the ones that start `PersonalRare_`. Each is said once a run, at the door, after a sale with a bag that isn't light, never on a first visit, and no more than one a game day over everybody. A person's `Personal` rows are steps, told in the table's order. A `PersonalRare_` row waits for its moment, and goes before the next step when that moment comes (`FirstHarvestSold` before the others, because it never comes round again). The moment ends its `Situation`: `PersonalRare_RentDay`, `_LateNight`, `_RecordPlaying` or `_FirstHarvestSold` (the hours are `PersonalRecordFromHour`, `PersonalRecordToHour` and `PersonalLateHour` in `Tools/prototype/tuning.csv`). Today only the browser prototype says them.
+**What people tell you.** Two kinds of situation are never picked at random: `Personal` and the ones that start `PersonalRare_`. Each is said once a run, at the door, after a sale with a bag that isn't light: never on a first visit, and one a game day over everybody. The order of the rows is the order a person opens up in. A `PersonalRare_` row waits for the moment its situation names (`RentDay`, `LateNight`, `RecordPlaying` or `OwnHarvest`, with their hours in `Tools/prototype/tuning.csv`) and can come as soon as the steps above it have been told. `Tools/story.py` refuses a moment the game doesn't know.
 
 The situations version one needs, for each of Lenny, Kai and Nadia: `FirstOrder`, `Order`, `Declined`, `DoorHello`, `Haggle`, `MetInMiddle`, `HeldPays`, `HeldLeaves`, `TooExpensive`, `Thanks`, `LightBag` and `HeavyBag`. Plus each regular's `NoAnswer` text when they give up on a door nobody opened, Pruitt's `RentReminder` and `RentTaken`, and the Narrator's `NamePrompt`, `NameRefused`, `EvictedPlain` and day summaries. The day summary shows two lines: a money line (`Summary_FirstDay`, `Summary_GoodDay`, `Summary_NoSales`, `Summary_Shorted`, `Summary_RentTomorrow`, or `Summary_RentTomorrowCovered` when the jar already holds the rent, and `Summary_RentPaid`) and, when something is wrong with the plant or it's ready, a plant line (`Summary_PlantDied`, `Summary_NothingPlanted`, `Summary_PlantReady`, `Summary_Burned`, `Summary_Soggy`, `Summary_Thirsty`, `Summary_Stretching`, picked in that order), plus `Summary_PassedOut` when nobody went to bed. [The first ten minutes](../../docs/first-ten-minutes.md) says when each one shows.
 
@@ -126,12 +126,21 @@ The words for [one grow, as it plays](../../docs/proposals/perfect-weed-simulato
 
 | Situation | Speaker, Channel | When |
 | --- | --- | --- |
-| `BudLeafy`, `BudLoose`, `BudBurnt`, `BudNoSmell`, `BudRefused`, `BudSeeded`, `BudGood`, `BudWorthLess` | Lenny, Kai, Nadia: `Door` | They look and smell. `BudWorthLess` names their price once (`{OfferPrice}`) |
-| `BudWeak`, `BudSleepy`, `BudHarsh`, `BudUncured`, `BudSmooth`, `BudSeeded`, `BudGreat` | The same three: `Text` | About 20 game minutes after the sale |
-| `Branch...`, `SeedsLast`, `SeedsSent` | Plumber: `Text` | Day 2's branch and his advice; the last seed |
+| `BudLeafy`, `BudLoose`, `BudAiry`, `BudBurnt`, `BudNoSmell`, `BudJarDamp`, `BudRefused`, `BudSeeded`, `BudGood`, `BudWorthLess`, `BudUnderpriced` | Lenny, Kai, Nadia: `Door` | They look and smell. `BudWorthLess` names their price once (`{OfferPrice}`). `BudUnderpriced` is said once the bag is theirs |
+| `BudWeak`, `BudSleepy`, `BudHarsh`, `BudOverfed`, `BudUncured`, `BudSmooth`, `BudSeeded`, `BudGreat`, `BudUsual` | The same three: `Text` | About 20 game minutes after the sale. `BudUsual` is what they're used to: the stash jar |
+| A cause with `_First` on the end, such as `BudHarsh_First` | The same three, on the cause's own channel. `BudSeeded_First` is at the `Door` | The first time a run meets that cause, whoever says it: the same remark, ending in a buyer's guess at the step. After that, the plain one. If there is no `_First` row for that channel, play the plain one |
+| `Branch...`, `SeedsLast`, `SeedsSent`, `PacketSlow` | Plumber: `Text` | Day 2's branch and his advice; the last seed; the slow packet and the timer, at noon on day 3 |
 | `Look...`, `Stem...`, `Jar...`, `Loupe...`, `Hairs...`, `Dial...`, `NightBroken`, `Male...` | Player: `Inspect` | What the player sees. None of them says what to do |
-| `BagDamp`, `BagMoldy`, `JarNotAired` | Player: `Thought`, `Prompt` | A bag refused, and the mattress's jar line |
+| `BagDamp`, `BagMoldy`, `JarNotAired`, `JarLeftOpen` | Player: `Thought`, `Prompt` | A bag refused, and the mattress's two jar lines |
 | `HarvestMade`, `Heard...`, `RunEnd...` | Narrator: `Summary` | A harvest's last line and the result card |
+| `Summary_PlantPastBest`, `Summary_WaitingForNight`, `Summary_NightBroken`, `Summary_NightBrokenAgain`, `Summary_Trouble_Hungry`, `Summary_Trouble_FeedBurn` | Narrator: `Summary` | The plant's line at bedtime. `Summary_PlantPastBest` takes the place of `Summary_PlantReady` |
+| `Summary_JarDamp`, `JarDamp` | Narrator: `Summary`. Player: `Thought`. Plumber: `Text` | A jar that went in wet: its buds are still soft after an airing |
+| `Packet_` or `Label_` or `Card_`, plus the row in `DT_PlantStrains` or `DT_Equipment` | Narrator: `Note` | Printed in the room: the packet backs, the bottle and the loupe's card. The strain's name is on the front, from `DT_Seeds` |
+| `Label_Cut`, `Label_Loupe...`, `Label_Hung...`, `Label_Stems...`, `Label_Glass`, `Label_Aired`, `Label_NotAired` | Player: `Note` | A jar's label, one line for each thing done or seen. It never says how the bud turned out |
+| `Label_Cut`, `Label_Hung`, `Label_Stems`, `Label_Glass` | Plumber: `Note` | The stash jar's label, written the same way |
+| `Back_...` | Narrator: `Prompt` | The card on coming back: the clock, a line for each place, its sign after a real day, and what's new in the room |
+
+The three greyed reasons are in [`DT_ScreenText`](../UI/DT_ScreenText.csv): `Reason_PotTaken`, `Reason_NothingToHang` and `Reason_TooDampToBag`. No line types a strain's name: a line that needs it uses `{StrainName}`.
 
 ## How growing plays
 
@@ -166,7 +175,7 @@ If the same problem comes back, show the thought and the summary line again but 
 | A male plant can be told apart, or has seeded the others | `Grow.Male.Seen`, `Grow.Plant.Seeded` | `Plumber_Male`, Ash's `Seeded` |
 | Seeds go up, a cutting is taken, a cutting roots | `Supply.PriceRaise`, `Grow.Clone.Cut`, `Grow.Clone.Rooted` | `Denise_Cuttings`, `Plumber_Clones`, `Clone_Rooted` |
 | A harvest is cut early, on time or late | `Grow.Harvest.Early`, `.Peak`, `.Late` | `Summary_Harvest…` and `Journal_Harvest…`. Plumber's `HarvestEarly` or `HarvestLate` |
-| The harvest has dried, a jar is opened, a jar is foggy | `Product.Dried`, `Cure.Jar.Opened`, `Cure.Jar.Damp` | `Plumber_Jars`, Ash's `JarOpened`, `JarDamp` from Ash and Plumber |
+| The harvest has dried, a jar is opened, a jar went in damp | `Product.Dried`, `Cure.Jar.Opened`, `Cure.Jar.Damp` | `Plumber_Jars`, Ash's `JarOpened`, `JarDamp` from Ash and Plumber |
 | A harvest gets its grade | `Product.Grade.<DT_GradePrices row>` | Ash's `Graded_<row>`, once for each. `Summary_BetterHarvest` or `Summary_WorseHarvest` |
 | A plant gets better | `Grow.Plant.Recovered` | Ash's `Recovered`, now and then Denise's |
 | A skill goes up a level | `Skill.<DT_Skills row>.Up` | Ash's `SkillUp_<row>`. What changed is the milestone's own text |

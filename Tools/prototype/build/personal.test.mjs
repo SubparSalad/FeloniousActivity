@@ -41,9 +41,9 @@ async function watched() {
       if (!found) return;
       const [row, who, kind] = found;
       const { day, hour } = view.clock;
-      const thanked = cues.findIndex((other) => other.cue === 'Say' && /_(Thanks|MetInMiddle|HeldPays)_/.test(other.line.row));
+      const thanked = cues.findIndex((other) => other.cue === 'Say' && /_(Thanks|MetInMiddle|HeldPays|Bud\w+)_/.test(other.line.row));
       check(cue.where === 'door', `${row}: said at the door`);
-      check(cash >= 0 && thanked >= 0 && thanked < at, `${row}: after the thanks for a sale`);
+      check(cash >= 0 && thanked >= 0 && thanked < at, `${row}: after the thanks or a word about the bud`);
       check(!cues.some((other) => other.cue === 'Say' && other.line.row.includes('_LightBag_')), `${row}: after a light bag`);
       check(!seen.said.some((before) => before.row === row), `${row}: said a second time, on day ${day}`);
       check(!seen.said.some((before) => before.day === day), `${row}: the second one on day ${day}`);

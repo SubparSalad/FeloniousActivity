@@ -203,6 +203,13 @@ namespace Proto
 		return Reply();
 	}
 
+	std::string FGame::StaysOn(const FGame& Tried)
+	{
+		Why = Tried.W.Problems.empty() ? Tried.Why : "BadTables";
+		Cues.clear();
+		return Reply();
+	}
+
 	void FGame::Refuse(const std::string& Reason)
 	{
 		Why = Reason;
@@ -347,7 +354,7 @@ namespace Proto
 
 		// The jar in the closet: a carefully grown plant of the starter strain, cut down to size.
 		FTray Stash;
-		Stash.Key = "Tray1";
+		Stash.Key = StashKey;
 		Stash.bStash = true;
 		if (DaySim::StartingJar(*W.Strain, *W.PlantRules, W.Lamp, W.StashGrams, Stash.Batch))
 		{
@@ -582,8 +589,9 @@ namespace Proto
 			Refuse("NothingToCut");
 			return;
 		}
-		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, PlantSim::WeightGrams(Tray.Batch)));
-		R.Stickers.Harvested(Done.Finish, PlantSim::WeightGrams(Tray.Batch), R.ProductName);
+		Tray.HarvestGrams = PlantSim::WeightGrams(Tray.Batch);
+		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
+		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, R.ProductName);
 		R.bPlanted = false;
 		R.Plant = PlantSim::FPlant();
 		if (!(R.Pan.TrueGrams > 0.f))
@@ -725,6 +733,7 @@ namespace Proto
 		}
 		Sealed.Number = ++R.BagsNumbered;
 		Sealed.bStash = Tray->bStash;
+		Sealed.From = Tray->Key;
 		R.Baggies -= 1;
 		Log(SessionSim::BagSealed(ScaleKey, Tray->Key, Sealed.Number, Sealed.Bag));
 		R.Bags.push_back(Sealed);
@@ -944,10 +953,12 @@ namespace Proto
 			return;
 		}
 		Log(SessionSim::HaggleAnswered(R.Caller, bHold));
+		HaggledFrom = Order->AskPrice; // the phone's price may have changed since they named theirs
 		EconomySim::FEvents Events;
 		const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), R.Caller,
 			bHold ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
 		Handle(Events);
+		HaggledFrom = 0;
 		SettleBag(Result);
 	}
 
@@ -1077,6 +1088,7 @@ namespace Proto
 		R.bAsleep = true;
 		R.Summary = FSummary();
 		WritePlantLine();
+		WriteHarvestLines();
 
 		DaySim::SleepUntil(Now(), DaySim::NextMorning(Now(), Hours()),
 			[this](FMinute Minute)
@@ -1118,6 +1130,11 @@ namespace Proto
 		Log(SessionSim::Woke());
 		R.bAsleep = false;
 		R.Phase = EPhase::Awake;
+		for (FTray& Tray : R.Trays)
+		{
+			Tray.bToldLast = Tray.bToldLast || Tray.bTelling;
+			Tray.bTelling = false;
+		}
 		R.CarryMs = 0;
 		R.TeachingStep = -1;
 		R.StepMs = 0;
@@ -1246,24 +1263,42 @@ namespace Proto
 				Mention.Middle = Order->MiddlePrice;
 				Mention.Price = Order->AskPrice;
 			}
-			Say(Speaker, Situation, Mention);
+			RemarkAtDoor(Speaker, Mention);
+			Say(Speaker, EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess" : Situation, Mention);
 			break;
 		case EEventType::SaleCompleted:
+		{
+			const FCents Asked = HaggledFrom > 0 ? HaggledFrom : PriceOf(Event.Package);
 			End("Sold", Event.Amount);
 			Mention.Middle = Event.Amount;
 			Mention.Price = Event.Amount;
 			Cue(FJson().Object().Str("cue", "Cash").Int("cents", Event.Amount).Close().Text());
-			Say(Speaker, Situation, Mention);
+			PricedCue(Speaker, "Sold", Event.Package, Asked, Event.Amount);
+			// Two lines at most: after a word about the bud, what they tell about themselves takes the place of the thanks.
+			const bool bFair = !Card.bFirstVisit && Event.BagLine != EconomySim::ELine::LightBag;
+			const bool bRemarked = RemarkAtDoor(Speaker, Mention);
+			if (!(bRemarked && bFair && Situation == "Thanks" && OpenUp(Speaker, Mention)))
+			{
+				Say(Speaker, Situation, Mention);
+			}
 			if (Event.BagLine != EconomySim::ELine::None)
 			{
 				Say(Speaker, SituationOf(Event.BagLine), Mention);
 			}
-			OpenUp(Speaker, Event, Card.bFirstVisit, Mention);
+			RemarkLater(Speaker, Mention, Event.BagLine == EconomySim::ELine::LightBag);
+			BudSold(Event.Grams, Event.Amount);
+			if (bFair && !bRemarked)
+			{
+				OpenUp(Speaker, Mention);
+			}
 			Left();
 			break;
+		}
 		case EEventType::WalkedAway:
 			End("WalkedAway", Event.Amount);
 			Mention.Price = Event.Amount;
+			PricedCue(Speaker, "WalkedAway", Event.Package, Event.Amount, 0);
+			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Situation, Mention);
 			Left();
 			break;
@@ -1549,6 +1584,15 @@ namespace Proto
 				Value.Kind = FValue::EKind::Grams;
 				Value.Grams = Mention.Grams;
 			}
+			else if (Token == "HarvestGrams")
+			{
+				Value.Text = FixedText(Mention.HarvestGrams, 1); // the line writes the g itself
+			}
+			else if (Token == "PerGram")
+			{
+				Value.Kind = FValue::EKind::Cents;
+				Value.Whole = Mention.PerGram;
+			}
 			else if (Token == "ProductName")
 			{
 				Value.Text = Mention.Product;
@@ -1595,9 +1639,9 @@ namespace Proto
 		Message.Said = Said;
 		Message.Order = OrderId;
 		Message.Minute = Now();
-		if (Situation == "LightBag" || Situation == "HeavyBag")
+		if (Situation == "LightBag" || Situation == "HeavyBag" || Situation.compare(0, 3, "Bud") == 0)
 		{
-			// They weigh it at home, so what they think of it comes a little later.
+			// They weigh it and try it at home, so what they think of it comes a little later.
 			Message.Minute += static_cast<FMinute>(W.Tune("BagTextDelayGameMinutes"));
 			R.OnTheWay.push_back(Message);
 			return;
@@ -1612,31 +1656,23 @@ namespace Proto
 
 	// ---- What people tell you
 
-	// One line a day over everybody, never on a first visit and never with a light bag
+	// One line a day over everybody, never on a first visit or with a light bag
 	// (docs/story/characters.md, "How you find things out").
-	void FGame::OpenUp(const std::string& Speaker, const EconomySim::FEvent& Sale, bool bFirstVisit, const FMention& Mention)
+	bool FGame::OpenUp(const std::string& Speaker, const FMention& Mention)
 	{
-		const FShelfBag* Bag = FindBag(R.OfferedBag); // still on the table: SettleBag takes it off afterwards
-		const bool bFirstOwnGrown = Bag != nullptr && !Bag->bStash
-			&& std::find(R.BoughtOwnGrown.begin(), R.BoughtOwnGrown.end(), Speaker) == R.BoughtOwnGrown.end();
-		if (bFirstOwnGrown)
-		{
-			R.BoughtOwnGrown.push_back(Speaker); // also when nothing is said: there is only one first bag
-		}
 		const int Today = EconomySim::DayOf(Now());
-		if (Sale.BagLine == EconomySim::ELine::LightBag || bFirstVisit || R.ToldDay == Today)
+		const FBarkRow* Row = R.ToldDay == Today ? nullptr : NextPersonal(Speaker);
+		if (Row == nullptr)
 		{
-			return;
+			return false;
 		}
-		if (const FBarkRow* Row = NextPersonal(Speaker, bFirstOwnGrown))
-		{
-			R.Told.push_back(Row->Name);
-			R.ToldDay = Today;
-			SayCue(Fill(Row->Name, Row->Line, Mention), "door");
-		}
+		R.Told.push_back(Row->Name);
+		R.ToldDay = Today;
+		SayCue(Fill(Row->Name, Row->Line, Mention), "door");
+		return true;
 	}
 
-	const FBarkRow* FGame::NextPersonal(const std::string& Speaker, bool bFirstOwnGrown) const
+	const FBarkRow* FGame::NextPersonal(const std::string& Speaker)
 	{
 		// The table's order is the order they open up in. A line that waits for its moment can be said
 		// from the step above it on, so nobody mentions the record before they've told you about it.
@@ -1652,7 +1688,7 @@ namespace Proto
 				return Waiting != nullptr ? Waiting : &Row;
 			}
 			if (Waiting == nullptr && Row.Situation.rfind(RareSituation, 0) == 0
-				&& IsTheMoment(Row.Situation.substr(std::strlen(RareSituation)), bFirstOwnGrown))
+				&& IsTheMoment(Row.Situation.substr(std::strlen(RareSituation))))
 			{
 				Waiting = &Row;
 			}
@@ -1660,13 +1696,14 @@ namespace Proto
 		return Waiting;
 	}
 
-	bool FGame::IsTheMoment(const std::string& When, bool bFirstOwnGrown) const
+	bool FGame::IsTheMoment(const std::string& When)
 	{
 		const int Hour = EconomySim::HourOf(Now());
 		const auto Tuned = [this](const char* Row) { return static_cast<int>(W.Tune(Row)); };
-		if (When == "FirstHarvestSold")
+		if (When == "OwnHarvest")
 		{
-			return bFirstOwnGrown;
+			const FShelfBag* Bag = FindBag(R.OfferedBag); // still on the table: SettleBag takes it off afterwards
+			return Bag != nullptr && !Bag->bStash;
 		}
 		if (When == "RecordPlaying")
 		{
