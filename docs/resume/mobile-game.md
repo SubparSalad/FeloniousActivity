@@ -1,6 +1,6 @@
 # Resume: make the browser game play like a mobile game
 
-**Status (23 December 2026):** steps 1 (goal strip, 215), 2 (rewards, 227), 3 (bedtime and morning, 233) and 4 (jobs and stickers, 248) are merged. Step 5, texts while you were out and the streak, merges from `claude/project-thread-o5vnkg`. After the fortnight is designed, not built (`docs/mobile-game.md`).
+**Status (23 December 2026):** steps 1 (goal strip, 215), 2 (rewards, 227), 3 (bedtime and morning, 233), 4 (jobs and stickers, 248) and 5 (texts while you were out and the streak, 274) are merged, and the private page (artifact KLX8QZreUabJNdqifxfs9Z) is updated with 5. After the fortnight is designed, not built (`docs/mobile-game.md`).
 
 **Decisions:** the Unreal demo keeps its quiet room. No ads, purchases, paid currency or loot boxes. The owner chose "the night passes while you're away" on 23 December. The page never says a plant is ripe. Stickers give nothing, go in at the end of the day, and Sandbox runs earn none. A later book format takes a new storage key and merges `book` in.
 
@@ -8,7 +8,7 @@
 **Open questions for the owner:** how the game earns money, and whether it gets its own public web address (an iPhone forgets the run without one).
 
 **Next 3 actions** (merge `main` before each pull request, because other threads change `Tools/prototype`)**:**
-1. Publish `main`'s build to the private page (artifact KLX8QZreUabJNdqifxfs9Z) over the live version, once steps 5 and 6 are on `main`.
-2. Step 5 computed: rent no easier (0 of 4,000 simulated weeks changed). Watch in a playtest whether a hello is worth coming back for.
-3. Step 6 is built ([resume](phone-pace.md)): play it on the private page. Customers who book a day ahead would still fit.
+1. Step 6, the phone's pace, is built in pull request 284 ([resume](phone-pace.md)): after it merges, play it on the private page.
+2. In a playtest, watch whether a hello is worth coming back for (rent no easier: 0 of 4,000 simulated weeks changed).
+3. Step 5 has not been tried on a real phone.
 **Risk:** the page is near its 1,200 KB budget; it's linked for size (-Os) and leaves table notes out.

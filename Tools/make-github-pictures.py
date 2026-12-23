@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
 """Draw the pictures around the text of the public GitHub pages, from code, for free.
 
-    docs/pictures/banner.svg            over the front page: the blinds, the eye and two fingers, without a word
     docs/pictures/label-playable.svg    and six more like it, the small colored labels: Tested to Done
     Saved/GitHub/share-picture.png      what people see when they share the link: GitHub's social preview
 
 Run it from the repository root:
 
-    python3 Tools/make-github-pictures.py             draw the banner and the labels
+    python3 Tools/make-github-pictures.py             draw the labels
     python3 Tools/make-github-pictures.py --share     also make the share picture, 1280 x 640
 
-The blinds are the store art's own drawing, loaded from Tools/make-store-art.py so the two stay alike. The
-labels take their colors from docs/visual-style.csv, and their letters are shapes, so nobody needs the font
-to see them. The banner needs only Python. The labels also need fontTools (sudo pacman -S python-fonttools)
-and the fonts (git lfs pull), and --share needs Chromium as well (sudo pacman -S chromium).
+The labels take their colors from docs/visual-style.csv, and their letters are shapes, so nobody needs the font
+to see them. They need fontTools (sudo pacman -S python-fonttools) and the fonts (git lfs pull), and --share
+needs Chromium as well (sudo pacman -S chromium).
+
+The banner over the front page and the scene behind the name on the share picture are made by
+Tools/draw-banner.py, which needs Blender. The name is the logo, loaded from Tools/make-store-art.py.
 
 GitHub takes the share picture by hand, on the repository's page: Settings, General, Social preview.
 """
 
 from __future__ import annotations
 
+import base64
 import csv
 import importlib.util
 import os
@@ -32,6 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "pictures"
 SHARE = ROOT / "Saved" / "GitHub" / "share-picture.png"
+SHARE_SCENE = ROOT / "SourceArt" / "Marketing" / "GitHub" / "share-background.jpg"     # Tools/draw-banner.py --share makes it
 STYLE = ROOT / "docs" / "visual-style.csv"
 LABEL_FONT = ROOT / "SourceArt" / "UI" / "Fonts" / "Inter-Bold.ttf"
 
@@ -39,8 +42,6 @@ _spec = importlib.util.spec_from_file_location("make_store_art", ROOT / "Tools" 
 art = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(art)
 
-BANNER = (1280, 320)        # wide and low, so the page's text starts near the top
-CORNER = 16                 # the banner's rounded corners; outside them it's see-through
 SHARE_SIZE = (1280, 640)    # what GitHub asks for
 SHARE_LIMIT = 1_000_000     # and it takes nothing over 1 MB
 HEIGHT = 22                 # every label, about as high as a line of text
@@ -54,20 +55,6 @@ TIGHTEN, AIR = {"ay": -23, "ya": -13, "Te": -107, "te": -13, "ow": -19, "ex": -2
 BROWSERS = ("chromium", "google-chrome-stable", "google-chrome", "chrome", "/opt/pw-browsers/chromium")
 
 
-def rounded(x, y, w, h, r) -> str:
-    """A rectangle with round corners, as a path."""
-    return (f"M{x + r} {y}h{w - 2 * r}a{r} {r} 0 0 1 {r} {r}v{h - 2 * r}a{r} {r} 0 0 1 {-r} {r}"
-            f"h{2 * r - w}a{r} {r} 0 0 1 {-r} {-r}v{2 * r - h}a{r} {r} 0 0 1 {r} {-r}Z")
-
-
-def cords(d, *places):
-    """The two cords every blind has, each with a little light on one side."""
-    for place in places:
-        x = d.w * place
-        d.path(f"M{x:.1f} 0V{d.h}", stroke="#0a0a0d", thick=3 * d.unit, extra='opacity="0.8"')
-        d.path(f"M{x - 0.8 * d.unit:.1f} 0V{d.h}", stroke="#8d8890", thick=0.9 * d.unit, extra='opacity="0.5"')
-
-
 def file(d) -> str:
     """The drawing as a vector file: what Drawing.svg() writes, naming this script as its maker."""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{d.w}" height="{d.h}" viewBox="0 0 {d.w} {d.h}">\n'
@@ -75,37 +62,18 @@ def file(d) -> str:
             f"<defs>{''.join(d.defs)}</defs>\n" + "\n".join(d.parts) + "\n</svg>\n")
 
 
-def banner():
-    """Someone looks out between the slats. No words: the page's title comes right under it."""
-    w, h = BANNER
-    d = art.Drawing(w, h, "Two fingers part a window blind and an eye looks out, with red light on one side and blue on the other")
-    d.open(d.clip(rounded(0, 0, w, h, CORNER)))
-    size = 170      # big enough that the eye and the fingers still read on a phone, 340 pixels wide
-    # The eye is a little right of the middle, so that the eye and the fingers together sit in it.
-    art.draw_blinds(d, w / 2 + size * 0.12, h / 2 - 22, size, 48, 280)    # at 48 no slat's edge is cut by the frame
-    art.police_lights(d)
-    d.fill(d.down([(0, "#07070a", 0.45), (0.2, "#07070a", 0), (0.8, "#07070a", 0), (1, "#07070a", 0.45)]))    # darker top and bottom
-    cords(d, 0.1, 0.9)
-    d.grain(0.07)
-    d.close()
-    # A hair of light around the edge, so the dark parts don't melt into a dark page.
-    d.path(rounded(1, 1, w - 2, h - 2, CORNER - 1), stroke="#ffffff", thick=2, extra='opacity="0.12"')
-    return d
-
-
 def share():
-    """The blinds with the name under the eye. All that matters is inside the middle 80%, in case it's cropped."""
+    """The banner's scene with the name under the eye. All that matters is inside the middle 80%, in case it's cropped."""
+    scene = SHARE_SCENE.read_bytes()
+    if not scene.startswith(b"\xff\xd8"):
+        sys.exit(f"{SHARE_SCENE.relative_to(ROOT)} isn't here yet, only its place in Git LFS. Fetch it with: git lfs pull")
     w, h = SHARE_SIZE
     d = art.Drawing(w, h, "Felonious Activity")
-    size = 150
-    art.draw_blinds(d, w / 2 + size * 0.12, 186, size, 48, 300)
-    d.fill(d.down([(0.42, "#07070a", 0), (0.56, "#07070a", 0.88), (1, "#07070a", 0.95)]))    # darker where the name goes
-    art.police_lights(d)
-    cords(d, 0.1, 0.9)
-    wide, top = 720, 346
+    d.add(f'<image width="{w}" height="{h}" href="data:image/jpeg;base64,{base64.b64encode(scene).decode()}"/>')
+    d.fill(d.down([(0.48, "#07070a", 0), (0.62, "#07070a", 0.80), (1, "#07070a", 0.92)]))    # darker where the name goes
+    wide, top = 680, 366
     high = art.logo_blinds(d, (w - wide) / 2, top, wide)
     d.name_box = ((w - wide) / 2, top, wide, high)
-    d.grain(0.02)    # much more grain than this makes the PNG too big
     return d
 
 
@@ -137,7 +105,7 @@ def label(word: str) -> str:
 
 
 # Every file in docs/pictures/ that this script draws, and how.
-FILES = {"banner.svg": lambda: file(banner()), **{f"label-{word.lower()}.svg": (lambda word=word: label(word)) for word in LABELS}}
+FILES = {f"label-{word.lower()}.svg": (lambda word=word: label(word)) for word in LABELS}
 
 
 def browser() -> str | None:
@@ -179,7 +147,7 @@ def main() -> int:
         size = png(share(), SHARE)
         print(f"Made {SHARE.relative_to(ROOT)}: {SHARE_SIZE[0]} x {SHARE_SIZE[1]}, {size // 1000} KB.")
         if size >= SHARE_LIMIT:
-            print("  ✗ GitHub takes nothing over 1 MB. Turn the grain down.")
+            print("  ✗ GitHub takes nothing over 1 MB. Make the scene smoother: Tools/draw-banner.py --share.")
             return 1
     return 0
 

@@ -246,6 +246,8 @@ Each step is one pull request with its own test.
 
 Steps 1 and 2 share no files and can be built side by side. Steps 2 and 3 both change the core.
 
+**Built so far:** step 1, in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). Still missing from it: letting a newcomer in, pings and steadiness, and changing the host, which are steps 3 and 5.
+
 ### Scale check
 
 Four players in one room use next to nothing. The first limit is the free Cloudflare plan's room time: about 28 room-hours a day in all (13,000 GB-seconds a day, a room counted as 128 MB; my sum, to be checked when it is set up). The message limit is further off: about 69 hours of four-player play a day at 8 incoming messages a second. One crew of testers fits many times over. A public demo with ten rooms open for three hours a day would not, and then the room program on any always-on PC, or a paid plan, is the developer's choice.
