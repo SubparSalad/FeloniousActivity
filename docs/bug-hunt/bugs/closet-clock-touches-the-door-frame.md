@@ -5,7 +5,7 @@ the frame.
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: art and sound
-Link: https://github.com/SubparSalad/FeloniousActivity/pull/311
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/313
 Commit: cf9a490274aa
 Title: The clock touched the closet door's frame
 Page: guides-and-art
