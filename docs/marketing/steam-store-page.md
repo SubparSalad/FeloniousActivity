@@ -277,7 +277,7 @@ The capsule is what most people see first and often the only thing they see. It 
 
 **The idea: both sides of the door.** Inside a dim studio, the player character stands with one eye to the peephole. On the left, warm grow light leaks around a closet door that isn't quite shut. On the right, red and blue light cuts through the blinds. The name sits across the top, big and plain.
 
-**Four drafts of the logo and the capsules are drawn and wait for your pick:** the peephole, the chain, the case file and the blinds. See [Logo and store art](logo-and-capsules.md). The brief below came first. The peephole and the case file grew out of its two ideas.
+**The logo is picked: the blinds** (23 December 2026). Four drafts of the logo and the capsules were drawn: the peephole, the chain, the case file and the blinds. See [Logo and store art](logo-and-capsules.md). The brief below came first and describes the older peephole scene, so read it as background until it's rewritten for the blinds. The peephole and the case file grew out of its two ideas.
 
 Why this one: it shows the room, the secret and the police in one picture, and the tension reads before the name does. It's PG-13 with nothing to hide: no plant visible, no product, no weapons.
 

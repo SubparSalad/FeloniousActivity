@@ -300,6 +300,7 @@ function start(begin, then) {
       refuse(reply.why); // a save that can't be read: stay on the title
       return;
     }
+    $('toast').hidden = true; // what the title said about a save that couldn't be read isn't about this run
     rules = core.rules; // a run can have numbers of its own
     take(reply);
     show('');
@@ -337,7 +338,8 @@ function show(name) {
     if (name === 'phone') { sound.play('PickUp'); send('phone'); }
     if (name === 'note') sound.play('Paper');
     next.opened(ui());
-    const focus = next.el.querySelector('.btn.primary, .btn');
+    // The highlighted button, where a card has one: Enter on the end of the day wakes up, it doesn't quit.
+    const focus = next.el.querySelector('.btn.primary:not(:disabled)') || next.el.querySelector('.btn');
     if (focus && lastInput === 'keyboard') focus.focus();
   }
   draw();
@@ -502,6 +504,9 @@ sound.wakeOn(document);
 document.addEventListener('pointerdown', () => { lastInput = 'touch'; }, true);
 document.addEventListener('keydown', (event) => {
   lastInput = 'keyboard';
+  // A key held down on a button is one press: the browser would click again for every repeat,
+  // right through the card that the first press opened.
+  if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target.closest && event.target.closest('button')) event.preventDefault();
   if (event.key !== 'Escape') return;
   if (['pause', 'settings', 'playtest', 'sliders'].includes(open)) game.back();
   else if (screens[open] && screens[open].region === 'room') game.close();

@@ -8,6 +8,8 @@ A **build** turns C++ code into something Unreal can run. This page is for the t
 It ends when the project opens in the editor. After that, use [Unreal on Linux](unreal-on-linux.md#when-things-go-wrong) and [When it doesn't work](build-weeks/when-it-doesnt-work.md).
 
 > **Written ahead, not yet tried in Unreal.** Nobody has built this project yet. The commands were tried in fish with a stand-in for Unreal, and the problems come from Epic's pages and from people who hit them, mostly on 5.8 ([sources](#where-this-comes-from)). If you see something different, tell Claude what you see and fix this page together.
+>
+> Two things to know. Unreal 5.9 came out on 10 December 2026, so almost nobody has written about it on Linux yet. And Epic tests Unreal on Ubuntu and Rocky Linux, not on CachyOS: it usually works, but a problem here can be one Epic's pages don't mention.
 
 **A first build that stops is normal.** It can't hurt your PC or anything already saved on GitHub.
 
@@ -34,7 +36,7 @@ Never put `sudo` in front of a build, a script from `Tools/`, or Unreal. `sudo` 
 
 ## Before you build
 
-Five checks, about two minutes. Paste them one at a time.
+Five checks, about two minutes. None of them changes anything. Paste them one at a time.
 
 1. **Is Unreal where the scripts look?**
 
@@ -50,7 +52,9 @@ Five checks, about two minutes. Paste them one at a time.
    vulkaninfo --summary
    ```
 
-   Good: your Radeon is listed with `driverName = radv`.
+   Good: your Radeon is listed with `driverName = radv`. On the next line, `driverInfo` shows `Mesa` and a number. Epic asks for 24.2.8 at least and recommends 25.0.0 or newer. CachyOS is normally well past that.
+
+   If it says *command not found* or *Unknown command*, the tools from [Project setup step 1](project-setup.md#1-install-the-system-packages) aren't there yet: run `sudo pacman -S --needed vulkan-radeon vulkan-tools` and try again. If the number is too low, take a [snapshot](project-setup.md#habits-that-keep-linux-stable) first, then update the system.
 
 3. **Is there room on the disk?**
 
@@ -58,7 +62,9 @@ Five checks, about two minutes. Paste them one at a time.
    df -h ~
    ```
 
-   Read the **Avail** column. Under about 50 GB, make room first: Unreal's caches grow quickly. (50 is our own round number, not Epic's.)
+   Read the **Avail** column. Under about 50 GB, make room first: Unreal's caches grow quickly. (50 is our own round number: Epic gives none for Linux.)
+
+   The quickest room to win back is the Unreal zip in Downloads, once check 1 is good. For 5.8.3 the zip was about 37 GB and the unzipped Unreal about 72 GB; nobody has measured 5.9 yet. Don't delete the zip before Unreal has opened once, in case you need to [unzip it again](#unzip-it-again).
 
 4. **Is Unreal closed?**
 
@@ -82,6 +88,8 @@ bash Tools/build-editor.sh 2>&1 | tee ~/build-log.txt
 The part after the `|` also saves everything it prints in `build-log.txt` in your home folder, so nothing is lost when it scrolls away. Each build replaces that file.
 
 **While it runs:** lines scroll past, many with two numbers such as `[12/87]`, which is how many steps are done. It can sit on one line for minutes. Leave it alone.
+
+**How long:** not timed yet. The new, empty project should take a few minutes, because Unreal itself comes ready built and only your small part is compiled. The plugin's first build has more to compile. The fans will get loud. If no new line has come for half an hour, press **Ctrl+C** and [hand it to Claude](#building-and-reading-what-it-says).
 
 **When it stops,** look for the line that starts with `Result:`. It's near the bottom.
 
@@ -152,14 +160,17 @@ Then do [check 1](#before-you-build) again.
 Some unzip tools drop the "this is a program" mark. The plain `unzip` command keeps it.
 
 1. Install it: `sudo pacman -S --needed unzip`
-2. In **Dolphin**, go to `UnrealEngine` in your home folder, click the `5.9` folder once and press **Delete** to move it to the trash.
-3. Type `unzip`, then a space, but don't press Enter yet. Drag the Unreal zip from Dolphin onto the terminal. If a small menu appears, choose the one that pastes the location. Then type ` -d ~/UnrealEngine/5.9` (with a space in front) and press **Enter**. The whole line looks like this:
+2. Check the room on the disk with `df -h ~`. Unzipping needs about 75 GB in the **Avail** column (5.8.3 was 72 GB; 5.9 isn't measured).
+3. In **Dolphin**, go to `UnrealEngine` in your home folder and click the `5.9` folder once. If the disk had less than about 150 GB available, press **Shift+Delete** and confirm: that deletes the broken copy for good and frees its space now. With more room than that, plain **Delete** moves it to the trash, which still takes up its space until you empty it.
+4. Type `unzip`, then a space, but don't press Enter yet. Drag the Unreal zip from Dolphin onto the terminal. If a small menu appears, choose the one that pastes the location. Then type ` -d ~/UnrealEngine/5.9` (with a space in front) and press **Enter**. The whole line looks like this:
 
    ```fish
    unzip ~/Downloads/Linux_Unreal_Engine_5.9.0.zip -d ~/UnrealEngine/5.9
    ```
 
-4. Do [check 1](#before-you-build) again. If it can't find the file, Unreal is one folder too deep: [find it and move it](#find-it-and-move-it). When the check is good, empty the trash to get the space back.
+   Your zip's name can differ a little; dragging it in gets it right. Thousands of file names scroll past. It isn't timed yet: expect ten minutes or more, and wait for the line with your name to come back.
+
+5. Do [check 1](#before-you-build) again. If it can't find the file, Unreal is one folder too deep: [find it and move it](#find-it-and-move-it). When the check is good and you used the trash, empty it to get the space back: right-click **Trash** on the left in Dolphin and choose **Empty Trash**.
 
 ### Take the folder back
 
@@ -173,17 +184,17 @@ Some posts online say `chmod -R 777` instead. Don't: that lets every program on 
 
 ### `SetupToolchain.sh` isn't there
 
-*No such file or directory* for `SetupToolchain.sh` is fine. That script downloads Unreal's own C++ compiler. People have reported since 5.1 that the ready-made Linux zip doesn't have the script, and that it brings the compiler with it. Check that yours did:
+*No such file or directory* for `SetupToolchain.sh` is fine. That script downloads Unreal's own C++ compiler. People have reported since 5.1 that the ready-made Linux zip doesn't have the script, and that it brings the compiler with it. Epic's quickstart page still tells you to run it, and still names an older compiler; that part of the page is out of date. Check that your zip brought the compiler:
 
 ```fish
 ls ~/UnrealEngine/5.9/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64
 ```
 
-Good: it lists a folder with `clang` in its name. For 5.9 that should be `v26_clang-20.1.8-rockylinux8`. If it's missing, stop and give Claude the exact message. Don't install `clang` from the CachyOS software app to fix it: Unreal needs its own.
+Good: it lists a folder with `clang` in its name. For 5.9 that should be `v26_clang-20.1.8-rockylinux8`: Epic lists that compiler for 5.9, and the 5.8.3 zip had it in this folder. Not yet looked at in a 5.9 zip. If it's missing, stop and give Claude the exact message. Don't install `clang` from the CachyOS software app to fix it: Unreal needs its own.
 
 ## The New Project window fails
 
-This is [Project setup step 5](project-setup.md#5-create-the-unreal-project-inside-the-repository), where you pick **Games → Blank** and **C++**.
+This is [Project setup step 5](project-setup.md#5-create-the-unreal-project-inside-the-repository), where you pick **Games → Blank** and, under **Project Defaults** on the right, **C++**. (Names from Epic's pages; not yet compared with the 5.9 window.)
 
 **If the location shows an error in red,** Unreal may not understand the `~`. Type the full path instead. This prints it for you:
 
@@ -201,7 +212,7 @@ Before you try again, close Unreal and delete the half-made project. In **Dolphi
 
 **If it still fails, go around it.** A Blueprint project needs no building, and Claude can add the C++ part afterwards. You end up with the same project.
 
-1. Start Unreal and make the project again exactly as in Project setup, but choose **Blueprint** instead of **C++**. Keep the name `FeloniousActivity`.
+1. Start Unreal and make the project again exactly as in Project setup, but under **Project Defaults** choose **Blueprint** instead of **C++**. Keep the name `FeloniousActivity`.
 2. When it has opened, close it with **File → Exit**.
 3. Move it in. There's no `Source` folder this time:
 
@@ -318,8 +329,9 @@ bash Tools/open-editor.sh 2>&1 | tee ~/editor-log.txt
 | *Could not be compiled. Try rebuilding from source manually* | The same: [build with the script](#building-and-reading-what-it-says), which shows the real error |
 | It says the project was made with a different version, and offers to convert it | Choose **Cancel**. The project is for 5.9, so another Unreal is opening it. Start it with `bash Tools/open-editor.sh` |
 | Mouse clicks do nothing | It isn't in X11 mode. Start it with `bash Tools/open-editor.sh`, not by double-clicking |
-| It closes, the view stays black, or the log says `VK_ERROR_DEVICE_LOST` | The graphics driver lost contact. People with Radeon cards, one from your card's family, hit this on 5.8.0, and it was reported fixed in 5.8.1. Try once without ray tracing: `bash Tools/open-editor.sh -NoRaytracing`. If that opens, tell Claude, so the setting can go in the project. If it started after a system update, roll back to your [snapshot](project-setup.md#habits-that-keep-linux-stable) |
-| *Unable to use default cache graph* | Unreal can't write its cache. Check the disk isn't full (`df -h ~`) and that the files are yours ([take the folder back](#take-the-folder-back)). If both are fine, try `bash Tools/open-editor.sh -NoZen -ddc=InstalledNoZenLocalFallback`, which worked for one person on 5.5 |
+| It closes, the view stays black, or the log says `VK_ERROR_DEVICE_LOST` | The graphics driver lost contact. People with Radeon cards, one from your card's family, hit this on 5.8.0, and it was reported fixed in 5.8.1. Try once without ray tracing: `bash Tools/open-editor.sh -NoRaytracing`. If that opens, tell Claude, so the setting can go in the project. Untried on 5.9. If it started after a system update, roll back to your [snapshot](project-setup.md#habits-that-keep-linux-stable) |
+| The editor stays open, but the big view in the middle is black, or it freezes a short while after the view appears | Reported on 5.8 with Radeon cards, one of them an RX 6700, close to yours. No fix was posted. One person saw a change with older-style graphics: try `bash Tools/open-editor.sh -sm5`. Untried here. Whether it helps or not, save the output and tell Claude |
+| *Unable to use default cache graph* | Unreal can't write its cache. Check the disk isn't full (`df -h ~`) and that the files are yours ([take the folder back](#take-the-folder-back)). If both are fine, try `bash Tools/open-editor.sh -NoZen -ddc=InstalledNoZenLocalFallback`, which worked for one person on 5.5. Untried on 5.9, and we couldn't find `-NoZen` on any of Epic's pages. If it changes nothing, tell Claude |
 | It crashes as the first window appears, with `libcrypto` in the log | One person on Debian with 5.8 traced this to a smart card program called OpenSC. Run `pacman -Q opensc`. If it says the package wasn't found, that isn't it. If it's there, ask Claude before removing anything |
 
 If none of these fit, start Claude in the repository and paste:
@@ -371,13 +383,17 @@ A script already looks for the common mistakes on every change, without Unreal, 
 
 Checked in December 2026. Reports from other people are marked with their version, because few were about 5.9 yet.
 
-- Epic: [Linux quickstart](https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-quickstart-for-unreal-engine), [Linux requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-requirements-for-unreal-engine) (the compiler for 5.9 and the drivers) and [build settings](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configuration-for-unreal-engine) (where `BuildConfiguration.xml` goes on Linux).
+- Epic: [Linux quickstart](https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-quickstart-for-unreal-engine), [Linux requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/linux-development-requirements-for-unreal-engine) (the compiler for 5.9, the drivers and the Linux versions Epic tests on) and [build settings](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configuration-for-unreal-engine) (where `BuildConfiguration.xml` goes on Linux).
+- Unreal 5.9's release: [Epic's forum, 10 December 2026](https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274). No Linux reports about 5.9 were found yet.
+- The zip's size, what's inside it and the compiler's folder on 5.8.3: [one person's write-up on Arch Linux](https://yoimiyalove.top/posts/Linux/ue.html).
 - `SetupToolchain.sh` missing from the zip: [forum, 5.1 and later](https://forums.unrealengine.com/t/linux-download-is-missing-script-setuptoolchain-sh-as-mentioned-in-documentation-for-compiler-toolset/754733). Not checked for 5.9. The compiler's folder is from [an older thread](https://forums.unrealengine.com/t/error-plataform-linux-is-not-valid-platform-to-build/471670).
-- The accelerator crashing: [a new C++ project on 5.8.4](https://forums.unrealengine.com/t/why-can-i-create-unreal-projects-in-blueprint-but-not-c/2847897), where a Blueprint project worked, and [a build on 5.8](https://forums.unrealengine.com/t/compiler-crashes-on-linux-when-trying-to-compile-lyragame/2837349). Neither thread has a confirmed fix. Turning it off comes from the first thread and the [community wiki](https://unrealcommunity.wiki/linux-quickstart-faqs-8f7980), which had a similar problem. `-NoUBA` was [seen working on 5.8](https://github.com/Nunley-Media-Group/nmg-game-dev/issues/202), on a Mac.
+- The accelerator crashing: [a new C++ project on 5.8.4](https://forums.unrealengine.com/t/why-can-i-create-unreal-projects-in-blueprint-but-not-c/2847897), where a Blueprint project worked, and [a build on 5.8](https://forums.unrealengine.com/t/compiler-crashes-on-linux-when-trying-to-compile-lyragame/2837349). Neither thread has a confirmed fix. Turning it off comes from the first thread and the [community wiki](https://unrealcommunity.wiki/linux-quickstart-faqs-8f7980), which had a similar problem. Epic's build settings page lists both settings in the file. `-NoUBA` isn't on Epic's pages; it was [seen working on 5.8](https://github.com/Nunley-Media-Group/nmg-game-dev/issues/202), on a Mac.
 - Locked files: [a new project on Linux Mint](https://forums.unrealengine.com/t/problems-with-making-a-project-in-linux/2662802), and [an earlier one](https://forums.unrealengine.com/t/error-ue5-for-linux-trying-to-create-my-first-project/679914).
 - The ICU message, answered by Epic: [forum, 5.0](https://forums.unrealengine.com/t/pre-compiled-linux-unreal-engine-installation/609358).
 - *Unique build environment*: [forum](https://forums.unrealengine.com/t/unable-to-create-cpp-project-in-linux/1203078).
 - Modules that stay *missing* after a good build: [forum, 5.3](https://community.gamedev.tv/t/missing-obstacleassault-modules-error-on-linux/242338). Its cause was never found.
 - `VK_ERROR_DEVICE_LOST` on Radeon cards: [forum, 5.8](https://forums.unrealengine.com/t/ue-5-8-vulkan-on-linux-triggers-vk-error-device-lost-gpuvm-read-fault-on-amd-rx-9070-xt-with-radv/2730749).
+- A black view and freezes on Radeon cards: [RX 6700, 5.8.2](https://forums.unrealengine.com/t/title-ue-5-8-2-linux-amd-radv-rdna2-lit-viewport-shader-editor-and-animation-editor-render-black-correlating-with-amdgpu-mode1-resets/2762967) and [freezes traced to the driver, 5.7 and 5.8](https://forums.unrealengine.com/t/vulkan-rhi-submits-batches-that-wait-on-binary-semaphores-before-the-corresponding-signal-operations-are-submitted-violates-vuid-vkqueuesubmit-pwaitsemaphores-03238-deadlocks-on-mesa-radv-linux/2734738).
 - The cache message: [forum, 5.5](https://forums.unrealengine.com/t/derived-cache-data-hell-in-5-5-1-ubuntu-22/2227347). The OpenSC crash: [forum, 5.8](https://forums.unrealengine.com/t/unreal-engine-5-8-linux-crash-report-cef-nss-pkcs-11-segfault/2732164).
-- What the build prints, the unzip advice and the entries with no link here are general knowledge of Unreal and Linux, not checked against a page.
+- The New Project window's names: Epic's [new project page](https://dev.epicgames.com/documentation/en-us/unreal-engine/creating-a-new-project-in-unreal-engine). X11 mode: Epic's [SDL3 notes](https://dev.epicgames.com/documentation/unreal-engine/updating-unreal-engine-on-linux-to-sdl3).
+- `Result:` lines and step counts such as `[1/23]` match real 5.8 build output in the accelerator threads above. The unzip advice, the times and the entries with no link here are general knowledge of Unreal and Linux, not checked against a page.

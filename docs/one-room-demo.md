@@ -4,6 +4,8 @@ The one-room demo holds 109 kept ideas from the [design doc](https://claude.ai/a
 
 The readable version with the reasoning, a picture of the build order and every idea's version is the [one-room demo plan](https://claude.ai/artifact/QtYfhRUJ9hmutfghk7j1SW) (private to the project's owner). When the two disagree, the design docs win and this file is updated to match.
 
+The demo's room, `L_Studio`, is also the [debug room](guides/debug-room.md): the place to jump to a situation and try it by hand.
+
 ## How to use this file
 
 - Build the features in order, one at a time. Each one is small enough for one or two weeks and leaves the game playable.

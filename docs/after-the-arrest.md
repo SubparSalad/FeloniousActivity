@@ -394,7 +394,7 @@ What the table says in words: with no work, take the deal today. After a raid, t
 | **Update 3** | The trial you play, giving someone up, defending yourself, prison, parole, appeals. |
 | **Update 4 and 5** | Servers' custody rules and bounties, then the other side of the table. |
 
-**Stage 2's size, as a guess: about 9 build weeks.** One for the rules and the scene order, one for the gray-box jail, two for booking and the call, one for the cell and the file, one for the hearing and the ways out, two for the week, and one for court and county.
+**Stage 2's size, as a guess: about 9 build weeks.** One for the rules and the scene order, one for the gray-box jail, two for booking and the call, one for the cell and the file, one for the hearing and the ways out, two for the week, and one for court and county. The rules are written already ([section 11](#11-what-the-code-has-and-what-it-still-needs)), so the first of those weeks should come down.
 
 **Start with the smallest version, about 4 weeks.** Stage 2 also has to fit demo version 2, the first of the town, the patrol, the warrant and the raid, and there isn't room for all 9 weeks of this beside them. The rest waits for spare weeks. The smallest version that still delivers the idea is the photo, the guess, the file, a hearing with three ways out (bond, supervised, wait), a week with weak spots and three rules, and one screen for the offer and the ladder. Booking's tray, prints and questions, the phone call and the county moments come after it, in that order of value: the call first, the questions second.
 

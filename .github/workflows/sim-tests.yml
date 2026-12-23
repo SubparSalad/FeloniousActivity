@@ -13,6 +13,11 @@ name: Simulation tests
 # end of a list, or a number too big for where it is kept. Such a mistake can pass
 # the ordinary tests and still crash the game on somebody else's PC.
 # On your PC: bash Tools/stress-saves/run.sh suite
+#
+# The third job plays the models at the size the game grows to, and fails when a change
+# made one of them do much more work. It counts steps instead of seconds, so how busy
+# GitHub's machine is makes no difference: docs/guides/simulation-speed.md.
+# On your PC: bash Tools/sim-speed.sh
 
 on:
   push:
@@ -55,3 +60,15 @@ jobs:
           lfs: false
       - name: Build and run the tests under Clang's memory and number checks
         run: bash Tools/stress-saves/run.sh suite
+
+  speed:
+    name: Simulation speed
+    # The recorded numbers are from this image's g++ 15. A newer image would bring another compiler.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: Compare the work each model does with the recorded numbers
+        run: bash Tools/sim-speed.sh
