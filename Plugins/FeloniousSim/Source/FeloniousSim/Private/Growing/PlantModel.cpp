@@ -362,14 +362,23 @@ namespace PlantSim
 			return Rules.IdealDryDays * AtLeast(Batch.Thickness, 0.1f);
 		}
 
-		// The first moment a batch is dry decides how harsh the dry was: the fewer days it took,
-		// the more smoothness and smell it cost. Fat buds are allowed their longer time.
-		void JudgeDry(FBatch& Batch, const FRules& Rules, float DaysToDry)
+		// How gentle a dry that took this many days was, 0 to 1. Fat buds are allowed longer.
+		float GentleDry(const FBatch& Batch, const FRules& Rules, float DaysToDry)
 		{
-			Batch.DaysToDry = DaysToDry;
-			const float Gentle = Ramp(DaysToDry, 0.f, Rules.HarshDryDays * AtLeast(Batch.Thickness, 0.1f));
-			Batch.AromaKeep = Clamp01(Batch.AromaKeep * Mix(Rules.FastDryAromaKeep, 1.f, Gentle));
-			Batch.DrySmoothnessScore = Rules.DrySmoothness * Gentle;
+			return Ramp(DaysToDry, 0.f, Rules.HarshDryDays * AtLeast(Batch.Thickness, 0.1f));
+		}
+
+		// Where the rules make anything quicker than the line cost (HarshDryDays no less than
+		// IdealDryDays), jarring or selling before the buds are dry mustn't dodge it: a batch that
+		// isn't judged yet is taken as if the whole dry went at its pace so far.
+		float GentleSoFar(const FBatch& Batch, const FRules& Rules)
+		{
+			if (Batch.DaysToDry >= 0.f || Rules.HarshDryDays < Rules.IdealDryDays
+				|| !(Batch.DryProgress > 0.f) || !(Batch.DryingHours > 0.f))
+			{
+				return 1.f;
+			}
+			return GentleDry(Batch, Rules, Batch.DryingHours / static_cast<float>(HoursPerDay) / Batch.DryProgress);
 		}
 
 		float SmoothnessFromDrying(const FBatch& Batch, const FRules& Rules)
@@ -380,7 +389,7 @@ namespace PlantSim
 			}
 			// Never went through drying but already dry enough to sell: rules where the
 			// harvest comes off dry (demo version one) count it as a good dry.
-			return Batch.Moisture <= Rules.SellableMaxMoisture ? Rules.DrySmoothness : 0.f;
+			return Batch.Moisture <= Rules.SellableMaxMoisture ? Rules.DrySmoothness * GentleSoFar(Batch, Rules) : 0.f;
 		}
 	}
 
@@ -767,7 +776,12 @@ namespace PlantSim
 
 				if (Batch.DryProgress >= 1.f && Batch.DaysToDry < 0.f)
 				{
-					JudgeDry(Batch, Rules, Batch.DryingHours / Day);
+					// The first moment it is dry decides how harsh the dry was: the fewer days it
+					// took, the more smoothness and smell it cost.
+					Batch.DaysToDry = Batch.DryingHours / Day;
+					const float Gentle = GentleDry(Batch, Rules, Batch.DaysToDry);
+					Batch.AromaKeep *= Mix(Rules.FastDryAromaKeep, 1.f, Gentle);
+					Batch.DrySmoothnessScore = Rules.DrySmoothness * Gentle;
 				}
 				else if (Batch.DryProgress > 1.f)
 				{
@@ -818,16 +832,6 @@ namespace PlantSim
 		if (Batch.Stage != EBatchStage::Drying)
 		{
 			return;
-		}
-		// Where anything quicker than the line costs smoothness, jarring early doesn't dodge it: what
-		// was rushed so far is judged now, by how long the whole dry would have taken at that pace.
-		if (Batch.DaysToDry < 0.f && Batch.DryProgress > 0.f && Rules.HarshDryDays >= Rules.IdealDryDays)
-		{
-			const float AtThisPace = Batch.DryingHours / static_cast<float>(HoursPerDay) / Batch.DryProgress;
-			if (AtThisPace < LineDryDays(Batch, Rules) * 0.99f)
-			{
-				JudgeDry(Batch, Rules, AtThisPace);
-			}
 		}
 		Batch.Stage = EBatchStage::Curing;
 		// The wetter it goes in, the more there is to sweat out.
@@ -961,7 +965,7 @@ namespace PlantSim
 		Quality.Potency = 100.f * Clamp01(Batch.PotencyPercent * Rules.PotencyScorePerPercent / 100.f);
 		Quality.Aroma = 100.f * Clamp01(Batch.AromaPotential / 100.f
 			* Mix(1.f - Rules.AromaCareWeight, 1.f, Batch.Care)
-			* Clamp01(Batch.AromaKeep));
+			* Clamp01(Batch.AromaKeep) * Mix(Rules.FastDryAromaKeep, 1.f, GentleSoFar(Batch, Rules)));
 		Quality.Look = 100.f * Clamp01(Mix(Batch.Care, Batch.TrimQuality, Rules.LookTrimWeight));
 
 		float Smoothness = SmoothnessFromDrying(Batch, Rules);
