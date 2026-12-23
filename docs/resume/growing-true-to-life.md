@@ -1,8 +1,8 @@
-Status: DOCUMENT WRITTEN, PULL REQUEST NEXT
-Decisions: notes only in the repo, never the PDFs; ideas are proposed, not built; jar fix dropped (measured: jarring early never pays).
-Done: eight books read; 14 notes and 2 digests in /mnt/project-files/cannabis-notes/; docs/research/cannabis-books.md, including autoflowers (books and web).
-Open questions: which ideas from the page the person wants built.
-Next 1: open the doc-only pull request and merge it when checks pass.
-Next 2: hand the flowering fix (one unbroken night, PlantModel.cpp, tests first) to a new thread.
-Next 3: tell the person and ask which ideas to build.
-Risks: the flowering fix touches simulation code, so it needs a review before merge.
+Status: FACT CHECK ADDED, SECOND DOC PULL REQUEST OPEN
+Decisions: facts are the rule; plant speed is a game choice; proportions hold so no balance change; new mechanics wait until after the demo.
+Done: docs/research/cannabis-books.md (PR 198 merged) with autoflowers and the fact check.
+Open questions: none.
+Next 1: merge the fact check pull request when checks pass.
+Next 2: coordinator starts the flowering fix and the text fix (ripeness lines, sick lines).
+Next 3: resolve the thread.
+Risks: the flowering fix touches simulation code and needs a review.
