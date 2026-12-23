@@ -105,10 +105,12 @@ export function morningRows(ui) {
   const { view, core } = ui;
   const days = view.rent.daysUntil;
   const due = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+  const visits = ui.page?.visitDays ?? 0;
   return [
-    ['Phone', phoneText(ui)],
+    [ui.page?.wasAway ? 'While you were out' : 'Phone', phoneText(ui)],
     ['Knocks', knocks(ui)],
     ['Rent', `${short(core, view.rent.cents)} due ${due}`],
     ['In the jar', core.moneyText(view.jar.cents)],
+    ...(visits > 1 ? [['Dropped in', `${visits} days`]] : []),
   ];
 }

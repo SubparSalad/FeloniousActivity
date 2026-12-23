@@ -19,6 +19,7 @@ import { createCaptions } from './captions.js';
 import { createGoalStrip, nextGoal } from './goals.js';
 import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
 import { eveningOf, GROWN_INTO, isMorning, overnight } from './morning.js';
+import { arrive, noteSeen } from './away.js';
 import { createSettings, store } from './settings.js';
 import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
@@ -56,6 +57,8 @@ const page = {
   grewNews: null,      // the same, until you look at the closet
   evening: store.read(EVENING), // how the plant stood at bedtime: what morning.js made of it
   leaving: '',         // who is walking away from the door
+  wasAway: false,      // a text arrived because you were away a real day
+  visitDays: 0,        // the days you've dropped in
   get heldBag() { return page.held.startsWith('bag:') ? Number(page.held.slice(4)) : 0; },
   get toggles() { return settings.holdMode() === 'Toggle'; },
 };
@@ -84,6 +87,7 @@ function take(reply) {
   for (const cue of reply.cues || []) hear(cue);
   if (reply.changed && reply.changed.includes('saves') && view.jar) {
     store.write(LAST_RUN, { day: view.clock.day, cents: view.jar.cents, morning: isMorning(ui()) });
+    noteSeen(store);
   }
   if (!reply.changed || reply.changed.length || (reply.cues || []).length) draw();
 }
@@ -348,11 +352,11 @@ const game = {
   },
   back() { const last = under.pop(); show(last || ''); },
   close() { under = []; if (open === 'phone' || open === 'note') sound.play('PutDown'); show(''); },
-  quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
+  quit() { noteSeen(store); captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   newRun(numbers) { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
-  resume() { start(() => core.resume()); },
+  resume() { start(() => core.resume(), null, true); },
   paste(text) { start(() => core.importSave(text)); },
   lastRun: () => store.read(LAST_RUN),
   // Takes everything the page keeps off this device, and starts as on the first visit.
@@ -366,7 +370,17 @@ const game = {
   },
 };
 
-function start(begin, then) {
+// Back to a run after a real day: the game has one text waiting (away.js reads the clock).
+function welcome({ away, days }, comingBack) {
+  page.visitDays = days;
+  page.wasAway = false;
+  if (!comingBack || !away || view.phase !== 'awake') return;
+  const unread = view.phone.unread;
+  send('back');
+  page.wasAway = view.phone.unread > unread;
+}
+
+function start(begin, then, comingBack = false) {
   fade(() => {
     captions.clear();
     under = [];
@@ -381,8 +395,10 @@ function start(begin, then) {
     }
     $('toast').hidden = true; // what the title said about a save that couldn't be read isn't about this run
     rules = core.rules; // a run can have numbers of its own
+    const came = arrive(store, rules.tuning.AwayTextHours); // before anything notes that you're here
     take(reply);
     page.grewNews = null;
+    welcome(came, comingBack);
     // A run that was left at bedtime opens on the morning after: the night passed while you were away.
     const morning = view.phase === 'awake' && isMorning(ui());
     if (morning) page.stageNews = false; // the card shows it
@@ -594,6 +610,7 @@ document.addEventListener('visibilitychange', () => {
     if (room) room.stopRunning();
     sound.stop();
     leftAt = Date.now();
+    if (view.phase && view.phase !== 'title') noteSeen(store);
     if (view.phase === 'awake' && !(screens[open] && screens[open].pauses) && open !== 'trim' && open !== 'naming') game.open('pause');
   } else {
     lastTick = performance.now();
@@ -602,16 +619,21 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // A phone often keeps the page when you put it away. Coming back to the end of a day some
-// time later is a new morning too, just as if the game had been closed.
+// time later is a new morning too, just as if the game had been closed. After a real day
+// there is a text waiting, whatever time it was in the game.
 let leftAt = 0;
 function comeBack() {
-  const awayMs = Date.now() - leftAt;
-  if (open !== 'summary' || view.phase !== 'summary' || awayMs < rules.tuning.AwayMinutes * 60000) return;
-  page.held = '';
-  page.grewNews = null;
-  send('wake');
-  room.goTo('closet', true);
-  show('morning');
+  if (!view.phase || view.phase === 'title') return;
+  const came = arrive(store, rules.tuning.AwayTextHours); // before anything notes that you're here
+  const slept = open === 'summary' && view.phase === 'summary' && Date.now() - leftAt >= rules.tuning.AwayMinutes * 60000;
+  if (slept) {
+    page.held = '';
+    page.grewNews = null;
+    send('wake');
+    room.goTo('closet', true);
+  }
+  welcome(came, true);
+  if (slept) show('morning');
 }
 
 let lastInput = 'touch';
