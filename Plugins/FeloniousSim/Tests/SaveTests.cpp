@@ -1675,8 +1675,8 @@ SIM_TEST("a plant saved and loaded every few hours grows exactly like one that n
 		{
 			if (Hour == 24)
 			{
-				PlantSim::MoveToJar(StraightBatch);
-				PlantSim::MoveToJar(SavedBatch);
+				PlantSim::MoveToJar(StraightBatch, Rules);
+				PlantSim::MoveToJar(SavedBatch, Rules);
 			}
 			if (Hour % 12 == 0)
 			{

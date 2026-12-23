@@ -96,7 +96,7 @@ namespace Stress
 		{
 			switch (Pick(Rng, 12))
 			{
-			case 0: PlantSim::MoveToJar(Tray.Batch); break;
+			case 0: PlantSim::MoveToJar(Tray.Batch, Rules); break;
 			case 1: PlantSim::Burp(Tray.Batch, Rules); break;
 			case 2: PlantSim::TakeGrams(Tray.Batch, static_cast<float>(Pick(Rng, 8))); break;
 			default: PlantSim::AdvanceBatchGameHour(Tray.Batch, Rules, Speeds[Pick(Rng, 4)]); break;

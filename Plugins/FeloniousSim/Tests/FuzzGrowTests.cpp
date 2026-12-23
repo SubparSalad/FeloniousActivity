@@ -621,7 +621,7 @@ namespace
 				if (Batch.Stage == EBatchStage::Drying && Dice.Chance(JarChance))
 				{
 					const std::uint64_t Numbers = Folded(Batch);
-					MoveToJar(Batch);
+					MoveToJar(Batch, Rules);
 					++Counts.Jarred;
 					Holds(Play, Batch.Stage == EBatchStage::Curing, "the jar didn't take the batch");
 					Batch.Stage = EBatchStage::Drying;
