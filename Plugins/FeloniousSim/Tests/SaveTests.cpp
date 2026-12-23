@@ -267,6 +267,33 @@ SIM_TEST("missing fields keep their defaults, and fields or types this version d
 	EXPECT_TRUE(Reader.Has(500), "an unknown field number is still stepped over cleanly");
 }
 
+SIM_TEST("an object written in place is the same, byte for byte, as one written apart and copied in")
+{
+	FFieldWriter Deepest;
+	Deepest.WriteString(1, "deepest");
+	FFieldWriter Middle;
+	Middle.WriteFloat(1, 2.5f);
+	Middle.WriteObject(2, Deepest);
+	Middle.WriteObject(3, FFieldWriter()); // an object with nothing in it
+	Middle.WriteInt32(4, -7);
+	FFieldWriter Apart;
+	Apart.WriteBool(1, true);
+	Apart.WriteObject(2, Middle);
+	Apart.WriteString(3, "after");
+
+	FFieldWriter InPlace;
+	InPlace.WriteBool(1, true);
+	InPlace.WriteObjectWith(2, [](FFieldWriter& Inner)
+	{
+		Inner.WriteFloat(1, 2.5f);
+		Inner.WriteObjectWith(2, [](FFieldWriter& Innermost) { Innermost.WriteString(1, "deepest"); });
+		Inner.WriteObjectWith(3, [](FFieldWriter&) {});
+		Inner.WriteInt32(4, -7);
+	});
+	InPlace.WriteString(3, "after");
+	EXPECT_TRUE(InPlace.TakeBytes() == Apart.TakeBytes(), "both ways write the same bytes");
+}
+
 SIM_TEST("a field saved as a different type counts as missing instead of being misread")
 {
 	FFieldWriter Writer;
@@ -347,6 +374,40 @@ SIM_TEST("the checksum is the standard CRC-32")
 	const char* Text = "123456789";
 	EXPECT_TRUE(Crc32(reinterpret_cast<const std::uint8_t*>(Text), 9) == 0xCBF43926u, "CRC-32 of 123456789 is CBF43926");
 	EXPECT_TRUE(Crc32(nullptr, 0) == 0u, "CRC-32 of nothing is 0");
+}
+
+SIM_TEST("the checksum is the same worked out eight bytes at a time as one bit at a time")
+{
+	// The plain way, straight from the definition, to check the quick one against.
+	const auto Plain = [](const std::uint8_t* Data, std::size_t Size)
+	{
+		std::uint32_t Crc = 0xFFFFFFFFu;
+		for (std::size_t Index = 0; Index < Size; ++Index)
+		{
+			Crc ^= Data[Index];
+			for (int Bit = 0; Bit < 8; ++Bit)
+			{
+				Crc = (Crc & 1u) ? (0xEDB88320u ^ (Crc >> 1)) : (Crc >> 1);
+			}
+		}
+		return Crc ^ 0xFFFFFFFFu;
+	};
+	FRandom Random{ 61 };
+	FBytes Bytes(5000);
+	for (std::uint8_t& Byte : Bytes)
+	{
+		Byte = static_cast<std::uint8_t>(Random.Next());
+	}
+	int Wrong = 0;
+	for (std::size_t Start = 0; Start < 9; ++Start)
+	{
+		for (std::size_t Size = 0; Size <= 70; ++Size)
+		{
+			Wrong += Crc32(Bytes.data() + Start, Size) != Plain(Bytes.data() + Start, Size) ? 1 : 0;
+		}
+	}
+	EXPECT_TRUE(Wrong == 0, std::to_string(Wrong) + " short pieces got another checksum");
+	EXPECT_TRUE(Crc32(Bytes.data(), Bytes.size()) == Plain(Bytes.data(), Bytes.size()), "and so did a long one");
 }
 
 // ---------------------------------------------------------------------------
@@ -1065,6 +1126,150 @@ SIM_TEST("several changes saved as one action come back together")
 	EXPECT_TRUE(Loaded.size() == 1 && Loaded.at(FSectionId{ 30, "" }) == MakeSection(1, "cash 95"), "cash in and bag out: " + Describe(Loaded));
 	EXPECT_TRUE(Store.Apply({}), "an empty action is fine");
 	EXPECT_TRUE(Store.LastSequence() == Before + 1, "and writes nothing");
+}
+
+SIM_TEST("when one action writes a section more than once, the last one counts and the rest are never written")
+{
+	const auto Put = [](const std::string& Key, const std::string& Text)
+	{
+		FChange Change;
+		Change.Id = FSectionId{ 10, Key };
+		Change.Section = MakeSection(1, Text);
+		return Change;
+	};
+	const auto Remove = [](const std::string& Key)
+	{
+		FChange Change;
+		Change.Id = FSectionId{ 10, Key };
+		Change.bRemove = true;
+		return Change;
+	};
+	FMemoryStorage Disk;
+	FSaveStore Store(Disk, "Run");
+	Store.Load();
+	Store.Put(10, "Kept", MakeSection(1, "before"));
+	Store.Put(10, "Same", MakeSection(1, "same"));
+	const std::uint64_t Sequence = Store.LastSequence();
+	const std::size_t Bytes = Store.JournalBytes();
+
+	// Eight hours slept through, saved as one action.
+	std::vector<FChange> Night;
+	for (int Hour = 0; Hour < 8; ++Hour)
+	{
+		Night.push_back(Put("Pot1", "hour " + std::to_string(Hour)));
+		Night.push_back(Put("Same", Hour == 7 ? "same" : "hour " + std::to_string(Hour)));
+	}
+	Night.push_back(Remove("Pot2"));
+	Night.push_back(Put("Pot2", "put after it was removed"));
+	Night.push_back(Put("Kept", "changed, then removed"));
+	Night.push_back(Remove("Kept"));
+	EXPECT_TRUE(Store.Apply(Night), "the night is saved");
+	EXPECT_TRUE(Store.LastSequence() == Sequence + 1, "as one journal record");
+	const std::size_t Written = Store.JournalBytes() - Bytes;
+	EXPECT_TRUE(Written == EncodeJournalRecord(Sequence + 1, { Put("Pot1", "hour 7"), Put("Pot2", "put after it was removed"), Remove("Kept") }).size(),
+		"with each section once: " + std::to_string(Written) + " bytes");
+
+	FSections Expected;
+	Expected[FSectionId{ 10, "Pot1" }] = MakeSection(1, "hour 7");
+	Expected[FSectionId{ 10, "Pot2" }] = MakeSection(1, "put after it was removed");
+	Expected[FSectionId{ 10, "Same" }] = MakeSection(1, "same");
+	EXPECT_TRUE(Store.All() == Expected, "the game has the last of each: " + Describe(Store.All()));
+	EXPECT_TRUE(Reopen(Disk) == Expected, "and so does the save");
+	EXPECT_TRUE(Store.Apply({ Put("Pot1", "back"), Put("Pot1", "hour 7") }) && Store.LastSequence() == Sequence + 1, "there and back again writes nothing");
+}
+
+SIM_TEST("an hour of 200 pots is one write to the disk, and a crash at any byte of it leaves all of the old hour or all of the new one")
+{
+	// The hour goes into the journal, and then into a fresh snapshot, because the journal is full.
+	const auto HourOf = [](int Hour)
+	{
+		std::vector<FChange> Changes(201);
+		for (int Pot = 0; Pot < 200; ++Pot)
+		{
+			Changes[Pot].Id = FSectionId{ 10, "Pot" + std::to_string(Pot) };
+			Changes[Pot].Section = MakeSection(1, "h" + std::to_string(Hour) + "p" + std::to_string(Pot));
+		}
+		Changes[200].Id = FSectionId{ 2, "" };
+		Changes[200].Section = MakeSection(1, "hour " + std::to_string(Hour));
+		return Changes;
+	};
+	for (const bool bJournalIsFull : { false, true })
+	{
+		FMemoryStorage Start;
+		FSections Old;
+		FSections New;
+		{
+			FSaveStore Store(Start, "Run");
+			Store.Load();
+			Store.Apply(HourOf(1));
+			Old = Store.All();
+		}
+		// How many bytes the hour takes, with nothing going wrong.
+		FMemoryStorage Whole = Start;
+		{
+			FSaveStore Store(Whole, "Run");
+			Store.Load(&CheckVersions);
+			const std::uint64_t Sequence = Store.LastSequence();
+			Store.SetCompactAtJournalBytes(bJournalIsFull ? 1 : 1024 * 1024);
+			const FBytes Snapshot = Whole.Files.at("Run.fasave");
+			EXPECT_TRUE(Store.Apply(HourOf(2)), "the hour is saved");
+			EXPECT_TRUE(Store.LastSequence() == Sequence + 1, "as one action");
+			EXPECT_TRUE((Whole.Files.at("Run.fasave") != Snapshot) == bJournalIsFull, "in the journal, or in a snapshot when that is full");
+			New = Store.All();
+		}
+		EXPECT_TRUE(Old.size() == 201 && New.size() == 201 && Old != New, "every pot changed");
+
+		int Olds = 0;
+		int News = 0;
+		int Neither = 0;
+		for (long long Budget = 0;; ++Budget)
+		{
+			FMemoryStorage Disk = Start;
+			FSaveStore Store(Disk, "Run");
+			Store.Load(&CheckVersions);
+			Store.SetCompactAtJournalBytes(bJournalIsFull ? 1 : 1024 * 1024);
+			Disk.CrashBudget = Budget;
+			const bool bSaved = Store.Apply(HourOf(2));
+			const bool bCrashed = Disk.bCrashed;
+			Disk.bCrashed = false;
+			Disk.CrashBudget = -1;
+			const FSections Loaded = Reopen(Disk);
+			Olds += Loaded == Old ? 1 : 0;
+			News += Loaded == New ? 1 : 0;
+			Neither += Loaded == Old || Loaded == New ? 0 : 1;
+			EXPECT_TRUE(!bSaved || Loaded == New, "an hour the game was told is saved is there");
+			if (!bCrashed)
+			{
+				break;
+			}
+		}
+		EXPECT_TRUE(Neither == 0, std::to_string(Neither) + " crashes left part of an hour");
+		EXPECT_TRUE(Olds > 1000 && News > 0, "the crashes hit the whole of the write: " + std::to_string(Olds) + " before it counted");
+	}
+}
+
+SIM_TEST("200 real pots all fit in one action, and come back bit for bit")
+{
+	FMemoryStorage Disk;
+	FSaveStore Store(Disk, "Run");
+	Store.Load();
+	std::vector<FChange> Changes;
+	FSections Expected;
+	for (int Pot = 0; Pot < 200; ++Pot)
+	{
+		FPlantSave Save;
+		Save.bHasPlant = true;
+		Save.StrainRow = "ShortNotice";
+		Save.RulesRow = "Standard";
+		Save.Plant.Health = static_cast<float>(Pot) / 200.f;
+		FChange Change;
+		Change.Id = FSectionId{ Section::Plant, "Pot" + std::to_string(Pot) };
+		Change.Section = WritePlant(Save);
+		Expected[Change.Id] = Change.Section;
+		Changes.push_back(std::move(Change));
+	}
+	EXPECT_TRUE(Store.Apply(std::move(Changes)), "200 pots are saved");
+	EXPECT_TRUE(Reopen(Disk) == Expected, "and all come back");
 }
 
 SIM_TEST("a full disk loses no change: the next write saves everything in a fresh snapshot")

@@ -192,7 +192,9 @@ namespace SaveSim
 		// Saves several changes as one: after a crash, either all of them are in the save
 		// or none are. Use it whenever one action changes two things, such as a sale
 		// (cash in, bag out) or a harvest (pot emptied, tray filled), so a crash can
-		// never keep both the bag and the cash.
+		// never keep both the bag and the cash. An in-game hour is one action too: with 200
+		// pots that is one write to the disk instead of 200. If a section is in it more than
+		// once, the last one counts.
 		bool Apply(std::vector<FChange> Changes);
 
 		// Writes a fresh snapshot and empties the journal. The game calls this when the
@@ -228,7 +230,7 @@ namespace SaveSim
 		FSections Sections;
 		std::uint64_t Sequence = 0;
 		std::size_t JournalSize = 0;
-		std::size_t CompactAtJournalBytes = 1024 * 1024;
+		std::size_t CompactAtJournalBytes = 4 * 1024 * 1024; // a few in-game hours of 200 pots, and days of one
 		bool bCanWrite = false;
 		bool bSnapshotOnDiskIsGood = false; // the current snapshot file is worth keeping as the backup
 		bool bNextIsNewest = false;         // the .next file is whole, and newer than the current snapshot

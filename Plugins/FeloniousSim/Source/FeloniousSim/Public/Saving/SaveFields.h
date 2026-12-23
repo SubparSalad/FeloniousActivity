@@ -53,11 +53,24 @@ namespace SaveSim
 		void WriteFloats(std::uint16_t Tag, const float* Values, std::size_t Count);
 		void WriteObject(std::uint16_t Tag, const FFieldWriter& Object);
 
+		// The same, written straight into this one instead of into a writer of its own that is
+		// then copied: Write(Inner) writes the object's fields. Quicker for anything a section
+		// has many of.
+		template <typename TWrite>
+		void WriteObjectWith(std::uint16_t Tag, TWrite&& Write)
+		{
+			const std::size_t Start = BeginObject(Tag);
+			Write(*this);
+			EndObject(Start);
+		}
+
 		const FBytes& Bytes() const { return Data; }
 		FBytes TakeBytes() { return std::move(Data); }
 
 	private:
 		void BeginField(std::uint16_t Tag, EFieldType Type, std::size_t Size);
+		std::size_t BeginObject(std::uint16_t Tag); // where the object's own bytes start
+		void EndObject(std::size_t Start);          // fills in its size, now that it is known
 		FBytes Data;
 	};
 
