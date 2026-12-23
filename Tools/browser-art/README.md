@@ -54,3 +54,5 @@ The test says whether every picture is where its list says and whether the game 
 ## Adding a place
 
 Copy `closet.py`, build the new place in the same units (one scene unit is 4 mm, and a scene is 360 by 580 units as in `room.js`), and render it to the same view as the closet (`VIEW` in `closet.py`), so that every place lines up with the others. Give it a stage in the game the way `closetstage.js` does, and a stylesheet of its own.
+
+The game's start has to stay small, so a place is fetched at the first touch, never before the title: its scene fetches the stage with `import()` inside a handler, the way `closet.js` does. Add the place's new files to the list in `Tools/prototype/build/first-touch.mjs`. The test of how long a phone waits for the game then leaves them out, and `pictures.test.mjs` checks that nothing the start loads pulls them in.

@@ -43,6 +43,8 @@ function clockHands(minute) {
 // makes the empty box the pictures will stand in, and says what to do once they are there.
 const FADE_MS = 380;   // the drawing fades off the pictures over this long (closet.css has the same number)
 function renderedCloset(whenReady) {
+  // Where there is no page (a test that only asks the closet for its words), there are no pictures.
+  if (typeof document === 'undefined') return { node: null, ready: false, shown: false, fading: false, update() {}, topY: () => 0, whenReady };
   const node = document.createElement('div');
   node.className = 'stage';
   node.dataset.scene = 'closet';

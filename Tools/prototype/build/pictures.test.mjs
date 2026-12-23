@@ -11,6 +11,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { AT_FIRST_TOUCH, atFirstTouch } from './first-touch.mjs';
 
 const folder = resolve(process.argv[2] || 'Tools/prototype/web');
 const load = async (name) => (await import(pathToFileURL(`${folder}/${name}`)));
@@ -203,6 +204,24 @@ const tests = {
       for (const name of names) check(!new RegExp(`\\.${name}(?![\\w-])`).test(text), `${file} styles ".${name}", which is also the name of a thing on a stage: rename one of them`);
       for (const name of moves) check(!new RegExp(`@keyframes\\s+${name}(?![\\w-])`).test(text), `${file} has an animation called "${name}", and so has a stage: rename one of them`);
     }
+  },
+
+  'nothing the game loads at its start pulls a rendered place in'() {
+    // A place is fetched at the first touch, so that the game's start stays small: closet.js does it
+    // with import() inside a handler. One ordinary import of a place's code in a file the start loads,
+    // or one mention in index.html, would bring all of it down before the title.
+    const early = readdirSync(folder).filter((name) => /\.(m?js|html)$/.test(name) && !atFirstTouch(name));
+    check(early.includes('closet.js') && early.includes('index.html'), "the game's own files are in the folder");
+    for (const file of early) {
+      const text = readFileSync(`${folder}/${file}`, 'utf8');
+      const pulled = file.endsWith('.html')
+        ? AT_FIRST_TOUCH.filter((name) => new RegExp(`(^|[^\\w-])${name.replace('.', '\\.')}(?![\\w-])`).test(text))
+        : [...text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').matchAll(/(?:^|[\n;])\s*(?:import|export)\s[^'";(]*?['"]\.\/([^'"]+)['"]/g)].map(([, name]) => name).filter(atFirstTouch);
+      check(pulled.length === 0, `${file} loads ${pulled.join(', ')} before the title: fetch it with import() at a touch instead`);
+    }
+    check(/import\('\.\/closetstage\.js'\)/.test(readFileSync(`${folder}/closet.js`, 'utf8')), 'closet.js fetches its stage with import()');
+    // And the list is no longer than what is there: a name that has gone must go from the list too.
+    for (const name of AT_FIRST_TOUCH) check(existsSync(`${folder}/${name}`), `first-touch.mjs lists ${name}, which isn't in the folder`);
   },
 
   // ---- The shape of the plant
