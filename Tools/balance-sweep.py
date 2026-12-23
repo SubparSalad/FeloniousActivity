@@ -210,7 +210,8 @@ def play(binary, weeks, levers_by_id, setting):
         shutil.copytree(REPO / "Data", root / "Data")
         for lever_id, value in setting.items():
             apply_lever(levers_by_id[lever_id], value, root)
-        result = subprocess.run([str(binary), str(weeks)], env=dict(os.environ, SIM_REPO_ROOT=str(root)),
+        # The tables as they stand also get the careful player with one habit changed at a time.
+        result = subprocess.run([str(binary), str(weeks)] + ([] if setting else ["choices"]), env=dict(os.environ, SIM_REPO_ROOT=str(root)),
                                 capture_output=True, text=True, check=False)
     if result.returncode not in (0, 3):
         raise SweepError(f"the week program failed for {describe_setting(levers_by_id, setting)}:\n{result.stderr.strip()}")
@@ -242,6 +243,7 @@ METRICS = [
     ("turned_down_before_harvest", "order texts turned down before the first harvest, on average"),
     ("turned_down", "order texts turned down in the week, on average"),
     ("missed_asleep", "texts and knocks missed asleep, on average"),
+    ("missed_awake", "knocks a waking player didn't get to, on average"),
     ("walked_away", "regulars who walked away at the door, on average"),
     ("weight_remarks", "remarks about a light or heavy bag, on average"),
     ("awake_min", "typical real minutes of play up to rent day"),
@@ -250,6 +252,8 @@ METRICS = [
     ("waiting_pct", "typical share of waking time waiting for a knock that's coming"),
     ("neglect_pct", "typical share of waking time something needed doing and wasn't done"),
     ("longest_idle_min", "typical longest stretch of nothing to do, in real minutes"),
+    ("idle_min", "typical real minutes with nothing at all to do, over the week"),
+    ("idle_early_min", "typical real minutes with nothing to do on the days before the first plant is cut"),
     ("died_pct", "share of weeks in which a plant died"),
     ("problems", "disagreements between the systems over all weeks (always 0 when the systems fit)"),
 ]
@@ -273,13 +277,13 @@ def rounded(value, places):
     return int(value) if places == 0 else value
 
 
-def summarize(raw, targets):
+def summarize(raw, targets, group="players"):
     fields = raw["fields"]
     rent = raw["rent_cents"] / 100.0
     day_low, day_high = targets["FirstSaleDay"]["low"], targets["FirstSaleDay"]["high"]
     own_low, own_high = targets["OwnSaleRealMinutes"]["low"], targets["OwnSaleRealMinutes"]["high"]
     summaries = []
-    for weeks in raw["players"].values():
+    for weeks in raw[group].values():
         column = {name: [week[index] for week in weeks] for index, name in enumerate(fields)}
         count = len(weeks)
         paid = column["rent_paid"]
@@ -316,6 +320,7 @@ def summarize(raw, targets):
             "turned_down_before_harvest": rounded(mean(column["texts_turned_down_before_harvest"]), 1),
             "turned_down": rounded(mean(column["texts_turned_down"]), 1),
             "missed_asleep": rounded(mean(missed), 1),
+            "missed_awake": rounded(mean(column["knocks_missed_awake"]), 1),
             "walked_away": rounded(mean(column["walked_away"]), 1),
             "weight_remarks": rounded(mean(column["weight_remarks"]), 1),
             "awake_min": rounded(median(column["awake_real"]), 1),
@@ -324,6 +329,8 @@ def summarize(raw, targets):
             "waiting_pct": rounded(100.0 * median(column["waiting_share"]), 0),
             "neglect_pct": rounded(100.0 * median(column["neglect_share"]), 0),
             "longest_idle_min": rounded(median(column["longest_idle_real"]), 1),
+            "idle_min": rounded(median(column["idle_real"]), 1),
+            "idle_early_min": rounded(median(column["idle_real_early"]), 1),
             "died_pct": rounded(100.0 * sum(column["plant_died"]) / count, 0),
             "problems": int(sum(column["problems"])),
         }
@@ -429,6 +436,7 @@ def run_all(binary, weeks, levers, settings, targets):
                 players = players or list(raw["players"].keys())
                 if not setting:
                     meta = raw
+                    meta["choice_rows"] = dict(zip(raw.get("choices", {}).keys(), summarize(raw, targets, "choices")))
             done += 1
             if done % 100 == 0 or done == len(settings):
                 print(f"  {done} of {len(settings)} settings played", file=sys.stderr)
@@ -596,16 +604,57 @@ def write_report(path, levers, values, results, data_problems, players, descript
     write("")
     write("| Player | Harvest | Ripe | First sale | Rent | Bad week / good week | Sales | Unsold | Idle | Chores left undone |")
     write("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    idle_lines = ["| Player | Minutes played | Nothing to do | Of that, before the first cut | Longest stretch | Knocks not answered |",
+                  "| --- | --- | --- | --- | --- | --- |"]
     for index, player in enumerate(players):
         row = dict(zip(METRIC_NAMES, results[base][index]))
         write(f"| {player} | {row['harvest_g']:g} g | {clock(row['ripe_minute'])} | {sale_cell(results, base, player, players)} | "
               f"{rent_cell(results, base, player, players)} | {money(row['margin_bad'])} / {money(row['margin_good'])} | "
               f"{row['sales']:g} | {row['grams_left']:g} g | {row['idle_pct']}% | {row['neglect_pct']}% |")
+        idle_lines.append(f"| {player} | {row['awake_min']:g} min | {row['idle_min']:g} min | {row['idle_early_min']:g} min | "
+                          f"{row['longest_idle_min']:g} min | {row['missed_awake'] + row['missed_asleep']:g} |")
     awake = metric(results, base, 0, "awake_min")
     write("")
     write(f"Rent day ends after about {awake:g} real minutes of play for the careful player. "
           f"{targets['RentDayRealMinutes']['means']}")
     write("")
+    write("### Time with nothing to do")
+    write("")
+    write("Real minutes, in a typical week. \"Nothing to do\" is waking time with no chore, no text to answer and no knock coming that night. "
+          "\"Knocks not answered\" counts customers who came and found nobody, asleep or awake, on average.")
+    write("")
+    for line in idle_lines:
+        write(line)
+    write("")
+    choice_rows = meta.get("choice_rows") or {}
+    if choice_rows and "careful" in players:
+        careful = dict(zip(METRIC_NAMES, results[base][players.index("careful")]))
+        write("## Which single choices decide the week")
+        write("")
+        write("The careful player with one habit changed, and nothing else. \"Change\" is the money left after rent against the careful player's "
+              f"{money(careful['margin'])}; the biggest swings come first. A habit near the bottom is one the week doesn't punish or reward.")
+        write("")
+        write("| One habit changed | Rent | Change | Harvest | Sales | Unsold | Nothing to do |")
+        write("| --- | --- | --- | --- | --- | --- | --- |")
+        for name, numbers in sorted(choice_rows.items(), key=lambda item: -abs(dict(zip(METRIC_NAMES, item[1]))["margin"] - careful["margin"])):
+            row = dict(zip(METRIC_NAMES, numbers))
+            change = row["margin"] - careful["margin"]
+            change_text = "none" if change == 0 else ("+" if change > 0 else "-") + money(abs(change))
+            paid = f"{row['rent_paid_pct']}% · " + (f"{money(row['margin'])} left" if row["margin"] >= 0 else f"{money(-row['margin'])} short")
+            write(f"| {name} | {paid} | {change_text} | {row['harvest_g']:g} g | {row['sales']:g} | {row['grams_left']:g} g | {row['idle_min']:g} min |")
+        write("")
+        rows = {name: dict(zip(METRIC_NAMES, numbers)) for name, numbers in choice_rows.items()}
+        lost = [name for name, row in rows.items() if row["rent_paid_pct"] < 50]
+        same = [name for name, row in rows.items() if row["margin"] == careful["margin"]]
+        paid_shares = [dict(zip(METRIC_NAMES, results[base][index]))["rent_paid_pct"] for index in range(len(players))]
+        write(f"- As the tables stand, every kind of player pays the rent in {min(paid_shares)} to {max(paid_shares)} of 100 weeks.")
+        if lost:
+            write("- Habits that lose the rent by themselves: " + "; ".join(name[0].lower() + name[1:] for name in lost) + ".")
+        if same:
+            write("- Habits that don't change the money at all: " + "; ".join(name[0].lower() + name[1:] for name in same) + ".")
+        write("- These players never change their price in the middle of a week. One who lowers it after a regular walks away would do better than the "
+              "rows for a price that's too high.")
+        write("")
     write("## One number at a time")
     write("")
     for lever in levers:

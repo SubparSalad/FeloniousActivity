@@ -238,6 +238,11 @@ heading = "docs/settings-and-accessibility.md#decisions-for-the-director"
 time = "4"
 
 [[list]]
+heading = "docs/mechanics/12-the-last-tenant-was-you.md#decisions-for-the-director"
+time = "4"
+note = "Six questions about the last tenant mechanic, each with a recommended answer. None blocks anything before demo version 6."
+
+[[list]]
 heading = "docs/research/age-ratings-and-stores.md#decisions-for-you"
 time = "4"
 

@@ -117,6 +117,7 @@ Months 26 to 38, with demo version 6.
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
 | [Achievements and stats](achievements.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [Endings, save slots and difficulty](one-room-demo.md#later-versions) | ✅ | ⬜ |  | ✅ |  | Claude can prepare its numbers |
+| [The last tenant was you](mechanics/12-the-last-tenant-was-you.md) | ✅ | ⬜ | ⬜ |  |  | Version 6's endings, the loose floorboard from version 2, and the player's own file |
 | [The Steam page](marketing/steam-store-page.md) | ✅ |  |  | ✅ | ✅ | Pick a logo. Screenshots and a trailer need the finished room |
 | [Devlogs, the trailer and press](marketing/README.md) | ✅ |  |  | ✅ |  | The first devlog can go out once you've read it |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | ✅ |  |  |  |  | Prepared, waiting for its stage |
@@ -230,6 +231,13 @@ Nothing is held up by these: the designs already follow the suggested answers. T
 - [Settings and accessibility](settings-and-accessibility.md#decisions-for-the-director)
   - Safe colors instead of a colorblind mode?
   - Changing keys in version 6, not later?
+- [M12. The last tenant was you](mechanics/12-the-last-tenant-was-you.md#decisions-for-the-director). Six questions about the last tenant mechanic, each with a recommended answer. None blocks anything before demo version 6.
+  - R1 Should anything you can spend cross over, such as cash left under the board?
+  - R2 Pick a line, or type your own?
+  - R3 Which endings leave a mark?
+  - R4 Does the evicted card say a note was left?
+  - R5 Does Ash notice the handwriting?
+  - R6 Does the list follow the player into the full game?
 - [Age ratings and store rules: where this game can be sold](research/age-ratings-and-stores.md#decisions-for-you)
   - How far does the teen prologue go?
   - Who rates the game for Australia?
