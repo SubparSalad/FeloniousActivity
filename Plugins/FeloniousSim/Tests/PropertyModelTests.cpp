@@ -576,7 +576,7 @@ SIM_TEST("property: nobody is thrown out while they're locked up, and a long sen
 	Go(Later, 83, Events);
 	EXPECT_TRUE(Has(Later, House), "the same when the letter comes while you're away");
 
-	// Arrested the day before the date on the letter, and home the same day: the date stays.
+	// Arrested the day before the date on the letter, and home the same day: a booking leaves two days at least.
 	FProperty Booked = Start();
 	FEvents Cell;
 	Try(Booked, "Calder_House", EDeal::Rent);
@@ -883,7 +883,7 @@ SIM_TEST("property: booked the day before the date on the letter, you aren't thr
 	FProperty Property = Start();
 	FEvents Events;
 	Try(Property, "Calder_House", EDeal::Rent);
-	Go(Property, 49, Events);
+	Go(Property, 48, Events);
 	LockedUp(Property, Data, 49, false, Events); // booked: nobody knows yet when you'll be out
 	Go(Property, 50, Events);
 	EXPECT_TRUE(Has(Property, House), "the choice is still open when day 50's bills come, and the house is still yours");

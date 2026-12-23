@@ -1113,7 +1113,7 @@ SIM_TEST("A letter from the landlord across town waits while you're in a cell, a
 	PropertySim::FProperty Rented = PropertySim::NewProperty(Places.Data, At(1, 9));
 	EXPECT_TRUE(PropertySim::Take(Rented, Places.Data, Known, House, PropertySim::EDeal::Rent, Bill) == PropertySim::EResult::Done, "a house");
 	EXPECT_TRUE(PropertySim::Take(Rented, Places.Data, Known, StashHouse, PropertySim::EDeal::Buy, Bill) == PropertySim::EResult::Done, "and one of their own");
-	PropertySim::AdvanceTo(Rented, Places.Data, At(49, 12), Letters);
+	PropertySim::AdvanceTo(Rented, Places.Data, At(48, 12), Letters);
 	EXPECT_TRUE(PropertySim::Find(Rented, House)->OutDay == 50, "out tomorrow");
 
 	const auto After = [&](EEventType Type, int Index, FHeard& Heard)
@@ -1168,7 +1168,6 @@ SIM_TEST("A letter from the landlord across town waits while you're in a cell, a
 
 	// Home sooner than the court said.
 	PropertySim::FProperty Early = Inside;
-	PropertySim::AdvanceTo(Early, Places.Data, At(55, 12), Letters);
 	FPlayer Player(55);
 	FHoldings Has = Player.Has();
 	Has.Property = &Early;
@@ -1183,6 +1182,7 @@ SIM_TEST("A letter from the landlord across town waits while you're in a cell, a
 	// Prison isn't on the ladder before Update 3, so this puts it there.
 	FData Prison = Later.Data;
 	Prison.Ladder[Ankle].Kind = ESentence::Prison;
+	Heard.Property.clear();
 	PropertySim::FProperty Convict = Rented;
 	Has.Property = &Convict;
 	FEvent Sentenced;
