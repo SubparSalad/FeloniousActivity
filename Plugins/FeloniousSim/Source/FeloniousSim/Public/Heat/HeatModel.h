@@ -250,7 +250,7 @@ namespace HeatSim
 		int ResponseLevel = -1; // the level whose response it is
 		bool bInspectionNow = false; // the inspector knocks this hour: play the visit, then ResolveInspection
 		bool bDayEnded = false; // midnight passed in this hour, when the game makes the day's summary
-		FDayLog Yesterday;      // only when bDayEnded: the log of the day that ended, this hour included
+		FDayLog Yesterday;      // only when bDayEnded: the log of the day that ended, this hour included. Nothing here keeps it: the caller saves it
 	};
 
 	// Heat split by cause, for the "what gave you away" screen.

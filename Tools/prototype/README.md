@@ -46,6 +46,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | You read the plant by walking around it under a real light | A flat drawing made from the same numbers: height, droop, yellowing, burned tips |
 | You pour, pinch, seal and hand over with the mouse on real objects | Holds, drags and big buttons. How good bagging feels has to be judged again in 3D |
 | The scale beeps every time its number settles, on target or not | It beeps only when the bag is exact |
+| One press is one grab at the scale | Holding **Tap or hold to add**, **Take back**, the tray or the pan goes on grabbing until you let go, as phone games do. Nothing stops it at the right weight but you |
 | Trimming is a short hold-and-click action, still to be designed | A timing game made for this page. The simulation turns your clean cuts into quality, but the timing is a guess |
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player |
@@ -78,6 +79,7 @@ A few numbers have no column in the game's tables, because they belong to this p
 5. **The page's playtest report and the PC's are the same text,** and so are the steps that [the page that walks through a run](../../docs/playtest/step-through.md) shows. That page's words are checked on every run the robot played.
 6. **The goal strip says the right thing** at each step of a first day, and after that day never says anything about water, light or when to cut. A tick is only for a step you finished, and the sum counts up without going back and ends exact.
 7. **The morning is true.** The heights on the bedtime and morning cards add up, closing the game passes one night and never two, a run without a remembered evening still opens, and no line gives away that a plant is ripe.
-8. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
+8. **Holding Add never adds behind your back.** Every way to press it, by finger, mouse and keyboard: a tap is one grab, a hold goes on at one beat, and lifting, sliding off, leaving the page or closing the scale ends it.
+9. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
 
 What no test can say is whether it's fun. That part is yours.

@@ -89,7 +89,7 @@ Every action is one line. Words are separated by single spaces.
 
 While the naming box or the trimming is open, every other action is refused with `NameFirst` or `TrimFirst`, and the clock keeps running, so the page keeps calling `tick`. Before `new` or `resume` everything is refused with `NotStarted`, and outside the `awake` phase with `NotAwake`.
 
-**Who times a hold.** The page times the gesture, the core owns the amount. For pouring the page reports time as it passes and the core turns it into water. Sealing, sleeping and counting are safety holds: the page runs the hold (`HoldSealMs`, `HoldSleepMs`, `HoldCountMs`) and then sends the one line.
+**Who times a hold.** The page times the gesture, the core owns the amount. For pouring the page reports time as it passes and the core turns it into water. Sealing, sleeping and counting are safety holds: the page runs the hold (`HoldSealMs`, `HoldSleepMs`, `HoldCountMs`) and then sends the one line. Holding Add or Take back at the scale is neither: the page sends one ordinary `add` or `take` for every grab, the first after `HoldGrabDelayMs` and the next every `HoldGrabEveryMs`, so the core can't tell a hold from quick taps.
 
 ## The view
 
