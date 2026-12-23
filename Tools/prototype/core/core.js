@@ -217,7 +217,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   // Puts the device's sticker book into the run, unless it has had it already: a new run has none
   // of it, and another tab may have added to it. False if that book has to stay: a newer page's, or
   // an unreadable one there is no room to put aside.
-  function keepBook(replies = [], verb = 'book') {
+  function keepBook(replies = [], verb = 'book', opened = '') {
     const stored = storage.held(BOOK);
     if (stored === bookSeen) return true;
     const add = (text) => {
@@ -231,9 +231,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     const why = add(stored);
     if (why) {
       // The device's save has a book too. With no other there, it may be from before the book: its
-      // sales count then, but not a Sandbox run's.
+      // sales count then, but not a Sandbox run's. The run just opened from it holds its own already, and
+      // gets its stickers at bedtime.
       const { save, changes } = numbers.split(storage.held('save') ?? '');
-      if (why !== 'None' || Object.keys(changes).length === 0) add(ask(`book of ${save}`).book);
+      if (save !== opened && (why !== 'None' || Object.keys(changes).length === 0)) add(ask(`book of ${save}`).book);
     }
     if (why === 'NewerSave') return false;
     if (why === 'BadSave') {
@@ -301,7 +302,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       const extra = [];
       if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
       bookSeen = undefined; // this run hasn't had it yet
-      keepBook(extra, line.startsWith('new') ? 'book new' : 'book');
+      keepBook(extra, line.startsWith('new') ? 'book new' : 'book', line.slice('resume '.length));
       reply = { ...reply, view, changed: [...new Set([reply, ...extra].flatMap((one) => one.changed))] };
       const taken = new Set(logIndex().map((entry) => entry.id));
       let id = Date.now().toString(36);

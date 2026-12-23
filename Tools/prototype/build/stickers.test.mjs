@@ -562,6 +562,15 @@ const steps = {
     const proven = ['FromScratch', 'OpenForBusiness', 'StillHere'];
     const stuck = await goInEveryWay((load, kept) => { kept.set(SAVE, old); }, ({ book }) => proven.filter((row) => book.earned.includes(row)));
     same([stuck['New run'], stuck['a pasted save']], [proven, proven], 'the stickers of the save it replaces');
+    // Carried on with instead, it is stuck in at bedtime, with its moment on the card.
+    await onDevice(async (load, kept) => {
+      kept.set(SAVE, old);
+      const game = player(await load());
+      game.take(game.core.resume());
+      same(game.view.book.earned, [], 'nothing yet on opening');
+      game.toBed();
+      has(game.view.book.new, proven, 'new at bedtime');
+    });
   },
 
   async 'a Sandbox run earns nothing, and keeps the book for later'() {
