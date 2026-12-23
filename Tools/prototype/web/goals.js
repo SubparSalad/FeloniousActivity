@@ -24,29 +24,72 @@ function pileFor(view, size, held) {
   return `bag-${Math.min(...pile.map((b) => b.number))}`;
 }
 
-// Whether what's in hand covers this order and the ones already said yes to. A sealed bag
-// counts as the size written on it, which is all the player knows. Two trays don't go on
-// the pan together, so each bag still to be made has to come out of one tray. The bag being
-// haggled over is already the haggler's: neither it nor their order is counted.
-export function canFill({ bags, trays, scale, orders, door }, packages, order) {
-  const grams = (row) => packages.find((p) => p.row === row)?.grams || 0;
+const SLACK = 0.05; // the weights arrive rounded to a tenth
+const gramsOf = (packages, row) => packages.find((p) => p.row === row)?.grams || 0;
+// What is loose in each tray. Two trays don't go on the pan together, so each bag still to be
+// made has to come out of one tray.
+const looseIn = ({ trays, scale }) => trays.map((t) => t.grams + (t.key === scale.tray ? scale.reading : 0));
+// The smallest that's big enough, so a bigger one is left for a bigger order.
+const fits = (list, want) => list.reduce((best, g, i) => (g >= want - SLACK && (best < 0 || g < list[best]) ? i : best), -1);
+
+// Whether what's in hand covers this order on top of the ones already said yes to. A sealed bag
+// counts as the size written on it, which is all the player knows. A promise that can't be kept
+// either way takes nothing, so it doesn't stand in the way of this one. The bag being haggled
+// over is already the haggler's: neither it nor their order is counted.
+export function canFill(view, packages, order) {
+  const { bags, scale, orders, door } = view;
   const offered = door?.caller?.status === 'Haggling' ? door.caller : null;
   const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling'].includes(o.status) && o.id !== offered?.order);
-  const sealed = bags.filter((b) => !offered || b.number !== offered.bag).map((b) => grams(b.size));
-  const loose = trays.map((t) => t.grams + (t.key === scale.tray ? scale.reading : 0));
-  const slack = 0.05; // the weights arrive rounded to a tenth
-  let baggies = scale.baggies;
-  // The smallest that's big enough, so a bigger one is left for a bigger order.
-  const fits = (list, want) => list.reduce((best, g, i) => (g >= want - slack && (best < 0 || g < list[best]) ? i : best), -1);
-  return [...promised, order].map((o) => grams(o.package)).sort((a, b) => b - a).every((want) => {
-    const bag = fits(sealed, want);
-    if (bag >= 0) { sealed.splice(bag, 1); return true; }
-    const tray = fits(loose, want);
-    if (tray < 0 || baggies < 1) return false;
-    loose[tray] -= want;
-    baggies -= 1;
-    return true;
-  });
+  // Which of these can be filled together, the biggest first.
+  const filled = (list) => {
+    const sealed = bags.filter((b) => !offered || b.number !== offered.bag).map((b) => gramsOf(packages, b.size));
+    const loose = looseIn(view);
+    let baggies = scale.baggies;
+    return [...list].sort((a, b) => gramsOf(packages, b.package) - gramsOf(packages, a.package)).filter((one) => {
+      const want = gramsOf(packages, one.package);
+      const bag = fits(sealed, want);
+      if (bag >= 0) { sealed.splice(bag, 1); return true; }
+      const tray = fits(loose, want);
+      if (tray < 0 || baggies < 1) return false;
+      loose[tray] -= want;
+      baggies -= 1;
+      return true;
+    });
+  };
+  const kept = filled(promised);
+  const both = filled([...promised, order]);
+  return both.includes(order) && kept.every((one) => both.includes(one));
+}
+
+// How each of these orders can be filled, the first in the list first: { bag } is a sealed one of
+// the right size, { tray } the tray to weigh it out of, { bigger } a sealed one with more in it
+// than was asked for, which a customer takes too. An order that isn't in the answer can't be
+// filled at all. Bags of the right size are given out before anything else, so nobody is sent off
+// with a bigger one that somebody else is coming for.
+export function waysToFill(view, packages, orders) {
+  const bags = [...view.bags];
+  const loose = looseIn(view);
+  let { baggies } = view.scale;
+  const ways = new Map();
+  for (const order of orders) {
+    const at = bags.findIndex((b) => b.size === order.package);
+    if (at >= 0) ways.set(order.id, { bag: bags.splice(at, 1)[0] });
+  }
+  for (const order of orders.filter((o) => !ways.has(o.id))) {
+    const want = gramsOf(packages, order.package);
+    // What is on the table already comes before a jar that has to be carried there.
+    const near = fits(loose.map((g, i) => (view.trays[i].where === 'closet' ? 0 : g)), want);
+    const tray = near >= 0 ? near : fits(loose, want);
+    if (tray >= 0 && baggies > 0) {
+      loose[tray] -= want;
+      baggies -= 1;
+      ways.set(order.id, { tray: view.trays[tray] });
+      continue;
+    }
+    const bigger = fits(bags.map((b) => gramsOf(packages, b.size)), want);
+    if (bigger >= 0) ways.set(order.id, { bigger: bags.splice(bigger, 1)[0] });
+  }
+  return ways;
 }
 
 // What to do next: { key, text, spot, thing }. `spot` is where it happens and
@@ -56,6 +99,10 @@ export function nextGoal(ui) {
   const { pot, door, orders } = view;
   const goal = (key, text, spot = '', thing = '') => ({ key, text, spot, thing });
   const day1 = view.clock.day === 1;
+  const accepted = orders.filter((o) => o.status === 'Accepted').sort((a, b) => a.visitMinute - b.visitMinute);
+
+  // The stash jar starts out in the closet, and the scale is on the table.
+  const carry = () => (view.closet.opened ? goal('stash', 'Carry the stash jar to the table', 'closet', 'stash') : goal('closet', 'Open the closet', 'closet', 'closet-door'));
 
   // Somebody at the door comes before everything.
   const caller = door.caller;
@@ -64,14 +111,18 @@ export function nextGoal(ui) {
     const who = nameOf(ui, caller.customer);
     const size = sizeOf(ui, caller.package);
     const heldBag = view.bags.find((b) => b.number === page.heldBag);
-    if (heldBag && heldBag.size === caller.package) return goal('hand', `Hand ${who} the bag`, 'door', 'gap');
-    const pile = pileFor(view, caller.package, 0);
-    if (pile) return goal('fetch', `${who} is waiting. Take ${size} to the door`, 'table', pile);
-    return goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
+    const asked = { id: caller.order, package: caller.package };
+    const way = waysToFill(view, ui.rules.packages, [asked, ...accepted]).get(asked.id);
+    if (heldBag && (heldBag.size === caller.package || heldBag.size === way?.bigger?.size)) return goal('hand', `Hand ${who} the bag`, 'door', 'gap');
+    if (!way) return goal('short', `You have nothing to sell ${who}`, 'door', 'door');
+    if (way.tray?.where === 'closet') return carry();
+    if (way.tray) return goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
+    const bag = way.bag || way.bigger;
+    return goal('fetch', `${who} is waiting. Take ${sizeOf(ui, bag.size)} to the door`, 'table', pileFor(view, bag.size, 0));
   }
   if (door.knocking) return goal('knock', "Somebody's at the door", 'door', 'door');
 
-  if (!view.closet.opened) return goal('closet', 'Open the closet', 'closet', 'closet-door');
+  if (!view.closet.opened) return carry();
 
   // The first minute, in the order that gets a seed in the ground.
   const soil = () => (!pot.soil ? goal('soil', 'Fill the pot with soil', 'closet', page.held === 'soil' ? 'pot' : 'soil') : null);
@@ -86,7 +137,7 @@ export function nextGoal(ui) {
   const stash = () => {
     if (page.held === 'stash') return goal('stash', 'Take the jar to the table', 'table');
     return view.trays.some((t) => t.kind === 'stash' && t.where === 'closet' && t.grams > 0)
-      ? goal('stash', 'Carry the stash jar to the table', 'closet', 'stash') : null;
+      ? carry() : null;
   };
   const chores = () => soil() || seed() || clear() || water() || stash();
   if (day1) {
@@ -98,23 +149,24 @@ export function nextGoal(ui) {
   const texted = orders.find((o) => o.status === 'Texted');
   if (texted) return goal('answer', `Answer ${nameOf(ui, texted.customer)}'s text`, 'table', 'phone');
   if (view.phone.unread > 0) return goal('read', 'Read your texts', 'table', 'phone');
-  const accepted = orders.filter((o) => o.status === 'Accepted').sort((a, b) => a.visitMinute - b.visitMinute);
-  const spare = view.bags.map((b) => b.size);
-  let waitingFor = null;
-  for (const order of accepted) {
-    const at = spare.indexOf(order.package);
-    if (at < 0) {
-      return goal('bag', `Bag ${sizeOf(ui, order.package)} for ${nameOf(ui, order.customer)} by ${core.clockText(order.visitMinute)}`, 'table', 'scale');
-    }
-    spare.splice(at, 1);
-    waitingFor = waitingFor || order;
-  }
+  const ways = waysToFill(view, ui.rules.packages, accepted);
+  const toBag = accepted.find((o) => ways.get(o.id)?.tray);
+  if (toBag && ways.get(toBag.id).tray.where === 'closet') return carry();
+  if (toBag) return goal('bag', `Bag ${sizeOf(ui, toBag.package)} for ${nameOf(ui, toBag.customer)} by ${core.clockText(toBag.visitMinute)}`, 'table', 'scale');
 
   if (!day1) {
     const later = chores();
     if (later) return later;
   }
-  if (waitingFor) return goal('wait', `${nameOf(ui, waitingFor.customer)} comes at ${core.clockText(waitingFor.visitMinute)}`);
+  // Everything that can be bagged is. Whoever comes first is said, and what there is for them.
+  const next = accepted.find((o) => ways.has(o.id)) || accepted[0];
+  if (next) {
+    const who = nameOf(ui, next.customer);
+    const when = core.clockText(next.visitMinute);
+    const way = ways.get(next.id);
+    return goal('wait', !way ? `Not enough bud for ${who} at ${when}`
+      : way.bigger ? `Hand ${who} ${sizeOf(ui, way.bigger.size)} at ${when}` : `${who} comes at ${when}`);
+  }
   if (view.mattress.lit) return goal('bed', 'Nothing left today. Go to bed', 'bed', 'mattress');
   // Before the very first text, say where the money will come from.
   const forSale = view.bags.length > 0 || view.trays.some((t) => t.grams > 0);
@@ -125,19 +177,21 @@ export function nextGoal(ui) {
 
   const weekday = core.dayText(view.rent.dueWeekday * 1440).split(' ')[0];
   const days = view.rent.daysUntil;
+  if (rentProgress(ui).made) return goal('rent', 'Rent is covered. The rest is yours');
   return goal('rent', days <= 0 ? 'Rent is due today' : days === 1 ? 'Rent is due tomorrow' : `Make rent by ${weekday}`);
 }
 
 // Whether the line going from one step to another means the player finished the
 // first. A knock, a text or a dead plant is something that came up, not something
 // done, and a line that only waits (the rent, a caller's time) is never "done".
-const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'clear'];
+// `turnedAway` says that the caller at the door went without buying anything.
+const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'clear', 'short'];
 const ONLY_WAITS = ['wait', 'listen', 'noseeds', 'rent'];
-export function stepDone(from, to) {
-  if (!from || !to || from === to) return false;
+export function stepDone(from, to, turnedAway = false) {
+  if (!from || !to || from === to || turnedAway) return false;
   if (CAME_UP.includes(to) || ONLY_WAITS.includes(from)) return false;
   // A caller at the open door without a knock on the strip turned up on their own.
-  if ((to === 'rush' || to === 'fetch') && !['knock', 'rush', 'fetch'].includes(from)) return false;
+  if ((to === 'rush' || to === 'fetch') && !['knock', 'rush', 'fetch', 'stash'].includes(from)) return false;
   return true;
 }
 
@@ -163,6 +217,8 @@ export function createGoalStrip(el, { onTap, onStep = () => {}, onBook = () => {
   book.addEventListener('click', () => onBook());
   let lastKey = '';      // the step the strip last showed, kept while a screen covers it
   let lastDay = 0;
+  let lastCaller = 0;    // the order of whoever stood at the open door, 0 for nobody
+  let lastCents = 0;     // and what was in the jar then
   let current = null;
   let latest = null;     // the last ui, for the frames of a count
   let shown = null;      // the sum written on the strip, in cents
@@ -172,7 +228,9 @@ export function createGoalStrip(el, { onTap, onStep = () => {}, onBook = () => {
   const measure = () => { if (!el.hidden) document.documentElement.style.setProperty('--goal-h', `${el.offsetHeight}px`); };
   if (window.ResizeObserver) new ResizeObserver(measure).observe(el);
 
-  // Plays a one-shot style on the strip again from its start.
+  // Plays a one-shot style on the strip again from its start. A strip that hides drops them all:
+  // a browser plays the animation of a class once more whenever its element comes back into view.
+  const ONE_SHOTS = ['next', 'ticked', 'gain', 'paid'];
   const again = (name) => {
     el.classList.remove(name);
     void el.offsetWidth;
@@ -205,15 +263,19 @@ export function createGoalStrip(el, { onTap, onStep = () => {}, onBook = () => {
       current = goal;
       latest = ui;
       el.hidden = !goal;
-      if (!goal) { settle(); return; }
+      if (!goal) { settle(); el.classList.remove(...ONE_SHOTS); return; }
       if (text.textContent !== goal.text) text.textContent = goal.text;
       // The arrow means "tap to turn there"; it goes once you are facing the place.
       line.classList.toggle('elsewhere', Boolean(goal.spot) && goal.spot !== here);
       line.disabled = !goal.spot || goal.spot === here;
       const day = ui.view.clock.day;
+      const caller = ui.view.door.caller?.order || 0;
+      const turnedAway = lastCaller !== 0 && caller !== lastCaller && ui.view.jar.cents <= lastCents;
+      lastCaller = caller;
+      lastCents = ui.view.jar.cents;
       if (lastKey && lastKey !== goal.key && lastDay === day) {
         again('next'); // the little pop
-        if (stepDone(lastKey, goal.key)) {
+        if (stepDone(lastKey, goal.key, turnedAway)) {
           again('ticked');
           onStep(lastKey, goal.key);
         }
@@ -265,6 +327,7 @@ export function createGoalStrip(el, { onTap, onStep = () => {}, onBook = () => {
     // Between runs and overnight nothing carries over: the next line is a first line.
     forget() {
       lastKey = '';
+      lastCaller = 0;
       if (count) cancelAnimationFrame(count.frame);
       count = null;
       shown = null;
