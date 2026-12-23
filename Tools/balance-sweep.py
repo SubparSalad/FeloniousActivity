@@ -36,6 +36,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sidebyside  # noqa: E402
+
 REPO = Path(__file__).resolve().parent.parent
 CONFIG = REPO / "Tools" / "balance"
 CHANGES = ("set", "times", "atleast")
@@ -211,8 +214,7 @@ def play(binary, weeks, levers_by_id, setting):
         for lever_id, value in setting.items():
             apply_lever(levers_by_id[lever_id], value, root)
         # The tables as they stand also get the careful player with one habit changed at a time.
-        result = subprocess.run([str(binary), str(weeks)] + ([] if setting else ["choices"]), env=dict(os.environ, SIM_REPO_ROOT=str(root)),
-                                capture_output=True, text=True, check=False)
+        result = sidebyside.run([str(binary), str(weeks)] + ([] if setting else ["choices"]), env=dict(os.environ, SIM_REPO_ROOT=str(root)))
     if result.returncode not in (0, 3):
         raise SweepError(f"the week program failed for {describe_setting(levers_by_id, setting)}:\n{result.stderr.strip()}")
     try:
@@ -421,9 +423,8 @@ def run_all(binary, weeks, levers, settings, targets):
     results = {}
     data_problems = {}
     players = None
-    workers = max(1, os.cpu_count() or 1)
     done = 0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+    with sidebyside.pool() as pool:
         futures = {pool.submit(play, binary, weeks, levers_by_id, setting): setting for setting in settings}
         for future in concurrent.futures.as_completed(futures):
             setting = futures[future]
@@ -768,7 +769,12 @@ def try_setting(binary, weeks, levers, asked, targets):
         lever_id, text = item.split("=", 1)
         if lever_id not in levers_by_id:
             raise SweepError(f"--try {item}: no lever called {lever_id}. Levers: {', '.join(levers_by_id)}")
-        setting[lever_id] = float(text)
+        try:
+            setting[lever_id] = float(text)
+        except ValueError:
+            setting[lever_id] = math.nan
+        if not math.isfinite(setting[lever_id]):
+            raise SweepError(f"--try {item}: '{text}' isn't a number. Write it as Lever=Value, such as GrowSpeed=24")
     before = play(binary, weeks, levers_by_id, {})
     after = play(binary, weeks, levers_by_id, setting)
     for raw, label in ((before, "now"), (after, "tried")):
@@ -848,8 +854,12 @@ def main():
 
 
 if __name__ == "__main__":
+    sidebyside.stop_as_ctrl_c_does()
     try:
         sys.exit(main())
     except SweepError as error:
         print(f"balance sweep: {error}", file=sys.stderr)
         sys.exit(1)
+    except KeyboardInterrupt:
+        print("balance sweep: stopped before it was done.", file=sys.stderr)
+        sys.exit(130)

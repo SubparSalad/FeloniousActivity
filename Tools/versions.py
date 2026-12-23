@@ -43,7 +43,10 @@ KNOWN_VERSION = re.compile(r"\breturn\s+(\w+)Version\s*;")
 
 
 def git(*arguments):
-    return subprocess.run(["git", *arguments], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    try:
+        return subprocess.run(["git", *arguments], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    except OSError as trouble:
+        sys.exit(f"This script needs Git, and it can't be started: {trouble}")
 
 
 def parse(text):
@@ -86,7 +89,13 @@ def save_versions(tag=None):
 
 def given_out():
     """The builds somebody has been given, oldest first, with their tags: {(0, 1, 0): "v0.1.0"}."""
-    tags = {parse(tag.removeprefix("v")): tag for tag in git("tag", "--list").split()}
+    try:
+        listed = git("tag", "--list")
+    except subprocess.CalledProcessError as trouble:    # a copy downloaded as a zip has no .git folder
+        sys.exit("The builds that were given out are marked in Git, and Git can't read this repository:\n"
+                 f"  {(trouble.stderr or str(trouble)).strip()}\n"
+                 "A copy downloaded as a zip has no Git in it. Clone the repository instead.")
+    tags = {parse(tag.removeprefix("v")): tag for tag in listed.split()}
     return {version: tags[version] for version in sorted(version for version in tags if version)}
 
 

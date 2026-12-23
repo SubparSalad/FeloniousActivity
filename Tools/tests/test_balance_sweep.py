@@ -1,6 +1,8 @@
 """Tests for the balance sweep's list of numbers, which the browser prototype's sliders use too."""
 
 import importlib.util
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -22,6 +24,20 @@ class LeversTest(unittest.TestCase):
             with self.subTest(lever=lever["id"]):
                 self.assertEqual((lever["change"], len(lever["rows"]), len(lever["columns"])), ("set", 1, 1))
                 self.assertNotEqual(lever["rows"], ["*"])
+
+
+class TryTest(unittest.TestCase):
+    def try_it(self, value):
+        lever = sweep.load_levers()[0]["id"]
+        return subprocess.run([sys.executable, str(TOOL), "--binary", "no-such-program", "--try", f"{lever}={value}"], capture_output=True, text=True)
+
+    def test_a_value_that_is_not_a_number_is_refused_in_plain_words(self):
+        for value in ("abc", "", "2,5", "nan", "inf", "-inf", "1e999"):
+            with self.subTest(value=value):
+                done = self.try_it(value)
+                self.assertEqual(done.returncode, 1, done.stderr)
+                self.assertNotIn("Traceback", done.stderr)
+                self.assertIn("isn't a number", done.stderr)
 
 
 if __name__ == "__main__":
