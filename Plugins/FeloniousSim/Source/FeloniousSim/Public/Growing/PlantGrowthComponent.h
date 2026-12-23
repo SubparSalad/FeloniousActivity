@@ -109,9 +109,28 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Plant")
 	FPlantLook GetLook() const { return Look; }
 
+	/**
+	 * Picks the male flowers off a plant that grew them after broken nights. Returns false if it has none
+	 * or they have already opened. The next broken night brings them back. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
+	bool PickMaleFlowers();
+
 	/** Test key for the plant-health checks: sets stress and health, 0 to 1. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant|Debug")
 	void DebugSetStressAndHealth(float Stress, float Health);
+
+	/**
+	 * Test key for broken nights: counts this many broken nights against a flowering plant at once, by the same
+	 * rule a lamp left on in the dark goes through. Fires the same signals. Says why in the log if the rule
+	 * doesn't apply to this plant. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant|Debug")
+	void DebugBreakNights(int32 Nights = 1);
+
+	/** Test key for broken nights: one line with the night trouble, the broken nights it takes and the male flowers. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant|Debug")
+	FString DebugDescribeNights() const;
 
 #if !UE_BUILD_SHIPPING
 	/**
@@ -119,6 +138,12 @@ public:
 	 * Plants a seed first if the pot is empty or the plant died. Server only.
 	 */
 	void DebugGrowToRipe();
+
+	/**
+	 * The debug room's "fa.Flower": the same, but stops the hour the plant starts flowering, which is
+	 * where broken nights begin to count. Does nothing to a plant that is already flowering or past it.
+	 */
+	void DebugGrowToFlowering();
 #endif
 
 	/** Fires on the server when the plant moves to a new stage. */
@@ -136,6 +161,18 @@ public:
 	/** Fires on the server when the soil food drops below the comfortable level. */
 	UPROPERTY(BlueprintAssignable, Category = "Plant")
 	FOnPlantSignal OnPlantHungry;
+
+	/** Fires on the server the morning after a flowering plant's night was too short or interrupted. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnPlantSignal OnNightBroken;
+
+	/** Fires on the server when broken nights make the plant grow male flowers. They can be picked off until they open. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnPlantSignal OnGrewMaleFlowers;
+
+	/** Fires on the server when the male flowers open. From here on the plant sheds pollen. */
+	UPROPERTY(BlueprintAssignable, Category = "Plant")
+	FOnPlantSignal OnMaleFlowersOpened;
 
 	/** Fires on the server every in-game hour with the plant's smell, 0 to 10, before any filter. For the heat system. */
 	UPROPERTY(BlueprintAssignable, Category = "Plant")
@@ -163,6 +200,10 @@ private:
 	void PublishLook();
 	void TickTestClock();
 	void ReportProblem(const FString& Message) const;
+	void BroadcastNightEvents(uint32 Events);
+#if !UE_BUILD_SHIPPING
+	void DebugGrowTo(PlantSim::EStage Until);
+#endif
 	FString GetSaveKey() const;
 	bool RestoreFromSave();
 	void WriteToSave();

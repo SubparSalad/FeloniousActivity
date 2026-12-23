@@ -129,8 +129,9 @@ namespace
 			const FPlantLook Seen = Plant->GetLook();
 			const FString Name = GetNameSafe(Plant->GetOwner());
 			Lines.Add(Seen.bHasPlant
-				? FString::Printf(TEXT("Plant in %s: %s, %.0f cm, water %.0f%%, droop %.0f%%"), *Name,
-					StageName(Seen.Stage), Seen.HeightCm, Seen.WaterLevel * 100.f, Seen.Droop * 100.f)
+				? FString::Printf(TEXT("Plant in %s: %s, %.0f cm, water %.0f%%, droop %.0f%%%s"), *Name,
+					StageName(Seen.Stage), Seen.HeightCm, Seen.WaterLevel * 100.f, Seen.Droop * 100.f,
+					!Seen.bMaleFlowers ? TEXT("") : Seen.MaleFlowersOpen >= 1.f ? TEXT(", male flowers open") : TEXT(", male flowers"))
 				: FString::Printf(TEXT("Plant in %s: empty pot"), *Name));
 		}
 		for (const UProductBatchComponent* Batch : FindAll<UProductBatchComponent>(World))
@@ -194,6 +195,60 @@ namespace
 			Plant->DebugGrowToRipe();
 			FeloniousDebug::Say(Out, FString::Printf(TEXT("%s is now %s."), *GetNameSafe(Plant->GetOwner()),
 				StageName(Plant->GetLook().Stage)));
+		}
+		if (Plants.Num() == 0)
+		{
+			FeloniousDebug::Say(Out, TEXT("There's no plant in this level."));
+		}
+	}
+
+	void Flower(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
+	{
+		const TArray<UPlantGrowthComponent*> Plants = FindAll<UPlantGrowthComponent>(World);
+		for (UPlantGrowthComponent* Plant : Plants)
+		{
+			Plant->DebugGrowToFlowering();
+			FeloniousDebug::Say(Out, FString::Printf(TEXT("%s is now %s."), *GetNameSafe(Plant->GetOwner()),
+				StageName(Plant->GetLook().Stage)));
+		}
+		if (Plants.Num() == 0)
+		{
+			FeloniousDebug::Say(Out, TEXT("There's no plant in this level."));
+		}
+	}
+
+	void Nights(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
+	{
+		if (Args.Num() > 0 && !Args[0].IsNumeric())
+		{
+			FeloniousDebug::Say(Out, TEXT("Say how many nights to break, 1 to 30, or nothing to only look: fa.Nights 3"));
+			return;
+		}
+		const int32 Break = Args.Num() > 0 ? FMath::Clamp(FCString::Atoi(*Args[0]), 0, 30) : 0;
+		const TArray<UPlantGrowthComponent*> Plants = FindAll<UPlantGrowthComponent>(World);
+		for (UPlantGrowthComponent* Plant : Plants)
+		{
+			if (Break > 0)
+			{
+				Plant->DebugBreakNights(Break);
+			}
+			FeloniousDebug::Say(Out, FString::Printf(TEXT("%s: %s"), *GetNameSafe(Plant->GetOwner()), *Plant->DebugDescribeNights()));
+		}
+		if (Plants.Num() == 0)
+		{
+			FeloniousDebug::Say(Out, TEXT("There's no plant in this level."));
+		}
+	}
+
+	void PickFlowers(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
+	{
+		const TArray<UPlantGrowthComponent*> Plants = FindAll<UPlantGrowthComponent>(World);
+		for (UPlantGrowthComponent* Plant : Plants)
+		{
+			const FString Name = GetNameSafe(Plant->GetOwner());
+			FeloniousDebug::Say(Out, Plant->PickMaleFlowers()
+				? FString::Printf(TEXT("Picked the male flowers off %s."), *Name)
+				: FString::Printf(TEXT("%s has no male flowers to pick, or they have already opened."), *Name));
 		}
 		if (Plants.Num() == 0)
 		{
@@ -282,6 +337,12 @@ namespace
 		TEXT("Moves the game on by this many in-game hours: fa.SkipHours 8"), &SkipHoursCommand);
 	const FeloniousDebug::FCommand GrowCommand(TEXT("fa.Grow"),
 		TEXT("Grows the plant to ripe, watered and fed, without moving the day."), &Grow);
+	const FeloniousDebug::FCommand FlowerCommand(TEXT("fa.Flower"),
+		TEXT("Grows the plant until it starts flowering, watered and fed, without moving the day."), &Flower);
+	const FeloniousDebug::FCommand NightsCommand(TEXT("fa.Nights"),
+		TEXT("Shows a flowering plant's night trouble. With a number, breaks that many nights first: fa.Nights 3"), &Nights);
+	const FeloniousDebug::FCommand PickFlowersCommand(TEXT("fa.PickFlowers"),
+		TEXT("Picks the male flowers off a plant that grew them after broken nights."), &PickFlowers);
 	const FeloniousDebug::FCommand PlantCommand(TEXT("fa.Plant"),
 		TEXT("Sets the plant's stress and health, 0 to 1: fa.Plant 0.8 0.5"), &SetPlantHealth);
 	const FeloniousDebug::FCommand CashCommand(TEXT("fa.Cash"),

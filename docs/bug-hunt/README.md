@@ -6,7 +6,7 @@ Every bug found in Felonious Activity and what was done about it, by date, newes
 
 **Nothing here was found by a player yet.** There is no build to play. These bugs were found by tests, by daily checks and by the developer in the browser version, and no fix has been tried in Unreal Engine.
 
-**82 bugs fixed, 4 still open.** [What's new](../patch-notes/README.md) is in the patch notes. [How to add a bug](how-to.md).
+**84 bugs fixed, 4 still open.** [What's new](../patch-notes/README.md) is in the patch notes. [How to add a bug](how-to.md).
 
 **Where** says which part the bug was in: the *browser prototype* the developer tests with, the *game rules* (most of them for later versions, not playable yet), *saves*, *art and sound*, *guides*, or the project's own *tools*.
 
@@ -19,9 +19,11 @@ Every bug found in Felonious Activity and what was done about it, by date, newes
 
 ## 23 December 2026
 
-### Fixed (1)
+### Fixed (3)
 
 - **Game rules.** Close two holes in the laundromat rules, and the investigator waits while you're locked up. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/76593b03fba9e2d383772f5e4cdedb931f14f035fa71d2c90ad7fda2857d43f4))
+- **Guides.** The list of data tables gave row counts that were a row or more behind for six tables, such as 3 soundscape rows for version six where there are 4. The numbers are right again, and the docs check now compares them with the tables, so a row added without the list fails the check. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/228))
+- **Tools.** A table opened in LibreOffice Calc with **Semicolon** ticked came back with every cell that holds a semicolon cut in two, and the data check said to delete a comma in the first line, which fixes nothing. Nine tables could be hit. Now the check says a spreadsheet cut the cells and names the rows, says how to bring the table back, and the guide on changing numbers spells out the clicks for opening and saving a table. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/228))
 
 ## 22 December 2026
 
