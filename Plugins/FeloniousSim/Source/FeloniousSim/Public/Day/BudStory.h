@@ -52,7 +52,13 @@ namespace DaySim
 		}
 	};
 
-	// Holds a harvest against Best (CarefulHarvest in DayModel.h, trimmed as well as hands can).
+	// The best harvest this strain can give under this lamp: CarefulHarvest (DayModel.h), left on
+	// the plant for as long as it still gains weight and loses no strength. False, with OutBatch
+	// untouched, when the strain never ripens or can't be cut.
+	bool BestHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
+		PlantSim::FBatch& OutBatch);
+
+	// Holds a harvest against Best (BestHarvest, trimmed as well as hands can).
 	// Where the player did better than Best, their own mark is the best, so no cause ever gives points.
 	FBudStory TellBud(const PlantSim::FBatch& Batch, const PlantSim::FBatch& Best, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules);
 

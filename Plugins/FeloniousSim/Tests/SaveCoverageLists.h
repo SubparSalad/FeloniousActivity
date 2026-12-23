@@ -29,6 +29,7 @@
 #include "Custody/CaughtKeeps.h"
 #include "Custody/CustodyModel.h"
 #include "Custody/CustodyPast.h"
+#include "Day/BudStory.h"
 #include "Day/DayModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"

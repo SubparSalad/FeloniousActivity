@@ -16,6 +16,7 @@
 
 #include "Core/PresetRows.h"
 #include "Crafting/CraftModel.h"
+#include "Day/BudStory.h"
 #include "Day/DayModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
@@ -255,7 +256,7 @@ namespace Proto
 
 		const float CleanCut = 1.f;
 		const CraftSim::FCraftResult CleanTrim = CraftSim::Craft(*W.Trim, W.CraftRules, CraftSim::FCrafter(), &CleanCut, 1, 0.f);
-		if (!DaySim::CarefulHarvest(*W.Strain, *W.PlantRules, W.Lamp, CleanTrim.Finish, W.BestHarvest))
+		if (!DaySim::BestHarvest(*W.Strain, *W.PlantRules, W.Lamp, CleanTrim.Finish, W.BestHarvest))
 		{
 			W.Problems.push_back("the starter strain never ripens under the starter lamp");
 			return W;

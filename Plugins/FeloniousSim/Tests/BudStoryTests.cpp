@@ -53,7 +53,7 @@ namespace
 			W.Strain = Plants.Strain(Rule("StarterStrain"));
 			W.Rules = Plants.RulesRow(Rule("PlantRules"));
 			W.Lamp = { Gear("LightOutput"), Gear("BestDistanceCm"), Gear("BurnDistanceCm") };
-			DaySim::CarefulHarvest(W.Strain, W.Rules, W.Lamp, 1.f, W.Best);
+			DaySim::BestHarvest(W.Strain, W.Rules, W.Lamp, 1.f, W.Best);
 			return W;
 		}();
 		return Loaded;
@@ -152,6 +152,30 @@ SIM_TEST("a careful grow, cut ripe and trimmed clean, is told as the best this l
 	EXPECT_GT(Story.CareShare, 0.99f, "how well it was kept");
 	EXPECT_TRUE(Price(Story).Worth == Price(Story).Best, "it is worth the best price");
 	EXPECT_TRUE(Price(Story).Worth > Price(Story).Usual, "and more than ordinary bud");
+}
+
+SIM_TEST("the best harvest is the heaviest one that is still cut on time")
+{
+	const FWorld& W = World();
+	PlantSim::FBatch AtFirst;
+	PlantSim::FBatch Cut;
+	EXPECT_TRUE(DaySim::CarefulHarvest(W.Strain, W.Rules, W.Lamp, 1.f, AtFirst), "a careful grow gives a harvest");
+	EXPECT_GT(PlantSim::WeightGrams(W.Best), PlantSim::WeightGrams(AtFirst), "it gains weight after the first ripe hour");
+	for (int Hours = 0; Hours <= 3 * PlantSim::HoursPerDay; ++Hours)
+	{
+		EXPECT_TRUE(DaySim::CarefulHarvest(W.Strain, W.Rules, W.Lamp, 1.f, Cut, Hours), "a ripe plant can be cut");
+		const DaySim::FBudStory Story = Tell(Cut);
+		EXPECT_TRUE(Story.Cut != ECutTime::Early, "ripe is never early");
+		if (Story.Cut == ECutTime::Right)
+		{
+			EXPECT_LE(PlantSim::WeightGrams(Cut), PlantSim::WeightGrams(W.Best), "nothing on time is heavier");
+			EXPECT_NEAR(Story.Score(), Story.BestScore, 0.01f, "and it is as good");
+		}
+	}
+	EXPECT_TRUE(Tell(W.Best).Cut == ECutTime::Right && Tell(Cut).Cut == ECutTime::Late, "the best one is on time, and three days on is late");
+	PlantSim::FStrain Never = W.Strain;
+	Never.PotencyPercent = 0.f;
+	EXPECT_TRUE(DaySim::BestHarvest(Never, W.Rules, W.Lamp, 1.f, Cut), "a strain without strength still has a best harvest");
 }
 
 SIM_TEST("each thing done badly is the thing the bud blames, and it costs money")

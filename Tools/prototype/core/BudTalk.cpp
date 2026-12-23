@@ -27,9 +27,16 @@ namespace Proto
 			return "";
 		}
 
+		// What the player did, not what the plant felt. Nobody can feed it in this game yet, so a pot
+		// only runs out of food when the can has washed it out: too much water, told as that.
+		ETrouble DoneByPlayer(ETrouble Trouble)
+		{
+			return Trouble == ETrouble::Hungry ? ETrouble::Soaked : Trouble;
+		}
+
 		const char* TroubleName(ETrouble Trouble)
 		{
-			switch (Trouble)
+			switch (DoneByPlayer(Trouble))
 			{
 			case ETrouble::None: return "Uneven"; // no single thing: a pot a bit too dry, too often
 			case ETrouble::Dry: return "Dry";
@@ -44,7 +51,7 @@ namespace Proto
 		// The names web/closeups/bud.js draws a trouble by.
 		const char* TroubleDrawn(ETrouble Trouble)
 		{
-			switch (Trouble)
+			switch (DoneByPlayer(Trouble))
 			{
 			case ETrouble::None: return "none";
 			case ETrouble::Dry: return "dry";

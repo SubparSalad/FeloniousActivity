@@ -2,6 +2,8 @@
 
 #include "Day/BudStory.h"
 
+#include "Day/DayModel.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -9,6 +11,8 @@ namespace DaySim
 {
 	namespace
 	{
+		constexpr int DaysLeftOnAtMost = 7; // a ripe plant is past its best well before that
+
 		// The share of its strength a harvest keeps when it is cut this far along (FBatch::CutRipeness):
 		// 1 in the ripe window. Asked of the plant model itself, by cutting a plant that has had nothing
 		// but perfect care, so the two can't come to disagree.
@@ -51,6 +55,25 @@ namespace DaySim
 		{
 			return (Cents + 50) / 100 * 100;
 		}
+	}
+
+	bool BestHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
+		PlantSim::FBatch& OutBatch)
+	{
+		if (!CarefulHarvest(Strain, Rules, Lamp, TrimQuality, OutBatch))
+		{
+			return false;
+		}
+		PlantSim::FBatch Later;
+		for (int Hours = 1; Hours <= PlantSim::HoursPerDay * DaysLeftOnAtMost && CarefulHarvest(Strain, Rules, Lamp, TrimQuality, Later, Hours); ++Hours)
+		{
+			if (StrengthWhenCut(Later.CutRipeness, Strain, Rules) < 1.f || PlantSim::WeightGrams(Later) <= PlantSim::WeightGrams(OutBatch))
+			{
+				break;
+			}
+			OutBatch = Later;
+		}
+		return true;
 	}
 
 	FBudStory TellBud(const PlantSim::FBatch& Batch, const PlantSim::FBatch& Best, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules)

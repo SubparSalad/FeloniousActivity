@@ -9,12 +9,16 @@ namespace DaySim
 	// ---- The jar in the closet on the first morning
 
 	bool CarefulHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
-		PlantSim::FBatch& OutBatch)
+		PlantSim::FBatch& OutBatch, int HoursRipe)
 	{
 		PlantSim::FPlant Grown = PlantSim::NewPlant(Rules);
 		const PlantSim::FLight Light = PlantSim::LightAtCanopy(Lamp, true, Lamp.BestDistanceCm);
-		for (int Hour = 0; Hour < PlantSim::HoursPerDay * JarGrowDaysMax && Grown.Stage != PlantSim::EStage::Ripe; ++Hour)
+		for (int Hour = 0; Hour < PlantSim::HoursPerDay * JarGrowDaysMax; ++Hour)
 		{
+			if (Grown.Stage == PlantSim::EStage::Ripe && HoursRipe-- <= 0)
+			{
+				break;
+			}
 			if (Grown.Water < Rules.WaterComfortMin + JarWaterMargin)
 			{
 				PlantSim::Water(Grown, Rules, JarPourShare);

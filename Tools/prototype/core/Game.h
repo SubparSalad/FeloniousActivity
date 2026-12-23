@@ -245,6 +245,9 @@ namespace Proto
 		// Whether a run is on. A game that was asked to resume a save it can't read has none.
 		bool Playing() const { return R.Phase != EPhase::Title; }
 
+		// Says why another game couldn't open a save, and that nothing changed in this one.
+		std::string StaysOn(const FGame& Tried);
+
 		// The DT_GameRules row the run in this save plays by, or nothing if the save can't be read.
 		static std::string PresetOf(const std::string& SaveText);
 

@@ -69,6 +69,10 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char* proto_call(const char* Line)
 			Game = std::move(Next);
 			Preset = Wanted;
 		}
+		else
+		{
+			Answer = Game->StaysOn(*Next);
+		}
 		return Answer.c_str();
 	}
 	if (!bResume && Wanted != Preset)

@@ -197,6 +197,13 @@ namespace Proto
 		return Reply();
 	}
 
+	std::string FGame::StaysOn(const FGame& Tried)
+	{
+		Why = Tried.Why;
+		Cues.clear();
+		return Reply();
+	}
+
 	void FGame::Refuse(const std::string& Reason)
 	{
 		Why = Reason;
