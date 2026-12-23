@@ -3,7 +3,7 @@ A run that got its heat part way through started heat's clock at 7 on day 1, wha
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: saves
-Commit: 466b38fc4dc3
+Commit: 466b38fc4dc3, 7951bda7cf06
 Title: Heat that started on day 5 thought it was the first morning
 Page: saves-lost
 

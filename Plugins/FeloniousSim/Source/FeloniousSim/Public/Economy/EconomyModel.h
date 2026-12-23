@@ -448,9 +448,11 @@ namespace EconomySim
 	// VisitorArrived event of their knock, the same in every field as when it was sent. The event
 	// itself comes only once, so this is how a hallway knows who stands there after a save is
 	// loaded, or whenever else it starts late. It works everything out from what is saved, changes
-	// nothing and rolls no dice. Two things a save may not know any more, both harmless: a save
+	// nothing and rolls no dice. Three things it may not know any more, all harmless: a save
 	// from before knocks were counted in minutes gives the visit's minute, and a regular whose
 	// memories were full may have dropped the one they brought up, and then says the usual hello.
+	// And if their trust hit 0 or 100 while they stood there (only a story or a debug command can do
+	// that), they may seem in a better or worse mood than when they knocked.
 	FEvents VisitorsAtDoor(const FEconomy& Economy, const FSetup& Setup);
 
 	// Version 3: tells a regular about something another system saw. Does nothing while

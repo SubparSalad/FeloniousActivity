@@ -12,7 +12,9 @@
 // them. Reading a thread changes the phone's light too (section 3): open an FSaveActionScope around
 // the two.
 //
-// After loading, call PhoneSim::MatchOrders once with the money side as it loaded: a customer who
+// After loading, call PhoneSim::MatchOrders once with the money side as it loaded, and not before
+// Economy's Get View is Ready: beside a money side that has no orders yet, every open order would
+// be marked as called off. A customer who
 // is gone from the tables takes their open order with them. A save from before this section has
 // none: give it PhoneWhenMissing, and its open orders can still be answered.
 //

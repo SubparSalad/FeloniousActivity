@@ -252,6 +252,26 @@ SIM_TEST("phone save: every value comes back, and a log no phone could have is r
 	EXPECT_TRUE(CurrentVersionOf(Section::Phone) == PhoneVersion && Section::Phone == 4, "and the whole save is held back for it: its version is on the list");
 }
 
+SIM_TEST("phone save: a file made by hand with a hundred thousand texts keeps its newest, and doesn't freeze the game")
+{
+	FLog Huge;
+	for (int Number = 1; Number <= 100'000; ++Number)
+	{
+		FText Text;
+		Text.Thread = "Lenny";
+		Text.Minute = Number;
+		Huge.Texts.push_back(Text);
+		Huge.OnTheWay.push_back(Text);
+	}
+	FLog Back;
+	std::string Problem;
+	EXPECT_TRUE(ReadPhone(WritePhone(Huge), Back, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(Back.Texts.size() == 1'000 && Back.Texts.back().Minute == 100'000, "only the newest texts are kept");
+	EXPECT_TRUE(Back.OnTheWay.size() == 1'000 && Back.OnTheWay.back().Minute == 100'000, "and of those on their way");
+	PhoneSim::Arrive(Back, 100'000);
+	EXPECT_TRUE(Back.Texts.size() == PhoneSim::MostTexts && Back.OnTheWay.empty(), "and the next text brings the phone back to its usual size");
+}
+
 SIM_TEST("phone save: a section cut off anywhere is refused, so a shorter log is never taken for the whole one")
 {
 	// The last bytes of a list are whole texts, so without a count one that ends between two would load.

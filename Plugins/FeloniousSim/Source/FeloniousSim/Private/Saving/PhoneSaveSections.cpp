@@ -79,6 +79,17 @@ namespace SaveSim
 			return std::adjacent_find(Numbers.begin(), Numbers.end()) != Numbers.end();
 		}
 
+		// The game keeps 60 texts. A file somebody made by hand can hold a hundred thousand, and going
+		// through those at the next text would freeze the game for minutes. Only the newest are kept.
+		void DropExcess(std::vector<PhoneSim::FText>& Texts)
+		{
+			constexpr std::size_t MostFromAFile = 1'000;
+			if (Texts.size() > MostFromAFile)
+			{
+				Texts.erase(Texts.begin(), Texts.end() - static_cast<std::ptrdiff_t>(MostFromAFile));
+			}
+		}
+
 		template <typename TFields, typename TLog>
 		void LogFields(TFields& Fields, TLog& Log)
 		{
@@ -113,7 +124,13 @@ namespace SaveSim
 
 	bool ReadPhone(const FSection& Section, PhoneSim::FLog& Out, std::string& OutProblem)
 	{
-		return ReadSectionWith(Section, PhoneVersion, "phone", Out, OutProblem, [](auto& Fields, auto& Model) { LogFields(Fields, Model); });
+		if (!ReadSectionWith(Section, PhoneVersion, "phone", Out, OutProblem, [](auto& Fields, auto& Model) { LogFields(Fields, Model); }))
+		{
+			return false;
+		}
+		DropExcess(Out.Texts);
+		DropExcess(Out.OnTheWay);
+		return true;
 	}
 
 	PhoneSim::FLog PhoneWhenMissing(const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup)

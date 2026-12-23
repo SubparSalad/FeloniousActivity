@@ -36,4 +36,4 @@ This runs at the minute a customer comes. It writes on their order that they are
 +         Knocks.push_back(Knock);
 ```
 
-This is part of `VisitorsAtDoor`, a new function that can be asked at any moment. `for` goes through all the orders. Whoever is neither at the door nor haggling is passed over: `!=` means "is not" and `&&` means "and". For everybody else it makes the news of their knock again, with who they are, since when they are there and their hello. The hallway asks it when the game starts and after every change, and shows exactly the people on that list. The news itself only plays the sound of the knock.
+This is part of `VisitorsAtDoor`, a new function that can be asked at any moment. `for` goes through all the orders. Whoever is neither at the door nor haggling is passed over: `!=` means "is not" and `&&` means "and". For everybody else it makes the news of their knock again, with who they are, since when they are there and their hello. The hallway asks it when the game starts and after every change, and shows exactly the people on that list. The news itself only plays the knock.
