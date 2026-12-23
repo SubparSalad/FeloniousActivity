@@ -3120,7 +3120,7 @@ CLIMBS = {
         ("DamageThreshold <= StressThreshold", "A plant is stressed before it's hurt."),
         ("MinMoisture < DryMoisture <= WetMoisture", "Buds go from wet to dry to bone dry."),
         ("DryMoisture <= SellableMaxMoisture", "Buds that are dry enough for the jar are dry enough to sell."),
-        ("HarshDryDays < IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy."),
+        ("HarshDryDays <= IdealDryDays < MoldDryDays", "Too fast turns harsh and too slow turns moldy. Equal to IdealDryDays, anything quicker than the line costs."),
         ("JarDryActivity < JarMoldActivity", "A jar goes from too dry to right to moldy."),
         ("GradeMidsMin < GradeGoodMin < GradeLoudMin < GradeExoticMin", "Each grade needs a higher score than the one below it."),
     ],

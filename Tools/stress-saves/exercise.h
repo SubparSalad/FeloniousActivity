@@ -94,11 +94,14 @@ namespace Stress
 		static const float Speeds[] = { 0.f, 0.5f, 1.f, 3.f };
 		for (int Step = 0; Step < 60; ++Step)
 		{
-			switch (Pick(Rng, 12))
+			switch (Pick(Rng, 16))
 			{
 			case 0: PlantSim::MoveToJar(Tray.Batch, Rules); break;
 			case 1: PlantSim::Burp(Tray.Batch, Rules); break;
 			case 2: PlantSim::TakeGrams(Tray.Batch, static_cast<float>(Pick(Rng, 8))); break;
+			case 3: PlantSim::HangBatch(Tray.Batch, Rules, Pick(Rng, 2) == 1, 0.25f * static_cast<float>(Pick(Rng, 5))); break;
+			case 4: PlantSim::SetLid(Tray.Batch, Rules, Pick(Rng, 2) == 1); break;
+			case 5: PlantSim::BackToLine(Tray.Batch, Rules); break;
 			default: PlantSim::AdvanceBatchGameHour(Tray.Batch, Rules, Speeds[Pick(Rng, 4)]); break;
 			}
 			PlantSim::GradeBatch(Tray.Batch, Rules);

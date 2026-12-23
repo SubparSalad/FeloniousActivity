@@ -151,7 +151,7 @@ namespace
 			&& SameBits(A.DryProgress, B.DryProgress) && SameBits(A.DaysToDry, B.DaysToDry)
 			&& SameBits(A.DrySmoothnessScore, B.DrySmoothnessScore) && SameBits(A.AromaKeep, B.AromaKeep)
 			&& SameBits(A.MoldDays, B.MoldDays) && SameBits(A.CureHours, B.CureHours) && SameBits(A.Taint, B.Taint)
-			&& SameBits(A.SpotSpeed, B.SpotSpeed) && SameBits(A.Touching, B.Touching) && SameBits(A.Thickness, B.Thickness)
+			&& A.bOnRail == B.bOnRail && SameBits(A.Touching, B.Touching) && SameBits(A.Thickness, B.Thickness)
 			&& SameBits(A.Sweat, B.Sweat) && SameBits(A.SweatInside, B.SweatInside) && A.bLidOff == B.bLidOff && A.bAired == B.bAired;
 	}
 
@@ -662,15 +662,15 @@ SIM_TEST("lifting a lid counts as one burp, and only when it was on")
 	Jar.Sweat = 2.f;
 	EXPECT_TRUE(SetLid(Jar, Rules, true), "lifted");
 	EXPECT_TRUE(Jar.bLidOff && Jar.bAired, "off, and the jar has been aired");
-	EXPECT_NEAR(Jar.Sweat, 1.5f, 1e-6, "one burp's worth of surface damp");
+	EXPECT_NEAR(Jar.Sweat, 2.f, 1e-6, "a quick lift takes no sweat: the lid has to stay off a while");
 	const FBatch Open = Jar;
 	EXPECT_TRUE(SetLid(Jar, Rules, true), "lifting an open lid");
 	EXPECT_TRUE(SameBatchBits(Jar, Open), "changes nothing");
 	EXPECT_TRUE(SetLid(Jar, Rules, false), "closed");
 	EXPECT_TRUE(!Jar.bLidOff, "on");
-	EXPECT_NEAR(Jar.Sweat, 1.5f, 1e-6, "closing it airs nothing");
+	EXPECT_NEAR(Jar.Sweat, 2.f, 1e-6, "closing it airs nothing");
 	EXPECT_TRUE(SetLid(Jar, Rules, true), "lifted again");
-	EXPECT_NEAR(Jar.Sweat, 1.125f, 1e-6, "another burp");
+	EXPECT_NEAR(Jar.Sweat, 2.f, 1e-6, "nor does lifting it again");
 
 	FBatch Hanging = FreshCut(Rules);
 	const FBatch Before = Hanging;
@@ -679,14 +679,14 @@ SIM_TEST("lifting a lid counts as one burp, and only when it was on")
 	EXPECT_TRUE(SameBatchBits(Hanging, Before), "and a burp does nothing there");
 }
 
-SIM_TEST("a burp airs the surface and lets damp out, but not through a lid already off")
+SIM_TEST("a burp lets damp out of the buds but not the sweat, and does nothing through a lid already off")
 {
 	const FRules Rules = TestRules();
 	FBatch Jar = JarredAtSnap(Rules);
 	const float AtTheSnap = Jar.Moisture;
 	Jar.Sweat = 2.f;
 	Burp(Jar, Rules);
-	EXPECT_NEAR(Jar.Sweat, 1.5f, 1e-6, "a quarter of the surface damp");
+	EXPECT_NEAR(Jar.Sweat, 2.f, 1e-6, "tapping the lid doesn't clear the sweat");
 	EXPECT_NEAR(Jar.Moisture, AtTheSnap, 1e-6, "no time in the jar, so no water has left the buds");
 	Hours(Jar, Rules, 24);
 	Burp(Jar, Rules);
@@ -762,7 +762,7 @@ SIM_TEST("taking a jar back to the line restarts the cure and counts what it air
 	EXPECT_TRUE(Batch.Stage == EBatchStage::Drying, "on the line");
 	EXPECT_NEAR(Batch.DryProgress, Aired, 1e-3, "as far along as the jar got it");
 	EXPECT_NEAR(Batch.DryingHours, Hung + (Aired - Reached) * 240.f, 0.3, "counted as time on the line");
-	EXPECT_NEAR(Batch.SpotSpeed, 1.f, 0.0, "on the line, not the rail");
+	EXPECT_TRUE(!Batch.bOnRail, "on the line, not the rail");
 	EXPECT_NEAR(Batch.Touching, 0.f, 0.0, "hung apart");
 	EXPECT_NEAR(Batch.CureHours, 0.f, 0.0, "the cure starts over");
 	EXPECT_NEAR(Batch.Sweat + Batch.SweatInside, 0.f, 0.0, "no jar, no sweat");
@@ -821,7 +821,8 @@ SIM_TEST("rail buds taken down before they are dry count as rushed, the same as 
 	EXPECT_NEAR(GradeBatch(Early, Rules).Smoothness, Judged.Smoothness, 0.3, "sold off the line early");
 	EXPECT_NEAR(GradeBatch(Early, Rules).Aroma, Judged.Aroma, 0.3, "with the same lost smell");
 
-	// Jarred halfway, then burped dry: it is taken as if the whole dry went at the rail's pace.
+	// Jarred halfway, then burped dry: what the jar aired counts as time on the line, so it is kinder
+	// than the rail alone and still not as good as a whole dry on the line.
 	FBatch Jarred = FreshCut(Rules);
 	HangBatch(Jarred, Rules, true, 0.f);
 	HangUntil(Jarred, Rules, 0.5f);
@@ -832,7 +833,8 @@ SIM_TEST("rail buds taken down before they are dry count as rushed, the same as 
 		Burp(Jarred, Rules);
 	}
 	EXPECT_TRUE(GradeBatch(Jarred, Rules).bReadyToSell, "burped dry");
-	EXPECT_NEAR(GradeBatch(Jarred, Rules).Smoothness, Judged.Smoothness, 0.3, "no kinder for finishing in glass");
+	EXPECT_GT(GradeBatch(Jarred, Rules).Smoothness, Judged.Smoothness, "the slow finish in glass counts");
+	EXPECT_LT(GradeBatch(Jarred, Rules).Smoothness, Rules.DrySmoothness - 1.f, "the rushed half still costs");
 }
 
 SIM_TEST("line buds taken down early and a cut not yet hung aren't counted as rushed")
@@ -986,7 +988,7 @@ SIM_TEST("a hung, jarred, sweating batch saves and loads exactly, and goes on th
 	Hours(Jarred, Rules, 50);
 	SetLid(Jarred, Rules, true);
 	Hours(Jarred, Rules, 3);
-	EXPECT_TRUE(Jarred.SpotSpeed != 1.f && Jarred.Touching > 0.f && Jarred.Thickness > 1.f && Jarred.Sweat > 0.f
+	EXPECT_TRUE(Jarred.bOnRail && Jarred.Touching > 0.f && Jarred.Thickness > 1.f && Jarred.Sweat > 0.f
 		&& Jarred.SweatInside > 0.f && Jarred.bLidOff && Jarred.bAired && Jarred.MoldDays > 0.f, "every new value is in use");
 
 	for (const FBatch& Batch : { Hanging, Jarred })
@@ -1066,7 +1068,7 @@ SIM_TEST("a plain batch writes none of the new fields, and a save from before th
 	std::string Problem;
 	EXPECT_TRUE(SaveSim::ReadBatch(Section1, Back, Problem), "the old section loads: " + Problem);
 	const FBatch& Read = Back.Batch;
-	EXPECT_NEAR(Read.SpotSpeed, 1.f, 0.0, "hung on the line");
+	EXPECT_TRUE(!Read.bOnRail, "hung on the line");
 	EXPECT_NEAR(Read.Touching, 0.f, 0.0, "nothing touching");
 	EXPECT_NEAR(Read.Thickness, 1.f, 0.0, "a usual bud");
 	EXPECT_NEAR(Read.Sweat + Read.SweatInside, 0.f, 0.0, "no sweat");
@@ -1077,7 +1079,7 @@ SIM_TEST("a plain batch writes none of the new fields, and a save from before th
 SIM_TEST("a new field that is no real number is refused, never loaded")
 {
 	const FRules Rules = TestRules();
-	float FBatch::* const Fields[] = { &FBatch::SpotSpeed, &FBatch::Touching, &FBatch::Thickness, &FBatch::Sweat,
+	float FBatch::* const Fields[] = { &FBatch::Touching, &FBatch::Thickness, &FBatch::Sweat,
 		&FBatch::SweatInside };
 	for (float FBatch::* const Field : Fields)
 	{
@@ -1091,4 +1093,83 @@ SIM_TEST("a new field that is no real number is refused, never loaded")
 				"refused: " + SimTest::Num(Value));
 		}
 	}
+}
+
+SIM_TEST("a fat harvest hung the careful way on the line doesn't mold before the rail would")
+{
+	const FRules Rules = TestRules();
+	FBatch Line = FreshCut(Rules, 50.f); // well over a usual harvest, so longer on the line than MoldDryDays
+	FBatch Rail = Line;
+	HangBatch(Rail, Rules, true, 0.f);
+	HangUntil(Line, Rules, 1.f);
+	HangUntil(Rail, Rules, 1.f);
+	EXPECT_NEAR(Line.MoldDays, 0.f, 0.0, "mold days on the line");
+	EXPECT_GE(GradeBatch(Line, Rules).Safety, GradeBatch(Rail, Rules).Safety, "safety: line against rail");
+}
+
+SIM_TEST("buds aired below dry weigh no more when they go back on the line")
+{
+	const FRules Rules = TestRules();
+	FBatch Jar = JarredAtSnap(Rules);
+	for (int Hour = 0; Hour < 240; ++Hour)
+	{
+		Hours(Jar, Rules, 1);
+		Burp(Jar, Rules);
+	}
+	const float InJar = WeightGrams(Jar);
+	EXPECT_TRUE(BackToLine(Jar, Rules), "hung again");
+	Hours(Jar, Rules, 1);
+	EXPECT_LE(WeightGrams(Jar), InJar + 1e-4f, "grams after an hour back on the line");
+}
+
+SIM_TEST("with the lid off the buds go on drying, slower than on the line and never past dry")
+{
+	const FRules Rules = TestRules();
+	FBatch Jar = FreshCut(Rules);
+	HangUntil(Jar, Rules, 0.5f);
+	FBatch Line = Jar;
+	MoveToJar(Jar, Rules);
+	EXPECT_TRUE(SetLid(Jar, Rules, true), "lifted");
+	const float Start = Jar.Moisture;
+	Hours(Jar, Rules, 4);
+	Hours(Line, Rules, 4);
+	EXPECT_LT(Jar.Moisture, Start, "it dries");
+	EXPECT_GT(Jar.Moisture, Line.Moisture, "slower than the line");
+	EXPECT_NEAR(Jar.CureHours, 0.f, 0.0, "and nothing cures");
+	Hours(Jar, Rules, 500);
+	EXPECT_NEAR(Jar.Moisture, Rules.DryMoisture, 1e-6, "as far as dry");
+}
+
+SIM_TEST("a branch on the rail dries at whatever the rail's number says now")
+{
+	FRules Rules = TestRules();
+	FBatch Rail = FreshCut(Rules);
+	HangBatch(Rail, Rules, true, 0.f);
+	FBatch Retuned = Rail;
+	Hours(Rail, Rules, 2);
+	Rules.RailDryingSpeed = 3.f;
+	Hours(Retuned, Rules, 2);
+	EXPECT_GT(Retuned.DryProgress, Rail.DryProgress, "the spot is saved, not its speed");
+}
+
+SIM_TEST("a save with a drying number out of its range is refused")
+{
+	const FRules Rules = TestRules();
+	const auto Loads = [](const FBatch& Batch)
+	{
+		SaveSim::FBatchSave Back;
+		std::string Problem;
+		return SaveSim::ReadBatch(SaveSim::WriteBatch(SaveSim::FBatchSave{ true, "GrowersCut", Batch }), Back, Problem);
+	};
+	float FBatch::* const Fields[] = { &FBatch::Touching, &FBatch::Thickness, &FBatch::Sweat, &FBatch::SweatInside };
+	for (float FBatch::* const Field : Fields)
+	{
+		for (const float Value : { -1.f, 1e9f })
+		{
+			FBatch Batch = JarredAtSnap(Rules);
+			Batch.*Field = Value;
+			EXPECT_TRUE(!Loads(Batch), "refused: " + SimTest::Num(Value));
+		}
+	}
+	EXPECT_TRUE(Loads(JarredAtSnap(Rules)), "a sound jar loads");
 }

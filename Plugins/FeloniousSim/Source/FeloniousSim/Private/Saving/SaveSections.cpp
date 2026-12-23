@@ -130,7 +130,7 @@ namespace SaveSim
 			// How it hung and the sweat. Each is left out while it has its plain value, so a save from
 			// before them reads as a batch hung on the line with a dry, closed jar, and version one's
 			// save stays as it was.
-			constexpr std::uint16_t SpotSpeed = 32;
+			constexpr std::uint16_t OnRail = 32;
 			constexpr std::uint16_t Touching = 33;
 			constexpr std::uint16_t Thickness = 34;
 			constexpr std::uint16_t Sweat = 35;
@@ -542,7 +542,10 @@ namespace SaveSim
 				Out.WriteFloat(Tag, Value);
 			}
 		};
-		Changed(SpotSpeed, Batch.SpotSpeed, 1.f);
+		if (Batch.bOnRail)
+		{
+			Out.WriteBool(OnRail, true);
+		}
 		Changed(Touching, Batch.Touching, 0.f);
 		Changed(Thickness, Batch.Thickness, 1.f);
 		Changed(Sweat, Batch.Sweat, 0.f);
@@ -591,14 +594,17 @@ namespace SaveSim
 		Float(MoldDays, Batch.MoldDays);
 		Float(CureHours, Batch.CureHours);
 		Float(Taint, Batch.Taint);
-		Float(SpotSpeed, Batch.SpotSpeed);
+		In.ReadBool(OnRail, Batch.bOnRail);
 		Float(Touching, Batch.Touching);
 		Float(Thickness, Batch.Thickness);
 		Float(Sweat, Batch.Sweat);
 		Float(SweatInside, Batch.SweatInside);
 		In.ReadBool(LidOff, Batch.bLidOff);
 		In.ReadBool(Aired, Batch.bAired);
-		if (!Float.bAllGood)
+		// The drying and jar numbers are multiplied into others, so each has to stay a sensible size.
+		const auto Within = [](float Value, float Most) { return Value >= 0.f && Value <= Most; };
+		if (!Float.bAllGood || !Within(Batch.Touching, 1.f) || !Within(Batch.Thickness, Limits::HighestShare)
+			|| !Within(Batch.Sweat, Limits::HighestShare) || !Within(Batch.SweatInside, Limits::HighestShare))
 		{
 			OutProblem = "The harvested batch in the save is damaged.";
 			return false;

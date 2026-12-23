@@ -213,7 +213,7 @@ How a harvest hangs and how its jar sweats are saved with its buds, as fields 32
 
 | Field | What it holds | Plain value, left out |
 | --- | --- | --- |
-| 32 `SpotSpeed` | How fast its spot dries, the line being 1 | 1 |
+| 32 `OnRail` | It hangs on the rail by the lamp, not on the line | On the line |
 | 33 `Touching` | The share of its branches that touch | 0 |
 | 34 `Thickness` | How much longer its buds take to dry than a usual harvest's | 1 |
 | 35 `Sweat` | The sweat on the surface of jarred buds | 0 |
@@ -221,7 +221,8 @@ How a harvest hangs and how its jar sweats are saved with its buds, as fields 32
 | 37 `LidOff` | The jar's lid is off | Lid on |
 | 38 `Aired` | The lid has been lifted since the jar was filled | Not yet |
 
-- **Two are worked out once and then kept.** `SpotSpeed` comes from `RailDryingSpeed` when a branch is hung, and `Thickness` from `UsualHarvestGrams` and `FatBudDrying` when the plant is cut. A change to those numbers reaches only what is hung or cut after it.
+- **One is worked out once and then kept.** `Thickness` comes from `UsualHarvestGrams` and `FatBudDrying` when the plant is cut. A change to those numbers reaches only what is cut after it. A branch on the rail dries at whatever `RailDryingSpeed` says now.
+- **A number outside its sensible range is refused as damaged:** `Touching` 0 to 1, and `Thickness`, `Sweat` and `SweatInside` 0 to 1,000.
 - **Nothing in Unreal hangs a branch or lifts a lid yet.** These are written ahead, like the rules.
 
 ## Later systems in the save

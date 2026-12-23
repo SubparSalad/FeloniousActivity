@@ -322,7 +322,7 @@ namespace PlantSim
 		float Taint = 0.f;         // 0 to 100: points of safety and smoothness lost to what was sprayed on it (GrowProblems.h)
 
 		// Where and how it hangs.
-		float SpotSpeed = 1.f;     // how fast its spot dries, the line being 1
+		bool bOnRail = false;      // on the rail by the lamp (RailDryingSpeed), not on the line
 		float Touching = 0.f;      // 0 to 1: the share of its branches that touch
 		float Thickness = 1.f;     // how much longer its buds take to dry than a usual harvest's
 
