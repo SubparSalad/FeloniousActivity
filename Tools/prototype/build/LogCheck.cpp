@@ -65,6 +65,22 @@ namespace
 		return Out;
 	}
 
+	// The rules a log says its run was played by. A log that doesn't say comes from before runs could choose.
+	std::string PresetOf(const std::string& Sitting)
+	{
+		std::string Rules = "VersionOne";
+		std::string Text;
+		if (ReadFile(Sitting + ".log", Text))
+		{
+			const SessionSim::FLog Log = SessionSim::ParseLog(Text);
+			if (!Log.Lines.empty())
+			{
+				Log.Lines[0].GetText("rules", Rules);
+			}
+		}
+		return Rules;
+	}
+
 	// What a replay doesn't rebuild: the clock, the seeds and baggies left, the scale between
 	// bags, and Orders, whose running sum it adds up in bigger steps, so the last digit may differ.
 	bool IsLeftOut(const std::string& Name)
@@ -139,15 +155,22 @@ namespace
 int main(int ArgCount, char** Args)
 {
 	const char* Root = std::getenv("SIM_REPO_ROOT");
-	const SessionReplay::FTables Tables = SessionReplay::LoadTables(Root != nullptr ? Root : ".", "VersionOne");
-	for (const std::string& Problem : Tables.Problems)
+	// Each sitting is replayed by the preset its log names, as a real playtest's is.
+	std::map<std::string, SessionReplay::FTables> Loaded;
+	int Failed = ArgCount > 1 ? 0 : 1;
+	for (int Index = 1; Index < ArgCount; ++Index)
 	{
-		std::printf("The data tables don't load: %s\n", Problem.c_str());
-	}
-	int Failed = Tables.Problems.empty() && ArgCount > 1 ? 0 : 1;
-	for (int Index = 1; Index < ArgCount && Tables.Problems.empty(); ++Index)
-	{
-		Failed += Check(Args[Index], Tables) ? 0 : 1;
+		const std::string Preset = PresetOf(Args[Index]);
+		const auto [Tables, bNew] = Loaded.try_emplace(Preset);
+		if (bNew)
+		{
+			Tables->second = SessionReplay::LoadTables(Root != nullptr ? Root : ".", Preset);
+			for (const std::string& Problem : Tables->second.Problems)
+			{
+				std::printf("The data tables don't load for %s: %s\n", Preset.c_str(), Problem.c_str());
+			}
+		}
+		Failed += Tables->second.Problems.empty() && Check(Args[Index], Tables->second) ? 0 : 1;
 	}
 	return Failed == 0 ? 0 : 1;
 }

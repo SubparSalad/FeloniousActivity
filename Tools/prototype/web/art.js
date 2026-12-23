@@ -96,17 +96,19 @@ export function baggies(left) {
 
 // A sealed bag. The label has the product and the size, never the weight:
 // whether it came out light is for the customer to find out.
-export function bag(product, sizeName, scale = 1) {
+export function bag(product, sizeName, scale = 1, grade = '') {
   const lines = labelLines(product);
   const fontSize = Math.min(lines.length > 1 ? 5.8 : 7.2, 64 / Math.max(1, ...lines.map((line) => line.length))).toFixed(1);
   const baselines = lines.length > 1 ? [-17.8, -12] : [-15.5];
+  // Its grade, when the harvest has one, as a tag over the seal.
+  const tag = grade ? `<rect x="-21" y="-60" width="42" height="13" rx="3" fill="#101215" stroke="#f3f1ec"/><text x="0" y="-50.2" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f3f1ec">${escapeHtml(grade.toUpperCase())}</text>` : '';
   return `<g transform="scale(${scale})">
     <path d="M-23 0 C-25 -18 -24 -38 -22 -48 L22 -48 C24 -38 25 -18 23 0 Z" fill="#dfe6ee" fill-opacity="0.82" stroke="#ffffff"/>
     <rect x="-22" y="-54" width="44" height="7" rx="1.5" fill="#c4ced9"/>
     <g transform="translate(0 -29)">${buds(7, 32, 11, 11, 5)}</g>
     <rect x="-19" y="-24" width="38" height="20" rx="1.5" fill="#eee7d8" stroke="#c9bfa7" stroke-width="0.8"/>
     ${lines.map((line, i) => `<text x="0" y="${baselines[i]}" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="#26221c">${escapeHtml(line)}</text>`).join('')}
-    <text x="0" y="${lines.length > 1 ? -6 : -7.5}" text-anchor="middle" font-size="${lines.length > 1 ? 5.8 : 6.6}" fill="#5b5245">${escapeHtml(capital(sizeName))}</text></g>`;
+    <text x="0" y="${lines.length > 1 ? -6 : -7.5}" text-anchor="middle" font-size="${lines.length > 1 ? 5.8 : 6.6}" fill="#5b5245">${escapeHtml(capital(sizeName))}</text>${tag}</g>`;
 }
 
 export function phone(lit, time = '') {
