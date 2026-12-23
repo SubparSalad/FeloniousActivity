@@ -48,6 +48,7 @@
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
+#include "Progression/RunEnd.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
 #include "Fronts/FrontModel.h"
@@ -479,6 +480,12 @@ NOT_SAVED(DeputySim::FPage, WorkedOut, Ending, bCleared, bMissed, Verdict, Argue
 
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)
+NOT_SAVED(RunEndSim::FRunCardRules, FromTables)
+NOT_SAVED(RunEndSim::FRunTally, "no save section yet: it comes with the card in the game, and until then nothing keeps a tally", Earned, Bags, Grams,
+	CustomersLost, RentsPaid, LateNights, Harvests, BestScore, BestGrade)
+NOT_SAVED(RunEndSim::FRunCard, WorkedOut, Ending, Day, Stars, bKeptRoom, bGoodBud, bEarnedEnough, RentsPaid, RentsDue, LateNights, EarnedUSD, TargetUSD,
+	CashUSD, Harvests, BestScore, GoodScore, BestGrade, Bags, Grams, CustomersLost, LeftGrams)
+NOT_SAVED(RunEndSim::FKeptCard, "no save section yet: it comes with the card in the game, beside the tally", bTaken, Card)
 NOT_SAVED(SkillSim::FRules, FromTables)
 NOT_SAVED(SkillSim::FSource, FromTables)
 NOT_SAVED(SkillSim::FMilestone, FromTables)
