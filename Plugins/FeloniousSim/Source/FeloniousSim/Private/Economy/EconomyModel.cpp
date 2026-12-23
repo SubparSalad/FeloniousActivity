@@ -136,6 +136,21 @@ namespace EconomySim
 			return 0.5f * (Grams + Smaller);
 		}
 
+		// The smallest package that is anybody's usual order, or -1.
+		int SmallestOrder(const FSetup& Setup)
+		{
+			int Smallest = -1;
+			for (const FCustomer& Customer : Setup.Customers)
+			{
+				if (IsValidPackage(Setup, Customer.UsualOrder) && (Smallest < 0
+					|| Setup.PackageSizes[static_cast<size_t>(Customer.UsualOrder)].Grams < Setup.PackageSizes[static_cast<size_t>(Smallest)].Grams))
+				{
+					Smallest = Customer.UsualOrder;
+				}
+			}
+			return Smallest;
+		}
+
 		FMinute PendingMinute(const FSetup& Setup, const FOrder& Order)
 		{
 			switch (Order.Status)
@@ -1088,6 +1103,18 @@ namespace EconomySim
 		}
 		const float Share = (Bag.Score - Setup.GradeAtScore[Below]) / (Setup.GradeAtScore[Above] - Setup.GradeAtScore[Below]);
 		return Low + (GradeMultiplier(Setup, static_cast<PlantSim::EGrade>(Above)) - Low) * Share;
+	}
+
+	float SmallestOrderGrams(const FSetup& Setup)
+	{
+		const int Package = SmallestOrder(Setup);
+		return Package < 0 ? 0.f : Setup.PackageSizes[static_cast<size_t>(Package)].Grams;
+	}
+
+	float LightestBagTaken(const FSetup& Setup)
+	{
+		const int Package = SmallestOrder(Setup);
+		return Package < 0 ? 0.f : SmallestAcceptableGrams(Setup, Package);
 	}
 
 	bool IsFinalOffer(const FEconomy& Economy, const FSetup& Setup, int OrderId)

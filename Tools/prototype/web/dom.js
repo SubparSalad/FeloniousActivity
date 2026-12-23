@@ -83,7 +83,8 @@ export async function copyText(text, button, spare) {
 }
 
 // A button that has to be held until it fills, or, with "press on and off",
-// pressed twice. Used where a stray touch must not count: seal, sleep, count.
+// pressed twice. Used where a stray touch must not count: sealing a bag. A hold belongs to
+// what you were looking at: leaving the page, or a card coming up, lets go of it.
 const ARMED_MS = 3000;
 
 export function wireHold(button, { ms, settings, onDone, onStart }) {
@@ -109,15 +110,16 @@ export function wireHold(button, { ms, settings, onDone, onStart }) {
     const start = performance.now();
     const length = Math.max(150, ms());
     if (onStart) onStart();
+    // The clock runs on while the page is away, so a hold left alone would come back full.
+    const ends = [[button, 'pointerup'], [button, 'pointerleave'], [button, 'pointercancel'], [window, 'blur'], [document, 'visibilitychange']];
     const stop = () => {
       cancelAnimationFrame(frame);
       fill(0);
-      button.removeEventListener('pointerup', stop);
-      button.removeEventListener('pointerleave', stop);
-      button.removeEventListener('pointercancel', stop);
+      for (const [target, type] of ends) target.removeEventListener(type, stop);
     };
     const step = () => {
-      if (button.closest('[inert]')) { stop(); return; } // something came up over the button
+      // Something came up over the button, or took its whole screen away.
+      if (!button.isConnected || button.closest('[inert]')) { stop(); return; }
       const share = (performance.now() - start) / length;
       fill(share);
       if (share >= 1) {
@@ -127,9 +129,7 @@ export function wireHold(button, { ms, settings, onDone, onStart }) {
       }
       frame = requestAnimationFrame(step);
     };
-    button.addEventListener('pointerup', stop);
-    button.addEventListener('pointerleave', stop);
-    button.addEventListener('pointercancel', stop);
+    for (const [target, type] of ends) target.addEventListener(type, stop);
     frame = requestAnimationFrame(step);
   });
 

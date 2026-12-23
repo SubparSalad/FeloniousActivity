@@ -342,6 +342,7 @@ namespace PlantSim
 		float CutRipeness = -1.f;                  // 1 anywhere in the ripe window, under 1 cut early, over 1 left too long. Below 0: not known
 		ETrouble WorstTrouble = ETrouble::None;    // the trouble that stressed the plant most
 		float WorstTroubleStress = 0.f;            // how much stress that trouble added, so a passing one can be left unmentioned
+		float Light = -1.f;                        // the average light its buds got, 1 is all they can use. It weakens a bud long before it's a trouble. Below 0: not known
 
 		// Where and how it hangs.
 		bool bOnRail = false;      // on the rail by the lamp (RailDryingSpeed), not on the line

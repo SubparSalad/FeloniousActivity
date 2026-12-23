@@ -1009,6 +1009,32 @@ SIM_TEST("three sales fill the jar in steps, and the day's summary counts them")
 	EXPECT_TRUE(Economy.Today.Day == 2 && Economy.Today.MoneyIn == 0, "day 2 starts a fresh ledger");
 }
 
+SIM_TEST("the lightest bag anybody takes: a hair less and nobody who orders can be sold it")
+{
+	const float Lightest = LightestBagTaken(Setup());
+	float SmallestOrder = 1e9f;
+	int WhoTakes = 0;
+	for (int Index = 0; Index < static_cast<int>(Setup().Customers.size()); ++Index)
+	{
+		SmallestOrder = std::min(SmallestOrder, UsualGrams(Index));
+		for (const float Grams : { Lightest, Lightest - 0.01f })
+		{
+			int Order = 0;
+			FEconomy Economy = WithCustomerAtDoor(Index, Setup().Rules.StartingPricePerGram, 1, Order);
+			FEvents Events;
+			const bool bTaken = OfferBag(Economy, Setup(), Order, Bag(Grams), Events) != EOfferResult::BagTooLight;
+			EXPECT_TRUE(!bTaken || Grams == Lightest, "nobody takes less than the lightest bag");
+			WhoTakes += bTaken ? 1 : 0;
+		}
+	}
+	EXPECT_GT(WhoTakes, 0, "somebody takes the lightest bag");
+	EXPECT_LT(Lightest, SmallestOrder, "a little short is still taken");
+	EXPECT_NEAR(SmallestOrderGrams(Setup()), SmallestOrder, 0.0001f, "the smallest bag anybody orders");
+	FSetup Nobody = Setup();
+	Nobody.Customers.clear();
+	EXPECT_NEAR(LightestBagTaken(Nobody) + SmallestOrderGrams(Nobody), 0.f, 0.0001f, "nobody orders, so there's no such bag");
+}
+
 SIM_TEST("a regular only texts when their budget covers their usual bag, and it refills on payday")
 {
 	const int Lenny = Customer("Lenny");
@@ -1729,8 +1755,11 @@ SIM_TEST("in the grower's cut a moldy bag is refused at the door and stays yours
 {
 	const int Lenny = Customer("Lenny");
 	const FCents Price = CustomerRow("Lenny").PaysPerGram; // a price they pay without a word
-	const float Line = Cut().Rules.RefuseBelowSafety;
-	EXPECT_TRUE(Line > 0.f && Setup().Rules.RefuseBelowSafety == 0.f, "only the cut's preset has a line");
+	// The page's half turns the line on: it has to have words for a refusal first.
+	FSetup Strict = Cut();
+	Strict.Rules.RefuseBelowSafety = 70.f;
+	const float Line = Strict.Rules.RefuseBelowSafety;
+	EXPECT_TRUE(Setup().Rules.RefuseBelowSafety == 0.f, "version one has no line");
 	FBag Moldy = Bag(UsualGrams(Lenny));
 	Moldy.Safety = Line - 1.f;
 
@@ -1738,19 +1767,19 @@ SIM_TEST("in the grower's cut a moldy bag is refused at the door and stays yours
 	int Order = 0;
 	FEconomy Economy = WithCustomerAtDoor(Lenny, Price, 1, Order);
 	const FCents Cash = Economy.Cash;
-	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Moldy, Events) == EOfferResult::BagMoldy, "a moldy bag is refused");
+	EXPECT_TRUE(OfferBag(Economy, Strict, Order, Moldy, Events) == EOfferResult::BagMoldy, "a moldy bag is refused");
 	const FOrder* Open = FindOrder(Economy, Order);
 	EXPECT_TRUE(Events.empty() && Economy.Cash == Cash && Economy.Today.BagsSold == 0 && Open != nullptr
 		&& Open->Status == EOrderStatus::AtDoor && Open->Bag.Grams == 0.f, "nothing changes: they're still at the door");
 	Moldy.Safety = std::nanf("");
-	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Moldy, Events) == EOfferResult::BagMoldy, "a safety that isn't a number is refused too");
+	EXPECT_TRUE(OfferBag(Economy, Strict, Order, Moldy, Events) == EOfferResult::BagMoldy, "a safety that isn't a number is refused too");
 	Moldy.Safety = Line;
-	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Moldy, Events) == EOfferResult::Sold, "a bag right on the line sells");
+	EXPECT_TRUE(OfferBag(Economy, Strict, Order, Moldy, Events) == EOfferResult::Sold, "a bag right on the line sells");
 
 	FBag Crumb = Bag(0.1f);
 	Crumb.Safety = 0.f;
 	Economy = WithCustomerAtDoor(Lenny, Price, 1, Order);
-	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Crumb, Events) == EOfferResult::BagTooLight, "the weight is looked at first");
+	EXPECT_TRUE(OfferBag(Economy, Strict, Order, Crumb, Events) == EOfferResult::BagTooLight, "the weight is looked at first");
 	Moldy.Safety = 0.f;
 	EXPECT_TRUE(OfferBag(Economy, Setup(), Order, Moldy, Events) == EOfferResult::Sold, "version one is as it was");
 }
@@ -1763,7 +1792,8 @@ SIM_TEST("the grower's cut comes with a branch from the Plumber, about an eighth
 	EXPECT_NEAR(Rules.BranchGrams, Eighth >= 0 ? Cut().PackageSizes[static_cast<size_t>(Eighth)].Grams : 0.f, 0.5, "about an eighth once dry");
 
 	const PlantSim::FStrain& Strain = PlantData().Strain("ShortNotice");
-	const PlantSim::FRules& Plants = PlantData().RulesRow("GrowersCut");
+	PlantSim::FRules Plants = PlantData().RulesRow("GrowersCut");
+	Plants.WetMoisture = 0.75f; // the page's half turns cutting wet on
 	PlantSim::FBatch Branch;
 	EXPECT_TRUE(PlantSim::GiftBranch(Strain, Plants, Rules.BranchGrams, Rules.BranchQuality, Branch), "a page can hang it");
 	EXPECT_NEAR(Branch.DryGrams / (1.f - Plants.DryMoisture), Rules.BranchGrams, 1e-4, "it dries to the preset's weight");

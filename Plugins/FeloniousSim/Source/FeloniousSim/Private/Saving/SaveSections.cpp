@@ -37,7 +37,7 @@ namespace SaveSim
 	// Add it to WritePlantModel and ReadPlantModel (or the batch pair) below with a new
 	// field number, then update the size here. That keeps every field in the save.
 	static_assert(sizeof(PlantSim::FPlant) == 228, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
-	static_assert(sizeof(PlantSim::FBatch) == 100, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FBatch) == 104, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
 
 	namespace
 	{
@@ -144,6 +144,7 @@ namespace SaveSim
 			constexpr std::uint16_t SweatInside = 36;
 			constexpr std::uint16_t LidOff = 37;
 			constexpr std::uint16_t Aired = 38;
+			constexpr std::uint16_t Light = 48; // after the drying line's and the jar's 32 to 47
 		}
 
 		// Reads floats and remembers whether any of them was not a real number of a
@@ -596,6 +597,10 @@ namespace SaveSim
 		{
 			Out.WriteFloat(WorstTroubleStress, Batch.WorstTroubleStress);
 		}
+		if (Batch.Light != PlantSim::FBatch{}.Light)
+		{
+			Out.WriteFloat(Light, Batch.Light);
+		}
 	}
 
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem)
@@ -634,6 +639,7 @@ namespace SaveSim
 		Float(Taint, Batch.Taint);
 		Float(CutRipeness, Batch.CutRipeness);
 		Float(WorstTroubleStress, Batch.WorstTroubleStress);
+		Float(Light, Batch.Light);
 		std::int32_t TroubleValue = 0;
 		In.ReadInt32(WorstTrouble, TroubleValue);
 		In.ReadBool(OnRail, Batch.bOnRail);

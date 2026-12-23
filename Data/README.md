@@ -362,7 +362,7 @@ Three tables hold the closet's air, the nine problems and the seven remedies. Wh
 
 ## Drying and jars (the grower's cut)
 
-The rules for [the grower's cut](../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) remember how a harvest was hung, and make jarred buds sweat until their lid is lifted. Only the `GrowersCut` preset switches them on, and no build plays it yet.
+The rules for [the grower's cut](../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) remember how a harvest was hung, and make jarred buds sweat until their lid is lifted. Only the `GrowersCut` rows hold these numbers. The browser game plays that preset and can't dry buds yet, so two switches are still off: `WetMoisture` in its `DT_PlantRules` row is 0.12 (the same as `DryMoisture`, so a harvest comes off dry) and `RefuseBelowSafety` is 0. The change that brings the drying line to the page sets them to 0.75 and 70, which is what the numbers were measured with.
 
 **The new `DT_PlantRules` columns.** Their days are the plant's days, like the other day columns: at `BiologySpeed` 20, 10 days on the line is 12 game hours. The other presets have numbers that leave drying and jars as they were.
 
@@ -376,7 +376,7 @@ The rules for [the grower's cut](../docs/one-room-demo.md#the-growers-cut-what-m
 
 **The new `DT_GameRules` columns.**
 
-- **Moldy bags.** A bag whose safety is below `RefuseBelowSafety` (70 in `GrowersCut`; 0 means never) is turned down at the door and stays yours. Mold and leaf spray take safety down.
+- **Moldy bags.** A bag whose safety is below `RefuseBelowSafety` (70 once the page can show it; 0 means never) is turned down at the door and stays yours. Mold and leaf spray take safety down.
 - **Plumber's branch.** `BranchGrams` is what one fresh-cut branch from Plumber weighs once dry (0 means no branch), and `BranchQuality` how well it was grown, 0 to 1.
 
 ## Money (stage 3, switched off in the demo)

@@ -32,9 +32,17 @@ namespace
 		return Loaded;
 	}
 
+	// The row, with the switch the browser page's half turns on: until the page can dry
+	// buds, the row itself hands a harvest over dry (WetMoisture the same as DryMoisture).
 	const FRules& Cut()
 	{
-		return Data().RulesRow("GrowersCut");
+		static const FRules Wet = []
+		{
+			FRules Rules = Data().RulesRow("GrowersCut");
+			Rules.WetMoisture = 0.75f;
+			return Rules;
+		}();
+		return Wet;
 	}
 
 	// One number out of any other table, by row and column.
@@ -60,10 +68,10 @@ namespace
 		return static_cast<int>(Number("Core/DT_GameRules.csv", "GrowersCut", Column));
 	}
 
-	// Below this safety the door turns a bag away.
+	// Below this safety the door turns a bag away, once the page half sets RefuseBelowSafety.
 	float RefusedBelow()
 	{
-		return Number("Core/DT_GameRules.csv", "GrowersCut", "RefuseBelowSafety");
+		return 70.f;
 	}
 
 	struct FPlants
