@@ -111,6 +111,7 @@ namespace SimTest
 		const FFrontNames& Businesses = SimTest::SaveTables().FrontNames;
 		Each("fronts", Section::Fronts, SimTest::SaveSample::Fronts(), [&Businesses](const FrontSim::FFronts& In) { return WriteFronts(In, Businesses); },
 			[&Businesses](const FSection& Saved, FrontSim::FFronts& Out, std::string& Problem) { return ReadFronts(Saved, Businesses, Out, Problem); });
+		Each("away", Section::Away, SimTest::SaveSample::Away(), &WriteAway, &ReadAway);
 		const FDeputyNames Leads = FullDeputy();
 		Each("deputy", Section::Deputy, SimTest::SaveSample::Deputy(), [&Leads](const DeputySim::FHour& In) { return WriteDeputy(In, Leads); },
 			[&Leads](const FSection& Saved, DeputySim::FHour& Out, std::string& Problem) { return ReadDeputy(Saved, Leads, Out, Problem); });

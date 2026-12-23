@@ -19,6 +19,7 @@
 
 #include "SaveCoverage.h"
 
+#include "Away/AwayModel.h"
 #include "Case/CaseModel.h"
 #include "Crafting/CraftModel.h"
 #include "Crafting/CraftTrail.h"
@@ -57,6 +58,7 @@
 #include "Rivals/RivalStreet.h"
 #include "Road/RoadCase.h"
 #include "Road/RoadModel.h"
+#include "Saving/AwaySaveSections.h"
 #include "Saving/BankSaveSections.h"
 #include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
@@ -237,6 +239,13 @@ SAVE_FIELDS(FrontSim::FBroken, Machine, Fault, bOld, FixedOn)
 SAVE_FIELDS(FrontSim::FLastWeek, Words, FullPercent, News, TurnedAway)
 SAVE_FIELDS(FrontSim::FVisit, Step, LetterDay, Day, Asked)
 SAVE_FIELDS(FrontSim::FAsked, Question, Answer)
+
+// While you're away: section 67
+SAVE_FIELDS(AwaySim::FAway, Online, LeftAt, LeftDay, BackAt, SeenAt, SeenDay, BusinessHoursRun, PoliceHoursRun, VacationDays, VacationFrom,
+	VacationAgainAt, bRaidedThisAbsence, Held, Report)
+SAVE_FIELDS(AwaySim::FHeld, Suspect, Type, ApprovedMinute, SignedAt, bSignedOnline, bWaiting, SuspectBackAt, SuspectSeenAt, SuspectSpent)
+SAVE_FIELDS(AwaySim::FReport, bUnread, AwayHours, bVacation, BusinessHours, PoliceHours, bClosed, bDormant, RegularsDriftPercent, TurfLeftPercent,
+	bRaided, bFullSearch, CashTaken, BagsTaken, GramsTaken, bGrowTaken, bStashFound)
 
 // ---------------------------------------------------------------------------
 // Not saved
@@ -476,6 +485,14 @@ NOT_SAVED(DeputySim::FData, FromTables)
 NOT_SAVED(DeputySim::FNews, HandedOver, Card, bCantUse, bHolds, bCleared, bTell, bTalk, bLie, bLawyer, bFound, bWentDark, bOver)
 NOT_SAVED(DeputySim::FAnswer, HandedOver, Ruling, bThin, Notes, NoteCount)
 NOT_SAVED(DeputySim::FPage, WorkedOut, Ending, bCleared, bMissed, Verdict, Argued, bSearchFell, Court, Sentence)
+
+// While you're away
+NOT_SAVED(AwaySim::FRules, FromTables)
+NOT_SAVED(AwaySim::FCameBack, HandedOver, bWasAway, bVacation, BillDays, LeftDay, RegularsDriftPercent, WinBackTimes, TurfLeftPercent)
+NOT_SAVED(AwaySim::FFinds, HandedOver, bGrowInSight, bPackagingInSight, bNotebookInSight, bCaseNamesStash)
+NOT_SAVED(AwaySim::FRaid, HandedOver, bServed, Lost, Result, bGrowTaken, bStashSealed) // what it took is saved by whatever held it, in the same action
+NOT_SAVED(AwaySim::FBeforeYouGo, WorkedOut, CashInSight, BagsInSight, bGrowInSight, CashHidden, BagsHidden, Banked)
+NOT_SAVED(AwaySim::FTrouble, HandedOver, bCuffed, bChased, bPoliceInSight)
 
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)

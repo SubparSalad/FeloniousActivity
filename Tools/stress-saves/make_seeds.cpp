@@ -175,7 +175,11 @@ int main(int, char** Args)
 		const auto Fronts = [](const SimTest::PlayFronts::FBusiness& In) { return WriteFronts(In.Fronts, SimTest::PlayFronts::Names()); };
 		Along(Section::Fronts, SoloPlayerSaveKey, SimTest::PlayFronts::Start(), 1200, &SimTest::PlayFronts::Step, Fronts);
 		Along(Section::Deputy, "", SimTest::PlayDeputy::Start(), 1200, &SimTest::PlayDeputy::Step, Deputy);
+		AwaySim::FAway Server; // a crew of one, on since the start
+		AwaySim::Joined(Server, Tables().Away.Rules, 1'800'000'000, false);
+		Along(Section::Away, "", Server, 600, &StepAway, &WriteAway);
 		namespace Sample = SimTest::SaveSample;
+		One(Section::Away, "", WriteAway(Sample::Away()));
 		One(Section::Plant, "Pot1", WritePlant(Sample::Pot()));
 		One(Section::GrowRoom, DemoGrowRoomSaveKey, WriteGrowRoom(Sample::Closet()));
 		One(Section::Player, SoloPlayerSaveKey, WritePlayer(Sample::Player(), Tables().Skills.Data));

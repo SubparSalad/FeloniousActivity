@@ -69,6 +69,7 @@ MODELS = {
     "GearModelColumns.h": {"WearNumberColumns": "DT_GearWear"},
     "GrowRoomColumns.h": {"RoomNumberColumns": "DT_GrowRoomRules", "ProblemNumberColumns": "DT_GrowProblems",
                           "RemedyNumberColumns": "DT_GrowRemedies"},
+    "AwayModelColumns.h": {"RulesNumberColumns": "DT_AwayRules"},
 }
 NUMBER_LIST = re.compile(r"TNumberColumn<\w+>\s+(\w+)\[\]\s*=\s*\{(.*?)\n\s*\};", re.S)
 NUMBER_LIMITS = re.compile(r'\{\s*"(\w+)",\s*&\w+::\w+,\s*(-?[\d.]+)f?,\s*(-?[\d.]+)f?\s*\}')

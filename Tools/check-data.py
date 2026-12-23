@@ -3052,6 +3052,32 @@ TABLES.update({
     },
 })
 
+# While you're away (Data/Away, docs/mechanics/13-while-youre-away.md): community servers, from Update 4. The limits are
+# the ones in Public/Away/AwayModelColumns.h.
+TABLES.update({
+    "Away/DT_AwayRules.csv": {
+        "Release": RELEASE,
+        "PaperRaids": ("int", 0, 1),
+        "FullSearchIfSignedOnline": ("int", 0, 1),
+        "OfflineAfterMinutes": ("num", 1, 59),
+        "RunWindowDays": ("num", 1, 60),
+        "RegularsWaitDays": ("num", 0, 60),
+        "RegularsDriftPercentPerDay": PERCENT,
+        "RegularsDriftMostPercent": ("num", 0, 99),
+        "WinBackTimes": ("num", 1, 10),
+        "TurfHalfLifeDays": ("num", 1, 365),
+        "VacationMostDays": ("int", 1, 365),
+        "VacationCooldownDays": ("num", 0, 365),
+        "DormantAfterDays": ("num", 1, 365),
+        "WarrantWaitHours": ("num", 1, 168),
+        "LoginGraceMinutes": ("num", 0, 120),
+        "LogOffArrestSeconds": ("num", 0, 3600),
+        "SecureCashUSD": MONEY,
+        "SecureBags": ("int", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 TABLE_PATHS = {Path(relative).stem: relative for relative in TABLES}
 
 # Rows version one can't do without, and what each one is. Nothing else in the tables points at them, so without this
@@ -3074,6 +3100,7 @@ LOOKED_UP = {
     "World/DT_PropertyRules.csv": {"Stage3": "renting the house plays by it in stage 3", "Update1": "the lock-up and the grow house arrive with it in Update 1"},
     "World/DT_TravelModes.csv": {"Walk": "you can always go on foot"},
     "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
+    "Away/DT_AwayRules.csv": {"CommunityServer": "the rules for while you're away play by it on community servers"},
     "Deputy/DT_DeputyJudge.csv": dict.fromkeys(
         ["Approved", "ApprovedThin", "ComeBackWithMore", "TooWeak", "NotCorroborated", "Stale", "Tainted", "NoPlaceNamed",
          "Counts", "NotConfirmed", "OtherDoor", "OldNews", "CantUse"], "the judge can answer that"),
@@ -3128,6 +3155,10 @@ CLIMBS = {
     ],
     "Deputy/DT_DeputyRules.csv": [
         ("NoticeWaryAt < NoticeMovesAt", "2C looks wary before everything moves, so there's a warning first."),
+    ],
+    "Away/DT_AwayRules.csv": [
+        ("LoginGraceMinutes < OfflineAfterMinutes", "Leaving just after logging in must not turn a waiting search into an easier one."),
+        ("RunWindowDays <= DormantAfterDays", "The businesses shut before the property does."),
     ],
     "Hallway/DT_HallRoutines.csv": [
         ("FromHour < ToHour", "A routine starts and ends on the same day."),

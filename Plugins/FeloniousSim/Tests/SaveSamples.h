@@ -20,6 +20,7 @@
 #include "RoadData.h"
 #include "SkillData.h"
 
+#include "Away/AwayModel.h"
 #include "Case/CaseModel.h"
 #include "Crew/CrewModel.h"
 #include "Custody/CustodyModel.h"
@@ -792,6 +793,62 @@ namespace SimTest
 			Hour.Ending = EEnding::LetGo;
 			Hour.Random = CraftSim::SeededRandom(99);
 			return Hour;
+		}
+
+		// A week's vacation on a community server: a search and an arrest waiting for two of the
+		// crew, the second one's suspect back once already, and a report nobody has read. Its
+		// times are real seconds, not in-game minutes.
+		inline AwaySim::FAway Away()
+		{
+			using namespace AwaySim;
+			constexpr FSec Left = 1'800'000'000;
+			constexpr FSec Hour = 60 * 60;
+			FAway Away;
+			Away.LeftAt = Left;
+			Away.LeftDay = 12;
+			Away.BackAt = Left - 40 * 24 * Hour;
+			Away.SeenAt = Left - 90;
+			Away.SeenDay = 12;
+			Away.BusinessHoursRun = 30;
+			Away.PoliceHoursRun = 54;
+			Away.VacationDays = 7;
+			Away.VacationFrom = Left;
+			Away.VacationAgainAt = Left - 26 * 24 * Hour;
+			Away.bRaidedThisAbsence = true;
+			FHeld Search;
+			Search.Suspect = "Player1";
+			Search.ApprovedMinute = Now - 600;
+			Search.SignedAt = Left + 3 * Hour;
+			Search.bSignedOnline = true;
+			Search.bWaiting = true;
+			FHeld Arrest;
+			Arrest.Suspect = "Player2";
+			Arrest.Type = CaseSim::EWarrant::Arrest;
+			Arrest.ApprovedMinute = Now - 60;
+			Arrest.SignedAt = Left - 2 * Hour;
+			Arrest.bWaiting = true;
+			Arrest.SuspectBackAt = Left - 900;
+			Arrest.SuspectSeenAt = Left - 300;
+			Arrest.SuspectSpent = 420;
+			Away.Held = { Search, Arrest };
+			FReport& Report = Away.Report;
+			Report.bUnread = true;
+			Report.AwayHours = 200;
+			Report.bVacation = true;
+			Report.BusinessHours = 50;
+			Report.PoliceHours = 168;
+			Report.bClosed = true;
+			Report.bDormant = true;
+			Report.RegularsDriftPercent = 12.5f;
+			Report.TurfLeftPercent = 37.5f;
+			Report.bRaided = true;
+			Report.bFullSearch = true;
+			Report.CashTaken = 123'450;
+			Report.BagsTaken = 3;
+			Report.GramsTaken = 10.5f;
+			Report.bGrowTaken = true;
+			Report.bStashFound = true;
+			return Away;
 		}
 	}
 }

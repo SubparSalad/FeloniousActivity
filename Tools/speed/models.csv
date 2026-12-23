@@ -58,4 +58,6 @@ Saving/RivalSaveSections,Save Load,
 Saving/PropertySaveSections,Save Load,
 Saving/FrontSaveSections,Save Load,
 Saving/DeputySaveSections,,The deputy test's save: switched off everywhere and written only when the player does something
+Saving/AwaySaveSections,,Written when somebody comes or goes on an always-on server (Update 4)
 Playtest/SessionLog,,"Writes a line for each thing a player does, in a playtest only"
+Away/AwayModel,,"Runs when somebody comes or goes and once for each hour away, only on an always-on server (Update 4)"

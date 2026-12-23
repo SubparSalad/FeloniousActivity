@@ -1,6 +1,7 @@
 // Shared by the save stress tools (README.md): the data tables, a tree view of saved fields, and structure-aware mutation.
 #pragma once
 
+#include "AwayData.h"
 #include "CraftData.h"
 #include "EconomyData.h"
 #include "GearData.h"
@@ -22,6 +23,7 @@
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
 #include "Progression/SkillModel.h"
+#include "Saving/AwaySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
@@ -79,10 +81,11 @@ namespace Stress
 		float SmellCut = SimTest::FCraftData::Number(Craft.Equipment, "Baggies_100", "SmellReductionPercent");
 		SimTest::FGearData Gear = SimTest::LoadGearData(Root() + "/Data");
 		GearSim::FWear ScaleWear = Gear.In("Scale_Pocket", 6); // in a version where scales drift
+		SimTest::FAwayDataLoad Away = SimTest::LoadAwayData(Root() + "/Data");
 
 		FTables()
 		{
-			for (const auto* List : { &Plants.Problems, &Rooms.Problems, &VersionOne.Problems, &Remembering.Problems, &Craft.Problems, &Heat.Problems, &Skills.Problems, &Gear.Problems })
+			for (const auto* List : { &Plants.Problems, &Rooms.Problems, &VersionOne.Problems, &Remembering.Problems, &Craft.Problems, &Heat.Problems, &Skills.Problems, &Gear.Problems, &Away.Problems })
 			{
 				for (const std::string& Problem : *List)
 				{
@@ -277,6 +280,8 @@ namespace Stress
 			for (const char* Name : DeputySim::PhaseNames) { Out.push_back(Name); }
 			for (const char* Name : DeputySim::EndingNames) { Out.push_back(Name); }
 			for (const char* Name : DeputySim::FindNames) { Out.push_back(Name); }
+			for (const char* Name : CaseSim::WarrantNames) { Out.push_back(Name); }
+			for (const char* Suspect : { "Player1", "Player2" }) { Out.push_back(Suspect); } // whose warrants the away rules hold
 			for (int Event = 0; Event < EconomySim::TrustEventCount; ++Event) { Out.push_back(EconomySim::TrustEventName(static_cast<EconomySim::ETrustEvent>(Event))); }
 			return Out;
 		}();

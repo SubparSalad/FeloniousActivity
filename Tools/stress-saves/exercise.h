@@ -475,6 +475,95 @@ namespace Stress
 		}
 	}
 
+	// ---- while you're away ----
+
+	// Time passes on the server's clock, somebody comes or goes, and the police act on a warrant.
+	// Only the away state is saved here, so the rest of the server is made new each step.
+	inline void StepAway(AwaySim::FAway& Away, int Number, std::string&)
+	{
+		SimTest::FScriptDice Dice(Number);
+		const AwaySim::FRules& Rules = Tables().Away.Rules;
+		const SimTest::FSaveTables& Later = SimTest::SaveTables();
+		// From the latest moment the save knows of, on a clock that stays in the years a server can.
+		const AwaySim::FSec Latest = std::max({ Away.SeenAt, Away.LeftAt, Away.BackAt, AwaySim::FSec{ 1'800'000'000 } });
+		const AwaySim::FSec Unit = Dice.OneIn(2) ? 60 : Dice.OneIn(2) ? 3600 : 86400;
+		const AwaySim::FSec Now = std::min(Latest, AwaySim::FSec{ 900'000'000'000 }) + Dice.Below(20) * Unit;
+		const int Day = std::min(std::max(Away.SeenDay, Away.LeftDay) + Dice.Below(3), 1'999'999);
+		AwaySim::TakeBusinessHours(Away, Rules, Now);
+		AwaySim::TakePoliceHours(Away, Rules, Now);
+		AwaySim::CountsOnline(Away, Rules, Now);
+		AwaySim::OnVacation(Away, Rules, Now);
+		AwaySim::PlayersMayRob(Away, Rules, AwaySim::EPlace::Stash, Now);
+		AwaySim::RivalsMayMove(Away, Rules, Now);
+		EconomySim::FEvents Events;
+		EconomySim::FEconomy Economy = EconomySim::NewEconomy(Later.Economy.Setup, 480, 7, Events);
+		switch (Dice.Below(8))
+		{
+		case 0:
+		{
+			const AwaySim::FCameBack Back = AwaySim::Joined(Away, Rules, Now, Dice.OneIn(2));
+			AwaySim::PushBills(Economy, Back.LeftDay, Day, Back.BillDays);
+			break;
+		}
+		case 1: AwaySim::Left(Away, Rules, Now, Day); break;
+		case 2: AwaySim::Beat(Away, Now, Day); break;
+		case 3: AwaySim::AfterLoad(Away, Rules); break;
+		case 4: AwaySim::DeclareVacation(Away, Rules, Dice.Below(40), Now); break;
+		case 5: AwaySim::CancelVacation(Away, Rules); break;
+		case 6: AwaySim::ReadReport(Away); break;
+		default:
+		{
+			// A warrant a judge has just signed: often one the save has waiting.
+			std::string Suspect = "Player1";
+			CaseSim::FCase File = CaseSim::NewCase(Later.Case.Data, static_cast<std::uint64_t>(Number), { CaseSim::ELinkKind::Person, 1 },
+				{ CaseSim::ELinkKind::Place, 41 }, 10 * CaseSim::MinutesPerDay);
+			File.Warrant.bActive = true;
+			File.Warrant.Type = Dice.OneIn(3) ? CaseSim::EWarrant::Arrest : CaseSim::EWarrant::Search;
+			File.Warrant.ApprovedAtMinute = File.Minute;
+			File.Warrant.ServeAtMinute = File.Minute + 8 * 60;
+			File.Warrant.ExpiresAtMinute = File.Warrant.ServeAtMinute + 3 * CaseSim::MinutesPerDay;
+			if (!Away.Held.empty() && !Dice.OneIn(3))
+			{
+				const AwaySim::FHeld& Held = Away.Held[static_cast<std::size_t>(Dice.Below(static_cast<int>(Away.Held.size())))];
+				Suspect = Held.Suspect;
+				File.Warrant.Type = Held.Type;
+				File.Warrant.ApprovedAtMinute = Held.ApprovedMinute;
+			}
+			const AwaySim::EServe How = AwaySim::Step(Away, Rules, Suspect, Dice.OneIn(3), File, Now);
+			if (How == AwaySim::EServe::Paper || How == AwaySim::EServe::FullSearch)
+			{
+				static std::vector<std::string> Problems;
+				static const SkillSim::FCarryover Carryover = SimTest::LoadCarryover(Root() + "/Data", Problems);
+				std::vector<CraftSim::FBag> Bags(static_cast<std::size_t>(Dice.Below(4)));
+				LaunderingSim::FMoney Money = LaunderingSim::NewMoney(Later.Money.Setup, 480);
+				StashSim::FStash Stash;
+				CraftSim::FCraftResult Work;
+				Work.Finish = 0.9f;
+				Work.OutputAmount = 1.f;
+				StashSim::Build(Stash, SimTest::PlayStash::Tables(), Work, 480);
+				Economy.Cash = Dice.Below(1'000'000);
+				CustodySim::FHoldings Has;
+				Has.Economy = &Economy;
+				Has.Setup = &Later.Economy.Setup;
+				Has.Bags = &Bags;
+				Has.Stash = &Stash;
+				Has.StashData = &SimTest::PlayStash::Tables();
+				Has.Money = &Money;
+				Has.MoneySetup = &Later.Money.Setup;
+				AwaySim::FFinds Finds;
+				Finds.bGrowInSight = Dice.OneIn(2);
+				Finds.bPackagingInSight = Dice.OneIn(2);
+				Finds.bNotebookInSight = Dice.OneIn(4);
+				Finds.bCaseNamesStash = Dice.OneIn(4);
+				CraftSim::FRandom Random = CraftSim::SeededRandom(static_cast<std::uint32_t>(Number));
+				CustodySim::FHeard Heard;
+				AwaySim::ServeWhileAway(Away, Rules, Suspect, How, Now, Finds, Has, Later.Custody.Data, Carryover, File, Later.Case.Data, Random, Heard);
+			}
+			break;
+		}
+		}
+	}
+
 	// ---- everything a save holds ----
 
 	inline void ExerciseSave(const FSections& Sections, std::uint64_t Seed, const FContext& C, bool bReadersOnly = false)
@@ -721,6 +810,9 @@ namespace Stress
 					[&Names](const DeputySim::FHour& In) { return SaveSim::WriteDeputy(In, Names); }, &SimTest::PlayDeputy::Step);
 				break;
 			}
+			case SaveSim::Section::Away:
+				ExerciseLater<AwaySim::FAway>("away", Section, Rng, C, bReadersOnly, 60, &SaveSim::ReadAway, &SaveSim::WriteAway, &StepAway);
+				break;
 			case SaveSim::Section::Money: Money = &Section; break;
 			case SaveSim::Section::Orders: Orders = &Section; break;
 			case SaveSim::Section::Bills: Bills = &Section; break;

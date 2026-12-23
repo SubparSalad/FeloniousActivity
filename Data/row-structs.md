@@ -2660,3 +2660,7 @@ The tables in [`Deputy/`](Deputy/README.md) belong to the one-hour test after st
 ## Rows for running a front: not yet
 
 The tables in [`Fronts/`](Fronts/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is [Fronts/README.md](Fronts/README.md), the model that reads the stage 3 rows ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Fronts/FrontModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Fronts/FrontModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `FrontVisitRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
+
+## Away rows: not yet
+
+`DT_AwayRules` belongs to Update 4's community servers, so it has no Unreal row struct yet and nothing before then imports it. Until then the column reference is the model that reads it: `FRules` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Away/AwayModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Away/AwayModel.h), with a comment on the fields whose names don't say it all, the column list in `Public/Away/AwayModelColumns.h` next to it, and `Tools/check-data.py`. [While you're away](../docs/mechanics/13-while-youre-away.md) says what each number does.
