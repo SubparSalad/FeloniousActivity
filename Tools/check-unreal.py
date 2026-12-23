@@ -34,6 +34,7 @@ Only the Python standard library is used.
 
 import argparse
 import bisect
+import functools
 import json
 import os
 import re
@@ -174,6 +175,7 @@ class Source:
         return self.include.rsplit("/", 1)[-1]
 
 
+@functools.lru_cache(maxsize=None)     # the self-test reads the same files once per planted mistake
 def blank(text, keep_strings):
     """The text with comments (and, if asked, the insides of strings) turned into spaces."""
     out = list(text)
