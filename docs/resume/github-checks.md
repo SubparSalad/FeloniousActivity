@@ -1,6 +1,6 @@
 # GitHub's checks and merging sooner
 
-Status: first pull request (compiled files reused, checks skipped by file list, script tests in halves) on `claude/project-thread-p5xty8`.
+Status: pull request 295 (compiled files reused, checks skipped by file list, script tests in halves) on `claude/project-thread-p5xty8`.
 Before (45 rounds, 23 Dec, 18:00 to 20:00 UTC): push to all green 11.1 min, worst 16.4. Memory checks 485 s. Waiting for a machine 96 s, worst 10 min.
 Decisions: no required checks and no "must be up to date" rule on main, so whole workflows are skipped by `paths:`. Merge queue needs an organization, so it's out. Main compiles from scratch once a day.
 Done: file lists traced and proven; 6 of 14 re-checks after pulling in main had no clash to fix.

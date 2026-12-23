@@ -2,8 +2,8 @@ name: Compiled files
 description: Lets a pull request reuse the files that main already compiled, and keeps main's for the next one.
 
 # Most of what a check compiles hasn't changed since the last merge. ccache keeps the compiled files, and hands
-# one back only when a file's whole text with every header filled in, its flags and the compiler are all the same
-# as before. Anything else is compiled as usual. Every test still runs every time.
+# one back only when the file and all its headers, its flags and the compiler are the same as before, letter for
+# letter (compiler.sh sees to that). Anything else is compiled as usual. Every test still runs every time.
 #
 #   do: fetch   before the build: puts ccache in the compiler's place and fetches what main compiled
 #   do: keep    after the build: stores what was compiled, on main only
@@ -31,22 +31,21 @@ runs:
         NAME: ${{ inputs.name }}
         ON_MAIN: ${{ github.event_name == 'push' }}
       run: |
-        # A slow day at Ubuntu's servers may cost a minute here, never more.
-        command -v ccache >/dev/null \
-          || timeout 30 sudo apt-get install -y --no-install-recommends ccache \
-          || { timeout 45 sudo apt-get update && timeout 30 sudo apt-get install -y --no-install-recommends ccache; } \
+        # On a slow day at Ubuntu's servers this gives up within a minute and a half.
+        install() { sudo timeout -k 5 25 apt-get install -y --no-install-recommends ccache; }
+        command -v ccache >/dev/null || install || { sudo timeout -k 5 30 apt-get update && install; } \
           || { echo "ccache can't be installed now, so everything is compiled."; exit 0; }
         mkdir -p "$RUNNER_TEMP/ccache" "$RUNNER_TEMP/ccache-bin"
-        for Compiler in g++ clang++; do
-          ln -sf "$(command -v ccache)" "$RUNNER_TEMP/ccache-bin/$Compiler"
+        for Compiler in g++ clang++ c++; do
+          Real="$(command -v "$Compiler")" || continue
+          cp "$GITHUB_ACTION_PATH/compiler.sh" "$RUNNER_TEMP/ccache-bin/$Compiler"
+          echo "$Real" > "$RUNNER_TEMP/ccache-bin/$Compiler.real"
         done
         echo "$RUNNER_TEMP/ccache-bin" >> "$GITHUB_PATH"
         {
           echo "CCACHE_DIR=$RUNNER_TEMP/ccache"
-          # Always reads a file with all its headers, so a new header can't be missed. Comments count too:
-          # g++ reads "falls through" in them.
+          # Always reads a file with all its headers, so a new header can't be missed.
           echo "CCACHE_NODIRECT=true"
-          echo "CCACHE_COMMENTS=true"
           echo "CCACHE_COMPILERCHECK=%compiler% --version"
           echo "CCACHE_STARTED=$(date +%s)"
         } >> "$GITHUB_ENV"
