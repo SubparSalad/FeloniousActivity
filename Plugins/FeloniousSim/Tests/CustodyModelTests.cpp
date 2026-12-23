@@ -285,6 +285,8 @@ SIM_TEST("a mistake in the custody numbers is reported by name")
 {
 	EXPECT_TRUE(Problems(Load().Data) == 0, "the real tables are fine");
 	EXPECT_TRUE(Problems(FData{}) == 0, "and so is a stage with none");
+	EXPECT_TRUE(FData{}.Calendar[static_cast<int>(ECalendar::HomeAgain)] == -1,
+		"a table without HomeAgain leaves its place empty, not pointing at the first event");
 	const std::vector<std::pair<const char*, FData>> Broken = {
 		{ "no free way out", With([](FData& D) { D.Routes[Load().Route("WaitInside")].bActive = false; }) },
 		{ "a bond that gives back more than it costs", With([](FData& D) { D.Routes[Load().Route("Bondsman")].ReturnedPercent = 50.f; }) },
@@ -297,6 +299,7 @@ SIM_TEST("a mistake in the custody numbers is reported by name")
 		{ "prison before it's built", With([](FData& D) { D.Ladder[Load().Rung("PrisonTwo")].bActive = true; }) },
 		{ "a sentence at home with no days", With([](FData& D) { D.Ladder[Load().Rung("Probation")].Days = 0; }) },
 		{ "a week with no rulings", With([](FData& D) { D.Calendar[1] = -1; }) },
+		{ "no day you come home", With([](FData& D) { D.Calendar[static_cast<int>(ECalendar::HomeAgain)] = -1; }) },
 		{ "court on the wrong day", With([](FData& D) { D.Rules.BailWeekDays = 6; }) },
 		{ "no lawyer for the poor", With([](FData& D) { D.Lawyers[0].bActive = false; }) },
 		{ "a letter that comes after itself", With([](FData& D) { D.Work[0].AfterWork = 0; }) },

@@ -5,22 +5,27 @@ Tools/check-data.py knows columns, values and links. The loaders in
 Plugins/FeloniousSim/Tests/*Data.h, and the models' ValidateData and
 ValidateSetup behind them, know rules that it doesn't. This builds a small
 program that calls them all on Data/, so a table the game would refuse is
-refused here too, without building and running every test.
+refused here too, without building and running every test. It reads the
+tables those loaders read, which is not all of them: check-data.py reads all.
 
 The program is kept under Saved/, and built again only when a source file
 changes. Without a C++ compiler there is nothing to build it with, so the
-check is skipped with a note.
+check is skipped with a note. If CXX names a compiler that isn't there, it
+says so and fails.
 
 Usage: python3 Tools/check-loaders.py
 """
 
+import argparse
 import concurrent.futures
 import hashlib
 import os
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,8 +69,8 @@ namespace
 		for (const std::string& Problem : Problems)
 		{
 			// Known and waited for: the electric bill isn't in the selling model yet. WholeGameTests
-			// lets the same line through.
-			if (Problem.find("bills by the unit") != std::string::npos)
+			// lets the same line through. Any other bill by the unit is a mistake.
+			if (Problem.find("row Electricity: bills by the unit") != std::string::npos)
 			{
 				continue;
 			}
@@ -135,6 +140,19 @@ int main(int, char** Arguments)
 		Say(Of("cash"), LoadCashData(Data, Preset).Problems);
 		Say(Of("pre-rolls"), LoadPreRollData(Data, Preset).Problems);
 	}
+	// Some rows of these are picked by no preset yet, and their own tests load them.
+	for (const std::string& Row : Rows(Data + "/Law/DT_CaseRules.csv"))
+	{
+		Say("case, " + Row, LoadCaseData(Data, Row).Problems);
+	}
+	for (const std::string& Row : Rows(Data + "/Road/DT_RoadRules.csv"))
+	{
+		Say("road, " + Row, LoadRoadData(Data, Row).Problems);
+	}
+	for (const std::string& Row : Rows(Data + "/World/DT_PropertyRules.csv"))
+	{
+		Say("property, " + Row, LoadPropertyData(Data, Row).Problems);
+	}
 	// Custody and the deputy are picked by their own rules row, not by a preset.
 	for (const std::string& Row : Rows(Data + "/Custody/DT_CustodyRules.csv"))
 	{
@@ -152,21 +170,22 @@ FLAGS = ["-std=c++20", "-O0", "-ffp-contract=off", "-w"]
 
 
 def build(compiler):
-    """The path of the checking program, building it first if its sources changed."""
+    """The path of the checking program, building it first if its sources changed. `compiler` is a command, as a list."""
     found = subprocess.run(
         ["bash", "-c", 'source "$1/Tools/sim-files.sh" && sim_models "$1"', "bash", str(ROOT)],
         check=True, capture_output=True, text=True).stdout.split()
     models = [SIM / "Source/FeloniousSim/Private" / f"{name}.cpp" for name in found]
 
-    headers = sorted((SIM / "Source/FeloniousSim/Public").rglob("*.h")) + sorted((SIM / "Tests").glob("*.h"))
-    version = subprocess.run([compiler, "--version"], capture_output=True, text=True).stdout
-    key = hashlib.sha256("\0".join([compiler, version, *FLAGS, PROGRAM]).encode())
+    headers = sorted((SIM / "Source/FeloniousSim").rglob("*.h")) + sorted((SIM / "Tests").glob("*.h"))
+    version = subprocess.run([*compiler, "--version"], capture_output=True, text=True).stdout
+    key = hashlib.sha256("\0".join([*compiler, version, *FLAGS, PROGRAM]).encode())
     for path in models + headers:
         key.update(str(path.relative_to(ROOT)).encode() + b"\0" + path.read_bytes() + b"\0")
 
     cache = ROOT / "Saved/CheckLoaders"
     program = cache / key.hexdigest()[:16]
     if program.exists():
+        program.touch()     # still in use, so a run beside this one leaves it alone
         return program
 
     print("  Building the game's table loaders (only when their sources change)...", flush=True)
@@ -179,43 +198,74 @@ def build(compiler):
         objects = [Path(folder) / f"{number}.o" for number in range(len(sources))]
 
         def compile_one(source, target):
-            return subprocess.run([compiler, *FLAGS, *includes, "-c", str(source), "-o", str(target)],
+            return subprocess.run([*compiler, *FLAGS, *includes, "-c", str(source), "-o", str(target)],
                                   capture_output=True, text=True)
 
         with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as pool:
             results = list(pool.map(compile_one, sources, objects))
         linked = Path(folder) / "check-loaders"
         if all(result.returncode == 0 for result in results):
-            results.append(subprocess.run([compiler, *map(str, objects), "-o", str(linked)],
+            results.append(subprocess.run([*compiler, *map(str, objects), "-o", str(linked)],
                                           capture_output=True, text=True))
         failed = [result.stderr for result in results if result.returncode != 0]
         if failed:
             print(failed[0], file=sys.stderr)
             sys.exit("The table loaders didn't build (the compiler's message is above).")
-        for old in cache.iterdir():
-            if old.is_file():
-                old.unlink()
         linked.replace(program)
+    clear_out(cache, keep=program)
     return program
 
 
+def clear_out(cache, keep):
+    """Removes old programs, and folders a stopped build left. Anything under an hour old may belong to a run beside this one."""
+    for old in cache.iterdir():
+        try:
+            if old == keep or time.time() - old.stat().st_mtime < 3600:
+                continue
+            if old.is_dir():
+                shutil.rmtree(old, ignore_errors=True)
+            else:
+                old.unlink()
+        except FileNotFoundError:
+            continue
+
+
+def find_compiler():
+    """The compiler to use as a list of words, [] if there is none, or None if CXX names one that isn't there."""
+    wanted = os.environ.get("CXX", "").strip()
+    if wanted:
+        words = shlex.split(wanted)     # "ccache g++" is two
+        return words if shutil.which(words[0]) else None
+    found = next(filter(None, map(shutil.which, ["c++", "g++", "clang++"])), None)
+    return [found] if found else []
+
+
 def main():
-    wanted = os.environ.get("CXX")
-    candidates = [wanted] if wanted else ["c++", "g++", "clang++"]
-    compiler = next((path for path in map(shutil.which, candidates) if path), None)
+    argparse.ArgumentParser(description="Load every data table with the game's own loaders.").parse_args()
+    compiler = find_compiler()
     if compiler is None:
+        print(f"  ✗ CXX is {os.environ['CXX']!r}, and there is no such program, so the game's table loaders weren't run.")
+        return 1
+    if not compiler:
         print("  - No C++ compiler, so the game's own table loaders weren't run (on CachyOS: sudo pacman -S --needed base-devel).")
         return 0
 
-    result = subprocess.run([str(build(compiler)), str(ROOT / "Data")], capture_output=True, text=True)
+    try:
+        result = subprocess.run([str(build(compiler)), str(ROOT / "Data")], capture_output=True, text=True, errors="replace", timeout=120)
+    except subprocess.TimeoutExpired:
+        print("  ✗ The game's own loaders didn't finish in two minutes. Run bash Tools/test-sim.sh.")
+        return 1
     if result.returncode == 0:
-        print("  ✓ The game's own loaders take every table.")
+        print("  ✓ The game's own loaders take every table they read.")
         return 0
-    print("The game's own loaders refuse these tables:")
+    refused = result.returncode == 1 and result.stdout
+    print("The game's own loaders refuse these tables:" if refused else "The game's own loaders stopped before they could finish:")
     for line in result.stdout.splitlines():
         print(f"  ✗ {line}")
-    if result.returncode != 1:
-        print(f"  ✗ A loader crashed (exit {result.returncode}) before it could say why. Run bash Tools/test-sim.sh.")
+    if not refused:
+        for line in result.stderr.splitlines()[-5:]:
+            print(f"      {line}")
+        print(f"  ✗ A loader crashed (exit {result.returncode}). Run bash Tools/test-sim.sh.")
     return 1
 
 

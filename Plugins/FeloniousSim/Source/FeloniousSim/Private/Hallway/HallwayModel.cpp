@@ -164,9 +164,11 @@ namespace HallwaySim
 			for (const FRoutine& Row : Setup.Routines)
 			{
 				const bool bTheirs = Row.Person == Visit.Person || (Visit.With >= 0 && Row.Person == Visit.With);
-				// The door is taken from FromMinute until the last wait ends, and a note slid under it takes a minute.
-				// A wait past midnight also meets the next day's routines, on whatever weekday that is.
-				const int Until = Visit.ToMinute + std::max(Visit.WaitMinutes, 1);
+				// A visit holds from FromMinute until the latest wait ends, and a note or a key at the end of
+				// it takes one more minute. A wait past midnight also meets the next day's routines, on
+				// whatever weekday that is. A caller kept waiting behind somebody else can stay longer than this.
+				const int AtTheEnd = Visit.IfNoAnswer == ENoAnswer::Note || Visit.IfNoAnswer == ENoAnswer::OwnKey ? 1 : 0;
+				const int Until = Visit.ToMinute + std::max(Visit.WaitMinutes + AtTheEnd, 1);
 				const int Earliest = Row.FromMinute - Row.VaryMinutes;
 				const bool bSameDay = Earliest < Until && Row.ToMinute + Row.VaryMinutes > Visit.FromMinute;
 				const bool bNextDay = Earliest + DayMinutes < Until;

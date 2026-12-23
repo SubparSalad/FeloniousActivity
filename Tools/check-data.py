@@ -37,6 +37,7 @@ import datetime
 import difflib
 import math
 import re
+import struct
 import subprocess
 import sys
 import unicodedata
@@ -3096,13 +3097,33 @@ LOOKED_UP = {
     "Road/DT_RoadRules.csv": {"Update1": "the dog and the checkpoint arrive with it in Update 1"},
     "World/DT_PropertyRules.csv": {"Stage3": "renting the house plays by it in stage 3", "Update1": "the lock-up and the grow house arrive with it in Update 1"},
     "World/DT_TravelModes.csv": {"Walk": "you can always go on foot"},
+    "Core/DT_GameRules.csv": {"VersionOne": "the one-room demo plays by it"},
+    "Economy/DT_Bills.csv": {"Electricity": "the products page counts its price per unit"},
+    "Law/DT_CaseCharges.csv": {"SaleToUndercover": "it's the charge for a sale to an undercover officer"},
+    "Custody/DT_CustodyRules.csv": {"Update3": "the checks on getting caught play it"},
+    "Custody/DT_CustodyEvents.csv": {"HomeAgain": "it's the day you come home"},
     "Custody/DT_Conditions.csv": {"ShowUp": "it holds the hour court opens", "BondCalls": "the calls on bail play by it",
-                                  "DeputyVisits": "the deputy's visits play by it", "Curfew": "appointments have to end before it"},
+                                  "DeputyVisits": "the deputy's visits play by it", "Curfew": "appointments have to end before it",
+                                  **dict.fromkeys(["NoNewArrests", "StayAway", "Classes", "AnkleMonitor", "StayHome", "HoldAJob"],
+                                                  "it's a rule the custody code knows")},
+    "Custody/DT_DefenseWork.csv": dict.fromkeys(["RentPaid", "SteadyWork", "NoStrikes", "Strike", "CaughtLying", "SeenAgain"],
+                                                "it's something the custody code counts"),
+    "Fronts/DT_FrontChores.csv": dict.fromkeys(["CoinRun", "SayHello", "TakeOne"], "the checks on the laundromat play it"),
+    "Progression/DT_Pacing.csv": {"RealPace": "the checks on the laundromat play by it"},
+    "Progression/DT_Rungs.csv": dict.fromkeys(["Delivery", "Supplier", "Operator", "Boss"], "the products page and the rival checks use it"),
+    "Products/DT_LabBatches.csv": {"Double": "the products page compares against it"},
+    "Products/DT_LabSources.csv": dict.fromkeys(["BrickyardPit", "HarborDredge", "QuarryPond"], "the products page plays it"),
+    "Products/DT_ProductEvidence.csv": {"HospitalReport": "the products page plays it"},
+    "Products/DT_ProductListing.csv": {"OnTheCounter": "the products page plays it"},
+    "Rivals/DT_RivalEvidence.csv": dict.fromkeys(["RivalTalks", "SeenWithCrew"], "the checks on the rival crews play it"),
+    "Rivals/DT_RivalMoves.csv": {"CallItIn": "the checks on the rival crews play it"},
+    "Rivals/DT_RivalStanding.csv": {"SaidNoToTerms": "the checks on the rival crews play it"},
+    "Rivals/DT_TurfRules.csv": {"Update1": "the rival crews arrive with it in Update 1", "Update2": "the rival crews play by it in Update 2"},
     "Custody/DT_Deals.csv": dict.fromkeys(["Today", "Midweek", "CourthouseSteps", "Cooperate"], "it's an offer the custody code makes"),
     "Custody/DT_Lawyers.csv": {"PublicDefender": "it's the lawyer everybody gets", "Retained": "it's the lawyer you pay for"},
     "Custody/DT_ReleaseRoutes.csv": dict.fromkeys(["PayInFull", "Bondsman", "Supervised"], "it's a way out that the checks play"),
     "Products/DT_Products.csv": {"Flower": "every other product is measured against it"},
-    "Rivals/DT_RivalDeals.csv": {"KeepYourSide": "the rival crews and their story play by it"},
+    "Rivals/DT_RivalDeals.csv": {"KeepYourSide": "the rival crews and their story play by it", "PayTheTax": "the checks on the rival crews play it"},
     "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
     "Deputy/DT_DeputyJudge.csv": dict.fromkeys(
         ["Approved", "ApprovedThin", "ComeBackWithMore", "TooWeak", "NotCorroborated", "Stale", "Tainted", "NoPlaceNamed",
@@ -3365,10 +3386,10 @@ def read_table(path, relative=None):
             table.unread = True
             wrong(start, "this line has no row name in its first cell. Put a name, or delete the line if nothing is on it.")
             continue
-        if not ROW_NAME.match(name) or name == "None":
+        if not ROW_NAME.match(name) or name.lower() == "none":
             fixed = re.sub(r"\W+", "_", re.sub(r"\s+", "", name), flags=re.ASCII).strip("_")
             wrong(start, f'the row name "{name}" has to be one word of letters, digits and _, starting with a letter.'
-                  + (f" Put {fixed}." if ROW_NAME.match(fixed) and fixed != "None" else ""), f"Row {name.strip()}")
+                  + (f" Put {fixed}." if ROW_NAME.match(fixed) and fixed.lower() != "none" else ""), f"Row {name.strip()}")
             table.unread = True
             continue
         if name.lower() in lower:
@@ -3704,6 +3725,8 @@ def cell_problem(kind, value, row=None, tables=None):
     """What's wrong with a cell and what to put instead, or None. Links need the row and every table; without them only
     the way the name is written is checked."""
     tag = kind[0]
+    if len(value) > 10_000:
+        return f"is {len(value):,} letters long, and 10,000 is the most a cell takes. Cut it."
     strange = strange_letters(value)
     if strange:
         return strange
@@ -4008,12 +4031,15 @@ def prototype_names():
     stash, suggestions = None, []
     path = ROOT / "Tools/prototype/names.csv"
     if path.is_file():
-        with path.open(newline="", encoding="utf-8") as file:
-            for row in csv.DictReader(file):
-                if row.get("Use") == "Stash":
-                    stash = row.get("Name")
-                elif row.get("Use") == "Suggestion":
-                    suggestions.append(row.get("Name") or "")
+        try:
+            with path.open(newline="", encoding="utf-8") as file:
+                for row in csv.DictReader(file):
+                    if row.get("Use") == "Stash":
+                        stash = row.get("Name")
+                    elif row.get("Use") == "Suggestion":
+                        suggestions.append(row.get("Name") or "")
+        except (UnicodeError, csv.Error):
+            problem("Tools/prototype/names.csv", f"can't be read as a table. {BRING_BACK}")
     return stash, suggestions
 
 
@@ -4219,8 +4245,11 @@ def check_soundscape(rows):
     where = f"Data/{SOUNDSCAPE}"
     places = {}
     if STUDIO_LAYOUT.is_file():
-        with STUDIO_LAYOUT.open(newline="", encoding="utf-8") as f:
-            places = {row["Name"]: row for row in csv.DictReader(f)}
+        try:
+            with STUDIO_LAYOUT.open(newline="", encoding="utf-8") as f:
+                places = {row["Name"]: row for row in csv.DictReader(f)}
+        except (UnicodeError, csv.Error, KeyError):
+            problem("docs/level/studio-layout.csv", f"can't be read as a table. {BRING_BACK}")
     files = {path.stem for path in SOUND_SOURCES.rglob("*.wav")}
     used = set()
     for name, row in rows.items():
@@ -6253,6 +6282,13 @@ def check_road(rows_of):
                 problem(f"Data/Progression/DT_Unlocks.csv, row {name}", "sells a vehicle that has no row in DT_Vehicles.")
 
 
+def game_minute(hour):
+    """An hour from a table as a minute of the day, rounded the way the game rounds it: in single precision, halves up."""
+    def single(value):
+        return struct.unpack("f", struct.pack("f", value))[0]
+    return math.floor(single(single(single(hour) * 60) + 0.5))
+
+
 def check_visit_clash(spot, visit, routine, person, away):
     """Says if a visit meets a time its person is away. Both are (from, to) in minutes since midnight. A visit that runs
     past midnight also meets the next day's routines, whatever weekday they're on."""
@@ -6305,7 +6341,7 @@ def check_hallway(rows_of):
         return {"Daily": set(WEEKDAYS), "Weekdays": set(WEEKDAYS[:5]), "Weekend": set(WEEKDAYS[5:])}.get(row["Days"], {row["Days"]})
 
     def minutes(row, slack=0):
-        return round(num(row, "FromHour") * 60) - slack, round(num(row, "ToHour") * 60) + slack
+        return game_minute(num(row, "FromHour")) - slack, game_minute(num(row, "ToHour")) + slack
 
     where = "Data/Hallway/DT_HallRoutines.csv"
     routines = rows_of("Hallway/DT_HallRoutines.csv") or {}
@@ -6330,7 +6366,9 @@ def check_hallway(rows_of):
         if row["Cause"] == "StoryDay" and not num(row, "Day"):
             problem(f"{where}, row {name}, Day", "is 0, and Cause is StoryDay. Put the day it happens.")
         start, end = minutes(row)
-        end += max(num(row, "WaitMinutes"), 1)      # even a note takes a minute to slide under the door
+        # Even a note takes a minute to slide under the door, after the wait if there is one.
+        at_the_end = 1 if row["IfNoAnswer"] in ("Note", "OwnKey") else 0
+        end += max(num(row, "WaitMinutes") + at_the_end, 1)
         for other, others in routines.items():
             if others["Person"] in (row["Person"], row["With"]) and others["Place"] in ("Out", "Asleep"):
                 check_visit_clash(f"{where}, row {name}, FromHour", (start, end), other, others["Person"],

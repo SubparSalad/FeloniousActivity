@@ -279,6 +279,17 @@ SIM_TEST("the setup check counts the minute a note is slid under the door")
 	EXPECT_TRUE(Mentions(ValidateSetup(Setup), "Walk"), "she can't leave on the minute she may still be at the door");
 	Setup.Routines[0].FromMinute = 12 * 60 + 1;
 	EXPECT_TRUE(ValidateSetup(Setup).empty(), "a minute later is fine");
+
+	// Somebody who knocks and isn't answered slides their note, or lets themselves in, when the wait ends.
+	Setup.Visits[0].Spot = ESpot::Door;
+	Setup.Visits[0].WaitMinutes = 30;
+	Setup.Routines[0].FromMinute = 12 * 60 + 30;
+	EXPECT_TRUE(ValidateSetup(Setup).empty(), "fine for someone who just leaves as she goes out");
+	for (const ENoAnswer Last : { ENoAnswer::Note, ENoAnswer::OwnKey })
+	{
+		Setup.Visits[0].IfNoAnswer = Last;
+		EXPECT_TRUE(Mentions(ValidateSetup(Setup), "Walk"), "one more minute for the note or the key");
+	}
 }
 
 SIM_TEST("the setup check finds two routines that put one person in two places")
