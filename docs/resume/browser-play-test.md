@@ -8,6 +8,6 @@
 
 **Open for the developer:** `prototype-checks/play-test-2/findings.md` in the project folder, points 2, 4, 5, 8, 9 and 11 to 22.
 
-**Next 3 actions:** 1. second read, merge. 2. build from main and update the private page over its live version. 3. ask how the warnings feel.
+**Next 3 actions:** 1. second read done and acted on (one open bug: the haggled bag); merge once checks pass. 2. build from main and update the private page over its live version. 3. ask how the warnings feel.
 
 **Risks:** the layout and touch scripts are scratch files in the project folder, not tests in the repository. "Build the next mobile step" also edits `web/`.

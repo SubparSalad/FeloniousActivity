@@ -71,7 +71,7 @@ export function createDoor(game) {
           // The size written on the bag, which the player can see: never its true weight.
           const held = view.bags.find((b) => b.number === page.heldBag);
           const asked = held && held.size !== door.caller.package
-            ? `They asked for ${ui.rules.packages.find((p) => p.row === door.caller.package).displayName}` : '';
+            ? `They want ${ui.rules.packages.find((p) => p.row === door.caller.package).displayName}` : '';
           list.push({ id: 'gap', warning: asked, name: 'The gap in the door', box: [180, 232, 104, 200], chipAt: [234, 356], verb: 'Hand over', reason: page.heldBag ? '' : 'Bring a bag', showReason: !page.heldBag, mode: 'tap', onTap: () => game.handOver() });
         }
       }

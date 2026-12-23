@@ -116,7 +116,9 @@ export function nextGoal(ui) {
   // Before the very first text, say where the money will come from.
   const forSale = view.bags.length > 0 || view.trays.some((t) => t.grams > 0);
   if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');
-  if (!pot.planted && pot.seeds === 0) return goal('noseeds', 'No seeds left to plant');
+  // Said instead of the rent line, except when the rent is close and the jar is short of it.
+  const rentPressing = view.rent.daysUntil <= 1 && view.jar.cents < view.rent.cents;
+  if (!pot.planted && pot.seeds === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
 
   const weekday = core.dayText(view.rent.dueWeekday * 1440).split(' ')[0];
   const days = view.rent.daysUntil;

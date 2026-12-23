@@ -149,6 +149,9 @@ const steps = {
     const said = nextGoal({ ...ui(), view: day2 });
     check(said.key === 'noseeds' && said.text === 'No seeds left to plant', `the strip says "${said.text}"`);
     check(!stepDone('noseeds', 'bed'), 'waiting is never a finished step');
+    const due = { ...day2, jar: { cents: 0 }, rent: { ...day2.rent, daysUntil: 1 } };
+    check(nextGoal({ ...ui(), view: due }).text === 'Rent is due tomorrow', 'a rent still to make is not hidden by the empty packet');
+    check(nextGoal({ ...ui(), view: { ...due, jar: { cents: due.rent.cents } } }).key === 'noseeds', 'a covered rent leaves room for the packet');
     const more = nextGoal({ ...ui(), view: { ...day2, pot: { ...day2.pot, seeds: 1 } } });
     check(more.key === 'seed', `with a seed left the strip says "${more.text}"`);
   },
