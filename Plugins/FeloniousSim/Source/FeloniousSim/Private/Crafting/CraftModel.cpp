@@ -26,9 +26,10 @@ namespace CraftSim
 			return A < B ? A : B;
 		}
 
-		// A pan holding the whole batch can come out a hair heavier than the batch, from rounding
-		// in the sum of its grabs. Less than half a milligram is that hair, never buds.
-		constexpr float ReadingNoiseGrams = 0.0005f;
+		// Taking grams out of a batch rounds. When somebody else takes exactly what is off the pan,
+		// the batch can be left a few millionths of a gram short of the pan. Less than half a
+		// milligram coming off the pan is that rounding, never buds, and no reason to refuse a seal.
+		constexpr float RoundingHairGrams = 0.0005f;
 
 		// A whole level from a table number, safe against NaN and nonsense.
 		int WholeLevel(float Value)
@@ -335,7 +336,8 @@ namespace CraftSim
 
 	float SettlePan(FPan& Pan, const PlantSim::FBatch& Batch)
 	{
-		const float On = Positive(Pan.TrueGrams);
+		// A pan that isn't a real number holds nothing anybody weighed.
+		const float On = std::isfinite(Pan.TrueGrams) ? Positive(Pan.TrueGrams) : 0.f;
 		const float Have = Positive(PlantSim::WeightGrams(Batch));
 		Pan.TrueGrams = Smaller(On, Have);
 		return On - Pan.TrueGrams;
@@ -381,17 +383,17 @@ namespace CraftSim
 	bool SealBag(FPan& Pan, PlantSim::FBatch& Batch, const PlantSim::FRules& PlantRules, const FStep& WeighStep,
 		float TargetGrams, float ScaleStepGrams, float SmellReductionPercent, FBag& OutBag, float ScaleDriftGrams)
 	{
-		// The batch may have shrunk under the pan since the last grab: the other player's hands in
-		// the jar, a burp, hours of drying. The pan settles first, whatever comes next, so no buds
-		// stay on the scale that are nowhere. If the scale then shows less than it did, nothing is
-		// sealed: a bag never seals at a weight the scale wasn't showing.
+		// The batch may have shrunk under the pan since the pan last settled: the other player's
+		// hands in the jar, a burp, hours of drying. The pan settles first, whatever comes next, so
+		// no buds stay on the scale that are nowhere. If that makes the scale show less than it did
+		// a moment ago, nothing is sealed: the player sees the new reading and decides.
 		const float ShownBefore = ScaleReading(Pan.TrueGrams, ScaleStepGrams, ScaleDriftGrams);
-		SettlePan(Pan, Batch);
+		const float CameOff = SettlePan(Pan, Batch);
 		if (!(Pan.TrueGrams > 0.f))
 		{
 			return false;
 		}
-		if (ShownBefore - ScaleReading(Pan.TrueGrams, ScaleStepGrams, ScaleDriftGrams) > ReadingNoiseGrams)
+		if (CameOff > RoundingHairGrams && ScaleReading(Pan.TrueGrams, ScaleStepGrams, ScaleDriftGrams) < ShownBefore)
 		{
 			return false;
 		}
