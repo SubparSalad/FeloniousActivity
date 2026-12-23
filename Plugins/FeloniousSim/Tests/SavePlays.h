@@ -32,6 +32,7 @@
 #include "Saving/CustodySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
+#include "Saving/FrontSaveSections.h"
 #include "Saving/PropertySaveSections.h"
 #include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
@@ -441,7 +442,7 @@ namespace SimTest::PlayBank
 			Result = PayCash(Money, Tables(), { 100 * (1 + Dice.Below(12000)), Dice.Below(4) - 1, !Dice.OneIn(3), Dice.OneIn(2) }, Signals);
 			break;
 		case 3:
-			Result = Money.Fronts.size() < 3 ? BuyFront(Money, Tables(), 0, Bought) : PayFromBank(Money, Tables(), 100 * Dice.Below(500));
+			Result = Money.Fronts.size() < 3 ? (Dice.OneIn(2) ? BuyFront(Money, Tables(), 0, Bought) : BuyFrontOnTerms(Money, Tables(), 0, Bought)) : PayFromBank(Money, Tables(), 100 * Dice.Below(500));
 			break;
 		case 4:
 			Result = SetOpenHours(Money, Tables(), Front, 40 + Dice.Below(80));
@@ -454,6 +455,10 @@ namespace SimTest::PlayBank
 			break;
 		case 7:
 			Result = RecordRealSales(Money, Tables(), Front, 100 * (1 + Dice.Below(3000)));
+			if (Dice.OneIn(4))
+			{
+				SetShop(Money, Tables(), Front, Dice.Below(30), static_cast<float>(Dice.Below(10)), 100 * Dice.Below(20));
+			}
 			break;
 		default:
 			Result = PutCashThroughTill(Money, Tables(), Front, 100 * (1 + Dice.Below(4000)));
@@ -1321,4 +1326,147 @@ namespace SimTest::PlayProperty
 	}
 
 	inline FProperty Start() { return NewProperty(Tables(), 7 * 60); }
+}
+
+namespace SimTest::PlayFronts
+{
+	using namespace FrontSim;
+	using SaveSim::ReadFronts;
+	using SaveSim::WriteFronts;
+
+	// The shops, and the books they run on.
+	struct FBusiness
+	{
+		LaunderingSim::FMoney Money;
+		FFronts Fronts;
+	};
+
+	inline const FData& Tables()
+	{
+		return SimTest::SaveTables().Fronts.Data;
+	}
+
+	inline const SaveSim::FFrontNames& Names()
+	{
+		return SimTest::SaveTables().FrontNames;
+	}
+
+	inline bool Reload(const FBusiness& In, FBusiness& Out)
+	{
+		std::string Problem;
+		return ReadFronts(WriteFronts(In.Fronts, Names()), Names(), Out.Fronts, Problem) && PlayBank::Reload(In.Money, Out.Money);
+	}
+
+	// These shops, with books for three fronts and money in the bank.
+	inline FBusiness With(const FFronts& Fronts)
+	{
+		FBusiness Business;
+		Business.Money = LaunderingSim::NewMoney(PlayBank::Tables(), Fronts.Minute);
+		Business.Money.Bank = 100000000;
+		for (int Front = 0, Bought = -1; Front < 3; ++Front)
+		{
+			LaunderingSim::BuyFront(Business.Money, PlayBank::Tables(), SimTest::SaveTables().Money.FrontType("Laundromat"), Bought);
+		}
+		Business.Fronts = Fronts;
+		return Business;
+	}
+
+	// Some hours pass, and then somebody does the next thing in one of the shops: any chore, the
+	// page with a sensible number or a greedy one, or an answer for Mr. Ledbetter.
+	inline void Step(FBusiness& Business, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		FFronts& Fronts = Business.Fronts;
+		const FWorld World{ Tables(), Business.Money, PlayBank::Tables() };
+		LaunderingSim::FSignals Signals;
+		LaunderingSim::FEvents Books;
+		FEvents Events;
+		FMinute Next = Fronts.Minute + 30 + Dice.Below(1200);
+		if (Dice.OneIn(3))
+		{
+			Next = std::max(Next, Business.Money.NextBooksMinute - 60 * (1 + Dice.Below(15))); // the last day of the week
+		}
+		for (const FShop& Shop : Fronts.Shops)
+		{
+			const FMinute Comes = LaunderingSim::StartOfDay(Shop.Visit.Day) + Tables().Visit.VisitHour * 60 + Dice.Below(120);
+			Next = Shop.Visit.Step == EVisitStep::Lettered && Comes > Fronts.Minute && !Dice.OneIn(4) ? std::min(Next, Comes) : Next;
+		}
+		AdvanceTo(Fronts, World, Next, Signals, Books, Events);
+
+		const FShop* const Shop = Fronts.Shops.empty() ? nullptr : &Fronts.Shops[static_cast<std::size_t>(Dice.Below(static_cast<int>(Fronts.Shops.size())))];
+		const int Front = Shop ? Shop->Front : 0;
+		const int Machine = Shop && !Shop->Broken.empty() ? Shop->Broken[static_cast<std::size_t>(Dice.Below(static_cast<int>(Shop->Broken.size())))].Machine : 0;
+		const bool bRivals = Dice.OneIn(2);
+		const int Choice = Dice.Below(15);
+		int Found = -1;
+		FCents Cents = 0;
+		EWords Words = EWords::None;
+		EAnswered Answered = EAnswered::Waiting;
+		EResult Result = EResult::Done;
+		switch (QuestionNow(Fronts, Front) >= 0 ? 15 : Choice)
+		{
+		case 0:
+			Result = Fronts.Shops.size() < 2 ? Buy(Fronts, World, SimTest::SaveTables().Money.FrontType("Laundromat"), Found) : EResult::Done;
+			break;
+		case 1:
+			Result = SayHello(Fronts, World, Front, Words);
+			break;
+		case 2:
+			Result = Mop(Fronts, World, Front);
+			break;
+		case 3:
+			Result = ClearLint(Fronts, World, Front, bRivals, Found);
+			break;
+		case 4:
+			Result = FixMachine(Fronts, World, Front, Machine, bRivals, Cents, Found, Events);
+			break;
+		case 5:
+			Result = Dice.OneIn(3) ? CallRepairman(Fronts, World, Front, Machine, Cents) : EResult::Done;
+			break;
+		case 6:
+			for (int Regular = 0; Regular < static_cast<int>(Tables().Regulars.size()); ++Regular)
+			{
+				Result = IsIn(Fronts, World, Front, Regular) ? Fold(Fronts, World, Front, Regular, bRivals, Found) : Result;
+			}
+			break;
+		case 7:
+			Result = FillTable(Fronts, World, Front);
+			break;
+		case 8:
+		case 9:
+			for (int Find = 0; Find < static_cast<int>(Tables().Finds.size()); ++Find)
+			{
+				Result = Choice == 8 ? ReturnFind(Fronts, World, Front, Find, Events) : (Dice.OneIn(4) ? KeepFind(Fronts, World, Front, Find, Cents) : Result);
+			}
+			break;
+		case 10:
+			Result = Dice.OneIn(4) ? BuyUpgrade(Fronts, World, Front, Dice.Below(static_cast<int>(Tables().Upgrades.size()))) : EResult::Done;
+			break;
+		case 11:
+			Result = PaySeller(Fronts, World, Front, 100 * Dice.Below(300), Cents, Events);
+			break;
+		case 15:
+			Result = Answer(Fronts, World, Front, static_cast<EReply>(Dice.Below(3)), Answered, Signals, Events);
+			break;
+		default:
+		{
+			const FPage Page = PageOf(Fronts, World, Front, true);
+			Result = WritePage(Fronts, World, Front, Dice.OneIn(2) ? Page.Line : Page.SoapFor, Dice.Below(Page.MostBoxes + 1));
+			break;
+		}
+		}
+		const FRoom Room = RoomOf(Fronts, World, Front);
+		Put(Log, "step", Choice, static_cast<int>(Result), Found, Cents, static_cast<int>(Words), static_cast<int>(Answered), Fronts.Minute, Business.Money.Bank);
+		Put(Log, "room", Room.People, Room.Working, Room.Free, Room.Pile, Room.OnTable, Room.Shine, NewsHeard(Fronts, Front), PageOf(Fronts, World, Front, true).Line);
+		for (const LaunderingSim::FSignal& Signal : Signals)
+		{
+			Put(Log, LaunderingSim::SignalNames[static_cast<int>(Signal.Signal)], Signal.Minute, Signal.Size, Signal.AmountCents, Signal.LinkId);
+		}
+		for (const FEvent& Event : Events)
+		{
+			Put(Log, EventNames[static_cast<int>(Event.Type)], Event.Minute, Event.Front, Event.Index, Event.Count, Event.Cents, Event.Day, Event.bByYou, Event.bAudit);
+		}
+	}
+
+	inline FBusiness Start() { return With(NewFronts(Tables(), 31, 7 * 60)); }
 }

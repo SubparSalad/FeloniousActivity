@@ -2,7 +2,7 @@
 
 What it's like to own the laundromat: who comes in, what your hands do, how you write a page nobody questions, what an investigator sees when he does his laundry in your shop, and why it never turns into a second job. Then the fronts that come after it. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and M numbers are [mechanics](mechanics/README.md).
 
-**Status: design.** Nothing here is built, and stages 1 and 2 build none of it. The laundromat opens in stage 3. The numbers live in the tables in [`Data/Fronts/`](../Data/Fronts/README.md), and `Tools/fronts.py` plays twelve weeks of owning the place through the game's own money code to check them.
+**Status: the rules are written and tested, and switched off until stage 3,** when the laundromat opens ([how they work](../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)). Nothing you could see or press is built: no room, no page on a screen. The numbers live in the tables in [`Data/Fronts/`](../Data/Fronts/README.md), and `Tools/fronts.py` plays twelve weeks of owning the place through the game's own money code to check them.
 
 ## The short version
 
@@ -453,23 +453,24 @@ First guesses, run through the real money code at each front's usual size. Nobod
 
 ## What the code needs
 
-The money model that exists does the books, the tax and what's believable. A `FrontModel` in plain C++ would do the rest: customers by the hour, machines and faults, how the place is kept, what people say, the soap, the news and the visits. It steps once per in-game hour, on the server only, and hands the week's sales to the money model.
+The money model does the books, the tax and what's believable. The front model, in plain C++, does the rest: customers by the hour, machines and faults, how the place is kept, what people say, the soap, the news and the visits. It steps once per in-game hour, on the server only, and hands the week's sales to the money model. Both are built. The room, the page and the visit still need their Unreal side.
 
 - **It saves** the talk, the state of each machine, the finds already seen, the pile, the order, what's owed to Lorna, and what's waiting for the visit. So reloading never takes back a letter.
-- **Clients see** the room, the page and the card. The line stays on the server until Bookkeeping 4.
-- **New shared events:** `Front.Customer.Left`, `Front.Machine.Broke`, `Front.Machine.Fixed`, `Front.Find.Returned`, `Front.Page.Closed`, `Front.Letter.Sent`, `Front.Visit.Started`, `Front.Visit.Answered`. The skills already wait for `Front.Week.Clean` and `Front.Audit.Passed`.
+- **Clients see** the room, the page and the card. The line stays on the server until Bookkeeping 4. On Sunday evening it leaves room for whoever is still to come before closing, and a page that fits when you write it never brings a letter.
+- **New shared events:** `Front.Customer.Left`, `Front.Machine.Broke`, `Front.Machine.Fixed`, `Front.Soap.Came`, `Front.Find.Returned`, `Front.Page.Closed`, `Front.Seller.PaidOff`, `Front.Letter.Sent`, `Front.Visit.Started`, `Front.Visit.Answered`, and the two the skills were waiting for, `Front.Week.Clean` and `Front.Audit.Passed`.
+- **Left for later:** Mr. Ledbetter doing his own washing on a Saturday, the one thing Lorna asks you, and the lines each regular has already told you.
 
-**Changes the money model needs.** The third is made, and the others aren't yet:
+**Changes the money model needed.** The first five are made. The last two aren't yet, because they change the money rules for everybody and not only for fronts:
 
-| # | Today | Proposed |
+| # | Before | Now, or proposed |
 | --- | --- | --- |
-| 1 | You buy a front outright | A down payment, then a share of each week to the seller. Her share can't count as the player's income, or it would help explain more street cash. |
-| 2 | Every machine you own counts | Only the ones that work, averaged over the week |
+| 1 | You buy a front outright | Done, beside it: a down payment, then a share of each week to the seller. Her share never counts as the player's income, or it would help explain more street cash. |
+| 2 | Every machine you own counts | Done: only the ones that work, averaged over the week |
 | 3 | Longer hours cost an attendant's wage for each hour past the usual ones, from next Monday (#96) | Done |
-| 4 | What doesn't add up reaches the police when the books close | It waits for the visit, and goes on at the size the visit leaves |
-| 5 | Trade nobody counts is one number for every laundromat | Each front keeps its own, so an upgrade can change it |
-| 6 | The Cover meter looks back 30 days, so it holds five Sundays of pay on some days and four on others (#96) | 28 days, always four weeks of pay |
-| 7 | The bank's report on a day over $10,000 goes out at once, and more cash the same day adds nothing to it (#96) | It goes out when the day ends, with the whole day's total |
+| 4 | What doesn't add up reaches the police when the books close | Done: it waits for the visit, and goes on at the size the visit leaves |
+| 5 | Trade nobody counts is one number for every laundromat | Done: each front keeps its own, so an upgrade can change it |
+| 6 | The Cover meter looks back 30 days, so it holds five Sundays of pay on some days and four on others (#96) | Proposed: 28 days, always four weeks of pay |
+| 7 | The bank's report on a day over $10,000 goes out at once, and more cash the same day adds nothing to it (#96) | Proposed: it goes out when the day ends, with the whole day's total |
 
 **And three numbers in other tables that don't fit yet:**
 
@@ -479,7 +480,7 @@ The money model that exists does the books, the tax and what's believable. A `Fr
 
 ## The smallest version
 
-One feature at a time, each with a test. Sizes are guesses in build weeks for one person, on top of the week [the town design](world/README.md#every-item) gives the room itself.
+One feature at a time, each with a test. The rules under all six are written, so what's left is the room, the screens and the words, and the sizes below should come down a little. Sizes are guesses in build weeks for one person, on top of the week [the town design](world/README.md#every-item) gives the room itself.
 
 | # | Build | Done when | Weeks |
 | --- | --- | --- | --- |

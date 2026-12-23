@@ -102,7 +102,7 @@ Months 16 to 26, with demo versions 3 to 5.
 | [The long climb](progression.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
 | [The town past the Halcyon](world/README.md) | ✅ | ✅ | ✅ | ✅ | ⬜ | Claude can prepare its art |
 | [Rival crews](rivals.md) | ✅ | ✅ | ✅ | ✅ | ⬜ | Claude can prepare its art |
-| [Running the laundromat](fronts.md) | ✅ | ✅ | ⬜ |  |  | Claude can prepare its code |
+| [Running the laundromat](fronts.md) | ✅ | ✅ | ✅ |  | ⬜ | Claude can prepare its art |
 | [Money washing and the first front](../Plugins/FeloniousSim/README.md#how-money-washing-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Vehicles and deliveries](vehicles.md) | ✅ | ✅ | ✅ |  | ⬜ | Claude can prepare its art |
 | [Making your character](../Data/Character/README.md) | ✅ | ✅ |  |  | ⬜ | Claude can prepare its art |

@@ -344,6 +344,7 @@ TABLES = {
         "CrewRules": row_of("DT_CrewRules"),
         "RoadRules": row_of("DT_RoadRules"),
         "PropertyRules": row_of("DT_PropertyRules"),
+        "FrontVisitRules": row_of("DT_FrontVisitRules"),
         "RivalRules": row_of("DT_TurfRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
@@ -2076,6 +2077,8 @@ TABLES.update({
         "PartsUSD": MONEY,
         "BoxesGivenAway": ("int", 0, 100),
         "bCalms": ("bool",),
+        "FindsIn": ("enum", ["None", *FRONT_FIND_PLACES]),
+        "FindPercent": PERCENT,
         "Does": ("text",),
         "PlayerText": ("text",),
         "WhoElseDoesIt": ("text",),   # never blank: no chore is one only you can do for ever
@@ -2102,6 +2105,8 @@ TABLES.update({
         "Regular": row_of("DT_FrontRegulars"),
         "WordIfReturned": ("num", 0, 20),
         "CashIfKeptUSD": MONEY,
+        "bRepeats": ("bool",),
+        "Needs": ("enum", ["None", "Pressers"]),   # Pressers: only once the rival crew knows your name
         "FindText": ("text",),
         "ReturnText": MAY_BE_BLANK,
         "Notes": MAY_BE_BLANK,
@@ -2145,6 +2150,7 @@ TABLES.update({
         "LetterAfterDays": ("int", 0, 28),
         "VisitAfterLetterDays": ("int", 1, 28),   # never 0: a visit is always announced
         "LeastWeeksBetween": ("int", 1, 52),
+        "VisitHour": HOUR,
         "QuestionsToYou": ("int", 0, 10),
         "QuestionsToAttendant": ("int", 0, 10),
         "GoodAnswerShare": SHARE,
@@ -6172,6 +6178,11 @@ def check_fronts(rows_of):
         for name in ("Rules", "Hours", "Chores", "Faults", "Finds", "Regulars", "Weeks", "Lines", "VisitRules", "Visit", "Questions", "Plans"))
     fronts, places = rows_of("Money/DT_FrontTypes.csv") or {}, rows_of("World/DT_Places.csv") or {}
 
+    for name in DEMO_PRESETS:
+        if (rows_of("Core/DT_GameRules.csv") or {}).get(name, {}).get("FrontVisitRules", "None") != "None":
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, FrontVisitRules",
+                    "must be None: nobody runs a front in the one-room demo. The laundromat opens in stage 3, in a preset of its own.")
+
     def spot(table, name, column=None):
         return f"Data/Fronts/{'DT_Front' + table}.csv, row {name}" + (f", {column}" if column else "")
 
@@ -6203,6 +6214,9 @@ def check_fronts(rows_of):
             for regular, line in regulars.items():
                 if not opens <= num(line, "Hour") < closes:
                     problem(spot("Regulars", regular, "Hour"), f"comes at {line['Hour']}, when {name} is shut.")
+            for visit, line in visits.items():
+                if not opens <= num(line, "VisitHour") <= closes - num(row, "HoursPerVisit"):
+                    problem(spot("VisitRules", visit, "VisitHour"), f"is {line['VisitHour']}, and his wash takes {row['HoursPerVisit']} hours. {name} is open {opens:g} to {closes:g}.")
 
     # News: every week is heard about from somebody who really is in there, and the quiet ones and busy ones even out.
     for name, row in regulars.items():
@@ -6234,9 +6248,13 @@ def check_fronts(rows_of):
     for name, row in finds.items():
         if not row.get("ReturnText") and (row.get("Regular") != "None" or num(row, "WordIfReturned")):
             problem(spot("Finds", name, "ReturnText"), "is what happens when you give it back, and this one belongs to somebody.")
-    for need, why in (("SundayPage", "the week's page is the one decision that matters"), ("Repair", "machines that work are what a visitor counts"), ("Mop", "the shop has to be able to get cleaner")):
+    for need, why in (("SundayPage", "the week's page is the one decision that matters"), ("Lint", "the code looks it up"), ("Fold", "the code looks it up"), ("Repair", "machines that work are what a visitor counts"), ("Mop", "the shop has to be able to get cleaner")):
         if chores and need not in chores:
             problem("Data/Fronts/DT_FrontChores.csv", f"needs a row named {need}: {why}.")
+
+    for name, row in chores.items():
+        if (row.get("FindsIn") == "None") != (num(row, "FindPercent") == 0):
+            problem(spot("Chores", name, "FindPercent"), "is how often something turns up in FindsIn. Give both, or None and 0.")
 
     # Lines: every moment has something to say, said by the right person.
     for moment, speaker in FRONT_MOMENTS.items():
