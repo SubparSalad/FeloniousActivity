@@ -1,14 +1,13 @@
 # Resume: bring the GitHub pages up to date
 
-**Status (23 December 2026):** one docs pull request open with the catch-up fixes.
+**Status (23 December 2026):** done. The second catch-up is merged (pull request 250); the first one's leftovers are fixed in it.
 
-**Done:** marketing pages say the blinds is the logo; roadmap and After the arrest say the arrest's rules and screens exist; CONTRIBUTING and Saving your work say when a pull request merges.
+**Done:** the docs list, the store art brief and the logo's next step name the blinds; the front page, roadmap, demo plan and readiness page say the browser game comes before the Unreal build; tool messages say the checks are weekly; resume notes say which pull requests merged.
 
-**Left alone on purpose:** `README.md`, `docs/README.md`, `CLAUDE.md`, `docs/status.md` and `Tools/status/systems.toml`, because open pull requests 189, 190, 199 and 201 change them.
+**Decided by Claude, easy to change:** the browser-first decision is about building the game, so the first-month learning sessions and guides are unchanged.
 
-**Next 3 actions, once those merge:**
-1. `docs/README.md`: the logo row still says "four ideas to pick one from".
-2. `Tools/status/systems.toml`: `next` for the logo still asks for a pick; then run `python3 Tools/status.py`.
-3. `docs/marketing/steam-store-page.md`: the capsule art brief still describes the peephole scene and needs rewriting for the blinds.
+**Left to the weekly checks:** `docs/status.md` and `docs/bug-hunt/README.md`.
 
-**Risks:** none; docs only.
+**Next 3 actions:** none. After a later batch of merges, a new catch-up starts from `git log` since this pull request.
+
+**Risks:** none; docs and tool wording only.
