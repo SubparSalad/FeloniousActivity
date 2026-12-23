@@ -214,7 +214,7 @@ SIM_TEST("switched off, every money call answers Off, sends nothing and changes 
 	EXPECT_TRUE(Snapshot(Money) == Before, "still untouched");
 }
 
-SIM_TEST("a day's cash deposits over the report limit send one large cash report, once that day, and the money is in the bank")
+SIM_TEST("a day's cash deposits over the report limit send a large cash report sized by the day's total, then one for each further deposit that day")
 {
 	const FCents Limit = Setup().Laws.CashDepositReportLimit;
 	FMoney Money = NewPlayer();
@@ -226,17 +226,48 @@ SIM_TEST("a day's cash deposits over the report limit send one large cash report
 	EXPECT_TRUE(Count(Signals, ESignal::LargeCashReport) == 1, "one dollar more the same day tips the day over: one report");
 	const FSignal* Report = Last(Signals, ESignal::LargeCashReport);
 	EXPECT_TRUE(Report && Report->AmountCents == Limit + Dollars(1), "the report carries the day's total");
-	EXPECT_TRUE(Report && Report->Size == 1.f && Report->Link == ELink::Person && Report->LinkId == 0, "it points at the player, size 1");
+	const auto Limits = [Limit](FCents Amount) { return static_cast<float>(static_cast<double>(Amount) / static_cast<double>(Limit)); };
+	EXPECT_TRUE(Report && Report->Size == Limits(Limit + Dollars(1)), "its size is the day's total in report limits, so a dollar over is about 1");
+	EXPECT_TRUE(Report && Report->Link == ELink::Person && Report->LinkId == 0, "it points at the player");
 	EXPECT_TRUE(Report && Report->Minute == At(1, 9), "it is dated when it happened");
 	DepositCash(Money, Setup(), Dollars(2000), Signals);
-	EXPECT_TRUE(Count(Signals, ESignal::LargeCashReport) == 1, "the day is reported once, however much more goes in");
+	EXPECT_TRUE(Count(Signals, ESignal::LargeCashReport) == 2, "a further deposit on a reported day is reported too");
+	Report = Last(Signals, ESignal::LargeCashReport);
+	EXPECT_TRUE(Report && Report->AmountCents == Dollars(2000) && Report->Size == Limits(Dollars(2000)), "for that deposit alone, so nothing counts twice");
 	EXPECT_TRUE(Count(Signals, ESignal::StructuringFlag) == 0, "a reported day isn't a split deposit");
 	EXPECT_TRUE(Money.Bank == Limit + Dollars(2001), "every deposit is in the bank: " + Cash(Money.Bank));
 
 	Advance(Money, At(2, 9));
 	DepositCash(Money, Setup(), Limit + Dollars(500), Signals);
-	EXPECT_TRUE(Count(Signals, ESignal::LargeCashReport) == 2, "a new day over the limit is a new report");
+	EXPECT_TRUE(Count(Signals, ESignal::LargeCashReport) == 3, "a new day over the limit is a new report");
+	Report = Last(Signals, ESignal::LargeCashReport);
+	EXPECT_TRUE(Report && Report->Size == Limits(Limit + Dollars(500)), "sized by that day's money only");
 	EXPECT_TRUE(DepositCash(Money, Setup(), 0, Signals) == EResult::BadAmount, "a deposit of nothing is refused");
+}
+
+SIM_TEST("the bank's reports add up to the day's money however the day is cut up: a small first deposit over the line doesn't lock in a small report")
+{
+	const FCents Limit = Setup().Laws.CashDepositReportLimit;
+	const FCents All = Limit * 27;
+	const auto Reported = [](const std::vector<FCents>& Parts)
+	{
+		FMoney Money = NewPlayer();
+		FSignals Signals;
+		for (const FCents Part : Parts)
+		{
+			DepositCash(Money, Setup(), Part, Signals);
+		}
+		double Size = 0.0;
+		for (const FSignal& Fact : Signals)
+		{
+			Size += Fact.Signal == ESignal::LargeCashReport ? static_cast<double>(Fact.Size) : 0.0;
+		}
+		return Size;
+	};
+	EXPECT_TRUE(std::fabs(Reported({ All }) - 27.0) < 0.001, "27 limits in one go: " + std::to_string(Reported({ All })));
+	EXPECT_TRUE(std::fabs(Reported({ Limit + Dollars(1), All - Limit - Dollars(1) }) - 27.0) < 0.001, "the same with a dollar over the line going in first");
+	EXPECT_TRUE(std::fabs(Reported({ Limit, All - Limit }) - 27.0) < 0.001, "the same with exactly the limit going in first");
+	EXPECT_TRUE(std::fabs(Reported(std::vector<FCents>(30, All / 30)) - 27.0) < 0.001, "and in 30 pieces on one day");
 }
 
 SIM_TEST("splitting deposits so no day goes over the limit sets off a structuring flag, while the same money in one deposit is only reported")

@@ -351,7 +351,8 @@ namespace LaunderingSim
 			return EResult::Done;
 		}
 
-		// The bank adds up the day's cash deposits and reports a day over the limit, once.
+		// The bank adds up the day's cash deposits. It reports a day over the limit for the day's
+		// total, then each later deposit that day for itself, so a day's reports add up to its money.
 		const FMinute DayStart = StartOfDay(DayOf(Now));
 		FCents DayTotal = 0;
 		bool bDayReported = false;
@@ -372,10 +373,10 @@ namespace LaunderingSim
 					Deposit.bDayReported = true;
 				}
 			}
-			if (!bDayReported)
-			{
-				Send(OutSignals, ESignal::LargeCashReport, Now, 1.f, DayTotal, ELink::Person, 0);
-			}
+			// Size counts in report limits: $270,000 against a $10,000 limit is 27, and $10,001 is about 1.
+			const FCents Reported = bDayReported ? Amount : DayTotal;
+			const float Size = static_cast<float>(static_cast<double>(Reported) / static_cast<double>(Laws.CashDepositReportLimit));
+			Send(OutSignals, ESignal::LargeCashReport, Now, Size, Reported, ELink::Person, 0);
 			return EResult::Done;
 		}
 
