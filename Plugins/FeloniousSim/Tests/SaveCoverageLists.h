@@ -102,7 +102,7 @@ SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
 	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress)
-SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
+SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Evenness, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
 	PollinatedAtProgress, Father, bFatherSexReversed)
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
 SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, FounderStability)
