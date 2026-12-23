@@ -252,7 +252,7 @@ The `Effect` column of `DT_Equipment` names one extra thing an item does, and `E
 | `CureCapacityGrams` | Holds product for curing, smell-proof | Grams it holds |
 | `DoorSecurity` | Makes the door harder to force | Strength, 0 to 100 |
 | `HangDrying` | Lets you hang branches to dry slowly | 1 when on |
-| `PlantFood` | Feeds a pot | How much one use adds to the soil, as a share of all it can hold |
+| `PlantFood` | Feeds a pot | Not read for feeding: a capful is `FeedPerCapful` in `DT_PlantRules`, and a bottle holds `Uses` of them |
 | `RevealsClimate` | Shows temperature and humidity | 1 when on |
 | `RevealsPh` | Shows the water's pH | 1 when on |
 | `RevealsTrichomes` | Shows ripeness up close | 1 when on |

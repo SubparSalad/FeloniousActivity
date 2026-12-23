@@ -41,10 +41,12 @@ namespace DaySim
 	// it came within this much of thirsty, under a lamp at its best distance, and trimmed
 	// with the rules' DefaultTrimQuality. They came from the prototype's code as they were.
 	// They do move the jar's quality, so their place is DT_GameRules, with the next change
-	// to that table.
+	// to that table. Where plants eat (FeedUseMultiplier above 0), it also got a capful of
+	// food whenever the soil held less than FeedComfortMin.
 	inline constexpr float JarWaterMargin = 0.05f;
 	inline constexpr float JarPourShare = 0.8f;
 	inline constexpr int JarGrowDaysMax = 60; // a strain that isn't ripe by then gives no jar
+	inline constexpr int JarDryDaysMax = 90;  // nor do wet-cut buds still damp after these (biological days)
 
 	// The whole harvest of a careful grower: this strain, kept as above, cut the hour it is ripe
 	// or this many hours later, and trimmed this well. False, with OutBatch untouched, when the
@@ -54,8 +56,10 @@ namespace DaySim
 
 	// The buds a careful grower would have cut from this strain, scaled to Grams as they
 	// weigh on the scale (DT_GameRules' FrontedProductGrams). Same strain and same rules as
-	// the player's own plant, so they sell the same. False, with OutBatch untouched, when
-	// the strain never ripens or can't be cut. Grams below 0 count as 0.
+	// the player's own plant, so they sell the same. Where the rules cut buds wet, they were
+	// hung at drying speed 1, taken down once dry and jarred. False, with OutBatch untouched,
+	// when the strain never ripens or can't be cut, or its buds never dry. Grams below 0
+	// count as 0.
 	bool StartingJar(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float Grams,
 		PlantSim::FBatch& OutBatch);
 
@@ -206,6 +210,7 @@ namespace DaySim
 		PlantReady,     // ripe: cut it
 		PlantPastBest,  // overripe: cut it now
 		Burned,         // more tip burn than at the last summary
+		FeedBurned,     // the same, from too much food, where that line is in play (see PlantLine)
 		Soggy,          // watered today although the roots were soaked in the morning, and still are
 		Thirsty,
 		Stretching,     // leggier than at the last summary, with the lamp too far away
@@ -240,13 +245,17 @@ namespace DaySim
 	bool NoPlant(const FPot& Pot);
 
 	// The plant's line right now. Changes nothing, so a debug line can show it at any time.
+	// bFeedBurnLine says DT_Barks' Summary_Trouble_FeedBurn row is in play under the preset
+	// (PresetRows::InPlay); then tips burnt by food say FeedBurned. Without it every burn is
+	// Burned, which blames the lamp. Food is the cause while the soil is still too rich and
+	// burns at least as hard as the lamp; a burn that is over by bedtime reads as the lamp's.
 	EPlantLine PlantLine(const FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp);
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine = false);
 
 	// The same, for the summary: from here on, whatever happens to the plant belongs to
 	// the next summary. A death is told once, and burn and stretch are measured from now.
 	EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
-		const PlantSim::FLamp& Lamp);
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine = false);
 
 	// The money's line, in the morning: Economy.Yesterday is the day the player slept
 	// through the end of. bNoPlant is NoPlant as it was at bedtime.
@@ -262,5 +271,5 @@ namespace DaySim
 	// The day's lines for "fa.Look" (docs/guides/debug-room.md): the hour and when the
 	// player passes out, the phone, and the plant line a summary would say right now.
 	std::vector<std::string> LookLines(const FDay& Today, const FPhone& Phone, const FPot& Pot, FMinute Now, const FHours& Hours,
-		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp);
+		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, bool bFeedBurnLine = false);
 }
