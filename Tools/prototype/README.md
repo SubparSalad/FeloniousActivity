@@ -58,7 +58,7 @@ The first window is the host: close it and the other waits. A room's run is kept
 
 **To keep one,** press **Copy my numbers** and paste it to Claude, or change it yourself:
 
-1. Change the value in `Data/`. What you copied says which file, row and column. Where it names two rows of the game rules, `Phone` and `VersionOne`, the number goes into both: the two share everything but [the pace](#phone-pace).
+1. Change the value in `Data/`. What you copied says which file, row and column. Where it names more than one row of the game rules, such as `VersionOne`, `GrowersCut` and `Phone`, the number goes into each of them.
 2. Run `bash Tools/build-prototype.sh` again and reload the page. Every new run plays by the new number.
 3. Unreal will read the same file, so the change is already in the game. A number that is only in the `Phone` row, such as its day length, stays the browser game's.
 
