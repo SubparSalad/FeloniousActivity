@@ -18,6 +18,10 @@ Version one of the one-room demo, playable in a phone browser before any of it e
 
 From waking up to bedtime takes a little over nine minutes, and sleep skips the rest, at any hour. The first rent comes within the hour.
 
+## Kept quick on old phones
+
+`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (Slow 4G, a processor four times slower), or when pictures and sounds pass 2 MB together. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
+
 ## Try a different number
 
 **On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.

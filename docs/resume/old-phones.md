@@ -1,0 +1,8 @@
+# Resume: make the browser game run well on old phones
+
+**Status (23 December 2026):** built on `claude/project-thread-ynadgn`, being tested, pull request next.
+**Decisions:** preload the scripts and build the game core small (`-Os`) instead of bundling (no new tool); the budgets live at the top of `Tools/prototype/build/budget.mjs` (450 KB before the title, 4 s on a slow phone, 2 MB of pictures and sounds).
+**Done:** goal ring on its own layer, trim blades moved not rebuilt, room hidden under full cards, sounds fetched at the first touch, `build/preload.py`, `build/budget.mjs` in `test-prototype.sh`. Sound and art threads told the budget.
+**Open:** whether claude.ai sends the page zipped (if it doesn't, the slow phone waits about twice as long).
+**Next 3 actions:** 1. finish independent testing and review. 2. pull request, merge when checks pass. 3. publish main's build to the private page (artifact KLX8QZreUabJNdqifxfs9Z), checking its live version first.
+**Risks:** other threads change `Tools/prototype/web`; merge `main` before merging.

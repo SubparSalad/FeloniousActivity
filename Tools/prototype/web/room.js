@@ -48,7 +48,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     textScale: 1,
     scale: 1,             // screen pixels to one scene unit
   };
-  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, chips }
+  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, chips, glow }
 
   host.innerHTML = '';
   strip.innerHTML = '';
@@ -62,8 +62,10 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     art.innerHTML = scene.build();
     const hots = el('g', { class: 'hots' }, svg);
     const chips = el('g', { class: 'chips', 'pointer-events': 'none' }, svg);
+    // The ring around what the goal strip points at, on a layer of its own (style.css says why).
+    const glow = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', class: 'glow', 'aria-hidden': 'true', 'pointer-events': 'none' }, section);
     host.appendChild(section);
-    parts.set(scene.id, { scene, section, svg, art, hots, chips });
+    parts.set(scene.id, { scene, section, svg, art, hots, chips, glow });
 
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -168,6 +170,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       if (!things.some((thing) => thing.id === group.dataset.thing)) group.remove();
     }
     part.chips.innerHTML = '';
+    part.glow.innerHTML = '';
     const size = (CHIP_PX * state.textScale) / state.scale;
     things.forEach((thing, index) => {
       const [x, y, w, h] = thing.box;
@@ -225,6 +228,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       rect.setAttribute('y', top);
       rect.setAttribute('width', width);
       rect.setAttribute('height', height);
+      if (wanted) part.glow.appendChild(rect.cloneNode());
       const textX = left + size * 0.65 + (holds ? size * 1.5 : 0);
       label.setAttribute('x', textX);
       label.setAttribute('y', top + size * 0.9);

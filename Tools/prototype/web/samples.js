@@ -7,13 +7,13 @@ export function createSamples(picks) {
   let context = null;
   let ready = new Map(); // file name -> decoded sound
 
-  for (const { takes } of Object.values(picks)) {
-    for (const file of takes) if (!files.has(file)) files.set(file, fetchBytes(file));
-  }
-
   return {
     // Called for each new audio context: an iPhone needs a new one after you leave the page.
     load(audio) {
+      // Fetched at the first touch, not with the page, so the title screen never waits for a sound.
+      for (const { takes } of Object.values(picks)) {
+        for (const file of takes) if (!files.has(file)) files.set(file, fetchBytes(file));
+      }
       context = audio;
       ready = new Map();
       for (const [file, bytes] of files) {
