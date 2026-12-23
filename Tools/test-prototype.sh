@@ -131,6 +131,10 @@ echo "The goal strip's line, step by step:"
 "$NODE" "$BUILD/goals.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+echo "Bedtime and the morning after:"
+"$NODE" "$BUILD/morning.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 echo "The playtest report:"
 "$NODE" "$BUILD/robot.mjs" report "$WEB" "$PLAYED"
 cd "$PLAYED" # the report prints the log's path, so both have to read it by the same one

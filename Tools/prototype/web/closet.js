@@ -12,7 +12,7 @@ const SOIL = { x: 190, y: 424 };   // the middle of the soil: the plant grows fr
 // A few glints around the top of the plant, for the moment it reaches a new stage.
 // Drawn where the plant is: from the middle of the soil, with up as minus.
 const GLINT = 'M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z';
-function sparkles(topY) {
+export function sparkles(topY) {
   return [[-30, 2, 1], [26, -6, 0.8], [-6, -22, 1.2], [38, 12, 0.7], [-40, 14, 0.75]].map(([dx, dy, size], i) => (
     `<g transform="translate(${dx} ${topY + dy}) scale(${size})"><path class="glint" style="animation-delay:${i * 0.11}s" d="${GLINT}" fill="#f6e9a8"/></g>`)).join('');
 }
@@ -103,11 +103,15 @@ export function createCloset(game) {
       const lamp = { on: true, heightCm: view.lamp.heightCm, distanceCm: view.lamp.gapCm, bestCm: ui.rules.lamp.bestGapCm, burnCm: ui.rules.lamp.burnGapCm };
 
       paint(root, 'clock', view.clock.minute, () => art.clock(view.clock.minute));
-      paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, page.sprout, page.stageGlow], () => {
+      paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, page.sprout, page.stageGlow, page.grew], () => {
         if (!pot.planted) { topY = 0; return ''; }
         const drawn = drawPlant(pot);
         topY = drawn.topY;
         if (page.sprout) return `<g class="sprout-pop">${drawn.svg}</g>`;
+        if (page.grew) { // overnight, from last night's height to this one, with the difference beside it
+          const { from, grewCm, glints } = page.grew;
+          return `<g class="grow-up" style="--from:${from.toFixed(3)}">${drawn.svg}</g>${glints ? sparkles(topY) : ''}${grewCm ? `<text class="grew-tag" x="46" y="${(topY - 2).toFixed(1)}">+${grewCm} cm</text>` : ''}`;
+        }
         return page.stageGlow ? `<g class="stage-pop">${drawn.svg}</g>${sparkles(topY)}` : drawn.svg;
       });
       paint(root, 'light', [lamp, topY], () => drawLight(lamp, topY));

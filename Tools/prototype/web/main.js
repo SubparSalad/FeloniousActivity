@@ -18,6 +18,7 @@ import * as art from './art.js';
 import { createCaptions } from './captions.js';
 import { createGoalStrip, nextGoal } from './goals.js';
 import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
+import { eveningOf, GROWN_INTO, isMorning, overnight } from './morning.js';
 import { createSettings, store } from './settings.js';
 import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
@@ -27,6 +28,7 @@ import { capital, escapeHtml, reasonText } from './words.js';
 const $ = (id) => document.getElementById(id);
 const TICK_MS = 100;
 const LAST_RUN = 'fa.lastRun';   // what Continue says before the save is opened
+const EVENING = 'fa.evening';    // the plant at bedtime, for the morning to compare
 const LAMP_SEND_MS = 40;
 
 const settings = createSettings();
@@ -50,6 +52,9 @@ const page = {
   sprout: false,
   stageGlow: false,    // the plant is having its moment for a new stage
   stageNews: false,    // a new stage you haven't seen yet: its moment waits at the closet
+  grew: null,          // the plant is growing from last night's height to this morning's: { from, grewCm, glints }
+  grewNews: null,      // the same, until you look at the closet
+  evening: store.read(EVENING), // how the plant stood at bedtime: what morning.js made of it
   leaving: '',         // who is walking away from the door
   get heldBag() { return page.held.startsWith('bag:') ? Number(page.held.slice(4)) : 0; },
   get toggles() { return settings.holdMode() === 'Toggle'; },
@@ -70,10 +75,15 @@ function send(command) {
 }
 
 function take(reply) {
+  const before = view;
   view = reply.view || view;
+  if (before.phase === 'awake' && view.phase === 'summary') { // a night passed, in bed or on your feet
+    page.evening = eveningOf(before, view);
+    store.write(EVENING, page.evening);
+  }
   for (const cue of reply.cues || []) hear(cue);
   if (reply.changed && reply.changed.includes('saves') && view.jar) {
-    store.write(LAST_RUN, { day: view.clock.day, cents: view.jar.cents });
+    store.write(LAST_RUN, { day: view.clock.day, cents: view.jar.cents, morning: isMorning(ui()) });
   }
   if (!reply.changed || reply.changed.length || (reply.cues || []).length) draw();
 }
@@ -171,7 +181,7 @@ function hear(cue) {
 
 // ---- Little rewards (docs/mobile-game.md, step 2). None of them waits for a touch. ----
 
-const GROWN_INTO = ['Seedling', 'Vegetative', 'Flowering'];
+const GROW_MS = 1900;  // the growing and its number, as style.css plays them
 const juice = createJuice();
 const isCalm = () => settings.get('CameraMovement') === 'Reduced';
 let paydayTimer = 0;
@@ -189,13 +199,28 @@ function payday() {
 
 // The plant's moment for a new stage is kept for when you are looking at it.
 function stageMoment() {
-  if (!page.stageNews || page.stageGlow || page.sprout) return;
+  if (!page.stageNews || page.stageGlow || page.sprout || page.grew) return;
   if (open || view.phase !== 'awake' || room.spot !== 'closet' || !view.closet.opened) return;
   if (!view.pot.planted || !GROWN_INTO.includes(view.pot.stage)) { page.stageNews = false; return; }
   page.stageNews = false;
   sound.play('Grow');
   vibrate(settings, 'Small');
   forAMoment('stageGlow', true, 1500, false);
+}
+
+// So is what it grew overnight, for a player who gets straight up. Whoever comes back later
+// has seen it on the morning card.
+function grownMoment() {
+  if (!page.grewNews || open || view.phase !== 'awake' || room.spot !== 'closet' || !view.closet.opened) return;
+  const night = page.grewNews;
+  page.grewNews = null;
+  if (!view.pot.planted) return;
+  // A new stage glints in the same moment, whether it came in the night or was still to be seen.
+  const glints = Boolean(night.stage) || page.stageNews;
+  page.stageNews = false;
+  sound.play('Grow');
+  vibrate(settings, 'Small');
+  forAMoment('grew', { ...night, glints }, GROW_MS, null);
 }
 
 function speak() {
@@ -302,7 +327,18 @@ const game = {
   countJar() { send('count'); },
 
   sleep() { fade(() => { send('sleep'); }); },
-  wake() { fade(() => { page.held = ''; captions.clear(); send('wake'); room.goTo('closet', true); }); },
+  wake() {
+    fade(() => {
+      const night = overnight(page.evening, view);
+      page.held = '';
+      captions.clear();
+      page.grewNews = night && (night.grewCm || night.stage) ? night : null;
+      send('wake');
+      room.goTo('closet', true);
+    });
+  },
+  // Off the morning card, into a day that is already waiting.
+  getUp() { fade(() => { show(''); room.goTo('closet', true); }); },
 
   // Screens.
   open(name) {
@@ -345,7 +381,11 @@ function start(begin, then) {
     $('toast').hidden = true; // what the title said about a save that couldn't be read isn't about this run
     rules = core.rules; // a run can have numbers of its own
     take(reply);
-    show('');
+    page.grewNews = null;
+    // A run that was left at bedtime opens on the morning after: the night passed while you were away.
+    const morning = view.phase === 'awake' && isMorning(ui());
+    if (morning) page.stageNews = false; // the card shows it
+    show(morning ? 'morning' : '');
     // A can that has watered already lives by the pot.
     if (view.pot && view.pot.planted && view.clock.day > 1) page.canAt = 'closet';
     // Somebody at the open door, or buds on the scale, is where you were: a run opens there, not at the closet.
@@ -440,6 +480,7 @@ function draw() {
       const strip = settings.get('GoalStrip') && view.phase === 'awake';
       const goal = strip && !open ? nextGoal(now) : null;
       if (!strip) goalStrip.forget();
+      grownMoment();
       stageMoment();
       page.wanted = goal && goal.spot === room.spot ? goal.thing : '';
       goalStrip.update(now, goal, room.spot);
@@ -551,11 +592,26 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (room) room.stopRunning();
     sound.stop();
+    leftAt = Date.now();
     if (view.phase === 'awake' && !(screens[open] && screens[open].pauses) && open !== 'trim' && open !== 'naming') game.open('pause');
   } else {
     lastTick = performance.now();
+    comeBack();
   }
 });
+
+// A phone often keeps the page when you put it away. Coming back to the end of a day some
+// time later is a new morning too, just as if the game had been closed.
+let leftAt = 0;
+function comeBack() {
+  const awayMs = Date.now() - leftAt;
+  if (open !== 'summary' || view.phase !== 'summary' || awayMs < rules.tuning.AwayMinutes * 60000) return;
+  page.held = '';
+  page.grewNews = null;
+  send('wake');
+  room.goTo('closet', true);
+  show('morning');
+}
 
 let lastInput = 'touch';
 sound.wakeOn(document);
@@ -585,7 +641,7 @@ function keepAcrossUpdates() {
   if (!hot) return;
   if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' ? '' : core.exportSave() }));
   const carryOn = (kept) => {
-    if (kept && kept.save) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake') game.open('pause'); });
+    if (kept && kept.save) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); });
   };
   if (hot.ready) hot.ready(carryOn);
   else carryOn(hot.data);
@@ -609,7 +665,7 @@ async function boot() {
     onUse: (what) => { if (what === 'refused') sound.play('Refuse'); },
   });
   screens = {
-    title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game),
+    title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game), morning: cards.createMorning(game),
     eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game),
     sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game),
   };
