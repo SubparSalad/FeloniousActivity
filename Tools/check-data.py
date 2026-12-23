@@ -4093,7 +4093,7 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
 
 
 # The longest text that still fits its box at the largest text size. Screen rows wrap, so they have no limit.
-SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 24, "Hint": 40, "Tip": 110}
+SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 40, "Hint": 40, "Tip": 110}    # docs/ui/screen-text.md, "How long a row may be"
 
 
 def prototype_names():
