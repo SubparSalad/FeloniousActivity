@@ -72,8 +72,10 @@ export function nextGoal(ui) {
     if (heldBag && heldBag.size === caller.package) return goal('hand', `Hand ${who} the bag`, 'door', 'gap');
     const pile = pileFor(view, caller.package, 0);
     if (pile) return goal('fetch', `${who} is waiting. Take ${size} to the door`, 'table', pile);
-    // With nothing on the table to weigh, the stash jar comes over first.
-    const jar = view.trays.some((t) => t.where === 'table' && t.grams > 0) ? null : stash();
+    // With too little on the pan and nothing on the table to add, the stash jar comes over first.
+    const want = ui.rules.packages.find((p) => p.row === caller.package)?.grams || 0;
+    const weighable = view.scale.reading >= want - 0.05 || view.trays.some((t) => t.where === 'table' && t.grams > 0);
+    const jar = weighable ? null : stash();
     return jar || goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
   }
   if (door.knocking) return goal('knock', "Somebody's at the door", 'door', 'door');
