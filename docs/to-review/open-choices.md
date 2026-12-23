@@ -30,6 +30,8 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 
 **For the job that builds it:** the chances and reasons are table rows, not code. Measure the first two weeks again afterwards, because haggling moves week one's rent. The row about the price in the third play test's list is answered by this.
 
+**Worked out in full** in [the price at the door](../mechanics/16-the-price-at-the-door.md), with the numbers and the steps to build it. Where that page and the lines above differ, the page is newer.
+
 ## Picked on the cards
 
 | Question | Picked | What it means |
@@ -39,6 +41,7 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 | What does losing your room cost after the first two weeks? | **Go back to an earlier result card** | [The plan after the fortnight](../mobile-game.md#after-the-fortnight) stays as it is: a card every two weeks is a save point. The first two weeks still start over from day 1 |
 | What does the game add first after your first two weeks? | **New customers** | [The order of the steps](../mobile-game.md#each-step-up-and-how-the-room-answers) stays as it is: new regulars, then the journal, tastes and a second pot |
 | What can you do when a customer wants more than you have? | **Offer them less by text** | New: you answer that you can do an eighth instead of a quarter, and they say yes or no. It answers the row about Lenny's quarters in [the third play test's list](play-test-3.md) |
+| How do you charge for a fat or thin bag? | **I pick the price as I hand it over** | Picked at 22:59 UTC on 23 December. A bag that's off shows two prices: the one you agreed, or one for what it weighs. A thin bag at the agreed price is a cheat they may catch. [The rules](../mechanics/16-the-price-at-the-door.md#5-fat-bags-and-thin-bags) |
 | May the phone game download more, for sharper pictures and music? | **No total limit, keep fast start** | Picked at 21:15 UTC on 23 December. It replaces "Yes, up to about 7 MB" from earlier that day. What loads before the title stays under 450 KB, and the title still comes within 4 seconds on a slow phone. Pictures, sound and music that load after it have no limit. [The size check](../mobile-quality.md#the-old-phone-limits) still stops at 3 MB and 4 MB until a job lifts those two |
 | What happens if you cut a plant far too early? | **Warn me once, then let me** | New: the game says it's mostly leaf and asks if you're sure. Cut anyway and you get next to nothing. It answers the row about eight snips and 0.04 g in [the third play test's list](play-test-3.md) |
 | Where do players learn how each strain feels? | **Customers tell you** | New lines for the regulars after they've bought some, such as "that one put me right to sleep", from what people really report about each strain. The packet keeps to parents, smell and size. It never gives the player anything, as the [content rules](../content-rules.md) ask |

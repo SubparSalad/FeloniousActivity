@@ -688,6 +688,16 @@ content = ["Data/Story/DT_StoryScenes.csv"]
 coming = ["numbers"]
 
 [[system]]
+name = "Discounts, fat bags and thin bags"
+about = "The price you agreed sticks, and now and then a customer still pushes for less, with a reason that is true or a bluff. You pick the price of a bag that's off as you hand it over."
+stage = "1"
+version = 4
+design = ["docs/mechanics/16-the-price-at-the-door.md"]
+coming = ["numbers", "code"]
+next = "The price fixed at the yes, the first of eleven steps"
+short = "Designed. The first step, the price fixed at the yes, can start"
+
+[[system]]
 name = "The last tenant was you"
 about = "Leave the apartment in one run, and the next run moves into the room you left: your note under the floorboard, and a building that talks about the last one. Picked from the second round of mechanics."
 stage = "4"
