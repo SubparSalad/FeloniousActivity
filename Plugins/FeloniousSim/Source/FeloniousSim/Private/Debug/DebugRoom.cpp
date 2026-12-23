@@ -11,11 +11,14 @@
 #include "Growing/PlantGrowthComponent.h"
 #include "Growing/ProductBatchComponent.h"
 #include "Misc/OutputDevice.h"
+#include "Saving/SaveGameSubsystem.h"
 #include "UObject/UObjectIterator.h"
 
 namespace
 {
-	constexpr int32 MostHoursAtOnce = 24 * 100;
+	// Two weeks: every skipped hour can send the players a reliable message, and too many at
+	// once would drop a second player.
+	constexpr int32 MostHoursAtOnce = 24 * 14;
 	constexpr int32 MostHoursWaitingForAnOrder = 24 * 14;
 
 	FeloniousDebug::FTimeSkipper TimeSkipper = nullptr;
@@ -32,7 +35,8 @@ namespace
 		TArray<ComponentClass*> Found;
 		for (TObjectIterator<ComponentClass> It; It; ++It)
 		{
-			if (It->GetWorld() == &World)
+			// A deleted pot stays in memory for a while; leave it out.
+			if (IsValid(*It) && It->IsRegistered() && It->GetWorld() == &World)
 			{
 				Found.Add(*It);
 			}
@@ -61,6 +65,8 @@ namespace
 		}
 		for (int32 Hour = 0; Hour < Hours; ++Hour)
 		{
+			// One save write an hour, with the plant, the jar and the money in step.
+			FSaveActionScope SaveAction(USaveGameSubsystem::Get(&World));
 			for (UPlantGrowthComponent* Plant : FindAll<UPlantGrowthComponent>(World))
 			{
 				Plant->AdvanceGameHours(1);
@@ -202,13 +208,20 @@ namespace
 			FeloniousDebug::Say(Out, TEXT("Give stress and health, each 0 to 1: fa.Plant 0.8 0.5"));
 			return;
 		}
-		const float Stress = FCString::Atof(*Args[0]);
-		const float Health = FCString::Atof(*Args[1]);
+		const float Stress = FMath::Clamp(FCString::Atof(*Args[0]), 0.f, 1.f);
+		const float Health = FMath::Clamp(FCString::Atof(*Args[1]), 0.f, 1.f);
+		int32 Set = 0;
 		for (UPlantGrowthComponent* Plant : FindAll<UPlantGrowthComponent>(World))
 		{
-			Plant->DebugSetStressAndHealth(Stress, Health);
+			if (Plant->GetLook().bHasPlant)
+			{
+				Plant->DebugSetStressAndHealth(Stress, Health);
+				++Set;
+			}
 		}
-		FeloniousDebug::Say(Out, FString::Printf(TEXT("Stress %.2f, health %.2f."), Stress, Health));
+		FeloniousDebug::Say(Out, Set > 0
+			? FString::Printf(TEXT("Stress %.2f, health %.2f."), Stress, Health)
+			: FString(TEXT("There's no plant in this level.")));
 	}
 
 	void SetCash(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
@@ -250,7 +263,12 @@ namespace
 
 	void Run(FeloniousDebug::FCommandFunction Function, const TArray<FString>& Args, UWorld* World, FOutputDevice& Out)
 	{
-		if (!World || World->GetNetMode() == NM_Client)
+		if (!World || !World->IsGameWorld())
+		{
+			FeloniousDebug::Say(Out, TEXT("Press Play first, then type the command in the game."));
+			return;
+		}
+		if (World->GetNetMode() == NM_Client)
 		{
 			FeloniousDebug::Say(Out, TEXT("Debug commands run on the server. Type this in the host's window."));
 			return;
@@ -269,7 +287,7 @@ namespace
 	const FeloniousDebug::FCommand CashCommand(TEXT("fa.Cash"),
 		TEXT("Sets the money in the jar, in dollars: fa.Cash 300"), &SetCash);
 	const FeloniousDebug::FCommand NextOrderCommand(TEXT("fa.NextOrder"),
-		TEXT("Skips ahead until a customer texts."), &NextOrder);
+		TEXT("Skips ahead until there is an order. If one is already open, says which."), &NextOrder);
 }
 
 namespace FeloniousDebug
