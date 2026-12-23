@@ -6,22 +6,37 @@ Every bug found in Felonious Activity and what was done about it, by date, newes
 
 **Nothing here was found by a player yet.** There is no build to play. These bugs were found by tests, by daily checks and by the developer in the browser version, and no fix has been tried in Unreal Engine.
 
-**82 bugs fixed, 4 still open.** [What's new](../patch-notes/README.md) is in the patch notes. [How to add a bug](how-to.md).
+**89 bugs fixed, 12 still open.** [What's new](../patch-notes/README.md) is in the patch notes. [How to add a bug](how-to.md).
 
 **Where** says which part the bug was in: the *browser prototype* the developer tests with, the *game rules* (most of them for later versions, not playable yet), *saves*, *art and sound*, *guides*, or the project's own *tools*.
 
 ## Still open
 
-- **Game rules.** What the game says about ripeness and about a moldy bag doesn't match the growing books. A fix is written and waiting to be checked. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/203)) *Found 23 December 2026.*
+- **Game rules.** The check that refuses tables sending someone to your door while they're asleep or out has two gaps. It doesn't follow a wait past midnight, and it treats the minute a note is slid under the door as free. Today's rows are nowhere near either edge, but a later change to the tables could slip through, and the data check has the same gaps. *Found 23 December 2026.*
+- **Game rules.** At exactly the night noise limit the neighbor knocks on the wall, though no heat is added, and a sign must never show without its heat. A hair louder gives both, a hair quieter neither. No machine is rated at the limit today (the nearest are 35 and 44 decibels), so nobody would see it yet. *Found 23 December 2026.*
+- **Game rules.** The day's summary can't show the heat picked up at night. Heat's log of the day starts over at wake-up, in the same step that counts the last hour, so that hour is in no log at all. And a summary made at bedtime or at midnight never sees the hours slept: a lamp that shines through the window all night shows as a quarter of what it added, less than one sale at the door. Still open, because it needs a choice about where the night's heat should show. Heat belongs to demo version 2. *Found 23 December 2026.*
+- **Game rules.** A regular takes every moldy free sample handed over in one visit, twelve of twelve, where they should take one and no other until they've forgotten it. A second clean sample does come back. Samples belong to demo version 3, which can't be played yet. *Found 23 December 2026.*
 - **Tools.** In the long game test, the bank is shown a front's whole pay, without taking off the soap that was bought. A fix is written and waiting to be checked. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/208)) *Found 23 December 2026.*
-- **Game rules.** A photoperiod plant can start flowering without one unbroken night. A fix is written and waiting to be checked. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/201)) *Found 23 December 2026.*
-- **Saves.** A drying tray that has a problem with its save still takes a harvest, which would then be lost. A fix is written and waiting to be checked. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/209)) *Found 23 December 2026.*
+- **Game rules.** Heat's report for an hour says the level an hour ago, but reads it after that hour's sales and visitors were counted. So when a sale at the door raises the level, the report shows no change to react to. Nothing reads it yet. *Found 23 December 2026.*
+- **Game rules.** With heat switched off, as in version one, an inspection can still be ordered and its day comes, and a power bill over the limit says it added heat when it added none. Nothing in version one asks for either, so nobody would see it today. *Found 23 December 2026.*
+- **Game rules.** The run's record of the highest heat level can sit one level above anything the game ever showed. The hour's smell and light leaks are counted at full strength, before the hour's fading. Only the save reads the record so far. *Found 23 December 2026.*
+- **Saves.** A run that gets its heat part way through starts heat's clock at 7 on day 1, whatever day the run is on. That happens when a save holds no heat yet or its heat can't be read. From then on late visits don't count as night visits, mornings come at the wrong hour and an inspection is dated in the past. Still open: starting heat needs to be told the run's own time. *Found 23 December 2026.*
+- **Game rules.** Heat can sag by up to two fifths and climb back with nothing changed in the room. It happens when a cause of heat is set to linger for weeks: the list of marks fills, the oldest are merged into one, and that one runs out all at once. Today's numbers never fill the list (smell lasts five days), so it only shows if a cause is tuned to last much longer. *Found 23 December 2026.*
+- **Game rules.** When an inspection is ordered late in the morning, as the rival crew's is at 10, the police flyer comes under the door a day before the inspection notice, and the notice leaves one day to get ready instead of two. The inspection that heat sets off by itself, at 7, is fine. Full game only. *Found 23 December 2026.*
+- **Game rules.** While a deputy is on the floor, every caller goes back to the stairs, including the two who are meant to stay where they are. One page and the tables say they stay, another page and the code say everyone goes. Still open, because it needs a choice about which is right. For demo version 2. *Found 23 December 2026.*
 
 ## 23 December 2026
 
-### Fixed (1)
+### Fixed (8)
 
+- **Game rules.** The neighbor's follow-up visits came hours late. Her knock about too many visitors, her note after the deputy has gone and her visit in a power cut were meant to come five or ten minutes after what set them off. They came at any time before her evening ended, about two hours later on an average night. Now each comes its few minutes after its cause. These visits belong to demo version 2 and later, which can't be played yet.
+- **Game rules.** A photoperiod plant could start flowering without one unbroken night: a lamp switching every six hours flowered it. Now it needs one unbroken night to start, and plants on a steady 12 on, 12 off flower at the same hour as before. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/201))
+- **Game rules.** A warning has to come before what it warns of, but the police could knock before the inspection notice went up. It happened when the notice was tuned to come on most mornings instead of every morning: on a morning it didn't come, the knock could. With the notice at one morning in two, that was about a third of runs. Now nothing overtakes a warning that is still to come. Today's numbers put the notice on the first morning, so nobody would have seen this yet.
 - **Game rules.** Close two holes in the laundromat rules, and the investigator waits while you're locked up. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/76593b03fba9e2d383772f5e4cdedb931f14f035fa71d2c90ad7fda2857d43f4))
+- **Game rules.** What the game said about ripeness and about a moldy bag didn't match the growing books. Now both follow them. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/203))
+- **Game rules.** If an update moved the wake-up hour later, a save made before it got the same morning twice: heat's log of the day started over, and the police could knock on the very day the inspection notice went up. Moved earlier, one day got no morning at all. Now every day has one morning, whatever the hour and whenever the save was made. Heat belongs to demo version 2, which can't be played yet.
+- **Game rules.** A visitor who was still on the way to the door was planned to knock and give up on the same minute, with no second knock. Their wait only starts once they reach the door, and the plan took the missing wait for no wait at all. Now someone on the way only walks in and knocks, and the later knocks and the giving up are planned when they step up. Version one's customers were never affected.
+- **Saves.** A drying tray that had a problem with its save still took a harvest, which would then have been lost. Now it doesn't take a harvest it would lose. ([how](https://github.com/SubparSalad/FeloniousActivity/pull/209))
 
 ## 22 December 2026
 
