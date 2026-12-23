@@ -225,7 +225,7 @@ namespace HallwaySim
 		std::string Name;
 		int Person = -1;            // index into FSetup::People
 		ETrigger Trigger = ETrigger::Waited;
-		float AtLeast = 0.f;
+		float AtLeast = 0.f;        // for Noise: louder than this, as the heat model counts noise
 		bool bAnywhere = true;      // false: only while they're at Where
 		EPlace Where = EPlace::Hallway;
 		int Priority = 0;           // the highest one that applies plays first
@@ -286,7 +286,9 @@ namespace HallwaySim
 	std::vector<FPlannedVisit> PlanVisits(const FSetup& Setup, ECause Cause, FMinute CauseMinute, EMood Mood, std::uint64_t Seed);
 
 	// The minute one visit happens if its cause happens at CauseMinute: always inside its
-	// window, and never before the cause. A row that names a delay (AfterMinutes above 0)
+	// window, and never before the cause. The one exception is InspectionNotice after
+	// today's window has closed: it comes today anyway, AfterMinutes after its cause,
+	// because the inspection's day is already counted from today. A row that names a delay (AfterMinutes above 0)
 	// comes that long after the cause, on the minute, when the window is open then. Every
 	// other time the day's dice pick the minute: in what is left of today's window, or in
 	// the next day's if today's has closed. Never if it is for today only and today's

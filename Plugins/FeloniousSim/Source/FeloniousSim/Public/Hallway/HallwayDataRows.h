@@ -207,7 +207,7 @@ struct FELONIOUSSIM_API FHallReactionRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notices")
 	FName Trigger;
 
-	/** How much of it: minutes waited, smell 0 to 10, dB, people waiting, or 1 for yes. */
+	/** How much of it: minutes waited, smell 0 to 10, dB (louder than this), people waiting, or 1 for yes. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notices")
 	float AtLeast = 0.f;
 

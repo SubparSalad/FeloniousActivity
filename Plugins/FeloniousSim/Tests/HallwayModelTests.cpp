@@ -581,6 +581,51 @@ SIM_TEST("a visit that names a delay comes that long after its cause, on the min
 	EXPECT_GT(Tried, 0, "the tables have visits that answer something a few minutes later");
 }
 
+SIM_TEST("whatever hour the inspection is ordered, the notice comes that day with all its warning, and the flyer never before it")
+{
+	const FSetup& Setup = Full();
+	const SimTest::FHeatDataLoad Heat = SimTest::LoadHeatData(RepoRoot() + "/Data", "FullDemo");
+	const int Notice = VisitNamed(Setup, "Inspection_Notice");
+	const int Flyer = VisitNamed(Setup, "Lobby_Flyer");
+	// Heat sends its notice at the wake-up hour, 7. The rival crew's word with the landlord comes at 10.
+	for (int Hour = 0; Hour < 24; ++Hour)
+	{
+		HeatSim::FHeat Home = HeatSim::NewHeat(Heat.Data, 5);
+		while (Home.Minute < At(2, Hour))
+		{
+			HeatSim::AdvanceGameHour(Home, Heat.Data, {});
+		}
+		const FMinute Ordered = Home.Minute;
+		EXPECT_TRUE(HeatSim::OrderInspection(Home, Heat.Data), "the inspection can be ordered at " + std::to_string(Hour));
+		for (std::uint64_t Seed = 1; Seed <= 200; ++Seed)
+		{
+			FMinute NoticeAt = Never;
+			FMinute FlyerAt = Never;
+			for (const FPlannedVisit& Planned : PlanVisits(Setup, ECause::InspectionNotice, Ordered, EMood::Friendly, Seed))
+			{
+				NoticeAt = Planned.Visit == Notice ? Planned.Minute : NoticeAt;
+				FlyerAt = Planned.Visit == Flyer ? Planned.Minute : FlyerAt;
+			}
+			bool bRight = NoticeAt >= Ordered && DayOf(NoticeAt) == DayOf(Ordered) && FlyerAt >= NoticeAt && DayOf(FlyerAt) == DayOf(NoticeAt)
+				&& HeatSim::InspectionDay(Home) - DayOf(NoticeAt) == Heat.Data.Responses.InspectionDelayDays;
+			if (Hour <= 7)
+			{
+				// Early enough for the usual morning: the notice, then the flyer an hour or so later.
+				bRight = bRight && ClockOf(NoticeAt) >= Setup.Visits[static_cast<size_t>(Notice)].FromMinute
+					&& ClockOf(NoticeAt) <= Setup.Visits[static_cast<size_t>(Notice)].ToMinute
+					&& ClockOf(FlyerAt) >= Setup.Visits[static_cast<size_t>(Flyer)].FromMinute
+					&& ClockOf(FlyerAt) <= Setup.Visits[static_cast<size_t>(Flyer)].ToMinute;
+			}
+			if (!bRight)
+			{
+				EXPECT_TRUE(false, "ordered at minute " + std::to_string(Ordered) + " with seed " + std::to_string(Seed) + ": notice at "
+					+ std::to_string(NoticeAt) + ", flyer at " + std::to_string(FlyerAt) + ", inspection on day " + std::to_string(HeatSim::InspectionDay(Home)));
+				break;
+			}
+		}
+	}
+}
+
 SIM_TEST("the delivery driver waits nine real seconds at the full demo's day length")
 {
 	const FSetup& Setup = Full();
@@ -978,6 +1023,34 @@ SIM_TEST("Doreen only notices what she could from where she is")
 	EXPECT_TRUE(Sign(EPlace::Home) == "Doreen_Noise", "at home she hears the fan through the wall");
 	EXPECT_TRUE(Sign(EPlace::Hallway) == "Doreen_Smell", "in the hallway she smells it");
 	EXPECT_TRUE(Sign(EPlace::Out) == "none" && Sign(EPlace::Asleep) == "none", "and out or asleep she notices nothing");
+}
+
+SIM_TEST("Doreen's knock on the wall and the noise heat come together: not at the night limit, only above it")
+{
+	const FSetup& Setup = Full();
+	const int Doreen = Who(Setup, "Doreen");
+	const SimTest::FHeatDataLoad Heat = SimTest::LoadHeatData(RepoRoot() + "/Data", "FullDemo");
+	const float Limit = Heat.Data.Rules.NightNoiseLimitDb;
+	for (const float Db : { std::nextafter(Limit, 0.f), Limit, std::nextafter(Limit, 200.f) })
+	{
+		const bool bLouder = Db > Limit;
+		FScene Scene;
+		Scene.NoiseDb = Db;
+		const std::string Sign = ReactionName(Setup, React(Setup, Doreen, EPlace::Home, Scene, {}));
+		EXPECT_TRUE(Sign == (bLouder ? "Doreen_Noise" : "none"), "at " + SimTest::Num(Db) + " dB (limit " + SimTest::Num(Limit) + ") her sign is " + Sign);
+
+		// The same noise for one night hour in the heat model.
+		HeatSim::FHeat Home = HeatSim::NewHeat(Heat.Data, 5);
+		while (!HeatSim::IsNight(HeatSim::HourOfDay(Home.Minute), Heat.Data.Rules))
+		{
+			HeatSim::AdvanceGameHour(Home, Heat.Data, {});
+		}
+		HeatSim::FHourConditions Loud;
+		Loud.NoiseDb = Db;
+		HeatSim::AdvanceGameHour(Home, Heat.Data, Loud);
+		const bool bHeat = Home.LifetimeAdded[static_cast<int>(HeatSim::EHeatEvent::NoiseHour)] > 0.f;
+		EXPECT_TRUE(bHeat == bLouder, "at " + SimTest::Num(Db) + " dB the night hour adds noise heat only above the limit");
+	}
 }
 
 SIM_TEST("everyone who buys keeps off the floor while a deputy is on it, except the one who doesn't have to")
