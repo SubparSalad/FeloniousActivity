@@ -1,13 +1,11 @@
 # Resume: rebalance stage two police after the warrant fix
 
 **Status (23 December 2026):** paused by the director to free a place. Sweep and hiring "before" done; no table changed yet.
-**Pick (not applied):** `DT_CaseRules` Stage2/Stage3/Update2 `WhisperChancePerDay` 0.4 to 0.6 and `RetryWarrantDays` 3 to 14; `DT_CaseWarrants` Search `FreshDays` 7 to 8.
-**Result at 480 games:** searched (steady/hustler/casual) 23/29/25% now, 21/28/30% with the pick; first arrests day 64/45/72; hustler keeps 51% of steady.
-**Misses:** casual searched 30% (target 25% or less); car day 55 for steady and casual (new-caller warnings alone hold it near 48).
-**Breaks:** `CaseModelTests.cpp:1302`, `:1328`, `:2576`, `CaseSaveTests.cpp:48`; `weeks-44-47.md:297` quotes a changed number.
-**Hiring:** on today's tables no crew pays for anyone; the long-game doc's claims are stale.
-**Left alone:** an arrest with nothing to charge empties the case file (`docs/street-deputy.md`): the director's call.
-**Details and replay script:** `/mnt/project-files/police-rebalance/findings.md`.
-**Open questions:** none.
-**Next 3:** 1. apply the pick, fix the four tests. 2. `bash Tools/long-game.sh`, replay hiring. 3. bring in main, measure again, PR.
+**Picks and open choices:** `docs/to-review/police-balance.md`, all assumptions. Numbers: `/mnt/project-files/police-rebalance/findings.md`.
+**Pick (not applied):** `DT_CaseRules` (3 rows) `WhisperChancePerDay` 0.6, `RetryWarrantDays` 14; `DT_CaseWarrants` Search `FreshDays` 8.
+**Check first:** `CaseModelTests.cpp:2576` (careless searched within 20 days) fails at a 14-day wait, so try 10. Also `:1302`, `:1328`, `CaseSaveTests.cpp:48`.
+**Empty arrest (assumption):** no charge, no arrest everywhere. A rule change of its own, not a balance number.
+**Main moved:** it changed `DT_CaseEvidence`, `DT_CaseFeeds` and added `DT_InvestigatorRules`, so bring main in and measure again first.
+**Open questions:** none that block.
+**Next 3:** 1. merge main, rerun the pick and the 10-day variant. 2. tables, tests, `bash Tools/long-game.sh`, hiring replay. 3. PR.
 **Risks:** money cheats, vehicle and delivery, and heat bug threads change nearby rules.
