@@ -38,6 +38,8 @@ It is built in Unreal Engine 5.9 by a solo developer working with Claude, native
 
 The full order, and what "done" means for each stage, is in [the roadmap](docs/roadmap.md). What exists for each part of the game, what comes next and which choices are open is in [the project status](docs/status.md).
 
+The Unreal build waits: [decided on 23 December 2026](docs/proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further before the engine is touched.
+
 ## What's in this repository
 
 ```text
