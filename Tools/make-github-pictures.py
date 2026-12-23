@@ -166,6 +166,9 @@ def png(d, path: Path) -> int:
 
 
 def main() -> int:
+    if any(word in ("-h", "--help") for word in sys.argv[1:]):
+        print(__doc__)
+        return 0
     if wrong := [a for a in sys.argv[1:] if a != "--share"]:
         sys.exit(f"There's no option called {wrong[0]}. The only one is --share.")
     OUT.mkdir(parents=True, exist_ok=True)

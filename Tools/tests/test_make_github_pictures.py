@@ -7,13 +7,16 @@ Drawing a word needs fontTools and the fonts from Git LFS, and the PNG needs a b
 where either is missing, as in GitHub's checks, which don't fetch the fonts.
 """
 
+import contextlib
 import importlib.util
+import io
 import re
 import struct
 import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ElementTree
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -105,6 +108,27 @@ class Committed(unittest.TestCase):
         for name in LABELS:
             with self.subTest(name):
                 self.same(name)
+
+
+class Options(unittest.TestCase):
+    def ask(self, *options):
+        """What the script returns and prints when it's run with these options. Fails if it starts to draw."""
+        said = io.StringIO()
+        with mock.patch.object(sys, "argv", ["make-github-pictures.py", *options]), contextlib.redirect_stdout(said), \
+                mock.patch.object(pictures, "FILES", {"banner.svg": lambda: self.fail(f"{options} drew a picture")}):
+            return pictures.main(), said.getvalue()
+
+    def test_help_says_how_to_run_it_and_draws_nothing(self):
+        for option in ("--help", "-h"):
+            code, said = self.ask(option)
+            self.assertEqual(code, 0, option)
+            for part in ("make-github-pictures.py --share", "docs/pictures/banner.svg", "Saved/GitHub/share-picture.png"):
+                self.assertIn(part, said, option)
+
+    def test_a_wrong_option_stops_it_before_it_draws(self):
+        with self.assertRaises(SystemExit) as stopped:
+            self.ask("--png")
+        self.assertIn("--png", str(stopped.exception))
 
 
 @NEEDS_FONTS

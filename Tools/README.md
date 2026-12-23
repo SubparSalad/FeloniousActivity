@@ -9,9 +9,9 @@ Every command for building, testing, checking and drawing the game, grouped by w
 ```bash
 # build the browser version
 bash Tools/build-prototype.sh
-# test the simulation, without Unreal
+# test the simulation
 bash Tools/test-sim.sh
-# check the tables after a change
+# check the data tables
 python3 Tools/check-data.py
 # run before every push
 bash Tools/check-repo.sh
@@ -32,7 +32,8 @@ This is what can be played today. The developer tests it in a private copy, and 
 To play a build on this PC, serve it, then open `http://localhost:8000`:
 
 ```bash
-python3 -m http.server 8000 --directory Saved/Prototype/web
+python3 -m http.server 8000 \
+  -d Saved/Prototype/web
 ```
 
 ## Check your work
@@ -82,7 +83,7 @@ Several of these play systems that are written and tested, then switched off unt
 | Command | What it does |
 | --- | --- |
 | `python3 Tools/status.py --check` | Says whether the list of parts still fits after you add a page, table or code. |
-| `python3 Tools/status.py` | Brings [project status](../docs/status.md) up to date, which the weekly bug checks do and pull requests don't. |
+| `python3 Tools/status.py` | Updates [project status](../docs/status.md) and the front page's numbers, which the weekly bug checks do. |
 | `python3 Tools/status.py --page` | Builds the status as a page for a phone. |
 | `python3 Tools/roadmap-order.py` | Adds up the roadmap's build weeks, as they are now and [as proposed](../docs/proposals/roadmap-order.md). |
 
@@ -92,7 +93,7 @@ Several of these play systems that are written and tested, then switched off unt
 | --- | --- |
 | `python3 Tools/make-github-pictures.py` | Draws the banner and labels on these GitHub pages, with the blinds from the store art. |
 | `python3 Tools/make-github-pictures.py --share` | Also makes the link preview picture, which you upload in the repository's settings on GitHub. |
-| `python3 Tools/make-store-art.py` | Draws the [logo ideas](../docs/marketing/logo-and-capsules.md) and Steam store pictures, and `--png` adds PNG copies. |
+| `python3 Tools/make-store-art.py` | Draws [the blinds logo](../docs/marketing/logo-and-capsules.md), the three ideas not picked and their Steam store pictures, and `--png` adds PNG copies. |
 | `python3 Tools/make-storyboard.py` | Checks the [trailer's](../docs/marketing/trailer.md) shot list and draws it as a storyboard. |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's [floor plan](../docs/level/studio-layout.md) and redraws it after you move something. |
 | `python3 Tools/make-world-map.py` | Checks [the town](../docs/world/README.md) past the one-room demo and redraws its maps. |

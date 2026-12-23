@@ -302,6 +302,14 @@ unreal = []
 weeks = "Switched on in build week 1"
 guide = "docs/guides/tests-in-unreal.md"
 
+[[system]]
+name = "Co-op for up to four"
+about = "Friends can join the demo to help test it and play it through; this is designed and not built yet."
+stage = "1"
+design = ["docs/multiplayer.md"]
+coming = ["code"]
+weeks = "Not in a build week yet"
+
 # ------------------------------------------------------- Version 2, stage 2
 
 [[system]]
@@ -646,12 +654,6 @@ stage = "3"
 design = ["Data/Character/README.md", "private:character"]
 numbers = ["Data/Character"]
 coming = ["art"]
-
-[[system]]
-name = "Co-op for up to four"
-about = "Friends in the same room: what the host keeps, what each player gets, and how a crew's save works."
-stage = "3"
-design = ["docs/multiplayer.md"]
 
 # ------------------------------------------------------- Version 6, stage 4
 

@@ -48,31 +48,37 @@ headings = [
 [[group]]
 stage = "1"
 title = "Version one, being built now"
+row = "**One room:** grow, bag, sell and make rent, with friends able to join"
 when = "Months 0 to 9"
 
 [[group]]
 stage = "2"
 title = "Stage 2: someone is watching"
+row = "**Heat:** neighbors, a patrol car, a warrant, a raid and bail"
 when = "Months 9 to 15, with demo version 2"
 
 [[group]]
 stage = "test"
 title = "The deputy test"
+row = "**The deputy test:** one hour on the other side of the door"
 when = "Around month 15"
 
 [[group]]
 stage = "3"
 title = "Stage 3: a neighborhood"
+row = "**A neighborhood:** a front business, a car and a rival crew"
 when = "Months 16 to 26, with demo versions 3 to 5"
 
 [[group]]
 stage = "4"
 title = "Stage 4: demo and Early Access"
+row = "**Demo and Early Access:** a store page, a free demo and playtests"
 when = "Months 26 to 38, with demo version 6"
 
 [[group]]
 stage = "after"
 title = "After launch"
+row = "**After launch:** invented products, a crew, prison, servers and player cops"
 when = "Updates 1 to 5"
 
 # ------------------------------------------------------- The path to the fun check

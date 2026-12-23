@@ -40,14 +40,16 @@ PLAN = """
 private = {}
 """ + TODAY + """list = [{ heading = "@/plant.md#decisions-for-you", time = "now", later = { P3 = "2" } }]
 [ignore]
-pages = ["@/README.md", "@/roadmap.md"]
+pages = ["@/README.md", "@/roadmap.md", "@/mobile-game.md"]
 [[group]]
 stage = "1"
 title = "Version one"
+row = "**One room:** a plant"
 when = "Now"
 [[group]]
 stage = "2"
 title = "Stage 2"
+row = "**Heat:** a knock"
 when = "Later"
 [[step]]
 name = "The project"
@@ -91,6 +93,23 @@ Steps.
 """
 
 
+# The browser version's build order: one step of two is built.
+MOBILE = """# Phone game
+
+## The build order
+
+| | Step | Done when |
+| --- | --- | --- |
+| 1 | **A goal**. *Built* | It shows |
+| 2 | **A sale** | It pays |
+"""
+
+# The front page, with its two number markers and nothing between them yet.
+START = "<!-- The numbers from here to the next marker are made by python3 Tools/status.py. Don't change them by hand. -->"
+END = "<!-- End of the numbers made by python3 Tools/status.py. -->"
+FRONT = f"# Game\n\n{START}\n\n{END}\n\nMore words.\n"
+
+
 def named(text):
     """Puts the docs folder where the tests write @. A made-up page written out would fail Tools/check-docs.py."""
     return text.replace("@/", "docs" + "/")
@@ -109,6 +128,8 @@ class StatusTest(unittest.TestCase):
         self.write("@/README.md", "# Docs\n")
         self.write("@/plant.md", PLANT)
         self.write("@/heat.md", "# Heat\n")
+        self.write("@/mobile-game.md", MOBILE)
+        self.write("README.md", FRONT)
         for label in ("tested", "planned"):
             self.write(f"@/pictures/label-{label}.svg", "<svg/>\n")
         self.write("Data/" + "Growing/Plant.csv", "Name\n")
@@ -128,6 +149,82 @@ class StatusTest(unittest.TestCase):
 
     def summary(self):
         return (self.root / named("@/status.md")).read_text(encoding="utf-8")
+
+    def front(self):
+        return (self.root / "README.md").read_text(encoding="utf-8")
+
+    def test_the_front_page_numbers_go_between_the_markers(self):
+        top, rest = self.front().split(START)
+        inside, bottom = rest.split(END)
+        self.assertEqual((top, bottom), ("# Game\n\n", "\n\nMore words.\n"))
+        self.assertTrue(inside.startswith("\n\n**The browser version is 50% of the way** through its plan as a phone game: "
+                                          "1 of 2 steps is built.\n\n| The 3D game, stage by stage | Groundwork | Built in 3D |\n"))
+        self.assertIn("| **One room:** a plant | 100% | 0% |\n| **Heat:** a knock | 50% | 0% |\n", inside)
+        self.assertTrue(inside.endswith("about once a week.\n\n"))
+        self.assertIn("| Version one, now | 100% | 0% |\n| Stage 2 | 50% | 0% |", self.summary())
+        self.assertNotIn("README.md changed", self.run_script())
+        self.write("README.md", FRONT)
+        self.assertIn("commit README.md together with " + named("@/status.md"), self.run_script())
+
+    def test_groundwork_rounds_down_and_untested_code_doesnt_count(self):
+        self.write("Plugins/" + "FeloniousSim/Source/FeloniousSim/Public/Heat/Made.h", "struct FHeat {};\n")
+        written = SYSTEMS.replace('coming = ["code"]', 'code = ["Heat"]\nnumbers = ["Data/Growing"]')
+        self.write("Tools/status/systems.toml", written)
+        self.run_script()
+        self.assertIn("| **Heat:** a knock | 66% | 0% |", self.front())  # Design and numbers of three.
+        self.write("Plugins/" + "FeloniousSim/Tests/MadeHeatTests.cpp", "SIM_TEST(HeatFades)\n{\n}\n")
+        self.write("Tools/status/systems.toml", written + 'tests = ["MadeHeatTests.cpp"]\n')
+        self.run_script()
+        self.assertIn("| **Heat:** a knock | 100% | 0% |", self.front())
+
+    def test_built_in_3d_rises_when_the_assets_arrive(self):
+        self.write("Tools/status/systems.toml", SYSTEMS.replace('unreal = ["BP_Plant"]', 'unreal = ["BP_Plant", "BP_Lamp"]')
+                   + '\n[[system]]\nname = "Smell"\nabout = "It drifts."\nstage = "2"\ndesign = ["@/heat.md"]\n'
+                   + 'unreal = ["BP_Smell"]\n')
+        self.write("Content/Plants/BP_Plant.uasset", "")
+        self.write("Content/Heat/BP_Smell.uasset", "")
+        self.run_script()
+        self.assertIn("| **One room:** a plant | 100% | 50% |", self.front())
+        # Heat names no asset yet, so the one that arrived for its stage isn't the whole of it.
+        self.assertIn("| **Heat:** a knock | 66% | 50% |", self.front())
+        self.write("Content/Plants/BP_Lamp.uasset", "")
+        self.run_script()
+        self.assertIn("| **One room:** a plant | 100% | 100% |", self.front())
+
+    def test_a_build_order_that_cant_be_read_is_never_a_silent_zero(self):
+        for page in (MOBILE.replace("## The build order", "## Another plan"), "# Phone game\n\n## The build order\n\nSoon.\n"):
+            self.write("@/mobile-game.md", page)
+            out = self.run_script("--check", code=1)
+            self.assertIn(named("@/mobile-game.md"), out)
+
+    def test_front_page_numbers_that_are_only_behind_pass(self):
+        self.becomes_main()
+        self.write("@/mobile-game.md", MOBILE + "| 3 | **A sticker** | It sticks |\n")
+        self.assertIn("README.md's numbers are behind, which is fine", self.run_script("--check"))
+
+    def test_front_page_numbers_changed_on_the_branch_have_to_be_right(self):
+        self.becomes_main()
+        self.write("README.md", self.front().replace("| 100% | 0% |", "| 100% | 80% |"))
+        self.assertIn("were changed on this branch", self.run_script("--check", code=1))
+        self.run_script()
+        self.assertIn("README.md's numbers match", self.run_script("--check"))
+
+    def test_the_first_numbers_on_a_branch_have_to_be_right(self):
+        numbers = self.front()
+        self.write("README.md", "# Game\n")
+        self.becomes_main()
+        self.write("README.md", numbers.replace("50% of the way", "90% of the way"))
+        self.assertIn("were changed on this branch", self.run_script("--check", code=1))
+
+    def test_missing_markers_say_what_to_put_back(self):
+        self.write("README.md", "# Game\n")
+        out = self.run_script("--check", code=1)
+        self.assertIn(START, out)
+        self.assertIn(END, out)
+
+    def test_every_stage_needs_words_for_the_front_page(self):
+        self.write("Tools/status/plan.toml", PLAN.replace('row = "**Heat:** a knock"\n', ""))
+        self.assertIn("has no row", self.run_script(code=1))
 
     def test_a_fresh_summary_passes(self):
         self.assertIn("matches the repository", self.run_script("--check"))

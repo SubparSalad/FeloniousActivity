@@ -24,16 +24,17 @@ These steps are for the developer and for every Claude session that works here.
 3. **Keep to the rules.** [CLAUDE.md](CLAUDE.md) has the decisions about engine, code and folders. Every feature, asset and line of text passes the [content rules](docs/content-rules.md). A new kind of binary file goes into `.gitattributes` in the same commit, so Git LFS stores it.
 4. **Write down what changed,** in a new file in [docs/changes](docs/changes/README.md), in the same commit. It takes a minute, and the changelog and the patch notes are made from these files.
    - The file's name starts with `added-`, `changed-` or `fixed-`.
+   - Its first paragraph is for the changelog.
    - For the public patch notes, add a line that starts with `Players:` (noticeable in what can be played today) or `Coming:` (still being built). No spoilers.
    - **Never add a line to `CHANGELOG.md` yourself.** That's where pull requests used to collide.
 5. **Write down each bug** you find or fix, in a file of its own in `docs/bug-hunt/bugs/`, in the same pull request. It has a plain paragraph, then `Found:`, `Fixed:` and `Where:` lines. Leave `Fixed:` out while the bug is open ([how it works](docs/bug-hunt/how-to.md)).
 6. **Tell the status page.** A new design page, data table, simulation code or test goes under a part in `Tools/status/systems.toml`. Then run `python3 Tools/status.py --check` and commit the list.
 7. **Commit** with a message that starts with [its type](#commit-messages).
-8. **Check it** before you push. `check-repo.sh` says what's wrong and what to do about it.
+8. **Check it** before you push. `check-repo.sh` says what's wrong and what to do about it. Run `test-sim.sh` as well if you changed the simulation.
 
    ```bash
    bash Tools/check-repo.sh
-   bash Tools/test-sim.sh   # as well, if you changed the simulation
+   bash Tools/test-sim.sh
    ```
 
 9. **Open a pull request** and fill in its checklist. GitHub runs the same checks, and the change merges once they pass and any review it needs is done.
@@ -47,21 +48,31 @@ New to Git, or stuck? [Saving your work](docs/guides/saving-your-work.md) has ev
 
 Every commit starts with its type, so the history can be read at a glance. Keep it to one line of plain words, about what changed for the player where you can.
 
-| Type | Use it for | Example |
-| --- | --- | --- |
-| `feature:` | Something new the player can do or see | `feature: plant grows through three stages` |
-| `fix:` | Something broken that now works | `fix: watering can no longer floats after drop` |
-| `balance:` | Numbers: prices, timings, growth rates | `balance: rent raised from 200 to 250` |
-| `art:` | Models, materials, lighting, sound, animation | `art: replace gray-box lamp with final model` |
-| `performance:` | Faster or lighter, nothing else changes | `performance: plant sim ticks hourly, not every frame` |
-| `docs:` | Docs, guides and patch notes | `docs: add growing guide` |
-| `tools:` | Repo setup, scripts and editor tools | `tools: track .wav files with Git LFS` |
+| Type | Use it for |
+| --- | --- |
+| `feature:` | Something new the player can do or see |
+| `fix:` | Something broken that now works |
+| `balance:` | Numbers: prices, timings, growth rates |
+| `art:` | Models, materials, lighting, sound, animation |
+| `performance:` | Faster or lighter, nothing else changes |
+| `docs:` | Docs, guides and patch notes |
+| `tools:` | Repo setup, scripts and editor tools |
+
+One example of each:
+
+- `feature: plant grows through three stages`
+- `fix: watering can no longer floats after drop`
+- `balance: rent raised from 200 to 250`
+- `art: replace gray-box lamp with final model`
+- `performance: plant sim ticks hourly, not every frame`
+- `docs: add growing guide`
+- `tools: track .wav files with Git LFS`
 
 A bad message, then a good one. The bad one has no type and talks about the code, not what the player sees:
 
 ```diff
 - fixed the drag threshold
-+ fix: tapping the lamp no longer drops it
++ fix: a tapped lamp stays put
 ```
 
 ## Files that everybody changes
@@ -70,9 +81,10 @@ Two pull requests that change the same line stop each other. A few files are tou
 
 | File | What to do |
 | --- | --- |
-| `CHANGELOG.md` | Leave it alone. Add [a file in docs/changes](docs/changes/README.md). |
-| `docs/status.md` | Leave it alone and don't commit it. The weekly bug checks update it on Tuesdays. |
-| `docs/bug-hunt/README.md` | Never edit it. The weekly bug checks make it from the bug files, on Tuesdays. |
+| `CHANGELOG.md` | Leave it alone and add [a file in docs/changes](docs/changes/README.md) instead. |
+| `docs/status.md` | Leave it alone and don't commit it: the weekly bug checks update it on Tuesdays. |
+| The numbers between the markers in `README.md` | `python3 Tools/status.py` writes them, so never edit them by hand. |
+| `docs/bug-hunt/README.md` | Never edit it: the weekly bug checks make it from the bug files on Tuesdays. |
 | The test count in the [simulation's README](Plugins/FeloniousSim/README.md) | It isn't written there any more, so don't add it back. |
 
 `bash Tools/test-sim.sh` prints the test count.
@@ -87,5 +99,6 @@ git merge origin/main
 If `docs/status.md` conflicts anyway, or the check says it was changed, take main's copy:
 
 ```bash
-git checkout origin/main -- docs/status.md
+git checkout origin/main \
+  -- docs/status.md
 ```

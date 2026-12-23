@@ -5,23 +5,26 @@ For every part of the game it looks for the proof: a design page, data tables, c
 tests, dialogue and drawings, sounds and models, and the assets in the Unreal project. From
 that it works out what comes next for each part and whether it needs you at your PC. It also
 finds every choice that is still open in the docs, and where you are on the path to the fun
-check.
+check. It counts the percentages too: each stage's groundwork and how much of it is built in
+3D, and how far the browser version is through its plan.
 
 What it reads:
   Tools/status/systems.toml  every part of the game and where its proof lives
   Tools/status/plan.toml     what can be played today, the stages, the path, when each choice
                              matters, a reading order
   docs/roadmap.md            which stage is being built (the heading with the hammer)
+  docs/mobile-game.md        the browser version's build order, and which steps are marked *Built*
 
 What it writes:
   docs/status.md             the summary, kept in the repository. It is a public page, so it says
                              first what can be played today and how far each stage has got
+  README.md                  the percentages, between its two number markers and nowhere else
   Saved/Status/index.html    the developer's page for a phone, from Tools/status/page.html
 
 Run it from anywhere:
   python3 Tools/status.py --check   says whether the list of parts and the plan still fit the repository
-  python3 Tools/status.py           writes the summary (the weekly checks do this, see below)
-  python3 Tools/status.py --page    builds the phone page, and leaves the summary alone
+  python3 Tools/status.py           writes the summary and README.md's numbers (the weekly checks do this)
+  python3 Tools/status.py --page    builds the phone page, and leaves both alone
 
 Pull requests don't commit docs/status.md. The summary is made from the whole repository, so
 every pull request that committed its own copy collided with every other one. A pull request
@@ -31,7 +34,8 @@ place: the weekly checks run the second line and commit the page with what they 
 Tools/check-repo.sh runs the check, so GitHub runs it on every push. The check fails when the
 list of parts or the plan names something that isn't there, and when a branch changed the
 summary and left it wrong. A summary that is only behind, because it is still main's copy,
-never fails it, and neither does progress in Unreal: the check says what's new.
+never fails it, and neither does progress in Unreal: the check says what's new. README.md's
+numbers are treated the same way, but lines that a branch changed have to be exactly right.
 Only the Python standard library is used, and only --page looks at GitHub.
 """
 
@@ -61,6 +65,10 @@ GITHUB = f"https://github.com/{REPOSITORY}"
 COMMAND = "python3 Tools/status.py"
 MAIN = "origin/main"
 TAKE_MAINS = f"git checkout {MAIN} -- {SUMMARY}"
+FRONT = "README.md"
+NUMBERS_START = f"<!-- The numbers from here to the next marker are made by {COMMAND}. Don't change them by hand. -->"
+NUMBERS_END = f"<!-- End of the numbers made by {COMMAND}. -->"
+BROWSER_PLAN = "docs/mobile-game.md#the-build-order"
 
 # What a part can have, in the order it usually gets made.
 FACETS = {"design": "Design", "numbers": "Numbers", "code": "Code",
@@ -82,6 +90,8 @@ LINK = re.compile(r"\[([^\]]*)\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
 INLINE = re.compile(r"`([^`]+)`|\[([^\]]*)\]\(<?([^)\s>]+)>?\)|\*\*(.+?)\*\*|(?<![\w*])\*([^*\s](?:[^*]*[^*\s])?)\*(?![\w*])")
 SIM_TEST = re.compile(r"^\s*SIM_TEST\(", re.M)
 MERGED = re.compile(r"(?:Merge pull request )?#(\d+)|\(#(\d+)\)$")
+BUILT_STEP = re.compile(r"(?<!\*)\*Built\*(?!\*)")
+BUILT_CELL = re.compile(r"(?<=% \| )\d+%(?= \|$)", re.M)  # "Built in 3D", the cell after a row's groundwork
 
 # Between these two lines the summary follows the Unreal project, and the check only reports it.
 UNREAL_STARTS = "<!-- The part up to the next marker follows the Unreal project. -->"
@@ -282,6 +292,70 @@ def not_sorted(repository, plan, systems):
     left += [name for name in repository.files if name.startswith(f"{TESTS}/") and name.endswith(".cpp")
              and SIM_TEST.search(repository.text(name)) and not is_claimed(name)]
     return left
+
+
+# ----------------------------------------------------------------- Percentages
+
+def percent(there, needed):
+    """Rounded down, so that 100% means everything."""
+    return f"{100 * there // needed if needed else 0}%"
+
+
+def groundwork(parts):
+    """How many of the things the parts need before the 3D build are there, and how many they need.
+    Code is only there when it has tests."""
+    needed = [(part, facet) for part in parts for facet in BEFORE_UNREAL if part["state"][facet] != "none"]
+    there = [part for part, facet in needed
+             if part["state"][facet] == "there" and (facet != "code" or part["test_count"])]
+    return len(there), len(needed)
+
+
+def built_in_3d(parts):
+    """How many of the assets the parts want are in the repository, and how many they want. A part that
+    names none yet (no `unreal` list) counts as one still to come, so a few names can't add up to 100%."""
+    return (sum(len(part["found"]) for part in parts),
+            sum(len(part["wanted"]) if "unreal" in part else 1 for part in parts))
+
+
+def browser_steps(repository):
+    """How many steps of the browser version's build order are marked *Built*, and how many there are."""
+    if not repository.exists(BROWSER_PLAN, "Tools/status.py, the browser version"):
+        return 0, 0
+    lines = repository.section(BROWSER_PLAN)[3]
+    start = next((index for index, line in enumerate(lines) if line.startswith("|")), len(lines))
+    end = next((index for index in range(start, len(lines)) if not lines[index].startswith("|")), len(lines))
+    table = lines[start:end]
+    if len(table) < 3 or not re.match(r"\|[ |:-]+$", table[1]):
+        problem(BROWSER_PLAN.partition("#")[0], "the table under \"The build order\" can't be read, so the browser "
+                "version can't be counted. It needs a heading row, a row of dashes and a row for each step.")
+        return 0, 0
+    return sum(bool(BUILT_STEP.search(row)) for row in table[2:]), len(table) - 2
+
+
+def browser_line(state):
+    built, steps = state["browser"]
+    return (f"**The browser version is {percent(built, steps)} of the way** through its plan as a phone game: "
+            f"{built} of {steps} steps {'is' if built == 1 else 'are'} built.")
+
+
+def write_numbers(state):
+    """What goes between README.md's two number markers. No date, or the check would fail the next morning."""
+    lines = [browser_line(state), "",
+             "| The 3D game, stage by stage | Groundwork | Built in 3D |", "| --- | ---: | ---: |"]
+    for group in state["plan"]["group"]:
+        inside = [part for part in state["parts"] if part["stage"] == group["stage"]]
+        lines.append(f"| {group['row']} | {percent(*groundwork(inside))} | {percent(*built_in_3d(inside))} |")
+    lines += ["", "Groundwork is what a stage needs before it can be built in 3D: designs, numbers, tested rules, words "
+                  "and art. A script counts what is in this repository, about once a week."]
+    return "\n\n" + "\n".join(lines) + "\n\n"
+
+
+def between_markers(text):
+    """The lines between README.md's two number markers, or None unless each is there once, in order."""
+    _, start, rest = text.partition(NUMBERS_START)
+    inside, end, _ = rest.partition(NUMBERS_END)
+    once = text.count(NUMBERS_START) == 1 and text.count(NUMBERS_END) == 1
+    return inside if start and end and once else None
 
 
 # -------------------------------------------------------------- The path in Unreal
@@ -487,7 +561,16 @@ def write_glance(state):
     parts = state["parts"]
     designed = sum(part["state"]["design"] == "there" for part in parts)
     lead = f"All {len(parts)}" if designed == len(parts) else f"{designed} of the {len(parts)}"
-    lines = ["## At a glance", "",
+    def short_name(group):
+        return re.split(r"[:,]", group["title"])[0] + (", now" if group["stage"] == state["current"] else "")
+
+    lines = ["## At a glance", "", browser_line(state), "",
+             "| Stage | Groundwork | Built in 3D |", "| --- | ---: | ---: |",
+             *(f"| {short_name(group)} | {percent(*groundwork(inside))} | {percent(*built_in_3d(inside))} |"
+               for group, inside, _ in by_stage(state)), "",
+             "Groundwork is how much of the designs, numbers, tested code, words and art a stage needs is here. "
+             "Built in 3D counts the Unreal assets its parts name, and a part that names none yet counts as one still "
+             "to come. Both round down.", "",
              f"{lead} parts of the game have a design. Each count below is out of the parts that need that thing.", "",
              "| Stage | Numbers | Tested code |", "| --- | --- | --- |"]
     for group, inside, _ in by_stage(state):
@@ -496,8 +579,7 @@ def write_glance(state):
             need = [part for part in inside if part["state"][facet] != "none"]
             done = tested(need) if facet == "code" else [part for part in need if part["state"][facet] == "there"]
             cells.append(f"{len(done)} of {len(need)}" if need else "None needed")
-        name = re.split(r"[:,]", group["title"])[0] + (", now" if group["stage"] == state["current"] else "")
-        lines.append(f"| {name} ({counted(len(inside), 'part')}) | {' | '.join(cells)} |")
+        lines.append(f"| {short_name(group)} ({counted(len(inside), 'part')}) | {' | '.join(cells)} |")
     return lines + ["", "Numbers means data tables and helper scripts. Tested code is C++ simulation code that has tests "
                         "of its own. Code for later stages stays switched off until their turn."]
 
@@ -637,23 +719,37 @@ def write_reading(state):
 
 
 def without_unreal(text):
-    """The summary without the part that follows the Unreal project, and that part."""
+    """The summary without what follows the Unreal project, and what was taken out."""
     start, end = text.find(UNREAL_STARTS), text.find(UNREAL_ENDS)
-    return (text, "") if start < 0 or end < 0 else (text[:start] + text[end:], text[start:end])
+    kept, taken = (text, "") if start < 0 or end < 0 else (text[:start] + text[end:], text[start:end])
+    return BUILT_CELL.sub("", kept), taken + " ".join(BUILT_CELL.findall(kept))
 
 
-def changed_here(old):
-    """Whether this branch changed the summary: it is neither the copy main had when the branch
-    started nor main's newest one. Without an origin/main to compare with, nobody can tell."""
+def changed_here(old, page=SUMMARY, part=lambda text: text):
+    """Whether this branch changed a page, or one `part` of it: it is neither what main had when the branch
+    started nor what main's newest copy has. Without an origin/main to compare with, nobody can tell."""
     def on_main(commit):
-        done = subprocess.run(["git", "show", f"{commit}:{SUMMARY}"], cwd=ROOT, capture_output=True)
+        done = subprocess.run(["git", "show", f"{commit}:{page}"], cwd=ROOT, capture_output=True)
         return done.stdout.decode("utf-8", "replace") if done.returncode == 0 else None
 
     newest = on_main(MAIN)
     if newest is None:
         return False
     started = on_main(git("merge-base", MAIN, "HEAD").strip() or MAIN)
-    return old.encode("utf-8") not in {(copy or "").encode("utf-8") for copy in (newest, started)}
+    return old not in {part(copy or "") for copy in (newest, started)}
+
+
+def check_front(numbers):
+    old = between_markers((ROOT / FRONT).read_text(encoding="utf-8"))
+    if old == numbers:
+        print(f"  ✓ Status: {FRONT}'s numbers match the repository.")
+    elif not changed_here(old, FRONT, between_markers):
+        print(f"  ✓ Status: {FRONT}'s numbers are behind, which is fine: the weekly checks bring them up to date.")
+    else:
+        print(f"  ✗ The numbers in {FRONT} were changed on this branch and don't match the repository. Run {COMMAND}, "
+              f"commit {FRONT}, and take main's copy of the summary back: {TAKE_MAINS}")
+        return 1
+    return 0
 
 
 def check_summary(summary):
@@ -986,7 +1082,7 @@ def main():
     arguments.add_argument("--check", action="store_true",
                            help="only say whether the list of parts and the plan fit the repository")
     arguments.add_argument("--page", action="store_true",
-                           help="build the phone page in Saved/Status/ and leave docs/status.md alone")
+                           help="build the phone page in Saved/Status/ and leave docs/status.md and README.md alone")
     arguments.add_argument("--play", default="", metavar="LINK",
                            help="with --page: the private link to the browser prototype, for a button that opens it")
     options = arguments.parse_args()
@@ -1009,8 +1105,15 @@ def main():
             repository.exists(target, f"{PLAN}, [today]")
     for picture in LABELS.values():
         repository.exists(picture, "Tools/status.py, the labels")
+    for group in plan["group"]:
+        if not group.get("row"):
+            problem(PLAN, f"the [[group]] \"{group['stage']}\" has no row: the words for it in {FRONT}'s table.")
+    if repository.exists(FRONT, "Tools/status.py, the numbers") and between_markers(repository.text(FRONT)) is None:
+        problem(FRONT, "the numbers need these two lines, once each and in this order. Put them back where the numbers go:"
+                       f"\n      {NUMBERS_START}\n      {NUMBERS_END}")
+    browser = browser_steps(repository)
     steps, here = walk_path(repository, plan)
-    state = {"repository": repository, "plan": plan, "current": current, "steps": steps, "here": here,
+    state = {"repository": repository, "plan": plan, "current": current, "steps": steps, "here": here, "browser": browser,
              "parts": [look_at(repository, plan, system, stages) for system in systems],
              "choices": find_choices(repository, plan), "left": not_sorted(repository, plan, systems)}
     if problems:
@@ -1021,13 +1124,19 @@ def main():
 
     summary = write_summary(state)
     if options.check:
-        return check_summary(summary)
+        return max(check_summary(summary), check_front(write_numbers(state)))
     if options.page:
         build_page(state, options.play)
         return 0
     (ROOT / SUMMARY).write_text(summary, encoding="utf-8")
     print(f"  ✓ {SUMMARY} is up to date." + (f" {len(state['left'])} new thing(s) aren't sorted into a part yet: "
           f"see the end of the page." if state["left"] else ""))
+    front, numbers = repository.text(FRONT), write_numbers(state)
+    old = between_markers(front)
+    if old != numbers:
+        (ROOT / FRONT).write_text(front.replace(NUMBERS_START + old + NUMBERS_END, NUMBERS_START + numbers + NUMBERS_END),
+                                  encoding="utf-8")
+        print(f"  ✓ The numbers in {FRONT} changed: commit {FRONT} together with {SUMMARY}.")
     return 0
 
 
