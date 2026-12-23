@@ -49,7 +49,7 @@ TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the week program with $("$CXX" --version | head -n 1)..." >&2
-MODELS=(Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+MODELS=(Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Day/DayModel Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover Progression/RunEnd Gear/GearModel \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog)
 OBJECTS=()
