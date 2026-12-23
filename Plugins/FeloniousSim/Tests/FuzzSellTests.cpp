@@ -1849,8 +1849,10 @@ SIM_TEST("random days in the hallway: routines and visits stay inside their hour
 		const HallwaySim::FMinute Knock = Dice.Between(0, 5000);
 		const HallwaySim::FMinute Leave = Dice.Chance(10) ? Never : Knock + Dice.Between(-30, 400);
 		const std::vector<FCue> Cues = PlanKnocks(Hall, Person, Knock, Leave, Way);
-		Rule(Cues.size() >= 3 && Cues[0].Cue == ECue::WalksIn && Cues[1].Cue == ECue::Knocks && Cues[1].Minute == Knock
-			&& Cues.back().Cue == ECue::GivesUp && Cues.back().Minute == std::max(Knock, Leave), "a caller who doesn't walk in, knock at their time and give up at theirs");
+		Rule(Cues.size() >= 2 && Cues[0].Cue == ECue::WalksIn && Cues[1].Cue == ECue::Knocks && Cues[1].Minute == Knock, "a caller who doesn't walk in and knock at their time");
+		// (Never: a planned visit still on its way. Its wait hasn't started, so there is nothing after the first knock yet.)
+		Rule(Leave == Never ? Cues.size() == 2 : Cues.size() >= 3 && Cues.back().Cue == ECue::GivesUp && Cues.back().Minute == std::max(Knock, Leave),
+			"a caller who doesn't give up at their time, or who gives up before their wait has started");
 		for (size_t Index = 1; Index < Cues.size(); ++Index)
 		{
 			Rule(Cues[Index - 1].Minute <= Cues[Index].Minute && (Index < 2 || Index + 1 == Cues.size() || Cues[Index].Cue == ECue::KnocksAgain),

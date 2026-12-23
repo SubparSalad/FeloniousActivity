@@ -147,7 +147,7 @@ namespace HeatSim
 	{
 		float MinHeat = 0.f;      // heat at which this level starts
 		EResponse Response = EResponse::None;
-		float ChancePerDay = 0.f; // 0 to 1: chance each morning at this level that Response happens today
+		float ChancePerDay = 0.f; // 0 to 1: chance each morning at this level that Response happens today. A once-only row below 1 holds back every response above it until it has happened
 		bool bOnlyOnce = false;   // the response can happen only once per run
 	};
 	inline constexpr int MaxLevels = 8;
@@ -239,7 +239,7 @@ namespace HeatSim
 		float Heat = 0.f;
 		int Level = -1;         // index into FData::Levels, -1 when there are no levels
 		int PreviousLevel = -1; // the level an hour ago
-		bool bNewDay = false;   // the wake-up hour passed, and Response is today's
+		bool bNewDay = false;   // a new day started (at the wake-up hour, unless that was retuned), and Response is today's
 		EResponse Response = EResponse::None;
 		int ResponseLevel = -1; // the level whose response it is
 		bool bInspectionNow = false; // the inspector knocks this hour: play the visit, then ResolveInspection
