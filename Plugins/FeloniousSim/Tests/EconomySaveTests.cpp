@@ -799,3 +799,30 @@ SIM_TEST("money side: the week saved by demo version one loads in versions 1 to 
 		EXPECT_TRUE(Sales > 10 && RentDays >= 2, In + "the old run really went on selling and paying rent");
 	}
 }
+
+SIM_TEST("money side: a bill due further off than a year is a mistake in the table, so a run never saves a rent day it can't read back")
+{
+	const FSetup& S = Setup();
+	EXPECT_TRUE(ValidateSetup(S).empty() && S.Bills.size() == 1, "the game's own tables are fine, with rent as their one bill");
+	for (const int Days : { 365, 366, 2'000'001, std::numeric_limits<int>::max() })
+	{
+		const bool bFine = Days <= 365;
+		for (const bool bFirstDay : { true, false })
+		{
+			FSetup Odd = S;
+			(bFirstDay ? Odd.Bills[0].FirstDueDay : Odd.Bills[0].IntervalDays) = Days;
+			const std::string What = std::string(bFirstDay ? "FirstDueDay " : "IntervalDays ") + std::to_string(Days);
+			EXPECT_TRUE(ValidateSetup(Odd).empty() == bFine, What + (bFine ? " is fine" : " is reported"));
+			if (bFine)
+			{
+				// Whatever the check lets through, a run with it saves and loads, on the first day and after the first rent.
+				FEconomy Economy = Fresh(Odd);
+				FEvents Events;
+				EXPECT_TRUE(SaveAndLoadAll(Economy, Odd), What + ": the run loads on its first day");
+				Economy.Cash = 100'000'00;
+				AdvanceTo(Economy, Odd, StartOfDay(Odd.Bills[0].FirstDueDay + 2), Events);
+				EXPECT_TRUE(Economy.Bills[0].NextDueDay > Odd.Bills[0].FirstDueDay && SaveAndLoadAll(Economy, Odd), What + ": and after rent was taken");
+			}
+		}
+	}
+}
