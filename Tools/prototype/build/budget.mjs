@@ -1,5 +1,5 @@
-// Keeps the browser prototype quick to arrive on a phone. It fails (exit 1) when the built
-// page breaks one of four limits, and prints every number whether it fails or not.
+// Keeps the browser prototype quick to start on a phone. It fails (exit 1) when the built
+// page breaks one of three rules about its start, and prints every number whether it fails or not.
 //
 //   node budget.mjs <built web folder>        (without one, Saved/Prototype/web)
 //
@@ -7,9 +7,12 @@
 //    zipped, as a server sends it.
 // 2. Time to the title screen: a few first visits on a slow phone connection with a slow
 //    processor. The middle time counts.
-// 3. Pictures, sounds and fonts: every file in the folder that isn't code or music, added up.
-// 4. Music: every file in the music folder, added up. Music loads last, so the check also
-//    fails when the page asks for any of it before the title screen.
+// 3. What waits for the first touch: music, the close-up drawings and the rendered places
+//    (first-touch.mjs lists those). The page may not ask for any of it before the title screen.
+//
+// What comes after the first touch has no limit: the owner lifted it on 23 December 2026. The
+// check still prints how much there is, pictures, sounds and fonts on one line and music on
+// another, and how long a slow phone takes to fetch each.
 //
 // It needs node 22 and nothing else. It serves the folder itself and drives Chrome: the one
 // $CHROME names, or else google-chrome, google-chrome-stable, chromium, chromium-browser or
@@ -23,15 +26,14 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, extname, join, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { atFirstTouch } from './first-touch.mjs';
 
 // ---- The budgets
 
 const BEFORE_TITLE_BYTES = 450 * 1024; // zipped, everything asked for before the title screen
 const TITLE_MS = 4000; // the middle time of the visits
-const NOT_CODE_BYTES = 3 * 1024 * 1024; // pictures, sounds, fonts and the like, as they lie in the folder
-const MUSIC_BYTES = 4 * 1024 * 1024; // the music, as it lies in its own folder
-// The owner raised the third from 2 MB and added the fourth on 23 December 2026. The two for
-// the start didn't move. What each costs a slow phone: docs/mobile-quality.md, "The old-phone limits".
+// Nothing else has a budget. Until 23 December 2026 pictures, sounds and fonts had one, and for
+// an afternoon music had too. Why they went: docs/mobile-quality.md, "The old-phone limits".
 
 // ---- The phone the time is measured on: a slow connection and a slow processor
 
@@ -43,10 +45,11 @@ const CPU_SLOWDOWN = 4;
 const SCREEN = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true };
 const GIVE_UP_MS = 30000; // a visit that takes this long is broken
 
-// Files that are code. Everything else in the folder counts against NOT_CODE_BYTES, or against
-// MUSIC_BYTES when it's in the music folder.
+// Files that are code. Everything else in the folder is a picture, a sound or a font, or music
+// when it's in the music folder.
 const CODE = new Set(['.html', '.htm', '.js', '.mjs', '.cjs', '.css', '.json', '.map', '.wasm']);
 const MUSIC_FOLDER = 'music/'; // from the top of the built folder
+const CLOSEUPS_FOLDER = 'closeups/'; // the drawings of a bud, a jar and the like, which a screen fetches when it opens
 // What the server calls each kind of file. A browser won't run a script that is called anything else.
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
@@ -322,6 +325,11 @@ function judge(what, got, allowed, show, detail) {
   console.log(`      ${detail}`);
   if (over) failures.push(what[0].toLowerCase() + what.slice(1));
 }
+// For what has no budget: how much there is, and what that costs the slow phone above.
+function tell(what, bytes, detail) {
+  console.log(`SIZE  ${what}: ${kb(bytes)}. No budget: a slow phone fetches it in about ${Math.round(bytes / DOWN_BYTES_PER_S)} s.`);
+  console.log(`      ${detail}`);
+}
 const sizeOf = (names) => names.reduce((sum, name) => sum + zipped(name).length, 0);
 const biggest = (names, size) => [...names].sort((a, b) => size(b) - size(a)).slice(0, 3).map((name) => `${name} ${kb(size(name))}`).join(', ');
 
@@ -332,11 +340,15 @@ console.log(`Budgets for ${folder}\n`);
 // preload lines make every script the title screen needs.
 function guess() {
   const linked = [...readFileSync(join(folder, 'index.html'), 'utf8').matchAll(/(?:href|src)="([^":]+)"/g)].map((match) => fileName(match[1]));
-  return ['index.html', ...linked].filter((name) => name !== null && isFile(join(folder, name)));
+  // A file that index.html names twice, once to fetch it early and once to run it, is fetched once.
+  return [...new Set(['index.html', ...linked])].filter((name) => name !== null && isFile(join(folder, name)));
 }
 const before = results ? results.map((result) => result.files).sort((a, b) => sizeOf(b) - sizeOf(a))[0] : guess();
 judge(results ? 'Files before the title screen, zipped' : 'Files before the title screen, zipped (only a guess from index.html)', sizeOf(before), BEFORE_TITLE_BYTES, kb,
   `${before.length} files. The biggest: ${biggest(before, (name) => zipped(name).length)}.`);
+// Every one of them, so that whoever has to make room sees where it is. A file asked for twice costs twice.
+const times = (name) => before.filter((other) => other === name).length;
+console.log(`      All of them: ${[...new Set(before)].sort((a, b) => zipped(b).length - zipped(a).length).map((name) => `${name} ${kb(zipped(name).length)}${times(name) > 1 ? ` (asked for ${times(name)} times)` : ''}`).join(', ')}.`);
 const elsewhere = [...new Set((results ?? []).flatMap((result) => result.elsewhere))];
 if (elsewhere.length) {
   console.log(`OVER  The page also gets files from somewhere else, which can't be counted: ${elsewhere.slice(0, 3).join(', ')}`);
@@ -363,24 +375,26 @@ if (results) {
   if (process.env.CI) failures.push('the time was not checked, and $CI is set');
 }
 
-// 3. Pictures, sounds and fonts. Music is weighed by itself, below.
+// 3. What has to wait for the first touch, however little it weighs. With no visit to count,
+// "before the title screen" is the same guess as above.
 const isMusic = (name) => name.startsWith(MUSIC_FOLDER) && !CODE.has(extname(name).toLowerCase());
+const waits = (name) => name.startsWith(MUSIC_FOLDER) || name.startsWith(CLOSEUPS_FOLDER) || atFirstTouch(name);
+const early = [...new Set((results ? results.flatMap((result) => result.files) : before).filter(waits))];
+if (early.length) {
+  console.log(`OVER  Asked for before the title screen, where it has to wait for the first touch: ${early.slice(0, 6).join(', ')}${early.length > 6 ? ` and ${early.length - 6} more` : ''}`);
+  failures.push('files that have to wait for the first touch');
+}
+
+// What comes after the first touch: printed, and never a failure.
 const notCode = allFiles().filter((name) => !CODE.has(extname(name).toLowerCase()) && !isMusic(name));
 const diskSize = (name) => contentOf(name).length;
 const inline = allFiles().filter((name) => CODE.has(extname(name).toLowerCase())).reduce((sum, name) => sum + [...contentOf(name).toString('latin1').matchAll(/data:(?:image|audio|video|font)\/[\w.+-]+;base64,([A-Za-z0-9+\/=]{256,})/g)].reduce((n, m) => n + Math.floor(m[1].length * 0.75), 0), 0);
-judge('Pictures, sounds and fonts in the folder', notCode.reduce((sum, name) => sum + diskSize(name), inline), NOT_CODE_BYTES, kb,
+console.log('');
+tell('Pictures, sounds and fonts in the folder', notCode.reduce((sum, name) => sum + diskSize(name), inline),
   notCode.length ? `${notCode.length} files. The biggest: ${biggest(notCode, diskSize)}.` : 'There are none.');
-
-// 4. Music: under its own budget, and never before the title screen. With no visit to count,
-// "before the title screen" is the same guess as above.
 const music = allFiles().filter(isMusic);
-judge('Music in the folder', music.reduce((sum, name) => sum + diskSize(name), 0), MUSIC_BYTES, kb,
+tell('Music in the folder', music.reduce((sum, name) => sum + diskSize(name), 0),
   music.length ? `${music.length} files in ${MUSIC_FOLDER}. The biggest: ${biggest(music, diskSize)}.` : `There is none: no files in ${MUSIC_FOLDER}.`);
-const early = [...new Set((results ? results.flatMap((result) => result.files) : before).filter(isMusic))];
-if (early.length) {
-  console.log(`OVER  Music is asked for before the title screen, and it has to load last: ${early.slice(0, 3).join(', ')}`);
-  failures.push('music before the title screen');
-}
 
 console.log(failures.length ? `\nFAILED: ${failures.join('; ')}.` : results ? '\nAll within budget.' : '\nThe sizes are within budget. THE TIME WAS NOT CHECKED.');
 process.exitCode = failures.length ? 1 : 0;
