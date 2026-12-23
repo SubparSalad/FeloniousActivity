@@ -2613,6 +2613,10 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 
 `DT_Districts`, `DT_Blocks`, `DT_Places`, `DT_Properties`, `DT_PropertyRules`, `DT_TravelModes`, `DT_Brands` and `DT_Signs` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`World/README.md`](World/README.md), and `Tools/check-data.py` holds their types and limits. The structs get written when stage 2's first block is built. The one column version one does see is `PropertyRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
 
+## Result card row: not yet
+
+`DT_RunCard` has no Unreal row struct yet: the rule for when a run ends and what its card says (`Public/Progression/RunEnd.h` in the Felonious Sim plugin) is plain C++, and the card isn't in the game yet. It has one row, `Default`. `GoodBudScore` (0 to 100) is the report-card score that bud you grew yourself needs, once it is ready to sell, for the bud star. `EarnedUSD` is the money earned by the end of the last day that gets the money star. The struct gets written with the card.
+
 ## Arrest story rows: not yet
 
 `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. They are `DT_Characters`, `DT_StoryScenes` and `DT_Barks` with a `Release` in place of the `Version`, and until then their columns are explained in [`Story/README.md`](Story/README.md#the-story-after-an-arrest).

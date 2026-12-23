@@ -42,7 +42,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | Page | What it answers |
 | --- | --- |
 | [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
-| [As a mobile game](mobile-game.md) | How should it play like a phone game, and how could it earn money? |
+| [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
 
 ## Later in the game
 
