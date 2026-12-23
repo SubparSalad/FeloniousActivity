@@ -2,7 +2,7 @@
 // draw from it: somebody else's naming box and trim stay theirs, and what they hold reads
 // as taken before anybody presses it.
 
-const HELD = { can: ['pour'], trim: ['cut'], scale: ['weigh', 'seal'] };
+const HELD = { can: ['pour'], lamp: ['lamp'], trim: ['cut'], scale: ['weigh', 'seal'] };
 
 export function seen(view, seat) {
   const room = view?.room;
@@ -31,9 +31,19 @@ export function doing(view, seat, name = (other) => `P${other}`) {
   const room = view?.room;
   if (!room) return '';
   const lines = [];
-  for (const [thing, what] of [['trim', 'is trimming'], ['scale', 'is at the scale'], ['can', 'is watering'], ['door', 'is at the door']]) {
+  for (const [thing, what] of [['trim', 'is trimming'], ['scale', 'is at the scale'], ['can', 'is watering'], ['lamp', 'has the lamp'], ['door', 'is at the door']]) {
     if (room[thing] && room[thing] !== seat) lines.push(`${name(room[thing])} ${what}`);
   }
   if (room.asleep.length) lines.push(`${room.asleep.length} of ${room.players.length} asleep`);
   return lines.join(' · ');
+}
+
+// What to say when this player's screen has left the scale or the door they still hold.
+export function walkedOff(view, seat, screen, spot) {
+  const room = view?.room;
+  if (!room || view.phase !== 'awake') return [];
+  const lines = [];
+  if (room.scale === seat && screen !== 'station' && screen !== 'naming') lines.push('letgo scale');
+  if (room.door === seat && spot !== 'door' && view.door?.caller?.status !== 'Haggling') lines.push('letgo door');
+  return lines;
 }

@@ -1,5 +1,7 @@
 #include "Room/SeatModel.h"
 
+#include <algorithm>
+
 namespace SeatSim
 {
 	bool IsSeat(int Seat)
@@ -32,14 +34,15 @@ namespace SeatSim
 		Acted(Roster, Seat);
 	}
 
-	void Leave(FRoster& Roster, int Seat)
+	void Leave(FRoster& Roster, int Seat, std::int64_t StillCountsMs)
 	{
-		if (!IsSeat(Seat))
+		if (!InRoom(Roster, Seat))
 		{
 			return;
 		}
 		Acted(Roster, Seat); // the next player in this seat starts fresh
 		Roster.bIn[Seat - 1] = false;
+		Roster.LeftMs = std::max(Roster.LeftMs, StillCountsMs);
 	}
 
 	void Acted(FRoster& Roster, int Seat)
@@ -70,6 +73,7 @@ namespace SeatSim
 
 	void Pass(FRoster& Roster, std::int64_t Ms)
 	{
+		Roster.LeftMs = std::max<std::int64_t>(0, Roster.LeftMs - std::max<std::int64_t>(0, Ms));
 		for (int Seat = 1; Seat <= MaxSeats; ++Seat)
 		{
 			if (InRoom(Roster, Seat) && Ms > 0)
@@ -91,6 +95,10 @@ namespace SeatSim
 
 	bool EveryoneAsleep(const FRoster& Roster, std::int64_t CountsAsleepMs)
 	{
+		if (Roster.LeftMs > 0)
+		{
+			return false;
+		}
 		bool bSomebodyLayDown = false;
 		for (int Seat = 1; Seat <= MaxSeats; ++Seat)
 		{

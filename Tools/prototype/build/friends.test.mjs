@@ -201,6 +201,47 @@ await check('a friend\'s pause screen has its words, and quitting to the title s
   assert.equal(two.page.view.phase, 'title');
 });
 
+await check('the host pressing Continue takes nothing out of a friend\'s hands', async () => {
+  const { hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  play(two, 'closet');
+  play(two, 'soil');
+  play(two, 'seed');
+  play(two, 'pour 250');
+  play(hostPlayer, 'sleep');
+  play(hostPlayer, 'closet'); // up again
+  play(hostPlayer, 'count');
+  assert.equal(hostPlayer.core.view().room.can, 2, 'before Continue');
+  hostPlayer.page.take(hostPlayer.core.resume());
+  assert.equal(hostPlayer.core.view().room.can, 2);
+});
+
+await check('a friend who sends pours in a flood waters no faster than the can does', async () => {
+  const { hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  play(two, 'closet');
+  play(two, 'soil');
+  play(two, 'seed');
+  const before = hostPlayer.core.view().pot.soilWater;
+  for (let i = 0; i < 40; i += 1) play(two, 'pour 250');
+  const flooded = hostPlayer.core.view().pot.soilWater - before;
+  play(two, 'pour end');
+  assert.ok(flooded > 0, 'nothing was poured at all');
+  const { PourMsPerSecondMax, PourPotSharePerSecond } = hostPlayer.core.rules.tuning;
+  assert.ok(flooded <= (2 * PourMsPerSecondMax * PourPotSharePerSecond) / 1000 + 0.02, `40 pours at once added ${flooded}`);
+});
+
+await check('stepping away from the scale or the door is said for you', async () => {
+  const { walkedOff } = await web('friends/seen.js');
+  const view = { phase: 'awake', room: { scale: 2, door: 2 }, door: { caller: null } };
+  assert.deepEqual(walkedOff(view, 2, '', 'closet'), ['letgo scale', 'letgo door']);
+  assert.deepEqual(walkedOff(view, 2, 'station', 'door'), []);
+  assert.deepEqual(walkedOff(view, 1, '', 'closet'), []);
+  assert.deepEqual(walkedOff({ ...view, door: { caller: { status: 'Haggling' } } }, 2, 'naming', 'table'), []);
+});
+
 await check('a host that reloads or forgets a friend gets them back', async () => {
   const code = 'TESTX';
   const heard = [];

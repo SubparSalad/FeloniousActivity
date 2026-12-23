@@ -7,7 +7,7 @@ import { seen, touched } from './seen.js';
 // is the host's alone, so a friend can't start a run over or speed the clock up.
 export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
-  'offer', 'hold', 'middle', 'count', 'sleep', 'wake']);
+  'offer', 'hold', 'middle', 'count', 'sleep', 'wake', 'letgo']);
 
 // What only the player who did it should hear or see.
 export const personal = (cue) => cue.cue === 'NameSuggested' || cue.cue === 'JarCount' || (cue.cue === 'Say' && cue.where === 'thought');
@@ -25,6 +25,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
   let shared = false;           // has had a friend: from then on the rules are told who is who
   let here = new Set([1]);      // the seats in the room
   let told = new Set([1]);      // the seats the rules were last told are here
+  const jug = new Map();        // seat → { ms, at }: how much pouring a friend may still claim
   let last = clock.now();
   let unsnapped = false;
   let lastSnap = last;
@@ -68,12 +69,30 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
     lastSnap = clock.now();
   }
 
+  // Each command's share of a pour is capped by the rules; this caps how fast they come.
+  // Some slack, so lines the network bunched together still all count.
+  function poured(by, line) {
+    const asked = /^pour (\d+)$/.exec(line);
+    if (!asked) return line;
+    const perSecond = real.rules.tuning.PourMsPerSecondMax;
+    const now = clock.now();
+    const had = jug.get(by) ?? { ms: 2 * perSecond, at: now };
+    const ms = Math.min(2 * perSecond, had.ms + ((now - had.at) / 1000) * perSecond);
+    const claim = Math.min(Number(asked[1]), Math.floor(ms));
+    jug.set(by, { ms: ms - claim, at: now });
+    return claim > 0 ? `pour ${claim}` : 'pour 1';
+  }
+
   function apply({ seat: by, n, line }) {
     // Another window has taken the run over: this one plays no more of it.
-    const said = `as ${by} ${line}`;
+    const said = `as ${by} ${poured(by, line)}`;
     const reply = PLAYER_VERBS.has(line.split(' ')[0]) && !real.takenOver ? real.send(said) : { ok: false, why: 'Unknown' };
     if (!reply.ok) {
-      if (reply.changed?.length) publish([], reply, by);
+      // A refusal can still have ended a pour or freed something: everybody sees that.
+      if (reply.changed?.length) {
+        publish([], reply, by);
+        page()?.take(mine({ ...reply, cues: [] }));
+      }
       wire.send({ t: 'refused', term, seat: by, n, why: reply.why });
       return;
     }
@@ -133,7 +152,11 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
     return mine(reply);
   };
   core.newGame = (options) => started(real.newGame(options));
-  core.resume = () => started(real.resume());
+  // With friends in the room the run never stopped, so Continue only walks back in: loading
+  // the save would take what everybody is doing out of their hands.
+  core.resume = () => (friends && ['awake', 'summary'].includes(real.view().phase)
+    ? mine({ ok: true, why: '', cues: [], changed: Object.keys(real.view()), view: real.view() })
+    : started(real.resume()));
   core.importSave = (text) => started(real.importSave(text));
 
   return {

@@ -26,7 +26,7 @@ const tick = (ms) => { for (let left = ms; left > 0; left -= 1000) core.tick(Mat
 const busy = (ms, ...seats) => {
   for (let left = ms; left > 0; left -= 30000) {
     tick(Math.min(left, 30000));
-    for (const seat of seats) core.send(`as ${seat} phone`);
+    for (const seat of seats) core.send(`as ${seat} getup`);
   }
 };
 const night = () => {
@@ -73,14 +73,17 @@ row('the first to pour holds the can, and what others do doesn\'t end the pour',
   does('as 1 pour 250');
   assert.equal(room().can, 1);
   does('as 2 pour 250', 'Taken');
-  does('as 2 phone');
-  does('as 2 stash');
+  does('as 2 closet');
+  core.send('as 2 stash'); // whatever it answers
   assert.equal(room().can, 1, 'somebody else ended the pour');
   does('as 1 pour 250');
   does('as 1 pour end');
   assert.equal(room().can, 0);
   does('as 2 pour 250');
-  does('as 2 phone'); // doing something else puts your own can down
+  does('as 2 phone'); // looking is not doing: the can stays up
+  does('as 2 look');
+  assert.equal(room().can, 2);
+  does('as 2 closet'); // doing something else puts your own can down
   assert.equal(room().can, 0);
 });
 
@@ -102,7 +105,11 @@ row('the scale is one player\'s until the bag is sealed or they walk off', () =>
   assert.equal(room().scale, 1);
   for (const line of ['as 2 add pinch', 'as 2 take crumb', 'as 2 size Quarter', 'as 2 tray Tray1', 'as 2 seal']) does(line, 'Taken');
   const reading = view().scale.reading;
-  does('as 1 phone'); // walking off
+  does('as 1 phone');
+  assert.equal(room().scale, 1, 'a look at the phone gave the scale away');
+  does('as 2 letgo scale'); // only your own
+  assert.equal(room().scale, 1);
+  does('as 1 letgo scale'); // stepping away
   assert.equal(room().scale, 0);
   assert.equal(view().scale.reading, reading, 'the buds left the pan');
   does('as 2 add pinch');
@@ -136,7 +143,9 @@ row('the door is one player\'s until they turn away from it', () => {
   assert.equal(room().door, 1);
   does('as 2 door close', 'Taken');
   does('as 2 offer 1', 'Taken');
-  does('as 1 phone');
+  does('as 1 count'); // the jar is by the door
+  assert.equal(room().door, 1);
+  does('as 1 letgo door');
   assert.equal(room().door, 0);
   assert.equal(view().door.open, true);
   does('as 2 door close');
@@ -186,6 +195,8 @@ row('a player who leaves lets go, and the others stop waiting for them', () => {
   does('as 1 sleep');
   assert.equal(view().phase, 'awake');
   does('leave 2');
+  assert.equal(view().phase, 'awake', 'a reload would have been slept through');
+  tick(core.rules.tuning.LeftStillCountsSeconds * 1000);
   assert.equal(view().phase, 'summary', 'the one still here was already lying down');
   does('wake');
   does('join 2');
@@ -208,11 +219,14 @@ row('the trim is the player\'s who cut, and everybody else carries on', () => {
   does('as 1 closet', 'TrimFirst');
   does('as 2 closet');
   does('as 2 phone');
+  does('as 2 pour 250'); // still pouring as the plant is cut
   tick(30000);
   const trays = view().trays.length;
   does('as 1 trim 9 8', 'BadNumber');
+  does('as 2 pour 250');
   does('as 1 trim 8 8');
   assert.equal(room().trim, 0);
+  assert.equal(room().can, 0, 'the can stayed up over an empty pot');
   assert.equal(view().trays.length, trays + 1);
 });
 

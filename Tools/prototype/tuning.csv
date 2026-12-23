@@ -21,3 +21,5 @@ AwayTextHours,20,real hours,"A regular's text waits for somebody coming back at 
 WeekNobodyLostMinBags,3,bags,"The sticker for a week with nobody sent away empty-handed needs at least this many bags sold in it, so an empty week earns nothing."
 BudRemarkPoints,1.5,points of 100,"A mistake that took at least this much of a harvest's score is named: on the close look, on the receipt and by a customer. Smaller ones pass as fine. An eighth loses about a dollar and a half for each 1.5 points."
 AwayCountsAsleepMinutes,5,real minutes,"In a shared room, a player who has done nothing for this long counts as asleep and lets go of what they held, so one who walked off does not hold up the night or the scale."
+LeftStillCountsSeconds,30,real seconds,"In a shared room, how long the night waits after somebody leaves, so a friend whose page reloads is not slept through."
+PourMsPerSecondMax,1100,real milliseconds,"The most pouring a friend may claim per real second, whatever their messages say. The room's host checks it."

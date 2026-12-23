@@ -6,6 +6,7 @@ import { loadCore as loadGame } from '../core.js';
 import { guestCore } from './guest.js';
 import { hostCore } from './host.js';
 import { createPanel } from './panel.js';
+import { walkedOff } from './seen.js';
 import { join, serve } from './wire.js';
 
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // no look-alikes
@@ -30,6 +31,17 @@ export async function loadCore(options) {
   const side = (asked ? guestCore : hostCore)(real, () => window.fa);
   side.listen(panel);
   side.connect((asked ? join : serve)(code, me, side.onMessage));
-  setInterval(() => panel.busy(side.core.view(), side.seat()), 300); // who is doing what
+  let planted = false;
+  setInterval(() => {
+    const view = side.core.view();
+    const at = window.fa; // the screens, once they are up
+    panel.busy(view, side.seat()); // who is doing what
+    if (!at) return;
+    // The screens don't say when somebody steps away, so it is said for them.
+    for (const line of walkedOff(view, side.seat(), at.open, at.room.spot)) at.take(side.core.send(line));
+    // Cuts made on a plant somebody else then finished don't belong to the next one.
+    if (planted && view.pot && !view.pot.planted) at.screens.trim.forget();
+    planted = Boolean(view.pot?.planted);
+  }, 300);
   return side.core;
 }

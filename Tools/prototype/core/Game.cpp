@@ -331,6 +331,23 @@ namespace Proto
 		using SeatSim::EThing;
 		const bool bScale = Verb == "tray" || Verb == "size" || Verb == "add" || Verb == "take" || Verb == "seal" || Verb == "name" || Verb == "suggest";
 		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle";
+		// Somebody walked away from the scale or the door. A naming box keeps the scale, and a
+		// customer who is haggling keeps the door.
+		const EconomySim::FOrder* AtDoor = R.bDoorOpen ? EconomySim::FindOrder(R.Economy, R.Caller) : nullptr;
+		const bool bHaggling = AtDoor != nullptr && AtDoor->Status == EconomySim::EOrderStatus::Haggling;
+		if (Verb == "letgo")
+		{
+			const std::string What = WordAt(Words, 1);
+			if (What == "scale" && Mine(EThing::Scale) && !R.bNaming)
+			{
+				SeatSim::LetGo(R.Holds, EThing::Scale);
+			}
+			if (What == "door" && Mine(EThing::Door) && !bHaggling)
+			{
+				SeatSim::LetGo(R.Holds, EThing::Door);
+			}
+			return;
+		}
 		if (R.bNaming && Mine(EThing::Scale) && Verb != "name" && Verb != "suggest")
 		{
 			Refuse("NameFirst");
@@ -348,9 +365,11 @@ namespace Proto
 			Refuse("Taken");
 			return;
 		}
-		// With others in the room, reading a text is no more than looking: it lets go of nothing
-		// and doesn't get you up. Alone it ends a pour, as it always has.
-		if (Verb != "read" || SeatSim::Players(Roster) == 1)
+		// With others in the room, looking is not doing: the phone, a text, a look at the plant
+		// (the page sends one by itself) and the jar's count let go of nothing and get nobody
+		// up. Alone they end a pour, as they always have.
+		const bool bLooking = Verb == "read" || Verb == "phone" || Verb == "look" || Verb == "count";
+		if (!bLooking || SeatSim::Players(Roster) == 1)
 		{
 			SeatSim::Acted(Roster, Seat);
 			// Doing one thing lets go of the other, and walking off frees the scale and the door.
@@ -366,7 +385,7 @@ namespace Proto
 			{
 				SeatSim::LetGo(R.Holds, EThing::Scale);
 			}
-			if (!bDoor && Mine(EThing::Door))
+			if (!bDoor && !bHaggling && Mine(EThing::Door))
 			{
 				SeatSim::LetGo(R.Holds, EThing::Door);
 			}
@@ -415,8 +434,8 @@ namespace Proto
 			return;
 		}
 		LetGoOfSeat(static_cast<int>(Who));
-		SeatSim::Leave(Roster, static_cast<int>(Who));
-		SleepIfAllAre(); // the others may only have been waiting for this one
+		// The night waits a moment for them: a page that reloads is back before then.
+		SeatSim::Leave(Roster, static_cast<int>(Who), static_cast<std::int64_t>(W.Tune("LeftStillCountsSeconds") * 1000.0));
 	}
 
 	void FGame::LetGoOfSeat(int Who)
@@ -583,6 +602,7 @@ namespace Proto
 			Why = WhyNotClear();
 			if (Why.empty())
 			{
+				StopPouring();
 				R.bPlanted = false;
 				R.Plant = PlantSim::FPlant();
 				Log(SessionSim::PotCleared(PotKey));
@@ -716,6 +736,7 @@ namespace Proto
 		Tray.Key = "Tray" + std::to_string(R.Trays.size() + 1);
 		Tray.bOnTable = true;
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
+		StopPouring(); // somebody else's pour lands on the plant before it is cut
 		if (!PlantSim::Harvest(R.Plant, *W.Strain, *W.PlantRules, Done.Finish, Tray.Batch))
 		{
 			Refuse("NothingToCut");
@@ -1131,7 +1152,10 @@ namespace Proto
 					LetGoOfSeat(Who);
 				}
 			}
-			SleepIfAllAre();
+		}
+		if (bShared)
+		{
+			SleepIfAllAre(); // the others may only have been waiting for one who left or walked off
 			if (R.Phase != EPhase::Awake)
 			{
 				return;

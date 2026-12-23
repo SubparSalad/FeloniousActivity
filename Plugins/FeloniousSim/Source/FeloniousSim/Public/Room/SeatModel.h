@@ -7,7 +7,8 @@
 //   - The night passes when every player in the room has lain down. A player who has done
 //     nothing for a while counts as asleep, so an idle one doesn't hold up the others, but
 //     somebody has to lie down: a room full of idle players doesn't sleep by itself.
-//   - A player who leaves, or has done nothing for that long, holds nothing.
+//   - A player who leaves, or has done nothing for that long, holds nothing. The night can
+//     wait a moment after somebody leaves, so a dropped connection doesn't end the day.
 //
 // What a held thing does when it is let go (a pour becomes one watering, a trim is
 // dropped) is the caller's: ask what a seat holds before freeing it.
@@ -45,6 +46,7 @@ namespace SeatSim
 		bool bIn[MaxSeats] = { true, false, false, false }; // a new game is one player in seat 1
 		bool bLyingDown[MaxSeats] = {};
 		std::int64_t IdleMs[MaxSeats] = {}; // real time since the seat last did something
+		std::int64_t LeftMs = 0;            // how much longer the night waits for somebody who left
 	};
 
 	/** Who holds each thing: a seat, or 0 for nobody. */
@@ -60,7 +62,8 @@ namespace SeatSim
 	int Players(const FRoster& Roster);
 
 	void Join(FRoster& Roster, int Seat); // joining again only wakes the seat up
-	void Leave(FRoster& Roster, int Seat);
+	/** The night doesn't pass for the next StillCountsMs, in case they are straight back. */
+	void Leave(FRoster& Roster, int Seat, std::int64_t StillCountsMs = 0);
 
 	/** The seat did something: it is no longer idle, and it gets up if it was lying down. */
 	void Acted(FRoster& Roster, int Seat);
@@ -74,7 +77,7 @@ namespace SeatSim
 	bool Idle(const FRoster& Roster, int Seat, std::int64_t CountsAsleepMs);
 	/** In the room, and lying down or idle. */
 	bool Asleep(const FRoster& Roster, int Seat, std::int64_t CountsAsleepMs);
-	/** Everybody in the room is asleep, and at least one of them lay down. */
+	/** Everybody in the room is asleep, at least one of them lay down, and nobody just left. */
 	bool EveryoneAsleep(const FRoster& Roster, std::int64_t CountsAsleepMs);
 
 	// ---- The things

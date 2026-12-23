@@ -77,6 +77,21 @@ SIM_TEST("Leaving stops holding up the night")
 	CHECK(!SeatSim::EveryoneAsleep(Roster, Away)); // an empty room never sleeps
 }
 
+SIM_TEST("The night waits a moment for somebody who has just left")
+{
+	SeatSim::FRoster Roster;
+	SeatSim::Join(Roster, 2);
+	SeatSim::LieDown(Roster, 1);
+	SeatSim::Leave(Roster, 2, 30000);
+	CHECK(!SeatSim::EveryoneAsleep(Roster, Away));
+	SeatSim::Pass(Roster, 29999);
+	CHECK(!SeatSim::EveryoneAsleep(Roster, Away));
+	SeatSim::Pass(Roster, 1);
+	CHECK(SeatSim::EveryoneAsleep(Roster, Away));
+	SeatSim::Leave(Roster, 2, 30000); // not there to leave: nothing to wait for
+	CHECK(SeatSim::EveryoneAsleep(Roster, Away));
+}
+
 SIM_TEST("Whoever comes back to a seat starts awake")
 {
 	SeatSim::FRoster Roster;

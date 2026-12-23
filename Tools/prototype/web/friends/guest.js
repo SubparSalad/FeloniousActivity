@@ -4,7 +4,7 @@ import { seen, touched } from './seen.js';
 
 // The commands whose answer the view already knows, under `can`, so the screens can say no
 // at once. The host's answer is the one that counts.
-const CAN = new Set(['soil', 'seed', 'pour', 'cut', 'clear', 'stash', 'seal', 'accept', 'sleep']);
+const CAN = new Set(['soil', 'seed', 'pour', 'lamp', 'cut', 'clear', 'stash', 'seal', 'accept', 'sleep']);
 
 export function guestCore(real, page) {
   let wire = null;
@@ -34,6 +34,7 @@ export function guestCore(real, page) {
   function refused(verb, why) {
     const at = page();
     if (!at) return;
+    if (verb === 'lamp') return; // a drag sends many; the panel already says who has the chain
     at.game.refuse(why);
     if (verb === 'name' && why === 'NameRefused') at.take(reply(true, '', [], [{ cue: 'Say', where: 'thought', line: core.rules.nameRefused }]));
     // The trim screen has already put its scissors down: open it again, fresh.
@@ -73,10 +74,10 @@ export function guestCore(real, page) {
 
   function send(line) {
     const verb = line.split(' ')[0];
-    const no = line !== 'pour end' && CAN.has(verb) ? mine().can?.[verb] : '';
+    const no = !line.endsWith(' end') && CAN.has(verb) ? mine().can?.[verb] : '';
     if (no) return reply(false, no);
     // A screen that asks again on every redraw is asked once.
-    if (verb === 'read' && [...waiting.values()].includes(line)) return reply(true);
+    if ((verb === 'read' || verb === 'letgo') && [...waiting.values()].includes(line)) return reply(true);
     n += 1;
     waiting.set(n, line);
     wire.send({ t: 'cmd', n, line });
