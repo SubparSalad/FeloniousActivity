@@ -233,7 +233,7 @@ namespace PlantSim
 		float GrowthHours = 0.f;     // biological hours spent building its frame, for Legginess
 
 		// Broken nights while flowering. Trouble builds with each one and fades with good nights.
-		int NightHours = 0;           // in-game hours since flowering started or the last night was judged; a night is judged every 24
+		int NightHours = 0;           // in-game hours since its last whole night; at 24 that was a broken night. NightHoursWaiting until the count starts
 		float NightTrouble = 0.f;     // 0 to 1; at 1 the plant grows male flowers
 		bool bMaleFlowers = false;    // it has male flowers among its buds
 		float MaleFlowersOpen = 0.f;  // 0 to 1: how close they are to opening; at 1 they shed pollen
@@ -341,10 +341,19 @@ namespace PlantSim
 	float BrokenNightGain(const FStrain& Strain, const FRules& Rules);
 
 	// One night of a flowering plant has been judged: broken, or good. AdvanceGameHour calls this
-	// once every 24 in-game hours; the debug room calls it to break a night on purpose. Returns
+	// when the plant completes a whole night, and when 24 in-game hours have passed since the last
+	// one without another; the debug room calls it to break a night on purpose. Returns
 	// Event::NightBroken, and Event::GrewMaleFlowers if this was the night that filled the trouble.
 	// Does nothing to a plant that isn't flowering or that the rule doesn't apply to.
 	std::uint32_t NightPassed(FPlant& Plant, const FStrain& Strain, const FRules& Rules, bool bBroken);
+
+	// FPlant::NightHours of a plant that started flowering in the dark and has not yet finished
+	// that night or seen a light since: its hours are not counted yet.
+	constexpr int NightHoursWaiting = -1;
+
+	// The unbroken dark hours the plant has had up to now, from its record of the last day: 0 if
+	// the newest hour was lit, 24 at most.
+	int DarkHoursNow(const FPlant& Plant);
 
 	// True once the plant's male flowers have opened and shed pollen.
 	bool HasOpenMaleFlowers(const FPlant& Plant);

@@ -1476,8 +1476,23 @@ SIM_TEST("a plant saved and loaded in the middle of broken nights goes on exactl
 			"and ended with open flowers and the trouble fading" + What);
 	}
 
-	// The hours towards the next judged night must be inside a day, like the light history's position.
-	for (int Hours : { -1, PlantSim::HoursPerDay, 1000000 })
+	// A plant that has just started flowering in the dark saves that its hours are not counted yet.
+	{
+		FPlantSave Pot;
+		Pot.bHasPlant = true;
+		Pot.StrainRow = "QuietNeighbor";
+		Pot.RulesRow = "Standard";
+		Pot.Plant = PlantSim::NewPlant(Rules);
+		Pot.Plant.Stage = PlantSim::EStage::Flowering;
+		Pot.Plant.NightHours = PlantSim::NightHoursWaiting;
+		FPlantSave Back;
+		std::string Problem;
+		EXPECT_TRUE(ReadPlant(WritePlant(Pot), Back, Problem) && Back.Plant.NightHours == PlantSim::NightHoursWaiting,
+			"a plant waiting for its first light loads still waiting");
+	}
+
+	// The hours since the last whole night must be inside a day, like the light history's position.
+	for (int Hours : { -2, PlantSim::HoursPerDay, 1000000 })
 	{
 		FPlantSave Pot;
 		Pot.bHasPlant = true;

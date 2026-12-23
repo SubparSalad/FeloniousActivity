@@ -324,8 +324,8 @@ namespace SaveSim
 		bHistoryOk = bHistoryOk
 			&& Plant.LightHistoryNext >= 0 && Plant.LightHistoryNext < PlantSim::HoursPerDay
 			&& Plant.LightHoursRecorded >= 0 && Plant.LightHoursRecorded <= PlantSim::HoursPerDay
-			// The hours towards the next judged night count up to a day, like the ring's position.
-			&& Plant.NightHours >= 0 && Plant.NightHours < PlantSim::HoursPerDay;
+			// The hours since the plant's last whole night count up to a day, or are not counted yet.
+			&& Plant.NightHours >= PlantSim::NightHoursWaiting && Plant.NightHours < PlantSim::HoursPerDay;
 
 		// Health is a share of 1 that an hour's growth is multiplied by, and the hours the
 		// plant has grown are divided by, so a few below zero would divide by nothing.

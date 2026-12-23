@@ -1,6 +1,6 @@
 # Broken nights
 
-**Status: design version 1, written and tested in the simulation. Nothing in Unreal draws the male flowers yet, and the plant component has no genes yet, so the seeds only exist in the simulation.** Every number is a first guess until somebody plays it. It only touches strains that flower by light, so version one, which grows an autoflower, is unchanged. How the code works is in [the plugin's README](../../Plugins/FeloniousSim/README.md#how-the-plant-works-in-short).
+**Status: design version 2, written and tested in the simulation. Version 2 changed how a night is judged (rule 2) after a review found that version 1 could miss a short night or count one twice. Nothing in Unreal draws the male flowers yet, and the plant component has no genes yet, so the seeds only exist in the simulation.** Every number is a first guess until somebody plays it. It only touches strains that flower by light, so version one, which grows an autoflower, is unchanged. How the code works is in [the plugin's README](../../Plugins/FeloniousSim/README.md#how-the-plant-works-in-short).
 
 ## The idea
 
@@ -13,7 +13,7 @@ Once a plant is flowering, its dark hours are not to be touched. A lamp left on,
 ## The rule
 
 1. **Who it applies to.** A plant that flowers by light (`Photoperiod`), from the hour it starts flowering until it is ripe. Autoflowers ignore it, as the books say they should. Males ignore it too: they have pollen sacs anyway.
-2. **A broken night.** Once every 24 in-game hours, counted from the hour it started flowering, the plant looks at the day behind it. If its longest unbroken dark stretch was shorter than `24 - FlowerTriggerLightHours` (12 hours today), that night was broken. A lamp on for one hour in the middle of the dark and a timer left on 18 hours both count. A steady 12 on, 12 off never counts, whatever hour it starts.
+2. **A broken night.** A whole night is `24 - FlowerTriggerLightHours` unbroken dark hours (12 today). Within 24 in-game hours of the end of each whole night the plant must finish the next one. If it doesn't, that was a broken night, and so is every further 24 hours without one. So a lamp on for one hour anywhere in the dark, a night cut short at either end, and a timer left on 18 hours all count, each once per night. A steady 12 on, 12 off never counts, whatever hour it starts, and neither does a longer night or a shorter day.
 3. **Night trouble.** Each broken night adds to a meter from 0 to 1 called night trouble, and each good night takes a little off. A stable strain needs `BrokenNightsToMaleFlowers` broken nights to fill it. An unstable one needs fewer, down to `UnstableStrainNightShare` of that at Stability 0.
 4. **Male flowers.** When the meter is full the plant grows male flowers. They show on the plant and they take `MaleFlowersOpenGameDays` in-game days to open.
 5. **Picking them off.** Before they open the player can pick them off. That saves the buds, but the meter stays full, so the next broken night brings them back. Only good nights bring the meter down.
@@ -40,9 +40,9 @@ Computed by the test "broken nights cost weight and strength" in `StrainGenetics
 | Standard | Quiet Neighbor | 3 | 26% | 47.9 g, was 66.3 g | 14.2%, was 18.3% | 71 |
 | Standard | Rent Party | 3 | 22% | 72.7 g, was 102.3 g | 15.8%, was 20.6% | 113 |
 | Standard | Bagseed | 2 | 19% | 19.3 g, was 27.5 g | 10.4%, was 13.7% | 31 |
-| Demo | Quiet Neighbor | 1 | 67% | 63.2 g, was 71.8 g | 16.5%, was 18.3% | 42 |
-| Demo | Rent Party | 1 | 58% | 94.1 g, was 110.8 g | 18.0%, was 20.5% | 79 |
-| Demo | Bagseed | 1 | 66% | 25.7 g, was 29.3 g | 12.3%, was 13.7% | 18 |
+| Demo | Quiet Neighbor | 1 | 72% | 64.5 g, was 71.8 g | 16.8%, was 18.3% | 36 |
+| Demo | Rent Party | 1 | 63% | 95.9 g, was 110.8 g | 18.3%, was 20.5% | 71 |
+| Demo | Bagseed | 1 | 71% | 26.3 g, was 29.3 g | 12.5%, was 13.7% | 15 |
 
 One broken night fewer costs nothing at all, and so does picking the flowers off and fixing the timer: both crops weigh and test exactly as the unbroken one does. Later in flowering the same mistake costs less, because less of the plant's growth is still ahead of it.
 
@@ -50,7 +50,7 @@ One broken night fewer costs nothing at all, and so does picking the flowers off
 
 | When | Sign | What they can do |
 | --- | --- | --- |
-| The morning after each broken night | A signal from the plant (`NightBroken`) with the meter, for a line on the phone or the notebook. In the debug room, the meter itself | Fix the timer. Good nights bring the meter down |
+| 24 in-game hours after its last whole night ended, which on a steady timer is the morning after the broken night | A signal from the plant (`NightBroken`), for a line on the phone or the notebook. The meter is read from the plant (`NightTrouble`); in the debug room `fa.Nights` shows it | Fix the timer. Good nights bring the meter down |
 | The meter fills | Male flowers on the plant (`bMaleFlowers` in the plant's look, and `MaleFlowersOpen` from 0 to 1 as they swell) and a signal (`GrewMaleFlowers`) | Pick them off within an in-game day, or pull the plant |
 | They open | A signal (`MaleFlowersOpened`). The buds fill out more slowly from here | Nothing for this plant. Move other flowering females away |
 
@@ -70,8 +70,11 @@ The facts are in [the cannabis books page](../research/cannabis-books.md), idea 
 
 - **Inputs:** the light the plant got in each of the last 24 in-game hours (already kept), the strain's flowering type and Stability, the four numbers above.
 - **Outputs:** on each plant, `NightTrouble`, `bMaleFlowers`, `MaleFlowersOpen` and the hour count `NightHours`; three signals; the male flowers and how swollen they are in the look.
-- **Failure states:** the rule is off when `BrokenNightsToMaleFlowers` is 0, the plant is an autoflower, a male, not flowering, or has less than a day of light on record. A plant with genetics off can grow male flowers but can't be seeded, because seeded buds live in its genes.
-- **Known edge:** the day is counted from the hour the plant started flowering, not from midnight, so the plant is never blamed for the timer it had before. A light left on across that hour falls in two days and counts twice.
+- **Failure states:** the rule is off when `BrokenNightsToMaleFlowers` is 0, or the plant is an autoflower, a male or not flowering. Male flowers that showed before the plant was ripe go on swelling after it is. Numbers out of range in a save are put back in range the next hour. A plant with genetics off can grow male flowers but can't be seeded, because seeded buds live in its genes.
+- **Known edges:**
+  - *The night a plant starts flowering in.* A plant usually starts flowering partway through its first long night. Its hours are not counted until that night is whole or the lamp comes on, so it is never blamed for the timer it had before. A lamp check in that very night still counts.
+  - *One long day counts.* A timer moved so that the lamp stays on longer than `FlowerTriggerLightHours` once is a broken night, even though the night after it is whole. The books name an uneven light schedule as a cause (Horticulture), so this stays.
+  - *The signal for open flowers.* A plant loaded with its male flowers already open gives no `MaleFlowersOpened` signal. Whatever seeds plants should ask `SelfSeed` every in-game hour, not wait for the signal.
 - **Debug room:** `fa.Flower` grows the plant to the hour it starts flowering, `fa.Nights 3` breaks three nights through the same rule and says where the meter stands and how long until the flowers open, `fa.PickFlowers` picks them off, and `fa.Look` shows them. [The debug room guide](../guides/debug-room.md) has the steps. On the plant component the same things are **Debug Break Nights**, **Debug Describe Nights** and the player's action, **Pick Male Flowers**.
-- **Save and load:** the meter, the hours towards the next judged night and the male flowers are saved with the plant, and only for a plant that has any, so every other save is byte for byte what it was. An older save loads with no night trouble. A test saves and loads a plant every hour through four broken nights and checks it against one that was never saved.
+- **Save and load:** the meter, the hours since the last whole night and the male flowers are saved with the plant, and only for a plant that has any, so every other save is byte for byte what it was. An older save loads with no night trouble. A test saves and loads a plant every hour through four broken nights and checks it against one that was never saved. The hour count is refused outside -1 to 23 (-1 is a plant waiting for its first light).
 - **Links:** the seeded-buds and feminized-seed rules in `StrainGenetics`, the outlet timer (`Timer_Outlet`), and later the storm and power cut, which would break a night through no fault of the player.

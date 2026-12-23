@@ -368,8 +368,12 @@ FString UPlantGrowthComponent::DebugDescribeNights() const
 		const float HoursLeft = (1.f - Model.MaleFlowersOpen) * ModelRules.MaleFlowersOpenGameDays * static_cast<float>(PlantSim::HoursPerDay);
 		Flowers = FString::Printf(TEXT("Male flowers, open in %d in-game hours unless picked off."), FMath::CeilToInt32(HoursLeft));
 	}
-	return FString::Printf(TEXT("Night trouble %d%%: one broken night adds %d%%. Next night judged in %d in-game hours. %s"),
-		FMath::RoundToInt(Model.NightTrouble * 100.f), FMath::RoundToInt(Gain * 100.f), PlantSim::HoursPerDay - Model.NightHours, *Flowers);
+	// The plant must finish a whole night within 24 hours of the end of its last one.
+	const FString Due = Model.NightHours < 0
+		? FString(TEXT("Its nights count from the next light it sees."))
+		: FString::Printf(TEXT("Its next whole night is due within %d in-game hours."), PlantSim::HoursPerDay - Model.NightHours);
+	return FString::Printf(TEXT("Night trouble %d%%: one broken night adds %d%%. %s %s"),
+		FMath::RoundToInt(Model.NightTrouble * 100.f), FMath::RoundToInt(Gain * 100.f), *Due, *Flowers);
 }
 
 void UPlantGrowthComponent::TickTestClock()

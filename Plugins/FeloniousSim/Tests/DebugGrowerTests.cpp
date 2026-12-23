@@ -73,3 +73,34 @@ SIM_TEST("the debug room's flower shortcut stops the hour a plant starts floweri
 		}
 	}
 }
+
+SIM_TEST("the debug room's grow shortcut breaks no night of a plant handed to it partway through flowering")
+{
+	// A plant on its own steady timer, handed to fa.Grow at every hour of two days.
+	const FLamp Lamp{ 1.0f, 45.f, 30.f };
+	for (const char* RulesName : { "Standard", "Demo" })
+	{
+		const FRules& Rules = Data().RulesRow(RulesName);
+		const FStrain& Strain = Data().Strain("QuietNeighbor");
+		EXPECT_GT(BrokenNightGain(Strain, Rules), 0.f, std::string("broken nights are on for the ") + RulesName + " row");
+		FPlant Start = NewPlant(Rules);
+		const int Clock = GrowToStage(Start, Strain, Rules, 24 * 200, EStage::Flowering);
+		for (int Handover = 0; Handover < 2 * HoursPerDay; ++Handover)
+		{
+			const std::string What = std::string(RulesName) + ", handed over " + std::to_string(Handover) + " hours into flowering";
+			FPlant Plant = Start;
+			std::uint32_t Events = Event::None;
+			for (int Hour = Clock; Hour < Clock + Handover; ++Hour)
+			{
+				Plant.Water = 0.6f;
+				Plant.Feed = 0.5f;
+				Events |= AdvanceGameHour(Plant, Strain, Rules, LightAtCanopy(Lamp, Hour % HoursPerDay < 12, Lamp.BestDistanceCm));
+			}
+			EXPECT_TRUE(Plant.Stage == EStage::Flowering && !(Events & Event::NightBroken), "its own timer broke no night, " + What);
+			GrowToStage(Plant, Strain, Rules, 24 * 200, EStage::Ripe, &Events);
+			EXPECT_TRUE(Plant.Stage == EStage::Ripe, "it grew to ripe, " + What);
+			EXPECT_TRUE(!(Events & (Event::NightBroken | Event::GrewMaleFlowers)), "with no broken night and no male flowers, " + What);
+			EXPECT_NEAR(Plant.NightTrouble, 0.0, 0.0, "and no night trouble, " + What);
+		}
+	}
+}

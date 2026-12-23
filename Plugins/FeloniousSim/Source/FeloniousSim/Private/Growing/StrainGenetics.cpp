@@ -426,12 +426,13 @@ namespace PlantSim
 
 	bool ShedsPollen(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
 	{
-		if (ShowsPollenSacs(Genes, Plant))
+		if (ShowsPollenSacs(Genes, Plant) && Plant.FlowerProgress >= Rules.PollenFromFlowerProgress)
 		{
-			return Plant.FlowerProgress >= Rules.PollenFromFlowerProgress;
+			return true;
 		}
-		// A female that grew male flowers after broken nights sheds once they have opened.
-		return Genes.bHasGenome && IsFloweringStage(Plant.Stage) && HasOpenMaleFlowers(Plant);
+		// A female that grew male flowers after broken nights sheds once they have opened,
+		// sprayed or not.
+		return Genes.bHasGenome && !Genes.Genome.bMale && IsFloweringStage(Plant.Stage) && HasOpenMaleFlowers(Plant);
 	}
 
 	bool Pollinate(FPlantGenes& Mother, const FPlant& MotherPlant, const FPlantGenes& Father,

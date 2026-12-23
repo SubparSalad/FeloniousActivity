@@ -1246,6 +1246,8 @@ namespace
 		int Seeds = 0;
 		int GrewAtFlowerHour = -1;
 		int OpenedAtFlowerHour = -1;
+		int LastCheckFlowerHour = -1; // the flowering hour of the last lamp check
+		int BrokenNights = 0;         // how many broken nights the plant signalled
 		float SeededAtProgress = -1.f;
 	};
 
@@ -1267,8 +1269,10 @@ namespace
 			if (bFlowering && FlowerHour / HoursPerDay < BrokenNights && Pot.Hour % HoursPerDay == 18)
 			{
 				Light = LightAtCanopy(FullLamp, true, FullLamp.BestDistanceCm);
+				Crop.LastCheckFlowerHour = FlowerHour + 1;
 			}
 			const std::uint32_t Events = AdvanceGameHour(Pot.Plant, Strain, Rules, Light);
+			Crop.BrokenNights += Events & Event::NightBroken ? 1 : 0;
 			if (Events & Event::GrewMaleFlowers)
 			{
 				Crop.GrewAtFlowerHour = Crop.GrewAtFlowerHour < 0 ? FlowerHour + 1 : Crop.GrewAtFlowerHour;
@@ -1333,6 +1337,14 @@ SIM_TEST("genetics: a female whose male flowers have opened seeds herself, and h
 	}
 	EXPECT_NEAR(100.0 * Females / Seeds, Rules.FeminizedFemaleChancePercent, 1.5, "her seeds are female as often as feminized seed");
 
+	// A sprayed female sheds from her sacs late in flowering. Open male flowers shed before that.
+	FGeneticsRules LatePollen = Rules;
+	LatePollen.PollenFromFlowerProgress = 0.9f;
+	FPlantGenes Sprayed = Female;
+	Sprayed.bSexReversed = true;
+	EXPECT_TRUE(ShowsPollenSacs(Sprayed, Closed) && !ShedsPollen(Sprayed, Closed, LatePollen), "a sprayed female's sacs aren't shedding yet");
+	EXPECT_TRUE(ShedsPollen(Sprayed, Open, LatePollen), "but her open male flowers are");
+
 	FPlantGenes Male = FirstSeed(MalesOf("RentParty"), Rules, 45, true);
 	EXPECT_TRUE(!SelfSeed(Male, Open, Rules) && !Male.bSeeded, "a male can't seed himself");
 	FPlantGenes NoGenes = Female;
@@ -1376,7 +1388,9 @@ SIM_TEST("genetics: broken nights cost weight and strength, and a fixed timer or
 			}
 
 			const FNightCrop Broken = GrowWithLampChecks(Genes, Rules, Plant, NightsNeeded);
-			EXPECT_NEAR(Broken.GrewAtFlowerHour, NightsNeeded * HoursPerDay, 0, "male flowers show the morning after the last broken night, " + What);
+			EXPECT_NEAR(Broken.BrokenNights, NightsNeeded, 0, "every night with a lamp check is a broken night, " + What);
+			EXPECT_TRUE(Broken.GrewAtFlowerHour > Broken.LastCheckFlowerHour && Broken.GrewAtFlowerHour < Broken.LastCheckFlowerHour + HoursPerDay,
+				"male flowers show within a day of the last lamp check, " + What);
 			EXPECT_NEAR(Broken.OpenedAtFlowerHour - Broken.GrewAtFlowerHour, Plant.MaleFlowersOpenGameDays * HoursPerDay, 0,
 				"the player gets the table's time to pick them off, " + What);
 			EXPECT_TRUE(Broken.Pot.Genes.bSeeded && Broken.Pot.Genes.bFatherSexReversed, "left alone they seed the plant, " + What);
