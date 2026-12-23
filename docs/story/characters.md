@@ -111,6 +111,19 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
   3. *A shelf behind the bar* where the lost things go. One shoe has been there for two years. She's waiting for whoever has the other one.
 - **At a glance.** Dark blonde hair in a knot that's losing, freckles, tired eyes, a black apron under an open coat, shoulders up round her ears.
 
+### Dusty
+
+*36, and looks fifty. Lives nowhere on paper.*
+
+**Not in the game yet.** Written and built as the first person who really looks like years of hard use. He is a person first and is never the joke.
+
+- **Where he comes from.** A roofer, called Dusty since his first week on the job. He laid the tar over your room, which is why it's the one dry corner of the top floor. Then he came off a roof. There were pills for the back, and then there weren't, and then there was something worse.
+- **What he wants.** To get to tomorrow. He counts the days and doesn't say the number unless somebody asks. He buys the smallest bag because it's the thing that isn't the other thing.
+- **What he's hiding.** He sleeps in the Halcyon's boiler room. Mr. Pruitt knows, and has never sent a text about it.
+- **Habits and tells.** Pays in ones and coins, already counted. Never asks for credit. Holds his own elbows. Looks at ceilings before he looks at people, and is always right about where it'll leak.
+- **How he talks.** Slow, polite, and he trails off. Calls everybody "boss". Exact about two things: roofs and weather.
+- **At a glance.** Thin inside too many clothes, a knitted hat over long hair, a green field jacket, sores that aren't healing, a hospital band he hasn't cut off.
+
 ## The building
 
 ### Mr. Pruitt
