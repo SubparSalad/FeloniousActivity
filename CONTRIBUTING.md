@@ -24,6 +24,6 @@ Two pull requests that change the same line stop each other. A few files are tou
 | --- | --- |
 | `CHANGELOG.md` | Leave it alone. Add [a file in docs/changes](docs/changes/README.md) |
 | `docs/status.md` | Don't solve a conflict by hand. Bring in `main`, run `python3 Tools/status.py`, and commit what it writes |
-| The test count in the [simulation's README](Plugins/FeloniousSim/README.md) | Bring in `main` last, and `python3 Tools/check-docs.py` says what the number has to be |
+| The test count in the [simulation's README](Plugins/FeloniousSim/README.md) | It isn't written there any more, so don't add it back. `bash Tools/test-sim.sh` prints it |
 
 Bring in `main` right before you merge: `git fetch origin main`, then `git merge origin/main`.
