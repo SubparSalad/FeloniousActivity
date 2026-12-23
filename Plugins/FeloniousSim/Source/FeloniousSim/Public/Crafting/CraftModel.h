@@ -252,7 +252,8 @@ namespace CraftSim
 	float GrabSize(const FRules& Rules, EGrab Grab, FRandom& Random);
 
 	// Buds on the scale pan. They stay part of their batch until the bag is sealed, so the pan
-	// should never hold more than its batch has. The pan's own grabs keep to that. Anything else
+	// should never hold more than its batch has. The pan's own grabs keep to that: they settle
+	// the pan first. Anything else
 	// that shrinks the batch doesn't know about the pan: the other player's hands in the jar, a
 	// burp, hours of drying. See SettlePan.
 	struct FPan
@@ -261,9 +262,9 @@ namespace CraftSim
 	};
 
 	// Lowers the pan to what its batch still has, when the batch has shrunk under it. Returns the
-	// grams that came off the pan: 0 when the batch covers it. Call it after anything but the
-	// pan's own grabs and SealBag changed the batch (emptying it and filling it again too), and
-	// before showing the reading, so the scale never shows buds that are gone. Whoever else takes
+	// grams that came off the pan: 0 when the batch covers it. AddToPan, TakeFromPan, ReadPan and
+	// SealBag call it themselves. Call it after anything else changed the batch (emptying it and
+	// filling it again too), or read the scale with ReadPan, so the scale never shows buds that are gone. Whoever else takes
 	// from the batch may take GramsLeftOffPan at most: the buds on the pan are spoken for. A pan
 	// that isn't a real number settles to empty.
 	float SettlePan(FPan& Pan, const PlantSim::FBatch& Batch);
@@ -271,12 +272,15 @@ namespace CraftSim
 	// Grams of the batch not already on the pan.
 	float GramsLeftOffPan(const PlantSim::FBatch& Batch, const FPan& Pan);
 
+	// What the scale shows: settles the pan, then ScaleReading.
+	float ReadPan(FPan& Pan, const PlantSim::FBatch& Batch, float StepGrams, float DriftGrams = 0.f);
+
 	// Drops a grab from the batch onto the pan. Returns the grams added, which is less
 	// than the grab when the batch runs out.
 	float AddToPan(FPan& Pan, const PlantSim::FBatch& Batch, const FRules& Rules, EGrab Grab, FRandom& Random);
 
 	// Takes a grab off the pan, back to the batch. Returns the grams taken.
-	float TakeFromPan(FPan& Pan, const FRules& Rules, EGrab Grab, FRandom& Random);
+	float TakeFromPan(FPan& Pan, const PlantSim::FBatch& Batch, const FRules& Rules, EGrab Grab, FRandom& Random);
 
 	enum class EBagVerdict : std::uint8_t
 	{

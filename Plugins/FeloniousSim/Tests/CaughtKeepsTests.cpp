@@ -1460,3 +1460,92 @@ SIM_TEST("money that comes back from court never takes the bank past what it can
 		"it stops at the most a bank holds, which is also the most a save holds: " + std::to_string(Story.Player.Money.Bank));
 	EXPECT_TRUE(PurseOf(Story.Has()) == Purse, "and what didn't fit came back as cash, so not a cent is lost");
 }
+
+SIM_TEST("after eviction an arrest scares off no regulars: nobody's trust moves and nobody says goodbye")
+{
+	FData Data = Custody2().Data;
+	Data.Rules.bEnabled = true;
+	FPlayer Player;
+	Player.Economy.bEvicted = true;
+	const std::vector<EconomySim::FRegular> Before = Player.Economy.Regulars;
+	FHoldings Has = Player.Has();
+	FHeard Heard;
+	const SkillSim::FCarryover None; // nothing is kept, so in a run that is still going every regular is scared off
+	const FLost Lost = TakeFor(Has, Data, None, ECaught::None, ECaught::Jail, Heard);
+	bool bSame = Before.size() == Player.Economy.Regulars.size();
+	for (size_t Index = 0; bSame && Index < Before.size(); ++Index)
+	{
+		bSame = Before[Index].Trust == Player.Economy.Regulars[Index].Trust && Before[Index].WellDay == Player.Economy.Regulars[Index].WellDay;
+	}
+	EXPECT_TRUE(Lost.Regulars == 0 && Heard.Economy.empty() && bSame, "the run is over: no regular is lost, texts or changes");
+}
+
+SIM_TEST("an arrest with somebody still home keeps the customer being served and tonight's order, and they can still be served")
+{
+	using EconomySim::EOrderStatus;
+	FData Data = Custody2().Data;
+	Data.Rules.bEnabled = true;
+	for (const bool bHome : {false, true})
+	{
+		FPlayer Player;
+		const EconomySim::FSetup& Setup = Trade().Setup;
+		const FMinute Now = Player.Economy.Minute;
+		const int Today = CaseSim::DayOf(Now);
+		Player.Economy.Orders.clear();
+		const auto Add = [&](int Customer, EOrderStatus Status, FMinute Visit)
+		{
+			EconomySim::FOrder Order;
+			Order.Id = Player.Economy.NextOrderId++;
+			Order.Customer = Customer;
+			Order.Package = Setup.Customers[static_cast<size_t>(Customer)].UsualOrder;
+			Order.Status = Status;
+			Order.TextMinute = Now;
+			Order.VisitMinute = Visit;
+			Order.LeaveMinute = Now + Setup.Rules.DoorWaitMinutes;
+			Player.Economy.Orders.push_back(Order);
+			return Order.Id;
+		};
+		const int Door = Add(0, EOrderStatus::AtDoor, Now);
+		const int Haggle = Add(1, EOrderStatus::Haggling, Now);
+		const int Texted = Add(2, EOrderStatus::Texted, Now + 120);
+		const int Accepted = Add(3, EOrderStatus::Accepted, Now + 180);
+		Add(4, EOrderStatus::Accepted, At(Today + 1, 19));
+		Add(5, EOrderStatus::Planned, Now + 60);
+		Player.Economy.Orders[1].AskPrice = Dollars(40);
+		Player.Economy.Orders[1].MiddlePrice = Dollars(35);
+		FHoldings Has = Player.Has();
+		Has.bSomebodyStillHome = bHome;
+		FHeard Heard;
+
+		const SkillSim::FCarryover None; // nothing is kept, so every regular is scared off
+		const FLost Lost = TakeFor(Has, Data, None, ECaught::None, ECaught::Jail, Heard);
+		EXPECT_TRUE(Lost.Regulars > 0, "some regulars are scared off");
+		if (bHome)
+		{
+			EXPECT_TRUE(std::none_of(Heard.Economy.begin(), Heard.Economy.end(), [](const EconomySim::FEvent& Event) { return Event.Customer >= 0 && Event.Customer <= 3; }),
+				"nobody the partner is serving or expecting tonight is scared off or says goodbye");
+		}
+		WhileAway(Has, NewCustody(1, Now), Data, Today + 5, 0);
+		const auto Has_ = [&](int Id)
+		{
+			return std::any_of(Player.Economy.Orders.begin(), Player.Economy.Orders.end(), [Id](const EconomySim::FOrder& Order) { return Order.Id == Id; });
+		};
+		if (!bHome)
+		{
+			EXPECT_TRUE(Player.Economy.Orders.empty(), "playing alone, every order is cancelled");
+			continue;
+		}
+		EXPECT_TRUE(Has_(Door) && Has_(Haggle) && Has_(Texted) && Has_(Accepted) && Player.Economy.Orders.size() == 4, "only the customers of today stay");
+
+		EconomySim::FEvents Events;
+		EXPECT_TRUE(EconomySim::AnswerHaggle(Player.Economy, Setup, Haggle, EconomySim::EHaggleAnswer::MeetInMiddle, Events) == EconomySim::EOfferResult::Sold, "the haggle closes");
+		EconomySim::FBag Bag;
+		Bag.Grams = 100.f;
+		EXPECT_TRUE(EconomySim::OfferBag(Player.Economy, Setup, Door, Bag, Events) != EconomySim::EOfferResult::NotAtDoor, "the one at the door is served");
+		EXPECT_TRUE(EconomySim::AnswerOrder(Player.Economy, Setup, Texted, true, Events), "the text can be answered");
+		EconomySim::AdvanceTo(Player.Economy, Setup, Now + 120, Events);
+		EXPECT_TRUE(EconomySim::AnswerDoor(Player.Economy, Setup, Texted, Events), "and they knock");
+		EconomySim::AdvanceTo(Player.Economy, Setup, Now + 180, Events);
+		EXPECT_TRUE(EconomySim::AnswerDoor(Player.Economy, Setup, Accepted, Events), "tonight's order knocks too");
+	}
+}
