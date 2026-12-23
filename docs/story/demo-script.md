@@ -56,7 +56,7 @@ Kai's plus-one. Too curious, too clean. Left ambiguous on purpose.
 *Eager, flattering, asks how much Ash moves and wants to come in.*
 
 **Wren**, 33 · v3 · `Referral`  
-Nadia's friend, a bartender. Nadia sends her once she trusts Ash. Works late, so most visits come after 10 p.m., which the neighbors notice. Saved in the phone as **Wren**.  
+Nadia's friend, a bartender. Nadia sends her once she trusts Ash. Works late, but knocks between 6 and 9 p.m., like the other regulars. Saved in the phone as **Wren**.  
 *Polite and nervous. Follows Nadia's rules to the letter.*
 
 **Mitch**, 38 · v2 · `Undercover`  
