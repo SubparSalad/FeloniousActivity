@@ -319,6 +319,7 @@ namespace Proto
 		std::string StatusOf(const FOrderCard& Card) const;
 		std::string KnockOf(int OrderId) const; // a DT_SoundCaptions row
 		FCents PriceOf(int Package) const;
+		FCents AskOf(const FOrderCard& Card) const;
 		int Unread() const;
 		bool NothingPending() const;
 		bool HasEnoughForAnOrder() const;

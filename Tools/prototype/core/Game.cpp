@@ -1226,9 +1226,13 @@ namespace Proto
 			break;
 		case EEventType::VisitorArrived:
 			Card.bFirstVisit = Event.bFirstVisit;
+			if (const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Event.OrderId))
+			{
+				Card.Price = Order->AskPrice; // what they were told, whatever the phone says later
+			}
 			break;
 		case EEventType::VisitorLeft:
-			End("GaveUp", PriceOf(Event.Package));
+			End("GaveUp", AskOf(Card));
 			if (Situation.empty())
 			{
 				Left();
@@ -1487,10 +1491,16 @@ namespace Proto
 
 	const FBarkRow* FGame::PickBark(const std::string& Speaker, const std::string& Situation)
 	{
+		// "<Situation>_Again" rows only make sense from somebody who has been before: they join in from the second knock.
+		bool bBeenBefore = false;
+		for (std::size_t Index = 0; Index < std::min(Setup().Customers.size(), R.Economy.Customers.size()); ++Index)
+		{
+			bBeenBefore = bBeenBefore || (Setup().Customers[Index].Name == Speaker && R.Economy.Customers[Index].Visits > 1);
+		}
 		std::vector<const FBarkRow*> Rows;
 		for (const FBarkRow& Row : W.Barks)
 		{
-			if (Row.Speaker == Speaker && Row.Situation == Situation)
+			if (Row.Speaker == Speaker && (Row.Situation == Situation || (bBeenBefore && Row.Situation == Situation + "_Again")))
 			{
 				Rows.push_back(&Row);
 			}
@@ -1735,6 +1745,11 @@ namespace Proto
 		const std::string Row = Card != nullptr && Card->Customer >= 0 ? "Knock_" + Setup().Customers[static_cast<std::size_t>(Card->Customer)].Name : "";
 		const bool bOwn = std::any_of(W.Captions.begin(), W.Captions.end(), [&Row](const auto& Caption) { return Caption.first == Row; });
 		return bOwn ? Row : "Knock_Generic";
+	}
+
+	FCents FGame::AskOf(const FOrderCard& Card) const
+	{
+		return Card.Price > 0 ? Card.Price : PriceOf(Card.Package); // none until they knock
 	}
 
 	FCents FGame::PriceOf(int Package) const

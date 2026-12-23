@@ -460,6 +460,11 @@ namespace EconomySim
 					{
 						Order.Status = EOrderStatus::AtDoor;
 						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
+						// The price they've been told: a new one on the phone waits for the next knock.
+						if (IsValidPackage(Setup, Order.Package))
+						{
+							Order.AskPrice = BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+						}
 						FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
 						Event.bFirstVisit = State.Visits == 0;
 						State.Visits += 1;
@@ -918,7 +923,10 @@ namespace EconomySim
 		Order->Bag = Bag;
 		// Priced by grade, or not a real score: there's nothing more to remember or save.
 		Order->Bag.Score = Setup.Rules.bPriceFollowsScore && Bag.Score >= 0.f ? std::min(Bag.Score, 100.f) : -1.f;
-		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
+		if (Order->AskPrice <= 0) // a save from before the price was fixed at the knock
+		{
+			Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
+		}
 		if (Order->AskPrice <= Usual)
 		{
 			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, Charm, OutEvents);

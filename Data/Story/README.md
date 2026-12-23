@@ -93,6 +93,8 @@ A right-sized bag, opening on time, a lower price, a slow reply and a free sampl
 
 **How warm they are.** Any situation can have two more versions, ending in `_Wary` and `_Loyal`. The game looks for the one that matches how the regular feels about you now, such as `OrderAfterLate_Wary`, and falls back to the plain one. Wary and loyal are measured from where each regular started (`StartingTrust` in `DT_Customers`), not from one number for everybody, because Tobes starts at 20 and Kai at 55: 8 points below their start is wary, 8 above is loyal.
 
+**Only after a first visit.** A situation can also have a version ending in `_Again`, for lines that only make sense from somebody who has been before, such as `Haggle_Again` ("For a loyal customer?"). From a customer's second knock those lines join the plain ones. On the first visit only the plain ones can be picked, so there has to be at least one.
+
 **Numbers they quote.** `{MemoryWeight}` is what the remembered bag weighed and `{MemoryMinutes}` is how long they stood outside, so Nadia can say the exact figure three days later. Use them only in lines for a memory that has that number; the check fails otherwise.
 
 Every order text has `{Amount}` and `{Time}` in it, whatever else it says, because it's still the order.

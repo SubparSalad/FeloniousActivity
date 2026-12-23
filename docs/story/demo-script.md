@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 103 |
+| v1 | 9 | 105 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
 | v4 | 108 | 386 |
@@ -3416,6 +3416,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Haggle** · at the door · v1
 
 - Would you take {OfferPrice}? I found a coupon. It's for soup, but it's the spirit of the thing.
+
+**Haggle_Again** · at the door · v1
+
 - {OfferPrice}? For a loyal customer? For a man with one working knee?
 
 **MetInMiddle** · at the door · v1
@@ -8301,6 +8304,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Good day. The cash jar is heavier and the hallway is quieter than you deserve.
 - Money in. Nothing went wrong. Enjoy it while it lasts.
 
+**Summary_MixedDay** · end-of-day summary · v1  
+*Bags sold on a day that lost a customer.*
+
+- Money in. Somebody also left with none of your product. Call it a draw.
+
 **Summary_NoSales** · end-of-day summary · v1
 
 - No sales. The plant grew. The rent didn't care.
@@ -8404,6 +8412,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *The plant turned ripe today.*
 
 - The plant looks finished. Tomorrow it's inventory.
+
+**Summary_PlantPastBest** · end-of-day summary · v1  
+*The plant is overripe.*
+
+- The plant is past its best and getting further past it. Cut it now.
 
 **Summary_PassedOut** · end-of-day summary · v1  
 *The day ended at PassOutHour because nobody went to bed.*
