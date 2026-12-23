@@ -51,6 +51,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | Two players in the same room | One player |
 | The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
+| The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | The project's sound files | Simple tones and noises made by the page |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
@@ -76,6 +77,7 @@ A few numbers have no column in the game's tables, because they belong to this p
 4. **A new page keeps your run.** [Games saved by earlier pages](build/old-saves/README.md) open in this one and play on.
 5. **The page's playtest report and the PC's are the same text,** and so are the steps that [the page that walks through a run](../../docs/playtest/step-through.md) shows. That page's words are checked on every run the robot played.
 6. **The goal strip says the right thing** at each step of a first day, and after that day never says anything about water, light or when to cut. A tick is only for a step you finished, and the sum counts up without going back and ends exact.
-7. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
+7. **The morning is true.** The heights on the bedtime and morning cards add up, closing the game passes one night and never two, a run without a remembered evening still opens, and no line gives away that a plant is ripe.
+8. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
 
 What no test can say is whether it's fun. That part is yours.

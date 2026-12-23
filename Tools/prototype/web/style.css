@@ -1618,12 +1618,14 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .summary .screen-body,
+.morning .screen-body,
 .pause .screen-body,
 .eviction .screen-body {
   padding-top: 20px;
 }
 
-.summary .card {
+.summary .card,
+.morning .card {
   margin-top: 12px;
 }
 
@@ -2185,6 +2187,75 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
+/* Overnight growth: the plant rises out of the soil from last night's height, given as a part
+   of this morning's. Its origin is the middle of the soil, where the plant is drawn from. */
+.grow-up {
+  transform-origin: 0 0;
+  animation: grow-up 1.1s cubic-bezier(0.25, 0.9, 0.35, 1) 0.25s 1 backwards;
+}
+
+@keyframes grow-up {
+  0% {
+    transform: scale(var(--from), var(--from));
+  }
+
+  80% {
+    transform: scale(1.02, 1.03);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.grew-tag {
+  fill: #b9e6a5;
+  stroke: #1b1e23;
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 15px;
+  font-weight: 800;
+  opacity: 0;
+  animation: fade-in-out 1.4s ease-out 0.5s 1;
+}
+
+/* The welcome back in the morning. */
+.morning-plant {
+  display: block;
+  width: 100%;
+  height: min(34vh, 260px);
+  margin: 0 auto 8px;
+}
+
+.last-night {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.last-night-word {
+  fill: var(--dim);
+  font-size: 11px;
+}
+
+.morning .news {
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+
+.rows.words {
+  grid-template-columns: auto 1fr;
+  margin: 0;
+}
+
+/* Beside "Saved": what closing the game does. */
+.away {
+  margin-left: 10px;
+  color: var(--dim);
+  font-weight: 400;
+}
+
 /* Reduced movement: nothing flies, jumps or stretches. The tick, the sum that came
    in, the stamp and the glints still show, and only fade. */
 :root.calm .juice-note {
@@ -2192,7 +2263,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 :root.calm #goalstrip.paid .goal-money,
-:root.calm .stage-pop {
+:root.calm .stage-pop,
+:root.calm .grow-up {
   animation: none;
 }
 
