@@ -4,3 +4,6 @@ casual,"Checks every 3 hours, moves the lamp only when it's clearly wrong and st
 careless,"Checks every 8 hours, hangs the lamp once and forgets it, and rushes the weighing."
 impatient,"Checks every 2 hours, cuts the plant before it's ripe and goes to bed as soon as there's nothing to do."
 pushy,"Plays like the careful player but asks $11 a gram and holds the price when a regular haggles."
+slow,"Does everything as the careful player does, but every chore takes three times as long."
+misses-door,"Plays like the casual player but doesn't get to half the knocks; those customers wait, then go home."
+expert,"The careful player's hands, $11 a gram held against haggling, and bed as soon as there's nothing to do."
