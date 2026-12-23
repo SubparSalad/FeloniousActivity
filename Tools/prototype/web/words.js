@@ -13,7 +13,7 @@ const REASONS = {
   NothingToCut: 'Not ready to cut',
   NotTrimming: '',
   TooFast: 'Too quick. Take your time',
-  NothingToSell: 'Nothing to sell yet',
+  NothingToSell: 'Not enough to sell yet',
   NoSuchOrder: 'That order is over',
   TrayInCloset: 'Nothing to weigh yet',
   NothingToWeigh: 'Nothing to weigh yet',

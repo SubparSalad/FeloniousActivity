@@ -1,6 +1,18 @@
-# The rest of what Tools/status.py needs: the stages, the path to the fun check, when each
-# open choice starts to matter, and a reading order. The parts of the game themselves are
-# in Tools/status/systems.toml.
+# The rest of what Tools/status.py needs: what can be played today, the stages, the path to the
+# fun check, when each open choice starts to matter, and a reading order. The parts of the game
+# themselves are in Tools/status/systems.toml.
+
+# The first thing docs/status.md says, so a stranger reads it before anything else. Two or three
+# sentences, on what somebody can play today. Links are written from the repository's root, like
+# every path here, and the check says when one stops leading anywhere.
+[today]
+text = """
+![Playable](docs/pictures/label-playable.svg) The browser version is one room, one plant, three regulars and a week \
+with rent on Sunday, played in a phone browser. It is private: the developer tests it, and there is no public link.
+
+It runs on the same C++ simulation and data tables the 3D game will use \
+([how it works](Tools/prototype/README.md) and [its plan as a phone game](docs/mobile-game.md)).
+"""
 
 # The owner's design docs. The links open only for the project's owner.
 [private]
@@ -21,11 +33,14 @@ marketing = { title = "Steam page and marketing plan", link = "https://claude.ai
 pages = [
   "docs/README.md", "docs/roadmap.md", "docs/one-room-demo.md", "docs/content-rules.md",
   "docs/proposals/roadmap-order.md", "docs/mechanics/README.md", "docs/guides/", "docs/patch-notes/", "docs/changes/", "docs/resume/", "docs/research/similar-games.md",
-  "docs/mobile-game.md",
+  "docs/mobile-game.md", "docs/demo-readiness.md", "docs/research/cannabis-books.md", "docs/research/free-assets.md",
   "docs/bug-hunt/",
 ]
 # Headings that sound like a list of choices and aren't one.
-headings = ["docs/research/age-ratings-and-stores.md#what-each-design-choice-does-to-the-rating"]
+headings = [
+  "docs/research/age-ratings-and-stores.md#what-each-design-choice-does-to-the-rating",
+  "docs/story/phone-script.md#the-mattress-question", # an advertiser in the phone's script
+]
 
 # ------------------------------------------------------------------- Stages
 # The one being built now is the roadmap heading with the hammer on it.
@@ -33,31 +48,37 @@ headings = ["docs/research/age-ratings-and-stores.md#what-each-design-choice-doe
 [[group]]
 stage = "1"
 title = "Version one, being built now"
+row = "**One room:** grow, bag, sell and make rent, with friends able to join"
 when = "Months 0 to 9"
 
 [[group]]
 stage = "2"
 title = "Stage 2: someone is watching"
+row = "**Heat:** neighbors, a patrol car, a warrant, a raid and bail"
 when = "Months 9 to 15, with demo version 2"
 
 [[group]]
 stage = "test"
 title = "The deputy test"
+row = "**The deputy test:** one hour on the other side of the door"
 when = "Around month 15"
 
 [[group]]
 stage = "3"
 title = "Stage 3: a neighborhood"
+row = "**A neighborhood:** a front business, a car and a rival crew"
 when = "Months 16 to 26, with demo versions 3 to 5"
 
 [[group]]
 stage = "4"
 title = "Stage 4: demo and Early Access"
+row = "**Demo and Early Access:** a store page, a free demo and playtests"
 when = "Months 26 to 38, with demo version 6"
 
 [[group]]
 stage = "after"
 title = "After launch"
+row = "**After launch:** invented products, a crew, prison, servers and player cops"
 when = "Updates 1 to 5"
 
 # ------------------------------------------------------- The path to the fun check
@@ -181,12 +202,12 @@ title = "After launch"
 [[list]]
 heading = "docs/first-ten-minutes.md#settled-for-now"
 time = "now"
-note = "Cheap to change until their build weeks: 4, 20 and 15."
+note = "Cheap to change until Unreal build weeks 4, 20 and 15."
 
 [[list]]
 heading = "docs/level/studio-layout.md#decisions-for-the-director"
 time = "now"
-note = "The first one comes up in session 15."
+note = "The first one comes up in Unreal session 15."
 
 [[list]]
 heading = "docs/ui/README.md#decisions-for-the-director"
@@ -195,13 +216,13 @@ time = "now"
 [[list]]
 heading = "docs/audio/README.md#choices-to-check-with-your-ears"
 time = "now"
-note = "Before build week 22. They need ears, not a computer."
+note = "Before Unreal build week 22. They need ears, not a computer."
 
 [[list]]
 heading = "docs/legal/README.md#decisions-for-you"
 time = "now"
 later = { L4 = "4", L5 = "4" }
-note = "The first three come up before the first tester, about build week 9."
+note = "The first three come up before the first tester, about Unreal build week 9."
 
 [[list]]
 heading = "docs/world/README.md#questions-for-you"

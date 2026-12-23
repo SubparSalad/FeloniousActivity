@@ -153,6 +153,21 @@ namespace PropertySim
 			}
 		}
 
+		// A notice counts only the days you're home. What it had left to run from From stops there and
+		// runs from To: never less than Least days, so nobody is thrown out while they're inside, and
+		// never more than its whole wait.
+		void MoveDates(FProperty& Property, const FData& Data, int From, int To, int Least = 1)
+		{
+			for (FPlace& Place : Property.Places)
+			{
+				if (Place.OutDay > 0)
+				{
+					const int Wait = Place.Hold == EHold::Rented ? Data.Rules.RentOutAfterDays : Data.Rules.LoanOutAfterDays;
+					Place.OutDay = To + std::clamp(Place.OutDay - From, std::min(Least, Wait), Wait);
+				}
+			}
+		}
+
 		void PlayDay(FProperty& Property, const FData& Data, int Day, FEvents& OutEvents)
 		{
 			const FRules& Rules = Data.Rules;
@@ -516,23 +531,18 @@ namespace PropertySim
 			return;
 		}
 		HomeDay = std::min(HomeDay, LastHomeDay); // a stay with no end is the last day there is, not a date that wraps around
+		const int Today = DayOf(Property.Minute);
+		const int From = std::max(Property.InsideUntilDay, Today); // where the counts would have gone on from
 		Property.InsideUntilDay = std::max(Property.InsideUntilDay, HomeDay);
 		for (FPlace& Place : Property.Places)
 		{
-			if (Yours(Property, Data, Place.Row) == nullptr)
-			{
-				continue;
-			}
-			const bool bRented = Place.Hold == EHold::Rented;
-			if (bLong && bRented)
+			if (bLong && Place.Hold == EHold::Rented && Yours(Property, Data, Place.Row) != nullptr)
 			{
 				Lose(Property, Data, Place, ELost::Sentence, Property.Minute, OutEvents);
 			}
-			else if (Place.OutDay > 0)
-			{
-				Place.OutDay = std::max(Place.OutDay, HomeDay + (bRented ? Data.Rules.RentOutAfterDays : Data.Rules.LoanOutAfterDays));
-			}
 		}
+		// At a booking nobody knows yet when you'll be out, and the cell may run into tomorrow's bills.
+		MoveDates(Property, Data, From, std::max(Property.InsideUntilDay, Today), HomeDay <= Today ? 2 : 1);
 	}
 
 	void CameHome(FProperty& Property, const FData& Data)
@@ -542,15 +552,9 @@ namespace PropertySim
 			return;
 		}
 		const int Today = DayOf(Property.Minute);
+		const int From = std::max(Property.InsideUntilDay, Today); // the day you were due, when that's still ahead
 		Property.InsideUntilDay = std::min(Property.InsideUntilDay, Today);
-		for (FPlace& Place : Property.Places)
-		{
-			if (Place.OutDay > 0)
-			{
-				// No notice is ever longer than this, so one that is was held for a later day.
-				Place.OutDay = std::min(Place.OutDay, Today + (Place.Hold == EHold::Rented ? Data.Rules.RentOutAfterDays : Data.Rules.LoanOutAfterDays));
-			}
-		}
+		MoveDates(Property, Data, From, Today);
 	}
 
 	const FPlace* Find(const FProperty& Property, int Row)

@@ -44,7 +44,7 @@ DT_ScreenText,Reason_NothingLeft,Text,Nothing left to weigh,Nichts mehr zu wiege
 DT_ScreenText,Reason_PanNotEmpty,Text,Empty the pan first,Erst die Waagschale leeren
 DT_ScreenText,Reason_PanEmpty,Text,Nothing on the pan,Nichts auf der Waagschale
 DT_ScreenText,Reason_NoBaggies,Text,Out of baggies,Keine Tütchen mehr
-DT_ScreenText,Reason_NothingToSell,Text,Nothing to sell yet,Noch nichts zu verkaufen
+DT_ScreenText,Reason_NothingToSell,Text,Not enough to sell yet,Noch nicht genug zum Verkaufen
 DT_ScreenText,Reason_NeedsBag,Text,Needs a sealed bag,Braucht ein verschlossenes Tütchen
 DT_ScreenText,Reason_LessThanAsked,Text,Less than they asked for,Weniger als bestellt
 DT_ScreenText,Hint_PickUp,Text,The same key puts it down,Dieselbe Taste legt es wieder hin
