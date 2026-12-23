@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/pictures/banner-narrow.webp">
-  <img src="docs/pictures/banner.webp" width="100%" alt="A hand pulls the slats of a window blind down and a wary eye looks out of the dark. Police lights shine red on one side and blue on the other, and in the eye">
+  <img src="docs/pictures/banner.webp" width="100%" alt="A hand behind a window blind spreads two slats apart, and a wary eye looks out of the dark. Police lights shine red on one side and blue on the other, and in the eye">
 </picture>
 
 # Felonious Activity
