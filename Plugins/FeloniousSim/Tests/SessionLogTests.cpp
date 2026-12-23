@@ -98,6 +98,7 @@ SIM_TEST("session log: every line the game writes keeps its wording, so old logs
 		{ SentAway(4), "Visitor.SentAway order=4" },
 		{ SleepStarted(), "Time.Sleep.Started" },
 		{ Woke(), "Time.Sleep.Ended" },
+		{ CameBack(), "Time.CameBack" },
 		{ StageChanged("Pot1", PlantSim::EStage::Flowering), "Grow.Plant.StageChanged pot=Pot1 stage=flowering" },
 		{ PlantChecked("Pot1"), "Grow.Plant.Checked pot=Pot1" },
 		{ ClosetOpened(), "Room.Closet.Opened" },
