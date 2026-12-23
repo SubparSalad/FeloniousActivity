@@ -39,6 +39,13 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 | What does losing your room cost after the first two weeks? | **Go back to an earlier result card** | [The plan after the fortnight](../mobile-game.md#after-the-fortnight) stays as it is: a card every two weeks is a save point. The first two weeks still start over from day 1 |
 | What does the game add first after your first two weeks? | **New customers** | [The order of the steps](../mobile-game.md#each-step-up-and-how-the-room-answers) stays as it is: new regulars, then the journal, tastes and a second pot |
 | What can you do when a customer wants more than you have? | **Offer them less by text** | New: you answer that you can do an eighth instead of a quarter, and they say yes or no. It answers the row about Lenny's quarters in [the third play test's list](play-test-3.md) |
+| May the phone game download more, for sharper pictures and music? | **No total limit, keep fast start** | Picked at 21:15 UTC on 23 December. It replaces "Yes, up to about 7 MB" from earlier that day. What loads before the title stays under 450 KB, and the title still comes within 4 seconds on a slow phone. Pictures, sound and music that load after it have no limit. [The size check](../mobile-quality.md#the-old-phone-limits) still stops at 3 MB and 4 MB until a job lifts those two |
+| What happens if you cut a plant far too early? | **Warn me once, then let me** | New: the game says it's mostly leaf and asks if you're sure. Cut anyway and you get next to nothing. It answers the row about eight snips and 0.04 g in [the third play test's list](play-test-3.md) |
+| Where do players learn how each strain feels? | **Customers tell you** | New lines for the regulars after they've bought some, such as "that one put me right to sleep", from what people really report about each strain. The packet keeps to parents, smell and size. It never gives the player anything, as the [content rules](../content-rules.md) ask |
+| How much cash does it take to move out and finish the game? | **No ending, keep playing** | Moving out is a sticker you earn, and the run goes on. [The phone game's plan](../mobile-game.md#after-the-fortnight) says so now. My pick, easy to change: the sticker still takes $1,000. The PC demo's story keeps its endings until you say otherwise |
+| How does the phone game make money? | **It's free and sells the PC game, with real ads too** | Nothing to buy, a link to wishlist the PC game, and ads. The developer added those in words after the card: "I want that to also actually implement ads. It'll be nice for analytics to see if it's actually being seen." Which ad networks take this theme, which account it needs and how to count plays get researched before anything is built. [The phone game's plan](../mobile-game.md#how-it-could-earn-money) says so now |
+| What does one player's arrest do to a friend still at home? (a later version) | **They carry on, shared cash pays** | Today's orders stay, your friend can still sell, and getting you out comes from the cash you share. It confirms what the rules already assumed, and settles who pays ([the co-op plan](../multiplayer.md)) |
+| Should one giant cash deposit be enough to start a police case? (a later version) | **No, but it goes on file** | As now: the bank reports it, and it counts heavily once police look at you for something else |
 | Is hitting the exact weight on the scale a skill? | **Yes, but after the growing steps** | [Bud by bud](../mechanics/01-bud-by-bud.md) is built once drying, curing and the rest are done, and before the demo goes out. It is idea D1 in [similar games](../research/similar-games.md), and it replaces holding Add |
 
 ## The two strains the demo starts with
@@ -51,6 +58,33 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 | The big one with the timer (`RentParty`) | **Maui Wowie** | [Hawaiian crossed with an unknown strain](https://www.leafly.com/strains/maui-wowie), pineapple and citrus, about 19% THC. [About 9 weeks of flowering, tall and easy](https://ilovegrowingmarijuana.com/strains/maui-wowie). [No single breeder is credited](https://beardbrospharms.com/articles/strain-spotlight-maui-wowie-and-the-preservation-of-hawaiian-sativa-heritage): growers on Maui refined it in the 1960s and 70s |
 
 **My pick, easy to change:** which strain is which plant, and that Northern Lights is the autoflowering version. The ordinary one needs long dark nights before it flowers, so a new player would need the timer on day 1. The other way is to teach the timer from the first plant.
+
+## Lighting more than one plant
+
+**The developer's own idea,** in their words: "As for lighting the second pot, follow real world rules: You can put as many plants under a light but the lights foot print is mainly efficient in the middle and get less on the outsides of the foot print. The name of the game is buy the equipment and grow a bigger opperation".
+
+**The rule, as read from that:**
+
+- No rule says one lamp for each plant. Put as many under a lamp as you like.
+- A plant in the middle of the lamp's patch of light gets the most. One at the edge gets less, so it gives less.
+- To grow more you buy more: a stronger lamp, a second lamp, more pots, more space.
+
+**What real growers see:**
+
+| In real life | In the game |
+| --- | --- |
+| In one shop's [example of a light map](https://www.ledgrowlightsdepot.com/blogs/blog/canopy-ppfd-uniformity) the middle reads 960 and the edges about 600, so the edge gets roughly 60% of the middle. A bad room reads 1,300 and 350 | Where a pot stands sets its share of the light |
+| Plants in the dim part stretch, make looser buds and finish later (same page) | The plant at the edge looks different, so you can see why it gave less |
+| Hanging the lamp higher spreads the light wider and makes it weaker (same page) | The lamp's height, which you already set, now also decides how many plants it suits |
+| [Two lamps side by side](https://www.ledgrowlightsdepot.com/blogs/blog/overlap-grow-light-footprints) fill in each other's dim edges | A second lamp helps every plant between them |
+
+**My picks, easy to change:**
+
+- The edge starts at 60% of the middle's light. It becomes a number in the equipment table, one for each lamp.
+- Plants under one lamp share its timer. An autoflower [still flowers on 12 hours of light but gives less](https://ilovegrowingmarijuana.com/growing/best-light-schedule-for-autoflowers), so growing both kinds well is a reason to buy the second lamp.
+- The tent, the pot and the lamp are sold one by one, so each is its own step up.
+
+**When:** next round, with [step B6, the second pot](../mobile-game.md#the-slices). Nothing is built yet. Today's game has one pot, and works out light from the lamp's height alone. The note on the 200-watt lamp's row in `DT_Equipment.csv`, "Lights both plants in the tent. LightOutput is per plant", has to change with it.
 
 ## Naming your product
 

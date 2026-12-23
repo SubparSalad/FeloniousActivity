@@ -90,6 +90,7 @@ namespace SimTest
 		const int VersionIndex = ColumnIndex(Rules, PlantSim::GeneticsVersionColumn);
 		const int GeneticsIndex = ColumnIndex(Rules, "bStrainGenetics");
 		const int BreedingIndex = ColumnIndex(Rules, "bPlayerBreeding");
+		const int TrueToTypeIndex = ColumnIndex(Rules, "bTrueToType");
 		for (const std::vector<std::string>& Row : Rules.Rows)
 		{
 			PlantSim::FGeneticsRules Entry;
@@ -109,6 +110,10 @@ namespace SimTest
 			if (!ParseBool(Cell(BreedingIndex), Entry.bPlayerBreeding))
 			{
 				Data.Problems.push_back(Where + ": bPlayerBreeding must be True or False, not '" + Cell(BreedingIndex) + "'");
+			}
+			if (!ParseBool(Cell(TrueToTypeIndex), Entry.bTrueToType))
+			{
+				Data.Problems.push_back(Where + ": bTrueToType must be True or False, not '" + Cell(TrueToTypeIndex) + "'");
 			}
 			PlantSim::ValidateGeneticsRules(Entry, [&Data, &Where](const char* Column, const char* Problem)
 			{

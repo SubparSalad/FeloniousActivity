@@ -22,22 +22,24 @@ The one-room demo, `L_Studio`, is also the **debug room**. There is no separate 
 
 | Command | What it does | Example |
 | --- | --- | --- |
-| `fa.Look` | Shows the plant, how high its lamp hangs, the buds, the money and the orders, and whether the game is saving | `fa.Look` |
+| `fa.Look` | Shows the plant, how high its lamp hangs, the buds, the money, the orders and who is at the door, and whether the game is saving | `fa.Look` |
 | `fa.SkipHours` | Moves the game on by in-game hours, 1 to 336 (two weeks) | `fa.SkipHours 8` |
 | `fa.Grow` | Grows the plant to ripe, watered and fed, without moving the day | `fa.Grow` |
 | `fa.Flower` | Grows the plant until the hour it starts flowering, watered and fed, without moving the day | `fa.Flower` |
 | `fa.Nights` | Shows a flowering plant's night trouble. With a number, breaks that many nights first, 1 to 30 | `fa.Nights 3` |
+| `fa.RoomLight` | Lets the room's light reach the plant for the in-game hour that is passing, as a look into the closet does. Only plants on a rules row like `GrowersCut` notice, and it says so if yours doesn't | `fa.RoomLight` |
 | `fa.PickFlowers` | Picks the male flowers off a plant that grew them after broken nights | `fa.PickFlowers` |
 | `fa.Plant` | Sets the plant's stress, then health, each 0 to 1 | `fa.Plant 0.8 0.5` |
 | `fa.Cash` | Sets the money in the jar, in dollars | `fa.Cash 300` |
 | `fa.NextOrder` | Skips ahead until there is an order, up to 14 days. If one is already open, says which | `fa.NextOrder` |
+| `fa.NextVisitor` | Says yes to every order and skips ahead until somebody is at the door, up to 14 days. If somebody already is, says who | `fa.NextVisitor` |
 | `fa.DeleteSave` | Deletes the save, as starting a new run does. Press **Stop** and **▶ Play** afterwards: what was already playing can't save any more | `fa.DeleteSave` |
 
 ## Good to know
 
 - **The plant commands need the plant component on `BP_Plant`.** The money and order commands need the economy on the game state, which arrives in [build week 14](build-weeks/weeks-14-18.md). Until then they say nothing is there.
 - **`fa.Grow` does not move the day.** Use `fa.SkipHours` when you want time to pass.
-- **Broken nights need a plant that flowers by light.** Version one's Northern Lights Auto is an autoflower, so `fa.Nights` only says the rule doesn't apply. To try them: press **Stop**, open `BP_Plant`, click **Plant Growth** in the Components panel, and in the Details panel set **Strain** to `QuietNeighbor` and **Rules** to `Standard`. Click **Compile**, then **Save**, then **▶ Play**. Type `fa.Flower`, then `fa.Nights 3`: the answer says `Male flowers, open in 24 in-game hours unless picked off.` Now either type `fa.PickFlowers`, or type `fa.SkipHours 24` and then `fa.Look`, which says `male flowers open`. Set the two rows back when you're done. [What the rule is](../proposals/broken-nights.md).
+- **Broken nights need a plant that flowers by light.** Version one's Northern Lights Auto is an autoflower, so `fa.Nights` only says the rule doesn't apply. To try them: press **Stop**, open `BP_Plant`, click **Plant Growth** in the Components panel, and in the Details panel set **Strain** to `QuietNeighbor` and **Rules** to `Standard`. Click **Compile**, then **Save**, then **▶ Play**. Type `fa.Flower`, then `fa.Nights 3`: the answer says `Male flowers, open in 24 in-game hours unless picked off.` Now either type `fa.PickFlowers`, or type `fa.SkipHours 24` and then `fa.Look`, which says `male flowers open`. Set the two rows back when you're done. With **Rules** on `GrowersCut` and **Strain** on `RentParty` you get the demo's own numbers: after `fa.Nights 1`, `fa.Look` says there's new leaf among the buds, and `fa.Nights 1` again brings the male flowers and slows the buds until a whole night has passed. [What the rule is](../proposals/broken-nights.md).
 - **With two players,** type commands in the server's window. A client is refused.
 - **Testers can't use these.** They get Shipping builds, which leave all of this out.
 - **A session where you used them is not a playtest.** For a [playtest](../playtest/README.md), press Stop, start fresh and don't type any.
@@ -48,6 +50,7 @@ For whoever writes C++. Include `Debug/DebugRoom.h` and wrap the code in `#if FA
 
 - **A new command** is one line: `static FeloniousDebug::FCommand GMyCommand(TEXT("fa.Thing"), TEXT("What it does."), &DoThing);`
 - **`AddReadout`** adds your system's lines to `fa.Look`.
-- **`SetTimeSkipper`** is for the Game Clock, so `fa.SkipHours` and `fa.NextOrder` move the clock.
+- **`SetTimeSkipper`** is for the Game Clock, so `fa.SkipHours`, `fa.NextOrder` and `fa.NextVisitor` move the clock.
 - **The day's lines are written already.** `DaySim::LookLines` in `Day/DayModel.h` gives the hour, when the player passes out, the phone, and the plant line a summary would say right now. Add it as a readout when the room keeps the day's notes (build weeks 14 and 20).
+- **So are the phone's.** `PhoneSim::LookLines` in `Phone/PhoneLog.h` gives each thread with its newest text and how many are unread, and every order's card with how it ended. Add it with the phone (build week 14).
 - **The rule:** everything new must be reachable and inspectable in `L_Studio`, not a separate test scene.

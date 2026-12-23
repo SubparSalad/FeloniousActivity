@@ -1,45 +1,30 @@
-// What the listening page offers. slot is the name in web/sound-picks.js, tone is what sound.js
-// plays without a recording, and mine is the recommended choice ('tone' keeps the made-up tone).
+// What the listening page offers, in the order you meet it in the game. Each line is a sound's name in
+// web/sound-picks.js and what it is for. "place" lines start what a part of the room sounds like.
 
-const clip = (id, name, by, takes = [`${id}.mp3`]) => ({ id, name, by, takes });
-
-export const MOMENTS = [
-  { slot: 'KnockOne', name: 'A knock at the door', tone: ['Knock', 'Knock_Generic'], beats: [0, 0.2, 0.4], mine: 'knock-1',
-    note: 'One real knock, played in the same rhythm the game uses for a stranger.',
-    clips: [clip('knock-1', 'Knock A', 'Fabrizio84'), clip('knock-2', 'Knock B', 'Fabrizio84')] },
-  { slot: 'PhoneBuzz', name: 'Your phone buzzes', tone: ['PhoneBuzz'], mine: 'buzz-wood',
-    clips: [clip('buzz-wood', 'Phone on a wooden table', 'mobaudio'), clip('buzz-phone', 'Phone vibration', 'Breviceps')] },
-  { slot: 'Snip', name: 'A scissor snip', tone: ['Snip'], mine: 'tone',
-    note: 'You chose to keep the old tone.',
-    clips: [clip('snips', 'Real scissors', 'Hanbaal', ['snip-1.mp3', 'snip-2.mp3', 'snip-3.mp3'])] },
-  { slot: 'Cash', name: 'Counting cash', tone: ['Cash'], mine: 'cash-notes',
-    note: 'Its uploader calls the recording noisy.',
-    clips: [clip('cash-notes', 'Flicking through notes', 'Walter_Odington')] },
-  { slot: 'ScaleBeep', name: 'The scale beeps', tone: ['ScaleBeep'], mine: 'tone',
-    note: 'The recording measured as a low buzz, not a small scale, so I kept the tone.',
-    clips: [clip('beep-digital', 'Digital beep', 'razor2988')] },
-  { slot: 'Seal', name: 'Sealing a bag', tone: ['Seal'], mine: 'zip-pouch',
-    note: 'It is a pencil case zipper, not a plastic zip bag.',
-    clips: [clip('zip-pouch', 'Zipper', 'husky70')] },
-  { slot: 'Tap', name: 'Tapping a button', tone: ['Tap'], mine: 'tap-click',
-    clips: [clip('tap-click', 'Small click', 'Kenney'), clip('tap-switch', 'Switch click', 'Kenney')] },
-  { slot: 'Refuse', name: 'Not allowed', tone: ['Refuse'], mine: 'refuse-low',
-    clips: [clip('refuse-low', 'Low error', 'Kenney'), clip('refuse-error', 'Brighter error', 'Kenney')] },
-  { slot: 'StepDone', name: 'A step ticked off', tone: ['StepDone'], mine: 'done-chime',
-    clips: [clip('done-chime', 'Soft chime', 'Kenney'), clip('done-bright', 'Bright chime', 'Kenney')] },
-  { slot: 'Tally', name: 'Money counting up', tone: ['Tally'], mine: 'tone',
-    note: 'The tone climbs as the sum does, which neither recording is made for, so I kept it.',
-    clips: [clip('tally-rise', 'Rising blip', 'Kenney'), clip('tally-pluck', 'Pluck', 'Kenney')] },
-  { slot: 'Creak', name: 'The door creaks', tone: ['Creak'], mine: 'creak-short',
-    clips: [clip('creak-short', 'Short door', 'rubberduck'), clip('creak-long', 'Longer door', 'rubberduck')] },
-  { slot: 'DoorClose', name: 'The door shuts', tone: ['DoorClose'], mine: 'shut-thud',
-    clips: [clip('shut-thud', 'One thud', 'rubberduck'), clip('shut-latch', 'Thud and latch', 'rubberduck')] },
-  { slot: 'Paper', name: 'Paper', tone: ['Paper'], mine: 'paper-1',
-    clips: [clip('paper-1', 'Paper A', 'rubberduck'), clip('paper-2', 'Paper B', 'rubberduck')] },
-  { slot: 'CanFill', name: 'Filling the watering can', mine: 'can-filling',
-    note: 'For the 3D game. The browser game never refills the can, so this one is not in it.',
-    clips: [clip('can-filling', 'Water into a plastic can', 'Garuda1982')] },
-  { slot: 'RoomTone', name: 'The fridge in the room', mine: 'tone',
-    note: 'For the 3D game. It was recorded in an empty shop with big fridges, so I would look for a home fridge instead.',
-    clips: [clip('room-fridges', 'Room with fridges', 'BenDrain')] },
+export const GROUPS = [
+  ['The first minutes', [
+    ['Start', 'You come in and lock the door'], ['Creak', 'The closet door'], ['Step', 'Walking to another part of the room'], ['StepDone', 'A step ticked off'],
+    ['GrabSoil', 'Lifting the soil bag'], ['Soil', 'Filling the pot'], ['GrabSeeds', 'The seed packet'], ['Pat', 'Patting the seed in'],
+    ['GrabCan', 'The watering can'], ['PotDrips', 'Water dripping under the pot'], ['ChainTick', "The lamp's chain, one notch"], ['PutDown', 'Setting something down'],
+  ]],
+  ['The scale and the bags', [
+    ['ScaleOpen', 'Sitting down at the scale'], ['GrabJar', 'The stash jar'], ['Buds', 'A bud on the scale'], ['ScaleBeep', 'The scale has settled'],
+    ['Seal', 'Sealing a bag'], ['GrabBag', 'Picking up a bag'],
+  ]],
+  ['The phone and the door', [
+    ['PhoneBuzz', 'A text, with the phone on the table'], ['TextPing', 'A text, with the phone in your hand'],
+    ['Knock:Knock_Lenny', "Lenny's knock"], ['Knock:Knock_Kai', "Kai's knock"], ['Knock:Knock_Nadia', "Nadia's knock"], ['Knock:Knock_Generic', "A stranger's knock"],
+    ['DoorOpen', 'The lock and the front door'], ['Chain', 'The chain'], ['Offer', 'They hold out less than you asked'], ['Cash', 'Counting notes'],
+    ['Tally', "The jar's sum climbing"], ['DoorClose', 'The front door shuts'],
+  ]],
+  ['The plant', [
+    ['Sprout', 'The seedling comes up'], ['Grow', 'It grew'], ['Harvest', 'Taking the plant down'], ['Snip', 'One leaf off'], ['Nick', 'The blade nicks the bud'],
+    ['Marker', 'Writing the name on the label'],
+  ]],
+  ['The day', [
+    ['Yawn', "You're tired"], ['LightsOut', 'The light goes off'], ['DayEnd', "The day's page"], ['Wake', 'Morning'], ['RentPaid', 'The rent is paid'], ['Evicted', 'You are out'],
+  ]],
+  ['The page itself', [['Tap', 'A button'], ['Refuse', 'Not now'], ['Paper', 'Paper'], ['PickUp', 'Something soft in your hand']]],
 ];
+
+export const SPOTS = [['closet', 'The closet, open'], ['table', 'The table'], ['door', 'The front door'], ['bed', 'The bed and the window']];

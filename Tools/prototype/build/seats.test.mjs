@@ -238,6 +238,7 @@ row('the naming box is the sealer\'s, and everybody else carries on', () => {
   does(`as 2 tray ${own.key}`);
   does('as 2 size Gram');
   does('as 2 add pinch');
+  core.send('cross'); // only a strain you bred yourself waits for a name
   does('as 2 seal');
   assert.equal(view().naming.open, true);
   assert.equal(room().scale, 2);

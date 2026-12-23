@@ -369,6 +369,11 @@ TABLES = {
         "StartingCashUSD": MONEY,
         "StarterStrain": row_of("DT_Seeds"),
         "StarterSeedCount": ("int", 0, 20),
+        "SecondStrain": row_of("DT_Seeds"),
+        "SecondSeedCount": ("int", 0, 20),
+        "SecondSeedsDay": ("int", 0, 365),
+        "SecondSeedsHour": HOUR,
+        "SecondSeedsGear": row_of("DT_Equipment"),
         "PlayerMinPricePerGramUSD": PRICE,
         "PlayerMaxPricePerGramUSD": MONEY,
         "StartingPricePerGramUSD": MONEY,
@@ -2493,6 +2498,8 @@ TABLES.update({
         "UnstableStrainNightShare": SHARE,
         "GoodNightFade": ("num", 0, 5),
         "MaleFlowersOpenGameDays": ("num", 0, 30),
+        "FullNightTroubleBudGrowth": SHARE,
+        "RoomLightLevel": ("num", 0, 0.01),
         "StressThreshold": ("num", 0.01, 1),
         "DamageThreshold": SHARE,
         "StressGainPerGameDay": RATE,
@@ -2647,6 +2654,7 @@ TABLES.update({
         "Version": VERSION,
         "bStrainGenetics": ("bool",),
         "bPlayerBreeding": ("bool",),
+        "bTrueToType": ("bool",),
         "GerminationDaysSpread": SPREAD,
         "SeedlingDaysSpread": SPREAD,
         "VegDaysSpread": SPREAD,
@@ -3722,7 +3730,10 @@ def number_problem(kind, value):
 
 
 def arrives_too_late(row, other):
-    """When a row this one points at only comes later, in the demo or in the full game: how to say so. Otherwise None."""
+    """When a row this one points at only comes later, in the demo or in the full game: how to say so. Otherwise None.
+    A preset can point at a later row whose slice it plays."""
+    if other.get("Slice") and other["Slice"] in slices_of(row):
+        return None
     mine, theirs = num(row, "DemoVersion" if "DemoVersion" in row else "Version"), num(other, "Version")
     if mine and theirs is not None and (theirs == 0 or theirs > mine):
         return ("never comes in the demo" if theirs == 0 else f"only arrives in demo version {theirs:g}"), f"is in version {mine:g}"
@@ -3968,6 +3979,29 @@ def slices_of(row):
     return [name.strip(" ") for name in (row.get("Slices") or "").split("+") if name.strip(" ")]
 
 
+def check_second_packet(rules):
+    """A second seed packet comes whole or not at all."""
+    for name, preset in (rules or {}).items():
+        at = f"Data/Core/DT_GameRules.csv, row {name}"
+        strain, gear = preset.get("SecondStrain") or "None", preset.get("SecondSeedsGear") or "None"
+        numbers = {column: num(preset, column) or 0 for column in ("SecondSeedCount", "SecondSeedsDay", "SecondSeedsHour")}
+        if strain == "None":
+            for column, value in numbers.items():
+                if value:
+                    problem(f"{at}, {column}", "SecondStrain is None, so there is no second packet. Put 0.")
+            if gear != "None":
+                problem(f"{at}, SecondSeedsGear", "SecondStrain is None, so there is no second packet. Put None.")
+            continue
+        for column in ("SecondSeedCount", "SecondSeedsDay"):
+            if numbers[column] < 1:
+                problem(f"{at}, {column}", f"has to be 1 or more, or the {strain} packet never comes. For no packet, put None in SecondStrain.")
+        last = num(preset, "DemoLengthDays") or 0
+        if last and numbers["SecondSeedsDay"] > last:
+            problem(f"{at}, SecondSeedsDay", f"the run is over after day {last:g}, so the packet never comes.")
+        if strain == preset.get("StarterStrain"):
+            problem(f"{at}, SecondStrain", f"{strain} is in the starter kit already. The second packet has to be another strain.")
+
+
 def check_slices(rows_of, rules, grades):
     """A slice has to be on both ends, and a price that follows the score needs points that rise with the grade."""
     used = {}
@@ -3989,6 +4023,8 @@ def check_slices(rows_of, rules, grades):
     for one, where in listed.items():
         if one not in used:
             problem(where, f"no row of {', '.join(sorted(t.split('/')[1][:-4] for t in SLICED_TABLES))} is in the slice {one}. Check the spelling.")
+
+    check_second_packet(rules)
 
     for name, preset in (rules or {}).items():
         if preset.get("bPriceFollowsScore") != "True" or not grades:
@@ -7326,6 +7362,8 @@ def check_rules(tables):
         if row["bStrainGenetics"] != "True":
             if row["bPlayerBreeding"] == "True":
                 problem(f"{spot}, bPlayerBreeding", "is True, and breeding needs bStrainGenetics, which is False. Make both the same.")
+            if row["bTrueToType"] == "True":
+                problem(f"{spot}, bTrueToType", "is True, and only plants with genes can come true to type, but bStrainGenetics is False. Make both the same.")
             continue
         for column, why in (("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
                             ("RegularFemaleChancePercent", "crosses would only ever give males")):

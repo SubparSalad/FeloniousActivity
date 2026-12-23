@@ -7,8 +7,10 @@
 // (a light bag against an exact one, a trusted regular against a wary one), so
 // retuning a table only breaks a test if memory stops making sense.
 
+#include "DoorWatch.h"
 #include "EconomyData.h"
 #include "EconomyFingerprint.h"
+#include "PreRollData.h"
 #include "TestFramework.h"
 
 #include "Economy/EconomyModel.h"
@@ -2410,6 +2412,158 @@ SIM_TEST("four weeks of samples for everybody, 60 runs: friends come sooner, and
 		Without, DayWithout, Given / 60.0, With, DayWith, Mentions / 60.0);
 	EXPECT_TRUE(None == 0 && Given > 0, "only the generous player gives samples");
 	EXPECT_TRUE(DayWith < DayWithout, "samples bring friends sooner");
+}
+
+// ---------------------------------------------------------------------------
+// Who is at the door, asked at any moment: the knock again, with what they brought up and how
+// they felt as they knocked (EconomyModelTests.cpp has version one's side of it)
+
+namespace
+{
+	std::string There(const FEconomy& Economy, const FSetup& Setup = V3())
+	{
+		return SimTest::EventTexts(VisitorsAtDoor(Economy, Setup));
+	}
+
+	// Fills this regular's diary with fresh memories that have no line for the door.
+	void FillDiary(FEconomy& Economy, int Customer)
+	{
+		while (static_cast<int>(RegularOf(Economy, Customer).Memories.size()) < Rules().MaxMemories)
+		{
+			Remember(RegularOf(Economy, Customer), V3().Trust, ETrustEvent::WorseThanUsual, Economy.Minute, 0.f);
+		}
+	}
+}
+
+SIM_TEST("whoever is at the door keeps what they brought up at the knock and how they felt then, although opening the door changes their trust")
+{
+	EXPECT_TRUE(Rule(ETrustEvent::WorseThanUsual).DoorLine.empty() || Rule(ETrustEvent::WorseThanUsual).DoorLine == "None", "a worse bag has no line at the door");
+	const int Kai = Who("Kai");
+	for (const bool bOnTime : { true, false })
+	{
+		// Only just wary, so opening in time is enough to win him back; or only just loyal, so opening late loses it.
+		const ETrustLevel Then = bOnTime ? ETrustLevel::Wary : ETrustLevel::Loyal;
+		const std::string Who = bOnTime ? "wary, and you open in time: " : "loyal, and you open late: ";
+		FEconomy Economy = Fresh(1);
+		Remember(RegularOf(Economy, Kai), V3().Trust, ETrustEvent::LightBag, Economy.Minute, 2.75f);
+		FEvents Events;
+		AdvanceTo(Economy, V3(), Economy.Minute + MinutesPerDay, Events);
+		RegularOf(Economy, Kai).Trust = StartOf(Kai) + (bOnTime ? -static_cast<double>(Rules().WaryBelowStart) - 0.5 : static_cast<double>(Rules().LoyalAboveStart) + 0.5);
+
+		Events.clear();
+		const int Id = KnockNow(Economy, Kai, Events);
+		const std::vector<FEvent> Knocks = Of(Events, EEventType::VisitorArrived, Kai);
+		EXPECT_TRUE(Knocks.size() == 1 && Knocks[0].MemoryLine == Rule(ETrustEvent::LightBag).DoorLine && Knocks[0].MemoryDetail == 2.75f && Knocks[0].TrustLevel == Then,
+			Who + "he knocks about the light bag, feeling as he should: " + SimTest::EventTexts(Knocks));
+		EXPECT_TRUE(There(Economy) == SimTest::EventTexts(Knocks), Who + "asked at once, it's his knock:\n      " + There(Economy));
+
+		AdvanceTo(Economy, V3(), Economy.Minute + (bOnTime ? 1 : Rules().OnTimeMinutes + 1), Events);
+		EXPECT_TRUE(There(Economy) == SimTest::EventTexts(Knocks), Who + "asked while the door is shut, it's his knock:\n      " + There(Economy));
+		EXPECT_TRUE(AnswerDoor(Economy, V3(), Id, Events) && TrustLevelOf(Economy, V3(), Kai) == ETrustLevel::None, Who + "opening the door changes how he feels about you now");
+		EXPECT_TRUE(There(Economy) == SimTest::EventTexts(Knocks), Who + "but what he said at the knock doesn't change:\n      " + There(Economy));
+	}
+}
+
+SIM_TEST("a free sample they try while they're standing at your door changes their mind, not what they said at the knock")
+{
+	const int Kai = Who("Kai");
+	for (const FMinute After : { FMinute{ 0 }, FMinute{ 5 } }) // in the very minute of the knock, and a little later
+	{
+		FEconomy Economy = Fresh(1);
+		RegularOf(Economy, Kai).Trust = StartOf(Kai) - static_cast<double>(Rules().WaryBelowStart) - 0.5;
+		RegularOf(Economy, Kai).SampleMinute = Economy.Minute + 60 + After;
+		FEvents Events;
+		const int Id = PlaceOrder(Economy, Kai, Economy.Minute, Economy.Minute + 60, EOrderStatus::Accepted);
+		AdvanceTo(Economy, V3(), Economy.Minute + 60 + After, Events);
+		const std::vector<FEvent> Knocks = Of(Events, EEventType::VisitorArrived, Kai);
+		EXPECT_TRUE(Knocks.size() == 1 && Knocks[0].OrderId == Id && Knocks[0].TrustLevel == ETrustLevel::Wary, "he knocks, wary");
+		EXPECT_TRUE(RemembersAt(Events, Kai, ETrustEvent::LikedSample, Economy.Minute, Economy.Minute) && TrustLevelOf(Economy, V3(), Kai) == ETrustLevel::None,
+			"with the door still shut he decides he liked your sample, and isn't wary any more");
+		EXPECT_TRUE(There(Economy) == SimTest::EventTexts(Knocks), "asked who is there, he is as wary as when he knocked:\n      " + There(Economy));
+	}
+}
+
+SIM_TEST("every regular, at every trust from 0 to 100, on time or late: asked who is there, they feel as they did when they knocked")
+{
+	int Looks = 0;
+	int Changed = 0;
+	for (int Customer = 0; Customer < static_cast<int>(V3().Customers.size()); ++Customer)
+	{
+		for (int Trust = 0; Trust <= 200; ++Trust)
+		{
+			for (const bool bOnTime : { true, false })
+			{
+				FEconomy Economy = Fresh(1);
+				RegularOf(Economy, Customer).Trust = Trust / 2.0;
+				FEvents Events;
+				const int Id = KnockNow(Economy, Customer, Events);
+				const std::string Knock = SimTest::EventTexts(Of(Events, EEventType::VisitorArrived, Customer));
+				const ETrustLevel Then = TrustLevelOf(Economy, V3(), Customer);
+				AdvanceTo(Economy, V3(), Economy.Minute + (bOnTime ? 0 : Rules().OnTimeMinutes + 1), Events);
+				AnswerDoor(Economy, V3(), Id, Events);
+				++Looks;
+				Changed += TrustLevelOf(Economy, V3(), Customer) != Then ? 1 : 0;
+				if (There(Economy) != Knock)
+				{
+					EXPECT_TRUE(false, V3().Customers[static_cast<size_t>(Customer)].Name + " at trust " + std::to_string(Trust / 2.0) + ": knocked\n      " + Knock
+						+ "\n    and is given as\n      " + There(Economy));
+					return;
+				}
+			}
+		}
+	}
+	std::printf("    %d visits, %d of them with somebody who feels different once the door is open\n", Looks, Changed);
+	EXPECT_TRUE(Changed > 20, "some of them really changed their mind");
+}
+
+SIM_TEST("a diary so full that opening the door pushes out what they said at the knock: they're still there, with the usual hello and no other memory")
+{
+	// Real play never got here in thousands of weeks: it takes a diary full of memories stronger than the one they brought up.
+	const int Kai = Who("Kai");
+	FEconomy Economy = Fresh(1);
+	Remember(RegularOf(Economy, Kai), V3().Trust, ETrustEvent::HeavyBag, Economy.Minute, 3.9f);
+	FEvents Events;
+	AdvanceTo(Economy, V3(), Economy.Minute + 2 * MinutesPerDay, Events);
+	FillDiary(Economy, Kai);
+	RegularOf(Economy, Kai).Trust = StartOf(Kai) - static_cast<double>(Rules().WaryBelowStart) - 0.5;
+	AdvanceTo(Economy, V3(), Economy.Minute + 1, Events);
+
+	Events.clear();
+	const int Id = KnockNow(Economy, Kai, Events);
+	const std::vector<FEvent> Knocks = Of(Events, EEventType::VisitorArrived, Kai);
+	EXPECT_TRUE(Knocks.size() == 1 && Knocks[0].MemoryLine == Rule(ETrustEvent::HeavyBag).DoorLine && There(Economy) == SimTest::EventTexts(Knocks),
+		"he knocks about the good bag, and until the door opens that is what he is given with:\n      " + There(Economy));
+	EXPECT_TRUE(AnswerDoor(Economy, V3(), Id, Events), "you open the door, which he remembers");
+	const FRegular& Diary = RegularOf(Economy, Kai);
+	EXPECT_TRUE(static_cast<int>(Diary.Memories.size()) == Rules().MaxMemories && Diary.Memories.back().Event == ETrustEvent::OnTime
+		&& std::none_of(Diary.Memories.begin(), Diary.Memories.end(), [](const FMemory& Memory) { return Memory.Event == ETrustEvent::HeavyBag; }),
+		"and that takes the place of the good bag");
+	FEvent Usual = Knocks.empty() ? FEvent() : Knocks[0];
+	Usual.MemoryLine.clear();
+	Usual.TrustEvent = ETrustEvent::None;
+	Usual.MemoryDetail = 0.f;
+	EXPECT_TRUE(There(Economy) == SimTest::EventText(Usual), "he's still there, as wary as at the knock, with the usual hello:\n      " + There(Economy));
+}
+
+SIM_TEST("weeks of versions 3 and 4 with somebody always looking at the door: every look gives the very knocks that were sent, memory, number and feelings too")
+{
+	for (const int Version : { 3, 4 })
+	{
+		const SimTest::FEconomyData Data = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne", Version);
+		const SimTest::FPreRollDataLoad PreRolls = SimTest::LoadPreRollData(RepoRoot() + "/Data", "VersionOne", Version);
+		EXPECT_TRUE(Data.Problems.empty() && PreRolls.Problems.empty() && PreRolls.Data.bEnabled == (Version >= 4), "the tables load");
+		SimTest::FDoorSeen Seen;
+		for (std::uint64_t Seed = 1; Seed <= 60; ++Seed)
+		{
+			SimTest::WatchTheDoor(Data.Setup, Seed, 28, Seen, &PreRolls.Data);
+		}
+		const std::string In = "version " + std::to_string(Version);
+		SimTest::PrintDoorSeen(In.c_str(), Seen);
+		EXPECT_TRUE(Seen.Wrong == 0, In + ": " + std::to_string(Seen.Wrong) + " looks were wrong. The first: " + Seen.FirstWrong);
+		EXPECT_TRUE(Seen.Opened > 1000 && Seen.Haggling > 1000 && Seen.Together > 100 && Seen.FirstVisits > 100, In + ": doors opened, haggles, two at once and first visits");
+		EXPECT_TRUE(Seen.Remembering > 1000 && Seen.Loyal > 1000 && Seen.Wary > 1000 && Seen.ChangedSince > 100, In + ": memories, loyal and wary regulars, and some who changed their mind");
+		EXPECT_TRUE((Seen.PreRolls > 0) == (Version >= 4), In + ": pre-rolls on the doorstep once there are any");
+	}
 }
 
 SIM_TEST("moldy samples: one is taken, and no other while it's still going to make them sick or they remember that it did")

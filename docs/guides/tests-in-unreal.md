@@ -29,6 +29,8 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | **Data: Imported tables match their CSV files** | Compares every table in `Content/FeloniousActivity` whose name starts with `DT_` with the CSV of the same name | You changed a number in the CSV and forgot to **Reimport**, or a table was imported under another name |
 | **Pot: Grows for 100 in-game days** | Puts a pot of Northern Lights Auto in an empty test world and looks after it, hour by hour, for 100 days. (`Tools/test-sim.sh` does it for every strain) | The Plant Growth component losing hours, water or the lamp on the way to the rules |
 | **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray, then tries to cut a second one into the same tray | Product that disappears, is made twice, or is written over |
+| **Door: Whoever is at the door when you quit stands there once when you play again** | Quits with a customer at the door, knocking, seeing it open or haggling, opens the game again (once with the hallway starting first, once with the money), and sells to them | A customer whose order is still open while nobody stands in the hallway, or who says hello twice |
+| **Door: In weeks of quitting and playing again nobody at the door is missed or there twice** | Plays three weeks of customers in versions 1 and 3, quits every day or two with somebody at the door, and compares the hallway with the open orders after every step | A figure that is missing, there twice, or left behind after a sale, a goodbye or a night's sleep |
 | **Save: The lamp hangs where it was left** | Raises the lamp, closes, opens it again (once with the pot starting first, once with the lamp), and compares the plant with one whose lamp was raised once and then left alone | A lamp that drops back to its day-1 height on every load and burns a tall plant |
 | **Save: The pot and the tray come back** | Grows half a plant, closes, opens it again (once with the lamp starting before the pot), ripens and harvests it, closes and opens once more | Anything that isn't saved, or comes back different |
 | **Save: A renamed strain does not lose the plant** | Loads a save whose strain is missing from the table, then puts the name back | A save that gets overwritten because it couldn't be read |
@@ -39,8 +41,11 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | **Save: A deleted save is not brought back by what plays on** | Deletes the save for a new run while the old pot is still growing in the open level, starts the new run's pot beside it, then closes and opens the game | A deleted run that comes back, or a new run that is written over, because something from the old run saved once more |
 | **Save: A stand-in plant can't be harvested** | Renames a ripe plant's strain so the pot can't load it, grows the stand-in seed the pot shows instead, and tries to cut that | One plant giving two crops: the one in the save, and the stand-in's buds |
 | **Save: A lamp number too big to save is refused** | Hands the pot a lamp in the trillions, then closes and opens the room | A pot that can never be loaded again after one bad lamp setting |
-| **Save: A pot with a number too big to save keeps its last save** | Feeds a ripe plant by the trainload, tries to harvest it, then closes and opens the room | A plant that is written down and can't be loaded again, or buds cut from a plant the save still holds |
+| **Save: A pot with a number too big to save keeps its last save** | Gives a ripe plant an hour of impossibly bright light, tries to harvest it, then closes and opens the room | A plant that is written down and can't be loaded again, buds cut from a plant the save still holds, or a prompt that isn't told and still offers the harvest |
 | **Save: Buds with a number too big to save keep their last save** | Dries a harvest for an hour at an impossible speed, tries to take some, then closes and opens the room | Buds that are written down and can't be loaded again, or bagged while the save still holds them |
+| **Save: A tray that couldn't load its buds says so** | Saves a harvest on the tray, renames the rules row so the tray can't load it, tries to hang another harvest there, then puts the name back | A tray that looks empty and takes a second harvest, which is lost when the first comes back |
+| **Save: A pot and a tray that can't be read are left as they are** | Puts a plant and buds that no version can read in the save, plays on over them, then closes and opens the game | A new seed or an empty tray saved over something that could still be rescued |
+| **Save: An order and its text are saved together** | Waits for the first customer to text, with a stand-in for the phone that saves the text when it hears of the order | A crash that keeps an order and loses its text |
 | **Save: A harvest before the tray has started is refused** | Sends a harvest to a tray whose Begin Play hasn't run yet, with buds already saved in it | A harvest lost because the level was still starting: the new buds, or the ones saved in the tray |
 
 **They never touch the game you're playing.** While Unreal runs tests, the save goes to its own folder, `Saved/SaveGames/FeloniousTests`. Your run is in `Saved/SaveGames/Felonious`. The save tests check that first, and stop without writing anything if it isn't so.
@@ -73,7 +78,7 @@ If the build won't work and you want your evening back, tell Claude: *"Take Felo
 
 1. Click **Tools → Test Automation**. A window opens. If it has several tabs along the top, click **Automation**.
 2. Wait until a list appears on the left. If it says it's looking for sessions, click the line with your PC's name.
-3. Click the search box above the list and type `FeloniousActivity`. The list shrinks to our tests, under **FeloniousActivity**, with **Data**, **Pot** and **Save** below it. Click the small arrows to open them.
+3. Click the search box above the list and type `FeloniousActivity`. The list shrinks to our tests, under **FeloniousActivity**, with **Data**, **Door**, **Pot** and **Save** below it. Click the small arrows to open them.
 4. Tick the box next to **FeloniousActivity**. That ticks everything below it.
 5. Click **Start Tests** at the top.
 6. Watch the bars beside the names fill in. **Green** is a pass. **Red** is a fail. **Yellow** or orange usually means it passed with a warning.
@@ -97,6 +102,8 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
 
    ```text
      ✓ FeloniousActivity.Data.Imported tables match their CSV files
+     ✓ FeloniousActivity.Door.In weeks of quitting and playing again nobody at the door is missed or there twice
+     ✓ FeloniousActivity.Door.Whoever is at the door when you quit stands there once when you play again
      ✓ FeloniousActivity.Pot.Grows for 100 in-game days
      ✓ FeloniousActivity.Pot.Harvest fills the tray and empties the pot
      ✓ FeloniousActivity.Save.A deleted save is not brought back by what plays on
@@ -108,12 +115,13 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
      ✓ FeloniousActivity.Save.A renamed strain does not lose the plant
      ✓ FeloniousActivity.Save.A run started since the game opened can be continued
      ✓ FeloniousActivity.Save.A stand-in plant can't be harvested
+     ✓ FeloniousActivity.Save.A tray that couldn't load its buds says so
      ✓ FeloniousActivity.Save.After a delete that could not finish the save still reads back what is saved next
      ✓ FeloniousActivity.Save.Buds with a number too big to save keep their last save
      ✓ FeloniousActivity.Save.The lamp hangs where it was left
      ✓ FeloniousActivity.Save.The pot and the tray come back
 
-   All 16 tests passed.
+   All 19 tests passed.
    ```
 
 It only says that when every test in the code really ran. A test that was skipped, didn't finish, or passed while something logged an error gets a ✗ too.

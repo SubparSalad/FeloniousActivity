@@ -232,6 +232,14 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float MaleFlowersOpenGameDays = 0.f;
 
+	/** How fast buds fill while night trouble is full, whether or not the male flowers were picked off. 1 is no slower. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float FullNightTroubleBudGrowth = 1.f;
+
+	/** What an hour of room light on a plant in the dark goes on its record as: enough to break its night, too little to grow on. 0 means the room's light never reaches a plant. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float RoomLightLevel = 0.f;
+
 	/** Daily light below this stresses the plant. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float LightStarvationBelow = 0.f;
@@ -525,6 +533,10 @@ struct FELONIOUSSIM_API FPlantLook
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	bool bHasPlant = false;
 
+	/** True when the save isn't keeping up with this pot, so its plant can't be harvested: a red message says why. Ask Can Harvest before offering a cut. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bNotBeingSaved = false;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	EPlantStage Stage = EPlantStage::Seed;
 
@@ -563,6 +575,14 @@ struct FELONIOUSSIM_API FPlantLook
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float MaleFlowersOpen = 0.f;
 
+	/** New leaf among the buds after a broken night. It stays until good nights have undone it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bNightLeaves = false;
+
+	/** Two white hairs where a leaf meets the stem: old enough to flower, and only a whole unbroken night is missing. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bWaitingForNight = false;
+
 	/** 0 to 1: how wet the soil is; dark soil when high. */
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float WaterLevel = 0.f;
@@ -600,6 +620,10 @@ struct FELONIOUSSIM_API FProductBatchView
 	/** 0 to 1: share of the weight that is water. Fresh buds are wet; dry ones crisp. */
 	UPROPERTY(BlueprintReadOnly, Category = "Batch")
 	float Moisture = 0.f;
+
+	/** True when the save isn't keeping up with these buds (or couldn't load them), so none can be taken: a red message says why. Ask Can Take Product before offering it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Batch")
+	bool bNotBeingSaved = false;
 };
 
 /** A batch's report card. Only the server knows it; what players learn of it is up to the game. */

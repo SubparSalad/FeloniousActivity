@@ -134,6 +134,26 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
 	int32 StarterSeedCount = 0;
 
+	/** Row name in DT_Seeds and DT_PlantStrains: the strain of a second seed packet that comes later in the run. None: there isn't one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	FName SecondStrain;
+
+	/** Seeds in the second packet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	int32 SecondSeedCount = 0;
+
+	/** Game day the second packet is on the door handle. 1 is the first day of the run. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	int32 SecondSeedsDay = 0;
+
+	/** Hour of that day it is there from, 0 to 23. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	int32 SecondSeedsHour = 0;
+
+	/** Row name in DT_Equipment: what comes with the packet, such as the lamp's timer. None: nothing does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	FName SecondSeedsGear;
+
 	/** Lowest price per gram the phone lets you set, in dollars. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	float PlayerMinPricePerGramUSD = 0.f;
