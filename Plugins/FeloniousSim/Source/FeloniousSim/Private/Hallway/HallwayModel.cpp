@@ -12,6 +12,10 @@ namespace HallwaySim
 	{
 		constexpr int DayMinutes = static_cast<int>(MinutesPerDay);
 
+		// The longest walk that still counts as one: far more game minutes than any run lasts,
+		// and far fewer than a whole number can hold. A check, not a balance number.
+		constexpr double MaxWalkMinutes = 1e12;
+
 		bool IsPerson(const FSetup& Setup, int Person)
 		{
 			return Person >= 0 && Person < static_cast<int>(Setup.People.size());
@@ -271,8 +275,15 @@ namespace HallwaySim
 			}
 			++Day;
 		}
-		const FMinute Opens = std::max(StartOfDay(Day) + Row.FromMinute, Soonest);
-		return Between(Roll(Seed, Day, Row.Name), Opens, StartOfDay(Day) + Row.ToMinute);
+		// A row that names a delay answers its cause on the minute, when that minute is in
+		// the window: Doreen comes over ten minutes after the last straw, not at some point
+		// that evening. Otherwise the day's dice pick a minute of the window, from the cause on.
+		const FMinute Opens = StartOfDay(Day) + Row.FromMinute;
+		if (Row.AfterMinutes > 0 && Soonest >= Opens)
+		{
+			return Soonest;
+		}
+		return Between(Roll(Seed, Day, Row.Name), std::max(Opens, Soonest), StartOfDay(Day) + Row.ToMinute);
 	}
 
 	FMinute WalkMinutes(const FSetup& Setup, int Person, double Centimetres)
@@ -282,13 +293,21 @@ namespace HallwaySim
 			return 0;
 		}
 		const double Speed = static_cast<double>(Setup.People[static_cast<size_t>(Person)].WalkCmPerSec);
-		if (Speed <= 0.0 || Centimetres <= 0.0)
+		if (!(Speed > 0.0) || !(Centimetres > 0.0))
 		{
-			return 0;
+			return 0; // also a pace or a way that is "not a number"
 		}
 		const double RealSeconds = Centimetres / Speed;
 		const double MinutesPerRealSecond = static_cast<double>(MinutesPerDay) / (static_cast<double>(Setup.RealMinutesPerGameDay) * 60.0);
-		return static_cast<FMinute>(std::ceil(RealSeconds * MinutesPerRealSecond));
+		const double Minutes = std::ceil(RealSeconds * MinutesPerRealSecond);
+		// A way that isn't a real distance (the game's "no path" is the biggest number there is)
+		// gives more minutes than a whole number holds, and turning that into one is undefined
+		// in C++. Nobody walks that: it counts as no walk, like a way of nothing.
+		if (!(Minutes < MaxWalkMinutes))
+		{
+			return 0;
+		}
+		return static_cast<FMinute>(Minutes);
 	}
 
 	std::vector<FCue> PlanKnocks(const FSetup& Setup, int Person, FMinute KnockMinute, FMinute LeaveMinute, double WalkCentimetres)
@@ -301,6 +320,12 @@ namespace HallwaySim
 			{ ECue::WalksIn, KnockMinute - WalkMinutes(Setup, Person, WalkCentimetres) },
 			{ ECue::Knocks, KnockMinute },
 		};
+		if (LeaveMinute == Never)
+		{
+			// A planned visit on its way: its wait only starts when it steps up, so there is
+			// no minute to give up on yet. Plan again after StepUp for the rest.
+			return Cues;
+		}
 		const FMinute Again = Setup.People[static_cast<size_t>(Person)].KnockAgainMinutes;
 		for (FMinute Next = KnockMinute + Again; Again > 0 && Next < LeaveMinute; Next += Again)
 		{

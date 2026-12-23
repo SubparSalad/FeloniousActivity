@@ -15,6 +15,9 @@
 //   Run.faowner         Which copy of the game has the save open (see below).
 //   Run.fajournal.damaged  Only after more than the last change was lost to damage: a copy of
 //                       the journal, for a bug report. The game never reads it.
+//   Run.fasave.other    Only after a spare file from another copy of the run was passed over
+//                       (a kept copy pasted over the folder): that file, kept so that nothing
+//                       is thrown away on a guess. The game never reads it.
 //
 // Every record and snapshot carries a checksum, so a half-written record (the
 // power went out mid-write) is noticed and dropped on loading, and everything
@@ -221,6 +224,7 @@ namespace SaveSim
 		std::string JournalName() const { return Slot + ".fajournal"; }
 		std::string OwnerName() const { return Slot + ".faowner"; }
 		std::string DamagedJournalName() const { return Slot + ".fajournal.damaged"; }
+		std::string OtherCopyName() const { return Slot + ".fasave.other"; }
 
 	private:
 		bool AppendRecord(const FBytes& Record);
@@ -252,6 +256,11 @@ namespace SaveSim
 
 	// The largest section the store accepts, so a damaged size can't ask for gigabytes.
 	inline constexpr std::size_t MaxSectionBytes = 16 * 1024 * 1024;
+
+	// The highest change number a save may hold. The game never gets near it (a change every
+	// second for a hundred billion years), so a file that claims more was made by hand, and
+	// counting on from the very highest would start again at zero, below everything saved.
+	inline constexpr std::uint64_t HighestSequence = std::uint64_t(1) << 62;
 
 	FBytes EncodeSnapshot(const FSections& Sections, std::uint64_t LastSequence);
 	FBytes EncodeJournalHeader();

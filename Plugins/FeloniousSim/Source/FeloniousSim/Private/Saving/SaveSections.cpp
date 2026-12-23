@@ -14,6 +14,7 @@
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
 #include "Saving/DaySaveSections.h"
+#include "Saving/DeputySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
@@ -34,7 +35,7 @@ namespace SaveSim
 	// If one of these fails to compile, a field was added to the plant or batch model.
 	// Add it to WritePlantModel and ReadPlantModel (or the batch pair) below with a new
 	// field number, then update the size here. That keeps every field in the save.
-	static_assert(sizeof(PlantSim::FPlant) == 188, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FPlant) == 204, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
 	static_assert(sizeof(PlantSim::FBatch) == 64, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
 
 	namespace
@@ -93,6 +94,11 @@ namespace SaveSim
 			constexpr std::uint16_t FlowerCareSum = 22;
 			constexpr std::uint16_t FlowerStressSum = 23;
 			constexpr std::uint16_t FlowerLightSum = 24;
+			// Broken nights. A save from before them has none of these, and loads with no night trouble.
+			constexpr std::uint16_t NightHours = 25;
+			constexpr std::uint16_t NightTrouble = 26;
+			constexpr std::uint16_t MaleFlowers = 27;
+			constexpr std::uint16_t MaleFlowersOpen = 28;
 		}
 
 		namespace BatchField
@@ -253,6 +259,15 @@ namespace SaveSim
 		Out.WriteFloat(FlowerCareSum, Plant.FlowerCareSum);
 		Out.WriteFloat(FlowerStressSum, Plant.FlowerStressSum);
 		Out.WriteFloat(FlowerLightSum, Plant.FlowerLightSum);
+		// Only a plant that broken nights have touched writes these, so every other plant's save,
+		// version one's included, is byte for byte what it was before the rule existed.
+		if (Plant.NightHours != 0 || Plant.NightTrouble != 0.f || Plant.bMaleFlowers || Plant.MaleFlowersOpen != 0.f)
+		{
+			Out.WriteInt32(NightHours, Plant.NightHours);
+			Out.WriteFloat(NightTrouble, Plant.NightTrouble);
+			Out.WriteBool(MaleFlowers, Plant.bMaleFlowers);
+			Out.WriteFloat(MaleFlowersOpen, Plant.MaleFlowersOpen);
+		}
 	}
 
 	bool ReadPlantModel(const FFieldReader& In, PlantSim::FPlant& Out, std::string& OutProblem)
@@ -294,6 +309,10 @@ namespace SaveSim
 		Float(FlowerCareSum, Plant.FlowerCareSum);
 		Float(FlowerStressSum, Plant.FlowerStressSum);
 		Float(FlowerLightSum, Plant.FlowerLightSum);
+		Float(NightTrouble, Plant.NightTrouble);
+		Float(MaleFlowersOpen, Plant.MaleFlowersOpen);
+		In.ReadBool(MaleFlowers, Plant.bMaleFlowers);
+		In.ReadInt32(NightHours, Plant.NightHours);
 
 		// The light history is a ring of 24 hours; its position must point inside it.
 		const std::int64_t HistoryCount = In.ReadFloats(LightHistory, Plant.LightHistory, PlantSim::HoursPerDay);
@@ -306,7 +325,9 @@ namespace SaveSim
 		}
 		bHistoryOk = bHistoryOk
 			&& Plant.LightHistoryNext >= 0 && Plant.LightHistoryNext < PlantSim::HoursPerDay
-			&& Plant.LightHoursRecorded >= 0 && Plant.LightHoursRecorded <= PlantSim::HoursPerDay;
+			&& Plant.LightHoursRecorded >= 0 && Plant.LightHoursRecorded <= PlantSim::HoursPerDay
+			// The hours since the plant's last whole night count up to a day, or are not counted yet.
+			&& Plant.NightHours >= PlantSim::NightHoursWaiting && Plant.NightHours < PlantSim::HoursPerDay;
 
 		// Health is a share of 1 that an hour's growth is multiplied by, and the hours the
 		// plant has grown are divided by, so a few below zero would divide by nothing.
@@ -659,6 +680,8 @@ namespace SaveSim
 			return PropertyVersion;
 		case Section::Fronts:
 			return FrontsVersion;
+		case Section::Deputy:
+			return DeputyVersion;
 		default:
 			return 0;
 		}
@@ -676,5 +699,17 @@ namespace SaveSim
 			}
 		}
 		return true;
+	}
+
+	bool HoldsRun(const FSections& Sections)
+	{
+		for (const auto& Saved : Sections)
+		{
+			if (Saved.first.Type != Section::RunInfo)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 }

@@ -247,6 +247,13 @@ namespace HeatSim
 					OutLevel = Index;
 					return Row.Response;
 				}
+				if (Row.ChancePerDay > 0.f)
+				{
+					// It didn't come this morning, and it still comes first: no later warning
+					// and no knock may overtake it. A row with no chance at all is switched
+					// off, and holds nothing up.
+					return EResponse::None;
+				}
 			}
 			const FLevelRow& Current = Data.Levels[Level];
 			if (!Current.bOnlyOnce && Current.Response != EResponse::None && Roll(Heat, Current.ChancePerDay))
@@ -325,13 +332,19 @@ namespace HeatSim
 		Heat.Minute += MinutesPerHour;
 		RemoveFadedMarks(Heat, Data);
 
-		// Did the wake-up hour pass during this hour? Then a new day starts, and heat
-		// decides the day's response.
+		// Did a new day start? Then heat decides the day's response. The day's log says
+		// which day it has, and the last wake-up says which day it should have. Asking only
+		// whether the wake-up hour passed in this hour goes wrong when WakeUpHour is retuned
+		// between a save and its load: moved later, the same day started twice; moved
+		// earlier, a day never started. So the log decides. Behind, the day starts now; on
+		// the right day already, the hour passing changes nothing. A log that is ahead (a
+		// broken save) is put right the next time the wake-up hour passes.
 		const std::int64_t Wake = WakeUpMinute(Data.Rules);
 		const std::int64_t LastWake = FloorDiv(Heat.Minute - Wake, MinutesPerDay) * MinutesPerDay + Wake;
-		if (LastWake > From)
+		const int WakeDay = DayOf(LastWake);
+		if (WakeDay > Heat.Today.Day || (LastWake > From && WakeDay < Heat.Today.Day))
 		{
-			StartDay(Heat, Data, DayOf(LastWake));
+			StartDay(Heat, Data, WakeDay);
 			Report.bNewDay = true;
 			Report.Response = DecideResponse(Heat, Data, Report.ResponseLevel);
 			if (Report.Response != EResponse::None && Heat.Today.ResponseCount < MaxResponsesPerDay)
@@ -340,7 +353,7 @@ namespace HeatSim
 			}
 			if (Report.Response == EResponse::InspectionNotice)
 			{
-				AnnounceInspection(Heat, Data, DayOf(LastWake));
+				AnnounceInspection(Heat, Data, WakeDay);
 			}
 		}
 

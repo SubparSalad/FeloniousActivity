@@ -44,6 +44,7 @@
 #include "Hallway/HallwayModel.h"
 #include "Heat/HeatModel.h"
 #include "Laundering/LaunderingModel.h"
+#include "Naming/ProductName.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
@@ -62,6 +63,7 @@
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
 #include "Saving/DaySaveSections.h"
+#include "Saving/DeputySaveSections.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
@@ -96,7 +98,7 @@ SAVE_FIELDS(DaySim::FPhone, bLit, BuzzesLeft, NextBuzz)
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
 	LampHeightAboveSoilCm, bLampOn)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
-	Legginess, GrowthHours, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
+	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
 	FlowerCareSum, FlowerStressSum, FlowerLightSum)
 SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
 	PollinatedAtProgress, Father, bFatherSexReversed)
@@ -179,7 +181,7 @@ SAVE_FIELDS(CraftSim::FNote, Recipe, ByHand, FromNotes, Good, Best, Usual, Usual
 // The case file: section 60
 SAVE_FIELDS(CaseSim::FCase, Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect,
 	Tied, TiedCount, Warrant, NextWarrantAtMinute, bHasApproved, LastApproved, bSearchedSinceOpen, Arrests, HeatSeen, Searches,
-	SearchCount)
+	SearchCount, bWorkedByPlayer)
 SAVE_FIELDS(CaseSim::FItem, Id, CaseNumber, Kind, From, FeedIndex, Strength, Grams, Cents, AddedAtMinute, LastAtMinute, Reports, Links, LinkCount,
 	Basis, Custody, Excluded, LedBy, bConfirmed, bWithCourt)
 SAVE_FIELDS(CaseSim::FLink, Kind, Id)
@@ -216,6 +218,10 @@ SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
 SAVE_FIELDS(RivalSim::FTie, Customer, Strikes, LastStrike, bWarned, bAsked, bAway, DaysAway)
 SAVE_FIELDS(RivalSim::FPending, Move, Block, Customer, At, bPutOff)
 SAVE_FIELDS(RivalSim::FDeal, bOn, DaysKept, DaysLeft, DaysOver, bRenew)
+// The one-hour deputy test: section 70, and section 60 again for its two case files
+SAVE_FIELDS(DeputySim::FHour, Phase, Shift, BlocksLeft, AsksLeft, Hide, Notice, bMoved, bKnowsSpot, bWorked, bChecked, Items, bCleared, Patience, bLieCaught,
+	SecondsLeft, bPartnerSent, bFound, Ending, Random, Files)
+LEFT_OUT(DeputySim::FHour, Files, "each is a case file, with a section 60 of its own that is written in the same action (SaveSim::DeputyChanges)")
 
 // Places around town: section 65
 SAVE_FIELDS(PropertySim::FProperty, Minute, Places, Home, InsideUntilDay, PayThisWeek, ProvenPay)
@@ -252,7 +258,7 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
-NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, WaterLevel, ClearShare, CloudyShare,
+NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, WaterLevel, ClearShare, CloudyShare,
 	AmberShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
 NOT_SAVED(PlantSim::FProblemRule, FromTables)
@@ -312,6 +318,11 @@ NOT_SAVED(LaunderingSim::FCoverMeter, WorkedOut, Explained, Visible, Gap, GapSha
 NOT_SAVED(LaunderingSim::FFrontLimit, WorkedOut, Capacity, SupplySupport, TrafficSupport, Believable, ReportedSoFar, Room)
 NOT_SAVED(LaunderingSim::FEvent, HandedOver, Type, Minute, Front, Amount)
 NOT_SAVED(LaunderingSim::FSignal, HandedOver, Signal, Minute, Size, AmountCents, Link, LinkId)
+
+// Naming a product: the list comes from DT_RefusedNames, and a check's answer is used once. The name that was accepted is saved with the product
+NOT_SAVED(NameSim::FRefused, FromTables)
+NOT_SAVED(NameSim::FRefusedList, FromTables)
+NOT_SAVED(NameSim::FChecked, WorkedOut, Verdict, Name, RefusedBy)
 
 // The hallway: everyone's day comes from the run's seed and the clock, and both are saved (sections 1 and 2), so it plans the same way again
 NOT_SAVED(HallwaySim::FPerson, FromTables)
@@ -454,6 +465,16 @@ NOT_SAVED(FrontSim::FEvent, HandedOver, Type, Minute, Front, Index, Count, Cents
 NOT_SAVED(FrontSim::FWorld, "it only points at the tables and at the bank, which saves itself", Data, Money, Setup)
 NOT_SAVED(FrontSim::FPage, WorkedOut, bCanWrite, InTheBoxes, SoapFor, Line, BoxesInBack, MostBoxes, BoxPrice, BoxWashes, SellerOwed)
 NOT_SAVED(FrontSim::FRoom, WorkedOut, bOpen, People, Machines, Working, Free, Pile, OnTable, Shine, bBagsOnShelf)
+// The one-hour deputy test
+NOT_SAVED(DeputySim::FRules, FromTables)
+NOT_SAVED(DeputySim::FLeadRow, FromTables)
+NOT_SAVED(DeputySim::FClaimRow, FromTables)
+NOT_SAVED(DeputySim::FSpotRow, FromTables)
+NOT_SAVED(DeputySim::FHideRow, FromTables)
+NOT_SAVED(DeputySim::FData, FromTables)
+NOT_SAVED(DeputySim::FNews, HandedOver, Card, bCantUse, bHolds, bCleared, bTell, bTalk, bLie, bLawyer, bFound, bWentDark, bOver)
+NOT_SAVED(DeputySim::FAnswer, HandedOver, Ruling, bThin, Notes, NoteCount)
+NOT_SAVED(DeputySim::FPage, WorkedOut, Ending, bCleared, bMissed, Verdict, Argued, bSearchFell, Court, Sentence)
 
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)
@@ -478,6 +499,7 @@ NOT_SAVED(SaveSim::FEconomySave, SaveParts)
 NOT_SAVED(SaveSim::FRoadNames, FromTables)
 NOT_SAVED(SaveSim::FFrontNames, FromTables)
 NOT_SAVED(SaveSim::FCustodyNames, FromTables)
+NOT_SAVED(SaveSim::FDeputyNames, FromTables)
 NOT_SAVED(SaveSim::FRivalNames, FromTables)
 NOT_SAVED(SaveSim::FFieldWriter, SaveParts)
 NOT_SAVED(SaveSim::FFieldReader, SaveParts)
@@ -506,18 +528,19 @@ NOT_SAVED_OTHER(List, "the debug room's list of what fa.Look shows, filled again
 
 UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
 UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
-UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, TestClockTimer)
+UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer)
 
 UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)
 UNREAL_FORGETS(UProductBatchComponent, "it comes from the data tables, or is worked out again from the model", View, ModelRules)
-UNREAL_FORGETS(UProductBatchComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+UNREAL_FORGETS(UProductBatchComponent, "it only matters while the game is open", bKeepSaveUntouched, SaveRun, TestClockTimer)
 
 UNREAL_SAVES(UEconomyComponent, Model)
 UNREAL_FORGETS(UEconomyComponent, "it comes from the data tables, or is worked out again from the model", View, Setup, bRowsLoaded)
-UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, SaveRun, TestClockTimer)
 
 UNREAL_FORGETS(FCommand, "it is a console command for testing, not part of the game", Command)
 
 UNREAL_FORGETS(USaveGameSubsystem, "it is the save itself while it is open", Storage, Store, LoadReport, OpenFolder, bLoadAttempted,
 	bReportedOpenedElsewhere, ActionDepth, PendingChanges, WriteFrame, WritesThisFrame, bSaidManyWrites)
 UNREAL_FORGETS(FSaveActionScope, "it lasts for one action", Save)
+UNREAL_FORGETS(USaveGameSubsystem, "it counts the Delete Saves of this session, so what began play before one can't save over the new run; the next start counts from nothing again", RunNumber, OldRunWritesRefused)

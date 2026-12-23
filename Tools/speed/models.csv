@@ -27,9 +27,11 @@ Rivals/RivalStreet,Rivals,
 Property/PropertyModel,Places,
 Property/PropertyMoney,,Runs once for each place a player pays for
 Fronts/FrontModel,,New in stage 3 and switched off until then. It needs a benchmark of its own (customers every hour in eight shops) before it is switched on
+Deputy/DeputyModel,,A one-hour playtest for after stage 2 and switched off everywhere. It moves only when the player does something; nothing runs every hour
 Hallway/HallwayModel,Hallway,
 Hallway/HallwayEconomy,Hallway,
 Day/DayModel,,"A few sums when a text arrives, once a game minute for the phone, and at bedtime and in the morning. The jar is grown once, when a run starts"
+Naming/ProductName,,"Runs once, when a player names their first harvest"
 Progression/SkillModel,,"A handful of numbers for each player, when they do something"
 Progression/SkillHooks,,A few sums for each thing a player does and each hour a plant grows
 Progression/Carryover,,Runs once for each arrest
@@ -55,4 +57,5 @@ Saving/RoadSaveSections,Save Load,
 Saving/RivalSaveSections,Save Load,
 Saving/PropertySaveSections,Save Load,
 Saving/FrontSaveSections,Save Load,
+Saving/DeputySaveSections,,The deputy test's save: switched off everywhere and written only when the player does something
 Playtest/SessionLog,,"Writes a line for each thing a player does, in a playtest only"

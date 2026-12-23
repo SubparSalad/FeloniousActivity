@@ -13,6 +13,7 @@
 #include "Saving/SaveStore.h"
 
 #include <cmath>
+#include <cstdio>
 #include <cstdint>
 #include <cstdlib>
 #include <functional>
@@ -692,4 +693,136 @@ SIM_TEST("the money side goes into the save store as one action and comes back a
 		Reopened.Find(SaveSim::Section::Bills, ""), S, After, Notes, Problem), "the money side reads back: " + Problem);
 	EXPECT_TRUE(SameEconomy(Before, After), "and it is exactly what was saved");
 	EXPECT_TRUE(Notes.empty(), "with nothing left out");
+}
+
+// ---- An old save in a newer game ----
+
+namespace
+{
+	// Everything the money side saves, regulars included, as one run of bytes to compare.
+	SaveSim::FBytes SavedBytes(const FEconomy& Economy, const FSetup& ForSetup)
+	{
+		const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, ForSetup);
+		SaveSim::FBytes Out = Saved.Money.Payload;
+		for (const SaveSim::FSection* Section : { &Saved.Orders, &Saved.Bills, Saved.bHasRegulars ? &Saved.Regulars : nullptr })
+		{
+			if (Section != nullptr)
+			{
+				Out.insert(Out.end(), Section->Payload.begin(), Section->Payload.end());
+			}
+		}
+		return Out;
+	}
+
+	// Saved and loaded into a game started with another seed, regulars and all. False if it won't load.
+	bool SaveAndLoadAll(FEconomy& InOut, const FSetup& ForSetup)
+	{
+		const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(InOut, ForSetup);
+		FEconomy Loaded = Fresh(ForSetup, 999);
+		std::vector<std::string> Notes;
+		std::string Problem;
+		if (!SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, Saved.bHasRegulars ? &Saved.Regulars : nullptr, ForSetup, Loaded, Notes, Problem) || !Notes.empty())
+		{
+			return false;
+		}
+		InOut = Loaded;
+		return true;
+	}
+}
+
+SIM_TEST("money side: the week saved by demo version one loads in versions 1 to 5, saves again the same, and plays three more weeks like a run that never stops")
+{
+	// The save is the played week kept in Tests/Fixtures: day 5, three orders open, rent two days off.
+	bool bRead = false;
+	SimTest::FMemoryStorage Disk;
+	Disk.Files["Run.fasave"] = SimTest::ReadHexFile(RepoRoot() + "/Plugins/FeloniousSim/Tests/Fixtures/WeekVersion1/Run.fasave.hex", bRead);
+	SaveSim::FLoadReport Report;
+	const SaveSim::FSections Old = SimTest::Reopen(Disk, &Report);
+	EXPECT_TRUE(bRead && Report.bLoaded, "the saved week is there to load");
+	const auto Find = [&Old](std::uint16_t Type) -> const SaveSim::FSection*
+	{
+		const auto Found = Old.find(SaveSim::FSectionId{ Type, "" });
+		return Found != Old.end() ? &Found->second : nullptr;
+	};
+	EXPECT_TRUE(Find(SaveSim::Section::Money) != nullptr && Find(SaveSim::Section::Regulars) == nullptr, "it has money, and nothing yet about what the regulars remember");
+
+	for (int Version = 1; Version <= 5; ++Version)
+	{
+		const std::string In = "demo version " + std::to_string(Version) + ": ";
+		const SimTest::FEconomyData Data = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne", Version);
+		const FSetup& S = Data.Setup;
+		FEconomy Loaded = Fresh(S);
+		std::vector<std::string> Notes;
+		std::string Problem;
+		const bool bLoaded = SaveSim::ReadEconomy(Find(SaveSim::Section::Money), Find(SaveSim::Section::Orders), Find(SaveSim::Section::Bills),
+			Find(SaveSim::Section::Regulars), S, Loaded, Notes, Problem);
+		EXPECT_TRUE(bLoaded && Notes.empty(), In + "the old week loads, with nobody left out: " + Problem + (Notes.empty() ? "" : Notes[0]));
+		if (!bLoaded)
+		{
+			continue;
+		}
+		EXPECT_TRUE(DayOf(Loaded.Minute) == 5 && Loaded.Cash == 12700 && Loaded.Orders.size() == 3 && Loaded.NextOrderId == 11 && !Loaded.bEvicted,
+			In + "the day, the cash and the open orders are the old run's");
+		EXPECT_TRUE(Loaded.Bills.size() == 1 && Loaded.Bills[0].NextDueDay == 7 && Loaded.Bills[0].DaysLate == 0, In + "and rent is still due on day 7");
+
+		FEconomy Again = Loaded;
+		EXPECT_TRUE(SaveAndLoadAll(Again, S) && SavedBytes(Again, S) == SavedBytes(Loaded, S), In + "saved by this version and loaded, it is the same run to the byte");
+
+		// Three more weeks, one played straight and one that quits and loads every hour.
+		FEconomy Straight = Loaded;
+		FEconomy Reloaded = Loaded;
+		FEvents StraightEvents;
+		FEvents ReloadedEvents;
+		size_t StraightSeen = 0;
+		size_t ReloadedSeen = 0;
+		bool bAlwaysLoaded = true;
+		const FMinute Start = (Loaded.Minute / MinutesPerHour + 1) * MinutesPerHour;
+		for (FMinute Minute = Start; Minute <= Start + 21 * MinutesPerDay; Minute += MinutesPerHour)
+		{
+			AdvanceTo(Straight, S, Minute, StraightEvents);
+			React(Straight, S, StraightEvents, StraightSeen);
+			AdvanceTo(Reloaded, S, Minute, ReloadedEvents);
+			React(Reloaded, S, ReloadedEvents, ReloadedSeen);
+			bAlwaysLoaded = SaveAndLoadAll(Reloaded, S) && bAlwaysLoaded;
+		}
+		int Sales = 0;
+		int RentDays = 0;
+		for (const FEvent& Event : StraightEvents)
+		{
+			Sales += Event.Type == EEventType::SaleCompleted ? 1 : 0;
+			RentDays += Event.Type == EEventType::BillPaid || Event.Type == EEventType::BillMissed ? 1 : 0;
+		}
+		std::printf("    demo version %d: %zu events in three more weeks, %d sales, %d rent days\n", Version, StraightEvents.size(), Sales, RentDays);
+		EXPECT_TRUE(bAlwaysLoaded, In + "every hourly save of the three weeks loads");
+		EXPECT_TRUE(SameEvents(StraightEvents, ReloadedEvents), In + "every text, knock, sale and rent day comes at the same minute for the same money");
+		EXPECT_TRUE(SavedBytes(Straight, S) == SavedBytes(Reloaded, S), In + "and the two runs end as the same save, to the byte");
+		EXPECT_TRUE(Sales > 10 && RentDays >= 2, In + "the old run really went on selling and paying rent");
+	}
+}
+
+SIM_TEST("money side: a bill due further off than a year is a mistake in the table, so a run never saves a rent day it can't read back")
+{
+	const FSetup& S = Setup();
+	EXPECT_TRUE(ValidateSetup(S).empty() && S.Bills.size() == 1, "the game's own tables are fine, with rent as their one bill");
+	for (const int Days : { 365, 366, 2'000'001, std::numeric_limits<int>::max() })
+	{
+		const bool bFine = Days <= 365;
+		for (const bool bFirstDay : { true, false })
+		{
+			FSetup Odd = S;
+			(bFirstDay ? Odd.Bills[0].FirstDueDay : Odd.Bills[0].IntervalDays) = Days;
+			const std::string What = std::string(bFirstDay ? "FirstDueDay " : "IntervalDays ") + std::to_string(Days);
+			EXPECT_TRUE(ValidateSetup(Odd).empty() == bFine, What + (bFine ? " is fine" : " is reported"));
+			if (bFine)
+			{
+				// Whatever the check lets through, a run with it saves and loads, on the first day and after the first rent.
+				FEconomy Economy = Fresh(Odd);
+				FEvents Events;
+				EXPECT_TRUE(SaveAndLoadAll(Economy, Odd), What + ": the run loads on its first day");
+				Economy.Cash = 100'000'00;
+				AdvanceTo(Economy, Odd, StartOfDay(Odd.Bills[0].FirstDueDay + 2), Events);
+				EXPECT_TRUE(Economy.Bills[0].NextDueDay > Odd.Bills[0].FirstDueDay && SaveAndLoadAll(Economy, Odd), What + ": and after rent was taken");
+			}
+		}
+	}
 }

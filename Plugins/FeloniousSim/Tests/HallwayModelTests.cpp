@@ -463,6 +463,63 @@ SIM_TEST("the story's times hold: the inspection on its hour, the car in the aft
 	}
 }
 
+SIM_TEST("a visit that names a delay comes that long after its cause, on the minute, when its window is open")
+{
+	// The rule, on a made-up row whose window is 14:00 to 15:00.
+	FSetup Setup = SmallFloor();
+	Setup.Visits.push_back(NeighborVisit(14 * 60, 15 * 60));
+	Setup.Visits[0].AfterMinutes = 10;
+	Setup.Visits[0].bTodayOnly = true;
+	FSetup NoDelay = Setup;
+	NoDelay.Visits[0].AfterMinutes = 0;
+	std::set<FMinute> FromTheMorning;
+	std::set<FMinute> WithNoDelay;
+	for (std::uint64_t Seed = 1; Seed <= 200; ++Seed)
+	{
+		EXPECT_TRUE(PlanVisit(Setup, 0, At(2, 14.25), Seed) == At(2, 14.25) + 10, "caused at 14:15, it comes at 14:25, whatever the dice");
+		EXPECT_TRUE(PlanVisit(Setup, 0, At(2, 14) - 10, Seed) == At(2, 14), "caused ten minutes before the window opens, it comes as it opens");
+		const FMinute Morning = PlanVisit(Setup, 0, At(2, 9), Seed);
+		EXPECT_TRUE(Morning >= At(2, 14) && Morning <= At(2, 15), "caused in the morning, it waits for its window");
+		FromTheMorning.insert(Morning);
+		const FMinute Whenever = PlanVisit(NoDelay, 0, At(2, 14.25), Seed);
+		EXPECT_TRUE(Whenever >= At(2, 14.25) && Whenever <= At(2, 15), "a row that names no delay comes at some minute from its cause on");
+		WithNoDelay.insert(Whenever);
+	}
+	EXPECT_GT(FromTheMorning.size(), size_t{ 30 }, "a cause from before the window leaves the minute to the day's dice");
+	EXPECT_GT(WithNoDelay.size(), size_t{ 20 }, "and so does a row that names no delay");
+	EXPECT_TRUE(PlanVisit(Setup, 0, At(2, 15) - 10, 1) == At(2, 15), "the last cause that still fits comes on the window's last minute");
+	EXPECT_TRUE(PlanVisit(Setup, 0, At(2, 15) - 9, 1) == Never, "a minute later it is too late for a visit that is for today only");
+	Setup.Visits[0].bTodayOnly = false;
+	const FMinute Tomorrow = PlanVisit(Setup, 0, At(2, 15) - 9, 1);
+	EXPECT_TRUE(Tomorrow >= At(3, 14) && Tomorrow <= At(3, 15), "any other visit comes in tomorrow's window instead");
+
+	// The tuned tables: every visit that names a delay keeps to it, whatever the seed. These are
+	// Doreen's knock about one visitor too many, her note after the deputy and the like.
+	const FSetup& Tuned = Full();
+	int Tried = 0;
+	for (size_t Index = 0; Index < Tuned.Visits.size(); ++Index)
+	{
+		const FVisit& Row = Tuned.Visits[Index];
+		if (Row.AfterMinutes <= 0 || Row.ToMinute - Row.FromMinute < Row.AfterMinutes)
+		{
+			continue;
+		}
+		++Tried;
+		const FMinute Cause = At(6, 0) + Row.FromMinute;
+		for (std::uint64_t Seed = 1; Seed <= 200; ++Seed)
+		{
+			const FMinute Comes = PlanVisit(Tuned, static_cast<int>(Index), Cause, Seed);
+			if (Comes != Cause + Row.AfterMinutes)
+			{
+				EXPECT_TRUE(false, Row.Name + " comes " + std::to_string(Comes - Cause) + " minutes after its cause with seed " + std::to_string(Seed)
+					+ ", and the table says " + std::to_string(Row.AfterMinutes));
+				break;
+			}
+		}
+	}
+	EXPECT_GT(Tried, 0, "the tables have visits that answer something a few minutes later");
+}
+
 SIM_TEST("the delivery driver waits nine real seconds at the full demo's day length")
 {
 	const FSetup& Setup = Full();
@@ -520,6 +577,30 @@ SIM_TEST("a caller walks in so the first knock is on time, knocks again until th
 	Once.People[0].KnockAgainMinutes = 0;
 	EXPECT_TRUE(PlanKnocks(Once, 0, 1000, 1060, 300.0).size() == 3, "someone who knocks once walks in, knocks and gives up");
 	EXPECT_TRUE(PlanKnocks(Setup, 9, 1000, 1060, 300.0).empty(), "nobody does nothing");
+}
+
+SIM_TEST("a visitor on the way doesn't give up on the minute of the first knock: the wait starts when they step up")
+{
+	FSetup Setup = SmallFloor();
+	Setup.Visits.push_back(NeighborVisit(14 * 60, 15 * 60));
+	Setup.Visits[0].WaitMinutes = 30;
+	FCaller Caller = CallerFromVisit(Setup, 0, 1000, 1);
+	EXPECT_TRUE(Caller.LeaveMinute == Never, "a planned visit has no time to give up until it steps up");
+	const std::vector<FCue> OnTheWay = PlanKnocks(Setup, Caller.Person, Caller.VisitMinute, Caller.LeaveMinute, 300.0);
+	EXPECT_TRUE(OnTheWay.size() == 2 && OnTheWay[0].Cue == ECue::WalksIn && OnTheWay[0].Minute == 997 && OnTheWay[1].Cue == ECue::Knocks && OnTheWay[1].Minute == 1000,
+		"on the way they walk in and knock, and that is all there is to plan: got " + std::to_string(OnTheWay.size()) + " cues");
+	for (const FCue& Cue : OnTheWay)
+	{
+		EXPECT_TRUE(Cue.Cue != ECue::GivesUp, "nobody gives up before their wait has started");
+	}
+	StepUp(Setup, Caller, 0, 1000);
+	const std::vector<FCue> AtDoor = PlanKnocks(Setup, Caller.Person, Caller.VisitMinute, Caller.LeaveMinute, 300.0);
+	const std::vector<std::pair<ECue, FMinute>> Expected = { { ECue::WalksIn, 997 }, { ECue::Knocks, 1000 }, { ECue::KnocksAgain, 1020 }, { ECue::GivesUp, 1030 } };
+	EXPECT_TRUE(AtDoor.size() == Expected.size(), "once they have stepped up: the knock, a second knock and giving up after the wait: got " + std::to_string(AtDoor.size()) + " cues");
+	for (size_t Index = 0; Index < Expected.size() && Index < AtDoor.size(); ++Index)
+	{
+		EXPECT_TRUE(AtDoor[Index].Cue == Expected[Index].first && AtDoor[Index].Minute == Expected[Index].second, "cue " + std::to_string(Index) + " after stepping up");
+	}
 }
 
 // ---------------------------------------------------------------------------

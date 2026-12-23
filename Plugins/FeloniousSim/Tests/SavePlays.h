@@ -20,6 +20,7 @@
 #include "Crew/CrewModel.h"
 #include "Custody/CustodyModel.h"
 #include "Day/DayModel.h"
+#include "Deputy/DeputyModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/PreRolls.h"
 #include "Gear/GearModel.h"
@@ -33,6 +34,7 @@
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CustodySaveSections.h"
 #include "Saving/DaySaveSections.h"
+#include "Saving/DeputySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/FrontSaveSections.h"
@@ -1615,5 +1617,146 @@ namespace SimTest::PlayDay
 		Log += std::string("plant ") + DaySim::Situation(Plant) + ", money " + DaySim::Situation(Money) + "; ";
 		Today = DaySim::NextDay(Today, Today.WokeDay + 1, DaySim::RootsSoaked(Pot, T.Rules));
 		Put(Log, "day", Today.WokeDay, Today.TipBurnBefore, Today.LegginessBefore, Today.bWokeSoaked, Today.bPlantDied);
+	}
+}
+
+namespace SimTest::PlayDeputy
+{
+	using namespace DeputySim;
+
+	inline const FData& Tables()
+	{
+		return SimTest::SaveTables().Deputy.Data;
+	}
+
+	inline const SaveSim::FDeputyNames& Names()
+	{
+		return SimTest::SaveTables().DeputyNames;
+	}
+
+	// The game closed and opened again: the hour and its two files, as one action writes them.
+	inline bool Reload(const FHour& In, FHour& Out)
+	{
+		SaveSim::FSections Sections;
+		for (const SaveSim::FChange& Change : SaveSim::DeputyChanges(In, Names()))
+		{
+			Sections[Change.Id] = Change.Section;
+		}
+		std::string Problem;
+		return SaveSim::LoadDeputy(Sections, Names(), Out, Problem);
+	}
+
+	inline FHour Start()
+	{
+		return NewHour(Tables(), 2026);
+	}
+
+	// The deputy does one thing: works a lead, checks one, knocks, shows a card, asks the judge,
+	// goes home, goes in, looks somewhere. After the last page a new hour starts. One in three
+	// deputies knocks for no reason, and one in three keeps away from 2C's door and asks about
+	// nobody else.
+	inline void Step(FHour& Hour, int Number, std::string& Log)
+	{
+		FScriptDice Dice(Number);
+		const int Kind = Number / 300 % 3;
+		FNews News;
+		int Choice = 0;
+		int Result = 0;
+		// The first lead this can be done with, from somewhere in the list.
+		const auto FirstOf = [&](auto&& Do)
+		{
+			for (int First = Dice.Below(MaxLeads), Next = 0; Next < MaxLeads; ++Next)
+			{
+				if (Do((First + Next) % MaxLeads) == EResult::Done)
+				{
+					return 0;
+				}
+			}
+			return 1;
+		};
+		const auto bWants = [&](int Lead) { return Kind != 2 || (Lead < Tables().LeadCount && Tables().Leads[Lead].Door == EDoor::Apt2C); };
+		switch (Hour.Phase)
+		{
+		case EPhase::OnShift:
+			Choice = Hour.BlocksLeft > 0 && !Dice.OneIn(15) ? 10 + Dice.Below(8) : 16 + Dice.Below(3);
+			// More often than not a case that would do goes to the judge, a warrant gets used and a
+			// day with nothing left in it ends, or hardly an hour would see the inside of 2C.
+			if (!Dice.OneIn(3))
+			{
+				const bool bWouldDo = CaseSim::LineFor(CaseSim::Strength(Hour.Files[0], Tables().Case), Tables().Case) >= CaseSim::ELine::ProbableCause;
+				Choice = HasWarrant(Hour) ? 18 : bWouldDo && Hour.AsksLeft > 0 ? 17 : Hour.BlocksLeft <= 0 ? 18 : Choice;
+			}
+			if (Choice <= 13)
+			{
+				Result = FirstOf([&](int Lead) { return bWants(Lead) ? Work(Hour, Tables(), Lead, News) : EResult::NotNow; });
+			}
+			else if (Choice == 14)
+			{
+				Result = FirstOf([&](int Lead) { return bWants(Lead) ? FollowUp(Hour, Tables(), Lead, News) : EResult::NotNow; });
+			}
+			else if (Choice == 15)
+			{
+				const int Reason = Dice.Below(MaxLeads);
+				Result = FirstOf([&](int Lead)
+				{
+					const bool bIsLead = Lead < Tables().LeadCount;
+					const EDoor Door = bIsLead ? Tables().Leads[Lead].Door : EDoor::Apt1B;
+					const bool bWould = Kind == 0 || (IsReason(Hour, Tables(), Door, Reason) && (Kind == 1 || Door == EDoor::Apt1B));
+					return bWould ? Knock(Hour, Tables(), Lead, Reason, News) : EResult::NotNow;
+				});
+			}
+			else if (Choice <= 17)
+			{
+				int Leads[CaseSim::MaxAffidavitItems] = {};
+				int Count = 0;
+				for (int Lead = 0; Lead < Tables().LeadCount && Count < 6; ++Lead)
+				{
+					if (Hour.Items[Lead] != 0 && (Tables().Leads[Lead].Door == EDoor::Apt2C || Dice.OneIn(8)))
+					{
+						Leads[Count++] = Lead;
+					}
+				}
+				FAnswer Answer;
+				Result = static_cast<int>(AskJudge(Hour, Tables(), Dice.OneIn(20) ? EDoor::Apt1B : EDoor::Apt2C, Leads, Count, Answer));
+				Put(Log, "judge", static_cast<int>(Answer.Ruling.Result), static_cast<int>(Answer.Ruling.Reason), Answer.Ruling.Strength, Answer.bThin, Answer.NoteCount,
+					static_cast<int>(Answer.Notes[0]));
+			}
+			else
+			{
+				Result = static_cast<int>(StartSearch(Hour, Tables()));
+				Result = Result == 0 ? 0 : 100 + static_cast<int>(EndShift(Hour, Tables(), News));
+			}
+			break;
+		case EPhase::Talking:
+		{
+			Choice = 20 + Dice.Below(6);
+			// One roll to a line: compilers disagree on which argument of a call is worked out first.
+			const int Claim = Dice.Below(MaxClaims);
+			const int Lead = Dice.Below(MaxLeads);
+			Result = Choice == 20 ? static_cast<int>(EndTalk(Hour, Tables())) : static_cast<int>(ShowCard(Hour, Tables(), Claim, Lead, News));
+			break;
+		}
+		case EPhase::Searching:
+			Choice = 30 + Dice.Below(8);
+			Result = Choice == 30 ? static_cast<int>(SendPartner(Hour, Tables(), Dice.Below(MaxSpots), News))
+				: static_cast<int>(CheckSpot(Hour, Tables(), Dice.Below(MaxSpots), News));
+			if (Result == static_cast<int>(EResult::NoTime))
+			{
+				Result = 100 + static_cast<int>(FinishSearch(Hour, Tables(), News));
+			}
+			break;
+		default:
+		{
+			const FPage Page = PageOf(Hour, Tables());
+			Put(Log, "page", static_cast<int>(Page.Ending), Page.bCleared, static_cast<int>(Page.Verdict), static_cast<int>(Page.Argued), Page.bSearchFell, Page.Court.Strength,
+				Page.Court.ChargeCount, Page.Sentence.Rung, Page.bMissed[0], Page.bMissed[1], Page.bMissed[2], Page.bMissed[3]);
+			Hour = NewHour(Tables(), static_cast<std::uint64_t>(Number), Hour.Hide);
+			break;
+		}
+		}
+		Put(Log, "step", Choice, Result, static_cast<int>(Hour.Phase), Hour.Shift, Hour.BlocksLeft, Hour.Notice, Hour.SecondsLeft, SearchSeconds(Hour, Tables()), HasWarrant(Hour),
+			static_cast<int>(MoodOf(Hour, Tables())), CaseSim::Strength(Hour.Files[0], Tables().Case), CaseSim::Strength(Hour.Files[1], Tables().Case));
+		Put(Log, "news", News.Card, News.bCantUse, News.bHolds, News.bCleared, News.bTell, News.bTalk, News.bLie, News.bLawyer, News.bFound[0], News.bFound[1], News.bFound[2],
+			News.bFound[3], News.bWentDark, News.bOver);
 	}
 }

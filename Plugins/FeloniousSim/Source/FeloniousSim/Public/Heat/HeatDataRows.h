@@ -70,7 +70,7 @@ struct FELONIOUSSIM_API FHeatLevelRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Level")
 	FName ResponseEvent;
 
-	/** Chance each game day, while at this level, that ResponseEvent happens. */
+	/** Chance each game day, while at this level, that ResponseEvent happens. On a once-only row, anything below 1 also holds back every response above it until this one has happened; 0 switches the row off. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Level")
 	float ChancePerDay = 0.f;
 

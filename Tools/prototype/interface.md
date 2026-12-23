@@ -226,7 +226,7 @@ import { loadCore } from './core.js';
 
 const core = await loadCore();   // WebAssembly, or the JavaScript build where that is refused
 core.engine                      // "wasm" or "js"; loadCore({ engine: 'js' }) asks for one of them
-core.storageLasts                // false where the browser forgets the run when it closes
+core.storageLasts                // false where the run isn't kept: the browser forgets it, or the device is full
 core.rules                       // the Rules object above. A run with other numbers has its own
 core.hasSave()                   // is there a game to continue on this device?
 core.newGame({ seed, tester })   // a reply. With { numbers: { Rent: 200 } } the run plays by those
@@ -257,6 +257,8 @@ core.forget()                    // removes the save and the logs from this devi
 Every reply from `core.js` also carries `changed`, the names of the view's parts that differ from the reply before, so a screen can redraw only what moved.
 
 `core.js` keeps the save and the logs in the browser's own storage, on the device, under names that begin with `felonious-prototype.`. The screens keep the settings, the numbers tried and the title's summary of the last run under names that begin with `fa.`. **Settings, About, Delete everything** clears both. Nothing is sent anywhere: [the session log's privacy rule](../../docs/playtest/session-log.md#privacy) holds here too.
+
+Only the logs of the latest sittings are kept (`LOGS_KEPT` in `core.js`). Where the device's storage is full, the run comes before them: the logs of older sittings that the device holds go, oldest first, until the run fits. Where it still doesn't fit, or storage fails for another reason than room, the run stays in the page's memory and `core.storageLasts` is false until a later write succeeds. A device that is full when the page opens is still read, so its run is there to continue. A list of sittings that can't be read counts as an empty one: the logs it named stay on the device until **Delete everything**. A sitting whose log never reached the device isn't in `core.logs()`. All of this holds for one page on a run: a second page open on the same run counts the first one's sitting as an older one.
 
 ### The Sandbox's numbers
 

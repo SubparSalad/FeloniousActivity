@@ -22,17 +22,22 @@ The one-room demo, `L_Studio`, is also the **debug room**. There is no separate 
 
 | Command | What it does | Example |
 | --- | --- | --- |
-| `fa.Look` | Shows the plant, the buds, the money and the orders | `fa.Look` |
+| `fa.Look` | Shows the plant, the buds, the money and the orders, and whether the game is saving | `fa.Look` |
 | `fa.SkipHours` | Moves the game on by in-game hours, 1 to 336 (two weeks) | `fa.SkipHours 8` |
 | `fa.Grow` | Grows the plant to ripe, watered and fed, without moving the day | `fa.Grow` |
+| `fa.Flower` | Grows the plant until the hour it starts flowering, watered and fed, without moving the day | `fa.Flower` |
+| `fa.Nights` | Shows a flowering plant's night trouble. With a number, breaks that many nights first, 1 to 30 | `fa.Nights 3` |
+| `fa.PickFlowers` | Picks the male flowers off a plant that grew them after broken nights | `fa.PickFlowers` |
 | `fa.Plant` | Sets the plant's stress, then health, each 0 to 1 | `fa.Plant 0.8 0.5` |
 | `fa.Cash` | Sets the money in the jar, in dollars | `fa.Cash 300` |
 | `fa.NextOrder` | Skips ahead until there is an order, up to 14 days. If one is already open, says which | `fa.NextOrder` |
+| `fa.DeleteSave` | Deletes the save, as starting a new run does. Press **Stop** and **▶ Play** afterwards: what was already playing can't save any more | `fa.DeleteSave` |
 
 ## Good to know
 
 - **The plant commands need the plant component on `BP_Plant`.** The money and order commands need the economy on the game state, which arrives in [build week 14](build-weeks/weeks-14-18.md). Until then they say nothing is there.
 - **`fa.Grow` does not move the day.** Use `fa.SkipHours` when you want time to pass.
+- **Broken nights need a plant that flowers by light.** Version one's Short Notice is an autoflower, so `fa.Nights` only says the rule doesn't apply. To try them: press **Stop**, open `BP_Plant`, click **Plant Growth** in the Components panel, and in the Details panel set **Strain** to `QuietNeighbor` and **Rules** to `Standard`. Click **Compile**, then **Save**, then **▶ Play**. Type `fa.Flower`, then `fa.Nights 3`: the answer says `Male flowers, open in 24 in-game hours unless picked off.` Now either type `fa.PickFlowers`, or type `fa.SkipHours 24` and then `fa.Look`, which says `male flowers open`. Set the two rows back when you're done. [What the rule is](../proposals/broken-nights.md).
 - **With two players,** type commands in the server's window. A client is refused.
 - **Testers can't use these.** They get Shipping builds, which leave all of this out.
 - **A session where you used them is not a playtest.** For a [playtest](../playtest/README.md), press Stop, start fresh and don't type any.

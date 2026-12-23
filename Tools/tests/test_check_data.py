@@ -41,6 +41,19 @@ def cells(*texts):
     return [check_data.Cell(text, 1, 1) for text in texts]
 
 
+def cut_at_semicolons(text):
+    """A table the way LibreOffice saves it after opening it with Semicolon ticked next to Comma. That was how its Text
+    Import window came until version 25.2, and it still is once somebody picks "Separated by" there. A cell without
+    quotes is cut in two at each semicolon, and every line gets empty cells at its end until all are as long as the
+    longest."""
+    lines = [[piece for cell in line.cells for piece in ([cell.text] if cell.quoted else cell.text.split(";"))]
+             for line in check_data.parse_csv(text)]
+    width = max(map(len, lines))
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows(line + [""] * (width - len(line)) for line in lines)
+    return out.getvalue()
+
+
 class Workshop(unittest.TestCase):
     """A copy of the real tables to break, one mistake at a time."""
 
@@ -175,6 +188,40 @@ class TheWholeFile(Workshop):
         lines = cells_of(path.read_text(encoding="utf-8"))
         path.write_text("\n".join(";".join(line) for line in lines), encoding="utf-8")
         self.assert_says("Data/Economy/DT_GradePrices.csv", "semicolons", "Field delimiter", count=1)
+
+    def test_a_spreadsheet_that_cut_cells_in_two_at_semicolons(self):
+        # Every table went through LibreOffice 24.2 and back, opened the way its window came. Nine came back with a cell
+        # cut in two, and for each the check said to delete a comma in the first line, which helps nobody: every other
+        # line has that comma too. Whichever tables have such a cell today, each gets one message with the way out.
+        cut = {}
+        for path in sorted((self.root / "Data").rglob("*.csv")):
+            before = path.read_text(encoding="utf-8")
+            after = cut_at_semicolons(before)
+            rows = [new[0] for old, new in zip(cells_of(before), cells_of(after)) if len(new) > len(old) and any(new[len(old):])]
+            if rows:
+                path.write_text(after, encoding="utf-8")
+                cut[path.relative_to(self.root).as_posix()] = rows
+        self.assertIn("Data/Story/Tokens.csv", cut, "no cell of Tokens.csv has a semicolon and no quotes any more: plant one here")
+        said = self.assert_says("Discard Changes", "only Comma", count=len(cut))
+        self.assertNotIn("comma too many", said)
+        for table, rows in cut.items():
+            with self.subTest(table=table):
+                message = next(lines for lines in said.split("  ✗ ")[1:] if lines.startswith(f"{table}:1:"))
+                self.assertIn("semicolon", message)
+                self.assertIn(f"row {rows[0]}" if len(rows) == 1 else f"{len(rows)} rows, {rows[0]} first", message)
+
+    def test_a_comma_too_many_after_the_column_names(self):
+        self.replace("Economy/DT_GradePrices.csv", "PriceMultiplier,Notes", "PriceMultiplier,Notes,")
+        said = self.assert_says("Data/Economy/DT_GradePrices.csv:1:", "comma too many", count=1)
+        self.assertNotIn("spreadsheet", said)
+
+    def test_an_empty_column_a_spreadsheet_left_behind(self):
+        # A column somebody emptied in a spreadsheet is still saved, as a comma at the end of every line. Nothing was
+        # cut in two, so the advice stays what it was.
+        path = self.root / "Data/Economy/DT_GradePrices.csv"
+        path.write_text("".join(line + ",\n" for line in path.read_text(encoding="utf-8").splitlines()), encoding="utf-8")
+        said = self.assert_says("Data/Economy/DT_GradePrices.csv:1:", "comma too many", count=1)
+        self.assertNotIn("cut", said)
 
     def test_the_wrong_letters_encoding(self):
         path = self.root / "Data/Economy/DT_GradePrices.csv"
@@ -825,6 +872,59 @@ class PlacesToRentAndBuy(Workshop):
     def test_a_bank_nobody_can_take_you_to_yet(self):
         self.set_cell(self.RULES, "Stage3", "LoanContact", "Realtor")
         self.assert_says("Row Stage3, column LoanContact", "only arrives in Update2", count=1)
+
+
+class TheDeputysHour(Workshop):
+    """The tables of the one-hour deputy test."""
+
+    RULES, LEADS, HIDES, SPOTS = (f"Deputy/DT_Deputy{name}.csv" for name in ("Rules", "Leads", "Hides", "Spots"))
+
+    def test_nobody_plays_the_other_side_in_the_game_itself(self):
+        for preset in ("FullDemo", "FullGame"):
+            self.set_cell("Core/DT_GameRules.csv", preset, "DeputyRules", "TestHour")
+        self.assert_says("Row FullDemo, column DeputyRules", "Row FullGame, column DeputyRules", "in a preset of its own", count=2)
+
+    def test_a_warning_after_everything_has_moved(self):
+        self.set_cell(self.RULES, "TestHour", "NoticeWaryAt", "4")
+        self.assert_says("Row TestHour, column NoticeWaryAt", "NoticeMovesAt (4)", count=1)
+
+    def test_a_shift_past_midnight(self):
+        self.set_cell(self.RULES, "TestHour", "ShiftStartHour", "20")
+        self.assert_says("Row TestHour, column ShiftStartHour", "26:00", "18 or earlier", count=1)
+
+    def test_a_witness_who_is_a_child(self):
+        self.set_cell(self.LEADS, "Neighbor_2D", "WhoAge", "17")
+        self.assert_says("Row Neighbor_2D, column WhoAge", "Everybody in the game is an adult", count=1)
+
+    def test_a_neighbor_of_two_ages(self):
+        self.set_cell(self.LEADS, "Doreen_4A", "WhoAge", "71")
+        self.assert_says("Row Doreen_4A, column Who:", "make the name and the age the same", count=1)
+
+    def test_a_card_checked_with_no_words_for_it(self):
+        self.set_cell(self.LEADS, "Neighbor_2D", "FollowUp", "")
+        self.assert_says("Row Neighbor_2D, column FollowUp", "what checking it finds", count=1)
+
+    def test_two_stashes_told_by_one_lead(self):
+        self.set_cell(self.HIDES, "Bath", "ToldBy", "Bin")
+        self.assert_says("Row Bath, column ToldBy", "Bin already gives away Cereal", count=1)
+
+    def test_a_stash_in_with_the_plants(self):
+        self.set_cell(self.HIDES, "Bed", "CashSpot", "Closet")
+        self.assert_says("Row Bed, column CashSpot", "with the plants", count=1)
+
+    def test_a_stash_that_moves_nowhere(self):
+        self.set_cell(self.HIDES, "Bed", "MovesTo", "Mattress")
+        self.assert_says("Row Bed, column MovesTo", "somewhere else than ProductSpot", count=1)
+
+    def test_the_loose_board_hides_as_well_as_it_does_for_you(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Stash_Floorboard", "EffectAmount", "60")
+        self.assert_says("Row Floorboard, column Concealment", "Put 60", count=1)
+
+    def test_a_judge_with_nothing_to_say(self):
+        path = self.root / "Data/Deputy/DT_DeputyJudge.csv"
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        path.write_text("".join(line for line in lines if not line.startswith("Stale,")), encoding="utf-8")
+        self.assert_says("Data/Deputy/DT_DeputyJudge.csv", "needs a row named Stale", count=1)
 
 
 class TheLadder(Workshop):

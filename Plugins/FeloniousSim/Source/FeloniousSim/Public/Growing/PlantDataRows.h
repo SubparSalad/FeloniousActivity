@@ -212,6 +212,22 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float FlowerTriggerLightHours = 0.f;
 
+	/** Broken nights before a flowering photoperiod plant of a fully stable strain grows male flowers. 0 switches the rule off. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float BrokenNightsToMaleFlowers = 0.f;
+
+	/** 0 to 1: the share of those nights that a strain with Stability 0 needs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float UnstableStrainNightShare = 0.f;
+
+	/** How much of one broken night a good night undoes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float GoodNightFade = 0.f;
+
+	/** In-game days from male flowers showing to opening: the player's time to pick them off. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float MaleFlowersOpenGameDays = 0.f;
+
 	/** Daily light below this stresses the plant. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float LightStarvationBelow = 0.f;
@@ -466,6 +482,14 @@ struct FELONIOUSSIM_API FPlantLook
 	/** 0 to 1: long, thin stems from too little light. */
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float Legginess = 0.f;
+
+	/** A few male flowers among the buds, grown after broken nights. The player can pick them off until they open. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bMaleFlowers = false;
+
+	/** 0 to 1: how swollen the male flowers are. At 1 they are open and shed pollen, and it is too late to pick them. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	float MaleFlowersOpen = 0.f;
 
 	/** 0 to 1: how wet the soil is; dark soil when high. */
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")

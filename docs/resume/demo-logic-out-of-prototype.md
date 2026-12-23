@@ -6,6 +6,6 @@
 - "Re-buzz" is the phone buzzing again for an unread text, not somebody at the door.
 - The jar's "careful grower" numbers (a 0.8 pour within 0.05 of thirsty) are constants in the header, as the prototype had them.
 **Done:** model, save section 3 for the day's notes and the phone (the repository's save check asks for it), 27 tests, prototype switched over, `fa.Look` lines, guides for weeks 11, 13, 14 and 20, readiness page job 4.
-**Checked:** the prototype answers all 54,414 robot lines of main's test the same, byte for byte; 86 deliberate breaks of the model, 84 noticed by the tests (the other 2 change nothing).
-**Next:** 1. Second read. 2. Bring in main once, fix the test count in the plugin README. 3. Merge when checks pass.
-**Risks:** pull request 219 edits the same lines of `Tools/test-sim.sh`, the plugin README and weeks-10-13.md; `WeekPlaythroughTests.cpp` still has its own copy of the jar (held by pull requests 218 and 224).
+**Checked:** the prototype answers all 54,414 robot lines of main's test the same, byte for byte; 86 deliberate breaks of the model, 84 noticed by the tests (the other 2 change nothing). After main came in: the PC build answers the same as main's on all seven robot weeks, 1,231 of 1,231 simulation tests pass.
+**Next:** 1. Second read. 2. Fix what it finds. 3. Merge when checks pass on the final commit.
+**Risks:** main was brought in on 23 December (after pull requests 219, 224, 231 and 232); `WeekPlaythroughTests.cpp` still has its own copy of the jar, which a later pull request can point at `DaySim::StartingJar`.

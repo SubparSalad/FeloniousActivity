@@ -59,6 +59,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Rivals = 64;   // the first rival crew and whose customers are whose, one per save (RivalSaveSections.h)
 		inline constexpr std::uint16_t Property = 65; // places rented and owned, what is owed on them and proven pay, one per save (PropertySaveSections.h)
 		inline constexpr std::uint16_t Fronts = 66;   // the shops behind the fronts: machines, customers, soap and visits, keyed by the player's save id (FrontSaveSections.h)
+		inline constexpr std::uint16_t Deputy = 70;   // the one-hour deputy test, one per save; its two case files are sections of their own (DeputySaveSections.h)
 	}
 
 	// ---- Run info: section 1, one per save ----
@@ -168,4 +169,10 @@ namespace SaveSim
 	// Fails, with a message for the player, if any section was saved by a newer
 	// version of the game. Run it right after loading, before anything reads the save.
 	bool CheckVersions(const FSections& Sections, std::string& OutProblem);
+
+	// Whether a save holds a run somebody began: any part of one, and not only the run info, which
+	// the game writes at every start to note which build opened the save. The title screen's
+	// Continue goes by this, so a save that was only ever opened, or was deleted for a new run
+	// that never began, offers nothing to continue.
+	bool HoldsRun(const FSections& Sections);
 }

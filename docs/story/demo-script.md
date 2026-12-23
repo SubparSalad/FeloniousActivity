@@ -318,7 +318,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v4 · phone text · on `Grow.Plant.Ready`*
 
-**Plumber:** magnifier's in the drawer. look close. when the little hairs go from white to amber and it looks frosty, it's ready
+**Plumber:** magnifier's in the drawer. orange hairs are just a hint. look at the tiny resin heads. clear is early. cloudy with a few gone amber, it's ready
 
 **Plumber:** cut early and it's weak. wait too long and it's sleepy. customers notice both
 
@@ -3572,7 +3572,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **BadBatch** · phone text · v3
 
-- I don't feel right. I think it was the bag. I'm going to lie on the floor for a bit. The floor is cool - Lenny
+- My chest doesn't feel right. I think it was the bag. I'm running hot. I'm going to lie on the floor for a bit. The floor is cool - Lenny
 
 **StopsTexting** · phone text · v3
 
@@ -3758,7 +3758,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **OrderAfterBadBatch** · phone text · v3
 
-- That last bag made me sick. I was on the bathroom floor so long I named the tiles. {Amount} around {Time}, please. A different batch - Lenny
+- That last bag went to my chest. I was on the couch coughing so long I named the ceiling cracks. {Amount} around {Time}, please. A different batch - Lenny
 
 **OrderAfterBadBatch_Wary** · phone text · v3
 
@@ -3770,7 +3770,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **DoorAfterBadBatch** · at the door · v3
 
-- It's Lenny. I've lost some weight. I don't recommend how.
+- It's Lenny. The cough finally left. It stayed longer than most of my guests.
 
 **DoorAfterBadBatch_Wary** · at the door · v3
 
@@ -3980,7 +3980,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **BadBatch** · phone text · v3
 
-- yo that bag was BAD bad. i've been sick since last night. did u look at it before u sold it to me
+- yo that bag was BAD bad. i've been coughing since last night. did u look at it before u sold it to me
 
 **StopsTexting** · phone text · v3
 
@@ -4182,7 +4182,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **DoorAfterBadBatch** · at the door · v3
 
-- it's kai. i can stand up again. so that's cool
+- it's kai. i can finish a sentence without coughing again. so that's cool
 
 **DoorAfterBadBatch_Wary** · at the door · v3
 
@@ -4190,7 +4190,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **DoorAfterBadBatch_Loyal** · at the door · v3
 
-- it's kai. still ur friend. still a little nauseous
+- it's kai. still ur friend. still a little wheezy
 
 **HighQuality** · phone text · v4
 
@@ -4383,7 +4383,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **BadBatch** · phone text · v3
 
-- I've been ill since I opened that bag. I kept what's left of it. I took photographs.
+- I've had a cough and a fever since that bag. I kept what's left of it. I took photographs.
 
 **StopsTexting** · phone text · v3
 
@@ -4545,7 +4545,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **OrderAfterBadBatch_Loyal** · phone text · v3
 
-- I was ill for two days. I told my office it was shellfish. {Amount} at {Time}. Inspect it first.
+- I was ill for two days. I told my office it was the air conditioning. {Amount} at {Time}. Inspect it first.
 
 **DoorAfterBadBatch** · at the door · v3
 
@@ -4677,7 +4677,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **BadBatch** · phone text · v3
 
-- Not a complaint! Still a big fan. But I've been sick since I opened that bag, and I once ate gas station sushi on a dare.
+- Not a complaint! Still a big fan. But I've been coughing since that bag, and I once sat downwind of a bonfire all night on a dare.
 
 **StopsTexting** · phone text · v3
 
@@ -5046,7 +5046,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **BadBatch** · phone text · v3
 
-- Hi. I'm sorry to write. I was sick all through my shift. I think it was the bag. I haven't told Nadia. I should probably tell Nadia.
+- Hi. I'm sorry to write. I coughed all through my shift. I think it was the bag. I haven't told Nadia. I should probably tell Nadia.
 
 **StopsTexting** · phone text · v3
 
@@ -6908,7 +6908,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_HarvestPeak** · paper note · v4
 
-- Hairs mostly amber, frost everywhere. Cut it that day. Do exactly this again.
+- Resin heads cloudy, the first few going amber. Cut it that day. Do exactly this again.
 
 **Journal_HarvestLate** · paper note · v4
 

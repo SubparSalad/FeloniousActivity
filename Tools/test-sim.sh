@@ -10,9 +10,10 @@
 # the police case file fed by heat and money signals, the people outside
 # the door planned against the selling code's own knocks, years of practice in every
 # skill, years of a crew working, stealing and talking, weeks of deliveries and
-# traffic stops on the real town map, months beside a rival crew, a whole first week of demo version one played
-# by simulated players of different skill, those weeks played again from their
-# session logs, and the full demo's 14 days with two grows.
+# traffic stops on the real town map, months beside a rival crew, the deputy's
+# hour played in every order, a whole first week of demo version one played by
+# simulated players of different skill, those weeks played again from their session logs,
+# and the full demo's 14 days with two grows.
 # No Unreal needed, only a C++ compiler (on CachyOS: sudo pacman -S --needed base-devel).
 # Takes a minute or two. GitHub runs it too, on every push and pull request.
 # Usage: bash Tools/test-sim.sh
@@ -62,21 +63,17 @@ build() {
 
 echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
-MODELS=()
-for Model in Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/CraftTrail Crafting/RecipeLearning Crafting/RecipeNotebook Storage/StashModel Nerve/NerveModel Economy/CashBricks Economy/PreRolls Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
-  Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Custody/CustodyModel Custody/CustodyPast Custody/CaughtKeeps Road/RoadModel Road/RoadCase Rivals/RivalModel Rivals/RivalStreet Property/PropertyModel Property/PropertyMoney Fronts/FrontModel \
-  Hallway/HallwayModel Hallway/HallwayEconomy Day/DayModel \
-  Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections Saving/GrowRoomSaveSections \
-  Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Saving/GearSaveSections \
-  Saving/BankSaveSections Saving/BrickSaveSections Saving/PreRollSaveSections Saving/DaySaveSections Saving/CaseSaveSections Saving/CrewSaveSections Saving/CustodySaveSections Saving/RoadSaveSections Saving/RivalSaveSections Saving/PropertySaveSections Saving/FrontSaveSections Playtest/SessionLog; do
-  MODELS+=("$Model")
+# Tools/sim-files.sh finds them, so a new model or a new test file needs no line in this script.
+source "$REPO_ROOT/Tools/sim-files.sh"
+FOUND="$(sim_models "$REPO_ROOT")"
+mapfile -t MODELS <<< "$FOUND"
+for Model in "${MODELS[@]}"; do
   mkdir -p "$BUILD_DIR/$(dirname "$Model")"
 done
 printf '%s\n' "${MODELS[@]}" | build "$SIM/Source/FeloniousSim/Private" "${MODEL_FLAGS[@]}"
 # The column checks are shared with Unreal too, so they get the strict build as well.
 printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/StrainGeneticsColumns.h"' '#include "Growing/GrowRoomColumns.h"' '#include "Crafting/CraftModelColumns.h"' '#include "Heat/HeatModel.h"' \
-  '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Custody/CustodyModel.h"' '#include "Road/RoadModel.h"' '#include "Rivals/RivalModel.h"' '#include "Property/PropertyModel.h"' '#include "Fronts/FrontModel.h"' '#include "Progression/SkillModelColumns.h"' '#include "Gear/GearModelColumns.h"' \
+  '#include "Case/CaseModel.h"' '#include "Crew/CrewModel.h"' '#include "Custody/CustodyModel.h"' '#include "Road/RoadModel.h"' '#include "Rivals/RivalModel.h"' '#include "Property/PropertyModel.h"' '#include "Fronts/FrontModel.h"' '#include "Deputy/DeputyModel.h"' '#include "Progression/SkillModelColumns.h"' '#include "Gear/GearModelColumns.h"' \
   '#include "Storage/StashModelColumns.h"' '#include "Nerve/NerveModelColumns.h"' '#include "Economy/CashBricksColumns.h"' '#include "Economy/PreRollsColumns.h"' \
   'int main() { int N = 0; const auto Count = [&N](const char*, const char*) { ++N; };' \
   '  PlantSim::ValidateRules(PlantSim::FRules{}, Count); PlantSim::ValidateStrain(PlantSim::FStrain{}, Count);' \
@@ -85,12 +82,13 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/Strain
   '  CraftSim::ValidateRules(CraftSim::FRules{}, Count); CraftSim::ValidateRecipe(CraftSim::FRecipe{}, Count);' \
   '  SkillSim::ValidateRules(SkillSim::FRules{}, Count); GearSim::ValidateWear(GearSim::FWear{}, Count); StashSim::ValidateData(StashSim::FData{}, Count); NerveSim::ValidateData(NerveSim::FData{}, Count); CashSim::ValidateData(CashSim::FData{}, Count); PreRollSim::ValidateData(PreRollSim::FData{}, Count);' \
   '  HeatSim::ValidateData(HeatSim::FData{}, Count); CaseSim::ValidateData(CaseSim::FData{}, Count); CrewSim::ValidateData(CrewSim::FData{}, Count);' \
-  '  CustodySim::ValidateData(CustodySim::FData{}, Count); RoadSim::ValidateData(RoadSim::FData{}, Count); RivalSim::ValidateData(RivalSim::FData{}, Count); PropertySim::ValidateData(PropertySim::FData{}, Count); FrontSim::ValidateData(FrontSim::FData{}, Count); return N > 0 ? 0 : 1; }' \
+  '  CustodySim::ValidateData(CustodySim::FData{}, Count); RoadSim::ValidateData(RoadSim::FData{}, Count); RivalSim::ValidateData(RivalSim::FData{}, Count); PropertySim::ValidateData(PropertySim::FData{}, Count); FrontSim::ValidateData(FrontSim::FData{}, Count); DeputySim::ValidateData(DeputySim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
-# They link in this order, which is the order they are shown in: each model's own tests
-# first, then the playthroughs of version one's week and the full demo's 14 days.
-TEST_FILES=(PlantModelTests DebugGrowerTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests GearSaveTests BankSaveTests BrickSaveTests PreRollSaveTests DaySaveTests CaseSaveTests CrewSaveTests CustodySaveTests RoadSaveTests RivalSaveTests PropertySaveTests FrontSaveTests SaveCoverageTests SaveRangesTests SaveFixtureTests EconomyModelTests EconomySaveTests CraftModelTests CraftTrailTests RecipeLearningTests RecipeNotebookTests StashModelTests NerveModelTests CashBricksTests PreRollTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests DayModelTests SkillModelTests GearModelTests HomemadeGearTests ScaleDriftTests CrewModelTests CustodyModelTests CaughtKeepsTests RoadModelTests RivalModelTests PropertyModelTests FrontModelTests SaveStressTests SessionLogTests WeekPlaythroughTests DemoPlaythroughTests WholeGameTests TestMain)
+# They link in this order, which is the order they are shown in: every test file by the
+# alphabet, then the long playthroughs that Tools/sim-files.sh names.
+FOUND="$(sim_test_files "$REPO_ROOT")"
+mapfile -t TEST_FILES <<< "$FOUND"
 printf '%s\n' "${TEST_FILES[@]}" | build "$SIM/Tests" "${TEST_FLAGS[@]}"
 OBJECTS=()
 for Name in "${MODELS[@]}" "${TEST_FILES[@]}"; do
@@ -102,6 +100,14 @@ done
 # What they print is kept, and shown in the list's order.
 export SIM_REPO_ROOT="$REPO_ROOT"
 COUNT="$("$BUILD_DIR/sim-tests" --count)"
+# Every test written in a test file has to be among them. One in a file that wasn't built,
+# in a folder below Tests/ for example, would otherwise never run and nobody would notice.
+WRITTEN="$({ grep -rhE '^\s*SIM_TEST\(' "$SIM/Tests" --include='*.cpp' || true; } | wc -l)"
+if [[ "$COUNT" != "$WRITTEN" ]]; then
+  echo "The test files in ${SIM#"$REPO_ROOT"/}/Tests hold $WRITTEN tests, but $COUNT were built."
+  echo "A test file is being left out. Tools/sim-files.sh finds them: every .cpp file right inside Tests/."
+  exit 1
+fi
 echo "Running $COUNT tests..."
 mkdir "$BUILD_DIR/out"
 seq "$COUNT" -1 1 | xargs -P "$CORES" -I{} sh -c '"$1/sim-tests" "$2" > "$1/out/$2.txt" 2>&1 || true' sh "$BUILD_DIR" {}

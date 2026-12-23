@@ -75,7 +75,7 @@ name = "The plant, its water and its lamp"
 about = "One plant that grows, droops, burns and recovers depending on how you treat it."
 stage = "1"
 version = 1
-design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "docs/proposals/perfect-weed-simulator.md", "docs/resume/perfect-weed-simulator.md", "private:growing", "docs/resume/unbroken-nights.md"]
+design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "docs/proposals/perfect-weed-simulator.md", "docs/resume/perfect-weed-simulator.md", "private:growing", "docs/resume/unbroken-nights.md", "docs/proposals/broken-nights.md", "docs/resume/broken-nights.md"]
 numbers = ["Data/Growing"]
 code = ["Growing"]
 tests = ["PlantModelTests.cpp"]
@@ -92,7 +92,7 @@ version = 1
 design = ["Plugins/FeloniousSim/README.md#how-crafting-works-in-short", "private:crafting"]
 numbers = ["Data/Crafting"]
 code = ["Crafting"]
-tests = ["CraftModelTests.cpp", "CraftTrailTests.cpp"]
+tests = ["CraftModelTests.cpp", "CraftTrailTests.cpp", "FuzzGrowTests.cpp"]
 art = ["SourceArt/Products"]
 unreal = ["BP_TrimTray", "BP_Scale", "BP_Baggie"]
 weeks = "Build weeks 10 to 12"
@@ -104,8 +104,10 @@ about = "Type a name once, and it's on every bag and in every text after that."
 stage = "1"
 version = 1
 design = ["docs/guides/demo-screens/name-your-product.md", "docs/one-room-demo.md#the-features"]
+numbers = ["Data/Core/DT_RefusedNames.csv"]
+code = ["Naming"]
+tests = ["ProductNameTests.cpp"]
 unreal = ["WBP_NameProduct"]
-coming = ["numbers"] # the list of names it refuses, made in the build week
 weeks = "Build week 13"
 guide = "docs/guides/build-weeks/weeks-10-13.md#week-13-name-your-product"
 
@@ -117,7 +119,7 @@ version = 1
 design = ["docs/guides/demo-screens/phone.md", "docs/ui/README.md"]
 numbers = ["Data/Economy"]
 code = ["Economy"]
-tests = ["EconomyModelTests.cpp"]
+tests = ["EconomyModelTests.cpp", "FuzzSellTests.cpp"]
 content = ["Data/Story/DT_Barks.csv"]
 art = ["SourceArt/UI"]
 unreal = ["BP_Phone", "WBP_Phone"]
@@ -172,6 +174,7 @@ stage = "1"
 version = 1
 design = ["docs/audio/README.md"]
 numbers = ["Data/Audio"]
+code = ["Audio"]
 art = ["SourceArt/Audio", "SourceArt/Characters"]
 unreal = ["MS_PhoneBuzz", "MS_Snip"]
 weeks = "Build week 22"
@@ -197,6 +200,7 @@ stage = "1"
 version = 1
 design = ["docs/settings-and-accessibility.md"]
 numbers = ["Data/UI"]
+code = ["UI"]
 unreal = ["WBP_Settings"]
 weeks = "Build week 23"
 guide = "docs/guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come"
@@ -219,7 +223,7 @@ about = "How the room teaches the game without a tutorial, and what happens to s
 stage = "1"
 version = 1
 design = ["docs/first-ten-minutes.md"]
-coming = ["numbers"] # DT_Onboarding is proposed there
+numbers = ["Data/Core/DT_Onboarding.csv"]
 unreal = []
 weeks = "A little with each feature"
 guide = "docs/first-ten-minutes.md#what-this-adds-to-the-build-order"
@@ -231,6 +235,7 @@ stage = "1"
 version = 1
 design = ["docs/story/demo-story.md", "private:story"]
 numbers = ["Data/Story"]
+code = ["Story"]
 content = ["docs/story/demo-script.md"]
 unreal = ["DT_Barks"]
 weeks = "Build week 13, when the lines are imported"
@@ -381,6 +386,15 @@ weeks = "Build weeks 44 to 47"
 guide = "docs/guides/build-weeks/weeks-44-47.md"
 
 [[system]]
+name = "The deputy on your street"
+about = "Some nights a second deputy walks Tallow Street, and how he treats you says where the case stands."
+stage = "2"
+design = ["docs/street-deputy.md"]
+weeks = "Build week 45"
+guide = "docs/guides/build-weeks/weeks-44-47.md#week-45-the-officer-on-tallow-street"
+coming = ["numbers", "code"]
+
+[[system]]
 name = "After the arrest"
 about = "Booking, one phone call from memory, a night in the cell, and a week on bail taking the case apart."
 stage = "2"
@@ -396,8 +410,11 @@ guide = "docs/guides/build-weeks/weeks-48-52.md"
 name = "The deputy test"
 about = "One case at the Halcyon, played alone from the other side of the door."
 stage = "test"
-design = ["docs/proposals/solo-cop-career.md"]
-coming = ["numbers", "code", "content"]
+design = ["docs/proposals/solo-cop-career.md", "Plugins/FeloniousSim/README.md#how-the-deputy-test-works-in-short"]
+numbers = ["Data/Deputy"]
+code = ["Deputy"]
+tests = ["DeputyModelTests.cpp", "DeputySaveTests.cpp"]
+coming = ["content"]
 
 # ------------------------------------------------------- Versions 3 to 5, stage 3
 
@@ -644,6 +661,15 @@ version = 6
 design = ["docs/one-room-demo.md#later-versions"]
 content = ["Data/Story/DT_StoryScenes.csv"]
 coming = ["numbers"]
+
+[[system]]
+name = "The last tenant was you"
+about = "Leave the apartment in one run, and the next run moves into the room you left: your note under the floorboard, and a building that talks about the last one. Picked from the second round of mechanics."
+stage = "4"
+version = 6
+design = ["docs/mechanics/12-the-last-tenant-was-you.md"]
+coming = ["numbers", "code"]
+next = "Version 6's endings, the loose floorboard from version 2, and the player's own file"
 
 [[system]]
 name = "The Steam page"
