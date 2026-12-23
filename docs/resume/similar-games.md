@@ -1,6 +1,6 @@
 # Resume: learning from similar games
 
-**Status (23 December 2026):** research written, in one docs-only pull request. Waiting on the developer to pick ideas.
+**Status (23 December 2026):** research written, merged in one docs-only pull request (214). Waiting on the developer to pick ideas.
 
 **The page:** [Similar games](../research/similar-games.md). The list to pick from is at the top (D1 to D6 for the demo, L1 to L13 for later).
 
