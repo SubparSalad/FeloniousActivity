@@ -23,6 +23,7 @@ static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::WalkedAway) == static_cast<uint8>(EconomySim::EOfferResult::WalkedAway), "EEconomyOfferResult must match EconomySim::EOfferResult");
+static_assert(static_cast<uint8>(EEconomyOfferResult::AnswerFirst) == static_cast<uint8>(EconomySim::EOfferResult::AnswerFirst), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EProductGrade::Shake) == static_cast<uint8>(PlantSim::EGrade::Shake), "EProductGrade must match PlantSim::EGrade");
 static_assert(static_cast<uint8>(EProductGrade::Exotic) == static_cast<uint8>(PlantSim::EGrade::Exotic) && EconomySim::GradeCount == 5, "EProductGrade must match PlantSim::EGrade");
 

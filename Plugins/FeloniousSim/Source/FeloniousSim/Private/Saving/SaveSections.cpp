@@ -20,6 +20,7 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/InvestigatorSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -715,6 +716,8 @@ namespace SaveSim
 			return PropertyVersion;
 		case Section::Fronts:
 			return FrontsVersion;
+		case Section::Investigator:
+			return InvestigatorVersion;
 		case Section::Deputy:
 			return DeputyVersion;
 		default:
