@@ -221,7 +221,7 @@ Test 3 says each mistake has to reach a customer in words the player can trace. 
 | Mold | Grey fuzz, a musty smell | Door: refused, below a set safety mark (assumption: 70 of 100). Nobody gets sick from a bag before version 3 |
 | Seeded | Seeds when you break a bud open | Door or text: "it's full of seeds" |
 
-Two things the harvest has to remember for this, which it doesn't today: how ripe it was when cut, and which trouble in flower was the worst. Today it keeps one care number, and the starter lamp alone pulls that down, so a remark built on it would blame a flawless grow. Remarks are measured against what the lamp allows. The words are rows in `DT_Barks`, one situation per cause in place of today's `LowQuality` and `HighQuality`.
+Two things the harvest has to remember for this, which it doesn't today: how ripe it was when cut, and which trouble in flower was the worst. Today it keeps one care number, and the starter lamp alone pulls that down, so a remark built on it would blame a flawless grow. Remarks are measured against what the lamp allows. The words are rows in `DT_Barks`, one situation per cause in place of today's `LowQuality` and `HighQuality`. They are written: [which situation is which](../../Data/Story/README.md#the-grow-cycles-lines).
 
 ### How the clocks fit
 
