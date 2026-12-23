@@ -827,8 +827,8 @@ button {
 }
 
 /* A card that covers everything hides the room behind it, so a phone doesn't paint what nobody
-   can see. A browser too old for :has() just goes on painting it. */
-#app:has(> #full:not([hidden]) > .screen:not(.clear)) > #room {
+   can see. main.js marks the page while such a card is up. */
+#app.covered > #room {
   visibility: hidden;
 }
 
@@ -1963,8 +1963,13 @@ input[type="range"]::-moz-range-thumb {
   stroke: none;
 }
 
-.spot > svg.glow {
+.spot > svg.glow,
+.spot > svg.above {
   pointer-events: none;
+}
+
+.spot > svg.above:empty {
+  display: none;
 }
 
 .spot > svg.glow rect {

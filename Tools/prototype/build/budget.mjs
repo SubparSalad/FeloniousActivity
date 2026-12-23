@@ -16,10 +16,10 @@
 
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { accessSync, constants, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { accessSync, constants, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { basename, delimiter, extname, join, resolve, sep } from 'node:path';
+import { delimiter, dirname, extname, join, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 // ---- The budgets
@@ -28,7 +28,7 @@ const BEFORE_TITLE_BYTES = 450 * 1024; // zipped, everything asked for before th
 const TITLE_MS = 4000; // the middle time of the visits
 const NOT_CODE_BYTES = 2 * 1024 * 1024; // pictures, sounds, fonts and the like, as they lie in the folder
 
-// ---- The phone the time is measured on ("Slow 4G", with a slow processor)
+// ---- The phone the time is measured on: a slow connection and a slow processor
 
 const VISITS = 3;
 const DOWN_BYTES_PER_S = 1.6e6 / 8; // 1.6 Mbps
@@ -62,6 +62,7 @@ function cleanUp() {
   // Chrome starts helpers of its own. They're all in its group, so the group is stopped.
   if (chrome?.pid) try { process.kill(-chrome.pid, 'SIGKILL'); } catch { /* already gone */ }
   chrome = null;
+  if (profile) try { rmSync(dirname(readlinkSync(join(profile, 'SingletonSocket'))), { recursive: true, force: true }); } catch { /* Chrome never made one */ }
   if (profile) try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch (error) { console.error(`Couldn't remove ${profile}: ${error.message}`); }
   profile = null;
 }
@@ -80,7 +81,7 @@ if (!isFile(join(folder, 'index.html'))) {
 
 // A sound or picture kept in Git LFS is a few lines of text until "git lfs pull" fetches it, and
 // GitHub's check doesn't fetch it. It's weighed and served as the size it says it is, filled with
-// noise, which zips no smaller than a real one, so the numbers are the same either way.
+// noise. A real one zips a little smaller, so a placeholder can read a little high, never low.
 const LFS = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\n(?:[^\n]*\n)*?size (\d+)\n?$/;
 const contents = new Map(); // each file is read once
 function contentOf(name) {
@@ -203,7 +204,7 @@ const WATCH = `{
     get: () => game,
     set: (value) => {
       if (game === undefined && value !== undefined) {
-        const ms = performance.now();
+        const ms = performance.timeOrigin + performance.now();
         requestAnimationFrame(() => requestAnimationFrame(() => window.titleIsUp(String(ms))));
       }
       game = value;
@@ -220,6 +221,7 @@ async function visit(browser, origin) {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
+  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
   await send('Emulation.setDeviceMetricsOverride', SCREEN);
   await send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN });
   await send('Network.emulateNetworkConditions', { offline: false, latency: WAIT_MS, downloadThroughput: DOWN_BYTES_PER_S, uploadThroughput: UP_BYTES_PER_S });
@@ -231,6 +233,7 @@ async function visit(browser, origin) {
   let received = 0; // bytes that had fully arrived
   let hear;
   let timer;
+  let worker = null;
   asked.length = 0;
   const title = new Promise((done, fail) => {
     const stuck = (why) => fail(new Error(`${why}${wrong.length ? `\nThe page reported:\n  ${wrong.slice(0, 5).join('\n  ')}` : ''}`));
@@ -238,16 +241,14 @@ async function visit(browser, origin) {
     hear = ({ method, params, sessionId: from }) => {
       if (method === 'closed') stuck('Chrome closed in the middle of a visit.');
       if (from !== sessionId) return;
+      if (method === 'Target.attachedToTarget' && params.targetInfo.type === 'worker') worker = params.targetInfo.url;
       if (method === 'Network.requestWillBeSent') urls.set(params.requestId, params.request.url);
       if (method === 'Network.loadingFinished') received += params.encodedDataLength;
       if (method === 'Network.loadingFailed' && !params.canceled) wrong.push(`couldn't load ${urls.get(params.requestId)} (${params.errorText})`);
       if (method === 'Network.responseReceived' && params.response.status >= 400 && !params.response.url.endsWith('/favicon.ico')) wrong.push(`${params.response.status} for ${params.response.url}`);
       if (method === 'Runtime.exceptionThrown') wrong.push((params.exceptionDetails.exception?.description ?? params.exceptionDetails.text).split('\n')[0]);
       if (method === 'Runtime.bindingCalled' && params.name === 'titleIsUp') {
-        const ours = [...urls.values()].filter((url) => url.startsWith(`${origin}/`)).map((url) => fileName(url.slice(origin.length)));
-        const files = [...new Set([...asked, ...ours])].filter((name) => name !== null && isFile(join(folder, name)));
-        const elsewhere = [...urls.values()].filter((url) => /^(https?|wss?):/.test(url) && !url.startsWith(`${origin}/`));
-        done({ ms: Number(params.payload), files, elsewhere, received, wrong });
+        done({ titleAt: Number(params.payload) });
       }
     };
     browser.listeners.add(hear);
@@ -255,8 +256,18 @@ async function visit(browser, origin) {
   // If the visit fails while the page is still being opened, the error is picked up below.
   title.catch(() => {});
   try {
+    const started = Date.now();
     await send('Page.navigate', { url: `${origin}/index.html` });
-    const result = await title;
+    const { titleAt } = await title;
+    // Whatever the page asks for just after the title counts too: wait for a quiet second.
+    for (let n = -1, turn = 0; n !== asked.length && turn < 10; turn += 1) { n = asked.length; await new Promise((done) => setTimeout(done, 1000)); }
+    if (worker) throw new Error(`A worker (${worker}) ran before the title: its time and requests aren't measured.`);
+    const tally = (names) => names.reduce((m, name) => (name !== null && isFile(join(folder, name)) ? m.set(name, (m.get(name) ?? 0) + 1) : m), new Map());
+    const server = tally(asked);
+    const page = tally([...urls.values()].filter((url) => url.startsWith(`${origin}/`)).map((url) => fileName(url.slice(origin.length))));
+    const files = [...new Set([...server.keys(), ...page.keys()])].flatMap((name) => Array(Math.max(server.get(name) ?? 0, page.get(name) ?? 0)).fill(name));
+    const elsewhere = [...urls.values()].filter((url) => /^(https?|wss?):/.test(url) && !url.startsWith(`${origin}/`));
+    const result = { ms: titleAt - started, files, elsewhere, received, wrong };
     // Chrome does the slowing down. If more arrived than the slow connection can carry, it didn't.
     if (result.ms < (result.received / DOWN_BYTES_PER_S) * 1000 * 0.9) throw new Error(`The slow network didn't take hold: ${kb(result.received)} arrived in ${seconds(result.ms)}, so the time means nothing.`);
     await browser.send('Target.disposeBrowserContext', { browserContextId });
@@ -310,15 +321,14 @@ const biggest = (names, size) => [...names].sort((a, b) => size(b) - size(a)).sl
 console.log(`Budgets for ${folder}\n`);
 
 // 1. Before the title screen: the visit that asked for the most.
-// With no visit to count it's a guess from the folder: the code, without the playtest report
-// (it comes when it's opened) and the plain-JavaScript builds (only where WebAssembly is
-// refused), plus any picture or font that a page or stylesheet names.
+// With no visit to count it's a guess: index.html and what it links to, which the build's
+// preload lines make every script the title screen needs.
 function guess() {
-  const named = allFiles().filter((name) => /\.(html|css)$/.test(name)).map((name) => readFileSync(join(folder, name), 'utf8')).join('\n');
-  return allFiles().filter((name) => !basename(name).startsWith('report') && !name.includes('-js.') && (CODE.has(extname(name).toLowerCase()) || named.includes(basename(name))));
+  const linked = [...readFileSync(join(folder, 'index.html'), 'utf8').matchAll(/(?:href|src)="([^":]+)"/g)].map((match) => fileName(match[1]));
+  return ['index.html', ...linked].filter((name) => name !== null && isFile(join(folder, name)));
 }
 const before = results ? results.map((result) => result.files).sort((a, b) => sizeOf(b) - sizeOf(a))[0] : guess();
-judge(results ? 'Files before the title screen, zipped' : 'Files before the title screen, zipped (only a guess from the folder)', sizeOf(before), BEFORE_TITLE_BYTES, kb,
+judge(results ? 'Files before the title screen, zipped' : 'Files before the title screen, zipped (only a guess from index.html)', sizeOf(before), BEFORE_TITLE_BYTES, kb,
   `${before.length} files. The biggest: ${biggest(before, (name) => zipped(name).length)}.`);
 const elsewhere = [...new Set((results ?? []).flatMap((result) => result.elsewhere))];
 if (elsewhere.length) {
@@ -337,16 +347,20 @@ if (results) {
 } else if (broke) {
   console.log(`FAIL  Time to the title screen: not measured. The budget is ${seconds(TITLE_MS)}.\n      ${broke.message.replaceAll('\n', '\n      ')}`);
   failures.push('the time could not be measured');
+} else if (process.env.CHROME) {
+  console.log(`FAIL  Time to the title screen: not measured. $CHROME is ${process.env.CHROME}, which can't be run.`);
+  failures.push('the time could not be measured');
 } else {
   console.log(`\n!!!!  TIME NOT CHECKED: no Chrome was found. The budget is ${seconds(TITLE_MS)}, and nobody knows if the page meets it.`);
-  console.log(`!!!!  Looked for: ${process.env.CHROME ? `$CHROME, which is ${process.env.CHROME}` : LOOKED_FOR.join(', ')}. Set CHROME to the program's path.\n`);
+  console.log(`!!!!  Looked for: ${LOOKED_FOR.join(', ')}. Set CHROME to the program's path.\n`);
   if (process.env.CI) failures.push('the time was not checked, and $CI is set');
 }
 
 // 3. Pictures, sounds and fonts.
 const notCode = allFiles().filter((name) => !CODE.has(extname(name).toLowerCase()));
 const diskSize = (name) => contentOf(name).length;
-judge('Pictures, sounds and fonts in the folder', notCode.reduce((sum, name) => sum + diskSize(name), 0), NOT_CODE_BYTES, kb,
+const inline = allFiles().filter((name) => CODE.has(extname(name).toLowerCase())).reduce((sum, name) => sum + [...contentOf(name).toString('latin1').matchAll(/data:(?:image|audio|video|font)\/[\w.+-]+;base64,([A-Za-z0-9+\/=]{256,})/g)].reduce((n, m) => n + Math.floor(m[1].length * 0.75), 0), 0);
+judge('Pictures, sounds and fonts in the folder', notCode.reduce((sum, name) => sum + diskSize(name), inline), NOT_CODE_BYTES, kb,
   notCode.length ? `${notCode.length} files. The biggest: ${biggest(notCode, diskSize)}.` : 'There are none.');
 
 console.log(failures.length ? `\nFAILED: ${failures.join('; ')}.` : results ? '\nAll within budget.' : '\nThe sizes are within budget. THE TIME WAS NOT CHECKED.');

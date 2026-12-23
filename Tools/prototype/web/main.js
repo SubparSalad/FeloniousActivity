@@ -411,6 +411,7 @@ function show(name) {
   const next = screens[name];
   $('overlay').hidden = !next || next.region !== 'room';
   $('full').hidden = !next || next.region !== 'full';
+  $('app').classList.toggle('covered', !$('full').hidden && !next.el.classList.contains('clear'));
   $('app').dataset.screen = name;
   // What a screen covers can't be reached by a keyboard either: Tab stays on the screen.
   for (const id of ['spots', 'pause-button', 'handbar']) $(id).inert = Boolean(next);
