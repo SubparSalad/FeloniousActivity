@@ -1,0 +1,1 @@
+The bank refuses an amount that would take it, or any list of dated amounts it adds up, past a million billion dollars ([the fronts](../fronts.md), not in the game yet). Before, a deposit, cash payment or withdrawal of any size was taken: the largest made the balance wrap around, and smaller ones made a game a save wouldn't hold.
