@@ -6,4 +6,24 @@ A file for each example the save tests play with, such as `crew.txt`, with the l
 - **A new value needs a line.** Run `SAVE_RANGES=add bash Tools/test-sim.sh` once: it works out the lowest and highest and writes the line in its place by the alphabet. Then check that the game itself can never go past it.
 - **A line with words instead of a range is left alone:** that number can't change without another one, or the data tables say how far it goes.
 
-It was one long list, `SaveRanges.txt`, until two jobs kept adding their lines at the same spot. If a merge says that file was deleted here and changed on your branch, delete it with `git rm`, run `SAVE_RANGES=add bash Tools/test-sim.sh` once, and compare the lines it writes with the ones you had.
+## When a merge clashes over `SaveRanges.txt`
+
+It was one long list with that name, until two jobs kept adding their lines at the same spot. If a merge says the file was deleted on main and changed on your branch, do this before you commit the merge:
+
+1. See which lines your branch changed:
+
+   ```bash
+   cd Plugins/FeloniousSim/Tests/Fixtures
+   git diff $(git merge-base HEAD MERGE_HEAD) HEAD -- SaveRanges.txt
+   ```
+
+2. **A line with both a `-` and a `+`** is a range your branch made wider. Change it by hand in the file of its example, such as `pot.txt`. The next step can't do that for you: it only writes lines that are missing, so the old range would stay without a word.
+3. Delete the old list, and let the tests write the lines that are missing:
+
+   ```bash
+   git rm SaveRanges.txt
+   cd ../../../..
+   SAVE_RANGES=add bash Tools/test-sim.sh
+   ```
+
+4. Compare the new lines with the ones step 1 showed.

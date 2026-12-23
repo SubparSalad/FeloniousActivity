@@ -213,9 +213,24 @@ namespace SimTest
 	// The lines of the range files, by what they are about.
 	using FRangeLines = std::map<std::string, std::map<std::string, FSavedRange>>;
 
+	// Whether the end of a line is a range, or one of the words the lists use instead of one.
+	inline bool IsRange(const std::string& Range)
+	{
+		const auto IsNumber = [](const std::string& Words)
+		{
+			char* End = nullptr;
+			std::strtod(Words.c_str(), &End);
+			return !Words.empty() && End == Words.c_str() + Words.size();
+		};
+		const std::size_t To = Range.find(" to ");
+		return To != std::string::npos ? IsNumber(Range.substr(0, To)) && IsNumber(Range.substr(To + 4))
+			: Range == "can't change alone" || Range == "the rows of a table" || Range == "what today's tables allow";
+	}
+
 	// Adds one file's lines to Out. A number that already has a line, in this file or one read
-	// before, is named in Twice.
-	inline void ReadRanges(const std::string& Path, FRangeLines& Out, std::string& Twice)
+	// before, is named in Twice. A line that can't be read, such as what a merge leaves behind, is
+	// in Unreadable: passed over, its number would never be tried.
+	inline void ReadRanges(const std::string& Path, FRangeLines& Out, std::string& Twice, std::string& Unreadable)
 	{
 		std::ifstream File(Path);
 		std::string Line;
@@ -223,8 +238,13 @@ namespace SimTest
 		{
 			const std::size_t Colon = Line.find(": ");
 			const std::size_t Equals = Line.find(" = ");
-			if (Line.empty() || Line[0] == '#' || Colon == std::string::npos || Equals == std::string::npos)
+			if (Line.empty() || Line[0] == '#')
 			{
+				continue;
+			}
+			if (Colon == std::string::npos || Equals == std::string::npos || Equals < Colon || !IsRange(Line.substr(Equals + 3)))
+			{
+				Unreadable += Line + "   (in " + Path + ")\n";
 				continue;
 			}
 			const std::string Range = Line.substr(Equals + 3);
@@ -244,10 +264,10 @@ namespace SimTest
 
 	// Path is the folder Fixtures/SaveRanges: reads every .txt file in it. The one list that was there
 	// before the folder is read as well, so if a merge ever brings it back, its lines count as written twice.
-	inline FRangeLines ReadAllRanges(const std::string& Path, std::string& Twice)
+	inline FRangeLines ReadAllRanges(const std::string& Path, std::string& Twice, std::string& Unreadable)
 	{
 		FRangeLines Out;
-		ReadRanges(Path + ".txt", Out, Twice);
+		ReadRanges(Path + ".txt", Out, Twice, Unreadable);
 		std::vector<std::string> Files;
 		std::error_code NoFolderYet;
 		for (const auto& Entry : std::filesystem::directory_iterator(Path, NoFolderYet))
@@ -260,14 +280,15 @@ namespace SimTest
 		std::sort(Files.begin(), Files.end());
 		for (const std::string& File : Files)
 		{
-			ReadRanges(File, Out, Twice);
+			ReadRanges(File, Out, Twice, Unreadable);
 		}
 		return Out;
 	}
 
 	// Puts new lines in one of those files, each in its place by the alphabet: at the end of the file,
-	// two pull requests that each add a number would always meet on the last line.
-	inline void AddRangeLines(const std::string& Path, const std::vector<std::string>& Added)
+	// two pull requests that each add a number would always meet on the last line. The new file takes the
+	// old one's place only once it is written whole, so a full disk loses no line. Says whether it worked.
+	inline bool AddRangeLines(const std::string& Path, const std::vector<std::string>& Added)
 	{
 		std::vector<std::string> Lines;
 		{
@@ -282,11 +303,24 @@ namespace SimTest
 		{
 			Lines.insert(std::upper_bound(Lines.begin(), Lines.end(), Line), Line);
 		}
-		std::ofstream File(Path, std::ios::trunc);
+		const std::string NewPath = Path + ".new";
+		std::ofstream File(NewPath, std::ios::trunc);
 		for (const std::string& Line : Lines)
 		{
 			File << Line << '\n';
 		}
+		File.close();
+		std::error_code Failed;
+		if (File)
+		{
+			std::filesystem::rename(NewPath, Path, Failed);
+			if (!Failed)
+			{
+				return true;
+			}
+		}
+		std::filesystem::remove(NewPath, Failed);
+		return false;
 	}
 
 	inline std::string RangeLine(const std::string& Name, const std::string& Place, const FSavedRange& Range)

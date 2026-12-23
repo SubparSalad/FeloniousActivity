@@ -32,8 +32,10 @@ SIM_TEST("save ranges: every number comes back exactly at the lowest and the hig
 	const char* Root = std::getenv("SIM_REPO_ROOT");
 	const std::string Path = std::string(Root != nullptr ? Root : ".") + "/Plugins/FeloniousSim/Tests/Fixtures/SaveRanges";
 	std::string Twice;
-	const SimTest::FRangeLines Lines = SimTest::ReadAllRanges(Path, Twice);
-	EXPECT_TRUE(Twice.empty(), "Tests/Fixtures/SaveRanges has two lines for one number. Take one out (or, if a merge brought the old SaveRanges.txt back, delete that file):\n" + Twice);
+	std::string Unreadable;
+	const SimTest::FRangeLines Lines = SimTest::ReadAllRanges(Path, Twice, Unreadable);
+	EXPECT_TRUE(Unreadable.empty(), "Tests/Fixtures/SaveRanges has lines that aren't a range, such as \"crew: Minute = 0 to 2880000000\". Put them right:\n" + Unreadable);
+	EXPECT_TRUE(Twice.empty(), "Tests/Fixtures/SaveRanges has two lines for one number. Take one out (or, if a merge brought the old SaveRanges.txt back, do what Tests/Fixtures/SaveRanges/README.md says):\n" + Twice);
 	std::map<std::string, std::vector<std::string>> New; // the lines to add, by example
 	std::set<std::string> Names;
 	int Checked = 0;
@@ -60,8 +62,9 @@ SIM_TEST("save ranges: every number comes back exactly at the lowest and the hig
 			std::string File = Name;
 			std::replace(File.begin(), File.end(), ' ', '-');
 			File = Path + "/" + File + ".txt";
-			SimTest::AddRangeLines(File, Added);
-			std::printf("    Added to %s:\n", File.c_str());
+			const bool bAdded = SimTest::AddRangeLines(File, Added);
+			EXPECT_TRUE(bAdded, "couldn't write to " + File + ". Is the disk full, or the folder somebody else's? These lines aren't in it:");
+			std::printf("    %s %s:\n", bAdded ? "Added to" : "Not added to", File.c_str());
 			for (const std::string& Line : Added)
 			{
 				std::printf("%s\n", Line.c_str());
