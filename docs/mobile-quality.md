@@ -208,12 +208,14 @@ The two for the start stay. The third was raised, and music got an allowance of 
 
 | Limit | Today | Left | Will the plan fit? |
 | --- | --- | --- | --- |
-| 450 KB before the title, zipped | 409 | 41 | **Only if the start gets smaller.** Everything new loads after the title. The start still grew by 36 KB in the hour and a half after the first score, because every script of the page loads before the title, whether the first minutes use it or not. [Job 10](#new-jobs-most-noticeable-first) makes room. Until it has, Inter (47 KB) doesn't fit before the title and loads right after it |
+| 450 KB before the title, zipped | 409 | 41 | **Only if the start gets smaller.** It grew by 36 KB in the hour and a half after the first score, because every script of the page loads before the title, whether the first minutes use it or not. With the seven pull requests that were open at 20:50 UTC merged in, it comes to 424. [Job 10](#new-jobs-most-noticeable-first) makes room. Until it has, Inter (47 KB) doesn't fit, and neither does a lit picture behind the title |
 | The title in 4 seconds | 2.75 | 1.25 | **Yes** |
 | 3 MB of pictures, sounds and fonts. It was 2 MB | 0.28 | 2.72 | **Yes, with half a megabyte over.** Rooms and things 1.1 MB and people 0.5 MB (the graphics job's own split), fonts 0.13 MB (measured), sounds about 0.8 MB (an estimate: the 40 actions with their takes at today's average of 6.5 KB a clip, and five short room loops). Together about 2.5 MB |
 | 4 MB of music, in a `music` folder of its own. New | 0 | 4 | **Yes.** Three pieces of 90 seconds are 2.2 to 3.2 MB |
 
 Measured on `main` at 20:41 UTC on 23 December (commit `c5fc72a`).
+
+**"Before the title" means before the first touch.** The check counts every file the page asks for by itself, until it has been quiet for a second after the title is up. So a new file stays out of the start only when the page asks for it at a touch, as it does with the recordings. A script that `main.js` brings in at its top is in the start. So is anything fetched the moment the title is up, such as the bud's close-up drawing today, which is 15 KB of the start.
 
 **What it costs a slow phone.** The test phone downloads 200 KB a second. Nothing changes before the title. After it, 3 MB takes 15 seconds to arrive while you already play (today: 1.4 seconds), the first room first. 4 MB of music takes 20 seconds more, and until then the game is simply without music.
 
@@ -251,9 +253,11 @@ Measured on `main` at 20:41 UTC on 23 December (commit `c5fc72a`).
 | 9 | **Hold it in a hand** | None. A one-page list for a real phone | L5, U8, X2 and X6 are answered, and so is how it feels and sounds | When the first sitting is finished. It needs the owner's phone |
 | 10 | **Keep the start small** | `build-prototype.sh`, `build/compile.sh`, `build/preload.py`, and the way `main.js` brings in the other scripts | L1 passes with 100 KB to spare on that day's game. The title still shows within 4 seconds, a tab whose script arrived late still answers a tap within 50 ms, and the size check lists what loads before the title | Now |
 
-Jobs 2 to 6, 8 and 10 are building. Job 7 touches saves, so it gets the save review before it merges. Everything new loads after the title.
+Jobs 2 to 6, 8 and 10 are building. Job 7 touches saves, so it gets the save review before it merges. Whatever the title doesn't need is fetched at a touch, which keeps it out of the start.
 
-**Job 10 is the least noticeable, and it can't wait for its turn.** Once the start is over 450 KB, GitHub's checks fail for every pull request that changes the game. On 23 December 41 KB were left, and an hour and a half of merges had used 36. Measured the same day: the game's core is 256 KB of the 409, and sending it as a file of its own would save only 9. The other 150 KB are the page's 40 scripts and styles, and all of them load before the title, among them trimming, which nobody reaches before day 5, the sticker book, Settings and About.
+**Job 10 is the least noticeable, and it is the first job of the next round.** Once the start is over 450 KB, GitHub's checks fail for every pull request that changes the game. On 23 December 41 KB were left, an hour and a half of merges had used 36, and the pull requests still open take 15 more. Measured the same day: the game's core is 256 KB of the 409, and sending it as a file of its own would save only 9. The other 150 KB are the page's 40 scripts and styles, and all of them load before the title, among them trimming, which nobody reaches before day 5, the sticker book, Settings and About. **The first 15 KB are one line:** `main.js` fetches the bud's close-up drawing as soon as the title is up, and nobody sees a bud before a run is under way. Fetched at the first touch, it leaves the start: with that line left out, the start measured 408 where it had measured 424.
+
+The round that was running on 23 December is finished before a new job starts, so jobs 5 to 8 wait with job 10 for the next one.
 
 **The first sitting comes first.** A new player meets the screens in this order, and they are brought into the new look in this order: the closet and the plant (running), the title, the table with the scale and the bags, the door with the hall and the caller, the phone, the bed with the window and the day's two cards. Then trimming and naming (day 5), rent paid and eviction (day 7), and last the pause card, Settings, the sticker book and Sandbox. A screen goes live only when everything on it is in the new look, so nobody sees a rendered room with flat things in it.
 
