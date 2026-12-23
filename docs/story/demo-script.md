@@ -546,9 +546,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The morning after the first harvest: three starter strains (idea #288).*
 
-**Plumber:** next one's your pick. blueberry auto, same as before. northern lights. lemon skunk
+**Plumber:** next one's your pick. northern lights, same as before. master kush. maui wowie
 
-**Plumber:** northern lights keeps to itself. lemon skunk pays better, and they can smell it from the stairs
+**Plumber:** master kush keeps to itself. maui wowie pays better, and they can smell it from the stairs
 
 - ▸ *Which one sells best?* → `03`
 - ▸ *Which one's safest?* → `04`
@@ -559,7 +559,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 → `05`
 
-`04` **Plumber:** none of them. northern lights is the closest
+`04` **Plumber:** none of them. master kush is the closest
 
 `05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
 
@@ -7019,9 +7019,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
 **Inspect_SeedPacket** · looking at something · v1  
-*Shows once for each player, the first time they pick up the seed packet. Blueberry Auto is the strain's name, so another strain needs its own situation. Auto is short for autoflower: it flowers by age.*
+*Shows once for each player, the first time they pick up the seed packet. Northern Lights Auto is the strain's name, so another strain needs its own situation. Auto is short for autoflower: it flowers by age.*
 
-- Blueberry Auto, says the packet. No blueberries. No car.
+- Northern Lights Auto, says the packet. People fly a long way to see those. Mine are going in a closet.
 
 **Inspect_Soil** · looking at something · v1  
 *Shows once for each player, the first time they pick up the potting mix.*
@@ -7408,15 +7408,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_Strain_ShortNotice** · paper note · v4
 
-- Blueberry Auto. Small and quick. Flowers when it feels like it.
+- Northern Lights Auto. Small and quick. Flowers when it feels like it.
 
 **Journal_Strain_QuietNeighbor** · paper note · v4
 
-- Northern Lights. Smells like a hike. Won't flower unless it gets a long, dark night, every night.
+- Master Kush. Smells like a church in the woods. Won't flower unless it gets a long, dark night, every night.
 
 **Journal_Strain_RentParty** · paper note · v4
 
-- Lemon Skunk. You can smell it from the stairs. Takes its time, and wants its nights dark.
+- Maui Wowie. Pineapple, all the way to the stairs. Takes its time, and wants its nights dark.
 
 **Journal_Strain_Bagseed** · paper note · v4  
 *Male plants make no buds (#292).*
@@ -7481,11 +7481,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
-- Northern Lights. People fly a long way to see those. Mine are going in a closet.
+- Master Kush. Master of what, the packet doesn't say.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 
-- Lemon Skunk. One of those two words is a warning.
+- Maui Wowie. The closest I'm getting to a beach this year.
 
 **Inspect_SeedPacket_Bagseed** · looking at something · v4
 

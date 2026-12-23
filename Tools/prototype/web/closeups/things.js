@@ -202,11 +202,11 @@ export function foodCloseUp(input) {
 
 const KINDS = {
   auto: {
-    name: 'Blueberry Auto', band: 'AUTO', sky: '#2f4858',
+    name: 'Northern Lights Auto', band: 'AUTO', sky: '#2f4858',
     lines: ['Flowers by itself, by age', 'More light, bigger buds', 'Quick and stays small'],
   },
   light: {
-    name: 'Lemon Skunk', band: 'LIGHT-TIMED', sky: '#33264c',
+    name: 'Maui Wowie', band: 'LIGHT-TIMED', sky: '#33264c',
     lines: ['Flowers when nights are long', 'Set 12 hours on to bud', 'Grows bigger, takes longer'],
   },
 };

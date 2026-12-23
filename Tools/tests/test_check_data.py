@@ -1348,7 +1348,7 @@ class NamesAndSigns(Workshop):
         self.assert_says("Row Hushfoot, column DisplayName: ", "already the name in row Glowcrate", count=1)
 
     def test_a_brand_cant_have_a_strains_name(self):
-        self.set_cell(self.BRANDS, "Kilnwater", "DisplayName", "Blueberry")
+        self.set_cell(self.BRANDS, "Kilnwater", "DisplayName", "Northern Lights")
         self.assert_says("Row Kilnwater, column DisplayName: ", "DT_Seeds, row ShortNotice", count=1)
 
     def test_a_shop_is_called_the_same_on_the_map(self):

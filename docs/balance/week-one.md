@@ -250,7 +250,7 @@ A regular's very first text comes before this hour. The later it is, the longer 
 
 ### Most a plant can yield
 
-The dry weight of a perfect Blueberry Auto plant. The starter lamp gives about four fifths of it. `Data/Growing/DT_PlantStrains.csv`, `ShortNotice`, `MaxDryYieldGrams` (set to the value). Now: **28 g**.
+The dry weight of a perfect Northern Lights Auto plant. The starter lamp gives about four fifths of it. `Data/Growing/DT_PlantStrains.csv`, `ShortNotice`, `MaxDryYieldGrams` (set to the value). Now: **28 g**.
 
 - The careful, casual, careless, impatient, pushy, slow, misses-door and expert players pay the rent every time at every value.
 

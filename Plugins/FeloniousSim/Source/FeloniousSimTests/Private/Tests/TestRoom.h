@@ -85,7 +85,7 @@ namespace SimTests
 		static void LookAfter(UPlantGrowthComponent& Plant, int32 Hours);
 
 		// Looks after a pot until its plant is ripe, or gives up after 100 in-game days. With this lamp,
-		// which never goes off, only an autoflower such as Blueberry Auto gets there.
+		// which never goes off, only an autoflower such as Northern Lights Auto gets there.
 		static void GrowUntilRipe(UPlantGrowthComponent& Plant);
 
 		UPlantGrowthComponent* Pot = nullptr;
