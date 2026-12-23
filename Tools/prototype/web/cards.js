@@ -3,7 +3,10 @@
 
 import { aboutPage } from './about.js';
 import { bag } from './art.js';
+import { sparkles } from './closet.js';
 import { copyText, moveSlider, setHtml, showQuestion, slider } from './dom.js';
+import { eveningLine, morningRows, overnight, overnightText, plantStands, tomorrowRows } from './morning.js';
+import { drawPlant, drawPot } from './plant.js';
 import { ABOUT, ROWS, TABS } from './settings.js';
 import { openWalk } from './walk.js';
 import { escapeHtml, gramsText, reasonText, startOverText } from './words.js';
@@ -40,7 +43,7 @@ export function createTitle(game) {
   const draw = (ui) => {
     const last = game.lastRun();
     const canContinue = ui.core.hasSave();
-    const about = [...(last ? [`Day ${last.day}`, `${ui.core.moneyText(last.cents)} in the jar`] : []), ...(Object.keys(ui.core.savedNumbers()).length ? ['Sandbox'] : [])];
+    const about = [...(last ? [`Day ${last.day}${last.morning ? ', morning' : ''}`, `${ui.core.moneyText(last.cents)} in the jar`] : []), ...(Object.keys(ui.core.savedNumbers()).length ? ['Sandbox'] : [])];
     setHtml(root, `<div class="title-top"><h1>Felonious<br>Activity</h1><p class="tag">Suspected of everything. Convicted of nothing.</p></div>
       ${asking ? `<div class="card ask"><p>${startOverText(last)}</p>
         <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div></div>`
@@ -140,6 +143,9 @@ export function createNaming(game) {
   };
 }
 
+// Rows of a name and what there is to say about it, for a card.
+const rowsHtml = (rows) => `<dl class="rows words">${rows.map(([name, text]) => `<dt>${name}</dt><dd>${escapeHtml(text)}</dd>`).join('')}</dl>`;
+
 // Seven dots for the week: a ring on today, a bigger amber one with a $ on rent day.
 function weekDots(today, rentDay) {
   let out = '';
@@ -154,7 +160,8 @@ export function createSummary(game) {
   const root = make('screen summary', '<div class="screen-body"></div><div class="screen-foot"></div>');
   const [body, foot] = root.children;
   wire(root, { wake: () => game.wake(), quit: () => game.quit() });
-  function draw({ view, core }) {
+  function draw(ui) {
+    const { view, core, page } = ui;
     const s = view.summary;
     if (!s) return;
     const money = (cents, sign = '') => `${cents > 0 ? sign : ''}${core.moneyText(cents)}`;
@@ -168,13 +175,56 @@ export function createSummary(game) {
       <div class="card"><h3>Money</h3><dl class="rows">
         ${row('In', money(s.moneyInCents, '+'), s.moneyInCents ? 'good' : '')}${row('Out', money(s.moneyOutCents, '−'), s.moneyOutCents ? 'bad' : '')}${row('In the jar', money(s.cashCents))}</dl>
         <p class="rent-line">${rent}</p>${weekDots(s.weekday, s.rentWeekday)}</div>
+      <div class="card"><h3>Tomorrow</h3>${rowsHtml(tomorrowRows(ui, page.evening))}</div>
       <div class="card"><h3>Product</h3><dl class="rows">
         ${row('Bags sold', s.bagsSold ? `${s.bagsSold} · ${gramsText(s.gramsSold)}` : '0')}${row('Bags on the table', s.bagsOnTable)}${row('Buds left', gramsText(s.gramsOnTrays))}
         ${row('Orders', s.ordersTexted)}${row('Customers lost', s.customersLost, s.customersLost ? 'bad' : '')}</dl></div>`);
-    setHtml(foot, `<p class="saved ${s.saved ? 'good' : 'dim'}">${s.saved ? '✓ Saved' : 'Saving'}</p>
+    setHtml(foot, `<p class="saved ${s.saved ? 'good' : 'dim'}">${!s.saved ? 'Saving' : `✓ Saved${core.storageLasts ? '<span class="away">It\'s morning when you come back</span>' : ''}`}</p>
       <button class="btn" data-act="quit">Save and quit</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button>`);
   }
   return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); body.scrollTop = 0; }, update: draw };
+}
+
+// The welcome back. The night is over and the day waits, stopped, behind this card: how the
+// plant stands beside how it stood last night, and what else there is this morning.
+export function createMorning(game) {
+  const root = make('screen morning', '<div class="screen-body"></div><div class="screen-foot"><button class="btn primary" data-act="up">Get up</button></div>');
+  const body = root.firstChild;
+  wire(root, { up: () => game.getUp() });
+  // The closet's own pot and plant, drawn from the soil up, with a line where the top was.
+  function picture(pot, night) {
+    const plant = drawPlant(pot);
+    const top = Math.min(plant.topY, -40) - 26;
+    const was = night && night.grewCm && night.from > 0.02 ? plant.topY * night.from : 0;
+    const drawn = night ? `<g class="grow-up" style="--from:${night.from.toFixed(3)}">${plant.svg}</g>` : plant.svg;
+    return `<svg class="morning-plant" viewBox="-105 ${top.toFixed(1)} 210 ${(66 - top).toFixed(1)}" aria-hidden="true">
+      ${drawPot({ hasSoil: pot.soil, planted: pot.stage === 'Seed', water: pot.soilWater, soaked: pot.rootsSoaked })}${drawn}${night && night.stage ? sparkles(plant.topY) : ''}
+      ${was ? `<path class="last-night" d="M-100 ${was.toFixed(1)} H100"/><text class="last-night-word" x="-100" y="${(was - 5).toFixed(1)}">last night</text>` : ''}</svg>`;
+  }
+  function draw(ui) {
+    const { view, core, page } = ui;
+    const { pot } = view;
+    const night = overnight(page.evening, view);
+    const news = overnightText(night, pot);
+    const stands = plantStands(pot);
+    const line = eveningLine(ui, page.evening);
+    setHtml(body, `<p class="dim">${core.dayText(view.clock.minute)}</p><h1>Good morning</h1>
+      <div class="card">${pot.planted ? picture(pot, night) : ''}<p class="lead news">${news}</p>${news === stands ? '' : `<p class="dim">${stands}</p>`}
+        ${line ? `<p class="line plant-line">${escapeHtml(line)}</p>` : ''}</div>
+      <div class="card"><h3>Today</h3>${rowsHtml(morningRows(ui))}</div>`);
+  }
+  return {
+    el: root,
+    region: 'full',
+    pauses: true,
+    opened(ui) {
+      draw(ui);
+      body.scrollTop = 0;
+      const night = overnight(ui.page.evening, ui.view);
+      if (night && (night.grewCm || night.stage)) game.sound('Grow');
+    },
+    update: draw,
+  };
 }
 
 export function createEviction(game) {
