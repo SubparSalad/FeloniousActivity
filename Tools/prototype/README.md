@@ -62,6 +62,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | Nothing keeps score until a later demo | Version one's twelve [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for every product name. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
+| Version one pays the same for every bag of a grade | A new run plays by the [grower's cut](../../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator)'s first slice: the price follows the bud. Look closely at a harvest and it says what went well, what didn't and what each mistake costs a bag. Customers say it at the door too. A run started before that goes on by the rules it began with |
 | The project's sound files | Free recordings for the knock, buzz, cash and more ([credits](web/sounds/CREDITS.md)), tones made by the page for the rest |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
@@ -74,6 +75,8 @@ A few numbers have no column in the game's tables, because they belong to this p
 | The game core | `core/` | A one-player server in C++ around the simulation: the clock, the pot and the lamp, the trays, the scale and the bags, the phone, the door, the jar, sleep, saves and the session log. `core/core.js` is the thin JavaScript side of it: it finishes the sentences and keeps the save and the logs in the browser. |
 | The screens | `web/` | The touch page: plain HTML, CSS and JavaScript, drawn in code. It shows what the core says and sends what the player does. It never changes a number itself. |
 | The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines and achievements of later versions. |
+
+**Which rules a run plays by.** `Presets` in `core/World.h` lists the rows of `DT_GameRules` the page can play, and `NewRunPreset` the one a new run gets. A save keeps the row it was started with, so changing what new runs play never changes a run somebody is in the middle of. What a bud tells about itself is worked out in the simulation (`Day/BudStory.h`), put into words in `core/BudTalk.cpp`, and drawn by `web/bud.js` (the close look) and `web/receipt.js` (the door).
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
 
