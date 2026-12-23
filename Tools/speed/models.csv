@@ -36,6 +36,7 @@ Naming/ProductName,,"Runs once, when a player names their first harvest"
 Progression/SkillModel,,"A handful of numbers for each player, when they do something"
 Progression/SkillHooks,,A few sums for each thing a player does and each hour a plant grows
 Progression/Carryover,,Runs once for each arrest
+Progression/RunEnd,,A few sums each time the clock moves
 Gear/GearModel,,A few sums an hour for each lamp or fan
 Saving/SaveFields,Save Load,
 Saving/SaveStore,Save Load,
