@@ -111,25 +111,21 @@ These come from the real case file and its tables (`Data/Law`), tried in a small
 | On file before | Stopped with nothing | He sees 20 g in your hand, by week 45's rules | The same, and he takes it |
 | --- | --- | --- | --- |
 | Nothing | He walks past | He says good evening, and you keep the bag | 70. Arrested, possession, $500 bail |
-| Light in the window, and a witness (34) | Still 34 | 78. Arrested, **charged with nothing, and the file is empty afterwards** | 125. Arrested, possession, $500 bail |
+| Light in the window, and a witness (34) | Still 34 | 78. Not arrested: nothing to charge | 125. Arrested, possession, $500 bail |
 | Two sales to an undercover officer (26) | Still 26 | 76. Arrested for the sales, not for the bag | 136. Arrested for both, $8,000 bail |
-| Every kind of tip, record and witness, confirmed, and no sale (103) | By week 45: arrested, **charged with nothing, and the file is empty afterwards** | The same | 201. Arrested, possession, $500 bail |
+| Every kind of tip, record and witness, confirmed, and no sale (103) | Not arrested: nothing to charge | The same | 201. Arrested, possession, $500 bail |
 
-**The two holes.** The first: by week 45's rules, what he sees is never taken. So you keep the bag, even when you're arrested. The second: an arrest sends the whole file to court, and a new one starts at zero. If nothing in it is a crime by itself, there's no charge, and you walk home with an empty file.
-
-The second one isn't only a hole. The code has that ending on purpose. Booking answers `NothingToCharge`, a deputy says there's nothing to charge you with, and your case keeps one more arrest on its count. So it isn't quite a clean slate. But on the street you could ask for it: go outside with a dangerous case and get arrested.
+**The two holes.** The first: by week 45's rules, what he sees is never taken. So you keep the bag, even when you're arrested. The second: an arrest used to send the whole file to court even with nothing to charge, so you walked home with an empty file, and on the street you could ask for that: go outside with a dangerous case and get arrested. **That one is closed.** Since 23 December 2026 the case code arrests nobody it can't charge, and the file stays.
 
 **Closed like this:**
 
 - **He takes what he saw.** The order is the one a stop on the road already uses: `RecordEvidence` with `PlainView`, then `ResolveSearch` on the basis `PlainView` with the grams, the scale and the cash beside them, then `Arrest`. The bag leaves the world and goes into the file. Product in your hands is then always an arrest, with a charge that says why: possession for a bag, the same with intent if the scale is with it, cultivation for a plant.
-- **He only arrests for something he can name.** Before any arrest the server tries `Arrest` on a copy of the file. If the copy's `ChargeCount` is 0, he says good night, and the detective goes on waiting for a warrant. That covers empty hands at probable cause. It also covers a scale by itself: he keeps it, the file grows, and you go home, because owning a scale isn't a crime.
+- **He only arrests for something he can name.** `Arrest` holds nobody it can't charge, so he says good night, and the detective goes on waiting for a warrant. That covers empty hands at probable cause. It also covers a scale by itself: he keeps it, the file grows, and you go home, because owning a scale isn't a crime.
 - **A clean stop is never a search.** Don't call `ResolveSearch` for it. An empty search cuts the case by 30%, and that's for [a home they turned over](guides/build-weeks/weeks-44-47.md#week-46-the-warrant), not for a question on the sidewalk.
 
-### Open question for the director
+### Decided: no charge, no arrest
 
-**Should the street refuse that trade, or allow it?** This page refuses it: no charge, no arrest. The other way is to allow it, as the door knock in [week 44](guides/build-weeks/weeks-44-47.md#week-44-the-file) does. You're arrested, there's nothing to charge you with, the file empties, and the arrest still counts.
-
-The detective's own arrest warrant can also end this way. It needs only probable cause, not a crime. This was tried on the case code on December 23, 2026: tips and complaints, one empty search, more tips each day, then an arrest warrant. The arrest had no charges and left the file empty. So refusing the trade on the street doesn't close it everywhere.
+The director picked it on a card on 23 December 2026: police don't arrest anybody they can't charge, on the street, by warrant or at the door, and the file is never emptied for free. The code does that now (`CaseSim::Arrest`), and the detective doesn't ask for an arrest warrant until there is something to charge.
 
 ## His hours and his round
 
@@ -236,7 +232,7 @@ And one for the night it goes wrong, before [the arrest](after-the-arrest.md) ta
 | --- | --- |
 | **Heat** | He raises none. A light in the window counts once, whoever saw it |
 | **The case file** | He's the one sign that follows the case's line exactly. He adds something only when he recognizes what you hold |
-| **The knock** | At the chain [the same thing can happen](guides/build-weeks/weeks-44-47.md#week-44-the-file): something seen, nothing taken, and an arrest that empties the file. That's the [open question](#open-question-for-the-director) |
+| **The knock** | At the chain [something can be seen and nothing taken](guides/build-weeks/weeks-44-47.md#week-44-the-file). It's only an arrest when there's something to charge, so the file is never emptied for free ([decided](#decided-no-charge-no-arrest)) |
 | **After the arrest** | A stop that ends badly goes to booking, like any other. The clue for a patrol's sighting says *stand where the car was*. On nights he was out, that's the bus stop, and the line needs a second version |
 | **Out on bail** | A new file starts at zero, so he walks past you again. On supervised release your curfew is ten o'clock. If he sees you outside after that, the server calls `BreakRule` with `Curfew`. That isn't a sure report. The curfew's row in [DT_Conditions](../Data/Custody/DT_Conditions.csv) counts it 40 times in 100 (`NoticedPercent`), and at most once a calendar day. One that counts is a strike. He goes home at two, so he only sees the first half of your curfew |
 | **Nerve** | A follow is a close call, about as bad as a patrol car slowing down. One more row in `Data/Nerve`, and not needed for week 45 |

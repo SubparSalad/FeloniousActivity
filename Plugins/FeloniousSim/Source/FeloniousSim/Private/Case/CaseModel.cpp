@@ -361,7 +361,10 @@ namespace CaseSim
 			for (int Index = 0; Index < Count; ++Index)
 			{
 				const FItem& Item = Case.Items[Index];
-				if (LeadsToOthers(Case, Item.Id))
+				// A warrant search's record stays: it dates what police may ask about a second time.
+				const bool bRaidRecord = Item.Kind == EEvidence::SearchRecord && Item.Basis == EBasis::Warrant
+					&& Item.CaseNumber == Case.CaseNumber && !Item.bWithCourt;
+				if (bRaidRecord || LeadsToOthers(Case, Item.Id))
 				{
 					continue;
 				}
@@ -602,9 +605,30 @@ namespace CaseSim
 			return Next;
 		}
 
+		// No charge, no arrest: whether an arrest would hold, with probable cause and
+		// something to charge. Defined beside BuildReport.
+		bool CanCharge(const FCase& Case, const FData& Data);
+
 		// The detective's warrants for the day: a search of the place first, then,
 		// once the place has been searched or if the judge won't sign a search, an
-		// arrest warrant.
+		// arrest warrant. An arrest warrant waits until there is something to charge.
+		// When a warrant search of this case was last made, or -1 if there's none on file.
+		std::int64_t LastWarrantSearchMinute(const FCase& Case)
+		{
+			std::int64_t Last = -1;
+			const int Count = ItemCountOf(Case);
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				const FItem& Item = Case.Items[Index];
+				if (Item.Kind == EEvidence::SearchRecord && Item.Basis == EBasis::Warrant && Item.CaseNumber == Case.CaseNumber
+					&& !Item.bWithCourt && Item.LastAtMinute > Last)
+				{
+					Last = Item.LastAtMinute;
+				}
+			}
+			return Last;
+		}
+
 		void TryWarrants(FCase& Case, const FData& Data, FHourReport& Report)
 		{
 			if (Case.Warrant.bActive || Case.Minute < Case.NextWarrantAtMinute)
@@ -616,13 +640,30 @@ namespace CaseSim
 			for (const EWarrant Type : Order)
 			{
 				const FWarrantRow& Row = Data.Warrants[static_cast<int>(Type)];
-				if (!Row.bActive || (Type == EWarrant::Search && Case.bSearchedSinceOpen) || CaseStrength < LineStrength(Row.NeedsLine, Data))
+				if (!Row.bActive || CaseStrength < LineStrength(Row.NeedsLine, Data) || (Type == EWarrant::Arrest && !CanCharge(Case, Data)))
 				{
 					continue;
 				}
-				const FLink Place = Type == EWarrant::Search ? BestPlace(Case, Data) : Case.Suspect;
+				// A search is asked for once a case. If it left nothing to charge, police may ask again:
+				// not before RetryWarrantDays have passed, and only on what has turned up since.
+				std::int64_t NewerThan = -1;
+				if (Type == EWarrant::Search && Case.bSearchedSinceOpen)
+				{
+					NewerThan = LastWarrantSearchMinute(Case);
+					if (NewerThan < 0 || CanCharge(Case, Data)
+						|| Case.Minute < NewerThan + DaysToMinutes(ClampInt(Data.Rules.RetryWarrantDays, 0, 60)))
+					{
+						continue;
+					}
+				}
+				const FLink Place = Type == EWarrant::Search ? BestPlace(Case, Data, NewerThan) : Case.Suspect;
 				int Items[MaxAffidavitItems] = {};
-				const int Count = BuildAffidavit(Case, Data, Type, Place, Items, MaxAffidavitItems);
+				const int Count = BuildAffidavit(Case, Data, Type, Place, Items, MaxAffidavitItems, NewerThan);
+				// A second search goes to the judge only if what's new is enough on its own.
+				if (NewerThan >= 0 && JudgeWarrant(Case, Data, Type, Items, Count, Place).Result != ERuling::Approved)
+				{
+					continue;
+				}
 				const FRuling Ruling = RequestWarrant(Case, Data, Type, Items, Count, Place);
 				if (Report.RulingCount < WarrantCount)
 				{
@@ -852,6 +893,11 @@ namespace CaseSim
 			}
 			return Report;
 		}
+
+		bool CanCharge(const FCase& Case, const FData& Data)
+		{
+			return BuildReport(Case, Data, LiveView(Case), Data.Rules.ProbableCauseAt).ChargeCount > 0;
+		}
 	}
 
 	FCase NewCase(const FData& Data, std::uint64_t Seed, FLink Suspect, FLink Home, std::int64_t Minute)
@@ -901,10 +947,19 @@ namespace CaseSim
 			FWarrant& Warrant = Case.Warrant;
 			if (Warrant.bActive && !Warrant.bServed && Warrant.ServeAtMinute <= Case.Minute && !Case.bWorkedByPlayer)
 			{
-				Warrant.bServed = true;
-				Report.bServeWarrant = true;
-				Report.ServeType = Warrant.Type;
-				Report.ServePlace = Warrant.Place;
+				if (Warrant.Type == EWarrant::Arrest && !CanCharge(Case, Data))
+				{
+					// What it was signed for has been thrown out or has faded: no charge, no arrest.
+					Warrant = FWarrant{};
+					Report.bWarrantExpired = true;
+				}
+				else
+				{
+					Warrant.bServed = true;
+					Report.bServeWarrant = true;
+					Report.ServeType = Warrant.Type;
+					Report.ServePlace = Warrant.Place;
+				}
 			}
 			else if (Warrant.bActive && Case.Minute >= Warrant.ExpiresAtMinute)
 			{
@@ -1280,7 +1335,7 @@ namespace CaseSim
 		return FindItemMutable(const_cast<FCase&>(Case), ItemId);
 	}
 
-	FLink BestPlace(const FCase& Case, const FData& Data)
+	FLink BestPlace(const FCase& Case, const FData& Data, std::int64_t NewerThanMinute)
 	{
 		FLink Best;
 		bool bFound = false;
@@ -1297,9 +1352,10 @@ namespace CaseSim
 			const int Count = ItemCountOf(Case);
 			for (int Index = 0; Index < Count; ++Index)
 			{
-				if (LinksTo(Case.Items[Index], Place))
+				const FItem& Item = Case.Items[Index];
+				if (LinksTo(Item, Place) && !(NewerThanMinute >= 0 && Item.LastAtMinute <= NewerThanMinute))
 				{
-					About += ItemValue(Case, Data, Case.Items[Index], LiveView(Case), false);
+					About += ItemValue(Case, Data, Item, LiveView(Case), false);
 				}
 			}
 			if (About > BestStrength)
@@ -1328,7 +1384,8 @@ namespace CaseSim
 		}
 	}
 
-	int BuildAffidavit(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int* OutItems, int MaxCount)
+	int BuildAffidavit(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int* OutItems, int MaxCount,
+		std::int64_t NewerThanMinute)
 	{
 		const int TypeIndex = static_cast<int>(Type);
 		if (OutItems == nullptr || TypeIndex < 0 || TypeIndex >= WarrantCount || !Enabled(Data))
@@ -1343,7 +1400,9 @@ namespace CaseSim
 		for (int Index = 0; Index < Count; ++Index)
 		{
 			const FItem& Item = Case.Items[Index];
-			Weight[Index] = ItemValue(Case, Data, Item, LiveView(Case), false) * AffidavitWeight(Case, Row, Type, Place, Item);
+			const bool bSeenBefore = NewerThanMinute >= 0 && Item.LastAtMinute <= NewerThanMinute;
+			Weight[Index] = bSeenBefore ? 0.f
+				: ItemValue(Case, Data, Item, LiveView(Case), false) * AffidavitWeight(Case, Row, Type, Place, Item);
 		}
 
 		// The detective lists the items that count for most with the judge, who adds them
@@ -1753,7 +1812,7 @@ namespace CaseSim
 			const std::int64_t Wait = Case.Minute + DaysToMinutes(ClampInt(Data.Rules.RetryWarrantDays, 0, 60));
 			Case.NextWarrantAtMinute = Wait > Case.NextWarrantAtMinute ? Wait : Case.NextWarrantAtMinute;
 		}
-		Result.bCanArrest = Data.Rules.ProbableCauseAt > 0.f && Strength(Case, Data) >= Data.Rules.ProbableCauseAt;
+		Result.bCanArrest = CanCharge(Case, Data);
 		return Result;
 	}
 
@@ -1779,6 +1838,9 @@ namespace CaseSim
 	FArrestReport Arrest(FCase& Case, const FData& Data)
 	{
 		FArrestReport Report = BuildReport(Case, Data, LiveView(Case), Data.Rules.ProbableCauseAt);
+		// No charge, no arrest: with nothing to charge anybody with, they walk and the
+		// police keep the file, so an arrest never empties it for free.
+		Report.bHeld = Report.bHeld && Report.ChargeCount > 0;
 		if (Enabled(Data))
 		{
 			Report.Caught = Report.bHeld ? ECaught::Bail : ECaught::Warning;

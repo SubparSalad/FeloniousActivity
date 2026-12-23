@@ -327,7 +327,7 @@ With three visits a week she's paid in about 17 weeks, sooner if you put in extr
 
 You can have only one of these on terms. A second one on terms is refused. Buying at the whole price is unchanged.
 
-**When it comes.** In [the long game's playthrough](balance/long-game.md) a player with $1,200 a month to explain has the $500 after about 46 to 52 real hours, where the economy design hoped for 40 to 55. That also needs the quicker start it plays with: the Plumber's ounce at $120 and a first car at $600. If either of those changes, the down payment needs another look.
+**When it comes.** In [the long game's playthrough](balance/long-game.md) a player with $1,200 a month to explain has the $500 after about 46 to 58 real hours, where the economy design hoped for 40 to 55. That also needs the quicker start it plays with: the Plumber's ounce at $120 and a first car at $600. If either of those changes, the down payment needs another look.
 
 You get your first clean pay in the second week, there's a number that goes down every Sunday, and the day it reaches zero, she gives you the keys she's been carrying.
 
