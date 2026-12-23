@@ -1,0 +1,182 @@
+// Friends in one room (web/friends): the host's window plays the real rules and the others
+// only ask and draw. Here the room is wired straight to them, with no browser in between.
+//
+// Usage: node friends.test.mjs <built web folder>
+
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import assert from 'node:assert/strict';
+
+const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
+const web = (name) => import(pathToFileURL(`${folder}/${name}`));
+const { loadCore } = await web('core.js');
+const { createRoom } = await web('friends/room.js');
+const { hostCore } = await web('friends/host.js');
+const { guestCore } = await web('friends/guest.js');
+
+let failed = 0;
+async function check(what, test) {
+  try {
+    await test();
+    console.log(`  ✓ ${what}`);
+  } catch (error) {
+    failed += 1;
+    console.log(`  ✗ ${what}\n      ${String(error.message).split('\n').slice(0, 12).join('\n      ')}`);
+  }
+}
+
+// The screens' side of one window, as far as the friends code touches it.
+function screen(core) {
+  const page = {
+    view: { phase: 'title' },
+    cues: [],
+    refused: [],
+    take(reply) { this.view = reply.view; this.cues.push(...reply.cues); },
+    game: {
+      resume() { const reply = core().resume(); if (reply.ok) page.take(reply); },
+      refuse(why) { page.refused.push(why); },
+    },
+  };
+  return page;
+}
+
+let time = 0;
+const clock = { now: () => time, every: () => {} };
+const load = () => loadCore();
+
+async function friendsRoom() {
+  const room = createRoom();
+  let host;
+  const hostPage = screen(() => host.core);
+  host = hostCore(await load(), () => hostPage, clock);
+  host.connect({ send: (msg) => room.receive('h', msg) });
+  room.join('h', { name: 'Host', key: 'kh' }, host.onMessage);
+  const guest = async (id) => {
+    let side;
+    const page = screen(() => side.core);
+    side = guestCore(await load(), () => page);
+    side.connect({ send: (msg) => room.receive(id, msg) });
+    const seat = room.join(id, { name: id, key: `k${id}` }, side.onMessage);
+    return { id, seat, side, page, core: side.core };
+  };
+  // What a screen does with a command it sends itself.
+  const play = (player, line) => {
+    const reply = player.core.send(line);
+    player.page.take(reply);
+    return reply;
+  };
+  const tick = (ms) => { time += ms; host.beat(); };
+  return { room, host, hostPlayer: { core: host.core, page: hostPage }, guest, play, tick };
+}
+
+const same = (a, b, what) => assert.deepEqual(a, b, what);
+const start = (player) => player.page.take(player.core.newGame({ seed: 7, tester: 'P1' }));
+
+console.log('Friends in one room:');
+
+await check('a friend who joins sees the host\'s game, and each sees what the other does', async () => {
+  const { hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  assert.equal(two.seat, 2);
+  same(two.page.view, hostPlayer.core.view());
+  play(two, 'closet');
+  play(two, 'soil');
+  assert.equal(hostPlayer.page.view.pot.soil, true);
+  play(hostPlayer, 'seed');
+  assert.equal(two.page.view.pot.planted, true);
+  same(two.page.view, hostPlayer.core.view());
+});
+
+await check('a friend who joins before the run starts is let in when it does', async () => {
+  const { hostPlayer, guest } = await friendsRoom();
+  const early = await guest('early');
+  assert.equal(early.page.view.phase, 'title');
+  start(hostPlayer);
+  assert.equal(early.page.view.phase, 'awake');
+  same(early.page.view, hostPlayer.core.view());
+});
+
+await check('the clock runs for everybody, and the host\'s own screen stops nothing', async () => {
+  const { hostPlayer, guest, tick } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  const before = two.page.view.clock.minute;
+  hostPlayer.core.tick(5000); // the host's page asking for time adds none: the room's clock does
+  assert.equal(two.page.view.clock.minute, before);
+  for (let i = 0; i < 100; i += 1) tick(100);
+  assert.equal(two.page.view.clock.minute, before + 16);
+  tick(30000); // a window that slept catches up in steps
+  assert.equal(two.page.view.clock.minute, before + 64);
+});
+
+await check('a friend can\'t speed the clock up or start over', async () => {
+  const { hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  const before = JSON.stringify(hostPlayer.core.view());
+  for (const line of ['tick 600000', 'new 1 P2', 'resume abc', 'save', 'truth', 'book x']) two.core.send(line);
+  assert.equal(JSON.stringify(hostPlayer.core.view()), before);
+  assert.equal(two.page.refused.length, 6);
+  play(two, 'closet');
+  assert.equal(two.page.refused.length, 6);
+});
+
+await check('what is meant for one player reaches only that one', async () => {
+  const { hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  const three = await guest('three');
+  play(two, 'count');
+  assert.ok(two.page.cues.some((cue) => cue.cue === 'JarCount'));
+  assert.ok(![...three.page.cues, ...hostPlayer.page.cues].some((cue) => cue.cue === 'JarCount'));
+});
+
+await check('the view already says no to what can\'t be done, without asking the host', async () => {
+  const { hostPlayer, guest } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  const reply = two.core.send('seed');
+  assert.equal(reply.ok, false);
+  assert.equal(reply.why, 'NeedsSoil');
+});
+
+await check('a fifth player finds the room full, and only the host\'s word counts', async () => {
+  const { room, hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  const three = await guest('three');
+  await guest('four');
+  const five = await guest('five');
+  assert.equal(five.seat, 0);
+  room.receive('two', { t: 'did', term: room.term, changed: ['jar'], patch: { jar: { cents: 999999 } }, cues: [] });
+  room.receive('two', { t: 'snap', term: room.term, data: { view: { phase: 'awake', jar: { cents: 999999 } } } });
+  play(two, 'closet');
+  assert.notEqual(three.page.view.jar.cents, 999999);
+  room.leave('two');
+  const back = await guest('two');
+  assert.equal(back.seat, 2);
+});
+
+await check('the whole first day stays the same in every window, and a late friend catches up', async () => {
+  const { hostPlayer, guest, play, tick } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  const players = [hostPlayer, two];
+  const lines = ['closet', 'soil', 'seed', 'look', 'pour 250', 'pour 250', 'pour end', 'lamp 60.0', 'lamp end', 'phone', 'read Lenny', 'stash', 'count', 'door open', 'door close', 'size Gram', 'tray Tray1', 'add handful', 'add pinch', 'take crumb', 'seal', 'sleep', 'wake'];
+  let turn = 0;
+  for (let round = 0; round < 6; round += 1) {
+    for (const line of lines) {
+      play(players[turn % players.length], line);
+      turn += 1;
+      for (let i = 0; i < 7; i += 1) tick(900);
+    }
+  }
+  assert.ok(hostPlayer.core.view().pot.planted && hostPlayer.core.view().clock.day > 2, 'the lines should have played a real day');
+  same(two.page.view, hostPlayer.core.view());
+  const late = await guest('late');
+  same(late.page.view, hostPlayer.core.view());
+});
+
+console.log(failed ? `${failed} of the friends checks failed.` : 'Friends in one room: all good.');
+process.exit(failed ? 1 : 0);
