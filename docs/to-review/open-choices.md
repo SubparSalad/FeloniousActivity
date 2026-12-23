@@ -63,4 +63,6 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 - [Feature 10](../one-room-demo.md) asks for a name at the first bagged harvest, and [the first ten minutes](../first-ten-minutes.md) call that one of the best moments in the loop. It goes, and the bag shows the strain's name.
 - Regulars ask for `{ProductName}` in their texts. Until you breed something, that has to be filled with the strain's name.
 - The sticker book has a page for every product name you made up, and one achievement asks for the name Kevin. Both wait for the first cross. Names already typed in saved games have to keep working.
-- Breeding is in Update 1 on [the roadmap](../roadmap.md), so today nothing in the demo would ever be named. Whether a simple version comes into the demo after week two is on a card.
+- Breeding is in Update 1 on [the roadmap](../roadmap.md), so the roadmap changes with the answer below.
+
+**Breeding in the demo: yes, a simple version after week two.** Picked on a card the same day. A male plant can pollinate another, you plant the seeds, and the cross you grow gets your name. It joins [step B7, bag seed and the male](../mobile-game.md#the-slices), after the second pot. It reverses one assumption in [the grow plan](../proposals/perfect-weed-simulator.md): that seeds from a seeded harvest can't be planted.
