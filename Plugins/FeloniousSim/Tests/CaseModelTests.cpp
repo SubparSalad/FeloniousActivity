@@ -1287,10 +1287,11 @@ SIM_TEST("a refused warrant makes the detective wait RetryWarrantDays before ask
 {
 	FData Data = Exact(Stage2());
 	Data.Warrants[static_cast<int>(EWarrant::Arrest)].bActive = false; // only the search, which one source can't get
+	Data.Warrants[static_cast<int>(EWarrant::Search)].FreshDays = 60; // the buys stay fresh, so only the wait is tested
 	FCase Case = Start(Data);
 	BuildHomeCase(Case, Data, 4, false);
 	std::vector<int> Days;
-	for (int Hour = 0; Hour < 8 * HoursPerDay; ++Hour)
+	for (int Hour = 0; Hour < (2 * Data.Rules.RetryWarrantDays + 2) * HoursPerDay; ++Hour) // long enough for three asks
 	{
 		const FHourReport Report = AdvanceGameHour(Case, Data);
 		if (Report.RulingCount > 0)
