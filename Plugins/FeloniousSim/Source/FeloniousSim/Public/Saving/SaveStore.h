@@ -15,6 +15,9 @@
 //   Run.faowner         Which copy of the game has the save open (see below).
 //   Run.fajournal.damaged  Only after more than the last change was lost to damage: a copy of
 //                       the journal, for a bug report. The game never reads it.
+//   Run.fasave.other    Only after a spare file from another copy of the run was passed over
+//                       (a kept copy pasted over the folder): that file, kept so that nothing
+//                       is thrown away on a guess. The game never reads it.
 //
 // Every record and snapshot carries a checksum, so a half-written record (the
 // power went out mid-write) is noticed and dropped on loading, and everything
@@ -221,6 +224,7 @@ namespace SaveSim
 		std::string JournalName() const { return Slot + ".fajournal"; }
 		std::string OwnerName() const { return Slot + ".faowner"; }
 		std::string DamagedJournalName() const { return Slot + ".fajournal.damaged"; }
+		std::string OtherCopyName() const { return Slot + ".fasave.other"; }
 
 	private:
 		bool AppendRecord(const FBytes& Record);

@@ -674,4 +674,16 @@ namespace SaveSim
 		}
 		return true;
 	}
+
+	bool HoldsRun(const FSections& Sections)
+	{
+		for (const auto& Saved : Sections)
+		{
+			if (Saved.first.Type != Section::RunInfo)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
 }
