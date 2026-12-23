@@ -112,7 +112,8 @@ namespace PlantSim
 		float LowLightStretch = 0.f;         // extra height share a plant grown in total darkness would reach
 
 		// Broken nights (docs/proposals/broken-nights.md), on in-game time. A flowering photoperiod plant
-		// whose longest night in a day is shorter than 24 minus FlowerTriggerLightHours had a broken night.
+		// must finish a whole night, 24 minus FlowerTriggerLightHours unbroken dark hours, within 24 hours
+		// of the end of its last one. Each time it doesn't is a broken night.
 		float BrokenNightsToMaleFlowers = 0.f; // broken nights before a fully stable strain grows male flowers; 0 switches the rule off
 		float UnstableStrainNightShare = 0.f;  // 0 to 1: share of those nights a strain with Stability 0 needs
 		float GoodNightFade = 0.f;             // how much of one broken night a good night undoes
@@ -347,8 +348,8 @@ namespace PlantSim
 	// Does nothing to a plant that isn't flowering or that the rule doesn't apply to.
 	std::uint32_t NightPassed(FPlant& Plant, const FStrain& Strain, const FRules& Rules, bool bBroken);
 
-	// FPlant::NightHours of a plant that started flowering in the dark and has not yet finished
-	// that night or seen a light since: its hours are not counted yet.
+	// FPlant::NightHours of a plant that has just started flowering and has not yet finished the
+	// night it started in or seen a lit hour since: its hours are not counted yet.
 	constexpr int NightHoursWaiting = -1;
 
 	// The unbroken dark hours the plant has had up to now, from its record of the last day: 0 if

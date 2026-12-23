@@ -99,10 +99,11 @@ namespace PlantSim
 			return Longest < HoursPerDay ? Longest : HoursPerDay;
 		}
 
-		// The unbroken dark hours that make a whole night.
+		// The unbroken dark hours that make a whole night. The plant's record is 24 hours long, and
+		// a night that fills it can't be told from a longer one, so 23 is the most that is asked.
 		float WholeNightHours(const FRules& Rules)
 		{
-			return static_cast<float>(HoursPerDay) - Rules.FlowerTriggerLightHours;
+			return std::min(static_cast<float>(HoursPerDay) - Rules.FlowerTriggerLightHours, static_cast<float>(HoursPerDay - 1));
 		}
 
 		// The count a plant starts flowering with. Most plants start partway through a night, and
@@ -157,6 +158,13 @@ namespace PlantSim
 					Events |= NightPassed(Plant, Strain, Rules, false);
 				}
 				Plant.NightHours = 0;
+			}
+			else if (Run == Plant.LightHoursRecorded)
+			{
+				// All the plant has on record is this dark stretch (a plant with no day of light
+				// behind it, as an old or damaged save can hold), so how long the night has been is
+				// unknown. It waits like a plant that has just started flowering.
+				Plant.NightHours = NightHoursWaiting;
 			}
 			else if (Plant.NightHours < 0)
 			{
@@ -549,8 +557,9 @@ namespace PlantSim
 
 	float BrokenNightGain(const FStrain& Strain, const FRules& Rules)
 	{
+		// A table that lets a plant flower under 24 lit hours asks for no night, so there is none to break.
 		if (Strain.FloweringType != EFloweringType::Photoperiod || !(Strain.MaxDryYieldGrams > 0.f)
-			|| !(Rules.BrokenNightsToMaleFlowers > 0.f))
+			|| !(Rules.BrokenNightsToMaleFlowers > 0.f) || !(Rules.FlowerTriggerLightHours < static_cast<float>(HoursPerDay)))
 		{
 			return 0.f;
 		}

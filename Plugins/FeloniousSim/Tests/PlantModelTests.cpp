@@ -1833,6 +1833,39 @@ SIM_TEST("broken nights: a steady timer never breaks one, whatever hour it start
 	}
 }
 
+SIM_TEST("broken nights: a steady timer breaks no night of a plant that comes of age under it, or of one with no light on record")
+{
+	const FRules Rules = NightRules();
+	const FStrain Strain = StablePhotoperiod();
+	const std::uint32_t NightSignals = Event::NightBroken | Event::GrewMaleFlowers | Event::MaleFlowersOpened;
+	for (int Start = 0; Start < HoursPerDay; ++Start)
+	{
+		for (int LitHours : { 8, 10, 12 })
+		{
+			const auto Timer = [=](int Hour) { return Hour % HoursPerDay < LitHours; };
+			const std::string What = std::to_string(LitHours) + " lit hours, " + std::to_string(Start) + " hours into the day";
+
+			// A young plant that has lived under the timer for days and is old enough to flower at this hour.
+			FNightRun Grown;
+			Grown.Plant = ContentPlant(EStage::Vegetative);
+			RunNights(Grown, Strain, Rules, 0, Days(2) + Start, Timer);
+			EXPECT_TRUE(Grown.Plant.Stage == EStage::Vegetative, "it is still too young to flower, " + What);
+			Grown.Plant.StageHours = Strain.VegDays * HoursPerDay;
+			RunNights(Grown, Strain, Rules, Days(2) + Start, Days(22), Timer);
+			EXPECT_TRUE(Grown.Plant.Stage == EStage::Flowering && !(Grown.Seen & NightSignals) && Grown.Plant.NightTrouble == 0.f,
+				"it flowers with no broken night, " + What);
+
+			// A flowering plant with nothing on record, as a save without its light history loads.
+			FNightRun Bare;
+			Bare.Plant = ContentPlant(EStage::Flowering);
+			Bare.Plant.LightHoursRecorded = 0;
+			RunNights(Bare, Strain, Rules, Start, Start + Days(20), Timer);
+			EXPECT_TRUE(Bare.Plant.Stage == EStage::Flowering && !(Bare.Seen & NightSignals) && Bare.Plant.NightTrouble == 0.f,
+				"a plant with no light on record has no broken night, " + What);
+		}
+	}
+}
+
 SIM_TEST("broken nights: a plant that starts flowering when the timer changes is not blamed for the old timing")
 {
 	// 18 on, 6 off, then 12 on, 12 off from a chosen hour: every change of timer a player can make.
@@ -1898,6 +1931,13 @@ SIM_TEST("broken nights: good nights forgive a slip, and trouble that keeps comi
 	RunNights(Slip, Strain, Rules, Days(2), Days(20), OneSlip);
 	EXPECT_NEAR(Slip.Plant.NightTrouble, 0.0, 0.0, "and the second the rest");
 	EXPECT_TRUE(Slip.BrokenNights == 1 && Slip.GrewAtHour == 0, "so a single slip never grows male flowers");
+
+	// A night longer than it has to be is still one good night: 10 on, 14 off undoes half a slip a night.
+	const auto LongNights = [](int Hour) { return Hour % HoursPerDay < 10 || Hour == 18; };
+	FNightRun Long = FlowerUnder(Strain, Rules, Days(1), LongNights);
+	EXPECT_NEAR(Long.Plant.NightTrouble, 1.0 / 3.0, 1e-6, "one slip under long nights is a third of the way too");
+	RunNights(Long, Strain, Rules, Days(1), Days(2), LongNights);
+	EXPECT_NEAR(Long.Plant.NightTrouble, 1.0 / 6.0, 1e-6, "and one 14-hour night undoes half of it, not more");
 
 	// A lamp check every other night: each pair of nights leaves the plant a sixth worse off.
 	const auto EveryOtherNight = [](int Hour) { return Steady(Hour) || (Hour % HoursPerDay == 18 && Hour / HoursPerDay % 2 == 0); };
@@ -1981,6 +2021,18 @@ SIM_TEST("broken nights: autoflowers, males, plants not in flower and version on
 	EXPECT_TRUE(Veg.Plant.Stage == EStage::Vegetative && Veg.BrokenNights == 0, "a plant kept in veg under constant light has no nights to break");
 	EXPECT_TRUE(NightPassed(Veg.Plant, StablePhotoperiod(), Rules, true) == Event::None && Veg.Plant.NightTrouble == 0.f,
 		"and the debug room's broken night does nothing to it either");
+
+	// Tables at the ends of what a row may hold. With no light allowed the night is 23 hours, the
+	// longest the plant's record of a day can tell.
+	FRules AllNight = Rules;
+	AllNight.FlowerTriggerLightHours = 0.f;
+	FNightRun Dark = FlowerUnder(StablePhotoperiod(), AllNight, Days(1), [](int Hour) { return Hour == 0 || Hour == 12; });
+	EXPECT_NEAR(Dark.BrokenNights, 1, 0, "with a trigger of 0 two lit hours a day break the night");
+	RunNights(Dark, StablePhotoperiod(), AllNight, Days(1), Days(3), [](int) { return false; });
+	EXPECT_NEAR(Dark.Plant.NightTrouble, 1.0 / 6.0, 1e-6, "and two days of darkness are one good night, not one every hour");
+	FRules NoNight = Rules;
+	NoNight.FlowerTriggerLightHours = 24.f;
+	EXPECT_NEAR(BrokenNightGain(StablePhotoperiod(), NoNight), 0.0, 0.0, "with a trigger of 24 there is no night to break");
 
 	FNightRun Ripe;
 	Ripe.Plant = ContentPlant(EStage::Ripe);
