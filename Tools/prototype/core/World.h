@@ -4,7 +4,8 @@
 // (Plugins/FeloniousSim/Tests), the same code the automated tests and the session
 // replay use, so the prototype plays by the same rows they do. The lines people say
 // come from Data/Story, and the few numbers the game's tables don't hold yet come from
-// tuning.csv beside this folder.
+// tuning.csv beside this folder. A number that has a column comes from its table, under
+// the name the page already knows it by (see LoadWorld).
 
 #pragma once
 
@@ -282,6 +283,32 @@ namespace Proto
 			}
 		}
 
+		// The numbers the game's own tables hold, under the names the commands and the page know them by.
+		// They come first, so a row of tuning.csv can never stand in for one of them.
+		const auto FromRules = [&W, &Rule](const char* As, const char* Column) { W.Tuning.push_back({ As, std::atof(Rule(Column).c_str()) }); };
+		const auto FromGear = [&W, &Gear](const char* As, const char* Row, const char* Column) { W.Tuning.push_back({ As, Gear(Row, Column) }); };
+		FromGear("PourPotSharePerSecond", "WateringCan", "PourPotSharePerSecond");
+		FromGear("LampStartCm", "Lamp_GC75", "HangStartCm");
+		FromGear("LampMinCm", "Lamp_GC75", "HangMinCm");
+		FromGear("LampMaxCm", "Lamp_GC75", "HangMaxCm");
+		FromGear("LampStepCm", "Lamp_GC75", "HangStepCm");
+		FromRules("PassOutHour", "PassOutHour");
+		FromRules("WindowDarkHour", "SunsetHour");
+		FromRules("PriceStepCents", "PriceStepCents");
+		FromRules("NameMaxLength", "ProductNameMaxLength");
+		W.Tuning.push_back({ "TrimCuts", W.Trim->Steps[0].Repeats });
+		FromRules("PhoneRebuzzGameMinutes", "PhoneRebuzzGameMinutes");
+		FromRules("PhoneRebuzzTimes", "PhoneRebuzzTimes");
+		FromRules("BagTextDelayGameMinutes", "BagTextDelayGameMinutes");
+		const size_t FromTables = W.Tuning.size();
+		for (size_t Index = 0; Index < FromTables; ++Index)
+		{
+			// PhoneRebuzzTimes may be 0 (a phone that buzzes once); every other one has to be there and above 0.
+			if (W.Tuning[Index].Value <= 0.0 && W.Tuning[Index].Name != "PhoneRebuzzTimes")
+			{
+				W.Problems.push_back(W.Tuning[Index].Name + " is missing from DT_GameRules, DT_Equipment or DT_RecipeSteps, or is 0");
+			}
+		}
 		const SimTest::FCsvTable Tuning = Read(Root + "/Tools/prototype/tuning.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Tuning.Rows)
 		{
@@ -300,7 +327,7 @@ namespace Proto
 				W.NameSuggestions.push_back(Cell(Row, Column(Names, "Name")));
 			}
 		}
-		if (W.Tune("PourPotSharePerSecond") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.StashName.empty())
+		if (W.Tune("PourSliceMaxMs") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.StashName.empty())
 		{
 			W.Problems.push_back("Tools/prototype/tuning.csv or names.csv is missing rows the prototype needs");
 		}

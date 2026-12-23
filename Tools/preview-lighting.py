@@ -43,7 +43,7 @@ SETTINGS = LEVEL / "room-lighting.csv"
 DOC = LEVEL / "room-lighting.md"
 TRACER = ROOT / "Tools" / "preview-lighting.cpp"
 
-SUNRISE, SUNSET = 6.0, 20.0     # SunriseHour and SunsetHour, which build week 4 adds to DT_GameRules
+SUNRISE, SUNSET = 6.0, 20.0     # SunriseHour and SunsetHour in DT_GameRules
 SOIL_TOP = 19.0                 # SM_Pot_Fabric11L
 LAMP_FACE = 7.0                 # Closet_GrowLight hangs this far below GrowLamp's pivot
 PLANTS = {"Seedling": (7, 4), "Vegetative": (33, 17), "Flowering": (51, 18), "Ripe": (60, 18)}  # height, half width
