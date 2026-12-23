@@ -74,12 +74,13 @@ namespace
 		&PlantSim::FBatch::TrimQuality, &PlantSim::FBatch::DryingHours, &PlantSim::FBatch::DryProgress,
 		&PlantSim::FBatch::DaysToDry, &PlantSim::FBatch::DrySmoothnessScore, &PlantSim::FBatch::AromaKeep,
 		&PlantSim::FBatch::MoldDays, &PlantSim::FBatch::CureHours, &PlantSim::FBatch::Taint,
+		&PlantSim::FBatch::CutRipeness, &PlantSim::FBatch::WorstTroubleStress,
 	};
 
-	// The fields counted here plus the stage fill the whole struct; if a field is
-	// added to the model, these fail along with the size checks.
+	// The fields counted here, the stage, the worst trouble and the plant's arrays fill
+	// the whole struct; if a field is added to the model, these fail along with the size checks.
 	static_assert(sizeof(PlantFloats) / sizeof(PlantFloats[0]) == 22, "list every float of FPlant");
-	static_assert(sizeof(BatchFloats) / sizeof(BatchFloats[0]) == 15, "list every float of FBatch");
+	static_assert(sizeof(BatchFloats) / sizeof(BatchFloats[0]) == 17, "list every float of FBatch");
 
 	bool SamePlant(const PlantSim::FPlant& A, const PlantSim::FPlant& B)
 	{
@@ -93,12 +94,16 @@ namespace
 		{
 			bSame = bSame && SameBits(A.LightHistory[Hour], B.LightHistory[Hour]);
 		}
+		for (int Trouble = 0; Trouble < PlantSim::TroubleCount; ++Trouble)
+		{
+			bSame = bSame && SameBits(A.TroubleStress[Trouble], B.TroubleStress[Trouble]);
+		}
 		return bSame;
 	}
 
 	bool SameBatch(const PlantSim::FBatch& A, const PlantSim::FBatch& B)
 	{
-		bool bSame = A.Stage == B.Stage;
+		bool bSame = A.Stage == B.Stage && A.WorstTrouble == B.WorstTrouble;
 		for (FBatchFloat Field : BatchFloats)
 		{
 			bSame = bSame && SameBits(A.*Field, B.*Field);
@@ -1388,6 +1393,11 @@ SIM_TEST("every field of the plant and the batch survives a save, bit for bit")
 	Pot.Plant.LightHoursRecorded = 23;
 	Pot.Plant.NightHours = 13;
 	Pot.Plant.bMaleFlowers = true;
+	for (float& Tally : Pot.Plant.TroubleStress)
+	{
+		Tally = Value;
+		Value += 0.125f;
+	}
 	Pot.LampLightOutput = 0.35f;
 	Pot.LampBestDistanceCm = 40.f;
 	Pot.LampBurnDistanceCm = 25.f;
@@ -1412,6 +1422,7 @@ SIM_TEST("every field of the plant and the batch survives a save, bit for bit")
 		Tray.Batch.*Field = Value;
 		Value += 0.75f;
 	}
+	Tray.Batch.WorstTrouble = PlantSim::ETrouble::Dim;
 	FBatchSave TrayBack;
 	EXPECT_TRUE(ReadBatch(WriteBatch(Tray), TrayBack, Problem), "the batch reads back: " + Problem);
 	EXPECT_TRUE(SameBatch(Tray.Batch, TrayBack.Batch) && TrayBack.bHasBatch && TrayBack.RulesRow == "VersionOne", "every batch field is the same");
@@ -1702,6 +1713,86 @@ SIM_TEST("a plant saved and loaded every few hours grows exactly like one that n
 	}
 }
 
+SIM_TEST("a thirsty grow saved and loaded every few hours is cut with the same memory as one that never was")
+{
+	const PlantSim::FRules& Rules = Data().RulesRow("VersionOne");
+	const PlantSim::FStrain& Strain = Data().Strain("ShortNotice");
+	const PlantSim::FLamp Lamp{ 0.35f, 40.f, 25.f };
+	// Watered only once its leaves hang, so the pot keeps drying out.
+	const auto ThirstyHour = [&](PlantSim::FPlant& Plant, int Hour)
+	{
+		if (Plant.Water < 0.12f)
+		{
+			PlantSim::Water(Plant, Rules, 0.6f);
+		}
+		const bool bLampOn = Hour % PlantSim::HoursPerDay < 18;
+		PlantSim::AdvanceGameHour(Plant, Strain, Rules, PlantSim::LightAtCanopy(Lamp, bLampOn, Lamp.BestDistanceCm));
+	};
+
+	PlantSim::FPlant Straight = PlantSim::NewPlant(Rules);
+	PlantSim::FPlant Saved = Straight;
+	FMemoryStorage Disk;
+	for (int Hour = 0; Hour < 24 * 60 && Straight.Stage != PlantSim::EStage::Ripe; ++Hour)
+	{
+		ThirstyHour(Straight, Hour);
+		ThirstyHour(Saved, Hour);
+		if (Hour % 5 == 4)
+		{
+			Saved = SaveAndLoadPlant(Saved, Disk);
+		}
+	}
+	EXPECT_TRUE(SamePlant(Straight, Saved), "the same plant, its trouble tallies too");
+	PlantSim::FBatch Cut;
+	PlantSim::FBatch CutSaved;
+	EXPECT_TRUE(PlantSim::Harvest(Straight, Strain, Rules, 0.8f, Cut) && PlantSim::Harvest(Saved, Strain, Rules, 0.8f, CutSaved), "both can be cut");
+	EXPECT_TRUE(Cut.WorstTrouble == PlantSim::ETrouble::Dry && Cut.WorstTroubleStress > 0.f && Cut.CutRipeness >= 1.f, "cut ripe, after a thirsty grow");
+	FBatchSave Tray{ true, "VersionOne", CutSaved };
+	FBatchSave Back;
+	std::string Problem;
+	EXPECT_TRUE(ReadBatch(WriteBatch(Tray), Back, Problem) && SameBatch(Cut, Back.Batch), "and the tray remembers it: " + Problem);
+}
+
+SIM_TEST("what a harvest remembers is saved only once there is something to remember, and broken values of it are refused")
+{
+	// Nothing troubled or cut yet: the new fields stay out, so such a save reads as it did before them.
+	FFieldWriter Plain;
+	WritePlantModel(Plain, PlantSim::NewPlant(Data().RulesRow("VersionOne")));
+	EXPECT_TRUE(!FFieldReader(Plain.Bytes()).Has(29), "a plant nothing troubled writes no tallies");
+	FFieldWriter PlainBatch;
+	WriteBatchModel(PlainBatch, PlantSim::FBatch{});
+	const FFieldReader PlainFields(PlainBatch.Bytes());
+	EXPECT_TRUE(!PlainFields.Has(17) && !PlainFields.Has(18) && !PlainFields.Has(19), "a batch that remembers nothing writes none of it");
+
+	std::string Problem;
+	const auto ReadTallies = [&Problem](const float* Values, std::size_t Count, PlantSim::FPlant& Out)
+	{
+		FFieldWriter Model;
+		WritePlantModel(Model, PlantSim::FPlant{});
+		Model.WriteFloats(29, Values, Count);
+		return ReadPlantModel(FFieldReader(Model.Bytes()), Out, Problem);
+	};
+	PlantSim::FPlant Back;
+	const float Fewer[] = { 0.f, 0.5f, 0.25f }; // from a game with fewer troubles
+	EXPECT_TRUE(ReadTallies(Fewer, 3, Back) && Back.TroubleStress[1] == 0.5f && Back.TroubleStress[2] == 0.25f && Back.TroubleStress[3] == 0.f,
+		"a shorter list loads, and the troubles it lacks count nothing");
+	const float More[PlantSim::TroubleCount + 1] = {};
+	EXPECT_TRUE(!ReadTallies(More, PlantSim::TroubleCount + 1, Back), "a longer list is refused");
+	for (float Bad : { -0.5f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), 3.4e38f })
+	{
+		float Values[PlantSim::TroubleCount] = {};
+		Values[2] = Bad;
+		EXPECT_TRUE(!ReadTallies(Values, PlantSim::TroubleCount, Back), "a tally of " + std::to_string(Bad) + " is refused");
+	}
+	for (std::int32_t Bad : { -1, PlantSim::TroubleCount, 255 })
+	{
+		FFieldWriter Model;
+		WriteBatchModel(Model, PlantSim::FBatch{});
+		Model.WriteInt32(18, Bad);
+		PlantSim::FBatch BatchBack;
+		EXPECT_TRUE(!ReadBatchModel(FFieldReader(Model.Bytes()), BatchBack, Problem), "a trouble numbered " + std::to_string(Bad) + " is refused");
+	}
+}
+
 SIM_TEST("a plant saved and loaded in the middle of broken nights goes on exactly like one that never was")
 {
 	// Standard numbers, slowed down so the plant is still flowering when its male flowers open.
@@ -1826,4 +1917,14 @@ SIM_TEST("the version one save in Tests/Fixtures still loads (saves must never b
 	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Batch, "Tray1" }) == 1 && ReadBatch(Loaded.at(FSectionId{ Section::Batch, "Tray1" }), Tray, Problem), "tray: " + Problem);
 	EXPECT_TRUE(Tray.bHasBatch && Tray.RulesRow == "VersionOne" && Tray.Batch.Stage == PlantSim::EBatchStage::Drying, "the tray holds a drying batch");
 	EXPECT_TRUE(Tray.Batch.DryGrams == 4.47027349f && Tray.Batch.PotencyPercent == 10.4574881f, "its weight and potency");
+
+	// Harvests didn't remember their grow yet: an old one reads as not known.
+	bool bNothingCounted = true;
+	for (float Tally : Pot.Plant.TroubleStress)
+	{
+		bNothingCounted = bNothingCounted && Tally == 0.f;
+	}
+	EXPECT_TRUE(bNothingCounted, "an old pot has no troubles counted");
+	EXPECT_TRUE(Tray.Batch.CutRipeness < 0.f && Tray.Batch.WorstTrouble == PlantSim::ETrouble::None && Tray.Batch.WorstTroubleStress == 0.f,
+		"and an old harvest has nothing to remember");
 }
