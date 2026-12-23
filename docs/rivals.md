@@ -155,7 +155,7 @@ You can use most of these yourself, at the same prices and with the same evidenc
 
 A deal is a text or a sit-down with a clear offer. The game never enforces one. It just makes sure everyone hears when somebody breaks it.
 
-Signing puts aside whatever move they had planned. Keep the deal and that move is forgotten. Break it and the move is on again: at the hour it was planned for, or at once if that hour has gone by, and they won't sign anything new until it has landed. So a deal can't be signed and torn up just to dodge tomorrow's move.
+Signing puts aside whatever move they had planned. Keep the deal for its whole term and that move is forgotten. Break it and the move is on again: at the hour it was planned for, or at once if that hour has gone by, and they won't sign anything new until it has landed. So a deal can't be signed and torn up just to dodge tomorrow's move.
 
 | Deal | What it is | The catch | Release |
 | --- | --- | --- | --- |

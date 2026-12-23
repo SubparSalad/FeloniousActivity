@@ -2065,6 +2065,23 @@ SIM_TEST("raises: giving a raise and taking it straight back costs what ignoring
 	Edit(Crew, Kai).Asking = Fair; // he has asked already, and payday will go on charging for it
 	SetWage(Crew, Data, Kai, Fair / 4);
 	EXPECT_NEAR(FindWorker(Crew, Kai)->Loyalty, 60.f + 0.5f * Cut, 0.05, "somebody already asking is cut no free week, so a deeper cut is only a cut");
+
+	// Lowered in four steps (a button pressed four times), it is the same two weeks once, when the wage first
+	// falls under what they're worth, and not again at every step after that.
+	const auto InSteps = [&Data, Fair](bool bAsking)
+	{
+		FCrew Stepped = NewCrew(Data, 1, At(1, 7));
+		const int Who = HireOne(Stepped, Data, "Kai", InPerson, CornerBlock);
+		Edit(Stepped, Who).Loyalty = 60.f;
+		Edit(Stepped, Who).Asking = bAsking ? Fair : 0;
+		for (int Step = 1; Step <= 4; ++Step)
+		{
+			SetWage(Stepped, Data, Who, Fair - Step * (Fair / 10));
+		}
+		return FindWorker(Stepped, Who)->Loyalty;
+	};
+	EXPECT_NEAR(InSteps(false), InSteps(true) + 2.f * Ignoring, 0.05, "four small cuts cost the four cuts and the two weeks once: "
+		+ SimTest::Num(InSteps(false)) + " against " + SimTest::Num(InSteps(true)) + " for somebody already asking");
 }
 
 SIM_TEST("payroll: a wage paid in tiny pieces never costs less tax than the same wage paid at once")

@@ -98,7 +98,7 @@ Eighteen rows in `DT_CrewLoyalty`. These are the ones that matter most.
 | Give the raise they asked for | +8 | |
 | Ignore it, each week | -4 | |
 | Cut their wage | -40 for all of it, less for a smaller cut, and never less than -8 | |
-| Cut it to under what they're worth, when they weren't asking for a raise | another -8 at once: two weeks of being ignored | |
+| Cut it from what they're worth to under that, when they weren't asking for a raise | another -8 at once: two weeks of being ignored. Lowered in steps, it's still charged once | |
 | Pay their bail | +20 | +3 |
 | Send a lawyer | +8 | +1 |
 | Leave them inside | -25 | -6 |

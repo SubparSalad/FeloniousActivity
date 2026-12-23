@@ -869,6 +869,7 @@ namespace CrewSim
 			return EResult::BadAmount;
 		}
 		const bool bCut = PerShift < Found->Wage;
+		const bool bWasUnderWorth = PaidUnderWorth(Data, *Found);
 		if (bCut)
 		{
 			CutPay(Data, *Found, PerShift);
@@ -879,12 +880,13 @@ namespace CrewSim
 			Found->Asking = 0;
 			ChangeLoyalty(Crew, Data, *Found, ELoyalty::RaiseGiven);
 		}
-		else if (bCut && Found->Asking == 0 && PaidUnderWorth(Data, *Found))
+		else if (bCut && Found->Asking == 0 && !bWasUnderWorth && PaidUnderWorth(Data, *Found))
 		{
 			// Cut to less than they're worth, they mind it now, and for two weeks at once:
 			// this one, and the one in which they ask again, since asking costs nothing.
 			// Without this a raise given and taken back was better than no raise at all:
 			// glad of it once, and every payday after they asked as if for the first time.
+			// Only the cut that takes them under counts, so a wage lowered in steps pays this once.
 			ChangeLoyalty(Crew, Data, *Found, ELoyalty::Underpaid);
 			ChangeLoyalty(Crew, Data, *Found, ELoyalty::Underpaid);
 		}

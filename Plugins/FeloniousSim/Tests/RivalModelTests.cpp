@@ -1711,6 +1711,24 @@ SIM_TEST("a deal signed to call a move off and broken straight away calls nothin
 	EXPECT_TRUE(!Kept.Deal.bOn && CountOf(Events, EEvent::DealEnded) == 1, "the deal runs out");
 	EXPECT_TRUE(CountOf(Events, EEvent::MoveMade) == 0 && (Kept.Pending.Move == EMove::Count || Kept.Pending.At > Kept.Minute),
 		"and nothing lands: anything planned now is new, with its own warning");
+
+	// Kept for a whole term and running on, which is what a deal does unless you say otherwise, it is forgotten
+	// just the same: breaking the deal months later doesn't bring a move nobody was warned of.
+	FRivals Renewed = Rivals;
+	Events.clear();
+	SignDeal(Renewed, Data, 1, 1, Cost, Events);
+	const int Term = Renewed.Deal.DaysLeft;
+	for (int Day = 2; Day <= Term + 3; ++Day)
+	{
+		Renewed.Grudge = 100.f; // as angry as they get, so nothing blows over by itself
+		AdvanceTo(Renewed, Data, FAround(), At(Day, Noon), Events);
+	}
+	EXPECT_TRUE(Renewed.Deal.bOn && CountOf(Events, EEvent::DealEnded) == 0 && CountOf(Events, EEvent::MoveMade) == 0, "the deal runs on into its second term");
+	EXPECT_TRUE(Renewed.Pending.Move == EMove::Count, "and a whole term kept is a move forgotten");
+	Events.clear();
+	BreakDeal(Renewed, Data, Events);
+	AdvanceTo(Renewed, Data, FAround(), Renewed.Minute, Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::MoveMade) == 0, "so breaking it later brings no move without its warning");
 }
 
 SIM_TEST("signing and breaking a deal at every sign, for twelve weeks, stops none of their moves")

@@ -544,6 +544,7 @@ namespace RivalSim
 				if (Rivals.Deal.bRenew)
 				{
 					Rivals.Deal.DaysLeft = std::max(1, Terms.LastsDays);
+					Rivals.Pending = FPending(); // a whole term kept: the move it put aside is forgotten, as when a deal runs out
 				}
 				else
 				{
