@@ -121,9 +121,9 @@ It should end with *All clean*. If not, give Claude the lines with a ✗.
 
 **Write down what changed.** Ask Claude:
 
-> The next build is 0.1.0. In CHANGELOG.md, put the Unreleased lines under a heading for it with today's date and start a new empty Unreleased section. Write its patch notes from that, in docs/patch-notes, with the template, and add its row to the table.
+> The next build is 0.1.0. Gather the changes for it as docs/changes/README.md says, and write its patch notes for somebody who has never heard of the project.
 
-Read both. They're your words to players, so change anything that doesn't sound like you.
+Claude runs one command that moves every change into the changelog and drafts the notes, then rewrites the draft, which is the file `0.1.0.md` in `docs/patch-notes`. Read it. They're your words to players, so change anything that doesn't sound like you.
 
 **Save it to GitHub.** In VS Code: **Ctrl+Shift+G**, type `docs: release 0.1.0` as the message, click **Commit**, then **Sync Changes**. The script refuses to go on until this is done, so that every build can be made again.
 
@@ -186,7 +186,7 @@ The tag is how the version check knows this build is out. Until you do this, you
 3. Click **Choose a tag**, type `v0.1.0`, and click **Create new tag: v0.1.0 on publish**.
 4. Click **Target**, then the **Recent Commits** tab, and pick the commit whose letters match the first seven in `build-info.txt`. If you've changed nothing since, `main` is the same thing.
 5. In **Release title**, type `0.1.0` and the build's short name.
-6. Paste the patch notes into the big box.
+6. Paste the patch notes into the big box, from the file `0.1.0.md` in `docs/patch-notes`. Leave out its first line, the title.
 7. Attach nothing. Tick **Set as a pre-release**.
 8. Click **Publish release**.
 9. In the terminal: `git pull --tags`, then `python3 Tools/versions.py`. It should say the last build given out was 0.1.0.
