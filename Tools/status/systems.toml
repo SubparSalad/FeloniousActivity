@@ -738,7 +738,7 @@ about = "After launch. Players add strains, prices, customers and rule presets a
 stage = "after"
 design = ["docs/mods-cheats-and-security.md"]
 coming = ["code"]
-next = "Waits for the Early Access launch, and for a yes on the order"
+next = "A proposed place on the roadmap. Waits for the Early Access launch"
 
 [[system]]
 name = "Player cops"

@@ -261,7 +261,7 @@ Paths are inside `Plugins/FeloniousSim/Source/FeloniousSim/`. Not looked at: Blu
 | When players ask | Pictures and sounds, then cooked packs | Both need tests in Unreal first, and packs need the kit question answered |
 | Update 4 | Decide on anti-cheat for community servers. Look at code mods again | Strangers arrive, and the engine is built from source |
 
-Mods aren't on the [roadmap](roadmap.md) yet. Its rule is that a new idea goes on that list, so the three rows from "sandbox run" down belong there once you agree with the order.
+The sandbox run and mods are on the [roadmap](roadmap.md#after-launch) as proposed places, not as decisions. They stay pencilled in until you say yes or move them.
 
 ## Habits to keep now
 

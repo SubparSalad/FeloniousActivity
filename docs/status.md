@@ -134,7 +134,7 @@ Updates 1 to 5.
 | [The crew](crew.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Prison and courts](after-the-arrest.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [Community servers](multiplayer.md) | ✅ |  | ⬜ |  |  | Needs Unreal built from source first |
-| [Mods](mods-cheats-and-security.md) | ✅ |  | ⬜ |  |  | Waits for the Early Access launch, and for a yes on the order |
+| [Mods](mods-cheats-and-security.md) | ✅ |  | ⬜ |  |  | A proposed place on the roadmap. Waits for the Early Access launch |
 | [Player cops](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 
 ## Choices that are yours
