@@ -1,0 +1,1 @@
+A new proposal page says what "the perfect weed simulator" means for the one-room demo: the plant followed from seed to sale against the books and today's rules, and a finish line of must-haves, specials and things left for later, each with a rough size.
