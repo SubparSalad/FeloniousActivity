@@ -5,6 +5,7 @@
 // sheet, and nobody may come home to an eviction they couldn't have stopped.
 // Run them with: bash Tools/test-sim.sh
 
+#include "FrontRun.h"
 #include "CrewData.h"
 #include "CustodyData.h"
 #include "EconomyData.h"
@@ -1404,4 +1405,27 @@ SIM_TEST("Before its stage, all of it together changes nothing")
 	WhileAway(Story.Has(), Story.Custody, Story.Rules, 30, 0);
 	EXPECT_TRUE(Story.Player.AllMoney() == Plain.Player.AllMoney() && Story.Player.Bags.size() == Plain.Player.Bags.size()
 		&& Story.Player.Economy.Bills[0].NextDueDay == Plain.Player.Economy.Bills[0].NextDueDay, "nothing moves");
+}
+
+SIM_TEST("Getting booked keeps the man who reads a shop's books away until you're home")
+{
+	const SimTest::FCustodyDataLoad Later = SimTest::LoadCustodyData(Data(), "Stage3");
+	const SimTest::FFrontDataLoad& Shops = SimTest::FrontTables();
+	FrontSim::FFronts Fronts = FrontSim::NewFronts(Shops.Data, 1, At(49, 9));
+	FPlayer Player(49);
+	FHoldings Has = Player.Has();
+	Has.Fronts = &Fronts;
+	Has.FrontData = &Shops.Data;
+	FHeard Heard;
+	FEvent Event;
+	Event.Type = EEventType::WentInside;
+	Event.Minute = At(49, 12);
+	Event.Index = 70;
+	Follow(Has, NewCustody(1, At(49, 12)), Later.Data, Carryover(), Event, 0, Heard);
+	EXPECT_TRUE(Fronts.AwayUntilDay == 70, "he waits till then");
+	Event.Type = EEventType::CameHome;
+	Event.Minute = At(55, 12);
+	Fronts.Minute = At(55, 12);
+	Follow(Has, NewCustody(1, At(55, 12)), Later.Data, Carryover(), Event, 0, Heard);
+	EXPECT_TRUE(Fronts.AwayUntilDay == 55, "home early, and he knows");
 }

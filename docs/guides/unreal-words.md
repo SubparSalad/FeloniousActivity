@@ -181,7 +181,6 @@ The words [stage 2's weeks](build-weeks/README.md#stage-2-heat-police-and-what-c
 | **Post process material** | A material laid over the whole picture, like the peephole's round edge |
 | **Scene Capture** | A second camera whose picture goes into a texture instead of on the screen, like the booking photo |
 | **Render target** | The texture that picture lands in |
-| **Widget component** | A screen that lies in the world, like the case file on the table. One of its pixels is a centimeter, so it always needs scaling down |
 | **Kit** | A few pieces that snap together on a grid to make many buildings |
 | **Level Instance** | A small level placed inside another, like a stamp. Change it once and every copy changes |
 | **Packed Level Actor** | A Level Instance melted into one cheap object, for plain models only |

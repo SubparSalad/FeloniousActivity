@@ -1,0 +1,128 @@
+# What eight cannabis books say, checked against the game
+
+*Read and checked on 23 December 2026. This is game design research, not a growing guide: it leaves out amounts, recipes and methods. The books are the developer's own copies and are not in this repository. Everything here is in our own words.*
+
+**The short version.** The game's picture of growing is mostly sound. One rule is wrong (what makes a plant flower). The most useful things still missing are on the selling side: customers who differ in how much strength they can take, buds that weaken in storage, and a way to cheat with damp buds that comes back to bite.
+
+## The books
+
+| Book | Short name below |
+| --- | --- |
+| Tommy McCarthy, *The Marijuana Grower's Handbook* (2014) | Handbook |
+| Ed Rosenthal, *Marijuana Growers Handbook* (1980s) | Rosenthal |
+| Greg Green, *The Cannabis Grow Bible*, 4th edition | Grow Bible |
+| Robert Connell Clarke, *Marijuana Botany* | Botany |
+| Jorge Cervantes, *Marijuana Horticulture*, 5th edition | Horticulture |
+| Leslie Iversen, *The Science of Marijuana* | Science |
+| National Academies, *The Health Effects of Cannabis and Cannabinoids* (2017) | Health |
+| Martin Booth, *Cannabis: A History* (2003) | History |
+
+The growing books are old or written for growers, and they disagree with each other. Where they do, this page says so. All the pages of text were read. Some charts that are only pictures were not, and neither were the history book's index and back pages.
+
+## Your two notes
+
+**Wet buds weigh more.** You're right. Botany and Horticulture both put fresh buds at about four times their dry weight, and the Handbook says sellers do sell damp bud because it weighs more. The game has the weight right, but it refuses to bag buds that are still damp. That was a choice to stop free money, not a fact. See idea 1 below for bringing it back with a price.
+
+**Jarring is curing, and pollen is from males.** Both match the books. Curing follows drying and doesn't replace it, and the game's stages say the same. Everywhere the game says pollen it means male pollen, which makes seeds and nothing else.
+
+A worry was that opening a jar again and again could stand in for drying. It was measured with the game's own plant model, opening the jar every in-game hour:
+
+| Rules | Hung until dry, then jarred | Jarred fresh and opened every hour |
+| --- | --- | --- |
+| Demo | ready in about 14 hours, safety 100 | ready in about 18 hours, safety 0 |
+| Standard | ready in about 69 hours, safety 100 | ready in about 66 hours, safety 0 |
+
+Jarring early saves little or no time and ruins the batch with mold. Buds that are nearly dry lose less (safety 44 to 82 out of 100). That is how the books describe it, so **nothing needs fixing here**. Version one has no drying stage at all: buds are cut already dry.
+
+## Fact check: times, sizes and strengths
+
+The rule from the developer: the game uses facts. Plant speed is the exception, because real grows take months. So the test is whether the proportions are true, not the hours.
+
+| In the game (strain rows, in plant days) | The books and trials | Verdict |
+| --- | --- | --- |
+| Sprouting 2 days | Usually 2 to 14 days (Grow Bible, Horticulture) | True, at the quick end |
+| Seedling 10 to 12 days | 1 to 6 weeks (Grow Bible, Handbook) | True |
+| Leafy growth 14 to 18 days before flowering can start | 1 to 5 months, as long as the grower chooses (Grow Bible) | Short on purpose. The grower still chooses when to end it on the strains that flower by light |
+| Flowering 42 days (autoflower), 56 and 63 days (the others) | Commonly 6 to 10 weeks (Horticulture) | True |
+| Autoflower ripe 72 days from seed, the others about 85 to 91 | Autoflowers about 60 days against 74 to 85 (greenhouse trial) | True in proportion |
+| Best window to cut: 8 to 12 days | Perhaps 5 to 7 days (Horticulture) | A little kind |
+| Drying: gentle from 6 days, best at 10, mold after 16 | 5 to 7 days (Horticulture), at least a week (Handbook). The books differ; the game sits between them | True |
+| Curing: half the gain in the first 7 days | Days to 2 weeks (Horticulture), up to 8 weeks (Grow Bible) | True, following Horticulture |
+| Fresh buds are three quarters water | Dry weight is about a quarter of fresh (Botany, Horticulture) | True |
+| Autoflower harvest 28 g against 45 to 95 g | A third to a ninth per plant (the two trials) | True |
+| Strength 13 to 20% | Street average about 12% in 2014, the best past 25% (Health) | True |
+| Bought seed 99% female, loose bag seed 50% | About half of ordinary seed is male (Botany, Rosenthal) | True |
+| Cut early: half strength. Cut late: strength fades | Early is weaker, late is fading and sleepier (Botany, Horticulture) | True |
+
+**The proportions hold, so no speed or balance numbers need to change**, and the demo's first week stays as tuned.
+
+**Bent on purpose, and kept:** plants live about 18 to 20 times faster than real ones. Version one cuts buds already dry, because it has no drying step yet. Damp buds can't be bagged (idea 1).
+
+**Game text that contradicts the books** (demo version 4 lines; a text fix has been handed on):
+
+- The contact says to cut when "the little hairs go from white to amber", and the journal says "hairs mostly amber". Hairs turn from white to orange-brown. It is the resin heads, seen through the magnifier, that go from clear to cloudy to amber, and the game's own model puts the peak at cloudy with amber only starting (Horticulture; Rosenthal prefers amber, so the books differ and the game follows Horticulture).
+- The sick-customer messages describe a stomach illness. See the smaller notes below.
+
+## One rule that is wrong
+
+**A plant flowers because of one long, unbroken night.** Botany and Rosenthal both say this. The game counts the lit hours in the last day instead, so two short nights add up to one long one, and a lamp switched on and off twice a day makes a plant flower. The fix is small: look for the longest dark stretch. A steady timer would flower at the same hour as today. It only affects the strains that flower by light, not version one's.
+
+## Autoflowers
+
+An autoflower flowers when it reaches an age, whatever the light does. Version one's only strain is one. The books say little: Botany, Rosenthal, the Grow Bible and History describe the small wild type it is linked to, and Horticulture says autoflowers make poor mother plants. So this part also uses recent studies from the web, read in summary on 23 December 2026.
+
+| What is known | How sure | In the game |
+| --- | --- | --- |
+| It can't be held in leafy growth, so ordinary cuttings don't work ([preprint](https://www.biorxiv.org/content/10.1101/2024.09.19.613882v1.full.pdf), Horticulture) | Fairly. A lab can do it | Cuttings are refused: right |
+| One form of the trait is hidden unless both parents pass it on. Two plants that carry it give about one autoflower in four ([study](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2022.991680/pdf)). A second form needs only one parent ([study](https://3crbio.com/wp-content/uploads/2024/05/The-Plant-Journal-2024-Dowling-A-FLOWERING-LOCUS-T-ortholog-is-associated-with-photoperiod%E2%80%90insensitive-flowering-in.pdf)) | High | Breeding uses the hidden form only: a fair simplification |
+| Quicker and much smaller than plants that wait for long nights ([field trial](https://journals.ashs.org/horttech/view/journals/horttech/33/1/article-p138.xml), [greenhouse trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC13374136/)) | Fairly high, from few varieties | Smallest harvest and quickest: right |
+| Early ones were weak. The gap has narrowed, though the greenhouse trial still found about 10% strength against 15 to 18% | Low to medium | 14%, against 13 to 20%: reasonable |
+| It runs on a fixed clock, so lost growth is not made up by waiting | A reasonable inference, not tested | Stress costs size and never delays flowering: right |
+| "Easy for beginners" and "doesn't smell" are mostly seed sellers talking | Unproven either way | The seed packet calls it forgiving, which is fine as a sales line |
+
+The link to the wild "ruderalis" type is likely but not proven, and botanists disagree that it is a species of its own. **Nothing about autoflowers needs fixing.** An idea for later: the second, dominant form as a surprise in breeding.
+
+## Ideas to pick from
+
+None of these are built. "Size" is a guess at the work: small is a day or so, medium a few days, large a system of its own.
+
+### Selling and customers
+
+| # | Idea | What the books say | In the game today | Size |
+| --- | --- | --- | --- | --- |
+| 1 | **The damp bag cheat.** Sell it damp for more grams, and risk a short weight later, a harsh smoke and mold | Handbook: sellers do it, and damp bud molds in the bag | Bagging is refused | Medium. Changes prices, so the first fortnight must be rebalanced and honest play must still earn more |
+| 2 | **Strength comfort and tolerance.** New customers can be overwhelmed by strong product; heavy ones hardly notice weak | Science and Health: both happen | Stronger is always better | Medium |
+| 3 | **A few big regulars carry the income** | Science and Health: a small group buys most of it | Customers have weekly budgets; the spread was not checked | Small, mostly numbers |
+| 4 | **Stored buds slowly weaken** | Botany and others: strength and smell fade with age, faster in light and heat | Strength is fixed at harvest and never changes | Small to medium |
+| 5 | **Lenny shows what heavy use costs:** a cough, lost threads, bad sleep, failed breaks. Never a perk, never slapstick | Health and Science | Not looked for | Small, writing |
+| 6 | **Trouble has other causes than mold:** sprays, or padding put in by someone upstream | Health and History | Sprays already cost safety; padding does not exist | Small to medium |
+
+### Growing
+
+| # | Idea | What the books say | In the game today | Size |
+| --- | --- | --- | --- | --- |
+| 7 | **Early ripeness sign you can see without a loupe:** the hairs turn from pale to brown, and can mislead | Handbook, Rosenthal, Horticulture | The loupe shows ripeness; no hair color was found | Small, mostly art |
+| 8 | **Pot size.** A small pot stalls a big plant, and repotting costs a few days | Handbook, Rosenthal, Horticulture | One pot size | Medium |
+| 9 | **Stress can make a female grow male flowers,** which the player has to catch | Most growing books | Does not happen. Fits with breeding | Medium |
+| 10 | **Cutting back and bending** for a shorter, wider plant, at a cost in time. The books dispute how much it gains | Botany, Grow Bible | Does not exist | Medium |
+| 11 | **A second, smaller crop** from a cut plant put back under long days | Rosenthal, Grow Bible | Does not exist | Medium |
+| 12 | **Flowering need differs by strain** | Rosenthal, Horticulture | One setting for all | Small |
+
+### The town and the police
+
+| # | Idea | What the books say | In the game today | Size |
+| --- | --- | --- | --- | --- |
+| 13 | **Loose talk and rubbish as leaks:** a friend who was shown the plants, soil in the bin | Handbook, Grow Bible, Rosenthal, History | Partly built (the bin, customers who talk) | Small |
+| 14 | **A slighted customer or a rival calls it in** | History | Not checked against the case rules | Medium |
+
+**The ones to take first**, if asked: 2 and 4, because they make selling a choice instead of "strongest wins", and then 1.
+
+## Smaller notes
+
+- **The sick messages after a bad bag** talk about the bathroom floor. Health says mold in cannabis mostly causes chest illness, and serious cases are mainly in people who were already ill. Coughing and fever would be truer.
+- **Don't copy the books' strength figures.** The ones they give are years out of date, and some sums in them don't add up.
+- **What the books back up already:** males shed pollen only partway into flowering, so there is time to pull them; late harvests weaken; pests and mold have causes the player can find; drying too fast costs smell and a too-dry jar loses it; police have steps between ignoring you and arresting you.
+
+## Left out on purpose
+
+The books also cover extracts, hiding and smuggling tricks, and children and pregnancy. None of that belongs in the game ([content rules](../content-rules.md)). Medical claims stay out of the game's own voice, and using never gives anyone an advantage.

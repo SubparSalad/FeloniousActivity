@@ -111,6 +111,10 @@ SIM_TEST("bank save: money with broken numbers is refused, and what was loaded s
 	Refused("a new card on the door for 200 hours a week", [](FMoney& Money) { Money.Fronts[0].NextOpenHours = 200; });
 	Refused("a front with a negative number of machines", [](FMoney& Money) { Money.Fronts[1].Machines = -3; });
 	Refused("a debt too big to add up", [](FMoney& Money) { Money.Fronts[0].Debt = TooMuch; });
+	Refused("a seller who is owed less than nothing", [](FMoney& Money) { Money.Fronts[0].SellerOwed = -1; });
+	Refused("a seller who is owed too much to add up", [](FMoney& Money) { Money.Fronts[0].SellerOwed = TooMuch; });
+	Refused("more trade nobody counts than there could be", [](FMoney& Money) { Money.Fronts[0].ExtraUncountedPoints = 1e9f; });
+	Refused("weekly costs too big to add up", [](FMoney& Money) { Money.Fronts[0].ExtraWeeklyCosts = TooMuch; });
 	Refused("a deposit of less than nothing", [](FMoney& Money) { Money.Deposits[0].Amount = -100; });
 	Refused("two deposits that are too much together", [](FMoney& Money)
 	{

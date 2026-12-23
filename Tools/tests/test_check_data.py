@@ -721,6 +721,18 @@ class RulesBetweenCells(Workshop):
             table.write(f"{name},{rest}\n")
         self.assert_says(f"Row {name}", "is in Data/Money/DT_FrontTypes.csv now", count=1)
 
+    def test_a_front_to_run_in_the_demo(self):
+        self.set_cell("Core/DT_GameRules.csv", "FullDemo", "FrontVisitRules", "Stage3")
+        self.assert_says("Row FullDemo, column FrontVisitRules", "nobody runs a front in the one-room demo", count=1)
+
+    def test_a_visit_that_ends_after_closing_time(self):
+        self.set_cell("Fronts/DT_FrontVisitRules.csv", "Stage3", "VisitHour", "20")
+        self.assert_says("Row Stage3, column VisitHour", "his wash takes 2 hours", count=1)
+
+    def test_a_chore_that_finds_things_nowhere(self):
+        self.set_cell("Fronts/DT_FrontChores.csv", "Mop", "FindPercent", "10")
+        self.assert_says("Row Mop, column FindPercent", "Give both, or None and 0", count=1)
+
     def test_front_news_from_somebody_who_doesnt_know_it(self):
         self.set_cell("Fronts/DT_FrontWeeks.csv", "BoilerOut", "HeardFrom", "NightNurse")
         self.assert_says("Row Caretaker, column HearsAbout: BoilerOut isn't heard from Caretaker", count=1)
