@@ -24,6 +24,29 @@ function pileFor(view, size, held) {
   return `bag-${Math.min(...pile.map((b) => b.number))}`;
 }
 
+// Whether what's in hand covers this order and the ones already said yes to. A sealed bag
+// counts as the size written on it, which is all the player knows. Two trays don't go on
+// the pan together, so each bag still to be made has to come out of one tray.
+export function canFill({ bags, trays, scale, orders }, packages, order) {
+  const grams = (row) => packages.find((p) => p.row === row)?.grams || 0;
+  const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling'].includes(o.status));
+  const sealed = bags.map((b) => grams(b.size));
+  const loose = trays.map((t) => t.grams + (t.key === scale.tray ? scale.reading : 0));
+  const slack = 0.05; // the weights arrive rounded to a tenth
+  let baggies = scale.baggies;
+  // The smallest that's big enough, so a bigger one is left for a bigger order.
+  const fits = (list, want) => list.reduce((best, g, i) => (g >= want - slack && (best < 0 || g < list[best]) ? i : best), -1);
+  return [...promised, order].map((o) => grams(o.package)).sort((a, b) => b - a).every((want) => {
+    const bag = fits(sealed, want);
+    if (bag >= 0) { sealed.splice(bag, 1); return true; }
+    const tray = fits(loose, want);
+    if (tray < 0 || baggies < 1) return false;
+    loose[tray] -= want;
+    baggies -= 1;
+    return true;
+  });
+}
+
 // What to do next: { key, text, spot, thing }. `spot` is where it happens and
 // `thing` the id of what to touch there, both empty when there is only waiting.
 export function nextGoal(ui) {
@@ -94,6 +117,9 @@ export function nextGoal(ui) {
   // Before the very first text, say where the money will come from.
   const forSale = view.bags.length > 0 || view.trays.some((t) => t.grams > 0);
   if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');
+  // Said instead of the rent line, except when the rent is close and the jar is short of it.
+  const rentPressing = view.rent.daysUntil <= 1 && view.jar.cents < view.rent.cents;
+  if (!pot.planted && pot.seeds === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
 
   const weekday = core.dayText(view.rent.dueWeekday * 1440).split(' ')[0];
   const days = view.rent.daysUntil;
@@ -104,7 +130,7 @@ export function nextGoal(ui) {
 // first. A knock, a text or a dead plant is something that came up, not something
 // done, and a line that only waits (the rent, a caller's time) is never "done".
 const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'clear'];
-const ONLY_WAITS = ['wait', 'listen', 'rent'];
+const ONLY_WAITS = ['wait', 'listen', 'noseeds', 'rent'];
 export function stepDone(from, to) {
   if (!from || !to || from === to) return false;
   if (CAME_UP.includes(to) || ONLY_WAITS.includes(from)) return false;

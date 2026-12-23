@@ -56,8 +56,8 @@ export function overnight(evening, view) {
 }
 
 // How the plant stands, as anybody could see it from the closet door.
-export function plantStands(pot) {
-  if (!pot.planted) return 'Nothing planted';
+export function plantStands(pot, seeds = pot.seeds) {
+  if (!pot.planted) return seeds === 0 ? 'No seeds left' : 'Nothing planted';
   if (pot.stage === 'Dead') return 'The pot needs clearing out';
   if (pot.stage === 'Seed') return 'A seed in the soil';
   const looks = { Seedling: 'A seedling', Vegetative: 'Growing leaves' }[pot.stage] || 'In flower';
@@ -83,7 +83,7 @@ export function tomorrowRows(ui, evening) {
   const pot = belongs(evening, view) && view.pot.stage !== 'Dead' ? evening.pot : view.pot;
   const left = view.rent.cents - view.jar.cents;
   return [
-    ['Plant', plantStands(pot)],
+    ['Plant', plantStands(pot, view.pot.seeds)],
     ['Knocks', knocks(ui)],
     ['Rent', left > 0 ? `${short(core, left)} still to make` : 'It is covered'],
   ];
