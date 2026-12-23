@@ -38,4 +38,4 @@ Where: browser prototype
 
 ## The page
 
-`python3 Tools/bugs.py` makes the page. A pull request that only adds a bug doesn't run it, so that two of them never change the page at once: the daily bug checks run it and commit the page with their findings, and a new bug shows up there within a day. `python3 Tools/bugs.py --show` prints it, to see how your bug will read. `bash Tools/check-repo.sh` says so if a bug file can't be read.
+`python3 Tools/bugs.py` makes the page. A pull request that only adds a bug doesn't run it, so that two of them never change the page at once: the weekly bug checks run it on Tuesdays and commit the page with their findings, so a new bug shows up there within a week. `python3 Tools/bugs.py --show` prints it, to see how your bug will read. `bash Tools/check-repo.sh` says so if a bug file can't be read.

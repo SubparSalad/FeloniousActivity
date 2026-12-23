@@ -106,6 +106,21 @@ namespace
 		return Batch;
 	}
 
+	// A harvest dried until it can be sold and cut down to a weight: the last buds of a jar.
+	PlantSim::FBatch LastOfTheJar(const char* RulesName, float Grams)
+	{
+		const PlantSim::FRules& Plant = Plants().RulesRow(RulesName);
+		PlantSim::FBatch Batch = GrowAndCut("ShortNotice", RulesName, 0.8f);
+		for (int Hours = 0; Hours < 60 * PlantSim::HoursPerDay && !PlantSim::GradeBatch(Batch, Plant).bReadyToSell; ++Hours)
+		{
+			PlantSim::AdvanceBatchGameHour(Batch, Plant, 1.f);
+		}
+		EXPECT_TRUE(PlantSim::GradeBatch(Batch, Plant).bReadyToSell, "the test buds dry enough to sell");
+		EXPECT_GT(PlantSim::WeightGrams(Batch), Grams, "and the harvest is bigger than the jar's last buds");
+		PlantSim::TakeGrams(Batch, PlantSim::WeightGrams(Batch) - Grams);
+		return Batch;
+	}
+
 	// How a careful player weighs: handfuls while far off, pinches when nearer, then
 	// crumbs until the scale shows the target. Returns the taps it took, or -1 if it gave up.
 	int WeighOut(FPan& Pan, const PlantSim::FBatch& Batch, const FRules& Rules, float Target, float ScaleStep, FRandom& Random)
@@ -564,6 +579,234 @@ SIM_TEST("the pan can't hold more than the batch has, and sealing an empty pan m
 	EXPECT_TRUE(!SealBag(Empty, Batch, Plant, Weigh, 3.5f, 0.1f, 20.f, Bag), "an empty pan seals nothing");
 	EXPECT_NEAR(PlantSim::WeightGrams(Batch), Before, 1e-6, "and takes nothing from the batch");
 	EXPECT_NEAR(TakeFromPan(Empty, Rules, EGrab::Pinch, Random), 0.f, 1e-6, "nothing comes off an empty pan");
+}
+
+SIM_TEST("two players, one jar: when the other player's hands shrink the jar under the pan, the scale drops to what is there and nothing seals at the old reading")
+{
+	const FRules& Rules = RulesRow("VersionOne");
+	const PlantSim::FRules& Plant = Plants().RulesRow("VersionOne");
+	const FStep& Weigh = RecipeRow("Bag_Zip").Steps[0];
+	const float Eighth = OrderGrams("Eighth");
+	const float Step = 0.1f;
+	PlantSim::FBatch Jar = LastOfTheJar("VersionOne", 5.f);
+	FRandom Random = SeededRandom(11);
+	FPan Pan;
+	EXPECT_TRUE(WeighOut(Pan, Jar, Rules, Eighth, Step, Random) >= 0, "the first player weighs an eighth");
+	EXPECT_NEAR(ScaleReading(Pan.TrueGrams, Step), Eighth, 1e-4, "and the scale reads 3.5");
+
+	// The second player takes 3 g out of the same jar. 2 g are left, so 3.5 g can't be on the pan.
+	EXPECT_NEAR(PlantSim::TakeGrams(Jar, 3.f), 3.f, 1e-4, "the second player takes 3 g out of the jar");
+	FBag Bag;
+	EXPECT_TRUE(!SealBag(Pan, Jar, Plant, Weigh, Eighth, Step, 20.f, Bag), "no bag seals at a reading the scale can't show any more");
+	EXPECT_NEAR(Bag.TrueGrams, 0.f, 1e-6, "no bag was made");
+	EXPECT_NEAR(PlantSim::WeightGrams(Jar), 2.f, 1e-3, "and nothing left the jar");
+	EXPECT_NEAR(Pan.TrueGrams, 2.f, 1e-3, "the pan holds what the jar still has");
+	EXPECT_NEAR(ScaleReading(Pan.TrueGrams, Step), 2.f, 1e-4, "and the scale says so");
+
+	// Now the player can see it, and seals a light bag knowing it is one.
+	EXPECT_TRUE(SealBag(Pan, Jar, Plant, Weigh, Eighth, Step, 20.f, Bag), "what the scale shows now can be sealed");
+	EXPECT_NEAR(Bag.TrueGrams, 2.f, 1e-3, "the bag holds what the scale showed");
+	EXPECT_NEAR(Bag.ShownGrams, 2.f, 1e-4, "and its label says the same");
+	EXPECT_TRUE(Bag.Verdict == EBagVerdict::Light, "it is a light bag, and the player could see that");
+	EXPECT_NEAR(Pan.TrueGrams, 0.f, 1e-6, "the pan is empty");
+	EXPECT_NEAR(PlantSim::WeightGrams(Jar), 0.f, 1e-4, "and so is the jar");
+}
+
+SIM_TEST("an emptied jar clears the scale when the pan settles or seal is pressed, and then none of it can be sealed out of the next harvest")
+{
+	const FRules& Rules = RulesRow("VersionOne");
+	const PlantSim::FRules& Plant = Plants().RulesRow("VersionOne");
+	const FStep& Weigh = RecipeRow("Bag_Zip").Steps[0];
+	const float Eighth = OrderGrams("Eighth");
+	for (const bool bPressesSeal : { false, true })
+	{
+		const std::string How = bPressesSeal ? "seal pressed" : "pan settled";
+		PlantSim::FBatch Jar = LastOfTheJar("VersionOne", 5.f);
+		FRandom Random = SeededRandom(12);
+		FPan Pan;
+		EXPECT_TRUE(WeighOut(Pan, Jar, Rules, Eighth, 0.1f, Random) >= 0, How + ": an eighth is on the pan");
+		const float OnThePan = Pan.TrueGrams;
+
+		PlantSim::TakeGrams(Jar, 100.f); // the other player takes everything
+		EXPECT_NEAR(PlantSim::WeightGrams(Jar), 0.f, 1e-6, How + ": the jar is empty");
+		FBag Bag;
+		if (bPressesSeal)
+		{
+			EXPECT_TRUE(!SealBag(Pan, Jar, Plant, Weigh, Eighth, 0.1f, 20.f, Bag), How + ": nothing seals out of an empty jar");
+		}
+		else
+		{
+			EXPECT_NEAR(SettlePan(Pan, Jar), OnThePan, 1e-6, How + ": everything comes off the pan");
+		}
+		EXPECT_TRUE(Pan.TrueGrams == 0.f, How + ": the scale is empty too, no buds stay on it that are nowhere");
+
+		// The next harvest goes into the same jar. Nobody has weighed any of it.
+		Jar = LastOfTheJar("VersionOne", 12.f);
+		EXPECT_TRUE(!SealBag(Pan, Jar, Plant, Weigh, Eighth, 0.1f, 20.f, Bag), How + ": buds nobody weighed don't turn into a bag");
+		EXPECT_NEAR(PlantSim::WeightGrams(Jar), 12.f, 1e-3, How + ": the new harvest is untouched");
+		EXPECT_NEAR(Bag.TrueGrams, 0.f, 1e-6, How + ": and no bag was made");
+	}
+}
+
+SIM_TEST("buds left on the pan while a burp or a day on the line dries the jar: the scale follows the water that left")
+{
+	const PlantSim::FRules& Plant = Plants().RulesRow("VersionOne");
+	const FStep& Weigh = RecipeRow("Bag_Zip").Steps[0];
+	const float Eighth = OrderGrams("Eighth");
+	for (const bool bBurped : { false, true })
+	{
+		const std::string How = bBurped ? "the jar burped" : "a day on the line";
+		PlantSim::FBatch Jar = LastOfTheJar("VersionOne", Eighth);
+		if (bBurped)
+		{
+			// A day with the lid on first: a burp only lets out water the buds have had time to give up.
+			PlantSim::MoveToJar(Jar);
+			for (int Hour = 0; Hour < PlantSim::HoursPerDay; ++Hour)
+			{
+				PlantSim::AdvanceBatchGameHour(Jar, Plant, 1.f);
+			}
+		}
+		FPan Pan;
+		Pan.TrueGrams = PlantSim::WeightGrams(Jar); // the last eighth, all of it on the pan
+		EXPECT_NEAR(ScaleReading(Pan.TrueGrams, 0.1f), Eighth, 1e-4, How + ": the scale reads 3.5");
+		if (bBurped)
+		{
+			// The other player lifts the lid, as often as it takes for the scale to notice.
+			for (int Burp = 0; Burp < 50 && PlantSim::WeightGrams(Jar) >= Eighth - 0.05f; ++Burp)
+			{
+				PlantSim::Burp(Jar, Plant);
+			}
+		}
+		else
+		{
+			for (int Hour = 0; Hour < PlantSim::HoursPerDay; ++Hour)
+			{
+				PlantSim::AdvanceBatchGameHour(Jar, Plant, 1.f);
+			}
+		}
+		const float Left = PlantSim::WeightGrams(Jar);
+		EXPECT_LT(Left, Eighth - 0.05f, How + ": water left the buds, so they weigh less than the scale read");
+
+		FPan Settled = Pan;
+		EXPECT_NEAR(SettlePan(Settled, Jar), Eighth - Left, 1e-3, How + ": settling the pan takes off the weight of the water that left");
+		EXPECT_NEAR(Settled.TrueGrams, Left, 1e-4, How + ": and leaves what the buds weigh now");
+
+		FBag Bag;
+		EXPECT_TRUE(!SealBag(Pan, Jar, Plant, Weigh, Eighth, 0.1f, 20.f, Bag), How + ": a pan nobody settled doesn't seal at the old 3.5");
+		EXPECT_NEAR(Pan.TrueGrams, Left, 1e-4, How + ": the refused seal settles it");
+		EXPECT_TRUE(SealBag(Pan, Jar, Plant, Weigh, Eighth, 0.1f, 20.f, Bag), How + ": the new reading can be sealed");
+		EXPECT_NEAR(Bag.ShownGrams, ScaleReading(Left, 0.1f), 1e-4, How + ": at what the scale showed");
+	}
+}
+
+SIM_TEST("settling the pan takes off only what the jar can't cover, and a pan that isn't a real number settles to empty")
+{
+	PlantSim::FBatch Jar = LastOfTheJar("VersionOne", 5.f);
+	FPan Pan;
+	Pan.TrueGrams = 3.5f;
+	EXPECT_NEAR(SettlePan(Pan, Jar), 0.f, 1e-6, "a jar that covers the pan takes nothing off it");
+	EXPECT_TRUE(Pan.TrueGrams == 3.5f, "and the pan is exactly as it was");
+	const PlantSim::FBatch Before = Jar;
+	PlantSim::TakeGrams(Jar, 3.f);
+	EXPECT_NEAR(SettlePan(Pan, Jar), 1.5f, 1e-3, "with 2 g left in the jar, 1.5 g come off the pan");
+	EXPECT_NEAR(Pan.TrueGrams, 2.f, 1e-3, "and 2 g stay on it");
+	EXPECT_NEAR(GramsLeftOffPan(Jar, Pan), 0.f, 1e-4, "which is the whole jar");
+	EXPECT_NEAR(PlantSim::WeightGrams(Jar), 2.f, 1e-3, "settling never changes the jar");
+	EXPECT_NEAR(SettlePan(Pan, Jar), 0.f, 1e-6, "settling twice is settling once");
+
+	PlantSim::TakeGrams(Jar, 100.f);
+	EXPECT_NEAR(SettlePan(Pan, Jar), 2.f, 1e-3, "an empty jar clears the pan");
+	EXPECT_TRUE(Pan.TrueGrams == 0.f, "to exactly nothing");
+
+	for (const float Broken : { std::nanf(""), -1.f, -INFINITY, INFINITY })
+	{
+		FPan Odd;
+		Odd.TrueGrams = Broken;
+		const float CameOff = SettlePan(Odd, Before);
+		EXPECT_TRUE(Odd.TrueGrams == 0.f, "a pan that is below zero, not a number or without end settles to empty");
+		EXPECT_TRUE(CameOff == 0.f, "and nothing real came off it");
+	}
+}
+
+SIM_TEST("a jar that shrinks by less than the scale can show still seals in one press, and so does a pan holding the whole jar")
+{
+	const FRules& Rules = RulesRow("VersionOne");
+	const PlantSim::FRules& Plant = Plants().RulesRow("VersionOne");
+	const FStep& Weigh = RecipeRow("Bag_Zip").Steps[0];
+	const float Eighth = OrderGrams("Eighth");
+
+	// 3.52 g on the pan read 3.5. The jar shrinks to 3.48 g, which reads 3.5 as well.
+	PlantSim::FBatch Jar = LastOfTheJar("VersionOne", 5.f);
+	FPan Pan;
+	Pan.TrueGrams = 3.52f;
+	PlantSim::TakeGrams(Jar, PlantSim::WeightGrams(Jar) - 3.48f);
+	FBag Bag;
+	EXPECT_TRUE(SealBag(Pan, Jar, Plant, Weigh, Eighth, 0.1f, 20.f, Bag), "the reading didn't change, so the bag seals");
+	EXPECT_NEAR(Bag.TrueGrams, 3.48f, 1e-3, "with what is really there");
+	EXPECT_NEAR(Bag.ShownGrams, Eighth, 1e-4, "labelled with what the scale read all along");
+	EXPECT_TRUE(Bag.Verdict == EBagVerdict::Exact, "and exact, as the scale said");
+
+	// Every bud of a jar on the pan: the jar covers the pan exactly, so nothing has to settle.
+	for (const float ScaleStep : { 0.1f, 0.01f, 0.f })
+	{
+		PlantSim::FBatch Whole = LastOfTheJar("VersionOne", 12.f);
+		FRandom Random = SeededRandom(13);
+		FPan All;
+		for (int Tap = 0; Tap < 1000; ++Tap)
+		{
+			AddToPan(All, Whole, Rules, EGrab::Handful, Random);
+		}
+		FBag Last;
+		EXPECT_TRUE(SealBag(All, Whole, Plant, Weigh, 12.f, ScaleStep, 20.f, Last), "the whole jar seals in one press on a scale with step " + std::to_string(ScaleStep));
+		EXPECT_NEAR(Last.TrueGrams, 12.f, 1e-3, "all 12 g of it");
+		EXPECT_NEAR(PlantSim::WeightGrams(Whole), 0.f, 1e-4, "and the jar is empty");
+	}
+}
+
+SIM_TEST("when the other player takes all that is off the pan, the pan still seals in one press, on a scale that shows every hair")
+{
+	// Taking grams out of a jar rounds, so the jar can end up a few millionths of a gram short
+	// of the pan. That is no reason to refuse a seal, even on a scale that doesn't round at all.
+	const FRules& Rules = RulesRow("VersionOne");
+	const PlantSim::FRules& Plant = Plants().RulesRow("VersionOne");
+	const FStep& Weigh = RecipeRow("Bag_Zip").Steps[0];
+	const float Eighth = OrderGrams("Eighth");
+	int Short = 0;
+	int Tries = 0;
+	for (const float JarGrams : { 5.f, 6.3f, 7.7f, 9.1f, 12.f })
+	{
+		const PlantSim::FBatch Full = LastOfTheJar("VersionOne", JarGrams);
+		for (int Seed = 1; Seed <= 60; ++Seed)
+		{
+			PlantSim::FBatch Jar = Full;
+			FRandom Random = SeededRandom(static_cast<std::uint32_t>(Seed));
+			FPan Pan;
+			if (WeighOut(Pan, Jar, Rules, Eighth, 0.1f, Random) < 0)
+			{
+				continue;
+			}
+			PlantSim::TakeGrams(Jar, GramsLeftOffPan(Jar, Pan)); // all the second player is allowed
+			const float OnThePan = Pan.TrueGrams;
+			const float InTheJar = PlantSim::WeightGrams(Jar);
+			++Tries;
+			Short += InTheJar < OnThePan ? 1 : 0;
+			if (std::fabs(InTheJar - OnThePan) > 1e-4f)
+			{
+				EXPECT_NEAR(InTheJar, OnThePan, 1e-4, "the jar holds what is on the pan and nothing else");
+				continue;
+			}
+			FBag Bag;
+			const bool bSealed = SealBag(Pan, Jar, Plant, Weigh, Eighth, 0.f, 20.f, Bag);
+			if (!bSealed || std::fabs(Bag.TrueGrams - OnThePan) > 1e-4f)
+			{
+				EXPECT_TRUE(bSealed, "the pan seals in one press: " + std::to_string(JarGrams) + " g jar, seed " + std::to_string(Seed) + ", pan "
+					+ std::to_string(OnThePan) + " g, jar left " + std::to_string(InTheJar) + " g");
+				EXPECT_NEAR(Bag.TrueGrams, OnThePan, 1e-4, "with everything that was on it");
+			}
+		}
+	}
+	EXPECT_GT(Tries, 200, "enough pans were weighed");
+	EXPECT_GT(Short, 0, "and at least one jar was left a hair short of its pan, or this test checks nothing");
 }
 
 SIM_TEST("buds still wet from the harvest can't be bagged: they weigh four times as much, and the water isn't for sale")
