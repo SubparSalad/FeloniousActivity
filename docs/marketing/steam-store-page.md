@@ -275,28 +275,28 @@ The [generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9
 
 The capsule is what most people see first and often the only thing they see. It has to say "crime sim, and someone is onto you" at thumbnail size, without showing product.
 
-**The idea: both sides of the door.** Inside a dim studio, the player character stands with one eye to the peephole. On the left, warm grow light leaks around a closet door that isn't quite shut. On the right, red and blue light cuts through the blinds. The name sits across the top, big and plain.
+**The idea: the blinds.** Picked as the logo on 23 December 2026 ([Logo and store art](logo-and-capsules.md)). It's your window seen from outside, at night. Two fingers hold the slats apart and an eye looks out through the gap, with warm light behind it. Red light falls across the blinds from the left and blue from the right, and both show in the eye. The name sits across the lower part in heavy letters cut like slats, red fading to blue. *Them, looking in. You, looking back.*
 
-**The logo is picked: the blinds** (23 December 2026). Four drafts of the logo and the capsules were drawn: the peephole, the chain, the case file and the blinds. See [Logo and store art](logo-and-capsules.md). The brief below came first and describes the older peephole scene, so read it as background until it's rewritten for the blinds. The peephole and the case file grew out of its two ideas.
+Why this one: the boldest colors of the four drafts, and an eye is hard to scroll past. It's PG-13 with nothing to hide: no plant visible, no product, no weapons.
 
-Why this one: it shows the room, the secret and the police in one picture, and the tension reads before the name does. It's PG-13 with nothing to hide: no plant visible, no product, no weapons.
+What it doesn't do: red and blue letters are the hardest to read when tiny, so check the name at 120 x 45 after any change. It could also be a thriller about anything, so the screenshots and the short description have to say crime sim.
 
 **A second idea to try later: the file.** A police case folder on a desk under a lamp, with photos of your front door, your window at night and a power bill clipped to it. It sells the case even harder, but it says less about the hands-on game. Swap it in after a month and compare visits in Steamworks' traffic stats.
 
-| Asset | Size | Brief |
-| --- | --- | --- |
-| Main capsule | 1232 x 706 | The full scene |
-| Header capsule | 920 x 430 | The same scene, cropped around the character and the door. Also used as the library header unless you make one. |
-| Small capsule | 462 x 174 | Mostly the name, with the peephole's light beside it. Steam shrinks it to 120 x 45, so test the name at that size. |
-| Vertical capsule | 748 x 896 | The door, the peephole glowing, the closet light at the bottom, the name at the top |
-| Page background (optional) | 1438 x 810 | The hallway outside 4B at night, dark and quiet, so the text stays readable |
-| Library capsule | 600 x 900 | The vertical scene with the logo |
-| Library hero | 3840 x 1240 | The Halcyon's hallway with no words at all. Keep anything important inside the centered 860 x 380 area, which is never cropped. |
-| Library logo | 1280 wide or 720 tall | The name only, on a transparent background |
-| Shortcut icon | 512 x 512 or 256 x 256 | One shape that still reads at 32 pixels, no words |
-| App icon | 184 x 184, JPG | The same picture. A JPG can't be see-through |
+| Asset | Size | Brief | Drawn? |
+| --- | --- | --- | --- |
+| Main capsule | 1232 x 706 | The eye in the upper half, the name below it | Yes |
+| Header capsule | 920 x 430 | The name on the left, the eye on the right. Also used as the library header unless you make one. | Yes |
+| Small capsule | 462 x 174 | The name alone over closed slats, lit red and blue. Steam shrinks it to 120 x 45. | Yes |
+| Vertical capsule | 748 x 896 | The eye above, the name at the bottom | Yes |
+| Page background (optional) | 1438 x 810 | The blinds' look, dark and quiet, so the text stays readable | Not yet |
+| Library capsule | 600 x 900 | The vertical scene with the logo | Not yet |
+| Library hero | 3840 x 1240 | The blinds' look with no words at all. Keep anything important inside the centered 860 x 380 area, which is never cropped. | Not yet |
+| Library logo | 1280 wide or 720 tall | The name only, on a transparent background | Yes |
+| Shortcut icon | 512 x 512 or 256 x 256 | The eye between the slats, no words. It has to read at 32 pixels. | Yes |
+| App icon | 184 x 184, JPG | The same picture. A JPG can't be see-through | Yes |
 
-Sizes are from Steam's [standard assets](https://partner.steamgames.com/doc/store/assets/standard?language=english), [library assets](https://partner.steamgames.com/doc/store/assets/libraryassets) and [icons](https://partner.steamgames.com/doc/store/assets/community) pages, checked again on 22 December 2026. Gray boxes can't carry this, so it waits for the room's art pass. The marketing plan's suggestion stands: a human artist finishing the main capsule from the game's own art would help it read as cared-for.
+Sizes are from Steam's [standard assets](https://partner.steamgames.com/doc/store/assets/standard?language=english), [library assets](https://partner.steamgames.com/doc/store/assets/libraryassets) and [icons](https://partner.steamgames.com/doc/store/assets/community) pages, checked again on 22 December 2026. The pictures marked Yes are drafts, not final art. The marketing plan's suggestion stands: a human artist finishing the main capsule from the game's own art would help it read as cared-for.
 
 ## Screenshot brief
 

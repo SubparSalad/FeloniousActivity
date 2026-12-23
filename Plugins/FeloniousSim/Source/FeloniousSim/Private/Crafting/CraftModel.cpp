@@ -351,6 +351,7 @@ namespace CraftSim
 
 	float AddToPan(FPan& Pan, const PlantSim::FBatch& Batch, const FRules& Rules, EGrab Grab, FRandom& Random)
 	{
+		SettlePan(Pan, Batch);
 		const float Added = Smaller(GrabSize(Rules, Grab, Random), GramsLeftOffPan(Batch, Pan));
 		if (!(Added > 0.f))
 		{
@@ -360,8 +361,9 @@ namespace CraftSim
 		return Added;
 	}
 
-	float TakeFromPan(FPan& Pan, const FRules& Rules, EGrab Grab, FRandom& Random)
+	float TakeFromPan(FPan& Pan, const PlantSim::FBatch& Batch, const FRules& Rules, EGrab Grab, FRandom& Random)
 	{
+		SettlePan(Pan, Batch);
 		const float Taken = Smaller(GrabSize(Rules, Grab, Random), Positive(Pan.TrueGrams));
 		if (!(Taken > 0.f))
 		{
@@ -369,6 +371,12 @@ namespace CraftSim
 		}
 		Pan.TrueGrams = Positive(Pan.TrueGrams - Taken);
 		return Taken;
+	}
+
+	float ReadPan(FPan& Pan, const PlantSim::FBatch& Batch, float StepGrams, float DriftGrams)
+	{
+		SettlePan(Pan, Batch);
+		return ScaleReading(Pan.TrueGrams, StepGrams, DriftGrams);
 	}
 
 	EBagVerdict VerdictFor(float TrueGrams, float TargetGrams, float ExactBand)
