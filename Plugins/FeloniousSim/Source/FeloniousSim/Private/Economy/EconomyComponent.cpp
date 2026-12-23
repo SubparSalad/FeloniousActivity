@@ -198,6 +198,10 @@ EEconomyOfferResult UEconomyComponent::DebugOfferBag(int32 OrderId, float Grams,
 	EconomySim::FBag Bag;
 	Bag.Grams = Grams;
 	Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return EEconomyOfferResult::NotAtDoor;
+	}
 	if (!FMath::IsFinite(Safety))
 	{
 		// A counter-offer keeps the bag on the order, and a save with such a bag is refused on loading.
@@ -325,7 +329,7 @@ void UEconomyComponent::DebugSetTrust(FName Customer, float Trust)
 		return;
 	}
 	Model.Regulars[static_cast<size_t>(Index)].Trust = FMath::Clamp(static_cast<double>(Trust), 0.0, 100.0);
-	Publish({}); // so the change is saved and shown, as with Debug Set Cash
+	Publish({}); // so the change is saved, as with Debug Set Cash
 }
 
 bool UEconomyComponent::RestoreFromSave()
