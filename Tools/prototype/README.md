@@ -37,6 +37,10 @@ Those times are the browser game's own. It plays the PC demo's week at a phone's
 
 Why these numbers, what was measured and what to watch for when you play: [the phone's pace](../../docs/mobile-game.md#the-phones-pace).
 
+## Kept quick on old phones
+
+`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), or when pictures and sounds pass 2 MB together. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
+
 ## Try a different number
 
 **On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number, at the pace Settings is on: the day's mark sits at 12 minutes with Phone pace on and at 15 with it off. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
@@ -72,6 +76,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player |
 | The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
+| Nothing keeps score until a later demo | Version one's twelve [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for every product name. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | A day is 15 real minutes, and the first customer of a run knocks in the evening like everybody after them | A day is 12 minutes, and the first customer of a run knocks about a minute after their first text, so the first sale fits a short sitting ([Phone pace](#phone-pace)). **Settings, Controls, Phone pace** turns it off for your next new run |
@@ -86,7 +91,7 @@ A few numbers have no column in the game's tables, because they belong to this p
 | --- | --- | --- |
 | The game core | `core/` | A one-player server in C++ around the simulation: the clock, the pot and the lamp, the trays, the scale and the bags, the phone, the door, the jar, sleep, saves and the session log. `core/core.js` is the thin JavaScript side of it: it finishes the sentences and keeps the save and the logs in the browser. |
 | The screens | `web/` | The touch page: plain HTML, CSS and JavaScript, drawn in code. It shows what the core says and sends what the player does. It never changes a number itself. |
-| The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines of later versions. |
+| The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines and achievements of later versions. |
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
 
@@ -116,7 +121,8 @@ Wiring one in takes, besides loading it and its styles:
 6. **The goal strip says the right thing** at each step of a first day, and after that day never says anything about water, light or when to cut. A tick is only for a step you finished, and the sum counts up without going back and ends exact.
 7. **The morning is true.** The heights on the bedtime and morning cards add up, closing the game passes one night and never two, a run without a remembered evening still opens, and no line gives away that a plant is ripe.
 8. **Holding Add never adds behind your back.** Every way to press it, by finger, mouse and keyboard: a tap is one grab, a hold goes on at one beat, and lifting, sliding off, leaving the page or closing the scale ends it.
-9. **Phone pace does what it says, and no more.** The first knock of a run comes about two game hours after the first text and inside four real minutes, and the next customer knocks in the evening as before. A customer waits the same 75 real seconds at the door. A saved run goes on at the pace it started with, whatever the page was playing, a run from before there was a phone pace opens at the PC demo's, and the playtest report plays a run by the row its log names.
-10. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
+9. **The sticker book counts what happened.** The robot's weeks earn what they should and nothing they shouldn't. The book outlasts a new run, an eviction and a copied save, opening an older save counts nothing twice, two tabs take nothing from each other, and only a new run takes over the book's streak of exact bags. A save from before the book gets what it can prove, and its counts and names are kept when a New run or a pasted save takes its place. A damaged book is put aside and recovered from the save where it can be, and a book from a newer page is left alone.
+10. **Phone pace does what it says, and no more.** The first knock of a run comes about two game hours after the first text and inside four real minutes, and the next customer knocks in the evening as before. A customer waits the same 75 real seconds at the door. A saved run goes on at the pace it started with, whatever the page was playing, a run from before there was a phone pace opens at the PC demo's, and the playtest report plays a run by the row its log names.
+11. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
 
 What no test can say is whether it's fun. That part is yours.

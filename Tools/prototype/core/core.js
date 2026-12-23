@@ -11,6 +11,9 @@ const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 const MINUTES_PER_DAY = 1440;
 const LOUD = 'Pruitt'; // MGMT writes in capitals, and so do the words filled into its texts
 const KEY = 'felonious-prototype.';
+// The sticker book's key. A later format takes a new one and merges this one in: older tabs keep writing `book`.
+const BOOK = 'book';
+const UNREAD = 'book.unread'; // an unreadable one, put aside
 const LOGS_KEPT = 20;
 const WRITE_EVERY_MS = 1000;
 
@@ -80,6 +83,8 @@ function openStorage() {
     waits: (name) => memory.has(name),
     // Whether that is for want of room, rather than a browser that keeps nothing at all.
     full: (name) => !forgets && memory.has(name),
+    // What the device itself holds, which may be another tab's.
+    held: (name) => (real ? real.getItem(KEY + name) : memory.get(name)) ?? null,
     get(name) {
       // What only this page holds is out of date once another tab has the run.
       return real && (!memory.has(name) || !ours()) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
@@ -206,11 +211,13 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   let sitting = null; // { id, tester, started }, and { numbers } where the run changed some
   let writtenSaves = -1;
   let lastWrite = 0;
+  let bookSeen; // the device's sticker book as this run last took it in, if it has
+  let ownBook = ''; // this page's own at its last write, even if the device refused it
 
   // The core sends the parts of the view that changed; the page always gets the whole of it.
   function play(line) {
     const reply = ask(String(line).replace(/[\r\n\0]+/g, ' '));
-    reply.changed = Object.keys(reply.view);
+    reply.changed = Object.keys(reply.view ?? {});
     view = { ...view, ...reply.view };
     reply.view = view;
     return reply;
@@ -235,6 +242,37 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     }
   }
 
+  // Puts the device's sticker book into the run, unless it has had it already: a new run has none
+  // of it, and another tab may have added to it. False if that book has to stay: a newer page's, or
+  // an unreadable one there is no room to put aside.
+  function keepBook(replies = [], verb = 'book', opened = '') {
+    const stored = storage.held(BOOK);
+    if (stored === bookSeen) return true;
+    const add = (text) => {
+      if (!text?.trim()) return 'None';
+      const reply = play(`${verb} ${text}`);
+      replies.push(reply);
+      if (reply.ok) verb = 'book'; // only the first one's streak goes on
+      return reply.why ?? 'BadSave'; // none if the core took it for a question
+    };
+    if (ownBook !== stored) add(ownBook);
+    const why = add(stored);
+    if (why) {
+      // The device's save has a book too. With no other there, it may be from before the book: its
+      // sales count then, but not a Sandbox run's. The run just opened from it holds its own already, and
+      // gets its stickers at bedtime.
+      const { save, changes } = numbers.split(storage.held('save') ?? '');
+      if (save !== opened && (why !== 'None' || Object.keys(changes).length === 0)) add(ask(`book of ${save}`).book);
+    }
+    if (why === 'NewerSave') return false;
+    if (why === 'BadSave') {
+      storage.set(UNREAD, stored);
+      if (storage.held(UNREAD) !== stored) return false;
+    }
+    bookSeen = stored;
+    return true;
+  }
+
   // Writes the game exactly as it stands.
   function write() {
     if (!sitting || !storage.ours()) return;
@@ -251,13 +289,20 @@ export async function loadCore({ engine: wanted = '' } = {}) {
         storage.remove(`log.${others.splice(oldest, 1)[0].id}`);
       }
     };
+    const bookIsOurs = keepBook(); // before the save is asked for, so it has the book too
     const save = view.phase === 'evicted' ? null : numbers.join(ask('save').save, playing);
+    ownBook = ask('book').book; // the sticker book outlasts the run
     const log = ask('log').log;
     const mine = { ...sitting, day: view.clock.day, realMinutes: Math.round(ask('truth').sittingMs / 6000) / 10 };
     if (save === null) storage.remove('save'); // that run is over
     else put('save', () => save);
     put(`log.${sitting.id}`, () => log);
     put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
+    // Last, so that on a full device it takes no room the run or the list needs. The save holds it too.
+    if (bookIsOurs && ownBook) {
+      put(BOOK, () => ownBook);
+      if (storage.held(BOOK) === ownBook) bookSeen = ownBook;
+    }
   }
 
   // While playing, only when the game has something new worth keeping, and not too often.
@@ -288,6 +333,12 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     }
     if (reply.ok) {
       playing = numbers.clean(changes, rules.gameRules);
+      // A Sandbox run earns no stickers. Every run gets the device's book, and a new one its streak.
+      const extra = [];
+      if (Object.keys(playing).length > 0) extra.push(play('sandbox'));
+      bookSeen = undefined; // this run hasn't had it yet
+      keepBook(extra, line.startsWith('new') ? 'book new' : 'book', line.slice('resume '.length));
+      reply = { ...reply, view, changed: [...new Set([reply, ...extra].flatMap((one) => one.changed))] };
       const taken = new Set(logIndex().map((entry) => entry.id));
       let id = Date.now().toString(36);
       while (taken.has(id)) id += 'b';
@@ -416,6 +467,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     forget() {
       storage.clear();
       sitting = null;
+      ownBook = '';
     },
   };
 }
