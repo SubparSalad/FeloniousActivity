@@ -168,9 +168,30 @@ SIM_TEST("run card: it counts money, bags, lost customers and your own best bud,
 	EXPECT_TRUE(Card.Stars == 3 && Card.Day == LastDay && Card.Ending == EEnding::Finished, "three stars on day 14");
 	const RunEndSim::FRunCard Nothing = RunEndSim::MakeRunCard({}, Economy, Setup(), Rules, LastDay, 0.f);
 	EXPECT_TRUE(!Nothing.bGoodBud && !Nothing.bEarnedEnough && Nothing.Stars == 1, "the starting jar alone earns no bud star");
+	EXPECT_TRUE(Card.CashUSD == static_cast<double>(Economy.Cash) / EconomySim::CentsPerDollar && Card.TargetUSD == Rules.EarnedUSD
+		&& Card.GoodScore == Rules.GoodBudScore, "the jar and the two targets are on the card");
+	RunEndSim::FRunTally Uncut;
+	RunEndSim::NoteOwnBud(Uncut, Cut);
+	EXPECT_TRUE(!RunEndSim::MakeRunCard(Uncut, Economy, Setup(), Rules, LastDay, 0.f).bGoodBud, "no bud star without a harvest");
+
+	// A bill of nothing isn't a rent, and nobody lost after the last day counts.
+	EconomySim::FEvents Later(2);
+	Later[0].Type = EconomySim::EEventType::BillPaid;
+	Later[0].Bill = 0;
+	Later[0].Amount = 0;
+	Later[1].Type = EconomySim::EEventType::WalkedAway;
+	Later[1].Minute = EconomySim::StartOfDay(LastDay + 1);
+	RunEndSim::FRunTally After;
+	RunEndSim::CountEvents(After, Later, LastDay);
+	EXPECT_TRUE(After.RentsPaid == 0 && After.CustomersLost == 0, "neither is counted");
+
+	EconomySim::FEconomy Early = Start(Plenty);
+	RunEndSim::FRunTally EarlyNights;
+	To(Early, EconomySim::StartOfDay(3), EarlyNights);
+	EXPECT_TRUE(RunEndSim::MakeRunCard({}, Early, Setup(), Rules, LastDay, 0.f).Day == 3, "a running card says which day it is");
 }
 
-SIM_TEST("run card: it is taken when the run is over, playing on doesn't change it, and only a later eviction replaces it")
+SIM_TEST("run card: it is taken once, when the run is over, and nothing later changes it")
 {
 	const RunEndSim::FRunCardRules Rules = SimTest::LoadRunCardRules(Data());
 	const EconomySim::FSetup& Grace = WithGrace();
@@ -210,10 +231,8 @@ SIM_TEST("run card: it is taken when the run is over, playing on doesn't change 
 	To(Economy, EconomySim::StartOfDay(32) - 1, Tally, Grace);
 	EXPECT_TRUE(!Take(), "still late, not out");
 	To(Economy, EconomySim::StartOfDay(32), Tally, Grace);
-	EXPECT_TRUE(Take() && Kept.Card.Ending == EEnding::Evicted && Kept.Card.Stars == 0 && Kept.Card.Day == 31 && Kept.Card.LeftGrams == 30.f,
-		"the eviction replaces it");
-	To(Economy, EconomySim::StartOfDay(40), Tally, Grace);
-	EXPECT_TRUE(!Take() && Kept.Card.Day == 31, "once");
+	EXPECT_TRUE(Economy.bEvicted && !Take(), "a later eviction has its own screen");
+	EXPECT_TRUE(Kept.Card.Ending == EEnding::Finished && Kept.Card.Stars == First.Stars && Kept.Card.Day == First.Day, "the card stays");
 }
 
 SIM_TEST("run card: a late last rent holds it back to the last night it can be paid, and then the run is over either way")

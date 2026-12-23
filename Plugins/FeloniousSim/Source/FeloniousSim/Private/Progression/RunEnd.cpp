@@ -36,7 +36,7 @@ namespace RunEndSim
 	{
 		for (const EconomySim::FEvent& Event : Events)
 		{
-			// Money, bags and grams stop at the midnight that ends the last day.
+			// Money, bags, grams and lost customers stop at the midnight that ends the last day.
 			const bool bInTime = LastDay <= 0 || EconomySim::DayOf(Event.Minute) <= LastDay;
 			switch (Event.Type)
 			{
@@ -55,7 +55,7 @@ namespace RunEndSim
 				break;
 			case EconomySim::EEventType::WalkedAway:
 			case EconomySim::EEventType::VisitorLeft:
-				Tally.CustomersLost += 1;
+				Tally.CustomersLost += bInTime ? 1 : 0;
 				break;
 			case EconomySim::EEventType::BillPaid:
 				Tally.RentsPaid += Event.Bill == RentBill && Event.Amount > 0 ? 1 : 0; // a bill of nothing isn't a rent
@@ -119,9 +119,7 @@ namespace RunEndSim
 	bool TakeRunCard(FKeptCard& Kept, const FRunTally& Tally, const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup,
 		const FRunCardRules& Rules, int LastDay, float LeftGrams)
 	{
-		const EEnding Ending = EndOf(Economy, Setup, LastDay);
-		const bool bEvictedSince = Kept.bTaken && Kept.Card.Ending == EEnding::Finished && Ending == EEnding::Evicted;
-		if (Ending == EEnding::Running || (Kept.bTaken && !bEvictedSince))
+		if (Kept.bTaken || EndOf(Economy, Setup, LastDay) == EEnding::Running)
 		{
 			return false;
 		}

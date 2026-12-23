@@ -45,6 +45,8 @@ namespace RunEndSim
 		PlantSim::EGrade BestGrade = PlantSim::EGrade::Shake;
 	};
 
+	// BestGrade means nothing while BestScore is 0 (no bud of your own was ready to judge):
+	// show no grade then.
 	struct FRunCard
 	{
 		EEnding Ending = EEnding::Running;
@@ -81,7 +83,7 @@ namespace RunEndSim
 	EEnding EndOf(const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, int LastDay);
 
 	// Adds what happened to the tally. Give it each event once. From the midnight that ends
-	// LastDay on, sales, tips, repayments and pre-rolls add no money, bags or grams; 0 never stops.
+	// LastDay on, sales, tips, repayments, pre-rolls and lost customers add nothing; 0 never stops.
 	void CountEvents(FRunTally& Tally, const EconomySim::FEvents& Events, int LastDay);
 
 	// A plant of your own was cut: its report card. It counts as a harvest either way,
@@ -96,9 +98,10 @@ namespace RunEndSim
 	FRunCard MakeRunCard(const FRunTally& Tally, const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup,
 		const FRunCardRules& Rules, int LastDay, float LeftGrams);
 
-	// True when there is a new card to show, which Kept then holds: the first time the run is
-	// over, and once more if a run that had finished and kept playing is evicted. Otherwise
-	// Kept is left as it is. Ask each time the clock has moved.
+	// True once: the first time the run is over, when Kept takes its card. After that Kept is
+	// left as it is, so playing on (or a later eviction, which has its own screen) can't
+	// change what the card said. Ask after counting the events of each step, never before:
+	// asked first, the last night's rent is missing from the card.
 	bool TakeRunCard(FKeptCard& Kept, const FRunTally& Tally, const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup,
 		const FRunCardRules& Rules, int LastDay, float LeftGrams);
 }
