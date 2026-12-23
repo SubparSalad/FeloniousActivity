@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -676,4 +677,137 @@ SIM_TEST("with the main save file and the journal both damaged, it says the newe
 	Try("a change in the middle damaged", Starts[60] + 12, Starts.back(), Newer);
 	Try("its last change cut off", 0, Starts.back() - 3, Newer);
 	Try("only one change in it, and that one cut off", 0, Starts[1] - 3, 1);
+}
+
+// ---- Save folders put back by hand ----
+//
+// Nothing the game does itself leaves these behind. A player does, by copying a kept copy of
+// the save back over the folder instead of replacing the folder, or by copying one file of it;
+// so does a program that keeps two PCs' folders the same, one file at a time.
+
+namespace
+{
+	// A run that sells a bag at every step: the cash and the bags left always change together.
+	// OutCopies gets the files as they were after the steps asked for, as a copy of the folder would hold them.
+	void PlaySales(FMemoryStorage& Disk, int Steps, const std::set<int>& CopyAfter, std::map<int, std::map<std::string, FBytes>>& OutCopies, int TidyEvery = 10)
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		for (int Step = 1; Step <= Steps; ++Step)
+		{
+			Store.Apply({ { { 200, "Cash" }, false, Text("$" + std::to_string(Step * 10)) }, { { 200, "Bags" }, false, Text(std::to_string(100 - Step)) } });
+			if (CopyAfter.count(Step) == 1)
+			{
+				OutCopies[Step] = Disk.Files;
+			}
+			if (Step % TidyEvery == 0)
+			{
+				Store.Compact(); // the player slept
+			}
+		}
+	}
+
+	// Whether the save is the run exactly as it was after this step.
+	bool IsStep(const FSections& Sections, int Step)
+	{
+		return Sections.size() == 2 && Holds(Sections, "Cash", "$" + std::to_string(Step * 10)) && Holds(Sections, "Bags", std::to_string(100 - Step));
+	}
+
+	// Which step the save is at, or 0 if the cash and the bags are from different moments.
+	int StepOf(const FSections& Sections)
+	{
+		for (int Step = 1; Step <= 100; ++Step)
+		{
+			if (IsStep(Sections, Step))
+			{
+				return Step;
+			}
+		}
+		return 0;
+	}
+}
+
+SIM_TEST("a kept copy of the save copied back over the folder is the run that loads, not the spare file the newer run left beside it")
+{
+	FMemoryStorage Disk;
+	std::map<int, std::map<std::string, FBytes>> Copies;
+	PlaySales(Disk, 40, { 5, 25 }, Copies);
+	EXPECT_TRUE(Disk.Files.count(Backup) == 1 && Copies[5].count(Backup) == 0, "the run has a spare file by now, and the copy from its first hour has none");
+
+	// The copy from the first session goes back over the folder. Its files replace the ones of
+	// the same name, and the newer run's spare file stays where it was.
+	FMemoryStorage Early = Disk;
+	for (const auto& [Name, Bytes] : Copies[5])
+	{
+		Early.Files[Name] = Bytes;
+	}
+	FLoadReport Report;
+	FSections Sections = SimTest::Reopen(Early, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.bCanWrite && Report.SnapshotFile == Snapshot, "the main file that was put back is the one that loads: " + Report.SnapshotFile);
+	EXPECT_TRUE(IsStep(Sections, 5), "and the run is where the copy was made, at step 5, not at step " + std::to_string(StepOf(Sections)));
+	EXPECT_TRUE(Report.ChangesLost == 0 && Report.Problem.empty(), "nothing is called lost or damaged");
+	EXPECT_TRUE(Report.Notes.size() == 1 && Report.Notes[0].find("was passed over") != std::string::npos, "and the log says the spare file was passed over");
+	Sections = SimTest::Reopen(Early, &Report);
+	EXPECT_TRUE(IsStep(Sections, 5) && Report.Notes.empty(), "and it is still there at the next start, with nothing more to say");
+
+	// A later copy has a spare file of its own, so every file is replaced.
+	FMemoryStorage Later = Disk;
+	for (const auto& [Name, Bytes] : Copies[25])
+	{
+		Later.Files[Name] = Bytes;
+	}
+	Sections = SimTest::Reopen(Later, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 25), "a copy from step 25 loads as step 25");
+}
+
+SIM_TEST("one file of a kept copy put back alone loads as a moment the run really had, never as cash from one and bags from another")
+{
+	FMemoryStorage Disk;
+	std::map<int, std::map<std::string, FBytes>> Copies;
+	PlaySales(Disk, 43, { 25, 43 }, Copies);
+
+	// Only the main file of the older copy, beside the newer run's journal and spare.
+	FMemoryStorage OnlyMain = Disk;
+	OnlyMain.Files[Snapshot] = Copies[25].at(Snapshot);
+	FLoadReport Report;
+	FSections Sections = SimTest::Reopen(OnlyMain, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 20), "the main file loads as it is, the run at its last sleep before the copy (step 20), not step " + std::to_string(StepOf(Sections)));
+	EXPECT_TRUE(Report.ChangesLost == 23 && Report.JournalRecordsApplied == 0, "the newer run's journal goes on from step 40, so none of it is put on top of step 20");
+	EXPECT_TRUE(Report.Notes.size() == 2 && Report.Notes[0].find("Run.fasave.backup is from a later moment") != std::string::npos
+		&& Report.Notes[1].find("loaded from Run.fasave alone") != std::string::npos && Report.Notes[1].find("is damaged") == std::string::npos,
+		"and the log says what happened to the spare and to the journal, without calling a good file damaged");
+	EXPECT_TRUE(OnlyMain.Files.count("Run.fajournal.damaged") == 1, "and they are kept beside the save for a bug report");
+
+	// Only the journal of the older copy, beside the newer run's main file.
+	FMemoryStorage OnlyJournal = Disk;
+	OnlyJournal.Files["Run.fajournal"] = Copies[25].at("Run.fajournal");
+	Sections = SimTest::Reopen(OnlyJournal, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 40), "an older journal changes nothing: every change in it is already in the main file");
+
+	// The main file deleted by hand: the spare is the newest whole copy there is.
+	FMemoryStorage NoMain = Disk;
+	NoMain.Files.erase(Snapshot);
+	Sections = SimTest::Reopen(NoMain, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.SnapshotFile == Backup && IsStep(Sections, 30), "without a main file the spare loads, as step 30");
+	EXPECT_TRUE(StepOf(Sections) != 0, "and the journal's later changes are not put on top of it");
+
+	// The spare put where the main file was, to go back one sleep.
+	FMemoryStorage SpareAsMain = Disk;
+	SpareAsMain.Files[Snapshot] = SpareAsMain.Files.at(Backup);
+	Sections = SimTest::Reopen(SpareAsMain, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 30), "the spare copied over the main file goes back one sleep, to step 30");
+
+	// The two files swapped by name, and an empty file where each should be.
+	FMemoryStorage Swapped = Disk;
+	std::swap(Swapped.Files.at(Snapshot), Swapped.Files.at("Run.fajournal"));
+	Sections = SimTest::Reopen(Swapped, &Report);
+	EXPECT_TRUE(Report.bLoaded && IsStep(Sections, 30) && Report.SnapshotFile == Backup, "a journal named as the main file isn't a save: the spare loads");
+	for (const std::string& Emptied : { Snapshot, std::string("Run.fajournal"), Backup })
+	{
+		FMemoryStorage Empty = Disk;
+		Empty.Files[Emptied].clear();
+		Sections = SimTest::Reopen(Empty, &Report);
+		EXPECT_TRUE(Report.bLoaded && StepOf(Sections) != 0, "with " + Emptied + " emptied the save still loads as one moment of the run");
+		EXPECT_TRUE(StepOf(Sections) == (Emptied == Snapshot ? 30 : Emptied == Backup ? 43 : 40), Emptied + " emptied loads step " + std::to_string(StepOf(Sections)));
+	}
 }

@@ -446,10 +446,13 @@ namespace SaveSim
 		};
 
 		// 1. The snapshot. A crash while compacting can leave the newest one in the
-		// .next file, so every candidate is read and the newest good one wins.
+		// .next file, so every candidate is read and the newest good one wins. The
+		// backup is the exception: it only counts when the main file is missing or damaged.
 		bool bAnySnapshotFile = false;
 		bool bFoundGood = false;
 		bool bMainDamaged = false;
+		bool bMainGood = false;
+		std::uint64_t MainSequence = 0;
 		const std::string Candidates[] = { SnapshotName(), NextName(), BackupName() };
 		for (const std::string& Name : Candidates)
 		{
@@ -488,6 +491,23 @@ namespace SaveSim
 					Report.Notes.push_back(Name + " is damaged and was skipped.");
 				}
 				continue;
+			}
+			// The backup is the main file from one tidy-up earlier, so beside a good main file it is
+			// never the newer of the two. One that says it is was left by another copy of the run:
+			// a kept copy of the save was put back over this folder, and its own files replaced only
+			// the ones of the same name. Loading it would quietly undo what the player put back.
+			if (Name == BackupName() && bMainGood)
+			{
+				if (ReadSequence > MainSequence)
+				{
+					Report.Notes.push_back(Name + " is from a later moment than " + SnapshotName() + ", so it belongs to another copy of this save and was passed over.");
+				}
+				continue;
+			}
+			if (Name == SnapshotName())
+			{
+				bMainGood = true;
+				MainSequence = ReadSequence;
 			}
 			if (!bFoundGood || ReadSequence > Sequence)
 			{
@@ -629,7 +649,12 @@ namespace SaveSim
 		if (Lost > 0 && (bMissing || (bMainDamaged && Report.SnapshotFile == BackupName() && Report.JournalRecordsApplied == 0)))
 		{
 			bKeepJournalCopy = true;
-			Report.Notes.push_back("The newest changes, at least " + HowMany + ", couldn't be used because the main save file is damaged; the save was loaded from the backup.");
+			Report.Notes.push_back(Report.SnapshotFile == BackupName()
+				? "The newest changes, at least " + HowMany + ", couldn't be used because the main save file is damaged; the save was loaded from the backup."
+				// A good main file with changes missing after it: the journal is from a later moment of
+				// the run than the file beside it, as when one file of a kept copy is put back alone.
+				: "The journal goes on from a later moment than " + Report.SnapshotFile + ", so its changes (at least " + HowMany
+					+ " since then) couldn't be used; the save was loaded from " + Report.SnapshotFile + " alone.");
 		}
 		else if (bJournalDamaged)
 		{
