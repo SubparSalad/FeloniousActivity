@@ -1,6 +1,6 @@
 # Where everything stands
 
-What exists for each part of the game, what comes next and which choices are open. `python3 Tools/status.py` makes this page from what is really in the repository, so don't edit it by hand: change [the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml) and run it again.
+What exists for each part of the game, what comes next and which choices are open. `python3 Tools/status.py` makes this page from what is really in the repository, so don't edit it by hand and leave it out of pull requests: change [the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml), and the daily checks bring this page up to date. It can be a day behind.
 
 <!-- The part up to the next marker follows the Unreal project. -->
 
@@ -69,7 +69,6 @@ Months 9 to 15, with demo version 2.
 | [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
-| [The deputy on your street](street-deputy.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
 | [After the arrest](after-the-arrest.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Learning recipes from the room and from people](../Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 
@@ -79,7 +78,7 @@ Around month 15.
 
 | Part | Design | Numbers | Tested code | Words and drawings | Art and sound | Next |
 | --- | :---: | :---: | :---: | :---: | :---: | --- |
-| [The deputy test](proposals/solo-cop-career.md) | ✅ | ✅ | ✅ | ⬜ |  | Claude can prepare its words and drawings |
+| [The deputy test](proposals/solo-cop-career.md) | ✅ | ⬜ | ⬜ | ⬜ |  | Claude can prepare its numbers, its code and its words and drawings |
 
 ### Stage 3: a neighborhood
 
@@ -316,4 +315,5 @@ New ideas, by number. One gets built after you keep it.
 
 These arrived without being added to a part of the game in `Tools/status/systems.toml`.
 
+- [docs/demo-readiness.md](demo-readiness.md)
 - [docs/research/cannabis-books.md](research/cannabis-books.md)
