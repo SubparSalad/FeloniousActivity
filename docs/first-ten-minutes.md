@@ -1,5 +1,7 @@
 # The first ten minutes
 
+> **Strain names changed on 23 December 2026.** This page uses the old ones. Short Notice is now Northern Lights Auto, Quiet Neighbor is Master Kush and Rent Party is Maui Wowie ([why](research/cannabis-books.md#strains-and-breeding)).
+
 How version one of the one-room demo teaches itself: what the player sees when the game starts, how each control and system gets introduced, what happens to a player who ignores everything, and how a second player is brought in. The room does the teaching. The only on-screen help is the look-at prompt, which shows which key does what, and one line on the end-of-day summary.
 
 Nothing here is a feature of its own. Each piece goes in with the build-order feature it belongs to ([what this adds to the build order](#what-this-adds-to-the-build-order)). Version one has no tutorial texts: Plumber's lessons by text (#217) and the short goal list (#220) arrive in version 3 and sit on top of this design, which stays the fallback underneath them.

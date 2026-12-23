@@ -162,6 +162,11 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 DoorWaitMinutes = 60;
 
+	/** The run's very first customer knocks this many in-game hours after their text, so the first sale comes early.
+	    0 means they knock in the evening like every other customer. Only the browser game's Phone preset uses it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 FirstVisitHoursAfterText = 0;
+
 	/** Days rent can be late before eviction. 0 means evicted on rent day if the jar can't pay. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 EvictionDaysLate = 0;

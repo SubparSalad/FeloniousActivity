@@ -546,9 +546,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The morning after the first harvest: three starter strains (idea #288).*
 
-**Plumber:** next one's your pick. short notice, same as before. quiet neighbor. rent party
+**Plumber:** next one's your pick. northern lights, same as before. master kush. maui wowie
 
-**Plumber:** quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
+**Plumber:** master kush keeps to itself. maui wowie pays better, and they can smell it from the stairs
 
 - ▸ *Which one sells best?* → `03`
 - ▸ *Which one's safest?* → `04`
@@ -559,7 +559,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 → `05`
 
-`04` **Plumber:** none of them. quiet's the closest
+`04` **Plumber:** none of them. master kush is the closest
 
 `05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
 
@@ -3460,7 +3460,6 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Thanks** · at the door · v1
 
 - Thank you. You're the most dependable person in my life. That's not a compliment to my life.
-- Thank you. That was my errand for today. I had one errand and I did it well.
 - Thank you. I'm going to lean here one more minute. It isn't you. It's the four flights back down.
 - Thank you. I'll walk home past the depot. It isn't on the way. It's never been on the way.
 - Thank you. I've written you on the calendar. You're the only thing on it that isn't trash day.
@@ -3468,6 +3467,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Thanks_Again** · at the door · v1
 
+- Thank you. That was my errand for today. I had one errand and I did it well.
 - Thank you. All fives again. I ask for them specially. The woman at the bank has stopped asking why.
 
 **LightBag** · at the door · v1
@@ -7219,9 +7219,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
 **Inspect_SeedPacket** · looking at something · v1  
-*Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off.*
+*Shows once for each player, the first time they pick up the seed packet. Northern Lights Auto is the strain's name, so another strain needs its own situation. Auto is short for autoflower: it flowers by age.*
 
-- Short Notice, says the packet. That's also how my last job ended.
+- Northern Lights Auto, says the packet. People fly a long way to see those. Mine are going in a closet.
 
 **Inspect_Soil** · looking at something · v1  
 *Shows once for each player, the first time they pick up the potting mix.*
@@ -7608,15 +7608,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_Strain_ShortNotice** · paper note · v4
 
-- Short Notice. Small and quick. Flowers when it feels like it.
+- Northern Lights Auto. Small and quick. Flowers when it feels like it.
 
 **Journal_Strain_QuietNeighbor** · paper note · v4
 
-- Quiet Neighbor. Smells like a hike. Won't flower unless it gets a long, dark night, every night.
+- Master Kush. Smells like a church in the woods. Won't flower unless it gets a long, dark night, every night.
 
 **Journal_Strain_RentParty** · paper note · v4
 
-- Rent Party. Huge. You can smell it from the stairs. Takes its time, and wants its nights dark.
+- Maui Wowie. Pineapple, all the way to the stairs. Takes its time, and wants its nights dark.
 
 **Journal_Strain_Bagseed** · paper note · v4  
 *Male plants make no buds (#292).*
@@ -7681,11 +7681,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
-- Quiet Neighbor. I've lived next to a lot of people, and never one of those.
+- Master Kush. Master of what, the packet doesn't say.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 
-- Rent Party. Big, loud, and the whole floor finds out. It's right there in the name.
+- Maui Wowie. The closest I'm getting to a beach this year.
 
 **Inspect_SeedPacket_Bagseed** · looking at something · v4
 

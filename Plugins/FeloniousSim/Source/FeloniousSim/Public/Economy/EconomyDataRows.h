@@ -224,7 +224,7 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FString Slice;
 
-	/** Strain name shown in the shop and on labels. */
+	/** Strain name shown in the shop and on labels: a real strain, which the row name (kept for saves) doesn't follow. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	FText DisplayName;
 
@@ -250,6 +250,14 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
 	EScentFamily HiddenScent = EScentFamily::EarthyPine;
+
+	/** The real strain's parents, as breeders and seed shops record them, such as "Skunk #1 x Citral". */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	FText Lineage;
+
+	/** What people say the real strain feels like. Show it after "People report:". It never changes anything in the game. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	FText PeopleReport;
 
 	/** One line of shop text. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")

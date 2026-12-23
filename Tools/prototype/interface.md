@@ -20,7 +20,7 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | --- | --- |
 | `rules` | The numbers and lines that never change during a run: see [Rules](#rules). |
 | `tables` | Reads every table again, for a page that has [changed some of their numbers](#the-sandboxs-numbers). The game that was on is over. Answers like `rules`. |
-| `new <seed> <tester>` | Starts day 1, by the newest rules (`NewRunPreset` in `core/World.h`), and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. Answers with a [reply](#the-reply). |
+| `new <seed> <tester> [phone]` | Starts day 1, by the newest rules (`NewRunPreset` in `core/World.h`), and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. With `phone` on the end it plays by the `Phone` row instead: those rules at [a phone's pace](../../docs/mobile-game.md#the-phones-pace). Answers with a [reply](#the-reply). |
 | `resume <save>` | Continues from a save made by `save`, by the rules that run was started with, and starts a new sitting's log. A reply. One that can't be opened leaves the game that was on as it is. Rules this page doesn't know are refused with `NewerSave`. |
 | `tick <ms>` | Real milliseconds since the last tick. A reply. |
 | `view` | The whole [view](#the-view), changing nothing. |
@@ -36,7 +36,7 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 
 ### Time
 
-The page calls `tick` about ten times a second while it is visible, with the real milliseconds since the last call. Pausing is simply not ticking. The core adds the time to the sitting's clock and moves the game on in whole game minutes: 625 real milliseconds each, from `RealMinutesPerGameDay` in `DT_GameRules`. One call never adds more than `TickMaxMs`.
+The page calls `tick` about ten times a second while it is visible, with the real milliseconds since the last call. Pausing is simply not ticking. The core adds the time to the sitting's clock and moves the game on in whole game minutes: 625 real milliseconds each at the PC's pace and 500 at the phone's, from `RealMinutesPerGameDay` in `DT_GameRules`. One call never adds more than `TickMaxMs`.
 
 Game minutes only pass while the [phase](#the-view) is `awake`. `sleep` runs the whole night inside one call.
 

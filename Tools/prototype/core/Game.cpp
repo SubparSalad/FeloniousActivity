@@ -817,6 +817,13 @@ namespace Proto
 			Log(SessionSim::OrderAnswered(static_cast<int>(Id), bAccept));
 			EconomySim::FEvents Events;
 			EconomySim::AnswerOrder(R.Economy, Setup(), static_cast<int>(Id), bAccept, Events);
+			// A yes can move the knock (the early first customer), and the phone says when it is.
+			FOrderCard* Card = FindCard(static_cast<int>(Id));
+			const EconomySim::FOrder* Answered = EconomySim::FindOrder(R.Economy, static_cast<int>(Id)); // gone if declined
+			if (Card != nullptr && Answered != nullptr)
+			{
+				Card->VisitMinute = Answered->VisitMinute;
+			}
 			Handle(Events);
 			Saved();
 		}
