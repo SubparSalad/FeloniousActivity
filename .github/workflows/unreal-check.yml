@@ -54,11 +54,41 @@ jobs:
           lfs: false
           sparse-checkout: ${{ github.event_name == 'pull_request' && env.NEEDS || '' }}
           sparse-checkout-cone-mode: false
+      # On a slow day at Ubuntu's servers the 27 MB of packages took four minutes to arrive, so main keeps
+      # them in GitHub's own store, once for each version of GitHub's machine.
+      - name: Name this machine's version
+        id: machine
+        run: echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Fetch the packages main kept
+        id: kept
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/clang-packages
+          key: clang-20-${{ steps.machine.outputs.version }}
       - name: Install Clang 20 and its standard library
         run: |
+          packages=(clang-20 libc++-20-dev libc++abi-20-dev)
+          kept="$HOME/clang-packages"
+          # The names are asked for as well, so a set with one missing isn't enough. Told that there are no
+          # servers, apt can't download them again.
+          offline=(-o Dir::Etc::SourceList=/dev/null -o Dir::Etc::SourceParts=/dev/null)
+          if ls "$kept"/*.deb >/dev/null 2>&1 \
+            && sudo apt-get install -y --no-install-recommends "${offline[@]}" "$kept"/*.deb "${packages[@]}"; then
+            exit 0
+          fi
+          sudo rm -rf "$kept"
+          mkdir -p "$kept/partial"
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-20 libc++-20-dev libc++abi-20-dev
-      - name: Check the code
-        run: python3 Tools/check-unreal.py
-      - name: Make sure planted mistakes are caught
-        run: python3 Tools/check-unreal.py --self-test
+          sudo apt-get install -y -f --no-install-recommends # repairs an install that stopped halfway, else does nothing
+          sudo apt-get install -y --no-install-recommends -o Dir::Cache::archives="$kept/" -o APT::Keep-Downloaded-Packages=true "${packages[@]}"
+          sudo rm -rf "$kept/partial" "$kept/lock" # the next step can't read these
+      - name: Keep the packages for pull requests
+        if: github.event_name == 'push' && steps.kept.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ~/clang-packages
+          key: clang-20-${{ steps.machine.outputs.version }}
+      - name: Check the code, then make sure planted mistakes are caught
+        run: python3 Tools/check-unreal.py --with-self-test

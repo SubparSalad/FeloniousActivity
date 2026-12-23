@@ -56,7 +56,8 @@ case $what in
   suite)
     # Each core picks up the next test, the long playthroughs at the end of the list first.
     # The first thing found in a test stops that test, and its output has the place it happened.
-    build B="$work/suite" F="-O2 -g1 -fno-omit-frame-pointer -fsanitize=address,undefined,float-divide-by-zero -fno-sanitize-recover=all" "$work/suite/sim-tests"
+    # QUICK: the Makefile names the test files that aren't worth optimizing.
+    build QUICK=-O0 B="$work/suite" F="-O2 -g1 -fno-omit-frame-pointer -fsanitize=address,undefined,float-divide-by-zero -fno-sanitize-recover=all" "$work/suite/sim-tests"
     count=$("$work/suite/sim-tests" --count)
     rm -rf "$work/suite/out"
     mkdir -p "$work/suite/out"

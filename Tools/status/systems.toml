@@ -518,7 +518,7 @@ version = 4
 design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "docs/proposals/your-own-cross.md", "private:growing"]
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
-tests = ["StrainGeneticsTests.cpp", "DemoPlaythroughTests.cpp"]
+tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "DemoPlaythroughTests.cpp"]
 art = ["SourceArt/Growing/SM_Clone.glb", "SourceArt/Growing/SM_Plant_Male.glb"]
 
 [[system]]
@@ -723,7 +723,7 @@ short = "Logo pictures are drafted. Screenshots need the finished room"
 name = "Devlogs, the trailer and press"
 about = "A post a month from now on, a picture list for every build week, three trailer cuts, what to send to press, and the community and wishlist plans."
 stage = "4"
-design = ["docs/marketing/README.md", "docs/marketing/calendar.md", "docs/marketing/screenshots.md", "docs/marketing/trailer.md", "docs/marketing/press-pitch.md", "docs/marketing/community.md", "docs/marketing/wishlists.md"]
+design = ["docs/marketing/README.md", "docs/marketing/calendar.md", "docs/marketing/screenshots.md", "docs/marketing/trailer.md", "docs/marketing/press-pitch.md", "docs/marketing/community.md", "docs/marketing/wishlists.md", "docs/marketing/phone-game-page.md"]
 content = ["docs/marketing/devlogs", "docs/marketing/storyboard"]
 unreal = []
 next = "The first devlog can go out once you've read it"
