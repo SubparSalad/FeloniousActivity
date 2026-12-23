@@ -144,6 +144,32 @@ namespace CrewSim
 			return nullptr;
 		}
 
+		// Somebody does their job for a day from the hour each of their shifts begins. A
+		// shift counts here as it does for pay: on a day they work, and begun since their
+		// hours were last set.
+		bool AtWork(const FCrew& Crew, const FData& Data, const FWorker& Worker)
+		{
+			const FMinute Today = FloorDiv(Crew.Minute, MinutesPerDay) * MinutesPerDay;
+			FMinute Start = Today + static_cast<FMinute>(Worker.ShiftStartHour) * MinutesPerHour;
+			Start -= Start > Crew.Minute ? MinutesPerDay : 0; // the last time their shift's hour struck
+			return Start >= Worker.AvailableFrom && (Worker.WorkDays >> WeekdayAt(Data.Rules, Start) & 1) != 0;
+		}
+
+		// The manager, on a day they work. Holding the job is not doing it: a manager
+		// with no shifts costs nothing, so they watch nobody and hire nobody.
+		const FWorker* ManagerWorking(const FCrew& Crew, const FData& Data)
+		{
+			const FWorker* Manager = ManagerOf(Crew);
+			return Manager != nullptr && AtWork(Crew, Data, *Manager) ? Manager : nullptr;
+		}
+
+		// Paid so far under what they'd ask that they mind: the gap a raise is asked for.
+		bool PaidUnderWorth(const FData& Data, const FWorker& Worker)
+		{
+			return static_cast<double>(Worker.Wage) * (1.0 + static_cast<double>(PercentShare(Data.Rules.RaiseAskPercent)))
+				< static_cast<double>(AskedWage(Data, Worker));
+		}
+
 		// Something happened to someone's loyalty, and the others may have seen it.
 		// A pay cut hurts at once: its share of the PayCut row, and at least what a raise
 		// earns, so cutting a wage and putting it back is never a way to be liked.
@@ -320,7 +346,7 @@ namespace CrewSim
 				return 1.f;
 			}
 			float Percent = Data.Rules.AwaySpeedPercent;
-			if (const FWorker* Manager = ManagerOf(Crew))
+			if (const FWorker* Manager = ManagerWorking(Crew, Data))
 			{
 				Percent += Data.Rules.ManagerSpeedPerLevelPercent * static_cast<float>(SkillLevel(Data, *Manager));
 			}
@@ -403,7 +429,7 @@ namespace CrewSim
 			float SkimChance = Clamp(Rules.SkimChancePerShift, 0.f, 1.f) * (1.f - Trait(Worker.Honesty)) * (1.f - 0.5f * Trait(Worker.Loyalty));
 			SkimChance *= Worker.DaysLate > Rules.PayGraceDays ? Rules.OwedSkimTimes : 1.f;
 			SkimChance *= Crew.bBossAway ? Rules.AwaySkimTimes : 1.f;
-			SkimChance *= HasManager(Crew) && Worker.Role != ERole::Manager ? Rules.ManagerSkimShare : 1.f;
+			SkimChance *= Worker.Role != ERole::Manager && ManagerWorking(Crew, Data) != nullptr ? Rules.ManagerSkimShare : 1.f;
 			if (Roll(Worker, SkimChance) && !Worker.bUndercover)
 			{
 				const float Taken = Done * PercentShare(Role.SkimMaxPercent) * (0.3f + 0.7f * RandomShare(Worker));
@@ -477,7 +503,7 @@ namespace CrewSim
 			Worker.Loyalty = Clamp(Worker.Loyalty + Clamp(Gap, -Drift, Drift), 0.f, MaxTrait);
 
 			const FCents Worth = AskedWage(Data, Worker);
-			if (static_cast<double>(Worker.Wage) * (1.0 + static_cast<double>(PercentShare(Rules.RaiseAskPercent))) < static_cast<double>(Worth))
+			if (PaidUnderWorth(Data, Worker))
 			{
 				if (Worker.Asking > 0)
 				{
@@ -717,7 +743,7 @@ namespace CrewSim
 			return EResult::CrewFull;
 		}
 		const std::uint8_t Met = static_cast<std::uint8_t>(Players & AllPlayers);
-		if (Met == 0 && !HasManager(Crew))
+		if (Met == 0 && !ManagerAtWork(Crew, Data))
 		{
 			return EResult::NobodyToHire;
 		}
@@ -790,7 +816,7 @@ namespace CrewSim
 			return EResult::BadAmount;
 		}
 		const bool bUnpaid = Found->Due + Found->Earned > 0;
-		const bool bSoftened = Severance >= Found->Wage * Data.Rules.TiredAfterShifts;
+		const bool bSoftened = Severance >= FullSeverance(Data, *Found);
 		ChangeLoyalty(Crew, Data, *Found, ELoyalty::Fired);
 		Leave(Crew, Data, *Found, ELeft::Fired, bUnpaid || (!bSoftened && LeavesAngry(Data, *Found)), OutEvents);
 		return EResult::Done;
@@ -842,7 +868,9 @@ namespace CrewSim
 		{
 			return EResult::BadAmount;
 		}
-		if (PerShift < Found->Wage)
+		const bool bCut = PerShift < Found->Wage;
+		const bool bWasUnderWorth = PaidUnderWorth(Data, *Found);
+		if (bCut)
 		{
 			CutPay(Data, *Found, PerShift);
 		}
@@ -851,6 +879,16 @@ namespace CrewSim
 		{
 			Found->Asking = 0;
 			ChangeLoyalty(Crew, Data, *Found, ELoyalty::RaiseGiven);
+		}
+		else if (bCut && Found->Asking == 0 && !bWasUnderWorth && PaidUnderWorth(Data, *Found))
+		{
+			// Cut to less than they're worth, they mind it now, and for two weeks at once:
+			// this one, and the one in which they ask again, since asking costs nothing.
+			// Without this a raise given and taken back was better than no raise at all:
+			// glad of it once, and every payday after they asked as if for the first time.
+			// Only the cut that takes them under counts, so a wage lowered in steps pays this once.
+			ChangeLoyalty(Crew, Data, *Found, ELoyalty::Underpaid);
+			ChangeLoyalty(Crew, Data, *Found, ELoyalty::Underpaid);
 		}
 		return EResult::Done;
 	}
@@ -869,10 +907,21 @@ namespace CrewSim
 		}
 		// A shift under way goes on if the new schedule has it too. Anything else in a
 		// new schedule starts with the next shift, so nobody gets today's twice.
-		const bool bSameShift = ShiftStartHour == Found->ShiftStartHour && OnShift(Crew, Data, *Found);
+		FWorker After = *Found;
+		After.ShiftStartHour = ShiftStartHour;
+		After.WorkDays = WorkDays;
+		const bool bAtWork = OnShift(Crew, Data, *Found);
+		const bool bGoesOn = bAtWork && ShiftStartHour == Found->ShiftStartHour && OnShift(Crew, Data, After);
+		if (bAtWork && !bGoesOn && Found->Role == ERole::Manager)
+		{
+			// A shift called off under way is never paid. Everyone else's shift is the work
+			// they hand in at its end, so that's fair. A manager's is being there, and the
+			// others have had it since it began: their hours change after the shift.
+			return EResult::NotNow;
+		}
 		Found->ShiftStartHour = ShiftStartHour;
 		Found->WorkDays = WorkDays;
-		if (!bSameShift || !OnShift(Crew, Data, *Found))
+		if (!bGoesOn)
 		{
 			Found->AvailableFrom = Crew.Minute;
 		}
@@ -1002,7 +1051,10 @@ namespace CrewSim
 		OutPaid = Cents < Owed ? Cents : Owed;
 		if (How == EPay::Payroll)
 		{
-			OutTax = static_cast<FCents>(std::llround(static_cast<double>(OutPaid) * static_cast<double>(PercentShare(Data.Rules.PayrollTaxPercent))));
+			// Rounded up, in hundredths of a percent, so a wage paid in tiny pieces never
+			// costs less tax than the same wage paid at once.
+			const FCents Rate = static_cast<FCents>(std::llround(static_cast<double>(PercentShare(Data.Rules.PayrollTaxPercent)) * 10000.0));
+			OutTax = OutPaid / 10000 * Rate + (OutPaid % 10000 * Rate + 9999) / 10000;
 		}
 		Found->bOnPayroll = How == EPay::Payroll;
 		const bool bWasDue = Found->Due > 0;
@@ -1275,6 +1327,17 @@ namespace CrewSim
 	bool HasManager(const FCrew& Crew)
 	{
 		return ManagerOf(Crew) != nullptr;
+	}
+
+	bool ManagerAtWork(const FCrew& Crew, const FData& Data)
+	{
+		return ManagerWorking(Crew, Data) != nullptr;
+	}
+
+	FCents FullSeverance(const FData& Data, const FWorker& Worker)
+	{
+		const FCents Worth = AskedWage(Data, Worker);
+		return (Worker.Wage > Worth ? Worker.Wage : Worth) * Data.Rules.TiredAfterShifts;
 	}
 
 	bool StateBureauInterested(const FCrew& Crew, const FData& Data)

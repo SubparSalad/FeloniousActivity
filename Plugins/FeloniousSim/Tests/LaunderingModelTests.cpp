@@ -1136,3 +1136,36 @@ SIM_TEST("what a shop's code knows about it changes what the books can hide, and
 	EXPECT_TRUE(SetShop(Money, Setup(), Front, Row.StandardMachines + 1, 0.f, 0) == EResult::BadAmount && SetShop(Money, Setup(), Front, 1, std::numeric_limits<float>::quiet_NaN(), 0) == EResult::BadAmount
 		&& SetShop(Money, Setup(), Front, 1, 0.f, -1) == EResult::BadAmount && SetShop(Money, Setup(), 9, 1, 0.f, 0) == EResult::NoSuchFront, "and nonsense is refused");
 }
+
+// ---------------------------------------------------------------------------
+// Amounts nobody has (bug hunt, 23 December 2026)
+
+SIM_TEST("money past what the books can hold is refused: the bank never wraps around, and what's left is still a number a save can hold")
+{
+	const FCents Giant = std::numeric_limits<FCents>::max();
+	FMoney Money = NewPlayer(Dollars(1000));
+	FSignals Signals;
+	const std::string Before = Snapshot(Money);
+	EXPECT_TRUE(DepositCash(Money, Setup(), Giant, Signals) == EResult::BadAmount, "the largest number there is isn't a deposit");
+	EXPECT_TRUE(DepositCash(Money, Setup(), MostOnTheBooks, Signals) == EResult::BadAmount, "nor is one that takes the bank past what the books hold");
+	FCashPurchase Purchase;
+	Purchase.Amount = Giant;
+	Purchase.Seller = 3;
+	Purchase.bSellerReports = true;
+	Purchase.bVisible = true;
+	EXPECT_TRUE(PayCash(Money, Setup(), Purchase, Signals) == EResult::BadAmount, "nor is it a cash payment");
+	FCents Jar = Giant - 5;
+	EXPECT_TRUE(TakeOutCash(Money, Setup(), Dollars(10), Jar) == EResult::BadAmount && Jar == Giant - 5, "and a jar that full takes no more");
+	EXPECT_TRUE(Snapshot(Money) == Before && Signals.empty(), "none of that changed anything");
+
+	EXPECT_TRUE(DepositCash(Money, Setup(), MostOnTheBooks - Dollars(1000), Signals) == EResult::Done && Money.Bank == MostOnTheBooks, "all the room there is, in one deposit");
+	EXPECT_TRUE(DepositCash(Money, Setup(), 1, Signals) == EResult::BadAmount && Money.Bank == MostOnTheBooks, "and then not a cent more");
+	Purchase.Amount = Dollars(1001);
+	EXPECT_TRUE(PayCash(Money, Setup(), Purchase, Signals) == EResult::BadAmount, "what was seen spent has the same room");
+	Purchase.Amount = Dollars(1000);
+	EXPECT_TRUE(PayCash(Money, Setup(), Purchase, Signals) == EResult::Done, "and takes what fits");
+	const FCoverMeter Meter = CoverMeter(Money, Setup());
+	EXPECT_TRUE(Meter.Visible == MostOnTheBooks && Meter.Gap > 0, "the cover meter adds it up without losing count: " + Cash(Meter.Visible));
+	FCents Pocket = 0;
+	EXPECT_TRUE(TakeOutCash(Money, Setup(), MostOnTheBooks, Pocket) == EResult::Done && Pocket == MostOnTheBooks && Money.Bank == 0, "and it all comes out again, cent for cent");
+}

@@ -11,6 +11,7 @@ namespace RoadSim
 		inline constexpr double MetersPerKm = 1000.0;
 		inline constexpr float MaxMeters = 1.0e7f;  // the most one Drive call can add
 		inline constexpr float MaxGrams = 1.0e6f;   // the most any one place can hold
+		inline constexpr FCents MostCash = 100'000'000'000'000'000; // far past any player: only keeps the cash in a car from adding up past the end of the numbers
 		inline constexpr float MaxWindowHours = 168.f;
 		inline constexpr FMinute MaxMinute = 1000000000000; // past any clock: keeps sums from overflowing
 
@@ -186,7 +187,7 @@ namespace RoadSim
 				if (Held.Cash > 0)
 				{
 					CashIn |= PlaceBit;
-					Cash += Held.Cash;
+					Cash = std::min(MostCash, Cash + std::min(MostCash, Held.Cash));
 				}
 			}
 			if (FoundIn != 0 || Cash > Data.Rules.CashQuestion)

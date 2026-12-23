@@ -363,7 +363,9 @@ namespace CustodySim
 	{
 		if (HasBank(Has))
 		{
-			Has.Money->Bank += Custody.ToBank;
+			// No more than the bank holds (which is what a save holds): the rest is cash, below.
+			const FCents Room = std::max<FCents>(LaunderingSim::MostOnTheBooks - Has.Money->Bank, 0);
+			Has.Money->Bank += std::min(Custody.ToBank, Room);
 		}
 		Custody.ToBank = 0; // with no bank it's cash like the rest
 		const FCents Now = PurseOf(Has);
