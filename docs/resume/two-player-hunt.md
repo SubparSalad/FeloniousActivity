@@ -1,0 +1,9 @@
+# Two-player bug hunt (thread "Hunt bugs in two-player games")
+
+- **Status:** one pull request, open. Nothing in it has been tried in Unreal.
+- **Decisions:** fixed only the scale and jar bug in the crafting model (`SettlePan`, and `SealBag` refuses a reading that has gone). Everything that needs a design choice is written into `docs/multiplayer.md` instead of changed. The three Unreal component files belong to "Hunt bugs in the demo's Unreal code"; findings there went to that thread.
+- **Done:** 22 scratch tests of two players' clashing requests against the models (kept in the project files under `two-player-hunt/model-tests/`, with a README). A host-and-guest run on the stand-in engine: a guest's end-of-day card filled at the Day Ended event showed the day before on 7 nights of 7. Guide fixes: the card, the lamp's first-time rule, the curtains, RepNotify in C++. Bug files in `docs/bug-hunt/bugs/`.
+- **Passed on:** moldy sample, haggle left to run out, a too-light bag opening the door (simulation bugs thread); two feeds adding up to infinity (nonsense data thread); a haggler paying over budget (money thread); exact trust numbers in events (Unreal code thread and security thread).
+- **Open questions:** who pays when one of two players is arrested (stage 3). Whether events should wait for their view on a guest's PC, in the component, so no screen can read old numbers.
+- **Next 3 actions:** 1. Merge when checks pass and the second read is done. 2. After pull request 207 merges, check its guide lines against the two-player rules here. 3. When the scale is wired in Unreal, test the three rules in the plan's scale section with two windows.
+- **Risks:** the browser prototype's tests could not be run in this container (no Emscripten); GitHub runs them. The stand-in engine is not Unreal.
