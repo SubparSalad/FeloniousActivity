@@ -39,7 +39,7 @@ Eighteen rows in `DT_CrewHires`: seven people you already know from the demo, an
 
 The regulars and neighbors need to trust you first (`MinTrust`). Everyone else comes through a contact: the Plumber knows trimmers, the garden store clerk knows growers, the old head knows runners, lookouts and door hands, the accountant knows counter staff and bookkeepers, the electrician, the mechanic, the retired cook and the seed breeder each know their own kind. The routes are rows in [DT_Unlocks](../Data/Progression/DT_Unlocks.csv), like every other unlock.
 
-**Nobody joins before you have 100 customers.** That goes for every job, and for the people you already know. The director chose it on 22 December 2026, so the first hire comes near day 130, where [the climb](progression.md) puts the Operator rung. In [the long game's playthrough](balance/long-game.md) that's also after a runner has started to earn their wage. A player who stays small, with 30 or 40 regulars, never has a crew. The number is `ReqAmount` in the `Runner_Hire` row, and the other rows' own requirements, such as a car for a driver, come on top.
+**Nobody joins before you have 100 customers.** That goes for every job, and for the people you already know. The director chose it on 22 December 2026, so the first hire comes near day 130, where [the climb](progression.md) puts the Operator rung. In [the long game's playthrough](balance/long-game.md) no crew pays for itself yet, whenever it starts. A player who stays small, with 30 or 40 regulars, never has a crew. The number is `ReqAmount` in the `Runner_Hire` row, and the other rows' own requirements, such as a car for a driver, come on top.
 
 **Nobody starts without a week's wage up front.** It's at the wage they ask, on top of their pay, and about $600 for a runner. Together with the price of [cutting somebody's pay](#what-moves-loyalty) it ends an easy trick: hiring a crew, dropping them to $1 a shift, and replacing whoever leaves. Somebody who pays fairly hardly notices ([the long game](balance/long-game.md#two-loopholes-closed)).
 
@@ -156,7 +156,7 @@ The crew sends the [case file](../Plugins/FeloniousSim/README.md#how-the-case-fi
 | Talked | They flip while held, or an officer on your crew reports in | Up to 30 each, 40 in all |
 | Let it slip | Loose talk, or a tip from someone who left angry | Up to 20, and it fades in ten days |
 
-For scale: a case opens at 10, and police can get a warrant or arrest you at 50 (probable cause). Two limits keep it fair, and tests hold both:
+For scale: a case opens at 10, and at 50 (probable cause) police can get a warrant, or arrest you if there is something to charge. Two limits keep it fair, and tests hold both:
 
 - **One person talking is never enough.** However much they know and however often they repeat it, it needs something else beside it.
 - **Someone who never met you counts for nothing** until police tie the place they work to you some other way.

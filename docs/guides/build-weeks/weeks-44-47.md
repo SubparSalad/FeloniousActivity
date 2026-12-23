@@ -127,7 +127,7 @@ The whole design is in [the deputy on your street](../../street-deputy.md), with
 | --- | --- |
 | **Below suspicion** (or there's no case) | Walks his route. Says good evening. Looks up at 4B when a light shows, and writes |
 | **At reasonable suspicion** | Follows you for a while if he sees you, twenty steps behind. Stops you once a night at most: *What's in the bag?* |
-| **At probable cause** | Stops you, and it's an arrest |
+| **At probable cause** | Stops you, and it's an arrest if there's something to charge you with |
 
 - **He sees with eyes.** Nearer than about 15 m, in front of him, with nothing in between, and not when you're standing in one of the three dark places.
 - **What's in your hands counts.** Empty hands never do.
@@ -141,7 +141,7 @@ The whole design is in [the deputy on your street](../../street-deputy.md), with
    >
    > Server only, a Can See node: distance, angle, a trace to the head and to the hands, and whether the target stands in a BP_DarkSpot. It looks four times a second, never every frame, and only while a player is outside.
    >
-   > BP_Officer in Heat, a child of BP_HallPerson with its own tree, and tasks for it: Walk Route (BP_PatrolRoute, with its waits, round and round: it never finishes), then Look Up At 4B, Follow, Stop And Talk and Give Up, which each finish when they're done. Follow finishes when he has caught up. He sends his own tree events when what he sees changes: Patrol.Sees.Player, Patrol.Lost.Player, Patrol.Sees.Light. Each time Walk Route starts, he sends again what he sees right then, so nothing is lost while he was looking up. The light he writes down is the LightLeakHour heat that's counted already: he makes it visible, he never adds it twice. A bag in hand at a stop is RecordEvidence PlainView. At probable cause the stop is Arrest. Then tell me what's left, and leave the tree to me.
+   > BP_Officer in Heat, a child of BP_HallPerson with its own tree, and tasks for it: Walk Route (BP_PatrolRoute, with its waits, round and round: it never finishes), then Look Up At 4B, Follow, Stop And Talk and Give Up, which each finish when they're done. Follow finishes when he has caught up. He sends his own tree events when what he sees changes: Patrol.Sees.Player, Patrol.Lost.Player, Patrol.Sees.Light. Each time Walk Route starts, he sends again what he sees right then, so nothing is lost while he was looking up. The light he writes down is the LightLeakHour heat that's counted already: he makes it visible, he never adds it twice. A bag in hand at a stop is RecordEvidence PlainView. At probable cause the stop calls Arrest, which holds nobody it can't charge, so then he says good night. Then tell me what's left, and leave the tree to me.
 
 2. Place three `BP_DarkSpot` boxes over the dark places on your plan. They're invisible trigger boxes, about 3 × 3 × 2 m.
 
