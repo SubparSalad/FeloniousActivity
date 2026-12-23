@@ -44,4 +44,5 @@ For whoever writes C++. Include `Debug/DebugRoom.h` and wrap the code in `#if FA
 - **A new command** is one line: `static FeloniousDebug::FCommand GMyCommand(TEXT("fa.Thing"), TEXT("What it does."), &DoThing);`
 - **`AddReadout`** adds your system's lines to `fa.Look`.
 - **`SetTimeSkipper`** is for the Game Clock, so `fa.SkipHours` and `fa.NextOrder` move the clock.
+- **The day's lines are written already.** `DaySim::LookLines` in `Day/DayModel.h` gives the hour, when the player passes out, the phone, and the plant line a summary would say right now. Add it as a readout when the room keeps the day's notes (build weeks 14 and 20).
 - **The rule:** everything new must be reachable and inspectable in `L_Studio`, not a separate test scene.

@@ -317,19 +317,8 @@ namespace Proto
 		FTray Stash;
 		Stash.Key = "Tray1";
 		Stash.bStash = true;
-		PlantSim::FPlant Grown = PlantSim::NewPlant(*W.PlantRules);
-		for (int Hour = 0; Hour < PlantSim::HoursPerDay * 60 && Grown.Stage != PlantSim::EStage::Ripe; ++Hour)
+		if (DaySim::StartingJar(*W.Strain, *W.PlantRules, W.Lamp, W.StashGrams, Stash.Batch))
 		{
-			if (Grown.Water < W.PlantRules->WaterComfortMin + 0.05f)
-			{
-				PlantSim::Water(Grown, *W.PlantRules, 0.8f);
-			}
-			PlantSim::AdvanceGameHour(Grown, *W.Strain, *W.PlantRules, PlantSim::LightAtCanopy(W.Lamp, true, W.Lamp.BestDistanceCm));
-		}
-		if (PlantSim::Harvest(Grown, *W.Strain, *W.PlantRules, W.PlantRules->DefaultTrimQuality, Stash.Batch))
-		{
-			const float Weight = PlantSim::WeightGrams(Stash.Batch);
-			Stash.Batch.DryGrams *= Weight > 0.f ? W.StashGrams / Weight : 0.f;
 			R.Trays.push_back(Stash);
 		}
 
@@ -389,9 +378,7 @@ namespace Proto
 				R.bPlanted = true;
 				R.bWatered = false;
 				R.Seeds -= 1;
-				R.Today.TipBurnBefore = 0.f;
-				R.Today.LegginessBefore = 0.f;
-				R.Today.bWokeSoaked = false;
+				DaySim::SeedPlanted(R.Today);
 				Log(SessionSim::SeedPlanted(PotKey, W.StrainRow, W.PlantRulesRow));
 				Saved();
 			}
@@ -491,7 +478,7 @@ namespace Proto
 		}
 		PlantSim::Water(R.Plant, *W.PlantRules, R.PouredShare);
 		Log(SessionSim::Watered(PotKey, R.PouredShare));
-		R.Today.bWatered = true;
+		DaySim::Watered(R.Today);
 		R.bPouring = false;
 		R.PouredShare = 0.f;
 		R.bWatered = true;
@@ -653,7 +640,7 @@ namespace Proto
 			{
 				return true;
 			}
-			if (R.ProductName.empty() && !TrayInUse()->bStash)
+			if (DaySim::WaitsForName(R.ProductName, TrayInUse()->bStash))
 			{
 				R.bNaming = true; // it goes on every bag, so the first one waits for it
 				R.bNameRefused = false;
@@ -745,8 +732,7 @@ namespace Proto
 	{
 		if (Verb == "phone")
 		{
-			R.bPhoneLit = false;
-			R.BuzzesLeft = 0;
+			DaySim::PickedUp(R.Phone);
 		}
 		else if (Verb == "read")
 		{
@@ -765,7 +751,7 @@ namespace Proto
 				Refuse("NoSuchThread");
 				return true;
 			}
-			R.bPhoneLit = R.bPhoneLit && Unread() > 0;
+			DaySim::ThreadRead(R.Phone, Unread());
 			Saved();
 		}
 		else if (Verb == "accept" || Verb == "decline")
@@ -979,8 +965,11 @@ namespace Proto
 			HourPassed();
 		}
 		UpdateDoor();
-		BuzzAgain();
-		if (Now() >= EconomySim::StartOfDay(R.Today.WokeDay + 1) + static_cast<FMinute>(W.Tune("PassOutHour")) * EconomySim::MinutesPerHour)
+		if (DaySim::BuzzesAgain(R.Phone, PhoneRules(), Now()))
+		{
+			Buzz(true);
+		}
+		if (DaySim::PassesOut(Now(), R.Today.WokeDay, Hours()))
 		{
 			Sleep(true);
 		}
@@ -1025,7 +1014,7 @@ namespace Proto
 					Cue(FJson().Object().Str("cue", "Stage").Str("stage", StageRow(R.Plant.Stage)).Close().Text());
 				}
 			}
-			R.Today.bPlantDied = R.Today.bPlantDied || (Happened & PlantSim::Event::Died) != 0;
+			DaySim::PlantHourPassed(R.Today, Happened);
 			R.bTrimming = R.bTrimming && PlantSim::CanHarvest(R.Plant);
 		}
 		Saved();
@@ -1042,17 +1031,13 @@ namespace Proto
 		R.Summary = FSummary();
 		WritePlantLine();
 
-		const int Day = EconomySim::DayOf(Now());
-		const int WakeUpHour = Setup().Rules.WakeUpHour;
-		const FMinute Morning = EconomySim::StartOfDay(EconomySim::HourOf(Now()) < WakeUpHour ? Day : Day + 1) + WakeUpHour * EconomySim::MinutesPerHour;
-		while (Now() < Morning && !R.Economy.bEvicted)
-		{
-			Advance(std::min(Morning, (Now() / EconomySim::MinutesPerHour + 1) * EconomySim::MinutesPerHour));
-			if (!R.Economy.bEvicted && Now() % EconomySim::MinutesPerHour == 0)
+		DaySim::SleepUntil(Now(), DaySim::NextMorning(Now(), Hours()),
+			[this](FMinute Minute)
 			{
-				HourPassed();
-			}
-		}
+				Advance(Minute);
+				return !R.Economy.bEvicted;
+			},
+			[this] { HourPassed(); });
 		UpdateDoor();
 		if (R.Economy.bEvicted)
 		{
@@ -1072,12 +1057,8 @@ namespace Proto
 			const std::size_t At = Name.find("Summary_");
 			Log(SessionSim::Nudged(At == std::string::npos ? Name : Name.substr(At)), Now(), 0);
 		}
-		FToday Tomorrow;
-		Tomorrow.WokeDay = EconomySim::DayOf(Now());
-		Tomorrow.TipBurnBefore = R.Today.TipBurnBefore;
-		Tomorrow.LegginessBefore = R.Today.LegginessBefore;
-		Tomorrow.bWokeSoaked = RootsSoaked();
-		Tomorrow.bPlantDied = R.Today.bPlantDied;
+		FToday Tomorrow; // no nudge has played yet
+		static_cast<DaySim::FDay&>(Tomorrow) = DaySim::NextDay(R.Today, EconomySim::DayOf(Now()), RootsSoaked());
 		R.Today = Tomorrow;
 		R.Phase = EPhase::Summary;
 		Saved();
@@ -1094,9 +1075,9 @@ namespace Proto
 		R.StepMs = 0;
 		R.QuietMs = 0;
 		R.bQuietNudged = false;
-		if (R.bPhoneLit)
+		if (DaySim::WokeUp(R.Phone, PhoneRules(), Now()))
 		{
-			Buzz();
+			Buzz(false);
 		}
 		UpdateDoor();
 		Saved();
@@ -1111,7 +1092,7 @@ namespace Proto
 		R.bTrimming = false;
 		R.bNaming = false;
 		R.bDoorOpen = false;
-		R.bPhoneLit = false;
+		R.Phone.bLit = false;
 		for (FOrderCard& Card : R.Cards)
 		{
 			Card.Ended = Card.Ended.empty() ? "Missed" : Card.Ended;
@@ -1136,6 +1117,7 @@ namespace Proto
 	{
 		using EconomySim::EEventType;
 		Log(SessionSim::Happened(Event, Setup()), Event.Minute, 0);
+		DaySim::Heard(R.Today, Event); // a light bag or the rent, for the summary
 
 		const std::string Speaker = Event.Customer >= 0 && Event.Customer < static_cast<int>(Setup().Customers.size())
 			? Setup().Customers[static_cast<std::size_t>(Event.Customer)].Name
@@ -1219,7 +1201,6 @@ namespace Proto
 			if (Event.BagLine != EconomySim::ELine::None)
 			{
 				Say(Speaker, SituationOf(Event.BagLine), Mention);
-				R.Today.bShorted = R.Today.bShorted || Event.BagLine == EconomySim::ELine::LightBag;
 			}
 			Left();
 			break;
@@ -1233,7 +1214,6 @@ namespace Proto
 			Say(Speaker, Situation, Mention);
 			break;
 		case EEventType::BillPaid:
-			R.Today.bRentPaid = true;
 			Say(Speaker, Situation, Mention);
 			break;
 		default:
@@ -1327,28 +1307,15 @@ namespace Proto
 			return;
 		}
 		R.LastContact = Message.Contact;
-		R.bPhoneLit = true;
-		if (!R.bAsleep)
+		if (DaySim::TextArrived(R.Phone, PhoneRules(), Now(), R.bAsleep))
 		{
-			Buzz();
+			Buzz(false);
 		}
 	}
 
-	void FGame::Buzz()
+	void FGame::Buzz(bool bAgain)
 	{
-		R.BuzzesLeft = static_cast<int>(W.Tune("PhoneRebuzzTimes"));
-		R.NextBuzz = Now() + static_cast<FMinute>(W.Tune("PhoneRebuzzGameMinutes"));
-		Cue(FJson().Object().Str("cue", "PhoneBuzz").Str("contact", R.LastContact).Bool("again", false).Close().Text());
-	}
-
-	void FGame::BuzzAgain()
-	{
-		if (R.bPhoneLit && R.BuzzesLeft > 0 && Now() >= R.NextBuzz)
-		{
-			R.BuzzesLeft -= 1;
-			R.NextBuzz = Now() + static_cast<FMinute>(W.Tune("PhoneRebuzzGameMinutes"));
-			Cue(FJson().Object().Str("cue", "PhoneBuzz").Str("contact", R.LastContact).Bool("again", true).Close().Text());
-		}
+		Cue(FJson().Object().Str("cue", "PhoneBuzz").Str("contact", R.LastContact).Bool("again", bAgain).Close().Text());
 	}
 
 	// ---- Nudges: the room asks, once a day each, when the player seems stuck (docs/first-ten-minutes.md)
@@ -1433,91 +1400,29 @@ namespace Proto
 
 	void FGame::WritePlantLine()
 	{
-		const PlantSim::FPlant& Plant = R.Plant;
-		const PlantSim::FRules& Rules = *W.PlantRules;
-		const bool bDead = R.bPlanted && Plant.Stage == PlantSim::EStage::Dead;
-		const bool bEmpty = !R.bPlanted || bDead;
-		const float Gap = R.LampCm - PlantHeight();
-		std::string Situation;
-		if (R.Today.bPlantDied)
-		{
-			Situation = "Summary_PlantDied";
-		}
-		else if (bEmpty)
-		{
-			Situation = R.Seeds > 0 ? "Summary_NothingPlanted" : "";
-		}
-		else if (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe)
-		{
-			Situation = "Summary_PlantReady";
-		}
-		else if (Plant.TipBurn > R.Today.TipBurnBefore)
-		{
-			Situation = "Summary_Burned";
-		}
-		else if (R.Today.bWokeSoaked && R.Today.bWatered && RootsSoaked() && Plant.Water > Rules.WaterComfortMax)
-		{
-			Situation = "Summary_Soggy"; // more water on a pot that was still soaked: one full pour can't do this, however early the day ends
-		}
-		else if (Plant.Water < Rules.WaterComfortMin)
-		{
-			Situation = "Summary_Thirsty";
-		}
-		else if (Plant.Legginess > R.Today.LegginessBefore && Gap > W.Lamp.BestDistanceCm)
-		{
-			Situation = "Summary_Stretching";
-		}
-		R.Summary.bNoPlant = bEmpty;
-		// Day one has its own words for an empty pot; from day two on it's the second row.
+		const DaySim::FPot Now = Pot();
+		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, *W.Strain, *W.PlantRules, W.Lamp);
+		R.Summary.bNoPlant = DaySim::NoPlant(Now);
 		const FBarkRow* Row = nullptr;
-		if (Situation == "Summary_NothingPlanted")
+		if (const char* Fixed = DaySim::FixedRow(Line, R.Today.WokeDay))
 		{
-			Row = W.Bark(R.Today.WokeDay == 1 ? "Narrator_Summary_NothingPlanted_01" : "Narrator_Summary_NothingPlanted_02");
+			Row = W.Bark(Fixed);
 		}
-		else if (!Situation.empty())
+		else if (Line != DaySim::EPlantLine::None)
 		{
-			Row = PickBark("Narrator", Situation);
+			Row = PickBark(DaySim::SummarySpeaker, DaySim::Situation(Line));
 		}
 		if (Row != nullptr)
 		{
 			R.Summary.Plant = Fill(Row->Name, Row->Line, FMention());
 		}
-		// From here on, whatever happens to the plant belongs to the next summary.
-		R.Today.bPlantDied = false;
-		R.Today.TipBurnBefore = Plant.TipBurn;
-		R.Today.LegginessBefore = Plant.Legginess;
 	}
 
 	void FGame::WriteMoneyLine(bool bPassedOut)
 	{
-		const EconomySim::FDayLedger& Day = R.Economy.Yesterday;
 		R.Summary.bPassedOut = bPassedOut;
-		const char* Situation = "";
-		if (bPassedOut)
-		{
-			Situation = "Summary_PassedOut";
-		}
-		else if (!R.Economy.Bills.empty() && R.Economy.Bills[0].NextDueDay - Day.Day == 1)
-		{
-			Situation = Day.CashAtEnd >= Setup().Bills[0].Amount ? "Summary_RentTomorrowCovered" : "Summary_RentTomorrow";
-		}
-		else if (R.Today.bRentPaid)
-		{
-			Situation = "Summary_RentPaid";
-		}
-		else if (R.Today.bShorted)
-		{
-			Situation = "Summary_Shorted";
-		}
-		else if (Day.BagsSold > 0 && (Day.Day > 1 || R.Summary.bNoPlant))
-		{
-			Situation = "Summary_GoodDay";
-		}
-		else if (!R.Summary.bNoPlant) // the other two lines are about a plant that grew
-		{
-			Situation = Day.Day == 1 ? "Summary_FirstDay" : "Summary_NoSales";
-		}
-		if (const FBarkRow* Row = PickBark("Narrator", Situation))
+		const DaySim::EMoneyLine Line = DaySim::MoneyLine(R.Today, bPassedOut, R.Summary.bNoPlant, R.Economy, Setup());
+		if (const FBarkRow* Row = PickBark(DaySim::SummarySpeaker, DaySim::Situation(Line)))
 		{
 			R.Summary.Money = Fill(Row->Name, Row->Line, FMention());
 		}
@@ -1651,9 +1556,29 @@ namespace Proto
 		return R.bPlanted ? PlantSim::HeightCm(R.Plant, *W.Strain, *W.PlantRules) : 0.f;
 	}
 
+	DaySim::FPot FGame::Pot() const
+	{
+		DaySim::FPot Now;
+		Now.bPlanted = R.bPlanted;
+		Now.Plant = R.Plant;
+		Now.LampCm = R.LampCm;
+		Now.SeedsLeft = R.Seeds;
+		return Now;
+	}
+
+	DaySim::FHours FGame::Hours() const
+	{
+		return DaySim::HoursOf(Setup().Rules, static_cast<int>(W.Tune("PassOutHour")));
+	}
+
+	DaySim::FPhoneRules FGame::PhoneRules() const
+	{
+		return { static_cast<int>(W.Tune("PhoneRebuzzTimes")), static_cast<FMinute>(W.Tune("PhoneRebuzzGameMinutes")) };
+	}
+
 	bool FGame::RootsSoaked() const
 	{
-		return R.bPlanted && R.Plant.RootWetness > W.PlantRules->WaterComfortMax;
+		return DaySim::RootsSoaked(Pot(), *W.PlantRules);
 	}
 
 	PlantSim::FLight FGame::LightNow() const
@@ -1771,8 +1696,7 @@ namespace Proto
 
 	bool FGame::IsNight() const
 	{
-		const int Hour = EconomySim::HourOf(Now());
-		return Hour >= Setup().Rules.NightStartHour || Hour < Setup().Rules.WakeUpHour;
+		return DaySim::IsNight(Now(), Hours());
 	}
 
 	// Nothing in the room, on the phone or at the door needs the player.

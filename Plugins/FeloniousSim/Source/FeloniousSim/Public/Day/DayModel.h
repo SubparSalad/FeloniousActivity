@@ -1,0 +1,246 @@
+// The rules of a day in the room that belong to no single model: what is in the jar on
+// the first morning, when a bag has to wait for the product's name, the phone buzzing
+// again, bedtime and passing out, and which two lines the day's summary says.
+//
+// The browser prototype (Tools/prototype/core/Game.cpp) had these first. They live here
+// so the Unreal demo and the prototype run the same code and can't drift apart. The
+// server calls them; a client never does.
+//
+// How a night goes, in the order the callers keep:
+//   1. Bedtime (the player lies down, or PassesOut says so). TakePlantLine picks the
+//      plant's line from the pot as it is now.
+//   2. SleepUntil plays the hours to NextMorning. It stops early when the run ends.
+//   3. Morning. If the plant died in the night, TakePlantLine is asked again. Then
+//      MoneyLine picks the money's line from the day that ended at midnight, and
+//      NextDay starts the day's notes afresh.
+//
+// The summary's words are in DT_Barks: Situation gives the table's Situation, and the
+// caller picks one of its rows (FixedRow names the row where the rule is which row).
+// The check of a typed name is NameSim's (Naming/ProductName.h); here is only when one
+// is asked for.
+//
+// Everything here is plain C++, so the tests run without Unreal. Nothing here is random.
+
+#pragma once
+
+#include "Economy/EconomyModel.h"
+#include "Growing/PlantModel.h"
+
+#include <algorithm>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace DaySim
+{
+	using FMinute = EconomySim::FMinute;
+
+	// ---- The jar in the closet on the first morning
+
+	// How the plant behind the jar was grown: given a pour of this share of the pot whenever
+	// it came within this much of thirsty, under a lamp at its best distance, and trimmed
+	// with the rules' DefaultTrimQuality. Not tuning: they only say "carefully".
+	inline constexpr float JarWaterMargin = 0.05f;
+	inline constexpr float JarPourShare = 0.8f;
+	inline constexpr int JarGrowDaysMax = 60; // a strain that isn't ripe by then gives no jar
+
+	// The buds a careful grower would have cut from this strain, scaled to Grams as they
+	// weigh on the scale (DT_GameRules' FrontedProductGrams). Same strain and same rules as
+	// the player's own plant, so they sell the same. False, with OutBatch untouched, when
+	// the strain never ripens or can't be cut. Grams below 0 count as 0.
+	bool StartingJar(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float Grams,
+		PlantSim::FBatch& OutBatch);
+
+	// ---- The name on the label
+
+	// True when sealing this bag has to wait for the player to name their product: it is
+	// their own harvest and it has no name yet. The name then goes on every bag, so it is
+	// asked once. Bags from the starting jar never ask: the jar has its own name.
+	bool WaitsForName(const std::string& ProductName, bool bFromStartingJar);
+
+	// What a bag is called: the jar's name for the jar's buds, the player's for their own.
+	const std::string& NameOnBag(const std::string& ProductName, const std::string& JarName, bool bFromStartingJar);
+
+	// What the player is known to sell: their own product once it has a name, the jar's until then.
+	const std::string& NameOnSale(const std::string& ProductName, const std::string& JarName);
+
+	// ---- The phone buzzing again
+
+	// DT_GameRules' PhoneRebuzzTimes and PhoneRebuzzGameMinutes.
+	struct FPhoneRules
+	{
+		int RebuzzTimes = 0;       // how often it buzzes again while nobody looks
+		FMinute RebuzzMinutes = 0; // game minutes between two buzzes
+	};
+
+	// Only bLit is worth saving. After a load, call WokeUp.
+	struct FPhone
+	{
+		bool bLit = false;    // there is a text nobody has looked at
+		int BuzzesLeft = 0;   // how many more times it buzzes by itself
+		FMinute NextBuzz = 0; // when the next of those is due
+	};
+
+	// A text arrived. The phone lights up; true when it also buzzes now, which it doesn't
+	// while the player sleeps.
+	bool TextArrived(FPhone& Phone, const FPhoneRules& Rules, FMinute Now, bool bAsleep);
+
+	// The player woke up, or a save was opened. True when the phone buzzes: a text is waiting.
+	bool WokeUp(FPhone& Phone, const FPhoneRules& Rules, FMinute Now);
+
+	// Call once a game minute while the player is awake. True when the phone buzzes again.
+	bool BuzzesAgain(FPhone& Phone, const FPhoneRules& Rules, FMinute Now);
+
+	// The player picked the phone up: it goes dark and stays quiet.
+	void PickedUp(FPhone& Phone);
+
+	// The player read a thread. The phone stays lit only while UnreadLeft texts wait in others.
+	void ThreadRead(FPhone& Phone, int UnreadLeft);
+
+	// ---- Bedtime, the night and passing out
+
+	// The hours of the day. WakeUpHour and NightStartHour are the selling rules' own;
+	// PassOutHour is DT_GameRules', and is an hour after midnight.
+	struct FHours
+	{
+		int WakeUpHour = 0;
+		int NightStartHour = 0;
+		int PassOutHour = 0;
+	};
+
+	FHours HoursOf(const EconomySim::FRules& Selling, int PassOutHour);
+
+	// Dark outside the door: from NightStartHour until the wake-up hour. The mattress
+	// offers "sleep" at night and "sleep until morning" by day.
+	bool IsNight(FMinute Now, const FHours& Hours);
+
+	// The minute a player who woke on WokeDay falls asleep where they stand: PassOutHour
+	// of the night that follows that day.
+	FMinute PassOutMinute(int WokeDay, const FHours& Hours);
+	bool PassesOut(FMinute Now, int WokeDay, const FHours& Hours);
+
+	// The morning a sleep that starts now ends in: today's wake-up hour before it, tomorrow's after.
+	FMinute NextMorning(FMinute Now, const FHours& Hours);
+
+	// Plays the night from Now to Morning, a whole hour at a time and then the rest.
+	// AdvanceTo(Minute) moves the selling side, the texts and the door to that minute, and
+	// returns false when the run ended on the way (evicted). HourPassed() is the plant's
+	// hour, called at each whole hour reached. Returns false when the run ended.
+	template <typename AdvanceType, typename HourType>
+	bool SleepUntil(FMinute Now, FMinute Morning, AdvanceType&& AdvanceTo, HourType&& HourPassed)
+	{
+		while (Now < Morning)
+		{
+			Now = std::min(Morning, (Now / EconomySim::MinutesPerHour + 1) * EconomySim::MinutesPerHour);
+			if (!AdvanceTo(Now))
+			{
+				return false;
+			}
+			if (Now % EconomySim::MinutesPerHour == 0)
+			{
+				HourPassed();
+			}
+		}
+		return true;
+	}
+
+	// ---- The day so far, as the summary needs it
+
+	// What happened since the last summary. Worth saving, all of it.
+	struct FDay
+	{
+		int WokeDay = 1;
+		float TipBurnBefore = 0.f;   // the plant's tip burn at the last summary
+		float LegginessBefore = 0.f; // and its legginess
+		bool bWokeSoaked = false;    // the roots were too wet in the morning already
+		bool bWatered = false;
+		bool bPlantDied = false;
+		bool bShorted = false;       // a customer said a bag was light
+		bool bRentPaid = false;
+	};
+
+	// The pot as the summary looks at it. Plant is whatever is, or last was, in it.
+	struct FPot
+	{
+		bool bPlanted = false;
+		PlantSim::FPlant Plant;
+		float LampCm = 0.f; // the lamp's height above the soil
+		int SeedsLeft = 0;
+	};
+
+	// The roots sit in more water than the plant likes.
+	bool RootsSoaked(const FPot& Pot, const PlantSim::FRules& Rules);
+
+	// Notes for the day, to call when these happen.
+	void SeedPlanted(FDay& Today);                           // a new plant has nothing to compare with
+	void Watered(FDay& Today);
+	void PlantHourPassed(FDay& Today, std::uint32_t Events); // what AdvanceGameHour returned
+	void Heard(FDay& Today, const EconomySim::FEvent& Event); // every event of the selling side
+
+	// ---- The summary's two lines
+
+	// The plant's line, most urgent first. Each is a Situation of DT_Barks.
+	enum class EPlantLine : std::uint8_t
+	{
+		None,           // nothing to say: the plant is fine, or the pot is empty and so is the seed bag
+		PlantDied,      // it died since the last summary
+		NothingPlanted, // an empty pot, or a dead plant already mourned, and a seed to plant
+		PlantReady,     // ripe or overripe: cut it
+		Burned,         // more tip burn than at the last summary
+		Soggy,          // watered today although the roots were soaked in the morning, and still are
+		Thirsty,
+		Stretching,     // leggier than at the last summary, with the lamp too far away
+	};
+
+	// The money's line, most urgent first.
+	enum class EMoneyLine : std::uint8_t
+	{
+		None,                // no sales and no plant to talk about
+		PassedOut,
+		RentTomorrowCovered, // rent is due tomorrow and the jar holds it
+		RentTomorrow,        // rent is due tomorrow and the jar doesn't
+		RentPaid,
+		Shorted,
+		GoodDay,             // bags sold (on day one only when there is no plant to talk about)
+		FirstDay,
+		NoSales,
+	};
+
+	inline constexpr const char* SummarySpeaker = "Narrator";
+
+	// DT_Barks' Situation for a line, such as Summary_Thirsty. Empty for None.
+	const char* Situation(EPlantLine Line);
+	const char* Situation(EMoneyLine Line);
+
+	// The one row a line has to be, or nullptr when any row of its Situation will do. An
+	// empty pot has its own words on day one and others from day two on.
+	const char* FixedRow(EPlantLine Line, int WokeDay);
+
+	// True when the plant's line is about no plant at all: an empty pot or a dead one.
+	bool NoPlant(const FPot& Pot);
+
+	// The plant's line right now. Changes nothing, so a debug line can show it at any time.
+	EPlantLine PlantLine(const FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
+		const PlantSim::FLamp& Lamp);
+
+	// The same, for the summary: from here on, whatever happens to the plant belongs to
+	// the next summary. A death is told once, and burn and stretch are measured from now.
+	EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
+		const PlantSim::FLamp& Lamp);
+
+	// The money's line, in the morning: Economy.Yesterday is the day the player slept
+	// through the end of. bNoPlant is NoPlant as it was at bedtime.
+	EMoneyLine MoneyLine(const FDay& Today, bool bPassedOut, bool bNoPlant, const EconomySim::FEconomy& Economy,
+		const EconomySim::FSetup& Setup);
+
+	// The notes for the day that starts now. What the plant's line compares with carries
+	// over, and so does a death in the night that no summary has told yet.
+	FDay NextDay(const FDay& Today, int WokeDay, bool bRootsSoaked);
+
+	// ---- For the debug room
+
+	// The day's lines for "fa.Look" (docs/guides/debug-room.md): the hour and when the
+	// player passes out, the phone, and the plant line a summary would say right now.
+	std::vector<std::string> LookLines(const FDay& Today, const FPhone& Phone, const FPot& Pot, FMinute Now, const FHours& Hours,
+		const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp);
+}
