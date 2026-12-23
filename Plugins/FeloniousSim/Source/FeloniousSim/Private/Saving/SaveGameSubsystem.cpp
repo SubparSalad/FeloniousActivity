@@ -3,6 +3,7 @@
 #include "Saving/SaveGameSubsystem.h"
 
 #include "CoreGlobals.h"
+#include "Debug/DebugRoom.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -254,35 +255,19 @@ bool USaveGameSubsystem::SaveNow()
 	return true;
 }
 
-bool USaveGameSubsystem::RunHasEnded() const
-{
-	// A level opened since then is another UWorld, and so is a new run that saves as usual.
-	const UGameInstance* GameInstance = GetGameInstance();
-	const UWorld* World = GameInstance ? GameInstance->GetWorld() : nullptr;
-	return World != nullptr && EndedInWorld.Get() == World;
-}
-
 bool USaveGameSubsystem::DeleteSave()
-{
-	if (!ClearSave())
-	{
-		return false;
-	}
-	// The level plays on until the next one opens: the till counts its minute, the pot its hour.
-	// Saved now, that would put the deleted run's money and plant back into the new run.
-	const UGameInstance* GameInstance = GetGameInstance();
-	EndedInWorld = GameInstance ? GameInstance->GetWorld() : nullptr;
-	bSaidRunEnded = false;
-	return true;
-}
-
-bool USaveGameSubsystem::ClearSave()
 {
 	EnsureLoaded();
 	if (!MayUseSave() || !Store)
 	{
 		return false;
 	}
+	// The run being played ends here as far as its save goes, whatever happens below: what a
+	// delete leaves on the disk, even one that stops part way, isn't this level's run. The level
+	// plays on until the next one opens (the till counts its minute, the pot its hour), and
+	// saved now, that would put the old run's money and plant into the new run's save.
+	++RunNumber;
+	OldRunWritesRefused = 0;
 	// Changes waiting in an open save action belong to the old run, not to the new one.
 	PendingChanges.clear();
 	const bool bDeleted = Store->DeleteSave();
@@ -300,16 +285,30 @@ bool USaveGameSubsystem::ClearSave()
 	return bDeleted;
 }
 
+bool USaveGameSubsystem::IsThisRun(int32 FromRun)
+{
+	if (FromRun == RunNumber)
+	{
+		return true;
+	}
+	if (OldRunWritesRefused++ == 0)
+	{
+		UE_LOG(LogFeloniousSim, Log, TEXT("Save: something that began play before the save was deleted (or never read the save) tried to save, and was refused. That is right until the level opens again."));
+	}
+	return false;
+}
+
 bool USaveGameSubsystem::HasLoadedSave()
 {
 	EnsureLoaded();
-	return MayUseSave() && LoadReport.bLoaded && LoadReport.bFoundSave;
+	// Not just "the files are there": the note about the build is written at every start.
+	return MayUseSave() && Store && LoadReport.bLoaded && SaveSim::HoldsRun(Store->All());
 }
 
 bool USaveGameSubsystem::CanSave()
 {
 	EnsureLoaded();
-	return MayUseSave() && !RunHasEnded() && Store && Store->CanWrite();
+	return MayUseSave() && Store && Store->CanWrite();
 }
 
 FName USaveGameSubsystem::GetProblemRow()
@@ -328,16 +327,24 @@ const SaveSim::FSection* USaveGameSubsystem::FindSection(uint16 Type, const FStr
 	return Store->Find(Type, ToUtf8(Key));
 }
 
-bool USaveGameSubsystem::WriteSection(uint16 Type, const FString& Key, SaveSim::FSection Section)
+bool USaveGameSubsystem::WriteSection(uint16 Type, const FString& Key, SaveSim::FSection Section, int32 FromRun)
 {
+	if (!IsThisRun(FromRun))
+	{
+		return false;
+	}
 	std::vector<SaveSim::FChange> Changes(1);
 	Changes[0].Id = SaveSim::FSectionId{ Type, ToUtf8(Key) };
 	Changes[0].Section = MoveTemp(Section);
 	return Commit(MoveTemp(Changes));
 }
 
-bool USaveGameSubsystem::RemoveSection(uint16 Type, const FString& Key)
+bool USaveGameSubsystem::RemoveSection(uint16 Type, const FString& Key, int32 FromRun)
 {
+	if (!IsThisRun(FromRun))
+	{
+		return false;
+	}
 	std::vector<SaveSim::FChange> Changes(1);
 	Changes[0].Id = SaveSim::FSectionId{ Type, ToUtf8(Key) };
 	Changes[0].bRemove = true;
@@ -349,15 +356,6 @@ bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 	EnsureLoaded();
 	if (!MayUseSave() || !Store || !Store->CanWrite())
 	{
-		return false;
-	}
-	if (RunHasEnded())
-	{
-		if (!bSaidRunEnded)
-		{
-			bSaidRunEnded = true;
-			UE_LOG(LogFeloniousSim, Log, TEXT("Save: the save was deleted, so this level saves nothing more. Saving starts again when a level opens."));
-		}
 		return false;
 	}
 	if (ActionDepth > 0)
@@ -424,3 +422,64 @@ FSaveActionScope::~FSaveActionScope()
 		Subsystem->Commit(MoveTemp(Changes));
 	}
 }
+
+#if FA_WITH_DEBUG_ROOM
+namespace
+{
+	// "fa.DeleteSave": what New run and the eviction screen's Start over do to the save.
+	void DebugDeleteSave(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
+	{
+		USaveGameSubsystem* Save = USaveGameSubsystem::Get(&World);
+		if (Save == nullptr)
+		{
+			FeloniousDebug::Say(Out, TEXT("There is no save here."));
+		}
+		else if (Save->DeleteSave())
+		{
+			FeloniousDebug::Say(Out, TEXT("The save is deleted. This level saves nothing more: press Stop and Play again (or open the level again) for the new run."));
+		}
+		else
+		{
+			FeloniousDebug::Say(Out, TEXT("The save wasn't deleted. fa.Look says what is wrong with it."));
+		}
+	}
+
+	// The save's lines in "fa.Look".
+	void SaveLines(UWorld& World, TArray<FString>& Lines)
+	{
+		USaveGameSubsystem* Save = USaveGameSubsystem::Get(&World);
+		if (Save == nullptr)
+		{
+			return;
+		}
+		const FName Problem = Save->GetProblemRow();
+		if (Save->CanSave())
+		{
+			Lines.Add(FString::Printf(TEXT("Save: saving to %s. It holds a run to continue: %s."),
+				*Save->GetOpenFolder(), Save->HasLoadedSave() ? TEXT("yes") : TEXT("no")));
+		}
+		else if (!Problem.IsNone())
+		{
+			Lines.Add(FString::Printf(TEXT("Save: NOT saving. The trouble is %s (a row of DT_ScreenText)."), *Problem.ToString()));
+		}
+		else
+		{
+			Lines.Add(TEXT("Save: not used in this window (a guest's game, or a level made for a test)."));
+		}
+		if (Save->GetRunNumber() > 0)
+		{
+			Lines.Add(FString::Printf(TEXT("Save: deleted %d time(s) since the game started. What was playing before the last one has been refused %d save(s), as it should be; what began play since saves."),
+				Save->GetRunNumber(), Save->GetOldRunWritesRefused()));
+		}
+	}
+
+	const FeloniousDebug::FCommand DeleteSaveCommand(TEXT("fa.DeleteSave"),
+		TEXT("Deletes the save, as New run does. Open the level again afterwards."), &DebugDeleteSave);
+
+	// Adds the save's lines when the game starts. The list it goes into is made the first time it is asked for.
+	const struct FSaveReadout
+	{
+		FSaveReadout() { FeloniousDebug::AddReadout(&SaveLines); }
+	} SaveReadout;
+}
+#endif
