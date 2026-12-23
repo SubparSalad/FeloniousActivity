@@ -60,6 +60,7 @@ You picked a simple breeding version after week two, and that you name only what
 | Choice | My pick | Why | Other option |
 | --- | --- | --- | --- |
 | Smell | One trait with a strong and a weak form | A player can work it out in a few crosses | Many small genes, truer and much harder to read |
+| How strong Afghan Kush smells | Little: 35, against 90 for Maui Wowie | The game wants one quiet strain beside a loud one. No page we read calls it weak in smell, so this number is made up | About 60, and then no strain is a safe choice |
 | The smell a strain hides | Fruity for Northern Lights Auto, citrus and pepper for Afghan Kush, none for Maui Wowie | Sellers call the first a little fruity and the second citrusy | No hidden smells, so nothing surprises you |
 | Consistency score | How alike the plant's seed lot is | It's what breeders mean by a steady line | How true it will breed, which is better for planning the next cross |
 | Clones and Consistency | A clone keeps its mother's score | Simple | Score clones 100, since they're all the same plant |
