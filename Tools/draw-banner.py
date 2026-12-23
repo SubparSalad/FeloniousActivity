@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Draw the picture over the front page: a hand pulls a blind down, an eye looks out, and police lights shine on it all.
+"""Draw the picture over the front page: two fingers part a blind, an eye looks out, and police lights shine on it all.
 
     docs/pictures/banner.webp           over the front page, 2560 x 640 with round, see-through corners
-    docs/pictures/banner-narrow.webp    the middle of it, 1280 x 640, for phones
+    docs/pictures/banner-narrow.webp    the hand and the eye from it, 1440 x 640, for phones
     SourceArt/Marketing/GitHub/share-background.jpg     the same scene, taller, for the link preview (--share)
 
-It's a small 3D scene, built and lit from the numbers below, and photographed by Blender. Nothing is bought or
-downloaded, and there's no scene file to keep: change a number and run it again. It needs Blender 5 or newer:
+It's a small 3D scene, built and lit from the numbers below, and photographed by Blender. There's no scene file to
+keep: change a number and run it again. Only the hand's shape isn't from here. It's the free (CC0) hand of MakeHuman's
+body, in SourceArt/Marketing/GitHub/hand.json, and BEND says how its fingers bend. It needs Blender 5 or newer:
 
     sudo pacman -S blender
     blender --background --python Tools/draw-banner.py                  the banner, which takes a few minutes
@@ -21,6 +22,7 @@ One unit is about a centimeter. x goes right, z goes up, and the street, where t
 
 from __future__ import annotations
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -29,29 +31,40 @@ try:
     import bpy
     import numpy as np
     from mathutils import Matrix, Vector
+    from mathutils.bvhtree import BVHTree
 except ImportError:
     sys.exit("This needs Blender. Install it with: sudo pacman -S blender\nThen run: blender --background --python Tools/draw-banner.py")
 
 ROOT = Path(__file__).resolve().parent.parent
 PICTURES = ROOT / "docs" / "pictures"
 SHARE = ROOT / "SourceArt" / "Marketing" / "GitHub" / "share-background.jpg"
+HAND = ROOT / "SourceArt" / "Marketing" / "GitHub" / "hand.json"
 QUICK = ROOT / "Saved" / "GitHub"
 
 BANNER = (2560, 640)            # twice the size it's shown at, so it stays sharp on a good screen
+NARROW = (280, 1440)            # the part phones get: where it starts, and how wide it is
 SHARE_SIZE = (1280, 640)
 CORNER = 32                     # the round corners, and outside them it's see-through
 SAMPLES = 48                    # how many times each dot is measured. More is smoother and slower
 
 EYE = (1.40, 0.22)              # the middle of the eye, x and z
-FINGERS = (-0.90, -1.90, -2.66, -3.33)      # where the fingers hook over the slat: index, middle, ring, little
 PITCH, WIDTH = 0.74, 0.98       # from one slat to the next, and how wide a slat is
-OPEN_UP, OPEN_DOWN = 1.60, 1.16     # how far the slats are pushed apart
-OPEN_X, OPEN_WIDE = -0.70, 5.0
+OPEN_UP, OPEN_DOWN = 1.60, 1.33     # how far the slats are pushed apart
+OPEN_X, OPEN_LEFT, OPEN_RIGHT = -2.9, 7.4, 6.4      # where they're widest apart, and how far that reaches to each side
+PUSH_UP, PUSH_DOWN = -1.9, -2.3     # where the index finger lifts the upper slat, and the middle finger pulls the lower one down
 DEPTH = 3.3                     # how far behind the slats the eye is
 BALL = 1.62                     # the eyeball
 IRIS, PUPIL = 0.64, 0.40
 GAZE = (0.03, 0.04)             # straight at you
 FACE_SIZE = 1.13                # the face is a little bigger than life, so the eye reads on a phone
+
+# Their right hand, behind the slats, with its back to the street. How far each finger goes aside, and how far each of
+# its three joints bends, in degrees. The ring and little fingers are folded away.
+BEND = {"thumb": (0, 15, 20, 25), "index": (6.0, -0.6, 7.3, 5.2), "middle": (-5.0, 2.3, 35.3, 18.9), "ring": (9.9, -25.0, 58.0, 36.2), "little": (-4, 66, 90, 50)}
+HAND_AT = (-9.10, 6.04, 0.49)   # the wrist
+HAND_WAY, HAND_UP = (0.571, -0.820, -0.029), (0.565, 0.368, 0.738)      # which way the fingers point, and the side the thumb is on
+HAND_SIZE = 0.62                # a hand as big as life would fill the whole picture
+THIN = 0.11                     # how much thinner the fingers get between the joints
 
 random = np.random.default_rng(4)
 
@@ -222,11 +235,10 @@ def shining(name, color, power, streetside=False):
 def push(x, away, way):
     """How far a slat's edge is pushed from where it hangs. way is 1 above the opening and -1 below it."""
     x, away = np.asarray(x, float), np.maximum(np.asarray(away, float), 0)
-    lens = np.exp(-1.4 * (np.abs(x - OPEN_X) / OPEN_WIDE) ** 2.2)
+    lens = np.exp(-1.4 * (np.abs(x - OPEN_X) / np.where(x < OPEN_X, OPEN_LEFT, OPEN_RIGHT)) ** 2.4)
     if way > 0:
-        return OPEN_UP * lens * np.exp(-away / (PITCH * 2.1))
-    pull = sum(bell(np.abs(x - finger), 1.1) for finger in FINGERS) / 2.1       # below, the fingers pull it down further
-    return (OPEN_DOWN * lens + 0.26 * pull) * np.exp(-away / (PITCH * 2.0))
+        return (OPEN_UP * lens + 0.30 * bell(x - PUSH_UP, 2.0)) * np.exp(-away / (PITCH * 2.1))
+    return (OPEN_DOWN * lens + 0.32 * bell(x - PUSH_DOWN, 1.1)) * np.exp(-away / (PITCH * 2.0))
 
 
 def slat_edge(x, count, way, part):
@@ -306,7 +318,7 @@ def face_depth(u, v):
     """How deep the skin is at u, v. Smaller is closer to the street."""
     bone = DEPTH + 0.56 + 0.035 * (u - 0.2) ** 2 * (u > 0.2) + 0.02 * v * v
     bone = bone - 1.05 * bell(v - 1.30 - 0.06 * u, 0.66) * (1 - 0.35 * smooth(1.2, 3.6, u))       # the bone over the eye
-    bone = bone - 0.60 * smooth(-1.35, -3.3, u) * (1 - 0.15 * v)                                  # the nose
+    bone = bone - 0.34 * smooth(-1.35, -3.3, u) * (1 - 0.15 * v)                                  # the nose
     bone = bone - 0.55 * smooth(-0.35, -1.9, v) * smooth(-2.6, -0.6, u)                           # the cheek
     # The lids lie over the eyeball, and run into the bone without an edge.
     far = np.hypot(u, v * 1.1)
@@ -481,154 +493,137 @@ def draw_hair():
 # The hand
 # ---------------------------------------------------------------------------
 
-def bones(joints, soft=0.24):
-    """A finger's middle line: straight bones with round joints. Returns its points, how far along each is, and where the joints are."""
-    joints = np.asarray(joints, float)
-    at = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(joints, axis=0), axis=1))])
-    t = np.linspace(0, at[-1], 2400)
-    line = np.stack([np.interp(t, at, joints[:, i]) for i in range(3)], 1)
-    reach = int(soft * 4 / t[1])
-    weights = np.exp(-0.5 * (np.arange(-reach, reach + 1) * t[1] / soft) ** 2)
-    padded = np.pad(line, ((reach, reach), (0, 0)), mode="edge")
-    line = np.stack([np.convolve(padded[:, i], weights / weights.sum(), "valid") for i in range(3)], 1)
-    walked = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
-    long = walked[-1]
-    along = np.concatenate([np.linspace(0, long - 0.5, 380), long - 0.5 * np.linspace(1, 0, 61)[1:] ** 2])     # closer together at the tip, so it's round
-    return np.stack([np.interp(along, walked, line[:, i]) for i in range(3)], 1), along, [np.interp(a, t, walked) for a in at]
+def turned(axis, degrees):
+    return np.array(Matrix.Rotation(math.radians(degrees), 3, Vector(axis)))
 
 
-def closed(rows):
-    """Points and faces of a tube with both its ends shut. rows: rings of points."""
-    around, count = len(rows[0]), len(rows)
-    faces = grid(count, around, True) + [(i, (i + 1) % around, count * around) for i in range(around)]
-    faces += [((count - 1) * around + (i + 1) % around, (count - 1) * around + i, count * around + 1) for i in range(around)]
-    return np.concatenate([np.asarray(rows).reshape(-1, 3), [np.mean(rows[0], 0), np.mean(rows[-1], 0)]]), faces
+def grown(points, faces, times):
+    """The same shape with every square cut in four, a few times over, and rounded. Returns points, which way each faces, and faces."""
+    rough = shape("rough hand", points, faces, None)
+    finer = rough.modifiers.new("finer", "SUBSURF")
+    finer.levels = finer.render_levels = times
+    mesh = rough.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    points, out, corners = np.empty(len(mesh.vertices) * 3), np.empty(len(mesh.vertices) * 3), np.empty(len(mesh.loops), int)
+    mesh.vertices.foreach_get("co", points)
+    mesh.vertex_normals.foreach_get("vector", out)
+    mesh.loops.foreach_get("vertex_index", corners)
+    bpy.data.objects.remove(rough)
+    return points.reshape(-1, 3), out.reshape(-1, 3), corners.reshape(-1, 4)
 
 
-def draw_finger(joints, size, seed, horn):
-    paint = np.random.default_rng(seed)
-    line, along, (_, third, second, first, long) = bones(joints)
-    left, count = long - along, len(along)              # left: how far it still is to the tip
-    way = np.gradient(line, axis=0)
-    way /= np.linalg.norm(way, axis=1)[:, None]
-    side = np.array([1, 0, 0]) - way * way[:, :1]
-    side /= np.linalg.norm(side, axis=1)[:, None]
-    back = np.cross(side, way)                          # the back of the finger, which faces the street
-    back *= np.sign(back[-40] @ np.array([0, -1, 0]))
-
-    slim = smooth(first, second, along)
-    round_ = np.sqrt(np.clip(1 - np.clip(1 - left / size, 0, 1) ** 2.2, 0, 1))
-    wide = size * (0.97 + 0.07 * bell(along - first, 0.36) + 0.13 * bell(along - second, 0.42) + 0.10 * slim + 0.10 * bell(along - third, 0.36)
-                   - 0.07 * bell(along - (first + second) / 2, 0.30) - 0.07 * bell(along - (second + third) / 2, 0.36) - 0.10 * bell(left - size * 0.6, size * 1.1)) * round_
-    top = size * (0.86 + 0.08 * bell(along - first, 0.3) + 0.16 * bell(along - second, 0.42) + 0.08 * slim + 0.30 * bell(along - third, 0.30) - 0.12 * bell(left - size * 0.5, size)) * round_
-    pad = size * (0.90 + 0.12 * bell(left - size, size * 0.9)) * round_
-    turn = np.linspace(0, math.tau, 120, endpoint=False)
-    c, s = np.cos(turn), np.sin(turn)
-    power = lambda value, by: np.sign(value) * np.abs(value) ** by
-    across = wide[:, None] * power(c, 0.96)[None]
-    up = np.where(s > 0, top[:, None] * power(s, 0.92)[None], pad[:, None] * power(s, 0.96)[None])
-
-    # The nail's bed: w goes across the nail from -1 to 1, p from its root (0) to its end (1).
-    nail, broad = size * 1.42, 0.72
-    root = nail + size * 0.30
-    w = np.abs(np.where(s > -0.1, c, 2 * np.sign(c))[None] / broad)
-    p = (root - left)[:, None] / nail
-    start, end = 0.24 * w ** 2.4, 1.0 - 0.24 * w ** 3.6
-    bed = smooth(1.05, 0.93, w) * smooth(start - 0.02, start + 0.05, p) * smooth(end + 0.05, end - 0.015, p)
-    rim = bell(w - 1.12, 0.12) * smooth(0.12, 0.3, p) * smooth(1.0, 0.75, p) + bell(p - start + 0.055, 0.05) * (w < 1.12) * (s > 0)
-    up = up + size * (0.065 * rim - 0.06 * bed)
-
-    creases, swell = np.zeros((count, 120)), np.zeros((count, 120))
-    for joint, big in ((first, 0.8), (second, 1.5)):    # the folds of skin over the two joints, none quite straight
-        for off, deep, thin in ((-0.21, 0.030, 0.030), (-0.07, 0.050, 0.036), (0.08, 0.044, 0.034), (0.21, 0.028, 0.028), (0.32, 0.013, 0.024), (-0.33, 0.015, 0.025)):
-            wobble = sum(np.sin(c * f * 2 + paint.uniform(0, 6)) * 0.5 for f in (1, 2, 3)) * 0.035
-            fold = along[:, None] - joint - big * off * (1 - 0.3 * c ** 2) - wobble
-            creases += big * deep * bell(fold, thin * big ** 0.5) * smooth(-0.05, 0.5, s) * (1 - 0.5 * np.abs(c) ** 3)
-        swell += 0.03 * big * bell(along - joint, 0.32)[:, None] * smooth(0.1, 0.8, s)
-    tendon = 0.025 * bell(c, 0.28) * (s > 0) * smooth(second, second - 0.8, along)[:, None]
-    grow = 1 - (creases - swell - tendon) / size
-    points = line[:, None] + side[:, None] * (across * grow)[..., None] + back[:, None] * (up * grow)[..., None]
-    flesh = closed(points)
-
-    rows, columns, points, uv = 50, 60, [], []
-
-    def there(values, still):
-        """A value of the finger, this far from its tip."""
-        return np.stack([np.interp(long - still, along, part) for part in np.atleast_2d(values.T)], -1).squeeze()
-
-    for i in range(rows):
-        for j in range(columns):
-            w = (2 * j / (columns - 1) - 1) * 0.985
-            start, end = 0.24 * abs(w) ** 2.4, 1.0 - 0.24 * abs(w) ** 3.6
-            p = start + (end - start) * i / (rows - 1)
-            here = root - p * nail
-            near, thick = max(here, size * 0.30), max(here, size * 0.75)
-            lift = 0.035 * size * (1 - abs(w) ** 6) * min(1, (p - start) / 0.06) - 0.03 * size - 0.10 * size * max(0, p - 0.55) ** 1.5
-            high = there(top, thick) * math.sqrt(max(0, 1 - (w * broad) ** 2)) ** 0.92 + lift
-            points.append(there(line, near) + there(way, near) * max(0, size * 0.30 - here) + there(side, near) * there(wide, thick) * w * broad * 0.985 + there(back, near) * high)
-            uv.append((j / (columns - 1), p))
-    sheet = shape("nail", points, grid(rows, columns), horn, uv).modifiers.new("thick", "SOLIDIFY")
-    sheet.thickness, sheet.offset = 0.03 * size / 0.5, 0
-    return flesh
+def bent(bones):
+    """Where every bone goes when the hand is bent as in BEND: for each a turn, and the move after it."""
+    placed = {"arm": (np.eye(3), np.zeros(3))}
+    for name, bone in bones.items():
+        if name == "arm":
+            continue
+        turn, move = placed.get(bone.get("parent"), placed["arm"])
+        finger, _, part = name.partition(" ")
+        if finger in BEND:
+            aside, *bends = BEND[finger]
+            here = turned(bone["axis"], bends[int(part) - 1])
+            if part == "1":
+                here = turned((0, 1, 0), aside) @ here
+            move = turn @ bone["head"] + move - turn @ here @ bone["head"]
+            turn = turn @ here
+        placed[name] = turn, move
+    return placed
 
 
-def draw_hand():
-    flesh = skin("hand", light("#a06d4e"), 0.44, 1.15)
+def draw_hand(fine=4):
+    """MakeHuman's hand is smooth, so the thin parts between the joints, the folds, the tendons and the nails are added here."""
+    kept = json.loads(HAND.read_text(encoding="utf-8"))
+    bones = {bone["name"]: {key: np.array(value) if isinstance(value, list) else value for key, value in bone.items()} for bone in kept["bones"]}
+    flat, placed = np.array(kept["points"]), bent(bones)
+    posed = np.zeros_like(flat)
+    for name, bone in bones.items():
+        turn, move = placed[name]
+        posed[bone["points"]] += bone["weights"][:, None] * (flat[bone["points"]] @ turn.T + move)
+    flat, out, _ = grown(flat, kept["faces"], fine)
+    posed, posed_out, faces = grown(posed, kept["faces"], fine)
+
+    paint, add, nails = np.random.default_rng(9), np.zeros(len(flat)), []
+    lines = {finger: np.array([bones[f"{finger} {i}"]["head"] for i in (1, 2, 3)] + [bones[f"{finger} 3"]["tail"]]) for finger in BEND}
+    nearest, owner = np.full(len(flat), np.inf), np.full(len(flat), -1)
+    along = np.zeros(len(flat))
+    for number, line in enumerate(lines.values()):          # which finger a point is on, and how far along its bones
+        start = 0
+        for a, b in zip(line, line[1:]):
+            long = np.linalg.norm(b - a)
+            t = np.clip((flat - a) @ (b - a) / long ** 2, 0, 1)
+            far = np.linalg.norm(flat - a - t[:, None] * (b - a), axis=1)
+            closer = far < nearest
+            nearest[closer], owner[closer], along[closer] = far[closer], number, (start + t * long)[closer]
+            start += long
+    solid = BVHTree.FromPolygons(flat.tolist(), faces.tolist())
+    for number, (finger, line) in enumerate(lines.items()):
+        on, axis = owner == number, bones[f"{finger} 3"]["axis"]
+        first, second = np.linalg.norm(line[1] - line[0]), np.linalg.norm(line[1] - line[0]) + np.linalg.norm(line[2] - line[1])
+        way = (line[3] - line[2]) / np.linalg.norm(line[3] - line[2])
+        side = axis - way * (axis @ way)
+        side /= np.linalg.norm(side)
+        back = np.cross(way, side)                          # the back of the finger
+        s, p = along[on], flat[on]
+        c = np.clip((p - line[1]) @ side / 0.8, -1.2, 1.2)  # how far round it from the middle of its back
+        top = smooth(0.0, 0.7, out[on] @ back)
+        shaft = smooth(1.2, 2.8, s)
+        change = -THIN * shaft * (1 - 0.75 * bell(s - first, 0.62) - 0.60 * bell(s - second, 0.50))
+        change += top * (0.075 * bell(s - first, 0.50) + 0.03 * bell(s - second, 0.34)) + 0.17 * top * bell(np.linalg.norm((p - line[0])[:, (0, 2)], axis=1), 0.62)
+        change -= 0.09 * smooth(second + 0.5, second + 2.4, s)      # slimmer at the tip
+        for joint, big in ((first, 1.0), (second, 0.62)):   # the folds of skin over the two joints, none quite straight
+            for off, deep, thin in ((-0.46, 0.022, 0.045), (-0.27, 0.045, 0.05), (-0.09, 0.062, 0.055), (0.10, 0.062, 0.055), (0.29, 0.042, 0.05), (0.47, 0.020, 0.045)):
+                wobble = sum(np.sin(c * f * 2 + paint.uniform(0, 6)) * 0.5 for f in (1, 2, 3)) * 0.05
+                change -= big * deep * bell(s - joint - big * off * (1 - 0.35 * c ** 2) - wobble, thin) * top * (1 - 0.6 * np.minimum(1, np.abs(c)) ** 3)
+        if finger != "thumb":                               # the tendon from the knuckle to the wrist
+            knuckle, path = line[0], line[0] * (0.30, 0.6, 0.12)
+            t = np.clip((flat - knuckle) @ (path - knuckle) / ((path - knuckle) @ (path - knuckle)), 0, 1)
+            beside = np.linalg.norm((flat - knuckle - t[:, None] * (path - knuckle))[:, (0, 2)], axis=1)
+            add += 0.13 * bell(beside, 0.24) * smooth(0.2, 0.8, out[:, 1]) * smooth(0.02, 0.16, t) * (1 - smooth(0.6, 0.98, t))
+
+        # The nail. w goes across it from -1 to 1, q from its root (0) to its end (1).
+        end = second + (p - line[2]) @ way
+        tip = end.max()
+        here = (p[np.abs(end - tip + 0.75) < 0.12] - line[2]) @ side
+        middle, broad, nail = (here.max() + here.min()) / 2, 0.58 * (here.max() - here.min()) / 2, 0.135 * tip
+        root = tip - 0.13 - nail
+        w, q = np.abs((p - line[2]) @ side - middle) / broad, (end - root) / nail
+        starts, ends = 0.26 * w ** 2.2, 1 - 0.36 * w ** 2.3
+        rim = bell(w - 1.13, 0.11) * smooth(0.10, 0.3, q) * smooth(1.0, 0.75, q) + bell(q - starts + 0.06, 0.05) * (w < 1.1)
+        bed = smooth(1.05, 0.95, w) * smooth(starts - 0.02, starts + 0.04, q) * smooth(ends + 0.05, ends - 0.01, q)
+        change += top * (0.045 * rim - 0.05 * bed)
+        add[on] += change
+        rows, columns = 44, 48
+        w, t = np.meshgrid(np.linspace(-0.985, 0.985, columns), np.linspace(0, 1, rows))
+        starts, ends = 0.26 * np.abs(w) ** 2.2, 1 - 0.36 * np.abs(w) ** 2.3
+        q = starts + (ends - starts) * t
+        lift = np.zeros_like(q)
+        base = line[2] + way * (root + q * nail - second)[..., None] + side * (middle + w * broad)[..., None]
+        for i in range(rows):
+            for j in range(columns):
+                hit = solid.ray_cast(Vector(base[i, j] + back * 3), Vector(-back))[0]
+                lift[i, j] = np.nan if hit is None else (np.array(hit) - base[i, j]) @ back
+        parts = np.stack([q ** a * w ** b for a in range(4) for b in (0, 2, 4)], -1)        # a smooth sheet through what the rays hit
+        good = np.isfinite(lift)
+        lift = parts @ np.linalg.lstsq(parts[good], lift[good], rcond=None)[0]
+        lift += 0.035 * (1 - np.abs(w) ** 6) * np.minimum(1, t / 0.06) - 0.028 - THIN * 0.75
+        turn, move = placed[f"{finger} 3"]
+        nails.append(((base + back * lift[..., None]).reshape(-1, 3) @ turn.T + move, grid(rows, columns), np.stack([(w + 1) / 2, q], -1).reshape(-1, 2)))
+
+    # From the hand's own place to the scene.
+    fingers = np.array(HAND_WAY) / np.linalg.norm(HAND_WAY)
+    thumb = np.array(HAND_UP) - fingers * (fingers @ HAND_UP)
+    thumb /= np.linalg.norm(thumb)
+    frame = np.stack([thumb, np.cross(fingers, thumb), fingers], 1)
+    there = lambda points: points @ frame.T * HAND_SIZE + HAND_AT
+    shape("finger", there(posed + posed_out * add[:, None]), faces.tolist(), skin("hand", light("#9a694c"), 0.54, 1.15))
     horn = Material("nail", light("#cf9a78"), 0.34, Subsurface_Weight=0.35, Subsurface_Scale=0.08, Coat_Weight=0.25, Coat_Roughness=0.2)
     where, split = horn.nodes.new("ShaderNodeUVMap"), horn.nodes.new("ShaderNodeSeparateXYZ")
     where.uv_map = "uv"
     horn.links.new(where.outputs[0], split.inputs[0])
-    horn.ramp(split.outputs[1], [(at, light(c)) for at, c in ((0, "#d9ab8b"), (0.20, "#d3a07e"), (0.30, "#bf8160"), (0.93, "#bd7d5c"), (0.97, "#d8b896"), (1, "#e6cdb2"))])
-    # Their right hand, reaching down from the upper left. For each finger: where it crosses the slat, how thick it is,
-    # where its tip ends, its middle joint and its knuckle.
-    wrist, parts, knuckles = np.array([-4.45, 2.5, 3.4]), [], []
-    for x, size, tip, middle, knuckle, seed in ((FINGERS[0], 0.405, (-0.70, -1.90), (-1.32, 0.86, -0.26), (-1.96, 1.32, 0.94), 9),
-                                                (FINGERS[1], 0.420, (-1.86, -2.12), (-2.24, 0.72, -0.10), (-2.66, 1.20, 1.10), 5),
-                                                (FINGERS[2], 0.395, (-2.66, -2.02), (-2.96, 0.78, -0.20), (-3.25, 1.28, 0.98), 12),
-                                                (FINGERS[3], 0.335, (-3.38, -1.76), (-3.58, 0.88, -0.44), (-3.76, 1.42, 0.72), 21)):
-        edge, knuckle = float(slat_edge(x, 0, -1, 0)), np.array(knuckle)
-        inside = knuckle + (wrist - knuckle) * 0.45 + [0, 0.12, 0]
-        parts.append(draw_finger((inside, knuckle, middle, (x, -0.38, edge + 0.31), (tip[0], -0.92, tip[1])), size, seed, horn.made))
-        knuckles.append(knuckle)
-    # The back of the hand: a flat tube from the knuckles to the wrist, with a tendon to every finger.
-    knuckles = np.array(knuckles)
-    across = knuckles[0] - knuckles[-1]
-    across /= np.linalg.norm(across)
-    front = knuckles.mean(0) + [0, 0.06, 0]
-    way = (wrist - front) / np.linalg.norm(wrist - front)
-    up = np.cross(way, across)
-    up *= np.sign(-up[1]) / np.linalg.norm(up)
-    turn, rows = np.linspace(0, math.tau, 160, endpoint=False), []
-    c, s = np.cos(turn), np.sin(turn)
-    for t in np.linspace(-0.13, 1, 120):
-        end = math.sqrt(max(0.0, 1 - (1 - min(1, (t + 0.13) / 0.16)) ** 2))
-        wide, high = (1.30 - 0.42 * smooth(0.1, 0.9, t)) * (0.6 + 0.4 * end), (0.40 + 0.12 * smooth(0, 0.6, t)) * end
-        ridge = sum(bell(c * wide - (0.98 - i * 0.65) * (1 - 0.55 * t), 0.11) for i in range(4)) * 0.05 * (s > 0) * smooth(-0.02, 0.10, t) * (1 - smooth(0.5, 0.9, t))
-        rows.append(front + (wrist - front) * t + across * (np.sign(c) * np.abs(c) ** 0.8 * wide)[:, None] + up * (np.sign(s) * np.abs(s) ** 0.85 * high + ridge)[:, None])
-    parts.append(closed(rows))
-    # One skin over all of it, or the seams between the parts would show. Then the skin between the knuckles is eased.
-    points, faces = [], []
-    for more, squares in parts:
-        start = sum(map(len, points))
-        faces += [tuple(i + start for i in square) for square in squares]
-        points.append(more)
-    rough = shape("rough hand", np.concatenate(points), faces, flesh)
-    cover = rough.modifiers.new("cover", "REMESH")
-    cover.mode, cover.voxel_size = "VOXEL", 0.014
-    covered = rough.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    points, ends = np.empty(len(covered.vertices) * 3), np.empty(len(covered.edges) * 2, int)
-    covered.vertices.foreach_get("co", points)
-    covered.edges.foreach_get("vertices", ends)
-    faces = [tuple(face.vertices) for face in covered.polygons]
-    points, (a, b) = points.reshape(-1, 3), ends.reshape(-1, 2).T
-    near = np.bincount(np.concatenate([a, b]), minlength=len(points))[:, None]
-    middle = np.interp(points[:, 0], [-3.58, -2.96, -2.24, -1.32], [-0.44, -0.20, -0.10, -0.26])
-    easy = (0.12 + 0.88 * smooth(0.45, 0.85, points[:, 2] - middle))[:, None]
-    for turn in range(60):       # everything a little, then only the back of the hand
-        total = np.stack([np.bincount(np.concatenate([a, b]), np.concatenate([points[b, i], points[a, i]]), len(points)) for i in range(3)], 1)
-        points = points + (total / near - points) * 0.6 * (np.maximum(easy, 0.5) if turn < 3 else easy * (easy > 0.2) if turn > 5 else easy)
-    bpy.data.objects.remove(rough)
-    shape("finger", points, faces, flesh)
+    horn.ramp(split.outputs[1], [(at, light(c)) for at, c in ((0, "#c49474"), (0.18, "#be8a69"), (0.28, "#a86f50"), (0.90, "#a66b4d"), (0.95, "#c4a07e"), (1, "#d2b698"))])
+    for points, squares, uv in nails:
+        sheet = shape("nail", there(points), squares, horn.made, uv).modifiers.new("thick", "SOLIDIFY")
+        sheet.thickness, sheet.offset = 0.025, 0
 
 
 # ---------------------------------------------------------------------------
@@ -666,11 +661,14 @@ def draw_lights(wet):
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     blinds = group("blinds", [o for o in meshes if o.name.startswith(("slat", "cord", "sheet"))])
     hand = group("hand", [o for o in meshes if o.name.startswith(("finger", "nail"))])
+    face = group("face", [o for o in meshes if o.name not in blinds.objects and o.name not in hand.objects])
     person = group("person", [o for o in meshes if o.name not in blinds.objects])
     # The police lights, on the blinds and on the person.
     lamp((-12.6, -3.7, 2.4), (-8, 0, -0.3), 1.8, 1840, red, blinds)
     lamp((12.9, -3.7, 2.6), (8.3, 0, -0.1), 1.8, 2200, blue, blinds)
-    lamp((-13, -4.6, 1.8), (-1.5, 0, -0.6), 1.4, 620, red, person)
+    lamp((-13, -4.6, 1.8), (-1.5, 0, -0.6), 1.4, 620, red, face)
+    lamp((-10.5, -5.0, 4.6), (-3.5, 0.8, 0), 0.7, 330, red, hand)
+    lamp((-9.5, -7, 1.6), (-6.4, 2, 0.2), 0.8, 130, light("#ff7a4a"), hand, hand)       # past the slats, so the back of the hand and the wrist show
     # These two reach past the slats, which would keep nearly all of it off the face.
     lamp((-10, -6.2, 1.2), (-0.6, 2.5, 0.2), 1.2, 120, red, person, person)
     lamp((11, -5.2, 2.4), (2.2, 2.5, 0), 1.2, 700, blue, person, person)
@@ -808,9 +806,10 @@ def main():
         return
     size = tuple(s // 2 for s in BANNER) if quick else BANNER
     picture = develop(photograph(size, 17.8, -0.07, 12 if quick else SAMPLES))
-    folder, quarter = QUICK if quick else PICTURES, size[0] // 4
+    folder = QUICK if quick else PICTURES
+    start, wide = (dots * size[0] // BANNER[0] for dots in NARROW)
     save(framed(picture), folder / "banner.webp", "WEBP", 88)
-    save(framed(picture[:, quarter:-quarter]), folder / "banner-narrow.webp", "WEBP", 88)
+    save(framed(picture[:, start:start + wide]), folder / "banner-narrow.webp", "WEBP", 88)
 
 
 if __name__ == "__main__":

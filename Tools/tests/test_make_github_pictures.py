@@ -42,7 +42,7 @@ NEEDS_FONTS = unittest.skipUnless(importlib.util.find_spec("fontTools") and all(
                                   "needs fontTools and the fonts from Git LFS")
 
 
-BANNERS = {"banner.webp": (2560, 640), "banner-narrow.webp": (1280, 640)}
+BANNERS = {"banner.webp": (2560, 640), "banner-narrow.webp": (1440, 640)}
 
 
 def fetched(path) -> bool:
