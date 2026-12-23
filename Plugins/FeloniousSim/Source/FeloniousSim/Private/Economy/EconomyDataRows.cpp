@@ -180,7 +180,7 @@ namespace EconomyRows
 		for (const TPair<FName, uint8*>& Found : GradePrices->GetRowMap())
 		{
 			const FGradePriceRow* Price = reinterpret_cast<const FGradePriceRow*>(Found.Value);
-			if (Price == nullptr || !PresetRows::InPlay(Price->Version, ModelName(Price->Slice), RowsVersion, Slices))
+			if (Price == nullptr || !PresetRows::InPlay(Price->Version, std::string(TCHAR_TO_UTF8(*Price->Slice)), RowsVersion, Slices))
 			{
 				continue;
 			}

@@ -234,14 +234,14 @@ namespace SaveSim
 		In.ReadInt32(WorstTrouble, TroubleValue);
 		In.ReadBool(ReadyToSell, Quality.bReadyToSell);
 		bOk = bOk && GradeValue >= 0 && GradeValue <= static_cast<std::int32_t>(PlantSim::EGrade::Exotic) && Quality.WeightGrams >= 0.f
-			&& TroubleValue >= 0 && TroubleValue < PlantSim::TroubleCount;
+			&& TroubleValue >= 0;
 		if (!bOk)
 		{
 			OutProblem = "A bag's grade in the save is damaged.";
 			return false;
 		}
 		Quality.Grade = static_cast<PlantSim::EGrade>(GradeValue);
-		Quality.WorstTrouble = static_cast<PlantSim::ETrouble>(TroubleValue);
+		Quality.WorstTrouble = TroubleValue < PlantSim::TroubleCount ? static_cast<PlantSim::ETrouble>(TroubleValue) : PlantSim::ETrouble::None; // one of a later game
 		Out = Quality;
 		return true;
 	}

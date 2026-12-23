@@ -306,6 +306,12 @@ SIM_TEST("the product's name, every bag, the supplies and the scale come back ex
 	}
 	FBagsSave ShelfBack;
 	EXPECT_TRUE(ReadBags(WriteBags(Shelf), ShelfBack, Problem) && SameBags(Shelf, ShelfBack), "fifteen bags, every field, in order: " + Problem);
+	FBagsSave Newer;
+	Newer.Bags.push_back(FBagSave{ FirstProductSaveKey, "Baggies_100", OddBag(2) });
+	Newer.Bags[0].Bag.Quality.WorstTrouble = static_cast<PlantSim::ETrouble>(PlantSim::TroubleCount);
+	FBagsSave NewerBack;
+	EXPECT_TRUE(ReadBags(WriteBags(Newer), NewerBack, Problem) && NewerBack.Bags.size() == 1 && NewerBack.Bags[0].Bag.Quality.WorstTrouble == PlantSim::ETrouble::None,
+		"a trouble from a later game loads as none: " + Problem);
 	FBagsSave Empty;
 	EXPECT_TRUE(ReadBags(WriteBags(FBagsSave{}), Empty, Problem) && Empty.Bags.empty(), "an empty shelf");
 
@@ -488,9 +494,6 @@ SIM_TEST("bags, supplies and a scale with broken numbers are refused, and what w
 	Bag = OddBag(2);
 	Bag.Quality.WeightGrams = 3.4e38f;
 	RefusedBag(Bag, "a report card heavier than the world");
-	Bag = OddBag(2);
-	Bag.Quality.WorstTrouble = static_cast<PlantSim::ETrouble>(PlantSim::TroubleCount);
-	RefusedBag(Bag, "a trouble that doesn't exist");
 	Bag = OddBag(2);
 	Bag.Quality.CutRipeness = std::numeric_limits<float>::infinity();
 	RefusedBag(Bag, "a bud cut endlessly late");

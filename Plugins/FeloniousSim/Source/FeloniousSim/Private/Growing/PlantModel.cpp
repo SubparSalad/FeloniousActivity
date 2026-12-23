@@ -486,7 +486,7 @@ namespace PlantSim
 			// What the buyer may taste later: each thing that is stressing it gets its own tally.
 			const auto Count = [&Plant, &Rules, Shrug, Day](ETrouble Trouble, float Score)
 			{
-				if (Score < Rules.StressThreshold)
+				if (Score < Rules.StressThreshold && IsFloweringStage(Plant.Stage))
 				{
 					Plant.TroubleStress[static_cast<int>(Trouble)] +=
 						(Rules.StressThreshold - Score) / Rules.StressThreshold * Rules.StressGainPerGameDay * Shrug / Day;
@@ -686,7 +686,9 @@ namespace PlantSim
 		Batch.AromaPotential = Strain.AromaPotential;
 		Batch.Consistency = Strain.Stability;
 		Batch.TrimQuality = Clamp01(TrimQuality);
-		Batch.CutRipeness = AtLeast(Plant.FlowerProgress, 0.f);
+		// 1 anywhere in the ripe window, so over 1 means it stood too long.
+		const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
+		Batch.CutRipeness = Plant.FlowerProgress > 1.f ? AtLeast(Plant.FlowerProgress - Window, 1.f) : AtLeast(Plant.FlowerProgress, 0.f);
 		for (int Trouble = 1; Trouble < TroubleCount; ++Trouble)
 		{
 			if (Plant.TroubleStress[Trouble] > Batch.WorstTroubleStress)

@@ -14,6 +14,7 @@
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
+#include "Saving/EconomySaveSections.h"
 
 #include <algorithm>
 #include <chrono>
@@ -1673,4 +1674,21 @@ SIM_TEST("a regular who finds the bud worse than its price names theirs once: ta
 	EXPECT_TRUE(OfferBag(Greedy, Cut(), Order, Weak, Events) == EOfferResult::WalkedAway, "a price too high even for the usual bud sends them off");
 	FEconomy Old = WithCustomerAtDoor(Lenny, Dollars(20.0), 1, Order);
 	EXPECT_TRUE(OfferBag(Old, Setup(), Order, Weak, Events) == EOfferResult::WalkedAway, "version one is as it was");
+}
+
+SIM_TEST("a final offer is still final after quitting and starting again")
+{
+	const int Lenny = Customer("Lenny");
+	FEvents Events;
+	int Order = 0;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, Dollars(10.0), 1, Order);
+	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Scored(Lenny, ScoreAt(PlantSim::EGrade::Mids)), Events) == EOfferResult::Haggling, "a weak bud gets their one price");
+
+	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, Cut());
+	FEconomy Loaded = Fresh(999);
+	std::vector<std::string> Notes;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, Cut(), Loaded, Notes, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(IsFinalOffer(Loaded, Cut(), Order), "the price is still their only one");
+	EXPECT_TRUE(AnswerHaggle(Loaded, Cut(), Order, EHaggleAnswer::Hold, Events) == EOfferResult::WalkedAway, "and holding out still loses the sale");
 }

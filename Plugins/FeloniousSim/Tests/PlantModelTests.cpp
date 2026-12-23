@@ -2418,11 +2418,13 @@ SIM_TEST("what a harvest remembers: a little off or a bad room is no grow troubl
 
 SIM_TEST("what a harvest remembers: how far flowering had come when it was cut")
 {
-	for (const float Progress : { 0.f, 0.25f, 0.999f, 1.f, 1.7f })
+	// The round strain's ripe window is half its flowering, so anywhere from 1 to 1.5 is a ripe cut.
+	const std::pair<float, float> Cuts[] = { { 0.f, 0.f }, { 0.25f, 0.25f }, { 0.999f, 0.999f }, { 1.f, 1.f }, { 1.3f, 1.f }, { 1.5f, 1.f }, { 1.7f, 1.2f } };
+	for (const auto& [Progress, Remembered] : Cuts)
 	{
 		FPlant Plant = Budding();
 		Plant.FlowerProgress = Progress;
-		EXPECT_NEAR(Cut(Plant).CutRipeness, Progress, Close, "cut at " + SimTest::Num(Progress));
+		EXPECT_NEAR(Cut(Plant).CutRipeness, Remembered, Close, "cut at " + SimTest::Num(Progress));
 	}
 	FPlant Odd = Budding();
 	Odd.FlowerProgress = -0.5f;
@@ -2441,9 +2443,8 @@ SIM_TEST("what a harvest remembers: how far flowering had come when it was cut")
 	const float Ripe = CutWhen(IsRipe);
 	const float Late = CutWhen([&](const FPlant& Plant) { return Plant.FlowerProgress > 1.f + Window; });
 	EXPECT_LT(Young, 1.f, "cut young");
-	EXPECT_GE(Ripe, 1.f, "cut ripe");
-	EXPECT_LE(Ripe, 1.f + Window, "cut ripe, inside the window");
-	EXPECT_GT(Late, 1.f + Window, "left standing");
+	EXPECT_NEAR(Ripe, 1.f, Close, "cut ripe, inside the window");
+	EXPECT_GT(Late, 1.f, "left standing");
 }
 
 SIM_TEST("what a harvest remembers: it stays with the bud through drying, curing and weighing out, onto its report card")

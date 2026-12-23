@@ -1775,21 +1775,29 @@ SIM_TEST("what a harvest remembers is saved only once there is something to reme
 	const float Fewer[] = { 0.f, 0.5f, 0.25f }; // from a game with fewer troubles
 	EXPECT_TRUE(ReadTallies(Fewer, 3, Back) && Back.TroubleStress[1] == 0.5f && Back.TroubleStress[2] == 0.25f && Back.TroubleStress[3] == 0.f,
 		"a shorter list loads, and the troubles it lacks count nothing");
-	const float More[PlantSim::TroubleCount + 1] = {};
-	EXPECT_TRUE(!ReadTallies(More, PlantSim::TroubleCount + 1, Back), "a longer list is refused");
+	float More[PlantSim::TroubleCount + 1] = {};
+	More[1] = 0.5f;
+	More[PlantSim::TroubleCount] = 0.25f; // one of a later game's
+	EXPECT_TRUE(ReadTallies(More, PlantSim::TroubleCount + 1, Back) && Back.TroubleStress[1] == 0.5f, "a longer list loads, and keeps the troubles this game knows");
 	for (float Bad : { -0.5f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), 3.4e38f })
 	{
 		float Values[PlantSim::TroubleCount] = {};
 		Values[2] = Bad;
 		EXPECT_TRUE(!ReadTallies(Values, PlantSim::TroubleCount, Back), "a tally of " + std::to_string(Bad) + " is refused");
 	}
-	for (std::int32_t Bad : { -1, PlantSim::TroubleCount, 255 })
+	const auto ReadTrouble = [&Problem](std::int32_t Number, PlantSim::FBatch& Out)
 	{
 		FFieldWriter Model;
 		WriteBatchModel(Model, PlantSim::FBatch{});
-		Model.WriteInt32(18, Bad);
-		PlantSim::FBatch BatchBack;
-		EXPECT_TRUE(!ReadBatchModel(FFieldReader(Model.Bytes()), BatchBack, Problem), "a trouble numbered " + std::to_string(Bad) + " is refused");
+		Model.WriteInt32(18, Number);
+		return ReadBatchModel(FFieldReader(Model.Bytes()), Out, Problem);
+	};
+	PlantSim::FBatch BatchBack;
+	EXPECT_TRUE(!ReadTrouble(-1, BatchBack), "a trouble numbered -1 is refused");
+	for (std::int32_t Later : { PlantSim::TroubleCount, 255 })
+	{
+		BatchBack.WorstTrouble = PlantSim::ETrouble::Dry;
+		EXPECT_TRUE(ReadTrouble(Later, BatchBack) && BatchBack.WorstTrouble == PlantSim::ETrouble::None, "a later game's trouble " + std::to_string(Later) + " loads as none");
 	}
 }
 
