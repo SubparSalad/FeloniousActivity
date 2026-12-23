@@ -1,0 +1,14 @@
+# To go through: the browser game's sound
+
+Choices made without asking, while putting the accepted sounds into the browser game, on 23 December 2026. All are easy to change. Nobody has listened to the result yet: it was measured, so your ears decide. The [listening page](../../Tools/prototype/listen/index.html) plays every sound.
+
+| | The choice | Picked | Why | The other option |
+| --- | --- | --- | --- | --- |
+| 1 | Where the new recordings and your earlier picks overlap | Your earlier picks for the knock, buzz, zipper, tap, "not now", chime, creak and door. The new banknotes for counting cash | You had chosen the first by ear. The old cash recording was called noisy by the person who made it | All new ones |
+| 2 | The scissors, the scale's beep and the sum counting up, where you kept the made-up sounds | Still made up, each in four versions, with some blade, plate and wood in them | You chose them over the recordings | The recordings |
+| 3 | More versions of a sound than there were recordings | Other parts of the same recording, or the same one a little faster or slower | Freesound and BigSoundBank turn automatic visitors away, so nothing more was fetched | You download more takes by hand |
+| 4 | Low sounds: the buzz, the thud of the door, "not now" | Brighter than recorded | A phone's speaker can't play the low part, so they would be nearly silent | As recorded, better on headphones |
+| 5 | How loud the game is | About as loud as other phone games | It was 17 dB quieter than that | Quieter, with `lift` in `sound-picks.js` |
+| 6 | The iPhone's silent switch | It silences the game, and your own music plays on | Apple's rule for games like this | Always heard, and your music stops |
+| 7 | Mute | A switch at the top of Settings, Sound | One place, and the sliders keep their positions | A speaker button on the screen all the time |
+| 8 | A text while the phone is in your hand | A soft ping instead of the buzz on the table | It isn't lying on the table | The buzz every time |

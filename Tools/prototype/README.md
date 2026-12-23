@@ -49,7 +49,9 @@ For a question about odds, such as "how often does a careless player make rent?"
 
 **For another slider,** put `yes` under `Slider` in that number's row of [levers.csv](../balance/levers.csv) and build the page again. It has to be a row that sets one cell of one table.
 
-**To try another sound,** change the file name in [sound-picks.js](web/sound-picks.js); delete a line to go back to the tone. [make-sounds.py](listen/make-sounds.py) makes the recordings, and the [listening page](listen/index.html) plays them side by side.
+**To change how loud a sound is,** change its `loud` in [sound-picks.js](web/sound-picks.js), from 0 to 1, and build again. That file holds every number about the sounds, with what each one does at the top.
+
+**To change a sound itself,** change its lines in [make-sounds.py](listen/make-sounds.py) and run it. It cuts the takes from [the recordings](../../SourceArt/Audio/Recorded) and our own sounds, sets them all equally loud, and writes [where each came from](web/sounds/CREDITS.md). `node Tools/prototype/build/sound-check.mjs` then plays the built game for a minute and measures it. The [listening page](listen/index.html) plays every sound by itself; to publish it, put `listen/`, `web/sound*.js`, `web/samples.js` and `web/sounds/` in one folder.
 
 ## Let somebody else play
 
@@ -74,7 +76,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | Version one pays the same for every bag of a grade | A new run plays by the [grower's cut](../../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator)'s first slice: the price follows the bud. Look closely at a harvest and it says what went well, what didn't and what each mistake costs a bag. Customers say it at the door too. A run started before that goes on by the rules it began with |
-| The project's sound files | Free recordings for the knock, buzz, cash and more ([credits](web/sounds/CREDITS.md)), tones made by the page for the rest |
+| The project's sound files | Free recordings and the project's own sounds, cut for a phone ([what each is made from](web/sounds/CREDITS.md)). No music yet |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
 A few numbers have no column in the game's tables, because they belong to this page and not to the game: how long a stuck player waits for a nudge, how long a button is held, how much time one message may claim. They are in [tuning.csv](tuning.csv), and each row says what it's for. Numbers the game needs too are in `Data/`: the pour speed and the lamp chain's travel in `DT_Equipment`, the trim's cuts in `DT_RecipeSteps`, and the pass-out hour, sunset, price step, longest product name, phone re-buzz and bag-text delay in `DT_GameRules`.

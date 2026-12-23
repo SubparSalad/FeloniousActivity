@@ -1,139 +1,196 @@
-// Placeholder sounds, made on the spot from tones and noise, so the page needs
-// no sound files. They follow the recipes in Tools/make-placeholder-sounds.py
-// loosely: each regular's knock keeps its own rhythm, because the rhythm is
-// how you know who is outside.
+// Everything you hear. Recordings from sounds/, balanced in sound-picks.js, through one mix that is loud
+// enough for a phone's speaker and never distorts. What belongs to a touch is played by name; what
+// belongs to a change in the game is worked out in soundscene.js from the page's state.
 //
 // Browsers stay silent until you touch the page, so wakeOn() listens for that.
 
 import { createSamples } from './samples.js';
-import { PICKS } from './sound-picks.js';
+import { PICKS, GRABS, KNOCKS, PLACES, MIX } from './sound-picks.js';
+import { TAKES } from './sound-takes.js';
+import { sceneOf, soundsBetween } from './soundscene.js';
 
-const KNOCKS = {
-  Knock_Lenny: [0, 0.17, 0.6],
-  Knock_Kai: [0, 0.145, 0.285],
-  Knock_Nadia: [0, 0.26, 0.52],
-  Knock_Generic: [0, 0.2, 0.4],
-};
+const FETCH_AFTER_MS = 2500; // the title screen comes first, then the sounds
+const LEAVE_S = 0.15;        // how fast it fades when you put the phone away
+const RETURN_S = 0.6;        // and how slowly it comes back
+const FRESH_MS = 1000;       // a sound asked for this soon after the first touch waits for the browser to start
 
 export function createSound(settings, picks = PICKS) {
-  const samples = createSamples(picks); // recordings that replace some of the tones
+  const samples = createSamples(TAKES, [...Object.keys(picks), ...Object.keys(PLACES)]);
   let audio = null;
-  let master = null;
-  let groups = {};
-  let noiseBuffer = null;
-  let hum = null;
-  let pour = null;
+  let bus = null;        // { door, master, duck, groups } of this audio
+  let loops = {};        // name -> { gain, level }: the ones that run
+  const wanted = {};     // name -> how loud each should be, also while its file is still on the way
+  let wokenAt = -1e9;
+  let been = false;      // whether there was sound before, so the next start is a return
+  let scene = null;
+  let fetching = 0;
+  const lastAt = {};     // name -> when it last played, for gap
+
+  // ---- Starting, leaving and coming back
 
   function wake() {
     if (!audio) begin();
     // "suspended" in most browsers, and "interrupted" on an iPhone after a call.
-    if (audio && audio.state !== 'running') audio.resume().catch(() => {}); // too early: the next touch tries again
+    if (audio && audio.state !== 'running') { wokenAt = performance.now(); audio.resume().catch(() => {}); } // too early: the next touch tries again
+    samples.fetchAll();
   }
 
   function begin() {
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
+    // On an iPhone this lets your own music play on, and the switch on its side keep the game quiet.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (error) { /* an older one */ }
     try {
       audio = new Context();
     } catch (error) {
       audio = null;
       return;
     }
-    master = audio.createGain();
-    master.connect(audio.destination);
+    // Sound -> its group -> master -> a gentle limiter -> a hard ceiling -> the door, which fades.
+    const door = audio.createGain();
+    const ceiling = audio.createWaveShaper();
+    ceiling.curve = ceilingCurve(MIX.ceiling);
+    ceiling.oversample = '2x';
+    const limiter = audio.createDynamicsCompressor();
+    limiter.threshold.value = -14;
+    limiter.knee.value = 8;
+    limiter.ratio.value = 6;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.12;
+    const master = audio.createGain();
+    master.connect(limiter).connect(ceiling).connect(door).connect(audio.destination);
+    const duck = audio.createGain(); // the background goes down under a knock or a buzz
+    duck.connect(master);
+    const groups = {};
     for (const name of ['Cues', 'Effects', 'Background']) {
       groups[name] = audio.createGain();
-      groups[name].connect(master);
+      groups[name].connect(name === 'Background' ? duck : master);
     }
-    noiseBuffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+    bus = { door, master, duck, groups };
+    if (been) {
+      door.gain.setValueAtTime(0, audio.currentTime);
+      door.gain.linearRampToValueAtTime(1, audio.currentTime + RETURN_S);
+    }
+    been = true;
     volumes();
-    samples.load(audio);
+    if (scene) places();
+  }
+
+  // Ends everything softly when you leave the page. An iPhone takes the sound away then, and often never
+  // gives the same one back (WebKit bugs 276016 and 291892), so coming back makes a new one.
+  function stop() {
+    if (!audio) return;
+    const old = audio;
+    const { gain } = bus.door;
+    gain.cancelScheduledValues(old.currentTime);
+    gain.setValueAtTime(gain.value, old.currentTime);
+    gain.linearRampToValueAtTime(0, old.currentTime + LEAVE_S);
+    setTimeout(() => old.close().catch(() => {}), LEAVE_S * 1000 + 100);
+    audio = null;
+    bus = null;
+    loops = {};
+  }
+
+  // Most browsers let a page you have already touched start again by itself. Where one doesn't, the
+  // next touch does it.
+  function back() {
+    if (document.hidden || !been || audio) return;
+    begin();
+    if (audio && audio.state !== 'running') audio.resume().catch(() => {});
   }
 
   function volumes() {
     if (!audio) return;
-    master.gain.value = settings.get('MasterVolume') / 100;
-    groups.Cues.gain.value = settings.get('CuesVolume') / 100;
-    groups.Effects.gain.value = settings.get('EffectsVolume') / 100;
-    groups.Background.gain.value = settings.get('BackgroundVolume') / 100;
+    const now = audio.currentTime;
+    const set = (gain, value) => gain.setTargetAtTime(value, now, 0.015);
+    set(bus.master.gain, settings.get('Mute') === true ? 0 : MIX.lift * settings.get('MasterVolume') / 100);
+    for (const name of Object.keys(bus.groups)) set(bus.groups[name].gain, settings.get(`${name}Volume`) / 100);
   }
 
-  // One tone that fades out.
-  function tone(group, { at = 0, from, to = from, long = 0.1, loud = 0.2, shape = 'sine' }) {
-    const start = audio.currentTime + at;
-    const wave = audio.createOscillator();
-    const level = audio.createGain();
-    wave.type = shape;
-    wave.frequency.setValueAtTime(from, start);
-    wave.frequency.exponentialRampToValueAtTime(Math.max(20, to), start + long);
-    level.gain.setValueAtTime(0.0001, start);
-    level.gain.exponentialRampToValueAtTime(loud, start + Math.min(0.008, long / 4));
-    level.gain.exponentialRampToValueAtTime(0.0001, start + long);
-    wave.connect(level).connect(groups[group]);
-    wave.start(start);
-    wave.stop(start + long + 0.02);
-  }
+  // ---- One sound
 
-  // A puff of filtered noise: soil, scissors, plastic, paper.
-  function puff(group, { at = 0, long = 0.12, loud = 0.2, pitch = 1200, width = 1, kind = 'bandpass' }) {
-    const start = audio.currentTime + at;
+  function start(name, { at = 0, loud = 1, pitch = 1 } = {}) {
+    const pick = picks[name];
+    const take = pick && samples.take(name);
+    if (!take) return;
     const source = audio.createBufferSource();
-    source.buffer = noiseBuffer;
-    source.loop = true;
-    const filter = audio.createBiquadFilter();
-    filter.type = kind;
-    filter.frequency.value = pitch;
-    filter.Q.value = width;
+    source.buffer = take.buffer;
+    source.playbackRate.value = pitch * (1 + (Math.random() * 2 - 1) * (pick.wander || 0));
     const level = audio.createGain();
-    level.gain.setValueAtTime(0.0001, start);
-    level.gain.exponentialRampToValueAtTime(loud, start + Math.min(0.02, long / 4));
-    level.gain.exponentialRampToValueAtTime(0.0001, start + long);
-    source.connect(filter).connect(level).connect(groups[group]);
-    source.start(start, Math.random() * 0.5);
-    source.stop(start + long + 0.02);
+    level.gain.value = pick.loud * loud;
+    source.connect(level).connect(bus.groups[pick.group]);
+    source.start(audio.currentTime + at, take.from, take.long);
+    if (pick.group === 'Cues') duckNow(at);
   }
 
-  function knock(at, loud) {
-    if (samples.start('KnockOne', groups, at, loud)) return;
-    tone('Cues', { at, from: 190, to: 95, long: 0.09, loud: 0.5 * loud, shape: 'triangle' });
-    puff('Cues', { at, long: 0.05, loud: 0.3 * loud, pitch: 420, width: 0.8 });
+  function duckNow(at) {
+    const { gain } = bus.duck;
+    const now = audio.currentTime + at;
+    gain.setTargetAtTime(MIX.duckTo, now, 0.035);
+    gain.setTargetAtTime(1, now + MIX.duckFor, 0.2);
   }
 
-  const SOUNDS = {
-    PhoneBuzz: () => {
-      for (const at of [0, 0.42]) {
-        tone('Cues', { at, from: 182, long: 0.3, loud: 0.16, shape: 'sawtooth' });
-        tone('Cues', { at, from: 91, long: 0.3, loud: 0.12, shape: 'square' });
+  function play(name, detail, at = 0) {
+    if (Array.isArray(window.__soundLog)) window.__soundLog.push(name); // only a test sets this up
+    // Asked for in the first touch, it waits a moment for the browser. Later, silence is silence.
+    if (!audio || (audio.state !== 'running' && performance.now() - wokenAt > FRESH_MS)) return;
+    if (name === 'Knock') {
+      const { at: beats, hard, pitch } = KNOCKS[detail] || KNOCKS.Knock_Generic;
+      beats.forEach((beat, i) => start('Knock', { at: at + beat, loud: hard[i], pitch }));
+      return;
+    }
+    if (name === 'PickUp' && detail) name = GRABS[String(detail).split(':')[0]] || name;
+    // A phone that is already in your hand pings: it isn't lying on the table to rattle it.
+    if (name === 'PhoneBuzz' && scene && scene.open === 'phone') name = 'TextPing';
+    const pick = picks[name];
+    if (!pick) return;
+    const now = performance.now() / 1000 + at;
+    if (pick.gap && now - (lastAt[name] ?? -1e9) < pick.gap) return;
+    lastAt[name] = now;
+    start(name, { at });
+  }
+
+  // ---- Sounds that run on
+
+  // Turns a loop up or down to a level, starting it the first time it is wanted.
+  function run(name, group, level, seconds) {
+    const asked = name in wanted && !samples.has(name);
+    wanted[name] = level;
+    if (!audio) return;
+    if (!loops[name]) {
+      if (!level) return;
+      const loop = samples.loop(name);
+      if (!loop) {
+        if (!asked) samples.get(name).then(() => { if (samples.has(name)) run(name, group, wanted[name], seconds); else delete wanted[name]; });
+        return;
       }
-    },
-    Knock: (name) => (KNOCKS[name] || KNOCKS.Knock_Generic).forEach((at, i) => knock(at, i === 2 ? 1 : 0.85)),
-    ScaleBeep: () => tone('Effects', { from: 2900, long: 0.11, loud: 0.12 }),
-    PotDrips: () => [0, 0.22, 0.5].forEach((at) => tone('Effects', { at, from: 900, to: 1500, long: 0.07, loud: 0.16 })),
-    Sprout: () => { puff('Effects', { long: 0.05, loud: 0.3, pitch: 3200, width: 3 }); tone('Effects', { at: 0.05, from: 520, to: 880, long: 0.22, loud: 0.09 }); },
-    Yawn: () => { tone('Effects', { from: 240, to: 330, long: 0.5, loud: 0.05, shape: 'triangle' }); tone('Effects', { at: 0.45, from: 330, to: 130, long: 0.9, loud: 0.06, shape: 'triangle' }); puff('Effects', { long: 1.3, loud: 0.05, pitch: 700 }); },
-    Chain: () => [0, 0.05, 0.09, 0.16].forEach((at) => tone('Effects', { at, from: 2100 + at * 6000, long: 0.09, loud: 0.09, shape: 'square' })),
-    Creak: () => tone('Effects', { from: 210, to: 320, long: 0.5, loud: 0.05, shape: 'sawtooth' }),
-    DoorClose: () => { tone('Effects', { from: 130, to: 60, long: 0.18, loud: 0.5 }); puff('Effects', { long: 0.08, loud: 0.25, pitch: 300 }); },
-    Cash: () => [0, 0.08, 0.16, 0.25].forEach((at) => puff('Effects', { at, long: 0.07, loud: 0.22, pitch: 3800, width: 1.4 })),
-    Soil: () => [0, 0.14, 0.3, 0.44].forEach((at) => puff('Effects', { at, long: 0.2, loud: 0.22, pitch: 620, width: 0.6 })),
-    Pat: () => [0, 0.16].forEach((at) => puff('Effects', { at, long: 0.08, loud: 0.3, pitch: 260, width: 0.7 })),
-    PickUp: () => puff('Effects', { long: 0.06, loud: 0.14, pitch: 1500 }),
-    PutDown: () => tone('Effects', { from: 170, to: 90, long: 0.08, loud: 0.25 }),
-    Paper: () => puff('Effects', { long: 0.16, loud: 0.14, pitch: 4200, width: 0.8 }),
-    Buds: () => [0, 0.03].forEach((at) => puff('Effects', { at, long: 0.04, loud: 0.16, pitch: 1900, width: 2 })),
-    Seal: () => { puff('Effects', { long: 0.28, loud: 0.2, pitch: 5200, width: 1.5 }); tone('Effects', { at: 0.27, from: 760, to: 420, long: 0.05, loud: 0.15 }); },
-    Snip: () => { puff('Effects', { long: 0.03, loud: 0.35, pitch: 5200, width: 2 }); puff('Effects', { at: 0.055, long: 0.03, loud: 0.3, pitch: 3600, width: 2 }); },
-    Nick: () => { puff('Effects', { long: 0.05, loud: 0.3, pitch: 900, width: 1 }); tone('Effects', { from: 160, to: 110, long: 0.12, loud: 0.12, shape: 'triangle' }); },
-    Tap: () => tone('Effects', { from: 660, long: 0.035, loud: 0.05 }),
-    Refuse: () => tone('Effects', { from: 150, to: 130, long: 0.07, loud: 0.12, shape: 'triangle' }),
-    // The rewards: the sum counting up, a step ticked off, the plant in a new stage.
-    Tally: () => [0, 0.09, 0.18, 0.27].forEach((at, i) => tone('Effects', { at, from: 880 + i * 147, long: 0.05, loud: 0.05 })),
-    StepDone: () => { tone('Effects', { from: 660, long: 0.05, loud: 0.06 }); tone('Effects', { at: 0.07, from: 990, long: 0.09, loud: 0.06 }); },
-    Grow: () => [0, 0.12, 0.24].forEach((at, i) => tone('Effects', { at, from: [523, 659, 784][i], long: 0.2, loud: 0.06, shape: 'triangle' })),
-    ChainTick: () => tone('Effects', { from: 1500, long: 0.025, loud: 0.05, shape: 'square' }),
-  };
+      const source = audio.createBufferSource();
+      source.buffer = loop.buffer;
+      source.loop = true;
+      // The file repeats its beginning after its end, so the turn is smooth wherever a player starts it.
+      source.loopStart = 0.1;
+      source.loopEnd = 0.1 + loop.long;
+      const gain = audio.createGain();
+      gain.gain.value = 0;
+      source.connect(gain).connect(bus.groups[group]);
+      source.start(0, 0.1 + Math.random() * loop.long);
+      loops[name] = { gain: gain.gain, level: 0 };
+    }
+    if (loops[name].level === level) return;
+    loops[name].level = level;
+    loops[name].gain.setTargetAtTime(level, audio.currentTime, seconds);
+  }
+
+  // What the place you stand in sounds like. Nothing while a card stops the game.
+  function places() {
+    const here = scene.phase === 'awake' && !scene.still;
+    for (const [name, loud] of Object.entries(PLACES)) {
+      const level = scene.spot === 'closet' && scene.lamp ? loud.opened : loud[scene.spot];
+      run(name, 'Background', here && level ? level : 0, 0.3);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else back(); });
 
   return {
     // Only a touch may start the sound. A mouse or a key counts as it goes down, a finger as it
@@ -142,58 +199,32 @@ export function createSound(settings, picks = PICKS) {
       for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) target.addEventListener(type, wake, true);
     },
     volumes,
-    play(name, detail) {
-      if (!audio || audio.state !== 'running' || !SOUNDS[name]) return;
-      if (!samples.start(name, groups)) SOUNDS[name](detail);
-    },
+    play,
     // Water running for as long as the can is tipped.
-    pouring(on) {
-      if (!audio) return;
-      if (on && !pour) {
-        const source = audio.createBufferSource();
-        source.buffer = noiseBuffer;
-        source.loop = true;
-        const filter = audio.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1700;
-        filter.Q.value = 0.7;
-        const level = audio.createGain();
-        level.gain.value = 0.0001;
-        level.gain.exponentialRampToValueAtTime(0.12, audio.currentTime + 0.12);
-        source.connect(filter).connect(level).connect(groups.Effects);
-        source.start();
-        pour = { source, level };
-      } else if (!on && pour) {
-        pour.level.gain.setTargetAtTime(0.0001, audio.currentTime, 0.05);
-        pour.source.stop(audio.currentTime + 0.3);
-        pour = null;
-      }
+    pouring(on) { run('Pouring', picks.Pouring.group, on ? picks.Pouring.loud : 0, on ? 0.03 : 0.06); },
+    // The page calls this every time it draws. What changed since the last time is heard here.
+    scene(page) {
+      if (!fetching) fetching = setTimeout(samples.fetchAll, FETCH_AFTER_MS);
+      const before = scene;
+      scene = sceneOf(page);
+      for (const [name, at] of soundsBetween(before, scene)) play(name, '', at);
+      if (audio) places();
     },
-    // The lamp hums, louder when you stand at the open closet.
-    room(level) {
-      if (!audio) return;
-      if (!hum) {
-        const wave = audio.createOscillator();
-        wave.type = 'triangle';
-        wave.frequency.value = 120;
-        const gain = audio.createGain();
-        gain.gain.value = 0;
-        wave.connect(gain).connect(groups.Background);
-        wave.start();
-        hum = gain;
-      }
-      hum.gain.setTargetAtTime(level, audio.currentTime, 0.25);
-    },
-    // Ends everything when you leave the page. An iPhone takes the sound away then, and often never
-    // gives the same one back (WebKit bugs 276016 and 291892), so the next touch makes a new one.
-    stop() {
-      if (!audio) return;
-      audio.close().catch(() => {});
-      audio = null;
-      hum = null;
-      pour = null;
-    },
+    stop,
   };
+}
+
+// A curve that leaves quiet and middling sound alone and bends anything near the top under the ceiling.
+function ceilingCurve(ceiling) {
+  const size = 2049;
+  const curve = new Float32Array(size);
+  const knee = ceiling * 0.7;
+  for (let i = 0; i < size; i += 1) {
+    const x = (i / (size - 1)) * 2 - 1;
+    const over = Math.max(0, Math.abs(x) - knee) / (ceiling - knee);
+    curve[i] = Math.sign(x) * (Math.min(Math.abs(x), knee) + (ceiling - knee) * Math.tanh(over));
+  }
+  return curve;
 }
 
 // The phone in the player's hand can buzz too, on the browsers that allow it.

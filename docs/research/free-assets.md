@@ -114,7 +114,7 @@ The browser game has been trying them since 23 December 2026 ([what plays where]
 
 ### More sounds found
 
-These close the three gaps this page used to have: water into soil, a plastic zip bag and a yawn. Each page showed CC0. They were chosen by measuring them. The director then listened on 23 December 2026: "I'm liking them, let it ride for now". So **these are the picks**, until something better turns up. They aren't in the game yet.
+These close the three gaps this page used to have: water into soil, a plastic zip bag and a yawn. Each page showed CC0. They were chosen by measuring them. The director then listened on 23 December 2026: "I'm liking them, let it ride for now". So **these are the picks**, until something better turns up. The browser game plays them ([what each sound is made from](../../Tools/prototype/web/sounds/CREDITS.md)).
 
 | For | Take | Watch for |
 | --- | --- | --- |

@@ -148,6 +148,9 @@ echo "The phone's clock, and coming back:"
 echo "The sticker book:"
 "$NODE" "$BUILD/stickers.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
+echo "The sounds:"
+"$NODE" "$BUILD/sound.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
 echo
 echo "Tapping and holding Add at the scale:"
 "$NODE" "$BUILD/repeat.test.mjs" "$WEB" || FAILED=$((FAILED + 1))

@@ -271,7 +271,7 @@ const game = {
     // One pair of hands: whatever you held goes back where it belongs.
     if (page.held === 'can') this.putDown(true);
     page.held = what;
-    sound.play('PickUp');
+    sound.play('PickUp', what);
     vibrate(settings, 'Small');
     if (what === 'stash') send('stash');
     draw();
@@ -337,13 +337,13 @@ const game = {
   // The phone, on its price page, wherever you were.
   openPrice() { this.close(); room.goTo('table', true); screens.phone.toPrice(); this.open('phone'); },
 
-  openDoor() { sound.play('Creak'); send('door open'); },
+  openDoor() { sound.play('DoorOpen'); send('door open'); },
   closeDoor() { sound.play('DoorClose'); send('door close'); },
   handOver() {
     const number = page.heldBag;
     const reply = send(`offer ${number}`);
     if (!reply.ok) { refuse(reply.why); return; }
-    sound.play('PickUp');
+    sound.play('PickUp', 'bag');
     if (!view.bags.some((b) => b.number === number)) page.held = '';
     draw();
   },
@@ -548,14 +548,13 @@ function draw() {
       room.setCalling(calls, goal ? goal.spot : '');
       if (screens[open]) screens[open].update(now);
       receipt.update({ covered: Boolean(open), spot: room.spot, phase: view.phase, above: $('handbar') });
-      const atCloset = room.spot === 'closet';
-      sound.room(view.phase !== 'awake' ? 0 : atCloset ? (view.closet.opened ? 0.035 : 0.02) : 0.008);
     } else if (screens[open]) {
       goalStrip.forget();
       goalStrip.update(ui(), null, '');
       $('app').classList.remove('goals');
       screens[open].update(ui());
     }
+    sound.scene({ view, spot: room.spot, open, still: paused() });
   } finally {
     drawing = false;
   }

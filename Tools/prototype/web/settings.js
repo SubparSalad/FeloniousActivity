@@ -15,6 +15,8 @@ export const ROWS = [
   // Only here: the PC game has no strip, so DT_Settings has no row for it (docs/mobile-game.md).
   { key: 'GoalStrip', tab: 'Controls', name: 'Goal strip', help: 'A line at the top says what to do next and shows the jar against the rent. Off is the quiet room of the PC game.', fallback: true },
   { key: 'Vibration', tab: 'Controls', name: 'Vibration', help: 'The phone in your hand buzzes for texts and knocks.', fallback: true },
+  // Only here: a phone is where you want silence in one press. The PC game has the slider below.
+  { key: 'Mute', tab: 'Sound', name: 'Mute', help: 'Turns every sound off at once. The sliders stay where they are.', fallback: false },
   { key: 'MasterVolume', tab: 'Sound', name: 'Everything', help: 'Turns all sound up or down together.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'CuesVolume', tab: 'Sound', name: 'Phone and knocks', help: 'The sounds that want an answer.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'EffectsVolume', tab: 'Sound', name: 'Things you do', help: 'Pouring, snipping, the scale, sealing bags, counting cash.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
