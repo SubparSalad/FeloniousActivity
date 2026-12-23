@@ -1028,23 +1028,33 @@ scenarios['Sound starts when a finger lifts, and again after you left the page']
 const sliderFor = (name) => core.sliders.find((slider) => slider.name === name);
 const cellsOf = (line) => line.match(/(?:"(?:[^"]|"")*"|[^",]*)(?:,|$)/g).map((cell) => cell.replace(/,$/, ''));
 
-scenarios['Every stop of every slider is one changed cell in one table'] = () => {
+scenarios['Every stop of every slider is one changed cell in each row it names'] = () => {
   const numbers = createNumbers(table);
   check(numbers.sliders.length > 0, 'there are sliders');
-  for (const { name, table: path, row, column, stops, game } of numbers.sliders) {
+  for (const { name, table: path, rows, column, stops, game } of numbers.sliders) {
     check(stops.length > 2 && stops.includes(game), `${name} has somewhere to go from the game's own number`);
     const before = table(path).split('\n');
     const at = cellsOf(before[0]).indexOf(column);
     for (const value of stops) {
       const after = new Map(numbers.tables({ [name]: value })).get(path).split('\n');
-      const changed = after.filter((line, index) => line !== before[index]);
-      same(changed.length, value === game ? 0 : 1, `lines of ${path} changed for ${name} at ${value}`);
-      if (value === game) continue;
-      const cells = cellsOf(changed[0]);
-      const old = cellsOf(before[after.indexOf(changed[0])]);
-      same([cells[0], cells[at], Number(old[at])], [row, String(value), game], `the cell ${name} changes`);
-      check(cells.every((cell, index) => index === at || cell === old[index]) && cells.length === old.length, `${name} at ${value} changed more than its own cell`);
+      const changed = after.map((line, index) => index).filter((index) => after[index] !== before[index]);
+      same(changed.map((index) => cellsOf(after[index])[0]).sort(), value === game ? [] : [...rows].sort(), `the rows of ${path} changed for ${name} at ${value}`);
+      for (const index of changed) {
+        const cells = cellsOf(after[index]);
+        const old = cellsOf(before[index]);
+        same([cells[at], Number(old[at])], [String(value), game], `the cell ${name} changes in ${cells[0]}`);
+        check(cells.every((cell, place) => place === at || cell === old[place]) && cells.length === old.length, `${name} at ${value} changed more than its own cell in ${cells[0]}`);
+      }
     }
+  }
+};
+
+scenarios['A slider moves the number in every set of rules a run can play by'] = () => {
+  const world = readFileSync(new URL('../core/World.h', import.meta.url), 'utf8');
+  const played = world.match(/Presets\[\] = \{(.*?)\}/)[1].match(/\w+/g);
+  check(played.length > 1, `the page plays by ${played.length} sets of rules`);
+  for (const { name, table: path, rows } of createNumbers(table).sliders) {
+    if (path === 'Data/Core/DT_GameRules.csv') same([...rows].sort(), [...played].sort(), `the rows ${name} changes`);
   }
 };
 
@@ -1167,7 +1177,8 @@ scenarios['Every run can be stepped through and copied out, with the numbers it 
 
 scenarios['The page is small enough that a phone on a weak connection has the game within seconds'] = () => {
   // The report comes down when somebody opens it, and the -js builds only where WebAssembly is refused.
-  const files = readdirSync(folder).filter((name) => !name.startsWith('report') && !name.includes('-js.'))
+  // Sounds and pictures come after the title, so only what the game is made of counts, in every folder.
+  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !name.startsWith('report') && !name.includes('-js.'))
     .map((name) => [name, Math.round(statSync(`${folder}/${name}`).size / 1024)]).sort((a, b) => b[1] - a[1]);
   const kilobytes = files.reduce((sum, [, size]) => sum + size, 0);
   // At 200 KB a second, which is a weak phone connection, this is six seconds.

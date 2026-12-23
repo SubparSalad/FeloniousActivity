@@ -11,7 +11,7 @@ const LEAST_MS = 1500;  // and the least it has left once the finger lifts
 
 // Each way a step can go: the word beside the step's name, and the words that stand alone.
 const KINDS = {
-  Grow: { Fine: ['Fine'], Dry: ['Too dry', 'Grown too dry'], Soaked: ['Too wet', 'Grown too wet'], Hungry: ['Went hungry', 'Grown hungry'], Burnt: ['Lamp burn', 'Lamp burn'], Dim: ['Weak light', 'Weak light'] },
+  Grow: { Fine: ['Fine'], Dry: ['Too dry', 'Grown too dry'], Soaked: ['Too wet', 'Grown too wet'], Hungry: ['Went hungry', 'Grown hungry'], Burnt: ['Lamp burn', 'Lamp burn'], Dim: ['Weak light', 'Weak light'], Uneven: ['Uneven care', 'Uneven care'] },
   Cut: { Fine: ['On time'], Early: ['Too early', 'Cut early'], Late: ['Too late', 'Cut late'] },
   Trim: { Fine: ['Clean'], Rough: ['Rough', 'Rough trim'] },
 };
