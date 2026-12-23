@@ -7,7 +7,7 @@
 # every path here, and the check says when one stops leading anywhere.
 [today]
 text = """
-![Playable](docs/pictures/label-playable.svg) The browser version is one room, one plant, three regulars and a week \
+The browser version is one room, one plant, three regulars and a week \
 with rent on Sunday, played in a phone browser. It is private: the developer tests it, and there is no public link.
 
 It runs on the same C++ simulation and data tables the 3D game will use \

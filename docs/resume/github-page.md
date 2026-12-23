@@ -4,12 +4,14 @@
 
 **Decided by the owner:** the minimal mock-up, plus "Where it stands" without the colored labels and "Look around". Titles are centered with a line. The banner, the name and "Suspected of everything. Convicted of nothing." stay.
 
-**Picked by Claude, easy to change:** the line is GitHub's own thin one under each title. The stage table stays, because the owner liked the percentages. The small print names Claude. The roadmap and project status keep their labels.
+**Picked by Claude, easy to change:** the line is GitHub's own thin one under each title. The stage table stays, because the owner liked the percentages. The small print names Claude.
 
 **Done:** `README.md`; `docs/pictures/closet.webp`; the build steps and folder list moved to `CONTRIBUTING.md`, where `Tools/check-docs.py` now looks for the list; the four steps and four screens moved to `Tools/prototype/README.md`.
 
+The roadmap and `Tools/status.py` say "Now", "Later" or "Only planned" in plain words instead of colored labels.
+
 **Open questions for the owner:** the About box and the link preview are only the owner's to set.
 
-**Next 3 actions:** none after the merge. To take the closet picture again or draw the page like GitHub does, use the scripts in the project's shared files, under `art/github/front-page/`.
+**Next 3 actions:** nothing shows the seven label pictures now, so they, their part of `Tools/make-github-pictures.py` and its tests can go in a later clean-up. To take the closet picture again or draw the page like GitHub does, use the scripts in the project's shared files, under `art/github/front-page/`.
 
 **Risks:** the pictures come from Git LFS, so each visit counts against its monthly allowance.
