@@ -23,6 +23,7 @@
 #include "NerveData.h"
 #include "PlantData.h"
 #include "RecipeLearningData.h"
+#include "RunEndData.h"
 #include "SessionReplay.h"
 #include "SkillData.h"
 #include "TestFramework.h"
@@ -36,6 +37,7 @@
 #include "Nerve/NerveModel.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
+#include "Progression/RunEnd.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
 #include "Saving/EconomySaveSections.h"
@@ -442,6 +444,10 @@ namespace
 		// The pocket scale's DT_GearWear row, as this demo version plays it: the scale drifts with
 		// the days it is used, and nobody calibrates it. Null plays the week without that code.
 		const GearSim::FWear* ScaleWear = nullptr;
+
+		// Plays through this day instead of stopping after the first rent day. 0 stops there.
+		// The day-by-day time numbers still cover only the first week.
+		int LastDay = 0;
 	};
 
 	struct FDayLog
@@ -468,6 +474,7 @@ namespace
 		bool bCutOverripe = false;
 		bool bPlantDied = false;
 		int Harvests = 0;
+		std::vector<PlantSim::FQuality> Cuts; // the report card of every plant cut, in order
 
 		// Selling
 		FMinute FirstSaleMinute = -1;
@@ -502,6 +509,7 @@ namespace
 		// Time
 		FDayLog Days[9];
 		FMinute AwakeTotal = 0;
+		EconomySim::FEconomy FinalEconomy; // the money side as the run leaves it
 
 		CraftSim::FNotebook Notebook; // as the week leaves it
 
@@ -1218,6 +1226,7 @@ namespace
 				Problem("version one's harvest isn't ready to sell straight off the plant");
 			}
 			R.Harvests += 1;
+			R.Cuts.push_back(Quality);
 			Did(SkillSim::GameEvent::PlantHarvested, Now);
 			if (R.HarvestMinute < 0)
 			{
@@ -1794,6 +1803,10 @@ namespace
 
 		void Account(FMinute Now, FMinute Until)
 		{
+			if (Today >= static_cast<int>(std::size(R.Days)))
+			{
+				return;
+			}
 			FDayLog& Day = R.Days[Today];
 			const FMinute Length = Until - Now;
 			Day.Awake += Length;
@@ -1923,7 +1936,8 @@ namespace
 		Handle(Start);
 
 		const int RentDay = Setup().Bills.empty() ? 7 : Setup().Bills[0].FirstDueDay;
-		for (Today = 1; Today <= RentDay && !Economy.bEvicted; ++Today)
+		const int LastDay = Options.LastDay > 0 ? Options.LastDay : RentDay;
+		for (Today = 1; Today <= LastDay && !Economy.bEvicted; ++Today)
 		{
 			bAsleep = false;
 			WokeAt = Economy.Minute;
@@ -1973,7 +1987,10 @@ namespace
 				Handle(Events);
 			}
 			Log(SessionSim::SleepStarted());
-			R.Days[Today].BedHour = EconomySim::HourOf(Economy.Minute);
+			if (Today < static_cast<int>(std::size(R.Days)))
+			{
+				R.Days[Today].BedHour = EconomySim::HourOf(Economy.Minute);
+			}
 			AwakeBeforeToday += Economy.Minute - WokeAt;
 			Note(Economy.Minute, "went to bed with " + Money(Economy.Cash) + " in the jar");
 
@@ -2002,6 +2019,7 @@ namespace
 
 		R.bPaidRent = !Economy.bEvicted;
 		R.CashAfterRent = Economy.Cash;
+		R.FinalEconomy = Economy;
 		R.AwakeTotal = AwakeBeforeToday;
 		CheckTheBooks();
 		R.FinalState.push_back(PotSection().Payload);
@@ -3640,4 +3658,62 @@ SIM_TEST("session replay: a simulated player's log is recognised as that kind of
 			EXPECT_TRUE(Closest == Style->Name, std::string(Style->Name) + " seed " + std::to_string(Seed) + " was taken for " + Closest);
 		}
 	}
+}
+
+SIM_TEST("run card: over 14 days a careful run gets three stars, a casual one at least two and a careless one at most one")
+{
+	constexpr int LastDay = 14;
+	const RunEndSim::FRunCardRules Card = SimTest::LoadRunCardRules(Root() + "/Data");
+	FRunOptions Options;
+	Options.LastDay = LastDay;
+	struct FSpread
+	{
+		std::vector<float> Score;
+		std::vector<double> Earned;
+		int Stars[4] = {};
+		int Ends[3] = {};
+		int KeptRoom = 0;
+	};
+	const auto Measure = [&](const FStyle& Style)
+	{
+		FSpread Out;
+		for (std::uint64_t Seed = 1; Seed <= Runs; ++Seed)
+		{
+			const FWeekResult Week = PlayWeek(Style, Seed, Options);
+			for (const std::string& Problem : Week.Problems)
+			{
+				EXPECT_TRUE(false, Problem);
+			}
+			RunEndSim::FRunTally Tally;
+			RunEndSim::CountEvents(Tally, Week.Events, LastDay);
+			for (const PlantSim::FQuality& Cut : Week.Cuts)
+			{
+				RunEndSim::CountHarvest(Tally, Cut);
+			}
+			const RunEndSim::FRunCard Result = RunEndSim::MakeRunCard(Tally, Week.FinalEconomy, Setup(), Card, LastDay, Week.GramsLeft);
+			EXPECT_TRUE(Result.Ending != RunEndSim::EEnding::Running || Result.LateNights > 0,
+				std::string(Style.Name) + " seed " + std::to_string(Seed) + ": a run with no late rent is over after day 14");
+			Out.Score.push_back(Result.BestScore);
+			Out.Earned.push_back(Result.EarnedUSD);
+			Out.Stars[Result.Stars] += 1;
+			Out.Ends[static_cast<int>(Result.Ending)] += 1;
+			Out.KeptRoom += Result.bKeptRoom ? 1 : 0;
+		}
+		std::sort(Out.Score.begin(), Out.Score.end());
+		std::sort(Out.Earned.begin(), Out.Earned.end());
+		const auto At5 = static_cast<std::size_t>(Runs / 20);
+		std::printf("    %-9s best score %.1f / %.1f / %.1f / %.1f / %.1f, earned $%.0f / %.0f / %.0f / %.0f / %.0f (lowest, 5%%, middle, 95%%, highest)\n",
+			Style.Name, static_cast<double>(Out.Score.front()), static_cast<double>(Out.Score[At5]), static_cast<double>(Out.Score[Runs / 2]),
+			static_cast<double>(Out.Score[Runs - 1 - At5]), static_cast<double>(Out.Score.back()), Out.Earned.front(), Out.Earned[At5],
+			Out.Earned[Runs / 2], Out.Earned[Runs - 1 - At5], Out.Earned.back());
+		std::printf("    %-9s stars 0/1/2/3: %d/%d/%d/%d, finished %d, evicted %d, never late %d of %d\n", Style.Name, Out.Stars[0],
+			Out.Stars[1], Out.Stars[2], Out.Stars[3], Out.Ends[1], Out.Ends[2], Out.KeptRoom, Runs);
+		return Out;
+	};
+	const FSpread Good = Measure(Careful);
+	const FSpread Middle = Measure(Casual);
+	const FSpread Bad = Measure(Careless);
+	EXPECT_GE(Good.Stars[3], Runs * 95 / 100, "careful runs with three stars");
+	EXPECT_GE(Middle.Stars[2] + Middle.Stars[3], Runs * 95 / 100, "casual runs with at least two stars");
+	EXPECT_GE(Bad.Stars[0] + Bad.Stars[1], Runs * 95 / 100, "careless runs with at most one star");
 }

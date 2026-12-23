@@ -77,7 +77,8 @@ The [roadmap](docs/roadmap.md) has the order, says when each stage counts as don
 | If you want to | Go to |
 | --- | --- |
 | See what's new | [Patch notes](docs/patch-notes/README.md) |
-| See what broke and how it was fixed | [Bug hunt](docs/bug-hunt/README.md) |
+| See which bugs were found, and which are still open | [Bug hunt](docs/bug-hunt/README.md) |
+| Read the broken code next to the fix, in plain words | [How each bug was fixed](docs/bug-hunt/fixes/README.md) |
 | Read how the game is designed | [All docs](docs/README.md), starting with the [one-room demo](docs/one-room-demo.md) |
 | Know what the game will never do | [Content rules](docs/content-rules.md) |
 | Read the code behind it | [The simulation](Plugins/FeloniousSim/README.md) in C++, and [every number](Data/README.md) as a table |

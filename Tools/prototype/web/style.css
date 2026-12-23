@@ -871,6 +871,12 @@ button {
   background: transparent;
 }
 
+/* A card that covers everything hides the room behind it, so a phone doesn't paint what nobody
+   can see. main.js marks the page while such a card is up. */
+#app.covered > #room {
+  visibility: hidden;
+}
+
 .screen-head {
   flex: 0 0 auto;
   display: flex;
@@ -1995,16 +2001,35 @@ input[type="range"]::-moz-range-thumb {
   right: 8px;
 }
 
-/* The thing the strip points at, and the place it is in. */
-.chip.wanted rect {
+/* The thing the strip points at, and the place it is in. The ring round its chip is drawn on a
+   layer of its own and fades as one piece, so a phone needn't paint the room again for every
+   frame of it, which kept an old phone busy half of every second. */
+.chips .chip.wanted rect {
+  stroke: none;
+}
+
+.spot > svg.glow,
+.spot > svg.above {
+  pointer-events: none;
+}
+
+.spot > svg.above:empty {
+  display: none;
+}
+
+.spot > svg.glow rect {
+  fill: none;
   stroke: var(--focus);
   stroke-width: 2;
+}
+
+.spot > svg.glow:not(:empty) {
   animation: goal-glow 1.3s ease-in-out infinite;
 }
 
 @keyframes goal-glow {
   50% {
-    stroke-opacity: 0.35;
+    opacity: 0.35;
   }
 }
 
@@ -2020,7 +2045,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 :root.calm #goalstrip.next,
-:root.calm .chip.wanted rect {
+:root.calm .spot > svg.glow {
   animation: none;
 }
 
