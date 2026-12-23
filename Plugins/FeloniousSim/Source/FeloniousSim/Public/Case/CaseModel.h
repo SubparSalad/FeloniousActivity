@@ -606,7 +606,7 @@ namespace CaseSim
 		bool bUsedWarrant = false;   // it used up the active search warrant
 		bool bThrownOut = false;     // no legal basis: it and everything it found are excluded
 		bool bEmpty = false;         // found nothing: the case was cut
-		bool bCanArrest = false;     // the case now has probable cause: arrest on the spot
+		bool bCanArrest = false;     // probable cause and something to charge: arrest on the spot
 		ECaught Caught = ECaught::None; // Raid for every search, empty or thrown out too; None if the case file is off
 	};
 
@@ -833,10 +833,10 @@ namespace CaseSim
 	EChallenge ChallengeItem(FCase& Case, const FData& Data, int ItemId);
 
 	// Police arrest the suspect (on the spot after a search, or serving an arrest
-	// warrant). With probable cause, files the charges the evidence carries and
+	// warrant). With probable cause and something to charge, files those charges and
 	// sends the case to court: its items stop counting and a new case number starts.
-	// Without it, nothing is filed and the suspect walks. The report names the
-	// latest warrant the judge signed in the case, if any.
+	// Without either, nothing is filed, the file stays and the suspect walks. The
+	// report names the latest warrant the judge signed in the case, if any.
 	FArrestReport Arrest(FCase& Case, const FData& Data);
 
 	// After booking, the player posts bail or doesn't. Bail stays Bail when it

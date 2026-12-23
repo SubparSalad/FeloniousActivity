@@ -602,9 +602,13 @@ namespace CaseSim
 			return Next;
 		}
 
+		// No charge, no arrest: whether an arrest would hold, with probable cause and
+		// something to charge. Defined beside BuildReport.
+		bool CanCharge(const FCase& Case, const FData& Data);
+
 		// The detective's warrants for the day: a search of the place first, then,
 		// once the place has been searched or if the judge won't sign a search, an
-		// arrest warrant.
+		// arrest warrant. An arrest warrant waits until there is something to charge.
 		void TryWarrants(FCase& Case, const FData& Data, FHourReport& Report)
 		{
 			if (Case.Warrant.bActive || Case.Minute < Case.NextWarrantAtMinute)
@@ -616,7 +620,8 @@ namespace CaseSim
 			for (const EWarrant Type : Order)
 			{
 				const FWarrantRow& Row = Data.Warrants[static_cast<int>(Type)];
-				if (!Row.bActive || (Type == EWarrant::Search && Case.bSearchedSinceOpen) || CaseStrength < LineStrength(Row.NeedsLine, Data))
+				if (!Row.bActive || (Type == EWarrant::Search && Case.bSearchedSinceOpen) || CaseStrength < LineStrength(Row.NeedsLine, Data)
+					|| (Type == EWarrant::Arrest && !CanCharge(Case, Data)))
 				{
 					continue;
 				}
@@ -851,6 +856,11 @@ namespace CaseSim
 				Report.BailCents += Filed.BailCents;
 			}
 			return Report;
+		}
+
+		bool CanCharge(const FCase& Case, const FData& Data)
+		{
+			return BuildReport(Case, Data, LiveView(Case), Data.Rules.ProbableCauseAt).ChargeCount > 0;
 		}
 	}
 
@@ -1753,7 +1763,7 @@ namespace CaseSim
 			const std::int64_t Wait = Case.Minute + DaysToMinutes(ClampInt(Data.Rules.RetryWarrantDays, 0, 60));
 			Case.NextWarrantAtMinute = Wait > Case.NextWarrantAtMinute ? Wait : Case.NextWarrantAtMinute;
 		}
-		Result.bCanArrest = Data.Rules.ProbableCauseAt > 0.f && Strength(Case, Data) >= Data.Rules.ProbableCauseAt;
+		Result.bCanArrest = CanCharge(Case, Data);
 		return Result;
 	}
 
@@ -1779,6 +1789,9 @@ namespace CaseSim
 	FArrestReport Arrest(FCase& Case, const FData& Data)
 	{
 		FArrestReport Report = BuildReport(Case, Data, LiveView(Case), Data.Rules.ProbableCauseAt);
+		// No charge, no arrest: with nothing to charge anybody with, they walk and the
+		// police keep the file, so an arrest never empties it for free.
+		Report.bHeld = Report.bHeld && Report.ChargeCount > 0;
 		if (Enabled(Data))
 		{
 			Report.Caught = Report.bHeld ? ECaught::Bail : ECaught::Warning;
