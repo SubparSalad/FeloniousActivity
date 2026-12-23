@@ -7,6 +7,7 @@ The people of the one-room demo: where they come from, what they want, how they 
 - [Three rules](#three-rules)
 - [Who sounds like what](#who-sounds-like-what)
 - The regulars: [Lenny](#lenny), [Kai](#kai), [Nadia](#nadia), [Wren](#wren)
+- Who buys what's left: [Val](#val)
 - The building: [Mr. Pruitt](#mr-pruitt), [Doreen](#doreen), [4C, 3C and the rest](#behind-the-other-doors)
 - The teachers: [Plumber](#plumber), [Denise](#denise)
 - The phone: [Mom](#mom)
@@ -41,6 +42,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 | **Tobes** | "Hey hey!" and a question in every text. The second question is the real one | How many, how much, what's behind you | An answer about himself |
 | **Mitch** | "buddy", "!!", yes before you've finished | Amounts, "the warehouse" | Haggling, detail, a bad day |
 | **Deputy Coombs** | "Evening." Then what he's obliged to say, unhurried | Stairs, paper, the word "nothing" | Raising his voice. Explaining the law |
+| **Val** | A label on a box: what it is, what's wrong with it, what she pays. Then, sometimes, one kind thing, sideways | Condition, lids, stairs, whose it was | Haggling. Asking why you're selling. Saying what a thing was worth |
 | **Ash** | Short, dry, tired. A thought, not a speech | What things cost, what they used to be | Lecturing. Describing Ash |
 
 **For teaching lines** (the ones in [the first ten minutes](../first-ten-minutes.md)): Plumber gives an order and a reason in the fewest words. Denise says what a plant feels and lets you work out what to do. Ash notices, and doesn't know why yet. Regulars never teach: they only say what they got.
@@ -123,6 +125,26 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 - **Habits and tells.** Pays in ones and coins, already counted. Never asks for credit. Holds his own elbows. Looks at ceilings before he looks at people, and is always right about where it'll leak.
 - **How he talks.** Slow, polite, and he trails off. Calls everybody "boss". Exact about two things: roofs and weather.
 - **At a glance.** Thin inside too many clothes, a knitted hat over long hair, a green field jacket, sores that aren't healing, a hospital band he hasn't cut off.
+
+## Who buys what's left
+
+### Val
+
+*61. House clearances. Sold as seen.*
+
+**Not in the game yet.** Designed as the person who buys the bud your regulars didn't ask for, cheap and by weight ([how that works](../proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra)).
+
+- **Where she comes from.** When somebody in Corvale dies, leaves in a hurry or stops paying, somebody has to empty the rooms. Since her own job ended that has been Val, a van, and whoever was free. She sells what she finds from a folding table on Sundays. The first house she ever cleared was her mother's. She sold a shut sewing box for two dollars without looking in it, and a week later her aunt asked where the letters were.
+- **What she wants.** To open somebody else's box one day and find that somebody did look. She opens every one. She's never said what for.
+- **Habits and tells.** Puts a round orange price sticker on everything she buys, and forgets the ones on her sleeve. Weighs with a little brass spring scale that hangs off her thumb. Wheels a tartan shopping trolley with one bad wheel, so you hear her on the third floor. Names her price once. Looks round your room the way a tailor looks at a coat.
+- **What she thinks of you.** That she'd sooner buy your leftovers than your furniture.
+- **What you can find out**
+  1. *She did this room.* Before you: two bags and a lamp with no plug. She offered Mr. Pruitt five dollars for the mattress, then saw the other side of it.
+  2. *She never clears under a floorboard.* "If they hid it, it's not mine to price." So she knew there was a loose one, and she left it.
+  3. *The sewing box*, once, late, while she's looking for the lid of the tin.
+- **How she's tied in.** Kai carried a wardrobe down six floors for her once and has told her about you, among maybe six other people. Mr. Pruitt has her number by the phone. Doreen hears the trolley and asks who's gone.
+- **Lines to start from.** *Don't tidy up for me. I've seen worse, and I've carried it out.* · *One jar, part full. Nice smell. Smell's not extra.* · *Dry, bit brown. One-sixty a gram, sold as seen.* · *That's my tin full. Keep the rest for somebody who'll thank you.* · *Nice doing this while you still live here.*
+- **At a glance.** Short and broad, a clear plastic rain bonnet tied under the chin in any weather, a man's quilted waistcoat over a cardigan, orange dots down one sleeve, a tartan trolley at her heel.
 
 ## The building
 

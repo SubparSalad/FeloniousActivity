@@ -114,6 +114,14 @@ namespace HallwaySim
 			}
 			return 0.f;
 		}
+
+		// A sign shows from its number up. Noise is the one that has to be louder than its
+		// number: the number is the night noise limit (DT_GameRules), the heat model only
+		// counts noise above it, and a sign must never show without its heat.
+		bool IsEnough(ETrigger Trigger, float Noticed, float AtLeast)
+		{
+			return Trigger == ETrigger::Noise ? Noticed > AtLeast : Noticed >= AtLeast;
+		}
 	}
 
 	std::vector<std::string> ValidateSetup(const FSetup& Setup)
@@ -274,6 +282,13 @@ namespace HallwaySim
 		const FVisit& Row = Setup.Visits[static_cast<size_t>(Visit)];
 		const FMinute Soonest = CauseMinute + Row.AfterMinutes;
 		int Day = DayOf(CauseMinute);
+		// Papers about an inspection can't wait for tomorrow's window: the heat model counts
+		// the days to the inspection from the day it was ordered. Ordered after a paper's
+		// window, it comes that same day, on the minute.
+		if (Row.Cause == ECause::InspectionNotice && Soonest > StartOfDay(Day) + Row.ToMinute)
+		{
+			return Soonest;
+		}
 		while (Soonest > StartOfDay(Day) + Row.ToMinute)
 		{
 			if (Row.bTodayOnly)
@@ -424,7 +439,7 @@ namespace HallwaySim
 		{
 			const FReaction& Reaction = Setup.Reactions[Index];
 			const bool bApplies = Reaction.Person == Person && (Reaction.bAnywhere || Reaction.Where == Where)
-				&& Value(Reaction.Trigger, Scene) >= Reaction.AtLeast
+				&& IsEnough(Reaction.Trigger, Value(Reaction.Trigger, Scene), Reaction.AtLeast)
 				&& std::find(Done.begin(), Done.end(), static_cast<int>(Index)) == Done.end();
 			if (bApplies && (Best < 0 || Reaction.Priority > Setup.Reactions[static_cast<size_t>(Best)].Priority))
 			{
