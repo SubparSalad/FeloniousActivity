@@ -101,7 +101,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 
 More groups of tables join this folder from other parts of the work:
 
-- **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light and smell) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`.
+- **Plants:** `Growing/DT_PlantStrains.csv` (how each strain grows) and `Growing/DT_PlantRules.csv` (grow speed and the rules for watering, light, smell and [drying and jars](#drying-and-jars-the-growers-cut)) come with the plant simulation. A row in `DT_Seeds` has the same name as its strain's row in `DT_PlantStrains`.
 - **Genetics:** `Growing/DT_GeneticsRules.csv` holds the rules of genes (how far each strain number spreads from seed to seed, males and seeded buds, clones, crossing), one row per `DT_PlantRules` row with the same name. Its row type is `PlantGeneticsRulesRow`. `VersionOne` has `bStrainGenetics` False; `Demo` and `Standard` switch it on from `Version` 4, the demo version of three strains, male plants and clones. Genetics also read `ScentFamily` and `FemaleChancePercent` from `DT_Seeds`. A spread of 0.25 means plants of a strain with Stability 0 differ by about 25% (one standard deviation); a strain's own Stability narrows that. See [Plugins/FeloniousSim/README.md](../Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short). The plant simulation reads the lamp columns of `DT_Equipment` (`LightOutput`, `BestDistanceCm`, `BurnDistanceCm`).
 - **Story:** `Story/` holds the characters, scenes and text lines, with its own notes in `Story/README.md`. A customer's row name here (`Lenny`, `Kai`, `Nadia`, `Stranger`, `Referral`, `Undercover`) is the same as their row in `Story/DT_Characters`, and their `DisplayName`, `Age` and `Version` must match it there. `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines` are what's said after an arrest, in stage 2, and `DT_CrewCast`, `DT_CrewScenes`, `DT_CrewLines` and `DT_CrewNames` are what the people you hire say, from Update 2.
 - **Settings and captions:** `UI/` holds the settings screen as data: `DT_Settings` (one row per setting: its tab, limits, default, help line and where it's saved), `DT_SettingOptions` (the choices of each setting that has choices) and `DT_SoundCaptions` (the words shown for each sound that carries news, and what the room shows at the same moment). The design is in [Settings and accessibility](../docs/settings-and-accessibility.md). A new setting is a new row here plus one case in `Apply Setting`.
@@ -358,6 +358,25 @@ Three tables hold the closet's air, the nine problems and the seven remedies. Wh
 - **Sick customers** (version 3) are in `DT_TrustRules`: how unsafe a bag has to be (`SickBelowSafety`), how long until it hits (`SickAfterHours`) and how long they stay in bed and don't order (`SickDays`).
 
 `python3 Tools/check-data.py` refuses a problem that can't start or can't be cured, a remedy that does nothing and a closet the lamp would heat up without end.
+
+## Drying and jars (the grower's cut)
+
+The rules for [the grower's cut](../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) remember how a harvest was hung, and make jarred buds sweat until their lid is lifted. Only the `GrowersCut` preset switches them on, and no build plays it yet.
+
+**The new `DT_PlantRules` columns.** Their days are the plant's days, like the other day columns: at `BiologySpeed` 20, 10 days on the line is 12 game hours. The other presets have numbers that leave drying and jars as they were.
+
+- **The rail.** `RailDryingSpeed` is how fast the rail by the lamp dries, the line being 1. In `GrowersCut`, `HarshDryDays` is as long as `IdealDryDays`, so anything quicker than the line costs smoothness and smell, even for buds jarred or sold just before they're dry.
+- **Touching branches.** `TouchingMoldPerDay` is how many days of mold each day brings while they're still damp, when all the branches touch. Half of them touching brings half.
+- **Fat buds.** `UsualHarvestGrams` is the dry matter (the weight with the water out) of a usual harvest, whose buds take `IdealDryDays` on the line. `FatBudDrying` is how much longer a bigger harvest takes: 0.5 is half as much longer as it is bigger, and a smaller one is that much quicker.
+- **The stem.** `SnapDays` is how many days past dry a bent stem still snaps, before the buds crumble.
+- **The sweat.** `SweatAtSnap` is the damp still inside buds jarred at the snap, counted as how many times it can turn them soft. Wetter buds have more, and 0 means no sweat. `SweatRisePerDay` and `SweatAirPerDay` are how fast that damp reaches the surface, and how fast it leaves with the lid off, as shares a day. Lifting the lid also lets out `BurpExchange` of the surface damp at once.
+- **Smell lost.** With the lid off, buds lose `LidOffAromaLossPerDay` of their smell a day. Under a closed lid, soft buds lose `SweatAromaLossPerDay` a day for each softening still inside.
+- **Too damp.** `DampJarMoldPace` is how many days of mold each day brings in a closed jar that's too damp (1 in the other presets). Any jar can go back on the line, and curing starts over. `JarDryingPace` is the fastest that lifting the lid can dry a jar, the line being 1, so a jar can save a damp batch but never replace the line.
+
+**The new `DT_GameRules` columns.**
+
+- **Moldy bags.** A bag whose safety is below `RefuseBelowSafety` (70 in `GrowersCut`; 0 means never) is turned down at the door and stays yours. Mold and leaf spray take safety down.
+- **Plumber's branch.** `BranchGrams` is what one fresh-cut branch from Plumber weighs once dry (0 means no branch), and `BranchQuality` how well it was grown, 0 to 1.
 
 ## Money (stage 3, switched off in the demo)
 
