@@ -319,6 +319,7 @@ def face_depth(u, v):
     bone = DEPTH + 0.56 + 0.035 * (u - 0.2) ** 2 * (u > 0.2) + 0.02 * v * v
     bone = bone - 1.05 * bell(v - 1.30 - 0.06 * u, 0.66) * (1 - 0.35 * smooth(1.2, 3.6, u))       # the bone over the eye
     bone = bone - 0.34 * smooth(-1.35, -3.3, u) * (1 - 0.15 * v)                                  # the nose
+    bone = bone + 5.0 * smooth(-4.8, -7.0, u)                                                     # past the nose it falls away, behind the hand
     bone = bone - 0.55 * smooth(-0.35, -1.9, v) * smooth(-2.6, -0.6, u)                           # the cheek
     # The lids lie over the eyeball, and run into the bone without an edge.
     far = np.hypot(u, v * 1.1)
