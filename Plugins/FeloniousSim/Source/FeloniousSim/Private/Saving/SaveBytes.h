@@ -11,32 +11,29 @@
 
 namespace SaveSim::Bytes
 {
-	inline void PutU8(std::vector<std::uint8_t>& Out, std::uint8_t Value)
+	// The bytes of a number, and then all of them added at once. Adding them one by one
+	// asks for each whether the list still has room, and a save has a million of them.
+	template <typename TNumber>
+	inline void SetNumber(std::uint8_t* To, TNumber Value)
 	{
-		Out.push_back(Value);
-	}
-
-	inline void PutU16(std::vector<std::uint8_t>& Out, std::uint16_t Value)
-	{
-		Out.push_back(static_cast<std::uint8_t>(Value & 0xFFu));
-		Out.push_back(static_cast<std::uint8_t>((Value >> 8) & 0xFFu));
-	}
-
-	inline void PutU32(std::vector<std::uint8_t>& Out, std::uint32_t Value)
-	{
-		for (int Shift = 0; Shift < 32; Shift += 8)
+		for (std::size_t Index = 0; Index < sizeof(TNumber); ++Index)
 		{
-			Out.push_back(static_cast<std::uint8_t>((Value >> Shift) & 0xFFu));
+			To[Index] = static_cast<std::uint8_t>((Value >> (8 * Index)) & 0xFFu);
 		}
 	}
 
-	inline void PutU64(std::vector<std::uint8_t>& Out, std::uint64_t Value)
+	template <typename TNumber>
+	inline void PutNumber(std::vector<std::uint8_t>& Out, TNumber Value)
 	{
-		for (int Shift = 0; Shift < 64; Shift += 8)
-		{
-			Out.push_back(static_cast<std::uint8_t>((Value >> Shift) & 0xFFu));
-		}
+		std::uint8_t Raw[sizeof(TNumber)];
+		SetNumber(Raw, Value);
+		Out.insert(Out.end(), Raw, Raw + sizeof(TNumber));
 	}
+
+	inline void PutU8(std::vector<std::uint8_t>& Out, std::uint8_t Value) { Out.push_back(Value); }
+	inline void PutU16(std::vector<std::uint8_t>& Out, std::uint16_t Value) { PutNumber(Out, Value); }
+	inline void PutU32(std::vector<std::uint8_t>& Out, std::uint32_t Value) { PutNumber(Out, Value); }
+	inline void PutU64(std::vector<std::uint8_t>& Out, std::uint64_t Value) { PutNumber(Out, Value); }
 
 	inline void PutBytes(std::vector<std::uint8_t>& Out, const std::uint8_t* Data, std::size_t Size)
 	{
