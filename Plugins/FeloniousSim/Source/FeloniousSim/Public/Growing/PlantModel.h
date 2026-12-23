@@ -119,6 +119,8 @@ namespace PlantSim
 		float UnstableStrainNightShare = 0.f;  // 0 to 1: share of those nights a strain with Stability 0 needs
 		float GoodNightFade = 0.f;             // how much of one broken night a good night undoes
 		float MaleFlowersOpenGameDays = 0.f;   // in-game days from male flowers showing to opening, the time to pick them off
+		float FullNightTroubleBudGrowth = 1.f; // how fast buds fill while night trouble is full, picked or not; 1 is no slower
+		float RoomLightLevel = 0.f;            // what an hour of room light on a plant in the dark is recorded as; 0 means it never reaches the record
 
 		// Stress and health, on in-game time, so the time to react doesn't shrink at high biology speed
 		float StressThreshold = 0.f;          // any score below this adds stress
@@ -234,6 +236,7 @@ namespace PlantSim
 	{
 		float Condition = 1.f; // 0 to 1: how well it can live with the heat, pests and mold around it
 		float WaterUse = 1.f;  // how fast its pot dries, as a multiple of the usual speed
+		bool bRoomLight = false; // light from the room reached it at some moment of the hour (DaySim::TakeHour keeps count)
 	};
 
 	// What happened during an hour, so the game can react (sounds, messages, events).
@@ -259,6 +262,8 @@ namespace PlantSim
 		Hungry, // short of food
 		Burnt,  // too much food, or a lamp too close
 		Dim,    // left in the dark
+		BrokenNights, // its nights were broken until it grew male flowers: loose buds with leaf in them
+		Seeded,       // pollen reached it. A harvest names this before any other
 		Count
 	};
 	inline constexpr int TroubleCount = static_cast<int>(ETrouble::Count);
@@ -303,7 +308,8 @@ namespace PlantSim
 		float FlowerStressSum = 0.f;
 		float FlowerLightSum = 0.f;
 
-		// Stress each trouble has added since it began to flower, by ETrouble (None stays 0).
+		// Stress each trouble has added since it began to flower, by ETrouble (None stays 0). Broken
+		// nights and seeds don't stress it: theirs is the days of bud growth they cost.
 		float TroubleStress[TroubleCount] = {};
 
 		// -1 to 1: this seed ripens early (below 0) or late. 0 until RollRipening.
@@ -323,6 +329,8 @@ namespace PlantSim
 		float Legginess = 0.f;    // 0 to 1: long, thin stems from too little light
 		bool bMaleFlowers = false;   // a few male flowers among the buds, from broken nights
 		float MaleFlowersOpen = 0.f; // 0 to 1: how swollen they are; open and shedding pollen at 1
+		bool bNightLeaves = false;   // new leaf among the buds: its nights were broken, and good ones haven't undone it yet
+		bool bWaitingForNight = false; // two white hairs where a leaf meets the stem: old enough to flower, and only a whole night is missing
 		float WaterLevel = 0.f;   // 0 to 1: how heavy the pot feels
 		float ClearShare = 1.f;   // trichome colors under a loupe; the three add up to 1
 		float CloudyShare = 0.f;
@@ -465,8 +473,9 @@ namespace PlantSim
 	// Does nothing to a plant that isn't flowering or that the rule doesn't apply to.
 	std::uint32_t NightPassed(FPlant& Plant, const FStrain& Strain, const FRules& Rules, bool bBroken);
 
-	// FPlant::NightHours of a plant that has just started flowering and has not yet finished the
-	// night it started in or seen a lit hour since: its hours are not counted yet.
+	// FPlant::NightHours of a plant whose hours are not counted yet, because there is nothing to
+	// count from: it started flowering in the light with no whole night on record, or all it has on
+	// record is dark. The count starts with the next lit hour, or with a whole night.
 	constexpr int NightHoursWaiting = -1;
 
 	// The unbroken dark hours the plant has had up to now, from its record of the last day: 0 if

@@ -37,7 +37,7 @@ namespace SaveSim
 	// If one of these fails to compile, a field was added to the plant or batch model.
 	// Add it to WritePlantModel and ReadPlantModel (or the batch pair) below with a new
 	// field number, then update the size here. That keeps every field in the save.
-	static_assert(sizeof(PlantSim::FPlant) == 232, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FPlant) == 240, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
 	static_assert(sizeof(PlantSim::FBatch) == 108, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
 
 	namespace

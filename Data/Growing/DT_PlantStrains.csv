@@ -1,5 +1,5 @@
 Name,DisplayName,FloweringType,GerminationDays,SeedlingDays,VegDays,FloweringDays,RipeWindowDays,FrameGrowthPerDay,HeightAtFullFrameCm,MaxDryYieldGrams,PotencyPercent,AromaPotential,Stability,Hardiness,WaterUsePerGameDay,FeedUsePerGameDay
 ShortNotice,"Northern Lights Auto",Autoflower,2,10,18,42,8,0.125,60,28,14,55,75,70,0.24,0.064
 QuietNeighbor,"Master Kush",Photoperiod,2,12,14,56,10,0.13,80,75,17,35,85,60,0.3,0.08
-RentParty,"Maui Wowie",Photoperiod,2,12,14,63,12,0.13,110,95,20,85,70,45,0.36,0.104
+RentParty,"Maui Wowie",Photoperiod,2,12,14,63,12,0.13,90,95,20,85,70,75,0.36,0.104
 Bagseed,"Bagseed",Photoperiod,2,12,14,63,10,0.13,90,45,13,50,30,55,0.3,0.08

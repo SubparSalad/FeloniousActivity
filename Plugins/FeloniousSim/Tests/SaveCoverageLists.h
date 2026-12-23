@@ -96,9 +96,10 @@ SAVE_FIELDS(SaveSim::FRunInfoSave, GameRulesRow, SavedByBuild, Seed)
 SAVE_FIELDS(SaveSim::FClockSave, GameMinutes)
 
 // The day's notes and the phone's light: section 3
-SAVE_FIELDS(SaveSim::FDaySave, Day, Phone)
+SAVE_FIELDS(SaveSim::FDaySave, Day, Phone, Closet)
 SAVE_FIELDS(DaySim::FDay, WokeDay, TipBurnBefore, LegginessBefore, bWokeSoaked, bWatered, bPlantDied, bShorted, bRentPaid)
 SAVE_FIELDS(DaySim::FPhone, bLit, BuzzesLeft, NextBuzz)
+SAVE_FIELDS(DaySim::FCloset, bDoorOpen, bSwitchOn, bLitThisHour, LampOnHour, LampOffHour)
 
 // The phone's texts and what became of each order: section 4
 SAVE_FIELDS(PhoneSim::FLog, Texts, OnTheWay, Cards)
@@ -268,6 +269,8 @@ inline constexpr char SaveParts[] = "it is a part of the save code itself";
 // Growing
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
+NOT_SAVED(DaySim::FWindow, FromTables)
+NOT_SAVED(DaySim::FClosetHour, HandedOver, bLampOn, bRoomLight)
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
 NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
 NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables
@@ -279,15 +282,14 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
-NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, WaterLevel, ClearShare, CloudyShare,
-	AmberShare, BrownHairShare)
+NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, bNightLeaves, bWaitingForNight, WaterLevel, ClearShare, CloudyShare, AmberShare, BrownHairShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
 NOT_SAVED(PlantSim::FProblemRule, FromTables)
 NOT_SAVED(PlantSim::FProblemRules, FromTables)
 NOT_SAVED(PlantSim::FRemedy, FromTables)
 NOT_SAVED(PlantSim::FRoomGear, WorkedOut, LampWatts, bLampOn, GearWatts, CoolingWatts, Airflow, bDoorOpen) // from the lamp and the gear that is running, which save themselves
 NOT_SAVED(PlantSim::FRoomPot, HandedOver, Plant, Troubles, Strain, Light, Events, Appeared, Cured)
-NOT_SAVED(PlantSim::FSurroundings, WorkedOut, Condition, WaterUse)
+NOT_SAVED(PlantSim::FSurroundings, WorkedOut, Condition, WaterUse, bRoomLight)
 NOT_SAVED(PlantSim::FSigns, WorkedOut, Shape)
 
 // Crafting, gear and the stash
@@ -563,6 +565,7 @@ NOT_SAVED_OTHER(List, "the debug room's list of what fa.Look shows, filled again
 UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
 UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
 UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer)
+UNREAL_FORGETS(UPlantGrowthComponent, "a look into the closet is forgotten if the game closes within the same game hour, until Unreal's day is saved (DaySim::FCloset keeps it)", bRoomLightThisHour)
 
 UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)
 UNREAL_FORGETS(UProductBatchComponent, "it comes from the data tables, or is worked out again from the model", View, ModelRules)

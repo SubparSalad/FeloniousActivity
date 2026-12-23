@@ -1517,6 +1517,7 @@ namespace SimTest::PlayDay
 		PlantSim::FLamp Lamp;
 		DaySim::FPhoneRules Phone;
 		DaySim::FHours Hours;
+		DaySim::FWindow Window;
 		EconomySim::FSetup Selling;
 	};
 
@@ -1534,6 +1535,7 @@ namespace SimTest::PlayDay
 			T.Lamp = { Gear("LightOutput"), Gear("BestDistanceCm"), Gear("BurnDistanceCm") };
 			T.Phone = { std::atoi(Rule("PhoneRebuzzTimes").c_str()), static_cast<DaySim::FMinute>(std::atoi(Rule("PhoneRebuzzGameMinutes").c_str())) };
 			T.Hours = { std::atoi(Rule("WakeUpHour").c_str()), std::atoi(Rule("NightStartHour").c_str()), std::atoi(Rule("PassOutHour").c_str()) };
+			T.Window = { std::atoi(Rule("SunriseHour").c_str()), std::atoi(Rule("SunsetHour").c_str()) };
 			T.Selling.Bills.push_back({ "Rent", 16000, 7, 7 });
 			return T;
 		}();
@@ -1591,6 +1593,24 @@ namespace SimTest::PlayDay
 			DaySim::Heard(Today, Event);
 		}
 		Put(Log, "out", DaySim::PassesOut(Now, Today.WokeDay, T.Hours), Phone.bLit, Phone.BuzzesLeft);
+		if (Now / 60 != (Now - 24) / 60)
+		{
+			const DaySim::FClosetHour Closet = DaySim::TakeHour(Save.Closet, Now, T.Window);
+			Put(Log, "closet", Closet.bLampOn, Closet.bRoomLight);
+		}
+		if (Dice.OneIn(5))
+		{
+			DaySim::SetClosetDoor(Save.Closet, Dice.OneIn(2), Now, T.Window);
+		}
+		if (Dice.OneIn(5))
+		{
+			DaySim::SetRoomSwitch(Save.Closet, Dice.OneIn(2), Now, T.Window);
+		}
+		if (Dice.OneIn(100))
+		{
+			const int OnHour = Dice.Below(24);
+			DaySim::TurnDial(Save.Closet, OnHour, Dice.Below(24), Now);
+		}
 		if (Number % 60 != 0)
 		{
 			return;

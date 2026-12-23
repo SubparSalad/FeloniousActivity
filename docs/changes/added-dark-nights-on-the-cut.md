@@ -1,0 +1,3 @@
+The dark matters on the grower's cut, in the rules: opening the closet onto a lit room, or leaving the lamp's dial on long days, breaks a flowering Rent Party's night. The first broken night only puts new leaf among the buds. A second in a row grows male flowers and slows the buds, and costs 11 to 16% of the harvest even with every flower picked. The closet door, the room's switch and the lamp's dial are saved with the day. Nothing on screen uses it yet ([the design](../proposals/broken-nights.md)).
+
+Coming: a second strain that wants its nights dark, and shows you the next morning if somebody looked in.

@@ -27,6 +27,7 @@ The one-room demo, `L_Studio`, is also the **debug room**. There is no separate 
 | `fa.Grow` | Grows the plant to ripe, watered and fed, without moving the day | `fa.Grow` |
 | `fa.Flower` | Grows the plant until the hour it starts flowering, watered and fed, without moving the day | `fa.Flower` |
 | `fa.Nights` | Shows a flowering plant's night trouble. With a number, breaks that many nights first, 1 to 30 | `fa.Nights 3` |
+| `fa.RoomLight` | Lets the room's light reach the plant for the in-game hour that is passing, as a look into the closet does. Only plants on a rules row like `GrowersCut` notice, and it says so if yours doesn't | `fa.RoomLight` |
 | `fa.PickFlowers` | Picks the male flowers off a plant that grew them after broken nights | `fa.PickFlowers` |
 | `fa.Plant` | Sets the plant's stress, then health, each 0 to 1 | `fa.Plant 0.8 0.5` |
 | `fa.Cash` | Sets the money in the jar, in dollars | `fa.Cash 300` |
@@ -38,7 +39,7 @@ The one-room demo, `L_Studio`, is also the **debug room**. There is no separate 
 
 - **The plant commands need the plant component on `BP_Plant`.** The money and order commands need the economy on the game state, which arrives in [build week 14](build-weeks/weeks-14-18.md). Until then they say nothing is there.
 - **`fa.Grow` does not move the day.** Use `fa.SkipHours` when you want time to pass.
-- **Broken nights need a plant that flowers by light.** Version one's Northern Lights Auto is an autoflower, so `fa.Nights` only says the rule doesn't apply. To try them: press **Stop**, open `BP_Plant`, click **Plant Growth** in the Components panel, and in the Details panel set **Strain** to `QuietNeighbor` and **Rules** to `Standard`. Click **Compile**, then **Save**, then **▶ Play**. Type `fa.Flower`, then `fa.Nights 3`: the answer says `Male flowers, open in 24 in-game hours unless picked off.` Now either type `fa.PickFlowers`, or type `fa.SkipHours 24` and then `fa.Look`, which says `male flowers open`. Set the two rows back when you're done. [What the rule is](../proposals/broken-nights.md).
+- **Broken nights need a plant that flowers by light.** Version one's Northern Lights Auto is an autoflower, so `fa.Nights` only says the rule doesn't apply. To try them: press **Stop**, open `BP_Plant`, click **Plant Growth** in the Components panel, and in the Details panel set **Strain** to `QuietNeighbor` and **Rules** to `Standard`. Click **Compile**, then **Save**, then **▶ Play**. Type `fa.Flower`, then `fa.Nights 3`: the answer says `Male flowers, open in 24 in-game hours unless picked off.` Now either type `fa.PickFlowers`, or type `fa.SkipHours 24` and then `fa.Look`, which says `male flowers open`. Set the two rows back when you're done. With **Rules** on `GrowersCut` and **Strain** on `RentParty` you get the demo's own numbers: after `fa.Nights 1`, `fa.Look` says there's new leaf among the buds, and `fa.Nights 1` again brings the male flowers and slows the buds until a whole night has passed. [What the rule is](../proposals/broken-nights.md).
 - **With two players,** type commands in the server's window. A client is refused.
 - **Testers can't use these.** They get Shipping builds, which leave all of this out.
 - **A session where you used them is not a playtest.** For a [playtest](../playtest/README.md), press Stop, start fresh and don't type any.

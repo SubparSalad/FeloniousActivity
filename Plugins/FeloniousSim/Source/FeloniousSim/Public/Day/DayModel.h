@@ -49,8 +49,9 @@ namespace DaySim
 	inline constexpr int JarDryDaysMax = 90;  // nor do wet-cut buds still damp after these (biological days)
 
 	// The whole harvest of a careful grower: this strain, kept as above, cut the hour it is ripe
-	// or this many hours later, and trimmed this well. False, with OutBatch untouched, when the
-	// strain never ripens or can't be cut.
+	// or this many hours later, and trimmed this well. A strain that waits for long nights
+	// gets them once it has grown for its VegDays, and nobody breaks one. False, with OutBatch
+	// untouched, when the strain never ripens or can't be cut.
 	bool CarefulHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
 		PlantSim::FBatch& OutBatch, int HoursRipe = 0);
 
@@ -161,6 +162,57 @@ namespace DaySim
 		}
 		return true;
 	}
+
+	// ---- The closet: its door, the room's light and the lamp's dial
+
+	// DT_GameRules' SunriseHour and SunsetHour: the window is light from the one to the other.
+	struct FWindow
+	{
+		int SunriseHour = 0;
+		int SunsetHour = 0;
+	};
+
+	bool IsDaylight(FMinute Now, const FWindow& Window);
+
+	// What decides the plant's light. Lit means lit: there is no stopwatch and no brightness,
+	// so a slow hand and a quick one are judged the same. A shut door keeps the room's light
+	// out, and an open door onto a dark room lets nothing in. Saved, all of it.
+	struct FCloset
+	{
+		bool bDoorOpen = false;
+		bool bSwitchOn = true;     // the room's own light
+		bool bLitThisHour = false; // the room's light got in at some moment since the last whole hour
+
+		// The lamp's dial: the hour it comes on and the hour it goes off. The same hour twice
+		// is always on, which is how a lamp without a timer burns.
+		int LampOnHour = 0;
+		int LampOffHour = 0;
+	};
+
+	// Whether the dial has the lamp on during this hour of the day.
+	bool DialHasLampOn(const FCloset& Closet, int Hour);
+
+	// Turns the dial. False, and nothing changes, for hours no clock has. If the lamp burns before
+	// or after the turn, the hour that is passing had light in it: the dial is no free torch. Call
+	// it when the hand lets go, not for every hour the hand passes.
+	bool TurnDial(FCloset& Closet, int OnHour, int OffHour, FMinute Now);
+
+	// Opens or shuts the closet, or flicks the room's switch. Use these and never the two
+	// flags, so that a look of a few seconds is noticed.
+	void SetClosetDoor(FCloset& Closet, bool bOpen, FMinute Now, const FWindow& Window);
+	void SetRoomSwitch(FCloset& Closet, bool bOn, FMinute Now, const FWindow& Window);
+
+	// The plant's light during the hour that just ended.
+	struct FClosetHour
+	{
+		bool bLampOn = false;    // by the dial as it stands
+		bool bRoomLight = false; // light got in at some moment, or the lamp burned for a part of the hour (FSurroundings::bRoomLight)
+	};
+
+	// Call at each whole hour, asleep or awake, before the plant's hour and before any hand moves
+	// the door, the switch or the dial at that same minute. Starts the next hour, which is lit
+	// from its first minute while the light still gets in.
+	FClosetHour TakeHour(FCloset& Closet, FMinute Now, const FWindow& Window);
 
 	// ---- The day so far, as the summary needs it
 

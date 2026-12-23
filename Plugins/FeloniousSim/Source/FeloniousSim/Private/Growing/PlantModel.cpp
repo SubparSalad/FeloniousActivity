@@ -3,7 +3,9 @@
 
 #include "Growing/PlantModel.h"
 
+#include <algorithm>
 #include <cmath>
+#include <functional>
 
 namespace PlantSim
 {
@@ -108,13 +110,42 @@ namespace PlantSim
 			return Asked < Most ? Asked : Most;
 		}
 
-		// The count a plant starts flowering with. Most plants start partway through a night, and
-		// some in one that a change of timer has already cut short. That is the old timing's doing,
-		// so such a plant waits: its count starts when that night becomes whole, or with the first
-		// light it sees as a flowering plant.
+		// The count a plant starts flowering with, so that on 12 and 12, and after the first night on
+		// any steady timer, every night is
+		// judged the hour it ends. A plant that starts in the dark is judged the hour that night
+		// would be whole; one that starts in the light counts on from the last whole night on its
+		// record. With none on record it waits: its count starts when a night becomes whole, or
+		// with the first light it sees as a flowering plant.
 		int NightHoursAtFloweringStart(const FPlant& Plant, const FRules& Rules)
 		{
-			return static_cast<float>(DarkHoursNow(Plant)) >= WholeNightHours(Rules) ? 0 : NightHoursWaiting;
+			const float Whole = WholeNightHours(Rules);
+			const int Run = DarkHoursNow(Plant);
+			if (static_cast<float>(Run) >= Whole)
+			{
+				return 0;
+			}
+			if (Run > 0)
+			{
+				return HoursPerDay - static_cast<int>(std::ceil(Whole)) + Run;
+			}
+			int Dark = 0;
+			for (int Ago = 0; Ago < Plant.LightHoursRecorded; ++Ago)
+			{
+				const int Hour = (Plant.LightHistoryNext + 2 * HoursPerDay - 1 - Ago) % HoursPerDay;
+				Dark = Plant.LightHistory[Hour] > 0.f ? 0 : Dark + 1;
+				if (static_cast<float>(Dark) >= Whole)
+				{
+					return Ago - Dark + 1; // that night's last hour was this long ago
+				}
+			}
+			return NightHoursWaiting;
+		}
+
+		// How fast buds fill for a plant whose night trouble is full: only a whole night, which
+		// brings the trouble down, ends it. Picking the male flowers off doesn't.
+		float NightBudGrowth(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+		{
+			return Plant.NightTrouble >= 1.f && BrokenNightGain(Strain, Rules) > 0.f ? Clamp01(Rules.FullNightTroubleBudGrowth) : 1.f;
 		}
 
 		// Male flowers swell every in-game hour until they open, whatever the lamp does now.
@@ -141,9 +172,8 @@ namespace PlantSim
 		// good night. When 24 hours pass after a whole night without the next one being completed,
 		// that was a broken night, and so is every further 24 hours without one. Nights are told
 		// apart by when they end, so one short night counts once, wherever in the day it falls.
-		// A plant that starts flowering in the dark is judged from the first light it sees after
-		// that (see NightHoursAtFloweringStart). A whole night that ends later than the last one
-		// did leaves more than 24 hours between them, so an uneven timer counts too.
+		// The count starts as NightHoursAtFloweringStart says. A whole night that ends later than
+		// the last one did leaves more than 24 hours between them, so an uneven timer counts too.
 		void TendNights(FPlant& Plant, const FStrain& Strain, const FRules& Rules, std::uint32_t& Events)
 		{
 			if (!(BrokenNightGain(Strain, Rules) > 0.f))
@@ -180,17 +210,41 @@ namespace PlantSim
 			}
 		}
 
+		// The light of the brightest hours on record, as many as Hours says; a part of an hour
+		// counts for its part.
+		float LightOfBrightest(const FPlant& Plant, float Hours)
+		{
+			float Lit[HoursPerDay] = {};
+			std::copy_n(Plant.LightHistory, Plant.LightHoursRecorded, Lit);
+			std::sort(Lit, Lit + Plant.LightHoursRecorded, std::greater<float>());
+			float Sum = 0.f;
+			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
+			{
+				Sum += Lit[Hour] * Clamp01(Hours - static_cast<float>(Hour));
+			}
+			return Sum;
+		}
+
 		// The day's light against what counts as a full day for this stage, 0 to 1.
-		float DailyLight(const FPlant& Plant, const FRules& Rules)
+		float DailyLight(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
 		{
 			if (Plant.LightHoursRecorded == 0)
 			{
 				return 0.f;
 			}
 			float Sum = 0.f;
+			int Lit = 0;
 			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
 			{
 				Sum += Plant.LightHistory[Hour];
+				Lit += Plant.LightHistory[Hour] > 0.f ? 1 : 0;
+			}
+			// A plant that flowers by light makes no bud from long days: by the books it goes back
+			// to leaf. The game has no way back, so the hours past a flowering day grow nothing.
+			if (Strain.FloweringType == EFloweringType::Photoperiod && IsFloweringStage(Plant.Stage)
+				&& static_cast<float>(Lit) > Rules.FlowerLightHours)
+			{
+				Sum = LightOfBrightest(Plant, Rules.FlowerLightHours);
 			}
 			// On the first day, scale what has been seen so far up to a whole day.
 			Sum *= static_cast<float>(HoursPerDay) / static_cast<float>(Plant.LightHoursRecorded);
@@ -292,7 +346,8 @@ namespace PlantSim
 				if (FloweringHours > 0.f)
 				{
 					const float Creep = Stage == EStage::Ripe ? 1.f - Clamp01(Rules.RipeBudGrowthLoss) : 1.f;
-					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Clamp01(Plant.Frame) * BudCare * Creep * Hours / FloweringHours;
+					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Clamp01(Plant.Frame) * BudCare * Creep
+						* NightBudGrowth(Plant, Strain, Rules) * Hours / FloweringHours;
 				}
 				Plant.FlowerStatHours += Hours;
 				Plant.FlowerCareSum += BudCare * Hours;
@@ -536,9 +591,10 @@ namespace PlantSim
 		const bool bWasHungry = Plant.Feed < Rules.FeedComfortMin;
 		const bool bIsSeed = Plant.Stage == EStage::Seed;
 
-		// Light follows the in-game clock.
-		RecordLight(Plant, Light.Intensity);
-		const float Daily = DailyLight(Plant, Rules);
+		// Light follows the in-game clock. Room light that got in while the lamp was off is on the
+		// record too, at a level far too low to grow on: a plant can't tell it from a lamp.
+		RecordLight(Plant, Light.Intensity > 0.f || !Surroundings.bRoomLight ? Light.Intensity : Rules.RoomLightLevel);
+		const float Daily = DailyLight(Plant, Strain, Rules);
 		Plant.LastDailyLight = Daily;
 
 		// Water, food, stress and health run on in-game time, whatever the biology speed.
@@ -635,6 +691,12 @@ namespace PlantSim
 		if (Plant.Stage == EStage::Flowering)
 		{
 			TendNights(Plant, Strain, Rules, Events);
+		}
+		if (Plant.Stage == EStage::Flowering || Plant.Stage == EStage::Ripe)
+		{
+			// What a buyer will find in the bud, counted as the share of a day's bud growth it cost.
+			Plant.TroubleStress[static_cast<int>(ETrouble::BrokenNights)] += (1.f - NightBudGrowth(Plant, Strain, Rules)) / Day;
+			Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] += (1.f - Clamp01(Strain.BudGrowthShare)) / Day;
 		}
 
 		// Growth and stages run on biological time.
@@ -797,6 +859,12 @@ namespace PlantSim
 				Batch.WorstTrouble = static_cast<ETrouble>(Trouble);
 				Batch.WorstTroubleStress = Plant.TroubleStress[Trouble];
 			}
+		}
+		// Whoever breaks a bud open finds the seeds before anything else.
+		if (Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] > 0.f)
+		{
+			Batch.WorstTrouble = ETrouble::Seeded;
+			Batch.WorstTroubleStress = Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)];
 		}
 		// A heavier harvest off the same pot has fatter buds, which dry slower.
 		if (Rules.UsualHarvestGrams > 0.f)
@@ -1127,6 +1195,10 @@ namespace PlantSim
 		Look.Legginess = Plant.Legginess;
 		Look.bMaleFlowers = Plant.bMaleFlowers;
 		Look.MaleFlowersOpen = Plant.bMaleFlowers ? Clamp01(Plant.MaleFlowersOpen) : 0.f;
+		Look.bNightLeaves = IsFloweringStage(Plant.Stage) && Plant.NightTrouble > 0.f;
+		// It would be flowering already if it had had its night: only that is missing.
+		Look.bWaitingForNight = Plant.Stage == EStage::Vegetative && Strain.FloweringType == EFloweringType::Photoperiod
+			&& Strain.MaxDryYieldGrams > 0.f && Plant.StageHours >= Strain.VegDays * static_cast<float>(HoursPerDay);
 		Look.WaterLevel = Plant.Water;
 
 		if (Plant.Stage == EStage::Dead)

@@ -719,17 +719,22 @@ SIM_TEST("a lamp hung too high slows the plant and makes it stretch")
 	EXPECT_GT(StretchB, StretchA, "height for its size under a lamp hung far too high");
 }
 
-SIM_TEST("a tall strain outgrows a closet and burns on the lamp; a short one fits")
+SIM_TEST("a tall strain outgrows a closet and burns on the lamp; the strains sold as packets fit")
 {
 	const FRules& Rules = RulesRow("Demo");
+	FStrain TooTall = StrainRow("RentParty");
+	TooTall.HeightAtFullFrameCm = 110.f; // Rent Party before it was bred to fit the closet
+	TooTall.Hardiness = 45.f;
 	FGrower Grower;
 	Grower.Lamp = UpgradeLamp;
 	Grower.CeilingAboveSoilCm = 140.f; // the lamp can't hang any higher than this
-	const FRun Tall = Grow(StrainRow("RentParty"), Rules, Grower, CropHours(StrainRow("RentParty"), Rules), IsRipe);
+	const FRun Tall = Grow(TooTall, Rules, Grower, CropHours(TooTall, Rules), IsRipe);
+	const FRun Party = Grow(StrainRow("RentParty"), Rules, Grower, CropHours(StrainRow("RentParty"), Rules), IsRipe);
 	const FRun Short = Grow(StrainRow("ShortNotice"), Rules, Grower, CropHours(StrainRow("ShortNotice"), Rules), IsRipe);
-	std::printf("    tip burn: Rent Party %.2f, Short Notice %.2f\n", Tall.MaxTipBurn, Short.MaxTipBurn);
-	EXPECT_GT(Tall.MaxTipBurn, 0.1f, "Rent Party burns on a lamp at the closet ceiling");
-	EXPECT_LT(Short.MaxTipBurn, 0.01f, "Short Notice stays clear of the same lamp");
+	std::printf("    tip burn: a 110 cm strain %.2f, Rent Party %.2f, Short Notice %.2f\n", Tall.MaxTipBurn, Party.MaxTipBurn, Short.MaxTipBurn);
+	EXPECT_GT(Tall.MaxTipBurn, 0.1f, "a 110 cm strain burns on a lamp at the closet ceiling");
+	EXPECT_LT(Party.MaxTipBurn, 0.01f, "Rent Party stays clear of the same lamp");
+	EXPECT_LT(Short.MaxTipBurn, 0.01f, "and so does Short Notice");
 }
 
 SIM_TEST("a photoperiod plant waits for short days to flower; an autoflower flowers on its own")
@@ -1892,9 +1897,12 @@ SIM_TEST("broken nights: a steady timer breaks no night of a plant that comes of
 	}
 }
 
-SIM_TEST("broken nights: a plant that starts flowering when the timer changes is not blamed for the old timing")
+SIM_TEST("broken nights: a plant that starts flowering when the timer changes is blamed for a night cut short, and never for the old timing")
 {
 	// 18 on, 6 off, then 12 on, 12 off from a chosen hour: every change of timer a player can make.
+	// Dark hours of the old night and the new one together can start a plant flowering. If the lamp
+	// then comes on before that night is whole, it's a broken night like any other, and the only one.
+	int CutShort = 0;
 	const FRules Rules = NightRules();
 	const FStrain Strain = StablePhotoperiod();
 	for (int ChangeAt = 24; ChangeAt < 48; ++ChangeAt)
@@ -1904,13 +1912,38 @@ SIM_TEST("broken nights: a plant that starts flowering when the timer changes is
 			FNightRun Run;
 			Run.Plant = ContentPlant(EStage::Vegetative);
 			Run.Plant.StageHours = Strain.VegDays * HoursPerDay;
-			RunNights(Run, Strain, Rules, 0, Days(12), [=](int Hour)
-				{ return Hour < ChangeAt ? Hour % HoursPerDay < 18 : (Hour - ChangeAt + Offset) % HoursPerDay < 12; });
+			const auto Timer = [=](int Hour)
+			{ return Hour < ChangeAt ? Hour % HoursPerDay < 18 : (Hour - ChangeAt + Offset) % HoursPerDay < 12; };
+			int Started = 0; // the hour it was in when it started flowering
+			while (Started < Days(12))
+			{
+				RunNights(Run, Strain, Rules, Started, Started + 1, Timer);
+				if (Run.Plant.Stage == EStage::Flowering)
+				{
+					break;
+				}
+				++Started;
+			}
 			const std::string What = "timer changed at hour " + std::to_string(ChangeAt) + ", " + std::to_string(Offset) + " hours into its day";
 			EXPECT_TRUE(Run.Plant.Stage == EStage::Flowering, "it started flowering, " + What);
-			EXPECT_NEAR(Run.BrokenNights, 0, 0, "no broken night, " + What);
+			int DarkInARow = 0; // of the night it started in
+			for (int Hour = Started; Hour >= 0 && !Timer(Hour); --Hour)
+			{
+				++DarkInARow;
+			}
+			const bool bInTheDark = DarkInARow > 0;
+			for (int Hour = Started + 1; bInTheDark && DarkInARow < 12 && !Timer(Hour); ++Hour)
+			{
+				++DarkInARow;
+			}
+			const int Expected = bInTheDark && DarkInARow < 12 ? 1 : 0;
+			CutShort += Expected;
+			RunNights(Run, Strain, Rules, Started + 1, Days(12), Timer);
+			EXPECT_NEAR(Run.BrokenNights, Expected, 0, "a night cut short counts once and nothing else does, " + What);
 		}
 	}
+	std::printf("    %d of %d changes cut the first night short\n", CutShort, HoursPerDay * HoursPerDay);
+	EXPECT_TRUE(CutShort > 0 && CutShort < 30, "which few changes of the timer do");
 }
 
 SIM_TEST("broken nights: three of them grow male flowers, which open a day later")
@@ -2132,7 +2165,7 @@ SIM_TEST("broken nights: a timer moved while flowering counts only when it makes
 	}
 }
 
-SIM_TEST("broken nights: the night a plant starts flowering in counts from the first light it sees")
+SIM_TEST("broken nights: the night a plant starts flowering in is judged like every other, at the hour it should be whole")
 {
 	// 18 on, 6 off for two days, then 12 on, 12 off: the usual way to start flowering.
 	const FRules Rules = NightRules();
@@ -2148,7 +2181,7 @@ SIM_TEST("broken nights: the night a plant starts flowering in counts from the f
 	}
 	EXPECT_TRUE(Start.Plant.Stage == EStage::Flowering && !Timer(Hour), "it starts flowering partway through its first long night");
 	EXPECT_LT(DarkHoursNow(Start.Plant), 12, "before that night is whole");
-	EXPECT_NEAR(Start.Plant.NightHours, NightHoursWaiting, 0, "so its hours are not counted yet");
+	EXPECT_NEAR(Start.Plant.NightHours, 12 + DarkHoursNow(Start.Plant), 0, "so it has the rest of that night left before it's judged");
 
 	FNightRun Alone = Start;
 	RunNights(Alone, Strain, Rules, Hour, Hour + Days(10), Timer);
