@@ -25,19 +25,24 @@
 
 #include "../balance/LongGameWorld.h"
 
+#include "CraftData.h"
 #include "GeneticsData.h"
 #include "GrowRoomData.h"
 #include "HallwayData.h"
 #include "RivalData.h"
 #include "SaveExamples.h"
+#include "StashData.h"
 
 #include "Hallway/HallwayEconomy.h"
 #include "Property/PropertyModel.h"
 #include "Rivals/RivalStreet.h"
 #include "Saving/BankSaveSections.h"
+#include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/GearSaveSections.h"
+#include "Saving/ProductSaveSections.h"
 #include "Saving/PropertySaveSections.h"
 #include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
@@ -45,6 +50,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -838,15 +844,17 @@ namespace SimSpeed
 	};
 
 	// The whole game at the size the parts above have. Everything it saves is in here: what has
-	// a part above as that part left it, and the rest as the examples the save's own tests use
-	// (EverySection in SaveExamples.h), so a new kind of section is written and read here as well.
+	// a part above as that part left it, a full warehouse's stock (StockUp), and the rest as the
+	// examples the save's own tests use (EverySection in SaveExamples.h), so a new kind of section
+	// is written and read here as well.
 	struct FRun
 	{
 		static constexpr int WeeksBefore = 2;
 
 		const SimTest::FSaveTables& Tables = SimTest::SaveTables();
 		const std::set<std::uint16_t> Played = { SaveSim::Section::Clock, SaveSim::Section::Plant, SaveSim::Section::Heat, SaveSim::Section::Bank,
-			SaveSim::Section::Case, SaveSim::Section::Crew, SaveSim::Section::Road, SaveSim::Section::Rivals, SaveSim::Section::Property };
+			SaveSim::Section::Case, SaveSim::Section::Crew, SaveSim::Section::Road, SaveSim::Section::Rivals, SaveSim::Section::Property,
+			SaveSim::Section::Batch, SaveSim::Section::Supplies, SaveSim::Section::Bags, SaveSim::Section::Stash, SaveSim::Section::Bricks };
 		FSeller Seller;
 		FGarden Garden;
 		FRivalCrew Rivals{ Seller };
@@ -862,6 +870,12 @@ namespace SimSpeed
 		FMemoryFiles Files;
 		SaveSim::FSaveStore Store{ Files, "Run" };
 		FMinute Clock = FirstMorning;
+
+		std::vector<PlantSim::FBatch> Jars; // what StockUp puts by
+		SaveSim::FBagsSave Shelf;
+		SaveSim::FStashSave Stash;
+		SaveSim::FSuppliesSave Supplies;
+		CashSim::FBricks Bricks;
 
 		// A save grows with its plants and its customers alike: three customers for every pot.
 		FRun(const FWorld& World, int Size)
@@ -882,6 +896,105 @@ namespace SimSpeed
 			{
 				PlayHour(Clock + MinutesPerHour);
 			}
+			StockUp();
+		}
+
+		// Stocks the warehouse as a grower who has been at it a while would, one harvest at each
+		// stage, every crop its strain's full yield (DT_PlantStrains MaxDryYieldGrams):
+		//   - the last one is in the pots' batches, half on the line and half cured
+		//   - the one before is in 1 L jars (DT_Equipment Jars_Cure: CureCapacityGrams 170 in six)
+		//   - the one before that is bagged in eighths (DT_PackageSizes) in Baggies_100: the floorboard
+		//     stash full (Stash_Floorboard, 4 L at DT_StashRules LitersPer100Grams 1), the shelf the rest
+		// And the jar's cash all banded (Band_Cash, $100 a brick), every seed and every supply.
+		void StockUp()
+		{
+			const std::string Data = DataFolder();
+			std::vector<std::string> Problems;
+			const SimTest::FTextRows Equipment = SimTest::ReadTextRows(Data + "/Growing/DT_Equipment.csv", Problems);
+			const SimTest::FStashDataLoad Floor = SimTest::LoadStashData(Data, "FullGame");
+			Problems.insert(Problems.end(), Floor.Problems.begin(), Floor.Problems.end());
+			const float PerJar = SimTest::FCraftData::Number(Equipment, "Jars_Cure", "EffectAmount")
+				/ SimTest::FCraftData::Number(Equipment, "Jars_Cure", "SizeLiters");
+			float Eighth = 0.f;
+			for (const EconomySim::FPackageSize& Package : Seller.Setup.PackageSizes)
+			{
+				Eighth = Package.Name == "Eighth" ? Package.Grams : Eighth;
+			}
+			const CashSim::FCents Brick = Floor.Data.Bricks.BrickCash;
+			if (!Problems.empty() || !(PerJar > 0.f) || !(Eighth > 0.f) || Brick <= 0)
+			{
+				std::fprintf(stderr, "The tables don't say how much a warehouse holds. %s\n", Problems.empty() ? "" : Problems.front().c_str());
+				std::exit(1);
+			}
+
+			Stash.Stash.bBuilt = true;
+			Stash.Stash.Finish = 0.75f;
+			Stash.Stash.BuiltAtMinute = FirstMorning;
+			CraftSim::FBag Bag;
+			Bag.TrueGrams = Bag.ShownGrams = Bag.TargetGrams = Eighth;
+			Bag.SmellReductionPercent = SimTest::FCraftData::Number(Equipment, "Baggies_100", "SmellReductionPercent");
+			const auto Keep = [this](PlantSim::FBatch Batch, int Hours)
+			{
+				for (int Hour = 0; Hour < Hours; ++Hour)
+				{
+					PlantSim::AdvanceBatchGameHour(Batch, Garden.Rules, 1.f);
+				}
+				return Batch;
+			};
+			for (size_t Index = 0; Index < Garden.Pots.size(); ++Index)
+			{
+				FPot& Each = Garden.Pots[Index];
+				PlantSim::FPlant Ripe = Each.Plant;
+				Ripe.Stage = PlantSim::EStage::Ripe;
+				Ripe.FlowerProgress = 1.f;
+				Ripe.BudGrams = Each.Strain.MaxDryYieldGrams;
+				PlantSim::FBatch Cut;
+				PlantSim::Harvest(Ripe, Each.Strain, Garden.Rules, 0.8f, Cut);
+				PlantSim::FBatch Cured = Cut;
+				for (int Hour = 0; Hour < 30 * HoursPerDay && Cured.DryProgress < 1.f; ++Hour) // bounded, whatever the tables say
+				{
+					Cured = Keep(Cured, 1);
+				}
+				PlantSim::MoveToJar(Cured, Garden.Rules);
+				Cured = Keep(Cured, 7 * HoursPerDay); // a week in the jar
+
+				Each.Batch = Index < Garden.Pots.size() / 2 ? Keep(Cut, HoursPerDay) : Cured; // first half: a day on the line
+				Each.bBatch = true;
+
+				const int Full = static_cast<int>(std::ceil(PlantSim::WeightGrams(Cured) / PerJar));
+				for (int Jar = 0; Jar < Full; ++Jar)
+				{
+					Jars.push_back(Cured);
+					Jars.back().DryGrams = Cured.DryGrams / static_cast<float>(Full);
+				}
+
+				Bag.Quality = PlantSim::GradeBatch(Cured, Garden.Rules);
+				Bag.Quality.WeightGrams = Eighth;
+				for (int Left = static_cast<int>(PlantSim::WeightGrams(Cured) / Eighth); Left > 0; --Left)
+				{
+					int Id = 0;
+					if (StashSim::PutBag(Stash.Stash, Floor.Data, Bag, Id) == StashSim::EResult::Done)
+					{
+						Stash.Labels[Id] = { SaveSim::FirstProductSaveKey, "Baggies_100" };
+					}
+					else
+					{
+						Shelf.Bags.push_back({ SaveSim::FirstProductSaveKey, "Baggies_100", Bag });
+					}
+				}
+			}
+			Bricks.assign(static_cast<size_t>(std::max<CashSim::FCents>(Seller.Economy.Cash, 0) / Brick), { Brick, 0.9f });
+			for (const auto& [Strain, Line] : Garden.Breeding.Lines)
+			{
+				Supplies.Seeds[Strain] = static_cast<std::int32_t>(Garden.Pots.size()); // enough for the next planting
+			}
+			for (const auto& [Row, Cells] : Equipment)
+			{
+				if (SimTest::FCraftData::Text(Equipment, Row, "Kind") == "Consumable")
+				{
+					Supplies.Items[Row] = static_cast<std::int32_t>(SimTest::FCraftData::Number(Equipment, Row, "Uses"));
+				}
+			}
 		}
 
 		void PlayHour(FMinute Now)
@@ -899,6 +1012,10 @@ namespace SimSpeed
 			Hour(Shops);
 			Hour(Addresses);
 			Hour(Drivers);
+			for (PlantSim::FBatch& Jar : Jars) // they cure on, as the pots' batches do in the garden
+			{
+				PlantSim::AdvanceBatchGameHour(Jar, Garden.Rules, 1.f);
+			}
 			Clock = Now;
 		}
 
@@ -912,7 +1029,16 @@ namespace SimSpeed
 				Pot.Troubles = Garden.Pots[Index].Troubles;
 				Pot.Genes = Garden.Pots[Index].Genes;
 				Store.Put(Section::Plant, Key(Index), WritePlant(Pot));
+				Store.Put(Section::Batch, Key(Index), WriteBatch({ Garden.Pots[Index].bBatch, Pot.RulesRow, Garden.Pots[Index].Batch }));
 			}
+			for (size_t Index = 0; Index < Jars.size(); ++Index)
+			{
+				Store.Put(Section::Batch, "Jar_" + std::to_string(Index), WriteBatch({ true, Pot.RulesRow, Jars[Index] }));
+			}
+			Store.Put(Section::Bags, "Shelf", WriteBags(Shelf));
+			Store.Put(Section::Stash, FloorStashSaveKey, WriteStash(Stash));
+			Store.Put(Section::Bricks, "Jar", WriteBricks(Bricks));
+			Store.Put(Section::Supplies, "", WriteSupplies(Supplies));
 			for (size_t Index = 0; Index < Hot.Places.size(); ++Index)
 			{
 				Store.Put(Section::Heat, Key(Index), WriteHeat({ "Demo", Hot.Places[Index] }, Tables.Heat.LevelNames));
@@ -933,8 +1059,9 @@ namespace SimSpeed
 			});
 		}
 
-		// The game opened again: the files, and then everything in them. Returns how many
-		// sections and customers came back, or 0 if one is missing or the save isn't this hour's.
+		// The game opened again: the files, and then everything in them. Returns how many sections,
+		// customers and things in stock came back, or 0 if one is missing, the stock is short or
+		// the save isn't this hour's.
 		// It gets a copy of the files: once a save is open a second time, the first can't write it.
 		int Read(FMemoryFiles Copy)
 		{
@@ -958,7 +1085,20 @@ namespace SimSpeed
 			for (size_t Index = 0; Index < Garden.Pots.size(); ++Index)
 			{
 				Take(Section::Plant, Key(Index), FPlantSave{}, &ReadPlant);
+				bAll = Take(Section::Batch, Key(Index), FBatchSave{}, &ReadBatch).bHasBatch && bAll;
 			}
+			for (size_t Index = 0; Index < Jars.size(); ++Index)
+			{
+				bAll = Take(Section::Batch, "Jar_" + std::to_string(Index), FBatchSave{}, &ReadBatch).bHasBatch && bAll;
+			}
+			const size_t Shelved = Take(Section::Bags, "Shelf", FBagsSave{}, &ReadBags).Bags.size();
+			const size_t Stashed = Take(Section::Stash, FloorStashSaveKey, FStashSave{}, &ReadStash).Stash.Bags.size();
+			const size_t Banded = Take(Section::Bricks, "Jar", CashSim::FBricks{}, &ReadBricks).size();
+			const FSuppliesSave Had = Take(Section::Supplies, "", FSuppliesSave{}, &ReadSupplies);
+			// No jars, bags or bricks at all would read back fine, and be a stop all the same.
+			bAll = bAll && !Jars.empty() && Shelved > 0 && Shelved == Shelf.Bags.size() && Stashed > 0 && Stashed == Stash.Stash.Bags.size()
+				&& Banded > 0 && Banded == Bricks.size() && Had.Seeds == Supplies.Seeds && Had.Items == Supplies.Items;
+			Back += static_cast<int>(Shelved + Stashed + Banded + Had.Seeds.size() + Had.Items.size());
 			const auto With = [](auto Function, const auto& Names)
 			{
 				return [Function, &Names](const FSection& Saved, auto& Out, std::string& Why) { return Function(Saved, Names, Out, Why); };
@@ -1063,8 +1203,8 @@ namespace SimSpeed
 		{ "Road", "deliveries", &PlayPart<FDrivers> },
 		{ "Plants", "harvests", &PlayPart<FGarden> },
 		{ "Hallway", "callers", &PlayPart<FCallersAtDoor> },
-		{ "Save", "sections and customers read back", &PlayPart<FSaving> },
-		{ "Load", "sections and customers", &PlayLoad },
+		{ "Save", "sections, customers and stock read back", &PlayPart<FSaving> },
+		{ "Load", "sections, customers and stock", &PlayLoad },
 	};
 }
 
