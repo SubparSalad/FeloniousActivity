@@ -2,8 +2,9 @@ name: Repo check
 
 # Keeps the repository clean: big files in Git LFS, no generated Unreal
 # folders, no secret files, data tables that read cleanly, docs whose links and
-# names are right, and a game version that fits its save format. Runs in seconds
-# and doesn't download LFS files.
+# names are right, and a game version that fits its save format. The checks run in
+# seconds, and the tests of the scripts at the end take two to four minutes. It
+# doesn't download LFS files.
 
 on:
   push:
@@ -17,7 +18,9 @@ jobs:
   check:
     name: Big files, generated folders and secrets
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # The tests at the end took 215 of the 300 seconds this job had, on a slow day at
+    # GitHub, and every new test adds to that.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
