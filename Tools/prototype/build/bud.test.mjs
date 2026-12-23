@@ -108,7 +108,6 @@ function bag(size) {
     send(`${short > 0 ? 'add' : 'take'} ${much > 2 ? 'handful' : much > 0.45 ? 'pinch' : 'crumb'}`);
   }
   send('seal');
-  if (view.naming.open) send('name House Blend');
   return view.bags.at(-1);
 }
 

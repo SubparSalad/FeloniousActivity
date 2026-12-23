@@ -160,6 +160,9 @@ echo "The sounds:"
 "$NODE" "$BUILD/sound.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+"$NODE" "$BUILD/personal.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 echo "Tapping and holding Add at the scale:"
 "$NODE" "$BUILD/repeat.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
@@ -173,6 +176,9 @@ echo "What a bud tells about its grow, and the price that follows it:"
 
 echo
 "$NODE" "$BUILD/friends.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
+"$NODE" "$BUILD/seats.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
 echo "The close-up drawings:"

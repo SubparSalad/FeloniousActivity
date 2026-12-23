@@ -20,10 +20,11 @@ const lacks = (list, rows, what) => check(rows.every((row) => !list.includes(row
 
 // ---- The robot, played straight on the module
 
-// `rename` puts another name in the box, `style` changes how the player behaves.
-async function week({ seed = 1, days = 14, reopen = [], rename = '', style = {} } = {}) {
+// `cross` has the player grow a cross of their own, which they get to name. `rename` puts another
+// name in the box, `style` changes how the player behaves.
+async function week({ seed = 1, days = 14, reopen = [], rename = '', cross = rename !== '', style = {} } = {}) {
   const raw = await open(folder, 'sim.mjs', null);
-  const robot = new Robot((line) => raw(rename && line.startsWith('name ') ? `name ${rename}` : line), { style: 'Careful', seed, days, reopen });
+  const robot = new Robot((line) => raw(rename && line.startsWith('name ') ? `name ${rename}` : line), { style: 'Careful', seed, days, reopen, cross });
   robot.style = { ...robot.style, ...style };
   robot.play();
   return { book: robot.view.book, robot, log: JSON.parse(raw('log')).log };
@@ -215,7 +216,7 @@ const steps = {
   async 'every version-one achievement is a job'() {
     const rows = readFileSync(new URL('../../../Data/Progression/DT_Achievements.csv', import.meta.url), 'utf8').split('\n').slice(1);
     const versionOne = rows.filter((row) => row.split(',')[2] === '1').map((row) => row.split(',')[0]);
-    check(versionOne.length >= 12, `only ${versionOne.length} version-one rows were read`);
+    check(versionOne.length >= 11, `only ${versionOne.length} version-one rows were read`);
     await onDevice(async (load) => {
       const core = await load();
       same(core.rules.jobs.map((job) => job.row).sort(), [...versionOne].sort(), 'the jobs the page counts');
@@ -226,17 +227,23 @@ const steps = {
     const through = await week();
     has(through.book.earned, ['FromScratch', 'OpenForBusiness', 'ToTheGram', 'StillHere', 'EverybodyGotTheirs', 'FairEnough'], 'two careful weeks');
     check(through.book.have.FairEnough === 5 && through.book.have.FirstThousand > 0, `progress: ${JSON.stringify(through.book.have)}`);
-    check(through.book.names.length === 1 && through.book.names[0].grams > 0, `the product and its best harvest: ${JSON.stringify(through.book.names)}`);
-    check(!through.log.includes(through.book.names[0].name), 'a typed name never goes into the session log');
+    same(through.book.names, [], 'a bought strain has its own name, so there is none of yours');
     const reopened = await week({ reopen: [3, 5, 7, 9, 11] });
     same([reopened.book.earned, reopened.book.have, reopened.book.names], [through.book.earned, through.book.have, through.book.names], 'closing and opening the game changes nothing');
   },
 
-  async 'a pot that goes thirsty earns no never-thirsty sticker, and Kevin is found'() {
-    const dry = await week({ rename: 'kevin', style: { waterBelow: 0.2, harvestEarly: false } });
-    has(dry.book.earned, ['FromScratch', 'Kevin'], 'a harvest named kevin');
+  async 'a pot that goes thirsty earns no never-thirsty sticker'() {
+    const dry = await week({ style: { waterBelow: 0.2, harvestEarly: false } });
+    has(dry.book.earned, ['FromScratch'], 'a harvest all the same');
     lacks(dry.book.earned, ['NotADryDay'], 'a plant that was let go dry');
-    same(dry.book.names.map((product) => product.name), ['kevin'], 'the name');
+  },
+
+  async 'a cross you bred goes in the book under the name you gave it'() {
+    const bred = await week({ cross: true });
+    check(bred.book.names.length === 1 && bred.book.names[0].grams > 0, `the name and its best harvest: ${JSON.stringify(bred.book.names)}`);
+    check(!bred.log.includes(bred.book.names[0].name), 'a typed name never goes into the session log');
+    const reopened = await week({ cross: true, reopen: [3, 5, 7, 9, 11] });
+    same(reopened.book.names, bred.book.names, 'closing and opening the game changes nothing');
   },
 
   async 'a sticker goes in at the end of the day, and stays'() {

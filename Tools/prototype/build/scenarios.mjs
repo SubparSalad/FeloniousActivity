@@ -343,7 +343,8 @@ const scenarios = {
   },
 
   'Nobody asks for a loyal customer discount on their first visit'() {
-    for (let seed = 1; seed <= 8; seed += 1) {
+    let joinedIn = 0; // with several haggle lines, the one that waited comes up on some second visits
+    for (let seed = 1; seed <= 24; seed += 1) {
       let order = firstOrder(seed);
       const who = order.customer;
       let visits = 0;
@@ -361,7 +362,7 @@ const scenarios = {
               const haggle = cues('Say').map((cue) => cue.line.row).find((row) => row.includes('_Haggle'));
               check(haggle, `seed ${seed}: no haggle on visit ${visits}`);
               if (visits === 1) check(haggle !== 'Lenny_Haggle_02', `seed ${seed}: ${haggle} on a first visit`);
-              else if (who === 'Lenny') same(haggle, 'Lenny_Haggle_02', `seed ${seed}: the line that waited for a second visit`);
+              else if (haggle === 'Lenny_Haggle_02') joinedIn += 1;
             }
             send('door close'); // the bag stays on the table for next time
           }
@@ -371,6 +372,7 @@ const scenarios = {
       }
       same(visits, 2, `seed ${seed}: visits from ${who}`);
     }
+    check(joinedIn > 0, 'the line that waits for a second visit never came');
   },
 
   'A day that lost a customer is never one where nothing went wrong'() {
@@ -704,7 +706,7 @@ const scenarios = {
     same(view.can.weigh, 'TrayEmpty', 'with every bud in a bag');
   },
 
-  'The first harvest is trimmed by hand and named, and the name goes on the bag'() {
+  'The first harvest is trimmed by hand, and its strain is on the bag. A cross of your own you name yourself'() {
     start(3);
     plant();
     send(`price ${core.rules.price.startCents}`);
@@ -736,7 +738,13 @@ const scenarios = {
     same(view.scale.tray, 'Tray2', 'the tray the scale takes from');
     weigh('Gram');
     send('seal');
-    same([view.naming.open, view.bags.length], [true, 0], 'the first bag waits for a name');
+    same([view.naming.open, view.bags.map((bag) => bag.product)], [false, ['Northern Lights Auto']], 'a bought strain keeps its name');
+    refused('name Bob', 'NotNaming');
+    refused('suggest', 'NotNaming');
+    send('cross');
+    weigh('Gram');
+    send('seal');
+    same([view.naming.open, view.bags.length], [true, 1], 'the first bag of your own cross waits for a name');
     refused('door open', 'NameFirst');
     refused('name    ', 'NameEmpty');
     refused(`name ${'x'.repeat(core.rules.tuning.NameMaxLength + 1)}`, 'NameTooLong');
@@ -745,11 +753,11 @@ const scenarios = {
     send('suggest');
     check(cues('NameSuggested')[0].text.length > 0, 'a suggestion');
     send('name  Señor \u0007Leaf  ');
-    same(view.bags.map((bag) => bag.product), ['Señor Leaf'], 'the bag');
+    same(view.bags.at(-1).product, 'Señor Leaf', 'the bag');
     check(!core.log().includes('Leaf'), 'what somebody typed never goes into the log');
     weigh('Gram');
     send('seal');
-    same([view.naming.open, view.bags.length], [false, 2], 'the second bag needs no name');
+    same([view.naming.open, view.bags.length], [false, 3], 'the next bag needs no name');
   },
 
   'Junk is refused and changes nothing'() {

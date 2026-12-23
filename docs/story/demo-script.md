@@ -6,10 +6,10 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 105 |
+| v1 | 9 | 253 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
-| v4 | 108 | 386 |
+| v4 | 109 | 386 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
 
@@ -249,7 +249,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 - ▸ *I named it Kevin* → `03`
 - ▸ *I would never* → `04`
 
-`03` **Plumber:** kevin is inventory, student. inventory gets a name when it's in a bag
+`03` **Plumber:** kevin is inventory, student. and it's already got a name. it's on the packet
 
 `04` **Plumber:** good. it's inventory
 
@@ -534,9 +534,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Plumber:** look at you. a farmer
 
-> *The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.*
+> *A bought strain sells under its own name, which fills {ProductName}. No naming box: that waits for a cross the player bred.*
 
-**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one  
+**Plumber:** weigh it. bag it. the strain's name goes on the label. nobody texts asking for "plant number one"  
 <sub>event `Story.Tutorial.Harvested`</sub>
 
 
@@ -615,12 +615,23 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `05` **Plumber:** sure. trade a harvest for a handful of maybe. some people do. some people also fish
 
 
+### Tut_Bagged
+
+*v3 · phone text · on `Product.Bagged`*
+
+> *The first bag sealed from the player's own harvest.*
+
+**Plumber:** {ProductName}. good name. not yours. breed your own someday and you get to pick  
+<sub>event `Story.Tutorial.ReadyToSell`</sub>
+
+
 ### Tut_Named
 
-*v3 · phone text · on `Product.Named`*
+*v4 · phone text · on `Product.Named`*
 
-**Plumber:** {ProductName}. sure. i've heard worse. i've sold worse  
-<sub>event `Story.Tutorial.ReadyToSell`</sub>
+> *The player has named a cross they bred themselves.*
+
+**Plumber:** {ProductName}. sure. i've heard worse. i've sold worse
 
 
 ### Plumber_Buyback
@@ -644,7 +655,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v3 · phone text · on `Story.Tutorial.ReadyToSell`*
 
-> *The first time there's something to sell: the fronted ounce on day 1 if it's in the game, otherwise the first named harvest.*
+> *The first time there's something to sell: the fronted ounce on day 1 if it's in the game, otherwise the first bag of their own harvest.*
 
 **Plumber:** price is yours. around here a bag goes {PriceLow} to {PriceHigh}. go high and they walk. go low and they tell everybody, which isn't all good
 
@@ -3396,6 +3407,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny
 - Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny
 - Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny
+- I have counted my fives twice and got the same number both times, which is new. {Amount} around {Time} please - Lenny
+- Hello it's Lenny. I am at the grocery store. They are out of the soup I like, so the day needs rescuing. {Amount}, {Time} - Lenny
+- I walked to the bus stop and back to see if I could. I could. {Amount} of the {ProductName} at {Time}, if that suits - Lenny
+- I typed this with one finger and it took a while, so please read it slowly. {Amount}, around {Time} - Lenny
+- Please put me down for {Amount} around {Time}. I like being put down for things. It doesn't happen as often as you'd think - Lenny
 
 **Order** · voicemail · v3
 
@@ -3407,15 +3423,30 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - That's all right. I'll survive. Probably. LOL - Lenny
 - Understood. I will wait by the phone. Not literally. My back won't let me - Lenny
 - No problem at all. Tell the plant I said hello. LOL - Lenny
+- That's fine. I had the evening set aside, so now I have an evening. I'll think of something - Lenny
+- No harm done. I'll listen for the number nine instead. It's due, which means nothing - Lenny
+- Understood. Please don't feel bad. I have a crossword and a working lamp. I'm practically busy - Lenny
+- Not to worry. I'd already put my shoes on, so I'll take them for a walk round the kitchen - Lenny
+- All right. I'll put the envelope back in the drawer. It was looking forward to this more than I was - Lenny
 
 **DoorHello** · at the door · v1
 
 - Knock knock. Knock. It's Lenny. Obviously.
-- It's Lenny. I'd wave but you can't see me. I'm waving.
+- It's Lenny. I'm leaning on your wall. I'll put it back how I found it.
+- It's Lenny. I stopped on the third floor to look at a radiator. There was nothing to see. I needed the stop.
+- It's Lenny. I have soup in the bag and money in the envelope. Please don't let me mix those up again.
+- Hello. It's Lenny. I'm early. I walked slower and I'm still early. I don't know what to tell you.
+- It's Lenny. That was the knock. If it ever sounds wrong, it's the door. It's never me.
+- It's Lenny. Your chain's on. Good. Mine broke years ago. Nobody's noticed. Nobody's tried.
 
 **Haggle** · at the door · v1
 
 - Would you take {OfferPrice}? I found a coupon. It's for soup, but it's the spirit of the thing.
+- {OfferPrice}? I ask because the bus fare went up, and nobody haggled with me about that.
+- Would {OfferPrice} do? I had a discount at the depot canteen for thirty years. I mention it as precedent.
+- {OfferPrice}. I'm told you start low and act hurt. I'm not acting. It's my back.
+- {OfferPrice}, and I'll tell you what's wrong with your radiator. I can tell from here. It isn't good news.
+- I can do {OfferPrice}. I could do more when my check comes. The check keeps its own hours.
 
 **Haggle_Again** · at the door · v1
 
@@ -3423,40 +3454,60 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **MetInMiddle** · at the door · v1
 
-- {MiddlePrice}. You're a saint. A criminal saint. They have those.
+- {MiddlePrice}. Thank you. I'll break it to the envelope gently. It was braced for worse.
 
 **HeldPays** · at the door · v1
 
-- Worth a shot. Here you go. Pleasure doing crimes with you.
+- Worth asking. Full price, then. It's all fives. I counted them on the bus, which I don't recommend.
 
 **HeldLeaves** · at the door · v1
 
-- Then I'm afraid I'm going to go sit in my car and think about my choices. Goodnight.
+- Then I'll go and sit in my car. It doesn't run. It's where I do my thinking. Goodnight.
 
 **TooExpensive** · at the door · v1
 
-- {Price}? I could buy a used tire for that. Not a good one. But still.
+- {Price}? I rebuilt a gearbox for less. It was 1994 and it was the county's gearbox. But still.
 
 **Thanks** · at the door · v1
 
 - Thank you. You're the most dependable person in my life. That's not a compliment to my life.
+- Thank you. I'm going to lean here one more minute. It isn't you. It's the four flights back down.
+- Thank you. I'll walk home past the depot. It isn't on the way. It's never been on the way.
+- Thank you. I've written you on the calendar. You're the only thing on it that isn't trash day.
+- Thank you. You opened the door like you expected me. I'm going to think about that on the bus.
 
 **Thanks_Again** · at the door · v1
 
-- Pleasure as always. Same knock next time.
+- Thank you. That was my errand for today. I had one errand and I did it well.
+- Thank you. All fives again. I ask for them specially. The woman at the bank has stopped asking why.
 
 **LightBag** · at the door · v1
 
-- Small question. This bag feels light. Either that or my hands are getting stronger.
+- Small question. I have a scale in my pocket. I'd rather not introduce the two of you. Is this bag light?
+- I don't like to say it. The bag's a little shy. I'll weigh it at home and hope I owe you an apology.
+- This one's light. I held a lot of bolts in thirty years. The hand knows. The hand is rarely thanked.
+- It feels under. I could be wrong. I was wrong in 1996, about a fan belt. That felt different.
+- A little light, I think. I'm not upset. I'd rather hear it from you than from the scale. The scale gloats.
+- Is this the whole bag? I ask because the envelope was the whole envelope.
 
 **HeavyBag** · phone text · v1
 
 - The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny
+- I weighed it. Then I weighed a can of soup to check the scale. The scale is fine. You were generous. Thank you - Lenny
+- There was extra in the bag. I assume on purpose. If not, please don't tell me. I've already been pleased - Lenny
+- The scale said over. It has never said over. It's been in the family since before the argument - Lenny
+- Somebody put in more than I paid for. People have given me extra before, but it was usually advice - Lenny
+- The bag was heavy. I'd like to pay the difference in fives. I only have the one five. So thank you instead - Lenny
 
 **NoAnswer** · phone text · v1  
 *Sent when a regular gives up knocking because nobody opened the door, so a missed knock is never silent.*
 
 - I knocked. Then I did the knock. Nothing. I'll try another day - Lenny
+- I did the knock twice. Then I waited about the length of one bus. Then I went. The knock was fine both times - Lenny
+- I was at your door. I told it I'd come back. It's a good listener, your door - Lenny
+- I knocked and stood there holding the soup. The soup got heavier. I'll come again when it's lighter - Lenny
+- You weren't in. That's allowed. I've written it on the envelope so I don't take it personally - Lenny
+- Four flights up, four down, and I didn't see you. My knee would like that noted. I am fine - Lenny
 
 **Waiting** · phone text · v3
 
@@ -3808,6 +3859,27 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Hello. I sat on the bench across from your building for a bit. It's a very good bench. No need to reply - Lenny
 - I found a button on the bus. It isn't yours or you'd have said. I'm keeping it safe - Lenny
 
+**PersonalRare_OwnHarvest** · at the door · v1  
+*FirstHarvestSold*
+
+- So you grew this one yourself. In my house the plants never made it. There was a budget and everything.
+
+**Personal** · at the door · v1  
+*Step 1 of 7, tell: the knock. At the door after a good sale, once, in order.*
+
+- Two and one. That's the knock. Never one and two. One and two means something else entirely.
+- Today's envelope says gas. It isn't gas money. The envelopes are not a reliable source.
+- The scale in my pocket is older than you. It was a wedding present. I don't say who from.
+- Two and one on the side of a bus means all clear, pull out. I did it every morning. Same bus. Same driver.
+- I didn't write plant money. Bernie did. She drove the nine, labeled everything, and killed every plant we had.
+- My sister gave us the scale. In '87 she told our mother I'd left school for the depot. I had. That's not the point.
+- A man at the stop wanted to talk. I said I couldn't, I was expected. I've waited some time to say that.
+
+**PersonalRare_RentDay** · at the door · v1  
+*RentDay*
+
+- I passed your landlord on the stairs with his envelopes. We nodded. Envelope people know each other.
+
 **BudLeafy** · at the door · v4  
 *Grow cycle: Rough trim, leaf on the bud*
 
@@ -3972,24 +4044,44 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Order** · phone text · v1
 
 - yo u open? need {Amount}. maybe more. no. {Amount}. {Time}
-- {ProductName} restock? asking for me. {Amount}, {Time}
+- is the {ProductName} back. asking for a friend. the friend is me. {Amount}, {Time}
 - {Amount} pls. i'll be there at {Time}. or a little after. i'll be there
-- big day today. jk nothing happened. {Amount}, {Time}
+- u know what i miss. the tape gun. don't tell anybody. {Amount}, {Time}
+- it's basically payday. it's this week. that counts. {Amount}, {Time}, before i buy something dumb
+- bike chain came off by the viaduct. fixed it with my hands. don't shake my hand. {Amount}, {Time}
+- u got anything that smells like fruit. any fruit. i'm not picky i'm just specific. {Amount}, {Time}
+- {Amount}, {Time}? i'll knock 3 times so u know it's me. everybody knocks 3 times. i'll knock 3 times better
+- yo. {Amount}. {Time}. that's the whole text. i had a joke but i'm saving it for the door
 
 **Declined** · phone text · v1
 
-- all good. tomorrow tho?
+- all good. tomorrow tho? i can do tomorrow. i can do any tomorrow
 - dry?? its ok. text me the SECOND
 - no stress. im telling ppl ur worth the wait
+- np. i'll go ride around. that's not sad it's cardio
+- all good. if u ever need somebody to go get stuff i have a bike and no plans. just saying
+- that's fine. even the vending machine at the warehouse ran out. b4 was always out. i loved b4
+- ok. i'm not sad. i typed a sad thing and deleted it. this is the second draft
+- copy. is copy a thing people say. i'm saying it. copy
 
 **DoorHello** · at the door · v1
 
 - it's kai. the chain thing still gets me. so professional
-- open up it's me. there's a cat in your hallway staring at me like i owe it money
+- it's me. i sat down already. take ur time. the floor out here is actually pretty good
+- it's me. took the stairs two at a time. three at a time once. that one was a mistake
+- yo it's kai. i'm starving. don't feed me. i'm just reporting it
+- it's kai. i ring buzzers all day and nobody talks. so heads up. i'm gonna talk
+- open up. i locked the bike to ur railing. and the other railing. it's got trust issues
+- it's kai. i practiced a cool way to say hi on the stairs. forgot it on the last step. hi
 
 **Haggle** · at the door · v1
 
 - {OfferPrice}? family discount. we're basically family. we got fired by the same robot
+- {OfferPrice}? i'd say employee discount but neither of us is an employee
+- ok hear me out. {OfferPrice}. and i owe u a favor. i'm great at favors. i'm fast and i have a bike
+- {OfferPrice}? that's what's left after the bike took its cut. the bike always takes a cut
+- {OfferPrice}. i did the math on the stairs. then i did it again and got more. so let's go with the first one
+- can u do {OfferPrice}. i'll sit here and look sad. i'm already sitting. so halfway there
 
 **MetInMiddle** · at the door · v1
 
@@ -4001,7 +4093,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **HeldLeaves** · at the door · v1
 
-- nah i'm good. love u tho. text me when ur feeling generous
+- ok no. it's fine. i'm fine. i got another guy. i don't got another guy. bye
 
 **TooExpensive** · at the door · v1
 
@@ -4010,19 +4102,42 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Thanks** · at the door · v1
 
 - ur the goat. not a real goat. that would be weird
-- love u. not in a weird way. in a customer way
+- W. see u tomorrow. probably not tomorrow. see u tomorrow tho
+- W. best part of my day. the rest of my day was somebody yelling a gate code at me
+- say less. ok i'm gonna say a little more. thanks. ok that's it
+- thanks. gonna go eat tacos about it. u can't leave so i'll describe them later
+
+**Thanks_Again** · at the door · v1
+
+- thanks. u ever notice u never mess up an order. i mess up like one in ten. one in eight
+- we're good at this. u at this part. me at the showing up part. that's a team
 
 **LightBag** · at the door · v1
 
 - uh this feels light? not accusing. just vibes. light vibes
+- this feels kinda light? i'm gonna laugh so it's not weird. ha. ok it's still weird
+- is this light or am i hungry. stuff feels light when i'm hungry. no. it's light
+- it's a little under i think. it's cool. you'd tell me if it was on purpose right. you'd tell me
+- ok this is light. i'm not mad. i'm doing the thing where i talk fast. u know the thing. anyway
+- feels short. it's fine. my scale at home is for pasta so who knows. it knows. it's pretty good
 
 **HeavyBag** · phone text · v1
 
-- yo u put extra in that?? ur too good to me
+- yo this is over. weighed it on the kitchen scale twice. three times. u did that on purpose right
+- yo. bag was over. u didn't have to. now i gotta be a better customer. i'll knock nicer or something
+- extra?? for me?? i checked the bag for a note. there's no note. i'm counting it as a note
+- weighed it. heavy. i stood in my kitchen and said thank you out loud. to nobody. so i'm saying it here
+- that bag was fat. i owe u one. put it on my tab. i don't have a tab. start a tab that's just favors
+- W bag. big W. this is what i mean when i say us
 
 **NoAnswer** · phone text · v1
 
-- yo i was at ur door. knocked like a hundred times. text me when ur alive
+- knocked 3 times. then 3 more. that's 6. 7 with the one i did with my foot. text me when ur around
+- yo i knocked. then i knocked quieter in case loud was the problem. it wasn't. hit me up
+- came by. no answer. waited ten min. twelve. met ur hallway cat. we're not friends yet
+- missed u. it's fine. gonna go bring a burrito to somebody who also won't open the door
+- no answer so i left. then came back. then left for real. if u heard two sets of knocks that was both me
+- you ok? not asking as a customer. just asking. text me
 
 **Waiting** · phone text · v3
 
@@ -4383,6 +4498,32 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - no order. just checking the phone still works. it does. W
 - made rice. didn't burn it. telling everybody
 
+**PersonalRare_OwnHarvest** · at the door · v1  
+*FirstHarvestSold*
+
+- wait you grew this. from dirt. we used to tape boxes. now one of us makes a whole product. i'm so proud of us
+
+**Personal** · at the door · v1  
+*Step 1 of 7, tell: see you tomorrow. At the door after a good sale, once, in order.*
+
+- i keep saying see u tomorrow. i'm not coming tomorrow. i just like how it sounds
+- don't look at the square on my hoodie. it's a design choice. i designed it with a fork
+- fun fact the warehouse gave me a gift card once. for helping. twenty five bucks. thirty. no it was twenty five
+- the square was the warehouse logo. picked it off on the bus home. same day. took the whole ride
+- the gift card was for wearing gloves with wires in them. they asked who wanted to. my hand just went up
+- did u ever watch the robot tape. it does a little tear at the end. i do a little tear at the end. anyway
+- the warehouse was the first place that ever gave me a locker. you could give me like a hook. i'd take a hook
+
+**PersonalRare_LateNight** · at the door · v1  
+*LateNight*
+
+- it's so late. i was gonna say see u tomorrow but it's basically tomorrow. so. see you today
+
+**PersonalRare_RecordPlaying** · at the door · v1  
+*RecordPlaying*
+
+- that record's on again. same one every time. respect. i can't even keep the same couch
+
 **BudLeafy** · at the door · v4  
 *Grow cycle: Rough trim, leaf on the bud*
 
@@ -4546,24 +4687,44 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Order** · phone text · v1
 
-- {Amount}. {Time}. Thank you.
+- {Amount}. {Time}. If it smells of pine, say so. If it doesn't, don't say it does.
 - {Amount}, same as last time, at {Time}. Please be the same person you were last time.
 - It's been a long week. Don't respond to that. {Amount}, {Time}.
+- {Amount} at {Time}. I'll be on the stairs at one minute to. You won't see me. That's deliberate.
+- {Amount}. {Time}. Today I've weighed my mail, my keys and one pear. Yours will be the fourth thing.
+- I'd like {Amount} at {Time}. The best you have. I'll know if it isn't, and so will you, which is worse.
+- {Amount}, {Time}. This message contains no adjectives on purpose.
+- {Amount} at {Time}. I've read other people's handwriting all day. I'd like one thing that is exactly what it says.
 
 **Declined** · phone text · v1
 
-- Understood. I'll note it.
+- Understood. A clear no, in writing. I work with attorneys who can't manage that.
 - That's fine. I'd rather hear no than get a light bag.
 - Noted. I'll ask again in a day or two. Please don't make me ask three times.
+- Thank you for the prompt answer. I'll adjust. I'm good at adjusting. It's most of my job.
+- No is acceptable. Maybe is not. You chose correctly.
+- Understood. I'll tell the person it's for that it's delayed. I won't say why. I never do.
+- Received. I won't ask where it all went. That's a courtesy and also a habit.
+- All right. When there's more, send one word. I don't need a sentence. I rarely do.
 
 **DoorHello** · at the door · v1
 
 - Nadia. On time.
-- It's me. I'd like to be gone in under a minute.
+- Nadia. The hallway's empty. I'd like to be gone while it still is.
+- Nadia. I knocked quietly and you heard it. That's the arrangement working.
+- Nadia. My watch says I'm on time. Your clock may differ. Mine is the one I'd take to court.
+- Nadia. Bag, money, stairs. In that order. Conversation isn't on the list. That's not a judgment.
+- It's Nadia. I heard you check the peephole. Good. Keep doing that. Do it for everyone.
+- Nadia. Before you ask, I'm well. Before I ask, so are you. Good. That's the small talk.
 
 **Haggle** · at the door · v1
 
-- I'll pay {OfferPrice}. That's not an opening bid. It's my number.
+- {OfferPrice}. I worked it out before I left the office. It doesn't go up on the stairs.
+- My number is {OfferPrice}. I've been wrong about a number once. I was nine and it was long division.
+- {OfferPrice}. You can say no. I'd think no less of you. I'd simply leave, on time.
+- {OfferPrice}. That's what it's worth to me, weighed. This is a finding, not a negotiation.
+- {OfferPrice}, and I keep coming. More, and I come less often. That's arithmetic, not pressure.
+- Would you take {OfferPrice}? That's a real question. I don't ask many.
 
 **MetInMiddle** · at the door · v1
 
@@ -4571,32 +4732,55 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **HeldPays** · at the door · v1
 
-- Fine. You're consistent. I'll pay for consistent.
+- Fine. Full price. I respect a number that doesn't move when it's pushed.
 
 **HeldLeaves** · at the door · v1
 
-- Then we're done for today. I don't negotiate twice.
+- Then no. I asked once. Asking twice is how people end up agreeing to things.
 
 **TooExpensive** · at the door · v1
 
-- No. That isn't a price, that's a test. I don't take tests anymore.
+- No. I've read contracts with kinder numbers in them, and those were written to hurt people.
 
 **Thanks** · at the door · v1
 
 - Correct weight. Thank you. You'd be surprised how rare that is.
-- Good. See you next week. Probably.
+- Thank you. I'll weigh it at home. Not because of you. Because of everybody before you.
+- Thank you. It is what you said it was. People underestimate how much I like that sentence.
+- Thank you. Exact change, exact bag. If the rest of my week goes like this I'll be suspicious.
+- Good. I'm leaving now. If anyone asks, I was never particularly here.
+
+**Thanks_Again** · at the door · v1
+
+- Good. Fifty seconds, door to stairs. We're both improving.
+- That's everything. You do one thing and you do it the same each time. Don't let anyone talk you into two.
 
 **LightBag** · phone text · v1
 
 - This is {Weight}. I paid for {BagWeight}. I'm not angry. I'm documenting.
+- {Weight} for {BagWeight}. Two grams has cost people more than you'd think. That was a joke. I make very few.
+- My scale says {Weight}. I weighed it twice, and then I weighed the test weight. It's you.
+- {Weight}. I ordered {BagWeight}. Small numbers are the ones people get away with. Not here, please.
+- It came to {Weight}. I'm telling you rather than someone else. Notice that.
+- {Weight}, not {BagWeight}. Fix the scale or fix the habit. I don't need to know which it was.
 
 **HeavyBag** · phone text · v1
 
 - This was heavy. I'm not complaining. I am noticing.
+- This was {Weight}. Over. Thank you, and don't do it for everyone. Generous people get counted too.
+- It weighed over. I looked for an error in your favor and found one in mine. I've noted it as a kindness.
+- More than I paid for. I don't accept gifts as a rule. I weighed the rule against the bag and the bag won.
+- Over by a little. I'd rather it were exact. But if it has to be wrong, this is the direction.
+- Heavy. That's the first number this week that was wrong the right way.
 
 **NoAnswer** · phone text · v1
 
 - I was at your door at {Time}. You weren't. Noted.
+- I knocked three times, evenly, at {Time}. I don't knock a fourth. Tell me you're all right. One word will do.
+- No answer at {Time}. I waited ninety seconds, which for me is a long time in that hallway.
+- You didn't open. I'm choosing the dull explanation. Please confirm it's the dull one.
+- At {Time} I was at your door and you weren't behind it. I've left it out of my notes. For now.
+- I missed you at {Time}. If something is wrong, say so plainly. If nothing is, please be home next time. Thank you.
 
 **Waiting** · phone text · v3
 
@@ -4910,6 +5094,27 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Nothing to order. I've finished a crossword in 11 minutes and there was nobody to tell.
 - Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.
 - Only a note: the corner store now closes at 9. I found this out at 9:04.
+
+**PersonalRare_OwnHarvest** · at the door · v1  
+*FirstHarvestSold*
+
+- You grew this yourself. Then the number on the bag is yours alone. Nobody to blame. I find that reassuring.
+
+**Personal** · at the door · v1  
+*Step 1 of 7, tell: gone in under a minute. At the door after a good sale, once, in order.*
+
+- Forty-one seconds, door to stairs. I time it. It isn't about you.
+- You haven't asked who it's for. I've noticed. Continue not asking.
+- Everyone has a number they can't leave alone. Mine is two grams. You didn't ask. Correct.
+- The record through your wall is twenty-one minutes a side. Between sides a door can open. I'm gone by then.
+- A report once said thirty grams. The bag was twenty-eight. Nobody weighed it again. I weigh everything again.
+- I keep a folder at home with my name on it. It's been empty nineteen years. I still check.
+- You're young. Please keep the chain on when it isn't me. I've asked once. I don't ask twice.
+
+**PersonalRare_RecordPlaying** · at the door · v1  
+*RecordPlaying*
+
+- Side two has just started. That gives me twenty-one minutes. I've never needed more than one.
 
 **BudLeafy** · at the door · v4  
 *Grow cycle: Rough trim, leaf on the bud*
@@ -8876,7 +9081,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{Price}** The player's asking price for this order. *From: the price set on the phone.*
 - **{PriceHigh}** The top of the usual street price for a bag. *From: DT_Customers.*
 - **{PriceLow}** The bottom of the usual street price for a bag. *From: DT_Customers.*
-- **{ProductName}** The name the player gave the product being sold. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4. *From: the naming box.*
+- **{ProductName}** The name on the bag: the strain's own, or the one the player gave a cross they bred. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4. *From: DisplayName in DT_Seeds, or the naming box for a cross.*
 - **{Rent}** Weekly rent. *From: Rent in DT_Bills.*
 - **{RentDay}** The day of the week rent is due. *From: DT_Bills.*
 - **{RentIncrease}** How much rent goes up after Pruitt sees something new. *From: DT_Bills.*

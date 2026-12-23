@@ -58,11 +58,15 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 
 **The rule, as read from that:** a strain that already exists sells under its own name. A cross you bred yourself gets the name you type.
 
-**What it changes, not done yet:**
+**What it changed, done in the browser game and the simulation's rules:**
 
-- [Feature 10](../one-room-demo.md) asks for a name at the first bagged harvest, and [the first ten minutes](../first-ten-minutes.md) call that one of the best moments in the loop. It goes, and the bag shows the strain's name.
-- Regulars ask for `{ProductName}` in their texts. Until you breed something, that has to be filled with the strain's name.
-- The sticker book has a page for every product name you made up, and one achievement asks for the name Kevin. Both wait for the first cross. Names already typed in saved games have to keep working.
-- Breeding is in Update 1 on [the roadmap](../roadmap.md), so the roadmap changes with the answer below.
+- Your harvest's bags seal at once, with the strain's name on the label. The naming box is still there, waiting for the first cross.
+- Regulars ask for the strain by name from your first harvest on. Until then they ask for the jar, as before.
+- The sticker book's page of names fills when you breed. The achievement for the name Kevin moved from version one to demo version 4, so version one has eleven.
+- A name typed in an older saved game stays on its bags.
+- In the story, Plumber says the strain already has a name, and that you can pick one when you breed your own.
+
+**Still to do:** [week 13 of the Unreal guide](../guides/build-weeks/weeks-10-13.md#week-13-name-your-product) says what to skip for now.
+
 
 **Breeding in the demo: yes, a simple version after week two.** Picked on a card the same day. A male plant can pollinate another, you plant the seeds, and the cross you grow gets your name. It joins [step B7, bag seed and the male](../mobile-game.md#the-slices), after the second pot. It reverses one assumption in [the grow plan](../proposals/perfect-weed-simulator.md): that seeds from a seeded harvest can't be planted.

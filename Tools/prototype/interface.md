@@ -30,9 +30,10 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | `book <text>` | Adds a book kept earlier to the run that's on: stickers, names and counts, nothing counted twice, but not the book's streak. A reply, refused with `BadSave` or `NewerSave`, and nothing changes. |
 | `book new <text>` | The same for a run just started, which also takes the book's streak. |
 | `sandbox` | This run plays by other numbers than the game's own, so it earns no stickers. A reply. |
+| `cross` | What you harvest in this sitting counts as a cross you bred yourself, so its first bag asks for a name. A reply. The page never sends it: it's how the tests reach the naming box until [breeding](../../docs/mobile-game.md#the-slices) (step B7) is built. |
 | `log` | `{"log":"..."}`: this sitting's [session log](../../docs/playtest/session-log.md). |
 | `state` | `{"state":{"Plant:Pot1":"...","Batch:Tray1":"...","Money":"...","Bags:Shelf":"..."}}`: the save sections the session log starts from, as hexadecimal, for the test that replays the log. Compare them right after a `wake`, where the log's last line is the game's last minute. `Orders` holds a running sum that a replay adds up in bigger steps, so its last digit may differ. |
-| `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health), for a designer's readout and for the test. |
+| `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health, and what each regular has told about themselves: `told`, `stepsTold` of `steps`, `nextStep`, and the `toldDay` of the last one), for a designer's readout and for the test. |
 
 ### Time
 
@@ -80,8 +81,8 @@ Every action is one line. Words are separated by single spaces.
 | `size <package>` | Make this bag size, such as `Eighth`. | `NoSuchSize` |
 | `add <grab>` | Drop a `handful`, `pinch` or `crumb` from the tray onto the pan. | `NothingToWeigh`, `TrayEmpty`, `NoSuchGrab` |
 | `take <grab>` | Take one back off the pan. | `PanEmpty`, `NoSuchGrab` |
-| `seal` | Seal what is on the pan into a bag. The first bag of your own harvest opens the naming box instead, and seals once the name is in. | `PanEmpty`, `NoBaggies`, `NameFirst` |
-| `name <text>` | The product's name, typed by the player. | `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused` |
+| `seal` | Seal what is on the pan into a bag. A harvest's bag carries the strain's name. The first bag of a cross you bred opens the naming box instead, and seals once the name is in. | `PanEmpty`, `NoBaggies`, `NameFirst` |
+| `name <text>` | The name of the player's own cross, as they typed it. | `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused` |
 | `suggest` | Ask for an invented name to put in the box. It comes back as a cue. | `NotNaming` |
 | `door open` | Open the door as far as the chain. | |
 | `door close` | Close it. Somebody still waiting for a bag is sent away. | |

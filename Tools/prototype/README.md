@@ -39,7 +39,7 @@ Why these numbers, what was measured and what to watch for when you play: [the p
 
 ## Kept quick on old phones
 
-`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), or when pictures and sounds pass 2 MB together. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
+`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), when pictures, sounds and fonts pass 3 MB together, or when music passes 4 MB or is asked for before the title. Music is whatever lies in a `music/` folder. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
 
 ## Friends in one room (two windows so far)
 
@@ -50,7 +50,16 @@ The first step of [friends in the demo](../../docs/multiplayer.md#friends-in-the
 3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side.
 4. What one window does, the other shows. The pause menu of the first window no longer stops the clock while somebody else is in the room.
 
-The first window is the host: close it and the other waits. A room's run is kept apart from your solo run. Still rough until the rules learn who is who: one naming box, one trim and one pour for everybody, and one player sleeping sleeps them all. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` checks it.
+The first window is the host: close it and the other waits. A room's run is kept apart from your solo run. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` checks it.
+
+Who does what, to try with the two windows:
+
+1. In one window, pick up the watering can or go to the scale. The other window's top line says who has it, and pressing it there answers **Somebody else has it**. **Step away** frees the scale.
+2. Cut a plant or seal your own first bag: the trim and the naming box open only for the player who started them.
+3. Lie down in one window: the line says **1 of 2 asleep**. The night passes when both have lain down, or when the other has done nothing for five minutes.
+4. **Pause for everyone** on the top line stops the clock for both, until either presses **Carry on**.
+
+A line in the core says whose it is (`as 2 pour 250`); `build/seats.test.mjs` has two robots share a run that way.
 
 ## Try a different number
 
@@ -58,7 +67,7 @@ The first window is the host: close it and the other waits. A room's run is kept
 
 **To keep one,** press **Copy my numbers** and paste it to Claude, or change it yourself:
 
-1. Change the value in `Data/`. What you copied says which file, row and column. Where it names two rows of the game rules, `Phone` and `VersionOne`, the number goes into both: the two share everything but [the pace](#phone-pace).
+1. Change the value in `Data/`. What you copied says which file, row and column. Where it names more than one row of the game rules, such as `VersionOne`, `GrowersCut` and `Phone`, the number goes into each of them.
 2. Run `bash Tools/build-prototype.sh` again and reload the page. Every new run plays by the new number.
 3. Unreal will read the same file, so the change is already in the game. A number that is only in the `Phone` row, such as its day length, stays the browser game's.
 
@@ -89,7 +98,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player on `index.html`. [`friends.html`](#friends-in-one-room-two-windows-so-far) shares a run between windows of one browser; [the rest is being built](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game) |
 | The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
-| Nothing keeps score until a later demo | Version one's twelve [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for every product name. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
+| Nothing keeps score until a later demo | Version one's eleven [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for the strains you bred and named. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | A day is 15 real minutes, and the first customer of a run knocks in the evening like everybody after them | A day is 12 minutes, and the first customer of a run knocks about a minute after their first text, so the first sale fits a short sitting ([Phone pace](#phone-pace)). **Settings, Controls, Phone pace** turns it off for your next new run |

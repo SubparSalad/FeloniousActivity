@@ -13,7 +13,7 @@ HagglesHeld,Stage1,1,Times you held your price and got it,Count,Times,False,Econ
 RentsPaidOnTime,Stage1,1,Rents paid on time,Count,Times,True,Economy/EconomyModel.h:BillPaid + Economy/EconomyModel.h:DaysLate,,
 LeastCashAfterRent,Stage1,1,Closest call on rent day,Lowest,USD,False,Economy/EconomyModel.h:BillPaid + Economy/EconomyModel.h:Cash,,Nothing until the first rent is paid.
 WeeksNobodyLost,Stage1,1,Weeks without a lost customer,Count,Weeks,False,Economy/EconomyModel.h:CustomersLost + Economy/EconomyModel.h:SaleCompleted,"The day's ledger only keeps today and yesterday, so a week isn't added up.","Rent day to rent day, with at least three bags sold. Turning down a text loses nobody."
-NamedKevin,Stage1,1,Kevin,Flag,Times,False,Story:Product.Named,,Capitals don't matter. The name is the same in every language.
+NamedKevin,Stage3,4,Kevin,Flag,Times,False,Story:Product.Named,,Capitals don't matter. The name is the same in every language.
 HighestHeat,Stage2,2,Most attention you drew,Highest,HeatLevel,True,Heat/HeatModel.h:HighestLevel,,"The row of DT_HeatLevels, counted from 0 for Calm. The end card shows its name, never the number."
 AverageHeat,Stage2,2,Average heat,Average,Heat,False,Heat/HeatModel.h:FHeat,Heat isn't kept day by day.,For the titles Ghost and Loud. Players never see it.
 QuietWeeks,Stage2,2,Quiet weeks,Count,Weeks,False,Heat/HeatModel.h:FHeat + Economy/EconomyModel.h:SaleCompleted,"The highest level is kept for the whole run, not for the week.","Rent day to rent day, at least three bags sold, and heat never above Calm."

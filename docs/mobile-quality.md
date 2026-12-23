@@ -1,6 +1,6 @@
 # The browser game's quality bar
 
-*Version 1, 23 December 2026. Research and measurements from the same day. Prices are what each page said then. Nothing was bought.*
+*Version 1.1, 23 December 2026: the owner raised [the download limit](#the-old-phone-limits), and the sizes of the start were measured again. Research and measurements from the same day. Prices are what each page said then. Nothing was bought.*
 
 The browser game is to be finished to the standard of a top phone game. This page says what that means, line by line, how today's game scores, what a game in a browser can't reach, and the jobs that close the gap, in order.
 
@@ -16,7 +16,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 **The game under the pictures is already good. The pictures, the movement and the sound aren't there yet.**
 
 - **The finish of a top phone game, not its mood.** Most of them are bright and cheerful. This one stays [worn, cramped, lived-in, muted and lamp-lit](visual-style.md#the-look-in-five-words): dark overall, and bright only where the place earns it, such as the closet under its lamp.
-- **Good today.** It starts in 2.6 seconds on a slow phone, shows a press within 31 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing.
+- **Good today.** It starts in under 3 seconds on a slow phone, shows a press within 31 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing.
 - **Missing today.** Every room is flat shapes with no light or shadow. Of 40 things a player does, 23 make nothing move and 27 don't look pressed. A customer in the doorway stands perfectly still. There is no music, and every place sounds the same. Paying the rent, the win of the week, is one line in a list.
 - **The first proof is in.** The graphics job's first picture of the closet, built in 3D with real light, already looks like a finished game's. That is the way for every room.
 - **The order:** the look first, then movement, sound, people, one interface, the big moments, and the last rough edges. The first sitting (title, closet, table, phone, door, bed) gets finished before anything else is touched.
@@ -24,7 +24,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 ## How the score was taken
 
-- **The build:** `main` at 19:18 UTC on 23 December (commit `5cb92b7`), built with `Tools/build-prototype.sh`.
+- **The build:** `main` at 19:18 UTC on 23 December (commit `5cb92b7`), built with `Tools/build-prototype.sh`. The sizes and the start time (L1 to L3) were measured again at 20:41 UTC (commit `c5fc72a`), when the owner had raised the limit.
 - **The phone:** a 390 × 844 screen, and again at 320 × 568 and with the largest text, in Chromium with imitated fingers on a server, with its processor slowed four times. **It is not a real phone.** Nothing here says how the game feels in a hand, sounds from a phone's speaker, or behaves in Safari.
 - **A line passes only if it was measured or watched to pass.** "Not measured" counts as not passed. "Read in the code" is said where nobody watched it happen.
 - **ms** is a thousandth of a second. **px** is a point on the phone's screen, as a web page counts them. *Ours* marks a number set here because no source gives one.
@@ -93,8 +93,8 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | S2 | **No bare tones.** Every sound is a recording or a designed sound | **Pass.** No tone is made by the page any more. 45 sounds, from 30 recordings and the project's own designed ones |
 | S3 | **No repeats in a row.** A sound you hear often has 4 takes, never the same twice running, each a little different in pitch (*ours*) | **Pass.** 21 sounds you hear often have 4 takes each, and none plays twice running |
 | S4 | **Each place has a voice:** the fridge by the table, the hall behind the door, the street through the window, the lamp in the closet | **Fail.** One low hum. The fridge's recording is in the folder, unused |
-| S5 | **Music** for an ordinary day, a night and rent day, which steps back under a knock or a buzz and returns (*ours*: down 6 to 9 dB in 100 ms, back in 500) | **Fail.** None in the game. Free pieces are picked on the [free assets page](research/free-assets.md) |
-| S6 | **Loud enough, and even.** Every file follows [the project's own loudness rule](audio/README.md#the-mix), and a minute of play comes out near -18 LUFS with no peak above -1, the level Sony asks of handheld games | **Pass.** A minute of play measures -18.9 LUFS with no peak above -1.4. It was -34.7. `sound-check.mjs` measures it |
+| S5 | **Music** for an ordinary day, a night and rent day, which steps back under a knock or a buzz and returns (*ours*: down 6 to 9 dB in 100 ms, back in 500). It loads last, has its own switch in Settings, and is skipped on a phone that says it's saving data | **Fail.** None in the game. Free pieces are picked on the [free assets page](research/free-assets.md) |
+| S6 | **Loud enough, and even.** Every file follows [the project's own loudness rule](audio/README.md#the-mix), and a minute of play comes out near -18 LUFS with no peak above -1, the level Sony asks of handheld games | **Pass.** A minute of play measures -19.0 LUFS with no peak above -1.3. It was -34.7. `sound-check.mjs` measures it |
 | S7 | **Good manners.** Sound starts at the first touch, fades out when you leave and back in when you return, has one mute, and lets the music you were already playing carry on | **Pass** in Chromium: it fades out in 0.16 seconds and back in, and Mute is the first thing under Settings, Sound. An iPhone is told to let your own music play on, which nobody has tried on one |
 
 ### Interface and type
@@ -137,9 +137,9 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 | | Passes when | Today |
 | --- | --- | --- |
-| L1 | **Under 450 KB before the title,** zipped | **Pass.** 373 |
-| L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.55 |
-| L3 | **Pictures, sounds and fonts under 2 MB** | **Pass.** 0.70, most of it the sounds. The new look and the people will fill it: see [the old-phone limits](#the-old-phone-limits) |
+| L1 | **Under 450 KB before the title,** zipped | **Pass,** with little room. 416 with the sound update, whose scripts load after the title, and it was 373 two hours earlier: see [the old-phone limits](#the-old-phone-limits) |
+| L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.75 |
+| L3 | **Pictures, sounds and fonts under 3 MB, and music under 4 MB more,** none of the music asked for before the title | **Pass.** 0.70, most of it the sounds, and no music yet. The new look and the people will fill it: see [the old-phone limits](#the-old-phone-limits) |
 | L4 | **Smooth.** On the slowed processor no frame takes over 34 ms, and nothing holds the page for over 50 | **Fail,** narrowly. Frames are 16.7 ms everywhere, but pouring once held the page for 86 ms and trimming for 60 to 73 |
 | L5 | **30 frames a second on a real old phone** with 2 GB of memory, with no more than a quarter of the frames slower than 34 ms | **Not measured.** No real phone has been used |
 | L6 | **No waiting between screens.** Every place, card and page opens within 100 ms, and a picture that arrives late fades in | **Pass.** 95 of 100 presses show within 70 ms, and nothing loads after the title. The new pictures must keep it so |
@@ -204,17 +204,24 @@ Not found, so not claimed: what a sound designer charges for each sound, a licen
 
 ## The old-phone limits
 
-They stay. Two of the three never need to move. The third is where a finished game stops fitting.
+The two for the start stay. The third was raised, and music got an allowance of its own, when the owner said yes to "up to about 7 MB" on 23 December 2026. [The size check](../Tools/prototype/build/budget.mjs) holds all four, and GitHub runs it on every pull request.
 
-| Limit | Today | Left | Does the plan need more? |
+| Limit | Today | Left | Will the plan fit? |
 | --- | --- | --- | --- |
-| 450 KB before the title | 373 | 77 | **No.** Everything new loads after the title. Inter, at 47 KB, is the one new thing worth having before it |
-| The title in 4 seconds | 2.55 | 1.45 | **No** |
-| 2 MB of pictures, sounds and fonts | 0.28 | 1.72 | **Yes, by about half.** Rooms and things 1.1 MB and people 0.5 MB (the graphics job's own split), fonts 0.13 MB (measured), sounds about 0.8 MB (an estimate: the 40 actions with their takes at today's average of 6.5 KB a clip, and five short room loops). Together about 2.5 MB. Music comes on top: three pieces of 90 seconds are 2.2 to 3.2 MB |
+| 450 KB before the title, zipped | 409 | 41 | **Only if the start gets smaller.** It grew by 36 KB in the hour and a half after the first score, because every script of the page loads before the title, whether the first minutes use it or not. With the seven pull requests that were open at 20:50 UTC merged in, it comes to 424. [Job 10](#new-jobs-most-noticeable-first) makes room. Until it has, Inter (47 KB) doesn't fit, and neither does a lit picture behind the title |
+| The title in 4 seconds | 2.75 | 1.25 | **Yes** |
+| 3 MB of pictures, sounds and fonts. It was 2 MB | 0.28 | 2.72 | **Yes, with half a megabyte over.** Rooms and things 1.1 MB and people 0.5 MB (the graphics job's own split), fonts 0.13 MB (measured), sounds about 0.8 MB (an estimate: the 40 actions with their takes at today's average of 6.5 KB a clip, and five short room loops). Together about 2.5 MB |
+| 4 MB of music, in a `music` folder of its own. New | 0 | 4 | **Yes.** Three pieces of 90 seconds are 2.2 to 3.2 MB |
 
-**What more would cost a slow phone.** The test phone downloads 200 KB a second. Nothing changes before the title. After it, 3 MB takes 15 seconds to arrive while you already play (today: 1.4 seconds), the first room first. 4 MB of music takes 20 seconds more, and until then the game is simply without music. A phone that asks to save data would skip the music.
+Measured on `main` at 20:41 UTC on 23 December (commit `c5fc72a`).
 
-**Until the owner says yes,** every job stays inside 2 MB: pictures first, then the sounds heard most. Music is built and kept out of the page. The proposal is in [the review list](to-review/aaa-polish.md).
+**"Before the title" means before the first touch.** The check counts every file the page asks for by itself, until it has been quiet for a second after the title is up. So a new file stays out of the start only when the page asks for it at a touch, as it does with the recordings. A script that `main.js` brings in at its top is in the start. So is anything fetched the moment the title is up, such as the bud's close-up drawing today, which is 15 KB of the start.
+
+**What it costs a slow phone.** The test phone downloads 200 KB a second. Nothing changes before the title. After it, 3 MB takes 15 seconds to arrive while you already play (today: 1.4 seconds), the first room first. 4 MB of music takes 20 seconds more, and until then the game is simply without music.
+
+**Music loads last, and the check holds it to that.** Music is whatever lies in the page's `music` folder. A file from it that the page asks for before the title fails the check, whatever its size. After the title the room's pictures and sounds come first, and then the music, one piece at a time, the piece for the day being played first.
+
+**A phone that saves data.** Chrome and Samsung's browser on Android tell a page that the phone is saving data, and there the game skips the music. An iPhone tells a page nothing, and neither does Firefox ([MDN's table](https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation/saveData#browser_compatibility), read on 23 December 2026). There the Music switch in Settings is the only way to go without it, and Settings has no such switch yet: the sound job builds it. [The other way](to-review/aaa-polish.md) is in the review list.
 
 ## The plan
 
@@ -224,8 +231,8 @@ They stay. Two of the three never need to move. The third is where a finished ga
 | --- | --- | --- |
 | Raise the browser game's graphics | A1 to A5, A7, A8, M1, M7, M8 | The order of the screens, below |
 | Give characters personality and lore | A6, M2 | Captions cover the caller's face on small phones (U5). "N." against "Nadia" (R4) |
-| Fix what today's play test found | T3, R3 to R6 | The 15 worst points of the interface notes |
-| Shorten the day for phones (pull request 284) | F3, part of F4 | The wait after the first yes, measured |
+| Fix what today's play test found (pull request 291 has merged and isn't scored yet) | T3, R3 to R6 | The 15 worst points of the interface notes |
+| Shorten the day for phones (pull request 284 has merged and isn't scored yet) | F3, part of F4 | The wait after the first yes, measured |
 | The grower's cut and its lessons | F6, P2 | |
 | Bring players back with daily texts (merged) | P6 | |
 | The daily play test | It scores this page | The lines a play-through can judge, and the scripts |
@@ -235,17 +242,22 @@ They stay. Two of the three never need to move. The third is where a finished ga
 
 | | Job | Its files | Done when | Can start |
 | --- | --- | --- | --- | --- |
-| 1 | **Spread the new look, scene by scene.** Help for the graphics job, which holds up the most lines: ten | One scene and one new stylesheet each: `door.js`, `table.js` with `station.js`, `bed.js`, the title | A1 to A5, A7, A8, M1, M7 and M8 pass on that scene, inside the limits | When the closet's pull request has merged and its rules are in the style guide, and pull request 291, which changes the table and the bed. Then up to four at once |
+| 1 | **Spread the new look, scene by scene.** Help for the graphics job, which holds up the most lines: ten | One scene and one new stylesheet each: `door.js`, `table.js` with `station.js`, `bed.js`, the title | A1 to A5, A7, A8, M1, M7 and M8 pass on that scene, inside the limits | When the closet's pull request has merged and its rules are in the style guide. Then up to four at once |
 | 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`. And `juice.js` | T1 and M4 pass: 40 of 40 look pressed, and no card, panel, page, toast or message pops. M3 for everything outside the scenes | Now. New files |
-| 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/` | S1 to S4, S6 and S7 pass, measured by a script. S5 is built and waits for the limit | Now. Nobody else is in these files |
+| 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/`, and a new `music/` | S1 to S7 pass, measured by a script. The music is in `music/`, loads last, has its switch in Settings, and is skipped on a phone that says it's saving data | Running |
 | 4 | **One command that scores this page** | New: `build/quality.mjs`, made from the scripts in `aaa-polish/scripts/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Now. A new file |
-| 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | After pull request 284, which changes `settings.js` and `sliders.js` |
-| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | After pull requests 284 and 291, which both change `cards.js` |
-| 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | After 284 and 291, which both change `main.js`. The switch needs the owner's yes |
-| 8 | **Read every word** | `words.js`, `captions.js`, `about.js`, `cover.js` | R1 to R5, R7, R8 and X4 pass | After pull request 291, the rest of the play-test fixes |
+| 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | Now. Pull request 284 has merged |
+| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | Now. Pull requests 284 and 291 have merged |
+| 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | Now. Pull requests 284 and 291 have merged. The switch needs the owner's yes |
+| 8 | **Read every word** | `words.js`, `captions.js`, `about.js`, `cover.js` | R1 to R5, R7, R8 and X4 pass | Now. Pull request 291, the play-test fixes, has merged |
 | 9 | **Hold it in a hand** | None. A one-page list for a real phone | L5, U8, X2 and X6 are answered, and so is how it feels and sounds | When the first sitting is finished. It needs the owner's phone |
+| 10 | **Keep the start small** | `build-prototype.sh`, `build/compile.sh`, `build/preload.py`, and the way `main.js` brings in the other scripts | L1 passes with 100 KB to spare on that day's game. The title still shows within 4 seconds, a tab whose script arrived late still answers a tap within 50 ms, and the size check lists what loads before the title | Now |
 
-Jobs 2 to 6 and 8 are building. Job 7 touches saves, so it gets the save review before it merges. Everything new loads after the title.
+Jobs 2 to 6, 8 and 10 are building. Job 7 touches saves, so it gets the save review before it merges. Whatever the title doesn't need is fetched at a touch, which keeps it out of the start.
+
+**Job 10 is the least noticeable, and it is the first job of the next round.** Once the start is over 450 KB, GitHub's checks fail for every pull request that changes the game. On 23 December 41 KB were left, an hour and a half of merges had used 36, and the pull requests still open take 15 more. Measured the same day: the game's core is 256 KB of the 409, and sending it as a file of its own would save only 9. The other 150 KB are the page's 40 scripts and styles, and all of them load before the title, among them trimming, which nobody reaches before day 5, the sticker book, Settings and About. **The first 15 KB are one line:** `main.js` fetches the bud's close-up drawing as soon as the title is up, and nobody sees a bud before a run is under way. Fetched at the first touch, it leaves the start: with that line left out, the start measured 408 where it had measured 424.
+
+The round that was running on 23 December is finished before a new job starts, so jobs 5 to 8 wait with job 10 for the next one.
 
 **The first sitting comes first.** A new player meets the screens in this order, and they are brought into the new look in this order: the closet and the plant (running), the title, the table with the scale and the bags, the door with the hall and the caller, the phone, the bed with the window and the day's two cards. Then trimming and naming (day 5), rent paid and eviction (day 7), and last the pause card, Settings, the sticker book and Sandbox. A screen goes live only when everything on it is in the new look, so nobody sees a rendered room with flat things in it.
 

@@ -88,6 +88,8 @@ PROBLEM_LINES = [
 GROWER_VERSION = 4      # the demo version these lines arrive in
 # Fired by a scene that leaves something in the room: Room.Gift.<name>. It needs an Inspect_<name> line.
 GIFT = "Room.Gift."
+# What may follow PersonalRare_ in a Situation: the moments the game knows (FGame::IsTheMoment in the browser prototype).
+MOMENTS = ("RentDay", "LateNight", "RecordPlaying", "OwnHarvest")
 # A second version of an Inspect line, for once the room is the player's own (Room.Feels.Home).
 HOME = "_Home"
 # And a third, for the boxes: after Story.MoveUp.Accepted, until the keys go back.
@@ -370,6 +372,7 @@ def check(characters, scenes, barks, tokens) -> None:
     check_heat(scenes, barks)
     check_memory(scenes, barks)
     check_grower(barks)
+    check_personal(barks)
     check_room(scenes, barks)
     check_endings(speakers, by_scene, barks)
     caught_story.check(caught_by_scene, caught_lines, always_sent)
@@ -426,6 +429,18 @@ def check_grower(barks) -> None:
                 continue  # the grow journal has pages about other things too
             if (row["Speaker"], row["Channel"]) == (speaker, channel) and row["Situation"].startswith(start) and row["Situation"][len(start):] not in problems:
                 problem(row["_where"], f"{row['Situation']} names no row of DT_GrowProblems, so it never plays")
+
+
+def check_personal(barks) -> None:
+    """What a regular tells about themselves: said once each at the door, a Personal row in the table's order."""
+    for row in barks:
+        situation = row["Situation"]
+        if not situation.startswith("Personal"):
+            continue
+        if row["Channel"] != "Door":
+            problem(f"{row['_where']}, Channel", f"a {situation} line is said at the door, so it has to be Door")
+        if situation != "Personal" and situation.removeprefix("PersonalRare_") not in MOMENTS:
+            problem(f"{row['_where']}, Situation", f"has to be Personal, or PersonalRare_ and the moment it waits for, or it never plays: {', '.join(MOMENTS)}")
 
 
 def check_room(scenes, barks) -> None:

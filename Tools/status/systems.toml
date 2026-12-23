@@ -80,7 +80,7 @@ version = 1
 design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "docs/proposals/perfect-weed-simulator.md", "docs/resume/perfect-weed-simulator.md", "private:growing", "docs/resume/unbroken-nights.md", "docs/proposals/broken-nights.md", "docs/resume/broken-nights.md"]
 numbers = ["Data/Growing", "Tools/tests/test_demo_models.py"]
 code = ["Growing"]
-tests = ["PlantModelTests.cpp"]
+tests = ["PlantModelTests.cpp", "GrowersCutTests.cpp"]
 art = ["SourceArt/Growing"]
 unreal = ["BP_Plant", "BP_GrowLamp"]
 weeks = "Build weeks 5 to 9"
@@ -149,7 +149,7 @@ numbers = ["Data/Hallway"]
 code = ["Hallway"]
 tests = ["HallwayModelTests.cpp"]
 content = ["Data/Story/DT_Characters.csv", "SourceArt/prompts/cast-demo.md"]
-art = ["SourceArt/Characters/Visitors/SM_Visitor_Lenny.glb", "SourceArt/Characters/Visitors/SM_Visitor_Lenny_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia_Head.glb"]
+art = ["SourceArt/Characters/Visitors/SM_Visitor_Lenny.glb", "SourceArt/Characters/Visitors/SM_Visitor_Lenny_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia_Head.glb", "SourceArt/Characters/Cast/README.md"]
 unreal = ["BP_Visitor", "WBP_DoorChoices"]
 weeks = "Build weeks 15 and 16"
 guide = "docs/guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door"
@@ -315,10 +315,11 @@ guide = "docs/guides/tests-in-unreal.md"
 
 [[system]]
 name = "Co-op for up to four"
-about = "Friends can join the demo to help test it and play it through. So far two windows of one browser share a room."
+about = "Friends can join the demo to help test it and play it through. So far two windows of one browser share a room, taking turns with the things in it."
 stage = "1"
 design = ["docs/multiplayer.md"]
-coming = ["code"]
+code = ["Room"]
+tests = ["SeatModelTests.cpp"]
 weeks = "Not in a build week yet"
 
 # ------------------------------------------------------- Version 2, stage 2
