@@ -28,9 +28,10 @@ namespace PlantSim
 	};
 
 	// Spreads this hour's pollen. In each air, one of the plants that shed
-	// (ShedsPollen) is the father: the one that has been in flower longest, then the
-	// lowest pot number. His pollen reaches every flowering female in the same air
-	// that has no seeds yet. The order of the list makes no difference.
+	// (ShedsPollen) is the father: a male before a female with a few male flowers on
+	// her, then the one that has been in flower longest, then the lowest pot number.
+	// His pollen reaches every flowering female in the same air that has no seeds yet.
+	// The order of the list makes no difference.
 	//
 	// Returns the numbers of the pots that became seeded this hour, lowest first, so
 	// the game can tell the player. Empty when nothing happened.

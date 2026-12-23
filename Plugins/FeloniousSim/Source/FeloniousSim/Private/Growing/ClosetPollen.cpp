@@ -26,6 +26,7 @@ namespace PlantSim
 		const FPotInAir* FatherIn(int Air, const std::vector<FPotInAir>& Pots, const FGeneticsRules& Rules)
 		{
 			const FPotInAir* Father = nullptr;
+			bool bFatherIsMale = false;
 			long long Longest = 0;
 			for (const FPotInAir& Pot : Pots)
 			{
@@ -33,10 +34,14 @@ namespace PlantSim
 				{
 					continue;
 				}
+				const bool bMale = IsMale(*Pot.Genes);
 				const long long Time = HalfHoursInFlower(Pot, Rules);
-				if (Father == nullptr || Time > Longest || (Time == Longest && Pot.Pot < Father->Pot))
+				const bool bGoesFirst = Father == nullptr
+					|| (bMale != bFatherIsMale ? bMale : (Time != Longest ? Time > Longest : Pot.Pot < Father->Pot));
+				if (bGoesFirst)
 				{
 					Father = &Pot;
+					bFatherIsMale = bMale;
 					Longest = Time;
 				}
 			}

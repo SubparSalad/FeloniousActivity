@@ -384,6 +384,22 @@ SIM_TEST("one air: male flowers on a female spread too, and her seeds stay marke
 	EXPECT_TRUE(!Pots[2].Genes.bSeeded, "another air stays clean");
 }
 
+SIM_TEST("one air: a male's pollen goes before the little a female makes, however long she has flowered")
+{
+	std::vector<FTestPot> Pots;
+	Pots.push_back(InFlower(1, 0, false, 0.9f)); // broken nights gave her open male flowers
+	Pots[0].Plant.bMaleFlowers = true;
+	Pots[0].Plant.MaleFlowersOpen = 1.f;
+	Pots[0].Genes.bSeeded = true; // with her own pollen, in her own hour
+	Pots.push_back(InFlower(2, 0, true, 0.5f));
+	Pots.push_back(InFlower(3, 0, false, 0.1f));
+	Mark(Pots[0], 0.1f);
+	Mark(Pots[1], 0.2f);
+	ExpectFatherInEveryOrder(Pots, 3, 0.2f, "the male");
+	Spread(Pots);
+	EXPECT_TRUE(!Pots[2].Genes.bFatherSexReversed, "so her seeds are ordinary ones, half of them male");
+}
+
 SIM_TEST("one air: a male, a leafy plant, a ripe one and a dead one are never seeded, and a dead male gives nothing")
 {
 	std::vector<FTestPot> Pots;

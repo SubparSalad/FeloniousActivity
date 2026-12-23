@@ -1,3 +1,5 @@
-Pollen now spreads through a closet in the simulation, step R3 of [your own cross](../proposals/your-own-cross.md): once an hour, a plant that sheds seeds every flowering female sharing its air that has no seeds yet. Nothing in the game calls it, so it can't happen in play yet. It is for stage 3, and switched off wherever genetics are.
+Pollen can spread through a closet in the simulation, step R3 of [your own cross](../proposals/your-own-cross.md): once a game
+hour, one open male seeds every flowering female that shares his air and has no seeds yet. A male that was pulled in time seeds
+nobody, and neither does one in another tent. Nothing in the game calls it yet.
 
-Coming: a male plant that can seed the others in the closet.
+Coming: leave a male in the closet and he seeds every plant beside him.
