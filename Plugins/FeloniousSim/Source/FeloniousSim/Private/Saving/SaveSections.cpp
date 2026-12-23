@@ -372,7 +372,7 @@ namespace SaveSim
 		template <typename TFields, typename TGenes>
 		void GenesFields(TFields& Fields, TGenes& Genes)
 		{
-			auto& [bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded, PollinatedAtProgress, Father,
+			auto& [bHasGenome, Line, Genome, Evenness, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded, PollinatedAtProgress, Father,
 				bFatherSexReversed] = Genes;
 			// Line isn't saved: it is the strain row's numbers, and PlantSim::RestoreLine puts them back.
 			Fields.Must(1);
@@ -388,6 +388,7 @@ namespace SaveSim
 			Fields.Share(10, PollinatedAtProgress);
 			Fields.Object(11, [&Genes](auto& Inner) { GenomeFields(Inner, Genes.Father); });
 			Fields.Bool(12, bFatherSexReversed);
+			Fields.Share(13, Evenness);
 		}
 	}
 
@@ -402,6 +403,12 @@ namespace SaveSim
 		PlantSim::FPlantGenes Genes;
 		FFieldsIn Fields(In);
 		GenesFields(Fields, Genes);
+		if (!In.Has(13))
+		{
+			// A save from before Evenness: its strains' own Stability is exact for a bought
+			// seed and for a first cross.
+			Genes.Evenness = Genes.Genome.FounderStability;
+		}
 		if (!Fields.IsGood())
 		{
 			OutProblem = "The plant's genes in the save are damaged.";

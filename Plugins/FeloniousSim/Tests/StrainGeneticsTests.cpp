@@ -631,6 +631,16 @@ SIM_TEST("genetics: scent follows the strain, a recessive fruity-herbal scent is
 		}
 		EXPECT_GE(100.0 * Counts[static_cast<int>(Strain.Scent)] / Seeds, Strain.Strain.Stability - 3.0,
 			Name + ": at least the stable share of seeds smell like the strain");
+		for (int Scent = 0; Scent < ScentCount && !Strain.bHidesAnyScent; ++Scent)
+		{
+			const EScent Family = static_cast<EScent>(Scent);
+			EXPECT_TRUE(Counts[Scent] == 0 || Family == Strain.Scent || Family == Strain.HiddenScent,
+				Name + ": no seed smells of a family that neither of its sides has: " + ScentNames[Scent]);
+		}
+		if (!Strain.bHidesAnyScent && Strain.HiddenScent != Strain.Scent)
+		{
+			EXPECT_GT(Counts[static_cast<int>(Strain.HiddenScent)], 0, Name + ": now and then the other side shows");
+		}
 		if (Name == "Bagseed")
 		{
 			for (int Scent = 0; Scent < ScentCount; ++Scent)
@@ -638,6 +648,11 @@ SIM_TEST("genetics: scent follows the strain, a recessive fruity-herbal scent is
 				EXPECT_GT(Counts[Scent], 0, "Bagseed turns up every scent family: " + std::to_string(Scent));
 			}
 			EXPECT_LT(Counts[static_cast<int>(EScent::FruityHerbal)], Seeds / 8, "fruity-herbal Bagseed is a rare find");
+		}
+		if (Name == "ShortNotice")
+		{
+			// Fruity-herbal only shows with two copies, so a line picked for it has nothing else to pass on.
+			EXPECT_TRUE(Counts[static_cast<int>(EScent::FruityHerbal)] == Seeds, "every Short Notice smells fruity-herbal");
 		}
 	}
 }
@@ -947,6 +962,41 @@ SIM_TEST("genetics: crossing two stable strains gives alike seeds; crossing thos
 	EXPECT_GT(BoughtFirst.Deviation(), First.Deviation(), "a cross of bought seeds varies more than a cross of stable lines");
 }
 
+SIM_TEST("genetics: a plant's Consistency says how alike its lot is, so a first cross of stable strains scores high and the next one low")
+{
+	const FGeneticsRules& Rules = GeneticsRow("Standard");
+	FStrainLine Big = Line("RentParty");
+	FStrainLine Steady = MalesOf("QuietNeighbor");
+	Big.Strain.Stability = 100.f;
+	Steady.Strain.Stability = 100.f;
+	const auto Score = [&Rules](const FPlantGenes& Genes) { return static_cast<double>(Express(Genes, Rules).Stability); };
+
+	const FPlantGenes Mother = FirstSeed(Big, Rules, 400, false);
+	const FPlantGenes Father = FirstSeed(Steady, Rules, 401, true);
+	const FPlantGenes Daughter = FirstCross(Mother, Father.Genome, false, Rules, 402, false);
+	const FPlantGenes Son = FirstCross(Mother, Father.Genome, false, Rules, 403, true);
+	EXPECT_NEAR(Score(Daughter), 100.0, 1e-3, "every seed of a cross of two fully stable strains is alike");
+	EXPECT_LT(MatchingShare(Daughter.Genome, Rules), 0.1, "though hardly any of her own copies match");
+	EXPECT_LT(Score(SeedFromCross(Daughter, Son.Genome, false, Rules, 404)), 10.0, "and so her own seeds are a mixed lot");
+
+	// Bought seeds: a first cross scores about what its parents' strains do, never worse than Bagseed.
+	FStats Bought;
+	for (int Index = 0; Index < 200; ++Index)
+	{
+		const FPlantGenes Rent = FirstSeed(Line("RentParty"), Rules, 1000 + static_cast<std::uint64_t>(Index), false);
+		const FPlantGenes Quiet = FirstSeed(MalesOf("QuietNeighbor"), Rules, 2000 + static_cast<std::uint64_t>(Index), true);
+		Bought.Add(Score(SeedFromCross(Rent, Quiet.Genome, false, Rules, 3000 + static_cast<std::uint64_t>(Index))));
+	}
+	const double Between = 0.5 * static_cast<double>(Line("RentParty").Strain.Stability + Line("QuietNeighbor").Strain.Stability);
+	EXPECT_NEAR(Bought.Mean(), Between, 2.0, "a cross of bought seeds is as even as its parents' packets, on average");
+	EXPECT_GT(Bought.Lowest, static_cast<double>(Line("Bagseed").Strain.Stability), "and always more even than Bagseed");
+
+	// The same number says how soon broken nights bring male flowers: a first cross holds out like its parents.
+	const FRules& Plant = Plants().RulesRow("Standard");
+	EXPECT_LT(BrokenNightGain(Express(Daughter, Rules), Plant), 0.5f, "one broken night is less than half of what a stable cross can take");
+	EXPECT_TRUE(Score(TakeClone(const_cast<FPlantGenes&>(Daughter), Rules)) == Score(Daughter), "a cutting keeps her score");
+}
+
 SIM_TEST("genetics: autoflowering is recessive: Short Notice x Quiet Neighbor gives no autoflowers, crossing those gives about a quarter")
 {
 	const FGeneticsRules& Rules = GeneticsRow("Demo");
@@ -1036,11 +1086,11 @@ SIM_TEST("genetics: inbreeding locks traits in but costs vigor, and a cross of t
 	}
 	EXPECT_GT(HybridVigor.Mean(), ParentVigor * 1.08, "the first cross grows clearly faster than its parents");
 	const FPlantGenes Hybrid = FirstCross(Mother, Father.Genome, false, Rules, 83, false);
-	EXPECT_LT(StabilityOf(Hybrid, Rules), 0.1, "a first cross of two strains has almost no matching pairs");
+	EXPECT_LT(MatchingShare(Hybrid.Genome, Rules), 0.1, "a first cross of two strains has almost no matching pairs");
 
 	// Six generations of selfing a sex-reversed plant, keeping the best-yielding daughter each time.
 	FPlantGenes Current = Hybrid;
-	double Stability[7] = { StabilityOf(Hybrid, Rules) };
+	double Stability[7] = { MatchingShare(Hybrid.Genome, Rules) };
 	FStats FirstSelfed;
 	FStats LastSelfed;
 	for (int Generation = 1; Generation <= 6; ++Generation)
@@ -1057,7 +1107,7 @@ SIM_TEST("genetics: inbreeding locks traits in but costs vigor, and a cross of t
 				continue;
 			}
 			const FStrain Expressed = Express(Child, Rules);
-			Matching.Add(Expressed.Stability / 100.0);
+			Matching.Add(MatchingShare(Child.Genome, Rules));
 			Yield.Add(Expressed.MaxDryYieldGrams);
 			if (Expressed.MaxDryYieldGrams > BestYield)
 			{
@@ -1197,7 +1247,7 @@ SIM_TEST("genetics: empty or extreme rules can't crash the model or produce brok
 			Clone.PollinatedAtProgress = 5.f;
 			EXPECT_TRUE(!AnyBroken(Express(Genes, *Rules)) && !AnyBroken(Express(Child, *Rules)) && !AnyBroken(Express(Clone, *Rules)),
 				Name + ": finite numbers with odd rules");
-			const float Stable = StabilityOf(Child, *Rules);
+			const float Stable = MatchingShare(Child.Genome, *Rules);
 			EXPECT_TRUE(Stable >= 0.f && Stable <= 1.f, Name + ": stability stays between 0 and 1");
 		}
 	}

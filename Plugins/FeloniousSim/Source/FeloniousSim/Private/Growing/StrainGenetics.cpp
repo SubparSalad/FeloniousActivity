@@ -139,9 +139,15 @@ namespace PlantSim
 			return Random.Chance(0.5f) ? First : Second;
 		}
 
-		EScent RandomScent(FRandom& Random)
+		// One scent copy of an unsettled seed: the strain's own scent or the one on its
+		// other side, as likely as each other. Anything at all when nobody knows the other side.
+		EScent UnsettledScent(const FStrainLine& Line, FRandom& Random)
 		{
-			return static_cast<EScent>(Random.Below(ScentCount));
+			if (Line.bHidesAnyScent)
+			{
+				return static_cast<EScent>(Random.Below(ScentCount));
+			}
+			return Random.Below(2) == 0 ? Line.Scent : Line.HiddenScent;
 		}
 
 		void RollLuck(FPlantGenes& Genes, FRandom& Random)
@@ -199,6 +205,7 @@ namespace PlantSim
 		FGenome& Genome = Genes.Genome;
 		const float Stable = Clamp01(Line.Strain.Stability / 100.f);
 		Genome.FounderStability = Stable;
+		Genes.Evenness = Stable;
 		FRandom Random(SeedId);
 
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
@@ -257,8 +264,8 @@ namespace PlantSim
 		}
 		else
 		{
-			Genome.ScentCopies[0] = RandomScent(Random);
-			Genome.ScentCopies[1] = RandomScent(Random);
+			Genome.ScentCopies[0] = UnsettledScent(Line, Random);
+			Genome.ScentCopies[1] = UnsettledScent(Line, Random);
 		}
 		Genes.Scent = ShownScent(Genome, Rules, Random);
 
@@ -297,6 +304,8 @@ namespace PlantSim
 		Genome.ScentCopies[0] = Mom.ScentCopies[Random.Below(2)];
 		Genome.ScentCopies[1] = Father.ScentCopies[Random.Below(2)];
 		Genome.FounderStability = 0.5f * (Mom.FounderStability + Father.FounderStability);
+		// A parent hands every seed the same gene where its copies match, and one of two where they don't.
+		Child.Evenness = 0.5f * (MatchingShare(Mom, Rules) + MatchingShare(Father, Rules));
 		Child.Scent = ShownScent(Genome, Rules, Random);
 
 		const float FemaleChance = bFatherSexReversed ? Rules.FeminizedFemaleChancePercent : Rules.RegularFemaleChancePercent;
@@ -310,12 +319,8 @@ namespace PlantSim
 		return SeedFromCross(Mother, Mother.bSeeded ? Mother.Father : Mother.Genome, Mother.bFatherSexReversed, Rules, SeedId);
 	}
 
-	float StabilityOf(const FPlantGenes& Genes, const FGeneticsRules& Rules)
+	float MatchingShare(const FGenome& Genome, const FGeneticsRules& Rules)
 	{
-		if (!Genes.bHasGenome)
-		{
-			return Clamp01(Genes.Line.Stability / 100.f);
-		}
 		int Slots = 0;
 		int Matching = 0;
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
@@ -327,13 +332,13 @@ namespace PlantSim
 			for (int Slot = 0; Slot < GeneSlots; ++Slot)
 			{
 				++Slots;
-				if (Genes.Genome.Copies[Trait][Slot][0] == Genes.Genome.Copies[Trait][Slot][1])
+				if (Genome.Copies[Trait][Slot][0] == Genome.Copies[Trait][Slot][1])
 				{
 					++Matching;
 				}
 			}
 		}
-		return Slots > 0 ? static_cast<float>(Matching) / static_cast<float>(Slots) : Clamp01(Genes.Genome.FounderStability);
+		return Slots > 0 ? static_cast<float>(Matching) / static_cast<float>(Slots) : Clamp01(Genome.FounderStability);
 	}
 
 	void RestoreLine(FPlantGenes& Genes, const FStrainLine& Line)
@@ -374,11 +379,12 @@ namespace PlantSim
 
 		Out.FloweringType = Autoflowers(Genome) ? EFloweringType::Autoflower : EFloweringType::Photoperiod;
 
-		const float Stable = StabilityOf(Genes, Rules);
-		Out.Stability = 100.f * Stable;
+		// How alike its lot is, which a first cross of two stable strains has plenty of
+		// though none of its own copies match.
+		Out.Stability = 100.f * Clamp01(Genes.Evenness);
 
 		// Inbreeding costs vigor; a cross of different strains gains some.
-		float Vigor = 1.f - Rules.InbreedingVigorLoss * (Stable - Genome.FounderStability);
+		float Vigor = 1.f - Rules.InbreedingVigorLoss * (MatchingShare(Genome, Rules) - Genome.FounderStability);
 		if (Genes.bClone)
 		{
 			Vigor *= Clamp01(Genes.CloneVigor);

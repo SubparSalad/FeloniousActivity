@@ -440,6 +440,7 @@ TABLES = {
         "SoldBy": ("enum", ["None", "Online", "Plumber"]),
         "FemaleChancePercent": PERCENT,
         "ScentFamily": ("enum", SCENTS[1:]),
+        "HiddenScent": ("enum", SCENTS),
         "ShopBlurb": ("text",),
         "Notes": MAY_BE_BLANK,
     },

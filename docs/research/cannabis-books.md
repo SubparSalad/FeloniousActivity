@@ -1,6 +1,6 @@
 # What eight cannabis books say, checked against the game
 
-*Read and checked on 23 December 2026. This is game design research, not a growing guide: it leaves out amounts, recipes and methods. The books are the developer's own copies and are not in this repository. Everything here is in our own words.*
+*Read and checked on 23 December 2026. This is game design research, not a growing guide: it leaves out amounts, recipes and methods. The books are the developer's own copies and are not in this repository. Everything here is in our own words. The part on [strains and breeding](#strains-and-breeding) also uses published studies, seed shops and strain sites.*
 
 **The short version.** The game's picture of growing is mostly sound. One rule is wrong (what makes a plant flower). The most useful things still missing are on the selling side: customers who differ in how much strength they can take, buds that weaken in storage, and a way to cheat with damp buds that comes back to bite.
 
@@ -81,6 +81,75 @@ An autoflower flowers when it reaches an age, whatever the light does. Version o
 | "Easy for beginners" and "doesn't smell" are mostly seed sellers talking | Unproven either way | The seed packet calls it forgiving, which is fine as a sales line |
 
 The link to the wild "ruderalis" type is likely but not proven, and botanists disagree that it is a species of its own. **Nothing about autoflowers needs fixing.** An idea for later: the second, dominant form as a surprise in breeding.
+
+## Strains and breeding
+
+The developer asked on 23 December 2026 whether the strains make sense for lineage and breeding, then asked for real strains and as little invention as possible. So this part uses the books, published studies, and what seed shops and strain sites say about each strain, read that day.
+
+**How far to trust it.** Names are loose: in one DNA study only 4 of 30 strain names matched in every sample ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC7815053/)). Horticulture says many packets are crosses of crosses that somebody named (p. 856). Family trees are breeders' stories, shops' yields and strengths are advertising, and smells and effects are what users report. "Indica" and "sativa" describe a plant's shape fairly well and its effect poorly.
+
+### The real strains behind the rows
+
+The row names in the tables stay, so saves and other work don't break. What the player reads becomes the real name.
+
+| Row | Real strain | Parents on record | Smells | People report |
+| --- | --- | --- | --- | --- |
+| `ShortNotice` | **Blueberry Auto** | Blueberry and an autoflower ([one breeder](https://www.seedfinder.eu/strain-info/Blueberry_Automatic/Zambeza/), [another](https://dutch-passion.com/en/seeds/product/autoblueberry/)) | Sweet blueberry, berry | [Relaxed, happy, sleepy](https://www.leafly.com/strains/blueberry) |
+| `QuietNeighbor` | **Northern Lights** | [Afghani and Thai](https://www.leafly.com/strains/northern-lights) | Pine, earth, wood, sometimes a soft fruity note | Sleepy, relaxed, hungry |
+| `RentParty` | **Lemon Skunk** | [Skunk #1 and Citral](https://www.zamnesia.com/12701-royal-queen-seeds-lemon-skunk.html) | Lemon and earth with a peppery kick, skunk | [Happy, uplifted, euphoric](https://www.leafly.com/strains/lemon-skunk) |
+| `Bagseed` | None, which is the fact | Unknown, by definition (Horticulture p. 883) | Anything | Anything |
+
+One family tree joins them. Afghani plants are behind Northern Lights, behind Blueberry, and behind Skunk #1, which is a parent of Lemon Skunk.
+
+```text
+Afghani ─┬─ with Thai ──────────────── Northern Lights
+         ├─ with Thai ── Blueberry ─── with an autoflower ── Blueberry Auto
+         └─ with Colombian and Mexican ── Skunk #1 ── with Citral ── Lemon Skunk
+```
+
+**Where the record is disputed**
+
+- **Northern Lights:** Afghani only, or with some Thai. [Royal Queen Seeds](https://www.royalqueenseeds.com/us/feminized-cannabis-seeds/119-northern-light.html) sells its own line crossed with itself, and [Weedmaps](https://weedmaps.com/strains/northern-lights) calls the early breeding partly undocumented.
+- **Lemon Skunk:** Skunk #1 and Citral by Royal Queen Seeds and [Green House](https://seedfinder.eu/en/strain-info/lemon-skunk/green-house-seeds), two different Skunk plants by [DNA Genetics](https://seedfinder.eu/en/strain-info/lemon-skunk/dna-genetics-seeds).
+- **Blueberry:** Afghani and Thai in most lists, Purple Thai and Thai in Leafly's own text.
+- **Skunk #1:** half Colombian, a quarter Mexican and a quarter Afghani [by its seller](https://sensiseeds.com/en/blog/cannabis-strain-focus-skunk-1-sensi-seeds), with no outside check found.
+- **The wild autoflower** in Blueberry Auto: one breeder lists it as unknown, the other says only that it was mostly indica.
+
+### Do the numbers fit?
+
+| | In the game | On record for the real strain | A second source | Verdict |
+| --- | --- | --- | --- | --- |
+| Blueberry Auto, seed to ripe | 72 plant days | 55 to 70 | About 60 after planting out ([greenhouse trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC13374136/)) | A little slow. Plant speed is a game choice |
+| Height | 60 cm | 50 to 90 cm | About 65 cm (same trial) | Fits |
+| Best harvest | 28 g | About 50 g at home | 20 to 29 g on average for the two kinds in the same trial, weighed whole and dry | Fits the trial. Version one's prices are set on it |
+| Strength | 14% | 14% | About 10% (same trial) | Fits the shops, generous by the trial |
+| Northern Lights, flowering | 56 days | 45 to 60 | 38 to 123 across 176 kinds ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10648736/)) | Fits |
+| Height | 80 cm | 80 to 150 cm | None found | Fits at the low end, right for a small lamp |
+| Best harvest | 75 g | 50 to 60 g, and 82 g in one grow diary | 6 to 177 g across 176 kinds | Fits |
+| Strength | 17% | 16 to 19% | None found | Fits |
+| Smell, the lowest | 35 of 100 | Shops list it as low in smell | None found | Unproven, kept |
+| Lemon Skunk, flowering | 63 days | 50 to 63 | 34 to 50 across 121 kinds, counted differently ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8235858/)) | Fits |
+| Height | 110 cm, and 90 once [the cut's packet](../proposals/perfect-weed-simulator.md#the-second-packet-is-rent-party) is built | 80 to 120 cm. One breeder says tall | None found | Both fit |
+| Best harvest | 95 g | 400 to 650 g per square meter | 15 to 210 g across 121 kinds | Fits |
+| Strength | 20% | 17 to 24%, 19% on average | None found | Fits |
+
+Smell strength, Stability, Hardiness, water and food have no number on record to match. They stay game choices, listed with the rest in [to review](../to-review/strain-lineage.md).
+
+### Do the breeding rules hold?
+
+| Rule in the game | What the books and studies say | Verdict |
+| --- | --- | --- |
+| Yield, strength, height and the like come from many genes, half from each parent | Height, taste and strength blend (Rosenthal p. 41). Strength is mostly inherited | True, simplified |
+| Two steady strains give alike seeds, and those seeds' own seeds scatter | Botany p. 51 to 52, Horticulture p. 854 to 855, and a [2026 breeding study](https://doi.org/10.1093/hr/uhag038) | True. **The score for it was backwards, now fixed** |
+| Inbreeding makes a line even and costs growth. A cross of two lines grows faster | Botany p. 53 to 57, Horticulture p. 863. The study saw it as fewer seeds and odd flowers, and lost weight in two lines of four | True by the books |
+| A hidden trait vanishes in the first cross and returns in a quarter of the next | Rosenthal p. 41, Horticulture p. 847 to 849 | True |
+| Autoflowering is hidden unless both parents pass it on | [Study](https://doi.org/10.3389/fpls.2022.991680), and see [autoflowers](#autoflowers) | True. Plants with one copy flower a little early in life, not in the game |
+| Scent is one trait with a stronger and a weaker form | Smell blends and is easily lost in a cross (Rosenthal p. 41, Botany p. 75). It comes from whole groups of genes ([study](https://doi.org/10.1038/s41477-021-01003-y)) | Simplified on purpose, so a player can follow it. **Seeds also got smells from no parent at all, now fixed** |
+| Ordinary seed is half male. Seed made with a female's own pollen is 99% female | Botany p. 65 to 66, and [seedlings tested in a study](https://doi.org/10.3389/fpls.2020.00718) were all female | True |
+| Bagseed is half male and all different | Its father is unknown (Botany p. 47). If the pollen came from a stressed female, most would be female instead (p. 65 to 66) | True for a room with a loose male |
+| Crossing back to a parent needs no rule of its own | It's a cross like any other | True |
+
+The studies were found through PubMed. Only the [2026 breeding study](https://doi.org/10.1093/hr/uhag038) was read closely. The others were checked for the facts used here, not read in full, and the scent study only in its summary.
 
 ## Ideas to pick from
 
