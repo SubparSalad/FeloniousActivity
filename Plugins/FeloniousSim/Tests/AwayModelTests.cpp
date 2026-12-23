@@ -146,9 +146,9 @@ namespace
 			return All;
 		}
 
-		FRaid Serve(FAway& Away, CaseSim::FCase& File, EServe How, const FFinds& Finds = {})
+		FRaid Serve(FAway& Away, CaseSim::FCase& File, EServe How, FSec At, const FFinds& Finds = {})
 		{
-			return ServeWhileAway(Away, Rules(), "p1", How, Finds, Has(), CustodyRules(), Carryover(), File, CaseRules(), Random, Heard);
+			return ServeWhileAway(Away, Rules(), "p1", How, At, Finds, Has(), CustodyRules(), Carryover(), File, CaseRules(), Random, Heard);
 		}
 	};
 }
@@ -371,6 +371,32 @@ SIM_TEST("away: nobody is arrested while away")
 	EXPECT_TRUE(Step(Away, Rules(), "p1", true, File, Start + 300 * Hour + 10 * Minute) == EServe::Live, "then");
 }
 
+SIM_TEST("away: logging out and in again does not start an arrest's grace over")
+{
+	FAway Away = AllGone(Start);
+	CaseSim::FCase File = Case();
+	Sign(File, CaseSim::EWarrant::Arrest);
+	Step(Away, Rules(), "p1", false, File, Start + Hour);
+	Joined(Away, Rules(), Start + 2 * Hour, false);
+	EXPECT_TRUE(Step(Away, Rules(), "p1", true, File, Start + 2 * Hour) == EServe::Wait, "not at once");
+	EXPECT_TRUE(Step(Away, Rules(), "p1", true, File, Start + 2 * Hour + 9 * Minute) == EServe::Wait, "still not");
+	Left(Away, Rules(), Start + 2 * Hour + 9 * Minute, 10);
+	Step(Away, Rules(), "p1", false, File, Start + 2 * Hour + 9 * Minute);
+	Joined(Away, Rules(), Start + 5 * Hour, false);
+	EXPECT_TRUE(Step(Away, Rules(), "p1", true, File, Start + 5 * Hour) == EServe::Wait, "one minute left");
+	EXPECT_TRUE(Step(Away, Rules(), "p1", true, File, Start + 5 * Hour + Minute) == EServe::Live, "then police");
+}
+
+SIM_TEST("away: after a vacation the corners can be robbed while they run")
+{
+	FAway Away = OneOn();
+	DeclareVacation(Away, Rules(), 10, Start);
+	Left(Away, Rules(), Start, 10);
+	EXPECT_TRUE(!PlayersMayRob(Away, Rules(), EPlace::StaffedCorner, Start + 5 * Day), "shut during it");
+	EXPECT_TRUE(PlayersMayRob(Away, Rules(), EPlace::StaffedCorner, Start + 12 * Day), "working again");
+	EXPECT_TRUE(!PlayersMayRob(Away, Rules(), EPlace::StaffedCorner, Start + 18 * Day), "shut after the window");
+}
+
 SIM_TEST("away: a paper raid takes what is in sight and leaves the hiding spot")
 {
 	FAway Away = AllGone(Start);
@@ -382,7 +408,7 @@ SIM_TEST("away: a paper raid takes what is in sight and leaves the hiding spot")
 	EXPECT_TRUE(How == EServe::Paper, "a paper raid");
 	FFinds Finds;
 	Finds.bGrowInSight = true;
-	const FRaid Raid = House.Serve(Away, File, How, Finds);
+	const FRaid Raid = House.Serve(Away, File, How, Start + 25 * Hour, Finds);
 	EXPECT_TRUE(Raid.bServed, "served");
 	EXPECT_TRUE(House.Economy.Cash == 0 && House.Bags.empty(), "the jar and the bags are gone");
 	EXPECT_TRUE(House.Stash.Cash == 200'000 && House.Stash.Bags.size() == 4, "the floor isn't looked under");
@@ -390,7 +416,7 @@ SIM_TEST("away: a paper raid takes what is in sight and leaves the hiding spot")
 	EXPECT_TRUE(Raid.bGrowTaken && Raid.Result.SearchItem != 0, "and the case file has it");
 	EXPECT_TRUE(!File.Warrant.bActive, "the warrant is used");
 	EXPECT_TRUE(Away.Report.bRaided && Away.Report.CashTaken == 90'000 && Away.Report.BagsTaken == 6 && !Away.Report.bStashFound, "the report");
-	EXPECT_TRUE(!House.Serve(Away, File, How, Finds).bServed, "once");
+	EXPECT_TRUE(!House.Serve(Away, File, How, Start + 25 * Hour, Finds).bServed, "once");
 	EXPECT_TRUE(Step(Away, Rules(), "p1", false, File, Start + 26 * Hour) == EServe::Wait, "nothing more to do");
 }
 
@@ -403,10 +429,10 @@ SIM_TEST("away: a paper raid that knows the spot still leaves something")
 	Step(Away, Rules(), "p1", false, File, Start + Hour);
 	FFinds Finds;
 	Finds.bCaseNamesStash = true;
-	const FRaid Raid = House.Serve(Away, File, EServe::Paper, Finds);
+	const FRaid Raid = House.Serve(Away, File, EServe::Paper, Start + Hour, Finds);
 	EXPECT_TRUE(!Raid.bServed, "not before it's due");
 	Step(Away, Rules(), "p1", false, File, Start + 25 * Hour);
-	const FRaid Due = House.Serve(Away, File, EServe::Paper, Finds);
+	const FRaid Due = House.Serve(Away, File, EServe::Paper, Start + 25 * Hour, Finds);
 	EXPECT_TRUE(Due.bServed && Due.Lost.bFoundStash, "the case file led them to it");
 	EXPECT_TRUE(House.Stash.Cash == 50'000 && House.Stash.Bags.size() == 2, "$500 and two bags stay");
 	EXPECT_TRUE(Due.Lost.StashCash == 150'000 && Away.Report.BagsTaken == 8, "the rest is listed");
@@ -424,7 +450,7 @@ SIM_TEST("away: a vacation seals the hiding spot")
 	EXPECT_TRUE(Step(Away, Rules(), "p1", false, File, Start + 26 * Hour) == EServe::Paper, "a vacation doesn't stop police");
 	FFinds Finds;
 	Finds.bCaseNamesStash = true;
-	const FRaid Raid = House.Serve(Away, File, EServe::Paper, Finds);
+	const FRaid Raid = House.Serve(Away, File, EServe::Paper, Start + 26 * Hour, Finds);
 	EXPECT_TRUE(Raid.bServed && Raid.bStashSealed && House.Stash.Cash == 200'000, "sealed");
 }
 
@@ -441,7 +467,7 @@ SIM_TEST("away: declaring a vacation does not seal a warrant already signed")
 	EXPECT_TRUE(How == EServe::FullSearch, "signed while they were on");
 	FFinds Finds;
 	Finds.bCaseNamesStash = true;
-	const FRaid Raid = House.Serve(Away, File, How, Finds);
+	const FRaid Raid = House.Serve(Away, File, How, Start + 25 * Hour, Finds);
 	EXPECT_TRUE(Raid.bServed && !Raid.bStashSealed && Raid.Lost.bFoundStash, "no seal after the fact");
 	EXPECT_TRUE(Away.Report.bFullSearch, "the report says it was a full search");
 }
@@ -454,7 +480,7 @@ SIM_TEST("away: only one raid while away")
 	Sign(File);
 	Step(Away, Rules(), "p1", false, File, Start + Hour);
 	Step(Away, Rules(), "p1", false, File, Start + 25 * Hour);
-	EXPECT_TRUE(House.Serve(Away, File, EServe::Paper).bServed, "the first");
+	EXPECT_TRUE(House.Serve(Away, File, EServe::Paper, Start + 25 * Hour).bServed, "the first");
 	House.Economy.Cash = 10'000;
 	File.Minute += CaseSim::MinutesPerDay;
 	Sign(File);
@@ -504,7 +530,7 @@ SIM_TEST("away: the detective still gets an arrest warrant after a paper raid")
 		EXPECT_TRUE(How != EServe::Live, "nobody home, so nothing is played");
 		if (How == EServe::Paper)
 		{
-			bRaided = House.Serve(Away, File, How).bServed;
+			bRaided = House.Serve(Away, File, How, Start + Hours * Hour).bServed;
 		}
 		bArrestAsked = File.Warrant.bActive && File.Warrant.Type == CaseSim::EWarrant::Arrest;
 	}

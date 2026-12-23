@@ -294,7 +294,7 @@ namespace AwaySim
 				Away.Held.emplace_back();
 				Found = Away.Held.end() - 1;
 			}
-			*Found = FHeld{ Suspect, Warrant.Type, Warrant.ApprovedAtMinute, Now, bCounted, !bCounted, 0 };
+			*Found = FHeld{ Suspect, Warrant.Type, Warrant.ApprovedAtMinute, Now, bCounted, !bCounted, 0, 0, 0 };
 		}
 		FHeld& Held = *Found;
 		const bool bArrest = Held.Type == CaseSim::EWarrant::Arrest;
@@ -305,7 +305,11 @@ namespace AwaySim
 		if (bArrest && !bSuspectOnline) // nobody is arrested while they're away
 		{
 			Held.bWaiting = true;
-			Held.SuspectBackAt = 0;
+			if (Held.SuspectBackAt > 0)
+			{
+				Held.SuspectSpent += Since(Held.SuspectBackAt, Now);
+				Held.SuspectBackAt = 0;
+			}
 		}
 		if (Held.bWaiting || Warrant.bServed)
 		{
@@ -319,27 +323,38 @@ namespace AwaySim
 		{
 			return Warrant.bServed ? EServe::Live : EServe::Wait;
 		}
-		if (bArrest && Held.SuspectBackAt == 0)
+		if (bArrest)
 		{
-			Held.SuspectBackAt = Now;
+			// The grace is for the first minutes somebody is back, not a way to stay free: an
+			// arrest's counts up over visits, so logging out and in again doesn't start it over.
+			if (Held.SuspectBackAt > 0 && Since(Held.SuspectSeenAt, Now) > Seconds(Rules.OfflineAfterMinutes, 60))
+			{
+				Held.SuspectSpent += Since(Held.SuspectBackAt, Held.SuspectSeenAt); // they left unseen
+				Held.SuspectBackAt = 0;
+			}
+			if (Held.SuspectBackAt == 0)
+			{
+				Held.SuspectBackAt = Now;
+			}
+			Held.SuspectSeenAt = Now;
 		}
 		if (Away.Online > 0)
 		{
-			const FSec From = std::max(Away.BackAt, Held.SuspectBackAt);
-			return Since(From, Now) >= Seconds(Rules.LoginGraceMinutes, 60) ? EServe::Live : EServe::Wait;
+			const FSec Here = bArrest ? Held.SuspectSpent + Since(std::max(Away.BackAt, Held.SuspectBackAt), Now) : Since(Away.BackAt, Now);
+			return Here >= Seconds(Rules.LoginGraceMinutes, 60) ? EServe::Live : EServe::Wait;
 		}
 		return SearchWaits(Rules, Away, Held, Now) ? OnEmptyHome(Rules, Held) : EServe::Wait;
 	}
 
-	FRaid ServeWhileAway(FAway& Away, const FRules& Rules, const std::string& Suspect, EServe How, const FFinds& Finds,
+	FRaid ServeWhileAway(FAway& Away, const FRules& Rules, const std::string& Suspect, EServe How, FSec Now, const FFinds& Finds,
 		const CustodySim::FHoldings& Has, const CustodySim::FData& Custody, const SkillSim::FCarryover& Carryover,
 		CaseSim::FCase& Case, const CaseSim::FData& CaseData, CraftSim::FRandom& Random, CustodySim::FHeard& OutHeard)
 	{
 		FRaid Raid;
 		const auto Found = FindHeld(Away, Suspect);
-		if (!Rules.bEnabled || Found == Away.Held.end() || !Case.Warrant.bActive || Found->ApprovedMinute != Case.Warrant.ApprovedAtMinute
-			|| Found->Type != Case.Warrant.Type || Away.bRaidedThisAbsence || Away.Online > 0 || Found->Type != CaseSim::EWarrant::Search
-			|| !Found->bWaiting || (How != EServe::Paper && How != EServe::FullSearch) || How != OnEmptyHome(Rules, *Found))
+		if (!Rules.bEnabled || Found == Away.Held.end() || !Case.Warrant.bActive || Case.bWorkedByPlayer
+			|| Found->ApprovedMinute != Case.Warrant.ApprovedAtMinute || Found->Type != Case.Warrant.Type
+			|| !SearchWaits(Rules, Away, *Found, Now) || How != OnEmptyHome(Rules, *Found))
 		{
 			return Raid;
 		}
@@ -412,8 +427,9 @@ namespace AwaySim
 		{
 			return true;
 		}
+		const FSec Vacation = Away.VacationFrom > 0 ? Away.VacationDays * SecondsPerDay : 0; // the window starts after it
 		return Place == EPlace::StaffedCorner && !OnVacation(Away, Rules, Now) && Away.LeftAt > 0
-			&& Since(Away.LeftAt, Now) <= Seconds(Rules.RunWindowDays, SecondsPerDay);
+			&& Since(Away.LeftAt, Now) <= Vacation + Seconds(Rules.RunWindowDays, SecondsPerDay);
 	}
 
 	bool RivalsMayMove(const FAway& Away, const FRules& Rules, FSec Now)

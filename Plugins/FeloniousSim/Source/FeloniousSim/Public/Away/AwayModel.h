@@ -71,7 +71,10 @@ namespace AwaySim
 		FSec SignedAt = 0;                 // when the server first saw it
 		bool bSignedOnline = false;        // the crew counted as on then
 		bool bWaiting = false;             // it comes when somebody is back, not at police o'clock
-		FSec SuspectBackAt = 0;            // an arrest: when its suspect came back
+		// An arrest: how long its suspect has been on since it has been waiting for them.
+		FSec SuspectBackAt = 0;            // when this visit of theirs began; 0 while they're gone
+		FSec SuspectSeenAt = 0;            // when the server last saw them on it
+		FSec SuspectSpent = 0;             // their earlier visits, added up
 	};
 
 	// What you find when you come back. It stays until it's read.
@@ -234,8 +237,8 @@ namespace AwaySim
 	EServe Step(FAway& Away, const FRules& Rules, const std::string& Suspect, bool bSuspectOnline, CaseSim::FCase& Case, FSec Now);
 
 	// The search of an empty home that Step asked for (Paper or FullSearch). Nobody is arrested.
-	// Nothing happens, and bServed is false, if Step didn't ask for it.
-	FRaid ServeWhileAway(FAway& Away, const FRules& Rules, const std::string& Suspect, EServe How, const FFinds& Finds,
+	// Nothing happens, and bServed is false, if it isn't due.
+	FRaid ServeWhileAway(FAway& Away, const FRules& Rules, const std::string& Suspect, EServe How, FSec Now, const FFinds& Finds,
 		const CustodySim::FHoldings& Has, const CustodySim::FData& Custody, const SkillSim::FCarryover& Carryover,
 		CaseSim::FCase& Case, const CaseSim::FData& CaseData, CraftSim::FRandom& Random, CustodySim::FHeard& OutHeard);
 
