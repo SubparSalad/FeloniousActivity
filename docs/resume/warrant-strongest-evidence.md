@@ -1,6 +1,6 @@
 # Resume: warrants ignoring strong evidence
 
-**Status (23 December 2026):** fixed and in a pull request, waiting for review and merge.
+**Status (23 December 2026):** fixed and merged (pull request 210).
 
 **Decisions:** `BuildAffidavit` (CaseModel.cpp) picks the choice of items that counts for most with the judge, exactly, not "strongest first": kinds have caps and a source only counts from 5 points, so strongest first can miss. No table numbers changed.
 
@@ -8,6 +8,6 @@
 
 **Open question:** sellers now keep much less (Hustler $43,000, was $94,000) and the laundromat comes about 9 hours late. Stage 2 police numbers may need another pass. Not tried here.
 
-**Next 3:** 1. review, then merge. 2. Replay the hand-written parts of the long-game report not played again ("who is worth hiring", loopholes). 3. A balance job for the police numbers, if the director wants one.
+**Next 3:** 1. done: merged. 2. Replay the hand-written parts of the long-game report not played again ("who is worth hiring", loopholes). 3. A balance job for the police numbers, if the director wants one.
 
-**Risks:** PR 189 (speed checks) and PR 190 (deputy test) touch nearby code; bring in main before merging.
+**Risks:** PR 189 (speed checks) and PR 190 (deputy test), both merged, touch nearby code.

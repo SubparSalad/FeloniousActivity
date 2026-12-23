@@ -1,6 +1,6 @@
 Name,Release,Character,DisplayName,Age,Role,Through,MinTrust,SkillLevel,MaxSkill,Loyalty,Nerve,Reliability,Honesty,Spread,WagePercent,bIsUndercover,bRepeats,Blurb,Notes
 Kai,Update2,Kai,Kai,26,Runner,None,70,0,9,70,45,75,80,0,90,False,False,"Your old coworker. Knows everybody, tells everybody.","Can rise to Manager with Ash, or turn if he stalls (#201, #123)."
-Lenny,Update2,Lenny,Lenny,58,Handyman,None,60,4,5,65,60,45,60,0,80,False,False,"Forty years of bus engines. Good hands, bad back, bad weeks.","Work steadies him or it doesn't: his story decides. His using never makes him better at anything (content rule 3)."
+Lenny,Update2,Lenny,Lenny,58,Handyman,None,60,4,5,65,60,45,60,0,80,False,False,"Thirty years of bus engines. Good hands, bad back, bad weeks.","Work steadies him or it doesn't: his story decides. His using never makes him better at anything (content rule 3)."
 Doreen,Update2,Doreen,Doreen,67,Lookout,None,60,5,6,60,85,95,95,0,60,False,False,"Has watched this street for thirty years. Would like to be asked.","The lookout or the snitch (her character row). Hired as a lookout, she stops being a witness."
 Wren,Update2,Referral,Wren,33,Runner,None,60,3,7,50,25,90,95,0,110,False,False,"Works bars, knows the late crowd, follows the rules to the letter.","Careful and honest, and the first to crack if she's held."
 Tobes,Update2,Stranger,Tobes,29,Runner,None,40,2,8,50,50,90,70,0,80,False,False,"Eager, friendly and full of questions.","Left ambiguous on purpose: not an officer in this table, and nothing in the game ever tells the player so."
