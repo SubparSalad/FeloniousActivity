@@ -142,7 +142,7 @@ void UProductBatchComponent::MoveToJar()
 	{
 		return;
 	}
-	PlantSim::MoveToJar(Model);
+	PlantSim::MoveToJar(Model, ModelRules);
 	PublishView();
 }
 

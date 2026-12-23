@@ -475,6 +475,11 @@ namespace EconomySim
 					{
 						Order.Status = EOrderStatus::AtDoor;
 						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
+						// The price they've been told: a new one on the phone waits for the next knock.
+						if (IsValidPackage(Setup, Order.Package))
+						{
+							Order.AskPrice = BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+						}
 						FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
 						Event.bFirstVisit = State.Visits == 0;
 						State.Visits += 1;
@@ -633,6 +638,14 @@ namespace EconomySim
 		if (Rules.EvictionDaysLate < 0)
 		{
 			Problems.push_back("EvictionDaysLate can't be negative");
+		}
+		if (!(Rules.RefuseBelowSafety >= 0.f && Rules.RefuseBelowSafety <= 100.f))
+		{
+			Problems.push_back("RefuseBelowSafety must be from 0 (never) to 100");
+		}
+		if (!(Rules.BranchGrams >= 0.f) || (Rules.BranchGrams > 0.f && !(Rules.BranchQuality > 0.f && Rules.BranchQuality <= 1.f)))
+		{
+			Problems.push_back("BranchGrams can't be negative, and a branch needs a BranchQuality above 0 and no more than 1");
 		}
 
 		if (Setup.PackageSizes.empty())
@@ -925,6 +938,11 @@ namespace EconomySim
 		{
 			return EOfferResult::BagTooLight;
 		}
+		// A moldy bag, where the rules have a line for it. A safety that isn't a number is under any line.
+		if (Setup.Rules.RefuseBelowSafety > 0.f && !(Bag.Safety >= Setup.Rules.RefuseBelowSafety))
+		{
+			return EOfferResult::BagMoldy;
+		}
 		const float Grams = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
 		FCents Usual = 0;
 		FCents Limit = 0;
@@ -933,7 +951,10 @@ namespace EconomySim
 		Order->Bag = Bag;
 		// Priced by grade, or not a real score: there's nothing more to remember or save.
 		Order->Bag.Score = Setup.Rules.bPriceFollowsScore && Bag.Score >= 0.f ? std::min(Bag.Score, 100.f) : -1.f;
-		Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
+		if (Order->AskPrice <= 0) // a save from before the price was fixed at the knock
+		{
+			Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
+		}
 		if (Order->AskPrice <= Usual)
 		{
 			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, Charm, OutEvents);

@@ -3,7 +3,7 @@
 // same CSV files Unreal imports. It loads one preset the way the game does: the
 // DT_GameRules row, then only the rows of the other tables whose Version is at or
 // below its DemoVersion.
-// A column the model reads that is missing or misspelled fails the tests, except one read with WholeOr.
+// A column the model reads that is missing or misspelled fails the tests, except one read with WholeOr or NumberOr.
 
 #pragma once
 
@@ -111,6 +111,11 @@ namespace SimTest
 			return ColumnIndex(Table, Column) < 0 ? Before : Whole(Row, Column);
 		}
 
+		float NumberOr(const std::vector<std::string>& Row, const char* Column, float Before) const
+		{
+			return ColumnIndex(Table, Column) < 0 ? Before : static_cast<float>(Number(Row, Column));
+		}
+
 		EconomySim::FCents Cents(const std::vector<std::string>& Row, const char* Column) const
 		{
 			return static_cast<EconomySim::FCents>(std::llround(Number(Row, Column) * 100.0));
@@ -182,6 +187,10 @@ namespace SimTest
 				Data.Slices = Rules.Text(Row, "Slices");
 			}
 			Out.bPriceFollowsScore = ColumnIndex(Rules.Table, "bPriceFollowsScore") >= 0 && Rules.Text(Row, "bPriceFollowsScore") == "True";
+			// The same for a moldy bag at the door and the Plumber's branch: none before their columns.
+			Out.RefuseBelowSafety = Rules.NumberOr(Row, "RefuseBelowSafety", 0.f);
+			Out.BranchGrams = Rules.NumberOr(Row, "BranchGrams", 0.f);
+			Out.BranchQuality = Rules.NumberOr(Row, "BranchQuality", 0.f);
 		}
 		if (!bFoundPreset)
 		{

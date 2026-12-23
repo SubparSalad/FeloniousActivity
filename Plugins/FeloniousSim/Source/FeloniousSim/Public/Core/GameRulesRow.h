@@ -166,6 +166,18 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 EvictionDaysLate = 0;
 
+	/** A bag whose Safety is below this (0 to 100; mold and leaf spray lower it) is refused at the door: it stays yours. 0 means never. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	float RefuseBelowSafety = 0.f;
+
+	/** One fresh-cut branch the Plumber leaves on your door: what it weighs once dry, in grams. 0 means no branch. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float BranchGrams = 0.f;
+
+	/** How well that branch was grown, 0 to 1. Used when Branch Grams is above 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float BranchQuality = 0.f;
+
 	/** Grams the shady contact fronts you at the start (#266). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
 	float FrontedProductGrams = 0.f;

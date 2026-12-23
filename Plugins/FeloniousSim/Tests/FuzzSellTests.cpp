@@ -717,6 +717,7 @@ namespace
 			RULE(Event.bFirstVisit == (Visits[Who] == 0), "first-visit flag on a visit that isn't their first, or the other way round");
 			Visits[Who] += 1;
 			Track.Stage = EStage::AtDoor;
+			Track.Ask = BagPrice(Before.PricePerGram, OrderedGrams(Track.Package)); // fixed by the knock
 			Track.LeaveAt = Event.Minute + std::max(1, Rules.DoorWaitMinutes);
 			break;
 		case EEventType::WaitingAtDoor:
@@ -729,7 +730,6 @@ namespace
 			Track.Stage = EStage::Haggling;
 			Track.bOpened = true;
 			Track.Offer = Event.Amount;
-			Track.Ask = BagPrice(Before.PricePerGram, OrderedGrams(Track.Package));
 			Track.LeaveAt = std::max(Track.LeaveAt, Event.Minute + std::max(1, Rules.DoorWaitMinutes));
 			RULE(Event.Amount >= 0 && WholeDollars(Event.Amount) && Event.Amount < Track.Ask, "a counter-offer that isn't below the asking price, in whole dollars");
 			if (!bMemory)
@@ -749,7 +749,7 @@ namespace
 				|| (Call == ECall::Haggle && Track.Stage == EStage::Haggling && (Event.Line == ELine::MetInMiddle || Event.Line == ELine::HeldPays)),
 				"a sale that no bag or haggle answer made");
 			RULE(bMine && !Track.bSold, "a second bag sold on one order");
-			const FCents Ask = bAtDoor ? BagPrice(Before.PricePerGram, OrderedGrams(Track.Package)) : Track.Ask;
+			const FCents Ask = Track.Ask;
 			const FCents PlayerLow = BagPrice(std::max<FCents>(1, Rules.PlayerMinPricePerGram), OrderedGrams(Track.Package));
 			const FCents PlayerHigh = BagPrice(Rules.PlayerMaxPricePerGram, OrderedGrams(Track.Package));
 			RULE(Event.Amount >= 0 && WholeDollars(Event.Amount), "a sale that isn't whole dollars");
@@ -923,6 +923,7 @@ namespace
 					"somebody is at the door before their visit time or after they gave up");
 				RULE(!bKnown || (Order.LeaveMinute == Found->second.LeaveAt && Order.bDoorAnswered == Found->second.bOpened),
 					"the time they give up, or whether the door was opened, doesn't agree with what happened");
+				RULE(!bKnown || Order.AskPrice == Found->second.Ask, "the asking price isn't the one they were told at the knock");
 				if (Order.Status == EOrderStatus::Haggling)
 				{
 					RULE(bKnown && Order.AskPrice == Found->second.Ask && Order.OfferPrice == Found->second.Offer, "a haggle's prices changed after it began");
@@ -1202,7 +1203,7 @@ namespace
 				FCents Usual = 0;
 				FCents Limit = 0;
 				Prices(Order.Customer, Order.Package, CallBag.Grade, Usual, Limit);
-				const FCents Ask = BagPrice(Before.PricePerGram, OrderedGrams(Order.Package));
+				const FCents Ask = Order.AskPrice; // what they were told as they knocked
 				const EOfferResult Should = Ask <= Usual ? EOfferResult::Sold : Ask > Limit ? EOfferResult::WalkedAway : EOfferResult::Haggling;
 				RULE(Result == Should, "at or below their usual price they pay, above their limit they walk, between they haggle");
 			}

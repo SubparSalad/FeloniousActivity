@@ -998,7 +998,7 @@ SIM_TEST("skills and growing: looking ahead catches the plant growing into the l
 	PlantSim::FBatch Wet;
 	Wet.DryGrams = 10.f;
 	Wet.Moisture = GrowRules().WetMoisture;
-	PlantSim::MoveToJar(Wet);
+	PlantSim::MoveToJar(Wet, GrowRules());
 	EXPECT_TRUE(HoursToMold(Perks(0.f, 24.f), Wet, GrowRules(), 1.f) == 1, "fresh buds in a sealed jar mold within the hour");
 	EXPECT_TRUE(HoursToMold(FPerks(), Wet, GrowRules(), 1.f) == -1, "an unskilled grower isn't told");
 	PlantSim::FBatch Dry = Wet;

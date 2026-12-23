@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 251 |
+| v1 | 9 | 253 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
 | v4 | 108 | 386 |
@@ -3392,7 +3392,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Order** · phone text · v1
 
-- Good evening. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny
+- Good day. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny
 - Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny
 - Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny
 - Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny
@@ -3431,12 +3431,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Haggle** · at the door · v1
 
 - Would you take {OfferPrice}? I found a coupon. It's for soup, but it's the spirit of the thing.
-- {OfferPrice}? For a loyal customer? For a man with one working knee?
 - {OfferPrice}? I ask because the bus fare went up, and nobody haggled with me about that.
 - Would {OfferPrice} do? I had a discount at the depot canteen for thirty years. I mention it as precedent.
 - {OfferPrice}. I'm told you start low and act hurt. I'm not acting. It's my back.
 - {OfferPrice}, and I'll tell you what's wrong with your radiator. I can tell from here. It isn't good news.
 - I can do {OfferPrice}. I could do more when my check comes. The check keeps its own hours.
+
+**Haggle_Again** · at the door · v1
+
+- {OfferPrice}? For a loyal customer? For a man with one working knee?
 
 **MetInMiddle** · at the door · v1
 
@@ -3461,8 +3464,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Thank you. I'm going to lean here one more minute. It isn't you. It's the four flights back down.
 - Thank you. I'll walk home past the depot. It isn't on the way. It's never been on the way.
 - Thank you. I've written you on the calendar. You're the only thing on it that isn't trash day.
-- Thank you. All fives again. I ask for them specially. The woman at the bank has stopped asking why.
 - Thank you. You opened the door like you expected me. I'm going to think about that on the bus.
+
+**Thanks_Again** · at the door · v1
+
+- Thank you. All fives again. I ask for them specially. The woman at the bank has stopped asking why.
 
 **LightBag** · at the door · v1
 
@@ -3577,7 +3583,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hello, friend. I'm allowed to say that now. I checked with myself. {Amount} of the {ProductName} around {Time} please - Lenny
 - {Amount} around {Time}? I told the pharmacist about you. Only that you're punctual. She was impressed - Lenny
-- Good evening. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
+- Good day. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
 
 **DoorHello_Wary** · at the door · v3
 
@@ -4087,10 +4093,13 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - ur the goat. not a real goat. that would be weird
 - W. see u tomorrow. probably not tomorrow. see u tomorrow tho
 - W. best part of my day. the rest of my day was somebody yelling a gate code at me
-- thanks. u ever notice u never mess up an order. i mess up like one in ten. one in eight
 - say less. ok i'm gonna say a little more. thanks. ok that's it
-- we're good at this. u at this part. me at the showing up part. that's a team
 - thanks. gonna go eat tacos about it. u can't leave so i'll describe them later
+
+**Thanks_Again** · at the door · v1
+
+- thanks. u ever notice u never mess up an order. i mess up like one in ten. one in eight
+- we're good at this. u at this part. me at the showing up part. that's a team
 
 **LightBag** · at the door · v1
 
@@ -4725,12 +4734,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Thanks** · at the door · v1
 
 - Correct weight. Thank you. You'd be surprised how rare that is.
-- Good. Fifty seconds, door to stairs. We're both improving.
 - Thank you. I'll weigh it at home. Not because of you. Because of everybody before you.
-- That's everything. You do one thing and you do it the same each time. Don't let anyone talk you into two.
 - Thank you. It is what you said it was. People underestimate how much I like that sentence.
 - Thank you. Exact change, exact bag. If the rest of my week goes like this I'll be suspicious.
 - Good. I'm leaving now. If anyone asks, I was never particularly here.
+
+**Thanks_Again** · at the door · v1
+
+- Good. Fifty seconds, door to stairs. We're both improving.
+- That's everything. You do one thing and you do it the same each time. Don't let anyone talk you into two.
 
 **LightBag** · phone text · v1
 
@@ -8489,6 +8501,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Good day. The cash jar is heavier and the hallway is quieter than you deserve.
 - Money in. Nothing went wrong. Enjoy it while it lasts.
 
+**Summary_MixedDay** · end-of-day summary · v1  
+*Bags sold on a day that lost a customer.*
+
+- Money in. Somebody also left with none of your product. Call it a draw.
+
 **Summary_NoSales** · end-of-day summary · v1
 
 - No sales. The plant grew. The rent didn't care.
@@ -8592,6 +8609,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *The plant turned ripe today.*
 
 - The plant looks finished. Tomorrow it's inventory.
+
+**Summary_PlantPastBest** · end-of-day summary · v1  
+*The plant is overripe.*
+
+- The plant is past its best and getting further past it. Cut it now.
 
 **Summary_PassedOut** · end-of-day summary · v1  
 *The day ended at PassOutHour because nobody went to bed.*
