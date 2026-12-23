@@ -1,9 +1,10 @@
 // A friend's side: no game is played in this window. What the player does goes to the host,
 // and the screens draw what comes back. It looks like the ordinary core to them.
+import { seen, touched } from './seen.js';
 
 // The commands whose answer the view already knows, under `can`, so the screens can say no
 // at once. The host's answer is the one that counts.
-const CAN = new Set(['soil', 'seed', 'pour', 'cut', 'clear', 'stash', 'seal', 'accept', 'sleep']);
+const CAN = new Set(['soil', 'seed', 'pour', 'lamp', 'cut', 'clear', 'stash', 'seal', 'accept', 'sleep']);
 
 export function guestCore(real, page) {
   let wire = null;
@@ -14,9 +15,11 @@ export function guestCore(real, page) {
   let n = 0;           // of this window's last command
   const waiting = new Map(); // n → line, sent and not yet answered
   let entered = false; // has been in the room once: quitting to the title stays there
+  let paused = 0;      // the seat that paused the room, or 0
   const listeners = [];
 
-  const reply = (ok, why = '', changed = [], cues = []) => ({ ok, why, cues, changed, view });
+  const mine = () => seen(view, seat); // the shared view as this seat sees it
+  const reply = (ok, why = '', changed = [], cues = []) => ({ ok, why, cues, changed: touched(changed), view: mine() });
 
   // Gives the screens what arrived. Somebody still on the title is let into the room.
   function show(changed, cues) {
@@ -32,10 +35,11 @@ export function guestCore(real, page) {
   function refused(verb, why) {
     const at = page();
     if (!at) return;
+    if (verb === 'lamp') return; // a drag sends many; the panel already says who has the chain
     at.game.refuse(why);
     if (verb === 'name' && why === 'NameRefused') at.take(reply(true, '', [], [{ cue: 'Say', where: 'thought', line: core.rules.nameRefused }]));
     // The trim screen has already put its scissors down: open it again, fresh.
-    if (verb === 'trim' && view.trim?.open) {
+    if (verb === 'trim' && mine().trim?.open) {
       at.game.close();
       at.take(reply(true, '', ['trim']));
     }
@@ -45,6 +49,7 @@ export function guestCore(real, page) {
     if (msg.t === 'welcome') { seat = msg.seat; number = 0; waiting.clear(); }
     else if (msg.t === 'snap') {
       number = msg.num;
+      paused = msg.data.paused || 0;
       // A host still on its title screen has no game yet: keep what is on this screen.
       if (msg.data.view.phase !== 'title') {
         // A run with other numbers: the screens read the rules only as a run opens.
@@ -58,6 +63,7 @@ export function guestCore(real, page) {
       if (msg.num > number + 1 && number) { wire.send({ t: 'resync' }); return; }
       number = msg.num;
       if (msg.seat === seat) waiting.delete(msg.n);
+      if (msg.paused !== undefined) paused = msg.paused;
       if (view.phase === 'title') return;
       view = { ...view, ...msg.patch };
       show(msg.changed, msg.cues.filter((cue) => cue.to === undefined || cue.to === seat));
@@ -71,10 +77,10 @@ export function guestCore(real, page) {
 
   function send(line) {
     const verb = line.split(' ')[0];
-    const no = line !== 'pour end' && CAN.has(verb) ? view.can?.[verb] : '';
+    const no = !line.endsWith(' end') && CAN.has(verb) ? mine().can?.[verb] : '';
     if (no) return reply(false, no);
     // A screen that asks again on every redraw is asked once.
-    if (verb === 'read' && [...waiting.values()].includes(line)) return reply(true);
+    if ((verb === 'read' || verb === 'letgo') && [...waiting.values()].includes(line)) return reply(true);
     n += 1;
     waiting.set(n, line);
     wire.send({ t: 'cmd', n, line });
@@ -93,7 +99,7 @@ export function guestCore(real, page) {
   Object.assign(core, {
     send,
     tick: () => reply(true),
-    view: () => view,
+    view: () => mine(),
     hasSave: () => false,
     newGame: enter,
     resume: enter,
@@ -108,5 +114,5 @@ export function guestCore(real, page) {
     forget: () => {},
   });
 
-  return { core, onMessage, connect(made) { wire = made; }, listen: (fn) => listeners.push(fn) };
+  return { core, onMessage, seat: () => seat, paused: () => paused, connect(made) { wire = made; }, listen: (fn) => listeners.push(fn) };
 }

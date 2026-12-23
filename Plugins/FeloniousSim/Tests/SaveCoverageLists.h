@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "Room/SeatModel.h"
 #include "SaveCoverage.h"
 
 #include "Case/CaseModel.h"
@@ -534,6 +535,10 @@ NOT_SAVED(SaveSim::FLoadReport, SaveParts)
 // ---------------------------------------------------------------------------
 // Things that aren't a struct
 // ---------------------------------------------------------------------------
+
+// Who is in the room and who holds what (Room/SeatModel.h): only for as long as people are playing.
+NOT_SAVED(SeatSim::FRoster, "who is in the room is whoever is there now; a run opens with everybody up", bIn, bLyingDown, IdleMs, LeftMs)
+NOT_SAVED(SeatSim::FHolds, "nobody is holding anything when a game is opened again", By)
 
 NOT_SAVED_OTHER(PlantSim::TNumberColumn, "it says which column of a table goes into which number")
 NOT_SAVED_OTHER(FBytes, "it is the bytes of the save themselves")

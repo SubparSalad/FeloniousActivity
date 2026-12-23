@@ -24,6 +24,7 @@ const REASONS = {
   NoBaggies: 'Out of baggies',
   NameFirst: 'Name your strain first',
   TrimFirst: 'Finish trimming first',
+  Taken: 'Somebody else has it',
   NameEmpty: 'It needs a name',
   NameTooLong: 'That name is too long',
   DoorShut: 'The door is shut',
