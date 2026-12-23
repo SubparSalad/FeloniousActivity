@@ -60,7 +60,8 @@ done
 
 BUILD_DIR="$(mktemp -d)"
 trap 'rm -rf "$BUILD_DIR"' EXIT
-INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
+INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests" -I "$BUILD_DIR")
+sim_save_list "$REPO_ROOT" "$BUILD_DIR/SaveSystemList.h" # SimSpeed.cpp writes and reads every section
 
 echo "Building with $("$CXX" --version | head -n 1)..." >&2
 OBJECTS=()

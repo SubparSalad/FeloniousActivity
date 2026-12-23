@@ -172,7 +172,7 @@ These pages are for whoever builds the game.
 | [Builds and releases](builds-and-releases.md) | Which build gets made when, for Linux, Windows and Steam Deck? |
 | [Making a build](guides/making-a-build.md) | How do you make a build that testers can run without Unreal? |
 | [Windows builds](guides/windows-builds.md) | How will the Windows version be made on a second drive? |
-| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? |
+| [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? || [To review: hanging and jarring](to-review/hanging-and-jarring.md) | Which choices on the line and jar try-out are waiting for your yes or no? |
 
 ## Unreal, for later
 
