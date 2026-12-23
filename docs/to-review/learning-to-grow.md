@@ -6,7 +6,7 @@ Choices made without asking, so the work could go on. Each is easy to change. Th
 
 **Picked:** day 3. The first seed is always the quick one. The slow packet is on the door handle at noon on day 3, and the first choice between the two is at the first replant, the night the first plant is cut.
 
-**Why:** counted on the real plant and selling rules, the slow harvest is then sold from day 10 in 100 of 100 weeks, so a mistake with the timer or the dark reaches a customer inside the run. Both rents are paid in every week.
+**Why:** counted on the real plant and selling rules, the slow harvest is then sold on day 10 in 98 of 100 weeks and by day 11 in all, so a mistake with the timer or the dark reaches a customer inside the run. Both rents are paid in every week, by careful, casual and careless players. The slow seed is the one [the seed choice design](../proposals/perfect-weed-simulator.md#the-jobs-before-each-slice) picks.
 
 **The other option:** after the first rent. Week one is lighter: the packet, the dial and the dark all move to day 8. But the slow plant is then the third harvest, and none of it sells before the two-week result card.
 

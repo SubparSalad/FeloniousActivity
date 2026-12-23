@@ -113,7 +113,7 @@ The cut adds eighteen lines to the strip, for ten lessons. A lesson is one tool'
 
 **In the room from the first minute.** Once its slice is in, each tool is in view from day 1 of a run: the drying line, the empty cure jars, the loupe, the bottle, the timer on the outlet. One that can't be used yet says why when it is tapped ("Nothing to hang yet"), as the scale does today. The slow packet joins them on day 3 ("The pot's taken"). A phone game shows the next thing locked. Here the lock is a reason.
 
-**The lamp gets no new line.** Version one teaches the chain on day 1, and every morning starts facing the plant and the lamp. The slow plant is where that habit is first needed, because it grows to a metre: its packet says it grows tall, the summary already has its line for a lamp too close, and what a lamp left alone costs is [counted](first-ten-minutes.md#what-appears-when).
+**The lamp gets no new line.** Version one teaches the chain on day 1, and every morning starts facing the plant and the lamp. The slow plant is where that habit is first needed, because it grows past a metre: its packet says it grows tall, the summary already has its line for a lamp too close, and what a lamp left alone costs is [counted](first-ten-minutes.md#what-appears-when).
 
 **Lines that change on the cut's preset.** Version one keeps today's.
 
