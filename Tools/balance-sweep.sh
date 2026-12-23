@@ -49,20 +49,23 @@ TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the week program with $("$CXX" --version | head -n 1)..." >&2
-OBJECTS=()
-PIDS=()
-for Model in Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
+MODELS=(Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog; do
-  "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" -o "$BUILD_DIR/$(basename "$Model").o" &
-  PIDS+=($!)
-  OBJECTS+=("$BUILD_DIR/$(basename "$Model").o")
+  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog)
+OBJECTS=()
+for Model in "${MODELS[@]}"; do
+  mkdir -p "$BUILD_DIR/$(dirname "$Model")"
+  OBJECTS+=("$BUILD_DIR/$Model.o")
 done
-"$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$REPO_ROOT/Tools/balance/WeekSweep.cpp" -o "$BUILD_DIR/WeekSweep.o" &
-PIDS+=($!)
-for Pid in "${PIDS[@]}"; do
-  wait "$Pid"
-done
+# The models are built one for each processor core at a time, as Tools/test-sim.sh builds them, with
+# the week program beside them: the last pipe carries nothing, it is there to run both at once.
+# Nothing is started with "&". A program started that way ignores Ctrl-C, and the compilers used to
+# run on after the script had been stopped.
+printf '%s\n' "${MODELS[@]}" \
+  | xargs -P "$(nproc)" -I{} "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/{}.cpp" -o "$BUILD_DIR/{}.o" \
+  | "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$REPO_ROOT/Tools/balance/WeekSweep.cpp" -o "$BUILD_DIR/WeekSweep.o"
 "$CXX" "${OBJECTS[@]}" "$BUILD_DIR/WeekSweep.o" -o "$BUILD_DIR/week-sweep"
 
-python3 "$REPO_ROOT/Tools/balance-sweep.py" --binary "$BUILD_DIR/week-sweep" "$@"
+# The scratch copies of Data/ that the script plays on go into the build's folder, which is removed
+# however this ends, also when nothing could tidy up: `kill -9`, or a machine out of memory.
+TMPDIR="$BUILD_DIR" python3 "$REPO_ROOT/Tools/balance-sweep.py" --binary "$BUILD_DIR/week-sweep" "$@"

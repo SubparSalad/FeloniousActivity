@@ -8,6 +8,10 @@
 #   ~/emsdk/emsdk install 7.0.5 && ~/emsdk/emsdk activate 7.0.5
 
 EMSDK_VERSION=7.0.5
+if [[ -z "${EMSDK_ROOT:-}" && -z "${HOME:-}" ]]; then
+  echo "HOME isn't set, so Emscripten's usual place (~/emsdk) can't be worked out. Set EMSDK_ROOT to the folder it is in." >&2
+  exit 1
+fi
 EMSDK_ROOT="${EMSDK_ROOT:-$HOME/emsdk}"
 
 if [[ ! -f "$EMSDK_ROOT/emsdk_env.sh" ]]; then

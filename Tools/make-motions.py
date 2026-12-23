@@ -37,8 +37,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import csv
-import io
 import math
 import re
 import sys
@@ -46,6 +44,8 @@ from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
 from typing import Callable
+
+import assetlog
 
 RECIPE_VERSION = "1"
 RECIPE_DATE = "2026-12-22"
@@ -55,10 +55,9 @@ CLOSE_ENOUGH = 0.002          # a key is left out when the line without it is th
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "SourceArt"
-LOG = OUT / "asset-log.csv"
+LOG = assetlog.LOG
 PICTURE = ROOT / "docs/animation/motions.svg"
 SOUND_SCRIPT = ROOT / "Tools/make-placeholder-sounds.py"
-LOG_FIELDS = ["File", "Kind", "Tool", "Model", "Prompt", "Settings", "Date", "Plan", "GenerationId", "Status", "Notes"]
 
 
 # ---------------------------------------------------------------------------
@@ -465,14 +464,8 @@ def log_rows(motions: list[Motion]) -> list[dict]:
 
 def new_log(motions: list[Motion]) -> str:
     """The asset log with this script's rows replaced and everyone else's kept."""
-    with LOG.open(newline="", encoding="utf-8") as f:
-        others = [row for row in csv.DictReader(f) if row.get("Tool") != TOOL_NAME]
-    text = io.StringIO()
-    writer = csv.DictWriter(text, fieldnames=LOG_FIELDS, lineterminator="\n")
-    writer.writeheader()
-    writer.writerows({k: row.get(k, "") for k in LOG_FIELDS}
-                     for row in sorted(others + log_rows(motions), key=lambda r: r["File"]))
-    return text.getvalue()
+    others = [row for row in assetlog.read_rows() if row.get("Tool") != TOOL_NAME]
+    return assetlog.as_text(others + log_rows(motions))
 
 
 def files(motions: list[Motion]) -> dict[Path, str]:
@@ -511,6 +504,9 @@ def main() -> None:
         print(f"All {len(motions)} motions match the script.")
         return
     for path, text in files(motions).items():
+        if path == LOG:
+            assetlog.write_text(text)      # whole or not at all: other scripts' rows are in it too
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     print(f"{'File':52} {'Week':>4} {'Kind':6} {'Length':>7} {'Keys':>5}  Sound")

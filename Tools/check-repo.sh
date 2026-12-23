@@ -39,7 +39,14 @@
 
 set -euo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+# The repository is the one this script is in, whichever folder it was started from. If Git
+# can't read it (a copy without its .git folder, a drive another user owns, no Git at all),
+# that is a failure: "nothing to check" is only true of a repository with no commits yet.
+if ! REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"; then
+  echo "Git can't read the repository this script is in (its message is above), so nothing was checked." >&2
+  exit 1
+fi
+cd "$REPO_ROOT"
 
 if ! git rev-parse --verify --quiet HEAD >/dev/null; then
   echo "No commits yet, nothing to check."

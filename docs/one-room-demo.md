@@ -135,7 +135,7 @@ About 12 build weeks. The rules for all of them are written and tested in `Plugi
 
 | Order | Must-have | Your weeks | Done when |
 | --- | --- | --- | --- |
-| 1 | Drying on the line, with the stem snap and true wet weight on the scale | 2 | A branch hung too briefly gives harsh buds, one left in still damp air molds, and the scale shows the weight falling as it dries |
+| 1 | Drying on the line, with the stem snap and true wet weight on the scale | 2 | A branch dried by the lamp gives harsh buds, branches hung touching mold, and the scale shows the weight falling as it dries |
 | 2 | Curing in jars | 1 | Buds jarred too damp sweat and spoil, and buds cured well are called smoother by a customer |
 | 3 | The loupe at harvest | 1 | A tester cuts by the resin heads, and can say why the hairs alone misled them |
 | 4 | The bud tells its story: look closely at it, and customers react and pay by quality | 2 | A customer's words let the player name the step that went wrong, and a careful grow sells for clearly more |
@@ -144,7 +144,11 @@ About 12 build weeks. The rules for all of them are written and tested in `Plugi
 | 7 | A light switch, the outlet timer and nights that must stay dark | 3 | A plant flowers because the player turned the timer, and a player who breaks its nights sees what that did |
 | 8 | A fact pass over every plant line on screen | 0 (Claude) | No line disagrees with the [book check](research/cannabis-books.md) |
 
-**Before week 1 of the cut,** Claude makes a rules preset that lets these in without the hallway and police, and measures the opening week's money again with drying on. Feature 7 waits for the broken-nights rule to be settled.
+**Played in the browser first.** Decided on 23 December 2026: nothing is built in Unreal until the work outside it is much further on. So the cut is built and played in the [browser prototype](../Tools/prototype/README.md) first, in [eight slices](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first), and these build weeks come after, for the part a browser can't judge: the hands.
+
+**The week has been measured again,** with the eight switched on as the numbers stand: [careful growing pays nothing](proposals/perfect-weed-simulator.md#measured-first-on-todays-numbers-care-doesnt-pay). The careful grower ends the first week with $104 in place of $171, sells a day later, and is paid the same for cured bud as for bud dried by the lamp. So in the browser must-have 4 is built first, and the same order is recommended for these weeks when they come: 4, 1, 2, 3, 5, then 6 and 7. [How a rules preset lets the eight in without the hallway and police](proposals/perfect-weed-simulator.md#the-preset-how-the-eight-come-in-alone) is designed and not built.
+
+**Feature 7:** the [broken-nights rule](proposals/broken-nights.md) is written, tested and merged (design version 2). Measured on the cut's numbers it does nothing yet, and it needs a version 3 for this speed before the timer is built.
 
 **Reached when** the five tests on the proposal page pass: a first-time player names two true things they learned, somebody who has grown the plant marks nothing as wrong, and the careful grower earns clearly more in the week playthrough.
 

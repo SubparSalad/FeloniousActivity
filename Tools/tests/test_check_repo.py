@@ -190,6 +190,42 @@ class CheckRepoTest(unittest.TestCase):
         self.commit()
         self.assert_reports("Found 1 problem(s)")
 
+    # --- Started where Git can't see the repository ---
+
+    def check_from(self, folder):
+        done = subprocess.run(["bash", str(self.root / "Tools/check-repo.sh")], cwd=folder, capture_output=True, text=True,
+                              env=self.environment)
+        self.output = done.stdout + done.stderr
+        return done.returncode
+
+    def test_started_from_another_folder_it_checks_its_own_repository(self):
+        self.write(".env", b"KEY=1\n")
+        self.commit()
+        elsewhere = tempfile.TemporaryDirectory()
+        self.addCleanup(elsewhere.cleanup)
+        self.assertEqual(self.check_from(elsewhere.name), 1, self.output)
+        self.assertIn(".env", self.output)
+        self.assertNotIn("nothing to check", self.output)
+
+    def test_started_from_a_folder_inside_it_checks_the_whole_repository(self):
+        self.write(".env", b"KEY=1\n")
+        self.commit()
+        self.assertEqual(self.check_from(self.root / "Data"), 1, self.output)
+        self.assertIn(".env", self.output)
+
+    def test_a_copy_without_git_is_not_called_clean(self):
+        self.write(".env", b"KEY=1\n")
+        self.commit()
+        shutil.rmtree(self.root / ".git")
+        self.assertEqual(self.check_from(self.root), 1, self.output)
+        self.assertIn("nothing was checked", self.output)
+        self.assertNotIn("No commits yet", self.output)
+        self.assertNotIn("All clean", self.output)
+
+    def test_a_new_repository_without_commits_has_nothing_to_check(self):
+        self.assertEqual(self.check_from(self.root), 0, self.output)
+        self.assertIn("No commits yet", self.output)
+
 
 if __name__ == "__main__":
     unittest.main()

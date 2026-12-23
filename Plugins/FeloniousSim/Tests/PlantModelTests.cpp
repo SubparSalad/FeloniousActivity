@@ -645,6 +645,32 @@ SIM_TEST("lamp light: full at the best distance, a quarter at twice the distance
 	EXPECT_NEAR(LightAtCanopy(Lamp, true, -5.f).Burn, 1.f, 1e-5, "burn with the plant touching the lamp");
 }
 
+SIM_TEST("a lamp starts on the notch it was left on, and on its day-1 notch when it never hung there")
+{
+	const FLampChain Chain{ 80.f, 25.f, 140.f, 5.f }; // the starter lamp's
+	EXPECT_TRUE(LampStartNotch(Chain, 0.f) == 11, "a pot no lamp ever told anything: 80 cm, not the lowest notch");
+	for (int Notch = 0; Notch <= 23; ++Notch)
+	{
+		EXPECT_TRUE(LampStartNotch(Chain, 25.f + 5.f * static_cast<float>(Notch)) == Notch, "left on this notch");
+	}
+	// The Blueprint works the height out from the notch, so it can be a hair off.
+	EXPECT_TRUE(LampStartNotch(Chain, 109.98f) == 17, "a hair under");
+	EXPECT_TRUE(LampStartNotch(Chain, 110.02f) == 17, "a hair over");
+
+	// The data can change after the save was made. The lamp still hangs on a notch it has.
+	EXPECT_TRUE(LampStartNotch(FLampChain{ 60.f, 40.f, 100.f, 10.f }, 140.f) == 6, "a shorter chain: its top notch");
+	EXPECT_TRUE(LampStartNotch(FLampChain{ 60.f, 40.f, 100.f, 10.f }, 25.f) == 0, "its lowest notch");
+	EXPECT_TRUE(LampStartNotch(FLampChain{ 60.f, 40.f, 98.f, 10.f }, 140.f) == 5, "a chain that isn't a whole number of notches");
+
+	const float NotReal = std::numeric_limits<float>::quiet_NaN();
+	EXPECT_TRUE(LampStartNotch(Chain, NotReal) == 11, "a height that isn't a number");
+	EXPECT_TRUE(LampStartNotch(Chain, 1e30f) == 23, "a height out of this world");
+	EXPECT_TRUE(LampStartNotch(Chain, -10.f) == 11, "a height below the soil");
+	EXPECT_TRUE(LampStartNotch(FLampChain{}, 80.f) == 0, "gear that doesn't hang");
+	EXPECT_TRUE(LampStartNotch(FLampChain{ 80.f, 25.f, 140.f, NotReal }, 80.f) == 0, "a notch that isn't a number");
+	EXPECT_TRUE(LampStartNotch(FLampChain{ NotReal, 25.f, 140.f, 5.f }, 0.f) == 0, "a day-1 height that isn't a number");
+}
+
 SIM_TEST("a lamp hung too low burns the leaves within a game day, and raising it stops the burn growing")
 {
 	const FRules& Rules = RulesRow("VersionOne");

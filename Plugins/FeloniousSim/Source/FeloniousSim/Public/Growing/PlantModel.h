@@ -186,6 +186,15 @@ namespace PlantSim
 		float BurnDistanceCm = 0.f; // closer than this, the leaves burn
 	};
 
+	// The chain a lamp hangs on: from a lamp row. All in centimeters above the soil.
+	struct FLampChain
+	{
+		float StartCm = 0.f;   // where it hangs on day 1
+		float LowestCm = 0.f;  // notch 0
+		float HighestCm = 0.f; // the top notch
+		float NotchCm = 0.f;   // from one notch to the next
+	};
+
 	// The light reaching the plant during one in-game hour.
 	struct FLight
 	{
@@ -320,6 +329,12 @@ namespace PlantSim
 	// Whether every number of a lamp and its height above the soil is a real number.
 	// The game refuses any other lamp, so one bad number can't break the pot or its save.
 	bool IsUsableLamp(const FLamp& Lamp, float HeightAboveSoilCm);
+
+	// The notch a lamp hangs on when the room starts, 0 being the lowest: the one nearest the
+	// height it was left at, or its day-1 notch when no lamp was ever hung there. A pot that was
+	// never told about a lamp says 0 cm, which is a lamp lying on the soil, so 0 counts as never.
+	// Always a notch the chain has, also when the chain in the data got shorter since.
+	int LampStartNotch(const FLampChain& Chain, float LeftAtCm);
 
 	// A seed, just planted.
 	FPlant NewPlant(const FRules& Rules);

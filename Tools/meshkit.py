@@ -17,12 +17,13 @@ It needs numpy: sudo pacman -S python-numpy
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import math
 import struct
 import sys
 from pathlib import Path
+
+import assetlog
 
 try:
     import numpy as np
@@ -31,7 +32,6 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "SourceArt"
-LOG = OUT / "asset-log.csv"
 FIRST_DATE = "2026-12-21"   # version one's first 24 models, whose files keep the bytes they had then
 
 # Gray-box materials: a name, a flat color and how shiny it is. Props that share a
@@ -735,22 +735,11 @@ def write_glb(model: Model, path: Path, tool: str, recipe: str) -> dict:
     return {"size_cm": (size[0], size[2], size[1]), "triangles": triangles, "slots": list(model.slots)}
 
 
-LOG_FIELDS = ["File", "Kind", "Tool", "Model", "Prompt", "Settings", "Date", "Plan", "GenerationId", "Status", "Notes"]
-
-
 def update_asset_log(rows: list[dict], tool: str, whole: bool = True) -> None:
     """Put these rows in the log. With whole, they replace every row this tool wrote before."""
     new = {row["File"] for row in rows}
-    existing = []
-    if LOG.exists():
-        with LOG.open(newline="", encoding="utf-8") as f:
-            existing = [r for r in csv.DictReader(f) if r["File"] not in new and not (whole and r.get("Tool") == tool)]
-    LOG.parent.mkdir(parents=True, exist_ok=True)
-    with LOG.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=LOG_FIELDS, lineterminator="\n")
-        writer.writeheader()
-        for row in sorted(existing + rows, key=lambda r: r["File"]):
-            writer.writerow({k: row.get(k, "") for k in LOG_FIELDS})
+    existing = [r for r in assetlog.read_rows() if r["File"] not in new and not (whole and r.get("Tool") == tool)]
+    assetlog.write_rows(existing + rows)
 
 
 def part_of_name(description: str) -> str:
@@ -770,6 +759,7 @@ def write_models(models: list[Model], tool: str, recipe: str, only: str = "") ->
     chosen = [m for m in models if only.lower() in m.name.lower()]
     if not chosen:
         sys.exit(f"No model has {only} in its name.")
+    assetlog.read_rows()    # stops here, before a model is written, if the log can't be read
     rows = []
     print(f"{'File':52} {'Size W x D x H (cm)':>24} {'Tris':>6}  Slots")
     for model in chosen:

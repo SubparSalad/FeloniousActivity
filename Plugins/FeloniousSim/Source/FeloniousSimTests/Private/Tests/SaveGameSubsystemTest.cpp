@@ -7,6 +7,8 @@
 
 #include "Saving/SaveGameSubsystem.h"
 
+#include "Economy/EconomyComponent.h"
+#include "Growing/EquipmentRow.h"
 #include "Growing/PlantDataRows.h"
 #include "Growing/PlantGrowthComponent.h"
 #include "Growing/ProductBatchComponent.h"
@@ -19,6 +21,18 @@ namespace
 	{
 		return A.bHasPlant == B.bHasPlant && A.Stage == B.Stage && A.HeightCm == B.HeightCm && A.BudFill == B.BudFill
 			&& A.WaterLevel == B.WaterLevel && A.Yellowing == B.Yellowing && A.TipBurn == B.TipBurn;
+	}
+
+	bool SameMoney(const FEconomyView& A, const FEconomyView& B)
+	{
+		return A.bReady == B.bReady && A.Minute == B.Minute && A.Day == B.Day && A.CashCents == B.CashCents && A.Orders.Num() == B.Orders.Num();
+	}
+
+	// What a lamp hears when it asks the pot, on Begin Play, which notch to hang on.
+	bool StartsOnNotch(FAutomationTestBase& Test, const TCHAR* What, const UPlantGrowthComponent& Pot, int32 Notch)
+	{
+		const int32 Told = Pot.GetLampStartNotch(SimTests::FRoom::StarterLamp());
+		return Test.TestTrue(FString::Printf(TEXT("%s (notch %d, told %d)"), What, Notch, Told), Told == Notch);
 	}
 
 	// Deletes the tests' own save, so nothing is left from the last test. False if the save
@@ -129,6 +143,101 @@ bool FSaveComesBackTest::RunTest(const FString& Parameters)
 	}
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveLampHeightTest, "FeloniousActivity.Save.The lamp hangs where it was left",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FSaveLampHeightTest::RunTest(const FString& Parameters)
+{
+	SimTests::FPlantTables Tables;
+	if (!Tables.Read(*this))
+	{
+		return false;
+	}
+	constexpr int32 FirstNotch = 11; // 80 cm
+	constexpr int32 Raised = 17;     // 110 cm
+
+	// The first evening: a new run, and the player raises the lamp for the plant to grow up to.
+	{
+		SimTests::FRoom Evening;
+		if (!Evening.Open(*this, Tables, TEXT("ShortNotice"), false) || !ClearTestSave(*this, Evening))
+		{
+			return false;
+		}
+		UPlantGrowthComponent* Pot = Evening.AddPot(*this, Tables, TEXT("ShortNotice"), true);
+		if (Pot == nullptr)
+		{
+			return false;
+		}
+		// The pot has saved its seed by now, and with it that no lamp has told it anything. That
+		// must not read as a lamp left on the lowest notch, where it would burn the seedling.
+		StartsOnNotch(*this, TEXT("In a new run the lamp starts on its day-1 notch"), *Pot, FirstNotch);
+		SimTests::FRoom::HangLamp(*Pot);
+		SimTests::FRoom::MoveLamp(*Pot, Raised);
+		SimTests::FRoom::LookAfter(*Pot, 2 * 24);
+	}
+
+	// The second evening the pot starts before its lamp, and the third evening after it. Actors
+	// in a level start in no fixed order, so both happen.
+	FPlantLook AtTheEnd;
+	for (const bool bLampFirst : { false, true })
+	{
+		SimTests::FRoom Evening;
+		if (!Evening.Open(*this, Tables, TEXT("ShortNotice"), false))
+		{
+			return false;
+		}
+		UPlantGrowthComponent* Pot = Evening.AddPot(*this, Tables, TEXT("ShortNotice"), true, bLampFirst);
+		if (Pot == nullptr)
+		{
+			return false;
+		}
+		if (!bLampFirst)
+		{
+			SimTests::FRoom::HangLamp(*Pot);
+		}
+		StartsOnNotch(*this, bLampFirst ? TEXT("The lamp is where it was left when it starts first") : TEXT("The lamp is where it was left when the pot starts first"),
+			*Pot, Raised);
+		TestTrue(TEXT("fa.Look says where it hangs"), Pot->DebugDescribeLamp() == TEXT("on, 110 cm above the soil"));
+		SimTests::FRoom::LookAfter(*Pot, 24);
+		AtTheEnd = Pot->GetLook();
+	}
+
+	// What the player would notice: the plant grew on as if the game had never been closed.
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false))
+		{
+			return false;
+		}
+		UPlantGrowthComponent* NeverStopped = Room.AddPot(*this, Tables, TEXT("ShortNotice"), false);
+		if (NeverStopped == nullptr)
+		{
+			return false;
+		}
+		SimTests::FRoom::HangLamp(*NeverStopped);
+		SimTests::FRoom::MoveLamp(*NeverStopped, Raised);
+		SimTests::FRoom::LookAfter(*NeverStopped, 4 * 24);
+		TestTrue(TEXT("The plant grew just like one whose lamp was raised once and never moved"), SamePlant(AtTheEnd, NeverStopped->GetLook()));
+		StartsOnNotch(*this, TEXT("A pot that doesn't save has nothing to tell its lamp"), *NeverStopped, FirstNotch);
+
+		// The lowest notch is a place to leave a lamp too, not a lamp that was never hung.
+		UPlantGrowthComponent* Pot = Room.AddPot(*this, Tables, TEXT("ShortNotice"), true);
+		if (Pot == nullptr)
+		{
+			return false;
+		}
+		SimTests::FRoom::MoveLamp(*Pot, 0);
+		StartsOnNotch(*this, TEXT("A lamp left on the lowest notch stays there"), *Pot, 0);
+
+		if (!ClearTestSave(*this, Room))
+		{
+			return false;
+		}
+		StartsOnNotch(*this, TEXT("After Delete Save the next run's lamp starts on its day-1 notch"), *Pot, FirstNotch);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveMissingStrainTest, "FeloniousActivity.Save.A renamed strain does not lose the plant",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
@@ -201,9 +310,16 @@ bool FSaveDeletedStaysDeletedTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
+	SimTests::FMoneyTables MoneyTables;
+	if (!MoneyTables.Read(*this))
+	{
+		return false;
+	}
+
 	// One room and one game, as when New run is pressed and the level takes a moment to go.
 	FPlantLook OldPlant;
 	FPlantLook NewPlant;
+	FEconomyView NewMoneyLeft;
 	{
 		SimTests::FRoom Room;
 		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), false) || !ClearTestSave(*this, Room))
@@ -211,58 +327,91 @@ bool FSaveDeletedStaysDeletedTest::RunTest(const FString& Parameters)
 			return false;
 		}
 
-		// The run that is about to be deleted: a pot that saves, two days into its plant.
+		// The run that is about to be deleted: a harvest on the tray, the next plant two days
+		// old in the pot, and two days of texts on the phone.
 		UPlantGrowthComponent* Old = Room.AddPot(*this, Tables, TEXT("ShortNotice"), true);
+		UProductBatchComponent* OldTray = Room.AddTray(*this, Tables, true);
+		UEconomyComponent* OldMoney = Room.AddMoney(*this, MoneyTables, true);
 		USaveGameSubsystem* Save = Old ? USaveGameSubsystem::Get(Old) : nullptr;
-		if (Save == nullptr)
+		if (Save == nullptr || OldTray == nullptr || OldMoney == nullptr)
 		{
 			return false;
 		}
+		const FEconomyView DayOne = OldMoney->GetView();
 		SimTests::FRoom::HangLamp(*Old);
+		SimTests::FRoom::MoveLamp(*Old, 17);
+		SimTests::FRoom::GrowUntilRipe(*Old);
+		TestTrue(TEXT("The old run has a harvest on its tray"), Old->HarvestInto(OldTray) && OldTray->HasProduct());
+		Old->PlantSeed();
 		SimTests::FRoom::LookAfter(*Old, 50);
+		OldMoney->AdvanceGameMinutes(50 * 60);
 		TestTrue(TEXT("There was a run to continue before the delete"), Save->HasLoadedSave());
 		TestTrue(TEXT("The save can be deleted for a new run"), Save->DeleteSave());
 		TestTrue(TEXT("Deleting it is no trouble to tell the player about, and saving goes on for the new run"), Save->GetProblemRow().IsNone() && Save->CanSave());
 		TestFalse(TEXT("Right after the delete there is nothing to continue"), Save->HasLoadedSave());
 
-		// The old pot isn't gone the moment the button is pressed. It grows on for a few hours and
-		// would save itself in every one of them, as it always does.
+		// The old room isn't gone the moment the button is pressed. It plays on for a few hours, and
+		// the pot, the tray and the money side each save themselves in every one of them, as always.
+		const int32 RefusedBefore = Save->GetOldRunWritesRefused();
 		SimTests::FRoom::LookAfter(*Old, 5);
+		const int32 RefusedPot = Save->GetOldRunWritesRefused();
+		OldTray->AdvanceGameHours(5);
+		const int32 RefusedTray = Save->GetOldRunWritesRefused();
+		OldMoney->AdvanceGameMinutes(5 * 60);
+		const int32 RefusedMoney = Save->GetOldRunWritesRefused();
 		OldPlant = Old->GetLook();
 		TestTrue(TEXT("The old plant grew on after the delete"), OldPlant.bHasPlant && OldPlant.HeightCm > 1.f);
-		TestTrue(TEXT("Every one of its saves was refused"), Save->GetOldRunWritesRefused() >= 5);
+		TestTrue(TEXT("Every one of the pot's saves was refused"), RefusedPot - RefusedBefore >= 5);
+		TestTrue(TEXT("The tray's were refused too"), RefusedTray > RefusedPot);
+		TestTrue(TEXT("And the money side's"), RefusedMoney > RefusedTray);
 		TestFalse(TEXT("So there is still nothing to continue"), Save->HasLoadedSave());
 
-		// What begins play now is the new run: the same pot in the level opened again. It finds
-		// nothing of the old plant in the save...
+		// What begins play now is the new run: the same room in the level opened again. It finds
+		// nothing of the old one in the save...
 		UPlantGrowthComponent* New = Room.AddPot(*this, Tables, TEXT("ShortNotice"), true);
 		const UPlantGrowthComponent* NeverSaved = Room.AddPot(*this, Tables, TEXT("ShortNotice"), false);
-		if (New == nullptr || NeverSaved == nullptr)
+		const UProductBatchComponent* NewTray = Room.AddTray(*this, Tables, true);
+		UEconomyComponent* NewMoney = Room.AddMoney(*this, MoneyTables, true);
+		if (New == nullptr || NeverSaved == nullptr || NewTray == nullptr || NewMoney == nullptr)
 		{
 			return false;
 		}
 		TestTrue(TEXT("The new run's pot starts from its seed, not with the deleted plant"),
 			SamePlant(New->GetLook(), NeverSaved->GetLook()) && !SamePlant(New->GetLook(), OldPlant));
+		TestTrue(TEXT("Its tray is empty"), !NewTray->HasProduct());
+		TestTrue(TEXT("Its money side is back on day 1"), SameMoney(NewMoney->GetView(), DayOne) && !SameMoney(NewMoney->GetView(), OldMoney->GetView()));
+		StartsOnNotch(*this, TEXT("Its lamp hangs on the day-1 notch, not where the old run left it"), *New, 11);
 
-		// ...and it saves, while the old pot, still growing beside it under the same name, can't write over it.
+		// ...and it saves, while the old room, still playing beside it under the same names, can't write over it.
 		SimTests::FRoom::HangLamp(*New);
 		SimTests::FRoom::LookAfter(*New, 20);
+		NewMoney->AdvanceGameMinutes(20 * 60);
 		SimTests::FRoom::LookAfter(*Old, 3);
+		OldTray->AdvanceGameHours(3);
+		OldMoney->AdvanceGameMinutes(3 * 60);
 		NewPlant = New->GetLook();
+		NewMoneyLeft = NewMoney->GetView();
 		TestTrue(TEXT("The new plant is growing, and is not the old one"), NewPlant.bHasPlant && !SamePlant(NewPlant, Old->GetLook()));
 		TestTrue(TEXT("The new run can be continued from the title in this same session"), Save->HasLoadedSave());
 	}
 
-	// The game closed and opened again: the save holds the new run's plant, as it was left.
+	// The game closed and opened again: the save holds the new run, as it was left.
 	{
 		SimTests::FRoom Room;
 		if (!Room.Open(*this, Tables, TEXT("ShortNotice"), true))
 		{
 			return false;
 		}
+		const UEconomyComponent* Money = Room.AddMoney(*this, MoneyTables, true);
+		if (Money == nullptr)
+		{
+			return false;
+		}
 		USaveGameSubsystem* Save = USaveGameSubsystem::Get(Room.Pot);
 		TestTrue(TEXT("The next start finds a run to continue"), Save != nullptr && Save->HasLoadedSave());
 		TestTrue(TEXT("It is the new run's plant, not the deleted one"), SamePlant(Room.Pot->GetLook(), NewPlant) && !SamePlant(Room.Pot->GetLook(), OldPlant));
+		TestTrue(TEXT("The deleted run's harvest is not on the tray"), !Room.Tray->HasProduct());
+		TestTrue(TEXT("The jar and the day are the new run's"), SameMoney(Money->GetView(), NewMoneyLeft));
 		if (!ClearTestSave(*this, Room))
 		{
 			return false;

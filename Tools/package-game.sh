@@ -4,7 +4,7 @@
 #
 # Usage:
 #   bash Tools/package-game.sh             a test build for yourself: the console, stat commands and log work
-#   bash Tools/package-game.sh --shipping  a build for somebody else: everything committed, with a new version
+#   bash Tools/package-game.sh --shipping  a build for somebody else: everything committed and pushed, with a new version
 #
 # Builds go to ~/Dev/Builds, each in a folder of its own, such as test-2027-03-14-1530
 # or 0.1.0. Put BUILDS_DIR=/some/folder in front to use another place.
@@ -51,6 +51,11 @@ if [[ "$KIND" == "Shipping" ]]; then
   python3 "$REPO_ROOT/Tools/versions.py" --release || exit 1
   if [[ -n "$CHANGES" ]]; then
     stop "These changes aren't committed yet. Commit and push them first, then package again:"$'\n'"$CHANGES"
+  fi
+  # Committed isn't enough: a commit that only this PC has can't be built again from GitHub.
+  # This looks at what Git remembers of GitHub from the last push or pull, so it needs no network.
+  if [[ -n "$(git -C "$REPO_ROOT" rev-list -1 HEAD --not --remotes)" ]]; then
+    stop "The last commit isn't on GitHub yet. Push it first (in VS Code: Sync Changes), then package again."
   fi
   NAME="$VERSION"
 else
