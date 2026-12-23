@@ -834,6 +834,13 @@ namespace EconomySim
 		{
 			return EOfferResult::NotAtDoor;
 		}
+		// A haggling customer is remembered by the bag's numbers, not the bag, so with two players
+		// the same bag could go to the next one too, and both pay. Nothing moves until they're answered.
+		if (std::any_of(Economy.Orders.begin(), Economy.Orders.end(),
+			[OrderId](const FOrder& Other) { return Other.Id != OrderId && Other.Status == EOrderStatus::Haggling; }))
+		{
+			return EOfferResult::AnswerFirst;
+		}
 		OpenTo(Economy, Setup, *Order, OutEvents);
 		if (!std::isfinite(Bag.Grams) || Bag.Grams > MaxBagGrams || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
 		{
