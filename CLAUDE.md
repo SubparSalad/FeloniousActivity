@@ -10,6 +10,8 @@ Read this before every task in this repository. It holds the decisions already m
 
 **The demo's bar:** the one-room demo has to be the perfect weed simulator, and no proper demo is released before it is. After version one's fun check come the eight must-haves of [the grower's cut](docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator). Version one stays the early private build.
 
+**The demo room is also the debug room.** `L_Studio` is both; there's no separate test scene. Everything new must be reachable and inspectable there: give it a `fa.` command or `fa.Look` lines where that helps testing (`Public/Debug/DebugRoom.h`, [docs/guides/debug-room.md](docs/guides/debug-room.md)).
+
 ## Who you are working with
 
 The developer is the director, designer and tester, and is new to coding. You write the code.
