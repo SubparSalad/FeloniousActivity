@@ -308,3 +308,10 @@ New ideas, by number. One gets built after you keep it.
 13. [After the arrest](after-the-arrest.md): What happens when you get caught.
 14. [Corvale: the town past the one-room demo](world/README.md): The town past the front door, with maps.
 15. [The invented product line](products.md): The invented products, the strangest page here.
+
+## Not sorted yet
+
+These arrived without being added to a part of the game in `Tools/status/systems.toml`.
+
+- [docs/research/cannabis-books.md](research/cannabis-books.md)
+- [docs/resume/growing-true-to-life.md](resume/growing-true-to-life.md)
