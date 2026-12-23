@@ -6,5 +6,6 @@ A player's run lives in their own browser, so a new page has to open what an old
 | --- | --- |
 | `2026-12-22-haggle.save` | Day 1, 6 p.m.: the plant is growing, the door is open, and Lenny is haggling over a quarter |
 | `2026-12-23-before-stickers.save` | Day 10, from before the sticker book: five bags sold, two harvests, the first rent paid and a plant growing |
+| `2026-12-23-before-personal-lines.save` | Day 10, from before regulars told anything about themselves: all three have been to the door, and a second plant is growing |
 
 Add one when a change alters what a save holds or what it means, made with the page from before the change. Never edit or remove one.

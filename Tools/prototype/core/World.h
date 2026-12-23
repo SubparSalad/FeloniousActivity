@@ -33,6 +33,10 @@ namespace Proto
 	using EconomySim::FMinute;
 
 	inline constexpr const char* GameRulesRow = "VersionOne";
+	// DT_Barks' situations for what people tell about themselves, never picked at random: the steps,
+	// and the lines that wait for a moment, which the situation names after this start.
+	inline constexpr const char* PersonalSituation = "Personal";
+	inline constexpr const char* RareSituation = "PersonalRare_";
 
 	// One row of DT_Barks: a line somebody says when something comes up.
 	struct FBarkRow

@@ -466,8 +466,31 @@ namespace Proto
 			const EconomySim::FCustomer& Customer = Setup().Customers[Index];
 			const EconomySim::FCustomerState& State = R.Economy.Customers[Index];
 			Json.Object().Str("customer", Customer.Name).Int("paysPerGramCents", Customer.PaysPerGram).Int("limitPerGramCents", Customer.HaggleLimitPerGram);
-			Json.Int("budgetLeftCents", State.BudgetLeft).Int("visits", State.Visits).Close();
+			Json.Int("budgetLeftCents", State.BudgetLeft).Int("visits", State.Visits);
+			// Who is on which step: what they have told, and the step that comes next.
+			std::string Next;
+			int Steps = 0;
+			int Done = 0;
+			for (const FBarkRow& Row : W.Barks)
+			{
+				if (Row.Speaker == Customer.Name && Row.Situation == PersonalSituation)
+				{
+					++Steps;
+					Done += WasTold(Row.Name) ? 1 : 0;
+					Next = Next.empty() && !WasTold(Row.Name) ? Row.Name : Next;
+				}
+			}
+			Json.Int("steps", Steps).Int("stepsTold", Done).Str("nextStep", Next).Array("told");
+			for (const std::string& Told : R.Told)
+			{
+				const FBarkRow* Row = W.Bark(Told);
+				if (Row != nullptr && Row->Speaker == Customer.Name)
+				{
+					Json.StrItem(Told);
+				}
+			}
+			Json.Close().Close();
 		}
-		return Json.Close().Close().Text();
+		return Json.Close().Int("toldDay", R.ToldDay).Close().Text();
 	}
 }

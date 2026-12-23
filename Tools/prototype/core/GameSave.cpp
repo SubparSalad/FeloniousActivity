@@ -58,6 +58,11 @@ namespace Proto
 			WokeSoaked = 28,
 			WateredToday = 29,
 			AwayDay = 30,    // one waiting text a game day (Away.cpp)
+			// Save note: 31 to 33 arrived with what people tell you. A save from before has none of them and
+			// opens with nothing told. A reader skips tags it doesn't know, so ExtrasVersion stays 1.
+			Told = 31,          // one row name per line said, in the order they were said
+			BoughtOwnGrown = 32, // one regular per entry
+			ToldDay = 33,
 		};
 
 		void WriteMessage(FFieldWriter& Out, std::uint16_t Tag, const FMessage& Message)
@@ -355,6 +360,15 @@ namespace Proto
 			Object.WriteString(2, Row);
 			Extras.WriteObject(EExtra::LastRow, Object);
 		}
+		for (const std::string& Row : R.Told)
+		{
+			Extras.WriteString(EExtra::Told, Row);
+		}
+		for (const std::string& Name : R.BoughtOwnGrown)
+		{
+			Extras.WriteString(EExtra::BoughtOwnGrown, Name);
+		}
+		Extras.WriteInt32(EExtra::ToldDay, R.ToldDay);
 		Extras.WriteInt32(EExtra::WokeDay, R.Today.WokeDay);
 		Extras.WriteInt32(EExtra::AwayDay, R.AwayDay);
 		Extras.WriteFloat(EExtra::TipBurnBefore, R.Today.TipBurnBefore);
@@ -612,6 +626,9 @@ namespace Proto
 			Object.ReadString(2, Row);
 			Loaded.LastRow[About] = Row;
 		}
+		Loaded.Told = Extras.ReadStrings(EExtra::Told);
+		Loaded.BoughtOwnGrown = Extras.ReadStrings(EExtra::BoughtOwnGrown);
+		Extras.ReadInt32(EExtra::ToldDay, Loaded.ToldDay);
 		static_cast<DaySim::FDay&>(Loaded.Today) = DaySim::FirstDay(Loaded.Economy.Minute); // for a save from before the day was kept
 		Extras.ReadInt32(EExtra::WokeDay, Loaded.Today.WokeDay);
 		Extras.ReadInt32(EExtra::AwayDay, Loaded.AwayDay);

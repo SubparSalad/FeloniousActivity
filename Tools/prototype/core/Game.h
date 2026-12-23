@@ -22,6 +22,7 @@
 #include "Playtest/SessionLog.h"
 #include "Saving/SaveSections.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -191,6 +192,11 @@ namespace Proto
 		CraftSim::FRandom Story;                   // which of a character's lines comes next
 		std::map<std::string, std::string> LastRow; // by speaker and situation, so a line doesn't repeat at once
 
+		// What the regulars have told about themselves (docs/story/characters.md, "How you find things out")
+		std::vector<std::string> Told;           // DT_Barks rows, as they were said: none is said twice
+		std::vector<std::string> BoughtOwnGrown; // regulars who have had a bag you grew
+		int ToldDay = 0;                         // the game day of the last one: one a day, over everybody
+
 		// The door
 		bool bDoorOpen = false;
 		int Caller = 0;                     // the order at the front of the hallway, or 0
@@ -301,6 +307,14 @@ namespace Proto
 		void Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId = 0);
 		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StashName, bStash); }
 		const std::string& ProductOnSale() const { return DaySim::NameOnSale(R.ProductName, W.StashName); }
+
+		// ---- What people tell you
+		// After a sale: perhaps one more line at the door, about the person who bought the bag.
+		void OpenUp(const std::string& Speaker, const EconomySim::FEvent& Sale, bool bFirstVisit, const FMention& Mention);
+		// The line they would say now: a PersonalRare_ whose moment it is and whose steps above are told, or their next step. Null when all is said.
+		const FBarkRow* NextPersonal(const std::string& Speaker, bool bFirstOwnGrown) const;
+		bool IsTheMoment(const std::string& When, bool bFirstOwnGrown) const; // what follows PersonalRare_
+		bool WasTold(const std::string& Row) const { return std::find(R.Told.begin(), R.Told.end(), Row) != R.Told.end(); }
 
 		// ---- What is true right now
 		float PlantHeight() const;
