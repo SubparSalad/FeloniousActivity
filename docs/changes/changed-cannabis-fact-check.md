@@ -1,0 +1,1 @@
+The research page on the cannabis books gains a fact check of the game's times, sizes and strengths: the proportions are true, plant speed is bent on purpose, and two sets of text lines need correcting.

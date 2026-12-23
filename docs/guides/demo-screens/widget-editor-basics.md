@@ -115,7 +115,7 @@ Unreal calls the way a box is painted its **brush**.
 
 ## Seeing it in the game: a test level
 
-You don't need to play the whole game to look at one screen. Make this once.
+You don't need to play the whole game to look at one screen. Make this once. It's only a scratch pad: check the finished screen in `L_Studio`.
 
 1. **File → New Level → Basic → Create.** (An empty level is black, and dark panels don't show on it.) Then **File → Save Current Level As**, open the folder `Content/FeloniousActivity/Maps`, name it `L_ScreenTest`, **Save**.
 2. **Window → World Settings.** Set **GameMode Override** to **GameModeBase**, so the game's own HUD stays out of the picture.
