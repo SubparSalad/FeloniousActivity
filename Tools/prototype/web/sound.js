@@ -40,39 +40,21 @@ export function createSound(settings, picks = PICKS) {
     if (!Context) return;
     // On an iPhone this lets your own music play on, and the switch on its side keep the game quiet.
     try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (error) { /* an older one */ }
+    let fresh = null;
     try {
-      audio = new Context();
-    } catch (error) {
-      audio = null;
+      fresh = new Context();
+      bus = mixer(fresh);
+    } catch (error) { // a browser without the parts: the game plays on in silence
+      if (fresh) fresh.close().catch(() => {});
       return;
     }
-    // Sound -> its group -> master -> a gentle limiter -> a hard ceiling -> the door, which fades.
-    const door = audio.createGain();
-    const ceiling = audio.createWaveShaper();
-    ceiling.curve = ceilingCurve(MIX.ceiling);
-    ceiling.oversample = '2x';
-    const limiter = audio.createDynamicsCompressor();
-    limiter.threshold.value = -14;
-    limiter.knee.value = 8;
-    limiter.ratio.value = 6;
-    limiter.attack.value = 0.003;
-    limiter.release.value = 0.12;
-    const master = audio.createGain();
-    master.connect(limiter).connect(ceiling).connect(door).connect(audio.destination);
-    const duck = audio.createGain(); // the background goes down under a knock or a buzz
-    duck.connect(master);
-    const groups = {};
-    for (const name of ['Cues', 'Effects', 'Background']) {
-      groups[name] = audio.createGain();
-      groups[name].connect(name === 'Background' ? duck : master);
-    }
-    bus = { door, master, duck, groups };
+    audio = fresh;
     if (been) {
-      door.gain.setValueAtTime(0, audio.currentTime);
-      door.gain.linearRampToValueAtTime(1, audio.currentTime + RETURN_S);
+      bus.door.gain.setValueAtTime(0, audio.currentTime);
+      bus.door.gain.linearRampToValueAtTime(1, audio.currentTime + RETURN_S);
     }
     been = true;
-    volumes();
+    volumes(true);
     if (scene) places();
   }
 
@@ -99,10 +81,11 @@ export function createSound(settings, picks = PICKS) {
     if (audio && audio.state !== 'running') audio.resume().catch(() => {});
   }
 
-  function volumes() {
+  // At once for a new start, or the first sound would come in late. Otherwise a slider glides.
+  function volumes(atOnce = false) {
     if (!audio) return;
     const now = audio.currentTime;
-    const set = (gain, value) => gain.setTargetAtTime(value, now, 0.015);
+    const set = (gain, value) => (atOnce ? gain.setValueAtTime(value, now) : gain.setTargetAtTime(value, now, 0.015));
     set(bus.master.gain, settings.get('Mute') === true ? 0 : MIX.lift * settings.get('MasterVolume') / 100);
     for (const name of Object.keys(bus.groups)) set(bus.groups[name].gain, settings.get(`${name}Volume`) / 100);
   }
@@ -198,7 +181,7 @@ export function createSound(settings, picks = PICKS) {
     wakeOn(target) {
       for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) target.addEventListener(type, wake, true);
     },
-    volumes,
+    volumes: () => volumes(),
     play,
     // Water running for as long as the can is tipped.
     pouring(on) { run('Pouring', picks.Pouring.group, on ? picks.Pouring.loud : 0, on ? 0.03 : 0.06); },
@@ -212,6 +195,31 @@ export function createSound(settings, picks = PICKS) {
     },
     stop,
   };
+}
+
+// Sound -> its group -> master -> a gentle limiter -> a hard ceiling -> the door, which fades.
+function mixer(audio) {
+  const door = audio.createGain();
+  const ceiling = audio.createWaveShaper();
+  ceiling.curve = ceilingCurve(MIX.ceiling);
+  ceiling.oversample = '2x';
+  const limiter = audio.createDynamicsCompressor();
+  limiter.threshold.value = -14;
+  limiter.knee.value = 8;
+  limiter.ratio.value = 6;
+  limiter.attack.value = 0.001;
+  limiter.release.value = 0.12;
+  const master = audio.createGain();
+  master.gain.value = 0; // volumes() sets it
+  master.connect(limiter).connect(ceiling).connect(door).connect(audio.destination);
+  const duck = audio.createGain(); // the background goes down under a knock or a buzz
+  duck.connect(master);
+  const groups = {};
+  for (const name of ['Cues', 'Effects', 'Background']) {
+    groups[name] = audio.createGain();
+    groups[name].connect(name === 'Background' ? duck : master);
+  }
+  return { door, master, duck, groups };
 }
 
 // A curve that leaves quiet and middling sound alone and bends anything near the top under the ceiling.

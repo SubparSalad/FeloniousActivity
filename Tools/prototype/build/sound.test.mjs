@@ -66,6 +66,14 @@ await test('the numbers are ones the mix can use', () => {
   for (const [name, { at, hard }] of Object.entries(KNOCKS)) check(at.length === hard.length, `${name} has ${at.length} knocks and ${hard.length} strengths`);
 });
 
+await test('the room stays well under the hands', () => {
+  for (const spot of ['closet', 'opened', 'table', 'door', 'bed']) {
+    const all = Math.hypot(...Object.values(PLACES).map((place) => place[spot] || 0));
+    check(all > 0, `the ${spot} is silent`);
+    check(all <= 0.25, `at the ${spot}, everything that runs on adds up to ${all.toFixed(2)}. More than 0.25 tires the ear`);
+  }
+});
+
 await test('no bare tones: nothing is made from an oscillator', () => {
   for (const file of ['sound.js', 'samples.js', 'soundscene.js']) check(!/createOscillator/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} makes a tone`);
 });

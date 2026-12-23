@@ -44,7 +44,7 @@ export function createSamples(takes, order) {
   function get(name) {
     if (ready.has(name) || !takes[name]) return Promise.resolve();
     if (!coming.has(name)) {
-      coming.set(name, fetch(new URL(`./sounds/${takes[name].file}`, import.meta.url))
+      coming.set(name, Promise.resolve().then(() => fetch(new URL(`./sounds/${takes[name].file}`, import.meta.url)))
         .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(String(answer.status)))))
         .then(decode)
         .then((buffer) => { ready.set(name, { buffer, starts: startsOf(buffer, takes[name]), every: takes[name].every }); })

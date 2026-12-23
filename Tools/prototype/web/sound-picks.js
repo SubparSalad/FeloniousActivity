@@ -79,10 +79,11 @@ export const KNOCKS = {
 
 // What each part of the room sounds like: how loud a sound that runs on is while you stand there.
 // opened is for the closet once its door is open. Quiet and dark away from the plant, alive beside it.
+// All of a place together stays under 0.25: about 15 dB below what your hands do, or it tires the ear.
 export const PLACES = {
-  LampHum: { closet: 0.3, opened: 0.6, table: 0.07, door: 0.04, bed: 0.07 },
+  LampHum: { closet: 0.06, opened: 0.12, table: 0.02, door: 0.01, bed: 0.02 },
 };
 
 // The whole mix. lift turns everything up to suit a phone's speaker, ceiling is the highest a peak may
 // reach (1 is the most there is), and a knock or a buzz pushes the background down to duckTo for duckFor.
-export const MIX = { lift: 1.95, ceiling: 0.84, duckTo: 0.4, duckFor: 0.9 };
+export const MIX = { lift: 3.8, ceiling: 0.84, duckTo: 0.4, duckFor: 0.9 };
