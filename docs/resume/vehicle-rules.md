@@ -1,5 +1,4 @@
 # Resume: finish the vehicle and delivery rules
-
 **Status (23 December 2026, 18:00 UTC):** paused at the developer's ask (a later version). Pushed on `claude/project-thread-otargv` with main merged at 150ff1d; no pull request.
 
 **Decisions:** a stop keeps the load found at the window; only a reason not yet ticketed gets a second stop within the hours.
