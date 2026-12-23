@@ -210,7 +210,7 @@ namespace HallwaySim
 		ECause Cause = ECause::StoryDay;
 		int Day = 0;                // StoryDay only: which day
 		EMood Mood = EMood::Any;
-		int AfterMinutes = 0;       // never sooner than this after its cause
+		int AfterMinutes = 0;       // above 0: this long after its cause, on the minute, if the window is open then
 		int FromMinute = 0;         // the window, in minutes after midnight
 		int ToMinute = 0;
 		bool bTodayOnly = false;    // if today's window has gone, it doesn't happen
@@ -280,10 +280,13 @@ namespace HallwaySim
 	// Mood is Friendly or NotFriendly.
 	std::vector<FPlannedVisit> PlanVisits(const FSetup& Setup, ECause Cause, FMinute CauseMinute, EMood Mood, std::uint64_t Seed);
 
-	// The minute one visit happens if its cause happens at CauseMinute: inside its window,
-	// at least AfterMinutes later, today or on the next day the window is still open. Never
-	// if it is for today only and today's window has gone. For ENoAnswer::Tomorrow, plan the
-	// same visit again with CauseMinute set to the next midnight.
+	// The minute one visit happens if its cause happens at CauseMinute: always inside its
+	// window, and never before the cause. A row that names a delay (AfterMinutes above 0)
+	// comes that long after the cause, on the minute, when the window is open then. Every
+	// other time the day's dice pick the minute: in what is left of today's window, or in
+	// the next day's if today's has closed. Never if it is for today only and today's
+	// window has gone. For ENoAnswer::Tomorrow, plan the same visit again with CauseMinute
+	// set to the next midnight.
 	FMinute PlanVisit(const FSetup& Setup, int Visit, FMinute CauseMinute, std::uint64_t Seed);
 
 	// ---- At the door ----
@@ -306,6 +309,9 @@ namespace HallwaySim
 
 	// What someone does from walking in to giving up, if nobody opens. The game plays each
 	// cue as its minute passes, and drops the rest once the door opens or they leave.
+	// With LeaveMinute still Never (a planned visit that hasn't stepped up) they only walk
+	// in and knock. Plan again once StepUp has set it, with the minute they stepped up as
+	// KnockMinute, for the later knocks and the giving up.
 	std::vector<FCue> PlanKnocks(const FSetup& Setup, int Person, FMinute KnockMinute, FMinute LeaveMinute, double WalkCentimetres);
 
 	// Someone who wants your door: a customer's order or a planned visit.
