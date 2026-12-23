@@ -3,10 +3,16 @@
 //
 // The list is the balance sweep's own, Tools/balance/levers.csv: the rows with "yes" under
 // Slider. A number tried on the page and a number measured by the sweep are therefore the same
-// cell of the same table. No file in the project changes here: core.js puts the changed text
-// into the copy of the tables that the page carries.
+// cell of the same table. A change to a game rule also goes into the Phone row, the same rules at
+// a phone's pace. No file in the project changes here: core.js puts the changed text into the copy
+// of the tables that the page carries.
 
 const LEVERS = 'Tools/balance/levers.csv';
+const GAME_RULES = 'Data/Core/DT_GameRules.csv';
+
+// The new runs' rules at a phone's pace (docs/mobile-game.md, step 6). A lever names the rows at the
+// PC game's pace; a game rule's number in this row can differ, such as the shorter day.
+export const PHONE_ROW = 'Phone';
 
 // The cells of one line and where each stands in it, read the way the simulation reads them:
 // commas between cells, and quotes around a cell with commas of its own.
@@ -42,7 +48,7 @@ export function createNumbers(read) {
     return { line, ...cells(lines[line])[at] };
   }
 
-  const sliders = readRows(read(LEVERS)).filter((lever) => lever.Slider === 'yes').map((lever) => {
+  const levers = readRows(read(LEVERS)).filter((lever) => lever.Slider === 'yes').map((lever) => {
     const place = { name: lever.Lever, table: lever.Table, rows: lever.Rows.split(';'), column: lever.Columns };
     if (lever.Change !== 'set' || /[;*]/.test(place.column) || place.rows.includes('*')) {
       throw new Error(`${LEVERS}, ${place.name}: a slider sets one column of one table, in rows it names`);
@@ -51,24 +57,37 @@ export function createNumbers(read) {
     const lines = tables.get(place.table).split('\n');
     const [game, ...others] = place.rows.map((row) => Number(find(lines, place, row).text));
     if (others.some((other) => other !== game)) throw new Error(`${LEVERS}, ${place.name}: its rows don't hold the same number`);
-    const stops = [...new Set([...lever.Values.split(';').map(Number), game])].sort((a, b) => a - b);
-    return { ...place, title: lever.Name, means: lever.Means, format: lever.Format, stops, game };
+    // A change to a game rule goes into the Phone row too, whose own number may differ.
+    const rules = place.table === GAME_RULES;
+    const phoneGame = rules ? Number(find(lines, place, PHONE_ROW).text) : game;
+    const rows = rules ? [...place.rows, PHONE_ROW] : place.rows;
+    const stops = [...new Set([...lever.Values.split(';').map(Number), game, phoneGame])].sort((a, b) => a - b);
+    return { ...place, rows, title: lever.Name, means: lever.Means, format: lever.Format, stops, game, phoneGame };
   });
 
-  // Only numbers that have a slider, inside its ends, and only where they differ from the game's.
-  function clean(changes = {}) {
+  // The sliders as a run at a phone's pace (true) or the PC game's (false) has them: "the game's" is its number.
+  const slidersFor = (phone) => levers.map(({ game, phoneGame, ...lever }) => ({ ...lever, game: phone ? phoneGame : game }));
+
+  // Only numbers that have a slider, inside its ends.
+  function bound(changes = {}) {
     const kept = {};
-    for (const { name, format, stops, game } of sliders) {
+    for (const { name, format, stops } of levers) {
       if (!Number.isFinite(changes[name])) continue;
       const inside = Math.min(stops.at(-1), Math.max(stops[0], changes[name]));
-      const value = format === 'hour' ? Math.round(inside) : inside; // that column holds whole hours
-      if (value !== game) kept[name] = value;
+      kept[name] = format === 'hour' ? Math.round(inside) : inside; // that column holds whole hours
     }
     return kept;
   }
 
+  // And of those, only where they differ from the game's at the run's pace.
+  function clean(changes, phone = false) {
+    const own = new Map(slidersFor(phone).map(({ name, game }) => [name, game]));
+    return Object.fromEntries(Object.entries(bound(changes)).filter(([name, value]) => value !== own.get(name)));
+  }
+
   return {
-    sliders,
+    sliders: slidersFor(false),
+    slidersFor,
     clean,
 
     // Every table a slider reaches, as [path, text], with these changes in it and the game's own
@@ -76,7 +95,7 @@ export function createNumbers(read) {
     tables(changes) {
       return [...tables].map(([path, text]) => {
         const lines = text.split('\n');
-        for (const slider of sliders) {
+        for (const slider of levers) {
           if (slider.table !== path || !(slider.name in changes)) continue;
           for (const row of slider.rows) {
             const { line, start, end } = find(lines, slider, row);
@@ -92,13 +111,16 @@ export function createNumbers(read) {
       const pairs = Object.entries(changes).map(([name, value]) => `${name}=${value}`);
       return save && pairs.length ? `${save}.${pairs.join(',')}` : save;
     },
+    // Which row the run plays by is in the save, and only the core can read it, so a change only
+    // goes here if it is the game's own number at both paces.
     split(text) {
       const dot = text.indexOf('.');
       if (dot < 0) return { save: text, changes: {} };
       const pairs = text.slice(dot + 1).split(',').map((pair) => pair.match(/^(\w+)=(\d+(?:\.\d+)?)$/));
       // Something else behind the dot: leave it on, and the core refuses the whole of it.
       if (pairs.includes(null)) return { save: text, changes: {} };
-      return { save: text.slice(0, dot), changes: clean(Object.fromEntries(pairs.map(([, name, value]) => [name, Number(value)]))) };
+      const changes = bound(Object.fromEntries(pairs.map(([, name, value]) => [name, Number(value)])));
+      return { save: text.slice(0, dot), changes: { ...clean(changes), ...clean(changes, true) } };
     },
   };
 }
