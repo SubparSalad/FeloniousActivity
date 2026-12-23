@@ -8,6 +8,14 @@ import { painter } from './dom.js';
 import { reasonText } from './words.js';
 
 const SOIL = { x: 190, y: 424 };   // the middle of the soil: the plant grows from here
+
+// A few glints around the top of the plant, for the moment it reaches a new stage.
+// Drawn where the plant is: from the middle of the soil, with up as minus.
+const GLINT = 'M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z';
+function sparkles(topY) {
+  return [[-30, 2, 1], [26, -6, 0.8], [-6, -22, 1.2], [38, 12, 0.7], [-40, 14, 0.75]].map(([dx, dy, size], i) => (
+    `<g transform="translate(${dx} ${topY + dy}) scale(${size})"><path class="glint" style="animation-delay:${i * 0.11}s" d="${GLINT}" fill="#f6e9a8"/></g>`)).join('');
+}
 const CEILING = 34;
 const FLOOR = 484;
 const SHELF_Y = 322;
@@ -95,11 +103,12 @@ export function createCloset(game) {
       const lamp = { on: true, heightCm: view.lamp.heightCm, distanceCm: view.lamp.gapCm, bestCm: ui.rules.lamp.bestGapCm, burnCm: ui.rules.lamp.burnGapCm };
 
       paint(root, 'clock', view.clock.minute, () => art.clock(view.clock.minute));
-      paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, page.sprout], () => {
+      paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, page.sprout, page.stageGlow], () => {
         if (!pot.planted) { topY = 0; return ''; }
         const drawn = drawPlant(pot);
         topY = drawn.topY;
-        return page.sprout ? `<g class="sprout-pop">${drawn.svg}</g>` : drawn.svg;
+        if (page.sprout) return `<g class="sprout-pop">${drawn.svg}</g>`;
+        return page.stageGlow ? `<g class="stage-pop">${drawn.svg}</g>${sparkles(topY)}` : drawn.svg;
       });
       paint(root, 'light', [lamp, topY], () => drawLight(lamp, topY));
       paint(root, 'lamp', lamp.heightCm, () => drawLamp(lamp, CEILING - SOIL.y));

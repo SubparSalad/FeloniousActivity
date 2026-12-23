@@ -214,6 +214,13 @@ namespace CaseSim
 
 		// Adds up strength by kind into a case strength: each kind up to its cap,
 		// then the corroboration bonus for every independent source past the first.
+		// What a case counts for once this many independent sources add to it.
+		float CorroborationTimes(const FRules& Rules, int Sources)
+		{
+			const int Extra = Sources > 1 ? ClampInt(Sources - 1, 0, ClampInt(Rules.MaxCorroboratingSources, 0, SourceCount)) : 0;
+			return 1.f + Clamp(Rules.CorroborationPercent, 0.f, 200.f) / 100.f * static_cast<float>(Extra);
+		}
+
 		FBreakdown Aggregate(const FData& Data, const float (&ByKind)[EvidenceCount])
 		{
 			FBreakdown Split;
@@ -240,8 +247,7 @@ namespace CaseSim
 					++Split.Sources;
 				}
 			}
-			const int Extra = Split.Sources > 1 ? ClampInt(Split.Sources - 1, 0, ClampInt(Rules.MaxCorroboratingSources, 0, SourceCount)) : 0;
-			Split.CorroborationTimes = 1.f + Clamp(Rules.CorroborationPercent, 0.f, 200.f) / 100.f * static_cast<float>(Extra);
+			Split.CorroborationTimes = CorroborationTimes(Rules, Split.Sources);
 			Split.Total = Sum * Split.CorroborationTimes;
 			return Split;
 		}
@@ -1339,28 +1345,149 @@ namespace CaseSim
 			const FItem& Item = Case.Items[Index];
 			Weight[Index] = ItemValue(Case, Data, Item, LiveView(Case), false) * AffidavitWeight(Case, Row, Type, Place, Item);
 		}
-		int Written = 0;
-		// The strongest item of each source first, so the affidavit shows every source...
-		for (int Source = 0; Source < SourceCount && Written < Room; ++Source)
+
+		// The detective lists the items that count for most with the judge, who adds them
+		// up as Aggregate does: each kind up to its cap, a source counted once it is strong
+		// enough, and the whole made stronger by every extra source. Listing the strongest
+		// item of every source instead filled a noisy seller's affidavit with tips and left
+		// the undercover buys out.
+		//
+		// The strongest few items of each kind, strongest first, and what the first one, two
+		// and so on of them count for.
+		int Top[EvidenceCount][MaxAffidavitItems] = {};
+		int TopCount[EvidenceCount] = {};
+		float KindStrength[EvidenceCount][MaxAffidavitItems + 1] = {};
+		for (int Index = 0; Index < Count && Room > 0; ++Index)
 		{
-			int Best = -1;
-			for (int Index = 0; Index < Count; ++Index)
+			const int Kind = KindIndex(Case.Items[Index].Kind);
+			if (Kind < 0 || Kind >= EvidenceCount || !Data.Evidence[Kind].bActive || !(Weight[Index] > 0.f))
 			{
-				const int Kind = KindIndex(Case.Items[Index].Kind);
-				if (Kind >= 0 && Kind < EvidenceCount && static_cast<int>(Data.Evidence[Kind].Source) == Source
-					&& Weight[Index] > 0.f && (Best < 0 || Weight[Index] > Weight[Best]))
-				{
-					Best = Index;
-				}
+				continue;
 			}
-			if (Best >= 0)
+			int At = TopCount[Kind];
+			if (At == Room && !(Weight[Index] > Weight[Top[Kind][At - 1]]))
 			{
-				Taken[Best] = true;
-				OutItems[Written++] = Case.Items[Best].Id;
+				continue;
+			}
+			At = At < Room ? At : Room - 1;
+			for (; At > 0 && Weight[Index] > Weight[Top[Kind][At - 1]]; --At)
+			{
+				Top[Kind][At] = Top[Kind][At - 1];
+			}
+			Top[Kind][At] = Index;
+			TopCount[Kind] += TopCount[Kind] < Room ? 1 : 0;
+		}
+		for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+		{
+			const float Cap = Clamp(Data.Evidence[Kind].MaxStrength, 0.f, 1000.f);
+			float Sum = 0.f;
+			for (int Taking = 1; Taking <= TopCount[Kind]; ++Taking)
+			{
+				Sum += Weight[Top[Kind][Taking - 1]];
+				KindStrength[Kind][Taking] = Clamp(Sum, 0.f, Cap);
 			}
 		}
-		// ...then the next strongest, whatever their source.
-		while (Written < Room)
+		// The most each source can add with up to so many places, and how many of them
+		// each of its kinds takes.
+		float SourceStrength[SourceCount][MaxAffidavitItems + 1] = {};
+		int KindTakes[EvidenceCount][MaxAffidavitItems + 1] = {};
+		for (int Kind = 0; Kind < EvidenceCount; ++Kind)
+		{
+			if (TopCount[Kind] == 0)
+			{
+				continue;
+			}
+			float (&Best)[MaxAffidavitItems + 1] = SourceStrength[ClampInt(static_cast<int>(Data.Evidence[Kind].Source), 0, SourceCount - 1)];
+			for (int Places = Room; Places >= 1; --Places)
+			{
+				for (int Taking = 1; Taking <= TopCount[Kind] && Taking <= Places; ++Taking)
+				{
+					const float With = Best[Places - Taking] + KindStrength[Kind][Taking];
+					if (With > Best[Places])
+					{
+						Best[Places] = With;
+						KindTakes[Kind][Places] = Taking;
+					}
+				}
+			}
+		}
+		// The most the sources add together with up to so many places, for each number of
+		// sources that count. Below zero: it can't be done.
+		const float CountsFrom = Clamp(Data.Rules.SourceCountsFrom, 0.f, 1000.f);
+		float Sum[SourceCount + 1][SourceCount + 1][MaxAffidavitItems + 1];
+		int SourceTakes[SourceCount][SourceCount + 1][MaxAffidavitItems + 1] = {};
+		for (int Counted = 0; Counted <= SourceCount; ++Counted)
+		{
+			for (int Places = 0; Places <= Room; ++Places)
+			{
+				Sum[0][Counted][Places] = Counted == 0 ? 0.f : -1.f;
+			}
+		}
+		for (int Source = 0; Source < SourceCount; ++Source)
+		{
+			for (int Counted = 0; Counted <= SourceCount; ++Counted)
+			{
+				for (int Places = 0; Places <= Room; ++Places)
+				{
+					Sum[Source + 1][Counted][Places] = -1.f;
+					for (int Taking = 0; Taking <= Places; ++Taking)
+					{
+						const float Adds = SourceStrength[Source][Taking];
+						const int Counts = Adds > 0.f && Adds >= CountsFrom ? 1 : 0;
+						const float Before = Counted >= Counts ? Sum[Source][Counted - Counts][Places - Taking] : -1.f;
+						if (Before >= 0.f && Before + Adds > Sum[Source + 1][Counted][Places])
+						{
+							Sum[Source + 1][Counted][Places] = Before + Adds;
+							SourceTakes[Source][Counted][Places] = Taking;
+						}
+					}
+				}
+			}
+		}
+		// The strongest affidavit the judge would sign, or if there is none, the strongest.
+		const float Needed = LineStrength(Row.NeedsLine, Data);
+		int BestCounted = 0;
+		float BestTotal = -1.f;
+		bool bBestSigned = false;
+		for (int Counted = 0; Counted <= SourceCount; ++Counted)
+		{
+			if (Sum[SourceCount][Counted][Room] < 0.f)
+			{
+				continue;
+			}
+			const float Total = Sum[SourceCount][Counted][Room] * CorroborationTimes(Data.Rules, Counted);
+			const bool bSigned = Total >= Needed && Counted >= Row.MinSources;
+			if ((bSigned && !bBestSigned) || (bSigned == bBestSigned && Total >= BestTotal))
+			{
+				BestCounted = Counted;
+				BestTotal = Total;
+				bBestSigned = bSigned;
+			}
+		}
+		int Chosen = 0;
+		for (int Source = SourceCount - 1, Counted = BestCounted, Places = Room; Source >= 0; --Source)
+		{
+			const int SourcePlaces = SourceTakes[Source][Counted][Places];
+			const float Adds = SourceStrength[Source][SourcePlaces];
+			Counted -= Adds > 0.f && Adds >= CountsFrom ? 1 : 0;
+			Places -= SourcePlaces;
+			for (int Kind = EvidenceCount - 1, Left = SourcePlaces; Kind >= 0; --Kind)
+			{
+				if (TopCount[Kind] == 0 || ClampInt(static_cast<int>(Data.Evidence[Kind].Source), 0, SourceCount - 1) != Source)
+				{
+					continue;
+				}
+				const int Taking = KindTakes[Kind][Left];
+				for (int Nth = 0; Nth < Taking; ++Nth)
+				{
+					Taken[Top[Kind][Nth]] = true;
+					++Chosen;
+				}
+				Left -= Taking;
+			}
+		}
+		// Places left over go to the next strongest, which can't make it weaker.
+		while (Chosen < Room)
 		{
 			int Best = -1;
 			for (int Index = 0; Index < Count; ++Index)
@@ -1375,6 +1502,22 @@ namespace CaseSim
 				break;
 			}
 			Taken[Best] = true;
+			++Chosen;
+		}
+		// Written strongest first, as the ruling screen lists them.
+		int Written = 0;
+		bool bWritten[MaxItems] = {};
+		while (Written < Chosen)
+		{
+			int Best = -1;
+			for (int Index = 0; Index < Count; ++Index)
+			{
+				if (Taken[Index] && !bWritten[Index] && (Best < 0 || Weight[Index] > Weight[Best]))
+				{
+					Best = Index;
+				}
+			}
+			bWritten[Best] = true;
 			OutItems[Written++] = Case.Items[Best].Id;
 		}
 		return Written;
