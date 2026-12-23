@@ -6,6 +6,14 @@ SRC := $(SIM)/Source/FeloniousSim
 CXX := clang++
 B ?= /tmp/felonious-stress/build
 F ?= -O2 -g -fno-omit-frame-pointer -fsanitize=address,undefined,float-divide-by-zero -fsanitize-recover=undefined,float-divide-by-zero
+# run.sh suite builds these test files with $(QUICK) (-O0) after the other flags: optimizing one took longer than its
+# tests gain by it. The others, and any new file, are optimized as before. The checks are the same in both.
+QUICK ?=
+QUICK_TESTS := BankSaveTests BrickSaveTests BudStoryTests CaseSaveTests CraftTrailTests CrewSaveTests CustodySaveTests \
+	DaySaveTests DeputySaveTests DryingTargetTests FrontSaveTests FuzzGrowTests FuzzSellTests GearSaveTests \
+	GrowRoomSaveTests GrowersCutTests HomemadeGearTests InvestigatorAttackTests InvestigatorBalanceTests \
+	PreRollSaveTests ProductSaveTests PropertySaveTests RecipeLearningTests RivalSaveTests RoadSaveTests \
+	RunEndTests SaveFixtureTests SessionLogTests
 INC := -I $(SRC)/Public -I $(SRC)/Private -I $(SIM)/Tests -I $(HERE) -I $(B)
 # The save systems with files of their own: looked for on every build, and written only when they changed.
 LIST := $(B)/SaveSystemList.h
@@ -18,6 +26,7 @@ $(error Tools/sim-files.sh found no models or no test files)
 endif
 MOBJ := $(addprefix $(B)/,$(addsuffix .o,$(notdir $(MODELS))))
 TOBJ := $(addprefix $(B)/t/,$(addsuffix .o,$(TESTS)))
+$(addprefix $(B)/t/,$(addsuffix .o,$(QUICK_TESTS))): TEST_F := $(QUICK)
 vpath %.cpp $(addprefix $(SRC)/Private/,$(sort $(dir $(MODELS))))
 
 $(MOBJ): $(B)/%.o: %.cpp
@@ -29,7 +38,7 @@ $(LIST): FORCE
 	@bash -c 'source "$$1" && sim_save_list "$$2" "$$3"' bash "$(REPO)/Tools/sim-files.sh" "$(REPO)" "$@"
 $(B)/t/%.o: $(SIM)/Tests/%.cpp | $(LIST)
 	@mkdir -p $(B)/t
-	@$(CXX) -std=c++20 $(F) $(INC) -MMD -MP -c $< -o $@
+	@$(CXX) -std=c++20 $(F) $(TEST_F) $(INC) -MMD -MP -c $< -o $@
 $(B)/%.tool.o: $(HERE)/%.cpp | $(LIST)
 	@mkdir -p $(B)
 	@$(CXX) -std=c++20 $(F) $(INC) -MMD -MP -c $< -o $@

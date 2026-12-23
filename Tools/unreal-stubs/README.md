@@ -8,6 +8,7 @@
 python3 Tools/check-unreal.py              # everything, about 15 seconds
 python3 Tools/check-unreal.py --rules      # only the header tool's rules, no compiler needed
 python3 Tools/check-unreal.py --self-test  # plants 33 mistakes and makes sure each is caught
+python3 Tools/check-unreal.py --with-self-test  # everything, then the self-test, without compiling the same code twice
 ```
 
 GitHub runs all of it on every pull request. `Tools/check-repo.sh` runs the rules. To run everything on your PC, install the compiler once: `sudo pacman -S --needed clang libc++`.
