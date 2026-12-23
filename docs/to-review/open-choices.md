@@ -51,3 +51,16 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 | The big one with the timer (`RentParty`) | **Maui Wowie** | [Hawaiian crossed with an unknown strain](https://www.leafly.com/strains/maui-wowie), pineapple and citrus, about 19% THC. [About 9 weeks of flowering, tall and easy](https://ilovegrowingmarijuana.com/strains/maui-wowie). [No single breeder is credited](https://beardbrospharms.com/articles/strain-spotlight-maui-wowie-and-the-preservation-of-hawaiian-sativa-heritage): growers on Maui refined it in the 1960s and 70s |
 
 **My pick, easy to change:** which strain is which plant, and that Northern Lights is the autoflowering version. The ordinary one needs long dark nights before it flowers, so a new player would need the timer on day 1. The other way is to teach the timer from the first plant.
+
+## Naming your product
+
+**The developer's own idea,** in their words: "You get to name your product when you start breeding different strains." In the same message they list the seed types they want: regular, feminized, autoflower, and F1 diploid and triploid. The strain job researches those.
+
+**The rule, as read from that:** a strain that already exists sells under its own name. A cross you bred yourself gets the name you type.
+
+**What it changes, not done yet:**
+
+- [Feature 10](../one-room-demo.md) asks for a name at the first bagged harvest, and [the first ten minutes](../first-ten-minutes.md) call that one of the best moments in the loop. It goes, and the bag shows the strain's name.
+- Regulars ask for `{ProductName}` in their texts. Until you breed something, that has to be filled with the strain's name.
+- The sticker book has a page for every product name you made up, and one achievement asks for the name Kevin. Both wait for the first cross. Names already typed in saved games have to keep working.
+- Breeding is in Update 1 on [the roadmap](../roadmap.md), so today nothing in the demo would ever be named. Whether a simple version comes into the demo after week two is on a card.
