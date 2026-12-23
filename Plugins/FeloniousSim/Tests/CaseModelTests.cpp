@@ -975,6 +975,141 @@ SIM_TEST("a warrant built on an item of a kind that doesn't exist, as a damaged 
 	EXPECT_TRUE(Ruling.Result == ERuling::Denied && Ruling.Strength == 0.f && Ruling.Weights[0] == 0.f, "an item of no known kind has none");
 }
 
+namespace
+{
+	// One confirmed item about the home, put straight into the file at a strength of its own.
+	int Plant(FCase& Case, EEvidence Kind, float Strength)
+	{
+		FItem Item;
+		Item.Id = Case.NextItemId++;
+		Item.CaseNumber = Case.CaseNumber;
+		Item.Kind = Kind;
+		Item.Strength = Strength;
+		Item.AddedAtMinute = Case.Minute;
+		Item.LastAtMinute = Case.Minute;
+		Item.Links[0] = Home;
+		Item.LinkCount = 1;
+		Item.bConfirmed = true;
+		Case.Items[Case.ItemCount++] = Item;
+		return Item.Id;
+	}
+
+	// The best any affidavit of up to Room items could do, found by trying every one of them:
+	// the strongest one the judge signs, or if he signs none, the strongest.
+	FRuling BestAffidavitByTryingAll(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int Room)
+	{
+		FRuling Best;
+		Best.Strength = -1.f;
+		const int Count = Case.ItemCount;
+		for (unsigned Mask = 0; Mask < (1u << Count); ++Mask)
+		{
+			int Items[MaxAffidavitItems] = {};
+			int Listed = 0;
+			for (int Index = 0; Index < Count && Listed <= Room; ++Index)
+			{
+				if ((Mask >> Index & 1u) != 0)
+				{
+					if (Listed < Room)
+					{
+						Items[Listed] = Case.Items[Index].Id;
+					}
+					++Listed;
+				}
+			}
+			if (Listed > Room)
+			{
+				continue;
+			}
+			const FRuling Ruling = JudgeWarrant(Case, Data, Type, Items, Listed, Place);
+			const bool bSigned = Ruling.Result == ERuling::Approved;
+			const bool bBestSigned = Best.Result == ERuling::Approved;
+			if (Best.Strength < 0.f || (bSigned && !bBestSigned) || (bSigned == bBestSigned && Ruling.Strength > Best.Strength))
+			{
+				Best = Ruling;
+			}
+		}
+		return Best;
+	}
+}
+
+SIM_TEST("the affidavit: a detective with more kinds of evidence than places lists the strongest, so tips never push the undercover buys out")
+{
+	const FData Data = Exact(Stage2());
+	const FWarrantRow& SearchRow = Data.Warrants[static_cast<int>(EWarrant::Search)];
+	FCase Case = Start(Data);
+	// A noisy seller: a weak item from each of six sources that come before the undercover
+	// officer in the list of sources, which is every place a search warrant's affidavit has...
+	const EEvidence Weak[] = { EEvidence::NeighborTip, EEvidence::SmellComplaint, EEvidence::WitnessStatement,
+		EEvidence::UtilityRecords, EEvidence::PatrolSighting, EEvidence::CustomerTalks };
+	const float WeakStrength[] = { 0.3f, 0.5f, 0.7f, 0.9f, 1.1f, 5.5f };
+	EXPECT_TRUE(SearchRow.MaxItems == 6, "a search warrant's affidavit has six places");
+	for (int Index = 0; Index < 6; ++Index)
+	{
+		Plant(Case, Weak[Index], WeakStrength[Index]);
+	}
+	// ...and three sales to the undercover officer, the strongest evidence there is.
+	BuildHomeCase(Case, Data, 3, false);
+	const float Needed = LineStrength(SearchRow.NeedsLine, Data);
+	EXPECT_TRUE(Strength(Case, Data) >= Needed, "the whole case is past the line: " + SimTest::Num(Strength(Case, Data)) + " of " + SimTest::Num(Needed));
+
+	int Items[MaxAffidavitItems] = {};
+	const int Count = BuildAffidavit(Case, Data, EWarrant::Search, Home, Items, MaxAffidavitItems);
+	EXPECT_TRUE(Count == 6, "the affidavit is full");
+	int BuysListed = 0;
+	for (int Index = 0; Index < Count; ++Index)
+	{
+		const FItem* Item = FindItem(Case, Items[Index]);
+		BuysListed += Item != nullptr && Item->Kind == EEvidence::UndercoverBuy ? 1 : 0;
+	}
+	EXPECT_TRUE(BuysListed == 3, "all three buys are in it: " + std::to_string(BuysListed));
+	const FRuling Ruling = JudgeWarrant(Case, Data, EWarrant::Search, Items, Count, Home);
+	EXPECT_TRUE(Ruling.Result == ERuling::Approved && Ruling.Sources >= SearchRow.MinSources,
+		"and the judge signs it: " + SimTest::Num(Ruling.Strength) + " of " + SimTest::Num(Needed) + ", " + ReasonNames[static_cast<int>(Ruling.Reason)]);
+	for (int Index = 1; Index < Count; ++Index)
+	{
+		EXPECT_TRUE(Ruling.Weights[Index] <= Ruling.Weights[Index - 1], "strongest first, as the ruling screen lists them");
+	}
+}
+
+SIM_TEST("the affidavit: no other choice of items would have done better with the judge, in 300 made-up cases")
+{
+	const FData Data = Exact(Stage2());
+	const EEvidence Kinds[] = { EEvidence::NeighborTip, EEvidence::SmellComplaint, EEvidence::WitnessStatement, EEvidence::UtilityRecords,
+		EEvidence::TrashPull, EEvidence::PatrolSighting, EEvidence::CustomerTalks, EEvidence::UndercoverBuy, EEvidence::PlainView,
+		EEvidence::KnownAssociates, EEvidence::CrewStatement, EEvidence::CrewTip };
+	const int KindCount = static_cast<int>(sizeof(Kinds) / sizeof(Kinds[0]));
+	std::uint32_t Seed = 20261223u;
+	const auto Next = [&Seed](std::uint32_t Below) { Seed = Seed * 1664525u + 1013904223u; return (Seed >> 8) % Below; };
+	int Signed = 0;
+	for (int Run = 0; Run < 300; ++Run)
+	{
+		FCase Case = Start(Data);
+		const int Count = 2 + static_cast<int>(Next(11)); // 2 to 12 items
+		for (int Index = 0; Index < Count; ++Index)
+		{
+			const EEvidence Kind = Kinds[Next(static_cast<std::uint32_t>(KindCount))];
+			// Mostly weak, sometimes strong, and often just either side of the 5 points a source needs to count.
+			const std::uint32_t Shape = Next(4);
+			const float Strength = Shape == 0 ? 0.25f * static_cast<float>(1 + Next(8)) : Shape == 1 ? 4.f + 0.25f * static_cast<float>(Next(9))
+				: Shape == 2 ? 20.f : 1.f + static_cast<float>(Next(15));
+			Plant(Case, Kind, Strength);
+		}
+		const EWarrant Type = Run % 3 == 2 ? EWarrant::Arrest : EWarrant::Search;
+		const FLink Place = Type == EWarrant::Search ? Home : Me;
+		const int Room = Run % 5 == 4 ? 3 : Data.Warrants[static_cast<int>(Type)].MaxItems;
+		int Items[MaxAffidavitItems] = {};
+		const int Listed = BuildAffidavit(Case, Data, Type, Place, Items, Room);
+		const FRuling Ruling = JudgeWarrant(Case, Data, Type, Items, Listed, Place);
+		const FRuling Best = BestAffidavitByTryingAll(Case, Data, Type, Place, Room);
+		const std::string Where = " (case " + std::to_string(Run) + ": " + SimTest::Num(Ruling.Strength) + " against " + SimTest::Num(Best.Strength) + ")";
+		EXPECT_TRUE(Listed >= 0 && Listed <= Room, "it keeps to the places it has" + Where);
+		EXPECT_TRUE((Ruling.Result == ERuling::Approved) == (Best.Result == ERuling::Approved), "signed whenever any affidavit would be" + Where);
+		EXPECT_TRUE(Ruling.Strength >= Best.Strength - 1e-3f, "and as strong as the strongest" + Where);
+		Signed += Ruling.Result == ERuling::Approved ? 1 : 0;
+	}
+	EXPECT_TRUE(Signed > 30 && Signed < 270, "the made-up cases include signed and refused ones: " + std::to_string(Signed));
+}
+
 SIM_TEST("the judge: evidence older than FreshDays counts for StaleShare, and evidence that was thrown out taints an affidavit")
 {
 	const FData Data = Exact(Stage2());
