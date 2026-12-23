@@ -438,7 +438,7 @@ SIM_TEST("the summary's plant line says the most urgent thing")
 	Pot.Plant.Stage = PlantSim::EStage::Ripe;
 	EXPECT_LINE(Line(Wet, Pot), EPlantLine::PlantReady, "ripe beats every complaint");
 	Pot.Plant.Stage = PlantSim::EStage::Overripe;
-	EXPECT_LINE(Line(Wet, Pot), EPlantLine::PlantReady, "and so does overripe");
+	EXPECT_LINE(Line(Wet, Pot), EPlantLine::PlantPastBest, "and past its best it says to cut it now");
 
 	DaySim::FDay Died = Wet;
 	Died.bPlantDied = true;
@@ -528,7 +528,7 @@ SIM_TEST("an empty pot asks for a seed while there is one, in day one's words on
 	EXPECT_TRUE(std::string(DaySim::FixedRow(EPlantLine::NothingPlanted, 1)) == "Narrator_Summary_NothingPlanted_01", "day one has its own words for an empty pot");
 	EXPECT_TRUE(std::string(DaySim::FixedRow(EPlantLine::NothingPlanted, 2)) == "Narrator_Summary_NothingPlanted_02", "day two has others");
 	EXPECT_TRUE(std::string(DaySim::FixedRow(EPlantLine::NothingPlanted, 9)) == "Narrator_Summary_NothingPlanted_02", "and so has every day after");
-	for (const EPlantLine Any : { EPlantLine::None, EPlantLine::PlantDied, EPlantLine::PlantReady, EPlantLine::Burned, EPlantLine::Soggy, EPlantLine::Thirsty, EPlantLine::Stretching })
+	for (const EPlantLine Any : { EPlantLine::None, EPlantLine::PlantDied, EPlantLine::PlantReady, EPlantLine::PlantPastBest, EPlantLine::Burned, EPlantLine::Soggy, EPlantLine::Thirsty, EPlantLine::Stretching })
 	{
 		EXPECT_TRUE(DaySim::FixedRow(Any, 1) == nullptr, Name(Any) + " may be any row of its situation");
 	}
@@ -662,7 +662,7 @@ SIM_TEST("real plant: a careful grow hears nothing until the plant is ready")
 	for (std::size_t Night = static_cast<std::size_t>(Ready); Night <= Lines.size() && Ready > 0; ++Night)
 	{
 		const EPlantLine Line = Lines[Night - 1];
-		EXPECT_TRUE(Line == EPlantLine::PlantReady || Line == EPlantLine::PlantDied || Line == EPlantLine::NothingPlanted,
+		EXPECT_TRUE(Line == EPlantLine::PlantReady || Line == EPlantLine::PlantPastBest || Line == EPlantLine::PlantDied || Line == EPlantLine::NothingPlanted,
 			"a plant left standing says \"ready\" every night until it dies, not " + Name(Line));
 	}
 	std::printf("  careful: ready on night %d\n", Ready);
@@ -751,6 +751,12 @@ SIM_TEST("the summary's money line says the most urgent thing")
 	EXPECT_LINE(Money(Quiet, false, false, EconomyAfter(3, 2, 6000, 7)), EMoneyLine::GoodDay, "a later day with sales");
 	EXPECT_LINE(Money(Quiet, false, false, EconomyAfter(2, 1, 6000, 7)), EMoneyLine::GoodDay, "day two already counts as a later day");
 	EXPECT_LINE(Money(Quiet, false, false, EconomyAfter(2, 0, 6000, 7)), EMoneyLine::NoSales, "and has the later days' words for no sales");
+
+	EconomySim::FEconomy Lost = EconomyAfter(3, 2, 6000, 7);
+	Lost.Yesterday.CustomersLost = 1;
+	EXPECT_LINE(Money(Quiet, false, false, Lost), EMoneyLine::MixedDay, "sales, but somebody left with nothing");
+	Lost.Yesterday.BagsSold = 0;
+	EXPECT_LINE(Money(Quiet, false, false, Lost), EMoneyLine::NoSales, "nothing sold is still nothing sold");
 
 	DaySim::FDay Today;
 	Today.bShorted = true;
@@ -972,17 +978,17 @@ SIM_TEST("every summary line the code can pick has words in DT_Barks, and every 
 		}
 	}
 	std::set<std::string> Picked;
-	for (const EPlantLine Line : { EPlantLine::PlantDied, EPlantLine::NothingPlanted, EPlantLine::PlantReady, EPlantLine::Burned, EPlantLine::Soggy, EPlantLine::Thirsty, EPlantLine::Stretching })
+	for (const EPlantLine Line : { EPlantLine::PlantDied, EPlantLine::NothingPlanted, EPlantLine::PlantReady, EPlantLine::PlantPastBest, EPlantLine::Burned, EPlantLine::Soggy, EPlantLine::Thirsty, EPlantLine::Stretching })
 	{
 		Picked.insert(DaySim::Situation(Line));
 		EXPECT_TRUE(Situations.count(DaySim::Situation(Line)) == 1, std::string("the narrator has a version one row for ") + DaySim::Situation(Line));
 	}
-	for (const EMoneyLine Line : { EMoneyLine::PassedOut, EMoneyLine::RentTomorrowCovered, EMoneyLine::RentTomorrow, EMoneyLine::RentPaid, EMoneyLine::Shorted, EMoneyLine::GoodDay, EMoneyLine::FirstDay, EMoneyLine::NoSales })
+	for (const EMoneyLine Line : { EMoneyLine::PassedOut, EMoneyLine::RentTomorrowCovered, EMoneyLine::RentTomorrow, EMoneyLine::RentPaid, EMoneyLine::Shorted, EMoneyLine::GoodDay, EMoneyLine::MixedDay, EMoneyLine::FirstDay, EMoneyLine::NoSales })
 	{
 		Picked.insert(DaySim::Situation(Line));
 		EXPECT_TRUE(Situations.count(DaySim::Situation(Line)) == 1, std::string("the narrator has a version one row for ") + DaySim::Situation(Line));
 	}
-	EXPECT_TRUE(Picked.size() == 15, "every line has a situation of its own");
+	EXPECT_TRUE(Picked.size() == 17, "every line has a situation of its own");
 	EXPECT_TRUE(std::string(DaySim::Situation(EPlantLine::None)).empty() && std::string(DaySim::Situation(EMoneyLine::None)).empty(), "no line, no situation");
 	for (const int Day : { 1, 2 })
 	{

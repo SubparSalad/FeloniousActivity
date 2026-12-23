@@ -791,6 +791,27 @@ SIM_TEST("while one customer is thinking about an offer, no bag can be offered t
 	EXPECT_TRUE(OfferBag(Economy, Setup(), Second.Id, Bag(Grams), Events) != EOfferResult::AnswerFirst, "then the next one can be served");
 }
 
+SIM_TEST("the price is set by the knock: a new price doesn't reach the customer already at the door")
+{
+	const int Index = Customer("Lenny");
+	const FCustomer& Row = CustomerRow("Lenny");
+	const float Grams = UsualGrams(Index);
+	int OrderId = 0;
+	FEconomy Economy = WithCustomerAtDoor(Index, Row.PaysPerGram, 1, OrderId);
+	Economy.Orders.back().Status = EOrderStatus::Accepted; // on their way, not knocking yet
+	Economy.Orders.back().LeaveMinute = 0;
+	FEvents Events;
+	AdvanceTo(Economy, Setup(), Economy.Minute + 1, Events);
+	const FOrder* Knocking = FindOrder(Economy, OrderId);
+	EXPECT_TRUE(Knocking != nullptr && Knocking->Status == EOrderStatus::AtDoor, "they knock");
+	EXPECT_TRUE(Knocking != nullptr && Knocking->AskPrice == BagPrice(Row.PaysPerGram, Grams), "the asking price is fixed as they knock");
+
+	SetPricePerGram(Economy, Setup(), Setup().Rules.PlayerMaxPricePerGram);
+	const FCents Cash = Economy.Cash;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), OrderId, Bag(Grams), Events) == EOfferResult::Sold, "they pay what they were told");
+	EXPECT_TRUE(Economy.Cash - Cash == BagPrice(Row.PaysPerGram, Grams), "and no more");
+}
+
 SIM_TEST("meeting in the middle always sells, at the half-way price in whole dollars")
 {
 	for (const char* Name : { "Lenny", "Kai", "Nadia" })
