@@ -123,5 +123,9 @@ private:
 	// Set when the save holds this container but it couldn't be used, so it isn't overwritten.
 	bool bKeepSaveUntouched = false;
 
+	// The run of the save this was read from at Begin Play (the save subsystem's Get Run Number).
+	// -1 until then. A write carries it, and is refused once that run has been deleted.
+	int32 SaveRun = -1;
+
 	FTimerHandle TestClockTimer;
 };

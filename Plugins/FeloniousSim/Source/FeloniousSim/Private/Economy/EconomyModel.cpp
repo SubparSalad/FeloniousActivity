@@ -673,13 +673,16 @@ namespace EconomySim
 			{
 				Problems.push_back(Where + "the amount can't be negative");
 			}
-			if (Bill.IntervalDays < 1)
+			// The top is the one Tools/check-data.py holds the table to. Past it, the day a bill is
+			// next due leaves what a save can hold, and the run couldn't be loaded again.
+			constexpr int MostDays = 365;
+			if (Bill.IntervalDays < 1 || Bill.IntervalDays > MostDays)
 			{
-				Problems.push_back(Where + "IntervalDays must be 1 or more");
+				Problems.push_back(Where + "IntervalDays must be 1 to 365");
 			}
-			if (Bill.FirstDueDay < 1)
+			if (Bill.FirstDueDay < 1 || Bill.FirstDueDay > MostDays)
 			{
-				Problems.push_back(Where + "FirstDueDay must be 1 or later");
+				Problems.push_back(Where + "FirstDueDay must be 1 to 365");
 			}
 		}
 		for (float Multiplier : Setup.GradeMultiplier)

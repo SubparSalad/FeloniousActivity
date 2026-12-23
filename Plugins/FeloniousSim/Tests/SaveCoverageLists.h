@@ -518,18 +518,19 @@ NOT_SAVED_OTHER(List, "the debug room's list of what fa.Look shows, filled again
 
 UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
 UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
-UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, TestClockTimer)
+UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer)
 
 UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)
 UNREAL_FORGETS(UProductBatchComponent, "it comes from the data tables, or is worked out again from the model", View, ModelRules)
-UNREAL_FORGETS(UProductBatchComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+UNREAL_FORGETS(UProductBatchComponent, "it only matters while the game is open", bKeepSaveUntouched, SaveRun, TestClockTimer)
 
 UNREAL_SAVES(UEconomyComponent, Model)
 UNREAL_FORGETS(UEconomyComponent, "it comes from the data tables, or is worked out again from the model", View, Setup, bRowsLoaded)
-UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, SaveRun, TestClockTimer)
 
 UNREAL_FORGETS(FCommand, "it is a console command for testing, not part of the game", Command)
 
 UNREAL_FORGETS(USaveGameSubsystem, "it is the save itself while it is open", Storage, Store, LoadReport, OpenFolder, bLoadAttempted,
 	bReportedOpenedElsewhere, ActionDepth, PendingChanges, WriteFrame, WritesThisFrame, bSaidManyWrites)
 UNREAL_FORGETS(FSaveActionScope, "it lasts for one action", Save)
+UNREAL_FORGETS(USaveGameSubsystem, "it counts the Delete Saves of this session, so what began play before one can't save over the new run; the next start counts from nothing again", RunNumber, OldRunWritesRefused)
