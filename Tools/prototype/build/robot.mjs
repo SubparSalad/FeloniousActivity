@@ -37,13 +37,15 @@ const STYLES = {
 // command 'back': 'morning' on getting up, when a text of that day comes before its time, or
 // 'evening', when the day's texts are all in and a regular only says hello. `closes` are the
 // mornings on which the page is closed and opened again right after that, and says 'back' once more.
+//
+// `cross` is a player whose harvests are a cross they bred themselves, so they get to name it.
 const EVENING_HOUR = 20;
 const WEEKS = [
   { style: 'Careful', seed: 1, days: 14, reopen: [3, 9], back: { 2: 'morning', 4: 'evening', 6: 'morning', 9: 'morning' }, closes: [6] },
   { style: 'Casual', seed: 2, days: 10, reopen: [], back: { 3: 'morning', 5: 'evening' }, closes: [3] },
-  { style: 'Greedy', seed: 3, days: 10, reopen: [2] },
+  { style: 'Greedy', seed: 3, days: 10, reopen: [2], cross: true },
   { style: 'Idle', seed: 4, days: 8, reopen: [], back: { 3: 'morning', 4: 'evening' } },
-  { style: 'Clumsy', seed: 5, days: 9, reopen: [4] }, // it sends 'back' among everything else
+  { style: 'Clumsy', seed: 5, days: 9, reopen: [4], cross: true }, // it sends 'back' among everything else
   // Every slider of the page at its one end, then at its other.
   { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0 },
   { style: 'Casual', seed: 7, days: 9, reopen: [4], slidersAt: -1, back: { 2: 'morning' } },
@@ -117,6 +119,7 @@ export class Robot {
   send(line) {
     const reply = this.ask(line);
     if (!reply.view) return reply;
+    if (this.week.cross && reply.ok && /^(new|resume) /.test(line)) this.ask('cross'); // a sitting forgets it
     Object.assign(this.view, reply.view);
     this.cues = reply.cues;
     if (!reply.ok) this.count.refused += 1;

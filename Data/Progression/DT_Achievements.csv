@@ -10,7 +10,7 @@ StillHere,Stage1,1,Still Here,Pay the rent on time.,GettingBy,RentsPaidOnTime,At
 CuttingItFine,Stage1,1,Cutting It Fine,Pay the rent with $40 or less left in the jar.,GettingBy,LeastCashAfterRent,AtMost,40,Run,DayEnd,Everyone,False,"For the week that went badly. The careless simulated player ends one week in four with about $35, and nobody else comes this close."
 EverybodyGotTheirs,Stage1,1,Everybody Got Theirs,Go a whole week without one customer leaving empty-handed.,People,WeeksNobodyLost,AtLeast,1,Run,DayEnd,Everyone,False,
 FirstThousand,Stage1,1,The First Thousand,"Earn $1,000 from sales, over as many runs as it takes.",Money,MoneyEarned,AtLeast,1000,AllRuns,DayEnd,Everyone,False,
-Kevin,Stage1,1,Kevin,Name your product Kevin.,TheRoom,NamedKevin,AtLeast,1,Run,DayEnd,Everyone,True,From a joke in the Plumber's tutorial (Tut_Growing).
+Kevin,Stage3,4,Kevin,Name a strain you bred Kevin.,TheRoom,NamedKevin,AtLeast,1,Run,DayEnd,Everyone,True,From a joke in the Plumber's tutorial (Tut_Growing).
 QuietWeek,Stage2,2,Quiet Week,Sell three bags in a week without anyone noticing a thing.,Quiet,QuietWeeks,AtLeast,1,Run,DayEnd,Everyone,False,"The heat model's own demo run stays at 13.9 with the carbon filter, and Noticed starts at 15."
 WhatSmell,Stage2,2,What Smell?,Harvest a plant without the neighbors ever bringing up the smell.,Quiet,UnsmelledHarvests,AtLeast,1,Run,DayEnd,Everyone,False,
 NothingToSeeHere,Stage2,2,Nothing to See Here,Pass a building inspection.,Quiet,InspectionsPassed,AtLeast,1,Run,DayEnd,Everyone,False,

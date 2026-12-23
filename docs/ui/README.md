@@ -237,7 +237,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 2. Swap input: **Remove Mapping Context** `IMC_Room`, **Add Mapping Context** `IMC_Station`. The station's keys then can't move the player.
 3. `WBP_ScaleStation` holds only the two panels and the controls strip. The scale's display is a **Text Render** component on `BP_Scale`, set from the replicated reading, so both players see the same number on the same scale.
 4. Every add, take back and seal is a request to the server. The widget never adds grams itself.
-5. The first seal of a harvest opens Name your product (screen 5) before the bag appears.
+5. The first seal of a cross the player bred opens Name your product (screen 5) before the bag appears. A bought strain keeps its own name, so version one never shows it.
 
 **If bud by bud is kept.** The proposed [bud-by-bud mechanic](../mechanics/01-bud-by-bud.md) (M1) swaps grab sizes for real buds of different sizes. The screen still works: the Grab panel goes away, the reticle picks a bud on the tray (left mouse puts it on the pan, right mouse takes it back), and holding the use key on a bud tears it. Everything else on this screen stays.
 

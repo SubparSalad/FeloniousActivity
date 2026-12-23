@@ -155,6 +155,8 @@ Claude builds the logic; you dress it and lay it out.
 
 *Idea #229.*
 
+> **Changed on 23 December 2026, your idea:** [you name a strain when you breed it yourself](../../to-review/open-choices.md#naming-your-product), not at the first harvest. So this week is smaller. Do part 1, and in part 2 only the label: a harvest's bag says **Northern Lights Auto**, the strain's own name, and a bag from the stash jar says Plumber's Choice. Skip the naming screen, the block list and test steps 1 to 5. They're for when breeding comes to the Unreal demo, and the rest of this page stays as it was for that day. Tell Claude "week 13 without the naming screen" and it knows what to build: `DaySim::NameOnBag` gives the right name for every bag.
+
 **Goal:** the first time you bag a harvest, you type a name. It goes on every bag label and, from week 14, into order texts. A name on the block list, such as a real brand, is refused.
 
 **Before you start:** weeks 11 and 12 are merged. Branch `mcp/product-name`.
