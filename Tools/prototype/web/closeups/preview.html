@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Close-ups and stations: every state</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; padding: 12px; background: #0d0e10; color: #f3f1ec; font: 15px/1.4 Inter, system-ui, sans-serif; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 22px 0 8px; grid-column: 1 / -1; }
+  p { color: #a7adb6; margin: 0 0 8px; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  figure { margin: 0; background: #101215; border: 1px solid #252930; border-radius: 14px; padding: 8px; }
+  figure.world { background: #464c56; }
+  figcaption { font-size: 14px; color: #a7adb6; padding-bottom: 6px; }
+  svg { display: block; width: 100%; height: auto; max-width: 360px; margin: 0 auto; font-family: Inter, system-ui, sans-serif; }
+  /* ?sheet: small cards in columns, for one picture of everything. */
+  body.sheet main { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+</style>
+</head>
+<body>
+<h1>Close-ups and stations</h1>
+<p>Every state the drawings in this folder have. Nothing here is in the game yet.</p>
+<main id="all"></main>
+<script type="module">
+const FILES = ['bud', 'line', 'jars', 'loupe', 'leaves', 'things', 'males'];
+const query = new URLSearchParams(location.search);
+const only = query.get('only') ? query.get('only').split(',') : FILES;
+if (query.has('sheet')) document.body.className = 'sheet';
+const all = document.getElementById('all');
+let group = '';
+for (const file of FILES.filter((name) => only.includes(name))) {
+  const { gallery } = await import(`./${file}.js`);
+  for (const item of gallery) {
+    if (item.group !== group) {
+      group = item.group;
+      const head = document.createElement('h2');
+      head.textContent = group;
+      all.append(head);
+    }
+    const card = document.createElement('figure');
+    if (item.world) card.className = 'world';
+    card.innerHTML = `<figcaption></figcaption><svg viewBox="0 0 ${item.view[0]} ${item.view[1]}">${item.svg()}</svg>`;
+    card.firstChild.textContent = item.title;
+    all.append(card);
+  }
+}
+document.body.dataset.ready = 'yes';
+</script>
+</body>
+</html>
