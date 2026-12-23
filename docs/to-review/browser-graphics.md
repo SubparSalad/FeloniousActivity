@@ -16,6 +16,8 @@ The look and how it is made are in the [style guide](../visual-style.md#the-brow
 | The bar under the room | **As dark as the buttons below it,** and the floor fades into it | The picture used to end in a hard line above an empty band | **A band of floor** all the way down |
 | Where things stand | **Where the places you tap already were.** The can and the soil bag moved a little to fit | Another job was changing what a tap does at the same time, so the places to tap stayed put | **Move the places to tap** to where the things look best |
 | Sharpness | **Two picture dots to every unit of the room** | Sharp on a phone held in the hand, and half the weight of three | **Three,** for tablets and big phones: about 650 KB a place |
+| Where the wall clock hangs | **Smaller, about 22 cm across, and clear of the door's frame** | You said it was way too close to the door. The wall between the edge of a phone's screen and the frame is 83 units wide, so a clock that stays clear of both has to be smaller than the first one, which was 30 cm | **Full size,** in a place that has a wider wall for it |
+| Where the grow lamp plugs in | **Inside the closet, low on the back wall,** with the cord up the corner to the rail | You asked why the outlet was outside. There was no reason for it: the old drawing had a line along the floor to the door, and the first render gave it an outlet to end in. The outlet timer of slice 7 can sit on this one | **Outside by the door,** with the cord under the door, as it was |
 
 ## Not decided here
 

@@ -30,6 +30,11 @@ const BOX_Y = 446;
 // The core calls a pot with any plant in it taken. A dead one isn't growing: it has to come out.
 const takenText = (pot) => reasonText(pot.stage === 'Dead' ? 'DeadPlant' : 'AlreadyPlanted');
 
+// Where the wall clock hangs, in scene units, and its size beside the drawing's own. The same three
+// numbers as CLOCK in Tools/browser-art/closet.py, which renders the clock there: pictures.test.mjs
+// holds the two together. It hangs clear of the door's casing, which a full-size clock touched.
+const CLOCK = [40, 96, 0.72];
+
 // The hands of the rendered wall clock, which has none of its own. Drawn where that clock hangs.
 function clockHands(minute) {
   const m = ((minute % 720) + 720) % 720;
@@ -125,7 +130,7 @@ export function createCloset(game) {
       <g data-part="wall"></g>
       <g data-part="spill"></g>
       <g data-part="frame"></g>
-      <g transform="translate(46 96)" data-part="clock"></g>
+      <g transform="translate(${CLOCK[0]} ${CLOCK[1]}) scale(${CLOCK[2]})" data-part="clock"></g>
       <g clip-path="url(#closet-inside)"><g transform="translate(${SOIL.x} ${SOIL.y})" data-part="light"></g></g>
       <g data-part="fittings"></g>
       <g data-part="shelf"></g>

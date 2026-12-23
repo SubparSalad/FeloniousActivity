@@ -12,6 +12,8 @@ from rig import at, on_wall
 
 LEFT, RIGHT, TOP, FLOOR = 96, 342, 34, 498
 DEEP = 0.60
+CLOCK = (40, 96, 0.72)       # where the wall clock hangs, in scene units, and its size beside the model's own (closet.js turns its hands there)
+OUTLET = (0.11, 0.25)        # the lamp's outlet on the back wall: meters from the left corner, and above the floor
 
 
 def room(shut: bool = False):
@@ -56,14 +58,19 @@ def room(shut: bool = False):
     b0, b1, bz = at(266, 0, .12).x, r - .015, at(300, 446, .12).z
     rig.box("Kit", (b0, .12, 0), (b1, .40, bz), card, .004)
     rig.box("KitTape", ((b0 + b1) / 2 - .024, .1185, bz * .62), ((b0 + b1) / 2 + .024, .4015, bz + .0008), tape, 0)
-    # Power for the lamp: an outlet by the closet and the cord along the floor.
+    # Power for the lamp: an outlet low on the closet's back wall, and the cord from its plug up the corner to the rail.
+    # (It was outside by the door at first, with the cord under the door. The developer asked why: there was no reason.)
     pale = rig.plastic("Pale", (.60, .57, .50), .35); dark = rig.plastic("Dark", (.03, .03, .032), .5)
-    rig.model("Environment/Studio/SM_Outlet.glb", on_wall(22, 440, 0), {"Graybox_Label": pale, "Graybox_Paint": pale, "Graybox_Dark": dark}, round_by=.001)
-    cord([(22 * u, -.012, (FLOOR - 446) * u), (22 * u, -.05, (FLOOR - 452) * u), (26 * u, -.05, .02), (40 * u, -.055, .006), (70 * u, -.075, .006), (LEFT * u + .02, -.05, .006), (LEFT * u + .05, .25, .006), (LEFT * u + .02, DEEP - .03, .01), (LEFT * u + .03, DEEP - .012, .5), (LEFT * u + .02, DEEP - .014, top)], dark)
-    # The wall clock, without its hands: the game turns those.
+    ox, oz = l + OUTLET[0], OUTLET[1]
+    rig.model("Environment/Studio/SM_Outlet.glb", (ox, DEEP - .0005, oz), {"Graybox_Label": pale, "Graybox_Paint": pale, "Graybox_Dark": dark}, round_by=.001)
+    rig.box("Plug", (ox - .011, DEEP - .034, oz - .036), (ox + .011, DEEP - .010, oz - .014), dark, .003)
+    cord([(ox, DEEP - .030, oz - .030), (ox, DEEP - .050, oz - .075), (ox - .035, DEEP - .050, oz - .140), (l + .045, DEEP - .030, oz - .100),
+          (l + .028, DEEP - .014, oz + .05), (l + .030, DEEP - .012, .9), (l + .020, DEEP - .014, top)], dark)
+    # The wall clock, without its hands: the game turns those. It hangs clear of the door's casing: the strip of wall
+    # between the edge of a phone's screen and the casing is 83 units wide, and a clock that fills it looks jammed in.
     face = rig.plastic("Face", (.72, .69, .61), .5); rim = rig.plastic("Rim", (.045, .047, .052), .35)
-    spot = on_wall(46, 96)
-    rig.model("Environment/Studio/SM_WallClock.glb", (spot.x, 0, spot.z), {"Graybox_Plastic": rim, "Graybox_ClockFace": face, "Graybox_Dark": rim}, scale=.98)
+    spot = on_wall(*CLOCK[:2])
+    rig.model("Environment/Studio/SM_WallClock.glb", (spot.x, 0, spot.z), {"Graybox_Plastic": rim, "Graybox_ClockFace": face, "Graybox_Dark": rim}, scale=.98 * CLOCK[2])
     door(trim, shut)
 
 
