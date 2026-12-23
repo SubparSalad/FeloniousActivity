@@ -17,6 +17,7 @@ import * as cards from './cards.js';
 import * as art from './art.js';
 import { createCaptions } from './captions.js';
 import { createGoalStrip, nextGoal } from './goals.js';
+import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
 import { createSettings, store } from './settings.js';
 import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
@@ -47,6 +48,8 @@ const page = {
   knockShake: false,
   cashAnim: 0,
   sprout: false,
+  stageGlow: false,    // the plant is having its moment for a new stage
+  stageNews: false,    // a new stage you haven't seen yet: its moment waits at the closet
   leaving: '',         // who is walking away from the door
   get heldBag() { return page.held.startsWith('bag:') ? Number(page.held.slice(4)) : 0; },
   get toggles() { return settings.holdMode() === 'Toggle'; },
@@ -130,6 +133,7 @@ function hear(cue) {
     case 'Cash':
       sound.play('Cash');
       forAMoment('cashAnim', Date.now(), 1100, 0);
+      payday();
       break;
     case 'JarCount':
       captions.say([{ who: '', text: `You count it: ${core.moneyText(cue.cents)}.` }]);
@@ -138,6 +142,8 @@ function hear(cue) {
     case 'Sprout':
       sound.play('Sprout');
       forAMoment('sprout', true, 900, false);
+      vibrate(settings, 'Small');
+      page.stageNews = false; // coming up is the seedling's moment
       captions.sound(rules.captions.Sprout);
       break;
     case 'PotDrips':
@@ -150,12 +156,46 @@ function hear(cue) {
       break;
     case 'BagSealed':
       sound.play('Seal');
+      vibrate(settings, 'Seal');
       if (open === 'station') screens.station.bagSealed(cue.number);
       break;
     case 'NameSuggested': screens.naming.suggested(cue.text); break;
     case 'Nudge': nudge(cue.step); break;
-    default: break; // Stage and Saved: the view already shows them
+    case 'Stage':
+      // Only growing gets a moment. Ripe, overripe and dead are the grower's to read.
+      if (GROWN_INTO.includes(cue.stage) && !page.sprout) page.stageNews = true;
+      break;
+    default: break; // Saved: the view already shows it
   }
+}
+
+// ---- Little rewards (docs/mobile-game.md, step 2). None of them waits for a touch. ----
+
+const GROWN_INTO = ['Seedling', 'Vegetative', 'Flowering'];
+const juice = createJuice();
+const isCalm = () => settings.get('CameraMovement') === 'Reduced';
+let paydayTimer = 0;
+
+// Cash came through the gap: it flies on to the strip, and the sum counts up as it lands.
+function payday() {
+  clearTimeout(paydayTimer);
+  if ($('goalstrip').hidden) return;
+  const jar = room.spot === 'door' ? room.svgOf('door').querySelector('[data-part="jar"]') : null;
+  const flew = !isCalm() && juice.flyCash(jar, goalStrip.moneyEl);
+  goalStrip.pay(flew ? { delay: CASH_LANDS_MS, ms: CASH.countMs } : { ms: isCalm() ? 0 : CASH.countMs });
+  if (flew) paydayTimer = setTimeout(() => { sound.play('Tally'); vibrate(settings, 'Payday'); }, CASH_LANDS_MS);
+  else vibrate(settings, 'Payday');
+}
+
+// The plant's moment for a new stage is kept for when you are looking at it.
+function stageMoment() {
+  if (!page.stageNews || page.stageGlow || page.sprout) return;
+  if (open || view.phase !== 'awake' || room.spot !== 'closet' || !view.closet.opened) return;
+  if (!view.pot.planted || !GROWN_INTO.includes(view.pot.stage)) { page.stageNews = false; return; }
+  page.stageNews = false;
+  sound.play('Grow');
+  vibrate(settings, 'Small');
+  forAMoment('stageGlow', true, 1500, false);
 }
 
 function speak() {
@@ -375,7 +415,11 @@ function fade(middle) {
 
 let room = null;
 let drawing = false;
-const goalStrip = createGoalStrip($('goalstrip'), { onTap: (goal) => { sound.play('Tap'); room.goTo(goal.spot); } });
+const goalStrip = createGoalStrip($('goalstrip'), {
+  onTap: (goal) => { sound.play('Tap'); room.goTo(goal.spot); },
+  // A finished step: a tick and a buzz. The cash of a sale is its own sound.
+  onStep: (done) => { if (done !== 'hand') sound.play('StepDone'); vibrate(settings, 'Small'); },
+});
 
 function draw() {
   if (drawing || !room) return; // a screen that sends while drawing is drawn once, at the end
@@ -386,7 +430,10 @@ function draw() {
       settleHands();
       const now = ui();
       // The strip is for the room itself: a screen that is up has the whole thumb.
-      const goal = settings.get('GoalStrip') && view.phase === 'awake' && !open ? nextGoal(now) : null;
+      const strip = settings.get('GoalStrip') && view.phase === 'awake';
+      const goal = strip && !open ? nextGoal(now) : null;
+      if (!strip) goalStrip.forget();
+      stageMoment();
       page.wanted = goal && goal.spot === room.spot ? goal.thing : '';
       goalStrip.update(now, goal, room.spot);
       $('app').classList.toggle('goals', Boolean(goal));
@@ -401,6 +448,7 @@ function draw() {
       const atCloset = room.spot === 'closet';
       sound.room(view.phase !== 'awake' ? 0 : atCloset ? (view.closet.opened ? 0.035 : 0.02) : 0.008);
     } else if (screens[open]) {
+      goalStrip.forget();
       goalStrip.update(ui(), null, '');
       $('app').classList.remove('goals');
       screens[open].update(ui());

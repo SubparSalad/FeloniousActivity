@@ -81,7 +81,8 @@ export function createStation(game) {
     paint(root, 'bags', [piles, sealed], () => piles.map((pile, i) => {
       const size = rules.packages.find((p) => p.row === pile.size);
       const hop = pile.numbers.includes(sealed) ? ' class="hop"' : '';
-      return `<g transform="translate(${44 + i * gap} 74)"><g${hop}>${art.bag(pile.product, size.displayName, 1.1)}</g>${pile.numbers.length > 1 ? `<g transform="translate(20 -56)"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>` : ''}</g>`;
+      const stamp = hop ? '<g transform="translate(22 -40)"><g class="seal-stamp"><circle r="11" fill="#7cc48b" stroke="#101215" stroke-width="1.5"/><path d="M-5 0.5 l3.5 3.5 l6.5 -7.5" fill="none" stroke="#101215" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>' : '';
+      return `<g transform="translate(${44 + i * gap} 74)"><g${hop}>${art.bag(pile.product, size.displayName, 1.1)}</g>${stamp}${pile.numbers.length > 1 ? `<g transform="translate(20 -56)"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>` : ''}</g>`;
     }).join(''));
 
     const addWhy = !tray ? 'NothingToWeigh' : tray.grams <= 0 ? 'TrayEmpty' : '';
