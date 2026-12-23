@@ -2,6 +2,7 @@
 
 #include "Growing/PlantGrowthComponent.h"
 
+#include "Debug/DebugGrower.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -163,6 +164,27 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 	}
 	PublishLook();
 }
+
+#if !UE_BUILD_SHIPPING
+void UPlantGrowthComponent::DebugGrowToRipe()
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return;
+	}
+	if (!bHasPlant || Model.Stage == PlantSim::EStage::Dead)
+	{
+		PlantSeed();
+	}
+	const PlantSim::EStage Before = Model.Stage;
+	PlantSim::GrowToRipe(Model, ModelStrain, ModelRules, 24 * 200);
+	if (Model.Stage != Before)
+	{
+		OnStageChanged.Broadcast(static_cast<EPlantStage>(Model.Stage));
+	}
+	PublishLook();
+}
+#endif
 
 void UPlantGrowthComponent::AddWater(float PotShare)
 {

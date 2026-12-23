@@ -132,6 +132,14 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant|Debug")
 	FString DebugDescribeNights() const;
 
+#if !UE_BUILD_SHIPPING
+	/**
+	 * The debug room's "fa.Grow": grows the plant to ripe with good care, without moving the day.
+	 * Plants a seed first if the pot is empty or the plant died. Server only.
+	 */
+	void DebugGrowToRipe();
+#endif
+
 	/** Fires on the server when the plant moves to a new stage. */
 	UPROPERTY(BlueprintAssignable, Category = "Plant")
 	FOnPlantStageChanged OnStageChanged;
