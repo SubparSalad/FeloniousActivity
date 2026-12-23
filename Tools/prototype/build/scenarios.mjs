@@ -1151,6 +1151,8 @@ scenarios['Sound starts when a finger lifts, and again after you left the page']
     const states = () => made.map((one) => one.state);
     touch();
     same(states(), ['running'], 'the sound after a touch');
+    await pause(200); // the mix arrives and takes it over
+    same(states(), ['running'], 'the sound once the mix has it');
     made[0].lost = true;
     sound.stop();
     same(states(), ['running'], 'the sound while it fades out');
@@ -1162,18 +1164,20 @@ scenarios['Sound starts when a finger lifts, and again after you left the page']
     same(played, 1, 'sounds heard');
   }, { window: { AudioContext, OfflineAudioContext }, fetch });
   // A browser that can't build the mix plays on in silence: no press may break over it.
-  await inBrowser(() => {
+  await inBrowser(async () => {
     const sound = createSound({ get: () => 100 });
     const page = new EventTarget();
     const complaints = [];
     page.addEventListener = (type, listener) => EventTarget.prototype.addEventListener.call(page, type, (event) => { try { listener(event); } catch (error) { complaints.push(error.message); } });
     sound.wakeOn(page);
     page.dispatchEvent(new Event('pointerup'));
+    await pause(200);
+    page.dispatchEvent(new Event('pointerup'));
     sound.play('Tap');
     sound.volumes();
     sound.stop();
     same(complaints, [], 'what broke without a mixer');
-  }, { window: { AudioContext: class { constructor() { this.state = 'suspended'; } async close() {} } }, fetch });
+  }, { window: { AudioContext: class { constructor() { this.state = 'suspended'; } async resume() {} async close() {} } }, fetch });
 };
 
 // ---- The Sandbox: runs by other numbers than the game's own

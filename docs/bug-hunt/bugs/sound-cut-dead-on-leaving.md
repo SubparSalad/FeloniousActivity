@@ -21,7 +21,7 @@ Page: browser-controls
 ## What fixed it
 
 ```diff
-@@ sound.js @@
+@@ soundmix.js @@
   function stop() {
     if (!audio) return;
 +   const old = audio;

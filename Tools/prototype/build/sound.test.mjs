@@ -75,7 +75,14 @@ await test('the room stays well under the hands', () => {
 });
 
 await test('no bare tones: nothing is made from an oscillator', () => {
-  for (const file of ['sound.js', 'samples.js', 'soundscene.js']) check(!/createOscillator/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} makes a tone`);
+  for (const file of ['sound.js', 'soundmix.js', 'samples.js', 'soundscene.js']) check(!/createOscillator/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} makes a tone`);
+});
+
+await test('the title screen waits for none of it', () => {
+  // A plain import is fetched before the title. The mix, its numbers and its files are asked for later.
+  const door = readFileSync(`${folder}/sound.js`, 'utf8');
+  check(!/^\s*import\s/m.test(door), 'sound.js brings other scripts in before the title');
+  check(!/from '\.\/(soundmix|samples|sound-picks|sound-takes|soundscene)\.js'/.test(readFileSync(`${folder}/main.js`, 'utf8')), 'main.js brings the mix in before the title');
 });
 
 await test('what you hear often has four takes', () => {
