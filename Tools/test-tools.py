@@ -10,6 +10,7 @@ and takes over four minutes, because most of them read all the data tables again
 
 import argparse
 import concurrent.futures
+import multiprocessing
 import os
 import sys
 import threading
@@ -32,17 +33,17 @@ def every_test():
     return found
 
 
-def stop_with(runner):
+def stop_with_the_runner():
     """Ends this worker once the runner that started it is gone. A killed runner can't tell its workers to stop, and they
-    would wait for work for ever, with every data table in memory."""
-    while os.getppid() == runner:
-        time.sleep(0.5)
+    would wait for work for ever, with every data table in memory. Asked through multiprocessing, because a worker's
+    parent process is the runner only when it was made by copying it: since Python 3.14 a helper process makes them."""
+    multiprocessing.parent_process().join()
     os._exit(1)
 
 
-def get_ready(runner):
+def get_ready():
     global mine
-    threading.Thread(target=stop_with, args=(runner,), daemon=True).start()
+    threading.Thread(target=stop_with_the_runner, daemon=True).start()
     mine = every_test()
 
 
@@ -69,7 +70,7 @@ def main():
         print(f"  ✗ No test in Tools/tests has {' or '.join(words) or 'a name'} in its name.")
         return 1
     start, ran, wrong, skipped = time.monotonic(), 0, [], []
-    with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), initializer=get_ready, initargs=(os.getpid(),)) as pool:
+    with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), initializer=get_ready) as pool:
         for count, problems, skips in pool.map(run_one, *zip(*chosen)):
             ran += count
             wrong += problems

@@ -94,6 +94,11 @@ class AssetLogTest(unittest.TestCase):
         self.assertEqual([path.name for path in self.log.parent.iterdir()], ["asset-log.csv"])
 
 
+# The icons and gray boxes are drawn with numpy, which not every computer has (GitHub's test machine doesn't).
+# The motions need none, so the log handling they share is checked everywhere.
+NEEDS_NUMPY = unittest.skipUnless(importlib.util.find_spec("numpy"), "needs numpy")
+
+
 class WritersTest(unittest.TestCase):
     """The scripts that keep rows in the log: none may cut the log short, or a note at its comma."""
 
@@ -111,6 +116,7 @@ class WritersTest(unittest.TestCase):
         self.output = done.stdout + done.stderr
         return done.returncode
 
+    @NEEDS_NUMPY
     def test_the_icons_keep_a_row_typed_by_hand(self):
         self.log.write_text(HEADER + BY_HAND, encoding="utf-8")
         self.assertEqual(self.run_it("make-icons.py"), 0, self.output)
@@ -118,6 +124,7 @@ class WritersTest(unittest.TestCase):
         self.assertIn(BY_HAND, text)
         self.assertIn("Tools/make-icons.py", text)
 
+    @NEEDS_NUMPY
     def test_the_icons_refuse_a_broken_row_and_leave_the_log_alone(self):
         before = HEADER + BY_HAND + A_COMMA_TOO_MANY
         self.log.write_text(before, encoding="utf-8")
@@ -139,10 +146,12 @@ class WritersTest(unittest.TestCase):
         self.assertEqual(self.run_it("make-motions.py"), 0, self.output)
         self.assertIn("Tools/make-motions.py", self.log.read_text(encoding="utf-8"))
 
+    @NEEDS_NUMPY
     def test_the_icons_start_a_log_that_is_missing(self):
         self.assertEqual(self.run_it("make-icons.py"), 0, self.output)
         self.assertIn("Tools/make-icons.py", self.log.read_text(encoding="utf-8"))
 
+    @NEEDS_NUMPY
     def test_the_gray_boxes_refuse_a_broken_row_and_leave_the_log_alone(self):
         before = HEADER + BY_HAND + A_COMMA_TOO_MANY
         self.log.write_text(before, encoding="utf-8")

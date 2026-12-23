@@ -3,6 +3,7 @@
 Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 """
 
+import multiprocessing
 import os
 import shutil
 import signal
@@ -18,7 +19,15 @@ TOOLS = Path(__file__).resolve().parent.parent
 PASSES = "import unittest\n\nclass A(unittest.TestCase):\n    def test_fine(self):\n        self.assertTrue(True)\n"
 SKIPS = ("import unittest\n\nclass B(unittest.TestCase):\n    def test_needs_the_fonts(self):\n"
          "        self.skipTest(\"the fonts aren't downloaded\")\n")
-SLEEPS = "import time, unittest\n\nclass C(unittest.TestCase):\n    def test_slow(self):\n        time.sleep(60)\n"
+# It says when it has started, so the runner is only killed once a worker is busy.
+SLEEPS = ("import pathlib, time, unittest\n\nclass C(unittest.TestCase):\n    def test_slow(self):\n"
+          "        pathlib.Path('started').write_text('yes')\n        time.sleep(60)\n")
+
+# Starts the runner with the way of making workers that is named, as if it were this Python's own way. Linux used to
+# make them by copying the runner ("fork"); since Python 3.14 a helper process makes them ("forkserver"), so there
+# the runner isn't their parent. GitHub runs 3.14.
+WITH_METHOD = ("import multiprocessing, runpy, sys; multiprocessing.set_start_method(sys.argv[1]); sys.argv = [sys.argv[2]]; "
+               "runpy.run_path(sys.argv[0], run_name='__main__')")
 
 
 class TestToolsTest(unittest.TestCase):
@@ -32,16 +41,24 @@ class TestToolsTest(unittest.TestCase):
     def write(self, name, text):
         (self.root / "Tools/tests" / name).write_text(text, encoding="utf-8")
 
-    def run_tests(self):
-        done = subprocess.run([sys.executable, "Tools/test-tools.py"], cwd=self.root, capture_output=True, text=True)
+    def runner(self, method):
+        return [sys.executable, "-c", WITH_METHOD, method, "Tools/test-tools.py"]
+
+    def run_tests(self, method="fork"):
+        done = subprocess.run(self.runner(method), cwd=self.root, capture_output=True, text=True, timeout=60)
         return done.returncode, done.stdout + done.stderr
+
+    def methods(self):
+        return [method for method in ("fork", "forkserver") if method in multiprocessing.get_all_start_methods()]
 
     def test_tests_that_pass_are_all_counted(self):
         self.write("test_a.py", PASSES)
-        code, output = self.run_tests()
-        self.assertEqual(code, 0, output)
-        self.assertIn("All 1 tests", output)
-        self.assertNotIn("skipped", output)
+        for method in self.methods():
+            with self.subTest(method=method):
+                code, output = self.run_tests(method)
+                self.assertEqual(code, 0, output)
+                self.assertIn("All 1 tests", output)
+                self.assertNotIn("skipped", output)
 
     def test_a_skipped_test_is_not_called_passed(self):
         self.write("test_a.py", PASSES)
@@ -54,35 +71,37 @@ class TestToolsTest(unittest.TestCase):
         self.assertIn("the fonts aren't downloaded", output)
         self.assertIn("test_needs_the_fonts", output)
 
-    def workers(self):
-        """The processes still running this folder's copy of the script."""
+    def still_running(self):
+        """Every process working in this folder, which only the runner and what it started do."""
         found = []
         for entry in Path("/proc").iterdir():
             if entry.name.isdigit():
                 try:
                     working_in = os.readlink(entry / "cwd")
-                    command = (entry / "cmdline").read_bytes()
                 except OSError:
                     continue
-                if working_in == str(self.root.resolve()) and b"test-tools.py" in command:
+                if working_in == str(self.root.resolve()):
                     found.append(int(entry.name))
         return found
 
     @unittest.skipUnless(Path("/proc/self/cwd").exists(), "needs Linux's /proc to find the processes")
     def test_its_workers_stop_when_the_runner_is_killed(self):
         self.write("test_c.py", SLEEPS)
-        runner = subprocess.Popen([sys.executable, "Tools/test-tools.py"], cwd=self.root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.addCleanup(lambda: [os.kill(worker, signal.SIGKILL) for worker in self.workers()])
-        deadline = time.monotonic() + 20
-        while len(self.workers()) < 2 and time.monotonic() < deadline:    # the runner and at least one worker
-            time.sleep(0.1)
-        self.assertGreaterEqual(len(self.workers()), 2, "the workers never started")
-        runner.kill()
-        runner.wait()
-        deadline = time.monotonic() + 10
-        while self.workers() and time.monotonic() < deadline:
-            time.sleep(0.1)
-        self.assertEqual(self.workers(), [], "workers were left running after their runner was killed")
+        for method in self.methods():
+            with self.subTest(method=method):
+                (self.root / "started").unlink(missing_ok=True)
+                runner = subprocess.Popen(self.runner(method), cwd=self.root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.addCleanup(lambda: [os.kill(pid, signal.SIGKILL) for pid in self.still_running()])
+                deadline = time.monotonic() + 20
+                while not (self.root / "started").exists() and time.monotonic() < deadline:
+                    time.sleep(0.1)
+                self.assertTrue((self.root / "started").exists(), "the slow test never started")
+                runner.kill()
+                runner.wait()
+                deadline = time.monotonic() + 10
+                while self.still_running() and time.monotonic() < deadline:
+                    time.sleep(0.1)
+                self.assertEqual(self.still_running(), [], "processes were left running after their runner was killed")
 
 
 if __name__ == "__main__":
