@@ -7,7 +7,7 @@ Parts sink into each other rather than lie face to face, so nothing flickers.
 from __future__ import annotations
 
 import streetkit as kit
-from meshkit import Model, cylinder, flat, np, quad, rot_x, span, turned
+from meshkit import Model, cylinder, flat, np, quad, rot_x, rot_z, span, turned
 
 CONCRETE, ASPHALT, MARK = "Graybox_Concrete", "Graybox_Asphalt", "Graybox_RoadPaint"
 METAL, DARK, PAINT = "Graybox_Metal", "Graybox_Dark", "Graybox_Paint"
@@ -32,6 +32,11 @@ def ramp() -> Model:
     m = kit.piece_model("SM_Street_Sidewalk_Ramp")
     side = flat([(0, -25), (kit.SIDEWALK, -25), (kit.SIDEWALK, 0), (120, 0), (0, -14)], BAY)
     return m.add(CONCRETE, side.moved(ALONG_X))
+
+
+def square(name: str, material: str) -> Model:
+    """A plain slab for the ground off the street."""
+    return kit.piece_model(name).add(material, span(0, BAY, 0, BAY, -20, 0))
 
 
 def road(name: str, marks=()) -> Model:
@@ -59,6 +64,7 @@ def ground() -> list[Model]:
     drain.add(METAL, span(-30, 30, -20, 20, 0, 1))
     drain.add(DARK, *(span(x - 2.5, x + 2.5, -15, 15, 0.5, 1.5) for x in (-20, -10, 0, 10, 20)))
     out.append(drain)
+    out += [square("SM_Street_Paving", CONCRETE), square("SM_Street_Dirt", "Graybox_Soil")]
     return out
 
 
@@ -109,6 +115,7 @@ def street_name() -> Model:
     m.add(DARK, cylinder(3, 3, 266, 12))
     m.add(METAL, span(-45, 45, -4, 4, 248, 265), span(-4, 4, -45, 45, 264.5, 280))
     m.add(LABEL, quad(84, 13, (0, -4.2, 256.5), "-y"))
+    m.add("Graybox_Label_Cross", quad(84, 12.5, (0, -4.2, 272.25), "-y").moved(rot_z(-90)))
     return m
 
 

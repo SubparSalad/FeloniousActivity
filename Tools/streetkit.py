@@ -25,6 +25,8 @@ MATERIALS.update({
     "Graybox_Concrete": {"color": (0.45, 0.45, 0.43, 1), "metal": 0.0, "rough": 0.9},
     "Graybox_Asphalt": {"color": (0.07, 0.07, 0.075, 1), "metal": 0.0, "rough": 0.95},
     "Graybox_RoadPaint": {"color": (0.8, 0.78, 0.68, 1), "metal": 0.0, "rough": 0.8},
+    # A second picture area, for the other plate of a street name pole.
+    "Graybox_Label_Cross": dict(MATERIALS["Graybox_Label"]),
 })
 
 MADE = "2026-12-23"
@@ -107,6 +109,8 @@ CATALOG: dict[str, Piece] = {p.name: p for p in [
     _p(GROUND, "ground", "SM_Street_Crossing", BAY, 2 * (PARKING + LANE), 20, "A zebra crossing from curb to curb"),
     _p(GROUND, "prop", "SM_Street_Manhole", 70, 70, 1.5, "Manhole cover, lies on the road"),
     _p(GROUND, "prop", "SM_Street_Drain", 60, 40, 1.5, "Gutter drain grate, lies on the road"),
+    _p(GROUND, "ground", "SM_Street_Paving", BAY, BAY, 20, "A square of paving for alleys and the yard behind"),
+    _p(GROUND, "ground", "SM_Street_Dirt", BAY, BAY, 20, "A square of bare ground, for the kiln yard"),
     # Street furniture. The lamp, bus shelter, bus sign, cars and bin are already made.
     _p(FURNITURE, "prop", "SM_Street_Hydrant", 40, 40, 75, "Fire hydrant"),
     _p(FURNITURE, "prop", "SM_Street_Mailbox", 60, 50, 110, "Mailbox on the sidewalk"),

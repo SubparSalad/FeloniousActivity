@@ -15,6 +15,7 @@ Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
 | `Tools/make-graybox-meshes.py` | 37 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-street-kit.py` | The gray boxes for [the first street](../docs/world/README.md#the-first-street): 39 kit pieces, their layout table and pictures of it | `python3 Tools/make-street-kit.py`, after `git lfs pull` |
 | `Tools/make-demo-plant.py` | 19 [demo models](#demo-models): the plant at each stage, its "something is wrong" looks and the trimmed bud | `python Tools/make-demo-plant.py` |
 | `Tools/make-demo-gear.py` | 5 [demo models](#demo-models): the grow lamp, the pocket scale and three zip bags | `python Tools/make-demo-gear.py` |
 | `Tools/budkit.py` | The bud shapes the two demo scripts share. It makes no files | You don't run it |

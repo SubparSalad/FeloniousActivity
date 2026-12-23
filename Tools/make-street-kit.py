@@ -75,7 +75,7 @@ def model_parts(models) -> dict[str, list]:
                 parts.append((tris, color, slot))
         out[model.name] = parts
     for name in kit.REUSED:
-        out[name] = [(tris, np.array(color, float), material) for tris, color, _, material in story.model(name)]
+        out[name] = [(tris[:, ::-1], np.array(color, float), material) for tris, color, _, material in story.model(name)]
     return out
 
 
@@ -173,6 +173,137 @@ def clash_faults(rows, parts) -> list[str]:
     return faults
 
 
+def shifted(mask, dy, dx):
+    """The mask moved by whole cells, with nothing coming round from the other side."""
+    out = np.zeros_like(mask)
+    h, w = mask.shape
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = mask[max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
+    return out
+
+
+def regions(free):
+    """Number every patch of free cells that hang together (-1 where it isn't free)."""
+    parent: list[int] = []
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    labels = np.full(free.shape, -1)
+    before: list = []
+    for j, line in enumerate(free):
+        edges = np.flatnonzero(np.diff(np.concatenate(([0], line.astype(np.int8), [0]))))
+        runs, k = [], 0
+        for a, b in zip(edges[::2], edges[1::2]):
+            n = len(parent)
+            parent.append(n)
+            while k < len(before) and before[k][1] <= a:
+                k += 1
+            m = k
+            while m < len(before) and before[m][0] < b:
+                first, second = find(before[m][2]), find(n)
+                if first != second:
+                    parent[second] = first
+                m += 1
+            runs.append((a, b, n))
+            labels[j, a:b] = n
+        before = runs
+    return np.array([find(i) for i in range(len(parent))] + [-1])[labels]
+
+
+def walk_faults(rows, parts) -> list[str]:
+    """Walk the street as the player would: a body 68 cm wide (Unreal's usual character) that steps up
+    45 cm. From the Halcyon's front step it reaches the bus stop, Sunup's door and, down each alley, the
+    yard, and nowhere can it step off the ground except at the street's two open ends."""
+    cell, radius, step, head = 5, 34, 45, 176
+    x0, x1 = kit.STREET_X
+    xs = np.arange(x0 + cell / 2, x1, cell)
+    ys = np.arange(-1700 + cell / 2, 3700, cell)
+
+    def cells(a, b, c, d):
+        return (slice(*np.searchsorted(ys, (c, d))), slice(*np.searchsorted(xs, (a, b))))
+
+    ground = np.zeros((len(ys), len(xs)), bool)
+    solid = ground.copy()
+    for row in rows:
+        piece = kit.CATALOG.get(row["Asset"])
+        if piece and piece.anchor == "ground":
+            if row["Z"] <= kit.SIDEWALK_Z:          # not a roof
+                a, b, c, d = footprint(row)
+                ground[cells(a - 0.5, b + 0.5, c - 0.5, d + 0.5)] = True
+            continue
+        for tris, _, _ in placed(row, parts):      # one by one: a file merges its shapes by material
+            low, high = tris.min(axis=1), tris.max(axis=1)
+            body = (high[:, 2] > kit.SIDEWALK_Z + step) & (low[:, 2] < kit.SIDEWALK_Z + head)
+            for (a, c), (b, d) in zip(low[body, :2] - cell / 2, high[body, :2] + cell / 2):    # thin walls count
+                solid[cells(a, b, c, d)] = True
+    blocked = solid.copy()
+    reach = radius // cell
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            if (dx * cell) ** 2 + (dy * cell) ** 2 <= radius ** 2:
+                blocked |= shifted(solid, dy, dx)
+
+    def at(labels, x, y, xs_, ys_):
+        return labels[np.searchsorted(ys_, y), np.searchsorted(xs_, x)]
+
+    labels = regions(~blocked)
+    home = at(labels, -150, 520, xs, ys)
+    if home < 0:
+        return ["There's no room to stand in front of the Halcyon's door"]
+    faults = []
+    for what, (x, y) in {"the bus stop": (-200, 1880), "Sunup's door": (2550, 1960),
+                         "the sign in the yard behind": (-300, -1100)}.items():
+        if at(labels, x, y, xs, ys) != home:
+            faults.append(f"You can't walk from the Halcyon's front step to {what}")
+    for what, (a, b) in {"the west alley": (-3120, -3000), "the east alley": (960, 1080)}.items():
+        part = cells(a, b, -1200, 500)
+        alley = regions(~blocked[part])
+        ends = [at(alley, (a + b) / 2, y, xs[part[1]], ys[part[0]]) for y in (450, -1150)]
+        if ends[0] < 0 or ends[0] != ends[1]:
+            faults.append(f"{what[0].upper()}{what[1:]} is blocked")
+    fall = (labels == home) & ~ground
+    if fall.any():
+        j, i = np.argwhere(fall)[0]
+        faults.append(f"You can walk off the ground near X {xs[i]:.0f}, Y {ys[j]:.0f} ({fall.sum() * cell * cell / 1e4:.1f} m2)")
+    return faults
+
+
+def flicker_faults(rows, parts) -> list[str]:
+    """No two flat faces share a plane, face the same way and overlap: Unreal would flicker between them."""
+    planes: dict[tuple, list] = {}
+    for index, row in enumerate(rows):
+        for number, (tris, _, _) in enumerate(placed(row, parts)):
+            normal = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+            normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
+            for axis in range(3):
+                for side in (1, -1):
+                    flat = tris[normal[:, axis] * side > 0.9999]
+                    if axis == 2 and side < 0:
+                        flat = flat[flat[:, 0, 2] > kit.SIDEWALK_Z + 1]     # nobody sees under the ground
+                    others = [a for a in range(3) if a != axis]
+                    for tri in flat:
+                        low, high = tri[:, others].min(axis=0), tri[:, others].max(axis=0)
+                        key = (axis, side, int(round(tri[0, axis] * 5)))
+                        planes.setdefault(key, []).append((low[0], high[0], low[1], high[1], index, number))
+    found: dict[tuple, float] = {}
+    for faces in planes.values():
+        table = np.array(sorted(faces))
+        for i, (u0, u1, v0, v1, index, number) in enumerate(table):
+            rest = table[i + 1:np.searchsorted(table[:, 0], u1 - 0.5)]
+            if not len(rest):
+                continue
+            wide = np.minimum(rest[:, 1], u1) - np.maximum(rest[:, 0], u0)
+            tall = np.minimum(rest[:, 3], v1) - np.maximum(rest[:, 2], v0)
+            same = (rest[:, 4] == index) & (rest[:, 5] == number)
+            for j in np.nonzero((wide > 0.5) & (tall > 0.5) & ~same)[0]:
+                pair = tuple(sorted((rows[int(index)]["Name"], rows[int(rest[j, 4])]["Name"])))
+                found[pair] = max(found.get(pair, 0), float(wide[j] * tall[j]))
+    return [f"{a} and {b} will flicker: {area:.0f} cm2 of the same face" for (a, b), area in sorted(found.items())]
+
+
 def sign_faults(rows) -> list[str]:
     """Every stage 2 sign on the street's two blocks is placed, or listed with the reason it isn't."""
     with SIGN_DATA.open(newline="", encoding="utf-8") as file:
@@ -196,6 +327,7 @@ def checks(models, rows) -> tuple[list[str], dict]:
     if faults:
         return faults, parts
     faults += ground_faults(rows) + wall_faults(rows) + sign_faults(rows) + clash_faults(rows, parts)
+    faults += walk_faults(rows, parts) + flicker_faults(rows, parts)
     return faults, parts
 
 
@@ -283,7 +415,7 @@ def write(draw, at, text, size=15, fill=(20, 20, 20), anchor="mm", halo=(245, 24
 def plan_picture(rows, parts):
     """The plan seen from above, then both sides of the street seen straight on."""
     from PIL import Image, ImageDraw
-    x0, x1, y0, y1, s = -5300, 3350, -1150, 3650, 0.19
+    x0, x1, y0, y1, s = -5300, 3350, -1750, 3650, 0.19
     center = ((x0 + x1) / 2, (y0 + y1) / 2, 0)
     top = flat_view(scene(rows, parts, lambda r: r["Asset"] != "SM_Walk_Roof"), center, (0, 0, -1), (0, -1, 0),
                     x1 - x0, y1 - y0, s, sky=(0.72, 0.7, 0.66))
@@ -293,6 +425,9 @@ def plan_picture(rows, parts):
                        ("Kiln yard", -4200, 3050), ("The brick row (ground floor: shops)", -700, 2760),
                        ("Sunup Grocery", 2700, 2760)):
         write(draw, at(x, y), name, 17)
+    write(draw, at(-4100, -1300), "yard (fenced)", 13)
+    for x in (-3060, 1020):
+        write(draw, at(x, -600), "alley", 12)
     write(draw, at(-3300, 1145), "Tallow Street", 22)
     write(draw, at(-200, 1945), "bus stop", 13)
     write(draw, at(-100, 120), "4B's window is above the front door", 13)
@@ -384,7 +519,7 @@ def pieces_picture(parts):
         radius = np.linalg.norm(high - low) / 2
         steep = 38 if piece.anchor == "ground" else 16
         direction = np.array([-0.45, 0.89, 0.0]) * math.cos(math.radians(steep)) + [0, 0, math.sin(math.radians(steep))]
-        eye = middle + direction / np.linalg.norm(direction) * radius * 3.6
+        eye = middle + direction / np.linalg.norm(direction) * radius * 4.4
         sheet.paste(look(mesh, eye, middle, 34, cw - 6, ch - 46, fog=0), (x + 3, y))
         write(draw, (x + cw / 2, y + ch - 34), piece.name.removeprefix("SM_"), 14)
         write(draw, (x + cw / 2, y + ch - 14), f"{piece.w:g} x {piece.d:g} x {piece.h:g}", 13, (90, 90, 90))

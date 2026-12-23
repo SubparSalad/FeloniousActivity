@@ -73,7 +73,7 @@ def ground(out: Layout):
         x += w
     for x, y in ((-2700, 980), (-750, 1310), (1350, 980), (2700, 1310)):
         out.put(f, "SM_Street_Manhole", x, y, ROAD_TOP)
-    for x in (-3900, -1200, 900, 2550):
+    for x in (-3750, -1050, 1050, 2550):    # between the painted bay marks
         for y in (595, 1695):
             out.put(f, "SM_Street_Drain", x, y, ROAD_TOP)
 
@@ -144,7 +144,11 @@ def halcyon_side(out: Layout):
             else:
                 walkup_run(out, f, s, 0, SOUTH, z, window)
         walkup_run(out, f, s, 0, SOUTH, 300, "SM_Walk_Cornice")
-        out.put(f, "SM_Walk_Roof", s, SOUTH, 320, 0, WIDTH / BAY, kit.WALKUP_DEPTH / BAY)
+        # The roof sits inside the parapets, so no two faces share a place. The Halcyon's has no
+        # parapet of its own on the shared side and runs up to Middle's.
+        left = s if name == "Halcyon" else s + kit.WALL
+        out.put(f, "SM_Walk_Roof", left, SOUTH - kit.WALL, 320, 0, (s + WIDTH - kit.WALL - left) / BAY,
+                (kit.WALKUP_DEPTH - 2 * kit.WALL) / BAY)
 
         back = [(120 + BAY * i, BAY, wall if i in (0, 5) else window) for i in range(6)]
         walkup_run(out, f, s, 180, BACK_Y, Z, "SM_Walk_Base")
@@ -194,7 +198,8 @@ def brickyard(out: Layout):
             for z in (-600, -300):
                 out.put(f, window if i % 2 else wall, x, y, z, yaw, sx)
             out.put(f, "SM_Walk_Cornice", x, y, 0, yaw, sx)
-    out.put(f, "SM_Walk_Roof", -3000, NORTH_BACK_Y, 20, 0, 20, 5)
+    out.put(f, "SM_Walk_Roof", -3000 + kit.WALL, NORTH_BACK_Y - kit.WALL, 20, 0, (6000 - 2 * kit.WALL) / BAY,
+            (NORTH_BACK_Y - NORTH - 2 * kit.WALL) / BAY)
 
     # The kiln yard: a fence along the sidewalk, what's left of the kiln wall behind it.
     for i in range(7):
@@ -219,15 +224,45 @@ def furniture(out: Layout):
         out.put(f, "SM_Car", x, 1595, kit.ROAD_Z, -90)
     out.put(f, "SM_Street_Hydrant", -2400, 530, Z)
     out.put(f, "SM_Street_Mailbox", -1300, 510, Z, 180)
-    for x in (-3090, -3030, 990, 1050):
-        out.put(f, "SM_Street_Bollard", x, 290, Z)
-    for x in (-3060, 1020):
-        out.put(f, "SM_BuildingBin", x, 150, Z, 0)
+    # Bollards guard the corners of the two crossings. Nothing stands in an alley's mouth.
+    for x in (-4520, -4170, 2080, 2420):
+        for y in (550, 1740):
+            out.put(f, "SM_Street_Bollard", x, y, Z)
+    # The bins stand in the yard behind, their backs to the walls, so both alleys stay clear.
+    for x in (-2600, -700):
+        out.put(f, "SM_BuildingBin", x, BACK_Y - 42, Z, 180)
         # The lid's pivot is its hinge: 39 cm behind the bin's pivot and 97 cm up.
-        out.put(f, "SM_BuildingBin_Lid", x, 150 - 39, Z + 97, 0)
+        out.put(f, "SM_BuildingBin_Lid", x, BACK_Y - 42 + 39, Z + 97, 180)
     for x in (kit.STREET_X[0] + 60, kit.STREET_X[1] - 60):
         for y, yaw in ((520, 0), (1770, 180)):
             out.put(f, "SM_Sign_StreetName", x, y, Z, yaw, note="Street name pole")
+
+
+def yards(out: Layout):
+    """Ground off the street, so nobody walks off into nothing: the two alleys, the yard behind the
+    walk-ups (fenced at the back and both ends), the kiln yard's dirt and the street's east corners."""
+    f = "Street/Yards"
+    west, east = -5100, 1080 + WIDTH        # the walk-ups' outer walls
+    far = BACK_Y - 600                      # the yard is 6 m deep
+    for x in (-3120, 960):
+        out.put(f, "SM_Street_Paving", x, SOUTH, Z, 0, 120 / BAY, (SOUTH - BACK_Y) / BAY)
+    x = west
+    while x < east:
+        w = min(BAY, east - x)
+        out.put(f, "SM_Street_Paving", x, BACK_Y, Z, 0, w / BAY, (BACK_Y - far) / BAY)
+        out.put(f, "SM_Street_Fence", x, far + 8, Z, 0, w / BAY)
+        x += w
+    # The yard's two ends: a whole fence piece and what's left.
+    rest = (BACK_Y - far - 8 - BAY) / BAY
+    out.put(f, "SM_Street_Fence", west + 8, BACK_Y, Z, -90)
+    out.put(f, "SM_Street_Fence", west + 8, BACK_Y - BAY, Z, -90, rest)
+    out.put(f, "SM_Street_Fence", east - 8, far + 8, Z, 90, rest)
+    out.put(f, "SM_Street_Fence", east - 8, BACK_Y - BAY, Z, 90)
+    # The kiln yard, seen through its fence.
+    out.put(f, "SM_Street_Dirt", west, NORTH_BACK_Y, Z, 0, (-3000 - west) / BAY, (NORTH_BACK_Y - NORTH) / BAY)
+    # The corners past the last buildings at the east end, fenced off.
+    out.put(f, "SM_Street_Fence", east, SOUTH + 8, Z, 0, (kit.STREET_X[1] - east) / BAY)
+    out.put(f, "SM_Street_Fence", kit.STREET_X[1], NORTH, Z, 180, (kit.STREET_X[1] - 3000) / BAY)
 
 
 def signs(out: Layout):
@@ -261,5 +296,6 @@ def rows() -> list[dict]:
     halcyon_side(out)
     brickyard(out)
     furniture(out)
+    yards(out)
     signs(out)
     return out.rows
