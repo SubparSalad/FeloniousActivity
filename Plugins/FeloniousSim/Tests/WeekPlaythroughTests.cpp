@@ -495,7 +495,9 @@ namespace
 		int ReloadsAtDoor = 0;   // somebody was knocking, or standing in the door with a counter-offer
 		int ReloadsHaggling = 0; // of those: the counter-offer was made and not answered
 		int ReloadsTextOpen = 0; // an order text was waiting for a yes or no
-		int ReloadsMidJob = 0;   // the player's hands were busy
+		int ReloadsBagOwed = 0;    // an order was accepted and its bag not weighed yet
+		int ReloadsBagWaiting = 0; // a sealed bag was set aside for a buyer who hadn't come for it yet
+		int ReloadsHandsBusy = 0;  // in the minutes a bag takes: it was sealed and saved, and the work not yet done
 		int ReloadsRentDay = 0;  // on the day rent is due, or the night it is taken
 		int ReloadsRentDue = 0;  // the day before, when the phone reminds you
 		float HeatVersionOneMax = 0.f;
@@ -879,7 +881,17 @@ namespace
 			R.ReloadsAtDoor += bAtDoor ? 1 : 0;
 			R.ReloadsHaggling += bHaggling ? 1 : 0;
 			R.ReloadsTextOpen += bTextOpen ? 1 : 0;
-			R.ReloadsMidJob += !bAsleep && Economy.Minute < BusyUntil ? 1 : 0;
+			// A bag is saved in one piece the moment it is sealed, so no save holds half a bag. What a
+			// save can hold of a job half done is its two ends: the order taken with the bag still to
+			// weigh, and the bag sealed with its buyer still to come.
+			bool bBagWaiting = false;
+			for (const FHeldBag& Held : Bags)
+			{
+				bBagWaiting = bBagWaiting || Held.OrderId >= 0;
+			}
+			R.ReloadsBagOwed += Jobs.empty() ? 0 : 1;
+			R.ReloadsBagWaiting += bBagWaiting ? 1 : 0;
+			R.ReloadsHandsBusy += !bAsleep && Economy.Minute < BusyUntil ? 1 : 0;
 			R.ReloadsRentDay += bRentDay ? 1 : 0;
 			R.ReloadsRentDue += bRentDue ? 1 : 0;
 		}
@@ -2258,7 +2270,7 @@ SIM_TEST("week playthrough: saving as the game will and reloading every night (a
 	std::printf("    carried across by hand, as the player's own memory: which bag is for whom, and what is still to bag\n");
 }
 
-SIM_TEST("week playthrough: quitting with somebody at the door, half way through a job, with a text unanswered or on rent day plays the very same week")
+SIM_TEST("week playthrough: quitting with somebody at the door, a text unanswered, an order taken and its bag still to weigh, a bag waiting for its buyer, or on rent day plays the very same week")
 {
 	FRunOptions Awkward;
 	Awkward.bSaveAndReload = true;
@@ -2282,7 +2294,9 @@ SIM_TEST("week playthrough: quitting with somebody at the door, half way through
 			Sum.ReloadsAtDoor += Reloaded.ReloadsAtDoor;
 			Sum.ReloadsHaggling += Reloaded.ReloadsHaggling;
 			Sum.ReloadsTextOpen += Reloaded.ReloadsTextOpen;
-			Sum.ReloadsMidJob += Reloaded.ReloadsMidJob;
+			Sum.ReloadsBagOwed += Reloaded.ReloadsBagOwed;
+			Sum.ReloadsBagWaiting += Reloaded.ReloadsBagWaiting;
+			Sum.ReloadsHandsBusy += Reloaded.ReloadsHandsBusy;
 			Sum.ReloadsRentDay += Reloaded.ReloadsRentDay;
 			Sum.ReloadsRentDue += Reloaded.ReloadsRentDue;
 			++Weeks;
@@ -2292,12 +2306,15 @@ SIM_TEST("week playthrough: quitting with somebody at the door, half way through
 	EXPECT_GT(Sum.ReloadsAtDoor, 2 * Weeks, "the game was closed with somebody at the door, a few times every week");
 	EXPECT_GT(Sum.ReloadsHaggling, 0, "and with a counter-offer waiting for an answer");
 	EXPECT_GT(Sum.ReloadsTextOpen, 5 * Weeks, "the game was closed with an order text unanswered");
-	EXPECT_GT(Sum.ReloadsMidJob, 10 * Weeks, "the game was closed half way through a job");
+	EXPECT_GT(Sum.ReloadsBagOwed, 1 * Weeks, "the game was closed with an order taken and its bag still to weigh");
+	EXPECT_GT(Sum.ReloadsBagWaiting, 1 * Weeks, "and with a sealed bag waiting for its buyer");
+	EXPECT_GT(Sum.ReloadsHandsBusy, 10 * Weeks, "and in the minutes a bag takes, after it was sealed");
 	EXPECT_GT(Sum.ReloadsRentDay, 50 * Weeks, "the game was closed all through rent day");
 	EXPECT_GT(Sum.ReloadsRentDue, 50 * Weeks, "and all through the day before, when the reminder comes");
 	std::printf("    %d weeks, the save loaded %d times: %d with somebody at the door (%d of them haggling), %d with a text unanswered,\n", Weeks,
 		Sum.Reloads, Sum.ReloadsAtDoor, Sum.ReloadsHaggling, Sum.ReloadsTextOpen);
-	std::printf("      %d half way through a job, %d on rent day\n", Sum.ReloadsMidJob, Sum.ReloadsRentDay);
+	std::printf("      %d with an order taken and its bag still to weigh, %d with a sealed bag waiting for its buyer,\n", Sum.ReloadsBagOwed, Sum.ReloadsBagWaiting);
+	std::printf("      %d in the minutes a bag takes (it is saved whole when it is sealed), %d on rent day\n", Sum.ReloadsHandsBusy, Sum.ReloadsRentDay);
 }
 
 SIM_TEST("week playthrough: the same seed plays the same week, and other seeds move the orders around")
