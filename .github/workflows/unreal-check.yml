@@ -6,10 +6,22 @@ name: Unreal code check
 # sure each one is caught. What it can't see is in Tools/unreal-stubs/README.md.
 # The same check runs on your PC with: python3 Tools/check-unreal.py
 
+# A pull request runs this only when it changes a file on the list below, and then checks out nothing but those
+# files. So a file the check needs and the list lacks makes it fail here, instead of being skipped by mistake
+# later: add it to both copies of the list. On main it always runs, with every file there.
 on:
   push:
     branches: [main]
   pull_request:
+    paths:
+      - Plugins/**
+      - Source/**
+      - Data/row-structs.md
+      - Tools/unreal-stubs/**
+      - Tools/*.py
+      - Tools/*/__init__.py
+      - .github/workflows/unreal-check.yml
+      - "**/.gitattributes"
 
 permissions:
   contents: read
@@ -20,6 +32,17 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  NEEDS: |
+    Plugins/**
+    Source/**
+    Data/row-structs.md
+    Tools/unreal-stubs/**
+    Tools/*.py
+    Tools/*/__init__.py
+    .github/workflows/unreal-check.yml
+    **/.gitattributes
+
 jobs:
   check:
     name: Unreal-facing code
@@ -29,6 +52,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: false
+          sparse-checkout: ${{ github.event_name == 'pull_request' && env.NEEDS || '' }}
+          sparse-checkout-cone-mode: false
       - name: Install Clang 20 and its standard library
         run: |
           sudo apt-get update

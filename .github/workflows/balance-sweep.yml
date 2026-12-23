@@ -7,10 +7,24 @@ name: Balance sweep
 # It checks the long game (Tools/long-game.sh) the same way: every what-if loads,
 # every dollar is accounted for, and the same playthrough gives the same answer twice.
 
+# A pull request runs this only when it changes a file on the list below, and then checks out nothing but those
+# files. So a file the check needs and the list lacks makes it fail here, instead of being skipped by mistake
+# later: add it to both copies of the list. On main it always runs, with every file there.
 on:
   push:
     branches: [main]
   pull_request:
+    paths:
+      - Plugins/FeloniousSim/**
+      - Data/**
+      - Tools/balance-sweep.sh
+      - Tools/long-game.sh
+      - Tools/balance/**
+      - Tools/*.py
+      - Tools/*/__init__.py
+      - .github/actions/compiled-files/**
+      - .github/workflows/balance-sweep.yml
+      - "**/.gitattributes"
 
 permissions:
   contents: read
@@ -21,6 +35,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  NEEDS: |
+    Plugins/FeloniousSim/**
+    Data/**
+    Tools/balance-sweep.sh
+    Tools/long-game.sh
+    Tools/balance/**
+    Tools/*.py
+    Tools/*/__init__.py
+    .github/actions/compiled-files/**
+    .github/workflows/balance-sweep.yml
+    **/.gitattributes
+
 jobs:
   sweep:
     name: Balance sweep (quick)
@@ -30,7 +57,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: false
+          sparse-checkout: ${{ github.event_name == 'pull_request' && env.NEEDS || '' }}
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/compiled-files
+        with:
+          do: fetch
+          name: balance
       - name: Build the week program and play every lever briefly
         run: bash Tools/balance-sweep.sh --quick
       - name: Build the long game and play every what-if briefly
         run: bash Tools/long-game.sh --quick
+      - uses: ./.github/actions/compiled-files
+        with:
+          do: keep
+          name: balance
