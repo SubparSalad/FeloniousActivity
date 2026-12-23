@@ -6,6 +6,8 @@
 
 **Decisions:** matters of taste go to the developer as a list, not into code: accepting more than can be bagged, the "Nothing to sell yet" wording (it is also in `Data/UI/DT_ScreenText.csv`, the design pages and the German draft), weighing taps, quiet days, two tabs on one run.
 
-**Next 3 actions:** 1. unpredictable play (mashing, wrong order, turning the phone). 2. after the merge, check an old save carries on (`upgrade.cjs` in the project folder's `prototype-checks/`), then publish `Saved/Prototype/web` to the prototype's page. 3. rebuild again once the ripeness and mold texts (pull request 203) are merged: the page reads `Data/Story` at build time, it has no copy of its own.
+**Open for the developer:** 18 points of taste, in the project folder at `prototype-checks/play-test-2/findings.md`. First: may an order be accepted that can't be filled.
 
-**Risks:** the page's scripts for these checks are scratch files in the project folder, not tests in the repository.
+**Next 3 actions:** 1. merge pull request 217 when its checks pass on the last commit. 2. publish `Saved/Prototype/web`, built from main, to the prototype's page, with the live version as the base, and tell "Add juicy feedback to browser game". 3. rebuild again once the ripeness and mold texts (pull request 203) are merged: the page reads `Data/Story` at build time, it has no copy of its own.
+
+**Risks:** the scripts for these checks are scratch files in the project folder (`prototype-checks/play-test-2/scripts/`), not tests in the repository. `fit.cjs` (every screen at ten sizes and three text sizes) is the one worth running after any change to the page's layout.
