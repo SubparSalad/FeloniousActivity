@@ -1,4 +1,4 @@
-In the long game, simulated players stopped delivering on foot whenever the neighbors were talking, although only police asking about them was meant to stop that. Small bags could also fill an evening before bigger ones got a turn. Now talk among neighbors only means fewer callers, and small bags are the first to be turned down.
+In the long game, simulated players stopped delivering on foot whenever the neighbors were talking, although only trouble with the police was meant to stop that. Small bags could also fill an evening before bigger ones got a turn. Now talk among neighbors only means fewer callers, and small bags are the first to be turned down.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -32,4 +32,4 @@ Page: balance-tools
 + bool bTake = Taken < … && bWorth && Stock() - Promised >= Grams;
 ```
 
-Police talk has a note of its own now, `LowUntil`, and only that one stops the walking. `bWorth` comes from a new function that counts recent texts by bag size, and says no to a size when bigger orders alone would fill the evening. Gossip at an address the player doesn't live at no longer counts either.
+Trouble with the police (that whisper, or an arrest) has a note of its own now, `LowUntil`, and only that one stops the walking. `bWorth` comes from a new function that counts recent texts by bag size, and says no to a size when bigger orders alone would fill the evening. Gossip at an address the player doesn't live at no longer counts either.

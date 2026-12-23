@@ -1,12 +1,12 @@
-Somebody who built the motions by following the guide would have watched the hand-over go in and out forever, a knock slam a door that was open on its chain, and the lamp drop from the ceiling when the game started. The guide now prevents all three. They were caught before anything was built from it.
+Somebody who built the motions by following the guide would have seen the end of the hand-over repeat forever, a knock slam a door that was open on its chain, and the lamp drop from the ceiling when the game started. The guide now prevents all three. They were caught before anything was built from it.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
-Where: game rules
+Where: guides
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/109
 Commit: 6fc7817f59f1
 Title: The motion guide's hand-over would have gone on forever
-Page: door-and-phone
+Page: guides-and-art
 
 ## What was broken
 
@@ -37,7 +37,7 @@ The knock shakes the door by turning it a little. `Z (Yaw)` is how far round the
 ```diff
 @@ animation/README.md @@
 + 3. Drag a wire from the Timeline's **Direction** pin and pick the **Switch** it offers.…
-
++ 4. **Forward** (the hand has arrived): hide the cash…Then **Delay** 0.2, then **Reverse**.
 + 5. **Backward** (the hand is home again): hide the hand and the bag, and nothing else.…
 ```
 

@@ -12,11 +12,11 @@ Page: checks-and-scripts
 
 ```diff
 @@ test-tools.py @@
-- def get_ready():
+! def get_ready():
       global mine
       mine = every_test()
   …
--     with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), initializer=get_ready) as pool:
+!     with concurrent.futures.ProcessPoolExecutor(os.cpu_count(), initializer=get_ready) as pool:
 ```
 
 To finish sooner, the script starts several helper programs and hands the tests out to them. `get_ready` is what each helper does first. Nothing told a helper what to do if the script that started it was killed, so it went on waiting for work that would never come.
@@ -25,13 +25,12 @@ To finish sooner, the script starts several helper programs and hands the tests 
 
 ```diff
 @@ test-tools.py @@
-+ def stop_with(runner):
++ def stop_with_the_runner():
   …
-+     while os.getppid() == runner:
-+         time.sleep(0.5)
++     multiprocessing.parent_process().join()
 +     os._exit(1)
   …
-+     threading.Thread(target=stop_with, args=(runner,), daemon=True).start()
++     threading.Thread(target=stop_with_the_runner, daemon=True).start()
 ```
 
-Each helper now keeps a second line of work going, a thread. Twice a second it asks whether the script is still its parent, the program that started it. Once it isn't, `os._exit` ends the helper on the spot. A later change waits for the script itself instead, because on Python 3.14 a helper's parent is a different program.
+Each helper now keeps a second line of work going, a thread. `parent_process()` is the script that asked for the helper, and `join` waits until it has ended. Then `os._exit` ends the helper on the spot. The first try ended a helper if its parent, the program that created it, was not the script. Since Python 3.14 another program creates the helpers for the script, so each one quit at once and the test run failed.

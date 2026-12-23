@@ -15,7 +15,7 @@ Page: balance-tools
 - for Model in … Growing/StrainGenetics Crafting/CraftModel … \
 ```
 
-The long game first builds a program from a list of C++ files that is written by hand. The script and the closet were made in separate lines of work. Once they were joined, the skill code on the list looked ahead in the closet to spot trouble, using files that weren't listed. The build found calls with nothing to answer them, and stopped.
+The long game first builds a program from a list of C++ files that is written by hand. The script and the closet were made in separate lines of work. Once they were joined, the skill code on the list looked ahead in the closet to spot trouble, using files that weren't listed. The build found a call with nothing to answer it, and stopped.
 
 ## What fixed it
 

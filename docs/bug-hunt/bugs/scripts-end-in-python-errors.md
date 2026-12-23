@@ -19,10 +19,12 @@ The balance sweep plays the first week over and over to see what each number doe
 
 ```diff
 @@ unreal-env.sh @@
+  set -euo pipefail
+  …
 ! UE_ROOT="${UE_ROOT:-$HOME/UnrealEngine/5.9}"
 ```
 
-This line decides where Unreal is: `UE_ROOT` if you set it, otherwise a folder inside your home folder, `HOME`. The script is told to stop at any name that has no value. With no home folder set, all it said was "unbound variable".
+The last line decides where Unreal is: `UE_ROOT` if you set it, otherwise a folder inside your home folder, `HOME`. The `u` in `set -euo pipefail` tells the script to stop at any name that has no value. With no `UE_ROOT` and no home folder set, all it said was "HOME: unbound variable".
 
 ```diff
 @@ versions.py @@

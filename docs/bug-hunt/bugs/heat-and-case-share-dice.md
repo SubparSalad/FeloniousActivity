@@ -1,4 +1,4 @@
-Selling, heat and the case file rolled the same random numbers in the same order, so their luck came as a set: a run where the first regular texted early was also a run where the patrol came early. Heat and the case file now each have dice of their own. Neither is in the game yet, so no run changes.
+Selling, heat and the case file rolled the same random numbers in the same order, so their luck was linked: the third roll in one was the very same number as the third roll in the others. Heat and the case file now each have dice of their own. Neither is in the game yet, so no run changes.
 
 Found: 2026-12-22
 Fixed: 2026-12-22

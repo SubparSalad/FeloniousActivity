@@ -12,15 +12,16 @@ Page: police
 
 ```diff
 @@ DT_CaughtScenes.csv @@
+- Doreen_Outside_01,…,Custody.Week.DoreenKnows,,…
 - Doreen_NotesWarm_01,…,Custody.Week.DoreenKnows,Story.Doreen.Friendly,…
 - Doreen_NotesCold_01,…,Custody.Week.DoreenKnows,Story.Doreen.Cold,…
 - Home_File_01,…,Custody.Week.HomeAgain,,…
 - Cell_Dawn_01,…,Custody.Scene.CellDawn,,…
 ```
 
-Each row of this table is a line of the story, with the moment that starts it and then a condition. The neighbor's visit had a version for a friend and one for when things had turned cold, and none for a neighbor you hadn't got to know. You heard somebody outside your door, and then nothing.
+Each row of this table is a line of the story, and the first line of a scene names the moment that starts it and then a condition. The first row quoted has no condition, so it played for everybody. The neighbor's visit after it had a version for a friend and one for when things had turned cold, and none for a neighbor you hadn't got to know. You heard somebody outside your door, and then nothing.
 
-Coming home waited for `Custody.Week.HomeAgain`, an event set on the clock for 7 on the first morning of the week. A hearing can run later than that, and somebody waiting in jail wasn't going home at all. The cell breakfast had an empty condition (the two commas with nothing between them), so it played the same way at every arrest.
+Coming home waited for `Custody.Week.HomeAgain`, an event set on the clock for 7 on the first morning of the week. A hearing can run later than that, and somebody waiting in jail wasn't going home that week at all. The cell breakfast had an empty condition (the two commas with nothing between them), so it played the same way at every arrest.
 
 ## What fixed it
 

@@ -17,7 +17,7 @@ Page: balance-tools
 -     PropertySim::RecordPay(Property, World.Property.Data, Event.Amount);
 ```
 
-A front is a business the player owns, and it closes its books every week. `BooksClosed` is the message that says so, and its `Amount` is all that the front paid its owner. `RecordPay` tells the bank what to count as pay, which matters for a mortgage. The long game passed on `Amount` as it was, though some of that money had gone back out on soap.
+A front is a business the player owns, and it closes its books every week. `BooksClosed` is the message that says so, and its `Amount` is all that the front paid its owner. `RecordPay` tells the bank what to count as pay, which matters for a mortgage. The long game passed on `Amount` as it was, though part of it only made up for extra soap the owner had already paid for.
 
 ## What fixed it
 
@@ -27,4 +27,4 @@ A front is a business the player owns, and it closes its books every week. `Book
 + PropertySim::RecordPay(…, LaunderingSim::CleanPay(Money.Fronts[…].LastWeek));
 ```
 
-`CleanPay` is the game's own sum for this: what the front paid, less the extra soap in that week's books, and never below zero. The long game now uses it, so the script and the game count pay the same way.
+`CleanPay` is the game's own sum for this: what the front paid, less the extra soap in that week's books, and never below zero. The long game now uses it, so it counts pay the way the game's rules say to.

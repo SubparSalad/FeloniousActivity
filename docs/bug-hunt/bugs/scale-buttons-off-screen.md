@@ -24,7 +24,7 @@ Page: browser-controls
 ```diff
 @@ style.css @@
   .station-foot {
-!   align-content: end;
+-   align-content: end;
     overflow-y: auto;
   }
 ```
@@ -39,13 +39,9 @@ On a phone held sideways the buttons stand in a column beside the scale, and `al
     …
 +   overflow-y: auto;
   }
-
-+ .station > * {
-+   flex-shrink: 0;
-  }
 ```
 
-`overflow-y: auto` means "if this is too tall, let it scroll up and down". `.station > *` means every part directly inside the scale screen, and `flex-shrink: 0` stops those parts from being squashed to fit. So on a small phone held upright, everything keeps its size and the screen scrolls.
+`overflow-y: auto` means "if this is too tall, let it scroll up and down". With that on the whole scale screen, you can now scroll down to the bottom buttons on a small phone held upright.
 
 ```diff
 @@ style.css @@

@@ -1,4 +1,4 @@
-When deleting the save for a new run couldn't quite finish, as on a full disk, the game went on saving the new run but read nothing back until it was closed and opened again. The next time the room loaded, everything would have started from scratch, on top of what the new run had saved. Now what is saved after such a delete is found again.
+When deleting the save for a new run couldn't quite finish, as on a full disk, the game would have gone on saving the new run but read nothing back until it was closed and opened again. If the room had loaded again before then, everything would have started from scratch, on top of what the new run had saved. Now what is saved after such a delete is found again.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -20,7 +20,7 @@ Page: saves-lost
 -     }
 ```
 
-This runs after **Delete Save**, which clears the way for a new run. The first line throws away the old notes about the save, so `bLoaded`, which means "what is in the save may be read", goes back to no. `if` runs the lines between `{` and `}` only when its test is true, so it was set to yes again only if the delete finished completely. When the old files were gone but the fresh one couldn't be written, the game could still save but no longer read.
+This is the end of **Delete Save**, which clears the way for a new run. The first line throws away the old notes about the save, so `bLoaded`, which means "what is in the save may be read", goes back to no. `if` runs the lines between `{` and `}` only when its test is true, so it was set to yes again only if the delete finished completely. When the old files were gone but the fresh one couldn't be written, the game could still save but no longer read.
 
 ## What fixed it
 

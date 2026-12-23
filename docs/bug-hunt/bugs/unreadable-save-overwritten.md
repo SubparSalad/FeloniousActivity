@@ -1,4 +1,4 @@
-A save file that was there but couldn't be opened for a moment (a virus scan or a cloud-sync program had it, or the disk gave an error) was taken for "no save yet". The game started an empty run and wrote it over the real one, or quietly fell back to the older backup and dropped the newest changes. Now it shows a message, changes nothing, and the run is there on the next start.
+A save file that was there but couldn't be opened for a moment (a virus scan or a cloud-sync program had it, or the disk gave an error) was treated as a missing one. The game started an empty run and wrote it over the real one, or quietly fell back to the older backup and dropped the newest changes. Now it shows a message, changes nothing, and the run is there on the next start.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -46,4 +46,4 @@ The game looks for the save in a few files, one after another. `Read` says no bo
 + }
 ```
 
-`Exists` only asks whether there is a file by that name, so "won't open" can now be told apart from "not there". Such a file is noted down, and `!Unreadable.empty()` means "a file was noted". Then `Refuse` writes down what is wrong, and `return` leaves before anything is written. A locked backup beside a good main file is let through, because the backup is always the older of the two.
+`Exists` only asks whether there is a file by that name, so "won't open" can now be told apart from "not there". The name of such a file is kept in `Unreadable` (the backup gets a note of its own), and `!Unreadable.empty()` means "a name is in there". Then `Refuse` sets the message to show, and `return` leaves before anything is written. A locked backup beside a good main file is let through, because the backup is always the older of the two.

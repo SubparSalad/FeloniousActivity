@@ -36,4 +36,4 @@ This function, a named piece of code, answers one question: why can't you use th
 + std::string FGame::WhyNotAdd() const
 ```
 
-The game now asks a wider question first. `bBuds` is a yes or no: is anything on the pan, or (`||`) is there a tray on the table with loose buds on it? `std::any_of` goes through the trays looking for one. If the answer is yes, the scale opens. The old one-tray check lives on as `WhyNotAdd`, because pressing Add on an empty tray should still be refused.
+The game now asks a wider question first. `bBuds` is a yes or no: is anything on the pan, or (`||`) is there a tray on the table with loose buds on it? `std::any_of` goes through the trays looking for one. If the answer is yes, the scale opens, and if not, `WhyNotAdd` gives the reason. That is the old one-tray check under a new name, and pressing Add still asks it directly, because adding from an empty tray should be refused.

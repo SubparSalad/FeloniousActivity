@@ -18,7 +18,7 @@ Page: checks-and-scripts
 -     writer.writerows(sorted(existing + rows, key=lambda r: r["File"]))
 ```
 
-The list is a CSV file: one row per line, with commas between the cells. `open` with `"w"` means "open for writing", and it empties the file at that very moment, before any row is written back. A comma typed into a note makes one cell too many, and `writerows` stopped with an error when it reached that row. Only the rows written before it were left.
+The list is a CSV file: one row per line, with commas between the cells. `open` with `"w"` means "open for writing", and it empties the file at that very moment, before any row is written back. A comma typed into a note with no quotes round it makes one cell too many, and `writerows` stopped with an error when it reached that row. Only the rows written before it were left.
 
 ```diff
 @@ soundkit.py @@
@@ -55,4 +55,4 @@ The new list is first written to a second file next to the old one. `os.replace`
 + others = [row for row in assetlog.read_rows() if …     # stops here if the log can't be read
 ```
 
-Each script also reads the list before it makes any art, so a bad row stops it with nothing half done.
+Each script also reads the list before it makes any art, so a bad row stops it with nothing half done. Here `others` holds the rows that aren't this script's own, ready to go into the new list.

@@ -1,4 +1,4 @@
-The C++ behind the browser prototype kept any characters it was sent as the label on a session log (the record of one sitting), though a label is meant to be letters and digits. Nobody playing would have met this, because the screens always send P1 and the page's JavaScript already removes other characters. Now the C++ keeps only letters and digits too.
+The C++ behind the browser prototype kept any characters it was sent as the label on a session log (the record of one sitting), though a label is meant to be letters and digits. Nobody playing would have met this, because the screens always send P1 and the page's JavaScript already removes other characters. Now the C++ keeps only letters and digits too, when it starts a new run.
 
 Found: 2026-12-23
 Fixed: 2026-12-23

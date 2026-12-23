@@ -1,4 +1,4 @@
-After the main save file was damaged, changes from the lost save could slip into the new one on a later start, so a bag you had sold might turn up again. It only happened when another program was holding the save files at that moment. Now new changes are numbered after the leftover ones, so the leftovers are never used.
+After the main save file was damaged, changes from the lost save could slip into the new one on a later start, so a bag you had sold might turn up again. It only happened when another program kept hold of the save files while you played on. Now new changes are numbered after the leftover ones, so the leftovers are never used.
 
 Found: 2026-12-22
 Fixed: 2026-12-22

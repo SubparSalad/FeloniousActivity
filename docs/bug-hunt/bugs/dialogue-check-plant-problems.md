@@ -20,7 +20,7 @@ Page: checks-and-scripts
               problem(row["_where"], f"{row['Situation']} names no row of DT_GrowProblems, so it never plays")
 ```
 
-Each line of dialogue says which situation it is for, such as `Advice_BudRot`, which is advice about bud rot. This part looked for lines about problems that aren't in the table, but `startswith` only picked out names that begin with `Trouble_`. Advice begins with `Advice_`, so nobody asked about it, and a line about a made-up problem slipped through.
+Each line of dialogue says which situation it is for, such as `Advice_BudRot`, which is advice about bud rot. This part looked for lines about problems that aren't in the table, but `startswith` only picked out names that begin with `Trouble_`. Advice begins with `Advice_` and a day's summary with `Summary_Trouble_`, so nobody asked about either, and a line about a made-up problem slipped through.
 
 ## What fixed it
 
@@ -32,8 +32,8 @@ Each line of dialogue says which situation it is for, such as `Advice_BudRot`, w
 +     for speaker, start, channel, _ in PROBLEM_LINES:
           if start == "Journal_":
               continue  # the grow journal has pages about other things too
-+         if … row["Situation"][len(start):] not in problems:
++         if … row["Situation"].startswith(start) and … not in problems:
               problem(row["_where"], f"{row['Situation']} names no row of DT_GrowProblems, so it never plays")
 ```
 
-Now the check looks for all three kinds of problem line: first thought, advice and summary. `not in problems` asks whether the rest of the name, such as `BudRot`, is missing from the table. The journal is skipped, because it has pages about other things too. The table also joined the list of tables whose mistakes this check reports.
+Now the check looks for all three kinds of problem line: first thought, advice and summary. The list `PROBLEM_LINES` says how each kind begins, so `startswith(start)` now tries `Advice_` and `Summary_Trouble_` as well as `Trouble_`. `not in problems` asks whether the rest of the name, such as `BudRot`, is missing from the table. The journal is skipped, because it has pages about other things too. The table also joined the list of tables whose mistakes this check reports.

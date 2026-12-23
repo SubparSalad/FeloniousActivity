@@ -1,4 +1,4 @@
-A damaged save can't slip impossible numbers into the game any more. Cash, a time or a count at the very top of its range used to load as good, then overflow on the next sale or hour, and a plant with a near-endless amount of water stopped being a number as it grew, so the game wrote a save it then refused to load. Every saved number now has a limit far past anything a real run can reach.
+A damaged save can't slip impossible numbers into the game any more. Cash, a time or a count at the very top of its range used to load as good, then overflow on the next sale or hour. A flowering plant saved with near-endless health grew buds that weighed infinity, so the game wrote a save it then refused to load. Every saved number now has a limit far past anything a real run can reach.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -22,7 +22,7 @@ When a save is loaded, each number is checked before it is believed. For money a
 - bAllFinite = bAllFinite && std::isfinite(Value);
 ```
 
-For the plant's numbers with decimals, the only question was whether each one was a real number: `std::isfinite` says no to infinity and to "not a number". A near-endless amount of water is still a real number. As the plant grew, the sums turned into "not a number", the game saved that, and the next load refused it.
+For the plant's numbers with decimals, the only question was whether each one was a real number: `std::isfinite` says no to infinity and to "not a number". A near-endless amount of health is still a real number. But each hour's growth is multiplied by health, so a flowering plant's bud weight became infinity, the game saved that, and the next load refused it.
 
 ## What fixed it
 
@@ -40,6 +40,10 @@ For the plant's numbers with decimals, the only question was whether each one wa
 ```diff
 @@ EconomySaveSections.cpp @@
 + if (!bIsMoney || !Limits::IsMinute(Economy.Minute) || !Limits::IsCents(Economy.Cash) || !Limits::IsCents(Price)
+@@ SaveSections.cpp @@
++ bAllGood = bAllGood && Limits::IsNumber(Value);
+  …
++ const bool bHealthOk = Plant.Health >= -Limits::HighestShare && Plant.Health <= Limits::HighestShare;
 ```
 
-For money and time, loading now asks both that a number isn't below zero and that it isn't over its ceiling. The plant, the tray, the clock and the other parts of the save use the same limits.
+For money and time, loading now asks both that a number isn't below zero and that it isn't over its ceiling. The plant's decimals must now pass `IsNumber`, and health has a much lower ceiling, 1000, because growth is multiplied by it. The tray, the clock and the other parts of the save use the same limits.

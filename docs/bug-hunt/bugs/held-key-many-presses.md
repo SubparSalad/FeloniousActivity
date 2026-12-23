@@ -1,4 +1,4 @@
-A key held down counted as many presses: holding Enter on the mattress went to sleep, then quit to the title, then continued the run. Now a held key is one press, and holding it for as long as a hold takes is the hold.
+A key held down counted as many presses: holding Enter on the mattress went to sleep, then quit to the title, then continued the run. Now a held Enter or Space is one press. On the mattress and the cash jar, keeping it down long enough still works as a hold.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -34,4 +34,4 @@ Page: browser-controls
 + if (event.repeat && … && event.target.closest('button')) event.preventDefault();
 ```
 
-`event.repeat` is true for every `keydown` after the first, so `return` leaves before a repeat can do anything. The buttons on the cards are the browser's own, and `preventDefault` stops it from clicking one again for a repeat. A key can still be held: `setTimeout` waits as long as the hold lasts and then makes the second press, unless you let go first and `keyup` cancels it.
+`event.repeat` is true for every `keydown` after the first, so `return` leaves before a repeat can do anything. The buttons on the cards are the browser's own, and `preventDefault` stops it from clicking one again for a repeat. On something in the room a key can still be held: `setTimeout` waits as long as the hold lasts and then makes the second press, unless you let go first and `keyup` cancels it. The scale's Hold to seal button has no such wait, so with a key it still takes two presses.

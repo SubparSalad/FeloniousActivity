@@ -16,7 +16,7 @@ Page: growing
 - for (int32 Hour = 0; Hour < Hours; ++Hour)
 ```
 
-Before running the hours, the pot copied its lamp's strength and distances into `ModelLamp`. That line sits above the `for` line, so the copy was made once and every hour of the skip used it. When something swapped the lamp partway, the real `Lamp` changed and the copy didn't. The lamp's height and on switch were read fresh each hour, which is why moving or switching it still counted.
+Before running the hours, the pot copied its lamp's strength and distances into `ModelLamp`. That line sits above the `for` line. `for` repeats only the block of code under it, once for each hour, so the copy was made once and every hour of the skip used it. When something swapped the lamp partway, the real `Lamp` changed and the copy didn't. The lamp's height and on switch were read fresh each hour, which is why moving or switching it still counted.
 
 ## What fixed it
 

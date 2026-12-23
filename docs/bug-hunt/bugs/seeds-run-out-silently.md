@@ -1,4 +1,4 @@
-The seed packet holds three, and when they were gone nothing said so: the closet, the goal strip and the end of the day stayed quiet while the run went on to eviction. Now all three say there are no seeds left, though the goal strip puts a rent that is nearly due and not yet covered first.
+The seed packet holds three, and when they were gone nothing said so: the closet, the goal strip and the end of the day stayed quiet while the run went on to eviction. Now all three say there are no seeds left. The goal strip still puts other jobs first, and also a rent that is nearly due and not yet covered.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -29,7 +29,8 @@ The packet on the closet shelf knew why it couldn't be picked up, but a reason l
 @@ morning.js @@
 + if (!pot.planted) return seeds === 0 ? 'No seeds left' : 'Nothing planted';
 @@ goals.js @@
-+ if (!pot.planted && pot.seeds === 0) return goal('noseeds', 'No seeds left to plant');
++ const rentPressing = view.rent.daysUntil <= 1 && view.jar.cents < view.rent.cents;
++ if (!pot.planted && pot.seeds === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
 ```
 
-`showReason` puts the words on the shelf without waiting for a tap, here when the pot is empty and so is the packet. `!` means "not", `===` asks whether two things are exactly the same, and `? :` picks the first phrase on a yes and the second on a no. `return` hands back an answer and stops there, so with no seeds the strip never reaches the rent line. A second commit lets the rent line through after all when the rent is due within a day and the jar is short.
+`showReason` puts the words on the shelf without waiting for a tap, here when the pot is empty and so is the packet. `!` means "not", `&&` means "and", `===` asks whether two things are exactly the same, and `? :` picks the first phrase on a yes and the second on a no. `return` hands back an answer and stops there, so with an empty pot and no seeds the strip doesn't reach the rent line. The `rentPressing` test, added by a second commit, lets the rent line through when rent is due within a day and the jar is short.

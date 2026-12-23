@@ -1,4 +1,4 @@
-The title screen would have offered Continue with nothing to continue: after a first launch that was closed at the title, and after deleting the save. The game took the save's files for a run, and those are written at every start. Now Continue is only offered when the save holds a run. The title screen isn't built yet, so nobody saw this happen.
+The next time the game started, the title screen would have offered Continue with nothing to continue: after a first launch that was closed at the title, or after deleting the save without beginning a new run. The game took the save's files for a run, and those are written at every start. Now Continue is only offered when the save holds a run. The title screen isn't built yet, so nobody saw this happen.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -28,6 +28,9 @@ Every time the game opens its save, the first line writes a note there saying wh
 +   if (Saved.first.Type != Section::RunInfo)
 +   {
 +     return true;
++   }
++ }
++ return false;
 ```
 
 ```diff
@@ -35,4 +38,4 @@ Every time the game opens its save, the first line writes a note there saying wh
 + return MayUseSave() && … && SaveSim::HoldsRun(Store->All());
 ```
 
-The first block is inside `HoldsRun`, which is new. A `for` loop goes through the parts of the save one at a time. `!=` means "is not", so as soon as it meets a part other than `RunInfo`, where that note lives, it answers `true`: there is a run here. If there is no such part the answer is no, and Continue stays away.
+The first block is inside `HoldsRun`, which is new. A `for` loop goes through the parts of the save one at a time. `!=` means "is not", so as soon as it meets a part other than `RunInfo`, where that note lives, it answers `true`: there is a run here. If there is no such part the answer is no. Continue now needs a yes from `HoldsRun` (`&&` means "and"), where it used to ask whether there were files.

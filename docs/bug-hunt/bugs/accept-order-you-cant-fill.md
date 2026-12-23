@@ -19,7 +19,7 @@ Page: browser-runs
 -   ? `<div class="pair"><button class="btn primary" data-act="accept" …
 ```
 
-This code draws an order's card on the phone, with its Accept button. The only thing it asked first was `cannot`, the game's one reason to refuse, which is having nothing at all to sell. With any sealed bag, or enough bud for the smallest order, every order looked fine. It never compared this order's size with what you had, or counted what you had already promised.
+This code draws an order's card on the phone, with its Accept button. The only thing it asked first was `cannot`, the game's one reason to refuse: having too little to sell to anyone. With any sealed bag, or enough bud for the smallest order, every order looked fine. It never compared this order's size with what you had, or counted what you had already promised.
 
 ## What fixed it
 

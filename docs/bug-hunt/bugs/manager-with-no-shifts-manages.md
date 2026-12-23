@@ -17,7 +17,7 @@ Page: money
 -     if (Met == 0 && !HasManager(Crew))
 ```
 
-The first line makes stealing less likely when there is a manager (`*=` multiplies the chance, and `? :` picks one of two numbers). The second turns down a hire that no player met, unless there is a manager (`!` means "not"). Both asked `HasManager`, which means "does somebody hold the job?", and the speed of work while you're away asked the same thing another way. None of them asked whether that person works, though a manager with no work days is paid nothing.
+The first line makes stealing less likely when there is a manager (`*=` multiplies the chance, `&&` means "and", and `? :` picks one of two numbers). The second turns down a hire that no player met, unless there is a manager (`!` means "not"). Both asked `HasManager`, which means "does somebody hold the job?", and the speed of work while you're away asked the same thing another way. None of them asked whether that person works, though a manager with no work days is paid nothing.
 
 ## What fixed it
 
@@ -33,4 +33,4 @@ The first line makes stealing less likely when there is a manager (`*=` multipli
 + }
 ```
 
-`Start` is the last time the manager's shift hour came round. The first line asks whether that shift counts: it has to fall on a work day, after their hours were last set (`return` hands the answer back). All three perks now ask whether the manager is at work in this sense. The last lines refuse a change of hours that would call off a manager's shift in progress. A shift that's called off is never paid, and the others would already have had the good of the manager.
+`Start` is the last time the manager's shift hour came round. The first line asks whether that shift counts: it has to fall on a work day, after their hours were last set (`return` hands the answer back, and `>>` and `& 1` pick that weekday out of `WorkDays`). All three perks now ask whether the manager is at work in this sense. In the last lines, `bAtWork` means a shift is under way right now, and `bGoesOn` that the change would keep it. Those lines refuse a change of hours or days that would call off a manager's shift. A shift that's called off is never paid, and the others would already have had the good of the manager.

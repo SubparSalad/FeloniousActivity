@@ -5,7 +5,7 @@ Fixed: 2026-12-23
 Where: tools
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/230
 Commit: baae4f4c167a
-Title: The save tests never read the journal
+Title: The save tests in the editor never read the journal
 Page: checks-and-scripts
 
 ## What was broken

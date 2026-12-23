@@ -29,13 +29,13 @@ A damaged save, or one from a newer version of the game, can't be continued, so 
 - WhyNoWriting = bAllGone ? ESaveProblem::None : ESaveProblem::CantWrite;
 ```
 
-This line picks which trouble to report (`? :` is a short "if"), and after a failed delete it picked the one that blames the disk. A full disk never stops a delete, but another program holding a file does.
+This line picks which trouble to report (`? :` is a short "if"), and after a failed delete it picked the one that blames the disk. A full disk never stops a delete, but on Windows another program holding a file can.
 
 ## What fixed it
 
 ```diff
 @@ end-of-the-day.md @@
-+ … Either way WakeUp works from that moment, …
++ … until the night's save has been tried. … Either way WakeUp works from that moment, …
 ```
 
 The button now waits for the save to be tried, not for it to work. After a failed save the trouble is written in red where "Saved" would be.

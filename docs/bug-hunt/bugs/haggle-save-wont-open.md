@@ -1,4 +1,4 @@
-A run saved in the middle of a haggle would not open after the browser prototype was updated: the page went round in circles. Now it opens, and the haggle goes on.
+A change to the browser prototype would have stopped a run saved in the middle of a haggle from opening: the page would have gone round in circles. A second look caught it before anybody met it. Such a run now opens, and the haggle goes on.
 
 Found: 2026-12-22
 Fixed: 2026-12-22

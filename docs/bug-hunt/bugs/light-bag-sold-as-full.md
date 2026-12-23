@@ -1,4 +1,4 @@
-The handover took a bag's weight and grade from whatever called it, so a light bag or a modified game could have passed a gram off as an eighth. A price or cash amount that wasn't a real number could set the price or the cash to something nobody asked for. Now the server reads the sealed bag's true weight and grade itself, and an impossible number is refused.
+The handover took a bag's weight and grade from whatever called it, so a light bag could have passed as full, or a modified game could have passed a gram off as an eighth. A price or cash amount that wasn't a real number could set the price or the cash to something nobody asked for. Now the server reads the sealed bag's true weight and grade itself, and an impossible number is refused.
 
 Found: 2026-12-21
 Fixed: 2026-12-21
@@ -18,7 +18,7 @@ Page: growing
 -     Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
 ```
 
-This is the handover, where a bag is offered to the customer at the door. The weight (`Grams`) and the grade were handed in by whatever called it, and the code believed them without looking at the bag the player holds. So a changed game sending its own numbers could sell a gram as an eighth, and a bag weighed on a scale that read high could pass as full.
+This is the handover, where a bag is offered to the customer at the door. The weight (`Grams`) and the grade were handed in by whatever called it, and the code believed them without looking at the bag the player holds. So if the numbers came from a player's game, a changed game could sell a gram as an eighth. If they came from the scale, a bag it read high could pass as full.
 
 ```diff
 @@ EconomyComponent.cpp @@
@@ -44,4 +44,4 @@ Money is kept in whole cents, and `ToCents` turned dollars into cents without as
 + }
 ```
 
-The handover now takes the server's own sealed bag, and `BagForSale` reads what is really in it (`TrueGrams`) and the grade it was sealed with, whatever the scale showed. `isfinite` is false for "not a number" and infinity, `!` means "not" and `||` means "or". So those, and absurdly large amounts, are turned away, and the price or the jar stays as it was. The automated tests check that a one gram bag can't be sold as an eighth.
+The handover now takes the server's own sealed bag, and `BagForSale` reads what is really in it (`TrueGrams`) and the grade it was sealed with, whatever the scale showed. The old way of passing in a weight stays only as `DebugOfferBag`, a test tool that gameplay doesn't call. `isfinite` is false for "not a number" and infinity, `!` means "not" and `||` means "or". So those, and absurdly large amounts, are turned away, and the price or the jar stays as it was. The automated tests check that a one gram bag can't be sold as an eighth.

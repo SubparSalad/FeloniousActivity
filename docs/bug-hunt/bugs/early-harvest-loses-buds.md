@@ -1,4 +1,4 @@
-A harvest made while the level was still starting, before the drying tray had read its save, was taken anyway. A moment later the tray read its save and could put what was there back over the new buds, while the pot had already been saved as empty. Now a tray that saves refuses a harvest until it has started, and the plant stays in its pot.
+A harvest made while the level was still starting, before the drying tray had read its save, was taken anyway. A moment later the tray read its save and could put what was there back over the new buds, while the pot had already been saved as empty. Now a tray that saves refuses a harvest until it has started, and the plant stays in its pot. This is in the Unreal code, which hasn't been built yet, so no player met it.
 
 Found: 2026-12-23
 Fixed: 2026-12-23

@@ -34,4 +34,4 @@ The first line is the design of the card shown when a day is over. The second is
 + … filled once from the view's Last Day when that shows the day that just ended (not at the Day Ended event, which a guest's PC gets before that view), …
 ```
 
-**On View Changed** runs each time a new view arrives. The card now waits for a view whose `LastDay`, its record of the finished day, is one this computer has not shown yet, so yesterday's numbers can't slip in. The same rule works on the host's computer.
+**On View Changed** runs each time a new view arrives. The card now waits for a view whose `LastDay`, its record of the finished day, is one this computer has not shown yet, so an older day's numbers can't slip in. The same rule works on the host's computer.

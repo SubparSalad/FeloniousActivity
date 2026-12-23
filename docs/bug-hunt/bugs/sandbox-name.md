@@ -23,6 +23,7 @@ This line puts a button on the title page, and the words before `</button>` are 
 @@ cards.js @@
 + <button class="btn wide" data-act="sliders">Sandbox</button>
 @@ sliders.js @@
++ root.innerHTML = `<div class="screen-head"><h2>Sandbox</h2>…
 + <div class="screen-body"><p class="dim">Play by your own rules. The normal game stays as it is.</p>
 ```
 

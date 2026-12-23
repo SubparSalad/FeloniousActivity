@@ -5,7 +5,7 @@ Fixed: 2026-12-22
 Where: tools
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/94
 Commit: 54178c55deb3
-Title: A regular who stopped texting had no name in the playtest log
+Title: A regular who stopped texting was logged as an unnamed event
 Page: balance-tools
 
 ## What was broken

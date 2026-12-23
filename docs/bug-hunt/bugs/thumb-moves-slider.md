@@ -18,7 +18,7 @@ Page: browser-controls
   }
 ```
 
-This styles the sliders in the browser version, such as the price on the phone and the volumes in Settings. `touch-action` says what a touch screen may do with a finger that lands here, besides working the slider, and `none` means nothing else. So a thumb on its way down the page that happened to start on a slider didn't scroll the page. It dragged the slider about instead.
+This styles the sliders in the browser version, such as the price on the phone and the volumes in Settings. `touch-action` says what the browser may do with a finger that lands here, besides working the slider, and `none` means nothing else. So a thumb on its way down the page that happened to start on a slider didn't scroll the page. It dragged the slider about instead.
 
 ## What fixed it
 
@@ -34,11 +34,11 @@ This styles the sliders in the browser version, such as the price on the phone a
 
 ```diff
 @@ dom.js @@
-+ … touched = target.type === 'range' ? { input: target, value: target.value } : null; …
++ … 'pointerdown', … touched = … { input: target, value: target.value } …
 + document.addEventListener('pointercancel', () => {
 +   if (touched && touched.input.value !== touched.value) {
 +     touched.input.value = touched.value;
 +     touched.input.dispatchEvent(new Event('input', { bubbles: true }));
 ```
 
-The first line notes where a slider stood when your finger landed on it. `pointercancel` is the browser saying "this touch turned out to be a scroll". If the slider moved in the meantime, the old value is put back, and the last line tells the rest of the screen about it.
+The first line notes where a slider stood when your finger landed on it. `pointercancel` is the browser calling a touch off, as it does when the touch turns out to be a scroll. If the slider moved in the meantime, the old value is put back, and the last line tells the rest of the screen about it.

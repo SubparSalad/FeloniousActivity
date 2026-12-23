@@ -28,4 +28,4 @@ These `.csv` files are tables written as plain text, one row to a line, with com
 + Kai_BadBatch_01,… i've been coughing since last night. …
 ```
 
-Only words changed, no rules or numbers. The lesson now sends you past the hairs to the resin heads, and the texts after a bad bag talk about coughing, wheezing and fever. The journal note about the best day to cut and the other customers' lines were rewritten the same way.
+Only words changed, no rules or numbers. The lesson now sends you past the hairs to the resin heads, and the customers' stomach troubles became coughs, wheezes and fevers. The journal note about the best day to cut was rewritten too.

@@ -33,4 +33,4 @@ Page: balance-tools
 + FootDoors,6,customers,Design,…
 ```
 
-Without a car a run now has up to `FootDoors` doors, which the table sets to 6, and none while there is talk about the player. `!=` means is not, and `nullptr` means there is no car to point at. In that case the run goes at walking speed and nothing gets driven.
+Without a car a run now has up to `FootDoors` doors, which the table sets to 6, and none while there is talk about the player, which a later fix narrowed to trouble with the police. `!=` means is not, and `nullptr` means there is no car to point at. In that case the run goes at walking speed and nothing gets driven.

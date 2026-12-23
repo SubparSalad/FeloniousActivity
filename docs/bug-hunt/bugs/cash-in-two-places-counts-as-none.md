@@ -21,7 +21,7 @@ Page: money
 ! if (FoundIn != 0 || Cash > Data.Rules.CashQuestion)
 ```
 
-This is how a search counts money. `+=` adds what is in one hiding place to a running total called `Cash`, and that total only has so much room. Two enormous piles together ran past the end of it, which turns the number negative. The last line keeps the money only when something else turned up, or when the cash alone is big enough to raise questions. A negative total is never big enough, so with nothing else to find, the search came up empty.
+This is how a search counts money. `+=` adds what is in one hiding place to a running total called `Cash`, and that total only has so much room. Two enormous piles together ran past the end of it. C++ makes no promise about what comes out then, and here it was a negative number. The last line keeps the money only when something else turned up, or when the cash alone is big enough to raise questions. A negative total is never big enough, so with nothing else to find, the search came up empty.
 
 ## What fixed it
 
@@ -32,4 +32,4 @@ This is how a search counts money. `+=` adds what is in one hiding place to a ru
 + Cash = std::min(MostCash, Cash + std::min(MostCash, Held.Cash));
 ```
 
-`MostCash` is a ceiling far above anything a player could own. `std::min` picks the smaller of two numbers, so each pile is cut down to the ceiling, added, and the total cut down again. With both numbers held that low, their sum always fits. The automated tests put the biggest number there is in the bag and again in the trunk, and check that the cash is still found.
+`MostCash` is a ceiling far above anything a player could own. `std::min` picks the smaller of two numbers, so each pile is cut down to the ceiling, added, and the total cut down again. With both numbers held that low, their sum always fits. An automated test puts the biggest amount the counter can hold in the bag and again in the trunk, and checks that the cash is still found.

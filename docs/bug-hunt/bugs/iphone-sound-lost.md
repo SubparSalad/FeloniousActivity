@@ -28,7 +28,10 @@ Page: browser-controls
 
 ```diff
 @@ sound.js @@
-+ if (!audio) begin();
++ function wake() {
++   if (!audio) begin();
++   if (audio && audio.state !== 'running') audio.resume().catch(() => {}); …
++ }
 
 + for (const type of [… 'pointerup', 'touchend', …]) target.addEventListener(type, wake, true);
 
@@ -41,4 +44,4 @@ Page: browser-controls
   },
 ```
 
-`stop` now closes the old sound for good and puts `null`, which means nothing, in `audio`. At your next touch, `!audio` means "there is none", so `begin` makes a new one. The page also listens for the finger lifting, not only landing, so the iPhone accepts the request. An automated test plays this through with a pretend iPhone.
+The new `stop` runs when you leave the page. It closes the old sound for good and puts `null`, which means nothing, in `audio`. At your next touch, `!audio` means "there is none", so `begin` makes a new one and `resume` asks it to start. The page also listens for the finger lifting, not only landing, so the iPhone accepts the request. An automated test plays this through with a pretend iPhone.

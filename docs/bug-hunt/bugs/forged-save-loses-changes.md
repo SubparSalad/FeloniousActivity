@@ -1,4 +1,4 @@
-A save file edited by hand to claim the very highest change number loaded like any other, and then everything you did afterwards could be gone at the next start, without a word. Somebody passing a save around could do that to whoever opened it. Now such a file is refused as damaged, and one that stops exactly at the limit tells you it can't save instead of throwing your changes away.
+A save file edited by hand to claim the very highest change number loaded like any other, and then everything you did afterwards could be gone at the next start, without a word. Somebody passing a save around could do that to whoever opened it. Now the game has its own limit, far below that highest number. A file that claims more is refused as damaged, and with a file exactly at the limit the game stops saving and marks the save as damaged, so your changes aren't lost in silence.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -35,9 +35,9 @@ Every change the game saves gets a number one higher than the last, so loading c
 ```diff
 @@ SaveStore.cpp @@
 + if (LastSequence > HighestSequence)
-  {
++ {
 +     return EDecode::Damaged; // not a number the game ever wrote
-  }
++ }
 ```
 
 `<< 62` doubles the number 1 sixty-two times, which puts `HighestSequence` at a quarter of the biggest number. That is still far more changes than any game will ever make. A file that claims more was made by hand, so it now counts as damaged: the backup is tried, and with no good copy the file is left as it is and nothing loads.
@@ -45,11 +45,11 @@ Every change the game saves gets a number one higher than the last, so loading c
 ```diff
 @@ SaveStore.cpp @@
 + if (Sequence >= HighestSequence)
-  {
++ {
 +     bCanWrite = false;
 +     WhyNoWriting = ESaveProblem::Damaged;
 +     return false;
-  }
++ }
 ```
 
-A second commit closed the gap at the limit itself. A file that claims exactly the limit may still load, but the next change would get a number the next start refuses. So the game now stops saving first and says the save is damaged.
+A second commit closed the gap at the limit itself. A file that claims exactly the limit may still load, but the next change would get a number the next start refuses. So the game now stops saving first and marks the save as damaged.

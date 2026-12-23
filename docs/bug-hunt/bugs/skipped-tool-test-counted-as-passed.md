@@ -1,4 +1,4 @@
-A tool test that was skipped was counted as passed. The font test is skipped when the font files haven't been downloaded, which is how GitHub runs the tool tests, so it could never fail there. Now the summary says how many tests were skipped, names each one with its reason, and says they checked nothing.
+A tool test that was skipped was counted as passed. The font test is skipped when the font files haven't been downloaded, which is how GitHub runs the tool tests, so it could never fail there. Now, when nothing fails, the summary says how many tests were skipped, names each one with its reason, and says they checked nothing.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -32,4 +32,4 @@ Page: checks-and-scripts
 +             print(f"      - {skip}")
 ```
 
-Each test now also hands back what it skipped, with the reason. If anything was skipped, the summary counts it apart from the passes, says it checked nothing, and lists each one.
+Each test now also hands back what it skipped, with the reason. If anything was skipped and nothing failed, the summary counts it apart from the passes, says it checked nothing, and lists each one.

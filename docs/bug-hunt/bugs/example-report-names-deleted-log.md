@@ -5,7 +5,7 @@ Fixed: 2026-12-23
 Where: tools
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/244
 Commit: e85b74085169
-Title: The example report named a log that had already been deleted
+Title: The example report named a log that was deleted as the script ended
 Page: balance-tools
 
 ## What was broken

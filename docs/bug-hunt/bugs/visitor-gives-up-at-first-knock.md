@@ -1,4 +1,4 @@
-A visitor who was still on the way to the door was planned to knock and give up on the same minute, with no second knock. Their wait only starts once they reach the door, and the plan took the missing wait for no wait at all. Now someone on the way only walks in and knocks, and the later knocks and the giving up are planned when they step up. Version one's customers were never affected.
+A visitor who was still on the way to the door was planned to knock and give up on the same minute, with no second knock. Their wait only starts once they reach the door, and the plan took the missing wait for no wait at all. Now someone on the way only walks in and knocks, and the later knocks and the giving up are left until they reach the door. This only touched planned visits, which can't be played yet. Version one's customers were never affected.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -16,7 +16,7 @@ Page: door-and-phone
       { ECue::WalksIn, KnockMinute - WalkMinutes(Setup, Person, WalkCentimetres) },
       { ECue::Knocks, KnockMinute },
   };
-! const FMinute Again = Setup.People[static_cast<size_t>(Person)].KnockAgainMinutes;
+  const FMinute Again = Setup.People[static_cast<size_t>(Person)].KnockAgainMinutes;
 ! for (FMinute Next = KnockMinute + Again; Again > 0 && Next < LeaveMinute; Next += Again)
   {
       Cues.push_back({ ECue::KnocksAgain, Next });
@@ -39,4 +39,4 @@ This writes the list of what a visitor does at your door: walk in, knock, knock 
   const FMinute Again = Setup.People[static_cast<size_t>(Person)].KnockAgainMinutes;
 ```
 
-`Never` is the name for that -1. Now the code looks for it first. If it's there, the plan is only "walk in and knock", and `return` hands that back. When the visitor reaches the door and their wait really starts, the plan is made again with the later knocks and the giving up in it.
+`Never` is the name for that -1. Now the code looks for it first. If it's there, the plan is only "walk in and knock", and `return` hands that back. Once they are at the door and their wait has started, the game is meant to ask for the plan again, and that one has the later knocks and the giving up in it.

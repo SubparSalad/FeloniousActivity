@@ -15,14 +15,14 @@ Page: door-and-phone
 - Billie_Trouble_01,…,BusStop_Tallow,Trouble,,Story.Billie.Met,…
 ```
 
-This table is the story's script, with one row for each line somebody says. Near the end of a row are the columns that decide who hears it. The empty space before `Story.Billie.Met` is the "only if" column, so this talk didn't care where you lived. It always happened at the stop on Tallow Street, right outside your first home.
+This table is the story's script, with one row for each line somebody says. Near the end of a row are the columns that decide who hears it. The place between the two commas before `Story.Billie.Met` is the "only if" column, and nothing is in it, so this talk didn't care where you lived. It always happened at the stop on Tallow Street, right outside your first home.
 
 ```diff
 @@ DT_RivalScenes.csv @@
 - SitDown_TroubleAgain_02,…,I'll get the ticket. Don't get up.…,Rival.Answer.Sign,…
 ```
 
-`Rival.Answer.Sign` is how a row tells the game that you said yes. Your half of the ticket then comes in a scene of its own, a day later. These words had it fetched there and then as well, and the line for a first yes did much the same.
+`Rival.Answer.Sign` is how a row tells the game that you said yes. Your half of the ticket then comes in a scene of its own, a day later. These words had it fetched there and then as well, and the line for a yes at your first sit-down did much the same.
 
 ## What fixed it
 
@@ -39,4 +39,4 @@ The first row now has a condition, and `Rival.Home.Halcyon` means you still live
 + SitDown_TroubleAgain_02,…,I'll send it over tomorrow. Don't get up.…,Rival.Answer.Sign,…
 ```
 
-The words now match what the game does, since the ticket arrives the next day. The line for a first yes now says who will bring it. Two other lines about the ticket were fixed to match, and one passing remark now plays only in the situation it fits.
+The words now match the rules, since the ticket arrives the next day. The line for a yes at your first sit-down now says who will bring it. Two other lines about the ticket were fixed to match, and one passing remark now plays only in the situation it fits.

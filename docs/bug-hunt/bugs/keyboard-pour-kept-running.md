@@ -15,7 +15,7 @@ Page: browser-controls
 ! if (thing.mode === 'hold' || thing.mode === 'pour') pressToggle(thing);
 ```
 
-With a finger you pour by holding, and lifting the finger stops the water. With a key, `pressToggle` works like a light switch: one press starts the pour and the next press on the pot stops it. Tab moves the keyboard on to the next thing in the room, and nothing told the pour that you had gone. The can kept pouring behind your back.
+With a finger you normally pour by holding, and lifting the finger stops the water. With a key, `pressToggle` works like a light switch: one press starts the pour and the next press on the pot stops it. Tab moves the keyboard on to the next thing in the room, and nothing told the pour that you had gone. The can kept pouring behind your back.
 
 ## What fixed it
 
@@ -28,4 +28,4 @@ With a finger you pour by holding, and lifting the finger stops the water. With 
 + });
 ```
 
-`focusout` is the browser saying that the keyboard has left something. If a pour is running and the thing the keyboard left is the one doing the pouring, `stopRunning` ends it. `&&` means both sides have to be true.
+`focusout` is the browser saying that the keyboard has left something. If a pour is running and the thing the keyboard left is the one doing the pouring, `stopRunning` ends it. `&&` means "and": the thing is only looked up while a pour is running, and the `if` needs both its sides to be true.

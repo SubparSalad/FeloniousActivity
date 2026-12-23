@@ -1,4 +1,4 @@
-A plant too tough to die in the dark could ripen with no buds on it and still be cut, for a batch that weighed nothing. The game's own strains can't do this. Now a plant with no buds can't be cut, ripe or not, and the cut prompt follows the same rule.
+A plant too tough to die in the dark could ripen with no buds on it and still be cut, for a batch that weighed nothing. The game's strains, exactly as their table lists them, die in the dark before they ripen. From demo version 4, where each seed grows a little differently, a few of their plants could have been that tough. Now a plant with no buds can't be cut, ripe or not, and the cut prompt follows the same rule.
 
 Found: 2026-12-23
 Fixed: 2026-12-23

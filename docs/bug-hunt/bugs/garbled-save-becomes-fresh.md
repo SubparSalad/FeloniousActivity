@@ -52,9 +52,9 @@ The answers are kept now. `&&` means "and", so `bIsMoney` is true only when both
   }
 + FFieldReader Object;
 + if (!In.ReadObject(Tag, Object) || !Object.IsValid())
-  {
++ {
 +     return false;
-  }
++ }
 ```
 
 `Has` asks only whether the value is there at all. A day that is truly missing still starts fresh. `||` means "or", so a day that is there is now refused if it can't be read or is garbled. Customers, orders, bills, regulars and the scale got checks like these.

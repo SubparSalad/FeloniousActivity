@@ -14,12 +14,12 @@ Page: checks-and-scripts
 @@ PlantDataRows.cpp @@
   static_assert(static_cast<uint8>(EPlantStage::Seed) == …);
 ! static_assert(static_cast<uint8>(EPlantStage::Flowering) == …);
-  static_assert(static_cast<uint8>(EPlantStage::Dead) == …);
+! static_assert(static_cast<uint8>(EPlantStage::Dead) == …);
   static_assert(static_cast<uint8>(EProductGrade::Shake) == …);
 ! static_assert(static_cast<uint8>(EProductGrade::Exotic) == …);
 ```
 
-Unreal has its own list of plant stages and harvest grades, and the growing model has another. The game copies a stage or a grade across as its number in the list, so both lists must be in the same order. `static_assert` is a check made while the program is being built. Only three of the seven stages and two of the five grades had one.
+Unreal has its own list of plant stages and harvest grades, and the growing model has another. The game copies a stage or a grade across as its number in the list, so both lists must be in the same order. `static_assert` is a check made while the program is being built. Only three of the seven stages and two of the five grades had one. Each orange line had checks missing right above it.
 
 ## What fixed it
 

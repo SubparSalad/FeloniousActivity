@@ -1,4 +1,4 @@
-Letting someone on your crew go without them leaving angry takes a full week's pay, and the week was counted at whatever their wage was that minute. Cut the wage to one cent first and five cents did it. Now the week is counted at their wage or at the wage they would ask for, whichever is more. This is the crew of Update 2, which isn't in the game yet.
+Letting someone on your crew go with a full week's pay, and nothing still owed, means they don't leave angry. That week was counted at whatever their wage was that minute, so cutting the wage to one cent first made five cents enough. Now the week is counted at their wage or at the wage they would ask for, whichever is more. This is the crew of Update 2, which isn't in the game yet.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -27,4 +27,4 @@ Severance is the money you hand somebody when you let them go. `bSoftened` notes
 + const bool bSoftened = Severance >= FullSeverance(Data, *Found);
 ```
 
-A new function, `FullSeverance`, works out a week's pay. `AskedWage` is what they'd ask at their skill today, and `A ? B : C` picks B when A is true and C when it isn't, here the bigger of that wage and the one they have now. So cutting the wage on the way out no longer makes the week any cheaper. For somebody paid more than they'd ask, a week still means a week at that higher wage.
+A new function, `FullSeverance`, works out a week's pay. `AskedWage` is what they'd ask at their skill today, and `A ? B : C` picks B when A is true and C when it isn't, here the bigger of that wage and the one they have now. So however far you cut the wage on the way out, a week never costs less than five shifts at what they'd ask. Somebody paid more than that has their week counted at the higher wage, though cutting it back to what they'd ask still lowers the week.

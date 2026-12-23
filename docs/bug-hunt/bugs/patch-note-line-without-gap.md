@@ -16,7 +16,7 @@ Page: checks-and-scripts
   self.entry, rest = paragraphs[0], paragraphs[1:]
 ```
 
-A change note is a short text file: what changed, then an empty line, then a line for the patch notes. `re.split` cuts the file apart at empty lines, and `" ".join(part.split())` runs each piece together into one long line. With no empty line there is no cut, so `Players:` became a few more words of the sentence above it. The script only looks for that word at the start of a piece.
+A change note is a short text file: what changed, then an empty line, then a line for the patch notes. `re.split` cuts the file apart at empty lines, and `" ".join(part.split())` runs each piece together into one long line. With no empty line there is no cut, so the `Players:` line became the end of the paragraph above it. The script only looks for that word at the start of a piece. So a `Coming:` line right under a `Players:` line was read as part of that line.
 
 ## What fixed it
 
@@ -24,6 +24,7 @@ A change note is a short text file: what changed, then an empty line, then a lin
 @@ changes.py @@
 + GLUED = re.compile(r"\s*(Players|Coming):")
   …
++ parts = re.split(r"\n\s*\n", text.strip())
 + for part in parts:
 +     for line in part.splitlines()[1:]:
 +         glued = GLUED.match(line)

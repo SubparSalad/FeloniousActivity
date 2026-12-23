@@ -19,7 +19,7 @@ Page: saves-damaged
 ! if (!bFoundGood || ReadSequence > Sequence)
 ```
 
-A save is a few files: the main one, a spare that is the main file from one tidy-up earlier, and a journal of the newest changes. The loader read each copy it found and kept the one with the highest change number (`ReadSequence`), meaning the newest. That's right after a crash, but pasting a kept copy over the folder only replaces files with the same names. So when the copy had no spare of its own, or only the main file was put back, the newer run's spare stayed behind, had the higher number, and won.
+A save is a few files: the main one, a spare that is the main file from one tidy-up earlier, and a journal of the newest changes. The loader read each copy it found and kept the one with the highest change number (`ReadSequence`), meaning the newest. That's right after a crash, but pasting a kept copy over the folder only replaces files with the same names. So when the copy had no spare of its own, or only the main file was put back, the newer run's spare stayed behind, and if its number was higher, it won.
 
 ## What fixed it
 
@@ -38,4 +38,4 @@ A save is a few files: the main one, a spare that is the main file from one tidy
 + if (bSparePassedOver && Storage.Rename(BackupName(), OtherCopyName()))
 ```
 
-`bMainGood` notes that the main file was read and was fine. After that the spare is never chosen over it, because a spare that claims to be newer must come from another copy of the run, and `continue` moves on to the next file. The spare still counts when the main file is missing or damaged. A later change added the last line, which renames the passed-over file to `Run.fasave.other`, so a wrong guess can't throw anything away.
+`bMainGood` notes that the main file was read and was fine. After that the spare is never chosen over it, because a spare that claims to be newer must come from another copy of the run, and `continue` skips the line that would pick it. The spare still counts when the main file is missing or damaged. A later change added the last line, which renames the passed-over file to `Run.fasave.other`, so a wrong guess can't throw anything away.

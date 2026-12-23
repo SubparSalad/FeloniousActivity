@@ -37,7 +37,7 @@ The guide said what to pick when saving. It said nothing about the window that c
 + return [line.cells[0].text for line in lines if any(cell.text.strip() for cell in line.cells[named:])]
 ```
 
-The check now looks for what a spreadsheet leaves behind, and `named` is where the last real column name is. If the first line ends in empty names, every line is the same length and some rows have text under those empty names, it hands back those rows. The message then says what happened, and the advice about a comma is left out.
+The check now looks for what a spreadsheet leaves behind, and `named` is where the last real column name is. If the first line ends in empty names, every line is the same length and some rows have text under those empty names, it hands back the names of those rows. The message then says what happened, and the advice about a comma is left out.
 
 ```diff
 @@ changing-numbers.md @@

@@ -1,4 +1,4 @@
-The repository check, run before pushing to this public repository, let through small pictures and other non-text files of a type Git LFS wasn't told about, password and key files with less common names, and a secret file that a later commit had removed but a push would still send. Now it reports all three.
+The repository check, run before pushing to this public repository, let through small pictures and other non-text files of a type Git LFS wasn't told about, password and key files whose names it didn't know, and a secret file that a later commit had removed but a push would still send. Now it reports all three.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -44,4 +44,4 @@ Git is asked to count the lines of each file. For one it can't read as text it a
 + done < <(git log -z --format= --name-only --no-renames --diff-filter=d HEAD --not --remotes)
 ```
 
-`is_secret` holds a much longer list of names. This second pass runs it over every commit GitHub doesn't have yet (`HEAD --not --remotes`), so a removed key is found before it leaves your computer. The same change also made a missing `Data` folder, or a computer without Python, fail the check instead of passing quietly.
+`is_secret` holds a much longer list of names. This second pass runs it over every commit GitHub doesn't have yet (`HEAD --not --remotes`), so a removed key is found before it leaves your computer. The same change also made a missing `Data` folder, or a computer without Python, fail the check. Before, it passed with either one.

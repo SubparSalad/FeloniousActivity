@@ -1,4 +1,4 @@
-If the list of changes since your last sleep was damaged partway, the log said only the last change was lost, even when it was a hundred. One damaged bit in a save's version number could make the game refuse it as made by a newer version without trying the backup, and if the game had stopped while saving, a power cut at the next start could catch it writing over its newest copy. Now the log counts what was lost, the backup loads, and the newest copy is moved into place first.
+If the list of changes since the last full save was damaged partway, the log said only the last change was lost, even when it was a hundred. One damaged bit in a save's version number could make the game refuse it as made by a newer version without trying the backup, and if the game had stopped while saving, a power cut at the next start could catch it writing over its newest copy. Now the log counts what was lost, the backup loads, and the newest copy is moved into place first.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -33,9 +33,11 @@ The journal is the list of changes made since the last full save. This code read
       return Header;
   }
 - // Check the whole file before reading any of it.
+  …
+- if (Crc32(Data.data(), BodyEnd) != ChecksumCursor.U32())
 ```
 
-The second mistake was one of order. `ReadHeader` reads the first few bytes of the save, including a version number for how the file is laid out. `!=` means "is not", so anything but a clean answer went straight back through `return`, "made by a newer game" included. The check for damage came further down and never got a turn. One damaged bit (a single 0 or 1) in the version number could make a broken save look like a newer one.
+The second mistake was one of order. `ReadHeader` reads the first few bytes of the save, including a version number for how the file is laid out. `!=` means "is not", so anything but a clean answer went straight back through `return`, "made by a newer game" included. The check for damage, the line with the `Crc32` checksum, came further down and never got a turn. One damaged bit (a single 0 or 1) in the version number could make a broken save look like a newer one.
 
 ## What fixed it
 
@@ -64,4 +66,4 @@ Each change in the journal carries a number, so a new function, `CountLostChange
   }
 ```
 
-A checksum is a number worked out from every byte of a file, so it stops matching when a byte changes. `!` means "not": a file that doesn't match is damaged, whatever its version number says, and the backup is tried. Only a file that matches is believed when it claims to be newer. The same change also made the game finish putting the newest copy in its place before it writes anything over it.
+A checksum is a number worked out from every byte of a file, so it stops matching when a byte changes. `!` means "not": a file that doesn't match is damaged, whatever its version number says, and the backup is tried. Only a file that matches is believed when it claims to be newer. The same change also made the game try to put the newest copy in its place before it writes anything over it.

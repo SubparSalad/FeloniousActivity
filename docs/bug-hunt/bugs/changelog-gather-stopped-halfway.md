@@ -21,7 +21,7 @@ Page: checks-and-scripts
 - write(INDEX, TABLE_TOP.sub(lambda top: top[0] + row, read(INDEX), count=1))
 ```
 
-Gathering turns the small notes about each change into three pages: the changelog, a page of patch notes and the list of those pages. The old code wrote them one at a time, the changelog first. `write_text` empties a file before it writes into it. So a stop in between left some pages new and some old, and a name that could not be saved left the changelog blank. Nothing asked whether the changelog already had that version, so a second run added it again.
+Gathering turns the small notes about each change into three pages: the changelog, a page of patch notes and the list of those pages. The old code wrote them one at a time, the changelog first, so a stop in between left some pages new and some old. Nothing asked whether the changelog already had that version, so a second run added it again. `write_text` empties a file before it writes into it, so a name that could not be saved left the changelog blank.
 
 ## What fixed it
 

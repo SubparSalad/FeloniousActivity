@@ -30,4 +30,4 @@ A shipping build is one you hand to somebody else, so this part makes sure the c
 + fi
 ```
 
-This asks Git for a commit that your copy has and GitHub doesn't, going by what Git remembers from the last push or pull. If there is one, `stop` shows the message and ends the script before anything is built.
+This asks Git whether GitHub has the commit you're on (`HEAD`), going by what Git remembers from the last push or pull. If it doesn't, `stop` shows the message and ends the script before anything is built.

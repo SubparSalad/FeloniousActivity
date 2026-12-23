@@ -1,4 +1,4 @@
-Opening a curing jar over and over dried the buds on the spot: fifteen openings in a row turned buds fresh off the plant into buds ready to sell. Now a jar never dries them faster than the drying line would, and it still saves a batch that went in a little too damp. Curing in jars isn't playable yet.
+Opening a curing jar over and over dried the buds on the spot: fifteen openings in a row turned buds fresh off the plant into buds ready to sell. Now a jar never dries them faster than hanging them in a good spot would, and it still saves a batch that went in a little too damp. Curing in jars isn't playable yet.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -30,4 +30,4 @@ Page: growing
 + Batch.Moisture = Smaller(Batch.Moisture, Larger(Aired, MoistureForProgress(OnTheLine, Rules)));
 ```
 
-`Aired` is how damp the buds would be after this opening, worked out the old way. `OnTheLine` is how far their drying would be if they had hung all along, counting the time in the jar, and `MoistureForProgress` turns that into how damp they would be. `Larger` picks the damper of the two, so openings can't beat the drying line, and `Smaller` makes sure an opening never adds water. The automated tests open a wet jar a hundred times in a row and find the water still there, and check that a jar closed a little too soon can still be saved.
+`Aired` is how damp the buds would be after this opening, worked out the old way. `OnTheLine` is how far their drying would have got if their time in the jar had been spent hanging in a good spot, and `MoistureForProgress` turns that into how damp they would be. `Larger` picks the damper of the two, so openings can't get them drier than that, and `Smaller` makes sure an opening never adds water. The automated tests open a wet jar a hundred times in a row and find the water still there, and check that a jar closed a little too soon can still be saved.

@@ -1,4 +1,4 @@
-Plumber can no longer text "tuition. 1 days": his reminder names the day instead.
+Plumber can no longer text "tuition. 1 days": his reminder names the day instead. These reminders belong to demo version 4, which can't be played yet.
 
 Found: 2026-12-21
 Fixed: 2026-12-21

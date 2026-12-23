@@ -1,4 +1,4 @@
-The bed in the browser prototype warned you about a customer who was still on the way, but said nothing about one already at your door. You could go to bed, shut the door on them and lose the sale without any warning. Now the bed warns about whoever is at the door first, then about the next one on the way.
+The bed in the browser prototype warned you about a customer who was still on the way, but said nothing about one already at your door. You could go to bed and lose the sale without any warning. Now the bed warns about whoever is at the door first, then about the next one on the way.
 
 Found: 2026-12-22
 Fixed: 2026-12-22

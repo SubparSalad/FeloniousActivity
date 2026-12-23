@@ -39,4 +39,4 @@ This code writes down what a front business took in during the week, and `+=` ad
 + Week += Amount;
 ```
 
-`FitsInWeek` asks whether the new amount fits in the room that is left. It takes away instead of adding, because adding a huge amount could overflow, which means going past the biggest number the computer can hold. `FCents&` makes `Week` the real total and not a copy of it. If the amount doesn't fit, the game answers `NoRoom` and adds nothing. The save now reads the same limit, `MostInAWeek`, so the two can't drift apart.
+`FitsInWeek` asks whether the new amount fits in the room that is left. It takes away instead of adding, because adding a huge amount could overflow, which means going past the biggest number that kind of value can hold. `FCents&` makes `Week` the real total and not a copy of it. If the amount doesn't fit, the game answers `NoRoom` and adds nothing. The save now reads the same limit, `MostInAWeek`, so the two can't drift apart.

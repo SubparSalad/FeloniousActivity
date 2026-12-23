@@ -19,7 +19,7 @@ Page: saves-damaged
 ! Fields.Cents(3, ExtraSupplies);
 ```
 
-A regular remembers the price per gram they last paid. An order may cost as much as the most money a save can hold, but the loader let that memory be no bigger than a trillion cents. The laundromat closes its books every week, and extra supplies make room for about three times their cost in sales. So a week with huge amounts loaded fine, then closed on books bigger than a save allows.
+A regular remembers the price per gram they last paid. An order may cost as much as the most money a save can hold, but the loader let that memory be no bigger than a trillion cents. The laundromat closes its books every week, and extra supplies make room for four times their cost in sales. So a week with huge amounts loaded fine, then closed on books bigger than a save allows.
 
 ## What fixed it
 
@@ -34,4 +34,4 @@ A regular remembers the price per gram they last paid. An order may cost as much
 + Fields.Check(RealSales <= HighestInAWeek && CashThroughTill <= HighestInAWeek && ExtraSupplies <= HighestInAWeek);
 ```
 
-The two fixes pull in opposite directions. The remembered price may now be as big as the most money a save can hold, using a new question, `IsCentsNumber`: a real number, not below zero and not past `HighestCents`. A week's sales, till money and extra supplies are now held to a thousandth of that, so even tripled they stay far below the limit. A memory about a price or a debt got the same wider room.
+The two fixes pull in opposite directions. The remembered price may now be as big as the most money a save can hold, using a new question, `IsCentsNumber`: a real number, not below zero and not past `HighestCents`. A week's sales, till money and extra supplies are now held to a thousandth of that, so even four times over they stay far below the limit. A memory about a price or a debt got the same wider room.

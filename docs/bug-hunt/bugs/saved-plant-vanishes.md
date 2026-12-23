@@ -18,7 +18,7 @@ Page: saves-lost
 -     if (!bSaveAndLoad || bKeepSaveUntouched || !HasServerAuthority())
 ```
 
-When the level starts, the lamp tells the pot about itself, and the pot then saves (`WriteToSave`). The last line lists the reasons for not saving. `||` means "or" and `!` in front of a name means "not". "I haven't read my save yet" wasn't one of the reasons. Things in a level start in no fixed order, so when the lamp went first, the pot had no plant yet. It wrote that empty pot over the saved one, and then loaded what it had written.
+When the level starts, the lamp tells the pot about itself, and the pot then saves (`WriteToSave`). The last line is inside `WriteToSave` and lists the reasons for not saving. `||` means "or" and `!` in front of a name means "not". "I haven't read my save yet" wasn't one of the reasons. Things in a level start in no fixed order, so when the lamp went first, the pot had no plant yet. It wrote that empty pot over the saved one, and then loaded what it had written.
 
 ## What fixed it
 

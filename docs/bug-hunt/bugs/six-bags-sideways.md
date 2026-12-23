@@ -27,7 +27,7 @@ Everything you can tap in a room gets an invisible box to catch your finger, cal
 - if (!chosen && trays.length) game.send(`tray …`);
 ```
 
-When you walk up to the scale, this picks which tray to take buds from. It only stepped in when no tray had been chosen at all. A tray stayed chosen after its last bud was gone, so the scale could open on that empty tray with buds waiting on another one.
+When you walk up to the scale, this picks which tray to take buds from. It only stepped in when no tray had been chosen at all. A tray stayed chosen after its last bud was gone, so the scale could open on that empty tray with buds waiting on another one. That was new: until an earlier fix in the same pull request, you couldn't walk up to the scale at all with an empty tray chosen.
 
 ## What fixed it
 

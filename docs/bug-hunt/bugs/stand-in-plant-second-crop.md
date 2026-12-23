@@ -15,7 +15,7 @@ Page: saves-lost
       if (!LoadRows())
       {
           bKeepSaveUntouched = true;
-
+  …
 ! if (!HasServerAuthority() || !bRowsLoaded || !bHasPlant || Batch == nullptr || Batch->HasProduct())
   {
       return false;

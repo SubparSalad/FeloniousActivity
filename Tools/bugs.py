@@ -139,25 +139,41 @@ TOP = """<!-- Made by Tools/bugs.py from the files in docs/bug-hunt/bugs/. Don't
 
 # Bug hunt
 
-Every bug found in Felonious Activity and what was done about it.
+Every bug found in Felonious Activity so far: what went wrong, what was done about it, and what is still open.
+
+[Home](../../README.md) · [Project status](../status.md) · [Roadmap](../roadmap.md) · [Patch notes](../patch-notes/README.md) · **Bug hunt** · [All docs](../README.md)
+
+**[How each bug was fixed](fixes/README.md)** shows the code that was broken and the code that replaced it, in plain words.
 
 {counts}
 
-**[How each bug was fixed](fixes/README.md)** shows the code that was broken and the code that replaced it, in plain words. [How to add a bug](how-to.md) · [What's new](../patch-notes/README.md)
-
 > [!NOTE]
 > Nothing here was found by a player yet, because there is no build to play. These bugs were found by tests, by the bug checks and by the developer in the browser version. No fix has been tried in Unreal Engine.
+"""
+
+BOTTOM = """
+---
+
+*A script makes this page from one small file for each bug, once a week. [How to add a bug](how-to.md).*
 """
 
 FIXES_TOP = """<!-- Made by Tools/bugs.py from the files in docs/bug-hunt/bugs/. Don't edit this page: change a bug file instead. -->
 
 # {title}
 
-[Bug hunt](../README.md) › [How each bug was fixed](README.md) › {title}
+{about}
 
-{about} Newest fixes first. New to reading code? [Start here](README.md#how-to-read-a-fix).
+[Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
+
+**{count}, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
 {contents}
+"""
+
+FIXES_BOTTOM = """
+---
+
+*A script makes this page from one small file for each bug, once a week. [How to explain a fix](../how-to.md#explain-the-fix).*
 """
 
 LIST_START, LIST_END = "<!-- The list: made by Tools/bugs.py -->", "<!-- End of the list -->"
@@ -268,7 +284,11 @@ class Bug:
         if self.link:
             pull = PULL.search(self.link)
             links.append(f"[Pull request {pull[1]}]({self.link})" if pull else f"[The whole change]({self.link})")
-        links += [f"[every line of the change]({COMMITS}/{commit})" for commit in self.commits]
+        if len(self.commits) == 1:
+            links.append(f"[every line of the change]({COMMITS}/{self.commits[0]})")
+        elif self.commits:
+            parts = [f"[{number}]({COMMITS}/{commit})" for number, commit in enumerate(self.commits, 1)]
+            links.append(f"every line of the change in {len(parts)} parts: {', '.join(parts)}")
         links = f" {', '.join(links)}." if links else ""
         return (f"## {self.title}\n\n{self.words}\n\n*{day}*{links}\n\n"
                 f"**What was broken**\n\n{self.broken}\n\n**What fixed it**\n\n{self.mended}\n")
@@ -365,7 +385,7 @@ def page(bugs):
             if mine:
                 parts.append(f"\n**{named(where)}**\n")
                 parts.extend(bug.line() for bug in mine)
-    return "\n".join(parts) + "\n"
+    return "\n".join(parts) + "\n" + BOTTOM
 
 
 def on_page(bugs, name):
@@ -378,7 +398,8 @@ def fixes_page(bugs, name):
     title, about, _ = PAGES[name]
     mine = on_page(bugs, name)
     contents = "\n".join(f"- [{bug.title}](#{bug.anchor})" for bug in mine) or "Nothing here yet."
-    return "\n".join([FIXES_TOP.format(title=title, about=about, contents=contents), *(bug.entry() for bug in mine)])
+    top = FIXES_TOP.format(title=title, about=about, count=many(len(mine), "fix", "fixes"), contents=contents)
+    return "\n".join([top, *(bug.entry() for bug in mine)]) + FIXES_BOTTOM
 
 
 def fixes_list(bugs):

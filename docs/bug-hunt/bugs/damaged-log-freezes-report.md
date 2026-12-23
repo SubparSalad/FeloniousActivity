@@ -1,4 +1,4 @@
-A damaged playtest log could freeze the report, because one line with a clock years out of place made the replay play every day up to it. Damaged supplies in a log were also passed over without a word. Now a line like that is named and left out, and a log whose starting clock or supplies can't be right is refused with the reason.
+A damaged playtest log could freeze the report, because one line with a clock years out of place set the replay playing day after day towards it, for as long as the cash jar could pay the rent. Damaged supplies in a log were also passed over without a word. Now a line like that is named and left out, and a log whose starting clock or supplies can't be right is refused with the reason.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -15,7 +15,7 @@ Page: balance-tools
 ! Log.Lines.push_back(std::move(Line));
 ```
 
-This part reads a tester's log a line at a time, and `push_back` adds the line to the list the replay will play. Every line carries the time it happened, and nothing asked whether that time was believable. The replay runs the game forward to each one, so a single damaged number could set it playing through thousands of years of game time.
+This part reads a tester's log a line at a time, and `push_back` adds the line to the list the replay will play. Every line carries the time it happened, and nothing asked whether that time was believable. The replay runs the texts and the rent forward to the latest of those times, a day at a time, and stops early only if the player is evicted. So one damaged number added days nobody had played, and with enough cash in the jar it could go on for thousands of years.
 
 ```diff
 @@ SessionReplay.h @@
@@ -50,4 +50,4 @@ This part reads a tester's log a line at a time, and `push_back` adds the line t
   }
 ```
 
-Now the answer counts. `!` means not, so when the supplies can't be read, the reason goes on the list of problems and `return false` gives up on the replay.
+Now the answer counts. `&&` means and, and `!` means not. So when the log has supplies and they can't be read, the reason goes on the list of problems and `return false` gives up on the replay.

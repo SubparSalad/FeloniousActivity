@@ -1,4 +1,4 @@
-The crew of Update 2, which isn't in the game yet, had one text each for missing a shift, so somebody who is often out would have sent the same words over and over. One of them, as manager, also joked about giving lifts in a van with only one seat. Now the people who miss the most have up to four lines, and the van has a spare seat.
+The crew of Update 2, which isn't in the game yet, had one text each for missing a shift, so somebody who is often out would have sent the same words over and over. One of them, as manager, also joked about giving lifts in a van with only one seat. Now most of the crew have two texts for a missed shift, and Lenny, who misses the most, has four. The van also has a spare seat now.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -24,7 +24,9 @@ This script makes sure everybody on the crew has words for the situations they c
 
 ```diff
 @@ crew_story.py @@
-+ return 1 if in_half_a_year < 5 else 2 if in_half_a_year < 15 else 4
++ def no_show_lines(hire: …
++   in_half_a_year = (1 - float(hire["Reliability"]) / 100) * … * 26
++   return 1 if in_half_a_year < 5 else 2 if in_half_a_year < 15 else 4
 
 @@ DT_CrewLines.csv @@
 + OddJobs_GoodShift_Manager_01,…The van's only got the one spare seat.,Update2,

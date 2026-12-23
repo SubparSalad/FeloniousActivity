@@ -12,14 +12,14 @@ Page: browser-controls
 
 ```diff
 @@ style.css @@
-! .screen-body {
+  .screen-body {
 !   flex: 1;
 !   min-height: 0;
-!   padding: 4px 16px 16px;
-! }
+    padding: 4px 16px 16px;
+  }
 ```
 
-The end-of-day page has two parts: the body, with the day's story and numbers, and below it a strip with the buttons. These lines give the body whatever room the buttons leave, even when its words need more. Nothing said what to do with the words that didn't fit. They spilled out of the bottom of the body, and the buttons were drawn on top of them.
+The end-of-day page has two parts: the body, with the day's story and numbers, and below it a strip with the buttons. `flex: 1` gives the body whatever room the buttons leave, and `min-height: 0` lets it stay that small even when its words need more. Nothing said what to do with the words that didn't fit. They spilled out of the bottom of the body, and the buttons were drawn on top of them.
 
 ## What fixed it
 

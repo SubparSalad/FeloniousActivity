@@ -24,7 +24,7 @@ For a quiet stretch the page wrote this sentence. `some` asks whether any pot in
 ! outcome(step, order.opened ? `${who} left with nothing` : `${who} gave up knocking`, …);
 ```
 
-A sitting can go on from a save with somebody already at an open door. The first line noted the orders that were waiting, but not whether the door had been opened to them. When that customer left, `order.opened` had never been set, so the page wrote that they gave up knocking and that nobody opened the door.
+A sitting can go on from a save with somebody already at an open door. The first line noted the orders that were waiting, but not whether the door had been opened to them. If that customer then left without being shown a bag in this sitting, `order.opened` had never been set, so the page wrote that they gave up knocking and that nobody opened the door.
 
 ```diff
 @@ replay-session.sh @@
@@ -54,7 +54,7 @@ This line names the page after the log. `${Log%.*}` cuts the path off at its las
 +   order.opened = true;
 ```
 
-`Walk.h` is the C++ that hands the game's facts to the page. For every order it now says whether the door was opened to that customer, and `||` means "or". The page keeps that note, and sending somebody away or answering their haggle counts as opening the door too.
+`Walk.h` is the C++ that hands the game's facts to the page. For every order it now says whether the door was opened to that customer. `||` means "or", and an order being haggled over counts as well, since nobody haggles through a shut door. The page keeps that note, and sending somebody away or answering their haggle marks the door as opened too.
 
 ```diff
 @@ replay-session.sh @@

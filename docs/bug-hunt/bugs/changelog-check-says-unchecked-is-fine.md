@@ -20,7 +20,7 @@ Page: checks-and-scripts
 !     print(f"  ✓ … and nothing was added to {CHANGELOG} by hand.")
 ```
 
-Nobody should type new lines into the changelog, so the check compares it with the copy on `main`. `on_main` looks that copy up. When Git can't, it hands back `None`, which means "no answer". The `if` then skipped the comparison, but the last line was printed either way, and it claimed something nobody had looked at.
+Nobody should type new lines into the changelog, so the check compares it with the copy on `main`. `on_main` looks that copy up. When Git can't, `on_main` hands back `None`, which means "no answer". The `if` then skipped the comparison, but the last line was printed either way, and it claimed something nobody had looked at.
 
 ## What fixed it
 

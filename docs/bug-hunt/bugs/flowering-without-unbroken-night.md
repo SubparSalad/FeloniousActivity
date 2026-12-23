@@ -1,4 +1,4 @@
-A photoperiod plant could start flowering without one unbroken night: a lamp switching every six hours flowered it. Now it needs one unbroken night to start, and plants on a steady 12 on, 12 off flower at the same hour as before.
+A photoperiod plant could start flowering without one unbroken night: a lamp switching every six hours flowered it. Now, on a lamp timing that repeats each day, it needs one unbroken night to start, and plants on a steady 12 on, 12 off flower at the same hour as before.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -39,4 +39,4 @@ A photoperiod plant starts to flower when its nights get long, and `LightHistory
 +     && static_cast<float>(LongestNightLastDay(Plant)) >= HoursPerDay - Rules.FlowerTriggerLightHours;
 ```
 
-The new code looks for the longest unbroken night. `Run` counts dark hours in a row, going back to 0 at every lit hour, and `Longest` keeps the best run so far. `%` is the remainder after dividing, so walking the 24 hours twice joins the end of the list to its start, and a night that runs over that join still counts as one. Flowering now needs a night of at least 12 hours, and the automated tests try a steady timer, six on and six off, and a lamp check in the night.
+The new code looks for the longest unbroken night. `Run` counts dark hours in a row, going back to 0 at every lit hour, and `Longest` keeps the best run so far. `%` is the remainder after dividing, so walking the 24 hours twice joins the end of the list to its start, and a night that runs over that join still counts as one. The catch is that this also joins the newest hour to the oldest, so right after the lamp's timing changes, two short stretches of dark can still count as one night. Flowering now needs a night of at least 12 hours, and the automated tests try a steady timer, six on and six off, and a lamp check in the night.

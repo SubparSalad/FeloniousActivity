@@ -1,4 +1,4 @@
-A drying tray whose saved buds couldn't be loaded, or that had no rules table while it was set to save, still took a harvest, which was then lost. Now it refuses, the plant stays in its pot, and a red message says what to set.
+A drying tray whose saved buds couldn't be loaded, or that had no rules table while it was set to save, still took a harvest, which was then lost. Now it refuses, the plant stays in its pot, and a red message says what to do.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -17,7 +17,7 @@ Page: saves-lost
 ! if (!bSaveAndLoad || bKeepSaveUntouched || !HasServerAuthority())
 ```
 
-The first line is the tray deciding whether to take a harvest, and all it asked about itself was whether it was already full (`||` means "or"). The second is the tray deciding whether to save. `bKeepSaveUntouched` is a note it makes when it can't load the buds in its save, so that they are never written over. So the tray took the new buds, the pot was saved as empty, and the new buds were never saved anywhere.
+The first line is the tray deciding whether to take a harvest, and all it asked about itself was whether it was already full (`!` means "not" and `||` means "or"). The second is the tray deciding whether to save. `bKeepSaveUntouched` is a note it makes when it can't load the buds in its save, so that they are never written over. So the tray took the new buds, the pot was saved as empty, and the new buds were never saved anywhere.
 
 A tray without its `Rules Table` set did save them, but then it couldn't load them back.
 
@@ -34,4 +34,4 @@ A tray without its `Rules Table` set did save them, but then it couldn't load th
 + if (bSaveAndLoad && (RulesTable == nullptr || …))
 ```
 
-Both checks are now made before the tray takes anything (`nullptr` means no table is set). `return false` tells the pot no, and the pot only empties itself after a yes, so the plant stays where it is. `ReportProblem` puts a red message on screen that says what to set.
+Both checks are now made before the tray takes anything (`&&` means "and", and `== nullptr` asks whether no table is set). `return false` tells the pot no, and the pot keeps its plant after a no. `ReportProblem` puts a red message on screen that says what to do.

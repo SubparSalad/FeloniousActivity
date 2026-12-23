@@ -22,25 +22,25 @@ This works out where somebody who isn't at the door waits. `IfBusy` is where tha
 ```diff
 @@ HallwayModel.cpp @@
 + if (!bPoliceHere || Person.IfBusy != EWait::Behind)
-  {
-      return Person.IfBusy;
-  }
++ {
++     return Person.IfBusy;
++ }
 + bool bOwnSign = false;
 + for (const FReaction& Reaction : Setup.Reactions)
-  {
++ {
 +     if (Reaction.Person == Who && Reaction.Trigger == ETrigger::Police)
-      {
++     {
 +         if (Reaction.bWaitsOnStairs)
-          {
++         {
 +             return EWait::Stairs;
-          }
++         }
 +         bOwnSign = true;
-      }
-  }
++     }
++ }
 + return bOwnSign ? Person.IfBusy : EWait::Stairs;
 ```
 
-With no deputy, or for somebody who wouldn't stand behind anyway, nothing changes (`||` means "or"). Otherwise `for` goes through the reaction rows one at a time, looking for this person's rows about the police. A row that says to wait on the stairs sends them there. A police row with any other action sets `bOwnSign`, and they stay in their usual place. With no police row at all, they go to the stairs as before.
+With no deputy, or for somebody who wouldn't stand behind anyway, nothing changes (`!` means "not" and `||` means "or"). Otherwise `for` goes through the reaction rows one at a time, looking for this person's rows about the police. A row that says to wait on the stairs sends them there. A police row with any other action sets `bOwnSign`, and unless a stairs row turns up too, they stay in their usual place. With no police row at all, they go to the stairs as before.
 
 ```diff
 @@ HallwayDataRows.cpp @@

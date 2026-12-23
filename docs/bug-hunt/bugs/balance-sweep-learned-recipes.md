@@ -1,4 +1,4 @@
-The balance sweep and the session replay stopped building once some recipes had to be learned. The replay also had no list of recipes to go by when it used older data tables, so nobody in it would know how to bag. Now both build, and older tables are played with today's list.
+The balance sweep and the session replay stopped building once some recipes had to be learned. With older data tables, the replay also had no list of recipes to go by, so its simulated players wouldn't know how to bag. Now both build, and older tables without a list are played with today's.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -26,7 +26,7 @@ Both scripts build a program from a list of C++ files that is written by hand, a
 ! page_parts "$DATA_ROOT"
 ```
 
-With `--tables`, the replay plays a sitting with the data tables of an older commit, which this code copies into a scratch folder. Tables from before recipes had to be learned have no list of recipes, and nothing put one there.
+With `--tables`, the replay plays a sitting with the data tables of an older commit, which this code copies into a scratch folder. Tables from before recipes had to be learned have no list of recipes, and nothing put one there. A tester's own log would still replay, but the simulated players shown beside it couldn't bag a thing.
 
 ## What fixed it
 

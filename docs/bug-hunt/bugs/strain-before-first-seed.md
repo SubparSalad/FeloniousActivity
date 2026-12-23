@@ -1,4 +1,4 @@
-The choice between three strains came after the first harvest, too late for that second seed to ripen before the demo ended, and scenes with Kai, Lenny and Doreen could play at the wrong moment. The choice was moved ahead of the first seed, and the scenes got stricter rules. A later change moved the choice back, counting on faster plants to give that second seed time.
+The choice between three strains came after the first harvest, too late for that second seed to ripen before the demo ended, and scenes with Kai, Lenny and Doreen could play at the wrong moment. The choice was moved ahead of the first seed, and the scenes got stricter rules. A later change moved the choice back, and faster plants added the same day give that second seed time.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -30,6 +30,7 @@ Each of these table rows starts a scene, and names the event that starts it and 
 + PowerOutage,      // the power has just gone out in the building
 @@ Data/Story/README.md @@
 + - **Who comes to the door:** … starts from that visit, never from the clock, …
++ - **Sharing a moment:** … Read every OnlyIf at the moment the event happens, before any of those scenes plays. …
 ```
 
-The strain offer moved to the moment the closet first opens, though a later change the same day put it back. Doreen now has visits in the door's own list, for a new cause named `PowerOutage`, so she waits her turn behind a customer. For Kai the story guide got a rule: a scene that a visit plays starts from that visit and never from the clock. Lenny got another, that every flag is checked before any scene of that moment plays. The same change also reworded lines that took things for granted, such as a rug you might never buy, and made the story check stricter.
+The strain offer moved to the moment the closet first opens, though a later change the same day put it back. Doreen now has visits in the door's own list, for a new cause named `PowerOutage`, so she waits at home while a customer is at your door. For Kai the story guide got a rule: a scene that a visit plays starts from that visit and never from the clock. Lenny got another: every `OnlyIf`, the column naming that flag, is read before any scene of that moment plays, so one scene can't switch on the next in the same visit. The same change also reworded lines that took things for granted, such as a rug you might never buy, and made the story check stricter.

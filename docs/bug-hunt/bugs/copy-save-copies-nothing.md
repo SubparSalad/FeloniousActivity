@@ -41,4 +41,4 @@ Page: browser-runs
 + at('copy').disabled = !report;
 ```
 
-With no game running, `exportSave` now takes the save stored on the device, the one Continue would open. `??` means "if there is nothing there, use this instead". `replace(/\s+/g, '')` removes every space and line break, wherever it sits. The report button is switched off (`disabled`) until there is a report to copy.
+With no game running, `exportSave` now takes the save stored on the device, the one Continue would open. `a ? b : c` reads as "if a, then b, otherwise c", and `??` means "if there is nothing there, use this instead". `replace(/\s+/g, '')` removes every space and line break, wherever it sits. The report button is switched off (`disabled`) until there is a report to copy.

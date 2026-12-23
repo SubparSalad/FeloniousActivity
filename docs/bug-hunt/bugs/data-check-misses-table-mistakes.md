@@ -1,4 +1,4 @@
-The data check, which looks through the game's tables for mistakes, passed about 20 kinds that the game itself would refuse, such as an emptied table, a missing rules row or an invisible letter in a name. It even passed with the whole `Data` folder gone. Now it catches them and says what to put right.
+The data check, which looks through the game's tables for mistakes, passed about 20 kinds of them, such as an emptied table, a missing rules row or an invisible letter in a name. It even passed with the whole `Data` folder gone. Now it catches them and says what to put right.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -17,7 +17,7 @@ Page: checks-and-scripts
 -     return 0
 ```
 
-A script ends by handing back a number. 0 means "all good" and anything else means "something is wrong". With every table gone, the check said there was nothing to check and handed back 0, so whatever had run it thought all was well.
+A script ends by handing back a number. 0 means "all good" and anything else means "something is wrong". With the whole `Data` folder gone, the check said there was nothing to check and handed back 0, the number for "all good".
 
 ```diff
 @@ check-data.py @@

@@ -1,4 +1,4 @@
-Under the phone's rules, a tip could come a day late, tell you to buy something you already had, or come from somebody who couldn't know. When another crew tried to win over one regular, three different regulars could each text that it had happened to them. Now a tip about something that happens during the day comes within the hour, and every tip comes only from somebody it's true for.
+Phone tips aren't in the game yet, but under their rules one could come a day late, tell you to buy something you already had, or come from somebody who couldn't know. When another crew tried to win over one regular, three different regulars could each text that it had happened to them. Now a tip that can't wait comes within the hour. Every tip comes from somebody who could know, and none tells you to buy what you own.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -41,7 +41,7 @@ This sentence in the design page is the rule the game will be built from. Pickin
       return False
 ```
 
-Each message now says who can send it (`Who`) and which thing you own makes it pointless (`Unless`). `return` hands back an answer, and `==` asks whether two things are the same. `Them` means it happened to the sender, and `CameByToday` means they were at your door that day.
+Each message now has a rule for whether its sender could know (`Who`), and can name a thing that makes it pointless once you own it (`Unless`). `return` hands back an answer, and `==` asks whether two things are the same. `Them` means it happened to the sender, and `CameByToday` means they were at your door that day.
 
 ```diff
 @@ phone.md @@

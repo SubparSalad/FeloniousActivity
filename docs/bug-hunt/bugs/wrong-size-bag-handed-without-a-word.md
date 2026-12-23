@@ -15,7 +15,7 @@ Page: browser-runs
 - list.push({ id: 'gap', … verb: 'Hand over', reason: page.heldBag ? '' : 'Bring a bag', … });
 ```
 
-This line puts the gap in the door on the screen, the thing you tap to hand over the bag you hold. `page.heldBag` is the number of that bag, and the only question asked about it was whether there is one. Its size was never compared with the order, so a quarter could go out for an order of an eighth without a word.
+This line puts the gap in the door on the screen, the thing you tap to hand over the bag you hold. `page.heldBag` is the number of that bag, and the only question asked about it was whether there is one. The line never looked at the bag's size, and the game's rules only turn away a bag that is too light. So a quarter could go out for an order of an eighth without a word.
 
 ## What fixed it
 

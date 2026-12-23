@@ -37,7 +37,7 @@ And before tidying up the save files, the game only asked whether it may write a
 + if (!IsServerCopy() || !Store)
 ```
 
-`GetNetMode` says what part this copy of the game plays, and `NM_Client` means a guest. The new `IsServerCopy` is yes only when a level is running and this copy is not a guest (`!=` means "is not" and `nullptr` means nothing). The ways into the save now ask it first, so for a guest the save is never opened.
+`GetNetMode` says what part this copy of the game plays, and `NM_Client` means a guest. The new `IsServerCopy` is yes only when a level is running and this copy is not a guest (`&&` means "and", `!=` means "is not" and `nullptr` means nothing). The ways into the save now ask it first (`||` means "or"), so for a guest the save is never opened.
 
 ```diff
 @@ SaveStore.cpp @@

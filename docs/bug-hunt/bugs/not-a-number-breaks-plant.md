@@ -1,4 +1,4 @@
-A pour, plant food or lamp setting that wasn't a real number ("not a number" or infinity, from a bug or a modified game) could break the plant for the rest of the run and stop its pot from loading. Now the game refuses it and leaves the plant as it was. Odd trim scores and drying speeds are caught too.
+A pour, plant food or lamp setting that wasn't a real number (such as "not a number", from a bug or a modified game) could break the plant for the rest of the run and stop its pot from loading. Now the game refuses it and leaves the plant as it was. Odd trim scores and drying speeds are caught too.
 
 Found: 2026-12-21
 Fixed: 2026-12-21

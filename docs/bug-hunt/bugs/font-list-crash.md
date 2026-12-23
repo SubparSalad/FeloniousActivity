@@ -17,7 +17,7 @@ Page: checks-and-scripts
 -         missing = "".join(dict.fromkeys(letter for letter in "".join(sys.argv[1:]) …
 ```
 
-Typed with some letters after its name, the script says which of them each font can't draw. `sys.argv` is the list of what was typed, and `len(sys.argv) > 1` asks whether anything follows the script's name. Whatever did counted as letters, so `--chek` was looked up as two dashes, a c, an h, an e and a k. The fonts have all of those.
+Typed with some letters after its name, the script says which of them each font can't draw. `sys.argv` is the list of what was typed, and `len(sys.argv) > 1` asks whether anything follows the script's name. Whatever did counted as letters, so `--chek` was looked up as two dashes, a c, an h, an e and a k. The fonts have all of those. `load()` reads the list of letters, so where that list was missing, Python stopped there with an error.
 
 ## What fixed it
 
@@ -29,4 +29,4 @@ Typed with some letters after its name, the script says which of them each font 
 + if options.letters:
 ```
 
-`argparse` is Python's own reader for what was typed. It is told that the script takes letters, any number of them (`nargs="*"`). Anything that starts with a dash now counts as an option instead. The only one this script knows is `--help`, so for any other it stops and says what it didn't understand.
+`argparse` is Python's own reader for what was typed. It is told that the script takes letters, any number of them (`nargs="*"`). A word that starts with two dashes now counts as an option instead. The only one this script knows is `--help`, so for any other it stops and says what it didn't understand.

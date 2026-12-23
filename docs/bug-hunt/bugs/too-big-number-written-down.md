@@ -17,7 +17,7 @@ Page: saves-damaged
 - Save->WriteSection(SaveSim::Section::Batch, GetSaveKey(), SaveSim::WriteBatch(Container), SaveRun);
 ```
 
-`WriteSection` puts one part of the game into the save, here the pot or the drying tray. Each handed its numbers straight over without asking whether they could be read back. Loading does ask, and refuses any number past its limit, which is a trillion for numbers like these. So a huge amount of plant food or a huge drying speed was saved happily and turned down at the next start.
+`WriteSection` puts one part of the game into the save, here the pot or the drying tray. Each handed its numbers straight over without asking whether they could be read back. Loading does ask, and refuses any number past its limit, which is a trillion for numbers like these. So the huge numbers left by too much plant food or a huge drying speed were saved happily and turned down at the next start.
 
 ## What fixed it
 

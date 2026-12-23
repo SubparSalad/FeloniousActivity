@@ -15,17 +15,20 @@ Page: browser-controls
 - return `<p class="phone-clock">${ui.core.clockText(ui.view.clock.minute)}</p>
 ```
 
-This starts the home page of the phone, with the time written straight into it. Each new minute made the text different, so the whole page was thrown away and built again, buttons and all. A mouse click only counts if the button you press down on is still there when you let go, so a click caught by a new minute did nothing.
+This starts the home page of the phone, with the time written straight into it. So every new minute, the whole home page was thrown away and built again, buttons and all. A mouse click only counts if the button you press down on is still there when you let go, so a click caught by a new minute did nothing.
 
 ```diff
 @@ phone.js @@
   const { act } = button.dataset;
   …
-  if (act === 'slide') return;
-! if (act !== 'down') game.sound('Tap');
+  if (act === 'accept') {
+    …
+!   game.send(`accept ${button.dataset.id}`);
+  }
+! if (act === 'decline') game.send(`decline ${button.dataset.id}`);
 ```
 
-This is the part of the phone that answers a press on a button. Opening a text scrolls to the bottom, where Accept and Decline are, and with large text one of them could end up under the finger that opened it. Nothing here asked how long the text had been open, so the second half of a quick double tap counted as your answer.
+This is the part of the phone that answers a press on a button. Opening a text scrolls to the bottom, where Accept and Decline are, and with large text one of them could end up under the finger that opened it. The marked lines send your answer, and nothing here asked how long the text had been open. So the second half of a quick double tap counted as your answer.
 
 ```diff
 @@ cards.js @@
@@ -59,4 +62,4 @@ The phone now notes the moment a text is opened. For the next 400 milliseconds (
 + wire(root, { resume: () => game.back(), … });
 ```
 
-`back` takes away only the top screen, so Resume leaves you where you were. Two smaller fixes came with these: tapping the place you're already in puts the phone down, and a keyboard stays on its button or on the lamp when the screen redraws.
+`back` takes away only the top screen, so Resume puts you back at the scale or the phone. Two smaller fixes came with these: tapping the place you're already in puts the phone down, and a keyboard stays on its button or on the lamp when the screen redraws.

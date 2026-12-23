@@ -1,4 +1,4 @@
-The command that runs the tests inside Unreal could say all was well when it had tested an old build, or when a test never ran. And pressing **Play** by hand in a test level could write into your own saved run. Now the command stops if the code changed since the last build and checks that every test ran, and in the editor a level with `L_Test_` in its name never saves.
+The command that runs the tests inside Unreal could say all was well when it had tested an old build, or when a test never ran. And pressing **Play** by hand in a test level could write into your own saved run. Now the command stops if the code changed since the last build and checks that every test ran, and in the editor a level with `L_Test_` in its name never saves. All of this was caught before the new tests were merged.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
@@ -20,18 +20,20 @@ This script runs the tests, and it was careful to clear away old results. It nev
 
 ```diff
 @@ unreal-test-results.py @@
+-     for test in sorted(tests, …):
+  …
 -         if state == "Success":
   …
 -         if state == "Skipped":
 -             skipped += 1
 ```
 
-This script turns Unreal's results into a verdict. It only looked at the tests in Unreal's list, so one that was missing went unnoticed. A skipped test didn't count against the run, and a success was believed even if the test had logged an error.
+This script turns Unreal's results into a verdict. It only went through `tests`, Unreal's own list, so a test missing from it went unnoticed. A skipped test didn't count against the run, and a success was believed even if the test had logged an error.
 
 ```diff
 @@ SaveGameSubsystem.cpp @@
 - // Unreal sets this while it runs an automated test, a test level's Play included.
-  const FString Name = GIsAutomationTesting ? TEXT("FeloniousTests") : TEXT("Felonious");
+! const FString Name = GIsAutomationTesting ? TEXT("FeloniousTests") : TEXT("Felonious");
 ```
 
 Tests get a save folder of their own, and this line picks it only while Unreal says it is testing. The note above it shows the wrong assumption. Pressing **Play** by hand in a test level doesn't count as testing, so it used your own save.
@@ -40,6 +42,7 @@ Tests get a save folder of their own, and this line picks it only while Unreal s
 
 ```diff
 @@ test-unreal.sh @@
++   changed="$(find "${code[@]}" -type f \( -name '*.cpp' … \
 +     -not -path '*/Intermediate/*' -not -path '*/FeloniousSim/Tests/*' -newer "$BUILT" -print -quit)"
   …
 + if [[ ! -f "$BUILT" || -n "$changed" ]]; then
@@ -59,7 +62,7 @@ The build script now leaves a file behind as a note of when it last built, and `
 +             bad += 1
 ```
 
-`written_tests` reads the C++ and lists every test written there, and each one has to show up in Unreal's results. A skipped test now counts as not passed, and so does a success with an error in it.
+`written_tests` reads the C++ and lists the tests written there that you asked for, and each one has to show up in Unreal's results. A skipped test now counts as not passed, and so does a success with an error in it.
 
 ```diff
 @@ SaveGameSubsystem.cpp @@

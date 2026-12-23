@@ -1,4 +1,4 @@
-Ctrl-C didn't stop the balance sweep or the long game: only the games being played ended, and the hundreds still waiting were played anyway. Closing the terminal left a scratch copy of the tables in `/tmp` for every game being played, and `kill` left those games running. Now all three end every game at once, start no new one and leave nothing behind.
+Ctrl-C didn't stop the balance sweep or the long game: only the games being played ended, and the hundreds still waiting were played anyway. Closing the terminal left the scratch copies of the tables behind in `/tmp`, and `kill` left the games being played running. Now all three end every game at once, start no new one and leave nothing behind.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -24,7 +24,7 @@ A pool is a team of workers, one for each processor core, and `submit` adds a ga
 !     try:
 ```
 
-Nothing here said what to do when the terminal was closed or somebody used `kill`. Left to itself, Python then stops on the spot and tidies nothing. So the scratch copies of the tables stayed, and after `kill` the games kept running.
+This is where the script starts running. Nothing here said what to do when the terminal was closed or somebody used `kill`. Left to itself, Python then stops on the spot and tidies nothing. So the scratch copies of the tables stayed, and after `kill` the games kept running.
 
 ## What fixed it
 
@@ -36,7 +36,7 @@ Nothing here said what to do when the terminal was closed or somebody used `kill
 +     raise
 ```
 
-Playing many games side by side now lives in one file that both the sweep and the long game use. If the block is left because something went wrong, Ctrl-C included, `stop()` ends the games being played and lets no new one start. `cancel_futures=True` throws the waiting ones away, and `raise` passes the Ctrl-C on.
+Playing many games side by side now lives in one file that both the sweep and the long game use. If the `with` block is left because something went wrong, Ctrl-C included, `stop()` ends the games being played and lets no new one start. `cancel_futures=True` throws the waiting ones away, and `raise` passes the Ctrl-C on.
 
 ```diff
 @@ sidebyside.py @@

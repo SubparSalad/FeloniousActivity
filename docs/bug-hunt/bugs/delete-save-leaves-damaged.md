@@ -18,7 +18,7 @@ Page: saves-lost
   }
 ```
 
-A save is a few files: a snapshot of the whole run, a backup of that, and a journal of the changes made since. This `for` loop deletes them one after another, and `bAllGone` keeps track of whether every delete has worked so far. `Storage.Remove` deletes one file and answers yes or no. It stood first on its line, so it ran for every file, even after one had failed. If another program held the journal, everything else went, and a journal with no snapshot looks like a damaged save.
+A save is a few files: a snapshot of the whole run, a journal of the changes made since, and the snapshot from before as a backup. This `for` loop deletes them one after another, and `bAllGone` keeps track of whether every delete has worked so far. `Storage.Remove` deletes one file and answers yes or no. It stood first on its line, so it ran for every file, even after one had failed. If another program held the journal, everything else went, and a journal with no snapshot looks like a damaged save.
 
 ## What fixed it
 

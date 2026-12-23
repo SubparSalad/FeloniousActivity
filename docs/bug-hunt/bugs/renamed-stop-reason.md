@@ -22,7 +22,7 @@ Page: saves-lost
 -     Fields.Check(Step == EStep::None || Reason != EReason::Count); // …
 ```
 
-This line says that a stop which is going on has to have a reason. It reads "there is no stop, or there is a reason": `==` means "is", `!=` means "is not", `||` means "or", and `EReason::Count` stands for no reason. `Check` means "if this isn't true, the save is damaged". A renamed reason couldn't be found on loading, so a healthy save failed the check.
+This line says that a stop which is going on has to have a reason. It reads "there is no stop, or there is a reason": `==` means "is", `!=` means "is not", `||` means "or", and `EReason::Count` stands for no reason. `Check` means "if this isn't true, this part of the save is damaged". A renamed reason couldn't be found on loading, so a healthy save failed the check.
 
 ## What fixed it
 
@@ -43,4 +43,4 @@ This line says that a stop which is going on has to have a reason. It reads "the
 +             }
 ```
 
-Every car part now starts at -1, "never", before the saved numbers are copied in. `CheckNames` is a gentler check, which means "there is a name here that this version doesn't know" and not "this is damaged". `ObjectOrNone` reads the stop, and if it does not know every name in it (`!` means "not"), it swaps the stop for a blank one (`T{}`). The rest of the road loads.
+Every car part now starts at -1, "never", before the saved numbers are copied in. `CheckNames` is a gentler check. When it fails, that means "there is a name here that this version doesn't know", not "this is damaged". `ObjectOrNone` reads the stop, and if it does not know every name in it (`!` means "not"), it swaps the stop for a blank one (`T{}`). The rest of the road loads.

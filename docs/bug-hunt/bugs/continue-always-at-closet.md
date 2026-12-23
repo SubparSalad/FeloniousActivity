@@ -21,8 +21,8 @@ This line is in `start`, the code that opens a run, whether it is new, continued
 
 ```diff
 @@ main.js @@
-+ const at = … view.door.caller ? 'door' : … view.scale.reading > 0 ? 'table' : 'closet';
++ const at = … view.door.open && view.door.caller ? 'door' : … view.scale.reading > 0 ? 'table' : 'closet';
 + room.goTo(at, true);
 ```
 
-Now the run itself picks the place. With the door open and somebody there, you are at the door. If not, but the scale reads more than 0, there are buds on it, so you are at the table. Otherwise it is the closet, as before.
+Now the run itself picks the place. `a ? b : c` reads as "if a, then b, otherwise c", and `&&` means "and". With the door open and somebody there, you are at the door. If not, but the scale reads more than 0, there are buds on it, so you are at the table. Otherwise it is the closet, as before.

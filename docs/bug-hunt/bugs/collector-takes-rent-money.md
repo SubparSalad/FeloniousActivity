@@ -20,7 +20,7 @@ Page: money
 -     PayFrom(Has, Now - std::max<FCents>(Purse, 0), OutSignals);
 ```
 
-`Spare` is what the court may take, everything above $260 (`A ? B : C` picks B when A is true and C when it isn't). `Cash` there is all your money added together, bank included, so the bank counted toward the $260. The taking happened somewhere else, in `PayFrom`, which dips into the jar first (`std::clamp` takes what the jar has, up to the amount), and the rent comes out of the jar. With plenty in the bank and little in the jar, a late payment came out of the rent.
+`Spare` is what the court may take, everything above $260 (`A ? B : C` picks B when A is true and C when it isn't). `Cash` there is all your money added together, bank included, so the bank counted toward the $260. The taking happened somewhere else, in `PayFrom`, which dips into the jar first, and the rent comes out of the jar. `std::clamp` holds a number between two limits, so `FromJar` is what the jar has, but no more than the amount. With plenty in the bank and little in the jar, a late payment came out of the rent.
 
 ## What fixed it
 

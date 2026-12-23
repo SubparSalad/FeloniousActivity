@@ -14,9 +14,8 @@ Page: browser-controls
 @@ main.js @@
   function show(name) {
   …
-  $('overlay').hidden = !next || next.region !== 'room';
-  $('full').hidden = !next || next.region !== 'full';
-! $('app').dataset.screen = name;
+! $('overlay').hidden = !next || next.region !== 'room';
+! $('full').hidden = !next || next.region !== 'full';
 ```
 
 `show` changes which screen is up: the pause screen, the phone, the scale and so on. It laid the new screen over the room, which is enough to stop a finger or a mouse. A keyboard works differently, because the Tab key steps through things on the page whether or not something covers them. So you could Tab to the closet door behind the pause screen and press Enter to open it.

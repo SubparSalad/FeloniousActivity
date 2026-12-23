@@ -1,4 +1,4 @@
-A bag that the pocket scale read as exactly the order could still be marked light. It took one exact weight on a gram, a quarter or a half, about one bag in a million. Now a bag that reads right on the pocket scale is never called light.
+A bag that the pocket scale read as exactly the order could still be marked light. It took one exact weight on a gram, a quarter or a half, so it was very rare. Now a bag that reads right on the pocket scale is never called light, unless the scale itself has worn and reads heavy.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -31,4 +31,4 @@ This calls a sealed bag exact, light or heavy. `Miss` is the bag's true weight m
 + if (std::fabs(Miss) - Hair <= Positive(ExactBand))
 ```
 
-`Heavier` is the bigger of the bag's weight and the order's weight. `epsilon` is the gap between 1 and the next number the computer can hold, and from it comes `Hair`, a tiny allowance for rounding at that weight. The hair is taken off the miss before comparing, so a bag the scale reads right is exact again. A bag a thousandth of a gram outside the band is still light or heavy, and the automated tests check that on both edges.
+`Heavier` is the bigger of the bag's weight and the order's weight. `epsilon` is the gap between 1 and the next number the computer can hold, and from it comes `Hair`, a tiny allowance for rounding at that weight. The hair is taken off the miss before comparing, so the weight a tiny bit under 0.95 g now counts as exact. A bag a thousandth of a gram outside the band is still light or heavy, and the automated tests check that on both edges.

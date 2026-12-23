@@ -12,11 +12,11 @@ Page: balance-tools
 
 ```diff
 @@ balance-sweep.sh @@
-- "$CXX" … -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" … &
-- PIDS+=($!)
+- for Model in …
+-   "$CXX" … -c "$SIM/Source/FeloniousSim/Private/$Model.cpp" … &
 ```
 
-A compiler is the program that turns code into something the computer can run, and these lines started one for each C++ file. The `&` at the end starts it in the background and moves on at once, so they all ran together. A program started that way from a script pays no attention to Ctrl-C. The script stopped and the compilers carried on.
+A compiler is the program that turns code into something the computer can run. `for` goes through a list of C++ files and runs the line under it for each one. The `&` at the end starts the compiler in the background and moves on at once, so they all ran together. A program started that way from a script pays no attention to Ctrl-C. The script stopped and the compilers carried on.
 
 ## What fixed it
 

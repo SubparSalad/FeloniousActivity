@@ -1,4 +1,4 @@
-A rival crew shows a sign the day before each move. Signing the "keep to your side" deal called that move off for good, and nothing stopped you from breaking the deal a minute later and signing again at the next sign. In twelve weeks of that, none of their moves landed, and it cost nothing. Now a deal only puts the move aside: keep the deal for its whole term and it's forgotten, break it and the move is on again, at its hour or at once, and once that hour has come they won't sign anything new until it has landed. These are the rivals of stage 3, which aren't in the game yet.
+A rival crew shows a sign the day before each move. Signing the "keep to your side" deal called that move off for good, and nothing stopped you from breaking the deal a minute later and signing again at the next sign. In twelve weeks of that, none of their moves landed, and it cost no money. Now a deal only puts the move aside: keep the deal for its whole term and it's forgotten, break it and the move is on again, at its hour or at once, and once that hour has come they won't sign anything new until it has landed. These are the rivals of stage 3, which aren't in the game yet.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -36,4 +36,4 @@ A rival crew's next move waits in a slot called `Pending`, and `FPending()` is a
 + }
 ```
 
-`EMove::Count` stands for "no move", so `bPending` now means a move is waiting and no deal is holding it back (`!=` means "is not", `!` means "not" and `&&` means "and"). When a deal ends, the move is forgotten unless you were the one who broke it. And once a waiting move's hour has passed, signing answers `NotNow` until it has landed. A later change in the same pull request also forgets the move when a deal that renews itself has been kept for a whole term.
+Signing now leaves the move in `Pending`. `EMove::Count` stands for "no move", so `bPending` now means a move is waiting and no deal is holding it back (`!=` means "is not", `!` means "not", `&&` means "and" and `||` means "or"). When a deal ends, the move is forgotten unless you were the one who broke it. And once a waiting move's hour has come, signing answers `NotNow` until it has landed. A later change in the same pull request also forgets the move when a deal that renews itself has been kept for a whole term.

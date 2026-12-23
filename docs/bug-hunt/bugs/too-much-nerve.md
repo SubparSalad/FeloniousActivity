@@ -1,4 +1,4 @@
-Nerve measures how rattled you are, and 100 is the most there is. A damaged save holding more than that loaded without a word, and could leave you as rattled as it is possible to be. Now such a save is refused as damaged.
+Nerve measures how rattled you are, and 100 is the most there is. A damaged save holding more than that loaded without a word, and could leave you as rattled as it is possible to be. Now such a save is refused as damaged. Nerve is for demo version 2, which is not in the game yet.
 
 Found: 2026-12-22
 Fixed: 2026-12-22

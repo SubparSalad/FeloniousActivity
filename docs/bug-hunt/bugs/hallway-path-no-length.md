@@ -1,4 +1,4 @@
-A path to the door with no real length, such as no path at all, gave a meaningless walk time and knocks out of order. Nothing in the game makes such a path today. Now it counts as no walk, and the knocks stay in order.
+A path to the door with no real length, such as no path at all, gave a meaningless walk time. Nothing in the game makes such a path today. Now it counts as no walk at all.
 
 Found: 2026-12-23
 Fixed: 2026-12-23
@@ -19,7 +19,7 @@ Page: door-and-phone
 - return static_cast<FMinute>(std::ceil(RealSeconds * MinutesPerRealSecond));
 ```
 
-This turns a walk to the door, measured in centimetres, into minutes of game time. The first line was there to turn nonsense away, but "not a number", which a computer gets from a broken sum, answers no to every comparison, so `<= 0.0` let it through. Unreal, the engine the game is made with, reports "no path" as the biggest number it has. `static_cast<FMinute>` turns the result into a whole number, and one that big doesn't fit, so C++ makes no promise about what comes out. The walk-in then got a meaningless time, and the knocks could come out of order.
+This turns a walk to the door, measured in centimetres, into minutes of game time. The first line was there to turn nonsense away, but "not a number", which a computer gets from a broken sum, is neither more nor less than anything, so `<= 0.0` let it through. The biggest number there is, which the code expects for "no path", got through too. `static_cast<FMinute>` turns the result into a whole number, and neither of those can become one, so C++ makes no promise about what comes out. In practice, the visitor was then planned to set off absurdly long before knocking.
 
 ## What fixed it
 
