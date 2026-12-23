@@ -35,6 +35,7 @@ namespace SaveSim
 			auto& [Minute, FirstDay, UsedThroughDay, Trail, TrailCount, ShownRead, PayRead, Stage, CaseNumber, DueMinute, NotBeforeMinute,
 				LetterDay, Amount, Explained, bAccountant, SettledMinute, BooksReadMinute] = File;
 			Fields.Must(1);
+			Fields.Must(16); // without it the last closed books would be taken off again
 			Fields.Minute(1, Minute);
 			Fields.Count(2, FirstDay);
 			Fields.Count(3, UsedThroughDay);

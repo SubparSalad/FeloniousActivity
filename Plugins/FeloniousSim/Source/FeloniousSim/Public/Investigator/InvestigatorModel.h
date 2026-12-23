@@ -181,8 +181,7 @@ namespace InvestigatorSim
 	EAnswer Settle(FFile& File, const FData& Data, CaseSim::FCase& Case, LaunderingSim::FMoney& Money,
 		const LaunderingSim::FSetup& MoneySetup);
 
-	// The player was held until HomeDay: nothing runs out while they are away, and a letter
-	// gets its full answer time after they get home. Stage 3 calls it where the other
-	// places hear it (CaughtKeeps.cpp).
+	// The player was held until HomeDay: the time away doesn't count against a letter or
+	// the wait for records. Stage 3 calls it where the other places hear it (CaughtKeeps.cpp).
 	void LockedUp(FFile& File, const FData& Data, int HomeDay);
 }

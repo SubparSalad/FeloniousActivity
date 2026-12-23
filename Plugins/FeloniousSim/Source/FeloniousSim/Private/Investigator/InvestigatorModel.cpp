@@ -101,7 +101,8 @@ namespace InvestigatorSim
 				}
 				NewestBooks = std::max<std::int64_t>(NewestBooks, Books.ClosedAt);
 				const FCents Over = std::max<FCents>(0, Books.Reported - Books.Believable);
-				const FCents Kept = Percent(Over, std::max(0.f, 100.f - MoneySetup.Laws.IncomeTaxPercent), false);
+				const FCents Earned = std::max<FCents>(0, Books.Profit - Books.Tax - Books.PaidToSeller);
+				const FCents Kept = std::min(Earned, Percent(Over, std::max(0.f, 100.f - MoneySetup.Laws.IncomeTaxPercent), false));
 				if (Kept > 0)
 				{
 					FDay& Line = LineFor(File, LaunderingSim::DayOf(Books.ClosedAt));
@@ -192,8 +193,19 @@ namespace InvestigatorSim
 
 		// Money put in to pay the settlement or the accountant went to them, so it isn't
 		// unexplained too.
-		void CountAsSpentOnAnswer(FFile& File, FCents Paid)
+		void CountAsSpentOnAnswer(FFile& File, const LaunderingSim::FMoney& Money, FCents Paid)
 		{
+			const std::int64_t Sent = LaunderingSim::StartOfDay(File.LetterDay + 1);
+			FCents Deposited = 0;
+			for (const LaunderingSim::FDeposit& Deposit : Money.Deposits)
+			{
+				if (Deposit.Minute >= Sent)
+				{
+					Deposited = AddUp(Deposited, Deposit.Amount);
+				}
+			}
+			// Only what the bank couldn't have paid without those deposits.
+			Paid = std::min(Paid, std::max<FCents>(0, Deposited - Money.Bank));
 			const int Today = LaunderingSim::DayOf(File.Minute);
 			FCents Shown = 0;
 			FCents Pay = 0;
@@ -420,9 +432,8 @@ namespace InvestigatorSim
 		{
 			return;
 		}
-		const int Days = File.Stage == EStage::Asking ? Data.Rules.AnswerDays : 0;
-		const std::int64_t Back = LaunderingSim::StartOfDay(HomeDay) + static_cast<std::int64_t>(Days) * MinutesPerDay;
-		File.DueMinute = std::max(File.DueMinute, Back);
+		const int Held = std::max(0, HomeDay - LaunderingSim::DayOf(File.Minute));
+		File.DueMinute += static_cast<std::int64_t>(Held) * MinutesPerDay;
 	}
 
 	EAnswer HireAccountant(FFile& File, const FData& Data, const CaseSim::FCase& Case, LaunderingSim::FMoney& Money,
@@ -436,6 +447,8 @@ namespace InvestigatorSim
 		{
 			return EAnswer::NothingAsked;
 		}
+		File.Minute = std::max(File.Minute, Case.Minute);
+		Observe(File, Money, MoneySetup);
 		if (File.bAccountant)
 		{
 			return EAnswer::AlreadyHired;
@@ -450,7 +463,7 @@ namespace InvestigatorSim
 		}
 		File.bAccountant = true;
 		File.Explained = std::min(File.Amount, Percent(File.Amount, Data.Rules.AccountantExplainsPercent, false));
-		CountAsSpentOnAnswer(File, Data.Rules.AccountantFee);
+		CountAsSpentOnAnswer(File, Money, Data.Rules.AccountantFee);
 		return EAnswer::Done;
 	}
 
@@ -465,6 +478,8 @@ namespace InvestigatorSim
 		{
 			return EAnswer::NothingAsked;
 		}
+		File.Minute = std::max(File.Minute, Case.Minute);
+		Observe(File, Money, MoneySetup);
 		const FCents Price = SettlePrice(File, Data);
 		if (Price > 0)
 		{
@@ -474,7 +489,7 @@ namespace InvestigatorSim
 				return Paid == LaunderingSim::EResult::Off ? EAnswer::Off : EAnswer::NotEnoughMoney;
 			}
 		}
-		CountAsSpentOnAnswer(File, Price);
+		CountAsSpentOnAnswer(File, Money, Price);
 		// The letter went out during the day after the last day it covers. Anything the file
 		// got that day is about the same money, whatever the hour.
 		const std::int64_t Sent = LaunderingSim::StartOfDay(File.LetterDay + 2) - 1;
