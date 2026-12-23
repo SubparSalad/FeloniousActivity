@@ -43,16 +43,21 @@ namespace SimTest
 	}
 
 	// The memory-check build (Tools/stress-saves/run.sh suite) is several times slower on
-	// purpose, so a stopwatch there says nothing about the game. It gets more room, and the
-	// ordinary builds hold every speed limit exactly.
+	// purpose, so a stopwatch there says nothing about the game. It gets more room. So does a
+	// build that doesn't optimize the tests (Tools/test-sim.sh), where they take up to twice as
+	// long. Any other build holds every speed limit exactly.
 #if defined(__SANITIZE_ADDRESS__)
 	inline constexpr double SpeedAllowance = 20.0;
 #elif defined(__has_feature)
 #if __has_feature(address_sanitizer)
 	inline constexpr double SpeedAllowance = 20.0;
+#elif !defined(__OPTIMIZE__)
+	inline constexpr double SpeedAllowance = 2.0;
 #else
 	inline constexpr double SpeedAllowance = 1.0;
 #endif
+#elif !defined(__OPTIMIZE__)
+	inline constexpr double SpeedAllowance = 2.0;
 #else
 	inline constexpr double SpeedAllowance = 1.0;
 #endif
