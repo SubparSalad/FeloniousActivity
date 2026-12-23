@@ -162,7 +162,7 @@ class Source:
         self.first_line = first_line    # where the text starts inside a page such as row-structs.md
         self.code = blank(text, keep_strings=True)
         self.bare = blank(text, keep_strings=False)
-        self.newlines = [at for at, char in enumerate(text) if char == "\n"]
+        self.newlines = [match.start() for match in re.finditer("\n", text)]
         self.includes = [(match.group(1), self.line(match.start()))
                          for match in re.finditer(r'^[ \t]*#[ \t]*include[ \t]+"([^"]+)"', self.code, re.M)]
         self.types = []
