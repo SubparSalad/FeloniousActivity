@@ -41,6 +41,9 @@ function forgetsWhenItQuits() {
   return /^Apple/.test(navigator?.vendor) && Array.from(location?.ancestorOrigins ?? []).some((origin) => origin !== location.origin);
 }
 
+// A browser's word for "no room left", as far as browsers agree on one.
+const isFull = (error) => error?.name === 'QuotaExceededError' || error?.name === 'NS_ERROR_DOM_QUOTA_REACHED';
+
 function openStorage() {
   const memory = new Map();
   let real = null;
@@ -49,24 +52,33 @@ function openStorage() {
     real.setItem(`${KEY}try`, '1');
     real.removeItem(`${KEY}try`);
   } catch (error) {
-    real = null;
+    if (!isFull(error)) real = null; // a full device still holds what it held, and can be read
   }
+  const forgets = real === null || forgetsWhenItQuits();
   return {
-    lasts: real !== null && !forgetsWhenItQuits(),
+    // Whether what is kept under this name outlasts the page. Not in a browser that forgets, and not
+    // while it is only in the page's memory because the device's storage filled up.
+    lasts: (name) => !forgets && !memory.has(name),
+    // Whether the newest under this name is only in the page's memory, because the device refused it.
+    waits: (name) => memory.has(name),
     get(name) {
       return real && !memory.has(name) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
     },
+    // False when the device is full: making room there is worth a try. Whatever else goes wrong,
+    // room wouldn't help.
     set(name, value) {
+      let full = false;
       if (real) {
         try {
           real.setItem(KEY + name, value);
           memory.delete(name);
-          return;
+          return true;
         } catch (error) {
-          // Full: keep it for as long as the page is open.
+          full = isFull(error); // either way, it is kept for as long as the page is open
         }
       }
       memory.set(name, value);
+      return !full;
     },
     remove(name) {
       memory.delete(name);
@@ -183,20 +195,40 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   // ---- Keeping the game on this device
 
-  const logIndex = () => JSON.parse(storage.get('logs') ?? '[]');
+  // The list of sittings, as far as it can be read. A value that isn't one (another version's, a
+  // tab left open, anything else that wrote there) is an empty list, never a page that won't open.
+  function logIndex() {
+    try {
+      const list = JSON.parse(storage.get('logs') ?? '[]');
+      return Array.isArray(list) ? list.filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.id === 'string') : [];
+    } catch (error) {
+      return [];
+    }
+  }
 
   // Writes the game exactly as it stands.
   function write() {
     if (!sitting) return;
     lastWrite = Date.now();
     writtenSaves = view.saves;
-    if (view.phase === 'evicted') storage.remove('save'); // that run is over
-    else storage.set('save', numbers.join(ask('save').save, playing));
-    storage.set(`log.${sitting.id}`, ask('log').log);
     const others = logIndex().filter((entry) => entry.id !== sitting.id);
-    const entries = [...others, { ...sitting, day: view.clock.day, realMinutes: Math.round(ask('truth').sittingMs / 6000) / 10 }];
-    for (const old of entries.splice(0, Math.max(0, entries.length - LOGS_KEPT))) storage.remove(`log.${old.id}`);
-    storage.set('logs', JSON.stringify(entries));
+    for (const old of others.splice(0, Math.max(0, others.length + 1 - LOGS_KEPT))) storage.remove(`log.${old.id}`);
+    // Where the device's storage is full, the run comes before the logs of older sittings: those
+    // the device holds go, oldest first, until it fits.
+    const put = (name, text) => {
+      while (!storage.set(name, text())) {
+        const oldest = others.findIndex((entry) => !storage.waits(`log.${entry.id}`));
+        if (oldest < 0) break;
+        storage.remove(`log.${others.splice(oldest, 1)[0].id}`);
+      }
+    };
+    const save = view.phase === 'evicted' ? null : numbers.join(ask('save').save, playing);
+    const log = ask('log').log;
+    const mine = { ...sitting, day: view.clock.day, realMinutes: Math.round(ask('truth').sittingMs / 6000) / 10 };
+    if (save === null) storage.remove('save'); // that run is over
+    else put('save', () => save);
+    put(`log.${sitting.id}`, () => log);
+    put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
   }
 
   // While playing, only when the game has something new worth keeping, and not too often.
@@ -256,7 +288,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   return {
     engine,
     get rules() { return rules; }, // new ones once a run with other numbers starts
-    storageLasts: storage.lasts,
+    get storageLasts() { return storage.lasts('save'); }, // false too once storage is too full for the run
     hasSave: () => storage.get('save') !== null,
     newGame({ seed, tester, numbers: changes } = {}) {
       const label = String(tester ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'P1';
@@ -279,9 +311,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     moneyText,
     truth: () => ask('truth'),
     log: () => ask('log').log,
+    // The sittings there is a log of. One whose log never reached the device, because it was full, is left out.
     logs() {
       write();
-      return logIndex().map((entry) => ({ ...entry, text: storage.get(`log.${entry.id}`) ?? '' }));
+      return logIndex().map((entry) => ({ ...entry, text: storage.get(`log.${entry.id}`) ?? '' })).filter((entry) => entry.text);
     },
     // The same report Tools/replay-session.sh prints on a PC, made by the same program. Runs that
     // changed numbers are reported apart, under what they changed.

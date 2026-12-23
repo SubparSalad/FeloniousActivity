@@ -63,15 +63,11 @@ build() {
 
 echo "Building with $("$CXX" --version | head -n 1)..."
 # The models and the save code, built exactly as Unreal builds them.
-MODELS=()
-for Model in Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/CraftTrail Crafting/RecipeLearning Crafting/RecipeNotebook Storage/StashModel Nerve/NerveModel Economy/CashBricks Economy/PreRolls Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
-  Laundering/LaunderingModel Crew/CrewModel Case/CaseModel Custody/CustodyModel Custody/CustodyPast Custody/CaughtKeeps Road/RoadModel Road/RoadCase Rivals/RivalModel Rivals/RivalStreet Property/PropertyModel Property/PropertyMoney Fronts/FrontModel Deputy/DeputyModel \
-  Hallway/HallwayModel Hallway/HallwayEconomy Naming/ProductName \
-  Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
-  Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HeatSaveSections Saving/GrowRoomSaveSections \
-  Saving/ProductSaveSections Saving/RegularsSave Saving/PlayerSaveSections Saving/GearSaveSections \
-  Saving/BankSaveSections Saving/BrickSaveSections Saving/PreRollSaveSections Saving/CaseSaveSections Saving/CrewSaveSections Saving/CustodySaveSections Saving/RoadSaveSections Saving/RivalSaveSections Saving/PropertySaveSections Saving/FrontSaveSections Saving/DeputySaveSections Playtest/SessionLog; do
-  MODELS+=("$Model")
+# Tools/sim-files.sh finds them, so a new model or a new test file needs no line in this script.
+source "$REPO_ROOT/Tools/sim-files.sh"
+FOUND="$(sim_models "$REPO_ROOT")"
+mapfile -t MODELS <<< "$FOUND"
+for Model in "${MODELS[@]}"; do
   mkdir -p "$BUILD_DIR/$(dirname "$Model")"
 done
 printf '%s\n' "${MODELS[@]}" | build "$SIM/Source/FeloniousSim/Private" "${MODEL_FLAGS[@]}"
@@ -89,9 +85,10 @@ printf '%s\n' '#include "Growing/PlantModelColumns.h"' '#include "Growing/Strain
   '  CustodySim::ValidateData(CustodySim::FData{}, Count); RoadSim::ValidateData(RoadSim::FData{}, Count); RivalSim::ValidateData(RivalSim::FData{}, Count); PropertySim::ValidateData(PropertySim::FData{}, Count); FrontSim::ValidateData(FrontSim::FData{}, Count); DeputySim::ValidateData(DeputySim::FData{}, Count); return N > 0 ? 0 : 1; }' \
   > "$BUILD_DIR/ColumnsCheck.cpp"
 "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -fsyntax-only "$BUILD_DIR/ColumnsCheck.cpp"
-# They link in this order, which is the order they are shown in: each model's own tests
-# first, then the playthroughs of version one's week and the full demo's 14 days.
-TEST_FILES=(PlantModelTests DebugGrowerTests StrainGeneticsTests GrowRoomTests SaveTests SaveFaultTests GrowRoomSaveTests HeatModelTests HeatSaveTests ProductSaveTests PlayerSaveTests GearSaveTests BankSaveTests BrickSaveTests PreRollSaveTests CaseSaveTests CrewSaveTests CustodySaveTests RoadSaveTests RivalSaveTests PropertySaveTests FrontSaveTests DeputySaveTests SaveCoverageTests SaveRangesTests SaveFixtureTests EconomyModelTests EconomySaveTests CraftModelTests CraftTrailTests RecipeLearningTests RecipeNotebookTests StashModelTests NerveModelTests CashBricksTests PreRollTests LaunderingModelTests RegularsModelTests CaseModelTests HallwayModelTests SkillModelTests GearModelTests HomemadeGearTests ScaleDriftTests ProductNameTests CrewModelTests CustodyModelTests CaughtKeepsTests RoadModelTests RivalModelTests PropertyModelTests FrontModelTests DeputyModelTests SaveStressTests SessionLogTests WeekPlaythroughTests DemoPlaythroughTests WholeGameTests FuzzGrowTests FuzzSellTests TestMain)
+# They link in this order, which is the order they are shown in: every test file by the
+# alphabet, then the long playthroughs that Tools/sim-files.sh names.
+FOUND="$(sim_test_files "$REPO_ROOT")"
+mapfile -t TEST_FILES <<< "$FOUND"
 printf '%s\n' "${TEST_FILES[@]}" | build "$SIM/Tests" "${TEST_FLAGS[@]}"
 OBJECTS=()
 for Name in "${MODELS[@]}" "${TEST_FILES[@]}"; do
@@ -103,6 +100,14 @@ done
 # What they print is kept, and shown in the list's order.
 export SIM_REPO_ROOT="$REPO_ROOT"
 COUNT="$("$BUILD_DIR/sim-tests" --count)"
+# Every test written in a test file has to be among them. One in a file that wasn't built,
+# in a folder below Tests/ for example, would otherwise never run and nobody would notice.
+WRITTEN="$({ grep -rhE '^\s*SIM_TEST\(' "$SIM/Tests" --include='*.cpp' || true; } | wc -l)"
+if [[ "$COUNT" != "$WRITTEN" ]]; then
+  echo "The test files in ${SIM#"$REPO_ROOT"/}/Tests hold $WRITTEN tests, but $COUNT were built."
+  echo "A test file is being left out. Tools/sim-files.sh finds them: every .cpp file right inside Tests/."
+  exit 1
+fi
 echo "Running $COUNT tests..."
 mkdir "$BUILD_DIR/out"
 seq "$COUNT" -1 1 | xargs -P "$CORES" -I{} sh -c '"$1/sim-tests" "$2" > "$1/out/$2.txt" 2>&1 || true' sh "$BUILD_DIR" {}
