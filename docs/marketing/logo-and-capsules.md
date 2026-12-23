@@ -1,6 +1,6 @@
-# Logo and store art: pick a direction
+# Logo and store art: the blinds is the logo
 
-Four ideas for the game's logo, each with the pictures Steam asks for. **They're drafts to choose from, not final art.** Nothing here has gone to Steam.
+Four ideas were drawn for the game's logo, each with the pictures Steam asks for. **Idea 4, the blinds, is the logo,** picked on 23 December 2026. The other three are kept as a record. **These are drafts, not final art.** Nothing here has gone to Steam.
 
 ![The four ideas under each other: the peephole, the chain, the case file and the blinds, then all four at the smallest size Steam uses](store-art/compare.png)
 
@@ -11,9 +11,9 @@ Four ideas for the game's logo, each with the pictures Steam asks for. **They're
 | **3. [The case file](store-art/case-file.png)** | What they have on you so far. | The only light one, so it stands out most in a list. It shows what no other game leads with: the case | A stamp and red string are familiar from detective games. It says nothing about your room |
 | **4. [The blinds](store-art/blinds.png)** | Them, looking in. You, looking back. | The boldest colors, and an eye is hard to scroll past | Red and blue letters are the hardest to read when tiny. It could be a thriller about anything |
 
-**Claude's pick is the peephole,** with the case file kept as a second picture to swap in later and compare visits, as the [store page draft](steam-store-page.md#capsule-art-brief) already planned.
+**You picked 4, the blinds.** Before the pick, Claude suggested the peephole, with the case file as a second picture to swap in later and compare visits. That swap can still be tried later.
 
-**How to choose:** tell Claude a number. Mixing works too, such as *"the logo of 1 with the picture of 3"*, and so does *"none, but more like 2"*.
+**To change the pick:** tell Claude a number. Mixing works too, such as *"the logo of 4 with the picture of 3"*.
 
 ## What Steam asks for
 
@@ -28,7 +28,7 @@ Read on [Steam's own pages](https://partner.steamgames.com/doc/store/assets/stan
 | `icon` | 512 x 512 | The desktop shortcut | Yes |
 | `app-icon` | 184 x 184, JPG | The library's list, chat and notifications | Yes, made from `icon` |
 | `logo` | 1280 wide | On top of the library picture, see-through around it | Yes |
-| Library capsule, library hero, page background | 600 x 900, 3840 x 1240, 1438 x 810 | The library and behind the page | After you pick |
+| Library capsule, library hero, page background | 600 x 900, 3840 x 1240, 1438 x 810 | The library and behind the page | Not yet. For the blinds only |
 
 The rules that shape them, from [Steam's asset rules](https://partner.steamgames.com/doc/store/assets/rules?language=english) and our [age ratings research](../research/age-ratings-and-stores.md#the-steam-page):
 
@@ -48,10 +48,10 @@ The rules that shape them, from [Steam's asset rules](https://partner.steamgames
 
 **Picked on 23 December 2026: 4, the blinds.** What is left is in the [resume note](../resume/logo.md).
 
-1. Claude draws the three missing sizes and puts the logo on the title screen's plan and the trailer's title cards. **The three ideas you don't pick are kept,** with their fonts, in a folder of their own and marked as not chosen, so you can come back to them.
+1. Claude draws the three missing sizes and puts the logo on the title screen's plan and the trailer's title cards. **The three ideas you didn't pick are kept,** with their fonts, in a folder of their own and marked as not chosen, so you can come back to them.
 2. These drafts are good enough for a devlog or a page for friends. For the real Steam page, the [store page draft](steam-store-page.md#capsule-art-brief) still suggests a human artist finishing the main picture. That costs money, so it's your call, and later.
 3. **Say how they were made.** A script that Claude wrote drew these. If any of them goes on Steam, the [AI disclosure](steam-store-page.md#ai-disclosure) has to say so.
-4. **Check the logo, not only the name.** The trademark search planned before the page goes up should look at pictures too. Other games on Steam use a peephole, and nobody has compared these four with their logos.
+4. **Check the logo, not only the name.** The trademark search planned before the page goes up should look at pictures too. Other games on Steam use a peephole, and nobody has compared the blinds with other games' logos yet.
 
 ## Change something
 

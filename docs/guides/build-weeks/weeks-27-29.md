@@ -54,7 +54,7 @@ So nothing you build this week shows on the screen while you play. You'll test i
    >
    > No client ever gets heat, a mark or the level's number. The Day Ended data gets the level's DisplayName, whether it rose or fell since yesterday, today's heat events as row names with their hour, and today's close calls.
    >
-   > For testing, add console commands that work only on the server and not in a shipping build: fa.HeatEvent with a row name and a count, fa.HeatPlay with a response name such as NeighborComment, and fa.HeatReset. Show heat, the level and the top five causes in WBP_DebugSim, in the server's window only. Add a test under FeloniousActivity, break the feature once to show me the test fails, and put it back. Tell me what's left for me.
+   > For testing, add console commands that work only on the server and not in a shipping build: fa.HeatEvent with a row name and a count, fa.HeatPlay with a response name such as NeighborComment, and fa.HeatReset. Make each one a FeloniousDebug::FCommand (Public/Debug/DebugRoom.h) in the heat system's own debug file. Show heat, the level and the top five causes in WBP_DebugSim, in the server's window only. Add a test under FeloniousActivity, break the feature once to show me the test fails, and put it back. Tell me what's left for me.
 
 2. Read the plan. Ask: *"What does a client's PC know about heat after this?"* The answer should be: nothing until the day ends, and then only words.
 
@@ -143,7 +143,7 @@ A day is now 24 real minutes at normal speed. For testing, set `RealMinutesPerGa
    >
    > Every PC gets the list of owned rows and an On Gear Changed event, so my Blueprints can show or hide a thing. Give me an Is Gear Owned node that works on every PC. Add a page to WBP_Phone called WBP_PhoneGear: a button for it on the home page, and one WBP_PhoneGearRow per thing with its name, price and one line from DT_Equipment's Notes rewritten for players as rows of DT_ScreenText. The button is grey with a reason when it can't be bought. Leave the layout to me.
    >
-   > Turn gear into numbers for the rest of the week: a function on the server that lists every running machine's NoiseDb and PowerWatts, and every owned thing's SmellReductionPercent, from DT_Equipment. No tuning number in a Blueprint. Add two console commands for testing, on the server only: fa.GiveGear with a DT_Equipment row, and fa.Cash, which sets the jar to that many dollars. Add a test, break it once, put it back. Tell me what's left for me.
+   > Turn gear into numbers for the rest of the week: a function on the server that lists every running machine's NoiseDb and PowerWatts, and every owned thing's SmellReductionPercent, from DT_Equipment. No tuning number in a Blueprint. For testing, add one console command, fa.GiveGear with a DT_Equipment row, as a FeloniousDebug::FCommand (Public/Debug/DebugRoom.h) in its own file. fa.Cash already exists and sets the jar, so don't make another. Add a test, break it once, put it back. Tell me what's left for me.
 
 2. When it builds, reimport `DT_ScreenText`.
 
