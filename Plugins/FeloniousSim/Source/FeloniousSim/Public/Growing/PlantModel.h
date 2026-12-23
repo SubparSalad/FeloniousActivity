@@ -107,7 +107,7 @@ namespace PlantSim
 		// Light
 		float VegLightHours = 0.f;           // lit hours a day that count as a full day before flowering
 		float FlowerLightHours = 0.f;        // lit hours a day that count as a full day in flower
-		float FlowerTriggerLightHours = 0.f; // a photoperiod plant flowers once a whole day has this many lit hours or fewer
+		float FlowerTriggerLightHours = 0.f; // a photoperiod plant flowers after one unbroken night of at least 24 minus this
 		float LightStarvationBelow = 0.f;    // daily light below this stresses the plant
 		float LowLightStretch = 0.f;         // extra height share a plant grown in total darkness would reach
 

@@ -403,6 +403,7 @@ public:
 	const TCHAR* operator*() const UE_LIFETIMEBOUND;
 
 	bool IsEmpty() const;
+	bool IsNumeric() const;
 	int32 Len() const;
 	void Reset(int32 NewReservedSize = 0);
 	void Empty();
@@ -702,6 +703,16 @@ struct TWeakObjectPtr
 };
 
 // ---- Math and time ----
+
+// Misc/CString.h. Only the calls the plugin makes.
+struct FCString
+{
+	static int32 Atoi(const TCHAR* String);
+	static float Atof(const TCHAR* String);
+};
+
+// Misc/OutputDevice.h, which CoreMinimal only declares.
+class FOutputDevice;
 
 struct FColor
 {
