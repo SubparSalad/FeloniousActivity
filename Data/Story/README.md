@@ -118,6 +118,19 @@ The other lines version three needs for each regular: `OrderWindow` (an order wi
 
 `python3 Tools/story.py check` makes sure nobody goes blank. It fails if a regular has no line for something they can remember, at any of the three trust levels; if an order text has no `{Amount}` or `{Time}`; if a line quotes a number its memory doesn't have; if a row of `DT_TrustEvents` has no `Notebook_` line; or if a `Customer.` event names a person or a memory that doesn't exist. A new regular needs the same set of lines, and the check lists the ones that are missing.
 
+## The grow cycle's lines
+
+The words for [one grow, as it plays](../../docs/proposals/perfect-weed-simulator.md#one-grow-as-it-plays). Nothing shows them yet: each slice's code picks them up by Situation. Their rows are Version 4, so version one never sees them, and their `Note` starts `Grow cycle:`, so the rows for the cut's slice can be tagged in one go.
+
+| Situation | Speaker, Channel | When |
+| --- | --- | --- |
+| `BudLeafy`, `BudLoose`, `BudBurnt`, `BudNoSmell`, `BudRefused`, `BudSeeded`, `BudGood`, `BudWorthLess` | Lenny, Kai, Nadia: `Door` | They look and smell. `BudWorthLess` names their price once (`{OfferPrice}`) |
+| `BudWeak`, `BudSleepy`, `BudHarsh`, `BudUncured`, `BudSmooth`, `BudSeeded`, `BudGreat` | The same three: `Text` | About 20 game minutes after the sale |
+| `Branch...`, `SeedsLast`, `SeedsSent` | Plumber: `Text` | Day 2's branch and his advice; the last seed |
+| `Look...`, `Stem...`, `Jar...`, `Loupe...`, `Hairs...`, `Dial...`, `NightBroken`, `Male...` | Player: `Inspect` | What the player sees. None of them says what to do |
+| `BagDamp`, `BagMoldy`, `JarNotAired` | Player: `Thought`, `Prompt` | A bag refused, and the mattress's jar line |
+| `HarvestMade`, `Heard...`, `RunEnd...` | Narrator: `Summary` | A harvest's last line and the result card |
+
 ## How growing plays
 
 Version 4 of the demo is "A better grower": a careful second grow sells for clearly more than a careless first. So the lines have two jobs. They say what the plant is showing, and they make the wait worth it.

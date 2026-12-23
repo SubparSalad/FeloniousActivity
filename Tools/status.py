@@ -18,13 +18,13 @@ What it writes:
 
 Run it from anywhere:
   python3 Tools/status.py --check   says whether the list of parts and the plan still fit the repository
-  python3 Tools/status.py           writes the summary (the daily checks do this, see below)
+  python3 Tools/status.py           writes the summary (the weekly checks do this, see below)
   python3 Tools/status.py --page    builds the phone page, and leaves the summary alone
 
 Pull requests don't commit docs/status.md. The summary is made from the whole repository, so
 every pull request that committed its own copy collided with every other one. A pull request
 changes Tools/status/systems.toml or plan.toml, and the summary is brought up to date in one
-place: the daily checks run the second line and commit the page with what they found.
+place: the weekly checks run the second line and commit the page with what they found.
 
 Tools/check-repo.sh runs the check, so GitHub runs it on every push. The check fails when the
 list of parts or the plan names something that isn't there, and when a branch changed the
@@ -423,8 +423,8 @@ def write_summary(state):
         "# Where everything stands", "",
         f"What exists for each part of the game, what comes next and which choices are open. `{COMMAND}` makes this "
         "page from what is really in the repository, so don't edit it by hand and leave it out of pull requests: change "
-        "[the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml), and the daily "
-        "checks bring this page up to date. It can be a day behind.",
+        "[the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml), and the weekly "
+        "checks bring this page up to date. It can be a week behind.",
         "", UNREAL_STARTS, "", *write_unreal(state), "", UNREAL_ENDS, "",
         "## What exists for each part", "",
         "✅ means it's in the repository, ⬜ means it's still to come, and an empty cell means the part doesn't need it.",
@@ -533,11 +533,11 @@ def check_summary(summary):
         gone, new = [line for line in before if line not in after], [line for line in after if line not in before]
         if not changed_here(old):
             print(f"  ✓ Status: the list of parts and the plan fit the repository. {SUMMARY} is {len(gone) + len(new)} "
-                  "line(s) behind, which is fine: the daily checks bring it up to date, and pull requests leave it alone.")
+                  "line(s) behind, which is fine: the weekly checks bring it up to date, and pull requests leave it alone.")
             return 0
         print(f"  ✗ {SUMMARY} was changed on this branch and doesn't match the repository. Pull requests leave that "
               f"page alone, so that they can't collide on it. Take main's copy back: {TAKE_MAINS}")
-        print(f"    (The daily checks are the ones that bring it up to date: {COMMAND}, then commit the page.)")
+        print(f"    (The weekly checks are the ones that bring it up to date: {COMMAND}, then commit the page.)")
         for sign, changed in (("-", gone), ("+", new)):
             for line in changed[:4]:
                 print(f"      {sign} {line[:150]}")
