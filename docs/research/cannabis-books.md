@@ -153,6 +153,68 @@ Smell strength, Stability, Hardiness, water and food have no number on record to
 
 The studies were found through PubMed. Only the [2026 breeding study](https://doi.org/10.1093/hr/uhag038) was read closely. The others were checked for the facts used here, not read in full, and the scent study only in its summary.
 
+### The seed types
+
+The developer asked on 23 December 2026 what regular, feminized, autoflower and F1 seeds (diploid and triploid) are, and what they mean to the game. Studies and books come first here. Where only shops say something, it says so.
+
+**What they really are**
+
+| Seed | What it is | What is known | Sources |
+| --- | --- | --- | --- |
+| **Regular** | An ordinary seed: a male plant pollinated a female | About half come up male. A male makes no buds and seeds the females near it, so growers find it and pull it. It is also what breeders start from. The cheapest kind | Botany p. 65, Rosenthal, [one seller on breeding](https://sensiseeds.com/en/blog/choose-variety-cannabis), [a state shop's guide](https://ocs.ca/blogs/choosing-cannabis-products/the-ocs-guide-to-cannabis-seeds) |
+| **Feminized** | Both parents are female: one was made to grow pollen | Nearly every plant is female. The Grow Bible calls these seeds rare and risky. That's out of date: every shop read for this page sells them beside regular ones | Botany p. 65 to 66, [study](https://doi.org/10.3389/fpls.2020.00718) |
+| **Autoflower** | Flowers at an age, whatever the light does | Small, quick, and can't be kept as a mother plant. [One seller](https://sensiseeds.com/en/blog/choose-variety-cannabis) says its autoflowers are all feminized too. See [autoflowers](#autoflowers) | Horticulture p. 125, [study](https://doi.org/10.3389/fpls.2022.991680) |
+| **F1, diploid** | The first cross of two lines that were each inbred until steady. Diploid means the usual two sets of chromosomes, like every seed above | The plants are nearly alike, and grow faster and stronger than their parents. Seeds saved from them come up mixed, so the grower has to buy again. Dear, because both parent lines have to be kept up. On sale for cannabis since 2023 | Horticulture p. 854 to 855 and 863, [gardeners' society](https://www.rhs.org.uk/vegetables/f1-hybrids), [2026 study](https://doi.org/10.1093/hr/uhag038), [launch](https://cannabissciencetech.com/view/royal-queen-seeds-launches-the-first-ever-f1-hybrid-seeds-into-the-cannabis-market) |
+| **Triploid** | A plant with four sets of chromosomes crossed with one that has two. The seed gets three | Almost no seeds, even with pollen in the room: under 2% of the usual number in [one study](https://doi.org/10.3390/genes12060923), 77 to 87% fewer in [another](https://doi.org/10.1002/agj2.21618). It can't be bred from. For home growers since 2024 | The two studies, [a university's hemp page](https://hemp.ces.ncsu.edu/news/whats-up-with-new-seedless-hemp-varieties/), [launch](https://prnewswire.com/news-releases/humboldt-seed-company-debuts-first-high-potency-triploid-cannabis-seeds-302047925.html) |
+
+"F1" gets used loosely. Any first cross of two strains is an F1 to a breeder, so the player's own first cross is one too. What a shop sells as an F1 hybrid is the first cross of two *steady* lines, and that is why its plants match.
+
+**Where the record is thin**
+
+- **Does a triploid grow bigger?** The first study found more weight than in diploids from the same parents, and seed sellers wrote it. The second found no difference unless there was pollen about. Horticulture says both yes (p. 905) and no (p. 869). Neither study found stronger buds.
+- **Are regular plants tougher?** [Sellers say so](https://www.zamnesia.com/cannabis-grow-guide/227-what-are-regular-cannabis-seeds). No study found.
+- **Cost for each seed.** Prices read on 23 December 2026, so they move. Master Kush in packs of ten from one seller: [regular](https://sensiseeds.com/en/regular/master-kush-2) 1.84 euros, [feminized](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush) 3.49, [autoflower](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush-autoflowering) 3.86. Autoflowers in packs of three from one shop: [Northern Lights](https://www.zamnesia.com/us/122-royal-queen-seeds-northern-light-automatic.html) 7.67 euros, [an F1](https://www.zamnesia.com/us/9503-epsilon-f1-auto-royal-queen-seeds-feminized.html) 12.67, [a triploid](https://www.zamnesia.com/us/13697-humboldt-seed-company-og-triploid-auto.html) 23.33. So feminized costs about twice as much as regular, and half of the regular seeds are male: **a female plant costs the same either way.** An F1 is about 1.7 times an ordinary autoflower, a triploid three times.
+
+**What each means in the game**
+
+| Seed | Price | Males | When it flowers | Consistency | If you keep its seeds | When you meet it |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Autoflower:** Northern Lights Auto | $12 | 1 in 100 | By age, under any light | 75 | The first cross with another strain always needs the timer. A quarter of the one after flowers by age again | Day 1 |
+| **Feminized:** Maui Wowie | $20 | 1 in 100 | When the nights turn long, so by your timer | 70 | You need pollen from another plant | The second packet, day 3 |
+| **Bag seed** | Free | Half | By your timer | 30 | Anything | After week two, [step B7](../mobile-game.md#the-slices) |
+| **Regular:** Master Kush | $8 | Half | By your timer | 85 | This is what it's for: a male of a strain you know | Step B7 |
+| **F1:** Northern Lights x Maui Wowie | $20 | 1 in 100 | By your timer | 100 | They grow, but no two alike | Step B7b, once you've bred a cross of your own |
+| **Triploid:** the same F1 | $36 | 1 in 100 | By your timer | 100 | There are hardly any | Step B7b |
+
+Each kind asks the player one new question, in an order where the last answer helps with the next:
+
+1. **Autoflower:** can you keep a plant alive?
+2. **Feminized:** can you give it real nights?
+3. **Bag seed and regular:** can you spot the male, and do you pull him or use him?
+4. **F1:** you've seen how mixed your own second cross is. Would you pay for plants that match?
+5. **Triploid:** would you pay double to stop worrying about pollen?
+
+**Measured, not guessed.** The simulation already crosses plants this way, so nothing about a normal F1 needs a new rule. With the demo's rules and 3,000 seeds for each line:
+
+| | Best harvest, average and usual spread | Lowest to highest |
+| --- | --- | --- |
+| Maui Wowie, bought | 95 g, give or take 13 | 49 to 146 |
+| Your first cross, Maui Wowie and a Master Kush male | 84 g, give or take 12 | 38 to 127 |
+| Seeds from that cross | 84 g, give or take 19 | 13 to 149 |
+| The F1, Northern Lights x Maui Wowie | 62 g, give or take 2 | 56 to 67 |
+| Seeds saved from the F1 | 61 g, give or take 13, and a quarter of them flower by age | 19 to 104 |
+
+That F1 is also 85 cm tall, 17% strong and grows about a fifth faster than its parents do on average. A Maui Wowie that catches pollen a third of the way through flowering loses 23% of its weight and a fifth of its strength, and holds about 90 seeds. At the first study's 2%, a triploid would hold two.
+
+**What has to be built**
+
+- **Before step B7: nothing new.** `FemaleChancePercent` and the strain's way of flowering already say what a packet is, so the packet can print "feminized" or "regular, half are male" from them.
+- **Step B7:** a second Master Kush row in `DT_Seeds` with 50% females at $8.
+- **Step B7b:** two parents on a seed's row, both treated as fully steady, and one number for how much seed a plant sets (1 for everything, 0.02 for the triploid).
+- **Making feminized seeds yourself** stays in Update 1 with the full breeding lab, where the simulation has it now.
+
+**Game choices, not facts:** which strain comes as which type, the dollar prices (real ratios on our own price for Northern Lights Auto and Master Kush), the order, and that a triploid weighs the same as its sister. "Northern Lights x Maui Wowie" isn't a packet anybody sells. Real F1 hybrids and triploids carry one company's product names, which we keep out, so ours is named the way breeders write a cross: by its two parents. Every choice is in [to review](../to-review/strain-lineage.md).
+
 ## Ideas to pick from
 
 None of these are built. "Size" is a guess at the work: small is a day or so, medium a few days, large a system of its own.
