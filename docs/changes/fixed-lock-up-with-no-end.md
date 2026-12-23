@@ -1,0 +1,1 @@
+Being locked up with no end in sight no longer loses your places. The release day stops at day 1,000,000, so the notice that waits for you comes after it. Before, a day too far away to count made the notice's date wrap around to before the game began. The places of the later updates aren't in the game yet.

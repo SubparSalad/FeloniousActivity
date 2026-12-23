@@ -1441,3 +1441,73 @@ SIM_TEST("the setup check names a FirstTextBeforeHour that leaves no time for th
 		}
 	}
 }
+
+SIM_TEST("a bag handed over for a counter-offer is on the order until one event ends it: paid for, or they went without it")
+{
+	// What the bag system goes by (the comment above OfferBag): from Haggling until the order's one ending,
+	// the bag is neither the player's to sell again nor the customer's.
+	const int Lenny = Customer("Lenny");
+	const FCents AtTheirLimit = CustomerRow("Lenny").HaggleLimitPerGram;
+	const float Grams = UsualGrams(Lenny);
+	const auto Endings = [Lenny](const FEvents& Events, int Id, EEventType& OutHow)
+	{
+		int Count = 0;
+		for (const FEvent& Event : Events)
+		{
+			if (Event.OrderId == Id && Event.Customer == Lenny
+				&& (Event.Type == EEventType::SaleCompleted || Event.Type == EEventType::WalkedAway || Event.Type == EEventType::VisitorLeft))
+			{
+				OutHow = Event.Type;
+				++Count;
+			}
+		}
+		return Count;
+	};
+	enum class EHow { Middle, Hold, SendAway, LeftStanding };
+	bool bHeldPaid = false;
+	bool bHeldWalked = false;
+	for (const EHow How : { EHow::Middle, EHow::SendAway, EHow::LeftStanding, EHow::Hold })
+	{
+		for (std::uint64_t Seed = 1; Seed <= (How == EHow::Hold ? 40u : 1u); ++Seed)
+		{
+			int Id = 0;
+			FEconomy Economy = WithCustomerAtDoor(Lenny, AtTheirLimit, Seed, Id);
+			FEvents Events;
+			EXPECT_TRUE(OfferBag(Economy, Setup(), Id, Bag(Grams), Events) == EOfferResult::Haggling, "they counter");
+			const FOrder* Open = FindOrder(Economy, Id);
+			EXPECT_TRUE(Open != nullptr && Open->Status == EOrderStatus::Haggling && Open->Bag.Grams == Grams, "the bag is on the order");
+			EEventType Ending = EEventType::DayEnded;
+			EXPECT_TRUE(Endings(Events, Id, Ending) == 0, "and nothing has ended yet");
+
+			// A second bag for the same order isn't taken while the first is on it.
+			FEvents Second;
+			const FCents Jar = Economy.Cash;
+			EXPECT_TRUE(OfferBag(Economy, Setup(), Id, Bag(Grams + 1.f), Second) == EOfferResult::NotAtDoor && Second.empty()
+				&& FindOrder(Economy, Id) != nullptr && FindOrder(Economy, Id)->Bag.Grams == Grams, "no second bag for this order");
+
+			Events.clear();
+			switch (How)
+			{
+			case EHow::Middle: AnswerHaggle(Economy, Setup(), Id, EHaggleAnswer::MeetInMiddle, Events); break;
+			case EHow::Hold: AnswerHaggle(Economy, Setup(), Id, EHaggleAnswer::Hold, Events); break;
+			case EHow::SendAway: SendAway(Economy, Setup(), Id, Events); break;
+			case EHow::LeftStanding: AdvanceTo(Economy, Setup(), Economy.Minute + 2 * Setup().Rules.DoorWaitMinutes + 1, Events); break;
+			}
+			EXPECT_TRUE(Endings(Events, Id, Ending) == 1 && FindOrder(Economy, Id) == nullptr, "one event ends it, and the order is gone");
+			const bool bPaid = Ending == EEventType::SaleCompleted;
+			EXPECT_TRUE(bPaid == (Economy.Cash > Jar), "the bag is theirs exactly when they paid");
+			EXPECT_TRUE(How == EHow::Hold || bPaid == (How == EHow::Middle), "meeting in the middle sells it; sent away or left standing, they go without it");
+			EXPECT_TRUE(How != EHow::SendAway && How != EHow::LeftStanding ? true : Ending == EEventType::VisitorLeft, "and going home empty-handed is VisitorLeft");
+			bHeldPaid = bHeldPaid || (How == EHow::Hold && bPaid);
+			bHeldWalked = bHeldWalked || (How == EHow::Hold && Ending == EEventType::WalkedAway);
+
+			// Once it has ended, the order takes nothing and pays nothing more.
+			const FCents After = Economy.Cash;
+			Events.clear();
+			EXPECT_TRUE(AnswerHaggle(Economy, Setup(), Id, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::NotAtDoor
+				&& OfferBag(Economy, Setup(), Id, Bag(Grams), Events) == EOfferResult::NotAtDoor && !SendAway(Economy, Setup(), Id, Events)
+				&& Events.empty() && Economy.Cash == After, "an order that is over can't be paid twice");
+		}
+	}
+	EXPECT_TRUE(bHeldPaid && bHeldWalked, "holding your price ends both ways, each with its one event");
+}

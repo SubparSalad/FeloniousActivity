@@ -13,6 +13,7 @@
 #include "Property/PropertyMoney.h"
 
 #include <cstdlib>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -725,4 +726,43 @@ SIM_TEST("property: numbers that would break it are refused with a reason")
 	{
 		EXPECT_TRUE(Take(Property, Load().Data, Known(), Which, EDeal::Rent, Bill) == EResult::NoSuchPlace, "a place that isn't there");
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Numbers nobody has (bug hunt, 23 December 2026)
+
+SIM_TEST("property: a stay with no end in sight doesn't run the calendar off its edge, and a buy route for either kind of money is a table mistake")
+{
+	const FData& Data = Load().Data;
+	const int House = Row("Calder_House");
+	FProperty Property = Start();
+	FEvents Events;
+	Try(Property, "Calder_House", EDeal::Rent);
+	Go(Property, 36, Events);
+	EXPECT_TRUE(Count(Events, EEvent::NoticeServed) == 1, "a letter on the mat");
+	LockedUp(Property, Data, std::numeric_limits<int>::max(), false, Events);
+	EXPECT_TRUE(Property.InsideUntilDay == LastHomeDay, "locked up for good is the last day the calendar has");
+	const FPlace* Place = Find(Property, House);
+	EXPECT_TRUE(Place != nullptr && Place->OutDay > LastHomeDay && Place->OutDay <= LastHomeDay + 365, "and the letter's date comes after it, not before the beginning of time");
+	Go(Property, 400, Events);
+	EXPECT_TRUE(Has(Property, House), "so the place waits");
+
+	const auto Broken = [](auto&& Break)
+	{
+		FData Changed = Load().Data;
+		Break(Changed);
+		return ValidateData(Changed, [](const char*, const char*) {});
+	};
+	int Papers = -1;
+	int Street = -1;
+	for (std::size_t Which = 0; Which < Data.Places.size(); ++Which)
+	{
+		Papers = Papers < 0 && Data.Places[Which].bActive && Data.Places[Which].Buy.bActive ? static_cast<int>(Which) : Papers;
+		Street = Street < 0 && Data.Places[Which].bActive && Data.Places[Which].BuyCash.bActive ? static_cast<int>(Which) : Street;
+	}
+	EXPECT_TRUE(Papers >= 0 && Street >= 0, "the tables have a place to buy with papers and one to buy for cash");
+	EXPECT_TRUE(Broken([Papers](FData& Changed) { Changed.Places[static_cast<std::size_t>(Papers)].Buy.Money = EMoney::Either; }) > 0,
+		"bought with papers for either kind of money, a house would turn street money clean when it's sold");
+	EXPECT_TRUE(Broken([Papers](FData& Changed) { Changed.Places[static_cast<std::size_t>(Papers)].Buy.Money = EMoney::Dirty; }) > 0, "papers never take street money");
+	EXPECT_TRUE(Broken([Street](FData& Changed) { Changed.Places[static_cast<std::size_t>(Street)].BuyCash.Money = EMoney::Either; }) > 0, "and a cash sale takes nothing else");
 }

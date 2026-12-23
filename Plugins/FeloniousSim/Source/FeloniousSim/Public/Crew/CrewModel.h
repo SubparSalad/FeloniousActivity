@@ -389,23 +389,37 @@ namespace CrewSim
 	FCrew NewCrew(const FData& Data, std::uint64_t Seed, FMinute Minute);
 
 	// Hires from a row of DT_CrewHires. Players is a bit per player who did the
-	// hiring in person; 0 means a manager did it, so the new hire has met no player.
+	// hiring in person; 0 means a manager did it, so the new hire has met no player:
+	// that takes a manager who is at work (ManagerAtWork).
 	// They start on the role's usual shift, Monday to Friday, at the wage they ask.
 	// Nobody starts without a week's wage in hand, on top of their pay: UpFront must
 	// be at least PayToStart, and the game pays it, as it does severance.
 	EResult Hire(FCrew& Crew, const FData& Data, int HireRow, std::uint8_t Players, std::uint32_t Post, FCents UpFront, int& OutWorker);
 	FCents PayToStart(const FData& Data, int HireRow); // TiredAfterShifts shifts at the wage they ask
 
-	// Lets someone go. A severance of a full week's pay (TiredAfterShifts shifts,
-	// whatever their schedule), with nothing still owed, keeps anyone from leaving angry.
+	// Lets someone go. A severance of a full week's pay (FullSeverance), with nothing
+	// still owed, keeps anyone from leaving angry.
 	EResult Fire(FCrew& Crew, const FData& Data, int Worker, FCents Severance, FEvents& OutEvents);
+	// A full week's pay: TiredAfterShifts shifts, whatever their schedule, at their wage
+	// or at the wage they'd ask (AskedWage) if that is more. So a wage cut to a cent on
+	// the way out doesn't make a week's pay five cents.
+	FCents FullSeverance(const FData& Data, const FWorker& Worker);
 
 	// Makes someone the manager, from PromoteAtLevel up. They keep their practice if
 	// managing uses the same skill as their old role, else they start over.
 	EResult Promote(FCrew& Crew, const FData& Data, int Worker);
 
-	// A lower wage than now costs loyalty at once (PayCut in DT_CrewLoyalty).
+	// A lower wage than now costs loyalty at once (PayCut in DT_CrewLoyalty). If it
+	// takes someone who wasn't asking for a raise from what they're worth to under it,
+	// they also mind that at once, as two weeks of it (Underpaid): this week, and the
+	// one in which they ask again, which is free. So a raise given and taken back is
+	// never better than no raise, and a wage lowered in steps pays the two weeks once.
+	// One small gap is left: someone taught two levels between asking and the raise is
+	// still under their new worth when they get it, so taking it back skips the two weeks.
 	EResult SetWage(FCrew& Crew, const FData& Data, int Worker, FCents PerShift);
+	// New hours start with the next shift. A shift under way goes on if the new hours
+	// have it too; if they don't, it is called off, unworked and unpaid. A manager's
+	// shift can't be called off like that (NotNow): change their hours after it.
 	EResult SetSchedule(FCrew& Crew, const FData& Data, int Worker, int ShiftStartHour, std::uint8_t WorkDays);
 	EResult SetPost(FCrew& Crew, const FData& Data, int Worker, std::uint32_t Post);
 	EResult SetWork(FCrew& Crew, const FData& Data, int Worker, float Waiting); // below 0: as much as they can do
@@ -462,7 +476,12 @@ namespace CrewSim
 	int SkillLevel(const FData& Data, const FWorker& Worker);
 	FCents AskedWage(const FData& Data, const FWorker& Worker); // per shift, at today's skill
 	int CrewSize(const FCrew& Crew);                            // working or held
-	bool HasManager(const FCrew& Crew);
+	bool HasManager(const FCrew& Crew);                         // somebody holds the job
+	// The manager does the job on the days they work: for a day from the hour each of
+	// their shifts begins. Only then are the others watched, is work kept moving while
+	// the boss is away, and can somebody be hired who never meets a player. A manager
+	// with no shifts is paid nothing and manages nothing.
+	bool ManagerAtWork(const FCrew& Crew, const FData& Data);
 	bool StateBureauInterested(const FCrew& Crew, const FData& Data);
 	FCents WeeklyWages(const FCrew& Crew);                      // at today's wages and schedules
 	float TurfPresence(const FCrew& Crew, const FData& Data, std::uint32_t Post);

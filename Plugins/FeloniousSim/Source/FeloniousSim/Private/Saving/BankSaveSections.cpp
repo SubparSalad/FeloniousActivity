@@ -20,6 +20,7 @@ namespace SaveSim
 		// Closing the books multiplies what a front took in and bought in the week (extra supplies make room
 		// for about three times their cost in sales), so a week stops well short of the most cash there can be.
 		static_assert(LaunderingSim::MostInAWeek <= Limits::HighestCents / 1000);
+		static_assert(LaunderingSim::MostOnTheBooks <= Limits::HighestCents); // the model never makes a bank or a list a save refuses
 
 		using FTypeNames = std::vector<std::string>;
 

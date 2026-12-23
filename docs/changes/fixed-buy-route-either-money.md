@@ -1,0 +1,1 @@
+The table check refuses a place whose paper purchase takes anything but clean money, or whose cash purchase takes anything but street money. A row that took either kind would have turned street money clean when the place was sold. No place in today's tables was like that.

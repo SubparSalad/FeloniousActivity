@@ -515,6 +515,7 @@ namespace PropertySim
 		{
 			return;
 		}
+		HomeDay = std::min(HomeDay, LastHomeDay); // a stay with no end is the last day there is, not a date that wraps around
 		Property.InsideUntilDay = std::max(Property.InsideUntilDay, HomeDay);
 		for (FPlace& Place : Property.Places)
 		{

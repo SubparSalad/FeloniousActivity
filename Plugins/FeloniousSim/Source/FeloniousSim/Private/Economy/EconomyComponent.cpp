@@ -218,6 +218,14 @@ EEconomyOfferResult UEconomyComponent::OfferModelBag(int32 OrderId, const Econom
 	{
 		return EEconomyOfferResult::NotAtDoor;
 	}
+	const int32 Grade = static_cast<int32>(Bag.Grade);
+	if (Grade < 0 || Grade >= EconomySim::GradeCount)
+	{
+		// The order keeps the bag it was offered, and a regular remembers its grade. The save refuses
+		// a grade that isn't one of the five, so this one bag would stop the cash and orders loading.
+		ReportProblem(TEXT("a bag was offered with a grade that isn't one of the five (Shake to Exotic), so nothing was offered."));
+		return EEconomyOfferResult::NotAtDoor;
+	}
 	// The cash and the customer change as one save action. Whatever hands over the bag
 	// should open its own FSaveActionScope around taking the bag and calling Offer Sealed Bag,
 	// so the bag leaving and the cash arriving are saved together too.
