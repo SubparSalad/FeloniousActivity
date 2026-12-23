@@ -103,7 +103,9 @@ namespace PlantSim
 		// a night that fills it can't be told from a longer one, so 23 is the most that is asked.
 		float WholeNightHours(const FRules& Rules)
 		{
-			return std::min(static_cast<float>(HoursPerDay) - Rules.FlowerTriggerLightHours, static_cast<float>(HoursPerDay - 1));
+			const float Asked = static_cast<float>(HoursPerDay) - Rules.FlowerTriggerLightHours;
+			const float Most = static_cast<float>(HoursPerDay - 1);
+			return Asked < Most ? Asked : Most;
 		}
 
 		// The count a plant starts flowering with. Most plants start partway through a night, and
