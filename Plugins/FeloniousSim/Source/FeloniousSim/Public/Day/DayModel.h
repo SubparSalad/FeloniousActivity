@@ -61,16 +61,20 @@ namespace DaySim
 
 	// ---- The name on the label
 
-	// True when sealing this bag has to wait for the player to name their product: it is
-	// their own harvest and it has no name yet. The name then goes on every bag, so it is
-	// asked once. Bags from the starting jar never ask: the jar has its own name.
-	bool WaitsForName(const std::string& ProductName, bool bFromStartingJar);
+	// A strain that already exists sells under its own name. The player only names what
+	// they bred themselves.
 
-	// What a bag is called: the jar's name for the jar's buds, the player's for their own.
-	const std::string& NameOnBag(const std::string& ProductName, const std::string& JarName, bool bFromStartingJar);
+	// True when sealing this bag has to wait for the player to type a name: its buds are
+	// from a cross they bred, and that has no name yet. The name then goes on every bag of
+	// it, so it is asked once.
+	bool WaitsForName(const std::string& GivenName, bool bOwnCross);
 
-	// What the player is known to sell: their own product once it has a name, the jar's until then.
-	const std::string& NameOnSale(const std::string& ProductName, const std::string& JarName);
+	// What a bag is called: the jar's name for the jar's buds. For a harvest, the name the
+	// player gave it, or the strain's own while there is none.
+	const std::string& NameOnBag(const std::string& GivenName, const std::string& StrainName, const std::string& JarName, bool bFromStartingJar);
+
+	// What the player is known to sell: the jar until their first harvest, that harvest from then on.
+	const std::string& NameOnSale(const std::string& GivenName, const std::string& StrainName, const std::string& JarName, bool bHarvested);
 
 	// ---- The phone buzzing again
 
@@ -199,7 +203,8 @@ namespace DaySim
 		None,           // nothing to say: the plant is fine, or the pot is empty and so is the seed bag
 		PlantDied,      // it died since the last summary
 		NothingPlanted, // an empty pot, or a dead plant already mourned, and a seed to plant
-		PlantReady,     // ripe or overripe: cut it
+		PlantReady,     // ripe: cut it
+		PlantPastBest,  // overripe: cut it now
 		Burned,         // more tip burn than at the last summary
 		Soggy,          // watered today although the roots were soaked in the morning, and still are
 		Thirsty,
@@ -216,6 +221,7 @@ namespace DaySim
 		RentPaid,
 		Shorted,
 		GoodDay,             // bags sold (on day one only when there is no plant to talk about)
+		MixedDay,            // in GoodDay's place when a customer was lost too
 		FirstDay,
 		NoSales,
 	};

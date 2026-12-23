@@ -14,6 +14,8 @@ export const ROWS = [
   { key: 'CameraMovement', tab: 'Controls', name: 'Camera movement', help: 'Reduced turns off sway, sliding and shake.', fallback: 'Full', options: [['Full', 'Full'], ['Reduced', 'Reduced']] },
   // Only here: the PC game has no strip, so DT_Settings has no row for it (docs/mobile-game.md).
   { key: 'GoalStrip', tab: 'Controls', name: 'Goal strip', help: 'A line at the top says what to do next and shows the jar against the rent. Off is the quiet room of the PC game.', fallback: true },
+  // Only here too: the browser game's own pace (docs/mobile-game.md, step 6). A run keeps the pace it started with.
+  { key: 'PhonePace', tab: 'Controls', name: 'Phone pace', help: "A shorter day, and the first customer knocks soon after the first text. Off is the PC game's pace. Changes start with your next new run.", fallback: true },
   { key: 'Vibration', tab: 'Controls', name: 'Vibration', help: 'The phone in your hand buzzes for texts and knocks.', fallback: true },
   { key: 'MasterVolume', tab: 'Sound', name: 'Everything', help: 'Turns all sound up or down together.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
   { key: 'CuesVolume', tab: 'Sound', name: 'Phone and knocks', help: 'The sounds that want an answer.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
@@ -67,7 +69,12 @@ export function createSettings() {
   let uses = saved.uses || {};
   const listeners = [];
 
-  const keep = () => store.write(KEY, { values, uses });
+  // Another tab may have changed a setting since this one was opened, so only what changed here goes over
+  // what is stored. Without that, an open tab would switch Phone pace back on.
+  const keep = (changed = {}) => {
+    const now = store.read(KEY) || {};
+    store.write(KEY, { values: { ...values, ...now.values, ...changed }, uses: { ...now.uses, ...uses } });
+  };
 
   function apply() {
     const root = document.documentElement;
@@ -83,12 +90,12 @@ export function createSettings() {
     get: (key) => values[key],
     set(key, value) {
       values[key] = value;
-      keep();
+      keep({ [key]: value });
       apply();
     },
     reset() {
       Object.assign(values, firstValues());
-      keep();
+      keep({ ...values });
       apply();
     },
     // As on the first visit. Nothing is written down until something is set again.

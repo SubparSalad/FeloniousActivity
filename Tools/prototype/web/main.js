@@ -377,7 +377,8 @@ const game = {
   quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
-  newRun(numbers) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
+  // Its pace is the setting's, as it stands now, and stays the run's from then on.
+  newRun(numbers) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, phone: settings.get('PhonePace') })); },
   resume() { start(() => core.resume(), null, true); },
   paste(text) { start(() => { const reply = core.importSave(text); if (reply.ok) clearDrafts(); return reply; }); },
   lastRun: () => store.read(LAST_RUN),
@@ -487,6 +488,7 @@ function follow() {
   if (wanted === 'title') { if (!open) show('title'); return; }
   if (wanted && open !== wanted && !(screens[open] && screens[open].pauses && !forced.includes(open))) {
     under = open && !forced.includes(open) && wanted === 'naming' ? [open] : [];
+    captions.quiet(); // nor may a thought lie over what it asks
     show(wanted);
   } else if (!wanted && forced.includes(open)) {
     game.back(); // back to the scale after naming, or to the room

@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| **Fits** | Nothing in the Unreal version one. It starts counting in demo version 6, with the end-of-demo stats (#230). Steam achievements arrive with stage 4. The browser game counts version one's twelve already, as [jobs and a sticker book](mobile-game.md#the-build-order) |
+| **Fits** | Nothing in the Unreal version one. It starts counting in demo version 6, with the end-of-demo stats (#230). Steam achievements arrive with stage 4. The browser game counts version one's eleven already, as [jobs and a sticker book](mobile-game.md#the-build-order) |
 | **What exists** | This page, 58 achievements in [DT_Achievements](../Data/Progression/DT_Achievements.csv), the 62 numbers behind them in [DT_TrackedStats](../Data/Progression/DT_TrackedStats.csv), and a check that both hold together |
 | **What doesn't** | Any code in the Unreal game. Nothing adds these numbers up there yet, and its save has no place for them |
 
@@ -137,7 +137,7 @@ Four are marked as spoilers. Steam hides those until they're earned: *Kevin*, *T
 
 | Name | What to do | When |
 | --- | --- | --- |
-| Kevin | Name your product Kevin. | 1 |
+| Kevin | Name a strain you bred Kevin. | 4 |
 | More Than a Mattress | Put enough of yourself into the room that it shows. | 5 |
 | It's Sunday | Sit down with Kai on a Sunday. | 5 |
 | Hi, Mom | Pick up when Mom calls. | 5 |
@@ -159,9 +159,9 @@ The simulated players from the [week](balance/week-one.md), the full demo and th
 | Everybody Got Theirs | Careful and casual players every time. The one who goes to bed early never |
 | The Usual | Lenny and Kai are loyal by day 14 for every careful or ordinary player. Nadia takes until day 16, so the number is two, not three |
 | Second Chances | Four to six light bags make someone wary. Full bags after that win them back by day 12 |
-| Top Shelf | A careful second grow of Short Notice or Rent Party under the better lamp. An ordinary one gives Good |
-| Never Heard a Thing | Quiet Neighbor stays under the line without a filter, and about half of its careful runs save enough to move up. Rent Party needs the $70 filter, and then about four in ten do |
-| Small Circle, One at a Time | Every run with Rent Party and the better lamp, on Lenny, Kai and Nadia alone |
+| Top Shelf | A careful second grow of Northern Lights Auto or Maui Wowie under the better lamp. An ordinary one gives Good |
+| Never Heard a Thing | Master Kush stays under the line without a filter, and about half of its careful runs save enough to move up. Maui Wowie needs the $70 filter, and then about four in ten do |
+| Small Circle, One at a Time | Every run with Maui Wowie and the better lamp, on Lenny, Kai and Nadia alone |
 | Small Business, A Hundred Days | A careful player with two plants was never evicted and never arrested in eleven months |
 | Ten Grand | Around day 56 for a careful player, with one plant, two or twelve |
 | Paid by Check | Around day 57 to 71, the week after buying [the laundromat](balance/long-game.md#the-laundromat). The careless player gets there in about one game in four |

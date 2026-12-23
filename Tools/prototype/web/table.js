@@ -115,7 +115,7 @@ export function createTable(game) {
         ...looks.map(({ tray, name, box }, i) => ({ id: `look-${tray.key}`, name, hintKey: 'look', shared: i > 0, box, chipAt: [292, 352], dotAt: [box[0] + box[2] / 2, box[1] + 8], verb: 'Look closely', mode: 'tap', onTap: () => game.openBud(tray.key) })),
         { id: 'note', name: "Pruitt's note", box: [10, 152, 62, 80], chipAt: [42, 150], verb: 'Read', mode: 'tap', onTap: () => game.open('note') },
         { id: 'phone', name: 'Phone', box: [40, 454, 90, 44], chipAt: [84, 450], verb: 'Pick up', mode: 'tap', onTap: () => game.open('phone') },
-        { id: 'scale', name: 'Scale', box: [172, 414, 102, 52], chipAt: [232, 408], verb: 'Weigh and bag', reason: reasonText(view.can.weigh), mode: 'tap', onTap: () => game.open('station') },
+        { id: 'scale', name: 'Scale', box: [172, 414, 102, 52], chipAt: [188, 408], verb: 'Weigh and bag', reason: reasonText(view.can.weigh), mode: 'tap', onTap: () => game.open('station') },
       ];
       if (page.canAt === 'table' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [2, 364, 84, 54], chipAt: [52, 360], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });
       const piles = bagPiles(view.bags.filter((b) => b.number !== page.heldBag));

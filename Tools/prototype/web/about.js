@@ -12,7 +12,7 @@ const NOTICE = [
 ];
 
 const KEPT = [
-  'Your run, with the name you gave your product',
+  'Your run, with any name you gave a strain',
   'What happened in your latest sittings, for the playtest report',
   'Your settings, and the numbers you set in the Sandbox',
   'When a regular last wrote because you were away, and how many days you have dropped in',

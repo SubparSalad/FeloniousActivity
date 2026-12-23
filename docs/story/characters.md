@@ -273,6 +273,13 @@ Every regular has steps, in the order written above. A step is a line, a text or
 
 Version one of the demo has Lenny, Kai and Nadia, so it only needs their tells and reasons. The truths need version 3's memory, and stay there.
 
+**In the browser game today** it is simpler than the table above:
+
+- A step is one line at the door after a sale, never on a first visit. Tells and reasons come in their order, one per sale that gets one, whatever the price was.
+- Some lines wait for a moment instead: rent day, a late night, the record next door, or a bag of your own harvest. One of those goes before the next step, once the steps above it in `DT_Barks` have been told: the table's order is the order they open up in.
+- Two lines at the door at most: after a word about the bud, it takes the place of the thanks.
+- A light bag only stops the line for that sale. The next fair bag carries on, because nothing there remembers being shorted yet.
+
 ## What they look like
 
 [The character sheets](../../SourceArt/prompts/cast-demo.md) hold every detail for the 3D version: height, build, face, clothes and colors, made from two tables in [SourceArt/Characters](../../SourceArt/Characters/). "At a glance" above is the short form: what has to survive when the person is as tall as your thumb. If a drawing and the sheet disagree, the sheet is right.

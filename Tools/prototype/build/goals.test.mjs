@@ -211,6 +211,18 @@ const steps = {
     const more = nextGoal({ ...ui(), view: { ...day2, pot: { ...day2.pot, seeds: 1 } } });
     check(more.key === 'seed', `with a seed left the strip says "${more.text}"`);
   },
+  'somebody waiting with the pan short and no more on the table: the stash jar comes over first'() {
+    take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
+    send('closet');
+    const jar = { key: 'stash', kind: 'stash', where: 'closet', grams: 8, product: '' };
+    const caller = { customer: 'Lenny', package: 'Quarter', status: 'AtDoor' };
+    const tray = { key: 'Tray1', kind: 'harvest', where: 'table', grams: 0, product: '' }; // all of it is on the pan
+    const waiting = { ...view, bags: [], orders: [{ id: 1, ...caller, visitMinute: 0 }], door: { ...view.door, caller }, trays: [jar, tray] };
+    const said = (reading) => nextGoal({ ...ui(), view: { ...waiting, scale: { ...view.scale, tray: 'Tray1', reading } } }).key;
+    check(said(0) === 'stash', `with an empty pan the strip says ${said(0)}`);
+    check(said(2) === 'stash', `with 2 g of a quarter on the pan it says ${said(2)}`);
+    check(said(8.9) === 'rush', `with a quarter already on the pan it says ${said(8.9)}`);
+  },
   'a tick is for a step you finished, never for something that came up'() {
     for (const [from, to] of [['closet', 'soil'], ['soil', 'seed'], ['seed', 'stash'], ['stash', 'listen'], ['answer', 'bag'], ['bag', 'wait'],
       ['knock', 'fetch'], ['knock', 'rush'], ['rush', 'fetch'], ['fetch', 'hand'], ['hand', 'rent'], ['hand', 'bed'], ['water', 'listen'], ['read', 'bag']]) {

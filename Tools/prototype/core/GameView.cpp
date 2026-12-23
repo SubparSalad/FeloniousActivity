@@ -169,7 +169,7 @@ namespace Proto
 		const auto CardJson = [this](const FOrderCard& Card, FJson& Json)
 		{
 			Json.Str("package", Setup().PackageSizes[static_cast<std::size_t>(Card.Package)].Name).Int("visitMinute", Card.VisitMinute);
-			Json.Str("status", StatusOf(Card)).Int("bagPriceCents", Card.Ended.empty() ? PriceOf(Card.Package) : Card.Price);
+			Json.Str("status", StatusOf(Card)).Int("bagPriceCents", Card.Ended.empty() ? AskOf(Card) : Card.Price);
 		};
 		{
 			FJson Json;
@@ -236,7 +236,7 @@ namespace Proto
 				const bool bHaggling = Order->Status == EconomySim::EOrderStatus::Haggling;
 				Json.Object("caller").Str("customer", Setup().Customers[static_cast<std::size_t>(Order->Customer)].Name).Int("order", Order->Id);
 				Json.Str("package", Setup().PackageSizes[static_cast<std::size_t>(Order->Package)].Name).Str("status", StatusOf(*Card));
-				Json.Bool("firstVisit", Card->bFirstVisit).Int("bagPriceCents", PriceOf(Order->Package));
+				Json.Bool("firstVisit", Card->bFirstVisit).Int("bagPriceCents", AskOf(*Card));
 				if (bHaggling)
 				{
 					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
@@ -484,8 +484,31 @@ namespace Proto
 			const EconomySim::FCustomer& Customer = Setup().Customers[Index];
 			const EconomySim::FCustomerState& State = R.Economy.Customers[Index];
 			Json.Object().Str("customer", Customer.Name).Int("paysPerGramCents", Customer.PaysPerGram).Int("limitPerGramCents", Customer.HaggleLimitPerGram);
-			Json.Int("budgetLeftCents", State.BudgetLeft).Int("visits", State.Visits).Close();
+			Json.Int("budgetLeftCents", State.BudgetLeft).Int("visits", State.Visits);
+			// Who is on which step: what they have told, and the step that comes next.
+			std::string Next;
+			int Steps = 0;
+			int Done = 0;
+			for (const FBarkRow& Row : W.Barks)
+			{
+				if (Row.Speaker == Customer.Name && Row.Situation == PersonalSituation)
+				{
+					++Steps;
+					Done += WasTold(Row.Name) ? 1 : 0;
+					Next = Next.empty() && !WasTold(Row.Name) ? Row.Name : Next;
+				}
+			}
+			Json.Int("steps", Steps).Int("stepsTold", Done).Str("nextStep", Next).Array("told");
+			for (const std::string& Told : R.Told)
+			{
+				const FBarkRow* Row = W.Bark(Told);
+				if (Row != nullptr && Row->Speaker == Customer.Name)
+				{
+					Json.StrItem(Told);
+				}
+			}
+			Json.Close().Close();
 		}
-		return Json.Close().Close().Text();
+		return Json.Close().Int("toldDay", R.ToldDay).Close().Text();
 	}
 }

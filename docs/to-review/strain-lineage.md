@@ -1,32 +1,55 @@
 # To review: strains and breeding
 
-Choices made without you, to go through together later. The facts behind them are in [strains and breeding](../research/cannabis-books.md#strains-and-breeding). You decided that strains get real names; which ones is my pick.
+Choices made without you, to go through together later. The facts behind them are in [strains and breeding](../research/cannabis-books.md#strains-and-breeding). You decided that strains get real names, and that the demo starts with Northern Lights and Maui Wowie. The rest is my pick.
 
 ## Which real strain is which
 
-| Seed now | My pick | Why | Other options |
+| Seed before | Now | Why | Other options |
 | --- | --- | --- | --- |
-| Short Notice | **Blueberry Auto** | Small, fast, fruity, 14% on record like ours | **Lowryder**, the first famous autoflower, with the best-kept family record. It's shorter, earthy and a little faster |
-| Quiet Neighbor | **Northern Lights** | Pine, compact, 17% and eight weeks, all as we had it | I stopped at the first one that fit, so no other was compared |
-| Rent Party | **Lemon Skunk** | Lemon with a peppery kick, a big harvest, 20%, nine weeks, and easy to grow | **Super Silver Haze** takes 10 to 11 weeks, grows tall and isn't for beginners. **Skunk #1** has the clearest parents but isn't lemony |
+| Short Notice, the quick first plant | **Northern Lights Auto** (your strain, my version) | Northern Lights itself only flowers after long nights, so it would need the timer on day 1. The Auto is a real seed that flowers by age. 14% and about ten weeks, as we had it | Plain Northern Lights first, with the timer taught at once. Slower, and version one would need a new balance |
+| Rent Party, the big slow plant | **Maui Wowie** (yours) | Tall, a big harvest, 20%, nine weeks and easy to grow, much as we had it | None needed |
+| Quiet Neighbor, for later | **Master Kush** (my pick) | Another old classic: compact, 17%, eight weeks, and some growers say it smells little | **Hindu Kush**, its parent, or plain **Northern Lights** beside the Auto, which are easy to mix up |
 | Bagseed | **Stays unnamed** | Seed found in a bag really has no name | None |
 
-**Trademarks.** Strain names have led to court cases before. I found none over these three, but I'm not a lawyer, so have someone check before the game is sold. "Auto Blueberry" is one seed company's registered name, so ours is the other way round, and the packets carry no company names or logos.
+**Two sizes stay smaller than life.** Northern Lights Auto is 80 to 130 cm on record and ours is 60. At 80, every careless player loses the first plant and the rent. Maui Wowie is 120 cm or more and ours is 110, or 90 once the second packet is built, because the closet's lamp allows no more.
+
+**Trademarks.** Strain names have led to court cases before. "Maui Wowie" is registered in the US [for beer](https://trademarkregistration.app/Trademark/Details/90081369), and other companies have applied for it. The two filings I could open cover beer and business services, not games. I'm not a lawyer, so have all three names checked before the game is sold. The names are one column in two tables, so swapping one is quick, and the packets carry no company names or logos.
+
+## Words on the packets
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| Jokes about the names | Rewritten: "Northern Lights Auto, says the packet. People fly a long way to see those. Mine are going in a closet." and "Maui Wowie. The closest I'm getting to a beach this year." | The old jokes were about the old names | No jokes, only facts |
+| Effects | Kept in the table as "people report", not shown anywhere yet | They're opinions, not facts, and the game never promises anything | Print them on the packet |
+
+## The seed types
+
+You asked for regular, feminized, autoflower and F1 seeds, diploid and triploid. [What they really are, and what each means in the game](../research/cannabis-books.md#the-seed-types) has the facts. These parts are my pick:
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| The order | Autoflower on day 1, feminized on day 3, bag seed and regular after week two with the first cross, F1 and triploid after that | Each one answers a question the last one raised | All of them for sale from the day the catalog opens |
+| The regular strain | **Master Kush** | It's really sold as regular seed, it's compact enough to share the closet, and it has no other job in the demo yet | Northern Lights, which is also sold as regular seed |
+| The F1 | **Northern Lights x Maui Wowie,** named by its parents | Your two strains, and it comes out between them. Real F1 hybrids carry one company's product names | Invent a name, or ask a seed company for theirs |
+| The triploid | The same F1 in a seedless version | One study compared exactly that, two sisters from the same parents | A strain of its own |
+| Prices for a seed | Regular $8, F1 $20, triploid $36 | Real shops' ratios, on our $12 and $15 | Flat prices |
+| Does a triploid weigh more? | No, it only sets no seed | One study says yes and was written by sellers. The other says no | A small bonus |
+| Are regular plants tougher? | No | Only sellers say so | A little more Hardiness |
 
 ## Rules made simpler than life
 
 | Choice | My pick | Why | Other option |
 | --- | --- | --- | --- |
 | Smell | One trait with a strong and a weak form | A player can work it out in a few crosses | Many small genes, truer and much harder to read |
-| The smell a strain hides | Fruity for Quiet Neighbor, earthy pine for Rent Party, none for Short Notice | Northern Lights is often called a little fruity, and Lemon Skunk earthy | No hidden smells, so nothing surprises you |
+| The smell a strain hides | Fruity for Northern Lights Auto, citrus and pepper for Master Kush, none for Maui Wowie | Sellers call the first a little fruity and the second citrusy | No hidden smells, so nothing surprises you |
 | Consistency score | How alike the plant's seed lot is | It's what breeders mean by a steady line | How true it will breed, which is better for planning the next cross |
 | Clones and Consistency | A clone keeps its mother's score | Simple | Score clones 100, since they're all the same plant |
 | Inbreeding | Costs growth speed only | One clear cost | Also cost harvest, strength and toughness, as the books say |
 | Luck between identical seeds | 3% | Keeps the genes readable | More. Studies find the room matters more than the genes for harvest size |
-| A cross's name | Remembers only the mother's strain | Breeding comes in Update 1 | Remember both parents and show a family tree |
+| A cross's family | The simulation remembers only the mother's strain | Enough while a cross isn't in the game | Remember both parents and show a family tree. My pick once your own cross arrives after week two |
 
 ## Numbers that stay a game choice
 
 No source gives these, or we differ on purpose: plant speed, the 28 g cap on the first plant, how strong each strain smells (0 to 100), Stability, Hardiness, and how much each one drinks and eats.
 
-**One to watch.** With breeding switched on in demo version 4, about 39 in 100 Rent Party plants would outgrow the first lamp's 115 cm limit, even at its new 90 cm average. The grower's cut has no spread between plants, so it isn't affected.
+**One to watch.** With breeding switched on in demo version 4, about 39 in 100 Maui Wowie plants would outgrow the first lamp's 115 cm limit, even at its new 90 cm average. The grower's cut has no spread between plants, so it isn't affected.

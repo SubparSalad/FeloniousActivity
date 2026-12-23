@@ -162,9 +162,26 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 DoorWaitMinutes = 60;
 
+	/** The run's very first customer knocks this many in-game hours after their text, so the first sale comes early.
+	    0 means they knock in the evening like every other customer. Only the browser game's Phone preset uses it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 FirstVisitHoursAfterText = 0;
+
 	/** Days rent can be late before eviction. 0 means evicted on rent day if the jar can't pay. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 EvictionDaysLate = 0;
+
+	/** A bag whose Safety is below this (0 to 100; mold and leaf spray lower it) is refused at the door: it stays yours. 0 means never. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	float RefuseBelowSafety = 0.f;
+
+	/** One fresh-cut branch the Plumber leaves on your door: what it weighs once dry, in grams. 0 means no branch. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float BranchGrams = 0.f;
+
+	/** How well that branch was grown, 0 to 1. Used when Branch Grams is above 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float BranchQuality = 0.f;
 
 	/** Grams the shady contact fronts you at the start (#266). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")

@@ -838,7 +838,7 @@ namespace
 			FTray& Tray = Trays[static_cast<size_t>(Dice.Below(static_cast<int>(Trays.size())))];
 			if (Tray.Batch.DryProgress >= 1.f || Dice.OneIn(20))
 			{
-				PlantSim::MoveToJar(Tray.Batch);
+				PlantSim::MoveToJar(Tray.Batch, Tables.PlantRules);
 			}
 			PlantSim::Burp(Tray.Batch, Tables.PlantRules);
 			if (Dice.OneIn(4))
