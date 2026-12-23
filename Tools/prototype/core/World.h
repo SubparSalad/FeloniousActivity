@@ -284,7 +284,7 @@ namespace Proto
 		}
 
 		// The numbers the game's own tables hold, under the names the commands and the page know them by.
-		// They come first, so a row of tuning.csv can never stand in for one of them.
+		// A row of tuning.csv with one of these names is refused below.
 		const auto FromRules = [&W, &Rule](const char* As, const char* Column) { W.Tuning.push_back({ As, std::atof(Rule(Column).c_str()) }); };
 		const auto FromGear = [&W, &Gear](const char* As, const char* Row, const char* Column) { W.Tuning.push_back({ As, Gear(Row, Column) }); };
 		FromGear("PourPotSharePerSecond", "WateringCan", "PourPotSharePerSecond");
@@ -303,8 +303,10 @@ namespace Proto
 		const size_t FromTables = W.Tuning.size();
 		for (size_t Index = 0; Index < FromTables; ++Index)
 		{
-			// PhoneRebuzzTimes may be 0 (a phone that buzzes once); every other one has to be there and above 0.
-			if (W.Tuning[Index].Value <= 0.0 && W.Tuning[Index].Name != "PhoneRebuzzTimes")
+			// Three may be 0: a phone that buzzes once, passing out at midnight, a text straight after the sale.
+			// Every other one has to be there and above 0.
+			const std::string& Name = W.Tuning[Index].Name;
+			if (W.Tuning[Index].Value <= 0.0 && Name != "PhoneRebuzzTimes" && Name != "PassOutHour" && Name != "BagTextDelayGameMinutes")
 			{
 				W.Problems.push_back(W.Tuning[Index].Name + " is missing from DT_GameRules, DT_Equipment or DT_RecipeSteps, or is 0");
 			}
@@ -312,7 +314,18 @@ namespace Proto
 		const SimTest::FCsvTable Tuning = Read(Root + "/Tools/prototype/tuning.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Tuning.Rows)
 		{
-			W.Tuning.push_back({ Cell(Row, Column(Tuning, "Name")), std::atof(Cell(Row, Column(Tuning, "Value")).c_str()) });
+			const std::string Name = Cell(Row, Column(Tuning, "Name"));
+			bool bInTables = false;
+			for (size_t Index = 0; Index < FromTables; ++Index)
+			{
+				bInTables = bInTables || W.Tuning[Index].Name == Name;
+			}
+			if (bInTables)
+			{
+				W.Problems.push_back("Tools/prototype/tuning.csv has a row " + Name + ", but that number lives in the game's tables now. Take the row out.");
+				continue;
+			}
+			W.Tuning.push_back({ Name, std::atof(Cell(Row, Column(Tuning, "Value")).c_str()) });
 		}
 		const SimTest::FCsvTable Names = Read(Root + "/Tools/prototype/names.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Names.Rows)
