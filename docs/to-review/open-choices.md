@@ -59,6 +59,33 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 
 **My pick, easy to change:** which strain is which plant, and that Northern Lights is the autoflowering version. The ordinary one needs long dark nights before it flowers, so a new player would need the timer on day 1. The other way is to teach the timer from the first plant.
 
+## Lighting more than one plant
+
+**The developer's own idea,** in their words: "As for lighting the second pot, follow real world rules: You can put as many plants under a light but the lights foot print is mainly efficient in the middle and get less on the outsides of the foot print. The name of the game is buy the equipment and grow a bigger opperation".
+
+**The rule, as read from that:**
+
+- No rule says one lamp for each plant. Put as many under a lamp as you like.
+- A plant in the middle of the lamp's patch of light gets the most. One at the edge gets less, so it gives less.
+- To grow more you buy more: a stronger lamp, a second lamp, more pots, more space.
+
+**What real growers see:**
+
+| In real life | In the game |
+| --- | --- |
+| In one shop's [example of a light map](https://www.ledgrowlightsdepot.com/blogs/blog/canopy-ppfd-uniformity) the middle reads 960 and the edges about 600, so the edge gets roughly 60% of the middle. A bad room reads 1,300 and 350 | Where a pot stands sets its share of the light |
+| Plants in the dim part stretch, make looser buds and finish later (same page) | The plant at the edge looks different, so you can see why it gave less |
+| Hanging the lamp higher spreads the light wider and makes it weaker (same page) | The lamp's height, which you already set, now also decides how many plants it suits |
+| [Two lamps side by side](https://www.ledgrowlightsdepot.com/blogs/blog/overlap-grow-light-footprints) fill in each other's dim edges | A second lamp helps every plant between them |
+
+**My picks, easy to change:**
+
+- The edge starts at 60% of the middle's light. It becomes a number in the equipment table, one for each lamp.
+- Plants under one lamp share its timer. An autoflower [still flowers on 12 hours of light but gives less](https://ilovegrowingmarijuana.com/growing/best-light-schedule-for-autoflowers), so growing both kinds well is a reason to buy the second lamp.
+- The tent, the pot and the lamp are sold one by one, so each is its own step up.
+
+**When:** next round, with [step B6, the second pot](../mobile-game.md#the-slices). Nothing is built yet. Today's game has one pot, and works out light from the lamp's height alone. The note on the 200-watt lamp's row in `DT_Equipment.csv`, "Lights both plants in the tent. LightOutput is per plant", has to change with it.
+
 ## Naming your product
 
 **The developer's own idea,** in their words: "You get to name your product when you start breeding different strains." In the same message they list the seed types they want: regular, feminized, autoflower, and F1 diploid and triploid. The strain job researches those.
