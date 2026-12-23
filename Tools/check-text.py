@@ -73,8 +73,11 @@ NOT_SHOWN = {
     "Does", "WhoElseDoesIt", "StopsWhen",  # a chore in the design's words (Data/Fronts/README.md). PlayerText is the player's
     "Style", "Never", "Ending", "Helps",  # how somebody writes and signs on the phone, and what a text is for (Data/Phone/README.md)
     "Note", "Role", "Voice", "Slips", "DevComment", "Meaning", "FilledFrom",  # the story tables' own notes
+    # Story cells that hold a row's name, an event's name or a number, and are text only because they can be empty (Story/StoryRows.h)
+    "Next", "Choice1Next", "Choice2Next", "Choice3Next", "Event", "StartsOn", "OnlyIf", "Day", "Age",
+    "Refused",      # a name no player may give their product, for the server's check. Never shown
 }
-# The dialogue tables have no structs yet (Data/Story/README.md lists their types).
+# What players read in the dialogue tables (Story/StoryRows.h in the plugin has their row structs).
 STORY_TEXT = {"Line", "Choice1", "Choice2", "Choice3", "DisplayName", "ContactName"}
 # Columns a player reads in tables of later stages, whose row structs aren't written yet. Make each
 # an FText when its struct is written, and take it off this list. When it isn't clear whether a player

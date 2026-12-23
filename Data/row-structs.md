@@ -6,7 +6,7 @@ Tables that a simulation reads have their structs in the Felonious Sim plugin in
 
 How to add them:
 
-1. Create each header at the path in its heading, under `Source/FeloniousActivity/`. Two of them include another by its folder, such as `UI/SettingsRows.h`. If the build says that file isn't found, add `PrivateIncludePaths.Add(ModuleDirectory);` to `Source/FeloniousActivity/FeloniousActivity.Build.cs`.
+1. Create each header at the path in its heading, under `Source/FeloniousActivity/`. One of them includes another by its folder: `Custody/CustodyRows.h` includes `Progression/ProgressionRows.h`. If the build says that file isn't found, add `PrivateIncludePaths.Add(ModuleDirectory);` to `Source/FeloniousActivity/FeloniousActivity.Build.cs`.
 2. Run `bash Tools/generate-project-files.sh`, then `bash Tools/build-editor.sh` with the editor closed.
 3. Open the editor and import the CSVs as described in [README.md](README.md#import-a-table-into-unreal).
 
@@ -3143,355 +3143,29 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 };
 ```
 
-## UI/SettingsRows.h
+## Settings and caption rows: in the FeloniousSim plugin
 
-The settings screen's rows and choices, and the words shown for sounds. What each setting does, where it is saved and how the screen is built from these tables is in [settings and accessibility](../docs/settings-and-accessibility.md). Paste them in when the settings screen is built (build week 23), and `FSoundCaptionRow` a week earlier with the sounds.
+`FSettingRow` (DT_Settings), `FSettingOptionRow` (DT_SettingOptions) and `FSoundCaptionRow` (DT_SoundCaptions), with the `EVolumeSlider` enum the soundscape uses too, live in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/SettingsRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/SettingsRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. What each setting does, where it is saved and how the screen is built from these tables is in [settings and accessibility](../docs/settings-and-accessibility.md). Version one imports `DT_SoundCaptions` with the sounds (build week 22) and the settings tables a week later.
 
-```cpp
-#pragma once
+## Screen text rows: in the FeloniousSim plugin
 
-#include "CoreMinimal.h"
-#include "Engine/DataTable.h"
-#include "SettingsRows.generated.h"
+`FScreenTextRow` (DT_ScreenText) lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/ScreenTextRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/ScreenTextRow.h). Don't create it under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. Where each of the small words shows and how long it may be is in [the small words](../docs/ui/screen-text.md). Version one imports the table in build week 11.
 
-/** The settings screen's four tabs. */
-UENUM(BlueprintType)
-enum class ESettingTab : uint8
-{
-	Controls,
-	Sound,
-	Display,
-	Captions
-};
+## Story rows: in the FeloniousSim plugin
 
-/** What the player moves. ChoiceFromPC is a list the PC gives, such as its resolutions. Page opens another screen. */
-UENUM(BlueprintType)
-enum class ESettingKind : uint8
-{
-	Slider,
-	Switch,
-	Choice,
-	ChoiceFromPC,
-	Page
-};
+`FStoryCharacterRow` (DT_Characters), `FBarkRow` (DT_Barks) and `FStorySceneRow` (DT_StoryScenes), with the `EStoryChannel` enum, live in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Story/StoryRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Story/StoryRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. Cells that can be empty (`Next`, the three `ChoiceNext` columns, `Event`, `StartsOn`, `OnlyIf`, `Day` and `Age`) are text there, because an empty cell only imports cleanly into text; `StoryRowName` in the same file turns one into a name. [The story README](Story/README.md) explains every column. Version one imports `DT_Characters` and `DT_Barks` in build week 13 and `DT_StoryScenes` in build week 18.
 
-/** How a slider's number is written: 90°, 75%, 1.0×, or plain. */
-UENUM(BlueprintType)
-enum class ESettingUnit : uint8
-{
-	None,
-	Percent,
-	Degrees,
-	Times
-};
+## Refused name rows: in the FeloniousSim plugin
 
-/** Where the value is saved. The run's own save never holds a setting. */
-UENUM(BlueprintType)
-enum class ESettingStore : uint8
-{
-	/** SG_Settings, our own small save. */
-	SettingsSave,
-	/** Unreal's GameUserSettings.ini. */
-	GameUserSettings,
-	/** Enhanced Input's own save of changed keys. */
-	KeyBindings
-};
+`FRefusedNameRow` (DT_RefusedNames) lives in the simulation plugin, next to the name check that reads it: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Naming/NamingRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Naming/NamingRows.h). Don't create it under `Source/FeloniousActivity/` as well. `Match` and `Kind` are the enums `ERefusedNameMatch` and `ERefusedNameKind`. Version one imports the table in build week 13.
 
-/** The volume slider a sound listens to. Every sound belongs to exactly one. (Unreal has its own ESoundGroup, so this can't be called that.) */
-UENUM(BlueprintType)
-enum class EVolumeSlider : uint8
-{
-	Music,
-	Background,
-	Effects,
-	Cues,
-	Voices
-};
+## Onboarding rows: in the FeloniousSim plugin
 
-/** One row of DT_Settings: one line on the settings screen. */
-USTRUCT(BlueprintType)
-struct FELONIOUSACTIVITY_API FSettingRow : public FTableRowBase
-{
-	GENERATED_BODY()
+`FOnboardingRow` (DT_Onboarding), with the `EOnboardingClock` and `EOnboardingPlays` enums, lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/OnboardingRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/OnboardingRow.h). Don't create it under `Source/FeloniousActivity/` as well. [The first ten minutes](../docs/first-ten-minutes.md#nudges-for-a-player-who-stalls) says what the nudges are. Version one imports the table in build week 22.
 
-	/** Demo version that adds it. The screen skips rows from later versions. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
-	int32 Version = 1;
+## Soundscape rows: in the FeloniousSim plugin
 
-	/** The tab it sits on. Rows show in the table's order. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	ESettingTab Tab = ESettingTab::Controls;
-
-	/** Slider, switch, choice, a choice the PC fills in, or a page of its own. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	ESettingKind Kind = ESettingKind::Slider;
-
-	/** Name on the row. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	FText DisplayName;
-
-	/** One plain sentence under the list, for the row that has focus. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	FText Help;
-
-	/** Slider only: the left end. 0 otherwise. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	float MinValue = 0.0f;
-
-	/** Slider only: the right end. 0 otherwise. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	float MaxValue = 0.0f;
-
-	/** Slider only: how far one press moves it. 0 otherwise. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	float Step = 0.0f;
-
-	/** What a new player gets, and what Defaults puts back: a number, True or False, or the Value of one option. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	FString DefaultValue;
-
-	/** How a slider's number is written. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	ESettingUnit Unit = ESettingUnit::None;
-
-	/** Where the value is saved. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Setting")
-	ESettingStore Store = ESettingStore::SettingsSave;
-
-	/** Designer notes, mostly the Unreal node that applies it. Not shown to players. */
-	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
-	FString Notes;
-};
-
-/** One row of DT_SettingOptions: one answer of a Choice setting, in the order they show. */
-USTRUCT(BlueprintType)
-struct FELONIOUSACTIVITY_API FSettingOptionRow : public FTableRowBase
-{
-	GENERATED_BODY()
-
-	/** Demo version that adds it. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
-	int32 Version = 1;
-
-	/** Row in DT_Settings it belongs to. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Option")
-	FName Setting;
-
-	/** What gets saved and what the code compares: one word or a whole number. Never change it once players have saves. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Option")
-	FString Value;
-
-	/** What the player reads. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Option")
-	FText DisplayName;
-
-	/** Designer notes. Not shown to players. */
-	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
-	FString Notes;
-};
-
-/** One row of DT_SoundCaptions: a sound that tells the player something, and how to know it without hearing it. */
-USTRUCT(BlueprintType)
-struct FELONIOUSACTIVITY_API FSoundCaptionRow : public FTableRowBase
-{
-	GENERATED_BODY()
-
-	/** Demo version that adds it. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
-	int32 Version = 1;
-
-	/** The words, in square brackets. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
-	FText Caption;
-
-	/** The volume slider this sound listens to. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
-	EVolumeSlider SoundGroup = EVolumeSlider::Cues;
-
-	/** The sound's asset name, or None until it exists. For people: the game shows a caption by its row name. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Caption")
-	FName Sound;
-
-	/** What the room shows at the same moment. Never empty: a sound alone can't carry news. Not shown to players. */
-	UPROPERTY(EditAnywhere, Category = "Notes")
-	FString SeenAs;
-
-	/** Designer notes. Not shown to players. */
-	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
-	FString Notes;
-};
-```
-
-## UI/ScreenTextRow.h
-
-The small words on version one's screens: what a key does, why it can't, first-use hints, words the code fills in, and the loading tips. Where each one shows and how long it may be is in [the small words](../docs/ui/screen-text.md). Paste it in at build week 11.
-
-```cpp
-#pragma once
-
-#include "CoreMinimal.h"
-#include "Engine/DataTable.h"
-#include "ScreenTextRow.generated.h"
-
-/** Where a piece of screen text shows. */
-UENUM(BlueprintType)
-enum class EScreenTextKind : uint8
-{
-	/** The look-at prompt: what the key does. */
-	Verb,
-	/** Greyed, beside or in place of the verb: why the key does nothing right now. */
-	Reason,
-	/** The prompt's second line, until that player has done it once. A row ending in _Pad is for a gamepad, one ending in _Press for Hold to use: Press on and off. */
-	Hint,
-	/** A word or line one screen shows and code picks or fills in. */
-	Screen,
-	/** One of these, picked at random, while the studio loads. */
-	Tip
-};
-
-/** One row of DT_ScreenText: a word or a short line on a screen that nobody says out loud. */
-USTRUCT(BlueprintType)
-struct FELONIOUSACTIVITY_API FScreenTextRow : public FTableRowBase
-{
-	GENERATED_BODY()
-
-	/** Demo version that adds it. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
-	int32 Version = 1;
-
-	/** Where it shows. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
-	EScreenTextKind Kind = EScreenTextKind::Screen;
-
-	/** What the player reads. Words in {braces} are filled in with Format Text. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text", meta = (MultiLine = true))
-	FText Text;
-
-	/** Where it comes up, for whoever builds or translates it. Not shown to players. */
-	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
-	FString Notes;
-};
-```
-
-## Audio/SoundscapeRow.h
-
-What music and background sound plays when. The rules behind the columns are in [the audio direction](../docs/audio/README.md). `SoundGroup` uses `EVolumeSlider`, the five volume sliders, which the settings tables use too: keep one copy of that enum, in `UI/SettingsRows.h`, because two with the same name stop the project from building.
-
-```cpp
-#pragma once
-
-#include "CoreMinimal.h"
-#include "Engine/DataTable.h"
-#include "Sound/SoundBase.h"
-#include "UI/SettingsRows.h"
-#include "SoundscapeRow.generated.h"
-
-/** Loop: plays for as long as its hours, weather and tension fit. Spot: plays once at random gaps while they fit. Cue: plays once when StartsOn happens. */
-UENUM(BlueprintType)
-enum class ESoundscapeKind : uint8
-{
-	Loop,
-	Spot,
-	Cue
-};
-
-/** The weather a row needs. Any plays in all of them. */
-UENUM(BlueprintType)
-enum class ESoundscapeWeather : uint8
-{
-	Any,
-	Dry,
-	Rain,
-	Storm
-};
-
-/** One row of DT_Soundscape. */
-USTRUCT(BlueprintType)
-struct FELONIOUSACTIVITY_API FSoundscapeRow : public FTableRowBase
-{
-	GENERATED_BODY()
-
-	/** Demo version that adds this sound. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
-	int32 Version = 1;
-
-	/** Loop, Spot or Cue. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
-	ESoundscapeKind Kind = ESoundscapeKind::Loop;
-
-	/** The volume slider this sound listens to. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
-	EVolumeSlider SoundGroup = EVolumeSlider::Background;
-
-	/** The sound wave, or the MetaSound that picks one of its takes. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
-	TSoftObjectPtr<USoundBase> Sound;
-
-	/** How many takes the MetaSound picks from. 1 means Sound is a single sound wave. For people and the data check. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
-	int32 Takes = 1;
-
-	/** The actor it comes from, by its actor tag, or Room for in both ears. The same word as its Name in docs/level/studio-layout.csv. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Where")
-	FName Place;
-
-	/** Game hour it may start playing, 0 to 24. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	float FromHour = 0.f;
-
-	/** Game hour it stops. Lower than FromHour means it plays past midnight. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	float ToHour = 24.f;
-
-	/** Weather it needs, or Any. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	ESoundscapeWeather Weather = ESoundscapeWeather::Any;
-
-	/** Lowest tension step it plays at, 0 to 3. The step follows signs the player was shown, never the heat number. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	int32 MinTension = 0;
-
-	/** Highest tension step it plays at, 0 to 3. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	int32 MaxTension = 3;
-
-	/** Event that starts it, or None. A Cue always has one; a Loop with one waits for it. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	FName StartsOn;
-
-	/** Event that silences it for HushSeconds, or None. Heat.Noticed means any event under it, such as Heat.Noticed.SmellLeak. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	FName HushedBy;
-
-	/** Real seconds it stays silent after HushedBy happens. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	float HushSeconds = 0.f;
-
-	/** Spots only: shortest wait between plays, in real seconds. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	float MinGapSeconds = 0.f;
-
-	/** Spots only: longest wait between plays, in real seconds. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	float MaxGapSeconds = 0.f;
-
-	/** Real seconds to fade in and out. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
-	float FadeSeconds = 0.f;
-
-	/** Loudness, 0 to 1. Every file is equally loud, so this column is the whole mix. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
-	float Volume = 1.f;
-
-	/** Falls silent at once in an outage. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
-	bool bNeedsPower = false;
-
-	/** Designer notes. Not shown to players. */
-	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
-	FString Notes;
-};
-```
+`FSoundscapeRow` (DT_Soundscape) lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Audio/SoundscapeRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Audio/SoundscapeRow.h). Don't create it under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. Its `SoundGroup` column uses `EVolumeSlider`, the five volume sliders, from `UI/SettingsRows.h` in the same plugin. The rules behind the columns are in [the audio direction](../docs/audio/README.md).
 
 ## Case rows: in the FeloniousSim plugin
 

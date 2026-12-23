@@ -38,17 +38,17 @@ Months 0 to 9.
 | [The clock, day and night](one-room-demo.md#the-features) | ✅ | ✅ |  |  |  | [Build week 4](guides/build-weeks/weeks-01-04.md#week-4-time-passes) |
 | [The plant, its water and its lamp](../Plugins/FeloniousSim/README.md#how-the-plant-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 5 to 9](guides/build-weeks/weeks-05-09.md) |
 | [Trimming, weighing and bagging](../Plugins/FeloniousSim/README.md#how-crafting-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 10 to 12](guides/build-weeks/weeks-10-13.md) |
-| [Naming your product](guides/demo-screens/name-your-product.md) | ✅ | ⬜ |  |  |  | [Build week 13](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
+| [Naming your product](guides/demo-screens/name-your-product.md) | ✅ | ✅ | ✅ |  |  | [Build week 13](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
 | [The phone and its orders](guides/demo-screens/phone.md) | ✅ | ✅ | ✅ | ✅ | ✅ | [Build week 14](guides/build-weeks/weeks-14-18.md#week-14-the-phone-buzzes-with-orders) |
 | [Regulars at the door](people-at-the-door.md) | ✅ | ✅ | ✅ | ✅ | ✅ | [Build weeks 15 and 16](guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door) |
 | [Prices, haggling, the cash jar and rent](../Plugins/FeloniousSim/README.md#how-selling-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | [Build weeks 17 to 19](guides/build-weeks/weeks-14-18.md#week-17-your-price-and-one-line-of-haggling) |
 | [Sleep, the day's summary and saving](../Plugins/FeloniousSim/Saving.md) | ✅ |  | ✅ |  |  | [Build weeks 20 and 21](guides/build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) |
-| [Sounds and music](audio/README.md) | ✅ | ✅ |  |  | ✅ | [Build week 22](guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds) |
+| [Sounds and music](audio/README.md) | ✅ | ✅ | ✅ |  | ✅ | [Build week 22](guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds) |
 | [Screens, icons and controls](ui/README.md) | ✅ | ✅ |  | ✅ | ✅ | [From build week 3, a screen with each feature](guides/demo-screens/README.md) |
-| [Settings and accessibility](settings-and-accessibility.md) | ✅ | ✅ |  |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come) |
+| [Settings and accessibility](settings-and-accessibility.md) | ✅ | ✅ | ✅ |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come) |
 | [Movement and animation](animation/README.md) | ✅ |  |  | ✅ | ✅ | [Build weeks 2 to 16, each with the thing it moves](animation/README.md#put-a-motion-on-a-door-step-by-step) |
-| [The first ten minutes](first-ten-minutes.md) | ✅ | ⬜ |  |  |  | [A little with each feature](first-ten-minutes.md#what-this-adds-to-the-build-order) |
-| [Story and dialogue](story/demo-story.md) | ✅ | ✅ |  | ✅ |  | [Build week 13, when the lines are imported](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
+| [The first ten minutes](first-ten-minutes.md) | ✅ | ✅ |  |  |  | [A little with each feature](first-ten-minutes.md#what-this-adds-to-the-build-order) |
+| [Story and dialogue](story/demo-story.md) | ✅ | ✅ | ✅ | ✅ |  | [Build week 13, when the lines are imported](guides/build-weeks/weeks-10-13.md#week-13-name-your-product) |
 | [Tuning the first week](balance/week-one.md) | ✅ | ✅ |  |  |  | [Build week 23](guides/build-weeks/weeks-23-26.md#week-23-tuning) |
 | [Playtests and the fun check](playtest/README.md) | ✅ | ✅ | ✅ | ✅ |  | [Build weeks 9, 18 and 24](playtest/README.md) |
 | [Builds you can hand to somebody](builds-and-releases.md) | ✅ | ✅ |  |  |  | [When a tester gets the first build](guides/making-a-build.md) |
@@ -315,5 +315,6 @@ New ideas, by number. One gets built after you keep it.
 These arrived without being added to a part of the game in `Tools/status/systems.toml`.
 
 - [docs/research/cannabis-books.md](research/cannabis-books.md)
+- [docs/resume/demo-data-tables.md](resume/demo-data-tables.md)
 - [docs/resume/github-pages.md](resume/github-pages.md)
 - [docs/resume/growing-true-to-life.md](resume/growing-true-to-life.md)

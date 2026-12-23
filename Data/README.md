@@ -9,6 +9,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
 | [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo`, `FullGame` |
+| [Core/DT_RefusedNames.csv](Core/DT_RefusedNames.csv) | Names no player may give their product: real brands, and the stash jar's own name. `Match` says whether a row refuses only the whole name (`Whole`) or any name with it inside (`Contains`, six letters or more). Capitals, accents, spaces, hyphens and apostrophes don't count. The server's check is in the Felonious Sim plugin (`Naming/ProductName.h`). | All 49 | More as they come up |
+| [Core/DT_Onboarding.csv](Core/DT_Onboarding.csv) | The nudges for a player who stalls in [the first ten minutes](../docs/first-ten-minutes.md#nudges-for-a-player-who-stalls): what finishes each step, how long the room waits, and the sound and small movement it then plays. | All 8 | |
 | [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash and aging it (v2), cash bricks (v3), smell-proof bags, pre-rolls, cleaning the scissors and calibrating two scales (v4), noodles, window foil, a fan box and four repairs (v5) |
 | [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 21 more (v2 to v5) |
 | [Crafting/DT_RecipeLearning.csv](Crafting/DT_RecipeLearning.csv) | How each recipe is learned: known from the start, found in the room, or taught by somebody. | The two recipes, known from the start | The floorboard stash and how to age it, both from the creaky board (v2), smell-proof bags from the Plumber (v4), the rest known when they arrive (v3 to v5) |
@@ -173,6 +175,11 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_SoundCaptions` | `SoundCaptionRow` |
 | `DT_ScreenText` | `ScreenTextRow` |
 | `DT_Soundscape` | `SoundscapeRow` |
+| `DT_RefusedNames` | `RefusedNameRow` |
+| `DT_Onboarding` | `OnboardingRow` |
+| `DT_Characters` | `StoryCharacterRow` |
+| `DT_Barks` | `BarkRow` |
+| `DT_StoryScenes` | `StorySceneRow` |
 
 **After you change a CSV:** run the check below, then right-click the table in the Content Browser and choose **Reimport**. If Unreal can't find the file (for example after cloning the repository to another folder), it asks you to pick it again.
 

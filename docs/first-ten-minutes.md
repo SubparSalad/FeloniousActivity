@@ -194,7 +194,7 @@ A step counts as stalled when the player has been awake for its stall time witho
 
 If an order is accepted and still to come, the prompt gains a second line, "Lenny's coming at 9 p.m.", and sleeping still works. The player decides, and misses the knock if they sleep through it.
 
-Every number in this table belongs in a data table (proposed: `DT_Onboarding`, version 1, one row per step, with columns `Step`, `CompletesOn`, `StallSeconds`, `NudgeTarget`, `NudgeCue`, `Version`), added when the nudges are built in [week 22](guides/build-weeks/weeks-19-22.md#part-4-nudges-for-a-player-who-stalls). The pass-out hour (2 a.m.) belongs in `DT_GameRules` as `PassOutHour`, next to `NightStartHour`.
+Every number in this table is in a data table, [`Data/Core/DT_Onboarding.csv`](../Data/Core/DT_Onboarding.csv), one row per step: what finishes the step (`CompletesOn`), what starts its timer (`StartsAfter`), how long it waits (`StallFor`, in real seconds or game minutes as `Clock` says), how often it plays (`Plays`), and where, with which sound and which motion (`NudgeTarget`, `NudgeSound`, `NudgeMotion`). The last two rows keep no time of their own: the phone's and the door's numbers stay in their own tables. The nudges are wired in [week 22](guides/build-weeks/weeks-19-22.md#part-4-nudges-for-a-player-who-stalls). The pass-out hour (2 a.m.) belongs in `DT_GameRules` as `PassOutHour`, next to `NightStartHour`.
 
 ## A second player
 

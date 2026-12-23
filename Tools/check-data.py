@@ -2245,6 +2245,44 @@ TABLES.update({
     },
 })
 
+# Names a player may not give their product (version one, feature 10), and the nudges for a
+# player who stalls (docs/first-ten-minutes.md). The name check itself is NameSim, in
+# Plugins/FeloniousSim/Source/FeloniousSim/Public/Naming/ProductName.h: REFUSED_MATCHES are
+# its EMatch, and CONTAINS_KEY_MIN is its ContainsKeyMin.
+REFUSED_NAMES = "Core/DT_RefusedNames.csv"
+REFUSED_MATCHES = ["Whole", "Contains"]
+REFUSED_KINDS = ["Brand", "Own"]
+CONTAINS_KEY_MIN = 6
+ONBOARDING = "Core/DT_Onboarding.csv"
+ONBOARDING_CLOCKS = ["RealSeconds", "GameMinutes", "Phone", "Door"]
+ONBOARDING_PLAYS = ["OncePerDay", "OncePerQuietStretch", "UntilDone"]
+# What can start a step's timer, besides the step before it.
+ONBOARDING_STARTS = ["Awake", "NothingPending", "NightStart", "TextArrives", "Knock"]
+# The steps version one's first ten minutes teach. The prototype and the session log use these names.
+ONBOARDING_STEPS = ["OpenCloset", "FillPot", "PlantSeed", "FirstWatering", "SkipQuiet", "GoToBed", "ReadText", "AnswerDoor"]
+TABLES.update({
+    REFUSED_NAMES: {
+        "Refused": ("text",),
+        "Match": ("enum", REFUSED_MATCHES),
+        "Kind": ("enum", REFUSED_KINDS),
+        "Version": VERSION,
+        "Notes": MAY_BE_BLANK,
+    },
+    ONBOARDING: {
+        "Version": VERSION,
+        "Order": ("int", 1, 99),
+        "CompletesOn": ("event",),
+        "StartsAfter": ("name",),
+        "Clock": ("enum", ONBOARDING_CLOCKS),
+        "StallFor": ("num", 0, 3600),
+        "Plays": ("enum", ONBOARDING_PLAYS),
+        "NudgeTarget": ("name",),
+        "NudgeSound": ("name",),
+        "NudgeMotion": ("name",),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 problems = []
 notes = []
 tables_read = {}      # what read_tables() found: "Economy/DT_Bills.csv" -> its Table
@@ -3821,6 +3859,20 @@ def check_character(rules, creator, pronouns, colors, parts, looks, voices, slid
 SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 24, "Hint": 40, "Tip": 110}
 
 
+def prototype_names():
+    """The stash jar's name and the names the name screen suggests, from Tools/prototype/names.csv."""
+    stash, suggestions = None, []
+    path = ROOT / "Tools/prototype/names.csv"
+    if path.is_file():
+        with path.open(newline="", encoding="utf-8") as file:
+            for row in csv.DictReader(file):
+                if row.get("Use") == "Stash":
+                    stash = row.get("Name")
+                elif row.get("Use") == "Suggestion":
+                    suggestions.append(row.get("Name") or "")
+    return stash, suggestions
+
+
 def check_screen_text(rows):
     """The words on the screens: each fits its box, and the code finds each by its name."""
     where = "Data/UI/DT_ScreenText.csv"
@@ -3839,6 +3891,95 @@ def check_screen_text(rows):
         for name in (f"Day_{day}", f"DayShort_{day}"):
             if name not in rows:
                 problem(where, f"has no row {name}. The screens show every weekday, so each needs both names.")
+
+
+def name_key(text):
+    """What NameSim::Key makes of a name: small letters without accents, and digits. Nothing else."""
+    strokes = {"ø": "o", "đ": "d", "ħ": "h", "ı": "i", "ŀ": "l", "ł": "l", "ŉ": "n", "ŧ": "t"}
+    made = []
+    for char in text:
+        if not ("0" <= char <= "9" or "a" <= char.lower() <= "z" or ("\u00c0" <= char <= "\u017e" and char not in "×÷")):
+            continue
+        small = unicodedata.normalize("NFD", char)[0].lower()
+        made.append(strokes.get(small, small))
+    return "".join(made)
+
+
+def check_refused_names(rows, stash_name, suggestions):
+    """The list of names nobody may take refuses what it should, once, and no ordinary word by accident."""
+    where = f"Data/{REFUSED_NAMES}"
+    seen = {}
+    for name, row in rows.items():
+        spot, words, key = f"{where}, row {name}", row["Refused"], name_key(row["Refused"])
+        if not name.startswith(f"{row['Kind']}_"):
+            problem(spot, f"is a name of the kind {row['Kind']}, so its row name has to start with {row['Kind']}_.")
+        if re.search(r"[^0-9A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017e '-]", words) or words != " ".join(words.split()):
+            problem(f"{spot}, Refused", f'"{words}" has a character a player can\'t type in the name box, or a space too many. '
+                                        "Use letters, digits, single spaces, hyphens and straight apostrophes.")
+        if not key:
+            problem(f"{spot}, Refused", "has no letters or digits, so it would refuse nothing.")
+            continue
+        if row["Match"] == "Contains" and len(key) < CONTAINS_KEY_MIN:
+            problem(f"{spot}, Match", f'is Contains, but "{words}" is only {len(key)} letters: it would refuse ordinary words that have '
+                                      f"those letters inside. Put Whole, which refuses the name only by itself.")
+        for other, (other_key, other_match) in seen.items():
+            if other_key == key or (other_match == "Contains" and other_key in key):
+                problem(f"{spot}, Refused", f"is already refused by the row {other}: capitals, accents, spaces, hyphens and apostrophes "
+                                            "don't count. Delete one of the two.")
+                break
+        seen[name] = (key, row["Match"])
+
+    def refused_by(typed):
+        typed_key = name_key(typed)
+        return next((name for name, (key, match) in seen.items() if (typed_key == key if match == "Whole" else key in typed_key)), None)
+
+    if stash_name and not refused_by(stash_name):
+        problem(where, f'has no row that refuses "{stash_name}", the stash jar\'s name (ProductName in Data/Story/Tokens.csv is '
+                       "always that for the jar). Add an Own_ row for it.")
+    for suggestion in suggestions:
+        if refused_by(suggestion):
+            problem(f"{where}, row {refused_by(suggestion)}", f'refuses "{suggestion}", which the name screen suggests '
+                                                             "(Tools/prototype/names.csv). Narrow the row or change the suggestion.")
+
+
+def check_onboarding(rows):
+    """The nudges for a player who stalls: every step of the first ten minutes, in an order that can happen."""
+    where = f"Data/{ONBOARDING}"
+    orders = {}
+    for name, row in rows.items():
+        spot, order = f"{where}, row {name}", num(row, "Order")
+        if order in orders:
+            problem(f"{spot}, Order", f"is {row['Order']}, the same as the row {orders[order]}. Give each step its own place.")
+        orders[order] = name
+        after = row["StartsAfter"]
+        if after in rows:
+            if num(rows[after], "Order") >= order:
+                problem(f"{spot}, StartsAfter", f"is {after}, which comes later in the Order column. A step can only wait for one before it.")
+            if num(rows[after], "Version") > num(row, "Version"):
+                problem(f"{spot}, StartsAfter", f"is {after}, which only arrives in version {rows[after]['Version']}.")
+        elif after not in ONBOARDING_STARTS:
+            problem(f"{spot}, StartsAfter", f'"{after}" is not another step and not one of {", ".join(ONBOARDING_STARTS)}. '
+                                            f"{pick(after, [*rows, *ONBOARDING_STARTS])}")
+        timed_here = row["Clock"] in ("RealSeconds", "GameMinutes")
+        if timed_here and num(row, "StallFor") <= 0:
+            problem(f"{spot}, StallFor", f"is {row['StallFor']}, so the nudge would play at once. Put how long to wait, in {row['Clock']}.")
+        if not timed_here and num(row, "StallFor"):
+            problem(f"{spot}, StallFor", f"is {row['StallFor']}, but the Clock is {row['Clock']}: its timing lives in that system's own "
+                                         "table, and two copies of a number drift apart. Put 0.")
+        if (row["Plays"] == "UntilDone") == timed_here:
+            problem(f"{spot}, Plays", f"is {row['Plays']}, and the Clock is {row['Clock']}. A step timed by this table plays once a day or "
+                                      "once a quiet stretch; only the phone and the door repeat until it's done.")
+        if row["CompletesOn"] == "None":
+            problem(f"{spot}, CompletesOn", "is None, so the step could never be finished and would nudge every day for good.")
+        if row["NudgeTarget"] == "None":
+            problem(f"{spot}, NudgeTarget", "is None. A nudge happens at the thing that comes next, so name its Blueprint.")
+        if row["NudgeSound"] == "None" and row["NudgeMotion"] == "None" and timed_here:
+            problem(f"{spot}, NudgeSound", "and NudgeMotion are both None, so nothing would happen. A nudge is a sound, a small movement, or both.")
+    for step in ONBOARDING_STEPS:
+        if step not in rows:
+            problem(where, f"has no row {step}. Version one's first ten minutes teach it without words, so it needs a nudge.")
+        elif num(rows[step], "Version") != 1:
+            problem(f"{where}, row {step}, Version", f"is {rows[step]['Version']}. The first ten minutes are version one's, so put 1.")
 
 
 def check_settings(settings, options, captions):
@@ -6912,6 +7053,10 @@ def check_rules(tables):
 
     check_settings(rows_of("UI/DT_Settings.csv"), rows_of("UI/DT_SettingOptions.csv"), rows_of("UI/DT_SoundCaptions.csv"))
     check_screen_text(rows_of("UI/DT_ScreenText.csv"))
+    if rows_of(REFUSED_NAMES) is not None:
+        check_refused_names(rows_of(REFUSED_NAMES), *prototype_names())
+    if rows_of(ONBOARDING) is not None:
+        check_onboarding(rows_of(ONBOARDING))
 
 
 if __name__ == "__main__":
