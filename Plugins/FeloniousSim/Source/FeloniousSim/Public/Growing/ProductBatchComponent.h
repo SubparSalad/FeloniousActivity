@@ -105,6 +105,9 @@ protected:
 
 private:
 	bool HasServerAuthority() const;
+
+	// Writes a mistake in the set-up to the log and, in red, on the screen.
+	void ReportProblem(const FString& Message) const;
 	void PublishView();
 	void TickTestClock();
 	FString GetSaveKey() const;

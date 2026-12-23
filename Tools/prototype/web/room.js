@@ -478,23 +478,37 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   host.addEventListener('touchstart', (event) => { if (kept && event.cancelable) event.preventDefault(); }, { passive: false });
 
   // A keyboard works too: Enter or Space is a tap, and holds use press on and off.
+  let keyHold = 0;
+  host.addEventListener('keyup', () => clearTimeout(keyHold));
   host.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     const found = findThing(event.target);
     if (!found) return;
     event.preventDefault();
+    if (event.repeat) return; // a key held down is one press, not one for every repeat
     const { thing } = found;
     if (thing.reason || !thing.verb) {
       if (thing.reason) refuse(thing);
       return;
     }
-    if (thing.mode === 'hold' || thing.mode === 'pour') pressToggle(thing);
-    else if (thing.mode === 'drag') {
+    if (thing.mode === 'pour') pressToggle(thing);
+    else if (thing.mode === 'hold') {
+      // Press, then press again. A key kept down for the length of the hold is the hold itself.
+      pressToggle(thing);
+      clearTimeout(keyHold);
+      keyHold = setTimeout(() => { if (state.armed && state.armed.id === thing.id) pressToggle(thing); }, Math.max(150, thing.holdMs || 800));
+    } else if (thing.mode === 'drag') {
       if (thing.onNudge) thing.onNudge(event.shiftKey ? 1 : -1);
     } else {
       settings.countUse(thing.hintKey || thing.id);
       if (thing.onTap) thing.onTap();
     }
+  });
+
+  // A pour switched on with a key ends when the keyboard moves on from the pot.
+  host.addEventListener('focusout', (event) => {
+    const found = state.running && findThing(event.target);
+    if (found && found.thing.id === state.running.thing.id) stopRunning();
   });
 
   host.addEventListener('keydown', (event) => {
