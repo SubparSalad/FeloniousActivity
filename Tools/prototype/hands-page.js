@@ -31,8 +31,8 @@ const TUNING = {
 // Names, prices and words copied from Data/Growing/DT_Seeds.csv. The days and the
 // size word are stand-ins until the packets are settled.
 const SEEDS = [
-  { row: 'ShortNotice', name: 'Short Notice Auto', price: 12, left: 3, byLight: false, days: 4, size: 'Small', female: 99, scent: 'Fruity and herbal', blurb: 'Fast, small and forgiving. Flowers on its own clock, no timer needed.' },
-  { row: 'QuietNeighbor', name: 'Quiet Neighbor', price: 15, left: 3, byLight: true, days: 5, size: 'Tall', female: 99, scent: 'Earthy and piney', blurb: 'Steady and low on smell. Earthy, piney and easy to live next to.' },
+  { row: 'ShortNotice', name: 'Northern Lights Auto', price: 12, left: 3, byLight: false, days: 4, size: 'Small', female: 99, scent: 'Pine and earth', blurb: 'The old pine-scented classic, crossed so it flowers by age. Small and forgiving, no timer needed.' },
+  { row: 'RentParty', name: 'Maui Wowie', price: 20, left: 3, byLight: true, days: 5, size: 'Tall', female: 99, scent: 'Pineapple', blurb: 'A tall Hawaiian from the 1970s that smells of pineapple. Pays the rent if nobody smells it first.' },
 ];
 
 const fresh = () => ({

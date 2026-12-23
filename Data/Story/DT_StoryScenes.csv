@@ -93,10 +93,10 @@ Tut_Bag_02,Tut_Bag,Text,Plumber,rule 3. people weigh what they buy. some of them
 Tut_Bag_03,Tut_Bag,Text,Plumber,short somebody and you save a little today and lose a customer forever. your call. it's always your call,,,,,,,,,,,,3,
 Tut_Harvested_01,Tut_Harvested,Text,Plumber,look at you. a farmer,Tut_Harvested_02,,,,,,,,,Grow.Plant.Harvested,,3,
 Tut_Harvested_02,Tut_Harvested,Text,Plumber,"first bag you seal gets a name. nobody texts asking for ""plant number one."" make it a good one",,,,,,,,Story.Tutorial.Harvested,,,,3,The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.
-Plumber_Strains_01,Plumber_Strains,Text,Plumber,"next one's your pick. short notice, same as before. quiet neighbor. rent party",Plumber_Strains_02,,,,,,,,,Time.Morning,Story.Tutorial.Harvested,4,The morning after the first harvest: three starter strains (idea #288).
-Plumber_Strains_02,Plumber_Strains,Text,Plumber,"quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs",,Which one sells best?,Plumber_Strains_03,Which one's safest?,Plumber_Strains_04,,,,,,,4,
+Plumber_Strains_01,Plumber_Strains,Text,Plumber,"next one's your pick. northern lights, same as before. master kush. maui wowie",Plumber_Strains_02,,,,,,,,,Time.Morning,Story.Tutorial.Harvested,4,The morning after the first harvest: three starter strains (idea #288).
+Plumber_Strains_02,Plumber_Strains,Text,Plumber,"master kush keeps to itself. maui wowie pays better, and they can smell it from the stairs",,Which one sells best?,Plumber_Strains_03,Which one's safest?,Plumber_Strains_04,,,,,,,4,
 Plumber_Strains_03,Plumber_Strains,Text,Plumber,depends who's knocking. some of them like fruit. some of them like a forest. they'll tell you which. you just have to read your texts,Plumber_Strains_05,,,,,,,,,,,4,Kai likes the fruity one and Nadia the piney one (PreferredScent in DT_Customers). Their RightScent lines say so.
-Plumber_Strains_04,Plumber_Strains,Text,Plumber,none of them. quiet's the closest,Plumber_Strains_05,,,,,,,,,,,4,
+Plumber_Strains_04,Plumber_Strains,Text,Plumber,none of them. master kush is the closest,Plumber_Strains_05,,,,,,,,,,,4,
 Plumber_Strains_05,Plumber_Strains,Text,Plumber,"rule 9. grow what the room can hide, not what the jar wants",,,,,,,,,,,,4,
 Plumber_Seeds_01,Plumber_Seeds,Text,Plumber,you planted the ones from the bottom of my jar? those aren't seeds. those are rumors,Plumber_Seeds_02,,,,,,,,,Grow.Planted.Bagseed,,4,The player planted the free seeds found in the ounce.
 Plumber_Seeds_02,Plumber_Seeds,Text,Plumber,half of them come out male. i'll explain when it comes up. it comes up,,,,,,,,,,,,4,
