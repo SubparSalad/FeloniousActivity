@@ -73,6 +73,11 @@ RECORDINGS = {
     "text-ping": ("Message 1", "BigSoundBank", BIG.format("message-1-s1111")),
     "yawn": ("Male yawn", "aldenroth2", FREESOUND.format("aldenroth2", 272030)),
     "lamp-hum": ("Neon or transformer 1", "BigSoundBank", BIG.format("neon-or-transformer-1-s2118")),
+    "fridge": ("Old Maytag fridge", "HECKFRICKER", FREESOUND.format("HECKFRICKER", 753296)),
+    "neighbors-wall": ("Walla, group, averages, discussions", "BigSoundBank", BIG.format("walla-group-averages-discussions-s0684")),
+    "night-room": ("Apartment, closed window", "BigSoundBank", BIG.format("apartment-closed-window-s2387")),
+    "siren-far": ("Distant siren, Toronto rooftops", "TRP", FREESOUND.format("TRP", 568814)),
+    "steps-hallway": ("Step, wooden staircase 1", "BigSoundBank", BIG.format("step-wooden-staircase-1-s3212")),
     "zipbag-rustle": ("Ziploc bag", "buzzatsea", FREESOUND.format("buzzatsea", 431220)),
     "zipbag-seal": ("Ziploc", "bcimmet", FREESOUND.format("bcimmet", 215546)),
 }
@@ -177,6 +182,7 @@ def loop(x: np.ndarray, blend: float) -> np.ndarray:
 
 # ---- The sounds. Each entry makes the list of its takes.
 
+AMBIENCE, SPOT = "Audio/Ambience/SW_Amb_", "Audio/Spots/SW_Spot_"
 STUDIO, GROW, SCALE, CASH = "Environment/Studio/SW_", "Growing/SW_", "Products/SW_", "Economy/SW_"
 
 
@@ -295,11 +301,30 @@ SOUNDS: dict[str, tuple[str, object]] = {
     "Refuse": ("Not now", lambda: [
         kit.filtered(drive(clip("refuse-low", 0.02, 0.2, speed=s, low=70), 9), kit.band(230, 2500)) for s in (1.0, 0.94, 1.06, 0.97)]),
     "StepDone": ("A step ticked off", lambda: [clip("done-chime", 0, 0.28, speed=s) for s in (1.0, 1.06, 0.95, 1.12)]),
-    # The room
-    "LampHum": ("The grow lamp", lambda: loop(clip("lamp-hum", 0, None, low=100, bright=3), 0.5)),
+    # What runs on, by the place you stand in. All a little brighter than recorded, for a phone's speaker.
+    "LampHum": ("The closet: the grow lamp", lambda: loop(clip("lamp-hum", 0, None, low=100, bright=3), 0.5)),
+    "Fridge": ("The table: the old fridge beside it", lambda: loop(clip("fridge", 2, 15, low=90, bright=6), 1.5)),
+    "Hall": ("The door: the tube lights in the hall", lambda: loop(clip(AMBIENCE + "Hallway_Loop", 0, 13.5, low=110, bright=4), 1.5)),
+    "Neighbors": ("The door, in the evening: voices through the wall", lambda: loop(clip("neighbors-wall", 6, 23, low=110, bright=2), 2.0)),
+    "StreetDay": ("The bed: the street by day, through the window", lambda: loop(clip(AMBIENCE + "StreetDay_Loop", 4, 20, low=100, bright=5), 2.0)),
+    "StreetNight": ("The bed: the street at night, through the window", lambda: loop(clip("night-room", 6, 21, low=100, bright=5), 2.0)),
+    # What comes and goes by itself
+    "Leaves": ("The plant, when you stand still beside it", lambda: [
+        clip(GROW + "LeafWipe_01", 0.0, 0.8, low=700, out=0.3), clip(GROW + "LeafWipe_02", 0.0, 0.8, low=700, out=0.3),
+        clip(GROW + "LeafWipe_01", 0.1, 0.8, speed=0.9, low=700, out=0.3), clip(GROW + "LeafWipe_02", 0.1, 0.85, speed=1.1, low=700, out=0.3)]),
+    "HallSteps": ("Somebody on the stairs", lambda: [
+        clip("steps-hallway", 0.7, 3.0, low=110, bright=3, out=0.3), clip("steps-hallway", 3.2, 5.9, low=110, bright=3, out=0.3)]),
+    "DoorDownHall": ("A door down the hall", lambda: [drive(clip(SPOT + f"DoorDownHall_0{n}", bright=3), 3) for n in (1, 2)]),
+    "StepsOverhead": ("The upstairs neighbor", lambda: [drive(clip(SPOT + f"StepsOverhead_0{n}", 0, 3.0, bright=8, out=0.4), 5) for n in (1, 2)]),
+    "Pipes": ("Somebody ran a bath", lambda: [clip(SPOT + f"Pipes_0{n}", 0, 2.6, bright=3, out=0.4) for n in (1, 2)]),
+    "HouseCreak": ("An old building cooling down", lambda: [clip(SPOT + f"Creak_0{n}", bright=3) for n in (1, 2, 3)]),
+    "CarPass": ("A car on the street at night", lambda: [kit.fade(clip("night-room", 35.5, 44.8, low=90, bright=5), 1.2, 1.5)]),
+    "SirenFar": ("Somebody else's night", lambda: [kit.fade(clip("siren-far", 1.0, 9.5, low=200), 1.5, 2.0)]),
 }
-LOOPS = {"Pouring", "LampHum"}
-QUALITY = {"Pouring": ("-b:a", "48k"), "LampHum": ("-ar", "24000", "-b:a", "24k")}
+LOOPS = {"Pouring", "LampHum", "Fridge", "Hall", "Neighbors", "StreetDay", "StreetNight"}
+FAR = ("-ar", "24000", "-b:a", "24k")  # dull and quiet, so it can be small
+QUALITY = {"Pouring": ("-b:a", "48k")} | {name: FAR for name in (
+    "LampHum", "Fridge", "Hall", "Neighbors", "StreetDay", "StreetNight", "HallSteps", "DoorDownHall", "StepsOverhead", "Pipes", "HouseCreak", "CarPass", "SirenFar")}
 
 
 # ---- Writing them down

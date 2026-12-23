@@ -48,4 +48,17 @@ Made by [make-sounds.py](../../listen/make-sounds.py) from the recordings in [So
 | `tap.mp3` | A button | [Interface Sounds: click_002](https://opengameart.org/content/interface-sounds) by Kenney |
 | `refuse.mp3` | Not now | [Interface Sounds: error_005](https://opengameart.org/content/interface-sounds) by Kenney |
 | `step-done.mp3` | A step ticked off | [Interface Sounds: confirmation_001](https://opengameart.org/content/interface-sounds) by Kenney |
-| `lamp-hum.mp3` | The grow lamp | [Neon or transformer 1](https://bigsoundbank.com/neon-or-transformer-1-s2118.html) by BigSoundBank |
+| `lamp-hum.mp3` | The closet: the grow lamp | [Neon or transformer 1](https://bigsoundbank.com/neon-or-transformer-1-s2118.html) by BigSoundBank |
+| `fridge.mp3` | The table: the old fridge beside it | [Old Maytag fridge](https://freesound.org/people/HECKFRICKER/sounds/753296/) by HECKFRICKER |
+| `hall.mp3` | The door: the tube lights in the hall | our own `Audio/Ambience/SW_Amb_Hallway_Loop` |
+| `neighbors.mp3` | The door, in the evening: voices through the wall | [Walla, group, averages, discussions](https://bigsoundbank.com/walla-group-averages-discussions-s0684.html) by BigSoundBank |
+| `street-day.mp3` | The bed: the street by day, through the window | our own `Audio/Ambience/SW_Amb_StreetDay_Loop` |
+| `street-night.mp3` | The bed: the street at night, through the window | [Apartment, closed window](https://bigsoundbank.com/apartment-closed-window-s2387.html) by BigSoundBank |
+| `leaves.mp3` | The plant, when you stand still beside it | our own `Growing/SW_LeafWipe_01`; our own `Growing/SW_LeafWipe_02` |
+| `hall-steps.mp3` | Somebody on the stairs | [Step, wooden staircase 1](https://bigsoundbank.com/step-wooden-staircase-1-s3212.html) by BigSoundBank |
+| `door-down-hall.mp3` | A door down the hall | our own `Audio/Spots/SW_Spot_DoorDownHall_01`; our own `Audio/Spots/SW_Spot_DoorDownHall_02` |
+| `steps-overhead.mp3` | The upstairs neighbor | our own `Audio/Spots/SW_Spot_StepsOverhead_01`; our own `Audio/Spots/SW_Spot_StepsOverhead_02` |
+| `pipes.mp3` | Somebody ran a bath | our own `Audio/Spots/SW_Spot_Pipes_01`; our own `Audio/Spots/SW_Spot_Pipes_02` |
+| `house-creak.mp3` | An old building cooling down | our own `Audio/Spots/SW_Spot_Creak_01`; our own `Audio/Spots/SW_Spot_Creak_02`; our own `Audio/Spots/SW_Spot_Creak_03` |
+| `car-pass.mp3` | A car on the street at night | [Apartment, closed window](https://bigsoundbank.com/apartment-closed-window-s2387.html) by BigSoundBank |
+| `siren-far.mp3` | Somebody else's night | [Distant siren, Toronto rooftops](https://freesound.org/people/TRP/sounds/568814/) by TRP |

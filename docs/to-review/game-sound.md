@@ -12,3 +12,6 @@ Choices made without asking, while putting the accepted sounds into the browser 
 | 6 | The iPhone's silent switch | It silences the game, and your own music plays on | Apple's rule for games like this | Always heard, and your music stops |
 | 7 | Mute | A switch at the top of Settings, Sound | One place, and the sliders keep their positions | A speaker button on the screen all the time |
 | 8 | A text while the phone is in your hand | A soft ping instead of the buzz on the table | It isn't lying on the table | The buzz every time |
+| 9 | The evening behind the wall | Voices of neighbors at home, from 17:00 to 22:00, loudest at the front door | It tells you the time without a clock, as in [the sound plan](../audio/README.md#a-day-in-version-one) | 4C's record through the wall. It comes with the music |
+| 10 | How often something comes by itself | Every 25 to 75 seconds, one of what fits the place and the hour. Never while a customer stands in the door | Our plan wants about fifteen in a 15-minute day | Rarer or more often, with `ODD_EVERY` in `sound-picks.js` |
+| 11 | How loud the places are | Well under what your hands do | A room that is always loud tires you | Louder or quieter with the Background slider, or `PLACES` in `sound-picks.js` |
