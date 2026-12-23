@@ -17,16 +17,17 @@ const PULL_PX = 46;    // how far a pinch has to travel before the pod comes off
 const PART_PX = 30;    // how far a finger pushes the bud aside
 const HOLD_MS = 220;   // how long a finger rests before it has a grip
 const LEAVE_MS = 1600; // how long "some are left" stays up before the screen goes
+const DONE_MS = 1600;  // and how long the last pod's good news does
 const TURN = 0.014;    // radians for each pixel dragged
 const TIERS = [252, 215, 178, 141, 104, 68];
 const PODS = [[1, 16], [-11, 9], [11, 10]]; // where a joint's pods hang, behind its bud
 const HINTS = {
-  close: 'Drag to turn the plant. Tap a joint to look closer.',
-  hold: 'Drag to turn. Hold a joint to part its bud.',
+  close: 'Drag to turn the plant. Tap a bud to look closer.',
+  hold: 'Drag to turn. Hold a bud to part it.',
   shut: 'Push the bud aside to look behind it.',
   pods: 'Male flowers. Pull each pod off.',
   hairs: 'Only pale hairs here. Nothing to pick.',
-  clear: 'This joint is clear now.',
+  clear: 'Nothing left on this one.',
   stays: 'Buds and leaves stay on.',
   grip: 'Now pull: one pod comes off.',
 };
@@ -109,7 +110,7 @@ export function createFlowers(game, { variant = 'close' } = {}) {
         <g data-at="plant"></g><g data-at="grip"></g>
       </svg>
       <div class="fl-loupe" data-at="loupe" hidden>
-        <svg viewBox="-36 -37 72 72" data-at="lens" role="button" tabindex="0" aria-label="The joint up close"></svg>
+        <svg viewBox="-36 -37 72 72" data-at="lens" role="button" tabindex="0" aria-label="Up close"></svg>
         <button type="button" class="btn" data-act="back">Back to the plant</button>
       </div>
     </div>
@@ -186,7 +187,10 @@ export function createFlowers(game, { variant = 'close' } = {}) {
     picked.add(i);
     game.sound('Snip');
     game.buzz();
-    if (!toGo()) game.sound('StepDone');
+    if (!toGo()) {
+      game.sound('StepDone');
+      leaving = setTimeout(() => { leaving = 0; game.close(); }, DONE_MS);
+    }
     draw();
     count();
     return true;

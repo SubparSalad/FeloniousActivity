@@ -38,8 +38,8 @@ const seedSvg = (i) => {
 };
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const harvest = (seed) => `in ${count(seed.days, 'day')}`;
-const flowering = (seed, nightHours) => (seed.byLight ? `When its nights are ${nightHours} dark hours, unbroken` : 'On its own clock, no timer');
+const harvest = (seed) => `about ${count(seed.days, 'day')}`;
+const flowering = (seed, nightHours) => (seed.byLight ? `With ${nightHours}+ dark hours every night` : 'On its own clock, no timer');
 const blurb = (seed) => `${seed.blurb.split('. ')[0]}.`;
 
 // What one face of a packet prints. Name, price and how it flowers sit in the
@@ -88,6 +88,7 @@ export function createPackets(game, { variant = 'hand' } = {}) {
   let packets = [];
   let held = null;   // hand: the packet in your hand. pot: the one last touched
   let chosen = null;
+  let leaving = 0;     // planted: the screen is about to go
   let grip = null;
   let asked = null;  // pot: a first tap on the pot asked about this packet
   let note = '';     // pot: what the pot said when tapped with no packet touched yet
@@ -263,6 +264,7 @@ export function createPackets(game, { variant = 'hand' } = {}) {
     game.sound('Soil');
     game.buzz();
     layout();
+    leaving = setTimeout(() => { leaving = 0; game.close(); }, 1600);
   }
 
   // A tap on the pot asks first. Only a second tap, or a drag, plants.
@@ -414,6 +416,8 @@ export function createPackets(game, { variant = 'hand' } = {}) {
       if (stale) layout();
     },
     closed() {
+      clearTimeout(leaving);
+      leaving = 0;
       grip = null;
       asked = null;
       note = '';

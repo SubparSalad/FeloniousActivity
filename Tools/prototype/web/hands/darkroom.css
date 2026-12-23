@@ -6,6 +6,8 @@
 
 /* A short head, so the drawing gets the room. All of its text follows the Text size setting. */
 .darkroom .hand-head { padding: 6px 12px 4px; }
+.darkroom .dark-slot { padding-right: 70px; }
+.darkroom .dark-top { padding-right: 82px; }
 .dark-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; }
 .darkroom .hand-head h2 { margin: 0; font-size: var(--fs-caption); line-height: 1.2; }
 .dark-when { color: #8693ad; font-size: var(--fs-small); }

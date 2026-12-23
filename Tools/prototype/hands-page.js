@@ -25,8 +25,6 @@ const TUNING = {
   NightHoursNeeded: 12,  // unbroken dark hours a flowering plant needs
   WindowLightFrom: 6,    // the window lights the room from this hour
   WindowLightTo: 20,     // until this one
-  NightStartHour: 22,    // your sleep, as in DT_GameRules
-  WakeUpHour: 7,
   MaleFlowers: 5,        // flowers a second broken night puts on the plant
 };
 
@@ -38,12 +36,12 @@ const SEEDS = [
 ];
 
 const fresh = () => ({
-  hour: 1,       // an hour after that lamp goes off
+  clock: { hour: 1 },     // an hour after that lamp goes off
   room: { light: true },
   closet: { open: false },
   // A plant that flowers by light, in the dark hours of its night.
   plant: { byLight: true, dark: true, broken: false, males: TUNING.MaleFlowers, picked: 0 },
-  pot: { water: 0.3 },
+  pot: { soilWater: 0.3 },
   timer: { on: 6, off: 0 },   // 18 hours of light: too long to flower
   seeds: SEEDS,
   chosen: null,
@@ -59,7 +57,8 @@ let variant = '';
 let screen = null;
 const chosenWay = {};
 
-const ui = () => ({ rules: { tuning: TUNING }, view });
+// Shaped like the game's: your sleep hours sit in rules, as DT_GameRules has them.
+const ui = () => ({ rules: { tuning: TUNING, nightStartHour: 22, wakeUpHour: 7 }, view });
 const $ = (id) => document.getElementById(id);
 
 function heard(command) {
@@ -75,7 +74,7 @@ function apply(command) {
   else if (verb === 'closet') view.closet.open = a === 'open';
   else if (verb === 'flower' && a === 'pick') view.plant.picked += 1;
   // The core's rule, stood in: any look into a lit room breaks the plant's night.
-  const lit = view.room.light || (view.hour >= TUNING.WindowLightFrom && view.hour < TUNING.WindowLightTo);
+  const lit = view.room.light || (view.clock.hour >= TUNING.WindowLightFrom && view.clock.hour < TUNING.WindowLightTo);
   if (view.plant.byLight && view.plant.dark && view.closet.open && lit) view.plant.broken = true;
 }
 
@@ -90,8 +89,19 @@ const game = {
   refuse(why) { sound.play('Refuse'); heard(`refused: ${why}`); },
   sound: (name) => sound.play(name),
   buzz: () => vibrate(settings, 'Small'),
-  close: () => queueMicrotask(() => show(true)),  // Stop: what you did stays
+  close: () => queueMicrotask(leave),
 };
+
+// The game would put you back in the room. Say so, and keep what you did.
+function leave() {
+  if (screen) screen.closed();
+  screen = null;
+  const card = document.createElement('div');
+  card.className = 'try-left';
+  card.innerHTML = '<p>You\'re back in the room.</p><button type="button" class="btn">Open it again</button>';
+  card.querySelector('button').addEventListener('click', () => show(true));
+  $('full').replaceChildren(card);
+}
 
 function show(keep = false) {
   if (screen) screen.closed();
@@ -125,4 +135,4 @@ $('again').addEventListener('click', () => show());
 show();
 
 // For the test.
-window.tryout = { get view() { return view; }, get screen() { return screen; }, get stage() { return stage.id; } };
+window.tryout = { get view() { return view; }, get screen() { return screen; }, get stage() { return stage.id; }, get left() { return !screen; } };

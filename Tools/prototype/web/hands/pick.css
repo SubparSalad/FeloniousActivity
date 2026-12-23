@@ -155,8 +155,8 @@
 
 .pk-facts > span {
   display: grid;
-  grid-template-columns: 51px 1fr;
-  column-gap: 3px;
+  grid-template-columns: max-content 1fr;
+  column-gap: 4px;
 }
 
 .pk-facts i,

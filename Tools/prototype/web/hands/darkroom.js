@@ -86,7 +86,7 @@ export function createDarkRoom(game, { variant } = {}) {
   root.className = `screen hand darkroom ${eyes ? 'eyes' : 'feel'}`;
   root.innerHTML = `
     <div class="hand-head">
-      <div class="dark-top"><h2>Dark room</h2><span class="dark-when"><span data-at="when"></span><span class="dark-night"> · the plant's night</span></span></div>
+      <div class="dark-top"><h2>Dark room</h2><span class="dark-when"><span data-at="when"></span><span class="dark-night"> · the plant's night</span></span><button type="button" class="btn quiet hand-done" data-act="done">Done</button></div>
       <div class="dark-slot">
         <p data-at="help" aria-live="polite"></p>
         <div class="dark-leak" data-at="leak" role="alert"><b>Light got in. This night is broken.</b><span data-at="more"></span></div>
@@ -116,6 +116,7 @@ export function createDarkRoom(game, { variant } = {}) {
   let broken = false;
   let weighed = false;
   let done = false;
+  let leaving = 0;     // done: the screen is about to go
   let drag = null;       // your thumb, while it's down
   let over = '';         // the thing under it
   let named = '';        // the thing whose name is showing
@@ -128,9 +129,9 @@ export function createDarkRoom(game, { variant } = {}) {
   let last = 0;
   const known = new Set();
 
-  const dayOutside = () => view.hour >= tuning.WindowLightFrom && view.hour < tuning.WindowLightTo;
+  const dayOutside = () => view.clock.hour >= tuning.WindowLightFrom && view.clock.hour < tuning.WindowLightTo;
   const lit = () => view.room.light || dayOutside();
-  const wet = () => view.pot.water >= 0.5;
+  const wet = () => view.pot.soilWater >= 0.5;
   // What's behind the door is only in reach when it's open.
   const reachable = (t) => (t.inside ? door > 0.5 : true);
   const perPx = () => 1 / svg.getScreenCTM().a; // drawing units in one screen px
@@ -150,8 +151,8 @@ export function createDarkRoom(game, { variant } = {}) {
     else if (door > 0.5) text = 'Drag the pot up and hold it to feel its weight.';
     else if (eyes) text = adapted < 1 ? 'Wait for your eyes, or feel for the handle.' : 'Pull the closet handle to the right.';
     else text = 'Slide your thumb to find the closet handle, then pull right.';
-    const more = door > 0 ? 'Shut the closet.' : 'Once only shows a sign. Two nights running brings male flowers.';
-    for (const [name, value] of [['help', text], ['more', more], ['when', clock(view.hour)], ['name', words || (named ? nameOf(named) : '')]]) {
+    const more = door > 0 ? 'Shut the closet.' : 'Broken nights can bring male flowers.';
+    for (const [name, value] of [['help', text], ['more', more], ['when', clock(view.clock.hour)], ['name', words || (named ? nameOf(named) : '')]]) {
       if (at(name).textContent !== value) at(name).textContent = value;
     }
   }
@@ -226,12 +227,13 @@ export function createDarkRoom(game, { variant } = {}) {
     if (!openSent && door > 0) {
       openSent = true;
       game.sound('Creak');
-      game.send('closet open');
+      const reply = game.send('closet open');
+      if (!reply.ok) game.refuse(reply.why);
     } else if (openSent && door === 0) {
       openSent = false;
       game.sound('DoorClose');
       game.buzz();
-      if (weighed && !broken && !done) { done = true; game.sound('StepDone'); }
+      if (weighed && !broken && !done) { done = true; game.sound('StepDone'); leaving = setTimeout(() => { leaving = 0; game.close(); }, 1600); }
       game.send('closet shut');
     }
     place();
@@ -244,7 +246,8 @@ export function createDarkRoom(game, { variant } = {}) {
     game.sound('Tap');
     game.buzz();
     if (on) adapted = 0;
-    game.send(`light ${on ? 'on' : 'off'}`);
+    const reply = game.send(`light ${on ? 'on' : 'off'}`);
+    if (!reply.ok) game.refuse(reply.why);
   }
 
   function point(event) {
@@ -389,7 +392,7 @@ export function createDarkRoom(game, { variant } = {}) {
         weighed = true;
         game.sound('Soil');
         game.buzz();
-        words = wet() ? 'Heavy. Still wet.' : 'Light. It could use water.';
+        words = wet() ? 'Heavy. Still wet.' : 'Not heavy. It needs water.';
       }
       changed = true;
     } else heldSince = 0;
@@ -425,6 +428,8 @@ export function createDarkRoom(game, { variant } = {}) {
     broken = view.plant.broken;
   }
 
+  root.querySelector('[data-act="done"]').addEventListener('click', () => game.close());
+
   return {
     el: root,
     region: 'full',
@@ -456,6 +461,8 @@ export function createDarkRoom(game, { variant } = {}) {
     },
     update(ui) { read(ui); draw(); },
     closed() {
+      clearTimeout(leaving);
+      leaving = 0;
       cancelAnimationFrame(frame);
       frame = 0;
       drag = null;

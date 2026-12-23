@@ -15,7 +15,7 @@ export function createLightSwitch(game, { variant } = {}) {
   const root = document.createElement('div');
   root.className = `screen hand lightswitch ${buttons ? 'buttons' : 'flick'}`;
   root.innerHTML = `
-    <div class="hand-head"><h2>Light switch</h2><p data-at="help" aria-live="polite"></p></div>
+    <div class="hand-head"><h2>Light switch</h2><button type="button" class="btn quiet hand-done" data-act="done">Done</button><p data-at="help" aria-live="polite"></p></div>
     <div class="switch-wall">
       <div class="switch-bulb" aria-hidden="true"></div>
       <div class="switch-plate">
@@ -40,7 +40,7 @@ export function createLightSwitch(game, { variant } = {}) {
     root.classList.toggle('on', on);
     at('state').textContent = on ? 'Light is on' : 'Light is off';
     let help = buttons ? `Press ${on ? 'OFF' : 'ON'}.` : `Flick it ${on ? 'down' : 'up'}.`;
-    if (on && view && view.closet.open) help = 'The closet is open: this light reaches the plant.';
+    if (on && view && view.closet.open && view.plant?.byLight) help = 'The closet is open: this light reaches the plant.';
     at('help').textContent = help;
     if (lever) {
       root.querySelector('.switch-slot').setAttribute('aria-checked', String(on));
@@ -63,7 +63,8 @@ export function createLightSwitch(game, { variant } = {}) {
     game.sound('PutDown');
     game.sound('Tap');
     game.buzz();
-    game.send(`light ${on ? 'on' : 'off'}`);
+    const reply = game.send(`light ${on ? 'on' : 'off'}`);
+    if (!reply.ok) { on = !on; game.refuse(reply.why); }
     draw();
   }
 
@@ -76,7 +77,7 @@ export function createLightSwitch(game, { variant } = {}) {
       byPointer = true;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, from: on, moved: false, flipped: false };
       slot.setPointerCapture(event.pointerId);
-      lever.classList.add('held');
+      lever.classList.add('grip');
     });
     slot.addEventListener('pointermove', (event) => {
       if (!drag || event.pointerId !== drag.id) return;
@@ -89,7 +90,7 @@ export function createLightSwitch(game, { variant } = {}) {
       const share = sideways ? 0 : Math.max(0, (drag.from ? dy : -dy) / THROW);
       if (share >= SNAP) {
         drag.flipped = true;
-        lever.classList.remove('held');
+        lever.classList.remove('grip');
         set(!drag.from);
         lever.style.setProperty('--at', on ? 0 : 1);
         return;
@@ -101,7 +102,7 @@ export function createLightSwitch(game, { variant } = {}) {
       if (!drag || event.pointerId !== drag.id) return;
       const tap = event.type === 'pointerup' && !drag.moved && !wandered(event);
       drag = null;
-      lever.classList.remove('held');
+      lever.classList.remove('grip');
       if (tap) set(!on);
       draw();
     };
@@ -137,8 +138,10 @@ export function createLightSwitch(game, { variant } = {}) {
   // Lets go of the lever without moving it.
   function drop() {
     drag = null;
-    if (lever) lever.classList.remove('held');
+    if (lever) lever.classList.remove('grip');
   }
+
+  root.querySelector('[data-act="done"]').addEventListener('click', () => game.close());
 
   return {
     el: root,

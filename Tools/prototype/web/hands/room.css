@@ -6,9 +6,16 @@
 }
 
 .hand-head {
+  position: relative;
   flex: 0 0 auto;
   padding: 8px 14px 4px;
 }
+
+.hand-done { position: absolute; top: 6px; right: 10px; min-height: 44px; }
+/* The words keep clear of the button. */
+.hand-head:has(.hand-done) > h2,
+.hand-head:has(.hand-done) > p,
+.dial .hand-head .dial-goal { padding-right: 70px; }
 
 .hand-head h2 {
   font-size: 20px;

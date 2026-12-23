@@ -49,7 +49,7 @@ export function createDial(game, { variant } = {}) {
   const peg = (name, label, icon) => `<g class="dial-peg ${name}" data-peg="${name}" tabindex="0" role="slider" aria-label="${label}" aria-valuemin="0" aria-valuemax="23">
     <circle r="28"/><text text-anchor="middle" y="9">${icon}</text></g>`;
   root.innerHTML = `
-    <div class="hand-head"><h2>Outlet timer</h2><p class="dial-goal" data-at="goal"></p>
+    <div class="hand-head"><h2>Outlet timer</h2><button type="button" class="btn quiet hand-done" data-act="done">Done</button><p class="dial-goal" data-at="goal"></p>
       <div class="dial-meter" data-at="meter" aria-hidden="true"></div></div>
     <svg viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet">
       <circle cx="${C}" cy="${C}" r="170" class="dial-body"/>
@@ -79,6 +79,7 @@ export function createDial(game, { variant } = {}) {
   let bed = 22;
   let up = 7;
   let drag = null;
+  let flowers = true;
 
   const night = () => span(time.off, time.on); // the plant's dark hours
   const enough = () => night() >= tuning.NightHoursNeeded;
@@ -111,13 +112,13 @@ export function createDial(game, { variant } = {}) {
     at('now').setAttribute('d', `M${spot(hour, 100).join(' ')}L${spot(hour, 113).join(' ')}`);
     at('hours').textContent = `${dark} h`;
     at('word').textContent = ok ? '✓ enough' : `${need - dark} more`;
-    at('goal').textContent = `Give the plant ${need} dark hours`;
+    at('goal').textContent = flowers ? `Give the plant ${need} dark hours` : 'This plant keeps its own clock';
     const meter = at('meter');
     if (meter.childElementCount !== need) meter.replaceChildren(...Array.from({ length: need }, () => document.createElement('i')));
     [...meter.children].forEach((bar, i) => bar.classList.toggle('full', i < dark));
-    root.classList.toggle('short', !ok);
+    root.classList.toggle('short', flowers && !ok);
     if (!ok) root.classList.remove('won');
-    at('times').textContent = `Lamp ${clock(on)} to ${clock(off)}. ${ok ? '' : 'This breaks nights.'}`;
+    at('times').textContent = `Lamp ${clock(on)} to ${clock(off)}. ${ok || !flowers ? '' : 'This breaks nights.'}`;
     at('sleeptext').textContent = `Inner band: your sleep, ${span(bed, up)} h. ${clash.length ? `Lamp on for ${clash.length} h of it.` : 'Lamp off all through it.'}`;
   }
 
@@ -147,14 +148,14 @@ export function createDial(game, { variant } = {}) {
     const command = `timer ${time.on} ${time.off}`;
     if (command === sent) return;
     sent = command;
-    if (!quiet) game.sound('Seal');
+    if (!quiet) game.sound('PutDown');
     game.send(command);
   }
 
   // Lets go of whatever the thumb had, without sending anything.
   function drop() {
     drag = null;
-    for (const held of root.querySelectorAll('.held')) held.classList.remove('held');
+    for (const held of root.querySelectorAll('.grip')) held.classList.remove('grip');
   }
 
   function point(event) {
@@ -177,7 +178,7 @@ export function createDial(game, { variant } = {}) {
       }).sort((a, b) => a.d - b.d)[0];
       if (near.d > 46) return;
       drag = { ...start, peg: near.name, lit: span(time.on, time.off) };
-      root.querySelector(`[data-peg="${near.name}"]`).classList.add('held');
+      root.querySelector(`[data-peg="${near.name}"]`).classList.add('grip');
       game.sound('PickUp');
     }
     event.preventDefault();
@@ -240,15 +241,18 @@ export function createDial(game, { variant } = {}) {
 
   function read(ui) {
     tuning = ui.rules.tuning;
-    hour = ui.view.hour;
-    bed = tuning.NightStartHour ?? 22;
-    up = tuning.WakeUpHour ?? 7;
+    hour = ui.view.clock?.hour ?? 0;
+      flowers = ui.view.plant?.byLight ?? true; // an autoflower keeps its own clock
+    bed = ui.rules.nightStartHour ?? 22;
+    up = ui.rules.wakeUpHour ?? 7;
     if (!drag) {
       time = { ...ui.view.timer };
       sent = `timer ${time.on} ${time.off}`;
     }
     draw();
   }
+
+  root.querySelector('[data-act="done"]').addEventListener('click', () => game.close());
 
   return {
     el: root,
