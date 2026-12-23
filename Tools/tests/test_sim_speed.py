@@ -167,8 +167,12 @@ class SimSpeedTest(unittest.TestCase):
         self.assertEqual(self.run_tool("--record", "Town", selling={"work": 145_000_000}), 0, self.output)
         self.assertEqual(self.rows()["Town"]["Work"], "145000000")
 
-    def test_record_writes_one_that_got_much_faster(self):
+    def test_record_writes_one_that_got_much_faster_only_when_it_is_named(self):
+        # Much less work can mean a model that stopped doing something, so somebody has to look first.
         self.assertEqual(self.run_tool("--record", selling={"work": 30_000_000}), 0, self.output)
+        self.assertEqual(self.rows()["Town"]["Work"], "100000000")
+        self.assertIn("--record Town", self.output)
+        self.assertEqual(self.run_tool("--record", "Town", selling={"work": 30_000_000}), 0, self.output)
         self.assertEqual(self.rows()["Town"]["Work"], "30000000")
 
     def test_record_refuses_one_that_stopped_doing_its_job_unless_it_is_named(self):

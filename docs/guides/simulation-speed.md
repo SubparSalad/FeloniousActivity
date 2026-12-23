@@ -66,7 +66,7 @@ The cause is in the change you just made, and it's nearly always one of three: s
 bash Tools/sim-speed.sh --record Warehouse
 ```
 
-It changes one file, `Tools/speed/simulation.csv`. Commit it together with the change, and say in the message why the game does more. Without a name, it writes only the lines that are outside their limits and leaves the rest alone, so a small second slow-down isn't written away with it. It won't write a benchmark that stopped doing its job unless you name it, and never one that did nothing at all.
+It changes one file, `Tools/speed/simulation.csv`. Commit it together with the change, and say in the message why the game does more. Without a name, it writes only the lines that are outside their limits and leaves the rest alone, so a small second slow-down isn't written away with it. It won't write a benchmark that stopped doing its job, or one that suddenly does much less work, unless you name it: less work can mean that a part of the game quietly stopped. It never writes one that did nothing at all.
 
 ## How long is that really?
 

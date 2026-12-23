@@ -114,7 +114,8 @@ def record(path, columns, table, rows, results, named, compiler):
     """Writes new numbers: for the named benchmarks, or else for those that aren't within their limits.
 
     One that is within them keeps its old numbers. If every run wrote every number, five
-    changes that each cost a little would go by without anybody seeing them."""
+    changes that each cost a little would go by without anybody seeing them. One that got much
+    faster keeps them too, until it is named: a model that stopped doing its work is faster as well."""
     refused = False
     for row, now in zip(rows, results):
         verdict, words = judge(row, now)
@@ -122,6 +123,9 @@ def record(path, columns, table, rows, results, named, compiler):
             print(f"✗ {row['Name']} isn't written: it did {now['did']:,} {now['what']}, and it was {row['Did']:,}. "
                   "The benchmark itself has to be mended (docs/guides/simulation-speed.md).")
             refused = True
+            continue
+        if verdict == FASTER and not named:
+            print(f"  {row['Name']:16} keeps its numbers, though it is {words}")
             continue
         if verdict == FINE and not named:
             print(f"  {row['Name']:16} keeps its numbers")
