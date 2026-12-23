@@ -1,6 +1,6 @@
 # Where everything stands
 
-What exists for each part of the game, what comes next and which choices are open. `python3 Tools/status.py` makes this page from what is really in the repository, so don't edit it by hand: change [the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml) and run it again.
+What exists for each part of the game, what comes next and which choices are open. `python3 Tools/status.py` makes this page from what is really in the repository, so don't edit it by hand and leave it out of pull requests: change [the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml), and the daily checks bring this page up to date. It can be a day behind.
 
 <!-- The part up to the next marker follows the Unreal project. -->
 
@@ -315,4 +315,5 @@ New ideas, by number. One gets built after you keep it.
 
 These arrived without being added to a part of the game in `Tools/status/systems.toml`.
 
+- [docs/demo-readiness.md](demo-readiness.md)
 - [docs/research/cannabis-books.md](research/cannabis-books.md)
