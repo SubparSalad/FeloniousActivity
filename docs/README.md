@@ -80,6 +80,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Playtest kit](playtest/README.md) | Watching somebody else play: what to test each build week and with whom, [the words to say](playtest/running-a-session.md), sheets to print, [what counts as a pass at the fun check](playtest/fun-check.md), [how a finding becomes a change](playtest/findings.md), and [the session log](playtest/session-log.md) that plays a session again and reports on it. |
 | [Making a build](guides/making-a-build.md) | The game as a folder that runs without Unreal: for yourself, for a tester, and what to do when it crashes for them. |
 | [Measuring speed](guides/measuring-speed.md) | Three spots in the studio, one minute each, and a script that says whether it's fast enough. |
+| [The simulation's speed](guides/simulation-speed.md) | A check that says when a change made the growing, the selling or the police much slower, played at the size the game grows to. |
 | [When the game is slow](guides/when-the-game-is-slow.md) | What to do when it isn't: find the one thing in the room that costs too much by switching things off, fix it, and track down freezes. Every click spelled out, for Linux. |
 | [Windows builds](guides/windows-builds.md) | The second drive with Windows 11, and making the Windows version there. For months 3 to 9. |
 | [Steam builds](guides/steam-builds.md) | From joining Steam to uploading a build, letting testers in and trying it on a Deck. For stage 4. |
@@ -122,4 +123,5 @@ Each guide is written when the system it covers works in the game, so guides alw
 | Adding a product or strain | Team | Products are data-driven in the build |
 | Hosting a server | Server owners | Dedicated servers run |
 
-Resume notes for unfinished work are in `docs/resume/`, such as [the debug room](resume/debug-room.md).
+- [Resume note: unbroken nights](resume/unbroken-nights.md): where the fix that makes flowering need one unbroken night stands.
+- [Resume note: the debug room](resume/debug-room.md): where making the demo room the debug room stands.
