@@ -1,0 +1,13 @@
+# Resume: the line and jar hand games (try-out page)
+
+**Status (23 December 2026):** built and tested by touch; try-out page and pull request next.
+
+**Decisions:** page side only, not wired into the game or its save. Stand-in numbers in `Tools/prototype/hands/standin.js`. Two ways per action, one marked as the pick; squeeze picks one thumb (phone games are one-handed).
+
+**Done:** `web/line.js`, `web/jars.js`, `web/handsounds.js`, `hands/` (page, pretend core, two touch tests).
+
+**Not verified:** feel, sound and vibration on a real phone. An iPhone has no vibration in a web page.
+
+**Next:** (1) the developer says which ways felt best; (2) slices 2 and 3 mount the screens and map `clip`, `weigh`, `down`, `fill`, `lid` to the C++ rules (`HangBatch`, `StemSign`, `WeightGrams`, `MoveToJar`, `SetLid`, `JarSign`, being built in the grow cycle work); (3) swap in the close-up art when it lands.
+
+**Risk:** the rules hold one harvest as one batch, and these screens show single branches and three jars.

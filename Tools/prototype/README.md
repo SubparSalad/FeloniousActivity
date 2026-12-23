@@ -70,6 +70,19 @@ A few numbers have no column in the game's tables, because they belong to this p
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
 
+## The line and the jars, not in the game yet
+
+The hand games for [the grower's cut](../../docs/proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first)'s slices 2 and 3 are built and can be tried by themselves, on stand-in numbers: hang a branch, bend its stem, weigh it, take it down, fill a jar, squeeze a bud, lift the lid. Each action has two ways, and ★ marks the one picked until a phone says otherwise. In fish, from the project's folder, with no compiler needed:
+
+```fish
+bash Tools/prototype/hands/build.sh
+python3 -m http.server 8000 --directory Saved/Hands
+```
+
+- **The screens** are `web/line.js` and `web/jars.js`, with their `.css` and `web/handsounds.js`. Each is made like the trim game: `createLine(game)` and `createJars(game)` draw what `view` says and call `game.send`, `sound`, `buzz` and `refuse`. Give `game` a `back` and they show a Back button.
+- **The pretend core** is `hands/standin.js`. Its `view` and commands are what a slice's C++ has to offer, or the screens have to be taught the real ones.
+- **Their tests** drive real touches at three phone sizes: `node Tools/prototype/hands/test-line.cjs` and `test-jars.cjs`.
+
 ## What is checked
 
 `bash Tools/test-prototype.sh` takes about a minute, and GitHub runs it when the simulation, the tables or the prototype change:
