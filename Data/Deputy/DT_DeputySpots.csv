@@ -1,0 +1,7 @@
+Name,DisplayName,Seconds,Concealment,bPlants,YouDo,Notes
+Closet,The closet,20,0,True,Open the door. It's very bright and very warm in there.,Where the plants are. Nobody misses them.
+Shelf,The shelf,12,15,False,"Jars, a radio, a tin with string in it. Open every lid.","In plain sight, so people look straight past it."
+Kitchen,The kitchen,30,45,False,"Cupboards, the fridge, every box of cereal.",The cereal box from the thirty-second hide (docs/mechanics/04-thirty-seconds-and-a-search.md).
+Mattress,The mattress,25,30,False,"Lift, look, feel along the seam, put it back.","Everybody's first idea, on both sides of the door."
+Bathroom,The bathroom,25,40,False,"The cistern lid, the laundry, the panel by the tub.",
+Floorboard,The floor,40,70,False,"On your knees, a board at a time, knocking.","The hiding spot you built yourself in version 2: Stash_Floorboard in DT_Equipment, at its best."

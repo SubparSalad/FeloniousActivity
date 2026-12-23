@@ -14,7 +14,7 @@ These steps were written ahead, without an editor to test them in. See [the note
 - [ ] You've read [how the case file works, in short](../../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short). Ten minutes, and it's the best explanation there is
 - [ ] You know this rule by heart: police here do what a news report says they do, and no more. No tactics, no equipment, no how-to, on screen or in a comment. See [the content rules](../../content-rules.md)
 
-**Two things aren't decided yet, and these weeks say so where they matter.** There's no design page for the officer on foot, so [week 45](#week-45-the-officer-on-tallow-street) uses the simplest rules that fit the case file. And nobody has said what happens if you aren't home when they come at six ([week 46](#part-1-ask-claude-for-the-morning)). Both are yours: you're the director.
+**One thing isn't decided yet, and week 46 says so where it matters.** Nobody has said what happens if you aren't home when they come at six ([week 46](#part-1-ask-claude-for-the-morning)). That one is yours: you're the director. The officer on foot in [week 45](#week-45-the-officer-on-tallow-street) has a design page of his own now, [the deputy on your street](../../street-deputy.md).
 
 ---
 
@@ -121,7 +121,7 @@ There's no meter, so the case has to reach you some other way. On some mornings 
 
 ### The simplest rules that fit
 
-This is the part with no design page. These rules use only what the case file already understands:
+The whole design is in [the deputy on your street](../../street-deputy.md), with a number for everything `DT_PatrolRules` needs. Where that page and this week differ, the page is right. These are the rules in short, and they use only what the case file already understands:
 
 | When the case is | He |
 | --- | --- |

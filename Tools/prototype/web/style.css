@@ -1973,3 +1973,244 @@ input[type="range"]::-moz-range-thumb {
 :root.calm .goal-bar i {
   transition: none;
 }
+
+/* ---------- Little rewards: cash to the strip, a ticked step, a sealed bag, a new stage ---------- */
+
+/* Drawn over the room. It takes no touch and no focus, so it can never be in the way. */
+#juice {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.juice-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1.5px solid #3f7a50;
+  border-radius: 2px;
+  background: #7cc48b;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* A tick lands on the corner of the strip for a moment when a step is done.
+   It lies over the strip, so the words don't move for it. */
+.goal-tick {
+  position: absolute;
+  left: -5px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #7cc48b;
+  color: #101215;
+  pointer-events: none;
+  opacity: 0;
+}
+
+#goalstrip.ticked .goal-tick {
+  animation: goal-tick 1.1s ease-out 1;
+}
+
+@keyframes goal-tick {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  18% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+
+  30% {
+    transform: scale(1);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* What came in, in front of the sum, and the sum's own little jump when the count ends. */
+.goal-sum {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.goal-plus {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #7cc48b;
+  color: #101215;
+  font-size: calc(12px * var(--ts));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+
+#goalstrip.gain .goal-plus {
+  animation: goal-plus 1.5s ease-out 1;
+}
+
+@keyframes goal-plus {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(-50% + 10px)) scale(0.8);
+  }
+
+  14% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  22%,
+  72% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-50% - 6px));
+  }
+}
+
+#goalstrip.paid .goal-money {
+  animation: goal-paid 0.45s ease-out 1;
+}
+
+@keyframes goal-paid {
+  35% {
+    color: #7cc48b;
+    transform: scale(1.14);
+  }
+}
+
+.goal-money {
+  transform-origin: 100% 50%;
+}
+
+/* The stamp on a bag that was just sealed. */
+.seal-stamp {
+  opacity: 0;
+  animation: seal-stamp 1.1s ease-out 0.3s 1;
+}
+
+@keyframes seal-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+
+  16% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+
+  26% {
+    transform: scale(1);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A plant in a new stage stretches once, and glints. */
+.stage-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: stage-pop 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) 1;
+}
+
+@keyframes stage-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.07, 1.1);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: glint 0.9s ease-out 1;
+}
+
+@keyframes glint {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+
+  35% {
+    opacity: 1;
+    transform: scale(1) rotate(40deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(90deg);
+  }
+}
+
+/* Reduced movement: nothing flies, jumps or stretches. The tick, the sum that came
+   in, the stamp and the glints still show, and only fade. */
+:root.calm .juice-note {
+  display: none;
+}
+
+:root.calm #goalstrip.paid .goal-money,
+:root.calm .stage-pop {
+  animation: none;
+}
+
+:root.calm #goalstrip.ticked .goal-tick,
+:root.calm #goalstrip.gain .goal-plus,
+:root.calm .seal-stamp,
+:root.calm .glint {
+  animation-name: fade-in-out;
+}
+
+@keyframes fade-in-out {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  20%,
+  70% {
+    opacity: 1;
+  }
+}

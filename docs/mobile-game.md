@@ -62,7 +62,7 @@ One small step per pull request, most noticeable first. Steps 1 to 3 only change
 | | Step | Done when |
 | --- | --- | --- |
 | 1 | **The goal strip** and the guided first minute. *Built* | A new player reaches the first sale without reading anything but the strip, and the jar and the rent are on screen all day |
-| 2 | **Juice** on cash, finished steps, sealed bags and plant stages | A sale feels like a payday with the sound off |
+| 2 | **Juice** on cash, finished steps, sealed bags and plant stages. *Built* | A sale feels like a payday with the sound off |
 | 3 | **Tomorrow, at bedtime** and a welcome back in the morning | The summary says who is coming tomorrow and how the plant stands, and the morning shows what grew overnight |
 | 4 | **Jobs and the sticker book** | The game counts the version-one achievements, the save keeps them, and old saves still open |
 | 5 | **Texts while you were out** and the streak | After a real day away, one regular has written. Computed: how much easier rent gets |

@@ -1,0 +1,3 @@
+The browser prototype rewards what you do, the second step of [the phone-game plan](../mobile-game.md). After a sale the cash flies from the jar at the door up to the goal strip, and the sum there counts up to meet it with a small buzz. A finished step gets a tick on the strip, a two-note sound and a buzz; a knock or a text that only came up gets none. A sealed bag is stamped, and a plant that reached a new stage of growing stretches and glints the next time you look at it. Nothing waits for a touch, every tap goes through while it plays, and with **Camera movement** on Reduced nothing flies or jumps. No rule changed, so saved runs carry on.
+
+Players: selling a bag in the browser game now feels like a payday, and finished steps tick off.

@@ -122,6 +122,10 @@ export function createSound(settings) {
     Nick: () => { puff('Effects', { long: 0.05, loud: 0.3, pitch: 900, width: 1 }); tone('Effects', { from: 160, to: 110, long: 0.12, loud: 0.12, shape: 'triangle' }); },
     Tap: () => tone('Effects', { from: 660, long: 0.035, loud: 0.05 }),
     Refuse: () => tone('Effects', { from: 150, to: 130, long: 0.07, loud: 0.12, shape: 'triangle' }),
+    // The rewards: the sum counting up, a step ticked off, the plant in a new stage.
+    Tally: () => [0, 0.09, 0.18, 0.27].forEach((at, i) => tone('Effects', { at, from: 880 + i * 147, long: 0.05, loud: 0.05 })),
+    StepDone: () => { tone('Effects', { from: 660, long: 0.05, loud: 0.06 }); tone('Effects', { at: 0.07, from: 990, long: 0.09, loud: 0.06 }); },
+    Grow: () => [0, 0.12, 0.24].forEach((at, i) => tone('Effects', { at, from: [523, 659, 784][i], long: 0.2, loud: 0.06, shape: 'triangle' })),
     ChainTick: () => tone('Effects', { from: 1500, long: 0.025, loud: 0.05, shape: 'square' }),
   };
 
@@ -194,6 +198,8 @@ const BUZZES = {
   Knock_Nadia: [40, 190, 40, 190, 40],
   Knock_Generic: [40, 130, 40, 130, 40],
   Small: [12],
+  Seal: [10, 40, 24],
+  Payday: [14, 50, 14, 50, 26],
 };
 
 export function vibrate(settings, name) {

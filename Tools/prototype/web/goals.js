@@ -8,6 +8,7 @@
 // line. It never reads the plant for you: after the first watering it has nothing
 // to say about water, light or when to cut.
 import { capital } from './words.js';
+import { countAt } from './juice.js';
 
 const nameOf = (ui, row) => (ui.rules.contacts.find((c) => c.row === row) || { displayName: row }).displayName;
 const sizeOf = (ui, row) => (ui.rules.packages.find((p) => p.row === row) || { displayName: row }).displayName;
@@ -98,50 +99,136 @@ export function nextGoal(ui) {
   return goal('rent', days <= 0 ? 'Rent is due today' : days === 1 ? 'Rent is due tomorrow' : `Make rent by ${weekday}`);
 }
 
-// The jar against the rent, for the bar: { text, part } with part from 0 to 1.
-export function rentProgress(ui) {
-  const { view, core } = ui;
-  const short = (cents) => core.moneyText(cents).replace(/\.00$/, '');
-  const part = view.rent.cents > 0 ? Math.min(1, view.jar.cents / view.rent.cents) : 1;
-  const made = part >= 1;
-  return { text: made ? `${short(view.jar.cents)} · rent covered` : `${short(view.jar.cents)} of ${short(view.rent.cents)} rent`, part, made };
+// Whether the line going from one step to another means the player finished the
+// first. A knock, a text or a dead plant is something that came up, not something
+// done, and a line that only waits (the rent, a caller's time) is never "done".
+const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'clear'];
+const ONLY_WAITS = ['wait', 'listen', 'rent'];
+export function stepDone(from, to) {
+  if (!from || !to || from === to) return false;
+  if (CAME_UP.includes(to) || ONLY_WAITS.includes(from)) return false;
+  // A caller at the open door without a knock on the strip turned up on their own.
+  if ((to === 'rush' || to === 'fetch') && !['knock', 'rush', 'fetch'].includes(from)) return false;
+  return true;
 }
 
-export function createGoalStrip(el, { onTap }) {
-  el.innerHTML = `<button type="button" class="goal-line"><span class="goal-text"></span><svg class="goal-go" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1 l4 4 l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="goal-rent"><div class="goal-bar"><i></i></div><span class="goal-money"></span></div>`;
+// The jar against the rent, for the bar: { text, part } with part from 0 to 1.
+// `cents` is the sum to write, which runs behind the jar while cash is counted in.
+export function rentProgress(ui, cents = ui.view.jar.cents) {
+  const { view, core } = ui;
+  const short = (sum) => core.moneyText(sum).replace(/\.00$/, '');
+  const part = view.rent.cents > 0 ? Math.min(1, view.jar.cents / view.rent.cents) : 1;
+  const made = view.rent.cents <= 0 || cents >= view.rent.cents;
+  return { text: made ? `${short(cents)} · rent covered` : `${short(cents)} of ${short(view.rent.cents)} rent`, part, made };
+}
+
+export function createGoalStrip(el, { onTap, onStep = () => {} }) {
+  el.innerHTML = `<button type="button" class="goal-line"><svg class="goal-tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 l3 3 l5 -6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="goal-text"></span><svg class="goal-go" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1 l4 4 l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="goal-rent"><div class="goal-bar"><i></i></div><span class="goal-sum"><span class="goal-plus" aria-hidden="true"></span><span class="goal-money"></span></span></div>`;
   const line = el.querySelector('.goal-line');
   const text = el.querySelector('.goal-text');
   const fill = el.querySelector('.goal-bar i');
   const money = el.querySelector('.goal-money');
-  let shownKey = '';
+  const plus = el.querySelector('.goal-plus');
+  let lastKey = '';      // the step the strip last showed, kept while a screen covers it
+  let lastDay = 0;
   let current = null;
+  let latest = null;     // the last ui, for the frames of a count
+  let shown = null;      // the sum written on the strip, in cents
+  let count = null;      // cash being counted in: { from, to, startAt, ms, frame }
   line.addEventListener('click', () => { if (current && current.spot) onTap(current); });
   // Captions sit just under the strip, however many lines it takes and whatever the text size.
   const measure = () => { if (!el.hidden) document.documentElement.style.setProperty('--goal-h', `${el.offsetHeight}px`); };
   if (window.ResizeObserver) new ResizeObserver(measure).observe(el);
 
+  // Plays a one-shot style on the strip again from its start.
+  const again = (name) => {
+    el.classList.remove(name);
+    void el.offsetWidth;
+    el.classList.add(name);
+  };
+  const write = (cents) => {
+    shown = cents;
+    const rent = rentProgress(latest, cents);
+    el.classList.toggle('made', rent.made);
+    if (money.textContent !== rent.text) money.textContent = rent.text;
+  };
+  const settle = () => {
+    if (!count) return;
+    cancelAnimationFrame(count.frame);
+    const to = count.to;
+    count = null;
+    if (to !== null && latest) write(to);
+  };
+  const frame = (now) => {
+    if (!count) return;
+    const part = (now - count.startAt) / count.ms;
+    write(countAt(count.from, count.to, part));
+    if (part >= 1) { count = null; again('paid'); return; }
+    count.frame = requestAnimationFrame(frame);
+  };
+
   return {
     // `goal` is null when there is nothing to show: no run, or a screen is up.
     update(ui, goal, here) {
       current = goal;
+      latest = ui;
       el.hidden = !goal;
-      if (!goal) { shownKey = ''; return; }
+      if (!goal) { settle(); return; }
       if (text.textContent !== goal.text) text.textContent = goal.text;
       // The arrow means "tap to turn there"; it goes once you are facing the place.
       line.classList.toggle('elsewhere', Boolean(goal.spot) && goal.spot !== here);
       line.disabled = !goal.spot || goal.spot === here;
-      if (shownKey && shownKey !== goal.key) {
-        el.classList.remove('next');
-        void el.offsetWidth; // start the little pop again
-        el.classList.add('next');
+      const day = ui.view.clock.day;
+      if (lastKey && lastKey !== goal.key && lastDay === day) {
+        again('next'); // the little pop
+        if (stepDone(lastKey, goal.key)) {
+          again('ticked');
+          onStep(lastKey, goal.key);
+        }
       }
-      shownKey = goal.key;
+      lastKey = goal.key;
+      lastDay = day;
+      const cents = ui.view.jar.cents;
       const rent = rentProgress(ui);
+      // The bar waits for cash that is still in the air.
+      const inAir = count && count.to === null && cents > count.from ? count.startAt - performance.now() : 0;
+      fill.style.transitionDelay = inAir > 0 ? `${Math.round(inAir)}ms` : '';
       fill.style.width = `${Math.round(rent.part * 100)}%`;
-      el.classList.toggle('made', rent.made);
-      if (money.textContent !== rent.text) money.textContent = rent.text;
+      if (count && count.to === null && cents > count.from) {
+        // The cash that was announced is in the jar now: count up to it.
+        count.to = cents;
+        plus.textContent = `+${ui.core.moneyText(cents - count.from).replace(/\.00$/, '')}`;
+        again('gain');
+        if (count.ms > 0) count.frame = requestAnimationFrame(frame);
+        else settle();
+      } else if (count && count.to !== null && count.to !== cents) {
+        settle(); // the jar moved again: say the truth at once
+        write(cents);
+      } else if (!count) {
+        write(cents);
+      } else if (count.to === null) {
+        count = null;
+        write(cents);
+      }
+      // A screen reader hears the real sum, never a number on its way up.
       line.setAttribute('aria-label', `Next: ${goal.text}. ${capital(rent.text)}.`);
+    },
+    // Cash is about to land in the jar: the next update counts the sum up from what
+    // is written now. `ms` of 0 writes it at once and only shows what came in.
+    pay({ delay = 0, ms = 0 } = {}) {
+      settle();
+      if (el.hidden || shown === null) return;
+      count = { from: shown, to: null, startAt: performance.now() + delay, ms, frame: 0 };
+    },
+    // Where the cash lands, for whatever flies there.
+    get moneyEl() { return money; },
+    // Between runs and overnight nothing carries over: the next line is a first line.
+    forget() {
+      lastKey = '';
+      if (count) cancelAnimationFrame(count.frame);
+      count = null;
+      shown = null;
     },
   };
 }
