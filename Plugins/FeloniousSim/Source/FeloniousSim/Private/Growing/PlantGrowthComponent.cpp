@@ -159,6 +159,7 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 		{
 			OnPlantHungry.Broadcast();
 		}
+		BroadcastNightEvents(Events);
 		OnSmell.Broadcast(PlantSim::SmellOf(Model, ModelStrain, ModelRules));
 	}
 	PublishLook();
@@ -166,6 +167,16 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 
 #if !UE_BUILD_SHIPPING
 void UPlantGrowthComponent::DebugGrowToRipe()
+{
+	DebugGrowTo(PlantSim::EStage::Ripe);
+}
+
+void UPlantGrowthComponent::DebugGrowToFlowering()
+{
+	DebugGrowTo(PlantSim::EStage::Flowering);
+}
+
+void UPlantGrowthComponent::DebugGrowTo(PlantSim::EStage Until)
 {
 	if (!HasServerAuthority() || !bRowsLoaded)
 	{
@@ -176,7 +187,7 @@ void UPlantGrowthComponent::DebugGrowToRipe()
 		PlantSeed();
 	}
 	const PlantSim::EStage Before = Model.Stage;
-	PlantSim::GrowToRipe(Model, ModelStrain, ModelRules, 24 * 200);
+	PlantSim::GrowToStage(Model, ModelStrain, ModelRules, 24 * 200, Until);
 	if (Model.Stage != Before)
 	{
 		OnStageChanged.Broadcast(static_cast<EPlantStage>(Model.Stage));
@@ -270,9 +281,9 @@ bool UPlantGrowthComponent::CanHarvest() const
 	{
 		return false;
 	}
-	return (Look.Stage == EPlantStage::Flowering && Look.BudFill > 0.f)
-		|| Look.Stage == EPlantStage::Ripe
-		|| Look.Stage == EPlantStage::Overripe;
+	// The same rule as PlantSim::CanHarvest: even a ripe plant needs buds on it to be cut.
+	return Look.BudFill > 0.f
+		&& (Look.Stage == EPlantStage::Flowering || Look.Stage == EPlantStage::Ripe || Look.Stage == EPlantStage::Overripe);
 }
 
 void UPlantGrowthComponent::DebugSetStressAndHealth(float Stress, float Health)
@@ -284,6 +295,85 @@ void UPlantGrowthComponent::DebugSetStressAndHealth(float Stress, float Health)
 	Model.Stress = FMath::Clamp(Stress, 0.f, 1.f);
 	Model.Health = FMath::Clamp(Health, 0.f, 1.f);
 	PublishLook();
+}
+
+bool UPlantGrowthComponent::PickMaleFlowers()
+{
+	if (!HasServerAuthority() || !bHasPlant || !PlantSim::PickMaleFlowers(Model))
+	{
+		return false;
+	}
+	PublishLook();
+	return true;
+}
+
+void UPlantGrowthComponent::BroadcastNightEvents(uint32 Events)
+{
+	if (Events & PlantSim::Event::NightBroken)
+	{
+		OnNightBroken.Broadcast();
+	}
+	if (Events & PlantSim::Event::GrewMaleFlowers)
+	{
+		OnGrewMaleFlowers.Broadcast();
+	}
+	if (Events & PlantSim::Event::MaleFlowersOpened)
+	{
+		OnMaleFlowersOpened.Broadcast();
+	}
+}
+
+void UPlantGrowthComponent::DebugBreakNights(int32 Nights)
+{
+	if (!HasServerAuthority() || !bRowsLoaded || !bHasPlant)
+	{
+		return;
+	}
+	if (Model.Stage != PlantSim::EStage::Flowering || !(PlantSim::BrokenNightGain(ModelStrain, ModelRules) > 0.f))
+	{
+		ReportProblem(FString::Printf(TEXT("Debug Break Nights did nothing. %s"), *DebugDescribeNights()));
+		return;
+	}
+	for (int32 Night = 0; Night < Nights; ++Night)
+	{
+		BroadcastNightEvents(PlantSim::NightPassed(Model, ModelStrain, ModelRules, true));
+	}
+	PublishLook();
+}
+
+FString UPlantGrowthComponent::DebugDescribeNights() const
+{
+	if (!bRowsLoaded || !bHasPlant)
+	{
+		return TEXT("There is no plant in this pot.");
+	}
+	const float Gain = PlantSim::BrokenNightGain(ModelStrain, ModelRules);
+	if (!(Gain > 0.f))
+	{
+		return ModelRules.BrokenNightsToMaleFlowers > 0.f
+			? TEXT("Broken nights don't apply to this plant: it is an autoflower.")
+			: TEXT("Broken nights are switched off: BrokenNightsToMaleFlowers is 0 in this plant's rules row.");
+	}
+	if (Model.Stage != PlantSim::EStage::Flowering)
+	{
+		return TEXT("Broken nights only count while the plant is flowering.");
+	}
+	FString Flowers = TEXT("No male flowers.");
+	if (PlantSim::HasOpenMaleFlowers(Model))
+	{
+		Flowers = TEXT("Its male flowers are open and shedding pollen.");
+	}
+	else if (Model.bMaleFlowers)
+	{
+		const float HoursLeft = (1.f - Model.MaleFlowersOpen) * ModelRules.MaleFlowersOpenGameDays * static_cast<float>(PlantSim::HoursPerDay);
+		Flowers = FString::Printf(TEXT("Male flowers, open in %d in-game hours unless picked off."), FMath::CeilToInt32(HoursLeft));
+	}
+	// The plant must finish a whole night within 24 hours of the end of its last one.
+	const FString Due = Model.NightHours < 0
+		? FString(TEXT("Its nights count from the next light it sees."))
+		: FString::Printf(TEXT("Its next whole night is due within %d in-game hours."), PlantSim::HoursPerDay - Model.NightHours);
+	return FString::Printf(TEXT("Night trouble %d%%: one broken night adds %d%%. %s %s"),
+		FMath::RoundToInt(Model.NightTrouble * 100.f), FMath::RoundToInt(Gain * 100.f), *Due, *Flowers);
 }
 
 void UPlantGrowthComponent::TickTestClock()
@@ -309,6 +399,7 @@ FString UPlantGrowthComponent::GetSaveKey() const
 bool UPlantGrowthComponent::RestoreFromSave()
 {
 	USaveGameSubsystem* Save = USaveGameSubsystem::Get(this);
+	SaveRun = Save ? Save->GetRunNumber() : -1; // this is the run the pot belongs to from here on
 	const SaveSim::FSection* Section = Save ? Save->FindSection(SaveSim::Section::Plant, GetSaveKey()) : nullptr;
 	if (Section == nullptr)
 	{
@@ -379,7 +470,7 @@ void UPlantGrowthComponent::WriteToSave()
 	Pot.LampBurnDistanceCm = Lamp.BurnDistanceCm;
 	Pot.LampHeightAboveSoilCm = LampHeightAboveSoilCm;
 	Pot.bLampOn = bLampOn;
-	Save->WriteSection(SaveSim::Section::Plant, GetSaveKey(), SaveSim::WritePlant(Pot));
+	Save->WriteSection(SaveSim::Section::Plant, GetSaveKey(), SaveSim::WritePlant(Pot), SaveRun);
 }
 
 void UPlantGrowthComponent::OnRep_Look()

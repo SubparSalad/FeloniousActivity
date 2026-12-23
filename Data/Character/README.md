@@ -72,7 +72,7 @@ Voices are made with ElevenLabs voice design from the `VoiceCard`, during a paid
 
 ## Changing a table
 
-1. Edit the CSV here, in a text editor or LibreOffice Calc (save as CSV, UTF-8, commas).
+1. Edit the CSV here, in a text editor or LibreOffice Calc (save as CSV, UTF-8, commas, and leave **Detect special numbers** unticked when it opens, or a color such as `6E4431` becomes a number: [the clicks](../../docs/guides/changing-numbers.md#with-a-spreadsheet)).
 2. Run `python3 Tools/check-data.py`. It says which row and column is wrong and how to fix it.
 3. In Unreal, right-click the table and choose **Reimport**.
 

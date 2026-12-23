@@ -414,6 +414,9 @@ namespace
 	struct FRunOptions
 	{
 		bool bSaveAndReload = false; // save as the game will, quit and reload every night and once mid-afternoon on day 4
+		// With bSaveAndReload, the awkward moments as well. Each is a quit with no tidy-up, as a crash is.
+		bool bReloadEveryStep = false;     // every ten waking minutes: half way through a job, on rent day, at any hour
+		bool bReloadBetweenEvents = false; // before the player answers each text, knock and counter-offer: with somebody at the door
 		bool bTickTrays = false;     // harvested buds tick every hour, as UProductBatchComponent does when the clock drives it
 		bool bDiary = false;         // keep a line for everything that happens
 		int LogFromDay = 0;          // keep the session log the game will keep, from this day's morning on; 0 keeps none
@@ -505,6 +508,15 @@ namespace
 		EconomySim::FEvents Events;
 		std::vector<SaveSim::FBytes> FinalState;
 		int Reloads = 0;
+		// What was going on when the save was loaded, so a test can check the awkward moments were really tried.
+		int ReloadsAtDoor = 0;   // somebody was knocking, or standing in the door with a counter-offer
+		int ReloadsHaggling = 0; // of those: the counter-offer was made and not answered
+		int ReloadsTextOpen = 0; // an order text was waiting for a yes or no
+		int ReloadsBagOwed = 0;    // an order was accepted and its bag not weighed yet
+		int ReloadsBagWaiting = 0; // a sealed bag was set aside for a buyer who hadn't come for it yet
+		int ReloadsHandsBusy = 0;  // in the minutes a bag takes: it was sealed and saved, and the work not yet done
+		int ReloadsRentDay = 0;  // on the day rent is due, or the night it is taken
+		int ReloadsRentDue = 0;  // the day before, when the phone reminds you
 		float HeatVersionOneMax = 0.f;
 		int HeatVersionOneResponses = 0;
 		float HeatPreviewPeak = 0.f;
@@ -853,6 +865,55 @@ namespace
 			SaveAction({ { { SaveSim::Section::Batch, TrayKey(Index) }, false, TraySection(Index) } });
 		}
 
+		// With bReloadBetweenEvents, the game closes right here and is started again. The game wrote
+		// the money side when the clock moved and after each choice, so that is what is on disk.
+		void QuitHere(const char* When)
+		{
+			if (Options.bSaveAndReload && Options.bReloadBetweenEvents && Store)
+			{
+				SaveAction(MoneyAndShelfChanges());
+				Reload(When);
+			}
+		}
+
+		// What the player was in the middle of when the game closed.
+		void CountMoment()
+		{
+			bool bAtDoor = false;
+			bool bHaggling = false;
+			bool bTextOpen = false;
+			for (const EconomySim::FOrder& Order : Economy.Orders)
+			{
+				bAtDoor = bAtDoor || Order.Status == EconomySim::EOrderStatus::AtDoor || Order.Status == EconomySim::EOrderStatus::Haggling;
+				bHaggling = bHaggling || Order.Status == EconomySim::EOrderStatus::Haggling;
+				bTextOpen = bTextOpen || Order.Status == EconomySim::EOrderStatus::Texted;
+			}
+			const int Day = EconomySim::DayOf(Economy.Minute);
+			bool bRentDay = false;
+			bool bRentDue = false;
+			for (const EconomySim::FBillState& Bill : Economy.Bills)
+			{
+				bRentDay = bRentDay || Bill.NextDueDay == Day;
+				bRentDue = bRentDue || Bill.NextDueDay == Day + 1;
+			}
+			R.ReloadsAtDoor += bAtDoor ? 1 : 0;
+			R.ReloadsHaggling += bHaggling ? 1 : 0;
+			R.ReloadsTextOpen += bTextOpen ? 1 : 0;
+			// A bag is saved in one piece the moment it is sealed, so no save holds half a bag. What a
+			// save can hold of a job half done is its two ends: the order taken with the bag still to
+			// weigh, and the bag sealed with its buyer still to come.
+			bool bBagWaiting = false;
+			for (const FHeldBag& Held : Bags)
+			{
+				bBagWaiting = bBagWaiting || Held.OrderId >= 0;
+			}
+			R.ReloadsBagOwed += Jobs.empty() ? 0 : 1;
+			R.ReloadsBagWaiting += bBagWaiting ? 1 : 0;
+			R.ReloadsHandsBusy += !bAsleep && Economy.Minute < BusyUntil ? 1 : 0;
+			R.ReloadsRentDay += bRentDay ? 1 : 0;
+			R.ReloadsRentDue += bRentDue ? 1 : 0;
+		}
+
 		// Loads the save into a fresh copy of the game, as if the player had quit and started it again.
 		// Everything the game keeps comes back from the save: the clock, the pot, the trays, the cash
 		// jar, the regulars and their orders, the rent, the shelf of bags, the seeds and baggies left,
@@ -864,6 +925,7 @@ namespace
 			Store.emplace(Disk, "Run");
 			const SaveSim::FLoadReport Report = Store->Load(&SaveSim::CheckVersions);
 			R.Reloads += 1;
+			CountMoment();
 			if (!Report.bLoaded || !Report.bCanWrite)
 			{
 				Problem(std::string("the save didn't load ") + When + ": " + Report.Problem);
@@ -872,7 +934,16 @@ namespace
 			std::string Why;
 			SaveSim::FClockSave SavedClock;
 			const SaveSim::FSection* ClockSection = Store->Find(SaveSim::Section::Clock, "");
-			if (ClockSection == nullptr || !SaveSim::ReadClock(*ClockSection, SavedClock, Why))
+			const SaveSim::FSection* PotFound = Store->Find(SaveSim::Section::Plant, "Pot1");
+			// Closed in the run's first hour, before the pot's first write: a save without a clock or
+			// a pot is a run at its first minute with a pot nobody has touched, which is where it was.
+			const bool bNothingYet = ClockSection == nullptr && PotFound == nullptr && !bHasPlant && HourClock == At(1, Setup().Rules.WakeUpHour);
+			if (bNothingYet)
+			{
+				Plant = PlantSim::FPlant();
+				LampCm = 0.f;
+			}
+			else if (ClockSection == nullptr || !SaveSim::ReadClock(*ClockSection, SavedClock, Why))
 			{
 				Problem(std::string("no clock in the save ") + When + " " + Why);
 			}
@@ -882,19 +953,21 @@ namespace
 			}
 
 			SaveSim::FPlantSave Pot;
-			const SaveSim::FSection* PotFound = Store->Find(SaveSim::Section::Plant, "Pot1");
-			if (PotFound == nullptr || !SaveSim::ReadPlant(*PotFound, Pot, Why))
+			if (!bNothingYet)
 			{
-				Problem(std::string("the pot didn't come back ") + When + " " + Why);
-				return;
+				if (PotFound == nullptr || !SaveSim::ReadPlant(*PotFound, Pot, Why))
+				{
+					Problem(std::string("the pot didn't come back ") + When + " " + Why);
+					return;
+				}
+				if (Pot.StrainRow != W.StrainRow || Pot.RulesRow != W.PlantRulesRow)
+				{
+					Problem("the pot came back with the wrong rows: " + Pot.StrainRow + ", " + Pot.RulesRow);
+				}
+				bHasPlant = Pot.bHasPlant;
+				Plant = bHasPlant ? Pot.Plant : PlantSim::FPlant();
+				LampCm = Pot.LampHeightAboveSoilCm;
 			}
-			if (Pot.StrainRow != W.StrainRow || Pot.RulesRow != W.PlantRulesRow)
-			{
-				Problem("the pot came back with the wrong rows: " + Pot.StrainRow + ", " + Pot.RulesRow);
-			}
-			bHasPlant = Pot.bHasPlant;
-			Plant = bHasPlant ? Pot.Plant : PlantSim::FPlant();
-			LampCm = Pot.LampHeightAboveSoilCm;
 
 			for (size_t Index = 0; Index < Trays.size(); ++Index)
 			{
@@ -1467,6 +1540,7 @@ namespace
 			for (size_t Next = 0; Next < Queue.size(); ++Next)
 			{
 				const EconomySim::FEvent Event = Queue[Next];
+				QuitHere("before the player could answer"); // the phone has buzzed, or the knock has come and the door is still shut
 				R.Events.push_back(Event);
 				EconomySim::FEvents More;
 				size_t MoreLogged = 0;
@@ -1540,6 +1614,7 @@ namespace
 						Problem("the selling model has nobody at the door for a knock that was just heard");
 					}
 					LogMore();
+					QuitHere("with the door open on the chain");
 					if (BagFor(Event.OrderId) == nullptr)
 					{
 						// Still to bag: the customer waits at the chain while it's weighed.
@@ -1561,6 +1636,7 @@ namespace
 					LogMore();
 					if (Result == EconomySim::EOfferResult::Haggling)
 					{
+						QuitHere("with a counter-offer waiting for an answer");
 						Log(SessionSim::HaggleAnswered(Event.OrderId, Style.Haggle == EconomySim::EHaggleAnswer::Hold));
 						Result = EconomySim::AnswerHaggle(Economy, Setup(), Event.OrderId, Style.Haggle, More, Charm);
 					}
@@ -1848,9 +1924,9 @@ namespace
 			{
 				const FMinute Now = Economy.Minute;
 				TendTo(Now);
-				if (Options.bSaveAndReload && Now == At(4, 13))
+				if (Options.bSaveAndReload && (Now == At(4, 13) || Options.bReloadEveryStep))
 				{
-					Reload("mid-afternoon on day 4"); // a quit or a crash after the hourly write, with no tidy-up
+					Reload(Now == At(4, 13) ? "mid-afternoon on day 4" : "in the middle of a day"); // a quit or a crash after the hourly write, with no tidy-up
 				}
 				if (Now >= BusyUntil)
 				{
@@ -2222,6 +2298,53 @@ SIM_TEST("week playthrough: saving as the game will and reloading every night (a
 	std::printf("      the regulars and open orders, the rent, the shelf of bags, the seeds and baggies left,\n");
 	std::printf("      the product's name and the scale's random stream\n");
 	std::printf("    carried across by hand, as the player's own memory: which bag is for whom, and what is still to bag\n");
+}
+
+SIM_TEST("week playthrough: quitting with somebody at the door, a text unanswered, an order taken and its bag still to weigh, a bag waiting for its buyer, or on rent day plays the very same week")
+{
+	FRunOptions Awkward;
+	Awkward.bSaveAndReload = true;
+	Awkward.bReloadEveryStep = true;
+	Awkward.bReloadBetweenEvents = true;
+	FWeekResult Sum;
+	int Weeks = 0;
+	for (const FStyle* Style : AllStyles)
+	{
+		for (std::uint64_t Seed = 1; Seed <= 3; ++Seed)
+		{
+			const FWeekResult Straight = PlayWeek(*Style, Seed);
+			const FWeekResult Reloaded = PlayWeek(*Style, Seed, Awkward);
+			for (const std::string& Problem : Reloaded.Problems)
+			{
+				EXPECT_TRUE(false, std::string(Style->Name) + " seed " + std::to_string(Seed) + ": " + Problem);
+			}
+			std::string Why;
+			EXPECT_TRUE(SameWeek(Straight, Reloaded, Why), std::string(Style->Name) + " seed " + std::to_string(Seed) + ": " + Why);
+			Sum.Reloads += Reloaded.Reloads;
+			Sum.ReloadsAtDoor += Reloaded.ReloadsAtDoor;
+			Sum.ReloadsHaggling += Reloaded.ReloadsHaggling;
+			Sum.ReloadsTextOpen += Reloaded.ReloadsTextOpen;
+			Sum.ReloadsBagOwed += Reloaded.ReloadsBagOwed;
+			Sum.ReloadsBagWaiting += Reloaded.ReloadsBagWaiting;
+			Sum.ReloadsHandsBusy += Reloaded.ReloadsHandsBusy;
+			Sum.ReloadsRentDay += Reloaded.ReloadsRentDay;
+			Sum.ReloadsRentDue += Reloaded.ReloadsRentDue;
+			++Weeks;
+		}
+	}
+	// So the test can't quietly stop reaching the moments it is for.
+	EXPECT_GT(Sum.ReloadsAtDoor, 2 * Weeks, "the game was closed with somebody at the door, a few times every week");
+	EXPECT_GT(Sum.ReloadsHaggling, 0, "and with a counter-offer waiting for an answer");
+	EXPECT_GT(Sum.ReloadsTextOpen, 5 * Weeks, "the game was closed with an order text unanswered");
+	EXPECT_GT(Sum.ReloadsBagOwed, 1 * Weeks, "the game was closed with an order taken and its bag still to weigh");
+	EXPECT_GT(Sum.ReloadsBagWaiting, 1 * Weeks, "and with a sealed bag waiting for its buyer");
+	EXPECT_GT(Sum.ReloadsHandsBusy, 10 * Weeks, "and in the minutes a bag takes, after it was sealed");
+	EXPECT_GT(Sum.ReloadsRentDay, 50 * Weeks, "the game was closed all through rent day");
+	EXPECT_GT(Sum.ReloadsRentDue, 50 * Weeks, "and all through the day before, when the reminder comes");
+	std::printf("    %d weeks, the save loaded %d times: %d with somebody at the door (%d of them haggling), %d with a text unanswered,\n", Weeks,
+		Sum.Reloads, Sum.ReloadsAtDoor, Sum.ReloadsHaggling, Sum.ReloadsTextOpen);
+	std::printf("      %d with an order taken and its bag still to weigh, %d with a sealed bag waiting for its buyer,\n", Sum.ReloadsBagOwed, Sum.ReloadsBagWaiting);
+	std::printf("      %d in the minutes a bag takes (it is saved whole when it is sealed), %d on rent day\n", Sum.ReloadsHandsBusy, Sum.ReloadsRentDay);
 }
 
 SIM_TEST("week playthrough: the same seed plays the same week, and other seeds move the orders around")

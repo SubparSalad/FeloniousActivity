@@ -339,6 +339,7 @@ bool UEconomyComponent::RestoreFromSave()
 	{
 		return false;
 	}
+	SaveRun = Save->GetRunNumber(); // this is the run the money side belongs to from here on
 	// (Named ...Section so they don't hide the component's Customers and Bills tables.)
 	const SaveSim::FSection* MoneySection = Save->FindSection(SaveSim::Section::Money, FString());
 	const SaveSim::FSection* OrdersSection = Save->FindSection(SaveSim::Section::Orders, FString());
@@ -386,12 +387,12 @@ void UEconomyComponent::WriteToSave()
 	// out of step, or a bag given on credit off the regular's book.
 	FSaveActionScope SaveAction(Save);
 	SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Model, Setup);
-	Save->WriteSection(SaveSim::Section::Money, FString(), MoveTemp(Saved.Money));
-	Save->WriteSection(SaveSim::Section::Orders, FString(), MoveTemp(Saved.Orders));
-	Save->WriteSection(SaveSim::Section::Bills, FString(), MoveTemp(Saved.Bills));
+	Save->WriteSection(SaveSim::Section::Money, FString(), MoveTemp(Saved.Money), SaveRun);
+	Save->WriteSection(SaveSim::Section::Orders, FString(), MoveTemp(Saved.Orders), SaveRun);
+	Save->WriteSection(SaveSim::Section::Bills, FString(), MoveTemp(Saved.Bills), SaveRun);
 	if (Saved.bHasRegulars)
 	{
-		Save->WriteSection(SaveSim::Section::Regulars, FString(), MoveTemp(Saved.Regulars)); // demo version 3
+		Save->WriteSection(SaveSim::Section::Regulars, FString(), MoveTemp(Saved.Regulars), SaveRun); // demo version 3
 	}
 }
 

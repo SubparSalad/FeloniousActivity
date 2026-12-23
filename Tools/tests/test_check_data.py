@@ -41,6 +41,19 @@ def cells(*texts):
     return [check_data.Cell(text, 1, 1) for text in texts]
 
 
+def cut_at_semicolons(text):
+    """A table the way LibreOffice saves it after opening it with Semicolon ticked next to Comma. That was how its Text
+    Import window came until version 25.2, and it still is once somebody picks "Separated by" there. A cell without
+    quotes is cut in two at each semicolon, and every line gets empty cells at its end until all are as long as the
+    longest."""
+    lines = [[piece for cell in line.cells for piece in ([cell.text] if cell.quoted else cell.text.split(";"))]
+             for line in check_data.parse_csv(text)]
+    width = max(map(len, lines))
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows(line + [""] * (width - len(line)) for line in lines)
+    return out.getvalue()
+
+
 class Workshop(unittest.TestCase):
     """A copy of the real tables to break, one mistake at a time."""
 
@@ -175,6 +188,40 @@ class TheWholeFile(Workshop):
         lines = cells_of(path.read_text(encoding="utf-8"))
         path.write_text("\n".join(";".join(line) for line in lines), encoding="utf-8")
         self.assert_says("Data/Economy/DT_GradePrices.csv", "semicolons", "Field delimiter", count=1)
+
+    def test_a_spreadsheet_that_cut_cells_in_two_at_semicolons(self):
+        # Every table went through LibreOffice 24.2 and back, opened the way its window came. Nine came back with a cell
+        # cut in two, and for each the check said to delete a comma in the first line, which helps nobody: every other
+        # line has that comma too. Whichever tables have such a cell today, each gets one message with the way out.
+        cut = {}
+        for path in sorted((self.root / "Data").rglob("*.csv")):
+            before = path.read_text(encoding="utf-8")
+            after = cut_at_semicolons(before)
+            rows = [new[0] for old, new in zip(cells_of(before), cells_of(after)) if len(new) > len(old) and any(new[len(old):])]
+            if rows:
+                path.write_text(after, encoding="utf-8")
+                cut[path.relative_to(self.root).as_posix()] = rows
+        self.assertIn("Data/Story/Tokens.csv", cut, "no cell of Tokens.csv has a semicolon and no quotes any more: plant one here")
+        said = self.assert_says("Discard Changes", "only Comma", count=len(cut))
+        self.assertNotIn("comma too many", said)
+        for table, rows in cut.items():
+            with self.subTest(table=table):
+                message = next(lines for lines in said.split("  ✗ ")[1:] if lines.startswith(f"{table}:1:"))
+                self.assertIn("semicolon", message)
+                self.assertIn(f"row {rows[0]}" if len(rows) == 1 else f"{len(rows)} rows, {rows[0]} first", message)
+
+    def test_a_comma_too_many_after_the_column_names(self):
+        self.replace("Economy/DT_GradePrices.csv", "PriceMultiplier,Notes", "PriceMultiplier,Notes,")
+        said = self.assert_says("Data/Economy/DT_GradePrices.csv:1:", "comma too many", count=1)
+        self.assertNotIn("spreadsheet", said)
+
+    def test_an_empty_column_a_spreadsheet_left_behind(self):
+        # A column somebody emptied in a spreadsheet is still saved, as a comma at the end of every line. Nothing was
+        # cut in two, so the advice stays what it was.
+        path = self.root / "Data/Economy/DT_GradePrices.csv"
+        path.write_text("".join(line + ",\n" for line in path.read_text(encoding="utf-8").splitlines()), encoding="utf-8")
+        said = self.assert_says("Data/Economy/DT_GradePrices.csv:1:", "comma too many", count=1)
+        self.assertNotIn("cut", said)
 
     def test_the_wrong_letters_encoding(self):
         path = self.root / "Data/Economy/DT_GradePrices.csv"
