@@ -51,8 +51,6 @@ DATA_README = "Data/README.md"
 # Tables and models that a design proposes and nobody has made yet. Add a name here when
 # a doc proposes one, and take it out when it arrives in Data/ or SourceArt/.
 PROPOSED = {
-    # docs/first-ten-minutes.md
-    "DT_Onboarding",
     # docs/mechanics/
     "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HidingSpots", "DT_Items",
     "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
