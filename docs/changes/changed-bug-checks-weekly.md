@@ -1,0 +1,1 @@
+The bug checks run once a week now, on Tuesdays, instead of every day. That is also when the [bug page](../bug-hunt/README.md) and the [status page](../status.md) are brought up to date, so a bug written down in between shows up there within a week.

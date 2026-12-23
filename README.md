@@ -80,7 +80,7 @@ Day to day, from the repository folder:
 | `bash Tools/check-repo.sh` | Run before every push. Checks big files are in Git LFS and nothing generated is committed, then checks the data tables, the long climb's pacing and the docs |
 | `python3 Tools/check-data.py` | Checks every cell of the data tables in `Data/` before you import them, and says what to put where one is wrong ([how to read it](docs/guides/changing-numbers.md)) |
 | `python3 Tools/check-docs.py` | Checks the docs: every link and file name |
-| `python3 Tools/status.py --check` | Says whether the list of parts still fits the repository after you add a page, a table or code. Without `--check` it brings [the project status](docs/status.md) up to date, which the daily checks do and pull requests don't. `--page` builds it as a page for a phone |
+| `python3 Tools/status.py --check` | Says whether the list of parts still fits the repository after you add a page, a table or code. Without `--check` it brings [the project status](docs/status.md) up to date, which the weekly bug checks do on Tuesdays and pull requests don't. `--page` builds it as a page for a phone |
 | `python3 Tools/story.py build` | Checks the dialogue tables and rebuilds the readable script after you edit a line |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's floor plan and redraws it after you move something |
 | `python3 Tools/preview-hallway.py` | Draws what you see of the hallway through the door's chain gap and through the peephole |
@@ -96,7 +96,7 @@ Day to day, from the repository folder:
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
 | `python3 Tools/test-tools.py` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
-| `python3 Tools/bugs.py` | Makes the [bug hunt page](docs/bug-hunt/README.md) from one small file for each bug ([how](docs/bug-hunt/how-to.md)). The daily bug checks run it |
+| `python3 Tools/bugs.py` | Makes the [bug hunt page](docs/bug-hunt/README.md) from one small file for each bug ([how](docs/bug-hunt/how-to.md)). The weekly bug checks run it on Tuesdays |
 | `python3 Tools/changes.py` | Shows the changes waiting for the changelog and the next patch notes. `--gather` puts them there ([how](docs/changes/README.md)) |
 
 ## Docs
