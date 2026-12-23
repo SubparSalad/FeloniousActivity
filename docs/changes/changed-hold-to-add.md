@@ -1,0 +1,3 @@
+At the browser prototype's scale, holding **Tap or hold to add** keeps dropping buds on the pan until you let go, one grab every 0.3 seconds. **Take back**, the tray and the pan work the same way, by finger, mouse and keyboard, and a tap is still one grab. Nothing stops at the right weight by itself: seeing the number come and letting go in time is the player's job. The beat was worked out for a player who needs a third of a second to react, and is in `Tools/prototype/tuning.csv`. The rules and saved runs are the same.
+
+Players: hold the Add button at the scale and it keeps adding until you let go, so filling a bag takes far fewer taps.

@@ -1,9 +1,10 @@
-// The scale and the bags, close up. Tap the tray to drop buds on the pan, tap
-// the pan to take some back, and hold to seal. The scale's own display is the
-// only number: nothing here says whether a sealed bag came out light.
+// The scale and the bags, close up. Tap the tray to drop buds on the pan, or hold it to
+// keep dropping them. The pan gives them back the same way, and a hold seals. The scale's
+// own display is the only number: nothing here says whether a sealed bag came out light,
+// and nothing but the player's own hand stops a hold at the right weight.
 
 import * as art from './art.js';
-import { painter, setHtml, wireHold } from './dom.js';
+import { painter, setHtml, wireHold, wireRepeat } from './dom.js';
 import { bagPiles } from './table.js';
 import { capital, escapeHtml, reasonText, sizeText } from './words.js';
 
@@ -32,7 +33,7 @@ export function createStation(game) {
     </div>
     <div class="station-foot">
       <div class="seg-row"><span class="seg-name">Grab</span><div class="seg" data-at="grabs"></div></div>
-      <div class="pair"><button class="btn" data-act="take" data-at="take">Take back</button><button class="btn primary" data-act="add" data-at="add">Add</button></div>
+      <div class="pair"><button class="btn" data-act="take" data-at="take">Take back</button><button class="btn primary" data-act="add" data-at="add">Tap or hold to add</button></div>
       <div class="pair"><button class="btn quiet" data-act="away">Step away</button><button class="btn fills" data-at="seal"><span data-label data-press="Press to seal">Hold to seal</span></button></div>
     </div>`;
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
@@ -101,13 +102,21 @@ export function createStation(game) {
     const reply = game.send(`${verb} ${grab}`);
     if (reply.ok) game.sound('Buds');
     else game.refuse(reply.why);
+    return reply.ok;
   }
+
+  // The buttons, and the tray and the pan themselves: a tap is one grab, and holding goes on
+  // grabbing at one steady beat, slow enough to let go in time.
+  const hands = [...root.querySelectorAll('[data-act="add"], [data-act="take"]')].map((button) => wireRepeat(button, {
+    delay: () => ui.rules.tuning.HoldGrabDelayMs,
+    every: () => ui.rules.tuning.HoldGrabEveryMs,
+    onStep: () => move(button.dataset.act),
+  }));
 
   root.addEventListener('click', (event) => {
     const button = event.target.closest('[data-act]');
     if (!button) return;
     const { act, row } = button.dataset;
-    if (act === 'add' || act === 'take') move(act);
     if (act === 'size') { game.send(`size ${row}`); game.sound('Tap'); }
     if (act === 'grab') { grab = row; game.sound('Tap'); draw(); }
     if (act === 'tray') { const reply = game.send(`tray ${row}`); if (!reply.ok) game.refuse(reply.why); }
@@ -140,6 +149,9 @@ export function createStation(game) {
     update(next) {
       ui = next;
       draw();
+    },
+    closed() {
+      for (const hand of hands) hand.stop();
     },
     bagSealed(number) {
       sealed = number;
