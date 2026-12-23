@@ -7,6 +7,7 @@
 // so a saved run, an old save and a run that started without it all get the right
 // line. It never reads the plant for you: after the first watering it has nothing
 // to say about water, light or when to cut.
+import { bookCount, bookOpen } from './book.js';
 import { capital } from './words.js';
 import { countAt } from './juice.js';
 
@@ -25,11 +26,13 @@ function pileFor(view, size, held) {
 
 // Whether what's in hand covers this order and the ones already said yes to. A sealed bag
 // counts as the size written on it, which is all the player knows. Two trays don't go on
-// the pan together, so each bag still to be made has to come out of one tray.
-export function canFill({ bags, trays, scale, orders }, packages, order) {
+// the pan together, so each bag still to be made has to come out of one tray. The bag being
+// haggled over is already the haggler's: neither it nor their order is counted.
+export function canFill({ bags, trays, scale, orders, door }, packages, order) {
   const grams = (row) => packages.find((p) => p.row === row)?.grams || 0;
-  const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling'].includes(o.status));
-  const sealed = bags.map((b) => grams(b.size));
+  const offered = door?.caller?.status === 'Haggling' ? door.caller : null;
+  const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling'].includes(o.status) && o.id !== offered?.order);
+  const sealed = bags.filter((b) => !offered || b.number !== offered.bag).map((b) => grams(b.size));
   const loose = trays.map((t) => t.grams + (t.key === scale.tray ? scale.reading : 0));
   const slack = 0.05; // the weights arrive rounded to a tenth
   let baggies = scale.baggies;
@@ -148,14 +151,16 @@ export function rentProgress(ui, cents = ui.view.jar.cents) {
   return { text: made ? `${short(cents)} · rent covered` : `${short(cents)} of ${short(view.rent.cents)} rent`, part, made };
 }
 
-export function createGoalStrip(el, { onTap, onStep = () => {} }) {
+export function createGoalStrip(el, { onTap, onStep = () => {}, onBook = () => {} }) {
   el.innerHTML = `<button type="button" class="goal-line"><svg class="goal-tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 l3 3 l5 -6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="goal-text"></span><svg class="goal-go" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1 l4 4 l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="goal-rent"><div class="goal-bar"><i></i></div><span class="goal-sum"><span class="goal-plus" aria-hidden="true"></span><span class="goal-money"></span></span></div>`;
+    <div class="goal-rent"><div class="goal-bar"><i></i></div><span class="goal-sum"><span class="goal-plus" aria-hidden="true"></span><span class="goal-money"></span></span><button type="button" class="goal-book" hidden></button></div>`;
   const line = el.querySelector('.goal-line');
   const text = el.querySelector('.goal-text');
   const fill = el.querySelector('.goal-bar i');
   const money = el.querySelector('.goal-money');
   const plus = el.querySelector('.goal-plus');
+  const book = el.querySelector('.goal-book');
+  book.addEventListener('click', () => onBook());
   let lastKey = '';      // the step the strip last showed, kept while a screen covers it
   let lastDay = 0;
   let current = null;
@@ -236,6 +241,14 @@ export function createGoalStrip(el, { onTap, onStep = () => {} }) {
       } else if (count.to === null) {
         count = null;
         write(cents);
+      }
+      // The sticker book, once there is something in it or the first day is over.
+      book.hidden = !bookOpen(ui.view);
+      if (!book.hidden) {
+        const count = bookCount(ui);
+        const label = `★ ${count.have}/${count.of}`;
+        if (book.textContent !== label) book.textContent = label;
+        book.setAttribute('aria-label', `Sticker book, ${count.have} of ${count.of}`);
       }
       // A screen reader hears the real sum, never a number on its way up.
       line.setAttribute('aria-label', `Next: ${goal.text}. ${capital(rent.text)}.`);

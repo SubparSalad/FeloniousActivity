@@ -46,9 +46,11 @@ The game's simulation code: the plant and its strains and genetics, saving and l
 | Money signals | `Public/Laundering/MoneySignals.h` | The facts the money model hands the case file: a big cash day, split deposits, a big cash purchase, a front's books that don't add up and a lifestyle gap. What police make of them is the case file's job. |
 | Case file | `Public/Case/CaseModel.h` and `Private/Case/CaseModel.cpp` | The case the police build against the player, in plain C++: evidence items with a source, a strength, links and a chain of custody; how heat, sales to an undercover officer, searches and money signals add to it; the three lines (reasonable suspicion, probable cause, beyond a reasonable doubt); a detective who reviews it daily and asks a judge for warrants; what the player can do to weaken it; and the arrest report handed on to booking, bail and court. Also the glue that hands the money model's signals to it. Stage 2; switched off in the demo. |
 | Case data rows | `Public/Case/CaseDataRows.h` | The row types for `DT_CaseRules`, `DT_CaseEvidence`, `DT_CaseFeeds`, `DT_CaseWarrants` and `DT_CaseCharges`, and the step that copies them into the case file. |
+| Financial investigator | `Public/Investigator/InvestigatorModel.h` and `Private/Investigator/InvestigatorModel.cpp` | The detective who follows the money when the drug evidence is thin, in plain C++. Stage 3; switched off in the demo. [How it works](#how-the-financial-investigator-works-in-short). |
 | After an arrest | `Public/Custody/CustodyModel.h` and `Private/Custody/CustodyModel.cpp` | From the handcuffs to the end of the sentence, in plain C++: booking, bail and the ways out, the week on bail with its appointments, rules and strikes, the rulings, the offers, the odds, the verdict and the ladder of sentences. It argues through the case file's own code. Stage 2; switched off before then. |
 | Before an arrest | `Public/Custody/CustodyPast.h` and `Private/Custody/CustodyPast.cpp` | Reads what helps the player from the systems that already keep it: who'd speak for them, whether the rent was on time, a job on the books, a customer who owes them. |
 | What an arrest takes | `Public/Custody/CaughtKeeps.h` and `Private/Custody/CaughtKeeps.cpp` | Applies `DT_CaughtCarryover` to the jar, the bags, the stash, the bank, the regulars and the crew, holds the rent and the landlords' letters while the player is inside, and pays bail and fines from whatever money there is. |
+| End of a run | `Public/Progression/RunEnd.h` and `Private/Progression/RunEnd.cpp` | Whether a run is still going, finished or ended in eviction, and its result card: up to three stars for never paying the rent late, a good harvest of your own that is ready to sell, and money earned by the end of the last day, with the thresholds in `DT_RunCard`. The card is taken once, and only a later eviction replaces it. Not in the game yet, and its tally isn't saved. |
 | Skill model | `Public/Progression/SkillModel.h` and `Private/Progression/SkillModel.cpp` | Eleven skills that grow by doing, in plain C++: practice from game events, recipes, study and teachers, repeats that count less, the self-taught cap, rust on Hardcore, prison routines, and what each level gives. Demo version 4 and stage 3; switched off before then. |
 | Skill hooks | `Public/Progression/SkillHooks.h` and `Private/Progression/SkillHooks.cpp` | Joins the skills to the other models: practice for growing, crafting and selling, and what a level gives back (what a good grower sees coming, a harvest guess, a steadier craft, a better haggle). |
 | What getting caught keeps | `Public/Progression/Carryover.h` and `Private/Progression/Carryover.cpp` | The percentages of `DT_CaughtCarryover`: what is left of cash, product, regulars and the rest after a warning, a raid, bail, jail, prison or a new start. Skills always stay. |
@@ -456,6 +458,30 @@ This is stage 2 work ("Heat and AI cops" in the [roadmap](../../docs/roadmap.md)
 ### The case file in Unreal (stage 2)
 
 Only the data rows are written (`Public/Case/CaseDataRows.h`; `BuildCaseData` copies the five tables into the case file and checks them). The case component comes with stage 2, because it hangs off things that don't exist yet: the heat component, the customers and the search scene. It will keep one `FCase` per player on the server, tie each new home, car or front to the player when police learn of it (`TieLink`), call `SyncHeat` with the heat model's `LifetimeAdded` and `AdvanceGameHour` once per in-game hour, call `RecordUndercoverBuy` for each sale to a customer with `bIsUndercover`, hand over the money model's signals with `RecordMoneySignals`, play a raid when the hour report says `bServeWarrant` and then call `ResolveSearch` with what police found, and call `Arrest` when the search says `bCanArrest` or an arrest warrant is served. Saves copy `FCase` as it is (a test checks it stays plain data).
+
+## How the financial investigator works, in short
+
+This is stage 3 work (the law side design's "Following the money"), built ahead and switched off. `DT_GameRules` names a row of `DT_InvestigatorRules` in its `InvestigatorRules` column: both one-room demo presets say `None`, and `FullGame` says `Stage3`. Nothing in Unreal is built for it yet.
+
+- **Who they are.** A police detective who takes an open case once the money evidence has built up and the drug evidence is still thin. They work from records, never the Cover meter's number. Not Mr. Ledbetter, who visits the laundromat ([running a front](#how-running-a-front-works-in-short)).
+- **What the player sees.** First, that somebody asked the bank about them. 7 days later the inquiry is dropped, or a letter names the unexplained money and a date to answer by, 14 days away. Unexplained means cash banked or openly spent in the last 12 weeks, beyond what their life and front pay explain. Takings a front could not have earned explain nothing.
+- **Accountant.** $1,500 of clean money explains 30% of the letter's amount. One per letter. The case has to be open, or no money is taken.
+- **Settle.** Pay 70% of what's still unexplained (30% tax, 40% penalty) in clean money. The case has to be open, or no money is taken. The inquiry ends and the case file drops the money meter's spending flags, except any a court already has. A net worth analysis already filed stays.
+- **Say nothing.** Nothing reaches the case file before the date. Then, if $5,000 or more is still unexplained, it goes in as a net worth analysis. If less, it's dropped.
+- **Go quiet.** If the case goes cold first, the inquiry goes with it. That takes months, so it doesn't stop a letter already sent. Time spent held by police doesn't count: the model's `LockedUp` call makes the bank records wait until the player is home, and gives a letter the days it had left. Nothing calls it yet. Stage 3 wires it in.
+
+To tune it, change the numbers in the `Stage3` row of [DT_InvestigatorRules.csv](../../Data/Law/DT_InvestigatorRules.csv):
+
+| Column | Now | What it changes |
+| --- | --- | --- |
+| `AssignAtMoneyStrength`, `DrugThinBelow` | 10, 35 | Money evidence that brings them in; street evidence that keeps them away |
+| `RecordsDays`, `AnswerDays` | 7, 14 | The wait for the bank records; the time to answer the letter |
+| `LookbackWeeks`, `MinUnexplainedUSD` | 12, 5000 | How far back they look; the smallest gap they care about |
+| `AccountantFeeUSD`, `AccountantExplainsPercent` | 1500, 30 | The accountant's price and how much it explains |
+| `SettleTaxPercent`, `SettlePenaltyPercent` | 30, 40 | What settling costs |
+| `FindingUnitUSD`, `CooldownDays` | 10000, 30 | Unexplained money per unit of evidence; days before a new inquiry can start |
+
+To test it, run `bash Tools/test-sim.sh` (no Unreal needed, a minute or two). Its last line should say that every test passed; this part's tests are in four files: `Tests/InvestigatorModelTests.cpp`, `Tests/InvestigatorAttackTests.cpp`, `Tests/InvestigatorBalanceTests.cpp` and `Tests/InvestigatorSaveTests.cpp`. After editing the CSV, run `python3 Tools/check-data.py` too.
 
 ## How it goes after an arrest, in short
 

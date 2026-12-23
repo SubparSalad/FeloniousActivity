@@ -237,6 +237,7 @@ namespace Proto
 				if (bHaggling)
 				{
 					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
+					Json.Int("bag", R.OfferedBag); // the one on offer is as good as gone
 				}
 				Json.Close();
 			}
@@ -275,6 +276,8 @@ namespace Proto
 		Part("can", FJson().Object().Str("soil", WhyNotSoil()).Str("seed", WhyNotSeed()).Str("pour", WhyNotPour()).Str("cut", WhyNotCut())
 			.Str("clear", WhyNotClear()).Str("stash", WhyNotStash()).Str("weigh", WhyNotWeigh()).Str("seal", WhyNotSeal())
 			.Str("accept", WhyNotAccept()).Str("sleep", "").Close().Text());
+
+		Part("book", R.Stickers.BookJson(W.Jobs));
 
 		if (R.Phase == EPhase::Summary || R.Phase == EPhase::Evicted)
 		{
@@ -359,6 +362,7 @@ namespace Proto
 		const EconomySim::FRules& Rules = Setup().Rules;
 		FJson Json;
 		Json.Object().Str("build", BuildName).Str("gameRules", GameRulesRow).Int("msPerGameMinute", W.MsPerGameMinute);
+		JobsJson(Json, W.Jobs);
 		Json.Int("wakeUpHour", Rules.WakeUpHour).Int("nightStartHour", Rules.NightStartHour).Int("visitFirstHour", Rules.VisitFirstHour).Int("startWeekday", static_cast<int>(Rules.StartDayOfWeek));
 		Json.Object("tuning");
 		for (const FTuningRow& Row : W.Tuning)

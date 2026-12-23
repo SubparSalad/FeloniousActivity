@@ -50,7 +50,7 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the week program with $("$CXX" --version | head -n 1)..." >&2
 MODELS=(Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
-  Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
+  Progression/SkillModel Progression/SkillHooks Progression/Carryover Progression/RunEnd Gear/GearModel \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog)
 OBJECTS=()
 for Model in "${MODELS[@]}"; do
@@ -68,4 +68,7 @@ printf '%s\n' "${MODELS[@]}" \
 
 # The scratch copies of Data/ that the script plays on go into the build's folder, which is removed
 # however this ends, also when nothing could tidy up: `kill -9`, or a machine out of memory.
+# A closed terminal stops the Python part, which tidies up as it goes. This script waits for it: without
+# this line it removed the folder at once, under the copies still being written, and left the folder behind.
+trap ':' HUP
 TMPDIR="$BUILD_DIR" python3 "$REPO_ROOT/Tools/balance-sweep.py" --binary "$BUILD_DIR/week-sweep" "$@"

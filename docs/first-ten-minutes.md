@@ -100,7 +100,7 @@ Version one has a stash jar of 8 g of product in the closet, from the `FrontedPr
 
 **Naming waits for the player's own harvest.** The naming prompt ("Name your product...") is one of the best moments in the loop. Because the jar comes already named Plumber's Choice, the first product the player names is the one they grew.
 
-**Without the jar**, the regulars still text from their `FirstDay`, before there's anything to sell (the week playthrough counted 9 texts turned down before the first harvest). Holding those texts back until there's product would cost money, the pacing work found, because a regular's wish to buy builds from their first day. So the phone teaches it instead: while there's nothing to sell, **Accept** is greyed with the reason "Nothing to sell yet", and only Decline works. The regular answers with their `Declined` line ("That's all right. I'll survive. Probably. LOL - Lenny") and texts again tomorrow. The player learns the phone and the regulars before the harvest, and S4 to S8 happen once the first bag is sealed.
+**Without the jar**, the regulars still text from their `FirstDay`, before there's anything to sell (the week playthrough counted 9 texts turned down before the first harvest). Holding those texts back until there's product would cost money, the pacing work found, because a regular's wish to buy builds from their first day. So the phone teaches it instead: while there's nothing to sell, **Accept** is greyed with the reason "Not enough to sell yet", and only Decline works. The regular answers with their `Declined` line ("That's all right. I'll survive. Probably. LOL - Lenny") and texts again tomorrow. The player learns the phone and the regulars before the harvest, and S4 to S8 happen once the first bag is sealed.
 
 ## How each control is introduced
 
@@ -114,7 +114,7 @@ Version one has a stash jar of 8 g of product in the closet, from the `FrontedPr
 | Lamp height (wheel on the chain) | 0:00, light from the closet | about 2:30, or never | The light pool on the soil | The pool tightens and brightens, or goes harsh white | Too close: harsh pool, then crispy tips within a game day. Too far: long, thin stems |
 | The clock | 0:00 | always | The wall clock and the window | The light changes through the day | |
 | Sleep (hold E on the mattress) | 0:00: you wake on it | about 9:30 | Darkness, and the closet light on the mattress | The summary, then the morning reveal | Never sleeping: you pass out at 2 a.m. ([below](#the-player-who-ignores-everything)) |
-| Phone (E on the table) | 0:00, face up | 0:20 to look; the first text to use | Its rattle and lit screen | Opens to the newest unread text | Ignoring it: it buzzes again, up to three times, then the order expires. Nothing to sell yet: Accept is greyed and says so |
+| Phone (E on the table) | 0:00, face up | 0:20 to look; the first text to use | Its rattle and lit screen | Opens to the newest unread text | Ignoring it: it buzzes again, up to three times, then the order expires. Not enough to sell yet: Accept is greyed and says so |
 | Harvest and trim (LMB) | 0:00, tray and scissors on the table | day 4 or 5 | The ripe look, and the night's plant line: "The plant looks finished. Tomorrow it's inventory." | The snip sound; the buds land in the tray | Cutting early: allowed, with less weight. The prompt says "Harvest (early)" while it's still flowering |
 | Scale and bags (LMB, RMB, 1 to 3, hold F) | 0:00, on the table, greyed | the first bag | The panel beside it, which shows the target once you pick a bag size | Taps, a beep when the number settles, the seal sound | A light bag: the regular grumbles at the door, Nadia by text |
 | Naming | | the first sealed bag of your own harvest | The naming prompt (`Narrator_NamePrompt_01`) | The name is on the bag's label | A real brand: "That name belongs to somebody else." |
@@ -236,7 +236,7 @@ Small additions to features that are already in [the build order](one-room-demo.
 | 8. Harvest and trim | "Harvest (early)" while flowering; the "ready" plant line | |
 | 9. The scale and the bags | The target for the picked bag size shown beside the reading; the beep when the reading has settled | Player 2 can read the weight off the scale model (already in the screens spec) |
 | 10. Name your product | The prompt on the first sealed bag of the player's own harvest only | |
-| 11. The phone | Rattle and lit screen; a buzz again each game hour, up to three times; Accept greyed with "Nothing to sell yet" while there's no product | An unread text buzzes again, and stops after three. With nothing to sell, Accept says why it's greyed |
+| 11. The phone | Rattle and lit screen; a buzz again each game hour, up to three times; Accept greyed with "Not enough to sell yet" while there isn't enough for an order | An unread text buzzes again, and stops after three. With nothing to sell, Accept says why it's greyed |
 | 12. Three regulars at the door | Each regular's knock, the door rattling, a knock again every 15 to 30 game minutes (`KnockAgainMinutes` in `DT_HallPeople`), the chain's clank; the `NoAnswer` text when they give up on a door nobody opened. `DoorWaitMinutes` in the `VersionOne` rules was raised from 60 to 120 game minutes for this (37.5 to 75 real seconds), so a first-timer busy at the scale can get to the door. The pacing work measured that it changes nothing in the economy | A missed knock ends with that regular's text. A customer you opened the door to leaves without one |
 | 13. Your price | The price starts at `StartingPricePerGramUSD` | |
 | 14. The cash jar | The jar gets fuller, with the counting sound, the moment the customer pays | |
@@ -306,7 +306,7 @@ The worry was eight new systems in two weeks. They aren't met as eight. **The fi
 
 Four things are decided here. The first is a choice between two orders that were both counted, and it is one number on the cut's preset.
 
-**1. The slow packet comes on day 3 and is offered at the first replant.** A first run starts with the quick packet only, so the first plant needs no timer and can't be lost to one. About noon on day 3 Plumber texts, and the slow packet is on the door handle. It can be read at once, and until the pot is free its prompt says "The pot's taken". The first choice is the night the first plant is cut. The number: the day the slow packet comes, 3 here.
+**1. The slow packet comes on day 3 and is offered at the first replant.** A first run starts with the quick packet only, so the first plant needs no timer and can't be lost to one. About noon on day 3 Plumber texts, and the slow packet is on the door handle, with the timer. It can be read at once, and until the pot is free its prompt says "The pot's taken". The first choice is the night the first plant is cut. The number: the day the slow packet comes, 3 here.
 
 - *Why not later.* Customers' budgets cap what sells in two weeks at about $475, so a third harvest never sells inside the run, whatever it is. Counted with the slow packet held back until the morning after the first rent: its plant is the third, it is dry on day 13 or 14, and none of it is sold before the result card. Then nothing the timer, the dark or a broken night did could reach the door, which is the one place a mistake has to arrive.
 - *What this order gives.* Counted for the slow seed the seed choice job picked, Rent Party with two of its numbers changed (shorter and hardier), planted the night the first plant is cut with the dial turned at once: ripe at noon on day 9, cut that night, dry at 11 a.m. on day 10, 36.6 g. The first bag of it is sold on day 10 in 98 of 100 weeks and on day 11 in the other two. Both rents are paid in 100 of 100 weeks by a careful player, a casual one and a careless one. A player who cuts the first plant on the morning of day 5 gets 34.6 g and the first sale on day 10 in 89 weeks, by day 12 in all.
@@ -327,7 +327,7 @@ A careful first run that cuts at night, with those in place:
 | --- | --- | --- | --- | --- |
 | 1, evening | The close look | `look`, about 7:50 p.m. | The gram left in the stash jar after Lenny's quarter | Day 1's first ten minutes stay version one's. Lenny's text about his bag has just come |
 | 2, 6 p.m. | The line | `handle`, `hang`, `bend`, and `drying` waits | Plumber's branch | The emptiest day of the week, and somebody else's bud. A knock comes first if there is one: nothing spoils in an hour |
-| 3, morning | The jars | `snapped` on waking, `squeeze` about an hour later, and `airing` waits | Plumber's branch | It hung overnight, and it goes soft again while the player is still in the room. At noon the slow packet comes, to read |
+| 3, morning | The jars | `snapped` on waking, `squeeze` about an hour later, and `airing` waits | Plumber's branch | It hung overnight, and it goes soft again while the player is still in the room. At noon the slow packet and the timer come, to read |
 | 4, morning | The loupe | `loupe`, and `ripening` waits. `ripe` when a later look finds it | The player's own plant | The hairs have turned and the plant looks ready. It isn't |
 | 4, night | The packets, and the timer | `choose` at the cut, then `dial` | The empty pot | The first harvest is hung with no line on the strip. The dial is turned the day the slow seed goes in |
 | 5 | The room's switch | `dark` at 6 p.m. | The slow plant, before its first flower | The morning is practice: the first harvest is bent, jarred and aired with no line at all. A slip on the first dark evening costs a day and nothing else (the seed choice job's measurement) |
@@ -379,7 +379,7 @@ For each slice: where the tool is first met, the mistake a first-timer is most l
 
 ### Without Plumber's branch
 
-The branch is [the director's to reverse](proposals/perfect-weed-simulator.md#one-assumption-that-is-yours-to-reverse). Without it:
+The branch is [the director's to reverse](proposals/perfect-weed-simulator.md#assumptions-that-are-yours-to-reverse). Without it:
 
 - Days 2 and 3 stay quiet, as measured: three days of the first seven with only water, lamp and a sale, against one.
 - The line, the stem and the jars are first met on the player's own first harvest. Counted: `hang`, `bend`, `choose` and `dial` together at the cut on the night of day 4, then `snapped`, `squeeze` and `dark` on day 5. Seven new steps between 10 p.m. and 6 p.m. the next day, on the harvest that pays the first rent.

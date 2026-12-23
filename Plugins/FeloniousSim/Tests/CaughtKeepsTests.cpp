@@ -1113,7 +1113,7 @@ SIM_TEST("A letter from the landlord across town waits while you're in a cell, a
 	PropertySim::FProperty Rented = PropertySim::NewProperty(Places.Data, At(1, 9));
 	EXPECT_TRUE(PropertySim::Take(Rented, Places.Data, Known, House, PropertySim::EDeal::Rent, Bill) == PropertySim::EResult::Done, "a house");
 	EXPECT_TRUE(PropertySim::Take(Rented, Places.Data, Known, StashHouse, PropertySim::EDeal::Buy, Bill) == PropertySim::EResult::Done, "and one of their own");
-	PropertySim::AdvanceTo(Rented, Places.Data, At(49, 12), Letters);
+	PropertySim::AdvanceTo(Rented, Places.Data, At(48, 12), Letters);
 	EXPECT_TRUE(PropertySim::Find(Rented, House)->OutDay == 50, "out tomorrow");
 
 	const auto After = [&](EEventType Type, int Index, FHeard& Heard)
@@ -1138,18 +1138,36 @@ SIM_TEST("A letter from the landlord across town waits while you're in a cell, a
 	FHeard Heard;
 	EXPECT_TRUE(!StillThere(Rented, 50), "with nobody arrested, it's gone tomorrow");
 	const PropertySim::FProperty Booked = After(EEventType::Booked, 0, Heard);
-	EXPECT_TRUE(StillThere(Booked, 62) && !StillThere(Booked, 63), "booked: two weeks from today");
+	EXPECT_TRUE(StillThere(Booked, 50) && !StillThere(Booked, 51), "booked: two days are left at least, the cell can run into tomorrow's bills");
 	const PropertySim::FProperty Inside = After(EEventType::WentInside, 70, Heard);
-	EXPECT_TRUE(StillThere(Inside, 83) && !StillThere(Inside, 84), "inside until day 70: two weeks from then");
+	EXPECT_TRUE(StillThere(Inside, 70) && !StillThere(Inside, 71), "inside until day 70: the one day that was left, from then");
 	const int Ankle = Later.Rung("HouseArrest");
 	const PropertySim::FProperty AtHome = After(EEventType::Sentenced, Ankle, Heard);
 	const int Freed = 49 + Later.Data.Ladder[Ankle].Days;
-	EXPECT_TRUE(StillThere(AtHome, Freed + 13) && !StillThere(AtHome, Freed + 14), "house arrest: two weeks from the last day of it");
+	EXPECT_TRUE(StillThere(AtHome, Freed) && !StillThere(AtHome, Freed + 1), "house arrest: the one day left, from the last day of it");
+	// Waited inside, then the monitor: the sentence is heard first and coming home second.
+	FCustody Anklet = NewCustody(1, At(49, 12));
+	Anklet.Phase = EPhase::ServingAtHome;
+	Anklet.Terms.Sets = static_cast<decltype(Anklet.Terms.Sets)>(1u << static_cast<unsigned>(ERuleSet::HouseArrest));
+	Anklet.Terms.Days = Later.Data.Ladder[Ankle].Days;
+	PropertySim::FProperty Worn = Rented;
+	FPlayer Wearer(49);
+	FHoldings Wears = Wearer.Has();
+	Wears.Property = &Worn;
+	Wears.PropertyData = &Places.Data;
+	FEvent Step;
+	Step.Minute = At(49, 12);
+	Step.Type = EEventType::Sentenced;
+	Step.Index = Ankle;
+	Follow(Wears, Anklet, Later.Data, Carryover(), Step, 0, Heard);
+	Step.Type = EEventType::CameHome;
+	Step.Index = 49;
+	Follow(Wears, Anklet, Later.Data, Carryover(), Step, 0, Heard);
+	EXPECT_TRUE(StillThere(Worn, Freed) && !StillThere(Worn, Freed + 1), "coming home to a monitor doesn't bring the date forward");
 	EXPECT_TRUE(Heard.Property.empty(), "nobody lost anything yet");
 
 	// Home sooner than the court said.
 	PropertySim::FProperty Early = Inside;
-	PropertySim::AdvanceTo(Early, Places.Data, At(55, 12), Letters);
 	FPlayer Player(55);
 	FHoldings Has = Player.Has();
 	Has.Property = &Early;
@@ -1159,11 +1177,12 @@ SIM_TEST("A letter from the landlord across town waits while you're in a cell, a
 	Home.Minute = At(55, 12);
 	Home.Index = 70;
 	Follow(Has, NewCustody(1, At(55, 12)), Later.Data, Carryover(), Home, 0, Heard);
-	EXPECT_TRUE(StillThere(Early, 68) && !StillThere(Early, 69), "home on day 55: two weeks from then");
+	EXPECT_TRUE(StillThere(Early, 55) && !StillThere(Early, 56), "home on day 55: the one day left, from then");
 
 	// Prison isn't on the ladder before Update 3, so this puts it there.
 	FData Prison = Later.Data;
 	Prison.Ladder[Ankle].Kind = ESentence::Prison;
+	Heard.Property.clear();
 	PropertySim::FProperty Convict = Rented;
 	Has.Property = &Convict;
 	FEvent Sentenced;
