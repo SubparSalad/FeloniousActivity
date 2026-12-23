@@ -17,6 +17,7 @@ class FAutomationTestBase;
 class UEconomyComponent;
 class UPlantGrowthComponent;
 class UProductBatchComponent;
+class UTestHallway;
 struct FEquipmentRow;
 
 namespace SimTests
@@ -71,6 +72,12 @@ namespace SimTests
 		// same week of texts. Null (and a failed test) if it couldn't start.
 		UEconomyComponent* AddMoney(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave);
 
+		// The money side and the hallway outside the front door (TestHallway.h). With bHallwayFirst
+		// the hallway starts before the money side, as it can in a level, where actors start in no
+		// fixed order. AsVersion plays the regulars of another demo version. 0 is version one. Null
+		// (and a failed test) if either couldn't start.
+		UTestHallway* AddMoneyAndHallway(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave, bool bHallwayFirst, int32 AsVersion = 0);
+
 		// Hangs a lamp like the starter one above a pot and switches it on, as BP_GrowLamp does on
 		// Begin Play: it asks the pot which notch to start on, then tells it where it hangs.
 		static void HangLamp(UPlantGrowthComponent& Plant);
@@ -92,6 +99,8 @@ namespace SimTests
 		UProductBatchComponent* Tray = nullptr;
 
 	private:
+		UEconomyComponent& MakeMoney(const FMoneyTables& Tables, bool bSave);
+
 		FActorTestSpawner Spawner;
 	};
 }

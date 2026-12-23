@@ -609,6 +609,10 @@ struct FELONIOUSSIM_API FEconomyOrderView
 	/** They asked to pay later (version 3). Accepting puts the bag on the book. */
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	bool bOnCredit = false;
+
+	/** At the door: they've seen you open it, so they have said their hello, before a save was loaded too. */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	bool bDoorAnswered = false;
 };
 
 /** One day's money, for the end-of-day summary. */

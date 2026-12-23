@@ -242,7 +242,7 @@ One mix still can't be told apart: a journal from another copy of the same run, 
 
 **Saved, but nothing shows it again yet** (found by reading the components and the build guides, for whoever builds weeks 14 to 22):
 
-- **A customer at the door.** The order comes back as *at the door*, with the door answered or not, the offer and the counter-offer. The figure in the hallway is only put there by the **Visitor Arrived** event, which isn't sent again after loading. Build the figure from the open orders in the Economy View when the level starts.
+- **A customer at the door.** The order comes back as *at the door*, with the door answered or not, the offer and the counter-offer. The knock isn't sent again after loading, so the figure in the hallway follows the Economy component's **Get Visitors At Door**, as [build week 15](../../docs/guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door) builds it.
 - **The phone's history.** Open orders come back. Texts already answered, the rent reminder and "rent taken" were one-off events and are gone after loading, and nothing says which texts were read.
 
 **Not in the save, because nothing holds it yet:** seeds from the player's own plants (the bag of seeds in **Supplies** counts shop seeds by row), trim and other waste left lying in the room (demo version 2: a craft says how much it left, by `DT_CraftItems` row, and nothing keeps it yet), and the dice of a police search of the stash, which belong to that visit. Whoever builds one of these gives it a place in the save in the same change, and `Tools/check-saves.py` stops them if they forget.
