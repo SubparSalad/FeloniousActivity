@@ -615,6 +615,7 @@ class Model:
         self.name, self.folder, self.feature, self.what, self.pivot = name, folder, feature, what, pivot
         self.slots: dict[str, list[Part]] = {}
         self.droop = False
+        self.small_color = False
         self.made = made
 
     def add(self, material, *parts):
@@ -691,9 +692,13 @@ def write_glb(model: Model, path: Path, tool: str, recipe: str) -> dict:
         if model.droop:
             color = np.ones((len(pos), 4), "<f4")
             color[:, 3] = part.alpha
-            if mat_name == "Graybox_Leaf":
+            if mat_name.startswith("Graybox_Leaf"):
                 color[:, 0] = part.along
-            attributes["COLOR_0"] = add_accessor(color, "VEC4", 5126, 34962)
+            if model.small_color:   # a byte a channel instead of four, for models with many points
+                attributes["COLOR_0"] = add_accessor(np.round(np.clip(color, 0, 1) * 255).astype("u1"), "VEC4", 5121, 34962)
+                accessors[attributes["COLOR_0"]]["normalized"] = True
+            else:
+                attributes["COLOR_0"] = add_accessor(color, "VEC4", 5126, 34962)
         indices = add_accessor(part.idx.astype(index_type[0]), "SCALAR", index_type[1], 34963)
         triangles += len(part.idx) // 3
         spec = MATERIALS[mat_name]
@@ -749,7 +754,8 @@ def part_of_name(description: str) -> str:
     return parser.parse_args().name
 
 
-def write_models(models: list[Model], tool: str, recipe: str, only: str = "") -> None:
+def write_models(models: list[Model], tool: str, recipe: str, only: str = "",
+                 kind: str = "Gray-box model", status: str = "Gray box") -> None:
     """Check every model, write its file and its row in the asset log, and print its size."""
     names = [m.name for m in models]
     if twice := sorted({n for n in names if names.count(n) > 1}):
@@ -769,7 +775,7 @@ def write_models(models: list[Model], tool: str, recipe: str, only: str = "") ->
         print(f"{rel:52} {w:7.1f} x {d:5.1f} x {h:6.1f} {info['triangles']:6d}  {', '.join(info['slots'])}")
         rows.append({
             "File": f"SourceArt/{rel}",
-            "Kind": "Gray-box model",
+            "Kind": kind,
             "Tool": tool,
             "Model": "Built from simple shapes in code, no AI service",
             "Prompt": model.what,
@@ -777,7 +783,7 @@ def write_models(models: list[Model], tool: str, recipe: str, only: str = "") ->
             "Date": model.made,
             "Plan": "Free",
             "GenerationId": f"recipe {recipe}",
-            "Status": "Gray box",
+            "Status": status,
             "Notes": model.feature,
         })
     update_asset_log(rows, tool, whole=not only)
