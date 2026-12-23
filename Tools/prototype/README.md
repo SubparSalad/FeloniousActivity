@@ -81,6 +81,7 @@ python3 -m http.server 8000 --directory Saved/Hands
 
 - **The screens** are `web/line.js` and `web/jars.js`, with their `.css` and `web/handsounds.js`. Each is made like the trim game: `createLine(game)` and `createJars(game)` draw what `view` says and call `game.send`, `sound`, `buzz` and `refuse`. Give `game` a `back` and they show a Back button.
 - **The pretend core** is `hands/standin.js`. Its `view` and commands are what a slice's C++ has to offer, or the screens have to be taught the real ones.
+- **The game doesn't ship them yet.** `Tools/build-prototype.sh` leaves them out. Together they are about 125 KB, more than the page has left under its 1200 KB limit, so the slice that mounts them has to make room.
 - **Their tests** drive real touches at three phone sizes: `node Tools/prototype/hands/test-line.cjs` and `test-jars.cjs`.
 
 ## What is checked

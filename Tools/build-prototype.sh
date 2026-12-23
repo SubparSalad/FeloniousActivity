@@ -70,6 +70,9 @@ if [[ -d "$REPO_ROOT/Tools/prototype/web" ]]; then
 else
   echo "The touch screens aren't in this branch yet, so this is the game without a page."
 fi
+# The line and jar screens are built but not in the game yet (Tools/prototype/hands/), so a phone
+# doesn't download them. The slice that puts them in takes this line out.
+rm -f "$OUT"/line.js "$OUT"/line.css "$OUT"/jars.js "$OUT"/jars.css "$OUT"/handsounds.js
 cp "$CORE"/*.js "$MADE"/*.mjs "$OUT/"
 # The page that walks through a playtest, which the PC's report uses too.
 cp "$REPO_ROOT/Tools/playtest/walk/walk.js" "$REPO_ROOT/Tools/playtest/walk/walk.css" "$OUT/"
