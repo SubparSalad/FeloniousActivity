@@ -116,6 +116,10 @@ const steps = {
     newRun(8);
     send('sleep');
     check(cell(tomorrowRows(ui(), null), 'Plant') === 'Nothing planted', 'an empty pot is said to be empty');
+    const empty = { ...view, pot: { ...view.pot, planted: false, seeds: 0 } };
+    // An evening the browser kept says nothing about seeds, so the card asks the game.
+    const card = tomorrowRows({ ...ui(), view: empty }, eveningOf(empty, empty));
+    check(cell(card, 'Plant') === 'No seeds left', `an empty packet is said: "${cell(card, 'Plant')}"`);
     const pot = { planted: true, heightCm: 49.4 };
     // Whether it is ready is for the grower to see, so these three read alike.
     const words = ['Flowering', 'Ripe', 'Overripe'].map((stage) => plantStands({ ...pot, stage }));
