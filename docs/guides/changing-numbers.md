@@ -73,6 +73,7 @@ Start with the first problem when there are several. A missing quote or comma ca
 | *only arrives in demo version 4, and this row is in version 1* | The name is right, but version one doesn't have that thing yet | Pick one of the names it lists |
 | *has to be below GradeExoticMin (90)* | Each number is fine, but the two together make no sense | Change one of the two |
 | *has to be True or False* in many rows | A spreadsheet saved `True` as `TRUE` | Press **Ctrl+H**, replace `TRUE` with `True` and `FALSE` with `False`, with the **Aa** button on so capitals count |
+| *a spreadsheet pushed text past the last column* | The spreadsheet opened the table with **Semicolon** ticked, and cut every cell that has a semicolon in two | Undo everything in that table, as it says under this list. Then make your change again, and open the table [this way](#with-a-spreadsheet) |
 | *"StreetPriceUS" is not a column of this table* | The first line got changed | Put the name it gives you. Unreal only finds a column by its exact name |
 
 **Big changes since the last commit.** The check also lists numbers that are now at least five times bigger or smaller than in your last commit, or went to or from 0, such as `was 35 and is now 350`. That's a question, not a mistake: if you meant it, carry on. If you didn't, it's an extra zero.
@@ -92,10 +93,20 @@ If nothing changed, see [When it doesn't work](build-weeks/when-it-doesnt-work.m
 
 When you like the number, commit it: [Saving your work](saving-your-work.md).
 
+## With a spreadsheet
+
+**VS Code is the safest place to change a table.** A spreadsheet such as LibreOffice Calc writes the whole file again when it saves, and one wrong tick while it opens the file cuts cells in two. If you'd still rather see columns:
+
+1. Open **LibreOffice Calc**: press the **Super** key, type `calc`, and press **Enter**. Click **File**, then **Open...**, and pick the table.
+2. A window named **Text Import** comes up before the table does. Under **Separator Options**, leave **Detected (,)** picked. A LibreOffice older than 25.2 has no **Detected**: there, and whenever you pick **Separated by** yourself, tick **Comma** and untick **Tab** and **Semicolon**. Some texts in the tables have a semicolon in them, and Calc would cut those cells in two.
+3. Further down in the same window, leave **Detect special numbers** without a tick. With it, Calc saves `True` as `TRUE` and turns a color such as `6E4431` into a huge number. Click **OK**.
+4. Change your cells, then press **Ctrl+S**. Calc asks which file format to use: click **Use Text CSV Format**.
+5. [Run the check](#3-run-the-check). Calc writes numbers its own way, `9` for `9.00` and `0.1` for `0.10`, and that changes nothing in the game.
+
 ## Good to know
 
 - **Try a number before you change it.** In the [browser prototype](../../Tools/prototype/README.md#try-a-different-number), press **Sandbox** on the title screen. It has a slider for the rent, your starting price, the first text, how fast plants grow and how long a day lasts. **Copy my numbers** there says which cell to change here.
 - **Row names** (the first cell) are how the game and the other tables find a row. Leave them alone when you tune numbers.
-- **VS Code is the safest place to edit.** A spreadsheet such as LibreOffice rewrites the whole file when it saves. If you use one, pick **Keep Current Format** when it asks, and run the check afterwards.
+- **VS Code is the safest place to edit.** A spreadsheet such as LibreOffice rewrites the whole file when it saves. If you use one, open and save the table [this way](#with-a-spreadsheet), and run the check afterwards.
 - **Change the CSV, not the table in Unreal.** The next reimport overwrites what you typed in Unreal.
 - **One number at a time** when you tune, so you know which one made the difference.

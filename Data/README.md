@@ -2,17 +2,19 @@
 
 Every number you tune in the one-room demo lives in this folder: prices, rent, customers, gear and heat. Each CSV file becomes one Unreal **data table** (the `DT_` files), so you change the game by changing a number here and reimporting, with no code. The CSV files are the source of truth: edit them here, not inside Unreal.
 
-The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md). The structs of tables a simulation reads (the game rules, the economy tables and the plant tables) live in the Felonious Sim plugin next to the code that reads them; row-structs.md links to them.
+The C++ row structs that Unreal needs to read these files, with a one-line meaning and unit for every column, are in [row-structs.md](row-structs.md). The structs of every table version one imports, and of every table a simulation reads, are real C++ in the Felonious Sim plugin; row-structs.md links to them, and holds the rest until their version is built.
 
 ## What's here
 
 | File | What it holds | Rows in version one | Rows later |
 | --- | --- | --- | --- |
 | [Core/DT_GameRules.csv](Core/DT_GameRules.csv) | Whole-game numbers: day length, starting cash, the starter strain, your price limits and starting price, when order texts and knocks come, how long a customer waits at the door, eviction. One row per preset. | `VersionOne` | `FullDemo`, `FullGame` |
+| [Core/DT_RefusedNames.csv](Core/DT_RefusedNames.csv) | Names no player may give their product: real brands, and the stash jar's own name. `Match` says whether a row refuses only the whole name (`Whole`) or any name with its words in it (`Contains`, six letters or more). Capitals, accents, spaces, hyphens and apostrophes don't count. The server's check is in the Felonious Sim plugin (`Naming/ProductName.h`). | All 49 | More as they come up |
+| [Core/DT_Onboarding.csv](Core/DT_Onboarding.csv) | The nudges for a player who stalls in [the first ten minutes](../docs/first-ten-minutes.md#nudges-for-a-player-who-stalls): what finishes each step, how long the room waits, and the sound and small movement it then plays. | All 8 | |
 | [Crafting/DT_Recipes.csv](Crafting/DT_Recipes.csv) | What you can make: inputs, output, the station and tool it needs, how long it takes and how much practice it gives. | Trim by hand, Bag it | Floorboard stash and aging it (v2), cash bricks (v3), smell-proof bags, pre-rolls, cleaning the scissors and calibrating two scales (v4), noodles, window foil, a fan box and four repairs (v5) |
-| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 21 more (v2 to v5) |
+| [Crafting/DT_RecipeSteps.csv](Crafting/DT_RecipeSteps.csv) | Each recipe's hands-on steps: the number you aim for, how close counts as perfect, and what happens if you overdo it. | 2 steps | 22 more (v2 to v5) |
 | [Crafting/DT_RecipeLearning.csv](Crafting/DT_RecipeLearning.csv) | How each recipe is learned: known from the start, found in the room, or taught by somebody. | The two recipes, known from the start | The floorboard stash and how to age it, both from the creaky board (v2), smell-proof bags from the Plumber (v4), the rest known when they arrive (v3 to v5) |
-| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 12 more (v2 to v5) |
+| [Crafting/DT_CraftItems.csv](Crafting/DT_CraftItems.csv) | Things recipes use and make that aren't gear: buds, baggies, sealed bags, trim. | 4 items | 13 more (v2 to v5) |
 | [Crafting/DT_CraftRules.csv](Crafting/DT_CraftRules.csv) | Handful, pinch and crumb sizes on the scale, what each skill level does for crafting, and the recipe notebook's numbers (version 4). One row per preset, named by `DT_GameRules`. | `VersionOne` | `Demo`, `Standard` |
 | [Crafting/DT_StashRules.csv](Crafting/DT_StashRules.csv) | How much room product and loose cash take up in a hiding spot you built, and how long it looks new. The spot itself, with its size, its smell cut and how well it hides, is its row in `DT_Equipment`. One row, `Demo`. | not used | `Demo` (v2) |
 | [Nerve/DT_NerveRules.csv](Nerve/DT_NerveRules.csv) | How long a fresh fright takes to settle, and how long a full night's sleep is. One row, `Demo`. | not used | `Demo` (v2) |
@@ -33,10 +35,10 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
 | [Growing/DT_GrowRemedies.csv](Growing/DT_GrowRemedies.csv) | What the player can do about them, and the item each uses up. | none | 7 remedies (v4) |
 | [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The trim scissors and both scales (v4). The clip fan, the filter fan, the outlet timer and the homemade fan box (v5) |
-| [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 3 in v6 |
-| [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 1 in v4 |
+| [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 4 in v6 |
+| [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 2 in v4 |
 | [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
-| [Hallway/DT_HallVisits.csv](Hallway/DT_HallVisits.csv) | Every knock and note that isn't an order: what sets it off, when it comes, how long they wait, and what they do if nobody opens. | none | 17 in v2, 1 in v4 |
+| [Hallway/DT_HallVisits.csv](Hallway/DT_HallVisits.csv) | Every knock and note that isn't an order: what sets it off, when it comes, how long they wait, and what they do if nobody opens. | none | 17 in v2, 2 in v4, 4 in v5 |
 | [Hallway/DT_HallReactions.csv](Hallway/DT_HallReactions.csv) | The signs people give when they notice something (smell, noise, a grow in sight, a long wait, a deputy). A sign shows heat that's already there and never adds any. | none | 25 in v2, 4 in v3 |
 | [Heat/DT_HeatEvents.csv](Heat/DT_HeatEvents.csv) | What raises heat, by how much, and how fast it fades. Crafting hazards are rows here too. | none | 15 events (v2), 1 (v3), 2 (v5) |
 | [Heat/DT_HeatLevels.csv](Heat/DT_HeatLevels.csv) | Heat bands from Calm to Raided and what each one can set off. | none | 6 levels (v2) |
@@ -45,7 +47,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Money/DT_MoneyLaws.csv](Money/DT_MoneyLaws.csv) | The money laws, one row per law and jurisdiction: the cash deposit report, the structuring rule, the cash purchase report and income tax, each with its limit, window or rate and an on/off switch. | not used | 4 laws (stage 3) |
 | [Money/DT_FrontTypes.csv](Money/DT_FrontTypes.csv) | Kinds of front business: price, typical weekly sales, standard hours and machines, supplies, uncounted trade and fixed costs. | not used | `Laundromat` (stage 3) |
 | [Law/DT_CaseRules.csv](Law/DT_CaseRules.csv) | How the police department works: the three lines, when a detective opens a case or lets it go cold, how much each extra source adds, confirming tips, the lab, warrants and searches, paperwork mistakes and street whispers. `DT_GameRules` names the row in `CaseRules`. | not used | `Stage2`, `Stage3`, `Update2` |
-| [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), 5 money kinds (stage 3), 4 crew kinds (Update 2) |
+| [Law/DT_CaseEvidence.csv](Law/DT_CaseEvidence.csv) | Every kind of evidence: where it comes from, how strong it is and its cap, how fast it fades, lab days, and whether it needs a detective to confirm it, an open case, or a chain of custody. | not used | 15 kinds (stage 2), the seized notebook and 5 money kinds (stage 3), 4 crew kinds (Update 2) |
 | [Law/DT_CaseFeeds.csv](Law/DT_CaseFeeds.csv) | How each heat event, money signal and crew signal becomes evidence, and how much each point adds. | not used | 18 heat events (stage 2), 5 money signals (stage 3), 4 crew signals (Update 2) |
 | [Law/DT_CaseWarrants.csv](Law/DT_CaseWarrants.csv) | What a judge needs to sign a search or arrest warrant, and how long one lasts. | not used | `Search`, `Arrest` (stage 2) |
 | [Law/DT_CaseCharges.csv](Law/DT_CaseCharges.csv) | The charges an arrest can bring: the evidence and weight each needs, how serious it is and its bail. | not used | 5 street charges (stage 2), 3 money charges (stage 3), Conspiracy (Update 2) |
@@ -122,11 +124,11 @@ The one-room demo is built in six versions ([docs/one-room-demo.md](../docs/one-
 - `DT_GameRules` also holds the small numbers of a day that every build has to agree on: `SunriseHour` and `SunsetHour` for the window, `PassOutHour` (the hour after midnight when somebody still up falls asleep on the floor), `PriceStepCents` for the phone's price slider, `ProductNameMaxLength` (24; the player's own name has its own limit in `DT_CreatorRules`), `PhoneRebuzzGameMinutes` and `PhoneRebuzzTimes` for an unread text, and `BagTextDelayGameMinutes` for the text about a light or heavy bag. In `DT_Equipment`, a watering can's `PourPotSharePerSecond` is how fast it pours, and a lamp's `HangStartCm`, `HangMinCm`, `HangMaxCm` and `HangStepCm` are its chain: where it hangs on day 1, how low and high it goes, and one notch. In `DT_RecipeSteps`, `Repeats` is how many times a step asks for its move, which is the trim mini-game's 8 cuts. The browser prototype reads all of these from here.
 - In any column, 0 means "not used in this preset". For example `VersionOne` has `FrontedDebtUSD` 0, because the shady contact arrives in version 4.
 
-Version one uses 35 rows in all: the `VersionOne` rules, three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus eleven crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each and a row that says you know them) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
+Version one uses 36 rows in all: the `VersionOne` rules, the `VersionOne` grow room rules (no air, nothing that can go wrong with a plant), three regulars and how each of them knocks, three bag sizes, the Good grade, Short Notice seeds, rent and ten starter items, plus eleven crafting rows (the `VersionOne` crafting rules, four items, and the two recipes with one step each and a row that says you know them) and the `VersionOne` skill rules, which switch skill growth off. The 15 version-one rows of `DT_Soundscape` come on top and only play sound.
 
 ## Import a table into Unreal
 
-Do this once per table, after the row structs from [row-structs.md](row-structs.md) are compiled.
+Do this once per table, after the plugin is switched on and the editor is built. The plugin brings every row struct version one needs; [row-structs.md](row-structs.md) says where each one lives.
 
 1. In the Content Browser, open `Content/FeloniousActivity/Data/`.
 2. Click **Import** and pick the CSV from this folder, for example `Data/Economy/DT_Customers.csv`.
@@ -175,6 +177,11 @@ Do this once per table, after the row structs from [row-structs.md](row-structs.
 | `DT_SoundCaptions` | `SoundCaptionRow` |
 | `DT_ScreenText` | `ScreenTextRow` |
 | `DT_Soundscape` | `SoundscapeRow` |
+| `DT_RefusedNames` | `RefusedNameRow` |
+| `DT_Onboarding` | `OnboardingRow` |
+| `DT_Characters` | `StoryCharacterRow` |
+| `DT_Barks` | `BarkRow` |
+| `DT_StoryScenes` | `StorySceneRow` |
 
 **After you change a CSV:** run the check below, then right-click the table in the Content Browser and choose **Reimport**. If Unreal can't find the file (for example after cloning the repository to another folder), it asks you to pick it again.
 
@@ -189,7 +196,7 @@ To test a change in the editor: set `RealMinutesPerGameDay` in the `VersionOne` 
 - **True and False** for yes/no columns. Those columns start with a lowercase `b`, like `bIsUndercover`, which is how Unreal names them.
 - **Row names** (first column) are one word of letters, digits and `_`, and are unique in their table. Other tables find rows by these names, so renaming one means updating every reference. Translations will find lines by them too, so once a line has shipped its row keeps its name ([why](../docs/translation.md#rules-for-writing-lines)).
 - **Text with a comma** goes in double quotes: `"Fabric pot, 11 L"`.
-- **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), save as CSV with UTF-8 and commas, and quote text cells.
+- **Any editor works.** VS Code is fine. In a spreadsheet such as LibreOffice Calc (`sudo pacman -S libreoffice-fresh`), open the table cut at commas only, and save it as CSV with UTF-8 and commas: [the clicks](../docs/guides/changing-numbers.md#with-a-spreadsheet).
 - **Check before you import:** `python3 Tools/check-data.py`. It reads every cell of every table and names the file, line, row and column of each mistake, with what to put instead. [Changing a number in the game](../docs/guides/changing-numbers.md) walks through a change click by click and explains its messages. `bash Tools/check-repo.sh` runs it too, and so does GitHub on every push.
 - **What a column accepts** (its smallest and biggest number, its words, or the table whose rows it names) is written once, in `TABLES` in `Tools/check-data.py`. If the check refuses a value you want, ask Claude to widen that column. The game refuses what the check refuses, so both move together.
 - **Adding a column or a table** means changing the CSV, its row struct (see [row-structs.md](row-structs.md) for where it lives), and its entry in `TABLES`, all in the same commit. `python3 Tools/check-structs.py` fails if `TABLES` and the struct don't match. If players read the column, it's Text (`FText`) in the struct, never String: `python3 Tools/check-text.py` checks.
