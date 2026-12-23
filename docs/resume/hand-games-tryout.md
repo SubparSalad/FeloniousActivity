@@ -6,7 +6,7 @@
 
 **Done:** `Tools/prototype/hands.html`, `hands-page.js`, `web/hands/`; README section; change note. Not wired into the game.
 
-**Open questions:** which way of each the developer likes.
+**Open questions:** which way of each the developer likes; see docs/to-review/light-timer-and-flower-picking.md.
 
 **Next 3 actions:** merge when checks pass; developer tries it on a phone; slices 6 and 7 wire in the picked modules.
 
