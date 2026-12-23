@@ -22,6 +22,7 @@ namespace SaveSim
 	// the size here. That keeps every field in the save. (FEconomy itself holds lists,
 	// whose size differs between compilers; the round-trip test covers its fields.)
 	static_assert(sizeof(EconomySim::FCustomerState) == 24, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FBag) == 16, "EconomySim::FBag changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FOrder) == 96, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FBillState) == 8, "EconomySim::FBillState changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FDayLedger) == 80, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
@@ -425,7 +426,7 @@ namespace SaveSim
 				&& Limits::IsMinute(Order.LeaveMinute) && Limits::IsMinute(Order.KnockMinute)
 				&& Limits::IsCents(Order.AskPrice) && Limits::IsCents(Order.OfferPrice) && Limits::IsCents(Order.MiddlePrice)
 				&& Limits::IsCount(Order.PreRolls)
-				&& Order.Bag.Score >= -1.f && Order.Bag.Score <= 100.f;
+				&& Limits::IsNumber(Order.Bag.Score); // the shelf lets a report card hold any number, and the price is level past the ends
 			if (!bSensible)
 			{
 				OutProblem = "An order in the save is damaged.";

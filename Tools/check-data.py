@@ -202,7 +202,7 @@ ROAD_EFFECTS = ["None", "NamesReason", "Consents", "Refuses"]
 MAX_STOP_ANSWERS = 32
 MAX_VEHICLE_ROWS = 16
 # Presets of the one-room demo. Money washing, the case file, the crew, the road and the rival crew stay switched off in them.
-DEMO_PRESETS = ["VersionOne", "FullDemo"]
+DEMO_PRESETS = ["VersionOne", "GrowersCut", "FullDemo"]
 
 # Progression (Data/Progression, docs/progression.md).
 # Release: when the full game first uses a row, in roadmap order. Version is the demo
@@ -336,6 +336,11 @@ DAY_OF_WEEK_ON_BAIL = ("int", 0, 31)
 ANY_PRIORS = 99   # MaxPriors that lets everyone in
 
 TABLES = {
+    "Core/DT_RunCard.csv": {
+        "GoodBudScore": ("num", 1, 100),
+        "EarnedUSD": PRICE,
+        "Notes": MAY_BE_BLANK,
+    },
     "Core/DT_GameRules.csv": {
         "DemoVersion": VERSION,
         "Slices": MAY_BE_BLANK,
@@ -3900,7 +3905,8 @@ SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/
 
 def slices_of(row):
     """The slices a preset lists: "GrowersCut" or "GrowersCut + Another"."""
-    return [name.strip() for name in (row.get("Slices") or "").split("+") if name.strip()]
+    # Only plain spaces come off, as in Core/PresetRows.h: with any other space the game wouldn't find the slice.
+    return [name.strip(" ") for name in (row.get("Slices") or "").split("+") if name.strip(" ")]
 
 
 def check_slices(rows_of, rules, grades):
@@ -3910,6 +3916,9 @@ def check_slices(rows_of, rules, grades):
         for name, row in (rows_of(table) or {}).items():
             if row.get("Slice"):
                 used.setdefault(row["Slice"], f"Data/{table}, row {name}, Slice")
+                if table != "Economy/DT_GradePrices.csv" and (num(row, "Version") or 0) < 2:
+                    problem(f"Data/{table}, row {name}, Version",
+                            f"has to be 2 or more, because the row is only for the slice {row['Slice']}: version one would play it too.")
     listed = {}
     for name, row in (rules or {}).items():
         for one in slices_of(row):
@@ -3935,6 +3944,14 @@ def check_slices(rows_of, rules, grades):
             if high <= low:
                 problem(f"Data/Economy/DT_GradePrices.csv, row {higher}, AtScore",
                         f"{high:g} has to be above {lower}'s {low:g}: a better grade is paid at a higher score.")
+            more, less = num(grades[higher], "PriceMultiplier"), num(grades[lower], "PriceMultiplier")
+            if more is not None and less is not None and more <= less:
+                problem(f"Data/Economy/DT_GradePrices.csv, row {higher}, PriceMultiplier",
+                        f"{more:g} has to be above {lower}'s {less:g}, because the price follows the score: a better bud can't sell for less.")
+        if points and (len(points) < 2 or "Good" not in dict(points) or num(grades["Good"], "PriceMultiplier") != 1):
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, bPriceFollowsScore",
+                    "the price follows the score, so DT_GradePrices needs an AtScore on Good, with a PriceMultiplier of 1 (a "
+                    "regular's usual), and on at least one other row this preset plays.")
 
 
 def num(row, column):

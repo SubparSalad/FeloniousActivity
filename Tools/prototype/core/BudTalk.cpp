@@ -44,6 +44,7 @@ namespace Proto
 			case ETrouble::Hungry: return "Hungry";
 			case ETrouble::Burnt: return "Burnt";
 			case ETrouble::Dim: return "Dim";
+			case ETrouble::Count: break;
 			}
 			return "";
 		}
@@ -59,6 +60,7 @@ namespace Proto
 			case ETrouble::Hungry: return "hungry";
 			case ETrouble::Burnt: return "burn";
 			case ETrouble::Dim: return "weak";
+			case ETrouble::Count: break;
 			}
 			return "none";
 		}

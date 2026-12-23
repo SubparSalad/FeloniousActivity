@@ -109,7 +109,7 @@ struct FELONIOUSSIM_API FBarkRow : public FTableRowBase
 
 	/** A slice this row belongs to, or None. A preset that lists the slice plays the row whatever its Version (DT_GameRules' Slices). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
-	FName Slice;
+	FString Slice;
 
 	/** For writers, never shown in game. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notes")

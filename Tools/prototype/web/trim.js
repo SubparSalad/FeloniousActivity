@@ -111,9 +111,14 @@ export function createTrim(game) {
       const x = leaf.x + leaf.dx * (1 - share);
       const y = leaf.y + leaf.dy * (1 - share);
       const angle = (Math.atan2(-leaf.dy, -leaf.dx) * 180) / Math.PI;
-      at('blades').innerHTML = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angle + 90).toFixed(1)})">
+      // The blades are drawn once and then only moved: a phone does that far quicker than new ones.
+      const blades = at('blades');
+      if (!blades.firstElementChild) {
+        blades.innerHTML = `<g>
         <path d="M-30 -9 L0 -1 L30 -9" fill="none" stroke="#eef2f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M-30 9 L0 1 L30 9" fill="none" stroke="#b9c3cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      }
+      blades.firstElementChild.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angle + 90).toFixed(1)})`);
     }
     frame = requestAnimationFrame(step);
   }

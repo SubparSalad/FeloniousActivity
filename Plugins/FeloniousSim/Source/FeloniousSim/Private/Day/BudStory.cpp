@@ -13,14 +13,15 @@ namespace DaySim
 	{
 		constexpr int DaysLeftOnAtMost = 7; // a ripe plant is past its best well before that
 
-		// The share of its strength a harvest keeps when it is cut this far along (FBatch::CutRipeness):
-		// 1 in the ripe window. Asked of the plant model itself, by cutting a plant that has had nothing
+		// The share of its strength a harvest keeps when it is cut this far along (FBatch::CutRipeness,
+		// where 1 is the whole ripe window): 1 when it was cut on time. Asked of the plant model itself, by cutting a plant that has had nothing
 		// but perfect care, so the two can't come to disagree.
 		float StrengthWhenCut(float CutRipeness, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules)
 		{
 			PlantSim::FPlant Perfect;
 			Perfect.Stage = PlantSim::EStage::Ripe;
-			Perfect.FlowerProgress = CutRipeness;
+			const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
+			Perfect.FlowerProgress = CutRipeness > 1.f ? CutRipeness + Window : CutRipeness;
 			Perfect.BudGrams = 1.f;
 			Perfect.FlowerStatHours = 1.f;
 			Perfect.FlowerCareSum = 1.f;
