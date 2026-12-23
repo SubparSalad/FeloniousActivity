@@ -22,9 +22,9 @@ From waking up to bedtime takes seven and a half minutes, and sleep skips the re
 
 ### Phone pace
 
-Those times are the browser game's own. It plays the PC demo's week at a phone's pace, so that the first sale fits a short sitting:
+Those times are the browser game's own. It plays its week at a phone's pace, so that the first sale fits a short sitting:
 
-| | PC demo | Phone pace |
+| | Phone pace off | Phone pace on |
 | --- | --- | --- |
 | A game day | 15 real minutes, a little over nine of them awake | 12 minutes, seven and a half awake |
 | The first customer of a run | Knocks in the evening, about five minutes after their text | Knocks about two game hours after their text, which is about one real minute |
@@ -32,8 +32,8 @@ Those times are the browser game's own. It plays the PC demo's week at a phone's
 | A customer waits at the door | 75 real seconds | The same |
 
 - **To switch it off:** **Settings, Controls, Phone pace.** It counts from your next new run. A run keeps the pace it started with, so **Continue** goes on as it was, and so does a run from before there was a phone pace.
-- **Where the numbers are:** the `Phone` row of `Data/Core/DT_GameRules.csv`, beside the PC demo's `VersionOne`. Only three columns may differ between the two: `RealMinutesPerGameDay`, `DoorWaitMinutes` and `FirstVisitHoursAfterText`. `python3 Tools/check-data.py` stops if any other does.
-- **To test the PC demo's week** as Unreal will play it, switch Phone pace off first. The pause screen and the playtest report say so when a run is at phone pace.
+- **Where the numbers are:** the `Phone` row of `Data/Core/DT_GameRules.csv`, beside `GrowersCut`, the rules a new run plays by with the switch off. Only three columns may differ between the two: `RealMinutesPerGameDay`, `DoorWaitMinutes` and `FirstVisitHoursAfterText`. `python3 Tools/check-data.py` stops if any other does.
+- **To test the week at the PC demo's pace**, switch Phone pace off first. The pause screen and the playtest report say so when a run is at phone pace.
 
 Why these numbers, what was measured and what to watch for when you play: [the phone's pace](../../docs/mobile-game.md#the-phones-pace).
 
@@ -91,6 +91,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | A day is 15 real minutes, and the first customer of a run knocks in the evening like everybody after them | A day is 12 minutes, and the first customer of a run knocks about a minute after their first text, so the first sale fits a short sitting ([Phone pace](#phone-pace)). **Settings, Controls, Phone pace** turns it off for your next new run |
+| Version one pays the same for every bag of a grade | A new run plays by the [grower's cut](../../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator)'s first slice: the price follows the bud. Look closely at a harvest and it says what went well, what didn't and what each mistake costs a bag. Customers say it at the door too. A run started before that goes on by the rules it began with |
 | The project's sound files | Free recordings for the knock, buzz, cash and more ([credits](web/sounds/CREDITS.md)), tones made by the page for the rest |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
@@ -103,6 +104,8 @@ A few numbers have no column in the game's tables, because they belong to this p
 | The game core | `core/` | A one-player server in C++ around the simulation: the clock, the pot and the lamp, the trays, the scale and the bags, the phone, the door, the jar, sleep, saves and the session log. `core/core.js` is the thin JavaScript side of it: it finishes the sentences and keeps the save and the logs in the browser. |
 | The screens | `web/` | The touch page: plain HTML, CSS and JavaScript, drawn in code. It shows what the core says and sends what the player does. It never changes a number itself. [`web/closeups/`](web/closeups/README.md) holds the close-up drawings for the coming slices, not in the game yet. |
 | The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines and achievements of later versions. |
+
+**Which rules a run plays by.** `Presets` in `core/World.h` lists the rows of `DT_GameRules` the page can play, and `NewRunPreset` the one a new run gets. A save keeps the row it was started with, so changing what new runs play never changes a run somebody is in the middle of. What a bud tells about itself is worked out in the simulation (`Day/BudStory.h`), put into words in `core/BudTalk.cpp`, and drawn by `web/bud.js` (the close look) and `web/receipt.js` (the door).
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
 

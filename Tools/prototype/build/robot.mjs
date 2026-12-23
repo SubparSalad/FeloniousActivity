@@ -130,10 +130,10 @@ export class Robot {
   }
 
   play() {
-    if (this.week.pace) this.ask(`tables ${this.week.pace}`); // answers as 'rules' does, and is what rules() keeps
     this.ask('rules');
     if (this.style.clumsy) this.mash(); // before the game has started
-    this.send(`new ${this.week.seed} ${this.week.style}`);
+    this.send(`new ${this.week.seed} ${this.week.style}${this.week.pace ? ' phone' : ''}`);
+    if (this.week.pace) this.ask('rules'); // the Phone row's, which is what rules() keeps
     this.ask('view');
     while (this.view.phase !== 'evicted' && this.view.clock.day <= this.week.days) {
       this.day();
@@ -207,7 +207,7 @@ export class Robot {
     if (this.week.reopen.includes(next)) {
       this.endSitting();
       const { save } = this.ask('save');
-      if (this.week.pace) this.ask('tables VersionOne'); // the save was taken first: this ends the game that was on
+      if (this.week.pace) this.ask('tables'); // the save was taken first: this ends the game that was on, as on a fresh page
       this.send(`resume ${save}`);
       if (this.week.pace && this.ask('rules').gameRules !== this.week.pace) throw new Error(`opened again, the week isn't on ${this.week.pace} any more`);
     } else if (next > this.week.days) {

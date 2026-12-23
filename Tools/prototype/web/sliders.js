@@ -14,10 +14,12 @@ const KEY = 'fa.numbers'; // what the sliders were left on
 // The numbers with their places in the tables, for whoever puts them there, and the line that
 // measures what they do to a week. phone: the next run's pace.
 function forCopying(core, changed, picks, phone) {
-  // Where both rows of the game rules hold the same number, it goes into both, so they stay in step.
+  // A number goes into every set of rules that holds the same one, so they stay in step. One that
+  // differs between the paces goes into this pace's alone.
   const placeOf = (s) => {
     const other = core.slidersFor(!phone).find(({ name }) => name === s.name);
-    return other.row !== s.row && other.game === s.game ? `rows ${[s.row, other.row].sort().join(' and ')}` : `row ${s.row}`;
+    const rows = other.game === s.game ? s.rows : s.rows.filter((row) => (row === core.phoneRow) === phone);
+    return rows.length > 1 ? `rows ${rows.slice(0, -1).join(', ')} and ${rows.at(-1)}` : `row ${rows[0]}`;
   };
   const lines = changed.map((s) => `- ${core.numbersText({ [s.name]: picks[s.name] }, phone)}. In ${s.table}: ${placeOf(s)}, column ${s.column}.`);
   const tries = changed.map((s) => `--try ${s.name}=${picks[s.name]}`).join(' ');

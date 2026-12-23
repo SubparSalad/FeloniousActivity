@@ -585,9 +585,9 @@ int main(int ArgCount, char** Args)
 		}
 		std::printf("  Game build %s, %s to %s, %s of real time%s.\n", Facts.Build.c_str(), Clock(Facts.FirstMinute).c_str(), Clock(Facts.LastMinute).c_str(),
 			Stopwatch(Facts.LastMs).c_str(), Log.bCutOff ? ", cut off mid-line (the game crashed or was still running)" : "");
-		if (RulesOf(Log) != "VersionOne")
+		if (RulesOf(Log) == "Phone")
 		{
-			std::printf("  Played by the %s row of DT_GameRules. The simulated players and the time targets are for VersionOne, the PC pace.\n", RulesOf(Log).c_str());
+			std::printf("  Played at phone pace (the Phone row of DT_GameRules). The simulated players and the time targets are for the PC's pace.\n");
 		}
 		if (!Sitting.Replay.bSelling)
 		{

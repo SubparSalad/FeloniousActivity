@@ -204,7 +204,7 @@ MAX_STOP_ANSWERS = 32
 MAX_VEHICLE_ROWS = 16
 # Presets of the one-room demo. Money washing, the case file, the crew, the road and the rival crew stay switched off in them.
 DEMO_PRESETS = ["VersionOne", "GrowersCut", "FullDemo", "Phone"]
-# The browser game's preset is VersionOne's week at a phone's pace: these columns may differ, and no others.
+# The Phone preset is GrowersCut, the browser game's new runs, at a phone's pace: these columns may differ, and no others.
 PHONE_PACE = ["RealMinutesPerGameDay", "DoorWaitMinutes", "FirstVisitHoursAfterText", "Notes"]
 
 # Progression (Data/Progression, docs/progression.md).
@@ -7243,11 +7243,11 @@ def check_rules(tables):
             problem(f"Data/Core/DT_GameRules.csv, row {name}, FirstVisitHoursAfterText",
                     f"{row['FirstVisitHoursAfterText']} hours after a text that can come at {int(first_text or visits)}:00 is after NightStartHour "
                     f"({row['NightStartHour']}). Make it smaller, or put 0 for not used.")
-    if "Phone" in (rules or {}) and "VersionOne" in rules:
+    if "Phone" in (rules or {}) and "GrowersCut" in rules:
         for column, value in rules["Phone"].items():
-            if column != "Name" and column not in PHONE_PACE and value != rules["VersionOne"].get(column):
+            if column != "Name" and column not in PHONE_PACE and value != rules["GrowersCut"].get(column):
                 problem(f"Data/Core/DT_GameRules.csv, row Phone, {column}",
-                        f"{value} differs from VersionOne's {rules['VersionOne'].get(column)}. The Phone row is VersionOne at a phone's pace: "
+                        f"{value} differs from GrowersCut's {rules['GrowersCut'].get(column)}. The Phone row is GrowersCut at a phone's pace: "
                         f"only {', '.join(PHONE_PACE[:-1])} may differ.")
 
     if customers:

@@ -85,9 +85,9 @@ class Workshop(unittest.TestCase):
         lines = cells_of(path.read_text(encoding="utf-8"))
         index = lines[0].index(column)
         next(line for line in lines if line[0] == row)[index] = value
-        # The browser game's Phone row has to be VersionOne at a phone's pace, so a change to one goes to
+        # The browser game's Phone row has to be GrowersCut at a phone's pace, so a change to one goes to
         # the other unless the test is about the Phone row or a column that may differ.
-        if table == "Core/DT_GameRules.csv" and row == "VersionOne" and column not in ("RealMinutesPerGameDay", "DoorWaitMinutes",
+        if table == "Core/DT_GameRules.csv" and row == "GrowersCut" and column not in ("RealMinutesPerGameDay", "DoorWaitMinutes",
                                                                                          "FirstVisitHoursAfterText", "Notes"):
             next(line for line in lines if line[0] == "Phone")[index] = value
         out = io.StringIO()
@@ -402,7 +402,7 @@ class WhatTheGameNeeds(Workshop):
 
     def test_a_price_nobody_can_pay(self):
         self.set_cell("Core/DT_GameRules.csv", "VersionOne", "PlayerMinPricePerGramUSD", "0")
-        self.assert_says("Row VersionOne, column PlayerMinPricePerGramUSD: 0 is too low.", count=2)  # VersionOne and its Phone row
+        self.assert_says("Row VersionOne, column PlayerMinPricePerGramUSD: 0 is too low.", count=1)
 
     def test_a_customer_who_pays_nothing(self):
         self.set_cell("Economy/DT_Customers.csv", "Lenny", "PaysPerGramUSD", "0")
@@ -849,7 +849,7 @@ class RulesBetweenCells(Workshop):
         for hour in ("10", "19"):       # texts start at 10, and the first knock can come at 18
             self.set_cell("Core/DT_GameRules.csv", "VersionOne", "FirstTextBeforeHour", hour)
             self.assert_says(f"Row VersionOne, column FirstTextBeforeHour: {hour} has to be later than OrderTextFirstHour (10) and no later than "
-                             "VisitFirstHour (18)", "Put 0 for not used", count=2)  # VersionOne and its Phone row
+                             "VisitFirstHour (18)", "Put 0 for not used", count=1)
 
     def test_weights_that_dont_add_up(self):
         self.set_cell("Economy/DT_Customers.csv", "Lenny", "LookWeight", "0.4")
@@ -916,15 +916,15 @@ class RulesBetweenCells(Workshop):
 
     def test_the_sun_sets_after_it_rises(self):
         self.set_cell("Core/DT_GameRules.csv", "VersionOne", "SunsetHour", "5")
-        self.assert_says("Row VersionOne, column SunsetHour", "has to be later than SunriseHour (6)", count=2)  # and the Phone row
+        self.assert_says("Row VersionOne, column SunsetHour", "has to be later than SunriseHour (6)", count=1)
 
     def test_passing_out_comes_before_the_morning(self):
         self.set_cell("Core/DT_GameRules.csv", "VersionOne", "PassOutHour", "9")
-        self.assert_says("Row VersionOne, column PassOutHour", "has to be earlier than WakeUpHour (7)", count=2)  # and the Phone row
+        self.assert_says("Row VersionOne, column PassOutHour", "has to be earlier than WakeUpHour (7)", count=1)
 
-    def test_the_phone_row_is_version_one_at_a_phones_pace(self):
+    def test_the_phone_row_is_the_growers_cut_at_a_phones_pace(self):
         self.set_cell("Core/DT_GameRules.csv", "Phone", "StartingCashUSD", "80")
-        self.assert_says("Row Phone, column StartingCashUSD: 80 differs from VersionOne's 60", count=1)
+        self.assert_says("Row Phone, column StartingCashUSD: 80 differs from GrowersCut's 60", count=1)
         self.set_cell("Core/DT_GameRules.csv", "Phone", "StartingCashUSD", "60")
         self.set_cell("Core/DT_GameRules.csv", "Phone", "RealMinutesPerGameDay", "10")  # the pace may differ
         self.assert_fine()

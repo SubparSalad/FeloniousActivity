@@ -154,30 +154,30 @@ Because the text and the count are worth nothing, setting the phone's clock gain
 
 ## The phone's pace
 
-**Built on 23 December 2026, as step 6.** The browser game plays the first week at a pace of its own. The PC demo keeps its numbers and never reads these.
+**Built on 23 December 2026, as step 6.** The browser game plays the first week at a pace of its own: the [grower's cut](one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator), which new runs play by, on a shorter day. The PC demo keeps its numbers and never reads these.
 
 **What you feel.** The phone still buzzes late in the first morning, which is now about two minutes in. Say yes, and the knock comes about a minute later instead of five, so the first sale lands around the third minute, inside a first short sitting. Take your time and nothing is lost: that first text waits until the evening, and a late yes gets an hour's notice. Days are a little shorter: seven and a half minutes from waking to bedtime instead of almost nine and a half, so a week up to rent day takes 53 minutes of play instead of 66. A customer at the door still waits 75 real seconds. Nothing else about the week moves: every later customer knocks in the evening, the first plant is cut on the same day at the same weight, and the rent is the same.
 
-**The three numbers.** They have a row of their own, `Phone`, in `Data/Core/DT_GameRules.csv`, next to the PC demo's `VersionOne`.
+**The three numbers.** They have a row of their own, `Phone`, in `Data/Core/DT_GameRules.csv`, next to `GrowersCut`, the rules it copies.
 
-| Column | PC demo | Phone | What it does |
+| Column | GrowersCut | Phone | What it does |
 | --- | --- | --- | --- |
 | `RealMinutesPerGameDay` | 15 | 12 | Real minutes in one game day. You're awake from 7 a.m. to 10 p.m., which is 9.4 minutes at 15 and 7.5 at 12 |
 | `DoorWaitMinutes` | 120 | 150 | Game minutes a customer waits at the door. Raised so that it stays 75 real seconds |
 | `FirstVisitHoursAfterText` | 0, which means off | 2 | Game hours from the first text of a run to that customer's knock, on a quarter hour: 53 to 60 real seconds. A text nobody has answered waits until 6 p.m., and a yes with less than an hour to go moves the knock to an hour after the yes. Only the run's very first customer. Everybody after them knocks from 6 p.m. |
 
-Every other column of the `Phone` row has to equal `VersionOne`'s, and `python3 Tools/check-data.py` stops if one doesn't, so the two weeks can't drift apart. A number they share, such as the starting price, is changed in both rows.
+Every other column of the `Phone` row has to equal `GrowersCut`'s, and `python3 Tools/check-data.py` stops if one doesn't, so the two weeks can't drift apart. A number they share, such as the starting price, is changed in both rows.
 
-**Turning it off.** **Settings, Controls, Phone pace.** Off is the PC game's pace: a 15-minute day and a first knock in the evening.
+**Turning it off.** **Settings, Controls, Phone pace.** Off is the PC demo's pace: a 15-minute day and a first knock in the evening.
 
 - **It counts from your next new run.** A run keeps the pace it started with, because its save remembers which row it plays by. **Continue**, a save pasted in from another phone and a run begun before this change all go on as they were.
-- **The game says when a run is at phone pace:** on a card on the pause screen, and at the top of the playtest report. The report's target times and its simulated players are still the PC demo's, whatever the pace.
+- **The game says when a run is at phone pace:** on a card on the pause screen, and at the top of the playtest report. The report's target times and its simulated players are still the PC demo's, at either pace.
 - **The Sandbox follows the switch.** Its sliders move the numbers of the row the next run plays by, so with Phone pace on the day slider's own mark sits at 12 minutes.
 - **It is checked on every change** by `bash Tools/test-prototype.sh`: [what is checked](../Tools/prototype/README.md#what-is-checked), number 10.
 
 **Measured.** Robots played the real game core, the same code the page runs: 200 runs as a careful player and 200 as a casual one, each from day 1 to day 7. Times are real minutes from the start of a run, in the middle run of the 200.
 
-| | PC pace | Phone pace |
+| | PC pace (`GrowersCut`) | Phone pace (`Phone`) |
 | --- | --- | --- |
 | First text | 2.5 | 2.0 |
 | First knock | 7.5 (6.9 to 8.8) | 2.9 |

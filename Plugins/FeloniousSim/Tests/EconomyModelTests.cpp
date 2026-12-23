@@ -1074,6 +1074,32 @@ SIM_TEST("three sales fill the jar in steps, and the day's summary counts them")
 	EXPECT_TRUE(Economy.Today.Day == 2 && Economy.Today.MoneyIn == 0, "day 2 starts a fresh ledger");
 }
 
+SIM_TEST("the lightest bag anybody takes: a hair less and nobody who orders can be sold it")
+{
+	const float Lightest = LightestBagTaken(Setup());
+	float SmallestOrder = 1e9f;
+	int WhoTakes = 0;
+	for (int Index = 0; Index < static_cast<int>(Setup().Customers.size()); ++Index)
+	{
+		SmallestOrder = std::min(SmallestOrder, UsualGrams(Index));
+		for (const float Grams : { Lightest, Lightest - 0.01f })
+		{
+			int Order = 0;
+			FEconomy Economy = WithCustomerAtDoor(Index, Setup().Rules.StartingPricePerGram, 1, Order);
+			FEvents Events;
+			const bool bTaken = OfferBag(Economy, Setup(), Order, Bag(Grams), Events) != EOfferResult::BagTooLight;
+			EXPECT_TRUE(!bTaken || Grams == Lightest, "nobody takes less than the lightest bag");
+			WhoTakes += bTaken ? 1 : 0;
+		}
+	}
+	EXPECT_GT(WhoTakes, 0, "somebody takes the lightest bag");
+	EXPECT_LT(Lightest, SmallestOrder, "a little short is still taken");
+	EXPECT_NEAR(SmallestOrderGrams(Setup()), SmallestOrder, 0.0001f, "the smallest bag anybody orders");
+	FSetup Nobody = Setup();
+	Nobody.Customers.clear();
+	EXPECT_NEAR(LightestBagTaken(Nobody) + SmallestOrderGrams(Nobody), 0.f, 0.0001f, "nobody orders, so there's no such bag");
+}
+
 SIM_TEST("a regular only texts when their budget covers their usual bag, and it refills on payday")
 {
 	const int Lenny = Customer("Lenny");
