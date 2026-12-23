@@ -276,6 +276,19 @@ A kit is a set of 10 to 20 wall, window, door and roof pieces that snap together
 5. **One texture set per kit,** plus signs. Words on signs are typed in Unreal, never painted by a generator.
 6. **Clutter last.** Bins, puddles, posters and parked cars are scattered by rules, not by hand.
 
+### The first street
+
+Stage 2's piece of Tallow Street, between the Halcyon and the Brickyard, has its gray boxes: 39 kit pieces on the 3 m grid, on the 17.5 m street, placed in the demo room's coordinates. Nothing has been opened in Unreal yet. The cross streets aren't built, so both ends of the street are open.
+
+![Plan of the first street from above.](../level/street-plan.png)
+
+The [layout table](../level/street-layout.csv) says where every piece goes, and there are pictures of [the street from eye level](../level/street-views.png) and [the pieces](../level/street-pieces.png). To make the models, the table and the pictures again (it also walks the street to check that nothing blocks the way):
+
+```fish
+git lfs pull
+python3 Tools/make-street-kit.py
+```
+
 ### In Unreal
 
 - **World Partition** loads the map in squares around the player. Its defaults are squares of 128 m, loaded up to 256 m away ([Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine)). The first neighborhood is about 350 m across, so nearly all of it is loaded at once. Plan its speed as if nothing ever unloads. Loading in pieces only starts to help with Ropewalk, across the river.
