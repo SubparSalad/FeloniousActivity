@@ -163,6 +163,7 @@ int main(int, char** Args)
 		Along(Section::Stash, FloorStashSaveKey, FStashSave(), 240, &SimTest::PlayStash::Step, &WriteStash);
 		Along(Section::PreRolls, "Tray1", PreRollSim::FPile(), 240, &SimTest::PlayPreRolls::Step, &WritePreRolls);
 		Along(Section::Day, "", FDaySave(), 600, &SimTest::PlayDay::Step, &WriteDay);
+		Along(Section::Phone, "", PhoneSim::FLog(), 600, &SimTest::PlayPhone::Step, &WritePhone);
 		Along(Section::Bricks, "", SimTest::PlayJar::FJar(), 600, &SimTest::PlayJar::Step, [](const SimTest::PlayJar::FJar& In) { return WriteBricks(In.Bricks); });
 		Along(Section::Bank, SoloPlayerSaveKey, SimTest::PlayBank::Start(), 600, &SimTest::PlayBank::Step, Bank);
 		Along(Section::Case, SoloPlayerSaveKey, SimTest::PlayCase::Start(), 1200, &SimTest::PlayCase::Step, &WriteCase);
@@ -183,6 +184,7 @@ int main(int, char** Args)
 		One(Section::Stash, FloorStashSaveKey, WriteStash(Sample::Stash()));
 		One(Section::PreRolls, "Tray1", WritePreRolls(Sample::PreRolls()));
 		One(Section::Day, "", WriteDay(Sample::Day()));
+		One(Section::Phone, "", WritePhone(Sample::Phone()));
 		One(Section::Bricks, "", WriteBricks(Sample::Bricks()));
 		One(Section::Bank, SoloPlayerSaveKey, Bank(Sample::Bank()));
 		One(Section::Case, SoloPlayerSaveKey, WriteCase(Sample::Case()));

@@ -62,6 +62,7 @@ namespace SimTest
 		Each("run info", Section::RunInfo, FRunInfoSave{ "FullDemo", "build 12", 0x5C11D00Dull << 30 }, &WriteRunInfo, &ReadRunInfo);
 		Each("clock", Section::Clock, FClockSave{ Now }, &WriteClock, &ReadClock);
 		Each("day", Section::Day, Day(), &WriteDay, &ReadDay);
+		Each("phone", Section::Phone, Phone(), &WritePhone, &ReadPhone);
 		Each("pot", Section::Plant, Pot(), &WritePlant, &ReadPlant);
 		Each("tray", Section::Batch, Tray(), &WriteBatch, &ReadBatch);
 		Each("grow room", Section::GrowRoom, Closet(), &WriteGrowRoom, &ReadGrowRoom);
