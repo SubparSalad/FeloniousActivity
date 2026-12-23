@@ -95,7 +95,7 @@ Day to day, from the repository folder:
 | `python3 Tools/measure-speed.py` | Plays a packaged build, records how fast it runs and says if that's fast enough |
 | `python3 Tools/versions.py` | Says what the next build can be called, and checks that the version and the save format agree |
 | `python3 Tools/test-tools.py` | Tests the scripts that package, time and version a build, the one that writes the project status, and the one that checks the colors, without Unreal |
-| `python3 Tools/bugs.py` | Makes the [bug hunt page](docs/bug-hunt/README.md) from one small file for each bug ([how](docs/bug-hunt/how-to.md)). GitHub runs it after every merge |
+| `python3 Tools/bugs.py` | Makes the [bug hunt page](docs/bug-hunt/README.md) from one small file for each bug ([how](docs/bug-hunt/how-to.md)). The daily bug checks run it |
 | `python3 Tools/changes.py` | Shows the changes waiting for the changelog and the next patch notes. `--gather` puts them there ([how](docs/changes/README.md)) |
 
 ## Docs

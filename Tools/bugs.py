@@ -2,7 +2,7 @@
 """Makes the bug hunt page, docs/bug-hunt/README.md, from the small files in docs/bug-hunt/bugs/.
 
 Every bug is a file of its own, so two pull requests that each add a bug never collide. Nobody
-edits the page by hand: GitHub runs this script after every merge into main and commits the page.
+edits the page by hand: the daily bug checks run this script and commit the page with their findings.
 
 A bug is a file in that folder, such as scale-says-tray-empty.md:
 

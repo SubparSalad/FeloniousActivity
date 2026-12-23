@@ -38,4 +38,4 @@ Where: browser prototype
 
 ## The page
 
-`python3 Tools/bugs.py` makes the page. You don't have to run it: GitHub runs it after every merge into `main` and commits the page. `python3 Tools/bugs.py --show` prints it, to see how your bug will read. `bash Tools/check-repo.sh` says so if a bug file can't be read.
+`python3 Tools/bugs.py` makes the page. A pull request that only adds a bug doesn't run it, so that two of them never change the page at once: the daily bug checks run it and commit the page with their findings, and a new bug shows up there within a day. `python3 Tools/bugs.py --show` prints it, to see how your bug will read. `bash Tools/check-repo.sh` says so if a bug file can't be read.
