@@ -95,7 +95,7 @@ CATALOG: dict[str, Piece] = {p.name: p for p in [
        "A shop window: opening x 30..270, z 40..280, with a flat band above for the sign", trim=12),
     _p(SHOP, "wall", "SM_Shop_Door", BAY, WALL, SHOP_FLOOR,
        "A shop door 100 wide with a window beside it, under the same sign band", trim=12),
-    _p(SHOP, "wall", "SM_Shop_Wall", BAY, WALL, SHOP_FLOOR, "A blank ground-floor bay"),
+    _p(SHOP, "wall", "SM_Shop_Wall", BAY, WALL, SHOP_FLOOR, "A blank ground-floor bay", trim=12),
     _p(SHOP, "wall", "SM_Shop_Shutter", BAY, WALL, SHOP_FLOOR, "A shut roller shutter", trim=12),
     _p(SHOP, "front", "SM_Shop_Awning", BAY, 100, 60, "A sloped awning over a shop window"),
     # The street itself. The front edge of a sidewalk is its curb.

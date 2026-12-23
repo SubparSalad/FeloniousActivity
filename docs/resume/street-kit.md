@@ -1,11 +1,13 @@
 # Resume: gray boxes for the first street (queue job 32)
 
-Status: building (2026-12-23). Branch claude/project-thread-fux8of, one PR.
-Decisions: Tallow Street between the two Stage 2 blocks, in the demo room's own coordinates.
-3 m bays and floors, 17.5 m street. Sizes live in Tools/streetkit.py. New files only; meshkit.py unchanged.
-Done: shared piece list.
-Open questions: none. Assumption: nothing has been opened in Unreal yet.
-Next: 1) helpers write Tools/street_buildings.py, street_pieces.py, street_layout.py
-2) Tools/make-street-kit.py writes models, docs/level/street-layout.csv and renders
-3) world doc, change note, status part, checks, PR
-Risks: "Model the plant, lamp and bags" may be changing meshkit.py at the same time.
+Status: paused 2026-12-23 at d's request, so other jobs get more workers. Pushed, no PR, not merged.
+Branch claude/project-thread-fux8of. To rebuild: git lfs pull, then python3 Tools/make-street-kit.py (about 40 s).
+Decisions: Tallow Street between the two Stage 2 blocks, in the demo room's coordinates. 3 m grid,
+17.5 m street. Sizes in Tools/streetkit.py. New files only; meshkit.py unchanged.
+Done: 37 new pieces, 1107 rows in docs/level/street-layout.csv, three pictures (docs/level/street-*.png). Fit checks pass.
+Not looked at: the last redraw of street-views.png, and street-pieces.png. Nothing opened in Unreal.
+Next: 1) look at the views and the piece sheet, fix what looks wrong
+2) add the street to docs/world/README.md, a docs/changes note, Tools/status/systems.toml
+3) bash Tools/check-repo.sh, one PR, attach the pictures, merge when checks pass
+Open questions: none.
+Risks: merge main first. If SourceArt/asset-log.csv conflicts, take main's copy and rebuild.
