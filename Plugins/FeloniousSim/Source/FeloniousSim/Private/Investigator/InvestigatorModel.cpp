@@ -475,8 +475,9 @@ namespace InvestigatorSim
 			}
 		}
 		CountAsSpentOnAnswer(File, Price);
-		// The letter went out at the start of the day after the last day it covers.
-		const std::int64_t Sent = LaunderingSim::StartOfDay(File.LetterDay + 1);
+		// The letter went out during the day after the last day it covers. Anything the file
+		// got that day is about the same money, whatever the hour.
+		const std::int64_t Sent = LaunderingSim::StartOfDay(File.LetterDay + 2) - 1;
 		File.SettledMinute = std::max<std::int64_t>(File.Minute, 1);
 		Close(File, Data, File.LetterDay);
 		// The gap items the file held when the letter went out are paid for. Later ones go too
