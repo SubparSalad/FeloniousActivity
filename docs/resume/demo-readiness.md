@@ -3,6 +3,6 @@
 - Status: page written, pull request open.
 - Decisions: new page docs/demo-readiness.md (status.md is script-made and per part, so this sits beside it); only version one.
 - Done: audit of all 17 features plus groundwork and nudges; Sleep_OrderComing row added to Data/UI/DT_ScreenText.csv.
-- Open questions: what player 2 looks like in the two-player test.
+- Open questions: none. Player 2 uses the plain Unreal body in two-player tests (coordinator's choice, easy to change).
 - Next 3 actions: merge when checks pass; coordinator hands out jobs 1 to 5; re-check the page after the Unreal project exists.
 - Risks: the page goes stale as jobs land; other threads may be changing DT_GameRules at the same time.

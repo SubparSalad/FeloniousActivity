@@ -24,7 +24,7 @@ Version one of the [one-room demo](one-room-demo.md), moment by moment: what is 
 | 8 | Price step, phone re-buzz and name length are only in the prototype's numbers | Claude (job 2) | Weeks 13 to 17 |
 | 9 | Sleep, passing out and choosing the summary's lines exist only in the prototype | Claude (job 4) | Weeks 20 and 21 |
 | 10 | The nudge table `DT_Onboarding` doesn't exist | Claude (job 3) | Week 22 |
-| 11 | What player 2 looks like is not written down anywhere | You decide; a plain Unreal body is enough | Every two-player test, from week 1 |
+| 11 | Player 2 has no body of their own. Decided: the plain Unreal body that comes with the engine, for the two-player tests only. Easy to change later, since nothing else depends on it | Nobody; pick the plain body when the guide asks | Nothing now |
 
 ## Moment by moment
 
