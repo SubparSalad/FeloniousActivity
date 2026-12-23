@@ -9,8 +9,13 @@
 // The list is compared by Key, never by the text as typed. A key has no capitals, no
 // accents, no spaces, no hyphens and no apostrophes, so "Plumber's Choice",
 // "plumbers choice" and "PLUMBERS-CHOICE" are one name. A row matches either the
-// Whole name or anywhere inside it (Contains). ValidateList refuses a list that would
-// turn away ordinary words by accident.
+// Whole name, or whole words anywhere inside it (Contains): "Red Bull Gold" has the
+// words of "Red Bull" in it, and "Red Bullet" and "Sacred Bull" don't. ValidateList
+// refuses a list that would turn away ordinary words by accident.
+//
+// What it doesn't try to stop: a digit in place of a letter, or a brand with a word
+// stuck to it without a space. It keeps honest names honest; it isn't a filter for a
+// public server.
 //
 // Everything here is plain C++ and reads text as UTF-8, so the tests run without
 // Unreal. Nothing here keeps or logs what was typed.
@@ -28,7 +33,7 @@ namespace NameSim
 	enum class EMatch : std::uint8_t
 	{
 		Whole,    // the whole name, such as a brand that is also an everyday word
-		Contains, // anywhere in the name, for a made-up word nobody types by accident
+		Contains, // as whole words anywhere in the name, for a made-up word nobody types by accident
 	};
 
 	// One row of DT_RefusedNames.
@@ -92,45 +97,53 @@ namespace NameSim
 	template <typename ReportType>
 	bool ValidateList(const FRefusedList& List, ReportType&& Report);
 
+	// True when this one row refuses the name. A Contains row has to start where a word
+	// of the name starts and end where one ends; spaces and hyphens part the words.
+	bool Refuses(const FRefused& Row, std::string_view Name);
+
 	// The row that refuses this name, or -1. The name doesn't have to be tidied first.
 	int RefusedBy(std::string_view Name, const FRefusedList& List);
 
 	// The server's whole check, in the order the verdicts are listed. MaxCharacters is
-	// the limit from the game rules; a limit below 1 refuses every name as TooLong.
+	// the length limit, which the caller reads from the game rules; below 1 it refuses every
+	// name as TooLong. The length is counted after tidying.
 	FChecked Check(std::string_view Typed, const FRefusedList& List, int MaxCharacters);
 
 	template <typename ReportType>
 	bool ValidateList(const FRefusedList& List, ReportType&& Report)
 	{
 		bool bGood = true;
+		// A row that is reported refuses nothing, so it can't make a later row a repeat.
+		std::vector<bool> Reported(List.Rows.size(), false);
 		for (std::size_t Index = 0; Index < List.Rows.size(); ++Index)
 		{
 			const FRefused& Row = List.Rows[Index];
+			const auto Say = [&](const char* Problem)
+			{
+				Report(Row.RowName.c_str(), Problem);
+				Reported[Index] = true;
+				bGood = false;
+			};
 			if (Row.Key.empty())
 			{
-				Report(Row.RowName.c_str(), "has no letters or digits, so it would refuse nothing");
-				bGood = false;
+				Say("has no letters or digits, so it would refuse nothing");
 				continue;
 			}
 			if (Row.Key != Key(Row.Words))
 			{
-				Report(Row.RowName.c_str(), "has a Key that isn't made from its Words: build the list with MakeList");
-				bGood = false;
+				Say("has a Key that isn't made from its Words: build the list with MakeList");
+				continue;
 			}
 			if (Row.Match == EMatch::Contains && static_cast<int>(Row.Key.size()) < ContainsKeyMin)
 			{
-				Report(Row.RowName.c_str(), "is too short to look for inside other names: it would refuse ordinary words. Use Whole");
-				bGood = false;
+				Say("is too short to look for inside other names: it would refuse ordinary words. Use Whole");
+				continue;
 			}
 			for (std::size_t Earlier = 0; Earlier < Index; ++Earlier)
 			{
-				const FRefused& Other = List.Rows[Earlier];
-				const bool bSame = Other.Key == Row.Key;
-				const bool bInside = Other.Match == EMatch::Contains && Row.Key.find(Other.Key) != std::string::npos;
-				if (bSame || bInside)
+				if (!Reported[Earlier] && Refuses(List.Rows[Earlier], Row.Words))
 				{
-					Report(Row.RowName.c_str(), "is already refused by an earlier row");
-					bGood = false;
+					Say("is already refused by an earlier row");
 					break;
 				}
 			}

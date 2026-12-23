@@ -3893,22 +3893,43 @@ def check_screen_text(rows):
                 problem(where, f"has no row {name}. The screens show every weekday, so each needs both names.")
 
 
-def name_key(text):
-    """What NameSim::Key makes of a name: small letters without accents, and digits. Nothing else."""
-    strokes = {"ø": "o", "đ": "d", "ħ": "h", "ı": "i", "ŀ": "l", "ł": "l", "ŉ": "n", "ŧ": "t"}
-    made = []
+def name_words(text):
+    """What NameSim makes of a name: its key (small letters without accents, and digits), and where in the key a word starts."""
+    plain = {"ø": "o", "đ": "d", "ð": "d", "ħ": "h", "ı": "i", "ĸ": "k", "ŀ": "l", "ł": "l", "ŉ": "n", "ŋ": "n", "ß": "s", "ŧ": "t"}
+    made, starts, new_word = [], set(), True
     for char in text:
         if not ("0" <= char <= "9" or "a" <= char.lower() <= "z" or ("\u00c0" <= char <= "\u017e" and char not in "×÷")):
+            new_word = new_word or char in " -"
             continue
+        if new_word:
+            starts.add(len(made))
+        new_word = False
         small = unicodedata.normalize("NFD", char)[0].lower()
-        made.append(strokes.get(small, small))
-    return "".join(made)
+        made.append(plain.get(small, small))
+    return "".join(made), starts
+
+
+def name_key(text):
+    return name_words(text)[0]
+
+
+def name_refused(refused, match, typed):
+    """NameSim::Refuses: Whole is the whole name, Contains is whole words anywhere in it."""
+    key, (typed_key, starts) = name_key(refused), name_words(typed)
+    if not key or match == "Whole":
+        return bool(key) and typed_key == key
+    at = typed_key.find(key)
+    while at >= 0:
+        if at in starts and (at + len(key) == len(typed_key) or at + len(key) in starts):
+            return True
+        at = typed_key.find(key, at + 1)
+    return False
 
 
 def check_refused_names(rows, stash_name, suggestions):
     """The list of names nobody may take refuses what it should, once, and no ordinary word by accident."""
     where = f"Data/{REFUSED_NAMES}"
-    seen = {}
+    sound = {}      # the rows that refuse something: a row with a problem can't make a later one a repeat
     for name, row in rows.items():
         spot, words, key = f"{where}, row {name}", row["Refused"], name_key(row["Refused"])
         if not name.startswith(f"{row['Kind']}_"):
@@ -3920,18 +3941,18 @@ def check_refused_names(rows, stash_name, suggestions):
             problem(f"{spot}, Refused", "has no letters or digits, so it would refuse nothing.")
             continue
         if row["Match"] == "Contains" and len(key) < CONTAINS_KEY_MIN:
-            problem(f"{spot}, Match", f'is Contains, but "{words}" is only {len(key)} letters: it would refuse ordinary words that have '
-                                      f"those letters inside. Put Whole, which refuses the name only by itself.")
-        for other, (other_key, other_match) in seen.items():
-            if other_key == key or (other_match == "Contains" and other_key in key):
-                problem(f"{spot}, Refused", f"is already refused by the row {other}: capitals, accents, spaces, hyphens and apostrophes "
-                                            "don't count. Delete one of the two.")
-                break
-        seen[name] = (key, row["Match"])
+            problem(f"{spot}, Match", f'is Contains, but "{words}" is only {len(key)} letters: it would refuse ordinary words. '
+                                      f"Put Whole, which refuses the name only by itself.")
+            continue
+        other = next((other for other, (refused, match) in sound.items() if name_refused(refused, match, words)), None)
+        if other:
+            problem(f"{spot}, Refused", f"is already refused by the row {other}: capitals, accents, spaces, hyphens and apostrophes "
+                                        "don't count. Delete one of the two.")
+            continue
+        sound[name] = (words, row["Match"])
 
     def refused_by(typed):
-        typed_key = name_key(typed)
-        return next((name for name, (key, match) in seen.items() if (typed_key == key if match == "Whole" else key in typed_key)), None)
+        return next((name for name, (refused, match) in sound.items() if name_refused(refused, match, typed)), None)
 
     if stash_name and not refused_by(stash_name):
         problem(where, f'has no row that refuses "{stash_name}", the stash jar\'s name (ProductName in Data/Story/Tokens.csv is '

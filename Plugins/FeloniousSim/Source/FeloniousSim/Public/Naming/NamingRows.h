@@ -22,7 +22,7 @@ enum class ERefusedNameMatch : uint8
 {
 	/** Only the whole name, for a brand that is also an everyday word. */
 	Whole,
-	/** Anywhere in the name, for a made-up word nobody types by accident. */
+	/** As whole words anywhere in the name, for a made-up word nobody types by accident. */
 	Contains
 };
 
@@ -46,7 +46,7 @@ struct FELONIOUSSIM_API FRefusedNameRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Name")
 	FString Refused;
 
-	/** Whole refuses only this name by itself. Contains refuses any name with it inside, and needs at least 6 letters. */
+	/** Whole refuses only this name by itself. Contains refuses any name with these words in it, and needs at least 6 letters. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Name")
 	ERefusedNameMatch Match = ERefusedNameMatch::Whole;
 
@@ -74,7 +74,7 @@ FELONIOUSSIM_API bool BuildRefusedNames(const UDataTable* RefusedNamesTable, int
 
 /**
  * The server's check of a name a player typed, for the component that owns the product's
- * name. MaxCharacters is the game rules row's limit. OutName is the name to keep, and is
+ * name. MaxCharacters is the length limit, which the caller reads from the game rules. OutName is the name to keep, and is
  * only filled when the answer is Accepted.
  */
 FELONIOUSSIM_API NameSim::EVerdict CheckProductName(const FString& Typed, const NameSim::FRefusedList& List, int32 MaxCharacters, FString& OutName);

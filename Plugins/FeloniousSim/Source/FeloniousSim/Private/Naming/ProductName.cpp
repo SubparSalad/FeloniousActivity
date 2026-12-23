@@ -17,19 +17,20 @@ namespace NameSim
 		// Every character from À (U+00C0) to ſ (U+017F) as its plain small letter, so that
 		// É, é and e are one letter in a Key. Made from Unicode's own table: the first
 		// letter of the character's decomposed form (NFD), made small. Letters that don't
-		// decompose but are drawn as a plain letter with a stroke (Ø, Đ, Ħ, Ł, Ŧ, and ı, ŀ,
-		// ŉ, ſ) become that letter. Æ, Ð, Þ, ß, Ĳ, ĸ, Ŋ and Œ have no plain letter and only
-		// become small. × and ÷ aren't letters and are refused before this is used.
+		// decompose but look like a plain letter (Ø, Đ, Ð, Ħ, Ł, Ŧ, Ŋ, and ı, ĸ, ŀ, ŉ, ß, ſ)
+		// become that letter, so they can't stand in for it. Æ, Þ, Ĳ and Œ have no plain
+		// letter and only become small. × and ÷ aren't letters and are refused before this
+		// is used.
 		constexpr std::uint16_t Folded[] = {
 			0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0xE6, 0x63, 0x65, 0x65, 0x65, 0x65, 0x69, 0x69, 0x69, 0x69,
-			0xF0, 0x6E, 0x6F, 0x6F, 0x6F, 0x6F, 0x6F, 0xD7, 0x6F, 0x75, 0x75, 0x75, 0x75, 0x79, 0xFE, 0xDF,
+			0x64, 0x6E, 0x6F, 0x6F, 0x6F, 0x6F, 0x6F, 0xD7, 0x6F, 0x75, 0x75, 0x75, 0x75, 0x79, 0xFE, 0x73,
 			0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0xE6, 0x63, 0x65, 0x65, 0x65, 0x65, 0x69, 0x69, 0x69, 0x69,
-			0xF0, 0x6E, 0x6F, 0x6F, 0x6F, 0x6F, 0x6F, 0xF7, 0x6F, 0x75, 0x75, 0x75, 0x75, 0x79, 0xFE, 0x79,
+			0x64, 0x6E, 0x6F, 0x6F, 0x6F, 0x6F, 0x6F, 0xF7, 0x6F, 0x75, 0x75, 0x75, 0x75, 0x79, 0xFE, 0x79,
 			0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x64, 0x64,
 			0x64, 0x64, 0x65, 0x65, 0x65, 0x65, 0x65, 0x65, 0x65, 0x65, 0x65, 0x65, 0x67, 0x67, 0x67, 0x67,
 			0x67, 0x67, 0x67, 0x67, 0x68, 0x68, 0x68, 0x68, 0x69, 0x69, 0x69, 0x69, 0x69, 0x69, 0x69, 0x69,
-			0x69, 0x69, 0x133, 0x133, 0x6A, 0x6A, 0x6B, 0x6B, 0x138, 0x6C, 0x6C, 0x6C, 0x6C, 0x6C, 0x6C, 0x6C,
-			0x6C, 0x6C, 0x6C, 0x6E, 0x6E, 0x6E, 0x6E, 0x6E, 0x6E, 0x6E, 0x14B, 0x14B, 0x6F, 0x6F, 0x6F, 0x6F,
+			0x69, 0x69, 0x133, 0x133, 0x6A, 0x6A, 0x6B, 0x6B, 0x6B, 0x6C, 0x6C, 0x6C, 0x6C, 0x6C, 0x6C, 0x6C,
+			0x6C, 0x6C, 0x6C, 0x6E, 0x6E, 0x6E, 0x6E, 0x6E, 0x6E, 0x6E, 0x6E, 0x6E, 0x6F, 0x6F, 0x6F, 0x6F,
 			0x6F, 0x6F, 0x153, 0x153, 0x72, 0x72, 0x72, 0x72, 0x72, 0x72, 0x73, 0x73, 0x73, 0x73, 0x73, 0x73,
 			0x73, 0x73, 0x74, 0x74, 0x74, 0x74, 0x74, 0x74, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75, 0x75,
 			0x75, 0x75, 0x75, 0x75, 0x77, 0x77, 0x79, 0x79, 0x79, 0x7A, 0x7A, 0x7A, 0x7A, 0x7A, 0x7A, 0x73,
@@ -161,26 +162,79 @@ namespace NameSim
 		return true;
 	}
 
+	namespace
+	{
+		// A name's key, and for each byte of it whether a word starts there. A word starts
+		// at the name's first letter or digit and after every space or hyphen. An
+		// apostrophe doesn't start one: "Plumber's" is one word.
+		struct FKeyed
+		{
+			std::string Key;
+			std::vector<bool> StartsWord;
+		};
+
+		FKeyed Keyed(std::string_view Utf8)
+		{
+			FKeyed Made;
+			bool bNewWord = true;
+			for (std::size_t At = 0; At < Utf8.size();)
+			{
+				const char32_t Code = Next(Utf8, At);
+				if (IsDigit(Code) || (Code >= U'a' && Code <= U'z'))
+				{
+					Made.Key += static_cast<char>(Code);
+				}
+				else if (Code >= U'A' && Code <= U'Z')
+				{
+					Made.Key += static_cast<char>(Code - U'A' + U'a');
+				}
+				else if (IsAccentedLetter(Code))
+				{
+					Append(Made.Key, Folded[Code - FirstAccented]);
+				}
+				else
+				{
+					bNewWord = bNewWord || Code == U' ' || Code == U'-';
+					continue;
+				}
+				Made.StartsWord.push_back(bNewWord);
+				Made.StartsWord.resize(Made.Key.size(), false);
+				bNewWord = false;
+			}
+			return Made;
+		}
+
+		bool Refuses(const FRefused& Row, const FKeyed& Typed)
+		{
+			// A row without a key would be inside every name. ValidateList reports it.
+			if (Row.Key.empty())
+			{
+				return false;
+			}
+			if (Row.Match == EMatch::Whole)
+			{
+				return Typed.Key == Row.Key;
+			}
+			for (std::size_t At = Typed.Key.find(Row.Key); At != std::string::npos; At = Typed.Key.find(Row.Key, At + 1))
+			{
+				const std::size_t End = At + Row.Key.size();
+				if (Typed.StartsWord[At] && (End == Typed.Key.size() || Typed.StartsWord[End]))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+
 	std::string Key(std::string_view Utf8)
 	{
-		std::string Made;
-		for (std::size_t At = 0; At < Utf8.size();)
-		{
-			const char32_t Code = Next(Utf8, At);
-			if (IsDigit(Code) || (Code >= U'a' && Code <= U'z'))
-			{
-				Made += static_cast<char>(Code);
-			}
-			else if (Code >= U'A' && Code <= U'Z')
-			{
-				Made += static_cast<char>(Code - U'A' + U'a');
-			}
-			else if (IsAccentedLetter(Code))
-			{
-				Append(Made, Folded[Code - FirstAccented]);
-			}
-		}
-		return Made;
+		return Keyed(Utf8).Key;
+	}
+
+	bool Refuses(const FRefused& Row, std::string_view Name)
+	{
+		return Refuses(Row, Keyed(Name));
 	}
 
 	FRefusedList MakeList(std::vector<FRefused> Rows)
@@ -196,16 +250,10 @@ namespace NameSim
 
 	int RefusedBy(std::string_view Name, const FRefusedList& List)
 	{
-		const std::string Typed = Key(Name);
+		const FKeyed Typed = Keyed(Name);
 		for (std::size_t Index = 0; Index < List.Rows.size(); ++Index)
 		{
-			const FRefused& Row = List.Rows[Index];
-			// A row without a key would be inside every name. ValidateList reports it.
-			if (Row.Key.empty())
-			{
-				continue;
-			}
-			if (Row.Match == EMatch::Whole ? Typed == Row.Key : Typed.find(Row.Key) != std::string::npos)
+			if (Refuses(List.Rows[Index], Typed))
 			{
 				return static_cast<int>(Index);
 			}

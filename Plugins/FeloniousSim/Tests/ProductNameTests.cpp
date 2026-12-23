@@ -1,6 +1,7 @@
 // Automated tests for the check of a product's name (Naming/ProductName.h), against the
 // real list in Data/Core/DT_RefusedNames.csv and the names the name screen suggests.
-// A real brand must be refused however it is typed, and no ordinary name may be.
+// A name on the list must be refused whatever its capitals, accents, spaces, hyphens and
+// apostrophes, and no ordinary name may be.
 // Run them with: bash Tools/test-sim.sh
 
 #include "PlantData.h"
@@ -111,6 +112,8 @@ SIM_TEST("product name: a key has no capitals, accents, spaces, hyphens or apost
 	EXPECT_TRUE(Key("\xC5\xBD\xC5\xBE\xC3\x80\xC3\xA0\xC3\x91\xC3\xB1\xC3\x87\xC3\xA7") == "zzaanncc", "the ends of the accented range, and n and c");
 	EXPECT_TRUE(Key("\xC3\x98\xC3\xB8\xC5\x81\xC5\x82\xC4\x90\xC4\x91\xC4\xB1") == "oollddi", "letters with a stroke, and the dotless i");
 	EXPECT_TRUE(Key("\xC3\x86\xC3\xA6") == "\xC3\xA6\xC3\xA6" && Key("\xC5\x92") == "\xC5\x93", "letters with no plain form only become small");
+	EXPECT_TRUE(Key("S\xC4\xB8ittles") == "skittles" && Key("A\xC3\x90IDAS") == "adidas" && Key("a\xC3\xB0idas") == "adidas", "the kra and the eth can't stand in for k and d");
+	EXPECT_TRUE(Key("Plumber\xC3\x9F Choice") == "plumberschoice" && Key("\xC5\x8A\xC5\x8B") == "nn", "nor the sharp s for s, or the eng for n");
 	EXPECT_TRUE(Key("Unit 4B") == "unit4b", "digits stay");
 	EXPECT_TRUE(Key(" -'\xE2\x80\x99").empty() && Key("").empty(), "nothing to compare in punctuation");
 	EXPECT_TRUE(Key(Key("\xC3\x89t\xC3\xA9 4-B")) == Key("\xC3\x89t\xC3\xA9 4-B"), "a key of a key is the same key");
@@ -133,9 +136,9 @@ SIM_TEST("product name: every letter from A-grave to z-caron folds to a small le
 		EXPECT_TRUE(Characters(Folded) == 1, "U+" + std::to_string(Code) + " folds to one letter");
 		EXPECT_TRUE(Key(Folded) == Folded, "U+" + std::to_string(Code) + " folds to something that stays put");
 		const bool bPlain = Folded.size() == 1 && Folded[0] >= 'a' && Folded[0] <= 'z';
-		static const std::string Kept[] = { "\xC3\xA6", "\xC3\xB0", "\xC3\xBE", "\xC3\x9F", "\xC4\xB3", "\xC4\xB8", "\xC5\x8B", "\xC5\x93" };
+		static const std::string Kept[] = { "\xC3\xA6", "\xC3\xBE", "\xC4\xB3", "\xC5\x93" };
 		EXPECT_TRUE(bPlain || std::find(std::begin(Kept), std::end(Kept), Folded) != std::end(Kept),
-			"U+" + std::to_string(Code) + " folds to a to z, or to one of the eight letters with no plain form: " + Folded);
+			"U+" + std::to_string(Code) + " folds to a to z, or to one of the four letters with no plain form: " + Folded);
 	}
 	EXPECT_TRUE(Letters == 189, "189 letters in the range: " + std::to_string(Letters));
 }
@@ -229,7 +232,7 @@ SIM_TEST("product name: bytes that aren't UTF-8 are refused and never read past 
 	}
 }
 
-SIM_TEST("product name: Whole refuses the name by itself, Contains refuses it anywhere")
+SIM_TEST("product name: Whole refuses the name by itself, Contains refuses its words anywhere")
 {
 	for (const char* Name : { "raw", "RAW", " R a w ", "R-A-W", "r'aw", "R\xC3\xA5w" })
 	{
@@ -239,10 +242,22 @@ SIM_TEST("product name: Whole refuses the name by itself, Contains refuses it an
 	{
 		EXPECT_TRUE(VerdictOf(Name) == EVerdict::Accepted, std::string(Name) + " only has the letters inside");
 	}
-	for (const char* Name : { "zigzag", "Zig Zag Gold", "My ZIG-ZAG", "z i g z a g", "Plumbers Choice", "plumber's choice 2", "NotPlumber\xE2\x80\x99sChoice" })
+	for (const char* Name : { "zigzag", "Zig Zag Gold", "My ZIG-ZAG", "z i g z a g", "Old-Zigzag-Gold", "Plumbers Choice", "plumber's choice 2",
+		"Not Plumber\xE2\x80\x99s Choice", "The Plumber's-Choice" })
 	{
-		EXPECT_TRUE(VerdictOf(Name) == EVerdict::Refused, std::string(Name) + " has a refused name inside");
+		EXPECT_TRUE(VerdictOf(Name) == EVerdict::Refused, std::string(Name) + " has a refused name's words inside");
 	}
+	// The same letters across the edges of other words are somebody's own name.
+	const FRefusedList Edges = MakeList({ { "A", "Red Bull", EMatch::Contains, "" }, { "B", "Newport", EMatch::Contains, "" }, { "C", "Raw Garden", EMatch::Contains, "" } });
+	for (const char* Name : { "Red Bullet", "Sacred Bull", "Red Bulldog", "New Portal", "Brand New Portion", "Straw Garden", "Raw Gardens", "Zigzagged" })
+	{
+		EXPECT_TRUE(RefusedBy(Name, Edges) == -1 && VerdictOf(Name) == EVerdict::Accepted, std::string(Name) + " only shares letters with a refused name");
+	}
+	for (const char* Name : { "Red Bull", "redbull", "Red-Bull Gold", "My Red Bull", "R e d B u l l", "New Port", "newport 100", "RAW GARDEN" })
+	{
+		EXPECT_TRUE(RefusedBy(Name, Edges) >= 0, std::string(Name) + " has the refused words as words");
+	}
+	EXPECT_TRUE(Refuses(Edges.Rows[0], "Red Bull") && !Refuses(Edges.Rows[0], "Red Bullet") && !Refuses(Edges.Rows[1], "Red Bull"), "one row answers for itself");
 	EXPECT_TRUE(RefusedBy("Plumber", Small()) == -1 && RefusedBy("Choice", Small()) == -1, "half of a refused name is fine");
 	EXPECT_TRUE(RefusedBy("", Small()) == -1, "nothing is not on the list");
 	EXPECT_TRUE(RefusedBy("anything", FRefusedList{}) == -1, "an empty list refuses nothing");
@@ -267,6 +282,13 @@ SIM_TEST("product name: a list that would refuse too much, too little or the sam
 		"a name an earlier row already refuses");
 	EXPECT_TRUE(Reports(MakeList({ { "A", "Zig-Zag Gold", EMatch::Whole, "" }, { "B", "Zig-Zag", EMatch::Contains, "" } })).empty(),
 		"a wider row after a narrower one adds something");
+	EXPECT_TRUE(Reports(MakeList({ { "A", "Red Bull", EMatch::Contains, "" }, { "B", "Red Bullet", EMatch::Whole, "" } })).empty(),
+		"a name that only shares letters with an earlier row is its own row");
+	// One bad row is reported by itself. It refuses nothing, so it can't make the rows after it repeats.
+	EXPECT_TRUE(Reports(MakeList({ { "A", "-", EMatch::Contains, "" }, { "B", "Nike", EMatch::Whole, "" }, { "C", "Zig-Zag", EMatch::Contains, "" } }))
+		== std::vector<std::string>{ "A" }, "a row with no letters doesn't take the rest of the list with it");
+	EXPECT_TRUE(Reports(MakeList({ { "A", "Raw", EMatch::Contains, "" }, { "B", "Raw Garden", EMatch::Contains, "" }, { "C", "Raw", EMatch::Whole, "" } }))
+		== std::vector<std::string>{ "A" }, "nor does a row that is too short");
 	FRefusedList Unmade;
 	Unmade.Rows.push_back({ "A", "Zig-Zag", EMatch::Whole, "" });
 	EXPECT_TRUE(Reports(Unmade) == std::vector<std::string>{ "A" }, "a row whose key was never made");
@@ -339,7 +361,8 @@ SIM_TEST("product name: every row of the real list refuses its own name shouted,
 		const FChecked Checked = Check(Name, List, Limit);
 		EXPECT_TRUE(Checked.Verdict == EVerdict::Accepted && Checked.Name == Name, "the suggested name " + Name + " is accepted as it is");
 	}
-	for (const char* Name : { "Strawberry Fields", "Cookie Jar", "Selection", "Camel Back", "Aurora Borealis", "Dawn Chorus", "Kivas", "Nerdy", "Spritely", "Cokehead" })
+	for (const char* Name : { "Strawberry Fields", "Cookie Jar", "Selection", "Camel Back", "Aurora Borealis", "Dawn Chorus", "Kivas", "Nerdy", "Spritely", "Cokehead",
+		"Red Bullet", "Sacred Bull", "New Portal", "Straw Garden", "Spoke Money", "Until Ray", "Acre Score", "Sour Patchouli", "Zigzag Haze", "Backwoods Gold", "Old McDonald" })
 	{
 		EXPECT_TRUE(Check(Name, List, Limit).Verdict == EVerdict::Accepted, std::string(Name) + " is an ordinary name and is accepted");
 	}
