@@ -27,8 +27,9 @@ Usage (works in fish and bash):
   python3 Tools/check-unreal.py              everything (needs clang++ 18 or newer)
   python3 Tools/check-unreal.py --rules      parts 1 and 2 only (needs only Python)
   python3 Tools/check-unreal.py --self-test  plant mistakes and make sure each is caught
+  python3 Tools/check-unreal.py --with-self-test  everything and the self-test in one go, which compiles less
 
-Tools/check-repo.sh runs the rules. GitHub runs all three on every push.
+Tools/check-repo.sh runs the rules. GitHub runs all of it on every pull request and on main.
 Only the Python standard library is used.
 """
 
@@ -1023,8 +1024,10 @@ def check(root, work, only=None, kept=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Checks the Unreal-facing C++ without Unreal.")
-    parser.add_argument("--rules", action="store_true", help="only the header tool's rules, which need no compiler")
-    parser.add_argument("--self-test", action="store_true", help="plant mistakes and make sure each is caught")
+    what = parser.add_mutually_exclusive_group()
+    what.add_argument("--rules", action="store_true", help="only the header tool's rules, which need no compiler")
+    what.add_argument("--self-test", action="store_true", help="plant mistakes and make sure each is caught")
+    what.add_argument("--with-self-test", action="store_true", help="everything, then the self-test, which reuses what was just compiled")
     options = parser.parse_args()
     if options.self_test:
         if find_compiler()[0] is None:
@@ -1037,8 +1040,8 @@ def main():
     checker.check_rules()
     types = sum(len(source.types) for source in [*checker.headers, *checker.pasted])
     done = f"{types} Unreal types in {len(checker.headers) + len(checker.pasted)} headers follow the header tool's rules"
-    if not options.rules and not checker.problems:
-        with tempfile.TemporaryDirectory() as work:
+    with tempfile.TemporaryDirectory() as work:
+        if not options.rules and not checker.problems:
             compiler = Compiler(checker, Path(work))
             if not compiler.ready():
                 print("  ✗ No clang++ 18 or newer found. Install it (on CachyOS: sudo pacman -S clang) or use --rules.")
@@ -1046,13 +1049,14 @@ def main():
             print(f"Compiling with {compiler.version}{'' if compiler.library else ' (without libc++, so a little less like Unreal)'}...")
             count = compiler.run()
             done += f", and {count} files compile against the stand-in headers"
-    if checker.problems:
-        for each in checker.problems:
-            print(f"  ✗ {each}")
-        print(f"\nFound {len(checker.problems)} problem(s) that could stop Unreal's build.")
-        return 1
-    print(f"  ✓ Unreal code: {done}.")
-    return 0
+        if checker.problems:
+            for each in checker.problems:
+                print(f"  ✗ {each}")
+            print(f"\nFound {len(checker.problems)} problem(s) that could stop Unreal's build.")
+            return 1
+        print(f"  ✓ Unreal code: {done}.")
+        # The objects are still there, so the self-test needn't compile the code as it is a second time.
+        return self_test(compiler.made) if options.with_self_test else 0
 
 
 if __name__ == "__main__":
