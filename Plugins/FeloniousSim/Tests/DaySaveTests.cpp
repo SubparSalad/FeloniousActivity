@@ -132,3 +132,28 @@ SIM_TEST("day save: a run starts, and a save from before the day was kept opens,
 		&& Start.TipBurnBefore == 0.f && Start.LegginessBefore == 0.f, "a new run: day 1, nothing happened");
 	EXPECT_TRUE(DaySim::FirstDay(4 * EconomySim::MinutesPerDay + 15 * 60).WokeDay == 5, "a save at 3 p.m. on day 5: awake since day 5");
 }
+
+SIM_TEST("day save: a save without the day opens awake since its clock's day, and a saved day has to fit the clock")
+{
+	using namespace SaveSim;
+	const DaySim::FHours& Hours = SimTest::PlayDay::Tables().Hours;
+	const DaySim::FMinute Afternoon = 4 * EconomySim::MinutesPerDay + 15 * 60; // 3 p.m. on day 5
+
+	const FDaySave Missing = DayWhenMissing(Afternoon);
+	EXPECT_TRUE(Missing.Day.WokeDay == 5 && !Missing.Phone.bLit, "no section: awake since day 5, phone dark");
+	EXPECT_TRUE(!DaySim::PassesOut(Afternoon, Missing.Day.WokeDay, Hours), "and nobody passes out on the spot");
+	EXPECT_TRUE(DaySim::PassesOut(Afternoon, FDaySave().Day.WokeDay, Hours), "which a plain day-1 record would do, so it isn't what a missing section means");
+	EXPECT_TRUE(DayFitsClock(Missing, Afternoon, Hours), "it fits its own clock");
+
+	FDaySave Saved = Missing;
+	const DaySim::FMinute LastMinute = DaySim::PassOutMinute(5, Hours);
+	EXPECT_TRUE(DayFitsClock(Saved, LastMinute, Hours), "still up after midnight, until the minute they pass out");
+	EXPECT_TRUE(!DayFitsClock(Saved, LastMinute + 1, Hours), "past that minute they'd be asleep: the day is too old for the clock");
+	Saved.Day.WokeDay = 6;
+	EXPECT_TRUE(!DayFitsClock(Saved, Afternoon, Hours), "woke tomorrow: refused");
+	Saved.Day.WokeDay = 3;
+	EXPECT_TRUE(!DayFitsClock(Saved, Afternoon, Hours), "awake since the day before yesterday: refused");
+	FDaySave Start;
+	Start.Day = DaySim::FirstDay(7 * 60);
+	EXPECT_TRUE(DayFitsClock(Start, 7 * 60, Hours), "a new run fits");
+}

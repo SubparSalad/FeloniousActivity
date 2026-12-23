@@ -39,7 +39,9 @@ namespace DaySim
 
 	// How the plant behind the jar was grown: given a pour of this share of the pot whenever
 	// it came within this much of thirsty, under a lamp at its best distance, and trimmed
-	// with the rules' DefaultTrimQuality. Not tuning: they only say "carefully".
+	// with the rules' DefaultTrimQuality. They came from the prototype's code as they were.
+	// They do move the jar's quality, so their place is DT_GameRules, with the next change
+	// to that table.
 	inline constexpr float JarWaterMargin = 0.05f;
 	inline constexpr float JarPourShare = 0.8f;
 	inline constexpr int JarGrowDaysMax = 60; // a strain that isn't ripe by then gives no jar
@@ -73,8 +75,9 @@ namespace DaySim
 		FMinute RebuzzMinutes = 0; // game minutes between two buzzes
 	};
 
-	// Saved with the day's notes (Saving/DaySaveSections.h). After a load, call WokeUp, so
-	// whoever comes back hears about the text that waits.
+	// Saved whole with the day's notes (Saving/DaySaveSections.h), so a loaded game buzzes on
+	// as it would have. A save that keeps only the light, like the browser prototype's, calls
+	// WokeUp after a load instead, so whoever comes back hears about the text that waits.
 	struct FPhone
 	{
 		bool bLit = false;    // there is a text nobody has looked at

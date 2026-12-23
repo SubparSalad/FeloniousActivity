@@ -57,4 +57,16 @@ namespace SaveSim
 	{
 		return ReadSectionWith(Section, DayVersion, "record of the day", Out, OutProblem, [](auto& Fields, auto& Model) { DayFields(Fields, Model); });
 	}
+
+	FDaySave DayWhenMissing(DaySim::FMinute Now)
+	{
+		FDaySave Save;
+		Save.Day = DaySim::FirstDay(Now);
+		return Save;
+	}
+
+	bool DayFitsClock(const FDaySave& Day, DaySim::FMinute Now, const DaySim::FHours& Hours)
+	{
+		return Day.Day.WokeDay <= EconomySim::DayOf(Now) && Now <= DaySim::PassOutMinute(Day.Day.WokeDay, Hours);
+	}
 }
