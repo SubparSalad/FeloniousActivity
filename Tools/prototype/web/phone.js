@@ -204,6 +204,12 @@ export function createPhone(game) {
       if (unread) openThread(unread.contact);
       else { page = 'home'; draw(); }
     },
+    // Put down, it is on its home page again. Left on somebody's texts, it would mark their next
+    // one as read on the way back into your hand, before it has picked what to open.
+    closed() {
+      page = 'home';
+      contact = '';
+    },
     update(next) {
       const before = ui && threadOf(contact) ? threadOf(contact).entries.length : 0;
       ui = next;
