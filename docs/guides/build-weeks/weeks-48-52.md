@@ -267,11 +267,11 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
    > Build week 51 of docs/guides/build-weeks. The week on bail, server first: appointments (AppointmentsLeft, WorkSpot, DoWork, KeepDuty), the rules that apply (RuleApplies), the calendar's fixed days as scenes, and strikes. Skip the picked-at-random events for now.
    >
-   > BP_CaseFile from week 50, now on my own table too, and only while I'm on bail: E opens WBP_CaseFile with a Work on it button on each line that has a weak spot, with its YouDo text and cost, and a mark on the lines that are done. BP_RuleList on the fridge, a BP_Note with a Look, filled from the rules that apply to this player. WBP_Appointments at the front door: when I'm on bail or broke, holding E on the inside of the front door is Go out, and a tap still opens and shuts it as always. The prompt shows both lines. Go out lists what's left today, what each costs and pays, from the tables, and what my rules want this week, with its last day. Choosing one fades out, plays its scene or its one line, and it's later in the day. The cards read OddJob's pay and the shifts left from the data and never have a number of their own.
+   > BP_CaseFile from week 50, now on my own table too, and only while I'm on bail: E opens WBP_CaseFile with a Work on it button on each line that has a weak spot, with its YouDo text and cost, and a mark on the lines that are done. BP_RuleList on the fridge, a BP_Note with a Look, filled from the rules that apply to this player. WBP_Appointments at the front door: when I'm on bail or broke, holding E on the inside of the front door is Go out, and a tap still opens and shuts it as always. The prompt shows both lines. Go out lists what's left today, what each costs and pays, from the tables, and what my rules want this week, with its last day. Choosing one fades out, plays its scene or its one line, and moves the clock an hour at a time to what BackAt says, so nothing on the way is skipped. If a BondCall comes while I'm out, the phone rings in my pocket and I can answer it there. The cards read OddJob's pay and the shifts left from the data and never have a number of their own.
    >
    > The three rules: BondCalls rings the phone, four rings, Answer or not. CheckIn is an appointment. DeputyVisits is the thirty-second knock with no way to keep them out. A visitor after curfew is BreakRule. For testing: fa.BailDay with a number, fa.BondCall, fa.DeputyVisit, fa.Strike.
 
-2. **How long is an appointment?** The design has two a day, a morning one and an afternoon one, and says nothing about the clock. My pick: three in-game hours each, and the plants grow while you're out. Ask for it as a number in a table, not in code.
+2. **How long is an appointment?** Two in-game hours, there and back, and the plants grow while you're out. The number is `AppointmentHours` in `DT_CustodyRules`. Think twice before you raise it: with three, a class you leave for just before eight ends after the ten o'clock curfew.
 
 ### Part 2: Your parts
 
@@ -284,9 +284,9 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 ### Part 3: Test it
 
-1. **The whole week on supervised release,** at the demo's clock. Write down every evening whether you'd rather have had one more appointment. You should want one, every day.
+1. **The whole week on supervised release,** at the demo's clock. The first time you go out, look at the clock before and after: two hours, and the plants have grown for both. Write down every evening whether you'd rather have had one more appointment. You should want one, every day.
 2. **The second of the four tests:** `fa.Cash 0`, the jar empty, arrested. By the end of the week you're out, the rent's paid and there's a seedling. No selling. Day work and one bag of soil. If it can't be done, that's a number: tell Claude, with your day-by-day notes, and don't fix it in the steps.
-3. **Miss things on purpose.** Let the phone ring. Skip a check-in. Leave a bag on the table for the visit. Three strikes and you're back inside until court. Each strike says what it was for.
+3. **Miss things on purpose.** Let the phone ring. Then go out just before a call is due: it rings in your pocket, and picking up there counts. Skip a check-in. Leave a bag on the table for the visit. Three strikes and you're back inside until court. Each strike says what it was for.
 4. **Broke and never arrested:** the door offers day work to that player as well.
 5. **Work the same spot twice.** The second time it doesn't offer. Work one that costs money with an empty jar: it says why not.
 6. **Reload in the middle of the week, right before a call and a visit.** They still come.
@@ -297,7 +297,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 | You see | Try |
 | --- | --- |
 | Going out opens the door, or opening the door sends you out | A tap and a hold on the same key. Tap is `Interact`, hold is `HoldInteract`. Tell Claude which one went wrong |
-| Every appointment is gone by nine in the morning | The clock doesn't move when you go out. The scene has to cost its hours |
+| Every appointment is gone by nine in the morning | The clock doesn't move when you go out. Each one has to cost its two hours: `BackAt` says when you're home |
 | The phone rings when nobody's asked you to pick up | You paid some other way. Only the bond has that rule: `RuleApplies` |
 | A strike for something nobody could have seen | Only a `RuleBroken` event is a strike. `BreakRule` by itself is a chance |
 | The rent man comes while you're in the cell | The rent is held while you're inside. `Follow` does it: is it being called? |
