@@ -290,7 +290,8 @@ namespace RivalSim
 	struct FRivals
 	{
 		FMinute Minute = 0;
-		std::uint64_t RandomState = 0;
+		std::uint64_t RandomState = 0;       // the crew's dice: a deal they break and the moves they plan
+		std::uint64_t PlayerRandomState = 0; // yours: whether somebody new picks you
 		int DecidedDay = 0;               // the last day whose DecisionHour has passed
 		std::vector<FBlock> Blocks;
 		std::vector<FTie> Ties;
@@ -423,6 +424,10 @@ namespace RivalSim
 	// A new game's rivals at Minute, with a random stream of their own worked out from
 	// Seed. Pass the run's one seed: every other system makes a different stream from it.
 	FRivals NewRivals(const FData& Data, std::uint64_t Seed, FMinute Minute);
+
+	// Where your row of dice starts, worked out from the crew's: for a new run, and for a save
+	// from before there were two.
+	std::uint64_t FirstPlayerDice(std::uint64_t CrewDice);
 
 	// You sold something to someone who lives on this block. Usual is what the bag costs at
 	// the going rate.

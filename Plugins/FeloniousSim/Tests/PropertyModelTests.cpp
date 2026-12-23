@@ -11,6 +11,7 @@
 
 #include "Property/PropertyModel.h"
 #include "Property/PropertyMoney.h"
+#include "Saving/PropertySaveSections.h"
 
 #include <cstdlib>
 #include <limits>
@@ -108,6 +109,25 @@ namespace
 				PayAll(Property, Place.Row);
 			}
 		}
+	}
+
+	// Never pays again, and is booked every so many days (0: never) for so many nights. The day the place goes, or 0.
+	int LostOn(FProperty Property, int Which, int Every, int Nights)
+	{
+		FEvents Events;
+		for (int Day = DayOf(Property.Minute); Day < 2 * 365; ++Day)
+		{
+			Go(Property, Day, Events);
+			if (!Has(Property, Which))
+			{
+				return Day;
+			}
+			if (Every > 0 && (Day + 1) % Every == 0)
+			{
+				LockedUp(Property, Load().Data, Day + 1 + Nights, false, Events);
+			}
+		}
+		return 0;
 	}
 
 	// Everything the model remembers, to compare two of them.
@@ -545,10 +565,10 @@ SIM_TEST("property: nobody is thrown out while they're locked up, and a long sen
 	Go(Short, 36, Events);
 	EXPECT_TRUE(Count(Events, EEvent::NoticeServed) == 1, "a letter already on the mat");
 	LockedUp(Short, Data, 70, false, Events);
-	Go(Short, 83, Events);
+	Go(Short, 82, Events);
 	EXPECT_TRUE(Has(Short, House) && Owed(Short, House) >= 8 * Usd(230), "the rent runs on, and the place waits");
-	Go(Short, 84, Events);
-	EXPECT_TRUE(!Has(Short, House), "for two weeks after you're home");
+	Go(Short, 83, Events);
+	EXPECT_TRUE(!Has(Short, House), "for the thirteen days you had left when they took you");
 
 	FProperty Later = Start();
 	Try(Later, "Calder_House", EDeal::Rent);
@@ -556,18 +576,18 @@ SIM_TEST("property: nobody is thrown out while they're locked up, and a long sen
 	Go(Later, 83, Events);
 	EXPECT_TRUE(Has(Later, House), "the same when the letter comes while you're away");
 
-	// Arrested the day before the date on the letter: a booking counts, however short.
+	// Arrested the day before the date on the letter, and home the same day: a booking leaves two days at least.
 	FProperty Booked = Start();
 	FEvents Cell;
 	Try(Booked, "Calder_House", EDeal::Rent);
 	Go(Booked, 36, Cell);
 	EXPECT_TRUE(Find(Booked, House)->OutDay == 50, "pay by day 50");
-	Go(Booked, 49, Cell);
+	Go(Booked, 48, Cell);
 	LockedUp(Booked, Data, 49, false, Cell);
-	Go(Booked, 62, Cell);
+	Go(Booked, 50, Cell);
 	EXPECT_TRUE(Has(Booked, House), "the cell isn't where you lose it");
-	Go(Booked, 63, Cell);
-	EXPECT_TRUE(!Has(Booked, House), "two weeks after the booking, with nothing paid, you do");
+	Go(Booked, 51, Cell);
+	EXPECT_TRUE(!Has(Booked, House), "once the two days a booking leaves are up, with nothing paid, you do");
 
 	// Told day 60, out on day 31.
 	FProperty Early = Start();
@@ -765,4 +785,106 @@ SIM_TEST("property: a stay with no end in sight doesn't run the calendar off its
 		"bought with papers for either kind of money, a house would turn street money clean when it's sold");
 	EXPECT_TRUE(Broken([Papers](FData& Changed) { Changed.Places[static_cast<std::size_t>(Papers)].Buy.Money = EMoney::Dirty; }) > 0, "papers never take street money");
 	EXPECT_TRUE(Broken([Street](FData& Changed) { Changed.Places[static_cast<std::size_t>(Street)].BuyCash.Money = EMoney::Either; }) > 0, "and a cash sale takes nothing else");
+}
+
+// ---------------------------------------------------------------------------
+// A lock-up stops a notice's count, and doesn't start it again (bug hunt, 23 December 2026)
+
+SIM_TEST("property: being booked again and again doesn't keep a place for free: only days you're home count")
+{
+	const int House = Row("Calder_House");
+	FProperty Renter = Start();
+	Try(Renter, "Calder_House", EDeal::Rent);
+	EXPECT_TRUE(LostOn(Renter, House, 0, 0) == 50, "never booked: gone on the date on the letter, day 50");
+	const int Booked = LostOn(Renter, House, 13, 0);
+	EXPECT_TRUE(Booked == 50, "booked every 13 days and home the same day: the same day, not " + std::to_string(Booked));
+	const int Nights = LostOn(Renter, House, 13, 1);
+	EXPECT_TRUE(Nights == 51, "a night in the cells every 13 days: one day later for the one night with a letter out, not " + std::to_string(Nights));
+
+	FProperty Owner = Start();
+	Earn(Owner, Usd(5000), 8);
+	EXPECT_TRUE(Try(Owner, "Calder_House", EDeal::Mortgage) == EResult::Done, "a house on a loan");
+	const int Free = LostOn(Owner, House, 0, 0);
+	const int Often = LostOn(Owner, House, 55, 0);
+	EXPECT_TRUE(Free > 0 && Often == Free, "nor does a booking every 55 days keep the bank away: " + std::to_string(Free) + " and " + std::to_string(Often));
+}
+
+SIM_TEST("property: a lock-up holds the days a notice had left, gives them back from the day you're home, and takes back the ones you didn't serve")
+{
+	const FData& Data = Load().Data;
+	const int House = Row("Calder_House");
+	FProperty Property = Start();
+	FEvents Events;
+	Try(Property, "Calder_House", EDeal::Rent);
+	Go(Property, 39, Events);
+	const auto Date = [House](const FProperty& Which) { return Find(Which, House)->OutDay; };
+	EXPECT_TRUE(Date(Property) == 50, "a letter with day 50 on it");
+
+	FProperty SameDay = Property;
+	LockedUp(SameDay, Data, 40, false, Events);
+	EXPECT_TRUE(Date(SameDay) == 50, "booked and let go the same day: nothing moves");
+	CameHome(SameDay, Data);
+	EXPECT_TRUE(Date(SameDay) == 50, "and coming home moves nothing either");
+
+	FProperty Inside = Property;
+	LockedUp(Inside, Data, 70, false, Events);
+	EXPECT_TRUE(Date(Inside) == 80, "ten days left on day 40, so ten from day 70");
+
+	FProperty Early = Inside;
+	Go(Early, 54, Events);
+	CameHome(Early, Data);
+	EXPECT_TRUE(Date(Early) == 65, "home on day 55, fifteen days sooner: the date comes fifteen days forward");
+
+	LockedUp(Inside, Data, 90, false, Events);
+	EXPECT_TRUE(Date(Inside) == 100, "a second sentence on top holds the same ten days longer");
+	LockedUp(Inside, Data, 60, false, Events);
+	EXPECT_TRUE(Date(Inside) == 100 && Inside.InsideUntilDay == 90, "and one that ends inside it changes nothing");
+	Go(Inside, 74, Events);
+	CameHome(Inside, Data);
+	EXPECT_TRUE(Date(Inside) == 85, "out on day 75: ten days from there");
+	Go(Inside, 84, Events);
+	EXPECT_TRUE(Has(Inside, House), "and they're yours");
+	Go(Inside, 85, Events);
+	EXPECT_TRUE(!Has(Inside, House), "all ten, and no more");
+
+	// The morning of the date, before the bills go round: there is always a day to pay after a stay.
+	FProperty Last = Property;
+	Go(Last, 49, Events);
+	LockedUp(Last, Data, 50, false, Events);
+	Go(Last, 50, Events);
+	EXPECT_TRUE(Has(Last, House) && Date(Last) == 52, "nobody is thrown out while they're in the cell");
+}
+
+SIM_TEST("property: a sentence with no end keeps the days a notice had left, through a save and an early release")
+{
+	const FData& Data = Load().Data;
+	const int House = Row("Calder_House");
+	FProperty Property = Start();
+	FEvents Events;
+	Try(Property, "Calder_House", EDeal::Rent);
+	Go(Property, 39, Events);
+	LockedUp(Property, Data, std::numeric_limits<int>::max(), false, Events);
+	EXPECT_TRUE(Find(Property, House)->OutDay == LastHomeDay + 10, "ten days left, after the last day there is");
+
+	FProperty Back;
+	std::string Problem;
+	EXPECT_TRUE(SaveSim::ReadProperty(SaveSim::WriteProperty(Property, Load().PlaceNames), Load().PlaceNames, Back, Problem), "it saves and loads: " + Problem);
+	EXPECT_TRUE(Told(Back) == Told(Property), "with the date as it was");
+	Go(Back, 399, Events);
+	EXPECT_TRUE(Has(Back, House), "a year on, still inside, the place waits");
+	CameHome(Back, Data);
+	EXPECT_TRUE(Find(Back, House)->OutDay == 410, "let out on day 400 after all: ten days from then");
+}
+
+SIM_TEST("property: booked the day before the date on the letter, you aren't thrown out from the cell next morning")
+{
+	const FData& Data = Load().Data;
+	const int House = Row("Calder_House");
+	FProperty Property = Start();
+	FEvents Events;
+	Try(Property, "Calder_House", EDeal::Rent);
+	Go(Property, 48, Events);
+	LockedUp(Property, Data, 49, false, Events); // booked: nobody knows yet when you'll be out
+	Go(Property, 50, Events);
+	EXPECT_TRUE(Has(Property, House), "the choice is still open when day 50's bills come, and the house is still yours");
 }
