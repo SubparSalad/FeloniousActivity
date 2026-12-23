@@ -643,8 +643,7 @@ SIM_TEST("genetics: scent follows the strain, a recessive fruity-herbal scent is
 			// An unsettled seed tosses a coin for each of its two copies. A scent that hides needs
 			// both (one in four); one as strong as the strain's own also shows in half of the mixed ones.
 			const double Unsettled = 1.0 - Strain.Strain.Stability / 100.0;
-			const bool bAsStrong = Strain.Scent == EScent::PepperyCitrus && Strain.HiddenScent == EScent::EarthyPine
-				&& Rules.DominancePepperyCitrus == Rules.DominanceEarthyPine;
+			const bool bAsStrong = Strain.HiddenScent != EScent::FruityHerbal && Rules.DominancePepperyCitrus == Rules.DominanceEarthyPine;
 			const double Expected = Seeds * Unsettled * (bAsStrong ? 0.5 : 0.25);
 			EXPECT_NEAR(Counts[static_cast<int>(Strain.HiddenScent)], Expected, 0.2 * Expected, Name + ": the other side shows as often as two coin tosses say");
 		}
@@ -656,10 +655,10 @@ SIM_TEST("genetics: scent follows the strain, a recessive fruity-herbal scent is
 			}
 			EXPECT_LT(Counts[static_cast<int>(EScent::FruityHerbal)], Seeds / 8, "fruity-herbal Bagseed is a rare find");
 		}
-		if (Name == "ShortNotice")
+		if (Name == "RentParty")
 		{
 			// Fruity-herbal only shows with two copies, so a line picked for it has nothing else to pass on.
-			EXPECT_TRUE(Counts[static_cast<int>(EScent::FruityHerbal)] == Seeds, "every Short Notice smells fruity-herbal");
+			EXPECT_TRUE(Counts[static_cast<int>(EScent::FruityHerbal)] == Seeds, "every Rent Party smells fruity-herbal");
 		}
 	}
 }
@@ -1108,7 +1107,7 @@ SIM_TEST("genetics: the more dominant scent shows in a first cross, the hidden o
 	};
 
 	const FPlantGenes Mother = TrueToScent(Line("QuietNeighbor"), 70, false);
-	const FPlantGenes Father = TrueToScent(MalesOf("ShortNotice"), 71, true);
+	const FPlantGenes Father = TrueToScent(MalesOf("RentParty"), 71, true);
 	EXPECT_TRUE(Mother.Scent == EScent::EarthyPine && Father.Scent == EScent::FruityHerbal, "the parents smell like their strains");
 	bool bAllEarthy = true;
 	for (int Index = 0; Index < 500; ++Index)
@@ -1128,7 +1127,10 @@ SIM_TEST("genetics: the more dominant scent shows in a first cross, the hidden o
 	EXPECT_NEAR(100.0 * Fruity / Seeds, 25.0, 2.5, "fruity-herbal comes back in about a quarter of the second cross");
 
 	// Peppery-citrus and earthy-pine are equally dominant: the first cross shows both.
-	const FPlantGenes Peppery = TrueToScent(Line("RentParty"), 76, false);
+	// No strain on sale is peppery-citrus through and through, so take one and change its scent.
+	FStrainLine PepperyLine = Line("RentParty");
+	PepperyLine.Scent = PepperyLine.HiddenScent = EScent::PepperyCitrus;
+	const FPlantGenes Peppery = TrueToScent(PepperyLine, 76, false);
 	const FPlantGenes Earthy = TrueToScent(MalesOf("QuietNeighbor"), 77, true);
 	int Counts[ScentCount] = {};
 	for (int Index = 0; Index < 2000; ++Index)

@@ -149,6 +149,17 @@ button {
   pointer-events: all;
 }
 
+/* The words on a thing are part of it, and lie over whatever they are drawn across. */
+.words .word {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.words .word.off {
+  pointer-events: none;
+}
+
 .hot:focus-visible .hit {
   stroke: var(--focus);
   stroke-width: 2;
@@ -1102,10 +1113,14 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 0 0 1px #3b414b;
 }
 
+/* Where the time and the day don't both fit, the day goes on a line of its own. */
 .phone-status {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  padding: 0 8px;
+  column-gap: 14px;
+  white-space: nowrap;
+  padding: 0 4px;
   font-size: var(--fs-small);
   font-weight: 600;
 }
@@ -1140,13 +1155,17 @@ input[type="range"]::-moz-range-thumb {
   overscroll-behavior: contain;
   touch-action: pan-y;
   padding: 0 4px 6px;
+  container-type: size; /* the home page below fits itself to the room there is */
 }
 
+/* Never wider than the phone: a clock on two lines pushes the buttons out of reach. */
 .phone-clock {
   margin: 18px 0 14px;
-  font-size: calc(46px * min(var(--ts), 1.3));
+  font-size: calc(46px * min(var(--ts), 1.3)); /* for a browser too old to know cqi */
+  font-size: min(46px * min(var(--ts), 1.3), 18cqi);
   font-weight: 300;
   text-align: center;
+  white-space: nowrap;
 }
 
 .no-texts {
@@ -1207,6 +1226,28 @@ input[type="range"]::-moz-range-thumb {
   font-size: calc(var(--fs-body) * 1.1);
   font-weight: 700;
   cursor: pointer;
+}
+
+/* A short phone, or large text on a small one: the home page draws itself closer together, so
+   Texts and Price stay above "Put the phone down". Counted in em, so it follows the text size. */
+@container (max-height: 19.5em) {
+  .phone-clock {
+    margin: 0 0 6px;
+    line-height: 1.15;
+  }
+
+  .phone[data-page="home"] .notice {
+    margin-bottom: 0;
+    padding-block: 6px;
+  }
+
+  .apps {
+    margin: 10px 8px 0;
+  }
+
+  .app {
+    min-height: 60px;
+  }
 }
 
 .app.texts {
@@ -1383,7 +1424,15 @@ input[type="range"]::-moz-range-thumb {
   line-height: 1.35;
 }
 
+/* The drawing of the table, and under it the trays' names: beside each other they are never in
+   each other's way, so every bud you can see is one you can tap. */
 .station-table {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.station-board {
   position: relative;
   flex: 1;
   min-height: 150px;
@@ -1422,28 +1471,53 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .tray-tabs {
-  position: absolute;
-  left: 8px;
-  bottom: 6px;
-  right: 8px;
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+  padding: 6px 10px 0;
+  background: rgba(16, 18, 21, 0.94);
+}
+
+.tray-tabs:empty {
+  display: none;
 }
 
 .tray-tabs button {
   min-height: 40px;
   padding: 4px 10px;
-  border: 2px solid transparent;
+  border: 2px solid #343a44;
   border-radius: 9px;
-  background: rgba(16, 18, 21, 0.85);
+  background: transparent;
   color: var(--dim);
   font-size: var(--fs-small);
   font-weight: 600;
+  line-height: 1.2;
 }
 
 .tray-tabs button[aria-pressed="true"] {
   border-color: var(--focus);
   color: var(--text);
+}
+
+/* A narrow phone with large text: the rows of choices say what they are by themselves, and
+   without their names they fit on one line each, which leaves the table its room. */
+@media (max-width: 360px) {
+  :root.ts-large .station .seg-name,
+  :root.ts-largest .station .seg-name {
+    display: none;
+  }
+
+  :root.ts-large .station [data-at="grabs"] button,
+  :root.ts-largest .station [data-at="grabs"] button {
+    padding-inline: 4px;
+  }
+
+  /* Two names to a row, so the trays take one row and not two. */
+  :root.ts-large .tray-tabs button,
+  :root.ts-largest .tray-tabs button {
+    flex: 1 1 40%;
+    padding-inline: 6px;
+  }
 }
 
 /* A phone held sideways has no height to spare: the scale on the left, its buttons on the right. */
@@ -1457,6 +1531,10 @@ input[type="range"]::-moz-range-thumb {
   .station-table {
     grid-column: 1;
     grid-row: 1 / 3;
+    min-height: 0;
+  }
+
+  .station-board {
     min-height: 0;
   }
 

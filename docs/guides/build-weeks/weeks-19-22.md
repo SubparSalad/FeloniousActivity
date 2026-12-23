@@ -102,8 +102,9 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
    | 2 | Rent was paid tonight | `Summary_RentPaid` |
    | 3 | A light bag was sold | `Summary_Shorted` |
    | 4 | No bags sold | `Summary_NoSales` |
-   | 5 | Otherwise | `Summary_GoodDay` |
-   | | On day 1, in place of 4 and 5 | `Summary_FirstDay` |
+   | 5 | Bags sold, but a customer was lost too | `Summary_MixedDay` |
+   | 6 | Otherwise | `Summary_GoodDay` |
+   | | On day 1, in place of 4 to 6 | `Summary_FirstDay` |
 
    The **plant line** only shows when something is wrong with the plant or it's ready, and names one thing, the most urgent:
 
@@ -111,7 +112,8 @@ These steps are from [Saving.md](../../../Plugins/FeloniousSim/Saving.md#switch-
    | --- | --- | --- |
    | 1 | It died | `Summary_PlantDied` |
    | 2 | There isn't one | `Summary_NothingPlanted` |
-   | 3 | It turned ripe today | `Summary_PlantReady` |
+   | 3 | It's ripe | `Summary_PlantReady` |
+   | | It's past its best | `Summary_PlantPastBest` |
    | 4 | Its leaf tips burned today | `Summary_Burned` |
    | 5 | Its roots were soaked this morning, it was watered again today, and the pot and roots are still soaked | `Summary_Soggy` |
    | 6 | Its pot is drier than the comfort band | `Summary_Thirsty` |

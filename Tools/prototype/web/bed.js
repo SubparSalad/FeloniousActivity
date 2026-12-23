@@ -70,8 +70,10 @@ export function createBed(game) {
       const verbs = { SleepUntilMorning: 'Sleep until morning', Sleep: 'Sleep' };
       const nameOf = (row) => (ui.rules.contacts.find((c) => c.row === row) || { displayName: row }).displayName;
       const { knocking, caller } = view.door;
-      // What going to bed now would miss: whoever is at the door first, then the next one on the way.
-      const warning = caller ? `${nameOf(caller.customer)} is still at the door`
+      const short = view.rent.cents - view.jar.cents;
+      // What going to bed now would cost: the flat, then whoever is at the door, then the next one on the way.
+      const warning = view.rent.daysUntil <= 0 && short > 0 ? `Rent is due. You're ${core.moneyText(short).replace(/\.00$/, '')} short`
+        : caller ? `${nameOf(caller.customer)} is still at the door`
         : knocking ? 'Somebody is at the door'
           : coming ? `${nameOf(coming.customer)} is coming at ${core.clockText(coming.visitMinute)}` : null;
       return [{

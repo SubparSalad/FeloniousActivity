@@ -735,7 +735,7 @@ namespace SimSpeed
 			PlantSim::AdvanceBatchInRoom(Pot.Batch, Room.Air, Rules, RoomRules, 1.f);
 			if (Pot.Batch.Stage == PlantSim::EBatchStage::Drying && Pot.Batch.DryProgress >= 1.f)
 			{
-				PlantSim::MoveToJar(Pot.Batch);
+				PlantSim::MoveToJar(Pot.Batch, Rules);
 			}
 			PlantSim::GradeBatch(Pot.Batch, Rules);
 		}

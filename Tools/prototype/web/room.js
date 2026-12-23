@@ -5,6 +5,7 @@
 // game shows one prompt for the thing you look at ("E  Pick up phone"). A phone
 // has no "look at", so here every thing you can use right now carries its verb
 // as a small chip, and a thing you can't use yet says why when you touch it.
+// A chip looks like a button, so it is one: pressing the words is pressing the thing.
 //
 // Three kinds of touch, the same three the design has:
 //   tap   pick up, open, put down, use what you hold
@@ -27,6 +28,7 @@ const HOLD_SLOP = 60;         // px a finger may slide while holding before it l
 const REASON_MS = 2600;       // how long a "can't yet" reason stays up
 const ARMED_MS = 3000;        // press on and off: how long the second press may take
 const POUR_EVERY_MS = 100;    // how often a long hold reports in
+const WORD_PAD_PX = 9;        // how far around a chip a finger still means the chip
 
 function set(node, attrs) {
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -50,7 +52,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     textScale: 1,
     scale: 1,             // screen pixels to one scene unit
   };
-  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, chips, glow, above }
+  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, words, chips, glow, above }
 
   host.innerHTML = '';
   strip.innerHTML = '';
@@ -63,13 +65,15 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     const art = el('g', { class: 'art' }, svg);
     art.innerHTML = scene.build();
     const hots = el('g', { class: 'hots' }, svg);
+    // The touch areas of the chips, over those of the things: whoever presses words means the words.
+    const words = el('g', { class: 'words', 'aria-hidden': 'true' }, svg);
     const chips = el('g', { class: 'chips', 'pointer-events': 'none' }, svg);
     // The ring around what the goal strip points at, on a layer of its own (style.css says why).
     const glow = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', class: 'glow', 'aria-hidden': 'true', 'pointer-events': 'none' }, section);
     // Chips drawn after the ringed one go over its ring, as they would in one picture.
     const above = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', class: 'chips above', 'aria-hidden': 'true', 'pointer-events': 'none' }, section);
     host.appendChild(section);
-    parts.set(scene.id, { scene, section, svg, art, hots, chips, glow, above });
+    parts.set(scene.id, { scene, section, svg, art, hots, words, chips, glow, above });
 
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -190,6 +194,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     for (const group of [...part.hots.children]) {
       if (!things.some((thing) => thing.id === group.dataset.thing)) group.remove();
     }
+    const boxes = new Map(); // thing id -> where its chip is
     part.chips.innerHTML = '';
     part.glow.innerHTML = '';
     part.above.innerHTML = '';
@@ -249,6 +254,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       rect.setAttribute('y', top);
       rect.setAttribute('width', width);
       rect.setAttribute('height', height);
+      boxes.set(thing.id, [left, top, width, height]);
       if (wanted) {
         const ring = rect.cloneNode();
         ring.setAttribute('fill', 'none');
@@ -277,6 +283,39 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         ring.dataset.length = String(2 * Math.PI * r);
       }
     });
+    drawWords(part, things, boxes);
+  }
+
+  // Each chip's touch area is a little wider than the chip, up to half way to the next one. Like a
+  // thing's own, it stays the same part of the page for as long as the thing is there, so a finger
+  // that is down on it isn't forgotten when the words change under it.
+  function drawWords(part, things, boxes) {
+    for (const area of [...part.words.children]) {
+      if (!things.some((thing) => thing.id === area.dataset.thing)) area.remove();
+    }
+    const most = WORD_PAD_PX / state.scale;
+    for (const thing of things) {
+      let area = part.words.querySelector(`[data-thing="${CSS.escape(thing.id)}"]`);
+      const box = boxes.get(thing.id);
+      if (!box) {
+        if (area) area.classList.add('off');
+        continue;
+      }
+      if (!area) area = el('rect', { class: 'word', 'data-thing': thing.id }, part.words);
+      area.classList.remove('off');
+      const [x, y, w, h] = box;
+      let padX = most;
+      let padY = most;
+      for (const [id, [ox, oy, ow, oh]] of boxes) {
+        if (id === thing.id) continue;
+        const gapX = Math.max(ox - (x + w), x - (ox + ow));
+        const gapY = Math.max(oy - (y + h), y - (oy + oh));
+        // Beside each other they share the gap between them, and over each other the one above.
+        if (gapX >= gapY) padX = Math.min(padX, Math.max(0, gapX / 2));
+        else padY = Math.min(padY, Math.max(0, gapY / 2));
+      }
+      set(area, { x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2 });
+    }
   }
 
   function measure(node, text, size) {

@@ -255,7 +255,10 @@ export function createEviction(game) {
     const text = core.text(view.ending.line);
     // The first word is the headline, as on a notice.
     const [, head, rest] = text.match(/^(\S+)\s+([\s\S]*)$/) || [null, text, ''];
-    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>
+    const short = view.rent.cents - view.jar.cents;
+    const money = (cents) => `<strong>${core.moneyText(cents)}</strong>`;
+    const missing = short > 0 ? `<p>The rent was ${money(view.rent.cents)} and the jar held ${money(view.jar.cents)}. You were ${money(short)} short.</p>` : '';
+    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>${missing}
       ${changed}
       ${newStickersHtml(ui)}
       <div class="stack"><button class="btn quiet wide" data-act="sliders">Sandbox</button><button class="btn quiet wide" data-act="playtest">Playtest report</button></div></div>

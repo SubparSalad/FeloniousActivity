@@ -11,7 +11,7 @@ Check every feature, asset, line of dialogue and data entry against this list be
 3. **Drug use never pays.** The player never gains a stat, perk or advantage from using product. The recommendation is no player use at all, with customers using off screen. This is the rule that gets games refused in Australia, and an invented drug doesn't excuse it.
 4. **Gambling uses game money only.** Nothing bought with real money can be staked, and nothing cashes out.
 5. **Adults only.** The main character is 18 or older, and no minors buy, sell or carry.
-6. **The world is fictional.** A fictional county, police agencies, brands and gangs.
+6. **The world is fictional.** A fictional county, police agencies, brands and gangs. Cannabis strains are the exception: they are real ones, with their real parents, smells and reported effects, and no seed company's name or logo.
 7. **No crypto, NFTs or real-money trading.**
 8. **Get rated before launch.** Complete Steam's content survey before the store page goes live, and get an Australian rating before the public demo.
 9. **Disclose AI content.** Steam's content survey says what AI made that players see, read or hear, writing included. If NPCs use live AI dialogue, the survey describes it, with its guardrails.
@@ -25,6 +25,6 @@ Copy this into the pull request or commit notes for anything that adds content.
 - [ ] The player gains nothing from using product (rule 3)
 - [ ] Any betting uses game money only, with no cash-out (rule 4)
 - [ ] Everyone who buys, sells or carries is an adult (rule 5)
-- [ ] Names, brands, agencies and places are invented (rule 6)
+- [ ] Names, brands, agencies and places are invented, and cannabis strains are real (rule 6)
 - [ ] No crypto, NFTs or real-money trading (rule 7)
 - [ ] Anything AI made that players see, read or hear, and any live AI dialogue, is noted for the Steam content survey (rule 9)
