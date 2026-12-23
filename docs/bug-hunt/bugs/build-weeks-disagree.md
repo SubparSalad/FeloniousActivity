@@ -25,7 +25,7 @@ The build weeks are click-by-click steps for making the game in Unreal. The firs
 - 2. In `BP_Plant`, untick **Start Planted**. … and Plant Growth's **Get Look → Has Plant** is false, ask the packet to use a seed and call **Plant Seed**. …
 ```
 
-This was the only step for planting, and it went from an empty pot straight to a seed, although the page about the first ten minutes has soil go in first. A seed was also refused while **Has Plant** was true, and a dead plant still counts as a plant. No step ever took one out, so one dead plant would have blocked the pot for good.
+This part did the planting, and it went from an empty pot straight to a seed, although the page about the first ten minutes has soil go in first. A seed was also refused while **Has Plant** was true, and a dead plant still counts as a plant. No step ever took one out, so one dead plant would have blocked the pot for good.
 
 ## What fixed it
 
@@ -35,7 +35,7 @@ This was the only step for planting, and it went from an empty pot straight to a
 + 5. Press **Play** and click into the game window. Watch **water** on the readout: it starts at 0.4 and falls. Press **5** each time it drops under 0.2. …
 ```
 
-The watering key is now set up before the first run, and the run says when to press it.
+The watering key is now set up before the first run. The run also says when to press it: each time the water on the readout drops under 0.2.
 
 ```diff
 @@ weeks-05-09.md @@
@@ -44,4 +44,4 @@ The watering key is now set up before the first run, and the run says when to pr
 + - `Interact`, and the look's **Stage** is **Dead**: call **Clear Pot**. The soil stays in, ready for the next seed. Without this, one dead plant would block the pot for good.
 ```
 
-Weeks 5 and 6 now put soil in the pot before any seed. A dead plant can be cleared out, and the request to Claude in the same part asks for the **Clear Pot** code behind that, which refuses a living plant. The same change also told the reader to delete the models they had placed by hand, kept the naming box for the player's own harvest, listed all 49 sounds to import and gave the nudges their own part in week 22.
+Weeks 5 and 6 now put soil in the pot before any seed. A dead plant can be cleared out, and the request to Claude in the same part asks for the **Clear Pot** code behind that, which refuses a living plant. The same change also told the reader to delete the models they had placed by hand, kept the naming box for the player's own harvest, counted all 49 sounds to import instead of 30, and gave the nudges their own part in week 22.
