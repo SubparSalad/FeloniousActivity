@@ -1685,10 +1685,12 @@ SIM_TEST("a final offer is still final after quitting and starting again")
 	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Scored(Lenny, ScoreAt(PlantSim::EGrade::Mids)), Events) == EOfferResult::Haggling, "a weak bud gets their one price");
 
 	const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, Cut());
+	FSetup Retuned = Cut(); // a later build, where this customer would now go far higher
+	Retuned.Customers[static_cast<size_t>(Lenny)].HaggleLimitPerGram = Dollars(30.0);
 	FEconomy Loaded = Fresh(999);
 	std::vector<std::string> Notes;
 	std::string Problem;
-	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, Cut(), Loaded, Notes, Problem), "it loads: " + Problem);
-	EXPECT_TRUE(IsFinalOffer(Loaded, Cut(), Order), "the price is still their only one");
-	EXPECT_TRUE(AnswerHaggle(Loaded, Cut(), Order, EHaggleAnswer::Hold, Events) == EOfferResult::WalkedAway, "and holding out still loses the sale");
+	EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, Retuned, Loaded, Notes, Problem), "it loads: " + Problem);
+	EXPECT_TRUE(IsFinalOffer(Loaded, Retuned, Order), "the price named is still their only one");
+	EXPECT_TRUE(AnswerHaggle(Loaded, Retuned, Order, EHaggleAnswer::Hold, Events) == EOfferResult::WalkedAway, "and holding out still loses the sale");
 }

@@ -2414,6 +2414,12 @@ SIM_TEST("what a harvest remembers: a little off or a bad room is no grow troubl
 	FPlant Seed = ContentPlant(EStage::Seed);
 	Live(Seed, { .Feed = 0.f, .Light = 0.f, .Burn = 1.f }, 3);
 	EXPECT_TRUE(Seed.Stage == EStage::Seed && NoTroubleCounted(Seed), "dark, unfed and burnt mean nothing to a seed");
+
+	// Nor is anything from before it began to flower: a buyer tastes the bud.
+	FPlant Leafy = ContentPlant(EStage::Vegetative);
+	Live(Leafy, { .Feed = 0.f, .Burn = 1.f }, 3);
+	EXPECT_GT(Leafy.Stress, 0.f, "a leafy plant feels it");
+	EXPECT_TRUE(Leafy.Stage == EStage::Vegetative && NoTroubleCounted(Leafy), "but nothing from before flowering is remembered");
 }
 
 SIM_TEST("what a harvest remembers: how far flowering had come when it was cut")
