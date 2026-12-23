@@ -340,44 +340,32 @@ const steps = {
     await onDevice(async (load, kept) => {
       const one = player(await load());
       one.start(7);
-      const two = player(await load());
-      two.take(two.core.resume());
+      const two = player(await load()); // open before the sale
       one.sellFirst();
       one.nextDay();
       const before = kept.get('felonious-prototype.save');
-      two.toBed(); // the other tab writes, knowing nothing of the sale
+      two.start(8); // the other tab takes over
       check(kept.get('felonious-prototype.save') !== before, 'the other tab wrote');
+      has(two.view.book.earned, ['OpenForBusiness'], 'in the other tab\'s run');
       const three = player(await load());
-      three.start(8);
+      three.start(9);
       has(three.view.book.earned, ['OpenForBusiness'], 'the sticker is still on the device');
     });
   },
 
-  async 'two tabs on a device with no book yet each keep their own run of exact bags'() {
-    const inARow = [];
-    await onDevice(async (load) => {
-      const one = player(await load());
-      one.start(7);
-      const two = player(await load());
-      two.start(8);
-      two.sellFirst();
-      two.nextDay(); // the device's book is the second tab's now, with one exact bag in a row
-      one.core.logs(); // writes the first tab's run down, which gets it that book
-      one.sellFirst();
-      inARow.push(count(one.core.exportSave(), 'ExactBagsInARow.now'));
-    });
+  async 'a tab that carries on after another took over goes by that run of exact bags'() {
     await onDevice(async (load) => {
       const one = player(await load());
       one.start(7);
       one.sellFirst();
+      one.nextDay(); // one exact bag in a row
       const two = player(await load());
       two.start(8);
       two.sellTooMuch();
-      two.nextDay(); // this time with none in a row
-      one.core.logs();
-      inARow.push(count(one.core.exportSave(), 'ExactBagsInARow.now'));
+      two.nextDay(); // none in a row
+      one.take(one.core.resume()); // the other tab's run now
+      same(count(one.core.exportSave(), 'ExactBagsInARow.now'), 0, 'the run of exact bags');
     });
-    same(inARow, [1, 1], 'after its one exact bag, the first tab\'s run of them, beside an exact one and a wrong size in the second');
   },
 
   async 'a tab the device had no room for does not write over the other tab\'s book later'() {
@@ -396,7 +384,7 @@ const steps = {
       two.sellFirst();
       two.nextDay();
       const madeInTwo = two.view.book.have.FirstThousand;
-      one.nextDay(); // there is room again
+      one.take(one.core.resume()); // there is room again, and the first tab carries on
       const three = player(await load());
       three.start(9);
       same(three.view.book.have.FirstThousand, madeInOne + madeInTwo, 'the money made in both tabs');

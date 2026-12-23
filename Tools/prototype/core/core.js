@@ -287,12 +287,13 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     const mine = { ...sitting, day: view.clock.day, realMinutes: Math.round(ask('truth').sittingMs / 6000) / 10 };
     if (save === null) storage.remove('save'); // that run is over
     else put('save', () => save);
+    put(`log.${sitting.id}`, () => log);
+    put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
+    // Last, so that on a full device it takes no room the run or the list needs. The save holds it too.
     if (bookIsOurs && ownBook) {
       put(BOOK, () => ownBook);
       if (storage.held(BOOK) === ownBook) bookSeen = ownBook;
     }
-    put(`log.${sitting.id}`, () => log);
-    put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
   }
 
   // While playing, only when the game has something new worth keeping, and not too often.

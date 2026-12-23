@@ -38,7 +38,8 @@ fi
 TABLES="$BUILD_DIR/tables"
 python3 "$REPO_ROOT/Tools/prototype/build/page-tables.py" "$TABLES" "$BUILD_DIR/objects"
 
-LINK_FLAGS=(-O2 -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node
+# Built for size (-Os): a phone downloads all of it before the game opens.
+LINK_FLAGS=(-Os -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB -sDYNAMIC_EXECUTION=0 --embed-file "$TABLES@/")
 SIM_FLAGS=(-sEXPORTED_FUNCTIONS=_proto_call -sEXPORTED_RUNTIME_METHODS=ccall,FS --no-entry)
 REPORT_FLAGS=(-sEXPORTED_RUNTIME_METHODS=callMain,FS)
