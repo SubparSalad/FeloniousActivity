@@ -323,8 +323,7 @@ int main(int ArgCount, char** Args)
 		return 3;
 	}
 
-	const int Days = std::min(FWeekResult::MaxDays,
-		std::atoi(SimTest::FCraftData::Text(Ships.Craft.GameRules, CutPreset, "DemoLengthDays").c_str()));
+	const int Days = std::atoi(SimTest::FCraftData::Text(Ships.Craft.GameRules, CutPreset, "DemoLengthDays").c_str());
 	std::vector<FScenario> Scenarios;
 	Scenarios.push_back({ "As the slice ships", WorldOf(CutPreset, Ships.Plant, Ships.Craft, Ships.Economy.Setup), {}, {} });
 	Scenarios.push_back({ "All eight on", WorldOf(CutPreset, AllOn.Plant, AllOn.Craft, AllOn.Economy.Setup), {}, {} });
