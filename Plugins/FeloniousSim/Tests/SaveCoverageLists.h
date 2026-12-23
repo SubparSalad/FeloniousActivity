@@ -501,6 +501,8 @@ NOT_SAVED(SaveSim::FLoadReport, SaveParts)
 NOT_SAVED_OTHER(PlantSim::TNumberColumn, "it says which column of a table goes into which number")
 NOT_SAVED_OTHER(FBytes, "it is the bytes of the save themselves")
 NOT_SAVED_OTHER(Counter, "it gives every open save a number of its own, so a second copy of the game is noticed")
+NOT_SAVED_OTHER(TimeSkipper, "the debug room's hook to the clock, set again each time the game loads")
+NOT_SAVED_OTHER(List, "the debug room's list of what fa.Look shows, filled again each time the game loads")
 
 // ---------------------------------------------------------------------------
 // The parts in Unreal: what each component holds, apart from its settings in the editor
@@ -519,6 +521,8 @@ UNREAL_FORGETS(UProductBatchComponent, "it only matters while the game is open",
 UNREAL_SAVES(UEconomyComponent, Model)
 UNREAL_FORGETS(UEconomyComponent, "it comes from the data tables, or is worked out again from the model", View, Setup, bRowsLoaded)
 UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, TestClockTimer)
+
+UNREAL_FORGETS(FCommand, "it is a console command for testing, not part of the game", Command)
 
 UNREAL_FORGETS(USaveGameSubsystem, "it is the save itself while it is open", Storage, Store, LoadReport, OpenFolder, bLoadAttempted,
 	bReportedOpenedElsewhere, ActionDepth, PendingChanges)
