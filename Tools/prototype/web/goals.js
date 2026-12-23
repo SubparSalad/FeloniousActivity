@@ -1,0 +1,147 @@
+// The goal strip: one line at the top that says what to do next, and the jar
+// against the rent. Phone games keep the goal and the money in sight all the time
+// (docs/mobile-game.md); the PC game keeps its room quiet, and Settings can switch
+// this off to get that room back.
+//
+// The strip only reads what the game already reports. It keeps nothing of its own,
+// so a saved run, an old save and a run that started without it all get the right
+// line. It never reads the plant for you: after the first watering it has nothing
+// to say about water, light or when to cut.
+import { capital } from './words.js';
+
+const nameOf = (ui, row) => (ui.rules.contacts.find((c) => c.row === row) || { displayName: row }).displayName;
+const sizeOf = (ui, row) => (ui.rules.packages.find((p) => p.row === row) || { displayName: row }).displayName;
+
+// A size reads with its article, such as "a quarter".
+// The bag on the table that would do for this size, as the table names its piles:
+// by the lowest number among bags of the same product and size.
+function pileFor(view, size, held) {
+  const bag = view.bags.find((b) => b.size === size && b.number !== held);
+  if (!bag) return '';
+  const pile = view.bags.filter((b) => b.product === bag.product && b.size === bag.size && b.number !== held);
+  return `bag-${Math.min(...pile.map((b) => b.number))}`;
+}
+
+// What to do next: { key, text, spot, thing }. `spot` is where it happens and
+// `thing` the id of what to touch there, both empty when there is only waiting.
+export function nextGoal(ui) {
+  const { view, page, core } = ui;
+  const { pot, door, orders } = view;
+  const goal = (key, text, spot = '', thing = '') => ({ key, text, spot, thing });
+  const day1 = view.clock.day === 1;
+
+  // Somebody at the door comes before everything.
+  const caller = door.caller;
+  if (caller && caller.status === 'Haggling') return goal('haggle', 'Hold your price, or meet in the middle', 'door');
+  if (caller) {
+    const who = nameOf(ui, caller.customer);
+    const size = sizeOf(ui, caller.package);
+    const heldBag = view.bags.find((b) => b.number === page.heldBag);
+    if (heldBag && heldBag.size === caller.package) return goal('hand', `Hand ${who} the bag`, 'door', 'gap');
+    const pile = pileFor(view, caller.package, 0);
+    if (pile) return goal('fetch', `${who} is waiting. Take ${size} to the door`, 'table', pile);
+    return goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
+  }
+  if (door.knocking) return goal('knock', "Somebody's at the door", 'door', 'door');
+
+  if (!view.closet.opened) return goal('closet', 'Open the closet', 'closet', 'closet-door');
+
+  // The first minute, in the order that gets a seed in the ground.
+  const soil = () => (!pot.soil ? goal('soil', 'Fill the pot with soil', 'closet', page.held === 'soil' ? 'pot' : 'soil') : null);
+  const seed = () => (pot.soil && !pot.planted && pot.seeds > 0
+    ? goal('seed', 'Plant a seed in the pot', 'closet', page.held === 'seeds' ? 'pot' : 'seeds') : null);
+  const clear = () => (pot.stage === 'Dead' ? goal('clear', 'Clear out the dead plant', 'closet', 'pot') : null);
+  const water = () => {
+    if (!day1 || !pot.planted || pot.soilLook !== 'pale' || !['Seed', 'Seedling'].includes(pot.stage)) return null;
+    if (page.held === 'can') return goal('water', 'Pour until the soil turns dark', 'closet', 'pot');
+    return goal('water', 'Fetch the watering can for the seed', page.canAt, 'can');
+  };
+  const stash = () => {
+    if (page.held === 'stash') return goal('stash', 'Take the jar to the table', 'table');
+    return view.trays.some((t) => t.kind === 'stash' && t.where === 'closet' && t.grams > 0)
+      ? goal('stash', 'Carry the stash jar to the table', 'closet', 'stash') : null;
+  };
+  const chores = () => soil() || seed() || clear() || water() || stash();
+  if (day1) {
+    const first = chores();
+    if (first) return first;
+  }
+
+  // The phone, then the scale: an order has a time on it.
+  const texted = orders.find((o) => o.status === 'Texted');
+  if (texted) return goal('answer', `Answer ${nameOf(ui, texted.customer)}'s text`, 'table', 'phone');
+  if (view.phone.unread > 0) return goal('read', 'Read your texts', 'table', 'phone');
+  const accepted = orders.filter((o) => o.status === 'Accepted').sort((a, b) => a.visitMinute - b.visitMinute);
+  const spare = view.bags.map((b) => b.size);
+  let waitingFor = null;
+  for (const order of accepted) {
+    const at = spare.indexOf(order.package);
+    if (at < 0) {
+      return goal('bag', `Bag ${sizeOf(ui, order.package)} for ${nameOf(ui, order.customer)} by ${core.clockText(order.visitMinute)}`, 'table', 'scale');
+    }
+    spare.splice(at, 1);
+    waitingFor = waitingFor || order;
+  }
+
+  if (!day1) {
+    const later = chores();
+    if (later) return later;
+  }
+  if (waitingFor) return goal('wait', `${nameOf(ui, waitingFor.customer)} comes at ${core.clockText(waitingFor.visitMinute)}`);
+  if (view.mattress.lit) return goal('bed', 'Nothing left today. Go to bed', 'bed', 'mattress');
+  // Before the very first text, say where the money will come from.
+  const forSale = view.bags.length > 0 || view.trays.some((t) => t.grams > 0);
+  if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');
+
+  const weekday = core.dayText(view.rent.dueWeekday * 1440).split(' ')[0];
+  const days = view.rent.daysUntil;
+  return goal('rent', days <= 0 ? 'Rent is due today' : days === 1 ? 'Rent is due tomorrow' : `Make rent by ${weekday}`);
+}
+
+// The jar against the rent, for the bar: { text, part } with part from 0 to 1.
+export function rentProgress(ui) {
+  const { view, core } = ui;
+  const short = (cents) => core.moneyText(cents).replace(/\.00$/, '');
+  const part = view.rent.cents > 0 ? Math.min(1, view.jar.cents / view.rent.cents) : 1;
+  const made = part >= 1;
+  return { text: made ? `${short(view.jar.cents)} · rent covered` : `${short(view.jar.cents)} of ${short(view.rent.cents)} rent`, part, made };
+}
+
+export function createGoalStrip(el, { onTap }) {
+  el.innerHTML = `<button type="button" class="goal-line"><span class="goal-text"></span><svg class="goal-go" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1 l4 4 l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="goal-rent"><div class="goal-bar"><i></i></div><span class="goal-money"></span></div>`;
+  const line = el.querySelector('.goal-line');
+  const text = el.querySelector('.goal-text');
+  const fill = el.querySelector('.goal-bar i');
+  const money = el.querySelector('.goal-money');
+  let shownKey = '';
+  let current = null;
+  line.addEventListener('click', () => { if (current && current.spot) onTap(current); });
+  // Captions sit just under the strip, however many lines it takes and whatever the text size.
+  const measure = () => { if (!el.hidden) document.documentElement.style.setProperty('--goal-h', `${el.offsetHeight}px`); };
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(el);
+
+  return {
+    // `goal` is null when there is nothing to show: no run, or a screen is up.
+    update(ui, goal, here) {
+      current = goal;
+      el.hidden = !goal;
+      if (!goal) { shownKey = ''; return; }
+      if (text.textContent !== goal.text) text.textContent = goal.text;
+      // The arrow means "tap to turn there"; it goes once you are facing the place.
+      line.classList.toggle('elsewhere', Boolean(goal.spot) && goal.spot !== here);
+      line.disabled = !goal.spot || goal.spot === here;
+      if (shownKey && shownKey !== goal.key) {
+        el.classList.remove('next');
+        void el.offsetWidth; // start the little pop again
+        el.classList.add('next');
+      }
+      shownKey = goal.key;
+      const rent = rentProgress(ui);
+      fill.style.width = `${Math.round(rent.part * 100)}%`;
+      el.classList.toggle('made', rent.made);
+      if (money.textContent !== rent.text) money.textContent = rent.text;
+      line.setAttribute('aria-label', `Next: ${goal.text}. ${capital(rent.text)}.`);
+    },
+  };
+}

@@ -515,5 +515,5 @@ UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKee
 UNREAL_FORGETS(FCommand, "it is a console command for testing, not part of the game", Command)
 
 UNREAL_FORGETS(USaveGameSubsystem, "it is the save itself while it is open", Storage, Store, LoadReport, OpenFolder, bLoadAttempted,
-	bReportedOpenedElsewhere, ActionDepth, PendingChanges)
+	bReportedOpenedElsewhere, ActionDepth, PendingChanges, WriteFrame, WritesThisFrame, bSaidManyWrites)
 UNREAL_FORGETS(FSaveActionScope, "it lasts for one action", Save)
