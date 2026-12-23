@@ -6,7 +6,7 @@ Every bug found in Felonious Activity and what was done about it, by date, newes
 
 **Nothing here was found by a player yet.** There is no build to play. These bugs were found by tests, by daily checks and by the developer in the browser version, and no fix has been tried in Unreal Engine.
 
-**82 bugs fixed, 4 still open.** [What's new](../patch-notes/README.md) is in the patch notes. [How to add a bug](how-to.md).
+**86 bugs fixed, 4 still open.** [What's new](../patch-notes/README.md) is in the patch notes. [How to add a bug](how-to.md).
 
 **Where** says which part the bug was in: the *browser prototype* the developer tests with, the *game rules* (most of them for later versions, not playable yet), *saves*, *art and sound*, *guides*, or the project's own *tools*.
 
@@ -19,9 +19,13 @@ Every bug found in Felonious Activity and what was done about it, by date, newes
 
 ## 23 December 2026
 
-### Fixed (1)
+### Fixed (5)
 
 - **Game rules.** Close two holes in the laundromat rules, and the investigator waits while you're locked up. ([how](https://github.com/SubparSalad/FeloniousActivity/commit/76593b03fba9e2d383772f5e4cdedb931f14f035fa71d2c90ad7fda2857d43f4))
+- **Saves.** The save only worked out once, when the game started, whether there was a run to continue. A run you started after that and left for the title screen would have had no Continue button, and New run would have deleted it without asking. A game that had only ever been opened and closed would have shown Continue with nothing behind it. The title screen isn't built yet, so nobody lost a run. Now the save answers for what it holds at that moment.
+- **Saves.** When deleting the save for a new run couldn't quite finish, as on a full disk, the game went on saving the new run but read nothing back until it was closed and opened again. The next time the room loaded, everything would have started from scratch on top of what had just been saved. Now what is saved after such a delete is found again.
+- **Tools.** The save tests that run in the editor never read the journal, the file that holds what changed since the last tidy-up: they still passed when it was never written. A new test reads a save back from the journal alone, as after a crash.
+- **Tools.** Two plant stages or two harvest grades swapped in the code passed every check, though a seedling would then have been shown as a grown plant, or a harvest given the wrong grade. Every stage and grade is now compared with the growing model's own list, so a swap stops the build.
 
 ## 22 December 2026
 
