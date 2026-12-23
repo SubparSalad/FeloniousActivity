@@ -361,7 +361,10 @@ namespace CaseSim
 			for (int Index = 0; Index < Count; ++Index)
 			{
 				const FItem& Item = Case.Items[Index];
-				if (LeadsToOthers(Case, Item.Id))
+				// A warrant search's record stays: it dates what police may ask about a second time.
+				const bool bRaidRecord = Item.Kind == EEvidence::SearchRecord && Item.Basis == EBasis::Warrant
+					&& Item.CaseNumber == Case.CaseNumber && !Item.bWithCourt;
+				if (bRaidRecord || LeadsToOthers(Case, Item.Id))
 				{
 					continue;
 				}
@@ -653,7 +656,7 @@ namespace CaseSim
 						continue;
 					}
 				}
-				const FLink Place = Type == EWarrant::Search ? BestPlace(Case, Data) : Case.Suspect;
+				const FLink Place = Type == EWarrant::Search ? BestPlace(Case, Data, NewerThan) : Case.Suspect;
 				int Items[MaxAffidavitItems] = {};
 				const int Count = BuildAffidavit(Case, Data, Type, Place, Items, MaxAffidavitItems, NewerThan);
 				// A second search goes to the judge only if what's new is enough on its own.
@@ -1332,7 +1335,7 @@ namespace CaseSim
 		return FindItemMutable(const_cast<FCase&>(Case), ItemId);
 	}
 
-	FLink BestPlace(const FCase& Case, const FData& Data)
+	FLink BestPlace(const FCase& Case, const FData& Data, std::int64_t NewerThanMinute)
 	{
 		FLink Best;
 		bool bFound = false;
@@ -1349,9 +1352,10 @@ namespace CaseSim
 			const int Count = ItemCountOf(Case);
 			for (int Index = 0; Index < Count; ++Index)
 			{
-				if (LinksTo(Case.Items[Index], Place))
+				const FItem& Item = Case.Items[Index];
+				if (LinksTo(Item, Place) && !(NewerThanMinute >= 0 && Item.LastAtMinute <= NewerThanMinute))
 				{
-					About += ItemValue(Case, Data, Case.Items[Index], LiveView(Case), false);
+					About += ItemValue(Case, Data, Item, LiveView(Case), false);
 				}
 			}
 			if (About > BestStrength)

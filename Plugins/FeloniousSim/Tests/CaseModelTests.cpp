@@ -1444,6 +1444,47 @@ SIM_TEST("the wait after a search that found nothing to charge doesn't hold back
 	EXPECT_TRUE(AsksFor(Case, Data, EWarrant::Arrest, 2 * HoursPerDay), "a sale to the officer is enough to ask for the arrest");
 }
 
+SIM_TEST("a second search can name another place, when that is what the new talk is about")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidedForNothing(Data);
+	TieLink(Case, Stash);
+	RunHours(Case, Data, (Data.Rules.RetryWarrantDays - 1) * HoursPerDay);
+	const int Before = Case.ItemCount;
+	TalkAbout(Case);
+	for (int Index = Before; Index < Case.ItemCount; ++Index)
+	{
+		Case.Items[Index].Links[0] = Stash; // this time they talk about the stash house
+	}
+	bool bAsked = false;
+	for (const FHourReport& Report : RunHours(Case, Data, 3 * HoursPerDay))
+	{
+		bAsked = bAsked || (Report.RulingCount > 0 && Report.Rulings[0].Type == EWarrant::Search && SameLink(Report.Rulings[0].Place, Stash));
+	}
+	EXPECT_TRUE(bAsked, "the detective asks to search the stash house");
+}
+
+SIM_TEST("a full file keeps the record of a raid, so police can still come back")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = Witnesses(Data);
+	RunToServedSearch(Case, Data);
+	while (Case.ItemCount < MaxItems)
+	{
+		Plant(Case, EEvidence::NeighborTip, 1.f);
+	}
+	FSearch Search;
+	Search.Place = Home;
+	Search.bPackagingFound = true; // the record and the scale both need a place on the full file
+	ResolveSearch(Case, Data, Search);
+	bool bRecorded = false;
+	for (int Index = 0; Index < Case.ItemCount; ++Index)
+	{
+		bRecorded = bRecorded || (Case.Items[Index].Kind == EEvidence::SearchRecord && Case.Items[Index].Basis == EBasis::Warrant);
+	}
+	EXPECT_TRUE(bRecorded, "the record of the raid is still on file");
+}
+
 SIM_TEST("an arrest warrant is dropped, not served, once there is nothing left to charge")
 {
 	FData Data = Exact(Stage2());

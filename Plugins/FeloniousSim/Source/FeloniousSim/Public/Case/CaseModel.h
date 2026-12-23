@@ -813,8 +813,9 @@ namespace CaseSim
 		std::int64_t NewerThanMinute = -1);
 
 	// The place police would name in a search warrant: the tied place with the
-	// most evidence about it, or the suspect's home.
-	FLink BestPlace(const FCase& Case, const FData& Data);
+	// most evidence about it, or the suspect's home. With NewerThanMinute, only what
+	// was last reported after that minute counts.
+	FLink BestPlace(const FCase& Case, const FData& Data, std::int64_t NewerThanMinute = -1);
 
 	// What a judge would say, without asking. ItemIds are the affidavit. The judge reads the
 	// first MaxItems of them (DT_CaseWarrants), whoever sent the list.
