@@ -9,7 +9,7 @@
 - **The money will be tiny.** With 100 players a day, expect about $22 a month at best, and probably much less for this theme.
 - **Most sites that share ad money don't want this game,** because children play there.
 
-**So:** give the game its own web address, count players from the first day, show our own ad for the PC game in the ad spot, and then ask Google. [The full recommendation](#recommendation) is at the end.
+**Picked on 23 December 2026, for later:** the game gets its own website, counts its players from the first day, shows our own ad for the PC game, and then asks Google. Until you say go, nothing is bought, signed up for or put online. What can be prepared now, and what you'd click when it's time, is under [When we're ready](#when-were-ready).
 
 ## Which ad companies would take it
 
@@ -91,7 +91,7 @@ Google pays out only when you've reached [$100](https://support.google.com/adsen
 
 ## What each choice needs from you
 
-You haven't agreed to any of this yet. None of it happens without your yes.
+You picked the first column, for later. None of it happens without another yes from you.
 
 | | Own website, count, then Google ads | itch.io | Wavedash |
 | --- | --- | --- | --- |
@@ -117,7 +117,7 @@ You haven't agreed to any of this yet. None of it happens without your yes.
 
 No ad ever covers a knock at the door or a hand game. That rule was already set. The rest is my pick, easy to change, in [the list to go through](../to-review/ads-and-visitor-counts.md):
 
-1. **One spot only:** after the day's result card, before the next morning. The day is over and nobody is waiting.
+1. **One spot only:** after the **End of the day** card, before the next morning. The day is over, and nobody can knock.
 2. **Never on the first day,** and at most one per game day.
 3. **No reward for watching.** An ad that pays in game money would bend the balance of rent and price.
 4. **Our own ad comes first:** a card for the PC game. It needs no company's yes, costs nothing, and counting how often it's shown and tapped tests the spot.
@@ -125,14 +125,61 @@ No ad ever covers a knock at the door or a hand game. That rule was already set.
 
 ## Recommendation
 
-**Give the game its own web address, count first, and then ask Google.**
+**Give the game its own web address, count first, and then ask Google.** You picked this one on 23 December 2026, and said to hold off for now.
 
-1. **Now:** nothing goes online. The game isn't public until it passes [the quality bar](../mobile-quality.md) and you say yes.
+1. **Now:** nothing goes online. The game isn't public until it passes [the quality bar](../mobile-quality.md) and you say yes. The [groundwork](#groundwork-that-can-be-built-now) can be built.
 2. **Going public:** an address of its own, GoatCounter, the privacy notice with an Off switch, and our own ad for the PC game in the ad spot. You see visits, plays, first harvests and returns from the first day.
 3. **After a month of real players:** apply to Google for AdSense and its [ads for browser games](https://developers.google.com/ad-placement/docs/signup). If it says no, the spot keeps showing our own ad and nothing breaks. Mantis is the second one to ask.
 4. **Any time:** a copy on itch.io as a second door, because an address of your own brings nobody by itself.
 
 It's the only path that ends in real ads, and the only one where an iPhone keeps a run overnight. itch.io alone is the cheapest way to be seen. Wavedash is the one that might pay without ads.
+
+## When we're ready
+
+### Groundwork that can be built now
+
+None of this needs the internet, an account or money. Each step is a small job of its own, and all of it ships switched off, so the game plays exactly as it does today. Files are in `Tools/prototype/web/` unless a folder is named. Steps 2, 3 and 5 all touch `main.js`, so they go one after another.
+
+| | Build this | Files | Done when |
+| --- | --- | --- | --- |
+| 1 | **One place for the switches.** Online, counter, ad spot (off, ours, Google), age question and the link to the PC game, all off or empty | New: `online.js`, and a test beside the others in `Tools/prototype/build/` | A test fails if any switch is on in the page we build, and the game asks the internet for nothing while they're off |
+| 2 | **The ad spot, with our own card for the PC game.** It has a clear Close button and shows after **End of the day** | New: `adspot.js`. Then `cards.js`, `main.js`, `style.css` | With the switch on, a test plays 14 days and sees it only after **End of the day**, never on day 1 and at most once a day. It never shows with somebody at the door or a hand game open. If nothing loads, the morning starts at once |
+| 3 | **The counter.** It notes six moments: opened, pressed Play, first harvest, first sale, a day ended, came back another day. It sends no names, no text you typed and no Sandbox runs | New: `count.js`. Then `main.js`, `settings.js` for an Off switch | With the switch on, a test sees each moment once, in a list on the page and not on the internet. With the Off switch pressed, the list stays empty |
+| 4 | **The privacy words.** The browser part of the notice we already have, rewritten for counting, and a second version for ads | `docs/legal/privacy-notice.md`, then `about.js` | Settings, About says what's counted, by whom and how to turn it off, and only when the counter is on |
+| 5 | **The age question,** on the title screen, asked once | `cover.js`, `main.js` | With the switch on, a new player answers before the game starts, and isn't asked again |
+| 6 | **A folder that's ready to upload** | A new script in `Tools/`, beside `build-prototype.sh` | One command builds the game and checks Cloudflare's limits for dragging a folder in: [1,000 files, 25 MB each](https://developers.cloudflare.com/pages/get-started/direct-upload/) |
+| 7 | **Words and pictures for the page:** a title, two sentences, a share picture, "for adults", and what AI made | A new page in `docs/marketing/` | You've read it and like it |
+
+The icon for the phone's home screen, and playing without a signal, are already planned as [job 7 of the quality bar](../mobile-quality.md). Google's own code waits until Google says yes, because it needs your account number.
+
+### Your own website: the picked route
+
+**First,** all of these are true: the game passes the quality bar, steps 1 to 6 are built, and you've said yes to going public. Then, in this order:
+
+1. **Choose the address,** such as the game's name with `.com`. I check that it's free and bring you three.
+2. **Make a Cloudflare account** with an email and a password, on the free plan.
+3. **Buy the address there.** Cloudflare sells them [at cost](https://developers.cloudflare.com/registrar/), so expect about $12 a year. This is the only thing you pay for.
+4. **Make a GoatCounter account:** a name for your counter, an email and a password. Tell me the name, never the password.
+5. **Pick an email address for players.** It goes in the privacy notice, so don't use your private one.
+6. **I fill in the switches and the notice, and build the folder.** You drag it into Cloudflare's upload page and connect the address.
+7. **We both play it on a phone.** You open GoatCounter and see your own visit there.
+8. **Tell people about it.** An address brings nobody by itself. A copy on itch.io is the cheapest second door.
+
+**For real ads, after about a month of players:**
+
+9. **Apply for AdSense** with the address. You need to be 18 or older and use your real name and home address. Choose "confidential" for the public list of sellers.
+10. **I add Google's check line and its `ads.txt` file,** and you upload the folder again. Google looks at the site and says yes or no.
+11. **Ask for ads in games** with [Google's form](https://developers.google.com/ad-placement/docs/signup). It's a second yes or no.
+12. **Turn on Google's consent message** in AdSense, under Privacy & messaging, for Europe, the UK and Switzerland. I switch the notice to its version for ads.
+13. **I turn on Google in the ad spot,** in test mode first. We play a week of game days, then it goes live.
+14. **At $10** Google posts you a letter with a code. Type it in, and fill in the tax and bank pages. It pays out from $100.
+
+If Google says no at step 10 or 11, our own card stays in the spot, and Mantis is the next one to ask.
+
+### The other two, in short
+
+- **itch.io:** make an account, create a new project of the kind **HTML**, upload the folder as a zip, and tick that it's played in the browser and works on phones. Answer the questions about AI and adult themes honestly. Keep it a draft until we've both looked, then make it public. Steps 1 and 7 of the groundwork are enough.
+- **Wavedash:** write to them first and ask whether the theme is fine. Then make an account and publish the build. Untick the money pot the first time, because joining can't be undone. Getting paid needs a Stripe account.
 
 ## What we couldn't settle
 
