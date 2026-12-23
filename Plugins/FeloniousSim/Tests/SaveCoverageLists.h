@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "Room/SeatModel.h"
 #include "SaveCoverage.h"
 
 #include "Case/CaseModel.h"
