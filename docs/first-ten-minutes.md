@@ -540,7 +540,7 @@ Three small choices were made on 21 December 2026 so the pages agree. Each is ch
 
 | Question | Who decides |
 | --- | --- |
-| In the grower's cut: the slow packet on day 3 and offered at the first replant, or held back until after the first rent ([the two orders, counted](#what-appears-when)) | The director. Day 3 is in the design until then |
+| In the grower's cut: the slow packet on day 3 and offered at the first replant, or held back until after the first rent ([the two orders, counted](#what-appears-when)) | The director, at the end, from [the list to review](to-review/learning-to-grow.md). Day 3 is in the design until then |
 | In the grower's cut: Plumber's branch on day 2 ([without it](#without-plumbers-branch)) | The director. The branch is in the design until then |
 | The server-side phone log ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)) | The multiplayer plan |
 | The lamp starts on in version one. When the electric bill (version 2), Plumber's lamp text (version 3) and strains that need dark hours (version 4, see [hours in the day](mechanics/08-hours-in-the-day.md)) give the switch a reason, should it start off again? Plumber's `Tut_Water` starts on `Grow.Lamp.On`, which never fires if the lamp is already on | Whoever builds version 3's tutorial texts |
