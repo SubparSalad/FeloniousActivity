@@ -607,7 +607,7 @@ Plumber_Buyback_01,Plumber,Buyback,Text,"harvest's in? i'll take it all for {Buy
 Plumber_DebtReminder_01,Plumber,DebtReminder,Text,{Debt} by day {DebtDueDay}. i'm not reminding you. i'm just saying numbers,4,,
 Plumber_DebtReminder_02,Plumber,DebtReminder,Text,tuition. day {DebtDueDay},4,,
 Plumber_DebtLate_01,Plumber,DebtLate,Text,"you're late, student. late is a habit. don't start habits",4,,
-Plumber_JarDamp_01,Plumber,JarDamp,Text,foggy glass? lid off. now. that's the last free warning a jar gives you,4,Cure.Jar.Damp: opening the jar in time saves the batch.,
+Plumber_JarDamp_01,Plumber,JarDamp,Text,still soft after an airing? it went in wet. get it out of there. that's the last free warning a jar gives you,4,"Cure.Jar.Damp: opening the jar in time saves the batch. Also the cut: a jar that went in wet, still soft after an airing.",GrowersCut
 Plumber_HarvestEarly_01,Plumber,HarvestEarly,Text,you cut it early. i get it. i was broke once too,4,,
 Plumber_HarvestLate_01,Plumber,HarvestLate,Text,you waited too long. now it's sleepy. sell it to somebody who can't sleep,4,,
 Plumber_Advice_Hungry_01,Plumber,Advice_Hungry,Text,"it's eating itself from the bottom up. feed it. a little. it's a plant, not a buffet",4,"Sent when the player hasn't met Denise yet, or asks Plumber.",
@@ -917,7 +917,7 @@ Player_Recovered_03,Player,Recovered,Thought,It's better. I'm not going to say I
 Player_JarOpened_01,Player,JarOpened,Thought,It smells less like a lawn and more like a plan.,4,,
 Player_JarOpened_02,Player,JarOpened,Thought,"Lid off, lid on. I have a routine now, and it's with glass.",4,,
 Player_JarOpened_03,Player,JarOpened,Thought,"A minute of fresh air, every day. It's better looked after than I am.",4,,
-Player_JarDamp_01,Player,JarDamp,Thought,"The inside of the jar's all fogged up. It needs air, or it's going to need a trash can.",4,,
+Player_JarDamp_01,Player,JarDamp,Thought,The buds in here are still soft. They should be over that by now.,4,"Also the cut: a jar that went in wet, still soft after an airing.",GrowersCut
 Player_Topped_01,Player,Topped,Thought,I cut the top off a healthy plant. On purpose. With confidence.,4,,
 Player_Trained_01,Player,Trained,Thought,I bent the branches down and tied them. Now they all think they're the tallest.,4,Training: spreading the branches out so the light reaches all of them (#291).,
 Player_Seeded_01,Player,Seeded,Inspect,There are seeds in the buds. Free seeds. The most expensive free seeds I've ever had.,4,,
@@ -935,7 +935,7 @@ Player_SkillUp_Engineering_02,Player,SkillUp_Engineering,Thought,"I fixed it ins
 Player_Journal_FirstPage_01,Player,Journal_FirstPage,Note,"GROW JOURNAL. If found, this is about tomatoes.",4,The first page (#293). The journal is in Ash's handwriting and writes a line when something is learned.,
 Player_Journal_Strain_ShortNotice_01,Player,Journal_Strain_ShortNotice,Note,Short Notice. Small and quick. Flowers when it feels like it.,4,,
 Player_Journal_Strain_QuietNeighbor_01,Player,Journal_Strain_QuietNeighbor,Note,"Quiet Neighbor. Smells like a hike. Won't flower unless it gets a long, dark night, every night.",4,,
-Player_Journal_Strain_RentParty_01,Player,Journal_Strain_RentParty,Note,Rent Party. Huge. You can smell it from the stairs. Gets sick if you look at it wrong.,4,,
+Player_Journal_Strain_RentParty_01,Player,Journal_Strain_RentParty,Note,"Rent Party. Huge. You can smell it from the stairs. Takes its time, and wants its nights dark.",4,,
 Player_Journal_Strain_Bagseed_01,Player,Journal_Strain_Bagseed,Note,Bagseed. No two alike. About half turn out male. Check every one.,4,Male plants make no buds (#292).,
 Player_Journal_Topped_01,Player,Journal_Topped,Note,Cut the top off. It grew two. No hard feelings.,4,,
 Player_Journal_Trained_01,Player,Journal_Trained,Note,Tied the branches down flat. More light on more buds. It looks like it's surrendering.,4,,
@@ -948,7 +948,7 @@ Player_Journal_HarvestPeak_01,Player,Journal_HarvestPeak,Note,"Resin heads cloud
 Player_Journal_HarvestLate_01,Player,Journal_HarvestLate,Note,"Gave it one more day to get better. It got worse. There's a lesson there, and it isn't about plants.",4,,
 Player_Journal_Dried_01,Player,Journal_Dried,Note,Hung it slowly. Little stems snap. No lawn smell.,4,,
 Player_Journal_Cured_01,Player,Journal_Cured,Note,The jar was worth the wait. I'm as surprised as anybody.,4,,
-Player_Journal_JarDamp_01,Player,Journal_JarDamp,Note,Foggy glass = too damp. Lid off till it clears. Caught this one.,4,,
+Player_Journal_JarDamp_01,Player,Journal_JarDamp,Note,Still soft after an airing = went in too damp. Got it out of there. Caught this one.,4,,
 Player_Journal_BadBatch_01,Player,Journal_BadBatch,Note,"Mold in the jar, all of it. Next time, open the lid every day.",4,,
 Player_Journal_Recovered_01,Player,Journal_Recovered,Note,"It got better. Wrote down everything I did, in case it was me.",4,,
 Player_Inspect_SeedPacket_QuietNeighbor_01,Player,Inspect_SeedPacket_QuietNeighbor,Inspect,"Quiet Neighbor. I've lived next to a lot of people, and never one of those.",4,,
@@ -1153,8 +1153,8 @@ Narrator_Summary_BadBatchThrown_01,Narrator,Summary_BadBatchThrown,Summary,You t
 Narrator_Summary_RegularLost_01,Narrator,Summary_RegularLost,Summary,A regular stopped texting. The phone's quieter. So is the jar.,3,Someone's trust fell so low that they said goodbye today.,
 Narrator_Summary_CreditGiven_01,Narrator,Summary_CreditGiven,Summary,One bag went out for a promise. Promises don't pay {RentDay}.,3,A bag went on the book today.,
 Narrator_Summary_CreditRepaid_01,Narrator,Summary_CreditRepaid,Summary,Somebody paid you back. Mark the date.,3,A debt came back today.,
-Narrator_Summary_Trouble_Hungry_01,Narrator,Summary_Trouble_Hungry,Summary,The plant is dropping its lowest leaves. Somebody skipped its dinner.,4,,
-Narrator_Summary_Trouble_FeedBurn_01,Narrator,Summary_Trouble_FeedBurn,Summary,The leaf tips are curling. That was a second helping it didn't want.,4,,
+Narrator_Summary_Trouble_Hungry_01,Narrator,Summary_Trouble_Hungry,Summary,The lowest leaves are fading to yellow. Somebody skipped its dinner.,4,,GrowersCut
+Narrator_Summary_Trouble_FeedBurn_01,Narrator,Summary_Trouble_FeedBurn,Summary,The leaf tips have gone brown and crisp. That's too much of something.,4,"Brown tips can be the bottle or the lamp, so it doesn't say which.",GrowersCut
 Narrator_Summary_Trouble_PhLockout_01,Narrator,Summary_Trouble_PhLockout,Summary,"The new leaves are twisted. There's plenty of food in that pot, and the plant can't reach any of it.",4,,
 Narrator_Summary_Trouble_HeatStress_01,Narrator,Summary_Trouble_HeatStress,Summary,The leaves folded up like tacos. It's too hot in there for anybody.,4,,
 Narrator_Summary_Trouble_SpiderMites_01,Narrator,Summary_Trouble_SpiderMites,Summary,"Something small has moved in on the plant. It came quickly, and it brought family.",4,,
@@ -1163,7 +1163,7 @@ Narrator_Summary_Trouble_PowderyMildew_01,Narrator,Summary_Trouble_PowderyMildew
 Narrator_Summary_Trouble_BudRot_01,Narrator,Summary_Trouble_BudRot,Summary,One bud has gone gray and soft. The ones touching it are fine. So far.,4,,
 Narrator_Summary_Trouble_RootRot_01,Narrator,Summary_Trouble_RootRot,Summary,"The plant's gone limp in a wet pot. Down where nobody looks, the roots are giving up.",4,,
 Narrator_Summary_Recovered_01,Narrator,Summary_Recovered,Summary,The plant got better. You did that. Nobody else was even looking.,4,,
-Narrator_Summary_JarDamp_01,Narrator,Summary_JarDamp,Summary,"One of the jars is foggy on the inside. Leave the lid off tonight, or throw it out later.",4,,
+Narrator_Summary_JarDamp_01,Narrator,Summary_JarDamp,Summary,"One jar was filled too damp, and the buds are still soft. Shut in there, they'll start to smell wrong.",4,"On the cut: a jar that went in wet, still soft at bedtime after an airing. Not the usual sweat, which one airing settles.",GrowersCut
 Narrator_Summary_Drying_01,Narrator,Summary_Drying,Summary,The harvest is hanging up. It's worth less today than it will be. Try not to stare at it.,4,,
 Narrator_Summary_Cured_01,Narrator,Summary_Cured,Summary,"The jars are ready. Some time in the dark, doing nothing, and they came out better. Some of us could learn from that.",4,,
 Narrator_Summary_HarvestEarly_01,Narrator,Summary_HarvestEarly,Summary,You cut it early. It'll sell. It won't be anybody's favorite.,4,,
@@ -1172,7 +1172,7 @@ Narrator_Summary_HarvestLate_01,Narrator,Summary_HarvestLate,Summary,"You waited
 Narrator_Summary_BetterHarvest_01,Narrator,Summary_BetterHarvest,Summary,"This harvest beat the last one. Write down what you did, before you decide it was luck.",4,,
 Narrator_Summary_WorseHarvest_01,Narrator,Summary_WorseHarvest,Summary,The last harvest was better. Somewhere in that journal is the reason.,4,,
 Narrator_Summary_MaleSeen_01,Narrator,Summary_MaleSeen,Summary,"One of the plants is male. He won't earn you a cent, and he'll cost you the others.",4,,
-Narrator_Summary_Seeded_01,Narrator,Summary_Seeded,Summary,The buds are full of seeds. Somebody met somebody.,4,,
+Narrator_Summary_Seeded_01,Narrator,Summary_Seeded,Summary,There are seeds in the buds. Somebody met somebody.,4,,
 Narrator_Summary_CloneRooted_01,Narrator,Summary_CloneRooted,Summary,The cutting took. You own two of the same plant and one less reason to call Plumber.,4,,
 Narrator_Summary_DeliverySeesGrow_01,Narrator,Summary_DeliverySeesGrow,Summary,A man saw your closet for nine seconds. He'll describe it as a minute.,4,,
 Narrator_Summary_Shift_01,Narrator,Summary_Shift,Summary,Six hours at the garden store. It's the only money in the jar with a receipt.,5,,
@@ -1185,6 +1185,15 @@ Narrator_Summary_MomMissed_01,Narrator,Summary_MomMissed,Summary,Mom called. It 
 Narrator_WhoYouAre_01,Narrator,WhoYouAre,Prompt,Who's moving into 4B?,5,The top of the card where a player makes their character. In solo and co-op each player gets their own.,
 Narrator_WhoYouAreLater_01,Narrator,WhoYouAreLater,Prompt,"You can change any of this later, in the mirror.",5,,
 Narrator_PlayerNameRefused_01,Narrator,PlayerNameRefused,Prompt,That won't fit on the mailbox. Try another.,5,"The name is empty, too long or blocked.",
+Lenny_WhileOut_01,Lenny,WhileOut,Text,Hello. No order. I only wanted to report that the number nine was on time. I've written it down - Lenny,1,"Waiting for a player who was away a real day, when nobody was going to order (browser game).",
+Lenny_WhileOut_02,Lenny,WhileOut,Text,Hello. I sat on the bench across from your building for a bit. It's a very good bench. No need to reply - Lenny,1,,
+Lenny_WhileOut_03,Lenny,WhileOut,Text,I found a button on the bus. It isn't yours or you'd have said. I'm keeping it safe - Lenny,1,,
+Kai_WhileOut_01,Kai,WhileOut,Text,yo a pigeon followed me six blocks. we're friends now i guess,1,,
+Kai_WhileOut_02,Kai,WhileOut,Text,no order. just checking the phone still works. it does. W,1,,
+Kai_WhileOut_03,Kai,WhileOut,Text,made rice. didn't burn it. telling everybody,1,,
+Nadia_WhileOut_01,Nadia,WhileOut,Text,Nothing to order. I've finished a crossword in 11 minutes and there was nobody to tell.,1,,
+Nadia_WhileOut_02,Nadia,WhileOut,Text,Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.,1,,
+Nadia_WhileOut_03,Nadia,WhileOut,Text,Only a note: the corner store now closes at 9. I found this out at 9:04.,1,,
 Lenny_BudLeafy_01,Lenny,BudLeafy,Door,There's a lot of leaf on this one. I feel like I'm buying part of a salad.,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut
 Kai_BudLeafy_01,Kai,BudLeafy,Door,ok that's a lotta leaf. did it come with the whole bush,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut
 Nadia_BudLeafy_01,Nadia,BudLeafy,Door,I'm counting nine leaves on it. I assume they weighed something.,4,"Grow cycle: Rough trim, leaf on the bud",GrowersCut
@@ -1202,7 +1211,7 @@ Kai_BudRefused_01,Kai,BudRefused,Door,nah. it's got fuzz. smells like a wet towe
 Nadia_BudRefused_01,Nadia,BudRefused,Door,"That's gray fuzz, and it smells musty. I won't be buying that bag.",4,"Grow cycle: Grey fuzz, musty, bag refused",GrowersCut
 Lenny_BudSeeded_01,Lenny,BudSeeded,Door,There's seeds in it. I found two just standing here. I wasn't even looking.,4,Grow cycle: Seeds in the bud,GrowersCut
 Kai_BudSeeded_01,Kai,BudSeeded,Door,wait are those seeds. why's there seeds,4,Grow cycle: Seeds in the bud,GrowersCut
-Nadia_BudSeeded_01,Nadia,BudSeeded,Door,"I can see seeds. Four of them, without opening it up.",4,Grow cycle: Seeds in the bud,GrowersCut
+Nadia_BudSeeded_01,Nadia,BudSeeded,Door,"I can see seeds. Two of them, without opening it up.",4,Grow cycle: Seeds in the bud,GrowersCut
 Lenny_BudGood_01,Lenny,BudGood,Door,"Oh, look at that. And the smell came right through the gap. That's very nice.",4,Grow cycle: Looks and smells right,GrowersCut
 Kai_BudGood_01,Kai,BudGood,Door,ok WOW. that smells so good. you did that??,4,Grow cycle: Looks and smells right,GrowersCut
 Nadia_BudGood_01,Nadia,BudGood,Door,"Good color, clean trim, strong smell. I looked for a problem and didn't find one.",4,Grow cycle: Looks and smells right,GrowersCut
@@ -1211,7 +1220,7 @@ Kai_BudWorthLess_01,Kai,BudWorthLess,Door,for this one? {OfferPrice}. that's wha
 Nadia_BudWorthLess_01,Nadia,BudWorthLess,Door,"For this bag, {OfferPrice}. I'm saying it once.",4,Grow cycle: Bud is worse than the asking price,GrowersCut
 Lenny_BudWeak_01,Lenny,BudWeak,Text,"I had some after my soup, then washed the pot and waited. I kept waiting. It's a very gentle one. LOL - Lenny",4,Grow cycle: Cut early,GrowersCut
 Kai_BudWeak_01,Kai,BudWeak,Text,ok it's been 20 min and i'm just. sitting here. same guy as before,4,Grow cycle: Cut early,GrowersCut
-Nadia_BudWeak_01,Nadia,BudWeak,Text,Twenty-one minutes. It's weak. I filled in a tax form afterwards without a single mistake.,4,Grow cycle: Cut early,GrowersCut
+Nadia_BudWeak_01,Nadia,BudWeak,Text,Eighteen minutes. It's weak. I filled in a tax form afterwards without a single mistake.,4,Grow cycle: Cut early,GrowersCut
 Lenny_BudSleepy_01,Lenny,BudSleepy,Text,I sat down to tell you about it and woke up with the remote on my chest. Not strong. Just heavy - Lenny,4,Grow cycle: Cut late,GrowersCut
 Kai_BudSleepy_01,Kai,BudSleepy,Text,not that strong but my eyelids weigh like. a lot. goodnight,4,Grow cycle: Cut late,GrowersCut
 Nadia_BudSleepy_01,Nadia,BudSleepy,Text,It's milder than it looked and very sleepy. I reread one paragraph six times.,4,Grow cycle: Cut late,GrowersCut
@@ -1220,13 +1229,13 @@ Kai_BudHarsh_01,Kai,BudHarsh,Text,dude my THROAT. that was like smoking a paper 
 Nadia_BudHarsh_01,Nadia,BudHarsh,Text,It's harsh. I counted nine coughs. It tastes like it was dried in a hurry.,4,Grow cycle: Dried too fast,GrowersCut
 Lenny_BudUncured_01,Lenny,BudUncured,Text,It was perfectly all right. A little scratchy going down. I had a glass of water and then another - Lenny,4,"Grow cycle: Fine, a bit harsh",GrowersCut
 Kai_BudUncured_01,Kai,BudUncured,Text,it's good!! little scratchy tho. like a new sweater,4,"Grow cycle: Fine, a bit harsh",GrowersCut
-Nadia_BudUncured_01,Nadia,BudUncured,Text,"It's fine. A little harsh, with a grassy edge. I'd call it unfinished.",4,"Grow cycle: Fine, a bit harsh",GrowersCut
+Nadia_BudUncured_01,Nadia,BudUncured,Text,It's fine. A little scratchy. I'd call it unfinished.,4,"Grow cycle: Fine, a bit harsh",GrowersCut
 Lenny_BudSmooth_01,Lenny,BudSmooth,Text,"I didn't cough once. I sat by the window expecting to, with the water ready. Very smooth. LOL - Lenny",4,Grow cycle: Cured well,GrowersCut
 Kai_BudSmooth_01,Kai,BudSmooth,Text,ok that was SMOOTH. zero coughs. i checked,4,Grow cycle: Cured well,GrowersCut
 Nadia_BudSmooth_01,Nadia,BudSmooth,Text,"No coughing, clean taste. Someone took their time with this. I noticed.",4,Grow cycle: Cured well,GrowersCut
-Lenny_BudSeeded_02,Lenny,BudSeeded,Text,One popped while I was at it and I spilled my tea. I've got a little pile of them in a saucer now - Lenny,4,Grow cycle: Full of seeds,GrowersCut
-Kai_BudSeeded_02,Kai,BudSeeded,Text,something just popped. it's all seeds in there. i got like a handful,4,Grow cycle: Full of seeds,GrowersCut
-Nadia_BudSeeded_02,Nadia,BudSeeded,Text,I removed twenty-three seeds. I lined them up. I paid for those by weight.,4,Grow cycle: Full of seeds,GrowersCut
+Lenny_BudSeeded_02,Lenny,BudSeeded,Text,One popped while I was smoking and I spilled my tea. I've got three of the seeds in a saucer now - Lenny,4,"Grow cycle: Seeds, heard while smoking. About one in every gram or two",GrowersCut
+Kai_BudSeeded_02,Kai,BudSeeded,Text,"something just popped. there's seeds in there. i got 2. no, 4",4,"Grow cycle: Seeds, heard while smoking. About one in every gram or two",GrowersCut
+Nadia_BudSeeded_02,Nadia,BudSeeded,Text,I removed three seeds. I lined them up. I paid for those by weight.,4,"Grow cycle: Seeds, heard while smoking. About one in every gram or two",GrowersCut
 Lenny_BudGreat_01,Lenny,BudGreat,Text,"I want to say this properly. It smelled lovely, it went down easy, and I've no complaints. None. LOL - Lenny",4,Grow cycle: Everything right,GrowersCut
 Kai_BudGreat_01,Kai,BudGreat,Text,"dude. DUDE. smells good, goes down easy. that's the one",4,Grow cycle: Everything right,GrowersCut
 Nadia_BudGreat_01,Nadia,BudGreat,Text,I looked for something to criticize for twenty minutes. I have nothing to report.,4,Grow cycle: Everything right,GrowersCut
@@ -1245,13 +1254,12 @@ Player_LookLeafy_01,Player,LookLeafy,Inspect,More leaf than bud. I trimmed this 
 Player_LookGreenSmell_01,Player,LookGreenSmell,Inspect,Dry on the outside. Smells like a mowed lawn.,4,Grow cycle: Green smell,GrowersCut
 Player_LookCrumbly_01,Player,LookCrumbly,Inspect,It crumbles to bits. The smell's mostly a rumor.,4,Grow cycle: Over-dried,GrowersCut
 Player_LookMoldy_01,Player,LookMoldy,Inspect,Gray fuzz in the middle. Smells like a towel left in a gym bag.,4,Grow cycle: Mold,GrowersCut
-Player_LookSeeds_01,Player,LookSeeds,Inspect,Little hard seeds tucked all through it. Surprise. Lots of surprises.,4,Grow cycle: Seeded bud,GrowersCut
+Player_LookSeeds_01,Player,LookSeeds,Inspect,A few hard little seeds tucked inside. Surprise.,4,Grow cycle: Seeded bud,GrowersCut
 Player_LookGood_01,Player,LookGood,Inspect,"Tight, frosty, smells loud. Huh. I made that.",4,Grow cycle: Good bud,GrowersCut
 Player_StemBends_01,Player,StemBends,Inspect,The stem just bends. Very flexible. Good for it.,4,"Grow cycle: Stem on the line, wet",GrowersCut
-Player_StemCreaks_01,Player,StemCreaks,Inspect,"The stem bends and creaks, like my knees.",4,"Grow cycle: Stem on the line, nearly dry",GrowersCut
 Player_StemSnaps_01,Player,StemSnaps,Inspect,Snap. A clean little crack.,4,"Grow cycle: Stem on the line, dry",GrowersCut
 Player_JarSoft_01,Player,JarSoft,Inspect,The buds were crisp going in. Now they're soft again.,4,Grow cycle: Sweating in the jar,GrowersCut
-Player_JarFog_01,Player,JarFog,Inspect,The glass is fogged from the inside. Something in there is breathing.,4,Grow cycle: Fog on the glass,GrowersCut
+Player_JarSharpSmell_01,Player,JarSharpSmell,Inspect,Sharp. It smells like somebody cleaned a window in there.,4,"Grow cycle: Sharp smell, jarred too damp. Not mold yet",GrowersCut
 Player_JarCrisp_01,Player,JarCrisp,Inspect,They rattle. Dry as crackers.,4,Grow cycle: Crisp in the jar,GrowersCut
 Player_JarGreenSmell_01,Player,JarGreenSmell,Inspect,Smells like grass clippings with a lid on.,4,Grow cycle: Green smell in the jar,GrowersCut
 Player_JarGoodSmell_01,Player,JarGoodSmell,Inspect,"Opened it and the smell filled the room. The whole room. Hello, neighbors.",4,Grow cycle: Good smell,GrowersCut
@@ -1284,3 +1292,102 @@ Narrator_HeardGreat_01,Narrator,HeardGreat,Summary,Heard: really good.,4,Grow cy
 Narrator_RunEndGood_01,Narrator,RunEndGood,Summary,Two weeks. Both rents paid. People liked what you grew.,4,"Grow cycle: Run done, good bud",GrowersCut
 Narrator_RunEndRough_01,Narrator,RunEndRough,Summary,"Two weeks. Both rents paid. The bud was rough, and people said so.",4,"Grow cycle: Run done, rough bud",GrowersCut
 Narrator_RunEndStillHere_01,Narrator,RunEndStillHere,Summary,"Two weeks. Part of a harvest is still in the room, unsold.",4,"Grow cycle: Run done, unsold harvest",GrowersCut
+Lenny_BudWeak_First_01,Lenny,BudWeak_First,Text,"It's very mild. I let a bus out of the depot a day early once, and it got as far as the gate. Was this one picked early? - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: cut early,GrowersCut
+Kai_BudWeak_First_01,Kai,BudWeak_First,Text,"5 min, nothing. 20 min, still nothing. did you cut it early?? feels like it wasn't done yet",4,Grow cycle: The first time a run meets this cause. Guess: cut early,GrowersCut
+Nadia_BudWeak_First_01,Nadia,BudWeak_First,Text,It's weak. At work I can tell when something was filed before it was finished. I'd say this was cut early.,4,Grow cycle: The first time a run meets this cause. Guess: cut early,GrowersCut
+Lenny_BudSleepy_First_01,Lenny,BudSleepy_First,Text,"It isn't strong, it's heavy. If I'm left sitting too long I seize up as well. Was this one left on the plant a while? - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: left on the plant too long,GrowersCut
+Kai_BudSleepy_First_01,Kai,BudSleepy_First,Text,not even strong. just sleepy. i sat down for 1 min and it was 15. was it on the plant too long or something,4,Grow cycle: The first time a run meets this cause. Guess: left on the plant too long,GrowersCut
+Nadia_BudSleepy_First_01,Nadia,BudSleepy_First,Text,"Milder than it looked, and very sleepy. I'd guess it was left on the plant past its date. I don't accept late files either.",4,Grow cycle: The first time a run meets this cause. Guess: left on the plant too long,GrowersCut
+Lenny_BudHarsh_First_01,Lenny,BudHarsh_First,Text,"My throat has filed a complaint. It tastes green, too. Was this dried next to a lamp, or only in a hurry? - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry,GrowersCut
+Kai_BudHarsh_First_01,Kai,BudHarsh_First,Text,"my THROAT. 1 puff, 9 coughs. ok 12. it tastes like a lawn. did you dry it by the lamp??",4,Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry,GrowersCut
+Nadia_BudHarsh_First_01,Nadia,BudHarsh_First,Text,"It's harsh, and it tastes of cut grass. I'd guess it was dried in a hurry. Next to a lamp, possibly.",4,Grow cycle: The first time a run meets this cause. Guess: dried by a lamp or in a hurry,GrowersCut
+Lenny_BudNoSmell_First_01,Lenny,BudNoSmell_First,Door,"Oh, it's gone to crumbs, and there's hardly any smell. Did it hang too long? I have shirts like that.",4,Grow cycle: The first time a run meets this cause. Guess: hung too long,GrowersCut
+Kai_BudNoSmell_First_01,Kai,BudNoSmell_First,Door,i can't smell it and it's in 2 pieces. ok now 10. did you forget it was hanging up??,4,Grow cycle: The first time a run meets this cause. Guess: hung too long,GrowersCut
+Nadia_BudNoSmell_First_01,Nadia,BudNoSmell_First,Door,"It crumbles, and there's almost no smell. I'd guess somebody hung it up and forgot it.",4,Grow cycle: The first time a run meets this cause. Guess: hung too long,GrowersCut
+Lenny_BudUncured_First_01,Lenny,BudUncured_First,Text,"It was all right, only a touch scratchy. My soup's the same on the first day. Did this one get any time in a jar? - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar,GrowersCut
+Kai_BudUncured_First_01,Kai,BudUncured_First,Text,it's good!! 7 out of 10. ok 8. little scratchy tho. did it get any jar time,4,Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar,GrowersCut
+Nadia_BudUncured_First_01,Nadia,BudUncured_First,Text,"It's fine. A bit scratchy. I'd guess it had very little time in a jar, or none.",4,Grow cycle: The first time a run meets this cause. Guess: little or no time in a jar,GrowersCut
+Lenny_BudSmooth_First_01,Lenny,BudSmooth_First,Text,"Smooth as a new gearbox, and I've met some gearboxes. Did you leave this in a jar a while? It was worth it - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: the wait in the jar,GrowersCut
+Kai_BudSmooth_First_01,Kai,BudSmooth_First,Text,0 coughs. ZERO. did you leave this in a jar for like 1 day. 2?? so smooth,4,Grow cycle: The first time a run meets this cause. Guess: the wait in the jar,GrowersCut
+Nadia_BudSmooth_First_01,Nadia,BudSmooth_First,Text,"Smooth, with a clean taste. I'd guess it was given time in a jar. I'll notice if the next one isn't.",4,Grow cycle: The first time a run meets this cause. Guess: the wait in the jar,GrowersCut
+Lenny_BudSeeded_First_01,Lenny,BudSeeded_First,Door,There's seeds in it. Was there a light on it at night? We had a cactus that never forgave us for that.,4,Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark,GrowersCut
+Kai_BudSeeded_First_01,Kai,BudSeeded_First,Door,"wait there's a seed. no, 2. did a light get left on at night or something",4,Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark,GrowersCut
+Nadia_BudSeeded_First_01,Nadia,BudSeeded_First,Door,There are seeds in this. I'd guess something lit it up at night. I count those as weight I didn't order.,4,Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark,GrowersCut
+Lenny_BudAiry_01,Lenny,BudAiry,Door,"It's mostly air, isn't it, with little leaves growing up through it. Like a hedge somebody gave up on.",4,"Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it",GrowersCut
+Kai_BudAiry_01,Kai,BudAiry,Door,"this one's like half air. and there's leaves growing out of it. 3. no, 6",4,"Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it",GrowersCut
+Nadia_BudAiry_01,Nadia,BudAiry,Door,"It's airy, with leaves growing up through it. It takes up more room than it has earned.",4,"Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it",GrowersCut
+Lenny_BudAiry_First_01,Lenny,BudAiry_First,Door,"It's very airy, and there's leaves growing up the middle. Was a light left on at night? I'm no good after that either.",4,Grow cycle: The first time a run meets this cause. Guess: light in its night,GrowersCut
+Kai_BudAiry_First_01,Kai,BudAiry_First,Door,"it's like half air. there's leaves growing out the middle, like 4. 7?? did its light stay on at night",4,Grow cycle: The first time a run meets this cause. Guess: light in its night,GrowersCut
+Nadia_BudAiry_First_01,Nadia,BudAiry_First,Door,"It's airy, with leaves growing up through it. I'd guess its nights weren't dark.",4,Grow cycle: The first time a run meets this cause. Guess: light in its night,GrowersCut
+Lenny_BudRefused_First_01,Lenny,BudRefused_First,Door,"Oh dear, that's gray fuzz. Was it packed in together wet? I lost a good coat that way. I'll have to pass.",4,Grow cycle: The first time a run meets this cause. Guess: packed together wet,GrowersCut
+Kai_BudRefused_First_01,Kai,BudRefused_First,Door,"nah that's fuzz. 1 spot. no, 4. was it all squished together wet?? can't take that",4,Grow cycle: The first time a run meets this cause. Guess: packed together wet,GrowersCut
+Nadia_BudRefused_First_01,Nadia,BudRefused_First,Door,That's mold. I'd guess it was packed together while it was still wet. I won't be buying it.,4,Grow cycle: The first time a run meets this cause. Guess: packed together wet,GrowersCut
+Lenny_BudJarDamp_01,Lenny,BudJarDamp,Door,"Ooh, that's sharp. Like window cleaner. I can't see anything wrong with it. It's only my nose that objects.",4,"Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet",GrowersCut
+Kai_BudJarDamp_01,Kai,BudJarDamp,Door,looks ok but it smells like a mop bucket. like 2 mop buckets,4,"Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet",GrowersCut
+Nadia_BudJarDamp_01,Nadia,BudJarDamp,Door,"It smells sharp. Ammonia, faintly. I looked for mold and there isn't any.",4,"Grow cycle: Jarred damp: a sharp smell, ammonia, and not mold yet",GrowersCut
+Lenny_BudJarDamp_First_01,Lenny,BudJarDamp_First,Door,"That's a sharp smell, like window cleaner. Was it shut in a jar wet? My lunchbox used to do that.",4,Grow cycle: The first time a run meets this cause. Guess: shut away wet,GrowersCut
+Kai_BudJarDamp_First_01,Kai,BudJarDamp_First,Door,"ok it smells like cleaning spray. 1 spray. no, 5. did it go in the jar wet??",4,Grow cycle: The first time a run meets this cause. Guess: shut away wet,GrowersCut
+Nadia_BudJarDamp_First_01,Nadia,BudJarDamp_First,Door,"It smells of ammonia, and I don't see mold. I'd guess it was shut in a jar while it was still damp.",4,Grow cycle: The first time a run meets this cause. Guess: shut away wet,GrowersCut
+Lenny_BudOverfed_01,Lenny,BudOverfed,Text,"It crackled away like my old radio, and it tasted the way the depot floor smells. I had a mint - Lenny",4,Grow cycle: Overfed: it crackles and tastes of chemicals,GrowersCut
+Kai_BudOverfed_01,Kai,BudOverfed,Text,it crackles the whole time. and it tastes like a battery. like 2 batteries,4,Grow cycle: Overfed: it crackles and tastes of chemicals,GrowersCut
+Nadia_BudOverfed_01,Nadia,BudOverfed,Text,"It crackles, and it tastes of chemicals. It was put out after four minutes.",4,Grow cycle: Overfed: it crackles and tastes of chemicals,GrowersCut
+Lenny_BudOverfed_First_01,Lenny,BudOverfed_First,Text,"It crackles, and there's a taste of chemicals. Did it get too much plant food? I'm the same with the salt - Lenny",4,Grow cycle: The first time a run meets this cause. Guess: too much from the bottle,GrowersCut
+Kai_BudOverfed_First_01,Kai,BudOverfed_First,Text,it's crackling and it tastes like chemicals. how much plant food did this eat. 1 bottle?? 3??,4,Grow cycle: The first time a run meets this cause. Guess: too much from the bottle,GrowersCut
+Nadia_BudOverfed_First_01,Nadia,BudOverfed_First,Text,"It crackles, and it tastes of chemicals. I'd guess too much plant food. Somebody was generous, and not with me.",4,Grow cycle: The first time a run meets this cause. Guess: too much from the bottle,GrowersCut
+Lenny_BudUsual_01,Lenny,BudUsual,Text,"I got home, sat down and had a little. Same as always. I like things that are the same as always - Lenny",4,"Grow cycle: The usual: the stash jar, or bud that is just like it",GrowersCut
+Kai_BudUsual_01,Kai,BudUsual,Text,yep that's the usual. same as always. told 3 people. ok 5,4,"Grow cycle: The usual: the stash jar, or bud that is just like it",GrowersCut
+Nadia_BudUsual_01,Nadia,BudUsual,Text,It's what I'm used to. No better and no worse. I compare everything else to it.,4,"Grow cycle: The usual: the stash jar, or bud that is just like it",GrowersCut
+Lenny_BudUnderpriced_01,Lenny,BudUnderpriced,Door,"{Price}? I brought more fives than that. I shouldn't have said so, should I. It's a lovely one.",4,Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs,GrowersCut
+Kai_BudUnderpriced_01,Kai,BudUnderpriced,Door,"only {Price}?? i would've paid more. like, more more. forget i said that",4,Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs,GrowersCut
+Nadia_BudUnderpriced_01,Nadia,BudUnderpriced,Door,"{Price}. I'd have paid more for this one. That's information, not a tip.",4,Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs,GrowersCut
+Plumber_PacketSlow_01,Plumber,PacketSlow,Text,"new seed on your door handle, and a timer for the lamp. a slow one, for when the pot's free. homework: read the packet. twice. ok, once",4,Grow cycle: Noon on day 3: the slow packet and the timer are on the handle,GrowersCut
+Plumber_Label_Cut_01,Plumber,Label_Cut,Note,cut: when the loupe said cloudy,4,"Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice",GrowersCut
+Plumber_Label_Hung_01,Plumber,Label_Hung,Note,"hung: on the line, not by the lamp",4,"Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice",GrowersCut
+Plumber_Label_Stems_01,Plumber,Label_Stems,Note,stems: snapped,4,"Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice",GrowersCut
+Plumber_Label_Glass_01,Plumber,Label_Glass,Note,"in glass: two days, aired twice",4,"Grow cycle: The stash jar's label, in Plumber's hand. A line comes with its slice",GrowersCut
+Player_LookAiry_01,Player,LookAiry,Inspect,"Airy, with little leaves growing right up through it. It changed its mind halfway.",4,Grow cycle: Bud from broken nights,GrowersCut
+Player_JarLeftOpen_01,Player,JarLeftOpen,Prompt,"One of the jars is standing open. Very relaxed, for a jar.",4,"Grow cycle: The mattress's second line, beside JarNotAired",GrowersCut
+Player_Label_Cut_01,Player,Label_Cut,Note,"Cut: day {OnDay}, {Time}",4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeClear_01,Player,Label_LoupeClear,Note,Loupe: mostly clear,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeCloudy_01,Player,Label_LoupeCloudy,Note,Loupe: mostly cloudy,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeSomeAmber_01,Player,Label_LoupeSomeAmber,Note,"Loupe: cloudy, some amber",4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeAmber_01,Player,Label_LoupeAmber,Note,Loupe: mostly amber,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_LoupeNotChecked_01,Player,Label_LoupeNotChecked,Note,Loupe: not checked,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_HungLine_01,Player,Label_HungLine,Note,"Hung: on the line, {HungFor}",4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_HungRail_01,Player,Label_HungRail,Note,"Hung: on the rail by the lamp, {HungFor}",4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_StemsSnapped_01,Player,Label_StemsSnapped,Note,Stems: snapped,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_StemsBent_01,Player,Label_StemsBent,Note,Stems: still bent,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_StemsNotChecked_01,Player,Label_StemsNotChecked,Note,Stems: not checked,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_Glass_01,Player,Label_Glass,Note,In glass: {InGlass},4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_Aired_01,Player,Label_Aired,Note,Aired: {TimesAired},4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Player_Label_NotAired_01,Player,Label_NotAired,Note,Aired: not yet,4,"Grow cycle: A jar's label, in Ash's hand: what was done and what was seen, never how it turned out",GrowersCut
+Narrator_Packet_ShortNotice_01,Narrator,Packet_ShortNotice,Note,"Quick and small. Flowers when it's old enough, whatever the nights are like. No timer needed. It likes long days under the lamp.",4,Grow cycle: The back of the quick packet. {StrainName} is on the front,GrowersCut
+Narrator_Packet_RentParty_01,Narrator,Packet_RentParty,Note,"Slow and heavy. No flowers until the timer gives it long nights: 12 hours of dark, every night, without a break. Grows taller than the quick one, so mind the lamp.",4,Grow cycle: The back of the slow packet. {StrainName} is on the front,GrowersCut
+Narrator_Label_Food_Plant_01,Narrator,Label_Food_Plant,Note,"Plant food. One capful in the can, then water as usual. Fresh soil feeds a young plant by itself.",4,Grow cycle: The bottle's label,GrowersCut
+Narrator_Card_Loupe_60x_01,Narrator,Card_Loupe_60x,Note,"When to cut: look at the tiny heads on the stalks, not the hairs. Clear: usually too soon. Cloudy: usually at its strongest. Amber: usually more weight, less strength and sleepier.",4,"Grow cycle: The card in the loupe's case, in view beside the resin heads",GrowersCut
+Narrator_Summary_PlantPastBest_01,Narrator,Summary_PlantPastBest,Summary,The plant's best day has come and gone. The plant is still in the pot.,4,Grow cycle: A plant a full day past its best. On the cut it takes the place of Summary_PlantReady,GrowersCut
+Narrator_Summary_WaitingForNight_01,Narrator,Summary_WaitingForNight,Summary,"Big, green, and not one flower. It's waiting for longer nights.",4,Grow cycle: From the second night a slow plant old enough to flower has had no long night,GrowersCut
+Narrator_Summary_NightBroken_01,Narrator,Summary_NightBroken,Summary,Light got into the plant's night. It lets that go once.,4,"Grow cycle: The night was judged broken, and the meter is short of full",GrowersCut
+Narrator_Summary_NightBrokenAgain_01,Narrator,Summary_NightBrokenAgain,Summary,Light got into the plant's night again. This one comes out of the buds.,4,Grow cycle: The meter is full: a second broken night costs weight,GrowersCut
+Narrator_HeardJarDamp_01,Narrator,HeardJarDamp,Summary,Heard: smells sharp.,4,Grow cycle: Jarred damp remark heard most,GrowersCut
+Narrator_HeardOverfed_01,Narrator,HeardOverfed,Summary,Heard: tastes of chemicals.,4,Grow cycle: Overfed remark heard most,GrowersCut
+Narrator_HeardAiry_01,Narrator,HeardAiry,Summary,Heard: airy.,4,Grow cycle: Airy bud remark heard most,GrowersCut
+Narrator_HeardUncured_01,Narrator,HeardUncured,Summary,Heard: a little scratchy.,4,Grow cycle: Uncured remark heard most,GrowersCut
+Narrator_HeardUsual_01,Narrator,HeardUsual,Summary,Heard: the usual.,4,Grow cycle: The usual remark heard most,GrowersCut
+Narrator_Back_Clock_01,Narrator,Back_Clock,Prompt,The clock stopped when you left.,4,"Grow cycle: The card on coming back. Its first line, under the day and the hour",GrowersCut
+Narrator_Back_Pot_01,Narrator,Back_Pot,Prompt,"In the pot since day {OnDay}, {Time}: {StrainName}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Line_01,Narrator,Back_Line,Prompt,"On the line since day {OnDay}, {Time}: {WhichBud}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Rail_01,Narrator,Back_Rail,Prompt,"On the rail by the lamp since day {OnDay}, {Time}: {WhichBud}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Tray_01,Narrator,Back_Tray,Prompt,"On the tray since day {OnDay}, {Time}: {WhichBud}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_JarShut_01,Narrator,Back_JarShut,Prompt,"In a jar since day {OnDay}, {Time}: {WhichBud}, lid on.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_JarOpen_01,Narrator,Back_JarOpen,Prompt,"In a jar since day {OnDay}, {Time}: {WhichBud}, lid off.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Bagged_01,Narrator,Back_Bagged,Prompt,"Bagged since day {OnDay}, {Time}: {WhichBud}.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_Handle_01,Narrator,Back_Handle,Prompt,"On your door handle since day {OnDay}, {Time}: something from Plumber.",4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_LampOff_01,Narrator,Back_LampOff,Prompt,The lamp is off on its timer.,4,Grow cycle: The card on coming back. One line for each place that holds something,GrowersCut
+Narrator_Back_SignLine_01,Narrator,Back_SignLine,Prompt,Dry stems snap.,4,"Grow cycle: The card on coming back. After a real day or more, under a line about the line or the rail",GrowersCut
+Narrator_Back_SignJar_01,Narrator,Back_SignJar,Prompt,Soft buds want air.,4,"Grow cycle: The card on coming back. After a real day or more, under a line about a jar",GrowersCut
+Narrator_Back_New_01,Narrator,Back_New,Prompt,New in the room,4,Grow cycle: The card on coming back. After an update that added a slice: the heading over the objects below,GrowersCut
+Narrator_Back_New_Line_Dry_01,Narrator,Back_New_Line_Dry,Prompt,"A drying line, strung across the room.",4,"Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built",GrowersCut
+Narrator_Back_New_Jars_Cure_01,Narrator,Back_New_Jars_Cure,Prompt,"Empty glass jars, on the shelf.",4,"Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built",GrowersCut
+Narrator_Back_New_Loupe_60x_01,Narrator,Back_New_Loupe_60x,Prompt,"A jeweler's loupe in its case, on the table.",4,"Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built",GrowersCut
+Narrator_Back_New_Food_Plant_01,Narrator,Back_New_Food_Plant,Prompt,"A bottle of plant food, on the shelf.",4,"Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built",GrowersCut

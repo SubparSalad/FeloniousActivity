@@ -257,6 +257,9 @@ SIM_TEST("save fixtures: the save in LaterVersion1 loads with every value it was
 	};
 	Take("RunInfo", Section::RunInfo, "", FRunInfoSave(), &ReadRunInfo);
 	Take("Pot", Section::Plant, "Pot1", FPlantSave(), &ReadPlant);
+	const std::vector<std::string>& Pot = Got["Pot"];
+	EXPECT_TRUE(std::find(Pot.begin(), Pot.end(), "Genes.Evenness = 0.75") != Pot.end(),
+		"that plant was saved before Evenness, so its lot is as even as its strains are stable");
 	Take("Scale", Section::Scale, "Scale1", FScaleSave(), &ReadScale);
 	Take("Bricks", Section::Bricks, "", CashSim::FBricks(), &ReadBricks);
 	Take("Player", Section::Player, "Player1", FPlayerSave(), [&Skills](const FSection& In, FPlayerSave& Out, std::string& Problem) { return ReadPlayer(In, Skills, Out, Problem); });

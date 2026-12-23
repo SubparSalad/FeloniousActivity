@@ -678,6 +678,11 @@ namespace SessionSim
 		return Make(Kind::Woke);
 	}
 
+	FLine CameBack()
+	{
+		return Make(Kind::CameBack);
+	}
+
 	// ---- What came of it ----
 
 	FLine StageChanged(const std::string& Pot, PlantSim::EStage Stage)

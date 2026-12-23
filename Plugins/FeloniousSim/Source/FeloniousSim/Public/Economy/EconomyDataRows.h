@@ -244,6 +244,13 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
 	EScentFamily ScentFamily = EScentFamily::EarthyPine;
 
+	/**
+	 * The smell family on the strain's other side, which some of its seeds carry. Put its own
+	 * family when it breeds true, and Any when nobody knows.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	EScentFamily HiddenScent = EScentFamily::EarthyPine;
+
 	/** One line of shop text. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	FText ShopBlurb;

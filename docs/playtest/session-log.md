@@ -135,6 +135,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | `Order.Answered`, `Sale.Price.Set` | Economy, on **Answer Order** and **Set Price Per Gram** | 14, 17 |
 | `Visitor.Answered`, `Sale.Bag.Offered`, `Sale.Haggle.Answered`, `Visitor.SentAway` | Economy, on **Answer Door**, **Offer Sealed Bag**, **Answer Haggle** and **Send Away** | 16, 17 |
 | `Time.Sleep.Started`, `Time.Sleep.Ended` | The mattress | 20 |
+| `Time.CameBack` | The browser game only, when a regular's text is waiting for somebody back after a day away. The replay sends the same text ahead of its hour | None |
 
 **What came of it.** The replay works these out for itself and checks them.
 

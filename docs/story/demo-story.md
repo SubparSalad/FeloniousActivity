@@ -14,6 +14,8 @@ Every line is in [the demo script](demo-script.md), and the tables behind it are
 
 ## The cast
 
+Their pasts, wants, habits and secrets, and how each one talks, are in [Who everybody is](characters.md).
+
 | Who | Age | Voice | First needed |
 | --- | --- | --- | --- |
 | **Ash**, the main character | 18 | Dry, tired, funny under pressure. Nobody uses pronouns or gendered words for Ash, so the player can make the character anyone. | v1 |

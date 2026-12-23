@@ -208,6 +208,7 @@ namespace Proto
 		std::int64_t SittingMs = 0;
 		std::int64_t CarryMs = 0; // real time not yet a whole game minute
 		bool bAsleep = false;
+		int AwayDay = 0;                       // the last day a text was waiting for a player who had been away
 		int BagsNumbered = 0;
 
 		// Hands still on something: one watering or one lamp move is logged when they let go.
@@ -278,6 +279,7 @@ namespace Proto
 		void HourPassed();
 		void Sleep(bool bPassedOut);
 		void Wake();
+		void CameBack();                       // Away.cpp
 		void EndRun();
 
 		// ---- Game.cpp: what the models say happened

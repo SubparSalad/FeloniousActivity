@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/pictures/banner.svg" width="100%" alt="Two fingers part a window blind and an eye looks out, with red light on one side and blue on the other">
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/pictures/banner-narrow.webp">
+  <img src="docs/pictures/banner.webp" width="100%" alt="Two fingers pull a window blind apart and a wary eye looks out. Police lights shine red on one side and blue on the other, and in the eye">
+</picture>
 
 # Felonious Activity
 

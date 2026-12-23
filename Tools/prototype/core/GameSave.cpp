@@ -57,6 +57,7 @@ namespace Proto
 			Nudged = 27,     // one text per nudge already played today
 			WokeSoaked = 28,
 			WateredToday = 29,
+			AwayDay = 30,    // one waiting text a game day (Away.cpp)
 		};
 
 		void WriteMessage(FFieldWriter& Out, std::uint16_t Tag, const FMessage& Message)
@@ -355,6 +356,7 @@ namespace Proto
 			Extras.WriteObject(EExtra::LastRow, Object);
 		}
 		Extras.WriteInt32(EExtra::WokeDay, R.Today.WokeDay);
+		Extras.WriteInt32(EExtra::AwayDay, R.AwayDay);
 		Extras.WriteFloat(EExtra::TipBurnBefore, R.Today.TipBurnBefore);
 		Extras.WriteFloat(EExtra::LegginessBefore, R.Today.LegginessBefore);
 		Extras.WriteBool(EExtra::WokeSoaked, R.Today.bWokeSoaked);
@@ -612,6 +614,7 @@ namespace Proto
 		}
 		static_cast<DaySim::FDay&>(Loaded.Today) = DaySim::FirstDay(Loaded.Economy.Minute); // for a save from before the day was kept
 		Extras.ReadInt32(EExtra::WokeDay, Loaded.Today.WokeDay);
+		Extras.ReadInt32(EExtra::AwayDay, Loaded.AwayDay);
 		Extras.ReadFloat(EExtra::TipBurnBefore, Loaded.Today.TipBurnBefore);
 		Extras.ReadFloat(EExtra::LegginessBefore, Loaded.Today.LegginessBefore);
 		Extras.ReadBool(EExtra::WokeSoaked, Loaded.Today.bWokeSoaked);

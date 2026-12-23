@@ -48,6 +48,9 @@ Reason_NoBaggies,1,Reason,Out of baggies,At the scale: takes the place of the wo
 Reason_NothingToSell,1,Reason,Not enough to sell yet,The smaller line on the phone's Accept button while there is not enough product for an order.
 Reason_NeedsBag,1,Reason,Needs a sealed bag,A customer at the gap and something in hand that isn't a sealed bag.
 Reason_LessThanAsked,1,Reason,Less than they asked for,The customer won't take a bag that looks like a smaller size. 'They' is one person whose gender the line never says.
+Reason_PotTaken,4,Reason,The pot's taken,The grower's cut: a seed packet while a plant is in the pot.
+Reason_NothingToHang,4,Reason,Nothing to hang yet,The grower's cut: the drying line with no cut branch in the room.
+Reason_TooDampToBag,4,Reason,Too damp to bag. The stems still bend,The grower's cut: the scale while the only bud is still on the drying line. The thought BagDamp goes with it.
 Hint_PickUp,1,Hint,The same key puts it down,The first thing a player picks up.
 Hint_Phone,1,Hint,Esc or right click puts it back,The phone. Esc is the key's name.
 Hint_Phone_Pad,1,Hint,B puts it back,The phone with a gamepad. B is the button's name.
