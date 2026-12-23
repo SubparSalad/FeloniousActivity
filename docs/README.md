@@ -47,6 +47,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
 | [To review: the third play test](to-review/play-test-3.md) | What was picked without you while fixing it, and which of its suggestions are yours to decide? |
 | [Answers from the cards](to-review/open-choices.md) | What did the developer pick on the cards, and how do discounts and fat bags work? |
+| [To review: price haggling](to-review/price-haggling.md) | What was picked without you in the haggling design, and what is the other option? |
 | [To review: the characters](to-review/characters.md) | Which pasts and secrets were picked for the characters, and what are the other options? |
 
 ## Later in the game
@@ -65,7 +66,7 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Invented products](products.md) | What do you sell after the first plant, and who buys each one? |
 | [Grow problems](proposals/grow-problems.md) | What can go wrong with a grow from demo version 4, and what fixes it? |
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
-| [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
+| [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the price at the door](mechanics/16-the-price-at-the-door.md) and [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
 | [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
 | [Multiplayer](multiplayer.md) | How do friends join the demo in the browser game, who hosts, and what happens when the host drops? Then how will co-op work in Unreal: what lives on the server, and who owns a save? |
 | [Mods, cheats and security](mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
@@ -239,6 +240,7 @@ Each guide is written when the system it covers works in the game, so guides mat
 
 <details><summary>Resume notes from earlier jobs</summary>
 
+- [Price haggling](resume/price-haggling.md): what was decided about discounts and fat bags, and which step is next.
 - [Unbroken nights](resume/unbroken-nights.md): what was done so flowering needs one unbroken night.
 - [Broken nights](resume/broken-nights.md): what was built so a flowering plant seeds itself after broken nights.
 - [The debug room](resume/debug-room.md): what was done to make the demo room the debug room.
