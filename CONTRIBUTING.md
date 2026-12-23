@@ -117,7 +117,7 @@ Two pull requests that change the same line stop each other: the second can't me
 | Choices to review | A page in [docs/to-review](docs/to-review/). It needs no line in `docs/README.md`. |
 | Notes for picking a job up again | A page in `docs/resume/`. It needs no line either. |
 | A kind of save section | [A file in Tests/SaveSystems](Plugins/FeloniousSim/Tests/SaveSystems/README.md). |
-| A saved number | Run `SAVE_RANGES=add bash Tools/test-sim.sh` once. It writes the line to a file for its example in `Plugins/FeloniousSim/Tests/Fixtures/SaveRanges/`, so don't add it to `SaveRanges.txt` yourself. |
+| A saved number | Run `SAVE_RANGES=add bash Tools/test-sim.sh` once. It writes the line to the right file in [Fixtures/SaveRanges](Plugins/FeloniousSim/Tests/Fixtures/SaveRanges/README.md). |
 | A simulation test | A `.cpp` file in `Plugins/FeloniousSim/Tests/`. The scripts find it. |
 | A browser game test | A file named `<part>.test.mjs` in `Tools/prototype/build/`. `Tools/test-prototype.sh` finds it. |
 | A tool's test | A file named `test_<tool>.py` in `Tools/tests/`. |
