@@ -241,16 +241,16 @@ A run on the cut is two weeks and two rents. This is a Short Notice run played w
 
 | Day | Morning, at the stations | Afternoon and evening | New this day |
 | --- | --- | --- | --- |
-| 1 | Plant, water. One packet on the shelf: the slow one comes after the first rent ([why](../first-ten-minutes.md#what-appears-when)) | Lenny, from the stash jar | As version one |
-| 2 | Seedling: water, lamp, no food | About 5 p.m., an hour before the knocks can start, Plumber's branch is on the door handle. Hang it | Hanging |
-| 3 | The branch snaps. Jar it. Within the hour the buds feel soft: lid off a while | Sell it rough tonight, or hold it | The stem, the jar, the lid |
-| 4 | Lower leaves pale: one capful | "Smooth", from whoever gets the branch. About 10 p.m. the loupe: cut tonight for strength, or sleep for weight | Feeding. The loupe |
-| 5 | If cut last night: plant seed 2; the harvest snaps late morning; jar it | First sale of your own harvest, uncured, or hold it | The same steps on your own bud |
-| 6 | Seedling 2. Lid. Look closely, and price it | Sell | What it is worth |
+| 1 | Plant, water. One packet on the shelf: the slow one comes on day 3 ([why](../first-ten-minutes.md#what-appears-when)) | Lenny, from the stash jar | As version one |
+| 2 | Seedling: water, lamp, no food | About 6 p.m. Plumber's branch is on the door handle. Hang it | Hanging |
+| 3 | The branch snaps. Jar it. Within the hour the buds feel soft: lid off a while. About noon the slow packet is on the door handle, to read | Sell it rough tonight, or hold it | The stem, the jar, the lid |
+| 4 | The hairs turn. Through the loupe the resin is still clear | "Smooth", from whoever gets the branch. About 10 p.m. the resin is cloudy: cut tonight for strength, or sleep for weight | The loupe |
+| 5 | If cut last night: choose a packet and plant seed 2; the harvest snaps late morning; jar it. With the slow seed, the dial that afternoon, and the lamp goes off at 6 | First sale of your own harvest, uncured, or hold it | The same steps on your own bud. The second packet, the timer and the dark |
+| 6 | Plant 2's lower leaves pale: one capful. Lid. Look closely, and price it | Sell | Feeding. What it is worth |
 | 7 | Jars | Sell. Rent tonight | Rent |
-| 8 to 14 | The slow packet is on the door handle on the morning of day 8. Grow 2 is cut around day 8 and grow 3 around day 12. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | The second packet, the timer and the dark. Seeds by text. Two grows compared. The result card after rent 2 |
+| 8 to 14 | Grow 2 is cut around day 8, or day 9 from the slow seed, and grow 3 around day 12. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | Seeds by text. Two grows compared. The result card after rent 2 |
 
-**How it is taught.** On which day each tool is first met, what the goal strip says about it and what a returning player sees are in [the first ten minutes](../first-ten-minutes.md#after-day-one-learning-the-growers-cut). That part moved two things in the table above: the slow packet from day 1 to day 8, and the branch from 6 p.m. to 5.
+**How it is taught.** On which day each tool is first met, what the goal strip says about it and what a returning player sees are in [the first ten minutes](../first-ten-minutes.md#after-day-one-learning-the-growers-cut). That part moved three things in the table above: the first choice of packet from day 1 to the first replant, feeding from the first plant to the second, and the first look through the loupe from the night of day 4 to its morning. It also moved Plumber's branch from slice 3 to slice 2 and asks for it to dry to 4 g, because a branch that dries to an eighth weighs 3.48 g and can't fill an eighth bag. Two things it found for the jobs below: the feeding lesson needs the pot to remember that its soil has been used, and Rent Party outgrows the starter lamp.
 
 **What it does not fix.** With one pot, some days are still only water, lamp and a sale: measured, 3 of the first 7 without the branch, 1 of 7 with it, and 4 of 14 over the fortnight. Those are what sleep is for, or what a second pot (special S1) would fill. And the third harvest is cut too late to be cured and sold inside the run; the result card shows it as what is still in the room.
 
@@ -312,8 +312,8 @@ Decided on 23 December 2026: nothing is built in Unreal until this side is much 
 | Slice | You can now | Rules | The page | The save | Try this |
 | --- | --- | --- | --- | --- | --- |
 | 1. The bud tells its story (M4) | Look closely at a bud, hear what each customer thought, and be paid for what it is | The preset and slices. The price follows the bud. A harvest's last line. Seeds left show on the packet | The close look. Door remarks and after-texts by cause | The run's preset, how ripe a harvest was cut and its worst trouble, each harvest's tally | Sell one rough harvest and one careful one, and name what the customers noticed |
-| 2. The line (M1) | Cut wet, hang, bend a stem, weigh a branch, take it down | Buds cut wet. How it was hung | A line across the room and a rail in the closet. Clip, bend and weigh by hand. Damp buds refused at the bag, with the reason | Where branches hang, clip tags | Dry one harvest on the line and one by the lamp, and sell both |
-| 3. The cure jars (M2) | Jar, lift the lid, hold or sell. Plumber's branch on day 2 (an assumption you can reverse) | The sweat. A moldy bag is refused. The branch's weight on the preset, 0 for none | Jars on the shelf, the squeeze, fog on the glass. The mattress's line about a jar not yet aired | Jars, lids, the sweat | Sleep on a damp jar once |
+| 2. The line (M1) | Cut wet, hang, bend a stem, weigh a branch, take it down. Plumber's branch on day 2 (an assumption you can reverse) | Buds cut wet. How it was hung. The branch's weight on the preset, 0 for none | A line across the room and a rail in the closet. Clip, bend and weigh by hand. Damp buds refused at the bag, with the reason | Where branches hang, clip tags | Dry one harvest on the line and one by the lamp, and sell both |
+| 3. The cure jars (M2) | Jar, lift the lid, hold or sell | The sweat. A moldy bag is refused | Jars on the shelf, the squeeze, fog on the glass. The mattress's line about a jar not yet aired | Jars, lids, the sweat | Sleep on a damp jar once |
 | 4. The loupe (M3) | Read the resin and choose the hour to cut | Ripeness worth reading | The loupe view. The plant looks ready early | Each seed's own ripening hour | Cut one plant on the hairs and one on the resin |
 | 5. Feeding (M5) | Feed or hold back | Hunger that comes | The bottle and the cap. Pale leaves, burnt tips | Food left | Burn the tips, then bring the next leaves in clean |
 | 6. Two packets and the timer (M6, M7) | Choose a seed, flick the switches, turn the dial | A second packet worth planting. Seeds by text | Two packets to read. The room's switch, the dial, a dark room. The cure jars stay on the shelf, outside the closet, so an evening sale never opens it | The dial, the switches, seeds per packet | Make a plant flower by turning the timer |
@@ -330,7 +330,7 @@ After every slice the week is measured again with the same players, and a slice 
 
 ### One assumption that is yours to reverse
 
-**Plumber's branch on day 2 is in the design.** You haven't been asked yet: it was put in as the recommended choice so the work could go on, and it is kept easy to take out. It is one number on the preset (the branch's weight, where 0 means no branch) and one text from Plumber, and nothing else in the design depends on it. Say the word and it goes.
+**Plumber's branch on day 2 is in the design.** You haven't been asked yet: it was put in as the recommended choice so the work could go on, and it is kept easy to take out. It is one number on the preset (the branch's weight, where 0 means no branch) and one text from Plumber. One thing leans on it: the order the tools are taught in, which [changes without it](../first-ten-minutes.md#without-plumbers-branch). Say the word and it goes.
 
 Day 2 is the emptiest day of the first week. That evening a text says there is something on your door handle: one fresh-cut branch from Plumber's own plant, about an eighth once dry, to finish yourself. The player learns the line, the stem, the jar and the lid on somebody else's bud while their own seed grows, and does it again on their own harvest on day 5. Measured with a larger branch (10 g dry): quiet days in week one fall from 3 to 1, the careful player's money doesn't change, and more bud is left unsold. Without it, the line and the jars are first met on the player's own first harvest, where a mistake costs the most.
 
