@@ -4,6 +4,7 @@ at the empty scale, while the product sat in the stash jar in the closet. Now it
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/284
 Commit: 161892541c98, 4dc0c112c852
 Title: The strip pointed at an empty scale with a customer waiting
 Page: browser-controls

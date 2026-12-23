@@ -4,6 +4,7 @@ other had just changed, so a setting you had switched off came back on. Now a ta
 Found: 2026-12-23
 Fixed: 2026-12-23
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/284
 Commit: 161892541c98
 Title: A second tab undid your settings
 Page: browser-controls
