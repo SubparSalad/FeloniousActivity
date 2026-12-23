@@ -29,6 +29,9 @@
 
 namespace SaveSim
 {
+	// Still 1, although today's StartHeat and Added have run from midnight since 23 December
+	// 2026 and ran from the wake-up hour before that: no game had saved heat yet, only tests
+	// and tools. Once a game does, a change like that raises this number (Saving.md, rule 6).
 	inline constexpr std::uint16_t HeatVersion = 1;
 
 	// The home in the one-room demo. A later stage with more homes gives each its own key.

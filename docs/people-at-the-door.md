@@ -80,7 +80,7 @@ This happens more than you'd think. An hour in the game is about 40 real seconds
 | `Stairs` | Out of sight at the stairs end, at `Spot_VisitorArrive`. Take the body away and bring it back | Nadia, Wren, the deputy, the Plumber |
 | `Home` | Goes back into her own flat and tries again | Doreen |
 
-**Police and customers never meet at your door.** The deputy lets a customer finish. While he's on the floor, every customer goes back to the stairs, even the ones who'd normally stand behind. It's good manners, it's funny, and it means the player never has to handle both at once.
+**Police and customers never meet at your door.** The deputy lets a customer finish. While he's on the floor, everyone else who came up the stairs goes back to them, even the ones who'd normally stand behind. It's good manners, it's funny, and it means the player never has to handle both at once. Two people stay where they'd stand anyway, Mitch and Tobes, because their signs for a deputy, in the table of what they react to below, are something to be seen doing. The rule reads `DT_HallReactions`: a `Police` row whose `Action` is `WaitsOnStairs` sends its person to the stairs, and a `Police` row with any other `Action` keeps them in view.
 
 **A customer's clock starts at their knock, a visitor's at your door.** A customer who has waited behind someone else has used up some of their patience: that's the selling code's rule. The deputy, Mr. Pruitt and the rest start counting when they reach the door, so a slow sale never eats your thirty seconds to hide.
 

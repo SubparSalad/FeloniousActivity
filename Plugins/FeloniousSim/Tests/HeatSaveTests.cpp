@@ -169,10 +169,26 @@ namespace
 		bool bPowerSpike = false;
 	};
 
+	// The day's log that an hour report hands over when midnight passes.
+	bool SameDayLog(const HeatSim::FDayLog& A, const HeatSim::FDayLog& B)
+	{
+		bool bSame = A.Day == B.Day && SameBits(A.StartHeat, B.StartHeat) && A.Visitors == B.Visitors && A.ResponseCount == B.ResponseCount;
+		for (int Index = 0; bSame && Index < HeatSim::MaxResponsesPerDay; ++Index)
+		{
+			bSame = A.Responses[Index] == B.Responses[Index];
+		}
+		for (int Index = 0; bSame && Index < HeatSim::EventCount; ++Index)
+		{
+			bSame = SameBits(A.Added[Index], B.Added[Index]);
+		}
+		return bSame;
+	}
+
 	bool SameHour(const FHourLog& A, const FHourLog& B)
 	{
 		return SameBits(A.Report.Heat, B.Report.Heat) && A.Report.Level == B.Report.Level && A.Report.PreviousLevel == B.Report.PreviousLevel
 			&& A.Report.bNewDay == B.Report.bNewDay && A.Report.Response == B.Report.Response && A.Report.ResponseLevel == B.Report.ResponseLevel
+			&& A.Report.bDayEnded == B.Report.bDayEnded && SameDayLog(A.Report.Yesterday, B.Report.Yesterday)
 			&& A.Report.bInspectionNow == B.Report.bInspectionNow && SameBits(A.HeatAfter, B.HeatAfter)
 			&& A.Inspection == B.Inspection && A.Knock == B.Knock && A.bPowerSpike == B.bPowerSpike;
 	}

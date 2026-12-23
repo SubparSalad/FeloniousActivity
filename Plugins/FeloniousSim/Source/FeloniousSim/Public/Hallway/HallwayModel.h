@@ -229,7 +229,12 @@ namespace HallwaySim
 		bool bAnywhere = true;      // false: only while they're at Where
 		EPlace Where = EPlace::Hallway;
 		int Priority = 0;           // the highest one that applies plays first
+		bool bWaitsOnStairs = false; // the row's Action is WaitsOnStairsAction: a place to wait, not a gesture
 	};
+
+	// The one Action the model reads, because it says where someone is and not how they
+	// move: back to the stairs. Every other Action is a movement for a Blueprint to play.
+	inline constexpr const char* WaitsOnStairsAction = "WaitsOnStairs";
 
 	// Everything the model reads from the data tables for one preset.
 	struct FSetup
@@ -334,7 +339,10 @@ namespace HallwaySim
 	int AtTheDoor(const std::vector<FCaller>& Callers, FMinute Now);
 
 	// Where someone who isn't at the door waits. While a deputy is on the floor, everyone
-	// else who came up the stairs goes back to them.
+	// else who came up the stairs goes back to them, except someone with a sign of their
+	// own for a deputy: a reaction with Trigger Police that isn't bWaitsOnStairs. They stay
+	// where they would wait anyway, so the player can see it. Not hiding is Mitch's tell.
+	// Someone who has both kinds of sign goes to the stairs.
 	EWait WaitsWhere(const FSetup& Setup, const std::vector<FCaller>& Callers, int Caller, FMinute Now);
 
 	// ---- Signs ----
