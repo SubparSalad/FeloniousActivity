@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1584" viewBox="0 0 1920 1584">
+<title>S2.3 The bail, added up out loud</title>
+<rect width="1920" height="1584" fill="#f7f6f2"/>
+<text x="40" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#1d1f23">S2.3  The bail, added up out loud</text>
+<text x="1880" y="60" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" fill="#4b5059" text-anchor="end">Stage 2 sketch  ·  WBP_BailSheet</text>
+<g transform="translate(0,96)">
+<rect width="1920" height="1080" fill="#30343b"/>
+<rect x="0" y="0" width="1920" height="1080" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
+<text x="10" y="26" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">The interview room</text>
+<rect x="60" y="60" width="820" height="480" rx="6" fill="#464c56" stroke="#6f7784" stroke-width="2"/>
+<text x="70" y="86" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="400" fill="#a3abb7" text-anchor="start" font-style="italic">A screen on a trolley: Judge Whitlow, by video</text>
+<circle cx="470" cy="270" r="90" fill="#5a606a" stroke="#6f7784" stroke-width="2"/>
+<rect x="330" y="370" width="280" height="168" rx="40" fill="#23262c" stroke="none" stroke-width="2"/>
+<rect x="120" y="894" width="1680" height="106" rx="14" fill="#101215" stroke="none" stroke-width="2" opacity="0.75"/>
+<text x="160" y="932" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="700" fill="#f2b134" text-anchor="start">JUDGE WHITLOW</text>
+<text x="160" y="970" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">Somebody rang my clerk to say they'd speak for you. They rang twice, in case we'd lost it. It comes down.</text>
+<rect x="940" y="40" width="920" height="830" rx="16" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<rect x="1464" y="780" width="360" height="66" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
+<text x="1488" y="818" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Go on</text>
+<text x="980" y="104" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#f3f1ec" text-anchor="start">Bail</text>
+<text x="980" y="158" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">Cultivation</text>
+<text x="1804" y="158" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="end">$2,500</text>
+<text x="980" y="198" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">Possession with intent to sell</text>
+<text x="1804" y="198" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="end">$5,000</text>
+<text x="980" y="239" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">Sale to an undercover officer</text>
+<text x="1804" y="239" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#a7adb6" text-anchor="end">$7,500</text>
+<line x1="980" y1="261.20000000000005" x2="1804" y2="261.20000000000005" stroke="#3a3f47" stroke-width="2"/>
+<text x="980" y="307" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#f3f1ec" text-anchor="start">The charges</text>
+<text x="1804" y="307" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="700" fill="#f3f1ec" text-anchor="end">$15,000</text>
+<text x="980" y="359" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#6fb7e9" text-anchor="start">▼ Rent paid on time</text>
+<text x="1804" y="359" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="700" fill="#6fb7e9" text-anchor="end">− $1,500</text>
+<text x="980" y="411" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="400" fill="#6fb7e9" text-anchor="start">▼ Somebody would speak for you</text>
+<text x="1804" y="411" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="700" fill="#6fb7e9" text-anchor="end">− $1,500</text>
+<line x1="980" y1="440.6000000000001" x2="1804" y2="440.6000000000001" stroke="#3a3f47" stroke-width="2"/>
+<text x="980" y="499" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#f3f1ec" text-anchor="start">Your bail</text>
+<text x="1804" y="499" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="40" font-weight="700" fill="#f3f1ec" text-anchor="end">$12,000</text>
+<text x="980" y="551" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="400" fill="#a7adb6" text-anchor="start">Court is on Wednesday at nine o'clock.</text>
+<rect x="60" y="570" width="820" height="256" rx="12" fill="#1b1e24" stroke="#e0457b" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="84" y="604" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#e0457b" text-anchor="start">Inset: the other lines it can have</text>
+<text x="84" y="644" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#e8836b" text-anchor="start">▲ You've been arrested before</text>
+<text x="856" y="644" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#e8836b" text-anchor="end">+ half</text>
+<text x="84" y="693" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#e8836b" text-anchor="start">▲ You've missed court before</text>
+<text x="856" y="693" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#e8836b" text-anchor="end">+ as much again</text>
+<text x="84" y="742" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="400" fill="#6fb7e9" text-anchor="start">▼ You have a job</text>
+<text x="856" y="742" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#6fb7e9" text-anchor="end">− a tenth</text>
+<rect x="44" y="1014" width="236.0" height="54" rx="10" fill="#101215" stroke="none" stroke-width="2" opacity="0.88"/>
+<rect x="60" y="1024" width="72" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
+<text x="96.0" y="1048.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Enter</text>
+<text x="140" y="1048" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="start">/</text>
+<rect x="156" y="1024" width="34" height="34" rx="17" fill="#2a2e35" stroke="#f3f1ec" stroke-width="2"/>
+<text x="173.0" y="1048.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#f3f1ec" text-anchor="middle">A</text>
+<text x="202" y="1048" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#f3f1ec" text-anchor="start">Go on</text>
+<circle cx="910" cy="150" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="910" y="159" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="910" cy="300" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="910" y="309" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="910" cy="380" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="910" y="389" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="910" cy="490" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="910" y="499" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="36" cy="700" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="36" y="709" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="90" cy="924" r="22" fill="#e0457b" stroke="#fff" stroke-width="3"/>
+<text x="90" y="933" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<rect width="1920" height="1080" fill="none" stroke="#1d1f23" stroke-width="4"/>
+</g>
+<text x="40" y="1232" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="700" fill="#1d1f23">Key: gray boxes are 3D objects in the room; dark panels and white text are on screen.</text>
+<circle cx="58.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="58.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The charges first, by their names in DT_CaseCharges, each with its own</text>
+<text x="88.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">sum. They're small and grey: they're how the first line of the judge's</text>
+<text x="88.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">sum was made.</text>
+<circle cx="58.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="58.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Then the sum, one line at a time, each with a small sound. The next</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">line comes when the judge has finished saying this one. Go on brings</text>
+<text x="88.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">the rest at once.</text>
+<circle cx="58.0" cy="1482" r="16" fill="#e0457b"/>
+<text x="58.0" y="1489" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="88.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">A line that takes something off has an arrow down, a minus and blue.</text>
+<text x="88.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The arrow and the sign say it without the color. Rent paid on time, a</text>
+<text x="88.0" y="1550" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">job and somebody who'd speak for you are a tenth each.</text>
+<circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
+<text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">The total changes after each line, so the player sees what the rent was</text>
+<text x="1028.0" y="1308" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">worth. All the numbers are BailSheet's: nothing is added up in the</text>
+<text x="1028.0" y="1338" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">widget.</text>
+<circle cx="998.0" cy="1376" r="16" fill="#e0457b"/>
+<text x="998.0" y="1383" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1028.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">These show only when they apply. A line for nothing is never on the</text>
+<text x="1028.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">sheet. With nobody and nothing to bring it down, the judge asks</text>
+<text x="1028.0" y="1444" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">(Bail_NoTies) and no line comes.</text>
+<circle cx="998.0" cy="1482" r="16" fill="#e0457b"/>
+<text x="998.0" y="1489" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1028.0" y="1490" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Her line for the step on screen: Bail_ in DT_CaughtLines, half a second</text>
+<text x="1028.0" y="1520" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">after her picture. When the sum is done she asks if you want to say</text>
+<text x="1028.0" y="1550" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">anything, and the three answers are WBP_DoorChoices, as at the door.</text>
+</svg>
