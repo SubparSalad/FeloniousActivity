@@ -8,6 +8,7 @@ tables, in Data/, have Tools/check-data.py for this.
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import re
 import sys
@@ -32,6 +33,16 @@ def shown(path: Path) -> str:
     return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.name
 
 
+@contextlib.contextmanager
+def reading(path: Path):
+    """A damaged table gets one line that names it, not a Python error."""
+    try:
+        yield
+    except (OSError, UnicodeError, csv.Error, KeyError):
+        sys.exit(f"  \u2717 {shown(path)} can't be read as a table. Bring it back: in VS Code's Source Control panel, "
+                 "right-click it and pick Discard Changes.")
+
+
 def number_problem(cell: str) -> str | None:
     """What's wrong with a cell that has to hold a number. None if nothing is."""
     if NUMBER.match(cell):
@@ -52,7 +63,7 @@ def read_table(path: Path, name: str, numbers=(), words=None, rules=None, repeat
     """
     words = words or {}
     file_name, rows, wrong, lines = shown(path), [], [], {}
-    with path.open(encoding="utf-8-sig", newline="") as file:
+    with reading(path), path.open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
         if lost := [column for column in (name, *numbers, *words) if column not in (reader.fieldnames or [])]:
             sys.exit(f"  ✗ {file_name}:1  has no column called {' or '.join(lost)}. Was its first line changed?")

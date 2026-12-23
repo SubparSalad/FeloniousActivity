@@ -761,7 +761,7 @@ namespace LongGame
 						Smell += Lot.Count * static_cast<double>(PlantSim::SmellOf(Lot.Batch, *World.PlantRules));
 						if (Lot.Batch.DryProgress >= 1.f)
 						{
-							PlantSim::MoveToJar(Lot.Batch);
+							PlantSim::MoveToJar(Lot.Batch, *World.PlantRules);
 							Lot.Stage = FLot::Curing;
 						}
 						break;
@@ -980,6 +980,10 @@ namespace LongGame
 			TellMoney(Signals);
 			Sites[Place].bOpen = true;
 			Sites[Place].Room = RoomAt(Place);
+			// The place's heat starts now, not on day 1, with the dice it was given then.
+			const std::uint64_t OwnDice = Sites[Place].Heat.RandomState;
+			Sites[Place].Heat = HeatSim::NewHeat(World.Heat.Data, 0, Economy.Minute);
+			Sites[Place].Heat.RandomState = OwnDice;
 			CaseSim::TieLink(Case, PlaceLink(Place));
 			CrewSim::SetQuietWorkers(Crew, World.Crew.Data, static_cast<std::uint32_t>(10 + Place), PropertySim::Gives(Property, World.Property.Data, Row).CrewSlots);
 			return true;

@@ -10,7 +10,7 @@ StillHere,Stage1,1,Still Here,Pay the rent on time.,GettingBy,RentsPaidOnTime,At
 CuttingItFine,Stage1,1,Cutting It Fine,Pay the rent with $40 or less left in the jar.,GettingBy,LeastCashAfterRent,AtMost,40,Run,DayEnd,Everyone,False,"For the week that went badly. The careless simulated player ends one week in four with about $35, and nobody else comes this close."
 EverybodyGotTheirs,Stage1,1,Everybody Got Theirs,Go a whole week without one customer leaving empty-handed.,People,WeeksNobodyLost,AtLeast,1,Run,DayEnd,Everyone,False,
 FirstThousand,Stage1,1,The First Thousand,"Earn $1,000 from sales, over as many runs as it takes.",Money,MoneyEarned,AtLeast,1000,AllRuns,DayEnd,Everyone,False,
-Kevin,Stage1,1,Kevin,Name your product Kevin.,TheRoom,NamedKevin,AtLeast,1,Run,DayEnd,Everyone,True,From a joke in the Plumber's tutorial (Tut_Growing).
+Kevin,Stage3,4,Kevin,Name a strain you bred Kevin.,TheRoom,NamedKevin,AtLeast,1,Run,DayEnd,Everyone,True,From a joke in the Plumber's tutorial (Tut_Growing).
 QuietWeek,Stage2,2,Quiet Week,Sell three bags in a week without anyone noticing a thing.,Quiet,QuietWeeks,AtLeast,1,Run,DayEnd,Everyone,False,"The heat model's own demo run stays at 13.9 with the carbon filter, and Noticed starts at 15."
 WhatSmell,Stage2,2,What Smell?,Harvest a plant without the neighbors ever bringing up the smell.,Quiet,UnsmelledHarvests,AtLeast,1,Run,DayEnd,Everyone,False,
 NothingToSeeHere,Stage2,2,Nothing to See Here,Pass a building inspection.,Quiet,InspectionsPassed,AtLeast,1,Run,DayEnd,Everyone,False,
@@ -40,8 +40,8 @@ MovingDay,Stage4,6,Moving Day,Save enough to move somewhere better.,GettingBy,Mo
 SecondLease,Stage4,6,Second Lease,"Lose the place, start over, and pay the first rent on time.",GettingBy,RentsAfterALoss,AtLeast,1,AllRuns,DayEnd,Everyone,False,Losing earns nothing by itself. Coming back does.
 NeverHeardAThing,Stage4,6,Never Heard a Thing,Move up without people ever talking about you.,Quiet,HighestHeat,AtMost,1,Run,MoveUp,Everyone,False,"Never past Noticed. The milder strains manage it without a filter, and reach the savings in about half of careful runs."
 SomethingAboutMitch,Stage4,6,Something About Mitch,Move up without ever selling to Mitch.,Quiet,SoldToUndercover,AtMost,0,Run,MoveUp,Everyone,True,"The achievement itself gives him away, so it's a spoiler and waits for the ending."
-SmallCircle,Stage4,6,Small Circle,Move up with three customers or fewer.,StayingSmall,CustomersServed,AtMost,3,Run,MoveUp,Everyone,False,"Every simulated run with Rent Party and the better lamp gets there on Lenny, Kai and Nadia alone."
-OneAtATime,Stage4,6,One at a Time,Move up without ever growing two plants at once.,StayingSmall,MostPlantsAtOnce,AtMost,1,Run,MoveUp,Everyone,False,"The full demo's simulated players never grow two at once, and with Rent Party and the better lamp they always move up."
+SmallCircle,Stage4,6,Small Circle,Move up with three customers or fewer.,StayingSmall,CustomersServed,AtMost,3,Run,MoveUp,Everyone,False,"Every simulated run with Maui Wowie and the better lamp gets there on Lenny, Kai and Nadia alone."
+OneAtATime,Stage4,6,One at a Time,Move up without ever growing two plants at once.,StayingSmall,MostPlantsAtOnce,AtMost,1,Run,MoveUp,Everyone,False,"The full demo's simulated players never grow two at once, and with Maui Wowie and the better lamp they always move up."
 TheLastTenant,Stage4,6,The Last Tenant,Find what was left behind.,TheRoom,SecretFound,AtLeast,1,Run,DayEnd,Everyone,True,
 Enough,Stage2,0,Enough,Pay a week's bills from four sales or fewer.,StayingSmall,FewestSalesInAPaidWeek,AtMost,4,Run,DayEnd,Everyone,False,"In version one, three sales already cover the rent."
 TwentyFiveStraight,Stage2,0,Twenty-Five Straight,Sell twenty-five bags in a row at exactly the right weight.,FairDealing,ExactBagsInARow,AtLeast,25,AllRuns,DayEnd,Doer,False,

@@ -1,0 +1,353 @@
+// What a harvest is like, what that does to its price, and who says what about it. See Game.h.
+//
+// The reasons and their prices come from the simulation (Day/BudStory.h). Here they become
+// what the page draws, the lines the player and the regulars say, and each harvest's last line.
+
+#include "Game.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace Proto
+{
+	using DaySim::EBudCause;
+	using DaySim::ECutTime;
+	using PlantSim::ETrouble;
+
+	namespace
+	{
+		const char* CauseName(EBudCause Cause)
+		{
+			switch (Cause)
+			{
+			case EBudCause::Grow: return "Grow";
+			case EBudCause::Cut: return "Cut";
+			case EBudCause::Trim: return "Trim";
+			}
+			return "";
+		}
+
+		// What the player did, not what the plant felt. Nobody can feed it in this game yet, so a pot
+		// only runs out of food when the can has washed it out: too much water, told as that.
+		ETrouble DoneByPlayer(ETrouble Trouble)
+		{
+			return Trouble == ETrouble::Hungry ? ETrouble::Soaked : Trouble;
+		}
+
+		const char* TroubleName(ETrouble Trouble)
+		{
+			switch (DoneByPlayer(Trouble))
+			{
+			case ETrouble::None: return "Uneven"; // no single thing: a pot a bit too dry, too often
+			case ETrouble::Dry: return "Dry";
+			case ETrouble::Soaked: return "Soaked";
+			case ETrouble::Hungry: return "Hungry";
+			case ETrouble::Burnt: return "Burnt";
+			case ETrouble::Dim: return "Dim";
+			case ETrouble::BrokenNights: return "Airy";
+			case ETrouble::Seeded: return "Seeded";
+			case ETrouble::Count: break;
+			}
+			return "";
+		}
+
+		// The names web/closeups/bud.js draws a trouble by.
+		const char* TroubleDrawn(ETrouble Trouble)
+		{
+			switch (DoneByPlayer(Trouble))
+			{
+			case ETrouble::None: return "none";
+			case ETrouble::Dry: return "dry";
+			case ETrouble::Soaked: return "soaked";
+			case ETrouble::Hungry: return "hungry";
+			case ETrouble::Burnt: return "burn";
+			case ETrouble::Dim: return "weak";
+			case ETrouble::BrokenNights: return "weak"; // small uneven buds, until airy and seeded buds have pictures of their own
+			case ETrouble::Seeded: return "none";
+			case ETrouble::Count: break;
+			}
+			return "none";
+		}
+
+		// What gone wrong with a grow looks like to a customer, and in the player's own hand.
+		const char* GrowWord(ETrouble Trouble)
+		{
+			return Trouble == ETrouble::Burnt ? "Burnt" : "Loose";
+		}
+
+		const char* KindOf(const DaySim::FBudStory& Story, EBudCause Cause, bool bNamed)
+		{
+			if (!bNamed)
+			{
+				return "Fine";
+			}
+			switch (Cause)
+			{
+			case EBudCause::Grow: return TroubleName(Story.Trouble);
+			case EBudCause::Cut: return Story.Cut == ECutTime::Late ? "Late" : "Early";
+			case EBudCause::Trim: return "Rough";
+			}
+			return "";
+		}
+	}
+
+	const char* FGame::GradeWord(PlantSim::EGrade Grade)
+	{
+		switch (Grade)
+		{
+		case PlantSim::EGrade::Shake: return "Shake";
+		case PlantSim::EGrade::Mids: return "Mids";
+		case PlantSim::EGrade::Good: return "Good";
+		case PlantSim::EGrade::Loud: return "Loud";
+		case PlantSim::EGrade::Exotic: return "Exotic";
+		}
+		return "";
+	}
+
+	const FTray* FGame::TrayOf(const FShelfBag& Bag) const
+	{
+		const std::string Key = Bag.From.empty() && Bag.bStash ? StashKey : Bag.From;
+		const auto Found = std::find_if(R.Trays.begin(), R.Trays.end(), [&Key](const FTray& Tray) { return Tray.Key == Key; });
+		return Found == R.Trays.end() ? nullptr : &*Found;
+	}
+
+	FTray* FGame::TrayOf(const FShelfBag& Bag)
+	{
+		const FTray* Tray = static_cast<const FGame*>(this)->TrayOf(Bag);
+		return Tray == nullptr ? nullptr : FindTray(Tray->Key);
+	}
+
+	bool FGame::IsNamed(const DaySim::FBudStory& Story, EBudCause Cause) const
+	{
+		return Story.Lost(Cause) >= static_cast<float>(W.Tune("BudRemarkPoints"));
+	}
+
+	// Nobody praises a bud whose small slips come to as much as a mistake they'd name.
+	bool FGame::NothingToFault(const DaySim::FBudStory& Story, std::initializer_list<EBudCause> Causes) const
+	{
+		float Lost = 0.f;
+		for (const EBudCause Cause : Causes)
+		{
+			Lost += std::max(Story.Lost(Cause), 0.f);
+		}
+		return Lost < static_cast<float>(W.Tune("BudRemarkPoints"));
+	}
+
+	// ---- What the page draws
+
+	std::string FGame::BudJson(const FTray& Tray, int Package, bool bLines) const
+	{
+		if (!TellsBuds())
+		{
+			return "null";
+		}
+		const DaySim::FBudStory Story = DaySim::TellBud(Tray.Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudPrice Price = DaySim::PriceBud(Story, Setup(), *W.PlantRules, Package);
+		// The jar came from somebody else, so it has a price but no story of the player's.
+		const auto Named = [this, &Tray, &Story](EBudCause Cause) { return !Tray.bStash && IsNamed(Story, Cause); };
+		const bool bGrow = Named(EBudCause::Grow);
+		const bool bCut = Named(EBudCause::Cut);
+		const bool bTrim = Named(EBudCause::Trim);
+
+		FJson Json;
+		Json.Object().Bool("stash", Tray.bStash).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
+		Json.Bool("flawless", !Tray.bStash && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best);
+		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", Tray.bStash ? 0.f : PlantSim::WeightGrams(W.BestHarvest), 1);
+		// A fine trim is drawn without a leaf, so the picture never shows a fault the words don't.
+		Json.Object("look").Fixed("trim", bTrim ? Story.TrimQuality : 1.f, 2).Fixed("health", bGrow ? Story.CareShare : 1.f, 2);
+		Json.Str("ripeness", !bCut ? "ready" : Story.Cut == ECutTime::Late ? "late" : "early");
+		Json.Str("trouble", bGrow ? TroubleDrawn(Story.Trouble) : "none").Close();
+
+		if (bLines)
+		{
+			std::vector<std::string> Situations;
+			if (bGrow)
+			{
+				Situations.push_back(std::string("Look") + GrowWord(Story.Trouble));
+			}
+			if (bCut)
+			{
+				Situations.push_back(Story.Cut == ECutTime::Late ? "LookAmber" : "LookSmall");
+			}
+			if (bTrim)
+			{
+				Situations.push_back("LookLeafy");
+			}
+			if (Situations.empty())
+			{
+				Situations.push_back(Tray.bStash ? "Inspect_StashJar" : "LookGood");
+			}
+			Json.Array("lines");
+			for (const std::string& Situation : Situations)
+			{
+				// The first row, always: looking twice shows the same bud, and must not use up a turn of the story's dice.
+				const auto Row = std::find_if(W.Barks.begin(), W.Barks.end(),
+					[&Situation](const FBarkRow& Bark) { return Bark.Speaker == "Player" && Bark.Situation == Situation; });
+				if (Row != W.Barks.end())
+				{
+					Json.RawItem(SpokenJson(Fill(Row->Name, Row->Line, FMention())));
+				}
+			}
+			Json.Close();
+		}
+
+		const bool bPackage = Package >= 0 && Package < static_cast<int>(Setup().PackageSizes.size());
+		const FCents Step = std::max<FCents>(1, static_cast<FCents>(W.Tune("PriceStepCents")));
+		Json.Object("price").Str("package", bPackage ? Setup().PackageSizes[static_cast<std::size_t>(Package)].Name : "");
+		Json.Int("bestCents", Tray.bStash ? Price.Worth : Price.Best).Int("usualCents", Price.Usual).Int("worthCents", Price.Worth);
+		// As the phone's price can be set, so the two can be held side by side.
+		Json.Int("perGramCents", (Price.WorthPerGram + Step / 2) / Step * Step).Array("steps");
+		for (int Index = 0; Index < DaySim::BudCauseCount && !Tray.bStash; ++Index)
+		{
+			const EBudCause Cause = static_cast<EBudCause>(Index);
+			Json.Object().Str("cause", CauseName(Cause)).Str("kind", KindOf(Story, Cause, Named(Cause))).Int("cents", -Price.Lost[Index]).Close();
+		}
+		return Json.Close().Close().Close().Text();
+	}
+
+	// After the money: what they paid, and why it was that.
+	void FGame::PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid)
+	{
+		const FShelfBag* Bag = FindBag(R.OfferedBag);
+		const FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
+		if (Tray != nullptr && TellsBuds())
+		{
+			Cue(FJson().Object().Str("cue", "Priced").Str("customer", Speaker).Str("result", Result).Int("askCents", Asked).Int("paidCents", Paid)
+				.Raw("story", BudJson(*Tray, Package, false)).Close().Text());
+		}
+	}
+
+	// ---- What customers say about it
+
+	// Each regular says a thing about a harvest once. What they said is kept for its last line.
+	bool FGame::Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention)
+	{
+		const std::string Said = Speaker + " " + Situation;
+		if (std::find(Tray.Heard.begin(), Tray.Heard.end(), Said) != Tray.Heard.end())
+		{
+			return false;
+		}
+		Tray.Heard.push_back(Said);
+		Say(Speaker, Situation, Mention);
+		return true;
+	}
+
+	// At the door they can look and smell: leaf, loose or burnt buds, or nothing to fault.
+	bool FGame::RemarkAtDoor(const std::string& Speaker, const FMention& Mention)
+	{
+		const FShelfBag* Bag = FindBag(R.OfferedBag);
+		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
+		if (!TellsBuds() || Tray == nullptr || Tray->bStash)
+		{
+			return false;
+		}
+		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const bool bGrow = IsNamed(Story, EBudCause::Grow);
+		const bool bTrim = IsNamed(Story, EBudCause::Trim);
+		if (!bGrow && !bTrim)
+		{
+			// Nor from somebody who is about to say it isn't worth the price, for a fault nobody sees at a door.
+			const DaySim::FBudPrice Price = DaySim::PriceBud(Story, Setup(), *W.PlantRules, Mention.Package);
+			if (NothingToFault(Story, { EBudCause::Grow, EBudCause::Trim }) && Price.Worth >= Price.Usual)
+			{
+				return Remark(Speaker, *Tray, "BudGood", Mention);
+			}
+			return false;
+		}
+		if (bTrim && (!bGrow || Story.Lost(EBudCause::Trim) >= Story.Lost(EBudCause::Grow)))
+		{
+			return Remark(Speaker, *Tray, "BudLeafy", Mention);
+		}
+		return Remark(Speaker, *Tray, std::string("Bud") + GrowWord(Story.Trouble), Mention);
+	}
+
+	// A while later they have tried it: cut at the wrong hour, or nothing wrong at all.
+	void FGame::RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag)
+	{
+		const FShelfBag* Bag = FindBag(R.OfferedBag);
+		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
+		if (!TellsBuds() || Tray == nullptr || Tray->bStash)
+		{
+			return;
+		}
+		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		if (IsNamed(Story, EBudCause::Cut))
+		{
+			Remark(Speaker, *Tray, Story.Cut == ECutTime::Late ? "BudSleepy" : "BudWeak", Mention);
+		}
+		else if (!bLightBag && NothingToFault(Story, { EBudCause::Grow, EBudCause::Cut, EBudCause::Trim }))
+		{
+			// Not in the same breath as a complaint about the weight. The next full bag gets it.
+			Remark(Speaker, *Tray, "BudGreat", Mention);
+		}
+	}
+
+	// ---- A harvest's last line
+
+	void FGame::BudSold(float Grams, FCents Price)
+	{
+		const FShelfBag* Bag = FindBag(R.OfferedBag);
+		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
+		if (Tray != nullptr && !Tray->bStash)
+		{
+			Tray->SoldGrams += Grams;
+			Tray->Made += Price;
+		}
+	}
+
+	// Sold out: the buds left don't fill the smallest bag anybody orders, and no bag is left that somebody would take.
+	void FGame::WriteHarvestLines()
+	{
+		const float Fills = EconomySim::SmallestOrderGrams(Setup());
+		const float Lightest = EconomySim::LightestBagTaken(Setup());
+		for (FTray& Tray : R.Trays)
+		{
+			const bool bBagLeft = std::any_of(R.Bags.begin(), R.Bags.end(),
+				[&Tray, Lightest](const FShelfBag& Bag) { return Bag.From == Tray.Key && Bag.Bag.TrueGrams >= Lightest; });
+			if (!TellsBuds() || Tray.bStash || Tray.bToldLast || bBagLeft || !(Tray.SoldGrams > 0.f) || PlantSim::WeightGrams(Tray.Batch) >= Fills)
+			{
+				continue;
+			}
+			// Told once the card has been read: a page closed before that tells it the next night, and that is the last time.
+			Tray.bToldLast = Tray.bTelling;
+			Tray.bTelling = true;
+			FMention Mention;
+			Mention.HarvestGrams = Tray.HarvestGrams;
+			Mention.PerGram = static_cast<FCents>(std::llround(static_cast<double>(Tray.Made) / static_cast<double>(Tray.SoldGrams)));
+			std::vector<FSpoken> Lines;
+			const auto Add = [this, &Lines, &Mention](const std::string& Situation)
+			{
+				if (const FBarkRow* Row = PickBark("Narrator", Situation))
+				{
+					Lines.push_back(Fill(Row->Name, Row->Line, Mention));
+				}
+			};
+			Add("HarvestMade");
+
+			// The two things said most, the first said first among equals. A kind word at the door has no line of its own.
+			std::vector<std::pair<std::string, int>> Counts;
+			for (const std::string& Said : Tray.Heard)
+			{
+				const std::string Word = Said.substr(Said.find(' ') + 1 + 3); // without the speaker and "Bud"
+				const auto Found = std::find_if(Counts.begin(), Counts.end(), [&Word](const auto& Count) { return Count.first == Word; });
+				if (Found != Counts.end())
+				{
+					++Found->second;
+				}
+				else if (Word != "Good")
+				{
+					Counts.push_back({ Word, 1 });
+				}
+			}
+			std::stable_sort(Counts.begin(), Counts.end(), [](const auto& A, const auto& B) { return A.second > B.second; });
+			for (std::size_t Index = 0; Index < Counts.size() && Index < 2; ++Index)
+			{
+				Add("Heard" + Counts[Index].first);
+			}
+			if (!Lines.empty())
+			{
+				R.Summary.Harvests.push_back(Lines);
+			}
+		}
+	}
+}

@@ -36,6 +36,7 @@ DT_ScreenText,Reason_NothingPlanted,Text,Nothing planted yet,Noch nichts eingepf
 DT_ScreenText,Reason_NotReadyToCut,Text,Not ready to cut,Noch nicht schnittreif
 DT_ScreenText,Reason_NeedsScissors,Text,Needs the scissors,Braucht die Schere
 DT_ScreenText,Reason_TrayFull,Text,The tray is still full,Das Tablett ist noch voll
+DT_ScreenText,Reason_NotBeingSaved,Text,Not being saved,Wird nicht gespeichert
 DT_ScreenText,Reason_LampHighest,Text,As high as it goes,Höher geht's nicht
 DT_ScreenText,Reason_LampLowest,Text,As low as it goes,Tiefer geht's nicht
 DT_ScreenText,Reason_InUse,Text,In use,Wird gerade benutzt
@@ -44,7 +45,7 @@ DT_ScreenText,Reason_NothingLeft,Text,Nothing left to weigh,Nichts mehr zu wiege
 DT_ScreenText,Reason_PanNotEmpty,Text,Empty the pan first,Erst die Waagschale leeren
 DT_ScreenText,Reason_PanEmpty,Text,Nothing on the pan,Nichts auf der Waagschale
 DT_ScreenText,Reason_NoBaggies,Text,Out of baggies,Keine Tütchen mehr
-DT_ScreenText,Reason_NothingToSell,Text,Nothing to sell yet,Noch nichts zu verkaufen
+DT_ScreenText,Reason_NothingToSell,Text,Not enough to sell yet,Noch nicht genug zum Verkaufen
 DT_ScreenText,Reason_NeedsBag,Text,Needs a sealed bag,Braucht ein verschlossenes Tütchen
 DT_ScreenText,Reason_LessThanAsked,Text,Less than they asked for,Weniger als bestellt
 DT_ScreenText,Hint_PickUp,Text,The same key puts it down,Dieselbe Taste legt es wieder hin
@@ -203,7 +204,7 @@ DT_PackageSizes,Eighth,DisplayName,an eighth,ein Achtel
 DT_PackageSizes,Quarter,DisplayName,a quarter,ein Viertel
 DT_StoryScenes,Pruitt_Welcome_01,Line,WELCOME TO THE HALCYON. RENT IS {Rent} CASH EVERY {RentDay}. NO PETS. NO GUESTS AFTER 10. NO HOT PLATES. THE HOT PLATE IS FINE. -MGMT,"WILLKOMMEN IM HALCYON. DIE MIETE BETRÄGT {Rent}, IN BAR, JEDEN {RentDay}. KEINE HAUSTIERE. KEIN BESUCH NACH 22 UHR. KEINE KOCHPLATTEN. DIE KOCHPLATTE IST IN ORDNUNG. -MGMT"
 DT_Barks,Lenny_FirstOrder_01,Line,Hello this is Lenny. A man at the bus stop gave me your number. He said you're the new guy. Or gal. Or whoever. He did not specify. One bag around {Time}? - Lenny,"Hallo, hier ist Lenny. Ein Mann an der Bushaltestelle hat mir Ihre Nummer gegeben. Er sagte, Sie sind der Neue. Oder die Neue. Oder wer auch immer. Er war da nicht genau. Ein Tütchen gegen {Time} Uhr? - Lenny"
-DT_Barks,Lenny_Order_01,Line,"Good evening. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny","Guten Abend. {Amount} von {ProductName} bitte, gegen {Time} Uhr. Gleiches Klopfen. Ich habe das Klopfen geübt - Lenny"
+DT_Barks,Lenny_Order_01,Line,"Good day. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny","Guten Tag. {Amount} von {ProductName} bitte, gegen {Time} Uhr. Gleiches Klopfen. Ich habe das Klopfen geübt - Lenny"
 DT_Barks,Lenny_Order_02,Line,"Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny","Hat der Laden offen. Ich weiß, es ist kein Laden. Hat er offen. {Amount}, {Time} Uhr - Lenny"
 DT_Barks,Lenny_Order_03,Line,Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny,Schwerer Tag. Schwerer Rücken. Alles schwer. {Amount} von {ProductName} gegen {Time} Uhr bitte - Lenny
 DT_Barks,Lenny_Order_04,Line,"Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny","Hallo, hier ist Lenny. Ich schreibe aus der Badewanne. Das ist nicht wichtig. {Amount}, {Time} Uhr - Lenny"
@@ -227,7 +228,7 @@ DT_Barks,Lenny_LightBag_01,Line,Small question. This bag feels light. Either tha
 DT_Barks,Lenny_HeavyBag_01,Line,The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny,Das Tütchen war großzügig. Ich habe es gemerkt. Ich erzähle es allen an der Bushaltestelle - Lenny
 DT_Barks,Lenny_NoAnswer_01,Line,I knocked. Then I did the knock. Nothing. I'll try another day - Lenny,Ich habe geklopft. Dann habe ich das Klopfen gemacht. Nichts. Ich versuche es ein andermal - Lenny
 DT_Barks,Player_Inspect_StashJar_01,Line,"A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.","Ein kleines Glas mit Klebeband auf dem Deckel. Mit Filzstift: PLUMBER'S CHOICE. Wer Plumber auch ist, der Vorsprung geht auf ihn."
-DT_Barks,Player_Inspect_SeedPacket_01,Line,"Short Notice, says the packet. That's also how my last job ended.","Short Notice, steht auf der Packung. Kurzfristig war auch das Ende von meinem letzten Job."
+DT_Barks,Player_Inspect_SeedPacket_01,Line,"Northern Lights Auto, says the packet. People fly a long way to see those. Mine are going in a closet.","Northern Lights Auto, steht auf der Packung. Dafür fliegen Leute weit. Meine kommen in den Schrank."
 DT_Barks,Player_Inspect_Soil_01,Line,Somebody paid money for this dirt. There's a whole planet of it outside for free.,Jemand hat für diesen Dreck bezahlt. Draußen gibt es einen ganzen Planeten davon umsonst.
 DT_Barks,Player_Inspect_Pot_01,Line,A pot made of cloth. It's sturdier than it sounds. Most things here aren't.,"Ein Topf aus Stoff. Er ist stabiler, als er klingt. Das meiste hier ist es nicht."
 DT_Barks,Player_Inspect_Lamp_01,Line,"One lamp, pointed at one pot. That's the whole company.","Eine Lampe, auf einen Topf gerichtet. Das ist die ganze Firma."

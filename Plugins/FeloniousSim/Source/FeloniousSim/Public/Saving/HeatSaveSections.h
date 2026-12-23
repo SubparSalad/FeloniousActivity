@@ -43,6 +43,11 @@ namespace SaveSim
 		HeatSim::FHeat Heat;   // the heat model's whole state
 	};
 
+	// What a save without section 40 holds, and what to start from when the section is
+	// refused: no marks yet, at the clock the save holds (Now). A plain two-argument
+	// NewHeat won't do, because that one is on day 1.
+	HeatSim::FHeat HeatWhenMissing(const HeatSim::FData& Data, std::uint64_t Seed, std::int64_t Now);
+
 	// LevelNames: the DT_HeatLevels row names in the order of FData::Levels, as
 	// BuildHeatData gives them. They must name every level the model uses.
 	FSection WriteHeat(const FHeatSave& Home, const std::vector<std::string>& LevelNames);

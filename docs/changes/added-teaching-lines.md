@@ -1,0 +1,3 @@
+The words that teach the grower's cut: the first time a mistake reaches a customer, they guess at what caused it, and after that they only say what they noticed. Also new are remarks for bud that was jarred damp, overfed, airy, priced too low or just the usual, Plumber's text about the slow packet, the day's summary for a plant past its best or a broken night, the printed packets and jar labels, and the card for coming back. Fog on a jar's glass and a creaking stem are gone from the words, because the book notes have neither. Nothing shows these lines until each slice is built. What was picked along the way is in [the list to review](../to-review/teaching-lines.md).
+
+Coming: the first time something goes wrong with your bud, a customer will have a guess at why.

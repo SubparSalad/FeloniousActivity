@@ -142,7 +142,7 @@ void UProductBatchComponent::MoveToJar()
 	{
 		return;
 	}
-	PlantSim::MoveToJar(Model);
+	PlantSim::MoveToJar(Model, ModelRules);
 	PublishView();
 }
 
@@ -210,12 +210,22 @@ void UProductBatchComponent::PublishView()
 		NewView.WeightGrams = PlantSim::WeightGrams(Model);
 		NewView.Moisture = Model.Moisture;
 	}
+	NewView.bNotBeingSaved = bKeepSaveUntouched;
 	View = NewView;
 	MARK_PROPERTY_DIRTY_FROM_NAME(UProductBatchComponent, View, this);
 	OnViewChanged.Broadcast(View);
 
 	// Every change to the batch ends here, so this is where it gets saved.
 	WriteToSave();
+}
+
+void UProductBatchComponent::StopSaving()
+{
+	// Only the server knows this, so it is sent with the view: a guest's PC has to know it too.
+	bKeepSaveUntouched = true;
+	View.bNotBeingSaved = true;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UProductBatchComponent, View, this);
+	OnViewChanged.Broadcast(View);
 }
 
 FString UProductBatchComponent::GetSaveKey() const
@@ -237,7 +247,7 @@ bool UProductBatchComponent::RestoreFromSave()
 	std::string Problem;
 	if (!SaveSim::ReadBatch(*Section, Saved, Problem))
 	{
-		bKeepSaveUntouched = true;
+		StopSaving();
 		ReportProblem(FString::Printf(TEXT("couldn't load these buds from the save (%s). The save is left as it is."), UTF8_TO_TCHAR(Problem.c_str())));
 		return false;
 	}
@@ -249,7 +259,7 @@ bool UProductBatchComponent::RestoreFromSave()
 		const FPlantRulesRow* Row = RulesTable ? RulesTable->FindRow<FPlantRulesRow>(RowName, Context) : nullptr;
 		if (Row == nullptr)
 		{
-			bKeepSaveUntouched = true;
+			StopSaving();
 			ReportProblem(FString::Printf(TEXT("the saved buds use rules row %s, which isn't in Rules Table. Set Rules Table to DT_PlantRules in the Details panel. The save is left as it is."),
 				*RowName.ToString()));
 			return false;
@@ -289,7 +299,7 @@ void UProductBatchComponent::WriteToSave()
 	std::string Problem;
 	if (!SaveSim::ReadBatch(Section, ReadBack, Problem))
 	{
-		bKeepSaveUntouched = true;
+		StopSaving();
 		ReportProblem(FString::Printf(TEXT("a number in these buds got too big for a save to hold (read back, it said: %s). Is Drying Speed set far too high? The buds aren't saved again in this run, and the save keeps what it last held. Stop, and press Play again to carry on from there."),
 			UTF8_TO_TCHAR(Problem.c_str())));
 		return;

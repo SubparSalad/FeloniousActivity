@@ -107,6 +107,15 @@ namespace EconomySim
 			}
 		}
 
+		// Puts a memory's line on the event, with what it is about and its number.
+		void SayMemory(const FSetup& Setup, const FMemory& Memory, bool bAtDoor, FEvent& Event)
+		{
+			const FTrustEventRule& Rule = Setup.Trust.Rule(Memory.Event);
+			Event.MemoryLine = bAtDoor ? Rule.DoorLine : Rule.OrderLine;
+			Event.TrustEvent = Memory.Event;
+			Event.MemoryDetail = Memory.Detail;
+		}
+
 		// Puts the line of the memory that colors this moment, if any, on the event.
 		void ColorLine(FEconomy& Economy, const FSetup& Setup, int Customer, bool bAtDoor, FEvent& Event)
 		{
@@ -115,13 +124,25 @@ namespace EconomySim
 			{
 				return;
 			}
-			const FTrustEventRule& Rule = Setup.Trust.Rule(Memory->Event);
-			Event.MemoryLine = bAtDoor ? Rule.DoorLine : Rule.OrderLine;
-			Event.TrustEvent = Memory->Event;
-			Event.MemoryDetail = Memory->Detail;
+			SayMemory(Setup, *Memory, bAtDoor, Event);
 			Regulars::StampLevel(Economy, Setup, Event);
 			const int Day = DayOf(Economy.Minute);
 			(bAtDoor ? Memory->LastSaidAtDoorDay : Memory->LastSaidInTextDay) = Day;
+		}
+
+		// How this regular feels about you at this much trust.
+		ETrustLevel LevelAt(const FSetup& Setup, int Customer, double Trust)
+		{
+			const double Starting = StartingTrust(Setup, Customer);
+			if (Trust < Starting - static_cast<double>(Setup.Trust.Rules.WaryBelowStart))
+			{
+				return ETrustLevel::Wary;
+			}
+			if (Trust > Starting + static_cast<double>(Setup.Trust.Rules.LoyalAboveStart))
+			{
+				return ETrustLevel::Loyal;
+			}
+			return ETrustLevel::None;
 		}
 
 		// The friend this regular can send: a customer whose ReferredBy is them and who hasn't been sent yet.
@@ -579,6 +600,31 @@ namespace EconomySim
 			ColorLine(Economy, Setup, Order.Customer, true, OutEvents.back());
 		}
 
+		void RecallKnock(const FEconomy& Economy, const FSetup& Setup, FEvent& Knock)
+		{
+			if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Knock.Customer) || Knock.Customer >= static_cast<int>(Economy.Regulars.size()))
+			{
+				return;
+			}
+			const FRegular& Regular = RegularOf(Economy, Knock.Customer);
+			double Trust = Regular.Trust;
+			for (const FMemory& Memory : Regular.Memories)
+			{
+				const FTrustEventRule& Rule = Setup.Trust.Rule(Memory.Event);
+				if (Memory.Minute >= Knock.Minute)
+				{
+					// Since the knock, such as how long you took to open the door: take it off again.
+					// (In the knock's own minute the knock comes first.)
+					Trust -= static_cast<double>(Rule.TrustChange);
+				}
+				if (Memory.LastSaidAtDoorDay == DayOf(Knock.Minute) && HasLine(Rule.DoorLine))
+				{
+					SayMemory(Setup, Memory, true, Knock); // nobody comes to the door twice in a day, so it was at this knock
+				}
+			}
+			Knock.TrustLevel = LevelAt(Setup, Knock.Customer, Trust);
+		}
+
 		void SendWaitingText(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents)
 		{
 			Order.bWaitingSent = true;
@@ -800,9 +846,10 @@ namespace EconomySim
 				return true; // his goes into an evidence bag
 			}
 			FRegular& Regular = RegularOf(Economy, Customer);
+			// A bad sample never becomes a pending one, so a sickness on its way, or one they remember, counts too.
 			const bool bRemembersOne = std::any_of(Regular.Memories.begin(), Regular.Memories.end(), [](const FMemory& Memory)
-				{ return Memory.Event == ETrustEvent::LikedSample || Memory.Event == ETrustEvent::DislikedSample; });
-			if (Regular.SampleMinute > 0 || bRemembersOne)
+				{ return Memory.Event == ETrustEvent::LikedSample || Memory.Event == ETrustEvent::DislikedSample || Memory.Event == ETrustEvent::SoldBadBatch; });
+			if (Regular.SampleMinute > 0 || Regular.SickMinute > 0 || bRemembersOne)
 			{
 				return false;
 			}
@@ -959,7 +1006,7 @@ namespace EconomySim
 
 	double RecordTrustEvent(FEconomy& Economy, const FSetup& Setup, int Customer, ETrustEvent Event, float Detail, FEvents& OutEvents)
 	{
-		if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Customers.size()))
+		if (Economy.bEvicted || !Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Customers.size()))
 		{
 			return 0.0;
 		}
@@ -974,17 +1021,7 @@ namespace EconomySim
 		{
 			return ETrustLevel::None;
 		}
-		const double Trust = RegularOf(Economy, Customer).Trust;
-		const double Starting = StartingTrust(Setup, Customer);
-		if (Trust < Starting - static_cast<double>(Setup.Trust.Rules.WaryBelowStart))
-		{
-			return ETrustLevel::Wary;
-		}
-		if (Trust > Starting + static_cast<double>(Setup.Trust.Rules.LoyalAboveStart))
-		{
-			return ETrustLevel::Loyal;
-		}
-		return ETrustLevel::None;
+		return LevelAt(Setup, Customer, RegularOf(Economy, Customer).Trust);
 	}
 
 	bool IntroduceFriend(FEconomy& Economy, const FSetup& Setup, int Friend, FEvents& OutEvents)
@@ -1004,7 +1041,7 @@ namespace EconomySim
 
 	bool SetElsewhere(FEconomy& Economy, const FSetup& Setup, int Customer, bool bElsewhere)
 	{
-		if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Regulars.size())
+		if (Economy.bEvicted || !Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Regulars.size())
 			|| RegularOf(Economy, Customer).bElsewhere == bElsewhere)
 		{
 			return false;

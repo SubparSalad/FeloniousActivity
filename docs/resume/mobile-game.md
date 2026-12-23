@@ -1,14 +1,14 @@
 # Resume: make the browser game play like a mobile game
 
-**Status (23 December 2026):** steps 1 (goal strip, pull request 215) and 2 (rewards, 227) are merged. Step 3, tomorrow at bedtime and the morning card, is built and in a pull request from `claude/project-thread-5q9qcg`.
+**Status (23 December 2026):** steps 1 (goal strip, 215), 2 (rewards, 227), 3 (bedtime and morning, 233), 4 (jobs and stickers, 248) and 5 (texts while you were out and the streak, 274) are merged, and the private page (artifact KLX8QZreUabJNdqifxfs9Z) is updated with 5. After the fortnight is designed, not built (`docs/mobile-game.md`).
 
-**Decisions:** the Unreal demo keeps its quiet room. No ads, purchases, paid currency or loot boxes. Steps 1 to 3 change only the page (`Tools/prototype/web`); steps 4 to 6 change rules and need a review and the balance sweep. The owner chose "the night passes while you're away" on 23 December: one night, never more. The page never says a plant is ripe.
+**Decisions:** the Unreal demo keeps its quiet room. No ads, purchases, paid currency or loot boxes. The owner chose "the night passes while you're away" on 23 December. The page never says a plant is ripe. Stickers give nothing, go in at the end of the day, and Sandbox runs earn none. A later book format takes a new storage key and merges `book` in.
 
-**Done in step 3:** `web/morning.js` (words and growth), the cards in `web/cards.js`, the closet's growth in `web/closet.js`, `AwayMinutes` in `tuning.csv`, `build/morning.test.mjs`. A save made at bedtime opens awake at 7 AM, so the card lies over a stopped day; the plant's bedtime height is kept in the browser as `fa.evening`, and a run without it only leaves the growth out.
-
-**Open questions for the owner:** how the game earns money, and whether it gets its own public web address (an iPhone forgets the run without one).
+**Done in step 4:** `core/Stickers.cpp` (counting, the book, save section 60001), `web/book.js`, a star on the goal strip, `build/stickers.test.mjs`. The book is also kept on the device as `felonious-prototype.book`, so it outlasts the run. Old saves get what they prove.
+**Open questions for the owner:** whether it gets its own public web address (an iPhone forgets the run without one).
 
 **Next 3 actions** (merge `main` before each pull request, because other threads change `Tools/prototype`)**:**
-1. After step 3 merges, publish `main`'s build to the private page (artifact KLX8QZreUabJNdqifxfs9Z), on top of whatever version is live then.
-2. Step 4, jobs and the sticker book: changes the save, so old saves have to open.
-3. Step 6 needs numbers first: the first customer comes 7.5 minutes in (200 runs); find table values that bring the first sale inside 4. Customers who book a day ahead would fit there too.
+1. Step 6 needs numbers first: the first customer comes 7.5 minutes in (200 runs); find table values that bring the first sale inside 4.
+2. In a playtest, watch whether a hello is worth coming back for (rent no easier: 0 of 4,000 simulated weeks changed).
+3. Step 5 has not been tried on a real phone.
+**Risk:** the page is near its 1,200 KB budget; it's linked for size (-Os) and leaves table notes out.

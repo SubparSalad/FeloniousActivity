@@ -5,12 +5,15 @@
 // session logs in this browser's own storage. Nothing here decides anything about the game,
 // and nothing is ever sent anywhere. Tools/prototype/interface.md lists every call.
 
-import { createNumbers } from './numbers.js';
+import { createNumbers, PHONE_ROW } from './numbers.js';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MINUTES_PER_DAY = 1440;
 const LOUD = 'Pruitt'; // MGMT writes in capitals, and so do the words filled into its texts
 const KEY = 'felonious-prototype.';
+// The sticker book's key. A later format takes a new one and merges this one in: older tabs keep writing `book`.
+const BOOK = 'book';
+const UNREAD = 'book.unread'; // an unreadable one, put aside
 const LOGS_KEPT = 20;
 const WRITE_EVERY_MS = 1000;
 
@@ -55,14 +58,36 @@ function openStorage() {
     if (!isFull(error)) real = null; // a full device still holds what it held, and can be read
   }
   const forgets = real === null || forgetsWhenItQuits();
+  // Which tab's game this device is keeping. A tab says so when it starts or continues a run, and
+  // one that finds another's word there stops writing, so an old copy never lands on a newer one.
+  const holder = () => { try { return real?.getItem(`${KEY}owner`) ?? null; } catch (error) { return null; } };
+  let mine = holder();
+  const ours = () => holder() === mine;
   return {
+    holder,
+    ours,
+    claim() {
+      // What this page held back while another tab had the run is out of date by now.
+      if (!ours()) { memory.delete('save'); memory.delete('logs'); }
+      try {
+        // Out of the way first, and always as long, so that on a full device the new word takes the old one's room.
+        real?.removeItem(`${KEY}owner`);
+        real?.setItem(`${KEY}owner`, `${Date.now()}${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`);
+      } catch (error) { /* a full device that never had one */ }
+      mine = holder();
+    },
     // Whether what is kept under this name outlasts the page. Not in a browser that forgets, and not
     // while it is only in the page's memory because the device's storage filled up.
     lasts: (name) => !forgets && !memory.has(name),
     // Whether the newest under this name is only in the page's memory, because the device refused it.
     waits: (name) => memory.has(name),
+    // Whether that is for want of room, rather than a browser that keeps nothing at all.
+    full: (name) => !forgets && memory.has(name),
+    // What the device itself holds, which may be another tab's.
+    held: (name) => (real ? real.getItem(KEY + name) : memory.get(name)) ?? null,
     get(name) {
-      return real && !memory.has(name) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
+      // What only this page holds is out of date once another tab has the run.
+      return real && (!memory.has(name) || !ours()) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
     },
     // False when the device is full: making room there is worth a try. Whatever else goes wrong,
     // room wouldn't help.
@@ -87,7 +112,7 @@ function openStorage() {
     clear() {
       memory.clear();
       const names = real ? Array.from({ length: real.length }, (_, index) => real.key(index)) : [];
-      for (const name of names) if (name.startsWith(KEY)) real.removeItem(name);
+      for (const name of names) if (name.startsWith(KEY) || name.startsWith(`crew/${KEY}`)) real.removeItem(name); // crew/: the friends page's run
     },
   };
 }
@@ -150,7 +175,11 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   const storage = openStorage();
   const numbers = createNumbers((path) => module.FS.readFile(`/${path}`, { encoding: 'utf8' }));
-  const sliders = numbers.sliders.map((slider) => ({ ...slider, text: NUMBER_WORDS[slider.format] }));
+  // The sliders of each pace, with their words. A run at a phone's pace plays by the Phone row of
+  // the game rules, whose day is shorter (docs/mobile-game.md, step 6).
+  const withWords = (phone) => numbers.slidersFor(phone).map((slider) => ({ ...slider, text: NUMBER_WORDS[slider.format] }));
+  const sliders = [withWords(false), withWords(true)];
+  const slidersFor = (phone) => sliders[phone ? 1 : 0];
 
   let rules = null;
   let packages = null;
@@ -176,12 +205,14 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   let view = ask('view');
   let sitting = null; // { id, tester, started }, and { numbers } where the run changed some
   let writtenSaves = -1;
-  let lastWrite = 0;
+  let lastWrite = -Infinity; // by performance.now(): the phone's clock can be set back mid-game
+  let bookSeen; // the device's sticker book as this run last took it in, if it has
+  let ownBook = ''; // this page's own at its last write, even if the device refused it
 
   // The core sends the parts of the view that changed; the page always gets the whole of it.
   function play(line) {
     const reply = ask(String(line).replace(/[\r\n\0]+/g, ' '));
-    reply.changed = Object.keys(reply.view);
+    reply.changed = Object.keys(reply.view ?? {});
     view = { ...view, ...reply.view };
     reply.view = view;
     return reply;
@@ -206,10 +237,41 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     }
   }
 
+  // Puts the device's sticker book into the run, unless it has had it already: a new run has none
+  // of it, and another tab may have added to it. False if that book has to stay: a newer page's, or
+  // an unreadable one there is no room to put aside.
+  function keepBook(replies = [], verb = 'book', opened = '') {
+    const stored = storage.held(BOOK);
+    if (stored === bookSeen) return true;
+    const add = (text) => {
+      if (!text?.trim()) return 'None';
+      const reply = play(`${verb} ${text}`);
+      replies.push(reply);
+      if (reply.ok) verb = 'book'; // only the first one's streak goes on
+      return reply.why ?? 'BadSave'; // none if the core took it for a question
+    };
+    if (ownBook !== stored) add(ownBook);
+    const why = add(stored);
+    if (why) {
+      // The device's save has a book too. With no other there, it may be from before the book: its
+      // sales count then, but not a Sandbox run's. The run just opened from it holds its own already, and
+      // gets its stickers at bedtime.
+      const { save, changes } = numbers.split(storage.held('save') ?? '');
+      if (save !== opened && (why !== 'None' || Object.keys(changes).length === 0)) add(ask(`book of ${save}`).book);
+    }
+    if (why === 'NewerSave') return false;
+    if (why === 'BadSave') {
+      storage.set(UNREAD, stored);
+      if (storage.held(UNREAD) !== stored) return false;
+    }
+    bookSeen = stored;
+    return true;
+  }
+
   // Writes the game exactly as it stands.
   function write() {
-    if (!sitting) return;
-    lastWrite = Date.now();
+    if (!sitting || !storage.ours()) return;
+    lastWrite = performance.now();
     writtenSaves = view.saves;
     const others = logIndex().filter((entry) => entry.id !== sitting.id);
     for (const old of others.splice(0, Math.max(0, others.length + 1 - LOGS_KEPT))) storage.remove(`log.${old.id}`);
@@ -222,18 +284,25 @@ export async function loadCore({ engine: wanted = '' } = {}) {
         storage.remove(`log.${others.splice(oldest, 1)[0].id}`);
       }
     };
+    const bookIsOurs = keepBook(); // before the save is asked for, so it has the book too
     const save = view.phase === 'evicted' ? null : numbers.join(ask('save').save, playing);
+    ownBook = ask('book').book; // the sticker book outlasts the run
     const log = ask('log').log;
     const mine = { ...sitting, day: view.clock.day, realMinutes: Math.round(ask('truth').sittingMs / 6000) / 10 };
     if (save === null) storage.remove('save'); // that run is over
     else put('save', () => save);
     put(`log.${sitting.id}`, () => log);
     put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
+    // Last, so that on a full device it takes no room the run or the list needs. The save holds it too.
+    if (bookIsOurs && ownBook) {
+      put(BOOK, () => ownBook);
+      if (storage.held(BOOK) === ownBook) bookSeen = ownBook;
+    }
   }
 
   // While playing, only when the game has something new worth keeping, and not too often.
   function keep(now) {
-    if (view.saves !== writtenSaves && (now || Date.now() - lastWrite >= WRITE_EVERY_MS)) write();
+    if (view.saves !== writtenSaves && (now || performance.now() - lastWrite >= WRITE_EVERY_MS)) write();
   }
 
   // A phone can close a page without warning, so the game is written on the way out.
@@ -253,11 +322,20 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       reply = play(line);
     }
     if (reply.ok) {
+      learn('rules'); // a save goes on by the rules it was started with, a new run by the newest
+      // A Sandbox run earns no stickers. Every run gets the device's book, and a new one its streak.
+      const extra = [];
+      if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
+      bookSeen = undefined; // this run hasn't had it yet
+      keepBook(extra, line.startsWith('new') ? 'book new' : 'book', line.slice('resume '.length));
+      reply = { ...reply, view, changed: [...new Set([reply, ...extra].flatMap((one) => one.changed))] };
       const taken = new Set(logIndex().map((entry) => entry.id));
       let id = Date.now().toString(36);
       while (taken.has(id)) id += 'b';
       sitting = { id, tester: tester ?? ask('truth').tester, started: new Date().toISOString() };
       if (Object.keys(playing).length > 0) sitting.numbers = playing;
+      if (rules.gameRules === PHONE_ROW) sitting.phone = true;
+      storage.claim();
       write();
     }
     return reply;
@@ -282,18 +360,23 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     return lines.join('\n');
   }
 
-  const numbersText = (changes) => sliders.filter(({ name }) => name in changes)
+  // phone: whether the run these numbers are for plays at a phone's pace. Left out, the run that is on.
+  const numbersText = (changes, phone = rules.gameRules === PHONE_ROW) => slidersFor(phone).filter(({ name }) => name in changes)
     .map(({ name, title, text, game }) => `${title}: ${text(changes[name])} (the game: ${text(game)})`).join('\n');
 
   return {
     engine,
     get rules() { return rules; }, // new ones once a run with other numbers starts
     get storageLasts() { return storage.lasts('save'); }, // false too once storage is too full for the run
+    get storageFull() { return storage.full('save'); }, // the device keeps an older state than the page has
+    get takenOver() { return Boolean(sitting) && !storage.ours(); }, // another tab has the run now
+    get owner() { return storage.holder(); }, // whose word is on the device
     hasSave: () => storage.get('save') !== null,
-    newGame({ seed, tester, numbers: changes } = {}) {
+    // phone: play at a phone's pace (Settings, Phone pace), by the Phone row of the game rules.
+    newGame({ seed, tester, numbers: changes, phone = false } = {}) {
       const label = String(tester ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'P1';
       const number = Number.isSafeInteger(seed) && seed >= 0 && seed < 1e15 ? seed : Date.now() % 1000000;
-      return sit(`new ${number} ${label}`, numbers.clean(changes), label);
+      return sit(`new ${number} ${label}${phone ? ' phone' : ''}`, numbers.clean(changes, phone), label);
     },
     resume() {
       write(); // Continue after quitting to the title goes on from there
@@ -321,26 +404,28 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     async report(ids) {
       const chosen = this.logs().filter((entry) => (ids ?? [entry.id]).includes(entry.id) && entry.text)
         .map((entry, index) => ({ ...entry, file: `/${entry.tester}-${index + 1}.log` }));
-      const alike = new Map();
+      const alike = new Map(); // what is said above each group of runs, and the runs
       for (const entry of chosen) {
-        const changes = numbersText(entry.numbers ?? {});
-        alike.set(changes, [...(alike.get(changes) ?? []), entry]);
+        const words = numbersText(entry.numbers ?? {}, Boolean(entry.phone));
+        const above = words ? `Played in the Sandbox${entry.phone ? ', at phone pace' : ''}\n${words}` : entry.phone ? 'Played at phone pace' : '';
+        alike.set(above, [...(alike.get(above) ?? []), entry]);
       }
       const parts = [];
-      for (const [changes, entries] of alike) {
+      for (const [above, entries] of alike) {
         const text = await replay([], entries);
-        const heading = changes ? `Played in the Sandbox\n${changes}\n\n` : alike.size > 1 ? "Played by the game's own numbers\n\n" : '';
-        parts.push(heading + text);
+        const heading = above || (alike.size > 1 ? "Played by the game's own numbers" : '');
+        parts.push(heading ? `${heading}\n\n${text}` : text);
       }
       return parts.join('\n\n');
     },
     // One sitting's log, as Tools/replay-session.sh takes it on a PC. A log only plays the same by the
     // same tables, so a run that changed numbers has them above it: for the script, then in words.
     exportLog(id) {
-      const { text = '', numbers: changes = {} } = this.logs().find((entry) => entry.id === id) ?? {};
+      const { text = '', numbers: changes = {}, phone = false } = this.logs().find((entry) => entry.id === id) ?? {};
       if (!text || Object.keys(changes).length === 0) return text;
       const given = Object.entries(changes).map(([name, value]) => `${name}=${value}`).join(' ');
-      return `# numbers ${given}\n${numbersText(changes).replace(/^/gm, '# ')}\n${text}`;
+      const words = `${phone ? 'At phone pace\n' : ''}${numbersText(changes, phone)}`;
+      return `# numbers ${given}\n${words.replace(/^/gm, '# ')}\n${text}`;
     },
     // The same sitting step by step, for the page that walks through it (Tools/playtest/walk/walk.js).
     async steps(id) {
@@ -349,6 +434,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     },
     // The game that is on, or before one is, the one Continue opens.
     exportSave() {
+      if (sitting && !storage.ours()) return storage.get('save') ?? ''; // another tab has the newer one
       const { save } = ask('save');
       return save ? numbers.join(save, playing) : storage.get('save') ?? '';
     },
@@ -356,7 +442,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     importSave: (text) => open(String(text).replace(/\s+/g, '')),
 
     // ---- Other numbers
-    sliders, // { name, title, means, table, row, column, stops, game, text(value) }
+    sliders: slidersFor(false), // { name, title, means, table, rows, column, stops, game, text(value) }, at the PC game's pace
+    slidersFor, // the same for a run at a phone's pace (true) or the PC game's (false)
+    phonePace: () => rules.gameRules === PHONE_ROW, // whether the run that is on plays at a phone's pace
+    phoneRow: PHONE_ROW,
     numbers: () => ({ ...playing }), // what this run changed, such as { Rent: 200 }
     savedNumbers: () => numbers.split(storage.get('save') ?? '').changes, // and the run Continue opens
     numbersText, // the same in words, one line each
@@ -364,6 +453,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     forget() {
       storage.clear();
       sitting = null;
+      ownBook = '';
     },
   };
 }

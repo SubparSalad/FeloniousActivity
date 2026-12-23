@@ -30,9 +30,9 @@ These structs live in the Felonious Sim plugin, so the plugin's components can r
 
 The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one is missing from its struct or isn't copied into the model:
 
-- `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `FirstTextBeforeHour`, `VisitFirstHour`, `DoorWaitMinutes`, `EvictionDaysLate`.
+- `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `FirstTextBeforeHour`, `VisitFirstHour`, `DoorWaitMinutes`, `FirstVisitHoursAfterText`, `EvictionDaysLate`, `Slices` (text, the slices this preset plays, `A + B`), `bPriceFollowsScore` (True or False), `RefuseBelowSafety` (0 to 100, 0 for never), `BranchGrams` (grams once dry, 0 for no branch), `BranchQuality` (0 to 1).
 - `DT_Customers`: `Version`, `UsualOrder`, `OrdersPerWeek`, `FirstDay`, `PaysPerGramUSD`, `HaggleLimitPerGramUSD`, `WalkAwayChanceAtLimit`, `LightBagToleranceGrams`, `WeeklyBudgetUSD`, `PayDay`.
-- `DT_PackageSizes`: `Version`, `Grams`, `StreetPriceUSD`. `DT_GradePrices`: `Version`, `PriceMultiplier`. `DT_Bills`: `Version`, `FixedAmountUSD`, `PricePerUnitUSD` (must be 0 until version 2), `IntervalDays`, `FirstDueDay`.
+- `DT_PackageSizes`: `Version`, `Grams`, `StreetPriceUSD`. `DT_GradePrices`: `Version`, `Slice` (a name, or blank), `PriceMultiplier`, `AtScore` (0 to 100, 0 for no point). `DT_Bills`: `Version`, `FixedAmountUSD`, `PricePerUnitUSD` (must be 0 until version 2), `IntervalDays`, `FirstDueDay`.
 - From version 3, the regulars' memory also reads `DT_Customers`: `StartingTrust`, `ReferralChancePerWeek`, `AsksForCreditChance`, `ReferredBy`; `DT_TrustEvents`: `Version`, `TrustChange`, `WordOfMouth`, `HalfLifeDays`, `OrderLine`, `DoorLine`; and every column of `DT_TrustRules`.
 
 The other columns are imported and wait for the version that uses them.
@@ -2613,6 +2613,10 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 
 `DT_Districts`, `DT_Blocks`, `DT_Places`, `DT_Properties`, `DT_PropertyRules`, `DT_TravelModes`, `DT_Brands` and `DT_Signs` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. Until then every column is explained in [`World/README.md`](World/README.md), and `Tools/check-data.py` holds their types and limits. The structs get written when stage 2's first block is built. The one column version one does see is `PropertyRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
 
+## Result card row: not yet
+
+`DT_RunCard` has no Unreal row struct yet: the rule for when a run ends and what its card says (`Public/Progression/RunEnd.h` in the Felonious Sim plugin) is plain C++, and the card isn't in the game yet. It has one row, `Default`. `GoodBudScore` (0 to 100) is the report-card score that bud you grew yourself needs, once it is ready to sell, for the bud star. `EarnedUSD` is the money earned by the end of the last day that gets the money star. The struct gets written with the card.
+
 ## Arrest story rows: not yet
 
 `DT_CaughtCast`, `DT_CaughtScenes` and `DT_CaughtLines` start with stage 2, so they have no Unreal row structs yet and version one doesn't import them. They are `DT_Characters`, `DT_StoryScenes` and `DT_Barks` with a `Release` in place of the `Version`, and until then their columns are explained in [`Story/README.md`](Story/README.md#the-story-after-an-arrest).
@@ -2652,6 +2656,10 @@ The tables in [`Products/`](Products/README.md) start in Update 1, so they have 
 ## Rival rows: not yet
 
 The tables in [`Rivals/`](Rivals/README.md) start in stage 3, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is [Rivals/README.md](Rivals/README.md), the model that reads the stage 3 rows ([`Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h)) and the column lists in `Tools/check-data.py`. The one column version one does see is `RivalRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
+
+## Investigator rows: not yet
+
+`Law/DT_InvestigatorRules` belongs to the stage 3 money case, so it has no Unreal row struct yet and nothing before then imports it. Until then the column reference is the model that reads it: `FRules` in [`Investigator/InvestigatorModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Investigator/InvestigatorModel.h), with the columns and limits in `Tools/check-data.py`.
 
 ## Deputy rows: not yet
 

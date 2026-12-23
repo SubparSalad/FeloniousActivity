@@ -16,9 +16,15 @@ function scatter(seed) {
   };
 }
 
-export function shortName(name, most = 12) {
+// A name too long for one line of a small label goes on two, broken at the space nearest its
+// middle. It is never cut short: it's the name the player gave.
+function labelLines(name) {
   const text = String(name || '');
-  return text.length > most ? `${text.slice(0, most - 1).trim()}…` : text;
+  if (text.length <= 12) return [text];
+  const half = text.length / 2;
+  const spaces = [...text.matchAll(/ /g)].map((found) => found.index);
+  const at = spaces.length ? spaces.reduce((a, b) => (Math.abs(b - half) < Math.abs(a - half) ? b : a)) : Math.ceil(half);
+  return [text.slice(0, at).trim(), text.slice(at).trim()];
 }
 
 export function can(tilt = 0) {
@@ -90,14 +96,19 @@ export function baggies(left) {
 
 // A sealed bag. The label has the product and the size, never the weight:
 // whether it came out light is for the customer to find out.
-export function bag(product, sizeName, scale = 1) {
+export function bag(product, sizeName, scale = 1, grade = '') {
+  const lines = labelLines(product);
+  const fontSize = Math.min(lines.length > 1 ? 5.8 : 7.2, 64 / Math.max(1, ...lines.map((line) => line.length))).toFixed(1);
+  const baselines = lines.length > 1 ? [-17.8, -12] : [-15.5];
+  // Its grade, when the harvest has one, as a tag over the seal.
+  const tag = grade ? `<rect x="-21" y="-60" width="42" height="13" rx="3" fill="#101215" stroke="#f3f1ec"/><text x="0" y="-50.2" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f3f1ec">${escapeHtml(grade.toUpperCase())}</text>` : '';
   return `<g transform="scale(${scale})">
     <path d="M-23 0 C-25 -18 -24 -38 -22 -48 L22 -48 C24 -38 25 -18 23 0 Z" fill="#dfe6ee" fill-opacity="0.82" stroke="#ffffff"/>
     <rect x="-22" y="-54" width="44" height="7" rx="1.5" fill="#c4ced9"/>
     <g transform="translate(0 -29)">${buds(7, 32, 11, 11, 5)}</g>
     <rect x="-19" y="-24" width="38" height="20" rx="1.5" fill="#eee7d8" stroke="#c9bfa7" stroke-width="0.8"/>
-    <text x="0" y="-15.5" text-anchor="middle" font-size="${Math.min(7.2, 64 / Math.max(1, shortName(product, 14).length)).toFixed(1)}" font-weight="700" fill="#26221c">${escapeHtml(shortName(product, 14))}</text>
-    <text x="0" y="-7.5" text-anchor="middle" font-size="6.6" fill="#5b5245">${escapeHtml(capital(sizeName))}</text></g>`;
+    ${lines.map((line, i) => `<text x="0" y="${baselines[i]}" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="#26221c">${escapeHtml(line)}</text>`).join('')}
+    <text x="0" y="${lines.length > 1 ? -6 : -7.5}" text-anchor="middle" font-size="${lines.length > 1 ? 5.8 : 6.6}" fill="#5b5245">${escapeHtml(capital(sizeName))}</text>${tag}</g>`;
 }
 
 export function phone(lit, time = '') {
@@ -145,39 +156,4 @@ export function clock(minute) {
     <path d="M0 3 V-15" stroke="#f3f1ec" stroke-width="3.6" stroke-linecap="round" transform="rotate(${hourAngle.toFixed(1)})"/>
     <path d="M0 4 V-23" stroke="#f3f1ec" stroke-width="2" stroke-linecap="round" transform="rotate(${minuteAngle.toFixed(1)})"/>
     <circle r="2.4" fill="#f2b134"/>`;
-}
-
-// The three regulars, as gray boxes with one thing each that is theirs: a
-// windbreaker and a grocery bag, a hoodie, a long coat and a watch. All adults.
-const PEOPLE = {
-  Lenny: () => `<path d="M-46 320 C-50 170 -44 92 -28 78 L28 78 C44 92 50 170 46 320 Z" fill="#5d6d63" stroke="#8ba091"/>
-    <path d="M0 78 V320" stroke="#8ba091" stroke-width="2" stroke-dasharray="6 3"/>
-    <path d="M-28 78 C-14 90 14 90 28 78 L20 70 L-20 70 Z" fill="#6f8176"/>
-    <ellipse cx="0" cy="38" rx="25" ry="31" fill="#b59a84"/>
-    <path d="M-25 32 C-27 22 -24 14 -18 12 M25 32 C27 22 24 14 18 12" stroke="#d4d4d0" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path d="M-13 54 C-6 47 6 47 13 54" stroke="#d4d4d0" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M-11 36 h5 M6 36 h5" stroke="#3b2f27" stroke-width="3" stroke-linecap="round"/>
-    <path d="M-9 60 C-3 63 3 63 9 60" stroke="#7a5e4d" stroke-width="2" fill="none"/>
-    <path d="M-40 168 L-8 168 L-10 232 L-42 232 Z" fill="#c9bba0" stroke="#a39475"/><path d="M-33 168 C-32 154 -16 154 -15 168" fill="none" stroke="#a39475" stroke-width="3"/>`,
-  Kai: () => `<path d="M-44 320 C-48 180 -42 104 -26 88 L26 88 C42 104 48 180 44 320 Z" fill="#54607a" stroke="#8291b3"/>
-    <path d="M-31 88 C-38 44 -28 6 0 4 C28 6 38 44 31 88 C16 100 -16 100 -31 88 Z" fill="#48536b" stroke="#8291b3"/>
-    <ellipse cx="0" cy="46" rx="21" ry="29" fill="#9c7a61"/>
-    <path d="M-20 34 C-12 22 12 20 20 34 C14 14 -14 14 -20 34 Z" fill="#2e2620"/>
-    <path d="M-10 44 h5 M5 44 h5" stroke="#241b16" stroke-width="3" stroke-linecap="round"/>
-    <path d="M-8 60 C-3 66 4 66 9 59" stroke="#5e4334" stroke-width="2.2" fill="none"/>
-    <path d="M-9 98 V136 M9 98 V130" stroke="#c4cde0" stroke-width="2.4" stroke-linecap="round"/>
-    <rect x="-20" y="150" width="22" height="15" fill="none" stroke="#6d7b9c" stroke-dasharray="3 3"/>`,
-  Nadia: () => `<path d="M-42 320 C-44 190 -38 104 -24 88 L24 88 C38 104 44 190 42 320 Z" fill="#4c454f" stroke="#83788a"/>
-    <path d="M-16 88 L0 150 L16 88 Z" fill="#d8d3da"/><path d="M-24 88 L-6 158 M24 88 L6 158" stroke="#83788a" stroke-width="3"/>
-    <path d="M-26 52 C-32 4 32 4 26 52 L27 74 C20 84 16 60 16 44 L-16 44 C-16 60 -20 84 -27 74 Z" fill="#2b2426"/>
-    <ellipse cx="0" cy="46" rx="20" ry="28" fill="#a7836b"/>
-    <path d="M-20 38 C-14 18 14 18 20 38 C10 28 -10 28 -20 38 Z" fill="#2b2426"/>
-    <path d="M-11 44 h6 M5 44 h6" stroke="#241b16" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M-7 62 h14" stroke="#6b4a3b" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M-36 176 C-22 168 -8 170 4 178" stroke="#a7836b" stroke-width="10" fill="none" stroke-linecap="round"/>
-    <rect x="-16" y="165" width="12" height="12" rx="3" fill="#cfd6df" stroke="#7c8794"/>`,
-};
-
-export function person(name) {
-  return (PEOPLE[name] || PEOPLE.Lenny)();
 }

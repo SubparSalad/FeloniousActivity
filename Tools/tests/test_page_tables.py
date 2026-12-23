@@ -19,6 +19,8 @@ class PageTablesTest(unittest.TestCase):
         repo = tool.REPO
         self.addCleanup(setattr, tool, "REPO", repo)
         tool.REPO = Path(folder.name) / "My Game"
+        self.write("Tools/prototype/core/World.h", 'constexpr const char* Presets[] = { "VersionOne", "GrowersCut" };')
+        self.write("Data/Core/DT_GameRules.csv", "Name,DemoVersion,Slices\nVersionOne,1,\nGrowersCut,1,GrowersCut + Loupe\nVersionTwo,2,Later\n")
 
     def write(self, name, text):
         path = tool.REPO / name
@@ -49,6 +51,12 @@ class PageTablesTest(unittest.TestCase):
         self.pack()
         self.assertEqual((self.made / "Data/Story/DT_Barks.csv").read_bytes().decode(), header + now + now)
         self.assertEqual((self.made / "Data/Crafting/DT_Recipes.csv").read_bytes().decode(), header + later)
+
+    def test_a_line_of_a_slice_that_a_preset_plays_comes_along_whatever_its_version(self):
+        header, now, cut, later = "Name,Version,Slice\n", "Hi,1,\n", "Leafy,4,GrowersCut\n", "Bye,4,\nSoon,4,Later\n"
+        self.write("Data/Story/DT_Barks.csv", header + now + later + cut)
+        self.pack()
+        self.assertEqual((self.made / "Data/Story/DT_Barks.csv").read_text(), header + now + cut)
 
 
 if __name__ == "__main__":

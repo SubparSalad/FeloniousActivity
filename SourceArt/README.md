@@ -14,15 +14,18 @@ Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with
 | `Tools/make-later-sounds.py` | 145 sounds for demo versions two to five, made the same way | `python Tools/make-later-sounds.py` |
 | `Tools/make-ambience.py` | 38 background sounds: 16 loops (the room, the building, the street, weather) and 22 one-shots (pipes, footsteps upstairs, a passing patrol car) | `python Tools/make-ambience.py` |
 | `Tools/make-music.py` | 16 pieces of music: 4C's record through the wall, the radio, the score and the endings | `python Tools/make-music.py` |
-| `Tools/make-graybox-meshes.py` | 46 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-graybox-meshes.py` | 37 gray-box models as binary glTF (`.glb`), real size, pivots placed for the game | `python Tools/make-graybox-meshes.py` |
+| `Tools/make-demo-plant.py` | 19 [demo models](#demo-models): the plant at each stage, its "something is wrong" looks and the trimmed bud | `python Tools/make-demo-plant.py` |
+| `Tools/make-demo-gear.py` | 5 [demo models](#demo-models): the grow lamp, the pocket scale and three zip bags | `python Tools/make-demo-gear.py` |
+| `Tools/budkit.py` | The bud shapes the two demo scripts share. It makes no files | You don't run it |
 | `Tools/make-later-models.py` | 163 gray-box props for [demo versions two to five](later-models.md), made the same way | `python Tools/make-later-models.py` |
 | `Tools/make-visitor-models.py` | 32 gray-box models of [the people at your door](later-models.md#the-people-at-the-door), Doreen's cat and Mr. Pruitt's dog | `python Tools/make-visitor-models.py` |
 | `Tools/make-motions.py` | 27 motions as keyframes in CSV files: doors, the phone, the can, the scissors, knocks and visitors, timed to the sounds | `python Tools/make-motions.py` |
 | `Tools/make-icons.py` | 20 interface icons: white PNGs to import, their vector originals and a contact sheet | `python Tools/make-icons.py` |
 
-All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The later-sounds, ambience, music, later-models and visitor scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
+All but the motions need numpy once: `sudo pacman -S python-numpy`. The commands work in fish. The later-sounds, ambience, music, later-models, visitor and demo-gear scripts take part of a name to make only those files, such as `python Tools/make-music.py CalmDay`.
 
-These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6. The people's have [character sheets and prompts](prompts/characters.md) already, written by `python3 Tools/cast_sheets.py build`. No picture has been made from them.
+These are **placeholders and gray boxes**, the stand-ins the scope guard asks for until the fun check. The [demo models](#demo-models) are the exception: they have more detail than a gray box, but they aren't final art. Better sounds can come from ElevenLabs with the prompts in [`prompts/version-one-sounds.md`](prompts/version-one-sounds.md), and final models come in versions 5 and 6. The people's have [character sheets and prompts](prompts/characters.md) already, written by `python3 Tools/cast_sheets.py build`. No picture has been made from them.
 
 ## Version one's asset list
 
@@ -139,6 +142,24 @@ The sounds that tell the player something, such as the knocks, the paper and the
 
 In `Audio/Ambience/`, `Audio/Spots/` and `Audio/Music/`. All of them import into `Content/FeloniousActivity/Audio/`. What plays when, how to hear a whole day of it without Unreal, and how to build version one's part are in [the audio direction](../docs/audio/README.md). Better takes can come later from the [music and ambience prompts](prompts/music-and-ambience.md).
 
+### Demo models
+
+Version one's plant, trimmed bud, grow lamp, pocket scale and zip bags. They have more detail than the gray boxes they replaced. `Tools/make-demo-plant.py` and `Tools/make-demo-gear.py` make them from code, with no AI service and no downloads. The ones that replaced a gray box keep its file name and pivot, so they go in the same places.
+
+**They aren't in Unreal yet, and you have nothing to do now.** Import each one when you build the feature that uses it. If you imported an older version of one, right-click it in the Content Drawer at that point and choose **Reimport**.
+
+| Feature | Model | Size (cm) | Pivot | Slots that matter |
+| --- | --- | --- | --- | --- |
+| 4. One plant | `Growing/SM_Plant_Seedling`, `_Vegetative`, `_Flowering`, `_Ripe` | 7, 33, 51 and 60 tall | Base of the stem | `Graybox_Leaf`, for leaf color (feature 5). The names match the plant simulation's stages |
+| 5. Plant health | 12 look files: each name above with `_Thirsty`, `_Hungry` or `_Burnt` added, such as `Growing/SM_Plant_Vegetative_Thirsty` | As the healthy ones, but thirsty ones are lower: about 6, 30, 47 and 54 | Base of the stem | `Graybox_Leaf`. Hungry ones also have `Graybox_Leaf_Yellow` and `_Pale`. Burnt ones have `_Yellow` and `_Burnt` |
+| 4. One plant | `Growing/SM_Plant_Overripe`, `Growing/SM_Plant_Dead` | 60 and about 39 tall | Base of the stem | Overripe: `Graybox_Leaf`, `_Yellow`, `_Pale` and `_Burnt`. Dead has no `Graybox_Leaf`, only `Graybox_Leaf_Dead` |
+| 8. Harvest and trim | `Growing/SM_Bud` | 4.5 long, 2.4 wide | Bottom of the bud | |
+| 7. The lamp | `Growing/SM_GrowLamp_GC75` | 32 × 22 × 6.55 | Top center, where it hangs: the eye in the middle of its top | `Graybox_Emitter`, the whole lit face, for a glowing material |
+| 9. The scale | `Products/SM_Scale_Pocket` | 12.5 × 7 × 2.3 | Center of the base | `Graybox_Screen`, the display, with 0 to 1 UVs. Set buds on the platform at **2.3 cm** up |
+| 9. The bags | `Products/SM_Baggie_Empty`, `_Part`, `_Filled` | 7.5 × 10, and 0.2, 1.3 and 1.6 thick | Center of the base | `Graybox_Label` on `_Part` and `_Filled`, for the product's name (feature 10): 5 × 3.2 cm, with 0 to 1 UVs. It lies on the film and follows its shape: about **0.1 cm** up on `_Part`, near the zip, and from **1.4 to 1.6 cm** up on `_Filled`. The clear film is `Demo_BagFilm` |
+
+Every slot name the old gray boxes had is still there, even the ones that start with `Graybox_`, except one: the bags' clear film is now `Demo_BagFilm`, because it is clearer than the `Graybox_BagPlastic` of the box of bags. The other slots are extra colors, and you don't have to change them.
+
 ### Gray-box models
 
 Version one's. The props for versions two to five and the people at the door have [their own page](later-models.md).
@@ -150,13 +171,9 @@ Version one's. The props for versions two to five and the people at the door hav
 | 3. Time passes | `Environment/Studio/SM_WallClock` | 30 wide, 4 deep | Center of the back, against the wall | `Graybox_ClockFace` (0 to 1 UVs, for a face texture) |
 | 3. Time passes | `…/SM_WallClock_HourHand`, `…/SM_WallClock_MinuteHand` | 8 and 12 long | The clock's center: place both at the clock's pivot, then turn them around the axis out of the face, 30° an hour and 6° a minute | |
 | 4. One plant | `Growing/SM_Pot_Fabric11L` | 28 wide, 22 tall | Center of the base | `Graybox_Soil`, which can darken when watered (feature 6). The soil's top is **19 cm** up: attach the plant there |
-| 4. One plant | `Growing/SM_Plant_Seedling`, `_Vegetative`, `_Flowering`, `_Ripe` | 7, 33, 51 and 60 tall | Base of the stem | `Graybox_Leaf` for leaf color (feature 5). The names match the plant simulation's stages |
 | 6. Watering | `Growing/SM_WateringCan_4L` | 22 × 14 × 18 body, 47 long with the spout | Center of the base | Water leaves the spout 34 cm in front of the pivot and 24 cm up |
-| 7. The lamp | `Growing/SM_GrowLamp_GC75` | 32 × 22 × 4 | Top center, where it hangs | `Graybox_Emitter`, the lit face, for a glowing material |
 | 7. The lamp | `Growing/SM_LampHanger` | 100 long | The top: scale it on Z to set the lamp's height | |
-| 8. Harvest and trim | `Growing/SM_TrimTray`, `Growing/SM_TrimScissors`, `Growing/SM_Bud` | 40 × 30 × 3, 18 long, 4.5 long | Center of the base; the scissors' screw | |
-| 9. The scale | `Products/SM_Scale_Pocket` | 12.5 × 7 × 2 | Center of the base | `Graybox_Screen`, the display. Set buds on the platform at **2.3 cm** up |
-| 9. The bags | `Products/SM_Baggie_Empty`, `Products/SM_Baggie_Filled` | 7.5 × 10 | Center of the base | `Graybox_Label` on the filled bag, for the product's name (feature 10) |
+| 8. Harvest and trim | `Growing/SM_TrimTray`, `Growing/SM_TrimScissors` | 40 × 30 × 3, 18 long | Center of the base; the scissors' screw | |
 | 11. The phone | `UI/SM_Phone` | 7.2 × 15 × 0.8 | Center of the back | `Graybox_Screen` with 0 to 1 UVs, for the phone widget |
 | 12 and 14. Cash | `Economy/SM_Cash_Bill`, `Economy/SM_Cash_Fold` | 15.6 × 6.6, 7.8 × 6.6 | Center of the base | |
 | 14. The cash jar | `Economy/SM_CashJar`, `Economy/SM_CashJar_Fill` | 9.5 wide, 15.6 tall | Center of the base. Put the fill at the jar's pivot and scale it on Z from 0 (empty) to 1 (full) | `Graybox_Glass` |
@@ -189,9 +206,9 @@ And [the hallway](../docs/level/studio-layout.md#the-hallway) outside the door, 
 Some models changed on 22 December 2026. If you imported one before that, right-click it in the Content Drawer and choose **Reimport**:
 
 - `SM_FrontDoor`: the door chain's track moved to the room side.
-- `SM_Plant_Seedling`, `SM_Plant_Vegetative`, `SM_Plant_Flowering`, `SM_Plant_Ripe`, `SM_Bud`, `SM_TrimPile` and `SM_StashJar_Fill`: their greens are darker, because the old ones [turned white under the grow lamp](../docs/visual-style.md#the-plant). The four plants also know where each leaf's tip is now, so that burnt tips can show.
+- `SM_TrimPile` and `SM_StashJar_Fill`: their greens are darker, because the old ones [turned white under the grow lamp](../docs/visual-style.md#the-plant).
 
-Every surface has UVs in meters, so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
+Gray-box surfaces have UVs in meters (screens and labels aside), so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
 
 ### Motions
 
@@ -205,7 +222,7 @@ Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, ar
 
 ### Fonts
 
-In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three, and the logo's four below, are the only files here that somebody else made. All are under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts these three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
+In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three, the logo's four below and the hand in `Marketing/GitHub/hand.json` (MakeHuman's, free under CC0, for the banner on the GitHub page) are the only files here that somebody else made. The fonts are all under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts these three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
 
 `Marketing/Fonts/` holds four more, one for each [logo idea](../docs/marketing/logo-and-capsules.md). They have the same license, and they stay out of Unreal and out of the builds: the logo is a drawing. They all stay after one idea is picked, because the ideas that aren't chosen are kept too.
 
@@ -230,8 +247,8 @@ To check: click a sound's play button in the Content Drawer. Each one should be 
 
 **Models**
 
-1. Drag the `.glb` file into the matching Content folder and keep the import dialog's defaults. The gray-box materials come in with it.
-2. Open the mesh. The viewport's **Approx Size** should match the size in the table above. If it's 100 times too small or big, tell Claude.
+1. Drag the `.glb` file into the matching Content folder and keep the import dialog's defaults. The materials come in with it.
+2. Open the mesh. The viewport's **Approx Size** should match the size in the tables above. If it's 100 times too small or big, tell Claude.
 3. For anything you pick up or bump into, add collision in the mesh editor: **Collision → Add Box Simplified Collision**.
 4. A model's front should face Unreal's **+Y**, the green arrow. The [studio layout](../docs/level/studio-layout.md#placement-table)'s numbers already allow for that. Nobody has checked it in Unreal yet, so [check it with the first two models](../docs/level/studio-blockout.md#session-13-door-window-closet-and-furniture) before placing the rest. Outside that table, turn a model whichever way looks right: sizes and pivots are what matter.
 
@@ -244,7 +261,14 @@ To check: drag the model into `L_Studio` next to a placed **Player Start** and s
 
 To check: double-click it. The graph should have the same shape as in [the picture](../docs/animation/motions.svg). What to do with it is in [Movement and animation](../docs/animation/README.md#put-a-motion-on-a-door-step-by-step).
 
-**The plant's droop (for feature 5).** The plant models store a droop weight in their vertex color's alpha: 0 where a leaf meets the stem, rising toward the tip, and less on small leaves. In the plant's leaf material, multiply **Vertex Color**'s A pin by itself, multiply that by a Scalar Parameter `DroopCm`, and plug it into the Z of **World Position Offset** as a negative number. Then `DroopCm` from 0 to 15 takes the leaves from perky to wilted, and the simulation's stress can drive it. If the leaves don't move, reimport the plant with **Vertex Color Import Option** set to **Replace**. The vertex color's red goes from 0 to 1 along every leaf, whatever its size, for burnt tips. [Week 7](../docs/guides/build-weeks/weeks-05-09.md#week-7-plant-health-you-can-see) puts both to use.
+**The plant's droop (for feature 5).** Every leaf slot on the plant stores a droop weight in its vertex color's alpha: 0 where a leaf meets the stem, rising toward the tip, and less on small leaves. In the plant's leaf material, multiply **Vertex Color**'s A pin by itself, multiply that by two Scalar Parameters, `Droop` and `MaxDroopCm` (15), and plug it into the Z of **World Position Offset** as a negative number. Then `Droop` from 0 to 1 takes the leaves from perky to wilted, and the simulation's stress can drive it. The weights are capped, so that a full droop never pushes a leaf into the soil or the pot's rim. If the leaves don't move, reimport the plant with **Vertex Color Import Option** set to **Replace**. The vertex color's red goes from 0 to 1 along every leaf, whatever its size, for burnt tips. These colors are stored as bytes, to keep the files small. [Week 7](../docs/guides/build-weeks/weeks-05-09.md#week-7-plant-health-you-can-see) puts both to use.
+
+**Show a problem one way, not both,** or the effect doubles.
+
+- **Turn knobs on a healthy file.** Week 7's `Droop`, `TipBurn` and `Yellowing` change its leaves while you play.
+- **Or swap in a look file**, such as `SM_Plant_Vegetative_Thirsty`. Its droop, pale leaves or burnt tips are already built in, so leave those knobs at 0.
+
+**Scale a look file by the same number as the healthy file of its stage,** not by its own height, or a drooping plant gets stretched back up. `SM_Plant_Dead` goes with Flowering and `SM_Plant_Overripe` with Ripe.
 
 ## The asset log and Steam
 

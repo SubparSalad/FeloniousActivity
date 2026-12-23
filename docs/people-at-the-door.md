@@ -168,7 +168,7 @@ Doreen lives across the hallway, so she's the one person with a life you can wat
 | About 4:15 to 5 p.m. | In her doorway | Sergeant walks the hallway. He sits down in front of your door |
 | About 5:45 to 10:15 p.m. | At her peephole | The small light in her door goes out for as long as someone stands at yours |
 | 11:15 p.m. | Asleep | The strip of light under her door goes out |
-| Any other time | At home | A podcast through the wall |
+| Any other time | At home | A podcast through the wall, from 2:15 to 9 p.m. |
 
 ```mermaid
 stateDiagram-v2
@@ -328,7 +328,7 @@ Do this at the end of weeks [15 and 16](guides/build-weeks/weeks-14-18.md#weeks-
 2. **Place the waiting spot.** `Spot_VisitorWait` from the [studio plan](level/studio-layout.md): a Target Point at -330, -400, 0 with Yaw 30.
 3. **Ask Claude:**
 
-   > BP_Visitor from weeks 15 and 16 works. Now make it behave as docs/people-at-the-door.md says, version one only. On the server, keep a HallwaySim setup built from DT_HallPeople. While any order is accepted or at the door, each game minute: get the callers with CallersFromOrders, spawn a BP_Visitor at Spot_VisitorArrive early enough for WalkMinutes, let AtTheDoor choose who may knock, send everyone else to Spot_VisitorWait, and play PlanKnocks' cues. A visitor who steps up knocks as soon as they reach the door. The economy still decides when they knock and give up. Make the states an enum on BP_Visitor, sent to every player: WalkingIn, Waiting, Knocking, AtTheDoor, WalkingOff. No StateTree and no AI. Tell me what's left for me.
+   > BP_Visitor from weeks 15 and 16 works. Now make it behave as docs/people-at-the-door.md says, version one only. On the server, keep a HallwaySim setup built from DT_HallPeople. While any order is accepted or at the door, each game minute: get the callers with CallersFromOrders, spawn one BP_Visitor for each at Spot_VisitorArrive early enough for WalkMinutes, let AtTheDoor choose who may knock, send everyone else to Spot_VisitorWait, and play PlanKnocks' cues. A visitor who steps up knocks as soon as they reach the door. After a load, whoever had already knocked stands at their spot at once, and the cues before now are dropped. Their hello still comes from GetVisitorsAtDoor. The economy still decides when they knock and give up. Make the states an enum on BP_Visitor, sent to every player: WalkingIn, Waiting, Knocking, AtTheDoor, WalkingOff. No StateTree and no AI. Tell me what's left for me.
 
 4. **Move them simply.** On the server, a Timeline or **VInterp To Constant** between two spots at `WalkCmPerSec` is enough. A capsule doesn't need to find a path down an empty hallway. The bob of each step, the looks from side to side, a nod and a head shake are [ready-made motions](animation/README.md#the-phone-and-the-door-weeks-14-to-17).
 5. **In week 22**, each person's `Knock` picks their sound: `Lenny` plays `MS_Knock_Lenny`, and `Generic` is for anyone without their own.

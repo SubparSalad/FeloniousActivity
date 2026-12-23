@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "Room/SeatModel.h"
 #include "SaveCoverage.h"
 
 #include "Case/CaseModel.h"
@@ -29,6 +30,7 @@
 #include "Custody/CaughtKeeps.h"
 #include "Custody/CustodyModel.h"
 #include "Custody/CustodyPast.h"
+#include "Day/BudStory.h"
 #include "Day/DayModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
@@ -43,11 +45,14 @@
 #include "Growing/StrainGeneticsColumns.h"
 #include "Hallway/HallwayModel.h"
 #include "Heat/HeatModel.h"
+#include "Investigator/InvestigatorModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Naming/ProductName.h"
+#include "Phone/PhoneLog.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
+#include "Progression/RunEnd.h"
 #include "Progression/SkillHooks.h"
 #include "Progression/SkillModel.h"
 #include "Fronts/FrontModel.h"
@@ -69,6 +74,7 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -90,25 +96,33 @@ SAVE_FIELDS(SaveSim::FRunInfoSave, GameRulesRow, SavedByBuild, Seed)
 SAVE_FIELDS(SaveSim::FClockSave, GameMinutes)
 
 // The day's notes and the phone's light: section 3
-SAVE_FIELDS(SaveSim::FDaySave, Day, Phone)
+SAVE_FIELDS(SaveSim::FDaySave, Day, Phone, Closet)
 SAVE_FIELDS(DaySim::FDay, WokeDay, TipBurnBefore, LegginessBefore, bWokeSoaked, bWatered, bPlantDied, bShorted, bRentPaid)
 SAVE_FIELDS(DaySim::FPhone, bLit, BuzzesLeft, NextBuzz)
+SAVE_FIELDS(DaySim::FCloset, bDoorOpen, bSwitchOn, bLitThisHour, LampOnHour, LampOffHour)
+
+// The phone's texts and what became of each order: section 4
+SAVE_FIELDS(PhoneSim::FLog, Texts, OnTheWay, Cards)
+SAVE_FIELDS(PhoneSim::FText, Thread, Minute, Table, Row, Values, Order, bRead)
+SAVE_FIELDS(PhoneSim::FValue, Token, Kind, Whole, Grams, Name)
+SAVE_FIELDS(PhoneSim::FCard, Order, Customer, Package, VisitMinute, bOnCredit, Ended, Price)
 
 // Growing: sections 10 to 12
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
 	LampHeightAboveSoilCm, bLampOn)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
-	FlowerCareSum, FlowerStressSum, FlowerLightSum)
-SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
+	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress, RipenShift)
+SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Evenness, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded,
 	PollinatedAtProgress, Father, bFatherSexReversed)
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
 SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, FounderStability)
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
 SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
-	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint)
-SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams)
+	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light, AmberLoss, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
+SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
+	CutRipeness, WorstTrouble, WorstTroubleStress)
 SAVE_FIELDS(SaveSim::FGrowRoomSave, RulesRow, Room)
 SAVE_FIELDS(PlantSim::FGrowRoom, Air, PotWaterLost, Around, TakenPerDay, WorksDays)
 SAVE_FIELDS(PlantSim::FRoomAir, TemperatureC, VaporKpa, Stir)
@@ -141,7 +155,7 @@ SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders,
 SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
 	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, PreRolls)
-SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety)
+SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety, Score)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
 	CustomersSick, PreRollsSold)
@@ -188,12 +202,17 @@ SAVE_FIELDS(CaseSim::FLink, Kind, Id)
 SAVE_FIELDS(CaseSim::FWarrant, bActive, Type, Place, ApprovedAtMinute, ServeAtMinute, ExpiresAtMinute, bServed)
 SAVE_FIELDS(CaseSim::FRuling, Type, Result, Reason, Strength, Needed, Sources, MinSources, Place, Items, Kinds, Weights, ItemCount)
 SAVE_FIELDS(CaseSim::FSearchMade, Item, Ruling)
+SAVE_FIELDS(InvestigatorSim::FFile, Minute, FirstDay, UsedThroughDay, Trail, TrailCount, ShownRead, PayRead, Stage, CaseNumber, DueMinute,
+	NotBeforeMinute, LetterDay, Amount, Explained, bAccountant, SettledMinute, BooksReadMinute)
+SAVE_FIELDS(InvestigatorSim::FDay, Day, Shown, Pay)
+SAVE_FIELDS(InvestigatorSim::FRead, Minute, Count)
 
 // The crew: section 61
 SAVE_FIELDS(CrewSim::FCrew, Minute, Seed, Workers, NextId, HiredOnce, Places, bBossAway, PolicePressure)
 SAVE_FIELDS(CrewSim::FWorker, Id, Hire, Role, Status, Left, RandomState, Post, AvailableFrom, ShiftStartHour, WorkDays, WorkWaiting, ShiftsThisWeek,
-	Wage, Asking, Earned, Due, DaysLate, bOnPayroll, Xp, MaxSkill, Loyalty, BaseLoyalty, Nerve, Reliability, Honesty, Knows, Met, bUndercover,
-	bInformant, NextReportAt, HeldUntil, bLawyer, LeftAt, bAngry, Handled, Short, Skimmed)
+	Wage, Asking, Earned, Due, DaysLate, bOnPayroll, bCashForDue, bCashForWeek, Xp, MaxSkill, Loyalty, BaseLoyalty, Nerve, Reliability, Honesty,
+	Knows, Met, bUndercover, bInformant,
+	NextReportAt, HeldUntil, bLawyer, LeftAt, bAngry, Handled, Short, Skimmed)
 SAVE_FIELDS(CrewSim::FPlace, Post, QuietWorkers)
 
 // The road: section 62
@@ -212,7 +231,7 @@ SAVE_FIELDS(CustodySim::FDocket, CaseNumber, PriorArrests, ArrestedAt, GaveAway,
 SAVE_FIELDS(CustodySim::FPast, bHelps, Ties, Speakers)
 SAVE_FIELDS(CustodySim::FTerms, Sets, FirstDay, Days, Strikes, LastKept, Breaks, NoticedOnDay, bCallRinging, CallAt, VisitAt, VisitsPlanned)
 // The first rival crew: section 64
-SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays,
+SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, PlayerRandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays,
 	bFolded, TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, bOffered)
 SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
 SAVE_FIELDS(RivalSim::FTie, Customer, Strikes, LastStrike, bWarned, bAsked, bAway, DaysAway)
@@ -229,7 +248,7 @@ SAVE_FIELDS(PropertySim::FPlace, Row, Hold, SinceDay, Deposit, bHoles, Rooms, Se
 	LoanPerWeek, bStreetMoney, NotBeforeDay)
 
 // Running a front business: section 66
-SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, Shops, AwayUntilDay)
+SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, PlayerRandomState, Shops, AwayUntilDay)
 SAVE_FIELDS(FrontSim::FShop, Front, WordPercent, Care, InUse, Broken, Upgrades, Served, TurnedAway, DaysSeen, CareSum, WorkingSum, GivenAway, bPageWritten, WrittenIn,
 	bPageFits, News, NextNews, bHeardNext, Ordered, OnTruck, Pile, OnTable, MoppedOn, LintedOn, FoldedOn, FindsSeen, FindsHeld, WeeksClosed, LastClosedOn, LastWeek,
 	WaitingSize, WaitingCents, Visit, LastVisitOn, InOrder)
@@ -250,7 +269,12 @@ inline constexpr char SaveParts[] = "it is a part of the save code itself";
 // Growing
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
+NOT_SAVED(DaySim::FWindow, FromTables)
+NOT_SAVED(DaySim::FClosetHour, HandedOver, bLampOn, bRoomLight)
+NOT_SAVED(DaySim::FSecondPacket, FromTables) // that it came is the strain's entry in FSuppliesSave::Seeds
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
+NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
+NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
 NOT_SAVED(PlantSim::FLamp, FromTables) // the last one a pot heard about is in FPlantSave, with its height
@@ -259,15 +283,14 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
-NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, WaterLevel, ClearShare, CloudyShare,
-	AmberShare)
+NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, bNightLeaves, bWaitingForNight, WaterLevel, ClearShare, CloudyShare, AmberShare, BrownHairShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
 NOT_SAVED(PlantSim::FProblemRule, FromTables)
 NOT_SAVED(PlantSim::FProblemRules, FromTables)
 NOT_SAVED(PlantSim::FRemedy, FromTables)
 NOT_SAVED(PlantSim::FRoomGear, WorkedOut, LampWatts, bLampOn, GearWatts, CoolingWatts, Airflow, bDoorOpen) // from the lamp and the gear that is running, which save themselves
 NOT_SAVED(PlantSim::FRoomPot, HandedOver, Plant, Troubles, Strain, Light, Events, Appeared, Cured)
-NOT_SAVED(PlantSim::FSurroundings, WorkedOut, Condition, WaterUse)
+NOT_SAVED(PlantSim::FSurroundings, WorkedOut, Condition, WaterUse, bRoomLight)
 NOT_SAVED(PlantSim::FSigns, WorkedOut, Shape)
 
 // Crafting, gear and the stash
@@ -346,6 +369,9 @@ NOT_SAVED(HeatSim::FData, FromTables)
 NOT_SAVED(HeatSim::FHourConditions, HandedOver, SmellInHallway, LightLeak, NoiseDb, bFoilInWindow)
 NOT_SAVED(HeatSim::FHourReport, HandedOver, Heat, Level, PreviousLevel, bNewDay, Response, ResponseLevel, bInspectionNow, bDayEnded, Yesterday)
 NOT_SAVED(HeatSim::FBreakdown, WorkedOut, Total, ByEvent, ByWitness)
+NOT_SAVED(InvestigatorSim::FRules, FromTables)
+NOT_SAVED(InvestigatorSim::FData, FromTables)
+NOT_SAVED(InvestigatorSim::FReport, HandedOver, Sign, Amount, DueMinute, ItemId)
 NOT_SAVED(CaseSim::FRules, FromTables)
 NOT_SAVED(CaseSim::FEvidenceRow, FromTables)
 NOT_SAVED(CaseSim::FFeedRow, FromTables)
@@ -390,7 +416,7 @@ NOT_SAVED(CustodySim::FSentence, WorkedOut, Steps, StepCount, AddsUpTo, Rung, Ro
 NOT_SAVED(CustodySim::FSentenceAsk, WorkedOut, WorstCharge, Charges, Convictions, ViewPoints, DealRungs, bArrestedOnBail, bLostInCourt)
 NOT_SAVED(CustodySim::FDealOffer, WorkedOut, Why, RungsDown, Sentence)
 NOT_SAVED(CustodySim::FKnown, "the story keeps these with its own state, and what counted is copied into FPast at the booking", bHelps, Talked)
-NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData, Property, PropertyData, Fronts, FrontData)
+NOT_SAVED(CustodySim::FHoldings, HandedOver, Economy, Setup, JarBricks, Bags, Stash, StashData, Money, MoneySetup, Crew, CrewData, Property, PropertyData, Fronts, FrontData, bSomebodyStillHome)
 NOT_SAVED(CustodySim::FLost, HandedOver, JarCash, StashCash, CleanMoney, Bags, Grams, Regulars, Crew, bFoundStash)
 NOT_SAVED(CustodySim::FHeard, HandedOver, Economy, Crew, Property, Fronts)
 
@@ -479,6 +505,12 @@ NOT_SAVED(DeputySim::FPage, WorkedOut, Ending, bCleared, bMissed, Verdict, Argue
 
 // Skills and getting caught
 NOT_SAVED(SkillSim::FContent, FromTables)
+NOT_SAVED(RunEndSim::FRunCardRules, FromTables)
+NOT_SAVED(RunEndSim::FRunTally, "no save section yet: it comes with the card in the game, and until then nothing keeps a tally", Earned, Bags, Grams,
+	CustomersLost, RentsPaid, LateNights, Harvests, BestScore, BestGrade)
+NOT_SAVED(RunEndSim::FRunCard, WorkedOut, Ending, Day, Stars, bKeptRoom, bGoodBud, bEarnedEnough, RentsPaid, RentsDue, LateNights, EarnedUSD, TargetUSD,
+	CashUSD, Harvests, BestScore, GoodScore, BestGrade, Bags, Grams, CustomersLost, LeftGrams)
+NOT_SAVED(RunEndSim::FKeptCard, "no save section yet: it comes with the card in the game, beside the tally", bTaken, Card)
 NOT_SAVED(SkillSim::FRules, FromTables)
 NOT_SAVED(SkillSim::FSource, FromTables)
 NOT_SAVED(SkillSim::FMilestone, FromTables)
@@ -515,6 +547,10 @@ NOT_SAVED(SaveSim::FLoadReport, SaveParts)
 // Things that aren't a struct
 // ---------------------------------------------------------------------------
 
+// Who is in the room and who holds what (Room/SeatModel.h): only for as long as people are playing.
+NOT_SAVED(SeatSim::FRoster, "who is in the room is whoever is there now; a run opens with everybody up", bIn, bLyingDown, IdleMs, LeftMs)
+NOT_SAVED(SeatSim::FHolds, "nobody is holding anything when a game is opened again", By)
+
 NOT_SAVED_OTHER(PlantSim::TNumberColumn, "it says which column of a table goes into which number")
 NOT_SAVED_OTHER(FBytes, "it is the bytes of the save themselves")
 NOT_SAVED_OTHER(Counter, "it gives every open save a number of its own, so a second copy of the game is noticed")
@@ -530,6 +566,7 @@ NOT_SAVED_OTHER(List, "the debug room's list of what fa.Look shows, filled again
 UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
 UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
 UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer)
+UNREAL_FORGETS(UPlantGrowthComponent, "a look into the closet is forgotten if the game closes within the same game hour, until Unreal's day is saved (DaySim::FCloset keeps it)", bRoomLightThisHour)
 
 UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)
 UNREAL_FORGETS(UProductBatchComponent, "it comes from the data tables, or is worked out again from the model", View, ModelRules)

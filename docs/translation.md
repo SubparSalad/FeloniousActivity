@@ -61,9 +61,9 @@ Keep this for each text instead:
 | When, and whose thread | minute 6,882, `Lenny` | |
 | The raw values it needs | Amount: row `Quarter`. Time: minute 6,900. ProductName: Kevin | "a quarter", "8 p.m." |
 
-Each player's PC then turns that into a sentence when it draws the bubble. It's also smaller to send. The one catch: a row that's deleted leaves a hole in old saves, which is one more reason not to delete rows. If a row is missing, skip the bubble.
+Each player's PC then turns that into a sentence when it draws the bubble. It's also smaller to send. The one catch: a row that's deleted leaves a hole in old saves, which is one more reason not to delete rows. If a row is missing, skip the bubble and keep its order's card.
 
-This is for [issue 23](https://github.com/SubparSalad/feloniousactivity/issues/23), built in week 14.
+This is for [issue 23](https://github.com/SubparSalad/feloniousactivity/issues/23). The log and its place in the save are written and tested (`Phone/PhoneLog.h` in the plugin); week 14 builds the phone on them.
 
 ## Filling in the words
 
@@ -75,7 +75,7 @@ One shared helper does it, using Unreal's **Format Text**. Never **Replace** on 
 | `{Time}`, `{WindowStart}` | the game's minute | **As Time** with the short style, and the **invariant** time zone. Otherwise Unreal shifts it to the player's own zone |
 | `{RentDay}`, `{InspectionDay}` | the day number | The seven `Day_` rows of [`DT_ScreenText`](ui/screen-text.md) |
 | `{Amount}`, `{BagWeight}` | a row of `DT_PackageSizes` | Its `DisplayName` |
-| `{Weight}`, `{MemoryWeight}`, `{CameBack}` | grams | **As Number** with at most one decimal place, put into the row `Weight_Grams` (`{Number} g`) |
+| `{Weight}`, `{MemoryWeight}`, `{CameBack}` | grams | **As Number** with at most one decimal place (two on the jeweler's scale), put into the row `Weight_Grams` (`{Number} g`) |
 | `{DaysSurvived}`, `{VisitorsToday}`, `{MemoryMinutes}` and every other count | a whole number | **As Number**, passed as a number so plurals work. Russian and Polish have three forms, so the number itself has to reach the line, never the finished word |
 | A screen's size, such as 3440 × 1440 | two whole numbers | As plain digits. **As Number** would write 3,440 |
 | `{ProductName}`, `{PlayerName}` | what the player typed | As it is |

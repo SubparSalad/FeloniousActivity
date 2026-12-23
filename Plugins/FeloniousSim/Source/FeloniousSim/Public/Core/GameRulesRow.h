@@ -29,7 +29,8 @@ enum class EGameWeekday : uint8
 /**
  * One row of DT_GameRules: a preset of whole-game numbers.
  * The game picks one row (VersionOne while stage 1 is built) and loads rows of the other
- * tables whose Version is at or below this row's DemoVersion.
+ * tables whose Version is at or below this row's DemoVersion, and the rows of the slices
+ * it lists (Core/PresetRows.h).
  * 0 in any column means "not used in this preset".
  */
 USTRUCT(BlueprintType)
@@ -40,6 +41,14 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	/** Highest demo version (1 to 6) this preset plays. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	int32 DemoVersion = 1;
+
+	/** Slices whose rows are in play too, whatever their Version, such as GrowersCut. Several are written "A + B". Empty: none. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FString Slices;
+
+	/** What a regular pays moves with the harvest's score, point by point (DT_GradePrices' AtScore), instead of stepping by grade. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	bool bPriceFollowsScore = false;
 
 	/** Row name in DT_PlantRules (the plant sim's table): how fast plants grow in this preset. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
@@ -85,6 +94,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName DeputyRules;
 
+	/** Row name in DT_InvestigatorRules (the detective who works the money when the drug evidence is thin), or None: no investigator in this preset. It arrives in stage 3, with the money signals. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName InvestigatorRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;
@@ -121,6 +134,26 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Start")
 	int32 StarterSeedCount = 0;
 
+	/** Row name in DT_Seeds and DT_PlantStrains: the strain of a second seed packet that comes later in the run. None: there isn't one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	FName SecondStrain;
+
+	/** Seeds in the second packet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	int32 SecondSeedCount = 0;
+
+	/** Game day the second packet is on the door handle. 1 is the first day of the run. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	int32 SecondSeedsDay = 0;
+
+	/** Hour of that day it is there from, 0 to 23. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	int32 SecondSeedsHour = 0;
+
+	/** Row name in DT_Equipment: what comes with the packet, such as the lamp's timer. None: nothing does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Second packet")
+	FName SecondSeedsGear;
+
 	/** Lowest price per gram the phone lets you set, in dollars. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	float PlayerMinPricePerGramUSD = 0.f;
@@ -149,9 +182,26 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 DoorWaitMinutes = 60;
 
+	/** The run's very first customer knocks this many in-game hours after their text, so the first sale comes early.
+	    0 means they knock in the evening like every other customer. Only the browser game's Phone preset uses it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 FirstVisitHoursAfterText = 0;
+
 	/** Days rent can be late before eviction. 0 means evicted on rent day if the jar can't pay. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
 	int32 EvictionDaysLate = 0;
+
+	/** A bag whose Safety is below this (0 to 100; mold and leaf spray lower it) is refused at the door: it stays yours. 0 means never. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	float RefuseBelowSafety = 0.f;
+
+	/** One fresh-cut branch the Plumber leaves on your door: what it weighs once dry, in grams. 0 means no branch. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float BranchGrams = 0.f;
+
+	/** How well that branch was grown, 0 to 1. Used when Branch Grams is above 0. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
+	float BranchQuality = 0.f;
 
 	/** Grams the shady contact fronts you at the start (#266). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")

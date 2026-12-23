@@ -107,7 +107,8 @@ namespace
 		return SameBits(A.PotencyPercent, B.PotencyPercent) && SameBits(A.Potency, B.Potency) && SameBits(A.Aroma, B.Aroma)
 			&& SameBits(A.Look, B.Look) && SameBits(A.Smoothness, B.Smoothness) && SameBits(A.Safety, B.Safety)
 			&& SameBits(A.Consistency, B.Consistency) && SameBits(A.Overall, B.Overall) && A.Grade == B.Grade
-			&& A.bReadyToSell == B.bReadyToSell && SameBits(A.WeightGrams, B.WeightGrams);
+			&& A.bReadyToSell == B.bReadyToSell && SameBits(A.WeightGrams, B.WeightGrams) && SameBits(A.CutRipeness, B.CutRipeness)
+			&& A.WorstTrouble == B.WorstTrouble && SameBits(A.WorstTroubleStress, B.WorstTroubleStress);
 	}
 
 	bool SameBag(const CraftSim::FBag& A, const CraftSim::FBag& B)
@@ -153,6 +154,12 @@ namespace
 		Bag.Quality.Grade = static_cast<PlantSim::EGrade>(Seed % 5);
 		Bag.Quality.bReadyToSell = Seed % 2 == 0;
 		Bag.Quality.WeightGrams = Bag.TrueGrams;
+		if (Seed % 4 != 0) // the others are from before harvests remembered their grow
+		{
+			Bag.Quality.CutRipeness = 0.7f + 0.03f * static_cast<float>(Seed);
+			Bag.Quality.WorstTrouble = static_cast<PlantSim::ETrouble>(Seed % PlantSim::TroubleCount);
+			Bag.Quality.WorstTroubleStress = 0.05f * static_cast<float>(Seed);
+		}
 		return Bag;
 	}
 
@@ -231,7 +238,7 @@ namespace
 		}
 		else
 		{
-			CraftSim::TakeFromPan(Bench.Pan, Rules, CraftSim::EGrab::Crumb, Bench.Random);
+			CraftSim::TakeFromPan(Bench.Pan, Bench.Jar, Rules, CraftSim::EGrab::Crumb, Bench.Random);
 		}
 		return false;
 	}
@@ -299,6 +306,12 @@ SIM_TEST("the product's name, every bag, the supplies and the scale come back ex
 	}
 	FBagsSave ShelfBack;
 	EXPECT_TRUE(ReadBags(WriteBags(Shelf), ShelfBack, Problem) && SameBags(Shelf, ShelfBack), "fifteen bags, every field, in order: " + Problem);
+	FBagsSave Newer;
+	Newer.Bags.push_back(FBagSave{ FirstProductSaveKey, "Baggies_100", OddBag(2) });
+	Newer.Bags[0].Bag.Quality.WorstTrouble = static_cast<PlantSim::ETrouble>(PlantSim::TroubleCount);
+	FBagsSave NewerBack;
+	EXPECT_TRUE(ReadBags(WriteBags(Newer), NewerBack, Problem) && NewerBack.Bags.size() == 1 && NewerBack.Bags[0].Bag.Quality.WorstTrouble == PlantSim::ETrouble::None,
+		"a trouble from a later game loads as none: " + Problem);
 	FBagsSave Empty;
 	EXPECT_TRUE(ReadBags(WriteBags(FBagsSave{}), Empty, Problem) && Empty.Bags.empty(), "an empty shelf");
 
@@ -481,6 +494,12 @@ SIM_TEST("bags, supplies and a scale with broken numbers are refused, and what w
 	Bag = OddBag(2);
 	Bag.Quality.WeightGrams = 3.4e38f;
 	RefusedBag(Bag, "a report card heavier than the world");
+	Bag = OddBag(2);
+	Bag.Quality.CutRipeness = std::numeric_limits<float>::infinity();
+	RefusedBag(Bag, "a bud cut endlessly late");
+	Bag = OddBag(2);
+	Bag.Quality.WorstTroubleStress = std::numeric_limits<float>::quiet_NaN();
+	RefusedBag(Bag, "a stress that isn't a number");
 
 	FSuppliesSave Supplies;
 	Supplies.Seeds["ShortNotice"] = -1;
@@ -650,6 +669,12 @@ SIM_TEST("the product save in Tests/Fixtures/ProductVersion1 still loads (saves 
 		const CraftSim::FBag& Exact = Shelf.Bags[1].Bag;
 		EXPECT_TRUE(Exact.TrueGrams == 1.02f && Exact.ShownGrams == 1.f && Exact.TargetGrams == 1.f && Exact.Verdict == CraftSim::EBagVerdict::Exact,
 			"the second bag is an exact gram");
+		for (const FBagSave& Old : Shelf.Bags)
+		{
+			const PlantSim::FQuality& Card = Old.Bag.Quality;
+			EXPECT_TRUE(Card.CutRipeness < 0.f && Card.WorstTrouble == PlantSim::ETrouble::None && Card.WorstTroubleStress == 0.f,
+				"a bag from before harvests remembered their grow has nothing remembered");
+		}
 	}
 
 	FScaleSave Scale;
@@ -657,4 +682,38 @@ SIM_TEST("the product save in Tests/Fixtures/ProductVersion1 still loads (saves 
 	EXPECT_TRUE(ScaleIt != Loaded.end() && ReadScale(ScaleIt->second, Scale, Problem), "the scale: " + Problem);
 	EXPECT_TRUE(Scale.Pan.TrueGrams == 0.75f && Scale.Random.State == 0xC0DE5EEDu, "the buds on the pan and the scale's random stream");
 	EXPECT_TRUE(Scale.Gear == GearSim::FGear{}, "a scale from before any of them drifted reads true");
+}
+
+SIM_TEST("an early seed keeps its hour through a save, and the new save fields keep their numbers")
+{
+	FPlantSave Pot;
+	Pot.bHasPlant = true;
+	Pot.StrainRow = "ShortNotice";
+	Pot.RulesRow = "GrowersCut";
+	Pot.Plant.RipenShift = -0.5f; // below 0: an early seed
+	const FSection Section = WritePlant(Pot);
+	FPlantSave Back;
+	std::string Problem;
+	EXPECT_TRUE(ReadPlant(Section, Back, Problem) && Back.Plant.RipenShift == -0.5f, "it is still early after a load: " + Problem);
+
+	// These numbers are in players' save files (Saving.md: never change or reuse one).
+	FFieldReader Model;
+	float Value = 0.f;
+	EXPECT_TRUE(FFieldReader(Section.Payload).ReadObject(4, Model) && Model.ReadFloat(30, Value) && Value == -0.5f,
+		"the seed's hour is field 30 of the pot's plant");
+
+	FBatchSave Tray;
+	Tray.bHasBatch = true;
+	Tray.RulesRow = "GrowersCut";
+	Tray.Batch.CutRipeness = 1.25f;
+	Tray.Batch.AmberLoss = 0.125f;
+	EXPECT_TRUE(FFieldReader(WriteBatch(Tray).Payload).ReadObject(3, Model) && Model.ReadFloat(17, Value) && Value == 1.25f,
+		"the cut's ripeness is field 17 of the tray's batch");
+	EXPECT_TRUE(Model.ReadFloat(49, Value) && Value == 0.125f, "and what amber took is field 49");
+
+	PlantSim::FQuality Quality;
+	Quality.CutRipeness = 0.75f;
+	FFieldWriter Card;
+	WriteQuality(Card, Quality);
+	EXPECT_TRUE(FFieldReader(Card.Bytes()).ReadFloat(12, Value) && Value == 0.75f, "and field 12 of a bag's report card");
 }

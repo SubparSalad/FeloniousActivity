@@ -28,6 +28,7 @@
 
 #include "Crafting/CraftTrail.h"
 #include "Crafting/RecipeNotebook.h"
+#include "Phone/PhoneLog.h"
 #include "Progression/SkillHooks.h"
 #include "Rivals/RivalStreet.h"
 #include "Saving/BrickSaveSections.h"
@@ -35,6 +36,7 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -328,6 +330,7 @@ namespace
 			{
 				Remember(static_cast<std::uint64_t>(Event.Type));
 				Remember(static_cast<std::uint64_t>(Event.Amount));
+				HearOnPhone(Event);
 				switch (Event.Type)
 				{
 				case EType::SaleCompleted:
@@ -368,6 +371,23 @@ namespace
 			}
 			Events.clear();
 			HearRivals(Happened);
+		}
+
+		// A text for each order and from whoever nobody opened to. Whoever buys has their thread read.
+		void HearOnPhone(const EconomySim::FEvent& Event)
+		{
+			PhoneSim::Heard(Phone, Event, Tables.Selling, Economy.PricePerGram);
+			const std::string Thread = Event.Customer >= 0 ? Tables.Selling.Customers[static_cast<std::size_t>(Event.Customer)].Name : "Pruitt";
+			if (Event.Type == EconomySim::EEventType::SaleCompleted)
+			{
+				PhoneSim::ReadThread(Phone, Thread);
+			}
+			else if (Event.Type == EconomySim::EEventType::OrderTexted || Event.Type == EconomySim::EEventType::VisitorLeft || Event.Type == EconomySim::EEventType::BillPaid)
+			{
+				PhoneSim::AddText(Phone, { Thread, Event.Minute, "DT_Barks", Thread + "_01", { { "Time", PhoneSim::EValueKind::Minute, Event.VisitMinute, 0.f, "" } }, Event.OrderId, false });
+			}
+			Remember(static_cast<std::uint64_t>(Phone.Texts.size() * 1000 + Phone.Cards.size()));
+			Remember(static_cast<std::uint64_t>(PhoneSim::Unread(Phone)));
 		}
 
 		// The crew's turn, and what it does to the regulars and the landlord.
@@ -838,7 +858,7 @@ namespace
 			FTray& Tray = Trays[static_cast<size_t>(Dice.Below(static_cast<int>(Trays.size())))];
 			if (Tray.Batch.DryProgress >= 1.f || Dice.OneIn(20))
 			{
-				PlantSim::MoveToJar(Tray.Batch);
+				PlantSim::MoveToJar(Tray.Batch, Tables.PlantRules);
 			}
 			PlantSim::Burp(Tray.Batch, Tables.PlantRules);
 			if (Dice.OneIn(4))
@@ -1160,6 +1180,15 @@ namespace
 					Expect(Economy.Regulars[Index].bElsewhere == (Tie != nullptr && Tie->bAway), "the regulars and the crew agree about who " + Tables.Selling.Customers[Index].Name + " buys from" + When);
 				}
 			}
+			for (const EconomySim::FOrder& Order : Economy.Orders)
+			{
+				const PhoneSim::FCard* const Card = PhoneSim::FindCard(Phone, Order.Id);
+				Expect((Card != nullptr && Card->Ended == PhoneSim::EEnding::Open) == (Order.Status != EconomySim::EOrderStatus::Planned), "an order is on the phone from its text to its end" + When);
+			}
+			for (const PhoneSim::FCard& Card : Phone.Cards)
+			{
+				Expect(Card.Ended != PhoneSim::EEnding::Open || EconomySim::FindOrder(Economy, Card.Order) != nullptr, "no card stays open for an order that is gone" + When);
+			}
 			for (const auto& [Item, Count] : Items)
 			{
 				Expect(Count >= 0.0, "never fewer than no " + Item + When);
@@ -1176,6 +1205,7 @@ namespace
 			const FEconomySave Selling = WriteEconomy(Economy, Tables.Selling);
 			bool bWritten = Store.Apply(EconomyChanges(Selling));
 			const auto Put = [&Store, &bWritten](std::uint16_t Kind, const std::string& Key, const FSection& Section) { bWritten = Store.Put(Kind, Key, Section) && bWritten; };
+			Put(Section::Phone, "", WritePhone(Phone));
 			Put(Section::Bricks, "", WriteBricks(JarBricks));
 			Put(Section::PreRolls, "Drawer", WritePreRolls(PreRolls));
 			Put(Section::Heat, "Home", WriteHeat({ "Demo", Heat }, Tables.HeatLevels));
@@ -1222,6 +1252,7 @@ namespace
 		void Forget()
 		{
 			Economy = EconomySim::FEconomy{};
+			Phone = PhoneSim::FLog{};
 			Heat = HeatSim::FHeat{};
 			Rivals = RivalSim::NewRivals(Tables.Rivals, 1, 0);
 			Stash = StashSim::FStash{};
@@ -1275,6 +1306,12 @@ namespace
 			std::vector<std::string> Notes;
 			Expect(ReadEconomy(Find(Section::Money, ""), Find(Section::Orders, ""), Find(Section::Bills, ""), Find(Section::Regulars, ""), Tables.Selling, Economy, Notes, Problem)
 				&& Notes.empty(), "selling loads: " + Problem);
+			Read(Section::Phone, "", [&](const FSection& In)
+			{
+				const bool bRead = ReadPhone(In, Phone, Problem);
+				PhoneSim::MatchOrders(Phone, Economy, Tables.Selling);
+				return bRead;
+			});
 			Read(Section::Bricks, "", [&](const FSection& In) { return ReadBricks(In, JarBricks, Problem); });
 			Read(Section::PreRolls, "Drawer", [&](const FSection& In) { return ReadPreRolls(In, PreRolls, Problem); });
 			Read(Section::Heat, "Home", [&](const FSection& In)
@@ -1382,6 +1419,7 @@ namespace
 
 		EconomySim::FEconomy Economy;
 		EconomySim::FEvents Events;
+		PhoneSim::FLog Phone;
 		HeatSim::FHeat Heat;
 		RivalSim::FRivals Rivals;
 		StashSim::FStash Stash;

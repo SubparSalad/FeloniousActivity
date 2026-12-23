@@ -1,11 +1,12 @@
 // Every kind of section with its example from SaveSamples.h and its two functions, for the tests
 // that do the same to all of them (SaveCoverageTests.cpp and SaveRangesTests.cpp). A new kind of
-// section gets a line in EverySection.
+// section gets a file of its own in SaveSystems/, whose README.md shows what goes in it.
 
 #pragma once
 
 #include "SaveCoverageLists.h"
 #include "SaveSamples.h"
+#include "SaveSystemList.h" // made in the build folder by sim_save_list in Tools/sim-files.sh
 
 #include <cstddef>
 #include <cstdint>
@@ -59,9 +60,13 @@ namespace SimTest
 	void EverySection(TEach&& Each)
 	{
 		using namespace SimTest::SaveSample;
+#define SIM_EXAMPLE(System) Each(SaveSystem::System::Name, SaveSystem::System::Kind, SaveSystem::System::Example(), &SaveSystem::System::Write, &SaveSystem::System::Read);
+		SIM_SAVE_SYSTEMS(SIM_EXAMPLE) // the ones with files of their own
+#undef SIM_EXAMPLE
 		Each("run info", Section::RunInfo, FRunInfoSave{ "FullDemo", "build 12", 0x5C11D00Dull << 30 }, &WriteRunInfo, &ReadRunInfo);
 		Each("clock", Section::Clock, FClockSave{ Now }, &WriteClock, &ReadClock);
 		Each("day", Section::Day, Day(), &WriteDay, &ReadDay);
+		Each("phone", Section::Phone, Phone(), &WritePhone, &ReadPhone);
 		Each("pot", Section::Plant, Pot(), &WritePlant, &ReadPlant);
 		Each("tray", Section::Batch, Tray(), &WriteBatch, &ReadBatch);
 		Each("grow room", Section::GrowRoom, Closet(), &WriteGrowRoom, &ReadGrowRoom);
@@ -87,6 +92,7 @@ namespace SimTest
 
 		Each("cash bricks", Section::Bricks, Bricks(), &WriteBricks, &ReadBricks);
 		Each("case file", Section::Case, Case(), &WriteCase, &ReadCase);
+		Each("investigator", Section::Investigator, Investigator(), &WriteInvestigator, &ReadInvestigator);
 
 		const std::vector<std::string>& Hires = SimTest::SaveTables().Crew.HireNames;
 		Each("crew", Section::Crew, Crew(), [&Hires](const CrewSim::FCrew& In) { return WriteCrew(In, Hires); },

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # How the browser prototype's C++ is compiled, for this PC and for the browser alike, so
-# the test compares the same code built the same way. Not meant to be run by itself:
-# Tools/build-prototype.sh and Tools/test-prototype.sh read it. Expects REPO_ROOT.
+# the test compares the same code built the same way. Only how hard it's squeezed differs:
+# the browser's is built to be small (-Os), because a phone downloads it before the game
+# starts. That changes no sum, and the test checks that the two still agree byte for byte.
+# Not meant to be run by itself: Tools/build-prototype.sh and Tools/test-prototype.sh read
+# it. Expects REPO_ROOT.
 
 SIM="$REPO_ROOT/Plugins/FeloniousSim"
 CORE="$REPO_ROOT/Tools/prototype/core"
@@ -12,8 +15,9 @@ FILE_NAMES="-ffile-prefix-map=$REPO_ROOT/="
 
 # The models as Unreal builds them. The core and the programs around it are built like
 # the simulation's tests, whose table loaders they use (Tools/test-sim.sh).
-MODEL_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti "$FILE_NAMES")
-TEST_FLAGS=(-std=c++20 -O2 -ffp-contract=off -Wall -Wextra -Werror "$FILE_NAMES")
+OPTIMIZE="${PROTOTYPE_OPTIMIZE:--O2}"
+MODEL_FLAGS=(-std=c++20 "$OPTIMIZE" -ffp-contract=off -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror -fno-exceptions -fno-rtti "$FILE_NAMES")
+TEST_FLAGS=(-std=c++20 "$OPTIMIZE" -ffp-contract=off -Wall -Wextra -Werror "$FILE_NAMES")
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests" -I "$CORE")
 
 # Every model, which is every source file that isn't Unreal's side of the plugin.

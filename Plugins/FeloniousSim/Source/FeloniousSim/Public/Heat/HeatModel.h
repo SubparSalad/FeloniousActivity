@@ -25,7 +25,8 @@
 //   fails for odor or finds the grow; a knock is ignored, passes or ends the run.
 //
 // Time is in-game minutes since midnight at the start of day 1, the same clock
-// the save system uses. A new run starts at the wake-up hour of day 1.
+// the save system uses. A new run starts at the wake-up hour of day 1; heat that starts
+// later in a run is told the run's time.
 
 #pragma once
 
@@ -270,7 +271,16 @@ namespace HeatSim
 	// own worked out from Seed. Pass the run's one seed: selling, the regulars and
 	// the case file each make a different stream from it. The same seed and the
 	// same play give the same run.
+	// This one is for a run that is just starting: a run already under way gets the
+	// other one, or its days and hours would be wrong.
 	FHeat NewHeat(const FData& Data, std::uint64_t Seed);
+
+	// Heat for a run already at Now on the run's clock, such as one whose save has
+	// no heat yet: no marks, as if nobody had noticed anything until then. It starts
+	// at the beginning of Now's hour, so its hours line up with the clock's, and
+	// before the wake-up hour its day is still the day before. A Now before the
+	// first morning starts heat on the first morning.
+	FHeat NewHeat(const FData& Data, std::uint64_t Seed, std::int64_t Now);
 
 	// Runs one in-game hour. Call once per hour from the game clock, and once for
 	// each hour skipped by sleeping, in order. On the hour, call it before anything

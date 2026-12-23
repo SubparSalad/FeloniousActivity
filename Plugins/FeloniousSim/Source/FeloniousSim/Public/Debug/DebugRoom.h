@@ -42,8 +42,9 @@ namespace FeloniousDebug
 	FELONIOUSSIM_API void AddReadout(FReadoutFunction Readout);
 
 	/**
-	 * The system that owns the clock (the Game Clock) registers here, so "fa.SkipHours" and
-	 * "fa.NextOrder" move the clock instead of pushing each plant, jar and phone on its own.
+	 * The system that owns the clock (the Game Clock) registers here, so "fa.SkipHours",
+	 * "fa.NextOrder" and "fa.NextVisitor" move the clock instead of pushing each plant, jar
+	 * and phone on its own.
 	 */
 	FELONIOUSSIM_API void SetTimeSkipper(FTimeSkipper Skipper);
 

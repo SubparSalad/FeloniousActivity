@@ -151,7 +151,7 @@ The phone is a real object on the table. Pressing E on it picks it up and raises
 | Threads | One per contact, newest first, named by `ContactName` in `DT_Characters` (Lenny, Kai, N., MGMT). The history comes from the phone log on the server ([issue 23](https://github.com/SubparSalad/FeloniousActivity/issues/23)), so a second player, a late joiner or a reloaded save sees the same texts. |
 | A text bubble | A `DT_Barks` line for that speaker with Channel `Text`: `FirstOrder` on their first order, then `Order`, `Declined`, `HeavyBag`, and MGMT's `RentReminder` and `RentTaken`. |
 | The order card | From the economy view's order list (`FEconomyOrderView`): the bag size (`Package`, shown with `DisplayName` and `Grams` from `DT_PackageSizes`), the visit time (`VisitMinute`), and the bag's price at your current price (`BagPriceUSD`). |
-| Accept and Decline | Shown while the order's status is `Texted`. An order leaves the economy view once it ends, so afterwards the card's ending (Accepted, Declined, Missed, Sold, Walked away or Sent away) comes from the phone log. |
+| Accept and Decline | Shown while the order's status is `Texted`. An order leaves the economy view once it ends, so afterwards the card's ending comes from the phone log: Declined, Missed (whoever gave up knocking counts as missed too), Sold, Walked away or Sent away. An order the customer calls off (version 3) has no word yet. |
 
 The economy code lives in the selling simulation (`EconomyComponent.h`); its `On View Changed` event fires whenever cash, price, orders or the summary change, and `On Economy Event` fires once for each buzz, knock and sale. Events are one-off messages: a player who isn't listening at that moment never gets them. So the phone never builds its history from events. It reads the phone log for past texts and the economy view for open orders, and uses events only to buzz and light up.
 
@@ -237,7 +237,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 2. Swap input: **Remove Mapping Context** `IMC_Room`, **Add Mapping Context** `IMC_Station`. The station's keys then can't move the player.
 3. `WBP_ScaleStation` holds only the two panels and the controls strip. The scale's display is a **Text Render** component on `BP_Scale`, set from the replicated reading, so both players see the same number on the same scale.
 4. Every add, take back and seal is a request to the server. The widget never adds grams itself.
-5. The first seal of a harvest opens Name your product (screen 5) before the bag appears.
+5. The first seal of a cross the player bred opens Name your product (screen 5) before the bag appears. A bought strain keeps its own name, so version one never shows it.
 
 **If bud by bud is kept.** The proposed [bud-by-bud mechanic](../mechanics/01-bud-by-bud.md) (M1) swaps grab sizes for real buds of different sizes. The screen still works: the Grab panel goes away, the reticle picks a bud on the tray (left mouse puts it on the pan, right mouse takes it back), and holding the use key on a bud tears it. Everything else on this screen stays.
 
@@ -329,8 +329,8 @@ Holding E on the mattress fades to black, the night passes and the game saves. T
 | On screen | Data |
 | --- | --- |
 | Day name and number | The day that just ended. |
-| The money line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `RentTomorrow` (or `RentTomorrowCovered` when the jar already holds the rent), `RentPaid`, `Shorted`, `NoSales`, `GoodDay`, and `FirstDay` on day 1. `NoSales` and `FirstDay` talk about a living plant, so they stay off when the plant line is one of its first two. If nobody went to bed, `PassedOut` comes first. |
-| The plant line | Only when something is wrong with the plant or it's ready. One line, the most urgent: `PlantDied`, `NothingPlanted`, `PlantReady`, `Burned`, `Soggy`, `Thirsty`, `Stretching`. The server picks it from the plant at bedtime ([when each shows](../first-ten-minutes.md#lines-this-page-added)). |
+| The money line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `RentTomorrow` (or `RentTomorrowCovered` when the jar already holds the rent), `RentPaid`, `Shorted`, `NoSales`, `GoodDay` (`MixedDay` when a customer was lost too), and `FirstDay` on day 1. `NoSales` and `FirstDay` talk about a living plant, so they stay off when the plant line is one of its first two. If nobody went to bed, `PassedOut` comes first. |
+| The plant line | Only when something is wrong with the plant or it's ready. One line, the most urgent: `PlantDied`, `NothingPlanted`, `PlantReady` or `PlantPastBest`, `Burned`, `Soggy`, `Thirsty`, `Stretching`. The server picks it from the plant at bedtime ([when each shows](../first-ten-minutes.md#lines-this-page-added)). |
 | Money | `MoneyInUSD`, `MoneyOutUSD` and `CashAtEndUSD` from `LastDay` in the economy view. Rent taken that day counts as money out. |
 | Rent | `RentUSD` and `DaysUntilRent`, with seven dots for the week: a ring on today, a bigger amber dot with a $ on rent day. |
 | Product | `BagsSold` and `GramsSold`, bags still on the table, and grams left on the tray (the batch's `WeightGrams`). |

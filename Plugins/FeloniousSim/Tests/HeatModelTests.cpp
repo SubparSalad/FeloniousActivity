@@ -161,6 +161,12 @@ namespace
 		return Heat;
 	}
 
+	// A time on the run's clock: day 1 is the first day.
+	std::int64_t ClockAt(int Day, int Hour, int Minute = 0)
+	{
+		return static_cast<std::int64_t>(Day - 1) * MinutesPerDay + Hour * MinutesPerHour + Minute;
+	}
+
 	// -----------------------------------------------------------------------
 	// A demo run: real plants grow in the closet one after another, their smell
 	// leaks into the hallway, and the regulars come to the door.
@@ -248,7 +254,7 @@ namespace
 				PlantSim::AdvanceBatchGameHour(Batch, Rules, 1.f);
 				if (!bJarred && Batch.DryProgress >= 1.f)
 				{
-					PlantSim::MoveToJar(Batch);
+					PlantSim::MoveToJar(Batch, Rules);
 					bJarred = true;
 				}
 				float Barriers[3] = { Closet, 0.f, 0.f };
@@ -1577,4 +1583,106 @@ SIM_TEST("100 in-game days of heat, with smell, visitors and rolls every day, ru
 	std::printf("    100 days of heat in %.1f ms\n", Seconds * 1000.0);
 	EXPECT_SECONDS(Seconds, 0.5, "seconds for 100 in-game days");
 	EXPECT_TRUE(std::isfinite(HeatNow(Heat, Data)), "heat after 100 days");
+}
+
+SIM_TEST("heat started part way through a run is on the run's own day and hour")
+{
+	const FData& Data = Demo();
+	struct FStart
+	{
+		const char* When;
+		std::int64_t Now;
+		std::int64_t Minute; // the whole hour it starts in
+		int Day;             // the day of the last wake-up
+	};
+	const FStart Starts[] = {
+		{ "day 5 in the afternoon", ClockAt(5, 14, 37), ClockAt(5, 14), 5 },
+		{ "day 5 at 23:00", ClockAt(5, 23), ClockAt(5, 23), 5 },
+		{ "day 5 at 03:00, still the day woken on as 4", ClockAt(5, 3), ClockAt(5, 3), 4 },
+		{ "day 5 a minute before the wake-up hour", ClockAt(5, 6, 59), ClockAt(5, 6), 4 },
+		{ "day 5 at the wake-up hour", ClockAt(5, 7), ClockAt(5, 7), 5 },
+		{ "day 5,000 at noon", ClockAt(5'000, 12), ClockAt(5'000, 12), 5'000 },
+	};
+	for (const FStart& Start : Starts)
+	{
+		const FHeat Heat = NewHeat(Data, 3, Start.Now);
+		const std::string When = Start.When;
+		EXPECT_TRUE(Heat.Minute == Start.Minute, When + ": the clock starts at the whole hour, not at " + std::to_string(Heat.Minute));
+		EXPECT_TRUE(Heat.Today.Day == Start.Day, When + ": the day is " + std::to_string(Heat.Today.Day));
+		EXPECT_TRUE(HeatNow(Heat, Data) == 0.f && Heat.Today.StartHeat == 0.f && Heat.MarkCount == 0, When + ": no heat yet");
+		EXPECT_TRUE(Heat.HighestLevel == LevelNamed("Calm"), When + ": the highest level is Calm");
+	}
+}
+
+SIM_TEST("in heat started part way through a run, a late visit counts as a night visit")
+{
+	const FData& Data = Demo();
+	for (const std::int64_t Now : { ClockAt(5, 23), ClockAt(5, 3) })
+	{
+		FHeat Heat = NewHeat(Data, 3, Now);
+		EXPECT_NEAR(RecordVisitor(Heat, Data, false), Added(EHeatEvent::VisitorAtNight), 0.001f, "heat from a visit at night");
+	}
+	FHeat Afternoon = NewHeat(Data, 3, ClockAt(5, 14, 30));
+	EXPECT_NEAR(RecordVisitor(Afternoon, Data, false), 0.f, 0.001f, "heat from a visit in the afternoon");
+}
+
+SIM_TEST("after heat starts part way through a run, each morning comes at the wake-up hour, once")
+{
+	const FData& Data = Demo();
+	struct FStart
+	{
+		std::int64_t Now;
+		int FirstMorning; // the day of the next wake-up
+	};
+	for (const FStart& Start : { FStart{ ClockAt(5, 14, 37), 6 }, FStart{ ClockAt(5, 23), 6 }, FStart{ ClockAt(5, 3), 5 }, FStart{ ClockAt(5, 7), 6 } })
+	{
+		FHeat Heat = NewHeat(Data, 3, Start.Now);
+		std::vector<std::int64_t> Mornings;
+		while (Heat.Minute < ClockAt(Start.FirstMorning + 1, 12))
+		{
+			if (AdvanceGameHour(Heat, Data, {}).bNewDay)
+			{
+				Mornings.push_back(Heat.Minute);
+				EXPECT_TRUE(Heat.Today.Day == DayOf(Heat.Minute), "the morning's day number is the clock's");
+			}
+		}
+		const std::vector<std::int64_t> Expected = { ClockAt(Start.FirstMorning, 7), ClockAt(Start.FirstMorning + 1, 7) };
+		EXPECT_TRUE(Mornings == Expected, "started at minute " + std::to_string(Start.Now) + ": " + std::to_string(Mornings.size())
+			+ " mornings, the first at minute " + std::to_string(Mornings.empty() ? 0 : Mornings.front()));
+	}
+}
+
+SIM_TEST("an inspection announced in heat started part way through a run is dated in the future")
+{
+	const FData& Data = Demo();
+	const int Delay = Data.Responses.InspectionDelayDays;
+
+	FHeat Ordered = NewHeat(Data, 3, ClockAt(5, 14));
+	EXPECT_TRUE(OrderInspection(Ordered, Data), "a rival's word sends the inspector");
+	EXPECT_TRUE(InspectionDay(Ordered) == 5 + Delay, "ordered on day 5 for day " + std::to_string(InspectionDay(Ordered)));
+	EXPECT_TRUE(Ordered.InspectionAtMinute > Ordered.Minute && !InspectionDue(Ordered), "and it isn't due yet");
+
+	// Heat enough for people to talk: the notice goes up the next morning.
+	FHeat Noticed = NewHeat(Data, 3, ClockAt(5, 14));
+	RecordEvent(Noticed, Data, EHeatEvent::UndercoverSale, (MinHeatOf("Talked") + 10.f) / Added(EHeatEvent::UndercoverSale));
+	RunUntilHour(Noticed, Data, Data.Rules.WakeUpHour);
+	EXPECT_TRUE(InspectionDay(Noticed) == 6 + Delay, "noticed on day 6 for day " + std::to_string(InspectionDay(Noticed)));
+	EXPECT_TRUE(Noticed.InspectionAtMinute > Noticed.Minute && !InspectionDue(Noticed), "and it isn't due yet");
+}
+
+SIM_TEST("heat asked to start before the first morning, below zero or absurdly late still starts somewhere sensible")
+{
+	const FData& Data = Demo();
+	const std::int64_t FirstMorning = ClockAt(1, Data.Rules.WakeUpHour);
+	for (const std::int64_t Now : { std::numeric_limits<std::int64_t>::min(), std::int64_t{ -1 }, std::int64_t{ 0 }, FirstMorning - 1 })
+	{
+		const FHeat Heat = NewHeat(Data, 3, Now);
+		EXPECT_TRUE(Heat.Minute == FirstMorning && Heat.Today.Day == 1, "asked for minute " + std::to_string(Now) + ", started at minute "
+			+ std::to_string(Heat.Minute) + " on day " + std::to_string(Heat.Today.Day));
+	}
+	FHeat Late = NewHeat(Data, 3, std::numeric_limits<std::int64_t>::max());
+	EXPECT_TRUE(Late.Minute > 0 && Late.Minute % MinutesPerHour == 0, "a whole hour: " + std::to_string(Late.Minute));
+	EXPECT_TRUE(DayOf(Late.Minute) > 0 && Late.Today.Day > 0, "a day that fits: " + std::to_string(Late.Today.Day));
+	RunHours(Late, Data, HoursPerDay);
+	EXPECT_TRUE(Late.Today.Day == DayOf(Late.Minute - FirstMorning), "and the days go on from there");
 }

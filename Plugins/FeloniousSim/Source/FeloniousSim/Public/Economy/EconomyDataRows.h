@@ -193,6 +193,14 @@ struct FELONIOUSSIM_API FGradePriceRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	int32 Version = 1;
 
+	/** A slice this row belongs to, or None. A preset that lists the slice plays the row whatever its Version (DT_GameRules' Slices). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FString Slice;
+
+	/** Where the price follows the score (DT_GameRules' bPriceFollowsScore), the score at which PriceMultiplier is paid exactly; between two grades it moves in a straight line. 0: no point. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Price")
+	float AtScore = 0.f;
+
 	/** Every customer price is multiplied by this for product of this grade. Good is 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Price")
 	float PriceMultiplier = 1.f;
@@ -212,7 +220,11 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	int32 Version = 1;
 
-	/** Strain name shown in the shop and on labels. */
+	/** A slice this row belongs to, or None. A preset that lists the slice plays the row whatever its Version (DT_GameRules' Slices). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FString Slice;
+
+	/** Strain name shown in the shop and on labels: a real strain, which the row name (kept for saves) doesn't follow. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	FText DisplayName;
 
@@ -231,6 +243,21 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	/** Its smell family, which customers' PreferredScent compares against. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
 	EScentFamily ScentFamily = EScentFamily::EarthyPine;
+
+	/**
+	 * The smell family on the strain's other side, which some of its seeds carry. Put its own
+	 * family when it breeds true, and Any when nobody knows.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	EScentFamily HiddenScent = EScentFamily::EarthyPine;
+
+	/** The real strain's parents, as breeders and seed shops record them, such as "Skunk #1 x Citral". */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	FText Lineage;
+
+	/** What people say the real strain feels like. Show it after "People report:". It never changes anything in the game. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	FText PeopleReport;
 
 	/** One line of shop text. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
@@ -559,7 +586,12 @@ enum class EEconomyOfferResult : uint8
 	Sold,
 	/** They countered: answer with Answer Haggle. */
 	Haggling,
-	WalkedAway
+	WalkedAway,
+	/** Another customer is waiting on an answer to their offer: answer that first. Nothing changed. */
+	AnswerFirst,
+
+	/** The bag is moldy or tainted: its Safety is below the preset's Refuse Below Safety. Refused; nothing changed. */
+	BagMoldy
 };
 
 /** An order as players see it on the phone and at the door. */
@@ -609,6 +641,10 @@ struct FELONIOUSSIM_API FEconomyOrderView
 	/** They asked to pay later (version 3). Accepting puts the bag on the book. */
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	bool bOnCredit = false;
+
+	/** At the door: they've seen you open it, so they have said their hello, before a save was loaded too. */
+	UPROPERTY(BlueprintReadOnly, Category = "Order")
+	bool bDoorAnswered = false;
 };
 
 /** One day's money, for the end-of-day summary. */

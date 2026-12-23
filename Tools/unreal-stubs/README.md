@@ -43,7 +43,8 @@ And these, which only the tests in `FeloniousSimTests` and the save's choice of 
 - `AActor::HasActorBegunPlay` and `DispatchBeginPlay`, and whether CQTest's little world starts Begin Play by itself (the tests handle both);
 - the forms of `AddError`, `AddInfo`, `AddExpectedError` and `TestTrue`, `TStrongObjectPtr`, `FString::Replace` and `FString::Equals`;
 - `UWorld::GetMapName`, read on the 4.26 page, and that the name keeps its `L_Test_` while the level plays. The save uses it, in the editor only;
-- `FActorTestSpawner`, `CreateTableFromCSVString`, `LoadObject` and `FindFilesRecursively`, which were read on the 5.8 pages.
+- `FActorTestSpawner`, `CreateTableFromCSVString`, `LoadObject` and `FindFilesRecursively`, which were read on the 5.8 pages;
+- `AddDynamic`, which was read on a 5.6 page, and the function behind it, `__Internal_AddDynamic`, on the 5.8 one.
 
 ## When the check says a header or a name is missing
 

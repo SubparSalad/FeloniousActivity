@@ -397,12 +397,16 @@ SIM_TEST("genetics: every strain number except Stability is inherited, each as e
 // ---------------------------------------------------------------------------
 // The switch: version one is unchanged
 
-SIM_TEST("genetics: version one's row is off, and no row can switch genetics on before demo version 4")
+SIM_TEST("genetics: version one's row is off, and no row but the grower's cut can switch genetics on before demo version 4")
 {
 	EXPECT_TRUE(!GeneticsRow("VersionOne").bStrainGenetics, "VersionOne has genetics off");
 	EXPECT_TRUE(!GeneticsRow("VersionOne").bPlayerBreeding, "VersionOne has breeding off");
 	for (const std::string& Name : Genetics().RulesOrder)
 	{
+		if (Name == "GrowersCut")
+		{
+			continue; // a preset of its own, with genes from the start: BrokenNightsTests.cpp
+		}
 		const FGeneticsRules& Rules = Genetics().RulesRow(Name);
 		for (int Version = 1; Version <= 3; ++Version)
 		{
@@ -484,15 +488,16 @@ SIM_TEST("genetics: seeds of a strain average to its row, so the strain table ke
 	{
 		const FStrainLine& Strain = Line(Name.c_str());
 		FStats Traits[TraitCount];
-		FStats Stability;
+		FStats Matching;
 		for (int Index = 0; Index < 3000; ++Index)
 		{
-			const FStrain Expressed = GeneticValue(SeedFromStrain(Strain, Rules, SeedIdFor(10, Index)), Rules);
+			const FPlantGenes Seed = SeedFromStrain(Strain, Rules, SeedIdFor(10, Index));
+			const FStrain Expressed = GeneticValue(Seed, Rules);
 			for (int Trait = 0; Trait < TraitCount; ++Trait)
 			{
 				Traits[Trait].Add(Expressed.*(TraitColumns[Trait].Strain));
 			}
-			Stability.Add(Expressed.Stability);
+			Matching.Add(100.0 * MatchingShare(Seed.Genome, Rules));
 			if (Expressed.FloweringType != Strain.Strain.FloweringType)
 			{
 				EXPECT_TRUE(false, Name + ": every seed flowers like its strain (photoperiod or autoflower)");
@@ -513,7 +518,7 @@ SIM_TEST("genetics: seeds of a strain average to its row, so the strain table ke
 				EXPECT_NEAR(Traits[Trait].Highest, Row, std::fabs(Row) * 1e-5, Name + ": a trait that doesn't spread stays at the row, high end " + std::to_string(Trait));
 			}
 		}
-		EXPECT_NEAR(Stability.Mean(), Strain.Strain.Stability, 1.0, Name + ": seeds' Stability averages the row's");
+		EXPECT_NEAR(Matching.Mean(), Strain.Strain.Stability, 1.0, Name + ": the share of matching slots averages the row's Stability");
 	}
 }
 
@@ -631,6 +636,21 @@ SIM_TEST("genetics: scent follows the strain, a recessive fruity-herbal scent is
 		}
 		EXPECT_GE(100.0 * Counts[static_cast<int>(Strain.Scent)] / Seeds, Strain.Strain.Stability - 3.0,
 			Name + ": at least the stable share of seeds smell like the strain");
+		for (int Scent = 0; Scent < ScentCount && !Strain.bHidesAnyScent; ++Scent)
+		{
+			const EScent Family = static_cast<EScent>(Scent);
+			EXPECT_TRUE(Counts[Scent] == 0 || Family == Strain.Scent || Family == Strain.HiddenScent,
+				Name + ": no seed smells of a family that neither of its sides has: " + ScentNames[Scent]);
+		}
+		if (!Strain.bHidesAnyScent && Strain.HiddenScent != Strain.Scent)
+		{
+			// An unsettled seed tosses a coin for each of its two copies. A scent that hides needs
+			// both (one in four); one as strong as the strain's own also shows in half of the mixed ones.
+			const double Unsettled = 1.0 - Strain.Strain.Stability / 100.0;
+			const bool bAsStrong = Strain.HiddenScent != EScent::FruityHerbal && Rules.DominancePepperyCitrus == Rules.DominanceEarthyPine;
+			const double Expected = Seeds * Unsettled * (bAsStrong ? 0.5 : 0.25);
+			EXPECT_NEAR(Counts[static_cast<int>(Strain.HiddenScent)], Expected, 0.2 * Expected, Name + ": the other side shows as often as two coin tosses say");
+		}
 		if (Name == "Bagseed")
 		{
 			for (int Scent = 0; Scent < ScentCount; ++Scent)
@@ -638,6 +658,11 @@ SIM_TEST("genetics: scent follows the strain, a recessive fruity-herbal scent is
 				EXPECT_GT(Counts[Scent], 0, "Bagseed turns up every scent family: " + std::to_string(Scent));
 			}
 			EXPECT_LT(Counts[static_cast<int>(EScent::FruityHerbal)], Seeds / 8, "fruity-herbal Bagseed is a rare find");
+		}
+		if (Name == "RentParty")
+		{
+			// Fruity-herbal only shows with two copies, so a line picked for it has nothing else to pass on.
+			EXPECT_TRUE(Counts[static_cast<int>(EScent::FruityHerbal)] == Seeds, "every Rent Party smells fruity-herbal");
 		}
 	}
 }
@@ -947,6 +972,101 @@ SIM_TEST("genetics: crossing two stable strains gives alike seeds; crossing thos
 	EXPECT_GT(BoughtFirst.Deviation(), First.Deviation(), "a cross of bought seeds varies more than a cross of stable lines");
 }
 
+SIM_TEST("genetics: a plant's Consistency says how alike its lot is, so a first cross of stable strains scores high and the next one low")
+{
+	const FGeneticsRules& Rules = GeneticsRow("Standard");
+	FStrainLine Big = Line("RentParty");
+	FStrainLine Steady = MalesOf("QuietNeighbor");
+	Big.Strain.Stability = 100.f;
+	Steady.Strain.Stability = 100.f;
+	const auto Score = [&Rules](const FPlantGenes& Genes) { return static_cast<double>(Express(Genes, Rules).Stability); };
+
+	const FPlantGenes Mother = FirstSeed(Big, Rules, 400, false);
+	const FPlantGenes Father = FirstSeed(Steady, Rules, 401, true);
+	const FPlantGenes Daughter = FirstCross(Mother, Father.Genome, false, Rules, 402, false);
+	const FPlantGenes Son = FirstCross(Mother, Father.Genome, false, Rules, 403, true);
+	EXPECT_NEAR(Score(Daughter), 100.0, 1e-3, "every seed of a cross of two fully stable strains is alike");
+	EXPECT_LT(MatchingShare(Daughter.Genome, Rules), 0.1, "though hardly any of her own copies match");
+	EXPECT_LT(Score(SeedFromCross(Daughter, Son.Genome, false, Rules, 404)), 0.5 * Score(Daughter), "and so her own seeds are a mixed lot");
+
+	// Bought seeds: a first cross is at least as even as its parents' packets, never worse than Bagseed.
+	FStats Bought;
+	for (int Index = 0; Index < 200; ++Index)
+	{
+		const FPlantGenes Rent = FirstSeed(Line("RentParty"), Rules, 1000 + static_cast<std::uint64_t>(Index), false);
+		const FPlantGenes Quiet = FirstSeed(MalesOf("QuietNeighbor"), Rules, 2000 + static_cast<std::uint64_t>(Index), true);
+		Bought.Add(Score(SeedFromCross(Rent, Quiet.Genome, false, Rules, 3000 + static_cast<std::uint64_t>(Index))));
+	}
+	const double Between = 0.5 * static_cast<double>(Line("RentParty").Strain.Stability + Line("QuietNeighbor").Strain.Stability);
+	EXPECT_GT(Bought.Mean(), Between, "a cross of two bought seeds is more even than their packets, on average");
+	EXPECT_GT(Bought.Lowest, static_cast<double>(Line("Bagseed").Strain.Stability), "and always more even than Bagseed");
+
+	// The same number says how soon broken nights bring male flowers: a first cross holds out like its parents.
+	const FRules& Plant = Plants().RulesRow("Standard");
+	EXPECT_LT(BrokenNightGain(Express(Daughter, Rules), Plant), 0.5f, "one broken night is less than half of what a stable cross can take");
+	EXPECT_TRUE(Score(TakeClone(const_cast<FPlantGenes&>(Daughter), Rules)) == Score(Daughter), "a cutting keeps her score");
+}
+
+SIM_TEST("genetics: a plant's Consistency matches how far its brothers and sisters really spread")
+{
+	// The scale is a packet's: at Stability S, a trait spreads by its number in
+	// DT_GeneticsRules times the square root of 1 - S / 100. So measure lots of seeds and turn that around.
+	const FGeneticsRules& Rules = GeneticsRow("Demo");
+	struct FCross
+	{
+		const char* Mother;
+		const char* Father;
+		bool bSecond; // the first cross's own seeds instead of the first cross
+	};
+	for (const FCross& Cross : { FCross{ "RentParty", "QuietNeighbor", false }, FCross{ "Bagseed", "Bagseed", false },
+			 FCross{ "Bagseed", "Bagseed", true }, FCross{ "QuietNeighbor", "QuietNeighbor", true } })
+	{
+		const std::string Name = std::string(Cross.Mother) + " x " + Cross.Father + (Cross.bSecond ? ", second cross" : ", first cross");
+		FStats Score;
+		FStats Real;
+		for (int Lot = 0; Lot < 60; ++Lot)
+		{
+			FPlantGenes Mother = SeedFromStrain(Line(Cross.Mother), Rules, SeedIdFor(70, 2 * Lot));
+			FPlantGenes Father = SeedFromStrain(Line(Cross.Father), Rules, SeedIdFor(70, 2 * Lot + 1));
+			if (Cross.bSecond)
+			{
+				const FPlantGenes Daughter = SeedFromCross(Mother, Father.Genome, false, Rules, SeedIdFor(71, 2 * Lot));
+				Father = SeedFromCross(Mother, Father.Genome, false, Rules, SeedIdFor(71, 2 * Lot + 1));
+				Mother = Daughter;
+			}
+			FStats Traits[TraitCount];
+			for (int Index = 0; Index < 200; ++Index)
+			{
+				const FPlantGenes Seed = SeedFromCross(Mother, Father.Genome, false, Rules, SeedIdFor(72, 200 * Lot + Index));
+				for (int Trait = 0; Trait < TraitCount; ++Trait)
+				{
+					double Sum = 0.0;
+					for (int Slot = 0; Slot < GeneSlots; ++Slot)
+					{
+						Sum += static_cast<double>(Seed.Genome.Copies[Trait][Slot][0]) + Seed.Genome.Copies[Trait][Slot][1];
+					}
+					Traits[Trait].Add(Sum / (2 * GeneSlots));
+				}
+				if (Index == 0)
+				{
+					Score.Add(100.0 * Seed.Evenness);
+				}
+			}
+			FStats Even;
+			for (int Trait = 0; Trait < TraitCount; ++Trait)
+			{
+				const double Loose = std::fabs(Traits[Trait].Mean()) * (Rules.*(TraitColumns[Trait].Spread));
+				if (Loose > 0.0)
+				{
+					Even.Add(1.0 - std::pow(Traits[Trait].Deviation() / Loose, 2.0));
+				}
+			}
+			Real.Add(100.0 * Even.Mean());
+		}
+		EXPECT_NEAR(Score.Mean(), Real.Mean(), 2.0, Name + ": the score is the evenness its seeds really have");
+	}
+}
+
 SIM_TEST("genetics: autoflowering is recessive: Short Notice x Quiet Neighbor gives no autoflowers, crossing those gives about a quarter")
 {
 	const FGeneticsRules& Rules = GeneticsRow("Demo");
@@ -991,7 +1111,7 @@ SIM_TEST("genetics: the more dominant scent shows in a first cross, the hidden o
 	};
 
 	const FPlantGenes Mother = TrueToScent(Line("QuietNeighbor"), 70, false);
-	const FPlantGenes Father = TrueToScent(MalesOf("ShortNotice"), 71, true);
+	const FPlantGenes Father = TrueToScent(MalesOf("RentParty"), 71, true);
 	EXPECT_TRUE(Mother.Scent == EScent::EarthyPine && Father.Scent == EScent::FruityHerbal, "the parents smell like their strains");
 	bool bAllEarthy = true;
 	for (int Index = 0; Index < 500; ++Index)
@@ -1011,7 +1131,10 @@ SIM_TEST("genetics: the more dominant scent shows in a first cross, the hidden o
 	EXPECT_NEAR(100.0 * Fruity / Seeds, 25.0, 2.5, "fruity-herbal comes back in about a quarter of the second cross");
 
 	// Peppery-citrus and earthy-pine are equally dominant: the first cross shows both.
-	const FPlantGenes Peppery = TrueToScent(Line("RentParty"), 76, false);
+	// No strain on sale is peppery-citrus through and through, so take one and change its scent.
+	FStrainLine PepperyLine = Line("RentParty");
+	PepperyLine.Scent = PepperyLine.HiddenScent = EScent::PepperyCitrus;
+	const FPlantGenes Peppery = TrueToScent(PepperyLine, 76, false);
 	const FPlantGenes Earthy = TrueToScent(MalesOf("QuietNeighbor"), 77, true);
 	int Counts[ScentCount] = {};
 	for (int Index = 0; Index < 2000; ++Index)
@@ -1036,11 +1159,11 @@ SIM_TEST("genetics: inbreeding locks traits in but costs vigor, and a cross of t
 	}
 	EXPECT_GT(HybridVigor.Mean(), ParentVigor * 1.08, "the first cross grows clearly faster than its parents");
 	const FPlantGenes Hybrid = FirstCross(Mother, Father.Genome, false, Rules, 83, false);
-	EXPECT_LT(StabilityOf(Hybrid, Rules), 0.1, "a first cross of two strains has almost no matching pairs");
+	EXPECT_LT(MatchingShare(Hybrid.Genome, Rules), 0.1, "a first cross of two strains has almost no matching pairs");
 
 	// Six generations of selfing a sex-reversed plant, keeping the best-yielding daughter each time.
 	FPlantGenes Current = Hybrid;
-	double Stability[7] = { StabilityOf(Hybrid, Rules) };
+	double Stability[7] = { MatchingShare(Hybrid.Genome, Rules) };
 	FStats FirstSelfed;
 	FStats LastSelfed;
 	for (int Generation = 1; Generation <= 6; ++Generation)
@@ -1057,7 +1180,7 @@ SIM_TEST("genetics: inbreeding locks traits in but costs vigor, and a cross of t
 				continue;
 			}
 			const FStrain Expressed = Express(Child, Rules);
-			Matching.Add(Expressed.Stability / 100.0);
+			Matching.Add(MatchingShare(Child.Genome, Rules));
 			Yield.Add(Expressed.MaxDryYieldGrams);
 			if (Expressed.MaxDryYieldGrams > BestYield)
 			{
@@ -1197,7 +1320,7 @@ SIM_TEST("genetics: empty or extreme rules can't crash the model or produce brok
 			Clone.PollinatedAtProgress = 5.f;
 			EXPECT_TRUE(!AnyBroken(Express(Genes, *Rules)) && !AnyBroken(Express(Child, *Rules)) && !AnyBroken(Express(Clone, *Rules)),
 				Name + ": finite numbers with odd rules");
-			const float Stable = StabilityOf(Child, *Rules);
+			const float Stable = MatchingShare(Child.Genome, *Rules);
 			EXPECT_TRUE(Stable >= 0.f && Stable <= 1.f, Name + ": stability stays between 0 and 1");
 		}
 	}

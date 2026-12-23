@@ -3,7 +3,9 @@
 
 #include "Growing/PlantModel.h"
 
+#include <algorithm>
 #include <cmath>
+#include <functional>
 
 namespace PlantSim
 {
@@ -108,13 +110,42 @@ namespace PlantSim
 			return Asked < Most ? Asked : Most;
 		}
 
-		// The count a plant starts flowering with. Most plants start partway through a night, and
-		// some in one that a change of timer has already cut short. That is the old timing's doing,
-		// so such a plant waits: its count starts when that night becomes whole, or with the first
-		// light it sees as a flowering plant.
+		// The count a plant starts flowering with, so that on 12 and 12, and after the first night on
+		// any steady timer, every night is
+		// judged the hour it ends. A plant that starts in the dark is judged the hour that night
+		// would be whole; one that starts in the light counts on from the last whole night on its
+		// record. With none on record it waits: its count starts when a night becomes whole, or
+		// with the first light it sees as a flowering plant.
 		int NightHoursAtFloweringStart(const FPlant& Plant, const FRules& Rules)
 		{
-			return static_cast<float>(DarkHoursNow(Plant)) >= WholeNightHours(Rules) ? 0 : NightHoursWaiting;
+			const float Whole = WholeNightHours(Rules);
+			const int Run = DarkHoursNow(Plant);
+			if (static_cast<float>(Run) >= Whole)
+			{
+				return 0;
+			}
+			if (Run > 0)
+			{
+				return HoursPerDay - static_cast<int>(std::ceil(Whole)) + Run;
+			}
+			int Dark = 0;
+			for (int Ago = 0; Ago < Plant.LightHoursRecorded; ++Ago)
+			{
+				const int Hour = (Plant.LightHistoryNext + 2 * HoursPerDay - 1 - Ago) % HoursPerDay;
+				Dark = Plant.LightHistory[Hour] > 0.f ? 0 : Dark + 1;
+				if (static_cast<float>(Dark) >= Whole)
+				{
+					return Ago - Dark + 1; // that night's last hour was this long ago
+				}
+			}
+			return NightHoursWaiting;
+		}
+
+		// How fast buds fill for a plant whose night trouble is full: only a whole night, which
+		// brings the trouble down, ends it. Picking the male flowers off doesn't.
+		float NightBudGrowth(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+		{
+			return Plant.NightTrouble >= 1.f && BrokenNightGain(Strain, Rules) > 0.f ? Clamp01(Rules.FullNightTroubleBudGrowth) : 1.f;
 		}
 
 		// Male flowers swell every in-game hour until they open, whatever the lamp does now.
@@ -141,9 +172,8 @@ namespace PlantSim
 		// good night. When 24 hours pass after a whole night without the next one being completed,
 		// that was a broken night, and so is every further 24 hours without one. Nights are told
 		// apart by when they end, so one short night counts once, wherever in the day it falls.
-		// A plant that starts flowering in the dark is judged from the first light it sees after
-		// that (see NightHoursAtFloweringStart). A whole night that ends later than the last one
-		// did leaves more than 24 hours between them, so an uneven timer counts too.
+		// The count starts as NightHoursAtFloweringStart says. A whole night that ends later than
+		// the last one did leaves more than 24 hours between them, so an uneven timer counts too.
 		void TendNights(FPlant& Plant, const FStrain& Strain, const FRules& Rules, std::uint32_t& Events)
 		{
 			if (!(BrokenNightGain(Strain, Rules) > 0.f))
@@ -180,17 +210,41 @@ namespace PlantSim
 			}
 		}
 
+		// The light of the brightest hours on record, as many as Hours says; a part of an hour
+		// counts for its part.
+		float LightOfBrightest(const FPlant& Plant, float Hours)
+		{
+			float Lit[HoursPerDay] = {};
+			std::copy_n(Plant.LightHistory, Plant.LightHoursRecorded, Lit);
+			std::sort(Lit, Lit + Plant.LightHoursRecorded, std::greater<float>());
+			float Sum = 0.f;
+			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
+			{
+				Sum += Lit[Hour] * Clamp01(Hours - static_cast<float>(Hour));
+			}
+			return Sum;
+		}
+
 		// The day's light against what counts as a full day for this stage, 0 to 1.
-		float DailyLight(const FPlant& Plant, const FRules& Rules)
+		float DailyLight(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
 		{
 			if (Plant.LightHoursRecorded == 0)
 			{
 				return 0.f;
 			}
 			float Sum = 0.f;
+			int Lit = 0;
 			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
 			{
 				Sum += Plant.LightHistory[Hour];
+				Lit += Plant.LightHistory[Hour] > 0.f ? 1 : 0;
+			}
+			// A plant that flowers by light makes no bud from long days: by the books it goes back
+			// to leaf. The game has no way back, so the hours past a flowering day grow nothing.
+			if (Strain.FloweringType == EFloweringType::Photoperiod && IsFloweringStage(Plant.Stage)
+				&& static_cast<float>(Lit) > Rules.FlowerLightHours)
+			{
+				Sum = LightOfBrightest(Plant, Rules.FlowerLightHours);
 			}
 			// On the first day, scale what has been seen so far up to a whole day.
 			Sum *= static_cast<float>(HoursPerDay) / static_cast<float>(Plant.LightHoursRecorded);
@@ -232,21 +286,35 @@ namespace PlantSim
 			return Rules.LightStarvationBelow > 0.f ? Ramp(Daily, 0.f, Rules.LightStarvationBelow) : 1.f;
 		}
 
+		// The ripe window as a share of flowering, the unit ripeness counts in.
+		float RipeWindow(const FStrain& Strain)
+		{
+			return Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
+		}
+
+		// Share of the resin heads gone amber at this ripeness, 1 or more: half by the end of
+		// the window. The loupe shows this and the potency falls by it, so it can't mislead.
+		float AmberShareAt(float Ripe, float Window)
+		{
+			return Window > 0.f ? Clamp01(0.5f * (Ripe - 1.f) / Window) : 1.f;
+		}
+
 		// Share of the strain's potency kept, by when the plant is cut.
 		float RipenessPotencyShare(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
 		{
-			const float Progress = Plant.FlowerProgress;
-			const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
-			if (Progress < 1.f)
+			const float Ripe = Ripeness(Plant, Strain, Rules);
+			const float Window = RipeWindow(Strain);
+			if (Ripe < 1.f)
 			{
-				return Mix(Rules.EarlyHarvestPotency, 1.f, Clamp01(Progress));
+				return Mix(Rules.EarlyHarvestPotency, 1.f, Clamp01(Ripe));
 			}
-			if (Progress <= 1.f + Window)
+			float Share = 1.f;
+			if (Ripe > 1.f + Window)
 			{
-				return 1.f;
+				const float DaysPastWindow = (Ripe - 1.f - Window) * Strain.FloweringDays;
+				Share = Clamp01(1.f - Rules.OverripePotencyLossPerDay * DaysPastWindow);
 			}
-			const float DaysPastWindow = (Progress - 1.f - Window) * Strain.FloweringDays;
-			return Clamp01(1.f - Rules.OverripePotencyLossPerDay * DaysPastWindow);
+			return Clamp01(Share - Rules.AmberPotencyLoss * AmberShareAt(Ripe, Window));
 		}
 
 		// One step of biological time: stages, frame and buds.
@@ -277,7 +345,9 @@ namespace PlantSim
 				const float FloweringHours = Strain.FloweringDays * Day;
 				if (FloweringHours > 0.f)
 				{
-					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Plant.Frame * BudCare * Hours / FloweringHours;
+					const float Creep = Stage == EStage::Ripe ? 1.f - Clamp01(Rules.RipeBudGrowthLoss) : 1.f;
+					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Clamp01(Plant.Frame) * BudCare * Creep
+						* NightBudGrowth(Plant, Strain, Rules) * Hours / FloweringHours;
 				}
 				Plant.FlowerStatHours += Hours;
 				Plant.FlowerCareSum += BudCare * Hours;
@@ -325,7 +395,7 @@ namespace PlantSim
 				}
 				break;
 			case EStage::Flowering:
-				if (Plant.FlowerProgress >= 1.f)
+				if (Ripeness(Plant, Strain, Rules) >= 1.f)
 				{
 					ChangeStage(Plant, EStage::Ripe);
 					Events |= Event::StageChanged;
@@ -333,8 +403,7 @@ namespace PlantSim
 				break;
 			case EStage::Ripe:
 			{
-				const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
-				if (Plant.FlowerProgress >= 1.f + Window)
+				if (Ripeness(Plant, Strain, Rules) >= 1.f + RipeWindow(Strain))
 				{
 					ChangeStage(Plant, EStage::Overripe);
 					Events |= Event::StageChanged;
@@ -356,6 +425,59 @@ namespace PlantSim
 			return Larger(Rules.MinMoisture, Rules.DryMoisture - (Progress - 1.f) * (Rules.DryMoisture - Rules.MinMoisture));
 		}
 
+		// Days on the line at speed 1 for this batch's buds, and for this batch as it dried.
+		float LineDryDays(const FBatch& Batch, const FRules& Rules)
+		{
+			return Rules.IdealDryDays * AtLeast(Batch.Thickness, 0.1f);
+		}
+
+		// How gentle a dry that took this many days was, 0 to 1. Fat buds are allowed longer.
+		float GentleDry(const FBatch& Batch, const FRules& Rules, float DaysToDry)
+		{
+			return Ramp(DaysToDry, 0.f, Rules.HarshDryDays * AtLeast(Batch.Thickness, 0.1f));
+		}
+
+		// How far a batch's drying has got, and the hours it would have taken. What a jar has aired
+		// out of the buds beyond that counts as time on the line.
+		void DrySoFar(const FBatch& Batch, const FRules& Rules, float& OutProgress, float& OutHours)
+		{
+			OutProgress = AtLeast(Batch.DryProgress, 0.f);
+			OutHours = Batch.DryingHours;
+			const float Span = Rules.WetMoisture - Rules.DryMoisture;
+			const float Aired = Span > 0.f ? Clamp01((Rules.WetMoisture - Batch.Moisture) / Span) : 0.f;
+			if (Aired > OutProgress)
+			{
+				OutHours += (Aired - OutProgress) * LineDryDays(Batch, Rules) * static_cast<float>(HoursPerDay);
+				OutProgress = Aired;
+			}
+		}
+
+		// Where there is a rail quicker than the line, jarring or selling before the buds are dry
+		// mustn't dodge what the rush costs: a batch that isn't judged yet is taken as if the whole
+		// dry went at its pace so far.
+		float GentleSoFar(const FBatch& Batch, const FRules& Rules)
+		{
+			if (Batch.DaysToDry >= 0.f || !(Rules.RailDryingSpeed > 1.f))
+			{
+				return 1.f;
+			}
+			float Progress = 0.f;
+			float Hours = 0.f;
+			DrySoFar(Batch, Rules, Progress, Hours);
+			if (!(Progress > 0.f) || !(Hours > 0.f))
+			{
+				return 1.f;
+			}
+			return GentleDry(Batch, Rules, Hours / static_cast<float>(HoursPerDay) / Progress);
+		}
+
+		// The share of a batch's smell that is left, counting what a rush so far will cost it.
+		float AromaShare(const FBatch& Batch, const FRules& Rules)
+		{
+			const float Gentle = GentleSoFar(Batch, Rules);
+			return Clamp01(Batch.AromaKeep) * (Gentle < 1.f ? Mix(Rules.FastDryAromaKeep, 1.f, Gentle) : 1.f);
+		}
+
 		float SmoothnessFromDrying(const FBatch& Batch, const FRules& Rules)
 		{
 			if (Batch.DrySmoothnessScore >= 0.f)
@@ -364,7 +486,7 @@ namespace PlantSim
 			}
 			// Never went through drying but already dry enough to sell: rules where the
 			// harvest comes off dry (demo version one) count it as a good dry.
-			return Batch.Moisture <= Rules.SellableMaxMoisture ? Rules.DrySmoothness : 0.f;
+			return Batch.Moisture <= Rules.SellableMaxMoisture ? Rules.DrySmoothness * GentleSoFar(Batch, Rules) : 0.f;
 		}
 	}
 
@@ -425,6 +547,27 @@ namespace PlantSim
 		return Plant;
 	}
 
+	void RollRipening(FPlant& Plant, const FRules& Rules, float Roll)
+	{
+		if (!(Rules.RipeningSpreadGameHours > 0.f))
+		{
+			return;
+		}
+		Plant.RipenShift = IsReal(Roll) ? 2.f * Clamp01(Roll) - 1.f : 0.f;
+	}
+
+	float Ripeness(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+	{
+		if (Plant.RipenShift == 0.f || !(Strain.FloweringDays > 0.f))
+		{
+			return Plant.FlowerProgress;
+		}
+		// A save may hold any number; a seed is at most the whole spread early or late.
+		const float Shift = IsReal(Plant.RipenShift) ? Larger(-1.f, Smaller(Plant.RipenShift, 1.f)) : 0.f;
+		const float Hours = Shift * Rules.RipeningSpreadGameHours;
+		return Plant.FlowerProgress - Hours * Rules.BiologySpeed / (Strain.FloweringDays * static_cast<float>(HoursPerDay));
+	}
+
 	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& InLight,
 		const FSurroundings& Surroundings)
 	{
@@ -448,9 +591,10 @@ namespace PlantSim
 		const bool bWasHungry = Plant.Feed < Rules.FeedComfortMin;
 		const bool bIsSeed = Plant.Stage == EStage::Seed;
 
-		// Light follows the in-game clock.
-		RecordLight(Plant, Light.Intensity);
-		const float Daily = DailyLight(Plant, Rules);
+		// Light follows the in-game clock. Room light that got in while the lamp was off is on the
+		// record too, at a level far too low to grow on: a plant can't tell it from a lamp.
+		RecordLight(Plant, Light.Intensity > 0.f || !Surroundings.bRoomLight ? Light.Intensity : Rules.RoomLightLevel);
+		const float Daily = DailyLight(Plant, Strain, Rules);
 		Plant.LastDailyLight = Daily;
 
 		// Water, food, stress and health run on in-game time, whatever the biology speed.
@@ -474,7 +618,7 @@ namespace PlantSim
 		const float FrameCare = Smaller(Smaller(Smaller(WaterOk, FoodOk), Starving), Condition) * Plant.Health;
 		const float BudCare = Daily * Smaller(Smaller(WaterOk, FoodOk), Condition) * Plant.Health;
 
-		Plant.Feed = AtLeast(Plant.Feed - Strain.FeedUsePerGameDay * Rules.FeedUseMultiplier * Plant.Frame * BudCare / Day, 0.f);
+		Plant.Feed = Smaller(AtLeast(Plant.Feed - Strain.FeedUsePerGameDay * Rules.FeedUseMultiplier * Plant.Frame * BudCare / Day, 0.f), MostSoilFood);
 
 		const float Worst = Smaller(Smaller(Smaller(WaterOk, FoodOk), Smaller(Starving, 1.f - LampBurn)), Condition);
 		const float Shrug = 1.f - Clamp01(Strain.Hardiness / 100.f);
@@ -483,6 +627,21 @@ namespace PlantSim
 			// A mild problem only stresses the plant; a bad one also injures it.
 			const float Deficit = (Rules.StressThreshold - Worst) / Rules.StressThreshold;
 			Plant.Stress += Deficit * Rules.StressGainPerGameDay * Shrug / Day;
+			// What the buyer may taste later: each thing that is stressing it gets its own tally.
+			const auto Count = [&Plant, &Rules, Shrug, Day](ETrouble Trouble, float Score)
+			{
+				if (Score < Rules.StressThreshold && IsFloweringStage(Plant.Stage))
+				{
+					Plant.TroubleStress[static_cast<int>(Trouble)] +=
+						(Rules.StressThreshold - Score) / Rules.StressThreshold * Rules.StressGainPerGameDay * Shrug / Day;
+				}
+			};
+			const bool bShortOfFood = Plant.Feed < Rules.FeedComfortMin;
+			Count(Plant.Water < Rules.WaterComfortMin ? ETrouble::Dry : ETrouble::Soaked, WaterOk);
+			Count(ETrouble::Hungry, bShortOfFood ? FoodOk : 1.f);
+			// Too much food and a close lamp burn it the same way, so only the worse one counts.
+			Count(ETrouble::Burnt, Smaller(bShortOfFood ? 1.f : FoodOk, 1.f - LampBurn));
+			Count(ETrouble::Dim, Starving);
 			if (Worst < Rules.DamageThreshold)
 			{
 				const float Damage = (Rules.DamageThreshold - Worst) / Rules.DamageThreshold;
@@ -533,6 +692,12 @@ namespace PlantSim
 		{
 			TendNights(Plant, Strain, Rules, Events);
 		}
+		if (Plant.Stage == EStage::Flowering || Plant.Stage == EStage::Ripe)
+		{
+			// What a buyer will find in the bud, counted as the share of a day's bud growth it cost.
+			Plant.TroubleStress[static_cast<int>(ETrouble::BrokenNights)] += (1.f - NightBudGrowth(Plant, Strain, Rules)) / Day;
+			Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] += (1.f - Clamp01(Strain.BudGrowthShare)) / Day;
+		}
 
 		// Growth and stages run on biological time.
 		const float BioHours = AtLeast(Rules.BiologySpeed, 0.f);
@@ -571,7 +736,15 @@ namespace PlantSim
 		{
 			return;
 		}
-		Plant.Feed += AtLeast(Amount, 0.f);
+		Plant.Feed = Smaller(Plant.Feed + AtLeast(Amount, 0.f), MostSoilFood);
+	}
+
+	void FeedCapfuls(FPlant& Plant, const FRules& Rules, float Capfuls)
+	{
+		if (IsReal(Capfuls))
+		{
+			Feed(Plant, Smaller(Rules.FeedPerCapful * AtLeast(Capfuls, 0.f), MostSoilFood));
+		}
 	}
 
 	float BrokenNightGain(const FStrain& Strain, const FRules& Rules)
@@ -655,8 +828,10 @@ namespace PlantSim
 
 		const bool bHasStats = Plant.FlowerStatHours > 0.f;
 		const float AverageCare = bHasStats ? Plant.FlowerCareSum / Plant.FlowerStatHours : 0.f;
-		const float AverageStress = bHasStats ? Plant.FlowerStressSum / Plant.FlowerStatHours : Plant.Stress;
-		const float AverageLight = bHasStats ? Plant.FlowerLightSum / Plant.FlowerStatHours : Plant.LastDailyLight;
+		// Shares of 1, whatever a damaged save holds: a huge sum over a tiny count would
+		// otherwise come out as no number at all.
+		const float AverageStress = bHasStats ? Clamp01(Plant.FlowerStressSum / Plant.FlowerStatHours) : Plant.Stress;
+		const float AverageLight = bHasStats ? Clamp01(Plant.FlowerLightSum / Plant.FlowerStatHours) : Plant.LastDailyLight;
 
 		const float CareShare = Clamp01(1.f
 			- Rules.PotencyStressPenalty * AverageStress
@@ -668,9 +843,75 @@ namespace PlantSim
 		Batch.Moisture = Rules.WetMoisture;
 		Batch.PotencyPercent = Strain.PotencyPercent * RipenessPotencyShare(Plant, Strain, Rules) * CareShare;
 		Batch.Care = Clamp01(AverageCare);
+		Batch.Light = Clamp01(AverageLight);
 		Batch.AromaPotential = Strain.AromaPotential;
 		Batch.Consistency = Strain.Stability;
 		Batch.TrimQuality = Clamp01(TrimQuality);
+		// 1 anywhere in the ripe window, the seed's own hour included, so over 1 means it stood too long.
+		const float AtCut = Ripeness(Plant, Strain, Rules);
+		Batch.CutRipeness = AtCut > 1.f ? AtLeast(AtCut - RipeWindow(Strain), 1.f) : AtLeast(AtCut, 0.f);
+		// Kept apart, so the bud's story can tell what the hour took inside the window from what the grow did.
+		Batch.AmberLoss = AtCut > 1.f ? Rules.AmberPotencyLoss * AmberShareAt(AtCut, RipeWindow(Strain)) : 0.f;
+		for (int Trouble = 1; Trouble < TroubleCount; ++Trouble)
+		{
+			if (Plant.TroubleStress[Trouble] > Batch.WorstTroubleStress)
+			{
+				Batch.WorstTrouble = static_cast<ETrouble>(Trouble);
+				Batch.WorstTroubleStress = Plant.TroubleStress[Trouble];
+			}
+		}
+		// Whoever breaks a bud open finds the seeds before anything else.
+		if (Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] > 0.f)
+		{
+			Batch.WorstTrouble = ETrouble::Seeded;
+			Batch.WorstTroubleStress = Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)];
+		}
+		// A heavier harvest off the same pot has fatter buds, which dry slower.
+		if (Rules.UsualHarvestGrams > 0.f)
+		{
+			Batch.Thickness = Smaller(1.f + Rules.FatBudDrying * (AtLeast(Batch.DryGrams, 0.f) / Rules.UsualHarvestGrams - 1.f), 100.f);
+		}
+		OutBatch = Batch;
+		return true;
+	}
+
+	bool HangBatch(FBatch& Batch, const FRules&, bool bOnRail, float TouchingShare)
+	{
+		if (Batch.Stage != EBatchStage::Drying || !IsReal(TouchingShare))
+		{
+			return false;
+		}
+		Batch.bOnRail = bOnRail;
+		Batch.Touching = Clamp01(TouchingShare);
+		return true;
+	}
+
+	EStemSign StemSign(const FBatch& Batch, const FRules& Rules)
+	{
+		if (Batch.DryProgress < 1.f)
+		{
+			return EStemSign::Bends;
+		}
+		const float LineDays = LineDryDays(Batch, Rules);
+		const float PastDays = LineDays * (Batch.DryProgress - 1.f);
+		return PastDays <= Rules.SnapDays ? EStemSign::Snaps : EStemSign::Crumbles;
+	}
+
+	bool GiftBranch(const FStrain& Strain, const FRules& Rules, float GramsOnceDry, float Quality, FBatch& OutBatch)
+	{
+		if (!IsReal(GramsOnceDry) || !IsReal(Quality) || !(GramsOnceDry > 0.f) || !(Quality > 0.f))
+		{
+			return false;
+		}
+		const float Grown = Clamp01(Quality);
+		FBatch Batch;
+		Batch.DryGrams = GramsOnceDry * (1.f - Rules.DryMoisture);
+		Batch.Moisture = Rules.WetMoisture;
+		Batch.PotencyPercent = Strain.PotencyPercent * Grown;
+		Batch.Care = Grown;
+		Batch.AromaPotential = Strain.AromaPotential;
+		Batch.Consistency = Strain.Stability;
+		Batch.TrimQuality = Grown;
 		OutBatch = Batch;
 		return true;
 	}
@@ -695,14 +936,21 @@ namespace PlantSim
 				Batch.DryingHours += Hours;
 				if (Rules.IdealDryDays > 0.f)
 				{
-					Batch.DryProgress += Speed * Hours / (Rules.IdealDryDays * Day);
+					const float Spot = Batch.bOnRail ? AtLeast(Rules.RailDryingSpeed, 0.f) : 1.f;
+					Batch.DryProgress += Speed * Spot * Hours / (LineDryDays(Batch, Rules) * Day);
+				}
+				// Branches that touch hold the damp between them.
+				if (Batch.DryProgress < 1.f)
+				{
+					Batch.MoldDays += Clamp01(Batch.Touching) * Rules.TouchingMoldPerDay * Hours / Day;
 				}
 
 				if (Batch.DryProgress >= 1.f && Batch.DaysToDry < 0.f)
 				{
-					// The first moment it is dry decides how harsh the dry was.
+					// The first moment it is dry decides how harsh the dry was: the fewer days it
+					// took, the more smoothness and smell it cost.
 					Batch.DaysToDry = Batch.DryingHours / Day;
-					const float Gentle = Ramp(Batch.DaysToDry, 0.f, Rules.HarshDryDays);
+					const float Gentle = GentleDry(Batch, Rules, Batch.DaysToDry);
 					Batch.AromaKeep *= Mix(Rules.FastDryAromaKeep, 1.f, Gentle);
 					Batch.DrySmoothnessScore = Rules.DrySmoothness * Gentle;
 				}
@@ -711,7 +959,8 @@ namespace PlantSim
 					Batch.AromaKeep -= Rules.OverDryAromaLossPerDay * Hours / Day;
 				}
 
-				if (Batch.DryProgress < 1.f && Batch.DryingHours > Rules.MoldDryDays * Day)
+				// Fat buds are allowed their longer time before slow turns to mold.
+				if (Batch.DryProgress < 1.f && Batch.DryingHours > Rules.MoldDryDays * AtLeast(Batch.Thickness, 1.f) * Day)
 				{
 					Batch.MoldDays += Hours / Day;
 				}
@@ -719,11 +968,34 @@ namespace PlantSim
 			}
 			else
 			{
-				Batch.CureHours += Hours;
 				const float Activity = JarWaterActivity(Batch, Rules);
-				if (Activity > Rules.JarMoldActivity)
+				// The damp inside keeps coming out to the surface, lid on or off.
+				const float Rising = Batch.SweatInside * Clamp01(Rules.SweatRisePerDay * Hours / Day);
+				Batch.SweatInside -= Rising;
+				Batch.Sweat += Rising;
+				if (Batch.bLidOff)
 				{
-					Batch.MoldDays += Hours / Day;
+					Batch.Sweat *= 1.f - Clamp01(Rules.SweatAirPerDay * Hours / Day);
+					Batch.AromaKeep -= Rules.LidOffAromaLossPerDay * Hours / Day;
+					// And the buds go on drying, at JarDryingPace of the line, as far as dry.
+					const float LineHours = LineDryDays(Batch, Rules) * Day;
+					if (Batch.Moisture > Rules.DryMoisture && LineHours > 0.f)
+					{
+						const float Lost = Rules.JarDryingPace * (Rules.WetMoisture - Rules.DryMoisture) * Hours / LineHours;
+						Batch.Moisture = Larger(Rules.DryMoisture, Batch.Moisture - Lost);
+					}
+				}
+				else
+				{
+					Batch.CureHours += Hours;
+					if (Activity > Rules.JarMoldActivity)
+					{
+						Batch.MoldDays += Rules.DampJarMoldPace * Hours / Day;
+					}
+					if (Batch.Sweat >= 1.f)
+					{
+						Batch.AromaKeep -= Rules.SweatAromaLossPerDay * Batch.SweatInside * Hours / Day;
+					}
 				}
 				if (Activity < Rules.JarDryActivity)
 				{
@@ -734,20 +1006,87 @@ namespace PlantSim
 		}
 	}
 
-	void MoveToJar(FBatch& Batch)
+	void MoveToJar(FBatch& Batch, const FRules& Rules)
 	{
+		if (Batch.Stage != EBatchStage::Drying)
+		{
+			return;
+		}
 		Batch.Stage = EBatchStage::Curing;
+		// The wetter it goes in, the more there is to sweat out.
+		const float Wetness = Rules.DryMoisture > 0.f ? Clamp01(Batch.Moisture) / Rules.DryMoisture : 1.f;
+		Batch.SweatInside = Smaller(Rules.SweatAtSnap * Wetness, 100.f);
+		Batch.Sweat = 0.f;
+		Batch.bLidOff = false;
+		Batch.bAired = false;
+	}
+
+	bool BackToLine(FBatch& Batch, const FRules& Rules)
+	{
+		if (Batch.Stage != EBatchStage::Curing)
+		{
+			return false;
+		}
+		// What the jar's airing already dried counts as time on the line. Buds aired below dry
+		// stay that dry: past 1 the line gives the same moisture back.
+		DrySoFar(Batch, Rules, Batch.DryProgress, Batch.DryingHours);
+		const float Below = Rules.DryMoisture - Rules.MinMoisture;
+		if (Batch.Moisture < Rules.DryMoisture && Below > 0.f)
+		{
+			Batch.DryProgress = Larger(Batch.DryProgress, 1.f + Clamp01((Rules.DryMoisture - Batch.Moisture) / Below));
+		}
+		Batch.Stage = EBatchStage::Drying;
+		Batch.bOnRail = false;
+		Batch.Touching = 0.f;
+		Batch.CureHours = 0.f;
+		Batch.Sweat = 0.f;
+		Batch.SweatInside = 0.f;
+		Batch.bLidOff = false;
+		Batch.bAired = false;
+		return true;
+	}
+
+	bool SetLid(FBatch& Batch, const FRules& Rules, bool bOff)
+	{
+		if (Batch.Stage != EBatchStage::Curing)
+		{
+			return false;
+		}
+		if (bOff && !Batch.bLidOff)
+		{
+			Burp(Batch, Rules);
+		}
+		Batch.bLidOff = bOff;
+		return true;
+	}
+
+	EJarSign JarSign(const FBatch& Batch, const FRules& Rules)
+	{
+		if (Batch.Stage != EBatchStage::Curing)
+		{
+			return EJarSign::Crisp;
+		}
+		if (JarWaterActivity(Batch, Rules) > Rules.JarMoldActivity)
+		{
+			return EJarSign::Fog;
+		}
+		return Batch.Sweat >= 1.f ? EJarSign::Soft : EJarSign::Crisp;
 	}
 
 	void Burp(FBatch& Batch, const FRules& Rules)
 	{
-		if (Batch.Stage == EBatchStage::Curing && Batch.Moisture > Rules.RoomMoisture)
+		if (Batch.Stage != EBatchStage::Curing || Batch.bLidOff)
+		{
+			return;
+		}
+		Batch.bAired = true;
+		if (Batch.Moisture > Rules.RoomMoisture)
 		{
 			const float Aired = Batch.Moisture - Clamp01(Rules.BurpExchange) * (Batch.Moisture - Rules.RoomMoisture);
 			// Water needs time to leave a bud. However often the lid comes off, the buds stay at least as
-			// damp as they'd be if they had hung on the line for as long as they've been in the jar.
-			const float DryHours = Rules.IdealDryDays * static_cast<float>(HoursPerDay);
-			const float OnTheLine = Batch.DryProgress + (DryHours > 0.f ? Batch.CureHours / DryHours : 0.f);
+			// damp as they'd be if they had hung on the line for JarDryingPace of the time they've been in the jar.
+			const float DryHours = LineDryDays(Batch, Rules) * static_cast<float>(HoursPerDay);
+			const float OnTheLine = Batch.DryProgress + (DryHours > 0.f ? Rules.JarDryingPace * Batch.CureHours / DryHours : 0.f);
 			Batch.Moisture = Smaller(Batch.Moisture, Larger(Aired, MoistureForProgress(OnTheLine, Rules)));
 		}
 	}
@@ -805,7 +1144,7 @@ namespace PlantSim
 		Quality.Potency = 100.f * Clamp01(Batch.PotencyPercent * Rules.PotencyScorePerPercent / 100.f);
 		Quality.Aroma = 100.f * Clamp01(Batch.AromaPotential / 100.f
 			* Mix(1.f - Rules.AromaCareWeight, 1.f, Batch.Care)
-			* Clamp01(Batch.AromaKeep));
+			* AromaShare(Batch, Rules));
 		Quality.Look = 100.f * Clamp01(Mix(Batch.Care, Batch.TrimQuality, Rules.LookTrimWeight));
 
 		float Smoothness = SmoothnessFromDrying(Batch, Rules);
@@ -832,6 +1171,9 @@ namespace PlantSim
 				+ Quality.Consistency * Rules.WeightConsistency) / WeightSum;
 		}
 		Quality.Grade = GradeForScore(Quality.Overall, Rules);
+		Quality.CutRipeness = Batch.CutRipeness;
+		Quality.WorstTrouble = Batch.WorstTrouble;
+		Quality.WorstTroubleStress = Batch.WorstTroubleStress;
 		Quality.bReadyToSell = Batch.DryGrams > 0.f && Batch.Moisture <= Rules.SellableMaxMoisture;
 		Quality.WeightGrams = WeightGrams(Batch);
 		return Quality;
@@ -853,6 +1195,10 @@ namespace PlantSim
 		Look.Legginess = Plant.Legginess;
 		Look.bMaleFlowers = Plant.bMaleFlowers;
 		Look.MaleFlowersOpen = Plant.bMaleFlowers ? Clamp01(Plant.MaleFlowersOpen) : 0.f;
+		Look.bNightLeaves = IsFloweringStage(Plant.Stage) && Plant.NightTrouble > 0.f;
+		// It would be flowering already if it had had its night: only that is missing.
+		Look.bWaitingForNight = Plant.Stage == EStage::Vegetative && Strain.FloweringType == EFloweringType::Photoperiod
+			&& Strain.MaxDryYieldGrams > 0.f && Plant.StageHours >= Strain.VegDays * static_cast<float>(HoursPerDay);
 		Look.WaterLevel = Plant.Water;
 
 		if (Plant.Stage == EStage::Dead)
@@ -867,10 +1213,17 @@ namespace PlantSim
 		}
 
 		// Trichomes under a loupe: clear while the buds fill, all cloudy at ripe, then turning
-		// amber, half amber by the end of the ripe window. This is only what the player sees.
+		// amber, half amber by the end of the ripe window. The harvest loses potency by the same
+		// amber share (AmberPotencyLoss), so the loupe can't mislead.
 		if (IsFloweringStage(Plant.Stage) || (Plant.Stage == EStage::Dead && Plant.FlowerProgress > 0.f))
 		{
-			const float Progress = Plant.FlowerProgress;
+			const float Progress = Ripeness(Plant, Strain, Rules);
+			if (Rules.HairsBrownRipeness > 0.f)
+			{
+				const float Span = Rules.HairsBrownRipeness - Rules.HairsTurnRipeness;
+				Look.BrownHairShare = Span > 0.f ? Clamp01((Progress - Rules.HairsTurnRipeness) / Span)
+					: Progress >= Rules.HairsBrownRipeness ? 1.f : 0.f;
+			}
 			if (Progress < 1.f)
 			{
 				Look.CloudyShare = Clamp01(Progress);
@@ -879,8 +1232,7 @@ namespace PlantSim
 			}
 			else
 			{
-				const float Window = Strain.FloweringDays > 0.f ? Strain.RipeWindowDays / Strain.FloweringDays : 0.f;
-				Look.AmberShare = Window > 0.f ? Clamp01(0.5f * (Progress - 1.f) / Window) : 1.f;
+				Look.AmberShare = AmberShareAt(Progress, RipeWindow(Strain));
 				Look.CloudyShare = 1.f - Look.AmberShare;
 				Look.ClearShare = 0.f;
 			}
@@ -902,7 +1254,7 @@ namespace PlantSim
 			StageShare = Rules.SmellVegFactor;
 			break;
 		case EStage::Flowering:
-			StageShare = Mix(Rules.SmellVegFactor, 1.f, Clamp01(Plant.FlowerProgress));
+			StageShare = Mix(Rules.SmellVegFactor, 1.f, Clamp01(Ripeness(Plant, Strain, Rules)));
 			break;
 		case EStage::Ripe:
 		case EStage::Overripe:
@@ -918,6 +1270,6 @@ namespace PlantSim
 		{
 			return 0.f;
 		}
-		return Rules.SmellAtRipe * Clamp01(Batch.AromaPotential / 100.f) * Clamp01(Batch.AromaKeep);
+		return Rules.SmellAtRipe * Clamp01(Batch.AromaPotential / 100.f) * AromaShare(Batch, Rules);
 	}
 }

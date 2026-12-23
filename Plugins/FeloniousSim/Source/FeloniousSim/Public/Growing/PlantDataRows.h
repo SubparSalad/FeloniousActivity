@@ -200,6 +200,10 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Food")
 	float FeedUseMultiplier = 0.f;
 
+	/** Soil food one capful of plant food adds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Food")
+	float FeedPerCapful = 0.f;
+
 	/** Lit hours a day that count as a full day before flowering. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float VegLightHours = 0.f;
@@ -227,6 +231,14 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	/** In-game days from male flowers showing to opening: the player's time to pick them off. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float MaleFlowersOpenGameDays = 0.f;
+
+	/** How fast buds fill while night trouble is full, whether or not the male flowers were picked off. 1 is no slower. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float FullNightTroubleBudGrowth = 1.f;
+
+	/** What an hour of room light on a plant in the dark goes on its record as: enough to break its night, too little to grow on. 0 means the room's light never reaches a plant. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float RoomLightLevel = 0.f;
 
 	/** Daily light below this stresses the plant. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
@@ -271,6 +283,26 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	/** Share of potency lost per day past the ripe window. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
 	float OverripePotencyLossPerDay = 0.f;
+
+	/** Share of potency gone if every resin head were amber. 0 keeps strength flat through the window. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float AmberPotencyLoss = 0.f;
+
+	/** Share of the bud growth rate lost once ripe, so weight only creeps on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float RipeBudGrowthLoss = 0.f;
+
+	/** The most in-game hours a seed ripens early or late. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float RipeningSpreadGameHours = 0.f;
+
+	/** Ripeness (1 is ripe) where the white hairs start to brown. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float HairsTurnRipeness = 0.f;
+
+	/** Ripeness where they have all browned. 0 shows no browning. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float HairsBrownRipeness = 0.f;
 
 	/** Potency share lost at full stress through flowering. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
@@ -372,6 +404,54 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
 	float MoldSafetyLossPerDay = 0.f;
 
+	/** How fast the rail by the lamp dries, the line being 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float RailDryingSpeed = 1.f;
+
+	/** Bud dry matter of a usual harvest: its buds take IdealDryDays on the line. 0 for no difference. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float UsualHarvestGrams = 0.f;
+
+	/** How much longer a fatter harvest takes to dry: 0.5 is half as much longer as it is bigger. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float FatBudDrying = 0.f;
+
+	/** Days of mold per day that branches touch while still damp. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float TouchingMoldPerDay = 0.f;
+
+	/** Days past dry that a bent stem still snaps, before the buds crumble. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Drying")
+	float SnapDays = 0.f;
+
+	/** The fastest a jar with its lid lifted dries, the line being 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float JarDryingPace = 1.f;
+
+	/** Days of mold per day in a jar that is too damp. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float DampJarMoldPace = 1.f;
+
+	/** Damp still inside buds jarred at the snap, in times they can turn soft. 0 for no sweat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float SweatAtSnap = 0.f;
+
+	/** Share of the damp inside that reaches the surface per day. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float SweatRisePerDay = 0.f;
+
+	/** Share of the surface damp that leaves per day with the lid off. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float SweatAirPerDay = 0.f;
+
+	/** Aroma share lost per day under a closed lid while soft, for each softening still inside. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float SweatAromaLossPerDay = 0.f;
+
+	/** Aroma share lost per day with the lid off. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curing")
+	float LidOffAromaLossPerDay = 0.f;
+
 	/** Smell of a ripe plant, or of drying or jarred buds, with aroma 100. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Smell")
 	float SmellAtRipe = 0.f;
@@ -453,6 +533,10 @@ struct FELONIOUSSIM_API FPlantLook
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	bool bHasPlant = false;
 
+	/** True when the save isn't keeping up with this pot, so its plant can't be harvested: a red message says why. Ask Can Harvest before offering a cut. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bNotBeingSaved = false;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	EPlantStage Stage = EPlantStage::Seed;
 
@@ -491,6 +575,14 @@ struct FELONIOUSSIM_API FPlantLook
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float MaleFlowersOpen = 0.f;
 
+	/** New leaf among the buds after a broken night. It stays until good nights have undone it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bNightLeaves = false;
+
+	/** Two white hairs where a leaf meets the stem: old enough to flower, and only a whole unbroken night is missing. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant")
+	bool bWaitingForNight = false;
+
 	/** 0 to 1: how wet the soil is; dark soil when high. */
 	UPROPERTY(BlueprintReadOnly, Category = "Plant")
 	float WaterLevel = 0.f;
@@ -504,6 +596,10 @@ struct FELONIOUSSIM_API FPlantLook
 
 	UPROPERTY(BlueprintReadOnly, Category = "Plant|Trichomes")
 	float AmberShare = 0.f;
+
+	/** 0 to 1: hairs turned from white to orange-brown. They turn before the resin does. */
+	UPROPERTY(BlueprintReadOnly, Category = "Plant|Trichomes")
+	float BrownHairShare = 0.f;
 
 	static FPlantLook FromModel(const PlantSim::FLook& Look);
 };
@@ -524,6 +620,10 @@ struct FELONIOUSSIM_API FProductBatchView
 	/** 0 to 1: share of the weight that is water. Fresh buds are wet; dry ones crisp. */
 	UPROPERTY(BlueprintReadOnly, Category = "Batch")
 	float Moisture = 0.f;
+
+	/** True when the save isn't keeping up with these buds (or couldn't load them), so none can be taken: a red message says why. Ask Can Take Product before offering it. */
+	UPROPERTY(BlueprintReadOnly, Category = "Batch")
+	bool bNotBeingSaved = false;
 };
 
 /** A batch's report card. Only the server knows it; what players learn of it is up to the game. */

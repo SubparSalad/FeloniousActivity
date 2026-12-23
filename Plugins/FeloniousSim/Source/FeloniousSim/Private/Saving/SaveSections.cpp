@@ -20,6 +20,8 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/InvestigatorSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -35,8 +37,8 @@ namespace SaveSim
 	// If one of these fails to compile, a field was added to the plant or batch model.
 	// Add it to WritePlantModel and ReadPlantModel (or the batch pair) below with a new
 	// field number, then update the size here. That keeps every field in the save.
-	static_assert(sizeof(PlantSim::FPlant) == 204, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
-	static_assert(sizeof(PlantSim::FBatch) == 64, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FPlant) == 240, "PlantSim::FPlant changed: save its new field in SaveSections.cpp, then update this size.");
+	static_assert(sizeof(PlantSim::FBatch) == 108, "PlantSim::FBatch changed: save its new field in SaveSections.cpp, then update this size.");
 
 	namespace
 	{
@@ -99,6 +101,10 @@ namespace SaveSim
 			constexpr std::uint16_t NightTrouble = 26;
 			constexpr std::uint16_t MaleFlowers = 27;
 			constexpr std::uint16_t MaleFlowersOpen = 28;
+			// Stress by trouble. A save from before it has none counted.
+			constexpr std::uint16_t TroubleStress = 29;
+			// The seed's own ripening. A save from before it has none, and loads on the strain's hour.
+			constexpr std::uint16_t RipenShift = 30;
 		}
 
 		namespace BatchField
@@ -127,6 +133,22 @@ namespace SaveSim
 			constexpr std::uint16_t MoldDays = 14;
 			constexpr std::uint16_t CureHours = 15;
 			constexpr std::uint16_t Taint = 16; // from demo version 4; left out of a clean batch, and reads as 0
+			// What the grow was like. A harvest from before these reads as not known and no trouble.
+			constexpr std::uint16_t CutRipeness = 17;
+			constexpr std::uint16_t WorstTrouble = 18;
+			constexpr std::uint16_t WorstTroubleStress = 19;
+			// How it hung and the sweat. Each is left out while it has its plain value, so a save from
+			// before them reads as a batch hung on the line with a dry, closed jar, and version one's
+			// save stays as it was.
+			constexpr std::uint16_t OnRail = 32;
+			constexpr std::uint16_t Touching = 33;
+			constexpr std::uint16_t Thickness = 34;
+			constexpr std::uint16_t Sweat = 35;
+			constexpr std::uint16_t SweatInside = 36;
+			constexpr std::uint16_t LidOff = 37;
+			constexpr std::uint16_t Aired = 38;
+			constexpr std::uint16_t Light = 48; // after the drying line's and the jar's 32 to 47
+			constexpr std::uint16_t AmberLoss = 49;
 		}
 
 		// Reads floats and remembers whether any of them was not a real number of a
@@ -268,6 +290,15 @@ namespace SaveSim
 			Out.WriteBool(MaleFlowers, Plant.bMaleFlowers);
 			Out.WriteFloat(MaleFlowersOpen, Plant.MaleFlowersOpen);
 		}
+		// Left out of a plant nothing has troubled, the same way.
+		if (std::any_of(std::begin(Plant.TroubleStress), std::end(Plant.TroubleStress), [](float Added) { return Added != 0.f; }))
+		{
+			Out.WriteFloats(TroubleStress, Plant.TroubleStress, PlantSim::TroubleCount);
+		}
+		if (Plant.RipenShift != 0.f)
+		{
+			Out.WriteFloat(RipenShift, Plant.RipenShift);
+		}
 	}
 
 	bool ReadPlantModel(const FFieldReader& In, PlantSim::FPlant& Out, std::string& OutProblem)
@@ -311,6 +342,7 @@ namespace SaveSim
 		Float(FlowerLightSum, Plant.FlowerLightSum);
 		Float(NightTrouble, Plant.NightTrouble);
 		Float(MaleFlowersOpen, Plant.MaleFlowersOpen);
+		Float(RipenShift, Plant.RipenShift);
 		In.ReadBool(MaleFlowers, Plant.bMaleFlowers);
 		In.ReadInt32(NightHours, Plant.NightHours);
 
@@ -332,7 +364,14 @@ namespace SaveSim
 		// Health is a share of 1 that an hour's growth is multiplied by, and the hours the
 		// plant has grown are divided by, so a few below zero would divide by nothing.
 		const bool bGrowthOk = std::fabs(Plant.Health) <= Limits::HighestShare && Plant.GrowthHours >= 0.f;
-		if (!Float.bAllGood || !bHistoryOk || !bGrowthOk)
+		// A save from a game with fewer troubles has a shorter list. One with more has a longer one, and keeps the ones this game knows.
+		In.ReadFloats(TroubleStress, Plant.TroubleStress, PlantSim::TroubleCount);
+		bool bTroubleOk = true;
+		for (float Added : Plant.TroubleStress)
+		{
+			bTroubleOk = bTroubleOk && Limits::IsAmount(Added);
+		}
+		if (!Float.bAllGood || !bHistoryOk || !bGrowthOk || !bTroubleOk)
 		{
 			OutProblem = "The plant in the save is damaged.";
 			return false;
@@ -371,7 +410,7 @@ namespace SaveSim
 		template <typename TFields, typename TGenes>
 		void GenesFields(TFields& Fields, TGenes& Genes)
 		{
-			auto& [bHasGenome, Line, Genome, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded, PollinatedAtProgress, Father,
+			auto& [bHasGenome, Line, Genome, Evenness, Luck, Scent, bClone, CloneVigor, MotherFatigue, bSexReversed, bSeeded, PollinatedAtProgress, Father,
 				bFatherSexReversed] = Genes;
 			// Line isn't saved: it is the strain row's numbers, and PlantSim::RestoreLine puts them back.
 			Fields.Must(1);
@@ -387,6 +426,7 @@ namespace SaveSim
 			Fields.Share(10, PollinatedAtProgress);
 			Fields.Object(11, [&Genes](auto& Inner) { GenomeFields(Inner, Genes.Father); });
 			Fields.Bool(12, bFatherSexReversed);
+			Fields.Share(13, Evenness);
 		}
 	}
 
@@ -401,6 +441,12 @@ namespace SaveSim
 		PlantSim::FPlantGenes Genes;
 		FFieldsIn Fields(In);
 		GenesFields(Fields, Genes);
+		if (!In.Has(13))
+		{
+			// A save from before Evenness: its strains' own Stability is exact for a bought seed,
+			// a little low for a first cross and too high for most later ones, whose parents aren't saved.
+			Genes.Evenness = Genes.Genome.FounderStability;
+		}
 		if (!Fields.IsGood())
 		{
 			OutProblem = "The plant's genes in the save are damaged.";
@@ -525,6 +571,49 @@ namespace SaveSim
 		{
 			Out.WriteFloat(Taint, Batch.Taint);
 		}
+		const auto Changed = [&Out](std::uint16_t Tag, float Value, float Plain)
+		{
+			if (Value != Plain)
+			{
+				Out.WriteFloat(Tag, Value);
+			}
+		};
+		if (Batch.bOnRail)
+		{
+			Out.WriteBool(OnRail, true);
+		}
+		Changed(Touching, Batch.Touching, 0.f);
+		Changed(Thickness, Batch.Thickness, 1.f);
+		Changed(Sweat, Batch.Sweat, 0.f);
+		Changed(SweatInside, Batch.SweatInside, 0.f);
+		if (Batch.bLidOff)
+		{
+			Out.WriteBool(LidOff, true);
+		}
+		if (Batch.bAired)
+		{
+			Out.WriteBool(Aired, true);
+		}
+		if (Batch.CutRipeness != PlantSim::FBatch{}.CutRipeness)
+		{
+			Out.WriteFloat(CutRipeness, Batch.CutRipeness);
+		}
+		if (Batch.WorstTrouble != PlantSim::ETrouble::None)
+		{
+			Out.WriteInt32(WorstTrouble, static_cast<std::int32_t>(Batch.WorstTrouble));
+		}
+		if (Batch.WorstTroubleStress != 0.f)
+		{
+			Out.WriteFloat(WorstTroubleStress, Batch.WorstTroubleStress);
+		}
+		if (Batch.Light != PlantSim::FBatch{}.Light)
+		{
+			Out.WriteFloat(Light, Batch.Light);
+		}
+		if (Batch.AmberLoss != 0.f)
+		{
+			Out.WriteFloat(AmberLoss, Batch.AmberLoss);
+		}
 	}
 
 	bool ReadBatchModel(const FFieldReader& In, PlantSim::FBatch& Out, std::string& OutProblem)
@@ -561,11 +650,28 @@ namespace SaveSim
 		Float(MoldDays, Batch.MoldDays);
 		Float(CureHours, Batch.CureHours);
 		Float(Taint, Batch.Taint);
-		if (!Float.bAllGood)
+		Float(CutRipeness, Batch.CutRipeness);
+		Float(WorstTroubleStress, Batch.WorstTroubleStress);
+		Float(Light, Batch.Light);
+		Float(AmberLoss, Batch.AmberLoss);
+		std::int32_t TroubleValue = 0;
+		In.ReadInt32(WorstTrouble, TroubleValue);
+		In.ReadBool(OnRail, Batch.bOnRail);
+		Float(Touching, Batch.Touching);
+		Float(Thickness, Batch.Thickness);
+		Float(Sweat, Batch.Sweat);
+		Float(SweatInside, Batch.SweatInside);
+		In.ReadBool(LidOff, Batch.bLidOff);
+		In.ReadBool(Aired, Batch.bAired);
+		// The drying and jar numbers are multiplied into others, so each has to stay a sensible size.
+		const auto Within = [](float Value, float Most) { return Value >= 0.f && Value <= Most; };
+		if (!Float.bAllGood || TroubleValue < 0 || !Within(Batch.Touching, 1.f) || !Within(Batch.Thickness, Limits::HighestShare)
+			|| !Within(Batch.Sweat, Limits::HighestShare) || !Within(Batch.SweatInside, Limits::HighestShare))
 		{
 			OutProblem = "The harvested batch in the save is damaged.";
 			return false;
 		}
+		Batch.WorstTrouble = TroubleValue < PlantSim::TroubleCount ? static_cast<PlantSim::ETrouble>(TroubleValue) : PlantSim::ETrouble::None; // one of a later game
 		Out = Batch;
 		return true;
 	}
@@ -630,6 +736,8 @@ namespace SaveSim
 			return ClockVersion;
 		case Section::Day:
 			return DayVersion;
+		case Section::Phone:
+			return PhoneVersion;
 		case Section::Plant:
 			return PlantVersion;
 		case Section::Batch:
@@ -680,6 +788,8 @@ namespace SaveSim
 			return PropertyVersion;
 		case Section::Fronts:
 			return FrontsVersion;
+		case Section::Investigator:
+			return InvestigatorVersion;
 		case Section::Deputy:
 			return DeputyVersion;
 		default:

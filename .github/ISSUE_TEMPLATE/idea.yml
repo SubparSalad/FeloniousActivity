@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        New ideas go on the roadmap, not into the stage being built. If the idea already has a number in the design doc, add it below.
+        New ideas go on the [roadmap](https://github.com/SubparSalad/FeloniousActivity/blob/main/docs/roadmap.md), not into the stage being built. If the idea already has a number in the design doc, add it below.
+
+        There's no public build yet. The browser version being worked on now is private.
   - type: textarea
     id: idea
     attributes:
@@ -19,14 +21,14 @@ body:
     id: design-number
     attributes:
       label: Design doc number
-      description: "Like #255, if it has one."
-      placeholder: "#255"
+      description: Just the number, such as 255, if you know it. Otherwise leave this empty.
+      placeholder: "255"
   - type: dropdown
     id: stage
     attributes:
       label: Which stage does it belong to?
       options:
-        - "Stage 1: Prototype, one room and one plant"
+        - "Stage 1: Prototype, one room and one plant (now)"
         - "Stage 2: Heat and AI cops"
         - "Stage 3: Playable slice"
         - "Stage 4: Demo, then Early Access"
@@ -39,5 +41,5 @@ body:
     attributes:
       label: Content rules
       options:
-        - label: It passes the content rules in docs/content-rules.md
+        - label: "It passes the content rules in [docs/content-rules.md](https://github.com/SubparSalad/FeloniousActivity/blob/main/docs/content-rules.md)"
           required: true

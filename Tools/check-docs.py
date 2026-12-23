@@ -33,6 +33,7 @@ Only the Python standard library is used.
 
 import argparse
 import csv
+import os
 import re
 import subprocess
 import sys
@@ -40,6 +41,8 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 from posixpath import normpath
 from urllib.parse import unquote
+
+from tablekit import reading
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = "docs/README.md"
@@ -106,7 +109,8 @@ def repository_files():
                                 cwd=ROOT, check=True, capture_output=True, text=True).stdout
     except (OSError, subprocess.CalledProcessError) as trouble:
         sys.exit(no_repository(trouble))
-    return sorted({name for name in listed.split("\0") if name and (ROOT / name).is_file()})
+    return sorted({name for name in listed.split("\0") if name
+                   and ((ROOT / name).is_file() or name.startswith("Data/") and os.path.lexists(ROOT / name))})
 
 
 def read_texts(files):
@@ -185,8 +189,11 @@ def read_tables(files):
     tables = {}
     for name in files:
         if name.startswith("Data/") and name.endswith(".csv"):
-            with open(ROOT / name, encoding="utf-8-sig", newline="") as handle:
-                rows = [row for row in csv.reader(handle) if row]
+            try:
+                with open(ROOT / name, encoding="utf-8-sig", newline="") as handle:
+                    rows = [row for row in csv.reader(handle) if row]
+            except (OSError, UnicodeError, csv.Error):
+                continue
             if rows:
                 tables[PurePosixPath(name).stem] = (
                     {row[0] for row in rows[1:]}, {cell for row in rows for cell in row})
@@ -243,7 +250,7 @@ def check_test_count(pages, files):
 
 def check_playtest_targets():
     """How soon a new player should get to each first step is written in one file, and two pages repeat it."""
-    with open(ROOT / TARGETS, encoding="utf-8", newline="") as file:
+    with reading(ROOT / TARGETS), open(ROOT / TARGETS, encoding="utf-8", newline="") as file:
         steps = [step for step in csv.DictReader(file) if step["TargetReal"]]
     for page, needs_all in (("docs/playtest/sheets.html", True), ("docs/first-ten-minutes.md", False)):
         lines = (ROOT / page).read_text(encoding="utf-8").split("\n")
@@ -275,8 +282,11 @@ def check_row_counts(pages):
         link = TABLE_LINK.match(cells[0])
         if not counted or not link or not (ROOT / "Data" / link.group(1)).is_file():
             continue
-        with open(ROOT / "Data" / link.group(1), encoding="utf-8-sig", newline="") as file:
-            versions = Counter(row.get("Version") for row in csv.DictReader(file))
+        try:
+            with open(ROOT / "Data" / link.group(1), encoding="utf-8-sig", newline="") as file:
+                versions = Counter(row.get("Version") for row in csv.DictReader(file))
+        except (OSError, UnicodeError, csv.Error):
+            continue
         if None in versions:
             continue                    # no Version column, so nothing to count by
         where, table = f"{DATA_README}:{number}", PurePosixPath(link.group(1)).stem
