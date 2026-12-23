@@ -36,7 +36,7 @@ Add three more lines under `Where:` and `Link:`, then two parts:
 | --- | --- |
 | `Commit: e7c96633f15d` | The commit with the fix in it: the first 12 characters that `git log -1 --format=%H` prints. Two commits get a comma between them |
 | `Title: …` | What went wrong, in a few plain words, such as *Tapping the lamp dropped it onto the plant* |
-| `Page: browser-controls` | The page it goes on: `browser-controls`, `browser-runs`, `growing`, `door-and-phone`, `police`, `money`, `saves-lost`, `saves-damaged`, `balance-tools`, `checks-and-scripts` or `guides-and-art` |
+| `Page: browser-controls` | The page it goes on: `browser-controls`, `browser-runs`, `growing`, `people-and-words`, `police`, `money`, `saves-lost`, `saves-damaged`, `balance-tools`, `checks-and-scripts` or `guides-and-art` |
 
 ````text
 ## What was broken

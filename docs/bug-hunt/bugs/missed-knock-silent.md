@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/65
 Commit: b5f482456f24
 Title: A regular who got no answer at the door left without a word
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

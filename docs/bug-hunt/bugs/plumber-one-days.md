@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/59
 Commit: aafd9207ba97
 Title: Plumber's debt reminder could say "1 days"
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

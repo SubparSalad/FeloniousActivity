@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/175
 Commit: 6839a53b2228
 Title: Billie came to your old street after you had moved
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

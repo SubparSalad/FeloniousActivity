@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/223
 Commit: ef98819d9d08
 Title: A door path with no real length gave a nonsense walk time
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/152
 Commit: aec77e6d2c3f
 Title: The radio news could give away a secret call to the police
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/173
 Commit: f91c28dfbdb9
 Title: Phone tips could come a day late, or not be true
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

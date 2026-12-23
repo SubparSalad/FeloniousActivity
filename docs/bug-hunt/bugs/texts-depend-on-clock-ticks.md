@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/70
 Commit: dbd8e205d6c8
 Title: When a regular texted depended on how often the clock ticked
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

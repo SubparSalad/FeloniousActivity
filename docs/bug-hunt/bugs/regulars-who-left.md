@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/174
 Commit: 963268beb5a2
 Title: Regulars could leave for good, and reloading held off a rival
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

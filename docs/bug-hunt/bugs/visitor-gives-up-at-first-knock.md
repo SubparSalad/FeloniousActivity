@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/229
 Commit: d05c32024664
 Title: A visitor on the way gave up at the first knock
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

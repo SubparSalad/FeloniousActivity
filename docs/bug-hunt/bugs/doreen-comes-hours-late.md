@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/229
 Commit: d05c32024664
 Title: The neighbor's follow-up visits came hours late
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/111
 Commit: 774afc0945d1
 Title: The rules took an opened door for one nobody answered
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

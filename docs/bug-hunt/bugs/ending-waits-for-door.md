@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/164
 Commit: 27cff0b9c8d1
 Title: An ending could depend on a door you never opened
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 

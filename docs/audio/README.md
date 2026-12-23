@@ -68,7 +68,7 @@ Each layer fades over 12 seconds, and the layers have different lengths on purpo
 **Moments:**
 
 - **A patrol slows** (`Heat.Patrol.Slowed`): the car passes the window with its lights on the ceiling.
-- **Doreen notices** (any `Heat.Noticed` event, while her podcast is on from 9:00 to 21:00): it stops within half a second and stays off for 20 seconds (`HushedBy` and `HushSeconds` in the table), along with the darkened peephole from [neighbors who remember](../mechanics/03-the-grapevine.md).
+- **Doreen notices** (any `Heat.Noticed` event, while her podcast is on from 14:15 to 21:00): it stops within half a second and stays off for 20 seconds (`HushedBy` and `HushSeconds` in the table), along with the darkened peephole from [neighbors who remember](../mechanics/03-the-grapevine.md).
 - **The police knock** (`Heat.Knock.Police`): the knock, then one low hit, then a radio crackling behind the door. Customers' knocks never get the hit, so the game never cries wolf. After the hit there's **no music for the thirty seconds of hiding**. You need to hear the hallway.
 
 ## The theme

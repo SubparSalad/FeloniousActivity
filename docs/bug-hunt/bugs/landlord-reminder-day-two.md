@@ -6,7 +6,7 @@ Where: game rules
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/94
 Commit: 54178c55deb3
 Title: The rent reminder was skipped when rent was due on day 2
-Page: door-and-phone
+Page: people-and-words
 
 ## What was broken
 
