@@ -67,53 +67,65 @@ These rules go into the shared simulation code, not the page, so Unreal gets the
 
 ### How it connects
 
-**One of the players' games is the host and decides everything. Everybody connects out to a meeting point, called the room, which only passes messages on.**
+**One of the players' games is the host and decides everything. Everybody connects out to a meeting point, called the room, which runs no rules: it passes messages on and keeps the list of what happened.**
 
 - **Why a room in the middle.** Starlink home plans share one public address between customers and allow nothing in, so the Minecraft way (open a port at home) doesn't work, and Starlink's own router can't be told otherwise. Direct browser-to-browser links (WebRTC) work only for some pairs of homes without a paid relay, need a meeting point anyway, and show players each other's internet address. With a room, every connection is outgoing, which works from any network.
 - **Privacy, plainly.** Through a room, friends never see each other's internet address. Whoever runs the room sees everybody's, as any website does. If direct links are ever added for speed, friends would see each other's address: that stays off unless each player says yes.
-- **The room knows nothing about the game.** It hands out seats, passes messages on, measures connections and says who is host. So it never needs updating when the rules change, and one piece of code can run in three places:
+- **The room doesn't know the rules, but it keeps the list.** It hands out seats, measures connections, says who is host, and numbers and keeps what the host says happened: the newest snapshot and every message after it. So it never needs updating when the rules change, a player who comes back gets what they missed from it, and one piece of code can run in three places:
 
 | Where the room runs | For | Needs |
 | --- | --- | --- |
 | Inside one browser (two tabs) | Building and automated tests | Nothing |
 | The room program on one PC | Friends on the same home network; or over the internet through a free tunnel | A download; the tunnel needs no account, and its link changes at every start |
-| A free Cloudflare worker | Friends anywhere, by one lasting link | The developer's yes and a free account (see [going online](#going-online-the-developers-choice)) |
+| A free Cloudflare worker | Friends anywhere, by one lasting link | The developer's yes and a free account (see [going online](#going-online-the-developers-choice)). It keeps the room's list on Cloudflare's disk, so the room survives a restart |
 
 - **The developer's private play page stays solo.** Only the developer can open it, and its own way of reaching other viewers needs each of them to be an invited Claude user and may drop messages (the artifact tools' description of their `room` feature, read 23 December).
 
 ### The host, and choosing the steadiest
 
-- **The host's game runs the rules.** A guest's game sends what its player asks (`cmd`), the host applies the requests in the order they arrive, and everybody gets what changed. This is [the one rule](#the-one-rule), and solo is a host with no guests.
-- **Steadiness, not speed.** The game sends 2 to 5 small messages a second, so download speed never matters. What matters is how even the link to the room is. Every game pings the room each `PingEveryMs` and the room keeps the last `PingWindow` answers per player.
-- **The order of candidates** (*assumption*, to be tuned by test): first by fewest gaps longer than `GapMs` in the last five minutes, then by the smallest share of lost pings, then by the lowest slow-end round trip (the 95th of 100). Out of the running: a hidden tab, an older build of the game, and a phone unless nobody else can.
-- **The lobby shows it**: each player's row has a bar and plain words ("38 ms, steady", "dropped twice this minute"), and which player hosts. A player can untick **I can host**; the developer can tick **Keep me as host**.
-- **Moving the host while everybody is connected** happens when another player has been clearly steadier for `SteadierForSeconds`, at a calm moment (nobody at the door, nothing held), and shows a small "Sam is hosting now". Nothing is lost: the old host hands over its exact state.
+- **The host's game runs the rules.** Every request, the host player's own too, goes to the room as a `cmd`. The room stamps it with the sender's seat and passes it to the host, the host applies requests in the order they arrive, and sends the room what happened (`did`). The room numbers it, keeps it and passes it to everybody. **What the room has numbered is what happened.** This is [the one rule](#the-one-rule), and solo is a host with no room.
+- **Steadiness, not speed.** The game sends 2 to 5 small messages a second, so download speed never matters. What matters is how even the link to the room is. The room pings every player each `PingEveryMs` and keeps the last `PingWindow` round trips per player, five minutes' worth. These connections deliver late and never lose, so an answer slower than `GapMs` counts as a gap.
+- **The order of candidates** (*assumption*, to be tuned by test): fewest gaps, then the lowest slow-end round trip (the 95th of 100), then the lowest middle one. Each game also tells the room its `status`: tab hidden or not, **I can host** ticked or not, a phone or not. A hidden tab or a phone hosts only when nobody else can.
+- **The lobby shows it**: each player's row has a bar and plain words ("38 ms, steady", "2 gaps in five minutes"), and which player hosts. The developer can tick **Keep me as host**, which holds while their link is up.
+- **Moving the host while everybody is connected:** when another player has been clearly steadier for `SteadierForSeconds`, the room asks the host to hand over. The host picks a calm moment (nobody at the door, nothing held), stops, sends a last snapshot and `yield`. Only then does the room name the new host. Players see a small "Sam is hosting now".
+- **A hidden host keeps time.** Browsers slow a hidden tab's timers, so the host counts time from a worker and from the room's pings, and catches up in several steps when one would be over `TickMaxMs`.
 
 ### When the host drops
 
 Dropouts are normal on Starlink: short ones of 0.1 to 0.2 seconds at the satellite handovers, and now and then tens of seconds or more.
 
 1. Short gaps do nothing: messages arrive late and in order.
-2. After `HostSilentMs` without the host, the room names the steadiest remaining player host and raises the room's term by one.
-3. The new host already has what it needs. Every message from the old host carried the lines it had applied, and every so often its full state (a snapshot). The new host loads the last snapshot, plays the lines after it, and is where the old host was at its last message. The rules give the same answers for the same lines on every build, which the prototype's tests already check byte for byte.
-4. Requests still on their way are sent again. Each carries its seat and a running number, the host's lines record which were applied, so a request is applied once or not at all. A sale is never doubled and never half done.
-5. When the old host comes back, the room tells it the term has moved on. Its game drops what it did alone and takes the new host's state as a guest. **A host that can't reach the room pauses and says so**; it never plays on by itself.
+2. A host that hasn't heard the room for `HostPauseMs` pauses and says so. It never plays on by itself.
+3. After `HostSilentMs` without the host, and only if another player has been heard since (otherwise it is the room's own link that is down), the room names the steadiest remaining player host and raises the term by one. From then on it takes `did` and `snap` only from that player's connection, with that term and the next number. That is what keeps two hosts from ever both counting.
+4. The room sends the new host its newest snapshot and everything after it. The new host loads the snapshot, plays those lines, first of all a line that says the old host left, and answers `ready` with the number it reached, or `failed`. No `ready` within `ReadyMs`: the next steadiest is asked.
+5. The new host's first message is a snapshot with the full picture. Every game replaces what it showed with it, so nobody is ahead of the host or behind.
+6. **A request that wasn't answered didn't happen.** Nothing is sent again by itself: after a host change a `middle` could meet the next customer, and an old price could undo a friend's newer one. The player's game lets go of what it held and shows the room as it is, and the player does it again. So a sale happens once or not at all.
+7. When the old host comes back, it gets the room's state like anybody else and carries on as a guest.
+
+**What can be lost,** honestly: whatever the old host did that never reached the room. That is at most the last `HostPauseMs` on the old host's own screen, the clock steps since its last message (under a second), and requests on their way. Nothing the room numbered is ever lost, and every other player saw only numbered things.
 
 **What has to be fixed first** (*measured*: 150 saves taken mid-play in 7 robot games; all loaded, and the saved sections came back byte for byte): a save was made for coming back later, not for carrying on mid-moment. Loading one loses the summary screen, an open naming box or trim, the part of a game minute, and the timers behind the phone's buzz, the knock and the nudges; a pour cut off by it isn't counted as a watering; and **bags are numbered again from 1**, so a bag number from before can name another bag (45 of 150). A snapshot for a host change needs all of these kept. The test is the same measurement: 150 of 150 equal at once and after 200 more lines (today 65 and 51).
+
+**Same lines, same game: true for whole runs today, and for a snapshot plus lines only after that fix.** The prototype's tests already check whole runs byte for byte across builds. To catch a difference before it matters, every snapshot carries a checksum of the state, and the player next in line plays the lines onto the snapshot before it in the background and compares. A mismatch goes into the room's events, for the bug report.
 
 ### Joining, leaving and coming back
 
 - **Play with friends** on the title screen starts a room and shows a link and a 5-letter code (no look-alike letters). A friend opens the link, or types the code on the title screen, and types a name. No account.
-- **The first time, a player already in the room lets them in** ("Sam wants to come in"). A code alone never opens the door, so a stranger who guesses one gets nowhere. After that their device holds a key for their seat and they walk back in.
-- **In the game** they arrive [through the front door with their own keys](#joining-stage-3), in the middle of a day if they like, and catch up from the room as it is.
-- **Leaving or dropping:** what they held is put down, the thing they were using is freed, a trim they had open is cancelled and its plant stays. The seat waits for them for `SeatKeptMinutes`.
-- **A fifth player** is told the room is full. **A different build** of the game is told to reload. **The same player in two tabs:** the newer tab plays.
+- **The first time, a player already in the room lets them in.** The room tells the players "Sam wants to come in" (`knock`), and one of them answers for that newcomer (`letin`). Until then the newcomer is sent nothing: no names, no game. A code alone never opens the door, and a newcomer may knock `KnocksAllowed` times.
+- **After that their device holds a member key.** The key names the member, not a seat; a free seat is given at the door. The run keeps its members' keys (scrambled), so a room that starts again knows them, and **only a member can open a run that already exists**. The player who started the run can remove a member.
+- **In the game** they arrive [through the front door with their own keys](#joining-stage-3), in the middle of a day if they like, and get the newest snapshot and everything since.
+- **Coming and going are lines in the host's list**, like any action (`as 2 joined`, `as 2 left`, `as 2 away`), because they change who holds what and who has to be asleep. The room tells the host; the host applies them.
+- **Leaving or dropping:** what they held is put down, the thing they were using is freed, a trim they had open is cancelled and its plant stays. The seat waits for them for `SeatKeptMinutes`, then is free for another member.
+- **A fifth player** is told the room is full. **A different build** of the game is told to reload and stays outside, always. **The same member in two tabs:** the newer tab plays.
+- **Coming back after a dropout:** each game waits a moment of its own, picked at random, so everybody doesn't knock at once, and asks the room for what it missed. A gap in the numbers at any time does the same (`resync`).
+- **The morning after:** everybody sees the night's summary, and the day starts when the first player gets up (*assumption*).
 
 ### The run and its copies
 
 - A room plays a **crew run**, kept apart from each player's solo run. Starting one from your solo run copies it; nothing earned with friends flows back.
-- **Every player's device keeps the crew run's latest snapshot.** That is how a host change loses nothing, and why nobody loses the run when one PC is off: any member can open the room again and carry on.
-- When copies differ, **the one furthest along wins** (highest term, then highest message number). The others are kept on their devices as backups and never merged.
+- **Every player's device keeps the crew run: the newest snapshot and the messages since**, written at most once a second. That is why nobody loses the run when one PC is off, or when the room itself goes away: any member can open the room again and carry on.
+- **Which copy counts.** A run has a name of its own, its messages are numbered from its first day on and never start again, and each carries a fingerprint of everything before it. When a room opens, each device says which run it holds and how far. If one copy is simply further along the same road, it wins by itself. If two copies went different ways (two rooms were opened from the same run), the players are shown both, with the day and the cash, and choose. Nothing is ever merged, and the other copy stays on its device.
+- **A room that starts again** waits `GatherMs` for members to say what they hold before it picks, and sets its term above the highest any of them has seen.
 - This differs from the Unreal plan on purpose, where [guests keep no copy](#saves-belong-to-a-crew) so nobody can edit one. Among invited friends, a run that survives a dropout matters more (*assumption*). Unreal keeps its own rule.
 - *Measured:* a snapshot is 5 to 12 KB in the first two weeks and about 25 KB by day 35, because every text is kept. Taking one costs under a tenth of a millisecond.
 
@@ -131,33 +143,40 @@ New rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and t
 | Row | Start | Why |
 | --- | --- | --- |
 | `MaxPlayers` | 4 | The room's seats |
-| `PingEveryMs` | 1000 | How often each game pings the room |
-| `PingWindow` | 100 | How many answers the steadiness is worked out from |
-| `GapMs` | 2000 | A silence this long counts as a gap |
+| `PingEveryMs` | 1000 | How often the room pings each player |
+| `PingWindow` | 300 | How many round trips the steadiness is worked out from: five minutes |
+| `GapMs` | 2000 | An answer slower than this counts as a gap |
+| `HostPauseMs` | 2000 | A host that hasn't heard the room for this long pauses. Well under `HostSilentMs` |
 | `HostSilentMs` | 4000 | The room names a new host. Far above a satellite handover, short enough not to feel stuck |
-| `SteadierForSeconds` | 60 | How long another player must be steadier before the host moves |
-| `SnapshotEveryMs` | 10000 | The longest a snapshot waits; the lines in between are replayed |
+| `ReadyMs` | 3000 | How long a new host has to say it is ready |
+| `GatherMs` | 3000 | How long a room that starts again waits for copies |
+| `SteadierForSeconds` | 60 | How long another player must be steadier before the host is asked to hand over |
+| `SnapshotEveryMs` | 10000 | The longest a snapshot waits; a sale, a sealed bag and a night each bring one at once |
 | `SeatKeptMinutes` | 10 | A dropped player's seat waits this long |
 | `AwayCountsAsleepMinutes` | 5 | An idle player no longer holds up the night |
+| `KnocksAllowed` | 3 | How often a newcomer may ask to be let in |
+| `PourMsPerSecondMax` | 1100 | The most pouring one seat may claim per real second, whatever its messages say |
 
 ### Messages
 
-Text lines of JSON over a WebSocket. The room reads only the first four kinds.
+Text lines of JSON over a WebSocket. The room reads the kind of every message, and the term and number of `did` and `snap`. It never reads the game inside them.
 
 | Kind | From, to | Carries |
 | --- | --- | --- |
-| `hello`, `welcome` | game, room | Room code, seat key if any, name, build; back: seat, who is here, the host, the term |
-| `ping`, `pong` | game, room | A number to time |
-| `letin` | a player, room | Yes or no to a newcomer |
-| `host` | room, everybody | The new host and the new term |
-| `cmd` | guest, host | Seat, running number, one command line |
-| `did` | host, everybody | Term, message number, the lines applied, the core's reply (what changed, and the one-off cues with the seat they are for) |
-| `snap` | host, everybody | Term, message number, the full state, the rules' numbers |
-| `report` | a player, everybody | A bug report |
+| `hello`, `welcome` | game, room | Room code, member key if any, name, build, which run the device holds and how far; back: seat, a session number, who is here, the host, the term |
+| `knock`, `letin`, `remove` | room and players | A newcomer's number and name; yes or no for that newcomer; a member to remove |
+| `ping`, `pong`, `status` | room, game | A number to time; hidden tab, can host, phone |
+| `joined`, `left` | room, host | A seat, for the host to put in its list |
+| `host`, `ask`, `yield`, `ready`, `failed` | room and hosts | Who hosts and the term; the steps of [handing over](#when-the-host-drops) |
+| `cmd` | any player, room, host | One command line and the session's running number. The room adds the seat from the connection, never from the message |
+| `did` | host, room, everybody | Term, number, the lines applied (every clock step as it was, never added together), which requests they answered, and the core's reply: what changed, and the one-off cues with the seat they are for |
+| `snap` | host, room, everybody | Term, number, the full state, its checksum, the full picture to draw, the rules' numbers |
+| `resync` | game, room | "Send me the newest snapshot and everything since" |
+| `report` | a player, everybody | A bug report, at most `64 KB` and one a minute per player |
 
-The room drops a `did` or `snap` with an old term. That is what keeps two hosts from ever both counting.
+Numbers run on through every term and never start again. The host applies only the next running number of each session, and takes only the lines a player may send: an allowed list, so a guest can never send `tick`, `new`, `resume`, `tables`, `save`, `log`, `state` or `truth`.
 
-*Measured:* with nobody acting, 16 of 100 clock steps change the clock and under 1 changes anything else, so a quiet room is under 2 messages a second from the host, most around 140 bytes. A command's answer is about 110 bytes, at most 7 KB.
+*Measured:* with nobody acting, 16 of 100 clock steps change the clock and under 1 changes anything else. The host sends a `did` when something changed and puts the clock steps since the last one into it, so a quiet room is under 2 messages a second from the host, most a few hundred bytes. A command's answer is about 110 bytes, at most 7 KB.
 
 ### What changes in today's page and core
 
@@ -168,7 +187,7 @@ Found by reading the code on 23 December; nothing was run.
 - **The host's clock must not stop** for a menu or a hidden tab (`paused` in `web/main.js` does both today).
 - **The page must stop following another player's naming box or trim** (`follow`), and stop sending `read` on every redraw.
 - **A guest never writes the device's solo save**, its Continue summary or its logs.
-- **In the core:** a seat on every command, the pour, lamp, naming, trim and sleep per seat, and the snapshot above. `new`, `resume`, `tables`, `save` and `truth` are the host's alone.
+- **In the core:** a seat on every command, the pour, lamp, naming, trim and sleep per seat, the lines for coming and going, the allowed list of player lines, and the snapshot above.
 
 ### Linux and Windows
 
@@ -181,11 +200,11 @@ Found by reading the code on 23 December; nothing was run.
 
 ### Going online: the developer's choice
 
-Nothing is published, signed up for or opened to the internet until the developer says so. The three ways, all free:
+**Decided on 23 December 2026: the free Cloudflare room.** The account is opened and the game goes to a public address at step 7 of the [build order](#build-order), with a guide that spells out every click, and not before. The three ways that were on the table, all free:
 
 | Way | Good | Bad |
 | --- | --- | --- |
-| **A free Cloudflare room** (recommended) | One lasting link. The meeting point isn't on anybody's home internet, so a Starlink dropout only touches that player, and the host can move | The developer opens a free Cloudflare account (their page says no card). Cloudflare can see the traffic. By their free limits, about 28 hours of open room a day (my sum, below); when that runs out the room stops until midnight UTC, with no bill |
+| **A free Cloudflare room** (chosen) | One lasting link. The meeting point isn't on anybody's home internet, so a Starlink dropout only touches that player, and the host can move | The developer opens a free Cloudflare account (their page says no card). Cloudflare can see the traffic. By their free limits, about 28 hours of open room a day (my sum, below); when that runs out the room stops until midnight UTC, with no bill |
 | **The room program and a free tunnel** | No account at all | Runs on one player's PC: if their internet drops, everybody waits. A new link at every start. Cloudflare calls these tunnels a testing tool |
 | **Home network only, for now** | Nothing leaves the house | Friends have to be in it |
 
@@ -197,16 +216,18 @@ The game's pages would also need a public address for the first way: the same Cl
 | --- | --- |
 | The room can't be reached | Everybody pauses with "Reconnecting". Each device has the run. Solo play is untouched |
 | The host drops | [A new host](#when-the-host-drops) after `HostSilentMs` |
+| The room's own link stalls | Nobody is heard, so no host is changed. Play carries on when it is back |
 | A guest drops | Hands emptied, things freed, seat kept |
-| Everybody drops | The clock stops. The next one in carries on from the copy furthest along |
-| Two games both think they host | The room's term decides; the older one becomes a guest |
-| A request loses a race | Refused, with a "taken" sound for that player only |
-| The host's tab is hidden or its phone sleeps | The host moves to another player |
-| A snapshot won't load on the new host | The next steadiest tries; the room says so in its events, for the bug report |
+| Everybody drops, or the room starts again | The clock stops. The room gathers what the members hold and [picks the copy](#the-run-and-its-copies) |
+| Two games both think they host | The room takes `did` and `snap` only from the host it named; the other is sent the room's state |
+| A request loses a race, or its host is gone | Refused or unanswered: it didn't happen, and that player's game says so |
+| Every tab is hidden | The steadiest hidden one hosts, on the worker's clock |
+| A new host can't load the snapshot | It says `failed`, the next steadiest tries, and the room's events record it |
+| Nobody is in the room to let a newcomer in | Members walk in with their keys; a newcomer waits |
 
 ### Debug
 
-A **Room** panel on the designer's readout: seats, names, each connection's numbers, the host, the term, the message number, the age of the last snapshot. Buttons: **Drop me for 10 seconds**, **Make me host**, **Cut the host off**, **Slow me down**. They are how a host change is tested without waiting for the weather. The Unreal seats model gets its `fa.Look` lines when Unreal co-op is built.
+A **Room** panel on the designer's readout: seats, names, each connection's numbers, the host, the term, the message number, the age of the last snapshot. Buttons: **Drop me for 10 seconds**, **Make me host**, **Cut the host off**, **Slow me down**, **Restart the room**. For tests with two tabs of one browser, a switch gives each tab its own storage and turns the hidden-tab rule off, because one of two tabs is always hidden. They are how a host change is tested without waiting for the weather. The Unreal seats model gets its `fa.Look` lines when Unreal co-op is built.
 
 ### Build order
 
@@ -214,13 +235,13 @@ Each step is one pull request with its own test.
 
 | Step | What | Done when |
 | --- | --- | --- |
-| 1 | The room and host module with the in-browser room, and a guest page | Two tabs show the same room, and what one does the other sees within a second. Known rough edges until step 2: one naming box and one pour for everybody |
+| 1 | The room and host module with the in-browser room, and a guest page | Two windows side by side show the same room, and what one does the other sees within a second. Known rough edges until step 2: one naming box and one pour for everybody |
 | 2 | Seats in the rules | Two robots play one day at once through every row of both tables above, and the simulation's tests pass |
-| 3 | The exact snapshot and the host change | The 150-point measurement is 150 of 150, and a test network that delays and cuts connections never loses or doubles a sale in 1,000 host changes |
+| 3 | The exact snapshot and the host change | The 150-point measurement is 150 of 150. On a test network that delays and cuts connections, after 1,000 host changes the game equals one core playing the room's list from the start, and every answered request is in that list exactly once: cash, bags, grams and minutes. The runs include a guest that fell behind and is made host, a planned handover, a room restart, everybody dropping, and a reload in the middle of a request |
 | 4 | The room program, for the home network | Two PCs on one Wi-Fi, one Linux and one Windows, play a day; the developer's guide spells out every click |
 | 5 | The lobby: steadiness, invites, letting in | The steadier of two players is picked on a test network with a bad link, and a stranger with only the code stays out |
-| 6 | Bug reports | A report made in a two-player game replays to the same moment |
-| 7 | Going online, by the developer's choice | Two homes play a day, and one of them dropping doesn't end it |
+| 6 | Bug reports | A report made in a two-player game replays to the same moment. `Tools/replay-session.sh` plays session logs today, so playing a snapshot plus lines is part of this step |
+| 7 | Going online: the free Cloudflare room, set up with the developer | Two homes play a day, and one of them dropping doesn't end it |
 | 8 | The downloads | A friend on Windows and one on Linux start it from a fresh download |
 
 Steps 1 and 2 share no files and can be built side by side. Steps 2 and 3 both change the core.
