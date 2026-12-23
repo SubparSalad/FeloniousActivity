@@ -2,9 +2,9 @@
 // the built page and says whether that folder can be uploaded. Not meant to be run by itself.
 //
 // Usage: node package-web.mjs values <online.js> <values.json>
-//        node package-web.mjs folder <copy of the built page> <values.json> <summary to write> <1 with a zip>
+//        node package-web.mjs folder <copy of the built page> <values.json> <summary to write> <1 with a zip> <folder of head.html and its pictures>
 
-import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -72,6 +72,24 @@ async function writeValues(folder, values, valuesFile) {
   return after.turnedOn();
 }
 
+// The title, the description and the card for shared links, for a page that has an address. A card needs
+// full addresses, so these lines only go into the copy. problems() lets nothing but a plain address
+// through as "site", so it can't close the quotes it's put between.
+const PICTURES = ['share.png', 'icon.png'];
+function dress(folder, site, page) {
+  if (!site) return ['Title: still the prototype\'s. The website\'s own goes in once "site" has an address'];
+  for (const name of ['head.html', ...PICTURES]) if (!existsSync(join(page, name))) stop(`${name} is missing from ${page}. The page's title and its card for shared links need it.`);
+  const file = join(folder, 'index.html');
+  if (!existsSync(file)) return []; // check() says so
+  const lines = readFileSync(join(page, 'head.html'), 'utf8').replace(/<!--[\s\S]*?-->\s*/g, '').replaceAll('{{SITE}}', site).trim();
+  const before = readFileSync(file, 'utf8');
+  const bare = before.replace(/^<title>.*<\/title>\n/m, '').replace(/^<meta name="(?:description|claude:search)".*>\n/gm, '');
+  if (/<title>|<meta name="description"/.test(bare) || !bare.includes('</head>')) stop("Can't find where the title goes in index.html. If its top changed shape, Tools/prototype/build/package-web.mjs has to follow.");
+  writeFileSync(file, bare.replace('</head>', () => `${lines}\n</head>`));
+  for (const name of PICTURES) copyFileSync(join(page, name), join(folder, name));
+  return [`Title: ${lines.match(/<title>(.*)<\/title>/)?.[1] ?? 'none in head.html'}`];
+}
+
 function leaveOut(folder) {
   const left = [];
   const kept = [];
@@ -115,13 +133,14 @@ function check(folder, zipped) {
   return { files, total };
 }
 
-const [mode, target, valuesFile, summaryFile, zipped] = process.argv.slice(2);
+const [mode, target, valuesFile, summaryFile, zipped, page] = process.argv.slice(2);
 const values = readValues(valuesFile);
 if (mode === 'values') {
   mustPass((await load(target)).problems, values, valuesFile);
 } else {
   const left = leaveOut(target);
   const on = await writeValues(target, values, valuesFile);
+  const dressed = dress(target, values.site, page);
   const { files, total } = check(target, zipped === '1');
   const biggest = files.reduce((most, file) => (file.bytes > most.bytes ? file : most));
   const read = files.some((file) => /\.(html|js|mjs)$/.test(file.name) && /["'`](?:\.{0,2}\/)*online\.js["'`]/.test(readFileSync(join(target, file.name), 'utf8')));
@@ -130,7 +149,8 @@ if (mode === 'values') {
     `Total size: ${size(total)}`,
     `Biggest file: ${biggest.name}, ${size(biggest.bytes)}`,
     `Switches on: ${on.length ? on.join(', ') : 'none: this folder counts nothing and shows no ads'}`,
-    ...(on.length && !read ? ['Nothing in the page reads the switches yet, so they change nothing so far.'] : []),
+    ...(on.some((name) => !['site', 'contact'].includes(name)) && !read ? ['Nothing in the game reads the other switches yet, so they change nothing so far.'] : []),
+    ...dressed,
     ...left,
   ].join('\n') + '\n');
 }

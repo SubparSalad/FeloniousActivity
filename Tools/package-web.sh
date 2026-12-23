@@ -6,6 +6,8 @@
 #   1. Builds the browser game (Tools/build-prototype.sh), or copies a finished build.
 #   2. Writes the values of Tools/prototype/website.json into the copy's online.js, which
 #      holds the switches for a website. The repository's online.js is never changed.
+#      Once the site has an address, the copy also gets its title, description, icon and the
+#      picture for shared links, from docs/marketing/phone-page.
 #   3. Leaves out what nothing in the page loads, and stops when the folder couldn't be
 #      uploaded. Tools/prototype/build/package-web.mjs does steps 2 and 3.
 #
@@ -13,9 +15,10 @@
 # it isn't uploaded) a note called <folder>.made-by-package-web lists what this script put
 # there. It only empties a folder when every file in it is still as that note says.
 #
-# Usage: bash Tools/package-web.sh [--from <built folder>] [--values <file>] [--zip] [folder]
+# Usage: bash Tools/package-web.sh [--from <built folder>] [--values <file>] [--page <folder>] [--zip] [folder]
 #   --from    copy a finished build instead of building one
 #   --values  read the switches from another file than Tools/prototype/website.json
+#   --page    take head.html, share.png and icon.png from another folder than docs/marketing/phone-page
 #   --zip     also make <folder>.zip with index.html at its top, for itch.io
 
 set -euo pipefail
@@ -32,13 +35,18 @@ refuse() {
 
 FROM=""
 VALUES="$REPO_ROOT/Tools/prototype/website.json"
+PAGE="$REPO_ROOT/docs/marketing/phone-page"
 ZIP_WANTED=0
 FOLDER=""
 while (($#)); do
   case "$1" in
-    --from | --values)
+    --from | --values | --page)
       [[ -n "${2:-}" ]] || refuse "$1 needs a name after it. See the top of Tools/package-web.sh."
-      if [[ "$1" == --from ]]; then FROM="$2"; else VALUES="$2"; fi
+      case "$1" in
+        --from) FROM="$2" ;;
+        --values) VALUES="$2" ;;
+        --page) PAGE="$2" ;;
+      esac
       shift 2
       ;;
     --zip)
@@ -118,7 +126,7 @@ else
   bash "$REPO_ROOT/Tools/build-prototype.sh" "$SITE"
   echo
 fi
-"$NODE" "$HELPER" folder "$SITE" "$VALUES" "$BUILD_DIR/summary" "$ZIP_WANTED"
+"$NODE" "$HELPER" folder "$SITE" "$VALUES" "$BUILD_DIR/summary" "$ZIP_WANTED" "$PAGE"
 
 if ((ZIP_WANTED)); then
   (cd "$SITE" && shopt -s dotglob && python3 -I -m zipfile -c "$BUILD_DIR/upload.zip" ./*)

@@ -107,6 +107,7 @@ bash Tools/package-web.sh
 `git lfs pull` fetches the sounds and pictures, which the folder can't do without. The folder is `Saved/Prototype/upload`, and the script ends by saying what is in it and what to do next. To get a zip for itch.io as well, add `--zip`.
 
 - **The switches** for a counter and ads are in [website.json](website.json), all off. The script writes them into the folder's copy of `online.js`, never into the one in the repository. This repository is public, so whatever you commit in that file can be read by anybody.
+- **The title and the picture for shared links** go in by themselves once `site` in that file has an address. [What they say](../../docs/marketing/phone-game-page.md).
 - **If it stops,** it says why and what to do, and the folder from last time stays as it was.
 - **Don't add or change files in the upload folder.** The script only replaces a folder whose files are as it left them.
 - **Going public** is your own step: [the order to do it in](../../docs/research/ads-and-visitor-counts.md#your-own-website-the-picked-route).
