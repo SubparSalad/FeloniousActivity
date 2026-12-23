@@ -1,0 +1,32 @@
+/* The loupe screen. The canvas takes all the room between the head and the buttons. */
+.screen.loupe {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.loupe .screen-head {
+  padding-bottom: 2px;
+}
+
+.loupe-help {
+  flex: 0 0 auto;
+  margin: 0 12px 4px;
+  color: var(--dim);
+  font-size: var(--fs-small);
+}
+
+.loupe-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* Out of the flow, so the drawing never pushes the buttons off the phone. */
+.loupe-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
