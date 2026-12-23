@@ -820,7 +820,9 @@ namespace SaveSim
 		}
 		if (Effective.empty())
 		{
-			return true; // nothing changed, nothing to write
+			// Nothing changed. If an earlier write failed, memory is still ahead of the disk, and
+			// this is a good moment to try again before saying that all is saved.
+			return !bNeedsCompact || Compact();
 		}
 
 		// The journal's record is made first, and then the changes move into memory, so a big hour

@@ -1313,6 +1313,26 @@ SIM_TEST("a full disk loses no change: the next write saves everything in a fres
 	EXPECT_TRUE(Loaded.at(FSectionId{ 30, "" }) == MakeSection(1, "cash 95") && Loaded.count(FSectionId{ 10, "Pot1" }) == 1, "both changes are in the save");
 }
 
+SIM_TEST("an action that changes nothing still doesn't say saved while an earlier change isn't on the disk")
+{
+	const auto Put = [](const std::string& Text)
+	{
+		FChange Change;
+		Change.Id = FSectionId{ 30, "" };
+		Change.Section = MakeSection(1, Text);
+		return Change;
+	};
+	FMemoryStorage Disk;
+	FSaveStore Store(Disk, "Run");
+	Store.Load();
+	Store.Apply({ Put("cash 60") });
+	Disk.bFailAppends = true;
+	EXPECT_TRUE(!Store.Apply({ Put("cash 95") }), "the failed write is reported");
+	Disk.bFailAppends = false;
+	EXPECT_TRUE(Store.Apply({ Put("cash 10"), Put("cash 95") }), "there and back again changes nothing, and succeeds");
+	EXPECT_TRUE(Reopen(Disk).at(FSectionId{ 30, "" }) == MakeSection(1, "cash 95"), "so the change that failed is on the disk now");
+}
+
 SIM_TEST("the store works the same on real files on disk")
 {
 	// A folder of its own for each run, so two runs of the tests at once can't share it.

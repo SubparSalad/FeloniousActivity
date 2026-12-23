@@ -261,6 +261,8 @@ bool USaveGameSubsystem::DeleteSave()
 	{
 		return false;
 	}
+	// Changes waiting in an open save action belong to the old run, not to the new one.
+	PendingChanges.clear();
 	const bool bDeleted = Store->DeleteSave();
 	if (!bDeleted && Store->OpenedElsewhere())
 	{
