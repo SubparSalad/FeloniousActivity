@@ -19,7 +19,8 @@
 #   13. The C++ that talks to Unreal follows Unreal's header rules (Tools/check-unreal.py --rules).
 #       The full check, which also compiles it, runs on GitHub.
 #   14. The game's version and its save format agree (Tools/versions.py --check).
-#   15. The project's status page matches the repository (Tools/status.py --check).
+#   15. The list of parts behind the project's status page fits the repository, and a branch that
+#       changed the page left it right (Tools/status.py --check). A page that's only behind passes.
 #   16. The dialogue holds together, and the script made from it is up to date (Tools/story.py check).
 #   17. Every page uses the same colors, words can be read on them, and each font has its license
 #       (Tools/make-style-sheet.py --check).
@@ -210,7 +211,8 @@ if command -v python3 >/dev/null 2>&1 && ! python3 Tools/check-saves.py; then
   problems=$((problems + 1))
 fi
 
-# 15. The status page: what exists for each part of the game (docs/status.md).
+# 15. The status page: what exists for each part of the game (docs/status.md). Pull requests don't
+#     commit the page, so one that's behind passes. The daily checks bring it up to date.
 if ! python3 Tools/status.py --check; then
   problems=$((problems + 1))
 fi
@@ -230,10 +232,15 @@ if ! python3 Tools/changes.py --check; then
   problems=$((problems + 1))
 fi
 
+# 23. One small file for each bug, which the bug hunt page is made from (docs/bug-hunt/how-to.md).
+if ! python3 Tools/bugs.py --check; then
+  problems=$((problems + 1))
+fi
+
 if [[ $problems -gt 0 ]]; then
   echo
   echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets and waiting changes check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets, waiting changes and bug files check out."

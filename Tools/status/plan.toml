@@ -20,7 +20,9 @@ marketing = { title = "Steam page and marketing plan", link = "https://claude.ai
 [ignore]
 pages = [
   "docs/README.md", "docs/roadmap.md", "docs/one-room-demo.md", "docs/content-rules.md",
-  "docs/proposals/roadmap-order.md", "docs/mechanics/README.md", "docs/guides/", "docs/patch-notes/", "docs/changes/", "docs/research/similar-games.md",
+  "docs/proposals/roadmap-order.md", "docs/mechanics/README.md", "docs/guides/", "docs/patch-notes/", "docs/changes/", "docs/resume/", "docs/research/similar-games.md",
+  "docs/mobile-game.md",
+  "docs/bug-hunt/",
 ]
 # Headings that sound like a list of choices and aren't one.
 headings = ["docs/research/age-ratings-and-stores.md#what-each-design-choice-does-to-the-rating"]

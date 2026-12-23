@@ -8,6 +8,10 @@ Read this before every task in this repository. It holds the decisions already m
 
 **Current stage: 1, Prototype.** One room, one plant, played solo. Grow one plant, weigh and bag it by hand, name it, take an order by text, sell it, and see the day's result. Done when selling the first harvest is fun. See [docs/roadmap.md](docs/roadmap.md). Build version one of the one-room demo in the order of [docs/one-room-demo.md](docs/one-room-demo.md), one feature at a time, and check each against its **Done when** test.
 
+**The demo's bar:** the one-room demo has to be the perfect weed simulator, and no proper demo is released before it is. After version one's fun check come the eight must-haves of [the grower's cut](docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator). Version one stays the early private build.
+
+**The demo room is also the debug room.** `L_Studio` is both; there's no separate test scene. Everything new must be reachable and inspectable there: give it a `fa.` command or `fa.Look` lines where that helps testing (`Public/Debug/DebugRoom.h`, [docs/guides/debug-room.md](docs/guides/debug-room.md)).
+
 ## Who you are working with
 
 The developer is the director, designer and tester, and is new to coding. You write the code.
@@ -71,6 +75,7 @@ Every feature, asset and line of text must pass [docs/content-rules.md](docs/con
 - Never commit `Saved/`, `Intermediate/`, `DerivedDataCache/`, `Binaries/` or packaged builds.
 - Commit messages start with a type: `feature:`, `fix:`, `balance:`, `art:`, `performance:`, `docs:` or `tools:`. One line, plain words, describing what changed for the player where possible.
 - Say what changed in a new file in `docs/changes/`, in the same commit. **Never add a line to `CHANGELOG.md`:** that's where pull requests used to collide. The file's name starts with `added-`, `changed-` or `fixed-`, its first paragraph is for the changelog, and a line that starts with `Players:` (they'd notice it in what can be played today) or `Coming:` (it's being built) is for the public [patch notes](docs/patch-notes/README.md), without spoilers. [How it works](docs/changes/README.md).
+- Write every bug down in a file of its own in `docs/bug-hunt/bugs/`, in the pull request that finds or fixes it: a plain paragraph, then `Found:`, `Fixed:` (left out while it's open) and `Where:` lines. Never edit `docs/bug-hunt/README.md`: `python3 Tools/bugs.py` makes it, and the daily bug checks run that. [How it works](docs/bug-hunt/how-to.md).
 - Run `Tools/check-repo.sh` before pushing. GitHub runs it too.
-- `docs/status.md` is made by a script. When you add a design page, data tables, simulation code or tests, add them to a part in `Tools/status/systems.toml`, run `python3 Tools/status.py` and commit both. To refresh the developer's [phone page](https://claude.ai/artifact/RwUFzH6RLm7nzSyBCpgCix) (private), run it with `--page` and `--play` plus the browser prototype's private link, and publish `Saved/Status/index.html` as that page's next version.
+- `docs/status.md` is made by a script. **Never commit it in a pull request:** that's where pull requests used to collide. When you add a design page, data tables, simulation code or tests, add them to a part in `Tools/status/systems.toml`, run `python3 Tools/status.py --check` and commit the list. The daily checks bring the page up to date: they run `python3 Tools/status.py` and commit `docs/status.md` with what they found. If the page conflicts or the check says it was changed, take main's copy: `git checkout origin/main -- docs/status.md`. To refresh the developer's [phone page](https://claude.ai/artifact/RwUFzH6RLm7nzSyBCpgCix) (private), run it with `--page` and `--play` plus the browser prototype's private link, and publish `Saved/Status/index.html` as that page's next version.
 - Work done through the Unreal MCP plugin (experimental) goes on its own branch, such as `mcp/plant-stages`, and is reviewed before it merges into `main`.

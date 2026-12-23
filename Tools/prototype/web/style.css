@@ -1283,6 +1283,12 @@ input[type="range"]::-moz-range-thumb {
   display: flex;
   flex-direction: column;
   background: #6a5f52;
+  /* A small phone with large text: the buttons scroll, where they used to hang off the bottom. */
+  overflow-y: auto;
+}
+
+.station > * {
+  flex-shrink: 0;
 }
 
 .station-top,
@@ -1404,9 +1410,23 @@ input[type="range"]::-moz-range-thumb {
     gap: 6px;
   }
 
+  /* Buttons that don't fit scroll from the top. Lined up at the bottom, the first ones couldn't be scrolled to. */
   .station-foot {
-    align-content: end;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
+  }
+
+  .station-foot > * {
+    flex: none;
+  }
+
+  .station-foot > :first-child {
+    margin-top: auto;
+  }
+
+  .station {
+    overflow-y: visible;
   }
 
   /* The table is taller than its drawing here, which stands on the bottom edge. */
@@ -1795,4 +1815,161 @@ input[type="range"]::-moz-range-thumb {
   font-family: var(--mono);
   user-select: text;
   -webkit-user-select: text;
+}
+
+/* ---------- The goal strip: what to do next, and the jar against the rent ---------- */
+
+#goalstrip {
+  position: absolute;
+  left: 6px;
+  right: 56px;
+  top: 6px;
+  z-index: 6;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 6px 10px 7px;
+  border: 1px solid var(--world-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+
+#goalstrip[hidden] {
+  display: none;
+}
+
+.goal-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: calc(14.5px * var(--ts));
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.goal-line:disabled {
+  color: var(--text); /* a line to read, not a greyed-out button */
+  opacity: 1;
+}
+
+.goal-text {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.goal-go {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  color: var(--focus);
+  visibility: hidden;
+}
+
+.goal-line.elsewhere .goal-go {
+  visibility: visible;
+}
+
+.goal-rent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.goal-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.goal-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: var(--focus);
+  transition: width 0.6s ease-out;
+}
+
+.goal-money {
+  flex: 0 0 auto;
+  color: var(--dim);
+  font-size: calc(11.5px * var(--ts));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#goalstrip.made .goal-money {
+  color: var(--text);
+}
+
+#goalstrip.next {
+  animation: goal-next 0.5s ease-out 1;
+}
+
+@keyframes goal-next {
+  0% {
+    transform: scale(1);
+    border-color: var(--focus);
+  }
+
+  35% {
+    transform: scale(1.035);
+    border-color: var(--focus);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+#app.goals #captions {
+  top: calc(12px + var(--goal-h, 52px));
+  right: 8px;
+}
+
+/* The thing the strip points at, and the place it is in. */
+.chip.wanted rect {
+  stroke: var(--focus);
+  stroke-width: 2;
+  animation: goal-glow 1.3s ease-in-out infinite;
+}
+
+@keyframes goal-glow {
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+
+#spotstrip button.wanted::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--focus);
+}
+
+:root.calm #goalstrip.next,
+:root.calm .chip.wanted rect {
+  animation: none;
+}
+
+:root.calm .goal-bar i {
+  transition: none;
 }

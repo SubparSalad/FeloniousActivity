@@ -23,7 +23,7 @@ Two pull requests that change the same line stop each other. A few files are tou
 | File | What to do |
 | --- | --- |
 | `CHANGELOG.md` | Leave it alone. Add [a file in docs/changes](docs/changes/README.md) |
-| `docs/status.md` | Don't solve a conflict by hand. Bring in `main`, run `python3 Tools/status.py`, and commit what it writes |
+| `docs/status.md` | Leave it alone. Pull requests don't commit it: the daily checks bring it up to date. If it conflicts anyway, take main's copy: `git checkout origin/main -- docs/status.md` |
 | The test count in the [simulation's README](Plugins/FeloniousSim/README.md) | Bring in `main` last, and `python3 Tools/check-docs.py` says what the number has to be |
 
 Bring in `main` right before you merge: `git fetch origin main`, then `git merge origin/main`.

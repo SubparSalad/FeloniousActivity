@@ -26,6 +26,7 @@ The design docs are private for now, so these links open only for the project's 
 | [Project status](status.md) | Where everything stands: what exists for each part of the game, the path to the fun check, the choices still open, and a reading order for somebody new. Made by `python3 Tools/status.py`. |
 | [Roadmap](roadmap.md) | The release order and what "done" means at each stage. |
 | [One-room demo build order](one-room-demo.md) | Stage 1 feature by feature, in build order, with the test that says each one is done. |
+| [What the demo still lacks](demo-readiness.md) | Version one moment by moment: what is ready, what is missing and what only you can do in the editor, in the order it blocks a playable demo. |
 | [The first ten minutes](first-ten-minutes.md) | How version one teaches itself: the first frame, beat by beat, how each control is introduced, what a player who ignores everything sees, and how a second player is brought in. |
 | [Studio layout](level/studio-layout.md) | The one-room demo's level: a measured floor plan of the studio and the hallway, every gray box with the numbers to type into the editor, the window view, sight lines from the door, hiding spots for later versions, the lighting plan and the day's walking routes. Checked and drawn by `python Tools/make-studio-plan.py`, with a [step-by-step blockout guide](level/studio-blockout.md) for week 3. |
 | [Lighting the studio](level/room-lighting.md) | Every light in the one-room demo with the settings to type in, from paint colors to a sun that crosses the window, what each hour of the day should look like, and what to change when it looks wrong. |
@@ -48,10 +49,11 @@ The design docs are private for now, so these links open only for the project's 
 | [Corvale: the town guide](world/town-guide.md) | What each of the 24 blocks is like to stand on: why you'd go, who you know there and what can go wrong, plus the town's history, street names, invented brands, and how a sign is written. |
 | [The crew](crew.md) | The people who work for you, from Update 2: who can be hired and who never can, twelve jobs, wages, loyalty, mistakes, theft, what they can tell police, managers, what happens when you're caught, and how a crew works in co-op. |
 | [Multiplayer plan](multiplayer.md) | How co-op is networked: what lives on the server, how the plant, selling, cash, saves, bagging and heat reach every player, joining and leaving, crew saves, hosting on Linux and Steam, and the replication mistakes to avoid. |
+| [Mods, cheats and security](mods-cheats-and-security.md) | What players may change and how: table mods first, cooked packs later, no code mods; a sandbox run built on the debug room's commands, with a mark in the save; what the host checks from guests, how saves and mod files are opened safely, why there is no anti-cheat before community servers, what Epic's license and the Steam Workshop allow, and the habits that keep mods possible. |
 | [Running a front business](fronts.md) | Owning the laundromat from stage 3 on: who comes in, what you do there, the page you write on Sunday, the soap nobody used, the investigator who does his laundry in your shop, and seven more fronts for Update 2. `python3 Tools/fronts.py` plays twelve weeks of it. |
 | [The invented product line](products.md) | What you sell after the first plant, from Update 1 on: eight made-up products, who buys each one and why, what it takes from them, how it's made from river silt and an old jar, how the police and rivals deal with it, and the fake that's always on offer. `python3 Tools/products.py` plays the numbers. |
 | [Rivals and territory](rivals.md) | Who else sells in town from stage 3 on: five rival crews, how customers choose between you, how a block is gained and lost, how trouble climbs one step at a time, why being the second loudest is safest, and how it all works in co-op. |
-| [Similar games](research/similar-games.md) | What competing crime games and hands-on sims charge, sell and get praised or criticized for, and the gaps Felonious Activity can fill. Researched December 2026. |
+| [Similar games](research/similar-games.md) | A short list of ideas to pick from, for the demo first and later versions after. Then what competing crime games and hands-on sims charge, sell and get praised or criticized for, how Schedule I and I Know a Guy play minute by minute, the gaps Felonious Activity can fill, and which open source games and plugins we may use or only learn from, with their licenses. Researched December 2026. |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where a game about growing and selling drugs can be sold and how it gets rated: the ratings to expect, what got other games refused, what each design choice does, the AI disclosure text, video and ad rules, and a checklist for each release. Research, not legal advice. |
 | [Cannabis books against the game](research/cannabis-books.md) | What eight books on growing, health and history say, what the game gets right and wrong, and ideas to pick from. Read December 2026. |
 | [Builds and releases](builds-and-releases.md) | How the project becomes something people can run: which kind of build when, Linux and Windows, the Steam Deck, the speed to reach, versions and saves, crash reports, Steam, and what GitHub can and can't do. |
@@ -73,12 +75,15 @@ The design docs are private for now, so these links open only for the project's 
 | [Working with Claude](guides/working-with-claude.md) | Claude Code on your PC and Claude in the project: describing features, reporting problems, Unreal MCP and Remote Control. |
 | [Unreal on Linux](guides/unreal-on-linux.md) | Where CachyOS differs from Windows tutorials, and what to do when the editor misbehaves. |
 | [Changing a number](guides/changing-numbers.md) | Change a price or any other number in the data tables, run the check, and read what it says when something is typed wrong. Every click spelled out. |
+| [The debug room](guides/debug-room.md) | Console commands for testing in the demo room: skip time, grow the plant, set money. |
 | [Testing your work](guides/testing-your-work.md) | Ways to play in the editor, two-player tests, console commands and bug reports. |
 | [Tests inside Unreal](guides/tests-in-unreal.md) | The tests that need Unreal: the five that are ready, how to run them with clicks or one command, what to do when one is red, which to ask for each build week, and how to build one yourself. |
 | [Browser prototype](../Tools/prototype/README.md) | Version one playable in a phone browser on the real simulation, before it exists in Unreal: how to play it, try a different number and read a playtest from it, how it differs from the planned 3D game, and what is checked. A design tool for judging fun and pacing, not the game. |
+| [The browser game as a mobile game](mobile-game.md) | The plan for making the browser prototype play like a phone game: what phone games do today, what fits and what stays out, the build order, the ways it could earn money, and what Apple's and Google's stores allow. |
 | [Playtest kit](playtest/README.md) | Watching somebody else play: what to test each build week and with whom, [the words to say](playtest/running-a-session.md), sheets to print, [what counts as a pass at the fun check](playtest/fun-check.md), [how a finding becomes a change](playtest/findings.md), and [the session log](playtest/session-log.md) that plays a session again and reports on it. |
 | [Making a build](guides/making-a-build.md) | The game as a folder that runs without Unreal: for yourself, for a tester, and what to do when it crashes for them. |
 | [Measuring speed](guides/measuring-speed.md) | Three spots in the studio, one minute each, and a script that says whether it's fast enough. |
+| [The simulation's speed](guides/simulation-speed.md) | A check that says when a change made the growing, the selling or the police much slower, played at the size the game grows to. |
 | [When the game is slow](guides/when-the-game-is-slow.md) | What to do when it isn't: find the one thing in the room that costs too much by switching things off, fix it, and track down freezes. Every click spelled out, for Linux. |
 | [Windows builds](guides/windows-builds.md) | The second drive with Windows 11, and making the Windows version there. For months 3 to 9. |
 | [Steam builds](guides/steam-builds.md) | From joining Steam to uploading a build, letting testers in and trying it on a Deck. For stage 4. |
@@ -104,7 +109,9 @@ The design docs are private for now, so these links open only for the project's 
 | [A solo cop career](proposals/solo-cop-career.md) | A design exploration: playing the law alone, with the crime game's case file from the other side of the desk. A shift walked through hour by hour, three chapters, what it would take to build, four roadmap options, and the one chosen: a one-hour test after stage 2. |
 | [A roadmap that fits your hours](proposals/roadmap-order.md) | Decided: the roadmap keeps its order. Every planned piece counted in build weeks, why stage 3 is half as full again as it can be, and the other order that was turned down. |
 | [What goes wrong with a grow](proposals/grow-problems.md) | Written and tested, waiting for demo version 4: the closet's air, mold, pests and feeding problems, what each looks like and what fixes it, and how a bad batch reaches customers. |
+| [The perfect weed simulator, in one room](proposals/perfect-weed-simulator.md) | A proposal waiting for a choice: what "perfect" means for the demo, the plant followed from seed to sale against the books and today's rules, and a finish line in three groups with a size for each. |
 | [Patch notes](patch-notes/README.md) | What's new, for players and anybody curious. |
+| [Bug hunt](bug-hunt/README.md) | Every bug found and what was done about it, by date, newest first. [How to add one](bug-hunt/how-to.md): one small file for each. |
 | [Writing down a change](changes/README.md) | How each change gets into the changelog and the patch notes: one small file for each. |
 
 ## Guides still to come
@@ -120,3 +127,6 @@ Each guide is written when the system it covers works in the game, so guides alw
 | Surviving prison | Players | The prison map works |
 | Adding a product or strain | Team | Products are data-driven in the build |
 | Hosting a server | Server owners | Dedicated servers run |
+
+- [Resume note: unbroken nights](resume/unbroken-nights.md): where the fix that makes flowering need one unbroken night stands.
+- [Resume note: the debug room](resume/debug-room.md): where making the demo room the debug room stands.

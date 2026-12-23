@@ -131,7 +131,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       const things = part.scene.things(ui) || [];
       part.things = things;
       const shown = things.map((t) => chipFor(t, now));
-      const signature = JSON.stringify([state.textScale, state.scale, Boolean(ui.page.held), things.map((t, i) => [t.id, t.box, t.mode, shown[i]])]);
+      const signature = JSON.stringify([state.textScale, state.scale, Boolean(ui.page.held), ui.page.wanted, things.map((t, i) => [t.id, t.box, t.mode, shown[i]])]);
       if (state.signatures.get(part.scene.id) !== signature) {
         state.signatures.set(part.scene.id, signature);
         drawThings(part, things, shown);
@@ -152,7 +152,8 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     if (thing.reason && (thing.showReason || reasonUntil > now)) {
       return { text: thing.reason, kind: 'blocked' };
     }
-    if (thing.verb && !thing.reason && settings.showsHint(thing.hintKey || thing.id)) {
+    // The thing the goal strip points at keeps its word, whatever the hints setting says.
+    if (thing.verb && !thing.reason && (settings.showsHint(thing.hintKey || thing.id) || thing.id === state.ui.page.wanted)) {
       return { text: thing.verb, kind: 'go', hint: thing.warning || null };
     }
     // Hints may be off, but a warning about what you would miss always shows.
@@ -200,7 +201,8 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         }
         return;
       }
-      const g = el('g', { class: `chip ${chip.kind === 'blocked' ? 'blocked' : ''}` }, part.chips);
+      const wanted = chip.kind !== 'blocked' && thing.id === state.ui.page.wanted;
+      const g = el('g', { class: `chip ${chip.kind === 'blocked' ? 'blocked' : ''}${wanted ? ' wanted' : ''}` }, part.chips);
       const rect = el('rect', { rx: size * 0.75 }, g);
       const label = el('text', { 'font-size': size, 'dominant-baseline': 'central' }, g);
       label.textContent = chip.text;
@@ -476,23 +478,37 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   host.addEventListener('touchstart', (event) => { if (kept && event.cancelable) event.preventDefault(); }, { passive: false });
 
   // A keyboard works too: Enter or Space is a tap, and holds use press on and off.
+  let keyHold = 0;
+  host.addEventListener('keyup', () => clearTimeout(keyHold));
   host.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     const found = findThing(event.target);
     if (!found) return;
     event.preventDefault();
+    if (event.repeat) return; // a key held down is one press, not one for every repeat
     const { thing } = found;
     if (thing.reason || !thing.verb) {
       if (thing.reason) refuse(thing);
       return;
     }
-    if (thing.mode === 'hold' || thing.mode === 'pour') pressToggle(thing);
-    else if (thing.mode === 'drag') {
+    if (thing.mode === 'pour') pressToggle(thing);
+    else if (thing.mode === 'hold') {
+      // Press, then press again. A key kept down for the length of the hold is the hold itself.
+      pressToggle(thing);
+      clearTimeout(keyHold);
+      keyHold = setTimeout(() => { if (state.armed && state.armed.id === thing.id) pressToggle(thing); }, Math.max(150, thing.holdMs || 800));
+    } else if (thing.mode === 'drag') {
       if (thing.onNudge) thing.onNudge(event.shiftKey ? 1 : -1);
     } else {
       settings.countUse(thing.hintKey || thing.id);
       if (thing.onTap) thing.onTap();
     }
+  });
+
+  // A pour switched on with a key ends when the keyboard moves on from the pot.
+  host.addEventListener('focusout', (event) => {
+    const found = state.running && findThing(event.target);
+    if (found && found.thing.id === state.running.thing.id) stopRunning();
   });
 
   host.addEventListener('keydown', (event) => {
@@ -504,8 +520,10 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   });
 
   // Something in another place wants you: its tile shakes until you turn to it.
-  function setCalling(ids) {
+  // `wanted` is the place the goal strip points at: a quiet dot, no shaking.
+  function setCalling(ids, wanted = '') {
     for (const tab of strip.children) {
+      tab.classList.toggle('wanted', tab.dataset.spot === wanted && wanted !== state.spot);
       tab.classList.toggle('calling', ids.includes(tab.dataset.spot) && tab.dataset.spot !== state.spot);
     }
   }

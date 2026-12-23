@@ -2,6 +2,7 @@
 
 #include "Growing/ProductBatchComponent.h"
 
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -37,9 +38,16 @@ void UProductBatchComponent::BeginPlay()
 	{
 		PublishView();
 	}
-	if (bRunOwnClock && RealSecondsPerGameHour > 0.f)
+	if (bRunOwnClock)
 	{
-		GetWorld()->GetTimerManager().SetTimer(TestClockTimer, this, &UProductBatchComponent::TickTestClock, RealSecondsPerGameHour, true);
+		if (RealSecondsPerGameHour > 0.f)
+		{
+			GetWorld()->GetTimerManager().SetTimer(TestClockTimer, this, &UProductBatchComponent::TickTestClock, RealSecondsPerGameHour, true);
+		}
+		else
+		{
+			ReportProblem(TEXT("Run Own Clock is on but Real Seconds Per Game Hour is 0, so the buds won't dry."));
+		}
 	}
 }
 
@@ -54,8 +62,20 @@ void UProductBatchComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 bool UProductBatchComponent::HasServerAuthority() const
 {
+	// An actor that doesn't replicate has authority on every machine, a guest's too.
+	// So also ask that this isn't a guest's copy, or each guest would run a game of their own.
 	const AActor* Owner = GetOwner();
-	return Owner != nullptr && Owner->HasAuthority();
+	return Owner != nullptr && Owner->HasAuthority() && GetNetMode() != NM_Client;
+}
+
+void UProductBatchComponent::ReportProblem(const FString& Message) const
+{
+	const FString Full = FString::Printf(TEXT("%s: %s"), *GetPathNameSafe(this), *Message);
+	UE_LOG(LogFeloniousSim, Error, TEXT("%s"), *Full);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(INDEX_NONE, 10.f, FColor::Red, Full);
+	}
 }
 
 bool UProductBatchComponent::ReceiveHarvest(const PlantSim::FBatch& Cut, const FDataTableRowHandle& RulesRow)
@@ -64,11 +84,25 @@ bool UProductBatchComponent::ReceiveHarvest(const PlantSim::FBatch& Cut, const F
 	{
 		return false;
 	}
+	if (bKeepSaveUntouched)
+	{
+		// The save still holds the buds that couldn't be loaded, and it is never written over.
+		// A harvest taken now would empty the pot in the save and be lost itself.
+		ReportProblem(TEXT("the buds saved here couldn't be loaded, so nothing new can be hung here and the plant stays in its pot. Fix what the earlier message names, then press Play again."));
+		return false;
+	}
 	static const FString Context(TEXT("UProductBatchComponent"));
 	const FPlantRulesRow* Row = RulesRow.GetRow<FPlantRulesRow>(Context);
 	if (Row == nullptr)
 	{
-		UE_LOG(LogFeloniousSim, Error, TEXT("%s: the harvest came without a Rules row."), *GetPathNameSafe(this));
+		ReportProblem(TEXT("the harvest came without a Rules row."));
+		return false;
+	}
+	if (bSaveAndLoad && (RulesTable == nullptr || RulesTable->FindRow<FPlantRulesRow>(RulesRow.RowName, Context) == nullptr))
+	{
+		// Loading looks the row up in Rules Table. Without it these buds would be saved and never load back.
+		ReportProblem(FString::Printf(TEXT("Save And Load is on, but Rules Table doesn't hold the row %s, so the buds couldn't be loaded back. The plant stays in its pot. Set Rules Table to DT_PlantRules in the Details panel."),
+			*RulesRow.RowName.ToString()));
 		return false;
 	}
 	ModelRules = Row->ToModel();
@@ -187,7 +221,7 @@ bool UProductBatchComponent::RestoreFromSave()
 	if (!SaveSim::ReadBatch(*Section, Saved, Problem))
 	{
 		bKeepSaveUntouched = true;
-		UE_LOG(LogFeloniousSim, Error, TEXT("%s: couldn't load these buds from the save (%s). The save is left as it is."), *GetPathNameSafe(this), UTF8_TO_TCHAR(Problem.c_str()));
+		ReportProblem(FString::Printf(TEXT("couldn't load these buds from the save (%s). The save is left as it is."), UTF8_TO_TCHAR(Problem.c_str())));
 		return false;
 	}
 
@@ -199,8 +233,8 @@ bool UProductBatchComponent::RestoreFromSave()
 		if (Row == nullptr)
 		{
 			bKeepSaveUntouched = true;
-			UE_LOG(LogFeloniousSim, Error, TEXT("%s: the saved buds use rules row %s, which isn't in Rules Table. Set Rules Table to DT_PlantRules in the Details panel. The save is left as it is."),
-				*GetPathNameSafe(this), *RowName.ToString());
+			ReportProblem(FString::Printf(TEXT("the saved buds use rules row %s, which isn't in Rules Table. Set Rules Table to DT_PlantRules in the Details panel. The save is left as it is."),
+				*RowName.ToString()));
 			return false;
 		}
 		ModelRules = Row->ToModel();
