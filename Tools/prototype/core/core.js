@@ -58,17 +58,36 @@ function openStorage() {
     if (!isFull(error)) real = null; // a full device still holds what it held, and can be read
   }
   const forgets = real === null || forgetsWhenItQuits();
+  // Which tab's game this device is keeping. A tab says so when it starts or continues a run, and
+  // one that finds another's word there stops writing, so an old copy never lands on a newer one.
+  const holder = () => { try { return real?.getItem(`${KEY}owner`) ?? null; } catch (error) { return null; } };
+  let mine = holder();
+  const ours = () => holder() === mine;
   return {
+    holder,
+    ours,
+    claim() {
+      // What this page held back while another tab had the run is out of date by now.
+      if (!ours()) { memory.delete('save'); memory.delete('logs'); }
+      try {
+        // Out of the way first, and always as long, so that on a full device the new word takes the old one's room.
+        real?.removeItem(`${KEY}owner`);
+        real?.setItem(`${KEY}owner`, `${Date.now()}${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`);
+      } catch (error) { /* a full device that never had one */ }
+      mine = holder();
+    },
     // Whether what is kept under this name outlasts the page. Not in a browser that forgets, and not
     // while it is only in the page's memory because the device's storage filled up.
     lasts: (name) => !forgets && !memory.has(name),
     // Whether the newest under this name is only in the page's memory, because the device refused it.
     waits: (name) => memory.has(name),
+    // Whether that is for want of room, rather than a browser that keeps nothing at all.
+    full: (name) => !forgets && memory.has(name),
     // What the device itself holds, which may be another tab's.
     held: (name) => (real ? real.getItem(KEY + name) : memory.get(name)) ?? null,
-    // The same, or this page's newer one waiting for room.
     get(name) {
-      return memory.get(name) ?? this.held(name);
+      // What only this page holds is out of date once another tab has the run.
+      return real && (!memory.has(name) || !ours()) ? real.getItem(KEY + name) : (memory.get(name) ?? null);
     },
     // False when the device is full: making room there is worth a try. Whatever else goes wrong,
     // room wouldn't help.
@@ -217,7 +236,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   // Puts the device's sticker book into the run, unless it has had it already: a new run has none
   // of it, and another tab may have added to it. False if that book has to stay: a newer page's, or
   // an unreadable one there is no room to put aside.
-  function keepBook(replies = [], verb = 'book') {
+  function keepBook(replies = [], verb = 'book', opened = '') {
     const stored = storage.held(BOOK);
     if (stored === bookSeen) return true;
     const add = (text) => {
@@ -231,9 +250,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     const why = add(stored);
     if (why) {
       // The device's save has a book too. With no other there, it may be from before the book: its
-      // sales count then, but not a Sandbox run's.
+      // sales count then, but not a Sandbox run's. The run just opened from it holds its own already, and
+      // gets its stickers at bedtime.
       const { save, changes } = numbers.split(storage.held('save') ?? '');
-      if (why !== 'None' || Object.keys(changes).length === 0) add(ask(`book of ${save}`).book);
+      if (save !== opened && (why !== 'None' || Object.keys(changes).length === 0)) add(ask(`book of ${save}`).book);
     }
     if (why === 'NewerSave') return false;
     if (why === 'BadSave') {
@@ -246,7 +266,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   // Writes the game exactly as it stands.
   function write() {
-    if (!sitting) return;
+    if (!sitting || !storage.ours()) return;
     lastWrite = performance.now();
     writtenSaves = view.saves;
     const others = logIndex().filter((entry) => entry.id !== sitting.id);
@@ -267,12 +287,13 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     const mine = { ...sitting, day: view.clock.day, realMinutes: Math.round(ask('truth').sittingMs / 6000) / 10 };
     if (save === null) storage.remove('save'); // that run is over
     else put('save', () => save);
+    put(`log.${sitting.id}`, () => log);
+    put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
+    // Last, so that on a full device it takes no room the run or the list needs. The save holds it too.
     if (bookIsOurs && ownBook) {
       put(BOOK, () => ownBook);
       if (storage.held(BOOK) === ownBook) bookSeen = ownBook;
     }
-    put(`log.${sitting.id}`, () => log);
-    put('logs', () => JSON.stringify([...others, mine])); // without the sittings whose logs just went
   }
 
   // While playing, only when the game has something new worth keeping, and not too often.
@@ -301,13 +322,14 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       const extra = [];
       if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
       bookSeen = undefined; // this run hasn't had it yet
-      keepBook(extra, line.startsWith('new') ? 'book new' : 'book');
+      keepBook(extra, line.startsWith('new') ? 'book new' : 'book', line.slice('resume '.length));
       reply = { ...reply, view, changed: [...new Set([reply, ...extra].flatMap((one) => one.changed))] };
       const taken = new Set(logIndex().map((entry) => entry.id));
       let id = Date.now().toString(36);
       while (taken.has(id)) id += 'b';
       sitting = { id, tester: tester ?? ask('truth').tester, started: new Date().toISOString() };
       if (Object.keys(playing).length > 0) sitting.numbers = playing;
+      storage.claim();
       write();
     }
     return reply;
@@ -339,6 +361,9 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     engine,
     get rules() { return rules; }, // new ones once a run with other numbers starts
     get storageLasts() { return storage.lasts('save'); }, // false too once storage is too full for the run
+    get storageFull() { return storage.full('save'); }, // the device keeps an older state than the page has
+    get takenOver() { return Boolean(sitting) && !storage.ours(); }, // another tab has the run now
+    get owner() { return storage.holder(); }, // whose word is on the device
     hasSave: () => storage.get('save') !== null,
     newGame({ seed, tester, numbers: changes } = {}) {
       const label = String(tester ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'P1';
@@ -399,6 +424,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     },
     // The game that is on, or before one is, the one Continue opens.
     exportSave() {
+      if (sitting && !storage.ours()) return storage.get('save') ?? ''; // another tab has the newer one
       const { save } = ask('save');
       return save ? numbers.join(save, playing) : storage.get('save') ?? '';
     },

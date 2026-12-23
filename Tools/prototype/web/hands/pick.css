@@ -1,0 +1,496 @@
+/* The seed packets and the male flowers. */
+
+.screen.pk,
+.screen.fl {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.pk .screen-head,
+.fl .screen-head {
+  padding: 4px 12px 0;
+}
+
+/* Held to 24px to leave room for the table, but never smaller than the other words. */
+.pk .screen-head h2,
+.fl .screen-head h2 {
+  font-size: max(var(--fs-small), min(var(--fs-title), 24px));
+}
+
+/* Stop, up in the corner, away from anything that can't be undone. */
+.pk .screen-head .btn,
+.fl .screen-head .btn {
+  flex: 0 0 auto;
+}
+
+.pk-hint,
+.fl-hint {
+  flex: 0 0 auto;
+  min-height: 2.7em;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--dim);
+  text-align: center;
+  text-wrap: balance;
+  display: grid;
+  place-content: center;
+}
+
+/* ---------- Seed packets ---------- */
+
+.pk .screen-foot {
+  padding-top: 6px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.pk-table {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  touch-action: none;
+}
+
+/* A packet being carried to the pot may hang over the edge of the table. */
+.pk-pot .pk-table.carrying {
+  overflow: visible;
+}
+
+.pk-packet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  perspective: 600px;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+
+.pk-packet.dragging {
+  z-index: 3;
+  transition: none;
+}
+
+.pk-packet.over {
+  opacity: 0.6;
+}
+
+.pk-packet.inhand {
+  z-index: 2;
+}
+
+/* The one still on the table, when the other is in your hand. It reads the same. */
+.pk-packet.pk-aside {
+  opacity: 0.85;
+}
+
+.pk-packet:focus-visible .pk-face,
+.pk-packet.inhand .pk-face,
+.pk-packet.planted .pk-face {
+  outline: 3px solid var(--focus);
+}
+
+.pk-packet.inhand .pk-face {
+  box-shadow: 0 12px 18px rgba(0, 0, 0, 0.65);
+}
+
+.pk-turn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease;
+}
+
+.pk-packet.dragging .pk-turn {
+  transition: none;
+}
+
+.pk-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 5px 5px;
+  border: 1.5px solid #b9b19c;
+  border-radius: 5px;
+  background: linear-gradient(#c9c0aa 0 11px, var(--paper) 11px);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+}
+
+.pk-name {
+  display: grid;
+  place-content: center;
+  min-height: 2.4em;
+  font-size: calc(var(--fs-small) + 1px);
+}
+
+.pk-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pk-price b {
+  font-size: calc(var(--fs-body) * 1.25);
+}
+
+.pk-facts {
+  align-self: stretch;
+  margin-top: 3px;
+  padding: 3px 0;
+  border-block: 1px solid #b9b19c;
+  text-align: left;
+}
+
+.pk-facts > span {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 4px;
+}
+
+.pk-facts i,
+.pk-flowers small {
+  color: #686051;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.pk-smell {
+  min-height: 2.4em;
+}
+
+/* Always at the foot, and as tall on one packet as on the other. */
+.pk-flowers {
+  margin-top: auto;
+  min-height: 4.8em;
+  font-weight: 600;
+}
+
+.pk-flowers small {
+  display: block;
+  font-size: var(--fs-small);
+}
+
+.pk-blurb {
+  margin-top: 3px;
+  min-height: 2.4em;
+}
+
+.pk-face svg {
+  width: 40px;
+  min-height: 0;
+  flex: 1 1 0;
+}
+
+.pk-face.back {
+  transform: rotateY(180deg);
+  background: linear-gradient(#c9c0aa 0 11px, #e2dac6 11px);
+}
+
+.pk-seeds {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 30px;
+  pointer-events: none;
+}
+
+.pk-seeds div {
+  position: absolute;
+  width: 50%;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+
+.pk-seeds svg {
+  width: 30px;
+  height: 26px;
+  animation: pk-drop 0.25s ease-out;
+}
+
+@keyframes pk-drop {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+}
+
+/* The pot, under the table. A packet being carried passes over it. */
+.pk-potbtn {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: center;
+  width: 130px;
+  height: 62px;
+  margin: 2px 0;
+  padding: 0;
+  border: 2px dashed transparent;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+
+.pk-potbtn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pk-potbtn span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  font-size: calc(var(--fs-small) + 1px);
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+  display: flex;
+  justify-content: center;
+}
+
+.pk-potbtn.ready {
+  border-color: var(--focus);
+}
+
+.pk-pot .pk-hint {
+  min-height: calc(2.7em + 6px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.pk-read {
+  flex: 0 0 auto;
+}
+
+/* ---------- Seed packets in big print ---------- */
+
+/* Large and Largest text, or a table too small for the full print: a packet
+   keeps its name and price, and its other words are listed underneath. */
+.pk-short,
+.pk-big .pk-long,
+.pk-big .pk-facts,
+.pk-big .pk-blurb,
+.pk-big .pk-flowers {
+  display: none;
+}
+
+.pk-big .pk-short {
+  display: inline;
+}
+
+.pk-big .pk-turn {
+  display: grid;
+}
+
+.pk-big .pk-face {
+  position: relative;
+  grid-area: 1 / 1;
+  padding: 14px 1px 4px;
+}
+
+.pk-big .pk-name {
+  font-size: var(--fs-small);
+}
+
+.pk-big .pk-price {
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 6px;
+}
+
+.pk-big .pk-table {
+  flex: 0 0 auto;
+}
+
+.pk-big .pk-read {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pk-big .pk-hint {
+  min-height: 0;
+  padding-bottom: 4px;
+}
+
+.pk-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+  margin: 0;
+  padding: 0 6px 8px;
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pk-compare dt {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  border-top: 1px solid #333842;
+  color: var(--dim);
+}
+
+.pk-compare dd {
+  margin: 0;
+}
+
+.pk-big .screen-head .btn,
+.pk-big .screen-foot .btn {
+  padding: 4px 6px;
+}
+
+.pk-big .screen-foot {
+  gap: 6px;
+  padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.pk-big .screen-foot .btn {
+  flex-basis: 100px;
+}
+
+/* ---------- Male flowers ---------- */
+
+.fl-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+}
+
+.fl-stage > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.fl-loupe {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px;
+  background: rgba(16, 18, 21, 0.93);
+}
+
+.fl-loupe svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+/* A wide, low stage (a phone held sideways): the glass beside its button, so it stays big. */
+@container (min-aspect-ratio: 3 / 2) {
+  .fl-loupe {
+    flex-direction: row;
+  }
+
+  .fl-loupe svg {
+    height: 100%;
+    min-width: 0;
+  }
+
+  .fl-loupe .btn {
+    flex: 0 1 auto;
+    max-width: 40%;
+  }
+}
+
+/* Stopping with some left: the words stand out for a moment before the screen goes. */
+.fl.leaving .fl-hint {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.fl-count {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.fl-count i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #4a515c;
+  border-radius: 50%;
+}
+
+.fl-count i.done {
+  border-color: var(--good);
+  background: var(--good);
+}
+
+/* ---------- Held sideways ---------- */
+
+/* A phone held sideways has no height to spare, so as at the scale: what you
+   touch is on the left, and the words and buttons are on the right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .screen.pk,
+  .screen.fl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 38%);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .pk-table,
+  .fl-stage {
+    grid-area: 1 / 1 / 4 / 2;
+  }
+
+  .pk .screen-head,
+  .fl .screen-head {
+    grid-area: 1 / 2;
+  }
+
+  .pk-read,
+  .fl-hint {
+    grid-area: 2 / 2;
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y;
+    align-content: safe center;
+  }
+
+  .pk .screen-foot,
+  .pk-potbtn,
+  .fl-count {
+    grid-area: 3 / 2;
+  }
+
+  .pk-potbtn {
+    justify-self: center;
+    margin-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pk-pot .pk-hint {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+}

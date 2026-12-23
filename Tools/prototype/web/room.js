@@ -19,7 +19,9 @@ export const SCENE_W = 360;
 export const SCENE_H = 580;
 
 const CHIP_PX = 13.5;         // the size of the words on a chip, in screen pixels
-const HAND_PX = 68;           // the height of the bar that shows what you hold
+const HAND_PX = 58;           // the height of the bar that shows what you hold, at the normal text size
+const HAND_GAP_PX = 14;       // the room it keeps above and below itself
+const STRIP_PX = 70;          // and what the goal strip may take at the top, at the normal text size
 const TAP_SLOP = 12;          // px a finger may wander and still count as a tap
 const HOLD_SLOP = 60;         // px a finger may slide while holding before it lets go
 const REASON_MS = 2600;       // how long a "can't yet" reason stays up
@@ -110,15 +112,32 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
 
   // Keep facing the same place when the screen turns or the window changes size,
   // and keep the words on the chips the same size on every screen.
+  // The height also changes when the hand bar comes and goes, and that mustn't cut a turn short.
+  let width = 0;
   const fit = () => {
     const scale = Math.min(host.clientWidth / SCENE_W, host.clientHeight / SCENE_H);
     state.scale = scale > 0 ? scale : 1;
     const part = parts.get(state.spot);
-    if (part) host.scrollTo({ left: part.section.offsetLeft, behavior: 'auto' });
+    if (part && host.clientWidth !== width) host.scrollTo({ left: part.section.offsetLeft, behavior: 'auto' });
+    width = host.clientWidth;
     refresh();
   };
   if (window.ResizeObserver) new ResizeObserver(fit).observe(host);
   else window.addEventListener('resize', fit);
+
+  // Where the screen is taller than the drawing and the goal strip need, the spare room goes under
+  // the drawing for good, as the hand bar's own place (style.css, "roomy"). Picking something up
+  // then moves the room little or not at all. The frame's own height never depends on the bar.
+  const frame = host.parentElement;
+  const keep = () => {
+    const text = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ts')) || 1;
+    const spare = frame.clientHeight - host.clientWidth * (SCENE_H / SCENE_W) - HAND_GAP_PX - STRIP_PX * text;
+    const kept = Math.floor(Math.min(spare, HAND_PX * text));
+    frame.classList.toggle('roomy', kept >= 12);
+    frame.style.setProperty('--hand-keep', `${Math.max(0, kept)}px`);
+  };
+  if (window.ResizeObserver) new ResizeObserver(keep).observe(frame);
+  else { window.addEventListener('resize', keep); keep(); }
 
   // ---- Drawing ----
 
@@ -218,9 +237,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       const holds = thing.mode === 'hold' && chip.kind === 'go';
       if (holds) width += size * 1.5;
       const left = Math.max(4, Math.min(SCENE_W - width - 4, cx - width / 2));
-      // What you hold sits over the floor, so a chip down there moves up clear of it.
-      const lowest = state.ui.page.held ? SCENE_H - HAND_PX / state.scale : SCENE_H;
-      const top = Math.max(4, Math.min(cy, lowest) - height);
+      const top = Math.max(4, Math.min(cy, SCENE_H) - height); // the bar for what you hold has its own room below
       rect.setAttribute('x', left);
       rect.setAttribute('y', top);
       rect.setAttribute('width', width);
@@ -377,6 +394,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       end: stop,
     });
     const step = () => {
+      if (host.closest('[inert]')) { letGo(); stop(); return; } // something came up over the room
       const share = (performance.now() - started) / length;
       setRing(thing.id, share);
       if (share < 1) {
@@ -503,6 +521,14 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       settings.countUse(thing.hintKey || thing.id);
       if (thing.onTap) thing.onTap();
     }
+  });
+
+  // Tab can reach a thing in another place, and the browser then slides that place into view by
+  // itself. Turn there at once, so that Enter straight after acts on what is in focus.
+  host.addEventListener('focusin', (event) => {
+    if (!event.target.matches(':focus-visible')) return; // a finger or a mouse is already facing it
+    const section = event.target.closest('.spot');
+    if (section && section.dataset.spot !== state.spot) goTo(section.dataset.spot, true);
   });
 
   // A pour switched on with a key ends when the keyboard moves on from the pot.

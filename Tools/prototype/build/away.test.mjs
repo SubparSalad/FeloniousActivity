@@ -476,7 +476,7 @@ const steps = {
     game.send('look');
     const again = await phone(); // the tab died without a word: what is on the phone?
     again.resume();
-    if (!again.view.pot.planted) gap('Tools/prototype/core/core.js keep(): after the clock goes back, nothing is saved until a night or the page is put away');
+    check(again.view.pot.planted, 'after the clock goes back, nothing is saved until a night or the page is put away (core.js keep())');
   },
 };
 

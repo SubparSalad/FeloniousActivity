@@ -197,8 +197,9 @@ SAVE_FIELDS(InvestigatorSim::FRead, Minute, Count)
 // The crew: section 61
 SAVE_FIELDS(CrewSim::FCrew, Minute, Seed, Workers, NextId, HiredOnce, Places, bBossAway, PolicePressure)
 SAVE_FIELDS(CrewSim::FWorker, Id, Hire, Role, Status, Left, RandomState, Post, AvailableFrom, ShiftStartHour, WorkDays, WorkWaiting, ShiftsThisWeek,
-	Wage, Asking, Earned, Due, DaysLate, bOnPayroll, Xp, MaxSkill, Loyalty, BaseLoyalty, Nerve, Reliability, Honesty, Knows, Met, bUndercover,
-	bInformant, NextReportAt, HeldUntil, bLawyer, LeftAt, bAngry, Handled, Short, Skimmed)
+	Wage, Asking, Earned, Due, DaysLate, bOnPayroll, bCashForDue, bCashForWeek, Xp, MaxSkill, Loyalty, BaseLoyalty, Nerve, Reliability, Honesty,
+	Knows, Met, bUndercover, bInformant,
+	NextReportAt, HeldUntil, bLawyer, LeftAt, bAngry, Handled, Short, Skimmed)
 SAVE_FIELDS(CrewSim::FPlace, Post, QuietWorkers)
 
 // The road: section 62
@@ -217,7 +218,7 @@ SAVE_FIELDS(CustodySim::FDocket, CaseNumber, PriorArrests, ArrestedAt, GaveAway,
 SAVE_FIELDS(CustodySim::FPast, bHelps, Ties, Speakers)
 SAVE_FIELDS(CustodySim::FTerms, Sets, FirstDay, Days, Strikes, LastKept, Breaks, NoticedOnDay, bCallRinging, CallAt, VisitAt, VisitsPlanned)
 // The first rival crew: section 64
-SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays,
+SAVE_FIELDS(RivalSim::FRivals, Minute, RandomState, PlayerRandomState, DecidedDay, Blocks, Ties, bTakingNew, DaysSelling, DaysIdle, Reliability, Price, PriceOver, StoryDays, Cash, BrokeDays,
 	bFolded, TheirStoryDays, bKnowYou, Step, DaysOnStep, Grudge, Respect, Tolerated, LastDone, Pending, Deal, YouLastDid, LastSitDown, bOffered)
 SAVE_FIELDS(RivalSim::FBlock, Row, Yours, Theirs, SoldToday, Sold, Level)
 SAVE_FIELDS(RivalSim::FTie, Customer, Strikes, LastStrike, bWarned, bAsked, bAway, DaysAway)
@@ -234,7 +235,7 @@ SAVE_FIELDS(PropertySim::FPlace, Row, Hold, SinceDay, Deposit, bHoles, Rooms, Se
 	LoanPerWeek, bStreetMoney, NotBeforeDay)
 
 // Running a front business: section 66
-SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, Shops, AwayUntilDay)
+SAVE_FIELDS(FrontSim::FFronts, Minute, RandomState, PlayerRandomState, Shops, AwayUntilDay)
 SAVE_FIELDS(FrontSim::FShop, Front, WordPercent, Care, InUse, Broken, Upgrades, Served, TurnedAway, DaysSeen, CareSum, WorkingSum, GivenAway, bPageWritten, WrittenIn,
 	bPageFits, News, NextNews, bHeardNext, Ordered, OnTruck, Pile, OnTable, MoppedOn, LintedOn, FoldedOn, FindsSeen, FindsHeld, WeeksClosed, LastClosedOn, LastWeek,
 	WaitingSize, WaitingCents, Visit, LastVisitOn, InOrder)

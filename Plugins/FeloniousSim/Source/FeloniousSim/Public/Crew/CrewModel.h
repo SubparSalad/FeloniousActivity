@@ -288,7 +288,9 @@ namespace CrewSim
 		FCents Earned = 0;          // wages since the last payday
 		FCents Due = 0;             // wages whose payday has come
 		int DaysLate = 0;           // midnights since that payday
-		bool bOnPayroll = false;    // how they were last paid
+		bool bOnPayroll = false;    // a job on paper: no cash in their latest pay week
+		bool bCashForDue = false;   // some of the latest week to fall due, or of wages still owed, was paid in cash
+		bool bCashForWeek = false;  // some cash has been paid ahead this week, before payday
 
 		float Xp = 0.f;
 		int MaxSkill = 0;

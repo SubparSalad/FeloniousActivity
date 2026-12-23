@@ -21,7 +21,8 @@ export function bagPiles(bags) {
 // Where each pile stands on the table's front edge. Up to four have room to spare; more stand
 // closer together and start nearer the phone, so that every one can still be picked up.
 function pileSpots(count) {
-  const [first, gap] = count > 4 ? [152, 182 / (count - 1)] : [178, 52];
+  // The last pile ends short of the edge, so that its count and its stack are on the screen.
+  const [first, gap] = count > 4 ? [152, 174 / (count - 1)] : [170, 52];
   return { gap, x: (index) => first + index * gap };
 }
 

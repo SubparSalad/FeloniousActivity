@@ -190,7 +190,7 @@ namespace PropertySim
 		FMinute Minute = 0;
 		std::vector<FPlace> Places;
 		int Home = -1;                  // where you live, a row. -1: the studio
-		int InsideUntilDay = 0;         // locked up: no notice runs out before you've been home a while
+		int InsideUntilDay = 0;         // locked up until this day: a notice doesn't count the days before it
 		FCents PayThisWeek = 0;         // clean pay the bank can see...
 		std::vector<FCents> ProvenPay;  // ...and in the weeks before, oldest first, at most ProvenWeeks
 	};
@@ -329,11 +329,14 @@ namespace PropertySim
 	// Police searched a place. Tell it only what they found: with no grow, nothing changes.
 	EResult Searched(FProperty& Property, const FData& Data, int Row, bool bFoundGrow, FEvents& OutEvents);
 
-	// You're locked up until HomeDay (LastHomeDay at most). Bills go on, but nobody throws you out before you've had
-	// time to pay. After a long one every lease has ended; what you own waits for you. Call it at
-	// the booking too, with today, or a notice can run out in the cell, and for house arrest.
+	// You're locked up until HomeDay (LastHomeDay at most). Bills go on, but a notice counts only the
+	// days you're home: the days it had left stop, and go on from HomeDay, never fewer than one, so
+	// nobody is thrown out while they're inside. One served while you're inside has its whole wait
+	// from HomeDay. After a long one every lease has ended; what you own waits for you. Call it at
+	// the booking too, with today, or a notice can run out in the cell, and for house arrest. Bring
+	// the places up to today (AdvanceTo) first, or the days in between count as days inside.
 	void LockedUp(FProperty& Property, const FData& Data, int HomeDay, bool bLong, FEvents& OutEvents);
-	// You're home, on that day or sooner. Out early, the time to pay counts from today.
+	// You're home, on that day or sooner. Out early, every date comes forward by the days you didn't serve.
 	void CameHome(FProperty& Property, const FData& Data);
 
 	// ----- what it gives you -----
