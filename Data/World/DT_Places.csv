@@ -19,7 +19,7 @@ Courthouse,Stage3,Stage3,Exchange_Courthouse,Corvale County Courthouse,Court,8,1
 Allotments,Update1,Update1,Calder_Terrace,The viaduct allotments,Park,6,20,Breeder,None,False,76,-108,Vegetable plots under the arches. The seed breeder trades cuttings here.,"Shared garden plots on the strip beside the railway."
 MerrowBridge,Update1,Update1,None,Merrow Bridge,Crossing,0,24,None,CityNarcotics,False,180,390,"The only road to Ropewalk, so the only place a checkpoint needs to be (#147).","Checkpoints and dogs come and go with heat, at the level of news reports (content rule 10)."
 MechanicGarage,Update1,Update1,Ropewalk_Sheds,Halfshaft Motors,Shop,8,20,Mechanic,None,False,120,519,Repairs with no paperwork.,DT_Properties Ropewalk_Garage from Update 2.
-BusStop_Ropewalk,Update1,Update1,Ropewalk_Docks,Ropewalk bus stop,Transit,5,24,None,None,False,200,520,"The bus over the bridge, which a checkpoint also stops.",
+BusStop_Ropewalk,Update1,Update1,Ropewalk_Docks,Ropewalk bus stop,Transit,5,24,None,None,False,200,520,"The bus over the bridge, which a checkpoint never stops.",
 TruckStop,Update1,Update1,Ropewalk_Truckstop,The Long Haul,Food,0,24,Connect,None,False,320,545,A corner booth and someone who doesn't do small talk.,Wholesale meetings and off-map buyers.
 OldCookHouse,Update1,Update1,Ropewalk_Rows,The retired cook's house,Home,10,22,OldCook,None,False,110,545,"One more favor, then lessons.",Invented chemistry only (content rule 2).
 CustomsShed,Update1,Later,Ropewalk_Docks,Slip Nine,Gang,0,24,None,FederalTaskForce,False,300,519,"The crew that sets the wholesale price, in a shed customs stopped using.",A rival crew's place: see the rivals design. The task force's cameras point at it.

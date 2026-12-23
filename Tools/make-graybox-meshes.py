@@ -4,25 +4,19 @@
 The one-room demo stays in gray boxes until the fun check. Plain boxes for the
 room and big furniture are quick to place in Unreal (week 3 of the learning
 guide does exactly that). This script makes the gray boxes that are fiddly to
-build from cubes: the plant at each growth stage, the props you pick up and
-use, the wall clock's hands, the front door, the small things the first ten
-minutes need, such as the tap and the soil bag, and what you can see of the
-hallway from inside. Each one has:
+build from cubes: the props you pick up and use, the wall clock's hands, the
+front door, the small things the first ten minutes need, such as the tap and
+the soil bag, and what you can see of the hallway from inside. The plant, the
+grow lamp, the pocket scale and the zip bags have moved on to
+make-demo-plant.py and make-demo-gear.py. Each model has:
 
 - its real size, so the room reads true from the first day;
 - its pivot where the game needs it: the base for things that sit, the hinge
-  for the door, the hanging point for the lamp, the center for the clock hands;
+  for the door, the hanging point for the cord, the center for the clock hands;
 - material slots for the parts that change in play: the soil that darkens when
-  watered, the phone and scale screens, the bag label, the lamp's lit face;
+  watered, the phone screen, and labels;
 - UVs in meters, so a grid texture shows true scale (screens and labels get a
   plain 0 to 1 layout instead, for a widget or a label texture).
-
-The plant's leaves also carry a droop weight in the vertex color's alpha
-(0 where a leaf joins the stem, rising toward its tip), so one material
-parameter can make the whole plant droop when it's stressed (feature 5). It
-grows with the distance, so small leaves sag less. The red says where along its
-own leaf a point is, from 0 to 1 at the tip whatever the leaf's size, which is
-what burnt tips need.
 
 Run it from the repository root (it works in fish too):
 
@@ -38,59 +32,11 @@ from __future__ import annotations
 import argparse
 import math
 
-from meshkit import (Model, bend, box, bud, cylinder, disk, ellipsoid, leaf, leaflet, np, pillow, quad, ring, rod, rot_x,
-                     rot_y, rot_z, smooth_like_ellipse, smooth_normals, span, torus, turned, write_models)
+from meshkit import (Model, bend, box, cylinder, disk, ellipsoid, leaflet, np, pillow, quad, ring, rod, rot_x,
+                     rot_y, rot_z, smooth_like_ellipse, span, torus, turned, write_models)
 
 RECIPE_VERSION = "1"
 TOOL_NAME = "Tools/make-graybox-meshes.py"
-
-
-# ---------------------------------------------------------------------------
-# The plant
-# ---------------------------------------------------------------------------
-
-# Each stage: height, then one row per node: (height cm, leaflets, leaf length, stalk length, lift)
-PLANT_STAGES = {
-    "Seedling": {"height": 6.0, "stem": (0.25, 0.15), "nodes": [(3.2, 1, 1.3, 0.3, 25), (5.6, 3, 2.6, 0.8, 35)],
-                 "buds": [], "what": "Seedling, about 6 cm: seed leaves and the first true leaves"},
-    "Vegetative": {"height": 30.0, "stem": (0.7, 0.25),
-                   "nodes": [(4, 3, 7, 3, 20), (9, 5, 10, 4, 22), (15, 5, 12, 5, 25), (21, 7, 11, 4, 30),
-                             (26, 7, 8, 3, 35), (29, 5, 4, 1.5, 45)],
-                   "buds": [], "what": "Vegetative, about 30 cm: building its frame of stems and leaves"},
-    "Flowering": {"height": 50.0, "stem": (1.0, 0.35),
-                  "nodes": [(5, 5, 10, 4, 15), (11, 5, 13, 5, 18), (18, 7, 14, 5, 20), (25, 7, 13, 5, 24),
-                            (32, 7, 11, 4, 28), (38, 5, 9, 3, 32), (43, 5, 7, 2, 38), (47, 3, 5, 1.5, 45)],
-                  "buds": [(32, 2.5, 1.6), (38, 3.0, 1.8), (43, 3.5, 2.0), (47, 6.0, 2.6)],
-                  "what": "Flowering, about 50 cm: small buds at the top nodes"},
-    "Ripe": {"height": 60.0, "stem": (1.2, 0.4),
-             "nodes": [(5, 5, 10, 4, 10), (12, 5, 13, 5, 14), (20, 7, 14, 5, 17), (28, 7, 13, 5, 20),
-                       (36, 7, 11, 4, 24), (43, 5, 9, 3, 28), (49, 5, 7, 2, 34), (54, 3, 5, 1.5, 40)],
-             "buds": [(28, 4.0, 2.4), (36, 5.0, 2.8), (43, 5.5, 3.0), (49, 6.0, 3.2), (53, 10.0, 4.2)],
-             "what": "Ripe, about 60 cm: full buds, ready to harvest"},
-}
-
-
-def plant(stage: str) -> Model:
-    spec = PLANT_STAGES[stage]
-    rng = np.random.default_rng(2100 + list(PLANT_STAGES).index(stage))
-    m = Model(f"SM_Plant_{stage}", "Growing", "4. One plant that changes every day (#253)", spec["what"],
-              "Base of the stem, at soil level")
-    m.droop = True
-    r0, r1 = spec["stem"]
-    m.add("Graybox_Stem", cylinder(r0, r1, spec["height"], segments=8, top=True, bottom=False))
-    turn = rng.uniform(0, 90)
-    for i, (z, fingers, length, stalk, lift) in enumerate(spec["nodes"]):
-        pair_angle = turn + 90 * i + rng.uniform(-12, 12)
-        for side in (0, 180):
-            yaw = pair_angle + side + rng.uniform(-8, 8)
-            for p in leaf(fingers, length * rng.uniform(0.92, 1.08), stalk, lift + rng.uniform(-5, 5)):
-                m.add("Graybox_Leaf", p.moved(rot_z(yaw), (0, 0, z)))
-    for z, length, thickness in spec["buds"]:
-        sides = [(0, 0)] if z >= spec["height"] - 8 else [(math.cos(a), math.sin(a)) for a in rng.uniform(0, 6.3, 2)]
-        for dx, dy in sides:
-            off = 1.5 if (dx, dy) != (0, 0) else 0
-            m.add("Graybox_Bud", *bud(rng, length, thickness, (dx * off, dy * off, z - length * 0.3)))
-    return m
 
 
 # ---------------------------------------------------------------------------
@@ -98,12 +44,9 @@ def plant(stage: str) -> Model:
 # ---------------------------------------------------------------------------
 
 def models() -> list[Model]:
-    out = [plant(stage) for stage in PLANT_STAGES]
-
-    rng = np.random.default_rng(2200)
-    m = Model("SM_Bud", "Growing", "8. Harvest and trim by hand (#195)",
-              "One trimmed bud, about 4.5 cm long, for the tray, the scale and the bag", "Bottom of the bud")
-    out.append(m.add("Graybox_Bud", *bud(rng, 4.5, 2.6, (0, 0, 0))))
+    # The plant, the trimmed bud, the grow lamp, the pocket scale and the zip bags are no longer gray
+    # boxes: make-demo-plant.py and make-demo-gear.py make them.
+    out = []
 
     # Fabric pot, 11 L (DT_Equipment: Pot_11L). Soil top at 19 cm.
     m = Model("SM_Pot_Fabric11L", "Growing", "4. One plant that changes every day (#267)",
@@ -114,16 +57,6 @@ def models() -> list[Model]:
           ring(13.6, 14.0, 22.0, 28),
           box((1.2, 6.0, 3.0), (14.3, 0, 19.0)), box((1.2, 6.0, 3.0), (-14.3, 0, 19.0)))
     m.add("Graybox_Soil", disk(13.45, 28, 19.0))
-    out.append(m)
-
-    # GC-75 LED panel (DT_Equipment: Lamp_GC75), hung from its top.
-    m = Model("SM_GrowLamp_GC75", "Growing", "7. The lamp and its height (#269)",
-              "Cheap LED panel, 32 x 22 x 4 cm. The lit face is its own slot, for a glowing material",
-              "Top center, where it hangs")
-    m.add("Graybox_Plastic", box((32, 22, 4), (0, 0, -4.5)),
-          torus(1.2, 0.25, 360, 12, 6).moved(None, (-12, 0, -1.2)),
-          torus(1.2, 0.25, 360, 12, 6).moved(None, (12, 0, -1.2)))
-    m.add("Graybox_Emitter", quad(29, 19, (0, 0, -6.55)).moved(rot_x(180), (0, 0, -13.1)))
     out.append(m)
 
     m = Model("SM_LampHanger", "Growing", "7. The lamp and its height (#269)",
@@ -176,30 +109,6 @@ def models() -> list[Model]:
         m.add("Graybox_Plastic", box((5.5, 1.0, 0.4), (-3.5, -1.1 * side, handle_z)).moved(rot_z(-8 * side)),
               torus(1.3, 0.3, 360, 12, 6).moved(rot_x(90), (-7.4, -2.4 * side, handle_z)))
         out.append(m)
-
-    # Pocket scale, 0.1 g (DT_Equipment: Scale_Pocket). Platform top at 2.3 cm.
-    m = Model("SM_Scale_Pocket", "Products", "9. The scale and the bags (#68)",
-              "Pocket scale, 12.5 x 7 x 2 cm. Put buds on the platform at Z 2.3 cm; the display is its own slot",
-              "Center of the base")
-    m.add("Graybox_Plastic", box((12.5, 7, 2), (0, 0, 1)),
-          box((1.0, 0.6, 0.2), (3.0, -2.6, 2.1)), box((1.0, 0.6, 0.2), (4.6, -2.6, 2.1)))
-    m.add("Graybox_Metal", box((6.5, 6.5, 0.3), (-2.6, 0, 2.15)))
-    m.add("Graybox_Screen", quad(3.4, 1.6, (3.85, 0.9, 2.01)))
-    out.append(m)
-
-    m = Model("SM_Baggie_Empty", "Products", "9. The scale and the bags (#195)",
-              "Empty zip bag, 7.5 x 10 cm, lying flat", "Center of the base")
-    out.append(m.add("Graybox_BagPlastic", box((7.5, 10, 0.15), (0, 0, 0.075)), box((7.5, 0.4, 0.3), (0, 4.3, 0.15))))
-
-    m = Model("SM_Baggie_Filled", "Products", "9. The scale and the bags (#195), 10. Name your product (#229)",
-              "Filled zip bag, 7.5 x 10 x 1.6 cm. The label is its own slot, for the product's name",
-              "Center of the base")
-    pillow = ellipsoid(3.75, 5.0, 0.8, (0, 0, 0.8), 16, 8)
-    pillow.pos[:, :2] = np.sign(pillow.pos[:, :2]) * np.abs(pillow.pos[:, :2]) ** 0.85 * np.array([3.75, 5.0]) ** 0.15
-    pillow.nrm = smooth_normals(pillow.pos, pillow.idx, seams=(17, 9))
-    m.add("Graybox_BagPlastic", pillow, box((7.5, 0.4, 0.3), (0, 4.6, 0.8)))
-    m.add("Graybox_Label", quad(5.0, 3.2, (0, -0.8, 1.62)))
-    out.append(m)
 
     m = Model("SM_CashJar", "Economy", "14. The cash jar (#258)",
               "Glass jar, 9.5 cm wide, 15.6 cm tall with its lid", "Center of the base")

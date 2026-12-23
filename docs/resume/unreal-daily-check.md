@@ -1,6 +1,6 @@
-# Daily bug check: the Unreal-facing code (runs 09:00 UTC)
+# Weekly bug check: the Unreal-facing code (Tuesdays)
 
-- **Status:** run 1 (23 Dec 2026) found two save bugs and two blind spots in the checks; fixed in one pull request. Area: everything in `Plugins/FeloniousSim/Source` that uses Unreal types, plus `Tools/unreal-stubs`.
+- **Status:** run 1 (23 Dec 2026) found two save bugs and two blind spots in the checks; fixed in one pull request (230, merged). Area: everything in `Plugins/FeloniousSim/Source` that uses Unreal types, plus `Tools/unreal-stubs`.
 - **Last checked commit:** `caa16fc`. Merged before it and not yet read: the debug room (PR 199) and what PR 200 changed around the save glue's callers.
 - **Read closely:** save glue (`SaveGameSubsystem.*`) and its in-editor tests; growing rows (`PlantDataRows`, `GrowRoomRows`, `StrainGeneticsRows`, `GameRulesRow`) with their CSVs: no live bug there.
 - **Not yet read:** debug room; `PlantGrowthComponent`; `EconomyComponent` and `ProductBatchComponent` (the one-time hunt fixed six things there); economy, case, hallway and heat rows; the stand-in headers against real Unreal; build files.
