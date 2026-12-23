@@ -12,6 +12,9 @@
 
 int main(int ArgumentCount, char** Arguments)
 {
+	// Line by line, so a test that crashes still leaves its name and what it printed.
+	std::setvbuf(stdout, nullptr, _IOLBF, BUFSIZ);
+
 	const std::size_t Count = SimTest::AllTests().size();
 	std::size_t First = 1;
 	std::size_t Last = Count;
