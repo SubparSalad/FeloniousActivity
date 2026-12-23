@@ -304,7 +304,7 @@ guide = "docs/guides/tests-in-unreal.md"
 
 [[system]]
 name = "Co-op for up to four"
-about = "Friends can join the demo to help test it and play it through; this is designed and not built yet."
+about = "Friends can join the demo to help test it and play it through. So far two windows of one browser share a room."
 stage = "1"
 design = ["docs/multiplayer.md"]
 coming = ["code"]

@@ -161,6 +161,9 @@ echo "What a bud tells about its grow, and the price that follows it:"
 "$NODE" "$BUILD/bud.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+"$NODE" "$BUILD/friends.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 echo "The close-up drawings:"
 "$NODE" "$BUILD/closeups.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
