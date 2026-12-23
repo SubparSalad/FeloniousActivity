@@ -1,5 +1,10 @@
 // A stand-in for the core, for trying the feeding screen. Every number here is
 // made up, and all of it is thrown away once the real rules are in.
+//
+// They're set so the design's "Hunger that comes" holds: a plant never fed
+// shows pale lower leaves about a day before it's ripe and loses about a fifth
+// of its weight; one capful at that sign fixes it; one with every can burns.
+// And so the line in the cap matters, a brimful one shows on the tips by itself.
 
 import { createFeed } from './feed.js';
 
@@ -8,20 +13,28 @@ export const VARIANTS = [
   { id: 'B', label: 'Tilt to pour', pick: true },
 ];
 
-const DAYS = 8;
-const HUNGER_LINE = 0.5; // food in the soil, in capfuls: under this, the low leaves pale
-const BURN_LINE = 1.6;   // over this, the tips burn
+const DAYS = 8;           // ripe on the last
+const START_FOOD = 1.5;   // what the soil holds on day 1, in capfuls
+const HUNGER_LINE = 0.45; // with less than this left after a day, the low leaves pale
+const BURN_LINE = 1.6;    // with more than this left, the tips burn
+const BRIM = 1.25;        // a cap filled past this burns a little, however hungry
+const SOIL_MOST = 3.5;    // anything more washes through
 const BEST_GRAMS = 30;
+const HUNGER_COST = 3.6;  // grams for each capful short, each day
+const BURN_COST = 1.5;    // grams for each capful too many
+const BURN_MOST = 2.2;    // the most burnt tips take in one day
 
 // What the plant is on each day, and what it takes out of the soil that day.
 function growth(day) {
   if (day <= 2) return { stage: 'Seedling', size: 0.08 + day * 0.04, budFill: 0, use: 0.05 };
   if (day <= 6) return { stage: 'Vegetative', size: 0.2 + (day - 2) * 0.17, budFill: 0, use: 0.3 };
-  return { stage: 'Flowering', size: 0.95, budFill: Math.min(1, (day - 6) * 0.25), use: 0.35 };
+  return { stage: 'Flowering', size: 0.95, budFill: Math.min(1, (day - 6) * 0.3), use: 0.35 };
 }
 
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
 export function createSim() {
-  const sim = { day: 1, soil: 1, yellowing: 0, tipBurn: 0, fed: 0, log: [], done: false };
+  const sim = { day: 1, soil: START_FOOD, yellowing: 0, tipBurn: 0, fed: 0, log: [], done: false };
   sim.pot = () => {
     const { stage, size, budFill } = growth(sim.day);
     return { stage, size, budFill, yellowing: sim.yellowing, tipBurn: sim.tipBurn, seed: 41 };
@@ -36,23 +49,33 @@ export function createSim() {
   };
   sim.nextDay = () => {
     if (sim.done) return;
-    const hunger = Math.max(0, HUNGER_LINE - (sim.soil - growth(sim.day).use));
-    sim.soil = Math.max(0, sim.soil - growth(sim.day).use);
-    const excess = Math.max(0, sim.soil - BURN_LINE);
-    sim.yellowing = Math.min(1, Math.max(0, sim.yellowing + (hunger > 0 ? hunger * 0.5 : -0.25)));
-    sim.tipBurn = Math.min(1, Math.max(0, sim.tipBurn + (excess > 0 ? 0.1 + excess * 0.3 : -0.04)));
-    // Too much costs more than too little: it's the usual mistake, and it shows.
-    sim.log.push({ day: sim.day, fed: sim.fed, cost: Math.min(8, hunger * 6 + excess * 7) });
+    const left = sim.soil - growth(sim.day).use;
+    const short = Math.max(0, HUNGER_LINE - left);
+    const over = Math.max(0, left - BURN_LINE) + Math.max(0, sim.fed - BRIM);
+    sim.soil = Math.min(SOIL_MOST, Math.max(0, left));
+    // Fed again, the leaves come back quickly. Burnt tips take longer to grow out.
+    sim.yellowing = clamp01(sim.yellowing + (short > 0 ? short * 0.5 : -0.25));
+    sim.tipBurn = clamp01(sim.tipBurn + (over > 0 ? Math.min(0.25, 0.08 + over * 0.1) : -0.04));
+    const hunger = short * HUNGER_COST;
+    const burn = Math.min(BURN_MOST, over * BURN_COST);
+    sim.log.push({ day: sim.day, fed: sim.fed, hunger, burn, cost: hunger + burn });
     sim.fed = 0;
     if (sim.day >= DAYS) sim.done = true;
     else sim.day += 1;
   };
+  // Grown on to ripe with no more food, so a run stopped early is scored the same way.
   sim.finish = () => {
-    if (!sim.done) { sim.nextDay(); sim.done = true; }
+    while (!sim.done) sim.nextDay();
     const lost = sim.log.reduce((sum, d) => sum + d.cost, 0);
     return { days: sim.log, grams: Math.max(0, BEST_GRAMS - lost), best: BEST_GRAMS };
   };
   return sim;
+}
+
+// What a day cost, in words, for the answer at the end.
+function costOf(d) {
+  if (d.cost < 0.05) return 'no loss';
+  return `−${d.cost.toFixed(1)} g, ${d.burn > d.hunger ? 'burnt' : 'hungry'}`;
 }
 
 export function mount(container, variant, tools) {
@@ -62,12 +85,15 @@ export function mount(container, variant, tools) {
 
   const box = document.createElement('div');
   box.style.cssText = 'flex:1;min-height:0;display:flex;flex-direction:column';
+  // The try-out's own frame keeps clear of the phone's edges.
+  box.style.setProperty('--feed-safe-top', '0px');
+  box.style.setProperty('--feed-safe-bottom', '0px');
   const bar = document.createElement('div');
   bar.className = 'feed-stand';
-  bar.style.cssText = 'flex:0 0 auto;display:flex;gap:6px;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px));border-top:2px dashed var(--world-line)';
+  bar.style.cssText = 'flex:0 0 auto;display:flex;gap:6px;align-items:center;padding:4px 8px calc(4px + env(safe-area-inset-bottom, 0px));border-top:2px dashed var(--world-line);touch-action:manipulation';
   bar.innerHTML = `<span data-at="day" style="font-size:13px;color:var(--dim);white-space:nowrap"></span>
-    <button type="button" class="btn small" data-act="next" style="flex:1;padding:6px;font-size:14px">Next day</button>
-    <button type="button" class="btn small" data-act="end" style="flex:1.4;padding:6px;font-size:14px">See how it went</button>`;
+    <button type="button" class="btn small" data-act="next" style="flex:1;min-height:40px;padding:6px;font-size:14px">Next day</button>
+    <button type="button" class="btn small" data-act="end" style="flex:1.4;min-height:40px;padding:6px;font-size:14px">See how it went</button>`;
   container.append(box, bar);
 
   const ui = () => ({ view: { pot: sim.pot() }, rules: { tuning: {} } });
@@ -105,7 +131,7 @@ export function mount(container, variant, tools) {
     screen.closed();
     const panel = document.createElement('div');
     panel.className = 'screen feed-result';
-    const rows = result.days.map((d) => `<tr><td>Day ${d.day}</td><td>${d.fed > 0 ? `${d.fed.toFixed(2)} capfuls` : 'no food'}</td><td>${d.cost >= 0.05 ? `−${d.cost.toFixed(1)} g` : 'no loss'}</td></tr>`).join('');
+    const rows = result.days.map((d) => `<tr><td>Day ${d.day}</td><td>${d.fed > 0 ? `${d.fed.toFixed(2)} capfuls` : 'no food'}</td><td>${costOf(d)}</td></tr>`).join('');
     panel.innerHTML = `<div class="screen-head"><h2>How it went</h2></div>
       <div class="screen-body"><p><strong>${result.grams.toFixed(1)} g</strong> of a possible ${result.best} g.</p>
       <table style="width:100%;border-spacing:0 4px;text-align:left"><tbody>${rows}</tbody></table></div>

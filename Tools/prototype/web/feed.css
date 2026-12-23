@@ -1,26 +1,32 @@
 /* ---------- Feeding ---------- */
 
+/* Nothing on this screen scrolls, zooms, selects or opens a long-press menu. */
 .feed {
   overflow: hidden;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
+/* A page that already keeps clear of the phone's edges sets these two to 0. */
 .feed .screen-head {
-  padding: 4px 12px;
+  padding: calc(2px + var(--feed-safe-top, env(safe-area-inset-top, 0px))) 10px 2px 12px;
 }
 
 .feed .screen-head h2 {
-  font-size: calc(20px * var(--ts));
+  font-size: calc(19px * var(--ts));
 }
 
 .feed .screen-head .btn {
   min-height: 40px;
-  padding: 6px 12px;
+  padding: 4px 12px;
 }
 
+/* On a short screen the plant and the bench both give way. */
 .feed-plant {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: 1 1 200px;
+  min-height: 110px;
   position: relative;
   background: var(--world-dark);
 }
@@ -28,23 +34,25 @@
 .feed-plant > svg {
   position: absolute;
   left: 0;
-  top: 20px; /* under the hint */
+  top: 4px;
   width: 100%;
-  height: calc(100% - 20px);
+  height: calc(100% - 4px);
 }
 
 .feed-leaf {
   cursor: pointer;
 }
 
+/* In the top corner, above the leaves. */
 .feed-hint {
   position: absolute;
-  top: 4px;
-  left: 0;
-  right: 0;
-  text-align: center;
+  left: 8px;
+  top: 6px;
+  width: 6.2em;
   color: var(--dim);
   font-size: var(--fs-small);
+  line-height: 1.2;
+  text-shadow: 0 0 4px var(--world-dark), 0 0 4px var(--world-dark); /* a leaf may reach under it */
   pointer-events: none;
 }
 
@@ -65,26 +73,22 @@
   left: 12px;
   top: 8px;
   font-size: var(--fs-small);
+  pointer-events: none;
 }
 
 .feed-close .btn {
   position: absolute;
   right: 8px;
-  bottom: 6px;
+  bottom: 8px;
+  min-height: 44px;
 }
 
-.feed-help {
-  margin: 0;
-  padding: 4px 8px 0;
-  color: var(--dim);
-  font-size: var(--fs-small);
-  text-align: center;
-}
-
+/* The drawing's own shape, so no space is wasted, plus headroom for larger text. */
 .feed-bench {
-  flex: 0 0 min(55vw, 230px); /* the drawing's own shape, so no space is wasted */
+  flex: 0 1 calc(min(54.5vw, 232px) + (var(--ts) - 1) * 130px);
+  min-height: 144px;
   position: relative;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: var(--feed-safe-bottom, env(safe-area-inset-bottom, 0px));
 }
 
 .feed-bench svg {
@@ -98,17 +102,89 @@
   pointer-events: none;
 }
 
-.feed-back {
+.feed-bench [data-grab] {
+  outline: none;
+  cursor: grab;
+}
+
+.feed-bench [data-grab]:focus-visible {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+.feed-bench .feed-mouth {
+  fill: #2a333d;
+}
+
+.feed-bench .feed-near .feed-mouth {
+  stroke: var(--focus);
+  stroke-width: 2;
+}
+
+/* The line of help, and the way to put the food back, lie over the empty top of
+   the bench. */
+.feed-top {
   position: absolute;
-  top: 2px;
+  top: 4px;
+  left: 8px;
   right: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.feed-help {
+  flex: 1 1 0;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+.feed-help.feed-some {
+  padding-top: 10px;
+  text-align: left;
+}
+
+.feed-back {
+  margin-left: auto;
+  min-height: 40px;
+  pointer-events: auto;
+}
+
+/* With larger text there's no room for the two side by side, and the bench
+   keeps its headroom: the plant's picture gives way instead. */
+:root.ts-large .feed-bench,
+:root.ts-largest .feed-bench {
+  flex-shrink: 0;
+}
+
+:root.ts-large .feed-top,
+:root.ts-largest .feed-top {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+:root.ts-large .feed-help,
+:root.ts-largest .feed-help {
+  flex: none;
+  padding-top: 0;
+  text-align: center;
+}
+
+:root.ts-large .feed-back,
+:root.ts-largest .feed-back {
+  align-self: flex-end;
 }
 
 .feed-word {
   position: absolute;
-  top: 14px;
-  right: 16px;
-  color: var(--dim);
+  top: 4px;
+  left: 12px;
+  color: var(--text);
   font-size: var(--fs-small);
   pointer-events: none;
 }
