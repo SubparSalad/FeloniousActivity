@@ -99,7 +99,7 @@ INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the replay..." >&2
 MODELS=(Growing/PlantModel Growing/GrowRoom Growing/GrowProblems Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/RegularsModel Heat/HeatModel \
-  Progression/SkillModel Progression/SkillHooks Progression/Carryover Gear/GearModel \
+  Progression/SkillModel Progression/SkillHooks Progression/Carryover Progression/RunEnd Gear/GearModel \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog)
 OBJECTS=()
 for Model in "${MODELS[@]}"; do
@@ -153,7 +153,8 @@ echo >&2
 
 # A run from the browser prototype's Sandbox plays by other numbers than the game's. The first line
 # of its log then says which, such as "# numbers Rent=200", and here it's played by those too.
-NUMBERS=()       # what each log says, or "own" for the game's own numbers
+# Changed numbers at phone pace are a set of their own: the heading says the pace, and "the game's" number differs.
+NUMBERS=()       # what each log says, or "own" for the game's own numbers, then " phone" for changed ones at phone pace
 SETS=()          # the different ones, in the order the logs bring them
 declare -A ROOTS # and the folder with the tables of each
 for Log in "${LOGS[@]}"; do
@@ -163,17 +164,22 @@ for Log in "${LOGS[@]}"; do
     echo "Can't read the numbers in the first line of $Log. It has to look like this: # numbers Rent=200 DayLength=20" >&2
     exit 2
   fi
-  NUMBERS+=("$Numbers")
-  if [[ -n "${ROOTS[$Numbers]:-}" ]]; then
+  # The first line that isn't a comment is the log's header, which names the rules it was played by.
+  Set="$Numbers"
+  if [[ "$Numbers" != own && -n "$(sed -n -E '/^#/d;/ rules=Phone( |\r?$)/p;q' "$Log")" ]]; then
+    Set="$Numbers phone"
+  fi
+  NUMBERS+=("$Set")
+  if [[ -n "${ROOTS[$Set]:-}" ]]; then
     continue
   fi
-  SETS+=("$Numbers")
-  ROOTS[$Numbers]="$DATA_ROOT"
+  SETS+=("$Set")
+  ROOTS[$Set]="$DATA_ROOT"
   if [[ "$Numbers" != own ]]; then
-    ROOTS[$Numbers]="$BUILD_DIR/numbers-${#SETS[@]}"
+    ROOTS[$Set]="$BUILD_DIR/numbers-${#SETS[@]}"
     read -r -a Changes <<<"$Numbers"
-    python3 "$REPO_ROOT/Tools/prototype/build/changed-tables.py" "${ROOTS[$Numbers]}" "${Changes[@]}" || exit 2
-    page_parts "${ROOTS[$Numbers]}"
+    python3 "$REPO_ROOT/Tools/prototype/build/changed-tables.py" "${ROOTS[$Set]}" "${Changes[@]}" || exit 2
+    page_parts "${ROOTS[$Set]}"
   fi
 done
 

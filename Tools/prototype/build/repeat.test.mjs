@@ -1,5 +1,5 @@
-// A button that keeps going while it's held (web/dom.js, wireRepeat): Add and Take back at the
-// scale. Which event comes when is the browser's business, so each press is played here as the
+// The buttons that are held (web/dom.js): Add and Take back at the scale, which keep going
+// (wireRepeat), and the seal, which has to fill first (wireHold). Which event comes when is the browser's business, so each press is played here as the
 // browser would send it, with a clock that this test turns by hand.
 //
 // Usage: node repeat.test.mjs <built web folder>
@@ -12,7 +12,12 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 mock.timers.enable({ apis: ['setTimeout'] });
 globalThis.window = new EventTarget();
 globalThis.document = new EventTarget();
-const { wireRepeat } = await import(pathToFileURL(`${folder}/dom.js`));
+let now = 0; // the page's clock, which runs on while the page is away
+Object.defineProperty(globalThis, 'performance', { value: { now: () => now } });
+let frames = []; // and its frames, which don't
+globalThis.requestAnimationFrame = (step) => { frames.push(step); return step; };
+globalThis.cancelAnimationFrame = (step) => { frames = frames.filter((one) => one !== step); };
+const { wireHold, wireRepeat } = await import(pathToFileURL(`${folder}/dom.js`));
 
 const DELAY = 300;
 const EVERY = 200;
@@ -133,8 +138,30 @@ test('the keyboard moving on ends it', () => { key('Enter'); wait(DELAY + EVERY)
 test('other keys do nothing', () => { key('a'); wait(5000); is(0, 'held'); });
 test('a click from a screen reader or a voice is one grab', () => { fire('click', { detail: 0 }); is(1, 'after'); });
 
+// The seal: it counts once, when the ring is full, and never by itself.
+const SEAL = 700;
+function sealTest(name, play) {
+  let seals = 0;
+  button = Object.assign(new EventTarget(), { isConnected: true, closest: () => null, querySelector: () => null, style: { setProperty() {} } });
+  wireHold(button, { ms: () => SEAL, settings: { holdMode: () => 'Hold' }, onDone: () => { seals += 1; } });
+  frames = [];
+  count += 1;
+  try {
+    play((wanted, what) => { if (seals !== wanted) throw new Error(`${what}: sealed ${seals} times, expected ${wanted}`); });
+  } catch (error) {
+    bad += 1;
+    console.log(`  WRONG  ${name}: ${error.message}`);
+  }
+}
+const look = (ms) => { for (let i = 0; i < ms; i += 20) { now += 20; const due = frames; frames = []; for (const step of due) step(); } };
+sealTest('held until it is full, it seals once', (is_) => { press(); look(SEAL - 40); is_(0, 'nearly full'); look(100); is_(1, 'full'); look(3000); is_(1, 'still held'); lift(); is_(1, 'after'); });
+sealTest('let go too early, it seals nothing', (is_) => { press(); look(300); lift(); look(3000); is_(0, 'after'); });
+sealTest('leaving the page in the middle lets go of it', (is_) => { press(); look(300); elsewhere(document, 'visibilitychange'); now += 60000; look(3000); is_(0, 'back again'); });
+sealTest('so does another window in front', (is_) => { press(); look(300); elsewhere(window, 'blur'); look(3000); is_(0, 'after'); });
+sealTest('and a card that takes the scale away', (is_) => { press(); look(300); button.isConnected = false; look(3000); is_(0, 'after'); });
+
 if (bad) {
   console.log(`FAILED: ${bad} of ${count} presses.`);
   process.exit(1);
 }
-console.log(`OK: ${count} ways to press Add, by finger, mouse and keyboard.`);
+console.log(`OK: ${count} ways to press Add and to hold the seal, by finger, mouse and keyboard.`);

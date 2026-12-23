@@ -3,11 +3,12 @@
 // same CSV files Unreal imports. It loads one preset the way the game does: the
 // DT_GameRules row, then only the rows of the other tables whose Version is at or
 // below its DemoVersion.
-// A column the model reads that is missing or misspelled fails the tests, except one read with WholeOr.
+// A column the model reads that is missing or misspelled fails the tests, except one read with WholeOr or NumberOr.
 
 #pragma once
 
 #include "PlantData.h"
+#include "Core/PresetRows.h"
 
 #include "Economy/EconomyModel.h"
 
@@ -22,6 +23,7 @@ namespace SimTest
 	{
 		EconomySim::FSetup Setup;
 		int DemoVersion = 0;
+		std::string Slices; // DT_GameRules' Slices: the slices whose rows are in play too (Core/PresetRows.h)
 		std::vector<std::string> Problems;
 
 		int CustomerIndex(const std::string& Name) const
@@ -109,6 +111,11 @@ namespace SimTest
 			return ColumnIndex(Table, Column) < 0 ? Before : Whole(Row, Column);
 		}
 
+		float NumberOr(const std::vector<std::string>& Row, const char* Column, float Before) const
+		{
+			return ColumnIndex(Table, Column) < 0 ? Before : static_cast<float>(Number(Row, Column));
+		}
+
 		EconomySim::FCents Cents(const std::vector<std::string>& Row, const char* Column) const
 		{
 			return static_cast<EconomySim::FCents>(std::llround(Number(Row, Column) * 100.0));
@@ -174,6 +181,17 @@ namespace SimTest
 			Out.FirstTextBeforeHour = Rules.WholeOr(Row, "FirstTextBeforeHour", 0);
 			Out.VisitFirstHour = Rules.Whole(Row, "VisitFirstHour");
 			Out.DoorWaitMinutes = Rules.Whole(Row, "DoorWaitMinutes");
+			Out.FirstVisitHoursAfterText = Rules.WholeOr(Row, "FirstVisitHoursAfterText", 0);
+			// Added later: a table from before them plays no slice and prices by grade.
+			if (ColumnIndex(Rules.Table, "Slices") >= 0)
+			{
+				Data.Slices = Rules.Text(Row, "Slices");
+			}
+			Out.bPriceFollowsScore = ColumnIndex(Rules.Table, "bPriceFollowsScore") >= 0 && Rules.Text(Row, "bPriceFollowsScore") == "True";
+			// The same for a moldy bag at the door and the Plumber's branch: none before their columns.
+			Out.RefuseBelowSafety = Rules.NumberOr(Row, "RefuseBelowSafety", 0.f);
+			Out.BranchGrams = Rules.NumberOr(Row, "BranchGrams", 0.f);
+			Out.BranchQuality = Rules.NumberOr(Row, "BranchQuality", 0.f);
 		}
 		if (!bFoundPreset)
 		{
@@ -255,7 +273,8 @@ namespace SimTest
 		static const char* GradeNames[GradeCount] = { "Shake", "Mids", "Good", "Loud", "Exotic" };
 		for (const std::vector<std::string>& Row : Grades.Table.Rows)
 		{
-			if (!InVersion(Grades, Row))
+			const std::string Slice = ColumnIndex(Grades.Table, "Slice") < 0 ? std::string() : Grades.Text(Row, "Slice");
+			if (!PresetRows::InPlay(Grades.Whole(Row, "Version"), Slice, Data.DemoVersion, Data.Slices))
 			{
 				continue;
 			}
@@ -265,6 +284,11 @@ namespace SimTest
 				if (Row[0] == GradeNames[Index])
 				{
 					Data.Setup.GradeMultiplier[Index] = static_cast<float>(Grades.Number(Row, "PriceMultiplier"));
+					if (ColumnIndex(Grades.Table, "AtScore") >= 0)
+					{
+						const float At = static_cast<float>(Grades.Number(Row, "AtScore"));
+						Data.Setup.GradeAtScore[Index] = At > 0.f ? At : -1.f;
+					}
 					bKnown = true;
 				}
 			}

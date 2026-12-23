@@ -899,7 +899,7 @@ namespace SessionReplay
 				}
 				SaveSim::FScaleSave& S = Scale->second;
 				const float Moved = bAdded ? CraftSim::AddToPan(S.Pan, Tray->second.Batch, T.CraftRules, Grab, S.Random)
-					: CraftSim::TakeFromPan(S.Pan, T.CraftRules, Grab, S.Random);
+					: CraftSim::TakeFromPan(S.Pan, Tray->second.Batch, T.CraftRules, Grab, S.Random);
 				if (std::fabs(Moved - Logged) > GramsTolerance)
 				{
 					Differ("the log has " + Words(Line) + ", the replay moved " + SessionSim::RealToText(Moved) + " g");
@@ -943,7 +943,7 @@ namespace SessionReplay
 		static bool SellingCall(const FLine& Line)
 		{
 			return SessionSim::IsSellingOutcome(Line) || Line.Is(Kind::PriceSet) || Line.Is(Kind::OrderAnswered) || Line.Is(Kind::BagOffered)
-				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway);
+				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway) || Line.Is(Kind::CameBack);
 		}
 
 		bool PlaySelling(const FLine& Line)
@@ -972,6 +972,13 @@ namespace SessionReplay
 				NoteOutcome(Line, Number);
 				AdvanceSelling(Line.GameMinute);
 				Check(Line, SellingToCome);
+				return true;
+			}
+			if (Line.Is(Kind::CameBack))
+			{
+				AdvanceSelling(Line.GameMinute);
+				EconomySim::TextAhead(R.Economy, Setup(), Events);
+				Expect(Events);
 				return true;
 			}
 			if (Line.Is(Kind::PriceSet))
@@ -1017,7 +1024,7 @@ namespace SessionReplay
 				{
 					Differ("the log has " + Words(Line) + ", but in the replay nobody is at the door for that order");
 				}
-				Facts.Refused += Result == EconomySim::EOfferResult::BagTooLight ? 1 : 0;
+				Facts.Refused += (Result == EconomySim::EOfferResult::BagTooLight || Result == EconomySim::EOfferResult::BagMoldy) ? 1 : 0;
 				Bag->bSold = Result == EconomySim::EOfferResult::Sold;
 				OfferedBag[OrderId] = static_cast<std::size_t>(Bag - R.Bags.begin());
 				SawYou(Number);

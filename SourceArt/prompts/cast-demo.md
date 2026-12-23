@@ -585,7 +585,7 @@ Reference 1 gives this person's face, reference 2 his body and clothes: keep bot
 
 ## Wren
 
-Nadia's friend, a bartender. Nadia sends her once she trusts Ash. Works late, so most visits come after 10 p.m., which the neighbors notice.
+Nadia's friend, a bartender. Nadia sends her once she trusts Ash. Works late, but knocks between 6 and 9 p.m., like the other regulars.
 
 | | |
 | --- | --- |

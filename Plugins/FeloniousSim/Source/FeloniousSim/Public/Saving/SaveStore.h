@@ -9,12 +9,14 @@
 // How it is kept on disk, so that a crash loses seconds and never the save:
 //   Run.fasave          The snapshot: every section at one moment.
 //   Run.fajournal       The journal: every section written since that snapshot, one
-//                       record each, added to the end of the file as it happens.
+//                       record each, added to the end of the file as it happens. It starts
+//                       with the mark of that snapshot (see SnapshotMark).
 //   Run.fasave.backup   The snapshot before the current one, in case it is damaged.
 //   Run.fasave.next     A new snapshot while it is being written.
 //   Run.faowner         Which copy of the game has the save open (see below).
-//   Run.fajournal.damaged  Only after more than the last change was lost to damage: a copy of
-//                       the journal, for a bug report. The game never reads it.
+//   Run.fajournal.damaged  Only after more than the last change was lost to damage, or after the
+//                       journal turned out to be another copy's: a copy of it, for a bug
+//                       report. The game never reads it.
 //   Run.fasave.other    Only after a spare file from another copy of the run was passed over
 //                       (a kept copy pasted over the folder): that file, kept so that nothing
 //                       is thrown away on a guess. The game never reads it.
@@ -22,7 +24,9 @@
 // Every record and snapshot carries a checksum, so a half-written record (the
 // power went out mid-write) is noticed and dropped on loading, and everything
 // before it is kept. Records are numbered, so loading never applies an older
-// record over a newer snapshot. Now and then (and on every load) the store
+// record over a newer snapshot. Another copy of the same run numbers its records the
+// same way, so the journal also carries the mark of its own snapshot: on top of any
+// other one, loading applies none of it. Now and then (and on every load) the store
 // "compacts": it writes a fresh snapshot and empties the journal.
 //
 // The store never overwrites a save it could not read, such as one made by a
@@ -57,7 +61,9 @@ namespace SaveSim
 {
 	// The layout of the files themselves (not of what is in the sections). Raise it
 	// only when the file layout changes, and keep reading every older layout.
-	inline constexpr std::uint16_t FileFormatVersion = 1;
+	//   2  The journal starts with the mark of the snapshot it goes on from.
+	//   1  The first one.
+	inline constexpr std::uint16_t FileFormatVersion = 2;
 
 	// One section's address: what kind of thing it is, and which one.
 	struct FSectionId
@@ -263,7 +269,14 @@ namespace SaveSim
 	inline constexpr std::uint64_t HighestSequence = std::uint64_t(1) << 62;
 
 	FBytes EncodeSnapshot(const FSections& Sections, std::uint64_t LastSequence);
-	FBytes EncodeJournalHeader();
+
+	// Which moment of which copy of the run a snapshot file is: a number worked out from what
+	// it holds. Two files of the same moment have the same mark, also in two layouts.
+	std::uint32_t SnapshotMark(const FBytes& Snapshot);
+
+	// What a journal starts with, before its first record. Mark is its snapshot's.
+	inline constexpr std::size_t JournalHeaderSize = 16;
+	FBytes EncodeJournalHeader(std::uint32_t Mark);
 	FBytes EncodeJournalRecord(std::uint64_t Sequence, const std::vector<FChange>& Changes);
 
 	enum class EDecode : std::uint8_t

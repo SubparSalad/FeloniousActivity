@@ -5,10 +5,19 @@
 
 import * as art from './art.js';
 import { painter, setHtml, wireHold, wireRepeat } from './dom.js';
+import { waysToFill } from './goals.js';
 import { bagPiles } from './table.js';
 import { capital, escapeHtml, reasonText, sizeText } from './words.js';
 
 const GRABS = [['handful', 'Handful'], ['pinch', 'Pinch'], ['crumb', 'Crumb']];
+
+// The size to weigh next: that of the first order, by the time of its knock, that a bag still has
+// to be weighed for and can be. It is the one the goal strip asks for. Empty where there is none.
+function sizeWanted({ view, rules }) {
+  const orders = view.orders.filter((o) => ['Accepted', 'AtDoor'].includes(o.status)).sort((a, b) => a.visitMinute - b.visitMinute);
+  const ways = waysToFill(view, rules.packages, orders);
+  return orders.find((o) => ways.get(o.id)?.tray)?.package || '';
+}
 
 export function createStation(game) {
   const paint = painter();
@@ -20,6 +29,7 @@ export function createStation(game) {
       <div class="orders small" data-at="orders"></div>
     </div>
     <div class="station-table">
+      <div class="station-board">
       <svg viewBox="0 0 360 372" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <path d="M-200 -400 H560 V400 H-200 Z" fill="#6a5f52"/><path d="M-200 92 H560 M-200 252 H560" stroke="#5f5549" stroke-width="2"/>
         <g data-part="tray"></g>
@@ -29,6 +39,7 @@ export function createStation(game) {
       </svg>
       <button class="zone pan-zone" data-act="take" tabindex="-1" aria-label="Take buds back"></button>
       <button class="zone tray-zone" data-act="add" tabindex="-1" aria-label="Add buds to the pan"></button>
+      </div>
       <div class="tray-tabs" data-at="trays"></div>
     </div>
     <div class="station-foot">
@@ -59,9 +70,11 @@ export function createStation(game) {
     // Two harvests of the same product are told apart by a number, oldest first.
     const trayName = (t) => {
       const alike = trays.filter((other) => other.kind === t.kind && other.product === t.product);
-      return art.shortName(t.product || 'Your harvest', 16) + (alike.length > 1 ? ` ${alike.indexOf(t) + 1}` : '');
+      return (t.product || 'Your harvest') + (alike.length > 1 ? ` ${alike.indexOf(t) + 1}` : '');
     };
-    setHtml(at('trays'), trays.length > 1 ? trays.map((t) => `<button data-act="tray" data-row="${t.key}" aria-pressed="${t.key === scale.tray}">${escapeHtml(trayName(t))}</button>`).join('') : '');
+    // An emptied tray drops out of the row, unless it is the one being weighed from.
+    const tabs = trays.filter((t) => t.grams > 0 || t.key === scale.tray);
+    setHtml(at('trays'), tabs.length > 1 ? tabs.map((t) => `<button data-act="tray" data-row="${t.key}" aria-pressed="${t.key === scale.tray}">${escapeHtml(trayName(t))}</button>`).join('') : '');
 
     paint(root, 'tray', [tray && tray.key, tray && Math.ceil(tray.grams * 2)], () => (tray
       ? `<g transform="translate(180 356)">${tray.kind === 'stash' ? `<g transform="translate(-134 -14) scale(1.35)">${art.jar(0)}</g>` : ''}<g transform="translate(${tray.kind === 'stash' ? 28 : 0} 0) scale(1.85)">${art.tray(tray.grams, Number(tray.key.replace(/\D/g, '')) || 3)}</g></g>` : ''));
@@ -83,7 +96,7 @@ export function createStation(game) {
       const size = rules.packages.find((p) => p.row === pile.size);
       const hop = pile.numbers.includes(sealed) ? ' class="hop"' : '';
       const stamp = hop ? '<g transform="translate(22 -40)"><g class="seal-stamp"><circle r="11" fill="#7cc48b" stroke="#101215" stroke-width="1.5"/><path d="M-5 0.5 l3.5 3.5 l6.5 -7.5" fill="none" stroke="#101215" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>' : '';
-      return `<g transform="translate(${44 + i * gap} 74)"><g${hop}>${art.bag(pile.product, size.displayName, 1.1)}</g>${stamp}${pile.numbers.length > 1 ? `<g transform="translate(20 -56)"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>` : ''}</g>`;
+      return `<g transform="translate(${44 + i * gap} 74)"><g${hop}>${art.bag(pile.product, size.displayName, 1.1, pile.grade)}</g>${stamp}${pile.numbers.length > 1 ? `<g transform="translate(20 ${pile.grade ? -40 : -56})"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>` : ''}</g>`;
     }).join(''));
 
     const addWhy = !tray ? 'NothingToWeigh' : tray.grams <= 0 ? 'TrayEmpty' : '';
@@ -144,6 +157,9 @@ export function createStation(game) {
       const chosen = trays.find((t) => t.key === ui.view.scale.tray);
       const usedUp = !chosen || (chosen.grams <= 0 && ui.view.scale.reading <= 0);
       if (usedUp && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
+      // And on the size somebody is waiting for. Buds on the pan were weighed for the size showing.
+      const size = sizeWanted(ui);
+      if (size && size !== ui.view.scale.size && ui.view.scale.reading <= 0) game.send(`size ${size}`);
       draw();
     },
     update(next) {

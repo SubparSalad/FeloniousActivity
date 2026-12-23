@@ -24,13 +24,18 @@
 //   match. Matching slots are the same in every plant of the strain; the others
 //   differ from seed to seed. So a stable strain grows plants that are alike, and
 //   Bagseed, at 30, grows plants that are all different.
-// - A plant's Stability, and so its Consistency score, is the share of its own
-//   slots where the two copies match.
 // - Crossing gives each seed one copy per slot from each parent, picked at
 //   random. Two stable strains give alike seeds; crossing those seeds again
 //   scatters the traits widely, and a few beat both grandparents.
+// - How alike a lot of seeds comes out depends on the parents, not on the seeds: a
+//   parent whose copies match hands the same gene to every seed. So a plant's
+//   Stability, and with it its Consistency score, comes from how far its parents'
+//   copies lie apart (Evenness), on the same scale as a strain row's Stability. The
+//   share of its own slots that match says how true it will breed.
 // - Autoflowering is one recessive gene: a plant autoflowers only with two copies.
-// - Scent family is one gene. The more dominant family shows (DT_GeneticsRules).
+// - Scent family is one gene. The more dominant family shows (DT_GeneticsRules). An
+//   unsettled seed of a strain can carry the scent of the strain's other side
+//   (HiddenScent in DT_Seeds), and nothing else.
 // - Inbreeding costs vigor and crossing distant plants adds some (hybrid vigor).
 //
 // Every number comes from a strain row, a DT_Seeds row or a DT_GeneticsRules row.
@@ -95,6 +100,7 @@ namespace PlantSim
 		int Version = 0;              // the first demo version that may load this row
 		bool bStrainGenetics = false; // plants get their own genes; off means every plant is exactly its strain row
 		bool bPlayerBreeding = false; // sex reversal and feminized seeds on purpose (Update 1)
+		bool bTrueToType = false;     // a packet's seeds are all female and smell as the packet says; off means each seed takes its chances
 
 		// How far each trait spreads across plants of a strain with Stability 0,
 		// as a share of the strain's number (one standard deviation). A strain
@@ -175,6 +181,10 @@ namespace PlantSim
 		FStrain Line;
 
 		FGenome Genome;
+		// 0 to 1: how alike the seeds of this plant's lot are, itself included. The
+		// strain's Stability for a bought seed; for a cross, worked out from how far its two
+		// parents' copies lie apart. Clones copy it.
+		float Evenness = 0.f;
 		float Luck[TraitCount] = {}; // this plant's own luck per trait, about -3 to 3; clones copy it
 		EScent Scent = EScent::EarthyPine; // the scent family that shows
 
@@ -199,6 +209,10 @@ namespace PlantSim
 	{
 		FStrain Strain;                    // the DT_PlantStrains row
 		EScent Scent = EScent::EarthyPine; // ScentFamily in DT_Seeds
+		// HiddenScent in DT_Seeds: the scent an unsettled seed can carry from the strain's
+		// other side. The same as Scent when the strain breeds true for it.
+		EScent HiddenScent = EScent::EarthyPine;
+		bool bHidesAnyScent = false;       // HiddenScent is Any: nobody knows what is in there
 		float FemaleChancePercent = 0.f;   // FemaleChancePercent in DT_Seeds
 		std::uint64_t LineId = 0;          // LineIdFor(row name): the strain's own genetic fingerprint
 	};
@@ -238,9 +252,9 @@ namespace PlantSim
 	// Call it again after anything below changes the genes (a cutting, pollen).
 	FStrain Express(const FPlantGenes& Genes, const FGeneticsRules& Rules);
 
-	// The share of the plant's gene slots whose two copies match, 0 to 1. Becomes
-	// the plant's Stability, and so its Consistency score at harvest.
-	float StabilityOf(const FPlantGenes& Genes, const FGeneticsRules& Rules);
+	// The share of gene slots whose two copies match, 0 to 1: how true this plant breeds,
+	// so how alike its children come out. Not how alike its own lot is: that is Evenness.
+	float MatchingShare(const FGenome& Genome, const FGeneticsRules& Rules);
 
 	bool IsMale(const FPlantGenes& Genes);
 
@@ -261,12 +275,19 @@ namespace PlantSim
 		const FPlant& FatherPlant, const FGeneticsRules& Rules);
 
 	// Broken nights (docs/proposals/broken-nights.md): a female whose male flowers have
-	// opened seeds herself with her own pollen. Call it every hour next to the plant
-	// model, or when the model reports Event::MaleFlowersOpened. Returns true the hour
-	// she becomes seeded; false if she already was, or genetics are off for her.
+	// opened seeds herself with her own pollen. AdvancePlantHour calls it. Returns true the
+	// hour she becomes seeded; false if she already was, or genetics are off for her.
 	bool SelfSeed(FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 
-	// How many seeds a seeded plant gives at harvest. 0 for a plant that isn't seeded.
+	// Runs one in-game hour of a plant that has genes: AdvanceGameHour with her own strain
+	// numbers, then her own pollen if her male flowers are open. Returns the Event flags of
+	// the hour, with Event::SeededItself the hour her buds start to fill with seeds. With
+	// genetics off it is AdvanceGameHour on the strain row and nothing else.
+	std::uint32_t AdvancePlantHour(FPlant& Plant, FPlantGenes& Genes, const FGeneticsRules& GeneticsRules, const FRules& Rules,
+		const FLight& Light, const FSurroundings& Surroundings = FSurroundings());
+
+	// How many seeds a seeded plant gives at harvest: at least 1 once seeds have slowed its
+	// buds, so a harvest called seeded always has one. 0 for a plant that isn't seeded.
 	int SeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 
 	// Sprays a female so she grows pollen sacs (Update 1). Only with breeding on, on

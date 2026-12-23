@@ -4,6 +4,8 @@
 
 #include "Economy/EconomyDataRows.h"
 
+#include "Core/PresetRows.h"
+
 // The Unreal enums must line up with the model's, value for value.
 static_assert(static_cast<uint8>(EGameWeekday::Monday) == static_cast<uint8>(EconomySim::EWeekday::Monday), "EGameWeekday must match EconomySim::EWeekday");
 static_assert(static_cast<uint8>(EGameWeekday::Sunday) == static_cast<uint8>(EconomySim::EWeekday::Sunday), "EGameWeekday must match EconomySim::EWeekday");
@@ -21,6 +23,8 @@ static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::WalkedAway) == static_cast<uint8>(EconomySim::EOfferResult::WalkedAway), "EEconomyOfferResult must match EconomySim::EOfferResult");
+static_assert(static_cast<uint8>(EEconomyOfferResult::AnswerFirst) == static_cast<uint8>(EconomySim::EOfferResult::AnswerFirst), "EEconomyOfferResult must match EconomySim::EOfferResult");
+static_assert(static_cast<uint8>(EEconomyOfferResult::BagMoldy) == static_cast<uint8>(EconomySim::EOfferResult::BagMoldy), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EProductGrade::Shake) == static_cast<uint8>(PlantSim::EGrade::Shake), "EProductGrade must match PlantSim::EGrade");
 static_assert(static_cast<uint8>(EProductGrade::Exotic) == static_cast<uint8>(PlantSim::EGrade::Exotic) && EconomySim::GradeCount == 5, "EProductGrade must match PlantSim::EGrade");
 
@@ -34,7 +38,7 @@ namespace
 		for (const TPair<FName, uint8*>& Pair : Table->GetRowMap())
 		{
 			const RowType* Row = reinterpret_cast<const RowType*>(Pair.Value);
-			if (Row != nullptr && Row->Version <= DemoVersion)
+			if (Row != nullptr && PresetRows::InPlay(Row->Version, DemoVersion))
 			{
 				Out.Emplace(Pair.Key, Row);
 			}
@@ -112,6 +116,11 @@ namespace EconomyRows
 		OutRules.FirstTextBeforeHour = Rules.FirstTextBeforeHour;
 		OutRules.VisitFirstHour = Rules.VisitFirstHour;
 		OutRules.DoorWaitMinutes = Rules.DoorWaitMinutes;
+		OutRules.FirstVisitHoursAfterText = Rules.FirstVisitHoursAfterText;
+		OutRules.bPriceFollowsScore = Rules.bPriceFollowsScore;
+		OutRules.RefuseBelowSafety = Rules.RefuseBelowSafety;
+		OutRules.BranchGrams = Rules.BranchGrams;
+		OutRules.BranchQuality = Rules.BranchQuality;
 
 		// Bills always follow the preset; the other rows can be tried at a later version.
 		const int32 RowsVersion = PlayAsVersion > 0 ? PlayAsVersion : Rules.DemoVersion;
@@ -172,8 +181,15 @@ namespace EconomyRows
 
 		// Row names are the plant sim's grades, in EProductGrade order.
 		const UEnum* GradeEnum = StaticEnum<EProductGrade>();
-		for (const TPair<FName, const FGradePriceRow*>& Pair : RowsInVersion<FGradePriceRow>(GradePrices, RowsVersion))
+		const std::string Slices = TCHAR_TO_UTF8(*Rules.Slices);
+		for (const TPair<FName, uint8*>& Found : GradePrices->GetRowMap())
 		{
+			const FGradePriceRow* Price = reinterpret_cast<const FGradePriceRow*>(Found.Value);
+			if (Price == nullptr || !PresetRows::InPlay(Price->Version, std::string(TCHAR_TO_UTF8(*Price->Slice)), RowsVersion, Slices))
+			{
+				continue;
+			}
+			const TPair<FName, const FGradePriceRow*> Pair(Found.Key, Price);
 			int32 Grade = INDEX_NONE;
 			for (int32 Value = 0; Value < EconomySim::GradeCount; ++Value)
 			{
@@ -188,6 +204,7 @@ namespace EconomyRows
 				continue;
 			}
 			OutSetup.GradeMultiplier[Grade] = Pair.Value->PriceMultiplier;
+			OutSetup.GradeAtScore[Grade] = Pair.Value->AtScore > 0.f ? Pair.Value->AtScore : -1.f;
 		}
 
 		for (const TPair<FName, const FBillRow*>& Pair : RowsInVersion<FBillRow>(Bills, Rules.DemoVersion))
@@ -207,7 +224,7 @@ namespace EconomyRows
 
 		// Version 3: regulars who remember. Off unless the trust rules row is in this version,
 		// so earlier versions play exactly as before.
-		if (TrustRules != nullptr && TrustRules->Version <= RowsVersion
+		if (TrustRules != nullptr && PresetRows::InPlay(TrustRules->Version, RowsVersion)
 			&& CheckTable(TrustEvents, FTrustEventRow::StaticStruct(), TEXT("Trust Events"), OutProblems))
 		{
 			EconomySim::FTrust& Trust = OutSetup.Trust;

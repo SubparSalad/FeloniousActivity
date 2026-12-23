@@ -2,7 +2,7 @@
 // Run it with: bash Tools/test-sim.sh
 //
 //   - Every number in every example comes back exactly at the lowest and the highest it may be,
-//     which are listed in Fixtures/SaveRanges.txt. A number written into too small a type is
+//     which are listed in Fixtures/SaveRanges.txt and Fixtures/SaveRanges/. A number written into too small a type is
 //     found, and so is a load that refuses what a save could hold until now.
 //   - Every name in every example is changed in turn, as if the game had renamed that thing
 //     since. The save still loads, without it.
@@ -30,33 +30,47 @@ using SimTest::EverySection;
 SIM_TEST("save ranges: every number comes back exactly at the lowest and the highest it may be, and may never be less than before")
 {
 	const char* Root = std::getenv("SIM_REPO_ROOT");
-	const std::string Path = std::string(Root != nullptr ? Root : ".") + "/Plugins/FeloniousSim/Tests/Fixtures/SaveRanges.txt";
-	const SimTest::FRangeLines Lines = SimTest::ReadRanges(Path);
-	std::string New;
+	const std::string Path = std::string(Root != nullptr ? Root : ".") + "/Plugins/FeloniousSim/Tests/Fixtures/SaveRanges";
+	std::string Twice;
+	const SimTest::FRangeLines Lines = SimTest::ReadAllRanges(Path, Twice);
+	EXPECT_TRUE(Twice.empty(), "Tests/Fixtures/SaveRanges has two lines for one number. Take one out:\n" + Twice);
+	std::map<std::string, std::string> New; // the lines to add, by example
 	std::set<std::string> Names;
 	int Checked = 0;
 	EveryExample([&](const std::string& Name, const std::vector<std::uint16_t>&, const auto& Sample, const auto& Empty, auto&& Reload)
 	{
-		Names.insert(Name);
+		EXPECT_TRUE(Names.insert(Name).second, "two examples are called " + Name + ", so their ranges would be mixed up");
 		const auto Found = Lines.find(Name);
 		const std::map<std::string, SimTest::FSavedRange> Mine = Found != Lines.end() ? Found->second : std::map<std::string, SimTest::FSavedRange>();
 		Checked += static_cast<int>(Mine.size());
 		SimTest::CheckRanges(Sample, Empty, Reload, Mine,
-			[&Name](const std::string& Problem) { EXPECT_TRUE(false, Name + ": " + Problem + " (Tests/Fixtures/SaveRanges.txt)"); },
-			[&Name, &New](const std::string& Place, const SimTest::FSavedRange& Range) { New += SimTest::RangeLine(Name, Place, Range) + "\n"; });
+			[&Name](const std::string& Problem) { EXPECT_TRUE(false, Name + ": " + Problem + " (Tests/Fixtures/SaveRanges)"); },
+			[&Name, &New](const std::string& Place, const SimTest::FSavedRange& Range) { New[Name] += SimTest::RangeLine(Name, Place, Range) + "\n"; });
 	});
 	for (const auto& [Name, Mine] : Lines)
 	{
-		EXPECT_TRUE(Names.count(Name) == 1, "Tests/Fixtures/SaveRanges.txt has lines for " + Name + ", which has no example here");
+		EXPECT_TRUE(Names.count(Name) == 1, "Tests/Fixtures/SaveRanges has lines for " + Name + ", which has no example here");
 	}
 	const char* Write = std::getenv("SAVE_RANGES");
 	if (!New.empty() && Write != nullptr && std::string(Write) == "add")
 	{
-		std::ofstream(Path, std::ios::app) << New;
-		std::printf("    Added to %s:\n%s", Path.c_str(), New.c_str());
+		std::filesystem::create_directories(Path);
+		for (const auto& [Name, Added] : New)
+		{
+			std::string File = Name;
+			std::replace(File.begin(), File.end(), ' ', '-');
+			File = Path + "/" + File + ".txt";
+			std::ofstream(File, std::ios::app) << Added;
+			std::printf("    Added to %s:\n%s", File.c_str(), Added.c_str());
+		}
 		New.clear();
 	}
-	EXPECT_TRUE(New.empty(), "Tests/Fixtures/SaveRanges.txt has no line for a new value. Check that the game never goes past these, and add them (or run the tests once with SAVE_RANGES=add in front):\n" + New);
+	std::string Missing;
+	for (const auto& [Name, Added] : New)
+	{
+		Missing += Added;
+	}
+	EXPECT_TRUE(Missing.empty(), "Tests/Fixtures/SaveRanges has no line for a new value. Check that the game never goes past these, and add them (or run the tests once with SAVE_RANGES=add in front):\n" + Missing);
 	std::printf("    %d numbers tried at both ends\n", Checked);
 }
 

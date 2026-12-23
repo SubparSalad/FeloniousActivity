@@ -38,13 +38,30 @@ namespace SaveSim
 			Fields.Minute(3, NextBuzz);
 		}
 
+		template <typename TFields, typename TCloset>
+		void ClosetFields(TFields& Fields, TCloset& Closet)
+		{
+			auto& [bDoorOpen, bSwitchOn, bLitThisHour, LampOnHour, LampOffHour] = Closet;
+			Fields.Bool(1, bDoorOpen);
+			Fields.Bool(2, bSwitchOn);
+			Fields.Bool(3, bLitThisHour);
+			Fields.Whole(4, LampOnHour, 0, 23);
+			Fields.Whole(5, LampOffHour, 0, 23);
+		}
+
 		template <typename TFields, typename TSave>
 		void DayFields(TFields& Fields, TSave& Save)
 		{
-			auto& [Day, Phone] = Save;
+			auto& [Day, Phone, Closet] = Save;
 			Fields.Must(1);
 			Fields.Object(1, [&Day](auto& Inner) { NotesFields(Inner, Day); });
 			Fields.Object(2, [&Phone](auto& Inner) { PhoneFields(Inner, Phone); });
+			const DaySim::FCloset Untouched;
+			if (TFields::bReading || Closet.bDoorOpen || !Closet.bSwitchOn || Closet.bLitThisHour || Closet.LampOnHour != Untouched.LampOnHour
+				|| Closet.LampOffHour != Untouched.LampOffHour) // left out while nobody has touched it, as in saves made before it
+			{
+				Fields.Object(3, [&Closet](auto& Inner) { ClosetFields(Inner, Closet); });
+			}
 		}
 	}
 

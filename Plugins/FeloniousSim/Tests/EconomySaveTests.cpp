@@ -2,7 +2,9 @@
 // comes back, a run saved and loaded every few hours plays exactly like one that
 // never was, rows are matched by name, and a damaged save is refused.
 
+#include "DoorWatch.h"
 #include "EconomyData.h"
+#include "PreRollData.h"
 #include "SaveTestStorage.h"
 #include "TestFramework.h"
 
@@ -824,5 +826,90 @@ SIM_TEST("money side: a bill due further off than a year is a mistake in the tab
 				EXPECT_TRUE(Economy.Bills[0].NextDueDay > Odd.Bills[0].FirstDueDay && SaveAndLoadAll(Economy, Odd), What + ": and after rent was taken");
 			}
 		}
+	}
+}
+
+// ---- Somebody at the door when you quit ----
+
+SIM_TEST("quit and play again at any moment of a visit, in versions 1, 3 and 4: whoever was at the door is there again, with the very knock that was sent")
+{
+	for (const int Version : { 1, 3, 4 })
+	{
+		const std::string In = "demo version " + std::to_string(Version);
+		const SimTest::FEconomyData Data = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne", Version);
+		const SimTest::FPreRollDataLoad PreRolls = SimTest::LoadPreRollData(RepoRoot() + "/Data", "VersionOne", Version);
+		SimTest::FDoorSeen Seen;
+		long Loads = 0;
+		bool bAlwaysLoaded = true;
+		// Saves and loads before every look with somebody at the door, and once in a while without.
+		const auto Reload = [&](FEconomy& Economy)
+		{
+			if (!VisitorsAtDoor(Economy, Data.Setup).empty() || Economy.Minute % MinutesPerHour == 0)
+			{
+				++Loads;
+				bAlwaysLoaded = SaveAndLoadAll(Economy, Data.Setup) && bAlwaysLoaded;
+			}
+		};
+		for (std::uint64_t Seed = 1; Seed <= 30; ++Seed)
+		{
+			SimTest::WatchTheDoor(Data.Setup, Seed, 21, Seen, &PreRolls.Data, Reload);
+		}
+		SimTest::PrintDoorSeen((In + ", saved and loaded " + std::to_string(Loads) + " times").c_str(), Seen);
+		EXPECT_TRUE(bAlwaysLoaded, In + ": every save loads");
+		EXPECT_TRUE(Seen.Wrong == 0, In + ": " + std::to_string(Seen.Wrong) + " looks were wrong. The first: " + Seen.FirstWrong);
+		EXPECT_TRUE(Loads > 5000 && Seen.Opened > 500 && Seen.Haggling > 500 && Seen.Together > 50 && Seen.FirstVisits > 50, In + ": there was enough to look at");
+		EXPECT_TRUE(Version < 3 || (Seen.Remembering > 500 && Seen.Loyal > 500 && Seen.Wary > 500 && Seen.ChangedSince > 50), In + ": and enough to remember");
+	}
+}
+
+SIM_TEST("a save made in version 1 with somebody at the door, loaded in version 3: they're there with the usual hello, and can be sold to")
+{
+	const FSetup& Old = Setup();
+	const FSetup& New = VersionThree();
+	FEconomy Economy = Fresh(Old, 3);
+	FEvents Events;
+	size_t Seen = 0;
+	FEvents Knocks;
+	SetPricePerGram(Economy, Old, Old.Rules.PlayerMinPricePerGram); // cheap enough for anybody, and fixed at the knock
+	while (Knocks.empty() && Economy.Minute < 30 * MinutesPerDay)
+	{
+		const size_t Before = Events.size();
+		AdvanceTo(Economy, Old, Economy.Minute + MinutesPerHour, Events);
+		for (size_t Index = Before; Index < Events.size(); ++Index)
+		{
+			if (Events[Index].Type == EEventType::VisitorArrived)
+			{
+				Knocks.push_back(Events[Index]);
+			}
+		}
+		if (Knocks.empty())
+		{
+			React(Economy, Old, Events, Seen);
+		}
+	}
+	EXPECT_TRUE(Knocks.size() == 1, "somebody knocks");
+	if (Knocks.empty())
+	{
+		return;
+	}
+	// Twice: as version 1 saves it, and as a save from before the minute of the knock was kept.
+	for (const bool bNoKnockMinute : { false, true })
+	{
+		for (FOrder& Order : Economy.Orders)
+		{
+			Order.KnockMinute = bNoKnockMinute ? 0 : Order.KnockMinute;
+		}
+		const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Economy, Old);
+		FEconomy Loaded = Fresh(New, 999);
+		std::vector<std::string> Notes;
+		std::string Problem;
+		EXPECT_TRUE(!Saved.bHasRegulars && SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, nullptr, New, Loaded, Notes, Problem) && Notes.empty(),
+			"the old save loads in version 3: " + Problem);
+		EXPECT_TRUE(SimTest::EventTexts(VisitorsAtDoor(Loaded, New)) == SimTest::EventTexts(Knocks),
+			"the knock is the same one:\n      " + SimTest::EventTexts(VisitorsAtDoor(Loaded, New)) + "\n    was\n      " + SimTest::EventTexts(Knocks));
+		FEvents After;
+		const FBag Bag{ New.PackageSizes[static_cast<size_t>(Knocks[0].Package)].Grams, PlantSim::EGrade::Good, 100.f };
+		const EOfferResult Result = OfferBag(Loaded, New, Knocks[0].OrderId, Bag, After);
+		EXPECT_TRUE(Result == EOfferResult::Sold && VisitorsAtDoor(Loaded, New).empty(), "they buy (" + std::to_string(static_cast<int>(Result)) + "), and then nobody is there");
 	}
 }

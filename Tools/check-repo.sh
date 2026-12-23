@@ -7,7 +7,7 @@
 #      looked at too, because a push sends every one of them.
 #   5. Every cell of the data tables under Data/ fits its column, its links and the design
 #      rules (Tools/check-data.py). If one doesn't, the checks that play with those numbers
-#      wait (6, 7, 9, 10, 12, 16, 18 and 20): they would trip over the same mistake.
+#      wait (6, 7, 9, 10, 12, 16, 18, 20, 21 and 24): they would trip over the same mistake.
 #   6. The progression climb still meets its pacing targets (Tools/pacing.py --check).
 #   7. Getting caught stays fair: no arrest is a dead end (Tools/caught.py --check).
 #   8. The docs match the repository: links and file names (Tools/check-docs.py).
@@ -33,7 +33,10 @@
 #       story, the gray boxes and the style guide (Tools/cast_sheets.py check).
 #   22. Every change waiting in docs/changes/ can be gathered into the changelog and the patch notes,
 #       and nobody added a line to CHANGELOG.md by hand (Tools/changes.py --check).
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 22 read the files in the folder.
+#   23. The bug files are written the way the bug hunt page is made from (Tools/bugs.py --check).
+#   24. The game's own table loaders take every table they read (Tools/check-loaders.py).
+#       It's skipped where there is no C++ compiler.
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 24 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -189,6 +192,14 @@ if [[ -d Data ]]; then
     if ! python3 Tools/make-storyboard.py --check; then
       problems=$((problems + 1))
     fi
+    # 24. The rules only the game's own loaders know.
+    if ! python3 Tools/check-loaders.py; then
+      problems=$((problems + 1))
+    fi
+    # 21. The character sheets and their prompts.
+    if ! python3 Tools/cast_sheets.py check; then
+      problems=$((problems + 1))
+    fi
   fi
   # 11. Every column fits its property in the C++ row struct (Data/row-structs.md).
   if ! python3 Tools/check-structs.py; then
@@ -219,18 +230,13 @@ if command -v python3 >/dev/null 2>&1 && ! python3 Tools/check-saves.py; then
 fi
 
 # 15. The status page: what exists for each part of the game (docs/status.md). Pull requests don't
-#     commit the page, so one that's behind passes. The daily checks bring it up to date.
+#     commit the page, so one that's behind passes. The weekly checks bring it up to date.
 if ! python3 Tools/status.py --check; then
   problems=$((problems + 1))
 fi
 
 # 17. The colors and fonts, the same on every page (docs/visual-style.md).
 if ! python3 Tools/make-style-sheet.py --check; then
-  problems=$((problems + 1))
-fi
-
-# 21. The character sheets and their prompts (SourceArt/prompts/characters.md).
-if ! python3 Tools/cast_sheets.py check; then
   problems=$((problems + 1))
 fi
 

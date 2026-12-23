@@ -85,12 +85,23 @@ class Workshop(unittest.TestCase):
         lines = cells_of(path.read_text(encoding="utf-8"))
         index = lines[0].index(column)
         next(line for line in lines if line[0] == row)[index] = value
+        # The browser game's Phone row has to be GrowersCut at a phone's pace, so a change to one goes to
+        # the other unless the test is about the Phone row or a column that may differ.
+        if table == "Core/DT_GameRules.csv" and row == "GrowersCut" and column not in ("RealMinutesPerGameDay", "DoorWaitMinutes",
+                                                                                         "FirstVisitHoursAfterText", "Notes"):
+            next(line for line in lines if line[0] == "Phone")[index] = value
         out = io.StringIO()
         csv.writer(out, lineterminator="\n").writerows(lines)
         path.write_text(out.getvalue(), encoding="utf-8")
 
     def run_check(self):
         return subprocess.run([sys.executable, str(self.root / "Tools" / self.SCRIPT), *self.ARGUMENTS], capture_output=True, text=True)
+
+    def assert_fine(self, *pieces):
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stdout)
+        for piece in pieces:
+            self.assertIn(piece, result.stdout)
 
     def assert_says(self, *pieces, count=None):
         """The check fails, every piece is in what it prints, and Python never shows its own error."""
@@ -299,7 +310,7 @@ class MistakesInALine(Workshop):
 
     def test_a_missing_closing_quote_when_the_line_has_more_text(self):
         self.replace("Growing/DT_Equipment.csv", '"Fabric pot, 11 L"', '"Fabric pot, 11 L')
-        self.assert_says("Data/Growing/DT_Equipment.csv:4:11\n", "Row Pot_11L", "never closes", count=1)
+        self.assert_says("Data/Growing/DT_Equipment.csv:4:12\n", "Row Pot_11L", "never closes", count=1)
 
     def test_a_comma_too_many_between_the_column_names(self):
         self.replace("Economy/DT_PackageSizes.csv", "DisplayName,Grams,", "DisplayName,,Grams,")
@@ -328,7 +339,7 @@ class MistakesInALine(Workshop):
 
     def test_a_space_before_the_opening_quote(self):
         self.replace("Growing/DT_Equipment.csv", ',"Fabric pot, 11 L"', ', "Fabric pot, 11 L"')
-        self.assert_says("Data/Growing/DT_Equipment.csv:4:11\n", "Row Pot_11L", "space before the opening quote", count=1)
+        self.assert_says("Data/Growing/DT_Equipment.csv:4:12\n", "Row Pot_11L", "space before the opening quote", count=1)
 
     def test_a_comma_at_the_end_of_the_line(self):
         self.replace("Economy/DT_PackageSizes.csv", 'per gram."', 'per gram.",')
@@ -422,6 +433,10 @@ class WhatTheGameNeeds(Workshop):
                 self.set_cell("Growing/DT_GeneticsRules.csv", "Standard", column, value)
                 self.assert_says(f"Row Standard, column {column}: ", count=1)
                 self.set_cell("Growing/DT_GeneticsRules.csv", "Standard", column, was)
+
+    def test_packets_true_to_type_without_genes(self):
+        self.set_cell("Growing/DT_GeneticsRules.csv", "VersionOne", "bTrueToType", "True")
+        self.assert_says("Row VersionOne, column bTrueToType: is True, and only plants with genes can come true to type", count=1)
 
     def test_two_heat_levels_that_start_together(self):
         self.set_cell("Heat/DT_HeatLevels.csv", "Noticed", "MinHeat", "0")
@@ -600,12 +615,6 @@ class WhatTheGameNeeds(Workshop):
 
 
 class NotTooStrict(Workshop):
-    def assert_fine(self, *pieces):
-        result = self.run_check()
-        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stdout)
-        for piece in pieces:
-            self.assertIn(piece, result.stdout)
-
     def test_rent_every_two_weeks_is_only_a_note(self):
         # The week on bail comes in stage 2. Version one has no use for it, so it can't stop anybody tuning the rent.
         self.set_cell("Economy/DT_Bills.csv", "Rent", "IntervalDays", "14")
@@ -736,6 +745,101 @@ class StatsAndAchievements(Workshop):
         self.assert_says("has only 3 achievements for StayingSmall", count=1)
 
 
+class TablesThatArentFiles(Workshop):
+    def test_a_folder_or_a_looping_link_where_a_table_goes(self):
+        table = self.root / "Data/Economy/DT_Bills.csv"
+        for put_there in (table.mkdir, lambda: table.symlink_to(table.name)):
+            table.unlink()
+            put_there()
+            self.assert_says("Data/Economy/DT_Bills.csv", "is a folder or a broken link, not a table")
+            table.rmdir() if table.is_dir() else table.unlink()
+            table.touch()
+
+
+class RowsTheScriptsLookUp(Workshop):
+    def test_every_one_is_in_its_table(self):
+        for relative, needed in check_data.LOOKED_UP.items():
+            names = [line[0] for line in cells_of((REPO / "Data" / relative).read_text(encoding="utf-8"))[1:]]
+            self.assertEqual([name for name in needed if name not in names], [], relative)
+
+    def test_a_renamed_one_is_named(self):
+        for relative, needed in check_data.LOOKED_UP.items():
+            path = self.root / "Data" / relative
+            original = path.read_text(encoding="utf-8")
+            name = list(needed)[-1]
+            with self.subTest(table=relative, row=name):
+                self.replace(relative, f"\n{name},", f"\n{name}Zz,")
+                try:
+                    self.assert_says(Path(relative).stem, name)     # the table and the row, however it is put
+                finally:
+                    path.write_text(original, encoding="utf-8")
+
+    def test_the_word_the_game_reads_as_no_name(self):
+        self.replace("Economy/DT_Customers.csv", "\nLenny,", "\nnone,")
+        self.assert_says('the row name "none" has to be one word')
+
+
+class WhatCustodyRefuses(Workshop):
+    def test_hours_that_run_backwards(self):
+        for name in ("BondCalls", "DeputyVisits"):
+            self.set_cell("Custody/DT_Conditions.csv", name, "FromHour", "22")
+            self.set_cell("Custody/DT_Conditions.csv", name, "ToHour", "22")
+            self.assert_says(f"Row {name}, column FromHour: is 22, and it has to be before ToHour (22)")
+
+    def test_one_hour_is_enough(self):
+        self.set_cell("Custody/DT_Conditions.csv", "DeputyVisits", "FromHour", "21")
+        self.set_cell("Custody/DT_Conditions.csv", "DeputyVisits", "ToHour", "22")
+        self.assertEqual(self.run_check().returncode, 0)
+
+    def test_a_bond_that_takes_more_than_the_whole_bail_off(self):
+        self.set_cell("Custody/DT_PhoneCalls.csv", "Bondsman", "EffectAmount", "101")
+        self.assert_says("Data/Custody/DT_PhoneCalls.csv", "Row Bondsman, column EffectAmount: is 101", "at most 100 percent", count=1)
+        self.set_cell("Custody/DT_PhoneCalls.csv", "Bondsman", "EffectAmount", "100")
+        self.assertEqual(self.run_check().returncode, 0)
+
+
+class VisitsPastMidnight(Workshop):
+    VISITS, ROUTINES = "Hallway/DT_HallVisits.csv", "Hallway/DT_HallRoutines.csv"
+
+    def comment(self, **cells):
+        for column, value in cells.items():
+            self.set_cell(self.VISITS, "Doreen_Comment", column, value)
+
+    def assert_allowed(self):
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_wait_meets_the_next_nights_sleep(self):
+        self.comment(FromHour="23.5", ToHour="23.9", WaitMinutes="30")   # until 00:24, and Doreen_SleepsLate starts at 00:00
+        self.assert_says("Row Doreen_Comment, column FromHour", "past midnight", "Doreen_SleepsLate")
+
+    def test_the_minute_the_next_nights_sleep_starts(self):
+        self.set_cell(self.ROUTINES, "Doreen_LightsOut", "Place", "Peephole")
+        self.set_cell(self.ROUTINES, "Doreen_SleepsLate", "FromHour", "0.1")     # 00:06
+        self.comment(FromHour="23", ToHour="23.5", WaitMinutes="36", IfNoAnswer="Leaves")
+        self.assert_allowed()
+        self.comment(WaitMinutes="37")
+        self.assert_says("Row Doreen_Comment, column FromHour", "past midnight")
+
+    def test_a_note_takes_a_minute(self):
+        self.set_cell(self.ROUTINES, "Doreen_Paper", "Place", "Out")    # from 07:10, VaryMinutes counted
+        for column, value in (("FromHour", "7"), ("ToHour", str(429 / 60))):
+            self.set_cell(self.VISITS, "Doreen_CommentNote", column, value)
+        self.assert_allowed()
+        self.set_cell(self.VISITS, "Doreen_CommentNote", "ToHour", str(430 / 60))
+        self.assert_says("Row Doreen_CommentNote, column FromHour", "Doreen_Paper")
+
+    def test_a_note_after_the_wait_takes_a_minute_too(self):
+        self.comment(FromHour="22", ToHour="22.75", WaitMinutes="30", IfNoAnswer="Leaves")   # gone by 23:15, as her lights go out
+        self.assert_allowed()
+        self.comment(IfNoAnswer="Note")
+        self.assert_says("Row Doreen_Comment, column FromHour", "Doreen_LightsOut")
+
+    def test_half_a_minute_rounds_up_as_in_the_game(self):
+        self.comment(FromHour="22", ToHour="22.875", WaitMinutes="23", IfNoAnswer="Leaves")  # 22:53 and 23 minutes is 23:16
+        self.assert_says("Row Doreen_Comment, column FromHour", "Doreen_LightsOut")
+
+
 class RulesBetweenCells(Workshop):
     def test_a_grade_line_above_the_next_one(self):
         self.set_cell("Growing/DT_PlantRules.csv", "VersionOne", "GradeLoudMin", "95")
@@ -821,6 +925,17 @@ class RulesBetweenCells(Workshop):
     def test_passing_out_comes_before_the_morning(self):
         self.set_cell("Core/DT_GameRules.csv", "VersionOne", "PassOutHour", "9")
         self.assert_says("Row VersionOne, column PassOutHour", "has to be earlier than WakeUpHour (7)", count=1)
+
+    def test_the_phone_row_is_the_growers_cut_at_a_phones_pace(self):
+        self.set_cell("Core/DT_GameRules.csv", "Phone", "StartingCashUSD", "80")
+        self.assert_says("Row Phone, column StartingCashUSD: 80 differs from GrowersCut's 60", count=1)
+        self.set_cell("Core/DT_GameRules.csv", "Phone", "StartingCashUSD", "60")
+        self.set_cell("Core/DT_GameRules.csv", "Phone", "RealMinutesPerGameDay", "10")  # the pace may differ
+        self.assert_fine()
+
+    def test_an_early_first_visit_is_before_night(self):
+        self.set_cell("Core/DT_GameRules.csv", "Phone", "FirstVisitHoursAfterText", "11")
+        self.assert_says("Row Phone, column FirstVisitHoursAfterText", "is after NightStartHour (22)", count=1)
 
     def test_the_trim_game_asks_for_cuts(self):
         self.set_cell("Crafting/DT_RecipeSteps.csv", "Trim_Hand_1", "Repeats", "0")
@@ -1096,6 +1211,26 @@ class WhatGoesWrongWithAGrow(Workshop):
         self.set_cell(self.ROOM, "Demo", "StartPh", "7.4")
         self.assert_says("Row Demo, column StartPh", "between PhLow (6) and PhHigh (7)", count=1)
 
+    def test_a_second_packet_that_never_comes(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "SecondSeedCount", "0")
+        self.assert_says("Row GrowersCut, column SecondSeedCount", "never comes", count=2)  # the Phone row plays the same
+
+    def test_a_second_packet_after_the_run_is_over(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "SecondSeedsDay", "15")
+        self.assert_says("Row GrowersCut, column SecondSeedsDay", "over after day 14", count=2)  # the Phone row plays the same
+
+    def test_a_second_packet_of_the_starter_strain(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "SecondStrain", "ShortNotice")
+        self.assert_says("Row GrowersCut, column SecondStrain", "starter kit already", count=2)  # the Phone row plays the same
+
+    def test_half_a_second_packet(self):
+        self.set_cell("Core/DT_GameRules.csv", "VersionOne", "SecondSeedsDay", "3")
+        self.assert_says("Row VersionOne, column SecondSeedsDay", "no second packet", count=1)
+
+    def test_a_second_packet_whose_slice_the_preset_doesnt_play(self):
+        self.set_cell("Economy/DT_Seeds.csv", "RentParty", "Slice", "")
+        self.assert_says("Row GrowersCut, column SecondStrain", "only arrives in demo version 4", count=2)  # the Phone row plays the same
+
     def test_a_plant_preset_without_a_room(self):
         self.replace(self.ROOM, "Standard,4,", "Standrd,4,")
         self.assert_says("has no row Standard", "Row Standrd", count=2)
@@ -1253,7 +1388,7 @@ class NamesAndSigns(Workshop):
         self.assert_says("Row Hushfoot, column DisplayName: ", "already the name in row Glowcrate", count=1)
 
     def test_a_brand_cant_have_a_strains_name(self):
-        self.set_cell(self.BRANDS, "Kilnwater", "DisplayName", "Short Notice")
+        self.set_cell(self.BRANDS, "Kilnwater", "DisplayName", "Northern Lights")
         self.assert_says("Row Kilnwater, column DisplayName: ", "DT_Seeds, row ShortNotice", count=1)
 
     def test_a_shop_is_called_the_same_on_the_map(self):

@@ -95,6 +95,15 @@ public:
 	void SetLamp(const FGrowLampLight& InLamp, float InLampHeightAboveSoilCm, bool bInLampOn);
 
 	/**
+	 * Tells the plant that the room's own light reached it during the in-game hour that is passing now: the closet
+	 * was open with the room lit, if only for a moment. It counts for this one hour, so say it again at the start
+	 * of every hour the light still gets in. A flowering plant takes it as a break in its dark. Returns false when
+	 * nothing comes of it: the pot is empty, the plant is dead, or its rules row takes no notice of the room. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
+	bool LetRoomLightIn();
+
+	/**
 	 * The notch the lamp above this pot hangs on when the level starts: the one it was left on in the save,
 	 * or the lamp row's Hang Start Cm in a new run. 0 is the lowest notch. The lamp asks this on Begin Play
 	 * and hangs itself there before it calls Set Lamp, because what Set Lamp says wins over the save. It can
@@ -114,7 +123,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	bool HarvestInto(UProductBatchComponent* Batch, float TrimQuality = -1.0f);
 
-	/** Whether there is anything worth cutting. Works for every player. */
+	/** Whether there is anything worth cutting. Always no once this pot's saving has stopped, because Harvest Into is refused then. Works for every player. */
 	UFUNCTION(BlueprintPure, Category = "Plant")
 	bool CanHarvest() const;
 
@@ -211,6 +220,8 @@ private:
 	bool HasServerAuthority() const;
 	bool LoadRows();
 	void PublishLook();
+	FPlantLook CurrentLook() const;
+	void StopSaving();
 	void TickTestClock();
 	void ReportProblem(const FString& Message) const;
 	void BroadcastNightEvents(uint32 Events);
@@ -231,6 +242,7 @@ private:
 	FGrowLampLight Lamp;
 	float LampHeightAboveSoilCm = 0.f;
 	bool bLampOn = false;
+	bool bRoomLightThisHour = false; // Let Room Light In was called since the last in-game hour passed. Not saved
 
 	// Actors in a level start in no fixed order, so the lamp can speak before this pot has
 	// started. What it said then wins over the lamp in the save, as it does the other way round.

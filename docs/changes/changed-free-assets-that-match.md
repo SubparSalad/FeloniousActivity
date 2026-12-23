@@ -1,0 +1,1 @@
+The [free assets page](../research/free-assets.md) now names one matching set for each need: the room, props, street, icons, sounds and the rest, with test pictures, licenses, what to change and what paid assets would cost. Nothing was bought and nothing is in the game yet. The [open choices](../to-review/matching-assets.md) are listed for review.

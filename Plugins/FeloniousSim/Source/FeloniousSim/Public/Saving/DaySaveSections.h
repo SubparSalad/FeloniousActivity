@@ -1,13 +1,13 @@
-// The day in the save: section 3, the notes the day's summary is picked from and the phone
-// that somebody still has to look at (Day/DayModel.h). One per save: everybody in the room
-// shares the day, the phone and the summary.
+// The day in the save: section 3, the notes the day's summary is picked from, the phone that
+// somebody still has to look at, and the closet's door, light and dial (Day/DayModel.h). One
+// per save: everybody in the room shares the day, the phone, the closet and the summary.
 //
 // Without it, a game closed in the afternoon would forget the light bag or the rent it paid
 // that day, and one closed after midnight would forget which day the player has been up
 // since, and let them stay up a night longer.
 //
 // Write it in the same action as whatever changed it: the sale with the light bag, the
-// watering, the night. A save from before this section has none: give it DayWhenMissing, with
+// watering, the closet door, the night. A save from before this section has none: give it DayWhenMissing, with
 // the clock the save holds, and it opens as it always did. A plain FDaySave won't do, because
 // that one woke on day 1, and a player on day 5 would pass out on the spot.
 //
@@ -34,6 +34,7 @@ namespace SaveSim
 	{
 		DaySim::FDay Day;
 		DaySim::FPhone Phone;
+		DaySim::FCloset Closet{};
 	};
 
 	FSection WriteDay(const FDaySave& Day);
@@ -43,7 +44,7 @@ namespace SaveSim
 	bool ReadDay(const FSection& Section, FDaySave& Out, std::string& OutProblem);
 
 	// What a save without section 3 holds: awake since the day its clock says, nothing has
-	// happened yet, and a dark phone.
+	// happened yet, a dark phone, and a shut closet with its lamp always on.
 	FDaySave DayWhenMissing(DaySim::FMinute Now);
 
 	// Whether the day the player woke on can be right for the clock: not after today, and not

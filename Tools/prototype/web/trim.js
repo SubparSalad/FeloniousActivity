@@ -1,10 +1,13 @@
-// Trimming, by hand: eight small leaves around a bud. The blades slide down
-// each stem towards the bud, and a tap closes them. Close to the bud is a
+// Trimming, by hand: eight small leaves around a bud, or fewer on a plant with
+// next to nothing on it. The blades slide down each stem towards the bud, and a
+// tap closes them. Close to the bud is a
 // clean cut, too soon leaves a stub, too late nicks the bud.
 //
 // The page plays the hands. The core only hears how many cuts were clean.
 
 import { buds } from './art.js';
+import { TRIM_DRAFT } from './drafts.js';
+import { store } from './settings.js';
 
 const CLEAN_FROM = 0.60;   // how far along the stem the good stretch starts
 const CLEAN_TO = 0.90;     // and where the bud begins
@@ -12,12 +15,29 @@ const SWEEP_MS = [1500, 900]; // one trip down the stem: the first leaf, the las
 const PAUSE_MS = 380;      // between two leaves
 const WORDS = { clean: 'Clean', stub: 'Left a stub', nick: 'Nicked the bud' };
 
-// Where each leaf grows: up the bud, left and right in turn.
-function leafAt(index, total) {
+// budFill is what's on the stem, as a share of the most the plant could carry.
+// From this much up (a little over a gram) there's a whole stem to trim. Under
+// it, the stem, the buds and the number of snips shrink with what's there.
+const WHOLE_STEM = 0.04;
+
+// How much of a whole stem this is, 0 to 1, and how many leaves it has to snip.
+export function stemFor(budFill, cuts) {
+  const amount = Math.max(0, Math.min(1, budFill / WHOLE_STEM));
+  const snips = amount >= 1 ? cuts : Math.max(1, Math.round(cuts / (amount >= 0.5 ? 2 : 4)));
+  return { amount, snips };
+}
+
+// The core always counts its own number of cuts, so fewer snips are told as the
+// same share of that many: 1 clean of 2 is 4 of 8.
+export const cleanOfCuts = (clean, snips, cuts) => Math.round((clean / snips) * cuts);
+
+// Where each leaf grows: up the bud, left and right in turn. On a short stem
+// they sit lower, and closer in.
+function leafAt(index, total, amount) {
   const side = index % 2 ? 1 : -1;
-  const y = 262 - (index / Math.max(1, total - 1)) * 176;
+  const y = 290 - (28 + (index / Math.max(1, total - 1)) * 176) * amount;
   const lean = 0.5 - (index / total) * 0.35;
-  return { side, x: 180 + side * 40, y, dx: side * 92, dy: -92 * lean };
+  return { side, x: 180 + side * (16 + 24 * amount), y, dx: side * 92, dy: -92 * lean };
 }
 
 const HELP = 'Tap to snip when the blades are inside the marks, close to the bud.';
@@ -37,7 +57,9 @@ export function createTrim(game) {
     <div class="screen-foot"><button class="btn primary snip" data-act="snip">Snip</button></div>`;
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
 
-  let total = 8;
+  let total = 8;      // leaves to snip on this stem
+  let cuts = 8;       // and how many the core counts
+  let amount = 1;     // how much of a whole stem this is
   let results = [];    // kept if you stop half way: what's cut stays cut
   let finishing = 0;
   let opened = 0;      // when this visit began, and the shortest one the core believes
@@ -72,10 +94,11 @@ export function createTrim(game) {
     if (key === budKey) return;
     budKey = key;
     let out = '';
-    for (let row = 0; row < 9; row += 1) {
+    const rows = 1 + Math.round(8 * amount);
+    for (let row = 0; row < rows; row += 1) {
       const y = 300 - row * 27;
-      const width = 92 - Math.abs(row - 3.2) * 9;
-      out += `<g transform="translate(180 ${y})">${buds(9, width, 20, 31 + row, 12.5)}</g>`;
+      const width = (92 - Math.abs(row - 3.2) * 9) * (0.25 + 0.75 * amount);
+      out += `<g transform="translate(180 ${y})">${buds(Math.max(3, Math.round(9 * amount)), width, 20, 31 + row, 7 + 5.5 * amount)}</g>`;
     }
     at('bud').innerHTML = out;
   }
@@ -83,7 +106,7 @@ export function createTrim(game) {
   function drawDone() {
     at('done').innerHTML = results.map((result, i) => {
       if (result !== 'stub') return '';
-      const leaf = leafAt(i, total);
+      const leaf = leafAt(i, total, amount);
       return `<path d="M${leaf.x - leaf.side * 12} ${leaf.y + 4} l${leaf.dx * 0.42} ${leaf.dy * 0.42}" stroke="#7fa060" stroke-width="6" stroke-linecap="round"/>`;
     }).join('');
     at('count').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${results[i] || (i === results.length ? 'now' : '')}"></i>`).join('');
@@ -92,7 +115,7 @@ export function createTrim(game) {
   function nextLeaf() {
     began = performance.now() + PAUSE_MS;
     share = 0;
-    at('leaf').innerHTML = results.length < total ? leafSvg(leafAt(results.length, total)) : '';
+    at('leaf').innerHTML = results.length < total ? leafSvg(leafAt(results.length, total, amount)) : '';
   }
 
   function step() {
@@ -105,13 +128,18 @@ export function createTrim(game) {
       // Down the stem and back again, so waiting for the next pass is always allowed.
       const wave = t % 2;
       share = wave < 1 ? wave : 2 - wave;
-      const leaf = leafAt(index, total);
+      const leaf = leafAt(index, total, amount);
       const x = leaf.x + leaf.dx * (1 - share);
       const y = leaf.y + leaf.dy * (1 - share);
       const angle = (Math.atan2(-leaf.dy, -leaf.dx) * 180) / Math.PI;
-      at('blades').innerHTML = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angle + 90).toFixed(1)})">
+      // The blades are drawn once and then only moved: a phone does that far quicker than new ones.
+      const blades = at('blades');
+      if (!blades.firstElementChild) {
+        blades.innerHTML = `<g>
         <path d="M-30 -9 L0 -1 L30 -9" fill="none" stroke="#eef2f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M-30 9 L0 1 L30 9" fill="none" stroke="#b9c3cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      }
+      blades.firstElementChild.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angle + 90).toFixed(1)})`);
     }
     frame = requestAnimationFrame(step);
   }
@@ -120,6 +148,7 @@ export function createTrim(game) {
     if (!playing || results.length >= total || performance.now() < began) return;
     const result = share > CLEAN_TO ? 'nick' : share >= CLEAN_FROM ? 'clean' : 'stub';
     results.push(result);
+    store.write(TRIM_DRAFT, results);
     game.sound(result === 'nick' ? 'Nick' : 'Snip');
     game.buzz();
     at('word').textContent = WORDS[result];
@@ -142,9 +171,11 @@ export function createTrim(game) {
     at('word').setAttribute('class', 'trim-word');
     clearTimeout(finishing);
     finishing = setTimeout(() => {
-      const reply = game.send(`trim ${clean} ${total}`);
+      const reply = game.send(`trim ${cleanOfCuts(clean, total, cuts)} ${cuts}`);
       if (reply.ok) game.harvested();
-      else { game.refuse(reply.why); results = []; start(); }
+      // The core's clock stands still while the page is hidden or sideways: wait for it.
+      else if (reply.why === 'TooFast') finish();
+      else { game.refuse(reply.why); forget(); start(); }
     }, Math.max(900, opened + shortest - performance.now()));
   }
 
@@ -157,6 +188,11 @@ export function createTrim(game) {
     nextLeaf();
     if (results.length >= total) { at('blades').innerHTML = ''; finish(); return; }
     if (!frame) frame = requestAnimationFrame(step);
+  }
+
+  function forget() {
+    results = [];
+    store.write(TRIM_DRAFT, null);
   }
 
   // The whole picture is the button, so nobody has to aim at a small one.
@@ -178,20 +214,28 @@ export function createTrim(game) {
     el: root,
     region: 'full',
     opened(ui) {
-      total = ui.rules.tuning.TrimCuts;
+      cuts = ui.rules.tuning.TrimCuts;
+      ({ amount, snips: total } = stemFor(ui.view.pot.budFill, cuts));
       opened = performance.now();
-      shortest = total * ui.rules.tuning.TrimMinMsPerCut + 400;
-      root.querySelector('.trim-help').textContent = ui.view.pot.harvest === 'early'
-        ? "It isn't ripe yet, so you'll get less. Stop leaves it growing. To cut now, tap when the blades are inside the marks."
-        : HELP;
+      shortest = cuts * ui.rules.tuning.TrimMinMsPerCut + 400;
+      const early = ui.view.pot.harvest === 'early';
+      const bare = amount < 1 ? `There's hardly anything on it${early ? ' yet' : ''}. ` : '';
+      root.querySelector('.trim-help').textContent = early
+        ? `${bare || "It isn't ripe yet, so you'll get less. "}Stop leaves it growing. To cut now, tap when the blades are inside the marks.`
+        : bare + HELP;
       // A bud cut before its time is a thinner one.
       const width = 0.6 + 0.4 * Math.min(1, ui.view.pot.budFill);
       at('bud').setAttribute('transform', `translate(${180 * (1 - width)} 0) scale(${width} 1)`);
+      // Leaves cut before the page was closed are still cut.
+      const saved = store.read(TRIM_DRAFT);
+      if (!results.length && Array.isArray(saved)) results = saved.slice(0, total);
       start();
     },
     update() {},
     // A new plant, or this one is done: the next bud starts uncut.
-    forget() { results = []; },
+    forget,
+    // Another run is opening: it reads its own cuts.
+    letGo() { results = []; },
     closed() {
       playing = false;
       clearTimeout(finishing);

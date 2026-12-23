@@ -55,9 +55,9 @@ namespace PlantSim
 	static_assert(TraitColumnsInOrder(), "TraitColumns must list the traits in the order of ETrait");
 
 	// DT_GeneticsRules: the row name is the preset (the same as in DT_PlantRules),
-	// then Version, the two switches, and these.
+	// then Version, the three switches, and these.
 	inline constexpr const char* GeneticsVersionColumn = "Version";
-	inline constexpr const char* GeneticsSwitchColumns[] = { "bStrainGenetics", "bPlayerBreeding" };
+	inline constexpr const char* GeneticsSwitchColumns[] = { "bStrainGenetics", "bPlayerBreeding", "bTrueToType" };
 
 	inline constexpr TNumberColumn<FGeneticsRules> GeneticsNumberColumns[] = {
 		{ "GerminationDaysSpread", &FGeneticsRules::GerminationDaysSpread, 0.f, 1.f },
@@ -109,6 +109,7 @@ namespace PlantSim
 		};
 		Require(Rules.Version >= 1 && Rules.Version <= 6, "Version", "must be a demo version from 1 to 6");
 		Require(Rules.bStrainGenetics || !Rules.bPlayerBreeding, "bPlayerBreeding", "needs bStrainGenetics on");
+		Require(Rules.bStrainGenetics || !Rules.bTrueToType, "bTrueToType", "needs bStrainGenetics on");
 		if (Rules.bStrainGenetics)
 		{
 			Require(Rules.PollenFromFlowerProgress < 1.f, "PollenFromFlowerProgress", "must be below 1, or males never shed pollen");

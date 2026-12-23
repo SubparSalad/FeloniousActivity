@@ -42,6 +42,7 @@ Type these into the console while playing, and press Enter.
 | `fa.Plant 0.8 0.5` | Sets the plant's stress and health, 0 to 1 |
 | `fa.Cash 300` | Puts $300 in the jar |
 | `fa.NextOrder` | Skips ahead until a customer texts |
+| `fa.NextVisitor` | Skips ahead until somebody is at the door |
 
 The `fa.` commands are the project's own, and have not been tried in Unreal yet. [The debug room](debug-room.md) explains them.
 

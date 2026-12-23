@@ -10,20 +10,26 @@ import { createCloset } from './closet.js';
 import { createTable } from './table.js';
 import { createDoor } from './door.js';
 import { createBed } from './bed.js';
+import { createBook } from './book.js';
 import { createPhone } from './phone.js';
 import { createStation } from './station.js';
 import { createTrim } from './trim.js';
 import * as cards from './cards.js';
 import * as art from './art.js';
+import { createBud } from './bud.js';
+import { createReceipt, lastOfferButtons, loadBudPictures, priceChips } from './receipt.js';
 import { createCaptions } from './captions.js';
 import { createGoalStrip, nextGoal } from './goals.js';
 import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
 import { eveningOf, GROWN_INTO, isMorning, overnight } from './morning.js';
+import { dropIn, noteWrote, textDue } from './away.js';
 import { createSettings, store } from './settings.js';
 import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
 import { forgiveScrolls, setHtml } from './dom.js';
 import { capital, escapeHtml, reasonText } from './words.js';
+import { createCover } from './cover.js';
+import { clearDrafts } from './drafts.js';
 
 const $ = (id) => document.getElementById(id);
 const TICK_MS = 100;
@@ -56,11 +62,14 @@ const page = {
   grewNews: null,      // the same, until you look at the closet
   evening: store.read(EVENING), // how the plant stood at bedtime: what morning.js made of it
   leaving: '',         // who is walking away from the door
+  wasAway: false,      // a text is waiting because you were away a real day
+  visitDays: 0,        // the days you've dropped in
   get heldBag() { return page.held.startsWith('bag:') ? Number(page.held.slice(4)) : 0; },
   get toggles() { return settings.holdMode() === 'Toggle'; },
 };
 
 let screens = {};
+let receipt = null;  // what the door says about the sale just made
 let open = '';         // the screen that is up
 let under = [];        // and the ones it was opened from (pause, then settings)
 
@@ -77,12 +86,13 @@ function send(command) {
 function take(reply) {
   const before = view;
   view = reply.view || view;
+  const ours = !core.takenOver; // a tab the run has left keeps nothing of it
   if (before.phase === 'awake' && view.phase === 'summary') { // a night passed, in bed or on your feet
     page.evening = eveningOf(before, view);
-    store.write(EVENING, page.evening);
+    if (ours) store.write(EVENING, page.evening);
   }
   for (const cue of reply.cues || []) hear(cue);
-  if (reply.changed && reply.changed.includes('saves') && view.jar) {
+  if (ours && reply.changed && reply.changed.includes('saves') && view.jar) {
     store.write(LAST_RUN, { day: view.clock.day, cents: view.jar.cents, morning: isMorning(ui()) });
   }
   if (!reply.changed || reply.changed.length || (reply.cues || []).length) draw();
@@ -137,6 +147,7 @@ function hear(cue) {
       break;
     }
     case 'Chain': sound.play('Chain'); break;
+    case 'Priced': receipt.priced(cue, core, rules); break;
     case 'CallerLeft':
       forAMoment('leaving', cue.customer, 650);
       break;
@@ -260,7 +271,7 @@ const game = {
     // One pair of hands: whatever you held goes back where it belongs.
     if (page.held === 'can') this.putDown(true);
     page.held = what;
-    sound.play('PickUp');
+    sound.play('PickUp', what);
     vibrate(settings, 'Small');
     if (what === 'stash') send('stash');
     draw();
@@ -311,15 +322,28 @@ const game = {
   },
 
   cut() { const reply = send('cut'); if (!reply.ok) refuse(reply.why); },
-  harvested() { screens.trim.forget(); sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw(); },
+  harvested() {
+    screens.trim.forget();
+    // The name goes on every bag, so a later harvest takes it without asking: say so.
+    const named = view.trays.find((t) => t.kind === 'harvest' && t.product);
+    if (named) toast(`These bags get the same name: ${named.product}`);
+    sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw();
+    // The reveal: the harvest just cut, looked at closely.
+    const fresh = view.trays.filter((t) => t.kind === 'harvest').pop();
+    if (fresh && fresh.story) this.openBud(fresh.key);
+  },
+  // what is a tray's key, or the Priced cue of a sale at the door.
+  openBud(what) { screens.bud.show(what); this.open('bud'); },
+  // The phone, on its price page, wherever you were.
+  openPrice() { this.close(); room.goTo('table', true); screens.phone.toPrice(); this.open('phone'); },
 
-  openDoor() { sound.play('Creak'); send('door open'); },
+  openDoor() { sound.play('DoorOpen'); send('door open'); },
   closeDoor() { sound.play('DoorClose'); send('door close'); },
   handOver() {
     const number = page.heldBag;
     const reply = send(`offer ${number}`);
     if (!reply.ok) { refuse(reply.why); return; }
-    sound.play('PickUp');
+    sound.play('PickUp', 'bag');
     if (!view.bags.some((b) => b.number === number)) page.held = '';
     draw();
   },
@@ -334,6 +358,8 @@ const game = {
       captions.clear();
       page.grewNews = night && (night.grewCm || night.stage) ? night : null;
       send('wake');
+      // A text that couldn't be handed over while the day was closed comes with the morning.
+      if (textDue(store, rules.tuning.AwayTextHours)) post();
       room.goTo('closet', true);
     });
   },
@@ -351,9 +377,10 @@ const game = {
   quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
-  newRun(numbers) { start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers })); },
-  resume() { start(() => core.resume()); },
-  paste(text) { start(() => core.importSave(text)); },
+  // Its pace is the setting's, as it stands now, and stays the run's from then on.
+  newRun(numbers) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, phone: settings.get('PhonePace') })); },
+  resume() { start(() => core.resume(), null, true); },
+  paste(text) { start(() => { const reply = core.importSave(text); if (reply.ok) clearDrafts(); return reply; }); },
   lastRun: () => store.read(LAST_RUN),
   // Takes everything the page keeps off this device, and starts as on the first visit.
   forget() {
@@ -366,14 +393,37 @@ const game = {
   },
 };
 
-function start(begin, then) {
+// Back to a run: counts today, and once a real day a regular's text is waiting (away.js).
+function welcome(comingBack) {
+  if (core.takenOver) return; // the run is in a newer tab: the waiting text is that one's
+  page.visitDays = dropIn(store);
+  page.wasAway = false;
+  const due = textDue(store, rules.tuning.AwayTextHours); // asked every time: the first asking starts the wait
+  if (due && !comingBack) noteWrote(store); // a new or pasted run was never away: no text a glance later
+  if (comingBack && due) post();
+  else draw();
+}
+
+// Hands the text over, once the game is running and its day has begun. Until then it waits.
+function post() {
+  if (core.takenOver || view.phase !== 'awake' || view.clock.minute % 1440 < rules.wakeUpHour * 60) return;
+  const texts = () => view.phone.threads.reduce((sum, thread) => sum + thread.entries.length, 0);
+  const before = texts();
+  send('back');
+  page.wasAway = texts() > before;
+  if (page.wasAway) noteWrote(store);
+  if (open && screens[open].pauses) captions.clear(); // the card says it: no caption over its title
+  draw();
+}
+
+function start(begin, then, comingBack = false) {
   fade(() => {
     captions.clear();
     under = [];
     page.held = '';
     page.canAt = 'table';
     calling = '';
-    screens.trim.forget();
+    screens.trim.letGo();
     const reply = begin();
     if (!reply.ok) {
       refuse(reply.why); // a save that can't be read: stay on the title
@@ -383,6 +433,7 @@ function start(begin, then) {
     rules = core.rules; // a run can have numbers of its own
     take(reply);
     page.grewNews = null;
+    welcome(comingBack);
     // A run that was left at bedtime opens on the morning after: the night passed while you were away.
     const morning = view.phase === 'awake' && isMorning(ui());
     if (morning) page.stageNews = false; // the card shows it
@@ -411,6 +462,7 @@ function show(name) {
   const next = screens[name];
   $('overlay').hidden = !next || next.region !== 'room';
   $('full').hidden = !next || next.region !== 'full';
+  $('app').classList.toggle('covered', !$('full').hidden && !next.el.classList.contains('clear'));
   $('app').dataset.screen = name;
   // What a screen covers can't be reached by a keyboard either: Tab stays on the screen.
   for (const id of ['spots', 'pause-button', 'handbar']) $(id).inert = Boolean(next);
@@ -436,6 +488,7 @@ function follow() {
   if (wanted === 'title') { if (!open) show('title'); return; }
   if (wanted && open !== wanted && !(screens[open] && screens[open].pauses && !forced.includes(open))) {
     under = open && !forced.includes(open) && wanted === 'naming' ? [open] : [];
+    captions.quiet(); // nor may a thought lie over what it asks
     show(wanted);
   } else if (!wanted && forced.includes(open)) {
     game.back(); // back to the scale after naming, or to the room
@@ -462,11 +515,13 @@ function fade(middle) {
 // ---- Drawing ----
 
 let room = null;
+let cover = null;
 let drawing = false;
 const goalStrip = createGoalStrip($('goalstrip'), {
   onTap: (goal) => { sound.play('Tap'); room.goTo(goal.spot); },
   // A finished step: a tick and a buzz. The cash of a sale is its own sound.
   onStep: (done) => { if (done !== 'hand') sound.play('StepDone'); vibrate(settings, 'Small'); },
+  onBook: () => { sound.play('Tap'); game.open('book'); },
 });
 
 function draw() {
@@ -494,14 +549,14 @@ function draw() {
       if (calling) calls.push(calling);
       room.setCalling(calls, goal ? goal.spot : '');
       if (screens[open]) screens[open].update(now);
-      const atCloset = room.spot === 'closet';
-      sound.room(view.phase !== 'awake' ? 0 : atCloset ? (view.closet.opened ? 0.035 : 0.02) : 0.008);
+      receipt.update({ covered: Boolean(open), spot: room.spot, phase: view.phase, above: $('handbar') });
     } else if (screens[open]) {
       goalStrip.forget();
       goalStrip.update(ui(), null, '');
       $('app').classList.remove('goals');
       screens[open].update(ui());
     }
+    sound.scene({ view, spot: room.spot, open, still: paused() });
   } finally {
     drawing = false;
   }
@@ -525,11 +580,12 @@ function drawHand(now) {
   const caller = view.door.caller;
   const size = (row) => rules.packages.find((p) => p.row === row);
   let html = '';
-  if (room.spot === 'door' && caller && caller.status === 'Haggling') {
+  const haggling = room.spot === 'door' && caller?.status === 'Haggling';
+  if (haggling) {
     const who = rules.contacts.find((c) => c.row === caller.customer);
     html = `<div class="haggle"><p>${escapeHtml(who.displayName)} offers <strong>${core.moneyText(caller.offerCents)}</strong> for ${escapeHtml(size(caller.package).displayName)}.</p>
-      <div class="pair"><button class="btn" data-act="hold">Hold your price<small>${core.moneyText(caller.askCents)} · may walk away</small></button>
-      <button class="btn" data-act="middle">Meet in the middle<small>${core.moneyText(caller.middleCents)} · a sure sale</small></button></div></div>`;
+      ${priceChips(caller.story, core)}<div class="pair">${caller.final ? lastOfferButtons(caller, core) : `<button class="btn" data-act="hold">Hold your price<small>${core.moneyText(caller.askCents)} · may walk away</small></button>
+      <button class="btn" data-act="middle">Meet in the middle<small>${core.moneyText(caller.middleCents)} · a sure sale</small></button>`}</div></div>`;
   } else if (page.held) {
     let name = '';
     let more = '';
@@ -537,22 +593,24 @@ function drawHand(now) {
     if (page.heldBag) {
       const bag = view.bags.find((b) => b.number === page.heldBag);
       name = bag.product;
-      more = capital(size(bag.size).displayName);
-      drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName)}</g>`;
+      more = capital(size(bag.size).displayName) + (bag.grade ? ` · ${bag.grade}` : '');
+      drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName, 1, bag.grade)}</g>`;
     } else {
       const [words, picture, scale] = ITEMS[page.held];
       name = words;
       more = page.held === 'stash' ? 'Take it to the table' : page.held === 'can' && room.spot !== 'closet' ? 'For the pot in the closet' : '';
       drawing_ = `<g transform="translate(0 18) scale(${scale})">${picture()}</g>`;
     }
-    html = `<div class="held"><svg viewBox="-24 -24 48 48" aria-hidden="true">${drawing_}</svg><span><strong>${escapeHtml(name)}</strong>${more ? `<em>${escapeHtml(more)}</em>` : ''}</span>
-      ${page.held === 'stash' ? '<button class="btn small" data-act="table">To the table</button>' : page.pouring ? '' : '<button class="btn small" data-act="down">Put down</button>'}</div>`;
+    html = `<div class="held"><svg viewBox="-24 -24 48 48" aria-hidden="true">${drawing_}</svg><span><strong>${escapeHtml(name)}</strong>${more ? `<em class="${page.heldBag ? '' : 'hint'}">${escapeHtml(more)}</em>` : ''}</span>
+      ${page.held === 'stash' ? '<button class="btn small" data-act="table">To the table</button>' : `<button class="btn small" data-act="down"${page.pouring ? ' style="visibility:hidden" disabled' : ''}>Put down</button>`}</div>`; // hidden, not gone, while pouring: the bar keeps its height under the finger
   } else if (room.spot === 'door' && caller) {
     const who = rules.contacts.find((c) => c.row === caller.customer);
-    html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em>${view.bags.length ? 'Your bags are on the table' : 'Nothing is bagged yet'}</em></span><button class="btn small" data-act="table">${view.bags.length ? 'Get a bag' : 'To the table'}</button></div>`;
+    html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em class="hint">${view.bags.length ? 'Your bags are on the table' : 'Nothing is bagged yet'}</em></span><button class="btn small" data-act="table">${view.bags.length ? 'Get a bag' : 'To the table'}</button></div>`;
   }
   setHtml(bar, html);
   bar.hidden = !html;
+  // A price to settle lies over the room, as a card: nothing behind it needs touching.
+  bar.classList.toggle('over', haggling);
 }
 
 $('handbar').addEventListener('click', (event) => {
@@ -570,7 +628,7 @@ let lastTick = performance.now();
 let lookSince = 0;
 let lookSent = -1e9;
 
-const paused = () => document.hidden || fading || view.phase !== 'awake' || Boolean(screens[open] && screens[open].pauses);
+const paused = () => document.hidden || fading || Boolean(cover?.shown) || view.phase !== 'awake' || Boolean(screens[open] && screens[open].pauses);
 
 function beat() {
   const now = performance.now();
@@ -602,16 +660,20 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // A phone often keeps the page when you put it away. Coming back to the end of a day some
-// time later is a new morning too, just as if the game had been closed.
+// time later is a new morning too, just as if the game had been closed. After a real day
+// there is a text waiting, whatever time it was in the game.
 let leftAt = 0;
 function comeBack() {
-  const awayMs = Date.now() - leftAt;
-  if (open !== 'summary' || view.phase !== 'summary' || awayMs < rules.tuning.AwayMinutes * 60000) return;
-  page.held = '';
-  page.grewNews = null;
-  send('wake');
-  room.goTo('closet', true);
-  show('morning');
+  if (!view.phase || view.phase === 'title') return;
+  const slept = open === 'summary' && view.phase === 'summary' && Date.now() - leftAt >= rules.tuning.AwayMinutes * 60000;
+  if (slept) {
+    page.held = '';
+    page.grewNews = null;
+    send('wake');
+    room.goTo('closet', true);
+  }
+  welcome(true);
+  if (slept) show('morning');
 }
 
 let lastInput = 'touch';
@@ -619,11 +681,12 @@ sound.wakeOn(document);
 document.addEventListener('pointerdown', () => { lastInput = 'touch'; }, true);
 document.addEventListener('keydown', (event) => {
   lastInput = 'keyboard';
+  if (cover?.shown) return;
   // A key held down on a button is one press: the browser would click again for every repeat,
   // right through the card that the first press opened.
   if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target.closest && event.target.closest('button')) event.preventDefault();
   if (event.key !== 'Escape') return;
-  if (['pause', 'settings', 'playtest', 'sliders'].includes(open)) game.back();
+  if (['pause', 'settings', 'playtest', 'sliders', 'book'].includes(open)) game.back();
   else if (screens[open] && screens[open].region === 'room') game.close();
   else if (!open) game.open('pause');
 }, true);
@@ -640,9 +703,12 @@ forgiveScrolls();
 function keepAcrossUpdates() {
   const hot = window.claude && window.claude.hot;
   if (!hot) return;
-  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || view.phase === 'title' ? '' : core.exportSave() }));
+  // On the title the device has the run already. Where this browser keeps nothing, the page's copy goes along.
+  const onDevice = () => view.phase === 'title' && (core.storageLasts || !core.hasSave());
+  if (hot.snapshot) hot.snapshot(() => ({ save: !view.phase || core.takenOver || onDevice() ? '' : core.exportSave(), owner: core.owner }));
   const carryOn = (kept) => {
-    if (kept && kept.save) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); });
+    // A tab that was opened in the meantime has the newer run: leave that one alone.
+    if (kept && kept.save && (kept.owner === undefined || kept.owner === core.owner)) start(() => core.importSave(kept.save), () => { if (view.phase === 'awake' && open !== 'morning') game.open('pause'); }, true);
   };
   if (hot.ready) hot.ready(carryOn);
   else carryOn(hot.data);
@@ -667,12 +733,28 @@ async function boot() {
   });
   screens = {
     title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game), morning: cards.createMorning(game),
-    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game),
-    sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game),
+    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game), book: createBook(game),
+    sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game), bud: createBud(game),
   };
+  receipt = createReceipt(game, $('room'));
   room.goTo('closet', true);
   $('boot').remove();
   show('title');
+  loadBudPictures();
+  cover = createCover({
+    el: $('cover'),
+    game: $('app'),
+    takenOver: () => view.phase !== 'title' && core.takenOver,
+    deleted: () => !core.hasSave(),
+    // Whatever a finger was holding down is let go of.
+    onCover: () => { room.stopRunning(); window.dispatchEvent(new Event('blur')); },
+    onHere: () => {
+      const toTitle = () => { game.quit(); cover.check(); };
+      if (!core.hasSave()) { toTitle(); return; }
+      // A save that can't be read leaves nothing to play here either.
+      start(() => { const reply = core.resume(); if (!reply.ok) setTimeout(toTitle, 0); return reply; }, () => cover.check());
+    },
+  });
   setInterval(beat, TICK_MS);
   keepAcrossUpdates();
   // For tests and for looking under the hood from the browser's console.

@@ -3,11 +3,13 @@
 
 import { aboutPage } from './about.js';
 import { bag } from './art.js';
+import { bookCount, newStickersHtml } from './book.js';
 import { sparkles } from './closet.js';
 import { copyText, moveSlider, setHtml, showQuestion, slider } from './dom.js';
+import { NAME_DRAFT } from './drafts.js';
 import { eveningLine, morningRows, overnight, overnightText, plantStands, tomorrowRows } from './morning.js';
 import { drawPlant, drawPot } from './plant.js';
-import { ABOUT, ROWS, TABS } from './settings.js';
+import { ABOUT, ROWS, store, TABS } from './settings.js';
 import { openWalk } from './walk.js';
 import { escapeHtml, gramsText, reasonText, startOverText } from './words.js';
 
@@ -27,14 +29,18 @@ function wire(root, actions) {
   });
 }
 
-// Which numbers this run changed, for the cards that stop it. Nothing for a run by the game's own.
+// Which numbers this run changed, and whether it plays at phone pace, for the cards that stop it.
+// Nothing for a run at the PC game's pace by the game's own numbers.
 function changedNumbers(core) {
-  const lines = core.numbersText(core.numbers());
-  return lines ? `<div class="card changed"><h3>Sandbox run</h3>${lines.split('\n').map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>` : '';
+  const lines = core.numbersText(core.numbers()).split('\n').filter(Boolean);
+  const phone = core.phonePace();
+  if (!lines.length && !phone) return '';
+  const said = !phone ? lines : lines.length ? ['At phone pace', ...lines] : ['A shorter day, and the first customer knocks soon after the first text.'];
+  return `<div class="card changed"><h3>${lines.length ? 'Sandbox run' : 'Phone pace'}</h3>${said.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>`;
 }
 
 // For the two pages people leave from, where the browser won't keep the run.
-const FORGETS = '<p class="keep">This browser forgets your run when it closes. To keep it, open Playtest report and press Copy the save.</p>';
+const notKept = (core) => `<p class="keep">${core.storageFull ? "This device is out of storage, so your newest play isn't kept." : 'This browser forgets your run when it closes.'} To keep it, open Playtest report and press Copy the save.</p>`;
 
 export function createTitle(game) {
   const root = make('screen title');
@@ -55,7 +61,7 @@ export function createTitle(game) {
         ${ui.core.logs().length ? '<button class="btn quiet wide" data-act="playtest">Playtest report</button>' : ''}
         ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
     : '<button class="btn quiet wide" data-act="paste">Use a copied save</button>'}</div>`}
-      ${ui.core.storageLasts ? '' : FORGETS}
+      ${ui.core.storageLasts ? '' : notKept(ui.core)}
       <p class="dim small foot">Browser prototype of demo version one. Gray boxes on purpose: it's here to find out whether growing, bagging and selling is fun.</p>`);
   };
   let ui = null;
@@ -110,7 +116,7 @@ export function createNaming(game) {
   }
   function done() {
     const reply = game.send(`name ${box.value.trim()}`);
-    if (reply.ok) return;
+    if (reply.ok) { store.write(NAME_DRAFT, null); return; }
     game.sound('Refuse');
     at('refusal').textContent = reply.why === 'NameRefused' ? ui.core.text(ui.rules.nameRefused) : reasonText(reply.why);
   }
@@ -119,6 +125,7 @@ export function createNaming(game) {
     const clean = box.value.replace(/[^\p{L}\p{N} '\-]/gu, '').replace(/ {2,}/g, ' ');
     if (clean !== box.value) box.value = clean;
     at('refusal').textContent = '';
+    store.write(NAME_DRAFT, box.value);
     preview();
   });
   box.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); done(); } });
@@ -129,7 +136,8 @@ export function createNaming(game) {
     opened(next) {
       ui = next;
       box.maxLength = ui.rules.tuning.NameMaxLength;
-      box.value = '';
+      // A name typed before the page was closed is still there.
+      box.value = String(store.read(NAME_DRAFT) ?? '').slice(0, box.maxLength);
       at('refusal').textContent = '';
       at('prompt').textContent = ui.core.text(ui.rules.namePrompt);
       preview();
@@ -137,6 +145,7 @@ export function createNaming(game) {
     update(next) { ui = next; },
     suggested(text) {
       box.value = text;
+      store.write(NAME_DRAFT, text);
       at('refusal').textContent = '';
       preview();
     },
@@ -159,7 +168,7 @@ function weekDots(today, rentDay) {
 export function createSummary(game) {
   const root = make('screen summary', '<div class="screen-body"></div><div class="screen-foot"></div>');
   const [body, foot] = root.children;
-  wire(root, { wake: () => game.wake(), quit: () => game.quit() });
+  wire(root, { wake: () => game.wake(), quit: () => game.quit(), book: () => game.open('book') });
   function draw(ui) {
     const { view, core, page } = ui;
     const s = view.summary;
@@ -172,6 +181,8 @@ export function createSummary(game) {
     setHtml(body, `<p class="dim">${core.dayText((s.day - 1) * 1440)}</p><h1>End of the day</h1>
       ${s.moneyLine ? `<p class="lead line">${escapeHtml(core.text(s.moneyLine))}</p>` : ''}
       ${s.plantLine ? `<p class="lead line plant-line">${escapeHtml(core.text(s.plantLine))}</p>` : ''}
+      ${(s.harvests || []).map((lines) => `<div class="card"><h3>Sold out</h3>${lines.map((line) => `<p class="line">${escapeHtml(core.text(line))}</p>`).join('')}</div>`).join('')}
+      ${newStickersHtml(ui)}
       <div class="card"><h3>Money</h3><dl class="rows">
         ${row('In', money(s.moneyInCents, '+'), s.moneyInCents ? 'good' : '')}${row('Out', money(s.moneyOutCents, '−'), s.moneyOutCents ? 'bad' : '')}${row('In the jar', money(s.cashCents))}</dl>
         <p class="rent-line">${rent}</p>${weekDots(s.weekday, s.rentWeekday)}</div>
@@ -179,10 +190,14 @@ export function createSummary(game) {
       <div class="card"><h3>Product</h3><dl class="rows">
         ${row('Bags sold', s.bagsSold ? `${s.bagsSold} · ${gramsText(s.gramsSold)}` : '0')}${row('Bags on the table', s.bagsOnTable)}${row('Buds left', gramsText(s.gramsOnTrays))}
         ${row('Orders', s.ordersTexted)}${row('Customers lost', s.customersLost, s.customersLost ? 'bad' : '')}</dl></div>`);
-    setHtml(foot, `<p class="saved ${s.saved ? 'good' : 'dim'}">${!s.saved ? 'Saving' : `✓ Saved${core.storageLasts ? '<span class="away">It\'s morning when you come back</span>' : ''}`}</p>
-      <button class="btn" data-act="quit">Save and quit</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button>`);
+    // Where the run won't be kept, the card says so and promises nothing.
+    const saved = core.storageLasts
+      ? `<p class="saved ${s.saved ? 'good' : 'dim'}">${s.saved ? '✓ Saved<span class="away">It\'s morning when you come back</span>' : 'Saving'}</p>`
+      : notKept(core);
+    setHtml(foot, `${saved}
+      <button class="btn" data-act="quit">${core.storageLasts ? 'Save and quit' : 'Quit to title'}</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button>`);
   }
-  return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); body.scrollTop = 0; }, update: draw };
+  return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); body.scrollTop = 0; if (ui.view.book.new.length) game.sound('StepDone'); }, update: draw };
 }
 
 // The welcome back. The night is over and the day waits, stopped, behind this card: how the
@@ -190,7 +205,7 @@ export function createSummary(game) {
 export function createMorning(game) {
   const root = make('screen morning', '<div class="screen-body"></div><div class="screen-foot"><button class="btn primary" data-act="up">Get up</button></div>');
   const body = root.firstChild;
-  wire(root, { up: () => game.getUp() });
+  wire(root, { up: () => game.getUp(), book: () => game.open('book') });
   // The closet's own pot and plant, drawn from the soil up, with a line where the top was.
   function picture(pot, night) {
     const plant = drawPlant(pot);
@@ -211,6 +226,7 @@ export function createMorning(game) {
     setHtml(body, `<p class="dim">${core.dayText(view.clock.minute)}</p><h1>Good morning</h1>
       <div class="card">${pot.planted ? picture(pot, night) : ''}<p class="lead news">${news}</p>${news === stands ? '' : `<p class="dim">${stands}</p>`}
         ${line ? `<p class="line plant-line">${escapeHtml(line)}</p>` : ''}</div>
+      ${newStickersHtml(ui)}
       <div class="card"><h3>Today</h3>${rowsHtml(morningRows(ui))}</div>`);
   }
   return {
@@ -230,18 +246,23 @@ export function createMorning(game) {
 export function createEviction(game) {
   const root = make('screen eviction');
   let numbers = {};
-  wire(root, { fresh: () => game.newRun(numbers), quit: () => game.quit(), sliders: () => game.open('sliders'), playtest: () => game.open('playtest') });
-  function draw({ view, core }) {
+  wire(root, { fresh: () => game.newRun(numbers), quit: () => game.quit(), sliders: () => game.open('sliders'), playtest: () => game.open('playtest'), book: () => game.open('book') });
+  function draw(ui) {
+    const { view, core } = ui;
     if (!view.ending) return;
     numbers = core.numbers(); // starting over keeps them
     const changed = changedNumbers(core);
     const text = core.text(view.ending.line);
     // The first word is the headline, as on a notice.
     const [, head, rest] = text.match(/^(\S+)\s+([\s\S]*)$/) || [null, text, ''];
-    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>
+    const short = view.rent.cents - view.jar.cents;
+    const money = (cents) => `<strong>${core.moneyText(cents)}</strong>`;
+    const missing = short > 0 ? `<p>The rent was ${money(view.rent.cents)} and the jar held ${money(view.jar.cents)}. You were ${money(short)} short.</p>` : '';
+    setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>${missing}
       ${changed}
+      ${newStickersHtml(ui)}
       <div class="stack"><button class="btn quiet wide" data-act="sliders">Sandbox</button><button class="btn quiet wide" data-act="playtest">Playtest report</button></div></div>
-      <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${changed ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
+      <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${Object.keys(numbers).length ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
 }
@@ -256,13 +277,14 @@ const CONTROLS = [
 
 export function createPause(game) {
   const root = make('screen pause');
-  wire(root, { resume: () => game.back(), settings: () => game.open('settings'), playtest: () => game.open('playtest'), quit: () => game.quit() });
-  function draw({ view, core }) {
+  wire(root, { resume: () => game.back(), settings: () => game.open('settings'), playtest: () => game.open('playtest'), quit: () => game.quit(), book: () => game.open('book') });
+  function draw(ui) {
+    const { view, core } = ui;
     if (view.phase !== 'awake') return;
     setHtml(root, `<div class="screen-body"><h1>Paused</h1><p class="dim">${core.dayText(view.clock.minute)} · ${core.clockText(view.clock.minute)}</p>
-      <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="settings">Settings</button>
+      <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="book">Sticker book · ${bookCount(ui).have}/${bookCount(ui).of}</button><button class="btn wide" data-act="settings">Settings</button>
         <button class="btn wide" data-act="playtest">Playtest report</button><button class="btn wide" data-act="quit">Quit to title</button></div>
-      ${core.storageLasts ? '<p class="dim small">Your run is saved as you play.</p>' : FORGETS}
+      ${core.storageLasts ? '<p class="dim small">Your run is saved as you play.</p>' : notKept(core)}
       ${changedNumbers(core)}
       <div class="card"><h3>Controls</h3><dl class="controls">${CONTROLS.map(([how, what]) => `<dt>${how}</dt><dd>${what}</dd>`).join('')}</dl></div></div>`);
   }
@@ -333,9 +355,9 @@ export function createPlaytest(game) {
   let runs = []; // newest first
   let report = '';
   const chosen = () => runs.find((run) => run.id === at('run').value);
-  function runName({ started, realMinutes, numbers }) {
+  function runName({ started, realMinutes, numbers, phone }) {
     const when = new Date(started).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-    return `${when}, ${Math.max(1, Math.round(realMinutes))} min${numbers ? ', Sandbox' : ''}`;
+    return `${when}, ${Math.max(1, Math.round(realMinutes))} min${numbers ? ', Sandbox' : ''}${phone ? ', phone pace' : ''}`;
   }
   function stopWalking() {
     root.classList.remove('walking');

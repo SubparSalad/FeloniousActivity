@@ -158,11 +158,18 @@ int main(int, char** Args)
 		const auto Rivals = [](const RivalSim::FRivals& In) { return WriteRivals(In, SimTest::PlayRivals::Names()); };
 		const auto Property = [](const PropertySim::FProperty& In) { return WriteProperty(In, SimTest::PlayProperty::Names()); };
 		const auto Deputy = [](const DeputySim::FHour& In) { return WriteDeputy(In, SimTest::PlayDeputy::Names()); };
+#define SIM_SEEDS(System) \
+		Along(SimTest::SaveSystem::System::Kind, SimTest::SaveSystem::System::Key, SimTest::SaveSystem::System::Start(), 600, \
+			&SimTest::SaveSystem::System::Step, &SimTest::SaveSystem::System::Write); \
+		One(SimTest::SaveSystem::System::Kind, SimTest::SaveSystem::System::Key, SimTest::SaveSystem::System::Write(SimTest::SaveSystem::System::Example()));
+		SIM_SAVE_SYSTEMS(SIM_SEEDS) // the systems with files of their own
+#undef SIM_SEEDS
 		Along(Section::Plant, "Pot1", SimTest::PlayPot::NewPot("ShortNotice"), 1800, &SimTest::PlayPot::Step, &WritePlant);
 		Along(Section::Gear, DemoHomeSaveKey, FHomeGearSave(), 240, &SimTest::PlayGear::Step, &WriteHomeGear);
 		Along(Section::Stash, FloorStashSaveKey, FStashSave(), 240, &SimTest::PlayStash::Step, &WriteStash);
 		Along(Section::PreRolls, "Tray1", PreRollSim::FPile(), 240, &SimTest::PlayPreRolls::Step, &WritePreRolls);
 		Along(Section::Day, "", FDaySave(), 600, &SimTest::PlayDay::Step, &WriteDay);
+		Along(Section::Phone, "", PhoneSim::FLog(), 600, &SimTest::PlayPhone::Step, &WritePhone);
 		Along(Section::Bricks, "", SimTest::PlayJar::FJar(), 600, &SimTest::PlayJar::Step, [](const SimTest::PlayJar::FJar& In) { return WriteBricks(In.Bricks); });
 		Along(Section::Bank, SoloPlayerSaveKey, SimTest::PlayBank::Start(), 600, &SimTest::PlayBank::Step, Bank);
 		Along(Section::Case, SoloPlayerSaveKey, SimTest::PlayCase::Start(), 1200, &SimTest::PlayCase::Step, &WriteCase);
@@ -183,6 +190,7 @@ int main(int, char** Args)
 		One(Section::Stash, FloorStashSaveKey, WriteStash(Sample::Stash()));
 		One(Section::PreRolls, "Tray1", WritePreRolls(Sample::PreRolls()));
 		One(Section::Day, "", WriteDay(Sample::Day()));
+		One(Section::Phone, "", WritePhone(Sample::Phone()));
 		One(Section::Bricks, "", WriteBricks(Sample::Bricks()));
 		One(Section::Bank, SoloPlayerSaveKey, Bank(Sample::Bank()));
 		One(Section::Case, SoloPlayerSaveKey, WriteCase(Sample::Case()));

@@ -81,7 +81,7 @@ struct FELONIOUSSIM_API FStoryCharacterRow : public FTableRowBase
 	FString Voice;
 };
 
-/** One row of DT_Barks: one line somebody can say in a situation. The game picks at random among the rows with the same Speaker, Situation and Channel. */
+/** One row of DT_Barks: one line somebody can say in a situation. The game picks at random among the rows with the same Speaker, Situation and Channel, except Personal and PersonalRare_ ones, which are said once each. */
 USTRUCT(BlueprintType)
 struct FELONIOUSSIM_API FBarkRow : public FTableRowBase
 {
@@ -106,6 +106,10 @@ struct FELONIOUSSIM_API FBarkRow : public FTableRowBase
 	/** Demo version that adds the line. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version", meta = (ClampMin = "1", ClampMax = "6"))
 	int32 Version = 1;
+
+	/** A slice this row belongs to, or None. A preset that lists the slice plays the row whatever its Version (DT_GameRules' Slices). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FString Slice;
 
 	/** For writers, never shown in game. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Notes")

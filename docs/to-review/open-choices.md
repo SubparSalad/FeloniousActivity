@@ -1,0 +1,106 @@
+# Answers from the cards
+
+What the developer picked on the cards of 23 December 2026, and the ideas they typed instead. Nothing here is built yet.
+
+## Prices, discounts and fat bags
+
+**The developer's own idea,** in their words: "You should set a price, but every now and again customers will try to get a discount out of you due to various reasons in game. When they get to the door, in text or call or in person they'll agree to the price and later possibly switch it up. We need a Random Number Generator system if we don't have one already to deal with that sort of thing. You should be able to over charge or undercharge depending on how fat the bags are."
+
+**The rule, as read from that:**
+
+1. You set the price. The customer agrees by text, on a call or in person, and that is the deal.
+2. Now and then a customer tries for less, when they order or at the door after agreeing. You hold your price, meet in the middle or give it to them. If you hold, they may walk.
+3. The bag's real weight counts. A fat bag can be sold for more, or at the agreed price to keep a customer happy. A skinny bag at full price is overcharging, and the customer may notice.
+4. Raising the price at the door without a fatter bag goes away. The third play test found it was the best way to make money.
+
+**What the game has now.** The economy already has one seeded random stream, so the same save plays out the same way (`Economy/EconomyModel.cpp`). It decides who texts when and who walks. A customer haggles only when your price is above their usual one, and a bag is priced by its size, not by what it really weighs. So the new parts are the discount tries and the price by weight.
+
+**Reasons a customer can give** (assumptions, each a row in a table):
+
+| Reason | When it is true | Where it comes from |
+| --- | --- | --- |
+| Short on cash | Just before their payday, or their weekly budget is nearly spent. `DT_Customers` has both | [The Week](https://theweek.com/articles/453341/secret-logic-drug-deals), on interviews with St. Louis dealers |
+| "I always buy from you" | They're a regular | [Vice](https://www.vice.com/sv/article/how-not-to-treat-weed-dealers-according-to-weed-dealers/), where dealers complain about it |
+| Can I pay you later? | Already planned for version 3 as `AsksForCreditChance` | The same article |
+| This looks small, or not as good as last time | The bag is light or the bud is weak | [Money Talks News](https://www.moneytalksnews.com/slideshows/selling-your-stuff-dont-fall-for-these-5-negotiating-tricks/), on ordinary private sales |
+| Somebody else is cheaper | Never checkable before rivals exist | The same article |
+| I only have big bills | A coin toss | The same article |
+
+**My picks, easy to change:** most reasons are true and some are a bluff, so knowing a customer's payday and habits pays off. Each customer has their own chance of trying it. The roll belongs to the order, so closing and opening the game never rolls it again.
+
+**For the job that builds it:** the chances and reasons are table rows, not code. Measure the first two weeks again afterwards, because haggling moves week one's rent. The row about the price in the third play test's list is answered by this.
+
+## Picked on the cards
+
+| Question | Picked | What it means |
+| --- | --- | --- |
+| What happens to bud your regulars don't buy in the first two weeks? | **Someone buys the extra cheap** | A new buyer takes leftovers by weight at a low price, so a big harvest always pays something. `ContactBuysPerGramUSD` is already a game rule, 0 on version one's row and 4 on the full demo's, and the economy model doesn't use it yet |
+| Can friends keep playing your shared game when you're away? | **Yes, anyone you invited** | [The friends design](../multiplayer.md) stays as it is: any member can open the room again and carry on |
+| What does losing your room cost after the first two weeks? | **Go back to an earlier result card** | [The plan after the fortnight](../mobile-game.md#after-the-fortnight) stays as it is: a card every two weeks is a save point. The first two weeks still start over from day 1 |
+| What does the game add first after your first two weeks? | **New customers** | [The order of the steps](../mobile-game.md#each-step-up-and-how-the-room-answers) stays as it is: new regulars, then the journal, tastes and a second pot |
+| What can you do when a customer wants more than you have? | **Offer them less by text** | New: you answer that you can do an eighth instead of a quarter, and they say yes or no. It answers the row about Lenny's quarters in [the third play test's list](play-test-3.md) |
+| May the phone game download more, for sharper pictures and music? | **No total limit, keep fast start** | Picked at 21:15 UTC on 23 December. It replaces "Yes, up to about 7 MB" from earlier that day. What loads before the title stays under 450 KB, and the title still comes within 4 seconds on a slow phone. Pictures, sound and music that load after it have no limit. [The size check](../mobile-quality.md#the-old-phone-limits) still stops at 3 MB and 4 MB until a job lifts those two |
+| What happens if you cut a plant far too early? | **Warn me once, then let me** | New: the game says it's mostly leaf and asks if you're sure. Cut anyway and you get next to nothing. It answers the row about eight snips and 0.04 g in [the third play test's list](play-test-3.md) |
+| Where do players learn how each strain feels? | **Customers tell you** | New lines for the regulars after they've bought some, such as "that one put me right to sleep", from what people really report about each strain. The packet keeps to parents, smell and size. It never gives the player anything, as the [content rules](../content-rules.md) ask |
+| How much cash does it take to move out and finish the game? | **No ending, keep playing** | Moving out is a sticker you earn, and the run goes on. [The phone game's plan](../mobile-game.md#after-the-fortnight) says so now. My pick, easy to change: the sticker still takes $1,000. The PC demo's story keeps its endings until you say otherwise |
+| How does the phone game make money? | **It's free and sells the PC game, with real ads too** | Nothing to buy, a link to wishlist the PC game, and ads. The developer added those in words after the card: "I want that to also actually implement ads. It'll be nice for analytics to see if it's actually being seen." Which ad networks take this theme, which account it needs and how to count plays get researched before anything is built. [The phone game's plan](../mobile-game.md#how-it-could-earn-money) says so now |
+| What does one player's arrest do to a friend still at home? (a later version) | **They carry on, shared cash pays** | Today's orders stay, your friend can still sell, and getting you out comes from the cash you share. It confirms what the rules already assumed, and settles who pays ([the co-op plan](../multiplayer.md)) |
+| Should one giant cash deposit be enough to start a police case? (a later version) | **No, but it goes on file** | As now: the bank reports it, and it counts heavily once police look at you for something else |
+| Is hitting the exact weight on the scale a skill? | **Yes, but after the growing steps** | [Bud by bud](../mechanics/01-bud-by-bud.md) is built once drying, curing and the rest are done, and before the demo goes out. It is idea D1 in [similar games](../research/similar-games.md), and it replaces holding Add |
+
+## The two strains the demo starts with
+
+**The developer's pick,** in their words: "Start with OG strains: Northern Lights, Maui Wowie".
+
+| Plant | Strain | Facts looked up |
+| --- | --- | --- |
+| The quick first one (`ShortNotice`) | **Northern Lights,** the autoflowering version | [Thai and Afghani crossed with ruderalis](https://homegrowncannabis.com/northern-lights-autoflower-marijuana-seeds), 8 to 10 weeks from seed. [Sensi Seeds](https://sensiseeds.com/en/feminized-seeds/sensi-seeds/northern-lights-autoflowering?page=4) says 11 to 13 weeks and 80 to 130 cm. Earthy, pine, woody, and easy for a beginner |
+| The big one with the timer (`RentParty`) | **Maui Wowie** | [Hawaiian crossed with an unknown strain](https://www.leafly.com/strains/maui-wowie), pineapple and citrus, about 19% THC. [About 9 weeks of flowering, tall and easy](https://ilovegrowingmarijuana.com/strains/maui-wowie). [No single breeder is credited](https://beardbrospharms.com/articles/strain-spotlight-maui-wowie-and-the-preservation-of-hawaiian-sativa-heritage): growers on Maui refined it in the 1960s and 70s |
+
+**My pick, easy to change:** which strain is which plant, and that Northern Lights is the autoflowering version. The ordinary one needs long dark nights before it flowers, so a new player would need the timer on day 1. The other way is to teach the timer from the first plant.
+
+## Lighting more than one plant
+
+**The developer's own idea,** in their words: "As for lighting the second pot, follow real world rules: You can put as many plants under a light but the lights foot print is mainly efficient in the middle and get less on the outsides of the foot print. The name of the game is buy the equipment and grow a bigger opperation".
+
+**The rule, as read from that:**
+
+- No rule says one lamp for each plant. Put as many under a lamp as you like.
+- A plant in the middle of the lamp's patch of light gets the most. One at the edge gets less, so it gives less.
+- To grow more you buy more: a stronger lamp, a second lamp, more pots, more space.
+
+**What real growers see:**
+
+| In real life | In the game |
+| --- | --- |
+| In one shop's [example of a light map](https://www.ledgrowlightsdepot.com/blogs/blog/canopy-ppfd-uniformity) the middle reads 960 and the edges about 600, so the edge gets roughly 60% of the middle. A bad room reads 1,300 and 350 | Where a pot stands sets its share of the light |
+| Plants in the dim part stretch, make looser buds and finish later (same page) | The plant at the edge looks different, so you can see why it gave less |
+| Hanging the lamp higher spreads the light wider and makes it weaker (same page) | The lamp's height, which you already set, now also decides how many plants it suits |
+| [Two lamps side by side](https://www.ledgrowlightsdepot.com/blogs/blog/overlap-grow-light-footprints) fill in each other's dim edges | A second lamp helps every plant between them |
+
+**My picks, easy to change:**
+
+- The edge starts at 60% of the middle's light. It becomes a number in the equipment table, one for each lamp.
+- Plants under one lamp share its timer. An autoflower [still flowers on 12 hours of light but gives less](https://ilovegrowingmarijuana.com/growing/best-light-schedule-for-autoflowers), so growing both kinds well is a reason to buy the second lamp.
+- The tent, the pot and the lamp are sold one by one, so each is its own step up.
+
+**When:** next round, with [step B6, the second pot](../mobile-game.md#the-slices). Nothing is built yet. Today's game has one pot, and works out light from the lamp's height alone. The note on the 200-watt lamp's row in `DT_Equipment.csv`, "Lights both plants in the tent. LightOutput is per plant", has to change with it.
+
+## Naming your product
+
+**The developer's own idea,** in their words: "You get to name your product when you start breeding different strains." In the same message they list the seed types they want: regular, feminized, autoflower, and F1 diploid and triploid. The strain job researches those.
+
+**The rule, as read from that:** a strain that already exists sells under its own name. A cross you bred yourself gets the name you type.
+
+**What it changed, done in the browser game and the simulation's rules:**
+
+- Your harvest's bags seal at once, with the strain's name on the label. The naming box is still there, waiting for the first cross.
+- Regulars ask for the strain by name from your first harvest on. Until then they ask for the jar, as before.
+- The sticker book's page of names fills when you breed. The achievement for the name Kevin moved from version one to demo version 4, so version one has eleven.
+- A name typed in an older saved game stays on its bags.
+- In the story, Plumber says the strain already has a name, and that you can pick one when you breed your own.
+
+**Still to do:** [week 13 of the Unreal guide](../guides/build-weeks/weeks-10-13.md#week-13-name-your-product) says what to skip for now.
+
+
+**Breeding in the demo: yes, a simple version after week two.** Picked on a card the same day. A male plant can pollinate another, you plant the seeds, and the cross you grow gets your name. It joins [step B7, bag seed and the male](../mobile-game.md#the-slices), after the second pot. It reverses one assumption in [the grow plan](../proposals/perfect-weed-simulator.md): that seeds from a seeded harvest can't be planted.

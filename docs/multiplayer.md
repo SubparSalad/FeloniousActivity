@@ -2,14 +2,17 @@
 
 How Felonious Activity is networked: which state lives on the server, how each simulation part reaches the players, what happens when someone joins or leaves, who owns a save, how hosting works on Linux and Steam, and the replication mistakes that catch beginners. It follows the multiplayer section of the [Unreal Engine tech plan](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n). When the two disagree, the tech plan wins and this file is updated.
 
+**Friends join the demo first, in the browser game:** [that design](#friends-in-the-demo-the-browser-game) is the part being built now. The rest of this page is the Unreal plan.
+
 Unreal details were checked against Epic's 5.9 documentation and forums in December 2026. Sources are at the end.
 
 ## What gets built when
 
-Most of this plan is for later stages. Version one only has to keep the one rule below and pass the two-player test in the editor. Nothing here asks for co-op to be finished early (see the scope guard in [CLAUDE.md](../CLAUDE.md)).
+The browser game gets friends first: the developer decided on 23 December 2026 that co-op for up to four belongs in the demo. The Unreal rows below are unchanged: in Unreal, version one only has to keep the one rule below and pass the two-player test in the editor.
 
 | Stage | Multiplayer work | Done when |
 | --- | --- | --- |
+| **1, the browser game (now)** | [Friends in the demo](#friends-in-the-demo-the-browser-game): up to 4 in one room by a link, a host that can change, a run nobody loses, bug reports from inside the game. | Its [eight steps](#build-order), each with its own test. |
 | **1, version one (now)** | The groundwork week below. Every feature keeps money, product and plants on the server, and every feature passes the two-player test. No joining, no Steam, no crew saves. | Each feature's **Done when** passes from both windows of the two-player test. |
 | 2, heat and AI cops | Heat, the knock and the search stay on the server. Optional: a LAN test between two packaged Linux builds. | A client never receives the heat total or its marks, and the knock plays the same in both windows. |
 | **3, playable slice** | Real co-op for up to 4 (#95, #223): Steam invites, joining through the front door, leaving and rejoining, the crew save. | Two people on two PCs play a full in-game day through Steam, one leaves and rejoins, and the save holds. |
@@ -21,6 +24,235 @@ Most of this plan is for later stages. Version one only has to keep the one rule
 **The server decides. A player's game asks.** Each player runs their own copy of the game. One copy is the server: in solo and co-op, the host's own game. The server's copy is the truth. When a player wants to do something ("harvest plant 12", "hand Lenny the bag"), their game sends a request, the server checks it and applies it, and every player is told the result.
 
 Solo is a server with one player, so solo and co-op run the same code. That is why every feature is tested with two players from the first week, as [Testing your work](guides/testing-your-work.md#testing-with-two-players) says.
+
+## Friends in the demo: the browser game
+
+*Version 1, 23 December 2026. The developer decided that day that friends join the demo, to test it and to play it through together, so co-op for up to four no longer waits for stage 3. It is built in the [browser game](../Tools/prototype/README.md) first, because that already runs the same on Linux and Windows. The Unreal plan in the rest of this page is unchanged and comes later.*
+
+Nothing here is built yet. Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
+
+### What the players do, feel and risk
+
+- **The fantasy:** you and up to three friends share one cramped studio and one grow. One of you waters while another weighs, a third answers the phone and somebody has to get the door. Four pairs of hands, one scale, one chain on the door.
+- **The loop** is the solo day, split by station: closet (pot, lamp, can), table (trays, scale, bags), phone, door, jar, mattress. Being quick comes from sharing the work out. Getting in each other's way is the fun: the scale is busy, the can is in somebody's hand, two of you set two prices.
+- **The risk is shared.** One jar, one rent, one plant, one case file. A bag somebody sealed light costs everybody the regular.
+- **Not this:** a shared screen, taking turns on one save, or each player in a room of their own.
+
+### Who owns what
+
+| Thing | Owner | Rule |
+| --- | --- | --- |
+| Cash jar, rent, price, orders, customers, product name | The crew | One of each. The last price set stands, and the phone shows who set it |
+| Plant, trays, bags, scale, lamp, door | The room | One player uses a thing at a time (the table in [Two players at once](#two-players-at-once)) |
+| The case file (heat, from demo version 2) | The room's address | Everybody's actions go into the same file. The demo has no arrests; who pays after one stays a stage 3 question |
+| The phone | One each, one shared inbox | Everybody reads the same texts on their own device. The first answer to an order stands |
+| Seat 1 to 4, a display name, a color, what the hands hold | Each player | The name stays on players' devices and never goes into a log: logs say `P1` to `P4` |
+| Hints seen, settings, sound | Each device | As in solo |
+| The run | The crew | See [the run and its copies](#the-run-and-its-copies) |
+
+### Doing things at the same time
+
+The [table for Unreal](#two-players-at-once) holds here too. What the browser game adds:
+
+| Situation | Rule |
+| --- | --- |
+| Pouring, moving the lamp | The first to start holds the can or the chain until they let go. Somebody else's action no longer ends your pour (today any other command does) |
+| Naming box, trimming | They belong to the player who opened them. Everybody else carries on and sees "Sam is trimming". Today they block every command, and the page pulls every player into the box |
+| Sleeping | The night passes when every player in the room has lain down. The mattress shows "2 of 3 asleep". A player away for `AwayCountsAsleepMinutes` counts as asleep |
+| Looking and walking away | With others in the room, a look at the phone, a text, the plant or the jar's count takes nothing from your hands and gets you up from nothing. Stepping away from the scale or the door frees it; a customer who is haggling keeps the door |
+| Pausing | A menu or a hidden tab never stops the room's clock. **Pause for everyone** does, for all, and says who pressed it. The clock also stops while nobody is in the room |
+| One-off sounds and lines | A knock, a buzz and cash are for the room. A thought, a name suggestion, the jar's count and "that's taken" are for the player who acted |
+| Teaching nudges | Sent to everybody; each device hides the hints its player has finished with (*assumption*) |
+
+These rules go into the shared simulation code, not the page, so Unreal gets the same ones: a small seats model in `Plugins/FeloniousSim` (who is in the room, who holds which thing, who is asleep, what to free when somebody drops) with its own tests, and a seat on every command of the browser game's core (`as 2 pour 100`).
+
+### How it connects
+
+**One of the players' games is the host and decides everything. Everybody connects out to a meeting point, called the room, which runs no rules: it passes messages on and keeps the list of what happened.**
+
+- **Why a room in the middle.** Starlink home plans share one public address between customers and allow nothing in, so the Minecraft way (open a port at home) doesn't work, and Starlink's own router can't be told otherwise. Direct browser-to-browser links (WebRTC) work only for some pairs of homes without a paid relay, need a meeting point anyway, and show players each other's internet address. With a room, every connection is outgoing, which works from any network.
+- **Privacy, plainly.** Through a room, friends never see each other's internet address. Whoever runs the room sees everybody's, as any website does. If direct links are ever added for speed, friends would see each other's address: that stays off unless each player says yes.
+- **The room doesn't know the rules, but it keeps the list.** It hands out seats, measures connections, says who is host, and numbers and keeps what the host says happened: the newest snapshot and every message after it. So it never needs updating when the rules change, a player who comes back gets what they missed from it, and one piece of code can run in three places:
+
+| Where the room runs | For | Needs |
+| --- | --- | --- |
+| Inside one browser (two tabs) | Building and automated tests | Nothing |
+| The room program on one PC | Friends on the same home network; or over the internet through a free tunnel | A download; the tunnel needs no account, and its link changes at every start |
+| A free Cloudflare worker | Friends anywhere, by one lasting link | The developer's yes and a free account (see [going online](#going-online-the-developers-choice)). It keeps the room's list on Cloudflare's disk, so the room survives a restart |
+
+- **The developer's private play page stays solo.** Only the developer can open it, and its own way of reaching other viewers needs each of them to be an invited Claude user and may drop messages (the artifact tools' description of their `room` feature, read 23 December).
+
+### The host, and choosing the steadiest
+
+- **The host's game runs the rules.** Every request, the host player's own too, goes to the room as a `cmd`. The room stamps it with the sender's seat and passes it to the host, the host applies requests in the order they arrive, and sends the room what happened (`did`). The room numbers it, keeps it and passes it to everybody. **What the room has numbered is what happened.** This is [the one rule](#the-one-rule), and solo is a host with no room.
+- **Steadiness, not speed.** The game sends 2 to 5 small messages a second, so download speed never matters. What matters is how even the link to the room is. The room pings every player each `PingEveryMs` and keeps the last `PingWindow` round trips per player, five minutes' worth. These connections deliver late and never lose, so an answer slower than `GapMs` counts as a gap.
+- **The order of candidates** (*assumption*, to be tuned by test): fewest gaps, then the lowest slow-end round trip (the 95th of 100), then the lowest middle one. Each game also tells the room its `status`: tab hidden or not, **I can host** ticked or not, a phone or not. A hidden tab or a phone hosts only when nobody else can.
+- **The lobby shows it**: each player's row has a bar and plain words ("38 ms, steady", "2 gaps in five minutes"), and which player hosts. The developer can tick **Keep me as host**, which holds while their link is up.
+- **Moving the host while everybody is connected:** when another player has been clearly steadier for `SteadierForSeconds`, the room asks the host to hand over. The host picks a calm moment (nobody at the door, nothing held), stops, sends a last snapshot and `yield`. Only then does the room name the new host. Players see a small "Sam is hosting now".
+- **A hidden host keeps time.** Browsers slow a hidden tab's timers, so the host counts time from a worker and from the room's pings, and catches up in several steps when one would be over `TickMaxMs`.
+
+### When the host drops
+
+Dropouts are normal on Starlink: short ones of 0.1 to 0.2 seconds at the satellite handovers, and now and then tens of seconds or more.
+
+1. Short gaps do nothing: messages arrive late and in order.
+2. A host that hasn't heard the room for `HostPauseMs` pauses and says so. It never plays on by itself.
+3. After `HostSilentMs` without the host, and only if another player has been heard since (otherwise it is the room's own link that is down), the room names the steadiest remaining player host and raises the term by one. From then on it takes `did` and `snap` only from that player's connection, with that term and the next number. That is what keeps two hosts from ever both counting.
+4. The room sends the new host its newest snapshot and everything after it. The new host loads the snapshot, plays those lines, first of all a line that says the old host left, and answers `ready` with the number it reached, or `failed`. No `ready` within `ReadyMs`: the next steadiest is asked.
+5. The new host's first message is a snapshot with the full picture. Every game replaces what it showed with it, so nobody is ahead of the host or behind.
+6. **A request that wasn't answered didn't happen.** Nothing is sent again by itself: after a host change a `middle` could meet the next customer, and an old price could undo a friend's newer one. The player's game lets go of what it held and shows the room as it is, and the player does it again. So a sale happens once or not at all.
+7. When the old host comes back, it gets the room's state like anybody else and carries on as a guest.
+
+**What can be lost,** honestly: whatever the old host did that never reached the room. That is at most the last `HostPauseMs` on the old host's own screen, the clock steps since its last message (under a second), and requests on their way. Nothing the room numbered is ever lost, and every other player saw only numbered things.
+
+**What has to be fixed first** (*measured*: 150 saves taken mid-play in 7 robot games; all loaded, and the saved sections came back byte for byte): a save was made for coming back later, not for carrying on mid-moment. Loading one loses the summary screen, an open naming box or trim, the part of a game minute, and the timers behind the phone's buzz, the knock and the nudges; a pour cut off by it isn't counted as a watering; and **bags are numbered again from 1**, so a bag number from before can name another bag (45 of 150). A snapshot for a host change needs all of these kept. The test is the same measurement: 150 of 150 equal at once and after 200 more lines (today 65 and 51).
+
+**Same lines, same game: true for whole runs today, and for a snapshot plus lines only after that fix.** The prototype's tests already check whole runs byte for byte across builds. To catch a difference before it matters, every snapshot carries a checksum of the state, and the player next in line plays the lines onto the snapshot before it in the background and compares. A mismatch goes into the room's events, for the bug report.
+
+### Joining, leaving and coming back
+
+- **Play with friends** on the title screen starts a room and shows a link and a 5-letter code (no look-alike letters). A friend opens the link, or types the code on the title screen, and types a name. No account.
+- **The first time, a player already in the room lets them in.** The room tells the players "Sam wants to come in" (`knock`), and one of them answers for that newcomer (`letin`). Until then the newcomer is sent nothing: no names, no game. A code alone never opens the door, and a newcomer may knock `KnocksAllowed` times.
+- **After that their device holds a member key.** The key names the member, not a seat; a free seat is given at the door. The run keeps its members' keys (scrambled), so a room that starts again knows them, and **only a member can open a run that already exists**. The player who started the run can remove a member.
+- **In the game** they arrive [through the front door with their own keys](#joining-stage-3), in the middle of a day if they like, and get the newest snapshot and everything since.
+- **Coming and going are lines in the host's list**, like any action (`as 2 joined`, `as 2 left`, `as 2 away`), because they change who holds what and who has to be asleep. The room tells the host; the host applies them.
+- **Leaving or dropping:** what they held is put down, the thing they were using is freed, a trim they had open is cancelled and its plant stays. The seat waits for them for `SeatKeptMinutes`, then is free for another member.
+- **A fifth player** is told the room is full. **A different build** of the game is told to reload and stays outside, always. **The same member in two tabs:** the newer tab plays.
+- **Coming back after a dropout:** each game waits a moment of its own, picked at random, so everybody doesn't knock at once, and asks the room for what it missed. A gap in the numbers at any time does the same (`resync`).
+- **The morning after:** everybody sees the night's summary, and the day starts when the first player gets up (*assumption*).
+
+### The run and its copies
+
+- A room plays a **crew run**, kept apart from each player's solo run. Starting one from your solo run copies it; nothing earned with friends flows back.
+- **Every player's device keeps the crew run: the newest snapshot and the messages since**, written at most once a second. That is why nobody loses the run when one PC is off, or when the room itself goes away: any member can open the room again and carry on.
+- **Which copy counts.** A run has a name of its own, its messages are numbered from its first day on and never start again, and each carries a fingerprint of everything before it. When a room opens, each device says which run it holds and how far. If one copy is simply further along the same road, it wins by itself. If two copies went different ways (two rooms were opened from the same run), the players are shown both, with the day and the cash, and choose. Nothing is ever merged, and the other copy stays on its device.
+- **A room that starts again** waits `GatherMs` for members to say what they hold before it picks, and sets its term above the highest any of them has seen.
+- This differs from the Unreal plan on purpose, where [guests keep no copy](#saves-belong-to-a-crew) so nobody can edit one. Among invited friends, a run that survives a dropout matters more (*assumption*). Unreal keeps its own rule.
+- *Measured:* a snapshot is 5 to 12 KB in the first two weeks and about 25 KB by day 35, because every text is kept. Taking one costs under a tenth of a millisecond.
+
+### Reporting a bug from inside the game
+
+- A bug button in the corner and in the pause menu: one line of what happened, then **Send**.
+- The game adds by itself: the build, the reporter's seat, the room's last events (joins, drops, host changes, each with its time), everybody's connection numbers, the last snapshot and the lines since. That is enough to play the moment again with `Tools/replay-session.sh`.
+- The report goes to every device in the room and is kept there. The developer's game lists them under **Reports**, with **Save as file**. A report made while the developer is away waits on the reporter's device, with the same button.
+- No internet address and no display name is in a report, only what the reporter typed and `P1` to `P4`.
+
+### Numbers, in a table
+
+New rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the page. The values are starting points to test, not results.
+
+| Row | Start | Why |
+| --- | --- | --- |
+| `MaxPlayers` | 4 | The room's seats |
+| `PingEveryMs` | 1000 | How often the room pings each player |
+| `PingWindow` | 300 | How many round trips the steadiness is worked out from: five minutes |
+| `GapMs` | 2000 | An answer slower than this counts as a gap |
+| `HostPauseMs` | 2000 | A host that hasn't heard the room for this long pauses. Well under `HostSilentMs` |
+| `HostSilentMs` | 4000 | The room names a new host. Far above a satellite handover, short enough not to feel stuck |
+| `ReadyMs` | 3000 | How long a new host has to say it is ready |
+| `GatherMs` | 3000 | How long a room that starts again waits for copies |
+| `SteadierForSeconds` | 60 | How long another player must be steadier before the host is asked to hand over |
+| `SnapshotEveryMs` | 10000 | The longest a snapshot waits; a sale, a sealed bag and a night each bring one at once |
+| `SeatKeptMinutes` | 10 | A dropped player's seat waits this long |
+| `AwayCountsAsleepMinutes` | 5 | An idle player no longer holds up the night |
+| `KnocksAllowed` | 3 | How often a newcomer may ask to be let in |
+| `PourMsPerSecondMax` | 1100 | The most pouring one seat may claim per real second, whatever its messages say |
+| `LeftStillCountsSeconds` | 30 | The night waits this long after somebody leaves, so a friend whose page reloads is not slept through |
+
+### Messages
+
+Text lines of JSON over a WebSocket. The room reads the kind of every message, and the term and number of `did` and `snap`. It never reads the game inside them.
+
+| Kind | From, to | Carries |
+| --- | --- | --- |
+| `hello`, `welcome` | game, room | Room code, member key if any, name, build, which run the device holds and how far; back: seat, a session number, who is here, the host, the term |
+| `knock`, `letin`, `remove` | room and players | A newcomer's number and name; yes or no for that newcomer; a member to remove |
+| `ping`, `pong`, `status` | room, game | A number to time; hidden tab, can host, phone |
+| `joined`, `left` | room, host | A seat, for the host to put in its list |
+| `host`, `ask`, `yield`, `ready`, `failed` | room and hosts | Who hosts and the term; the steps of [handing over](#when-the-host-drops) |
+| `cmd` | any player, room, host | One command line and the session's running number. The room adds the seat from the connection, never from the message |
+| `did` | host, room, everybody | Term, number, the lines applied (every clock step as it was, never added together), which requests they answered, and the core's reply: what changed, and the one-off cues with the seat they are for |
+| `snap` | host, room, everybody | Term, number, the full state, its checksum, the full picture to draw, the rules' numbers |
+| `resync` | game, room | "Send me the newest snapshot and everything since" |
+| `report` | a player, everybody | A bug report, at most `64 KB` and one a minute per player |
+
+Numbers run on through every term and never start again. The host applies only the next running number of each session, and takes only the lines a player may send: an allowed list, so a guest can never send `tick`, `new`, `resume`, `tables`, `save`, `log`, `state` or `truth`.
+
+*Measured:* with nobody acting, 16 of 100 clock steps change the clock and under 1 changes anything else. The host sends a `did` when something changed and puts the clock steps since the last one into it, so a quiet room is under 2 messages a second from the host, most a few hundred bytes. A command's answer is about 110 bytes, at most 7 KB.
+
+### What changes in today's page and core
+
+Found by reading the code on 23 December; nothing was run.
+
+- **Replies already reach the screens through one function** (`take` in `web/main.js`), so a guest's replies can arrive from the network the same way.
+- **A guest's `send` can't wait for an answer.** It answers at once from the last view's `can` list and the host's true answer follows. The pour loop and the scale's hold loop read that first answer to know when to stop.
+- **The host's clock must not stop** for a menu or a hidden tab (`paused` in `web/main.js` does both today).
+- **The page must stop following another player's naming box or trim** (`follow`), and stop sending `read` on every redraw.
+- **A guest never writes the device's solo save**, its Continue summary or its logs.
+- **In the core:** a seat on every command, the pour, lamp, naming, trim and sleep per seat, the lines for coming and going, the allowed list of player lines, and the snapshot above.
+
+### Linux and Windows
+
+- **The browser link** is the main way in on both, with nothing to install.
+- **The download** is one program each for Linux and Windows. It opens the game in the player's own browser from their PC, so it plays without a website; it can be the room for a home network; and it can be a host without a window, for a PC that stays on. It connects out, so it works behind Starlink.
+- **Made from the same code as the page** (*assumption*): the room and host logic is one JavaScript module used by the page, the tests, the room program and the Cloudflare worker, and the rules are the same compiled file everywhere. Writing the program in another language would mean writing the host change twice. Deno can turn that into one file for Windows from Linux (its documentation; not tried here).
+- **What a friend on Windows will see:** an unsigned program brings up "Windows protected your PC", and they must choose **More info**, then **Run anyway**. Some Windows 11 PCs refuse unsigned programs outright. Signing costs money, so the link stays the main way.
+- **A window of its own** (not the browser) isn't needed to play and can come later.
+- **Unreal** gets the seats rules through the shared simulation code. Its connections are Steam's, as [below](#hosting-on-linux-and-steam).
+
+### Going online: the developer's choice
+
+**Decided on 23 December 2026: the free Cloudflare room.** The account is opened and the game goes to a public address at step 7 of the [build order](#build-order), with a guide that spells out every click, and not before. The three ways that were on the table, all free:
+
+| Way | Good | Bad |
+| --- | --- | --- |
+| **A free Cloudflare room** (chosen) | One lasting link. The meeting point isn't on anybody's home internet, so a Starlink dropout only touches that player, and the host can move | The developer opens a free Cloudflare account (their page says no card). Cloudflare can see the traffic. By their free limits, about 28 hours of open room a day (my sum, below); when that runs out the room stops until midnight UTC, with no bill |
+| **The room program and a free tunnel** | No account at all | Runs on one player's PC: if their internet drops, everybody waits. A new link at every start. Cloudflare calls these tunnels a testing tool |
+| **Home network only, for now** | Nothing leaves the house | Friends have to be in it |
+
+The game's pages would also need a public address for the first way: the same Cloudflare address can serve them, or GitHub Pages can.
+
+### Failure states
+
+| What goes wrong | What happens |
+| --- | --- |
+| The room can't be reached | Everybody pauses with "Reconnecting". Each device has the run. Solo play is untouched |
+| The host drops | [A new host](#when-the-host-drops) after `HostSilentMs` |
+| The room's own link stalls | Nobody is heard, so no host is changed. Play carries on when it is back |
+| A guest drops | Hands emptied, things freed, seat kept |
+| Everybody drops, or the room starts again | The clock stops. The room gathers what the members hold and [picks the copy](#the-run-and-its-copies) |
+| Two games both think they host | The room takes `did` and `snap` only from the host it named; the other is sent the room's state |
+| A request loses a race, or its host is gone | Refused or unanswered: it didn't happen, and that player's game says so |
+| Every tab is hidden | The steadiest hidden one hosts, on the worker's clock |
+| A new host can't load the snapshot | It says `failed`, the next steadiest tries, and the room's events record it |
+| Nobody is in the room to let a newcomer in | Members walk in with their keys; a newcomer waits |
+
+### Debug
+
+A **Room** panel on the designer's readout: seats, names, each connection's numbers, the host, the term, the message number, the age of the last snapshot. Buttons: **Drop me for 10 seconds**, **Make me host**, **Cut the host off**, **Slow me down**, **Restart the room**. For tests with two tabs of one browser, a switch gives each tab its own storage and turns the hidden-tab rule off, because one of two tabs is always hidden. They are how a host change is tested without waiting for the weather. The Unreal seats model gets its `fa.Look` lines when Unreal co-op is built.
+
+### Build order
+
+Each step is one pull request with its own test.
+
+| Step | What | Done when |
+| --- | --- | --- |
+| 1 | The room and host module with the in-browser room, and a guest page | Two windows side by side show the same room, and what one does the other sees within a second. Known rough edges until step 2: one naming box and one pour for everybody |
+| 2 | Seats in the rules | Two robots play one day at once through every row of both tables above, and the simulation's tests pass |
+| 3 | The exact snapshot and the host change | The 150-point measurement is 150 of 150. On a test network that delays and cuts connections, after 1,000 host changes the game equals one core playing the room's list from the start, and every answered request is in that list exactly once: cash, bags, grams and minutes. The runs include a guest that fell behind and is made host, a planned handover, a room restart, everybody dropping, and a reload in the middle of a request |
+| 4 | The room program, for the home network | Two PCs on one Wi-Fi, one Linux and one Windows, play a day; the developer's guide spells out every click |
+| 5 | The lobby: steadiness, invites, letting in | The steadier of two players is picked on a test network with a bad link, and a stranger with only the code stays out |
+| 6 | Bug reports | A report made in a two-player game replays to the same moment. `Tools/replay-session.sh` plays session logs today, so playing a snapshot plus lines is part of this step |
+| 7 | Going online: the free Cloudflare room, set up with the developer | Two homes play a day, and one of them dropping doesn't end it |
+| 8 | The downloads | A friend on Windows and one on Linux start it from a fresh download |
+
+Steps 1 and 2 share no files and can be built side by side. Steps 2 and 3 both change the core.
+
+**Built so far:** steps 1 and 2, in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). The seats are `Plugins/FeloniousSim/Source/FeloniousSim/Public/Room/SeatModel.h`, checked by its own tests and by two robots sharing a run (`Tools/prototype/build/seats.test.mjs`). Still missing: the host change (step 3), a way between two PCs (step 4), and letting a newcomer in, pings and steadiness (step 5).
+
+### Scale check
+
+Four players in one room use next to nothing. The first limit is the free Cloudflare plan's room time: about 28 room-hours a day in all (13,000 GB-seconds a day, a room counted as 128 MB; my sum, to be checked when it is set up). The message limit is further off: about 69 hours of four-player play a day at 8 incoming messages a second. One crew of testers fits many times over. A public demo with ten rooms open for three hours a day would not, and then the room program on any always-on PC, or a paid plan, is the developer's choice.
 
 ## Where each kind of state lives
 
@@ -109,7 +341,7 @@ Built in `UProductBatchComponent`.
 - **Every player gets:** the scale's rounded reading, as a real scale shows it, and who is using the scale. The true weight never leaves the server until the game shows it on purpose.
 - **Feel over a slow connection:** each pinch is a request, so over the internet the reading changes a tenth of a second or so after the click. A real digital scale takes a moment to settle too, so the gray-box scale should flicker briefly before it settles: the wait looks like the scale, not like lag.
 - **One player at a time:** the scale belongs to whoever started weighing until they seal the bag or walk away. The other player sees it's busy.
-- **The pan is a claim on its jar, not a pile of its own.** The buds on the pan stay in the batch until the bag seals. So when anything else shrinks that batch (the other player rolling or taking a sample from the same jar, a burp, an hour of drying), the server lowers the pan to what is left (`SettlePan`) and sends the new reading. Whoever else takes from the batch may take only what is off the pan (`GramsLeftOffPan`). A pan knows nothing of other pans: if a second scale ever stands in the room, a jar with buds on one pan can't be weighed from on the other until that pan is empty, or the two together could hold more than the jar.
+- **The pan is a claim on its jar, not a pile of its own.** The buds on the pan stay in the batch until the bag seals. So when anything else shrinks that batch (the other player rolling or taking a sample from the same jar, a burp, an hour of drying), the server lowers the pan to what is left (`SettlePan`) and sends the new reading. Grabs and `ReadPan` settle it by themselves, so read the scale with `ReadPan`. Whoever else takes from the batch may take only what is off the pan (`GramsLeftOffPan`). A pan knows nothing of other pans: if a second scale ever stands in the room, a jar with buds on one pan can't be weighed from on the other until that pan is empty, or the two together could hold more than the jar.
 - **Sealing names the reading.** The request to seal carries the reading the player was looking at. The server seals only if its scale shows that reading now. Otherwise it seals nothing and the player sees the new number. `SealBag` refuses by itself when the batch has shrunk under the pan, so a bag never seals at a weight the scale wasn't showing.
 - **Practice and skill** belong to the player, not the room. Each player's crafter record (`FCrafter`) lives on their player state and is saved under their ID (stage 3).
 
@@ -123,10 +355,10 @@ Built in `UEconomyComponent`, which goes on the game state.
 
 - **Server:** the economy model: who texts when, budgets, patience, the random stream.
 - **Every player gets:** `FEconomyView` (cash, price, open orders, yesterday's summary) whenever it changes, and each thing that happens (a buzz, a knock, a sale) as a one-off message.
-- **The phone needs a history.** Texts arrive only as one-off messages, and an order leaves the view once it ends, so a player who joins late, or anyone after a reload, sees an empty phone. The plan is a phone log on the server: the last few dozen texts, from selling and from the story, copied to every player and saved. It keeps each text's row name and its raw values, and each player's own PC writes the sentence, so a French guest can read French on an English host's phone ([why](translation.md#the-phone-log-keeps-the-line-not-the-sentence)). See [changes the code needs](#changes-the-existing-code-needs).
+- **The phone needs a history.** Texts arrive only as one-off messages, and an order leaves the view once it ends, so a player who joins late, or anyone after a reload, sees an empty phone. So the server keeps a phone log: the newest texts, from selling and from the story, which were read, and how each order ended, copied to every player and saved. It is written and tested without Unreal (`Phone/PhoneLog.h` in the plugin), and build week 14 connects it. It keeps each text's row name and its raw values, and each player's own PC writes the sentence, so a French guest can read French on an English host's phone ([why](translation.md#the-phone-log-keeps-the-line-not-the-sentence)). See [changes the code needs](#changes-the-existing-code-needs).
 - **A one-off message can arrive before the state it belongs to.** A client may hear "sale" before its copy of the cash has changed. So screens update from **On View Changed**, and an event handler uses only what is inside the event (the event already carries the amount and the grams).
 - **Two players, one phone:** version one has one phone on the table, so one player holds it at a time and the other sees it in their hand ([the phone screen](ui/README.md) works this way). Whoever holds it answers. From stage 3, when each player has a phone, the first answer the server reads stands and the other phone shows it. The player standing at the chain hands over the bag and answers the haggle.
-- **A bag on offer is in the customer's hand.** The selling model can't tell two bags apart: it keeps the numbers of the bag it was offered, and bags carry no id. So from the moment an offer comes back **Haggling**, the server takes that bag out of the player's hands and holds it with the order. Nobody can offer, stash, sample or sell it again. It goes with the sale, or comes back when the order ends without one (Walked Away, Visitor Left, Got Sick or Evicted, which all carry the order's id). Left in a hand, one bag can be paid for twice: by the customer who countered, and by the next one at the door.
+- **A bag on offer is in the customer's hand.** The selling model can't tell two bags apart: it keeps the numbers of the bag it was offered, and bags carry no id. So from the moment an offer comes back **Haggling**, the server takes that bag out of the player's hands and holds it with the order. Nobody can offer, stash, sample or sell it again. It goes with the sale, or comes back when the order ends without one (Walked Away, Visitor Left, Got Sick or Evicted, which all carry the order's id). Left in a hand, one bag could be paid for twice: by the customer who countered, and by the next one at the door. The selling model now closes that itself: while one customer is still thinking, an offer to another comes back **Answer First** and nothing changes. The server still holds the bag, because a sample or the stash could take it. The bag is saved too, in a container of its own (`OnOffer`), and after loading, when nobody in the room has handed one over, the first player who walks up and looks at that customer gets the choices.
 - **A sale doesn't say who sold.** The one-off messages carry the order and the customer, never a player. Whatever needs the seller (the cash flying to a hand, the practice a sale gives) asks the door who stands at the chain, on the server.
 - **A crewmate is never a customer.** Heat (version 2) counts visitors from the economy's knock events, never from the door opening, so a crewmate coming home adds no heat.
 
@@ -145,7 +377,7 @@ Built in `UEconomyComponent`, which goes on the game state.
 - **Server only:** every heat mark, the total, the level, the morning's roll. Players get only what they could notice in the room: the smell and noise readings if version 2 shows them (#231), and what heat sets off: the neighbor's comment, the notice, the patrol car, the knock.
 - **The knock:** the server times the thirty seconds to hide. When the door opens, the server decides what the deputy can see from the doorway by checking the room itself (the closet door, the lamp, bags left out), never from any player's camera. Any player can open the door.
 - **The caught ending** sends the "what gave you away" breakdown to every player once, at the end.
-- **Open before stage 3: who pays for an arrest.** The custody code (`Custody/CaughtKeeps.h`) takes its share from the jar, the bags, the bank and the regulars as if the room had one player. With two it takes from the crew whoever was caught, and the regulars hold off for the player still at home too. Whether an arrest costs the crew or the person, and what the other player can do meanwhile, is a design choice to make before the custody code meets a second player.
+- **What an arrest leaves the player still at home,** [confirmed by the developer on 23 December 2026](to-review/open-choices.md#picked-on-the-cards): they carry on, and the shared cash pays to get the other one out. When somebody who plays here wasn't arrested (`bSomebodyStillHome` in `Custody/CaughtKeeps.h`), the arrest leaves alone the customer they're serving and today's orders that were already texted, and it doesn't scare those customers off. An arrest before the day's texts go out (warrants are served at 06:00) still costs that day's orders, because every regular holds off while somebody is inside. The bag a haggling customer holds is on the order, not among the bags an arrest can take (`FHoldings::Bags`): whoever wires the hand-over keeps it out of that list, or a seized bag could still be paid for. Everything else still goes as if the room had one player: the jar, the bags, the bank and the crew give up their share, some regulars stop texting and all of them hold off, and the rent waits. The crew pays for an arrest, not the person, so nobody's money is tracked apart. Nothing in the game sets the flag yet.
 
 ### Sounds and story scenes (feature 17, story)
 
@@ -164,6 +396,7 @@ Built in `UEconomyComponent`, which goes on the game state.
 | One takes from the jar the other is weighing from | At most what is off the pan leaves the jar. The pan settles and the new reading goes out | The reading drop, if buds had to come off the pan |
 | Both end the same visit: each opens the door on the inspector or the deputy in the same moment | The first request ends the visit and the second is refused. The heat model adds an inspection's heat, or cuts the heat after a clean knock, every time it is told a visit is over, so the server tells it once | The door already open |
 | Everyone is asleep and the night runs | The night runs once for the room and rests each player once, with one call for the whole night. Told twice, the Nerve model rests a player twice, and eight calls of an hour don't rest the same as one of eight hours | The same summary |
+| One offers a bag while the other's customer is still thinking | The model refuses it (**Answer First**) until that offer is answered | The haggle, still on screen |
 | One hands a bag over while the other reaches for it | The bag belongs to the order from the offer on (see [the door](#orders-the-door-and-haggling-features-11-to-13)) | The bag gone from the hand |
 
 ## Joining, leaving and the host leaving
@@ -323,7 +556,7 @@ Found while writing this plan. Each is filed as an issue for the code that owns 
 | [#20](https://github.com/SubparSalad/feloniousactivity/issues/20) | Save subsystem (`USaveGameSubsystem`) | It's a game instance subsystem, so it exists on every machine, and its Blueprint functions (**Save Now**, **Delete Save**, **Has Loaded Save**, **Can Save**, **Get Problem Row**) open the save with no server check. On a guest's own PC in stage 3, the eviction screen's **Delete Save** would delete the guest's own solo run. In the two-player test both windows share one `Saved/` folder, so a client screen calling any of them opens a second copy of the host's save and adds to its journal; its **Save Now**, or closing the window, then writes that older copy over the host's and empties the journal, losing what the host saved since. | Open the save only where the world isn't a client (`GetNetMode() != NM_Client`), and only tidy up on close if this copy opened it. | Before the save is switched on, week 20 |
 | [#21](https://github.com/SubparSalad/feloniousactivity/issues/21) | Plant model (`PlantModel.cpp`) | `Water`, `Feed` and the lamp numbers accept "not a number". One such pour leaves the soil water as not-a-number for good, the plant keeps losing health, and the save refuses the pot on the next load. Measured with the plant model: health fell from 1.00 to 0.36 in 48 in-game hours after one bad pour. | Refuse non-finite numbers at every public model function, as the heat and crafting code already do. | Before the watering ability, week 8 |
 | [#22](https://github.com/SubparSalad/feloniousactivity/issues/22) | Economy component (`UEconomyComponent`) | `OfferBag` takes grams and grade as free numbers from Blueprint, which invites passing what the client says. `SetPricePerGram` turns "not a number" into cents through undefined behaviour before clamping it. | Take the server's own bag, not numbers; check `isfinite` before converting dollars to cents. | Before the handover ability, week 15 |
-| [#23](https://github.com/SubparSalad/feloniousactivity/issues/23) | Economy component and the phone design | Texts are one-off messages and finished orders leave the view, so the phone has no history for a late joiner or after a reload. | A server-side phone log, replicated and saved, that selling and story both write to. Row names and raw values, never finished sentences. | Feature 11, week 14 |
+| [#23](https://github.com/SubparSalad/feloniousactivity/issues/23) | Economy component and the phone design | Texts are one-off messages and finished orders leave the view, so the phone has no history for a late joiner or after a reload. | A server-side phone log, replicated and saved, that selling and story both write to. Row names and raw values, never finished sentences. The log and its save section are written and tested; connecting them is left. | Feature 11, week 14 |
 | [#24](https://github.com/SubparSalad/feloniousactivity/issues/24) | Plant, batch and economy components | Push-model replication is marked in C++ but off in the engine by default. | Add `net.IsPushModelEnabled=1` to `DefaultEngine.ini` in the groundwork week. | Week 1 |
 | [#25](https://github.com/SubparSalad/feloniousactivity/issues/25) | Component hookup steps ([plugin README](../Plugins/FeloniousSim/README.md)) | The steps don't say to tick **Replicates** on `BP_Plant` and the tray, or to draw once from **Get Look** at Begin Play. | Add both to the hookup steps. | Week 5 |
 | [#26](https://github.com/SubparSalad/feloniousactivity/issues/26) | Crafting model (`CraftModel.h`) | One crafter record (`FCrafter`) per world; in co-op each player needs their own. | Keep one per player state, saved under the player's ID in stage 3. Version one has one player, so nothing changes yet. | Stage 3 |
@@ -339,4 +572,5 @@ At 4 players almost all the traffic is walking, which the Character Movement Com
 - Push model: [what bIsPushBased does](https://james65535.github.io/posts/thereplicatedcakeisalie), [net.IsPushModelEnabled defaults to false](https://indxzero.github.io/ue544cvarwiki/articles/net.ispushmodelenabled) (checked in 5.4; check it in 5.9 with the console).
 - Gameplay Ability System: [GASDocumentation](https://github.com/phalasz/gasdocumentation) (where the component goes, replication modes, the low player state update rate).
 - CachyOS: [the post-install guide](https://wiki.cachyos.org/ko/configuration/post_install_setup) (ufw is on after install) and [LAN games not found](https://discuss.cachyos.org/t/lan-gaming-games-dont-discover/24683).
+- Friends in the demo, read 23 December 2026: Starlink on [shared addresses and its router](https://starlink.com/support/article/1192f3ef-2a17-31d9-261a-a59d215629f4); a [one-hour Starlink measurement](https://dev.classmethod.jp/en/articles/starlink-mini-15-second-handover/) (median 28 ms, longest gap 0.2 s); Cloudflare's [free limits for rooms](https://developers.cloudflare.com/durable-objects/platform/pricing/) (100,000 requests and 13,000 GB-seconds a day, 20 incoming messages count as one request, errors past the limit) and its [quick tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) (no account, for testing, a new address each time); which browser features need a [secure page](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts/features_restricted_to_secure_contexts); Microsoft on [unsigned programs](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) and [Smart App Control](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions); Deno's [compile](https://docs.deno.com/runtime/reference/cli/compile/). Not checked: Starlink's exact kind of address sharing, any of this between two real homes, and anything on Windows.
 - Steam: [one Steam client per computer](https://edgegap.com/blog/steamworks-multiplayer-testing-in-unreal-skip-the-two-machine-setup).

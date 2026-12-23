@@ -17,6 +17,7 @@ set -euo pipefail
 
 REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 source "$REPO_ROOT/Tools/prototype/build/emsdk-env.sh"
+PROTOTYPE_OPTIMIZE=-Os # small: a phone downloads it before the game starts
 source "$REPO_ROOT/Tools/prototype/build/compile.sh"
 OUT="$(realpath -m "${1:-$REPO_ROOT/Saved/Prototype/web}")"
 
@@ -38,7 +39,7 @@ fi
 TABLES="$BUILD_DIR/tables"
 python3 "$REPO_ROOT/Tools/prototype/build/page-tables.py" "$TABLES" "$BUILD_DIR/objects"
 
-LINK_FLAGS=(-O2 -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node
+LINK_FLAGS=("$OPTIMIZE" -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB -sDYNAMIC_EXECUTION=0 --embed-file "$TABLES@/")
 SIM_FLAGS=(-sEXPORTED_FUNCTIONS=_proto_call -sEXPORTED_RUNTIME_METHODS=ccall,FS --no-entry)
 REPORT_FLAGS=(-sEXPORTED_RUNTIME_METHODS=callMain,FS)
@@ -70,9 +71,34 @@ if [[ -d "$REPO_ROOT/Tools/prototype/web" ]]; then
 else
   echo "The touch screens aren't in this branch yet, so this is the game without a page."
 fi
+# The line and jar screens are built but not in the game yet (Tools/prototype/hands/), so a phone
+# doesn't download them. The slice that puts them in takes this line out.
+rm -f "$OUT"/line.js "$OUT"/line.css "$OUT"/jars.js "$OUT"/jars.css "$OUT"/handsounds.js
 cp "$CORE"/*.js "$MADE"/*.mjs "$OUT/"
 # The page that walks through a playtest, which the PC's report uses too.
 cp "$REPO_ROOT/Tools/playtest/walk/walk.js" "$REPO_ROOT/Tools/playtest/walk/walk.css" "$OUT/"
+# A phone is told about every script at once, instead of finding each after the last.
+if [[ -f "$OUT/index.html" ]]; then
+  python3 "$REPO_ROOT/Tools/prototype/build/preload.py" "$OUT"
+fi
 echo
 echo "Built $OUT:"
 (cd "$OUT" && du -h --apparent-size -- *.mjs core.js numbers.js | sed 's/^/  /')
+
+# Sounds come through Git LFS. Where they weren't fetched, each is a small text file in place of
+# the sound, which no browser can play. Said last, where it is seen, and only as a warning:
+# GitHub's checks build without the sounds.
+POINTERS=0
+for Sound in "$OUT"/sounds/*; do
+  First=""
+  if [[ -f "$Sound" ]]; then
+    IFS= read -r -n 23 First < "$Sound" || true
+  fi
+  if [[ "$First" == "version https://git-lfs" ]]; then
+    POINTERS=$((POINTERS + 1))
+  fi
+done
+if ((POINTERS > 0)); then
+  echo >&2
+  echo "WARNING: $POINTERS of the sounds were never downloaded, so this page plays made-up tones in their place. To get them, run: git lfs pull  (then build again)" >&2
+fi

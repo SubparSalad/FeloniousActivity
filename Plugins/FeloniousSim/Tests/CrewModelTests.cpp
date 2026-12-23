@@ -991,7 +991,7 @@ SIM_TEST("paying ahead of payday, and paying someone who already left: wages com
 	FCents Tax = 0;
 	Pay(Crew, Data, Trim, Wage, EPay::Payroll, Paid, Tax);
 	EXPECT_TRUE(Paid == Wage && FindWorker(Crew, Trim)->Earned == Wage, "one of two shifts paid ahead");
-	EXPECT_TRUE(FindWorker(Crew, Trim)->bOnPayroll, "on the books");
+	EXPECT_TRUE(!FindWorker(Crew, Trim)->bOnPayroll, "not a job on paper before a payday");
 	const auto Leave = [&](FCents Then)
 	{
 		FCrew Left = Crew;
@@ -1302,9 +1302,7 @@ SIM_TEST("an arrest tells the player and the case file who, where, when, what th
 	EXPECT_TRUE(SetPost(Crew, Data, Trim, 12) == EResult::Done, "sent to another house");
 	FRun Run;
 	AdvanceTo(Crew, Data, At(1, 20), Run.Events, Run.Signals);
-	FCents Paid = 0;
-	FCents Tax = 0;
-	Pay(Crew, Data, Trim, 100, EPay::Payroll, Paid, Tax);
+	Edit(Crew, Trim).bOnPayroll = true;
 	Run = FRun{};
 	ArrestWorker(Crew, Data, Trim, 2, 9.f, Run.Events, Run.Signals);
 	EXPECT_TRUE(Run.Events.size() == 1 && Run.Signals.size() == 1, "one event, one fact");
@@ -2084,6 +2082,88 @@ SIM_TEST("raises: giving a raise and taking it straight back costs what ignoring
 		+ SimTest::Num(InSteps(false)) + " against " + SimTest::Num(InSteps(true)) + " for somebody already asking");
 }
 
+SIM_TEST("on paper: any envelope money makes it a cash week, however the week's wages are split up")
+{
+	FData Data = Calm();
+	const FCrew Start = [&Data]
+	{
+		FCrew Crew = NewCrew(Data, 1, At(1, 7));
+		HireOne(Crew, Data, "TrimHand");
+		return Crew;
+	}();
+	const int Trim = Start.Workers[0].Id;
+	const auto Until = [&Data](FCrew& Crew, FMinute Minute)
+	{
+		FRun Run;
+		AdvanceTo(Crew, Data, Minute, Run.Events, Run.Signals);
+	};
+	const auto Give = [&Data, Trim](FCrew& Crew, FCents Cents, EPay How)
+	{
+		FCents Paid = 0;
+		FCents Tax = 0;
+		EXPECT_TRUE(Pay(Crew, Data, Trim, Cents, How, Paid, Tax) == EResult::Done, "the payment goes through");
+	};
+	const auto OnPaper = [Trim](FCrew& Crew) { return FindWorker(Crew, Trim)->bOnPayroll; };
+	const auto Due = [Trim](FCrew& Crew) { return FindWorker(Crew, Trim)->Due; };
+	const auto Earned = [Trim](FCrew& Crew) { return FindWorker(Crew, Trim)->Earned; };
+
+	FCrew Week = Start;
+	Until(Week, At(5, 19));
+	EXPECT_GT(Due(Week), 1, "a week's wages have fallen due");
+
+	FCrew CashFirst = Week;
+	Give(CashFirst, Due(CashFirst) - 1, EPay::Cash);
+	Give(CashFirst, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(CashFirst), "one cent through payroll after the envelope is no job");
+
+	FCrew CentFirst = Week;
+	Give(CentFirst, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(CentFirst), "nor is one cent with the rest still owed");
+	Give(CentFirst, Due(CentFirst), EPay::Cash);
+	EXPECT_TRUE(!OnPaper(CentFirst), "nor before the envelope");
+
+	FCrew Books = Week;
+	Give(Books, Due(Books) / 2, EPay::Payroll);
+	Give(Books, Due(Books), EPay::Payroll);
+	EXPECT_TRUE(OnPaper(Books), "a whole week through payroll, in two pieces, is a job");
+
+	// The week after a cash week.
+	FCrew Next = CashFirst;
+	Until(Next, At(8, 20));
+	EXPECT_GT(Earned(Next), 1, "a shift into the next week");
+	FCrew Ahead = Next;
+	Give(Ahead, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(Ahead), "a cent paid ahead doesn't undo last week's envelope");
+	FCrew AllAhead = Next;
+	Until(AllAhead, At(12, 17));
+	SetSchedule(AllAhead, Data, Trim, 10, 0); // Friday's shift would end as the week does, so it's called off
+	Give(AllAhead, Earned(AllAhead), EPay::Payroll);
+	Until(AllAhead, At(12, 19));
+	EXPECT_TRUE(Due(AllAhead) == 0 && OnPaper(AllAhead), "a week paid ahead through payroll is a job once it closes");
+	Until(Next, At(12, 19));
+	FCrew Cent = Next;
+	Give(Cent, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(Cent), "a cent of the new week, with the rest held back, is no job");
+	Give(Next, Due(Next), EPay::Payroll);
+	EXPECT_TRUE(OnPaper(Next), "the next week all through payroll is");
+
+	// An envelope toward the week in hand counts against the books for last week.
+	FCrew Mixed = Week;
+	Until(Mixed, At(8, 20));
+	Give(Mixed, Due(Mixed), EPay::Payroll);
+	EXPECT_TRUE(OnPaper(Mixed), "last week was all on the books");
+	Give(Mixed, 1, EPay::Cash);
+	EXPECT_TRUE(!OnPaper(Mixed), "until an envelope comes out");
+	Give(Mixed, 1, EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(Mixed), "and a cent after it doesn't put it back");
+	Until(Mixed, At(12, 19));
+	Give(Mixed, Due(Mixed), EPay::Payroll);
+	EXPECT_TRUE(!OnPaper(Mixed), "that week had cash in it");
+	Until(Mixed, At(19, 19));
+	Give(Mixed, Due(Mixed), EPay::Payroll);
+	EXPECT_TRUE(OnPaper(Mixed), "the one after didn't");
+}
+
 SIM_TEST("payroll: a wage paid in tiny pieces never costs less tax than the same wage paid at once")
 {
 	const FData Data = Calm();
@@ -2219,4 +2299,44 @@ SIM_TEST("who steals: a manager with no shifts keeps nobody honest")
 	const double Ghost = Taken(2);
 	EXPECT_LT(Watched, 0.7 * Alone, "a manager who works keeps stealing down: " + SimTest::Num(Watched) + " against " + SimTest::Num(Alone));
 	EXPECT_NEAR(Ghost, Alone, 0.001, "one who never works changes nothing: " + SimTest::Num(Ghost) + " against " + SimTest::Num(Alone));
+}
+
+SIM_TEST("on paper: a cent ahead of a first payday is no job, a job that stops paying is none, and a held worker's prepaid week counts")
+{
+	FData Data = Calm();
+	FCrew Crew = NewCrew(Data, 1, At(1, 7));
+	HireOne(Crew, Data, "TrimHand");
+	const int Trim = Crew.Workers[0].Id;
+	const auto Until = [&Data, &Crew](FMinute Minute)
+	{
+		FRun Run;
+		AdvanceTo(Crew, Data, Minute, Run.Events, Run.Signals);
+	};
+	const auto Give = [&Data, &Crew, Trim](FCents Cents, EPay How)
+	{
+		FCents Paid = 0;
+		FCents Tax = 0;
+		EXPECT_TRUE(Pay(Crew, Data, Trim, Cents, How, Paid, Tax) == EResult::Done, "the payment goes through");
+	};
+	Until(At(1, 19));
+	Give(1, EPay::Payroll);
+	EXPECT_TRUE(!FindWorker(Crew, Trim)->bOnPayroll, "one cent ahead of the first payday is no job on paper");
+	Until(At(5, 19));
+	Give(FindWorker(Crew, Trim)->Due, EPay::Payroll);
+	EXPECT_TRUE(FindWorker(Crew, Trim)->bOnPayroll, "a week's wages all through payroll are");
+	Until(At(15, 19));
+	EXPECT_TRUE(!FindWorker(Crew, Trim)->bOnPayroll, "a job that stops paying is none");
+
+	FCrew Held = NewCrew(Data, 1, At(1, 7));
+	HireOne(Held, Data, "TrimHand");
+	const int Inside = Held.Workers[0].Id;
+	FRun Run;
+	AdvanceTo(Held, Data, At(8, 19), Run.Events, Run.Signals);
+	FCents Paid = 0;
+	FCents Tax = 0;
+	EXPECT_TRUE(Pay(Held, Data, Inside, FindWorker(Held, Inside)->Due, EPay::Cash, Paid, Tax) == EResult::Done, "the first week is cash");
+	EXPECT_TRUE(Pay(Held, Data, Inside, FindWorker(Held, Inside)->Earned, EPay::Payroll, Paid, Tax) == EResult::Done, "the next is paid ahead on the books");
+	ArrestWorker(Held, Data, Inside, 10, 0.f, Run.Events, Run.Signals);
+	AdvanceTo(Held, Data, At(13, 19), Run.Events, Run.Signals);
+	EXPECT_TRUE(FindWorker(Held, Inside)->bOnPayroll, "held over payday, the week paid on the books still counts");
 }

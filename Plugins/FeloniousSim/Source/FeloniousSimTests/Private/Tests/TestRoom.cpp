@@ -13,6 +13,7 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Tests/TestHallway.h"
 
 namespace
 {
@@ -26,6 +27,11 @@ namespace
 			Actor.DispatchBeginPlay();
 		}
 		return Test.TestTrue(TEXT("The test room started the component (Begin Play ran)"), Component.HasBegunPlay());
+	}
+
+	bool StartMoney(FAutomationTestBase& Test, UEconomyComponent& Money)
+	{
+		return Start(Test, *Money.GetOwner(), Money) && Test.TestTrue(TEXT("The money side found its tables"), Money.GetView().bReady);
 	}
 }
 
@@ -113,10 +119,9 @@ namespace SimTests
 		return Start(Test, Actor, *Batch) ? Batch : nullptr;
 	}
 
-	UEconomyComponent* FRoom::AddMoney(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave)
+	UEconomyComponent& FRoom::MakeMoney(const FMoneyTables& Tables, bool bSave)
 	{
-		AActor& Actor = Spawner.SpawnActor<AActor>();
-		UEconomyComponent* Money = NewObject<UEconomyComponent>(&Actor);
+		UEconomyComponent* Money = NewObject<UEconomyComponent>(&Spawner.SpawnActor<AActor>());
 		Money->GameRules.DataTable = Tables.GameRules.Get();
 		Money->GameRules.RowName = FName(TEXT("VersionOne"));
 		Money->Customers = Tables.Customers.Get();
@@ -128,7 +133,26 @@ namespace SimTests
 		Money->TrustEvents = Tables.TrustEvents.Get();
 		Money->Seed = 7;
 		Money->bSaveAndLoad = bSave;
-		return Start(Test, Actor, *Money) && Test.TestTrue(TEXT("The money side found its tables"), Money->GetView().bReady) ? Money : nullptr;
+		return *Money;
+	}
+
+	UEconomyComponent* FRoom::AddMoney(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave)
+	{
+		UEconomyComponent& Money = MakeMoney(Tables, bSave);
+		return StartMoney(Test, Money) ? &Money : nullptr;
+	}
+
+	UTestHallway* FRoom::AddMoneyAndHallway(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave, bool bHallwayFirst, int32 AsVersion)
+	{
+		UEconomyComponent& Money = MakeMoney(Tables, bSave);
+		Money.PlayAsDemoVersion = AsVersion;
+		AActor& Actor = Spawner.SpawnActor<AActor>();
+		UTestHallway* Hallway = NewObject<UTestHallway>(&Actor);
+		Hallway->Economy = &Money;
+		const bool bStarted = bHallwayFirst
+			? Start(Test, Actor, *Hallway) && StartMoney(Test, Money)
+			: StartMoney(Test, Money) && Start(Test, Actor, *Hallway);
+		return bStarted ? Hallway : nullptr;
 	}
 
 	void FRoom::HangLamp(UPlantGrowthComponent& Plant)

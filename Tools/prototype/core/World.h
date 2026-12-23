@@ -13,8 +13,12 @@
 #include "EconomyData.h"
 #include "HallwayData.h"
 #include "PlantData.h"
+#include "Stickers.h"
 
+#include "Core/PresetRows.h"
 #include "Crafting/CraftModel.h"
+#include "Day/BudStory.h"
+#include "Day/DayModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
 #include "Hallway/HallwayModel.h"
@@ -31,7 +35,17 @@ namespace Proto
 	using EconomySim::FCents;
 	using EconomySim::FMinute;
 
-	inline constexpr const char* GameRulesRow = "VersionOne";
+	// The DT_GameRules row a new run plays by. A save names its own, and goes on by that one.
+	inline constexpr const char* NewRunPreset = "GrowersCut";
+	// The same rules at a phone's pace (Settings, Phone pace; docs/mobile-game.md, step 6).
+	inline constexpr const char* PhonePreset = "Phone";
+	// Every preset a save of this game may name: the ones new runs have ever played by.
+	inline constexpr const char* Presets[] = { "VersionOne", "GrowersCut", "Phone" };
+
+	// DT_Barks' situations for what people tell about themselves, never picked at random: the steps,
+	// and the lines that wait for a moment, which the situation names after this start.
+	inline constexpr const char* PersonalSituation = "Personal";
+	inline constexpr const char* RareSituation = "PersonalRare_";
 
 	// One row of DT_Barks: a line somebody says when something comes up.
 	struct FBarkRow
@@ -70,7 +84,9 @@ namespace Proto
 
 	struct FWorld
 	{
+		std::vector<FJob> Jobs; // the sticker book, from DT_Achievements
 		std::vector<std::string> Problems;
+		std::string Preset; // the DT_GameRules row all of this is for
 
 		SimTest::FPlantData Plants;
 		SimTest::FEconomyData Selling;
@@ -87,6 +103,7 @@ namespace Proto
 		const CraftSim::FRecipe* Trim = nullptr;
 		const CraftSim::FRecipe* Bag = nullptr;
 		PlantSim::FLamp Lamp;
+		PlantSim::FBatch BestHarvest; // what the most careful hands would cut from this strain under this lamp
 		float ScaleStepGrams = 0.f;
 		float BaggieSmellCut = 0.f;
 		int Seeds = 0;
@@ -196,15 +213,16 @@ namespace Proto
 	}
 
 	// Root is the folder that holds Data/ and Tools/.
-	inline FWorld LoadWorld(const std::string& Root)
+	inline FWorld LoadWorld(const std::string& Root, const std::string& Preset)
 	{
 		using namespace WorldDetail;
 		FWorld W;
+		W.Preset = Preset;
 		const std::string Data = Root + "/Data";
 		W.Plants = SimTest::LoadPlantData(Data + "/Growing");
-		W.Selling = SimTest::LoadEconomyData(Data, GameRulesRow);
+		W.Selling = SimTest::LoadEconomyData(Data, Preset);
 		W.Crafts = SimTest::LoadCraftData(Data);
-		W.Hall = SimTest::LoadHallwayData(Data, GameRulesRow);
+		W.Hall = SimTest::LoadHallwayData(Data, Preset);
 		for (const std::vector<std::string>* List : { &W.Plants.Problems, &W.Selling.Problems, &W.Crafts.Problems, &W.Hall.Problems })
 		{
 			W.Problems.insert(W.Problems.end(), List->begin(), List->end());
@@ -215,7 +233,7 @@ namespace Proto
 		}
 		W.DemoVersion = W.Selling.DemoVersion;
 
-		const auto Rule = [&W](const char* Name) { return SimTest::FCraftData::Text(W.Crafts.GameRules, GameRulesRow, Name); };
+		const auto Rule = [&W](const char* Name) { return SimTest::FCraftData::Text(W.Crafts.GameRules, W.Preset, Name); };
 		const auto Gear = [&W](const char* Row, const char* Name) { return SimTest::FCraftData::Number(W.Crafts.Equipment, Row, Name); };
 		W.StrainRow = Rule("StarterStrain");
 		W.PlantRulesRow = Rule("PlantRules");
@@ -236,7 +254,7 @@ namespace Proto
 		W.MsPerGameMinute = std::llround(W.RealMinutesPerGameDay * 60000.0 / static_cast<double>(EconomySim::MinutesPerDay));
 		if (W.MsPerGameMinute <= 0 || W.Trim->StepCount < 1 || W.Bag->StepCount < 1 || W.ScaleStepGrams <= 0.f)
 		{
-			W.Problems.push_back("the VersionOne rules, the trim and bag recipes or the pocket scale are missing from the tables");
+			W.Problems.push_back("the " + W.Preset + " rules, the trim and bag recipes or the pocket scale are missing from the tables");
 			return W;
 		}
 		for (const EconomySim::FPackageSize& Size : W.Setup().PackageSizes)
@@ -245,12 +263,23 @@ namespace Proto
 			W.PackageDisplayNames.push_back(Shown.empty() ? Size.Name : Shown);
 		}
 
-		const auto InVersion = [&W](const std::string& Version) { return !Version.empty() && std::atoi(Version.c_str()) <= W.DemoVersion; };
+		const float CleanCut = 1.f;
+		const CraftSim::FCraftResult CleanTrim = CraftSim::Craft(*W.Trim, W.CraftRules, CraftSim::FCrafter(), &CleanCut, 1, 0.f);
+		if (!DaySim::BestHarvest(*W.Strain, *W.PlantRules, W.Lamp, CleanTrim.Finish, W.BestHarvest))
+		{
+			W.Problems.push_back("the starter strain never ripens under the starter lamp");
+			return W;
+		}
+
+		const auto InVersion = [&W](const std::string& Version, const std::string& Slice = "")
+		{
+			return !Version.empty() && PresetRows::InPlay(std::atoi(Version.c_str()), Slice, W.DemoVersion, W.Selling.Slices);
+		};
 
 		const SimTest::FCsvTable Barks = Read(Data + "/Story/DT_Barks.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Barks.Rows)
 		{
-			if (InVersion(Cell(Row, Column(Barks, "Version"))))
+			if (InVersion(Cell(Row, Column(Barks, "Version")), Cell(Row, Column(Barks, "Slice"))))
 			{
 				W.Barks.push_back({ Cell(Row, Column(Barks, "Name")), Cell(Row, Column(Barks, "Speaker")), Cell(Row, Column(Barks, "Situation")),
 					Cell(Row, Column(Barks, "Channel")), Cell(Row, Column(Barks, "Line")) });
@@ -282,6 +311,8 @@ namespace Proto
 				W.Captions.push_back({ Cell(Row, Column(Captions, "Name")), Cell(Row, Column(Captions, "Caption")) });
 			}
 		}
+
+		W.Jobs = LoadJobs(Read(Data + "/Progression/DT_Achievements.csv", W.Problems), Read(Data + "/Progression/DT_TrackedStats.csv", W.Problems), W.DemoVersion);
 
 		// The numbers the game's own tables hold, under the names the commands and the page know them by.
 		// A row of tuning.csv with one of these names is refused below.
@@ -340,7 +371,7 @@ namespace Proto
 				W.NameSuggestions.push_back(Cell(Row, Column(Names, "Name")));
 			}
 		}
-		if (W.Tune("PourSliceMaxMs") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.StashName.empty())
+		if (W.Tune("PourSliceMaxMs") <= 0.0 || W.Tune("TickMaxMs") <= 0.0 || W.Tune("AwayCountsAsleepMinutes") <= 0.0 || W.Tune("WeekNobodyLostMinBags") <= 0.0 || W.StashName.empty())
 		{
 			W.Problems.push_back("Tools/prototype/tuning.csv or names.csv is missing rows the prototype needs");
 		}

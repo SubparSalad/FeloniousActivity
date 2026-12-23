@@ -28,8 +28,12 @@
 //
 // Every balance number arrives through FData, from the tables in Data/Fronts. Time is in-game
 // minutes since midnight at the start of day 1, the clock the other models and the save use.
-// Every roll comes from FFronts::RandomState, which is saved. One FFronts goes with each player's
-// FMoney, whose fronts these are. Server only, and anybody in the run can drop by and mop.
+// There are two saved rows of dice, so neither can move the other. FFronts::RandomState is the
+// world's: news, new faults, customers and the investigator's questions. It moves on by the clock
+// alone, once an hour. FFronts::PlayerRandomState is yours: what was already broken when you buy
+// (Buy) and what turns up (ClearLint, Fold, FixMachine).
+// One FFronts goes with each player's FMoney, whose fronts these are. Server only, and anybody in
+// the run can drop by and mop.
 //
 // Like the other models, this file and FrontModel.cpp include no Unreal headers, so the tests
 // (Plugins/FeloniousSim/Tests) run years of business in a moment.
@@ -360,7 +364,8 @@ namespace FrontSim
 	struct FFronts
 	{
 		FMinute Minute = 0;
-		std::uint64_t RandomState = 0;
+		std::uint64_t RandomState = 0;       // the world's dice
+		std::uint64_t PlayerRandomState = 0; // yours
 		std::vector<FShop> Shops;
 		int AwayUntilDay = 0;      // you're locked up until this day, so he doesn't write (LockedUp)
 	};
@@ -431,6 +436,10 @@ namespace FrontSim
 	};
 
 	FFronts NewFronts(const FData& Data, std::uint64_t Seed, FMinute Minute);
+
+	// Where your row of dice starts, worked out from the world's: for a new run, and for a save
+	// from before there were two.
+	std::uint64_t FirstPlayerDice(std::uint64_t WorldDice);
 
 	// Takes over a front of this type on its seller's terms, with everything that is wrong with it.
 	EResult Buy(FFronts& Fronts, const FWorld& World, int Type, int& OutFront);
