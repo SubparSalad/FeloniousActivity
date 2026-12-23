@@ -1,0 +1,1 @@
+The browser game saves as you play even after the phone's clock has been set back. It timed its saves by that clock, so after it went back nothing more was saved until a night or the page was put away.

@@ -510,6 +510,10 @@ namespace
 		bool bDiary = false;         // keep a line for everything that happens
 		int LogFromDay = 0;          // keep the session log the game will keep, from this day's morning on; 0 keeps none
 
+		// Comes back after a real day away before every game morning but the first, which is as often
+		// as the browser game counts it (Tools/prototype/core/Away.cpp). Off: never away.
+		bool bComesBack = false;
+
 		// Runs the skills beside every action, as the server will: practice for what the player does,
 		// and their levels into the crafting and the haggling. Null plays the week without that code.
 		const SkillSim::FData* Skills = nullptr;
@@ -1961,6 +1965,16 @@ namespace
 			SaveAction(MoneyAndShelfChanges());
 		}
 
+		// Back after a real day away, as the browser game's FGame::CameBack: today's next planned order
+		// text is sent now. Its hello when nobody was going to order changes nothing, so it's left out.
+		void ComeBack()
+		{
+			Log(SessionSim::CameBack(), Economy.Minute, 0); // before what it causes, so a replay sends the same text
+			EconomySim::FEvents Events;
+			EconomySim::TextAhead(Economy, Setup(), Events);
+			Handle(Events);
+		}
+
 		// ---- How a waking ten minutes went, for the idle numbers.
 
 		bool KnockComingToday() const
@@ -2164,6 +2178,7 @@ namespace
 			}
 			NextCheck = Economy.Minute;
 			IdleRun = 0;
+			bool bBackToAnswer = Options.bComesBack && Today > 1;
 			const FMinute Bedtime = At(Today, Rules.NightStartHour);
 			while (Economy.Minute < Bedtime && !Economy.bEvicted)
 			{
@@ -2185,6 +2200,11 @@ namespace
 					{
 						BusyUntil = Now + Takes(CheckPlant(Now));
 						NextCheck = Now + Style.CheckEveryHours * MinutesPerHour;
+						if (bBackToAnswer)
+						{
+							bBackToAnswer = false;
+							ComeBack(); // after a look at the plant, as a person would before answering
+						}
 					}
 				}
 				if (WantsBedNow(Now))
@@ -3427,20 +3447,24 @@ SIM_TEST("session replay: a logged week plays again from its text alone, to the 
 		for (std::uint64_t Seed = 1; Seed <= 10; ++Seed)
 		{
 			// A fresh run, a run with a stash jar already in the closet, one whose log starts
-			// on day 5 of a game carried on from a save, and one whose trays dry by the hour.
+			// on day 5 of a game carried on from a save, one whose trays dry by the hour, and
+			// one back after a real day away before every morning.
 			struct FCase
 			{
 				const char* Name;
 				const FWorld* World;
 				int LogFromDay;
 				bool bTickTrays;
+				bool bComesBack;
 			};
-			for (const FCase& Case : { FCase{ "fresh", &World(), 1, false }, FCase{ "stash jar", &StashWorld, 1, false },
-					FCase{ "carried on", &StashWorld, 6, false }, FCase{ "drying trays", &World(), 1, true } })
+			for (const FCase& Case : { FCase{ "fresh", &World(), 1, false, false }, FCase{ "stash jar", &StashWorld, 1, false, false },
+					FCase{ "carried on", &StashWorld, 6, false, false }, FCase{ "drying trays", &World(), 1, true, false },
+					FCase{ "comes back", &World(), 1, false, true } })
 			{
 				const std::string Where = std::string(Style->Name) + " seed " + std::to_string(Seed) + ", " + Case.Name;
 				FRunOptions Options;
 				Options.bTickTrays = Case.bTickTrays;
+				Options.bComesBack = Case.bComesBack;
 				const FWeekResult Quiet = PlayWeek(*Style, Seed, Options, *Case.World);
 				Options.LogFromDay = Case.LogFromDay;
 				const FWeekResult Week = PlayWeek(*Style, Seed, Options, *Case.World);
