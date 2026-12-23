@@ -17,6 +17,7 @@ export function sceneOf({ view, spot, open, still }) {
     lamp: Boolean(view.closet && view.closet.opened),
     plant: Boolean(view.pot && view.pot.planted),
     hour: view.clock ? (view.clock.minute % 1440) / 60 : 12,
+    rentDay: Boolean(view.rent) && view.rent.cents > 0 && view.rent.daysUntil === 0,
   };
 }
 

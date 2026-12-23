@@ -3,7 +3,8 @@
 
 import { createSound } from './sound.js';
 import { TAKES } from './sound-takes.js';
-import { GROUPS, SPOTS, HOURS } from './moments.js';
+import { MUSIC } from './music-takes.js';
+import { GROUPS, SPOTS, HOURS, PIECES } from './moments.js';
 
 const sound = createSound({ get: (key) => (key === 'Mute' ? false : 100) });
 sound.wakeOn(document);
@@ -38,6 +39,18 @@ function section(title, ...rows) {
 
 const status = document.getElementById('status');
 
+// The box you tick beside a sound you don't like.
+function change(key, what) {
+  const box = el('input', { type: 'checkbox', checked: Boolean(marked[key]) });
+  box.setAttribute('aria-label', `Change: ${what}`);
+  box.addEventListener('change', () => {
+    if (box.checked) marked[key] = true; else delete marked[key];
+    try { localStorage.setItem(KEY, JSON.stringify(marked)); } catch { /* kept for this visit only */ }
+    status.textContent = '';
+  });
+  return el('label', {}, box, 'change');
+}
+
 for (const [title, sounds] of GROUPS) {
   section(title, ...sounds.map(([key, what]) => {
     const [name, detail] = key.split(':');
@@ -48,14 +61,7 @@ for (const [title, sounds] of GROUPS) {
       setTimeout(() => button.classList.remove('playing'), 500);
       sound.play(name, detail);
     });
-    const box = el('input', { type: 'checkbox', checked: Boolean(marked[key]) });
-    box.setAttribute('aria-label', `Change: ${what}`);
-    box.addEventListener('change', () => {
-      if (box.checked) marked[key] = true; else delete marked[key];
-      try { localStorage.setItem(KEY, JSON.stringify(marked)); } catch { /* kept for this visit only */ }
-      status.textContent = '';
-    });
-    return el('div', { className: 'row' }, button, el('label', {}, box, 'change'));
+    return el('div', { className: 'row' }, button, change(key, what));
   }));
 }
 
@@ -83,8 +89,15 @@ hourRow.setAttribute('role', 'group');
 hourRow.setAttribute('aria-label', 'Hour');
 section('Standing somewhere', el('p', { className: 'quiet', textContent: 'Tap a place to stand there, and again to leave. These run on until you do.' }), hourRow, ...places.map((button) => el('div', { className: 'row' }, button)));
 
+// The music plays by itself here, not through the game's mix, so it is louder than in the game.
+section('The music', el('p', { className: 'quiet', textContent: 'Much quieter in the game, where a piece comes now and then and the room is quiet in between.' }), ...PIECES.map(([name, what]) => {
+  const player = el('audio', { controls: true, preload: 'none', src: `music/${MUSIC[name].file}` });
+  player.setAttribute('aria-label', what);
+  return el('div', { className: 'row' }, el('div', { className: 'piece' }, what, player), change(`Music:${name}`, what));
+}));
+
 document.getElementById('copy').addEventListener('click', async () => {
-  const wrong = GROUPS.flatMap(([, sounds]) => sounds).filter(([key]) => marked[key]).map(([key, what]) => `${what} [${key}]`);
+  const wrong = [...GROUPS.flatMap(([, sounds]) => sounds), ...PIECES.map(([name, what]) => [`Music:${name}`, what])].filter(([key]) => marked[key]).map(([key, what]) => `${what} [${key}]`);
   const text = wrong.length ? ['Sounds to change:', ...wrong].join('\n') : 'The sounds are fine as they are.';
   const box = document.getElementById('text');
   box.value = text;

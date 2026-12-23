@@ -1,0 +1,3 @@
+The browser game has music, all of it the project's own songs. An ordinary day has a sparse piano, the evening has 4C's record coming through the wall, the night a small radio's trio, and rent day a low pulse that doesn't let go. It isn't always there: a piece plays for about a minute and a half, and then the room is quiet for one to two and a half minutes. It steps back under a knock or a buzz. It never slows the start, since a piece is only fetched when it is about to play, and a phone that saves data gets none. Settings, Sound has a **Music** switch and a slider. `music.test.mjs` checks when each piece plays.
+
+Players: Music in the browser version, a different piece for the day, the evening, the night and rent day, with a switch to turn it off.
