@@ -18,8 +18,8 @@
 // seeds runs here, in well under a tenth of a second. To search much wider, build this file
 // with -DFUZZ_GROW_SEEDS=20000 (it then prints what the plays walked through).
 //
-// Two things the search found that are counted here, not failed, because their fix belongs
-// to code another change owns (see EmptyHarvests and StalePans below).
+// One thing the search found that is counted here, not failed, because its fix belongs
+// to code another change owns (see StalePans below).
 // Run them with: bash Tools/test-sim.sh
 
 #include "CraftData.h"
@@ -552,8 +552,8 @@ namespace
 				Holds(Play, Batch.DryGrams == Plant.BudGrams, "the harvest isn't the plant's buds", static_cast<double>(Batch.DryGrams));
 				Holds(Play, Batch.Stage == EBatchStage::Drying && Batch.Moisture == Rules.WetMoisture, "a fresh harvest isn't fresh");
 				Holds(Play, Batch.TrimQuality == Trim, "the trim isn't the trim given", static_cast<double>(Batch.TrimQuality));
-				// A ripe or overripe plant that never got light has no buds, and can still be cut: the
-				// batch is empty. That is counted, not failed: nothing downstream may make grams of it.
+				// A ripe plant that never got light has no buds, and there is nothing to cut.
+				Holds(Play, Batch.DryGrams > 0.f, "a harvest came out empty");
 				Counts.EmptyHarvests += Batch.DryGrams > 0.f ? 0 : 1;
 				++Counts.Harvests;
 				Counts.EarlyCuts += Plant.Stage == EStage::Flowering ? 1 : 0;
@@ -922,4 +922,27 @@ SIM_TEST("a bag the pocket scale reads as the order is exact, on the very last w
 	// A broken weight is still never exact.
 	EXPECT_TRUE(CraftSim::VerdictFor(INFINITY, 3.5f, Band) != CraftSim::EBagVerdict::Exact, "infinity isn't exact");
 	EXPECT_TRUE(CraftSim::VerdictFor(std::nanf(""), 3.5f, Band) != CraftSim::EBagVerdict::Exact, "not-a-number isn't exact");
+}
+
+// Random play found this one on made-up tables: a plant too tough to die in the dark still
+// ripens, with no buds on it, and it could be cut for a batch that weighed nothing.
+SIM_TEST("a ripe plant with no buds can't be cut, and a refused cut writes no batch")
+{
+	PlantSim::FStrain Tough = Plants().Strain("ShortNotice");
+	Tough.Hardiness = 100.f; // nothing hurts it, so the dark doesn't kill it first
+	const PlantSim::FRules& Rules = Plants().RulesRow("VersionOne");
+	PlantSim::FPlant Plant = PlantSim::NewPlant(Rules);
+	for (int Hour = 0; Hour < 2000 && Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Dead; ++Hour)
+	{
+		if (Plant.Water < 0.35f)
+		{
+			PlantSim::Water(Plant, Rules, 0.3f);
+		}
+		PlantSim::AdvanceGameHour(Plant, Tough, Rules, PlantSim::FLight{}); // the lamp is never on
+	}
+	EXPECT_TRUE(Plant.Stage == PlantSim::EStage::Ripe && Plant.BudGrams == 0.f, "it ripened in the dark with no buds");
+	EXPECT_TRUE(!PlantSim::CanHarvest(Plant), "there is nothing to cut");
+	PlantSim::FBatch Batch;
+	Batch.DryGrams = -7.f;
+	EXPECT_TRUE(!PlantSim::Harvest(Plant, Tough, Rules, 0.5f, Batch) && Batch.DryGrams == -7.f, "a refused cut writes no batch");
 }
