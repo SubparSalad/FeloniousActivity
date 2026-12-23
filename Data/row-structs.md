@@ -2346,6 +2346,10 @@ struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 AppointmentsPerDay = 2;
 
+	/** In-game hours each one takes, there and back. The clock runs on, an hour at a time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
+	int32 AppointmentHours = 2;
+
 	/** Appointments left on the day you get out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
 	int32 FirstDayAppointments = 1;
@@ -2444,7 +2448,7 @@ struct FELONIOUSACTIVITY_API FCustodyRulesRow : public FTableRowBase
 
 	/** Shifts of day work a week for any broke player, arrested or not. On bail MaxTimes in DT_DefenseWork counts instead. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")
-	int32 DayWorkPerWeek = 3;
+	int32 DayWorkPerWeek = 2;
 
 	/** In-game days between the regulars who come back after an arrest scared them off. 0: they never do. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Custody")

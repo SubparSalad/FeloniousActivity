@@ -234,9 +234,9 @@ Each system switched off in turn: sales, and money kept after costs, over 16 pla
 - **The police are the Hustler's biggest cost.** Without the case file they'd keep almost three times as much.
 - **Rivals hardly show in the money,** about $13,000 for the Steady player and nothing clear for anyone else.
 - **Off-map buyers matter to the Grower,** and a little to the Steady player.
-- **Honest day work is what keeps the first month alive.** The debt to the Plumber, the rent and the next ounce all fall due before the first crop on day 27. The design only has day work for the week before court.
+- **Honest day work is what keeps the first month alive.** The debt to the Plumber, the rent and the next ounce all fall due before the first crop on day 27. The rules offer it from stage 2 on: `OddJob` in `DT_DefenseWork`, $70 a shift, two shifts a week for anybody with less than $260 (`DayWorkPerWeek` and `BrokeBelowUSD` in `DT_CustodyRules`).
 
-**Lever for the first month:** let day work (`OddJob` in `DT_DefenseWork`, $70 a day) be there from the start, or push the Plumber's due date past the first harvest.
+**Lever for the first month:** a third shift a week, or the Plumber's due date after the first harvest.
 
 ## Every lever, for the Steady player
 
@@ -271,7 +271,7 @@ Try one yourself: add a line to `Tools/balance/long-game-tries.csv` and run `bas
 
 In this order, one at a time, each with a new run:
 
-1. Day work available from day 1. The rules for it are written for stage 2: three shifts a week for anybody with less than $260 (`DayWorkPerWeek` in `DT_CustodyRules`).
+1. Day work available from day 1. The rules for it are written for stage 2: two shifts a week for anybody with less than $260 (`DayWorkPerWeek` in `DT_CustodyRules`). That's $140 of the $160 rent, so a first month without sales would need more than this.
 2. Power and smell evidence that grows with the grow.
 
 None of these matter before stage 2.
@@ -288,6 +288,8 @@ None of these matter before stage 2.
 | Renting, moving in, late bills and rooms for plants ([the town](../world/README.md#getting-a-place-and-keeping-it)) | | |
 
 **The numbers on this page are from just before places had rules of their own.** Until then rent and rooms were stand-ins. A check of 80 playthroughs each, with the real rules, and with the stand-ins on the same day's code, left the steady player's car on day 48, moved the first hire from day 143 to 146 and Boss from day 211 to 207, and left the hustler's laundromat on day 58. No milestone of any of the six players moved by more than five days. The next full run fills these tables in again.
+
+**Since then, day work has a limit and the bank has a cash machine.** The simulated players now work two days a week at most, and only with less than $260, as `DT_CustodyRules` says. In 80 playthroughs each, two shifts and three gave the same days to within a few for everybody who sells, so the first month isn't too hard. The careless player loses the room in 9 of 80 instead of 3, after three arrests or more. Players also take the rent out of the bank when a search has emptied the jar. Before, 7 in 80 steady players and 33 in 80 hustlers lost the room that way, with thousands in the bank.
 
 Most guesses are rows in `Tools/balance/long-game.csv` marked *Stand-in*, and can be changed there. A few rules about how these players behave are in `Tools/balance/LongGame.cpp` itself: a day of honest work leaves 40% of the day, nobody buys a car before 8 customers and a full first tent, somebody is hired when they look likely to bring in a quarter more than their wage, a runner who brings in less than four fifths of it after three weeks is let go, nobody walks a delivery while they hear police are asking about them, people with more texts than evenings turn down the small bags, and a trip to the truck stop needs 112 g to spare.
 

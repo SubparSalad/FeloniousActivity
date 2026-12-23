@@ -296,7 +296,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       const parts = [];
       for (const [changes, entries] of alike) {
         const text = await replay([], entries);
-        const heading = changes ? `Played by other numbers\n${changes}\n\n` : alike.size > 1 ? "Played by the game's own numbers\n\n" : '';
+        const heading = changes ? `Played in the Sandbox\n${changes}\n\n` : alike.size > 1 ? "Played by the game's own numbers\n\n" : '';
         parts.push(heading + text);
       }
       return parts.join('\n\n');

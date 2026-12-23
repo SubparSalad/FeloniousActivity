@@ -191,6 +191,8 @@ SIM_TEST("switched off, every money call answers Off, sends nothing and changes 
 	EXPECT_TRUE(DepositCash(Money, Off, Dollars(50000), Signals) == EResult::Off, "DepositCash is off");
 	EXPECT_TRUE(PayCash(Money, Off, Car, Signals) == EResult::Off, "PayCash is off");
 	EXPECT_TRUE(PayFromBank(Money, Off, Dollars(1)) == EResult::Off, "PayFromBank is off");
+	FCents Jar = 0;
+	EXPECT_TRUE(TakeOutCash(Money, Off, Dollars(1), Jar) == EResult::Off && Jar == 0, "TakeOutCash is off");
 	EXPECT_TRUE(BuyFront(Money, Off, 0, Front) == EResult::Off && Front == -1, "BuyFront is off and opens nothing");
 	EXPECT_TRUE(SetOpenHours(Money, Off, 0, 100) == EResult::Off, "SetOpenHours is off");
 	EXPECT_TRUE(BuyMachines(Money, Off, 0, 1) == EResult::Off, "BuyMachines is off");
@@ -323,6 +325,24 @@ SIM_TEST("cash payments to a seller who reports add up within the related-paymen
 	EXPECT_TRUE(PayFromBank(Money, Setup(), Money.Bank + 1) == EResult::NotEnoughMoney, "the bank can't pay more than it holds");
 	EXPECT_TRUE(Pay(0, 1, true, true) == EResult::BadAmount, "a payment of nothing is refused");
 	EXPECT_TRUE(CoverMeter(Money, Setup()).Visible == Limit * 12 / 10, "only the visible payments (the car) count against Cover");
+}
+
+SIM_TEST("the cash machine moves clean money to the jar, cent for cent, and putting it back is a deposit like any other")
+{
+	FMoney Money = NewMoney(Setup(), At(1, 7));
+	Money.Bank = Dollars(500);
+	const FCents Cover = CoverMeter(Money, Setup()).Visible;
+	FCents Jar = Dollars(12);
+	EXPECT_TRUE(TakeOutCash(Money, Setup(), Dollars(160), Jar) == EResult::Done, "the rent comes out");
+	EXPECT_TRUE(Jar == Dollars(172) && Money.Bank == Dollars(340), "what leaves the bank is in the jar");
+	EXPECT_TRUE(CoverMeter(Money, Setup()).Visible == Cover, "taking it out needs no explaining");
+	EXPECT_TRUE(TakeOutCash(Money, Setup(), Dollars(341), Jar) == EResult::NotEnoughMoney, "no more than the bank holds");
+	EXPECT_TRUE(TakeOutCash(Money, Setup(), 0, Jar) == EResult::BadAmount && TakeOutCash(Money, Setup(), -Dollars(5), Jar) == EResult::BadAmount, "and nothing isn't an amount");
+	EXPECT_TRUE(Jar == Dollars(172) && Money.Bank == Dollars(340), "a refusal moves nothing");
+
+	FSignals Signals;
+	EXPECT_TRUE(DepositCash(Money, Setup(), Dollars(160), Signals) == EResult::Done, "it can go back");
+	EXPECT_TRUE(CoverMeter(Money, Setup()).Visible > Cover, "but that's a deposit, and has to be explained again");
 }
 
 SIM_TEST("a front's believable takings are the least of its capacity, its supplies and its customers, and capacity grows with hours and machines")

@@ -67,7 +67,7 @@ Months 9 to 15, with demo version 2.
 | [The stash under the floor](../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short) | ✅ | ✅ | ✅ |  | ✅ | Prepared, waiting for its stage |
 | [Shaky hands after a close call](../Plugins/FeloniousSim/README.md#how-nerve-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
 | [Neighbors who talk, and buyers you can't trust](mechanics/03-the-grapevine.md) | ✅ | ⬜ | ⬜ |  |  | Claude can prepare its numbers and its code |
-| [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ |  |  | Prepared, waiting for its stage |
+| [The case police build](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [After the arrest](after-the-arrest.md) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 | [Learning recipes from the room and from people](../Plugins/FeloniousSim/README.md#how-recipes-are-learned-in-short) | ✅ | ✅ | ✅ | ✅ |  | Prepared, waiting for its stage |
 
@@ -182,6 +182,7 @@ Nothing is held up by these: the designs already follow the suggested answers. T
   - A short court morning comes in stage 2
   - Dialing the one call from memory
   - The week on bail is seven days on any clock
+  - An appointment takes two hours
   - Your guess in the cell
   - A first arrest can't reach prison
   - You can sell while on bail

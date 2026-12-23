@@ -71,7 +71,7 @@ For the page made from [`Tools/prototype`](../../Tools/prototype/README.md). Its
 >
 > - **Your run,** so you can continue. That includes the name you typed for your product.
 > - **A list of what happened each time you played,** with the date and time you started. It keeps the last 20, and makes the playtest report in the menu. The name you typed isn't in it.
-> - **Your settings,** which hints you've already seen, and the numbers you tried under "Try other numbers".
+> - **Your settings,** which hints you've already seen, and the numbers you set in the Sandbox.
 >
 > **I only see any of it if you send it to me.** "Copy the report", "Copy the save" and "Copy my numbers" put it on your clipboard, and you decide where to paste it. A copied save has the name you typed in it.
 >

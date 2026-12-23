@@ -247,6 +247,8 @@ namespace LongGame
 		FCents OuncePrice = 0;
 		double OunceRise = 0.0;
 		FCents DayWorkPays = 0;
+		int DayWorkPerWeek = 0;
+		FCents DayWorkBelow = 0; // for anybody with less than this, cash and bank
 		int GraceAfterRelease = 0;
 
 		FCents CarPrice = 0;
@@ -451,7 +453,10 @@ namespace LongGame
 		World.OunceRise = Game.Number("FullGame", "ContactPriceRisePercent") / 100.0;
 		World.DayWorkPays = Usd(Open(World, Data + "/Custody/DT_DefenseWork.csv").Number("OddJob", "PaysUSD"));
 
-		World.GraceAfterRelease = static_cast<int>(Open(World, Data + "/Custody/DT_CustodyRules.csv").Number("Update2", "GraceDaysAfterRelease"));
+		const FTable Custody = Open(World, Data + "/Custody/DT_CustodyRules.csv");
+		World.GraceAfterRelease = static_cast<int>(Custody.Number("Update2", "GraceDaysAfterRelease"));
+		World.DayWorkPerWeek = static_cast<int>(Custody.Number("Update2", "DayWorkPerWeek"));
+		World.DayWorkBelow = Usd(Custody.Number("Update2", "BrokeBelowUSD"));
 
 		const FTable Gear = Open(World, Data + "/Growing/DT_Equipment.csv");
 		World.StarterLamp = LampFrom(Gear, "Lamp_GC75");

@@ -20,7 +20,7 @@ Every term the guides use, in plain words, grouped by where you'll meet it. Exam
 | **Shader** | A small program that tells the graphics card how to draw something. Unreal compiles thousands of them the first time a project opens, which is why that's slow |
 | **Redirector** | A pointer Unreal leaves behind when you move or rename an asset, so nothing breaks. Clean them up with **Fix Up Redirectors** |
 | **Gray box** / **blockout** | A level built from plain shapes, to test size and feel before any art |
-| **Sandbox** | Your practice project from the first month, outside the repository |
+| **Sandbox** | Your practice project from the first month, outside the repository. The browser prototype's title screen has a **Sandbox** too: there it's the page where you set your own rent, prices and growth for a run |
 
 ## Things in a level
 
@@ -171,6 +171,7 @@ The words [stage 2's weeks](build-weeks/README.md#stage-2-heat-police-and-what-c
 | **Task** | What a state does while it's active, such as walking somewhere. Ours start with `STT_` |
 | **Transition** | An arrow out of a state: when this happens, go there |
 | **Enter condition** | A test at a state's door. If it's false, the tree doesn't go in |
+| **Next Selectable State** | An arrow that tries the states underneath, from the top, and takes the first one whose enter condition says yes |
 | **Schema** | What kind of thing a StateTree is for. Ours use the one for AI |
 | **AI Controller** | What drives a character nobody's playing. It holds the StateTree. Only the server has it |
 | **Nav mesh** | The green floor you see when you press **P**: everywhere characters know they can walk |
@@ -180,6 +181,7 @@ The words [stage 2's weeks](build-weeks/README.md#stage-2-heat-police-and-what-c
 | **Post process material** | A material laid over the whole picture, like the peephole's round edge |
 | **Scene Capture** | A second camera whose picture goes into a texture instead of on the screen, like the booking photo |
 | **Render target** | The texture that picture lands in |
+| **Widget component** | A screen that lies in the world, like the case file on the table. One of its pixels is a centimeter, so it always needs scaling down |
 | **Kit** | A few pieces that snap together on a grid to make many buildings |
 | **Level Instance** | A small level placed inside another, like a stamp. Change it once and every copy changes |
 | **Packed Level Actor** | A Level Instance melted into one cheap object, for plain models only |

@@ -87,8 +87,10 @@ class Tables:
         self.case_rules = read("Law/DT_CaseRules.csv").get(stage) or read("Law/DT_CaseRules.csv")["Stage3"]
         self.skill_rules = read("Progression/DT_SkillRules.csv")["Standard"]
         self.bills = read("Economy/DT_Bills.csv")
+        self.packages = read("Economy/DT_PackageSizes.csv")
         self.pacing = read("Progression/DT_Pacing.csv")
         self.equipment = read("Growing/DT_Equipment.csv")
+        self.game = read("Core/DT_GameRules.csv")["FullGame"]
 
     def here(self, row):
         """Is this row's release already in the game at this stage?"""
@@ -320,6 +322,22 @@ def main():
     if play_hours(tables, week) > MAX_HOURS_AT_HOME:
         problems.append(f"the week on bail takes {play_hours(tables, week):.1f} real hours on the default clock; the promise is {MAX_HOURS_AT_HOME}.")
 
+    # An appointment takes hours off the day, but never the evening, and it never breaks a curfew by itself.
+    hours = number(tables.rules, "AppointmentHours")
+    away = hours * number(tables.rules, "AppointmentsPerDay")
+    daytime = number(tables.game, "VisitFirstHour") - number(tables.game, "WakeUpHour")
+    clock = next(row for row in tables.pacing.values() if row["bDefaultSolo"] == "True")
+    out.append(f"An appointment takes {hours:g} in-game hours, {hours * number(clock, 'RealMinutesPerGameDay') / 24:g} real minutes on the default clock. "
+               f"A full day of them takes {away:g} of the {daytime:g} hours between waking up and the first knock.")
+    out.append("")
+    if away * 2 > daytime:
+        problems.append(f"a full day of appointments takes {away:g} hours, more than half of the {daytime:g} between waking up and the first knock.")
+    curfew = number(later.conditions["Curfew"], "FromHour")
+    for name, row in later.conditions.items():
+        if number(row, "Appointments") and later.here(row) and number(row, "ToHour") + number(row, "Appointments") * hours > curfew:
+            problems.append(f"{name}: somebody who goes at the last minute is home at {number(row, 'ToHour') + number(row, 'Appointments') * hours:g}, "
+                            f"after the {curfew:g} o'clock curfew.")
+
     # 2. Money and time for a player with nothing.
     for stage in (tables, later):
         for severity in range(1, 6):
@@ -361,18 +379,20 @@ def main():
     if shifts + spots > free:
         problems.append(f"a broke player on supervised release needs {shifts:g} shifts for rent and new gear and {spots} "
                         f"appointments for their lawyer, but only has {free}.")
-    # Off bail, day work is a few shifts a week for anybody who's broke, arrested or not.
+    # Off bail, day work is a few shifts a week for anybody who's broke, arrested or not. It doesn't have
+    # to pay the whole rent, but with one eighth sold it does: a single customer is a way back.
+    sale = number(tables.packages["Eighth"], "StreetPriceUSD")
     weekly = number(tables.rules, "DayWorkPerWeek")
     after_stay = min(number(tables.rules, "GraceDaysAfterRelease") * number(tables.rules, "AppointmentsPerDay"), weekly) * pay
     owed = number(tables.rules, "RentWeeksOwedAfterStay") * rent
-    if owed > after_stay:
-        problems.append(f"after a stay in county a player owes ${owed:g} rent, but can only earn ${after_stay:g} before the "
-                        f"landlord's grace runs out.")
-    if owed + gear > after_stay + weekly * pay:
-        problems.append(f"after a stay in county the rent and new gear cost ${owed + gear:g}, but day work only pays "
-                        f"${after_stay + weekly * pay:g} by the end of the week after.")
+    if owed > after_stay + sale:
+        problems.append(f"after a stay in county a player owes ${owed:g} rent, but day work and one eighth sold only make "
+                        f"${after_stay + sale:g} before the landlord's grace runs out.")
+    if owed + gear > after_stay + sale + weekly * pay:
+        problems.append(f"after a stay in county the rent and new gear cost ${owed + gear:g}, but day work and one eighth "
+                        f"sold only make ${after_stay + sale + weekly * pay:g} by the end of the week after.")
     out.append(f"With nothing: {shifts:g} shifts cover the rent and new gear in the week on bail. After a stay in county, "
-               f"${after_stay:g} can be earned before the ${owed:g} rent is late, and new gear the week after. The court's ${costs:g} comes in parts and never takes the last ${broke:g}.")
+               f"day work pays ${after_stay:g} before the ${owed:g} rent is late, one eighth sold is ${sale:g} more, and new gear comes the week after. The court's ${costs:g} comes in parts and never takes the last ${broke:g}.")
     out.append("")
     if number(tables.work["OddJob"], "PaysUSD") != pay:
         problems.append("OddJob in DT_DefenseWork must pay OddJobPayUSD from DT_CustodyRules.")

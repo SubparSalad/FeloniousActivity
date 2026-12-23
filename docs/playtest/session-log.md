@@ -38,7 +38,7 @@ Each line starts with three numbers and a name:
 | What happened | `Order.Requested` | The same dotted names as the shared event list |
 | Details | `order=1 customer=Lenny` | Whatever that kind of line needs |
 
-A line that begins with `#` is a note, and the replay skips it. One kind counts: a run of the [browser prototype](../../Tools/prototype/README.md#try-a-different-number) with its sliders moved begins with a line such as `# numbers Rent=200 GrowSpeed=28`. `Tools/replay-session.sh` then plays it by those numbers and reports it apart from the others.
+A line that begins with `#` is a note, and the replay skips it. One kind counts: a run from the [browser prototype's Sandbox](../../Tools/prototype/README.md#try-a-different-number) begins with a line such as `# numbers Rent=200 GrowSpeed=28`. `Tools/replay-session.sh` then plays it by those numbers and reports it apart from the others.
 
 ## Start a log
 

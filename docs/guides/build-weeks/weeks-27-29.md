@@ -143,7 +143,7 @@ A day is now 24 real minutes at normal speed. For testing, set `RealMinutesPerGa
    >
    > Every PC gets the list of owned rows and an On Gear Changed event, so my Blueprints can show or hide a thing. Give me an Is Gear Owned node that works on every PC. Add a page to WBP_Phone called WBP_PhoneGear: a button for it on the home page, and one WBP_PhoneGearRow per thing with its name, price and one line from DT_Equipment's Notes rewritten for players as rows of DT_ScreenText. The button is grey with a reason when it can't be bought. Leave the layout to me.
    >
-   > Turn gear into numbers for the rest of the week: a function on the server that lists every running machine's NoiseDb and PowerWatts, and every owned thing's SmellReductionPercent, from DT_Equipment. No tuning number in a Blueprint. Add a fa.GiveGear console command. Add a test, break it once, put it back. Tell me what's left for me.
+   > Turn gear into numbers for the rest of the week: a function on the server that lists every running machine's NoiseDb and PowerWatts, and every owned thing's SmellReductionPercent, from DT_Equipment. No tuning number in a Blueprint. Add two console commands for testing, on the server only: fa.GiveGear with a DT_Equipment row, and fa.Cash, which sets the jar to that many dollars. Add a test, break it once, put it back. Tell me what's left for me.
 
 2. When it builds, reimport `DT_ScreenText`.
 
@@ -181,7 +181,7 @@ Then make them come and go with what you own:
 
 ### Part 4: Test it
 
-1. Give yourself the money: `BP_Player`'s old test key 9, or ask Claude for `fa.Cash 300`.
+1. Give yourself the money: `fa.Cash 300` puts exactly $300 in the jar.
 2. Order the clip fan and the curtains. The jar drops by both prices. Nothing arrives today.
 3. Sleep. In the morning a box is by the door. Hold E: the fan is on the shelf, blades turning, and the curtains hang at the window.
 4. Order something twice: the button is grey and says you own it.

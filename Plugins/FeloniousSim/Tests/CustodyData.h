@@ -133,6 +133,7 @@ namespace SimTest
 			Out.bEnabled = true;
 			Out.BailWeekDays = Whole("BailWeekDays");
 			Out.AppointmentsPerDay = Whole("AppointmentsPerDay");
+			Out.AppointmentHours = Whole("AppointmentHours");
 			Out.FirstDayAppointments = Whole("FirstDayAppointments");
 			Out.GuessAppointments = Whole("GuessAppointments");
 			Out.SmallEventsPerWeek = Whole("SmallEventsPerWeek");

@@ -661,6 +661,45 @@ SIM_TEST("the bondsman calls once a day at any hour, and two calls you don't pic
 	EXPECT_TRUE(Deaf.Last(EEventType::Revoked)->Minute < At(Deaf.Custody.Terms.FirstDay + 6, 0), "on day 6");
 }
 
+SIM_TEST("an appointment takes two hours: a late class is home by curfew, and the bondsman's call comes along")
+{
+	FRun Run;
+	EXPECT_TRUE(BackAt(Run.Custody, Run.Data()) == Run.Custody.Minute + 2 * MinutesPerHour && BackAt(Run.Custody, Run.Data(), 0) == Run.Custody.Minute, "two hours, and none for a rule kept at home");
+	EXPECT_TRUE(BackAt(Run.Custody, FData{}) == Run.Custody.Minute, "none before its stage");
+	const int Curfew = Run.Data().RuleRows[static_cast<int>(ERule::Curfew)].FromHour;
+	for (const ERule Rule : { ERule::CheckIn, ERule::Classes })
+	{
+		Run.Custody.Minute = At(20, Run.Data().RuleRows[static_cast<int>(Rule)].ToHour) - 1;
+		EXPECT_TRUE(BackAt(Run.Custody, Run.Data()) <= At(20, Curfew), "out the door at the last minute, and home before curfew");
+	}
+
+	// Out twice a day, picking up wherever the call finds you.
+	FRun Bond;
+	Bond.Cash = Dollars(1500);
+	Bond.Arrest(Raid, RaidWarrant);
+	Bond.Choose("Bondsman");
+	PayBond(Bond.Custody, Bond.Cash);
+	int Away = 0;
+	const auto Hourly = [&Bond, &Away](FMinute Until, bool bOut)
+	{
+		while (Bond.Custody.Minute < Until)
+		{
+			Bond.Go(std::min(Until, Bond.Custody.Minute + MinutesPerHour));
+			Away += AnswerBondCall(Bond.Custody) == EResult::Done && bOut ? 1 : 0;
+		}
+	};
+	for (int Day = 2; Day <= 7; ++Day)
+	{
+		for (const int Hour : { 9, 13 })
+		{
+			Hourly(At(Bond.Custody.Terms.FirstDay + Day - 1, Hour), false);
+			EXPECT_TRUE(Bond.Work(Day <= 3 ? "OddJob" : Day <= 4 ? "HelpOut" : Day <= 5 ? "AskForALetter" : "WriteAStatement") != EResult::NoAppointments, "one in the morning, one in the afternoon");
+			Hourly(BackAt(Bond.Custody, Bond.Data()), true);
+		}
+	}
+	EXPECT_TRUE(Away > 0 && Bond.Custody.Terms.Strikes == 0 && Bond.Count(EEventType::RuleBroken) == 0, "nobody misses a call by being out: " + std::to_string(Away) + " came while they were");
+}
+
 SIM_TEST("missing the bond's second payment is a strike with supervised release's rules on top, and paying late lifts only the debt")
 {
 	FRun Run;
@@ -1141,7 +1180,7 @@ SIM_TEST("a fine is paid in parts, a late part is a phone call and then a hand a
 	EXPECT_TRUE(Good.Count(EEventType::FineCall) == 1, "and not a third");
 }
 
-SIM_TEST("day work is there for anybody who's broke, three shifts a week, whether they were ever arrested or not")
+SIM_TEST("day work is there for anybody who's broke, two shifts a week, whether they were ever arrested or not")
 {
 	const FCents Pay = Load().Data.Work[Load().Work("OddJob")].Pays;
 	const auto Week = [](FRun& Run, FCents Keep)
@@ -1161,7 +1200,7 @@ SIM_TEST("day work is there for anybody who's broke, three shifts a week, whethe
 	const auto Monday = [](FRun& Run) { Run.Go(static_cast<FMinute>((CaseSim::DayOf(Run.Custody.Minute) - 1) / DaysPerWeek + 1) * DaysPerWeek * MinutesPerDay); };
 	FRun Never;
 	Monday(Never);
-	EXPECT_TRUE(Week(Never, 0) == 3 && Week(Never, 0) == 3, "three every week, however fast the money goes");
+	EXPECT_TRUE(Week(Never, 0) == 2 && Week(Never, 0) == 2, "two every week, however fast the money goes");
 	Never.Cash = Never.Data().Rules.BrokeBelow;
 	EXPECT_TRUE(Never.Work("OddJob") == EResult::NotNow, "none for somebody who isn't broke");
 	Never.Cash -= 1;
@@ -1175,7 +1214,7 @@ SIM_TEST("day work is there for anybody who's broke, three shifts a week, whethe
 	}
 	Monday(Caught);
 	Caught.Cash = 0;
-	EXPECT_TRUE(Week(Caught, 0) == 3 && Week(Caught, 0) == 3, "an arrest doesn't bring a job with it");
+	EXPECT_TRUE(Week(Caught, 0) == 2 && Week(Caught, 0) == 2, "an arrest doesn't bring a job with it");
 	EXPECT_TRUE(Caught.Work("EveningClass") == EResult::NotNow, "and there's no judge left to look good for");
 }
 
@@ -1266,7 +1305,8 @@ SIM_TEST("county runs its days in solo and ends with your scenes in co-op, with 
 			return Shifts;
 		};
 		const int First = WorkFor(3);
-		EXPECT_TRUE(First >= 3 && First <= 4 && Run.Cash >= Dollars(160), "enough for a week's rent before it's late");
+		Run.Cash += Dollars(35); // one eighth sold
+		EXPECT_TRUE(First >= 2 && First <= 4 && Run.Cash >= Dollars(160), "with one eighth sold, enough for a week's rent before it's late");
 		Run.Cash -= Dollars(160);
 		WorkFor(7);
 		EXPECT_TRUE(Run.Cash >= Dollars(98), "and for a new start in the week after");
