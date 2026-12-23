@@ -83,21 +83,39 @@ namespace
 		}
 	}
 
-	// Hands over the bag this order asks for: at the lowest price there is, which everybody pays,
-	// or half way from what they usually pay to the most they would, so that they haggle.
-	EEconomyOfferResult HandOverTheBag(UEconomyComponent& Economy, const FDoorTables& Tables, const FEconomyOrderView& Order, bool bToHaggle)
+	// Whether this visitor should haggle. The weeks below decide it by the order's number.
+	bool ShouldHaggle(int32 OrderId)
+	{
+		return OrderId % 3 == 1;
+	}
+
+	// The price is fixed when somebody knocks, so it's set on the phone for whoever is due next:
+	// the lowest there is, which everybody pays, or half way from what they usually pay to the
+	// most they would, so that they haggle.
+	template <typename ToHaggleType>
+	void SetPriceForNextKnock(UEconomyComponent& Economy, const FDoorTables& Tables, ToHaggleType ToHaggle)
+	{
+		const FEconomyView View = Economy.GetView();
+		const FEconomyOrderView* Next = nullptr;
+		for (const FEconomyOrderView& Order : View.Orders)
+		{
+			if (!IsAtDoor(Order) && (Next == nullptr || Order.VisitMinute < Next->VisitMinute))
+			{
+				Next = &Order;
+			}
+		}
+		const FCustomerRow* Customer = Next == nullptr ? nullptr : Tables.Money.Customers->FindRow<FCustomerRow>(Next->Customer, TEXT("DoorVisitorsTest"));
+		if (Customer != nullptr)
+		{
+			Economy.SetPricePerGram(ToHaggle(Next->OrderId) ? (Customer->PaysPerGramUSD + Customer->HaggleLimitPerGramUSD) / 2.f : 0.f);
+		}
+	}
+
+	// Hands over the bag this order asks for.
+	EEconomyOfferResult HandOverTheBag(UEconomyComponent& Economy, const FDoorTables& Tables, const FEconomyOrderView& Order)
 	{
 		const FPackageSizeRow* Size = Tables.Money.PackageSizes->FindRow<FPackageSizeRow>(Order.Package, TEXT("DoorVisitorsTest"));
-		const FCustomerRow* Customer = Tables.Money.Customers->FindRow<FCustomerRow>(Order.Customer, TEXT("DoorVisitorsTest"));
-		if (Size == nullptr || Customer == nullptr)
-		{
-			return EEconomyOfferResult::NotAtDoor;
-		}
-		const float UsualPrice = Economy.GetView().PricePerGramUSD;
-		Economy.SetPricePerGram(bToHaggle ? (Customer->PaysPerGramUSD + Customer->HaggleLimitPerGramUSD) / 2.f : 0.f);
-		const EEconomyOfferResult Result = Economy.DebugOfferBag(Order.OrderId, Size->Grams);
-		Economy.SetPricePerGram(UsualPrice);
-		return Result;
+		return Size == nullptr ? EEconomyOfferResult::NotAtDoor : Economy.DebugOfferBag(Order.OrderId, Size->Grams);
 	}
 
 	// How far the visit had got when the game was quit.
@@ -146,6 +164,7 @@ bool FDoorQuitAndPlayAgainTest::RunTest(const FString& Parameters)
 				for (int32 Hour = 0; Hour < 14 * 24 && Hallway->Figures.IsEmpty(); ++Hour)
 				{
 					AcceptEveryOrder(*Hallway->Economy);
+					SetPriceForNextKnock(*Hallway->Economy, Tables, [Moment](int32) { return Moment == EDoorMoment::Haggling; });
 					Hallway->Economy->AdvanceGameMinutes(60);
 				}
 				if (!TestTrue(Case + TEXT("One customer walked in and knocked once"), Hallway->Figures.Num() == 1 && Hallway->Figures[0].bWalkedIn
@@ -162,7 +181,7 @@ bool FDoorQuitAndPlayAgainTest::RunTest(const FString& Parameters)
 				if (Moment == EDoorMoment::Haggling)
 				{
 					TestTrue(Case + TEXT("They made a counter-offer"),
-						HandOverTheBag(*Hallway->Economy, Tables, Hallway->Economy->GetView().Orders[0], true) == EEconomyOfferResult::Haggling);
+						HandOverTheBag(*Hallway->Economy, Tables, Hallway->Economy->GetView().Orders[0]) == EEconomyOfferResult::Haggling);
 				}
 			}
 
@@ -192,7 +211,7 @@ bool FDoorQuitAndPlayAgainTest::RunTest(const FString& Parameters)
 			Economy.AdvanceGameMinutes(1);
 			TestTrue(Case + TEXT("A minute later there is still that one figure"), Hallway->Figures.Num() == 1 && Hallway->FiguresMade == 1);
 
-			const EEconomyOfferResult Result = Moment == EDoorMoment::Haggling ? Economy.AnswerHaggle(Knock.OrderId, false) : HandOverTheBag(Economy, Tables, Order, false);
+			const EEconomyOfferResult Result = Moment == EDoorMoment::Haggling ? Economy.AnswerHaggle(Knock.OrderId, false) : HandOverTheBag(Economy, Tables, Order);
 			TestTrue(Case + TEXT("They can still be sold to"), Result == EEconomyOfferResult::Sold);
 			TestTrue(Case + TEXT("And then nobody stands there"), Hallway->Figures.IsEmpty() && Hallway->FiguresMade == 1);
 		}
@@ -282,7 +301,7 @@ namespace
 			{
 				continue;
 			}
-			const bool bToHaggle = Order.OrderId % 3 == 1;
+			const bool bToHaggle = ShouldHaggle(Order.OrderId);
 			if (!Order.bDoorAnswered)
 			{
 				Hallway.OpenDoorTo(Order.OrderId);
@@ -300,7 +319,7 @@ namespace
 			}
 			else
 			{
-				HandOverTheBag(Economy, Tables, Order, bToHaggle);
+				HandOverTheBag(Economy, Tables, Order);
 			}
 		}
 	}
@@ -378,6 +397,7 @@ namespace
 			{
 				AcceptEveryOrder(Economy);
 				WelcomeVisitors(*Hallway, Tables);
+				SetPriceForNextKnock(Economy, Tables, ShouldHaggle);
 				if (!Check(TEXT("a welcome")))
 				{
 					return false;

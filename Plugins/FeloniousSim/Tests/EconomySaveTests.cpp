@@ -870,6 +870,7 @@ SIM_TEST("a save made in version 1 with somebody at the door, loaded in version 
 	FEvents Events;
 	size_t Seen = 0;
 	FEvents Knocks;
+	SetPricePerGram(Economy, Old, Old.Rules.PlayerMinPricePerGram); // cheap enough for anybody, and fixed at the knock
 	while (Knocks.empty() && Economy.Minute < 30 * MinutesPerDay)
 	{
 		const size_t Before = Events.size();
@@ -906,7 +907,6 @@ SIM_TEST("a save made in version 1 with somebody at the door, loaded in version 
 			"the old save loads in version 3: " + Problem);
 		EXPECT_TRUE(SimTest::EventTexts(VisitorsAtDoor(Loaded, New)) == SimTest::EventTexts(Knocks),
 			"the knock is the same one:\n      " + SimTest::EventTexts(VisitorsAtDoor(Loaded, New)) + "\n    was\n      " + SimTest::EventTexts(Knocks));
-		SetPricePerGram(Loaded, New, New.Rules.PlayerMinPricePerGram); // cheap enough for anybody, however long they say they waited
 		FEvents After;
 		const FBag Bag{ New.PackageSizes[static_cast<size_t>(Knocks[0].Package)].Grams, PlantSim::EGrade::Good, 100.f };
 		const EOfferResult Result = OfferBag(Loaded, New, Knocks[0].OrderId, Bag, After);
