@@ -658,3 +658,35 @@ SIM_TEST("the product save in Tests/Fixtures/ProductVersion1 still loads (saves 
 	EXPECT_TRUE(Scale.Pan.TrueGrams == 0.75f && Scale.Random.State == 0xC0DE5EEDu, "the buds on the pan and the scale's random stream");
 	EXPECT_TRUE(Scale.Gear == GearSim::FGear{}, "a scale from before any of them drifted reads true");
 }
+
+SIM_TEST("an early seed keeps its hour through a save, and the new save fields keep their numbers")
+{
+	FPlantSave Pot;
+	Pot.bHasPlant = true;
+	Pot.StrainRow = "ShortNotice";
+	Pot.RulesRow = "GrowersCut";
+	Pot.Plant.RipenShift = -0.5f; // below 0: an early seed
+	const FSection Section = WritePlant(Pot);
+	FPlantSave Back;
+	std::string Problem;
+	EXPECT_TRUE(ReadPlant(Section, Back, Problem) && Back.Plant.RipenShift == -0.5f, "it is still early after a load: " + Problem);
+
+	// These numbers are in players' save files (Saving.md: never change or reuse one).
+	FFieldReader Model;
+	float Value = 0.f;
+	EXPECT_TRUE(FFieldReader(Section.Payload).ReadObject(4, Model) && Model.ReadFloat(30, Value) && Value == -0.5f,
+		"the seed's hour is field 30 of the pot's plant");
+
+	FBatchSave Tray;
+	Tray.bHasBatch = true;
+	Tray.RulesRow = "GrowersCut";
+	Tray.Batch.CutRipeness = 1.25f;
+	EXPECT_TRUE(FFieldReader(WriteBatch(Tray).Payload).ReadObject(3, Model) && Model.ReadFloat(17, Value) && Value == 1.25f,
+		"the cut's ripeness is field 17 of the tray's batch");
+
+	PlantSim::FQuality Quality;
+	Quality.CutRipeness = 0.75f;
+	FFieldWriter Card;
+	WriteQuality(Card, Quality);
+	EXPECT_TRUE(FFieldReader(Card.Bytes()).ReadFloat(12, Value) && Value == 0.75f, "and field 12 of a bag's report card");
+}
