@@ -250,6 +250,7 @@ namespace PlantSim
 		inline constexpr std::uint32_t NightBroken = 1u << 4;       // a flowering plant's night was too short or interrupted
 		inline constexpr std::uint32_t GrewMaleFlowers = 1u << 5;   // broken nights made a female grow male flowers
 		inline constexpr std::uint32_t MaleFlowersOpened = 1u << 6; // they opened: the plant now sheds pollen and seeds itself
+		inline constexpr std::uint32_t SeededItself = 1u << 7;      // her own pollen reached her buds (AdvancePlantHour, StrainGenetics.h)
 	}
 
 	// What went wrong with a grow that a buyer can tell from the bud. The plant counts the stress

@@ -9,6 +9,7 @@
 #include "Core/PresetRows.h"
 #include "Growing/StrainGeneticsColumns.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace PlantSim
@@ -306,7 +307,7 @@ namespace PlantSim
 		Genome.AutoflowerCopies[0] = bAuto;
 		Genome.AutoflowerCopies[1] = bAuto;
 
-		if (Random.Chance(Stable))
+		if (Rules.bTrueToType || Random.Chance(Stable))
 		{
 			Genome.ScentCopies[0] = Line.Scent;
 			Genome.ScentCopies[1] = Line.Scent;
@@ -318,7 +319,7 @@ namespace PlantSim
 		}
 		Genes.Scent = ShownScent(Genome, Rules, Random);
 
-		Genome.bMale = !Random.Chance(Line.FemaleChancePercent / 100.f);
+		Genome.bMale = !Random.Chance(Line.FemaleChancePercent / 100.f) && !Rules.bTrueToType;
 		RollLuck(Genes, Random);
 		return Genes;
 	}
@@ -511,18 +512,28 @@ namespace PlantSim
 		return HasOpenMaleFlowers(Plant) && Pollinate(Genes, Plant, Genes, Plant, Rules);
 	}
 
+	std::uint32_t AdvancePlantHour(FPlant& Plant, FPlantGenes& Genes, const FGeneticsRules& GeneticsRules, const FRules& Rules,
+		const FLight& Light, const FSurroundings& Surroundings)
+	{
+		const std::uint32_t Events = AdvanceGameHour(Plant, Express(Genes, GeneticsRules), Rules, Light, Surroundings);
+		return SelfSeed(Genes, Plant, GeneticsRules) ? Events | Event::SeededItself : Events;
+	}
+
 	int SeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
 	{
 		if (!Genes.bSeeded || !(Plant.BudGrams > 0.f) || !(Plant.FlowerProgress > 0.f))
 		{
 			return 0;
 		}
-		// Bud growth is spread evenly over flowering, so the share grown since the
-		// pollen arrived is the share of flowering since then.
+		// Counted as if buds grew evenly over flowering: the share grown since the pollen
+		// arrived is the share of flowering since then. Broken nights slow the buds, and a
+		// seed that ripens late grows on past the end, so there it is only near.
 		const float Progress = Plant.FlowerProgress < 1.f ? Plant.FlowerProgress : 1.f;
 		const float SinceShare = Clamp01((Progress - Genes.PollinatedAtProgress) / Progress);
 		const float Seeds = Rules.SeedsPerSeededGram * Plant.BudGrams * SinceShare;
-		return Seeds > 0.f ? static_cast<int>(std::floor(Seeds + 0.5f)) : 0;
+		// The harvest is called seeded as soon as seeds slowed its buds (Harvest), and then there is one to find.
+		const float Fewest = Rules.SeedsPerSeededGram > 0.f && Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] > 0.f ? 1.f : 0.f;
+		return static_cast<int>(std::max(Fewest, std::floor(Seeds + 0.5f)));
 	}
 
 	bool ReverseSex(FPlantGenes& Female, const FPlant& Plant, const FGeneticsRules& Rules)

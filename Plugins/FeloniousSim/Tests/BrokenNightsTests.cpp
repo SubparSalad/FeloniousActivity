@@ -4,11 +4,14 @@
 // numbers, is tested in PlantModelTests.cpp.
 
 #include "TestFramework.h"
+#include "GeneticsData.h"
 #include "PlantData.h"
 
 #include "Day/BudStory.h"
 #include "Day/DayModel.h"
 #include "Growing/PlantModel.h"
+#include "Growing/StrainGenetics.h"
+#include "Saving/SaveSections.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -35,6 +38,21 @@ namespace
 	{
 		static const FRules Rules = SimTest::WithFeedingAndLoupe(Tables().RulesRow("GrowersCut"));
 		return Rules;
+	}
+
+	const SimTest::FGeneticsData& Genetics()
+	{
+		static const SimTest::FGeneticsData Loaded = []
+		{
+			const char* Root = std::getenv("SIM_REPO_ROOT");
+			return SimTest::LoadGeneticsData(std::string(Root ? Root : ".") + "/Data", Tables());
+		}();
+		return Loaded;
+	}
+
+	const FGeneticsRules& CutGenes()
+	{
+		return Genetics().RulesRow("GrowersCut");
 	}
 
 	const FStrain& Packet(const char* Name = "RentParty")
@@ -91,11 +109,15 @@ namespace
 		std::vector<int> BrokenNights; // 1 is the first night of flowering; the room's light gets in for an hour in the middle of it
 		bool bPicksMaleFlowers = true;
 		int LitHoursInFlower = 12;
+		bool bGenes = false;     // grown from the cut's packet, so pollen counts
+		int SavedEveryHours = 0; // the game is closed and opened again this often; 0 for never
 	};
 
 	struct FGrown
 	{
 		FPlant Plant;
+		FPlantGenes Genes;
+		int SeededAt = -1; // the hour her own pollen reached her
 		int Hours = 0;
 		int FlowersAt = -1;
 		int PeakAt = -1;
@@ -115,10 +137,28 @@ namespace
 		return (ClockOf(Way, Hours) - Way.LampOnAt + HoursPerDay) % HoursPerDay;
 	}
 
+	// The game closed and opened again: what a pot is after its trip through a save.
+	void SaveAndLoad(FGrown& Grown)
+	{
+		SaveSim::FPlantSave Pot;
+		Pot.bHasPlant = true;
+		Pot.StrainRow = "RentParty";
+		Pot.RulesRow = "GrowersCut";
+		Pot.Plant = Grown.Plant;
+		Pot.Genes = Grown.Genes;
+		SaveSim::FPlantSave Back;
+		std::string Problem;
+		EXPECT_TRUE(SaveSim::ReadPlant(SaveSim::WritePlant(Pot), Back, Problem), "the pot loads back: " + Problem);
+		RestoreLine(Back.Genes, Genetics().Line("RentParty"));
+		Grown.Plant = Back.Plant;
+		Grown.Genes = Back.Genes;
+	}
+
 	FGrown GrowToPeak(const FWay& Way, const FRules& Rules = Cut())
 	{
 		const FStrain& Strain = Packet();
 		FGrown Grown;
+		Grown.Genes = SeedFromStrain(Genetics().Line("RentParty"), Way.bGenes ? CutGenes() : FGeneticsRules(), 1);
 		FPlant& Plant = Grown.Plant;
 		Plant = NewPlant(Rules);
 		RollRipening(Plant, Rules, Way.Roll);
@@ -151,8 +191,12 @@ namespace
 				++Night;
 				Closet.bRoomLight = std::count(Way.BrokenNights.begin(), Way.BrokenNights.end(), Night) > 0;
 			}
-			const std::uint32_t Events = AdvanceGameHour(Plant, Strain, Rules, FLight{ bLampOn ? StarterLight() : 0.f, 0.f }, Closet);
+			const std::uint32_t Events = AdvancePlantHour(Plant, Grown.Genes, CutGenes(), Rules, FLight{ bLampOn ? StarterLight() : 0.f, 0.f }, Closet);
 			++Grown.Hours;
+			if (Way.SavedEveryHours > 0 && Grown.Hours % Way.SavedEveryHours == 0)
+			{
+				SaveAndLoad(Grown);
+			}
 			if (Events & Event::NightBroken)
 			{
 				Grown.VerdictsAt.push_back(Grown.Hours);
@@ -163,6 +207,7 @@ namespace
 			First(Grown.LeafAt, Look.bNightLeaves);
 			First(Grown.MaleFlowersAt, Look.bMaleFlowers);
 			First(Grown.PeakAt, Ripeness(Plant, Strain, Rules) >= 1.f);
+			First(Grown.SeededAt, (Events & Event::SeededItself) != 0);
 		}
 		Grown.Grams = Plant.BudGrams;
 		return Grown;
@@ -510,13 +555,155 @@ SIM_TEST("broken nights: a strain that waits for the dark has a best harvest to 
 	FWay Way;
 	Way.BrokenNights = { 1, 2 };
 	Way.bPicksMaleFlowers = false;
-	FPlant Seeded = GrowToPeak(Way).Plant;
-	Seeded.TroubleStress[static_cast<int>(ETrouble::Seeded)] = 1.f;
-	FStrain Weaker = Packet();
-	Weaker.PotencyPercent *= 0.75f; // what seeds do to a plant's strength (StrainGenetics' Express)
+	Way.bGenes = true;
+	const FGrown Seeded = GrowToPeak(Way);
 	FBatch Batch;
-	EXPECT_TRUE(Harvest(Seeded, Weaker, Cut(), 1.f, Batch), "a seeded plant can be cut");
+	EXPECT_TRUE(Harvest(Seeded.Plant, Express(Seeded.Genes, CutGenes()), Cut(), 1.f, Batch), "a seeded plant can be cut");
 	EXPECT_TRUE(DaySim::TellBud(Batch, Best, Packet(), Cut()).Trouble == ETrouble::Seeded, "the bud blames the seeds");
+}
+
+// ---------------------------------------------------------------------------
+// Seeds in the bud
+// ---------------------------------------------------------------------------
+
+SIM_TEST("the cut's packets: every seed is female, smells as its packet says and grows as its strain row says")
+{
+	ExpectTablesLoaded();
+	for (const std::string& Problem : Genetics().Problems)
+	{
+		EXPECT_TRUE(false, Problem);
+	}
+	EXPECT_TRUE(CutGenes().bStrainGenetics && CutGenes().bTrueToType && !CutGenes().bPlayerBreeding, "the cut's plants have genes, true to type, and no breeding");
+	for (const char* Name : { "ShortNotice", "RentParty" })
+	{
+		const FStrainLine& Line = Genetics().Line(Name);
+		int Odd = 0;
+		for (int Index = 0; Index < 2000; ++Index)
+		{
+			const FPlantGenes Seed = SeedFromStrain(Line, CutGenes(), SeedIdFor(7, Index));
+			const FStrain Own = Express(Seed, CutGenes());
+			const FStrain& Row = Line.Strain;
+			const bool bSame = Own.MaxDryYieldGrams == Row.MaxDryYieldGrams && Own.PotencyPercent == Row.PotencyPercent && Own.FloweringDays == Row.FloweringDays
+				&& Own.HeightAtFullFrameCm == Row.HeightAtFullFrameCm && Own.Hardiness == Row.Hardiness && Own.FrameGrowthPerDay == Row.FrameGrowthPerDay
+				&& Own.FloweringType == Row.FloweringType && std::abs(Own.Stability - Row.Stability) < 0.001f;
+			Odd += IsMale(Seed) || Seed.Scent != Line.Scent || !bSame ? 1 : 0;
+		}
+		EXPECT_TRUE(Odd == 0, std::string(Name) + ": seeds that aren't what the packet says");
+	}
+}
+
+SIM_TEST("the cut's seeds change nothing for a grower whose nights are whole, or who picks every male flower")
+{
+	ExpectTablesLoaded();
+	for (const std::vector<int>& Broken : { std::vector<int>(), std::vector<int>{ 1 }, std::vector<int>{ 1, 2 }, std::vector<int>{ 1, 2, 3 } })
+	{
+		FWay Way;
+		Way.BrokenNights = Broken;
+		const FGrown ByRow = GrowToPeak(Way);
+		Way.bGenes = true;
+		const FGrown ByGenes = GrowToPeak(Way);
+		EXPECT_NEAR(ByGenes.Grams, ByRow.Grams, 0.001f, std::to_string(Broken.size()) + " broken: the same weight");
+		EXPECT_TRUE(ByGenes.PeakAt == ByRow.PeakAt, "ripe the same hour");
+		EXPECT_TRUE(ByGenes.SeededAt < 0 && !ByGenes.Genes.bSeeded, "and not a seed in it");
+	}
+}
+
+namespace
+{
+	// What the grows of one set of broken nights came to, with the male flowers left to open.
+	struct FSeededGrows
+	{
+		int Grows = 0;
+		int NeverSeeded = 0;
+		float LeastLost = 1.f; // of the weight of the same grow with whole nights
+		float MostLost = 0.f;
+		float SumLost = 0.f;
+		int FewestSeeds = 1 << 30;
+		int MostSeeds = 0;
+		float SumSeedsPerGram = 0.f;
+		float WeakestPercent = 100.f;
+		float StrongestPercent = 0.f;
+	};
+
+	FSeededGrows LeaveTheMaleFlowers(const std::vector<int>& BrokenNights)
+	{
+		FSeededGrows All;
+		ForEveryWay(BrokenNights, [&](FWay Way, const FGrown& Whole, const FGrown& Picked, const std::string& What)
+		{
+			Way.bGenes = true;
+			Way.bPicksMaleFlowers = false;
+			const FGrown Left = GrowToPeak(Way);
+			const FStrain Own = Express(Left.Genes, CutGenes());
+			FBatch PickedCut;
+			FBatch LeftCut;
+			EXPECT_TRUE(Harvest(Picked.Plant, Packet(), Cut(), 1.f, PickedCut) && Harvest(Left.Plant, Own, Cut(), 1.f, LeftCut), "both can be cut: " + What);
+			const int Seeds = SeedCount(Left.Genes, Left.Plant, CutGenes());
+			const float Lost = 1.f - Left.Grams / Whole.Grams;
+			++All.Grows;
+			All.LeastLost = std::min(All.LeastLost, Lost);
+			All.MostLost = std::max(All.MostLost, Lost);
+			All.SumLost += Lost;
+			EXPECT_TRUE((LeftCut.WorstTrouble == ETrouble::Seeded) == (Seeds > 0), "a harvest called seeded has a seed to find, and no other has: " + What);
+			if (Seeds == 0)
+			{
+				++All.NeverSeeded;
+				return;
+			}
+			EXPECT_GT(Left.SeededAt, Left.MaleFlowersAt, "the flowers show before they open: " + What);
+			EXPECT_LT(Left.Grams, Picked.Grams, "lighter than the picked plant: " + What);
+			EXPECT_LE(LeftCut.PotencyPercent, PickedCut.PotencyPercent, "and never stronger: " + What); // by how much is for the tests below
+			EXPECT_TRUE(PickedCut.WorstTrouble == ETrouble::BrokenNights, "whose buds are only airy: " + What);
+			All.FewestSeeds = std::min(All.FewestSeeds, Seeds);
+			All.MostSeeds = std::max(All.MostSeeds, Seeds);
+			All.SumSeedsPerGram += static_cast<float>(Seeds) / Left.Grams;
+			All.WeakestPercent = std::min(All.WeakestPercent, LeftCut.PotencyPercent);
+			All.StrongestPercent = std::max(All.StrongestPercent, LeftCut.PotencyPercent);
+		});
+		std::printf("  nights %d and %d broken and nobody picking: %.1f%% to %.1f%% of the weight lost, %.1f%% on average; %d to %d seeds, %.2f a gram; %.1f%% to %.1f%% strong; %d of %d not seeded\n",
+			BrokenNights.front(), BrokenNights.back(), 100.0 * static_cast<double>(All.LeastLost), 100.0 * static_cast<double>(All.MostLost),
+			100.0 * static_cast<double>(All.SumLost) / All.Grows, All.FewestSeeds, All.MostSeeds,
+			static_cast<double>(All.SumSeedsPerGram) / std::max(1, All.Grows - All.NeverSeeded),
+			static_cast<double>(All.WeakestPercent), static_cast<double>(All.StrongestPercent), All.NeverSeeded, All.Grows);
+		return All;
+	}
+}
+
+SIM_TEST("seeds in the bud: after the first two nights broken, male flowers left to open cost 12 to 30% of the weight and some strength, and leave seeds every time")
+{
+	ExpectTablesLoaded();
+	const FSeededGrows All = LeaveTheMaleFlowers({ 1, 2 });
+	EXPECT_TRUE(All.NeverSeeded == 0, "every one of them has seeds");
+	EXPECT_GE(All.LeastLost, 0.12f, "the least it costs");
+	EXPECT_LE(All.MostLost, 0.30f, "the most it costs");
+	EXPECT_NEAR(All.SumLost / static_cast<float>(All.Grows), 0.21f, 0.02f, "on average");
+	EXPECT_TRUE(All.FewestSeeds >= 2 && All.MostSeeds <= 25, "a few seeds, not a bagful");
+	EXPECT_NEAR(All.SumSeedsPerGram / static_cast<float>(All.Grows), 0.5f, 0.1f, "about one in every second gram");
+	EXPECT_GE(All.WeakestPercent, 13.5f, "the weakest of them");
+	EXPECT_LE(All.StrongestPercent, 15.6f, "and the strongest, against 15.9 unseeded");
+}
+
+SIM_TEST("seeds in the bud: male flowers that only show at the end of flowering leave a few seeds or none")
+{
+	ExpectTablesLoaded();
+	const FSeededGrows All = LeaveTheMaleFlowers({ 2, 3 });
+	EXPECT_GT(All.NeverSeeded, All.Grows / 2, "most are cut before the flowers have done anything");
+	EXPECT_LT(All.NeverSeeded, All.Grows, "but not all");
+	EXPECT_LE(All.MostLost, 0.20f, "it costs less than an early break");
+	EXPECT_LE(All.MostSeeds, 8, "and few seeds form");
+}
+
+SIM_TEST("seeds in the bud: a pot saved and loaded every hour of a seeded grow ends the very same")
+{
+	FWay Way;
+	Way.BrokenNights = { 1, 2 };
+	Way.bPicksMaleFlowers = false;
+	Way.bGenes = true;
+	const FGrown Straight = GrowToPeak(Way);
+	Way.SavedEveryHours = 1;
+	const FGrown Saved = GrowToPeak(Way);
+	EXPECT_TRUE(Straight.SeededAt > 0 && Saved.SeededAt == Straight.SeededAt, "seeded in the same hour");
+	EXPECT_TRUE(Saved.PeakAt == Straight.PeakAt && Saved.Grams == Straight.Grams, "ripe in the same hour, at the same weight");
+	EXPECT_TRUE(SeedCount(Saved.Genes, Saved.Plant, CutGenes()) == SeedCount(Straight.Genes, Straight.Plant, CutGenes()), "with the same seeds in it");
 }
 
 // ---------------------------------------------------------------------------

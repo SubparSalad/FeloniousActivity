@@ -271,6 +271,7 @@ NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
 NOT_SAVED(DaySim::FWindow, FromTables)
 NOT_SAVED(DaySim::FClosetHour, HandedOver, bLampOn, bRoomLight)
+NOT_SAVED(DaySim::FSecondPacket, FromTables) // that it came is the strain's entry in FSuppliesSave::Seeds
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
 NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
 NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables

@@ -240,6 +240,30 @@ namespace DaySim
 		return Hour;
 	}
 
+	// ---- The second seed packet
+
+	bool SecondPacketIsHere(const FSecondPacket& Packet, FMinute Now)
+	{
+		return !Packet.Strain.empty() && Packet.SeedCount > 0
+			&& Now >= EconomySim::StartOfDay(Packet.Day) + static_cast<FMinute>(Packet.Hour) * EconomySim::MinutesPerHour;
+	}
+
+	bool TakeSecondPacket(const FSecondPacket& Packet, FMinute Now, std::map<std::string, std::int32_t>& Seeds,
+		std::map<std::string, std::int32_t>& Items)
+	{
+		if (!SecondPacketIsHere(Packet, Now) || Seeds.count(Packet.Strain) != 0)
+		{
+			return false;
+		}
+		Seeds[Packet.Strain] = Packet.SeedCount;
+		if (!Packet.Gear.empty())
+		{
+			std::int32_t& Owned = Items[Packet.Gear];
+			Owned = std::max(Owned, 1);
+		}
+		return true;
+	}
+
 	// ---- The day so far
 
 	FDay FirstDay(FMinute Now)

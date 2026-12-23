@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -213,6 +214,31 @@ namespace DaySim
 	// the door, the switch or the dial at that same minute. Starts the next hour, which is lit
 	// from its first minute while the light still gets in.
 	FClosetHour TakeHour(FCloset& Closet, FMinute Now, const FWindow& Window);
+
+	// ---- The second seed packet
+
+	// A packet that is left on the door handle later in the run, from DT_GameRules (SecondStrain
+	// and the columns after it). No strain or no seeds: this preset has none.
+	struct FSecondPacket
+	{
+		std::string Strain; // DT_Seeds row name
+		int SeedCount = 0;
+		int Day = 0;
+		int Hour = 0;
+		std::string Gear; // DT_Equipment row name of what comes with it; empty for nothing
+	};
+
+	// Whether the packet has been left at the door by now, taken in or not.
+	bool SecondPacketIsHere(const FSecondPacket& Packet, FMinute Now);
+
+	// Puts the packet's seeds and its gear with the player's things (SaveSim::FSuppliesSave's
+	// Seeds and Items) and says true, once in a run: a strain already on the seed list, if only
+	// with 0 left, has come. So ask at any time after the clock moved, also after a night slept
+	// through or a save from before this preset had a packet. Until this has said true, nothing
+	// else may put the strain on the list, not even with 0 by reading Seeds[Strain]: the packet
+	// would count as come, and its gear with it.
+	bool TakeSecondPacket(const FSecondPacket& Packet, FMinute Now, std::map<std::string, std::int32_t>& Seeds,
+		std::map<std::string, std::int32_t>& Items);
 
 	// ---- The day so far, as the summary needs it
 

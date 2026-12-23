@@ -176,7 +176,7 @@ How the bagging code will use it (written ahead for build weeks 10 to 12; nothin
 
 1. Every grab on the scale changes the pan and the scale's random stream: write the **Scale** section after each one. The buds on the pan still belong to their jar, so the jar's section doesn't change until the bag is sealed.
 2. Sealing a bag changes three sections at once: the jar loses the grams, the pan empties, and the shelf gains a bag. Wrap the seal in one `FSaveActionScope`, so after a crash the buds are either still in the jar or in the bag, never lost and never in both. A test crashes the seal at every byte to check this.
-3. Using a baggie lowers the count in **Supplies**; planting a seed does the same for seeds. Put each in the same save action as what used it.
+3. Using a baggie lowers the count in **Supplies**; planting a seed does the same for seeds. Put each in the same save action as what used it. Write every strain on the list, also one with 0 seeds left: being on it is how `DaySim::TakeSecondPacket` knows that the second packet has come. Write **Supplies** as soon as that says true.
 4. A sale hands a bag over and puts cash in the jar: the bag leaves the shelf's **Bags** section in the same save action as the economy's change.
 5. When the player names the product (feature 10), write the **Product** section. Order texts read the name from there after a reload.
 6. On load, read each bag's smell cut again from its packaging row in `DT_Equipment`, so a balance change to the packaging reaches bags already sealed.
