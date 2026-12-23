@@ -45,6 +45,13 @@ function newerBook(text) {
   return bytes.toString('base64url');
 }
 
+// One count of a saved run: the double that follows its name.
+function count(save, name) {
+  const bytes = Buffer.from(save.split('.')[0], 'base64url');
+  const at = bytes.indexOf(name);
+  return at < 0 ? undefined : bytes.readDoubleLE(at + name.length + 7); // 7: the next field's tag, type and size
+}
+
 // ---- The page's side, in a browser's storage made of a Map
 
 async function onDevice(play) {
@@ -88,9 +95,24 @@ function player(core) {
       game.send('closet');
       game.send('stash');
       game.wait(() => view.orders.length > 0, 'the first order');
-      const order = view.orders[0];
+      game.sell(view.orders[0], view.orders[0].package);
+    },
+    // Day two's first regular asks for an eighth and is handed a quarter, just as carefully weighed.
+    sellTooMuch() {
+      game.send('closet');
+      game.send('stash');
+      game.wait(() => view.orders.length > 0, 'the first order');
+      game.send(`decline ${view.orders[0].id}`);
+      game.nextDay();
+      game.wait(() => view.orders.some((order) => order.status === 'Texted'), 'the next order');
+      const order = view.orders.find((one) => one.status === 'Texted');
+      same(order.package, 'Eighth', 'what is asked for');
+      game.sell(order, 'Quarter');
+    },
+    // Weighs a bag of one size for an order, and hands it over at the door.
+    sell(order, size) {
       game.send(`accept ${order.id}`);
-      game.send(`size ${order.package}`);
+      game.send(`size ${size}`);
       for (let i = 0; i < 400; i += 1) {
         const short = view.scale.targetGrams - view.scale.reading;
         if (Math.abs(short) < core.rules.scale.stepGrams / 2) break;
@@ -202,6 +224,26 @@ const steps = {
       lacks(game.view.book.earned, ['ToTheGram', 'FairEnough'], 'five goes at one sale are not five sales');
       game.take(game.core.importSave(other));
       same(game.view.book.have.FirstThousand, money + otherMoney, 'the two runs added up');
+    });
+  },
+
+  async 'a bag of the wrong size is not an exact one, and a save carries its own run of them'() {
+    const now = 'ExactBagsInARow.now';
+    let phone = '';
+    await onDevice(async (load) => {
+      const game = player(await load());
+      game.start();
+      game.sellFirst();
+      phone = game.core.exportSave();
+      same(count(phone, now), 1, 'one exact bag');
+    });
+    await onDevice(async (load) => {
+      const game = player(await load());
+      game.start();
+      game.sellTooMuch();
+      same(count(game.core.exportSave(), now), 0, 'a carefully weighed bag of the wrong size');
+      game.take(game.core.importSave(phone));
+      same(count(game.core.exportSave(), now), 1, 'the run that was opened, not this device');
     });
   },
 
