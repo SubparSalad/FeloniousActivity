@@ -59,15 +59,13 @@ One person or one Claude session does it, in a pull request of its own:
 2. **Rewrite the draft.** It's a list of lines by different people. Make it something a stranger would enjoy in a minute: join lines that belong together, drop the dull ones, put the best one first, and say at the top what can be played and what can't. For a build, use these headings as well where they fit: *Balance* (prices, timings and growth rates that moved), *Law changes* (once the law side exists) and *Known issues*.
 3. **Add a picture** if something new can be seen, in `docs/patch-notes/pictures/`. Nothing private in it, and no hiding spots.
 4. **Check and merge:** `bash Tools/check-repo.sh`, then the pull request.
-5. **Put it on GitHub.** For a build, [Mark it on GitHub](../guides/making-a-build.md#mark-it-on-github) goes click by click. Without a build, open [a new release](https://github.com/SubparSalad/FeloniousActivity/releases/new) and:
-   1. Click **Choose a tag**, type `notes-` and the date, such as `notes-2026-12-22`, and click **Create new tag**. It must not start with `v` and a number: those are builds, and [the version check](../builds-and-releases.md#versions-and-saves) counts them.
-   2. In **Release title**, type the notes' name.
-   3. Paste the notes into the big box, without the title.
-   4. Attach nothing, and click **Publish release**.
+5. **Put it on GitHub's releases page.** This one is a click for the project's owner, because Claude's cloud sessions aren't allowed to publish releases. For a build, [Mark it on GitHub](../guides/making-a-build.md#mark-it-on-github) goes click by click. Without a build:
+   1. Run this with the date of the notes, or ask Claude for the link:
 
-   Claude does the same with one command, after the merge:
+      ```fish
+      python3 Tools/changes.py --link 2026-12-22
+      ```
+   2. Open the link it prints. GitHub's form for a new release is already filled in.
+   3. Read it once more, attach nothing, and click **Publish release** at the bottom.
 
-   ```bash
-   tail -n +3 docs/patch-notes/2026-12-22.md > /tmp/notes.md
-   gh api repos/SubparSalad/FeloniousActivity/releases -f tag_name=notes-2026-12-22 -f target_commitish=main -f name="A first week, on a phone" -F body=@/tmp/notes.md
-   ```
+   The tag it fills in starts with `notes-`. Don't change that to `v` and a number: those are builds, and [the version check](../builds-and-releases.md#versions-and-saves) counts them.

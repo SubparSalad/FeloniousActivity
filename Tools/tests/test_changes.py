@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from test_versions import GIT, TOOLS
 
@@ -238,6 +239,28 @@ class ChangesTest(unittest.TestCase):
         self.some_changes()
         self.assertNotEqual(self.run_it("--build", "0.1.0"), 0)
         self.assertIn("--gather", self.output)
+
+    # --- The release on GitHub ---
+
+    def test_a_link_fills_in_the_release(self):
+        body = "*3 January 2027. No build.*\n\nCash & \u201ccarry\u201d, 100% + more #1."
+        self.write(f"{NOTES}/2027-01-03.md", f"# Cash at last\n\n{body}\n")
+        self.assert_fine("--link", "2027-01-03")
+        link = urlsplit(self.output.strip())
+        self.assertEqual(link.path, "/SubparSalad/FeloniousActivity/releases/new")
+        self.assertEqual(parse_qs(link.query), {"tag": ["notes-2027-01-03"], "target": ["main"], "title": ["Cash at last"],
+                                                "body": [body]})
+
+    def test_notes_too_long_for_a_link_are_left_out_of_it(self):
+        self.write(f"{NOTES}/2027-01-03.md", "# Cash at last\n\n" + "A lot to say. " * 900)
+        self.assert_fine("--link", "2027-01-03")
+        self.assertIn("paste them in yourself", self.output)
+        self.assertNotIn("body=", self.output)
+
+    def test_a_link_for_a_day_without_notes(self):
+        self.write(f"{NOTES}/2027-01-03.md", "# Cash at last\n")
+        self.assertNotEqual(self.run_it("--link", "2027-01-04"), 0)
+        self.assertIn("There are: 2027-01-03.", self.output)
 
     def test_what_is_waiting_shows_without_changing_anything(self):
         self.some_changes()
