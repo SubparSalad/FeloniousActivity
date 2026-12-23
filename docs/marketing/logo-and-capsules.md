@@ -46,6 +46,8 @@ The rules that shape them, from [Steam's asset rules](https://partner.steamgames
 
 ## After you pick
 
+**Picked on 23 December 2026: 4, the blinds.** What is left is in the [resume note](../resume/logo.md).
+
 1. Claude draws the three missing sizes and puts the logo on the title screen's plan and the trailer's title cards. **The three ideas you don't pick are kept,** with their fonts, in a folder of their own and marked as not chosen, so you can come back to them.
 2. These drafts are good enough for a devlog or a page for friends. For the real Steam page, the [store page draft](steam-store-page.md#capsule-art-brief) still suggests a human artist finishing the main picture. That costs money, so it's your call, and later.
 3. **Say how they were made.** A script that Claude wrote drew these. If any of them goes on Steam, the [AI disclosure](steam-store-page.md#ai-disclosure) has to say so.
