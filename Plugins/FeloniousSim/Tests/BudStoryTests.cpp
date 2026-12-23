@@ -66,25 +66,30 @@ namespace
 		float GapCm = -1.f;     // how far the lamp hangs; below 0: at its best
 		float CutAt = 1.f;      // how far along it is cut (1 is ripe)
 		float Trim = 1.f;
+		float WaterAtBeforeBuds = -1.f; // the same two until it flowers; below 0: no different
+		float GapCmBeforeBuds = -1.f;
 	};
 
 	PlantSim::FBatch Grow(const FGrower& Grower)
 	{
 		const FWorld& W = World();
 		PlantSim::FPlant Plant = PlantSim::NewPlant(W.Rules);
-		const float WaterAt = Grower.WaterAt < 0.f ? W.Rules.WaterComfortMin + 0.05f : Grower.WaterAt;
-		const PlantSim::FLight Light = PlantSim::LightAtCanopy(W.Lamp, true, Grower.GapCm < 0.f ? W.Lamp.BestDistanceCm : Grower.GapCm);
+		const auto LightAt = [&W](float GapCm) { return PlantSim::LightAtCanopy(W.Lamp, true, GapCm < 0.f ? W.Lamp.BestDistanceCm : GapCm); };
+		const PlantSim::FLight Light = LightAt(Grower.GapCm);
+		const PlantSim::FLight LightBeforeBuds = LightAt(Grower.GapCmBeforeBuds < 0.f ? Grower.GapCm : Grower.GapCmBeforeBuds);
 		for (int Hour = 0; Hour < 60 * PlantSim::HoursPerDay && Plant.Stage != PlantSim::EStage::Dead; ++Hour)
 		{
 			if (PlantSim::CanHarvest(Plant) && Plant.FlowerProgress >= Grower.CutAt)
 			{
 				break;
 			}
-			if (Plant.Water < WaterAt)
+			const bool bBuds = Plant.Stage >= PlantSim::EStage::Flowering;
+			const float WaterAt = !bBuds && Grower.WaterAtBeforeBuds >= 0.f ? Grower.WaterAtBeforeBuds : Grower.WaterAt;
+			if (Plant.Water < (WaterAt < 0.f ? W.Rules.WaterComfortMin + 0.05f : WaterAt))
 			{
 				PlantSim::Water(Plant, W.Rules, 0.8f);
 			}
-			PlantSim::AdvanceGameHour(Plant, W.Strain, W.Rules, Light);
+			PlantSim::AdvanceGameHour(Plant, W.Strain, W.Rules, bBuds ? Light : LightBeforeBuds);
 		}
 		PlantSim::FBatch Batch;
 		EXPECT_TRUE(PlantSim::Harvest(Plant, W.Strain, W.Rules, Grower.Trim, Batch), "the plant can be cut");
@@ -216,6 +221,37 @@ SIM_TEST("each thing done badly is the thing the bud blames, and it costs money"
 	Far.WorstTroubleStress = 0.02f;
 	EXPECT_TRUE(Tell(Far).Trouble == ETrouble::Dim, "one dry hour doesn't take the blame for weeks of weak light");
 	EXPECT_TRUE(Tell(Grow({})).Trouble == ETrouble::None, "a careful grow had no trouble");
+}
+
+SIM_TEST("weak light is only blamed when the lamp was too far, whenever it is cut")
+{
+	const FWorld& W = World();
+	const float Best = W.Lamp.BestDistanceCm;
+	const float Waters[] = { W.Rules.WaterComfortMin * 0.3f, -1.f, 0.97f }; // dried out, as it should be, never let dry
+	int Hurt = 0;
+	for (const float CutAt : { 0.02f, 0.1f, 0.3f, 0.6f, 1.f, 1.8f })
+	{
+		for (const float Water : Waters)
+		{
+			for (const float WaterBefore : Waters)
+			{
+				for (const float GapBefore : { W.Lamp.BurnDistanceCm * 0.3f, Best })
+				{
+					const PlantSim::FBatch Batch = Grow({ Water, Best, CutAt, 1.f, WaterBefore, GapBefore });
+					const DaySim::FBudStory Story = Tell(Batch);
+					CheckAddsUp(Story, Batch);
+					Hurt += Story.Lost(EBudCause::Grow) > 1.5f ? 1 : 0;
+					EXPECT_TRUE(Story.Trouble != ETrouble::Dim, "the lamp was never too far");
+				}
+			}
+		}
+		const DaySim::FBudStory Far = Tell(Grow({ -1.f, Best * 1.6f, CutAt, 1.f }));
+		EXPECT_TRUE(Far.Trouble == ETrouble::Dim, "the lamp was too far, and nothing else was wrong");
+	}
+	EXPECT_GT(Hurt, 20, "grows that were hurt by something else");
+	PlantSim::FBatch Old = Grow({ -1.f, Best * 1.6f, 1.f, 1.f });
+	Old.Light = -1.f;
+	EXPECT_TRUE(Tell(Old).Trouble == Old.WorstTrouble, "a harvest that doesn't know its light goes by its worst trouble");
 }
 
 SIM_TEST("everything done badly at once still adds up, step by step")

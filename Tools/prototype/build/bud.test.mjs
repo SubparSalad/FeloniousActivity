@@ -13,6 +13,7 @@ import { crc32 } from 'node:zlib';
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
 const core = await loadCore();
+const { priceChips, priceStack } = await import(pathToFileURL(`${folder}/receipt.js`));
 // By the rules from before the price followed the bud: a harvest cut and named, and a haggle over a bag of it.
 const OLD_SAVE = readFileSync(new URL('./old-saves/2026-12-23-harvest.save', import.meta.url), 'utf8').trim();
 
@@ -93,6 +94,7 @@ function addsUp(story, what) {
   same(bestCents + steps.reduce((sum, step) => sum + step.cents, 0), worthCents, `${what}: the best price and every step`);
   check(steps.every((step) => step.cents % 100 === 0) && worthCents % 100 === 0, `${what}: whole dollars`);
   check(usualCents > 0 && perGramCents > 0, `${what}: a usual price and a price a gram`);
+  check(!story.flawless || worthCents === bestCents, `${what}: flawless, and yet it cost money`);
 }
 
 // Fills the pan with this many grams of the harvest, and seals the bag.
@@ -144,6 +146,52 @@ function sell({ haggle = () => 'middle', visits = 1, days = 6 } = {}) {
   }
   check(priced.length >= visits, `only ${priced.length} of ${visits} customers came`);
   return priced;
+}
+
+// A bag that is short by more than they let pass: all the buds there are, or most of a gram under.
+function lightBag(size) {
+  send(`size ${size}`);
+  send(`tray ${harvest().key}`);
+  for (let i = 0; i < 400; i += 1) {
+    const short = view.scale.targetGrams - view.scale.reading;
+    if (Math.abs(short - 0.7) < 0.1 || !take(core.send(`${short > 0.7 ? 'add' : 'take'} ${Math.abs(short - 0.7) > 2 ? 'handful' : Math.abs(short - 0.7) > 0.45 ? 'pinch' : 'crumb'}`)).ok) break;
+  }
+  return take(core.send('seal')).ok;
+}
+
+// Sells the whole harvest, cheap. The last buds, too few for a full bag, go in a light one or
+// are kept. Answers with every last line a night told, over two more nights. closeOnce closes
+// the page on the first card that has one, and opens it again.
+function sellOut({ lastBuds, closeOnce = false }) {
+  send(`price ${core.rules.price.minCents}`);
+  const told = [];
+  let nightsAfter = 0;
+  for (let day = 0; day < 30 && nightsAfter < 2; day += 1) {
+    while (view.phase === 'awake' && hour() < 22) {
+      for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`);
+      if (view.door.knocking && !view.door.open) send('door open');
+      const { caller } = view.door;
+      if (!caller) { if (view.door.open) send('door close'); else wait(1); continue; }
+      const size = core.rules.packages.find((entry) => entry.row === caller.package);
+      const left = harvest()?.grams ?? 0;
+      if (caller.status === 'Haggling') send('middle');
+      else if (left >= size.grams) send(`offer ${bag(caller.package).number}`);
+      else if (lastBuds !== 'light' || left <= 0.05 || !lightBag(caller.package) || !take(core.send(`offer ${view.bags.at(-1).number}`)).ok) send('door close');
+    }
+    if (view.phase === 'awake') send('sleep');
+    if (view.phase !== 'summary') break;
+    told.push(...view.summary.harvests);
+    if (view.summary.harvests.length && closeOnce && told.length === 1) {
+      const save = core.exportSave();
+      start(9);
+      check(take(core.importSave(save)).ok, 'the save opens');
+    } else {
+      if (told.length) nightsAfter += 1;
+      send('wake');
+    }
+  }
+  check(told.length, 'the harvest sold out');
+  return told;
 }
 
 // ---- What a bud says
@@ -242,43 +290,58 @@ const tests = {
 
   'A harvest that sells out gets its last lines at night, once'() {
     careful();
-    send(`price ${core.rules.price.minCents}`);
-    let nights = 0;
-    let lines = null;
-    for (let day = 0; day < 25 && nights < 2; day += 1) {
-      while (view.phase === 'awake' && hour() < 22) {
-        for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`);
-        if (view.door.knocking && !view.door.open) send('door open');
-        const { caller } = view.door;
-        if (view.door.open && !caller) send('door close');
-        else if (caller && caller.status === 'Haggling') send('middle');
-        else if (caller) {
-          const size = core.rules.packages.find((entry) => entry.row === caller.package);
-          if ((harvest()?.grams ?? 0) >= size.grams) send(`offer ${bag(caller.package).number}`);
-          else {
-            // The last buds go cheap, in a bag that is light.
-            const left = harvest()?.grams ?? 0;
-            if (left > 0.05) {
-              send(`size ${caller.package}`);
-              send(`tray ${harvest().key}`);
-              while (take(core.send('add handful')).ok);
-              if (take(core.send('seal')).ok) take(core.send(`offer ${view.bags.at(-1).number}`));
-              else send('door close');
-            } else send('door close');
-          }
-        } else wait(1);
-      }
-      if (view.phase === 'awake') send('sleep');
-      if (view.phase !== 'summary') break;
-      if (view.summary.harvests.length) { nights += 1; lines = view.summary.harvests; }
-      else if (lines) nights = 2;
-      send('wake');
-    }
-    check(lines, 'the harvest sold out');
-    same(lines.length, 1, 'one harvest');
-    const spoken = lines[0].map((line) => core.text(line));
+    const told = sellOut({ lastBuds: 'light' });
+    same(told.length, 1, 'one harvest, told once');
+    const spoken = told[0].map((line) => core.text(line));
     check(spoken.length >= 1 && spoken.length <= 3 && spoken.every((text) => text && !/[{}]/.test(text)), `the lines: ${JSON.stringify(spoken)}`);
-    check(/\d/.test(spoken[0]), `the first says what it made: ${spoken[0]}`);
+    check(/\d/.test(spoken[0]) && !/g g/.test(spoken[0]), `the first says what it made: ${spoken[0]}`);
+  },
+
+  'It counts as sold out when what is left fills nobody\'s bag, and a page closed on that card tells it again'() {
+    careful();
+    const told = sellOut({ lastBuds: 'kept', closeOnce: true });
+    check(harvest().grams > 0.05, `buds left over: ${harvest().grams} g`);
+    same(told.length, 2, 'once, and once more because the page was closed before it was read');
+    same(told[1].map((line) => line.values), told[0].map((line) => line.values), 'the same numbers');
+  },
+
+  'A light bag gets a complaint, not praise in the same breath'() {
+    careful();
+    send(`price ${core.rules.price.minCents}`);
+    until(() => { for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`); if (hour() >= 21) { send('sleep'); send('wake'); } return view.door.knocking; }, 'a knock', 6000);
+    send('door open');
+    const { caller } = view.door;
+    const full = bag(caller.package).number;
+    lightBag(caller.package);
+    send(`offer ${view.bags.at(-1).number}`);
+    check(cues('Cash').length === 1, 'a light bag still sells');
+    until(() => [...spoken, ...view.phone.threads.flatMap((thread) => thread.entries.map((entry) => entry.line?.row))].some((row) => /_LightBag_/.test(row)), 'the complaint', 600);
+    wait(120);
+    check(!remarks().some((row) => /BudGreat/.test(row)), `what they said: ${remarks()}`);
+    check(view.bags.some((made) => made.number === full), 'the full bag is still there');
+  },
+
+  'Small slips that cost money are never called flawless, on time or nothing'() {
+    let slips = null;
+    for (const trim of ['7 8', '15 16', '14 16', '6 8']) {
+      start();
+      const { story } = grow({ trim });
+      addsUp(story, trim);
+      if (story.price.steps.every((step) => step.kind === 'Fine') && story.price.steps.some((step) => step.cents < 0)) { slips = story; break; }
+    }
+    check(slips, 'a harvest with only small slips');
+    same(slips.flawless, false, 'flawless');
+    check(/Small slips −\$\d/.test(priceChips(slips, core)) && !/Nothing went wrong/.test(priceChips(slips, core)), priceChips(slips, core));
+    check(/Nearly (right|on time|clean)/.test(priceStack(slips, core, core.rules)), 'the step says so too');
+    const { story } = careful();
+    check(/Nothing went wrong/.test(priceChips(story, core)), 'and a flawless one still is');
+  },
+
+  'What you asked is what they were told, whatever the phone says by now'() {
+    rough();
+    send(`price ${DEAR}`);
+    const [{ cue, caller }] = sell({ haggle: () => { send(`price ${DEAR + 300}`); return 'middle'; } });
+    same([cue.result, cue.askCents], ['Sold', caller.askCents], 'the ask');
   },
 
   'Closing the page in between changes nothing about the story'() {
@@ -346,6 +409,11 @@ const tests = {
     }
     wait(1);
     same(view.phase, 'awake', 'and it goes on');
+    // A run by the old rules, and a new one asked for with nonsense.
+    check(take(core.importSave(OLD_SAVE)).ok, 'the old save opens');
+    const old = JSON.stringify(view);
+    const reply = core.send('new abc');
+    same([reply.ok, reply.why, JSON.stringify(reply.view) === old], [false, 'BadNumber', true], 'the old run goes on');
   },
 };
 

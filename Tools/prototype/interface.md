@@ -216,12 +216,12 @@ What a harvest is like, why, and how that became its price. It's null by rules w
 
 - **Held against the best.** `bestCents` is what this strain could have fetched under this lamp, grown and cut with the most careful hands, and `bestGrams` what that would have weighed. The lamp itself is never blamed. `usualCents` is the street price of the bag, for ordinary bud.
 - **It adds up.** `bestCents` and every step together are exactly `worthCents`, in whole dollars. The steps come in the order they happened. The model is `Day/BudStory.h` in the simulation, and Unreal's screens can use the same one.
-- **`kind`** is `Fine`, or what went wrong. Grow: `Dry`, `Soaked`, `Burnt` (the lamp too close), `Dim` (too far) or `Uneven` (nothing in particular, a little too often). Cut: `Early` or `Late`. Trim: `Rough`. A mistake is named from `BudRemarkPoints` in `tuning.csv` on; a smaller one is `Fine` and may still have a dollar in `cents`. Nobody can feed the plant in the browser yet, so a pot that ran out of food was washed out by the can and is told as `Soaked`.
+- **`kind`** is `Fine`, or what went wrong. Grow: `Dry`, `Soaked`, `Burnt` (the lamp too close), `Dim` (too far) or `Uneven` (nothing in particular, a little too often). Cut: `Early` or `Late`. Trim: `Rough`. A mistake is named from `BudRemarkPoints` in `tuning.csv` on; a smaller one is `Fine` and may still have a dollar in `cents`. `flawless` is true only when no step cost anything, so the page never says so beside money lost. Nobody can feed the plant in the browser yet, so a pot that ran out of food was washed out by the can and is told as `Soaked`.
 - **`look`** goes straight into the drawing (`web/closeups/bud.js`), and never shows a fault that the words leave out.
 - **`lines`** are [lines](#lines) of the player's own, one for each thing wrong or one good one. Only a tray's story has them.
 - **The stash jar** came from somebody else: `stash` is true, there are no steps, and `bestCents` is `worthCents`.
 
-What customers say about a bud comes as an ordinary `Say` at the door (what can be seen: leaf, loose, burnt, or nothing wrong) and as a text later (what they found out: weak, sleepy, or great). Each of them says each thing once a harvest. The night a harvest sells out, `summary.harvests` has its last lines: what it weighed and made, and the two remarks heard most.
+What customers say about a bud comes as an ordinary `Say` at the door (what can be seen: leaf, loose, burnt, or nothing wrong) and as a text later (what they found out: weak, sleepy, or great). Each of them says each thing once a harvest. Nobody praises a bag they found light. The night a harvest sells out, `summary.harvests` has its last lines: what it weighed and made, and the two remarks heard most. Sold out means that the buds left don't fill the smallest bag anybody orders, and no bag of it is left that somebody would take. A page closed on that card gets the lines again the next night.
 
 ## Rules
 

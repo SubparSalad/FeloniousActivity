@@ -433,7 +433,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     importSave: (text) => open(String(text).replace(/\s+/g, '')),
 
     // ---- Other numbers
-    sliders, // { name, title, means, table, row, column, stops, game, text(value) }
+    sliders, // { name, title, means, table, rows, column, stops, game, text(value) }
     numbers: () => ({ ...playing }), // what this run changed, such as { Rent: 200 }
     savedNumbers: () => numbers.split(storage.get('save') ?? '').changes, // and the run Continue opens
     numbersText, // the same in words, one line each

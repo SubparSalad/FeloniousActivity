@@ -204,7 +204,7 @@ namespace Proto
 
 	std::string FGame::StaysOn(const FGame& Tried)
 	{
-		Why = Tried.Why;
+		Why = Tried.W.Problems.empty() ? Tried.Why : "BadTables";
 		Cues.clear();
 		return Reply();
 	}
@@ -947,10 +947,12 @@ namespace Proto
 			return;
 		}
 		Log(SessionSim::HaggleAnswered(R.Caller, bHold));
+		HaggledFrom = Order->AskPrice; // the phone's price may have changed since they named theirs
 		EconomySim::FEvents Events;
 		const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), R.Caller,
 			bHold ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
 		Handle(Events);
+		HaggledFrom = 0;
 		SettleBag(Result);
 	}
 
@@ -1122,6 +1124,11 @@ namespace Proto
 		Log(SessionSim::Woke());
 		R.bAsleep = false;
 		R.Phase = EPhase::Awake;
+		for (FTray& Tray : R.Trays)
+		{
+			Tray.bToldLast = Tray.bToldLast || Tray.bTelling;
+			Tray.bTelling = false;
+		}
 		R.CarryMs = 0;
 		R.TeachingStep = -1;
 		R.StepMs = 0;
@@ -1255,8 +1262,7 @@ namespace Proto
 			break;
 		case EEventType::SaleCompleted:
 		{
-			const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Event.OrderId);
-			const FCents Asked = Order != nullptr ? Order->AskPrice : PriceOf(Event.Package);
+			const FCents Asked = HaggledFrom > 0 ? HaggledFrom : PriceOf(Event.Package);
 			End("Sold", Event.Amount);
 			Mention.Middle = Event.Amount;
 			Mention.Price = Event.Amount;
@@ -1268,7 +1274,7 @@ namespace Proto
 			{
 				Say(Speaker, SituationOf(Event.BagLine), Mention);
 			}
-			RemarkLater(Speaker, Mention);
+			RemarkLater(Speaker, Mention, Event.BagLine == EconomySim::ELine::LightBag);
 			BudSold(Event.Grams, Event.Amount);
 			Left();
 			break;
@@ -1561,8 +1567,7 @@ namespace Proto
 			}
 			else if (Token == "HarvestGrams")
 			{
-				Value.Kind = FValue::EKind::Grams;
-				Value.Grams = Mention.HarvestGrams;
+				Value.Text = FixedText(Mention.HarvestGrams, 1); // the line writes the g itself
 			}
 			else if (Token == "PerGram")
 			{

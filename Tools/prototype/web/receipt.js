@@ -9,12 +9,14 @@ const STAY_MS = 6000;   // how long the strip stays, not counting the time a fin
 const LEAST_MS = 1500;  // and the least it has left once the finger lifts
 
 // Each way a step can go: the word beside the step's name, and the words that stand alone.
+// A step that went fine but still cost a little has a word of its own, so no tick claims more
+// than the money says.
 const KINDS = {
-  Grow: { Fine: ['Fine'], Dry: ['Too dry', 'Grown too dry'], Soaked: ['Too wet', 'Grown too wet'], Hungry: ['Went hungry', 'Grown hungry'], Burnt: ['Lamp burn', 'Lamp burn'], Dim: ['Weak light', 'Weak light'], Uneven: ['Uneven care', 'Uneven care'] },
-  Cut: { Fine: ['On time'], Early: ['Too early', 'Cut early'], Late: ['Too late', 'Cut late'] },
-  Trim: { Fine: ['Clean'], Rough: ['Rough', 'Rough trim'] },
+  Grow: { Fine: ['Fine'], Nearly: ['Nearly right'], Dry: ['Too dry', 'Grown too dry'], Soaked: ['Too wet', 'Grown too wet'], Hungry: ['Went hungry', 'Grown hungry'], Burnt: ['Lamp burn', 'Lamp burn'], Dim: ['Weak light', 'Weak light'], Uneven: ['Uneven care', 'Uneven care'] },
+  Cut: { Fine: ['On time'], Nearly: ['Nearly on time'], Early: ['Too early', 'Cut early'], Late: ['Too late', 'Cut late'] },
+  Trim: { Fine: ['Clean'], Nearly: ['Nearly clean'], Rough: ['Rough', 'Rough trim'] },
 };
-const kindWords = (step) => (KINDS[step.cause] || {})[step.kind] || [step.kind, `${step.cause}: ${step.kind}`];
+const kindWords = (step) => (KINDS[step.cause] || {})[step.kind === 'Fine' && step.cents < 0 ? 'Nearly' : step.kind] || [step.kind, `${step.cause}: ${step.kind}`];
 
 // A tick for what went well and a point-down triangle for what cost money, so neither leans
 // on its colour.
@@ -67,7 +69,7 @@ export function priceStack(story, core, rules) {
     const before = running;
     running += step.cents;
     const fine = step.kind === 'Fine';
-    return `<li class="${fine ? 'fine' : 'loss'}">${MARKS[fine ? 'fine' : 'loss']}<span class="what"><strong>${escapeHtml(step.cause)}</strong> ${escapeHtml(kindWords(step)[0])}</span><b>${change(core, step.cents)}</b>${fine ? '' : bar(scale, running, before - running)}</li>`;
+    return `<li class="${fine ? 'fine' : 'loss'}">${MARKS[fine ? 'fine' : 'loss']}<span class="what"><strong>${escapeHtml(step.cause)}</strong> ${escapeHtml(kindWords(step)[0])}</span><b>${change(core, step.cents)}</b>${step.cents >= 0 ? '' : bar(scale, running, before - running)}</li>`;
   }).join('');
   return `<ol class="price-stack">
     ${steps.length ? `<li class="best"><span class="what">Best this lamp can grow</span><b>${dollars(core, price.bestCents)}</b>${bar(scale, price.bestCents)}</li>${rows}` : ''}
@@ -84,7 +86,9 @@ export function priceChips(story, core) {
   const lost = steps.filter((step) => step.kind !== 'Fine');
   const chips = story.grade ? [`<span class="grade">${escapeHtml(story.grade)}</span>`] : [];
   for (const step of lost) chips.push(`<span class="loss">${MARKS.loss}<span>${escapeHtml(kindWords(step)[1])} ${change(core, step.cents)}</span></span>`);
-  if (steps.length && !lost.length) chips.push(`<span class="fine">${MARKS.fine}<span>Nothing went wrong</span></span>`);
+  const slips = steps.filter((step) => step.kind === 'Fine').reduce((sum, step) => sum + step.cents, 0);
+  if (slips < 0) chips.push(`<span class="loss">${MARKS.loss}<span>Small slips ${change(core, slips)}</span></span>`);
+  else if (steps.length && !lost.length) chips.push(`<span class="fine">${MARKS.fine}<span>Nothing went wrong</span></span>`);
   return chips.length ? `<span class="why">${chips.join('')}</span>` : '';
 }
 

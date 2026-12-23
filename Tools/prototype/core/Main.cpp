@@ -59,9 +59,9 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char* proto_call(const char* Line)
 	const std::string Resume = "resume ";
 	const bool bResume = Asked.compare(0, Resume.size(), Resume) == 0;
 	std::string Wanted = bResume ? Proto::FGame::PresetOf(Asked.substr(Resume.size())) : Asked.compare(0, 4, "new ") == 0 ? Proto::NewRunPreset : Preset;
-	if (bResume && Wanted != Preset && std::find(std::begin(Proto::Presets), std::end(Proto::Presets), Wanted) != std::end(Proto::Presets))
+	if (Wanted != Preset && std::find(std::begin(Proto::Presets), std::end(Proto::Presets), Wanted) != std::end(Proto::Presets))
 	{
-		// The run that was on stays on, unless this save opens.
+		// The run that was on stays on, unless this save opens or this new one starts.
 		std::unique_ptr<Proto::FGame> Next = NewGame(Wanted);
 		Answer = Next->Call(Asked);
 		if (Next->Playing())
@@ -74,11 +74,6 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char* proto_call(const char* Line)
 			Answer = Game->StaysOn(*Next);
 		}
 		return Answer.c_str();
-	}
-	if (!bResume && Wanted != Preset)
-	{
-		Game = NewGame(Wanted);
-		Preset = Wanted;
 	}
 	Answer = Game->Call(bAgain ? "rules" : Asked);
 	return Answer.c_str();

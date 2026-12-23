@@ -118,6 +118,17 @@ namespace Proto
 		return Story.Lost(Cause) >= static_cast<float>(W.Tune("BudRemarkPoints"));
 	}
 
+	// Nobody praises a bud whose small slips come to as much as a mistake they'd name.
+	bool FGame::NothingToFault(const DaySim::FBudStory& Story, std::initializer_list<EBudCause> Causes) const
+	{
+		float Lost = 0.f;
+		for (const EBudCause Cause : Causes)
+		{
+			Lost += std::max(Story.Lost(Cause), 0.f);
+		}
+		return Lost < static_cast<float>(W.Tune("BudRemarkPoints"));
+	}
+
 	// ---- What the page draws
 
 	std::string FGame::BudJson(const FTray& Tray, int Package, bool bLines) const
@@ -136,7 +147,7 @@ namespace Proto
 
 		FJson Json;
 		Json.Object().Bool("stash", Tray.bStash).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
-		Json.Bool("flawless", !Tray.bStash && !bGrow && !bCut && !bTrim);
+		Json.Bool("flawless", !Tray.bStash && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best);
 		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", Tray.bStash ? 0.f : PlantSim::WeightGrams(W.BestHarvest), 1);
 		// A fine trim is drawn without a leaf, so the picture never shows a fault the words don't.
 		Json.Object("look").Fixed("trim", bTrim ? Story.TrimQuality : 1.f, 2).Fixed("health", bGrow ? Story.CareShare : 1.f, 2);
@@ -229,7 +240,10 @@ namespace Proto
 		const bool bTrim = IsNamed(Story, EBudCause::Trim);
 		if (!bGrow && !bTrim)
 		{
-			Remark(Speaker, *Tray, "BudGood", Mention);
+			if (NothingToFault(Story, { EBudCause::Grow, EBudCause::Trim }))
+			{
+				Remark(Speaker, *Tray, "BudGood", Mention);
+			}
 		}
 		else if (bTrim && (!bGrow || Story.Lost(EBudCause::Trim) >= Story.Lost(EBudCause::Grow)))
 		{
@@ -242,7 +256,7 @@ namespace Proto
 	}
 
 	// A while later they have tried it: cut at the wrong hour, or nothing wrong at all.
-	void FGame::RemarkLater(const std::string& Speaker, const FMention& Mention)
+	void FGame::RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag)
 	{
 		const FShelfBag* Bag = FindBag(R.OfferedBag);
 		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
@@ -255,8 +269,9 @@ namespace Proto
 		{
 			Remark(Speaker, *Tray, Story.Cut == ECutTime::Late ? "BudSleepy" : "BudWeak", Mention);
 		}
-		else if (!IsNamed(Story, EBudCause::Grow) && !IsNamed(Story, EBudCause::Trim))
+		else if (!bLightBag && NothingToFault(Story, { EBudCause::Grow, EBudCause::Cut, EBudCause::Trim }))
 		{
+			// Not in the same breath as a complaint about the weight. The next full bag gets it.
 			Remark(Speaker, *Tray, "BudGreat", Mention);
 		}
 	}
@@ -274,22 +289,20 @@ namespace Proto
 		}
 	}
 
-	// Sold out: no bag of it left, and too little on the tray for even the smallest one.
+	// Sold out: the buds left don't fill the smallest bag anybody orders, and no bag is left that somebody would take.
 	void FGame::WriteHarvestLines()
 	{
-		float Smallest = 0.f;
-		for (const EconomySim::FPackageSize& Size : Setup().PackageSizes)
-		{
-			Smallest = Smallest <= 0.f ? Size.Grams : std::min(Smallest, Size.Grams);
-		}
+		const float Fills = EconomySim::SmallestOrderGrams(Setup());
+		const float Lightest = EconomySim::LightestBagTaken(Setup());
 		for (FTray& Tray : R.Trays)
 		{
-			const bool bBagLeft = std::any_of(R.Bags.begin(), R.Bags.end(), [&Tray](const FShelfBag& Bag) { return Bag.From == Tray.Key; });
-			if (!TellsBuds() || Tray.bStash || Tray.bToldLast || bBagLeft || !(Tray.SoldGrams > 0.f) || PlantSim::WeightGrams(Tray.Batch) >= Smallest)
+			const bool bBagLeft = std::any_of(R.Bags.begin(), R.Bags.end(),
+				[&Tray, Lightest](const FShelfBag& Bag) { return Bag.From == Tray.Key && Bag.Bag.TrueGrams >= Lightest; });
+			if (!TellsBuds() || Tray.bStash || Tray.bToldLast || bBagLeft || !(Tray.SoldGrams > 0.f) || PlantSim::WeightGrams(Tray.Batch) >= Fills)
 			{
 				continue;
 			}
-			Tray.bToldLast = true;
+			Tray.bTelling = true; // told once the card has been read: a page closed before that tells it the next night
 			FMention Mention;
 			Mention.HarvestGrams = Tray.HarvestGrams;
 			Mention.PerGram = static_cast<FCents>(std::llround(static_cast<double>(Tray.Made) / static_cast<double>(Tray.SoldGrams)));

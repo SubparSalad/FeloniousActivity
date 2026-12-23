@@ -25,6 +25,7 @@
 #include "Saving/SaveSections.h"
 
 #include <cstdint>
+#include <initializer_list>
 #include <map>
 #include <string>
 #include <utility>
@@ -124,7 +125,8 @@ namespace Proto
 		float SoldGrams = 0.f;
 		FCents Made = 0;
 		std::vector<std::string> Heard; // "Kai BudLeafy": who said what about it. Nobody says the same thing twice
-		bool bToldLast = false;         // its last line has been in a summary
+		bool bToldLast = false;         // its last line has been in a summary, and read
+		bool bTelling = false;          // it's in tonight's, which isn't saved: closing the page now doesn't lose it
 	};
 
 	// A sealed bag on the table.
@@ -260,6 +262,7 @@ namespace Proto
 
 		// The answer being put together
 		std::string Why;
+		FCents HaggledFrom = 0; // what you asked in the haggle being answered, or 0
 		std::vector<std::string> Cues;
 		std::map<std::string, std::string> Shown; // each part of the view as the page last got it
 
@@ -328,10 +331,11 @@ namespace Proto
 		const FTray* TrayOf(const FShelfBag& Bag) const;
 		FTray* TrayOf(const FShelfBag& Bag);
 		bool IsNamed(const DaySim::FBudStory& Story, DaySim::EBudCause Cause) const; // it cost enough to be worth a word
+		bool NothingToFault(const DaySim::FBudStory& Story, std::initializer_list<DaySim::EBudCause> Causes) const;
 		std::string BudJson(const FTray& Tray, int Package, bool bLines) const;
 		void Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
 		void RemarkAtDoor(const std::string& Speaker, const FMention& Mention);
-		void RemarkLater(const std::string& Speaker, const FMention& Mention);
+		void RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag);
 		void BudSold(float Grams, FCents Price);
 		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);
 		void WriteHarvestLines(); // at bedtime

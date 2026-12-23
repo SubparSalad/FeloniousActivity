@@ -23,7 +23,7 @@ namespace Proto
 		using SaveSim::FFieldWriter;
 
 		constexpr std::uint16_t ExtrasType = 60000; // the game's own types stay in the hundreds
-		constexpr std::uint16_t ExtrasVersion = 1;
+		constexpr std::uint16_t ExtrasVersion = 2; // 2: played by other rules than VersionOne, which a page from before them would have ignored
 
 		// Field numbers of the extras. Written into saves: never change or reuse one.
 		enum EExtra : std::uint16_t
@@ -382,7 +382,7 @@ namespace Proto
 				Extras.WriteString(EExtra::Nudged, Step);
 			}
 		}
-		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(ExtrasVersion, Extras);
+		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(W.Preset == Presets[0] ? std::uint16_t{ 1 } : ExtrasVersion, Extras);
 		Out[{ StickersType, "" }] = R.Stickers.Write();
 		return Out;
 	}
