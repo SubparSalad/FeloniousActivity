@@ -29,9 +29,9 @@
 //   scatters the traits widely, and a few beat both grandparents.
 // - How alike a lot of seeds comes out depends on the parents, not on the seeds: a
 //   parent whose copies match hands the same gene to every seed. So a plant's
-//   Stability, and with it its Consistency score, is the share of its parents'
-//   slots where the copies match (Evenness). The share of its own slots that match
-//   says how alike its children will be.
+//   Stability, and with it its Consistency score, comes from how far its parents'
+//   copies lie apart (Evenness), on the same scale as a strain row's Stability. The
+//   share of its own slots that match says how true it will breed.
 // - Autoflowering is one recessive gene: a plant autoflowers only with two copies.
 // - Scent family is one gene. The more dominant family shows (DT_GeneticsRules). An
 //   unsettled seed of a strain can carry the scent of the strain's other side
@@ -181,8 +181,8 @@ namespace PlantSim
 
 		FGenome Genome;
 		// 0 to 1: how alike the seeds of this plant's lot are, itself included. The
-		// strain's Stability for a bought seed; for a cross, the share of matching slots in
-		// its two parents. Clones copy it.
+		// strain's Stability for a bought seed; for a cross, worked out from how far its two
+		// parents' copies lie apart. Clones copy it.
 		float Evenness = 0.f;
 		float Luck[TraitCount] = {}; // this plant's own luck per trait, about -3 to 3; clones copy it
 		EScent Scent = EScent::EarthyPine; // the scent family that shows

@@ -19,7 +19,7 @@ Choices made without you, to go through together later. The facts behind them ar
 | --- | --- | --- | --- |
 | Smell | One trait with a strong and a weak form | A player can work it out in a few crosses | Many small genes, truer and much harder to read |
 | The smell a strain hides | Fruity for Quiet Neighbor, earthy pine for Rent Party, none for Short Notice | Northern Lights is often called a little fruity, and Lemon Skunk earthy | No hidden smells, so nothing surprises you |
-| Consistency score | How alike the plant's seed lot is | It's what breeders mean by a steady line | How steady its own seeds will be, which is better for planning the next cross |
+| Consistency score | How alike the plant's seed lot is | It's what breeders mean by a steady line | How true it will breed, which is better for planning the next cross |
 | Clones and Consistency | A clone keeps its mother's score | Simple | Score clones 100, since they're all the same plant |
 | Inbreeding | Costs growth speed only | One clear cost | Also cost harvest, strength and toughness, as the books say |
 | Luck between identical seeds | 3% | Keeps the genes readable | More. Studies find the room matters more than the genes for harvest size |

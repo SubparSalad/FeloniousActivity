@@ -405,8 +405,8 @@ namespace SaveSim
 		GenesFields(Fields, Genes);
 		if (!In.Has(13))
 		{
-			// A save from before Evenness: its strains' own Stability is exact for a bought
-			// seed and for a first cross.
+			// A save from before Evenness: its strains' own Stability is exact for a bought seed,
+			// a little low for a first cross and too high for most later ones, whose parents aren't saved.
 			Genes.Evenness = Genes.Genome.FounderStability;
 		}
 		if (!Fields.IsGood())

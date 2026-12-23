@@ -108,6 +108,53 @@ namespace PlantSim
 			return std::fabs(StrainValue) * Share * std::sqrt(static_cast<float>(2 * GeneSlots));
 		}
 
+		float MeanCopy(const FGenome& Genome, int Trait)
+		{
+			float Sum = 0.f;
+			for (int Slot = 0; Slot < GeneSlots; ++Slot)
+			{
+				Sum += Genome.Copies[Trait][Slot][0] + Genome.Copies[Trait][Slot][1];
+			}
+			return Sum / static_cast<float>(2 * GeneSlots);
+		}
+
+		// How far a parent's two copies of a trait lie apart: the squared gaps, summed over its slots.
+		float CopyGaps(const FGenome& Genome, int Trait)
+		{
+			float Sum = 0.f;
+			for (int Slot = 0; Slot < GeneSlots; ++Slot)
+			{
+				const float Gap = Genome.Copies[Trait][Slot][0] - Genome.Copies[Trait][Slot][1];
+				Sum += Gap * Gap;
+			}
+			return Sum;
+		}
+
+		// How alike the seeds of a cross come out, on the same scale as a packet's Stability
+		// (1 is all the same, 0 is as mixed as a strain with Stability 0). A parent hands over
+		// one of its two copies in every slot, so only slots where its copies differ make its
+		// seeds differ, and a small difference matters less than a big one.
+		float EvennessOfCross(const FGenome& Mother, const FGenome& Father, const FGeneticsRules& Rules)
+		{
+			float Mixed = 0.f;
+			int Traits = 0;
+			for (int Trait = 0; Trait < TraitCount; ++Trait)
+			{
+				const float Value = 0.5f * (MeanCopy(Mother, Trait) + MeanCopy(Father, Trait));
+				const float Stray = CopySpread(Value, Spread(Rules, Trait));
+				if (Stray <= 0.f)
+				{
+					continue; // the same in every plant of a strain
+				}
+				// One of two copies, picked at random, varies by a quarter of the squared gap. A strain
+				// with Stability 0 varies by Stray squared in each of its 2 x GeneSlots copies.
+				const float Gaps = 0.25f * (CopyGaps(Mother, Trait) + CopyGaps(Father, Trait));
+				Mixed += Gaps / (static_cast<float>(2 * GeneSlots) * Stray * Stray);
+				++Traits;
+			}
+			return Traits > 0 ? Clamp01(1.f - Mixed / static_cast<float>(Traits)) : Clamp01(0.5f * (Mother.FounderStability + Father.FounderStability));
+		}
+
 		float DominanceOf(EScent Scent, const FGeneticsRules& Rules)
 		{
 			switch (Scent)
@@ -304,8 +351,7 @@ namespace PlantSim
 		Genome.ScentCopies[0] = Mom.ScentCopies[Random.Below(2)];
 		Genome.ScentCopies[1] = Father.ScentCopies[Random.Below(2)];
 		Genome.FounderStability = 0.5f * (Mom.FounderStability + Father.FounderStability);
-		// A parent hands every seed the same gene where its copies match, and one of two where they don't.
-		Child.Evenness = 0.5f * (MatchingShare(Mom, Rules) + MatchingShare(Father, Rules));
+		Child.Evenness = EvennessOfCross(Mom, Father, Rules);
 		Child.Scent = ShownScent(Genome, Rules, Random);
 
 		const float FemaleChance = bFatherSexReversed ? Rules.FeminizedFemaleChancePercent : Rules.RegularFemaleChancePercent;
@@ -361,12 +407,7 @@ namespace PlantSim
 		const FGenome& Genome = Genes.Genome;
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
 		{
-			float Sum = 0.f;
-			for (int Slot = 0; Slot < GeneSlots; ++Slot)
-			{
-				Sum += Genome.Copies[Trait][Slot][0] + Genome.Copies[Trait][Slot][1];
-			}
-			float Value = Sum / static_cast<float>(2 * GeneSlots);
+			float Value = MeanCopy(Genome, Trait);
 			if (Spread(Rules, Trait) > 0.f)
 			{
 				Value *= 1.f + Rules.PhenotypeNoise * Genes.Luck[Trait];
