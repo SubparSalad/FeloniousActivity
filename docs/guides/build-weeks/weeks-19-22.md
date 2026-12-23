@@ -238,6 +238,7 @@ Every sound plays on every PC, from an event every PC gets. No Switch Has Author
 | `MS_Knock_…` | `BP_FrontDoor` | Each knock from `BP_Visitor`, the second and third ones too. `Knock` in `DT_HallPeople` picks the sound |
 | `MS_CashTake` | `BP_FrontDoor` | Sale Completed |
 | `MS_CashCount` | Claude's code, from Part 2 | With the counting caption, for the player who counts. Nothing to wire: the jar's **On Used** runs on the server only, so a sound played there would reach the host alone |
+| `MS_CashCount` | `BP_CashJar` | Also when the jar fills after a sale, as [the first ten minutes](../../first-ten-minutes.md) has it: in the jar's Event Graph, bind the game state's Economy **On Economy Event** on BeginPlay (every PC, no Switch) and, when **Type** is **Sale Completed**, **Play Sound at Location** at the jar. `MS_CashTake` is the hand at the door, and this is the money landing |
 | `SW_FrontDoor_Open`, `SW_DoorChain_Clank`, `SW_FrontDoor_Close` | `BP_FrontDoor` | In `UpdateSwing`, where **bChained** is true: when it starts to open, when the chain stops it, and when it shuts |
 | `SW_ClosetCreak_Long` | `BP_FrontDoor` too | In `UpdateSwing`, where **bChained** is false: when it starts to open |
 | `MS_DoorRattle` | `BP_FrontDoor` | With the last, hardest hit of a knock |
@@ -288,7 +289,15 @@ Version one has no tutorial. When a new player gets stuck, the room makes a smal
 
 ### Part 6, optional: the building around you
 
-The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). At least bring in the lamp's hum, which leads a new player to the closet.
+The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). 
+
+**The lamp's hum is not optional.** [The first ten minutes](../../first-ten-minutes.md) uses it to lead a new player to the closet. If you skip the rest of this part, do these five steps:
+
+1. From your file manager, drag `SW_Amb_LampHum_Loop.wav` from `SourceArt/Audio/Ambience/` into `Content/FeloniousActivity/Audio`.
+2. Double-click it in the Content Browser, tick **Looping** in its Details, set **Sound Class** to `SC_Background`, and press Ctrl+S.
+3. Open `BP_GrowLamp`. Click **Add** → **Audio**, name it `Hum`, and set its **Sound** to `SW_Amb_LampHum_Loop`. Tick **Override Attenuation**, and set **Inner Radius** to 100 and **Falloff Distance** to 500, so it's quiet at the mattress and clear at the closet door.
+4. Compile, save and press Play. With your eyes shut you should be able to walk to the closet by ear, and the Background slider in Settings should turn it down.
+5. If you build the whole part later, delete `Hum` from `BP_GrowLamp` first: the soundscape player plays the same loop from its `LampHum` row, and two of them would be twice as loud.
 
 You can hear a whole day of it now, without Unreal: `python3 Tools/preview-soundscape.py`.
 
