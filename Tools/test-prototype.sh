@@ -134,38 +134,15 @@ echo
 echo "The moments a week skips:"
 "$NODE" "$BUILD/scenarios.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
-echo
-echo "The goal strip's line, step by step:"
-"$NODE" "$BUILD/goals.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "Bedtime and the morning after:"
-"$NODE" "$BUILD/morning.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "The phone's clock, and coming back:"
-"$NODE" "$BUILD/away.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-echo "The sticker book:"
-"$NODE" "$BUILD/stickers.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "Tapping and holding Add at the scale:"
-"$NODE" "$BUILD/repeat.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "The card at the end of a run:"
-"$NODE" "$BUILD/resultcard.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "What a bud tells about its grow, and the price that follows it:"
-"$NODE" "$BUILD/bud.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-"$NODE" "$BUILD/friends.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
-
-echo
-echo "The close-up drawings:"
-"$NODE" "$BUILD/closeups.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+# Every test of the page's own parts, whatever they are called: a new one named <part>.test.mjs in that
+# folder runs without a line here. Two pull requests that each added a line used to collide.
+Tests=("$BUILD"/*.test.mjs)
+[[ -f "${Tests[0]}" ]] || { echo "No test files found in $BUILD." >&2; exit 1; }
+for Test in "${Tests[@]}"; do
+  echo
+  echo "$(basename "$Test"):"
+  "$NODE" "$Test" "$WEB" || FAILED=$((FAILED + 1))
+done
 
 echo
 echo "The playtest report:"
