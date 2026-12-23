@@ -27,6 +27,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request replaces this run, so the old one stops and gives its
+# place in GitHub's queue to the new one. Runs on main are never stopped: every merge is checked.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Simulation models (${{ matrix.compiler }})

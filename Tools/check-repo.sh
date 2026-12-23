@@ -232,10 +232,15 @@ if ! python3 Tools/changes.py --check; then
   problems=$((problems + 1))
 fi
 
+# 23. One small file for each bug, which the bug hunt page is made from (docs/bug-hunt/how-to.md).
+if ! python3 Tools/bugs.py --check; then
+  problems=$((problems + 1))
+fi
+
 if [[ $problems -gt 0 ]]; then
   echo
   echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets and waiting changes check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets, waiting changes and bug files check out."
