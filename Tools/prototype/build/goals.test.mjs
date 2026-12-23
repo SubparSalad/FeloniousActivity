@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
-const { nextGoal, rentProgress, stepDone } = await import(pathToFileURL(`${folder}/goals.js`));
+const { canFill, nextGoal, rentProgress, stepDone } = await import(pathToFileURL(`${folder}/goals.js`));
 const { countAt } = await import(pathToFileURL(`${folder}/juice.js`));
 const core = await loadCore({ engine: process.argv[3] });
 
@@ -110,6 +110,50 @@ const steps = {
     }
     check(view.clock.day >= 5, `the week stopped on day ${view.clock.day}`);
     for (const key of ['rent', 'bed', 'clear']) check(seen.has(key), `a week with a dying plant never showed the "${key}" line`);
+  },
+  'an order that can\'t be filled is known before it is accepted'() {
+    const { packages } = core.rules;
+    const order = (id, size, status = 'Texted') => ({ id, package: size, status });
+    const room = (grams, { bags = [], orders = [], pan = 0, baggies = 100 } = {}) => ({
+      trays: grams.map((g, i) => ({ key: `Tray${i + 1}`, grams: g })),
+      scale: { tray: 'Tray1', reading: pan, baggies }, bags: bags.map((size) => ({ size })), orders,
+    });
+    const fill = (view, size) => canFill(view, packages, order(99, size));
+    check(fill(room([8]), 'Quarter'), 'the jar holds a quarter');
+    check(!fill(room([5.8]), 'Quarter'), '5.8 g is not a quarter');
+    check(fill(room([5.8]), 'Eighth'), 'it is an eighth');
+    check(fill(room([5.2], { pan: 1.8 }), 'Quarter'), 'what is on the pan counts');
+    check(fill(room([0], { bags: ['Quarter'] }), 'Quarter'), 'a sealed quarter counts');
+    check(fill(room([0], { bags: ['Quarter'] }), 'Eighth'), 'a bigger bag can be handed over');
+    check(!fill(room([0], { bags: ['Eighth', 'Eighth'] }), 'Quarter'), 'two eighths are not a quarter');
+    check(!fill(room([4, 4]), 'Quarter'), 'two trays do not go on the pan together');
+    check(fill(room([4, 4], { orders: [order(1, 'Eighth', 'Accepted')] }), 'Eighth'), 'one eighth from each tray');
+    check(!fill(room([8], { orders: [order(1, 'Quarter', 'Accepted')] }), 'Eighth'), 'the quarter is promised already');
+    check(!fill(room([13.2], { orders: [order(1, 'Quarter', 'AtDoor')] }), 'Quarter'), '13.2 g is not two quarters');
+    check(fill(room([0], { bags: ['Eighth', 'Quarter'], orders: [order(1, 'Eighth', 'Haggling')] }), 'Quarter'), 'the small bag goes to the small order');
+    check(fill(room([8], { orders: [order(1, 'Quarter', 'Texted')] }), 'Quarter'), 'a text not answered takes nothing');
+    check(!fill(room([8], { baggies: 0 }), 'Quarter'), 'buds with no baggie can\'t be sold');
+    // And on the real core: the jar covers the first quarter, and not an eighth on top of it.
+    take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
+    send('closet');
+    until(() => view.orders.length > 0, 'the first text');
+    const first = view.orders[0];
+    check(canFill(view, packages, first), 'the first order can be filled from the jar');
+    send('phone'); send(`read ${first.customer}`); send(`accept ${first.id}`);
+    check(!canFill(view, packages, order(99, 'Eighth')), 'the jar is spoken for');
+  },
+  'an empty seed packet is said, not left to be found'() {
+    take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
+    send('closet');
+    const day2 = { ...view, clock: { ...view.clock, day: 2 }, orders: [], trays: [], bags: [], mattress: { ...view.mattress, lit: false }, pot: { ...view.pot, soil: true, planted: false, seeds: 0, stage: 'Seed' } };
+    const said = nextGoal({ ...ui(), view: day2 });
+    check(said.key === 'noseeds' && said.text === 'No seeds left to plant', `the strip says "${said.text}"`);
+    check(!stepDone('noseeds', 'bed'), 'waiting is never a finished step');
+    const due = { ...day2, jar: { cents: 0 }, rent: { ...day2.rent, daysUntil: 1 } };
+    check(nextGoal({ ...ui(), view: due }).text === 'Rent is due tomorrow', 'a rent still to make is not hidden by the empty packet');
+    check(nextGoal({ ...ui(), view: { ...due, jar: { cents: due.rent.cents } } }).key === 'noseeds', 'a covered rent leaves room for the packet');
+    const more = nextGoal({ ...ui(), view: { ...day2, pot: { ...day2.pot, seeds: 1 } } });
+    check(more.key === 'seed', `with a seed left the strip says "${more.text}"`);
   },
   'a tick is for a step you finished, never for something that came up'() {
     for (const [from, to] of [['closet', 'soil'], ['soil', 'seed'], ['seed', 'stash'], ['stash', 'listen'], ['answer', 'bag'], ['bag', 'wait'],

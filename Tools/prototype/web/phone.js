@@ -4,6 +4,7 @@
 // view, so a knock can still reach you.
 
 import { setHtml } from './dom.js';
+import { canFill } from './goals.js';
 import { ORDER_STATUS, capital, escapeHtml, reasonText, sizeText } from './words.js';
 
 const DOUBLE_TAP_MS = 400;    // a second tap this soon after a text opens wasn't meant for its buttons
@@ -45,8 +46,10 @@ export function createPhone(game) {
     const size = ui.rules.packages.find((p) => p.row === order.package);
     const texted = order.status === 'Texted';
     const cannot = reasonText(ui.view.can.accept);
+    // Saying yes is still the player's call: there may be a plant to cut before the knock.
+    const short = texted && !cannot && !canFill(ui.view, ui.rules.packages, order);
     const answer = texted
-      ? `<div class="pair"><button class="btn primary" data-act="accept" data-id="${order.id}" ${cannot ? 'aria-disabled="true"' : ''}>Accept${cannot ? `<small>${escapeHtml(cannot)}</small>` : ''}</button>
+      ? `${short ? '<p class="small bad">Not enough bud for this one yet</p>' : ''}<div class="pair"><button class="btn primary" data-act="accept" data-id="${order.id}" ${cannot ? 'aria-disabled="true"' : ''}>Accept${cannot ? `<small>${escapeHtml(cannot)}</small>` : ''}</button>
          <button class="btn" data-act="decline" data-id="${order.id}">Decline</button></div>`
       : `<p class="status ${order.status === 'Sold' ? 'good' : ''}">${escapeHtml(ORDER_STATUS[order.status] || order.status)}</p>`;
     return `<div class="order ${texted ? 'open' : ''}">
