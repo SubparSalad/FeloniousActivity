@@ -445,6 +445,7 @@ namespace SaveSim
 		Sections.clear();
 		Sequence = 0;
 		JournalSize = 0;
+		SnapshotBytes = 0;
 		bCanWrite = false;
 		bSnapshotOnDiskIsGood = false;
 		bNextIsNewest = false;
@@ -532,6 +533,7 @@ namespace SaveSim
 				Sections = std::move(Read);
 				Sequence = ReadSequence;
 				Report.SnapshotFile = Name;
+				SnapshotBytes = Data.size();
 				// A good main file beside a newer .next one is still worth keeping, as the backup.
 				bSnapshotOnDiskIsGood = Name == SnapshotName() || (bSnapshotOnDiskIsGood && Name == NextName());
 				bNextIsNewest = Name == NextName();
@@ -825,7 +827,7 @@ namespace SaveSim
 		// isn't copied. A snapshot needs no record: it is made from memory.
 		++Sequence;
 		const std::size_t Size = RecordSize(Effective);
-		const bool bSnapshot = bNeedsCompact || JournalSize + Size > CompactAtJournalBytes || Size > MaxRecordBytes;
+		const bool bSnapshot = bNeedsCompact || JournalSize + Size > CompactAtJournalBytes() || Size > MaxRecordBytes;
 		const FBytes Record = bSnapshot ? FBytes() : EncodeJournalRecord(Sequence, Effective);
 		for (FChange& Change : Effective)
 		{
@@ -839,6 +841,12 @@ namespace SaveSim
 			}
 		}
 		return bSnapshot ? Compact() : AppendRecord(Record);
+	}
+
+	std::size_t FSaveStore::CompactAtJournalBytes() const
+	{
+		constexpr std::size_t Smallest = 1024 * 1024;
+		return FixedCompactAtBytes != 0 ? FixedCompactAtBytes : std::max(Smallest, 4 * SnapshotBytes);
 	}
 
 	bool FSaveStore::AppendRecord(const FBytes& Record)
@@ -877,7 +885,8 @@ namespace SaveSim
 		// Write the new snapshot beside the old one, then swap it in. At every step one
 		// good snapshot exists, and the journal still holds every change it lacks.
 		bNextIsNewest = false;
-		if (!Storage.Write(NextName(), EncodeSnapshot(Sections, Sequence)))
+		const FBytes Snapshot = EncodeSnapshot(Sections, Sequence);
+		if (!Storage.Write(NextName(), Snapshot))
 		{
 			return false;
 		}
@@ -893,6 +902,7 @@ namespace SaveSim
 			return false;
 		}
 		JournalSize = Header.size();
+		SnapshotBytes = Snapshot.size();
 		bNeedsCompact = false;
 		return true;
 	}
@@ -936,6 +946,7 @@ namespace SaveSim
 		Sections.clear();
 		Sequence = 0;
 		JournalSize = 0;
+		SnapshotBytes = 0;
 		bSnapshotOnDiskIsGood = false;
 		bNextIsNewest = false;
 		bNeedsCompact = true;

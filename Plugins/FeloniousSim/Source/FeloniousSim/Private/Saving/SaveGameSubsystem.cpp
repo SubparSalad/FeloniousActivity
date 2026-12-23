@@ -335,6 +335,7 @@ bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 		}
 		return true;
 	}
+	WatchForManyWrites();
 	if (!Store->Apply(MoveTemp(Changes)))
 	{
 		if (Store->OpenedElsewhere())
@@ -348,6 +349,23 @@ bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 		return false;
 	}
 	return true;
+}
+
+void USaveGameSubsystem::WatchForManyWrites()
+{
+	// Each write here waits for the disk. One or a few are nothing, but 200 pots saving one by
+	// one is a hitch, so the log says once that they should share a save action.
+	constexpr int32 TooMany = 20;
+	if (WriteFrame != GFrameCounter)
+	{
+		WriteFrame = GFrameCounter;
+		WritesThisFrame = 0;
+	}
+	if (++WritesThisFrame > TooMany && !bSaidManyWrites)
+	{
+		bSaidManyWrites = true;
+		UE_LOG(LogFeloniousSim, Warning, TEXT("Save: more than %d separate saves in one frame, and each waits for the disk. Put an FSaveActionScope around whatever does them (see SaveGameSubsystem.h)."), TooMany);
+	}
 }
 
 FSaveActionScope::FSaveActionScope(USaveGameSubsystem* InSave)

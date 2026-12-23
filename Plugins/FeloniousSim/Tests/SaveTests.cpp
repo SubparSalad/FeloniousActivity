@@ -491,6 +491,33 @@ SIM_TEST("compacting keeps everything, empties the journal and keeps the old sna
 	EXPECT_TRUE(Reopen(Disk2).at(FSectionId{ 2, "" }) == MakeSection(1, "hour 99"), "the last hour survives the automatic compactions");
 }
 
+SIM_TEST("the journal is tidied at 1 MB, or at four times the snapshot for a big save")
+{
+	FMemoryStorage Disk;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		EXPECT_TRUE(Store.CompactAtJournalBytes() == 1024 * 1024, "a new save tidies at 1 MB");
+		for (int Index = 0; Index < 8; ++Index)
+		{
+			Store.Put(static_cast<std::uint16_t>(100 + Index), "Big", MakeSection(1, std::string(100 * 1024, 'a')));
+		}
+		EXPECT_TRUE(Store.Compact(), "the big save is tidied");
+		const std::size_t Snapshot = Disk.Files.at("Run.fasave").size();
+		EXPECT_TRUE(Store.CompactAtJournalBytes() == 4 * Snapshot, "and then the journal may grow to four times its size");
+		for (int Hour = 0; Hour < 25; ++Hour)
+		{
+			Store.Put(100, "Big", MakeSection(1, std::string(100 * 1024, static_cast<char>('b' + Hour))));
+		}
+		EXPECT_TRUE(Store.JournalBytes() > 2 * 1024 * 1024, "25 writes of 100 KB stay in the journal");
+	}
+	FSaveStore Again(Disk, "Run");
+	Again.Load(&CheckVersions);
+	EXPECT_TRUE(Again.CompactAtJournalBytes() == 4 * Disk.Files.at("Run.fasave").size(), "a loaded save goes by its snapshot too");
+	Again.SetCompactAtJournalBytes(400);
+	EXPECT_TRUE(Again.CompactAtJournalBytes() == 400, "a set limit stays as set");
+}
+
 SIM_TEST("a crash at any byte of any write loses at most the action being written, and a sale is never half saved")
 {
 	// One play session's worth of changes, including compactions and deletions.

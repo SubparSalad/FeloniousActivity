@@ -206,8 +206,11 @@ namespace SaveSim
 		// this session, and what is left on disk still loads as the old run next time.
 		bool DeleteSave();
 
-		// The journal size that triggers a compaction, in bytes.
-		void SetCompactAtJournalBytes(std::size_t Bytes) { CompactAtJournalBytes = Bytes; }
+		// The journal size that triggers a compaction, in bytes. Left alone, it is 1 MB or four
+		// times the last snapshot, whichever is more, so a big save isn't rewritten whole every
+		// few in-game hours. Setting it fixes it at that many bytes, for the tests.
+		void SetCompactAtJournalBytes(std::size_t Bytes) { FixedCompactAtBytes = Bytes; }
+		std::size_t CompactAtJournalBytes() const;
 
 		std::uint64_t LastSequence() const { return Sequence; }
 		std::size_t JournalBytes() const { return JournalSize; }
@@ -230,7 +233,8 @@ namespace SaveSim
 		FSections Sections;
 		std::uint64_t Sequence = 0;
 		std::size_t JournalSize = 0;
-		std::size_t CompactAtJournalBytes = 4 * 1024 * 1024; // a few in-game hours of 200 pots, and days of one
+		std::size_t SnapshotBytes = 0;       // the size of the snapshot the journal follows on from
+		std::size_t FixedCompactAtBytes = 0; // 0: worked out from the snapshot's size
 		bool bCanWrite = false;
 		bool bSnapshotOnDiskIsGood = false; // the current snapshot file is worth keeping as the backup
 		bool bNextIsNewest = false;         // the .next file is whole, and newer than the current snapshot
