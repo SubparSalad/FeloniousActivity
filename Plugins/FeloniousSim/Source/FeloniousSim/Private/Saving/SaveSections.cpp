@@ -197,6 +197,18 @@ namespace SaveSim
 		return true;
 	}
 
+	bool HoldsRun(const FSections& Sections)
+	{
+		for (const auto& Each : Sections)
+		{
+			if (Each.first.Type != Section::RunInfo)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	// ---- Clock ----
 
 	FSection WriteClock(const FClockSave& Clock)

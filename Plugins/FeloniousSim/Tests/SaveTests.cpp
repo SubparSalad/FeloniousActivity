@@ -1425,6 +1425,22 @@ SIM_TEST("every field of the plant and the batch survives a save, bit for bit")
 	EXPECT_TRUE(ReadRunInfo(WriteRunInfo(Info), InfoBack, Problem) && InfoBack.GameRulesRow == "VersionOne" && InfoBack.SavedByBuild == "0.1.0", "the run info saves and loads");
 }
 
+SIM_TEST("a save holds a run once anything besides the run info is in it")
+{
+	// The title screen shows Continue for a save that holds a run. The game writes the run
+	// info by itself whenever it opens a save, so that alone is not somebody's run.
+	FSections Sections;
+	EXPECT_TRUE(!HoldsRun(Sections), "an empty save holds no run");
+	Sections[FSectionId{ Section::RunInfo, "" }] = WriteRunInfo({ "VersionOne", "0.1.0" });
+	EXPECT_TRUE(!HoldsRun(Sections), "a save that was only ever opened holds no run");
+	Sections[FSectionId{ Section::Clock, "" }] = WriteClock({ 600 });
+	EXPECT_TRUE(HoldsRun(Sections), "a clock that has started is a run");
+	Sections.erase(FSectionId{ Section::Clock, "" });
+	EXPECT_TRUE(!HoldsRun(Sections), "and without it there is none again");
+	Sections[FSectionId{ Section::Plant, "Pot_1" }] = WritePlant(FPlantSave{});
+	EXPECT_TRUE(HoldsRun(Sections), "a pot is a run, even an empty one");
+}
+
 SIM_TEST("the clock turns in-game minutes into the day and the time")
 {
 	FClockSave Clock;

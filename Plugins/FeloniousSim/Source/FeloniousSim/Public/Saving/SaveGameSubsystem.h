@@ -60,7 +60,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool DeleteSave();
 
-	/** Whether a save from an earlier session was found when the game started. Always false on a client. */
+	/**
+	 * Whether the save holds a run to continue: one from an earlier session, or one started
+	 * since the game opened. Ask each time the title opens. False for a save that was only ever
+	 * opened, after Delete Save, for a save the game couldn't open (Get Problem Row says why)
+	 * and always on a client.
+	 */
 	UFUNCTION(BlueprintPure, Category = "Save")
 	bool HasLoadedSave();
 

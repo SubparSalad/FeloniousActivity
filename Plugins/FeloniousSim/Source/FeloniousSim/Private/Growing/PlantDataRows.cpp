@@ -3,13 +3,22 @@
 
 #include "Growing/PlantDataRows.h"
 
-// The Unreal enums must line up with the model's, value for value.
+// The Unreal enums must line up with the model's, value for value. Every value is named here:
+// the stage and the grade are copied across by number, so a swap in the middle would show a
+// seedling as a grown plant, or print the wrong grade on a harvest, and no other check would see it.
 static_assert(static_cast<uint8>(EPlantFloweringType::Photoperiod) == static_cast<uint8>(PlantSim::EFloweringType::Photoperiod), "EPlantFloweringType must match PlantSim::EFloweringType");
 static_assert(static_cast<uint8>(EPlantFloweringType::Autoflower) == static_cast<uint8>(PlantSim::EFloweringType::Autoflower), "EPlantFloweringType must match PlantSim::EFloweringType");
 static_assert(static_cast<uint8>(EPlantStage::Seed) == static_cast<uint8>(PlantSim::EStage::Seed), "EPlantStage must match PlantSim::EStage");
+static_assert(static_cast<uint8>(EPlantStage::Seedling) == static_cast<uint8>(PlantSim::EStage::Seedling), "EPlantStage must match PlantSim::EStage");
+static_assert(static_cast<uint8>(EPlantStage::Vegetative) == static_cast<uint8>(PlantSim::EStage::Vegetative), "EPlantStage must match PlantSim::EStage");
 static_assert(static_cast<uint8>(EPlantStage::Flowering) == static_cast<uint8>(PlantSim::EStage::Flowering), "EPlantStage must match PlantSim::EStage");
+static_assert(static_cast<uint8>(EPlantStage::Ripe) == static_cast<uint8>(PlantSim::EStage::Ripe), "EPlantStage must match PlantSim::EStage");
+static_assert(static_cast<uint8>(EPlantStage::Overripe) == static_cast<uint8>(PlantSim::EStage::Overripe), "EPlantStage must match PlantSim::EStage");
 static_assert(static_cast<uint8>(EPlantStage::Dead) == static_cast<uint8>(PlantSim::EStage::Dead), "EPlantStage must match PlantSim::EStage");
 static_assert(static_cast<uint8>(EProductGrade::Shake) == static_cast<uint8>(PlantSim::EGrade::Shake), "EProductGrade must match PlantSim::EGrade");
+static_assert(static_cast<uint8>(EProductGrade::Mids) == static_cast<uint8>(PlantSim::EGrade::Mids), "EProductGrade must match PlantSim::EGrade");
+static_assert(static_cast<uint8>(EProductGrade::Good) == static_cast<uint8>(PlantSim::EGrade::Good), "EProductGrade must match PlantSim::EGrade");
+static_assert(static_cast<uint8>(EProductGrade::Loud) == static_cast<uint8>(PlantSim::EGrade::Loud), "EProductGrade must match PlantSim::EGrade");
 static_assert(static_cast<uint8>(EProductGrade::Exotic) == static_cast<uint8>(PlantSim::EGrade::Exotic), "EProductGrade must match PlantSim::EGrade");
 
 PlantSim::FStrain FPlantStrainRow::ToModel() const

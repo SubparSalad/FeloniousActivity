@@ -75,6 +75,10 @@ namespace SaveSim
 	FSection WriteRunInfo(const FRunInfoSave& Info);
 	bool ReadRunInfo(const FSection& Section, FRunInfoSave& Out, std::string& OutProblem);
 
+	// Whether a save's sections hold a run to continue: anything besides the run info, which
+	// the game writes by itself whenever it opens a save.
+	bool HoldsRun(const FSections& Sections);
+
 	// ---- Clock: section 2, one per save ----
 
 	inline constexpr std::uint16_t ClockVersion = 1;

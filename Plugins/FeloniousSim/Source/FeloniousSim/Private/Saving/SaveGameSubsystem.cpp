@@ -269,19 +269,21 @@ bool USaveGameSubsystem::DeleteSave()
 		ReportIfOpenedElsewhere();
 		return false;
 	}
+	// The store is empty now, also when the fresh file couldn't be written yet (a false answer
+	// with the old files gone). While it can still write, what is saved from here on has to be
+	// found again in this launch, or the next level to open would start over on top of it.
 	LoadReport = SaveSim::FLoadReport();
-	if (bDeleted)
-	{
-		LoadReport.bLoaded = true;
-		LoadReport.bCanWrite = true;
-	}
+	LoadReport.bLoaded = Store->CanWrite();
+	LoadReport.bCanWrite = Store->CanWrite();
 	return bDeleted;
 }
 
 bool USaveGameSubsystem::HasLoadedSave()
 {
 	EnsureLoaded();
-	return MayUseSave() && LoadReport.bLoaded && LoadReport.bFoundSave;
+	// Asked of the save as it is now, not as it was found when the game started: a run started
+	// since then counts, and files that hold only the note of which build opened them don't.
+	return MayUseSave() && Store && LoadReport.bLoaded && SaveSim::HoldsRun(Store->All());
 }
 
 bool USaveGameSubsystem::CanSave()
