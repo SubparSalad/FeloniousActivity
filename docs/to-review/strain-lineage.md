@@ -22,6 +22,20 @@ Choices made without you, to go through together later. The facts behind them ar
 | Jokes about the names | Rewritten: "Northern Lights Auto, says the packet. People fly a long way to see those. Mine are going in a closet." and "Maui Wowie. The closest I'm getting to a beach this year." | The old jokes were about the old names | No jokes, only facts |
 | Effects | Kept in the table as "people report", not shown anywhere yet | They're opinions, not facts, and the game never promises anything | Print them on the packet |
 
+## The seed types
+
+You asked for regular, feminized, autoflower and F1 seeds, diploid and triploid. [What they really are, and what each means in the game](../research/cannabis-books.md#the-seed-types) has the facts. These parts are my pick:
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| The order | Autoflower on day 1, feminized on day 3, bag seed and regular after week two with the first cross, F1 and triploid after that | Each one answers a question the last one raised | All of them for sale from the day the catalog opens |
+| The regular strain | **Master Kush** | It's really sold as regular seed, it's compact enough to share the closet, and it has no other job in the demo yet | Northern Lights, which is also sold as regular seed |
+| The F1 | **Northern Lights x Maui Wowie,** named by its parents | Your two strains, and it comes out between them. Real F1 hybrids carry one company's product names | Invent a name, or ask a seed company for theirs |
+| The triploid | The same F1 in a seedless version | One study compared exactly that, two sisters from the same parents | A strain of its own |
+| Prices for a seed | Regular $8, F1 $20, triploid $36 | Real shops' ratios, on our $12 and $15 | Flat prices |
+| Does a triploid weigh more? | No, it only sets no seed | One study says yes and was written by sellers. The other says no | A small bonus |
+| Are regular plants tougher? | No | Only sellers say so | A little more Hardiness |
+
 ## Rules made simpler than life
 
 | Choice | My pick | Why | Other option |
@@ -32,7 +46,7 @@ Choices made without you, to go through together later. The facts behind them ar
 | Clones and Consistency | A clone keeps its mother's score | Simple | Score clones 100, since they're all the same plant |
 | Inbreeding | Costs growth speed only | One clear cost | Also cost harvest, strength and toughness, as the books say |
 | Luck between identical seeds | 3% | Keeps the genes readable | More. Studies find the room matters more than the genes for harvest size |
-| A cross's name | Remembers only the mother's strain | Breeding comes in Update 1 | Remember both parents and show a family tree |
+| A cross's family | The simulation remembers only the mother's strain | Enough while a cross isn't in the game | Remember both parents and show a family tree. My pick once your own cross arrives after week two |
 
 ## Numbers that stay a game choice
 
