@@ -25,6 +25,21 @@ For every fixed bug: the code that was broken, the code that replaced it, and wh
 | [Checks and scripts](checks-and-scripts.md) | The scripts that test, check and package the project. | 21 |
 | [Guides, art and sound](guides-and-art.md) | Written guides with wrong instructions, and pictures and models that looked wrong. | 9 |
 
+**Fixed, but not explained yet (12):**
+
+- [With two players, one player's arrest was done to the whole room: it sent away the customer the other player was serving and cancelled tonight's order, though somebody was still home](../bugs/arrest-sends-partners-customer-away.md)
+- [The accountant and the tax settlement took money even when the case had already gone cold, so a player could pay for nothing](../bugs/investigator-charged-for-a-closed-case.md)
+- [Takings a front business declared that it could never have earned still counted as honest pay, so padding the books also hid spending from the money investigator](../bugs/investigator-counted-inflated-takings.md)
+- [After an arrest, the money investigator ignored everything spent for the rest of that day, and a settlement or spending flag from before the arrest could come back](../bugs/investigator-forgot-spending-after-an-arrest.md)
+- [The money investigator could be fooled in three ways: paying from old savings let new dirty spending pass as settlement money, repeated one-night arrests renewed the whole answer time, and one shop's padded books could eat another shop's honest pay](../bugs/investigator-gave-free-credit-and-time.md)
+- [Settling a later tax letter also removed an earlier net worth analysis the investigator had already filed, so a player could clear a finding by paying for the next letter](../bugs/investigator-settling-dropped-the-analysis.md)
+- [Build week 7 said that swapping the plant's model puts its own materials back](../bugs/leaf-material-stays-on-the-old-slots.md)
+- [A regular used to take every moldy free sample handed over in one visit, twelve of twelve](../bugs/moldy-samples-all-taken.md)
+- [With two players, one sealed bag could be paid for twice](../bugs/one-bag-two-customers.md)
+- [Build week 7 never said to tick Two Sided on the plant's leaf material](../bugs/plant-leaves-vanish-from-one-side.md)
+- [After eviction, when the run is over, another part of the game could still change what a customer remembers and how much they trust you](../bugs/regulars-remember-after-eviction.md)
+- [When the jar dried out or was burped while buds sat on the scale, adding or taking a pinch worked from the old weight, so the pan could show more than there was](../bugs/scale-keeps-dried-weight.md)
+
 <!-- End of the list -->
 
 ## How to read a fix
