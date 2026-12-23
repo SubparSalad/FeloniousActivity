@@ -7,5 +7,5 @@
 **Left with the old names on purpose:** test messages, save fixtures, the changelog and past bugs. Three design pages and the first ten minutes carry a note at the top.
 **Next:**
 1. When step B7 is built, set `bOwnCross` from the plant's parents and drop the test command `cross` (`Tools/prototype/core/Game.cpp`).
-2. Before the game is sold: have the names checked for trademarks.
+2. Before the game is sold: a lawyer confirms [the trademark check](../research/strain-name-trademarks.md). Master Kush is the open one.
 **Risks:** effects are "people report", never a promise or a perk. Old saves with a typed name must keep it.

@@ -140,6 +140,7 @@ This is what was looked up, and what was proposed and decided.
 | [Similar games](research/similar-games.md) | Which gaps in crime games and hands-on sims can this game fill? |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where can a game about selling drugs be sold, and how is it rated? |
 | [Cannabis books](research/cannabis-books.md) | What do eight cannabis books say the game gets right and wrong? |
+| [Strain names and trademarks](research/strain-name-trademarks.md) | Which real strain names are safe to use, and which need a lawyer's look before the game is sold? |
 | [Free assets](research/free-assets.md) | Which free models, surfaces, icons and sounds match each other, under which licenses, and what would money buy? |
 | [Ads and visitor counts](research/ads-and-visitor-counts.md) | Which ad companies and game sites take a cannabis game, what would it earn, and how do we count players without ads? |
 | [Perfect weed simulator](proposals/perfect-weed-simulator.md) | What makes the one room a perfect weed simulator, and what was chosen? |
