@@ -5,22 +5,18 @@
 
 import * as art from './art.js';
 import { painter, setHtml, wireHold, wireRepeat } from './dom.js';
+import { waysToFill } from './goals.js';
 import { bagPiles } from './table.js';
 import { capital, escapeHtml, reasonText, sizeText } from './words.js';
 
 const GRABS = [['handful', 'Handful'], ['pinch', 'Pinch'], ['crumb', 'Crumb']];
 
-// The size to weigh next: that of the first order to fill, by the time of its knock, that no
-// bag covers yet. Each bag covers one order. Empty where every order has its bag.
-function sizeWanted(view) {
-  const spare = view.bags.map((bag) => bag.size);
-  const orders = view.orders.filter((o) => o.status !== 'Texted').sort((a, b) => a.visitMinute - b.visitMinute);
-  for (const order of orders) {
-    const bag = spare.indexOf(order.package);
-    if (bag < 0) return order.package;
-    spare.splice(bag, 1);
-  }
-  return '';
+// The size to weigh next: that of the first order, by the time of its knock, that a bag still has
+// to be weighed for and can be. It is the one the goal strip asks for. Empty where there is none.
+function sizeWanted({ view, rules }) {
+  const orders = view.orders.filter((o) => ['Accepted', 'AtDoor'].includes(o.status)).sort((a, b) => a.visitMinute - b.visitMinute);
+  const ways = waysToFill(view, rules.packages, orders);
+  return orders.find((o) => ways.get(o.id)?.tray)?.package || '';
 }
 
 export function createStation(game) {
@@ -162,7 +158,7 @@ export function createStation(game) {
       const usedUp = !chosen || (chosen.grams <= 0 && ui.view.scale.reading <= 0);
       if (usedUp && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
       // And on the size somebody is waiting for. Buds on the pan were weighed for the size showing.
-      const size = sizeWanted(ui.view);
+      const size = sizeWanted(ui);
       if (size && size !== ui.view.scale.size && ui.view.scale.reading <= 0) game.send(`size ${size}`);
       draw();
     },
