@@ -152,7 +152,7 @@ struct FELONIOUSSIM_API FHallVisitRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Visit")
 	FName Mood;
 
-	/** Never sooner than this many game minutes after its cause. */
+	/** Above 0: it comes this many game minutes after its cause, on the minute, if its window is open then. 0: any minute of the window, from the cause on. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
 	int32 AfterMinutes = 0;
 

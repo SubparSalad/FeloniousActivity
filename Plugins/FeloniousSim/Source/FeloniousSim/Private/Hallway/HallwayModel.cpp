@@ -271,8 +271,15 @@ namespace HallwaySim
 			}
 			++Day;
 		}
-		const FMinute Opens = std::max(StartOfDay(Day) + Row.FromMinute, Soonest);
-		return Between(Roll(Seed, Day, Row.Name), Opens, StartOfDay(Day) + Row.ToMinute);
+		// A row that names a delay answers its cause on the minute, when that minute is in
+		// the window: Doreen comes over ten minutes after the last straw, not at some point
+		// that evening. Otherwise the day's dice pick a minute of the window, from the cause on.
+		const FMinute Opens = StartOfDay(Day) + Row.FromMinute;
+		if (Row.AfterMinutes > 0 && Soonest >= Opens)
+		{
+			return Soonest;
+		}
+		return Between(Roll(Seed, Day, Row.Name), std::max(Opens, Soonest), StartOfDay(Day) + Row.ToMinute);
 	}
 
 	FMinute WalkMinutes(const FSetup& Setup, int Person, double Centimetres)
@@ -301,6 +308,12 @@ namespace HallwaySim
 			{ ECue::WalksIn, KnockMinute - WalkMinutes(Setup, Person, WalkCentimetres) },
 			{ ECue::Knocks, KnockMinute },
 		};
+		if (LeaveMinute == Never)
+		{
+			// A planned visit on its way: its wait only starts when it steps up, so there is
+			// no minute to give up on yet. Plan again after StepUp for the rest.
+			return Cues;
+		}
 		const FMinute Again = Setup.People[static_cast<size_t>(Person)].KnockAgainMinutes;
 		for (FMinute Next = KnockMinute + Again; Again > 0 && Next < LeaveMinute; Next += Again)
 		{
