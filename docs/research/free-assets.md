@@ -2,7 +2,7 @@
 
 *Checked on 23 December 2026. Nothing was downloaded, no account was made and no terms were accepted. **Nobody has listened to any sound or tried any model**, so these are candidates until you do. This isn't legal advice.*
 
-Everything in the tables may be used in a game that's sold. Licenses were read on the pages linked here, partly through stored copies a few days or weeks old. Open source code from other games is in [similar games](similar-games.md#open-source-what-we-can-use-and-what-we-can-only-learn-from) and isn't repeated.
+Everything in the tables may be used in a game that's sold, except that [the Fab library picks](#from-the-directors-fab-library) still need their licenses checked. Licenses were read on the pages linked here, partly through stored copies a few days or weeks old. Open source code from other games is in [similar games](similar-games.md#open-source-what-we-can-use-and-what-we-can-only-learn-from) and isn't repeated.
 
 ## Read this first: our repository is public
 
