@@ -267,6 +267,10 @@ struct FELONIOUSSIM_API FRecipeStepRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Quality")
 	float QualityWeight = 1.f;
 
+	/** How many times the step asks for its move: the cuts in the trim mini-game. 0 means the step is one go. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Step")
+	int32 Repeats = 0;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;

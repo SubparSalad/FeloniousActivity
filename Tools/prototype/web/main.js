@@ -302,12 +302,15 @@ function start(begin, then) {
       refuse(reply.why); // a save that can't be read: stay on the title
       return;
     }
+    $('toast').hidden = true; // what the title said about a save that couldn't be read isn't about this run
     rules = core.rules; // a run can have numbers of its own
     take(reply);
     show('');
     // A can that has watered already lives by the pot.
     if (view.pot && view.pot.planted && view.clock.day > 1) page.canAt = 'closet';
-    room.goTo('closet', true);
+    // Somebody at the open door, or buds on the scale, is where you were: a run opens there, not at the closet.
+    const at = view.door && view.door.open && view.door.caller ? 'door' : view.scale && view.scale.reading > 0 ? 'table' : 'closet';
+    room.goTo(at, true);
     draw();
     if (then) then();
   });
@@ -328,13 +331,17 @@ function show(name) {
   $('overlay').hidden = !next || next.region !== 'room';
   $('full').hidden = !next || next.region !== 'full';
   $('app').dataset.screen = name;
+  // What a screen covers can't be reached by a keyboard either: Tab stays on the screen.
+  for (const id of ['spots', 'pause-button', 'handbar']) $(id).inert = Boolean(next);
+  $('spotstrip').inert = Boolean(next) && next.region === 'full';
   if (next && next.pauses) captions.clear();
   if (next) {
     (next.region === 'room' ? $('overlay') : $('full')).appendChild(next.el);
     if (name === 'phone') { sound.play('PickUp'); send('phone'); }
     if (name === 'note') sound.play('Paper');
     next.opened(ui());
-    const focus = next.el.querySelector('.btn.primary, .btn');
+    // The highlighted button, where a card has one: Enter on the end of the day wakes up, it doesn't quit.
+    const focus = next.el.querySelector('.btn.primary:not(:disabled)') || next.el.querySelector('.btn');
     if (focus && lastInput === 'keyboard') focus.focus();
   }
   draw();
@@ -507,6 +514,9 @@ sound.wakeOn(document);
 document.addEventListener('pointerdown', () => { lastInput = 'touch'; }, true);
 document.addEventListener('keydown', (event) => {
   lastInput = 'keyboard';
+  // A key held down on a button is one press: the browser would click again for every repeat,
+  // right through the card that the first press opened.
+  if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target.closest && event.target.closest('button')) event.preventDefault();
   if (event.key !== 'Escape') return;
   if (['pause', 'settings', 'playtest', 'sliders'].includes(open)) game.back();
   else if (screens[open] && screens[open].region === 'room') game.close();

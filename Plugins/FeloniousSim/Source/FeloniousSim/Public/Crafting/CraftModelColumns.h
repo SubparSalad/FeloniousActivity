@@ -45,6 +45,7 @@ namespace CraftSim
 		{ "Window", &FStep::Window, 0.0001f, 1000.f },
 		{ "HazardBeyond", &FStep::HazardBeyond, 0.f, 1000.f },
 		{ "QualityWeight", &FStep::QualityWeight, 0.f, 10.f },
+		{ "Repeats", &FStep::Repeats, 0.f, 100.f },
 	};
 
 	inline constexpr const char* StepTextColumns[] = {

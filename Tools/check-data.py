@@ -374,6 +374,14 @@ TABLES = {
         "PowerSpikePercent": ("num", 0, 1000),
         "CircuitLimitWatts": ("num", 0, 100000),
         "MovingUpSavingsUSD": MONEY,
+        "SunriseHour": ("int", 0, 23),
+        "SunsetHour": ("int", 0, 23),
+        "PassOutHour": ("int", 0, 23),
+        "PriceStepCents": ("int", 1, 1000),
+        "ProductNameMaxLength": ("int", 1, 64),
+        "PhoneRebuzzGameMinutes": ("int", 1, 1440),
+        "PhoneRebuzzTimes": ("int", 0, 20),
+        "BagTextDelayGameMinutes": ("int", 0, 1440),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {
@@ -517,6 +525,11 @@ TABLES = {
         "Uses": ("int", 0, 10000),
         "Effect": ("enum", EFFECTS),
         "EffectAmount": ("num", 0, 10000),
+        "PourPotSharePerSecond": ("num", 0, 10),
+        "HangStartCm": ("num", 0, 300),
+        "HangMinCm": ("num", 0, 300),
+        "HangMaxCm": ("num", 0, 300),
+        "HangStepCm": ("num", 0, 100),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_GearWear.csv": {
@@ -639,6 +652,7 @@ TABLES = {
         "Hazard": row_of("DT_HeatEvents"),
         "bHazardRuinsOutput": ("bool",),
         "QualityWeight": ("num", 0, 10),
+        "Repeats": ("int", 0, 100),
         "Notes": MAY_BE_BLANK,
     },
     "Crafting/DT_RecipeLearning.csv": {
@@ -4171,6 +4185,8 @@ def check_crafting(equipment, items, recipes, steps):
         if row.get("bHazardRuinsOutput") == "True" and not has_hazard:
             problem(f"{spot}, bHazardRuinsOutput", "is True, but the step has no Hazard. Put False.")
         control, source = row.get("Control"), row.get("TargetSource")
+        if control == "Trim" and num(row, "Repeats") == 0:
+            problem(f"{spot}, Repeats", "is 0, so the trim mini-game would ask for no cuts. Put how many cuts it asks for.")
         if control == "Weight" and has_hazard:
             problem(f"{spot}, Hazard", "a Weight step is a measurement and can't have a hazard. Put None, and 0 in HazardBeyond.")
         if source == "Order":
@@ -6974,6 +6990,38 @@ def check_rules(tables):
                 problem(f"{where}, row {name}, LightOutput", f"only a Light gives light, and this is a {row['Category']}. Put 0.")
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
                 problem(f"{where}, row {name}, EffectAmount", "is set, but Effect is None. Put 0, or name the Effect.")
+            hang = {column: num(row, column) or 0 for column in ("HangStartCm", "HangMinCm", "HangMaxCm", "HangStepCm")}
+            if row.get("Category") == "Light":
+                if not hang["HangMinCm"] < hang["HangMaxCm"]:
+                    problem(f"{where}, row {name}, HangMaxCm",
+                            f"{hang['HangMaxCm']:g} has to be above HangMinCm ({hang['HangMinCm']:g}): a lamp hangs on a chain with some travel.")
+                elif not hang["HangMinCm"] <= hang["HangStartCm"] <= hang["HangMaxCm"]:
+                    problem(f"{where}, row {name}, HangStartCm",
+                            f"{hang['HangStartCm']:g} has to be from HangMinCm ({hang['HangMinCm']:g}) to HangMaxCm ({hang['HangMaxCm']:g}).")
+                if not hang["HangStepCm"]:
+                    problem(f"{where}, row {name}, HangStepCm", "is 0, so the chain's buttons would do nothing. Put the size of one notch.")
+                elif any((hang[column] - hang["HangMinCm"]) % hang["HangStepCm"] for column in ("HangStartCm", "HangMaxCm")):
+                    problem(f"{where}, row {name}, HangStepCm",
+                            f"{hang['HangStepCm']:g} doesn't go a whole number of times into the chain's travel. HangStartCm and HangMaxCm "
+                            "each have to be a whole number of notches above HangMinCm.")
+            else:
+                for column, value in hang.items():
+                    if value:
+                        problem(f"{where}, row {name}, {column}", f"only a Light hangs on a chain, and this is a {row['Category']}. Put 0.")
+            pour = num(row, "PourPotSharePerSecond")
+            if pour and row.get("Category") != "Watering":
+                problem(f"{where}, row {name}, PourPotSharePerSecond", f"only Watering gear pours, and this is a {row['Category']}. Put 0.")
+            if name == "WateringCan" and pour == 0:
+                problem(f"{where}, row {name}, PourPotSharePerSecond", "is 0, so the can would never water the pot. Put a share above 0.")
+
+    for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        spot = f"Data/Core/DT_GameRules.csv, row {name}"
+        rise, down, out, wake = (num(row, column) for column in ("SunriseHour", "SunsetHour", "PassOutHour", "WakeUpHour"))
+        if rise is not None and down is not None and not rise < down:
+            problem(f"{spot}, SunsetHour", f"{down:g} has to be later than SunriseHour ({rise:g}).")
+        if out is not None and wake is not None and not out < wake:
+            problem(f"{spot}, PassOutHour", f"{out:g} has to be earlier than WakeUpHour ({wake:g}): it is the hour after midnight "
+                    "when somebody still up falls asleep, and it comes before the morning.")
 
     trust_events = rows_of("Economy/DT_TrustEvents.csv")
     if trust_events is not None:
