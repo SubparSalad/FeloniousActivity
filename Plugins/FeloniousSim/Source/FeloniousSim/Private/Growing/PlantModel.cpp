@@ -625,9 +625,8 @@ namespace PlantSim
 
 	bool CanHarvest(const FPlant& Plant)
 	{
-		return (Plant.Stage == EStage::Flowering && Plant.BudGrams > 0.f)
-			|| Plant.Stage == EStage::Ripe
-			|| Plant.Stage == EStage::Overripe;
+		// Ripe counts too: a plant kept in the dark can ripen with no buds on it.
+		return IsFloweringStage(Plant.Stage) && Plant.BudGrams > 0.f;
 	}
 
 	bool Harvest(const FPlant& Plant, const FStrain& Strain, const FRules& Rules, float TrimQuality, FBatch& OutBatch)
