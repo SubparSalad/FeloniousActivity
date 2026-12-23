@@ -34,6 +34,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t RunInfo = 1;  // which rules the run uses, and which build saved it
 		inline constexpr std::uint16_t Clock = 2;    // in-game time
 		inline constexpr std::uint16_t Day = 3;      // the notes for the day's summary and the phone's light, one per save (DaySaveSections.h)
+		inline constexpr std::uint16_t Phone = 4;    // the phone's texts, what was read and how each order ended, one per save (PhoneSaveSections.h)
 		inline constexpr std::uint16_t Plant = 10;   // a pot and its plant, keyed by the pot's save id
 		inline constexpr std::uint16_t Batch = 11;   // harvested buds in a container, keyed by its save id
 		inline constexpr std::uint16_t GrowRoom = 12; // a closet or tent: its air and what lives in it, keyed by its save id (version 4; GrowRoomSaveSections.h)

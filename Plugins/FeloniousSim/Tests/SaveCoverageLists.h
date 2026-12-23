@@ -48,6 +48,7 @@
 #include "Investigator/InvestigatorModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Naming/ProductName.h"
+#include "Phone/PhoneLog.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
 #include "Progression/Carryover.h"
@@ -73,6 +74,7 @@
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -97,6 +99,12 @@ SAVE_FIELDS(SaveSim::FClockSave, GameMinutes)
 SAVE_FIELDS(SaveSim::FDaySave, Day, Phone)
 SAVE_FIELDS(DaySim::FDay, WokeDay, TipBurnBefore, LegginessBefore, bWokeSoaked, bWatered, bPlantDied, bShorted, bRentPaid)
 SAVE_FIELDS(DaySim::FPhone, bLit, BuzzesLeft, NextBuzz)
+
+// The phone's texts and what became of each order: section 4
+SAVE_FIELDS(PhoneSim::FLog, Texts, OnTheWay, Cards)
+SAVE_FIELDS(PhoneSim::FText, Thread, Minute, Table, Row, Values, Order, bRead)
+SAVE_FIELDS(PhoneSim::FValue, Token, Kind, Whole, Grams, Name)
+SAVE_FIELDS(PhoneSim::FCard, Order, Customer, Package, VisitMinute, bOnCredit, Ended, Price)
 
 // Growing: sections 10 to 12
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,

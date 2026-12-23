@@ -5,6 +5,8 @@
 //     in the other saves in Tests/Fixtures, is read and written again, and must come out byte
 //     for byte the same: a later system may add its own section or field, but it may not touch
 //     what version one saves.
+//   - SaveVersion2 is a save in the second file layout, whose journal says which snapshot it goes
+//     on from. The files themselves are pinned to the byte, not only what is in them.
 //   - LaterVersion1 holds the first version of every system that came after: the run's seed,
 //     plants with genes, gear, the stash, the bank, the case file, the crew and the road. Every value in it must
 //     load as written down in its Values.txt.
@@ -157,7 +159,7 @@ SIM_TEST("save fixtures: every section of the older saves is written again byte 
 {
 	EXPECT_TRUE(TablesThen().Problems.empty(), "the tables of that day load");
 	std::set<std::uint16_t> Kinds;
-	for (const char* Name : { "WeekVersion1", "SaveVersion1", "ProductVersion1", "HeatVersion1", "PlayerVersion1" })
+	for (const char* Name : { "WeekVersion1", "SaveVersion1", "SaveVersion2", "ProductVersion1", "HeatVersion1", "PlayerVersion1" })
 	{
 		const FSections Loaded = Open(Name);
 		EXPECT_TRUE(!Loaded.empty(), std::string(Name) + " holds something");
@@ -172,6 +174,60 @@ SIM_TEST("save fixtures: every section of the older saves is written again byte 
 		Section::Scale, Section::Money, Section::Orders, Section::Bills, Section::Heat, Section::Player })
 	{
 		EXPECT_TRUE(Kinds.count(Kind) == 1, "one of them has a section " + std::to_string(Kind));
+	}
+}
+
+SIM_TEST("save fixtures: a save in the second file layout loads whole, and is still written to the byte while that layout is the newest")
+{
+	const std::string Folder = Fixtures() + "SaveVersion2/";
+	bool bSnapshot = false;
+	bool bJournal = false;
+	const FBytes Snapshot = SimTest::ReadHexFile(Folder + "Run.fasave.hex", bSnapshot);
+	const FBytes Journal = SimTest::ReadHexFile(Folder + "Run.fajournal.hex", bJournal);
+	EXPECT_TRUE(bSnapshot && bJournal, "the fixture files were found in " + Folder);
+
+	FMemoryStorage Disk;
+	Disk.Files["Run.fasave"] = Snapshot;
+	Disk.Files["Run.fajournal"] = Journal;
+	FLoadReport Report;
+	const FSections Loaded = SimTest::Reopen(Disk, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.Problem.empty() && Report.Notes.empty() && Report.ChangesLost == 0, "it loads cleanly: " + Report.Problem);
+	EXPECT_TRUE(Report.JournalRecordsApplied == 3 && Report.SnapshotSequence == 10 && Report.LastSequence == 13, "with three changes from its journal");
+	EXPECT_TRUE(Loaded.size() == 4 && Loaded.count(FSectionId{ Section::Batch, "Tray2" }) == 0, "and the tray its journal deleted stays deleted");
+
+	std::string Problem;
+	FRunInfoSave Info;
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::RunInfo, "" }) == 1 && ReadRunInfo(Loaded.at(FSectionId{ Section::RunInfo, "" }), Info, Problem) && Info.GameRulesRow == "VersionOne"
+		&& Info.SavedByBuild == "fixture-2", "run info: " + Problem);
+	FClockSave Clock;
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Clock, "" }) == 1 && ReadClock(Loaded.at(FSectionId{ Section::Clock, "" }), Clock, Problem) && Clock.GameMinutes == 4985,
+		"the clock reads 11:05 on day 4: " + Problem);
+	FPlantSave Pot;
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Plant, "Pot1" }) == 1 && ReadPlant(Loaded.at(FSectionId{ Section::Plant, "Pot1" }), Pot, Problem) && Pot.LampHeightAboveSoilCm == 70.f
+		&& Pot.Plant.AgeHours == 820.f && Pot.Plant.Water == 0.427832842f, "the lamp is at 70 cm over the plant it was over: " + Problem);
+	FBatchSave Tray;
+	EXPECT_TRUE(Loaded.count(FSectionId{ Section::Batch, "Tray1" }) == 1 && ReadBatch(Loaded.at(FSectionId{ Section::Batch, "Tray1" }), Tray, Problem) && Tray.Batch.DryGrams == 4.47027349f,
+		"and the buds on the tray weigh what they did: " + Problem);
+
+	// The files byte for byte. A layout that changes without a new number would load as damage in
+	// every game that has the old one, so this fails first: raise FileFormatVersion, keep reading
+	// layout 2, and let this part be about the layout that was the newest then.
+	FSections Sections;
+	std::uint64_t Sequence = 0;
+	EXPECT_TRUE(DecodeSnapshot(Snapshot, Sections, Sequence) == EDecode::Ok && Sequence == 10, "the snapshot is read");
+	if (FileFormatVersion == 2)
+	{
+		EXPECT_TRUE(EncodeSnapshot(Sections, Sequence) == Snapshot, "the snapshot is written the same");
+		const auto Put = [&Loaded](std::uint16_t Type, const std::string& Key) { return FChange{ { Type, Key }, false, Loaded.at(FSectionId{ Type, Key }) }; };
+		FClockSave Hour;
+		Hour.GameMinutes = 4925;
+		FBytes Again = EncodeJournalHeader(SnapshotMark(Snapshot));
+		for (const FBytes& Record : { EncodeJournalRecord(11, { FChange{ { Section::Clock, "" }, false, WriteClock(Hour) } }),
+			EncodeJournalRecord(12, { Put(Section::Plant, "Pot1"), Put(Section::Clock, "") }), EncodeJournalRecord(13, { FChange{ { Section::Batch, "Tray2" }, true, {} } }) })
+		{
+			Again.insert(Again.end(), Record.begin(), Record.end());
+		}
+		EXPECT_TRUE(Again == Journal, "and so is the journal, from its mark to its last change");
 	}
 }
 

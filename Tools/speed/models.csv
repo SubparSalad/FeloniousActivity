@@ -33,6 +33,7 @@ Hallway/HallwayModel,Hallway,
 Hallway/HallwayEconomy,Hallway,
 Day/BudStory,,"A few sums when a harvest is looked at or sold. The best harvest it is held against is grown once, when the rules are read"
 Day/DayModel,,"A few sums when a text arrives, once a game minute for the phone, and at bedtime and in the morning. The jar is grown once, when a run starts"
+Phone/PhoneLog,,"A few dozen texts at most, looked through when one arrives, when a player opens a thread and when an order comes or ends"
 Naming/ProductName,,"Runs once, when a player names their first harvest"
 Room/SeatModel,,"A look through four seats when a player does something, and once per clock step"
 Progression/SkillModel,,"A handful of numbers for each player, when they do something"
@@ -54,6 +55,7 @@ Saving/BankSaveSections,Save Load,
 Saving/BrickSaveSections,Save Load,
 Saving/PreRollSaveSections,Save Load,
 Saving/DaySaveSections,Save Load,
+Saving/PhoneSaveSections,Save Load,
 Saving/CaseSaveSections,Save Load,
 Saving/CrewSaveSections,Save Load,
 Saving/CustodySaveSections,Save Load,

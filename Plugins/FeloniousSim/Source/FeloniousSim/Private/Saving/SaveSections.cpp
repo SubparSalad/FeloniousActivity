@@ -21,6 +21,7 @@
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/InvestigatorSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -735,6 +736,8 @@ namespace SaveSim
 			return ClockVersion;
 		case Section::Day:
 			return DayVersion;
+		case Section::Phone:
+			return PhoneVersion;
 		case Section::Plant:
 			return PlantVersion;
 		case Section::Batch:

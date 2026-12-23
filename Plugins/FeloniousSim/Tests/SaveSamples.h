@@ -38,6 +38,7 @@
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/InvestigatorSaveSections.h"
+#include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/ProductSaveSections.h"
 #include "Saving/FrontSaveSections.h"
@@ -360,6 +361,25 @@ namespace SimTest
 			Save.Day = { 4, 0.125f, 0.25f, true, true, true, true, true };
 			Save.Phone = { true, 1, 3 * 1440 + 21 * 60 + 40 };
 			return Save;
+		}
+
+		// A bag sold on credit last night, with what Kai thinks of it still on its way; the rent nobody has read about;
+		// and an order that came with an older save, so nobody knows its words.
+		inline PhoneSim::FLog Phone()
+		{
+			using PhoneSim::EValueKind;
+			PhoneSim::FLog Log;
+			Log.Texts = {
+				{ "Kai", Now - 1000, "DT_Barks", "Kai_Order_02", { { "Amount", EValueKind::Package, 0, 0.f, "Quarter" }, { "Time", EValueKind::Minute, Now - 840, 0.f, "" },
+					{ "ProductName", EValueKind::Typed, 0, 0.f, "Hallway Haze" } }, 14, true },
+				{ "Pruitt", Now - 180, "DT_Barks", "Pruitt_RentReminder_01", { { "Rent", EValueKind::Cents, 16000, 0.f, "" }, { "RentDay", EValueKind::Day, 14, 0.f, "" } }, 0, false },
+				{ "Lenny", Now - 90, "", "", {}, 17, false },
+				{ "Nadia", Now - 5, "DT_Barks", "Nadia_LightBag_01", { { "Weight", EValueKind::Grams, 0, 3.8125f, "" }, { "MemoryMinutes", EValueKind::Count, 45, 0.f, "" } }, 0, true },
+			};
+			Log.OnTheWay = { { "Kai", Now + 15, "DT_Barks", "Kai_LightBag_01", { { "Weight", EValueKind::Grams, 0, 6.4375f, "" }, { "Amount", EValueKind::Package, 0, 0.f, "Quarter" },
+				{ "Price", EValueKind::Cents, 7000, 0.f, "" } }, 14, false } };
+			Log.Cards = { { 14, "Kai", "Quarter", Now - 840, true, PhoneSim::EEnding::Sold, 7000 }, { 17, "Lenny", "Eighth", Now + 480, false, PhoneSim::EEnding::Open, 0 } };
+			return Log;
 		}
 
 		// Two crafts' worth, some of it from buds that got a little mold.

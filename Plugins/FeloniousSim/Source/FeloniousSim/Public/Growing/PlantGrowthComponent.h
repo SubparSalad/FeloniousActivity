@@ -114,7 +114,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	bool HarvestInto(UProductBatchComponent* Batch, float TrimQuality = -1.0f);
 
-	/** Whether there is anything worth cutting. Works for every player. */
+	/** Whether there is anything worth cutting. Always no once this pot's saving has stopped, because Harvest Into is refused then. Works for every player. */
 	UFUNCTION(BlueprintPure, Category = "Plant")
 	bool CanHarvest() const;
 
@@ -211,6 +211,8 @@ private:
 	bool HasServerAuthority() const;
 	bool LoadRows();
 	void PublishLook();
+	FPlantLook CurrentLook() const;
+	void StopSaving();
 	void TickTestClock();
 	void ReportProblem(const FString& Message) const;
 	void BroadcastNightEvents(uint32 Events);

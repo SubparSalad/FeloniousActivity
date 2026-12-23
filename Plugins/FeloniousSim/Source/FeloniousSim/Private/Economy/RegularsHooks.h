@@ -43,6 +43,10 @@ namespace EconomySim::Regulars
 	// The knock just went into OutEvents: remember when it started, and pick a memory's line.
 	void OnKnock(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents);
 
+	// Somebody who is still at the door, as they knocked: what they brought up, and how they felt
+	// about you then. Knock has their customer and the minute they came. Changes nothing else.
+	void RecallKnock(const FEconomy& Economy, const FSetup& Setup, FEvent& Knock);
+
 	// Sends the "I'm outside" text.
 	void SendWaitingText(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents);
 
