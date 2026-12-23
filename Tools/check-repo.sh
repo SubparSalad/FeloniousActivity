@@ -10,7 +10,7 @@
 #      wait (6, 7, 9, 10, 12, 16, 18 and 20): they would trip over the same mistake.
 #   6. The progression climb still meets its pacing targets (Tools/pacing.py --check).
 #   7. Getting caught stays fair: no arrest is a dead end (Tools/caught.py --check).
-#   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
+#   8. The docs match the repository: links and file names (Tools/check-docs.py).
 #   9. The rival crews still keep their design rules (Tools/turf.py --check).
 #   10. Everything a player reads can be translated later, and the fonts have its letters (Tools/check-text.py).
 #   11. The columns in Tools/check-data.py match the C++ structs Unreal reads the tables with
@@ -196,7 +196,7 @@ if ! python3 Tools/check-unreal.py --rules; then
   problems=$((problems + 1))
 fi
 
-# 8. The docs: links, file names, table names and test counts.
+# 8. The docs: links, file names and table names.
 if ! python3 Tools/check-docs.py; then
   problems=$((problems + 1))
 fi
@@ -232,10 +232,15 @@ if ! python3 Tools/changes.py --check; then
   problems=$((problems + 1))
 fi
 
+# 23. One small file for each bug, which the bug hunt page is made from (docs/bug-hunt/how-to.md).
+if ! python3 Tools/bugs.py --check; then
+  problems=$((problems + 1))
+fi
+
 if [[ $problems -gt 0 ]]; then
   echo
   echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets and waiting changes check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets, waiting changes and bug files check out."

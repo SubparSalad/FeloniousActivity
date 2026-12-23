@@ -346,6 +346,7 @@ TABLES = {
         "PropertyRules": row_of("DT_PropertyRules"),
         "FrontVisitRules": row_of("DT_FrontVisitRules"),
         "RivalRules": row_of("DT_TurfRules"),
+        "DeputyRules": row_of("DT_DeputyRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
@@ -374,6 +375,14 @@ TABLES = {
         "PowerSpikePercent": ("num", 0, 1000),
         "CircuitLimitWatts": ("num", 0, 100000),
         "MovingUpSavingsUSD": MONEY,
+        "SunriseHour": ("int", 0, 23),
+        "SunsetHour": ("int", 0, 23),
+        "PassOutHour": ("int", 0, 23),
+        "PriceStepCents": ("int", 1, 1000),
+        "ProductNameMaxLength": ("int", 1, 64),
+        "PhoneRebuzzGameMinutes": ("int", 1, 1440),
+        "PhoneRebuzzTimes": ("int", 0, 20),
+        "BagTextDelayGameMinutes": ("int", 0, 1440),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {
@@ -517,6 +526,11 @@ TABLES = {
         "Uses": ("int", 0, 10000),
         "Effect": ("enum", EFFECTS),
         "EffectAmount": ("num", 0, 10000),
+        "PourPotSharePerSecond": ("num", 0, 10),
+        "HangStartCm": ("num", 0, 300),
+        "HangMinCm": ("num", 0, 300),
+        "HangMaxCm": ("num", 0, 300),
+        "HangStepCm": ("num", 0, 100),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_GearWear.csv": {
@@ -639,6 +653,7 @@ TABLES = {
         "Hazard": row_of("DT_HeatEvents"),
         "bHazardRuinsOutput": ("bool",),
         "QualityWeight": ("num", 0, 10),
+        "Repeats": ("int", 0, 100),
         "Notes": MAY_BE_BLANK,
     },
     "Crafting/DT_RecipeLearning.csv": {
@@ -1777,6 +1792,74 @@ TABLES.update({
 
 # The invented product line (Data/Products, docs/products.md). Links and design rules are in
 # check_products() below; Tools/products.py plays the numbers.
+DEPUTY_SPOT = row_of("DT_DeputySpots", none=False)
+TABLES.update({     # the one-hour deputy test
+    "Deputy/DT_DeputyRules.csv": {
+        "CaseRules": row_of("DT_CaseRules", none=False),
+        "CustodyRules": row_of("DT_CustodyRules", none=False),
+        "Shifts": ("int", 1, 10),
+        "BlocksPerShift": ("int", 1, 8),
+        "ShiftStartHour": HOUR,
+        "BlockHours": ("int", 1, 6),
+        "NightNoteHour": HOUR,
+        "JudgeAsksPerShift": ("int", 1, 10),
+        "SearchSecondsPerBlock": ("int", 1, 600),
+        "TalkPatience": ("int", 1, 10),
+        "ShowCardNotice": ("int", 0, 100),
+        "WarrantNightNotice": ("int", 0, 100),
+        "NoticeWaryAt": ("int", 1, 1000),
+        "NoticeMovesAt": ("int", 1, 1000),
+        "ProductGrams": ("num", 1, 100000),
+        "CashUSD": ("num", 1, 100000),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Deputy/DT_DeputyLeads.csv": {
+        "How": ("enum", ["InFile", "Legwork", "Knock", "Lie"]),
+        "Door": ("enum", ["2C", "1B"]),
+        "Evidence": row_of("DT_CaseEvidence"),
+        "Times": ("num", 0, 10),
+        "Shows": ("enum", ["None", "Holds", "Clears"]),
+        "bFirstBlockOnly": ("bool",),
+        "bAfterClearing": ("bool",),
+        "Notice": ("int", 0, 100),
+        "Who": MAY_BE_BLANK,
+        "WhoAge": ("int", 0, 120),
+        "DisplayName": ("text",),
+        "Card": ("text",),
+        "FollowUp": MAY_BE_BLANK,
+        "Notes": MAY_BE_BLANK,
+    },
+    "Deputy/DT_DeputyClaims.csv": {
+        "BrokenBy": row_of("DT_DeputyLeads"),
+        "Says": ("text",),
+        "Caught": MAY_BE_BLANK,
+        "Shrug": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Deputy/DT_DeputySpots.csv": {
+        "DisplayName": ("text",),
+        "Seconds": ("int", 1, 600),
+        "Concealment": ("num", 0, 99),
+        "bPlants": ("bool",),
+        "YouDo": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Deputy/DT_DeputyHides.csv": {
+        "ProductSpot": DEPUTY_SPOT,
+        "PackagingSpot": DEPUTY_SPOT,
+        "CashSpot": DEPUTY_SPOT,
+        "MovesTo": DEPUTY_SPOT,
+        "ToldBy": row_of("DT_DeputyLeads", none=False),
+        "Tell": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Deputy/DT_DeputyJudge.csv": {
+        "Kind": ("enum", ["Ruling", "Card"]),
+        "Line": ("text",),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 PRODUCT_FAMILIES = ["Plant", "Riverwork", "Cellar"]
 # How a customer uses a product. Everything invented is worn, held, lit, hung, opened or watched:
 # never eaten, smoked or injected (docs/products.md, "The rules every product keeps").
@@ -2948,6 +3031,10 @@ LOOKED_UP = {
     "Road/DT_RoadRules.csv": {"Update1": "the dog and the checkpoint arrive with it in Update 1"},
     "World/DT_PropertyRules.csv": {"Stage3": "renting the house plays by it in stage 3", "Update1": "the lock-up and the grow house arrive with it in Update 1"},
     "World/DT_TravelModes.csv": {"Walk": "you can always go on foot"},
+    "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
+    "Deputy/DT_DeputyJudge.csv": dict.fromkeys(
+        ["Approved", "ApprovedThin", "ComeBackWithMore", "TooWeak", "NotCorroborated", "Stale", "Tainted", "NoPlaceNamed",
+         "Counts", "NotConfirmed", "OtherDoor", "OldNews", "CantUse"], "the judge can answer that"),
 }
 
 # Columns that go up in order on every row, and why. The last step can be a number.
@@ -2996,6 +3083,9 @@ CLIMBS = {
     "World/DT_PropertyRules.csv": [
         ("LateFeeAfterDays <= RentNoticeAfterDays", "A landlord adds the fee before the letter with a date on it."),
         ("RentNoticeAfterDays <= LoanNoticeAfterDays", "A bank waits longer than a landlord."),
+    ],
+    "Deputy/DT_DeputyRules.csv": [
+        ("NoticeWaryAt < NoticeMovesAt", "2C looks wary before everything moves, so there's a warning first."),
     ],
     "Hallway/DT_HallRoutines.csv": [
         ("FromHour < ToHour", "A routine starts and ends on the same day."),
@@ -4009,6 +4099,8 @@ def check_crafting(equipment, items, recipes, steps):
         if row.get("bHazardRuinsOutput") == "True" and not has_hazard:
             problem(f"{spot}, bHazardRuinsOutput", "is True, but the step has no Hazard. Put False.")
         control, source = row.get("Control"), row.get("TargetSource")
+        if control == "Trim" and num(row, "Repeats") == 0:
+            problem(f"{spot}, Repeats", "is 0, so the trim mini-game would ask for no cuts. Put how many cuts it asks for.")
         if control == "Weight" and has_hazard:
             problem(f"{spot}, Hazard", "a Weight step is a measurement and can't have a hazard. Put None, and 0 in HazardBeyond.")
         if source == "Order":
@@ -5128,7 +5220,8 @@ def people_in(rows_of):
     """Everybody with a name of their own: (where it's written, the name, their age or nothing), oldest tables first."""
     casts = sorted(relative for relative in TABLES if re.fullmatch(r"Story/DT_\w+Cast\.csv", relative))
     for relative, name_column, age_column in (("Story/DT_Characters.csv", "DisplayName", "Age"), ("Economy/DT_Customers.csv", "DisplayName", "Age"),
-                                              ("Fronts/DT_FrontRegulars.csv", "DisplayName", "Age"), ("Rivals/DT_RivalCrews.csv", "BossName", "BossAge")):
+                                              ("Fronts/DT_FrontRegulars.csv", "DisplayName", "Age"), ("Rivals/DT_RivalCrews.csv", "BossName", "BossAge"),
+                                              ("Deputy/DT_DeputyLeads.csv", "Who", "WhoAge")):
         for row_name, row in (rows_of(relative) or {}).items():
             yield f"Data/{relative}, row {row_name}, {name_column}", row[name_column], row[age_column]
     guide = ROOT / "docs" / "world" / "town-guide.md"
@@ -6067,6 +6160,52 @@ def check_hallway(rows_of):
             problem(f"{where}, row {name}, AtLeast", f"must be {line:g}, the same as {source}, or the sign would lie.")
 
 
+def check_deputy(rows_of):
+    """The one-hour deputy test in Data/Deputy (docs/proposals/solo-cop-career.md). bash Tools/test-sim.sh plays it."""
+    for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        if row.get("DeputyRules", "None") != "None":
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, DeputyRules",
+                    "must be None: nobody plays the other side in the game itself. The one-hour test comes after stage 2, in a preset of its own.")
+
+    for name, row in (rows_of("Deputy/DT_DeputyRules.csv") or {}).items():
+        start, hours = num(row, "ShiftStartHour"), (num(row, "BlocksPerShift") or 0) * (num(row, "BlockHours") or 0)
+        if start is not None and start + hours > 24:
+            problem(f"Data/Deputy/DT_DeputyRules.csv, row {name}, ShiftStartHour",
+                    f"makes a shift end at {start + hours:g}:00. It has to end the day it starts: put {24 - hours:g} or earlier.")
+
+    where = "Data/Deputy/DT_DeputyLeads.csv"
+    for name, row in (rows_of("Deputy/DT_DeputyLeads.csv") or {}).items():
+        age = num(row, "WhoAge") or 0
+        if row.get("Who") and age < 18:
+            problem(f"{where}, row {name}, WhoAge", "Everybody in the game is an adult (content rule 5). Put 18 or more.")
+        elif age and not row.get("Who"):
+            problem(f"{where}, row {name}, WhoAge", "is somebody's age, and Who is empty. Put 0, or say who it is.")
+        if (row.get("Shows") != "None" and row.get("How") != "Knock") != bool(row.get("FollowUp")):
+            problem(f"{where}, row {name}, FollowUp", "is what checking it finds, so it goes with a card that can be checked: "
+                                                      "one where Shows is Holds or Clears, and How isn't Knock.")
+
+    spots, hides = rows_of("Deputy/DT_DeputySpots.csv") or {}, rows_of("Deputy/DT_DeputyHides.csv") or {}
+    told, held = {}, {}
+    for name, row in hides.items():
+        where = f"Data/Deputy/DT_DeputyHides.csv, row {name}"
+        for column in ("ProductSpot", "PackagingSpot", "CashSpot", "MovesTo"):
+            if spots.get(row.get(column), {}).get("bPlants") == "True":
+                problem(f"{where}, {column}", "is in with the plants, and nobody misses those. Pick another spot.")
+        if row.get("MovesTo") == row.get("ProductSpot"):
+            problem(f"{where}, MovesTo", "has to be somewhere else than ProductSpot, or nothing moves.")
+        for column, taken, verb in (("ToldBy", told, "gives away"), ("ProductSpot", held, "is where")):
+            other = taken.setdefault(row.get(column), name)
+            if other != name:
+                problem(f"{where}, {column}", f"{row.get(column)} already {verb} {other}{'' if column == 'ToldBy' else ' hides it'}. Every row needs its own.")
+
+    # The board in the floor is the one the player builds, so a deputy misses it as often as police miss the player's.
+    board = num((rows_of("Growing/DT_Equipment.csv") or {}).get("Stash_Floorboard", {}), "EffectAmount")
+    hidden = num(spots.get("Floorboard", {}), "Concealment")
+    if None not in (board, hidden) and 0 < board < 100 and board != hidden:     # a board that makes no sense has a message of its own
+        problem("Data/Deputy/DT_DeputySpots.csv, row Floorboard, Concealment",
+                f"is {hidden:g}, and the same board hides {board:g} for the player (Stash_Floorboard in DT_Equipment, EffectAmount). Put {board:g}.")
+
+
 def check_rivals(rows_of):
     """Links and design rules for the rival crews in Data/Rivals (docs/rivals.md)."""
     folder = "Rivals/DT_Rival"
@@ -6812,6 +6951,38 @@ def check_rules(tables):
                 problem(f"{where}, row {name}, LightOutput", f"only a Light gives light, and this is a {row['Category']}. Put 0.")
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
                 problem(f"{where}, row {name}, EffectAmount", "is set, but Effect is None. Put 0, or name the Effect.")
+            hang = {column: num(row, column) or 0 for column in ("HangStartCm", "HangMinCm", "HangMaxCm", "HangStepCm")}
+            if row.get("Category") == "Light":
+                if not hang["HangMinCm"] < hang["HangMaxCm"]:
+                    problem(f"{where}, row {name}, HangMaxCm",
+                            f"{hang['HangMaxCm']:g} has to be above HangMinCm ({hang['HangMinCm']:g}): a lamp hangs on a chain with some travel.")
+                elif not hang["HangMinCm"] <= hang["HangStartCm"] <= hang["HangMaxCm"]:
+                    problem(f"{where}, row {name}, HangStartCm",
+                            f"{hang['HangStartCm']:g} has to be from HangMinCm ({hang['HangMinCm']:g}) to HangMaxCm ({hang['HangMaxCm']:g}).")
+                if not hang["HangStepCm"]:
+                    problem(f"{where}, row {name}, HangStepCm", "is 0, so the chain's buttons would do nothing. Put the size of one notch.")
+                elif any((hang[column] - hang["HangMinCm"]) % hang["HangStepCm"] for column in ("HangStartCm", "HangMaxCm")):
+                    problem(f"{where}, row {name}, HangStepCm",
+                            f"{hang['HangStepCm']:g} doesn't go a whole number of times into the chain's travel. HangStartCm and HangMaxCm "
+                            "each have to be a whole number of notches above HangMinCm.")
+            else:
+                for column, value in hang.items():
+                    if value:
+                        problem(f"{where}, row {name}, {column}", f"only a Light hangs on a chain, and this is a {row['Category']}. Put 0.")
+            pour = num(row, "PourPotSharePerSecond")
+            if pour and row.get("Category") != "Watering":
+                problem(f"{where}, row {name}, PourPotSharePerSecond", f"only Watering gear pours, and this is a {row['Category']}. Put 0.")
+            if name == "WateringCan" and pour == 0:
+                problem(f"{where}, row {name}, PourPotSharePerSecond", "is 0, so the can would never water the pot. Put a share above 0.")
+
+    for name, row in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        spot = f"Data/Core/DT_GameRules.csv, row {name}"
+        rise, down, out, wake = (num(row, column) for column in ("SunriseHour", "SunsetHour", "PassOutHour", "WakeUpHour"))
+        if rise is not None and down is not None and not rise < down:
+            problem(f"{spot}, SunsetHour", f"{down:g} has to be later than SunriseHour ({rise:g}).")
+        if out is not None and wake is not None and not out < wake:
+            problem(f"{spot}, PassOutHour", f"{out:g} has to be earlier than WakeUpHour ({wake:g}): it is the hour after midnight "
+                    "when somebody still up falls asleep, and it comes before the morning.")
 
     trust_events = rows_of("Economy/DT_TrustEvents.csv")
     if trust_events is not None:
@@ -6885,6 +7056,7 @@ def check_rules(tables):
     check_road(rows_of)
 
     check_rivals(rows_of)
+    check_deputy(rows_of)
     check_fronts(rows_of)
     check_products(rows_of)
 

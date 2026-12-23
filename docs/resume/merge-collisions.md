@@ -1,4 +1,4 @@
-STATUS: pull request open, merges when its checks pass.
+STATUS: done. Merged in PR 222. The checks queue fix (a newer push stops the older run, never on main) is a second small PR.
 Job: stop open pull requests from conflicting with each other. Branch claude/project-thread-19i1bn, one PR.
 Found (merges replayed with git merge-tree): docs/status.md conflicted most since the changelog fix, then the test count in the sim README.
 Decision: pull requests don't commit docs/status.md. `Tools/status.py --check` passes a page that is only behind (still main's copy)

@@ -9,7 +9,8 @@ import { resolve } from 'node:path';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const { loadCore } = await import(pathToFileURL(`${folder}/core.js`));
-const { nextGoal, rentProgress } = await import(pathToFileURL(`${folder}/goals.js`));
+const { nextGoal, rentProgress, stepDone } = await import(pathToFileURL(`${folder}/goals.js`));
+const { countAt } = await import(pathToFileURL(`${folder}/juice.js`));
 const core = await loadCore({ engine: process.argv[3] });
 
 let view = {};
@@ -109,6 +110,36 @@ const steps = {
     }
     check(view.clock.day >= 5, `the week stopped on day ${view.clock.day}`);
     for (const key of ['rent', 'bed', 'clear']) check(seen.has(key), `a week with a dying plant never showed the "${key}" line`);
+  },
+  'a tick is for a step you finished, never for something that came up'() {
+    for (const [from, to] of [['closet', 'soil'], ['soil', 'seed'], ['seed', 'stash'], ['stash', 'listen'], ['answer', 'bag'], ['bag', 'wait'],
+      ['knock', 'fetch'], ['knock', 'rush'], ['rush', 'fetch'], ['fetch', 'hand'], ['hand', 'rent'], ['hand', 'bed'], ['water', 'listen'], ['read', 'bag']]) {
+      check(stepDone(from, to), `${from} to ${to} should be ticked off`);
+    }
+    for (const [from, to] of [['bag', 'knock'], ['wait', 'knock'], ['listen', 'answer'], ['rent', 'read'], ['fetch', 'haggle'], ['rent', 'clear'],
+      ['wait', 'bed'], ['rent', 'bed'], ['listen', 'rent'], ['bag', 'rush'], ['wait', 'fetch'], ['bag', 'bag'], ['', 'closet'], ['bed', '']]) {
+      check(!stepDone(from, to), `${from || 'nothing'} to ${to || 'nothing'} is not a finished step`);
+    }
+  },
+  'cash counts up without going back, and ends on the exact sum'() {
+    for (const [from, to] of [[0, 4000], [12550, 16550], [0, 250], [9999, 10000], [500, 500], [7000, 3000]]) {
+      check(countAt(from, to, 0) === from && countAt(from, to, -1) === from, `a count from ${from} starts there`);
+      check(countAt(from, to, 1) === to && countAt(from, to, 3) === to, `a count to ${to} ends there`);
+      let last = from;
+      for (let i = 1; i <= 60; i += 1) {
+        const now = countAt(from, to, i / 60);
+        check(Number.isInteger(now), `${from} to ${to}: ${now} is not whole cents`);
+        check(to >= from ? now >= last && now <= to : now <= last && now >= to, `${from} to ${to} went from ${last} to ${now}`);
+        last = now;
+      }
+    }
+    // A sale's worth of cash steps in whole dollars, so the cents don't flicker.
+    for (let i = 1; i < 30; i += 1) check(countAt(2000, 6000, i / 30) % 100 === 0, 'a big sum counts in whole dollars');
+    // While the count runs, the words follow the sum on the strip, and the bar the jar.
+    const sums = { view: { jar: { cents: 9000 }, rent: { cents: 8000 } }, core };
+    check(rentProgress(sums, 7000).text.includes('of') && !rentProgress(sums, 7000).made, 'the rent is not covered until the count gets there');
+    check(rentProgress(sums, 7000).part === 1, 'the bar shows the jar itself');
+    check(rentProgress(sums).made && rentProgress(sums).text.includes('rent covered'), 'the rent is covered once it is');
   },
 };
 

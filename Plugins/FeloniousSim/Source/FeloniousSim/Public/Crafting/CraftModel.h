@@ -71,6 +71,7 @@ namespace CraftSim
 		int Hazard = -1;              // what it raises: a HeatSim::EHeatEvent, or -1 for none (CraftTrail.h)
 		bool bHazardRuinsOutput = false;
 		float QualityWeight = 0.f;    // weight in the recipe's process score; 0 counts only as practice
+		float Repeats = 0.f;          // how many times the step asks for its move (the trim game's cuts); 0 means one go
 	};
 
 	// One recipe: a row of DT_Recipes and its steps in order.

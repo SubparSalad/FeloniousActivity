@@ -81,6 +81,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName RivalRules;
 
+	/** Row name in DT_DeputyRules (the one hour played as a sheriff's deputy, to find out whether that is fun), or None: nobody plays the other side in this preset. None in every preset; the test comes after stage 2, in a preset of its own. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName DeputyRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;
@@ -192,6 +196,38 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	/** Cash saved by the last day that earns the good ending. 0 means no such ending. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Endings")
 	float MovingUpSavingsUSD = 0.f;
+
+	/** Hour (0 to 23) the sun comes up and the window turns light. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	int32 SunriseHour = 6;
+
+	/** Hour (0 to 23) the sun is down and the window goes dark. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	int32 SunsetHour = 20;
+
+	/** Hour after midnight when somebody still up falls asleep where they stand. Earlier than WakeUpHour. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	int32 PassOutHour = 2;
+
+	/** One step of the phone's price slider, in cents. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 PriceStepCents = 25;
+
+	/** The longest name a product can be given, in characters. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Selling")
+	int32 ProductNameMaxLength = 24;
+
+	/** An unread text buzzes again this many game minutes after the last buzz. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Phone")
+	int32 PhoneRebuzzGameMinutes = 60;
+
+	/** How many times an unread text buzzes again before the phone gives up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Phone")
+	int32 PhoneRebuzzTimes = 3;
+
+	/** Game minutes after a sale before a buyer who weighed the bag at home texts about it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Phone")
+	int32 BagTextDelayGameMinutes = 20;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))

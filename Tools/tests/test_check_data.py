@@ -749,6 +749,36 @@ class RulesBetweenCells(Workshop):
         self.set_cell("Fronts/DT_FrontQuestions.csv", "Lorna_Good", "Story", "Best week ever.")
         self.assert_says("Row Lorna_Good, column Story", "The attendant never lies", count=1)
 
+    def test_a_lamp_hangs_inside_its_chains_travel(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "HangStartCm", "20")
+        self.assert_says("Row Lamp_GC75, column HangStartCm", "has to be from HangMinCm (25) to HangMaxCm (140)", count=1)
+
+    def test_a_chain_has_whole_notches(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "HangStepCm", "7")
+        self.assert_says("Row Lamp_GC75, column HangStepCm", "a whole number of notches", count=1)
+
+    def test_only_a_lamp_hangs_and_only_a_can_pours(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Pot_11L", "HangMaxCm", "140")
+        self.set_cell("Growing/DT_Equipment.csv", "Pot_11L", "PourPotSharePerSecond", "0.25")
+        self.assert_says("Row Pot_11L, column HangMaxCm", "only a Light hangs on a chain", "Row Pot_11L, column PourPotSharePerSecond",
+                         "only Watering gear pours", count=2)
+
+    def test_the_can_has_to_pour(self):
+        self.set_cell("Growing/DT_Equipment.csv", "WateringCan", "PourPotSharePerSecond", "0")
+        self.assert_says("Row WateringCan, column PourPotSharePerSecond", "the can would never water the pot", count=1)
+
+    def test_the_sun_sets_after_it_rises(self):
+        self.set_cell("Core/DT_GameRules.csv", "VersionOne", "SunsetHour", "5")
+        self.assert_says("Row VersionOne, column SunsetHour", "has to be later than SunriseHour (6)", count=1)
+
+    def test_passing_out_comes_before_the_morning(self):
+        self.set_cell("Core/DT_GameRules.csv", "VersionOne", "PassOutHour", "9")
+        self.assert_says("Row VersionOne, column PassOutHour", "has to be earlier than WakeUpHour (7)", count=1)
+
+    def test_the_trim_game_asks_for_cuts(self):
+        self.set_cell("Crafting/DT_RecipeSteps.csv", "Trim_Hand_1", "Repeats", "0")
+        self.assert_says("Row Trim_Hand_1, column Repeats", "would ask for no cuts", count=1)
+
     def test_every_rule_points_at_a_place_in_a_file(self):
         # Every message of a rule starts with a file, and with a row where there is one.
         self.set_cell("Growing/DT_Equipment.csv", "Lamp_GC75", "LightOutput", "0")
@@ -795,6 +825,59 @@ class PlacesToRentAndBuy(Workshop):
     def test_a_bank_nobody_can_take_you_to_yet(self):
         self.set_cell(self.RULES, "Stage3", "LoanContact", "Realtor")
         self.assert_says("Row Stage3, column LoanContact", "only arrives in Update2", count=1)
+
+
+class TheDeputysHour(Workshop):
+    """The tables of the one-hour deputy test."""
+
+    RULES, LEADS, HIDES, SPOTS = (f"Deputy/DT_Deputy{name}.csv" for name in ("Rules", "Leads", "Hides", "Spots"))
+
+    def test_nobody_plays_the_other_side_in_the_game_itself(self):
+        for preset in ("FullDemo", "FullGame"):
+            self.set_cell("Core/DT_GameRules.csv", preset, "DeputyRules", "TestHour")
+        self.assert_says("Row FullDemo, column DeputyRules", "Row FullGame, column DeputyRules", "in a preset of its own", count=2)
+
+    def test_a_warning_after_everything_has_moved(self):
+        self.set_cell(self.RULES, "TestHour", "NoticeWaryAt", "4")
+        self.assert_says("Row TestHour, column NoticeWaryAt", "NoticeMovesAt (4)", count=1)
+
+    def test_a_shift_past_midnight(self):
+        self.set_cell(self.RULES, "TestHour", "ShiftStartHour", "20")
+        self.assert_says("Row TestHour, column ShiftStartHour", "26:00", "18 or earlier", count=1)
+
+    def test_a_witness_who_is_a_child(self):
+        self.set_cell(self.LEADS, "Neighbor_2D", "WhoAge", "17")
+        self.assert_says("Row Neighbor_2D, column WhoAge", "Everybody in the game is an adult", count=1)
+
+    def test_a_neighbor_of_two_ages(self):
+        self.set_cell(self.LEADS, "Doreen_4A", "WhoAge", "71")
+        self.assert_says("Row Doreen_4A, column Who:", "make the name and the age the same", count=1)
+
+    def test_a_card_checked_with_no_words_for_it(self):
+        self.set_cell(self.LEADS, "Neighbor_2D", "FollowUp", "")
+        self.assert_says("Row Neighbor_2D, column FollowUp", "what checking it finds", count=1)
+
+    def test_two_stashes_told_by_one_lead(self):
+        self.set_cell(self.HIDES, "Bath", "ToldBy", "Bin")
+        self.assert_says("Row Bath, column ToldBy", "Bin already gives away Cereal", count=1)
+
+    def test_a_stash_in_with_the_plants(self):
+        self.set_cell(self.HIDES, "Bed", "CashSpot", "Closet")
+        self.assert_says("Row Bed, column CashSpot", "with the plants", count=1)
+
+    def test_a_stash_that_moves_nowhere(self):
+        self.set_cell(self.HIDES, "Bed", "MovesTo", "Mattress")
+        self.assert_says("Row Bed, column MovesTo", "somewhere else than ProductSpot", count=1)
+
+    def test_the_loose_board_hides_as_well_as_it_does_for_you(self):
+        self.set_cell("Growing/DT_Equipment.csv", "Stash_Floorboard", "EffectAmount", "60")
+        self.assert_says("Row Floorboard, column Concealment", "Put 60", count=1)
+
+    def test_a_judge_with_nothing_to_say(self):
+        path = self.root / "Data/Deputy/DT_DeputyJudge.csv"
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+        path.write_text("".join(line for line in lines if not line.startswith("Stale,")), encoding="utf-8")
+        self.assert_says("Data/Deputy/DT_DeputyJudge.csv", "needs a row named Stale", count=1)
 
 
 class TheLadder(Workshop):

@@ -1,13 +1,31 @@
 # M7. Regulars keep a diary
 
+**The plain version is built**, switched off until demo version 3: a diary of up to 12 memories for each regular, memories that fade, order texts and door lines picked by the strongest memory, and trust that moves how often a regular orders, what they pay and whether they send a friend. [How it works](../../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) has the details, and the numbers are in `Data/Economy/DT_TrustRules.csv` and `Data/Economy/DT_TrustEvents.csv`. Where this page and the tables differ, the tables win.
+
+Version 3 needs that plain version with or without this page. So keeping or cutting M7 now decides only what isn't built, which is five ideas:
+
+- **How much each regular cares** about each kind of memory. Today a light bag is the same memory for Nadia as for Lenny.
+- **Making it right:** the `MadeItRight` memory. Today an exact bag after a light one only adds a fair one.
+- **Grudges that don't fade.** Today every memory fades until it's forgotten.
+- **Story tags from memories,** such as `Customer.Nadia.Remembers.LightBag`. The event goes out today, and no tag is set from it.
+- **Passing a memory on to a friend.** Today a friend starts with a share of the regular's trust, not with a memory.
+
+The rest of this page is the proposal as it was first written, and three things in it were built differently:
+
+| This page says | What was built |
+| --- | --- |
+| Two new columns for the trust events, `MemoryHalfLifeDays` and `BarkSituation`, and bad memories that fade twice as slowly as good ones | The columns are `HalfLifeDays`, `OrderLine` and `DoorLine`. Every row has its own half-life, from 2 days to 14 |
+| `OrderAfterGreatBag` and `DoorAfterGreatBag` | `OrderAfterGoodBag` and `DoorAfterGoodBag` |
+| 36 new lines for six situations | The lines are written: 19 situations, each with a wary and a loyal version |
+
 **In one line:** each regular remembers a few specific things you did, good and bad, and what they say and do next comes from those memories, so a light bag on day 2 is still in Nadia's voice on day 5.
 
 | | |
 | --- | --- |
 | **Fits** | Version 3, whose test is *a regular acts differently on day 5 because of day 2* |
-| **Builds on** | #8 living customers, #21 word of mouth, #204 customers whose lives change, the 13 rows of `DT_TrustEvents`, the bark situations in `DT_Barks`, and story flags in `DT_StoryScenes` |
+| **Builds on** | #8 living customers, #21 word of mouth, #204 customers whose lives change, the rows of `DT_TrustEvents` (13 when this was written, 18 now), the bark situations in `DT_Barks`, and story flags in `DT_StoryScenes` |
 | **New here** | Memories as a short list of specific events that fade at different speeds, lines picked by memory, and a way to make things right |
-| **Size** | 1 to 2 weeks, plus about 36 new lines of dialogue |
+| **Size** | About 1 week for the five ideas that aren't built, and that's a guess. It was 1 to 2 weeks and about 36 lines before the plain version was built |
 
 `DT_TrustEvents` already says how much each thing you do changes a regular's trust. Trust is one number, though, and a number can't remember *why*. This adds the why.
 

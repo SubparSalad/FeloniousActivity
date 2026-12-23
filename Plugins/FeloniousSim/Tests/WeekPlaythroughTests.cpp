@@ -325,6 +325,8 @@ namespace
 		double PricePerGramUSD;        // 0 keeps the phone's starting price
 		EconomySim::EHaggleAnswer Haggle;
 		bool bSleepsWhenIdle;          // goes to bed as soon as there's nothing left to do today
+		float ChoreTime = 1.f;         // how many times longer every chore takes them: 1 is a practised hand
+		float MissesKnockChance = 0.f; // share of knocks they don't get to while awake; the customer waits, then leaves
 	};
 
 	using EconomySim::EHaggleAnswer;
@@ -340,6 +342,20 @@ namespace
 		EWeighHabit::Exact, 11.0, EHaggleAnswer::Hold, false };
 
 	const FStyle* const AllStyles[] = { &Careful, &Casual, &Careless, &Impatient, &Pushy };
+
+	// Three more kinds of player for the balance sweep (Tools/balance-sweep.sh). The tests below
+	// play the five above; these only answer "is the week fair to them too?".
+	// Slow: does everything right, but every chore takes three times as long.
+	const FStyle Slow{ "slow", 1, 0.35f, 0.8f, ELampHabit::FollowsPlant, 0.f, 1.f, 0.95f, 0.04f,
+		EWeighHabit::Exact, 0.0, EHaggleAnswer::MeetInMiddle, false, 3.f, 0.f };
+	// Misses the door: plays like the casual player, but doesn't get to half the knocks.
+	const FStyle MissesDoor{ "misses-door", 3, 0.25f, 0.8f, ELampHabit::FixesWhenWrong, 70.f, 1.f, 0.75f, 0.1f,
+		EWeighHabit::CloseEnough, 0.0, EHaggleAnswer::MeetInMiddle, false, 1.f, 0.5f };
+	// Expert: the careful player's hands, the pushy player's price, and no time wasted awake.
+	const FStyle Expert{ "expert", 1, 0.35f, 0.8f, ELampHabit::FollowsPlant, 0.f, 1.f, 0.95f, 0.04f,
+		EWeighHabit::Exact, 11.0, EHaggleAnswer::Hold, true, 1.f, 0.f };
+
+	[[maybe_unused]] const FStyle* const SweepStyles[] = { &Careful, &Casual, &Careless, &Impatient, &Pushy, &Slow, &MissesDoor, &Expert };
 
 	// -----------------------------------------------------------------------
 	// An in-memory disk for the save store
@@ -460,6 +476,7 @@ namespace
 		int TextsTurnedAway = 0;
 		int TextsMissedAsleep = 0;
 		int KnocksMissedAsleep = 0;
+		int KnocksMissedAwake = 0;             // heard too late or not at all (FStyle::MissesKnockChance)
 		int WalkedAway = 0;
 		int ExactBags = 0;
 		int LightBags = 0;
@@ -559,6 +576,7 @@ namespace
 		CraftSim::FCrafter Crafter;
 		CraftSim::FRandom Hands;
 		CraftSim::FRandom TrimHands;
+		CraftSim::FRandom DoorEars; // which knocks a player with MissesKnockChance doesn't get to
 		GearSim::FGear PocketScale;
 		FMinute HourClock = 0;
 		FMinute BusyUntil = 0;
@@ -1511,6 +1529,11 @@ namespace
 						R.KnocksMissedAsleep += 1;
 						break;
 					}
+					if (Style.MissesKnockChance > 0.f && CraftSim::NextUnit(DoorEars) < Style.MissesKnockChance)
+					{
+						R.KnocksMissedAwake += 1; // nobody opens: the model sends them home after DoorWaitMinutes
+						break;
+					}
 					Log(SessionSim::DoorAnswered(Event.OrderId));
 					if (!EconomySim::AnswerDoor(Economy, Setup(), Event.OrderId, More))
 					{
@@ -1520,7 +1543,7 @@ namespace
 					if (BagFor(Event.OrderId) == nullptr)
 					{
 						// Still to bag: the customer waits at the chain while it's weighed.
-						BusyUntil = std::max(BusyUntil, Economy.Minute) + DoJobFor(Event.OrderId, Economy.Minute);
+						BusyUntil = std::max(BusyUntil, Economy.Minute) + Takes(DoJobFor(Event.OrderId, Economy.Minute));
 					}
 					FHeldBag* Held = BagFor(Event.OrderId);
 					if (Held == nullptr)
@@ -1673,6 +1696,12 @@ namespace
 			return false;
 		}
 
+		// How long a chore takes this player.
+		FMinute Takes(FMinute Minutes) const
+		{
+			return static_cast<FMinute>(std::llround(static_cast<double>(Minutes) * static_cast<double>(Style.ChoreTime)));
+		}
+
 		void Account(FMinute Now, FMinute Until)
 		{
 			FDayLog& Day = R.Days[Today];
@@ -1764,6 +1793,7 @@ namespace
 		R.Notebook = Options.StartingNotebook;
 		Hands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 2654435761u));
 		TrimHands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 40503u + 17u));
+		DoorEars = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 69069u + 5u));
 		EconomySim::FEvents Start;
 		Economy = EconomySim::NewEconomy(Setup(), At(1, Rules.WakeUpHour), Seed, Start);
 		if (Style.PricePerGramUSD > 0.0)
@@ -1828,11 +1858,11 @@ namespace
 					{
 						const FJob Job = Jobs.front();
 						Jobs.erase(Jobs.begin());
-						BusyUntil = Now + DoJob(Job, Now);
+						BusyUntil = Now + Takes(DoJob(Job, Now));
 					}
 					else if (Now >= NextCheck)
 					{
-						BusyUntil = Now + CheckPlant(Now);
+						BusyUntil = Now + Takes(CheckPlant(Now));
 						NextCheck = Now + Style.CheckEveryHours * MinutesPerHour;
 					}
 				}
