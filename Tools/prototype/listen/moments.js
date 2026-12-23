@@ -24,7 +24,18 @@ export const GROUPS = [
   ['The day', [
     ['Yawn', "You're tired"], ['LightsOut', 'The light goes off'], ['DayEnd', "The day's page"], ['Wake', 'Morning'], ['RentPaid', 'The rent is paid'], ['Evicted', 'You are out'],
   ]],
+  ['What comes and goes by itself', [
+    ['Leaves', "The plant's leaves, when you stand beside it"], ['HallSteps', 'Somebody on the stairs'], ['DoorDownHall', 'A door down the hall'],
+    ['StepsOverhead', 'The upstairs neighbor'], ['Pipes', 'Somebody ran a bath'], ['HouseCreak', 'An old building cooling down'],
+    ['CarPass', 'A car at night'], ['SirenFar', 'A siren, far off'],
+  ]],
   ['The page itself', [['Tap', 'A button'], ['Refuse', 'Not now'], ['Paper', 'Paper'], ['PickUp', 'Something soft in your hand']]],
 ];
 
-export const SPOTS = [['closet', 'The closet, open'], ['table', 'The table'], ['door', 'The front door'], ['bed', 'The bed and the window']];
+export const SPOTS = [['closet', 'The closet, open'], ['table', 'The table'], ['door', 'The front door'], ['doorway', 'The front door, open'], ['bed', 'The bed and the window']];
+
+// The hours you can stand there: what the button says, the clock's minute after midnight, and the window.
+export const HOURS = [['By day', 13 * 60, 'day'], ['In the evening', 19.5 * 60, 'orange'], ['At night', 23 * 60, 'dark']];
+
+// The music, by the names in web/music-takes.js. In the game each comes in softly, now and then.
+export const PIECES = [['day', 'An ordinary day'], ['neighbor', "The evening: 4C's record, through the wall"], ['night', 'The night'], ['rent', 'Rent day']];

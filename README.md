@@ -11,6 +11,8 @@
 
 A crime empire sim that starts with one room, one plant and rent due on Sunday.
 
+**[Patch notes](docs/patch-notes/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Changelog](CHANGELOG.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Progress](docs/status.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Roadmap](docs/roadmap.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Bug hunt](docs/bug-hunt/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [All docs](docs/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Contributing](CONTRIBUTING.md)**
+
 </div>
 
 <h2 align="center">The game</h2>

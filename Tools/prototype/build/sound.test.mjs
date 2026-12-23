@@ -11,9 +11,10 @@ import { Robot, open } from './robot.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const get = (name) => import(pathToFileURL(`${folder}/${name}`));
-const { PICKS, GRABS, KNOCKS, PLACES, MIX } = await get('sound-picks.js');
+const { PICKS, GRABS, KNOCKS, PLACES, ODDS, MUSIC_LOUD, MIX } = await get('sound-picks.js');
 const { TAKES } = await get('sound-takes.js');
-const { sceneOf, soundsBetween } = await get('soundscene.js');
+const { MUSIC } = await get('music-takes.js');
+const { loudHere, oddOne, sceneOf, soundsBetween } = await get('soundscene.js');
 const { createSamples } = await get('samples.js');
 
 let failed = 0;
@@ -39,13 +40,20 @@ const ACTIONS = {
 const OFTEN = ['Tap', 'Step', 'StepDone', 'PickUp', 'PutDown', 'GrabBag', 'ChainTick', 'Refuse', 'PhoneBuzz', 'Knock', 'Paper', 'Buds', 'ScaleBeep',
   'Seal', 'Creak', 'DoorOpen', 'DoorClose', 'Cash', 'Tally', 'Snip', 'Nick'];
 
+// Where you can stand, at an hour of the day.
+const standing = (spot, more = {}) => (hour) => sceneOf({ view: { phase: 'awake', trays: [], pot: { planted: true }, clock: { minute: 1440 * 3 + hour * 60 }, ...more }, spot, open: '', still: false });
+const HERE = {
+  closet: standing('closet'), opened: standing('closet', { closet: { opened: true } }), table: standing('table'), door: standing('door'),
+  doorway: standing('door', { door: { caller: { customer: 'Lenny', status: 'Haggling', offerCents: 3000 } } }), bed: standing('bed'),
+};
+
 await test('every action has a sound, and every sound its file', () => {
   for (const [action, name] of Object.entries(ACTIONS)) check(PICKS[name], `${action} wants ${name}, which sound-picks.js doesn't have`);
-  for (const name of [...Object.keys(PICKS), ...Object.keys(PLACES), ...Object.values(GRABS)]) {
+  for (const name of [...Object.keys(PICKS), ...Object.keys(PLACES), ...Object.keys(ODDS), ...Object.values(GRABS)]) {
     check(TAKES[name], `${name} isn't in sound-takes.js. Run Tools/prototype/listen/make-sounds.py`);
     check(existsSync(`${folder}/sounds/${TAKES[name].file}`), `sounds/${TAKES[name].file} is missing`);
   }
-  for (const name of Object.keys(TAKES)) check(PICKS[name] || PLACES[name], `${name} is downloaded and never played`);
+  for (const name of Object.keys(TAKES)) check(PICKS[name] || PLACES[name] || ODDS[name], `${name} is downloaded and never played`);
 });
 
 await test('every sound the page asks for by name exists', () => {
@@ -62,27 +70,55 @@ await test('the numbers are ones the mix can use', () => {
     check(pick.loud > 0 && pick.loud <= 1, `${name} is ${pick.loud} loud. It goes from 0 to 1`);
     check((pick.wander || 0) <= 0.08, `${name} wanders ${pick.wander}: more than 0.08 sounds like another thing`);
   }
+  for (const name of Object.keys(MUSIC)) check(MUSIC_LOUD[name] > 0 && MUSIC_LOUD[name] <= 0.25, `the piece ${name} is ${MUSIC_LOUD[name]} loud: over the room, but under 0.25`);
   check(MIX.ceiling < 0.891, 'the ceiling has to stay under -1 dB, which is 0.891');
   for (const [name, { at, hard }] of Object.entries(KNOCKS)) check(at.length === hard.length, `${name} has ${at.length} knocks and ${hard.length} strengths`);
 });
 
 await test('the room stays well under the hands', () => {
-  for (const spot of ['closet', 'opened', 'table', 'door', 'bed']) {
-    const all = Math.hypot(...Object.values(PLACES).map((place) => place[spot] || 0));
-    check(all > 0, `the ${spot} is silent`);
-    check(all <= 0.25, `at the ${spot}, everything that runs on adds up to ${all.toFixed(2)}. More than 0.25 tires the ear`);
+  for (const [place, now] of Object.entries(HERE)) {
+    for (let hour = 0; hour < 24; hour += 0.5) {
+      const all = Math.hypot(...Object.values(PLACES).map((line) => loudHere(line, now(hour))));
+      check(all > 0.05, `${place} is as good as silent at ${hour}`);
+      check(all <= 0.25, `${place}, at ${hour}, everything that runs on adds up to ${all.toFixed(2)}. More than 0.25 tires the ear`);
+    }
   }
+  for (const [name, { hours, ...loud }] of Object.entries(ODDS)) for (const [place, value] of Object.entries(loud)) check(value > 0 && value <= 0.4, `${name} is ${value} loud at the ${place}`);
+});
+
+await test('each place has a voice of its own, which follows the clock', () => {
+  const loudest = (place, hour) => Object.keys(PLACES).sort((a, b) => loudHere(PLACES[b], HERE[place](hour)) - loudHere(PLACES[a], HERE[place](hour)))[0];
+  for (const [place, day, night] of [['closet', 'LampHum', 'LampHum'], ['opened', 'LampHum', 'LampHum'], ['table', 'Fridge', 'Fridge'], ['door', 'Hall', 'Hall'], ['doorway', 'Hall', 'Hall'], ['bed', 'StreetDay', 'StreetNight']]) {
+    same([loudest(place, 13), loudest(place, 23)], [day, night], `what leads at the ${place} by day and at night`);
+  }
+  const voices = [12, 17, 21.9, 22, 3].map((hour) => loudHere(PLACES.Neighbors, HERE.door(hour)) > 0);
+  same(voices, [false, true, true, false, false], 'voices through the wall at 12, 17, 21:54, 22 and 3');
+  const quiet = { ...HERE.bed(23), still: true };
+  same(Object.values({ ...PLACES, ...ODDS }).filter((line) => loudHere(line, quiet)), [], 'what goes on under the pause card');
+});
+
+await test('something comes by itself everywhere, but only where and when it can', () => {
+  const all = (now) => { const seen = new Set(); let before = ''; for (let i = 0; i < 400; i += 1) { const name = oddOne(ODDS, now, before, (i * 0.618) % 1); check(!name || name !== before, `${name} came twice running`); if (name) seen.add(before = name); } return [...seen]; };
+  for (const [place, now] of Object.entries(HERE)) {
+    if (place === 'doorway') { same(all(now(19)), [], 'with a customer in the door'); continue; }
+    for (let hour = 0; hour < 24; hour += 1) check(all(now(hour)).length > 0, `nothing ever comes at the ${place} at ${hour}`);
+  }
+  check(!all(HERE.bed(13)).includes('SirenFar'), 'a siren by day');
+  check(all(HERE.bed(23)).includes('SirenFar'), 'no siren at night');
+  check(all(HERE.opened(13)).includes('Leaves'), 'the leaves never move');
+  check(!all({ ...HERE.opened(13), plant: false }).includes('Leaves'), 'leaves without a plant');
+  check(!all({ ...HERE.opened(13), open: 'trim' }).includes('Leaves'), 'leaves while you trim');
 });
 
 await test('no bare tones: nothing is made from an oscillator', () => {
-  for (const file of ['sound.js', 'soundmix.js', 'samples.js', 'soundscene.js']) check(!/createOscillator/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} makes a tone`);
+  for (const file of ['sound.js', 'soundmix.js', 'samples.js', 'soundscene.js', 'soundmusic.js']) check(!/createOscillator/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} makes a tone`);
 });
 
 await test('the title screen waits for none of it', () => {
   // A plain import is fetched before the title. The mix, its numbers and its files are asked for later.
   const door = readFileSync(`${folder}/sound.js`, 'utf8');
   check(!/^\s*import\s/m.test(door), 'sound.js brings other scripts in before the title');
-  check(!/from '\.\/(soundmix|samples|sound-picks|sound-takes|soundscene)\.js'/.test(readFileSync(`${folder}/main.js`, 'utf8')), 'main.js brings the mix in before the title');
+  check(!/from '\.\/(soundmix|samples|sound-picks|sound-takes|soundscene|soundmusic|music-takes)\.js'/.test(readFileSync(`${folder}/main.js`, 'utf8')), 'main.js brings the mix in before the title');
 });
 
 await test('what you hear often has four takes', () => {
@@ -149,11 +185,13 @@ await test('a change in the game is heard once', () => {
 await test('in two weeks of the real game, the rent is heard on both rent days and never else', async () => {
   const raw = await open(folder, 'sim.mjs', null);
   const heard = [];
+  const rentDays = new Set();
   let robot = null;
   let before = null;
   const look = () => {
     if (!robot || !robot.view || !robot.view.clock) return;
     const now = sceneOf({ view: robot.view, spot: 'table', open: '', still: false });
+    if (now.phase === 'awake' && now.rentDay) rentDays.add(robot.view.clock.day);
     for (const name of names(before, now)) heard.push(name === 'RentPaid' ? `RentPaid ${robot.view.summary.day}` : name);
     before = now;
   };
@@ -161,6 +199,7 @@ await test('in two weeks of the real game, the rent is heard on both rent days a
   robot.play();
   look();
   same(heard.filter((name) => name.startsWith('RentPaid')), ['RentPaid 7', 'RentPaid 14'], 'rent');
+  same([...rentDays], [7, 14], 'the days with the music of rent day');
   same(heard.filter((name) => name === 'LightsOut').length, 15, 'nights');
   check(heard.includes('Offer'), 'nobody haggled in two weeks');
 });

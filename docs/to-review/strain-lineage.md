@@ -13,7 +13,7 @@ Choices made without you, to go through together later. The facts behind them ar
 
 **Two sizes stay smaller than life.** Northern Lights Auto is 80 to 130 cm on record and ours is 60. At 80, every careless player loses the first plant and the rent. Maui Wowie is 120 cm or more and ours is 110, or 90 once the second packet is built, because the closet's lamp allows no more.
 
-**Trademarks.** Strain names have led to court cases before. "Maui Wowie" is registered in the US [for beer](https://trademarkregistration.app/Trademark/Details/90081369), and other companies have applied for it. The two filings I could open cover beer and business services, not games. I'm not a lawyer, so have all three names checked before the game is sold. The names are one column in two tables, so swapping one is quick, and the packets carry no company names or logos.
+**Trademarks.** Checked on 23 December 2026 in [strain names and trademarks](../research/strain-name-trademarks.md). Northern Lights and Maui Wowie are fine to keep as names of plants. **Master Kush is registered for seeds** in the Netherlands, Belgium and Luxembourg, by a seed company's founder. My pick: leave it for now, since it isn't in version one, and ask the lawyer before anything is sold. The other option: swap it for **Afghan Kush**, which has no live entry where we looked. Hindu Kush is no safer. I'm not a lawyer.
 
 ## Words on the packets
 
@@ -36,6 +36,25 @@ You asked for regular, feminized, autoflower and F1 seeds, diploid and triploid.
 | Does a triploid weigh more? | No, it only sets no seed | One study says yes and was written by sellers. The other says no | A small bonus |
 | Are regular plants tougher? | No | Only sellers say so | A little more Hardiness |
 
+## Your own cross
+
+You picked a simple breeding version after week two, and that you name only what you breed. [The plan](../proposals/your-own-cross.md) is written and nothing is built, so each of these is one number or one line to change:
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| One pot or two | Breeding needs the second pot | Mother and male have to flower together, and loose pollen dies within days | Pollen kept in a folded paper, so one pot can do it. Earlier in the game, but further from the facts |
+| How long you have to spot the male | A whole game day at the least | One look every morning is then always enough | 19 hours at the least, as the table has it now |
+| What a male left in costs | About two fifths of the mother's price, a quarter if you plan it well | It's what the rules already gave, and it makes the name worth something | Seeds on one branch only, for a small loss. True to life, and one more thing to learn |
+| Seeds have to ripen | Four weeks of the plant's time, or they never sprout | True, and otherwise the best play is to let him in on the last day | Any seed sprouts |
+| Seeds a plant makes with its own pollen | Can't be planted | With them, two broken nights replace $200 of packets and nobody needs a male | They can, as in life |
+| How many seeds you keep | Ten to an envelope, three envelopes | Enough for two generations, and packets still sell | A jar with no limit |
+| What counts as one strain | The same two parents, and everything bred inside it | One name for the lot, as breeders do with F2 and F3 | A name for every generation |
+| When you type the name | At the first bag, in the box that exists | You've seen what grew before you name it | When the seeds go in the envelope |
+| Can you skip the name | No, but a button suggests one | That's how the box works today | A skip button, and the label keeps the parents' names |
+| How different plants of a cross are | A first cross is much alike, its own seeds twice as mixed | It's what F1 and F2 mean | More spread, and more plants too tall for the lamp |
+| The second strain | Master Kush, as a regular packet | It's in the tables with its real family | Afghan Kush, if a lawyer says [the name is taken](../research/strain-name-trademarks.md) |
+| Bag seed | Never pays, and gives you the first male | Measured: a female sells for a third of a Maui Wowie | Make it better than it is |
+
 ## Rules made simpler than life
 
 | Choice | My pick | Why | Other option |
@@ -46,7 +65,7 @@ You asked for regular, feminized, autoflower and F1 seeds, diploid and triploid.
 | Clones and Consistency | A clone keeps its mother's score | Simple | Score clones 100, since they're all the same plant |
 | Inbreeding | Costs growth speed only | One clear cost | Also cost harvest, strength and toughness, as the books say |
 | Luck between identical seeds | 3% | Keeps the genes readable | More. Studies find the room matters more than the genes for harvest size |
-| A cross's family | The simulation remembers only the mother's strain | Enough while a cross isn't in the game | Remember both parents and show a family tree. My pick once your own cross arrives after week two |
+| A cross's family | The simulation remembers only the mother's strain | Enough while a cross isn't in the game | Remember both parents and show a family tree. That comes with [your own cross](#your-own-cross) |
 
 ## Numbers that stay a game choice
 

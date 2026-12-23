@@ -91,7 +91,25 @@ For a question about odds, such as "how often does a careless player make rent?"
 
 **To change how loud a sound is,** change its `loud` in [sound-picks.js](web/sound-picks.js), from 0 to 1, and build again. That file holds every number about the sounds, with what each one does at the top.
 
-**To change a sound itself,** change its lines in [make-sounds.py](listen/make-sounds.py) and run it. It cuts the takes from [the recordings](../../SourceArt/Audio/Recorded) and our own sounds, sets them all equally loud, and writes [where each came from](web/sounds/CREDITS.md). `node Tools/prototype/build/sound-check.mjs` then plays the built game for a minute and measures it. The [listening page](listen/index.html) plays every sound by itself; to publish it, put `listen/`, `web/sound*.js`, `web/samples.js` and `web/sounds/` in one folder.
+**To change a sound itself,** change its lines in [make-sounds.py](listen/make-sounds.py) and run it. It cuts the takes from [the recordings](../../SourceArt/Audio/Recorded) and our own sounds, sets them all equally loud, and writes [where each came from](web/sounds/CREDITS.md). `node Tools/prototype/build/sound-check.mjs` then plays the built game for a minute and measures it. The [listening page](listen/index.html) plays every sound by itself; to publish it, put `listen/`, `web/sound*.js`, `web/samples.js`, `web/music-takes.js`, `web/sounds/` and `web/music/` in one folder.
+
+**The music** is our own songs, cut into loops by [make-music.py](listen/make-music.py), which also writes [which song each piece is](web/music/CREDITS.md). `web/soundmusic.js` plays them: a piece now and then, by the hour and the day, with quiet in between. How loud each is stands in `MUSIC_LOUD` in `web/sound-picks.js`.
+
+## Putting it on a website
+
+Nothing goes online by itself. This only makes a folder on your PC, ready to drag into Cloudflare Pages. In fish, from the project's folder:
+
+```fish
+git lfs pull
+bash Tools/package-web.sh
+```
+
+`git lfs pull` fetches the sounds and pictures, which the folder can't do without. The folder is `Saved/Prototype/upload`, and the script ends by saying what is in it and what to do next. To get a zip for itch.io as well, add `--zip`.
+
+- **The switches** for a counter and ads are in [website.json](website.json), all off. The script writes them into the folder's copy of `online.js`, never into the one in the repository. This repository is public, so whatever you commit in that file can be read by anybody.
+- **If it stops,** it says why and what to do, and the folder from last time stays as it was.
+- **Don't add or change files in the upload folder.** The script only replaces a folder whose files are as it left them.
+- **Going public** is your own step: [the order to do it in](../../docs/research/ads-and-visitor-counts.md#your-own-website-the-picked-route).
 
 ## Let somebody else play
 
@@ -117,7 +135,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | A day is 15 real minutes, and the first customer of a run knocks in the evening like everybody after them | A day is 12 minutes, and the first customer of a run knocks about a minute after their first text, so the first sale fits a short sitting ([Phone pace](#phone-pace)). **Settings, Controls, Phone pace** turns it off for your next new run |
 | Version one pays the same for every bag of a grade | A new run plays by the [grower's cut](../../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator)'s first slice: the price follows the bud. Look closely at a harvest and it says what went well, what didn't and what each mistake costs a bag. Customers say it at the door too. A run started before that goes on by the rules it began with |
-| The project's sound files | Free recordings and the project's own sounds, cut for a phone ([what each is made from](web/sounds/CREDITS.md)). No music yet |
+| The project's sound files | Free recordings and the project's own sounds, cut for a phone ([what each is made from](web/sounds/CREDITS.md)). The music is our own ([which song is which](web/music/CREDITS.md)) |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
 A few numbers have no column in the game's tables, because they belong to this page and not to the game: how long a stuck player waits for a nudge, how long a button is held, how much time one message may claim. They are in [tuning.csv](tuning.csv), and each row says what it's for. Numbers the game needs too are in `Data/`: the pour speed and the lamp chain's travel in `DT_Equipment`, the trim's cuts in `DT_RecipeSteps`, and the pass-out hour, sunset, price step, longest product name, phone re-buzz and bag-text delay in `DT_GameRules`. The phone's pace is in that table too, as a row of its own, `Phone`, which the PC demo doesn't play by.

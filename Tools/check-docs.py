@@ -58,7 +58,8 @@ DATA_README = "Data/README.md"
 # a doc proposes one, and take it out when it arrives in Data/ or SourceArt/.
 PROPOSED = {
     # docs/mechanics/
-    "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HidingSpots", "DT_Items",
+    "DT_BuyerClues", "DT_Chores", "DT_CoverStories", "DT_HaggleReasons", "DT_HaggleRules",
+    "DT_HidingSpots", "DT_Items",
     "DT_Noses", "DT_SearchProfiles", "DT_SmellLinks",
     "DT_SmellRooms", "DT_SmellSources", "DT_TenantLessons", "DT_TenantRules", "DT_Wallets",
     "DT_WarmthEvents", "DT_Witnesses",
@@ -68,6 +69,8 @@ PROPOSED = {
     "DT_PatrolRules",
     # docs/guides/build-weeks/weeks-48-52.md
     "SM_CaseFolder",
+    # docs/proposals/cheap-buyer-and-offers.md
+    "DT_BulkBuyers",
 }
 
 # Pages that GitHub or a tool shows on its own, so nothing needs to link to them.

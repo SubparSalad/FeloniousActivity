@@ -14,6 +14,7 @@ It rewrites every file in docs/ui/wireframes/. Only the Python standard
 library is used. The numbers on the screens are examples taken from the
 version one data tables (Data/), not live values. The settings screen reads its
 rows from Data/UI/DT_Settings.csv, so the picture always matches the table. The
+title screen's logo is read from the store art, in its one-color version. The
 arrest and court screens take every line somebody says, and most other words,
 from Data/Custody, Data/Law and Data/Story the same way.
 
@@ -33,6 +34,7 @@ import argparse
 import csv
 import functools
 import importlib
+import re
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -41,6 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Tools"))
 stretch = importlib.import_module("stretch-text").stretch
 OUT = ROOT / "docs" / "ui" / "wireframes"
+LOGO = ROOT / "docs" / "marketing" / "store-art" / "blinds" / "logo-one-color.svg"
 
 W, H = 1920, 1080          # the screen, in UMG's 1080p design pixels
 HEADER = 96                # title band above the screen
@@ -158,6 +161,14 @@ class Screen:
         """A gray-box 3D object in the room: anything here is in the world, not on screen."""
         self.rect(x, y, w, h, WORLD_OBJ, WORLD_LINE, rx)
         self.text(x + 10, y + 26, label, 18, WORLD_LABEL, italic=True)
+
+    def logo(self, x, y, w):
+        """The game's logo, w wide, taken from the store art so a change to it shows here too."""
+        art = LOGO.read_text(encoding="utf-8")
+        wide, high = (float(v) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', art).groups())
+        inside = art[art.index("<defs>"):art.rindex("</svg>")].strip()
+        inside = inside.replace('id="', 'id="logo-').replace("url(#", "url(#logo-")
+        self.add(f'<svg x="{x}" y="{y}" width="{w}" height="{round(w * high / wide)}" viewBox="0 0 {wide:g} {high:g}">{inside}</svg>')
 
     def dim(self, opacity=0.55):
         self.rect(0, 0, W, H, "#000", opacity=opacity)
@@ -803,9 +814,8 @@ def title_menu():
     s = Screen("v1-09-title", "9.", "Title screen", "Version 1", "WBP_TitleMenu")
     s.world(0, 0, W, H, "The studio at night, from the doorway (a camera in L_Studio)")
     s.rect(0, 0, 820, H, "#0d0e10", opacity=OVER_ROOM)
-    s.text(120, 260, "FELONIOUS", 96, TEXT, 800)
-    s.text(120, 360, "ACTIVITY", 96, TEXT, 800)
-    s.text(120, 420, "Suspected of everything. Convicted of nothing.", 26, DIM, italic=True)
+    s.logo(120, 200, 600)
+    s.text(120, 436, "Suspected of everything. Convicted of nothing.", 26, DIM, italic=True)
     s.button(120, 500, 520, 96, "Continue", focused=True, sub="Day 4 · $161 in the jar")
     s.button(120, 616, 520, 80, "New run")
     s.button(120, 716, 520, 80, "Settings")
@@ -818,11 +828,13 @@ def title_menu():
     s.para(1080, 400, "Start over? Your run on day 4 will be deleted.", 30, 680, TEXT, 600)
     s.button(1080, 520, 320, 84, "Start over")
     s.button(1430, 520, 320, 84, "Keep my run", focused=True)
-    s.callout(1, 680, 548)
-    s.callout(2, 680, 656)
-    s.callout(3, 680, 756)
-    s.callout(4, 1000, 380)
-    s.callout(5, W - 260, H - 50)
+    s.callout(1, 760, 296)
+    s.callout(2, 680, 548)
+    s.callout(3, 680, 656)
+    s.callout(4, 680, 756)
+    s.callout(5, 1000, 380)
+    s.callout(6, W - 260, H - 50)
+    s.note("The logo is a picture (T_Logo), not typed words: the blinds in one color, paper white. Its red and blue are only for store art.")
     s.note("Continue shows only when a save exists, with its day and cash read from the save. It is focused first, so Enter or A carries on.")
     s.note("New run starts the VersionOne preset from DT_GameRules. Version one has one save and no slots.")
     s.note("Settings opens the same settings screen as the pause menu.")

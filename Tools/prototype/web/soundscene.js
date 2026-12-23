@@ -15,7 +15,31 @@ export function sceneOf({ view, spot, open, still }) {
     // The day's page is only reached on rent day when the rent was there: without it, you're out.
     rent: Boolean(view.summary) && view.summary.weekday === view.summary.rentWeekday,
     lamp: Boolean(view.closet && view.closet.opened),
+    plant: Boolean(view.pot && view.pot.planted),
+    hour: view.clock ? (view.clock.minute % 1440) / 60 : 12,
+    rentDay: Boolean(view.rent) && view.rent.cents > 0 && view.rent.daysUntil === 0,
   };
+}
+
+// The names sound-picks.js has for where you stand: two places sound different once their door is open.
+function placeOf({ spot, lamp, offer }) {
+  if (spot === 'closet' && lamp) return 'opened';
+  return spot === 'door' && offer ? 'doorway' : spot;
+}
+
+// How loud a line of PLACES or ODDS is here and now. Hours may run past midnight: [20, 7].
+export function loudHere(line, now) {
+  const [from, until] = line.hours || [0, 24];
+  const on = from < until ? now.hour >= from && now.hour < until : now.hour >= from || now.hour < until;
+  return (on && now.phase === 'awake' && !now.still && line[placeOf(now)]) || 0;
+}
+
+// The next thing that comes by itself, by chance (0 to 1) and never the one before. Nothing while a
+// customer stands in front of you, so that nothing talks through them.
+export function oddOne(odds, now, before, chance) {
+  if (now.offer) return '';
+  const could = Object.keys(odds).filter((name) => name !== before && loudHere(odds[name], now) > 0 && (name !== 'Leaves' || (now.plant && !now.open)));
+  return could[Math.floor(chance * could.length)] || '';
 }
 
 // The sounds between one moment and the next: [name, seconds to wait].
