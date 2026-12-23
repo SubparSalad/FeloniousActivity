@@ -35,39 +35,61 @@ extern "C" EMSCRIPTEN_KEEPALIVE const char* proto_call(const char* Line)
 	static std::unique_ptr<Proto::FGame> Game;
 	static std::string Answer;
 	static std::string Row = Proto::DefaultGameRulesRow;
-	const std::string Asked = Line != nullptr ? Line : "";
-	const bool bAgain = Asked == "tables" || Asked.compare(0, 7, "tables ") == 0;
-	if (bAgain && Asked.size() > 7)
+	std::string Asked = Line != nullptr ? Line : "";
+	const auto Load = [](const std::string& Preset)
 	{
-		Row = Asked.substr(7);
+		return std::make_unique<const Proto::FWorld>(Proto::LoadWorld(RepoRoot(), Preset));
+	};
+	const auto PlayBy = [](std::unique_ptr<const Proto::FWorld> Other, std::unique_ptr<Proto::FGame> With, const std::string& Preset)
+	{
+		Game = std::move(With); // the old game goes first: it points into the old world
+		World = std::move(Other);
+		Row = Preset;
+	};
+
+	if (Asked == "tables" || Asked.compare(0, 7, "tables ") == 0)
+	{
+		const std::string Wanted = Asked.size() > 7 ? Asked.substr(7) : Row;
+		auto Other = Load(Wanted);
+		auto With = std::make_unique<Proto::FGame>(*Other);
+		if (!Other->Problems.empty() && Game != nullptr)
+		{
+			// Tables that don't load (a row that isn't there) leave the game that is on as it was.
+			Answer = With->Call("rules"); // says what is wrong
+			return Answer.c_str();
+		}
+		PlayBy(std::move(Other), std::move(With), Wanted);
+		Asked = "rules";
 	}
-	if (Asked.compare(0, 7, "resume ") == 0)
+	else if (Asked.compare(0, 7, "resume ") == 0)
 	{
 		const std::string Save = Asked.substr(7);
 		const std::string Saved = Proto::RowOfSave(Save);
 		if (!Saved.empty() && (World == nullptr || Saved != World->GameRulesRow))
 		{
-			// A save that doesn't open by its own row (damaged, or a row that has left the tables)
-			// leaves the game in memory as it was.
-			auto Other = std::make_unique<const Proto::FWorld>(Proto::LoadWorld(RepoRoot(), Saved));
-			if (Other->Problems.empty())
+			auto Other = Load(Saved);
+			if (!Other->Problems.empty())
 			{
-				auto Probe = std::make_unique<Proto::FGame>(*Other);
-				if (Game == nullptr || Probe->Opens(Save))
+				// Its row has left the tables, so it can't be played as it was: refused, like a damaged save.
+				Asked = "resume !";
+			}
+			else
+			{
+				// Only a save that opens takes over: a damaged one leaves the game in memory as it was.
+				auto With = std::make_unique<Proto::FGame>(*Other);
+				if (Game == nullptr || With->Opens(Save))
 				{
-					Game = std::move(Probe);
-					World = std::move(Other);
-					Row = Saved;
+					PlayBy(std::move(Other), std::move(With), Saved);
 				}
 			}
 		}
 	}
-	if (Game == nullptr || bAgain)
+	if (Game == nullptr)
 	{
-		Game.reset(); // it plays by the old ones
-		World = std::make_unique<const Proto::FWorld>(Proto::LoadWorld(RepoRoot(), Row));
-		Game = std::make_unique<Proto::FGame>(*World);
+		auto Other = Load(Row);
+		auto With = std::make_unique<Proto::FGame>(*Other);
+		PlayBy(std::move(Other), std::move(With), Row);
 	}
-	Answer = Game->Call(bAgain ? "rules" : Asked);
+	Answer = Game->Call(Asked);
 	return Answer.c_str();
 }

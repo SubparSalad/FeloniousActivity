@@ -1203,6 +1203,24 @@ scenarios['Only the first knock of a run is early at phone pace: the second cust
   }
 };
 
+scenarios['At phone pace the first text waits until the evening, and a yes after the knock time brings an hour\'s notice'] = () => {
+  const late = firstOrder(3, {}, true);
+  const open = () => view.orders.find((order) => order.id === late.id);
+  untilClosely(() => view.clock.minute >= late.visitMinute + 60, 'an hour past the knock it gave');
+  check(open(), 'the first text is still on the phone, unanswered, past its knock time');
+  same(view.door.knocking, false, 'nobody knocks without a yes');
+  send(`accept ${late.id}`);
+  const yes = view.clock.minute;
+  const knock = open().visitMinute;
+  check(knock % 15 === 0 && knock >= yes + 60 && knock < yes + 75, `a late yes at minute ${yes} gives a knock at ${knock}`);
+  untilClosely(() => view.door.knocking, 'the knock');
+  same(view.clock.minute, knock, 'when they knock');
+  // Nobody ever answers: it runs out in the evening.
+  firstOrder(3, {}, true);
+  untilClosely(() => view.clock.minute % 1440 >= 18 * 60, 'the evening');
+  same(view.orders.filter((order) => order.id === 1).length, 0, 'the first text, after the evening began');
+};
+
 scenarios['A saved run goes on at its own pace, whatever the page was playing'] = () => {
   const open = (save) => { const reply = take(core.importSave(save)); check(reply.ok, `the save was refused: ${reply.why}`); };
   const pace = () => [core.rules.gameRules, core.rules.msPerGameMinute, core.phonePace()];

@@ -2,7 +2,7 @@
 
 **Status (23 December 2026):** built and documented on branch `claude/project-thread-eqoixf`, as step 6 of [the phone-game plan](../mobile-game.md#the-phones-pace). Not merged yet, and nobody has played it on a phone.
 
-**Decisions:** the browser game plays a row of its own, `Phone` in `DT_GameRules`. The PC demo's `VersionOne` is untouched, and `Tools/check-data.py` lets only three columns differ. The day is 12 minutes and no shorter, because the grow cycle needs room. `DoorWaitMinutes` 150 keeps the wait at the door at 75 real seconds. Only the run's first customer comes early (`FirstVisitHoursAfterText` 2); moving every knock was turned down, because it cost players who go to bed early $39 to $77 a week. It is on by default: **Settings, Controls, Phone pace** turns it off for the next new run, and a run keeps the pace it started with.
+**Decisions:** the browser game plays a row of its own, `Phone` in `DT_GameRules`. The PC demo's `VersionOne` is untouched, and `Tools/check-data.py` lets only three columns differ. The day is 12 minutes and no shorter, because the grow cycle needs room. `DoorWaitMinutes` 150 keeps the wait at the door at 75 real seconds. Only the run's first customer comes early (`FirstVisitHoursAfterText` 2), their text waits until evening, and a late yes gives an hour's notice; moving every knock was turned down, because it cost players who go to bed early $39 to $77 a week. It is on by default: **Settings, Controls, Phone pace** turns it off for the next new run, and a run keeps the pace it started with.
 
 **Done:** the row and its new column, the selling model, the data check, the game core (`tables <row>`, and a save that brings its own row back), the setting, the Sandbox's sliders by row, a robot week and four scenarios in `Tools/test-prototype.sh`, the docs and `docs/changes/added-phone-pace.md`.
 
@@ -12,4 +12,4 @@
 
 **Next 3 actions:** 1. Review and merge: step 6 changes rules, so it gets a review and the balance sweep first. 2. Build `main` for the private page and play a first run beside a real clock, with the watch list at the end of the section. 3. Once the grow cycle's first slices are in, count the real actions of a cutting day and check the 12 again.
 
-**Risks:** the 72 and 30 actions a day are assumptions, and the grow cycle's windows were sized for a 15-minute day. A first text nobody answers within the minute runs out, so a slow new player can miss the first sale. Day 1 has no evening knock any more. The playtest report still measures a phone run against the PC demo's target times and simulated players.
+**Risks:** the 72 and 30 actions a day are assumptions, and the grow cycle's windows were sized for a 15-minute day. Day 1 has no evening knock any more. The playtest report still measures a phone run against the PC demo's target times and simulated players.

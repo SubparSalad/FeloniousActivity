@@ -11,4 +11,4 @@
 **Next 3 actions** (merge `main` before each pull request, because other threads change `Tools/prototype`)**:**
 1. Step 3 is merged: publish `main`'s build to the private page (artifact KLX8QZreUabJNdqifxfs9Z), on top of whatever version is live then.
 2. Step 4, jobs and the sticker book: changes the save, so old saves have to open.
-3. Step 6 needs numbers first: the first customer comes 7.5 minutes in (200 runs); find table values that bring the first sale inside 4. Customers who book a day ahead would fit there too.
+3. Step 6 is built ([resume](phone-pace.md)): after it merges, play it on the private page. Customers who book a day ahead would still fit.

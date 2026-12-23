@@ -69,7 +69,12 @@ export function createSettings() {
   let uses = saved.uses || {};
   const listeners = [];
 
-  const keep = () => store.write(KEY, { values, uses });
+  // Another tab may have changed a setting since this one was opened, so only what changed here goes over
+  // what is stored. Without that, an open tab would switch Phone pace back on.
+  const keep = (changed = {}) => {
+    const now = store.read(KEY) || {};
+    store.write(KEY, { values: { ...values, ...now.values, ...changed }, uses: { ...now.uses, ...uses } });
+  };
 
   function apply() {
     const root = document.documentElement;
@@ -85,12 +90,12 @@ export function createSettings() {
     get: (key) => values[key],
     set(key, value) {
       values[key] = value;
-      keep();
+      keep({ [key]: value });
       apply();
     },
     reset() {
       Object.assign(values, firstValues());
-      keep();
+      keep({ ...values });
       apply();
     },
     // As on the first visit. Nothing is written down until something is set again.

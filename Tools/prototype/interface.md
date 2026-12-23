@@ -32,7 +32,7 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 
 ### Time
 
-The page calls `tick` about ten times a second while it is visible, with the real milliseconds since the last call. Pausing is simply not ticking. The core adds the time to the sitting's clock and moves the game on in whole game minutes: 625 real milliseconds each, from `RealMinutesPerGameDay` in `DT_GameRules`. One call never adds more than `TickMaxMs`.
+The page calls `tick` about ten times a second while it is visible, with the real milliseconds since the last call. Pausing is simply not ticking. The core adds the time to the sitting's clock and moves the game on in whole game minutes: 625 real milliseconds each at the PC's pace and 500 at the phone's, from `RealMinutesPerGameDay` in `DT_GameRules`. One call never adds more than `TickMaxMs`.
 
 Game minutes only pass while the [phase](#the-view) is `awake`. `sleep` runs the whole night inside one call.
 

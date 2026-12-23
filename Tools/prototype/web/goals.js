@@ -55,6 +55,11 @@ export function nextGoal(ui) {
   const { pot, door, orders } = view;
   const goal = (key, text, spot = '', thing = '') => ({ key, text, spot, thing });
   const day1 = view.clock.day === 1;
+  const stash = () => {
+    if (page.held === 'stash') return goal('stash', 'Take the jar to the table', 'table');
+    return view.trays.some((t) => t.kind === 'stash' && t.where === 'closet' && t.grams > 0)
+      ? goal('stash', 'Carry the stash jar to the table', 'closet', 'stash') : null;
+  };
 
   // Somebody at the door comes before everything.
   const caller = door.caller;
@@ -66,7 +71,9 @@ export function nextGoal(ui) {
     if (heldBag && heldBag.size === caller.package) return goal('hand', `Hand ${who} the bag`, 'door', 'gap');
     const pile = pileFor(view, caller.package, 0);
     if (pile) return goal('fetch', `${who} is waiting. Take ${size} to the door`, 'table', pile);
-    return goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
+    // With nothing on the table to weigh, the stash jar comes over first.
+    const jar = view.trays.some((t) => t.where === 'table' && t.grams > 0) ? null : stash();
+    return jar || goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
   }
   if (door.knocking) return goal('knock', "Somebody's at the door", 'door', 'door');
 
@@ -82,20 +89,17 @@ export function nextGoal(ui) {
     if (page.held === 'can') return goal('water', 'Pour until the soil turns dark', 'closet', 'pot');
     return goal('water', 'Fetch the watering can for the seed', page.canAt, 'can');
   };
-  const stash = () => {
-    if (page.held === 'stash') return goal('stash', 'Take the jar to the table', 'table');
-    return view.trays.some((t) => t.kind === 'stash' && t.where === 'closet' && t.grams > 0)
-      ? goal('stash', 'Carry the stash jar to the table', 'closet', 'stash') : null;
-  };
   const chores = () => soil() || seed() || clear() || water() || stash();
+  const texted = orders.find((o) => o.status === 'Texted');
+  const answer = () => (texted ? goal('answer', `Answer ${nameOf(ui, texted.customer)}'s text`, 'table', 'phone') : null);
+  // At a phone's pace the first customer comes soon after their text, so saying yes doesn't wait for chores.
   if (day1) {
-    const first = chores();
+    const first = (ui.rules.gameRules === 'Phone' ? answer() : null) || chores();
     if (first) return first;
   }
 
   // The phone, then the scale: an order has a time on it.
-  const texted = orders.find((o) => o.status === 'Texted');
-  if (texted) return goal('answer', `Answer ${nameOf(ui, texted.customer)}'s text`, 'table', 'phone');
+  if (texted) return answer();
   if (view.phone.unread > 0) return goal('read', 'Read your texts', 'table', 'phone');
   const accepted = orders.filter((o) => o.status === 'Accepted').sort((a, b) => a.visitMinute - b.visitMinute);
   const spare = view.bags.map((b) => b.size);

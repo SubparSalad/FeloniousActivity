@@ -587,7 +587,7 @@ int main(int ArgCount, char** Args)
 			Stopwatch(Facts.LastMs).c_str(), Log.bCutOff ? ", cut off mid-line (the game crashed or was still running)" : "");
 		if (RulesOf(Log) != "VersionOne")
 		{
-			std::printf("  Played by the %s row of DT_GameRules. The simulated players above play VersionOne.\n", RulesOf(Log).c_str());
+			std::printf("  Played by the %s row of DT_GameRules. The simulated players and the time targets are for VersionOne, the PC pace.\n", RulesOf(Log).c_str());
 		}
 		if (!Sitting.Replay.bSelling)
 		{

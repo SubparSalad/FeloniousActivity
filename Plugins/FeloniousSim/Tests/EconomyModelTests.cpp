@@ -423,7 +423,7 @@ SIM_TEST("the Unreal row structs have every column the economy model reads, and 
 	};
 	Check(Rules, "FGameRulesRow", { "DemoVersion", "StartDayOfWeek", "WakeUpHour", "NightStartHour", "StartingCashUSD",
 		"StartingPricePerGramUSD", "PlayerMinPricePerGramUSD", "PlayerMaxPricePerGramUSD", "EvictionDaysLate",
-		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes" });
+		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes", "FirstVisitHoursAfterText" });
 	Check(Rows, "FCustomerRow", { "Version", "UsualOrder", "OrdersPerWeek", "FirstDay", "PaysPerGramUSD", "HaggleLimitPerGramUSD",
 		"WalkAwayChanceAtLimit", "LightBagToleranceGrams", "WeeklyBudgetUSD", "PayDay" });
 	Check(Rows, "FPackageSizeRow", { "Version", "Grams", "StreetPriceUSD" });
@@ -580,6 +580,72 @@ SIM_TEST("an order nobody answers expires at its visit time, and nobody knocks w
 		EXPECT_TRUE(Event.Minute == Event.VisitMinute, "an unanswered order expires at its visit time");
 	}
 	EXPECT_TRUE(OfType(Events, EEventType::VisitorArrived).empty(), "nobody knocked");
+}
+
+SIM_TEST("FirstVisitHoursAfterText brings only the run's first knock forward, to a quarter hour that many hours after their text")
+{
+	FSetup Early = Setup();
+	Early.Rules.FirstVisitHoursAfterText = 2;
+	EXPECT_TRUE(ValidateSetup(Early).empty(), "two hours is a fine rule");
+	for (std::uint64_t Seed = 1; Seed <= 50; ++Seed)
+	{
+		FEvents Ignored, Events;
+		FEconomy Economy = NewEconomy(Early, RunStart(), Seed, Ignored);
+		for (int Step = 0; Step < 7 * 24 * 4; ++Step) // every text answered within a quarter hour, for a week
+		{
+			FEvents New;
+			AdvanceTo(Economy, Early, Economy.Minute + 15, New);
+			for (const FEvent& Text : OfType(New, EEventType::OrderTexted))
+			{
+				AnswerOrder(Economy, Early, Text.OrderId, true, Events);
+				const std::string Who = "order " + std::to_string(Text.OrderId) + " of run " + std::to_string(Seed);
+				if (Text.OrderId == 1)
+				{
+					EXPECT_TRUE(Text.VisitMinute % 15 == 0 && Text.VisitMinute >= Text.Minute + 105 && Text.VisitMinute <= Text.Minute + 120,
+						Who + " knocks on a quarter hour, about two hours after the text");
+					EXPECT_TRUE(FindOrder(Economy, 1)->VisitMinute == Text.VisitMinute, Who + " keeps its time when answered in good time");
+				}
+				else
+				{
+					EXPECT_GE(HourOf(Text.VisitMinute), Early.Rules.VisitFirstHour, Who + " still knocks in the evening");
+				}
+			}
+		}
+	}
+}
+
+SIM_TEST("the run's first text waits for an answer until the evening, and a late yes gets an hour's notice")
+{
+	FSetup Early = Setup();
+	Early.Rules.FirstVisitHoursAfterText = 2;
+	FEvents Ignored, Texts;
+	FEconomy Economy = NewEconomy(Early, RunStart(), 3, Ignored);
+	while (OfType(Texts, EEventType::OrderTexted).empty())
+	{
+		AdvanceTo(Economy, Early, Economy.Minute + 5, Texts);
+	}
+	const FEvent Text = OfType(Texts, EEventType::OrderTexted).front();
+	const int Day = DayOf(Text.Minute);
+
+	// Nobody answers: past its knock time it is still waiting, nobody knocks, and it runs out at the evening.
+	FEconomy Waiting = Economy;
+	FEvents Later;
+	AdvanceTo(Waiting, Early, At(Day, Early.Rules.VisitFirstHour) - 1, Later);
+	EXPECT_TRUE(OfType(Later, EEventType::OrderExpired).empty(), "it still waits a minute before the evening");
+	EXPECT_TRUE(OfType(Later, EEventType::VisitorArrived).empty(), "nobody knocks without a yes");
+	AdvanceTo(Waiting, Early, At(Day, Early.Rules.VisitFirstHour), Later);
+	EXPECT_TRUE(OfType(Later, EEventType::OrderExpired).size() == 1, "and runs out then");
+
+	// A yes three hours after the text: the knock moves to an hour or so from now, on a quarter hour.
+	FEvents Answered;
+	AdvanceTo(Economy, Early, Text.Minute + 3 * MinutesPerHour, Answered);
+	const FMinute Yes = Economy.Minute;
+	EXPECT_TRUE(AnswerOrder(Economy, Early, Text.OrderId, true, Answered), "a late yes is still a yes");
+	const FMinute Knock = FindOrder(Economy, Text.OrderId)->VisitMinute;
+	EXPECT_TRUE(Knock % 15 == 0 && Knock >= Yes + MinutesPerHour && Knock < Yes + MinutesPerHour + 15, "an hour's notice, on a quarter hour");
+	AdvanceTo(Economy, Early, Knock, Answered);
+	const auto Knocks = OfType(Answered, EEventType::VisitorArrived);
+	EXPECT_TRUE(Knocks.size() == 1 && Knocks.front().Minute == Knock, "they knock at the time they now say");
 }
 
 SIM_TEST("an accepted order brings a knock at the visit time; a customer nobody answers gives up after the door wait")
