@@ -106,10 +106,11 @@ namespace SaveSim
 
 		void NamedNumbers(std::uint16_t Tag, const char* Name, const float* Values, std::size_t HowMany)
 		{
-			FFieldWriter Entry;
-			Entry.WriteString(ListField::Name, Name);
-			Entry.WriteFloats(ListField::Amount, Values, HowMany);
-			Out.WriteObject(Tag, Entry);
+			Out.WriteObjectWith(Tag, [&](FFieldWriter& Entry)
+			{
+				Entry.WriteString(ListField::Name, Name);
+				Entry.WriteFloats(ListField::Amount, Values, HowMany);
+			});
 		}
 
 		template <typename TEnum, std::size_t Size>
@@ -151,10 +152,11 @@ namespace SaveSim
 			{
 				if (Values[Index] != Unnamed)
 				{
-					FFieldWriter Entry;
-					Entry.WriteString(ListField::Name, Names[Index]);
-					Put(Entry, Values[Index]);
-					Out.WriteObject(Tag, Entry);
+					Out.WriteObjectWith(Tag, [&](FFieldWriter& Entry)
+					{
+						Entry.WriteString(ListField::Name, Names[Index]);
+						Put(Entry, Values[Index]);
+					});
 				}
 			}
 		}
@@ -162,10 +164,11 @@ namespace SaveSim
 		template <typename TEach>
 		void Object(std::uint16_t Tag, TEach&& Each)
 		{
-			FFieldWriter Inner;
-			FFieldsOut Fields(Inner);
-			Each(Fields);
-			Out.WriteObject(Tag, Inner);
+			Out.WriteObjectWith(Tag, [&Each](FFieldWriter& Inner)
+			{
+				FFieldsOut Fields(Inner);
+				Each(Fields);
+			});
 		}
 
 		template <typename T, typename TEach>
@@ -177,9 +180,7 @@ namespace SaveSim
 		template <typename TModel, typename TWrite, typename TRead>
 		void Model(std::uint16_t Tag, const TModel& Value, TWrite&& Write, TRead&&)
 		{
-			FFieldWriter Inner;
-			Write(Inner, Value);
-			Out.WriteObject(Tag, Inner);
+			Out.WriteObjectWith(Tag, [&](FFieldWriter& Inner) { Write(Inner, Value); });
 		}
 
 		template <typename T, typename TEach>
