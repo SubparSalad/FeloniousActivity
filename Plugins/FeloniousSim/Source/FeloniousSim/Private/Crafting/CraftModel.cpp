@@ -4,6 +4,7 @@
 #include "Crafting/CraftModel.h"
 
 #include <cmath>
+#include <limits>
 
 namespace CraftSim
 {
@@ -359,7 +360,14 @@ namespace CraftSim
 	EBagVerdict VerdictFor(float TrueGrams, float TargetGrams, float ExactBand)
 	{
 		const float Miss = TrueGrams - TargetGrams;
-		if (std::fabs(Miss) <= Positive(ExactBand))
+		// A number in the computer can't hold 0.95 or 6.95 exactly, only the nearest step on
+		// either side of it. On the step just below, the pocket scale still rounds up to a
+		// clean 1.0 or 7.0, but the miss works out a hair wider than the band, and a bag that
+		// read right was marked light. That hair, the rounding of the weight itself, counts as
+		// inside the band. (Subtracted, not added to the band, so infinity is still never exact.)
+		const float Heavier = std::fabs(TrueGrams) > std::fabs(TargetGrams) ? std::fabs(TrueGrams) : std::fabs(TargetGrams);
+		const float Hair = 2.f * std::numeric_limits<float>::epsilon() * Heavier;
+		if (std::fabs(Miss) - Hair <= Positive(ExactBand))
 		{
 			return EBagVerdict::Exact;
 		}
