@@ -16,11 +16,11 @@ Measured on the browser game's rules (20 plant days pass in one game day), with 
 
 | When | What happens |
 | --- | --- |
-| Day 1, 7 a.m. | A Maui Wowie goes in one pot and a regular Master Kush in the other |
-| Day 2, 5 p.m. | Both start to flower and show what they are: white hairs on one, little balls on the other. Half the time the Master Kush is a female too, and is simply a second harvest |
+| Day 1, 7 a.m. | A Maui Wowie goes in one pot and a regular Afghan Kush in the other |
+| Day 2, 5 p.m. | Both start to flower and show what they are: white hairs on one, little balls on the other. Half the time the Afghan Kush is a female too, and is simply a second harvest |
 | Day 3, 11 p.m. | The male's balls open. **The player had more than a whole game day to pull him** |
 | Day 5, 9 a.m. | The seeds are ripe, four weeks of plant time after the pollen |
-| Day 5, 9 p.m. | The Maui Wowie is ripe: 23.4 g instead of 30.4, with 28 seeds. Ten go in an envelope marked *Maui Wowie x Master Kush* and one goes in the pot |
+| Day 5, 9 p.m. | The Maui Wowie is ripe: 23.4 g instead of 30.4, with 28 seeds. Ten go in an envelope marked *Maui Wowie x Afghan Kush* and one goes in the pot |
 | Day 10, 6 a.m. | The cross is ripe. Hung and jarred, it is ready to bag on day 11 or 12, and the first bag asks for a name |
 
 So a name costs about eleven game days, five or six real ones at the pace of [two game days a day](../mobile-game.md#assumptions-yours-to-reverse).
@@ -30,14 +30,14 @@ So a name costs about eleven game days, five or six real ones at the pace of [tw
 1. **Some seeds take their chances.** The two packets of the first fortnight stay as they are: every plant grows as its packet says. Bag seed and regular seed don't: half are male, and no two are quite alike.
 2. **What a plant is shows when it starts to flower,** never before. A male grows closed balls where a female grows white hairs. Nothing on the seed, the packet or the leafy plant gives it away.
 3. **Pulling him** empties the pot, as cutting does. It gives no bud and no pollen, and it can be done at any time.
-4. **He opens a game day later or more:** 25 to 37 game hours after the first ball for a Master Kush, 24 to 45 for bag seed, so one look every morning is always enough. From then on every flowering female in the same air that has no seeds yet gets his. One male is enough for a whole closet. The first pollen to reach a plant is the only one that counts. If two males are open, a newly flowering female gets the one that has flowered longest, then the lower pot number. A male's pollen goes before the little that [a female makes](broken-nights.md).
+4. **He opens a game day later or more:** 25 to 37 game hours after the first ball for an Afghan Kush, 24 to 45 for bag seed, so one look every morning is always enough. From then on every flowering female in the same air that has no seeds yet gets his. One male is enough for a whole closet. The first pollen to reach a plant is the only one that counts. If two males are open, a newly flowering female gets the one that has flowered longest, then the lower pot number. A male's pollen goes before the little that [a female makes](broken-nights.md).
 5. **A seeded mother** puts part of her growth into seeds: lighter, weaker bud, and fewer seeds the later the pollen came. This rule exists.
 6. **Seeds need four weeks to ripen,** counted in the plant's own days: 28 of them, or a day and ten hours in the game. Cut her sooner and the seeds are pale and never sprout. **New.** Without it the best play was to let the male in at the very end, which measured cost 13% of the mother's price for a full envelope.
 7. **It takes a male.** Seeds a female made with her own pollen, after [broken nights](broken-nights.md), can't be planted, as [picked before](../to-review/seed-packets-and-nights.md). **New as a rule.** In life they can. Attacked, it was the cheapest trick on this page: one pot, two lights left on, and an envelope of nearly all-female Maui Wowie seeds that would have cost $200.
 8. **An envelope holds ten seeds** of one harvest. The rest go in the trash. The shelf holds three envelopes, and a fourth asks which one to tip out. With no limit, one seeded harvest would end the need for packets.
 9. **Every seed is settled the moment the pollen lands.** The third seed in the envelope is the same plant whenever it is planted, so reloading never rolls the dice again.
 10. **What counts as one strain.** Two seeds are the same cross when they have the same two parent strains, whichever was the mother. Two plants of the same strain give that strain again, one generation on, which breeders write F2, F3 and so on. A cross with anything else is a new cross.
-11. **The name.** Until it has one, a cross is called by its parents, mother first: *Maui Wowie x Master Kush*. Its first bag opens the naming box that exists today, and waits for a name as it does now, with suggestions on a button. That name goes on every harvest of the cross, now and later, and on all its generations. A strain you bought never asks.
+11. **The name.** Until it has one, a cross is called by its parents, mother first: *Maui Wowie x Afghan Kush*. Its first bag opens the naming box that exists today, and waits for a name as it does now, with suggestions on a button. That name goes on every harvest of the cross, now and later, and on all its generations. A strain you bought never asks.
 
 ## What it is worth, measured
 
@@ -60,15 +60,15 @@ So the same morning always works, and a player who has done it once can plan a c
 | | Harvest | Strength | Score | Money | What to expect |
 | --- | --- | --- | --- | --- | --- |
 | Maui Wowie, bought | 30.4 g | 15.9% | 67.6 | $371 | All the same |
-| Regular Master Kush | 23.6 ± 2.2 g | 13.6% | 62.6 | $230 | Half are male |
+| Regular Afghan Kush | 23.6 ± 2.2 g | 13.6% | 62.6 | $230 | Half are male |
 | Bag seed | 14.4 ± 2.9 g | 10.5% | 54.2 | $114 | Half are male, no two alike |
-| **Your first cross,** Maui Wowie x Master Kush | 28.4 ± 1.5 g | 14.9% | 67.1 | $338 ± 24 | Between its parents, much alike, a little sooner and shorter than the Maui Wowie. The pineapple smell is gone |
+| **Your first cross,** Maui Wowie x Afghan Kush | 28.4 ± 1.5 g | 14.9% | 67.1 | $338 ± 24 | Between its parents, much alike, a little sooner and shorter than the Maui Wowie. The pineapple smell is gone |
 | **Its own seeds, the F2** | 27.7 ± 3.0 g | 14.9% | 64.7 | $296 ± 45 | Twice as mixed. The pineapple is back in about one of four |
 | **A son of the cross on a new Maui Wowie** | 29.4 ± 2.1 g | 15.4% | 67.6 | $360 ± 37 | In nine envelopes of ten, the best plant beats a bought Maui Wowie, by $28 on average |
 
 So breeding pays in a name, in plants that suit your closet, and in the hunt for a slightly better one. It is no money machine, and the first cross is about a draw with the packet it came from.
 
-**The long prize.** Northern Lights Auto x Master Kush needs the timer, all of them. In its F2, one plant in four flowers by age again, and those average 33 g under a lamp that never goes off, against 17 g for the packet. It takes three grows, a lamp with its own hours, and luck: about one seed in nine is such a female. It takes planning too. The autoflower has to be the mother, and she finishes so early that the male must go in the evening before her. Then she gives nine ripe seeds, and on his 12 and 12 only 6.3 g of bud.
+**The long prize.** Northern Lights Auto x Afghan Kush needs the timer, all of them. In its F2, one plant in four flowers by age again, and those average 33 g under a lamp that never goes off, against 17 g for the packet. It takes three grows, a lamp with its own hours, and luck: about one seed in nine is such a female. It takes planning too. The autoflower has to be the mother, and she finishes so early that the male must go in the evening before her. Then she gives nine ripe seeds, and on his 12 and 12 only 6.3 g of bud.
 
 **Bag seed never pays.** A female gives $114 against $371 for a Maui Wowie at $20 a seed. Its job is the first male, on a plant nobody minds losing. The old target for this step, that bag seed beats bought seed for a careful player, can't be met and is dropped.
 
@@ -86,7 +86,7 @@ So breeding pays in a name, in plants that suit your closet, and in the hunt for
 | `SeedRipeDays`, **new** | `DT_GeneticsRules` | 28. 0 switches the rule off, as on `VersionOne` | One guide says four to six weeks |
 | `bMixed`, **new** | `DT_Seeds` | True for bag seed and regular seed | Which seeds take their chances |
 | `Strain`, **new** | `DT_Seeds` | The `DT_PlantStrains` row this seed grows. Empty means the row of the same name | Two packets, feminized and regular, of one strain |
-| Regular Master Kush, **new row** | `DT_Seeds` | $8, half female, sold by Plumber by text like any seed | [The seed types](../research/cannabis-books.md#the-seed-types). Its name is still [open before a sale](../research/strain-name-trademarks.md): it's a word in one table, so it can change until the end |
+| Regular Afghan Kush, **new row** | `DT_Seeds` | $8, half female, sold by Plumber by text like any seed | [The seed types](../research/cannabis-books.md#the-seed-types). |
 | `SeedsPerEnvelope`, `EnvelopesKept`, **new** | `DT_GameRules` | 10 and 3 | Rule 8. 0 envelopes: seeds can't be kept |
 | `Breeding` | `Slices` of the run | Added the morning after the second pot arrives | Rows and lines of this step come in by it. The run's own list of slices is new in [step B1](../mobile-game.md#the-slices) |
 
@@ -103,7 +103,7 @@ So breeding pays in a name, in plants that suit your closet, and in the hunt for
 
 | What goes wrong | What it costs | How the player could have known |
 | --- | --- | --- |
-| The regular seed is female | Nothing: a harvest of Master Kush | |
+| The regular seed is female | Nothing: a harvest of Afghan Kush | |
 | He was pulled, and there is no cross | The pot's time | |
 | Seeds cut too young | The mother's loss, for nothing | Pale seeds in the close look, and one line on the strip the first time |
 | A male nobody noticed | Every flowering plant in the closet, down by up to half | More than a game day of balls on the joints, and one line on the strip. Looking needs light, so the look belongs in the lamp's hours |
@@ -145,7 +145,7 @@ Eleven small pull requests: five of rules, which wait for nothing, and six of th
 | | Step | Files | Done when |
 | --- | --- | --- | --- |
 | R1 | **Seeds ripen** (built). `RipeSeedCount` beside `SeedCount`: none until she has carried them for `SeedRipeDays`, and none from a female's pollen. No new saved number: her progress now, less her progress when the pollen came, times her flowering days | `Growing/StrainGenetics.h/.cpp`, `StrainGeneticsColumns.h`, `StrainGeneticsRows.h/.cpp`, `DT_GeneticsRules.csv`, `check-data.py` and its test, `StrainGeneticsTests.cpp` | For a middle seed: a male sown the same morning gives ripe seeds at her peak, one sown a day later none until 12 hours after it, and two broken nights never any. Harvests on every row weigh what they did |
-| R2 | **Seeds that take their chances.** `bMixed` and `Strain` on a seed's row, the cut's spreads and `PollenFromFlowerProgress`, the regular Master Kush, bag seed let in by the slice. `check_slices` has to learn a slice that a run adds, and the full demo must not pick the new row up by its version | The same genetics files, `DT_Seeds.csv`, `EconomyDataRows.h`, `Tests/GeneticsData.h`, `BrokenNightsTests.cpp`, `check-data.py` and its test, `Data/README.md` | 2,000 packet seeds still match their row number for number. Of 2,000 regular seeds 47 to 53% are male, and none opens within 24 hours of its first ball. The table under [what it is worth](#what-it-is-worth-measured) comes out of a test within 2%, with the cut's hunger and ripeness on (`WithFeedingAndLoupe`) |
+| R2 | **Seeds that take their chances.** `bMixed` and `Strain` on a seed's row, the cut's spreads and `PollenFromFlowerProgress`, the regular Afghan Kush, bag seed let in by the slice. `check_slices` has to learn a slice that a run adds, and the full demo must not pick the new row up by its version | The same genetics files, `DT_Seeds.csv`, `EconomyDataRows.h`, `Tests/GeneticsData.h`, `BrokenNightsTests.cpp`, `check-data.py` and its test, `Data/README.md` | 2,000 packet seeds still match their row number for number. Of 2,000 regular seeds 47 to 53% are male, and none opens within 24 hours of its first ball. The table under [what it is worth](#what-it-is-worth-measured) comes out of a test within 2%, with the cut's hunger and ripeness on (`WithFeedingAndLoupe`) |
 | R3 | **One air** (built). `SpreadPollen`: every hour, whoever sheds seeds every flowering female in the same air. Each pot says which air it stands in | New `Growing/ClosetPollen.h/.cpp` and `ClosetPollenTests.cpp` | Two pots, four and forty: one male seeds all in his air in the hour he opens, and none in another. Pulled an hour before, he seeds none. Two males in one hour: rule 4 picks, whatever order the pots come in |
 | R4 | **The cross book.** Which seeds are one strain, its generation, the envelopes, and the next seed out of each | New `Growing/CrossBook.h/.cpp` and `CrossBookTests.cpp`, `Tests/SaveCoverageLists.h`, two columns in `DT_GameRules.csv` and `GameRulesRow.h`, `check-data.py` and its test | Rules 8 to 10, a test for each case: same parents either way round, F2, a son on a new mother, a fourth envelope, the same ten plants in the same order |
 | R5 | **The cross book is saved,** and the seed count's new numbers with it | New `Saving/CrossBookSave.h/.cpp`, the next free number in `SaveSections.h`, `ProductSaveSections.h/.cpp`, a file in `Tests/SaveSystems`, `Saving.md`, the saved-number ranges | A book saved and loaded at any hour gives the same next ten plants. A save without the section opens as an empty book |

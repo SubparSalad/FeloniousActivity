@@ -2006,6 +2006,12 @@ input[type="range"]::-moz-range-thumb {
   overflow: hidden;
 }
 
+/* With the text this big two lines are too few for the lessons' words on a small phone. */
+:root.ts-large .goal-text,
+:root.ts-largest .goal-text {
+  -webkit-line-clamp: 3;
+}
+
 .goal-go {
   flex: 0 0 auto;
   width: 11px;
