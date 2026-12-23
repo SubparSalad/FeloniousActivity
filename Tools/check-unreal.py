@@ -781,6 +781,8 @@ class Compiler:
         self.command, self.version = find_compiler()
         self.library = []
         self.precompiled = {}   # module name -> CoreMinimal.h compiled ahead with that module's settings
+        self.made = {}          # (module, compiled file's name, shown name) -> the object, for each file that compiled
+        self.kept = {}          # the same from a run over unchanged code, to use instead of compiling again
 
     def ready(self):
         if self.command is None:
@@ -811,10 +813,14 @@ class Compiler:
             if source.include.endswith(".cpp") and checker.modules[source.module].is_relative_to(checker.root / "Plugins"):
                 jobs.append((source.module, checker.root / source.shown, source.shown, {source.shown}))
         jobs = [job for job in jobs if only is None or job[3] & only]
+        keys = [(job[0], job[1].name, job[2]) for job in jobs]
+        new = {key: job for key, job in zip(keys, jobs) if key not in self.kept}
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
             # Worth it only for a module with more than a couple of files to compile.
-            list(pool.map(self.precompile, [module for module, files in Counter(job[0] for job in jobs).items() if files > 2]))
-            objects = list(pool.map(self.compile, jobs))
+            list(pool.map(self.precompile, [module for module, files in Counter(key[0] for key in new).items() if files > 2]))
+            compiled = dict(zip(new, pool.map(self.compile, new.values())))
+        objects = [self.kept[key] if key in self.kept else compiled[key] for key in keys]
+        self.made = {key: each for key, each in zip(keys, objects) if each}
         if only is None and all(objects):
             built = [(job[0], each) for job, each in zip(jobs, objects) if job[0] in checker.modules]
             self.check_written([each for _, each in built])
@@ -955,29 +961,44 @@ PLANTED = [
 ]
 
 
-def self_test():
-    """Copies the code, breaks one thing in each copy, and makes sure every one is reported."""
-    with tempfile.TemporaryDirectory() as folder:
-        def plant(numbered):
-            number, (what, name, old, new, expected) = numbered
-            copy = Path(folder) / f"copy{number}"
+def self_test(kept=None):
+    """Copies the code, breaks one thing in each copy, and makes sure every one is reported.
+    kept: the objects of the code as it is, when it was compiled just before."""
+    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+        def copy_code(to):
+            copy = Path(folder) / to
             for part in ["Plugins/FeloniousSim/Source", "Tools/unreal-stubs"]:
                 shutil.copytree(ROOT / part, copy / part)
             shutil.copy(ROOT / "Plugins/FeloniousSim/FeloniousSim.uplugin", copy / "Plugins/FeloniousSim/FeloniousSim.uplugin")
+            return copy
+
+        # The two plants that only show when the whole program is put together each change one .cpp. No file includes a .cpp,
+        # so every other object is the same as without the mistake: compile the code as it is once, and hand them the rest.
+        if kept is None:
+            unchanged = pool.submit(lambda: check(copy_code("unchanged"), Path(folder) / "unchanged-work")[1]).result
+        else:
+            unchanged = lambda: kept
+
+        def plant(numbered):
+            number, (what, name, old, new, expected) = numbered
+            copy = copy_code(f"copy{number}")
             name = name if name.startswith("Plugins/") else f"{SIM}/{name}"
             path = copy / name
             text = path.read_text(encoding="utf-8")
             if old not in text:
                 return f"Planting \"{what}\" needs this text in {name}, which has changed: {old.strip()[:70]}"
             path.write_text(text.replace(old, new, 1), encoding="utf-8")
-            only = None if expected in (NEVER_WRITTEN, KEPT_PRIVATE) else {name}
-            problems = check(copy, Path(folder) / f"work{number}", only)
+            only, rest = {name}, None
+            if expected in (NEVER_WRITTEN, KEPT_PRIVATE):
+                only = None
+                if name.endswith(".cpp"):
+                    rest = {key: each for key, each in unchanged().items() if key[2] != name}
+            problems = check(copy, Path(folder) / f"work{number}", only, rest)[0]
             if any(expected in problem for problem in problems):
                 return None
             return f"Not caught: {what} ({name}). It should have said: {expected}"
 
-        with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
-            missed = [each for each in pool.map(plant, enumerate(PLANTED)) if each]
+        missed = [each for each in pool.map(plant, enumerate(PLANTED)) if each]
     for each in missed:
         print(f"  ✗ {each}")
     if missed:
@@ -987,16 +1008,17 @@ def self_test():
     return 0
 
 
-def check(root, work, only=None):
-    """The rules first; the compiler only when they pass, because it would repeat them in worse words."""
+def check(root, work, only=None, kept=None):
+    """The rules first; the compiler only when they pass, because it would repeat them in worse words.
+    Returns the problems and the objects the compiler made (kept: ones to use as they are)."""
     checker = Checker(root)
     checker.read()
     checker.check_rules()
-    if not checker.problems:
-        compiler = Compiler(checker, work)
-        if compiler.ready():
-            compiler.run(only)
-    return checker.problems
+    compiler = Compiler(checker, work)
+    compiler.kept = kept or {}
+    if not checker.problems and compiler.ready():
+        compiler.run(only)
+    return checker.problems, compiler.made
 
 
 def main():
