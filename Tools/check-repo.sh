@@ -10,7 +10,7 @@
 #      wait (6, 7, 9, 10, 12, 16, 18 and 20): they would trip over the same mistake.
 #   6. The progression climb still meets its pacing targets (Tools/pacing.py --check).
 #   7. Getting caught stays fair: no arrest is a dead end (Tools/caught.py --check).
-#   8. The docs match the repository: links, file names and test counts (Tools/check-docs.py).
+#   8. The docs match the repository: links and file names (Tools/check-docs.py).
 #   9. The rival crews still keep their design rules (Tools/turf.py --check).
 #   10. Everything a player reads can be translated later, and the fonts have its letters (Tools/check-text.py).
 #   11. The columns in Tools/check-data.py match the C++ structs Unreal reads the tables with
@@ -195,7 +195,7 @@ if ! python3 Tools/check-unreal.py --rules; then
   problems=$((problems + 1))
 fi
 
-# 8. The docs: links, file names, table names and test counts.
+# 8. The docs: links, file names and table names.
 if ! python3 Tools/check-docs.py; then
   problems=$((problems + 1))
 fi

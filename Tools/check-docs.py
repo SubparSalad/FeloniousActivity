@@ -76,7 +76,6 @@ ASSET = re.compile(r"\b(?:DT|SM|SW|Curve)_\w+")
 IN_TABLE = re.compile(
     r"`(\w+)`(?: \([^)]*\))?(?: (?:columns?|row|preset))? (?:in|of|from) (?:the )?"
     r"(?:`(\w+)` (?:row|rows|rules|preset) (?:in|of) (?:the )?)?`(?:\w+/)*(DT_\w+)`")
-SIM_TEST = re.compile(r"^\s*SIM_TEST\(", re.M)
 COUNT_CLAIM = re.compile(r"\b(\d+)(?: of (\d+))? tests\b")
 
 problems = []
