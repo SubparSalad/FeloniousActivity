@@ -1,0 +1,1 @@
+GitHub's repository check has 15 minutes instead of 5. The tests of the scripts at its end had grown to 215 seconds on a slow day, 252 for the whole job, and a few more tests would have failed every pull request for taking too long.

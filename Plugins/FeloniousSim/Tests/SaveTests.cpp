@@ -64,6 +64,7 @@ namespace
 		&PlantSim::FPlant::GrowthHours, &PlantSim::FPlant::LastWaterScore, &PlantSim::FPlant::LastFeedScore,
 		&PlantSim::FPlant::LastDailyLight, &PlantSim::FPlant::FlowerStatHours, &PlantSim::FPlant::FlowerCareSum,
 		&PlantSim::FPlant::FlowerStressSum, &PlantSim::FPlant::FlowerLightSum,
+		&PlantSim::FPlant::NightTrouble, &PlantSim::FPlant::MaleFlowersOpen,
 	};
 
 	using FBatchFloat = float PlantSim::FBatch::*;
@@ -77,12 +78,13 @@ namespace
 
 	// The fields counted here plus the stage fill the whole struct; if a field is
 	// added to the model, these fail along with the size checks.
-	static_assert(sizeof(PlantFloats) / sizeof(PlantFloats[0]) == 20, "list every float of FPlant");
+	static_assert(sizeof(PlantFloats) / sizeof(PlantFloats[0]) == 22, "list every float of FPlant");
 	static_assert(sizeof(BatchFloats) / sizeof(BatchFloats[0]) == 15, "list every float of FBatch");
 
 	bool SamePlant(const PlantSim::FPlant& A, const PlantSim::FPlant& B)
 	{
-		bool bSame = A.Stage == B.Stage && A.LightHistoryNext == B.LightHistoryNext && A.LightHoursRecorded == B.LightHoursRecorded;
+		bool bSame = A.Stage == B.Stage && A.LightHistoryNext == B.LightHistoryNext && A.LightHoursRecorded == B.LightHoursRecorded
+			&& A.NightHours == B.NightHours && A.bMaleFlowers == B.bMaleFlowers;
 		for (FPlantFloat Field : PlantFloats)
 		{
 			bSame = bSame && SameBits(A.*Field, B.*Field);
@@ -1384,6 +1386,8 @@ SIM_TEST("every field of the plant and the batch survives a save, bit for bit")
 	}
 	Pot.Plant.LightHistoryNext = 17;
 	Pot.Plant.LightHoursRecorded = 23;
+	Pot.Plant.NightHours = 13;
+	Pot.Plant.bMaleFlowers = true;
 	Pot.LampLightOutput = 0.35f;
 	Pot.LampBestDistanceCm = 40.f;
 	Pot.LampBurnDistanceCm = 25.f;
@@ -1680,6 +1684,88 @@ SIM_TEST("a plant saved and loaded every few hours grows exactly like one that n
 		EXPECT_TRUE(SameBits(A.Overall, B.Overall) && SameBits(A.WeightGrams, B.WeightGrams) && A.Grade == B.Grade,
 			std::string(StrainName) + ": both batches get the same report card");
 	}
+}
+
+SIM_TEST("a plant saved and loaded in the middle of broken nights goes on exactly like one that never was")
+{
+	// Standard numbers, slowed down so the plant is still flowering when its male flowers open.
+	PlantSim::FRules Rules = Data().RulesRow("Standard");
+	Rules.BiologySpeed = 1.f;
+	EXPECT_GT(Rules.BrokenNightsToMaleFlowers, 0.f, "the Standard row has broken nights switched on");
+	const PlantSim::FStrain& Strain = Data().Strain("QuietNeighbor");
+	for (int Every : { 1, 5 })
+	{
+		PlantSim::FPlant Straight = PlantSim::NewPlant(Rules);
+		Straight.Stage = PlantSim::EStage::Flowering;
+		Straight.Frame = 0.5f;
+		PlantSim::FPlant Saved = Straight;
+		FMemoryStorage Disk;
+		bool bSameAllAlong = true;
+		bool bSameSignals = true;
+		std::uint32_t Seen = PlantSim::Event::None;
+		for (int Hour = 0; Hour < PlantSim::HoursPerDay * 8; ++Hour)
+		{
+			// 12 on, 12 off, with the lamp switched on for an hour in the dark on the first four nights.
+			const int HourOfDay = Hour % PlantSim::HoursPerDay;
+			const bool bLit = HourOfDay < 12 || (HourOfDay == 18 && Hour < PlantSim::HoursPerDay * 4);
+			const PlantSim::FLight Light{ bLit ? 1.f : 0.f, 0.f };
+			Straight.Water = Saved.Water = 0.5f;
+			Straight.Feed = Saved.Feed = 0.5f;
+			const std::uint32_t Events = PlantSim::AdvanceGameHour(Straight, Strain, Rules, Light);
+			bSameSignals = bSameSignals && Events == PlantSim::AdvanceGameHour(Saved, Strain, Rules, Light);
+			Seen |= Events;
+			if (Hour % Every == Every - 1)
+			{
+				Saved = SaveAndLoadPlant(Saved, Disk);
+			}
+			bSameAllAlong = bSameAllAlong && SamePlant(Straight, Saved);
+		}
+		const std::string What = ", saved every " + std::to_string(Every) + " hours";
+		EXPECT_TRUE(bSameAllAlong && bSameSignals, "the saved plant matched the unsaved one every hour, signals included" + What);
+		const std::uint32_t All = PlantSim::Event::NightBroken | PlantSim::Event::GrewMaleFlowers | PlantSim::Event::MaleFlowersOpened;
+		EXPECT_TRUE((Seen & All) == All, "the test broke nights, grew male flowers and opened them" + What);
+		EXPECT_TRUE(PlantSim::HasOpenMaleFlowers(Saved) && Saved.NightTrouble > 0.f && Saved.NightTrouble < 1.f,
+			"and ended with open flowers and the trouble fading" + What);
+	}
+
+	// A plant that has just started flowering in the dark saves that its hours are not counted yet.
+	{
+		FPlantSave Pot;
+		Pot.bHasPlant = true;
+		Pot.StrainRow = "QuietNeighbor";
+		Pot.RulesRow = "Standard";
+		Pot.Plant = PlantSim::NewPlant(Rules);
+		Pot.Plant.Stage = PlantSim::EStage::Flowering;
+		Pot.Plant.NightHours = PlantSim::NightHoursWaiting;
+		FPlantSave Back;
+		std::string Problem;
+		EXPECT_TRUE(ReadPlant(WritePlant(Pot), Back, Problem) && Back.Plant.NightHours == PlantSim::NightHoursWaiting,
+			"a plant waiting for its first light loads still waiting");
+	}
+
+	// The hours since the last whole night must be inside a day, like the light history's position.
+	for (int Hours : { -2, PlantSim::HoursPerDay, 1000000 })
+	{
+		FPlantSave Pot;
+		Pot.bHasPlant = true;
+		Pot.StrainRow = "QuietNeighbor";
+		Pot.RulesRow = "Standard";
+		Pot.Plant = PlantSim::NewPlant(Rules);
+		Pot.Plant.NightHours = Hours;
+		FPlantSave Back;
+		std::string Problem;
+		EXPECT_TRUE(!ReadPlant(WritePlant(Pot), Back, Problem), "night hours of " + std::to_string(Hours) + " are refused");
+	}
+
+	// A plant that broken nights never touched is saved without them, as before the rule existed.
+	FPlantSave Untouched;
+	Untouched.bHasPlant = true;
+	Untouched.StrainRow = "QuietNeighbor";
+	Untouched.RulesRow = "Standard";
+	Untouched.Plant = PlantSim::NewPlant(Rules);
+	FPlantSave Touched = Untouched;
+	Touched.Plant.NightHours = 5;
+	EXPECT_LT(WritePlant(Untouched).Payload.size(), WritePlant(Touched).Payload.size(), "only a plant with night trouble writes it");
 }
 
 SIM_TEST("the version one save in Tests/Fixtures still loads (saves must never break)")
