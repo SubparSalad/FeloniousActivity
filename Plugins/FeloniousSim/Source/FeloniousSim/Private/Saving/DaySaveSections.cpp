@@ -20,8 +20,8 @@ namespace SaveSim
 			Fields.Must(1); // read as day 1, a player up since day 5 would pass out days ago, or never
 			Fields.Whole(1, WokeDay, 1, static_cast<int>(Limits::HighestDay));
 			// Copies of the plant's own two numbers, so whatever the pot's section may hold, these may too.
-			Fields.Amount(2, TipBurnBefore);
-			Fields.Amount(3, LegginessBefore);
+			Fields.Number(2, TipBurnBefore);
+			Fields.Number(3, LegginessBefore);
 			Fields.Bool(4, bWokeSoaked);
 			Fields.Bool(5, bWatered);
 			Fields.Bool(6, bPlantDied);
