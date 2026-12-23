@@ -4,6 +4,7 @@ no script keeps a list of them. Each test makes a small pretend repository. No c
 Run them with: python3 -m unittest Tools/tests/test_sim_files.py
 """
 
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -80,6 +81,12 @@ class SimFilesTest(unittest.TestCase):
         self.assertEqual(sorted(found), on_disk)
         self.assertEqual(len(found), len(set(found)))
         self.assertGreater(len(ask("sim_models", ROOT).stdout.split()), 40)
+
+    @unittest.skipUnless(shutil.which("make"), "make isn't installed")
+    def test_the_memory_checks_build_the_same_files(self):
+        done = subprocess.run(["make", "-s", "-C", str(ROOT / "Tools/stress-saves"), "list"], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout.split(), ask("sim_models", ROOT).stdout.split() + ask("sim_test_files", ROOT).stdout.split())
 
 
 if __name__ == "__main__":

@@ -7,9 +7,13 @@ CXX := clang++
 B ?= /tmp/felonious-stress/build
 F ?= -O2 -g -fno-omit-frame-pointer -fsanitize=address,undefined,float-divide-by-zero -fsanitize-recover=undefined,float-divide-by-zero
 INC := -I $(SRC)/Public -I $(SRC)/Private -I $(SIM)/Tests -I $(HERE)
-# The model and test lists come from Tools/test-sim.sh, so a new file there is built here too.
-MODELS := $(shell sed -n '/^for Model in/,/; do$$/p' $(REPO)/Tools/test-sim.sh | tr ' \\;' '\n' | grep /)
-TESTS := $(shell sed -n 's/^TEST_FILES=(\(.*\))/\1/p' $(REPO)/Tools/test-sim.sh)
+# The models and test files are found as Tools/test-sim.sh finds them, so a new one is built here too.
+FIND = $(shell bash -c 'source "$$1" && "$$2" "$$3"' bash "$(REPO)/Tools/sim-files.sh" $(1) "$(REPO)")
+MODELS := $(call FIND,sim_models)
+TESTS := $(call FIND,sim_test_files)
+ifeq ($(and $(MODELS),$(TESTS)),)
+$(error Tools/sim-files.sh found no models or no test files)
+endif
 MOBJ := $(addprefix $(B)/,$(addsuffix .o,$(notdir $(MODELS))))
 TOBJ := $(addprefix $(B)/t/,$(addsuffix .o,$(TESTS)))
 vpath %.cpp $(addprefix $(SRC)/Private/,$(sort $(dir $(MODELS))))
@@ -34,6 +38,10 @@ $(B)/replay-session: $(REPO)/Tools/playtest/ReplaySession.cpp $(MOBJ)
 	@$(CXX) -std=c++20 -O1 $(F) $(INC) $^ -o $@
 $(B)/%: $(B)/%.tool.o $(MOBJ)
 	@$(CXX) $(F) $^ -o $@
+# For Tools/tests/test_sim_files.py: what would be built.
+.PHONY: list
+list:
+	@printf '%s\n' $(MODELS) $(TESTS)
 .SECONDARY:
 # Anything whose headers changed is built again.
 -include $(wildcard $(B)/*.d $(B)/t/*.d)
