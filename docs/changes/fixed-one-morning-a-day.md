@@ -1,0 +1,1 @@
+Heat now starts each day once, whatever the wake-up hour. If `WakeUpHour` was retuned later between a save and its load, the same day started twice, which wiped the day's log and let the knock come on the day of the notice. Retuned earlier, a day got no morning. For demo version 2, not in the game yet.

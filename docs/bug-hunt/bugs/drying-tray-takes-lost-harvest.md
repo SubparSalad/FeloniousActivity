@@ -1,5 +1,6 @@
-A drying tray that has a problem with its save still takes a harvest, which would then be lost. A fix is written and waiting to be checked.
+A drying tray that had a problem with its save still took a harvest, which would then have been lost. Now it doesn't take a harvest it would lose.
 
 Found: 2026-12-23
+Fixed: 2026-12-23
 Where: saves
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/209

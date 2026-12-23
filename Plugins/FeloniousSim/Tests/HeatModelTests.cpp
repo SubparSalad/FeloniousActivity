@@ -912,6 +912,102 @@ SIM_TEST("the breakdown adds up to the heat, split by event and by who noticed, 
 		"the case file keeps everything ever added");
 }
 
+SIM_TEST("a warning that only comes most mornings still comes before the knock, and nothing overtakes it")
+{
+	// The inspection notice is tuned down from every morning to every other one. Heat sits
+	// at the knock's level from day 1, so only the notice still to come holds the knock back.
+	FData Steady = SteadyHeatData();
+	Steady.Levels[LevelNamed("Talked")].ChancePerDay = 0.5f;
+	Steady.Levels[LevelNamed("Knock")].ChancePerDay = 0.5f;
+	int Overtaken = 0;
+	int WaitedADay = 0;
+	int KnockOnNoticeDay = 0;
+	for (std::uint64_t Seed = 1; Seed <= 400; ++Seed)
+	{
+		FHeat Heat = HeatHeldAt(Steady, MinHeatOf("Knock") + 1.f, Seed);
+		int NoticeDay = 0;
+		for (int Hour = 0; Hour < 10 * HoursPerDay; ++Hour)
+		{
+			const FHourReport Report = AdvanceGameHour(Heat, Steady, {});
+			if (Report.Response == EResponse::InspectionNotice)
+			{
+				NoticeDay = Heat.Today.Day;
+				WaitedADay += NoticeDay > 2 ? 1 : 0;
+			}
+			else if (Report.Response != EResponse::None)
+			{
+				Overtaken += NoticeDay == 0 ? 1 : 0;
+				KnockOnNoticeDay += Heat.Today.Day == NoticeDay ? 1 : 0;
+			}
+		}
+	}
+	EXPECT_TRUE(Overtaken == 0, "no knock and no patrol car before the inspection notice: " + std::to_string(Overtaken) + " came first in 400 runs");
+	EXPECT_TRUE(KnockOnNoticeDay == 0, "and nothing else on the notice's own day");
+	EXPECT_GT(WaitedADay, 100, "in about half the runs the notice took more than one morning, so the knock really had to wait");
+
+	// A warning with no chance at all is switched off, and holds nothing up.
+	Steady.Levels[LevelNamed("Talked")].ChancePerDay = 0.f;
+	FHeat Heat = HeatHeldAt(Steady, MinHeatOf("Knock") + 1.f, 3);
+	const std::vector<EResponse> Responses = RunHours(Heat, Steady, 30 * HoursPerDay);
+	EXPECT_TRUE(std::count(Responses.begin(), Responses.end(), EResponse::InspectionNotice) == 0, "a notice with no chance never comes");
+	EXPECT_GT(std::count(Responses.begin(), Responses.end(), EResponse::PoliceKnock), 0, "and the knock doesn't wait for it forever");
+}
+
+SIM_TEST("one morning a day, even when the wake-up hour is retuned between a save and its load")
+{
+	// Made-up numbers, so a retuned table can't upset the test: waking at 7, a notice that
+	// comes on the first morning it can and a knock that comes on every other one.
+	FData Seven = SteadyHeatData();
+	Seven.Rules.WakeUpHour = 7;
+	Seven.Levels[LevelNamed("Talked")].ChancePerDay = 1.f;
+	Seven.Levels[LevelNamed("Knock")].ChancePerDay = 0.5f;
+
+	// Moved later. The save was made on waking on day 2, at 7, after the notice went up.
+	FData Nine = Seven;
+	Nine.Rules.WakeUpHour = 9;
+	int SecondMornings = 0;
+	int KnockOnNoticeDay = 0;
+	for (std::uint64_t Seed = 1; Seed <= 200; ++Seed)
+	{
+		FHeat Heat = HeatHeldAt(Seven, MinHeatOf("Knock") + 1.f, Seed);
+		RunUntilHour(Heat, Seven, 7);
+		EXPECT_TRUE(Heat.Today.Day == 2 && Heat.Today.ResponseCount == 1 && Heat.Today.Responses[0] == EResponse::InspectionNotice, "day 2 starts with the notice");
+		RecordVisitor(Heat, Seven, false);
+		for (int Hour = 0; Hour < 12; ++Hour)
+		{
+			const FHourReport Report = AdvanceGameHour(Heat, Nine, {});
+			SecondMornings += Report.bNewDay ? 1 : 0;
+			KnockOnNoticeDay += Report.Response != EResponse::None ? 1 : 0;
+		}
+		EXPECT_TRUE(Heat.Today.Day == 2 && Heat.Today.Visitors == 1 && Heat.Today.ResponseCount == 1, "day 2's log is still day 2's: its visitor and its notice");
+		RunUntilHour(Heat, Nine, 9);
+		EXPECT_TRUE(Heat.Today.Day == 3 && Heat.Today.Visitors == 0, "day 3 starts at the new hour, with a fresh log");
+	}
+	EXPECT_TRUE(SecondMornings == 0, "day 2 doesn't start a second time at 9: it did in " + std::to_string(SecondMornings) + " of 200 runs");
+	EXPECT_TRUE(KnockOnNoticeDay == 0, "so the knock can't come on the notice's own day: it did in " + std::to_string(KnockOnNoticeDay) + " of 200 runs");
+
+	// Moved earlier. The save was made at 6 on day 2, an hour before the old wake-up.
+	FData Five = Seven;
+	Five.Rules.WakeUpHour = 5;
+	FHeat Heat = HeatHeldAt(Seven, MinHeatOf("Talked") + 1.f, 8);
+	RunUntilHour(Heat, Seven, 6);
+	EXPECT_TRUE(Heat.Today.Day == 1 && DayOf(Heat.Minute) == 2, "at 6 on day 2 the log is still day 1's");
+	int Mornings = 0;
+	for (int Hour = 0; Hour < 22; ++Hour)
+	{
+		Mornings += AdvanceGameHour(Heat, Five, {}).bNewDay ? 1 : 0;
+	}
+	EXPECT_TRUE(Mornings == 1 && Heat.Today.Day == 2 && Heat.Today.ResponseCount == 1, "day 2 still gets its morning, once, and its notice: " + std::to_string(Mornings) + " mornings");
+	RunUntilHour(Heat, Five, 5);
+	EXPECT_TRUE(Heat.Today.Day == 3, "and day 3 starts at 5");
+
+	// A log from the future, as only a broken save could hold, is put right at the next wake-up.
+	FHeat Broken = HeatHeldAt(Seven, MinHeatOf("Talked") + 1.f, 8);
+	Broken.Today.Day = 400;
+	RunUntilHour(Broken, Seven, 7);
+	EXPECT_TRUE(Broken.Today.Day == 2 && Broken.Today.ResponseCount == 1, "the next morning is day 2 again, and heat answers as on any morning");
+}
+
 SIM_TEST("the day's log: heat at wake-up, what each event added, visitors and close calls, fresh every morning")
 {
 	const FData Steady = SteadyHeatData();
