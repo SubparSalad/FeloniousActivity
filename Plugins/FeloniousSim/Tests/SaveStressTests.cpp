@@ -611,7 +611,7 @@ namespace
 			}
 			const PlantSim::FRules& Rules = T.Plants.RulesRow(Tray.RulesRow);
 			PlantSim::AdvanceBatchInRoom(Tray.Batch, Closet.Room.Air, Rules, RoomRules, Amount(1.f));
-			if (Random.OneIn(80)) { PlantSim::MoveToJar(Tray.Batch); }
+			if (Random.OneIn(80)) { PlantSim::MoveToJar(Tray.Batch, Rules); }
 			if (Random.OneIn(24)) { PlantSim::Burp(Tray.Batch, Rules); }
 			if (Random.OneIn(100)) { PlantSim::PickOver(Tray.Batch, RoomRules); }
 			for (std::size_t Grabs = Random.OneIn(4) ? Random.Below(12) : 0; Grabs > 0; --Grabs)

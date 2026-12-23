@@ -418,6 +418,8 @@ Decided on 23 December 2026: nothing is built in Unreal until this side is much 
 | 7. Broken nights (M7) | Break a night, see the leaf, find the flowers, pick them and weigh the loss | Nights that can break: the leaf sign, slower buds, every night judged as the lamp comes on, the cut's numbers and genetics row, self-seeding each hour | New leaf among the buds. Male flowers on the plant, picked one by one. Seeds in the bud. Two remarks at the door | The plant's genes | Open the closet with the light on once, and lose nothing. Do it two nights running, and weigh what it cost |
 | 8. The run (M8) | Play two weeks to a result card | The run ends on day 14. The fact pass | The result card. Keep playing | The run's end | Play a careless run and a careful one |
 
+**Slices 2 and 3, rules half: built 23 December 2026** (not on the page yet). The page half switches it on: `WetMoisture` 0.75 in the `GrowersCut` plant rules and `RefuseBelowSafety` 70 on the preset, both off until the page can dry buds. Measured on the real simulation, Short Notice under the starter lamp: the line is dry in 12 to 13 game hours and the rail by the lamp in about 6, at a lower score; the stem snaps for about 2 game hours; a jar filled at the snap needs its lid left off twice in two days; one night on a damp jar costs smell and leaves it sellable; a whole line hung crowded stays just above the door's safety mark, and a heavier one fails it. A quick lift of the lid doesn't clear the sweat: it has to stay off a while.
+
 After every slice the week is measured again with the same players, and a slice whose good way doesn't beat its shortcut over two weeks is not finished. After slice 8 the five tests at the top of this page can be checked in the browser.
 
 ### Ways this could have gone
@@ -440,7 +442,7 @@ Day 2 is the emptiest day of the first week. That evening a text says there is s
 | Two Rent Party seeds with it | Room for one mistake | One number on the preset |
 | Once the timer is plugged in, the lamp has no switch of its own | One control fewer. The same mistake is still there to make at the closet door | The page's choice. The rules already count a lamp switched on by hand |
 | The phone's screen is not a light, and there is no torch | The phone has to be answerable in the dark | A rule of the page |
-| Seeds found in a seeded harvest can't be planted | Breeding is Update 1 | Later |
+| Seeds found in a seeded harvest can't be planted in the first two weeks | A simple cross comes after week two, [picked on 23 December 2026](../to-review/open-choices.md#naming-your-product) | Later |
 | The first time the dial is turned, its dark half starts at 7 p.m. | The setting that leaves the mornings free | One number in the page's `tuning.csv` |
 
 ### Where the ideas not picked would fit

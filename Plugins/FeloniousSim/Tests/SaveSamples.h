@@ -187,6 +187,10 @@ namespace SimTest
 			Tray.Batch.DryGrams = 21.5f;
 			Tray.Batch.DaysToDry = 6.f;
 			Tray.Batch.DrySmoothnessScore = 0.8f;
+			Tray.Batch.Thickness = 1.25f;
+			Tray.Batch.Sweat = 0.5f;
+			Tray.Batch.SweatInside = 1.5f;
+			Tray.Batch.bAired = true;
 			return Tray;
 		}
 

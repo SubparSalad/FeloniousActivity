@@ -1648,7 +1648,7 @@ SIM_TEST("a jar closed a little too damp smells of it before it molds, and openi
 		FBatch Batch = CutFrom(RipePlant(0.5f), NewTroubles(DemoRoom()));
 		AlmostDry(Batch);
 		Batch.DrySmoothnessScore = DemoRules().DrySmoothness;
-		MoveToJar(Batch);
+		MoveToJar(Batch, DemoRules());
 		EXPECT_TRUE(JarSmellsDamp(Batch, DemoRules(), DemoRoom()), "it smells damp from the start");
 		EXPECT_TRUE(!IsBadBatch(Batch, DemoRules(), DemoRoom()), "but there's no mold to see");
 		for (int Hour = 0; Hour < 2 * HoursPerDay; ++Hour)
@@ -1665,7 +1665,7 @@ SIM_TEST("a jar closed a little too damp smells of it before it molds, and openi
 		// Smelling damp is the warning, and there has to be time to come and open the jar.
 		FBatch Batch = CutFrom(RipePlant(0.5f), NewTroubles(DemoRoom()));
 		AlmostDry(Batch);
-		MoveToJar(Batch);
+		MoveToJar(Batch, DemoRules());
 		int Hours = 0;
 		while (!IsBadBatch(Batch, DemoRules(), DemoRoom()) && Hours < 10 * HoursPerDay)
 		{

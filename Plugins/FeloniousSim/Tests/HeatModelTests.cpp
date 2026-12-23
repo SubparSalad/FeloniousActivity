@@ -254,7 +254,7 @@ namespace
 				PlantSim::AdvanceBatchGameHour(Batch, Rules, 1.f);
 				if (!bJarred && Batch.DryProgress >= 1.f)
 				{
-					PlantSim::MoveToJar(Batch);
+					PlantSim::MoveToJar(Batch, Rules);
 					bJarred = true;
 				}
 				float Barriers[3] = { Closet, 0.f, 0.f };

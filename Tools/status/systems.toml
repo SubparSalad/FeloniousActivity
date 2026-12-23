@@ -87,6 +87,17 @@ weeks = "Build weeks 5 to 9"
 guide = "docs/guides/build-weeks/weeks-05-09.md"
 
 [[system]]
+name = "Drying on the line and curing in jars"
+about = "Hang the cut branches, bend a stem until it snaps, then jar the buds and lift the lid while they sweat."
+stage = "1"
+design = ["docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator", "docs/proposals/perfect-weed-simulator.md#one-grow-as-it-plays", "docs/resume/drying-and-curing.md"]
+numbers = ["Data/Growing/DT_PlantRules.csv", "Data/Core/DT_GameRules.csv"]
+code = ["Growing"]
+tests = ["DryingCureTests.cpp", "DryingTargetTests.cpp"]
+art = ["SourceArt/Growing/SM_DryingLine.glb", "SourceArt/Growing/SM_LineClip.glb", "SourceArt/Growing/SM_HangingBranch.glb", "SourceArt/Growing/SW_Branch_Hang.wav", "SourceArt/Products/SM_CuringJar.glb", "SourceArt/Products/SM_CuringJar_Lid.glb", "SourceArt/Products/SW_CureJar_Open.wav"]
+weeks = "After version one's fun check"
+
+[[system]]
 name = "Trimming, weighing and bagging"
 about = "Trim the buds, weigh them by hand on a pocket scale and seal the bags. A light bag is noticed later."
 stage = "1"

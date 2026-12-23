@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 103 |
+| v1 | 9 | 105 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
 | v4 | 108 | 386 |
@@ -3392,7 +3392,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Order** · phone text · v1
 
-- Good evening. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny
+- Good day. {Amount} of the {ProductName} please, around {Time}. Same knock. I've been practicing the knock - Lenny
 - Is the store open. I know it's not a store. Is it open. {Amount}, {Time} - Lenny
 - Rough day. Rough back. Rough everything. {Amount} of {ProductName} around {Time} please - Lenny
 - Hello it's Lenny. I'm texting from the bathtub. That's not important. {Amount}, {Time} - Lenny
@@ -3416,6 +3416,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Haggle** · at the door · v1
 
 - Would you take {OfferPrice}? I found a coupon. It's for soup, but it's the spirit of the thing.
+
+**Haggle_Again** · at the door · v1
+
 - {OfferPrice}? For a loyal customer? For a man with one working knee?
 
 **MetInMiddle** · at the door · v1
@@ -3537,7 +3540,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Hello, friend. I'm allowed to say that now. I checked with myself. {Amount} of the {ProductName} around {Time} please - Lenny
 - {Amount} around {Time}? I told the pharmacist about you. Only that you're punctual. She was impressed - Lenny
-- Good evening. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
+- Good day. {Amount}, {Time}. I'm bringing you a sandwich. It's not payment. It's a sandwich - Lenny
 
 **DoorHello_Wary** · at the door · v3
 
@@ -8301,6 +8304,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Good day. The cash jar is heavier and the hallway is quieter than you deserve.
 - Money in. Nothing went wrong. Enjoy it while it lasts.
 
+**Summary_MixedDay** · end-of-day summary · v1  
+*Bags sold on a day that lost a customer.*
+
+- Money in. Somebody also left with none of your product. Call it a draw.
+
 **Summary_NoSales** · end-of-day summary · v1
 
 - No sales. The plant grew. The rent didn't care.
@@ -8404,6 +8412,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *The plant turned ripe today.*
 
 - The plant looks finished. Tomorrow it's inventory.
+
+**Summary_PlantPastBest** · end-of-day summary · v1  
+*The plant is overripe.*
+
+- The plant is past its best and getting further past it. Cut it now.
 
 **Summary_PassedOut** · end-of-day summary · v1  
 *The day ended at PassOutHour because nobody went to bed.*

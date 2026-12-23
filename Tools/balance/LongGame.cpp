@@ -761,7 +761,7 @@ namespace LongGame
 						Smell += Lot.Count * static_cast<double>(PlantSim::SmellOf(Lot.Batch, *World.PlantRules));
 						if (Lot.Batch.DryProgress >= 1.f)
 						{
-							PlantSim::MoveToJar(Lot.Batch);
+							PlantSim::MoveToJar(Lot.Batch, *World.PlantRules);
 							Lot.Stage = FLot::Curing;
 						}
 						break;

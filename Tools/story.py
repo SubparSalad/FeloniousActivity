@@ -125,6 +125,8 @@ CONDITIONS = ("Cash.", "Customer.", "Debt.", "Feature.", "Room.Grow.", "Room.Upg
 # The endings a situation can have, for a regular whose trust is well below or well above
 # where they started. The game tries the ending first and falls back to the plain situation.
 TRUST_LEVELS = ("_Wary", "_Loyal")
+# The ending for lines only somebody who has been before can say. They join the plain situation from that customer's second knock.
+AGAIN = "_Again"
 # Fired when a regular remembers something: Customer.<row of DT_Customers, or Anyone>.Remembers.<row of DT_TrustEvents>.
 CUSTOMER = "Customer."
 ANYONE = "Anyone"
@@ -679,6 +681,9 @@ def check_memory(scenes, barks) -> None:
         base = next((situation[:-len(level)] for level in TRUST_LEVELS if situation.endswith(level)), situation)
         if base != situation and (row["Speaker"], base, row["Channel"]) not in lines:
             problem(row["_where"], f"needs a plain {base} line too, for when their trust is about where it started")
+        first = situation.removesuffix(AGAIN)
+        if first != situation and (row["Speaker"], first, row["Channel"]) not in lines:
+            problem(row["_where"], f"needs a plain {first} line too, for their first visit")
         said = set(TOKEN.findall(row["Line"]))
         # These texts replace the usual order text, so they have to place the order.
         if row["Speaker"] in regulars and row["Channel"] == "Text" and (base in ("Order", "AsksCredit") or base.startswith("OrderAfter")):

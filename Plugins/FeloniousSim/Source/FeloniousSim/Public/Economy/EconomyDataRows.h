@@ -580,7 +580,10 @@ enum class EEconomyOfferResult : uint8
 	Haggling,
 	WalkedAway,
 	/** Another customer is waiting on an answer to their offer: answer that first. Nothing changed. */
-	AnswerFirst
+	AnswerFirst,
+
+	/** The bag is moldy or tainted: its Safety is below the preset's Refuse Below Safety. Refused; nothing changed. */
+	BagMoldy
 };
 
 /** An order as players see it on the phone and at the door. */
