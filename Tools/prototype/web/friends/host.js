@@ -26,6 +26,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
   let here = new Set([1]);      // the seats in the room
   let told = new Set([1]);      // the seats the rules were last told are here
   const jug = new Map();        // seat → { ms, at }: how much pouring a friend may still claim
+  let paused = 0;               // the seat that paused the room, or 0
   let last = clock.now();
   let unsnapped = false;
   let lastSnap = last;
@@ -64,7 +65,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
 
   function snap() {
     if (!wire) return;
-    wire.send({ t: 'snap', term, data: { view: real.view(), rules: real.rules } });
+    wire.send({ t: 'snap', term, data: { view: real.view(), rules: real.rules, paused } });
     unsnapped = false;
     lastSnap = clock.now();
   }
@@ -83,7 +84,15 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
     return claim > 0 ? `pour ${claim}` : 'pour 1';
   }
 
+  // "Pause for everyone" is the room's, not the game's: it only stops the clock.
+  function pause(by, n = 0) {
+    paused = by;
+    wire?.send({ t: 'did', term, lines: [], seat: by, n, changed: [], patch: {}, cues: [], paused });
+    snap();
+  }
+
   function apply({ seat: by, n, line }) {
+    if (line === 'pause' || line === 'unpause') { pause(line === 'pause' ? by : 0, n); return; }
     // Another window has taken the run over: this one plays no more of it.
     const said = `as ${by} ${poured(by, line)}`;
     const reply = PLAYER_VERBS.has(line.split(' ')[0]) && !real.takenOver ? real.send(said) : { ok: false, why: 'Unknown' };
@@ -106,7 +115,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
     const now = clock.now();
     let ms = Math.min(now - last, CATCH_UP_MS);
     last = now;
-    if (friends && !real.takenOver) {
+    if (friends && !paused && !real.takenOver) {
       while (ms > 0 && real.view().phase === 'awake') {
         const step = Math.min(ms, STEP_MS);
         ms -= step;
@@ -125,6 +134,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
       here = new Set(msg.here.map((player) => player.seat));
       shared ||= friends > 0;
       seatThem();
+      if (paused && !friends) pause(0); // alone again, the screen's own pause is enough
     }
     else if (msg.t === 'joined') snap();
     else if (msg.t === 'cmd') apply(msg);
@@ -139,6 +149,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
   };
   core.view = () => seen(real.view(), seat);
   core.send = (line) => {
+    if (line === 'pause' || line === 'unpause') { pause(line === 'pause' ? seat : 0); return nothing(); }
     const said = own(line);
     const reply = real.send(said);
     // A refusal can still have let something go.
@@ -163,6 +174,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
     core,
     onMessage,
     seat: () => seat,
+    paused: () => paused,
     connect(made) { wire = made; clock.every(beat, CLOCK_MS); },
     listen: (fn) => listeners.push(fn),
     beat, // for tests

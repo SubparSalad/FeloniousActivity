@@ -33,7 +33,16 @@ The first step of [friends in the demo](../../docs/multiplayer.md#friends-in-the
 3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side.
 4. What one window does, the other shows. The pause menu of the first window no longer stops the clock while somebody else is in the room.
 
-The first window is the host: close it and the other waits. A room's run is kept apart from your solo run. Still rough until the rules learn who is who: one naming box, one trim and one pour for everybody, and one player sleeping sleeps them all. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` checks it.
+The first window is the host: close it and the other waits. A room's run is kept apart from your solo run. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` checks it.
+
+Who does what, to try with the two windows:
+
+1. In one window, pick up the watering can or go to the scale. The other window's top line says who has it, and pressing it there answers **Somebody else has it**. **Step away** frees the scale.
+2. Cut a plant or seal your own first bag: the trim and the naming box open only for the player who started them.
+3. Lie down in one window: the line says **1 of 2 asleep**. The night passes when both have lain down, or when the other has done nothing for five minutes.
+4. **Pause for everyone** on the top line stops the clock for both, until either presses **Carry on**.
+
+A line in the core says whose it is (`as 2 pour 250`); `build/seats.test.mjs` has two robots share a run that way.
 
 ## Try a different number
 

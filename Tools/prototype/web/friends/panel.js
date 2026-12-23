@@ -3,12 +3,13 @@
 import { doing } from './seen.js';
 
 
-export function createPanel({ hosting, code, link }) {
+export function createPanel({ hosting, code, link, onPause }) {
   const box = document.createElement('div');
   box.id = 'friends';
   // Under the goal strip, where the wall is bare. Only the button takes a touch.
-  box.style.cssText = 'position:fixed;top:64px;left:8px;z-index:60;display:flex;gap:8px;align-items:center;pointer-events:none;'
-    + 'padding:3px 10px;border-radius:999px;background:rgba(16,18,21,.85);color:#e8e6e1;font:12px/1.4 system-ui,sans-serif;white-space:nowrap';
+  // Wraps onto a second line on a phone, so no button ends up off the screen.
+  box.style.cssText = 'position:fixed;top:64px;left:8px;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:60;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;pointer-events:none;'
+    + 'padding:3px 10px;border-radius:12px;background:rgba(16,18,21,.85);color:#e8e6e1;font:12px/1.4 system-ui,sans-serif';
   const words = document.createElement('span');
   box.append(words);
   const busy = document.createElement('span');
@@ -29,6 +30,12 @@ export function createPanel({ hosting, code, link }) {
     });
     box.append(copy);
   }
+  const hold = document.createElement('button');
+  hold.type = 'button';
+  hold.style.cssText = 'pointer-events:auto;font:inherit;color:inherit;background:#2b3038;border:0;border-radius:999px;padding:2px 8px;cursor:pointer';
+  hold.hidden = true;
+  hold.addEventListener('click', () => onPause?.());
+  box.append(hold);
   document.body.append(box);
 
   let seat = 0;
@@ -63,9 +70,14 @@ export function createPanel({ hosting, code, link }) {
     else return;
     say();
   };
-  hear.busy = (view, mySeat) => {
-    const text = doing(view, mySeat, (other) => names.get(other) || `Player ${other}`);
+  hear.busy = (view, mySeat, paused = 0) => {
+    const name = (other) => names.get(other) || `Player ${other}`;
+    const who = paused === mySeat ? 'you' : name(paused);
+    const text = paused ? `Paused for everyone by ${who}` : doing(view, mySeat, name);
     if (busy.textContent !== text) busy.textContent = text;
+    hold.hidden = !(view?.room && view.room.players.length > 1) && !paused;
+    const label = paused ? 'Carry on' : 'Pause for everyone';
+    if (hold.textContent !== label) hold.textContent = label;
   };
   return hear;
 }

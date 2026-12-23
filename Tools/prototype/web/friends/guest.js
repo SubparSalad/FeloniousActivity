@@ -15,6 +15,7 @@ export function guestCore(real, page) {
   let n = 0;           // of this window's last command
   const waiting = new Map(); // n → line, sent and not yet answered
   let entered = false; // has been in the room once: quitting to the title stays there
+  let paused = 0;      // the seat that paused the room, or 0
   const listeners = [];
 
   const mine = () => seen(view, seat); // the shared view as this seat sees it
@@ -48,6 +49,7 @@ export function guestCore(real, page) {
     if (msg.t === 'welcome') { seat = msg.seat; number = 0; waiting.clear(); }
     else if (msg.t === 'snap') {
       number = msg.num;
+      paused = msg.data.paused || 0;
       // A host still on its title screen has no game yet: keep what is on this screen.
       if (msg.data.view.phase !== 'title') {
         // A run with other numbers: the screens read the rules only as a run opens.
@@ -61,6 +63,7 @@ export function guestCore(real, page) {
       if (msg.num > number + 1 && number) { wire.send({ t: 'resync' }); return; }
       number = msg.num;
       if (msg.seat === seat) waiting.delete(msg.n);
+      if (msg.paused !== undefined) paused = msg.paused;
       if (view.phase === 'title') return;
       view = { ...view, ...msg.patch };
       show(msg.changed, msg.cues.filter((cue) => cue.to === undefined || cue.to === seat));
@@ -111,5 +114,5 @@ export function guestCore(real, page) {
     forget: () => {},
   });
 
-  return { core, onMessage, seat: () => seat, connect(made) { wire = made; }, listen: (fn) => listeners.push(fn) };
+  return { core, onMessage, seat: () => seat, paused: () => paused, connect(made) { wire = made; }, listen: (fn) => listeners.push(fn) };
 }

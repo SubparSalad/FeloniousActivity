@@ -242,6 +242,22 @@ await check('stepping away from the scale or the door is said for you', async ()
   assert.deepEqual(walkedOff({ ...view, door: { caller: { status: 'Haggling' } } }, 2, 'naming', 'table'), []);
 });
 
+await check('anybody can pause the room for everyone, and anybody can carry on', async () => {
+  const { hostPlayer, guest, play, tick } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  play(two, 'pause');
+  assert.equal(two.side.paused(), 2);
+  const minute = hostPlayer.core.view().clock.minute;
+  tick(5000);
+  assert.equal(hostPlayer.core.view().clock.minute, minute, 'the clock ran while paused');
+  assert.equal((await guest('late')).side.paused(), 2, 'a late friend did not hear of the pause');
+  play(hostPlayer, 'unpause');
+  assert.equal(two.side.paused(), 0);
+  tick(5000);
+  assert.ok(hostPlayer.core.view().clock.minute > minute);
+});
+
 await check('a host that reloads or forgets a friend gets them back', async () => {
   const code = 'TESTX';
   const heard = [];

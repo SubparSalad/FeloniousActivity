@@ -27,15 +27,17 @@ export async function loadCore(options) {
   const code = asked || kept('code', () => pick(5));
   const me = { id: pick(12), key: kept('member', () => pick(20)), name: '' };
   const link = `${location.origin}${location.pathname}?join=${code}`;
-  const panel = createPanel({ hosting: !asked, code, link });
-  const side = (asked ? guestCore : hostCore)(real, () => window.fa);
+  let side;
+  const onPause = () => side.core.send(side.paused() ? 'unpause' : 'pause');
+  const panel = createPanel({ hosting: !asked, code, link, onPause });
+  side = (asked ? guestCore : hostCore)(real, () => window.fa);
   side.listen(panel);
   side.connect((asked ? join : serve)(code, me, side.onMessage));
   let planted = false;
   setInterval(() => {
     const view = side.core.view();
     const at = window.fa; // the screens, once they are up
-    panel.busy(view, side.seat()); // who is doing what
+    panel.busy(view, side.seat(), side.paused()); // who is doing what
     if (!at) return;
     // The screens don't say when somebody steps away, so it is said for them.
     for (const line of walkedOff(view, side.seat(), at.open, at.room.spot)) at.take(side.core.send(line));
