@@ -17,7 +17,7 @@ Lenny_HeldPays_01,Lenny,HeldPays,Door,Worth a shot. Here you go. Pleasure doing 
 Lenny_HeldLeaves_01,Lenny,HeldLeaves,Door,Then I'm afraid I'm going to go sit in my car and think about my choices. Goodnight.,1,,
 Lenny_TooExpensive_01,Lenny,TooExpensive,Door,{Price}? I could buy a used tire for that. Not a good one. But still.,1,,
 Lenny_Thanks_01,Lenny,Thanks,Door,Thank you. You're the most dependable person in my life. That's not a compliment to my life.,1,,
-Lenny_Thanks_02,Lenny,Thanks,Door,Pleasure as always. Same knock next time.,1,,
+Lenny_Thanks_02,Lenny,Thanks_Again,Door,Pleasure as always. Same knock next time.,1,,
 Lenny_LightBag_01,Lenny,LightBag,Door,Small question. This bag feels light. Either that or my hands are getting stronger.,1,,
 Lenny_HeavyBag_01,Lenny,HeavyBag,Text,The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny,1,,
 Lenny_NoAnswer_01,Lenny,NoAnswer,Text,I knocked. Then I did the knock. Nothing. I'll try another day - Lenny,1,"Sent when a regular gives up knocking because nobody opened the door, so a missed knock is never silent.",

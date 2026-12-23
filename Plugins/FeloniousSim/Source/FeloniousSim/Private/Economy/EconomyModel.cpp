@@ -136,6 +136,20 @@ namespace EconomySim
 			return 0.5f * (Grams + Smaller);
 		}
 
+		// The run's very first customer, when the rules bring their visit forward (FirstVisitHoursAfterText).
+		bool IsEarlyFirst(const FSetup& Setup, const FOrder& Order)
+		{
+			return Setup.Rules.FirstVisitHoursAfterText > 0 && Order.Id == 1;
+		}
+
+		// When an unanswered text runs out: at the visit, but the early first customer keeps waiting for
+		// an answer until the evening, when the knocks start for everybody else.
+		FMinute ExpiryMinute(const FSetup& Setup, const FOrder& Order)
+		{
+			const FMinute Evening = StartOfDay(DayOf(Order.VisitMinute)) + Setup.Rules.VisitFirstHour * MinutesPerHour;
+			return IsEarlyFirst(Setup, Order) ? std::max(Order.VisitMinute, Evening) : Order.VisitMinute;
+		}
+
 		// The smallest package that is anybody's usual order, or -1.
 		int SmallestOrder(const FSetup& Setup)
 		{
@@ -156,7 +170,7 @@ namespace EconomySim
 			switch (Order.Status)
 			{
 			case EOrderStatus::Planned: return Order.TextMinute;
-			case EOrderStatus::Texted: return Order.VisitMinute; // unanswered by then, it expires
+			case EOrderStatus::Texted: return ExpiryMinute(Setup, Order);
 			case EOrderStatus::Accepted: return Order.VisitMinute;
 			case EOrderStatus::AtDoor: return Regulars::NextDoorMinute(Setup, Order); // from version 3, a text from outside first
 			case EOrderStatus::Haggling: return Order.LeaveMinute;
@@ -349,6 +363,13 @@ namespace EconomySim
 				}
 				Order.TextMinute = RandomBetween(Economy.RandomState, Ready, TextsEnd);
 				Order.VisitMinute = PickVisitMinute(Economy, Setup, Day, Order.TextMinute);
+				// The run's very first customer can knock soon after their text, so a new player sells something
+				// in the first sitting. The evening hour above is still picked, so every other roll stays the same.
+				if (IsEarlyFirst(Setup, Order))
+				{
+					const FMinute Soon = Order.TextMinute + Rules.FirstVisitHoursAfterText * MinutesPerHour;
+					Order.VisitMinute = Soon - Soon % (MinutesPerHour / 4); // on a quarter hour, as a clock is read
+				}
 				Economy.Orders.push_back(Order);
 			}
 		}
@@ -623,6 +644,12 @@ namespace EconomySim
 		{
 			Problems.push_back("DoorWaitMinutes must be above 0, or customers leave before you can open the door");
 		}
+		const int LatestTextHour = Rules.FirstTextBeforeHour != 0 ? Rules.FirstTextBeforeHour : Rules.VisitFirstHour;
+		if (Rules.FirstVisitHoursAfterText < 0
+			|| (Rules.FirstVisitHoursAfterText > 0 && LatestTextHour + Rules.FirstVisitHoursAfterText > Rules.NightStartHour))
+		{
+			Problems.push_back("FirstVisitHoursAfterText must be 0 (off), or small enough that the first visit is before NightStartHour");
+		}
 		if (Rules.StartingCash < 0)
 		{
 			Problems.push_back("StartingCashUSD can't be negative");
@@ -895,6 +922,13 @@ namespace EconomySim
 		if (bAccept)
 		{
 			Order->Status = EOrderStatus::Accepted;
+			// A yes that comes close to the early first visit, or after it, moves the knock: there is always
+			// an hour to weigh the bag.
+			if (IsEarlyFirst(Setup, *Order) && Order->VisitMinute < Economy.Minute + MinutesPerHour)
+			{
+				const FMinute Soon = Economy.Minute + MinutesPerHour + MinutesPerHour / 4 - 1;
+				Order->VisitMinute = Soon - Soon % (MinutesPerHour / 4);
+			}
 			Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
 			return true;
 		}

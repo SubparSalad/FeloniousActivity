@@ -116,6 +116,7 @@ namespace EconomyRows
 		OutRules.FirstTextBeforeHour = Rules.FirstTextBeforeHour;
 		OutRules.VisitFirstHour = Rules.VisitFirstHour;
 		OutRules.DoorWaitMinutes = Rules.DoorWaitMinutes;
+		OutRules.FirstVisitHoursAfterText = Rules.FirstVisitHoursAfterText;
 		OutRules.bPriceFollowsScore = Rules.bPriceFollowsScore;
 		OutRules.RefuseBelowSafety = Rules.RefuseBelowSafety;
 		OutRules.BranchGrams = Rules.BranchGrams;

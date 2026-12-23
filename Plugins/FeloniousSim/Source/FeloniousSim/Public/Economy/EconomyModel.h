@@ -90,6 +90,7 @@ namespace EconomySim
 		int VisitFirstHour = 0;                     // ...until this one, when the knocks begin (until NightStartHour)
 		int FirstTextBeforeHour = 0;                // a regular's very first text comes before this hour (0: any time in that window)
 		int DoorWaitMinutes = 0;                    // how long a customer waits at the door before giving up
+		int FirstVisitHoursAfterText = 0;           // the run's very first visit comes this long after its text (0: like every other)
 		bool bPriceFollowsScore = false;            // what they'll pay moves with the harvest's score, point by point, not by grade
 		float RefuseBelowSafety = 0.f;              // a bag with less FBag::Safety than this is refused at the door (0: never)
 		float BranchGrams = 0.f;                    // Plumber's branch: its weight once dry (0: no branch)...
