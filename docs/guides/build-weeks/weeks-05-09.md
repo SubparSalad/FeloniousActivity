@@ -36,9 +36,9 @@ When the plant can't start, it says why in red at the top left of the screen and
 
 ### Part 1: Bring in the pot and the plant models
 
-1. Into `Content/FeloniousActivity/Growing`, drag from `SourceArt/Growing/`: `SM_Pot_Fabric11L.glb` and the four plant models, `SM_Plant_Seedling`, `SM_Plant_Vegetative`, `SM_Plant_Flowering` and `SM_Plant_Ripe`.
+1. Into `Content/FeloniousActivity/Growing`, drag from `SourceArt/Growing/`: `SM_Pot_Fabric11L.glb` and six plant models: `SM_Plant_Seedling`, `SM_Plant_Vegetative`, `SM_Plant_Flowering`, `SM_Plant_Ripe`, `SM_Plant_Overripe` and `SM_Plant_Dead`. Leave the other plant files where they are.
 2. For the plant models, if the import window shows **Vertex Color Import Option**, set it to **Replace**. The leaves' droop in week 7 is stored in the models' vertex colors, and the default can throw it away.
-3. Check sizes: the pot is 28 wide and 22 tall, and the plants are 7, 33, 51 and 60 cm tall. Add **Box Simplified Collision** to the pot only. The plant needs no collision of its own yet.
+3. Check sizes: the pot is 28 wide and 22 tall, and the plants are 7, 33, 51 and 60 cm tall. `SM_Plant_Overripe` is 60 too, and `SM_Plant_Dead` is about 39. Add **Box Simplified Collision** to the pot only. The plant needs no collision of its own yet.
 
 ### Part 2: Build BP_Plant
 
@@ -61,9 +61,14 @@ This runs on every PC, the server included, whenever the plant changes.
 1. **One function draws the plant.** In **My Blueprint**, add a function `DrawPlant` with one input, `Look`, of type **Plant Look**. Steps 3 to 7 go inside it, after a **Break Plant Look** on the input.
 2. **Call it twice:** from **Event BeginPlay**, call `DrawPlant` with Plant Growth's **Get Look**, before anything else. Then, in the Event Graph, select **Plant Growth** in the Components panel, scroll its Details to **Events**, click **+** next to **On Look Changed**, and call `DrawPlant` from it too. The second one keeps it up to date. The first one matters for a player who joins: **On Look Changed** only fires on their PC when the look *changes* from what it was, so an empty pot that never changes would never be drawn there.
 3. **Has Plant false:** **Set Visibility** on `PlantMesh` to off, and stop.
-4. **Pick the model:** add **Select** (right-click, search `Select`), and plug **Stage** into its index. It gets one pin per stage. Set: Seed → none, Seedling → `SM_Plant_Seedling`, Vegetative → `SM_Plant_Vegetative`, Flowering → `SM_Plant_Flowering`, Ripe and Overripe → `SM_Plant_Ripe`, Dead → `SM_Plant_Flowering`. **Set Static Mesh** on `PlantMesh` with the result.
+4. **Pick the model:** add **Select** (right-click, search `Select`), and plug **Stage** into its index. It gets one pin per stage. Set: Seed → none, Seedling → `SM_Plant_Seedling`, Vegetative → `SM_Plant_Vegetative`, Flowering → `SM_Plant_Flowering`, Ripe → `SM_Plant_Ripe`, Overripe → `SM_Plant_Overripe`, Dead → `SM_Plant_Dead`. **Set Static Mesh** on `PlantMesh` with the result.
 5. **A seed has nothing to show yet.** Drag from **Stage** again and add **Not Equal (Enum)**, with its other side set to **Seed**. After Set Static Mesh, add **Set Visibility** on `PlantMesh` and plug the answer into **New Visibility**. After that, a **Branch** with the same answer in **Condition**.
-6. **Size it,** from the Branch's **True** pin only. A seed has no model to measure, and measuring nothing writes red errors in the log (*Accessed None* and *Divide by zero*) until it sprouts. Drag from the Select's **Return Value**, the chosen mesh, and add **Get Bounds**. Right-click its blue **Return Value** and choose **Split Struct Pin** to see the **Box Extent** inside. The mesh's height is its **Z** × 2. **Divide** **Height Cm** by that, and **Set Relative Scale 3D** on `PlantMesh` with the result on X, Y and Z. Reading the height from the mesh means no typed numbers, and the plant on screen is always as tall as the simulation says, so swapping to the next model never makes it jump.
+6. **Size it,** from the Branch's **True** pin only. A seed has no model to measure, and measuring nothing writes red errors in the log (*Accessed None* and *Divide by zero*) until it sprouts.
+   - **Pick what to measure.** A dead plant has slumped on purpose, and measuring it would stretch it back up. So add a second **Select**. Drag from **Stage**, add **Equal (Enum)**, set its other side to **Dead**, and plug its answer into the new Select's **Index**. Plug the first Select's **Return Value** into **False**. Set **True** to `SM_Plant_Flowering`.
+   - **Measure it.** Drag from the second Select's **Return Value** and add **Get Bounds**. Right-click the blue **Return Value** of Get Bounds and choose **Split Struct Pin** to see the **Box Extent** inside. The mesh's height is its **Z** × 2.
+   - **Scale it.** **Divide** **Height Cm** by that height, and **Set Relative Scale 3D** on `PlantMesh` with the result on X, Y and Z.
+
+   Reading the height from the mesh means no typed numbers. A living plant on screen is always as tall as the simulation says, so swapping to the next model never makes it jump.
 7. **The readout,** for a seed too: connect both the end of step 6 and the Branch's **False** pin to it. A white arrow going in can take more than one wire. **Set Text** on `DebugText` to the stage, the height and the water, joined with **Append**: `Stage`, `  `, **Height Cm** rounded, ` cm  water `, **Water Level**.
 8. Compile and save.
 
@@ -144,7 +149,7 @@ The starter kit has a bag of potting mix and seeds, as many as `StarterSeedCount
 - [ ] A dead plant can be cleared out, and a new seed goes in the same soil
 - [ ] In the two-player test, both windows show the same plant at the same stage
 
-**Commits:** `art: add the pot and the plant's gray-box stages`, `feature: a plant that grows through its stages on the game's clock`, `feature: fill the pot and plant a seed from the starter kit`. Set the day length back to 15 before committing the CSV.
+**Commits:** `art: add the pot and the plant models`, `feature: a plant that grows through its stages on the game's clock`, `feature: fill the pot and plant a seed from the starter kit`. Set the day length back to 15 before committing the CSV.
 
 ---
 
@@ -158,26 +163,34 @@ The starter kit has a bag of potting mix and seeds, as many as `StarterSeedCount
 
 ### Part 1: A leaf material that reads the plant
 
-The plant models share one material slot for leaves, `Graybox_Leaf`. You'll make one material with knobs (parameters) that the plant turns.
+`SM_Plant_Seedling`, `_Vegetative`, `_Flowering`, `_Ripe` and `_Overripe` have a material slot for their green leaves, `Graybox_Leaf`. You'll make one material with knobs (parameters) that the plant turns. `SM_Plant_Dead` has no such slot. Its brown leaves are built in, so the knobs leave it alone.
 
-1. In `Growing/`, right-click → **Material**, named `M_PlantLeaf`. Open it.
+1. In `Growing/`, right-click → **Material**, named `M_PlantLeaf`. Open it. Then make it two-sided:
+   - Click an empty spot in the graph, away from any node. The **Details** panel now shows the material's own settings.
+   - Find the **Material** section in Details and tick the box next to **Two Sided**. If you can't spot it, type `two sided` in the search box at the top of Details.
+
+   The leaves are flat sheets with no thickness. Without this tick, you see each leaf from one side only, and from the other side it's gone. The old gray-box plants' leaves are the same, so they need it too.
 2. **Color.** Add two **Vector Parameters**, `HealthyColor` (a dark green: R 0.055, G 0.15, B 0.03, which looks [right under the lamp](../../level/room-lighting.md#the-plant-under-the-lamp)) and `SickColor` (a pale straw yellow: R 0.36, G 0.28, B 0.06), and a **Scalar Parameter** `Yellowing`. A **Lerp** from HealthyColor to SickColor with Yellowing as **Alpha**.
 3. **Burnt tips.** The models store two things in their **Vertex Color**. The red (**R**) says where along its leaf a point is: 0 where the leaf starts, 1 at the tip. The alpha (**A**) says how much a point may sag, and small leaves get less of it. Burnt tips use the red. Add a **Vertex Color** node. Multiply its **R** by itself, so only the tips count. Call this **Tip**. Multiply Tip by a Scalar Parameter `TipBurn`, and use that as the Alpha of a second **Lerp**, from the first Lerp's result to a Vector Parameter `BurnColor` (dark brown: R 0.05, G 0.025, B 0.01). Plug it into **Base Color**.
 4. **Droop.** This is the step from [SourceArt/README.md](../../../SourceArt/README.md#importing-into-unreal). Add Scalar Parameters `Droop`, `MaxDroopCm` (default 15) and `SickDroop` (default 0.7). The droop to show is the larger of **Droop** and **Yellowing × SickDroop**, so a sick plant sags even when its water is right: a **Max** node. Call its result **Sag**. Multiply Sag by `MaxDroopCm`, then by **A × A** from the Vertex Color, then by -1. Put that into the **B** (blue, Z) of an **Append Vector**, or a **Make Float 3** with 0 for X and Y, and plug it into **World Position Offset**.
 5. **Curled tips.** Brown on green is hard to see for somebody who can't tell red from green, so burnt tips also bend up. Add a Scalar Parameter `MaxCurlCm` (default 4). Multiply **Tip** from step 3 by itself, then by the Vertex Color's **A** (so small leaves curl less), by `TipBurn`, and by `MaxCurlCm`. Last, multiply by a **One Minus** node fed with **Sag** from step 4: a hanging leaf doesn't curl up, so the two never cancel out. **Add** the result to step 4's number, just before it goes into the **B** of the Append Vector.
 6. **Apply** and save. Right-click `M_PlantLeaf` → **Create Material Instance**, named `MI_PlantLeaf`. Its parameters can be tuned there without touching the material.
-7. Open each of the four plant models and set their `Graybox_Leaf` slot to `MI_PlantLeaf`.
-8. **See the burn.** Keep `SM_Plant_Ripe` open beside `MI_PlantLeaf`. In the instance, tick `TipBurn` and type `1`: the tips turn dark brown and bend up. Then tick `Yellowing` and type `0.8` as well: the leaves go pale and hang, and the tips stay dark. Look at `SM_Plant_Seedling` too: its leaves are so small that you see the color but hardly any bending. Untick both.
+7. Put the new material on five models: `SM_Plant_Seedling`, `_Vegetative`, `_Flowering`, `_Ripe` and `_Overripe`. For each one, double-click it in the Content Drawer. In **Details**, under **Material Slots**, find the slot named `Graybox_Leaf`. Click its material box, pick `MI_PlantLeaf`, and click **Save**. Leave `SM_Plant_Dead` as it is.
+8. **See the burn.** Keep `SM_Plant_Ripe` open beside `MI_PlantLeaf`. In the instance, tick `TipBurn` and type `1`: the tips turn dark brown and bend up. Then tick `Yellowing` and type `0.8` as well: the leaves go pale and hang, and the tips stay dark. In the Ripe model's view, hold the left mouse button and drag to see the leaves from above and from below: they should be there both ways. Look at `SM_Plant_Seedling` too: its leaves are so small that you see the color but hardly any bending. Untick both.
 
 The three looks of a leaf (color, burn, droop) are visual choices, so they belong in the material instance. What sets them, the plant's health, comes from the simulation.
+
+**The knobs are for the healthy files, not the look files.** `SourceArt/Growing/` also has `_Thirsty`, `_Hungry` and `_Burnt` plant files. Their look is built in, partly in material slots the knobs don't reach. These steps don't use them. Use both on one plant and the effect doubles, and burnt tips are left floating apart from their leaves.
 
 ### Part 2: Turn the knobs from BP_Plant
 
 1. In `BP_Plant`, add a variable `LeafMaterial`, type **Material Instance Dynamic**.
 2. In `DrawPlant`, find the **Branch** from [weeks 5 and 6](#part-3-draw-the-plant-from-its-look) that asks if it's past the Seed stage. Right after its **True** pin, before the sizing, give the leaves that material:
-   1. Drag `PlantMesh` in → **Get Material Index**, with **Material Slot Name** `Graybox_Leaf`. It answers with the slot's number. Every plant model has that slot, and a seed, which has no model, never gets here.
-   2. A **Branch**: is `LeafMaterial` already set (**Is Valid**)? If it isn't, **Create Dynamic Material Instance** on `PlantMesh`, with that number in **Element Index**, and store the answer in `LeafMaterial`. Don't leave **Element Index** at 0: that's the stem, which has none of your knobs, and nothing would ever change.
-   3. Both ways: **Set Material by Name** on `PlantMesh`, with slot `Graybox_Leaf` and `LeafMaterial`. This has to run after every **Set Static Mesh**, because swapping the model puts its own material back.
+   1. **Clear the old materials first.** A new model keeps the materials you set on the old one, slot for slot, so the leaf material can land on the wrong part. Drag `PlantMesh` in and add **Get Materials**. Drag from its **Return Value** and add **For Each Loop**. Wire the Branch's **True** pin into the loop. From **Loop Body**, add **Set Material** on `PlantMesh`. Plug **Array Index** into **Element Index** and leave **Material** empty.
+   2. **Skip a dead plant.** From the loop's **Completed** pin, add a **Branch**. For its **Condition**, drag from **Stage**, add **Not Equal (Enum)** and set the other side to **Dead**. The next three steps go from **True**. Connect **False** straight to **Set Relative Scale 3D**, the sizing. `SM_Plant_Dead` has no `Graybox_Leaf` slot. Without this, somebody who joins late, or loads a save, while the plant is dead gets red *Accessed None* errors.
+   3. Drag `PlantMesh` in → **Get Material Index**, with **Material Slot Name** `Graybox_Leaf`. It answers with the slot's number. Every other plant model here has that slot, and a seed, which has no model, never gets here.
+   4. A **Branch**: is `LeafMaterial` already set (**Is Valid**)? If it isn't, **Create Dynamic Material Instance** on `PlantMesh`, with that number in **Element Index**, and store the answer in `LeafMaterial`. Don't leave **Element Index** at 0: that's the stem, which has none of your knobs, and nothing would ever change.
+   5. Both ways: **Set Material by Name** on `PlantMesh`, with slot `Graybox_Leaf` and `LeafMaterial`. This has to run after every **Set Static Mesh**, because step 1 takes it off each time.
 3. After that, **Set Scalar Parameter Value** on `LeafMaterial` three times: `Yellowing`, `TipBurn` and `Droop`, from **Break Plant Look**. Then connect the last one to the sizing, so it still runs.
 4. Compile and save.
 
@@ -194,6 +207,7 @@ The three looks of a leaf (color, burn, droop) are visual choices, so they belon
    | 3 | 0.9 | 0.2 | Sick: pale yellow and hanging |
 
 2. Play, wait for the vegetative stage (or set the plant's test clock running), and press 1, 2 and 3 in the server window.
+3. **Check a dead plant.** Stop watering the growing plant. Press `~` in the server window, type `fa.SkipHours 168` and press Enter. A week without water kills it. It should slump and turn brown.
 
 The plant goes back to its real health within an in-game hour or so, because the simulation keeps running. To look longer, use the 15-minute day.
 
@@ -206,7 +220,10 @@ The plant goes back to its real health within an in-game hour or so, because the
 | The color changes but the leaves don't move, or the whole leaf turns brown when `TipBurn` is 1 | The models lost their vertex colors on import, or you imported them before 22 December 2026. Right-click each plant model → **Reimport** with **Vertex Color Import Option** set to **Replace** |
 | The whole plant moves down, not the leaf tips | The Vertex Color **A** isn't in the multiply; check step 4 of part 1 |
 | Nothing changes color and there's no red text | **Element Index** on **Create Dynamic Material Instance** isn't wired to **Get Material Index** (part 2, step 2), so you're coloring the stem |
-| It goes back to green when the stage changes | **Set Material by Name** must come after every Set Static Mesh (part 2, step 2) |
+| It goes back to green when the stage changes | **Set Material by Name** must run every time, after the loop, not only the first time (part 2, step 2) |
+| A dead plant's leaves aren't brown, or an overripe plant's yellow leaves turn green | An old material stayed on a slot. The loop that clears them must run after every **Set Static Mesh** (part 2, step 2) |
+| Red *Accessed None* errors about `LeafMaterial` with a dead plant | The **Dead** check is missing (part 2, step 2) |
+| Leaves are missing, or vanish when you look from one side | **Two Sided** isn't ticked on `M_PlantLeaf` (part 1, step 1) |
 | Keys do nothing | Press them in the **server** window. Click into the game window first so it has the keyboard |
 
 **Done when:**
@@ -214,6 +231,7 @@ The plant goes back to its real health within an in-game hour or so, because the
 - [ ] Keys 1, 2 and 3 make the plant look healthy, tired and sick, and you can tell them apart from across the room
 - [ ] In a black and white screenshot you can still tell healthy (1) from sick (3). Tired sits between them, so it's fine if that one is hard to tell without color
 - [ ] Player 2 sees the same plant, the same color and the same droop
+- [ ] A dead plant is slumped and brown, not green
 
 **Commits:** `art: a leaf material that shows the plant's health`, `feature: the plant's leaves show how it's doing`, `tools: test keys for the plant's health`.
 

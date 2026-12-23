@@ -334,7 +334,7 @@ Making Exotic every time takes an expert *and* the quarry pond, which gives one 
 
 ### Bigger batches, and hurrying
 
-A double batch takes half the time for each piece, leaves less room for a mistake and leaves more to find. In dollars for an hour at the bench:
+A double batch takes three quarters of the time for each piece, leaves less room for a mistake and leaves more to find. In dollars for an hour at the bench:
 
 <!-- products:sizes -->
 | Batch | A beginner | Practiced | An expert |

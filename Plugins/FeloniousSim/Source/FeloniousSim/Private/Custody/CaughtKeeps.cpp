@@ -58,15 +58,32 @@ namespace CustodySim
 			}
 		}
 
+		// With somebody still home, whoever they're serving and tonight's order aren't the arrest's to take.
+		bool StaysForWhoeverIsHome(const FHoldings& Has, const EconomySim::FOrder& Order)
+		{
+			using EconomySim::EOrderStatus;
+			const bool bAtTheDoor = Order.Status == EOrderStatus::AtDoor || Order.Status == EOrderStatus::Haggling;
+			const bool bTonight = (Order.Status == EOrderStatus::Texted || Order.Status == EOrderStatus::Accepted)
+				&& CaseSim::DayOf(Order.VisitMinute) <= CaseSim::DayOf(Has.Economy->Minute);
+			return Has.bSomebodyStillHome && (bAtTheDoor || bTonight);
+		}
+
+		// Whoever stands at the partner's door, or is expected there tonight, isn't among those who hear and stay away.
+		bool IsServedByWhoeverIsHome(const FHoldings& Has, int Customer)
+		{
+			return std::any_of(Has.Economy->Orders.begin(), Has.Economy->Orders.end(),
+				[&Has, Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer && StaysForWhoeverIsHome(Has, Order); });
+		}
+
 		// The regulars who trust you least stop texting. Their last text is the model's own. Whoever
 		// trusted you most comes back first, one every RegularBackDays, a little warier than you met them.
 		int LoseRegulars(const FHoldings& Has, const FData& Data, double Share, FHeard& OutHeard)
 		{
 			EconomySim::FEconomy& Economy = *Has.Economy;
 			const EconomySim::FSetup& Setup = *Has.Setup;
-			if (!Setup.Trust.bEnabled || Share >= 1.0)
+			if (Economy.bEvicted || !Setup.Trust.bEnabled || Share >= 1.0)
 			{
-				return 0; // nobody remembers anything before demo version 3
+				return 0; // nobody remembers anything before demo version 3, or once the run is over
 			}
 			const double Stops = static_cast<double>(Setup.Trust.Rules.StopsOrderingBelowTrust);
 			const int Today = CaseSim::DayOf(Economy.Minute);
@@ -81,7 +98,7 @@ namespace CustodySim
 					{
 						++Waiting;
 					}
-					else if (!Regular.bElsewhere) // whoever buys from a rival crew has already gone
+					else if (!Regular.bElsewhere && !IsServedByWhoeverIsHome(Has, static_cast<int>(Index))) // whoever buys from a rival crew has already gone
 					{
 						Texting.push_back(Index);
 					}
@@ -104,7 +121,7 @@ namespace CustodySim
 					Regular.Trust = 0.0;
 				}
 				Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
-					[Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer; }), Economy.Orders.end());
+					[&Has, Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer && !StaysForWhoeverIsHome(Has, Order); }), Economy.Orders.end());
 				EconomySim::FEvent Goodbye;
 				Goodbye.Type = EconomySim::EEventType::StoppedTexting;
 				Goodbye.Minute = Economy.Minute;
@@ -221,7 +238,8 @@ namespace CustodySim
 		}
 		EconomySim::FEconomy& Economy = *Has.Economy;
 		const int Today = CaseSim::DayOf(Economy.Minute);
-		Economy.Orders.clear();
+		Economy.Orders.erase(std::remove_if(Economy.Orders.begin(), Economy.Orders.end(),
+			[&Has](const EconomySim::FOrder& Order) { return !StaysForWhoeverIsHome(Has, Order); }), Economy.Orders.end());
 		for (EconomySim::FRegular& Regular : Economy.Regulars)
 		{
 			// Whoever was going to stay away a while still does, counted from the day you're back.

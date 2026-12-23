@@ -2,7 +2,7 @@
 """Makes the bug hunt page, docs/bug-hunt/README.md, from the small files in docs/bug-hunt/bugs/.
 
 Every bug is a file of its own, so two pull requests that each add a bug never collide. Nobody
-edits the page by hand: the daily bug checks run this script and commit the page with their findings.
+edits the page by hand: the weekly bug checks run this script and commit the page with their findings.
 
 A bug is a file in that folder, such as scale-says-tray-empty.md:
 
@@ -49,7 +49,7 @@ TOP = """<!-- Made by Tools/bugs.py from the files in docs/bug-hunt/bugs/. Don't
 
 Every bug found in Felonious Activity and what was done about it, by date, newest first.
 
-**Nothing here was found by a player yet.** There is no build to play. These bugs were found by tests, by daily checks and by the developer in the browser version, and no fix has been tried in Unreal Engine.
+**Nothing here was found by a player yet.** There is no build to play. These bugs were found by tests, by bug checks and by the developer in the browser version, and no fix has been tried in Unreal Engine.
 
 {counts} [What's new](../patch-notes/README.md) is in the patch notes. [How to add a bug](how-to.md).
 
