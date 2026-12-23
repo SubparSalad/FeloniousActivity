@@ -121,3 +121,5 @@ Each guide is written when the system it covers works in the game, so guides alw
 | Surviving prison | Players | The prison map works |
 | Adding a product or strain | Team | Products are data-driven in the build |
 | Hosting a server | Server owners | Dedicated servers run |
+
+- [Resume note: unbroken nights](resume/unbroken-nights.md): where the fix that makes flowering need one unbroken night stands.

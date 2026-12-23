@@ -317,4 +317,5 @@ These arrived without being added to a part of the game in `Tools/status/systems
 - [docs/demo-readiness.md](demo-readiness.md)
 - [docs/research/cannabis-books.md](research/cannabis-books.md)
 - [docs/resume/demo-readiness.md](resume/demo-readiness.md)
+- [docs/resume/github-pages.md](resume/github-pages.md)
 - [docs/resume/growing-true-to-life.md](resume/growing-true-to-life.md)
