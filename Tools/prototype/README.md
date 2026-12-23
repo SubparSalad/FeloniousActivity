@@ -51,6 +51,7 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player |
 | The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
+| Nothing keeps score until a later demo | Version one's twelve [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for every product name. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | The project's sound files | Simple tones and noises made by the page |
@@ -64,7 +65,7 @@ A few numbers have no column in the game's tables, because they belong to this p
 | --- | --- | --- |
 | The game core | `core/` | A one-player server in C++ around the simulation: the clock, the pot and the lamp, the trays, the scale and the bags, the phone, the door, the jar, sleep, saves and the session log. `core/core.js` is the thin JavaScript side of it: it finishes the sentences and keeps the save and the logs in the browser. |
 | The screens | `web/` | The touch page: plain HTML, CSS and JavaScript, drawn in code. It shows what the core says and sends what the player does. It never changes a number itself. |
-| The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines of later versions. |
+| The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines and achievements of later versions. |
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
 
@@ -80,6 +81,7 @@ A few numbers have no column in the game's tables, because they belong to this p
 6. **The goal strip says the right thing** at each step of a first day, and after that day never says anything about water, light or when to cut. A tick is only for a step you finished, and the sum counts up without going back and ends exact.
 7. **The morning is true.** The heights on the bedtime and morning cards add up, closing the game passes one night and never two, a run without a remembered evening still opens, and no line gives away that a plant is ripe.
 8. **Holding Add never adds behind your back.** Every way to press it, by finger, mouse and keyboard: a tap is one grab, a hold goes on at one beat, and lifting, sliding off, leaving the page or closing the scale ends it.
-9. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
+9. **The sticker book counts what happened.** The robot's weeks earn what they should and nothing they shouldn't. The book outlasts a new run, an eviction and a copied save, opening an older save counts nothing twice, two tabs take nothing from each other, a save from before the book gets what it can prove, and a book from a newer page is left alone.
+10. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
 
 What no test can say is whether it's fun. That part is yours.
