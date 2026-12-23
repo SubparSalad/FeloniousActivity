@@ -28,9 +28,22 @@ namespace SaveSim
 
 	void FFieldWriter::BeginField(std::uint16_t Tag, EFieldType Type, std::size_t Size)
 	{
-		Bytes::PutU16(Data, Tag);
-		Bytes::PutU8(Data, static_cast<std::uint8_t>(Type));
-		Bytes::PutU32(Data, static_cast<std::uint32_t>(Size));
+		std::uint8_t Header[FieldHeaderSize];
+		Bytes::SetNumber(Header, Tag);
+		Header[2] = static_cast<std::uint8_t>(Type);
+		Bytes::SetNumber(Header + 3, static_cast<std::uint32_t>(Size));
+		Data.insert(Data.end(), Header, Header + FieldHeaderSize);
+	}
+
+	std::size_t FFieldWriter::BeginObject(std::uint16_t Tag)
+	{
+		BeginField(Tag, EFieldType::Object, 0);
+		return Data.size();
+	}
+
+	void FFieldWriter::EndObject(std::size_t Start)
+	{
+		Bytes::SetNumber(Data.data() + Start - 4, static_cast<std::uint32_t>(Data.size() - Start));
 	}
 
 	void FFieldWriter::WriteBool(std::uint16_t Tag, bool Value)

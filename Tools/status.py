@@ -17,13 +17,19 @@ What it writes:
   Saved/Status/index.html    the same as a page for a phone, from Tools/status/page.html
 
 Run it from anywhere:
-  python3 Tools/status.py           writes the summary
-  python3 Tools/status.py --page    also builds the phone page
-  python3 Tools/status.py --check   says whether the summary still matches the repository
+  python3 Tools/status.py --check   says whether the list of parts and the plan still fit the repository
+  python3 Tools/status.py           writes the summary (the daily checks do this, see below)
+  python3 Tools/status.py --page    builds the phone page, and leaves the summary alone
 
-Tools/check-repo.sh runs the check, so GitHub runs it on every push. If it says the summary is
-out of date, run the first line and commit docs/status.md. Progress in Unreal never fails the
-check: it says what's new, and you can bring the summary up to date whenever you like.
+Pull requests don't commit docs/status.md. The summary is made from the whole repository, so
+every pull request that committed its own copy collided with every other one. A pull request
+changes Tools/status/systems.toml or plan.toml, and the summary is brought up to date in one
+place: the daily checks run the second line and commit the page with what they found.
+
+Tools/check-repo.sh runs the check, so GitHub runs it on every push. The check fails when the
+list of parts or the plan names something that isn't there, and when a branch changed the
+summary and left it wrong. A summary that is only behind, because it is still main's copy,
+never fails it, and neither does progress in Unreal: the check says what's new.
 Only the Python standard library is used, and only --page looks at GitHub.
 """
 
@@ -51,6 +57,8 @@ TESTS = f"{PLUGIN}/Tests"
 REPOSITORY = "SubparSalad/FeloniousActivity"
 GITHUB = f"https://github.com/{REPOSITORY}"
 COMMAND = "python3 Tools/status.py"
+MAIN = "origin/main"
+TAKE_MAINS = f"git checkout {MAIN} -- {SUMMARY}"
 
 # What a part can have, in the order it usually gets made.
 FACETS = {"design": "Design", "numbers": "Numbers", "code": "Tested code",
@@ -400,8 +408,9 @@ def write_summary(state):
     lines = [
         "# Where everything stands", "",
         f"What exists for each part of the game, what comes next and which choices are open. `{COMMAND}` makes this "
-        "page from what is really in the repository, so don't edit it by hand: change "
-        "[the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml) and run it again.",
+        "page from what is really in the repository, so don't edit it by hand and leave it out of pull requests: change "
+        "[the list of parts](../Tools/status/systems.toml) or [the plan](../Tools/status/plan.toml), and the daily "
+        "checks bring this page up to date. It can be a day behind.",
         "", UNREAL_STARTS, "", *write_unreal(state), "", UNREAL_ENDS, "",
         "## What exists for each part", "",
         "✅ means it's in the repository, ⬜ means it's still to come, and an empty cell means the part doesn't need it.",
@@ -487,14 +496,34 @@ def without_unreal(text):
     return (text, "") if start < 0 or end < 0 else (text[:start] + text[end:], text[start:end])
 
 
+def changed_here(old):
+    """Whether this branch changed the summary: it is neither the copy main had when the branch
+    started nor main's newest one. Without an origin/main to compare with, nobody can tell."""
+    def on_main(commit):
+        done = subprocess.run(["git", "show", f"{commit}:{SUMMARY}"], cwd=ROOT, capture_output=True)
+        return done.stdout.decode("utf-8", "replace") if done.returncode == 0 else None
+
+    newest = on_main(MAIN)
+    if newest is None:
+        return False
+    started = on_main(git("merge-base", MAIN, "HEAD").strip() or MAIN)
+    return old.encode("utf-8") not in {(copy or "").encode("utf-8") for copy in (newest, started)}
+
+
 def check_summary(summary):
     path = ROOT / SUMMARY
-    old = path.read_text(encoding="utf-8") if path.exists() else ""
+    old = path.read_bytes().decode("utf-8") if path.exists() else ""
     (kept, in_unreal), (now, now_in_unreal) = without_unreal(old), without_unreal(summary)
     if kept != now:
         before, after = kept.split("\n"), now.split("\n")
         gone, new = [line for line in before if line not in after], [line for line in after if line not in before]
-        print(f"  ✗ {SUMMARY} doesn't match the repository any more. Run this, then commit the page: {COMMAND}")
+        if not changed_here(old):
+            print(f"  ✓ Status: the list of parts and the plan fit the repository. {SUMMARY} is {len(gone) + len(new)} "
+                  "line(s) behind, which is fine: the daily checks bring it up to date, and pull requests leave it alone.")
+            return 0
+        print(f"  ✗ {SUMMARY} was changed on this branch and doesn't match the repository. Pull requests leave that "
+              f"page alone, so that they can't collide on it. Take main's copy back: {TAKE_MAINS}")
+        print(f"    (The daily checks are the ones that bring it up to date: {COMMAND}, then commit the page.)")
         for sign, changed in (("-", gone), ("+", new)):
             for line in changed[:4]:
                 print(f"      {sign} {line[:150]}")
@@ -802,8 +831,10 @@ def build_page(state, play):
 
 def main():
     arguments = argparse.ArgumentParser(description="Shows where the whole project stands.")
-    arguments.add_argument("--check", action="store_true", help="only say whether docs/status.md is up to date")
-    arguments.add_argument("--page", action="store_true", help="also build the phone page in Saved/Status/")
+    arguments.add_argument("--check", action="store_true",
+                           help="only say whether the list of parts and the plan fit the repository")
+    arguments.add_argument("--page", action="store_true",
+                           help="build the phone page in Saved/Status/ and leave docs/status.md alone")
     arguments.add_argument("--play", default="", metavar="LINK",
                            help="with --page: the private link to the browser prototype, for a button that opens it")
     options = arguments.parse_args()
@@ -831,11 +862,12 @@ def main():
     summary = write_summary(state)
     if options.check:
         return check_summary(summary)
+    if options.page:
+        build_page(state, options.play)
+        return 0
     (ROOT / SUMMARY).write_text(summary, encoding="utf-8")
     print(f"  ✓ {SUMMARY} is up to date." + (f" {len(state['left'])} new thing(s) aren't sorted into a part yet: "
           f"see the end of the page." if state["left"] else ""))
-    if options.page:
-        build_page(state, options.play)
     return 0
 
 
