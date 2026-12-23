@@ -44,6 +44,20 @@ class SessionReplayTest(StandIns):
         self.assertEqual(len(set(pages)), len(names), pages)
         self.assertEqual(pages[0], str(self.logs / "F1.walk.html"))
 
+    def test_sandbox_runs_at_two_paces_are_reported_apart(self):
+        """Both said Rent=200, so one heading, the first log's, stood over the phone run and the PC run."""
+        build = self.repo / "Tools" / "prototype" / "build"
+        build.mkdir(parents=True)
+        (self.repo / "Tools" / "playtest").mkdir()
+        (self.repo / "Tools" / "prototype" / "web").mkdir()
+        (self.repo / "Tools" / "prototype" / "web" / "plant.js").write_text("", encoding="utf-8")
+        (build / "changed-tables.py").write_text("import pathlib, sys\npathlib.Path(sys.argv[1], 'Data').mkdir(parents=True)\n", encoding="utf-8")
+        logs = {"phone.log": "# numbers Rent=200\n# At phone pace\nfelonious-session 2 rules=Phone seed=7\n",
+                "pc.log": "# numbers Rent=200\nfelonious-session 2 rules=GrowersCut seed=7\n"}
+        for name, text in logs.items():
+            (self.logs / name).write_text(text, encoding="utf-8")
+        self.assertEqual(self.replay(*logs), [["phone.log"], ["pc.log"]])
+
     def test_the_example_report_names_a_log_that_is_still_there(self):
         """It named a file in the build's scratch folder, which is removed when the script ends."""
         asked = self.replay("--example", "casual")
