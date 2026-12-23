@@ -51,6 +51,7 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 | What does one player's arrest do to a friend still at home? (a later version) | **They carry on, shared cash pays** | Today's orders stay, your friend can still sell, and getting you out comes from the cash you share. It confirms what the rules already assumed, and settles who pays ([the co-op plan](../multiplayer.md)) |
 | Should one giant cash deposit be enough to start a police case? (a later version) | **No, but it goes on file** | As now: the bank reports it, and it counts heavily once police look at you for something else |
 | When can players start buying gear to grow bigger? | **Any time, if they can pay** | Picked at 23:23 UTC on 23 December. Pots, lamps and the tent are on sale from the first morning, one by one, and money is the only gate. It replaces gear that opened with the numbers on the phone. [The design](../proposals/lamps-and-gear.md) |
+| Who buys the bud once your grow outgrows your regulars? | **Regulars order bigger bags** | Picked at 23:37 UTC on 23 December. As your name grows, regulars ask for halves and ounces at a lower price per gram. Val stays at 28 g a week for $4. [The rule and its numbers](../proposals/lamps-and-gear.md#regulars-order-bigger-bags) |
 | Is hitting the exact weight on the scale a skill? | **Yes, but after the growing steps** | [Bud by bud](../mechanics/01-bud-by-bud.md) is built once drying, curing and the rest are done, and before the demo goes out. It is idea D1 in [similar games](../research/similar-games.md), and it replaces holding Add |
 
 ## The two strains the demo starts with
@@ -86,7 +87,7 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 **My picks, easy to change:**
 
 - The edge starts at 60% of the middle's light. It becomes a number in the equipment table, one for each lamp. (The design found a better way to say it: half the light as far to the side as the lamp hangs high.)
-- Plants under one lamp share its timer. An autoflower [still flowers on 12 hours of light but gives less](https://ilovegrowingmarijuana.com/growing/best-light-schedule-for-autoflowers), so growing both kinds well is a reason to buy the second lamp.
+- Plants under one lamp share its timer. An autoflower [still flowers on 12 hours of light but gives less](https://ilovegrowingmarijuana.com/growing/best-light-schedule-for-autoflowers), so growing both kinds well is a reason to buy the tent, which has its own timer. (Two lamps in the closet share one: a lamp left on breaks the night for the plant beside it.)
 - The tent, the pot and the lamp are sold one by one, so each is its own step up.
 
 **The design is written:** [lamps, pots and buying gear](../proposals/lamps-and-gear.md), with twelve small steps to build it and [its own list of picks](lamps-and-gear.md). Nothing is built yet. Today's game has one pot, and works out light from the lamp's height alone. The note on the 200-watt lamp's row in `DT_Equipment.csv`, "Lights both plants in the tent. LightOutput is per plant", has to change with it.

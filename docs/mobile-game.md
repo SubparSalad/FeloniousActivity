@@ -366,11 +366,11 @@ One pull request each, in this order, each playable alone in the browser. Rules 
 ### Assumptions, yours to reverse
 
 1. **The order,** and that all nine specials are in. Dropping one is deleting its row.
-2. **Decided by the developer, 23 December 2026: gear is on sale at any time, if you can pay.** It replaces my pick, a catalog paced by the numbers on the phone. Measured, a careful player has bought one of everything within three weeks, so pairs of bigger lamps, new regulars and better bud have to carry the rest of the month ([the ledger](proposals/lamps-and-gear.md#does-it-pay-computed)).
+2. **Decided by the developer, 23 December 2026: gear is on sale at any time, if you can pay.** It replaces my pick, a catalog paced by the numbers on the phone. Measured, a careful player can own the full closet on day 1 and the tent on day 8. The tent starts to pay when regulars order bigger bags, which the developer picked the same day ([the rule and the ledger](proposals/lamps-and-gear.md#regulars-order-bigger-bags)).
 3. **New regulars are certain, not lucky:** two fair bags, one new number a week at most, six in all.
 4. **Decided by the developer, 23 December 2026: plants share a lamp,** by real light rules, and the game is about buying equipment and growing bigger ([the light rule](to-review/open-choices.md#lighting-more-than-one-plant)). The days and money above were measured as if a kit doubled the harvest. [Lamps, pots and buying gear](proposals/lamps-and-gear.md) measured them again.
 5. **The card is a bookmark.** The hard way, where a lost flat in week six means day 1 again, is how the first fortnight plays and stays so.
-6. **Moving up at $4,000,** up from $1,000. It's the price of a sticker now and no longer the end of the game. With the gear on sale from day 1 a careful player has $1,000 by day 20 to 27, and passes $4,000 between the cards of day 42 and day 56 ([the ledger](proposals/lamps-and-gear.md#does-it-pay-computed)). The number is set when that gear is built.
+6. **Moving up at $4,000,** up from $1,000. It's the price of a sticker now and no longer the end of the game. With the gear on sale from day 1 and bigger bags from day 15, a careful player has $1,000 by day 27 to 33, and passes $4,000 between the cards of day 42 and day 56 ([the ledger](proposals/lamps-and-gear.md#does-it-pay-computed)). The number is set when that gear is built.
 7. **Two game days per real day** is the pace everything above is spread over.
 
 ### Ways not taken
