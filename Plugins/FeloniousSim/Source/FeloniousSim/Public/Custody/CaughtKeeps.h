@@ -48,7 +48,7 @@ namespace CustodySim
 		EconomySim::FEconomy* Economy = nullptr;
 		const EconomySim::FSetup* Setup = nullptr;
 		CashSim::FBricks* JarBricks = nullptr;       // the banded part of the jar
-		std::vector<CraftSim::FBag>* Bags = nullptr; // sealed bags at home, not in the stash
+		std::vector<CraftSim::FBag>* Bags = nullptr; // sealed bags at home, not in the stash, and not a bag a haggling customer holds (the order has that one)
 		StashSim::FStash* Stash = nullptr;
 		const StashSim::FData* StashData = nullptr;
 		LaunderingSim::FMoney* Money = nullptr;
@@ -59,7 +59,8 @@ namespace CustodySim
 		const PropertySim::FData* PropertyData = nullptr;
 		FrontSim::FFronts* Fronts = nullptr;         // the businesses you run
 		const FrontSim::FData* FrontData = nullptr;
-		// Somebody who plays here was not arrested: the customer they're serving and tonight's order stay.
+		// Somebody who plays here was not arrested: the customer they're serving and today's orders that were
+		// already texted stay, and those customers aren't scared off. An assumption the developer can reverse.
 		bool bSomebodyStillHome = false;
 	};
 
@@ -106,7 +107,8 @@ namespace CustodySim
 	// The player won't be home before HomeDay. Call it when they go inside, with the day the
 	// events said, and again if a sentence makes it longer. In co-op, where the world never
 	// jumps, that is today. Everybody has heard, so nobody knocks at an empty room: open orders
-	// are off and nobody texts before that day. Once for each time they go in.
+	// are off and nobody texts before that day. Once for each time they go in. With somebody still
+	// home (bSomebodyStillHome) the customer at the door and today's orders already texted stay.
 	void WhileAway(const FHoldings& Has, const FCustody& Custody, const FData& Data, int HomeDay, int RentBill);
 
 	// The bills only: home on HomeDay, with the days of grace after it, and what was late is one

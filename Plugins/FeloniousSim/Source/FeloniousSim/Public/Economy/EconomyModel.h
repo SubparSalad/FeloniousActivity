@@ -388,7 +388,7 @@ namespace EconomySim
 	bool AnswerDoor(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);
 
 	// Hands a bag through the chain to the customer at the door for this order.
-	// Who has the bag afterwards: on Sold it's theirs; on NotAtDoor, BagTooLight and WalkedAway it
+	// Who has the bag afterwards: on Sold it's theirs; on NotAtDoor, BagTooLight, AnswerFirst and WalkedAway it
 	// never left your hands. On Haggling it is on the order (FOrder::Bag) while they wait for your
 	// answer: whoever handed it over keeps it out of the player's hands until the order ends, so it
 	// can't be shown to a second customer meanwhile, and no other bag is taken for this order. The

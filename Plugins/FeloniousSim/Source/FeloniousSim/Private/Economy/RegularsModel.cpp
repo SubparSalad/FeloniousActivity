@@ -1005,7 +1005,7 @@ namespace EconomySim
 
 	bool SetElsewhere(FEconomy& Economy, const FSetup& Setup, int Customer, bool bElsewhere)
 	{
-		if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Regulars.size())
+		if (Economy.bEvicted || !Setup.Trust.bEnabled || !IsCustomer(Setup, Customer) || Customer >= static_cast<int>(Economy.Regulars.size())
 			|| RegularOf(Economy, Customer).bElsewhere == bElsewhere)
 		{
 			return false;

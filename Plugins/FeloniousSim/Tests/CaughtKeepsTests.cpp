@@ -1442,6 +1442,25 @@ SIM_TEST("money that comes back from court never takes the bank past what it can
 	EXPECT_TRUE(PurseOf(Story.Has()) == Purse, "and what didn't fit came back as cash, so not a cent is lost");
 }
 
+SIM_TEST("after eviction an arrest scares off no regulars: nobody's trust moves and nobody says goodbye")
+{
+	FData Data = Custody2().Data;
+	Data.Rules.bEnabled = true;
+	FPlayer Player;
+	Player.Economy.bEvicted = true;
+	const std::vector<EconomySim::FRegular> Before = Player.Economy.Regulars;
+	FHoldings Has = Player.Has();
+	FHeard Heard;
+	const SkillSim::FCarryover None; // nothing is kept, so in a run that is still going every regular is scared off
+	const FLost Lost = TakeFor(Has, Data, None, ECaught::None, ECaught::Jail, Heard);
+	bool bSame = Before.size() == Player.Economy.Regulars.size();
+	for (size_t Index = 0; bSame && Index < Before.size(); ++Index)
+	{
+		bSame = Before[Index].Trust == Player.Economy.Regulars[Index].Trust && Before[Index].WellDay == Player.Economy.Regulars[Index].WellDay;
+	}
+	EXPECT_TRUE(Lost.Regulars == 0 && Heard.Economy.empty() && bSame, "the run is over: no regular is lost, texts or changes");
+}
+
 SIM_TEST("an arrest with somebody still home keeps the customer being served and tonight's order, and they can still be served")
 {
 	using EconomySim::EOrderStatus;
@@ -1482,9 +1501,10 @@ SIM_TEST("an arrest with somebody still home keeps the customer being served and
 		const SkillSim::FCarryover None; // nothing is kept, so every regular is scared off
 		const FLost Lost = TakeFor(Has, Data, None, ECaught::None, ECaught::Jail, Heard);
 		EXPECT_TRUE(Lost.Regulars > 0, "some regulars are scared off");
-		for (EconomySim::FRegular& Regular : Player.Economy.Regulars)
+		if (bHome)
 		{
-			Regular.Trust = 100.0;
+			EXPECT_TRUE(std::none_of(Heard.Economy.begin(), Heard.Economy.end(), [](const EconomySim::FEvent& Event) { return Event.Customer >= 0 && Event.Customer <= 3; }),
+				"nobody the partner is serving or expecting tonight is scared off or says goodbye");
 		}
 		WhileAway(Has, NewCustody(1, Now), Data, Today + 5, 0);
 		const auto Has_ = [&](int Id)

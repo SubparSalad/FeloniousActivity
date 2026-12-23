@@ -2454,4 +2454,5 @@ SIM_TEST("after eviction nobody remembers anything new")
 	const FEconomy Before = Economy;
 	EXPECT_TRUE(RecordTrustEvent(Economy, V3(), Kai, ETrustEvent::LightBag, 1.f, Events) == 0.0, "no trust change");
 	EXPECT_TRUE(SameState(Before, Economy) && Events.empty(), "nothing recorded");
+	EXPECT_TRUE(!SetElsewhere(Economy, V3(), Kai, true) && !RegularOf(Economy, Kai).bElsewhere, "and nobody starts buying from a rival");
 }

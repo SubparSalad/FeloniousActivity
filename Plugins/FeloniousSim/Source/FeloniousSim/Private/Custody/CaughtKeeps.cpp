@@ -68,15 +68,22 @@ namespace CustodySim
 			return Has.bSomebodyStillHome && (bAtTheDoor || bTonight);
 		}
 
+		// Whoever stands at the partner's door, or is expected there tonight, isn't among those who hear and stay away.
+		bool IsServedByWhoeverIsHome(const FHoldings& Has, int Customer)
+		{
+			return std::any_of(Has.Economy->Orders.begin(), Has.Economy->Orders.end(),
+				[&Has, Customer](const EconomySim::FOrder& Order) { return Order.Customer == Customer && StaysForWhoeverIsHome(Has, Order); });
+		}
+
 		// The regulars who trust you least stop texting. Their last text is the model's own. Whoever
 		// trusted you most comes back first, one every RegularBackDays, a little warier than you met them.
 		int LoseRegulars(const FHoldings& Has, const FData& Data, double Share, FHeard& OutHeard)
 		{
 			EconomySim::FEconomy& Economy = *Has.Economy;
 			const EconomySim::FSetup& Setup = *Has.Setup;
-			if (!Setup.Trust.bEnabled || Share >= 1.0)
+			if (Economy.bEvicted || !Setup.Trust.bEnabled || Share >= 1.0)
 			{
-				return 0; // nobody remembers anything before demo version 3
+				return 0; // nobody remembers anything before demo version 3, or once the run is over
 			}
 			const double Stops = static_cast<double>(Setup.Trust.Rules.StopsOrderingBelowTrust);
 			const int Today = CaseSim::DayOf(Economy.Minute);
@@ -91,7 +98,7 @@ namespace CustodySim
 					{
 						++Waiting;
 					}
-					else if (!Regular.bElsewhere) // whoever buys from a rival crew has already gone
+					else if (!Regular.bElsewhere && !IsServedByWhoeverIsHome(Has, static_cast<int>(Index))) // whoever buys from a rival crew has already gone
 					{
 						Texting.push_back(Index);
 					}
