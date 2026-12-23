@@ -1,6 +1,6 @@
 # To review: assets that match
 
-Choices made without asking, while looking for free assets, on 23 December 2026. Nothing was bought and nothing is in the game yet. Each choice is easy to change. The full list is in [free assets](../research/free-assets.md).
+Choices made without asking, while looking for free assets, on 23 December 2026. Nothing was bought and nothing is in the game yet. Each choice is easy to change. **Answered so far: the sounds (choice 4).** The full list is in [free assets](../research/free-assets.md).
 
 ## 1. Real and worn, or plain and simple
 
@@ -40,15 +40,17 @@ Choices made without asking, while looking for free assets, on 23 December 2026.
 
 **To change it:** nothing is built yet. The street lamp looks a bit old-world. A plainer one, `street_lamp_02`, is in the same library (not tried).
 
-## 4. Our own music
+## 4. The free sounds, and our own music
 
-**Picked:** no free music. [Every song is original](../audio/README.md) stays the rule.
+**The sounds: accepted for now.** You listened on 23 December 2026 and said: "I'm liking them, let it ride for now". All the picks in [more sounds found](../research/free-assets.md#more-sounds-found) stand. They aren't in the game yet.
 
-**Why:** that rule was already made, and version one has no score. New free sounds are different: they fill real gaps, such as water into soil and the zip bag.
+**Picked for the music:** no free music. [Every song is original](../audio/README.md) stays the rule.
 
-**The other option:** seven free lo-fi loops by one composer, for the title screen and the calm days. They start at 1:56 of the sound preview in the project's Library, `asset-match/sounds-preview.mp3`. **Nobody has listened to it yet, so your ears decide.**
+**Why:** that rule was already made, and version one has no score.
 
-**To change it:** say which loop you like.
+**The other option:** seven free lo-fi loops by one composer, for the title screen and the calm days. They start at 1:56 of the sound preview in the project's Library, `asset-match/sounds-preview.mp3`. You didn't name one, so our own music stays.
+
+**To change it:** say which loop you want, and where.
 
 ## 5. Spend nothing now
 

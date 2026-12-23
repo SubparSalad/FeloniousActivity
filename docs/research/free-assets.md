@@ -1,6 +1,6 @@
 # Free assets: what to use, and when
 
-*Checked on 23 December 2026. No account was made, no terms were accepted and nothing was bought. The models and surfaces have been tried in test pictures. **Nobody has listened to any sound, and nothing has been tried in Unreal.** This isn't legal advice.*
+*Checked on 23 December 2026. No account was made, no terms were accepted and nothing was bought. The models and surfaces have been tried in test pictures. The director has listened to the sounds and likes them for now. **Nothing has been tried in Unreal.** This isn't legal advice.*
 
 Everything in the tables may be used in a game that's sold, except that [the Fab library picks](#from-the-directors-fab-library) still need their licenses checked. Each license was read on the page linked here. Open source code from other games is in [similar games](similar-games.md#open-source-what-we-can-use-and-what-we-can-only-learn-from) and isn't repeated.
 
@@ -114,7 +114,7 @@ The browser game has been trying them since 23 December 2026 ([what plays where]
 
 ### More sounds found
 
-These close the three gaps this page used to have: water into soil, a plastic zip bag and a yawn. Each page showed CC0. They were chosen by measuring them, **not by listening**.
+These close the three gaps this page used to have: water into soil, a plastic zip bag and a yawn. Each page showed CC0. They were chosen by measuring them. The director then listened on 23 December 2026: "I'm liking them, let it ride for now". So **these are the picks**, until something better turns up. They aren't in the game yet.
 
 | For | Take | Watch for |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ These close the three gaps this page used to have: water into soil, a plastic zi
 | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) | Browser: `Tap`, `Refuse`, `StepDone`, `Tally` | Clean interface clicks | Any (plain files) | "Creative Commons CC0" | No | Yes | Use |
 | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) (rubberduck) | Browser: `Creak`, `DoorClose`, `Paper` | Recorded on a phone, so check the quality | Any | "CC0" | No | Yes | Try |
 | [Sonniss GDC bundles](https://sonniss.com/gameaudiogdc/) | Pouring, bags, rain, street (not checked file by file) | Professional recordings, large | Any | "personal and commercial projects", "without attribution" | No | **No** | Later, kept outside git until the repository is private |
-| [HoliznaCC0 lo-fi](https://opengameart.org/content/happy-lo-fi-lofi-collection), [second set](https://opengameart.org/content/sad-lo-fi-lofi-collectioni) | Nothing. The backup if we ever want music that isn't ours | One composer, slow and calm. Seven loops were cut and are in the preview, unheard | Any | "public domain Cc0" | No | Yes | Backup only |
+| [HoliznaCC0 lo-fi](https://opengameart.org/content/happy-lo-fi-lofi-collection), [second set](https://opengameart.org/content/sad-lo-fi-lofi-collectioni) | Nothing. The backup if we ever want music that isn't ours | One composer, slow and calm. Seven loops were cut and are in the preview | Any | "public domain Cc0" | No | Yes | Backup only |
 | [Kevin MacLeod](https://incompetech.com/music/royalty-free/faq.html) | Radio and score | Big catalogue, no track picked | Any | "Creative Commons: By Attribution 4.0" | **Yes** | Yes, with credit | Only if a track beats ours |
 | [Indie Meditations](https://opengameart.org/content/indie-meditations-free-music-pack) (YannZ) | Calm-day music | Not listened to | Any | "CC BY 4.0" | **Yes** | Yes, with credit | Maybe |
 
@@ -177,7 +177,7 @@ Worth knowing, not worth buying now:
 | [Weed plant that grows, for Blender](https://cgtrader.com/3d-models/plant/pot-plant/weed-plant-growing-animation-in-blender) (Tikodev) | Free, with an account | Seedling to full plant. The model can't go in the repository, so ours is safer. Good to study |
 | [Post-Soviet furniture](https://mef1sto.itch.io/post-soviet-furniture-pack-vol1) (Mef1Sto) | $12.99, or $27.99 for all five packs | Good and realistic, but glossy. Your Fab library already has what looks like the living room set |
 | [Universal Animation Library 2, full version](https://quaternius.itch.io/universal-animation-library-2) | $14.99 or more | Moves for Unreal characters. CC0, so it may go in the repository. Try the free 42 first |
-| [Game audio bundle](https://gamedev.tv/bundles/ovanti-2026-game-audio-bundle) (Ovani) | $30 | Only if the free sounds disappoint once you've heard them |
+| [Game audio bundle](https://gamedev.tv/bundles/ovanti-2026-game-audio-bundle) (Ovani) | $30 | Not needed: you like the free sounds |
 | [Low Poly Retro Apartments](https://cgtrader.com/3d-models/interior/house-interior/low-poly-retro-apartments-interiors-pack) | $99.90 | **No.** I saw it: a bright dollhouse look that clashes |
 | [Synty](https://syntystore.com) city, shops, police and people packs | $19.99 to $299.99 | **No.** Cartoon shapes and strong colors, and the files must stay private |
 
