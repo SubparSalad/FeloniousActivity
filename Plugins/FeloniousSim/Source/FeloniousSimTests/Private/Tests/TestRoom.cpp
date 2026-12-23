@@ -2,7 +2,11 @@
 
 #include "Tests/TestRoom.h"
 
+#include "Core/GameRulesRow.h"
+#include "Economy/EconomyComponent.h"
+#include "Economy/EconomyDataRows.h"
 #include "GameFramework/Actor.h"
+#include "Growing/EquipmentRow.h"
 #include "Growing/PlantDataRows.h"
 #include "Growing/PlantGrowthComponent.h"
 #include "Growing/ProductBatchComponent.h"
@@ -58,6 +62,19 @@ namespace SimTests
 		return Strains.IsValid() && Rules.IsValid();
 	}
 
+	bool FMoneyTables::Read(FAutomationTestBase& Test)
+	{
+		GameRules = ReadTable(Test, TEXT("Core/DT_GameRules.csv"), FGameRulesRow::StaticStruct());
+		Customers = ReadTable(Test, TEXT("Economy/DT_Customers.csv"), FCustomerRow::StaticStruct());
+		PackageSizes = ReadTable(Test, TEXT("Economy/DT_PackageSizes.csv"), FPackageSizeRow::StaticStruct());
+		GradePrices = ReadTable(Test, TEXT("Economy/DT_GradePrices.csv"), FGradePriceRow::StaticStruct());
+		Bills = ReadTable(Test, TEXT("Economy/DT_Bills.csv"), FBillRow::StaticStruct());
+		TrustRules = ReadTable(Test, TEXT("Economy/DT_TrustRules.csv"), FTrustRulesRow::StaticStruct());
+		TrustEvents = ReadTable(Test, TEXT("Economy/DT_TrustEvents.csv"), FTrustEventRow::StaticStruct());
+		return GameRules.IsValid() && Customers.IsValid() && PackageSizes.IsValid() && GradePrices.IsValid()
+			&& Bills.IsValid() && TrustRules.IsValid() && TrustEvents.IsValid();
+	}
+
 	bool FRoom::Open(FAutomationTestBase& Test, const FPlantTables& Tables, const TCHAR* StrainRow, bool bSave)
 	{
 		// The save lives on the game instance, so the room needs one, as the real game has.
@@ -65,12 +82,8 @@ namespace SimTests
 
 		Pot = AddPot(Test, Tables, StrainRow, bSave);
 
-		AActor& TrayActor = Spawner.SpawnActor<AActor>();
-		Tray = NewObject<UProductBatchComponent>(&TrayActor);
-		Tray->RulesTable = Tables.Rules.Get();
-		Tray->bSaveAndLoad = bSave;
-		Tray->SaveId = TEXT("TestTray");
-		return Start(Test, TrayActor, *Tray) && Pot != nullptr;
+		Tray = AddTray(Test, Tables, bSave);
+		return Pot != nullptr && Tray != nullptr;
 	}
 
 	UPlantGrowthComponent* FRoom::AddPot(FAutomationTestBase& Test, const FPlantTables& Tables, const TCHAR* StrainRow, bool bSave, bool bLampFirst)
@@ -90,15 +103,60 @@ namespace SimTests
 		return Start(Test, Actor, *Plant) ? Plant : nullptr;
 	}
 
+	UProductBatchComponent* FRoom::AddTray(FAutomationTestBase& Test, const FPlantTables& Tables, bool bSave)
+	{
+		AActor& Actor = Spawner.SpawnActor<AActor>();
+		UProductBatchComponent* Batch = NewObject<UProductBatchComponent>(&Actor);
+		Batch->RulesTable = Tables.Rules.Get();
+		Batch->bSaveAndLoad = bSave;
+		Batch->SaveId = TEXT("TestTray");
+		return Start(Test, Actor, *Batch) ? Batch : nullptr;
+	}
+
+	UEconomyComponent* FRoom::AddMoney(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave)
+	{
+		AActor& Actor = Spawner.SpawnActor<AActor>();
+		UEconomyComponent* Money = NewObject<UEconomyComponent>(&Actor);
+		Money->GameRules.DataTable = Tables.GameRules.Get();
+		Money->GameRules.RowName = FName(TEXT("VersionOne"));
+		Money->Customers = Tables.Customers.Get();
+		Money->PackageSizes = Tables.PackageSizes.Get();
+		Money->GradePrices = Tables.GradePrices.Get();
+		Money->Bills = Tables.Bills.Get();
+		Money->TrustRules.DataTable = Tables.TrustRules.Get();
+		Money->TrustRules.RowName = FName(TEXT("Demo"));
+		Money->TrustEvents = Tables.TrustEvents.Get();
+		Money->Seed = 7;
+		Money->bSaveAndLoad = bSave;
+		return Start(Test, Actor, *Money) && Test.TestTrue(TEXT("The money side found its tables"), Money->GetView().bReady) ? Money : nullptr;
+	}
+
 	void FRoom::HangLamp(UPlantGrowthComponent& Plant)
 	{
-		// The numbers only have to grow a plant: the real lamp's are in DT_Equipment, whose row
-		// type is the game's and not this plugin's.
+		MoveLamp(Plant, Plant.GetLampStartNotch(StarterLamp()));
+	}
+
+	void FRoom::MoveLamp(UPlantGrowthComponent& Plant, int32 Notch)
+	{
+		const FEquipmentRow Row = StarterLamp();
 		FGrowLampLight Lamp;
-		Lamp.LightOutput = 0.35f;
-		Lamp.BestDistanceCm = 40.f;
-		Lamp.BurnDistanceCm = 25.f;
-		Plant.SetLamp(Lamp, 80.f, true);
+		Lamp.LightOutput = Row.LightOutput;
+		Lamp.BestDistanceCm = Row.BestDistanceCm;
+		Lamp.BurnDistanceCm = Row.BurnDistanceCm;
+		Plant.SetLamp(Lamp, Row.HangMinCm + static_cast<float>(Notch) * Row.HangStepCm, true);
+	}
+
+	FEquipmentRow FRoom::StarterLamp()
+	{
+		FEquipmentRow Row;
+		Row.LightOutput = 0.35f;
+		Row.BestDistanceCm = 40.f;
+		Row.BurnDistanceCm = 25.f;
+		Row.HangStartCm = 80.f;
+		Row.HangMinCm = 25.f;
+		Row.HangMaxCm = 140.f;
+		Row.HangStepCm = 5.f;
+		return Row;
 	}
 
 	void FRoom::LookAfter(UPlantGrowthComponent& Plant, int32 Hours)

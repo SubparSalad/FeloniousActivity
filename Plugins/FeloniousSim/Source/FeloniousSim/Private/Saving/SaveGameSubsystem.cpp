@@ -386,7 +386,12 @@ bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 void USaveGameSubsystem::WatchForManyWrites()
 {
 	// Each write here waits for the disk. One or a few are nothing, but 200 pots saving one by
-	// one is a hitch, so the log says once that they should share a save action.
+	// one is a hitch, so the log says once that they should share a save action. Unreal's own
+	// tests play whole days in one frame on purpose, and Unreal can fail a test for a warning.
+	if (GIsAutomationTesting)
+	{
+		return;
+	}
 	constexpr int32 TooMany = 20;
 	if (WriteFrame != GFrameCounter)
 	{

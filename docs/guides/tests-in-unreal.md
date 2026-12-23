@@ -29,6 +29,7 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | **Data: Imported tables match their CSV files** | Compares every table in `Content/FeloniousActivity` whose name starts with `DT_` with the CSV of the same name | You changed a number in the CSV and forgot to **Reimport**, or a table was imported under another name |
 | **Pot: Grows for 100 in-game days** | Puts a pot of Short Notice in an empty test world and looks after it, hour by hour, for 100 days. (`Tools/test-sim.sh` does it for every strain) | The Plant Growth component losing hours, water or the lamp on the way to the rules |
 | **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray, then tries to cut a second one into the same tray | Product that disappears, is made twice, or is written over |
+| **Save: The lamp hangs where it was left** | Raises the lamp, closes, opens it again (once with the pot starting first, once with the lamp), and compares the plant with one whose lamp was raised once and then left alone | A lamp that drops back to its day-1 height on every load and burns a tall plant |
 | **Save: The pot and the tray come back** | Grows half a plant, closes, opens it again (once with the lamp starting before the pot), ripens and harvests it, closes and opens once more | Anything that isn't saved, or comes back different |
 | **Save: A renamed strain does not lose the plant** | Loads a save whose strain is missing from the table, then puts the name back | A save that gets overwritten because it couldn't be read |
 | **Save: A game that was only opened and closed leaves nothing to continue** | Opens the save and closes it twice without starting a run | A **Continue** button with no run behind it |
@@ -109,9 +110,10 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
      ✓ FeloniousActivity.Save.A stand-in plant can't be harvested
      ✓ FeloniousActivity.Save.After a delete that could not finish the save still reads back what is saved next
      ✓ FeloniousActivity.Save.Buds with a number too big to save keep their last save
+     ✓ FeloniousActivity.Save.The lamp hangs where it was left
      ✓ FeloniousActivity.Save.The pot and the tray come back
 
-   All 15 tests passed.
+   All 16 tests passed.
    ```
 
 It only says that when every test in the code really ran. A test that was skipped, didn't finish, or passed while something logged an error gets a ✗ too.

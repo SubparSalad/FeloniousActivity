@@ -929,7 +929,7 @@ PLANTED = [
     ("a model name that is one of Unreal's macros", "Private/Heat/HeatModel.cpp", "\tint DayOf(std::int64_t Minute)", "\tint check(int Value, int Other) { return Value + Other; }\n\tint DayOf(std::int64_t Minute)", "check"),
     # The last two need every file, because the function could be in any of them.
     ("a function that was never written", "Private/Heat/HeatModel.cpp", "\tint DayOf(std::int64_t Minute)", "\tint DayOfRun(std::int64_t Minute)", NEVER_WRITTEN),
-    ("a function another module keeps to itself", f"{TESTS}/Private/Tests/TestRoom.cpp", "\t\tPlant.SetLamp(Lamp, 80.f, true);", "\t\tif (PlantSim::IsUsableLamp(PlantSim::FLamp(), 80.f)) { Plant.SetLamp(Lamp, 80.f, true); }", KEPT_PRIVATE),
+    ("a function another module keeps to itself", f"{TESTS}/Private/Tests/TestRoom.cpp", "\t\tMoveLamp(Plant, Plant.GetLampStartNotch(StarterLamp()));", "\t\tif (PlantSim::IsUsableLamp(PlantSim::FLamp(), 80.f)) { MoveLamp(Plant, 11); }", KEPT_PRIVATE),
 ]
 
 
