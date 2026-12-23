@@ -284,7 +284,7 @@ Sound captions: the event that plays a sound also calls `Show Sound Caption` wit
 
 Because the settings are a table, you build **one row widget, not 21 rows**.
 
-1. Import `DT_Settings` and `DT_SettingOptions`, with the structs in [row-structs.md](../Data/row-structs.md#uisettingsrowsh).
+1. Import `DT_Settings` and `DT_SettingOptions`, with the row types the simulation plugin brings: **Setting Row** and **Setting Option Row** ([where they live](../Data/row-structs.md#settings-and-caption-rows-in-the-felonioussim-plugin)).
 2. `WBP_SettingRow` has the name on the left, and on the right a **Widget Switcher** with three faces: slider, ‹ choice ›, and a button for pages. On and Off are just a choice of two.
 3. `WBP_Settings` has the four tabs, a **Scroll Box**, one line of help text, **Defaults** and **Back**. Opening a tab clears the Scroll Box and adds one `WBP_SettingRow` for each table row with that **Tab** and a **Version** this build has.
 4. Claude writes `Apply Setting`: one function with a **Switch on Name** that does the work for each row. A row nobody handles should print a red warning, so a setting can't silently do nothing.
