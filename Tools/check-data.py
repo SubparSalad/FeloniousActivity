@@ -387,6 +387,9 @@ TABLES = {
         "PhoneRebuzzGameMinutes": ("int", 1, 1440),
         "PhoneRebuzzTimes": ("int", 0, 20),
         "BagTextDelayGameMinutes": ("int", 0, 1440),
+        "RefuseBelowSafety": ("num", 0, 100),
+        "BranchGrams": ("num", 0, 1000),
+        "BranchQuality": ("num", 0, 1),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {

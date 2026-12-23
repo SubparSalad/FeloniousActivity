@@ -424,7 +424,8 @@ SIM_TEST("the Unreal row structs have every column the economy model reads, and 
 	};
 	Check(Rules, "FGameRulesRow", { "DemoVersion", "StartDayOfWeek", "WakeUpHour", "NightStartHour", "StartingCashUSD",
 		"StartingPricePerGramUSD", "PlayerMinPricePerGramUSD", "PlayerMaxPricePerGramUSD", "EvictionDaysLate",
-		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes", "Slices", "bPriceFollowsScore" });
+		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes", "Slices", "bPriceFollowsScore",
+		"RefuseBelowSafety", "BranchGrams", "BranchQuality" });
 	Check(Rows, "FCustomerRow", { "Version", "UsualOrder", "OrdersPerWeek", "FirstDay", "PaysPerGramUSD", "HaggleLimitPerGramUSD",
 		"WalkAwayChanceAtLimit", "LightBagToleranceGrams", "WeeklyBudgetUSD", "PayDay" });
 	Check(Rows, "FPackageSizeRow", { "Version", "Grams", "StreetPriceUSD" });
@@ -1648,4 +1649,57 @@ SIM_TEST("a regular who finds the bud worse than its price names theirs once: ta
 	EXPECT_TRUE(OfferBag(Greedy, Cut(), Order, Weak, Events) == EOfferResult::WalkedAway, "a price too high even for the usual bud sends them off");
 	FEconomy Old = WithCustomerAtDoor(Lenny, Dollars(20.0), 1, Order);
 	EXPECT_TRUE(OfferBag(Old, Setup(), Order, Weak, Events) == EOfferResult::WalkedAway, "version one is as it was");
+}
+
+// ---- The grower's cut: a moldy bag at the door, and the Plumber's branch (same design page)
+
+SIM_TEST("in the grower's cut a moldy bag is refused at the door and stays yours; version one takes it as before")
+{
+	const int Lenny = Customer("Lenny");
+	const FCents Price = CustomerRow("Lenny").PaysPerGram; // a price they pay without a word
+	const float Line = Cut().Rules.RefuseBelowSafety;
+	EXPECT_TRUE(Line > 0.f && Setup().Rules.RefuseBelowSafety == 0.f, "only the cut's preset has a line");
+	FBag Moldy = Bag(UsualGrams(Lenny));
+	Moldy.Safety = Line - 1.f;
+
+	FEvents Events;
+	int Order = 0;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, Price, 1, Order);
+	const FCents Cash = Economy.Cash;
+	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Moldy, Events) == EOfferResult::BagMoldy, "a moldy bag is refused");
+	const FOrder* Open = FindOrder(Economy, Order);
+	EXPECT_TRUE(Events.empty() && Economy.Cash == Cash && Economy.Today.BagsSold == 0 && Open != nullptr
+		&& Open->Status == EOrderStatus::AtDoor && Open->Bag.Grams == 0.f, "nothing changes: they're still at the door");
+	Moldy.Safety = std::nanf("");
+	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Moldy, Events) == EOfferResult::BagMoldy, "a safety that isn't a number is refused too");
+	Moldy.Safety = Line;
+	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Moldy, Events) == EOfferResult::Sold, "a bag right on the line sells");
+
+	FBag Crumb = Bag(0.1f);
+	Crumb.Safety = 0.f;
+	Economy = WithCustomerAtDoor(Lenny, Price, 1, Order);
+	EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Crumb, Events) == EOfferResult::BagTooLight, "the weight is looked at first");
+	Moldy.Safety = 0.f;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), Order, Moldy, Events) == EOfferResult::Sold, "version one is as it was");
+}
+
+SIM_TEST("the grower's cut comes with a branch from the Plumber, about an eighth once dry; version one with none")
+{
+	const FRules& Rules = Cut().Rules;
+	const int Eighth = CutData().PackageIndex("Eighth");
+	EXPECT_TRUE(Eighth >= 0, "the cut sells eighths");
+	EXPECT_NEAR(Rules.BranchGrams, Eighth >= 0 ? Cut().PackageSizes[static_cast<size_t>(Eighth)].Grams : 0.f, 0.5, "about an eighth once dry");
+
+	const PlantSim::FStrain& Strain = PlantData().Strain("ShortNotice");
+	const PlantSim::FRules& Plants = PlantData().RulesRow("GrowersCut");
+	PlantSim::FBatch Branch;
+	EXPECT_TRUE(PlantSim::GiftBranch(Strain, Plants, Rules.BranchGrams, Rules.BranchQuality, Branch), "a page can hang it");
+	EXPECT_NEAR(Branch.DryGrams / (1.f - Plants.DryMoisture), Rules.BranchGrams, 1e-4, "it dries to the preset's weight");
+	EXPECT_GT(PlantSim::WeightGrams(Branch), Rules.BranchGrams, "it comes fresh cut, so it weighs more today");
+	EXPECT_TRUE(!PlantSim::GiftBranch(Strain, Plants, Setup().Rules.BranchGrams, Setup().Rules.BranchQuality, Branch), "version one gives no branch");
+
+	FSetup Odd = Cut();
+	Odd.Rules.BranchQuality = 0.f;
+	Odd.Rules.RefuseBelowSafety = 170.f;
+	EXPECT_TRUE(ValidateSetup(Odd).size() == 2, "the setup check names a branch with no quality and a line above any score");
 }

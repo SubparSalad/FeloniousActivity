@@ -619,6 +619,14 @@ namespace EconomySim
 		{
 			Problems.push_back("EvictionDaysLate can't be negative");
 		}
+		if (!(Rules.RefuseBelowSafety >= 0.f && Rules.RefuseBelowSafety <= 100.f))
+		{
+			Problems.push_back("RefuseBelowSafety must be from 0 (never) to 100");
+		}
+		if (!(Rules.BranchGrams >= 0.f) || (Rules.BranchGrams > 0.f && !(Rules.BranchQuality > 0.f && Rules.BranchQuality <= 1.f)))
+		{
+			Problems.push_back("BranchGrams can't be negative, and a branch needs a BranchQuality above 0 and no more than 1");
+		}
 
 		if (Setup.PackageSizes.empty())
 		{
@@ -859,6 +867,11 @@ namespace EconomySim
 		if (!std::isfinite(Bag.Grams) || Bag.Grams > MaxBagGrams || Bag.Grams < SmallestAcceptableGrams(Setup, Order->Package))
 		{
 			return EOfferResult::BagTooLight;
+		}
+		// A moldy bag, where the rules have a line for it. A safety that isn't a number is under any line.
+		if (Setup.Rules.RefuseBelowSafety > 0.f && !(Bag.Safety >= Setup.Rules.RefuseBelowSafety))
+		{
+			return EOfferResult::BagMoldy;
 		}
 		const float Grams = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
 		FCents Usual = 0;

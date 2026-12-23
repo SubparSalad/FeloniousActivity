@@ -23,6 +23,7 @@ static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::WalkedAway) == static_cast<uint8>(EconomySim::EOfferResult::WalkedAway), "EEconomyOfferResult must match EconomySim::EOfferResult");
+static_assert(static_cast<uint8>(EEconomyOfferResult::BagMoldy) == static_cast<uint8>(EconomySim::EOfferResult::BagMoldy), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EProductGrade::Shake) == static_cast<uint8>(PlantSim::EGrade::Shake), "EProductGrade must match PlantSim::EGrade");
 static_assert(static_cast<uint8>(EProductGrade::Exotic) == static_cast<uint8>(PlantSim::EGrade::Exotic) && EconomySim::GradeCount == 5, "EProductGrade must match PlantSim::EGrade");
 
@@ -115,6 +116,9 @@ namespace EconomyRows
 		OutRules.VisitFirstHour = Rules.VisitFirstHour;
 		OutRules.DoorWaitMinutes = Rules.DoorWaitMinutes;
 		OutRules.bPriceFollowsScore = Rules.bPriceFollowsScore;
+		OutRules.RefuseBelowSafety = Rules.RefuseBelowSafety;
+		OutRules.BranchGrams = Rules.BranchGrams;
+		OutRules.BranchQuality = Rules.BranchQuality;
 
 		// Bills always follow the preset; the other rows can be tried at a later version.
 		const int32 RowsVersion = PlayAsVersion > 0 ? PlayAsVersion : Rules.DemoVersion;

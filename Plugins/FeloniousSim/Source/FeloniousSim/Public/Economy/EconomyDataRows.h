@@ -571,7 +571,9 @@ enum class EEconomyOfferResult : uint8
 	Sold,
 	/** They countered: answer with Answer Haggle. */
 	Haggling,
-	WalkedAway
+	WalkedAway,
+	/** The bag is moldy or tainted: its Safety is below the preset's Refuse Below Safety. Refused; nothing changed. */
+	BagMoldy
 };
 
 /** An order as players see it on the phone and at the door. */
