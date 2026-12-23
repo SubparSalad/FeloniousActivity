@@ -1,17 +1,85 @@
 # Similar games: what sells, what players say, and the gaps we can fill
 
-*Researched on 21 December 2026. Every link was opened that day.*
+*Researched on 21 December 2026. How the games play and the open source part were added on 23 December 2026. Every link was opened on the day its part was written.*
 
 **The short version.** One game, Schedule I, earns more than 70% of the money made by crime games on Steam, and the games that copy it flop. The crime games that do well each own a different hook: the cop's side (The Precinct), co-op break-ins (Crime Simulator), laundering by hand (Cash Cleaner Simulator), or a pizza shop with favors out back (I Know a Guy). No game makes **a case that builds against you** the center of play, and no game lets **getting caught open new play**. Those two gaps line up with what Felonious Activity already plans, so they should lead how we describe and market it.
 
 This builds on [Outside ideas and suggestions](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) (ideas O1 to O46, which became #95 to #140 in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y)). That research covered what Schedule I players ask for and lessons from games outside the genre. This one covers the market itself: who the competitors are, what they charge, how they sold, what reviews praise and complain about, and where the openings are. Numbers like #27 are idea numbers in the design doc.
+
+## Ideas to pick from
+
+*Added on 23 December 2026. Nothing here is built or decided. Tell Claude the numbers you want, such as "D1 and D4".*
+
+Two days after the market study below, this page got two new parts: [how the closest games play](#how-the-closest-games-play), minute by minute, and [open source](#open-source-what-we-can-use-and-what-we-can-only-learn-from) games and plugins with their licenses. This list is what they add up to.
+
+**The main finding: the plan already answers most of what these games get wrong.** The stash jar, the room that teaches, saves that write every change, sleeping through quiet stretches and the ten [worked-out mechanics](../mechanics/README.md) cover the big lessons. So the list is short. It holds only what is new, or what argues for moving something.
+
+**Which games.** "Schedule 1" is Schedule I by TVGS. "I Know A Guy" was taken to be *I Know a Guy: Shady Life Simulator* by Bunch'o'Nerds, a pizza shop with shady favors out back (Steam, 2026). Our searches found no other game by that name.
+
+**How to tell a fact from a guess.** In the two new parts, every claim carries a tag:
+
+- *(maker says)*: the developer or the store page
+- *(source says)*: an open source project's own repository, license file or docs
+- *(press)*: reviews, guides and news
+- *(players say)*: user reviews, forums and review summaries
+- *(our guess)*: our own reading, not a fact
+
+Every idea in this list is *(our guess)*: a lesson we drew from those findings. The "where it comes from" column links to the finding.
+
+**What was left out on purpose.** Only public pages were used: store pages, press, guides, review summaries, and open source projects' own files. No decompiled, leaked or datamined code or numbers, and no mods built from them. Every idea is a lesson about how play works. None copies another game's names, characters, text, art, missions or map.
+
+### For the one-room demo
+
+| | Idea | Where it comes from | What the plan already has | Size |
+| --- | --- | --- | --- | --- |
+| D1 | **Make an exact bag a skill.** Bring [Bud by bud](../mechanics/01-bud-by-bud.md) into version one, so hitting the weight is something you get better at. | Schedule I's most praised steps are small hand games with timing. Its least liked step is "put it in and press a button" ([praise and complaints](#schedule-i-how-it-plays)). | Feature 10 makes exact, light and heavy bags. Bud by bud is marked "version one (optional) or version 4". | 3 to 5 days, by its own page |
+| D2 | **Let the customer's reaction say how your price landed.** One line after they pay: a quick yes means you could have asked more, a sigh means you were at their limit. | A Schedule I reviewer felt "a constant worry that I'm undervaluing my own product" ([customers](#schedule-i-how-it-plays)). | Feature 13: each regular pays, haggles once or leaves. | A few rows in the order text table and one rule |
+| D3 | **Watch for the haggle getting "solved".** At the fun check, note whether a tester starts every sale with a silly price to find the limit. If they do, pull a little memory forward from [M7](../mechanics/07-regulars-keep-a-diary.md). | In Dealer's Life 2, wild offers cost nothing, so the reviewer stopped reading the customers ([Dealer's Life 2](#dealers-life-2-a-haggling-game-to-learn-from)). | A silly price sends them away, but in version one regulars forget yesterday. | One line on the playtest sheet. No build |
+| D4 | **Orders that ask for different weights.** Odd amounts make the scale worth using. | In Schedule I, haggling mostly starts because an order does not fit the pack you carry ([customers](#schedule-i-how-it-plays)). Our scale bags any weight, which only shows if orders vary. | Order texts come from a data table. | Data rows only |
+| D5 | **Try Cog for the debug room.** Free debug windows for abilities, tags, cheats and time, where cheats run on the server. | [Open source, part A](#a-plugins-and-samples-we-could-put-in-our-unreal-game). MIT license, so it can ship with a credit line. | The [debug room](../guides/debug-room.md) with its typed `fa.` commands. Cog would add windows you click, on top of those, not replace them *(our guess)*. | Half a day to see if it builds on Linux with 5.9 |
+| D6 | **Hold our plant model against two small open ones.** Read them, write down differences, copy nothing. | Space Station 14's plant holder and the Luanti farming mod ([part B](#b-open-source-games-to-learn-the-approach-from)). | Our growth model and its 100-day test. | An hour or two of reading |
+
+**These confirm choices already made.** No action needed.
+
+- *The first sale on day 1, from the stash jar.* Schedule I's guide promises a first sale "within an hour", and fills the wait with picking up trash.
+- *The room teaches, one thing at a time.* Some Schedule I players find its tutorial unclear and its early game slow.
+- *Saves that write every change.* Lost saves are among Schedule I's top complaints. Both reference games save by hand at an object in the world (an intercom, a bed). Ours writes each change as it happens and tidies up when you sleep.
+- *No police in version one.* Schedule I's curfew is the part players call tedious. Police are worth doing properly in version 2, not quickly now.
+
+### Traps to avoid
+
+1. **A rule that binds only the player.** Schedule I's curfew arrests you on sight while everyone else walks free at night ([police](#schedule-i-how-it-plays)). When police arrive in version 2, the world should follow each rule too.
+2. **A clock that cuts off a deal.** Schedule I has to hold the night at 4 AM while deals are booked. Rent and day's end should never land in the middle of a sale.
+3. **Hidden dice.** I Know a Guy shows the odds before a risky order ([favors](#i-know-a-guy-how-it-plays)). If chance ever decides something for us, show it first.
+4. **Two jobs at once for one player.** The one listed complaint about I Know a Guy is running both sides alone. A knock should not land on a plant emergency in the first days.
+5. **Automating the fun away.** Schedule I hands its hand games to hired workers, and players say it "loses steam" ([growth](#schedule-i-how-it-plays)).
+6. **Crypto as the shady money.** I Know a Guy pays its shady side in an in-game cryptocurrency. Our [content rules](../content-rules.md) say no. Dirty cash does the same job.
+7. **Sample code in a public repository.** Epic's own samples (Lyra, Cropout) may ship inside our game, but Epic's terms bar sharing them as source with outsiders ([license guide](#c-license-guide-for-our-case-plain-words-not-legal-advice)). Same rule as bought assets: go private first.
+
+### For later versions
+
+| | Idea | Where it comes from | Fits |
+| --- | --- | --- | --- |
+| L1 | **Night pays more and risks more.** | Schedule I and Drug Dealer Simulator 1 both pay extra for night deals. | Version 2 |
+| L2 | **Suspicion as a ladder that climbs and comes back down:** calm, noticing, suspicious, searching. | The Dark Mod's guard states (learn only, GPL). | Version 2, with [the grapevine](../mechanics/03-the-grapevine.md) |
+| L3 | **What a search finds feeds the case,** not only a fine. | Schedule I: an arrest takes what you carry and a fine. The pages we opened describe nothing after that. | Version 2, with [the search](../mechanics/04-thirty-seconds-and-a-search.md) |
+| L4 | **An angry customer has a way back.** | Schedule I's guide knows no way to win back a hostile customer. | Version 3, with [the diary](../mechanics/07-regulars-keep-a-diary.md) |
+| L5 | **Trust is the reason a regular returns,** earned by fair weight, time and price. Schedule I also tracks how hooked a customer is. Check that half against the content rules and the [ratings page](age-ratings-and-stores.md) before picking it. | Schedule I's loyalty guide. | Version 3 |
+| L6 | **A supplier's credit limit that reopens when you pay.** A second deadline next to rent. | Drug Dealer Simulator 1. Schedule I fronts the first seeds. | Version 4 |
+| L7 | **One readable balance between the front and the shady side,** and a daily cap on what each front can clean. | I Know a Guy's meter. Schedule I's deposit cap. | [Fronts](../fronts.md) |
+| L8 | **Keep the best hand skills worth doing yourself** once there is crew. | Schedule I's late game. | Crew, with [hours in the day](../mechanics/08-hours-in-the-day.md) |
+| L9 | **Co-op by role:** one grows, one sells, one watches. | I Know a Guy: one player out front, one out back. | Co-op |
+| L10 | **A table of who thinks what of you:** an act toward one group shifts how others see you. | Endless Sky's politics (learn only, GPL). | [Rivals](../rivals.md) and police |
+| L11 | **Court as play, with several outcomes.** | Daggerfall Unity's court screen (learn only). | [After the arrest](../after-the-arrest.md), which already plans this |
+| L12 | **Decide early whether demo saves carry into the paid game, and say so.** | Schedule I's free demo came out three months before the game. Its saves reportedly did not carry over. | Version 6 |
+| L13 | **Free plugins for later:** SUQS for orders and jobs, SUDS or Flow Graph for conversations, Advanced Sessions for Steam invites. All MIT. | [Open source, part A](#a-plugins-and-samples-we-could-put-in-our-unreal-game). | Versions 3 to 6 |
 
 ## How to read the numbers
 
 - **Estimates disagree.** Sales trackers guess from public data, and they can be far apart. For Schedule I, AppMagic estimates 10.7 million copies and Raijin estimates 6.6 million. Treat any estimate as a rough size, and trust numbers a developer or publisher announced more.
 - **Revenue is gross** (before Steam's cut, taxes and refunds) unless it says net.
 - **Prices are US list prices** on Steam.
-- **Review scores** are the share of positive Steam user reviews.
+- **Review scores** are the share of positive Steam user reviews. Trackers count reviews in every language, and Steam's own page shows English ones by default, so the two differ: Raijin has Schedule I at 98% of 320K, and its [Steam page](https://store.steampowered.com/app/3164500/Schedule_I/) showed 97% of 206,854 English reviews on 23 December 2026.
 
 ## The market at a glance
 
@@ -133,11 +201,11 @@ After Schedule I, many games copied its pitch. Almost all of them failed.
 
 ### I Know a Guy
 
-**What it is.** By Bunch'o'Nerds, Early Access April 2026 and full release September 2026, $12.99. Run a pizza shop by day and do illegal favors for NPCs out back: get rid of evidence, order restricted goods online and so on. Each job raises pay, risk and police attention. The shop and the underworld have separate reputations. Solo or co-op for 4 ([Steam](https://store.steampowered.com/app/4173620/I_Know_a_Guy)).
+**What it is.** Full name: *I Know a Guy: Shady Life Simulator*. By Bunch'o'Nerds, Early Access April 2026 and full release September 2026, $12.99. Run a pizza shop by day and do illegal favors for NPCs out back: get rid of evidence, order restricted goods online and so on. Each job raises pay, risk and police attention. The shop and the underworld have separate reputations. Solo or co-op for 4 ([Steam](https://store.steampowered.com/app/4173620/I_Know_a_Guy)).
 
 **Reviews and sales.** 90% of 685 positive, 97% recently. About $1.7M ([AppMagic](https://appmagic.rocks/blog/steam-crime-games-2026)).
 
-**What we take from it.** A legal front with its own reputation, side by side with the crime, is a hook players like. That's our fronts (#29) and cover life (#108), and it says two separate reputations work.
+**What we take from it.** A legal front with its own reputation, side by side with the crime, is a hook players like. That's our fronts (#29) and cover life (#108), and it says two separate reputations work. [How it plays](#i-know-a-guy-how-it-plays) is further down.
 
 ### Crime Simulator
 
@@ -197,6 +265,113 @@ The earlier research's top pick was building for roleplay servers (O12, #106), b
 
 Our Early Access is planned for months 26 to 38, so about two to three years away. If GTA VI reaches PC with official roleplay before then, roleplay players will have a free choice they already know. **Keep #106, but don't make it the main reason to buy the game.** The case, the consequences and the hands-on feel are hooks GTA doesn't have.
 
+## How the closest games play
+
+*Researched on 23 December 2026. Every link was opened that day. Some pages came back as stored copies from the weeks before. The quotes from PC Gamer, Switchblade Gaming, MKAU Gaming and GameGrin were checked a second time against the pages.*
+
+The sections above cover the market. This one covers **play**: what the player does with their hands, minute by minute, in the games closest to ours. Only public sources were used: store pages, press, guides and review summaries. No game files, mods or datamined numbers.
+
+Each claim carries one of the tags explained [at the top](#ideas-to-pick-from). What these findings mean for the demo is in that list too.
+
+### Schedule I: how it plays
+
+**The first hour.** The sources give the order of steps, not a stopwatch, so the time split below is *(our guess)*.
+
+- *About the first 10 minutes.* You start in a camper van with seeds already planted. You water them, grab what is lying around, then answer a ringing payphone, which starts the story. The van is destroyed once the story starts, and anything left inside is gone *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/beginners-guide-2/))*.
+- *About 10 to 30 minutes.* The story sends you to a motel room, your first base. A supplier contacts you by phone and sends you to a hidden pickup spot. The first seeds come on credit. You set up pots or a tent and a lamp in the room *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/beginners-guide-2/))*.
+- *About 30 to 60 minutes.* Possible customers show on the map. They will not buy until they have had a free sample. The guide names a first big sale of 5 bags for about $200 and says the first sale comes "within an hour of playtime" *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/beginners-guide-2/))*.
+- *How it teaches.* Story quests and phone contacts hand out one job at a time. One guide skips the basics because "you will be introduced to them via the game's tutorial and hints" *(press, [Pro Game Guides](https://progameguides.com/schedule-i/schedule-i-beginners-guide-money-escaping-cops-recipes-and-more/))*.
+- *Filling the wait.* While plants grow, guides send you to earn small money another way: pick up trash and sell the bags, about $12 to $15 each, every in-game morning *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/beginners-guide-2/))*.
+- *Saving.* You save by hand at an intercom by the motel door. It "takes five seconds" *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/beginners-guide-2/))*.
+
+**Customers.**
+
+- *Unlocking.* Buyers are marked on the map. You give each a free sample. If they turn it down, you can try the same sample again the next day. Some buyers stay locked until you rank up and open their area *(press, [Pro Game Guides](https://progameguides.com/schedule-i/schedule-i-beginners-guide-money-escaping-cops-recipes-and-more/))*.
+- *What makes a sample work.* Quality, the standard of the area, and whether the product has effects the customer likes. Poor areas accept low quality. Rich areas want high quality *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/customer-loyalty-guide/))*.
+- *How orders arrive.* You mark a product as listed in a phone app, and customers text you on their own *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/customer-loyalty-guide/))*.
+- *Counter-offers.* You can change the amount and the price before you accept. The common case: a customer asks for one unit and you only carry a jar of five. You can hand over the jar for a small bonus, or counter with the full jar at a higher price. Small orders are harder to push up, and customers "won't always accept" *(press, [GamerBlurb](https://gamerblurb.com/articles/schedule-1-counter-offer-guide))*. Guides warn you not to be unreasonable *(press, [Pro Game Guides](https://progameguides.com/schedule-i/schedule-i-beginners-guide-money-escaping-cops-recipes-and-more/))*.
+- *The deal itself.* You pick a time window, go to the customer and hand it over. You can stack several deals and deliver them in one trip. The clock will not pass 4 AM while you still have deals booked, so "you'll never run out of time" *(press, [GamerBlurb](https://gamerblurb.com/articles/schedule-1-counter-offer-guide))*.
+- *Loyalty and habit.* Two things grow as you sell to someone: how much they like you, and how hooked they are on the product. The higher of the two sets how often they order. Liking you does not fade. The habit fades when you stop selling. A deal only counts toward liking you if quality is good enough, it is on time and the price is in range *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/customer-loyalty-guide/))*. That guide gives exact numbers from "community testing". We left them out because they do not add up and we cannot check them.
+- *Bad deals.* A request you let run out counts for nothing. Customers turn hostile after pickpocketing, repeated refusals or the wrong product, and the guide knows no way to win them back *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/customer-loyalty-guide/))*.
+- *Pricing worry.* One reviewer felt a "constant worry that I'm undervaluing my own product" *(press, [PC Gamer](https://pcgamer.com/games/sim/schedule-1-is-great-because-it-knows-crafting-sucks-unless-you-turn-everything-into-a-fun-minigame))*. The game does not tell you clearly what a customer would have paid *(our guess)*.
+
+**Police.**
+
+- *Curfew.* It runs from 9 PM to 5 AM every night. If an officer sees you then, you are arrested on the spot. Night deals pay more, so the game tempts you out anyway *(press, [Deltia's Gaming](https://deltiasgaming.com/?p=207115))*.
+- *Wanted.* A "WANTED" bar sits at the top of the screen. While it is up you cannot enter your own properties. You run and hide, in dumpsters or bushes or by crouching in corners, until it empties *(press, [Deltia's Gaming](https://deltiasgaming.com/?p=207115))*.
+- *What starts a chase.* Being out in curfew, dealing where an officer can see, breaking vending machines or cash machines, and hitting people in sight of police *(press, [Deltia's Gaming](https://deltiasgaming.com/?p=208265))*.
+- *Searches.* An officer may search your pockets without warning. A quick key press at the right moment saves your product *(press, [Deltia's Gaming](https://deltiasgaming.com/?p=208265))*.
+- *What an arrest costs.* Everything you carry is taken, and a fine comes out of your cash *(press, [Deltia's Gaming](https://deltiasgaming.com/?p=208265), [Pro Game Guides](https://progameguides.com/schedule-i/schedule-i-beginners-guide-money-escaping-cops-recipes-and-more/))*. We found no fine amount, and nothing we opened described checkpoints.
+- *The complaint.* The curfew binds only the player. Other characters walk around freely at night, which one guide writer says breaks the illusion *(press, [Deltia's Gaming](https://deltiasgaming.com/?p=207115))*. In review summaries, curfew shows up as a "tedious" mechanic *(players say, [Vaporlens](https://vaporlens.app/app/3164500/schedule_i.md))*.
+
+**Growth.**
+
+- *Ranks.* Rank gates almost everything. The first rank tier gives one strain, one supplier, the first neighborhood with about 10 customers, and a first dealer. The next tier opens a second neighborhood, the mixing station, hiring and a warehouse *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/beginners-guide-2/))*.
+- *Workers and dealers.* There are four kinds of worker: one cleans, one grows, one packs and moves things, one cooks. They are hired at a night market that opens at a set rank *(press, [Pro Game Guides](https://progameguides.com/schedule-i/schedule-i-beginners-guide-money-escaping-cops-recipes-and-more/))*. Dealers set their own prices, often below yours, and haggling only happens on deals you do yourself *(press, [Switchblade Gaming](https://www.switchbladegaming.com/schedule-i/customer-loyalty-guide/))*.
+- *Why you hire.* Orders outgrow what one pair of hands can make. A reviewer went from "a one man weed factory" to hiring a dealer, then growers and packers *(press, [PC Gamer](https://pcgamer.com/games/sim/schedule-1-is-great-because-it-knows-crafting-sucks-unless-you-turn-everything-into-a-fun-minigame))*.
+- *Property and money.* The store page lists more than 10 properties and businesses to buy *(maker says, [Steam](https://store.steampowered.com/app/3164500/Schedule_I/))*. Cash deposits are capped per day, and each bought business cleans a fixed amount per day, which pushes you to buy more of them *(press, [Pro Game Guides](https://progameguides.com/schedule-i/schedule-i-beginners-guide-money-escaping-cops-recipes-and-more/))*.
+- *When it gets boring.* Review summaries list "initially fun but loses steam", "no challenge" and low replay value next to the grind already noted above. The same summaries say automation and worker management are poorly explained, though fun once built *(players say, [Vaporlens](https://vaporlens.app/app/3164500/schedule_i.md))*. The PC Gamer reviewer wondered whether the game "will maintain the same charm once most of these tasks are automated" *(press, [PC Gamer](https://pcgamer.com/games/sim/schedule-1-is-great-because-it-knows-crafting-sucks-unless-you-turn-everything-into-a-fun-minigame))*.
+
+**Praise and complaints at the level of play.**
+
+- *Praise: every step is a small hand game.* Pouring soil, planting, watering, trimming and bagging each have their own. "Chores don't feel like chores when you turn them into minigames" *(press, [PC Gamer](https://pcgamer.com/games/sim/schedule-1-is-great-because-it-knows-crafting-sucks-unless-you-turn-everything-into-a-fun-minigame))*.
+- *Praise: the packaging upgrade takes skill.* You spin a wheel of empty bags and fire product into each one in time. The reviewer calls it "difficult to pull off" and "skilled, immersive game design" *(press, [PC Gamer](https://pcgamer.com/games/sim/schedule-1-is-great-because-it-knows-crafting-sucks-unless-you-turn-everything-into-a-fun-minigame))*.
+- *Complaint: the one step with no skill.* The mixing station was the same reviewer's least favorite, because it is mostly putting things in and pressing a button *(press, [PC Gamer](https://pcgamer.com/games/sim/schedule-1-is-great-because-it-knows-crafting-sucks-unless-you-turn-everything-into-a-fun-minigame))*.
+- *Praise: the first playthrough.* "Amazing first playthrough" and "instantly addictive" early game are review topics *(players say, [Vaporlens](https://vaporlens.app/app/3164500/schedule_i.md))*.
+- *Complaint: tutorial and early pace.* Some players find the tutorial unclear and slow to make sense, and say the early game drags before key unlocks *(players say, [Vaporlens](https://vaporlens.app/app/3164500/schedule_i.md))*.
+- *Not found.* Nothing we opened praised or complained about the phone screens or about waiting for plants in particular.
+
+**What the maker has said, and the free demo.**
+
+- *The demo.* "Schedule I: Free Sample" came out on 9 December 2024, more than three months before the paid game. The store page says only that it "contains some introductory content from the full version". 96% of its 6,543 English reviews are positive *(maker says, [Steam](https://store.steampowered.com/app/3205720/Schedule_I_Free_Sample/))*. We could not find a public list of where the demo stops.
+- *Demo saves do not carry over.* A guide site reports that the developers changed the opening for the full game, so demo saves do not work in it *(press, [GamerBlurb](https://parrot-spinach-nd46.squarespace.com/articles/schedule-1-demo-save-will-it-transfer-to-the-full-game))*. That page was opened at a mirror address, has no date and gives no link to the developers' own words, so treat it as unconfirmed.
+- *The plan.* The store page promises big updates every month, about two years in Early Access, and a larger map, more products and more customers by the full version *(maker says, [Steam](https://store.steampowered.com/app/3164500/Schedule_I/))*.
+- *The backup plan.* The developer said that if Steam had refused the game, "I could just pivot it to be a farming game", and "strip all the drug stuff out" *(maker says, in [GamesRadar+](https://www.gamesradar.com/games/simulation/creator-of-drug-lord-hit-schedule-1-had-a-backup-plan-so-that-if-steam-wouldnt-take-it-for-whatever-reason-i-could-just-pivot-it-to-be-a-farming-game-and-strip-all-the-drug-stuff-out))*. The loop under the theme is a farming and shop loop that works on its own *(our guess)*.
+- *Not found.* We found no statement from the developer on why packaging is done by hand or why the phone works the way it does.
+
+### I Know a Guy: how it plays
+
+The full name on Steam is "I Know a Guy: Shady Life Simulator". Our searches found no other game that goes by this name *(maker says, [Steam](https://store.steampowered.com/app/4173620/I_Know_a_Guy))*. There are far fewer sources than for Schedule I. Most of this comes from one press review, written on 8 April 2026, a week into Early Access. Counts such as levels and unlocks may have changed by the full release.
+
+**The first hour.** You wake up, get kidnapped, and learn you owe a mob a very large debt. You must work it off through a pizza shop. A voiceover explains that the shop out front makes the money and the shady business out back "will gradually grow". You start with three basic machines and one recipe *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*.
+
+**Customers and favors.**
+
+- *Out front.* You sell pizza to townspeople and keep ingredients in stock *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*.
+- *Out back.* A locked back room holds a bed, where you sleep and save, and a computer for ordering shady goods. Townspeople offer shady work once you have talked to them or leveled up enough to earn their trust. Each request comes with a funny backstory *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*.
+- *Risk you can see.* The reviewer's example: a customer wants a fake handbag. Two sellers offer it, one cheaper with a 75% chance of arriving, one dearer with a 95% chance *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*.
+- *Two kinds of money.* Pizza earns cash. Shady jobs earn a separate currency used for the online orders *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*. In that game it is an in-game cryptocurrency. Our content rules rule that out, and dirty cash does the same job *(our guess)*.
+
+**Police attention.** "Every job increases payout, risk, and police attention" *(maker says, [Steam](https://store.steampowered.com/app/4173620/I_Know_a_Guy))*. One meter in the middle of the screen shows how the legal side and the shady side are balanced. Lean too far either way and you are in trouble: the reviewer ignored the shady side and the mob sent an enforcer *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*. We found no source that says what the police do when attention gets too high.
+
+**Growth.** The pizza side has 16 levels and 71 unlocks: recipes, better machines, counters, floors and paint. The shady side has 20 levels and 29 unlocks, such as cleaning cash and items, burning evidence and forgery *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*. Each side levels up on its own, and bigger setups mean faster work, riskier jobs and higher pay *(maker says, [Steam](https://store.steampowered.com/app/4173620/I_Know_a_Guy))*. In co-op, two players can each run one side *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*.
+
+**Praise and complaints.** The reviewer praises the funny characters and stories, the cartoon look, the low price and co-op above all. The one listed downside: alone, there is no helper, so running both jobs at once is hard. The reviewer also lost a lot of the shady currency to orders that failed to arrive, though they took that as part of the joke *(press, [MKAU Gaming](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/))*. We could not open Steam user reviews for this game, so there is no *(players say)* here yet.
+
+### Drug Dealer Simulator 1: what it adds
+
+- *First hour.* A contact teaches three things in turn: order supply, pick it up from a hidden drop, and tag a wall. The reviewer found it "pretty simplistic when you first start, which makes it fairly easy to get into" *(press, [GamingTrend](https://gamingtrend.com/reviews/im-holding-this-for-a-friend-drug-dealer-simulator-review))*.
+- *Orders.* Your phone only pings. You can read orders only on the laptop in your hideout. You may leave an order unanswered. Once you accept, a timer starts, about two in-game hours, and running out fails the order *(press, [GamingTrend](https://gamingtrend.com/reviews/im-holding-this-for-a-friend-drug-dealer-simulator-review))*.
+- *Portioning.* At a workbench you split product into jars, then bags, in any amounts you like. You can stretch it with filler. Too little filler can hurt customers, which loses them and raises raid risk *(press, [GamingTrend](https://gamingtrend.com/reviews/im-holding-this-for-a-friend-drug-dealer-simulator-review))*.
+- *Police.* Patrols see you only within a range. Acting normal lowers the chance of a search. Running makes you a fugitive and makes police more watchful. At night police chase you whatever you carry, but night orders pay more and build risk at half the daytime rate *(press, [GamingTrend](https://gamingtrend.com/reviews/im-holding-this-for-a-friend-drug-dealer-simulator-review))*.
+- *Growth.* The supplier gives you a credit limit, and paying it back fast reopens it. Dealers take bulk and pay you after they sell *(press, [GamingTrend](https://gamingtrend.com/reviews/im-holding-this-for-a-friend-drug-dealer-simulator-review))*.
+- *Verdict.* An "addictive" loop that the reviewer also calls "repetitive" *(press, [GamingTrend](https://gamingtrend.com/reviews/im-holding-this-for-a-friend-drug-dealer-simulator-review))*.
+
+### Weed Shop 3: what it adds
+
+- *The start.* "Broke and clueless": you grow in a bathroom and dig through trash for loose bills *(maker says, [Steam](https://store.steampowered.com/app/1182110))*. Like Schedule I, it opens in the worst room in town and gives you a small side income while the plant grows *(our guess)*.
+- *Customers.* You sell on the street or in your shop, and a better-looking shop draws customers who pay more *(maker says, [Steam](https://store.steampowered.com/app/1182110))*.
+- *Trouble.* The threats are a cartel, shoplifters, snitches and thugs. The store page does not mention police as part of play *(maker says, [Steam](https://store.steampowered.com/app/1182110))*.
+- *Growth.* Bigger grow setups, stronger strains, staff who each take one job, then a second site and cross-breeding *(maker says, [Steam](https://store.steampowered.com/app/1182110))*.
+
+### Dealer's Life 2: a haggling game to learn from
+
+Not a crime game. It is a pawn shop game built on haggling, the same skill as our chained door.
+
+- *How it starts.* Each customer opens with a short line: who they are and what they want. At first the reviewer read the item, the customer's personality and the description before making "a very carefully-planned offer" *(press, [GameGrin](https://gamegrin.com/reviews/dealers-life-2-review))*.
+- *How it breaks.* Soon the reviewer just opened with an extreme offer to find the customer's range. "very few of the customers get impatient", and the game let them "scam them with no backlash" *(press, [GameGrin](https://gamegrin.com/reviews/dealers-life-2-review))*.
+- *The result.* The reviewer stopped reading the text, and the game "feels pretty lifeless after a couple of hours". Score: 5 out of 10 *(press, [GameGrin](https://gamegrin.com/reviews/dealers-life-2-review))*.
+
 ## Gaps Felonious Activity can fill
 
 | Gap | Evidence | Already planned | What to do |
@@ -224,9 +399,98 @@ These are recommendations for your call. None of them changes the design doc unt
 8. **Plan the free demo around a moment.** Cash Cleaner's seasonal demo and Next Fest drove its wishlists. That belongs with the demo and Early Access plan (#221).
 9. **Watch DRUG Schedule.** Its pitch (empty room, burner phone, fronts, snitches, undercover agents, crews of 4) is closest to ours, and it will be free.
 
+## Open source: what we can use and what we can only learn from
+
+*Researched on 23 December 2026. Every link was opened that day. This is not legal advice.*
+
+**The short version.** A handful of free Unreal plugins have licenses that let their code ship inside a sold game, as long as we keep a notice file: Cog (debug windows), SPUD (saves), SUQS and SUDS (quests and dialogue), Flow Graph, Advanced Sessions and an ImGui plugin. Almost every open source *game* with systems like ours uses a license that does **not** let its code into our game (GPL, AGPL, CC BY-SA). Those are still very useful: we can read how they solved a problem and then write our own version. Two games are the exception (Space Station 14 and Daggerfall Unity use MIT for code), but they are written in C# for other engines, so in practice we learn from them too.
+
+**How to read the tags.** *(source says)* means the repository, license file or docs state it. *(our guess)* means it is our own reading of how it fits. The licenses of Cog and Space Station 14 and the quoted lines of Epic's content agreement were checked a second time. "Not checked" means we did not open a page that proves it. Update dates were mostly not visible on the pages we opened, so we note a date only when a file showed one.
+
+**Two things we could not open.** Epic's main engine license page (the Unreal Engine EULA) refused our reader, so the engine rule below comes from Epic's Content License Agreement, which we did open, plus a 2015 forum post that quotes the engine EULA. Read the engine EULA yourself in a browser before relying on it. GitHub folder pages also refused, so file paths below were checked one file at a time.
+
+### A. Plugins and samples we could put in our Unreal game
+
+| Project | What it has for us | Language or engine | License | Can its code go in our sold game? | Best lesson |
+|---|---|---|---|---|---|
+| [Cog](https://github.com/arnaud-jamin/Cog) | Debug windows for abilities, attributes, effects, tags, cheats, spawning, time scale, net emulation and more. Cheats are sent to the server to run. Off by default in shipping builds. Its sample was saved in Unreal 5.8. *(source says)* | Unreal C++, built on Dear ImGui | [MIT](https://raw.githubusercontent.com/arnaud-jamin/Cog/main/LICENSE) | Yes, with a notice | The debug room can be mostly windows, not level props. Cheats that run on the server match our "server is in charge" rule. *(our guess)* Linux support: not checked. |
+| [SPUD](https://github.com/sinbad/SPUD) | Save game and level persistence for UE5. Actors opt in with a marker interface. Properties marked `SaveGame` are stored. Streamed levels keep their state. *(source says)* | Unreal C++ | [MIT](https://raw.githubusercontent.com/sinbad/SPUD/master/License.txt) | Yes, with a notice | It saves a snapshot of chosen objects. We already have our own save code, which writes each change as it happens and is tested without Unreal ([how it works](../../Plugins/FeloniousSim/Saving.md)). Do not switch. SPUD is worth reading later for how it keeps the state of levels that load and unload. The README does not mention multiplayer or Linux. *(our guess)* |
+| [GASDocumentation](https://github.com/tranek/GASDocumentation) | The best known written guide to the Gameplay Ability System, with a small multiplayer sample project. Says it is current with Unreal 5.3. *(source says)* | Unreal C++ | [MIT](https://raw.githubusercontent.com/tranek/GASDocumentation/master/LICENSE) | Yes, with a notice | Read before writing our first ability. It is three engine versions behind 5.9, so check each call against Epic's docs. *(our guess)* |
+| [Lyra Starter Game](https://dev.epicgames.com/documentation/en-us/unreal-engine/lyra-sample-game-in-unreal-engine) | Epic's sample game: a customized ability system, modular game feature plugins, UI, online multiplayer. Epic's page for it is written for 5.9. You get it from Fab. *(source says)* | Unreal C++ and Blueprints | [Epic Content License Agreement](https://www.unrealengine.com/eula/content). The Fab listing's own license line: not checked | Yes, in an Unreal game only. Not in a public repository (see part C) | Epic's own answer to "how do GAS, inventory and replication fit together". Large and hard for a beginner. Read parts, do not start from it. *(our guess)* |
+| [Cropout sample](https://www.unrealengine.com/en-US/blog/cropout-casual-rts-game-sample-project) | Epic's farming themed sample. All Blueprint. Shows save and load, behavior trees, Common UI, Enhanced Input. Epic says its assets can be used in commercial Unreal projects. Needs 5.2.1 or later. *(source says)* | Unreal Blueprints | Same Epic content terms. *(our guess)* Not checked on Fab | Yes, in an Unreal game only | A small, finished, readable game loop. Solo only, so it does not show server rules. *(our guess)* |
+| [SUQS](https://github.com/sinbad/SUQS) | Quest system. Quests live in data tables. Progress can be saved. Its [multiplayer guide](https://raw.githubusercontent.com/sinbad/SUQS/master/docs/Multiplayer.md) says to call the quest API only on the server and to build UI from a replicated view. *(source says)* | Unreal C++ | [MIT](https://raw.githubusercontent.com/sinbad/SUQS/master/License.txt) | Yes, with a notice | Matches two of our rules at once: data tables and server in charge. A candidate for orders and jobs later. *(our guess)* |
+| [SUDS](https://github.com/sinbad/SUDS) | Dialogue written as plain text scripts: choices, branches, variables, events sent to code, an editor test tool, save support. Multiplayer is not mentioned. *(source says)* | Unreal C++ | [MIT](https://raw.githubusercontent.com/sinbad/SUDS/master/License.txt) | Yes, with a notice | Text files are easy for a new coder to edit and review. Could drive customer texts in solo. *(our guess)* |
+| [Flow Graph](https://github.com/MothCocoon/FlowGraph) | A node graph for scripting the flow of events. Each node is an object that waits and reacts. Branch is named `5.x`. *(source says)* | Unreal C++ | [MIT](https://raw.githubusercontent.com/MothCocoon/FlowGraph/5.x/LICENSE) | Yes, with a notice | A base to build on, not a finished quest system. Networking and Linux: not checked. *(our guess)* |
+| [ImGui for Unreal](https://github.com/VesCodes/ImGui) | Puts Dear ImGui in Unreal. Each play-in-editor session gets its own context. Can draw remotely for a dedicated server. *(source says)* | Unreal C++ | [MIT](https://raw.githubusercontent.com/VesCodes/ImGui/Main/LICENSE) | Yes, with a notice | Only needed if we want our own debug windows without Cog. *(our guess)* |
+| [Advanced Sessions](https://github.com/mordentral/AdvancedSessionsPlugin) | Blueprint nodes for hosting and finding sessions, plus a Steam part. The page still says "for UE4", but its plugin file's version name is 5.9. *(source says)* | Unreal C++ | [MIT style](https://raw.githubusercontent.com/mordentral/AdvancedSessionsPlugin/master/LICENSE.txt) (GitHub labels it MIT) | Yes, with a notice | For the co-op stage, not the demo. *(our guess)* |
+| [Daedalic Test Automation](https://github.com/DaedalicEntertainment/ue4-test-automation) | Blueprint integration tests with arrange, act, assert, plus reports for build servers. Supports Unreal 4.23 to 4.27 only and needs an engine built from source. *(source says)* | Unreal C++ | [MIT](https://raw.githubusercontent.com/DaedalicEntertainment/ue4-test-automation/develop/LICENSE) | Yes, with a notice, but too old to use | Borrow the test shape (arrange, act, assert). Use Unreal's built-in automation tests instead. *(our guess)* |
+| [Elementus Inventory](https://github.com/lucoiso/UEElementusInventory) | Inventory built on primary asset IDs and the Asset Manager. Archived by its owner on 11 October 2024. *(source says)* | Unreal C++ | [MIT](https://raw.githubusercontent.com/lucoiso/UEElementusInventory/main/LICENSE) | Yes, with a notice, but abandoned | Items as data assets with IDs is the pattern to copy in our own code. *(our guess)* |
+
+**Not found or not checked:** we found no open source Unreal plugin for economy, and no utility AI plugin with a confirmed free license. Searches turned up Wise Feline Lite and others; their licenses are not checked. A current open source, replicated inventory plugin was not found either. Most are paid on Fab.
+
+### B. Open source games to learn the approach from
+
+| Project | What it has for us | Language or engine | License | Can its code go in our sold game? | Best lesson |
+|---|---|---|---|---|---|
+| [Space Station 14](https://github.com/space-wizards/space-station-14) | Plant growing ([plant holder](https://raw.githubusercontent.com/space-wizards/space-station-14/master/Content.Shared/Botany/Components/PlantHolderComponent.cs) with age, health, dead, ready for harvest and a 15 second cycle), invented chemistry in data files (`Resources/Prototypes/Reagents/`), cargo orders (`Content.Server/Cargo/`), [criminal records](https://raw.githubusercontent.com/space-wizards/space-station-14/master/Content.Shared/Security/SecurityStatus.cs) with statuses from Suspected to Wanted, Detained and Paroled. Has test projects. *(source says)* | C#, own engine | Code [MIT](https://raw.githubusercontent.com/space-wizards/space-station-14/master/LICENSE.TXT). Art and sound mostly CC BY-SA 3.0, some non-commercial *(source says)* | Code: yes with a notice, but it is C# for another engine, so only learn from it. Art, sound and data: no | The closest match to our whole design. Plants tick slowly, the server owns state, and every reagent is a made-up one in a data file. *(our guess)* |
+| [tgstation (Space Station 13)](https://github.com/tgstation/tgstation) | Deep plant genetics (`code/modules/hydroponics/`), cargo (`code/modules/cargo/`). *(source says the folders exist; depth is our guess)* | DM (BYOND) | Code [AGPL v3](https://raw.githubusercontent.com/tgstation/tgstation/master/LICENSE). Icons and sound CC BY-SA 3.0 *(source says)* | Only learn from it | Plant traits that combine make naming a strain feel earned. *(our guess)* |
+| [Daggerfall Unity](https://github.com/Interkarma/daggerfall-unity) | Crime and law: a legal reputation per region, a list of crimes, guards that spawn ([PlayerEntity.cs](https://raw.githubusercontent.com/Interkarma/daggerfall-unity/master/Assets/Scripts/Game/Entities/PlayerEntity.cs)); a [court screen](https://raw.githubusercontent.com/Interkarma/daggerfall-unity/master/Assets/Scripts/Game/UserInterfaceWindows/DaggerfallCourtWindow.cs) with fines, prison days and banishment; guilds; saves. Needs the original game's files for art. *(source says)* | C#, Unity | Code [MIT](https://raw.githubusercontent.com/Interkarma/daggerfall-unity/master/LICENSE). Art comes from the original game | Code: yes with a notice, but it is Unity C#, so only learn from it. It remakes an old commercial game, so never copy its numbers or text | Getting caught leads to a court scene with outcomes, which is our "getting caught opens new play" gap. *(our guess)* |
+| [Endless Sky](https://github.com/endless-sky/endless-sky) | Reputation with each government, offenses, bribes, and fines at most once per day ([Politics.h](https://raw.githubusercontent.com/endless-sky/endless-sky/master/source/Politics.h)); trade prices (`source/Trade.cpp`); all content in text data files; unit tests. *(source says)* | C++ | Code [GPL 3 or later](https://raw.githubusercontent.com/endless-sky/endless-sky/master/copyright). Images CC BY-SA 4.0 or public domain, file by file *(source says)* | Only learn from it | One table says how an act toward group A changes what group B thinks of you. Good model for gangs, police and customers. *(our guess)* |
+| [dopewars](https://github.com/benmwebb/dopewars) | The grandfather of our genre: buy low, sell high, debt and bank interest each turn, police encounters. Has a server side file ([serverside.c](https://raw.githubusercontent.com/benmwebb/dopewars/develop/src/serverside.c)). *(source says)* | C | [GPL 2](https://raw.githubusercontent.com/benmwebb/dopewars/develop/LICENCE) | Only learn from it | How few rules a fun price loop needs. Even this tiny game keeps the rules on a server. *(our guess)* |
+| [Liberal Crime Squad](https://github.com/bregma/Liberal-Crime-Squad) (a fork) | A crime group sim with a justice step (`src/monthly/justice.cpp`) and sieges on safehouses (`src/daily/siege.cpp`). *(source says the files exist; trials and prison detail not checked)* | C++ *(our guess; the page shows no language)* | [GPL 2](https://raw.githubusercontent.com/bregma/Liberal-Crime-Squad/master/COPYING) | Only learn from it | Justice runs as a monthly step, not in real time. That is cheap to simulate. *(our guess)* |
+| [Cataclysm: Dark Days Ahead](https://github.com/CleverRaven/Cataclysm-DDA) | Factions, NPC trade (`src/npctrade.cpp`), saves (`src/savegame.cpp`), all content in JSON (`data/json/`), a large `tests` folder. *(source says)* | C++ | [CC BY-SA 3.0](https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/master/LICENSE.txt) for code and data *(source says)* | Only learn from it | The best example of "every number lives in data" plus tests that run with no graphics. *(our guess)* |
+| [OpenTTD](https://github.com/OpenTTD/OpenTTD) | Economy (`src/economy.cpp`), town ratings (`src/town_cmd.cpp`), saves (`src/saveload/`). *(source says the files exist)* | C++ | [GPL 2](https://raw.githubusercontent.com/OpenTTD/OpenTTD/master/COPYING.md) | Only learn from it | A long-lived save format that old saves still load into. *(our guess, not checked)* |
+| [Naev](https://github.com/naev/naev) | Economy (`src/economy.c`), factions (`src/faction.rs`). GitHub is now a mirror; the project moved to Codeberg. *(source says)* | C, Lua, Rust | Code [GPL 3](https://raw.githubusercontent.com/naev/naev/main/LICENSE). Data CC BY-SA 4.0 *(source says)* | Only learn from it | Standing with a faction gates what you can buy and where you can go. *(our guess)* |
+| [Oolite](https://raw.githubusercontent.com/OoliteProject/oolite/master/LICENSE.md) (license file; home page not opened) | A legal status number and bounty saved on the player ([PlayerEntity.m](https://raw.githubusercontent.com/OoliteProject/oolite/master/src/Core/Entities/PlayerEntity.m)); trade goods in a config file. *(source says)* | Objective-C | Code GPL 2 or later. Art and config files GPL 2 or CC BY-NC-SA 3.0 *(source says)* | Only learn from it | One number for "how wanted you are" is enough for a first version of heat. *(our guess)* |
+| [Pioneer](https://raw.githubusercontent.com/pioneerspacesim/pioneer/master/README.md) (README; home page not opened) | Crime tracking ([CrimeTracking.lua](https://raw.githubusercontent.com/pioneerspacesim/pioneer/master/data/modules/CrimeTracking/CrimeTracking.lua)) and economy (`data/libs/Economy.lua`) as script modules. *(source says)* | C++ and Lua | Code [GPL 3](https://raw.githubusercontent.com/pioneerspacesim/pioneer/master/licenses/GPL-3.txt). A CC BY-SA 3.0 file sits beside it; which assets it covers: not checked | Only learn from it | Crime is its own small module that listens for events. That is our "one event list" rule. *(our guess)* |
+| [Luanti farming mod](https://raw.githubusercontent.com/luanti-org/minetest_game/master/mods/farming/license.txt) (license file; home page not opened) | Crops grow in steps on random timers and only inside a light range ([api.lua](https://raw.githubusercontent.com/luanti-org/minetest_game/master/mods/farming/api.lua)). *(source says)* | Lua | Mod code MIT. The [game around it](https://raw.githubusercontent.com/luanti-org/minetest_game/master/LICENSE.txt) is LGPL 2.1 with CC BY-SA 3.0 media *(source says)* | Mod code: yes with a notice, but it is Lua, so only learn from it | The shortest readable plant growth model we found: one file of a few hundred lines. *(our guess)* |
+| [The Dark Mod](https://raw.githubusercontent.com/stgatilov/darkmod_src/trunk/LICENSE.txt) (license file from a GitHub mirror; home page not opened) | Guard AI as separate states: idle, observant, suspicious, searching, agitated searching, combat (`game/ai/States/`). *(source says the files exist)* | C++ | Code GPL 3 or later. Maps, art and sound CC BY-NC-SA 3.0 *(source says)* | Only learn from it | Suspicion climbs a ladder of states and can climb back down. Good for police and nosy neighbors. *(our guess)* |
+| [Veloren](https://raw.githubusercontent.com/veloren/veloren/master/README.md) (README from a GitHub mirror; main home is GitLab) | Trading (`common/src/trade.rs`) and a slow world simulation (`rtsim/`). *(source says the files exist)* | Rust | [GPL 3](https://raw.githubusercontent.com/veloren/veloren/master/LICENSE) | Only learn from it | NPCs far from the player run on a cheap, slow simulation. *(our guess, not checked)* |
+
+**Dropped or not checked:** Simutrans (OpenTTD covers the same ground). Open source Godot farming and tycoon samples turned up in search (for example Croptails and Serfdom) but were not opened; they are GDScript and would only show the idea.
+
+### C. License guide for our case (plain words, not legal advice)
+
+- **Fine to put in a sold, closed game, with a notice:** MIT, BSD and Apache 2.0. The 2015 forum post that quotes the engine EULA lists BSD, MIT, Microsoft Public and Apache as allowed. *(source says: [forum post](https://forums.unrealengine.com/t/general-public-license-gpl-or-free-software/328172/2), not written by Epic staff as far as the page shows)* zlib is in the same family. *(our guess; not checked today)*
+- **Epic's own samples (Lyra, Cropout) and Fab content:** usable inside our game. The [Epic Content License Agreement](https://www.unrealengine.com/eula/content) lets content ship "incorporated in object code format only as an inseparable part of a Project". *(source says)* The same page generally bars sharing that content in source form with third parties. *(source says)* Our repository is public, so copying Lyra code or assets into it would break that. **Switch the repository to private first**, the same rule we already have for bought assets. *(our guess)*
+- **Not allowed: GPL and AGPL.** These say that a program built with their code must be released under the same license, source included. Epic's content agreement bars combining its content with code under licenses such as the GNU GPL or Creative Commons Attribution-ShareAlike. *(source says, section 5(b))* The forum post quotes the engine EULA saying the same for the engine itself. *(source says)* So GPL code cannot sit in an Unreal game at all, sold or free.
+- **LGPL is a trap in Unreal.** Epic's text allows LGPL only when the game merely links to it dynamically as a shared library. *(source says, in our words)* Unreal normally packs a shipped game into one program file, which is static linking. *(our guess; not checked today)* Treat LGPL as "no" unless it ships as a separate library file and someone who knows has checked it.
+- **CC BY-SA** (ShareAlike) is named by Epic as not compatible. *(source says)* Note that Cataclysm uses it for its code and Space Station 14 for most art. **CC BY-NC** (NonCommercial) cannot be in a game that is sold. Space Station 14's own README says such assets must be removed before commercial use. *(source says)* Plain **CC BY** and **CC0** assets are fine with credit; not checked against Epic's terms today.
+- **"Learn from the approach, write our own" in practice.** Ideas, rules and mechanics are free to learn from: "plants update every 15 seconds", "fines at most once a day", "suspicion climbs in steps". Copying is not: code, comments, text, names, data tables with their numbers, art or sound. Read, close the tab, describe the idea in our own words in the design doc, then write new code from that description. Never paste GPL code into a chat and ask for an Unreal version; a translation is still a copy. *(our guess)*
+- **No license file means no permission.** A public repository with no license is "all rights reserved". *(our guess; general rule, not checked today)*
+- **The attribution chore.** MIT says the copyright line and permission text must be "included in all copies or substantial portions". *(source says, in every MIT file above)* We already have the place for this: the [credits page](../legal/credits.md) and its `credits.txt`, which every build carries. For each thing we add: name, link, version or date taken, license name, and the license text. Add the row in the same commit that adds the code. *(our guess)*
+- **The engine EULA changes.** Epic's [change log](https://www.unrealengine.com/en-US/eula-change-log/unreal) lists update 23, dated 10 December 2026, and says in one line that it simplifies the agreement and allows source code distribution. *(source says)* We have not read what that changes for a public repository or for the rules above. Read the current text in a browser before relying on any of this, and again before the first sale.
+
+### D. Stay away from
+
+We did not search for these and did not open any. They are listed so we know the category when we see it.
+
+- **Decompiled game code.** Tools can turn a closed game's files back into readable code. That code still belongs to the studio. Reading it and then writing something similar puts our whole game at risk.
+- **Mods and remakes built from decompiled files.** Many mods for closed games, including popular crime sims, start from the game's decompiled code. A friendly license on the mod does not make the game's code free. If a repository for Schedule I or a similar game shows up in a search, do not open its code.
+- **Leaked source code**, from any game, however old.
+- **Datamined numbers and text:** price tables, recipes, item lists and dialogue pulled out of a closed game's files. Learn from playing and from what reviews say instead.
+- **Ripped art, sound and music**, and paid Fab plugins re-uploaded to GitHub.
+- **Also for our content rules:** open source games may hold real-world drug detail. Our cooked products use invented chemistry only, so take the system shape (Space Station 14's made-up reagents are the model) and never the details.
+
+### Worth a closer look first: for the demo (debug room, abilities, tests)
+
+1. **Cog.** Try it in the [debug room](../guides/debug-room.md), next to the typed commands we already have. Check it compiles on Linux with 5.9 first. *(our guess)*
+2. **Unreal's built-in automation tests,** not an outside test plugin. The one open source test plugin we found stops at Unreal 4.27. *(our guess)*
+3. **GASDocumentation.** Read the parts on abilities and attributes before the first networked action (harvest). *(our guess)*
+4. **Space Station 14's plant holder and the Luanti farming mod.** Two small, readable plant models to compare with ours before we lock the growth rules. *(our guess)*
+5. **Cataclysm's and Endless Sky's test folders.** See how a game checks its rules without graphics, then shape our 100-day test the same way. *(our guess)*
+
+### Worth a closer look later
+
+1. **SUQS** for orders and jobs, when there is more than one kind of order.
+2. **SUDS or Flow Graph** for customer conversations and story beats.
+3. **Endless Sky's politics and Daggerfall Unity's court** when we build reputation, the case and what happens after an arrest.
+4. **The Dark Mod's suspicion states** when police and neighbors start watching.
+5. **Advanced Sessions** when co-op and Steam invites start. All five are *(our guess)* on timing.
+
 ## Sources
 
-Every page below was opened on 21 December 2026.
+Every page below was opened on 21 December 2026. The pages behind the two parts added on 23 December are linked where they are used, and the main ones are listed at the end.
 
 **Market data:** [AppMagic on Steam crime games, 16 Dec 2026](https://appmagic.rocks/blog/steam-crime-games-2026), [GameDiscoverCo on Cash Cleaner](https://newsletter.gamediscover.co/p/how-cash-cleaner-simulator-hit-100k), [Game World Observer on simulator medians](https://gameworldobserver.com/2024/07/02/simulator-games-trend-drug-dealer-simulator-2-100k-copies), [Raijin player counts](https://raijin.gg/app/3164500/Schedule_I/player-count), [TweakTown on Schedule I's peak](https://www.tweaktown.com/news/104474/schedule-hits-459k-peak-players-the-most-by-solo-developer-in-steam-history/index.html)
 
@@ -241,3 +505,7 @@ Every page below was opened on 21 December 2026.
 **Crafting:** [Wikipedia on Potion Craft](https://en.wikipedia.org/wiki/Potion_Craft), [Wikipedia on Big Pharma](https://en.wikipedia.org/wiki/Big_Pharma_(video_game)), [CGMagazine on Brewmaster](https://www.cgmagonline.com/review/game/brewmaster-beer-brewing-simulator-review)
 
 **Roleplay and GTA VI:** [LOW.MS on GTA VI for PC](https://low.ms/blog/gta-6-online-pc-release-whats-confirmed), [TweakTown on NoPixel](https://www.tweaktown.com/news/107861/rockstar-confirms-partner-for-grand-theft-auto-6-roleplaying/index.html)
+
+**How the games play (23 December 2026):** [PC Gamer on Schedule I's hand games](https://pcgamer.com/games/sim/schedule-1-is-great-because-it-knows-crafting-sucks-unless-you-turn-everything-into-a-fun-minigame), [Switchblade Gaming beginner's guide](https://www.switchbladegaming.com/schedule-i/beginners-guide-2/), [Switchblade Gaming on customer loyalty](https://www.switchbladegaming.com/schedule-i/customer-loyalty-guide/), [GamerBlurb on counter-offers](https://gamerblurb.com/articles/schedule-1-counter-offer-guide), [Pro Game Guides beginner's guide](https://progameguides.com/schedule-i/schedule-i-beginners-guide-money-escaping-cops-recipes-and-more/), [Deltia's Gaming on curfew](https://deltiasgaming.com/?p=207115), [Deltia's Gaming on police](https://deltiasgaming.com/?p=208265), [Schedule I on Steam](https://store.steampowered.com/app/3164500/Schedule_I/), [Schedule I: Free Sample on Steam](https://store.steampowered.com/app/3205720/Schedule_I_Free_Sample/), [GamesRadar+ on the backup plan](https://www.gamesradar.com/games/simulation/creator-of-drug-lord-hit-schedule-1-had-a-backup-plan-so-that-if-steam-wouldnt-take-it-for-whatever-reason-i-could-just-pivot-it-to-be-a-farming-game-and-strip-all-the-drug-stuff-out), [MKAU Gaming on I Know a Guy](https://www.mkaugaming.com/all-review-list/i-know-a-guy-shady-life-simulator-steam-review/), [GamingTrend on Drug Dealer Simulator](https://gamingtrend.com/reviews/im-holding-this-for-a-friend-drug-dealer-simulator-review), [GameGrin on Dealer's Life 2](https://gamegrin.com/reviews/dealers-life-2-review)
+
+**Open source and licenses (23 December 2026):** each project and license file is linked in [the tables](#open-source-what-we-can-use-and-what-we-can-only-learn-from). Epic's terms: [Content License Agreement](https://www.unrealengine.com/eula/content), [engine license change log](https://www.unrealengine.com/en-US/eula-change-log/unreal)
