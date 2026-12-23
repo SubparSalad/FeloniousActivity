@@ -88,6 +88,20 @@ A few numbers have no column in the game's tables, because they belong to this p
 
 [interface.md](interface.md) lists every command the page can send and everything the core sends back. [names.csv](names.csv) holds the stash jar's name and the names **Suggest a name** can offer.
 
+## The line and the jars, not in the game yet
+
+The hand games for [the grower's cut](../../docs/proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first)'s slices 2 and 3 are built and can be tried by themselves, on stand-in numbers: hang a branch, bend its stem, weigh it, take it down, fill a jar, squeeze a bud, lift the lid. Each action has two ways, and ★ marks the one picked until a phone says otherwise. In fish, from the project's folder, with no compiler needed:
+
+```fish
+bash Tools/prototype/hands/build.sh
+python3 -m http.server 8000 --directory Saved/Hands
+```
+
+- **The screens** are `web/line.js` and `web/jars.js`, with their `.css` and `web/handsounds.js`. Each is made like the trim game: `createLine(game)` and `createJars(game)` draw what `view` says and call `game.send`, `sound`, `buzz` and `refuse`. Give `game` a `back` and they show a Back button.
+- **The pretend core** is `hands/standin.js`. Its `view` and commands are what a slice's C++ has to offer, or the screens have to be taught the real ones.
+- **The game doesn't ship them yet.** `Tools/build-prototype.sh` leaves them out. Together they are about 125 KB, more than the page has left under its 1200 KB limit, so the slice that mounts them has to make room.
+- **Their tests** drive real touches at three phone sizes: `node Tools/prototype/hands/test-line.cjs` and `test-jars.cjs`.
+
 ## Hand games being tried
 
 `hands.html` is a page of its own for the hand work of slices 6 and 7: seed packets, the outlet timer, the wall switch, the dark room and picking male flowers, two ways each. The modules are in `web/hands/`, made the way `web/trim.js` is: the page plays the hands, sends a command, and reads what the core says. Nothing in the game loads them yet. The choices still open are in [to review](../../docs/to-review/light-timer-and-flower-picking.md). To run it here, then open `http://localhost:8000/hands.html`:
