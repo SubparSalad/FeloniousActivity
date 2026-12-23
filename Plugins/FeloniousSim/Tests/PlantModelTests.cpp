@@ -2902,3 +2902,12 @@ SIM_TEST("what a harvest remembers: careless growing is reported as what it was,
 		EXPECT_GT(Batch.WorstTroubleStress, 0.f, Case.What);
 	}
 }
+
+SIM_TEST("an impossible frame size in a save doesn't turn the buds into less than nothing")
+{
+	FPlant Plant = ContentPlant(EStage::Ripe);
+	Plant.FlowerProgress = 1.f;
+	Plant.Frame = -1e12f;
+	AdvanceGameHour(Plant, RoundStrain(), RipenessRules(), FLight{ 1.f, 0.f });
+	EXPECT_TRUE(Plant.BudGrams >= 0.f && Plant.BudGrams < 1000.f, "the bud weight stays sane: " + SimTest::Num(Plant.BudGrams));
+}

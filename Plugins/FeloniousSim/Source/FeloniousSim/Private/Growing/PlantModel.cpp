@@ -292,7 +292,7 @@ namespace PlantSim
 				if (FloweringHours > 0.f)
 				{
 					const float Creep = Stage == EStage::Ripe ? 1.f - Clamp01(Rules.RipeBudGrowthLoss) : 1.f;
-					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Plant.Frame * BudCare * Creep * Hours / FloweringHours;
+					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Clamp01(Plant.Frame) * BudCare * Creep * Hours / FloweringHours;
 				}
 				Plant.FlowerStatHours += Hours;
 				Plant.FlowerCareSum += BudCare * Hours;
