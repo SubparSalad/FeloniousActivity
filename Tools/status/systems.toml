@@ -680,7 +680,7 @@ design = ["docs/marketing/steam-store-page.md", "docs/marketing/logo-and-capsule
 content = ["docs/marketing/steam-store-page.md#short-description"]
 art = ["docs/marketing/store-art", "SourceArt/Marketing/Fonts"]
 unreal = []
-next = "Pick a logo. Screenshots and a trailer need the finished room"
+next = "Draw the library pictures and page background for the blinds logo. Screenshots and a trailer need the finished room"
 
 [[system]]
 name = "Devlogs, the trailer and press"
