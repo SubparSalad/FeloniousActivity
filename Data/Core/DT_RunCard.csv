@@ -1,0 +1,2 @@
+Name,GoodBudScore,EarnedUSD,Notes
+Default,62,400,"The result card after the last day: a star for never paying the rent late, one for bud of your own that is ready to sell and scores GoodBudScore or more, and one for earning EarnedUSD or more by the end of the last day. Measured over 100 seeded 14-day runs of version one (WeekPlaythroughTests.cpp): a careful player's best bud scored 65.6 and earned $475, a casual one's 62.9 to 64.0 and $475, a careless one's at most 58.4 and $306."

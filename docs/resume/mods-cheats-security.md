@@ -11,4 +11,4 @@
 3. First experiment when mods are built: a packaged Shipping build on Linux that reads one CSV file from disk.
 
 **Risks:** the license and Workshop facts came from stored copies of the pages. Read them again before promising players anything.
-**Pull request:** [220](https://github.com/SubparSalad/feloniousactivity/pull/220), merges once its checks pass.
+**Pull request:** [220](https://github.com/SubparSalad/feloniousactivity/pull/220), merged.

@@ -226,7 +226,7 @@ if command -v python3 >/dev/null 2>&1 && ! python3 Tools/check-saves.py; then
 fi
 
 # 15. The status page: what exists for each part of the game (docs/status.md). Pull requests don't
-#     commit the page, so one that's behind passes. The daily checks bring it up to date.
+#     commit the page, so one that's behind passes. The weekly checks bring it up to date.
 if ! python3 Tools/status.py --check; then
   problems=$((problems + 1))
 fi

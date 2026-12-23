@@ -227,12 +227,45 @@ button {
 /* ---------- Under the room: what you hold, and where you can turn to ---------- */
 
 /* Floats over the floor, so picking something up never resizes the room. */
+/* The hand bar takes its own room under the scene, so it never lies over what you came to touch. */
 #handbar {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 8px;
+  position: relative;
+  flex: none;
+  margin: 6px 8px 8px;
   z-index: 3;
+}
+
+/* Spare room under the drawing is the bar's place for good (room.js), so the room hardly moves when it comes. */
+#room.roomy #handbar {
+  min-height: var(--hand-keep, 0px);
+}
+
+#room.roomy #handbar[hidden] {
+  display: block !important; /* over the rule for [hidden]: it keeps its place, unseen */
+  visibility: hidden;
+}
+
+#room.roomy #handbar .held {
+  box-sizing: border-box;
+  min-height: max(56px, var(--hand-keep, 0px));
+}
+
+/* A price to settle lies over the room as a card, from the bar's place upwards, and takes no room of its own. */
+#handbar.over .haggle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+#room:not(.roomy) #handbar.over {
+  height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+#room:not(.roomy) #handbar.over .haggle {
+  bottom: 8px;
 }
 
 .held {
@@ -268,6 +301,18 @@ button {
   flex: 0 0 auto;
   width: 46px;
   height: 46px;
+}
+
+/* On a narrow phone with large text, the bar keeps to the name and the button, so the room stays. */
+@media (max-width: 360px) {
+  :root.ts-large .held em.hint,
+  :root.ts-largest .held em.hint {
+    display: none;
+  }
+
+  :root.ts-largest .held svg {
+    display: none;
+  }
 }
 
 .haggle {
@@ -824,6 +869,12 @@ button {
 
 .screen.clear {
   background: transparent;
+}
+
+/* A card that covers everything hides the room behind it, so a phone doesn't paint what nobody
+   can see. main.js marks the page while such a card is up. */
+#app.covered > #room {
+  visibility: hidden;
 }
 
 .screen-head {
@@ -1950,16 +2001,35 @@ input[type="range"]::-moz-range-thumb {
   right: 8px;
 }
 
-/* The thing the strip points at, and the place it is in. */
-.chip.wanted rect {
+/* The thing the strip points at, and the place it is in. The ring round its chip is drawn on a
+   layer of its own and fades as one piece, so a phone needn't paint the room again for every
+   frame of it, which kept an old phone busy half of every second. */
+.chips .chip.wanted rect {
+  stroke: none;
+}
+
+.spot > svg.glow,
+.spot > svg.above {
+  pointer-events: none;
+}
+
+.spot > svg.above:empty {
+  display: none;
+}
+
+.spot > svg.glow rect {
+  fill: none;
   stroke: var(--focus);
   stroke-width: 2;
+}
+
+.spot > svg.glow:not(:empty) {
   animation: goal-glow 1.3s ease-in-out infinite;
 }
 
 @keyframes goal-glow {
   50% {
-    stroke-opacity: 0.35;
+    opacity: 0.35;
   }
 }
 
@@ -1975,7 +2045,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 :root.calm #goalstrip.next,
-:root.calm .chip.wanted rect {
+:root.calm .spot > svg.glow {
   animation: none;
 }
 
@@ -2292,4 +2362,234 @@ input[type="range"]::-moz-range-thumb {
   70% {
     opacity: 1;
   }
+}
+
+/* ---- The sticker book (book.js): jobs, stickers and product names. ---- */
+
+/* At large text the pill moves to its own line before the rent bar gets squeezed away. */
+.goal-rent {
+  flex-wrap: wrap;
+}
+
+.goal-rent .goal-bar {
+  min-width: 56px;
+}
+
+.goal-book {
+  flex: 0 0 auto;
+  margin-left: auto;
+  position: relative;
+  padding: 1px 7px;
+  border: 1px solid var(--world-line);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--focus);
+  font: inherit;
+  font-size: calc(11.5px * var(--ts));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal-book::before {
+  content: "";
+  position: absolute;
+  inset: -12px -8px; /* the pill is small, the finger isn't */
+}
+
+.goal-book[hidden] {
+  display: none;
+}
+
+.book .screen-body {
+  padding-top: 20px;
+}
+
+.book .card {
+  margin-top: 12px;
+}
+
+.jobs,
+.sticker-news,
+.stickers {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.jobs li,
+.sticker-news li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.jobs li + li,
+.sticker-news li + li {
+  margin-top: 10px;
+}
+
+.jobs li > span,
+.sticker-news li > span {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.job-progress {
+  height: 6px;
+  margin: 5px 0 2px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.job-progress i {
+  display: block;
+  height: 100%;
+  background: var(--focus);
+}
+
+.stickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(84px * var(--ts)), 1fr));
+  gap: 12px 8px;
+  text-align: center;
+}
+
+.stickers li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stickers .sticker {
+  width: 60px;
+  height: 60px;
+}
+
+.sticker {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+}
+
+.sticker .disc {
+  fill: none;
+  stroke: var(--world-line);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.sticker.got .disc {
+  fill: var(--paper);
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.sticker .glyph {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sticker.path-Grower .disc {
+  fill: var(--money);
+}
+
+.sticker.path-FairDealing .disc {
+  fill: var(--good);
+}
+
+.sticker.path-People .disc {
+  fill: var(--bad);
+}
+
+.sticker.path-Money .disc,
+.sticker.path-TheRoom .disc {
+  fill: var(--focus);
+}
+
+.new-stickers .btn {
+  margin-top: 12px;
+}
+
+.new-stickers .sticker {
+  animation: stick-in 0.5s ease-out both;
+}
+
+@keyframes stick-in {
+  from {
+    transform: scale(1.8) rotate(-14deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+:root.calm .new-stickers .sticker {
+  animation: none;
+}
+
+/* A name and its batch stacked, so a long name never gets squeezed into a column. */
+.rows.names {
+  display: block;
+  margin-top: 8px;
+}
+
+.names dt {
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.names dd {
+  margin-bottom: 8px;
+  text-align: left;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+/* ---------- When it can't be played as it is (cover.js) ---------- */
+
+#cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  overflow-y: auto;
+  background: var(--world);
+}
+
+#cover[hidden] {
+  display: none;
+}
+
+#cover h2,
+#cover p {
+  margin: 0;
+}
+
+#cover svg {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+#cover .btn {
+  min-height: 56px;
+  margin-top: 8px;
 }

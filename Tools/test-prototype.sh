@@ -17,6 +17,9 @@
 #      in the PC's. The logs and the reports have to match, byte for byte, on the robot's logs too.
 #   5. The page that walks through a playtest says what the log says, in the right order and with
 #      the right marks, on every one of those logs.
+#   6. The page stays quick to arrive: what a phone downloads before the title screen, how long
+#      that takes on a slow one, and how much the pictures and sounds weigh stay within the
+#      budgets at the top of Tools/prototype/build/budget.mjs. The time needs Chrome or Chromium.
 #
 # Two things can make the last digit of a number differ between builds:
 #   - The compiler may join "multiply, then add" into one step, if it is set up for newer
@@ -136,8 +139,16 @@ echo "Bedtime and the morning after:"
 "$NODE" "$BUILD/morning.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+echo "The sticker book:"
+"$NODE" "$BUILD/stickers.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 echo "Tapping and holding Add at the scale:"
 "$NODE" "$BUILD/repeat.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
+echo "The card at the end of a run:"
+"$NODE" "$BUILD/resultcard.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
 echo "The playtest report:"
@@ -158,6 +169,10 @@ done
 echo
 echo "The page that walks through a playtest:"
 "$NODE" "$REPO_ROOT/Tools/playtest/walk/walk.test.mjs" "$WEB" *.log.steps || FAILED=$((FAILED + 1))
+
+echo
+echo "Quick to arrive on a phone:"
+"$NODE" "$BUILD/budget.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
 if [[ $FAILED -gt 0 ]]; then
