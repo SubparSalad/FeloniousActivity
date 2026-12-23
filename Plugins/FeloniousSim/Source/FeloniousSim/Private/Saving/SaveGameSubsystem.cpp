@@ -254,7 +254,29 @@ bool USaveGameSubsystem::SaveNow()
 	return true;
 }
 
+bool USaveGameSubsystem::RunHasEnded() const
+{
+	// A level opened since then is another UWorld, and so is a new run that saves as usual.
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UWorld* World = GameInstance ? GameInstance->GetWorld() : nullptr;
+	return World != nullptr && EndedInWorld.Get() == World;
+}
+
 bool USaveGameSubsystem::DeleteSave()
+{
+	if (!ClearSave())
+	{
+		return false;
+	}
+	// The level plays on until the next one opens: the till counts its minute, the pot its hour.
+	// Saved now, that would put the deleted run's money and plant back into the new run.
+	const UGameInstance* GameInstance = GetGameInstance();
+	EndedInWorld = GameInstance ? GameInstance->GetWorld() : nullptr;
+	bSaidRunEnded = false;
+	return true;
+}
+
+bool USaveGameSubsystem::ClearSave()
 {
 	EnsureLoaded();
 	if (!MayUseSave() || !Store)
@@ -285,7 +307,7 @@ bool USaveGameSubsystem::HasLoadedSave()
 bool USaveGameSubsystem::CanSave()
 {
 	EnsureLoaded();
-	return MayUseSave() && Store && Store->CanWrite();
+	return MayUseSave() && !RunHasEnded() && Store && Store->CanWrite();
 }
 
 FName USaveGameSubsystem::GetProblemRow()
@@ -325,6 +347,15 @@ bool USaveGameSubsystem::Commit(std::vector<SaveSim::FChange> Changes)
 	EnsureLoaded();
 	if (!MayUseSave() || !Store || !Store->CanWrite())
 	{
+		return false;
+	}
+	if (RunHasEnded())
+	{
+		if (!bSaidRunEnded)
+		{
+			bSaidRunEnded = true;
+			UE_LOG(LogFeloniousSim, Log, TEXT("Save: the save was deleted, so this level saves nothing more. Saving starts again when a level opens."));
+		}
 		return false;
 	}
 	if (ActionDepth > 0)

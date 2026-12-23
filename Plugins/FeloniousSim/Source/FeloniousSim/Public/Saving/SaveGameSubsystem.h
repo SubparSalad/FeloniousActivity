@@ -31,6 +31,8 @@
 #include <vector>
 #include "SaveGameSubsystem.generated.h"
 
+class UWorld;
+
 UCLASS()
 class FELONIOUSSIM_API USaveGameSubsystem : public UGameInstanceSubsystem
 {
@@ -56,7 +58,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool SaveNow();
 
-	/** Deletes the save, for a new run. Reload the level afterwards so everything starts fresh. False, and nothing deleted, on a client. */
+	/**
+	 * Deletes the save, for a new run, and ends the run being played: the level that is open
+	 * saves nothing more, so what it still does (a fade, the rest of the frame, a customer
+	 * walking off) can't bring the deleted run back. Open the level again afterwards; saving
+	 * starts again with it. False, and nothing deleted, on a client.
+	 */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool DeleteSave();
 
@@ -87,11 +94,20 @@ public:
 	/** Deletes a section, such as a bag that was sold. */
 	bool RemoveSection(uint16 Type, const FString& Key);
 
+	/**
+	 * Empties the save and goes on saving in the level that is open. For automated tests, which
+	 * clear what the test before left behind. The game calls Delete Save, never this: a level
+	 * that plays on after it writes the old run straight back.
+	 */
+	bool ClearSave();
+
 private:
 	friend class FSaveActionScope;
 
 	/** Whether this copy of the game has the save: the server's, and not in a level made for a test. */
 	bool MayUseSave() const;
+	/** Whether Delete Save ended the run of the level that is still open. */
+	bool RunHasEnded() const;
 	void EnsureLoaded();
 	void ShowProblem(const FString& Message) const;
 	void ReportIfOpenedElsewhere();
@@ -103,6 +119,10 @@ private:
 	FString OpenFolder;
 	bool bLoadAttempted = false;
 	bool bReportedOpenedElsewhere = false;
+
+	// The level Delete Save was called in. Nothing is saved while it is still the one open.
+	TWeakObjectPtr<UWorld> EndedInWorld;
+	bool bSaidRunEnded = false;
 
 	// Changes held back while a save action is open (see FSaveActionScope).
 	int32 ActionDepth = 0;

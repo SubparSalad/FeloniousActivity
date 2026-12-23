@@ -507,3 +507,4 @@ UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKee
 UNREAL_FORGETS(USaveGameSubsystem, "it is the save itself while it is open", Storage, Store, LoadReport, OpenFolder, bLoadAttempted,
 	bReportedOpenedElsewhere, ActionDepth, PendingChanges)
 UNREAL_FORGETS(FSaveActionScope, "it lasts for one action", Save)
+UNREAL_FORGETS(USaveGameSubsystem, "it says Delete Save ended the run of the level still open, and the next level starts without it", EndedInWorld, bSaidRunEnded)

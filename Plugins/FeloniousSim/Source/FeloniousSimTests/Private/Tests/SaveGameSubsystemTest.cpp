@@ -37,7 +37,7 @@ namespace
 		}
 		// Deletes nothing unless the save that is open is in that folder too.
 		return Test.TestTrue(FString::Printf(TEXT("The open save is the tests' own (%s)"), *Save->GetOpenFolder()), Save->GetOpenFolder() == Folder)
-			&& Test.TestTrue(TEXT("The tests' last save can be deleted"), Save->DeleteSave() && Save->CanSave());
+			&& Test.TestTrue(TEXT("The tests' last save can be deleted"), Save->ClearSave() && Save->CanSave());
 	}
 }
 
@@ -187,5 +187,64 @@ bool FSaveMissingStrainTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(TEXT("The plant is back as it was"), SamePlant(Room.Pot->GetLook(), AtTheEnd));
 		return ClearTestSave(*this, Room);
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveDeletedStaysDeletedTest, "FeloniousActivity.Save.A deleted save is not brought back by the level that plays on",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FSaveDeletedStaysDeletedTest::RunTest(const FString& Parameters)
+{
+	SimTests::FPlantTables Tables;
+	if (!Tables.Read(*this))
+	{
+		return false;
+	}
+
+	// A run with a plant in it, and then New Run: Delete Save, with the level still open.
+	FPlantLook OldPlant;
+	{
+		SimTests::FRoom Evening;
+		if (!Evening.Open(*this, Tables, TEXT("ShortNotice"), false) || !ClearTestSave(*this, Evening))
+		{
+			return false;
+		}
+		UPlantGrowthComponent* Pot = Evening.AddPot(*this, Tables, TEXT("ShortNotice"), true);
+		USaveGameSubsystem* Save = Pot ? USaveGameSubsystem::Get(Pot) : nullptr;
+		if (Save == nullptr)
+		{
+			return false;
+		}
+		SimTests::FRoom::HangLamp(*Pot);
+		SimTests::FRoom::LookAfter(*Pot, 50);
+		TestTrue(TEXT("The save can be deleted for a new run"), Save->DeleteSave());
+
+		// The level isn't gone the moment the button is pressed. Here it plays on for a few
+		// hours, and the pot saves itself every one of them, as it always does.
+		SimTests::FRoom::LookAfter(*Pot, 5);
+		OldPlant = Pot->GetLook();
+		TestTrue(TEXT("The old plant grew on in the level that stayed open"), OldPlant.bHasPlant && OldPlant.HeightCm > 1.f);
+		TestTrue(TEXT("That level saves nothing more"), !Save->CanSave());
+		TestTrue(TEXT("And that is no problem to tell the player about"), Save->GetProblemRow().IsNone());
+	}
+
+	// The level opened again: the new run.
+	{
+		SimTests::FRoom Morning;
+		if (!Morning.Open(*this, Tables, TEXT("ShortNotice"), true))
+		{
+			return false;
+		}
+		const UPlantGrowthComponent* NeverSaved = Morning.AddPot(*this, Tables, TEXT("ShortNotice"), false);
+		USaveGameSubsystem* Save = NeverSaved ? USaveGameSubsystem::Get(Morning.Pot) : nullptr;
+		if (Save == nullptr)
+		{
+			return false;
+		}
+		TestTrue(TEXT("No save was found, so the title screen offers no Continue"), !Save->HasLoadedSave());
+		TestTrue(TEXT("The new run's pot starts from its seed, not with the deleted plant"),
+			SamePlant(Morning.Pot->GetLook(), NeverSaved->GetLook()) && !SamePlant(Morning.Pot->GetLook(), OldPlant));
+		TestTrue(TEXT("The new run saves as usual"), Save->CanSave());
+		return ClearTestSave(*this, Morning);
 	}
 }
