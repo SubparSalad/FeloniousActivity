@@ -53,8 +53,9 @@ namespace DaySim
 	};
 
 	// The best harvest this strain can give under this lamp: CarefulHarvest (DayModel.h), left on
-	// the plant for as long as it still gains weight and loses no strength. False, with OutBatch
-	// untouched, when the strain never ripens or can't be cut.
+	// the plant for as long as it still gains weight and is still on time. What amber takes inside
+	// the window is set aside by TellBud. False, with OutBatch untouched, when the strain never
+	// ripens or can't be cut.
 	bool BestHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
 		PlantSim::FBatch& OutBatch);
 

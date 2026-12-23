@@ -735,6 +735,8 @@ namespace PlantSim
 		// 1 anywhere in the ripe window, the seed's own hour included, so over 1 means it stood too long.
 		const float AtCut = Ripeness(Plant, Strain, Rules);
 		Batch.CutRipeness = AtCut > 1.f ? AtLeast(AtCut - RipeWindow(Strain), 1.f) : AtLeast(AtCut, 0.f);
+		// Kept apart, so the bud's story can tell what the hour took inside the window from what the grow did.
+		Batch.AmberLoss = AtCut > 1.f ? Rules.AmberPotencyLoss * AmberShareAt(AtCut, RipeWindow(Strain)) : 0.f;
 		for (int Trouble = 1; Trouble < TroubleCount; ++Trouble)
 		{
 			if (Plant.TroubleStress[Trouble] > Batch.WorstTroubleStress)

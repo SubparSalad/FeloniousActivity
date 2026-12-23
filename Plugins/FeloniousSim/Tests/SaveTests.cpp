@@ -75,12 +75,13 @@ namespace
 		&PlantSim::FBatch::DaysToDry, &PlantSim::FBatch::DrySmoothnessScore, &PlantSim::FBatch::AromaKeep,
 		&PlantSim::FBatch::MoldDays, &PlantSim::FBatch::CureHours, &PlantSim::FBatch::Taint,
 		&PlantSim::FBatch::CutRipeness, &PlantSim::FBatch::WorstTroubleStress, &PlantSim::FBatch::Light,
+		&PlantSim::FBatch::AmberLoss,
 	};
 
 	// The fields counted here, the stage, the worst trouble and the plant's arrays fill
 	// the whole struct; if a field is added to the model, these fail along with the size checks.
 	static_assert(sizeof(PlantFloats) / sizeof(PlantFloats[0]) == 23, "list every float of FPlant");
-	static_assert(sizeof(BatchFloats) / sizeof(BatchFloats[0]) == 18, "list every float of FBatch");
+	static_assert(sizeof(BatchFloats) / sizeof(BatchFloats[0]) == 19, "list every float of FBatch");
 
 	bool SamePlant(const PlantSim::FPlant& A, const PlantSim::FPlant& B)
 	{

@@ -340,6 +340,7 @@ namespace PlantSim
 		ETrouble WorstTrouble = ETrouble::None;    // the trouble that stressed the plant most
 		float WorstTroubleStress = 0.f;            // how much stress that trouble added, so a passing one can be left unmentioned
 		float Light = -1.f;                        // the average light its buds got, 1 is all they can use. It weakens a bud long before it's a trouble. Below 0: not known
+		float AmberLoss = 0.f;                     // share of the strain's full strength the amber resin heads had taken at the cut (AmberPotencyLoss). 0 where amber costs nothing
 	};
 
 	// The batch's report card.

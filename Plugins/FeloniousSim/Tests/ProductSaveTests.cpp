@@ -706,8 +706,10 @@ SIM_TEST("an early seed keeps its hour through a save, and the new save fields k
 	Tray.bHasBatch = true;
 	Tray.RulesRow = "GrowersCut";
 	Tray.Batch.CutRipeness = 1.25f;
+	Tray.Batch.AmberLoss = 0.125f;
 	EXPECT_TRUE(FFieldReader(WriteBatch(Tray).Payload).ReadObject(3, Model) && Model.ReadFloat(17, Value) && Value == 1.25f,
 		"the cut's ripeness is field 17 of the tray's batch");
+	EXPECT_TRUE(Model.ReadFloat(49, Value) && Value == 0.125f, "and what amber took is field 49");
 
 	PlantSim::FQuality Quality;
 	Quality.CutRipeness = 0.75f;
