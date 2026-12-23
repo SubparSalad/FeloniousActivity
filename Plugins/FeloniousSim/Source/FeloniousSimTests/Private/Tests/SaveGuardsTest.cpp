@@ -223,11 +223,17 @@ bool FSaveHugePotNumberTest::RunTest(const FString& Parameters)
 		}
 		AtTheEnd = Pot->GetLook();
 
-		// Plant food by the trainload: a real number, but more than a save can hold. Written down,
+		// A lamp with a slip in its table: every number in it fits in a save, but its best distance is
+		// far below zero, which makes an hour of its light a number no save can hold. Written down,
 		// it would stop the pot loading ever again, so the save has to keep the plant as it last was.
 		UTestWatcher* Watcher = NewObject<UTestWatcher>(Pot);
 		Watcher->WatchPot(*Pot);
-		Pot->AddFeed(1.0e13f);
+		FGrowLampLight Slip;
+		Slip.LightOutput = 1.f;
+		Slip.BestDistanceCm = -1.0e12f;
+		Pot->SetLamp(Slip, 300.f, true); // well above the plant
+		TestTrue(TEXT("The lamp itself can be saved"), !Pot->GetLook().bNotBeingSaved && Pot->CanHarvest());
+		Pot->AdvanceGameHours(1);
 		TestTrue(TEXT("The pot's look says it isn't being saved"), Pot->GetLook().bNotBeingSaved);
 		TestTrue(TEXT("Whoever draws the pot heard it at once"), Watcher->LastLook.bNotBeingSaved);
 		TestFalse(TEXT("No harvest is offered"), Pot->CanHarvest());
