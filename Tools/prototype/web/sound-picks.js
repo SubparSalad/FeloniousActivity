@@ -4,7 +4,6 @@
 export const PICKS = {
   KnockOne: { takes: ['knock-1.mp3'], group: 'Cues', loud: 1 }, // one knock, played in each visitor's rhythm
   PhoneBuzz: { takes: ['buzz-wood.mp3'], group: 'Cues', loud: 1 },
-  Snip: { takes: ['snip-1.mp3', 'snip-2.mp3', 'snip-3.mp3'], group: 'Effects', loud: 1 },
   Cash: { takes: ['cash-notes.mp3'], group: 'Effects', loud: 1 },
   Seal: { takes: ['zip-pouch.mp3'], group: 'Effects', loud: 1 },
   Tap: { takes: ['tap-click.mp3'], group: 'Effects', loud: 1 },
