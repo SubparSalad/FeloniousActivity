@@ -17,6 +17,7 @@ set -euo pipefail
 
 REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 source "$REPO_ROOT/Tools/prototype/build/emsdk-env.sh"
+PROTOTYPE_OPTIMIZE=-Os # small: a phone downloads it before the game starts
 source "$REPO_ROOT/Tools/prototype/build/compile.sh"
 OUT="$(realpath -m "${1:-$REPO_ROOT/Saved/Prototype/web}")"
 
@@ -38,7 +39,7 @@ fi
 TABLES="$BUILD_DIR/tables"
 python3 "$REPO_ROOT/Tools/prototype/build/page-tables.py" "$TABLES" "$BUILD_DIR/objects"
 
-LINK_FLAGS=(-O2 -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node
+LINK_FLAGS=("$OPTIMIZE" -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB -sDYNAMIC_EXECUTION=0 --embed-file "$TABLES@/")
 SIM_FLAGS=(-sEXPORTED_FUNCTIONS=_proto_call -sEXPORTED_RUNTIME_METHODS=ccall,FS --no-entry)
 REPORT_FLAGS=(-sEXPORTED_RUNTIME_METHODS=callMain,FS)
@@ -76,6 +77,14 @@ rm -f "$OUT"/line.js "$OUT"/line.css "$OUT"/jars.js "$OUT"/jars.css "$OUT"/hands
 cp "$CORE"/*.js "$MADE"/*.mjs "$OUT/"
 # The page that walks through a playtest, which the PC's report uses too.
 cp "$REPO_ROOT/Tools/playtest/walk/walk.js" "$REPO_ROOT/Tools/playtest/walk/walk.css" "$OUT/"
+# A phone is told about every script at once, instead of finding each after the last.
+if [[ -f "$OUT/index.html" ]]; then
+  python3 "$REPO_ROOT/Tools/prototype/build/preload.py" "$OUT"
+fi
+# Sounds come through Git LFS. Where they weren't fetched, each is a few lines of text.
+if grep -rqs "^version https://git-lfs.github.com/spec/v1" "$OUT/sounds"; then
+  echo "Note: the sounds here are still Git LFS placeholders, so the page plays its tones instead. Get them with: git lfs pull"
+fi
 echo
 echo "Built $OUT:"
 (cd "$OUT" && du -h --apparent-size -- *.mjs core.js numbers.js | sed 's/^/  /')

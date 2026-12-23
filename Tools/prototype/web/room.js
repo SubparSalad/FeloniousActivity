@@ -50,7 +50,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     textScale: 1,
     scale: 1,             // screen pixels to one scene unit
   };
-  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, chips }
+  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, chips, glow, above }
 
   host.innerHTML = '';
   strip.innerHTML = '';
@@ -64,8 +64,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     art.innerHTML = scene.build();
     const hots = el('g', { class: 'hots' }, svg);
     const chips = el('g', { class: 'chips', 'pointer-events': 'none' }, svg);
+    // The ring around what the goal strip points at, on a layer of its own (style.css says why).
+    const glow = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', class: 'glow', 'aria-hidden': 'true', 'pointer-events': 'none' }, section);
+    // Chips drawn after the ringed one go over its ring, as they would in one picture.
+    const above = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', class: 'chips above', 'aria-hidden': 'true', 'pointer-events': 'none' }, section);
     host.appendChild(section);
-    parts.set(scene.id, { scene, section, svg, art, hots, chips });
+    parts.set(scene.id, { scene, section, svg, art, hots, chips, glow, above });
 
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -187,6 +191,9 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       if (!things.some((thing) => thing.id === group.dataset.thing)) group.remove();
     }
     part.chips.innerHTML = '';
+    part.glow.innerHTML = '';
+    part.above.innerHTML = '';
+    let layer = part.chips;
     const size = (CHIP_PX * state.textScale) / state.scale;
     things.forEach((thing, index) => {
       const [x, y, w, h] = thing.box;
@@ -216,12 +223,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         const spoken = thing.shared && settings.showsHint(thing.hintKey);
         if (settings.hintMode() !== 'Off' && !spoken && (usable || thing.reason)) {
           const [dotX, dotY] = thing.dotAt || [cx, cy + 4];
-          el('circle', { class: 'dot', cx: dotX, cy: dotY, r: usable ? 2.6 : 2, 'fill-opacity': usable ? 0.85 : 0.4 }, part.chips);
+          el('circle', { class: 'dot', cx: dotX, cy: dotY, r: usable ? 2.6 : 2, 'fill-opacity': usable ? 0.85 : 0.4 }, layer);
         }
         return;
       }
       const wanted = chip.kind !== 'blocked' && thing.id === state.ui.page.wanted;
-      const g = el('g', { class: `chip ${chip.kind === 'blocked' ? 'blocked' : ''}${wanted ? ' wanted' : ''}` }, part.chips);
+      const g = el('g', { class: `chip ${chip.kind === 'blocked' ? 'blocked' : ''}${wanted ? ' wanted' : ''}` }, layer);
       const rect = el('rect', { rx: size * 0.75 }, g);
       const label = el('text', { 'font-size': size, 'dominant-baseline': 'central' }, g);
       label.textContent = chip.text;
@@ -242,6 +249,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       rect.setAttribute('y', top);
       rect.setAttribute('width', width);
       rect.setAttribute('height', height);
+      if (wanted) {
+        const ring = rect.cloneNode();
+        ring.setAttribute('fill', 'none');
+        part.glow.appendChild(ring);
+        layer = part.above; // the chips after this one
+      }
       const textX = left + size * 0.65 + (holds ? size * 1.5 : 0);
       label.setAttribute('x', textX);
       label.setAttribute('y', top + size * 0.9);

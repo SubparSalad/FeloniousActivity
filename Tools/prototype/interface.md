@@ -25,6 +25,11 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | `tick <ms>` | Real milliseconds since the last tick. A reply. |
 | `view` | The whole [view](#the-view), changing nothing. |
 | `save` | `{"save":"..."}`: the game as it is right now, as one word of plain text, or `""` before `new`. |
+| `book` | `{"book":"..."}`: the sticker book as one word of plain text, to keep outside the run, or `""` before `new`. |
+| `book of <save>` | `{"book":"..."}`: the sticker book that save holds, or `""`, changing nothing. |
+| `book <text>` | Adds a book kept earlier to the run that's on: stickers, names and counts, nothing counted twice, but not the book's streak. A reply, refused with `BadSave` or `NewerSave`, and nothing changes. |
+| `book new <text>` | The same for a run just started, which also takes the book's streak. |
+| `sandbox` | This run plays by other numbers than the game's own, so it earns no stickers. A reply. |
 | `log` | `{"log":"..."}`: this sitting's [session log](../../docs/playtest/session-log.md). |
 | `state` | `{"state":{"Plant:Pot1":"...","Batch:Tray1":"...","Money":"...","Bags:Shelf":"..."}}`: the save sections the session log starts from, as hexadecimal, for the test that replays the log. Compare them right after a `wake`, where the log's last line is the game's last minute. `Orders` holds a running sum that a replay adds up in bigger steps, so its last digit may differ. |
 | `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health), for a designer's readout and for the test. |
@@ -148,6 +153,7 @@ While the naming box or the trimming is open, every other action is refused with
 | `summary` | Filled in the `summary` phase: `{ "day", "weekday", "passedOut", "moneyLine", "plantLine", "moneyInCents", "moneyOutCents", "cashCents", "bagsSold", "gramsSold", "bagsOnTable", "gramsOnTrays", "ordersTexted", "customersLost", "rentCents", "daysUntilRent", "rentWeekday", "saved" }`. The two lines are [lines](#lines). `plantLine` is null on a day the plant is fine, and `moneyLine` is null when the plant line has already said it all. |
 | `ending` | Filled in the `evicted` phase: `{ "line", "day" }`. |
 | `saves` | Counts the save actions written so far. When it changes, there is a newer `save`. |
+| `book` | The sticker book: `counts` (false in a Sandbox run), `earned` and `new` (job rows; `new` are the stickers of the day that just ended), `have` (progress of the jobs whose `of` isn't 0, by row) and `names` (`{ "name", "grams" }`, the heaviest harvest of each product, 0 where none was recorded). |
 
 ### Lines
 
@@ -211,11 +217,12 @@ Sounds for the player's own actions (the soil pouring, the snip) need no cue: th
   "note": { "row": "Pruitt_Welcome_01", ... },
   "stashNote": { "row": "Player_Inspect_StashJar_01", ... },
   "namePrompt": { "row": "Narrator_NamePrompt_01", ... },
-  "nameRefused": { "row": "Narrator_NameRefused_01", ... }
+  "nameRefused": { "row": "Narrator_NameRefused_01", ... },
+  "jobs": [ { "row": "FirstThousand", "title": "...", "what": "...", "path": "Money", "spoiler": false, "of": 1000, "money": true }, ... ]
 }
 ```
 
-`tuning` is every row of [tuning.csv](tuning.csv), and before them the numbers the page needs from the game's tables, under the page's names: `PourPotSharePerSecond` and `LampStartCm`, `LampMinCm`, `LampMaxCm`, `LampStepCm` (the `WateringCan` and `Lamp_GC75` rows of `DT_Equipment`), `TrimCuts` (`Repeats` of the trim step in `DT_RecipeSteps`), and from `DT_GameRules` `PassOutHour`, `WindowDarkHour` (its `SunsetHour`), `PriceStepCents`, `NameMaxLength` (its `ProductNameMaxLength`), `PhoneRebuzzGameMinutes`, `PhoneRebuzzTimes` and `BagTextDelayGameMinutes`. `bagCents` is what a bag of that size costs at each price the slider can stop on, worked out by the selling model, so the price page never does the sum itself. `note` is the welcome note on the fridge, a [line](#lines).
+`tuning` is every row of [tuning.csv](tuning.csv), and before them the numbers the page needs from the game's tables, under the page's names: `PourPotSharePerSecond` and `LampStartCm`, `LampMinCm`, `LampMaxCm`, `LampStepCm` (the `WateringCan` and `Lamp_GC75` rows of `DT_Equipment`), `TrimCuts` (`Repeats` of the trim step in `DT_RecipeSteps`), and from `DT_GameRules` `PassOutHour`, `WindowDarkHour` (its `SunsetHour`), `PriceStepCents`, `NameMaxLength` (its `ProductNameMaxLength`), `PhoneRebuzzGameMinutes`, `PhoneRebuzzTimes` and `BagTextDelayGameMinutes`. `bagCents` is what a bag of that size costs at each price the slider can stop on, worked out by the selling model, so the price page never does the sum itself. `note` is the welcome note on the fridge, a [line](#lines). `jobs` is version one's rows of `DT_Achievements` that the core can count. `of` is the number to reach, or 0 where showing progress would give something away (runs in a row, "at most" jobs).
 
 ## The page's side: `core/core.js`
 
@@ -251,12 +258,14 @@ core.sliders                     // the numbers a run can change: { name, title,
 core.numbers()                   // what this run changed, such as { Rent: 200 }
 core.savedNumbers()              // the same for the run that Continue opens
 core.numbersText({ Rent: 200 })  // "Weekly rent: $200 (the game: $160)", a line for each
-core.forget()                    // removes the save and the logs from this device
+core.forget()                    // removes the save, the sticker book and the logs from this device
 ```
 
 Every reply from `core.js` also carries `changed`, the names of the view's parts that differ from the reply before, so a screen can redraw only what moved.
 
-`core.js` keeps the save and the logs in the browser's own storage, on the device, under names that begin with `felonious-prototype.`. The screens keep the settings, the numbers tried and the title's summary of the last run under names that begin with `fa.`. **Settings, About, Delete everything** clears both. Nothing is sent anywhere: [the session log's privacy rule](../../docs/playtest/session-log.md#privacy) holds here too.
+`core.js` keeps the save, the sticker book (`book`) and the logs in the browser's own storage, on the device, under names that begin with `felonious-prototype.`. The book outlasts the run: every new or opened run gets it, and a book from a newer page is never written over. The screens keep the settings, the numbers tried and the title's summary of the last run under names that begin with `fa.`. **Settings, About, Delete everything** clears both. Nothing is sent anywhere: [the session log's privacy rule](../../docs/playtest/session-log.md#privacy) holds here too.
+
+Before a New run or a pasted save takes the place of a save from before the book, the page keeps that save's counts and names. A damaged book is put aside under `book.unread` and recovered from the save where it can be. A later book format takes a new storage key and merges `book` in, because a tab still open on an older page keeps writing `book`.
 
 Only the logs of the latest sittings are kept (`LOGS_KEPT` in `core.js`). Where the device's storage is full, the run comes before them: the logs of older sittings that the device holds go, oldest first, until the run fits. Where it still doesn't fit, or storage fails for another reason than room, the run stays in the page's memory and `core.storageLasts` is false until a later write succeeds. A device that is full when the page opens is still read, so its run is there to continue. A list of sittings that can't be read counts as an empty one: the logs it named stay on the device until **Delete everything**. A sitting whose log never reached the device isn't in `core.logs()`. All of this holds for one page on a run: a second page open on the same run counts the first one's sitting as an older one.
 
