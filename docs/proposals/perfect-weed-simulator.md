@@ -440,7 +440,7 @@ Day 2 is the emptiest day of the first week. That evening a text says there is s
 | Two Rent Party seeds with it | Room for one mistake | One number on the preset |
 | Once the timer is plugged in, the lamp has no switch of its own | One control fewer. The same mistake is still there to make at the closet door | The page's choice. The rules already count a lamp switched on by hand |
 | The phone's screen is not a light, and there is no torch | The phone has to be answerable in the dark | A rule of the page |
-| Seeds found in a seeded harvest can't be planted | Breeding is Update 1 | Later |
+| Seeds found in a seeded harvest can't be planted in the first two weeks | A simple cross comes after week two, [picked on 23 December 2026](../to-review/open-choices.md#naming-your-product) | Later |
 | The first time the dial is turned, its dark half starts at 7 p.m. | The setting that leaves the mornings free | One number in the page's `tuning.csv` |
 
 ### Where the ideas not picked would fit
