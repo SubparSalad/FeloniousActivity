@@ -44,19 +44,19 @@ namespace DaySim
 
 	// ---- The name on the label
 
-	bool WaitsForName(const std::string& ProductName, bool bFromStartingJar)
+	bool WaitsForName(const std::string& GivenName, bool bOwnCross)
 	{
-		return ProductName.empty() && !bFromStartingJar;
+		return bOwnCross && GivenName.empty();
 	}
 
-	const std::string& NameOnBag(const std::string& ProductName, const std::string& JarName, bool bFromStartingJar)
+	const std::string& NameOnBag(const std::string& GivenName, const std::string& StrainName, const std::string& JarName, bool bFromStartingJar)
 	{
-		return bFromStartingJar ? JarName : ProductName;
+		return bFromStartingJar ? JarName : GivenName.empty() ? StrainName : GivenName;
 	}
 
-	const std::string& NameOnSale(const std::string& ProductName, const std::string& JarName)
+	const std::string& NameOnSale(const std::string& GivenName, const std::string& StrainName, const std::string& JarName, bool bHarvested)
 	{
-		return ProductName.empty() ? JarName : ProductName;
+		return NameOnBag(GivenName, StrainName, JarName, !bHarvested);
 	}
 
 	// ---- The phone buzzing again

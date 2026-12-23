@@ -261,6 +261,11 @@ namespace Proto
 			R.Stickers.bCounts = false; // other numbers than the game's own: nothing goes in the book
 			return;
 		}
+		if (Verb == "cross")
+		{
+			R.bOwnCross = true;
+			return;
+		}
 		if (Verb == "tick")
 		{
 			std::int64_t Ms = 0;
@@ -682,9 +687,9 @@ namespace Proto
 			{
 				return true;
 			}
-			if (DaySim::WaitsForName(R.ProductName, TrayInUse()->bStash))
+			if (DaySim::WaitsForName(R.ProductName, R.bOwnCross && !TrayInUse()->bStash))
 			{
-				R.bNaming = true; // it goes on every bag, so the first one waits for it
+				R.bNaming = true; // it goes on every bag of the cross, so the first one waits for it
 				R.bNameRefused = false;
 				return true;
 			}

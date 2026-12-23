@@ -192,7 +192,8 @@ namespace Proto
 		CraftSim::FPan Pan;
 		CraftSim::FRandom Hands;
 		std::vector<FShelfBag> Bags;
-		std::string ProductName;
+		std::string ProductName; // what the player called their own cross. Empty: bags say the strain's name
+		bool bOwnCross = false;  // the harvest is a cross they bred. Only the command 'cross' sets it, until the game has breeding
 		bool bNaming = false;
 		bool bNameRefused = false;
 		bool bTrimming = false;
@@ -325,8 +326,12 @@ namespace Proto
 		FSpoken Fill(const std::string& Row, const std::string& Text, const FMention& Mention) const;
 		// Says a character's next line for a situation, wherever its row says it is said.
 		void Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId = 0);
-		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StashName, bStash); }
-		const std::string& ProductOnSale() const { return DaySim::NameOnSale(R.ProductName, W.StashName); }
+		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StrainDisplayName, W.StashName, bStash); }
+		const std::string& ProductOnSale() const
+		{
+			const bool bHarvested = std::any_of(R.Trays.begin(), R.Trays.end(), [](const FTray& Tray) { return !Tray.bStash; });
+			return DaySim::NameOnSale(R.ProductName, W.StrainDisplayName, W.StashName, bHarvested);
+		}
 
 		// ---- BudTalk.cpp
 		bool TellsBuds() const { return Setup().Rules.bPriceFollowsScore; } // in older rules a bud's story moves no price, so none is told

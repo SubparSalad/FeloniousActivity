@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 105 |
 | v2 | 84 | 80 |
 | v3 | 190 | 512 |
-| v4 | 108 | 386 |
+| v4 | 109 | 386 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
 
@@ -249,7 +249,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 - ▸ *I named it Kevin* → `03`
 - ▸ *I would never* → `04`
 
-`03` **Plumber:** kevin is inventory, student. inventory gets a name when it's in a bag
+`03` **Plumber:** kevin is inventory, student. and it's already got a name. it's on the packet
 
 `04` **Plumber:** good. it's inventory
 
@@ -534,9 +534,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 **Plumber:** look at you. a farmer
 
-> *The naming box opens when the first bag of this harvest is sealed. Whatever the player types fills {ProductName} from then on.*
+> *A bought strain sells under its own name, which fills {ProductName}. No naming box: that waits for a cross the player bred.*
 
-**Plumber:** first bag you seal gets a name. nobody texts asking for "plant number one." make it a good one  
+**Plumber:** weigh it. bag it. the strain's name goes on the label. nobody texts asking for "plant number one"  
 <sub>event `Story.Tutorial.Harvested`</sub>
 
 
@@ -615,12 +615,23 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 `05` **Plumber:** sure. trade a harvest for a handful of maybe. some people do. some people also fish
 
 
+### Tut_Bagged
+
+*v3 · phone text · on `Product.Bagged`*
+
+> *The first bag sealed from the player's own harvest.*
+
+**Plumber:** {ProductName}. good name. not yours. breed your own someday and you get to pick  
+<sub>event `Story.Tutorial.ReadyToSell`</sub>
+
+
 ### Tut_Named
 
-*v3 · phone text · on `Product.Named`*
+*v4 · phone text · on `Product.Named`*
 
-**Plumber:** {ProductName}. sure. i've heard worse. i've sold worse  
-<sub>event `Story.Tutorial.ReadyToSell`</sub>
+> *The player has named a cross they bred themselves.*
+
+**Plumber:** {ProductName}. sure. i've heard worse. i've sold worse
 
 
 ### Plumber_Buyback
@@ -644,7 +655,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v3 · phone text · on `Story.Tutorial.ReadyToSell`*
 
-> *The first time there's something to sell: the fronted ounce on day 1 if it's in the game, otherwise the first named harvest.*
+> *The first time there's something to sell: the fronted ounce on day 1 if it's in the game, otherwise the first bag of their own harvest.*
 
 **Plumber:** price is yours. around here a bag goes {PriceLow} to {PriceHigh}. go high and they walk. go low and they tell everybody, which isn't all good
 
@@ -8876,7 +8887,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - **{Price}** The player's asking price for this order. *From: the price set on the phone.*
 - **{PriceHigh}** The top of the usual street price for a bag. *From: DT_Customers.*
 - **{PriceLow}** The bottom of the usual street price for a bag. *From: DT_Customers.*
-- **{ProductName}** The name the player gave the product being sold. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4. *From: the naming box.*
+- **{ProductName}** The name on the bag: the strain's own, or the one the player gave a cross they bred. Product from the stash jar in the closet is always Plumber's Choice: version one's free 8 g, and Plumber's fronted ounce from version 4. *From: DisplayName in DT_Seeds, or the naming box for a cross.*
 - **{Rent}** Weekly rent. *From: Rent in DT_Bills.*
 - **{RentDay}** The day of the week rent is due. *From: DT_Bills.*
 - **{RentIncrease}** How much rent goes up after Pruitt sees something new. *From: DT_Bills.*
