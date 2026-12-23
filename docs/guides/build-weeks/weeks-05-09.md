@@ -30,7 +30,7 @@ When the plant can't start, it says why in red at the top left of the screen and
 
 *Ideas #2 (kept simple), #253 and #267.*
 
-**Goal:** you start with the starter kit: a pot of soil, a cheap lamp and three seeds of Short Notice. A planted seed moves through seedling, growing, flowering and ready, on the game's clock, and looks different every in-game day.
+**Goal:** you start with the starter kit: a pot of soil, a cheap lamp and three seeds of Blueberry Auto. A planted seed moves through seedling, growing, flowering and ready, on the game's clock, and looks different every in-game day.
 
 **Before you start:** weeks 1 to 4 are merged: the plugin is on, `DT_PlantStrains`, `DT_PlantRules` and `DT_Equipment` are imported, and the Game Clock runs. Start a branch: ask Claude to create `mcp/plant` and switch to it.
 
@@ -89,7 +89,7 @@ The plant can run its own clock for testing, before it's connected to the game's
 1. Untick **Run Own Clock**.
 2. In the Event Graph, after **Switch Has Authority → Authority** on BeginPlay: **Get Game State** → **Cast To BP_GameState** → **Game Clock** → **Bind Event to On Hour Passed**. Drag from its red **Event** pin and choose **Add Custom Event**; name it `HourPassed`. From `HourPassed`, call **Advance Game Hours** on Plant Growth with **Hours** `1`.
 3. Set the day to 2 minutes for testing, as in [week 4](weeks-01-04.md#part-4-test-it-with-a-two-minute-day): `RealMinutesPerGameDay` to `2` in the CSV, check, reimport.
-4. Play. Press **5** each time **water** drops under 0.2, as in part 4. This time that's about two minutes in, and again three and a half minutes later. With 5 seconds per game hour, Short Notice is ready on the evening of day 4, a little over seven minutes in. Watch the readout move through the stages.
+4. Play. Press **5** each time **water** drops under 0.2, as in part 4. This time that's about two minutes in, and again three and a half minutes later. With 5 seconds per game hour, Blueberry Auto is ready on the evening of day 4, a little over seven minutes in. Watch the readout move through the stages.
 5. **Skip a night:** `fa.SkipHours 8` in the console. The plant should jump 8 hours of growth at once, because the clock rings every skipped hour.
 
 ### Part 6: Fill the pot and plant the seed
@@ -124,7 +124,7 @@ The starter kit has a bag of potting mix and seeds, as many as `StarterSeedCount
 ### Part 7: The automated test, and two players
 
 1. `bash Tools/test-sim.sh` grows every strain for 100 in-game days and more, in seconds. It should pass.
-2. `bash Tools/test-unreal.sh` does the same for Short Notice, through the Plant Growth component inside Unreal, with the test you switched on in week 1.
+2. `bash Tools/test-unreal.sh` does the same for Blueberry Auto, through the Plant Growth component inside Unreal, with the test you switched on in week 1.
 3. Those two don't look at *your* Blueprint. Ask Claude for [the test that checks how your Blueprints are set up](../tests-in-unreal.md#the-test-that-checks-your-blueprints), then [build one yourself](../tests-in-unreal.md#part-5-build-one-yourself): it checks that the pot shows the right plant after a day.
 4. **Two players:** both windows should show the same stage and size, and the readout should agree. Press **5** in the client window: nothing happens, because **Add Water** only works on the server. That's correct. Plant the seed from the client window: it works, because it goes through the server-checked use.
 
@@ -142,7 +142,7 @@ The starter kit has a bag of potting mix and seeds, as many as `StarterSeedCount
 
 **Done when:**
 
-- [ ] `bash Tools/test-sim.sh` passes, and `bash Tools/test-unreal.sh` grows Short Notice for 100 in-game days inside Unreal
+- [ ] `bash Tools/test-sim.sh` passes, and `bash Tools/test-unreal.sh` grows Blueberry Auto for 100 in-game days inside Unreal
 - [ ] Your own pot test is green, and goes red when you break it
 - [ ] In game, a well-kept plant reaches ready, and every stage looks different
 - [ ] The pot starts empty, refuses a seed until the soil is in, and the packet has one seed fewer after planting

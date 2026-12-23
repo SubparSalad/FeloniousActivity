@@ -1,5 +1,7 @@
 # What goes wrong with a grow
 
+> **Strain names changed on 23 December 2026.** This page uses the old ones. Short Notice is now Blueberry Auto, Quiet Neighbor is Northern Lights and Rent Party is Lemon Skunk ([why](../research/cannabis-books.md#strains-and-breeding)).
+
 **Status: the simulation is written and tested, and nothing in Unreal calls it yet.** It's switched off until the version that adds it. Every number is a first guess, tuned only with simulated grows, until somebody plays it. It covers #14, #15, #133, #289 and #290 from [the demo plan](../one-room-demo.md). How the code works is in [the plugin's README](../../Plugins/FeloniousSim/README.md#what-goes-wrong-with-a-grow-in-short-demo-version-4), and how to change the numbers is in [Data/README.md](../../Data/README.md#what-goes-wrong-with-a-grow-demo-version-4).
 
 ## The idea

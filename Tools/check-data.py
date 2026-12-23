@@ -448,6 +448,8 @@ TABLES = {
         "FemaleChancePercent": PERCENT,
         "ScentFamily": ("enum", SCENTS[1:]),
         "HiddenScent": ("enum", SCENTS),
+        "Lineage": ("text",),
+        "PeopleReport": ("text",),
         "ShopBlurb": ("text",),
         "Notes": MAY_BE_BLANK,
     },

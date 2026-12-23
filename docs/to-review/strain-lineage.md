@@ -4,7 +4,7 @@ Choices made without you, to go through together later. The facts behind them ar
 
 ## Which real strain is which
 
-| Seed now | My pick | Why | Other options |
+| Seed before | My pick | Why | Other options |
 | --- | --- | --- | --- |
 | Short Notice | **Blueberry Auto** | Small, fast, fruity, 14% on record like ours | **Lowryder**, the first famous autoflower, with the best-kept family record. It's shorter, earthy and a little faster |
 | Quiet Neighbor | **Northern Lights** | Pine, compact, 17% and eight weeks, all as we had it | I stopped at the first one that fit, so no other was compared |
@@ -12,6 +12,13 @@ Choices made without you, to go through together later. The facts behind them ar
 | Bagseed | **Stays unnamed** | Seed found in a bag really has no name | None |
 
 **Trademarks.** Strain names have led to court cases before. I found none over these three, but I'm not a lawyer, so have someone check before the game is sold. "Auto Blueberry" is one seed company's registered name, so ours is the other way round, and the packets carry no company names or logos.
+
+## Words on the packets
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| Jokes about the names | Rewritten: "Blueberry Auto, says the packet. No blueberries. No car." and "Lemon Skunk. One of those two words is a warning." | The old jokes were about the old names | No jokes, only facts |
+| Effects | Kept in the table as "people report", not shown anywhere yet | They're opinions, not facts, and the game never promises anything | Print them on the packet |
 
 ## Rules made simpler than life
 

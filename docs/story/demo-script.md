@@ -546,9 +546,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The morning after the first harvest: three starter strains (idea #288).*
 
-**Plumber:** next one's your pick. short notice, same as before. quiet neighbor. rent party
+**Plumber:** next one's your pick. blueberry auto, same as before. northern lights. lemon skunk
 
-**Plumber:** quiet neighbor keeps to itself. rent party pays better, and they can smell it from the stairs
+**Plumber:** northern lights keeps to itself. lemon skunk pays better, and they can smell it from the stairs
 
 - ▸ *Which one sells best?* → `03`
 - ▸ *Which one's safest?* → `04`
@@ -559,7 +559,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 → `05`
 
-`04` **Plumber:** none of them. quiet's the closest
+`04` **Plumber:** none of them. northern lights is the closest
 
 `05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
 
@@ -6754,9 +6754,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - A little jar with masking tape on the lid. In marker: PLUMBER'S CHOICE. Whoever Plumber is, they left you a head start.
 
 **Inspect_SeedPacket** · looking at something · v1  
-*Shows once for each player, the first time they pick up the seed packet. Short Notice is the strain's name, so another strain needs its own situation. Ash was laid off.*
+*Shows once for each player, the first time they pick up the seed packet. Blueberry Auto is the strain's name, so another strain needs its own situation. Auto is short for autoflower: it flowers by age.*
 
-- Short Notice, says the packet. That's also how my last job ended.
+- Blueberry Auto, says the packet. No blueberries. No car.
 
 **Inspect_Soil** · looking at something · v1  
 *Shows once for each player, the first time they pick up the potting mix.*
@@ -7142,15 +7142,15 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_Strain_ShortNotice** · paper note · v4
 
-- Short Notice. Small and quick. Flowers when it feels like it.
+- Blueberry Auto. Small and quick. Flowers when it feels like it.
 
 **Journal_Strain_QuietNeighbor** · paper note · v4
 
-- Quiet Neighbor. Smells like a hike. Won't flower unless it gets a long, dark night, every night.
+- Northern Lights. Smells like a hike. Won't flower unless it gets a long, dark night, every night.
 
 **Journal_Strain_RentParty** · paper note · v4
 
-- Rent Party. Huge. You can smell it from the stairs. Gets sick if you look at it wrong.
+- Lemon Skunk. Bigger. Lemon first, then pepper. You can smell it from the stairs.
 
 **Journal_Strain_Bagseed** · paper note · v4  
 *Male plants make no buds (#292).*
@@ -7215,11 +7215,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
-- Quiet Neighbor. I've lived next to a lot of people, and never one of those.
+- Northern Lights. People fly a long way to see those. Mine are going in a closet.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 
-- Rent Party. Big, loud, and the whole floor finds out. It's right there in the name.
+- Lemon Skunk. One of those two words is a warning.
 
 **Inspect_SeedPacket_Bagseed** · looking at something · v4
 

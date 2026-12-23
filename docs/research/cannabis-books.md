@@ -90,7 +90,7 @@ The developer asked on 23 December 2026 whether the strains make sense for linea
 
 ### The real strains behind the rows
 
-The row names in the tables stay, so saves and other work don't break. What the player reads becomes the real name.
+The row names in the tables stay, so saves and other work don't break. What the player reads is the real name.
 
 | Row | Real strain | Parents on record | Smells | People report |
 | --- | --- | --- | --- | --- |
