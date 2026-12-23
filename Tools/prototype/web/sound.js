@@ -5,6 +5,9 @@
 //
 // Browsers stay silent until you touch the page, so wakeOn() listens for that.
 
+import { createSamples } from './samples.js';
+import { PICKS } from './sound-picks.js';
+
 const KNOCKS = {
   Knock_Lenny: [0, 0.17, 0.6],
   Knock_Kai: [0, 0.145, 0.285],
@@ -12,7 +15,8 @@ const KNOCKS = {
   Knock_Generic: [0, 0.2, 0.4],
 };
 
-export function createSound(settings) {
+export function createSound(settings, picks = PICKS) {
+  const samples = createSamples(picks); // recordings that replace some of the tones
   let audio = null;
   let master = null;
   let groups = {};
@@ -45,6 +49,7 @@ export function createSound(settings) {
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
     volumes();
+    samples.load(audio);
   }
 
   function volumes() {
@@ -91,6 +96,7 @@ export function createSound(settings) {
   }
 
   function knock(at, loud) {
+    if (samples.start('KnockOne', groups, at, loud)) return;
     tone('Cues', { at, from: 190, to: 95, long: 0.09, loud: 0.5 * loud, shape: 'triangle' });
     puff('Cues', { at, long: 0.05, loud: 0.3 * loud, pitch: 420, width: 0.8 });
   }
@@ -138,7 +144,7 @@ export function createSound(settings) {
     volumes,
     play(name, detail) {
       if (!audio || audio.state !== 'running' || !SOUNDS[name]) return;
-      SOUNDS[name](detail);
+      if (!samples.start(name, groups)) SOUNDS[name](detail);
     },
     // Water running for as long as the can is tipped.
     pouring(on) {
