@@ -1,15 +1,12 @@
 # Resume: finish the vehicle and delivery rules
-**Status (23 December 2026, 18:00 UTC):** paused at the developer's ask (a later version). Pushed on `claude/project-thread-otargv` with main merged at 150ff1d; no pull request.
+**Status (23 December 2026):** done, apart from what stage 3 builds. The road stays switched off in both demo presets.
 
-**Decisions:** a stop keeps the load found at the window; only a reason not yet ticketed gets a second stop within the hours.
+**Decisions:** a stop keeps the load found at the window. Only a reason with a ticket is covered for twelve hours. A delivery has its own memories (`BroughtLate`, `NeverBrought`, `LeftTheirDoor`). The caller asks `CanSellAtTheirs` before each sale at their door.
 
-**Done:** both road bugs, `RunSeconds` from tables, "bring it" sales (`RoadSales`), design doc and README, three Opus reviews.
+**Done:** both road bugs, `RunSeconds` from tables, "bring it" sales (`RoadSales`), every serious finding of three reviews, with a test for each.
 
-**Open questions:** none yet. **Assumed:** door cash goes to the jar; a drop counts even if the sale falls through.
+**Open questions:** the choices in [the review list](../to-review/idle-github-work.md). **Assumed:** door cash goes to the jar; a drop counts even if the sale falls through.
 
-**Review findings, none fixed:** full list and tried patches in the project files, `reviews/vehicle-rules/`. Worst: sales allowed away from the door or mid-stop; a bring-it order can lose its delivery on load; naming a free reason reopens the twelve-hour gap; delivery lateness remembered as your own door; docs dropped the hands-off rule during a stop.
+**Next (stage 3):** a component that calls it, lines for the three memories, and the open bugs `missed-delivery-skips-next-day`, `swapping-drivers-gets-two-tickets`, `reload-gives-window-seconds-back`, `empty-stops-teach-driving` and `long-game-has-its-own-run-times`.
 
-**Next 3 actions:**
-1. Apply the patches and the other fixes, with a test for each.
-2. A bug file for each in `docs/bug-hunt/bugs/`; re-run tests and `Tools/check-repo.sh`.
-3. Pull request, merge when checks pass.
+**Risks:** the server has to stop people moving things during a stop, and call `RoadSim::AfterLoading` once after loading.

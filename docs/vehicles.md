@@ -70,7 +70,7 @@ Speeds, room and plates are in `DT_TravelModes` with the rest of the town. Price
 | You text before the window opens to say you can't | Nothing. You lose the sale |
 | You text after it has opened to say you can't | A missed meeting |
 
-Those are memories the regulars [already have](../Data/README.md#whats-here), in `DT_TrustEvents`.
+They cost the same trust as at your own door, but they're memories of their own in [`DT_TrustEvents`](../Data/README.md#whats-here), so nobody complains about your door when it was theirs. Your notebook has a line for each. The customers have none yet: those get written when the road is built.
 
 **Assumed for now:** what they pay at their door goes straight in the jar, like a sale at yours, and a run counts the order as dropped off once you're there, even if the sale then falls through.
 
@@ -102,7 +102,7 @@ Smell-proof bags let out a tenth, so the same places hold ten times as much befo
 
 **An officer needs a reason, and you could have known it.** That's the whole design. If a patrol car can't see you, or you've given it no reason, nothing happens and no dice roll. A patrol car close enough to see you is one you can see, so there's time to turn off, park, or put the phone down.
 
-**The same reason can't stop you twice in twelve hours.** A different one can. A reason counts as used once you've been stopped for it or have owned up to it, and each new stop starts the twelve in-game hours again.
+**The same reason can't stop you twice in twelve hours.** A different one can. A reason counts as used once you've been stopped for it, or have owned up to it and it's on the ticket, and each new stop starts the twelve in-game hours again.
 
 | The reason | How you'd know | How it ends | Ticket |
 | --- | --- | --- | --- |
@@ -178,7 +178,7 @@ Lights go with distance: one about every seven weeks of stage 3 deliveries in a 
 
 - **What's on you is yours. What's in the car belongs to whoever is driving.** The officer talks to the driver, and passengers aren't searched in the first version.
 - **Whoever drives a friend to the door gets the practice too.** The run counts for both of you, late or on time.
-- **Nobody helps a friend out of a stop.** Until it ends the car can't be driven or sold, and moving what's in it changes nothing: the stop goes by what was there when the officer arrived.
+- **Nobody helps a friend out of a stop.** Until it ends the car can't be driven or sold, and nobody can take, sell or stash what you or the car carry. The stop goes by what was there when the officer arrived.
 - **The cars and the orders belong to the host's run,** like the jar and the rent. Any player can take an order out, so two of you can split the neighborhood.
 - **Everyone has their own stop and their own file.** A car is in the name of whoever bought it from the dealer or last renewed its tag, so police can know it as one player's and not another's.
 - **The server decides.** A client asks to answer, hand over or hide something. It never says what was found, and it's never told how suspicious the officer is.
