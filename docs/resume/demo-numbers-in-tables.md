@@ -10,6 +10,6 @@
 
 **Done:** tables, structs, checks and tests, prototype loader, guides for weeks 4, 8, 9 and 20.
 
-**Next:** 1. Merge after checks and review. 2. Tell the coordinator and "Add the demo's missing data tables". 3. The demo-readiness page (pull request 206) can tick its "numbers only in the prototype" line.
+**Next:** 1. Merge after checks and review. 2. Tell the coordinator and "Add the demo's missing data tables".
 
 **Risks:** "Balance the demo's first week" may change the same cells; bring in main before merging.
