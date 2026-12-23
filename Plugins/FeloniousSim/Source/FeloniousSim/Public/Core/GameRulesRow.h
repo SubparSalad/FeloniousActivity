@@ -81,6 +81,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName RivalRules;
 
+	/** Row name in DT_DeputyRules (the one hour played as a sheriff's deputy, to find out whether that is fun), or None: nobody plays the other side in this preset. None in every preset; the test comes after stage 2, in a preset of its own. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	FName DeputyRules;
+
 	/** Real minutes for one whole in-game day, night included. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;

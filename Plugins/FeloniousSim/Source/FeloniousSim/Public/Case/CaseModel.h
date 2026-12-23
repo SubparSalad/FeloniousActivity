@@ -29,6 +29,7 @@
 // - An AI detective reviews the case once a day: opens a case on enough leads,
 //   confirms tips, asks a judge for a search or arrest warrant, and lets a case
 //   go cold when the leads dry up. The judge's reasons are kept for the player.
+//   A file handed to a player (HandToPlayer) gets no review: the player does all of that.
 // - The player weakens a case by going quiet (leads fade and the case goes
 //   cold), by keeping things away from places the police have tied to them, by
 //   leaving a search nothing to find (an empty search cuts the case and costs the
@@ -378,7 +379,7 @@ namespace CaseSim
 		bool bActive = false;       // false when the row is missing or from a later release: it adds nothing
 		ESource Source = ESource::TipLine;
 		ETrack Track = ETrack::Street;
-		float Strength = 0.f;       // strength of one item police record directly (feeds set their own)
+		float Strength = 0.f;       // strength of one item police record directly, an officer's own legwork included (feeds set their own)
 		float MaxStrength = 0.f;    // the most all items of this kind together can add to a case
 		float FadeDays = 0.f;       // in-game days to fade to nothing, at an even rate; 0 never fades
 		int LabDays = 0;            // in-game days until the lab confirms it; 0 needs no lab
@@ -409,7 +410,7 @@ namespace CaseSim
 		float ComeBackShare = 1.f;    // an affidavit at this share of the line hears "come back with more"
 		int ValidDays = 1;            // days until an approved warrant expires
 		bool bNamesPlace = false;     // must name a place tied to the suspect
-		int MaxItems = 1;             // items the detective puts in the affidavit
+		int MaxItems = 1;             // items in the affidavit; the judge reads no more than this
 	};
 
 	// One row of DT_CaseCharges. Charges are data only: a new row needs no code.
@@ -538,6 +539,7 @@ namespace CaseSim
 		float HeatSeen[HeatSim::EventCount] = {}; // the heat model's LifetimeAdded at the last SyncHeat
 		FSearchMade Searches[MaxSearches] = {};   // searches with a warrant that found something, oldest first
 		int SearchCount = 0;
+		bool bWorkedByPlayer = false;     // a player is the officer on this file (HandToPlayer)
 	};
 
 	// What happened during an hour, so the game can react.
@@ -758,6 +760,27 @@ namespace CaseSim
 	// that led to it, or 0. Returns the item's id, or 0.
 	int RecordEvidence(FCase& Case, const FData& Data, EEvidence Kind, float Times, FLink Link, EBasis Basis, int LedBy);
 
+	// ----- A file a player works (the deputy test; player cops in Update 5)
+
+	// From here on a player is the officer on this file, so the hour does nothing by itself: no
+	// review, no tip confirmed, no warrant asked for or served, no whisper, and it never goes
+	// cold. The file is open from this minute. Labs still report and a warrant still runs out.
+	void HandToPlayer(FCase& Case, const FData& Data);
+
+	// One piece of an officer's own legwork about a place: RecordEvidence with a name on it. Who
+	// is the person who said it, so two people's words on one day are two items, and each can be
+	// followed up by itself. For what the officer saw themselves, Who is the place again.
+	int RecordLegwork(FCase& Case, const FData& Data, EEvidence Kind, float Times, FLink Place, FLink Who, EBasis Basis, int LedBy);
+
+	// The officer followed this item up and it holds: it counts in full. False if there is
+	// nothing to confirm: no such item, a kind that needs no confirming, or one that counts for
+	// nothing or was confirmed before.
+	bool ConfirmItem(FCase& Case, const FData& Data, int ItemId);
+
+	// The officer followed this item up and it was wrong: it stays on file, and counts for
+	// nothing from now on. False if there is nothing to take back.
+	bool WithdrawItem(FCase& Case, int ItemId);
+
 	// Police learned that something is the suspect's, such as a car whose plate
 	// came back to them. Evidence linked to it now counts.
 	void TieLink(FCase& Case, FLink Link);
@@ -789,7 +812,8 @@ namespace CaseSim
 	// most evidence about it, or the suspect's home.
 	FLink BestPlace(const FCase& Case, const FData& Data);
 
-	// What a judge would say, without asking. ItemIds are the affidavit.
+	// What a judge would say, without asking. ItemIds are the affidavit. The judge reads the
+	// first MaxItems of them (DT_CaseWarrants), whoever sent the list.
 	FRuling JudgeWarrant(const FCase& Case, const FData& Data, EWarrant Type, const int* ItemIds, int Count, FLink Place);
 
 	// Asks a judge. On approval the warrant becomes active and is served at the

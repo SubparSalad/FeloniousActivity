@@ -153,7 +153,7 @@ namespace SaveSim
 		{
 			auto& [Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect, Tied,
 				TiedCount, Warrant, NextWarrantAtMinute, bHasApproved, LastApproved, bSearchedSinceOpen, Arrests, HeatSeen,
-				Searches, SearchCount] = Case;
+				Searches, SearchCount, bWorkedByPlayer] = Case;
 			Fields.Must(1);
 			Fields.Minute(1, Minute);
 			Fields.Bits(2, RandomState);
@@ -174,6 +174,7 @@ namespace SaveSim
 			Fields.Count(17, Arrests);
 			Fields.NamedAmounts(18, HeatSeen, HeatSim::EventNames);
 			Fields.List(19, Searches, SearchCount, [](auto& Inner, auto& Search) { SearchFields(Inner, Search); });
+			Fields.Bool(20, bWorkedByPlayer);
 			if constexpr (TFields::bReading)
 			{
 				// Items sit in the order police got them, each with a higher number than the last,

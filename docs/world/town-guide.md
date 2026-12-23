@@ -46,7 +46,7 @@ Brick, weeds and a good view of the trains. The county looks after it, which mea
 
 | Block | Go there for | Somebody you know | What can go wrong |
 | --- | --- | --- | --- |
-| **The Halcyon block** | Home, and seven buildings of people who've known you for a month | **Doreen** in 4A, who carried mail for twenty-six years and still notices what arrives | A patrol on the street sees who comes to your door |
+| **The Halcyon block** | Home, and seven buildings of people who've known you for a month | **Doreen** in 4A, who carried mail for twenty-six years and still notices what arrives | A deputy walks past your front steps at night |
 | **The Brickyard** | Bread, batteries, and change for a twenty | **Ines Calloway**, 60, who owns Sunup Grocery and is counting down to retiring. **Lenny** waits for the number nine here | From the bus stop you can see straight up into 4B. So can anyone who isn't really waiting for a bus |
 
 ## Calder
