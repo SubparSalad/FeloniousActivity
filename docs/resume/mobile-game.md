@@ -8,7 +8,7 @@
 **Open questions for the owner:** how the game earns money, and whether it gets its own public web address (an iPhone forgets the run without one).
 
 **Next 3 actions** (merge `main` before each pull request, because other threads change `Tools/prototype`)**:**
-1. Step 6, the phone's pace, is built in pull request 284 ([resume](phone-pace.md)): after it merges, play it on the private page.
+1. Step 6 needs numbers first: the first customer comes 7.5 minutes in (200 runs); find table values that bring the first sale inside 4.
 2. In a playtest, watch whether a hello is worth coming back for (rent no easier: 0 of 4,000 simulated weeks changed).
 3. Step 5 has not been tried on a real phone.
 **Risk:** the page is near its 1,200 KB budget; it's linked for size (-Os) and leaves table notes out.
