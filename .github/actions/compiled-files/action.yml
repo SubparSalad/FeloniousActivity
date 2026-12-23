@@ -1,0 +1,95 @@
+name: Compiled files
+description: Lets a pull request reuse the files that main already compiled, and keeps main's for the next one.
+
+# Most of what a check compiles hasn't changed since the last merge. ccache keeps the compiled files, and hands
+# one back only when the file and all its headers, its flags and the compiler are the same as before, letter for
+# letter (compiler.sh sees to that). Anything else is compiled as usual. Every test still runs every time.
+#
+#   do: fetch   before the build: puts ccache in the compiler's place and fetches what main compiled
+#   do: keep    after the build: stores what was compiled, on main only
+#
+# Only main stores anything, so a pull request can't change what another one gets. The first run on main each day
+# (UTC) fetches nothing and compiles everything from scratch. If ccache can't be installed or nothing is stored
+# yet, the check compiles everything, only slower.
+
+inputs:
+  do:
+    description: fetch or keep
+    required: true
+  name:
+    description: Which build this is. Each one has a store of its own.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Put ccache in the compiler's place
+      if: inputs.do == 'fetch'
+      id: ready
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+        ON_MAIN: ${{ github.event_name == 'push' }}
+      run: |
+        # On a slow day at Ubuntu's servers this gives up within a minute and a half.
+        install() { sudo timeout -k 5 25 apt-get install -y --no-install-recommends ccache; }
+        command -v ccache >/dev/null || install || { sudo timeout -k 5 30 apt-get update && install; } \
+          || { echo "ccache can't be installed now, so everything is compiled."; exit 0; }
+        mkdir -p "$RUNNER_TEMP/ccache" "$RUNNER_TEMP/ccache-bin"
+        for Compiler in g++ clang++ c++; do
+          Real="$(command -v "$Compiler")" || continue
+          cp "$GITHUB_ACTION_PATH/compiler.sh" "$RUNNER_TEMP/ccache-bin/$Compiler"
+          echo "$Real" > "$RUNNER_TEMP/ccache-bin/$Compiler.real"
+        done
+        echo "$RUNNER_TEMP/ccache-bin" >> "$GITHUB_PATH"
+        {
+          echo "CCACHE_DIR=$RUNNER_TEMP/ccache"
+          # Always reads a file with all its headers, so a new header can't be missed.
+          echo "CCACHE_NODIRECT=true"
+          echo "CCACHE_COMPILERCHECK=%compiler% --version"
+          echo "CCACHE_STARTED=$(date +%s)"
+        } >> "$GITHUB_ENV"
+        Today="compiled-$NAME-$(date -u +%F)-"
+        {
+          echo "today=$Today"
+          echo "from<<END"
+          echo "$Today"
+          # Before main's first run of the day is done, a pull request uses yesterday's.
+          [[ "$ON_MAIN" == true ]] || echo "compiled-$NAME-"
+          echo "END"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Fetch what main compiled
+      if: inputs.do == 'fetch' && steps.ready.outputs.today
+      continue-on-error: true
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ runner.temp }}/ccache
+        key: ${{ steps.ready.outputs.today }}${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: ${{ steps.ready.outputs.from }}
+
+    - name: Count from here
+      if: inputs.do == 'fetch' && steps.ready.outputs.today
+      shell: bash
+      run: ccache --zero-stats
+
+    - name: Say how much was reused
+      if: inputs.do == 'keep' && env.CCACHE_STARTED
+      id: used
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+      run: |
+        ccache --show-stats
+        # Files this run didn't use are thrown away, so the store stays the size of one build.
+        ccache --evict-older-than "$(($(date +%s) - CCACHE_STARTED + 1))s" >/dev/null
+        echo "new=$(ccache --print-stats | awk '$1 == "cache_miss" { print $2 }')" >> "$GITHUB_OUTPUT"
+        echo "key=compiled-$NAME-$(date -u -d "@$CCACHE_STARTED" +%F)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+
+    - name: Keep it for pull requests
+      if: inputs.do == 'keep' && github.event_name == 'push' && steps.used.outputs.new > 0
+      continue-on-error: true
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ runner.temp }}/ccache
+        key: ${{ steps.used.outputs.key }}

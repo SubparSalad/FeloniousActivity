@@ -24,6 +24,7 @@
 #include "Playtest/SessionLog.h"
 #include "Saving/SaveSections.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <initializer_list>
 #include <map>
@@ -192,7 +193,8 @@ namespace Proto
 		CraftSim::FPan Pan;
 		CraftSim::FRandom Hands;
 		std::vector<FShelfBag> Bags;
-		std::string ProductName;
+		std::string ProductName; // what the player called their own cross. Empty: bags say the strain's name
+		bool bOwnCross = false;  // the harvest is a cross they bred. Only the command 'cross' sets it, until the game has breeding
 		bool bNaming = false;
 		bool bNameRefused = false;
 		bool bTrimming = false;
@@ -206,6 +208,10 @@ namespace Proto
 		std::string LastContact;
 		CraftSim::FRandom Story;                   // which of a character's lines comes next
 		std::map<std::string, std::string> LastRow; // by speaker and situation, so a line doesn't repeat at once
+
+		// What the regulars have told about themselves (docs/story/characters.md, "How you find things out")
+		std::vector<std::string> Told; // DT_Barks rows, as they were said: none is said twice
+		int ToldDay = 0;               // the game day of the last one: one a day, over everybody
 
 		// The door
 		bool bDoorOpen = false;
@@ -325,8 +331,20 @@ namespace Proto
 		FSpoken Fill(const std::string& Row, const std::string& Text, const FMention& Mention) const;
 		// Says a character's next line for a situation, wherever its row says it is said.
 		void Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId = 0);
-		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StashName, bStash); }
-		const std::string& ProductOnSale() const { return DaySim::NameOnSale(R.ProductName, W.StashName); }
+		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StrainDisplayName, W.StashName, bStash); }
+		const std::string& ProductOnSale() const
+		{
+			const bool bHarvested = std::any_of(R.Trays.begin(), R.Trays.end(), [](const FTray& Tray) { return !Tray.bStash; });
+			return DaySim::NameOnSale(R.ProductName, W.StrainDisplayName, W.StashName, bHarvested);
+		}
+
+		// ---- What people tell you
+		// After a sale: perhaps one more line at the door, about the person who bought the bag.
+		bool OpenUp(const std::string& Speaker, const FMention& Mention); // whether anything was said
+		// The line they would say now: a PersonalRare_ whose moment it is and whose steps above are told, or their next step. Null when all is said.
+		const FBarkRow* NextPersonal(const std::string& Speaker);
+		bool IsTheMoment(const std::string& When); // what follows PersonalRare_
+		bool WasTold(const std::string& Row) const { return std::find(R.Told.begin(), R.Told.end(), Row) != R.Told.end(); }
 
 		// ---- BudTalk.cpp
 		bool TellsBuds() const { return Setup().Rules.bPriceFollowsScore; } // in older rules a bud's story moves no price, so none is told
@@ -335,8 +353,8 @@ namespace Proto
 		bool IsNamed(const DaySim::FBudStory& Story, DaySim::EBudCause Cause) const; // it cost enough to be worth a word
 		bool NothingToFault(const DaySim::FBudStory& Story, std::initializer_list<DaySim::EBudCause> Causes) const;
 		std::string BudJson(const FTray& Tray, int Package, bool bLines) const;
-		void Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
-		void RemarkAtDoor(const std::string& Speaker, const FMention& Mention);
+		bool Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
+		bool RemarkAtDoor(const std::string& Speaker, const FMention& Mention); // whether anything was said
 		void RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag);
 		void BudSold(float Grams, FCents Price);
 		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);

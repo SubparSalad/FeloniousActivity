@@ -61,16 +61,20 @@ namespace DaySim
 
 	// ---- The name on the label
 
-	// True when sealing this bag has to wait for the player to name their product: it is
-	// their own harvest and it has no name yet. The name then goes on every bag, so it is
-	// asked once. Bags from the starting jar never ask: the jar has its own name.
-	bool WaitsForName(const std::string& ProductName, bool bFromStartingJar);
+	// A strain that already exists sells under its own name. The player only names what
+	// they bred themselves.
 
-	// What a bag is called: the jar's name for the jar's buds, the player's for their own.
-	const std::string& NameOnBag(const std::string& ProductName, const std::string& JarName, bool bFromStartingJar);
+	// True when sealing this bag has to wait for the player to type a name: its buds are
+	// from a cross they bred, and that has no name yet. The name then goes on every bag of
+	// it, so it is asked once.
+	bool WaitsForName(const std::string& GivenName, bool bOwnCross);
 
-	// What the player is known to sell: their own product once it has a name, the jar's until then.
-	const std::string& NameOnSale(const std::string& ProductName, const std::string& JarName);
+	// What a bag is called: the jar's name for the jar's buds. For a harvest, the name the
+	// player gave it, or the strain's own while there is none.
+	const std::string& NameOnBag(const std::string& GivenName, const std::string& StrainName, const std::string& JarName, bool bFromStartingJar);
+
+	// What the player is known to sell: the jar until their first harvest, that harvest from then on.
+	const std::string& NameOnSale(const std::string& GivenName, const std::string& StrainName, const std::string& JarName, bool bHarvested);
 
 	// ---- The phone buzzing again
 

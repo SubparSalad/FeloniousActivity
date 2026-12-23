@@ -2,7 +2,7 @@
 
 Version one of the one-room demo, playable in a phone browser before any of it exists in Unreal. It's a design tool: play a week, and find out whether growing, bagging, haggling and making rent is fun while changing it is still cheap. It isn't the game, and nothing here ends up in the game.
 
-**The rules are the real ones.** The page runs the same C++ simulation the game will run (`Plugins/FeloniousSim`), compiled for the browser, and reads the same data tables in `Data/`. The plant, the scale, the regulars, their texts, the haggling, the knocks and the rent behave here as they will in Unreal. Only the hands and the pictures are different.
+**The rules are the real ones.** The page runs the same C++ simulation the game will run (`Plugins/FeloniousSim`), compiled for the browser, and reads the same data tables in `Data/`. The plant, the scale, the regulars, their texts, the haggling, the knocks and the rent behave here as they will in Unreal. Only the hands and the pictures are different, and one thing you can switch off: the browser game's own pace, a shorter day and an earlier first customer ([below](#phone-pace)).
 
 ## Play it
 
@@ -18,7 +18,24 @@ Version one of the one-room demo, playable in a phone browser before any of it e
 
   The first build needs Emscripten, the compiler that turns C++ into something a browser can run. `Tools/prototype/build/emsdk-env.sh` says how to install it.
 
-From waking up to bedtime takes a little over nine minutes, and sleep skips the rest, at any hour. The first rent comes within the hour.
+From waking up to bedtime takes seven and a half minutes, and sleep skips the rest, at any hour. The first customer knocks around the third minute, and the first rent comes within the hour.
+
+### Phone pace
+
+Those times are the browser game's own. It plays its week at a phone's pace, so that the first sale fits a short sitting:
+
+| | Phone pace off | Phone pace on |
+| --- | --- | --- |
+| A game day | 15 real minutes, a little over nine of them awake | 12 minutes, seven and a half awake |
+| The first customer of a run | Knocks in the evening, about five minutes after their text | Knocks about two game hours after their text, which is about one real minute |
+| Everybody after them | Knocks in the evening | The same |
+| A customer waits at the door | 75 real seconds | The same |
+
+- **To switch it off:** **Settings, Controls, Phone pace.** It counts from your next new run. A run keeps the pace it started with, so **Continue** goes on as it was, and so does a run from before there was a phone pace.
+- **Where the numbers are:** the `Phone` row of `Data/Core/DT_GameRules.csv`, beside `GrowersCut`, the rules a new run plays by with the switch off. Only three columns may differ between the two: `RealMinutesPerGameDay`, `DoorWaitMinutes` and `FirstVisitHoursAfterText`. `python3 Tools/check-data.py` stops if any other does.
+- **To test the week at the PC demo's pace**, switch Phone pace off first. The pause screen and the playtest report say so when a run is at phone pace.
+
+Why these numbers, what was measured and what to watch for when you play: [the phone's pace](../../docs/mobile-game.md#the-phones-pace).
 
 ## Kept quick on old phones
 
@@ -37,15 +54,15 @@ The first window is the host: close it and the other waits. A room's run is kept
 
 ## Try a different number
 
-**On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
+**On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number, at the pace Settings is on: the day's mark sits at 12 minutes with Phone pace on and at 15 with it off. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
 
 **To keep one,** press **Copy my numbers** and paste it to Claude, or change it yourself:
 
-1. Change the value in `Data/`. What you copied says which file, row and column.
+1. Change the value in `Data/`. What you copied says which file, row and column. Where it names more than one row of the game rules, such as `VersionOne`, `GrowersCut` and `Phone`, the number goes into each of them.
 2. Run `bash Tools/build-prototype.sh` again and reload the page. Every new run plays by the new number.
-3. Unreal will read the same file, so the change is already in the game.
+3. Unreal will read the same file, so the change is already in the game. A number that is only in the `Phone` row, such as its day length, stays the browser game's.
 
-For a question about odds, such as "how often does a careless player make rent?", ask `bash Tools/balance-sweep.sh`. It plays hundreds of weeks, and what you copied ends with the line that asks it about your numbers. The prototype answers the other kind of question: how it feels.
+For a question about odds, such as "how often does a careless player make rent?", ask `bash Tools/balance-sweep.sh`. It plays hundreds of weeks, at the PC demo's pace whatever pace your run had, and what you copied ends with the line that asks it about your numbers. The prototype answers the other kind of question: how it feels.
 
 **For another slider,** put `yes` under `Slider` in that number's row of [levers.csv](../balance/levers.csv) and build the page again. It has to be a row that sets one cell of one table.
 
@@ -70,14 +87,15 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player on `index.html`. [`friends.html`](#friends-in-one-room-two-windows-so-far) shares a run between windows of one browser; [the rest is being built](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game) |
 | The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
-| Nothing keeps score until a later demo | Version one's twelve [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for every product name. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
+| Nothing keeps score until a later demo | Version one's eleven [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for the strains you bred and named. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
+| A day is 15 real minutes, and the first customer of a run knocks in the evening like everybody after them | A day is 12 minutes, and the first customer of a run knocks about a minute after their first text, so the first sale fits a short sitting ([Phone pace](#phone-pace)). **Settings, Controls, Phone pace** turns it off for your next new run |
 | Version one pays the same for every bag of a grade | A new run plays by the [grower's cut](../../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator)'s first slice: the price follows the bud. Look closely at a harvest and it says what went well, what didn't and what each mistake costs a bag. Customers say it at the door too. A run started before that goes on by the rules it began with |
 | The project's sound files | Free recordings for the knock, buzz, cash and more ([credits](web/sounds/CREDITS.md)), tones made by the page for the rest |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 
-A few numbers have no column in the game's tables, because they belong to this page and not to the game: how long a stuck player waits for a nudge, how long a button is held, how much time one message may claim. They are in [tuning.csv](tuning.csv), and each row says what it's for. Numbers the game needs too are in `Data/`: the pour speed and the lamp chain's travel in `DT_Equipment`, the trim's cuts in `DT_RecipeSteps`, and the pass-out hour, sunset, price step, longest product name, phone re-buzz and bag-text delay in `DT_GameRules`.
+A few numbers have no column in the game's tables, because they belong to this page and not to the game: how long a stuck player waits for a nudge, how long a button is held, how much time one message may claim. They are in [tuning.csv](tuning.csv), and each row says what it's for. Numbers the game needs too are in `Data/`: the pour speed and the lamp chain's travel in `DT_Equipment`, the trim's cuts in `DT_RecipeSteps`, and the pass-out hour, sunset, price step, longest product name, phone re-buzz and bag-text delay in `DT_GameRules`. The phone's pace is in that table too, as a row of its own, `Phone`, which the PC demo doesn't play by.
 
 ## How it's made
 
@@ -123,8 +141,8 @@ Wiring one in takes, besides loading it and its styles:
 
 `bash Tools/test-prototype.sh` takes about a minute, and GitHub runs it when the simulation, the tables or the prototype change:
 
-1. **The browser and the PC agree.** A robot plays five weeks as five kinds of player, one of them pressing everything at random, then one week with every slider at its lowest and one with every slider at its highest. The same commands go to the browser build, its plain JavaScript twin and a program built for the PC, and every answer has to match, byte for byte. In the last two weeks the PC reads tables that the balance sweep changed, so a slider does exactly what changing the table does.
-2. **The session logs tell the truth.** Each sitting is played again from its log alone, by the same replay a real playtest uses, and has to end with the same plant, trays, bags, money and rent.
+1. **The browser and the PC agree.** A robot plays five weeks as five kinds of player, one of them pressing everything at random, then one week with every slider at its lowest, one with every slider at its highest and one at phone pace. The same commands go to the browser build, its plain JavaScript twin and a program built for the PC, and every answer has to match, byte for byte. In the two slider weeks the PC reads tables that the balance sweep changed, so a slider does exactly what changing the table does. The phone week is closed and opened again twice, and each time its save has to bring its own pace back.
+2. **The session logs tell the truth.** Each sitting is played again from its log alone, by the same replay a real playtest uses, and has to end with the same plant, trays, bags, money and rent. A log names the row of the game rules it was played by, and the replay plays by that row.
 3. **The moments a normal week skips go as the design says:** staying up until 2, losing the flat, a dead plant, light and heavy bags, a customer nobody answered, two at the door at once, and saves opened halfway through a sale.
 4. **A new page keeps your run.** [Games saved by earlier pages](build/old-saves/README.md) open in this one and play on.
 5. **The page's playtest report and the PC's are the same text,** and so are the steps that [the page that walks through a run](../../docs/playtest/step-through.md) shows. That page's words are checked on every run the robot played.
@@ -132,6 +150,7 @@ Wiring one in takes, besides loading it and its styles:
 7. **The morning is true.** The heights on the bedtime and morning cards add up, closing the game passes one night and never two, a run without a remembered evening still opens, and no line gives away that a plant is ripe.
 8. **Holding Add never adds behind your back.** Every way to press it, by finger, mouse and keyboard: a tap is one grab, a hold goes on at one beat, and lifting, sliding off, leaving the page or closing the scale ends it.
 9. **The sticker book counts what happened.** The robot's weeks earn what they should and nothing they shouldn't. The book outlasts a new run, an eviction and a copied save, opening an older save counts nothing twice, two tabs take nothing from each other, and only a new run takes over the book's streak of exact bags. A save from before the book gets what it can prove, and its counts and names are kept when a New run or a pasted save takes its place. A damaged book is put aside and recovered from the save where it can be, and a book from a newer page is left alone.
-10. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
+10. **Phone pace does what it says, and no more.** The first knock of a run comes about two game hours after the first text and inside four real minutes, and the next customer knocks in the evening as before. A customer waits the same 75 real seconds at the door. A saved run goes on at the pace it started with, whatever the page was playing, a run from before there was a phone pace opens at the PC demo's, and the playtest report plays a run by the row its log names.
+11. **A phone isn't kept waiting.** Everything that comes down before the game opens has to stay under 1,200 KB, about six seconds on a weak connection.
 
 What no test can say is whether it's fun. That part is yours.

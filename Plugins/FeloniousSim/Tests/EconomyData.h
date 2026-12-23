@@ -181,6 +181,7 @@ namespace SimTest
 			Out.FirstTextBeforeHour = Rules.WholeOr(Row, "FirstTextBeforeHour", 0);
 			Out.VisitFirstHour = Rules.Whole(Row, "VisitFirstHour");
 			Out.DoorWaitMinutes = Rules.Whole(Row, "DoorWaitMinutes");
+			Out.FirstVisitHoursAfterText = Rules.WholeOr(Row, "FirstVisitHoursAfterText", 0);
 			// Added later: a table from before them plays no slice and prices by grade.
 			if (ColumnIndex(Rules.Table, "Slices") >= 0)
 			{

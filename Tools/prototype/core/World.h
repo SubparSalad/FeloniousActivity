@@ -37,8 +37,15 @@ namespace Proto
 
 	// The DT_GameRules row a new run plays by. A save names its own, and goes on by that one.
 	inline constexpr const char* NewRunPreset = "GrowersCut";
+	// The same rules at a phone's pace (Settings, Phone pace; docs/mobile-game.md, step 6).
+	inline constexpr const char* PhonePreset = "Phone";
 	// Every preset a save of this game may name: the ones new runs have ever played by.
-	inline constexpr const char* Presets[] = { "VersionOne", "GrowersCut" };
+	inline constexpr const char* Presets[] = { "VersionOne", "GrowersCut", "Phone" };
+
+	// DT_Barks' situations for what people tell about themselves, never picked at random: the steps,
+	// and the lines that wait for a moment, which the situation names after this start.
+	inline constexpr const char* PersonalSituation = "Personal";
+	inline constexpr const char* RareSituation = "PersonalRare_";
 
 	// One row of DT_Barks: a line somebody says when something comes up.
 	struct FBarkRow

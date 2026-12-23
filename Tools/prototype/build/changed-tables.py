@@ -43,8 +43,18 @@ def main(folder, changes):
             sys.exit(f"{change}: write it as a name and a number, such as Rent=200")
         try:
             sweep.apply_lever(levers[name], number, folder)
+            phone_row(sweep, levers[name], number, folder)
         except sweep.SweepError as error: # an older commit's table without that row or column
             sys.exit(str(error))
+
+
+def phone_row(sweep, lever, number, folder):
+    """A run at phone pace plays by the Phone row of the game rules, so a change to GrowersCut's goes there too."""
+    rules = "Data/Core/DT_GameRules.csv"
+    if lever["table"] != rules or "GrowersCut" not in lever["rows"]:
+        return
+    if any(line.startswith("Phone,") for line in (folder / rules).read_text(encoding="utf-8").splitlines()):
+        sweep.apply_lever({**lever, "rows": ["Phone"]}, number, folder)
 
 
 if __name__ == "__main__":

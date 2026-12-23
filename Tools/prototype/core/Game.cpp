@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 #include <limits>
 
 namespace Proto
@@ -259,6 +260,11 @@ namespace Proto
 				R.Stickers.RunId = R.Seed;
 			}
 			R.Stickers.bCounts = false; // other numbers than the game's own: nothing goes in the book
+			return;
+		}
+		if (Verb == "cross")
+		{
+			R.bOwnCross = true;
 			return;
 		}
 		if (Verb == "tick")
@@ -682,9 +688,9 @@ namespace Proto
 			{
 				return true;
 			}
-			if (DaySim::WaitsForName(R.ProductName, TrayInUse()->bStash))
+			if (DaySim::WaitsForName(R.ProductName, R.bOwnCross && !TrayInUse()->bStash))
 			{
-				R.bNaming = true; // it goes on every bag, so the first one waits for it
+				R.bNaming = true; // it goes on every bag of the cross, so the first one waits for it
 				R.bNameRefused = false;
 				return true;
 			}
@@ -816,6 +822,13 @@ namespace Proto
 			Log(SessionSim::OrderAnswered(static_cast<int>(Id), bAccept));
 			EconomySim::FEvents Events;
 			EconomySim::AnswerOrder(R.Economy, Setup(), static_cast<int>(Id), bAccept, Events);
+			// A yes can move the knock (the early first customer), and the phone says when it is.
+			FOrderCard* Card = FindCard(static_cast<int>(Id));
+			const EconomySim::FOrder* Answered = EconomySim::FindOrder(R.Economy, static_cast<int>(Id)); // gone if declined
+			if (Card != nullptr && Answered != nullptr)
+			{
+				Card->VisitMinute = Answered->VisitMinute;
+			}
 			Handle(Events);
 			Saved();
 		}
@@ -1277,14 +1290,23 @@ namespace Proto
 			Mention.Price = Event.Amount;
 			Cue(FJson().Object().Str("cue", "Cash").Int("cents", Event.Amount).Close().Text());
 			PricedCue(Speaker, "Sold", Event.Package, Asked, Event.Amount);
-			RemarkAtDoor(Speaker, Mention);
-			Say(Speaker, Situation, Mention);
+			// Two lines at most: after a word about the bud, what they tell about themselves takes the place of the thanks.
+			const bool bFair = !Card.bFirstVisit && Event.BagLine != EconomySim::ELine::LightBag;
+			const bool bRemarked = RemarkAtDoor(Speaker, Mention);
+			if (!(bRemarked && bFair && Situation == "Thanks" && OpenUp(Speaker, Mention)))
+			{
+				Say(Speaker, Situation, Mention);
+			}
 			if (Event.BagLine != EconomySim::ELine::None)
 			{
 				Say(Speaker, SituationOf(Event.BagLine), Mention);
 			}
 			RemarkLater(Speaker, Mention, Event.BagLine == EconomySim::ELine::LightBag);
 			BudSold(Event.Grams, Event.Amount);
+			if (bFair && !bRemarked)
+			{
+				OpenUp(Speaker, Mention);
+			}
 			Left();
 			break;
 		}
@@ -1518,6 +1540,10 @@ namespace Proto
 
 	const FBarkRow* FGame::PickBark(const std::string& Speaker, const std::string& Situation)
 	{
+		if (Situation == PersonalSituation || Situation.rfind(RareSituation, 0) == 0)
+		{
+			return nullptr; // said once each, in order: OpenUp picks them
+		}
 		// "<Situation>_Again" rows only make sense from somebody who has been before: they join in from the second knock.
 		bool bBeenBefore = false;
 		for (std::size_t Index = 0; Index < std::min(Setup().Customers.size(), R.Economy.Customers.size()); ++Index)
@@ -1648,6 +1674,73 @@ namespace Proto
 	void FGame::SayCue(const FSpoken& Said, const char* Where)
 	{
 		Cue(FJson().Object().Str("cue", "Say").Str("where", Where).Raw("line", SpokenJson(Said)).Close().Text());
+	}
+
+	// ---- What people tell you
+
+	// One line a day over everybody, never on a first visit or with a light bag
+	// (docs/story/characters.md, "How you find things out").
+	bool FGame::OpenUp(const std::string& Speaker, const FMention& Mention)
+	{
+		const int Today = EconomySim::DayOf(Now());
+		const FBarkRow* Row = R.ToldDay == Today ? nullptr : NextPersonal(Speaker);
+		if (Row == nullptr)
+		{
+			return false;
+		}
+		R.Told.push_back(Row->Name);
+		R.ToldDay = Today;
+		SayCue(Fill(Row->Name, Row->Line, Mention), "door");
+		return true;
+	}
+
+	const FBarkRow* FGame::NextPersonal(const std::string& Speaker)
+	{
+		// The table's order is the order they open up in. A line that waits for its moment can be said
+		// from the step above it on, so nobody mentions the record before they've told you about it.
+		const FBarkRow* Waiting = nullptr;
+		for (const FBarkRow& Row : W.Barks)
+		{
+			if (Row.Speaker != Speaker || WasTold(Row.Name))
+			{
+				continue;
+			}
+			if (Row.Situation == PersonalSituation)
+			{
+				return Waiting != nullptr ? Waiting : &Row;
+			}
+			if (Waiting == nullptr && Row.Situation.rfind(RareSituation, 0) == 0
+				&& IsTheMoment(Row.Situation.substr(std::strlen(RareSituation))))
+			{
+				Waiting = &Row;
+			}
+		}
+		return Waiting;
+	}
+
+	bool FGame::IsTheMoment(const std::string& When)
+	{
+		const int Hour = EconomySim::HourOf(Now());
+		const auto Tuned = [this](const char* Row) { return static_cast<int>(W.Tune(Row)); };
+		if (When == "OwnHarvest")
+		{
+			const FShelfBag* Bag = FindBag(R.OfferedBag); // still on the table: SettleBag takes it off afterwards
+			return Bag != nullptr && !Bag->bStash;
+		}
+		if (When == "RecordPlaying")
+		{
+			return Hour >= Tuned("PersonalRecordFromHour") && Hour < Tuned("PersonalRecordToHour");
+		}
+		if (When == "LateNight")
+		{
+			return Hour >= Tuned("PersonalLateHour") || Hour < Setup().Rules.WakeUpHour; // past midnight is still late
+		}
+		if (When == "RentDay")
+		{
+			// Due today (or overdue), or taken at the midnight that started today.
+			return (!R.Economy.Bills.empty() && R.Economy.Bills[0].NextDueDay <= EconomySim::DayOf(Now())) || R.Economy.Yesterday.MoneyOut > 0;
+		}
+		return false;
 	}
 
 	// ---- What is true right now

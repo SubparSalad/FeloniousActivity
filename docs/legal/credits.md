@@ -52,6 +52,18 @@ The page made from [`Tools/prototype`](../../Tools/prototype/README.md) uses the
 >
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## The people's pictures
+
+The six people in [`SourceArt/Characters/Cast`](../../SourceArt/Characters/Cast/) are pictures rendered with [Blender](https://www.blender.org/) and [MPFB](https://github.com/makehumancommunity/mpfb2), the MakeHuman add-on. Neither asks for anything on the pictures it makes. The bodies, skins and some of the clothes are given to the public (CC0). The rest are from [MakeHuman's asset packs](https://static.makehumancommunity.org/assets/assetpacks.html) under [CC BY](https://creativecommons.org/licenses/by/4.0/), which asks for a credit and a word that they were changed. **They were:** recolored, dirtied, cut and posed.
+
+| Whose | What | Worn by |
+| --- | --- | --- |
+| Elvaerwyn | Hooded sweat jacket, men's trousers, shirt with a tucked tie | Kai, Dusty, Lenny, Deputy Coombs |
+| Mindfront (Sweden) | Oxford shoes for men and women, men's trousers 2, knitted hat 01, fishing hat 01 | Lenny, Nadia, Deputy Coombs, Dusty |
+| punkduck | Classic jeans, running shoes 01 (CC BY 3.0), medieval boots | Kai, Dusty, Mitch |
+
+**None of these pictures is in anything a player can open yet.** Before the first one is, this credit goes into `credits.txt` and onto the browser page's **About**.
+
 ## Adding something new
 
 1. Read its license at the source, not on a page that sums it up. It has to allow selling a game with it inside.
