@@ -289,9 +289,9 @@ What it doesn't do: red and blue letters are the hardest to read when tiny, so c
 | Header capsule | 920 x 430 | The name on the left, the eye on the right. Also used as the library header unless you make one. | Yes |
 | Small capsule | 462 x 174 | The name alone over closed slats, lit red and blue. Steam shrinks it to 120 x 45. | Yes |
 | Vertical capsule | 748 x 896 | The eye above, the name at the bottom | Yes |
-| Page background (optional) | 1438 x 810 | The blinds' look, dark and quiet, so the text stays readable | Not yet |
-| Library capsule | 600 x 900 | The vertical scene with the logo | Not yet |
-| Library hero | 3840 x 1240 | The blinds' look with no words at all. Keep anything important inside the centered 860 x 380 area, which is never cropped. | Not yet |
+| Page background (optional) | 1438 x 810 | The blinds' look, dark and quiet, so the text stays readable | Yes |
+| Library capsule | 600 x 900 | The vertical scene with the logo | Yes |
+| Library hero | 3840 x 1240 | The blinds' look with no words at all. Keep anything important inside the centered 860 x 380 area, which is never cropped. | Yes |
 | Library logo | 1280 wide or 720 tall | The name only, on a transparent background | Yes |
 | Shortcut icon | 512 x 512 or 256 x 256 | The eye between the slats, no words. It has to read at 32 pixels. | Yes |
 | App icon | 184 x 184, JPG | The same picture. A JPG can't be see-through | Yes |

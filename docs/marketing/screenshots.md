@@ -189,11 +189,11 @@ Sizes were read on Valve's own pages on 22 December 2026. **A picture that's one
 | Screenshots | 1920x1080 or bigger, wide | At least 5, and 4 marked all ages | You, from this page |
 | Trailer | 1920x1080 | Yes for a good page | [Trailer page](trailer.md) |
 | Header, small, main and vertical capsules | 920x430, 462x174, 1232x706, 748x896 | Yes | Drafts are drawn. [The blinds is picked](logo-and-capsules.md) |
-| Library capsule, hero and logo | 600x900, 3840x1240, and 1280 wide or 720 tall | Yes | The logo is drafted (the blinds). The other two are still to draw |
+| Library capsule, hero and logo | 600x900, 3840x1240, and 1280 wide or 720 tall | Yes | Drafts are drawn, all for the blinds |
 | Library header | 920x430 | Optional | Steam uses the header capsule without it |
 | Shortcut icon | 512x512 or 256x256 | Yes | Drafted with the logo. It's what sits on a desktop. |
 | App icon | 184x184, .jpg | Yes | Drafted with the logo. It shows small in the library and in chat. |
-| Page background | 1438x810 | Optional | The hallway at night, dark |
+| Page background | 1438x810 | Optional | A draft is drawn: the blinds, very dark |
 | Event cover | 800x450 | For each Steam post, once the page is up | A crop of a store screenshot, with no small text |
 | Event header | 1920x622 | Optional | Mark 4, cropped |
 
