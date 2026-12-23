@@ -1,0 +1,344 @@
+// The closet as you see it: the wall and its light, the pot, the plant, the lamp, the starter kit,
+// and the door that swings. closet.js still decides what can be tapped and what every tap does;
+// this only shows it. Until the pictures have arrived, and on a phone that can't show them,
+// closet.js goes on drawing the closet the old way, so the game never waits for this.
+//
+// What is where:
+//   the wall         one picture, lit by the light mixer (light.js) and redrawn only when a light changes
+//   the door         the same wall rendered with the door shut, cut into still pictures: the leaf, which
+//                    swings on a hinge in 3D, and the four strips of wall around it
+//   everything else  small pictures (stage.js) that are moved, faded and swayed by CSS (closet.css)
+//
+// Nothing here is a canvas the game draws on by hand: on a slow phone every such canvas has to be
+// handed to the screen again for each frame the page makes, whether it changed or not.
+
+import walls from './pictures/closet-walls.js';
+import thingList from './pictures/closet-things.js';
+import plantList from './pictures/plant.js';
+import ROOM_LIGHT from './roomlight.js';
+import { between, createMixer } from './light.js';
+import { createLivePlant } from './liveplant.js';
+import { PICTURES, calm, loadSheet, make, openStage, over, sharedStyles, sprite, still, styles } from './stage.js';
+
+const SOIL = { x: 190, y: 424 };        // the middle of the soil, as in closet.js
+const CM = 2.5;                         // scene units to a centimeter
+const HOURS = { day: 'day', orange: 'dusk', dark: 'night' }; // the view's word for the window, and roomlight.js's
+const DOOR = [97, 35, 244, 459];        // the door's leaf when shut: left, top, wide, high
+const OPEN_ANGLE = 97;                  // degrees it stands open at, as it was rendered
+const SWING_MS = 620;
+const DUSK_MS = 2600;                   // how long one time of day takes to become the next
+const RAIL_Y = 43;                      // the closet rail the lamp hangs from
+const CAN_FOOT = [183, 488];            // where the can stood when it was rendered
+const CAN_STANDS = 109;                 // and where it stands in the game: left of the pot, inside the place you tap for it (closet.js)
+const BAG_BODY = [14, 8];               // where the soil bag itself begins in its picture, past the room left for its shadow (closet.css has its size)
+// How the wall is painted while its light is changing, and when it has come to rest. A phone that
+// draws with a graphics chip gets the first line; one that takes longer than SLOW_MS to draw the
+// wall once (light.js measures it) gets the second: less sharp, less often, in fewer steps.
+//   moving: the wall's sharpness while the light moves    every: milliseconds between paintings then
+//   resting: its sharpness at rest                        step: the least share of a slow change (dusk) worth a painting
+const QUICK = { moving: 0.5, every: 60, resting: 1, step: 0.05 };
+const SLOW = { moving: 0.3, every: 140, resting: 0.75, step: 0.25 };
+const SLOW_MS = 16;
+const PAINT_REST_MS = 160;              // the light counts as at rest when it hasn't changed for this long
+const LAMP_RESTS = 7;                    // the lamp's light stays this far above the plant's top, however low it is pulled
+const BAG_LEFT = 9;                     // the soil bag sits this much left of where it was rendered, for the same reason
+const POURS_AT = [25, -51];             // the tilted can's spout, from the middle of the soil (closet.css draws the water from here)
+const LAMP_SEEN = { 'lamp-high': 100, 'lamp-mid': 230, 'lamp-low': 350 }; // the height each lamp picture is seen from
+const JAR_FULL = 8;                     // grams that fill the stash jar, as art.js draws it
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const smooth = (from, to, v) => { const t = clamp01((v - from) / (to - from)); return t * t * (3 - 2 * t); };
+const strong = ([r, g, b, share]) => [r * share, g * share, b * share];
+const lightOf = (hour) => Object.fromEntries(Object.entries(ROOM_LIGHT[hour]).map(([name, light]) => [name, strong(light)]));
+const blend = (a, b, share) => Object.fromEntries(Object.keys(a).map((name) => [name, a[name].map((v, i) => v + (b[name][i] - v) * share)]));
+const LAMP = strong(ROOM_LIGHT.lamp);
+
+// `stage` is the closet's own record of its pictures, which closet.js made with nothing in it:
+// { node, ready, update(ui), topY(), whenReady() }. This fills it in. update() is good to call from
+// the moment the pictures have come; `ready` turns true a moment later, when what it was told to
+// show is really on the screen, and whenReady() is called for both.
+export async function createClosetStage(stage) {
+  const { node } = stage;
+  const mixer = createMixer();
+  try {
+    const [things, plantPictures] = await Promise.all([
+      loadSheet(thingList), loadSheet(plantList),
+      mixer.add('closet', walls.targets.closet, PICTURES), mixer.add('closet-shut', walls.targets['closet-shut'], PICTURES),
+      sharedStyles, styles('closet.css'),
+    ]);
+    const built = build(node, things, plantPictures, mixer);
+    openStage(node);
+    let told = false;
+    stage.topY = built.topY;
+    stage.update = (ui) => {
+      built.update(ui);
+      if (told) return;
+      told = true;
+      // The leaves' pictures are made off to the side, and the wall is painted at the next frame: wait for both.
+      const twoFrames = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+      built.settled().then(twoFrames, twoFrames).then(() => { stage.ready = true; stage.whenReady(); });
+    };
+    stage.whenReady();
+  } catch (error) {
+    // The pictures didn't come (no signal, or a phone too old for them): the drawing stays.
+    node.remove();
+  }
+}
+
+// Plays a one-off motion that a class stands for (closet.css), from its start, and takes the class off after.
+function replay(node, name, ms) {
+  node.classList.remove(name);
+  void node.offsetWidth;
+  node.classList.add(name);
+  clearTimeout(node[`${name}Timer`]);
+  node[`${name}Timer`] = setTimeout(() => node.classList.remove(name), ms);
+}
+
+function build(node, things, plantPictures, mixer) {
+  const open = walls.targets.closet;
+  const shut = walls.targets['closet-shut'];
+  const [left, top, wide, high] = walls.view;
+
+  // ---- The wall, and the door over it
+  mixer.node.className = 'wall';
+  mixer.node.style.cssText = `left:${left}px;top:${top}px;width:${wide}px;height:${high}px;`;
+  node.appendChild(mixer.node);
+  const inside = make('div', 'inside', node);
+  // The shut closet is one rendered picture. The door's leaf is cut out of it, to swing, and what
+  // is left around the leaf is cut into four strips, so that the hole needs no cutting at all.
+  const shutBox = [shut.at[0], shut.at[1], shut.size[0] / shut.per, shut.size[1] / shut.per];
+  const [doorLeft, doorTop, doorWide, doorHigh] = DOOR;
+  const around = make('div', 'door-rest', node);
+  const pieces = [
+    [shutBox[0], shutBox[1], shutBox[2], doorTop - shutBox[1]],                                         // above the door
+    [shutBox[0], doorTop, doorLeft - shutBox[0], doorHigh],                                             // left of it
+    [doorLeft + doorWide, doorTop, shutBox[0] + shutBox[2] - doorLeft - doorWide, doorHigh],            // right of it
+    [shutBox[0], doorTop + doorHigh, shutBox[2], shutBox[1] + shutBox[3] - doorTop - doorHigh],         // the floor before it
+  ].map((box) => ({ box, picture: still(around, 'strip', box, shut.per) }));
+  const hinge = make('div', 'door-swing', node);
+  const leaf = still(hinge, 'door-leaf', DOOR, shut.per);
+  pieces.push({ box: DOOR, picture: leaf });
+
+  // ---- What stands in the closet, back to front
+  const cords = [-30, 30].map((dx) => { const cord = make('div', 'cord', inside); cord.style.left = `${SOIL.x + dx}px`; cord.style.top = `${RAIL_Y}px`; return cord; });
+  const kit = {};
+  for (const name of ['soil-bag', 'seeds']) { kit[name] = make('div', `kit ${name}`, inside); sprite(things, name, make('div', 'wiggle', kit[name]), [name === 'soil-bag' ? BAG_LEFT : 0, 0]); }
+  const jars = [1, 2, 3].map((level) => sprite(things, `jar-${level}`, make('div', 'kit jar', inside)).parentNode);
+  const pot = make('div', 'pot', inside);
+  sprite(things, 'pot-empty', pot);
+  const soil = { dry: sprite(things, 'pot-dry', pot), wet: sprite(things, 'pot-wet', pot), soaked: sprite(things, 'pot-soaked', pot) };
+  for (const [kind, picture] of Object.entries(soil)) picture.classList.add('soil', kind);
+  const dimple = make('div', 'dimple', pot);
+  // What is only seen for a moment: the bag tipped over the pot, the soil running out of it, the
+  // dust that rises, and the seed on its way down. closet.css plays them when the pot says so.
+  const bag = things.parts['soil-bag'];
+  const tipping = make('div', 'tipping', pot);
+  sprite(things, 'soil-bag', make('div', 'bag-body', tipping), [bag.stands[0] + BAG_BODY[0], bag.stands[1] + BAG_BODY[1]]);
+  make('div', 'soil-stream', pot);
+  for (let i = 0; i < 3; i += 1) make('i', `puff p${i}`, pot);
+  make('i', 'seed-drop', pot);
+  // Water that has run through: three drops off the bottom of a pot that got too much.
+  for (let i = 1; i <= 3; i += 1) make('i', `drip d${i}`, pot);
+  const plantSpot = make('div', 'plant-spot', inside);
+  plantSpot.style.cssText = `left:${SOIL.x}px;top:${SOIL.y}px;`;
+  const plant = createLivePlant(plantPictures);
+  plantSpot.appendChild(plant.node);
+  const beam = make('div', 'beam', inside);
+  const pool = make('div', 'pool', inside);
+  const glare = make('div', 'glare', inside);
+  const dust = make('div', 'dust', inside);
+  for (let i = 0; i < 9; i += 1) make('i', `mote m${i}`, dust);
+  const lamp = make('div', 'lamp', inside);
+  const lampViews = Object.fromEntries(Object.entries(LAMP_SEEN).map(([name, seenY]) => [name, sprite(things, name, lamp, [0, seenY])]));
+  const canSpot = make('div', 'kit can', inside);
+  sprite(things, 'can', make('div', 'wiggle', canSpot), [CAN_FOOT[0] - CAN_STANDS, 0]);
+  const pouring = make('div', 'pouring', inside);
+  const spout = things.parts['can-pour'].spout;
+  sprite(things, 'can-pour', pouring, spout);
+  // The water, from the spout to the soil: a still run, bright drops racing down it, and three
+  // that jump where it lands. Each is a thing of its own that the phone moves by itself; drawn as
+  // a moving dashed line, the page had to redo the whole drawing for every frame of it.
+  const stream = make('div', 'water', inside);
+  stream.style.cssText = `left:${SOIL.x + POURS_AT[0]}px;top:${SOIL.y + POURS_AT[1]}px;`;
+  make('i', 'run', stream);
+  for (let i = 0; i < 6; i += 1) make('i', `drop w${i}`, stream);
+  for (let i = 1; i <= 3; i += 1) make('i', `splash s${i}`, stream);
+
+  // ---- The light
+  const pace = mixer.cost('closet', lightOf('day')) > SLOW_MS ? SLOW : QUICK;
+  const now = { hour: '', room: null, lampCm: -1, lampShare: -1, swing: -1, opened: null, first: true, grew: '', glow: false, poured: false };
+  let stopDusk = null;
+  let stopSwing = null;
+  const dirty = { wall: false, door: false, queued: false, coarse: false, last: 0, rest: 0 };
+
+  const paint = () => {
+    dirty.queued = false;
+    dirty.last = performance.now();
+    if (dirty.door) {
+      // The shut closet is drawn where the wall shows, its pieces are cut out of it, and the wall is put back below.
+      const made = mixer.draw('closet-shut', { ...now.room, leak: LAMP });
+      if (made) {
+        for (const { box, picture } of pieces) {
+          picture.take(made.canvas, made.x + (box[0] - shut.at[0]) * shut.per, made.y + (box[1] - shut.at[1]) * shut.per, box[2] * shut.per, box[3] * shut.per);
+        }
+      }
+      dirty.wall = true;
+    }
+    if (dirty.wall) {
+      const light = { ...now.room };
+      if (now.lampShare > 0.004) for (const [index, share] of between(walls.lampHeights, now.lampCm)) light[`lamp${index}`] = LAMP.map((v) => v * share * now.lampShare);
+      mixer.show('closet', light, 1, dirty.coarse ? pace.moving : pace.resting);
+    }
+    dirty.wall = dirty.door = false;
+  };
+  // Painting the wall is the dearest thing the closet does. So while its light is on the move (the
+  // door swinging, the lamp being dragged, dusk coming on) it is painted coarse and not too often,
+  // and once more, sharp, when the light has come to rest. Nobody sees the difference in a moving light.
+  const queue = () => {
+    if (dirty.queued) return;
+    dirty.queued = true;
+    const wait = dirty.coarse ? Math.max(0, pace.every - (performance.now() - dirty.last)) : 0;
+    if (wait > 4) setTimeout(() => requestAnimationFrame(paint), wait); else requestAnimationFrame(paint);
+  };
+  const repaint = (what, moving = false) => {
+    dirty[what] = true;
+    if (moving) {
+      dirty.coarse = true;
+      clearTimeout(dirty.rest);
+      dirty.rest = setTimeout(() => { dirty.coarse = false; dirty.wall = true; queue(); }, PAINT_REST_MS);
+    }
+    queue();
+  };
+  mixer.onRestore(() => { repaint('wall'); repaint('door'); });
+
+  // The door at `share` of the way open: 0 shut, 1 open. The leaf turns on its hinge, the lamp's
+  // light comes out across the floor as it goes, and at the end the rendered open door takes over.
+  const swingTo = (share) => {
+    now.swing = share;
+    const eased = share * share * (3 - 2 * share);
+    leaf.node.style.transform = `rotateY(${(eased * OPEN_ANGLE).toFixed(2)}deg)`;
+    leaf.node.style.opacity = 1 - smooth(0.86, 1, share);
+    around.style.opacity = 1 - smooth(0.5, 0.96, share);
+    hinge.style.visibility = around.style.visibility = share >= 1 ? 'hidden' : 'visible';
+    inside.classList.toggle('shut', share <= 0);
+    if (Math.abs(eased - now.lampShare) > 0.03 || share <= 0 || share >= 1) { now.lampShare = eased; repaint('wall', share > 0 && share < 1); }
+  };
+
+  const lampTo = (heightCm, gapCm, bestCm, burnCm, topY) => {
+    // The lamp hangs where the game says, but never lower than the top of the plant: it would rest on it.
+    const y = Math.min(SOIL.y - heightCm * CM, SOIL.y + Math.min(topY, 0) - LAMP_RESTS);
+    lamp.style.transform = `translateY(${y.toFixed(1)}px)`;
+    lampViews['lamp-high'].style.opacity = 1 - smooth(150, 185, y);
+    lampViews['lamp-mid'].style.opacity = smooth(150, 185, y) * (1 - smooth(275, 310, y));
+    lampViews['lamp-low'].style.opacity = smooth(275, 310, y);
+    for (const cord of cords) cord.style.transform = `scaleY(${Math.max(1, y - 19 - RAIL_Y).toFixed(1)})`;
+    // What the light does in the air and on the plant says how far the lamp is: a wide soft pool
+    // from far off, tight and bright close by, and a harsh white glare when it is close enough to burn.
+    const landing = SOIL.y + Math.min(topY, 0);
+    const gap = Math.max(4, gapCm);
+    const reach = Math.max(22, Math.min(125, 18 + gap * 0.95));
+    const strength = Math.max(0.3, Math.min(1.5, (bestCm / gap) ** 1.2));
+    const harsh = gap < burnCm ? clamp01(0.55 + (burnCm - gap) / burnCm) : 0;
+    beam.style.transform = `translate(${SOIL.x}px,${y.toFixed(1)}px) scale(${(0.55 + reach / 125 * 0.6).toFixed(3)},${(Math.max(8, SOIL.y - y) / 100).toFixed(3)})`;
+    beam.style.opacity = (0.5 + 0.3 * strength).toFixed(2);
+    pool.style.transform = `translate(${SOIL.x}px,${landing.toFixed(1)}px) scale(${(reach / 100).toFixed(3)})`;
+    pool.style.opacity = Math.min(1, 0.3 + 0.45 * strength).toFixed(2);
+    glare.style.transform = `translate(${SOIL.x}px,${landing.toFixed(1)}px) scale(${(reach / 100).toFixed(3)})`;
+    glare.style.opacity = harsh.toFixed(2);
+    dust.style.transform = `translateY(${y.toFixed(1)}px)`;
+  };
+
+  return { topY: () => SOIL.y + plant.topY, update, settled: () => plant.settled(), pace };
+
+  function update(ui) {
+    const { view, page, rules } = ui;
+    const pot_ = view.pot;
+    const first = now.first;
+    now.first = false;
+
+    // The hour. It comes on slowly, unless the game was just loaded or motion is turned down.
+    const hour = HOURS[view.clock.window] || 'night';
+    if (hour !== now.hour) {
+      const from = now.room;
+      const to = lightOf(hour);
+      now.hour = hour;
+      if (stopDusk) stopDusk();
+      if (!from || first || calm() || node.classList.contains('away')) { now.room = to; repaint('wall'); if (now.swing < 1) repaint('door'); } else {
+        let drawn = 0;
+        stopDusk = over(DUSK_MS, (share) => {
+          if (share < 1 && share - drawn < pace.step) return;   // twenty steps are plenty for a change this slow
+          drawn = share;
+          now.room = blend(from, to, share);
+          repaint('wall', share < 1);
+          if (now.swing < 1) repaint('door');
+        });
+      }
+    }
+
+    // The door.
+    const opened = Boolean(view.closet.opened);
+    if (opened !== now.opened) {
+      const before = now.opened;
+      now.opened = opened;
+      if (stopSwing) stopSwing();
+      if (opened === false || before === null) repaint('door');
+      if (before === null || calm()) swingTo(opened ? 1 : 0);
+      else {
+        const start = now.swing;
+        stopSwing = over(SWING_MS * Math.abs((opened ? 1 : 0) - start), (share) => swingTo(start + ((opened ? 1 : 0) - start) * share));
+      }
+    }
+    leaf.node.classList.toggle('nudge', page.nudge === 'OpenCloset');
+
+    // The plant: leaf by leaf (liveplant.js).
+    const grew = page.grew ? `${view.clock.day}/${page.grew.from}` : '';
+    if (first) plant.show(pot_, 'now');
+    else if (grew && grew !== now.grew) {
+      // A night's growth: from last night's height to this morning's, slowly.
+      plant.show({ ...pot_, heightCm: pot_.heightCm * page.grew.from }, 'now');
+      plant.show(pot_, 'grow');
+    } else plant.show(pot_, '');
+    now.grew = grew;
+    if (page.stageGlow && !now.glow) plant.react('cheer');
+    now.glow = Boolean(page.stageGlow);
+    const pours = Boolean(page.pouring && page.held === 'can');
+    if (pours && !now.poured) plant.react('perk');
+    now.poured = pours;
+
+    // The lamp, and its light on the wall.
+    const heightCm = view.lamp.heightCm;
+    if (Math.abs(heightCm - now.lampCm) > 0.05) { const moved = now.lampCm >= 0; now.lampCm = heightCm; repaint('wall', moved); }
+    lampTo(heightCm, view.lamp.gapCm, rules.lamp.bestGapCm || 40, rules.lamp.burnGapCm || 25, pot_.planted ? plant.topY : 0);
+
+    // The pot. Dry soil is pale and wet soil nearly black: that is the water meter.
+    const water = clamp01(pot_.soilWater);
+    // Soil going in and a seed going down are worth watching, once, as they happen.
+    if (!first && !calm()) {
+      if (pot_.soil && !now.soil) replay(inside, 'filling', 1300);
+      if (pot_.planted && !now.planted) replay(inside, 'sowing', 900);
+    }
+    now.soil = Boolean(pot_.soil);
+    now.planted = Boolean(pot_.planted);
+    pot.classList.toggle('filled', Boolean(pot_.soil));
+    soil.dry.style.opacity = pot_.soil ? 1 : 0;
+    soil.wet.style.opacity = pot_.soil ? Math.min(1, water * 1.25) ** 0.9 : 0;
+    soil.soaked.style.opacity = !pot_.soil ? 0 : pot_.dripping ? 1 : pot_.rootsSoaked ? 0.8 : 0;
+    dimple.classList.toggle('sown', pot_.stage === 'Seed');
+
+    // The kit on its shelf and box, and the can.
+    kit['soil-bag'].classList.toggle('taken', page.held === 'soil');
+    kit['soil-bag'].firstChild.classList.toggle('nudge', page.nudge === 'FillPot');
+    kit.seeds.classList.toggle('taken', page.held === 'seeds');
+    kit.seeds.classList.toggle('spent', pot_.seeds < 1);
+    kit.seeds.firstChild.classList.toggle('nudge', page.nudge === 'PlantSeed');
+    const stash = view.trays.find((t) => t.where === 'closet');
+    const level = stash ? Math.max(1, Math.min(3, Math.ceil((stash.grams / JAR_FULL) * 3))) : 0;
+    jars.forEach((jar, i) => jar.classList.toggle('taken', level !== i + 1));
+    const canHere = page.canAt === 'closet' && page.held !== 'can';
+    canSpot.classList.toggle('taken', !canHere);
+    canSpot.firstChild.classList.toggle('nudge', page.nudge === 'FirstWatering');
+    pouring.classList.toggle('on', pours);
+    stream.classList.toggle('on', pours);
+    pot.classList.toggle('dripping', Boolean(pot_.soil && pot_.dripping));
+  }
+}

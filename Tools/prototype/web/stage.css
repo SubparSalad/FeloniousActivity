@@ -1,0 +1,218 @@
+/* What every rendered scene shares (stage.js). A scene's own things are in a stylesheet of its
+   own, such as closet.css, so two scenes can be worked on at once.
+
+   A stage is 360 by 580 scene units, one CSS pixel to the unit, stretched to the screen in one
+   piece by room.js (--u pixels to the unit, moved by --sx and --sy). Everything on it moves by
+   transform or opacity only: those are the two things a phone can change without painting again. */
+
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 360px;
+  height: 580px;
+  transform-origin: 0 0;
+  transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(var(--u, 1));
+  pointer-events: none;
+}
+
+/* Everything on a stage is placed from its top left corner, in scene units. (A star adds nothing to
+   how strongly a rule counts, so any rule further down that names a class can still move its thing.) */
+.stage * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.stage .sprite {
+  background-repeat: no-repeat;
+}
+
+/* A rendered scene has no edges. Every scene is rendered to the same box: 40 units past the stage
+   at each side and 200 above it. There the picture fades into the dark around the room, and at the
+   bottom the floor nearest you falls into shadow and meets the bar under the room. The corners are
+   a little darker than the middle, as a camera would have them, which keeps the eye on the middle. */
+.stage::after {
+  content: "";
+  position: absolute;
+  left: -41px;
+  top: -201px;
+  width: 442px;
+  height: 786px;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, var(--panel) 0, var(--panel) 5px, rgba(16, 18, 21, 0.7) 30px, rgba(16, 18, 21, 0) 88px),
+    linear-gradient(to bottom, var(--panel) 0, rgba(16, 18, 21, 0) 56px),
+    linear-gradient(to right, var(--panel) 0, rgba(16, 18, 21, 0) 30px, rgba(16, 18, 21, 0) calc(100% - 30px), var(--panel) 100%),
+    radial-gradient(ellipse 78% 62% at 50% 62%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+/* The bar under the room, where what you hold is shown, is as dark as the buttons below it. */
+#room {
+  background: var(--panel);
+}
+
+/* A room you aren't facing, or one behind a card, stops its loops. */
+.stage.away *,
+#app.covered .stage * {
+  animation-play-state: paused !important;
+}
+
+/* How things move. The room is a heavy, tired place: what moves in it starts slowly and stops
+   slowly. Only a living plant, and a moment that went well, gets the springy curve that runs past
+   its mark and settles back. docs/visual-style.md, "How things move". */
+:root {
+  --heavy: cubic-bezier(0.45, 0, 0.3, 1);
+  --springy: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* ---------- The living plant (liveplant.js) ---------- */
+
+.plant-layer,
+.plant,
+.spray,
+.leaf,
+.blade,
+.bud,
+.sway {
+  width: 0;
+  height: 0;
+}
+
+/* When the plant changes, every part glides to its new place and settles like something alive. */
+.spray,
+.leaf,
+.blade,
+.stalk,
+.bud,
+.stem {
+  transition: transform 0.9s var(--springy);
+}
+
+.stem {
+  left: -5px;
+  top: -100px;
+  width: 10px;
+  height: 100px;
+  border-radius: 5px;
+  transform-origin: 5px 100px;
+  background: linear-gradient(to right, #2c4a1c, #6f9a43 32%, #47702b 58%, #1d3312);
+}
+
+.stem.twig {
+  background: linear-gradient(to right, #36591f, #7ba64a 36%, #4d7a2d 62%, #25401a);
+}
+
+/* A leaf's own stalk: one unit long, stretched to the length it has. */
+.stalk {
+  top: -0.5px;
+  width: 1px;
+  height: 1px;
+  transform-origin: 0 50%;
+  background: #5c8a3a;
+}
+
+.plant.dead .stem,
+.plant.dead .stalk {
+  background: linear-gradient(to right, #3a2c1b, #7a5f3c 32%, #5b4630 58%, #2a1f13);
+}
+
+/* A night's growth comes up slowly; a game that was just loaded is simply there. */
+.plant.slow .spray,
+.plant.slow .leaf,
+.plant.slow .blade,
+.plant.slow .stalk,
+.plant.slow .bud,
+.plant.slow .stem {
+  transition-duration: 1.9s;
+}
+
+.plant.now * {
+  transition: none !important;
+}
+
+.plant .going {
+  transition: opacity 0.45s ease;
+  opacity: 0;
+}
+
+.bud .sprite {
+  transition: opacity 1.4s ease;
+}
+
+/* Each side of each pair of leaves sways in its own time (liveplant.js gives each its length of breath). */
+.sway {
+  animation: sway-2 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.sway-1 { animation-name: sway-1; }
+.sway-3 { animation-name: sway-3; }
+
+@keyframes sway-1 {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50% { transform: rotate(1.4deg); }
+}
+
+@keyframes sway-2 {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(1.6deg); }
+}
+
+@keyframes sway-3 {
+  0%, 100% { transform: rotate(-2.4deg) translateY(0); }
+  50% { transform: rotate(1.9deg) translateY(0.6px); }
+}
+
+/* The whole plant leans a little, and bobs when something good happens to it. */
+.plant {
+  animation: plant-lean 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes plant-lean {
+  0%, 100% { transform: rotate(-0.5deg); }
+  50% { transform: rotate(0.6deg); }
+}
+
+.plant.perk {
+  animation: plant-perk 0.7s var(--springy) 1, plant-lean 9s ease-in-out 0.7s infinite;
+}
+
+.plant.cheer {
+  animation: plant-cheer 0.9s var(--springy) 1, plant-lean 9s ease-in-out 0.9s infinite;
+}
+
+@keyframes plant-perk {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.035, 0.965); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes plant-cheer {
+  0% { transform: scale(1, 1); }
+  28% { transform: scale(0.95, 1.08); }
+  100% { transform: scale(1, 1); }
+}
+
+/* Camera movement: Reduced, or a phone set to reduce motion. Nothing sways or bobs. What the
+   plant has to tell you (taller, hanging, yellow) still changes, at once. */
+:root.calm .stage .sway,
+:root.calm .stage .plant {
+  animation: none;
+}
+
+:root.calm .stage .plant * {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage .sway,
+  .stage .plant {
+    animation: none;
+  }
+
+  .stage .plant * {
+    transition: none;
+  }
+}
