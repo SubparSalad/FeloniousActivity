@@ -2,11 +2,11 @@
 
 *Made by `python3 Tools/story.py build` from [DT_CaughtScenes](../../Data/Story/DT_CaughtScenes.csv), [DT_CaughtLines](../../Data/Story/DT_CaughtLines.csv) and [DT_CaughtCast](../../Data/Story/DT_CaughtCast.csv). Don't edit this file: change the tables and run the build again.*
 
-Everything said in stage 2 between an arrest and the last day of its sentence. The story it tells, and why, is [the arrest and court story](caught-story.md). **Smallest** marks what the first, four-week build of it needs, and **full** the rest of stage 2. Words in braces, like {RentDay}, are filled in by the game.
+Everything said in stage 2 from the first sign that somebody's asking about the player to the last day of a sentence. The story it tells, and why, is [the arrest and court story](caught-story.md). **Smallest** marks what the first, four-week build of it needs, and **full** the rest of stage 2. Words in braces, like {RentDay}, are filled in by the game.
 
 | Build | Scene lines | Single lines |
 | --- | --- | --- |
-| Stage 2, smallest | 135 | 78 |
+| Stage 2, smallest | 210 | 78 |
 | Stage 2, full | 273 | 61 |
 | Stage 3, full | 20 | 4 |
 
@@ -84,11 +84,426 @@ Calls when a part of a fine is late.
 
 Scenes that start on the same event play one after the other, in this order. **▸** marks a choice the player picks; **→** jumps to a numbered line. A scene plays again on a later arrest unless it says **once**.
 
+**The signs are different.** On a `Case.Whisper.` event only one scene plays: the first one here that fits, from somebody who's still around, that hasn't played for 28 days. If none is left, nothing comes.
+
+### Asking_Lenny
+
+*smallest · phone text · on `Case.Whisper.AskingAround`*
+
+> *Nobody ever says who was asking. A false sign plays the same words as a true one, so no line here can know it was the police.*
+
+**Lenny:** Somebody at the bus stop asked me if you are a nice person. I said very - Lenny
+
+**Lenny:** Then I thought, who asks that - Lenny
+
+
+### Asking_DoreenWarm
+
+*smallest · at the door · on `Case.Whisper.AskingAround` · only if `Doreen.Friend`*
+
+> *Three polite knocks, in the evening. Sergeant is under one arm and looks at the stairs the whole time.*
+
+**Doreen:** It's only me, dear. Somebody rang my bell about you. Very polite. I don't care for very polite.
+
+- ▸ *What did they ask?* → `02`
+- ▸ *Who was it?* → `03`
+- ▸ *Thank you, Doreen* → `04`
+
+`02` **Doreen:** What you do all day. I said you're always very tired. I say that about everybody. It's always true.
+
+`03` **Doreen:** They didn't leave a card. People leave a card, or they leave a feeling.
+
+`04` **Doreen:** I didn't do anything. I only talked about my hip until they had to go.
+
+
+### Asking_DoreenCold
+
+*smallest · paper note · on `Case.Whisper.AskingAround` · only if `Doreen.Cold`*
+
+> *Slid under the door on the back of an envelope.*
+
+**Doreen:** 4B. Somebody asked me which door is yours. I said it's the one with the number on it. - D.
+
+
+### Asking_DoreenNew
+
+*smallest · paper note · on `Case.Whisper.AskingAround` · only if `Doreen.Stranger`*
+
+> *Slid under the door on flowered stationery.*
+
+**Doreen:** 4B. Somebody in a good coat asked me what you're like, and I had nothing to tell them. I found that embarrassing for both of us. I'm in 4A. - D.
+
+
+### Asking_Kai
+
+*smallest · phone text · on `Case.Whisper.AskingAround`*
+
+**Kai:** ok so a person asked me if i know anybody in your building
+
+**Kai:** i panicked and said lenny. lenny doesn't even live there
+
+**Kai:** they wrote down lenny
+
+- ▸ *What did they look like?* → `04`
+- ▸ *Good work* → `05`
+
+`04` **Kai:** like somebody's uncle at a wedding. the uncle who drove
+
+`05` **Kai:** thank you. i was so calm. i dropped my taco
+
+
+### Asking_Pruitt
+
+*smallest · phone text · on `Case.Whisper.AskingAround`*
+
+**Mr. Pruitt:** 4B. A PERSON ASKED ME IF YOU PAY ON TIME. I SAID ASK ME ON {RentDay}. -MGMT
+
+
+### Asking_Nadia
+
+*smallest · phone text · on `Case.Whisper.AskingAround`*
+
+**Nadia:** I was asked about your building today. I said it has stairs. I thought you should know that I was asked.
+
+
+### Car_Window
+
+*smallest · a thought, shown as a subtitle · on `Case.Whisper.SameCarTwice`*
+
+> *At the window. A plain dark car stands across the street for two nights running, whether or not anybody looks. It's never the patrol car. If the player hasn't looked out by bedtime, the next scene of this sign comes instead, so nobody misses it.*
+
+**Ash:** That car was there last night. Same spot. I know every car on this street. There are six, and that isn't one.
+
+
+### Car_Lenny
+
+*smallest · phone text · on `Case.Whisper.SameCarTwice`*
+
+**Lenny:** There is a car across from your building with very clean tires. I know tires - Lenny
+
+**Lenny:** It was there yesterday too. Nobody on that street has clean tires. I mean that kindly - Lenny
+
+
+### Car_DoreenWarm
+
+*smallest · paper note · on `Case.Whisper.SameCarTwice` · only if `Doreen.Friend`*
+
+> *Slid under the door on flowered stationery.*
+
+**Doreen:** 4B. The dark car across the street isn't anybody's. I've asked everybody. Sergeant has looked at it for two days, and he says it blinked first. - D.
+
+
+### Car_DoreenCold
+
+*smallest · paper note · on `Case.Whisper.SameCarTwice` · only if `Doreen.Cold`*
+
+**Doreen:** 4B. There's been a car across the street for two nights. It isn't here for me. I'd know. - D.
+
+
+### Car_DoreenNew
+
+*smallest · paper note · on `Case.Whisper.SameCarTwice` · only if `Doreen.Stranger`*
+
+**Doreen:** To 4B. Does the dark car across the street belong to a friend of yours? It's been there two nights. I'm in 4A. I only like to know. - D.
+
+
+### Car_Kai
+
+*smallest · phone text · on `Case.Whisper.SameCarTwice`*
+
+**Kai:** theres a car across from your building thats been there since yesterday
+
+**Kai:** i waved at it
+
+**Kai:** it didn't do anything. it's a car. but it didn't do anything in a WEIRD way
+
+
+### Car_Nadia
+
+*smallest · phone text · on `Case.Whisper.SameCarTwice`*
+
+**Nadia:** The same dark car has been opposite your building two nights running. I walked past it at the same speed both times. I suggest you do that too.
+
+
+### Records_Bill
+
+*smallest · a thought, shown as a subtitle · on `Case.Whisper.RecordsPulled` · only if `Case.Has.UtilityRecords`*
+
+> *Looking at the power bill on the table. The line is really printed on it from today. If the player has no bill to look at, or never looks, the next scene of this sign comes instead.*
+
+**Ash:** There's a new line at the bottom of the power bill. "Copy sent." It doesn't say who to.
+
+
+### Records_Pruitt
+
+*smallest · phone text · on `Case.Whisper.RecordsPulled` · only if `Case.Has.UtilityRecords`*
+
+**Mr. Pruitt:** 4B. SOMEBODY WANTED TO SEE YOUR POWER BILLS. THE POWER COMPANY ASKED ME IF THAT'S NORMAL. IS THAT NORMAL. -MGMT
+
+- ▸ *It's normal* → `02`
+- ▸ *Who wanted them?* → `03`
+
+`02` **Mr. Pruitt:** I DON'T THINK IT IS. BUT NOW I'VE ASKED. -MGMT
+
+`03` **Mr. Pruitt:** THEY DIDN'T SAY. THEY SAID PLEASE. I DIDN'T LIKE IT. -MGMT
+
+
+### Records_Nadia
+
+*smallest · phone text · on `Case.Whisper.RecordsPulled` · only if `Case.Has.UtilityRecords`*
+
+**Nadia:** Do you keep your power bills? You should. It's awkward when somebody else has a better set.
+
+
+### Records_DoreenBins
+
+*smallest · paper note · on `Case.Whisper.RecordsPulled` · only if `Case.Has.TrashPull`*
+
+> *The same note whatever she thinks of the player. She would tell anybody this.*
+
+**Doreen:** 4B. Somebody took one bag out of the bins this morning and left all the others. In thirty-one years I've never seen anybody choose. - D.
+
+
+### Records_PruittBins
+
+*smallest · phone text · on `Case.Whisper.RecordsPulled` · only if `Case.Has.TrashPull`*
+
+**Mr. Pruitt:** 4B. THE TRUCK CAME AND THE BIN WAS ALREADY LIGHT. NOBODY STEALS TRASH FROM MY BUILDING WITHOUT ASKING. -MGMT
+
+
+### Records_LennyBins
+
+*smallest · phone text · on `Case.Whisper.RecordsPulled` · only if `Case.Has.TrashPull`*
+
+**Lenny:** Two people were at your bins very early. They said good morning - Lenny
+
+**Lenny:** I started at five for thirty years. The men who take the trash do not say good morning - Lenny
+
+
+### Keen_Thought
+
+*smallest · a thought, shown as a subtitle · on `Case.Whisper.NewCustomerTooKeen`*
+
+> *Right after Mitch leaves with a bag. If he has stopped coming, the next scene of this sign comes instead. Nobody ever says his name, or what he is.*
+
+**Ash:** Everybody I sell to talks about themselves. He only ever asks.
+
+
+### Keen_Mitch
+
+*smallest · phone text · on `Case.Whisper.NewCustomerTooKeen`*
+
+> *He answers at once, at any hour.*
+
+**Mitch:** hey buddy!! quick one. if somebody needed ten times the usual, is that a phone call or is that like a meeting
+
+- ▸ *Who needs ten times the usual?* → `02`
+- ▸ *(Leave it)* → ends
+
+`02` **Mitch:** nobody! me! i just like knowing how things work!! warehouses!!
+
+
+### Keen_DoreenWarm
+
+*smallest · paper note · on `Case.Whisper.NewCustomerTooKeen` · only if `Doreen.Friend`*
+
+**Doreen:** 4B. One of your visitors asked me how many rooms you've got. He held the door for me, so I gave him a long answer about my hip instead. - D.
+
+
+### Keen_DoreenCold
+
+*smallest · paper note · on `Case.Whisper.NewCustomerTooKeen` · only if `Doreen.Cold`*
+
+**Doreen:** 4B. One of your visitors counts the doors on his way out. So do I, but I live here. - D.
+
+
+### Keen_DoreenNew
+
+*smallest · paper note · on `Case.Whisper.NewCustomerTooKeen` · only if `Doreen.Stranger`*
+
+**Doreen:** 4B. One of your visitors introduced himself to me on the stairs and asked how I like the building. You and I have never said a word. I'm in 4A. - D.
+
+
+### Keen_Lenny
+
+*smallest · phone text · on `Case.Whisper.NewCustomerTooKeen`*
+
+**Lenny:** A friendly fellow bought me a sandwich and asked how much you keep in there. It was a good sandwich - Lenny
+
+**Lenny:** I said I only know about the door. Then he didn't want his half - Lenny
+
+
+### Keen_Kai
+
+*smallest · phone text · on `Case.Whisper.NewCustomerTooKeen`*
+
+**Kai:** some guy asked me who YOUR guy is
+
+**Kai:** i said you're the guy. he said no but who's above you
+
+**Kai:** i said 5B
+
+
+### Friend_Kai
+
+*smallest · phone text · on `Case.Whisper.FriendOnTheForce`*
+
+> *The only sign that is never false, from the people who are wrong most often. It comes on the morning a judge has signed something, so there is one day left.*
+
+**Kai:** ok so my cousin fills the vending machines at the sheriff's office
+
+**Kai:** he says there's a paper on a desk with a judge's name on it and your street
+
+**Kai:** he ALSO said the bridge was closing in march and that turned out to be a dream he had. so idk
+
+- ▸ *Which street exactly?* → `04`
+- ▸ *Did he say when?* → `05`
+
+`04` **Kai:** tallow. or taylor. he was carrying a lot of chips
+
+`05` **Kai:** he said they asked him to fill the coffee one early tomorrow. he was mad about it
+
+
+### Friend_DoreenWarm
+
+*smallest · at the door · on `Case.Whisper.FriendOnTheForce` · only if `Doreen.Friend`*
+
+> *Three polite knocks, quieter than usual.*
+
+**Doreen:** Only me, dear. My niece answers the phones for the county. She says somebody on this street has visitors in the morning.
+
+- ▸ *Is she sure?* → `02`
+- ▸ *Thank you for telling me* → `03`
+
+`02` **Doreen:** She's hardly ever right. In the spring they were coming for the man in 3C. It turned out he'd ordered a ladder.
+
+`03` **Doreen:** I'm not telling you anything, dear. I'm telling you about my niece.
+
+
+### Friend_DoreenCold
+
+*smallest · paper note · on `Case.Whisper.FriendOnTheForce` · only if `Doreen.Cold`*
+
+**Doreen:** 4B. I've set my alarm for half past five. I wouldn't want to miss anything. - D.
+
+
+### Friend_DoreenNew
+
+*smallest · paper note · on `Case.Whisper.FriendOnTheForce` · only if `Doreen.Stranger`*
+
+**Doreen:** 4B. My niece answers the phones for the county. She says somebody on this floor has visitors in the morning. It won't be me. I'm never that lucky. I'm in 4A. - D.
+
+
+### Friend_Pruitt
+
+*smallest · phone text · on `Case.Whisper.FriendOnTheForce`*
+
+**Mr. Pruitt:** 4B. THE COUNTY CALLED ABOUT MY FRONT DOOR. THEY ASKED IF IT STICKS. IT'S STUCK SINCE 1998. WHY DOES THE COUNTY CARE. -MGMT
+
+
+### Friend_Lenny
+
+*smallest · phone text · on `Case.Whisper.FriendOnTheForce`*
+
+**Lenny:** A fellow I know from the buses drives for the county now. He has to be up at five tomorrow - Lenny
+
+**Lenny:** He thinks it's a parade. I looked, and there is no parade - Lenny
+
+
+### Raid_Morning
+
+*smallest · a thought, shown as a subtitle · on `Case.Search.Started` · only if `Case.Searched.Never`*
+
+> *Stage 2's search, on a judge's warrant. It wakes a sleeping player and there are no thirty seconds. Gray light, the hallway's tubes on, blue and red turning slowly on the ceiling. Kept at news level: no tactics, no procedure. The evening version, Deputy\_Raid, is the demo's.*
+
+**Ash:** Six in the morning. That isn't a knock. That's a lot of knocks.
+
+**Deputy Coombs:** Corvale County Sheriff's Office! It's Coombs, 4B. We have a warrant. Open the door, please.
+
+- ▸ *(Open the door)* → `04`
+- ▸ *What time is it?* → `03`
+
+> *The door opens after this too.*
+
+`03` **Deputy Coombs:** Six. I didn't pick it.
+
+`04` **Deputy Coombs:** Morning, 4B. Hallway, please. Take a blanket. We're going to be here a while.
+
+> *He holds out one sheet of paper. It can be read, now or later: the address, the date, what they may look for and a signature.*
+
+**Deputy Coombs:** That's your copy. It says what we can look for, and who said we could.
+
+- ▸ *(Read it)* → `06`
+- ▸ *Can I put some socks on?* → `07`
+
+`06` **Ash:** A judge read about my door. She had to spell Halcyon.
+
+`07` **Deputy Coombs:** I'll wait for socks.
+
+
+### Raid_MorningAgain
+
+*smallest · a thought, shown as a subtitle · on `Case.Search.Started` · only if `Case.Searched.Before`*
+
+> *The second search in a run, and every one after it. The same morning, shorter.*
+
+**Ash:** Six in the morning. I know that knock. I know all of them.
+
+**Deputy Coombs:** It's Coombs, 4B. There's a new paper. You know where the hallway is.
+
+- ▸ *(Open the door)* → `03`
+
+`03` **Deputy Coombs:** I said the same thing when they gave it to me. Six. Again. Take the blanket.
+
+
+### Search_Nothing
+
+*smallest · at the door · on `Case.Search.Empty`*
+
+> *They leave as politely as they came. Every drawer stays open.*
+
+**Deputy Coombs:** That's everything. There's nothing here, so I write "nothing," and you sign next to it.
+
+- ▸ *(Sign it)* → `02`
+- ▸ *Do you put it all back?* → `03`
+
+`02` **Deputy Coombs:** Thank you. It's the shortest form we have. I don't get to use it much.
+
+→ `04`
+
+`03` **Deputy Coombs:** No. I've never liked that part.
+
+`04` **Ash:** Every drawer I own is open. I own three drawers.
+
+
+### Search_NothingWarm
+
+*smallest · at the door · on `Case.Search.Empty` · only if `Doreen.Friend`*
+
+> *On her chain, in her robe, as soon as they're on the stairs.*
+
+**Doreen:** I counted them in and I counted them out, dear. Nobody was carrying anything. I nearly clapped.
+
+
+### Search_NothingCold
+
+*smallest · paper note · on `Case.Search.Empty` · only if `Doreen.Cold`*
+
+**Doreen:** 4B. They came with boxes and they left with the same boxes. I've written that down. I've underlined it. I don't know yet how I feel about it. - D.
+
+
+### Search_NothingNew
+
+*smallest · paper note · on `Case.Search.Empty` · only if `Doreen.Stranger`*
+
+**Doreen:** 4B. I've now seen you in the hallway at six in the morning in a blanket. I think that counts as meeting. I'm Doreen, in 4A. - D.
+
+
 ### Arrest_Raid
 
 *smallest · a thought, shown as a subtitle · on `Custody.Scene.Arrest` · only if `Arrest.Raid`*
 
-> *Follows Deputy\_Raid. The camera stays on the player's own things while strangers pick them up. Nobody is thrown to the floor.*
+> *Follows Raid\_Morning, once the search is over. The camera stays on the player's own things while strangers pick them up. Nobody is thrown to the floor.*
 
 **Ash:** Six people in one room. It was never built for two.
 
@@ -149,7 +564,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 *full · at the door · on `Custody.Scene.Arrest` · only if `Arrest.Again`*
 
-**Deputy Coombs:** Evening, 4B. You know this part. I still have to read it.
+**Deputy Coombs:** Here we are, 4B. You know this part. I still have to read it.
 
 - ▸ *(Say nothing)* → `02`
 - ▸ *Read it slowly. I missed it* → `03`
@@ -189,7 +604,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 **Ash:** The radio's on up front. It's a song I like. That's going to be hard on the song.
 
-**Ash:** Somebody's walking a dog. It's that kind of evening for them.
+**Ash:** Somebody's walking a dog. It's that kind of day for them.
 
 
 ### Property_Tray
@@ -222,7 +637,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 `02` **Ash:** It's one page. I read it like it's about somebody else.  
 <sub>event `Story.Sheet.Read`</sub>
 
-`03` **Dot:** Quickest signature of the night. I'm not saying that's a prize.
+`03` **Dot:** Quickest signature this week. I'm not saying that's a prize.
 
 
 ### Property_SheetWrong
@@ -323,7 +738,7 @@ Scenes that start on the same event play one after the other, in this order. **�
 
 > *"I want a lawyer" stays on the screen, first, from here to the last question. It isn't one of the choices, so it never moves.*
 
-**Detective Pike:** I'm Detective Pike. That's a folder, this is a coffee, and I've got all night.
+**Detective Pike:** I'm Detective Pike. That's a folder, this is a coffee, and I've got as long as it takes.
 
 **Detective Pike:** It's three questions. You can have a lawyer any time you like. Hardly anyone asks. I've always wondered about that.  
 <sub>event `Custody.Questions.Ready`</sub>
@@ -3082,6 +3497,13 @@ The rest are these.
 
 | Event | When it comes |
 | --- | --- |
+| `Case.Whisper.AskingAround` | a sign: somebody has been asking about the player. True while a case is open and still thin, and now and then false |
+| `Case.Whisper.SameCarTwice` | a sign: the same car, two nights running. True once police may follow the player, and now and then false |
+| `Case.Whisper.RecordsPulled` | a sign: the power bills or the trash. Only once one of those is in the file |
+| `Case.Whisper.NewCustomerTooKeen` | a sign: a customer who asks too much. Only once the player has sold to him |
+| `Case.Whisper.FriendOnTheForce` | a sign: a judge has signed a warrant, and it's for tomorrow morning. Never false |
+| `Case.Search.Started` | six in the morning, with a search warrant for the player's home |
+| `Case.Search.Empty` | the search found nothing, and what's left in the file isn't enough for an arrest, so they leave |
 | `Custody.Property.Listed` | the last thing is in the tray |
 | `Custody.Prints.Done` | the tenth finger is clean |
 | `Custody.Photo.Blank` | the photo is taken with the blank face |
@@ -3145,6 +3567,8 @@ And a scene can ask about these. Besides them there are `Case.Has.` with a kind 
 | `Arrest.Gate` | it came on the morning the player left county, for a sale from before court |
 | `Arrest.First` | it is the player's first arrest |
 | `Arrest.Again` | the player has been arrested before |
+| `Case.Searched.Never` | nobody has searched the player's home in this run |
+| `Case.Searched.Before` | somebody has, whatever they found |
 | `Custody.Lawyer.Defender` | the public defender has the case |
 | `Custody.Lawyer.Hired` | the player's own lawyer has it |
 | `Case.Guess.Right` | the player guessed the strongest lead that has a weak spot |

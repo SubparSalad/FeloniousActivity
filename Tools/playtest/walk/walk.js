@@ -569,7 +569,7 @@ export function openWalk(host, data, close) {
 
   function warnings() {
     const out = [];
-    if (data.numbers?.length) out.push(el('div', 'walk-warn walk-note', el('b', '', 'Played by other numbers. '), `${data.numbers.join('. ')}.`));
+    if (data.numbers?.length) out.push(el('div', 'walk-warn walk-note', el('b', '', 'Played in the Sandbox. '), `${data.numbers.join('. ')}.`));
     if (data.differences > 0) {
       out.push(el('div', 'walk-warn', el('b', '', 'The replay and the game disagree from one point on.'), ` What they did, the sales and the times still hold. The plant, the cash and the orders may be off after it. The first place: ${data.differs[0]}. `
         + 'The usual reason is that a data table changed after they played.'));

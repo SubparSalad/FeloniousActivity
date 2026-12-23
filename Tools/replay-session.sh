@@ -145,7 +145,7 @@ if [[ -n "$EXAMPLE" ]]; then
 fi
 echo >&2
 
-# A run from the browser prototype can be played by other numbers than the game's. The first line
+# A run from the browser prototype's Sandbox plays by other numbers than the game's. The first line
 # of its log then says which, such as "# numbers Rent=200", and here it's played by those too.
 NUMBERS=()       # what each log says, or "own" for the game's own numbers
 SETS=()          # the different ones, in the order the logs bring them
@@ -182,7 +182,7 @@ if [[ $WALK -eq 0 ]]; then
       fi
     done
     if [[ "$Set" != own ]]; then
-      echo "Played by other numbers"
+      echo "Played in the Sandbox"
       sed -n '1d;/^# /!q;s/\r$//;s/^# //p' "${Alike[0]}"
       echo
     elif [[ ${#SETS[@]} -gt 1 ]]; then

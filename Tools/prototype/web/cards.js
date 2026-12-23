@@ -27,7 +27,7 @@ function wire(root, actions) {
 // Which numbers this run changed, for the cards that stop it. Nothing for a run by the game's own.
 function changedNumbers(core) {
   const lines = core.numbersText(core.numbers());
-  return lines ? `<div class="card changed"><h3>This run plays by other numbers</h3>${lines.split('\n').map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>` : '';
+  return lines ? `<div class="card changed"><h3>Sandbox run</h3>${lines.split('\n').map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>` : '';
 }
 
 // For the two pages people leave from, where the browser won't keep the run.
@@ -40,14 +40,14 @@ export function createTitle(game) {
   const draw = (ui) => {
     const last = game.lastRun();
     const canContinue = ui.core.hasSave();
-    const about = [...(last ? [`Day ${last.day}`, `${ui.core.moneyText(last.cents)} in the jar`] : []), ...(Object.keys(ui.core.savedNumbers()).length ? ['other numbers'] : [])];
+    const about = [...(last ? [`Day ${last.day}`, `${ui.core.moneyText(last.cents)} in the jar`] : []), ...(Object.keys(ui.core.savedNumbers()).length ? ['Sandbox'] : [])];
     setHtml(root, `<div class="title-top"><h1>Felonious<br>Activity</h1><p class="tag">Suspected of everything. Convicted of nothing.</p></div>
       ${asking ? `<div class="card ask"><p>${startOverText(last)}</p>
         <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div></div>`
       : `<div class="stack">
         ${canContinue ? `<button class="btn primary wide" data-act="continue">Continue${about.length ? `<small>${about.join(' · ')}</small>` : ''}</button>` : ''}
         <button class="btn ${canContinue ? '' : 'primary'} wide" data-act="new">New run</button>
-        <button class="btn wide" data-act="sliders">Try other numbers</button>
+        <button class="btn wide" data-act="sliders">Sandbox</button>
         <button class="btn wide" data-act="settings">Settings</button>
         ${ui.core.logs().length ? '<button class="btn quiet wide" data-act="playtest">Playtest report</button>' : ''}
         ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
@@ -190,7 +190,7 @@ export function createEviction(game) {
     const [, head, rest] = text.match(/^(\S+)\s+([\s\S]*)$/) || [null, text, ''];
     setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>
       ${changed}
-      <div class="stack"><button class="btn quiet wide" data-act="sliders">Try other numbers</button><button class="btn quiet wide" data-act="playtest">Playtest report</button></div></div>
+      <div class="stack"><button class="btn quiet wide" data-act="sliders">Sandbox</button><button class="btn quiet wide" data-act="playtest">Playtest report</button></div></div>
       <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${changed ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
@@ -285,7 +285,7 @@ export function createPlaytest(game) {
   const chosen = () => runs.find((run) => run.id === at('run').value);
   function runName({ started, realMinutes, numbers }) {
     const when = new Date(started).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-    return `${when}, ${Math.max(1, Math.round(realMinutes))} min${numbers ? ', sliders' : ''}`;
+    return `${when}, ${Math.max(1, Math.round(realMinutes))} min${numbers ? ', Sandbox' : ''}`;
   }
   function stopWalking() {
     root.classList.remove('walking');

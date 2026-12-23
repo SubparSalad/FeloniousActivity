@@ -288,7 +288,7 @@ stateDiagram-v2
 - **At the chain** he sees what the gap shows: the table and the open closet. A strong smell makes him breathe in, but what he can act on is what's in sight, as the heat rules say.
 - **After**, he always knocks on 4A. If you're at the peephole you can watch Doreen decide.
 
-**The warrant.** Between about 7 and 9 p.m., when heat reaches Raided. A lot of knocks at once, several voices, no waiting. The door opens and the run ends. Keep it at the level of a news report: no tactics, no procedure. See the [content rules](content-rules.md).
+**The warrant.** In the demo, between about 7 and 9 p.m., when heat reaches Raided. (From stage 2 a judge signs one instead, and they come [at six in the morning](story/caught-story.md#the-morning-they-come).) A lot of knocks at once, several voices, no waiting. The door opens and the run ends. Keep it at the level of a news report: no tactics, no procedure. See the [content rules](content-rules.md).
 
 ## Nobody: the rival's card
 
@@ -346,7 +346,7 @@ To see the second one, accept every order and leave the door shut. In 200 simula
 
 Now the player can watch, so people need to look like they mean it. Unreal's StateTree is a state chart you draw in the editor, which is what the charts on this page are. Learn it on Doreen: she's one person, always there, with a simple day.
 
-1. **Switch it on.** **Settings → Plugins**, enable **StateTree** and **GameplayStateTree**, and restart, as in [Epic's quick start](https://dev.epicgames.com/documentation/en-us/unreal-engine/statetree-quick-start-guide). Do that tutorial first: it's an evening, and it covers states, transitions and tasks.
+1. **Switch it on.** **Edit → Plugins**, enable **StateTree** and **GameplayStateTree**, and restart, as in [Epic's quick start](https://dev.epicgames.com/documentation/en-us/unreal-engine/statetree-quick-start-guide). Do that tutorial first: it's an evening, and it covers states, transitions and tasks.
 2. **Import the other three tables:** `DT_HallRoutines` as **HallRoutineRow**, `DT_HallVisits` as **HallVisitRow**, `DT_HallReactions` as **HallReactionRow**.
 3. **Place the version two spots** from the studio plan: `Spot_NeighborDoor` and the three in **Studio/Spots**.
 4. **Doreen first.** `BP_Neighbor`, in `Content/FeloniousActivity/Heat`, is a Character with an AI Controller, and the controller runs `ST_Neighbor`. Her states are the ones in [her chart](#doreen-4a). The **Move To** task walks a character for you, but it [needs that AI Controller](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/GameplayStateTreeModule/FStateTreeMoveToTask) and a **Nav Mesh Bounds Volume** around the hallway.

@@ -1700,7 +1700,7 @@ input[type="range"]::-moz-range-thumb {
   background: #000;
 }
 
-/* ---------- Settings, other numbers and the playtest page ---------- */
+/* ---------- Settings, the Sandbox and the playtest page ---------- */
 
 .settings-screen .tabs {
   flex: 0 0 auto;

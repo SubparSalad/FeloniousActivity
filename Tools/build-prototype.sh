@@ -33,12 +33,10 @@ if grep -laF -e "$REPO_ROOT" -e "$EMSDK_ROOT" "$BUILD_DIR"/objects/*.o >&2; then
   exit 1
 fi
 
-# The tables, laid out as in the repository. Every table goes in, so a new one the core
-# starts to read is never forgotten; the notes beside them stay out. The balance sweep's
-# list says which numbers the page has a slider for.
+# The tables the page reads, laid out as in the repository. A phone downloads them all before
+# the game opens, so the rest stays out. One that the code starts to read comes along by itself.
 TABLES="$BUILD_DIR/tables"
-mkdir -p "$TABLES"
-(cd "$REPO_ROOT" && find Data Tools/prototype Tools/playtest Tools/balance/levers.csv -name '*.csv' -exec cp --parents -t "$TABLES" {} +)
+python3 "$REPO_ROOT/Tools/prototype/build/page-tables.py" "$TABLES" "$BUILD_DIR/objects"
 
 LINK_FLAGS=(-O2 -sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB -sDYNAMIC_EXECUTION=0 --embed-file "$TABLES@/")

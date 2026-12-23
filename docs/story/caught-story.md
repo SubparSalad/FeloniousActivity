@@ -1,8 +1,8 @@
 # The arrest and court story
 
-*What's said between the cuffs and the bus home, in stage 2.*
+*What's said from the first sign that somebody's asking about you to the bus home, in stage 2.*
 
-In the demo, being caught is an ending. In stage 2 the same raid is the start of something: a night inside, a week to take the police's file apart, and a morning in court. The rules are in [After the arrest](../after-the-arrest.md). This page is the story told over them. Every line is in [the script](caught-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md#the-story-after-an-arrest). None of it is in the game yet.
+In the demo, being caught is an ending. In stage 2 it starts something: a night inside, a week to take the police's file apart, and a morning in court. The rules are in [After the arrest](../after-the-arrest.md). This page is the story told over them. Every line is in [the script](caught-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md#the-story-after-an-arrest). None of it is in the game yet.
 
 ## What it's about
 
@@ -20,6 +20,8 @@ Three things keep it from being a punishment screen:
 
 | When | What happens | What the player finds out or decides |
 | --- | --- | --- |
+| **The signs** | Somebody asked about you. A car across the street. [More below](#the-signs) | Whether to go quiet, and who to believe |
+| **Six in the morning** | A lot of knocks, a sheet of paper and a blanket in the hallway. If they find nothing, they write "nothing" and go | What the judge signed |
 | **The arrest** | It picks up from the raid. Coombs has only ever known a door number, and now he has a name. Doreen is in the hallway, or her peephole goes dark | Whether to say anything |
 | **The station** | Dot names every object out loud. The photo. Pike's three questions, with "I want a lawyer" on screen the whole time | Reading the property sheet can turn up a mistake. Three easy lies come back on day 6 |
 | **One call** | A number from memory. Seven people can answer, and one of them is a stranger making soup. Mom and Plumber make it nine in stage 3 | Who keeps the room going, and what it costs them |
@@ -36,6 +38,34 @@ Three things keep it from being a punishment screen:
 | **After** | A sentence of a few game days, or none. Then the bus, which is on time for once | How to start again |
 
 Between the fixed days are the appointments, a few surprises that turn up in any order, and the rules as they come up. Someone who waits in county skips the visits, and gets the same offer, the same rulings and the same bench, with the small moments of county jail in between. A second arrest is shorter, and people remember the first.
+
+## The signs
+
+There's no meter for the case. Instead, on some mornings, something reaches the player. The rules pick which sign it is ([how the case file works](../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short)), and these are the people who bring it:
+
+| Sign | When | Who and how |
+| --- | --- | --- |
+| **Somebody's asking around** | A case is open, and still thin | A text from Lenny, Kai, Nadia or MGMT. Doreen rings if she's a friend, and writes if she isn't |
+| **The same car twice** | There's enough for police to follow you | A plain dark car across the street, two nights running. If you never look out, somebody mentions it |
+| **Records pulled** | Your power bills or your trash are in the file | A new line on the power bill, or whoever noticed the bins |
+| **A customer who's too keen** | You've sold to Mitch | A thought after he leaves, one more question from him, or somebody he was friendly to |
+| **A friend hears something** | A judge has signed, and it's for tomorrow | A cousin with vending machines, a niece on the county's phones, a man who drives a van. They're usually wrong. This time they aren't |
+
+- **Some are false.** The first two also come now and then when there's no case at all. They use the same lines, so nobody who tells you can know who was asking. The check stops a line in those two that says *police* or anything like it.
+- **One at a time.** A sign plays one scene, never all of them: the first in the table that fits, from somebody who's still around, that hasn't played for 28 days. When they've all played, nothing comes. In a case that stays open for weeks, that's the point where you know.
+- **Nobody is cut off.** Each sign has at least two scenes from people who never leave: Doreen, Mr. Pruitt or your own eyes. A player who has lost every regular still gets it.
+- **Nobody says Mitch.** A sign can say that one of your visitors asks too much. It never says which one, or why ([what the phone never says](phone.md#what-the-phone-never-says)).
+- **When it comes.** The detective reads the file at nine. A text comes within the hour, a note under the door by noon, a knock from Doreen in the evening. Something to look at waits until bedtime, and if nobody looked, the next scene comes instead. Nothing comes while the player is locked up.
+
+## The morning they come
+
+The demo's raid is in the evening and ends the run. That one stays as it is. In stage 2 the heat no longer brings a raid, a judge does, and it's at six in the morning.
+
+- **What's said:** the knock, Coombs, one sheet of paper, and whether you can put some socks on. A second search in the same run is shorter.
+- **If it's an arrest,** the arrest scenes follow once the search is over. If they come only for the player and leave the room alone, `Arrest_Warrant` is the whole morning.
+- **If they find nothing,** and there isn't enough without it, they go. Coombs writes *nothing* and the player signs next to it. Then Doreen has something to say, whatever she thinks of the player.
+- **What isn't said:** how a search is done, or how to beat one.
+- **Not decided yet:** what happens when the player isn't home at six.
 
 ## Who's new
 

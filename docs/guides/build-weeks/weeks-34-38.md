@@ -38,13 +38,13 @@ So every warning says *what* was noticed, which is version two's whole test.
    >
    > Notes from people use BP_Note at Spot_NoteDrop, and the person walks to the door, bends, and walks off: a Leave Note task for ST_Visitor, picked when the row's WaitMinutes is 0. If she's friendly but her scene can't play because nobody opened, she leaves the note version instead. InspectionNotice fires Building.Inspection.Announced and Heat.Tipline.Posted, and {InspectionDay} is Heat's InspectionDay. The summary gets its Summary_ line for the response. Then tell me what's left for me.
 
-2. In `ST_Visitor`, add a state `Leaving A Note` with Claude's **Leave Note** task: **On State Completed** → `Walking Off`. Its **Enter Condition** is Claude's "this visit is a note". Put it above `Knocking`, so it's tried first.
+2. In `ST_Visitor`, add a state `Leaving A Note` with Claude's **Leave Note** task: **On State Completed** → `Walking Off`. Its **Enter Condition** is Claude's "this visit is a note". Drag it between `Walking In` and `Knocking`. The **Next Selectable State** arrow out of `Walking In` tries the boxes from the top, so a note is left before anybody thinks of knocking.
 
 ### Part 2: The papers
 
 1. **Papers for `BP_Note`.** Import `SourceArt/Environment/Papers/` into `Content/FeloniousActivity/Environment/Papers`. In `BP_Note`, add a variable `Look` (Name, **Instance Editable**, **Expose on Spawn**), and in the **Construction Script** set the mesh from it: `Mgmt` and `Flyer` use `SM_Paper_Letter`, `Doreen` uses `SM_Paper_Note`, `Card` uses `SM_Paper_BusinessCard` and `Rival` uses `SM_Paper_Card`. The words show when you pick it up, so a plain tint for each is enough. Claude's task sets `Look` from who's leaving it.
 2. **`WBP_NoteView` follows it.** Doreen's in Caveat Brush, the typed ones in JetBrains Mono, as [the style guide](../../visual-style.md#fonts) says.
-3. **The circled line.** If Doreen is cold, someone has drawn a pen circle around FREQUENT SHORT VISITS on the flyer. Add an **Image** on top of the text, a hand-drawn ring, shown only when `Story.Doreen.Hostile` is set. It's the smallest joke in the demo and the best one.
+3. **The circled line.** If Doreen is cold, someone has drawn a pen circle around FREQUENT SHORT VISITS on the flyer. Add an **Image** on top of the text, a hand-drawn ring, shown only when `Story.Doreen.Hostile` is set. Ask Claude to send that yes or no along with the note, because the story's flags live on the server. It's the smallest joke in the demo and the best one.
 4. The dropped notes pile up. Look at a note and hold E to throw it in the can, as with the trim.
 
 ### Part 3: Test it
@@ -89,7 +89,7 @@ So every warning says *what* was noticed, which is version two's whole test.
 
 1. Paste:
 
-   > Build week 35 of docs/guides/build-weeks, following "The inspection" in docs/people-at-the-door.md. On InspectionDay, plan InspectionDay: they work down the hallway from about 9:40, one knock each at 4D and 4C, then your door at 10 exactly. Mr. Pruitt runs ST_Visitor; Ms. Varga is a follower who never knocks. If nobody opens in the visit's WaitMinutes, he uses his key and the door opens. Then Inside: Varga walks to Spot_InsideDoor, Spot_InsideSink and Spot_InsideCloset, stopping at each while Inspection_Clean or Inspection_Seen plays; the scene is chosen when they reach the closet, from one server function Grow In Sight that I'll need again for the knock: the closet door open with a plant or a lamp in it, or a lit lamp showing through a gap. At the end call ResolveInspection with that and the smell in the room from Get Room Readings, fire Building.Inspection.Passed, Failed or GrowSeen, and never add LandlordSmellsGrow yourself. If the players' own bodies or the furniture block a spot, she turns toward it from as near as she gets, and never gets stuck: after ten seconds she carries on.
+   > Build week 35 of docs/guides/build-weeks, following "The inspection" in docs/people-at-the-door.md. On InspectionDay, plan InspectionDay: it wakes anybody who's asleep, and they work down the hallway from about 9:40, one knock each at 4D and 4C, then your door at 10 exactly. Mr. Pruitt runs ST_Visitor; Ms. Varga is a follower who never knocks. If nobody opens in the visit's WaitMinutes, he uses his key and the door opens. Then Inside: Varga walks to Spot_InsideDoor, Spot_InsideSink and Spot_InsideCloset, stopping at each while Inspection_Clean or Inspection_Seen plays; the scene is chosen when they reach the closet, from one server function Grow In Sight that I'll need again for the knock: the closet door open with a plant or a lamp in it, or a lit lamp showing through a gap. At the end call ResolveInspection with that and the smell in the room from Get Room Readings, fire Building.Inspection.Passed, Failed or GrowSeen, and never add LandlordSmellsGrow yourself. If the players' own bodies or the furniture block a spot, she turns toward it from as near as she gets, and never gets stuck: after ten seconds she carries on.
    >
    > The leak: Room.Pipe.Burst once a run, on a day from a new column PipeBurstDay in DT_GameRules (0 is never), SinkPipe drips, the bucket fills on the server's clock and has to be emptied in the sink before it's full, and PlanVisits(PipeBurst) brings Sal the next day, or the day after until somebody opens. His scenes, his {Bribe} from the jar, and RepairmanSeesGrow once if you don't pay. fa.Visit Inspection_Visit and fa.Event Room.Pipe.Burst for testing. Then tell me what's left.
 
@@ -97,7 +97,7 @@ So every warning says *what* was noticed, which is version two's whole test.
 
 ### Part 2: Your parts
 
-1. **Two gestures**, in `BP_HallPerson`'s **On Gesture** switch, named as in `DT_HallReactions`: she breathes in slowly (the head lifts and holds), and she writes (the head goes down to the clipboard). Add `SM_Clipboard` and `SM_Flashlight` to `BP_Visitor_Varga` at the places in [the people's table](../../../SourceArt/later-models.md#the-people-at-the-door), and a small **Spot Light** at the front of the flashlight: Intensity 60 lumens, Outer Cone Angle 14, Cast Shadows off. Where it stops is the result.
+1. **Two gestures**, in `BP_HallPerson`'s **On Gesture** switch, named as in `DT_HallReactions`: she breathes in slowly (the head lifts and holds), and she writes (the head goes down to the clipboard). Add `SM_Clipboard` and `SM_Flashlight` to `BP_Visitor_Varga` at the places in [the people's table](../../../SourceArt/later-models.md#the-people-at-the-door), and a small **Spot Light** at the front of the flashlight: **Intensity Units: Lumens** first, then **Intensity** 60, **Outer Cone Angle** 14, **Cast Shadows** off. Where it stops is the result.
 2. **Lawsuit sits.** The dog walks in with Mr. Pruitt and stays on the floor by the door. In gray box, that's the static mesh turned to face the closet if there's any smell, and the room if there isn't.
 3. **The pipe.** `SinkPipe` and `Bucket` are in the [placement table](../../level/later-props.md#version-2). Hide the bucket until the pipe bursts. `SM_Bucket_Water` goes in the same place, with **Scale Z** from 0 to 1 for how full it is. A drop is a tiny sphere that falls every second or so with the sound `SW_OverflowDrip`.
 4. **`BP_Bucket`:** **BPI_Usable**, verb `Empty it`, action `HoldInteract`, only when it's more than a third full. Claude's code does the rest.
@@ -147,15 +147,15 @@ So every warning says *what* was noticed, which is version two's whole test.
 
 1. Ask Claude:
 
-   > Build week 36 of docs/guides/build-weeks, part 1. BP_PatrolCar in Environment/Street drives the far traffic lane past the window, as WhereIs says for the Deputy's Patrol_ rows, which depend on the heat level (FromHeat): passing cars take about eight seconds; Patrol_Parked parks where the sample PatrolCar stands, lights off, until its time is up. PatrolSlowsDown plans Patrol_Slows; when its minute comes, the car slows to a walk outside, fire Heat.Patrol.Slowed once, call PlanVisits(PatrolSlowed), and drive on. The server sends only "a car passes" with its kind and start time, so everyone sees the same car, and never the heat. Ordinary cars pass too: two or three an evening, more by day, in random colors, with their own chance numbers in a data table, so a car alone means nothing. Then the tension step from docs/audio/README.md: 0 to 3, only ever raised by a sign the players were shown, lowered in the morning, sent to every PC for the sound code.
+   > Build week 36 of docs/guides/build-weeks, part 1. BP_PatrolCar in Environment/Street drives the far traffic lane past the window, as WhereIs says for the Deputy's Patrol_ rows, which depend on the heat level (FromHeat): passing cars take about eight seconds; Patrol_Parked parks where the sample PatrolCar stands, lights off, until its time is up. PatrolSlowsDown plans Patrol_Slows; when its minute comes, the car slows to a walk outside, fire Heat.Patrol.Slowed once, call PlanVisits(PatrolSlowed), and drive on. Give BP_PatrolCar an On Slowed Down event that runs on every PC, for my light. The server sends only "a car passes" with its kind and start time, so everyone sees the same car, and never the heat. Ordinary cars pass too: two or three an evening, more by day, in random colors, with their own chance numbers in a data table, so a car alone means nothing. Then the tension step from docs/audio/README.md: 0 to 3, only ever raised by a sign the players were shown, lowered in the morning, sent to every PC for the sound code, with fa.Tension and a step from 0 to 3 to set it by hand.
 
 2. Make `BP_PatrolCar` (Actor) with `SM_PatrolCar`, and `BP_StreetCar` with `SM_Car`. Give both an event `Drive` with a start and an end point and a duration: a **Timeline**, or **Move Component To** on the mesh, does it. The lane is at Y 1020. Start at X -3000 and end at X 3000. A parked car is at Y 1595.
-3. **Headlights:** two **Spot Lights** at the front, 1500 lumens, Attenuation Radius 1200, Cast Shadows off. Cars after sunset have them on. The parked patrol car has everything off.
+3. **Headlights:** two **Spot Lights** at the front. For every light this week, set **Intensity Units: Lumens** before you type the **Intensity**. Here that's 1500, with **Attenuation Radius** 1200 and **Cast Shadows** off. Cars after sunset have them on. The parked patrol car has everything off.
 4. **The sweep on the ceiling.** Only when the car slows, and only once. A soft light, not a siren:
-   - In `BP_PatrolCar`, one **Spot Light** `Sweep`, pointing up at the building (Rotation Y about 50), 40000 lumens, Outer Cone Angle 20, Cast Shadows **on** so the window's frame cuts it.
+   - In `BP_PatrolCar`, one **Spot Light** `Sweep`, pointing up at the building (Rotation Y about 50), **Intensity** 40000 lumens, **Outer Cone Angle** 20, Cast Shadows **on** so the window's frame cuts it.
    - A **Timeline** of 3 seconds turns it across the front of the building from left to right. Its color goes from blue to red once, in the middle, slowly.
    - **Never blink it.** No strobe, no fast red. [It's a rule of the project](../../settings-and-accessibility.md#motion-and-flashing): a flashing screen can hurt somebody.
-   - Post **On Game Event** `Heat.Patrol.Slowed` → `Sweep`, on every PC. The captions, the sound and Ash's thought come by themselves from their tables.
+   - Claude's **On Slowed Down** → play the Timeline. Don't start it from **On Game Event**: that list lives on the server, so a second player would see no light. The captions, the sound and Ash's thought come by themselves from their tables.
 5. Delete the sample `PatrolCar` from the level.
 
 ### Part 2: Quiet nights
@@ -179,7 +179,7 @@ The sounds are made already, and `DT_Soundscape` says when each one plays.
 
 ### Part 4: Test it
 
-1. **Count cars.** `fa.HeatReset`, and stand at the window from 6 to 11 p.m. on the 2-minute day: one patrol car. Then `fa.HeatEvent UndercoverSale 2`, sleep, and count again: more. Compare with [the table](../../people-at-the-door.md#deputy-coombs-and-the-patrol-cars).
+1. **Count cars.** `fa.HeatReset`, set `RealMinutesPerGameDay` to `12`, and stand at the window from 6 to 11 p.m., about two and a half minutes: one patrol car. Then `fa.HeatEvent UndercoverSale 2`, sleep, and count again: more. Compare with [the table](../../people-at-the-door.md#deputy-coombs-and-the-patrol-cars). Put the `24` back afterwards.
 2. `fa.HeatPlay PatrolSlowsDown`, wait for 4 p.m. The car slows. Light crosses the ceiling once. Ash thinks something. If Doreen's friendly, a note follows in an hour.
 3. **With the sound off.** You should still know what happened: the light, and `[A car slows down outside]` if captions are on.
 4. **The board.** Buy the pry bar, pull the shoebox from under the sink, and lift the board gently. Bad idea, says Ash. Put a bag in. Shut it.
@@ -192,6 +192,7 @@ The sounds are made already, and `DT_Soundscape` says when each one plays.
 | --- | --- |
 | No cars at all | `Street_Ground` hides them, or they drive below it. Fly down there with F8 while playing |
 | The ceiling light comes through the wall | **Cast Shadows** is off on `Sweep` |
+| Only the host sees the light cross the ceiling | It starts from an event that only the server hears. It must be Claude's **On Slowed Down** |
 | The sweep is so bright the room turns white | Halve the lumens. If the picture dims a moment later, that's auto exposure reacting. [Room lighting](../../level/room-lighting.md) fixes it |
 | You trip on the board | Its collision is taller than the floor. Set **Collision Presets** to **BlockAll** on the four floor cubes and give the shut board **NoCollision**, with an invisible box flush with the floor |
 | The bag falls through the floor | Bags in the stash are stored, not dropped: the bag's actor is hidden and Claude's list holds it |

@@ -5,7 +5,7 @@
 #   1. A robot plays five weeks as five kinds of player, one of them pressing everything at
 #      random, on the WebAssembly build. The same lines go to the plain JavaScript build and
 #      to a program built for this PC. Every answer has to match, byte for byte. Two more weeks
-#      have every slider of "Try other numbers" at one end, then at the other. The PC plays
+#      have every slider of the Sandbox at one end, then at the other. The PC plays
 #      those by tables that the balance sweep's code has changed, not the page's.
 #   2. Each sitting's session log is played again from its text alone. The replay may not
 #      differ anywhere, and has to end with the same plant, trays, bags, money and rent.

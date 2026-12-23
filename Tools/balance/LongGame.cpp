@@ -261,6 +261,8 @@ namespace LongGame
 		FCents SellerOwed = 0;                     // what's left to pay for a front bought on terms
 		FCents SellerPaid = 0;
 		int InsideUntil = 0;
+		int WorkWeek = 0; // the week the shifts below were in
+		int WorkShifts = 0;
 		int CourtDay = 0;
 		FCents BondOwed = 0;
 		bool bLawyer = false;
@@ -845,6 +847,7 @@ namespace LongGame
 			{
 				LoseRegular(0); // a week late with the Plumber costs you a customer they sent
 			}
+			TakeOutRent();
 			WorkForRent();
 			if (Stock() < 14.0)
 			{
@@ -879,16 +882,41 @@ namespace LongGame
 		FCents RentSoon() const { return DaysToRent() < 3 || (!Economy.Bills.empty() && Economy.Bills[0].DaysLate > 0) ? World.Places[Home].RentPerWeek : 0; }
 		int DaysToRent() const { return Economy.Bills.empty() ? 7 : std::max(0, Economy.Bills[0].NextDueDay - Day); }
 
-		// Short of the rent with days to go: honest work, for the whole of the day.
+		// Rent due and the jar is short, after a search say, with money in the bank: the cash machine.
+		void TakeOutRent()
+		{
+			const FCents Short = World.Places[Home].RentPerWeek + Usd(20.0) - Economy.Cash;
+			if (Short > 0 && (DaysToRent() == 0 || Economy.Bills[0].DaysLate > 0))
+			{
+				const FCents Before = Economy.Cash;
+				LaunderingSim::TakeOutCash(Money, World.Money.Setup, std::min(Short, Money.Bank), Economy.Cash);
+				Count(OutBank, Before - Economy.Cash);
+			}
+		}
+
+		// Short of the rent with days to go: honest work, for the whole of the day. The rules offer
+		// so many shifts a week, and only to somebody who's broke.
 		void WorkForRent()
 		{
+			const int Week = (Day - 1) / 7 + 1;
+			if (Week != WorkWeek)
+			{
+				WorkWeek = Week;
+				WorkShifts = 0;
+			}
+			const int ShiftsLeft = World.DayWorkPerWeek - WorkShifts;
+			if (!World.On("UseDayWork") || ShiftsLeft <= 0 || Economy.Cash + Money.Bank >= World.DayWorkBelow)
+			{
+				return;
+			}
 			const FCents Rent = World.Places[Home].RentPerWeek;
 			const bool bLate = !Economy.Bills.empty() && Economy.Bills[0].DaysLate > 0;
 			const int DaysLeft = bLate ? 0 : DaysToRent();
-			const bool bRentAtRisk = (Stock() < 28.0 || DaysLeft == 0) && Economy.Cash < Rent + Usd(20.0) - DaysLeft * World.DayWorkPays / 2;
+			const bool bRentAtRisk = (Stock() < 28.0 || DaysLeft == 0) && Economy.Cash < Rent + Usd(20.0) - std::min<FCents>(DaysLeft, 2 * ShiftsLeft) * World.DayWorkPays / 2;
 			const bool bNothingToSell = Stock() < 7.0 && Economy.Cash < Ounce + Usd(10.0) + (DaysLeft < 3 ? Rent : 0);
-			if (World.On("UseDayWork") && (bRentAtRisk || bNothingToSell))
+			if (bRentAtRisk || bNothingToSell)
 			{
+				++WorkShifts;
 				Earn(InDayWork, World.DayWorkPays);
 				Minutes *= 0.4; // the evening is still yours
 			}

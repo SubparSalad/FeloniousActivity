@@ -19,7 +19,7 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | Line | Answer |
 | --- | --- |
 | `rules` | The numbers and lines that never change during a run: see [Rules](#rules). |
-| `tables` | Reads every table again, for a page that has [changed some of their numbers](#other-numbers). The game that was on is over. Answers like `rules`. |
+| `tables` | Reads every table again, for a page that has [changed some of their numbers](#the-sandboxs-numbers). The game that was on is over. Answers like `rules`. |
 | `new <seed> <tester>` | Starts day 1 and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. Answers with a [reply](#the-reply). |
 | `resume <save>` | Continues from a save made by `save`, and starts a new sitting's log. A reply. |
 | `tick <ms>` | Real milliseconds since the last tick. A reply. |
@@ -258,7 +258,7 @@ Every reply from `core.js` also carries `changed`, the names of the view's parts
 
 `core.js` keeps the save and the logs in the browser's own storage, on the device, under names that begin with `felonious-prototype.`. The screens keep the settings, the numbers tried and the title's summary of the last run under names that begin with `fa.`. **Settings, About, Delete everything** clears both. Nothing is sent anywhere: [the session log's privacy rule](../../docs/playtest/session-log.md#privacy) holds here too.
 
-### Other numbers
+### The Sandbox's numbers
 
 `core/numbers.js` knows which numbers a run can change and how far. The list is the balance sweep's: the rows of [levers.csv](../balance/levers.csv) with `yes` under `Slider`, in that order, each with its stops under `Values`. Starting a run with `numbers` puts them into the page's own copy of the tables and sends `tables`, so the C++ reads them the way it reads any table and nothing in it knows about sliders. A number beyond a slider's ends stops at the end, and one that equals the game's own is left out.
 

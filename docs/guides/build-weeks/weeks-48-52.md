@@ -66,13 +66,14 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 ### Part 3: Getting there and back
 
-1. Place a **Target Point** at each scene's spot, named `Jail_Photo`, `Jail_Bunk`, `Jail_Table`, `Jail_Screen`, `Jail_Counter`, with a **Tag** of the same name, and one `Spot_BusStop` on Tallow Street.
-2. Ask Claude:
+1. `L_Jail` is still blue in the **Levels** window. Place a **Target Point** at each scene's spot, named `Jail_Photo`, `Jail_Bunk`, `Jail_Table`, `Jail_Screen` and `Jail_Counter`. Give each one a **Tag** with the same name: in **Details**, find **Actor → Tags**, click **+** and type it.
+2. Right-click the **Persistent Level** → **Make Current**. Now place `Spot_BusStop` on Tallow Street, by the shelter, with its Tag. It's part of the street, not of the jail.
+3. Ask Claude:
 
    > Add a server-only Send To Spot on FAPlayerController: it fades that player's screen to black over a second with Start Camera Fade and Should Fade Audio, moves the character to the actor with that tag, turns the camera the right way, sits them down if the spot is a chair, and fades in. Movement off, looking around still on, until the scene lets go. For testing: fa.Jail with a spot's name, and fa.Home.
 
-3. `fa.Jail Jail_Bunk`. Lie there for a minute with headphones. The hum is most of this room. If you haven't got one, ask Claude to make it, like the other sounds in `SourceArt/`: *a light that has a sound*.
-4. `fa.Home`. The lamp, the dripping pipe, Doreen's TV through the wall. It should feel good.
+4. `fa.Jail Jail_Bunk`. Lie there for a minute with headphones. The hum is most of this room. If you haven't got one, ask Claude to make it, like the other sounds in `SourceArt/`: *a light that has a sound*.
+5. `fa.Home`. The lamp, the dripping pipe, Doreen's TV through the wall. It should feel good.
 
 **If it doesn't work:**
 
@@ -80,6 +81,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 | --- | --- |
 | Lines of daylight along the floor | A gap or a thin wall. Overlap the boxes at the corners, and give the ceiling 20 cm too |
 | You fall for a second, and then you're there | Start Camera Fade ended before the move. The move belongs in the black |
+| `fa.Jail` fades out and in, and you haven't moved | The Target Point has a name and no **Tag**, or the two are spelled differently |
 | The other player's screen fades as well | The fade must run on the arrested player's own PC only |
 | At home it's slower than last week | `stat unit` with the jail hidden (the eye in **Levels**) and shown. A light without a draw distance is the usual reason |
 
@@ -113,18 +115,27 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
    >
    > Demo.Ending.Caught, on the StageTwo preset, no longer shows the end card: it starts the arrest. VersionTwo keeps its card. For testing: fa.Arrest with raid, door or warrant fills a believable case and arrests me; fa.Custody prints the docket, the phase, the rules and the strikes. Then tell me what's left.
 
-2. Import the tables from `Data/Custody` into `Data/`, and the three from `Data/Story`. Claude's list says which row type goes with which.
+2. Import the tables from the repository's `Data/Custody` into `Content/FeloniousActivity/Data`, and the three from `Data/Story` with them. Claude's list says which row type goes with which.
 3. **Read the list of what you lose.** The skills in your hands stay. The secure stash stays. The jar, the bags and the plants don't.
 
 ### Part 2: The photo
 
-1. **The camera.** In `Jail/`, right-click → **Blueprint Class → Actor**, named `BP_MugshotCamera`. **Add → Scene Capture Component 2D.** Untick **Capture Every Frame** and **Capture on Movement**: it takes one picture, when it's asked.
+1. **The camera.** In `Jail/`, right-click → **Blueprint Class → Actor**, named `BP_MugshotCamera`. **Add → Scene Capture Component 2D.** In its **Details**:
+   - Untick **Capture Every Frame** and **Capture on Movement**. It takes one picture, when it's asked.
+   - **Capture Source: Final Color (LDR) in RGB**, the picture as you'd see it on the screen.
+   - In the **Event Graph**, add a **Custom Event** named `TakePicture`. Drag the capture component in, drag off it, and call **Capture Scene**. This is the asking.
 2. **The film.** In `Jail/`: right-click → **Textures → Render Target**, named `RT_Mugshot`. Double-click it: **Size X** `512`, **Size Y** `640`. Back in the camera, set the capture's **Texture Target** to it.
 3. **The print.** Right-click → **Material**, named `M_Mugshot`. In its **Details**: **Material Domain** `User Interface`. Drag `RT_Mugshot` into the graph and connect **RGB** to **Final Color**. Now any **Image** in a widget can show your face: that's the material to pick.
-4. **Let the player see it coming.** On the photo spot, a small monitor by the camera shows the same picture: a plane with a second material, this one the normal kind (**Surface**, **Unlit**, into **Emissive Color**). While the player stands on the feet, ask Claude to capture ten times a second. It's a mirror.
-5. **Four faces.** `Blank`, `Tired`, `Smiling`, `Sorry`: `WBP_DoorChoices` shows them. Your character has a gray box for a head, so ask Claude for *"four simple faces on the player's own head, a decal or a flat texture each, neutral and drawn, not a real person"*. The player holds one while the clerk counts to three. A click, a light, `TakePhoto`.
-6. **The save holds the face, not the picture:** which of the four, and what you wore. The game takes the photo again when it loads. A picture file in a save is one more thing to break.
-7. **Where it turns up.** On the title screen behind **Continue**, small. On the court papers in week 52. It's this run's face from now on.
+4. **Let the player see it coming.** On the photo spot, a small monitor by the camera shows the same picture: a plane with a second material, this one the normal kind (**Surface**, **Unlit**, into **Emissive Color**). While the player stands on the feet it's a mirror. Claude makes that work in step 6.
+5. **Four faces.** `Blank`, `Tired`, `Smiling`, `Sorry`: `WBP_DoorChoices` shows them. Your character has a gray box for a head, so ask Claude for *"four simple faces on the player's own head, a decal or a flat texture each, neutral and drawn, not a real person"*. The player holds one while the clerk counts to three. A click, a light, and that's the photo.
+6. **Who presses the button, and where the photo lives.** Ask Claude:
+
+   > In week 49's photo scene, on the arrested player's own PC: while they stand on Jail_Photo, call BP_MugshotCamera's TakePicture ten times a second, so the monitor is a mirror. When the server says TakePhoto succeeded, call it once more and stop. That picture is this run's photo.
+   >
+   > The save holds only which face it was. Beside the save, on that player's own PC, write the picture as one small PNG with no transparency. After a load, and on the title screen, draw that file back into RT_Mugshot, so M_Mugshot shows it everywhere. If the file is missing, show the height lines with nobody in front of them and carry on. New run deletes it with the save.
+
+   **Why a file?** On the title screen there's no jail and no you to photograph, and after a load you're usually at home. If the little file is lost, you've lost a picture and not a run.
+7. **Where it turns up.** On the title screen by **Continue**, small: open `WBP_TitleMenu`, drag an **Image** next to the button, set its **Brush → Image** to `M_Mugshot`, and name it `Mugshot`. Ask Claude to hide it when there's no photo. On the court papers in week 52. It's this run's face from now on.
 
 ### Part 3: Three in the morning
 
@@ -142,21 +153,23 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 2. All four faces, four runs. Look at **Continue** on the title screen after each.
 3. `fa.Arrest warrant` at the door, with nothing found: one line that doesn't fit a raid? Tell Claude which. The scenes know the difference (`Arrest.Raid`, `Arrest.Door`, `Arrest.Warrant`).
 4. **Save on the bunk,** quit, load. You're on the bunk, and the list has the same memories in the same order.
-5. **Two players:** one's arrested, the other isn't. The clock doesn't jump for either. At home, a jacket hangs over the chair.
+5. **Two players:** one's arrested, the other isn't. The clock doesn't jump for either. The one at home can water, sell and open the door all night.
 
 **If it doesn't work:**
 
 | You see | Try |
 | --- | --- |
-| The photo is black | The capture has no light, or **Capture Source** is one without color. Try **Final Color (LDR) in RGB** |
+| The photo is black, or nothing changes when the clerk clicks | Did anybody call `TakePicture`? Put a **Print String** after it. Then check the capture's **Texture Target**, and that there's a light on the player's face |
+| The photo's colors are washed out or burnt | **Capture Source** isn't **Final Color (LDR) in RGB** |
 | The photo is of the wall | The camera looks along its red arrow. Turn the actor, and make sure the capture isn't turned as well |
 | The game's slower while you stand there | **Capture Every Frame** is on. A capture draws the room a second time |
-| After loading, the photo's of an empty room | It was taken before the player stood there. The game takes it again after the load, once the character's in place |
+| After loading, the photo's of an empty room | The camera took a new one. After a load the game reads the small file and never calls `TakePicture`. Tell Claude |
+| The title screen shows no photo, and the court papers do | The file is only read in `L_Studio`. It has to be read in `L_Title` too |
 | Every memory is something from the file | The one or two false ones are missing. Without them it isn't a guess |
 
 **Done when:**
 
-- [ ] The photo is yours, and it's there after a load
+- [ ] The photo is yours, and it's there after a load and on the title screen
 - [ ] The guess makes you think back over the last few days
 - [ ] Nothing you saw would upset a careful reader of [section 7](../../after-the-arrest.md#7-what-it-never-shows)
 - [ ] It passes [every feature's network check](README.md#every-features-network-check)
@@ -173,7 +186,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 **Before you start:** week 49 is merged. Branch `mcp/the-file`.
 
-### Part 1: Three screens, on paper first
+### Part 1: Four screens, on paper first
 
 1. Paste:
 
@@ -183,11 +196,25 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 ### Part 2: Ask Claude for the wiring
 
-> Build week 50 of docs/guides/build-weeks. WBP_CaseFile, WBP_BailSheet and WBP_WaysOut from the wireframes. The server sends each player a view of their own file: per kind, the DisplayName, the FileNote, day and hour, a word for the weight, and whether it has a weak spot. Never the raw strength, and never another player's. Requests, all checked on the server: AskAbout, ChooseRoute, PayBond. The scenes in order: LawyerVisit, BailHearing, WaysOut, then Send To Spot with Spot_BusStop. The bail lines come from BailSheet and each has its Bail_ line. WaysOut shows Bondsman, Supervised and WaitInside, each with what RouteOffer says; a closed one stays on screen with its reason. In solo the night cuts to morning; with two players the clock never jumps.
+> Build week 50 of docs/guides/build-weeks. WBP_CaseFile, WBP_BailSheet and WBP_WaysOut from the wireframes. The server sends each player a view of their own file: per kind, the DisplayName, the FileNote, day and hour, a word for the weight, and whether it has a weak spot. Never the raw strength, and never another player's. Requests, all checked on the server: AskAbout, ChooseRoute, PayBond. The scenes in order: LawyerVisit, BailHearing, WaysOut, then Send To Spot with Spot_BusStop. The bail lines come from BailSheet and each has its Bail_ line. WaysOut shows Bondsman, Supervised and WaitInside, each with what RouteOffer says; a closed one stays on screen with its reason. In solo the night cuts to morning; with two players the clock never jumps. While the file is open, show the mouse cursor and take the clicks, as the phone does.
+>
+> And a model, SM_CaseFolder: a plain paper folder 24 cm wide and 31 cm high with sheets in it, lying open side up, made as SM_Gift_Folder is in Tools/make-later-models.py but without the 4B on its tab. A row in the asset log.
 
 ### Part 3: Your parts
 
-1. **The room does half the work.** The warm lamp. Two chairs. She sits across from you, and the file is on the table between you, not on the screen: `WBP_CaseFile` on a **Widget** component lying flat on the folder, with **Draw Size** `1000 × 1400`, and the camera leans over it. If the text is hard to read, show it as a normal screen instead. Readable beats clever.
+1. **The room does half the work.** The warm lamp. Two chairs. She sits across from you, and the file is on the table between you, not on the screen. Import `SM_CaseFolder` and make `BP_CaseFile` (Actor) in `Jail/`: the folder as a **Static Mesh**, and on top of it, **Add → Widget**, named `Page`. In `Page`'s **Details**:
+
+   | Setting | Value | Why |
+   | --- | --- | --- |
+   | **Widget Class** | `WBP_CaseFile` | Pick it first. Some of the settings below stay gray without it |
+   | **Space** | World | It lies on the table instead of sticking to the screen |
+   | **Draw Size** | 1000, 1400 | How many pixels the page has |
+   | **Scale** | 0.02 in all three boxes | One pixel is a centimeter in the world, so without this the page is 10 meters wide. With it, it's 20 × 28 cm |
+   | **Location** | 0, 0, 1 | Just above the paper |
+   | **Rotation** | Y 90 | Flat on its back. If you only see it from below, type -90. If it's upside down for you, turn Z by 180 |
+   | **Receive Hardware Input** | ticked | Otherwise a page in the world takes no notice of the mouse |
+
+   The camera leans over it. If the text is hard to read, show it as a normal screen instead. Readable beats clever.
 2. **Your guess, checked first.** Right: her pen's already on the line. Wrong: she lets you finish, and then puts it on another one.
 3. **Which lines to ask about.** She has time for a few. Each question is one short answer, her own. Then *"Take it home. Take all of it home."*
 4. **The hearing** is the same table with the trolley screen rolled in. The judge's half a second late: her mouth moves before the voice. Give the line's sound a delay of `0.5` seconds, and skip the mouth: she's a gray box in a robe with a very good chair.
@@ -209,6 +236,8 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 | You see | Try |
 | --- | --- |
 | The file has one line when you know there are four | One line is one *kind*. Four smell complaints are one line. Is that clear on the page? If not, show how many |
+| The page is as big as the room, or you can't find it | `Page`'s **Scale** is still 1. It's 0.02 |
+| The page lies there and won't take a click | **Receive Hardware Input** is off, the mouse cursor isn't showing, or something invisible lies above the page |
 | The words on the table are blurred | Raise the widget's **Draw Size**, and scale the component down to match |
 | A way out is closed and doesn't say why | `RouteOffer`'s reason isn't shown. A gray button without a reason is a bug here |
 | You come home and the door's locked or somebody's in the way | The visitors' schedule didn't stop during the arrest. Ask Claude to send everybody home when it starts |
@@ -238,7 +267,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
    > Build week 51 of docs/guides/build-weeks. The week on bail, server first: appointments (AppointmentsLeft, WorkSpot, DoWork, KeepDuty), the rules that apply (RuleApplies), the calendar's fixed days as scenes, and strikes. Skip the picked-at-random events for now.
    >
-   > BP_CaseFile on the table: E opens WBP_CaseFile with a Work on it button on each line that has a weak spot, with its YouDo text and cost, and a mark on the lines that are done. BP_RuleList on the fridge, a BP_Note with a Look, filled from the rules that apply to this player. WBP_Appointments at the front door: when I'm on bail or broke, E on the inside of the front door also offers Go out, with what's left today, what each costs and pays, from the tables, and what my rules want this week, with its last day. Choosing one fades out, plays its scene or its one line, and it's later in the day. The cards read OddJob's pay and the shifts left from the data and never have a number of their own.
+   > BP_CaseFile from week 50, now on my own table too, and only while I'm on bail: E opens WBP_CaseFile with a Work on it button on each line that has a weak spot, with its YouDo text and cost, and a mark on the lines that are done. BP_RuleList on the fridge, a BP_Note with a Look, filled from the rules that apply to this player. WBP_Appointments at the front door: when I'm on bail or broke, holding E on the inside of the front door is Go out, and a tap still opens and shuts it as always. The prompt shows both lines. Go out lists what's left today, what each costs and pays, from the tables, and what my rules want this week, with its last day. Choosing one fades out, plays its scene or its one line, and it's later in the day. The cards read OddJob's pay and the shifts left from the data and never have a number of their own.
    >
    > The three rules: BondCalls rings the phone, four rings, Answer or not. CheckIn is an appointment. DeputyVisits is the thirty-second knock with no way to keep them out. A visitor after curfew is BreakRule. For testing: fa.BailDay with a number, fa.BondCall, fa.DeputyVisit, fa.Strike.
 
@@ -246,7 +275,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 ### Part 2: Your parts
 
-1. **The file on the table.** Use the folder from week 50 and lay it by the scale, where bags go. It's in the way. That's right. A worked line gets a pencil tick, so the folder tells you how the week's going without opening it.
+1. **The file on the table.** Drag a second `BP_CaseFile` into your room and lay it by the scale, where bags go. It's in the way. That's right. A worked line gets a pencil tick, so the folder tells you how the week's going without opening it.
 2. **The list on the fridge.** One sheet, four or five lines, a magnet. It's `BP_Note` with a `Look` of its own.
 3. **The door's card.** Lay out `WBP_Appointments` like the price page: big rows, one button each. At the top, *"2 left today"* or *"Nothing more today"*. The rows that your rules need come first, with their last day.
 4. **Weak-spot scenes** are one line and a black screen. That's enough for now. For two of them you have the place: **the smell complaint** is a walk down your own hallway past each door, and **the patrol's light** is standing on Tallow Street at night looking up at your window. For those, let the player really go, and press E where the drain is, or where the car was.
@@ -267,6 +296,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 | You see | Try |
 | --- | --- |
+| Going out opens the door, or opening the door sends you out | A tap and a hold on the same key. Tap is `Interact`, hold is `HoldInteract`. Tell Claude which one went wrong |
 | Every appointment is gone by nine in the morning | The clock doesn't move when you go out. The scene has to cost its hours |
 | The phone rings when nobody's asked you to pick up | You paid some other way. Only the bond has that rule: `RuleApplies` |
 | A strike for something nobody could have seen | Only a `RuleBroken` event is a strike. `BreakRule` by itself is a chance |
@@ -296,7 +326,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 1. Paste:
 
-   > Build week 52 of docs/guides/build-weeks, part 1. TheOffer on its day by phone, with DealOffer and what I'd get, and an answer that stays open until its last evening: from the Phone, any time. RulingsCall: the Argued events one at a time, each with its line in the file changing while I watch; SearchFell and CaseDropped have their own scenes. Court morning: a reminder, then the front door offers Court. Late and missed as the model says.
+   > Build week 52 of docs/guides/build-weeks, part 1. TheOffer on its day by phone, with DealOffer and what I'd get, and an answer that stays open until its last evening: from the Phone, any time. RulingsCall: the Argued events one at a time, each with its line in the file changing while I watch; SearchFell and CaseDropped have their own scenes. Court morning: a reminder, then Go out on the front door offers Court. Late and missed as the model says.
    >
    > WBP_Court from the wireframe, in the interview room with the flag moved: the last offer, GuiltyChance in words and percent, and what each choice would give, from SentenceIf and DealOffer, before I choose. Take the deal, Plead guilty, Make them prove it. Then the ladder: a marker that moves one rung for each of FSentence's steps with the step's own line, and stops. County is one line, a fade, and the days gone by; the room follows DT_CaughtCarryover. Fines and court costs in parts, with PayFine on the phone. For testing: fa.Court, fa.Sentence with a rung.
 
