@@ -445,7 +445,11 @@ namespace RivalSim
 
 	// ----- what the player can do about it -----
 
-	// Keep to your side. Agreed is how many of the players online said yes.
+	// Keep to your side. Agreed is how many of the players online said yes. A move they
+	// had planned is put aside while the deal holds (it stays in Pending, and doesn't
+	// land). It is forgotten when the deal runs out or they break it. If you break it,
+	// the move is on again at its hour, or at once if that hour has passed, and until it
+	// has landed they won't sign again (NotNow).
 	EResult SignDeal(FRivals& Rivals, const FData& Data, int PlayersOnline, int Agreed, FCents& OutCost, FEvents& OutEvents);
 	EResult BreakDeal(FRivals& Rivals, const FData& Data, FEvents& OutEvents); // now, and they'll remember it
 	EResult RenewDeal(FRivals& Rivals, const FData& Data, bool bRenew);        // false: let it run out, which nobody minds

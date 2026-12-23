@@ -1392,7 +1392,7 @@ namespace LongGame
 				if (Worker.Status == CrewSim::EStatus::Working && Worker.Role == Role && Worker.Id > Newest)
 				{
 					Newest = Worker.Id;
-					Severance = Worker.Wage * World.Crew.Data.Rules.TiredAfterShifts;
+					Severance = CrewSim::FullSeverance(World.Crew.Data, Worker);
 				}
 			}
 			if (Newest == 0 || Economy.Cash < Severance)

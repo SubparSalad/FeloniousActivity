@@ -485,6 +485,13 @@ namespace RivalSim
 
 		void EndDeal(FRivals& Rivals, EEvent How, bool bByThem, FEvents& OutEvents)
 		{
+			// A move they had planned when the deal was signed was only put aside. Kept, the
+			// deal lets it be forgotten. Broken by you, it leaves the move as it was planned:
+			// on again at its hour, or now if that hour has gone by.
+			if (How != EEvent::DealBroken || bByThem)
+			{
+				Rivals.Pending = FPending();
+			}
 			Rivals.Deal = FDeal();
 			Rivals.bOffered = false;
 			FEvent Event = EventNow(Rivals, How);
@@ -975,7 +982,7 @@ namespace RivalSim
 		while (true)
 		{
 			const FMinute Daily = DecisionOn(Data, Rivals.DecidedDay + 1);
-			const bool bPending = Rivals.Pending.Move != EMove::Count;
+			const bool bPending = Rivals.Pending.Move != EMove::Count && !Rivals.Deal.bOn; // a deal puts it aside
 			const FMinute Lands = bPending ? Rivals.Pending.At : MaxMinute + 1;
 			const FMinute Next = std::min(Daily, Lands);
 			if (Next > Until)
@@ -1000,8 +1007,9 @@ namespace RivalSim
 	{
 		FPending& Next = Rivals.Pending;
 		const FMinute Quiet = Rivals.Minute + std::max<FMinute>(0, Data.Rules.QuietMinutes);
-		// Once for each move: loading again and again can't hold it off.
-		if (Data.Rules.bEnabled && Next.Move != EMove::Count && !Next.bPutOff && Next.At < Quiet)
+		// Once for each move: loading again and again can't hold it off. A move a deal has
+		// put aside isn't coming, so it keeps its one wait for when it is.
+		if (Data.Rules.bEnabled && Next.Move != EMove::Count && !Rivals.Deal.bOn && !Next.bPutOff && Next.At < Quiet)
 		{
 			Next.At = Quiet;
 			Next.bPutOff = true;
@@ -1023,6 +1031,12 @@ namespace RivalSim
 		{
 			return EResult::NotNow;
 		}
+		if (Rivals.Pending.Move != EMove::Count && Rivals.Pending.At <= Rivals.Minute)
+		{
+			// Their move's hour has come: only a deal you broke leaves one waiting like this.
+			// It lands first, so a deal signed and broken over and over never calls it off.
+			return EResult::NotNow;
+		}
 		if (!WouldSign(Rivals, Data))
 		{
 			return EResult::Refused;
@@ -1034,7 +1048,8 @@ namespace RivalSim
 		Rivals.Deal = FDeal();
 		Rivals.Deal.bOn = true;
 		Rivals.Deal.DaysLeft = std::max(1, Terms.LastsDays);
-		Rivals.Pending = FPending(); // whatever they had planned for tomorrow is off
+		// Whatever they had planned for tomorrow is off for as long as the deal holds: put
+		// aside, not forgotten, so that breaking the deal doesn't make it never have been.
 		Stand(Rivals, Terms.GrudgeAtSigning, 0.f);
 		SendAwayPast(Rivals, Data, Clamp(Terms.CapPercent / 100.f, 0.f, 1.f));
 		OutCost = std::max<FCents>(0, Terms.Upfront);

@@ -997,7 +997,7 @@ SIM_TEST("signing the deal calls off what was coming, holds you under the line a
 	EXPECT_TRUE(SignDeal(Rivals, Data, 2, 1, Cost, Events) == EResult::NeedsSecondKey && !Rivals.Deal.bOn, "with a friend online, the friend has to agree");
 	EXPECT_TRUE(SignDeal(Rivals, Data, 2, 2, Cost, Events) == EResult::Done && Rivals.Deal.bOn, "two hands on it");
 	EXPECT_TRUE(SignDeal(Rivals, Data, 1, 1, Cost, Events) == EResult::NotNow, "and there's only one deal");
-	EXPECT_TRUE(Rivals.Pending.Move == EMove::Count && CountOf(Events, EEvent::DealSigned) == 1, "nobody talks to the landlord");
+	EXPECT_TRUE(Rivals.Pending.Move == EMove::LandlordWord && CountOf(Events, EEvent::DealSigned) == 1, "the word with the landlord is put aside while the deal holds");
 	EXPECT_NEAR(Rivals.Blocks[0].Yours, 0.3f, 0.0001f, "whoever you had past the line goes to the others");
 
 	Events.clear();
@@ -1018,6 +1018,7 @@ SIM_TEST("signing the deal calls off what was coming, holds you under the line a
 	}
 	EXPECT_TRUE(Most > 0.29f && Most <= 0.3001f, "you hold 30% and no more: " + SimTest::Num(Most));
 	EXPECT_TRUE(CountOf(Events, EEvent::MoveMade) == 0 && CountOf(Events, EEvent::DealBroken) == 0 && Rivals.Deal.bOn, "three months go by without a move, and the deal runs on by itself");
+	EXPECT_TRUE(Rivals.Pending.Move == EMove::Count, "nobody talks to the landlord: once it has blown over, what they had planned is forgotten");
 	EXPECT_TRUE(Rivals.Step == EStep::Watching && Rivals.Grudge < 1.f && Rivals.Respect > 10.f, "the grudge is gone and there's some respect: " + SimTest::Num(Rivals.Respect));
 }
 
@@ -1661,4 +1662,91 @@ SIM_TEST("on the street: what a regular remembers of a visit says how it went, a
 	EXPECT_TRUE(Said == std::set<EVisit>({ EVisit::Good, EVisit::Late, EVisit::Light, EVisit::Missed, EVisit::Count }), "every way a visit can go but a no, which comes from the order itself");
 	EVisit How = EVisit::Count;
 	EXPECT_TRUE(!VisitFrom(EconomySim::ETrustEvent::PriceAboveUsual, How) && !VisitFrom(EconomySim::ETrustEvent::OnTime, How), "being on time is what the bag is for");
+}
+
+// ---------------------------------------------------------------------------
+// The cheating neighbor (bug hunt, 23 December 2026)
+
+SIM_TEST("a deal signed to call a move off and broken straight away calls nothing off")
+{
+	const FData Data = Always(EMove::LandlordWord);
+	FCents Cost = 0;
+	FEvents Events;
+	FRivals Rivals = WarnedAndReady(Data);
+	AdvanceTo(Rivals, Data, FAround(), At(1, Noon), Events);
+	EXPECT_TRUE(Rivals.Pending.Move == EMove::LandlordWord, "a word with the landlord is coming");
+	const FMinute Lands = Rivals.Pending.At;
+
+	// Signed and broken the same minute: the trick that used to cancel every move they made.
+	FRivals Cheat = Rivals;
+	Events.clear();
+	EXPECT_TRUE(SignDeal(Cheat, Data, 1, 1, Cost, Events) == EResult::Done, "they sign");
+	EXPECT_TRUE(BreakDeal(Cheat, Data, Events) == EResult::Done, "and you break it the same minute");
+	EXPECT_TRUE(Cheat.Pending.Move == EMove::LandlordWord && Cheat.Pending.At == Lands, "what they had planned is back on, at its hour");
+	AdvanceTo(Cheat, Data, FAround(), Lands, Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::MoveMade) == 1, "and it lands");
+
+	// Put aside by a deal until after its hour, it lands as soon as you break the deal, and
+	// there is no signing a second time to stop it.
+	FRivals Late = Rivals;
+	Events.clear();
+	SignDeal(Late, Data, 1, 1, Cost, Events);
+	AdvanceTo(Late, Data, FAround(), Lands + 3 * MinutesPerDay, Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::MoveMade) == 0 && Late.Deal.bOn, "while the deal holds, nobody talks to the landlord");
+	BreakDeal(Late, Data, Events);
+	EXPECT_TRUE(SignDeal(Late, Data, 1, 1, Cost, Events) == EResult::NotNow && !Late.Deal.bOn, "too late to talk: they're on their way");
+	AdvanceTo(Late, Data, FAround(), Late.Minute, Events);
+	EXPECT_TRUE(CountOf(Events, EEvent::MoveMade) == 1, "it lands at once");
+
+	// Kept to its end, the deal does what it says: what they had planned is forgotten.
+	FRivals Kept = Rivals;
+	Events.clear();
+	SignDeal(Kept, Data, 1, 1, Cost, Events);
+	RenewDeal(Kept, Data, false);
+	for (int Day = 2; Day <= 40 && Kept.Deal.bOn; ++Day)
+	{
+		Kept.Grudge = std::max(Kept.Grudge, 60.f); // still angry, so it doesn't just blow over
+		AdvanceTo(Kept, Data, FAround(), At(Day, Noon), Events);
+	}
+	EXPECT_TRUE(!Kept.Deal.bOn && CountOf(Events, EEvent::DealEnded) == 1, "the deal runs out");
+	EXPECT_TRUE(CountOf(Events, EEvent::MoveMade) == 0 && (Kept.Pending.Move == EMove::Count || Kept.Pending.At > Kept.Minute),
+		"and nothing lands: anything planned now is new, with its own warning");
+}
+
+SIM_TEST("signing and breaking a deal at every sign, for twelve weeks, stops none of their moves")
+{
+	const FData Data = Always(EMove::LandlordWord);
+	const auto Play = [&Data](bool bCheat, int& OutSigns, int& OutMoves, int& OutDeals)
+	{
+		FRivals Rivals = WarnedAndReady(Data);
+		FEvents Events;
+		FCents Cost = 0;
+		FCents Paid = 0;
+		for (int Hour = 8; Hour < 84 * 24; ++Hour)
+		{
+			AdvanceTo(Rivals, Data, FAround(), At(1, Hour), Events);
+			Rivals.Grudge = std::max(Rivals.Grudge, 60.f); // they stay angry, so they keep coming
+			if (bCheat && Rivals.Pending.Move != EMove::Count && !Rivals.Deal.bOn && SignDeal(Rivals, Data, 1, 1, Cost, Events) == EResult::Done)
+			{
+				Paid += Cost;
+				BreakDeal(Rivals, Data, Events);
+			}
+		}
+		OutSigns = CountOf(Events, EEvent::SignShown);
+		OutMoves = CountOf(Events, EEvent::MoveMade);
+		OutDeals = CountOf(Events, EEvent::DealSigned);
+		return Paid;
+	};
+	int Signs = 0;
+	int Moves = 0;
+	int Deals = 0;
+	Play(false, Signs, Moves, Deals);
+	EXPECT_TRUE(Signs >= 3 && Moves >= Signs - 1 && Deals == 0, "left alone, they make their moves: " + std::to_string(Moves) + " of " + std::to_string(Signs));
+	int CheatSigns = 0;
+	int CheatMoves = 0;
+	int CheatDeals = 0;
+	const FCents Paid = Play(true, CheatSigns, CheatMoves, CheatDeals);
+	EXPECT_TRUE(CheatDeals >= 3 && Paid == 0, "the trick costs nothing, and they sign every time: " + std::to_string(CheatDeals));
+	EXPECT_TRUE(CheatMoves >= CheatSigns - 1 && CheatMoves >= Moves - 1,
+		"and every move still lands: " + std::to_string(CheatMoves) + " of " + std::to_string(CheatSigns) + " signs, against " + std::to_string(Moves) + " left alone");
 }
