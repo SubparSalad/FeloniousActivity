@@ -6,10 +6,10 @@
 
 **Done:** week measured with the eight on (7 setups, 100 weeks, 5 players, curves); design attacked by a second helper (24 findings, folded in); slices 6 and 7 measured in two rounds on the scratch harness (`grow-cycle/slices-6-7-*.md` in the project's files), attacked (25 findings) and checked against the book notes (15 claims); change notes.
 
-**Open questions:** all are assumptions the developer can reverse: Plumber's branch on day 2; Rent Party and the timer in the same bag, two seeds; no lamp switch once the timer is in; the phone is not a light; seeds from a seeded harvest can't be planted. One for the developer to weigh: in money Rent Party is a draw, because the cut sells about 49 g in two weeks whatever is grown. Somebody who buys by weight (`ContactBuysPerGramUSD`, 0 on version one's row) would change that. Dollar figures wait for slice 1's final price rule.
+**Open questions:** all are assumptions the developer can reverse: Plumber's branch on day 2; Rent Party and the timer on the door handle on day 3, two seeds; no lamp switch once the timer is in; the phone is not a light; seeds from a seeded harvest can't be planted. One for the developer to weigh: in money Rent Party is a draw, because the cut sells about 49 g in two weeks whatever is grown. Somebody who buys by weight (`ContactBuysPerGramUSD`, 0 on version one's row) would change that. Dollar figures wait for slice 1's final price rule.
 
 **Next 3 actions (for the coordinator to hand out):**
-1. Rules for slices 6 and 7, one job because they share `PlantModel.cpp`: Rent Party's row, Plumber's bag, the five night rules, the cut's genetics row, self-seeding each hour. Two tests in `PlantModelTests.cpp` and two that name Rent Party's size change on purpose.
+1. Rules for slices 6 and 7, one job because they share `PlantModel.cpp`: Rent Party's row, the packet's arrival on day 3, the five night rules, the cut's genetics row, self-seeding each hour. Two tests in `PlantModelTests.cpp` and two that lean on Rent Party's row change on purpose.
 2. The page for slice 6: two packets, the dial, the room's switch, a closet door that shuts, a dark room, three goal-strip lines.
 3. The page for slice 7: the leaf sign, male flowers picked by hand, seeds in the bud, two remarks at the door, four Sandbox jumps.
 
