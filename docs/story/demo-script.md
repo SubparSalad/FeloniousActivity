@@ -3880,7 +3880,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudWeak_First** · phone text · v4  
 *Grow cycle: The first time a run meets this cause. Guess: cut early*
 
-- It's very mild. I let a bus out of the shop a day early once, and it got as far as the gate. Was this one picked early? - Lenny
+- It's very mild. I let a bus out of the depot a day early once, and it got as far as the gate. Was this one picked early? - Lenny
 
 **BudSleepy_First** · phone text · v4  
 *Grow cycle: The first time a run meets this cause. Guess: left on the plant too long*
@@ -3910,7 +3910,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudSeeded_First** · at the door · v4  
 *Grow cycle: The first time a run meets this cause. Guess: light in its night. Goes before any other remark*
 
-- There's seeds in it. Was there a light on it at night? My sister's cactus never forgave us for that.
+- There's seeds in it. Was there a light on it at night? We had a cactus that never forgave us for that.
 
 **BudAiry** · at the door · v4  
 *Grow cycle: Nights broken, male flowers picked: airy bud with leaf grown through it*
@@ -3940,7 +3940,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudOverfed** · phone text · v4  
 *Grow cycle: Overfed: it crackles and tastes of chemicals*
 
-- It crackled away like my old radio, and it tasted like the floor of the bus garage. I had a mint - Lenny
+- It crackled away like my old radio, and it tasted the way the depot floor smells. I had a mint - Lenny
 
 **BudOverfed_First** · phone text · v4  
 *Grow cycle: The first time a run meets this cause. Guess: too much from the bottle*
@@ -3955,7 +3955,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudUnderpriced** · at the door · v4  
 *Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs*
 
-- {Price}? I brought more than that. I shouldn't have said so, should I. It's a lovely one.
+- {Price}? I brought more fives than that. I shouldn't have said so, should I. It's a lovely one.
 
 ### Kai
 
@@ -4525,7 +4525,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudUsual** · phone text · v4  
 *Grow cycle: The usual: the stash jar, or bud that is just like it*
 
-- yep. that's the usual. 6 out of 10. ok 7
+- yep that's the usual. same as always. told 3 people. ok 5
 
 **BudUnderpriced** · at the door · v4  
 *Grow cycle: Asked less than the bud is worth to them. Said once the bag is theirs*
@@ -5043,7 +5043,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **BudOverfed** · phone text · v4  
 *Grow cycle: Overfed: it crackles and tastes of chemicals*
 
-- It crackles, and it tastes of chemicals. I gave it four minutes. It didn't earn a fifth.
+- It crackles, and it tastes of chemicals. It was put out after four minutes.
 
 **BudOverfed_First** · phone text · v4  
 *Grow cycle: The first time a run meets this cause. Guess: too much from the bottle*
@@ -7348,7 +7348,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **JarDamp** · a thought, shown as a subtitle · v4  
 *Also the cut: a jar that went in wet, still soft after an airing.*
 
-- The buds in here are still soft. They went in too damp. It's air now, or a trash can later.
+- The buds in here are still soft. They should be over that by now.
 
 **Topped** · a thought, shown as a subtitle · v4
 
