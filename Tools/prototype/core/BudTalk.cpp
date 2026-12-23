@@ -245,16 +245,22 @@ namespace Proto
 		{
 			return false;
 		}
+		const auto Has = [this, &Speaker](const std::string& Wanted)
+		{
+			return std::any_of(W.Barks.begin(), W.Barks.end(), [&](const FBarkRow& Row) { return Row.Speaker == Speaker && Row.Situation == Wanted; });
+		};
+		if (!Has(Situation))
+		{
+			return false; // somebody with no words for it hasn't said it
+		}
 		// The first time a run meets a fault or a finish, whoever notices it says it plainly and guesses at the
 		// step, where they have such a line. After that everybody has only their own way of putting it.
 		const auto IsIt = [&Situation](const std::string& Heard) { return Heard.substr(Heard.find(' ') + 1) == Situation; };
 		const bool bMet = std::any_of(R.Trays.begin(), R.Trays.end(),
 			[&IsIt](const FTray& Any) { return std::any_of(Any.Heard.begin(), Any.Heard.end(), IsIt); });
 		const std::string Plainly = Situation + "_First";
-		const bool bPlain = !bMet && std::any_of(W.Barks.begin(), W.Barks.end(),
-			[&Speaker, &Plainly](const FBarkRow& Row) { return Row.Speaker == Speaker && Row.Situation == Plainly; });
 		Tray.Heard.push_back(Said);
-		Say(Speaker, bPlain ? Plainly : Situation, Mention);
+		Say(Speaker, !bMet && Has(Plainly) ? Plainly : Situation, Mention);
 		return true;
 	}
 

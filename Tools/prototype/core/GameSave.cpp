@@ -104,6 +104,7 @@ namespace Proto
 				Object.ReadInt32(3, Message.Order);
 				Object.ReadBool(4, Message.bRead);
 				Object.ReadString(5, Message.Said.Row);
+				Object.ReadString(7, Message.About);
 				for (const FFieldReader& Field : Object.ReadObjects(6))
 				{
 					std::string Token;

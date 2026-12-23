@@ -36,7 +36,8 @@ namespace Proto
 		{
 			return;
 		}
-		// They have read what somebody thinks of a bag, and there is some of what everybody is used to left to compare with.
+		// They have read what somebody thinks of a bag, and there is some of what everybody is used to left to
+		// compare with. What is on the pan counts: it isn't bagged yet, and it can go back.
 		FLessonMark& Look = Mark(ELesson::Look);
 		const bool bHeard = std::any_of(R.Texts.begin(), R.Texts.end(), [](const FMessage& Text) { return Text.bRead && !Text.About.empty(); });
 		const bool bJar = std::any_of(R.Trays.begin(), R.Trays.end(),

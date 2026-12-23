@@ -1,0 +1,3 @@
+The goal strip in the browser game now gives two lessons, once a run each: look closely at the stash jar after the first text about a bag, and look at your own bud before naming a price. Jars have labels that say what was done to them, also under the texts about their bags. The first time a run meets a fault, a customer says it plainly, if they have a line for it. This is [the strip in the grower's cut](../mobile-game.md#the-strip-in-the-growers-cut), slice 1.
+
+Players: the goal strip now shows you how to look closely at your bud and name a price, jars carry labels, and the first customer to notice a harvest cut too early or too late says so plainly.
