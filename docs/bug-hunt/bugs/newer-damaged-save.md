@@ -1,6 +1,50 @@
-A damaged save from a newer game is left alone, and the copy of a damaged journal never takes the save's room.
+If a save from a newer version of the game was damaged, an older game could carry on from the backup and write over the newer files. On a nearly full disk, the spare copy of a damaged change list could also take the room the save itself needed. Now the older game leaves every file alone and asks you to update, and the copy is made only after the save is written.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
 Where: saves
-Link: https://github.com/SubparSalad/FeloniousActivity/commit/14b606f3cf393d0149137e021b847f111e2a4979fb45f9d790438f42196adcb2
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/162
+Commit: 14b606f3cf39
+Title: An older game could write over a newer game's damaged save
+Page: saves-damaged
+
+## What was broken
+
+```diff
+@@ SaveStore.cpp @@
+- // A journal is always written by the same version as its snapshot, which was
+- // readable, so a journal that claims to be newer is damaged too.
+- if (ReadHeader(Cursor, KindJournal) != EDecode::Ok)
+```
+
+The journal is the list of changes since the last full save. This code believed it always came from the same game version as the save loaded before it. But a newer game keeps the older game's last save as its backup, and with the main file damaged, the backup is what gets loaded. So a newer journal was taken for a damaged one, and the older game tidied up over the newer files.
+
+```diff
+@@ SaveStore.cpp @@
+- if (bKeepJournalCopy && Storage.Write(DamagedJournalName(), Journal))
+```
+
+The second mistake was the order of the work. A copy of a damaged journal was written before the game wrote the new save, so on a nearly full disk the copy could use up the room the save needed.
+
+## What fixed it
+
+```diff
+@@ SaveStore.cpp @@
++ if (JournalHeader == EDecode::Newer && Report.SnapshotFile == BackupName())
+  {
++     RefuseNewer();
++     return Report;
+  }
+```
+
+`==` asks whether two things are the same, and `&&` means "and". When the save about to be loaded is the backup and the journal says a newer game wrote it, the game now stops here. `RefuseNewer` shows a message asking you to update, and `return` leaves before anything is written.
+
+```diff
+@@ SaveStore.cpp @@
++ else if (bKeepJournalCopy)
+  {
++     // Only now: the save comes first, and emptying the journal has made the room its copy takes.
++     if (Storage.Write(DamagedJournalName(), Journal))
+```
+
+The copy now comes after the save has been written. If there is no room for the whole copy, whatever part did fit is deleted.

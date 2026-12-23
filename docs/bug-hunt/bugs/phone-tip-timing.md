@@ -1,6 +1,51 @@
-A tip on the phone comes the moment it's true, and only to somebody it's true for.
+Under the phone's rules, a tip could come a day late, tell you to buy something you already had, or come from somebody who couldn't know. When another crew tried to win over one regular, three different regulars could each text that it had happened to them. Now a tip about something that happens during the day comes within the hour, and every tip comes only from somebody it's true for.
 
 Found: 2026-12-22
 Fixed: 2026-12-22
 Where: game rules
-Link: https://github.com/SubparSalad/FeloniousActivity/commit/f91c28dfbdb9ebb92153ed1f48524d16a872762260c5ac9f568357ea8358fab9
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/173
+Commit: f91c28dfbdb9
+Title: Phone tips could come a day late, or not be true
+Page: door-and-phone
+
+## What was broken
+
+```diff
+@@ phone.py @@
+- if item["OnlyIf"] != "None" and item["OnlyIf"] not in true:
+      return False
+  …
+- since = happened.get((item["ReactsTo"], item["Trigger"]))
+- return since is not None and 0 <= day - since - …
+```
+
+This script picks a day's messages the way the game is meant to. These lines ask whether a message can come: whether the story has got far enough, and whether the thing it answers happened lately. `is not None` means "there is something there". Nothing asked who it happened to, or what you already owned. So Lenny could tell you to buy a filter you had, and several regulars could report the same offer as their own.
+
+```diff
+@@ phone.md @@
+- The server picks each morning, once, for everybody.
+```
+
+This sentence in the design page is the rule the game will be built from. Picking only in the morning meant that anything happening later in the day had to wait for the next one.
+
+## What fixed it
+
+```diff
+@@ phone.py @@
++ if item["Who"] == "Them":
++     return what.who == item["Contact"]
++ if item["Who"] == "CameByToday":
++     return item["Contact"] not in player.stayed_away
+  …
++ if item["OnlyIf"] … or item["Unless"] in player.owns:
+      return False
+```
+
+Each message now says who can send it (`Who`) and which thing you own makes it pointless (`Unless`). `return` hands back an answer, and `==` asks whether two things are the same. `Them` means it happened to the sender, and `CameByToday` means they were at your door that day.
+
+```diff
+@@ phone.md @@
++ **During the day,** when something happens … send that one within the hour. …
+```
+
+Something that can't wait now skips the morning queue. The same change also made the data check refuse phone numbers and web addresses that somebody real could answer, such as a number written with dots.
