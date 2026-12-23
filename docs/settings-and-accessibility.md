@@ -94,7 +94,7 @@ Settings opens from the title screen, so a deaf player can switch sound captions
 | Option | Choices | When | Where |
 | --- | --- | --- | --- |
 | Difficulty (#218) | Relaxed, Normal, Realistic | Version 6 | One row each in `DT_GameRules`, picked on **New run** |
-| Day length | 15, 22 or 30 real minutes | Version 6 | `RealMinutesPerGameDay` |
+| Day length | 15, 24 or 30 real minutes | Version 6 | `RealMinutesPerGameDay` |
 | Time to answer the door | the row's `DoorWaitMinutes`, or twice that | Version 6 | A longer day already stretches it in real seconds |
 | Time to hide | 30 or 60 seconds, or until you answer | Version 6 | With version 2's hiding rules |
 
