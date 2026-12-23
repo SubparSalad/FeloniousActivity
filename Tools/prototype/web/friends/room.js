@@ -7,6 +7,7 @@
 // The messages are listed in docs/multiplayer.md, "Friends in the demo".
 
 export const MAX_PLAYERS = 4;
+export const MAX_LINE = 200; // no command is near it, and the rules fall over on a huge one
 
 export function createRoom({ maxPlayers = MAX_PLAYERS } = {}) {
   const players = new Map(); // id → { seat, name, key, send }
@@ -24,7 +25,7 @@ export function createRoom({ maxPlayers = MAX_PLAYERS } = {}) {
 
   function freeSeat(key) {
     const kept = seats.get(key);
-    const taken = new Set([...players.values()].map((p) => p.seat));
+    const taken = new Set([...players.values()].filter((p) => p.key !== key).map((p) => p.seat));
     if (kept && !taken.has(kept)) return kept;
     for (let seat = 1; seat <= maxPlayers; seat += 1) if (!taken.has(seat)) return seat;
     return 0;
@@ -38,6 +39,7 @@ export function createRoom({ maxPlayers = MAX_PLAYERS } = {}) {
 
   return {
     get host() { return host; },
+    has: (id) => players.has(id),
     get term() { return term; },
     get players() { return here(); },
 
@@ -84,7 +86,7 @@ export function createRoom({ maxPlayers = MAX_PLAYERS } = {}) {
       if (!player || !msg) return;
       if (msg.t === 'cmd') {
         // The seat comes from the connection, never from the message.
-        players.get(host)?.send({ t: 'cmd', seat: player.seat, n: msg.n, line: String(msg.line) });
+        players.get(host)?.send({ t: 'cmd', seat: player.seat, n: msg.n, line: String(msg.line).slice(0, MAX_LINE) });
       } else if (msg.t === 'did' || msg.t === 'snap') {
         // Only the host, only for this term: that is what keeps two hosts from both counting.
         if (id !== host || msg.term !== term) return;

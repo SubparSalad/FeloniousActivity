@@ -13,6 +13,8 @@ const { loadCore } = await web('core.js');
 const { createRoom } = await web('friends/room.js');
 const { hostCore } = await web('friends/host.js');
 const { guestCore } = await web('friends/guest.js');
+globalThis.addEventListener ??= () => {}; // the wire says goodbye when a window closes
+const { join, serve } = await web('friends/wire.js');
 
 let failed = 0;
 async function check(what, test) {
@@ -176,6 +178,66 @@ await check('the whole first day stays the same in every window, and a late frie
   same(two.page.view, hostPlayer.core.view());
   const late = await guest('late');
   same(late.page.view, hostPlayer.core.view());
+});
+
+await check('saying hello twice keeps the seat, and a huge line does no harm', async () => {
+  const { room, hostPlayer, guest, play } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  assert.equal(room.join('two', { name: 'two', key: 'ktwo' }, two.side.onMessage), 2);
+  room.receive('two', { t: 'cmd', n: 99, line: `name ${'x'.repeat(9_000_000)}` });
+  play(two, 'closet');
+  assert.equal(hostPlayer.core.view().closet.opened, true);
+});
+
+await check('a friend\'s pause screen has its words, and quitting to the title stays there', async () => {
+  const { hostPlayer, guest, tick } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  assert.equal(typeof two.core.numbersText(two.core.numbers()), 'string');
+  two.page.view = { phase: 'title' };
+  for (let i = 0; i < 20; i += 1) tick(100);
+  assert.equal(two.page.view.phase, 'title');
+});
+
+await check('a host that reloads or forgets a friend gets them back', async () => {
+  const code = 'TESTX';
+  const heard = [];
+  const until = async (what) => {
+    for (let i = 0; i < 100; i += 1) { if (heard.some(what)) return; await new Promise((done) => setTimeout(done, 100)); }
+    assert.fail(`never heard it: ${heard.map((msg) => msg.t).join(' ')}`);
+  };
+  const first = serve(code, { id: 'h1', key: 'h', name: 'Host' }, () => {});
+  const friend = join(code, { id: 'f', key: 'f', name: 'Friend' }, (msg) => heard.push(msg));
+  await until((msg) => msg.t === 'welcome');
+  first.room.leave('f'); // as after a long silence
+  heard.length = 0;
+  await until((msg) => msg.t === 'welcome');
+  first.close(); // the host's window is reloaded
+  const again = serve(code, { id: 'h2', key: 'h', name: 'Host' }, () => {});
+  heard.length = 0;
+  await until((msg) => msg.t === 'welcome');
+  assert.equal(again.room.players.length, 2);
+  friend.close();
+  again.close();
+});
+
+await check('a name or a trim the host turns down is said so, and the scissors come out again', async () => {
+  const closed = [];
+  let side;
+  const page = screen(() => side.core);
+  page.game.close = () => closed.push(true);
+  side = guestCore(await load(), () => page);
+  side.connect({ send: () => {} });
+  side.onMessage({ t: 'welcome', seat: 2 });
+  side.onMessage({ t: 'snap', num: 0, data: { view: { phase: 'awake', trim: { open: true }, can: {} }, rules: side.core.rules } });
+  side.core.send('name Bob');
+  side.onMessage({ t: 'refused', n: 1, why: 'NameRefused' });
+  assert.ok(page.cues.some((cue) => cue.cue === 'Say' && cue.line === side.core.rules.nameRefused));
+  side.core.send('trim 3 8');
+  side.onMessage({ t: 'refused', n: 2, why: 'TooFast' });
+  assert.deepEqual(page.refused, ['NameRefused', 'TooFast']);
+  assert.equal(closed.length, 1);
 });
 
 console.log(failed ? `${failed} of the friends checks failed.` : 'Friends in one room: all good.');

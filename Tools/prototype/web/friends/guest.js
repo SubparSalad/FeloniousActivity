@@ -13,6 +13,7 @@ export function guestCore(real, page) {
   let number = 0;      // of the last thing the room passed on
   let n = 0;           // of this window's last command
   const waiting = new Map(); // n → line, sent and not yet answered
+  let entered = false; // has been in the room once: quitting to the title stays there
   const listeners = [];
 
   const reply = (ok, why = '', changed = [], cues = []) => ({ ok, why, cues, changed, view });
@@ -21,8 +22,23 @@ export function guestCore(real, page) {
   function show(changed, cues) {
     const at = page();
     if (!at || view.phase === 'title') return;
-    if (at.view.phase === 'title') at.game.resume();
-    else at.take(reply(true, '', changed, cues));
+    if (at.view.phase === 'title') {
+      if (!entered) at.game.resume();
+    } else at.take(reply(true, '', changed, cues));
+    if (at.view.phase !== 'title') entered = true;
+  }
+
+  // The screens were told yes at once; this is the host saying no after all.
+  function refused(verb, why) {
+    const at = page();
+    if (!at) return;
+    at.game.refuse(why);
+    if (verb === 'name' && why === 'NameRefused') at.take(reply(true, '', [], [{ cue: 'Say', where: 'thought', line: core.rules.nameRefused }]));
+    // The trim screen has already put its scissors down: open it again, fresh.
+    if (verb === 'trim' && view.trim?.open) {
+      at.game.close();
+      at.take(reply(true, '', ['trim']));
+    }
   }
 
   function onMessage(msg) {
@@ -30,7 +46,14 @@ export function guestCore(real, page) {
     else if (msg.t === 'snap') {
       number = msg.num;
       // A host still on its title screen has no game yet: keep what is on this screen.
-      if (msg.data.view.phase !== 'title') { view = msg.data.view; rules = msg.data.rules; show(Object.keys(view), []); }
+      if (msg.data.view.phase !== 'title') {
+        // A run with other numbers: the screens read the rules only as a run opens.
+        const other = entered && rules && JSON.stringify(rules) !== JSON.stringify(msg.data.rules);
+        view = msg.data.view;
+        rules = msg.data.rules;
+        if (other) page()?.game.resume();
+        else show(Object.keys(view), []);
+      }
     } else if (msg.t === 'did') {
       if (msg.num > number + 1 && number) { wire.send({ t: 'resync' }); return; }
       number = msg.num;
@@ -39,8 +62,9 @@ export function guestCore(real, page) {
       view = { ...view, ...msg.patch };
       show(msg.changed, msg.cues.filter((cue) => cue.to === undefined || cue.to === seat));
     } else if (msg.t === 'refused') {
+      const line = waiting.get(msg.n) || '';
       waiting.delete(msg.n);
-      page()?.game.refuse(msg.why);
+      refused(line.split(' ')[0], msg.why);
     } else if (msg.t === 'hostgone') waiting.clear();
     for (const hear of listeners) hear(msg);
   }
@@ -77,7 +101,7 @@ export function guestCore(real, page) {
     exportSave: () => '',
     savedNumbers: () => ({}),
     numbers: () => ({}),
-    numbersText: () => [],
+    numbersText: () => '',
     truth: () => ({}),
     log: () => '',
     logs: () => [],

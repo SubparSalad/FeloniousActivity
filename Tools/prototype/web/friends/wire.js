@@ -18,6 +18,7 @@ export function serve(code, me, onMessage) {
     seen.set(data.from, Date.now());
     if (data.msg.t === 'hello') room.join(data.from, data.msg, (msg) => channel.postMessage({ to: data.from, msg }));
     else if (data.msg.t === 'bye') { seen.delete(data.from); room.leave(data.from); }
+    else if (!room.has(data.from)) channel.postMessage({ to: data.from, msg: { t: 'hostgone' } });
     else room.receive(data.from, data.msg);
   };
   room.join(me.id, me, (msg) => queueMicrotask(() => onMessage(msg)));
@@ -43,6 +44,9 @@ export function join(code, me, onMessage) {
     if (!data || (data.to !== me.id && data.to !== 'all')) return;
     heard = Date.now();
     if (data.msg.t === 'welcome') welcomed = true;
+    if (data.msg.t === 'hostgone') welcomed = false;
+    // Another window took this seat: stop, or the two would take it from each other for ever.
+    if (data.msg.t === 'replaced') clearInterval(beat);
     if (data.msg.t !== 'alive') onMessage(data.msg);
   };
   const hello = () => send({ t: 'hello', name: me.name, key: me.key });

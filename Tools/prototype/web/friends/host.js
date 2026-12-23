@@ -46,8 +46,13 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
   }
 
   function apply({ seat: by, n, line }) {
-    const reply = PLAYER_VERBS.has(line.split(' ')[0]) ? real.send(line) : { ok: false, why: 'Unknown' };
-    if (!reply.ok) { wire.send({ t: 'refused', term, seat: by, n, why: reply.why }); return; }
+    // Another window has taken the run over: this one plays no more of it.
+    const reply = PLAYER_VERBS.has(line.split(' ')[0]) && !real.takenOver ? real.send(line) : { ok: false, why: 'Unknown' };
+    if (!reply.ok) {
+      if (reply.changed?.length) publish([], reply, by);
+      wire.send({ t: 'refused', term, seat: by, n, why: reply.why });
+      return;
+    }
     publish([line], reply, by, n);
     page()?.take({ ...reply, cues: (reply.cues || []).filter((cue) => !personal(cue)) });
   }
@@ -58,7 +63,7 @@ export function hostCore(real, page, clock = { now: () => performance.now(), eve
     const now = clock.now();
     let ms = Math.min(now - last, CATCH_UP_MS);
     last = now;
-    if (friends) {
+    if (friends && !real.takenOver) {
       while (ms > 0 && real.view().phase === 'awake') {
         const step = Math.min(ms, STEP_MS);
         ms -= step;
