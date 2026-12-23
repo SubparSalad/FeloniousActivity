@@ -224,7 +224,7 @@ Nothing is added to a table by this page. When it's built:
 
 ## In the demo and debug room
 
-The demo's room, `L_Studio`, is also the debug room: everything new has to be reachable and inspectable there, through `fa.` console commands that work only on the server and are left out of builds for players. That rule and its first commands are in [pull request 199](https://github.com/SubparSalad/FeloniousActivity/pull/199) as this page is written. Everything in this mechanic is in that one room already: the fridge, the phone, the front door, the closet and the loose board.
+The demo's room, `L_Studio`, is also the debug room: everything new has to be reachable and inspectable there, through `fa.` console commands that work only on the server and are left out of builds for players. [The debug room](../guides/debug-room.md) has the rule, the first six commands and how to add one. Everything in this mechanic is in that one room already: the fridge, the phone, the front door, the closet and the loose board.
 
 | Command | What it does | Example |
 | --- | --- | --- |
@@ -297,11 +297,11 @@ Two places, and they do different jobs.
 - **The secret gets less secret.** The floorboard is #307's hidden spot. Only somebody who has already knelt there in an ending is told about it, so a first tenant still has to find it.
 - **Writing load.** About 25 lines in seven voices. The eviction cut is 14 of them.
 - **It reads as a time loop.** It shouldn't. The three rules for the lines keep it a wink.
-- **Version 6 gets a week longer.** Stage 4 has about 52 weeks and 43.5 planned in [the roadmap count](../proposals/roadmap-order.md), so the week is there. Version 6 is also the last thing before strangers play, and the caught and moving-up lines are the part to drop first.
+- **Version 6 gets a week longer.** Stage 4 has about 52 weeks and 43.5 planned in [the roadmap count](../proposals/roadmap-order.md), so the week is there. That count is from before [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) was decided, and the dates will be counted again when the cut is planned. Version 6 is also the last thing before strangers play, and the caught and moving-up lines are the part to drop first.
 
 ## Decisions for the director
 
-Each has a recommended answer, and the page is written for that answer.
+**All six are open as of 23 December 2026.** Each has a recommended answer, and the page is written for that answer. None of them has to be answered before version 6 is being built.
 
 | | Question | Recommended |
 | --- | --- | --- |
