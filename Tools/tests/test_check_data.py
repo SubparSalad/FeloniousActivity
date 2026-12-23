@@ -611,6 +611,13 @@ class WhatTheGameNeeds(Workshop):
                 self.assert_says(f"Row {where}: ", says, count=1)
                 path.write_text(was, encoding="utf-8")
 
+    def test_haggling_lines(self):
+        self.set_cell("Economy/DT_Customers.csv", "Kai", "PayDay", "Monday")
+        self.assert_says("Data/Story/DT_Barks.csv", "a Kai line for Push_ShortOnCash that doesn't say Monday", count=2)
+        self.assert_says("Data/Story/DT_Barks.csv", "a Kai line for Push_ShortOnCashText that doesn't say Monday", count=2)
+        self.set_cell("Economy/DT_Customers.csv", "Nadia", "BluffShare", "0.1")
+        self.assert_says("Data/Story/DT_Barks.csv", "needs a Nadia line with Situation Push_LooksSmall and Channel Door", count=3)
+
     def test_haggling_with_no_reason_that_can_be_true(self):
         table = "Economy/DT_HaggleReasons.csv"
         for row in ("ShortOnCash", "Regular", "LastWasLight", "NotAsGood", "RoundBills"):

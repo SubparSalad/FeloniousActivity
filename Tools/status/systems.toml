@@ -697,7 +697,7 @@ numbers = ["Data/Economy/DT_HaggleReasons.csv", "Data/Economy/DT_HaggleRules.csv
 code = ["Economy"]
 tests = ["HaggleTests.cpp"]
 next = "The steps that put the rules in the game, starting with the price fixed at the yes"
-short = "The rules are built. Nothing in the game uses them yet"
+short = "The rules and the lines are built. Nothing in the game uses them yet"
 
 [[system]]
 name = "The last tenant was you"

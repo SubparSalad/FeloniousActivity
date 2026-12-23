@@ -4797,6 +4797,29 @@ def check_pre_rolls(rows_of):
                                           "so it would pay to grow bad buds on purpose. Put less.")
 
 
+def check_push_lines(reasons, customers, barks):
+    """The regulars of version one have words for every reason they can give, and say their real payday, or nobody could check it."""
+    lines = {}
+    for bark in barks:
+        lines.setdefault((bark["Speaker"], bark["Channel"], bark["Situation"]), []).append(bark["Line"])
+    for name, customer in customers.items():
+        if num(customer, "Version") > 1 or num(customer, "DiscountTryChance") <= 0:
+            continue
+        for reason, row in reasons.items():
+            about_bag = row["TrueWhen"] == "BagLooksThin"
+            if about_bag and num(customer, "BluffShare") <= 0:
+                continue  # it's only ever a bluff
+            for channel, ending in (("Door", ""), ("Text", "Text")):
+                if row["Where"] not in (channel, "Either") or (about_bag and channel == "Text"):
+                    continue
+                situation = f"Push_{reason}{ending}"
+                said = lines.get((name, channel, situation), [])
+                if not said:
+                    problem(f"Data/{BARKS}", f"needs a {name} line with Situation {situation} and Channel {channel}: a reason in DT_HaggleReasons they can give.")
+                if row["TrueWhen"] == "PaydayNear" and any(customer["PayDay"].lower() not in line.lower() for line in said):
+                    problem(f"Data/{BARKS}", f"has a {name} line for {situation} that doesn't say {customer['PayDay']}, their PayDay in DT_Customers.")
+
+
 def check_haggling(rows_of):
     """Design rules for pushes for a discount (M16): every push asks for something, and the tables can't contradict themselves."""
     reasons, customers = rows_of("Economy/DT_HaggleReasons.csv"), rows_of("Economy/DT_Customers.csv")
@@ -4813,6 +4836,7 @@ def check_haggling(rows_of):
         if not any(num(row, "Weight") > 0 and row["TrueWhen"] != "BagLooksThin" for row in reasons.values()):
             problem("Data/Economy/DT_HaggleReasons.csv", "needs a reason with a Weight above 0 that can be true (not BagLooksThin), "
                                                          "or nobody honest would ever push.")
+    check_push_lines(reasons or {}, customers or {}, (rows_of(BARKS) or {}).values())
     for name, row in (customers or {}).items():
         where = f"Data/Economy/DT_Customers.csv, row {name}"
         if row["bNeverHaggles"] == "True" and num(row, "DiscountTryChance") != 0:
