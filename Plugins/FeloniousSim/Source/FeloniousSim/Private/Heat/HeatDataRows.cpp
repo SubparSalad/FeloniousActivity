@@ -3,6 +3,8 @@
 
 #include "Heat/HeatDataRows.h"
 
+#include "Core/PresetRows.h"
+
 #include "Core/ModelNames.h"
 
 namespace
@@ -52,7 +54,7 @@ bool BuildHeatData(const UDataTable* EventsTable, const UDataTable* LevelsTable,
 			Out.HeatAdded = Row.HeatAdded;
 			Out.FadeDays = Row.FadeDays;
 			Out.NoticedBy = static_cast<HeatSim::EWitness>(Witness < 0 ? 0 : Witness);
-			Out.bActive = Row.Version <= DemoVersion;
+			Out.bActive = PresetRows::InPlay(Row.Version, DemoVersion);
 		}
 		for (int32 Index = 0; Index < HeatSim::EventCount; ++Index)
 		{
@@ -72,7 +74,7 @@ bool BuildHeatData(const UDataTable* EventsTable, const UDataTable* LevelsTable,
 		for (const TPair<FName, uint8*>& Pair : LevelsTable->GetRowMap())
 		{
 			const FHeatLevelRow& Row = *reinterpret_cast<const FHeatLevelRow*>(Pair.Value);
-			if (Row.Version > DemoVersion)
+			if (!PresetRows::InPlay(Row.Version, DemoVersion))
 			{
 				continue;
 			}

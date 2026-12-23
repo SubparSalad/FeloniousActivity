@@ -2,8 +2,8 @@
 """Checks that no part of the simulation is forgotten by the save.
 
 Everything the simulation remembers is in structs, in the plugin's headers. Each struct has to be on one of the two
-lists in Plugins/FeloniousSim/Tests/SaveCoverageLists.h: saved, with every value it holds, or not saved, with the reason
-that loses nothing. This reads the code and fails when:
+lists in Plugins/FeloniousSim/Tests/SaveCoverageLists.h (or in a save system's own file in Tests/SaveSystems/): saved,
+with every value it holds, or not saved, with the reason that loses nothing. This reads the code and fails when:
   - a struct or class is on neither list, so nobody has thought about whether it should be saved;
   - a list names one that is gone, or names it twice;
   - a struct's values aren't listed as the header declares them. That goes for one that isn't saved too, unless it comes
@@ -35,6 +35,7 @@ PLUGIN = "Plugins/FeloniousSim"
 CODE = f"{PLUGIN}/Source/FeloniousSim"
 HEADERS = f"{CODE}/Public"
 LISTS = f"{PLUGIN}/Tests/SaveCoverageLists.h"
+SYSTEMS = f"{PLUGIN}/Tests/SaveSystems"  # a save system with a file of its own lists its structs in it
 SECTION_NUMBERS = f"{HEADERS}/Saving/SaveSections.h"
 SECTION_CODE = f"{PLUGIN}/Source/FeloniousSim/Private/Saving/SaveSections.cpp"
 SECTION_TABLE = f"{PLUGIN}/Saving.md"
@@ -324,6 +325,12 @@ def names(text):
     return re.findall(r"\w+", text)
 
 
+def the_lists():
+    """The text of SaveCoverageLists.h and of every save system's own file."""
+    paths = [ROOT / LISTS, *sorted((ROOT / SYSTEMS).glob("*.h"))]
+    return "\n".join(path.read_text(encoding="utf-8") for path in paths)
+
+
 def problems_with_the_lists(structs, lists):
     problems = []
     saved = [(name, names(values)) for name, values in SAVED.findall(lists)]
@@ -333,7 +340,7 @@ def problems_with_the_lists(structs, lists):
         if name not in listed:
             problems.append(f"{name} in {header} is on neither list in {LISTS}. If it remembers something the player would "
                             "miss after closing the game, save it and add SAVE_FIELDS with its values. If not, add "
-                            "NOT_SAVED with the reason.")
+                            "NOT_SAVED with the reason. A new system lists its structs in its own file in Tests/SaveSystems/.")
     for name in sorted(set(listed)):
         if name not in structs:
             problems.append(f"{LISTS} names {name}, and no header has a struct with that name. Take the line out.")
@@ -415,7 +422,7 @@ def main():
     argparse.ArgumentParser(description="Check that no part of the simulation is forgotten by the save.").parse_args()
     read = lambda path: (ROOT / path).read_text(encoding="utf-8")
     files = list(the_code())
-    lists = read(LISTS)
+    lists = the_lists()
     structs = structs_of_the_simulation(files)
     classes = {}
     for path, code in files:
