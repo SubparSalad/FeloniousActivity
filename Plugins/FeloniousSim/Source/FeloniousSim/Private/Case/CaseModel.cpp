@@ -620,8 +620,9 @@ namespace CaseSim
 			for (const EWarrant Type : Order)
 			{
 				const FWarrantRow& Row = Data.Warrants[static_cast<int>(Type)];
-				if (!Row.bActive || (Type == EWarrant::Search && Case.bSearchedSinceOpen) || CaseStrength < LineStrength(Row.NeedsLine, Data)
-					|| (Type == EWarrant::Arrest && !CanCharge(Case, Data)))
+				// One search per case, unless it left nothing to charge: then new talk can get another.
+				if (!Row.bActive || (Type == EWarrant::Search && Case.bSearchedSinceOpen && CanCharge(Case, Data))
+					|| CaseStrength < LineStrength(Row.NeedsLine, Data) || (Type == EWarrant::Arrest && !CanCharge(Case, Data)))
 				{
 					continue;
 				}
@@ -911,10 +912,19 @@ namespace CaseSim
 			FWarrant& Warrant = Case.Warrant;
 			if (Warrant.bActive && !Warrant.bServed && Warrant.ServeAtMinute <= Case.Minute && !Case.bWorkedByPlayer)
 			{
-				Warrant.bServed = true;
-				Report.bServeWarrant = true;
-				Report.ServeType = Warrant.Type;
-				Report.ServePlace = Warrant.Place;
+				if (Warrant.Type == EWarrant::Arrest && !CanCharge(Case, Data))
+				{
+					// What it was signed for has been thrown out or has faded: no charge, no arrest.
+					Warrant = FWarrant{};
+					Report.bWarrantExpired = true;
+				}
+				else
+				{
+					Warrant.bServed = true;
+					Report.bServeWarrant = true;
+					Report.ServeType = Warrant.Type;
+					Report.ServePlace = Warrant.Place;
+				}
 			}
 			else if (Warrant.bActive && Case.Minute >= Warrant.ExpiresAtMinute)
 			{
@@ -1760,10 +1770,14 @@ namespace CaseSim
 					Item.Strength *= Keep;
 				}
 			}
+		}
+		Result.bCanArrest = CanCharge(Case, Data);
+		// After an empty search, or a warrant that turned up nothing to charge, the detective waits before asking again.
+		if (Result.bEmpty || (Result.bUsedWarrant && !Result.bCanArrest))
+		{
 			const std::int64_t Wait = Case.Minute + DaysToMinutes(ClampInt(Data.Rules.RetryWarrantDays, 0, 60));
 			Case.NextWarrantAtMinute = Wait > Case.NextWarrantAtMinute ? Wait : Case.NextWarrantAtMinute;
 		}
-		Result.bCanArrest = CanCharge(Case, Data);
 		return Result;
 	}
 

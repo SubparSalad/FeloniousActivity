@@ -561,7 +561,7 @@ namespace CaseSim
 		bool bServeWarrant = false;  // police serve the warrant this hour: play the raid or the arrest
 		EWarrant ServeType = EWarrant::Search;
 		FLink ServePlace;
-		bool bWarrantExpired = false;
+		bool bWarrantExpired = false; // the warrant lapsed unused, or an arrest warrant was dropped with nothing left to charge
 		EWhisper Whisper = EWhisper::None; // a sign that reaches the player this hour
 		bool bWhisperTrue = false;   // for tests and debugging only: never shown
 	};
@@ -587,7 +587,7 @@ namespace CaseSim
 	enum class ECaught : std::uint8_t
 	{
 		None,
-		Warning, // picked up and let go: no probable cause, nothing filed
+		Warning, // picked up and let go: no probable cause or nothing to charge, nothing filed
 		Raid,    // a search: it takes what it found
 		Bail,    // booked, with bail set
 		Jail,    // booked and held: bail wasn't posted (AfterBailHearing)
@@ -636,7 +636,7 @@ namespace CaseSim
 	{
 		int CaseNumber = 0;
 		std::int64_t Minute = 0;
-		bool bHeld = false;          // false: no probable cause, so the suspect walks and nothing is filed
+		bool bHeld = false;          // false: no probable cause (or, in an arrest, nothing to charge), so the suspect walks and nothing is filed
 		float Strength = 0.f;
 		ELine Line = ELine::None;    // the plea offer follows it: harsh at BeyondReasonableDoubt
 		float TrackStrength[TrackCount] = {};
@@ -825,7 +825,8 @@ namespace CaseSim
 	// A search is over. A Warrant basis uses up the active search warrant for that
 	// place; with none, it counts as no basis, and like any search with no basis it
 	// is thrown out with everything it found. A search that finds nothing cuts the
-	// case by EmptySearchCutPercent and makes the detective wait.
+	// case by EmptySearchCutPercent and makes the detective wait. So does a warrant
+	// that turns up nothing to charge, and after it new talk can get another search.
 	FSearchResult ResolveSearch(FCase& Case, const FData& Data, const FSearch& Search);
 
 	// A defense lawyer challenges one item. A gap in its chain of custody throws it
