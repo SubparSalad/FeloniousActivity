@@ -1,5 +1,6 @@
-// Reads Data/Growing/DT_GeneticsRules.csv for the tests, plus the two columns of
-// Data/Economy/DT_Seeds.csv that genetics use (ScentFamily and FemaleChancePercent).
+// Reads Data/Growing/DT_GeneticsRules.csv for the tests, plus the three columns of
+// Data/Economy/DT_Seeds.csv that genetics use (ScentFamily, HiddenScent and
+// FemaleChancePercent).
 // Every column is checked against StrainGeneticsColumns.h, so a typo in a CSV
 // header fails the tests instead of quietly becoming a zero in the game.
 
@@ -125,11 +126,12 @@ namespace SimTest
 		const FCsvTable Seeds = ReadCsv(DataFolder + "/Economy/" + SeedsFile);
 		Data.Problems.insert(Data.Problems.end(), Seeds.Problems.begin(), Seeds.Problems.end());
 		const int ScentIndex = ColumnIndex(Seeds, "ScentFamily");
+		const int HiddenIndex = ColumnIndex(Seeds, "HiddenScent");
 		const int FemaleIndex = ColumnIndex(Seeds, "FemaleChancePercent");
 		const int SeedVersionIndex = ColumnIndex(Seeds, "Version");
-		if (ScentIndex < 0 || FemaleIndex < 0 || SeedVersionIndex < 0)
+		if (ScentIndex < 0 || HiddenIndex < 0 || FemaleIndex < 0 || SeedVersionIndex < 0)
 		{
-			Data.Problems.push_back(SeedsFile + ": needs the columns Version, ScentFamily and FemaleChancePercent");
+			Data.Problems.push_back(SeedsFile + ": needs the columns Version, ScentFamily, HiddenScent and FemaleChancePercent");
 			return Data;
 		}
 		for (const std::vector<std::string>& Row : Seeds.Rows)
@@ -146,6 +148,12 @@ namespace SimTest
 			if (!ParseScent(Row[static_cast<size_t>(ScentIndex)], Line.Scent))
 			{
 				Data.Problems.push_back(Where + ": ScentFamily isn't a scent family: '" + Row[static_cast<size_t>(ScentIndex)] + "'");
+			}
+			const std::string& Hidden = Row[static_cast<size_t>(HiddenIndex)];
+			Line.bHidesAnyScent = Hidden == "Any";
+			if (!Line.bHidesAnyScent && !ParseScent(Hidden, Line.HiddenScent))
+			{
+				Data.Problems.push_back(Where + ": HiddenScent isn't a scent family or Any: '" + Hidden + "'");
 			}
 			if (!ParseNumber(Row[static_cast<size_t>(FemaleIndex)], Line.FemaleChancePercent))
 			{

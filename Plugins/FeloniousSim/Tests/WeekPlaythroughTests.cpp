@@ -121,11 +121,6 @@ namespace
 		return SimTest::FCraftData::Text(Crafts().GameRules, "VersionOne", Column);
 	}
 
-	float Gear(const char* Row, const char* Column)
-	{
-		return SimTest::FCraftData::Number(Crafts().Equipment, Row, Column);
-	}
-
 	FMinute At(int Day, int Hour, int Minute = 0)
 	{
 		return EconomySim::StartOfDay(Day) + Hour * MinutesPerHour + Minute;
@@ -149,6 +144,7 @@ namespace
 	// Everything the week reads from the tables, in one place.
 	struct FWorld
 	{
+		std::string Preset; // the row of DT_GameRules it plays
 		std::string StrainRow;
 		std::string PlantRulesRow;
 		const PlantSim::FStrain* Strain = nullptr;
@@ -184,29 +180,37 @@ namespace
 		}
 	};
 
+	// The world of one preset, from tables already loaded. Version one's is World() below; the grower's
+	// cut sweep (Tools/cut-sweep.sh) makes the cut's from a copy of Data/. The tables must outlive it.
+	FWorld WorldOf(const std::string& Preset, const SimTest::FPlantData& PlantData, const SimTest::FCraftData& CraftData,
+		const EconomySim::FSetup& SellingSetup)
+	{
+		const auto RuleOf = [&](const char* Column) { return SimTest::FCraftData::Text(CraftData.GameRules, Preset, Column); };
+		const auto GearOf = [&](const char* Row, const char* Column) { return SimTest::FCraftData::Number(CraftData.Equipment, Row, Column); };
+		FWorld Out;
+		Out.Preset = Preset;
+		Out.Selling = &SellingSetup;
+		Out.StrainRow = RuleOf("StarterStrain");
+		Out.PlantRulesRow = RuleOf("PlantRules");
+		Out.Strain = &PlantData.Strain(Out.StrainRow);
+		Out.PlantRules = &PlantData.RulesRow(Out.PlantRulesRow);
+		Out.CraftRules = CraftData.RulesFor(RuleOf("CraftRules"), RuleOf("SkillRules"));
+		Out.Trim = &CraftData.Recipe("Trim_Hand");
+		Out.Bag = &CraftData.Recipe("Bag_Zip");
+		Out.Lamp = { GearOf("Lamp_GC75", "LightOutput"), GearOf("Lamp_GC75", "BestDistanceCm"), GearOf("Lamp_GC75", "BurnDistanceCm") };
+		Out.ScaleStepGrams = GearOf("Scale_Pocket", "EffectAmount");
+		Out.BaggieSmellCut = GearOf("Baggies_100", "SmellReductionPercent");
+		Out.ClosetSmellCut = GearOf("ClosetSpot", "SmellReductionPercent");
+		Out.Seeds = std::atoi(RuleOf("StarterSeedCount").c_str());
+		Out.Baggies = static_cast<int>(GearOf("Baggies_100", "Uses"));
+		Out.RealSecondsPerGameMinute = std::atof(RuleOf("RealMinutesPerGameDay").c_str()) * 60.0 / static_cast<double>(EconomySim::MinutesPerDay);
+		Out.StashGramsAtStart = static_cast<float>(std::atof(RuleOf("FrontedProductGrams").c_str()));
+		return Out;
+	}
+
 	const FWorld& World()
 	{
-		static const FWorld Loaded = []
-		{
-			FWorld Out;
-			Out.Selling = &Setup();
-			Out.StrainRow = Rule("StarterStrain");
-			Out.PlantRulesRow = Rule("PlantRules");
-			Out.Strain = &Plants().Strain(Out.StrainRow);
-			Out.PlantRules = &Plants().RulesRow(Out.PlantRulesRow);
-			Out.CraftRules = Crafts().RulesFor(Rule("CraftRules"), Rule("SkillRules"));
-			Out.Trim = &Crafts().Recipe("Trim_Hand");
-			Out.Bag = &Crafts().Recipe("Bag_Zip");
-			Out.Lamp = { Gear("Lamp_GC75", "LightOutput"), Gear("Lamp_GC75", "BestDistanceCm"), Gear("Lamp_GC75", "BurnDistanceCm") };
-			Out.ScaleStepGrams = Gear("Scale_Pocket", "EffectAmount");
-			Out.BaggieSmellCut = Gear("Baggies_100", "SmellReductionPercent");
-			Out.ClosetSmellCut = Gear("ClosetSpot", "SmellReductionPercent");
-			Out.Seeds = std::atoi(Rule("StarterSeedCount").c_str());
-			Out.Baggies = static_cast<int>(Gear("Baggies_100", "Uses"));
-			Out.RealSecondsPerGameMinute = std::atof(Rule("RealMinutesPerGameDay").c_str()) * 60.0 / static_cast<double>(EconomySim::MinutesPerDay);
-			Out.StashGramsAtStart = static_cast<float>(std::atof(Rule("FrontedProductGrams").c_str()));
-			return Out;
-		}();
+		static const FWorld Loaded = WorldOf("VersionOne", Plants(), Crafts(), Setup());
 		return Loaded;
 	}
 
@@ -266,14 +270,35 @@ namespace
 		return Out;
 	}
 
+	// Whether buds come off the plant too wet to sell, so they have to dry first (the grower's cut
+	// with its wet weight on; version one's come off dry).
+	bool CutsWet(const PlantSim::FRules& Rules)
+	{
+		return Rules.WetMoisture > Rules.SellableMaxMoisture;
+	}
+
+	// A capful of plant food when the soil runs low, the way the careful players feed. Only rules
+	// that have feeding on let it run low.
+	bool FeedIfLow(PlantSim::FPlant& Plant, const PlantSim::FRules& Rules)
+	{
+		if (Rules.FeedUseMultiplier <= 0.f || Plant.Stage == PlantSim::EStage::Seed || Plant.Feed >= Rules.FeedComfortMin + 0.05f)
+		{
+			return false;
+		}
+		PlantSim::Feed(Plant, 0.3f);
+		return true;
+	}
+
 	// One hour of a careful grower's care when nobody is watching: water when it's getting
-	// dry, the lamp at its best distance. Used for the sprout's head start and the stash.
+	// dry, the lamp at its best distance, food where the rules ask for it. Used for the sprout's
+	// head start and the stash.
 	void TendCarefully(PlantSim::FPlant& Plant, const FWorld& W)
 	{
 		if (Plant.Water < W.PlantRules->WaterComfortMin + 0.05f)
 		{
 			PlantSim::Water(Plant, *W.PlantRules, 0.8f);
 		}
+		FeedIfLow(Plant, *W.PlantRules);
 		PlantSim::AdvanceGameHour(Plant, *W.Strain, *W.PlantRules, PlantSim::LightAtCanopy(W.Lamp, true, W.Lamp.BestDistanceCm));
 	}
 
@@ -289,6 +314,11 @@ namespace
 		PlantSim::FBatch Batch;
 		if (PlantSim::Harvest(Plant, *W.Strain, *W.PlantRules, W.PlantRules->DefaultTrimQuality, Batch))
 		{
+			if (CutsWet(*W.PlantRules))
+			{
+				Batch.Moisture = W.PlantRules->DryMoisture; // what's in the closet on day 1 is long since dry
+				Batch.DryProgress = 1.f;
+			}
 			const float Weight = PlantSim::WeightGrams(Batch);
 			Batch.DryGrams *= Weight > 0.f ? Grams / Weight : 0.f;
 		}
@@ -312,6 +342,14 @@ namespace
 		Rushed       // handfuls and pinches only, and stops 0.3 g short at worst
 	};
 
+	// What a player does with jars, in the grower's cut (Tools/cut-sweep.sh).
+	enum class EJarring
+	{
+		Never,          // no jars
+		AirsWhenDamp,   // jars the buds once dry, and opens a jar only when it's damp enough to mold
+		AirsEveryVisit  // jars the buds once dry, and opens every jar at every visit
+	};
+
 	struct FStyle
 	{
 		const char* Name;
@@ -329,6 +367,16 @@ namespace
 		bool bSleepsWhenIdle;          // goes to bed as soon as there's nothing left to do today
 		float ChoreTime = 1.f;         // how many times longer every chore takes them: 1 is a practised hand
 		float MissesKnockChance = 0.f; // share of knocks they don't get to while awake; the customer waits, then leaves
+
+		// Habits for the grower's cut (Tools/cut-sweep.sh). All off for version one's players, whose
+		// weeks stay what they were. The session log has no lines for jars or plant food yet.
+		float DryingSpeed = 0.f;            // how fast cut buds dry: 1 on the line, 2.5 by the lamp, 0 not at all
+		bool bTakesDownWhenDry = false;     // takes buds off the line once dry, so they stop changing
+		EJarring Jarring = EJarring::Never;
+		bool bSellsFromJarOnly = false;     // doesn't offer buds that aren't in a jar
+		bool bFeeds = false;                // a capful of plant food when the soil runs low
+		bool bReplantsAtOnce = false;       // the next seed goes in on the same visit as the cut
+		bool bPricesByBud = false;          // asks the phone's price times what the bud is worth
 	};
 
 	using EconomySim::EHaggleAnswer;
@@ -358,6 +406,42 @@ namespace
 		EWeighHabit::Exact, 11.0, EHaggleAnswer::Hold, true, 1.f, 0.f };
 
 	[[maybe_unused]] const FStyle* const SweepStyles[] = { &Careful, &Casual, &Careless, &Impatient, &Pushy, &Slow, &MissesDoor, &Expert };
+
+	// Version one's players with the grower's cut's habits on top, for its sweep (Tools/cut-sweep.sh)
+	// and its test below. Careful, casual and slow dry on the line and jar. Careless dries by the lamp,
+	// sells off the line, gives no food and asks the phone's price. The shortcut player is careful with
+	// the plant and skips the finishing: the lamp, and straight off the line. Every one of them plants
+	// the next seed on the visit they cut.
+	FStyle CutHabits(const char* Name, FStyle Style)
+	{
+		Style.Name = Name;
+		Style.DryingSpeed = 1.f; // on the line
+		Style.Jarring = EJarring::AirsWhenDamp;
+		Style.bSellsFromJarOnly = true;
+		Style.bFeeds = true;
+		Style.bReplantsAtOnce = true;
+		Style.bPricesByBud = true;
+		return Style;
+	}
+
+	FStyle SkipsFinishing(FStyle Style)
+	{
+		Style.DryingSpeed = 2.5f; // by the lamp
+		Style.Jarring = EJarring::Never;
+		Style.bSellsFromJarOnly = false;
+		return Style;
+	}
+
+	std::vector<FStyle> CutPlayers()
+	{
+		FStyle CasualCut = CutHabits("casual", Casual);
+		CasualCut.Jarring = EJarring::AirsEveryVisit;
+		CasualCut.bSellsFromJarOnly = false;
+		FStyle CarelessCut = SkipsFinishing(CutHabits("careless", Careless));
+		CarelessCut.bFeeds = false;
+		CarelessCut.bPricesByBud = false;
+		return { CutHabits("careful", Careful), CasualCut, CarelessCut, CutHabits("slow", Slow), SkipsFinishing(CutHabits("shortcut", Careful)) };
+	}
 
 	// -----------------------------------------------------------------------
 	// An in-memory disk for the save store
@@ -420,8 +504,15 @@ namespace
 		bool bReloadEveryStep = false;     // every ten waking minutes: half way through a job, on rent day, at any hour
 		bool bReloadBetweenEvents = false; // before the player answers each text, knock and counter-offer: with somebody at the door
 		bool bTickTrays = false;     // harvested buds tick every hour, as UProductBatchComponent does when the clock drives it
+		// For the grower's cut's players (FStyle::DryingSpeed): buds that came off dry change on the line
+		// too, as buds cut wet do. Off, a dry cut just sits there until it is jarred or sold.
+		bool bDryBudsKeepDrying = false;
 		bool bDiary = false;         // keep a line for everything that happens
 		int LogFromDay = 0;          // keep the session log the game will keep, from this day's morning on; 0 keeps none
+
+		// Comes back after a real day away before every game morning but the first, which is as often
+		// as the browser game counts it (Tools/prototype/core/Away.cpp). Off: never away.
+		bool bComesBack = false;
 
 		// Runs the skills beside every action, as the server will: practice for what the player does,
 		// and their levels into the crafting and the haggling. Null plays the week without that code.
@@ -502,6 +593,16 @@ namespace
 		float GramsLeft = 0.f;  // in trays and unsold bags the morning after rent
 		float GramsLostDrying = 0.f; // only when trays tick
 
+		// Over the grower's cut's two weeks (FRunOptions::Days), and only read by its sweep
+		FCents Takings[2] = {};       // from sales up to rent day, and after it
+		bool bPaidFirstRent = false;
+		FCents CashAfterFirstRent = 0;
+		float OwnDryGrams = 0.f;      // every cut of the room's own plants, at its dry weight
+		std::vector<float> OwnScores; // the score of each bag sold from them
+		FCents OwnTakings = 0;        // what those bags sold for...
+		float OwnGramsSold = 0.f;     // ...and what they weighed
+		float OwnUnsoldGrams = 0.f;   // of them, still in trays, jars and bags at the end
+
 		// Time
 		FDayLog Days[9];
 		FMinute AwakeTotal = 0;
@@ -556,6 +657,7 @@ namespace
 		{
 			PlantSim::FBatch Batch;
 			float Promised = 0.f; // grams set aside for accepted orders not yet bagged
+			bool bTakenDown = false; // off the line, dry: nothing changes it any more (FStyle::bTakesDownWhenDry)
 		};
 		struct FHeldBag
 		{
@@ -614,6 +716,8 @@ namespace
 		float HarvestedGrams = 0.f;
 		float SealedGrams = 0.f;
 		float SoldBagGrams = 0.f;
+		float HarvestedDryGrams = 0.f; // the same without the water, which drying and airing take
+		float SealedDryGrams = 0.f;
 		bool bLogging = false;       // the session log has begun
 		FMinute AwakeAtLogStart = 0; // the log counts real time from its own first line
 		int BagsNumbered = 0;
@@ -662,7 +766,7 @@ namespace
 		{
 			bLogging = true;
 			AwakeAtLogStart = AwakeBeforeToday + (Economy.Minute - WokeAt);
-			Log(SessionSim::Started(SimulatedBuild, "VersionOne", Style.Name), Economy.Minute, 0);
+			Log(SessionSim::Started(SimulatedBuild, W.Preset, Style.Name), Economy.Minute, 0);
 			SaveSim::FClockSave Now;
 			Now.GameMinutes = Economy.Minute;
 			std::vector<SaveSim::FChange> State = MoneyAndShelfChanges();
@@ -757,6 +861,27 @@ namespace
 		float TrayGrams(const FTray& Tray) const
 		{
 			return PlantSim::WeightGrams(Tray.Batch);
+		}
+
+		// Whether these buds can go to a buyer now: dry enough, and in a jar for a player who waits
+		// for that. The stash is ready from the start.
+		bool Sellable(size_t Index) const
+		{
+			if (static_cast<int>(Index) == StashTray)
+			{
+				return true;
+			}
+			const PlantSim::FBatch& Batch = Trays[Index].Batch;
+			if (Style.bSellsFromJarOnly && Batch.Stage != PlantSim::EBatchStage::Curing)
+			{
+				return false;
+			}
+			return Batch.Moisture <= W.PlantRules->SellableMaxMoisture;
+		}
+
+		int RentDay() const
+		{
+			return Setup().Bills.empty() ? 7 : Setup().Bills[0].FirstDueDay;
 		}
 
 		// ---- Saving, as the game will: each thing writes its own section when it changes.
@@ -1135,6 +1260,18 @@ namespace
 						R.GramsLostDrying += Before - TrayGrams(Trays[Index]);
 						SaveTray(Index);
 					}
+					else if (static_cast<int>(Index) != StashTray && !Trays[Index].bTakenDown)
+					{
+						// The grower's cut: buds that came off wet dry where they hang, and a jar cures.
+						PlantSim::FBatch& Batch = Trays[Index].Batch;
+						if (Batch.Stage == PlantSim::EBatchStage::Curing
+							|| (Style.DryingSpeed > 0.f && (CutsWet(*W.PlantRules) || Options.bDryBudsKeepDrying)))
+						{
+							PlantSim::AdvanceBatchGameHour(Batch, *W.PlantRules, Style.DryingSpeed);
+							Log(SessionSim::TrayHours(TrayKey(Index), 1, Style.DryingSpeed), HourClock + MinutesPerHour, 0);
+							SaveTray(Index);
+						}
+					}
 					Smell += PlantSim::SmellOf(Trays[Index].Batch, *W.PlantRules); // on the table, in the open
 				}
 				HourClock += MinutesPerHour;
@@ -1217,10 +1354,12 @@ namespace
 				return 0;
 			}
 			const PlantSim::FQuality Quality = PlantSim::GradeBatch(Tray.Batch, *W.PlantRules);
-			if (!Quality.bReadyToSell)
+			if (!Quality.bReadyToSell && !CutsWet(*W.PlantRules))
 			{
 				Problem("version one's harvest isn't ready to sell straight off the plant");
 			}
+			HarvestedDryGrams += Tray.Batch.DryGrams;
+			R.OwnDryGrams += Tray.Batch.DryGrams / (1.f - W.PlantRules->DryMoisture);
 			R.Harvests += 1;
 			R.Cuts.push_back(Quality);
 			Did(SkillSim::GameEvent::PlantHarvested, Now);
@@ -1249,9 +1388,63 @@ namespace
 			return static_cast<FMinute>(std::lround(Trim.WorkMinutes));
 		}
 
-		FMinute CheckPlant(FMinute Now)
+		// What the grower's cut's players do with cut buds at each visit: take down or jar what's dry,
+		// and air the jars. Version one's players do none of it. Returns the minutes it took.
+		FMinute JarChores()
 		{
 			FMinute Work = 0;
+			for (size_t Index = 0; Index < Trays.size(); ++Index)
+			{
+				FTray& Tray = Trays[Index];
+				if (static_cast<int>(Index) == StashTray || !(Tray.Batch.DryGrams > 0.01f))
+				{
+					continue;
+				}
+				const bool bDry = !CutsWet(*W.PlantRules) || Tray.Batch.DryProgress >= 1.f;
+				if (Tray.Batch.Stage == PlantSim::EBatchStage::Drying && bDry)
+				{
+					if (Style.Jarring != EJarring::Never)
+					{
+						PlantSim::MoveToJar(Tray.Batch, *W.PlantRules);
+						SaveTray(Index);
+						Work += 5;
+					}
+					else if (Style.bTakesDownWhenDry)
+					{
+						Tray.bTakenDown = true;
+					}
+				}
+				if (Tray.Batch.Stage == PlantSim::EBatchStage::Curing && (Style.Jarring == EJarring::AirsEveryVisit
+						|| PlantSim::JarWaterActivity(Tray.Batch, *W.PlantRules) > W.PlantRules->JarMoldActivity))
+				{
+					PlantSim::Burp(Tray.Batch, *W.PlantRules);
+					SaveTray(Index);
+					Work += 2;
+				}
+			}
+			return Work;
+		}
+
+		FMinute PlantSeed(FMinute Now)
+		{
+			Plant = PlantSim::NewPlant(*W.PlantRules);
+			for (int Hour = 0; SeedsLeft == W.Seeds && Hour < W.HeadStartGameHours; ++Hour)
+			{
+				TendCarefully(Plant, W); // the starter kit's sprout, grown before the player arrived
+			}
+			bHasPlant = true;
+			SeedsLeft -= 1;
+			LampCm = Style.Lamp == ELampHabit::FollowsPlant ? PlantHeight() + W.Lamp.BestDistanceCm : Style.LampStartCm;
+			Note(Now, "planted a seed (" + std::to_string(SeedsLeft) + " left)");
+			Log(SessionSim::SeedPlanted(PotKey, W.StrainRow, W.PlantRulesRow));
+			LogLamp();
+			SavePot(true);
+			return 10;
+		}
+
+		FMinute CheckPlant(FMinute Now)
+		{
+			FMinute Work = JarChores();
 			if (bHasPlant)
 			{
 				Log(SessionSim::PlantChecked(PotKey));
@@ -1265,19 +1458,7 @@ namespace
 			}
 			if (!bHasPlant && SeedsLeft > 0)
 			{
-				Plant = PlantSim::NewPlant(*W.PlantRules);
-				for (int Hour = 0; SeedsLeft == W.Seeds && Hour < W.HeadStartGameHours; ++Hour)
-				{
-					TendCarefully(Plant, W); // the starter kit's sprout, grown before the player arrived
-				}
-				bHasPlant = true;
-				SeedsLeft -= 1;
-				LampCm = Style.Lamp == ELampHabit::FollowsPlant ? PlantHeight() + W.Lamp.BestDistanceCm : Style.LampStartCm;
-				Note(Now, "planted a seed (" + std::to_string(SeedsLeft) + " left)");
-				Log(SessionSim::SeedPlanted(PotKey, W.StrainRow, W.PlantRulesRow));
-				LogLamp();
-				SavePot(true);
-				return Work + 10;
+				return Work + PlantSeed(Now);
 			}
 			if (!bHasPlant)
 			{
@@ -1286,7 +1467,12 @@ namespace
 			Did(SkillSim::GameEvent::PlantChecked, Now);
 			if (WantsToCut())
 			{
-				return Work + HarvestAndTrim(Now);
+				Work += HarvestAndTrim(Now);
+				if (Style.bReplantsAtOnce && !bHasPlant && SeedsLeft > 0)
+				{
+					Work += PlantSeed(Now);
+				}
+				return Work;
 			}
 			if (Plant.Water < Style.WaterBelow)
 			{
@@ -1294,6 +1480,10 @@ namespace
 				Log(SessionSim::Watered(PotKey, Style.PourShare));
 				Did(SkillSim::GameEvent::PlantWatered, Now);
 				Work += 5;
+			}
+			if (Style.bFeeds && FeedIfLow(Plant, *W.PlantRules))
+			{
+				Work += 2;
 			}
 			const float Distance = LampCm - PlantHeight();
 			bool bMoveLamp = false;
@@ -1422,11 +1612,13 @@ namespace
 			}
 			const float OnPan = Pan.TrueGrams;
 			FHeldBag Held;
+			const float DryBefore = Tray.Batch.DryGrams;
 			if (!CraftSim::SealBag(Pan, Tray.Batch, *W.PlantRules, W.Bag->Steps[0], Job.Grams, W.ScaleStepGrams, W.BaggieSmellCut, Held.Bag, ScaleDrift()))
 			{
 				Problem("sealing a bag failed");
 				return 0;
 			}
+			SealedDryGrams += DryBefore - Tray.Batch.DryGrams;
 			if (!bFromNotes)
 			{
 				Practice = CraftSim::Craft(*W.Bag, W.CraftRules, CrafterNow(), &OnPan, 1, Job.Grams);
@@ -1523,9 +1715,9 @@ namespace
 					return true;
 				}
 			}
-			for (const FTray& Tray : Trays)
+			for (size_t Index = 0; Index < Trays.size(); ++Index)
 			{
-				if (TrayGrams(Tray) - Tray.Promised >= Smallest)
+				if (Sellable(Index) && TrayGrams(Trays[Index]) - Trays[Index].Promised >= Smallest)
 				{
 					return true;
 				}
@@ -1579,7 +1771,7 @@ namespace
 					}
 					for (size_t Index = 0; !bAccept && Index < Trays.size(); ++Index)
 					{
-						if (TrayGrams(Trays[Index]) - Trays[Index].Promised >= Grams && BaggiesLeft > static_cast<int>(Jobs.size()))
+						if (Sellable(Index) && TrayGrams(Trays[Index]) - Trays[Index].Promised >= Grams && BaggiesLeft > static_cast<int>(Jobs.size()))
 						{
 							Trays[Index].Promised += Grams;
 							Jobs.push_back({ Event.OrderId, Grams, static_cast<int>(Index) });
@@ -1639,6 +1831,19 @@ namespace
 					EconomySim::FBag Offer;
 					Offer.Grams = Held->Bag.TrueGrams;
 					Offer.Grade = Held->Bag.Quality.Grade;
+					if (Setup().Rules.bPriceFollowsScore)
+					{
+						Offer = EconomySim::BagForSale(Held->Bag); // with its score, which the price follows
+					}
+					if (Style.bPricesByBud)
+					{
+						// The phone's price, times what this bud is worth to a regular next to the usual.
+						const double Usual = Style.PricePerGramUSD > 0.0 ? Style.PricePerGramUSD * 100.0
+							: static_cast<double>(Setup().Rules.StartingPricePerGram);
+						const FCents Price = EconomySim::SetPricePerGram(Economy, Setup(), static_cast<FCents>(std::llround(
+							Usual * static_cast<double>(EconomySim::QualityPriceScale(Setup(), Offer)))));
+						Log(SessionSim::PriceSet(Price));
+					}
 					const EconomySim::FCharm Charm = Options.Skills != nullptr ? SkillSim::CharmFor(R.Skills, *Options.Skills) : EconomySim::FCharm();
 					Log(SessionSim::BagOffered(Event.OrderId, Held->Number));
 					EconomySim::EOfferResult Result = EconomySim::OfferBag(Economy, Setup(), Event.OrderId, Offer, More, Charm);
@@ -1689,6 +1894,13 @@ namespace
 					R.HeavyRemarks += Event.BagLine == EconomySim::ELine::HeavyBag ? 1 : 0;
 					SoldBagGrams += Found->Bag.TrueGrams;
 					const bool bFromStash = Found->bStash;
+					R.Takings[EconomySim::DayOf(Event.Minute) <= RentDay() ? 0 : 1] += Event.Amount;
+					if (!bFromStash)
+					{
+						R.OwnScores.push_back(Found->Bag.Quality.Overall);
+						R.OwnTakings += Event.Amount;
+						R.OwnGramsSold += Event.Grams;
+					}
 					Bags.erase(Found);
 					R.Sales += 1;
 					R.GramsSold += Event.Grams;
@@ -1751,6 +1963,16 @@ namespace
 			}
 			// The texts, knocks, sales and rent just handled, saved as one action with the shelf.
 			SaveAction(MoneyAndShelfChanges());
+		}
+
+		// Back after a real day away, as the browser game's FGame::CameBack: today's next planned order
+		// text is sent now. Its hello when nobody was going to order changes nothing, so it's left out.
+		void ComeBack()
+		{
+			Log(SessionSim::CameBack(), Economy.Minute, 0); // before what it causes, so a replay sends the same text
+			EconomySim::FEvents Events;
+			EconomySim::TextAhead(Economy, Setup(), Events);
+			Handle(Events);
 		}
 
 		// ---- How a waking ten minutes went, for the idle numbers.
@@ -1836,19 +2058,41 @@ namespace
 		{
 			// Grams: everything cut is in a tray or a bag, and every bag sold is counted by the selling model.
 			float InTrays = 0.f;
+			float DryInTrays = 0.f;
 			for (const FTray& Tray : Trays)
 			{
 				InTrays += TrayGrams(Tray);
+				DryInTrays += Tray.Batch.DryGrams;
 			}
 			float InBags = 0.f;
 			for (const FHeldBag& Held : Bags)
 			{
 				InBags += Held.Bag.TrueGrams;
 			}
-			if (!Options.bTickTrays && std::fabs(HarvestedGrams - (InTrays + SealedGrams)) > 0.01f)
+			// Weight stays put unless the buds are drying or curing, which takes water out of them.
+			const bool bLineDries = Style.DryingSpeed > 0.f && (CutsWet(*W.PlantRules) || Options.bDryBudsKeepDrying);
+			const bool bWeightHolds = !Options.bTickTrays && Style.Jarring == EJarring::Never && !bLineDries;
+			if (bWeightHolds && std::fabs(HarvestedGrams - (InTrays + SealedGrams)) > 0.01f)
 			{
 				Problem("grams went missing between the harvest and the bags: " + SimTest::Num(HarvestedGrams) + " g cut, "
 					+ SimTest::Num(InTrays + SealedGrams) + " g in trays and bags");
+			}
+			// What's left without the water only goes into bags.
+			if (std::fabs(HarvestedDryGrams - (DryInTrays + SealedDryGrams)) > 0.01f)
+			{
+				Problem("dry matter went missing between the harvest and the bags: " + SimTest::Num(HarvestedDryGrams) + " g cut, "
+					+ SimTest::Num(DryInTrays + SealedDryGrams) + " g in trays and bags");
+			}
+			for (size_t Index = 0; Index < Trays.size(); ++Index)
+			{
+				if (static_cast<int>(Index) != StashTray)
+				{
+					R.OwnUnsoldGrams += Trays[Index].Batch.DryGrams / (1.f - W.PlantRules->DryMoisture);
+				}
+			}
+			for (const FHeldBag& Held : Bags)
+			{
+				R.OwnUnsoldGrams += Held.bStash ? 0.f : Held.Bag.TrueGrams;
 			}
 			if (std::fabs(SealedGrams - (SoldBagGrams + InBags)) > 0.01f)
 			{
@@ -1897,7 +2141,7 @@ namespace
 			Store.emplace(Disk, "Run");
 			Store->Load(&SaveSim::CheckVersions);
 			SaveSim::FRunInfoSave Info;
-			Info.GameRulesRow = "VersionOne";
+			Info.GameRulesRow = W.Preset;
 			Info.SavedByBuild = "week playthrough test";
 			Store->Put(SaveSim::Section::RunInfo, "", SaveSim::WriteRunInfo(Info));
 			// The starter kit and the scale, before anything is used.
@@ -1911,6 +2155,7 @@ namespace
 			Trays.push_back(Stash);
 			StashTray = 0;
 			HarvestedGrams += TrayGrams(Trays.back()); // counted in, so the books still balance
+			HarvestedDryGrams += Trays.back().Batch.DryGrams;
 			SaveTray(0);
 		}
 		WokeAt = Economy.Minute;
@@ -1921,8 +2166,8 @@ namespace
 		}
 		Handle(Start);
 
-		const int RentDay = Setup().Bills.empty() ? 7 : Setup().Bills[0].FirstDueDay;
-		const int LastDay = Options.LastDay > 0 ? Options.LastDay : RentDay;
+		// The week stops after rent day. A longer run (the run card and the grower's cut play two weeks) goes on.
+		const int LastDay = Options.LastDay > 0 ? Options.LastDay : RentDay();
 		for (Today = 1; Today <= LastDay && !Economy.bEvicted; ++Today)
 		{
 			bAsleep = false;
@@ -1933,6 +2178,7 @@ namespace
 			}
 			NextCheck = Economy.Minute;
 			IdleRun = 0;
+			bool bBackToAnswer = Options.bComesBack && Today > 1;
 			const FMinute Bedtime = At(Today, Rules.NightStartHour);
 			while (Economy.Minute < Bedtime && !Economy.bEvicted)
 			{
@@ -1954,6 +2200,11 @@ namespace
 					{
 						BusyUntil = Now + Takes(CheckPlant(Now));
 						NextCheck = Now + Style.CheckEveryHours * MinutesPerHour;
+						if (bBackToAnswer)
+						{
+							bBackToAnswer = false;
+							ComeBack(); // after a look at the plant, as a person would before answering
+						}
 					}
 				}
 				if (WantsBedNow(Now))
@@ -1995,6 +2246,11 @@ namespace
 			Handle(Night);
 			TendTo(Economy.Minute);
 			Log(SessionSim::Woke());
+			if (Today == RentDay())
+			{
+				R.bPaidFirstRent = !Economy.bEvicted; // rent is taken at midnight, which has just passed
+				R.CashAfterFirstRent = Economy.Cash;
+			}
 		}
 
 		R.bPaidRent = !Economy.bEvicted;
@@ -3191,20 +3447,24 @@ SIM_TEST("session replay: a logged week plays again from its text alone, to the 
 		for (std::uint64_t Seed = 1; Seed <= 10; ++Seed)
 		{
 			// A fresh run, a run with a stash jar already in the closet, one whose log starts
-			// on day 5 of a game carried on from a save, and one whose trays dry by the hour.
+			// on day 5 of a game carried on from a save, one whose trays dry by the hour, and
+			// one back after a real day away before every morning.
 			struct FCase
 			{
 				const char* Name;
 				const FWorld* World;
 				int LogFromDay;
 				bool bTickTrays;
+				bool bComesBack;
 			};
-			for (const FCase& Case : { FCase{ "fresh", &World(), 1, false }, FCase{ "stash jar", &StashWorld, 1, false },
-					FCase{ "carried on", &StashWorld, 6, false }, FCase{ "drying trays", &World(), 1, true } })
+			for (const FCase& Case : { FCase{ "fresh", &World(), 1, false, false }, FCase{ "stash jar", &StashWorld, 1, false, false },
+					FCase{ "carried on", &StashWorld, 6, false, false }, FCase{ "drying trays", &World(), 1, true, false },
+					FCase{ "comes back", &World(), 1, false, true } })
 			{
 				const std::string Where = std::string(Style->Name) + " seed " + std::to_string(Seed) + ", " + Case.Name;
 				FRunOptions Options;
 				Options.bTickTrays = Case.bTickTrays;
+				Options.bComesBack = Case.bComesBack;
 				const FWeekResult Quiet = PlayWeek(*Style, Seed, Options, *Case.World);
 				Options.LogFromDay = Case.LogFromDay;
 				const FWeekResult Week = PlayWeek(*Style, Seed, Options, *Case.World);
@@ -3692,4 +3952,42 @@ SIM_TEST("run card: over 14 days a careful run gets three stars, a casual one at
 	EXPECT_GE(Good.Stars[3], Runs * 95 / 100, "careful runs with three stars");
 	EXPECT_GE(Middle.Stars[2] + Middle.Stars[3], Runs * 95 / 100, "casual runs with at least two stars");
 	EXPECT_GE(Bad.Stars[0] + Bad.Stars[1], Runs * 95 / 100, "careless runs with at most one star");
+}
+
+SIM_TEST("week playthrough: the grower's cut's players keep the books straight over two weeks, cut dry or wet")
+{
+	// The preset as it stands, and the same with buds cut wet and food running low (two of the things
+	// Tools/cut-sweep.sh's "all eight on" switches on). The sweep measures what players earn; this only
+	// checks that nothing goes missing and that quitting and loading changes nothing.
+	const SimTest::FEconomyData Cut = SimTest::LoadEconomyData(Root() + "/Data", "GrowersCut");
+	EXPECT_TRUE(Cut.Problems.empty(), "the GrowersCut preset's selling tables load: " + (Cut.Problems.empty() ? std::string() : Cut.Problems[0]));
+	const FWorld Dry = WorldOf("GrowersCut", Plants(), Crafts(), Cut.Setup);
+	FWorld Wet = Dry;
+	auto Rules = std::make_shared<PlantSim::FRules>(*Dry.PlantRules);
+	Rules->WetMoisture = 0.75f;
+	Rules->FeedUseMultiplier = 1.8f;
+	Wet.OwnedPlantRules = Rules;
+	Wet.PlantRules = Rules.get();
+
+	FRunOptions Options;
+	Options.LastDay = 14;
+	Options.bDryBudsKeepDrying = true;
+	FRunOptions Reloading = Options;
+	Reloading.bSaveAndReload = true;
+	const FWorld* const Scenarios[] = { &Dry, &Wet };
+	for (const FWorld* Scenario : Scenarios)
+	{
+		for (const FStyle& Style : CutPlayers())
+		{
+			const std::string Who = std::string(Style.Name) + (Scenario == &Wet ? ", cut wet" : ", cut dry");
+			for (std::uint64_t Seed = 1; Seed <= 3; ++Seed)
+			{
+				const FWeekResult Week = PlayWeek(Style, Seed, Options, *Scenario);
+				EXPECT_TRUE(Week.Problems.empty(), Who + ": " + (Week.Problems.empty() ? std::string() : Week.Problems[0]));
+				EXPECT_TRUE(Week.Harvests >= 2 && Week.Takings[0] > 0, Who + " harvests more than once and sells in the first week");
+			}
+			std::string Why;
+			EXPECT_TRUE(SameWeek(PlayWeek(Style, 4, Options, *Scenario), PlayWeek(Style, 4, Reloading, *Scenario), Why), Who + ": " + Why);
+		}
+	}
 }

@@ -91,7 +91,7 @@ class TheRealGame(unittest.TestCase):
         found = check_saves.structs_of_the_simulation(files)
         self.assertGreater(len(found), 150)
         self.assertIn("Condition", found["GearSim::FGear"][1])
-        lists = (check_saves.ROOT / check_saves.LISTS).read_text(encoding="utf-8")
+        lists = check_saves.the_lists()
         self.assertEqual(check_saves.problems_with_the_lists(found, lists), [])
         self.assertEqual(check_saves.problems_outside_structs(files, found, lists), [])
 

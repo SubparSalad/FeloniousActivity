@@ -1,4 +1,5 @@
-// How low and how high each saved number may be. Fixtures/SaveRanges.txt has a line for every one:
+// How low and how high each saved number may be. Fixtures/SaveRanges.txt and the files in
+// Fixtures/SaveRanges/ have a line for every one:
 //
 //   crew: Workers[0].Loyalty = 0 to 100
 //
@@ -13,11 +14,14 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <limits>
 #include <map>
 #include <set>
 #include <string>
+#include <system_error>
 #include <type_traits>
 #include <vector>
 
@@ -206,12 +210,13 @@ namespace SimTest
 		return Out;
 	}
 
-	// The lines of Fixtures/SaveRanges.txt, by what they are about.
+	// The lines of the range files, by what they are about.
 	using FRangeLines = std::map<std::string, std::map<std::string, FSavedRange>>;
 
-	inline FRangeLines ReadRanges(const std::string& Path)
+	// Adds one file's lines to Out. A number that already has a line, in this file or one read
+	// before, is named in Twice.
+	inline void ReadRanges(const std::string& Path, FRangeLines& Out, std::string& Twice)
 	{
-		FRangeLines Out;
 		std::ifstream File(Path);
 		std::string Line;
 		while (std::getline(File, Line))
@@ -224,10 +229,38 @@ namespace SimTest
 			}
 			const std::string Range = Line.substr(Equals + 3);
 			const std::size_t To = Range.find(" to ");
-			FSavedRange& Entry = Out[Line.substr(0, Colon)][Line.substr(Colon + 2, Equals - Colon - 2)];
+			const std::string Name = Line.substr(0, Colon);
+			const auto [At, bNew] = Out[Name].try_emplace(Line.substr(Colon + 2, Equals - Colon - 2));
+			if (!bNew)
+			{
+				Twice += Name + ": " + At->first + " has a second line, in " + Path + "\n";
+			}
+			FSavedRange& Entry = At->second;
 			Entry.bFixed = To == std::string::npos;
 			Entry.Lowest = Range.substr(0, To);
 			Entry.Highest = Entry.bFixed ? "" : Range.substr(To + 4);
+		}
+	}
+
+	// Path is Fixtures/SaveRanges without an ending: reads the .txt file of that name, and every
+	// .txt file in the folder of that name.
+	inline FRangeLines ReadAllRanges(const std::string& Path, std::string& Twice)
+	{
+		FRangeLines Out;
+		ReadRanges(Path + ".txt", Out, Twice);
+		std::vector<std::string> Files;
+		std::error_code NoFolderYet;
+		for (const auto& Entry : std::filesystem::directory_iterator(Path, NoFolderYet))
+		{
+			if (Entry.path().extension() == ".txt")
+			{
+				Files.push_back(Entry.path().string());
+			}
+		}
+		std::sort(Files.begin(), Files.end());
+		for (const std::string& File : Files)
+		{
+			ReadRanges(File, Out, Twice);
 		}
 		return Out;
 	}

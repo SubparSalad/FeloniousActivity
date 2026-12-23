@@ -1540,6 +1540,52 @@ SIM_TEST("a bag handed over for a counter-offer is on the order until one event 
 	EXPECT_TRUE(bHeldPaid && bHeldWalked, "holding your price ends both ways, each with its one event");
 }
 
+SIM_TEST("a text sent ahead for a player who was away moves one order and adds none, and the knock keeps its hour")
+{
+	int Moved = 0;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FEconomy Plain = Fresh(Seed);
+		FEconomy Ahead = Fresh(Seed);
+		FEvents PlainEvents;
+		FEvents AheadEvents;
+		for (int Day = 1; Day <= 7; ++Day)
+		{
+			AdvanceTo(Plain, Setup(), At(Day, Setup().Rules.WakeUpHour), PlainEvents);
+			AdvanceTo(Ahead, Setup(), At(Day, Setup().Rules.WakeUpHour), AheadEvents);
+			const size_t Before = OfType(AheadEvents, EEventType::OrderTexted).size();
+			const bool bSent = TextAhead(Ahead, Setup(), AheadEvents);
+			const auto Texts = OfType(AheadEvents, EEventType::OrderTexted);
+			EXPECT_TRUE(Texts.size() == Before + (bSent ? 1 : 0), "one text at most, and only when it says so");
+			if (bSent)
+			{
+				++Moved;
+				EXPECT_TRUE(Texts.back().Minute == Ahead.Minute, "it arrives now");
+				EXPECT_TRUE(!KeepsInTouch(Ahead, Setup(), Texts.back().Customer), "nobody says hello while their order is open");
+			}
+		}
+		AdvanceTo(Plain, Setup(), At(8, Setup().Rules.WakeUpHour), PlainEvents);
+		AdvanceTo(Ahead, Setup(), At(8, Setup().Rules.WakeUpHour), AheadEvents);
+		const auto First = OfType(PlainEvents, EEventType::OrderTexted);
+		const auto Second = OfType(AheadEvents, EEventType::OrderTexted);
+		EXPECT_TRUE(First.size() == Second.size(), "nobody who was away hears from more regulars");
+		std::vector<std::pair<FMinute, int>> FirstKnocks;
+		std::vector<std::pair<FMinute, int>> SecondKnocks;
+		for (const FEvent& Event : First)
+		{
+			FirstKnocks.emplace_back(Event.VisitMinute, Event.Customer);
+		}
+		for (const FEvent& Event : Second)
+		{
+			SecondKnocks.emplace_back(Event.VisitMinute, Event.Customer);
+		}
+		std::sort(FirstKnocks.begin(), FirstKnocks.end());
+		std::sort(SecondKnocks.begin(), SecondKnocks.end());
+		EXPECT_TRUE(FirstKnocks == SecondKnocks, "the same knocks at the same hours, seed " + std::to_string(Seed));
+	}
+	EXPECT_GT(static_cast<double>(Moved), 60.0, "texts sent ahead over 40 weeks");
+}
+
 // ---- The grower's cut: what a regular pays moves with the harvest's score (docs/proposals/perfect-weed-simulator.md)
 
 namespace
