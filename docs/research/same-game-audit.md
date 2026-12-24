@@ -4,6 +4,8 @@ Friends are going to share a run by [all playing the same list of lines](../mult
 
 Read and tested on 23 and 24 December 2026, on `main` at commit `ac731644`. Nothing in the game was changed. The work of friends step 3 was not merged yet, so it was not read: the gaps below are what its list has to get right.
 
+**Since then, friends step 3 has been built.** In a friends game the gaps of risks 1, 2, 3, 5, 6 and 7 are closed: every line given to the rules is in the list, crews are said again after a new run, a friend who joins plays the whole list, and a window with another version of the game is turned away. [`samegame.test.mjs`](../../Tools/prototype/build/samegame.test.mjs) now checks those. Risk 4 (a page started from a save differs) is not met, because nobody starts from a save. Risks 8 to 10 (Windows and Unreal) are unchanged. The text below is as it was read before step 3.
+
 ## The short answer
 
 - **Between browsers the rules are a closed box.** The same game file and the same lines give the same game, byte for byte: in WebAssembly and in the plain JavaScript build for old phones, whatever the device's clock, language or random numbers. The rules ask the browser for none of them. No arithmetic risk was found here.
@@ -33,7 +35,7 @@ The first five rows and the gaps are a test that runs with every pull request: [
 
 ### 1. A refused line still changes the game
 
-When a player's line comes in, the rules first note that this player is not idle, end their pour (which waters the plant) and free the lamp, the scale or the door. Only then is the line itself checked (`Tools/prototype/core/Game.cpp:378-398`). So a line answered with `ok: false` can have changed the game, although [the interface page](../../Tools/prototype/interface.md) says "then nothing changed". The host's page lists only accepted lines today (`Tools/prototype/web/friends/host.js:99-107` and `:156`).
+When a player's line comes in, the rules first note that this player is not idle, end their pour (which waters the plant) and free the lamp, the scale or the door. Only then is the line itself checked (`Tools/prototype/core/Game.cpp:378-398`). So a line answered with `ok: false` can have changed the game, although [the interface page](../../Tools/prototype/interface.md) says "then nothing changed". The host's page lists only accepted lines today (the old `host.js`, lines 99-107 and 156).
 
 - **How sure:** certain, and shown. Without its 390 refused lines, a crew week ends with another save, plant, view and log.
 - **What goes wrong:** first who counts as idle differs, then when the night starts, then everything.

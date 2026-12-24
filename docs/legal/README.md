@@ -10,7 +10,9 @@ Three texts for the people who play: a privacy notice, a player license, and cre
 | [Player license](player-license.md) | What somebody may do with a copy of the game | **The short one for test builds, yes.** The full one waits for a lawyer and the Steam page |
 | [Credits](credits.md) | Whose work is inside the game, and the notices they ask for. The text that goes in a build is [`credits.txt`](credits.txt) | Yes. `Tools/package-game.sh` puts it in every build |
 
-The [LICENSE](../../LICENSE) file at the top of the repository is a different thing. It tells people who find the source code that they can't reuse it. It stays as it is.
+The [LICENSE](../../LICENSE) file at the top of the repository is a different thing. It tells people who find the source code that they can't reuse it. Since 24 December 2026 it also says that everything comes as it is, with no promises. Its words about reuse stay as they are.
+
+The [notice](../../DISCLAIMER.md) beside it is different too, because it's already in use. It says the game is made up, for adults and not advice, and the browser version shows it on its title screen and under **Settings**, **About**. The laws behind both, and what a notice can't do, are in [laws to know](../research/laws-and-legal-protection.md).
 
 ## What to do, and when
 
@@ -51,6 +53,10 @@ My suggestion is **no lawyer for stages 1 and 2**: a few adults you know, who ag
 5. **Buying or licensing.** California makes some sellers of digital goods say that you're buying a license. The first lawsuits [have reached games](https://advertisinglaw.fkks.com/post/102me0x/class-actions-under-californias-digital-goods-disclosure-law-reach-video-games). Does Steam's wording cover us?
 6. **Parts made with AI.** What can the license protect, if some of the code and dialogue may not count as ours to own?
 7. **Real strain names.** May the game call its plants Northern Lights, Maui Wowie and Afghan Kush? Afghan Kush replaced Master Kush, which is registered for seeds in the Benelux countries. Bring [what the registers say](../research/strain-name-trademarks.md), which also lists what wasn't searched.
+8. **Growing words.** Does anything in the game or the repository count as instructions for growing under the laws of Queensland, South Australia or the UK? Bring [what the laws say and what was checked](../research/laws-and-legal-protection.md#the-real-risk-growing-instructions). This one comes early, before a public link, if you live in Australia, Singapore or France.
+9. **Countries to leave out.** France, Singapore, the United Arab Emirates and Russia: sell there, or switch them off? Bring [the country table](../research/laws-and-legal-protection.md#showing-drugs-and-crime-in-a-game).
+10. **If somebody copies the game in real life.** Does the EU's new product law reach a game like this one, and do insurance and a company change the answer? Bring [what was found](../research/laws-and-legal-protection.md#if-somebody-copies-the-game-in-real-life).
+11. **Your own country.** What does it ask of somebody who publishes this game from there: a rating, a name and address on the website, a registration? [Why it depends on the country](../research/laws-and-legal-protection.md#it-depends-on-where-you-live).
 
 **Before something new starts collecting data,** whichever comes first: co-op over Steam (stage 3), a crash service or a public browser version (stage 4), or community servers with chat (Update 4). Ask about that one thing, with the [list of what would change](#what-would-change-these-pages) in hand.
 

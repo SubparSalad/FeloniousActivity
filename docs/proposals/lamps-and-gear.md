@@ -27,7 +27,7 @@
 - A plant right under the lamp gets a share of 1, so today's one pot plays exactly as it does now.
 - Below 30 cm the rule uses 30 cm. No maker publishes a map for a lamp hung closer.
 - Two lamps add up. A plant can't use more than 1, the same cap as today.
-- Burn counts the straight line from the lamp, so a low lamp burns the plant under it and not its neighbor.
+- Burn counts the straight line from the lamp. A starter lamp hung too low burns the plant under it and not its neighbor. The two strong ones, almost touching the leaves, burn the neighbor a little too.
 - Each lamp hangs at its own height. The lamps in one space share one timer, because a lamp left on breaks the night for [every flowering plant beside it](broken-nights.md). The closet and the tent each have their own.
 
 | Lamp above the plant | 14 cm to the side | 28 cm (the next pot) | 42 cm (a tent's end pot) |
@@ -235,7 +235,7 @@ Smallest first, each one playable or testable alone. **R** is rules, **P** is pa
 
 | | Step | Files | Done when |
 | --- | --- | --- | --- |
-| 1 R | **Light by place.** One new function; nobody calls it yet | `Plugins/FeloniousSim`: new `Growing/GrowLights.h` and `.cpp`, `Tests/GrowLightsTests.cpp`. `Tools/speed/models.csv` | The table of shares above comes out of a test. Under the lamp it equals today's rule exactly |
+| 1 R | **Light by place.** *Built.* One new function; nobody calls it yet | `Plugins/FeloniousSim`: new `Growing/GrowLights.h` and `.cpp`, `Tests/GrowLightsTests.cpp`. `Tools/speed/models.csv` | The table of shares above comes out of a test. Under the lamp it equals today's rule exactly |
 | 2 R | **The places and the numbers** | a new table `DT_GrowSpots` in `Data/Growing`, with its row struct, `DT_Equipment.csv` and `EquipmentRow.h`, `Tools/check-data.py`, `Tools/check-structs.py`, `Data/README.md`, `Data/row-structs.md`, `Tools/balance/LongGame.cpp` and `LongGameWorld.h` | The checks refuse a place that isn't in the closet or the tent. The long game is played again with shared lamps |
 | 3 R | **Regulars order bigger bags** ([the rule](#regulars-order-bigger-bags)). [Val](cheap-buyer-and-offers.md#building-it-small-pull-requests-smallest-first) comes on her own steps | `Economy/EconomyModel` and `EconomyDataRows`, their tests, the save's part for each regular ([PC6](save-plan.md#the-order-the-save-changes-merge-in)), `DT_Customers.csv`, `DT_PackageSizes.csv`, `DT_GameRules.csv`. Then the text and the bigger bag on the page: `Tools/prototype/core`, `web/phone.js`, as a second pull request | Two fair bags in a row bring a text for the next size, a noticed thin one goes back a size, and the weeks in the table above come out within a tenth. An ounce of Loud bud fetches half as much again as an ounce of Good. Before day 15 nothing changes |
 | 4 R | **A list of pots, with one in it.** Nothing looks different | `Tools/prototype/core`: `Game.h`, `World.h`, `Game.cpp`, `GameView.cpp`, `GameSave.cpp`; `interface.md`; `build/robot.mjs`; a game in `build/old-saves`. Web4 in the save plan | Every old save opens, and 100 robot runs give the same money as before |
