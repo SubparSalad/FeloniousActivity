@@ -9,6 +9,7 @@ to just after the title, every pull request would have failed for no reason anyb
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/380
 Commit: ec96ea95c4e5
 Title: The size check refused a page that showed its title before its pictures arrived
 Page: checks-and-scripts

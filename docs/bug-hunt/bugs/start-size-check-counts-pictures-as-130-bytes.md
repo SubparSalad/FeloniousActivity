@@ -9,6 +9,7 @@ green while the real start grew past its 450 KB.
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/380
 Commit: ec96ea95c4e5
 Title: Nothing tested that the size check weighs a picture GitHub never downloaded
 Page: checks-and-scripts
