@@ -149,10 +149,13 @@ The folders in `Tests/Fixtures/` hold saves made by the first version of each pa
 | `WeekVersion1` | A real save from the middle of a played week of version one, with every section version one wrote then |
 | `PhoneVersion1` | The phone's texts, read and unread, and the orders they are about |
 | `LaterVersion1` | Every system that came after: a plant with genes, a scale that drifted, learned recipes, gear, the stash, cash bricks, the bank, the case file, the crew and the road |
+| `LaterSystemsVersion1` | Pre-rolls, what the regulars remember, an arrest, the rival crew, the places rented and owned, the shops behind the fronts, the investigator's file and the deputy's hour |
 
 All but the played week are checked value by value. Version one's saves are also read and written again, and have to come out **byte for byte the same**: a later system may add a section, or a field that is left out while it holds nothing, but it can't change what version one saves.
 
 **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
+
+To freeze a new one, add a function to `Tests/SaveFixtureMaker.h` that gives its sections from the real writers, call `MakeFrozenSave` from the test that loads it, and run `SAVE_FIXTURE=add bash Tools/test-sim.sh` once. It writes only a file that isn't there yet, so it can never write over a frozen save.
 
 ## Heat in the save (demo version 2)
 

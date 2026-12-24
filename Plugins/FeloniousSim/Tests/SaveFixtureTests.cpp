@@ -12,6 +12,8 @@
 //     load as written down in its Values.txt.
 
 #include "SaveCoverageLists.h"
+#include "SaveExamples.h"
+#include "SaveFixtureMaker.h"
 #include "SaveSamples.h"
 #include "SaveTestStorage.h"
 #include "TestFramework.h"
@@ -19,11 +21,19 @@
 #include "Saving/BankSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
+#include "Saving/CustodySaveSections.h"
+#include "Saving/DeputySaveSections.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/FrontSaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/HeatSaveSections.h"
+#include "Saving/InvestigatorSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
+#include "Saving/PreRollSaveSections.h"
 #include "Saving/ProductSaveSections.h"
+#include "Saving/PropertySaveSections.h"
+#include "Saving/RegularsSave.h"
+#include "Saving/RivalSaveSections.h"
 #include "Saving/RoadSaveSections.h"
 #include "Saving/SaveSections.h"
 
@@ -296,4 +306,159 @@ SIM_TEST("save fixtures: the save in LaterVersion1 loads with every value it was
 		++Checked;
 	}
 	EXPECT_TRUE(Checked > 300 && Lines.size() == Got.size(), "Values.txt lists every section's values: " + std::to_string(Checked));
+}
+
+SIM_TEST("save fixtures: the save in LaterSystemsVersion1 loads with the values it was made with")
+{
+	// Writes the file only with SAVE_FIXTURE=add and only if it isn't there (SaveFixtureMaker.h).
+	SimTest::MakeFrozenSave(Fixtures() + "LaterSystemsVersion1/", &SimTest::LaterSystemsSections);
+	const FSections Loaded = Open("LaterSystemsVersion1");
+	EXPECT_TRUE(Loaded.size() == 8, "it holds eight sections");
+
+	// The names in the tables on the day it was made, so a table that changes can't break the test.
+	// A value that points at a table row is checked by its place in these lists.
+	const FCustodyNames Rows = {
+		{ "PublicDefender", "Bondsman", "Kai", "Mom", "Nadia", "Lenny", "Plumber", "Pruitt", "WrongNumber", "Friend", "Manager" },
+		{ "PayInFull", "Bondsman", "Supervised", "WaitInside", "FriendsPay", "FamilyPays", "CrewPays" },
+		{ "OddJob", "AskForALetter", "EveningClass", "HelpOut", "CourtClothes", "WriteAStatement", "SeizureHearing", "RentPaid", "SteadyWork", "NoStrikes", "Strike",
+			"CaughtLying", "SeenAgain" },
+		{ "PublicDefender", "Retained", "Yourself" },
+		{ "Dropped", "FirstOffender", "TimeServed", "Fine", "Probation", "CountyWeekend", "HouseArrest", "CountyTen", "CountyThirty", "PrisonTwo", "PrisonFive",
+			"PrisonEight", "PrisonFifteen" },
+		{ "HomeAgain", "NewsTravels", "DoreenKnows", "TheOffer", "OneBox", "RulingsCall", "LastNight", "CourtDay", "DetectiveSaysHi", "WrongFile", "OnTheList",
+			"BriefFame" }
+	};
+	const FRivalNames Streets = {
+		{ "Kilnside_Halcyon", "Kilnside_Brickyard", "Calder_Laundry", "Calder_Market", "Calder_Terrace", "Calder_Green", "Calder_Towers", "Calder_Yard" },
+		{ "Lenny", "Kai", "Nadia", "Stranger", "Referral", "Undercover" }
+	};
+	const std::vector<std::string> Places = { "Halcyon_4B", "Calder_House", "Calder_Laundromat", "Ropewalk_LockUp", "Ropewalk_GrowHouse", "Kilnside_StashHouse",
+		"Pellmoor_Bungalow", "Ropewalk_Warehouse", "Calder_FoodPitch", "Calder_NailSalon", "Kilnside_CornerStore", "Calder_Bar", "Ropewalk_Garage", "Quarry_CarWash",
+		"Quarry_CarLot", "Exchange_HalfwayRoom", "Exchange_Flat", "Ropewalk_BoatShed", "Harrow_Farm" };
+	const FFrontNames Businesses = {
+		{ "Drain", "CoinSlot", "Belt", "Latch", "Hose" },
+		{ "OddSock", "Ring", "CleanTwenty", "RunnyTwenty", "Teeth", "Harmonica", "HouseKey", "Letter", "PressersTicket", "Photo", "Marble", "Badge" },
+		{ "Ordinary", "BoilerOut", "StomachBug", "StreetFair", "NewTerm", "Rain", "Heatwave", "StreetWorks", "HolidayWeek", "Payday" },
+		{ "Hours_Late", "Hours_Early", "Machines_All", "Machines_Turns", "Soap_Pile", "Soap_Smell", "Chairs_Quiet", "Chairs_Why", "Lorna_Good", "Lorna_Count",
+			"Lorna_Fixed" },
+		{ "Polisher", "Sign", "ChangeMachine", "DropOffShelf", "CardReader" }
+	};
+	const FDeputyNames Leads = {
+		{ "Tip_2C", "Tip_1B", "NightNote", "Bin", "Neighbor_2D", "Doreen_4A", "Knock_1B", "Brewer_1B", "Knock_2C", "Lie_2C" },
+		{ "Cereal", "Boards", "Bed", "Bath" }
+	};
+
+	// One section, read by the game's own reader.
+	const auto Take = [&Loaded](std::uint16_t Kind, const char* Key, auto& Out, auto&& Read)
+	{
+		const auto Found = Loaded.find(FSectionId{ Kind, Key });
+		std::string Problem;
+		const bool bRead = Found != Loaded.end() && Read(Found->second, Out, Problem);
+		EXPECT_TRUE(bRead, "section " + std::to_string(Kind) + " loads: " + Problem);
+		return bRead;
+	};
+
+	PreRollSim::FPile Pile;
+	if (Take(Section::PreRolls, "Drawer", Pile, &ReadPreRolls))
+	{
+		EXPECT_TRUE(Pile.Count == 11 && Pile.Safety == 62.5f, "eleven pre-rolls in the drawer, not all of them clean");
+	}
+
+	FRegularsSave Regulars;
+	if (Take(Section::Regulars, "", Regulars, &ReadRegulars))
+	{
+		EXPECT_TRUE(Regulars.RandomState == 11562461410679941064ull && Regulars.Regulars.size() == 6, "six regulars and their random stream");
+		if (Regulars.Regulars.size() == 6)
+		{
+			const EconomySim::FRegular& Lenny = Regulars.Regulars[0].Regular;
+			EXPECT_TRUE(Regulars.Regulars[0].CustomerRow == "Lenny" && Lenny.Trust == 61.5 && Lenny.bHasBought && Lenny.LastPaidPerGram == 1025.5 && Lenny.Owed == 3500,
+				"what Lenny paid and owes");
+			EXPECT_TRUE(Lenny.Memories.size() == 2 && Lenny.Memories[0].Event == EconomySim::ETrustEvent::LightBag && Lenny.Memories[0].Minute == 13440
+				&& Lenny.Memories[0].Strength == 6.5 && Lenny.Memories[0].Detail == 3.2f && Lenny.Memories[0].LastSaidInTextDay == 11
+				&& Lenny.Memories[0].LastSaidAtDoorDay == 10 && Lenny.Memories[1].Event == EconomySim::ETrustEvent::OnTime && Lenny.Memories[1].Strength == 2.5,
+				"the light bag and the time you were on time");
+			EXPECT_TRUE(Regulars.Regulars[1].CustomerRow == "Kai" && Regulars.Regulars[1].Regular.Trust == 55 && Regulars.Regulars[5].CustomerRow == "Undercover"
+				&& Regulars.Regulars[5].Regular.Trust == 30, "and the others");
+		}
+	}
+
+	CustodySim::FCustody Custody;
+	if (Take(Section::Custody, "Player1", Custody, [&Rows](const FSection& In, CustodySim::FCustody& Out, std::string& Problem) { return ReadCustody(In, Rows, Out, Problem); }))
+	{
+		EXPECT_TRUE(Custody.Minute == 16440 && Custody.RandomState == 909090 && Custody.Phase == CustodySim::EPhase::OnBail && Custody.Convictions == 1
+			&& Custody.bEverMissedCourt && Custody.Lawyer == 1, "out on bail, with a lawyer");
+		EXPECT_TRUE(Custody.Docket.CaseNumber == 2 && Custody.Docket.ChargesBail == 1500000 && Custody.Docket.Bail == 1200000 && Custody.Docket.Paid == 60000
+			&& Custody.Docket.StillToPay == 60000 && Custody.Docket.CourtDay == 16 && Custody.Docket.Route == 1 && Custody.Docket.WorkDone[0] == 3
+			&& Custody.Docket.WorkDone[2] == 1 && Custody.Docket.SmallEvent[4] == 7 && Custody.Docket.SmallEventDay[5] == 7, "the case waiting for court");
+		EXPECT_TRUE(Custody.Terms.Days == 7 && Custody.Terms.Strikes == 1 && Custody.Terms.CallAt == 16740 && Custody.Terms.VisitAt == 17940
+			&& Custody.Sentence == 2 && Custody.InsideUntil == 25440 && Custody.FineOwed == 45000 && Custody.FinePaid == 5000 && Custody.FineDueAt == 20440,
+			"the rules of release, the sentence and the fine");
+	}
+
+	RivalSim::FRivals Rivals;
+	if (Take(Section::Rivals, "", Rivals, [&Streets](const FSection& In, RivalSim::FRivals& Out, std::string& Problem) { return ReadRivals(In, Streets, Out, Problem); }))
+	{
+		EXPECT_TRUE(Rivals.Minute == 16440 && Rivals.RandomState == 27182818 && Rivals.Cash == 512500 && Rivals.Grudge == 41.5f && Rivals.Respect == 12.25f
+			&& Rivals.Reliability == 0.8125f && Rivals.Price == 1.125f && Rivals.DaysSelling == 9, "the crew's money and what they think of you");
+		EXPECT_TRUE(Rivals.Blocks.size() == 2 && Rivals.Blocks[0].Row == 1 && Rivals.Blocks[0].Yours == 0.3125f && Rivals.Blocks[0].Theirs == 0.25f
+			&& Rivals.Blocks[0].SoldToday == 12000 && Rivals.Blocks[1].Row == 0 && Rivals.Blocks[1].Theirs == 0.5f, "two blocks");
+		EXPECT_TRUE(Rivals.Ties.size() == 2 && Rivals.Ties[0].Customer == 1 && Rivals.Ties[0].Strikes == 1 && Rivals.Ties[0].LastStrike == 13440
+			&& Rivals.Ties[1].Customer == 2 && Rivals.Ties[1].DaysAway == 6, "two customers they're after");
+		EXPECT_TRUE(Rivals.Pending.Move == RivalSim::EMove::LeanOnRegular && Rivals.Pending.At == 17880 && Rivals.Deal.bOn && Rivals.Deal.DaysKept == 10
+			&& Rivals.Deal.DaysLeft == 18 && Rivals.LastSitDown == 7 && Rivals.bOffered, "their next move and the deal");
+	}
+
+	PropertySim::FProperty Property;
+	if (Take(Section::Property, "", Property, [&Places](const FSection& In, PropertySim::FProperty& Out, std::string& Problem) { return ReadProperty(In, Places, Out, Problem); }))
+	{
+		EXPECT_TRUE(Property.Minute == 16440 && Property.Home == 1 && Property.InsideUntilDay == 4 && Property.PayThisWeek == 41000 && Property.ProvenPay.size() == 3
+			&& Property.ProvenPay[0] == 88000 && Property.ProvenPay[2] == 91234, "home and proven pay");
+		EXPECT_TRUE(Property.Places.size() == 3 && Property.Places[0].Row == 0 && Property.Places[0].Hold == PropertySim::EHold::Rented
+			&& Property.Places[2].Row == 3 && Property.Places[2].NotBeforeDay == 52, "the studio and the lost lock-up");
+		if (Property.Places.size() == 3)
+		{
+			const PropertySim::FPlace& House = Property.Places[1];
+			EXPECT_TRUE(House.Row == 1 && House.Hold == PropertySim::EHold::Owned && House.Deposit == 5000 && House.bHoles && House.Searches == 1
+				&& House.NextBillDay == 15 && House.Owed == 24212 && House.OutDay == 64 && House.LoanLeft == 11183250 && House.LoanPerWeek == 17190
+				&& House.bStreetMoney, "the mortgaged house and what is owed on it");
+		}
+	}
+
+	FrontSim::FFronts Fronts;
+	if (Take(Section::Fronts, "Player1", Fronts, [&Businesses](const FSection& In, FrontSim::FFronts& Out, std::string& Problem) { return ReadFronts(In, Businesses, Out, Problem); }))
+	{
+		EXPECT_TRUE(Fronts.Minute == 16440 && Fronts.AwayUntilDay == 14 && Fronts.RandomState == 0xFEDCBA9876543210ull && Fronts.Shops.size() == 1, "one shop");
+		if (Fronts.Shops.size() == 1)
+		{
+			const FrontSim::FShop& Shop = Fronts.Shops[0];
+			EXPECT_TRUE(Shop.Front == 1 && Shop.WordPercent == 71.25f && Shop.Care == 82.5f && Shop.Served == 88 && Shop.TurnedAway == 5 && Shop.CareSum == 361.5
+				&& Shop.WrittenIn == 41000 && Shop.WaitingCents == 23400, "the shop's week");
+			EXPECT_TRUE(Shop.Broken.size() == 2 && Shop.Broken[0].Machine == 3 && Shop.Broken[0].bOld && Shop.Broken[1].Machine == 17 && Shop.Broken[1].Fault == 2
+				&& Shop.Broken[1].FixedOn == 14 && Shop.News == 1 && Shop.NextNews == 2 && Shop.FindsSeen == 0b1011 && Shop.FindsHeld == 0b0010,
+				"the dead machines, the news and the finds");
+			EXPECT_TRUE(Shop.Visit.Step == FrontSim::EVisitStep::Here && Shop.Visit.Day == 12 && Shop.Visit.Asked.size() == 2 && Shop.Visit.Asked[0].Question == 2
+				&& Shop.Visit.Asked[1].Question == 4 && Shop.Visit.Asked[1].Answer == FrontSim::EAnswered::Waiting, "the visit and its questions");
+		}
+	}
+
+	InvestigatorSim::FFile File;
+	if (Take(Section::Investigator, "Player1", File, &ReadInvestigator))
+	{
+		EXPECT_TRUE(File.Minute == 16440 && File.FirstDay == 2 && File.UsedThroughDay == 3 && File.TrailCount == 2 && File.Trail[0].Day == 4
+			&& File.Trail[0].Shown == 90000 && File.Trail[0].Pay == 25000 && File.Trail[1].Day == 9 && File.Trail[1].Shown == 1100000, "the paper trail");
+		EXPECT_TRUE(File.Stage == InvestigatorSim::EStage::Asking && File.CaseNumber == 2 && File.DueMinute == 19440 && File.LetterDay == 10
+			&& File.Amount == 1150000 && File.Explained == 460000 && File.bAccountant && File.SettledMinute == 12440 && File.BooksReadMinute == 14440,
+			"and where the inquiry stands");
+	}
+
+	DeputySim::FHour Hour;
+	if (Take(Section::Deputy, "", Hour, [&Leads](const FSection& In, DeputySim::FHour& Out, std::string& Problem) { return ReadDeputy(In, Leads, Out, Problem); }))
+	{
+		EXPECT_TRUE(Hour.Phase == DeputySim::EPhase::Searching && Hour.Shift == 2 && Hour.BlocksLeft == 1 && Hour.AsksLeft == 1 && Hour.Hide == 2 && Hour.Notice == 3
+			&& Hour.bKnowsSpot && Hour.Patience == 1 && Hour.SecondsLeft == 70, "the middle of the search");
+		EXPECT_TRUE(Hour.bWorked[0] && Hour.bWorked[3] && Hour.bWorked[6] && !Hour.bWorked[1] && Hour.bChecked[0] && Hour.Items[0] == 1 && Hour.Items[3] == 4
+			&& Hour.bCleared && Hour.bLieCaught && Hour.bPartnerSent && Hour.bFound[static_cast<int>(DeputySim::EFind::Plants)]
+			&& Hour.bFound[static_cast<int>(DeputySim::EFind::Cash)] && Hour.Ending == DeputySim::EEnding::LetGo && Hour.Random.State == 3415345430u,
+			"what was looked into, what was found and how it ended");
+	}
 }
