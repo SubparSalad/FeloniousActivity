@@ -10,3 +10,4 @@ Choices made without asking on 23 December 2026, while unfinished work from paus
 | Selling at their door | The game has to ask first if you're really there | The selling rules don't know where anybody is, and keeping it that way keeps them simple | Teach the selling rules about places |
 | A saved delivery the road has lost | They come to you instead | You keep the sale, and nobody waits for a run you can't make | Count it as missed |
 | The notice for the flyer in the hallway | The flyer goes up five minutes after the notice | They used to come in the wrong order | Both at the same minute |
+| Where the hour's heat report gets "the level before" | The level the last report gave, kept in the save | A sale and closing the game right after can't hide a change | Work it out again after loading, and miss one now and then |
