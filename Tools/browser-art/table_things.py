@@ -518,8 +518,9 @@ def phone():
     move = stand(things, table.SPOTS["phone"], 94)
     sheen(.34)
     # The model stands on end: turned a quarter, its top is to the left and its sides are near and far.
+    # So the screen's top left as you see it (far and left) is the model's right side at its top.
     wide, long, z = .033 * PHONE_SIZE[0], .070 * PHONE_SIZE[1], .0081 * PHONE_SIZE[2]
-    return {"faces": {"screen": face(*(move @ Vector(p) for p in ((-wide, long, z), (-wide, -long, z), (wide, -long, z), (wide, long, z))))}}
+    return {"faces": {"screen": face(*(move @ Vector(p) for p in ((wide, long, z), (wide, -long, z), (-wide, -long, z), (-wide, long, z))))}}
 
 
 BAG_SIZE = (1.08, 1.24, 1.12)
