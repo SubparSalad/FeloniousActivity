@@ -4,6 +4,7 @@ it. Now the trim screen notes which plant the cuts came from, and a new plant st
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/414
 Commit: 3995c5e5b6fe
 Title: A new plant could start half trimmed
 Page: browser-runs
