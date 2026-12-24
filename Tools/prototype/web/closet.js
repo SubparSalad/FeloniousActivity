@@ -125,6 +125,7 @@ export function createCloset(game) {
 
     build: () => `
       <defs>${LIGHT_DEFS}
+        <filter id="closet-unlit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.22 0 0 0 0.067 0 0.22 0 0 0.067 0 0 0.22 0 0.067 0 0 0 1 0"/></filter>
         <linearGradient id="closet-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4232"/><stop offset="0.65" stop-color="#3a352c"/><stop offset="1" stop-color="#2b2925"/></linearGradient>
         <clipPath id="closet-inside"><rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}"/></clipPath>
       </defs>
@@ -156,6 +157,13 @@ export function createCloset(game) {
       stage.update(ui);
       // While the drawn door is shut, closet.css takes what is behind it away at once in that fade.
       root.classList.toggle('door-shut', !view.closet.opened);
+      // The lamp's timer is a flat drawing over the pictures (nights/dial.js), so their dark doesn't
+      // reach it: with the lamp off it is dimmed here, or it glows in an unlit closet. A filter in
+      // the drawing itself, because not every phone browser dims a drawn group from a style sheet.
+      // Set only when it changes: this runs ten times a second.
+      const timer = root.querySelector('[data-part="timer"]');
+      const dim = lamp.on ? 'none' : 'url(#closet-unlit)';
+      if (timer && timer.getAttribute('filter') !== dim) timer.setAttribute('filter', dim);
       if (stage.ready && !stage.shown && !stage.fading) {
         const calm = document.documentElement.classList.contains('calm');
         stage.fading = true;
@@ -187,14 +195,15 @@ export function createCloset(game) {
         <path d="M-300 ${FLOOR} H660" stroke="#1c1f24" stroke-width="3"/>`);
       paint(root, 'frame', 'drawn', () => `<rect x="88" y="${CEILING - 8}" width="262" height="${FLOOR - CEILING + 8}" fill="#565d68"/>
         <g data-inside><rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}" fill="url(#closet-back)"/>
-        <path d="M96 ${FLOOR} L120 462 H320 L342 ${FLOOR} Z" fill="#23211d"/></g>
-        <path d="M-300 474 C-120 478 20 486 104 480" fill="none" stroke="#16181b" stroke-width="3"/>`);
+        <path d="M96 ${FLOOR} L120 462 H320 L342 ${FLOOR} Z" fill="#23211d"/>
+        <path d="M96 480.52 C98.72 480.36 101.39 480.19 104 480" fill="none" stroke="#16181b" stroke-width="3"/></g>
+        <path d="M-300 474 C-125.6 477.88 11.25 485.51 96 480.52" fill="none" stroke="#16181b" stroke-width="3"/>`);
       paint(root, 'fittings', 'drawn', () => `<rect x="262" y="${SHELF_Y}" width="80" height="7" fill="#6b6455"/>
         <path d="M270 ${SHELF_Y + 7} l0 14 l10 -14 Z" fill="#544e42"/>
         <rect x="266" y="${BOX_Y}" width="72" height="${FLOOR - BOX_Y}" fill="#8a7455" stroke="#a88f6b"/>
         <path d="M302 ${BOX_Y} V${FLOOR}" stroke="#a88f6b" stroke-width="5" stroke-opacity="0.5"/>`);
       paint(root, 'clock', view.clock.minute, () => art.clock(view.clock.minute));
-      paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, page.sprout, page.stageGlow, page.grew], () => {
+      paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, pot.maleFlowers, pot.malesOpen, pot.waitingForNight, page.sprout, page.stageGlow, page.grew], () => {
         if (!pot.planted) { topY = 0; return ''; }
         const drawn = drawPlant(pot);
         topY = drawn.topY;
