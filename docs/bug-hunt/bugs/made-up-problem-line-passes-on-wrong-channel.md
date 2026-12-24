@@ -21,7 +21,7 @@ Every line of dialogue names a speaker, a channel (a thought, a text and so on) 
 
 ```diff
 @@ story.py @@
-+ starts = {start for _, start, _, _ in PROBLEM_LINES} - {"Journal_"}
++ starts = {start for _, start, _, _ in PROBLEM_LINES} - {"Journal_"}  # a set, so "Advice_" is tried once
   for row in barks:
 +     for start in starts:
 +         if row["Situation"].startswith(start) and row["Situation"][len(start):] not in problems:
