@@ -15,15 +15,20 @@ Page: browser-controls
   .caller-off {
     animation: leave 0.65s ease-in 1 forwards;
   }
-  ...
+```
+
+These lines are still there; what was missing is a second rule for calm mode. A style sheet is a list of rules: which things on the page they're for, then how those things look or move. `.caller-off` is the stand-in's drawing once you've sent the caller away, and `animation: leave …` moves it 70 px sideways while it fades out.
+
+Choosing Reduced camera movement, which a phone set to reduce motion starts on, puts the word `calm` on the whole page. Rules that start `:root.calm` then apply, and there is a list of them that switch movements off. The slide into the doorway (`.caller`) was on that list. The slide out wasn't.
+
+## What fixed it
+
+```diff
+@@ Tools/prototype/web/style.css @@
 + :root.calm .caller-off {
 +   animation: none;
 +   opacity: 0;
 + }
 ```
 
-A style sheet is a list of rules: which things on the page they're for, then how those things look or move. `.caller-off` is the stand-in's drawing once you've sent the caller away, and `animation: leave …` moves it 70 px sideways while it fades out. `opacity` is how solid something looks, from 1 (all there) to 0 (unseen).
-
-Choosing Reduced camera movement, which a phone set to reduce motion starts on, puts the word `calm` on the whole page. Rules that start `:root.calm` then apply, and there is a list of them that switch movements off. The slide into the doorway (`.caller`) was on that list. The slide out wasn't.
-
-The new rule needs both lines. The fade is part of the movement, so `animation: none` alone would stop the slide and also the fade, leaving the caller standing in the doorway until the game took the drawing away. `opacity: 0` hides them at once instead. It wins over the older rule because its name is more exact.
+The new rule needs both lines. The fade is part of the movement, so `animation: none` alone would stop the slide and also the fade, leaving the caller standing in the doorway until the game took the drawing away. `opacity` is how solid something looks, from 1 (all there) to 0 (unseen), so `opacity: 0` hides them at once instead. It wins over the older rule because its name is more exact.
