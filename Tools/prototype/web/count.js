@@ -48,11 +48,12 @@ export function createCounter({ switches = ONLINE, allowed = () => true, send = 
     noted,
     // Called as the page opens, and again each time the player returns to it.
     opened(visitDays) {
-      if (!on() || visitDays <= days) return;
-      days = visitDays;
+      const now = Math.max(visitDays, 1); // on a first visit the page says 0 until a run starts
+      if (!on() || now <= days) return;
+      days = now;
       done.clear(); // a new day on a page left open counts like a new opening
       once('opened');
-      if (visitDays > 1) once('came-back');
+      if (now > 1) once('came-back');
     },
     // `book` is the game's view.book. Its `counts` is false in a Sandbox run.
     note(moment, book) {

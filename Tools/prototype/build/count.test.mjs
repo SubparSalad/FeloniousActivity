@@ -76,6 +76,12 @@ async function pretendBrowser(origin, fetch, run) {
 }
 
 const steps = {
+  'a first visit, which the page knows as day 0 until a run starts, is one opening'() {
+    const { counter, sent } = watched();
+    counter.opened(0);
+    counter.opened(1);
+    same(sent, ['opened'], 'sent');
+  },
   async 'its Off switch is in the settings only while the counter is on'() {
     const { ROWS } = await load('settings.js');
     same(ROWS.some((row) => row.key === 'CountVisits'), false, 'the page we build shows the Off switch');

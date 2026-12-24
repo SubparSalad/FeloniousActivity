@@ -23,7 +23,7 @@ const CSS = `
 .age .title-top p { margin-top: 12px; }
 .age h1, .age p { text-wrap: balance; } /* no single word left on the last line */
 .age h1:focus { outline: none; } /* focus is only there so a screen reader reads it out */
-/* A phone held sideways: a smaller heading, so both answers are in view. */
+/* A low, wide window on a computer: a smaller heading, so both answers are in view. */
 @media (orientation: landscape) and (max-height: 520px) {
   .age.title h1 { margin-top: 0; font-size: min(calc(var(--fs-title) * 1.15), 36px); }
   .age .title-top p { margin-top: 6px; }

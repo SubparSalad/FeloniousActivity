@@ -153,7 +153,7 @@ if (mode === 'values') {
     `Total size: ${size(total)}`,
     `Biggest file: ${biggest.name}, ${size(biggest.bytes)}`,
     `Switches on: ${on.length ? on.join(', ') : 'none: this folder counts nothing and shows no ads'}`,
-    ...(asleep.length ? [`Not in the game yet, so on or off makes no difference: ${asleep.join(', ')}`] : []),
+    ...(asleep.length ? [`Not in the game yet, so these don't count, show or ask anything: ${asleep.join(', ')}`] : []),
     ...dressed,
     ...left,
   ].join('\n') + '\n');

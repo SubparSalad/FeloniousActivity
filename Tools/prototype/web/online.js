@@ -14,7 +14,7 @@ export const ONLINE = Object.freeze({
   counter: '', // where the counts go. Empty: nothing is counted
   adSpot: 'off', // one of AD_SPOTS
   pcGame: '', // the page our own card opens
-  ageQuestion: false, // asks once, on the title screen, whether the player is an adult
+  ageQuestion: false, // asks once, before the title screen, whether the player is an adult
 });
 
 const isAddress = (text) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(text);

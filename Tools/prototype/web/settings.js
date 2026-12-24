@@ -101,8 +101,9 @@ export function createSettings() {
       keep({ [key]: value });
       apply();
     },
+    // Whoever switched the counter off has to switch it on again themselves.
     reset() {
-      Object.assign(values, firstValues());
+      Object.assign(values, firstValues(), values.CountVisits === false && { CountVisits: false });
       keep({ ...values });
       apply();
     },
@@ -112,6 +113,8 @@ export function createSettings() {
       uses = {};
       apply();
     },
+    // For the counter (count.js). An Off pressed in another tab counts here at once.
+    mayCount: () => Boolean(values.CountVisits) && store.read(KEY)?.values?.CountVisits !== false,
     onChange: (listener) => listeners.push(listener),
     apply,
     textScale: () => values.TextSize / 100,

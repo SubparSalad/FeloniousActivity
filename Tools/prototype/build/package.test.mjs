@@ -81,6 +81,20 @@ console.log('  ✓ All switches off: the folder is made, and made again, without
 
 works(['--from', base, '--values', valuesFile(FULL), out]);
 check(same((await switchesOf(out)).ONLINE, FULL), 'A full set did not arrive as it was written');
+
+// The counter's Off switch has to be in the settings of a page that counts, and an Off has to hold.
+const kept = new Map();
+globalThis.window = {};
+globalThis.document = { documentElement: { style: { setProperty() {} }, classList: { toggle() {} } } };
+globalThis.localStorage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+const { ROWS, createSettings } = await import(pathToFileURL(join(out, 'settings.js')).href);
+check(ROWS.some((row) => row.key === 'CountVisits'), 'A page that counts has no Off switch in its settings');
+const [here, otherTab] = [createSettings(), createSettings()];
+check(here.mayCount() && otherTab.mayCount(), 'A page that counts starts with counting off');
+here.set('CountVisits', false);
+check(!here.mayCount() && !otherTab.mayCount(), 'Off pressed in one tab has to hold in the other');
+here.reset();
+check(!here.mayCount() && !createSettings().mayCount(), '"Put everything back" switched counting on again');
 const odd = {
   ...FULL,
   contact: 'o\'b"`${x}</script>\\@example.com',
@@ -96,7 +110,7 @@ console.log('  ✓ A full set arrives, and quotes and </script> stay plain text'
 // ---- A switch that is on, while main.js hasn't been given the piece it is for, changes nothing.
 // ---- Somebody who turned it on has to hear that.
 
-const NOT_YET = 'Not in the game yet, so on or off makes no difference: ';
+const NOT_YET = "Not in the game yet, so these don't count, show or ask anything: ";
 const asleep = join(scratch, 'asleep');
 const unwired = copyOfBase();
 const mainFile = join(unwired, 'main.js');
