@@ -62,6 +62,10 @@ assert.equal(near.burn, `burning! under ${rules.lamp.burnGapCm}`);
 // A tall plant holds the pictured lamp higher than the game's height: the tag stays over that one.
 assert.ok(lampTag(view, rules, 214).y + TAG.high <= 214 - 28, 'over the lamp as it is pictured');
 
+// Where the run has a timer, its "Set" chip is on the wall down from y 282 on the smallest phone: a low lamp's tag stops over it.
+const timed = lampTag({ ...view, dial: {} }, rules);
+assert.ok(timed.y + TAG.high <= 282 && timed.y < near.y, `over the timer's chip (${timed.y})`);
+
 // With the lamp off nothing burns, and the tag is dimmed by the closet's own filter, the way the timer is.
 const drawing = createCloset({}).build(); // before the pretend page: with one, the closet asks for its pictures
 globalThis.document = { createElement: () => ({}), head: { appendChild() {} } };
