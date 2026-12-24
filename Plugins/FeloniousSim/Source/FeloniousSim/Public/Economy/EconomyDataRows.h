@@ -230,7 +230,7 @@ struct FELONIOUSSIM_API FGradePriceRow : public FTableRowBase
 	FString Notes;
 };
 
-/** One row of DT_Seeds: a strain as the shop sells it. The row name matches its row in DT_PlantStrains. */
+/** One row of DT_Seeds: a strain as the shop sells it. Strain says which row of DT_PlantStrains it grows. */
 USTRUCT(BlueprintType)
 struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 {
@@ -248,6 +248,10 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	FText DisplayName;
 
+	/** The row in DT_PlantStrains that grows from it. Two rows can share one: a feminized packet and a regular one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	FName Strain;
+
 	/** Price of one seed, in dollars. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	float PriceUSD = 0.f;
@@ -259,6 +263,10 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	/** Chance in percent that a seed grows a female plant. Males make no product (#292). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
 	float FemaleChancePercent = 99.f;
+
+	/** Loose or regular seed: every seed takes its chances, even where packets come true to type (DT_GeneticsRules' bTrueToType). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	bool bMixed = false;
 
 	/** Its smell family, which customers' PreferredScent compares against. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
@@ -533,7 +541,9 @@ enum class EEconomyOrderStatus : uint8
 	/** Knocking. Hand over a bag, or send them away. */
 	AtDoor,
 	/** They made a counter-offer: hold your price or meet in the middle. */
-	Haggling
+	Haggling,
+	/** They want a discount by text, and wait for your answer. Nothing makes one yet. */
+	PushedByText
 };
 
 UENUM(BlueprintType)
@@ -646,7 +656,7 @@ struct FELONIOUSSIM_API FEconomyOrderView
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	int64 VisitMinute = 0;
 
-	/** While haggling: your price for the bag, in dollars. */
+	/** From your yes on: the agreed price for the bag, in dollars. 0 before that. */
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	float AskUSD = 0.f;
 
@@ -886,6 +896,8 @@ struct FELONIOUSSIM_API FEconomyEvent
 	int32 Count = 0;
 };
 
+struct FHaggleRulesRow; // Economy/HaggleRows.h
+
 namespace EconomyRows
 {
 	/**
@@ -897,10 +909,13 @@ namespace EconomyRows
 	 * PlayAsVersion, when above 0, loads the customers, bag sizes, grades and trust rows of
 	 * that demo version instead, for trying a version before its preset exists. Bills stay at
 	 * the preset's version. The automated tests load the CSV files the same way (Tests/EconomyData.h).
+	 * Haggling is filled when HaggleRules and HaggleReasons (Economy/HaggleRows.h) are given; a preset
+	 * with bDiscountTries on needs both.
 	 */
 	FELONIOUSSIM_API bool BuildSetup(const FGameRulesRow& Rules, const UDataTable* Customers, const UDataTable* PackageSizes,
 		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems,
-		const FTrustRulesRow* TrustRules = nullptr, const UDataTable* TrustEvents = nullptr, int32 PlayAsVersion = 0);
+		const FTrustRulesRow* TrustRules = nullptr, const UDataTable* TrustEvents = nullptr, int32 PlayAsVersion = 0,
+		const FHaggleRulesRow* HaggleRules = nullptr, const UDataTable* HaggleReasons = nullptr);
 
 	/** The Situation name in DT_Barks for a model line, or None. */
 	FELONIOUSSIM_API FName LineName(EconomySim::ELine Line);

@@ -1,6 +1,6 @@
 # M16. The price at the door
 
-**The director's idea, 23 December 2026,** worked out in full. This page is the design. Steps 3 and 4 of [Build it small](#build-it-small), the rules by themselves and the lines, are built, and nothing in the game uses them yet. One small part, the price fixed at the yes, is for every version. The rest sits behind a switch that starts in the browser game, so version one (the `VersionOne` row) keeps its plain haggle. The director's words and the picks behind this page are in [Answers from the cards](../to-review/open-choices.md#prices-discounts-and-fat-bags) and [To review: price haggling](../to-review/price-haggling.md).
+**The director's idea, 23 December 2026,** worked out in full. This page is the design. Steps 1 to 5 of [Build it small](#build-it-small) are built. Step 1, the price fixed at the yes, is for every version, and the selling model and the browser game do it now. Steps 3 to 5, the rules, the lines and the pushes in the selling model with their save, sit behind `bDiscountTries` in `DT_GameRules`, which is off in every preset, so nobody sees them yet. The rest sits behind a switch that starts in the browser game, so version one (the `VersionOne` row) keeps its plain haggle. The director's words and the picks behind this page are in [Answers from the cards](../to-review/open-choices.md#prices-discounts-and-fat-bags) and [To review: price haggling](../to-review/price-haggling.md).
 
 **In one line:** you name a price and they say yes, and now and then somebody tries to change it anyway; and because you filled the bag, you know better than they do whether they have a point.
 
@@ -57,6 +57,7 @@ The rules lean on these. Most of the research isn't about sales at an apartment 
 - When you say yes, the order keeps the price: your price per gram, times the size they asked for, in whole dollars.
 - Changing your price later only counts from the next yes. Raising it just before the knock was the best trick in [the third play test](../to-review/play-test-3.md), and that stops working. You can still change it between one yes and the next, and [Risks](#risks) says what that earns.
 - When offering a customer less by text gets built, the deal is for the size you both agreed.
+- **One price dial, for every size.** You name one price per gram. When regulars start [ordering halves and ounces](../proposals/lamps-and-gear.md#regulars-order-bigger-bags), those two go at half of it, and half of what they usually pay and of the most they'd pay, so $10 on the phone is right or wrong in the same way for every bag. The half is a new column in `DT_PackageSizes`, `PriceShare`: 1 up to a quarter, 0.5 above it. A half of Good bud is then $63 for Lenny, $70 for Kai and $81 for Nadia, and an ounce $126 and $140, which averages out to that page's $72 and $132.
 - A call, or a deal made in person, ends in the same place: one order with one agreed price. Only texts are in the demo.
 
 - By text they only agree to a number. They haven't seen the bud, so a price that's too much for it is settled at the door, as today.
@@ -77,7 +78,7 @@ About a third of the pushes come by text right after your yes, judged against or
 
 **At the door, the game checks in this order and stops at the first that fits:**
 
-1. The bag is far too thin, or moldy: refused, and the deal stands. Built.
+1. The bag is far too thin, or moldy: refused, and the deal stands. Built, though no bag is refused for mold yet, because `RefuseBelowSafety` is 0 in every version.
 2. You charged for the extra and they say no: back to the agreed price ([rule 5](#5-fat-bags-and-thin-bags)).
 3. The price is over their limit for this bud: one last offer, or they leave. Built.
 4. The bag shows it's thin and you're charging the agreed price: they say so. This isn't a push, so it can come after one.
@@ -107,7 +108,7 @@ If your price is above what they usually pay, that is the reason, and they offer
 
 **Not in the table, on purpose.** "Can I pay you later?" is credit, already built for demo version 3. "Knock some off, I'm buying more" is a real one too, and waits until customers order different sizes.
 
-**True or bluff matters when you hold.** Somebody who really is short may leave. Somebody who tried their luck nearly always pays.
+**True or bluff matters when you hold.** Somebody who really is short may leave. Somebody who tried their luck always pays.
 
 ### 4. Three answers
 
@@ -117,11 +118,11 @@ If your price is above what they usually pay, that is the reason, and they offer
 | **Meet in the middle** | Always a sale, halfway between, in whole dollars, plus the seller's Charm later on | You're not sure |
 | **Let them have it** (new) | Always a sale, at their price. If a reason from the table was true, they come back a little sooner | You know it's true, or you owe them one |
 
-**The chance they leave when you hold** is their own `WalkAwayChanceAtLimit`, times a push strength: the reason's `WalkPush` when it's true, a quarter of that when it's a bluff, or, for a price above their usual, how far it is toward their limit (the built rule). It never goes over 90%.
+**The chance they leave when you hold** is their own `WalkAwayChanceAtLimit`, times a push strength: the reason's `WalkPush` when it's true, nothing when it's a bluff, or, for a price above their usual, how far it is toward their limit (the built rule). It never goes over 90%.
 
-**A bag that shows it's thin is different.** There's no middle, because they're holding the proof. You charge what it weighs, or you hold, with the push strength at `CaughtWalkPush`: about four in ten Lennys leave, and nearly every Kai and Nadia.
+**A bag that shows it's thin is different.** There's no middle, because they're holding the proof. You charge what it weighs, or you hold, with the push strength at `CaughtWalkPush`: about four in ten Lennys leave, and nearly every Kai and Nadia. If your price is above their usual, what the bag weighs is counted from their usual price. Otherwise a dear price on a thin bag would pay better than on a full one.
 
-A push by text works the same way. If you haven't answered by the hour they come, silence counts as holding your price.
+A push by text works the same way. If you haven't answered by the hour they come, silence counts as holding your price. **So does silence at the door:** when their wait runs out in the middle of a push, you held, and the same roll says whether they pay for the bag you offered or leave. Today a haggle left alone ends with nothing lost, which would make waiting the free way out.
 
 ### 5. Fat bags and thin bags
 
@@ -134,7 +135,9 @@ The bag in your hand says what the scale said, such as "3.1 g, 0.4 under". Withi
 | **Thin bag** | You're overcharging. They may notice, now or at home | An honest discount. They thank you, and nobody is cheated |
 | **Fat bag** | A gift. They come back sooner | You ask for the extra. They say yes or no |
 
-**Will they pay for the extra?** Only if it's at most a quarter more than they asked for, their budget covers it, they aren't buying on credit, and the roll is under their `TakesExtraChance`. After a no, the two of you are back at the agreed price: hand the fat bag over anyway, or go and fill another while they wait.
+**Will they pay for the extra?** Only if it's at most a quarter more than they asked for, their budget covers it, they aren't buying on credit, and the roll is under their `TakesExtraChance`. After a no, the two of you are back at the agreed price: hand the fat bag over anyway, or go and fill another while they wait. Handing it over then earns no "sooner", because you asked money for it first. It still makes up for a thin bag.
+
+**Extra they pay for fills them up too.** A bag with a quarter more in it uses up a quarter more of what they want, so the next order comes a little later. Without this, filling every bag over and asking for the extra was free money: $562 in two weeks against $513.
 
 **Do they notice a thin bag?**
 
@@ -155,12 +158,19 @@ The price uses **the scale's reading**, because that is what you both can see. N
 | --- | --- | --- |
 | A thin bag at the agreed price, and they found out | Half an order later | `LastWasLight` is true, and they're likelier to push |
 | A thin bag they saw at the door, then paid for by weight | No change | They still remember, so they're likelier to push |
-| A fat bag at the agreed price | Up to a quarter of an order sooner. The whole quarter from 10% extra, less below, nothing within their tolerance | Forgives a thin one, past their tolerance |
+| A fat bag at the agreed price | Up to a quarter of an order sooner. The whole quarter when the extra is a quarter of their usual order, less below, nothing within their tolerance | Forgives a thin one, past their tolerance |
+| A fat bag they paid the extra for | Later, by the share of their usual order that the extra was | Forgives a thin one |
+| A fat bag at the agreed price, after they turned down paying for the extra | No change | Forgives a thin one, past their tolerance |
 | You let them have it, and the reason was true | A quarter of an order sooner | Forgives a thin one |
 | A fair bag, or a thin one you priced by weight yourself | No change. If your scale read too much, it counts as a thin bag | Forgives a thin one |
 | A thin bag they never noticed | No change | No change: it makes up for nothing |
 
-This uses the number the game already keeps for how much each customer wants to buy (`Urge`), so it needs no new system. Where trust is on, from demo version 3, trust does this job instead and the `Urge` changes are off, so nothing counts twice. The weekly budget still caps what anyone spends.
+This uses the number the game already keeps for how much each customer wants to buy (`Urge`), so it needs no new system. Where trust is on, from demo version 3, trust does this job instead and the `Urge` changes are off, so nothing counts twice. Extra they paid for is the exception: it fills them up with trust on or off.
+
+- **Buying never leaves them wanting more than before.** Whatever the thanks add up to, they stop at the size of the order they just had filled.
+- **What they want is counted in their usual order,** the way offering a customer less counts it: half of their usual bag uses up half.
+- **The weekly budget is a gate, not a cap.** They text when what's left covers their usual bag. What they pay then comes off it, and it stops at zero, so a dear bag can cost a few dollars more than was left. Paying for extra is stricter: only when the budget covers all of it.
+- **What a fair bag is,** wherever another page counts them, such as the two in a row that bring [a bigger order](../proposals/lamps-and-gear.md#regulars-order-bigger-bags): any bag that forgives a thin one in the table above. A thin one they found out about starts the count over. One they never noticed doesn't count and doesn't start it over.
 
 ### 7. Who does what
 
@@ -245,14 +255,14 @@ Starting values. All are assumptions.
 | --- | --- | --- |
 | `TextShare` | 0.35 | Share of pushes that come by text |
 | `AfterThinBag` | 0.35 | Added to the chance of a push after a thin bag they noticed |
-| `BluffWalkShare` | 0.25 | How much of the walk chance is left when it was a bluff |
+| `BluffWalkShare` | 0 | How much of the walk chance is left when it was a bluff. At 0, a bluffer you hold always pays |
 | `CaughtWalkPush` | 4 | The push strength when a bag is thin enough to see and you hold |
 | `MostWalkChance` | 0.9 | The walk chance never goes above this |
 | `FairBagGrams` | 0.1 | On the scale's reading: this close is a fair bag |
 | `EyeNoticeShare` | 0.2 | This much short shows at the door |
 | `MostExtraShare` | 0.25 | More extra than this, and nobody pays for it |
 | `ThinBagUrge` | -0.5 | Added to how much they want to buy, in orders, when they find out |
-| `FullGiftShare` | 0.1 | This much extra earns the whole `FatBagUrge` |
+| `FullGiftShare` | 0.25 | This much of their usual order as extra earns the whole `FatBagUrge` |
 | `FatBagUrge` | 0.25 | The same, after a gift |
 | `KindUrge` | 0.25 | The same, after you give in to a true reason |
 
@@ -291,10 +301,23 @@ A small copy of the selling rules played 1,500 fortnights for each row: three re
 What that says:
 
 - **The new rules hardly move the money**: $478 against $475. So the $160 rent should still be safe, which step 10 has to prove.
-- **Holding and meeting in the middle come out even**, so reading the person is what decides it. Always giving in costs about $17.
+- **Holding and meeting in the middle come out even.** Always giving in costs about $17 at $10 a gram. At each customer's own usual price it earns 1% more, because they come back sooner.
 - **Cheating doesn't pay as a habit, and does when you're short.** That's the temptation the idea needs. Being greedy enough to be seen never pays, and shorting only Kai changes nothing you'd notice in two weeks.
 - **At $9 a gram, where nobody finds it dear,** there were 1.3 pushes in 9 orders, and a third of them were bluffs. That is "every now and again".
-- **Gifts of extra** cost money when bud is scarce ($445 against $478). With more bud than orders they brought in $615 against $513, using 18 g more, so about $6 a gram. The buyer who will take leftovers is set to pay $4 in the full demo's row, and isn't built. A generous seller with too much is right to be generous.
+- **Gifts of extra** cost money when bud is scarce ($445 against $478). With more bud than orders they brought in $581 against $513, about $5 a gram. The buyer who will take leftovers is set to pay $4 in the full demo's row, and isn't built. A generous seller with too much is right to be generous.
+
+**Measured again on 24 December 2026,** after [the exploit hunt](../research/exploit-hunt.md) found ways to earn for nothing. Same small copy, with step 5's newest rules, plenty to sell, $10 a gram:
+
+| How they play | Before the fixes | Now |
+| --- | --- | --- |
+| Fair bags, meets in the middle | $513 | $513 |
+| Every bag a quarter over, asks money for the extra, gives it away after a no | $618 | $549 |
+| Every bag 11% over, as a gift | $616 | $581 |
+| Always holds | $510 | $510 |
+| Reads every bluff right | $513 | $514 |
+
+- **A gift is now the best thing to do with too much bud,** ahead of asking money for it. The 7% that asking still earns is mostly weekly budget that nobody was spending.
+- **Reading the person is a small moment, not a way to get rich.** Every bluff read right is worth a few dollars, and there are one or two pushes in two weeks, so it adds up to about a dollar. No walk chance changes that: even with every push paid in full the fortnight is only 2% better. What makes it worth doing is that being right always works now.
 
 ## Failure states
 
@@ -306,9 +329,10 @@ What that says:
 | They're pushing at the door and another customer knocks | The built rule: nobody else gets a bag until this one is settled |
 | The bag you offer is refused | The deal stands. Fill another while they wait |
 | You close the door in the middle of a push | You held, and you lost them |
+| You don't answer a push at the door | When their wait runs out, you held. The same roll as pressing the button says whether they pay |
 | The run is lost, or you're caught, in the middle of a haggle | The order ends with the run, as today |
 | An old save has orders without a `HaggleDice` | Those orders never push, and holding uses the old roll. New orders are normal |
-| An old save has a yes without a price | The price is fixed at the knock, as today |
+| An old save has a yes without a price | The price is fixed at the knock, as it was before step 1 |
 | A row is missing or a number is nonsense | The table check fails before it ships. In play, that reason is never picked |
 | Two players answer the same push | The server takes the first and tells the second it's settled |
 
@@ -349,11 +373,11 @@ Smallest first. "Waits for" is the only order that matters, so steps that don't 
 
 | Step | What the player gets | Files it touches | Waits for | Size |
 | --- | --- | --- | --- | --- |
-| 1. The deal sticks | The price is fixed at the yes. The price page says "from your next yes" | `EconomyModel.cpp`, `EconomyModelTests.cpp`, `FuzzSellTests.cpp`; browser: `Game.cpp` (the order card and the sale use the phone's price today), `phone.js`, `scenarios.mjs` | Nothing | Easy |
-| 2. The bag says its weight | "3.1 g, 0.4 under" on the bag in your hand | Browser only: `main.js` and a new test file. The game already sends the weight | Nothing | Easy |
+| 1. The deal sticks *Built* | The price is fixed at the yes. The price page says "from your next yes" | `EconomyModel.cpp`, `EconomyModelTests.cpp`, `FuzzSellTests.cpp`; browser: `Game.cpp` (the order card and the sale use the phone's price today), `phone.js`, `scenarios.mjs` | Nothing | Easy |
+| 2. The bag says its weight *Built* | "3.1 g, 0.4 under" on the bag in your hand | Browser only: `hand.js`, `words.js`, `bagweight.test.mjs`, and the weight in `GameView.cpp` | Nothing | Easy |
 | 3. The rules by themselves *Built* | Nothing yet: the reasons, rolls and prices as a small model with tests | New `Haggle.h`, `Haggle.cpp`, `HaggleColumns.h`, `HaggleRows.h`, `HaggleTests.cpp`, `HaggleData.h`, `DT_HaggleReasons`, `DT_HaggleRules`; columns in `DT_Customers`; `EconomyDataRows`, `Data/README.md` | Nothing | Medium |
 | 4. The lines *Built* | Nothing yet: what each regular says for each reason | `DT_Barks.csv`, `Data/Story/README.md` | Nothing | Medium |
-| 5. Pushes at the door, in the rules | Nothing visible, because the switch is still off everywhere: the dice on the order, the third answer, the scale's reading, and every save change on this page | `EconomyModel`, `EconomySaveSections.cpp`, the save lists and samples, `PhoneLog.cpp`, `SessionLog`, `SessionReplay.h`, `CaughtKeeps.cpp` and `EconomyDataRows` (the new order state), `DT_GameRules.csv`, `GameRulesRow.h`, `Tools/check-data.py` | 1, 3 | Hard |
+| 5. Pushes at the door, in the rules *Built* | Nothing visible, because the switch is still off everywhere: the dice on the order, the third answer, the scale's reading, and every save change on this page | `EconomyModel`, `HaggleSave`, `HagglePushTests.cpp`, `HaggleSaveTests.cpp`, a few lines in `EconomySaveSections.cpp`, the save lists and samples, `PhoneLog.cpp`, `SessionLog`, `SessionReplay.h`, `CaughtKeeps.cpp` and `EconomyDataRows` (the new order state), `DT_GameRules.csv`, `GameRulesRow.h`, `Tools/check-data.py` | 1, 3 | Hard |
 | 6. Pushes at the door, on screen | A caller pushes with a reason, and there are three buttons. **The switch goes on** for `Phone` and `GrowersCut` together | `DT_GameRules.csv`; browser: `Game.cpp`, `GameView.cpp`, `main.js`, `receipt.js`, `goals.js`, a new test file | 2, 4, 5 | Medium |
 | 7. You pick the price | Two prices for a bag that's off, and a caller who can turn down the extra | `EconomyModel`, `HaggleTests.cpp`, `SessionLog`, `SessionReplay.h`; browser: `Game.cpp`, `GameView.cpp`, `main.js`, `door.js` | 6 | Medium |
 | 8. They remember | Thin bags cost you later, and fat ones pay you back | `EconomyModel.cpp`, `HaggleTests.cpp` | 7 | Easy |
@@ -362,6 +386,8 @@ Smallest first. "Waits for" is the only order that matters, so steps that don't 
 | 11. The same in Unreal | The door and phone screens in the editor, with the two debug commands | `EconomyComponent`, `DebugRoom.cpp`, the build guide for weeks 14 to 18 | 9 | Medium |
 
 Steps 1 to 4 can all start at once. A step that adds a column or a save value also updates the lists the checks read (`row-structs.md`, `SaveCoverageLists.h`, `SaveRanges.txt`).
+
+**A small job of its own, left over from step 1:** the browser's price lesson, "Look at your bud, then name a price" (`core/Lessons.cpp`), comes when the first bag of your own bud is sealed, which is now after that order's yes. It should come when the harvest is ready to sell instead.
 
 ## Done when
 

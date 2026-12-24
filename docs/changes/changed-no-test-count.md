@@ -1,1 +1,0 @@
-The simulation's README no longer says how many tests there are, and the docs check now refuses a count there. Every pull request that added a test had to change that one number, so any two of them collided, and the second had to bring in `main` and wait for its checks again. `bash Tools/test-sim.sh` prints the number.

@@ -1970,6 +1970,14 @@ input[type="range"]::-moz-range-thumb {
   padding-left: 1.2em;
 }
 
+/* The link to the full privacy notice looks like the buttons around it. */
+.counting a.btn {
+  display: grid;
+  place-content: center;
+  margin-top: 10px;
+  text-decoration: none;
+}
+
 .credits {
   user-select: text;
   -webkit-user-select: text;
@@ -2117,6 +2125,19 @@ input[type="range"]::-moz-range-thumb {
 #app.goals #captions {
   top: calc(12px + var(--goal-h, 52px));
   right: 8px;
+}
+
+/* On a short screen the line somebody says takes the goal strip's place while it is up. Under the
+   strip it would cover the face that is saying it. */
+@media (max-height: 640px) {
+  #app.goals #captions:has(.speech) {
+    top: 8px;
+    right: 58px;
+  }
+
+  #app.goals:has(#captions .speech) #goalstrip {
+    opacity: 0;
+  }
 }
 
 /* The thing the strip points at, and the place it is in. The ring round its chip is drawn on a

@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "Growing/CrossBook.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/PlantModel.h"
 #include "Growing/StrainGenetics.h"
@@ -38,6 +39,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Plant = 10;   // a pot and its plant, keyed by the pot's save id
 		inline constexpr std::uint16_t Batch = 11;   // harvested buds in a container, keyed by its save id
 		inline constexpr std::uint16_t GrowRoom = 12; // a closet or tent: its air and what lives in it, keyed by its save id (version 4; GrowRoomSaveSections.h)
+		inline constexpr std::uint16_t CrossBook = 13; // the crosses the player bred and the envelopes of seeds, one per save (CrossBookSave.h)
 		inline constexpr std::uint16_t Product = 20;  // a product's name, keyed by the product's save id (ProductSaveSections.h)
 		inline constexpr std::uint16_t Supplies = 21; // seeds and supplies left, such as empty baggies (ProductSaveSections.h)
 		inline constexpr std::uint16_t Bags = 22;     // sealed bags in a container, keyed by its save id (ProductSaveSections.h)
@@ -51,6 +53,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Regulars = 33; // what the regulars remember: trust, memories, credit, one per save (version 3; RegularsSave.h)
 		inline constexpr std::uint16_t Bank = 34;     // clean money, front businesses and the paper trail, keyed by the player's save id (BankSaveSections.h)
 		inline constexpr std::uint16_t Bricks = 35;   // which part of the jar's cash is banded (version 3; BrickSaveSections.h)
+		inline constexpr std::uint16_t BulkBuyer = 36; // Val, who buys the extra bud on Saturdays, one per save (BulkBuyerSaveSections.h)
 		inline constexpr std::uint16_t Heat = 40;     // the heat around a home, keyed by the home's save id (HeatSaveSections.h); 41 to 49 kept for heat
 		inline constexpr std::uint16_t Player = 50;   // one player's own state, their skills for now, keyed by the player's save id (PlayerSaveSections.h)
 		inline constexpr std::uint16_t Case = 60;     // the case file against one player, keyed by the player's save id (CaseSaveSections.h)
@@ -61,7 +64,39 @@ namespace SaveSim
 		inline constexpr std::uint16_t Property = 65; // places rented and owned, what is owed on them and proven pay, one per save (PropertySaveSections.h)
 		inline constexpr std::uint16_t Fronts = 66;   // the shops behind the fronts: machines, customers, soap and visits, keyed by the player's save id (FrontSaveSections.h)
 		inline constexpr std::uint16_t Investigator = 67; // the financial investigator's file on one player, keyed by their save id (InvestigatorSaveSections.h)
+		inline constexpr std::uint16_t Away = 68;     // a crew's time away from an always-on server: who is on, waiting warrants and the report, one per save (AwaySaveSections.h)
 		inline constexpr std::uint16_t Deputy = 70;   // the one-hour deputy test, one per save; its two case files are sections of their own (DeputySaveSections.h)
+	}
+
+	// Numbers no line above may take. The save plan keeps them for a feature that isn't built yet,
+	// or for the tests (docs/proposals/save-plan.md, "Reserved numbers": that page has the reasons,
+	// and wins where this list is behind). A feature takes its numbers from there, never "the next
+	// free one": two pull requests that each took the next free number have cost a run before.
+	//   5            the last tenant's line in a run
+	//   14           one spare beside the cross book
+	//   15, 16       the lamps, and one spare
+	//   27, 28       the shop's open orders and parcels, and one spare
+	//   37           a spare beside Val, the cheap buyer (36)
+	//   41 to 49     heat
+	//   68, 69       what happened while you were away, and one spare
+	//   71 to 79     the police and deputy side
+	//   80 to 99     the pool for a system the plan doesn't name yet
+	//   200 to 203, 250, 777   never: the tests use them as kinds no game knows
+	//   1000 to 1999 "must know" sections, below
+	//   60000 to 60099   the browser game's own (Tools/prototype/core): 60000 its extras, 60001 the
+	//                sticker book, 60002 the whole moment, 60003 to 60009 friends, the rest its pool
+
+	// "Must know" sections. A section this game doesn't know is kept as it is and written back, so
+	// an older game can open a newer save and lose nothing. That is wrong for a feature an older
+	// game would break by playing on without it, such as a friends' run opened as a solo one. Such
+	// a feature gives its section a number from 1000 to 1999: its own number plus 1000, with 1900
+	// for the friends' crew run and 1901 to 1999 for the browser game. CheckVersions refuses a save
+	// that holds one this game doesn't know, as it refuses a newer version of a section it does know.
+	inline constexpr std::uint16_t FirstMustKnowSection = 1000;
+	inline constexpr std::uint16_t LastMustKnowSection = 1999;
+	constexpr bool IsMustKnowSection(std::uint16_t Type)
+	{
+		return Type >= FirstMustKnowSection && Type <= LastMustKnowSection;
 	}
 
 	// ---- Run info: section 1, one per save ----
@@ -125,6 +160,8 @@ namespace SaveSim
 		float LampBurnDistanceCm = 0.f;
 		float LampHeightAboveSoilCm = 0.f;
 		bool bLampOn = false;
+
+		PlantSim::FPlantLine Line; // what the player bred it from, and whose pollen reached it. Nothing for a bought plant, and then nothing is written
 	};
 
 	FSection WritePlant(const FPlantSave& Pot);
@@ -139,6 +176,7 @@ namespace SaveSim
 		bool bHasBatch = false;  // false: an empty container
 		std::string RulesRow;    // DT_PlantRules row of the plant it came from
 		PlantSim::FBatch Batch;  // the batch model's whole state
+		std::string ProductKey{}; // the cross it is of (PlantSim::ProductOf), or the row of a bought strain that isn't the starter's. Empty: the run's own product, and then nothing is written
 	};
 
 	FSection WriteBatch(const FBatchSave& Container);
@@ -166,11 +204,12 @@ namespace SaveSim
 	// ---- Checks on a whole save ----
 
 	// The newest version of a section type this code can read, or 0 for a type it
-	// doesn't know yet (those sections are kept as they are).
+	// doesn't know yet (those sections are kept as they are, unless IsMustKnowSection).
 	std::uint16_t CurrentVersionOf(std::uint16_t Type);
 
 	// Fails, with a message for the player, if any section was saved by a newer
-	// version of the game. Run it right after loading, before anything reads the save.
+	// version of the game, or is a "must know" section this game doesn't know.
+	// Run it right after loading, before anything reads the save.
 	bool CheckVersions(const FSections& Sections, std::string& OutProblem);
 
 	// Whether a save holds a run somebody began: any part of one, and not only the run info, which

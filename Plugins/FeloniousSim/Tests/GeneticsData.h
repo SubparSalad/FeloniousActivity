@@ -134,22 +134,30 @@ namespace SimTest
 		const int HiddenIndex = ColumnIndex(Seeds, "HiddenScent");
 		const int FemaleIndex = ColumnIndex(Seeds, "FemaleChancePercent");
 		const int SeedVersionIndex = ColumnIndex(Seeds, "Version");
-		if (ScentIndex < 0 || HiddenIndex < 0 || FemaleIndex < 0 || SeedVersionIndex < 0)
+		const int StrainIndex = ColumnIndex(Seeds, "Strain");
+		const int MixedIndex = ColumnIndex(Seeds, "bMixed");
+		if (ScentIndex < 0 || HiddenIndex < 0 || FemaleIndex < 0 || SeedVersionIndex < 0 || StrainIndex < 0 || MixedIndex < 0)
 		{
-			Data.Problems.push_back(SeedsFile + ": needs the columns Version, ScentFamily, HiddenScent and FemaleChancePercent");
+			Data.Problems.push_back(SeedsFile + ": needs the columns Version, Strain, bMixed, ScentFamily, HiddenScent and FemaleChancePercent");
 			return Data;
 		}
 		for (const std::vector<std::string>& Row : Seeds.Rows)
 		{
 			const std::string Where = SeedsFile + " row " + Row[0];
-			if (Plants.Strains.count(Row[0]) == 0 || static_cast<int>(Row.size()) != static_cast<int>(Seeds.Header.size()))
+			// The strain it grows is a row of its own, because one strain can be sold as two packets.
+			const std::string StrainRow = static_cast<int>(Row.size()) > StrainIndex ? Row[static_cast<size_t>(StrainIndex)] : std::string();
+			if (Plants.Strains.count(StrainRow) == 0 || static_cast<int>(Row.size()) != static_cast<int>(Seeds.Header.size()))
 			{
 				Data.Problems.push_back(Where + ": no matching strain in DT_PlantStrains");
 				continue;
 			}
 			PlantSim::FStrainLine Line;
-			Line.Strain = Plants.Strain(Row[0]);
-			Line.LineId = PlantSim::LineIdFor(Row[0].c_str());
+			Line.Strain = Plants.Strain(StrainRow);
+			Line.LineId = PlantSim::LineIdFor(StrainRow.c_str());
+			if (!ParseBool(Row[static_cast<size_t>(MixedIndex)], Line.bMixed))
+			{
+				Data.Problems.push_back(Where + ": bMixed must be True or False, not '" + Row[static_cast<size_t>(MixedIndex)] + "'");
+			}
 			if (!ParseScent(Row[static_cast<size_t>(ScentIndex)], Line.Scent))
 			{
 				Data.Problems.push_back(Where + ": ScentFamily isn't a scent family: '" + Row[static_cast<size_t>(ScentIndex)] + "'");

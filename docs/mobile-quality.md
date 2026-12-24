@@ -1,14 +1,14 @@
 # The browser game's quality bar
 
-*Version 1.2, 23 December 2026: the owner lifted [the limit on the whole download](#the-old-phone-limits) and kept the two limits on the start, and the start got 50 KB lighter. Research and measurements from the same day. Prices are what each page said then. Nothing was bought.*
+*Version 1.3, 24 December 2026: [one command](#how-the-score-was-taken) now scores this page. Research from 23 December. Prices are what each page said then. Nothing was bought.*
 
 The browser game is to be finished to the standard of a top phone game. This page says what that means, line by line, how today's game scores, what a game in a browser can't reach, and the jobs that close the gap, in order.
 
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md) as a phone game. How it *plays* is on [its own page](mobile-game.md). This page is about how finished it is |
-| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **26 pass**. The plan. Nothing in the game changed with this page |
-| **What doesn't** | 47 lines fail, and 6 were never measured |
+| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **32 pass**. The plan. Nothing in the game changed with this page |
+| **What doesn't** | 42 lines fail, and 5 were never measured |
 | **Not here** | The Unreal demo, and the rules of the game |
 
 ## The short version
@@ -16,17 +16,25 @@ The browser game is to be finished to the standard of a top phone game. This pag
 **The game under the pictures is already good. The pictures, the movement and the sound aren't there yet.**
 
 - **The finish of a top phone game, not its mood.** Most of them are bright and cheerful. This one stays [worn, cramped, lived-in, muted and lamp-lit](visual-style.md#the-look-in-five-words): dark overall, and bright only where the place earns it, such as the closet under its lamp.
-- **Good today.** It starts in under 3 seconds on a slow phone, shows a press within 31 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing.
-- **Missing today.** Every room is flat shapes with no light or shadow. Of 40 things a player does, 23 made nothing move on 23 December. Since 24 December everything looks pressed and cards slide in, but most things in the rooms still don't move by themselves. A customer in the doorway stands perfectly still. Paying the rent, the win of the week, is one line in a list.
+- **Good today.** It starts in under 3 seconds on a slow phone, shows a press within about 30 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing, and the first sale comes in about three minutes. Everything looks pressed, all 40 things you do make something move (17 did on 23 December), cards slide in, and the people at the door breathe and blink. A player who does only what the goal strip says keeps the plant alive.
+- **Missing today.** Most of what you see is still flat shapes with no light or shadow. With nobody touching, the table, the door and the bed stand perfectly still. Of six rewards only cash flies to where it's counted. Paying the rent, the win of the week, is one line in a list.
 - **The first proof is in.** The graphics job's first picture of the closet, built in 3D with real light, already looks like a finished game's. That is the way for every room.
 - **The order:** the look first, then movement, sound, people, one interface, the big moments, and the last rough edges. The first sitting (title, closet, table, phone, door, bed) gets finished before anything else is touched.
 - **What it can't reach** by itself: people who act like a studio's drawn characters, a buzz on an iPhone, a run that survives on an iPhone, and proof on a real phone. [Each has a way and a price](#what-a-browser-game-can-and-cant-reach).
 
 ## How the score was taken
 
-- **The build:** `main` at 19:18 UTC on 23 December (commit `5cb92b7`), built with `Tools/build-prototype.sh`. The sizes and the start time (L1 to L3) were measured again at 23:35 UTC (commit `b358271`, with the two changes to the start that came with version 1.2), when the owner had lifted the total limit.
+- **The command** measures the 63 lines a machine can judge, all or in part, on the game as it is in your folder. It takes about 12 minutes, because what is timed has to run by itself:
+
+  ```
+  node Tools/prototype/build/quality.mjs
+  ```
+
+  It prints what passed, what failed, what wasn't measured and which lines changed since this page was last updated. `--write` puts the results into this page. `--only T2,L4` measures just those lines. [What else it can do](../Tools/prototype/build/quality.mjs) is at the top of the file.
+- **Last measured by the command:** 55 lines at 02:44 UTC on 24 December 2026, on main at `7493d5d5` with the fix `64e1b285` on it. 24 passed and 31 failed. Since then: M3, M4, M6, P3 at 03:12 UTC on 24 December 2026, on commit `e52e09ca` with changes that aren't committed. F4, F6 at 03:12 UTC on 24 December 2026, on commit `c7f8c74a`.
+- **What it never guesses:** 16 lines need a person's eyes or a real phone (A1 to A6, A8, M7, M8, U6, F2, P4, L5, V2, X2 and R8). In some others a machine can find a fault but can't say that all is well, such as whether a menu's empty list really helps. Those lines keep what the last person wrote, which was on 23 December, for `main` at 19:18 UTC (commit `5cb92b7`), unless the line says otherwise.
 - **The phone:** a 390 × 844 screen, and again at 320 × 568 and with the largest text, in Chromium with imitated fingers on a server, with its processor slowed four times. **It is not a real phone.** Nothing here says how the game feels in a hand, sounds from a phone's speaker, or behaves in Safari.
-- **A line passes only if it was measured or watched to pass.** "Not measured" counts as not passed. "Read in the code" is said where nobody watched it happen.
+- **A line passes only if it was measured or watched to pass.** Where the page gives no number, the command uses the first score's. "Not measured" counts as not passed. "Read in the code" is said where nobody watched it happen.
 - **ms** is a thousandth of a second. **px** is a point on the phone's screen, as a web page counts them. *Ours* marks a number set here because no source gives one.
 - **The pictures** are the three sheets [at the end](#todays-game-in-pictures). A name such as `09-table` is a picture on a sheet. All 57 pictures at full size, the notes and the measuring scripts are in the project's files, in `aaa-polish/`.
 
@@ -35,17 +43,17 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | Area | Lines | Pass | Fail | Not measured | In a sentence |
 | --- | --- | --- | --- | --- | --- |
 | [Art and light](#art-and-light) | 8 | 0 | 8 | | Flat shapes. The closet's lamp is the only light |
-| [Movement](#movement) | 8 | 2 | 6 | | Cards, pages and messages slide in and out. Most things in the rooms still don't move |
+| [Movement](#movement) | 8 | 3 | 5 | | Everything you do moves something, and the people at the door breathe and blink. The empty rooms stand still |
 | [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
-| [Interface and type](#interface-and-type) | 8 | 0 | 7 | 1 | Tidy, but a web form's look, and too many sizes |
-| [The first minute](#the-first-minute) | 6 | 3 | 3 | | Starts at once. Then a four-minute wait |
+| [Interface and type](#interface-and-type) | 8 | 1 | 6 | 1 | Its own three fonts now. Still a web form's look, and too many sizes |
+| [The first minute](#the-first-minute) | 6 | 6 | 0 | | Starts at once, and the first sale comes in about three minutes. Quiet stretches have short thoughts now |
 | [Pacing and rewards](#pacing-and-rewards) | 7 | 3 | 4 | | Fair and clear. The big moments are small |
-| [Loading and speed](#loading-and-speed) | 8 | 5 | 2 | 1 | The strongest area |
+| [Loading and speed](#loading-and-speed) | 8 | 4 | 3 | 1 | A quick start. Some moments still hold the page up |
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |
-| [Access](#access) | 7 | 2 | 2 | 3 | Good settings, mostly untested |
-| [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' tools and cut-off words show |
-| **All** | **79** | **28** | **45** | **6** | |
+| [Access](#access) | 7 | 2 | 3 | 2 | Good settings. The largest text cuts things off, and two sounds have no words |
+| [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' words show, hints cover buttons, and the Back button isn't handled |
+| **All** | **79** | **32** | **42** | **5** | |
 
 ## The checklist
 
@@ -56,22 +64,22 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | A1 | **One light.** Every room, thing and person is lit from the upper left by one warm light. Shadows are blue-gray, never black. No outlines. Rooms are dark and worn, and bright only where the place earns it | **Fail.** Flat colors everywhere. Only the closet's lamp throws light (`44-closet-ripe`) |
 | A2 | **Everything stands on something.** Each thing that stands or hangs has a shadow where it touches | **Fail.** None has one. The stash jar hangs off the counter (`09-table`) |
 | A3 | **Depth.** Each screen has a back, a middle and a front that differ in brightness, so the thing you use stands out (*ours*) | **Fail.** Only the open closet has it |
-| A4 | **No bare screens.** The title, the day's cards, rent, eviction, naming and trimming each show the game's world, not a form | **Fail.** The title is words on black with a note about gray boxes (`01-title`). Rent paid and eviction are lists (`54-rent-paid`, `57-eviction`). Naming and trimming are half empty (`47-naming`, `45-trim`) |
+| A4 | **No bare screens.** The title, the day's cards, rent, eviction, naming and trimming each show the game's world, not a form | **Fail.** Since 24 December rent paid, eviction and the end of the day show the game's world (looked at in Chromium). Naming and trimming are still half empty (`47-naming`, `45-trim`). The title wasn't looked at again |
 | A5 | **The plant is the star.** At every stage it's drawn true to [the books](research/cannabis-books.md), and thirst, hunger, burn and ripeness show at a glance | **Fail.** The right shape, but flat and small. The ripe top bud draws as separate balls, an open bug |
 | A6 | **People you'd know again.** Each has their own outline, face and clothes, and at least four expressions | **Fail.** Flat figures with one face each (`28-door-caller`, `42-haggle`) |
-| A7 | **Nothing too small to read.** No word on a thing is under 11 px | **Fail.** Bag labels are 3 to 8 px and cut the name off. "BAGGIES" is 7 px (`49-table-bags`) |
+| A7 | **Nothing too small to read.** No word on a thing is under 11 px | **Fail.** 10 words drawn on things are under 11 px: "Plumber's" 3.9 px, "Choice" 3.9 px, "A quarter" 3.9 px and more. |
 | A8 | **One look everywhere.** Every room and thing is in the new look, and no screen mixes it with the old one | **Fail.** 0 of 4 rooms. The closet is first |
 
 ### Movement
 
 | | Passes when | Today |
 | --- | --- | --- |
-| M1 | **No room is ever still.** With nobody touching, each of the four places has something moving: leaves, dust in the lamp's light, a curtain, light from the window. Counted as 2,000 changed px or more, 2 seconds apart, clock and hints aside (*ours*) | **Fail.** Door: 0. Bed by day: 0. Table: 99 to 332, the phone's clock. Closet: 179 to 312 with a seedling, and 2,400 to 2,950 with a tall plant, the one case that passes |
-| M2 | **People are alive.** Anybody on screen breathes, blinks or shifts at least every 5 seconds (*ours*) | **Fail.** A caller in the doorway: 0 px change |
-| M3 | **Everything you do makes something move.** All 40 actions and events on the list | **Fail.** 17 of 40. Filling the pot and planting the seed, the first two things you do, move nothing. At the scale buds appear at once and the pan never dips |
-| M4 | **Nothing pops in.** Cards, panels, the phone's pages and messages arrive in 200 to 300 ms and leave faster, easing, never over 400 | **Pass** on 24 December 2026, with `motion.js`: 26 of 26 arrivals and exits watched frame by frame. Cards, the phone's pages, texts, messages and captions take 200 to 300 ms to come and 150 to go. The cards of a new day still come up behind the black |
-| M5 | **Movement never makes you wait.** A tap during any movement lands within 100 ms | **Pass,** for turning between places: a second tap landed inside 50 ms. The cash flight and the stamps are built not to wait, and weren't timed |
-| M6 | **Rewards are staged.** Cash, a sealed bag, a harvest, a sticker, the rent and the end of the day each wind up, fly to where they're counted and land, inside one second | **Fail.** 2 of 6. Cash flies to the strip and counts up, and a sealed bag gets its stamp. A finished trim is one line of words. The day's money doesn't count up |
+| M1 | **No room is ever still.** With nobody touching, each of the four places has something moving: leaves, dust in the lamp's light, a curtain, light from the window. Counted as 2,000 changed px or more, 2 seconds apart, clock and hints aside (*ours*) | **Fail.** Changed px 2 s apart, least to most: door 0 to 0, table 0 to 0, closet 80 to 95, bed 0 to 0. Needs 2000 every time. |
+| M2 | **People are alive.** Anybody on screen breathes, blinks or shifts at least every 5 seconds (*ours*) | **Pass.** Lenny, Kai, Nadia never stand still in the doorway for more than 0.4 s, against 5. |
+| M3 | **Everything you do makes something move.** All 40 actions and events on the list | **Pass.** 40 of 40 move. |
+| M4 | **Nothing pops in.** Cards, panels, the phone's pages and messages arrive in 200 to 300 ms and leave faster, easing, never over 400 | **Pass.** 22 cards, pages and messages watched: each comes in 200 to 300 ms, eased, and leaves no slower. |
+| M5 | **Movement never makes you wait.** A tap during any movement lands within 100 ms | **Fail.** 5 of 6 movements take a tap inside 100 ms. A tap during the fade to black is thrown away. |
+| M6 | **Rewards are staged.** Cash, a sealed bag, a harvest, a sticker, the rent and the end of the day each wind up, fly to where they're counted and land, inside one second | **Fail.** 1 of 6 rewards wind up, fly to a counter and land inside 1 s: cash. Not: a sealed bag, a harvest, a sticker, the rent, the end of the day. |
 | M7 | **Things have weight.** Pouring, sealing, weighing, cutting and planting each give a little before they go and settle after, within 150 ms (*ours*) | **Fail.** Nothing tips, drops or settles |
 | M8 | **You see the day pass.** Light from the window crosses the room from morning to night, and the closet changes with its lamp | **Fail.** The window has one picture for day and one for night |
 
@@ -79,21 +87,21 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 | | Passes when | Today |
 | --- | --- | --- |
-| T1 | **Everything looks pressed.** Each thing you can press changes clearly under your finger within 100 ms | **Pass** on 24 December 2026: 158 of 158 things on 26 screens change under the finger, against 44 of 156 the day before. A press shows in 26 ms, and 95 of 100 in 36, on the slowed processor |
-| T2 | **A press shows at once.** Half of all presses show within 50 ms and 95 of 100 within 100, on the slowed processor | **Pass.** 31 and 70. The slowest, 172, is the first tap, when sound starts |
-| T3 | **If it looks like a button it is one, and it's big enough.** Main buttons 48 px, nothing under 44 | **Fail.** 23 controls are under 44, most of them 42 high. Only one line of the goal strip can be pressed. Labels such as "Pick up" look like buttons and aren't, which is being fixed |
+| T1 | **Everything looks pressed.** Each thing you can press changes clearly under your finger within 100 ms | **Pass.** All 71 things tried change at least a tenth of their points within 100 ms. |
+| T2 | **A press shows at once.** Half of all presses show within 50 ms and 95 of 100 within 100, on the slowed processor | **Pass.** 42 presses: middle 35 ms, 93 of 100 within 50 and 98 within 100. Slowest: first touch, 177 ms. |
+| T3 | **If it looks like a button it is one, and it's big enough.** Main buttons 48 px, nothing under 44 | **Fail.** 33 controls too small (under 44 px, or 48 for a main button): "the goal strip's line" 306x18, "Controls" 88x42, "Sound" 88x42 and more. |
 | T4 | **A dragged thing keeps up.** No frame over 34 ms while dragging | **Pass.** The lamp: 16.7 ms a frame, 16.8 at worst |
-| T5 | **A buzz that means something.** Short for a touch, with its own pattern for done, careful and no. Never offered on a phone that can't buzz | **Fail.** 15 of 40 actions buzz, on Android. An iPhone can't buzz from a web page, and the game still shows the switch there |
+| T5 | **A buzz that means something.** Short for a touch, with its own pattern for done, careful and no. Never offered on a phone that can't buzz | **Fail.** The Vibration switch shows on a phone that cannot buzz. A no gives no buzz. "careful" buzzes the same as a touch. |
 
 ### Sound and music
 
 | | Passes when | Today |
 | --- | --- | --- |
-| S1 | **Everything is heard.** All 40 actions and events | **Pass.** 40 of 40 on 23 December 2026, after [the sound update](to-review/game-sound.md): `sound.test.mjs` fails if one loses its sound |
-| S2 | **No bare tones.** Every sound is a recording or a designed sound | **Pass.** No tone is made by the page any more. 45 sounds, from 30 recordings and the project's own designed ones |
-| S3 | **No repeats in a row.** A sound you hear often has 4 takes, never the same twice running, each a little different in pitch (*ours*) | **Pass.** 21 sounds you hear often have 4 takes each, and none plays twice running |
-| S4 | **Each place has a voice:** the fridge by the table, the hall behind the door, the street through the window, the lamp in the closet | **Pass.** Each place is led by its own sound, and the evening and the night change it. Small things come by themselves, such as steps on the stairs or a car. `sound.test.mjs` holds it to that |
-| S5 | **Music** for an ordinary day, a night and rent day, which steps back under a knock or a buzz and returns (*ours*: down 6 to 9 dB in 100 ms, back in 500). It loads last, has its own switch in Settings, and is skipped on a phone that says it's saving data | **Pass.** Four pieces of the project's own: an ordinary day, the evening, the night and rent day. One plays now and then, down 8 dB in 100 ms under a knock and back in half a second. `music.test.mjs` checks when |
+| S1 | **Everything is heard.** All 40 actions and events | **Pass.** Every action in sound.test.mjs's list has a sound and a file, and all 44 sounds are asked for by the page. |
+| S2 | **No bare tones.** Every sound is a recording or a designed sound | **Pass.** No script in the game makes a tone, and a minute of play started no oscillator. |
+| S3 | **No repeats in a row.** A sound you hear often has 4 takes, never the same twice running, each a little different in pitch, unless it's a machine's beep (*ours*) | **Pass.** 22 often-heard sounds have 4 takes, never twice running, and each changes pitch, all but the scale's beep, which is a machine's. |
+| S4 | **Each place has a voice:** the fridge by the table, the hall behind the door, the street through the window, the lamp in the closet | **Pass.** Each place has its own bed: table fridge, door hall, window street-day, closet lamp-hum. |
+| S5 | **Music** for an ordinary day, a night and rent day, which steps back under a knock or a buzz and returns (*ours*: down 6 to 9 dB in 100 ms, back in 500). It loads last, has its own switch in Settings, and is skipped on a phone that says it's saving data | **Pass.** Music for day, night and rent day; it ducks, loads last, has a switch and is skipped when saving data. |
 | S6 | **Loud enough, and even.** Every file follows [the project's own loudness rule](audio/README.md#the-mix), and a minute of play comes out near -18 LUFS with no peak above -1, the level Sony asks of handheld games | **Pass.** A minute of play measures -19.0 LUFS with no peak above -1.3. It was -34.7. `sound-check.mjs` measures it |
 | S7 | **Good manners.** Sound starts at the first touch, fades out when you leave and back in when you return, has one mute, and lets the music you were already playing carry on | **Pass** in Chromium: it fades out in 0.16 seconds and back in, and Mute is the first thing under Settings, Sound. An iPhone is told to let your own music play on, which nobody has tried on one |
 
@@ -101,62 +109,62 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 | | Passes when | Today |
 | --- | --- | --- |
-| U1 | **The [style guide's three fonts](visual-style.md#fonts) come with the game,** not left to the phone | **Fail.** None is shipped. A phone without Inter shows another font, and a bag's name isn't handwritten. Cut down to Latin letters the three weigh 128 KB (measured) |
-| U2 | **Few sizes, few shapes.** About five text sizes, four corner roundings and three kinds of button (*ours*) | **Fail.** About 13 text sizes on cards, 19 more inside drawings, and 24 roundings |
-| U3 | **Nothing under 11 px,** body text 16 to 17, and **Text size** enlarges everything | **Fail.** 13 texts are under 12 px on a 390-wide phone and 22 on a 320. Text size doesn't reach words inside the drawings |
-| U4 | **Readable contrast.** Text is 4.5 to 1 against what's really behind it, or 3 to 1 when large | **Fail,** twice: "4A" on the hall door and "BAGGIES", both 3.7 |
-| U5 | **Nothing cut off or covered** at 320 × 568, at 390 × 844 and with the largest text | **Fail.** On a small phone a new order's Accept and Decline are below the edge. Captions cover the caller's face and three buttons. The largest text cuts the Set button and the morning card's rent line |
+| U1 | **The [style guide's three fonts](visual-style.md#fonts) come with the game,** not left to the phone | **Pass** since 24 December. Inter, JetBrains Mono and Caveat Brush are in the page, cut down to the letters the game uses: 151 KB in eight files. A phone fetches two of them with the start, 28.6 KB, and the others when a screen first shows their letters. Played through 38 screens at three sizes and two text sizes, every letter was drawn by one of the three, and the name on a bag and the label off a jar are in Ash's hand. Seen in headless Chrome, not on a phone. The jars' close-ups and the door number asked for the phone's own fonts until a test was written that lets no screen name one |
+| U2 | **Few sizes, few shapes.** About five text sizes, four corner roundings and three kinds of button (*ours*) | **Fail.** 16 text sizes on cards and panels, 10 in drawings, 11 corner roundings and 13 looks of button, where about 5, 4 and 3 are wanted. |
+| U3 | **Nothing under 11 px,** body text 16 to 17, and **Text size** enlarges everything | **Fail.** 11 texts under 11 px ("Plumber's" 3.9, "Choice" 3.9 and more), Text size leaves 16 no bigger ("Plumber's", "Choice" and more). |
+| U4 | **Readable contrast.** Text is 4.5 to 1 against what's really behind it, or 3 to 1 when large | **Fail.** 2 texts too faint: "4A" 1.5 at a sale, "BAGGIES" 3.7 at the table on day 1. |
+| U5 | **Nothing cut off or covered** at 320 × 568, at 390 × 844 and with the largest text | **Fail.** 1 main button below the edge, 25 things covered: This is your price is below the edge at the price page (largest text); a caption covers "Count" (largest text); a toast covers the Handful button. |
 | U6 | **Menus belong to the game's world.** Sliders, switches, cards and lists are drawn for this game (*ours*, judged by eye) | **Fail.** Settings, Sandbox and the day's cards look like a form and a table (`03-settings`, `32-end-of-day`) |
-| U7 | **Closes from the bottom.** What you use often is in reach of a thumb, and every card closes from its lower half | **Fail.** Settings, Sandbox, the playtest report and trimming close only from the top corner |
+| U7 | **Closes from the bottom.** What you use often is in reach of a thumb, and every card closes from its lower half | **Fail.** 6 of 21 screens and cards have no way out in the lower half: sandbox, settings, pause, playtest report, step through, trim. |
 | U8 | **Clear of the notch and the home bar** | **Not measured.** The page asks the phone for its safe edges in 15 places (read in the code). Nobody has looked on a phone with a notch |
 
 ### The first minute
 
 | | Passes when | Today |
 | --- | --- | --- |
-| F1 | **Playing in one tap.** Nothing to read or choose first | **Pass.** One press starts a run, and the second already gets a tick, a sound and a buzz |
+| F1 | **Playing in one tap.** Nothing to read or choose first | **Pass.** 1 tap on "New run" starts the game with no card in the way, and the next tap (Open Closet door) works. |
 | F2 | **Taught by doing, one line at a time** | **Pass.** The strip leads from the closet to a planted seed in 6 presses, and has said its part by press 8 |
-| F3 | **The first sale inside 4 minutes,** [the build order's own bar](mobile-game.md#the-build-order) | **Fail.** 6.9 to 8.8 minutes in this build. Pull request 284 brings it to about 3 |
-| F4 | **No dead air.** Never 30 seconds in the first ten minutes with nothing to do and nothing to watch (*ours*) | **Fail.** After the first yes to an order: 3.8 to 4.7 minutes with only the clock moving |
-| F5 | **Help is never gone.** The goal and the controls can be read again at any time | **Pass.** The strip, and the list on the pause card |
-| F6 | **Following the strip is enough for week one.** A player who does only what it says keeps the plant alive | **Fail.** In the third play test such a player lost the plant on day 5. [The lessons](mobile-game.md#the-strip-in-the-growers-cut) are designed for this |
+| F3 | **The first sale inside 4 minutes,** [the build order's own bar](mobile-game.md#the-build-order) | **Pass.** First sale after 2.9 to 3.2 minutes of clock time in 3 runs, against 4. The robot's taps take no time. |
+| F4 | **No dead air.** Never 30 seconds in the first ten minutes with nothing to do and nothing to watch (*ours*) | **Pass.** Longest stretch with no tap asked and nothing new to see: 21 s (day 1, "Customers text. Listen for the phone"), against 30. |
+| F5 | **Help is never gone.** The goal and the controls can be read again at any time | **Pass.** From all 4 places the controls are 1 tap away on the pause card, and the goal can be read on the strip. |
+| F6 | **Following the strip is enough for week one.** A player who does only what it says keeps the plant alive | **Pass.** Doing only what the strip says, the plant is alive after 7 days in all 3 runs. |
 
 ### Pacing and rewards
 
 | | Passes when | Today |
 | --- | --- | --- |
-| P1 | **Leave at any moment.** The day waits, and you come back to where you were | **Pass.** About 100 game days of play tests lost nothing |
-| P2 | **Something new every day of the first week:** a person, a tool, a stage of the plant, a screen | **Fail.** Days 4 and 7 bring nothing new. The week goes 5 or 6, 1 or 2, 5, 0, 4, 3, 0 |
-| P3 | **You see every reward land** where it's counted, counting up | **Fail.** Cash does. The day's card and the rent don't |
-| P4 | **The big moments are big.** The first harvest, the first sale of your own bud, rent paid and eviction each fill the screen with a picture, movement and a sound of their own | **Fail.** 0 of 4. Rent paid is a line in italics on the usual card |
+| P1 | **Leave at any moment.** The day waits, and you come back to where you were | **Fail.** 1 of 8 leavings come back wrong. with the phone open, closed: you're at the closet, not the table. |
+| P2 | **Something new every day of the first week:** a person, a tool, a stage of the plant, a screen | **Pass.** Every day of week one brings something new. New things on days 1 to 7: 10, 4, 2, 1, 3, 3, 1. |
+| P3 | **You see every reward land** where it's counted, counting up | **Fail.** 1 of 6 rewards are seen landing where a number counts up: cash. Not: a sealed bag, a harvest, a sticker, the rent, the end of the day. |
+| P4 | **The big moments are big.** The first harvest, the first sale of your own bud, rent paid and eviction each fill the screen with a picture, movement and a sound of their own | **Fail.** All 4 now fill the screen with a picture and movement (filmed 24 December). 2 of 4 have a sound of their own: rent paid and eviction. The first harvest shares its sound with weighing, and the first sale of your own bud sounds like any sale |
 | P5 | **The next goal is always in sight** | **Pass.** The strip, with the jar against the rent |
 | P6 | **A reason to come back tomorrow** that belongs to the story | **Fail** in this build. Texts while you were out merged later the same evening (pull request 274) and will pass at the next scoring |
-| P7 | **Never punished for being away.** No energy, no timers that stop you, no streak to lose | **Pass,** by design |
+| P7 | **Never punished for being away.** No energy, no timers that stop you, no streak to lose | **Pass.** Thirty real days away, tried 10 ways: money, plant, rent day, bags and orders are untouched, and no count of days is reset. |
 
 ### Loading and speed
 
 | | Passes when | Today |
 | --- | --- | --- |
-| L1 | **Under 450 KB before the title,** zipped | **Pass.** 371, so 79 are left. It was 421 until the bud's drawing waited for the first touch and the game's core was built smaller: see [the old-phone limits](#the-old-phone-limits) |
-| L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.6 |
-| L3 | **Nothing that waits for the first touch is asked for before the title:** music, the close-up drawings and the rendered places | **Pass.** What loads later has no size limit: see [the old-phone limits](#the-old-phone-limits) |
-| L4 | **Smooth.** On the slowed processor no frame takes over 34 ms, and nothing holds the page for over 50 | **Fail,** narrowly. Frames are 16.7 ms everywhere, but pouring once held the page for 86 ms and trimming for 60 to 73 |
+| L1 | **Under 450 KB before the title,** zipped | **Pass.** 399.5 KB zipped before the title, budget 450.0 KB. |
+| L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.73 s to the title on a slow phone and connection, budget 4.00 s. |
+| L3 | **Nothing that waits for the first touch is asked for before the title:** music, the close-up drawings and the rendered places | **Pass.** Music, the close-up drawings and the rendered places all wait for the first touch. |
+| L4 | **Smooth.** On the slowed processor no frame takes over 34 ms, and nothing holds the page for over 50 | **Fail.** The game's own work holds the page up to 185 ms (limit 50, a frame 34), in 6 of 8 moments: first touch 185 ms, trimming 143 ms, a sale 104 ms, phone 84 ms and 2 more. |
 | L5 | **30 frames a second on a real old phone** with 2 GB of memory, with no more than a quarter of the frames slower than 34 ms | **Not measured.** No real phone has been used |
-| L6 | **No waiting between screens.** Every place, card and page opens within 100 ms, and a picture that arrives late fades in | **Pass.** 95 of 100 presses showed within 70 ms at the first score, when nothing loaded after the title. The recordings, the close-up drawings and the rendered closet arrive at the first touch now, so it is due to be measured again |
-| L7 | **Memory stays flat** | **Pass.** 2.9 to 4.0 MB over ten minutes. Trimming and selling weren't in that run |
-| L8 | **Resting costs nothing.** With nobody touching, the page is busy under a tenth of the time on the slowed processor (*ours*) | **Fail.** 15 to 28 percent |
+| L6 | **No waiting between screens.** Every place, card and page opens within 100 ms, and a picture that arrives late fades in | **Fail.** 84 of 100 openings show within 100 ms. Over 100 ms: hand over 140, bud close-up 123, run walk-through 115 and 2 more. Late pictures fade in. |
+| L7 | **Memory stays flat** | **Pass.** Flat over 40 rounds with 40 harvests and 40 sales: script memory 4.9 to 5.0 MB, page parts 2528 to 2475 (rounds 11-20 to 31-40, limit +15%). |
+| L8 | **Resting costs nothing.** With nobody touching, the page is busy under a tenth of the time on the slowed processor (*ours*) | **Fail.** Busy with nobody touching: door 6%, table 7%, closet 27%, bed 4% (must be under 10%). |
 
 ### Saves and offline
 
 | | Passes when | Today |
 | --- | --- | --- |
-| V1 | **Nothing is lost,** whenever the page closes or reloads | **Pass.** Halfway through a pour and a trim came back right. A half-typed name and a lamp in mid-drag weren't tried |
+| V1 | **Nothing is lost,** whenever the page closes or reloads | **Pass.** 6 moments (a pour, a trim, a half-typed name, a lamp drag, a haggle, a sale): closing or reloading loses nothing. Only a browser that crashes on the spot loses the water just poured (mid-pour), the new lamp height (a lamp drag). |
 | V2 | **A run survives on an iPhone:** closing the browser, and a week away | **Fail,** and it can't be fixed where the game lives now. Inside another site's page an iPhone keeps a save for the visit only. It takes [the game's own address](#what-a-browser-game-can-and-cant-reach) |
-| V3 | **Honest about saving.** If the phone won't keep the run, the title says so before you've played | **Fail.** An iPhone's title says how to keep a copy. But when the phone refuses to store, or is full, the warning is on the pause card only, and a private tab would still say "saved as you play" (read in the code) |
-| V4 | **Plays without a signal** after the first visit, a reload included | **Fail.** Play carries on, but a reload shows the browser's error page |
-| V5 | **On the home screen:** an icon, a name and the full screen | **Fail.** None of them. It takes the game's own address too |
-| V6 | **A save can be copied out and back in** | **Pass** |
-| V7 | **Old saves open after every update** | **Pass.** The tests open saves kept from earlier versions |
+| V3 | **Honest about saving.** If the phone won't keep the run, the title says so before you've played | **Fail.** On a first visit the title gives no warning with full storage or a private tab. 1 of 3 such phones are warned before playing. |
+| V4 | **Plays without a signal** after the first visit, a reload included | **Fail.** Play goes on without a signal, but a reload brings up no game: the browser shows its own error page. |
+| V5 | **On the home screen:** an icon, a name and the full screen | **Fail.** No manifest: the page gives a phone no icon, no name and no full screen for the home screen. |
+| V6 | **A save can be copied out and back in** | **Pass.** Copied out and pasted into a new phone by the game's own buttons: day 1, money, plant, bags, orders and texts all match. |
+| V7 | **Old saves open after every update** | **Pass.** All 8 saves kept from earlier versions open with Continue and play two more days. |
 
 ### Access
 
@@ -164,25 +172,25 @@ The settings themselves are designed in [settings and accessibility](settings-an
 
 | | Passes when | Today |
 | --- | --- | --- |
-| X1 | **The largest text loses nothing,** and text can be doubled | **Fail.** The largest is 160 percent, and it already cuts three screens |
+| X1 | **The largest text loses nothing,** and text can be doubled | **Fail.** Text stops at 160 percent, not 200, and at 160 percent 17 things are cut, covered or gone (This is your price is below the edge at the price page; "Hold your price, o..." at haggling is gone). |
 | X2 | **Color is never the only sign.** In black and white every state still reads | **Not measured** |
-| X3 | **Calm mode.** A phone set to reduce motion gets no sway, sliding or shake, without anybody opening Settings | **Pass.** Watched: the game starts calm and the fades take no time |
-| X4 | **Every sound that matters has words** when Sound captions is on | **Not measured.** The switch is there, and speech always shows. Nobody has played a day with it on |
-| X5 | **No holding or dragging without another way** | **Fail,** for one thing. Holding has "Press on and off". On a touch screen the lamp moves only by dragging |
+| X3 | **Calm mode.** A phone set to reduce motion gets no sway, sliding or shake, without anybody opening Settings | **Pass.** Watched: the game starts calm and the fades take no time. A day played by the command had no sway, slide or shake either, except the trim blades, which are the trimming game itself |
+| X4 | **Every sound that matters has words** when Sound captions is on | **Fail.** Captions on, day 1: no words for the water drip (PotDrips), cash (Cash). |
+| X5 | **No holding or dragging without another way** | **Fail.** No other way by touch for: moving the lamp (drag only). |
 | X6 | **A screen reader can play.** Every control has a name, and things in the rooms can be reached | **Not measured.** 28 names are in the code. Nobody has tried one |
-| X7 | **One hand, upright.** Turned sideways it asks you to turn back, and the day waits | **Pass.** Tested by the small-phones job on 23 December |
+| X7 | **One hand, upright.** Turned sideways it asks you to turn back, and the day waits | **Pass.** Turned sideways on 3 phone sizes, and with the phone or scale up, it asks you to turn upright and the clock stands still until you do. |
 
 ### No rough edges
 
 | | Passes when | Today |
 | --- | --- | --- |
-| R1 | **Nothing unfinished in reach.** No note about gray boxes, no file names, no testers' tools among the player's buttons | **Fail.** The title's note. The playtest report shows file paths and "impatient simulated player" (`34-playtest`). Eviction offers Sandbox and Playtest report. About ends in a wall of license text |
-| R2 | **Every empty list says what to do next** | **Fail.** "No texts yet" stops there (`13-phone-empty`). The sticker book is rows of dashed circles |
+| R1 | **Nothing unfinished in reach.** No note about gray boxes, no file names, no testers' tools among the player's buttons | **Fail.** Testers' words or tools in reach: "playtest report" (settings About +7), "simulated player" (pause playtest +1), "prototype" (the tab title +5), "gray boxes" (title +2) and 1 more. |
+| R2 | **Every empty list says what to do next** | **Fail.** Empty lists that don't say what to do next (3): texts: "No texts yet", scale orders: "No orders to fill", an emptied tray at the scale: no words. |
 | R3 | **Every no says why,** next to the thing | **Fail.** A caller who turns your price down just vanishes (`41-caller-refused-price`). Three refusals have no words at all (read in the code) |
-| R4 | **No word cut off, and one name for each person and thing** | **Fail.** "Plumber's Cho…" on every bag. Nadia is "N." in one place and "Nadia" in another |
-| R5 | **A hint never covers its own thing, or a button** | **Fail.** "Drag up or down" lies across the lamp, "Weigh and bag" over the fresh harvest (`46-table-harvest`), and a toast over Take back (`26-scale-nothing-left`) |
-| R6 | **No open bug a player can see** | **Fail.** 21 are open for the browser game in [the Bug Hunt](bug-hunt/README.md) |
-| R7 | **Nothing breaks it:** a call, a locked phone, a second tab, the Back button | **Fail,** for Back: it leaves the game, though the run is kept. A second tab and leaving are handled |
+| R4 | **No word cut off, and one name for each person and thing** | **Fail.** No word is cut off, but 1 person has two names: Nadia is also "N.". |
+| R5 | **A hint never covers its own thing, or a button** | **Fail.** 1 hint lies across its own thing and 7 buttons are covered: "Drag up or down" hides 45% of its lamp (largest text), a toast covers the Handful button, the hint "Weigh and bag" covers "Look closely Tray of buds" (largest text). |
+| R6 | **No open bug a player can see** | **Fail.** 16 open in the browser version (calm-mode-caller-still-slides, carried-tray-can-be-replaced and 14 more), and 37 more in rules, saves or art. |
+| R7 | **Nothing breaks it:** a call, a locked phone, a second tab, the Back button | **Fail.** Broken by the Back button. 3 of 4 are handled (call, locked phone, second tab, Back). |
 | R8 | **Every line has been read in one sitting,** against one list of words, by somebody who didn't write it | **Not measured.** Only samples were read |
 
 ## What a browser game can and can't reach
@@ -204,22 +212,24 @@ Not found, so not claimed: what a sound designer charges for each sound, a licen
 
 ## The old-phone limits
 
-Only the start has limits. **There is no total limit:** at 21:15 UTC on 23 December 2026 the owner picked "No total limit, keep fast start", which replaces the "up to about 7 MB" from earlier that day. [The size check](../Tools/prototype/build/budget.mjs) fails for three things, all about the start, and GitHub runs it on every pull request. Two of them are these limits:
+Only the start has limits. **There is no total limit:** at 21:15 UTC on 23 December 2026 the owner picked "No total limit, keep fast start", which replaces the "up to about 7 MB" from earlier that day. [The size check](../Tools/prototype/build/budget.mjs) fails for four things, all about the start, and GitHub runs it on every pull request. Two of them are these limits:
 
 | Limit | Today | Left | Will the plan fit? |
 | --- | --- | --- | --- |
-| 450 KB before the title, zipped | 371 | 79 | **Yes for Inter (47 KB), and a lit picture behind the title fits with it only if it stays under 32 KB.** The start was 421 KB on `main` until two steps of [job 10](#new-jobs-most-noticeable-first) took 50 off. It grows with every script that `main.js` brings in at its top, whether the first minutes use it or not: by 36 KB in the hour and a half after the first score. So job 10 goes on |
-| The title in 4 seconds | 2.6 | 1.4 | **Yes** |
+| 450 KB before the title, zipped | 422 | 28 | **Only just.** The fonts are in and cost 28.6 KB, where the plan had kept 47 for Inter alone, and the tables' rows of later versions have left the start, which took 7 KB off. But the start was 396 KB before the fonts went in: it grew by 25 KB in two hours from 371, where two steps of [job 10](#new-jobs-most-noticeable-first) had brought it from 421. It grows with every script that `main.js` brings in at its top and every line the game's core carries, whether the first minutes use it or not. So job 10 goes on, and a job that adds to the start measures it first |
+| The title in 4 seconds | 2.8 | 1.2 | **Yes.** The fonts added 0.2 |
 
 The third is a rule, not a size: **what waits for the first touch may not be asked for before the title.** That is the `music/` folder, the `closeups/` folder and the rendered places listed in [`first-touch.mjs`](../Tools/prototype/build/first-touch.mjs), however little they weigh.
 
-**Pictures, sounds, fonts and music have no limit.** The check only prints their size and how long the slow phone takes to fetch them, on lines that start with `SIZE`. Today pictures, sounds and fonts are 1,373 KB, of which the sounds are 1,062, and that phone fetches them in about 7 seconds while you play. The music is 1,595 KB, which would take it 8 seconds more: four pieces of about 50 seconds, and a phone fetches only the ones it comes to.
+The fourth is a rule too: **only the title's fonts may be asked for before the title.** A browser fetches a whole font for the first letter drawn in it, so one word in the handwriting on the title screen would cost every player 44 KB. The list beside the fonts, [`fonts.json`](../Tools/prototype/web/fonts/fonts.json), says which ones the title needs, and the check fails for any other.
 
-Measured at 23:35 UTC on 23 December, on `main` (commit `b358271`) with the two changes to the start that came with this version: the bud's close-up drawing is fetched at the first touch, and the game's core is built smaller.
+**Pictures, sounds, fonts and music have no limit.** The check only prints their size and how long the slow phone takes to fetch them, on lines that start with `SIZE`. Today pictures, sounds and fonts are 3,461 KB, and that phone fetches them in about 18 seconds while you play: the pictures of the people at the door and of the places are 2,226 KB, the sounds 1,071 and the fonts 164 with their licenses. The music is 1,595 KB, which would take it 8 seconds more: four pieces of about 50 seconds, and a phone fetches only the ones it comes to.
+
+Measured at 02:40 UTC on 24 December, on `main` with the fonts (pull request 380) and without the later versions' rows. The 371 KB before it was measured at 23:35 UTC on 23 December (commit `b358271`), with the two changes to the start that came with that version: the bud's close-up drawing is fetched at the first touch, and the game's core is built smaller.
 
 **"Before the title" means before the first touch.** The check counts every file the page asks for by itself, until it has been quiet for a second after the title is up. So a new file stays out of the start only when the page asks for it at a touch, as it does with the recordings. A script that `main.js` brings in at its top is in the start. So is anything fetched the moment the title is up. The bud's close-up drawing was, at 15.6 KB with its kit. It is now fetched at the first touch, which took 15 KB off the start. The check lists every file of the start on its line "All of them".
 
-**What it costs a slow phone.** The test phone downloads 200 KB a second. Nothing changes before the title. After it, the plan's estimate of about 2.5 MB of pictures, sounds and fonts takes 13 seconds to arrive while you already play, the first room first. That is rooms and things 1.1 MB and people 0.5 MB (the graphics job's own split), fonts 0.13 MB (measured) and sounds about 0.8 MB (an estimate: the 40 actions with their takes at today's average of 6.5 KB a clip, and five short room loops). The sounds have since come to 1.04 MB. The music came out smaller than the plan's 2.2 to 3.2 MB: it is 1.6 MB for four pieces of about 50 seconds. All four take 8 seconds more, and until a piece has arrived the game is simply without it.
+**What it costs a slow phone.** The test phone downloads 200 KB a second. Nothing changes before the title. After it, the plan's estimate of about 2.5 MB of pictures, sounds and fonts takes 13 seconds to arrive while you already play, the first room first. That is rooms and things 1.1 MB and people 0.5 MB (the graphics job's own split), fonts 0.13 MB (measured, and 0.15 as built) and sounds about 0.8 MB (an estimate: the 40 actions with their takes at today's average of 6.5 KB a clip, and five short room loops). The sounds have since come to 1.04 MB. The music came out smaller than the plan's 2.2 to 3.2 MB: it is 1.6 MB for four pieces of about 50 seconds. All four take 8 seconds more, and until a piece has arrived the game is simply without it.
 
 **Music loads last, and the check holds it to that.** Music is whatever lies in the page's `music` folder. A file from it that the page asks for before the title fails the check, whatever its size. After the title the room's pictures and sounds come first, and then the music, one piece at a time, the piece for the day being played first.
 
@@ -245,11 +255,11 @@ Measured at 23:35 UTC on 23 December, on `main` (commit `b358271`) with the two 
 | | Job | Its files | Done when | Can start |
 | --- | --- | --- | --- | --- |
 | 1 | **Spread the new look, scene by scene.** Help for the graphics job, which holds up the most lines: ten | One scene and one new stylesheet each: `door.js`, `table.js` with `station.js`, `bed.js`, the title | A1 to A5, A7, A8, M1, M7 and M8 pass on that scene, inside the limits | When the closet's pull request has merged and its rules are in the style guide. Then up to four at once |
-| 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`. And `juice.js` | T1 and M4 pass: 40 of 40 look pressed, and no card, panel, page, toast or message pops. M3 for everything outside the scenes | **Done on 24 December,** but for the end-of-day card and the rent, which are part of the big moments |
+| 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`, `moments.js`. And `juice.js` | T1, M3 and M4 pass: 40 of 40 look pressed, 40 of 40 move something, and no card, panel, page, toast or message pops | **Done on 24 December.** The end-of-day card, the rent and the eviction move by `moments.js`; their pictures and sounds are job 6 |
 | 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/`, and a new `music/` | S1 to S7 pass, measured by a script. The music is in `music/`, loads last, has its switch in Settings, and is skipped on a phone that says it's saving data | Running |
-| 4 | **One command that scores this page** | New: `build/quality.mjs`, made from the scripts in `aaa-polish/scripts/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Now. A new file |
-| 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | Now. Pull request 284 has merged |
-| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | Now. Pull requests 284 and 291 have merged |
+| 4 | **One command that scores this page** | `build/quality.mjs` and the files in `build/quality/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Done on 24 December: [how to run it](#how-the-score-was-taken) |
+| 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | **The fonts are in since 24 December,** and U1 passes: `fonts/`, the first lines of `kit.css`, and [the script that cuts them](../Tools/prototype/README.md#the-fonts). Next: U2's few sizes, corners and buttons into `kit.css`, then the four screens. About's first credit [runs off the screen](bug-hunt/bugs/about-credit-runs-off-the-screen.md) at every size, which belongs to this job too |
+| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | Pictures and movement done on 24 December (`bigmoments.js`). Still open: two sounds (P4), rewards that fly to a counting number (P3, M6), naming and trimming (A4) |
 | 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | Now. Pull requests 284 and 291 have merged. The switch needs the owner's yes |
 | 8 | **Read every word** | `words.js`, `captions.js`, `about.js`, `cover.js` | R1 to R5, R7, R8 and X4 pass | Now. Pull request 291, the play-test fixes, has merged |
 | 9 | **Hold it in a hand** | None. A one-page list for a real phone | L5, U8, X2 and X6 are answered, and so is how it feels and sounds | When the first sitting is finished. It needs the owner's phone |
@@ -276,8 +286,9 @@ The round that was running on 23 December is finished before a new job starts, s
 
 ## Keeping this page current
 
-- **A job that lands** changes its lines here in the same pull request, with the number it measured.
-- **The daily play test** scores the lines a play-through can judge and says which changed. Once job 4 has merged it runs that command.
+- **A job that lands** measures its own lines in the same pull request: `node Tools/prototype/build/quality.mjs --only T1,M4 --write`. Lines that take eyes it changes by hand.
+- **The daily play test** runs the command with `--write`, judges the lines that take eyes, and says which changed.
+- **A line that changes its meaning** changes its measure too, in the same pull request. A new line needs a measure, or a reason why a machine can't judge it: a test says so.
 - **A line marked *ours*** can be argued with. Change the number here, and say why in the pull request.
 - **A new version of this page** when a line is added or dropped. A changed score isn't a new version.
 

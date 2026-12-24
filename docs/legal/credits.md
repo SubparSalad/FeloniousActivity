@@ -32,7 +32,7 @@ Leaving in a notice too many does no harm. Leaving one out can.
 
 ## The browser version
 
-The page made from [`Tools/prototype`](../../Tools/prototype/README.md) uses the phone's own fonts and no Unreal, so it needs none of the credits above. But the program that turns the game's C++ into something a browser can run, Emscripten 7.0.5, puts pieces of itself into the page:
+The page made from [`Tools/prototype`](../../Tools/prototype/README.md) uses no Unreal, so of the credits above it needs only the three fonts'. It brings them cut down to the letters the game uses, and each font's license is beside it in [`Tools/prototype/web/fonts/`](../../Tools/prototype/web/fonts/), as the license asks. The license's other rules are kept by not doing a thing: the fonts aren't sold by themselves, they stay under their license, and their authors' names aren't used to advertise the game. Its Inter is cut from the one file with every weight that the font's own site offers ([rsms.me/inter](https://rsms.me/inter/), the same release 4.1 as the files above). And the program that turns the game's C++ into something a browser can run, Emscripten 7.0.5, puts pieces of itself into the page:
 
 | Piece | License | What it asks for |
 | --- | --- | --- |
@@ -44,6 +44,8 @@ The page made from [`Tools/prototype`](../../Tools/prototype/README.md) uses the
 
 **The page shows this** under **Settings, About**, from `Tools/prototype/web/about.js`. Change both when something is added:
 
+> The letters are Inter, Copyright (c) 2016 The Inter Project Authors, JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors, and Caveat Brush, Copyright 2015 Google Inc. Each is used under the SIL Open Font License 1.1, which is beside them in this page's fonts folder.
+>
 > Built with Emscripten, Copyright (c) 2010-2014 Emscripten authors, with portions of Node.js, Copyright Joyent, Inc. and other Node contributors, and musl, Copyright © 2005-2020 Rich Felker, et al. All are used under this license:
 >
 > Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -62,7 +64,7 @@ The six people in [`SourceArt/Characters/Cast`](../../SourceArt/Characters/Cast/
 | Mindfront (Sweden) | Oxford shoes for men and women, men's trousers 2, knitted hat 01, fishing hat 01 | Lenny, Nadia, Deputy Coombs, Dusty |
 | punkduck | Classic jeans, running shoes 01 (CC BY 3.0), medieval boots | Kai, Dusty, Mitch |
 
-**None of these pictures is in anything a player can open yet.** Before the first one is, this credit goes into `credits.txt` and onto the browser page's **About**.
+**Lenny, Kai and Nadia are in the browser game,** so their clothes are credited on its **About** page (`NOTICE` in `Tools/prototype/web/about.js`) and in `credits.txt`. Dusty, Mitch and Deputy Coombs aren't in anything a player can open yet. When one of them is, add what they wear to both.
 
 ## Adding something new
 

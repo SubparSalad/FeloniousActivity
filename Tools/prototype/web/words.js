@@ -35,6 +35,7 @@ const REASONS = {
   BadSave: "That save can't be read",
   NewerSave: 'That save is from a newer version',
   AnswerFirst: 'Answer the offer first',
+  NoHost: 'Changing host, try again',
 };
 
 export function reasonText(why) {
@@ -75,4 +76,12 @@ export function gramsText(grams) {
 // A bag size's weight, without a decimal it doesn't need: 1 g, 3.5 g, 7 g.
 export function sizeText(grams) {
   return `${Number(grams)} g`;
+}
+
+// What the scale said about a sealed bag, against the size it is sold as: "3.1 g, 0.4 under".
+// Within fairGrams of it there is nothing to add.
+export function bagWeight(grams, sizeGrams, fairGrams) {
+  const off = Math.round((grams - sizeGrams) * 10) / 10;
+  const words = gramsText(grams);
+  return Math.abs(off) <= fairGrams + 1e-6 ? words : `${words}, ${Math.abs(off).toFixed(1)} ${off < 0 ? 'under' : 'over'}`;
 }

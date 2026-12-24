@@ -70,6 +70,9 @@ For the page made from [`Tools/prototype`](../../Tools/prototype/README.md). Its
 > What it keeps:
 >
 > - **Your run,** so you can continue. That includes the name you typed for your product.
+> - **Your sticker book,** with every name you typed for a product. It stays when you start a new run.
+> - **What you were in the middle of,** such as a half-typed name.
+> - **That you've seen the picture for the first sale of your own bud.**
 > - **A list of what happened each time you played,** with the date and time you started. It keeps the last 20, and makes the playtest report in the menu. The name you typed isn't in it.
 > - **Your settings,** which hints you've already seen, and the numbers you set in the Sandbox.
 > - **When a regular last wrote because you were away,** and how many days you've dropped in.
@@ -81,6 +84,91 @@ For the page made from [`Tools/prototype`](../../Tools/prototype/README.md). Its
 > **The page itself is on claude.ai,** which belongs to the company Anthropic. Like any website, it can see that a device opened the page, and it may use cookies of its own. If a new version comes out while you have the page open, claude.ai reloads it and carries your run over, the name you typed included. Its [privacy policy](https://www.anthropic.com/legal/privacy) covers that part.
 >
 > Questions: `[CONTACT EMAIL]`. Last changed: `[DATE]`.
+
+### On its own website, with the counter on
+
+*Written on 24 December 2026 for the day the game has [a website of its own](../research/ads-and-visitor-counts.md#your-own-website-the-picked-route). Nothing is online, and the counter is switched off.*
+
+It takes the place of the notice above. `Tools/package-web.sh` makes the page `privacy.html` from these words and fills in the two blanks, so there's nothing to copy. Change the words here and nowhere else. The game says the short version under **Settings**, **About**, with a link to that page.
+
+> **Privacy in Felonious Activity, the browser game**
+>
+> I'm `[THE NAME YOU GO BY]`, and I make this game. You can reach me at `[CONTACT EMAIL]`. The game is for adults only. There's no account, and there are no ads from other companies.
+>
+> **What's counted**
+>
+> To see whether anybody plays, and where people stop, the page counts six moments:
+>
+> - the page was opened
+> - a run was started or continued
+> - a first harvest
+> - a first sale
+> - a day in the game ended
+> - somebody came back on another day
+>
+> The game sends only the moment's name. Your own name isn't sent, and neither is anything you type or anything that happens in a Sandbox run. Your browser adds what it tells every website: its name and version, whether you're on Android, Windows or something else, and your language. Nothing is counted until you've said that you're an adult.
+>
+> To tell a first time from a second, the page looks at your sticker book and at how many days you've played. The game keeps both on your device anyway, and neither is sent. The page for playing with friends keeps a sticker book of its own, so it counts on its own too.
+>
+> **Who does the counting**
+>
+> GoatCounter, a counting service run from Ireland, on computers in Finland and Germany. Like any website, it sees your internet address and what your browser tells it. It says that it remembers your address for up to 8 hours, so one visit isn't counted twice, then forgets it, and never writes it down.
+>
+> What it keeps is totals: how many visits reached each moment, hour by hour, and how many came from each country, kind of browser, kind of device and language. I can't tell from them who you are. I keep the totals for as long as the game is online. [GoatCounter's own privacy page](https://www.goatcounter.com/help/privacy) says more.
+>
+> **To switch it off**
+>
+> Open **Settings**, then **Controls**, and switch off **Count my visits**. Nothing is counted from then on in this browser, until you switch it on yourself. If your device has no storage left, the page may forget your choice when it closes. **Delete everything** deletes your choice too. The next time you open the page, it asks again whether you're an adult, and counts after a yes.
+>
+> **What stays on your device**
+>
+> - **Your run,** so you can continue. If you named what you grew, the name is in it.
+> - **Your sticker book,** with every name you gave what you grew. It stays when you start a new run.
+> - **A list of what happened each time you played,** with the date, the time you started and how long you played. It keeps the last 20. The names aren't in it.
+> - **What you were in the middle of,** such as a half-typed name.
+> - **That you've seen the picture for the first sale of your own bud.**
+> - **Your settings,** which hints you've already seen, and the numbers you set in the Sandbox.
+> - **The days you've played:** how many, and the last one. And when a customer last wrote to you because you were away.
+> - **That you said you're an adult.**
+> - **More runs, each with a sticker book and a list of its own,** if you use the page for playing with friends. Up to three saves that the players chose not to go on with are kept there too. Also the name you typed there and a key for each room you were let into. The others in the room see your name, and the computer that runs the room keeps it, with your key scrambled.
+>
+> Apart from the totals above, I only see any of it if you copy it and send it to me. The page sets no cookies, the small files that websites use to know you again.
+>
+> To delete it all, close any other tab that has the game open. Then open **Settings**, **About** on the game's main page and press **Delete everything**. On the page for playing with friends, that button leaves your own run and what goes with it.
+>
+> **The website itself**
+>
+> Cloudflare, an American company, keeps the page and sends it to you. Each time the page loads something, it sees your internet address and what your browser tells it. [Its privacy policy](https://www.cloudflare.com/privacypolicy/) covers that part.
+>
+> **Why I may do this, and what you can ask**
+>
+> I want to know whether the game works, and counting totals does you no harm. The law calls a reason like that a "legitimate interest". You can say no at any time with the switch.
+>
+> You can ask what I have about you, and ask me to correct it, delete it or stop. The totals don't say which visit was yours, so I can't find you in them. If you write to me, I use your message to answer you, and delete it when we're done. If you live in the EU or the UK, you can also complain to the office in your country that looks after privacy, called the data protection authority.
+>
+> Last changed: 24 December 2026.
+
+**For you, when the counter goes on:**
+
+- In GoatCounter, leave the option that collects **individual pageviews** off. It's off when you start. With it on, every visit gets a line of its own, and the notice above isn't true any more.
+- Look at whether it counts places by state as well as by country. If so, switch that off, or say it in the notice.
+- If the page ends up somewhere else than Cloudflare, that paragraph has to change.
+- Whether "legitimate interest" holds is [a question for the lawyer](README.md#what-to-ask-a-lawyer).
+- **Your name.** The name you go by is what goes in. Whether the law where you live wants your legal name there, or an address, is on the lawyer's list too.
+
+### When Google's ads are on
+
+A draft, so we know what's coming. No page is made from it. Google's rules have to be read again on that day, and the game needs a place to change the answer, which isn't built. Four things in the notice above stop being true on that day, and have to change there and in the game: that there are no ads from other companies, that only a moment's name is sent, that there are no cookies, and that **Delete everything** deletes it all, because the page can't delete Google's cookies. This comes in:
+
+> **Ads**
+>
+> After a day in the game ends, you may see an ad from Google. That's once per day in the game at most, and never on the first.
+>
+> To show ads, to count them and to catch cheating, Google and the companies it works with may store cookies on your device, read them, and use your internet address. [How Google uses what it gets](https://policies.google.com/technologies/partner-sites) says more.
+>
+> If you're in the EU, the UK or Switzerland, a question comes first, and a no is as easy as a yes. You can change your answer at any time under `[WHERE THE BUTTON IS]`.
+>
+> I ask Google for ads that aren't picked for you by what you did elsewhere. **Delete everything** doesn't remove Google's cookies. Your browser's settings do.
 
 ### Before the browser version goes public
 
@@ -142,6 +230,8 @@ In a *test* build, Unreal can open connections of its own for its tools. Only th
 | Claim | How it was checked |
 | --- | --- |
 | The browser version sends nothing to you and sets no cookies | Played in Chromium on 22 December 2026, from a new run through a harvest to a named bag, with every request recorded. It asked only for its own files. One thing in its source hands data to somebody else: `keepAcrossUpdates()`, which gives claude.ai the save so it can carry a run over to a new version. It does nothing outside claude.ai, so this test couldn't try it. This was a copy on a PC, not the claude.ai link, so what that site adds, and whether clearing its data works on a phone, is still to try |
+| The website's counter sends only a moment's name, with no cookie and no page address | On 24 December 2026 a trial copy of the game with the counter on was played in Chromium against a pretend counter on the same PC, and every request was written down. [Its test](../../Tools/prototype/build/count.test.mjs) checks the same without a browser. It wasn't tried with GoatCounter itself, because that needs an account |
+| What GoatCounter sees, keeps and for how long, and where | Its own [privacy page](https://www.goatcounter.com/help/privacy), [how it tells visits apart](https://www.goatcounter.com/help/sessions) and [terms](https://www.goatcounter.com/help/terms), read on 24 December 2026. It's their word, and nobody outside can check it |
 | The product name is in the save and never in the logs | In that run the bag was named "Zebra Quilt". It was in the save, and not in the log or the report |
 | It keeps 20 logs (one for each time somebody starts or continues), the settings, the numbers tried and a summary of the last run | `Tools/prototype/core/core.js`, and `settings.js`, `sliders.js` and `main.js` in `Tools/prototype/web`, and what the browser held after the run |
 | **Delete everything** leaves nothing behind | Pressed in Chromium on 22 December 2026, in the middle of a run with other numbers, other settings and three logs. The browser held nothing for the page afterwards |

@@ -1,13 +1,15 @@
 // The part of Tools/package-web.sh that reads files: it puts the website's values into a copy of
-// the built page and says whether that folder can be uploaded. Not meant to be run by itself.
+// the built page, adds the privacy page a counter needs, and says whether that folder can be
+// uploaded. Not meant to be run by itself.
 //
 // Usage: node package-web.mjs values <online.js> <values.json>
-//        node package-web.mjs folder <copy of the built page> <values.json> <summary to write> <1 with a zip> <folder of head.html and its pictures>
+//        node package-web.mjs folder <copy of the built page> <values.json> <summary to write> <1 with a zip> <folder of head.html and its pictures> <privacy notice>
 
 import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { escapeHtml } from '../web/words.js';
 
 const MOST_FILES = 1000; // Cloudflare's limit for a folder that is dragged in, and itch.io's too
 const BIGGEST_FILE = 25 * 1024 * 1024; // Cloudflare's limit for one file. itch.io's is higher
@@ -90,6 +92,113 @@ function dress(folder, site, page) {
   return [`Title: ${lines.match(/<title>(.*)<\/title>/)?.[1] ?? 'none in head.html'}`];
 }
 
+// The privacy page. Its words are the quote block under this heading in docs/legal/privacy-notice.md,
+// so they are written in one place only.
+const NOTICE_HEADING = '### On its own website, with the counter on';
+
+// The lines of that quote block, without the ">" in front.
+function noticeWords(notice) {
+  let lines;
+  try {
+    lines = readFileSync(notice, 'utf8').split(/\r?\n/);
+  } catch (trouble) {
+    stop(`Can't read the privacy notice in ${notice}: ${trouble.message}`);
+  }
+  const at = lines.indexOf(NOTICE_HEADING);
+  if (at < 0) stop(`Can't find the heading "${NOTICE_HEADING}" in ${notice}. The privacy page is made from the words under it.`);
+  // Stop at the next heading, so another notice's quote block is never taken instead.
+  const under = lines.slice(at + 1);
+  const next = under.findIndex((line) => line.startsWith('#'));
+  const section = next < 0 ? under : under.slice(0, next);
+  const first = section.findIndex((line) => line.startsWith('>'));
+  if (first < 0) stop(`There is no quote block (lines that start with ">") under "${NOTICE_HEADING}" in ${notice}.`);
+  const quote = section.slice(first);
+  const end = quote.findIndex((line) => !line.startsWith('>'));
+  return quote.slice(0, end < 0 ? quote.length : end).map((line) => line.replace(/^> ?/, ''));
+}
+
+// What the page can make of the text in a line: **bold**, [a link](https://...) and the two blanks.
+const KNOWN = /(\*\*.+?\*\*|\[[^\]]*\]\(https:\/\/[^\s()]+\)|`\[THE NAME YOU GO BY\]`|`\[CONTACT EMAIL\]`)/;
+
+// A line of the notice as HTML. What goes into a blank is only escaped, never read as Markdown.
+function inline(text, blanks, notice) {
+  return text.split(KNOWN).map((part, at) => {
+    if (at % 2 === 0) { // the text between the known pieces
+      const blank = part.match(/\[[^\]a-z]*[A-Z][^\]a-z]*\]/)?.[0];
+      if (blank) stop(`The privacy notice in ${notice} still has the blank ${blank}. Only the name and the email address get filled in.`);
+      const mark = ['**', '`', ']('].find((one) => part.includes(one));
+      if (mark) stop(`The privacy notice in ${notice} has a ${mark} that the privacy page can't use, in: ${part.trim()}`, 'It knows paragraphs, "- " lists, **bold** and [text](https://...) links.');
+      return escapeHtml(part);
+    }
+    if (part.startsWith('`')) return escapeHtml(blanks[part]);
+    if (part.startsWith('**')) return `<strong>${inline(part.slice(2, -2), blanks, notice)}</strong>`;
+    const [, words, address] = part.match(/^\[([^\]]*)\]\((.*)\)$/);
+    return `<a href="${escapeHtml(address)}" target="_blank" rel="noopener noreferrer">${inline(words, blanks, notice)}</a>`;
+  }).join('');
+}
+
+// Paragraphs and "- " lists. A paragraph that is only bold text is a heading.
+function noticeHtml(lines, blanks, notice) {
+  const blocks = [];
+  let open = null;
+  for (const line of lines) {
+    if (!line.trim()) open = null;
+    else if (line.startsWith('- ')) {
+      if (open?.tag !== 'ul') blocks.push(open = { tag: 'ul', texts: [] });
+      open.texts.push(line.slice(2));
+    } else if (!open) blocks.push(open = { tag: 'p', texts: [line] });
+    else open.texts[open.texts.length - 1] += ` ${line.trim()}`; // the same paragraph goes on
+  }
+  let headings = 0;
+  return blocks.map(({ tag, texts }) => {
+    if (tag === 'ul') return ['<ul>', ...texts.map((text) => `<li>${inline(text, blanks, notice)}</li>`), '</ul>'].join('\n');
+    const heading = texts[0].match(/^\*\*((?:(?!\*\*).)+)\*\*$/)?.[1];
+    if (!heading) return `<p>${inline(texts[0], blanks, notice)}</p>`;
+    const level = headings++ ? 'h2' : 'h1';
+    return `<${level}>${inline(heading, blanks, notice)}</${level}>`;
+  }).join('\n');
+}
+
+// A page of its own that needs no other file and no script. Its colors are --panel, --text and
+// --good from web/style.css.
+const around = (body) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy in Felonious Activity</title>
+<style>
+:root { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body { max-width: 40rem; margin: 0 auto; padding: 24px 20px 48px; background: #101215; color: #f3f1ec;
+  font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; overflow-wrap: break-word; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 20px; }
+h2 { font-size: 19px; line-height: 1.3; margin: 32px 0 8px; }
+p, ul { margin: 0 0 14px; }
+ul { padding-left: 22px; }
+li { margin-bottom: 6px; }
+a { color: #6fb7e9; }
+.back { margin: 32px 0 0; }
+</style>
+</head>
+<body>
+<main>
+${body}
+</main>
+<p class="back"><a href="index.html">Back to the game</a></p>
+</body>
+</html>
+`;
+
+// Only a page that counts has one. The copy may bring one from an earlier run, which goes first.
+function privacyPage(folder, values, notice) {
+  const file = join(folder, 'privacy.html');
+  rmSync(file, { force: true });
+  if (!values.counter) return [];
+  const blanks = { '`[THE NAME YOU GO BY]`': values.maker, '`[CONTACT EMAIL]`': values.contact };
+  writeFileSync(file, around(noticeHtml(noticeWords(notice), blanks, notice)));
+  return [`Privacy page: privacy.html, made from ${notice}`];
+}
+
 function leaveOut(folder) {
   const left = [];
   const kept = [];
@@ -128,29 +237,37 @@ function check(folder, zipped) {
       }
     }
   }
-  if (pointers.length) wrong.push(`${pointers.length} sounds or pictures were never downloaded, such as ${pointers[0]}. Run: git lfs pull   then build again.`);
+  if (pointers.length) wrong.push(`${pointers.length} sounds, pictures or fonts were never downloaded, such as ${pointers[0]}. Run: git lfs pull   then build again.`);
   if (wrong.length) stop('This folder is not ready to upload, and nothing was changed:', ...wrong.map((what) => `  ${what}`));
   return { files, total };
 }
 
-const [mode, target, valuesFile, summaryFile, zipped, page] = process.argv.slice(2);
+const [mode, target, valuesFile, summaryFile, zipped, page, notice] = process.argv.slice(2);
 const values = readValues(valuesFile);
+// The piece each switch turns on. main.js or a file in parts/ puts them into the game.
+const PIECES = { counter: 'count.js', adSpot: 'adspot.js', ageQuestion: 'age.js' };
+
 if (mode === 'values') {
   mustPass((await load(target)).problems, values, valuesFile);
 } else {
   const left = leaveOut(target);
   const on = await writeValues(target, values, valuesFile);
   const dressed = dress(target, values.site, page);
+  const privacy = privacyPage(target, values, notice);
   const { files, total } = check(target, zipped === '1');
   const biggest = files.reduce((most, file) => (file.bytes > most.bytes ? file : most));
-  const read = files.some((file) => /\.(html|js|mjs)$/.test(file.name) && /["'`](?:\.{0,2}\/)*online\.js["'`]/.test(readFileSync(join(target, file.name), 'utf8')));
+  const folder = join(target, 'parts');
+  const parts = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.js')).map((name) => join(folder, name)) : [];
+  const wiring = [join(target, 'main.js'), ...parts].map((file) => readFileSync(file, 'utf8')).join('\n');
+  const asleep = on.filter((name) => PIECES[name] && !new RegExp(`['"]\\.\\.?/${PIECES[name]}['"]`).test(wiring));
   writeFileSync(summaryFile, [
     `Files: ${files.length}`,
     `Total size: ${size(total)}`,
     `Biggest file: ${biggest.name}, ${size(biggest.bytes)}`,
     `Switches on: ${on.length ? on.join(', ') : 'none: this folder counts nothing and shows no ads'}`,
-    ...(on.some((name) => !['site', 'contact'].includes(name)) && !read ? ['Nothing in the game reads the other switches yet, so they change nothing so far.'] : []),
+    ...(asleep.length ? [`Not in the game yet, so these don't count, show or ask anything: ${asleep.join(', ')}`] : []),
     ...dressed,
+    ...privacy,
     ...left,
   ].join('\n') + '\n');
 }

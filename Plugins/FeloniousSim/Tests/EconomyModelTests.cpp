@@ -426,7 +426,7 @@ SIM_TEST("the Unreal row structs have every column the economy model reads, and 
 	};
 	Check(Rules, "FGameRulesRow", { "DemoVersion", "StartDayOfWeek", "WakeUpHour", "NightStartHour", "StartingCashUSD",
 		"StartingPricePerGramUSD", "PlayerMinPricePerGramUSD", "PlayerMaxPricePerGramUSD", "EvictionDaysLate",
-		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes", "FirstVisitHoursAfterText", "Slices", "bPriceFollowsScore",
+		"OrderTextFirstHour", "FirstTextBeforeHour", "VisitFirstHour", "DoorWaitMinutes", "FirstVisitHoursAfterText", "Slices", "bPriceFollowsScore", "bDiscountTries",
 		"RefuseBelowSafety", "BranchGrams", "BranchQuality" });
 	Check(Rows, "FCustomerRow", { "Version", "UsualOrder", "OrdersPerWeek", "FirstDay", "PaysPerGramUSD", "HaggleLimitPerGramUSD",
 		"WalkAwayChanceAtLimit", "LightBagToleranceGrams", "WeeklyBudgetUSD", "PayDay" });
@@ -977,25 +977,67 @@ SIM_TEST("while one customer is thinking about an offer, no bag can be offered t
 	EXPECT_TRUE(OfferBag(Economy, Setup(), Second.Id, Bag(Grams), Events) != EOfferResult::AnswerFirst, "then the next one can be served");
 }
 
-SIM_TEST("the price is set by the knock: a new price doesn't reach the customer already at the door")
+SIM_TEST("the price sticks when you say yes: a new price only reaches the next order you say yes to")
 {
 	const int Index = Customer("Lenny");
 	const FCustomer& Row = CustomerRow("Lenny");
-	const float Grams = UsualGrams(Index);
+	const FCents Agreed = BagPrice(Row.PaysPerGram, UsualGrams(Index));
 	int OrderId = 0;
 	FEconomy Economy = WithCustomerAtDoor(Index, Row.PaysPerGram, 1, OrderId);
-	Economy.Orders.back().Status = EOrderStatus::Accepted; // on their way, not knocking yet
+	Economy.Orders.back().Status = EOrderStatus::Texted; // back to the text
+	Economy.Orders.back().VisitMinute = Economy.Minute + MinutesPerHour;
+	Economy.Orders.back().LeaveMinute = 0;
+	Economy.Orders.back().bFirstOrder = false; // so the yes doesn't move the knock
+	const auto Asks = [&Economy](int Id)
+	{
+		const FOrder* Order = FindOrder(Economy, Id);
+		return Order != nullptr ? Order->AskPrice : -1;
+	};
+	FEvents Events;
+	EXPECT_TRUE(Asks(OrderId) == 0, "no price before the yes");
+	FEconomy Refused = Economy;
+	AnswerOrder(Refused, Setup(), OrderId, false, Events);
+	EXPECT_TRUE(FindOrder(Refused, OrderId) == nullptr, "and none after a no");
+
+	EXPECT_TRUE(AnswerOrder(Economy, Setup(), OrderId, true, Events), "you say yes");
+	EXPECT_TRUE(Asks(OrderId) == Agreed, "your price for their size, as it is now");
+	const FCents Most = SetPricePerGram(Economy, Setup(), Setup().Rules.PlayerMaxPricePerGram);
+	EXPECT_TRUE(Asks(OrderId) == Agreed, "raising it afterwards changes nothing for them");
+	AdvanceTo(Economy, Setup(), Economy.Minute + MinutesPerHour, Events);
+	const FOrder* Knocking = FindOrder(Economy, OrderId);
+	EXPECT_TRUE(Knocking != nullptr && Knocking->Status == EOrderStatus::AtDoor, "they knock");
+	EXPECT_TRUE(Asks(OrderId) == Agreed, "nor does the knock");
+	const FCents Cash = Economy.Cash;
+	EXPECT_TRUE(OfferBag(Economy, Setup(), OrderId, Bag(UsualGrams(Index)), Events) == EOfferResult::Sold, "they pay what you agreed");
+	EXPECT_TRUE(Economy.Cash - Cash == Agreed, "and no more");
+
+	// The next order they text gets the new price at its own yes.
+	FOrder Next;
+	Next.Id = Economy.NextOrderId++;
+	Next.Customer = Index;
+	Next.Package = Row.UsualOrder;
+	Next.Status = EOrderStatus::Texted;
+	Next.VisitMinute = Economy.Minute + MinutesPerHour;
+	Economy.Orders.push_back(Next);
+	AnswerOrder(Economy, Setup(), Next.Id, true, Events);
+	EXPECT_TRUE(Asks(Next.Id) == BagPrice(Most, UsualGrams(Index)), "the next yes is at the new price");
+}
+
+SIM_TEST("an order that was said yes to in an older save gets its price at the knock, as it did then")
+{
+	const int Index = Customer("Lenny");
+	const FCustomer& Row = CustomerRow("Lenny");
+	int OrderId = 0;
+	FEconomy Economy = WithCustomerAtDoor(Index, Row.PaysPerGram, 1, OrderId);
+	Economy.Orders.back().Status = EOrderStatus::Accepted; // on their way, with no price on the order
 	Economy.Orders.back().LeaveMinute = 0;
 	FEvents Events;
 	AdvanceTo(Economy, Setup(), Economy.Minute + 1, Events);
 	const FOrder* Knocking = FindOrder(Economy, OrderId);
 	EXPECT_TRUE(Knocking != nullptr && Knocking->Status == EOrderStatus::AtDoor, "they knock");
-	EXPECT_TRUE(Knocking != nullptr && Knocking->AskPrice == BagPrice(Row.PaysPerGram, Grams), "the asking price is fixed as they knock");
-
+	EXPECT_TRUE(Knocking != nullptr && Knocking->AskPrice == BagPrice(Row.PaysPerGram, UsualGrams(Index)), "at the phone's price");
 	SetPricePerGram(Economy, Setup(), Setup().Rules.PlayerMaxPricePerGram);
-	const FCents Cash = Economy.Cash;
-	EXPECT_TRUE(OfferBag(Economy, Setup(), OrderId, Bag(Grams), Events) == EOfferResult::Sold, "they pay what they were told");
-	EXPECT_TRUE(Economy.Cash - Cash == BagPrice(Row.PaysPerGram, Grams), "and no more");
+	EXPECT_TRUE(OfferBag(Economy, Setup(), OrderId, Bag(UsualGrams(Index)), Events) == EOfferResult::Sold, "and then it sticks");
 }
 
 SIM_TEST("meeting in the middle always sells, at the half-way price in whole dollars")

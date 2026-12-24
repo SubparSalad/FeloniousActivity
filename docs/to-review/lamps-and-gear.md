@@ -1,6 +1,6 @@
 # To review: lamps, pots and buying gear
 
-Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md). Nothing is built yet, so each of these is one number or one line to change.
+Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md). Nothing you can play has them yet, so each of these is one number or one line to change.
 
 **You already picked:** plants share a lamp by real light rules, gear is on sale at any time if you can pay for it, and regulars order bigger bags as your name grows while Val stays at 28 g a week (words and cards of 23 December 2026).
 
@@ -20,16 +20,18 @@ Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md).
 | When does the shop warn about rent? | **Two days before, once, and you can still buy** | In the ledger nobody who fills the closet and listens to it misses a rent | Block the order |
 | When does a bigger grow bring trouble? | **Not before the first result card,** however early you buy | Damp air and a nosy neighbor in week one would be too much at once | From the day the parcel comes |
 | What does moving up cost? | **$4,000,** up from $1,000 | A careful player has $1,000 by day 27 to 33. The plan wants it on day 56, and that's the first card on which $4,000 is there. You picked that it's paid out of the jar | A smaller deposit, paid earlier |
-| How strong is the 200-watt lamp? | **1.05 in the middle,** where the table says 0.80 for each plant | The table's number was meant for two plants. Both numbers give those two the same light | Keep 0.80 |
+| How strong is the 200-watt lamp? | **1.05 in the middle,** where the table said 0.80 for each plant | The table's number was meant for two plants. Both numbers give those two the same light | Keep 0.80 |
 | How many timers? | **One for the closet, one for the tent** | A lamp left on breaks the night for every flowering plant beside it, by the rules you already have. So the tent is the place for the second packet | One for each lamp, which would spoil Maui Wowie |
 | Does the lamp's height rule change? | **No** | In real maps light fades more slowly with height than in the game. Changing it would change version one's week, which is measured already | A small job of its own, later |
 | Do plants shade each other? | **No, and shiny walls add nothing** | I found no measured number for either | Guess one |
+| What does a bigger bag cost? | **A half at 0.6 of your price per gram, an ounce at 0.5** | Every step up then brings more money for a bag. With the half at 0.5 too, it brought no more than a quarter | 0.5 for both |
+| Does a light bag they never notice stop them ordering bigger? | **No, it counts as fair** | They can't hold against you what they don't know. And if it did, light bags would keep them on the dearer small sizes | It starts the count again |
 | How are chores done? | **Along the row.** Hold the can and draw it from pot to pot. Cutting stays one plant at a time | Seven plants, and the busiest day has to stay under 130 taps | One pot at a time |
 
 **Three things to know about your picks.**
 
 - **The tent isn't worth it before somebody asks for a half.** It starts to pay around day 32 to 37 for a careless player and day 57 for a careful one. Buying it on day 8 costs a careful player about $1,300 by day 84 against the best day, which is a mistake the run survives.
-- **Bigger bags bring big money.** From week 9 a careful player takes about $2,700 a week. Moving up takes $4,000 of it once. If it still feels like too much, the 60 percent is the number to turn down.
+- **Bigger bags bring big money.** From week 9 a careful player takes about $2,700 a week. Moving up takes $4,000 of it once. If it still feels like too much, the shares (0.6 for a half, 0.5 for an ounce) are the numbers to turn down.
 - **A careless player can't move up in twelve weeks** at $4,000: they have $2,757 at best. If that feels too hard, the $4,000 is the number to turn down.
 
 **Found on the way, not fixed here:** the saved results in `docs/balance/long-game.json` don't match a fresh run of today's rules. The Hustler keeps $43,140 in the file and $56,601 in the fresh run. Step 2 of the build plays the long game again anyway, and brings the file up to date.

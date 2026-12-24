@@ -1,1 +1,0 @@
-A new save system now gets a file of its own, and new save ranges go in a file per example, so two branches no longer collide at the end of the shared save lists. The column checks in `Tools/test-sim.sh` are found by themselves too. The tests and what they cover are the same.

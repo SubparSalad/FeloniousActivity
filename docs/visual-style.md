@@ -129,7 +129,7 @@ The browser game's room was a flat drawing, and it read as paper cut-outs. Looki
 | **Wear.** Flat, clean colors | The paints of this guide, with grain, scuffs and uneven boards |
 | **Life.** Nothing moved unless you touched it | The plant sways leaf by leaf, dust drifts in the lamp light, the door swings, soil pours |
 
-The closet is the first place made this way. The door, the table and the bed are still drawings, and follow in the same way.
+The closet is the first place made this way. The people at the door are pictures too ([below](#the-people-at-the-door)). The door itself, the table and the bed are still drawings, and follow in the same way.
 
 ### How a place is made
 
@@ -144,6 +144,24 @@ The scripts in [`Tools/browser-art/`](../Tools/browser-art/README.md) build a pl
 The colors and strengths of the light at each hour are in one file, `Tools/prototype/web/roomlight.js`. The game and the render scripts both read it, so a thing rendered for dusk sits right on a wall lit for dusk. Change the light there and nowhere else.
 
 The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
+
+### The people at the door
+
+Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
+
+| Layer | What it has |
+| --- | --- |
+| **Head** | Resting, blinking, three shapes of a talking mouth, looking left, right and down, asking, pleased, let down |
+| **Body** | One breath in three steps, their own habit, reaching out, holding the bag up, putting it away, sinking a little |
+| **Walk** | The whole person turning toward you and turning away |
+
+The next picture fades in over the last in under a tenth of a second. Breathing and a slow lean from the feet are loops the phone runs by itself. What they do and in which order is in one file of plain lists, `Tools/prototype/web/callerscript.js`, so a gesture can be made longer or rarer without rendering anything.
+
+- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch.
+- **They show what they know.** Somebody who feels a light bag at the door looks let down there. Nadia weighs hers at home, so at the door she gives nothing away, and her text does.
+- **One line at a time at the door.** Two captions used to cover the face that was talking.
+- **The hallway is dark at every hour.** It has no window, only a tube that is about to go.
+- Their pictures come when that person is on their way: about 600 KB each. Until then, or if they can't be had, the flat person stands in.
 
 ### Tone by place
 
@@ -176,7 +194,34 @@ So a new place starts with one question: does the player feel safe and proud her
 - **Coming and going.** A card, a page or a message slides in within 300 ms and leaves in 150. The phone comes up from below, a deeper page from the right and an earlier one from the left. Nobody waits for any of it: what comes in already works, and what leaves lets every tap through.
 - **With movement on Reduced** things light up under the finger, and nothing moves.
 
-A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` only ever uses `translate`, `scale` and opacity.
+`moments.js` has the movements that belong to one thing alone. Whatever you do moves something, and never just swaps one picture for another:
+
+- **In the room, heavily.** The front door turns on its hinge and the chain is let out. The notes in the jar ripple for as long as you count them. The room sinks past you as you lie down, and settles around you when you get up. A bag you put on the table drops the last bit.
+- **What you handle has weight.** Buds fall on the pan and the scale gives when they land, not before. A snipped leaf drops, the blades close, and the bud feels it. A slip shakes the bud.
+- **No is a person's no.** Somebody who won't take a bag shakes their head, and the bag shakes in your hand.
+- **A choice slides.** The mark goes from the old size to the new one.
+- **The end of a day comes up out of the black** card by card. The money counts, first in and then out, with the jar rising and falling beside it. On rent day a stamp lands on it. The eviction is one word that falls, and then the reasons. A touch finishes all of it at once.
+
+These look for the parts of today's drawings. `moments.test.mjs` says which, and fails when a drawing no longer has them. A place that gets rendered pictures brings its own movements, as the closet does, and takes its old ones out of `moments.js`.
+
+A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` and `moments.js` only ever use `translate`, `scale`, opacity and, for a falling leaf and closing blades, `rotate`.
+
+### The big moments
+
+`bigmoments.js` gives the big ones a picture each. Its pictures come from `Tools/browser-art/sill.py` (the night on the sill and the sale) and `hall.py` (the rent and the eviction).
+
+| Moment | What fills the screen | What moves |
+| --- | --- | --- |
+| The end of a day | The window sill at night, with the money jar filled to the quarter of the rent you hold | Notes fly from the card's **In** line into the jar |
+| The rent | An envelope pushed under the door, by the hall's light | The envelope slides in, then the light goes out |
+| The first bag sold, and the first of your own bud | The jar from above on a table | A second after the sale, once the cash has landed, notes drop into its mouth and the jar holds more |
+| The first harvest | The bud you cut, alone in a warm light | It comes up out of the dark, then the card takes its place. Afterwards it flies to the table |
+| The eviction | The door of the flat from the hall, open and dark | The door swings shut and the tube stutters |
+
+- **Dark and dreary.** One weak warm light in a cold room. Nothing celebrates.
+- **A tap ends it.** No scene ever holds up the next thing you want to do.
+- **Loaded late.** The pictures are asked for after the game has started, never before the title. A moment whose pictures have not arrived plays as it did before.
+- **Reduced movement** shows the same pictures, still.
 
 ### Chips, labels and dots on a picture
 

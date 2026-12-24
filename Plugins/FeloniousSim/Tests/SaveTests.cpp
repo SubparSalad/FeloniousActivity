@@ -993,6 +993,43 @@ SIM_TEST("sections this version doesn't know are kept through loads and compacti
 	EXPECT_TRUE(Loaded.count(FSectionId{ 777, "Somewhere" }) == 1 && Loaded.at(FSectionId{ 777, "Somewhere" }) == Unknown, "the unknown section is unchanged");
 }
 
+SIM_TEST("a must-know section this version doesn't know stops the save loading, and nothing writes over it")
+{
+	const FSection Unknown = MakeSection(1, "from a feature an older game must not play past");
+	// Only the numbers from 1000 to 1999 say so. Every other unknown number is carried along.
+	for (const std::uint16_t Type : { 777, 999, 1000, 1777, 1999, 2000 }) // none is a number the save plan hands to a feature of the PC game
+	{
+		const bool bMustKnow = Type >= 1000 && Type <= 1999;
+		FSections Save;
+		Save[FSectionId{ Section::Money, "" }] = MakeSection(1, "a section every game knows");
+		Save[FSectionId{ Type, "Somewhere" }] = Unknown;
+		std::string Problem;
+		EXPECT_TRUE(CurrentVersionOf(Type) == 0, "no game knows section " + std::to_string(Type) + " yet");
+		EXPECT_TRUE(IsMustKnowSection(Type) == bMustKnow && CheckVersions(Save, Problem) == !bMustKnow,
+			"a save with an unknown section " + std::to_string(Type) + (bMustKnow ? " is refused" : " opens"));
+		EXPECT_TRUE(Problem.empty() == !bMustKnow, "and the player is told why only when it is refused: " + Problem);
+	}
+
+	// Through the files, as the game opens them: the save is found, not loaded, and left as it was.
+	FMemoryStorage Disk;
+	{
+		FSaveStore Store(Disk, "Run");
+		Store.Load();
+		Store.Put(Section::Money, "", MakeSection(1, "cash 6000"));
+		Store.Put(1777, "Somewhere", Unknown);
+		Store.Compact();
+		Store.Put(Section::Money, "", MakeSection(1, "cash 9500")); // one change still in the journal
+	}
+	const auto Before = Disk.Files;
+	FMemoryStorage Restarted;
+	Restarted.Files = Disk.Files;
+	FSaveStore Store(Restarted, "Run");
+	const FLoadReport Report = Store.Load(&CheckVersions);
+	EXPECT_TRUE(Report.bFoundSave && !Report.bLoaded && !Report.Problem.empty() && !Store.CanWrite(), "the save is found and refused: " + Report.Problem);
+	EXPECT_TRUE(!Store.Put(Section::Money, "", MakeSection(1, "cash 0")), "nothing can be written to it");
+	EXPECT_TRUE(Restarted.Files == Before, "and its files are left exactly as they were");
+}
+
 SIM_TEST("damaged sizes in the journal can't make the loader read or allocate too much")
 {
 	FMemoryStorage Disk;

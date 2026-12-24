@@ -1511,6 +1511,7 @@ SIM_TEST("an arrest with somebody still home keeps the customer being served and
 		const int Accepted = Add(3, EOrderStatus::Accepted, Now + 180);
 		Add(4, EOrderStatus::Accepted, At(Today + 1, 19));
 		Add(5, EOrderStatus::Planned, Now + 60);
+		const int Pushed = Add(3, EOrderStatus::PushedByText, Now + 200); // tonight's too, with their text still to be answered
 		Player.Economy.Orders[1].AskPrice = Dollars(40);
 		Player.Economy.Orders[1].MiddlePrice = Dollars(35);
 		FHoldings Has = Player.Has();
@@ -1535,7 +1536,7 @@ SIM_TEST("an arrest with somebody still home keeps the customer being served and
 			EXPECT_TRUE(Player.Economy.Orders.empty(), "playing alone, every order is cancelled");
 			continue;
 		}
-		EXPECT_TRUE(Has_(Door) && Has_(Haggle) && Has_(Texted) && Has_(Accepted) && Player.Economy.Orders.size() == 4, "only the customers of today stay");
+		EXPECT_TRUE(Has_(Door) && Has_(Haggle) && Has_(Texted) && Has_(Accepted) && Has_(Pushed) && Player.Economy.Orders.size() == 5, "only the customers of today stay");
 
 		EconomySim::FEvents Events;
 		EXPECT_TRUE(EconomySim::AnswerHaggle(Player.Economy, Setup, Haggle, EconomySim::EHaggleAnswer::MeetInMiddle, Events) == EconomySim::EOfferResult::Sold, "the haggle closes");

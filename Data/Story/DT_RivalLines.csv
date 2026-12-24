@@ -79,3 +79,19 @@ Fred_No_01,Fred,No,Talk,"No, no, that's quite all right. You're new. Have you me
 Fred_Sign_01,Fred,Sign,Note,THE MEMBERS REGRET THAT YOUR TABLE HAS BEEN GIVEN AWAY.,Update4,Any,The day before a move. The player can act on it.
 Fred_After_01,Fred,After,Talk,"Quiet this week, isn't it? It's surprising how quiet a street can get when it's asked.",Update4,Any,The day after one.
 Fred_Goodbye_01,Fred,Goodbye,Talk,Well. That's bingo.,Update4,Any,They're finished.
+Opal_RivalWarned_01,Opal,RivalWarned,Text,"I'm not cross, hon. But the pressed jacket people were on time this morning, and I notice things in the morning.",Stage4,Any,
+Dusty_RivalWarned_01,Dusty,RivalWarned,Text,it's all right about last time boss. only there's somebody in a good jacket who doesn't run late... i'd sooner it was you,Stage4,Any,
+Winslow_RivalWarned_01,Winslow,RivalWarned,Text,I do not like to mention it. A person in a pressed jacket has been very punctual with me. I would so much rather it were you.,Stage4,Any,
+Midge_RivalWarned_01,Midge,RivalWarned,Text,One let-down. Everybody gets one. Jacket people were on the dot today. Just saying what I saw.,Stage4,Any,
+Opal_RivalTookOffer_01,Opal,RivalTookOffer,Text,"I said yes to the other people, hon. They come to the bakery's back door. My knees took a vote, and I lost.",Stage4,Any,
+Dusty_RivalTookOffer_01,Dusty,RivalTookOffer,Text,i said yes to the other people boss. they come right to the viaduct. my shoulder doesn't do stairs like it did... i'm sorry,Stage4,Any,
+Winslow_RivalTookOffer_01,Winslow,RivalTookOffer,Text,"I have accepted the other offer. They are exceedingly professional. I know a good deal about that, and it is not the same as kind.",Stage4,Any,
+Midge_RivalTookOffer_01,Midge,RivalTookOffer,Text,"Went with the other crew, chief. They come to the landing. Saves my riders the walk. Sorry.",Stage4,Any,
+Opal_RivalLeft_01,Opal,RivalLeft,Text,"I'm buying from the jacket people for a bit, hon. Twice, now. Look after yourself. Eat something green.",Stage4,Any,
+Dusty_RivalLeft_01,Dusty,RivalLeft,Text,i'll go with the other people a while. it isn't the money. i can't plan a day around a door that might not open,Stage4,Any,
+Winslow_RivalLeft_01,Winslow,RivalLeft,Text,I shall be calling elsewhere for the present. There is no ill feeling. One can only stand on a landing so often.,Stage4,Any,
+Midge_RivalLeft_01,Midge,RivalLeft,Text,That's two let-downs. I'd close a ride for that. Going with the jackets a while. Keep your chain on.,Stage4,Any,
+Opal_RivalBack_01,Opal,RivalBack,Text,"It's Opal, hon. They never once took a roll off me. I can't trust people who won't take a roll. Are you up?",Stage4,Any,
+Dusty_RivalBack_01,Dusty,RivalBack,Text,"boss. it's dusty. they're very tidy, those people. they don't look at you, though... could i come up",Stage4,Any,
+Winslow_RivalBack_01,Winslow,RivalBack,Text,"Good evening. The other people hand it over without a word, as though I were a mailbox. Might I call again?",Stage4,Any,
+Midge_RivalBack_01,Midge,RivalBack,Text,"Midge. Other crew runs smooth. Nobody looks at a hinge, though. Space in your line, chief?",Stage4,Any,

@@ -10,7 +10,7 @@ Choices made without you while fixing the [bugs of 23 December](../resume/play-t
 | Somebody is at the door and you have nothing for them | "You have nothing to sell Kai" | True, and it doesn't tell you to shut the door | Name the way out: "Shut the door on Kai" |
 | The rent is in the jar | "Rent is covered. The rest is yours" | The strip has no better advice on a quiet day | Hide the line |
 | Labels on things | Every label is a button, with a little room around it | The tester lost 5 of 12 first presses to them | Make them look less like buttons |
-| Which price counts at the door | The one from the moment they knocked | The price page says "Applies to the next knock" | The one from the moment you said yes (see below) |
+| Which price counts at the door | The one from the moment they knocked. *Since 24 December: the one from your yes* | The price page says "Applies to the next knock" | The one from the moment you said yes (see below) |
 | "For a loyal customer?" | Lenny says it from the second visit on | It makes no sense the first time | Reword it so it always fits |
 | A day with a sale and a lost customer | A line of its own: "Money in. Somebody also left with none of your product. Call it a draw." | "Nothing went wrong" wasn't true | Say only how much came in |
 | A plant past its best | "The plant is past its best and getting further past it. Cut it now." | It says what to do | Leave it for you to find out |
@@ -26,8 +26,8 @@ These change how the game plays, so they are left as they were.
 
 | What the tester found | Suggestion | What it would change |
 | --- | --- | --- |
-| After day one the strip never says water or cut, so a player who follows only the strip loses the plant on day 5 | Say it once the leaves hang, not before | Being worked on with the lesson about better bud, so it isn't touched here |
-| Saying yes doesn't fix the price. The best plan was to raise every order to the customer's limit just before the knock ($23.70 a day against $2) | Keep the price from the moment of the yes | How money is made in week one, so it needs a balance run |
+| After day one the strip never says water or cut, so a player who follows only the strip loses the plant on day 5 | Say it once the leaves hang, not before. *Done 24 December, as [the two rescue lines](../mobile-game.md#the-two-rescue-lines)* | A player who never reads the plant keeps it alive, with a smaller harvest |
+| Saying yes doesn't fix the price. The best plan was to raise every order to the customer's limit just before the knock ($23.70 a day against $2) | Keep the price from the moment of the yes. *Done 24 December, as [step 1 of the price at the door](../mechanics/16-the-price-at-the-door.md#build-it-small)* | How money is made in week one, so it needs a balance run |
 | Cutting is offered as soon as flowering starts, and eight snips can leave 0.04 g | Offer it once there is about a gram | A rule about the plant; you lose the freedom to make the mistake |
 | Holding your price: 3 of 9 walked away | None, only a number to know | |
 | Lenny asked for a quarter 16 times in 18 days, and two could be filled | Ask for less when you've shown you have little | How orders are drawn |

@@ -111,6 +111,24 @@ namespace PlantSim
 			return std::fabs(StrainValue) * Share * std::sqrt(static_cast<float>(2 * GeneSlots));
 		}
 
+		// A strain's own pattern: what each slot of a trait holds in every settled seed of it.
+		// The slots stray from the strain's number and average to it.
+		void StrainPattern(std::uint64_t LineId, int Trait, float StrainValue, float Stray, float (&OutSlots)[GeneSlots])
+		{
+			FRandom Pattern(Combine(LineId, static_cast<std::uint64_t>(Trait)));
+			float Sum = 0.f;
+			for (float& Slot : OutSlots)
+			{
+				Slot = Pattern.Bell();
+				Sum += Slot;
+			}
+			const float Mean = Sum / static_cast<float>(GeneSlots);
+			for (float& Slot : OutSlots)
+			{
+				Slot = StrainValue + Stray * (Slot - Mean);
+			}
+		}
+
 		float MeanCopy(const FGenome& Genome, int Trait)
 		{
 			float Sum = 0.f;
@@ -217,6 +235,13 @@ namespace PlantSim
 		{
 			return Genome.AutoflowerCopies[0] && Genome.AutoflowerCopies[1];
 		}
+
+		// What flowering by age leaves of a trait: AutoflowerYieldShare of the harvest, and all of the rest.
+		float AgeShare(const FGeneticsRules& Rules, int Trait)
+		{
+			const bool bShrinks = Trait == static_cast<int>(ETrait::MaxDryYieldGrams) && Rules.AutoflowerYieldShare > 0.f;
+			return bShrinks ? Rules.AutoflowerYieldShare : 1.f;
+		}
 	}
 
 	bool StrainGeneticsOn(const FGeneticsRules& Rules, int DemoVersion)
@@ -254,15 +279,22 @@ namespace PlantSim
 		Genes.bHasGenome = true;
 		FGenome& Genome = Genes.Genome;
 		const float Stable = Clamp01(Line.Strain.Stability / 100.f);
-		Genome.FounderStability = Stable;
+		// Where packets come true to type, every plant of a packet carries its strain's own
+		// numbers and nothing else, so it counts as fully settled. Loose and regular seed takes
+		// its chances there like any seed does elsewhere.
+		const bool bSteady = Rules.bTrueToType && !Line.bMixed;
+		const bool bAuto = Line.Strain.FloweringType == EFloweringType::Autoflower;
+		Genome.FounderStability = bSteady ? 1.f : Stable;
 		Genes.Evenness = Stable;
 		FRandom Random(SeedId);
 
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
 		{
-			const float Value = Line.Strain.*(TraitColumns[Trait].Strain);
+			// An autoflower's row says what the small plant gives. Its genes hold what they would
+			// give on a full-size one, so that a cross without the gene gets the benefit of them.
+			const float Value = Line.Strain.*(TraitColumns[Trait].Strain) / (bAuto ? AgeShare(Rules, Trait) : 1.f);
 			const float Share = Spread(Rules, Trait);
-			if (Share <= 0.f)
+			if (Share <= 0.f || bSteady)
 			{
 				for (int Slot = 0; Slot < GeneSlots; ++Slot)
 				{
@@ -275,19 +307,12 @@ namespace PlantSim
 			// The strain's own pattern of slot values: the same for every seed of the
 			// strain, different for every strain, and averaging to the strain's number.
 			const float Stray = CopySpread(Value, Share);
-			FRandom Pattern(Combine(Line.LineId, static_cast<std::uint64_t>(Trait)));
 			float SlotValues[GeneSlots] = {};
-			float Sum = 0.f;
-			for (int Slot = 0; Slot < GeneSlots; ++Slot)
-			{
-				SlotValues[Slot] = Pattern.Bell();
-				Sum += SlotValues[Slot];
-			}
-			const float Mean = Sum / static_cast<float>(GeneSlots);
+			StrainPattern(Line.LineId, Trait, Value, Stray, SlotValues);
 
 			for (int Slot = 0; Slot < GeneSlots; ++Slot)
 			{
-				const float SlotValue = Value + Stray * (SlotValues[Slot] - Mean);
+				const float SlotValue = SlotValues[Slot];
 				if (Random.Chance(Stable))
 				{
 					// A settled slot: both copies match, in every plant of the strain.
@@ -303,11 +328,10 @@ namespace PlantSim
 			}
 		}
 
-		const bool bAuto = Line.Strain.FloweringType == EFloweringType::Autoflower;
 		Genome.AutoflowerCopies[0] = bAuto;
 		Genome.AutoflowerCopies[1] = bAuto;
 
-		if (Rules.bTrueToType || Random.Chance(Stable))
+		if (bSteady || Random.Chance(Stable))
 		{
 			Genome.ScentCopies[0] = Line.Scent;
 			Genome.ScentCopies[1] = Line.Scent;
@@ -319,7 +343,7 @@ namespace PlantSim
 		}
 		Genes.Scent = ShownScent(Genome, Rules, Random);
 
-		Genome.bMale = !Random.Chance(Line.FemaleChancePercent / 100.f) && !Rules.bTrueToType;
+		Genome.bMale = !Random.Chance(Line.FemaleChancePercent / 100.f) && !bSteady;
 		RollLuck(Genes, Random);
 		return Genes;
 	}
@@ -368,6 +392,31 @@ namespace PlantSim
 		return SeedFromCross(Mother, Mother.bSeeded ? Mother.Father : Mother.Genome, Mother.bFatherSexReversed, Rules, SeedId);
 	}
 
+	void TakeStrainPattern(FGenome& Genome, std::uint64_t LineId, const FGeneticsRules& Rules)
+	{
+		for (int Trait = 0; Trait < TraitCount; ++Trait)
+		{
+			const float Share = Spread(Rules, Trait);
+			const float Value = Genome.Copies[Trait][0][0];
+			bool bFlat = Share > 0.f;
+			for (const auto& Slot : Genome.Copies[Trait])
+			{
+				bFlat = bFlat && Slot[0] == Value && Slot[1] == Value;
+			}
+			if (!bFlat)
+			{
+				continue; // grown from seed that takes its chances: it has the pattern already
+			}
+			float SlotValues[GeneSlots] = {};
+			StrainPattern(LineId, Trait, Value, CopySpread(Value, Share), SlotValues);
+			for (int Slot = 0; Slot < GeneSlots; ++Slot)
+			{
+				Genome.Copies[Trait][Slot][0] = SlotValues[Slot];
+				Genome.Copies[Trait][Slot][1] = SlotValues[Slot];
+			}
+		}
+	}
+
 	float MatchingShare(const FGenome& Genome, const FGeneticsRules& Rules)
 	{
 		int Slots = 0;
@@ -410,7 +459,7 @@ namespace PlantSim
 		const FGenome& Genome = Genes.Genome;
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
 		{
-			float Value = MeanCopy(Genome, Trait);
+			float Value = MeanCopy(Genome, Trait) * (Autoflowers(Genome) ? AgeShare(Rules, Trait) : 1.f);
 			if (Spread(Rules, Trait) > 0.f)
 			{
 				Value *= 1.f + Rules.PhenotypeNoise * Genes.Luck[Trait];
@@ -555,7 +604,7 @@ namespace PlantSim
 
 	int RipeSeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
 	{
-		if (Genes.bFatherSexReversed && !Rules.bPlayerBreeding)
+		if (!CanHarvest(Plant) || (Genes.bFatherSexReversed && !Rules.bPlayerBreeding))
 		{
 			return 0;
 		}

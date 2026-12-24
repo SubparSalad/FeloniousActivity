@@ -136,7 +136,7 @@ The Plumber is the demo's character. The others are new; the story thread gives 
 | Rung | The job | Starts when | Who builds the case | Arrives |
 | --- | --- | --- | --- | --- |
 | The closet | One plant, weighed and bagged by hand, sold to the first names in your phone | Day 1 | Sheriff | Stage 1 |
-| The door | Regulars text and you answer the door: two plants, a tent, a lamp worth having | $300 saved, the demo's moving-up ending | Sheriff | Stage 2 |
+| The door | Regulars text and you answer the door: two plants, a tent, a lamp worth having | $140 left after day 14's rent, the demo's moving-up ending | Sheriff | Stage 2 |
 | On the road | A car and a phone full of orders across the neighborhood | You own a car | City narcotics | Stage 3 |
 | Supplier | Pounds instead of ounces: you sell to sellers | The Connect deals with you | City narcotics | Update 1 |
 | Operator | Crew, fronts and stash houses; you manage more than you do | Your first runner | State Bureau | Update 2 |
@@ -225,7 +225,7 @@ Character creation picks one place, one family money and up to one tie (#82 to #
 
 ## Short session goals
 
-Every session should end near something (#220). The ledger shows three next steps: the next skill level ("Horticulture 3 in about four days of tending"), the next rung ("the door needs $300 saved"), and the nearest route ("the Plumber will show you Mylar bags once you have three regulars"). On Real pace a new level, contact or route comes about every one to two real hours early on, roughly one a session, and every few sessions later. That is why the ledger always shows the three closest steps: a session that ends without a new level should still end next to one.
+Every session should end near something (#220). The ledger shows three next steps: the next skill level ("Horticulture 3 in about four days of tending"), the next rung ("the door needs $140 saved"), and the nearest route ("the Plumber will show you Mylar bags once you have three regulars"). On Real pace a new level, contact or route comes about every one to two real hours early on, roughly one a session, and every few sessions later. That is why the ledger always shows the three closest steps: a session that ends without a new level should still end next to one.
 
 ## Build order
 

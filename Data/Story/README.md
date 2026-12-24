@@ -138,6 +138,28 @@ What the regulars say when they try for less than you agreed, and about a thin o
 
 **The words never say whether it's a bluff.** A bluff and the truth use the same lines, so a line may only claim what the player can check: a payday, a last bag, the bag on the scale. The day in a `Push_ShortOnCash` line has to be their `PayDay` in [`DT_Customers`](../Economy/DT_Customers.csv), and `python3 Tools/check-data.py` checks that and that nobody lacks a line for a reason they can give.
 
+## Lines for bigger bags and later regulars
+
+Nothing shows these yet: [the block](../../docs/mobile-game.md#four-small-parts) and [bigger bags](../../docs/proposals/lamps-and-gear.md#regulars-order-bigger-bags) do, once they're built. They're all Version 6, so the browser game and the first fortnight never pick one.
+
+| Situation | Speaker, Channel | When |
+| --- | --- | --- |
+| `OrderStepUp_` plus a row of [`DT_PackageSizes`](../Economy/DT_PackageSizes.csv): `OrderStepUp_Quarter`, `OrderStepUp_Half`, `OrderStepUp_Ounce` | Nine regulars: `Text` | The first time they ask for that size, after two fair bags in a row. An order like any other, so it has `{Amount}` and `{Time}`. Only sizes above their `UsualOrder` have a line, and Nadia and Winslow stop at a half |
+| `OrderStepDown` | The same nine: `Text` | Their next order after a thin bag they noticed: one size smaller |
+| `Sharing_Half`, `Sharing_Ounce` | The same nine: `Door` | Who the bag is for, said as they take it. Once a run for each row, in the rows' order: Dusty's ounce has two, and the second only works after the first |
+
+**Four regulars who come later:** Opal, Dusty, Winslow and Midge have every line a regular needs, and rows in `DT_Customers`, `DT_Characters`, `DT_HallPeople` and `DT_PhoneContacts`. Their `FirstDay` is 31 to 52, so they stay asleep. `ReferredBy` is None for now, and the sender's name is in their `Notes`: Kai, Lenny, Wren and Dusty. Naming the sender there makes the sender roll dice for them, and needs a `Referral` line from each. Who they are is in [the characters' page](../../docs/story/characters.md#opal).
+
+## Lines for a quiet room
+
+What your character thinks when nothing has happened for a while. Only the browser game shows them so far: [when, and why](../../docs/mobile-game.md#thoughts-in-a-quiet-room).
+
+| Situation | Speaker, Channel | When |
+| --- | --- | --- |
+| `Quiet_Morning`, `Quiet_Afternoon`, `Quiet_Evening` | Player: `Thought` | Before noon, before 5 p.m., and after that. Once each in a run, in the table's order |
+
+**A line may only say what is true on any day.** It can come on day 1 or day 5, with a plant or without. So no weather, no plant, no money in the jar, nobody the player hasn't met, and no knock on your own door or buzz of your own phone, because those two mean something. It never gives advice either. The building's other tenants may be heard and not named: the saw is 3C, and the record is 4C.
+
 ## The grow cycle's lines
 
 The words for [one grow, as it plays](../../docs/proposals/perfect-weed-simulator.md#one-grow-as-it-plays). Nothing shows them yet: each slice's code picks them up by Situation. Their rows are Version 4, so version one never sees them, and their `Note` starts `Grow cycle:`, so the rows for the cut's slice can be tagged in one go.

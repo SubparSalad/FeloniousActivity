@@ -14,6 +14,8 @@ Yours may already be in the [bug hunt](docs/bug-hunt/README.md) or on the [roadm
 
 > [!IMPORTANT]
 > The code is public to read, but it isn't open source. No part of it may be copied, changed, shared or used without written permission. See the [license](LICENSE).
+>
+> Ideas and bug reports are welcome. If you send an idea, it may be used in the game without paying you, and you can still use your idea too. Code, art and sound from outside aren't taken into the game without a written agreement first, so please send those as an idea, not as a pull request.
 
 ## Build and test it
 
@@ -120,12 +122,13 @@ Two pull requests that change the same line stop each other: the second can't me
 | A saved number | Run `SAVE_RANGES=add bash Tools/test-sim.sh` once. It writes the line to the right file in [Fixtures/SaveRanges](Plugins/FeloniousSim/Tests/Fixtures/SaveRanges/README.md). |
 | A simulation test | A `.cpp` file in `Plugins/FeloniousSim/Tests/`. The scripts find it. |
 | A browser game test | A file named `<part>.test.mjs` in `Tools/prototype/build/`. `Tools/test-prototype.sh` finds it. |
+| A browser game screen or feature | A file in [Tools/prototype/web/parts](Tools/prototype/web/parts/), with no line in `main.js`. [registry.js](Tools/prototype/web/registry.js) lists what it can hook into. Its looks go in a `.css` file of its own, which it adds itself, not at the end of `style.css`. Fetch a heavy screen with `import()` at the tap that opens it, so the game starts as fast. |
 | A tool's test | A file named `test_<tool>.py` in `Tools/tests/`. |
 | A line in a list or table | Its place by the alphabet or beside its relatives, not the end, where everybody else's goes. |
 
 Some things look like shared lists and have to stay in one file, because the clash is real. Two branches that take the same save section or field number would break saves, so [the save plan](docs/proposals/save-plan.md#reserved-numbers) hands each feature its own numbers, and a feature that isn't in it takes the next free block there. The same goes for the size checks of saved structs: change the number to what the compiler says after merging.
 
-Leave these alone, because scripts write them: `docs/status.md`, the numbers between the markers in `README.md`, and the test count of the [simulation](Plugins/FeloniousSim/README.md) (`bash Tools/test-sim.sh` prints it).
+Leave these alone, because scripts write them: `docs/status.md` and the numbers between the markers in `README.md`.
 
 ### When to bring `main` in
 

@@ -3,6 +3,7 @@
 Everybody in the game has to look like the same person every time you see them: at the peephole, on the street, in court. A generator forgets, so these sheets remember.
 
 - [The demo's people](cast-demo.md): the 13 people the one-room demo shows.
+- [The regulars who come later](cast-block.md): 4 more, one a week after the first fortnight.
 - [The crew you can hire](cast-crew.md): 11 more for Update 2.
 - [The rival crews](cast-rivals.md): 10 more, from stage 3 on. That page gives some of their story away.
 

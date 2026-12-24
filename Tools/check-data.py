@@ -349,6 +349,7 @@ TABLES = {
         "DemoVersion": VERSION,
         "Slices": MAY_BE_BLANK,
         "bPriceFollowsScore": ("bool",),
+        "bDiscountTries": ("bool",),
         "PlantRules": row_of("DT_PlantRules", none=False),
         "CraftRules": row_of("DT_CraftRules", none=False),
         "SkillRules": row_of("DT_SkillRules", none=False),
@@ -406,6 +407,8 @@ TABLES = {
         "RefuseBelowSafety": ("num", 0, 100),
         "BranchGrams": ("num", 0, 1000),
         "BranchQuality": ("num", 0, 1),
+        "SeedsPerEnvelope": ("int", 0, 100),
+        "EnvelopesKept": ("int", 0, 20),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {
@@ -461,9 +464,11 @@ TABLES = {
         "Version": VERSION,
         "Slice": SLICE,
         "DisplayName": ("text",),
+        "Strain": row_of("DT_PlantStrains", none=False),
         "PriceUSD": MONEY,
         "SoldBy": ("enum", ["None", "Online", "Plumber"]),
         "FemaleChancePercent": PERCENT,
+        "bMixed": ("bool",),
         "ScentFamily": ("enum", SCENTS[1:]),
         "HiddenScent": ("enum", SCENTS),
         "Lineage": ("text",),
@@ -533,6 +538,24 @@ TABLES = {
         "CountMinutesPerBrick": ("num", 0, 60),
         "Notes": MAY_BE_BLANK,
     },
+    "Economy/DT_BulkBuyers.csv": {
+        "Version": VERSION,
+        "Slice": SLICE,
+        "Character": ("name",),  # a name only: her DT_Characters row comes with her words (step 4b)
+        "Weekday": ("enum", WEEKDAYS),
+        "FirstDay": ("int", 1, 365),
+        "TextFirstHour": ("int", 0, 23),
+        "TextLastHour": ("int", 0, 23),
+        "VisitFirstHour": ("int", 0, 23),
+        "VisitLastHour": ("int", 0, 23),
+        "MinSpareGrams": ("num", 0.1, 1000),
+        "MostGramsPerVisit": ("num", 0.1, 1000),
+        "RefuseBelowSafety": PERCENT,
+        "CheapTalkGrams": ("num", 0, 1000),
+        "CheapTalkDays": ("int", 0, 365),
+        "TalkRisk": SHARE,
+        "Notes": MAY_BE_BLANK,
+    },
     "Economy/DT_PreRollRules.csv": {
         "Version": VERSION,
         "PriceUSD": ("num", 0.01, 1000),
@@ -580,9 +603,10 @@ TABLES = {
         "AvailableFromDay": ("int", 1, 365),
         "PowerWatts": ("num", 0, 10000),
         "NoiseDb": ("num", 0, 120),
-        "LightOutput": ("num", 0, 1),
+        "LightOutput": ("num", 0, 1.1),
         "BestDistanceCm": ("num", 0, 300),
         "BurnDistanceCm": ("num", 0, 300),
+        "LightSpreadPercent": ("num", 0, 1000),
         "SmellReductionPercent": PERCENT,
         "PlantSlots": ("int", 0, 100),
         "SizeLiters": ("num", 0, 1000),
@@ -594,6 +618,15 @@ TABLES = {
         "HangMinCm": ("num", 0, 300),
         "HangMaxCm": ("num", 0, 300),
         "HangStepCm": ("num", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Growing/DT_GrowSpots.csv": {
+        "Version": VERSION,
+        "Slice": SLICE,
+        "Space": row_of("DT_Equipment", none=False),
+        "Kind": ("enum", ["Pot", "Hook"]),
+        "SideCm": ("num", -300, 300),
+        "LampsHung": ("int", 0, 2),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_GearWear.csv": {
@@ -1855,6 +1888,32 @@ TABLES.update({
     },
 })
 
+# While you're away (Data/Away, docs/mechanics/13-while-youre-away.md): community servers, from Update 4. The limits are
+# the ones in Public/Away/AwayModelColumns.h.
+TABLES.update({
+    "Away/DT_AwayRules.csv": {
+        "Release": RELEASE,
+        "PaperRaids": ("int", 0, 1),
+        "FullSearchIfSignedOnline": ("int", 0, 1),
+        "OfflineAfterMinutes": ("num", 1, 59),
+        "RunWindowDays": ("num", 1, 60),
+        "RegularsWaitDays": ("num", 0, 60),
+        "RegularsDriftPercentPerDay": PERCENT,
+        "RegularsDriftMostPercent": ("num", 0, 99),
+        "WinBackTimes": ("num", 1, 10),
+        "TurfHalfLifeDays": ("num", 1, 365),
+        "VacationMostDays": ("int", 1, 365),
+        "VacationCooldownDays": ("num", 0, 365),
+        "DormantAfterDays": ("num", 1, 365),
+        "WarrantWaitHours": ("num", 1, 168),
+        "LoginGraceMinutes": ("num", 0, 120),
+        "LogOffArrestSeconds": ("num", 0, 3600),
+        "SecureCashUSD": MONEY,
+        "SecureBags": ("int", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 # The invented product line (Data/Products, docs/products.md). Links and design rules are in
 # check_products() below; Tools/products.py plays the numbers.
 DEPUTY_SPOT = row_of("DT_DeputySpots", none=False)
@@ -2550,6 +2609,7 @@ TABLES.update({
         "RipeningSpreadGameHours": ("num", 0, 48),
         "HairsTurnRipeness": ("num", 0, 2),
         "HairsBrownRipeness": ("num", 0, 2),
+        "HairsSpreadGameHours": ("num", 0, 48),
         "PotencyStressPenalty": SHARE,
         "PotencyLowLightPenalty": SHARE,
         "AromaCareWeight": SHARE,
@@ -2706,6 +2766,7 @@ TABLES.update({
         "FeedUsePerGameDaySpread": SPREAD,
         "PhenotypeNoise": ("num", 0, 0.5),
         "InbreedingVigorLoss": SHARE,
+        "AutoflowerYieldShare": SHARE,
         "RegularFemaleChancePercent": PERCENT,
         "FeminizedFemaleChancePercent": PERCENT,
         "DominancePepperyCitrus": ("num", 0, 10),
@@ -3205,6 +3266,7 @@ LOOKED_UP = {
     "Custody/DT_ReleaseRoutes.csv": dict.fromkeys(["PayInFull", "Bondsman", "Supervised"], "it's a way out that the checks play"),
     "Products/DT_Products.csv": {"Flower": "every other product is measured against it"},
     "Rivals/DT_RivalDeals.csv": {"KeepYourSide": "the rival crews and their story play by it", "PayTheTax": "the checks on the rival crews play it"},
+    "Away/DT_AwayRules.csv": {"CommunityServer": "the rules for while you're away play by it on community servers"},
     "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
     "Deputy/DT_DeputyJudge.csv": dict.fromkeys(
         ["Approved", "ApprovedThin", "ComeBackWithMore", "TooWeak", "NotCorroborated", "Stale", "Tainted", "NoPlaceNamed",
@@ -3257,6 +3319,10 @@ CLIMBS = {
     "World/DT_PropertyRules.csv": [
         ("LateFeeAfterDays <= RentNoticeAfterDays", "A landlord adds the fee before the letter with a date on it."),
         ("RentNoticeAfterDays <= LoanNoticeAfterDays", "A bank waits longer than a landlord."),
+    ],
+    "Away/DT_AwayRules.csv": [
+        ("LoginGraceMinutes < OfflineAfterMinutes", "Leaving just after logging in must not turn a waiting search into an easier one."),
+        ("RunWindowDays <= DormantAfterDays", "The businesses shut before the property does."),
     ],
     "Deputy/DT_DeputyRules.csv": [
         ("NoticeWaryAt < NoticeMovesAt", "2C looks wary before everything moves, so there's a warning first."),
@@ -3733,7 +3799,7 @@ def number_problem(kind, value):
     whole = tag == "int"
     pattern = WHOLE if whole else NUMBER
     span = f"Put a {'whole ' if whole else ''}number from {lo} to {hi}."
-    share = lo == 0 and 0.5 <= hi <= 1 and not whole
+    share = lo == 0 and 0.5 <= hi <= 1.1 and not whole
     if value == "":
         return f"is empty. {span}" + (" 0 means it's not used." if lo <= 0 <= hi else "")
     if not pattern.match(value):
@@ -4007,7 +4073,9 @@ def place(file, line, column):
     return f"{file}:{line}:{column}" if line else file
 
 
-SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", BARKS]
+SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", "Growing/DT_GrowSpots.csv", BARKS]
+# Slices no preset lists, because a run adds them to its own list after something happens in it.
+RUN_SLICES = {"Breeding": "the morning after the second pot arrives (docs/proposals/your-own-cross.md)"}
 
 
 def slices_of(row):
@@ -4039,6 +4107,17 @@ def check_second_packet(rules):
             problem(f"{at}, SecondStrain", f"{strain} is in the starter kit already. The second packet has to be another strain.")
 
 
+def check_envelopes(rules):
+    """Seeds are kept in envelopes on a shelf, or not at all."""
+    for name, preset in (rules or {}).items():
+        at = f"Data/Core/DT_GameRules.csv, row {name}"
+        seeds, kept = num(preset, "SeedsPerEnvelope") or 0, num(preset, "EnvelopesKept") or 0
+        if kept and not seeds:
+            problem(f"{at}, SeedsPerEnvelope", f"the shelf keeps {kept:g} envelopes, and nothing would go in them. For no envelopes, put 0 in both.")
+        if seeds and not kept:
+            problem(f"{at}, EnvelopesKept", f"there is no place for the envelopes of {seeds:g} seeds. For no envelopes, put 0 in both.")
+
+
 def check_slices(rows_of, rules, grades):
     """A slice has to be on both ends, and a price that follows the score needs points that rise with the grade."""
     used = {}
@@ -4054,14 +4133,15 @@ def check_slices(rows_of, rules, grades):
         for one in slices_of(row):
             listed.setdefault(one, f"Data/Core/DT_GameRules.csv, row {name}, Slices")
     for one, where in used.items():
-        if rules is not None and one not in listed:
+        if rules is not None and one not in listed and one not in RUN_SLICES:
             problem(where, f"no preset in DT_GameRules lists the slice {one}, so this row would never be in play. "
-                           f"Check the spelling{', or add it to a preset' if not listed else ': ' + ', '.join(listed)}.")
+                           f"Check the spelling{', or add it to a preset' if not listed else ': ' + ', '.join([*listed, *RUN_SLICES])}.")
     for one, where in listed.items():
         if one not in used:
             problem(where, f"no row of {', '.join(sorted(t.split('/')[1][:-4] for t in SLICED_TABLES))} is in the slice {one}. Check the spelling.")
 
     check_second_packet(rules)
+    check_envelopes(rules)
 
     for name, preset in (rules or {}).items():
         if preset.get("bPriceFollowsScore") != "True" or not grades:
@@ -4840,6 +4920,16 @@ def check_haggling(rows_of):
         if not any(num(row, "Weight") > 0 and row["TrueWhen"] != "BagLooksThin" for row in reasons.values()):
             problem("Data/Economy/DT_HaggleReasons.csv", "needs a reason with a Weight above 0 that can be true (not BagLooksThin), "
                                                          "or nobody honest would ever push.")
+    for name, preset in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        if preset.get("bDiscountTries") != "True":
+            continue
+        where = f"Data/Core/DT_GameRules.csv, row {name}, bDiscountTries"
+        version = num(preset, "DemoVersion")
+        if not any(num(row, "Version") <= version for row in (reasons or {}).values()):
+            problem(where, f"is True, but no reason in DT_HaggleReasons is in demo version {version:g}, so there is nothing to push with.")
+        if not any(num(row, "Version") <= version and (num(row, "DiscountTryChance") or 0) > 0 for row in (customers or {}).values()):
+            problem(where, f"is True, but no customer in demo version {version:g} has the haggling columns of DT_Customers filled "
+                           "(a DiscountTryChance above 0), so nobody would ever push.")
     check_push_lines(reasons or {}, customers or {}, (rows_of(BARKS) or {}).values())
     for name, row in (customers or {}).items():
         where = f"Data/Economy/DT_Customers.csv, row {name}"
@@ -4847,6 +4937,42 @@ def check_haggling(rows_of):
             problem(f"{where}, DiscountTryChance", f"is {row['DiscountTryChance']}, but bNeverHaggles is True. Put 0.")
         if row["bIsUndercover"] == "True" and row["bNeverHaggles"] != "True":
             problem(f"{where}, bNeverHaggles", "has to be True for an undercover buyer: never haggling is how the player can tell.")
+
+
+def check_grow_spots(spots, equipment):
+    """Design rules for DT_GrowSpots: where pots stand and lamps hang, in the closet and the tent."""
+    if spots is None or equipment is None:
+        return
+    pots, pairs, taken = {}, {}, {}
+    for name, row in spots.items():
+        where = f"Data/Growing/DT_GrowSpots.csv, row {name}"
+        space, kind, hung, side = row.get("Space"), row.get("Kind"), num(row, "LampsHung"), num(row, "SideCm")
+        if space in equipment and equipment[space].get("Category") != "Space":
+            problem(f"{where}, Space", f"{space} is a {equipment[space].get('Category')}, not a place to grow in. "
+                                       "Name a row of DT_Equipment whose Category is Space.")
+        if kind == "Pot":
+            pots[space] = pots.get(space, 0) + 1
+            if hung:
+                problem(f"{where}, LampsHung", "is set, and no lamp hangs where a pot stands. Put 0.")
+            if side is not None:
+                first = taken.setdefault((space, side), name)
+                if first != name:
+                    problem(f"{where}, SideCm", f"{first} is a pot {side:g} cm along {space} already, and two pots can't stand in one place.")
+        elif kind == "Hook":
+            if hung == 0:
+                problem(f"{where}, LampsHung", "is 0, and a hook is there for a lamp. Put 1 for a single lamp's hook, or 2 for one of a pair's.")
+            elif hung == 2:
+                pairs[space] = pairs.get(space, 0) + 1
+    for name, row in equipment.items():
+        if row.get("Category") != "Space":
+            continue
+        slots, have = num(row, "PlantSlots"), pots.get(name, 0)
+        if slots is not None and have != slots:
+            problem(f"Data/Growing/DT_Equipment.csv, row {name}, PlantSlots",
+                    f"is {slots:g}, and DT_GrowSpots has {have} Pot rows for it. Make the two the same.")
+        if pairs.get(name, 0) != 2:
+            problem("Data/Growing/DT_GrowSpots.csv",
+                    f"{name} needs two hooks for a pair of lamps, and has {pairs.get(name, 0)}. A pair's hooks are rows with Kind Hook and LampsHung 2.")
 
 
 def check_gear(equipment, wear, items, recipes):
@@ -7419,11 +7545,21 @@ def check_rules(tables):
 
     check_slices(rows_of, rules, grades)
 
-    if seeds and plant_strains is not None:
-        for name in seeds:
-            if name not in plant_strains:
-                problem(f"Data/Economy/DT_Seeds.csv, row {name}",
-                        f"there is no strain called {name} in DT_PlantStrains, and a seed has its strain's name. {pick(name, plant_strains)}")
+    for name, row in (seeds or {}).items():
+        if row["bMixed"] != "True" and (num(row, "FemaleChancePercent") or 0) < 90:
+            problem(f"Data/Economy/DT_Seeds.csv, row {name}, bMixed",
+                    f"is False, and FemaleChancePercent is {row['FemaleChancePercent']}: where packets come true to type (DT_GeneticsRules' "
+                    f"bTrueToType) this one would still be all female. Put True for loose or regular seed.")
+        elif row["bMixed"] != "True" and row["Strain"] != name:
+            problem(f"Data/Economy/DT_Seeds.csv, row {name}, Strain",
+                    f"is {row['Strain']}, and bMixed is False. A packet that comes true to type is named after its strain: put {name}. "
+                    f"Only loose or regular seed (bMixed True) can share another row's strain.")
+    for name, row in (rules or {}).items():
+        for column in ("StarterStrain", "SecondStrain"):
+            packet = row.get(column)
+            if packet in (seeds or {}) and seeds[packet]["Strain"] != packet:
+                problem(f"Data/Core/DT_GameRules.csv, row {name}, {column}",
+                        f"{packet} grows {seeds[packet]['Strain']}, and a preset's packets are named after their strain. Put {seeds[packet]['Strain']}.")
     genetics = rows_of("Growing/DT_GeneticsRules.csv")
     for name in plant_rules or {}:
         if genetics is not None and name not in genetics:
@@ -7450,7 +7586,7 @@ def check_rules(tables):
             if row["bTrueToType"] == "True":
                 problem(f"{spot}, bTrueToType", "is True, and only plants with genes can come true to type, but bStrainGenetics is False. Make both the same.")
             continue
-        for column, why in (("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
+        for column, why in (("AutoflowerYieldShare", "the game reads 0 as switched off, which is written as 1"), ("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
                             ("RegularFemaleChancePercent", "crosses would only ever give males")):
             if not num(row, column):
                 problem(f"{spot}, {column}", f"is 0, and {why}. Put a number above 0.")
@@ -7466,12 +7602,16 @@ def check_rules(tables):
             best, burn = num(row, "BestDistanceCm"), num(row, "BurnDistanceCm")
             if row.get("Category") == "Light":
                 if not light:
-                    problem(f"{where}, row {name}, LightOutput", "is 0, and a lamp has to give light. Put a share above 0, up to 1.")
+                    problem(f"{where}, row {name}, LightOutput", "is 0, and a lamp has to give light. Put a share above 0, up to 1.1.")
+                if not num(row, "LightSpreadPercent"):
+                    problem(f"{where}, row {name}, LightSpreadPercent", "is 0, and a lamp's light has to spread. Put 100 for the normal spread.")
                 if not burn < best:
                     problem(f"{where}, row {name}, BurnDistanceCm",
                             f"{burn:g} has to be below BestDistanceCm ({best:g}): a lamp burns the plant closer than its best distance.")
             elif light:
                 problem(f"{where}, row {name}, LightOutput", f"only a Light gives light, and this is a {row['Category']}. Put 0.")
+            if row.get("Category") != "Light" and num(row, "LightSpreadPercent"):
+                problem(f"{where}, row {name}, LightSpreadPercent", f"only a Light spreads light, and this is a {row['Category']}. Put 0.")
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
                 problem(f"{where}, row {name}, EffectAmount", "is set, but Effect is None. Put 0, or name the Effect.")
             hang = {column: num(row, column) or 0 for column in ("HangStartCm", "HangMinCm", "HangMaxCm", "HangStepCm")}
@@ -7547,6 +7687,7 @@ def check_rules(tables):
     check_samples(rows_of)
     check_pre_rolls(rows_of)
     check_haggling(rows_of)
+    check_grow_spots(rows_of("Growing/DT_GrowSpots.csv"), equipment)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),

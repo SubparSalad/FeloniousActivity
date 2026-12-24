@@ -2,7 +2,7 @@
 
 While somebody plays, the game writes a plain text file with one line for each thing that happens: a seed planted, a pinch put on the scale, a text answered, a knock. Afterwards `Tools/replay-session.sh` plays the whole session again through the real simulation and prints a page of facts to read beside your notes.
 
-**Status: the simulation's half is built and tested.** The format, the replay and the report are in the repository and checked on 200 simulated weeks. The game's half, which writes the lines while somebody plays, is a job for [build week 9](../guides/build-weeks/weeks-05-09.md), just before Checkpoint A. [What to ask Claude](#hook-it-up-in-week-9) is below.
+**Status: the simulation's half is built and tested.** The format, the replay and the report are in the repository and checked on 200 simulated weeks. The browser version already writes it ([step through a run](step-through.md#on-your-phone-from-the-browser-version)). The Unreal game's half, which writes the lines while somebody plays, is a job for [build week 9](../guides/build-weeks/weeks-05-09.md), just before Checkpoint A. [What to ask Claude](#hook-it-up-in-week-9) is below.
 
 ## Why not just write notes
 
@@ -85,6 +85,7 @@ It takes about ten seconds and changes nothing. Give it several logs and the tes
 | It says | Usually |
 | --- | --- |
 | *The replay parts ways with the game* at a line | A table changed since the session. Play it with the tables of the build they played, with that build's commit: `bash Tools/replay-session.sh --tables a1b2c3d F1.log`. If it still disagrees, the game made a call and didn't log it. Give Claude the first line it names |
+| *The replay parts ways with the game* in a log from before 24 December 2026, at an order whose price was changed between the yes and the knock | Nothing is wrong. The price used to be fixed at the knock, and now it's fixed at the yes. That rule is in code, so `--tables` can't bring it back: check out the build they played and run the report there |
 | *Skipped or missing* | A line it couldn't read. The rest still counts |
 | *This build had no phone, jar or rent* | A log from before week 14. Only the plant and the table are in the report |
 | *Cut off mid-line* | The game crashed, or was still running. Everything up to there counts |

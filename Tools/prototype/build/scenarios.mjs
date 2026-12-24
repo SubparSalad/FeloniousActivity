@@ -102,8 +102,8 @@ function meetFirst(seed = 7) {
 // Sells the first customer a bag that weighs this share of what it says, at the lowest price.
 function sellOddBag(share) {
   const order = firstOrder();
-  send(`accept ${order.id}`);
   send(`price ${core.rules.price.minCents}`);
+  send(`accept ${order.id}`);
   weigh(order.package, core.rules.packages.find((p) => p.row === order.package).grams * share);
   send('seal');
   until(() => view.door.knocking, 'the knock');
@@ -165,13 +165,73 @@ const scenarios = {
     }
   },
 
+  'A quiet room gets a thought: each one once in a run, in its own part of the day, and never over what waits for you'() {
+    const gap = core.rules.tuning.QuietThoughtSeconds;
+    const part = () => (hour() < 12 ? 'Morning' : hour() < 17 ? 'Afternoon' : 'Evening');
+    const thoughts = () => cues('Say').filter((cue) => cue.line.row.includes('_Quiet_'));
+    start(7, {}, true);
+    wait((gap + 5) * 1000);
+    same(thoughts().length, 0, 'thoughts while the closet waits to be opened');
+    // Fresh soil is moist, so somebody who doesn't water at once has nothing to do either.
+    plant(() => {});
+    forget();
+    wait((gap + 1) * 1000);
+    same(thoughts().length, 1, 'thoughts beside a seed in fresh soil');
+    start(7, {}, true);
+    plant();
+    forget();
+    // The page says every so often that somebody stands at the plant. That is still a quiet room.
+    // The count began with the seed, so the watering's second or two are part of it.
+    for (let second = 1; second < gap - 2; second += 1) { wait(1000); if (second % 5 === 0) send('look'); }
+    same(thoughts().length, 0, 'thoughts before their time');
+    wait(3500);
+    same(thoughts().map((cue) => [cue.where, cue.line.speaker]), [['thought', 'Player']], 'the first thought');
+    // Something you do holds the next one back a little, and doesn't start the whole wait over.
+    const after = core.rules.tuning.QuietThoughtAfterTouchSeconds;
+    wait((gap - 4) * 1000);
+    send('phone');
+    forget();
+    wait((after - 1) * 1000);
+    same(thoughts().length, 0, 'thoughts right after you did something');
+    wait(1500);
+    same(thoughts().length, 1, 'thoughts a little after you did something');
+
+    const heardIn = {}, seen = ['Player_Quiet_Morning_01', 'Player_Quiet_Morning_02'];
+    let quiet = 0, longest = 0;
+    for (let day = 1; day <= 5; day += 1) {
+      forget();
+      while (view.phase === 'awake' && hour() < 21) {
+        const before = heard.length, waits = view.phone.unread > 0 || view.door.knocking || view.door.caller || view.mattress.lit;
+        take(core.tick(250));
+        const fresh = heard.slice(before);
+        for (const cue of fresh.filter((c) => c.cue === 'Say' && c.line.row.includes('_Quiet_'))) {
+          check(!waits, `a thought at ${view.clock.hour}:00 on day ${day} while something waited for you`);
+          check(!seen.includes(cue.line.row), `${cue.line.row} came twice`);
+          check(cue.line.row.includes(`_Quiet_${part()}_`), `${cue.line.row} at ${view.clock.hour}:00`);
+          seen.push(cue.line.row);
+          heardIn[part()] = (heardIn[part()] || 0) + 1;
+        }
+        quiet = waits || fresh.length ? 0 : quiet + 0.25;
+        if (day === 1) longest = Math.max(longest, quiet);
+        if (view.phone.unread > 0) { send('phone'); for (const thread of view.phone.threads) if (thread.unread > 0) send(`read ${thread.contact}`); }
+        for (const order of view.orders.filter((o) => o.status === 'Texted')) send(`decline ${order.id}`);
+        if (view.pot.soilLook === 'pale') { pour(1.2); }
+      }
+      // A run that is closed and opened again goes on where it was: nothing is said a second time.
+      take(core.importSave(core.exportSave()));
+      nextDay();
+    }
+    check(longest < 30, `day 1 was silent for ${longest} seconds, and docs/mobile-quality.md says never 30`);
+    same(Object.keys(heardIn).sort(), ['Afternoon', 'Evening', 'Morning'], 'the parts of the day with thoughts');
+  },
+
   'With nothing left to sell, the yawn comes after a quiet stretch'() {
     // The stash jar holds 8 g, so a first quarter leaves less than anybody orders.
     let seed = 1;
     while (firstOrder(seed).package !== 'Quarter') { seed += 1; check(seed < 40, 'nobody wanted a quarter'); }
     plant();
-    send(`accept ${view.orders[0].id}`);
     send(`price ${core.rules.price.minCents}`);
+    send(`accept ${view.orders[0].id}`);
     weigh('Quarter');
     send('seal');
     until(() => view.door.knocking, 'the knock');
@@ -304,15 +364,19 @@ const scenarios = {
     check(!view.summary.moneyLine.row.includes('Shorted'), 'nobody was shorted');
   },
 
-  'A new price waits for the next knock'() {
+  'The price sticks when you say yes'() {
     const order = firstOrder();
-    send(`accept ${order.id}`);
+    const card = () => view.phone.threads.find((t) => t.contact === order.customer).entries[0].order;
+    const start = card().bagPriceCents;
     send(`price ${core.rules.price.minCents}`); // low enough that they pay without haggling
+    const told = card().bagPriceCents;
+    check(told < start, 'until the yes, the order card follows the phone');
+    send(`accept ${order.id}`);
+    send(`price ${core.rules.price.maxCents}`);
+    same(card().bagPriceCents, told, 'the order card after the yes, with a new price on the phone');
     weigh(order.package);
     send('seal');
     until(() => view.door.knocking, 'the knock');
-    const card = () => view.phone.threads.find((t) => t.contact === order.customer).entries[0].order;
-    const told = card().bagPriceCents;
     send(`price ${core.rules.price.maxCents}`);
     same(card().bagPriceCents, told, 'the order card, with them knocking');
     send('door open');
@@ -320,7 +384,7 @@ const scenarios = {
     const before = view.jar.cents;
     forget();
     send(`offer ${newestBag()}`);
-    same([cues('CallerLeft').map((cue) => cue.how), view.jar.cents - before], [['Sold'], told], 'they pay what they were told');
+    same([cues('CallerLeft').map((cue) => cue.how), view.jar.cents - before], [['Sold'], told], 'they pay what you agreed');
     same(card().bagPriceCents, told, 'the order card afterwards');
   },
 
@@ -328,8 +392,8 @@ const scenarios = {
     let thanked = 0;
     for (let seed = 1; seed <= 16; seed += 1) {
       const order = firstOrder(seed);
-      send(`accept ${order.id}`);
       send(`price ${core.rules.price.minCents}`); // cheap, so nobody haggles
+      send(`accept ${order.id}`);
       weigh(order.package);
       send('seal');
       until(() => view.door.knocking, 'the knock');
@@ -438,8 +502,8 @@ const scenarios = {
     let walks = 0;
     for (let seed = 1; seed <= 12; seed += 1) {
       const order = firstOrder(seed);
-      send(`accept ${order.id}`);
       send(`price ${core.rules.price.maxCents}`);
+      send(`accept ${order.id}`);
       weigh(order.package);
       send('seal');
       until(() => view.door.knocking, 'the knock');
@@ -583,6 +647,23 @@ const scenarios = {
       for (let night = 0; night < 2; night += 1) nextDay();
       check(view.phase === 'awake', `${name}: two days later`);
     }
+  },
+
+  'A yes from before the yes fixed the price gets one at the knock'() {
+    take(core.importSave(readFileSync(new URL('./old-saves/2026-12-23-accepted-no-price.save', import.meta.url), 'utf8')));
+    const order = view.orders.find((o) => o.status === 'Accepted');
+    check(order, 'somebody was said yes to in that save');
+    const card = () => view.phone.threads.flatMap((t) => t.entries).map((e) => e.order).find((o) => o && o.id === order.id).bagPriceCents;
+    send(`price ${core.rules.price.maxCents}`);
+    const dear = card();
+    send(`price ${core.rules.price.minCents}`);
+    const told = card();
+    check(told < dear, 'until the knock, the order card follows the phone');
+    until(() => view.door.knocking, 'the knock');
+    send(`price ${core.rules.price.maxCents}`);
+    same(card(), told, 'the order card once they knock, with a new price on the phone');
+    send('door open');
+    same(view.door.caller.bagPriceCents, told, 'the price at the door');
   },
 
   'The night says "thirsty" about a pot that is dry at bedtime, and only then'() {

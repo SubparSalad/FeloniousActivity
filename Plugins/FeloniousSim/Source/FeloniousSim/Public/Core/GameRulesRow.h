@@ -50,6 +50,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
 	bool bPriceFollowsScore = false;
 
+	/** Whether customers push for a discount now and then, and notice a thin bag (Economy/Haggle.h). Off in every preset so far. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	bool bDiscountTries = false;
+
 	/** Row name in DT_PlantRules (the plant sim's table): how fast plants grow in this preset. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName PlantRules;
@@ -202,6 +206,14 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	/** How well that branch was grown, 0 to 1. Used when Branch Grams is above 0. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
 	float BranchQuality = 0.f;
+
+	/** How many ripe seeds of one harvest go in an envelope. The rest go in the trash. 0: seeds can't be kept. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breeding")
+	int32 SeedsPerEnvelope = 0;
+
+	/** How many envelopes of seeds the shelf holds. One more asks which to tip out. 0: seeds can't be kept. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breeding")
+	int32 EnvelopesKept = 0;
 
 	/** Grams the shady contact fronts you at the start (#266). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")

@@ -1402,7 +1402,7 @@ SIM_TEST("a day's light is the last 24 hours against the stage's full day, and a
 	AdvanceGameHour(New, Strain, Rules, FLight{ 0.6f, 0.f });
 	EXPECT_NEAR(New.LastDailyLight, 0.8, Close, "one hour at 0.6 is a day of 14.4 out of 18");
 	AdvanceGameHour(New, Strain, Rules, FLight{ 0.f, 0.f });
-	EXPECT_NEAR(New.LastDailyLight, 0.4, Close, "a dark second hour halves it");
+	EXPECT_NEAR(New.LastDailyLight, 0.8, Close, "a dark second hour may be the start of its night, so it doesn't count against it yet");
 
 	FPlant Old = ContentPlant(EStage::Vegetative, 0.6f);
 	AdvanceGameHour(Old, Strain, Rules, FLight{ 0.f, 0.f });
@@ -1417,6 +1417,76 @@ SIM_TEST("a day's light is the last 24 hours against the stage's full day, and a
 	FPlant Flowering = ContentPlant(EStage::Flowering, 0.3f);
 	AdvanceGameHour(Flowering, Strain, Rules, FLight{ 0.3f, 0.f });
 	EXPECT_NEAR(Flowering.LastDailyLight, 0.6, Close, "in flower, 12 hours are a full day");
+}
+
+SIM_TEST("a new plant is allowed one night on its first day, so a seed planted at dusk comes through it unhurt")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules(); // a flowering day is 12 lit hours, so one night is 12 dark ones
+	Rules.RoomLightLevel = 0.001f;
+	// An hour with the pot kept watered, so only the light is in question.
+	const auto Hour = [&Strain, &Rules](FPlant& Plant, float Light)
+	{
+		Plant.Water = 0.5f;
+		Plant.RootWetness = 0.5f;
+		AdvanceGameHour(Plant, Strain, Rules, FLight{ Light, 0.f });
+	};
+	const auto Hours = [&Hour](FPlant& Plant, int Count, float Light)
+	{
+		for (int Index = 0; Index < Count; ++Index)
+		{
+			Hour(Plant, Light);
+		}
+	};
+	const auto New = []()
+	{
+		FPlant Plant = ContentPlant(EStage::Vegetative, 0.f);
+		Plant.LightHoursRecorded = 0; // just up, with no day behind it
+		return Plant;
+	};
+	const auto Unhurt = [](const FPlant& Plant)
+	{
+		return Plant.Stress == 0.f && Plant.Health == 1.f;
+	};
+
+	// Planted as the lamp goes off, with the closet door open for the planting.
+	FPlant Dusk = New();
+	Hour(Dusk, Rules.RoomLightLevel);
+	Hours(Dusk, 10, 0.f);
+	EXPECT_TRUE(Dusk.LastDailyLight == 0.f, "the night it came up in is no day's light");
+	EXPECT_TRUE(Unhurt(Dusk), "and it doesn't stress or injure the plant");
+	Hour(Dusk, 0.6f);
+	EXPECT_NEAR(Dusk.LastDailyLight, (0.6 + 0.001) * 24.0 / 18.0, Close, "its first lit hour counts as a day that goes on the same way");
+	Hours(Dusk, 11, 0.6f);
+	EXPECT_TRUE(Unhurt(Dusk), "so the morning isn't a dim day either");
+	Hour(Dusk, 0.f);
+	EXPECT_NEAR(Dusk.LastDailyLight, (12.0 * 0.6 + 0.001) / 18.0, Close, "after 24 hours the night counts like any other: 12 lit hours of 24");
+	EXPECT_TRUE(Unhurt(Dusk), "and that day is enough to live on");
+
+	// Planted an hour before the lamp goes off: the night after it is the same night.
+	FPlant Evening = New();
+	Hour(Evening, 0.6f);
+	Hours(Evening, 11, 0.f);
+	EXPECT_NEAR(Evening.LastDailyLight, 0.8, Close, "one lit hour and a night are still a day of 14.4 out of 18");
+	EXPECT_TRUE(Unhurt(Evening), "and the plant is unhurt");
+
+	// One night, not a day: dark past a night's length counts as dark.
+	FPlant Dark = New();
+	Hours(Dark, 12, 0.f);
+	EXPECT_TRUE(Unhurt(Dark), "12 dark hours are its one night");
+	Hour(Dark, 0.f);
+	EXPECT_GT(Dark.Stress, 0.f, "a 13th dark hour is a day with no light so far, and that stresses it");
+	EXPECT_LT(Dark.Health, 1.f, "and injures it");
+	FPlant Skimped = New();
+	Hour(Skimped, 0.6f);
+	Hours(Skimped, 13, 0.f);
+	EXPECT_NEAR(Skimped.LastDailyLight, 0.4, Close, "one lit hour doesn't buy a day in the dark: the 13th dark hour halves it");
+
+	// And a lamp that is on but far too dim is judged from its first hour, as it always was.
+	FPlant Dim = New();
+	Hour(Dim, 0.0375f);
+	EXPECT_NEAR(Dim.LastDailyLight, 0.05, Close, "an hour at 0.0375 is a day of 0.9 out of 18");
+	EXPECT_GT(Dim.Stress, 0.f, "a dim lamp stresses a new plant at once");
 }
 
 SIM_TEST("the worst problem sets the stress: a mild one only stresses the plant, a bad one injures it too, and each fades at its own rate")
@@ -2397,6 +2467,53 @@ SIM_TEST("the hairs turn brown before the resin turns cloudy")
 	EXPECT_NEAR(Hairs(EStage::Flowering, 0.75f).ClearShare, 0.25, Close, "while a quarter of the heads are still clear");
 	EXPECT_NEAR(Hairs(EStage::Vegetative, 0.f).BrownHairShare, 0.0, Close, "none before flowering");
 	EXPECT_NEAR(Hairs(EStage::Dead, 0.5f).BrownHairShare, 0.5, Close, "a plant that died in flower keeps its hairs");
+}
+
+SIM_TEST("a seed's hairs run early or late of its resin, so they only hint")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules();
+	Rules.HairsTurnRipeness = 0.25f;
+	Rules.HairsBrownRipeness = 0.75f;
+	Rules.HairsSpreadGameHours = 3.f;
+
+	// In-game hours this seed's hairs run behind its resin, read off half-browned hairs.
+	const float PerHour = Rules.BiologySpeed / (Strain.FloweringDays * static_cast<float>(HoursPerDay));
+	const auto HoursBehind = [&](const FPlant& Seed, const FRules& Under)
+	{
+		FPlant Plant = Seed;
+		Plant.Stage = EStage::Flowering;
+		Plant.FlowerProgress = 0.5f;
+		const float Hairs = 0.25f + 0.5f * LookOf(Plant, Strain, Under).BrownHairShare;
+		return (Ripeness(Plant, Strain, Under) - Hairs) / PerHour;
+	};
+
+	// Seeds that ripen early and seeds that ripen late, each with hairs both early and late.
+	float Least[2] = { 0.f, 0.f };
+	float Most[2] = { 0.f, 0.f };
+	for (int Roll = 0; Roll <= 200; ++Roll)
+	{
+		FPlant Seed = ContentPlant(EStage::Flowering);
+		RollRipening(Seed, Rules, static_cast<float>(Roll) / 200.f);
+		const float Behind = HoursBehind(Seed, Rules);
+		EXPECT_TRUE(std::fabs(Behind) <= 3.001f, "no further out than the rules say");
+		const int Half = Roll < 100 ? 0 : 1;
+		Least[Half] = std::min(Least[Half], Behind);
+		Most[Half] = std::max(Most[Half], Behind);
+
+		FRules Exact = Rules;
+		Exact.HairsSpreadGameHours = 0.f;
+		EXPECT_NEAR(HoursBehind(Seed, Exact), 0.0, 0.001, "0 keeps the hairs with the resin");
+	}
+	for (const int Half : { 0, 1 })
+	{
+		EXPECT_TRUE(Least[Half] < -2.5f && Most[Half] > 2.5f, "the hairs don't follow how early the seed ripens");
+	}
+
+	FPlant Unrolled = ContentPlant(EStage::Flowering);
+	EXPECT_NEAR(HoursBehind(Unrolled, Rules), 0.0, 0.001, "a plant that was never rolled");
+	Unrolled.RipenShift = std::numeric_limits<float>::quiet_NaN();
+	EXPECT_NEAR(HoursBehind(Unrolled, Rules), 0.0, 0.001, "an edited save's nonsense");
 }
 
 SIM_TEST("plant food: the preset's capful, and a pot that holds only so much")

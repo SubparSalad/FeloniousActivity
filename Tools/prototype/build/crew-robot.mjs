@@ -107,6 +107,26 @@ const mark = (text) => createHash('sha256').update(text).digest('hex').slice(0, 
 export const PARTS = ['save', 'state', 'truth', 'view', 'log', 'book'];
 export const fingerprint = (call) => PARTS.map((part) => mark(call(part)));
 
+// A list's clock steps cut into steps of 100 ms, as the friends page's host runs them. A jump of
+// more than a minute, or one that doesn't divide, stays as it is.
+export const stepped = (lines) => lines.flatMap((line) => {
+  const ms = Number(/^tick (\d+)$/.exec(line)?.[1] ?? 0);
+  return ms >= 100 && ms <= 60000 && ms % 100 === 0 ? Array(ms / 100).fill('tick 100') : [line];
+});
+
+// Steps that follow each other counted into one line, "ticks 100 37", as the room keeps them.
+export function counted(lines) {
+  const out = []; // [line, how many of the given lines it stands for]
+  for (const line of lines) {
+    const last = out.at(-1);
+    if (line === 'tick 100' && last?.[0].startsWith('ticks 100 ')) {
+      last[1] += 1;
+      last[0] = `ticks 100 ${last[1]}`;
+    } else out.push([line === 'tick 100' ? 'ticks 100 1' : line, 1]);
+  }
+  return out;
+}
+
 // Sends the lines and returns every answer, and the game's fingerprint at the end.
 export function play(call, lines) {
   const answers = lines.map((line) => call(line));

@@ -5,6 +5,7 @@
 #include "EconomyData.h"
 #include "GearData.h"
 #include "GrowRoomData.h"
+#include "HaggleData.h"
 #include "HeatData.h"
 #include "PhonePlays.h"
 #include "PlantData.h"
@@ -104,6 +105,9 @@ namespace Stress
 				std::fprintf(stderr, "TABLES: regulars' memory isn't on\n");
 				std::abort();
 			}
+			// With haggling on, which the demo's tables aren't yet, so its values get damaged too.
+			Remembering.Setup.Haggle = SimTest::LoadHaggleData(Root() + "/Data", 3).Data;
+			Remembering.Setup.Rules.bDiscountTries = true;
 		}
 	};
 
@@ -308,6 +312,21 @@ namespace Stress
 		}
 	}
 
+	// A value number to put on a damaged value. Mostly the low ones, which every object has used
+	// from the start; the rest from the blocks the save plan gives to new values
+	// (docs/proposals/save-plan.md, "Value numbers").
+	inline std::uint16_t AwkwardTag(FRng& Rng)
+	{
+		switch (Pick(Rng, 8))
+		{
+		case 0: return 100; // a list's place in a fixed row
+		case 1: return static_cast<std::uint16_t>(150 + Pick(Rng, 50)); // 150 to 199, one value that fixes a bug
+		case 2: return static_cast<std::uint16_t>(200 + Pick(Rng, 340)); // 200 to 539, the features' blocks and the pool
+		case 3: return static_cast<std::uint16_t>(200 + 20 * Pick(Rng, 17)); // 200, 220 and so on: a block's first number
+		default: return static_cast<std::uint16_t>(Pick(Rng, 36));
+		}
+	}
+
 	// One change to a tree of fields.
 	inline void MutateTree(std::vector<FNode>& Tree, FRng& Rng)
 	{
@@ -316,7 +335,7 @@ namespace Stress
 		if (Places.empty())
 		{
 			FNode Node;
-			Node.Tag = static_cast<std::uint16_t>(1 + Pick(Rng, 24));
+			Node.Tag = AwkwardTag(Rng);
 			Node.Type = static_cast<std::uint8_t>(1 + Pick(Rng, 9));
 			SetAwkward(Node, Rng);
 			Tree.push_back(Node);
@@ -363,7 +382,7 @@ namespace Stress
 			break;
 		}
 		case 9: Node.Type = static_cast<std::uint8_t>(Pick(Rng, 12)); break;
-		case 10: Node.Tag = static_cast<std::uint16_t>(Pick(Rng, 36)); break;
+		case 10: Node.Tag = AwkwardTag(Rng); break;
 		case 11:
 		{
 			const std::size_t Other = Pick(Rng, static_cast<std::uint32_t>(List.size()));
@@ -388,7 +407,7 @@ namespace Stress
 		default:
 		{
 			FNode New;
-			New.Tag = static_cast<std::uint16_t>(Pick(Rng, 36));
+			New.Tag = AwkwardTag(Rng);
 			New.Type = static_cast<std::uint8_t>(1 + Pick(Rng, 9));
 			SetAwkward(New, Rng);
 			List.insert(List.begin() + static_cast<std::ptrdiff_t>(Place.Index), New);

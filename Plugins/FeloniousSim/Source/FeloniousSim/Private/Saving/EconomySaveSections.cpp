@@ -8,6 +8,7 @@
 
 #include "RowNames.h"
 #include "SaveLimits.h"
+#include "Saving/HaggleSave.h"
 #include "Saving/RegularsSave.h"
 #include "Saving/SaveSections.h"
 
@@ -21,9 +22,9 @@ namespace SaveSim
 	// Add it to the matching Write and Read below with a new field number, then update
 	// the size here. That keeps every field in the save. (FEconomy itself holds lists,
 	// whose size differs between compilers; the round-trip test covers its fields.)
-	static_assert(sizeof(EconomySim::FCustomerState) == 24, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FBag) == 16, "EconomySim::FBag changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FOrder) == 96, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FCustomerState) == 40, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FBag) == 20, "EconomySim::FBag changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FOrder) == 128, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FBillState) == 8, "EconomySim::FBillState changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FDayLedger) == 80, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
 
@@ -225,13 +226,15 @@ namespace SaveSim
 		for (size_t Index = 0; Index < Economy.Customers.size() && Index < Setup.Customers.size(); ++Index)
 		{
 			const EconomySim::FCustomerState& State = Economy.Customers[Index];
-			FFieldWriter Customer;
-			Customer.WriteString(CustomerField::Name, Setup.Customers[Index].Name);
-			Customer.WriteDouble(CustomerField::Urge, State.Urge);
-			Customer.WriteInt64(CustomerField::BudgetLeft, State.BudgetLeft);
-			Customer.WriteBool(CustomerField::HasTexted, State.bHasTexted);
-			Customer.WriteInt32(CustomerField::Visits, State.Visits);
-			Orders.WriteObject(OrdersField::Customer, Customer);
+			Orders.WriteObjectWith(OrdersField::Customer, [&](FFieldWriter& Customer)
+			{
+				Customer.WriteString(CustomerField::Name, Setup.Customers[Index].Name);
+				Customer.WriteDouble(CustomerField::Urge, State.Urge);
+				Customer.WriteInt64(CustomerField::BudgetLeft, State.BudgetLeft);
+				Customer.WriteBool(CustomerField::HasTexted, State.bHasTexted);
+				Customer.WriteInt32(CustomerField::Visits, State.Visits);
+				WriteCustomerHaggle(Customer, State.Haggle); // value 200, see HaggleSave.h
+			});
 		}
 		for (const EconomySim::FOrder& Order : Economy.Orders)
 		{
@@ -269,6 +272,7 @@ namespace SaveSim
 			{
 				Object.WriteBool(OrderField::BringIt, true);
 			}
+			WriteOrderHaggle(Object, Order, Setup); // value 200, see HaggleSave.h
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
@@ -383,7 +387,8 @@ namespace SaveSim
 			Object.ReadInt64(CustomerField::BudgetLeft, State.BudgetLeft);
 			Object.ReadBool(CustomerField::HasTexted, State.bHasTexted);
 			Object.ReadInt32(CustomerField::Visits, State.Visits);
-			if (!Limits::IsAmount(State.Urge) || !Limits::IsCents(State.BudgetLeft) || !Limits::IsCount(State.Visits))
+			if (!Limits::IsNumber(State.Urge) || State.Urge < -1.0 // extra they paid for puts it below 0
+				|| !Limits::IsCents(State.BudgetLeft) || !Limits::IsCount(State.Visits) || !ReadCustomerHaggle(Object, State.Haggle))
 			{
 				OutProblem = "A customer in the save is damaged.";
 				return false;
@@ -425,14 +430,15 @@ namespace SaveSim
 			Object.ReadBool(OrderField::BringIt, Order.bBringIt);
 			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
-				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
+				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::PushedByText)
 				&& Grade >= 0 && Grade < EconomySim::GradeCount
 				&& Limits::IsAmount(Order.Bag.Grams) && Limits::IsAmount(Order.Bag.Safety)
 				&& Limits::IsMinute(Order.TextMinute) && Limits::IsMinute(Order.VisitMinute)
 				&& Limits::IsMinute(Order.LeaveMinute) && Limits::IsMinute(Order.KnockMinute)
 				&& Limits::IsCents(Order.AskPrice) && Limits::IsCents(Order.OfferPrice) && Limits::IsCents(Order.MiddlePrice)
 				&& Limits::IsCount(Order.PreRolls)
-				&& Limits::IsNumber(Order.Bag.Score); // the shelf lets a report card hold any number, and the price is level past the ends
+				&& Limits::IsNumber(Order.Bag.Score) // the shelf lets a report card hold any number, and the price is level past the ends
+				&& ReadOrderHaggle(Object, Setup, static_cast<EconomySim::EOrderStatus>(Status), Order, Notes);
 			if (!bSensible)
 			{
 				OutProblem = "An order in the save is damaged.";

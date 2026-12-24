@@ -1,1 +1,0 @@
-A test now pins who holds a bag while a customer makes a counter-offer: it stays on the order until exactly one event ends it, paid for or not, and the comment above the handover says so. The rules didn't change; this is what the bag system and two-player games go by.

@@ -1,3 +1,0 @@
-The browser prototype has a goal strip across the top of the room, the first step of [the phone-game plan](../mobile-game.md). It says the one thing to do next, from "Open the closet" through the first text, bag and sale, lights up the thing to tap, and shows the jar against the rent all day. Tapping it turns you to the right place. It only reads what the game already reports, so saved runs carry on, and after the first day it never says anything about water, light or when to cut. **Settings, Controls, Goal strip** turns it off for testing the PC game's quiet room.
-
-Players: the browser game now tells you what to do next and shows how close you are to rent, without leaving the room.

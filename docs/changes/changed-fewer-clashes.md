@@ -1,1 +1,0 @@
-Two pull requests that each add something stop each other less often. Browser game tests are found by their names, so a new one needs no line in a shared list, and a page with choices to review needs no line in the docs index. [How not to clash](../../CONTRIBUTING.md#how-not-to-clash) says where each kind of new thing goes, and when to bring main into a branch.

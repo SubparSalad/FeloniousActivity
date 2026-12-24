@@ -32,7 +32,8 @@
 //   Stability, and with it its Consistency score, comes from how far its parents'
 //   copies lie apart (Evenness), on the same scale as a strain row's Stability. The
 //   share of its own slots that match says how true it will breed.
-// - Autoflowering is one recessive gene: a plant autoflowers only with two copies.
+// - Autoflowering is one recessive gene: a plant autoflowers only with two copies. Such a
+//   plant stays small (AutoflowerYieldShare), whatever its other genes promise.
 // - Scent family is one gene. The more dominant family shows (DT_GeneticsRules). An
 //   unsettled seed of a strain can carry the scent of the strain's other side
 //   (HiddenScent in DT_Seeds), and nothing else.
@@ -100,7 +101,7 @@ namespace PlantSim
 		int Version = 0;              // the first demo version that may load this row
 		bool bStrainGenetics = false; // plants get their own genes; off means every plant is exactly its strain row
 		bool bPlayerBreeding = false; // sex reversal and feminized seeds on purpose (Update 1)
-		bool bTrueToType = false;     // a packet's seeds are all female and smell as the packet says; off means each seed takes its chances
+		bool bTrueToType = false;     // a packet's seeds are all female and grow and smell as the packet says, except loose and regular seed (FStrainLine::bMixed); off means each seed takes its chances
 
 		// How far each trait spreads across plants of a strain with Stability 0,
 		// as a share of the strain's number (one standard deviation). A strain
@@ -128,6 +129,12 @@ namespace PlantSim
 		// slots match more often than its founding strains' did grows slower, and
 		// one that matches less often (a cross of two strains) grows faster.
 		float InbreedingVigorLoss = 0.f;
+
+		// The best harvest of a plant that flowers by age, as a share of what the same genes
+		// would give on a plant that waits for long nights: it starts to flower on a fixed
+		// clock, so it stays small. It comes with the gene, so it can't be bred away. A packet's
+		// numbers have it in them already. 1, or 0 where genetics are off: no difference.
+		float AutoflowerYieldShare = 0.f;
 
 		// Seeds from a cross
 		float RegularFemaleChancePercent = 0.f;   // chance a seed is female when the pollen came from a male
@@ -205,7 +212,8 @@ namespace PlantSim
 		bool bFatherSexReversed = false;  // the pollen came from a sex-reversed female
 	};
 
-	// A strain as a source of seeds: a DT_PlantStrains row plus its DT_Seeds row.
+	// A strain as a source of seeds: a DT_Seeds row plus the DT_PlantStrains row it grows
+	// (its Strain). One strain can be sold as two kinds of seed, feminized and regular.
 	struct FStrainLine
 	{
 		FStrain Strain;                    // the DT_PlantStrains row
@@ -215,7 +223,12 @@ namespace PlantSim
 		EScent HiddenScent = EScent::EarthyPine;
 		bool bHidesAnyScent = false;       // HiddenScent is Any: nobody knows what is in there
 		float FemaleChancePercent = 0.f;   // FemaleChancePercent in DT_Seeds
-		std::uint64_t LineId = 0;          // LineIdFor(row name): the strain's own genetic fingerprint
+		// bMixed in DT_Seeds: loose or regular seed, where every seed takes its chances even
+		// when packets come true to type (bTrueToType). No other rule reads it.
+		bool bMixed = false;
+		// LineIdFor(Strain in DT_Seeds), the DT_PlantStrains row, never the packet's own row: a
+		// regular and a feminized packet of one strain are the same family.
+		std::uint64_t LineId = 0;
 	};
 
 	// Whether genetics are on for a build of the given demo version: the row says so
@@ -242,6 +255,13 @@ namespace PlantSim
 
 	// A seed from a seeded plant's harvest: a cross with the pollen that reached it.
 	FPlantGenes SeedFromSeededPlant(const FPlantGenes& Mother, const FGeneticsRules& Rules, std::uint64_t SeedId);
+
+	// Where packets come true to type (bTrueToType), a packet plant holds its strain's plain
+	// numbers and a regular seed of the same strain holds the strain's pattern around them, so
+	// a cross of the two looks like one between strangers. This gives a packet plant's genes
+	// the pattern, which averages to the same numbers. For crossing two of one bought strain;
+	// genes that have a pattern already stay as they are.
+	void TakeStrainPattern(FGenome& Genome, std::uint64_t LineId, const FGeneticsRules& Rules);
 
 	// Gives a loaded plant its strain back. A save holds what is this plant's own and never
 	// the numbers of its strain row, so call it once after loading, with the row the plant
@@ -297,7 +317,7 @@ namespace PlantSim
 	float SeedRipeness(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 
 	// How many seeds can be planted if she is cut now: all she has (SeedCount) once they are
-	// ripe, and none before. Seeds a female made with her own or another female's pollen can't be
+	// ripe, and none before, or from a plant that can't be cut (CanHarvest). Seeds a female made with her own or another female's pollen can't be
 	// planted until breeding on purpose is on (bPlayerBreeding): the game's choice, not life's.
 	int RipeSeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 

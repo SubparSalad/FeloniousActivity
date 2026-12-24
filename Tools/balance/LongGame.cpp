@@ -14,6 +14,7 @@
 
 #include "LongGameWorld.h"
 
+#include <algorithm>
 #include <cstdio>
 
 namespace LongGame
@@ -732,6 +733,9 @@ namespace LongGame
 				}
 				double Smell = 0.0;
 				double Watts = Site.Filters * World.FilterWatts;
+				// At home the first plant growing stands in the middle, under a lamp of its own. Every
+				// other plant, at home or anywhere else, shares a tent's big lamp with the rest of its tent.
+				bool bOwnLampFree = Place == Home;
 				for (FLot& Lot : Site.Lots)
 				{
 					switch (Lot.Stage)
@@ -742,13 +746,16 @@ namespace LongGame
 						{
 							Lot.LightHours = 12;
 						}
-						const bool bBigLamp = Place != Home || Site.Slots > 1 || bHomeLamp;
-						const PlantSim::FLamp& Lamp = bBigLamp ? World.BigLamp : World.StarterLamp;
+						const bool bOwnLamp = bOwnLampFree && Lot.Count == 1; // home lots are one plant each
+						bOwnLampFree = bOwnLampFree && !bOwnLamp;
+						const bool bBigLamp = Site.Slots > 1 || bHomeLamp;
 						const bool bOn = Hour < Lot.LightHours;
-						Watts += bOn ? Lot.Count * (bBigLamp ? World.BigWatts : World.StarterWatts) : 0.0;
+						const PlantSim::FLight& Alone = bBigLamp ? World.BigAlone : World.StarterAlone;
+						const double OwnWatts = bBigLamp ? World.BigWatts : World.StarterWatts;
+						Watts += bOn ? (bOwnLamp ? OwnWatts : Lot.Count * World.BigWatts / World.TentSlots) : 0.0;
 						const PlantSim::FPlant Before = Lot.Plant;
 						const std::uint32_t Happened = PlantSim::AdvanceGameHour(Lot.Plant, *Lot.Strain, *World.PlantRules,
-							PlantSim::LightAtCanopy(Lamp, bOn, Lamp.BestDistanceCm));
+							bOn ? (bOwnLamp ? Alone : World.BigShared) : PlantSim::FLight{});
 						if (!Inside())
 						{
 							SkillSim::PracticePlantHour(Skills, World.Skills.Data, Before, Lot.Plant, Happened, *World.PlantRules, Economy.Minute, Practices);
@@ -1542,6 +1549,47 @@ namespace LongGame
 			return Bigger < DoorRoom() + RunRoom() + CrewRoom();
 		}
 
+		// Bud they said yes to and named a price for, until that order is handed over or gone.
+		struct FPromisedBud
+		{
+			int OrderId = 0;
+			int Grade = 0;
+			double Grams = 0.0;
+		};
+		std::vector<FPromisedBud> PromisedBud;
+
+		// The best grade with this much bud ready to sell, or -1. For a new yes, what other
+		// orders were promised is set aside, or two buyers would be told the price of the same bud.
+		int BestGradeWith(double Wanted, bool bForANewYes = false) const
+		{
+			double SetAside[EconomySim::GradeCount] = {};
+			for (const FPromisedBud& Promise : PromisedBud)
+			{
+				SetAside[Promise.Grade] += bForANewYes ? Promise.Grams : 0.0;
+			}
+			int Grade = EconomySim::GradeCount - 1;
+			while (Grade >= 0 && Fresh[Grade] - SetAside[Grade] < Wanted)
+			{
+				--Grade;
+			}
+			return Grade;
+		}
+
+		// Takes the order off the list and returns the grade it was promised, or -1.
+		int TakePromisedGrade(int OrderId)
+		{
+			for (size_t Index = 0; Index < PromisedBud.size(); ++Index)
+			{
+				if (PromisedBud[Index].OrderId == OrderId)
+				{
+					const int Grade = PromisedBud[Index].Grade;
+					PromisedBud.erase(PromisedBud.begin() + static_cast<std::ptrdiff_t>(Index));
+					return Grade;
+				}
+			}
+			return -1;
+		}
+
 		void HandleEvent(const EconomySim::FEvent& Event, EconomySim::FEvents& Next)
 		{
 			using EconomySim::EEventType;
@@ -1573,6 +1621,16 @@ namespace LongGame
 				{
 					(bHands ? NoStock : NoHands) += 1.0;
 					(bHands ? Result.DeclinedStock : Result.DeclinedHands) += 1.0;
+				}
+				PromisedBud.erase(std::remove_if(PromisedBud.begin(), PromisedBud.end(), [this](const FPromisedBud& Promise)
+					{ return EconomySim::FindOrder(Economy, Promise.OrderId) == nullptr; }), PromisedBud.end()); // they gave up
+				const double InTheBag = Grams - Style.Get("GramsShort");
+				const int Grade = BestGradeWith(InTheBag, true);
+				if (bTake && Grade >= 0) // the yes fixes the price, so it is set for the bud they have now
+				{
+					PromisedBud.push_back({ Event.OrderId, Grade, InTheBag });
+					EconomySim::SetPricePerGram(Economy, Setup, Usd(static_cast<double>(Setup.Rules.StartingPricePerGram) / 100.0
+						* Style.Get("PriceTimes") * static_cast<double>(Setup.GradeMultiplier[Grade])));
 				}
 				EconomySim::AnswerOrder(Economy, Setup, Event.OrderId, bTake, Next);
 				if (bTake)
@@ -1686,6 +1744,7 @@ namespace LongGame
 
 		void HandOver(const EconomySim::FEvent& Event, EconomySim::FEvents& Next)
 		{
+			const int PromisedGrade = TakePromisedGrade(Event.OrderId);
 			const bool bCar = Drops(RunOrders, Event.OrderId);
 			const bool bDoor = !bCar && Drops(DoorOrders, Event.OrderId);
 			bool bRunner = false;
@@ -1699,17 +1758,11 @@ namespace LongGame
 				return; // nobody comes: they give up and remember it
 			}
 			const double Wanted = static_cast<double>(Setup.PackageSizes[static_cast<size_t>(Event.Package)].Grams) - Style.Get("GramsShort");
-			int Grade = EconomySim::GradeCount - 1;
-			while (Grade >= 0 && Fresh[Grade] < Wanted)
-			{
-				--Grade;
-			}
+			const int Grade = PromisedGrade >= 0 && Fresh[PromisedGrade] >= Wanted ? PromisedGrade : BestGradeWith(Wanted);
 			if (Grade < 0)
 			{
 				return;
 			}
-			const FCents Asks = Usd(static_cast<double>(Setup.Rules.StartingPricePerGram) / 100.0 * Style.Get("PriceTimes") * static_cast<double>(Setup.GradeMultiplier[Grade]));
-			EconomySim::SetPricePerGram(Economy, Setup, Asks);
 			if (bDoor)
 			{
 				Minutes -= World.Get("DoorMinutes");
