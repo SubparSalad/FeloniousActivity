@@ -127,20 +127,22 @@ namespace DaySim
 			return Price;
 		}
 		const EconomySim::FPackageSize& Size = Setup.PackageSizes[static_cast<std::size_t>(Package)];
-		Price.Usual = Size.StreetPrice;
-		Price.Best = WholeDollars(StreetPrice(Story.BestScore, Size.StreetPrice, Setup, Rules));
+		const EconomySim::FCents Street = EconomySim::StreetBagPrice(Setup, Package);
+		Price.Usual = Street;
+		Price.Best = WholeDollars(StreetPrice(Story.BestScore, Street, Setup, Rules));
 		EconomySim::FCents Before = Price.Best;
 		for (int Index = 0; Index < BudCauseCount; ++Index)
 		{
-			const EconomySim::FCents After = WholeDollars(StreetPrice(Story.ScoreAfter[Index], Size.StreetPrice, Setup, Rules));
+			const EconomySim::FCents After = WholeDollars(StreetPrice(Story.ScoreAfter[Index], Street, Setup, Rules));
 			Price.Lost[Index] = Before - After;
 			Before = After;
 		}
 		Price.Worth = Before;
 		if (Size.Grams > 0.f)
 		{
-			Price.WorthPerGram = static_cast<EconomySim::FCents>(std::llround(
-				static_cast<double>(StreetPrice(Story.Score(), Size.StreetPrice, Setup, Rules)) / static_cast<double>(Size.Grams)));
+			// Beside the price a gram on your phone, so a big bag's share is taken back out.
+			Price.WorthPerGram = static_cast<EconomySim::FCents>(std::llround(static_cast<double>(StreetPrice(Story.Score(), Street, Setup, Rules))
+				/ (static_cast<double>(Size.Grams) * static_cast<double>(EconomySim::StreetShare(Setup, Package)))));
 		}
 		return Price;
 	}

@@ -9,6 +9,7 @@ save,
 heat,
 selling,
 regulars' memory,
+what plays when,
 people at the door,
 crafting,
 recipe notebook,
@@ -82,13 +83,15 @@ The road, the first rival crew and running a front belong to stage 3, are switch
 | Stash data checks | `Public/Storage/StashModelColumns.h` | The same kind of checks for `DT_StashRules`, and for the stash's own row in `DT_Equipment`. |
 | Nerve model | `Public/Nerve/NerveModel.h` and `Private/Nerve/NerveModel.cpp` | How rattled the player is, in plain C++: what a close call does, how it settles over an hour and a night's sleep, and how steady it leaves their hands. Demo version 2; switched off before then. |
 | Nerve data checks | `Public/Nerve/NerveModelColumns.h` | The same kind of checks for `DT_NerveRules`, `DT_NerveEvents` and `DT_NerveBands`. |
+| What plays when | `Public/Audio/SoundscapeModel.h` and `Private/Audio/SoundscapeModel.cpp` | The background sounds, the music, the building's one-off noises, the knocks and the captions for sounds, in plain C++: from the hour, weather, tension step and what is open, how loud each row of `DT_Soundscape` should be and what plays now. Each PC runs its own; nothing is saved. The player that makes the noise in Unreal isn't built yet. |
+| Sound data checks and rows | `Public/Audio/SoundscapeModelColumns.h` and `Public/Audio/SoundscapeRow.h` | The same kind of checks for `DT_SoundRules`, and the row types of both sound tables for Unreal. |
 | Cash bricks | `Public/Economy/CashBricks.h` and `Private/Economy/CashBricks.cpp` | Cash with a rubber band around it, in plain C++: which part of a pile is banded, the room a brick takes, how long counting takes, and which bricks a payment opens. The stash reads it for its room. Demo version 3; switched off before then. |
 | Cash brick data checks | `Public/Economy/CashBricksColumns.h` | The same kind of checks for `DT_CashRules`, and for the cash the `Band_Cash` recipe puts in a brick. |
 | Pre-rolls | `Public/Economy/PreRolls.h` and `Private/Economy/PreRolls.cpp` | Shake rolled into something that sells, in plain C++: which buds can be rolled, how many hold together, who at the door takes how many, and the sale. Demo version 4; switched off before then. |
 | Pre-roll data checks | `Public/Economy/PreRollsColumns.h` | The same kind of checks for `DT_PreRollRules`, and for the buds the `Roll_PreRolls` recipe takes. |
 | Haggling | `Public/Economy/Haggle.h` and `Private/Economy/Haggle.cpp` | A customer pushing for a discount, with a reason that is true or a bluff, and the price of a bag that's thin or fat, in plain C++. It keeps nothing: each function is handed what it needs and says what the customer does. The selling model calls it where a preset's `bDiscountTries` is on, which none is yet. |
 | Offering less | `Public/Economy/OfferLess.h` and `Private/Economy/OfferLess.cpp` | A smaller bag, offered by text when you're short: which sizes, what it costs, when they write back and whether they take it. It keeps nothing. The selling model asks it from `OfferLess` (`EconomyModel.h`), where `bCanOfferLess` is on, and no preset has it on yet. |
-| Bigger bags | `Public/Economy/BiggerBags.h` and `Private/Economy/BiggerBags.cpp` | Regulars who go up a size after fair bags in a row, and down one after a thin bag they notice: which size they ask for, what it pays and how much money they have for it. The selling model asks it at every order, sale and payday and keeps what it has to remember in `FCustomerState::Bigger`. `BagsToStepUp` switches it on, and it is 0 on every preset yet. |
+| Bigger bags | `Public/Economy/BiggerBags.h` and `Private/Economy/BiggerBags.cpp` | Regulars who go up a size after fair bags in a row, and down one after a thin bag they notice, or a bigger one they didn't get: which size they ask for, what it pays and how much money they have for it. The selling model asks it at every order, sale and payday and keeps what it has to remember in `FCustomerState::Bigger`. `BagsToStepUp` switches it on, in `GrowersCut` and `Phone`. |
 | Haggling data checks | `Public/Economy/HaggleColumns.h` | The same kind of checks for `DT_HaggleReasons`, `DT_HaggleRules` and the haggling columns of `DT_Customers`. |
 | Money-washing model | `Public/Laundering/LaunderingModel.h` and `Private/Laundering/LaunderingModel.cpp` | Dirty and clean money in plain C++: cash deposits and payments as the paper trail shows them, a front business whose believable takings cap how much cash it can wash, weekly books with tax and clean pay, and the Cover meter. Stage 3; switched off in the demo. |
 | Money signals | `Public/Laundering/MoneySignals.h` | The facts the money model hands the case file: a big cash day, split deposits, a big cash purchase, a front's books that don't add up and a lifestyle gap. What police make of them is the case file's job. |

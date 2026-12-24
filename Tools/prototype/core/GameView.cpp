@@ -6,6 +6,7 @@
 #include "Economy/OfferLess.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace Proto
@@ -530,10 +531,14 @@ namespace Proto
 		{
 			const EconomySim::FPackageSize& Size = Setup().PackageSizes[Index];
 			Json.Object().Str("row", Size.Name).Str("displayName", W.PackageDisplayNames[Index]).Fixed("grams", Size.Grams, 2);
-			Json.Int("streetCents", Size.StreetPrice).Object("bagCents");
+			// The share of your price a gram this size goes at: under 1 only for a half or an ounce,
+			// and only where regulars order bigger bags (Economy/BiggerBags.h).
+			const float Share = Rules.BagsToStepUp > 0 ? Size.PriceShare : 1.f;
+			Json.Fixed("share", Share, 2).Int("streetCents", EconomySim::StreetBagPrice(Setup(), static_cast<int>(Index))).Object("bagCents");
 			for (FCents Price = Rules.PlayerMinPricePerGram; Price <= Rules.PlayerMaxPricePerGram; Price += Step)
 			{
-				Json.Int(std::to_string(Price).c_str(), EconomySim::BagPrice(Price, Size.Grams));
+				const FCents PerGram = static_cast<FCents>(std::llround(static_cast<double>(Price) * static_cast<double>(Share)));
+				Json.Int(std::to_string(Price).c_str(), EconomySim::BagPrice(PerGram, Size.Grams));
 			}
 			Json.Close().Close();
 		}

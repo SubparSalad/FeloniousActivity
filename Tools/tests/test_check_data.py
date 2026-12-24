@@ -184,7 +184,7 @@ class TheWholeFile(Workshop):
 
     def test_a_quote_that_never_closes_is_found_where_it_opens(self):
         self.replace("Economy/DT_PackageSizes.csv", 'The most common small bag."', "The most common small bag.")
-        self.assert_says("Data/Economy/DT_PackageSizes.csv:3:29", "double quote", count=1)
+        self.assert_says("Data/Economy/DT_PackageSizes.csv:3:30", "double quote", count=1)
 
     def test_a_quote_inside_text(self):
         self.replace("Economy/DT_PackageSizes.csv", "Lenny's usual.", 'Lenny\'s "usual" one.')
@@ -306,7 +306,7 @@ class MistakesInALine(Workshop):
 
     def test_a_comma_deleted_between_two_numbers(self):
         self.replace("Economy/DT_PackageSizes.csv", "an eighth,3.5,35,", "an eighth,3.535,")
-        self.assert_says("Row Eighth", "A comma is missing. Look between Grams and PriceShare.", count=1)
+        self.assert_says("Row Eighth", "A comma is missing. Look between Grams and StreetPriceUSD.", count=1)
 
     def test_a_missing_closing_quote_when_the_line_has_more_text(self):
         self.replace("Growing/DT_Equipment.csv", '"Fabric pot, 11 L"', '"Fabric pot, 11 L')
