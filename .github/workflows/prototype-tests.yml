@@ -20,6 +20,7 @@ on:
       - Tools/package-web.sh
       - docs/marketing/phone-game-page.md
       - docs/marketing/phone-page/head.html
+      - docs/mobile-quality.md
       - Tools/prototype/**
       - Tools/playtest/**
       - Tools/balance/*.csv
@@ -46,6 +47,7 @@ env:
     Tools/package-web.sh
     docs/marketing/phone-game-page.md
     docs/marketing/phone-page/head.html
+    docs/mobile-quality.md
     Tools/prototype/**
     Tools/playtest/**
     Tools/balance/*.csv
