@@ -3,6 +3,7 @@ With a plant growing in one pot and another pot empty, the night's words said yo
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464
 Commit: 5f47eecdd506
 Title: An empty pot spoke as if nothing was planted
 Page: growing

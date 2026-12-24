@@ -3,6 +3,7 @@ With two packets of seeds and several pots, the game could not tell the page whi
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464
 Commit: 5f47eecdd506
 Title: The page could not tell which seed fits which pot
 Page: browser-runs

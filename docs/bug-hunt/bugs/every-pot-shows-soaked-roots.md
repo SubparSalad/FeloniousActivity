@@ -3,6 +3,7 @@ Soaking one pot showed soaked roots on every pot. Each pot now shows its own.
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464
 Commit: 5f47eecdd506
 Title: One soaked pot made every pot look soaked
 Page: browser-runs

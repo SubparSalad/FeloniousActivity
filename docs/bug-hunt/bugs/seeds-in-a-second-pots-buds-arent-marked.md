@@ -3,6 +3,7 @@ A save with seeded buds in the second or third pot wasn't marked as needing a ga
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: saves
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464
 Commit: 5f47eecdd506
 Title: Seeds in a second pot's buds weren't marked in the save
 Page: saves-lost

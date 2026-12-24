@@ -3,6 +3,7 @@ In the Sandbox you could take a pot away while a plant was in it. It stayed on s
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: saves
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464
 Commit: 5f47eecdd506
 Title: Taking a pot away lost its plant at the next reload
 Page: saves-lost

@@ -3,6 +3,7 @@ Planting a second seed made the game bring up the first plant's old stretching o
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464
 Commit: 5f47eecdd506
 Title: A second seed made the first plant's old trouble news again
 Page: growing

@@ -2,3 +2,4 @@ A command that names a pot or lamp that doesn't exist, such as Pot10, is carried
 
 Found: 2026-12-24
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464

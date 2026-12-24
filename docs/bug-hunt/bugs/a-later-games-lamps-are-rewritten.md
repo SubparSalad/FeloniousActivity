@@ -3,6 +3,7 @@ A save with a kind of lamp this page doesn't know opened as if it had the two ch
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: saves
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464
 Commit: 5f47eecdd506
 Title: A later game's lamps were opened as cheap ones and saved over
 Page: saves-lost

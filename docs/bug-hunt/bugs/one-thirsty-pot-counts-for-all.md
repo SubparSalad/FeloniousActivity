@@ -2,3 +2,4 @@ The sticker for never letting a plant go thirsty is judged over all pots togethe
 
 Found: 2026-12-24
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/464
