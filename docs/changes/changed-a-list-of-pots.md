@@ -1,0 +1,1 @@
+The browser game's core now keeps [a list of pots](../proposals/lamps-and-gear.md#the-build-in-small-pull-requests), with one in it, and saves each pot under its own key. Nothing looks or plays differently. A second pot in a save is still kept as it came, and isn't played yet.
