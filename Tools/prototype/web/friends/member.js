@@ -22,9 +22,12 @@ const CAN = new Set(['soil', 'seed', 'feed', 'pour', 'lamp', 'cut', 'clear', 'pi
 
 // Why a line can't work now, as this player's view knows it. Each kind of seed has an answer of its own.
 export function whyNot(view, line) {
-  const [verb, which] = line.split(' ');
-  if (verb === 'seed' && which) return view.packets?.kinds.find((kind) => kind.seed === which)?.can ?? '';
-  return !line.endsWith(' end') && CAN.has(verb) ? view.can?.[verb] : '';
+  const words = line.split(' ');
+  // Where there are several pots, the line names one, and that pot's own answer counts.
+  const one = /^Pot\d$/.test(words.at(-1)) ? view.pots?.find((pot) => pot.key === words.pop()) : null;
+  const [verb, which] = words;
+  if (verb === 'seed' && which) return (one ? one.kinds : view.packets?.kinds)?.find((kind) => kind.seed === which)?.can ?? '';
+  return words.at(-1) !== 'end' && CAN.has(verb) ? one?.can[verb] ?? view.can?.[verb] : '';
 }
 
 // What only the player who did it should hear or see.

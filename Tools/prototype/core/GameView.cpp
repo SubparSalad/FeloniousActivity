@@ -447,6 +447,12 @@ namespace Proto
 			}
 			Part("lamps", Lamps.Close().Text());
 		}
+		else
+		{
+			// Said when there is one too: the page keeps what it was last told, and the second pot may be gone.
+			Part("pots", "null");
+			Part("lamps", "null");
+		}
 
 		Part("book", R.Stickers.BookJson(W.Jobs));
 

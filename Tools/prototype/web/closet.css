@@ -223,15 +223,15 @@
 
 /* The bag leaves its place on the shelf, tips over the pot and goes back: the one on the shelf is
    hidden for as long, so there is only ever one bag. */
-.filling .kit.soil-bag {
+.bag-out .kit.soil-bag {
   opacity: 0;
   transition: none;
 }
 
 @keyframes bag-tips {
-  0% { opacity: 1; transform: translate(276px, 295px) rotate(0deg); }
+  0% { opacity: 1; transform: translate(calc(276px - var(--dx, 0px)), 295px) rotate(0deg); }
   32%, 70% { opacity: 1; transform: translate(226px, 356px) rotate(-124deg); }
-  100% { opacity: 1; transform: translate(276px, 295px) rotate(0deg); }
+  100% { opacity: 1; transform: translate(calc(276px - var(--dx, 0px)), 295px) rotate(0deg); }
 }
 
 @keyframes soil-runs {
