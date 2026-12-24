@@ -1720,7 +1720,6 @@ input[type="range"]::-moz-range-thumb {
 
 .title {
   padding: 24px 22px calc(18px + env(safe-area-inset-bottom, 0px));
-  justify-content: space-between;
 }
 
 .title h1 {
@@ -1747,6 +1746,41 @@ input[type="range"]::-moz-range-thumb {
 .title .keep,
 .title .foot {
   margin: 0;
+}
+
+.title .keep {
+  margin-bottom: 10px;
+}
+
+/* The buttons sit at the bottom, in the thumb's reach, with the name up top. The picture behind
+   them changes nothing here, so nothing jumps when it arrives. */
+.title .stack,
+.title .ask {
+  margin: auto 0 10px;
+}
+
+.title .stack {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.title .stack > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* The quiet ones go two to a row, and one left over takes the whole row. */
+.title .stack > [data-act="sliders"],
+.title .stack > [data-act="settings"],
+.title .stack > [data-act="playtest"],
+.title .stack > [data-act="paste"] {
+  grid-column: auto;
+}
+
+.title .stack > [data-act="settings"] + [data-act="paste"],
+.title .stack > [data-act="playtest"]:has(+ .paste) {
+  grid-column: 1 / -1;
 }
 
 .ask .pair {
