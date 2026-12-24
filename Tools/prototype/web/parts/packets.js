@@ -11,6 +11,10 @@ const HANDLE = { shut: { x: 266, y: 300 }, open: { x: 171, y: 300 } };
 // Flowers by age, or waits for long nights.
 const flowers = (packet) => (packet.flowersBy === 'light' ? 'Waits for long nights to flower' : 'Flowers by age');
 
+// Not before the rules have the timer (view.dial is missing without it): a Maui Wowie planted
+// with no way to give it long nights would never flower, and the pot would be lost.
+export const hanging = (view) => Boolean(view.packets?.atDoor) && view.dial !== undefined;
+
 export default function packets(app) {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
@@ -61,7 +65,7 @@ export default function packets(app) {
         build: () => `${scene.build()}<g data-part="packet"></g>`,
         update(root, ui) {
           scene.update(root, ui);
-          const there = Boolean(ui.view.packets?.atDoor);
+          const there = hanging(ui.view);
           const at = HANDLE[ui.view.door.open ? 'open' : 'shut'];
           paint(root, 'packet', [there, ui.view.door.open], () => (there
             ? `<g class="packet-hang" transform="translate(${at.x} ${at.y + 8}) rotate(8)"><path d="M0 -6 V10" stroke="#c9c0aa" stroke-width="1.5"/>
@@ -70,7 +74,7 @@ export default function packets(app) {
         },
         things(ui) {
           const list = scene.things(ui);
-          if (!ui.view.packets?.atDoor) return list;
+          if (!hanging(ui.view)) return list;
           const at = HANDLE[ui.view.door.open ? 'open' : 'shut'];
           return [...list, { id: 'packet', name: 'Packet on the handle', box: [at.x - 24, at.y - 4, 50, 62], chipAt: [at.x - 30, at.y + 68], verb: 'Take it in', mode: 'tap', onTap: () => app.game.takePacket() }];
         },

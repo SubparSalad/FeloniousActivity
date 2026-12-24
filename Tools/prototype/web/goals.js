@@ -230,7 +230,7 @@ export function nextGoal(ui) {
   if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');
   // Said instead of the rent line, except when the rent is close and the jar is short of it.
   const rentPressing = view.rent.daysUntil <= 1 && view.jar.cents < view.rent.cents;
-  if (view.packets?.atDoor && !door.open) return goal('packet', "Something's on your door handle", 'door', 'packet');
+  if (view.packets?.atDoor && view.dial !== undefined && !door.open) return goal('packet', "Something's on your door handle", 'door', 'packet');
   if (!pot.planted && seedsLeft(view) === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
 
   const weekday = core.dayText(view.rent.dueWeekday * 1440).split(' ')[0];

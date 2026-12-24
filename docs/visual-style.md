@@ -206,6 +206,23 @@ These look for the parts of today's drawings. `moments.test.mjs` says which, and
 
 A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` and `moments.js` only ever use `translate`, `scale`, opacity and, for a falling leaf and closing blades, `rotate`.
 
+### The big moments
+
+`bigmoments.js` gives the big ones a picture each. Its pictures come from `Tools/browser-art/sill.py` (the night on the sill and the sale) and `hall.py` (the rent and the eviction).
+
+| Moment | What fills the screen | What moves |
+| --- | --- | --- |
+| The end of a day | The window sill at night, with the money jar filled to the quarter of the rent you hold | Notes fly from the card's **In** line into the jar |
+| The rent | An envelope pushed under the door, by the hall's light | The envelope slides in, then the light goes out |
+| The first bag sold, and the first of your own bud | The jar from above on a table | A second after the sale, once the cash has landed, notes drop into its mouth and the jar holds more |
+| The first harvest | The bud you cut, alone in a warm light | It comes up out of the dark, then the card takes its place. Afterwards it flies to the table |
+| The eviction | The door of the flat from the hall, open and dark | The door swings shut and the tube stutters |
+
+- **Dark and dreary.** One weak warm light in a cold room. Nothing celebrates.
+- **A tap ends it.** No scene ever holds up the next thing you want to do.
+- **Loaded late.** The pictures are asked for after the game has started, never before the title. A moment whose pictures have not arrived plays as it did before.
+- **Reduced movement** shows the same pictures, still.
+
 ### Chips, labels and dots on a picture
 
 A rendered place is busier than a flat one, so the rules for what lies over it are stricter:

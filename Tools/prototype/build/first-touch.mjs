@@ -10,7 +10,8 @@
 // A new place adds its own files here.
 
 export const AT_FIRST_TOUCH = ['closetstage.js', 'liveplant.js', 'plantshape.js', 'light.js', 'stage.js', 'roomlight.js', 'stage.css', 'closet.css', 'motion.js', 'moments.js', 'motion.css',
-  'callerstage.js', 'callerscript.js', 'caller.css'];
+  'callerstage.js', 'callerscript.js', 'caller.css',
+  'bigmoments.js', 'bigmoments.css'];
 
 // `name` is a path inside the web folder, such as "light.js" or "pictures/plant.js".
 export const atFirstTouch = (name) => AT_FIRST_TOUCH.includes(name) || name.startsWith('pictures/');

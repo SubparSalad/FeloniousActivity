@@ -194,7 +194,8 @@ namespace Proto
 				const int Package = W.PackageByGrams(Bag.Bag.TargetGrams);
 				Json.Object().Int("number", Bag.Number).Str("product", Product(Bag));
 				Json.Str("size", Package < 0 ? "" : Setup().PackageSizes[static_cast<std::size_t>(Package)].Name);
-				Json.Str("from", TellsBuds() ? Bag.From : "").Str("grade", TellsBuds() ? GradeWord(Bag.Bag.Quality.Grade) : "").Close();
+				Json.Str("from", TellsBuds() ? Bag.From : "").Str("grade", TellsBuds() ? GradeWord(Bag.Bag.Quality.Grade) : "");
+				Json.Fixed("grams", Bag.Bag.ShownGrams, 1).Close(); // what your scale said, which is all you know
 			}
 			Part("bags", Json.Close().Text());
 		}
@@ -457,6 +458,7 @@ namespace Proto
 		Json.Object("water").Fixed("comfortMin", W.PlantRules->WaterComfortMin, 3).Fixed("comfortMax", W.PlantRules->WaterComfortMax, 3).Close();
 		Json.Object("scale").Fixed("stepGrams", W.ScaleStepGrams, 3).Close();
 		Json.Object("price").Int("minCents", Rules.PlayerMinPricePerGram).Int("maxCents", Rules.PlayerMaxPricePerGram).Int("startCents", Rules.StartingPricePerGram).Close();
+		Json.Fixed("fairBagGrams", Setup().Haggle.Rules.FairBagGrams, 2); // this close to its size, a bag is simply right
 		Json.Array("seeds"); // what each packet says
 		for (const FSeedKind& Kind : W.SeedKinds)
 		{

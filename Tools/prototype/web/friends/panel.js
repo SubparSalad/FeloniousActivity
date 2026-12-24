@@ -1,7 +1,8 @@
 // The small line at the top of a friends game: the room's code, who is here and who hosts,
 // and the link to send to a friend. Its "Players" button opens a list of how steady each
 // one's link is, with names and the boxes that say who may host. It also holds a newcomer's
-// card for asking to come in, and asks those inside whether to let them.
+// card for asking to come in, and asks those inside whether to let them. When players hold
+// copies of a run that went different ways, a card shows them and anybody picks one.
 import { doing } from './seen.js';
 
 const BUTTON = 'pointer-events:auto;font:inherit;color:inherit;background:#2b3038;border:0;border-radius:999px;padding:2px 8px;cursor:pointer';
@@ -50,6 +51,10 @@ function nameForm(label, send) {
 
 const WHY = { phone: 'on a phone', hidden: 'window hidden', unwilling: "doesn't want to" };
 
+// Money as the game writes it, without ".00".
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const money = (cents) => dollars.format(cents / 100).replace(/\.00$/, '');
+
 // What a player's row says about their link, and how many of its four bars are filled.
 function steadiness(link) {
   if (!link?.known) return { level: 0, text: 'measuring…' };
@@ -75,7 +80,7 @@ function makeRow(seat) {
   return { row, bar, text, name, tags, words, level: -1 };
 }
 
-export function createPanel({ missing = false, code, link, named = '', onPause, onTakeover, onDrop, onWilling, onKeep, onName, onAnswer, onRemove, onAgain }) {
+export function createPanel({ missing = false, code, link, named = '', clockText, onPause, onTakeover, onDrop, onWilling, onKeep, onName, onAnswer, onRemove, onAgain, onPick }) {
   const box = document.createElement('div');
   box.id = 'friends';
   // Under the goal strip, where the wall is bare. Only the buttons take a touch.
@@ -108,9 +113,17 @@ export function createPanel({ missing = false, code, link, named = '', onPause, 
   card.id = 'friends-card';
   const door = piece('div', 'flex-basis:100%;max-height:max(96px,calc(100vh - 220px));overflow-y:auto;pointer-events:auto;font-size:14px');
   door.id = 'friends-door';
+  // The copies of a run that went different ways, one of them to be picked. Up over the
+  // title too, and two side by side where the screen is wide and short.
+  const fork = piece('div', 'flex-basis:100%;max-height:max(120px,calc(100vh - 100px));overflow-y:auto;pointer-events:auto;font-size:14px;flex-wrap:wrap;gap:0 12px;align-items:center');
+  fork.id = 'friends-copies';
+  const question = piece('div', 'flex-basis:100%;padding:4px 0');
+  question.setAttribute('role', 'status');
+  fork.append(question);
   show(card, false);
   show(door, false);
-  box.append(words, hosted, busy, buttons, card, door, list);
+  show(fork, false);
+  box.append(words, hosted, busy, buttons, card, fork, door, list);
   document.body.append(box);
   if (missing) {
     words.textContent = "This browser can't play with friends: it has no shared workers. Try another browser. You're playing alone.";
@@ -184,6 +197,8 @@ export function createPanel({ missing = false, code, link, named = '', onPause, 
   let outside = null; // the room's last word to somebody it hasn't let in
   let knocks = [];
   const asking = new Map(); // who → their line at the door
+  let copies = []; // the ways the run went, when there is a choice to make
+  const offered = new Map(); // seat → its line on that card
 
   const rename = (made, on) => {
     made.renaming = on;
@@ -276,6 +291,66 @@ export function createPanel({ missing = false, code, link, named = '', onPause, 
     }
     show(door, waiting.length > 0);
   };
+  const stand = (made) => { // back to the first tap
+    clearTimeout(made.timer);
+    made.armed = false;
+    write(made.button, made.label);
+  };
+  const offer = (other) => {
+    const row = piece('div', `${TOUCH};flex:1 1 17em;min-width:0;border-top:1px solid #2b3038;padding:4px 0`);
+    row.dataset.seat = other;
+    const text = piece('span', 'flex:1;min-width:0;overflow-wrap:anywhere');
+    const made = { row, text, armed: false, label: '', of: '' };
+    // As wide before the second tap as after it, so it stays under the finger.
+    made.button = big('', () => {
+      if (made.armed) {
+        stand(made);
+        onPick(other);
+        return;
+      }
+      for (const one of offered.values()) stand(one);
+      made.armed = true;
+      write(made.button, `Really? The ${offered.size > 2 ? 'others are' : 'other is'} set aside.`);
+      made.timer = setTimeout(() => stand(made), 4000);
+    });
+    made.button.style.flex = '0 0 11em';
+    made.button.style.borderRadius = '12px';
+    row.append(text, made.button);
+    fork.insertBefore(row, [...fork.children].find((one) => Number(one.dataset.seat) > other) || null);
+    offered.set(other, made);
+    return made;
+  };
+  const drawFork = (view, seat, on) => {
+    const rows = on ? copies : [];
+    for (const [other, made] of offered) {
+      if (!rows.some((copy) => copy.seat === other)) {
+        stand(made);
+        made.row.remove();
+        offered.delete(other);
+      }
+    }
+    show(fork, rows.length > 0, 'flex');
+    if (!rows.length) return;
+    write(question, rows.length > 1 ? `There are ${rows.length} copies of this run. Which one do you want to play?` : 'There is a copy of this run here.');
+    for (const copy of rows) {
+      const made = offered.get(copy.seat) || offer(copy.seat);
+      const whose = copy.seat === seat ? 'Your' : `${copy.name || names.get(copy.seat) || `Player ${copy.seat}`}'s`;
+      // The run being played moves on while the card is up, so its numbers come from the view.
+      const day = copy.live ? view?.clock?.day : copy.day;
+      const cents = copy.live ? view?.jar?.cents : copy.cents;
+      const minute = copy.live ? view?.clock?.minute : copy.minute;
+      const at = day === undefined || cents === undefined ? '' : `: day ${day}, ${clockText(minute)}, ${money(cents)}`;
+      // A second tap must pick what the first one was for.
+      const of = copy.live ? 'live' : `${whose} ${minute} ${cents}`;
+      made.label = copy.live ? 'Keep this one' : 'Play this one';
+      if (made.of !== of) {
+        made.of = of;
+        stand(made);
+      }
+      if (!made.armed) write(made.button, made.label);
+      write(made.text, `${copy.live ? "The one you're playing now" : `${whose} copy`}${at}`);
+    }
+  };
   const drawCard = () => {
     show(card, Boolean(outside) && !shut, 'flex');
     if (!outside) return;
@@ -300,6 +375,7 @@ export function createPanel({ missing = false, code, link, named = '', onPause, 
       links.clear();
       founders.clear();
       knocks = [];
+      copies = [];
     } else if (msg.t === 'who') {
       count = msg.here.length;
       names.clear();
@@ -309,6 +385,7 @@ export function createPanel({ missing = false, code, link, named = '', onPause, 
         if (player.founder) founders.add(player.seat);
       }
       knocks = msg.knocks || [];
+      copies = msg.copies || [];
       for (const seat of links.keys()) if (!names.has(seat)) links.delete(seat);
     } else if (msg.t === 'alive' && msg.links) {
       for (const one of msg.links) links.set(one.seat, one);
@@ -331,11 +408,13 @@ export function createPanel({ missing = false, code, link, named = '', onPause, 
     write(busy, outside ? '' : paused ? `Paused for everyone by ${paused === seat ? 'you' : name(paused)}` : doing(view, seat, name));
     hold.hidden = Boolean(shut) || (!(view?.room && view.room.players.length > 1) && !paused);
     write(hold, paused ? 'Carry on' : 'Pause for everyone');
-    take.hidden = Boolean(shut) || hosting || !host || lost || Boolean(links.get(host)?.keep);
+    // (With a copy of your own that can be picked, picking is how you'd host.)
+    take.hidden = Boolean(shut) || hosting || !host || lost || Boolean(links.get(host)?.keep) || copies.some((one) => one.seat === seat);
     players.hidden = Boolean(shut) || !names.size;
     list.hidden = !open || covered || players.hidden;
     draw(seat, lost ? 0 : host);
     drawCard();
+    drawFork(view, seat, Boolean(seat) && !shut && !outside);
     drawDoor(shut || outside ? [] : knocks);
     if (willing.tick.checked !== status.willing) willing.tick.checked = status.willing;
     keeping.line.hidden = !hosting;

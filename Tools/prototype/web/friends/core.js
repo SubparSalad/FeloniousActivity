@@ -17,6 +17,7 @@ const JOINED = new URLSearchParams(location.search).has('join');
 const HISTORY = JOINED ? 'crew/friends.guest.history' : 'crew/friends.history';
 const NAME = 'crew/friends.name';
 const DROP_MS = 10000;
+const ASIDE_KEPT = 3; // saves
 
 const pick = (count) => Array.from(crypto.getRandomValues(new Uint8Array(count)), (byte) => LETTERS[byte % LETTERS.length]).join('');
 
@@ -60,22 +61,36 @@ const copyOf = (code, build, heard, lasts) => ({
       localStorage.setItem(`${HISTORY}.aside`, JSON.stringify(copy));
     } catch (error) { /* full */ }
   },
-  // Which run the save on this device is of.
+  // What the save on this device is a copy of. Another room's isn't one of this run.
   saved() {
     try {
-      return localStorage.getItem(`${HISTORY}.saved`);
+      const saved = JSON.parse(localStorage.getItem(`${HISTORY}.saved`));
+      return saved?.code === code ? saved : null;
     } catch (error) {
       return null;
     }
   },
-  save(run) {
+  save(copy) {
     try {
-      localStorage.setItem(`${HISTORY}.saved`, run);
-    } catch (error) { /* full */ }
+      localStorage.setItem(`${HISTORY}.saved`, JSON.stringify({ code, ...copy }));
+    } catch (error) {
+      // Full. No word at all is better than an old one about a newer save.
+      localStorage.removeItem(`${HISTORY}.saved`);
+    }
+  },
+  // The saves the players didn't pick, the newest first. False when there is no room.
+  setAside(copy, save) {
+    try {
+      const others = JSON.parse(localStorage.getItem(`${HISTORY}.saves`)) || [];
+      localStorage.setItem(`${HISTORY}.saves`, JSON.stringify([{ code, at: Date.now(), copy, save }, ...others].slice(0, ASIDE_KEPT)));
+      return true;
+    } catch (error) {
+      return false;
+    }
   },
   erase() {
     for (const key of ['crew/friends.history', 'crew/friends.guest.history']) {
-      for (const part of ['', '.aside', '.saved']) localStorage.removeItem(key + part);
+      for (const part of ['', '.aside', '.saved', '.saves']) localStorage.removeItem(key + part);
     }
   },
 });
@@ -160,6 +175,7 @@ export async function loadCore(options) {
   const member = createMember(real, () => window.fa, { hosting: !asked, keep, returning: () => returning });
   let wire = null;
   const panel = createPanel({
+    clockText: real.clockText,
     code,
     link,
     onPause: () => member.core.send(member.paused() ? 'unpause' : 'pause'),
@@ -186,6 +202,7 @@ export async function loadCore(options) {
     },
     onAgain: () => wire.knock(),
     onAnswer: (who, ok) => wire.send({ t: 'letin', who, ok }),
+    onPick: (seat) => member.pick(seat),
     onRemove: (seat) => wire.send({ t: 'remove', seat }),
     onDrop: () => wire.drop(DROP_MS),
   });
@@ -204,7 +221,7 @@ export async function loadCore(options) {
   wire = connect(code, {
     program: Boolean(home),
     hello: () => {
-      return { name, key, seat: member.seat(), build, holds: member.holds(), status: member.status(), times: Object.fromEntries(ROOM_ROWS.map((row) => [row, real.rules.tuning[row]])) };
+      return { name, key, seat: member.seat(), build, holds: member.holds(), copy: member.copy(), status: member.status(), times: Object.fromEntries(ROOM_ROWS.map((row) => [row, real.rules.tuning[row]])) };
     },
     onMessage: member.onMessage,
     leaving: () => member.keep(),

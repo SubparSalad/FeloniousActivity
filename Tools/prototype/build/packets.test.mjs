@@ -9,7 +9,7 @@ const { default: packets } = await import('../web/parts/packets.js');
 const kinds = [{ seed: 'ShortNotice', left: 2, can: '' }, { seed: 'RentParty', left: 2, can: '' }];
 const sent = [];
 const app = {
-  view: { door: { open: false }, packets: { atDoor: { seed: 'RentParty', seeds: 2 }, kinds }, pot: { soil: true, planted: false, seeds: 2 } },
+  view: { door: { open: false }, dial: null, packets: { atDoor: { seed: 'RentParty', seeds: 2 }, kinds }, pot: { soil: true, planted: false, seeds: 2 } },
   page: { held: '' },
   rules: { seeds: [{ seed: 'ShortNotice', displayName: 'Northern Lights Auto', flowersBy: 'age', blurb: 'a' }, { seed: 'RentParty', displayName: 'Maui Wowie', flowersBy: 'light', blurb: 'b' }] },
   send: (line) => { sent.push(line); return { ok: true }; },
@@ -27,6 +27,7 @@ const hanging = door.things({ view: app.view });
 assert.equal(hanging[0].id, 'packet', 'the packet hangs on the handle');
 hanging[0].onTap();
 assert.deepEqual(sent, ['packet'], 'and is taken in');
+assert.equal(door.things({ view: { ...app.view, dial: undefined } }).length, 0, 'not before the rules have the timer');
 assert.equal(door.things({ view: { ...app.view, packets: { atDoor: null, kinds } } }).length, 0, 'gone once it is in');
 
 assert.equal(part.hand(), null, 'nothing in the hand, nothing in the bar');

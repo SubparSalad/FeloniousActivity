@@ -84,3 +84,11 @@ export function sizeText(grams) {
 
 // Seeds left to plant, of every kind the run has had. pot.seeds counts only the starter's.
 export const seedsLeft = (view) => (view.packets ? view.packets.kinds.reduce((sum, kind) => sum + kind.left, 0) : view.pot.seeds);
+
+// What the scale said about a sealed bag, against the size it is sold as: "3.1 g, 0.4 under".
+// Within fairGrams of it there is nothing to add.
+export function bagWeight(grams, sizeGrams, fairGrams) {
+  const off = Math.round((grams - sizeGrams) * 10) / 10;
+  const words = gramsText(grams);
+  return Math.abs(off) <= fairGrams + 1e-6 ? words : `${words}, ${Math.abs(off).toFixed(1)} ${off < 0 ? 'under' : 'over'}`;
+}
