@@ -175,7 +175,7 @@ Found while teaching the simulated players the new rules. Each one changed a res
 
 `Tools/balance/CutSweep.cpp` plays the weeks with `Plugins/FeloniousSim/Tests/WeekPlaythroughTests.cpp`. That player learned the second packet, the dial and the closet door, capfuls, cutting by the hairs or the next morning, and the lesson's cut on the night of day 4. All of it is off unless a player is given the habit, so version one's weeks play as before.
 
-One habit changed for everybody who prices by the bud: they now set the price before the knock (point 1 above). That moved today's numbers in [the grower's cut sweep](grower-cut.md): careful $619 to $641, casual $553 to $574.
+One habit changed for everybody who prices by the bud: they now set the price before the knock (point 1 above). That moved today's numbers in [the grower's cut sweep](grower-cut.md): careful $619 to $641, casual $553 to $574. *Note, 24 December 2026: since the price is fixed at the yes, they set it before the yes. That moved the casual player from $574 to $572 and nobody else on today's tables. The tables on this page are from before that.*
 
 ## What this leaves out
 
