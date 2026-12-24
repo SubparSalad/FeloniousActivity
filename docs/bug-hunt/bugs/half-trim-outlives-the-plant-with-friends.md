@@ -5,7 +5,7 @@ Found: 2026-12-23
 Fixed: 2026-12-24
 Where: browser prototype
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/414
-Commit: 3995c5e5b6fe
+Commit: 3995c5e5b6fe, 0b54c0a0a532
 Title: A new plant could start half trimmed
 Page: browser-runs
 
