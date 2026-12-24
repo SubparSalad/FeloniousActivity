@@ -587,6 +587,12 @@ export function createMember(real, page, {
     return shown({ ...reply, view: real.view() });
   }
 
+  // Lets go of the run this window holds: nothing more of it is written on this device.
+  function letGo() {
+    seated = false;
+    entries = [];
+  }
+
   const core = Object.defineProperties({}, Object.getOwnPropertyDescriptors(real));
   // Asked of the host's own device; a follower's has nothing of the run to give.
   const own = (name, otherwise) => (...args) => (hosting ? real[name](...args) : otherwise);
@@ -633,8 +639,7 @@ export function createMember(real, page, {
     logs: own('logs', []),
     // Deletes what this device keeps, the list too. Nothing more is written to it.
     forget: () => {
-      seated = false;
-      entries = [];
+      letGo();
       keep?.erase?.();
       real.forget();
     },
@@ -658,6 +663,7 @@ export function createMember(real, page, {
     copy: savedCopy,
     pick: (which) => wire.send({ t: 'pick', seat: which }),
     keep: store,
+    letGo,
     status: () => ({ ...status }),
     say,
     takeover: () => wire.send({ t: 'takeover' }),

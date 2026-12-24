@@ -134,7 +134,7 @@ It takes the place of the notice above. `Tools/package-web.sh` makes the page `p
 >
 > Apart from the totals above, I only see any of it if you copy it and send it to me. The page sets no cookies, the small files that websites use to know you again.
 >
-> To delete it all, close any other tab that has the game open. Then open **Settings**, **About** on the game's main page and press **Delete everything**. On the page for playing with friends, that button leaves your own run and what goes with it.
+> To delete it all, close any other tab that has the game open. Then open **Settings**, **About** and press **Delete everything**. It does the same on the game's main page and on the page for playing with friends.
 >
 > **The website itself**
 >

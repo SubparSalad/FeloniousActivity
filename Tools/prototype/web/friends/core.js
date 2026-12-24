@@ -3,6 +3,7 @@
 // what it did. The rest of the page is the same as the solo game.
 
 import { loadCore as loadGame } from '../core.js';
+import { deletedElsewhere } from '../settings.js';
 import { cleanName } from './door.js';
 import { createMember, fingerprint } from './member.js';
 import { createPanel } from './panel.js';
@@ -227,6 +228,9 @@ export async function loadCore(options) {
     leaving: () => member.keep(),
   });
   member.connect(wire);
+  // "Delete everything" in another tab: cover.js starts this page over, and on the way out it
+  // would write this window's copy of the run again.
+  window.addEventListener('storage', (event) => { if (deletedElsewhere(event)) member.letGo(); });
   let planted = false;
   setInterval(() => {
     const view = member.core.view();
