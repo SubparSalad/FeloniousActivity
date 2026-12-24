@@ -61,7 +61,7 @@ The first steps of [friends in the demo](../../docs/multiplayer.md#friends-in-th
 
 1. Build and serve the page as in [Play it](#play-it).
 2. Open `http://localhost:8000/friends.html` and press **New run**.
-3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side.
+3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side. In the new one, type a name and press **Ask to come in**. In the first, press **Let in**.
 4. What one window does, the other shows. The pause menu of the first window no longer stops the clock while somebody else is in the room.
 
 The first window is the host. The room itself runs apart from it, in a shared browser worker, so closing the host's window doesn't end the game: the other window takes over after a few seconds, exactly where the room was. Keep at least one window open. A room's run is kept apart from your solo run. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` and `build/handover.test.mjs` check it.

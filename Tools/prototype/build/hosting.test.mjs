@@ -50,7 +50,7 @@ const minutes = (clock) => (clock ? clock.day * 1440 + clock.minute : -1);
 
 function world() {
   const w = { time: 0, pages: [], links: [] };
-  const room = createRoom({ now: () => w.time });
+  const room = createRoom({ anyone: true, now: () => w.time });
   w.room = room;
 
   // `busy`: somebody is at this player's door, so it isn't a calm moment.
@@ -163,6 +163,18 @@ console.log('What a player ticks:');
   c.member.say({ hidden: true });
   w.run(3 * SECOND);
   check('and so does what changed on the way in', w.why(c) === 'hidden', w.why(c));
+}
+
+for (const told of ['knocking', 'full', 'oldbuild']) {
+  const [w, a] = await playing({});
+  a.member.onMessage({ t: told });
+  const kept = () => JSON.stringify([...Array(a.storage.length).keys()].map((i) => [a.storage.key(i), a.storage.getItem(a.storage.key(i))]));
+  const [minute, saved] = [minutes(a.real.view().clock), kept()];
+  a.member.core.newGame({ seed: 6 });
+  a.member.core.tick(60 * SECOND);
+  w.run(60 * SECOND);
+  a.member.keep();
+  check(`a host told "${told}" stops: its clock and its save stand still`, !a.member.hosting() && minutes(a.real.view().clock) === minute && kept() === saved);
 }
 
 console.log('The save, when the hosting moves:');

@@ -13,7 +13,7 @@ self.onconnect = ({ ports: [port] }) => {
   const send = (msg) => port.postMessage(msg);
   port.onmessage = ({ data }) => {
     if (data.t === 'hello') room.join(id, data, send);
-    else if (data.t === 'bye') room.leave(id);
+    else if (data.t === 'bye') room.leave(id, true);
     // The room gave this window up for gone: it has to knock again.
     else if (!room.has(id)) send({ t: 'unknown' });
     else room.receive(id, data);

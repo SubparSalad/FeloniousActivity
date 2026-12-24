@@ -5,11 +5,13 @@
 // Usage: node roomprogram.test.mjs <built web folder>
 
 import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { connect } from 'node:net';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { goodHost, isPrivate } from '../room-program/server.mjs';
@@ -35,8 +37,10 @@ async function until(test, ms = 8000) {
 // ---- The program
 
 const script = fileURLToPath(new URL('../room-program/server.mjs', import.meta.url));
-const program = spawn(process.execPath, [script, folder, '--port', '0'], { stdio: ['ignore', 'pipe', 'pipe'] });
-process.on('exit', () => program.kill());
+const scratch = mkdtempSync(join(tmpdir(), 'rooms-'));
+const kept = join(scratch, 'friends', 'rooms.json');
+const program = spawn(process.execPath, [script, folder, '--port', '0', '--keep', kept], { stdio: ['ignore', 'pipe', 'pipe'] });
+process.on('exit', () => { program.kill(); rmSync(scratch, { recursive: true, force: true }); });
 let said = '';
 let complained = '';
 program.stdout.on('data', (data) => { said += data; });
@@ -86,7 +90,12 @@ check('tells the links for the others', told.status === 200 && Array.isArray(lin
 const open = (code, origin = `http://${host}`, path = `/room?code=${code}`) => {
   const socket = new WebSocket(`ws://${host}${path}`, { headers: origin ? { origin } : {} });
   socket.got = [];
-  socket.addEventListener('message', ({ data }) => socket.got.push(JSON.parse(data)));
+  socket.answers = true; // says yes to whoever knocks
+  socket.addEventListener('message', ({ data }) => {
+    const msg = JSON.parse(data);
+    socket.got.push(msg);
+    if (msg.t === 'who' && socket.answers) for (const { who } of msg.knocks) socket.say({ t: 'letin', who, ok: true });
+  });
   socket.addEventListener('close', (event) => { socket.code = event.code; });
   socket.addEventListener('error', () => { socket.failed = true; });
   socket.say = (msg) => socket.send(typeof msg === 'string' ? msg : JSON.stringify(msg));
@@ -139,11 +148,66 @@ one.close();
 await sleep(200);
 const later = open('BBBBB');
 await later.ready;
-later.say({ t: 'hello', name: 'Three', key: 'k3' });
+later.say({ t: 'hello', name: 'One', key: 'k1' });
 await until(() => later.has('welcome'));
 await sleep(100);
 check('drops an empty room', later.has('welcome')?.seat === 1 && !later.has('history'));
+
+// ---- Who may come in
+
+later.answers = false;
+const stranger = open('BBBBB');
+await stranger.ready;
+stranger.say({ t: 'hello', name: 'Stranger', key: 'k9' });
+await until(() => later.got.some((m) => m.t === 'who' && m.knocks.some((k) => k.name === 'Stranger')));
+for (const msg of [{ t: 'resync' }, { t: 'cmd', n: 1, line: 'look' }, { t: 'takeover' }, { t: 'letin', who: 'w1', ok: true }]) stranger.say(msg);
+await sleep(700);
+check('tells a stranger with the code nothing', stranger.got.length > 0 && stranger.got.every((m) => m.t === 'knocking' || m.t === 'alive'), JSON.stringify(stranger.got));
 later.close();
+await until(() => stranger.got.at(-1)?.t === 'alive' && stranger.got.some((m) => m.t === 'knocking' && !m.home));
+stranger.close();
+await sleep(200);
+const alone = open('BBBBB');
+await alone.ready;
+alone.say({ t: 'hello', name: 'Stranger', key: 'k9' });
+await sleep(500);
+check('keeps them out of an empty room too', alone.has('knocking') && !alone.has('welcome'), JSON.stringify(alone.got));
+alone.close();
+const list = readFileSync(kept, 'utf8');
+check('remembers who was let in, with their keys scrambled', JSON.parse(list).BBBBB.map((m) => m.name).join() === 'One,Two' && !/"k[12]"/.test(list), list);
+{
+  // Started again, as tomorrow.
+  const { startRoomProgram } = await import(pathToFileURL(script).href);
+  const next = await startRoomProgram({ folder, port: 0, keep: kept });
+  const at = (key) => {
+    const socket = new WebSocket(`ws://127.0.0.1:${next.port}/room?code=BBBBB`, { headers: { origin: `http://127.0.0.1:${next.port}` } });
+    socket.got = [];
+    socket.addEventListener('open', () => socket.send(JSON.stringify({ t: 'hello', name: key, key })));
+    socket.addEventListener('message', ({ data }) => socket.got.push(JSON.parse(data).t));
+    return socket;
+  };
+  const outsider = at('k9');
+  await until(() => outsider.got.length);
+  const friend = at('k2');
+  check('knows them again tomorrow, and still nobody else', await until(() => friend.got.includes('welcome')) && !outsider.got.includes('welcome'), `${friend.got} / ${outsider.got}`);
+  await next.close();
+  // Two programs on one list: neither forgets the other's rooms.
+  const [left, right] = [await startRoomProgram({ folder, port: 0, keep: kept }), await startRoomProgram({ folder, port: 0, keep: kept })];
+  for (const [{ port: at_ }, code] of [[left, 'LLLLL'], [right, 'RRRRR']]) {
+    const socket = new WebSocket(`ws://127.0.0.1:${at_}/room?code=${code}`, { headers: { origin: `http://127.0.0.1:${at_}` } });
+    socket.addEventListener('open', () => socket.send(JSON.stringify({ t: 'hello', name: code, key: code })));
+    await until(() => readFileSync(kept, 'utf8').includes(code));
+  }
+  check("two programs keep each other's rooms", ['BBBBB', 'LLLLL', 'RRRRR'].every((code) => code in JSON.parse(readFileSync(kept, 'utf8'))));
+  await left.close();
+  await right.close();
+  const stops = [];
+  for (const bad of ['broken', '', '[]', '{"CCCCC":"x"}', '{"CCCCC":[null]}', '{"CCCCC":[{"key":1}]}']) {
+    writeFileSync(kept, bad);
+    stops.push(await startRoomProgram({ folder, port: 0, keep: kept }).then((it) => it.close().then(() => false), (error) => error.message.includes("can't be read")));
+  }
+  check('stops rather than open every room when its list is damaged', stops.every(Boolean), stops.join());
+}
 
 // ---- Frames by hand: what Node's WebSocket never sends
 
