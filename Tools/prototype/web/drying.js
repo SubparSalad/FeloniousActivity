@@ -104,7 +104,7 @@ export function createDrying(game, { screens, free, failed }) {
     // Before the cut, while it can still wait for the evening.
     closet: (scene) => ({
       ...scene,
-      things: (ui) => scene.things(ui).map((thing) => (ui.view.drying && thing.hintKey === 'harvest' ? { ...thing, warning: cutWarning(ui.view.clock.hour) } : thing)),
+      things: (ui) => scene.things(ui).map((thing) => (ui.view.drying && thing.hintKey === 'harvest' && (thing.alias || thing.id) === 'pot' ? { ...thing, warning: cutWarning(ui.view.clock.hour) } : thing)), // several pots: on the one in hand only, or the words pile up
     }),
     // A new run: nothing on the line or in the jars is what it was.
     forget() {

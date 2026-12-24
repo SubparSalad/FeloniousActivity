@@ -5,7 +5,7 @@
 // would know: what you hold, where you stand, and which screen is up.
 
 import { loadCore } from './core.js';
-import { focused, namingThePot, tallestCm } from './pots.js';
+import { focused, namingThePot, tallestCm, secondPlanted } from './pots.js';
 import { createRoom } from './room.js';
 import { createCloset } from './closet.js';
 import { createTable } from './table.js';
@@ -96,6 +96,7 @@ function take(reply) {
   // The scissors are on one pot's plant, and a page opened again starts on the first.
   if (whole.trim?.open && whole.trim.pot) page.pot = whole.trim.pot;
   view = focused(whole, page.pot);
+  if (secondPlanted(before, view)) toast('The outside pot gets less light', 3200);
   const ours = !core.takenOver; // a tab the run has left keeps nothing of it
   parts.tell('view', before, view);
   if (before.phase === 'awake' && view.phase === 'summary') { // a night passed, in bed or on your feet

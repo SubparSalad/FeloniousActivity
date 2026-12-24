@@ -229,9 +229,9 @@
 }
 
 @keyframes bag-tips {
-  0% { opacity: 1; transform: translate(calc(276px - var(--dx, 0px)), 295px) rotate(0deg); }
+  0% { opacity: 1; transform: translate(calc(var(--bag-x, 276px) - var(--dx, 0px)), var(--bag-y, 295px)) rotate(0deg); }
   32%, 70% { opacity: 1; transform: translate(226px, 356px) rotate(-124deg); }
-  100% { opacity: 1; transform: translate(calc(276px - var(--dx, 0px)), 295px) rotate(0deg); }
+  100% { opacity: 1; transform: translate(calc(var(--bag-x, 276px) - var(--dx, 0px)), var(--bag-y, 295px)) rotate(0deg); }
 }
 
 @keyframes soil-runs {
