@@ -64,6 +64,17 @@ const ROBOT = async ({ stop, days, only }) => {
       note('slept', `day ${v.clock.day}`);
       send('wake'); continue;
     }
+    // Wet buds go on the line, come down when the stem snaps, and are then dry weed on the table.
+    if (v.drying && !only) {
+      for (const { id, stem, place } of v.drying.line.branches) if ((place === 'line' || place === 'lamp') && ['snaps', 'crumbles'].includes(stem)) send(`down ${id}`);
+      const branches = view().drying.line.branches;
+      let hung = branches.filter((b) => b.place === 'line' || b.place === 'lamp').length;
+      for (const { id, place, tag } of branches) {
+        if (place !== 'basket') continue;
+        if (!tag) send(`weigh ${id}`);
+        if (send(`clip ${id} line ${hung * 200}`).ok) hung += 1;
+      }
+    }
     if (v.naming?.open) { note('screen', 'naming'); send('name Test Batch'); continue; }
     if (v.trim?.open) { note('screen', 'trimming'); for (let i = 0; i < 12; i += 1) tick(); send('trim 8 8'); continue; }
     for (const t of v.phone.threads) note('person', t.contact);

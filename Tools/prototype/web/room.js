@@ -15,6 +15,8 @@
 // A scene (closet.js, table.js, door.js, bed.js) draws its place and lists its
 // things. This file owns the gestures, the chips and the row of places.
 
+import { placeChip } from './chips.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 export const SCENE_W = 360;
 export const SCENE_H = 580;
@@ -208,8 +210,17 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     part.above.innerHTML = '';
     let layer = part.chips;
     const size = (CHIP_PX * state.textScale) / state.scale;
+    // A hit area at least a fingertip wide, unless its neighbours stand right beside it:
+    // then a wider one would take the taps meant for them.
+    const hits = things.map(({ box: [x, y, w, h], packed }) => {
+      const least = 44 / state.scale;
+      const padX = packed ? 0 : Math.max(0, (least - w) / 2);
+      const padY = Math.max(0, (least - h) / 2);
+      return [x - padX, y - padY, w + padX * 2, h + padY * 2];
+    });
+    const edges = room(part);
     things.forEach((thing, index) => {
-      const [x, y, w, h] = thing.box;
+      const [x, y, w] = thing.box;
       const usable = Boolean(thing.verb) && !thing.reason;
       let group = part.hots.querySelector(`[data-thing="${CSS.escape(thing.id)}"]`);
       if (!group) {
@@ -222,12 +233,8 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         'aria-label': thing.reason ? `${thing.name}. ${thing.reason}` : `${thing.verb || ''} ${thing.name}`.trim(),
         'aria-disabled': Boolean(thing.reason),
       });
-      // A hit area at least a fingertip wide, unless its neighbours stand right beside it:
-      // then a wider one would take the taps meant for them.
-      const least = 44 / state.scale;
-      const padX = thing.packed ? 0 : Math.max(0, (least - w) / 2);
-      const padY = Math.max(0, (least - h) / 2);
-      set(group.firstChild, { x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2 });
+      const [hitX, hitY, hitW, hitH] = hits[index];
+      set(group.firstChild, { x: hitX, y: hitY, width: hitW, height: hitH });
 
       const chip = shown[index];
       const [cx, cy] = thing.chipAt || [x + w / 2, y - 8];
@@ -256,8 +263,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       }
       const holds = thing.mode === 'hold' && chip.kind === 'go';
       if (holds) width += size * 1.5;
-      const left = Math.max(4, Math.min(SCENE_W - width - 4, cx - width / 2));
-      const top = Math.max(4, Math.min(cy, SCENE_H) - height); // the bar for what you hold has its own room below
+      const wantX = Math.max(4, Math.min(SCENE_W - width - 4, cx - width / 2));
+      const wantY = Math.max(4, Math.min(cy, SCENE_H) - height); // the bar for what you hold has its own room below
+      // A moved hint doesn't go further under the goal strip or the bar than its own spot is.
+      const [left, top] = placeChip([wantX, wantY, width, height], hits, [...boxes.values()], {
+        left: 4, right: SCENE_W - 4, top: Math.min(wantY, edges.top), bottom: Math.max(wantY + height, edges.bottom),
+      });
       rect.setAttribute('x', left);
       rect.setAttribute('y', top);
       rect.setAttribute('width', width);
@@ -292,6 +303,19 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       }
     });
     drawWords(part, things, boxes);
+  }
+
+  // The part of the room that nothing lies over, from under the goal strip to the bar for what you hold.
+  function room(part) {
+    const edges = { top: 4, bottom: SCENE_H };
+    const matrix = part.chips.getScreenCTM?.();
+    if (!matrix?.d) return edges;
+    const inScene = (y) => (y - matrix.f) / matrix.d;
+    const strip = document.getElementById('goalstrip');
+    const bar = document.getElementById('handbar');
+    if (strip && !strip.hidden) edges.top = Math.max(edges.top, inScene(strip.getBoundingClientRect().bottom) + 2);
+    if (bar && !bar.hidden) edges.bottom = Math.min(edges.bottom, inScene(bar.getBoundingClientRect().top) - 2);
+    return edges;
   }
 
   // Each chip's touch area is a little wider than the chip, up to half way to the next one. Like a
