@@ -33,6 +33,7 @@ The one-room demo, `L_Studio`, is also the **debug room**. There is no separate 
 | `fa.Cash` | Sets the money in the jar, in dollars | `fa.Cash 300` |
 | `fa.NextOrder` | Skips ahead until there is an order, up to 14 days. If one is already open, says which | `fa.NextOrder` |
 | `fa.NextVisitor` | Says yes to every order and skips ahead until somebody is at the door, up to 14 days. If somebody already is, says who | `fa.NextVisitor` |
+| `fa.Voice` | Plays a line's recorded voice. Alone, says how many recordings this computer has. The recordings are not in the repository: they go under `LocalAudio/Voice/` in the project folder, one folder per speaker. A scene row whose name doesn't start with its speaker needs the speaker too | `fa.Voice Dusty_BudGood_01`, or `fa.Voice Tut_MoveIn_01 Plumber` |
 | `fa.DeleteSave` | Deletes the save, as starting a new run does. Press **Stop** and **▶ Play** afterwards: what was already playing can't save any more | `fa.DeleteSave` |
 
 ## Good to know

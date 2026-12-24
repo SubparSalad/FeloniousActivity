@@ -116,3 +116,6 @@ id_ed25519
 *.pfx
 *.jks
 *.keystore
+
+# --- Recorded voices and other audio kept only on this computer ---
+/LocalAudio/

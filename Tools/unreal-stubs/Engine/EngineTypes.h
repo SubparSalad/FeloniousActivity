@@ -5,6 +5,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/TimerHandle.h"
 
 enum ENetMode { NM_Standalone, NM_DedicatedServer, NM_ListenServer, NM_Client, NM_MAX };
 enum ENetRole : int { ROLE_None, ROLE_SimulatedProxy, ROLE_AutonomousProxy, ROLE_Authority, ROLE_MAX };
@@ -25,12 +26,6 @@ struct FTickFunction
 
 struct FActorComponentTickFunction : public FTickFunction
 {
-};
-
-struct FTimerHandle
-{
-	bool IsValid() const;
-	void Invalidate();
 };
 
 class FLifetimeProperty

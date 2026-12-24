@@ -9,5 +9,7 @@
 class USoundBase : public UObject
 {
 public:
+	float Duration;
+
 	virtual float GetDuration() const;
 };
