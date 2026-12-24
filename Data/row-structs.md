@@ -2670,7 +2670,7 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 
 ## Soundscape rows: in the FeloniousSim plugin
 
-`FSoundscapeRow` (DT_Soundscape) lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Audio/SoundscapeRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Audio/SoundscapeRow.h). Don't create it under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. Its `SoundGroup` column uses `EVolumeSlider`, the five volume sliders, from `UI/SettingsRows.h` in the same plugin. The rules behind the columns are in [the audio direction](../docs/audio/README.md).
+`FSoundscapeRow` (DT_Soundscape) and `FSoundRulesRow` (DT_SoundRules) live in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Audio/SoundscapeRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Audio/SoundscapeRow.h). Don't create it under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The `SoundGroup` column uses `EVolumeSlider`, the five volume sliders, from `UI/SettingsRows.h` in the same plugin. The rules behind the columns are in [the audio direction](../docs/audio/README.md).
 
 ## Case rows: in the FeloniousSim plugin
 
