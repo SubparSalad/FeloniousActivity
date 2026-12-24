@@ -5,6 +5,7 @@
 #include "EconomyData.h"
 #include "GearData.h"
 #include "GrowRoomData.h"
+#include "HaggleData.h"
 #include "HeatData.h"
 #include "PhonePlays.h"
 #include "PlantData.h"
@@ -104,6 +105,9 @@ namespace Stress
 				std::fprintf(stderr, "TABLES: regulars' memory isn't on\n");
 				std::abort();
 			}
+			// With haggling on, which the demo's tables aren't yet, so its values get damaged too.
+			Remembering.Setup.Haggle = SimTest::LoadHaggleData(Root() + "/Data", 3).Data;
+			Remembering.Setup.Rules.bDiscountTries = true;
 		}
 	};
 
@@ -308,6 +312,13 @@ namespace Stress
 		}
 	}
 
+	// A value number to put where the game didn't: one of an object's own, or now and then one of a
+	// feature's block (docs/proposals/save-plan.md), such as haggling's 200 to 219.
+	inline std::uint16_t InventedNumber(FRng& Rng)
+	{
+		return static_cast<std::uint16_t>(Pick(Rng, 6) == 0 ? 200 + Pick(Rng, 20) : Pick(Rng, 36));
+	}
+
 	// One change to a tree of fields.
 	inline void MutateTree(std::vector<FNode>& Tree, FRng& Rng)
 	{
@@ -363,7 +374,7 @@ namespace Stress
 			break;
 		}
 		case 9: Node.Type = static_cast<std::uint8_t>(Pick(Rng, 12)); break;
-		case 10: Node.Tag = static_cast<std::uint16_t>(Pick(Rng, 36)); break;
+		case 10: Node.Tag = InventedNumber(Rng); break;
 		case 11:
 		{
 			const std::size_t Other = Pick(Rng, static_cast<std::uint32_t>(List.size()));
@@ -388,7 +399,7 @@ namespace Stress
 		default:
 		{
 			FNode New;
-			New.Tag = static_cast<std::uint16_t>(Pick(Rng, 36));
+			New.Tag = InventedNumber(Rng);
 			New.Type = static_cast<std::uint8_t>(1 + Pick(Rng, 9));
 			SetAwkward(New, Rng);
 			List.insert(List.begin() + static_cast<std::ptrdiff_t>(Place.Index), New);

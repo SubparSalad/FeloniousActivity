@@ -12,6 +12,7 @@
 #include "CustodyData.h"
 #include "DeputyData.h"
 #include "EconomyData.h"
+#include "HaggleData.h"
 #include "HeatData.h"
 #include "LaunderingData.h"
 #include "FrontData.h"
@@ -82,6 +83,9 @@ namespace SimTest
 	{
 		FSaveTables Tables;
 		Tables.Economy = LoadEconomyData(DataFolder, "VersionOne", 3);
+		const FHaggleDataLoad Haggle = LoadHaggleData(DataFolder, 3); // for the reasons an order saves by name
+		Tables.Economy.Setup.Haggle = Haggle.Data;
+		Tables.Economy.Problems.insert(Tables.Economy.Problems.end(), Haggle.Problems.begin(), Haggle.Problems.end());
 		Tables.Heat = LoadHeatData(DataFolder, "FullDemo");
 		Tables.Skills = LoadSkillData(DataFolder, "Hardcore", { 0, SkillSim::ERelease::Later });
 		Tables.Money = LoadMoneyRules(DataFolder, "Standard");
@@ -280,7 +284,7 @@ namespace SimTest
 			return EconomySim::NewEconomy(Tables.Economy.Setup, 7 * 60, 999, Ignored);
 		}
 
-		// A haggle at the door, a promise for later, and regulars with things to remember.
+		// Two haggles at the door, one by the old rules and one over a reason, and regulars with things to remember.
 		inline EconomySim::FEconomy Selling(const FSaveTables& Tables)
 		{
 			EconomySim::FEconomy Economy = FreshEconomy(Tables);
@@ -295,7 +299,7 @@ namespace SimTest
 				Order.Id = Id;
 				Order.Customer = Id == 8 ? 0 : 1;
 				Order.Package = 0;
-				Order.Status = Id == 8 ? EconomySim::EOrderStatus::Haggling : EconomySim::EOrderStatus::Accepted;
+				Order.Status = EconomySim::EOrderStatus::Haggling;
 				Order.TextMinute = Now - 300;
 				Order.VisitMinute = Now - 5;
 				Order.LeaveMinute = Now + 20;
@@ -304,9 +308,15 @@ namespace SimTest
 				Order.AskPrice = 4000;
 				Order.OfferPrice = 3000;
 				Order.MiddlePrice = 3500;
+				// The second one is over a reason. The first keeps no offer open, so the ranges test can give it any state.
+				Order.Haggle = { 0x9E3779B97F4A7C15ull, 3, Id == 8 ? HaggleSim::EOpenOffer::None : HaggleSim::EOpenOffer::Discount,
+					HaggleSim::ETextPush::Settled, true, true, true };
+				Order.Bag.ShownGrams = 3.45f;
 				Economy.Orders.push_back(Order);
 			}
 			Economy.NextOrderId = 15;
+			Economy.Customers[0].Urge = -0.25; // extra they paid for
+			Economy.Customers[0].Haggle = { true, 2, 71.5f };
 			EconomySim::FRegular& Regular = Economy.Regulars[0];
 			Regular.Trust = 61.5;
 			Regular.Memories = { { EconomySim::ETrustEvent::LightBag, Now - 3000, 6.5, 3.2f, 11, 10 }, { EconomySim::ETrustEvent::OnTime, Now - 900, 2.5, 0.f, 0, 0 } };
