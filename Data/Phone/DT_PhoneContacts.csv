@@ -51,3 +51,7 @@ WishYouWere,0,Update2,None,WishYouWere,Wish You Were Travel,Ad,,0,Sentence,None,
 MaybeMonday,0,Update2,None,MaybeMonday,Maybe Monday,Ad,,0,Sentence,None,150,1,0,"Encouraging, without much hope.",Names a day with any confidence.,
 GoodBehavior,0,Update3,None,GoodBehavior,Good Behavior Suits,Ad,,0,Sentence,None,150,1,0,"Discreet, and measuring you as it speaks.",Asks if you did it.,
 ClubPerhaps,0,Update4,None,ClubPerhaps,Club Perhaps,Ad,,0,Sentence,None,150,1,0,"Exclusive, and unsure of what.",Says yes.,
+Opal,6,Stage4,Opal,None,Opal,Known,,14,Sentence,None,150,2,6,"Short, warm orders with a question about food at the end. Your evening is her morning.","Mentions a scale, or says she's tired.","Answers with floury thumbs, so not at once."
+Dusty,6,Stage4,Dusty,None,Dusty,Known,,14,Small,None,150,2,25,"Polite, slow, and it trails off... The weather, a roof, and then the thing.","Asks for credit, or says where he sleeps.","An old phone, charged where he can, so he answers late."
+Winslow,6,Stage4,Winslow,None,Winslow,Known,,14,Sentence,None,150,2,9,"Whole sentences, no contractions, no hurry on his side.","Says dead or body, or knows he's funny.",Seldom more than one message. He would not like to crowd you.
+Midge,6,Stage4,Midge,None,Midge,Known,,14,Sentence,None,120,2,2,"Three words, a full stop, three more. Safety first.","Says the fair left her, or sits down.",Quick to answer. She has had the phone in her hand since it left.

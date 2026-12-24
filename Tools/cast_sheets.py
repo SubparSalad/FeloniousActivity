@@ -7,7 +7,8 @@ You change a person in two tables, and nowhere else:
 
 From those, "build" writes:
   SourceArt/prompts/cast-demo.md         sheets and prompts for everybody the demo shows
-  SourceArt/prompts/cast-crew.md         the same for the other people you can hire
+  SourceArt/prompts/cast-block.md        the same for the regulars who come after the first fortnight
+  SourceArt/prompts/cast-crew.md         for the other people you can hire
   SourceArt/prompts/cast-rivals.md       and for the rival crews
   SourceArt/Characters/cast-lineup.svg   all of them side by side, at their real heights
 
@@ -41,10 +42,10 @@ style = importlib.import_module("make-style-sheet")
 ROOT = Path(__file__).resolve().parent.parent
 LOOKS, CLOTHES = ROOT / "SourceArt/Characters/cast-looks.csv", ROOT / "SourceArt/Characters/cast-clothes.csv"
 LINEUP = ROOT / "SourceArt/Characters/cast-lineup.svg"
-PAGES = {"Demo": ROOT / "SourceArt/prompts/cast-demo.md", "Crew": ROOT / "SourceArt/prompts/cast-crew.md",
+PAGES = {"Demo": ROOT / "SourceArt/prompts/cast-demo.md", "Block": ROOT / "SourceArt/prompts/cast-block.md", "Crew": ROOT / "SourceArt/prompts/cast-crew.md",
          "Rivals": ROOT / "SourceArt/prompts/cast-rivals.md"}
 STORY, HIRED, RIVALS, HALL = (ROOT / "Data" / name for name in ("Story/DT_Characters.csv", "Story/DT_CrewCast.csv", "Story/DT_RivalCast.csv", "Hallway/DT_HallPeople.csv"))
-CASTS = {"Demo": STORY, "Crew": HIRED, "Rivals": RIVALS}        # the table each page's people, and their ages, come from
+CASTS = {"Demo": STORY, "Block": STORY, "Crew": HIRED, "Rivals": RIVALS}        # the table each page's people, and their ages, come from
 SWATCHES, MODELS = ROOT / "Data/Character/DT_AppearanceColors.csv", ROOT / "Tools/make-visitor-models.py"
 
 USUAL = "Usual"
@@ -320,7 +321,7 @@ def prompts(person: dict) -> list[tuple[str, str, str]]:
 
 def scene(person: dict) -> str:
     man, _, _ = PRONOUNS[person["Pronoun"]]
-    if person["Page"] == "Demo":
+    if person["Page"] in ("Demo", "Block"):         # the people who come to the door
         return (f"The same {man} seen through the peephole of an apartment door: a round, wide-angle picture with bent edges and black around it. "
                 f"{person['Pronoun'].capitalize()} is {person['InTheGame']}. {person['Pronoun'].capitalize()} is about a meter from the door, in a narrow, worn hallway with old cream walls and one weak ceiling light.")
     light = "Overcast daylight, everything a little worn." if re.search(r"daylight|morning\b(?<!four in the morning)", person["InTheGame"]) else "Worn, lived-in and dim, lit only by what's in the picture."
@@ -334,6 +335,9 @@ def scene(person: dict) -> str:
 INTRO = {
     "Demo": ("# Character sheets: the demo's people",
              "Everybody the one-room demo ever shows, in the order the demo's versions need them. Seven of them can join your crew later, and they look the same when they do."),
+    "Block": ("# Character sheets: the regulars who come later",
+              "The four new faces who bring the block to nine regulars, one a week after the first fortnight. Who they are is in [the characters' page](../../docs/story/characters.md#opal). "
+              "They have no gray boxes yet, and they're asleep in the game's tables until the block is built."),
     "Crew": ("# Character sheets: the crew you can hire",
              "The eleven people a contact sends you in Update 2. The other seven you can hire are already in [the demo's sheets](cast-demo.md): Kai, Lenny, Doreen, Wren, Tobes, Sal and Mitch."),
     "Rivals": ("# Character sheets: the rival crews",
@@ -402,7 +406,7 @@ def lineup(cast: list[dict]) -> str:
            '<text x="36" y="90" font-size="19" fill="#26221c">Real heights and planned colors. Simple shapes stand in for the pictures, which nobody has made yet.</text>']
     for index, people in enumerate(rows):
         ground = 100 + 440 * index + floor
-        title = ("The demo", "The crew you can hire", "The rival crews")[index]
+        title = ("The demo", "The regulars who come later", "The crew you can hire", "The rival crews")[index]
         for cm in (160, 180, 200):
             y = ground - cm * unit
             out.append(f'<line x1="36" x2="{width - 24}" y1="{y:g}" y2="{y:g}" stroke="#26221c" stroke-opacity=".22"/>'
