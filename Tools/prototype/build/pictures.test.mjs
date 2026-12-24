@@ -190,7 +190,7 @@ const tests = {
     // the pot fall all the time.) So a stage's names and its animations' names are its own, except
     // these few that are meant to be shared.
     const SHARED = new Set(['stage', 'spot', 'away', 'calm', 'covered', 'on', 'now']);
-    const STAGES = ['stage.css', 'closet.css'];
+    const STAGES = ['stage.css', 'closet.css', 'caller.css'];
     const plain = (file) => readFileSync(`${folder}/${file}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '');
     const names = new Set();
     const moves = new Set();

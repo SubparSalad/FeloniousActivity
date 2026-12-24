@@ -2,7 +2,7 @@
 
 These scripts make the pictures the browser game shows: its walls, its loose things and the parts of its plant. They build each place as a small 3D set in Blender, render it, and write what the game loads into `Tools/prototype/web/pictures/`. What the look is and why is in the [style guide](../../docs/visual-style.md#the-browser-games-pictures).
 
-Nothing here is bought or downloaded. Every model is built by the script that renders it, so the repository can stay public.
+Nothing here is bought or downloaded. Every model is built by the script that renders it, so the repository can stay public. The people at the door are the exception: they wear [credited clothes](../../docs/legal/credits.md#the-peoples-pictures) from MakeHuman's free packs.
 
 ## What you need
 
@@ -49,6 +49,7 @@ The test says whether every picture is where its list says and whether the game 
 | `closet_things.py` | Renders the loose things: pot, soil, can, lamp, soil bag, seeds, jars |
 | `leaves.py` | Renders the leaves and buds the plant is grown from |
 | `pack.py` | Cuts each loose thing out with its own soft shadow and packs them onto one sheet with its list |
+| `people.py` | Packs the rendered pictures of one person at the door onto three sheets (head, body, walk) with one list. The people are posed and rendered by scripts of their own, kept outside this repository ([why](../../docs/to-review/characters.md)) |
 | `tone.py` | Turns light into screen colors. The game does the same sum in `light.js`, and the test checks that the two agree |
 
 ## Adding a place

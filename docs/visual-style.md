@@ -129,7 +129,7 @@ The browser game's room was a flat drawing, and it read as paper cut-outs. Looki
 | **Wear.** Flat, clean colors | The paints of this guide, with grain, scuffs and uneven boards |
 | **Life.** Nothing moved unless you touched it | The plant sways leaf by leaf, dust drifts in the lamp light, the door swings, soil pours |
 
-The closet is the first place made this way. The door, the table and the bed are still drawings, and follow in the same way.
+The closet is the first place made this way. The people at the door are pictures too ([below](#the-people-at-the-door)). The door itself, the table and the bed are still drawings, and follow in the same way.
 
 ### How a place is made
 
@@ -144,6 +144,24 @@ The scripts in [`Tools/browser-art/`](../Tools/browser-art/README.md) build a pl
 The colors and strengths of the light at each hour are in one file, `Tools/prototype/web/roomlight.js`. The game and the render scripts both read it, so a thing rendered for dusk sits right on a wall lit for dusk. Change the light there and nowhere else.
 
 The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
+
+### The people at the door
+
+Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
+
+| Layer | What it has |
+| --- | --- |
+| **Head** | Resting, blinking, three shapes of a talking mouth, looking left, right and down, asking, pleased, let down |
+| **Body** | One breath in three steps, their own habit, reaching out, holding the bag up, putting it away, sinking a little |
+| **Walk** | The whole person turning toward you and turning away |
+
+The next picture fades in over the last in under a tenth of a second. Breathing and a slow lean from the feet are loops the phone runs by itself. What they do and in which order is in one file of plain lists, `Tools/prototype/web/callerscript.js`, so a gesture can be made longer or rarer without rendering anything.
+
+- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch.
+- **They show what they know.** Somebody who feels a light bag at the door looks let down there. Nadia weighs hers at home, so at the door she gives nothing away, and her text does.
+- **One line at a time at the door.** Two captions used to cover the face that was talking.
+- **The hallway is dark at every hour.** It has no window, only a tube that is about to go.
+- Their pictures come when that person is on their way: about 600 KB each. Until then, or if they can't be had, the flat person stands in.
 
 ### Tone by place
 
