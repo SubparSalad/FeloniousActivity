@@ -77,14 +77,15 @@ namespace Proto
 		int WeekSold = 0;         // bags sold since the last rent day
 		int WeekLost = 0;         // customers lost since then
 		bool bRentMissed = false; // the rent that is due is late
-		float BestGrams = 0.f;    // the heaviest harvest so far, for a name that comes later
+		float BestGrams = 0.f;    // no longer used: written back as a save holds it (carried.test.mjs)
 
 		// ---- What happens in the game
 		void Planted();
 		void Thirsty();
-		// bStarter: buds of the starter's strain, the only ones a name typed later can be for.
-		void Harvested(float Trim, float Grams, const std::string& Product, bool bStarter);
-		void Named(const std::string& Product);
+		// Product: the name the player typed for what was cut, or empty.
+		void Harvested(float Trim, float Grams, const std::string& Product);
+		// Grams: the best harvest of it so far, for a name that comes after the cut.
+		void Named(const std::string& Product, float Grams);
 		void Heard(const EconomySim::FEvent& Event, bool bExactBag, bool bRent, EconomySim::FCents Cash, int WeekMinBags);
 		void EndOfDay(const std::vector<FJob>& Jobs); // sticks in whatever has been done
 

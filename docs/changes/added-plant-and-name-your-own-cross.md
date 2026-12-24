@@ -1,0 +1,3 @@
+In a Sandbox run with loose seeds, a seed from an envelope can now be planted in either pot, from a ledge in the closet. The first bag of a cross asks what to call it, with its parents above the box. The name belongs to the cross: every later harvest of it takes the name by itself, and two crosses keep two names. A bought strain has its own name and never asks. The label's rules now check a typed name: letters, numbers, spaces and - ', no real brand, and not a name already in use. The tests' old `cross` command is gone, and a save with a typed name keeps it.
+
+Players: In the Sandbox, you can now plant the seeds you bred and put your own name on what grows.

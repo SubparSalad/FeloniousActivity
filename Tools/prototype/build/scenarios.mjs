@@ -805,7 +805,7 @@ const scenarios = {
     same(view.can.weigh, 'TrayEmpty', 'with every bud in a bag');
   },
 
-  'The first harvest is trimmed by hand, and its strain is on the bag. A cross of your own you name yourself'() {
+  'The first harvest is trimmed by hand, and its strain is on the bag. A bought strain never asks for a name'() {
     start(3);
     plant();
     send(`price ${core.rules.price.startCents}`);
@@ -842,23 +842,10 @@ const scenarios = {
     same([view.naming.open, view.bags.map((bag) => bag.product)], [false, ['Northern Lights Auto']], 'a bought strain keeps its name');
     refused('name Bob', 'NotNaming');
     refused('suggest', 'NotNaming');
-    send('cross');
+    refused('cross', 'Unknown'); // gone: only a cross that was bred gets a name (crossname.test.mjs)
     weigh('Gram');
     send('seal');
-    same([view.naming.open, view.bags.length], [true, 1], 'the first bag of your own cross waits for a name');
-    refused('door open', 'NameFirst');
-    refused('name    ', 'NameEmpty');
-    refused(`name ${'x'.repeat(core.rules.tuning.NameMaxLength + 1)}`, 'NameTooLong');
-    same(core.send("name PLUMBER\u2019S choice").why, 'NameRefused', 'the name on the jar');
-    forget();
-    send('suggest');
-    check(cues('NameSuggested')[0].text.length > 0, 'a suggestion');
-    send('name  Señor \u0007Leaf  ');
-    same(view.bags.at(-1).product, 'Señor Leaf', 'the bag');
-    check(!core.log().includes('Leaf'), 'what somebody typed never goes into the log');
-    weigh('Gram');
-    send('seal');
-    same([view.naming.open, view.bags.length], [false, 3], 'the next bag needs no name');
+    same([view.naming.open, view.bags.map((bag) => bag.product)], [false, ['Northern Lights Auto', 'Northern Lights Auto']], 'nor does the next bag');
   },
 
   'Junk is refused and changes nothing'() {

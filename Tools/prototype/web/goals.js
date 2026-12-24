@@ -9,7 +9,7 @@
 // to say about water, light or when to cut until the harm is done and anybody can
 // see it. Then it says how to save what is left (the rescue lines, below).
 import { bookCount, bookOpen } from './book.js';
-import { capital, seedsLeft } from './words.js';
+import { capital, envelopeSeeds, seedsLeft } from './words.js';
 import { countAt } from './juice.js';
 
 const nameOf = (ui, row) => (ui.rules.contacts.find((c) => c.row === row) || { displayName: row }).displayName;
@@ -146,6 +146,9 @@ function nightGoal(view, page, goal) {
   if (!dial || !pot.planted) return null;
   const young = ['Seed', 'Seedling'].includes(pot.stage);
   const unseen = young && page.sawTimerFor !== pot.strain;
+  // A home cross's strain row is only the plant it came off: no line may call it by that.
+  if (pot.cross && unseen && dial.alwaysOn) return goal('dial', 'A cross may want long nights. There is the timer', 'closet', 'timer');
+  if (pot.cross) return lamp.on === false && closet.opened && !page.shutOnce ? goal('shut', 'The lamp is off. Shut the closet to keep the dark', 'closet', 'closet-shut') : null;
   if (pot.strain === 'RentParty' && unseen && dial.alwaysOn) return goal('dial', 'Maui Wowie flowers on long nights. There is the timer', 'closet', 'timer');
   if (pot.strain === 'ShortNotice' && unseen && !dial.alwaysOn) return goal('dial', 'Northern Lights Auto flowers by age. The lamp can stay on', 'closet', 'timer');
   if (pot.strain === 'RentParty' && lamp.on === false && closet.opened && !page.shutOnce) return goal('shut', 'The lamp is off. Shut the closet to keep the dark', 'closet', 'closet-shut');
@@ -208,8 +211,11 @@ export function nextGoal(ui) {
 
   // The first minute, in the order that gets a seed in the ground.
   const soil = () => (!pot.soil ? goal('soil', 'Fill the pot with soil', 'closet', page.held === 'soil' ? 'pot' : 'soil') : null);
-  const seed = () => (pot.soil && !pot.planted && seedsLeft(view) > 0
-    ? goal('seed', 'Plant a seed in the pot', 'closet', page.held === 'seeds' ? 'pot' : 'seeds') : null);
+  const seed = () => {
+    if (!pot.soil || pot.planted) return null;
+    if (seedsLeft(view) > 0) return goal('seed', 'Plant a seed in the pot', 'closet', page.held === 'seeds' ? 'pot' : 'seeds');
+    return envelopeSeeds(view) > 0 ? goal('seed', 'Plant a seed from an envelope', 'closet', 'envelopes') : null;
+  };
   const clear = () => (pot.stage === 'Dead' ? goal('clear', 'Clear out the dead plant', 'closet', 'pot') : null);
   const water = () => {
     if (!day1 || !pot.planted || pot.soilLook !== 'pale' || !['Seed', 'Seedling'].includes(pot.stage)) return null;
@@ -275,7 +281,7 @@ export function nextGoal(ui) {
   // Said instead of the rent line, except when the rent is close and the jar is short of it.
   const rentPressing = view.rent.daysUntil <= 1 && view.jar.cents < view.rent.cents;
   if (view.packets?.atDoor && view.dial !== undefined && !door.open) return goal('packet', "Something's on your door handle", 'door', 'packet');
-  if (!pot.planted && seedsLeft(view) === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
+  if (!pot.planted && seedsLeft(view) === 0 && envelopeSeeds(view) === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
 
   const weekday = core.dayText(view.rent.dueWeekday * 1440).split(' ')[0];
   const days = view.rent.daysUntil;

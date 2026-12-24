@@ -218,7 +218,7 @@ namespace Proto
 		bThirsty = true;
 	}
 
-	void FStickers::Harvested(float Trim, float Grams, const std::string& Product, bool bStarter)
+	void FStickers::Harvested(float Trim, float Grams, const std::string& Product)
 	{
 		if (!bCounts)
 		{
@@ -230,20 +230,16 @@ namespace Proto
 			Count("PlantsNeverThirsty", 1.0);
 		}
 		Highest("BestTrim", static_cast<double>(Trim));
-		if (bStarter)
-		{
-			BestGrams = std::max(BestGrams, Grams);
-		}
-		AddName(Product, Grams); // empty until the first bag of it is sealed
+		AddName(Product, Grams); // empty for what has no typed name, or none yet
 	}
 
-	void FStickers::Named(const std::string& Product)
+	void FStickers::Named(const std::string& Product, float Grams)
 	{
 		if (!bCounts)
 		{
 			return;
 		}
-		AddName(Product, BestGrams);
+		AddName(Product, Grams);
 		if (Lower(Product) == "kevin")
 		{
 			Count("NamedKevin", 1.0);

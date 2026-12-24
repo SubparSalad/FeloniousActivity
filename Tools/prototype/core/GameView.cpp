@@ -164,6 +164,10 @@ namespace Proto
 				Json.Fixed("amberShare", Look.AmberShare, LookPlaces).Fixed("hairShare", Look.BrownHairShare, LookPlaces);
 				Json.Int("budSeed", static_cast<int>((Shape ^ static_cast<std::uint32_t>(R.Seed)) & 0xffffffu));
 			}
+			if (InPot.bPlanted && !PlantSim::ProductOf(R.Book, InPot.Line).empty())
+			{
+				Json.Str("cross", StrainTitle(InPot.Line.Own.Strain)); // its strain row is only the plant it came off
+			}
 			if (HasLooseSeeds() && InPot.bPlanted && InPot.Genes.bSeeded)
 			{
 				// Dark only if they can sprout: those of a female's own pollen never do, however old (RipeSeedCount).
@@ -186,7 +190,12 @@ namespace Proto
 			Json.Object().Int("shelf", W.Shelf.EnvelopesKept).Int("over", PlantSim::EnvelopesOver(R.Book, W.Shelf)).Array("list");
 			for (const PlantSim::FEnvelope& Envelope : R.Book.Envelopes)
 			{
-				Json.Object().Int("lot", Envelope.Lot).Str("name", StrainTitle(Envelope.Line.Strain)).Int("seeds", Envelope.Seeds - Envelope.Planted).Close();
+				Json.Object().Int("lot", Envelope.Lot).Str("name", StrainTitle(Envelope.Line.Strain)).Int("seeds", Envelope.Seeds - Envelope.Planted);
+				if (!GivenName(Envelope.Line.Strain).empty() && PlantSim::FindCross(R.Book, Envelope.Line.Strain) != nullptr)
+				{
+					Json.Str("of", ParentsOf(Envelope.Line.Strain)); // a named cross still says what it was bred from
+				}
+				Json.Close();
 			}
 			Part("envelopes", Json.Close().Close().Text());
 		}
@@ -240,6 +249,10 @@ namespace Proto
 			for (const FTray& Tray : R.Trays)
 			{
 				Json.Object().Str("key", Tray.Key).Str("kind", Tray.bStash ? "stash" : "harvest").Str("product", Product(Tray));
+				if (!Tray.bStash && !GivenName(Tray.Strain).empty())
+				{
+					Json.Bool("named", true); // the player's own name for it
+				}
 				// A harvest on the line or in the basket has nothing for the scale: its weight is on the drying screen.
 				const bool bHanging = IsHanging(Tray);
 				Json.Str("where", bHanging ? "drying" : Tray.bOnTable ? "table" : "closet").Fixed("grams", bHanging ? 0.f : LooseGrams(Tray), 1);
@@ -466,7 +479,16 @@ namespace Proto
 			Part("mattress", Json.Close().Text());
 		}
 
-		Part("naming", FJson().Object().Bool("open", R.bNaming).Bool("refused", R.bNameRefused).Close().Text());
+		{
+			FJson Json;
+			Json.Object().Bool("open", R.bNaming).Bool("refused", R.bNameRefused);
+			const FTray* Naming = R.bNaming ? TrayInUse() : nullptr;
+			if (Naming != nullptr)
+			{
+				Json.Str("of", ParentsOf(Naming->Strain)); // which cross is being named
+			}
+			Part("naming", Json.Close().Text());
+		}
 		{
 			FJson Trimming;
 			Trimming.Object().Bool("open", Held(SeatSim::EThing::Trim));
@@ -753,6 +775,8 @@ namespace Proto
 			Json.Fixed("water", Plant.Water, 4).Fixed("rootWetness", Plant.RootWetness, 4).Fixed("health", Plant.Health, 4).Fixed("stress", Plant.Stress, 4);
 			Json.Fixed("frame", Plant.Frame, 4).Fixed("flowerProgress", Plant.FlowerProgress, 4).Fixed("budGrams", Plant.BudGrams, 3);
 			Json.Fixed("dailyLight", Plant.LastDailyLight, 4);
+			// What it was bred from, mother first, and which generation it is. Nothing for a bought plant.
+			Json.Str("parents", ParentsOf(R.ThePot().Line.Own.Strain)).Int("generation", R.ThePot().Line.Own.Generation);
 			Json.Str("sex", PlantSim::IsMale(R.ThePot().Genes) ? "male" : "female").Close();
 		}
 		else

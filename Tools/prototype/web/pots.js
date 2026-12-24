@@ -27,7 +27,7 @@ export const lampsOf = (view) => (view.lamps?.length > 1 ? view.lamps : [{ key: 
 // Rounded to the core's one decimal, or 32.3 - 2.3 would read as under 30.
 export const gapOf = (view, one) => Math.max(0, Math.round((one.heightCm - tallestCm(view)) * 10) / 10);
 
-const ABOUT_A_POT = /^(soil|seed|pour|look|pick|cut|clear|joint|pull)( |$)/;
+const ABOUT_A_POT = /^(soil|seed|sow|pour|look|pick|cut|clear|joint|pull)( |$)/;
 
 export const namingThePot = (command, view) => (view.pots && ABOUT_A_POT.test(command) && command !== 'pour end' && !/ Pot\d$/.test(command)
   ? `${command} ${view.potKey}` : command);

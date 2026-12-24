@@ -54,7 +54,7 @@ export function whereThings(view, rules) {
   const { pot } = view;
   if (pot?.planted) {
     const kind = rules.seeds.find((seed) => seed.seed === pot.strain) || rules.seeds[0];
-    say('Back_Pot', { StrainName: kind.displayName });
+    say('Back_Pot', { StrainName: pot.cross || kind.displayName });
   }
   // A harvest's number, on the drying screen and on its jar, is its place among the trays that aren't Plumber's jar.
   const harvests = (view.trays || []).filter((tray) => tray.kind !== 'stash');

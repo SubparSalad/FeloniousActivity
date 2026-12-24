@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { isFile, sleep } from './phone.mjs';
-import { goTo, newRun, playUntil } from './stages.mjs';
+import { goTo, newRun, playUntil, crossOnThePan } from './stages.mjs';
 
 const WATER_SLACK = 0.02;  // of the pot: less than this can't be seen
 const LAMP_SLACK = 2;      // cm
@@ -124,15 +124,15 @@ const MOMENTS = {
   },
   'a half-typed name': {
     async reach(phone) {
-      await phone.run(() => fa.game.send('cross')); // the tests' way to a cross of your own: breeding isn't built
-      await playUntil(phone, 'naming');
+      await crossOnThePan(phone);
+      await phone.run(() => fa.game.send('seal'));
       await phone.wait(1200);
       await phone.tap('.name-box');
       await phone.send('Input.insertText', { text: NAME });
     },
     staged: (a) => a.box === NAME,
-    // 'cross' only lasts a sitting, so it's said again, and the bag sealed again.
-    async again(phone) { if (!(await now(phone)).naming) { await phone.run(() => { fa.game.send('cross'); fa.game.send('seal'); }); await phone.wait(700); } },
+    // The box comes back with the bag's seal button, if the screen didn't.
+    async again(phone) { if (!(await now(phone)).naming) { await phone.run(() => fa.game.send('seal')); await phone.wait(700); } },
     lost: (a, b) => (b.box !== a.box ? 'the half-typed name' : ''),
   },
   'a lamp drag': {

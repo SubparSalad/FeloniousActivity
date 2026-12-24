@@ -2,7 +2,7 @@
 // M3, M4, M6 and P3 share one tour of the game that films each act. Films are upset by other work.
 
 import { changed, readPicture, sleep } from './phone.mjs';
-import { goTo, newRun, playUntil, atTheDoor } from './stages.mjs';
+import { goTo, newRun, playUntil, atTheDoor, crossOnThePan } from './stages.mjs';
 
 export const alone = true;
 
@@ -425,13 +425,7 @@ async function otherRuns(lab, out) {
     await p.wait(1000);
     await p.run(() => fa.game.close());
     await card('harvest close-up card', () => p.run(() => fa.game.openBud(fa.view.trays.filter((t) => t.kind === 'harvest').pop().key)), () => p.run(() => fa.game.close()));
-    await p.run(() => { fa.room.goTo('table', true); fa.game.open('station'); });
-    await p.run(() => {
-      fa.game.send('cross'); // only a strain of your own asks for a name, and this command stands in for breeding
-      fa.game.send(`tray ${fa.view.trays.find((t) => t.kind === 'harvest').key}`);
-      fa.game.send('size Eighth');
-      for (let n = 0; n < 4; n += 1) fa.game.send('add handful');
-    });
+    await crossOnThePan(p);
     await click(p, '.station .fills');
     const naming = await act('Name the product', () => click(p, '.station .fills'));
     if (!(await p.run(() => Boolean(fa.view.naming?.open)))) { delete acts['Name the product']; throw new Error('no naming card came'); }
@@ -814,10 +808,8 @@ async function T1({ lab }) {
       await sweep();
       await p.run(() => { for (let i = 0; i < 60; i += 1) fa.take(fa.core.tick(250)); fa.game.send('trim 8 8'); fa.game.harvested(); });
       await sweep();
-      await p.run(() => {
-        fa.game.close(); fa.room.goTo('table', true); fa.game.open('station');
-        for (const line of ['cross', 'tray ' + fa.view.trays.find((t) => t.kind === 'harvest').key, 'size Eighth', 'add handful', 'add handful', 'seal']) fa.game.send(line);
-      });
+      await crossOnThePan(p);
+      await p.run(() => fa.game.send('seal'));
       await sweep();
       if (!(await p.run(() => Boolean(fa.view.naming?.open)))) throw new Error('no naming card came');
     }),

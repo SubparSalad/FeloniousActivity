@@ -295,8 +295,9 @@ namespace Proto
 		CraftSim::FPan Pan;
 		CraftSim::FRandom Hands;
 		std::vector<FShelfBag> Bags;
-		std::string ProductName; // what the player called their own cross. Empty: bags say the strain's name
-		bool bOwnCross = false;  // the harvest is a cross they bred. Only the command 'cross' sets it, until the game has breeding
+		// Names the player has typed. Only a cross they bred takes one; a strain they bought sells under its own.
+		std::map<std::string, std::string> CrossNames; // by the cross's key in the book
+		std::string ProductName; // the one a run from before breeding typed: it stays with the starter's strain
 		PlantSim::FCrossBook Book; // loose seeds planted so far; later the crosses and envelopes (CrossBook.h)
 		std::string WantedSex;     // the Sandbox's 'loose male|female', for the next loose seed. Not saved
 		std::vector<std::string> SeededNews; // pots pollen reached since the last morning card somebody read
@@ -446,6 +447,8 @@ namespace Proto
 		void Trim(const std::vector<std::string>& Words);
 		void Seal();
 		void Name(const std::string& Text);
+		bool NameIsTaken(const std::string& Name) const;
+		void PlantIn(std::size_t Pot, const std::string& Strain, const PlantSim::FPlantGenes& Genes, const PlantSim::FPlantLine& Line);
 		void Offer(std::int64_t Number, bool bWeighed = false); // bWeighed: ask for what the bag weighs
 		void Answer(EconomySim::EHaggleAnswer How);
 		void SettleBag(EconomySim::EOfferResult Result); // sold bags leave the table
@@ -483,26 +486,45 @@ namespace Proto
 		FSpoken Fill(const std::string& Row, const std::string& Text, const FMention& Mention) const;
 		// Says a character's next line for a situation, wherever its row says it is said.
 		void Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId = 0);
-		// What a tray or a bag of it is called. A name the player typed is the starter strain's: a bought
-		// strain sells under its own (docs/proposals/your-own-cross.md, "Saves").
+		// What a tray or a bag of it is called. A bought strain sells under its own name, and a cross
+		// under the one the player gave it, or its parents' until then (rule 11 of your-own-cross.md).
 		template <typename TBuds>
-		const std::string& Product(const TBuds& Buds) const { return DaySim::NameOnBag(GivenName(Buds.Strain), SeedKind(Buds.Strain).DisplayName, W.StashName, Buds.bStash); }
-		const std::string& ProductOnSale() const // the newest harvest's
+		std::string Product(const TBuds& Buds) const { return DaySim::NameOnBag(GivenName(Buds.Strain), StrainTitle(Buds.Strain), W.StashName, Buds.bStash); }
+		std::string ProductOnSale() const // the newest harvest's
 		{
 			const auto Newest = std::find_if(R.Trays.rbegin(), R.Trays.rend(), [](const FTray& Tray) { return !Tray.bStash; });
 			const std::string Strain = Newest == R.Trays.rend() ? "" : Newest->Strain;
-			return DaySim::NameOnSale(GivenName(Strain), SeedKind(Strain).DisplayName, W.StashName, Newest != R.Trays.rend());
+			return DaySim::NameOnSale(GivenName(Strain), StrainTitle(Strain), W.StashName, Newest != R.Trays.rend());
 		}
+		// The name a player typed for this product, or nothing. A product is empty for the starter's
+		// strain, a DT_PlantStrains row for another bought one, or a cross's key.
 		const std::string& GivenName(const std::string& Strain) const
 		{
 			static const std::string None;
-			return Strain.empty() ? R.ProductName : None;
+			const auto Named = R.CrossNames.find(Strain);
+			return Strain.empty() ? R.ProductName : Named == R.CrossNames.end() ? None : Named->second;
+		}
+		// The DT_PlantStrains row behind a product: a cross keeps the row of the plant its mother line started with.
+		std::string RowOf(const std::string& Strain) const
+		{
+			std::string Row = Strain;
+			// A cross is made of strains that were there before it, so this ends; a damaged book can't make it go round.
+			for (std::size_t Steps = 0; Steps <= R.Book.Crosses.size(); ++Steps)
+			{
+				const PlantSim::FCross* Cross = PlantSim::FindCross(R.Book, Row);
+				if (Cross == nullptr)
+				{
+					break;
+				}
+				Row = Cross->Mother;
+			}
+			return Row;
 		}
 
 		// ---- Seeds
 		const FSeedKind& SeedKind(const std::string& Strain) const
 		{
-			const FSeedKind* Kind = W.KindOfStrain(Strain);
+			const FSeedKind* Kind = W.KindOfStrain(RowOf(Strain));
 			return Kind == nullptr ? W.Starter() : *Kind; // empty: the starter's. A save with a strain this game doesn't know is refused
 		}
 		int SeedsOf(const std::string& Row) const
@@ -516,6 +538,10 @@ namespace Proto
 			for (const auto& [Row, Count] : R.Seeds)
 			{
 				Left += W.KindOfSeed(Row) != nullptr ? Count : 0;
+			}
+			for (const PlantSim::FEnvelope& Envelope : R.Book.Envelopes)
+			{
+				Left += Envelope.Seeds - Envelope.Planted;
 			}
 			return Left;
 		}
@@ -661,7 +687,10 @@ namespace Proto
 		void TextScene(const std::string& Row);  // a scene's lines, as texts, from that row on
 		void KeepSeeds(FRunPot& InPot);          // her ripe seeds go in an envelope: call it before the pot forgets her
 		void TipEnvelope(const std::string& Lot); // one of too many envelopes is thrown out
-		std::string StrainTitle(const std::string& Strain) const; // a strain's name, or a cross's parents, mother first
+		// What a strain is called: its own name, a cross's typed one, or a cross's parents, mother first.
+		std::string StrainTitle(const std::string& Strain) const;
+		std::string ParentsOf(const std::string& Strain) const; // a cross's parents, also once it has a name
+		void SowEnvelope(const std::string& Lot, std::size_t Pot); // Breeding.cpp
 
 		std::string WhyNotSoil(std::size_t Pot = 0) const;
 		std::string WhyNotSeed(const std::string& Row, std::size_t Pot = 0) const;
