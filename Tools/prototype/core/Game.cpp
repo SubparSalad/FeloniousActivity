@@ -683,7 +683,7 @@ namespace Proto
 		Ms = std::min(Ms, static_cast<std::int64_t>(W.Tune("PourSliceMaxMs")));
 		const bool bWasDripping = Held(SeatSim::EThing::Can) && WaterWithPour() > 1.f;
 		SeatSim::Take(R.Holds, SeatSim::EThing::Can, Seat);
-		InPot.SincePourMs = 0;
+		R.SincePourMs = 0;
 		InPot.PouredShare += static_cast<float>(W.Tune("PourPotSharePerSecond") * static_cast<double>(Ms) / 1000.0);
 		if (!bWasDripping && WaterWithPour() > 1.f)
 		{
@@ -731,6 +731,7 @@ namespace Proto
 			return;
 		}
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Lamp);
+		// With more pots: a line for each pot under this lamp, or a replay misses the move for the others.
 		Log(SessionSim::LampSet(R.ThePot().Key, W.Lamp, R.LampCm, true));
 		Saved();
 	}
@@ -1213,8 +1214,8 @@ namespace Proto
 		}
 		if (Held(SeatSim::EThing::Can))
 		{
-			R.ThePot().SincePourMs += Ms;
-			if (R.ThePot().SincePourMs > static_cast<std::int64_t>(W.Tune("PourForgetMs")))
+			R.SincePourMs += Ms;
+			if (R.SincePourMs > static_cast<std::int64_t>(W.Tune("PourForgetMs")))
 			{
 				StopPouring();
 			}
@@ -1283,6 +1284,7 @@ namespace Proto
 			{
 				continue;
 			}
+			// With more pots: LightNow() measures from the first pot's plant, and each needs its own light.
 			const std::uint32_t Happened = PlantSim::AdvanceGameHour(InPot.Plant, *W.Strain, *W.PlantRules, LightNow());
 			Log(SessionSim::PlantHours(InPot.Key, 1), Now(), 0);
 			if ((Happened & PlantSim::Event::StageChanged) != 0)
