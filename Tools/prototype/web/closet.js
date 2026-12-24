@@ -26,6 +26,9 @@ const CEILING = 34;
 const FLOOR = 484;
 const SHELF_Y = 322;
 const BOX_Y = 446;
+// The pot's words hang under this line, clear of the can and the plant food on the floor: over them,
+// a tap meant for the can started cutting the plant. A second line or bigger text grows downward.
+const CHIP_UNDER = 504;
 
 // The core calls a pot with any plant in it taken. A dead one isn't growing: it has to come out.
 const takenText = (pot) => reasonText(pot.stage === 'Dead' ? 'DeadPlant' : 'AlreadyPlanted');
@@ -82,7 +85,7 @@ export function createCloset(game) {
       const { view, page } = ui;
       const pot = view.pot;
       const top = Math.min(SOIL.y - 8, SOIL.y + topY);
-      const base = { id: 'pot', name: pot.planted ? 'Plant' : 'Pot', box: [146, 416, 88, 70], chipAt: [SOIL.x, 512], mode: 'tap' };
+      const base = { id: 'pot', name: pot.planted ? 'Plant' : 'Pot', box: [146, 416, 88, 70], chipAt: [SOIL.x, 512], chipUnder: CHIP_UNDER, mode: 'tap' };
       if (page.held === 'soil') return { ...base, verb: 'Fill the pot', reason: reasonText(view.can.soil), hintKey: 'fill', onTap: () => game.fillPot() };
       if (page.held === 'seeds') return { ...base, verb: 'Plant a seed', reason: view.can.seed === 'AlreadyPlanted' ? takenText(pot) : reasonText(view.can.seed), hintKey: 'seed', onTap: () => game.plantSeed() };
       if (page.held === 'can') {

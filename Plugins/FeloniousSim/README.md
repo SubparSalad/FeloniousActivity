@@ -9,6 +9,7 @@ save,
 heat,
 selling,
 regulars' memory,
+what plays when,
 people at the door,
 crafting,
 recipe notebook,
@@ -82,6 +83,8 @@ The road, the first rival crew and running a front belong to stage 3, are switch
 | Stash data checks | `Public/Storage/StashModelColumns.h` | The same kind of checks for `DT_StashRules`, and for the stash's own row in `DT_Equipment`. |
 | Nerve model | `Public/Nerve/NerveModel.h` and `Private/Nerve/NerveModel.cpp` | How rattled the player is, in plain C++: what a close call does, how it settles over an hour and a night's sleep, and how steady it leaves their hands. Demo version 2; switched off before then. |
 | Nerve data checks | `Public/Nerve/NerveModelColumns.h` | The same kind of checks for `DT_NerveRules`, `DT_NerveEvents` and `DT_NerveBands`. |
+| What plays when | `Public/Audio/SoundscapeModel.h` and `Private/Audio/SoundscapeModel.cpp` | The background sounds, the music, the building's one-off noises, the knocks and the captions for sounds, in plain C++: from the hour, weather, tension step and what is open, how loud each row of `DT_Soundscape` should be and what plays now. Each PC runs its own; nothing is saved. The player that makes the noise in Unreal isn't built yet. |
+| Sound data checks and rows | `Public/Audio/SoundscapeModelColumns.h` and `Public/Audio/SoundscapeRow.h` | The same kind of checks for `DT_SoundRules`, and the row types of both sound tables for Unreal. |
 | Cash bricks | `Public/Economy/CashBricks.h` and `Private/Economy/CashBricks.cpp` | Cash with a rubber band around it, in plain C++: which part of a pile is banded, the room a brick takes, how long counting takes, and which bricks a payment opens. The stash reads it for its room. Demo version 3; switched off before then. |
 | Cash brick data checks | `Public/Economy/CashBricksColumns.h` | The same kind of checks for `DT_CashRules`, and for the cash the `Band_Cash` recipe puts in a brick. |
 | Pre-rolls | `Public/Economy/PreRolls.h` and `Private/Economy/PreRolls.cpp` | Shake rolled into something that sells, in plain C++: which buds can be rolled, how many hold together, who at the door takes how many, and the sale. Demo version 4; switched off before then. |

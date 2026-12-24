@@ -40,6 +40,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
 | [Growing/DT_GrowRemedies.csv](Growing/DT_GrowRemedies.csv) | What the player can do about them, and the item each uses up. | none | 7 remedies (v4) |
 | [Growing/DT_GearWear.csv](Growing/DT_GearWear.csv) | How long gear lasts, how it quits, what you notice first and how good a home repair can be. One row per piece of gear that wears. | None: nothing wears out | The trim scissors and both scales (v4). The clip fan, the filter fan, the outlet timer and the homemade fan box (v5) |
+| [Audio/DT_SoundRules.csv](Audio/DT_SoundRules.csv) | The few sound numbers that aren't one row of the soundscape: the louder hum with a door open, how fast a hushed sound stops, the police knock's stages and how long a sound's caption stays. | 1 row (optional, with the soundscape) | |
 | [Audio/DT_Soundscape.csv](Audio/DT_Soundscape.csv) | What music and background sound plays when: its hours, weather, heat, the place it comes from, how loud and how often. Explained in [the audio direction](../docs/audio/README.md). | 15 rows (optional, except the lamp hum) | 11 in v2, 14 in v5, 4 in v6 |
 | [Hallway/DT_HallPeople.csv](Hallway/DT_HallPeople.csv) | How each person who comes to the door moves: walking speed, their own knock, how long until they knock again, where they wait when someone else is there, and what the peephole shows. How it plays is in [the people outside the door](../docs/demo/people-at-the-door.md). | Lenny, Kai, Nadia | 7 in v2, 2 in v3, 2 in v4, 4 in v6 |
 | [Hallway/DT_HallRoutines.csv](Hallway/DT_HallRoutines.csv) | The neighbor's day, the landlord's rounds and the evening's patrol cars: who is where, on which days, between which hours, and from which heat level. | none | 12 (v2) |
@@ -194,6 +195,7 @@ Do this once per table, after the plugin is switched on and the editor is built.
 | `DT_SoundCaptions` | `SoundCaptionRow` |
 | `DT_ScreenText` | `ScreenTextRow` |
 | `DT_Soundscape` | `SoundscapeRow` |
+| `DT_SoundRules` | `SoundRulesRow` |
 | `DT_RefusedNames` | `RefusedNameRow` |
 | `DT_Onboarding` | `OnboardingRow` |
 | `DT_Characters` | `StoryCharacterRow` |

@@ -1,0 +1,2 @@
+Name,Version,LampHumOpenTimes,HallwayOpenTimes,HushFadeSeconds,PoliceRadioDelaySeconds,KnockLouderAfterSeconds,KnockLastSeconds,CaptionSeconds,CaptionLines,Notes
+Demo,1,2,2,0.4,1,10,10,2.6,2,"The few sound numbers that aren't one row of DT_Soundscape: how much louder the lamp hum and the hall get with their door open, how fast a hushed sound stops, the police knock's stages, and how long a sound's caption stays. How long you have to hide is DT_HeatRules' KnockHideSeconds."

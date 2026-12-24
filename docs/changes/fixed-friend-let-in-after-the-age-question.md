@@ -1,0 +1,1 @@
+A friend who joins a room from a website that asks the age question is now let in right after saying yes, also while the game is paused or at the end of a day. Before, they could be left on the title. A friend who is left to host while still on the question now walks in by the title as well. The question is switched off today, so nobody can have met this yet.

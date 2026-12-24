@@ -2,12 +2,13 @@
 
 *Written on 22 December 2026. Nothing here has been opened, joined or posted, and nothing will be unless you do it. Costs: none.*
 
-**The short version.** Don't open a Discord yet. Until there's something to play, an empty server is one more thing to keep alive. Go where people already are, post what's true, and answer the few who write back. When the demo is out, use **the game's Steam discussions** as the main place and open **one small Discord** beside it. The whole thing should take about 30 minutes a week, and there's a rule below for when it takes more.
+**The short version.** One small **private** Discord now, for friends who test the game ([set it up](#the-private-tester-server)). Don't open a public one yet: until strangers can play, an empty public server is one more thing to keep alive. Go where people already are, post what's true, and answer the few who write back. When the demo is out, use **the game's Steam discussions** as the main place and open **one small Discord** beside it. The whole thing should take about 30 minutes a week, and there's a rule below for when it takes more.
 
 - [What to have, and when](#what-to-have-and-when)
 - [Other people's places](#other-peoples-places)
 - [Followers can't be first-time testers](#followers-cant-be-first-time-testers)
-- [Your own Discord](#your-own-discord): when, how, and the rules to paste
+- [The private tester server](#the-private-tester-server): for friends, now. Every click, and the texts to paste
+- [Your own Discord](#your-own-discord), the public one: when, how, and the rules to paste
 - [What to do when…](#what-to-do-when)
 - [Steam discussions](#steam-discussions)
 - [Thirty minutes a week](#thirty-minutes-a-week)
@@ -63,7 +64,79 @@ The [playtest plan](../playtest/README.md) needs a few people who have **never s
 - When a follower offers to test, say yes, for later: *"I'd love that. I'll need fresh eyes for the public demo and I'll post when it opens."* On Steam that's a **Playtest**, which has its own sign-up button.
 - Every tester is an adult, wherever they came from.
 
+## The private tester server
+
+*For friends and testers, from 24 December 2026. Invite only, nothing listed anywhere, costs nothing. Menu names are from Discord's help pages and weren't checked inside the app, so a button may be worded a little differently.*
+
+**Do the clicking yourself.** Discord [forbids automating a normal account](https://support.discord.com/hc/articles/115002192352) and can close it, so don't have an AI or a script click through it for you. It takes about 15 minutes.
+
+### The layout
+
+| Group | Channel | For | Who can post |
+| --- | --- | --- | --- |
+| **START HERE** | `#welcome` | The welcome and the rules | Only you |
+| | `#patch-notes` | What changed, and what to try | Only you |
+| **PLAY TEST** | `#playtest` | How it played | Everyone |
+| | `#bugs` | What broke | Everyone |
+| **HANG OUT** | `#ideas` | What the game should have | Everyone |
+| | `#off-topic` | Everything else | Everyone |
+| | `Back room` (voice) | Talking while somebody plays | Everyone |
+
+Two roles: **you** (the owner, which Discord sets by itself) and **Tester**, a colored name for people who play test builds. It gives no extra powers.
+
+### Every click
+
+In Firefox or any browser on the PC, open <https://discord.com/app> and sign in. No account yet? Press **Register** and confirm the email it sends. Nothing needs installing.
+
+1. **The server.** Press the **+** at the bottom of the icons on the far left → **Create My Own** → **For me and my friends** → name it `Felonious Activity` → **Create**. Creating it means you accept Discord's Community Guidelines.
+2. **Clear it out.** Right-click each channel and group that came with it → **Delete Channel** (or **Delete Category**) → confirm.
+3. **The three groups.** Right-click the empty space under the channel list → **Create Category** → `START HERE` → **Create Category**. Do the same for `PLAY TEST` and `HANG OUT`.
+4. **Lock the first group, before putting anything in it.** Right-click **START HERE** → **Edit Category** → **Permissions** → **@everyone** → press the red **✕** beside **Send Messages**, **Create Public Threads** and **Create Private Threads** → **Save Changes** → close with **Esc**.
+5. **The channels.** Press the **+** beside a group's name → leave **Text** picked → type the name from the table → **Create Channel**. For `Back room`, pick **Voice** instead.
+6. **Friends can't invite or ping everyone.** Click the server's name at the top → **Server Settings** → **Roles** → **@everyone** (it may be called **Default Permissions**) → **Permissions** → turn off **Create Invite** and **Mention @everyone, @here and All Roles** → **Save Changes**.
+7. **The Tester role.** Still under **Roles** → **Create Role** → name it `Tester`, pick a color → **Save Changes**. Later, right-click a friend's name → **Roles** → tick **Tester**.
+8. **Adults only.** **Server Settings** → **Access** → turn on **Age-Restricted Server**. If there's no such switch, right-click each channel → **Edit Channel** → **Overview** → **Age-Restricted Channel**. A friend on an iPhone has to allow this once from a computer, and Discord may ask some adults to confirm their age.
+9. **Paste the texts** below into `#welcome` and `#bugs`. In `#bugs`, point at your message → **…** → **Pin Message**.
+10. **The invite.** Right-click the server's icon → **Invite People** → **Copy**. It works for 7 days. For one that never runs out: **Edit invite link** → **Expire after: Never** → **Generate a New Link**. Send it to friends yourself, and never put it in this repository.
+11. **Check it.** **Server Settings** → **Roles** → right-click **Tester** → **View Server As Role**. There should be no box to type in under `#welcome` or `#patch-notes`.
+
+**Leave off:** **Enable Community** and Discovery, apps and bots, GitHub webhooks, Nitro and boosts.
+
+### Texts to paste
+
+For `#welcome`:
+
+```
+**Felonious Activity. Test room.**
+One room, one plant, rent due on Sunday. You're here early: play it, then tell me what broke and what dragged.
+How it played goes in #playtest. What broke goes in #bugs.
+
+**Rules**
+1. 18 and over only. The game is about growing weed.
+2. It's a game. Don't buy, sell or ask for real drugs, and no real growing or making advice.
+3. Keep it in here. Don't pass on the play link, a build, screenshots or an invite without asking me.
+4. Be decent. "This part is dull" is welcome. Going after people isn't.
+```
+
+For `#bugs`, then pin it:
+
+```
+**Found something broken? Copy this and fill it in.**
+What I did:
+What I saw:
+What I expected:
+Phone or computer, and which browser:
+Which game day:
+A screenshot helps.
+```
+
+The private play link isn't in these texts on purpose. Post it only if you decide friends should have it from here.
+
+**Opening it up later:** the steps under [Your own Discord](#your-own-discord) turn this same server into the public one.
+
 ## Your own Discord
+
+*The public server, for later.*
 
 ### Open it when all of these are true
 
@@ -197,7 +270,7 @@ None are urgent. They wait for the demo.
 
 | | Question | Recommendation | Why |
 | --- | --- | --- | --- |
-| C1 | A Discord at all? | Yes, when the demo is out and not before | People who play want somewhere to tell the story, but an empty room tells newcomers nobody's coming |
+| C1 | A public Discord at all? | Yes, when the demo is out and not before. **Picked 24 December 2026:** a [private one for friends and testers](#the-private-tester-server) now | People who play want somewhere to tell the story, but an empty public room tells newcomers nobody's coming |
 | C2 | Adults only, with Discord's own switch? | Yes | The game is for adults, and it's what Discord asks for. You can turn it off later. |
 | C3 | Who helps you look after it? | One person you already know, such as your co-op friend | You'll sleep |
 

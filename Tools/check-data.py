@@ -2571,6 +2571,19 @@ TABLES[SOUNDSCAPE] = {
     "bNeedsPower": ("bool",),
     "Notes": MAY_BE_BLANK,
 }
+# The sound numbers that aren't one row of the soundscape (Audio/SoundscapeModel.h).
+TABLES["Audio/DT_SoundRules.csv"] = {
+    "Version": VERSION,
+    "LampHumOpenTimes": ("num", 1, 10),
+    "HallwayOpenTimes": ("num", 1, 10),
+    "HushFadeSeconds": ("num", 0, 0.5),
+    "PoliceRadioDelaySeconds": ("num", 0, 10),
+    "KnockLouderAfterSeconds": ("num", 1, 300),
+    "KnockLastSeconds": ("num", 1, 300),
+    "CaptionSeconds": ("num", 0.5, 30),
+    "CaptionLines": ("int", 1, 6),
+    "Notes": MAY_BE_BLANK,
+}
 
 # The plant and crafting numbers (Data/Growing, Data/Crafting). The structs in the plugin say what each one does.
 RATE = ("num", 0, 50)        # a change per day at its worst or best
