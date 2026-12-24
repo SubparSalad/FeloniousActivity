@@ -54,6 +54,7 @@
 #include "Investigator/InvestigatorModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Naming/ProductName.h"
+#include "UI/SettingsModel.h"
 #include "Phone/PhoneLog.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
@@ -379,6 +380,17 @@ NOT_SAVED(LaunderingSim::FSignal, HandedOver, Signal, Minute, Size, AmountCents,
 NOT_SAVED(NameSim::FRefused, FromTables)
 NOT_SAVED(NameSim::FRefusedList, FromTables)
 NOT_SAVED(NameSim::FChecked, WorkedOut, Verdict, Name, RefusedBy)
+
+// The settings screen's rules: what the player changed lives in SG_Settings, a save of its own, never in the run's
+NOT_SAVED(SettingsSim::FSetting, FromTables)
+NOT_SAVED(SettingsSim::FOption, FromTables)
+NOT_SAVED(SettingsSim::FSetup, FromTables)
+NOT_SAVED(SettingsSim::FTuning, "the numbers the widgets hold, the same for every run", ReadBaseSeconds, ReadCharactersPerSecond, SoundCaptionSeconds,
+	ArmedSeconds, KeepSettingsSeconds, HintLearnedAfter, SmallPixels, BodyPixels, CaptionPixels, TitlePixels)
+NOT_SAVED_OTHER(FValues, "the player's settings, which SG_Settings keeps as a map of its own")
+NOT_SAVED_OTHER(FHintsSeen, "hints the player has finished with, which SG_Settings keeps too")
+NOT_SAVED(SettingsSim::FTrial, "a ten second question on this PC, undone if the screen closes", bActive, UndoAt, Before)
+NOT_SAVED(SettingsSim::FHold, "a finger on a button, gone when it lifts", bUsing, bArmed, ArmedUntil)
 
 // The hallway: everyone's day comes from the run's seed and the clock, and both are saved (sections 1 and 2), so it plans the same way again
 NOT_SAVED(HallwaySim::FPerson, FromTables)
