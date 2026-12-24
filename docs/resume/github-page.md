@@ -10,6 +10,8 @@
 
 The roadmap and `Tools/status.py` say "Now", "Later" or "Only planned" in plain words instead of colored labels.
 
+**24 December:** brought up to date (numbers from the script, the week's new touches, the door picture's caption).
+
 **Open questions for the owner:** the About box and the link preview are only the owner's to set.
 
 **Next 3 actions:** none. The seven label pictures that nothing showed were taken out on 24 December 2026. To take the closet picture again or draw the page like GitHub does, use the scripts in the project's shared files, under `art/github/front-page/`.
