@@ -788,7 +788,7 @@ SIM_TEST("bigger bags, the save: the run in BiggerBagVersion1 loads with the val
 	EXPECT_TRUE(Checked > 25, "Values.txt still has its lines (the list is frozen with the save): " + std::to_string(Checked));
 }
 
-SIM_TEST("bigger bags on real orders: a bigger bag they ask for and don't get takes them back one size, a haggle that fails doesn't")
+SIM_TEST("bigger bags on real orders: a bigger bag they ask for and don't get takes them back one size")
 {
 	const FSetup Setup = Bigger();
 	const int Lenny = IndexOf(Setup.Customers, "Lenny");
@@ -800,17 +800,21 @@ SIM_TEST("bigger bags on real orders: a bigger bag they ask for and don't get ta
 	EXPECT_TRUE(BiggerOf(Economy, Setup, "Lenny").Package == Ounce, "Lenny is on ounces");
 
 	// Up to the moment his next text for an ounce comes in, everybody else served.
-	const auto UpToHisText = [&](FEconomy& Run) -> int
+	const auto UpToHisText = [&](FEconomy& Run, int Size, FCents Money = -1) -> int
 	{
 		for (int Step = 0; Step < 6 * 24 * 40; ++Step)
 		{
+			if (Money >= 0)
+			{
+				Run.Customers[static_cast<size_t>(Lenny)].BudgetLeft = Money;
+			}
 			AdvanceTo(Run, Setup, Run.Minute + 10, Events);
 			const std::vector<FOrder> Open = Run.Orders;
 			for (const FOrder& Order : Open)
 			{
 				if (Order.Customer == Lenny)
 				{
-					if (Order.Status == EOrderStatus::Texted && Order.Package == Ounce)
+					if (Order.Status == EOrderStatus::Texted && Order.Package == Size)
 					{
 						return Order.Id;
 					}
@@ -825,10 +829,17 @@ SIM_TEST("bigger bags on real orders: a bigger bag they ask for and don't get ta
 				}
 			}
 		}
-		EXPECT_TRUE(false, "Lenny texted for an ounce again");
+		EXPECT_TRUE(false, "Lenny texted for that size again");
 		return 0;
 	};
-	const int Text = UpToHisText(Economy);
+	// $100 covers a half ($75.60 at $9 a gram) and not an ounce ($126): on ounces, he asks for a half.
+	FEconomy Short = Economy;
+	const int ShortText = UpToHisText(Short, Half, 100 * CentsPerDollar);
+	EXPECT_TRUE(BiggerOf(Short, Setup, "Lenny").Package == Ounce, "still on ounces, asking for less");
+	AnswerOrder(Short, Setup, ShortText, false, Events);
+	EXPECT_TRUE(BiggerOf(Short, Setup, "Lenny").Package == IndexOf(Setup.PackageSizes, "Quarter"), "a half he didn't get: back past it, to quarters");
+
+	const int Text = UpToHisText(Economy, Ounce);
 	const auto SizeAfter = [&](const FEconomy& Run) { return BiggerOf(Run, Setup, "Lenny").Package; };
 	const auto Until = [&](FEconomy& Run, int Id, EOrderStatus Status)
 	{

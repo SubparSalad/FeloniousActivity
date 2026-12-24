@@ -186,12 +186,23 @@ namespace EconomySim
 			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
 			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
 			const BiggerBagSim::FPerson Buyer = BuyerOf(Customer);
-			if (!BiggerBagSim::IsOn(Rules, Day) || Order.Package == Customer.UsualOrder
-				|| Order.Package != BiggerBagSim::SizeNow(Setup.PackageSizes, Buyer, State.Bigger))
+			if (!BiggerBagSim::IsOn(Rules, Day))
 			{
-				return; // their usual, or a smaller size than the one they're on: nothing to step back from
+				return;
 			}
-			State.Bigger = BiggerBagSim::AfterBag(Rules, Setup.PackageSizes, Buyer, State.Bigger, BiggerBagSim::EBagResult::NoticedThin, Day).State;
+			// What they asked for, even where you offered a smaller one. It can be under the size
+			// they're on, when their money was short of it: then they go back from what they asked for.
+			const int Asked = Order.Offer.Asked >= 0 ? Order.Offer.Asked : Order.Package;
+			const auto Grams = [&Setup](int Package) { return Setup.PackageSizes[static_cast<size_t>(Package)].Grams; };
+			const int Now = BiggerBagSim::SizeNow(Setup.PackageSizes, Buyer, State.Bigger);
+			if (!IsValidPackage(Setup, Asked) || !IsValidPackage(Setup, Customer.UsualOrder) || Grams(Asked) <= Grams(Customer.UsualOrder)
+				|| Grams(Asked) > Grams(Now))
+			{
+				return; // their usual, or they've gone back further than this already
+			}
+			BiggerBagSim::FState From = State.Bigger;
+			From.Package = Asked;
+			State.Bigger = BiggerBagSim::AfterBag(Rules, Setup.PackageSizes, Buyer, From, BiggerBagSim::EBagResult::NoticedThin, Day).State;
 		}
 
 		// Their text just went into OutEvents. The first one for a bigger size says so.
