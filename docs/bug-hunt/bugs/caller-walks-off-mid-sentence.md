@@ -5,7 +5,7 @@ Fixed: 2026-12-24
 Where: browser prototype
 Commit: afc7220de905
 Title: A caller you turned down left in the middle of their sentence
-Page: people-and-words
+Page: browser-controls
 
 ## What was broken
 
