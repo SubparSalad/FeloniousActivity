@@ -13,6 +13,8 @@
 //   - lamp too close: the top leaves' tips curl up and go dark and crispy
 //   - lamp too far: long thin stems with the leaves far apart
 //   - flowering and ripe: buds that fatten, then grow orange hairs
+//   - waiting for long nights: two white hairs where a leaf meets the stem
+//   - broken nights: male flowers, small bunches of balls that swell and open pale
 //
 // Everything is drawn around one origin: the middle of the soil's surface.
 // Up is negative y, as in every SVG.
@@ -62,6 +64,8 @@ const DEAD = '#6f5a3c';
 const BUD = '#9cc96a';
 const BUD_SHADE = '#6f9b47';
 const HAIR = '#e08a2e';
+const WHITE_HAIR = '#f7f5e8';
+const MALE_BUNCHES = 6;     // how many bunches of male flowers show at once, as on the live plant
 
 // How tall the plant is drawn. True to scale from 15 cm up; below that a
 // sprout is drawn a little bigger than life, or a 2 cm seedling would be five
@@ -203,9 +207,24 @@ function bud(x, y, angle, length, width, ripeness, random) {
   return out;
 }
 
+// A bunch of male flowers: three little balls on short stalks, green while shut,
+// bigger and pale once open. The same shape and colours as the live plant's
+// (nights/dark.css).
+function maleBunch(x, y, open) {
+  const r = open ? 2.7 : 2.1;
+  const balls = [[0, 0], [4, 2], [1, 5]].map(([dx, dy]) => [x + dx, y + dy]);
+  let out = `<path d="${balls.map(([bx, by]) => `M${f1(x + 1)} ${f1(y - 3)}L${f1(bx)} ${f1(by)}`).join('')}" stroke="#6f9a43" stroke-width="0.8" fill="none"/>`;
+  out += `<g fill="${open ? '#c9bf6a' : '#7d9a3e'}" stroke="${open ? '#8a8a3a' : '#55702a'}" stroke-width="0.6">`;
+  out += balls.map(([bx, by]) => `<circle cx="${f1(bx)}" cy="${f1(by)}" r="${r}"/>`).join('') + '</g>';
+  out += `<g fill="${open ? '#f3e9a8' : '#c6d68a'}">`;
+  out += balls.map(([bx, by]) => `<circle cx="${f1(bx - 0.6)}" cy="${f1(by - 0.6)}" r="${f1(r * 0.4)}"/>`).join('') + '</g>';
+  return `<g class="male-flowers">${out}</g>`;
+}
+
 // The plant. look holds the simulation's look values:
 //   stage (a name from STAGES), size 0 to 1, heightCm, budFill, droop,
-//   yellowing, tipBurn, legginess (each 0 to 1).
+//   yellowing, tipBurn, legginess (each 0 to 1), waitingForNight, maleFlowers
+//   (true or false) and malesOpen (0 to 1).
 // Returns { svg, topY }: topY is where the top of the plant is, for the light.
 export function drawPlant(look) {
   const stage = look.stage || 'Seed';
@@ -265,6 +284,7 @@ export function drawPlant(look) {
   const ripeness = stage === 'Ripe' ? 1 : stage === 'Overripe' ? 1.7 : 0.25 + budFill * 0.3;
   let leaves = '';
   let buds = '';
+  const sites = []; // where a side bud sits, which is where male flowers grow
   for (let i = 0; i < pairs; i += 1) {
     const t = pairs === 1 ? 0.6 : lerp(0.2, 0.93, i / (pairs - 1));
     const at = stemAt(t);
@@ -281,8 +301,10 @@ export function drawPlant(look) {
         stalkShare: lerp(0.5, 0.26, t), droop: droopHere, yellow, burn, dead, random,
       });
     }
-    if (flowering && !dead && t > 0.42 && budFill > 0.03) {
+    if (flowering && !dead && t > 0.42) {
       for (const side of [1, -1]) {
+        sites.push({ x: at.x + side * (stemWidth * 0.5 + 4), y: at.y + 5 });
+        if (budFill <= 0.03) continue;
         const a = side > 0 ? rad(50) : rad(130);
         buds += bud(at.x + side * stemWidth * 0.5, at.y, a, lerp(3, 17, budFill) * t, lerp(3, 12, budFill) * t, ripeness, random);
       }
@@ -296,7 +318,18 @@ export function drawPlant(look) {
     const angle = Math.atan2(-(top.y - before.y), top.x - before.x);
     const length = lerp(6, Math.max(18, height * 0.3), budFill);
     out += buds + bud(top.x, top.y, angle, length, lerp(4.5, 23, budFill), ripeness, random);
+    // Male flowers go on last, in front of the buds, from the top of the plant down.
+    if (look.maleFlowers) {
+      const open = clamp01(look.malesOpen) >= 1;
+      for (const site of sites.slice(-MALE_BUNCHES)) out += maleBunch(site.x, site.y, open);
+    }
     return { svg: out, topY: topY - length * 0.9 };
+  }
+  // Waiting for long nights: two white hairs where a leaf meets the stem.
+  if (look.waitingForNight && !dead) {
+    const node = stemAt(0.84);
+    const x = node.x + 3;
+    out += `<path class="white-hairs" d="M${f1(x)} ${f1(node.y)}l-3 -6.4M${f1(x + 1)} ${f1(node.y)}l3.3 -6.2" stroke="${WHITE_HAIR}" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
   }
   return { svg: out, topY };
 }
