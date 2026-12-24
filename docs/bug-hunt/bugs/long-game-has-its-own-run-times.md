@@ -3,6 +3,7 @@ The balance tool that plays months of the game kept its own figures for how long
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/419
 Commit: 4d43c5e5a164
 Title: The long game kept its own parking and door talk times
 Page: balance-tools
