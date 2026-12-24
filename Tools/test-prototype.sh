@@ -178,6 +178,9 @@ echo
 "$NODE" "$BUILD/friends.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo
+"$NODE" "$BUILD/handover.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
+
+echo
 "$NODE" "$BUILD/seats.test.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo

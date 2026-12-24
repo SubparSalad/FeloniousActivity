@@ -194,11 +194,15 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   }
   learn('rules');
 
+  let record = null; // friends: told every line the game is given, so another game can play them too
+
   // Changes the numbers in the page's own copy of the tables, and has the core read them.
   // The game that was going on is over.
   function playBy(changes) {
+    record?.({ restart: changes });
     for (const [path, text] of numbers.tables(changes)) module.FS.writeFile(`/${path}`, text);
     learn('tables');
+    view = ask('view'); // nothing of the old game's view stays
     playing = changes;
   }
 
@@ -211,7 +215,9 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   // The core sends the parts of the view that changed; the page always gets the whole of it.
   function play(line) {
-    const reply = ask(String(line).replace(/[\r\n\0]+/g, ' '));
+    const said = String(line).replace(/[\r\n\0]+/g, ' ');
+    record?.(said);
+    const reply = ask(said);
     reply.changed = Object.keys(reply.view ?? {});
     view = { ...view, ...reply.view };
     reply.view = view;
@@ -317,7 +323,8 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     write();
     let reply = play(line);
     // It opens, so nothing is lost by letting go of the game before it.
-    if (reply.ok && JSON.stringify(changes) !== JSON.stringify(playing)) {
+    // With friends following, every run starts from a fresh game, so theirs can start the same.
+    if (reply.ok && (record || JSON.stringify(changes) !== JSON.stringify(playing))) {
       playBy(changes);
       reply = play(line);
     }
@@ -364,7 +371,28 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   const numbersText = (changes, phone = rules.gameRules === PHONE_ROW) => slidersFor(phone).filter(({ name }) => name in changes)
     .map(({ name, title, text, game }) => `${title}: ${text(changes[name])} (the game: ${text(game)})`).join('\n');
 
+  // For a friends game (web/friends). A window that only follows the host plays the host's
+  // lines and writes nothing; if it becomes the host, it starts keeping the run from there.
+  const follow = {
+    record: (listener) => { record = listener; },
+    restart: (changes) => { sitting = null; playBy(changes); },
+    line(text) {
+      const reply = play(text);
+      if (reply.ok && /^(new|resume) /.test(text)) learn('rules');
+      return reply;
+    },
+    takeOver() {
+      if (view.phase === 'title') return;
+      sitting = { id: Date.now().toString(36), tester: ask('truth').tester, started: new Date().toISOString() };
+      if (Object.keys(playing).length > 0) sitting.numbers = playing;
+      storage.claim();
+      write();
+    },
+    stopKeeping: () => { sitting = null; },
+  };
+
   return {
+    follow,
     engine,
     get rules() { return rules; }, // new ones once a run with other numbers starts
     get storageLasts() { return storage.lasts('save'); }, // false too once storage is too full for the run

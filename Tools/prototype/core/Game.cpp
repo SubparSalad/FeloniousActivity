@@ -174,7 +174,7 @@ namespace Proto
 			const std::string Asked = WordAt(Words, 2);
 			// Only what a player does in the run has a seat. The rest is the host's own.
 			const bool bOwn = Asked.empty() || Asked == "as" || Asked == "new" || Asked == "resume" || Asked == "book" || Asked == "sandbox"
-				|| Asked == "tick" || Asked == "back" || Asked == "join" || Asked == "leave" || Asked == "tables" || Asked == "rules";
+				|| Asked == "tick" || Asked == "ticks" || Asked == "back" || Asked == "join" || Asked == "leave" || Asked == "tables" || Asked == "rules";
 			if (bOwn || !ReadWhole(WordAt(Words, 1), Who) || Who < 1 || Who > SeatSim::MaxSeats || !SeatSim::InRoom(Roster, static_cast<int>(Who)))
 			{
 				Why = bOwn ? "NotForSeat" : "NotInRoom";
@@ -219,6 +219,18 @@ namespace Proto
 		if (Verb == "truth")
 		{
 			return TruthJson();
+		}
+		if (Verb == "ticks") // "ticks 100 37": many clock steps with one answer, for a game catching up
+		{
+			std::int64_t Count = 0;
+			Why.clear();
+			const std::vector<std::string> One{ "tick", WordAt(Words, 1) };
+			for (ReadWhole(WordAt(Words, 2), Count); Count > 0 && Why.empty(); --Count)
+			{
+				Cues.clear(); // nobody hears what a game catching up went past
+				Play("tick", One, One[1]);
+			}
+			return Reply();
 		}
 		Why.clear();
 		Cues.clear();

@@ -1,5 +1,6 @@
-// Friends in one room (web/friends): the host's window plays the real rules and the others
-// only ask and draw. Here the room is wired straight to them, with no browser in between.
+// Friends in one room (web/friends): every window plays its own copy of the game from the
+// lines the host's window played. Here the room is wired straight to them, with no browser
+// in between. The hosting changing hands on a bad network is handover.test.mjs's.
 //
 // Usage: node friends.test.mjs <built web folder>
 
@@ -11,10 +12,20 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const web = (name) => import(pathToFileURL(`${folder}/${name}`));
 const { loadCore } = await web('core.js');
 const { createRoom } = await web('friends/room.js');
-const { hostCore } = await web('friends/host.js');
-const { guestCore } = await web('friends/guest.js');
+const { createMember } = await web('friends/member.js');
 globalThis.addEventListener ??= () => {}; // the wire says goodbye when a window closes
-const { join, serve } = await web('friends/wire.js');
+const { connect } = await web('friends/wire.js');
+
+// A shared worker for Node: one room, and a port for each window that knocks.
+globalThis.self = {};
+await web('friends/worker.js');
+globalThis.SharedWorker = class {
+  constructor() {
+    const { port1, port2 } = new MessageChannel();
+    self.onconnect({ ports: [port2] });
+    this.port = port1;
+  }
+};
 
 let failed = 0;
 async function check(what, test) {
@@ -47,16 +58,16 @@ const clock = { now: () => time, every: () => {} };
 const load = () => loadCore();
 
 async function friendsRoom() {
-  const room = createRoom();
+  const room = createRoom({ now: () => time });
   let host;
   const hostPage = screen(() => host.core);
-  host = hostCore(await load(), () => hostPage, clock);
+  host = createMember(await load(), () => hostPage, { hosting: true, clock });
   host.connect({ send: (msg) => room.receive('h', msg) });
   room.join('h', { name: 'Host', key: 'kh' }, host.onMessage);
   const guest = async (id) => {
     let side;
     const page = screen(() => side.core);
-    side = guestCore(await load(), () => page);
+    side = createMember(await load(), () => page, { clock });
     side.connect({ send: (msg) => room.receive(id, msg) });
     const seat = room.join(id, { name: id, key: `k${id}` }, side.onMessage);
     return { id, seat, side, page, core: side.core };
@@ -258,26 +269,32 @@ await check('anybody can pause the room for everyone, and anybody can carry on',
   assert.ok(hostPlayer.core.view().clock.minute > minute);
 });
 
-await check('a host that reloads or forgets a friend gets them back', async () => {
-  const code = 'TESTX';
-  const heard = [];
-  const until = async (what) => {
-    for (let i = 0; i < 100; i += 1) { if (heard.some(what)) return; await new Promise((done) => setTimeout(done, 100)); }
+await check('a window that reloads, or that the room gave up on, gets its seat back', async () => {
+  const open = (key, heard) => connect('TESTX', { hello: () => ({ name: key, key, holds: null }), onMessage: (msg) => heard.push(msg) });
+  const until = async (heard, what) => {
+    for (let i = 0; i < 100; i += 1) {
+      const found = heard.find(what);
+      if (found) return found;
+      await new Promise((done) => setTimeout(done, 100));
+    }
     assert.fail(`never heard it: ${heard.map((msg) => msg.t).join(' ')}`);
   };
-  const first = serve(code, { id: 'h1', key: 'h', name: 'Host' }, () => {});
-  const friend = join(code, { id: 'f', key: 'f', name: 'Friend' }, (msg) => heard.push(msg));
-  await until((msg) => msg.t === 'welcome');
-  first.room.leave('f'); // as after a long silence
-  heard.length = 0;
-  await until((msg) => msg.t === 'welcome');
-  first.close(); // the host's window is reloaded
-  const again = serve(code, { id: 'h2', key: 'h', name: 'Host' }, () => {});
-  heard.length = 0;
-  await until((msg) => msg.t === 'welcome');
-  assert.equal(again.room.players.length, 2);
-  friend.close();
-  again.close();
+  const welcome = (msg) => msg.t === 'welcome';
+  const first = [];
+  open('h', first);
+  await until(first, welcome);
+  const old = [];
+  const friend = open('f', old);
+  assert.equal((await until(old, welcome)).seat, 2);
+  old.length = 0;
+  await new Promise((done) => setTimeout(done, 1100)); // no window knocks twice in a second
+  friend.send({ t: 'bye' }); // as after a long silence: the room has forgotten this window
+  friend.send({ t: 'here' });
+  assert.equal((await until(old, welcome)).seat, 2);
+  const again = []; // the same window, reloaded
+  open('f', again);
+  assert.equal((await until(again, welcome)).seat, 2);
+  await until(old, (msg) => msg.t === 'replaced');
 });
 
 await check('a name or a trim the host turns down is said so, and the scissors come out again', async () => {
@@ -285,13 +302,16 @@ await check('a name or a trim the host turns down is said so, and the scissors c
   let side;
   const page = screen(() => side.core);
   page.game.close = () => closed.push(true);
-  side = guestCore(await load(), () => page);
+  // A game that is in the middle of a trim.
+  const real = await load();
+  const trimming = Object.defineProperties({}, Object.getOwnPropertyDescriptors(real));
+  Object.defineProperty(trimming, 'view', { value: () => ({ phase: 'awake', trim: { open: true }, can: {} }) });
+  side = createMember(trimming, () => page, { clock });
   side.connect({ send: () => {} });
-  side.onMessage({ t: 'welcome', seat: 2 });
-  side.onMessage({ t: 'snap', num: 0, data: { view: { phase: 'awake', trim: { open: true }, can: {} }, rules: side.core.rules } });
+  side.onMessage({ t: 'welcome', seat: 2, host: 1, term: 1 });
   side.core.send('name Bob');
   side.onMessage({ t: 'refused', n: 1, why: 'NameRefused' });
-  assert.ok(page.cues.some((cue) => cue.cue === 'Say' && cue.line === side.core.rules.nameRefused));
+  assert.ok(page.cues.some((cue) => cue.cue === 'Say' && cue.line === real.rules.nameRefused));
   side.core.send('trim 3 8');
   side.onMessage({ t: 'refused', n: 2, why: 'TooFast' });
   assert.deepEqual(page.refused, ['NameRefused', 'TooFast']);
