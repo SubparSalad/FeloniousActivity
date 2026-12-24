@@ -443,7 +443,7 @@ namespace DaySim
 		EPlantLine Best = EPlantLine::None;
 		float TipBurn = 0.f;
 		float Legginess = 0.f;
-		const bool bAnyPlanted = std::any_of(Pots.begin(), Pots.end(), [](const FPot& Pot) { return Pot.bPlanted; });
+		const bool bAnyPlanted = std::any_of(Pots.begin(), Pots.end(), [](const FPot& Pot) { return !NoPlant(Pot); }); // a dead one isn't growing
 		for (std::size_t Index = 0; Index < Pots.size() && Index < Strains.size(); ++Index)
 		{
 			EPlantLine Line = PlantLine(Today, Pots[Index], Strains[Index], Rules, Lamp, bFeedBurnLine);
@@ -458,8 +458,11 @@ namespace DaySim
 				Best = Line;
 				OutPot = Index;
 			}
-			TipBurn = std::max(TipBurn, Pots[Index].Plant.TipBurn);
-			Legginess = std::max(Legginess, Pots[Index].Plant.Legginess);
+			if (Pots.size() == 1 || !NoPlant(Pots[Index])) // a dead plant's damage mustn't hide another's
+			{
+				TipBurn = std::max(TipBurn, Pots[Index].Plant.TipBurn);
+				Legginess = std::max(Legginess, Pots[Index].Plant.Legginess);
+			}
 		}
 		Today.bPlantDied = false;
 		Today.TipBurnBefore = TipBurn;

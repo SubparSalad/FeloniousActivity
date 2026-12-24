@@ -28,4 +28,4 @@ Each pot is asked what it has to say, and the most pressing answer wins. An empt
 + }
 ```
 
-`bAnyPlanted` is true when any pot has a plant. Then an empty pot's answer is changed to "nothing to report" before the answers are compared.
+`bAnyPlanted` is true when any pot has a living plant. Then an empty pot's answer is changed to "nothing to report" before the answers are compared.

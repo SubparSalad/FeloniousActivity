@@ -782,6 +782,12 @@ SIM_TEST("day: of several pots, the morning's line is about the one that needs t
 	Today.bPlantDied = true;
 	EXPECT_LINE(Take({ Fine, Dry, Dead }), EPlantLine::PlantDied, "a death before anything");
 	EXPECT_TRUE(About == 2 && !Today.bPlantDied, "the dead pot's, and told once");
+	EXPECT_LINE(Take({ Dead }), EPlantLine::NothingPlanted, "a dead plant left standing isn't growing");
+	EXPECT_LINE(Take({ Dead, Empty }), EPlantLine::NothingPlanted, "nor beside an empty pot");
+	DaySim::FPot Scorched = Dead;
+	Scorched.Plant.TipBurn = 0.5f;
+	Take({ Scorched, Fine });
+	EXPECT_NEAR(Today.TipBurnBefore, Fine.Plant.TipBurn, 0.f, "a dead plant's burn doesn't hide the next one's");
 
 	// What is noted for next time is the worst of them all.
 	DaySim::FPot Burnt = FinePot(W);

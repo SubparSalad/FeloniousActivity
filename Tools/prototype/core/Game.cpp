@@ -649,7 +649,12 @@ namespace Proto
 				R.bCapfulInCan = R.bCapfulInCan && std::any_of(R.Pots.begin(), R.Pots.end(), [&InPot](const FRunPot& Any) { return &Any != &InPot && Any.bPlanted; });
 				R.Seeds[Row] -= 1;
 				// What has already been said about the plants still standing isn't news because of this one.
-				if (std::none_of(R.Pots.begin(), R.Pots.end(), [&InPot](const FRunPot& Any) { return &Any != &InPot && Any.bPlanted; }))
+				bool bOtherGrowing = false;
+				for (std::size_t Index = 0; Index < R.Pots.size(); ++Index)
+				{
+					bOtherGrowing = bOtherGrowing || (&R.Pots[Index] != &InPot && !DaySim::NoPlant(Pot(Index)));
+				}
+				if (!bOtherGrowing)
 				{
 					DaySim::SeedPlanted(R.Today);
 				}
