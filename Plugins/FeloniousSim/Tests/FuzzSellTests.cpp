@@ -913,7 +913,7 @@ namespace
 			const FCustomerState& State = Economy.Customers[Index];
 			RULE(State.BudgetLeft >= 0, "a regular's spending money went below nothing");
 			RULE(State.BudgetLeft == Budget[Index], "a regular's spending money changed by something other than a payday or what they paid");
-			RULE(std::isfinite(State.Urge) && State.Urge >= -1.0 && State.Urge <= 2.0, "a regular's want is outside -1 to 2");
+			RULE(std::isfinite(State.Urge) && State.Urge >= 0.0 && State.Urge <= 2.0, "a regular's want is outside 0 to 2");
 			RULE(State.Visits == Visits[Index] && State.bHasTexted == HasTexted[Index], "a regular's visits or first text don't agree with the events");
 			if (bMemory && Index < Economy.Regulars.size())
 			{

@@ -6,6 +6,6 @@
 **Where it is:** the rules in `Economy/Haggle`, asked by `EconomyModel` in `OfferBag` and `AnswerHaggle`; the save in `Saving/HaggleSave` (one object at 200 on the order and one on the customer); tests in `HaggleTests`, `HagglePushTests`, `HaggleSaveTests` and the random play in `FuzzSellTests`.
 **Open:** none that stop the build. Unreal can't switch it on until step 11 hands the haggling tables to `BuildSetup`.
 **Next 3:** step 2, the bag says its weight (waits for the browser's `main.js`); step 6, pushes on screen with three buttons, and the switch goes on for `Phone` and `GrowersCut`; the price lesson, moved to when the harvest is ready to sell.
-**For step 6:** `Game.cpp` needs the third answer, the situations `ThinBag` and `GotDiscount`, and `SkillHooks` and `Stickers` have to decide whether giving in counts as a haggle.
+**For step 6:** `Game.cpp` needs the third answer, the situations `ThinBag` and `GotDiscount`, and `SkillHooks` and `Stickers` have to decide whether giving in counts as a haggle. A push nobody answers ends in `AdvanceTo`, so the browser's `Advance` has to take the offered bag off the shelf and clear `OfferedBag`, or it can be sold twice (step 11: the same in `UEconomyComponent::AdvanceToMinute`). A silent hold gets no `FCharm`, so no referral bonus.
 **Risks:** week one's rent has to be measured again in step 10.
 **The small copy** was a throwaway script, kept with the project's files as `haggling/selling-model.py`. The week test replaces it.

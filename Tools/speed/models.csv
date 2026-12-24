@@ -60,6 +60,7 @@ Saving/EconomySaveSections,Save Load,
 Saving/FrontSaveSections,Save Load,
 Saving/GearSaveSections,Save Load,
 Saving/GrowRoomSaveSections,Save Load,
+Saving/HaggleSave,Save Load,
 Saving/HeatSaveSections,Save Load,
 Saving/InvestigatorSaveSections,,"The investigator's save: switched off until stage 3 and written only with the player's save"
 Saving/PhoneSaveSections,Save Load,
