@@ -11,6 +11,8 @@ const REASONS = {
   DeadPlant: 'Clear it out first',
   NoSeeds: 'No seeds left',
   NothingPlanted: 'Nothing planted yet',
+  CapfulInCan: 'A capful is in the can already',
+  NoFood: 'There is no plant food here',
   NothingToCut: 'Not ready to cut',
   NotTrimming: '',
   TooFast: 'Too quick. Take your time',
@@ -40,6 +42,16 @@ const REASONS = {
   NewerSave: 'That save is from a newer version',
   AnswerFirst: 'Answer the offer first',
   NoHost: 'Changing host, try again',
+  // The drying line and the jars.
+  NoBranch: 'That branch is gone',
+  NoPlace: "Can't hang it there",
+  NotHung: "It isn't hanging",
+  NoJar: 'That jar is gone',
+  JarFull: 'A jar holds one harvest. Use the empty one',
+  NoAmount: 'Nothing to pour',
+  Damp: "Too damp, it would mold. Hang it or air it",
+  StillHanging: "Still on the line. Take it down first",
+  BagMoldy: "Moldy, so they won't take it. Offer another",
 };
 
 export function reasonText(why) {

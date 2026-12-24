@@ -40,7 +40,15 @@ async function game(file = 'sim.mjs') {
   const save = () => send('save').save;
   const night = () => { must('sleep'); must('wake'); };
   const until = (minute) => { while (view.clock.minute < minute) must('tick 250'); };
-  return { send, must, refused, view, save, night, until, rules: JSON.parse(call('rules')) };
+  // Buds come off wet: hung on the line, taken down once no stem bends, and then they are in the tray.
+  const dry = () => {
+    const branches = () => view.drying.line.branches;
+    const ids = branches().filter((branch) => branch.place === 'basket').map((branch) => branch.id);
+    ids.forEach((id, i) => must(`clip ${id} line ${i * 220}`));
+    for (let nights = 0; nights < 4 && branches().some((branch) => branch.stem === 'bends' || branch.stem === 'creaks'); nights += 1) night();
+    ids.forEach((id) => must(`down ${id}`));
+  };
+  return { send, must, refused, view, save, night, until, dry, rules: JSON.parse(call('rules')) };
 }
 
 const { rules } = await game();
@@ -130,6 +138,7 @@ const field = (number, text) => { // a text field as SaveFields.cpp writes it, t
   head.writeUInt32LE(text.length, head.length - 4);
   return Buffer.concat([head, Buffer.from(text, 'latin1')]);
 };
+grow.dry();
 const cured = read(grow.save());
 const tray = find(cured, BATCH, autoTray.key);
 tray.bytes = Buffer.concat([tray.bytes, field(300, BIG)]);

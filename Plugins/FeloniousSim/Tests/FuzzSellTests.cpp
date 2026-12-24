@@ -81,6 +81,13 @@ namespace
 		return Setup;
 	}
 
+	// Either of those with a button to offer a smaller bag by text, which no preset has yet.
+	FSetup WhoCanOfferLess(FSetup Setup)
+	{
+		Setup.Rules.bCanOfferLess = true;
+		return Setup;
+	}
+
 	// The same tables for a player who starts with savings, so the run outlasts the rent
 	// whatever they do and the later weeks get played too.
 	FSetup WithSavings(FSetup Setup)
@@ -151,7 +158,8 @@ namespace
 			&& A.MiddlePrice == B.MiddlePrice && A.KnockMinute == B.KnockMinute && A.bOnCredit == B.bOnCredit
 			&& A.bWaitingSent == B.bWaitingSent && A.bDoorAnswered == B.bDoorAnswered && A.PreRolls == B.PreRolls
 			&& A.Bag.ShownGrams == B.Bag.ShownGrams && A.Haggle.Dice == B.Haggle.Dice && A.Haggle.Open == B.Haggle.Open
-			&& A.Haggle.Reason == B.Haggle.Reason && A.Haggle.bReasonTrue == B.Haggle.bReasonTrue && A.Haggle.Text == B.Haggle.Text;
+			&& A.Haggle.Reason == B.Haggle.Reason && A.Haggle.bReasonTrue == B.Haggle.bReasonTrue && A.Haggle.Text == B.Haggle.Text
+			&& A.Offer.Asked == B.Offer.Asked && A.Offer.Offered == B.Offer.Offered && A.Offer.AnswerMinute == B.Offer.AnswerMinute && A.Offer.Price == B.Offer.Price;
 	}
 
 	bool SameRegular(const FRegular& A, const FRegular& B)
@@ -179,6 +187,7 @@ namespace
 			&& A.Customers.size() == B.Customers.size() && A.Orders.size() == B.Orders.size() && A.Bills.size() == B.Bills.size()
 			&& SameLedger(A.Today, B.Today) && SameLedger(A.Yesterday, B.Yesterday) && A.NextOrderId == B.NextOrderId
 			&& A.RandomState == B.RandomState && A.bEvicted == B.bEvicted && A.RegularsRandomState == B.RegularsRandomState
+			&& A.OffersRandomState == B.OffersRandomState
 			&& A.Regulars.size() == B.Regulars.size();
 		for (size_t Index = 0; bSame && Index < A.Customers.size(); ++Index)
 		{
@@ -210,7 +219,7 @@ namespace
 			&& A.VisitMinute == B.VisitMinute && A.bFirstVisit == B.bFirstVisit && A.Line == B.Line && A.BagLine == B.BagLine
 			&& A.MemoryLine == B.MemoryLine && A.TrustEvent == B.TrustEvent && A.TrustChange == B.TrustChange
 			&& A.Friend == B.Friend && A.bOnCredit == B.bOnCredit && A.TrustLevel == B.TrustLevel
-			&& A.MemoryDetail == B.MemoryDetail && A.Count == B.Count;
+			&& A.MemoryDetail == B.MemoryDetail && A.Count == B.Count && A.AskedPackage == B.AskedPackage;
 	}
 
 	bool SameEvents(const FEvents& A, const FEvents& B)
@@ -255,6 +264,7 @@ namespace
 		int Broken = 0;   // rules broken
 		int Pushes[5] = {}; // by HaggleSim::EOpenOffer, where they push
 		int Silent = 0;     // pushes nobody answered, which count as holding
+		int OfferedLess = 0, TookLess = 0, WouldWait = 0, SoldLess = 0; // offers of a smaller bag, by text
 
 		void Add(const FTally& Other)
 		{
@@ -263,6 +273,7 @@ namespace
 			Haggles += Other.Haggles; Sales += Other.Sales; Walked += Other.Walked; Left += Other.Left;
 			BillsPaid += Other.BillsPaid; BillsMissed += Other.BillsMissed; Evictions += Other.Evictions; Days += Other.Days;
 			Silent += Other.Silent;
+			OfferedLess += Other.OfferedLess; TookLess += Other.TookLess; WouldWait += Other.WouldWait; SoldLess += Other.SoldLess;
 			for (size_t Kind = 0; Kind < 5; ++Kind)
 			{
 				Pushes[Kind] += Other.Pushes[Kind];
@@ -289,8 +300,8 @@ namespace
 		FEconomy Economy;
 
 	private:
-		enum class ECall { New, Advance, Price, AnswerOrder, AnswerDoor, Offer, Haggle, SendAway, Sample, Hook };
-		enum class EStage { Texted, Accepted, AtDoor, Haggling, Ended };
+		enum class ECall { New, Advance, Price, AnswerOrder, OfferLess, AnswerDoor, Offer, Haggle, SendAway, Sample, Hook };
+		enum class EStage { Texted, Offered, Accepted, AtDoor, Haggling, Ended };
 
 		// What the referee knows about an order from the events alone.
 		struct FTrack
@@ -298,6 +309,10 @@ namespace
 			int Customer = -1;
 			int Package = -1;
 			EStage Stage = EStage::Texted;
+			int Asked = -1;           // the size they first asked for, once you offered less
+			int Smaller = -1;         // the size you offered
+			FCents SmallerPrice = 0;
+			FMinute AnswerBy = 0;     // when their answer has to come
 			FMinute Visit = 0;
 			FMinute LeaveAt = 0;
 			bool bOpened = false;
@@ -332,7 +347,7 @@ namespace
 		std::vector<FCents> Budget;
 		std::vector<FCents> Owed;
 		std::vector<int> Visits;
-		std::vector<int> Bought;             // orders that ended in a sale or a walk-out: each used up one want
+		std::vector<double> Bought;          // orders that ended in a sale or a walk-out: each used up one want, or a smaller bag its share of one
 		std::vector<bool> HasTexted;
 		std::vector<FBillState> Bills;
 		std::vector<bool> BillHandledTonight;
@@ -670,7 +685,7 @@ namespace
 				const FMinute Since = std::max(StartedAt, StartOfDay(Setup.Customers[Who].FirstDay));
 				const double Wanted = static_cast<double>(std::max(0.f, Setup.Customers[Who].OrdersPerWeek))
 					/ static_cast<double>(DaysPerWeek * MinutesPerDay) * static_cast<double>(Event.Minute - Since);
-				RULE(static_cast<double>(Bought[Who]) <= Wanted + 1e-6, "a regular texted more often than their OrdersPerWeek allows");
+				RULE(Bought[Who] <= Wanted + 1e-6, "a regular texted more often than their OrdersPerWeek allows");
 			}
 			RULE(Hour >= Rules.OrderTextFirstHour && Hour < Rules.VisitFirstHour, "a text outside the hours for texts");
 			RULE(Event.Line == (HasTexted[Who] ? ELine::Order : ELine::FirstOrder) || (bMemory && Event.Line == ELine::AsksCredit),
@@ -710,7 +725,8 @@ namespace
 			return;
 		}
 		FTrack& Track = Found->second;
-		RULE(Track.Customer == Event.Customer && Track.Package == Event.Package && Track.Visit == Event.VisitMinute,
+		const bool bAboutLess = Event.Type == EEventType::OfferedLess || Event.Type == EEventType::OfferAnswered; // these name both sizes
+		RULE(Track.Customer == Event.Customer && Track.Package == (bAboutLess ? Event.AskedPackage : Event.Package) && Track.Visit == Event.VisitMinute,
 			"an order changed its customer, bag size or visit time");
 		const bool bMine = Event.OrderId == CallOrder;
 
@@ -721,6 +737,36 @@ namespace
 			RULE(Call == ECall::AnswerOrder && bMine && Track.Stage == EStage::Texted, "an order was declined that nobody declined");
 			Track.Stage = EStage::Ended;
 			break;
+		case EEventType::OfferedLess:
+			++Tally.OfferedLess;
+			RULE(Setup.Rules.bCanOfferLess && Call == ECall::OfferLess && bMine && Track.Stage == EStage::Texted, "less was offered that nobody offered");
+			RULE(OrderedGrams(Event.Package) < OrderedGrams(Track.Package), "the offer isn't a smaller bag");
+			RULE(WholeDollars(Event.Amount) && Event.Amount <= BagPrice(Before.PricePerGram, OrderedGrams(Track.Package)), "a smaller bag that costs more than the bigger one");
+			Track.Stage = EStage::Offered;
+			Track.Asked = Track.Package;
+			Track.Smaller = Event.Package;
+			Track.SmallerPrice = Event.Amount;
+			break;
+		case EEventType::OfferAnswered:
+		{
+			const bool bTakes = Event.Line == ELine::OfferTakes;
+			++(bTakes ? Tally.TookLess : Tally.WouldWait);
+			RULE(bTakes || Event.Line == ELine::OfferWaits, "an answer to an offer that is neither a yes nor a wait");
+			RULE(Track.Stage == EStage::Offered && Track.Smaller == Event.Package && Track.SmallerPrice == Event.Amount, "an answer to an offer nobody made");
+			RULE(Event.Minute <= Track.Visit && (Call == ECall::OfferLess || (Call == ECall::Advance && Event.Minute == Track.AnswerBy)),
+				"an answer to an offer after the knock, or at another time than their reply takes");
+			if (bTakes)
+			{
+				Track.Stage = EStage::Accepted;
+				Track.Package = Event.Package;
+				Track.Ask = Event.Amount;
+			}
+			else
+			{
+				Track.Stage = EStage::Ended;
+			}
+			break;
+		}
 		case EEventType::OrderExpired:
 			++Tally.Expired;
 			RULE(Call == ECall::Advance && Track.Stage == EStage::Texted && Event.Minute == Track.Visit,
@@ -840,7 +886,8 @@ namespace
 			}
 			Today.BagsSold += 1;
 			Today.GramsSold += Event.Grams;
-			Bought[Who] += 1;
+			Bought[Who] += Track.Asked < 0 ? 1.0 : static_cast<double>(OrderedGrams(Track.Package)) / static_cast<double>(OrderedGrams(Track.Asked));
+			Tally.SoldLess += Track.Asked < 0 ? 0 : 1;
 			Track.bSold = true;
 			Track.Stage = EStage::Ended;
 			LastSaleOrder = Event.OrderId;
@@ -955,6 +1002,11 @@ namespace
 			case EOrderStatus::Texted:
 				RULE(bKnown && Found->second.Stage == EStage::Texted, "an order is waiting for an answer that the events say it isn't");
 				RULE(Order.TextMinute <= Economy.Minute && Order.VisitMinute > Economy.Minute, "an unanswered order is past its visit time");
+				RULE(Order.AskPrice == 0, "an order has a price before anybody said yes to it");
+				break;
+			case EOrderStatus::Offered:
+				RULE(bKnown && Found->second.Stage == EStage::Offered, "somebody thinks about an offer that the events say wasn't made");
+				RULE(Order.Offer.AnswerMinute > Economy.Minute && Order.Offer.AnswerMinute <= Order.VisitMinute, "their answer is late, or would come after their knock");
 				RULE(Order.AskPrice == 0, "an order has a price before anybody said yes to it");
 				break;
 			case EOrderStatus::Accepted:
@@ -1177,8 +1229,26 @@ namespace
 		case EOrderStatus::Planned:
 		case EOrderStatus::Accepted:
 		case EOrderStatus::PushedByText:
+		case EOrderStatus::Offered:
 			break; // nothing a player may do; TryNonsense tries anyway
 		case EOrderStatus::Texted:
+			if (Setup.Rules.bCanOfferLess && Dice.Chance(35))
+			{
+				const int Package = static_cast<int>(Dice.Between(0, static_cast<std::int64_t>(Setup.PackageSizes.size()) - 1));
+				const float Spare = Dice.Unit() * 1.2f * OrderedGrams(Order.Package);
+				const int Reply = static_cast<int>(Dice.Between(0, Dice.Chance(20) ? 900 : 15));
+				const bool bFits = IsPackage(Package) && OrderedGrams(Package) < OrderedGrams(Order.Package) && OrderedGrams(Package) <= Spare + 0.001f
+					&& OrderedGrams(Order.Package) > Spare + 0.001f;
+				bool bDone = false;
+				Tracks[Id].AnswerBy = Economy.Minute + Reply;
+				Do(ECall::OfferLess, Id, "offering a smaller bag", [&] { bDone = OfferLess(Economy, Setup, Id, Package, Spare, Reply, Events); });
+				RULE(bDone == bFits, "a smaller bag that couldn't be offered, or one that shouldn't have been");
+				if (!bDone)
+				{
+					ExpectUntouched();
+				}
+				break;
+			}
 			if (Dice.Chance(bCareful ? 90 : 45))
 			{
 				const bool bAccept = Dice.Chance(bCareful ? 97 : 75);
@@ -1342,6 +1412,10 @@ namespace
 				bool bDone = true;
 				Do(ECall::AnswerOrder, Id, "answering an order that isn't waiting", [&] { bDone = AnswerOrder(Economy, Setup, Id, Dice.Chance(50), Events); });
 				RULE(!bDone, "an order that isn't waiting for an answer was answered");
+				ExpectUntouched();
+				bDone = true;
+				Do(ECall::OfferLess, Id, "offering less on an order that isn't waiting", [&] { bDone = OfferLess(Economy, Setup, Id, 0, 1.f, 5, Events); });
+				RULE(!bDone, "less was offered on an order that isn't waiting for an answer");
 				ExpectUntouched();
 			}
 			break;
@@ -1717,6 +1791,21 @@ SIM_TEST("random play, customers who push for a discount: every kind of push, ev
 	EXPECT_TRUE(Total.Sales > 0 && Total.Walked > 0 && Total.Left > 0 && Pushed(HaggleSim::EOpenOffer::OverUsual) > 0 && Pushed(HaggleSim::EOpenOffer::Final) > 0
 		&& Pushed(HaggleSim::EOpenOffer::Discount) > 0 && Pushed(HaggleSim::EOpenOffer::ThinBag) > 0 && Total.Silent > 0,
 		"the seeds played every kind of push, and one that nobody answered");
+}
+
+SIM_TEST("random play, offering less by text: every answer comes in time, a yes is the smaller bag at the price you said, and the same rules hold")
+{
+	FTally Total;
+	for (const std::uint64_t Seed : Seeds({ 1, 2, 3, 4, 7, 8 }))
+	{
+		const FSetup& Tables = Seed % 4 < 2 ? VersionOne() : WithMemory();
+		FSetup Setup = WhoCanOfferLess(Seed % 2 == 0 ? Tables : WithSavings(Tables));
+		Setup = Seed % 3 == 0 ? WhoPush(Setup) : Setup;
+		Total.Add(PlayOne(Setup, Hallway(Seed % 4 < 2 ? "VersionOne" : "FullDemo"), Seed, OptionsFor(Seed), Seed % 2 == 0 || FUZZ_SELL_SEEDS > 0));
+	}
+	Report("offering less", Total);
+	EXPECT_TRUE(Total.OfferedLess > 0 && Total.TookLess > 0 && Total.WouldWait > 0 && Total.SoldLess > 0 && Total.Sales > Total.SoldLess,
+		"the seeds played an offer, both answers, and a smaller bag sold");
 }
 
 SIM_TEST("random play, made-up tables: any tables that pass the setup check keep the same rules")

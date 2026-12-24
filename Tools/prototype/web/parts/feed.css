@@ -1,0 +1,17 @@
+/* The bottle's card (parts/feed.js): the words get a line of their own, the two buttons the next. */
+.held.food {
+  flex-wrap: wrap;
+}
+
+.held.food > span {
+  flex-basis: calc(100% - 60px);
+}
+
+.held.food > .btn {
+  flex: 1;
+}
+
+/* The warning stays even where the bar drops its hints (a small phone with large text). */
+:root .held.food em.hint {
+  display: block;
+}

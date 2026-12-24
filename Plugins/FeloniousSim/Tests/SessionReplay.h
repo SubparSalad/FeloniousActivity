@@ -758,6 +758,11 @@ namespace SessionReplay
 					FPour Pour{ Line.RealMs, Line.GameMinute, Pot->Plant.Water, 0.f, false };
 					const PlantSim::FRules& Rules = *PlantRules(Pot->RulesRow);
 					Pour.bWasThirsty = Pour.Before < Rules.WaterComfortMin;
+					float Capfuls = 0.f;
+					if (Line.GetReal("capfuls", Capfuls))
+					{
+						PlantSim::FeedCapfuls(Pot->Plant, Rules, Capfuls);
+					}
 					PlantSim::Water(Pot->Plant, Rules, Amount);
 					Pour.After = Pot->Plant.Water;
 					Facts.Pours.push_back(Pour);
@@ -885,6 +890,50 @@ namespace SessionReplay
 				for (std::int64_t Hour = 0; Hour < std::min<std::int64_t>(Hours, 24 * 60); ++Hour)
 				{
 					PlantSim::AdvanceBatchGameHour(Tray->second.Batch, *PlantRules(Tray->second.RulesRow), Drying);
+				}
+				return true;
+			}
+			if (Line.Is(Kind::BranchGiven))
+			{
+				std::string StrainRow;
+				SaveSim::FBatchSave Tray;
+				float Grams = 0.f, Quality = 0.f;
+				Line.GetText("strain", StrainRow);
+				Line.GetText("rules", Tray.RulesRow);
+				Line.GetReal("grams", Grams);
+				Line.GetReal("quality", Quality);
+				Tray.bHasBatch = PlantRules(Tray.RulesRow) != nullptr && Strain(StrainRow) != nullptr
+					&& PlantSim::GiftBranch(*Strain(StrainRow), *PlantRules(Tray.RulesRow), Grams, Quality, Tray.Batch);
+				if (!Tray.bHasBatch)
+				{
+					Differ("the log has " + Words(Line) + ", which gives the replay no branch");
+					return true;
+				}
+				R.Trays[TrayKey] = Tray;
+				return true;
+			}
+			if (Line.Is(Kind::TrayHung) || Line.Is(Kind::TrayJarred) || Line.Is(Kind::JarLid))
+			{
+				const auto Tray = R.Trays.find(TrayKey);
+				if (Tray == R.Trays.end() || PlantRules(Tray->second.RulesRow) == nullptr)
+				{
+					Differ("the log has " + Words(Line) + ", and the replay has no such tray of buds");
+					return true;
+				}
+				const PlantSim::FRules& Rules = *PlantRules(Tray->second.RulesRow);
+				PlantSim::FBatch& Batch = Tray->second.Batch;
+				bool bRail = false, bOff = false;
+				float Touching = 0.f;
+				Line.GetFlag("rail", bRail);
+				Line.GetFlag("off", bOff);
+				Line.GetReal("touching", Touching);
+				if (Line.Is(Kind::TrayJarred))
+				{
+					PlantSim::MoveToJar(Batch, Rules);
+				}
+				else if (Line.Is(Kind::TrayHung) ? !PlantSim::HangBatch(Batch, Rules, bRail, Touching) : !PlantSim::SetLid(Batch, Rules, bOff))
+				{
+					Differ("the log has " + Words(Line) + ", which these buds can't do in the replay");
 				}
 				return true;
 			}

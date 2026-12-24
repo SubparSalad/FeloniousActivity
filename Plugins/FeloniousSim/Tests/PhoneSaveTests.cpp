@@ -287,7 +287,7 @@ SIM_TEST("phone save: a section cut off anywhere is refused, so a shorter log is
 			FSection Cut = *Of;
 			Cut.Payload.resize(Length);
 			FLog Out;
-			Out.Cards = { { 3, "Nadia", "Gram", 90, false, EEnding::Declined, 1000 } };
+			Out.Cards = { { 3, "Nadia", "Gram", "", 90, false, EEnding::Declined, 1000 } };
 			const FLog Before = Out;
 			std::string Why;
 			Loaded += ReadPhone(Cut, Out, Why) ? 1 : 0;
@@ -484,12 +484,12 @@ SIM_TEST("phone save: the phone in Tests/Fixtures/PhoneVersion1 still loads with
 	};
 	Made.OnTheWay = { { "Nadia", 18185, "DT_Barks", "Nadia_LightBag_01", { { "Weight", EValueKind::Grams, 0, 3.0625f, "" }, { "BagWeight", EValueKind::Package, 0, 0.f, "Eighth" } }, 22, false } };
 	Made.Cards = {
-		{ 20, "Lenny", "Eighth", 16740, false, EEnding::Declined, 3500 },
-		{ 21, "Kai", "Quarter", 16980, false, EEnding::WalkedAway, 7000 },
-		{ 22, "Nadia", "Eighth", 18165, false, EEnding::Sold, 4000 },
-		{ 23, "Lenny", "Eighth", 18440, true, EEnding::Open, 0 },
-		{ 24, "Stranger", "Gram", 18540, false, EEnding::Open, 0 },
-		{ 25, "Kai", "Gram", 18660, false, EEnding::Open, 0 },
+		{ 20, "Lenny", "Eighth", "", 16740, false, EEnding::Declined, 3500 },
+		{ 21, "Kai", "Quarter", "", 16980, false, EEnding::WalkedAway, 7000 },
+		{ 22, "Nadia", "Eighth", "", 18165, false, EEnding::Sold, 4000 },
+		{ 23, "Lenny", "Eighth", "", 18440, true, EEnding::Open, 0 },
+		{ 24, "Stranger", "Gram", "", 18540, false, EEnding::Open, 0 },
+		{ 25, "Kai", "Gram", "", 18660, false, EEnding::Open, 0 },
 	};
 	const FSection* const Phone = Find(Loaded, Section::Phone);
 	FLog Log;

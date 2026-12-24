@@ -1,9 +1,9 @@
-# Resume: raise the browser game's graphics
+# Resume: the browser game's graphics
 
-**Status (24 December 2026):** the closet is rendered pictures with real light and a leaf-by-leaf plant (pull requests 310 and 313), the shut closet no longer turns see-through when they arrive (334), and the title screen is a rendered, moving picture (this pull request).
-**Decisions:** render the game's own 3D models with Blender; nothing bought. Dreary room, warm closet. A place's pictures load at the first touch. The title comes in two steps: a small picture with the start, the sharp one after it. All in [the review list](../to-review/browser-graphics.md) and the [style guide](../visual-style.md#the-browser-games-pictures).
-**Done:** `Tools/browser-art/` (render scripts, with a README), `Tools/prototype/web/` (`light.js`, `stage.js`, `closetstage.js`, `plantshape.js`, `liveplant.js`, `roomlight.js`, `titleart.js`, `title.css`, `pictures/`), `pictures.test.mjs` and `title.test.mjs` in the prototype's tests.
-**Who owns what:** this job has the rooms, the things and the title's picture; the characters job has `people.js` and the caller in `door.js`; the polish job has cards, panels and `motion.css`. A scene's styles go in a stylesheet of its own.
-**Open questions for the owner:** none that block. Bought or hand-made models would need a yes.
-**Next 3 actions:** 1. the table, then the bed, each its own pull request (the door waits for the characters job). 2. leaves that sway in the title's gap, as their own small picture. 3. a test that runs a rendered place in a real browser with stand-in pictures.
-**Risks:** nothing has run on a real phone or in Safari. The game's start is at 389 of 450 KB with the title (9.7 KB of it). GitHub's checks fetch no pictures, so they count a picture as 130 bytes and only ever play the old drawing: measure the start here after `git lfs pull` ([bug note](../bug-hunt/bugs/start-size-check-counts-pictures-as-130-bytes.md)).
+- **Status (24 Dec):** title merged (PR 351). The table (render scripts, pictures, game side, tests, docs) is on `claude/project-thread-7n1dsn` with its pull request. The bed waits for the next round (d, 02:29 UTC: finish, start nothing new).
+- **Decisions:** the table uses no WebGL: a whole picture of the room for each hour, faded into each other, and a sheet of things for each hour. Words are laid on the pictures from the corners the render reports (`faces`). The things are lit with a 55 W bulb (`table_things.py`), the room with 38 W (`table.py`).
+- **Done:** 20 tests in `table.test.mjs`; one review, both faults fixed; start 441.6 of 450 KB (+2 KB).
+- **Open:** for the coordinator: `labelLines` is copied from `art.js` (a test holds them together). The start has 8 KB left.
+- **Next 3 actions:** (1) merge the pull request when checks are green, then update the play page and show d pictures; (2) next round: the bed, the same way as the table; (3) then the door, after the characters job.
+- **Risks:** GitHub's checks see pictures as LFS pointers; measure the start here with real files.
+- **Where things are:** looking scripts in the project's files, `browser-graphics/scripts/` (`table-compose.py` shows the table without the game); lessons in project memory, `topics/rendered-places.md`.

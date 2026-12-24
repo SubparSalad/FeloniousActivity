@@ -40,7 +40,8 @@ THE PEOPLE AT THE DOOR (browser version)
 The people at the door wear clothes from MakeHuman's asset packs
 (static.makehumancommunity.org/assets/assetpacks.html), recolored, dirtied, cut
 and posed for this game: hooded sweat jacket and men's trousers by Elvaerwyn,
-Oxford shoes and men's trousers 2 by Mindfront, and classic jeans by punkduck,
+Oxford shoes, men's trousers 2 and women's biker boots by Mindfront, and
+classic jeans by punkduck,
 under the Creative Commons Attribution 4.0 license
 (creativecommons.org/licenses/by/4.0), and running shoes 01 by punkduck, under
 Attribution 3.0 (creativecommons.org/licenses/by/3.0).

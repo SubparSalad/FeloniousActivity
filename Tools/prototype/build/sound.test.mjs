@@ -57,10 +57,12 @@ await test('every action has a sound, and every sound its file', () => {
 });
 
 await test('every sound the page asks for by name exists', () => {
-  // The line and jar screens bring their own sounds (handsounds.js) and aren't in the page yet.
+  // The line and jar screens are given sounds of their own, made on the spot (dryingscreens.js, handsounds.js).
+  const hands = new Set([...readFileSync(`${folder}/handsounds.js`, 'utf8').matchAll(/^\s+([A-Z][A-Za-z]+): \(\) =>/gm)].map((found) => found[1]));
   for (const file of readdirSync(folder).filter((name) => name.endsWith('.js') && !/^(sound|samples)/.test(name))) {
     const code = readFileSync(`${folder}/${file}`, 'utf8');
-    for (const [, name] of code.matchAll(/sound(?:\.play)?\('([A-Za-z]+)'/g)) check(PICKS[name], `${file} plays ${name}, which sound-picks.js doesn't have`);
+    const [has, where] = file === 'line.js' || file === 'jars.js' ? [(name) => hands.has(name), 'handsounds.js'] : [(name) => PICKS[name], 'sound-picks.js'];
+    for (const [, name] of code.matchAll(/sound(?:\.play)?\('([A-Za-z]+)'/g)) check(has(name), `${file} plays ${name}, which ${where} doesn't have`);
   }
 });
 

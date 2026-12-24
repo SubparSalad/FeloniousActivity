@@ -19,6 +19,8 @@ REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 source "$REPO_ROOT/Tools/prototype/build/emsdk-env.sh"
 PROTOTYPE_OPTIMIZE=-Oz # smallest: a phone downloads it before the game starts
 source "$REPO_ROOT/Tools/prototype/build/compile.sh"
+# shellcheck source=prototype/build/run-node.sh
+source "$REPO_ROOT/Tools/prototype/build/run-node.sh"
 OUT="$(realpath -m "${1:-$REPO_ROOT/Saved/Prototype/web}")"
 
 BUILD_DIR="$(mktemp -d)"
@@ -72,9 +74,6 @@ if [[ -d "$REPO_ROOT/Tools/prototype/web" ]]; then
 else
   echo "The touch screens aren't in this branch yet, so this is the game without a page."
 fi
-# The line and jar screens are built but not in the game yet (Tools/prototype/hands/), so a phone
-# doesn't download them. The slice that puts them in takes this line out.
-rm -f "$OUT"/line.js "$OUT"/line.css "$OUT"/jars.js "$OUT"/jars.css "$OUT"/handsounds.js
 cp "$CORE"/*.js "$MADE"/*.mjs "$OUT/"
 # The page that walks through a playtest, which the PC's report uses too.
 cp "$REPO_ROOT/Tools/playtest/walk/walk.js" "$REPO_ROOT/Tools/playtest/walk/walk.css" "$OUT/"
@@ -86,6 +85,8 @@ fi
 if [[ -f "$OUT/index.html" ]]; then
   python3 "$REPO_ROOT/Tools/prototype/build/preload.py" "$OUT"
 fi
+# A phone downloads the page before the game starts: the comments stay here, the lines stay numbered.
+run_node "$REPO_ROOT/Tools/prototype/build/lean.mjs" "$OUT"
 echo
 echo "Built $OUT:"
 (cd "$OUT" && du -h --apparent-size -- *.mjs core.js numbers.js | sed 's/^/  /')

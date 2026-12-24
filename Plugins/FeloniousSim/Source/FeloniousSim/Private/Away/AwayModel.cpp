@@ -134,16 +134,17 @@ namespace AwaySim
 			const auto Later = [By](std::int64_t& AtMinute) { AtMinute += AtMinute > 0 ? By : 0; };
 			const auto LaterDay = [Days](int& OnDay) { OnDay = OnDay > 0 ? static_cast<int>(std::min<std::int64_t>(static_cast<std::int64_t>(OnDay) + Days, MaxDay)) : OnDay; };
 			auto& [Minute, Cash, PricePerGram, Customers, Orders, Bills, Today, Yesterday, NextOrderId, RandomState, bEvicted, RegularsRandomState,
-				Regulars] = Economy;
+				Regulars, OffersRandomState] = Economy;
 			Minute += By;
 			for (auto& Order : Orders)
 			{
 				auto& [Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice, MiddlePrice, KnockMinute,
-					bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls, Haggle] = Order;
+					bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls, Haggle, Offer] = Order;
 				Later(TextMinute);
 				Later(VisitMinute);
 				Later(LeaveMinute);
 				Later(KnockMinute);
+				Later(Offer.AnswerMinute);
 			}
 			for (auto& Bill : Bills)
 			{

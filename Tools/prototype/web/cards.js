@@ -11,7 +11,6 @@ import { eveningLine, morningRows, overnight, overnightText, plantStands, tomorr
 import { FOR_ADULTS } from './notice.js';
 import { drawPlant, drawPot } from './plant.js';
 import { ABOUT, ROWS, store, TABS } from './settings.js';
-import { openWalk } from './walk.js';
 import { escapeHtml, gramsText, reasonText, startOverText } from './words.js';
 
 function make(className, html) {
@@ -377,7 +376,8 @@ export function createPlaytest(game) {
     button.textContent = 'Working it out…';
     button.disabled = true;
     try {
-      const steps = await ui.core.steps(chosen().id);
+      // The walk-through is fetched at this tap, so it costs the game's start nothing.
+      const [{ openWalk }, steps] = await Promise.all([import('./walk.js'), ui.core.steps(chosen().id)]);
       root.classList.add('walking');
       openWalk(at('walk'), steps, stopWalking);
     } catch (error) {

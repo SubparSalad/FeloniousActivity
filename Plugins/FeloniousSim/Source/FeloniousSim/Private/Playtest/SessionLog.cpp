@@ -174,6 +174,8 @@ namespace SessionSim
 			case EType::StoppedTexting: return "Regular.Stopped";
 			case EType::GotSick: return "Regular.Sick";
 			case EType::PreRollsSold: return "Sale.PreRolls";
+			case EType::OfferedLess: return "Order.Offered";
+			case EType::OfferAnswered: return "Order.Offer.Answered";
 			default: return nullptr;
 			}
 		}
@@ -192,6 +194,8 @@ namespace SessionSim
 			case ELine::HeldLeaves: return "held";
 			case ELine::GotDiscount: return "theirs";
 			case ELine::TooExpensive: return "price";
+			case ELine::OfferTakes: return "takes";
+			case ELine::OfferWaits: return "waits";
 			default: return nullptr;
 			}
 		}
@@ -602,9 +606,10 @@ namespace SessionSim
 		return Make(Kind::PotCleared).Text("pot", Pot);
 	}
 
-	FLine Watered(const std::string& Pot, float PotShare)
+	FLine Watered(const std::string& Pot, float PotShare, float Capfuls)
 	{
-		return Make(Kind::Watered).Text("pot", Pot).Real("amount", PotShare);
+		FLine Line = Make(Kind::Watered).Text("pot", Pot).Real("amount", PotShare);
+		return Capfuls > 0.f ? Line.Real("capfuls", Capfuls) : Line;
 	}
 
 	FLine LampSet(const std::string& Pot, const PlantSim::FLamp& Lamp, float HeightAboveSoilCm, bool bOn)
@@ -626,6 +631,26 @@ namespace SessionSim
 	FLine TrayHours(const std::string& Tray, int Hours, float DryingSpeed)
 	{
 		return Make(Kind::TrayHours).Text("tray", Tray).Whole("hours", Hours).Real("drying", DryingSpeed);
+	}
+
+	FLine TrayHung(const std::string& Tray, bool bOnRail, float TouchingShare)
+	{
+		return Make(Kind::TrayHung).Text("tray", Tray).Flag("rail", bOnRail).Real("touching", TouchingShare);
+	}
+
+	FLine TrayJarred(const std::string& Tray)
+	{
+		return Make(Kind::TrayJarred).Text("tray", Tray);
+	}
+
+	FLine JarLid(const std::string& Tray, bool bOff)
+	{
+		return Make(Kind::JarLid).Text("tray", Tray).Flag("off", bOff);
+	}
+
+	FLine BranchGiven(const std::string& Tray, const std::string& StrainRow, const std::string& RulesRow, float GramsOnceDry, float Quality)
+	{
+		return Make(Kind::BranchGiven).Text("tray", Tray).Text("strain", StrainRow).Text("rules", RulesRow).Real("grams", GramsOnceDry).Real("quality", Quality);
 	}
 
 	FLine Grabbed(const std::string& Scale, const std::string& Tray, CraftSim::EGrab Grab, bool bAdded, float Grams)
@@ -733,6 +758,7 @@ namespace SessionSim
 		}
 		AddRow(Line, "customer", Setup.Customers, Event.Customer);
 		AddRow(Line, "package", Setup.PackageSizes, Event.Package);
+		AddRow(Line, "asked", Setup.PackageSizes, Event.AskedPackage);
 		AddRow(Line, "bill", Setup.Bills, Event.Bill);
 		if (Event.VisitMinute > 0)
 		{

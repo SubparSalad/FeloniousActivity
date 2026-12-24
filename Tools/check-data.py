@@ -350,6 +350,7 @@ TABLES = {
         "Slices": MAY_BE_BLANK,
         "bPriceFollowsScore": ("bool",),
         "bDiscountTries": ("bool",),
+        "bCanOfferLess": ("bool",),
         "PlantRules": row_of("DT_PlantRules", none=False),
         "CraftRules": row_of("DT_CraftRules", none=False),
         "SkillRules": row_of("DT_SkillRules", none=False),
@@ -444,6 +445,7 @@ TABLES = {
         "TakesExtraChance": SHARE,
         "NoticesAtHomeChance": SHARE,
         "bNeverHaggles": ("bool",),
+        "TakesHalfChance": SHARE,
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_PackageSizes.csv": {

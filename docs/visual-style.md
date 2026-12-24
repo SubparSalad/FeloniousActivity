@@ -143,11 +143,13 @@ The scripts in [`Tools/browser-art/`](../Tools/browser-art/README.md) build a pl
 
 The colors and strengths of the light at each hour are in one file, `Tools/prototype/web/roomlight.js`. The game and the render scripts both read it, so a thing rendered for dusk sits right on a wall lit for dusk. Change the light there and nowhere else.
 
+The table is made more simply. Nothing in its light ever moves, so it is three finished pictures of the room (day, dusk and night), faded into each other with no WebGL, and one sheet of the things on it for each hour. The words on things (the scale's reading, the phone's screen, a bag's name) are written live on faces whose corners the render reports, so they stay sharp and true. The hour on screen is about 240 KB and the other two follow it.
+
 The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
 
 ### The people at the door
 
-Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
+Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. So do Opal, Winslow and Midge, who are asleep until their day comes. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
 
 | Layer | What it has |
 | --- | --- |
@@ -157,11 +159,11 @@ Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README
 
 The next picture fades in over the last in under a tenth of a second. Breathing and a slow lean from the feet are loops the phone runs by itself. What they do and in which order is in one file of plain lists, `Tools/prototype/web/callerscript.js`, so a gesture can be made longer or rarer without rendering anything.
 
-- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch.
+- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch. Opal bounces her bread in one palm, Winslow folds his gloves once more, and Midge looks up at the door's top hinge.
 - **They show what they know.** Somebody who feels a light bag at the door looks let down there. Nadia weighs hers at home, so at the door she gives nothing away, and her text does.
 - **One line at a time at the door.** Two captions used to cover the face that was talking.
 - **The hallway is dark at every hour.** It has no window, only a tube that is about to go.
-- Their pictures come when that person is on their way: about 600 KB each. Until then, or if they can't be had, the flat person stands in.
+- Their pictures come when that person is on their way: 600 to 750 KB each. Until then, or if they can't be had, the flat person stands in.
 
 ### Tone by place
 
@@ -196,13 +198,13 @@ So a new place starts with one question: does the player feel safe and proud her
 
 `moments.js` has the movements that belong to one thing alone. Whatever you do moves something, and never just swaps one picture for another:
 
-- **In the room, heavily.** The front door turns on its hinge and the chain is let out. The notes in the jar ripple for as long as you count them. The room sinks past you as you lie down, and settles around you when you get up. A bag you put on the table drops the last bit.
+- **In the room, heavily.** The front door turns on its hinge and the chain is let out. The notes in the jar ripple for as long as you count them. The room sinks past you as you lie down, and settles around you when you get up.
 - **What you handle has weight.** Buds fall on the pan and the scale gives when they land, not before. A snipped leaf drops, the blades close, and the bud feels it. A slip shakes the bud.
 - **No is a person's no.** Somebody who won't take a bag shakes their head, and the bag shakes in your hand.
 - **A choice slides.** The mark goes from the old size to the new one.
 - **The end of a day comes up out of the black** card by card. The money counts, first in and then out, with the jar rising and falling beside it. On rent day a stamp lands on it. The eviction is one word that falls, and then the reasons. A touch finishes all of it at once.
 
-These look for the parts of today's drawings. `moments.test.mjs` says which, and fails when a drawing no longer has them. A place that gets rendered pictures brings its own movements, as the closet does, and takes its old ones out of `moments.js`.
+These look for the parts of today's drawings. `moments.test.mjs` says which, and fails when a drawing no longer has them. A place that gets rendered pictures brings its own movements, as the closet and the table do (on the table what you put down settles and what you pick up lifts off: `tablestage.js`), and takes its old ones out of `moments.js`.
 
 A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` and `moments.js` only ever use `translate`, `scale`, opacity and, for a falling leaf and closing blades, `rotate`.
 

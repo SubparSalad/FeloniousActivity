@@ -42,7 +42,7 @@ function says(key, spot = '', thing = '', ...words) {
 // ---- Hands for the lessons' scripts
 
 const jar = () => view.trays.find((t) => t.kind === 'stash');
-const harvested = () => view.trays.find((t) => t.kind === 'harvest');
+const harvested = () => view.trays.findLast((t) => t.kind === 'harvest'); // your own, not the Plumber's branch
 const up = (name) => view.lessons.up.find((l) => l.name === name);
 const learned = (name) => view.lessons.done.includes(name);
 const aboutBud = () => view.phone.threads.some((t) => t.entries.some((e) => e.about));
@@ -133,6 +133,16 @@ function grow() {
   send('cut');
   for (let i = 0; i < 8; i += 1) take(core.tick(1000));
   send('trim 8 8');
+  dryAll();
+}
+
+const branches = () => view.drying?.line.branches ?? [];
+// Buds come off wet: everything in the basket goes on the line, comes down once the stems snap, and is in the tray.
+function dryAll() {
+  const ids = branches().filter((b) => b.place === 'basket').map((b) => b.id);
+  ids.forEach((id, i) => send(`clip ${id} line ${i * 220}`));
+  pass(() => branches().every((b) => !ids.includes(b.id) || b.stem === 'snaps' || b.stem === 'crumbles'), 'the stems to snap');
+  for (const id of ids) send(`down ${id}`);
 }
 
 const START = { seed: 3, tester: 'P1', numbers: { Rent: 100 } };
@@ -247,7 +257,11 @@ function randomRun(seed) {
     else act('door close');
   }
   function garden() {
-    if (!view.closet.opened) act('closet');
+    const loose = branches().filter((b) => b.place === 'basket');
+    const ready = branches().filter((b) => (b.place === 'line' || b.place === 'lamp') && (b.stem === 'snaps' || b.stem === 'crumbles'));
+    if (loose.length) for (const b of loose) act(`clip ${b.id} line ${(b.id % 5) * 220}`);
+    else if (ready.length) for (const b of ready) act(`down ${b.id}`);
+    else if (!view.closet.opened) act('closet');
     else if (!view.pot.soil) act('soil');
     else if (!view.pot.planted) act('seed');
     else if (view.pot.stage === 'Dead') act('clear');
@@ -349,7 +363,7 @@ const steps = {
     check(rent.part > 0 && rent.part <= 1, `the bar is ${rent.part} full`);
   },
   'after the first day it leaves reading the plant to you, until anybody can see that it hangs'() {
-    const allowed = ['wilt', 'late', 'answer', 'read', 'bag', 'wait', 'bed', 'rent', 'knock', 'fetch', 'rush', 'hand', 'haggle', 'soil', 'seed', 'clear', 'stash', 'look'];
+    const allowed = ['wilt', 'late', 'answer', 'read', 'bag', 'wait', 'bed', 'rent', 'knock', 'fetch', 'rush', 'hand', 'haggle', 'soil', 'seed', 'clear', 'stash', 'look', 'hang'];
     const seen = new Set();
     while (view.phase === 'awake' && view.clock.day < 6) {
       send('sleep');
@@ -362,6 +376,8 @@ const steps = {
         for (const order of view.orders.filter((o) => o.status === 'Texted')) send(`decline ${order.id}`);
         const goal = nextGoal(ui());
         seen.add(goal.key);
+        // So is the Plumber's branch, which arrives wet: it goes on the line.
+        if (goal.key === 'hang') for (const b of branches().filter((b) => b.place === 'basket')) send(`clip ${b.id} line 500`);
         // The rescue lines come after the harm, never before: until then the plant is yours to read.
         const { pot } = view;
         const hangs = pot.planted && pot.stage !== 'Dead' && pot.soilLook === 'pale' && pot.droop >= 0.3;
@@ -374,7 +390,7 @@ const steps = {
       }
     }
     check(view.clock.day >= 5, `the week stopped on day ${view.clock.day}`);
-    for (const key of ['wilt', 'clear']) check(seen.has(key), `a week with a dying plant never showed the "${key}" line`);
+    for (const key of ['wilt', 'clear', 'hang']) check(seen.has(key), `a week with a dying plant never showed the "${key}" line`);
   },
   'a player who does only what it says keeps the plant alive all week, cuts it and plants again'() {
     for (const [seed, phone] of [[1, true], [7, true], [42, true], [7, false]]) {
@@ -395,6 +411,7 @@ const steps = {
           for (let n = 0; n < 40 && view.pot.soilLook === 'pale'; n += 1) send('pour 250');
           send('pour end');
         } else if (key === 'late') send('cut');
+        else if (key === 'hang') { for (const branch of branches().filter((each) => each.place === 'basket')) send(`clip ${branch.id} line 500`); }
         else if (['answer', 'read'].includes(key)) {
           readAll();
           for (const order of view.orders.filter((o) => o.status === 'Texted')) send(`decline ${order.id}`);
