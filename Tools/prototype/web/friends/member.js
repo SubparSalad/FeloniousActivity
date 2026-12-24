@@ -442,8 +442,16 @@ export function createMember(real, page, {
       const line = waiting.get(msg.n) || '';
       waiting.delete(msg.n);
       if (!line.startsWith('saw ')) refused(line, msg.why); // the player asked for nothing
+    } else if (msg.t === 'knocking' || msg.t === 'notin' || msg.t === 'removed') { // outside: not this window's run
+      inRoom = false;
+      seated = false;
+      if (hosting) follow(false);
     } else if (msg.t === 'replaced') { gone = true; inRoom = false; seated = false; follow(false); } // another window has this seat
-    else if (msg.t === 'full' || msg.t === 'oldbuild') { inRoom = false; seated = false; }
+    else if (msg.t === 'full' || msg.t === 'oldbuild') {
+      inRoom = false;
+      seated = false;
+      if (hosting) follow(false);
+    }
     else if (msg.t === 'alive') wire.send({ t: 'here', ping: msg.ping }); // a hidden window still answers
     for (const hear of listeners) hear(msg);
   }
@@ -556,6 +564,11 @@ export function createMember(real, page, {
     status: () => ({ ...status }),
     say,
     takeover: () => wire.send({ t: 'takeover' }),
+    // False when this window is still outside, and says its name as it knocks.
+    rename: (name) => {
+      if (inRoom) wire.send({ t: 'name', name });
+      return inRoom;
+    },
     seat: () => seat,
     paused: () => paused,
     hosting: () => hosting,

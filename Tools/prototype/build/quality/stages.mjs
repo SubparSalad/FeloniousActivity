@@ -75,15 +75,15 @@ const ROBOT = async ({ stop, days, only }) => {
     if (v.jar.cents > startCents) note('money', 'first sale');
     const goal = nextGoal({ view: v, rules: fa.core.rules, core: fa.core, page: fa.page });
     note('goal', goal.key);
-    const asked = (key) => !only || goal.key === key;
+    const asked = (...keys) => !only || keys.includes(goal.key);
     const pot = v.pot;
     if (!v.closet.opened) { if (send('closet').ok) continue; }
     if (pot.stage === 'Dead') { note('screen', 'dead plant'); if (only) return { stopped: false, dead: true, seconds: Math.round(ms / 1000), events, day: v.clock.day, phase: v.phase }; send('clear'); continue; }
     if (!pot.soil && pot.seeds > 0 && send('soil').ok) continue;
     if (pot.soil && !pot.planted && pot.seeds > 0 && send('seed').ok) continue;
     if (v.trays.some((t) => t.where === 'closet') && send('stash').ok) continue;
-    if (['ready', 'late'].includes(pot.harvest) && send('cut').ok) continue;
-    if (pot.planted && pot.soilLook === 'pale' && asked('water')) {
+    if (['ready', 'late'].includes(pot.harvest) && asked('late') && send('cut').ok) continue;
+    if (pot.planted && pot.soilLook === 'pale' && asked('water', 'wilt')) {
       for (let n = 0; view().pot.soilLook !== 'dark' && n < 40; n += 1) if (!send('pour 250').ok) break;
       send('pour end');
     }
@@ -91,6 +91,9 @@ const ROBOT = async ({ stop, days, only }) => {
       const want = Math.round(v.lamp.heightCm - v.lamp.gapCm + fa.core.rules.lamp.bestGapCm);
       if (Math.abs(v.lamp.gapCm - fa.core.rules.lamp.bestGapCm) > 5 && want !== wantedLamp) { wantedLamp = want; send(`lamp ${want}`); send('lamp end'); }
     }
+    // What the strip asks for with a text or a bud, done the way a player's look at it is told.
+    if (goal.key === 'read') { send('phone'); for (const t of v.phone.threads) send(`read ${t.contact}`); continue; }
+    if (goal.lesson) { send(`saw line ${goal.lesson.name}`); send(goal.lesson.name === 'Look' ? 'saw bud stash' : 'saw prices'); tick(); continue; }
     const texted = v.orders.find((o) => o.status === 'Texted');
     if (texted) { if (v.phone.unread) send(`read ${texted.customer}`); if (send(`accept ${texted.id}`).ok) continue; send(`decline ${texted.id}`); }
     const unbagged = v.orders.filter((o) => o.status !== 'Texted').find((o) => !v.bags.some((b) => b.size === o.package));

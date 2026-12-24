@@ -2,14 +2,17 @@
 // page to everybody's browser and holds the rooms they meet in (web/friends/room.js). It
 // answers only addresses of a home network, never the internet.
 //
-// Usage: node server.mjs [built web folder, default Saved/Prototype/web] [--port 8787]
+// Who was let into a room is kept in Saved/Friends/rooms.json, so nobody has to be let in again
+// tomorrow. The keys in it are scrambled.
+//
+// Usage: node server.mjs [built web folder, default Saved/Prototype/web] [--port 8787] [--keep file]
 
-import { createReadStream, existsSync, realpathSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { networkInterfaces } from 'node:os';
-import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { accept, refuse } from './websocket.mjs';
 
@@ -18,6 +21,8 @@ const BEAT_MS = 500;
 const PING_MS = 5000;
 const SILENT_MS = 30000; // a connection that says nothing this long is dead
 const MAX_LINKS = 64;
+const MAX_KEPT = 200;    // rooms whose members are remembered
+const KEPT = fileURLToPath(new URL('../../../Saved/Friends/rooms.json', import.meta.url));
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -82,7 +87,43 @@ async function find(root, url) {
   }
 }
 
-export async function startRoomProgram({ folder = 'Saved/Prototype/web', port = PORT } = {}) {
+// Who may come into which room: { code: members }. Without a file, for as long as it runs.
+function openMembers(file) {
+  const text = (value) => typeof value === 'string';
+  const right = (members) => Array.isArray(members) && members.every((one) => text(one?.key) && text(one?.name));
+  function read() {
+    if (!file) return {};
+    try {
+      const kept = JSON.parse(readFileSync(file, 'utf8'));
+      if (!kept || typeof kept !== 'object' || Array.isArray(kept) || !Object.values(kept).every(right)) throw new Error('it is damaged');
+      return kept;
+    } catch (error) {
+      if (error.code === 'ENOENT') return {};
+      // It must not open everybody's rooms to whoever comes first.
+      throw new Error(`The list of who may come in can't be read: ${file} (${error.message}). Move it away to start a new one.`);
+    }
+  }
+  let rooms = new Map(Object.entries(read()));
+  return {
+    of: (code) => rooms.get(code) ?? [],
+    // A room that couldn't be remembered would belong to whoever came first tomorrow.
+    takes: (code) => rooms.has(code) || rooms.size < MAX_KEPT,
+    save(code, members) {
+      rooms.set(code, members);
+      if (!file) return;
+      // Another room program on this PC may have added rooms of its own.
+      rooms = new Map([...rooms, ...Object.entries(read()), [code, members]]);
+      // Written beside it and then swapped in, so stopping halfway leaves the old one whole.
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(`${file}.new`, JSON.stringify(Object.fromEntries(rooms), null, 1), { mode: 0o600 });
+      renameSync(`${file}.new`, file);
+    },
+  };
+}
+
+// keep: the file of who may come into which room.
+export async function startRoomProgram({ folder = 'Saved/Prototype/web', port = PORT, keep = '' } = {}) {
+  const members = openMembers(keep);
   const root = await realpath(resolve(folder));
   const built = join(root, 'friends', 'room.js');
   const source = existsSync(built) ? built : fileURLToPath(new URL('../web/friends/room.js', import.meta.url));
@@ -129,7 +170,7 @@ export async function startRoomProgram({ folder = 'Saved/Prototype/web', port = 
           if (!data || typeof data !== 'object') return;
           const { room } = entry;
           if (data.t === 'hello') room.join(id, data, send);
-          else if (data.t === 'bye') room.leave(id);
+          else if (data.t === 'bye') room.leave(id, true);
           // The room gave this window up for gone: it has to knock again.
           else if (!room.has(id)) send({ t: 'unknown' });
           // A list that isn't one would leave the room unable to go on.
@@ -151,7 +192,14 @@ export async function startRoomProgram({ folder = 'Saved/Prototype/web', port = 
     });
     if (!link) return;
     const send = (msg) => link.send(JSON.stringify(msg));
-    if (!entry) rooms.set(code, (entry = { room: createRoom(), links: 0 }));
+    const save = (now) => {
+      try {
+        members.save(code, now);
+      } catch (error) {
+        console.error(`Room ${code}: who may come in was not saved (${error.message}).`);
+      }
+    };
+    if (!entry) rooms.set(code, (entry = { room: createRoom({ members: members.of(code), save }), links: 0 }));
     entry.links += 1;
     links.add(link);
   }
@@ -165,7 +213,7 @@ export async function startRoomProgram({ folder = 'Saved/Prototype/web', port = 
     if (!allowed(request) || String(origin).toLowerCase() !== `http://${host}`.toLowerCase()) return refuse(socket);
     const code = /^\/room\?code=([A-Z]{5})$/.exec(request.url)?.[1];
     if (!code) return refuse(socket, '404 Not Found');
-    if (links.size >= MAX_LINKS) return refuse(socket, '503 Service Unavailable');
+    if (links.size >= MAX_LINKS || !members.takes(code)) return refuse(socket, '503 Service Unavailable');
     seat(code, request, socket, head);
   });
 
@@ -210,14 +258,16 @@ export async function startRoomProgram({ folder = 'Saved/Prototype/web', port = 
 async function main(args) {
   let folder;
   let port = PORT;
+  let keep = KEPT;
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === '--port') port = Number(args[(i += 1)] || NaN);
+    else if (args[i] === '--keep') keep = args[(i += 1)];
     else folder = args[i];
   }
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('--port needs a number from 1 to 65535.');
   let program;
   try {
-    program = await startRoomProgram({ folder, port });
+    program = await startRoomProgram({ folder, port, keep });
   } catch (error) {
     if (error.code === 'EADDRINUSE') throw new Error(`Port ${port} is taken. Is the room program already running? Or pick another: --port ${port + 1}`);
     if (error.code === 'ENOENT') throw new Error(`There is no built page at ${resolve(folder ?? 'Saved/Prototype/web')}. Build it first: bash Tools/build-prototype.sh`);
