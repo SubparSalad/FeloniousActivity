@@ -182,7 +182,7 @@ Two simulated players, a careful one and a careless one, played twelve weeks of 
 | Careful | 41.5, now 38 | none | $90,868, now $97,862 |
 | Steady | 56, now 48.5 | 159, now 137.5 | $142,606, now $161,564 |
 | Hustler | 46.5, now 40 | 118.5, now 109 | $72,169, now $78,306 |
-| Grower | 41.5, now 37.5 | none | $103,215, now $170,442 |
+| Grower | 41.5, now 37.5 | none | $103,215, now $170,100 |
 
 The one to watch is the Grower, 240 plants and few customers, who keeps two thirds more. At $102 a plant (a $159 tent and a $229 lamp) they still keep $164,464, against $170,195 at today's prices (100 games each). That is a later stage's question. The other is the Hustler, who in 12 of 40 games sells nothing in the last four weeks, against 8 before, mostly because the player in the script never takes seed money out of the bank.
 

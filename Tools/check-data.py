@@ -4020,13 +4020,9 @@ def place(file, line, column):
     return f"{file}:{line}:{column}" if line else file
 
 
-<<<<<<< HEAD
 SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", "Growing/DT_GrowSpots.csv", BARKS]
-=======
-SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", BARKS]
 # Slices no preset lists, because a run adds them to its own list after something happens in it.
 RUN_SLICES = {"Breeding": "the morning after the second pot arrives (docs/proposals/your-own-cross.md)"}
->>>>>>> claude/project-thread-w1cyz2
 
 
 def slices_of(row):
