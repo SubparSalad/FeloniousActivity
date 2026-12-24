@@ -8,11 +8,10 @@
 #include "Growing/PlantModel.h"
 #include "Growing/PlantModelColumns.h"
 
+#include <cstdio>
 #include <cstdlib>
-#include <fstream>
 #include <iterator>
 #include <map>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -68,18 +67,45 @@ namespace SimTest
 		return Cells;
 	}
 
+	// The browser game reads its tables with this too. A C++ file stream would bring dates, money and
+	// wide letters of every language along, about 23 KB zipped that a phone downloads before the game opens.
+	inline bool ReadLine(std::FILE* File, std::string& Line)
+	{
+		Line.clear();
+		int Char = std::fgetc(File);
+		if (Char == EOF)
+		{
+			return false;
+		}
+		for (; Char != EOF && Char != '\n'; Char = std::fgetc(File))
+		{
+			Line += static_cast<char>(Char);
+		}
+		return true;
+	}
+
+	inline bool FileExists(const std::string& Path)
+	{
+		std::FILE* File = std::fopen(Path.c_str(), "rb");
+		if (File != nullptr)
+		{
+			std::fclose(File);
+		}
+		return File != nullptr;
+	}
+
 	inline FCsvTable ReadCsv(const std::string& Path)
 	{
 		FCsvTable Table;
-		std::ifstream File(Path);
-		if (!File)
+		std::FILE* File = std::fopen(Path.c_str(), "rb");
+		if (File == nullptr)
 		{
 			Table.Problems.push_back("can't open " + Path);
 			return Table;
 		}
 		std::string Line;
 		bool bHeader = true;
-		while (std::getline(File, Line))
+		while (ReadLine(File, Line))
 		{
 			if (Line.empty() || Line == "\r")
 			{
@@ -101,6 +127,7 @@ namespace SimTest
 				Table.Rows.push_back(Cells);
 			}
 		}
+		std::fclose(File);
 		return Table;
 	}
 

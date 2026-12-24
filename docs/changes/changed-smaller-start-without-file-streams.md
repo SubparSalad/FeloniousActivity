@@ -1,0 +1,1 @@
+The browser game's start is about 23 KB smaller, zipped: its rules read the data tables one letter at a time instead of through a C++ file stream, which brought the dates, money and wide letters of every language along. Nothing plays differently (`Plugins/FeloniousSim/Tests/PlantData.h`).
