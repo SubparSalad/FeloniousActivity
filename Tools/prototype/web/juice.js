@@ -27,9 +27,21 @@ const middle = (box) => ({ x: box.left + box.width / 2, y: box.top + box.height 
 const onScreen = (box) => box.width > 0 && box.height > 0 && box.right > 0 && box.bottom > 0
   && box.left < window.innerWidth && box.top < window.innerHeight;
 
+// What answers every touch (motion.js) is fetched at the first one: the title screen can do without.
+function fetchMotion() {
+  const touches = ['pointerdown', 'keydown'];
+  const fetchIt = () => {
+    for (const kind of touches) removeEventListener(kind, fetchIt, true);
+    // If it can't be had (no signal), the game works as ever and only answers less.
+    import('./motion.js').then((made) => made.startMotion()).catch(() => {});
+  };
+  for (const kind of touches) addEventListener(kind, fetchIt, true);
+}
+
 export function createJuice() {
   let layer = null;
   let timer = 0;
+  fetchMotion();
 
   function clear() {
     clearTimeout(timer);
