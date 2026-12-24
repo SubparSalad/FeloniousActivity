@@ -870,7 +870,7 @@ SIM_TEST("a save made in version 1 with somebody at the door, loaded in version 
 	FEvents Events;
 	size_t Seen = 0;
 	FEvents Knocks;
-	SetPricePerGram(Economy, Old, Old.Rules.PlayerMinPricePerGram); // cheap enough for anybody, and fixed at the knock
+	SetPricePerGram(Economy, Old, Old.Rules.PlayerMinPricePerGram); // cheap enough for anybody, and fixed at the yes
 	while (Knocks.empty() && Economy.Minute < 30 * MinutesPerDay)
 	{
 		const size_t Before = Events.size();

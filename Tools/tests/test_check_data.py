@@ -289,7 +289,7 @@ class MistakesInALine(Workshop):
     """A slip on one line, told apart by what was typed, because the fix is a different key each time."""
 
     def test_a_comma_for_thousands_offers_the_whole_number_too(self):
-        self.replace("Economy/DT_Customers.csv", ",170,", ",1,700,")
+        self.replace("Economy/DT_Customers.csv", ",170,Friday,", ",1,700,Friday,")
         self.assert_says("Row Lenny: has one cell too many", "Put 1.700 or 1700 in WeeklyBudgetUSD.", count=1)
 
     def test_a_comma_in_a_whole_number_of_thousands(self):

@@ -14,6 +14,8 @@ Yours may already be in the [bug hunt](docs/bug-hunt/README.md) or on the [roadm
 
 > [!IMPORTANT]
 > The code is public to read, but it isn't open source. No part of it may be copied, changed, shared or used without written permission. See the [license](LICENSE).
+>
+> Ideas and bug reports are welcome. If you send an idea, it may be used in the game without paying you, and you can still use your idea too. Code, art and sound from outside aren't taken into the game without a written agreement first, so please send those as an idea, not as a pull request.
 
 ## Build and test it
 

@@ -7,7 +7,8 @@
 #   2. Writes the values of Tools/prototype/website.json into the copy's online.js, which
 #      holds the switches for a website. The repository's online.js is never changed.
 #      Once the site has an address, the copy also gets its title, description, icon and the
-#      picture for shared links, from docs/marketing/phone-page.
+#      picture for shared links, from docs/marketing/phone-page. With the counter on, it gets
+#      privacy.html too, made from the words in docs/legal/privacy-notice.md.
 #   3. Leaves out what nothing in the page loads, and stops when the folder couldn't be
 #      uploaded. Tools/prototype/build/package-web.mjs does steps 2 and 3.
 #
@@ -15,10 +16,11 @@
 # it isn't uploaded) a note called <folder>.made-by-package-web lists what this script put
 # there. It only empties a folder when every file in it is still as that note says.
 #
-# Usage: bash Tools/package-web.sh [--from <built folder>] [--values <file>] [--page <folder>] [--zip] [folder]
+# Usage: bash Tools/package-web.sh [--from <built folder>] [--values <file>] [--page <folder>] [--notice <file>] [--zip] [folder]
 #   --from    copy a finished build instead of building one
 #   --values  read the switches from another file than Tools/prototype/website.json
 #   --page    take head.html, share.png and icon.png from another folder than docs/marketing/phone-page
+#   --notice  make privacy.html from another file than docs/legal/privacy-notice.md
 #   --zip     also make <folder>.zip with index.html at its top, for itch.io
 
 set -euo pipefail
@@ -36,16 +38,18 @@ refuse() {
 FROM=""
 VALUES="$REPO_ROOT/Tools/prototype/website.json"
 PAGE="$REPO_ROOT/docs/marketing/phone-page"
+NOTICE="$REPO_ROOT/docs/legal/privacy-notice.md"
 ZIP_WANTED=0
 FOLDER=""
 while (($#)); do
   case "$1" in
-    --from | --values | --page)
+    --from | --values | --page | --notice)
       [[ -n "${2:-}" ]] || refuse "$1 needs a name after it. See the top of Tools/package-web.sh."
       case "$1" in
         --from) FROM="$2" ;;
         --values) VALUES="$2" ;;
         --page) PAGE="$2" ;;
+        --notice) NOTICE="$2" ;;
       esac
       shift 2
       ;;
@@ -126,7 +130,7 @@ else
   bash "$REPO_ROOT/Tools/build-prototype.sh" "$SITE"
   echo
 fi
-"$NODE" "$HELPER" folder "$SITE" "$VALUES" "$BUILD_DIR/summary" "$ZIP_WANTED" "$PAGE"
+"$NODE" "$HELPER" folder "$SITE" "$VALUES" "$BUILD_DIR/summary" "$ZIP_WANTED" "$PAGE" "$NOTICE"
 
 if ((ZIP_WANTED)); then
   (cd "$SITE" && shopt -s dotglob && python3 -I -m zipfile -c "$BUILD_DIR/upload.zip" ./*)

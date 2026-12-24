@@ -139,7 +139,7 @@ const tests = {
 
   'every class and id motion.js looks for is still on the page'() {
     const motion = code('motion.js');
-    for (const name of ['chip', 'word', 'hot', 'phone-page', 'bubble', 'order', 'price-big', 'notice', 'ask', 'held', 'haggle', 'fills', 'spot', 'stage', 'zone', 'station', 'phone', 'screen', 'screen-body', 'off']) {
+    for (const name of ['chip', 'word', 'hot', 'phone-page', 'bubble', 'order', 'price-big', 'notice', 'ask', 'held', 'haggle', 'fills', 'spot', 'stage', 'zone', 'phone', 'screen', 'screen-body', 'off']) {
       check(new RegExp(`\\.${name}(?![\\w-])|'${name}'`).test(motion), `motion.js no longer looks for "${name}": if that is meant, take it off this test's list`);
       check(classes.has(name), `nothing on the page has the class "${name}" any more`);
     }
@@ -149,9 +149,9 @@ const tests = {
     }
     // "open" is written inside the order's class, so it is looked for where it is written.
     check(/contains\('open'\)/.test(motion) && /class="order \$\{[^}]*'open'/.test(code('phone.js')), 'an order that waits for an answer is no longer marked "open"');
+    check(motion.includes('.caller-neck') && code('callerstage.js').includes("'caller-neck'"), 'the people at the door have no ".caller-neck" to shake their head with');
     check(code('phone.js').includes('data-at="title"'), "the phone's title has no data-at=\"title\"");
     check(code('cards.js').includes('data-act="tab"'), 'the settings tabs have no data-act="tab"');
-    check(code('station.js').includes('data-part="scale"'), 'the scale screen has no data-part="scale"');
   },
 
   'panels leave in the time motion.js waits for them'() {

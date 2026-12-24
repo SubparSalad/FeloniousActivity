@@ -10,6 +10,7 @@ export const AD_SPOTS = ['off', 'ours', 'google']; // nothing, our own card for 
 
 export const ONLINE = Object.freeze({
   site: '', // the game's own address, such as https://example.com
+  maker: '', // the name you go by. The privacy notice says who runs the page
   contact: '', // the email address players can write to. It's in the privacy notice
   counter: '', // where the counts go. Empty: nothing is counted
   adSpot: 'off', // one of AD_SPOTS
@@ -26,7 +27,7 @@ export const turnedOn = (switches = ONLINE) => Object.keys(switches).filter((nam
 
 // What is wrong with a set of switches, in plain sentences. None means the page may go out with it.
 export function problems(switches = ONLINE) {
-  const { site, contact, counter, adSpot, pcGame, ageQuestion } = switches;
+  const { site, maker, contact, counter, adSpot, pcGame, ageQuestion } = switches;
   const found = [];
   const say = (wrong, what) => { if (wrong) found.push(what); };
   for (const name of Object.keys(ONLINE)) say(typeof switches[name] !== typeof ONLINE[name], `"${name}" is missing, or isn't the kind of value it should be.`);
@@ -41,7 +42,9 @@ export function problems(switches = ONLINE) {
   const why = counter ? 'The counter' : adSpot === 'google' ? "Google's ads" : '';
   say(why && !site, `${why} can't be on without "site".`);
   say(why && !contact, `${why} can't be on without "contact": the privacy notice needs it.`);
+  say(why && !maker.trim(), `${why} can't be on without "maker": the privacy notice has to say who you are.`);
+  say(adSpot === 'google', "\"adSpot\" can't be google yet: its card isn't built, and the privacy notice doesn't have its words.");
   say(adSpot === 'ours' && !pcGame, 'Our own card can\'t be on without "pcGame": it would open nothing.');
-  say(adSpot === 'google' && !ageQuestion, "Google's ads can't be on without \"ageQuestion\": this game is for adults.");
+  say(why && !ageQuestion, `${why} can't be on without "ageQuestion": nothing may be counted or shown before the player says they're an adult.`);
   return found;
 }

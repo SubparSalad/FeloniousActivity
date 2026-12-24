@@ -85,6 +85,7 @@ It takes about ten seconds and changes nothing. Give it several logs and the tes
 | It says | Usually |
 | --- | --- |
 | *The replay parts ways with the game* at a line | A table changed since the session. Play it with the tables of the build they played, with that build's commit: `bash Tools/replay-session.sh --tables a1b2c3d F1.log`. If it still disagrees, the game made a call and didn't log it. Give Claude the first line it names |
+| *The replay parts ways with the game* in a log from before 24 December 2026, at an order whose price was changed between the yes and the knock | Nothing is wrong. The price used to be fixed at the knock, and now it's fixed at the yes. That rule is in code, so `--tables` can't bring it back: check out the build they played and run the report there |
 | *Skipped or missing* | A line it couldn't read. The rest still counts |
 | *This build had no phone, jar or rent* | A log from before week 14. Only the plant and the table are in the report |
 | *Cut off mid-line* | The game crashed, or was still running. Everything up to there counts |

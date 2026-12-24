@@ -1,6 +1,6 @@
 # M16. The price at the door
 
-**The director's idea, 23 December 2026,** worked out in full. This page is the design. Steps 3 and 4 of [Build it small](#build-it-small), the rules by themselves and the lines, are built, and nothing in the game uses them yet. One small part, the price fixed at the yes, is for every version. The rest sits behind a switch that starts in the browser game, so version one (the `VersionOne` row) keeps its plain haggle. The director's words and the picks behind this page are in [Answers from the cards](../to-review/open-choices.md#prices-discounts-and-fat-bags) and [To review: price haggling](../to-review/price-haggling.md).
+**The director's idea, 23 December 2026,** worked out in full. This page is the design. Steps 1, 3 and 4 of [Build it small](#build-it-small) are built. Step 1, the price fixed at the yes, is for every version, and the selling model and the browser game do it now. Steps 3 and 4, the rules by themselves and the lines, aren't used by the game yet. The rest sits behind a switch that starts in the browser game, so version one (the `VersionOne` row) keeps its plain haggle. The director's words and the picks behind this page are in [Answers from the cards](../to-review/open-choices.md#prices-discounts-and-fat-bags) and [To review: price haggling](../to-review/price-haggling.md).
 
 **In one line:** you name a price and they say yes, and now and then somebody tries to change it anyway; and because you filled the bag, you know better than they do whether they have a point.
 
@@ -308,7 +308,7 @@ What that says:
 | You close the door in the middle of a push | You held, and you lost them |
 | The run is lost, or you're caught, in the middle of a haggle | The order ends with the run, as today |
 | An old save has orders without a `HaggleDice` | Those orders never push, and holding uses the old roll. New orders are normal |
-| An old save has a yes without a price | The price is fixed at the knock, as today |
+| An old save has a yes without a price | The price is fixed at the knock, as it was before step 1 |
 | A row is missing or a number is nonsense | The table check fails before it ships. In play, that reason is never picked |
 | Two players answer the same push | The server takes the first and tells the second it's settled |
 
@@ -349,7 +349,7 @@ Smallest first. "Waits for" is the only order that matters, so steps that don't 
 
 | Step | What the player gets | Files it touches | Waits for | Size |
 | --- | --- | --- | --- | --- |
-| 1. The deal sticks | The price is fixed at the yes. The price page says "from your next yes" | `EconomyModel.cpp`, `EconomyModelTests.cpp`, `FuzzSellTests.cpp`; browser: `Game.cpp` (the order card and the sale use the phone's price today), `phone.js`, `scenarios.mjs` | Nothing | Easy |
+| 1. The deal sticks *Built* | The price is fixed at the yes. The price page says "from your next yes" | `EconomyModel.cpp`, `EconomyModelTests.cpp`, `FuzzSellTests.cpp`; browser: `Game.cpp` (the order card and the sale use the phone's price today), `phone.js`, `scenarios.mjs` | Nothing | Easy |
 | 2. The bag says its weight | "3.1 g, 0.4 under" on the bag in your hand | Browser only: `main.js` and a new test file. The game already sends the weight | Nothing | Easy |
 | 3. The rules by themselves *Built* | Nothing yet: the reasons, rolls and prices as a small model with tests | New `Haggle.h`, `Haggle.cpp`, `HaggleColumns.h`, `HaggleRows.h`, `HaggleTests.cpp`, `HaggleData.h`, `DT_HaggleReasons`, `DT_HaggleRules`; columns in `DT_Customers`; `EconomyDataRows`, `Data/README.md` | Nothing | Medium |
 | 4. The lines *Built* | Nothing yet: what each regular says for each reason | `DT_Barks.csv`, `Data/Story/README.md` | Nothing | Medium |
@@ -362,6 +362,8 @@ Smallest first. "Waits for" is the only order that matters, so steps that don't 
 | 11. The same in Unreal | The door and phone screens in the editor, with the two debug commands | `EconomyComponent`, `DebugRoom.cpp`, the build guide for weeks 14 to 18 | 9 | Medium |
 
 Steps 1 to 4 can all start at once. A step that adds a column or a save value also updates the lists the checks read (`row-structs.md`, `SaveCoverageLists.h`, `SaveRanges.txt`).
+
+**A small job of its own, left over from step 1:** the browser's price lesson, "Look at your bud, then name a price" (`core/Lessons.cpp`), comes when the first bag of your own bud is sealed, which is now after that order's yes. It should come when the harvest is ready to sell instead.
 
 ## Done when
 

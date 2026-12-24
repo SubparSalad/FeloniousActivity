@@ -22,14 +22,14 @@ console.log(`  ✓ All ${Object.keys(ONLINE).length} switches are off: ${Object.
 
 // ---- A set that can't go out is refused, with the reason
 
-const ready = { site: 'https://example.com', contact: 'hello@example.com', counter: 'https://count.example.com/count', adSpot: 'google', pcGame: 'https://store.example.com/app/1', ageQuestion: true };
+const ready = { site: 'https://example.com', maker: 'Somebody', contact: 'hello@example.com', counter: 'https://count.example.com/count', adSpot: 'ours', pcGame: 'https://store.example.com/app/1', ageQuestion: true };
 check(problems(ready).length === 0, `A complete set was refused: ${problems(ready).join(' ')}`);
 check(turnedOn(ready).length === Object.keys(ONLINE).length, 'A complete set has a switch that reads as off');
 check(problems({ ...ONLINE, adSpot: 'ours', pcGame: ready.pcGame }).length === 0, 'Our own card was refused, although it knows what to open');
 const REFUSED = [ // what is changed in the complete set, and a word of the reason
   [{ site: 'http://example.com' }, 'site'], [{ site: 'https://example.com/play' }, 'site'], [{ site: '' }, 'site'],
-  [{ contact: 'example.com' }, 'contact'], [{ contact: '' }, 'contact'], [{ counter: 'count.example.com' }, 'counter'],
-  [{ adSpot: 'everywhere' }, 'adSpot'], [{ adSpot: 'ours', pcGame: '' }, 'pcGame'], [{ pcGame: 'steam' }, 'pcGame'],
+  [{ contact: 'example.com' }, 'contact'], [{ contact: '' }, 'contact'], [{ maker: ' ' }, 'maker'], [{ adSpot: 'off', ageQuestion: false }, 'ageQuestion'], [{ counter: 'count.example.com' }, 'counter'],
+  [{ adSpot: 'everywhere' }, 'adSpot'], [{ adSpot: 'google' }, 'adSpot'], [{ adSpot: 'ours', pcGame: '' }, 'pcGame'], [{ pcGame: 'steam' }, 'pcGame'],
   [{ ageQuestion: false }, 'ageQuestion'], [{ ageQuestion: 'yes' }, 'ageQuestion'], [{ counter: undefined }, 'counter'], [{ popups: true }, 'popups'],
 ];
 for (const [change, word] of REFUSED) {

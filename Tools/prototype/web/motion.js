@@ -7,6 +7,8 @@
 // `translate`, `scale` and opacity alone, so a phone's graphics chip can do it, and it never holds
 // up a tap: a card on its way in already works, and one on its way out lets every tap through.
 //
+// The movements that belong to one thing alone, such as a leaf falling at a snip, are in moments.js.
+//
 // It is fetched at the first touch (juice.js), so the title screen doesn't wait for it. How a place
 // moves is in docs/visual-style.md, "How things move". With camera movement on Reduced, a press
 // still lights up and nothing moves.
@@ -14,6 +16,7 @@
 // A new place needs nothing for the light under the finger. To let a picture in it give way as
 // well, put data-touch="<the id of the thing>" on the box that holds the picture.
 
+import { inFront, startMoments } from './moments.js';
 import { calm, styles } from './stage.js';
 
 export const PRESS = { downMs: 70, leastMs: 70, backMs: 170, givePx: 5, sinkPx: 2.5 };
@@ -60,6 +63,10 @@ export const PICTURES_OF = {
   scale: ['', 'scale'],
   jar: ['', 'jar'],
 };
+
+// Who shakes their head when the game says no to a tap on a thing that looked ready, such as handing
+// over a bag that is too light: the caller, and the bag that stays in your hand.
+const SAYS_NO = { gap: '.stage:not([hidden]) .caller-neck, [data-part="caller"]' };
 
 // ---- Moving things
 
@@ -111,6 +118,8 @@ function boxOf(node) {
 
 const PRESSABLE = 'button, [role="button"], [data-thing], input[type="range"]';
 const presses = new Map(); // a finger, or the keyboard -> what it has hold of
+let moments = null;       // the movements of single things (moments.js)
+let refusedAt = 0;        // when the game last said no in a message
 
 // The light that lies over a thing in the room while a finger is on it.
 function light(section, box, kind) {
@@ -157,6 +166,7 @@ function pressThing(node, press) {
   press.pictures = picturesOf(section, id);
   if (!calm()) press.held = press.pictures.map((one) => moves(one, [{ translate: '0 0' }, { translate: `0 ${PRESS.sinkPx}px` }], PRESS.downMs, 'ease-out', 'forwards'));
   press.words = () => wordsIn(section, word());
+  if (!press.refused) press.endHold = moments.hold(id, section, press.pictures);
 }
 
 function pressButton(node, press) {
@@ -194,7 +204,8 @@ function buttonNow({ node, homes, data }) {
 const NO = [0, -5, 4, -3, 2, 0].map((x) => ({ translate: `${x}px 0` }));
 
 function comeBack(one, cancelled) {
-  const says = one.refused && !cancelled && !calm() ? 'no' : '';
+  const refused = one.refused || (one.pictures && refusedAt >= one.since);
+  const says = refused && !cancelled && !calm() ? 'no' : '';
   for (const node of one.lights || []) {
     const gone = moves(node, [{ opacity: 1 }, { opacity: 0 }], PRESS.backMs, 'ease-out', 'forwards');
     if (gone) gone.onfinish = () => node.remove();
@@ -204,7 +215,11 @@ function comeBack(one, cancelled) {
   // A quick second tap has it already: it is down again, and stays so.
   if ([...presses.values()].some((other) => other.node === one.node)) return;
   if (one.pictures) {
-    if (says) for (const node of [...one.pictures, one.words()]) moves(node, NO, 260, 'linear');
+    if (says) {
+      const who = SAYS_NO[one.node.dataset.thing];
+      const others = who && !one.refused ? [...document.querySelectorAll(who), document.querySelector('#handbar .held')] : [];
+      for (const node of [...one.pictures, ...others, one.words()]) moves(node, NO, 260, 'linear');
+    }
     else if (one.held.length) for (const node of one.pictures) moves(node, [{ translate: `0 ${PRESS.sinkPx}px` }, { translate: '0 0' }], one.warm ? 320 : 240, one.warm ? SPRINGY : HEAVY);
     return;
   }
@@ -222,6 +237,7 @@ function letGo(key, cancelled) {
   const one = presses.get(key);
   if (!one) return;
   presses.delete(key);
+  if (one.endHold) one.endHold();
   if (cancelled) { comeBack(one, true); return; }
   requestAnimationFrame(() => {
     const node = one.data && buttonNow(one);
@@ -262,10 +278,11 @@ const FROM_BELOW = { phone: 40, 'note-view': 26, station: 18 };
 const fromBelow = (screen) => FROM_BELOW[screen.classList[0]] || 14;
 
 function watchPanel(host) {
-  let up = host.hidden ? null : host.lastElementChild; // the screen that was in it at the last look
+  let up = host.hidden ? null : inFront(host.children); // the screen that was in it at the last look
+  if (up) moments.screenUp(up, false);
   watch(host, { childList: true, attributes: true, attributeFilter: ['hidden'] }, () => {
     const before = up;
-    up = host.hidden ? null : [...host.children].reverse().find((one) => !one.classList.contains('leaving')) || null;
+    up = host.hidden ? null : inFront(host.children);
     if (up === before) return;
     const gone = before && !before.isConnected ? before : null;
     if (!up) {
@@ -280,7 +297,7 @@ function watchPanel(host) {
     if (gone) fadeAway(gone, boxOf(host), { layer: host.id === 'full' ? 11 : 7 });
     arrive(up, { y: fromBelow(up), from: before ? 0 : 1 });
     if (up.classList.contains('phone')) watchPhone(up);
-    if (up.classList.contains('station')) watchScale(up);
+    moments.screenUp(up, !before);
   });
 }
 
@@ -317,20 +334,6 @@ function watchPhone(phone) {
     } else if (news.kind === 'answered') arrive(page.querySelectorAll('.order')[news.order], { y: 5, from: 0.3, ms: 200 });
     else if (news.kind === 'price' && !calm()) moves(page.querySelector('.price-big'), [{ scale: 1.07, offset: 0 }], 160);
     else if (news.kind === 'notice') arrive(page.querySelector('.notice'), { y: -10 });
-  });
-}
-
-// The scale gives a little under every grab that lands on it.
-const scales = new WeakSet();
-function watchScale(station) {
-  const scale = station.querySelector('[data-part="scale"]');
-  if (!scale || scales.has(scale)) return;
-  scales.add(scale);
-  let reading = scale.textContent;
-  watch(scale, { childList: true }, () => {
-    const changed = scale.textContent !== reading;
-    reading = scale.textContent;
-    if (changed && !calm()) moves(scale, [{ translate: '0 0' }, { translate: '0 3px', offset: 0.3 }, { translate: '0 0' }], 180, 'ease-out');
   });
 }
 
@@ -381,6 +384,7 @@ function watchShown(node, how) {
   let shown = node && !node.hidden;
   watch(node, { attributes: true, attributeFilter: ['hidden'], childList: true }, () => {
     const news = !node.hidden;
+    if (news && node.id === 'toast') refusedAt = performance.now();
     if (news) arrive(node, shown ? { ...how, from: 0.4, y: how.y / 2 } : how);
     shown = news;
   });
@@ -411,6 +415,7 @@ export async function startMotion() {
   // Without its styles what leaves would push the room about, so then the game stays as it was.
   await styles('motion.css');
   if (!getComputedStyle(document.documentElement).getPropertyValue('--motion')) return;
+  moments = startMoments({ moves, dark, watch, NO, EASE, HEAVY });
   listen();
   watchTaps();
   for (const id of ['overlay', 'full']) watchPanel(byId(id));
