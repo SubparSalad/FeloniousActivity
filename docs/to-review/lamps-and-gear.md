@@ -57,3 +57,10 @@ Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md).
 - **The third pot comes later,** in its own change, because the shelf and box have to move out of its place first.
 - **Where the shelf's things go with three pots:** onto the floor, soil and seeds left of the closet, jar and plant food at its right. The design said the table, which would have added a walk to the table each time you sow. The other way: move them to the table and render them there.
 - **The wet-buds warning** shows on the pot you last tapped only when there are several, or three long labels cover the plants. The other way: on every ripe pot.
+
+## Picks made while putting the second lamp on the page (step 8)
+
+- **One "Drag up or down" word for both lamps,** by the left one. The other way: one on each.
+- **One distance tag,** by the lamp you last dragged. The other way: a tag on each, which crowds the top of a small phone.
+- **With two lamps the shelf and box go too,** and what stood on them is on the floor, because the lit corner has pictures for the middle lamp only. The other way: render the corner lit by the pair, for a longer download.
+- **The Sandbox gives the pair together with three pots.** The other way: a button for two lamps over one pot.

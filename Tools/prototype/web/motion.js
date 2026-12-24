@@ -165,7 +165,7 @@ function pressThing(node, press) {
   press.warm = section.dataset.spot === 'closet' && id !== 'closet-door';
   press.lights = [];
   // The lamp is dragged about, and its light can't be left behind on the wall.
-  if (hot && id !== 'lamp') press.lights.push(light(section, hot.firstElementChild.getBoundingClientRect(), press.warm ? 'warm' : ''));
+  if (hot && !/^lamp2?$/.test(id)) press.lights.push(light(section, hot.firstElementChild.getBoundingClientRect(), press.warm ? 'warm' : ''));
   if (words) press.lights.push(light(section, words.getBoundingClientRect(), 'on-words'));
   press.pictures = picturesOf(section, id);
   if (!calm()) press.held = press.pictures.map((one) => moves(one, [{ translate: '0 0' }, { translate: `0 ${PRESS.sinkPx}px` }], PRESS.downMs, 'ease-out', 'forwards'));

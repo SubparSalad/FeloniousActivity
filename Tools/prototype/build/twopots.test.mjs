@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { open } from './robot.mjs';
 import { createCloset } from '../web/closet.js';
-import { focused, namingThePot, potsOf, secondPlanted, tallestCm } from '../web/pots.js';
+import { crowded, focused, namingThePot, potDx, potsOf, secondPlanted, tallestCm } from '../web/pots.js';
 import { seen } from '../web/friends/seen.js';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
@@ -125,4 +125,23 @@ assert.equal(secondPlanted(one, view()), true, 'the second one says it');
 assert.equal(secondPlanted(view(), view()), false, 'and only as it goes in');
 assert.equal(secondPlanted({ phase: 'title' }, view()), false, 'not for a saved run being opened');
 
-console.log(`two and three pots on the page: all good (${done.length} taps)`);
+// A second lamp: two things to drag, side by side, each sending its own height. `view.lamp` is the one in hand.
+send('own Lamp_GC75 1');
+assert.deepEqual(whole.lamps.map((one) => one.key), ['Lamp1', 'Lamp2']);
+assert.ok(crowded(view()), 'the pictures of a pair light no corner, so its things are on the floor');
+const hung = () => whole.lamps.map((one) => Math.round(one.heightCm));
+const lamps = () => things().filter((thing) => thing.mode === 'drag');
+assert.deepEqual(lamps().map((thing) => [thing.id, thing.name]), [['lamp', 'Left lamp'], ['lamp2', 'Right lamp']]);
+const [left, right] = lamps();
+assert.ok(apart(left.box, right.box), `the two lamps are two places to touch (${left.box} and ${right.box})`);
+assert.equal(right.shared, true, 'one chip does for both');
+const before = hung();
+send(`lamp ${before[1] + 10} Lamp2`);
+send('lamp end');
+assert.deepEqual(hung(), [before[0], before[1] + 10], 'only the lamp that was moved moved');
+const hand = focused(whole, inHand, 'Lamp2');
+assert.equal(hand.lamp.heightCm, whole.lamps[1].heightCm);
+assert.equal(hand.lampDx, potDx(whole.lamps[1]));
+assert.ok(Math.abs((hand.lamp.heightCm - hand.lamp.gapCm) - (whole.lamp.heightCm - whole.lamp.gapCm)) < 0.01, 'both stop on the same plant');
+
+console.log(`two and three pots and two lamps on the page: all good (${done.length} taps)`);
