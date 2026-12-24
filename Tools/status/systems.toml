@@ -728,8 +728,8 @@ design = ["docs/proposals/lamps-and-gear.md#regulars-order-bigger-bags"]
 code = ["Economy"]
 tests = ["BiggerBagsTests.cpp", "BiggerBagOrderTests.cpp"]
 coming = ["numbers"]
-next = "The text and the bigger bag on the page, and switching it on"
-short = "Built with its save, and switched off until the page can show it"
+next = "Play weeks three to five and see how often an order is too big to fill"
+short = "Playable in the browser game, from day 15"
 
 [[system]]
 name = "The last tenant was you"

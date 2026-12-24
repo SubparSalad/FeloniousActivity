@@ -96,6 +96,9 @@ export function baggies(left) {
 
 // A sealed bag. The label has the product and the size, never the weight:
 // whether it came out light is for the customer to find out.
+// How much bigger a half or an ounce is drawn than the small bags, to sit beside them.
+export const bagScale = (grams) => (grams >= 28 ? 1.3 : grams >= 14 ? 1.15 : 1);
+
 export function bag(product, sizeName, scale = 1, grade = '') {
   const lines = labelLines(product);
   // The name is in Ash's hand (--hand, web/kit.css), whose letters are narrower and lower than the

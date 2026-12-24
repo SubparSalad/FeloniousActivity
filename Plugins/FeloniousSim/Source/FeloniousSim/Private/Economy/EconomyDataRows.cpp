@@ -139,9 +139,17 @@ namespace EconomyRows
 		// Bills always follow the preset; the other rows can be tried at a later version.
 		const int32 RowsVersion = PlayAsVersion > 0 ? PlayAsVersion : Rules.DemoVersion;
 
+		// A slice can bring a size in early: the half and the ounce, for regulars who order bigger bags.
+		const std::string Slices = TCHAR_TO_UTF8(*Rules.Slices);
 		TArray<FName> SizeNames;
-		for (const TPair<FName, const FPackageSizeRow*>& Pair : RowsInVersion<FPackageSizeRow>(PackageSizes, RowsVersion))
+		for (const TPair<FName, uint8*>& Found : PackageSizes->GetRowMap())
 		{
+			const FPackageSizeRow* Row = reinterpret_cast<const FPackageSizeRow*>(Found.Value);
+			if (Row == nullptr || !PresetRows::InPlay(Row->Version, std::string(TCHAR_TO_UTF8(*Row->Slice)), RowsVersion, Slices))
+			{
+				continue;
+			}
+			const TPair<FName, const FPackageSizeRow*> Pair(Found.Key, Row);
 			EconomySim::FPackageSize Size;
 			Size.Name = TCHAR_TO_UTF8(*Pair.Key.ToString());
 			Size.Grams = Pair.Value->Grams;
@@ -198,7 +206,6 @@ namespace EconomyRows
 
 		// Row names are the plant sim's grades, in EProductGrade order.
 		const UEnum* GradeEnum = StaticEnum<EProductGrade>();
-		const std::string Slices = TCHAR_TO_UTF8(*Rules.Slices);
 		for (const TPair<FName, uint8*>& Found : GradePrices->GetRowMap())
 		{
 			const FGradePriceRow* Price = reinterpret_cast<const FGradePriceRow*>(Found.Value);
