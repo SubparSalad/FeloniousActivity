@@ -99,6 +99,17 @@ const tests = {
     }
   },
 
+  'with no deal they stay until they have said why'() {
+    for (const who of names) {
+      const steps = goodbye(who, 'WalkedAway', '');
+      const why = steps.findIndex((step) => step.hear);
+      check(why >= 0 && steps[why].key && steps.slice(0, why + 1).every((step) => !step.walk && !step.body), `${who} stands there, facing you, while they say it`);
+      check(TALKS[steps[why].head], `${who}: the face they say it with can move its mouth`);
+      check(steps.slice(why + 1).some((step) => step.walk), `${who} goes afterwards`);
+      for (const [how, bag] of HOWS) if (how !== 'WalkedAway') check(!goodbye(who, how, bag).some((step) => step.hear), `${who} doesn't hang about after "${how}"`);
+    }
+  },
+
   'nobody keeps you waiting'() {
     for (const who of names) {
       const { pace, breath, blink, every } = PEOPLE[who];
@@ -132,10 +143,11 @@ const tests = {
   },
 
   'what just happened reaches the right person'() {
-    const say = (row, where = 'door') => ({ cue: 'Say', where, line: { row } });
+    const say = (row, where = 'door') => ({ cue: 'Say', where, line: { row, speaker: row.split('_')[0] } });
     const left = (customer, how) => ({ cue: 'CallerLeft', customer, how });
     check(JSON.stringify(acts([{ cue: 'Cash', cents: 1 }, say('Lenny_Thanks_01'), say('Lenny_LightBag_02'), left('Lenny', 'Sold'), left('Kai', 'WalkedAway')]))
-      === JSON.stringify([{ do: 'goodbye', who: 'Lenny', how: 'Sold', bag: 'light' }, { do: 'goodbye', who: 'Kai', how: 'WalkedAway', bag: '' }]), 'a light bag belongs to whoever left with it');
+      === JSON.stringify([{ do: 'goodbye', who: 'Lenny', how: 'Sold', bag: 'light', lines: 2 }, { do: 'goodbye', who: 'Kai', how: 'WalkedAway', bag: '', lines: 0 }]), 'a light bag belongs to whoever left with it');
+    check(acts([say('Kai_BudWeak_01'), say('Nadia_DoorHello_01'), say('Kai_TooExpensive_01'), say('Kai_Waiting_01', 'phone'), left('Kai', 'WalkedAway')])[0].lines === 2, 'they wait for their own lines at the door, not for a text or for somebody else');
     check(acts([say('Kai_LightBag_01', 'phone'), left('Kai', 'Sold')])[0].bag === '', "a text about a light bag isn't said at the door");
     check(acts([]).length === 0 && acts([{ cue: 'Say' }]).length === 0, 'nothing happened');
   },

@@ -2,10 +2,11 @@
 // how long, and where they stand. No page and no pictures in here, only lists of steps, so a test can
 // read them (Tools/prototype/build/caller.test.mjs). callerstage.js plays them.
 //
-// A step is { ms, body, head, walk, x, key }. Left out means "as it was". `walk` shows the whole person
+// A step is { ms, body, head, walk, x, key, hear }. Left out means "as it was". `walk` shows the whole person
 // turned, and a `body` or `head` after it brings them back to face you. `x` is how far they stand from
 // the middle of the gap, in scene units. `key` marks the steps that tell the story: with Camera
-// movement on Reduced only those are shown, one after the other, with nothing in between.
+// movement on Reduced only those are shown, one after the other, with nothing in between. A step marked
+// `hear` lasts as long as they are still saying something, and never less than its `ms`.
 
 // Everybody moves at their own pace. `every` is the wait between two small habits and `blink` between
 // two blinks, both in seconds, from the least to the most. `idle` says what they do while they wait and
@@ -116,6 +117,8 @@ export const haggle = () => [
 export function goodbye(who, how, bag) {
   const { reach } = PEOPLE[who];
   if (how === 'Sold') return [...take(reach), ...(bag === 'light' ? letDown() : pleased()), ...walkOff()];
+  // No deal, whoever said no: they stay where they are and say why, and only then slump and go.
+  if (how === 'WalkedAway') return [{ head: 'letdown1', ms: 170 }, { head: 'letdown2', ms: 900, key: true, hear: true }, { body: 'slump', ms: 460, key: true }, ...walkOff()];
   return [{ head: 'letdown1', ms: 170 }, { head: 'letdown2', body: 'slump', ms: 900, key: true }, ...walkOff()];
 }
 
@@ -154,9 +157,17 @@ export function mouths(text) {
 export function acts(cues) {
   const list = [];
   let bag = '';
+  let lines = [];   // who said each thing at the door since the last one left
   for (const cue of cues) {
-    if (cue.cue === 'Say' && cue.where === 'door' && /_LightBag/.test(cue.line?.row ?? '')) bag = 'light';
-    if (cue.cue === 'CallerLeft') { list.push({ do: 'goodbye', who: cue.customer, how: cue.how, bag }); bag = ''; }
+    if (cue.cue === 'Say' && cue.where === 'door') {
+      if (/_LightBag/.test(cue.line?.row ?? '')) bag = 'light';
+      lines.push(cue.line?.speaker);
+    }
+    if (cue.cue === 'CallerLeft') {
+      list.push({ do: 'goodbye', who: cue.customer, how: cue.how, bag, lines: lines.filter((who) => who === cue.customer).length });
+      bag = '';
+      lines = [];
+    }
   }
   return list;
 }

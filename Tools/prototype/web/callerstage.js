@@ -16,6 +16,8 @@ import { calm, loadSheet, make, openStage, sharedStyles, sprite, styles } from '
 
 const FADE_MS = 90;       // one picture into the next
 const MOUTH_MS = 45;      // a mouth is quicker
+const SHUT_MS = 400;      // a moment with the mouth shut after the last word, before they turn to go
+const LOOK_MS = 300;      // how often somebody waiting to go looks whether they have said it all
 const between = ([least, most]) => 1000 * (least + (most - least) * Math.random());
 
 // A box that shows one picture of a sheet after another, each fading in over the last.
@@ -153,6 +155,10 @@ export async function createCallerStage(stage) {
   let blinkTimer = 0;
   let mouthTimer = 0;
   let beats = [];
+  let said = 0;              // lines said at the top of the screen so far
+  let quietAt = 0;           // when a mouth will have finished the newest of them
+  let owed = 0;              // the count of lines at which whoever is leaving has said theirs
+  let held = 0;              // while the step that waits for that is on: the soonest it can end. 0 otherwise
   let last = 0;              // the newest cue that was dealt with
   let status = '';
   let open = false;
@@ -169,6 +175,7 @@ export async function createCallerStage(stage) {
     beats = [];
     mouth = lids = '';
     leaving = fidgeting = false;
+    held = 0;
   }
 
   function enter(name, how) {
@@ -191,6 +198,7 @@ export async function createCallerStage(stage) {
   }
 
   function next() {
+    held = 0;
     const step = steps.shift();
     if (!step) { settled(); return; }
     // Somebody behind them, or a second thing to do: they hurry.
@@ -203,6 +211,18 @@ export async function createCallerStage(stage) {
     draw(Math.min(ms * 0.7, FADE_MS));
     if (step.x !== undefined) people.get(who).stand(step.x, calm() ? 0 : ms);
     stepTimer = setTimeout(next, ms);
+    if (step.hear) { held = performance.now() + ms; wait(); }
+  }
+
+  // They go once they have said it all. A line that was still to come and has been dropped (a pause
+  // clears the top of the screen) isn't waited for. Nor is anything with somebody behind them: the
+  // door's buttons are that one's already.
+  function wait() {
+    clearTimeout(stepTimer);
+    const now = performance.now();
+    const saying = beats.length || (said < owed && document.querySelector('#captions .speech'));
+    if (saying && !todo.length) { stepTimer = setTimeout(wait, LOOK_MS); return; }
+    stepTimer = setTimeout(next, Math.max(0, held - now, todo.length ? 0 : quietAt - now));
   }
 
   // Out of steps: gone, on to the next thing, or waiting again.
@@ -219,12 +239,14 @@ export async function createCallerStage(stage) {
     if (act.who !== who) enter(act.who, []);
     if (act.do === 'haggle') { play(haggle()); return; }
     leaving = true;
+    owed = act.owed;
     play(goodbye(who, act.how, act.bag));
   }
   function ask(act) {
     if (steps.length || leaving) todo.push(act);
     else { start(act); return; }
-    if (fidgeting) { clearTimeout(stepTimer); next(); }
+    if (held) wait();
+    else if (fidgeting) { clearTimeout(stepTimer); next(); }
   }
 
   // ---- Small things nobody asked for
@@ -253,10 +275,15 @@ export async function createCallerStage(stage) {
 
   // Their line is up: the mouth says it, for as long as a mouth would take.
   function talk(text) {
-    if (!who || calm()) return;
-    beats = mouths(text);
-    clearTimeout(mouthTimer);
-    speakOn();
+    const words = mouths(text);
+    said += 1;
+    quietAt = performance.now() + words.reduce((sum, [, ms]) => sum + ms, SHUT_MS);
+    if (who && !calm()) {
+      beats = words;
+      clearTimeout(mouthTimer);
+      speakOn();
+    }
+    if (held) wait();
   }
   function speakOn() {
     if (!who) return;
@@ -288,7 +315,8 @@ export async function createCallerStage(stage) {
     open = door.open;
     if (!open) { hide(); todo = []; before = status = ''; return; }
 
-    for (const act of acts(cues)) if (ready(act.who)) ask(act);
+    // This runs before the lines of the same moment come up at the top, so the count to wait for is ahead.
+    for (const act of acts(cues)) if (ready(act.who)) ask({ ...act, owed: said + act.lines });
     const now = door.caller?.customer ?? '';
     const known = who === now && !leaving || todo.some((act) => act.do === 'arrive' && act.who === now);
     // Whoever comes to a door that stands open walks up to it. Whoever knocked, or was drawn flat until
