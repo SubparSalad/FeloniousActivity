@@ -146,6 +146,11 @@ for (const g of [mid, again]) { tend(g, rules); g.must('sleep'); g.must('wake');
 same(again.view.pots, mid.view.pots, 'and goes on the same');
 
 
+const water = (g, index) => {
+  for (let i = 0; i < 40 && potsOf(g)[index].pot.soilWater < 0.65; i += 1) g.must(`pour 2000 Pot${index + 1}`);
+  g.must('pour end');
+};
+
 // ---- Nothing with something in it is taken away, and a later game's closet isn't half opened
 mid.refused('own Pot_11L 0', 'PotInUse');
 mid.refused('own Pot_11L 1', 'PotInUse');
@@ -175,10 +180,6 @@ const half = async () => {
   for (const line of ['new 5 P1', 'closet', 'sandbox', 'own Pot_11L 1', 'soil Pot1', 'soil Pot2', 'seed Pot1', 'lamp 140', 'lamp end']) g.must(line);
   return g;
 };
-const water = (g, index) => {
-  for (let i = 0; i < 40 && potsOf(g)[index].pot.soilWater < 0.65; i += 1) g.must(`pour 2000 Pot${index + 1}`);
-  g.must('pour end');
-};
 const alone = await half();
 const joined = await half();
 const nights = [];
@@ -190,6 +191,35 @@ for (let day = 0; day < 5; day += 1) {
   nights.push([nightLine(alone), nightLine(joined)]);
 }
 same(nights.map((pair) => pair[1]), nights.map((pair) => pair[0]), 'a second seed, or a pot still empty, changes nothing that is said of the first');
+
+// ---- A male in the second pot, beside a female: each is looked at, cut and pulled by itself
+const crossed = await game();
+for (const line of ['new 7 T1', 'sandbox', 'own Pot_11L 1', 'breeding', 'soil Pot1', 'soil Pot2']) crossed.must(line);
+const aDay = () => { if (crossed.view.door?.caller) crossed.send('middle'); crossed.must('sleep'); crossed.must('wake'); };
+aDay();
+aDay();
+while (crossed.view.clock.minute < 2 * 24 * 60 + 12 * 60) crossed.must('tick 250');
+for (const line of ['packet', 'dial 6 18', 'loose female', 'seed QuietNeighborRegular Pot1', 'loose male', 'seed QuietNeighborRegular Pot2']) crossed.must(line);
+const joints = () => potsOf(crossed).map(({ pot }) => pot.joint);
+for (let day = 0; day < 8 && !joints().every(Boolean); day += 1) {
+  for (const [index, { pot }] of potsOf(crossed).entries()) {
+    if (pot.soilLook !== 'pale') continue;
+    for (let i = 0; i < 40 && potsOf(crossed)[index].pot.soilWater < 0.75; i += 1) if (!crossed.send(`pour 250 Pot${index + 1}`).ok) break;
+    crossed.send('pour end');
+  }
+  aDay();
+}
+same(joints(), [{ male: false, open: false, looked: false }, { male: true, open: false, looked: false }], 'each pot shows its own joint');
+crossed.refused('cut Pot2', 'IsMale');
+crossed.refused('pull Pot1', 'NotAMale');
+crossed.refused('joint Pot3', 'NoSuchPot');
+crossed.must('joint Pot2');
+same(joints().map((joint) => joint.looked), [false, true], 'only the pot that was looked at');
+const reopened = await game();
+reopened.must(`resume ${crossed.save()}`);
+same(reopened.view.pots, crossed.view.pots, 'the male, the female and the look come back');
+crossed.must('pull Pot2');
+same(potsOf(crossed).map(({ pot }) => pot.planted), [true, false], 'he is pulled, she stays');
 
 // ---- A run saved with three pots and two lamps, kept from the day they were built, always opens
 const KEPT = new URL('./old-saves/2026-12-24-three-pots.save', import.meta.url);

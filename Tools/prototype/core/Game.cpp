@@ -312,6 +312,18 @@ namespace Proto
 			R.Stickers.bCounts = false; // other numbers than the game's own: nothing goes in the book
 			return;
 		}
+		if (Verb == "loose")
+		{
+			// The Sandbox's: which sex the next loose seed turns out to be.
+			const std::string Sex = WordAt(Words, 1);
+			if (R.Stickers.bCounts || (Sex != "male" && Sex != "female"))
+			{
+				Refuse("NotSandbox");
+				return;
+			}
+			R.WantedSex = Sex;
+			return;
+		}
 		if (Verb == "cross")
 		{
 			R.bOwnCross = true;
@@ -571,7 +583,7 @@ namespace Proto
 	{
 		// The pot a command is about: the one it names, or the first.
 		const int Named = Numbered(Words, "Pot", R.Pots.size());
-		if (Named < 0 && (Verb == "pick" || Verb == "look" || Verb == "soil" || Verb == "seed" || Verb == "pour" || Verb == "cut" || Verb == "clear"))
+		if (Named < 0 && (Verb == "pick" || Verb == "look" || Verb == "soil" || Verb == "seed" || Verb == "pour" || Verb == "cut" || Verb == "clear" || Verb == "joint" || Verb == "pull"))
 		{
 			Refuse("NoSuchPot");
 			return true;
@@ -622,6 +634,18 @@ namespace Proto
 			}
 			Log(SessionSim::PlantChecked(R.Pots[Chosen].Key));
 		}
+		else if (Verb == "breeding")
+		{
+			GiveLooseSeeds();
+		}
+		else if (Verb == "joint")
+		{
+			LookAtJoint(Chosen);
+		}
+		else if (Verb == "pull")
+		{
+			PullMale(Chosen);
+		}
 		else if (Verb == "soil")
 		{
 			Why = WhyNotSoil(Chosen);
@@ -642,7 +666,10 @@ namespace Proto
 				FRunPot& InPot = R.Pots[Chosen];
 				InPot.Strain = W.KindOfSeed(Row)->StrainRow;
 				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
-				InPot.Genes = GenesFor(InPot.Strain, Now());
+				const FSeedKind& Kind = *W.KindOfSeed(Row);
+				InPot.Genes = Kind.bMixed ? LooseSeed(Kind) : GenesFor(InPot.Strain, Now());
+				InPot.Line = PlantSim::FPlantLine();
+				InPot.bJointSeen = false;
 				InPot.bPlanted = true;
 				InPot.bWatered = false;
 				// A capful meant for the last plant doesn't wait for a seedling, unless another plant is standing.
@@ -663,6 +690,10 @@ namespace Proto
 				if (Chosen > 0)
 				{
 					Log(SessionSim::LampSet(InPot.Key, W.Lamp, R.LampCm, true)); // a replay hasn't seen this pot's lamp
+				}
+				if (Kind.Row == "Bagseed" && !Texted("Plumber_Seeds_01"))
+				{
+					TextScene("Plumber_Seeds_01");
 				}
 				Saved();
 			}
@@ -727,6 +758,8 @@ namespace Proto
 				R.bCapfulInCan = R.bCapfulInCan && R.Pots.size() > 1;
 				InPot.Plant = PlantSim::FPlant();
 				InPot.Genes = PlantSim::FPlantGenes();
+				InPot.Line = PlantSim::FPlantLine();
+				InPot.bJointSeen = false;
 				Log(SessionSim::PotCleared(InPot.Key));
 				Saved();
 			}
@@ -908,6 +941,8 @@ namespace Proto
 		R.bCapfulInCan = R.bCapfulInCan && R.Pots.size() > 1;
 		InPot.Plant = PlantSim::FPlant();
 		InPot.Genes = PlantSim::FPlantGenes();
+		InPot.Line = PlantSim::FPlantLine();
+		InPot.bJointSeen = false;
 		if (Tray.bOnTable && !(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
 			R.Tray = Tray.Key;
@@ -1506,6 +1541,10 @@ namespace Proto
 			{
 				SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 			}
+		}
+		for (std::size_t Index = 0; Index < R.Pots.size(); ++Index)
+		{
+			MaleAfterHour(Index);
 		}
 		DryHour();
 		Saved();
@@ -2426,9 +2465,10 @@ namespace Proto
 		// Every pot: its plant is fine, or it has soil and there is no seed left to put in it.
 		const bool bPotsAreFine = std::all_of(R.Pots.begin(), R.Pots.end(), [this](const FRunPot& InPot)
 		{
+			const bool bMale = IsMalePlant(static_cast<std::size_t>(&InPot - R.Pots.data())); // ripe or not, there is nothing to cut on him
 			const PlantSim::FPlant& Plant = InPot.Plant;
 			return InPot.bPlanted ? Plant.Water >= W.PlantRules->WaterComfortMin && Plant.Stage != PlantSim::EStage::Dead
-					&& Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe && !InPot.HasFlowersToPick()
+					&& (bMale || (Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe)) && !InPot.HasFlowersToPick()
 				: InPot.bSoil && SeedsLeft() == 0;
 		});
 		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
@@ -2491,7 +2531,7 @@ namespace Proto
 	{
 		const auto IsOneOf = [&Verb](std::initializer_list<const char*> Verbs) { return std::find(Verbs.begin(), Verbs.end(), Verb) != Verbs.end(); };
 		const bool bByFeel = (Verb == "pour" || Verb == "lamp") && What != "end";
-		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash" });
+		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash", "joint", "pull" });
 		if (bByFeel || bInCloset)
 		{
 			return R.bClosetOpened && !R.Closet.bDoorOpen ? "ClosetShut" : bInCloset && !RoomIsLit() && !LampIsOn() ? "Dark" : "";
@@ -2561,6 +2601,10 @@ namespace Proto
 
 	std::string FGame::WhyNotCut(std::size_t Pot) const
 	{
+		if (IsMalePlant(Pot))
+		{
+			return "IsMale"; // he makes no buds: pull him or leave him
+		}
 		return R.Pots[Pot].bPlanted && PlantSim::CanHarvest(R.Pots[Pot].Plant) ? "" : "NothingToCut";
 	}
 

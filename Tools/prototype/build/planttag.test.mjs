@@ -22,7 +22,8 @@ const stages = [...naming.matchAll(/return "(\w+)";/g)].map((found) => found[1])
 assert.ok(stages.length >= 7, `the game's stages were found (${stages.join(', ')})`);
 
 // Both packets, every stage.
-assert.deepEqual(rules.seeds.map((seed) => seed.displayName), ['Northern Lights Auto', 'Maui Wowie']);
+// The last two are the loose seeds, which only the Sandbox gives out (loose-seeds.test.mjs).
+assert.deepEqual(rules.seeds.map((seed) => seed.displayName), ['Northern Lights Auto', 'Maui Wowie', 'Afghan Kush', 'Bagseed']);
 for (const seed of rules.seeds) {
   for (const stage of stages) {
     const facts = tagFacts({ strain: seed.strain, stage }, rules.seeds);

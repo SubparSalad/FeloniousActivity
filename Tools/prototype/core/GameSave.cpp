@@ -11,6 +11,7 @@
 
 #include "Game.h"
 
+#include "Saving/CrossBookSave.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/LampSaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -88,6 +89,8 @@ namespace Proto
 			// Save note: 370 arrived with the closet's door, the room's switch and the dial. It is left out while
 			// it holds what a save without it gives (ClosetAsBefore), so those runs save the same bytes.
 			Closet = 370,       // numbers 1 to 5: the door, the switch, lit this hour, the lamp's hour on and off
+			// Breeding's block is 300 to 319 (docs/proposals/save-plan.md). Left out until somebody looks.
+			JointSeen = 301,    // the close look at the joints of the plant now in the pot
 		};
 
 		// The closet of a run whose page had no door to shut, no switch and no dial: once opened it stays
@@ -153,7 +156,7 @@ namespace Proto
 					}
 				}
 				// A line that has left the table since then has nothing to show.
-				if (W.Bark(Message.Said.Row) != nullptr)
+				if (W.Bark(Message.Said.Row) != nullptr || W.SceneRow(Message.Said.Row) != nullptr)
 				{
 					Messages.push_back(Message);
 				}
@@ -286,6 +289,7 @@ namespace Proto
 			case SaveSim::Section::Money: return "Money";
 			case SaveSim::Section::Orders: return "Orders";
 			case SaveSim::Section::Bills: return "Bills";
+			case SaveSim::Section::CrossBook: return "CrossBook";
 			default: return "Other";
 			}
 		}
@@ -312,6 +316,7 @@ namespace Proto
 			Pot.RulesRow = W.PlantRulesRow;
 			Pot.Plant = InPot.Plant;
 			Pot.Genes = InPot.Genes;
+			Pot.Line = InPot.Line;
 			if (Held(SeatSim::EThing::Can) && static_cast<int>(Index) == R.PourPot)
 			{
 				// A pour in progress counts as poured, with the capful that went into the can.
@@ -377,6 +382,7 @@ namespace Proto
 			Object.WriteString(1, R.Pots[Index].Key);
 			Object.WriteBool(2, R.Pots[Index].bSoil);
 			Object.WriteBool(3, R.Pots[Index].bWatered);
+			Object.WriteBool(4, R.Pots[Index].bJointSeen);
 			Extras.WriteObject(EExtra::OtherPot, Object);
 		}
 		Extras.WriteInt64(EExtra::StoryRandom, R.Story.State);
@@ -498,6 +504,14 @@ namespace Proto
 			Closet.WriteInt32(4, R.Closet.LampOnHour);
 			Closet.WriteInt32(5, R.Closet.LampOffHour);
 			Extras.WriteObject(EExtra::Closet, Closet);
+		}
+		if (R.ThePot().bJointSeen)
+		{
+			Extras.WriteBool(EExtra::JointSeen, true);
+		}
+		if (!PlantSim::IsEmpty(R.Book))
+		{
+			Out[{ SaveSim::Section::CrossBook, "" }] = SaveSim::WriteCrossBook(R.Book);
 		}
 		const bool bOtherSeeds = std::any_of(R.Seeds.begin(), R.Seeds.end(), [this](const auto& Kind) { return Kind.first != W.Starter().Row; });
 		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(R.Closet.LampOnHour != R.Closet.LampOffHour || std::any_of(R.Pots.begin(), R.Pots.end(), [](const FRunPot& Any) { return Any.Genes.bSeeded; }) ? ExtrasVersion
@@ -734,6 +748,7 @@ namespace Proto
 					InPot.Genes = GenesFor(InPot.Strain, Loaded.Economy.Minute); // planted before this page gave it any
 				}
 				PlantSim::RestoreLine(InPot.Genes, W.Genetics.Line(InPot.Strain));
+				InPot.Line = Saved.Line;
 			}
 			return true;
 		};
@@ -742,6 +757,15 @@ namespace Proto
 			OutWhy = "NewerSave";
 			return Loaded;
 		}
+		if (const SaveSim::FSection* BookSection = Find(SaveSim::Section::CrossBook, ""))
+		{
+			if (!SaveSim::ReadCrossBook(*BookSection, Loaded.Book, Problem))
+			{
+				OutWhy = BookSection->Version > SaveSim::CrossBookVersion ? "NewerSave" : "BadSave";
+				return Loaded;
+			}
+		}
+		Extras.ReadBool(EExtra::JointSeen, Loaded.ThePot().bJointSeen); // that one is the first pot's
 		Extras.ReadBool(EExtra::Soil, Loaded.ThePot().bSoil);
 		Extras.ReadBool(EExtra::Watered, Loaded.ThePot().bWatered);
 		for (std::size_t Index = 1; Index < PotsOwned(Loaded); ++Index)
@@ -769,6 +793,7 @@ namespace Proto
 				{
 					Object.ReadBool(2, InPot.bSoil);
 					Object.ReadBool(3, InPot.bWatered);
+					Object.ReadBool(4, InPot.bJointSeen);
 				}
 			}
 			InPot.bSoil = InPot.bSoil || InPot.bPlanted;

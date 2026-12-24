@@ -117,6 +117,7 @@ namespace Proto
 			const PlantSim::FLook Look = InPot.bPlanted ? PlantSim::LookOf(InPot.Plant, StrainOf(InPot), *W.PlantRules) : PlantSim::FLook();
 			const float Water = WaterWithPour(Index);
 			const float Shown = std::clamp(Water, 0.f, 1.f);
+			const bool bMale = IsMalePlant(Index); // known from the first hour of flowering, never before
 			const bool bCanCut = InPot.bPlanted && PlantSim::CanHarvest(InPot.Plant);
 			FJson Json;
 			Json.Object().Bool("soil", InPot.bSoil).Bool("planted", InPot.bPlanted).Int("seeds", SeedsOf(W.Starter().Row));
@@ -134,6 +135,11 @@ namespace Proto
 			Json.Str("harvest", !bCanCut ? "no" : InPot.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : InPot.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
 			Json.Bool("nightLeaves", Look.bNightLeaves).Bool("maleFlowers", Look.bMaleFlowers).Fixed("malesOpen", Look.MaleFlowersOpen, LookPlaces);
 			Json.Bool("waitingForNight", Look.bWaitingForNight);
+			if (JointShows(Index))
+			{
+				Json.Object("joint").Bool("male", bMale).Bool("open", bMale && InPot.Plant.FlowerProgress >= W.GeneticsRules->PollenFromFlowerProgress)
+					.Bool("looked", InPot.bJointSeen).Close();
+			}
 			return Json.Close().Text();
 		};
 		Part("pot", PotText(0));
@@ -627,7 +633,8 @@ namespace Proto
 			Json.Object("plant").Str("strain", R.ThePot().Strain).Str("stage", StageRow(Plant.Stage)).Fixed("ageHours", Plant.AgeHours, 1);
 			Json.Fixed("water", Plant.Water, 4).Fixed("rootWetness", Plant.RootWetness, 4).Fixed("health", Plant.Health, 4).Fixed("stress", Plant.Stress, 4);
 			Json.Fixed("frame", Plant.Frame, 4).Fixed("flowerProgress", Plant.FlowerProgress, 4).Fixed("budGrams", Plant.BudGrams, 3);
-			Json.Fixed("dailyLight", Plant.LastDailyLight, 4).Close();
+			Json.Fixed("dailyLight", Plant.LastDailyLight, 4);
+			Json.Str("sex", PlantSim::IsMale(R.ThePot().Genes) ? "male" : "female").Close();
 		}
 		else
 		{

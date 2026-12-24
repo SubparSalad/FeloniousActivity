@@ -35,7 +35,7 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | `state` | `{"state":{"Plant:Pot1":"...","Batch:Tray1":"...","Money":"...","Bags:Shelf":"..."}}`: the save sections the session log starts from, as hexadecimal, for the test that replays the log. Compare them right after a `wake`, where the log's last line is the game's last minute. `Orders` holds a running sum that a replay adds up in bigger steps, so its last digit may differ. |
 | `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health, and what each regular has told about themselves: `told`, `stepsTold` of `steps`, `nextStep`, and the `toldDay` of the last one), for a designer's readout and for the test. |
 
-**Pots.** The core holds a list of pots, one for now, and saves each under its own key in the Plant section: `Plant:Pot1`. A pot in a save under another key is kept and written back as it came, and isn't grown or shown. No command or view names a pot yet: that comes with [step 5](../../docs/proposals/lamps-and-gear.md#the-build-in-small-pull-requests).
+**Pots.** The core holds a list of pots, one for now, and saves each under its own key in the Plant section: `Plant:Pot1`. A pot in a save under another key is kept and written back as it came, and isn't grown or shown. Commands and the `pots` view name a pot by that key.
 
 ### Time
 
@@ -59,7 +59,7 @@ The page never keeps its own copy of the game. After every reply it draws the vi
 
 Every action is one line. Words are separated by single spaces.
 
-A command about a pot (`soil`, `seed`, `pour`, `look`, `pick`, `cut`, `clear`) may end with its key, `Pot2`: without one it means `Pot1`, and a pot that isn't there is refused with `NoSuchPot`. `lamp <cm> Lamp2` moves the second lamp (`NoSuchLamp`). There are more pots and a second lamp only once they are owned.
+A command about a pot (`soil`, `seed`, `pour`, `look`, `pick`, `cut`, `clear`, `joint`, `pull`) may end with its key, `Pot2`: without one it means `Pot1`, and a pot that isn't there is refused with `NoSuchPot`. `lamp <cm> Lamp2` moves the second lamp (`NoSuchLamp`). There are more pots and a second lamp only once they are owned.
 
 | Line | What it asks for | Refused with |
 | --- | --- | --- |
@@ -82,6 +82,10 @@ A command about a pot (`soil`, `seed`, `pour`, `look`, `pick`, `cut`, `clear`) m
 | `trim <clean> <of>` | The mini-game ended with this many clean cuts out of `TrimCuts`. The buds land in a new tray on the table, or, where they come off wet, in the basket. | `NotTrimming`, `BadNumber`, `TooFast` |
 | `trim cancel` | Put the scissors down. The plant stays. | `NotTrimming` |
 | `clear` | Pull a dead plant out of the pot. | `NotDead` |
+| `breeding` | The Sandbox's: bag seed and regular Afghan Kush, half of them male, with a text from Plumber about them. | `NotSandbox` (not after `sandbox`), `NoBreeding` (given already, or no genes in these rules) |
+| `loose male` or `loose female` | The Sandbox's: which sex the next loose seed turns out to be. | `NotSandbox` |
+| `joint` | The close look at the flowering plant's stem joints. From it on Plumber talks about a male. | `NothingPlanted`, `NotFlowering` |
+| `pull` | Pull a male out of the pot. | `NothingPlanted`, `NotAMale` |
 | `stash` | Carry the stash jar from the closet shelf to the table. What the player thinks of it comes back as a `Say` cue. | `NoStash` |
 | `phone` | Pick the phone up. It stops buzzing. | |
 | `read <contact>` | Open that thread. Its texts count as read. `contact` is the character's row name, such as `Lenny`. | `NoSuchThread` |
@@ -313,6 +317,8 @@ The first time a run meets a fault or a finish, the customer says it plainly and
 ```
 
 `seeds` is what each packet says, the starter's first. `flowersBy` is `age` for a plant that flowers by itself and `light` for one that waits for long nights. A `light` plant only grows taller while the lamp never goes off: it needs `dial`.
+
+**Loose seeds** ([your own cross](../../docs/proposals/your-own-cross.md), steps P1 and P2). In a run that has them, `pot.joint` is there from the first hour of flowering and never before: `{ "male", "open", "looked" }`. A male makes no buds, so `cut` is refused with `IsMale`. `truth` says each plant's `sex`.
 
 `tuning` is every row of [tuning.csv](tuning.csv), and before them the numbers the page needs from the game's tables, under the page's names: `PourPotSharePerSecond` and `LampStartCm`, `LampMinCm`, `LampMaxCm`, `LampStepCm` (the `WateringCan` and `Lamp_GC75` rows of `DT_Equipment`), `TrimCuts` (`Repeats` of the trim step in `DT_RecipeSteps`), and from `DT_GameRules` `PassOutHour`, `WindowDarkHour` (its `SunsetHour`), `PriceStepCents`, `NameMaxLength` (its `ProductNameMaxLength`), `PhoneRebuzzGameMinutes`, `PhoneRebuzzTimes` and `BagTextDelayGameMinutes`. `bagCents` is what a bag of that size costs at each price the slider can stop on, worked out by the selling model, so the price page never does the sum itself. `note` is the welcome note on the fridge, a [line](#lines). `jobs` is version one's rows of `DT_Achievements` that the core can count. `of` is the number to reach, or 0 where showing progress would give something away (runs in a row, "at most" jobs).
 

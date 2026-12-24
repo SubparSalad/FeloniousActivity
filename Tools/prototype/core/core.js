@@ -326,7 +326,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
 
   // Starts a sitting: a new run, or an older one that goes on, by the numbers it changed. Every
   // sitting has a log of its own, so an older one is never written over.
-  function sit(line, changes, tester) {
+  function sit(line, changes, tester, breeding = false) {
     write();
     let reply = play(line);
     // It opens, so nothing is lost by letting go of the game before it.
@@ -339,7 +339,8 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       learn('rules'); // a save goes on by the rules it was started with, a new run by the newest
       // A Sandbox run earns no stickers. Every run gets the device's book, and a new one its streak.
       const extra = [];
-      if (Object.keys(changes).length > 0) extra.push(play('sandbox'));
+      if (Object.keys(changes).length > 0 || breeding) extra.push(play('sandbox'));
+      if (breeding) extra.push(play('breeding')); // loose seeds, to try breeding out (the Sandbox's)
       bookSeen = undefined; // this run hasn't had it yet
       keepBook(extra, line.startsWith('new') ? 'book new' : 'book', line.slice('resume '.length));
       reply = { ...reply, view, changed: [...new Set([reply, ...extra].flatMap((one) => one.changed))] };
@@ -417,10 +418,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     get owner() { return storage.holder(); }, // whose word is on the device
     hasSave: () => storage.get('save') !== null,
     // phone: play at a phone's pace (Settings, Phone pace), by the Phone row of the game rules.
-    newGame({ seed, tester, numbers: changes, phone = false } = {}) {
+    newGame({ seed, tester, numbers: changes, phone = false, breeding = false } = {}) {
       const label = String(tester ?? '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'P1';
       const number = Number.isSafeInteger(seed) && seed >= 0 && seed < 1e15 ? seed : Date.now() % 1000000;
-      return sit(`new ${number} ${label}${phone ? ' phone' : ''}`, numbers.clean(changes, phone), label);
+      return sit(`new ${number} ${label}${phone ? ' phone' : ''}`, numbers.clean(changes, phone), label, breeding);
     },
     resume() {
       write(); // Continue after quitting to the title goes on from there

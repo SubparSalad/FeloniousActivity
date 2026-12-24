@@ -42,6 +42,7 @@ export function createSliders(game) {
   let sliders = []; // and the sliders as it has them
   let picks = {}; // what the sliders were left on, such as { Rent: 200 }
   let asking = false;
+  let loose = false; // whether that run also gets loose seeds (your-own-cross.md, the Sandbox's)
 
   const find = (name) => sliders.find((s) => s.name === name);
   const valueOf = ({ name, game: own }) => picks[name] ?? own;
@@ -63,7 +64,7 @@ export function createSliders(game) {
     setHtml(at('foot'), asking ? `<div class="card ask"><p>${startOverText(game.lastRun())}</p>
         <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div>
         <button class="btn quiet wide" data-act="back">Back</button></div>`
-      : '<div class="pair"><button class="btn" data-act="back">Back</button><button class="btn primary" data-act="start">Start a run with these</button></div>');
+      : '<div class="pair"><button class="btn" data-act="back">Back</button><button class="btn primary" data-act="start">Start a run with these</button></div><button class="btn quiet wide" data-act="seeds">Start one with loose seeds to breed</button>');
   }
 
   function draw() {
@@ -88,12 +89,15 @@ export function createSliders(game) {
     buttons();
   });
 
+  const ask = (seeds) => { loose = seeds; if (core.hasSave()) { asking = true; buttons(); showQuestion(root); } else game.newRun(picks, loose); };
+
   const actions = {
     back: () => game.back(),
     reset: () => { picks = {}; store.write(KEY, picks); draw(); },
     copy: (button) => copyText(forCopying(core, changed(), picks, phone), button, at('spare')),
-    start: () => { if (core.hasSave()) { asking = true; buttons(); showQuestion(root); } else game.newRun(picks); },
-    fresh: () => game.newRun(picks),
+    start: () => ask(false),
+    seeds: () => ask(true),
+    fresh: () => game.newRun(picks, loose),
     keep: () => { asking = false; buttons(); },
   };
   root.addEventListener('click', (event) => {
