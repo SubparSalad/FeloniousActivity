@@ -96,7 +96,7 @@ namespace BulkBuyerSim
 			return std::any_of(Economy.Orders.begin(), Economy.Orders.end(), [Minute](const FOrder& Order)
 			{
 				const bool bComing = Order.Status == EOrderStatus::Accepted || Order.Status == EOrderStatus::AtDoor
-					|| Order.Status == EOrderStatus::Haggling;
+					|| Order.Status == EOrderStatus::Haggling || Order.Status == EOrderStatus::Offered;
 				return bComing && !Order.bBringIt && std::abs(Order.VisitMinute - Minute) <= RegularGapMinutes;
 			});
 		}

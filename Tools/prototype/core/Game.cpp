@@ -2170,6 +2170,7 @@ namespace Proto
 		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Card.Id);
 		switch (Order != nullptr ? Order->Status : EconomySim::EOrderStatus::Planned)
 		{
+		case EconomySim::EOrderStatus::Offered: // nothing here offers less yet
 		case EconomySim::EOrderStatus::Texted: return "Texted";
 		case EconomySim::EOrderStatus::PushedByText: // at the door it is an accepted order, whose price still waits
 		case EconomySim::EOrderStatus::Accepted: return "Accepted";

@@ -23,14 +23,6 @@ using EconomySim::FPackageSize;
 
 namespace
 {
-	// ---- The design's starting values. TO MOVE INTO THE TABLES ---------------------------------
-	// Data/Economy/DT_Customers.csv: column TakesHalfChance.
-	// Everybody later than these three starts at 0.60.
-	const FPerson Lenny{ "Lenny", 0.90f };
-	const FPerson Kai{ "Kai", 0.75f };
-	const FPerson Nadia{ "Nadia", 0.35f };
-	// --------------------------------------------------------------------------------------------
-
 	const std::string& DataFolder()
 	{
 		static const std::string Folder = []
@@ -72,6 +64,15 @@ namespace
 		return 0;
 	}
 
+	// A customer of the first version, as the table has them.
+	FPerson PersonNamed(const std::string& Name)
+	{
+		static const SimTest::FEconomyData Data = SimTest::LoadEconomyData(DataFolder(), "GrowersCut");
+		const int Index = Data.CustomerIndex(Name);
+		EXPECT_TRUE(Index >= 0, "there is a customer called " + Name);
+		return Index < 0 ? FPerson() : FPerson{ Name, Data.Setup.Customers[static_cast<std::size_t>(Index)].TakesHalfChance };
+	}
+
 	// SplitMix64, so the rolls are the same on every computer.
 	double NextRoll(std::uint64_t& State)
 	{
@@ -100,10 +101,10 @@ SIM_TEST("Offering less: over 10,000 rolls every row of the design's answer tabl
 		double Takes; // as the design prints it, in percent. The rest wait
 	};
 	const FRow Rows[] = {
-		{ Lenny, 7.f, 3.5f, 90 },
-		{ Lenny, 7.f, 1.f, 26 },
-		{ Kai, 3.5f, 1.f, 43 },
-		{ Nadia, 3.5f, 1.f, 20 },
+		{ PersonNamed("Lenny"), 7.f, 3.5f, 90 },
+		{ PersonNamed("Lenny"), 7.f, 1.f, 26 },
+		{ PersonNamed("Kai"), 3.5f, 1.f, 43 },
+		{ PersonNamed("Nadia"), 3.5f, 1.f, 20 },
 	};
 	constexpr int Offers = 10000;
 	std::uint64_t Stream = 20261224;
@@ -120,11 +121,11 @@ SIM_TEST("Offering less: over 10,000 rolls every row of the design's answer tabl
 
 SIM_TEST("Offering less: a roll under the chance takes it, and any other waits")
 {
-	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, 0.0) == EAnswer::Takes, "the bottom of the roll takes it");
-	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, 0.7499) == EAnswer::Takes, "just under the chance takes it");
-	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, 0.75) == EAnswer::Waits, "at the chance waits");
-	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, std::nextafter(1.0, 0.0)) == EAnswer::Waits, "the top of the roll waits");
-	EXPECT_NEAR(TakeChance(Lenny, 7.f, 7.f), 1.0, 1e-12, "never more than certain");
+	EXPECT_TRUE(Answer(PersonNamed("Kai"), 7.f, 3.5f, 0.0) == EAnswer::Takes, "the bottom of the roll takes it");
+	EXPECT_TRUE(Answer(PersonNamed("Kai"), 7.f, 3.5f, 0.7499) == EAnswer::Takes, "just under the chance takes it");
+	EXPECT_TRUE(Answer(PersonNamed("Kai"), 7.f, 3.5f, 0.75) == EAnswer::Waits, "at the chance waits");
+	EXPECT_TRUE(Answer(PersonNamed("Kai"), 7.f, 3.5f, std::nextafter(1.0, 0.0)) == EAnswer::Waits, "the top of the roll waits");
+	EXPECT_NEAR(TakeChance(PersonNamed("Lenny"), 7.f, 7.f), 1.0, 1e-12, "never more than certain");
 }
 
 SIM_TEST("Offering less: broken numbers give an answer that costs nobody anything")
@@ -133,14 +134,14 @@ SIM_TEST("Offering less: broken numbers give an answer that costs nobody anythin
 	const float Infinity = std::numeric_limits<float>::infinity();
 	for (const float Bad : { Nan, Infinity, -Infinity, 0.f, -1.f })
 	{
-		EXPECT_TRUE(TakeChance(Lenny, Bad, 1.f) == 0.0 && TakeChance(Lenny, 7.f, Bad) == 0.0, "broken grams are no chance");
-		EXPECT_TRUE(Answer(Lenny, Bad, 1.f, 0.0) == EAnswer::Waits && Answer(Lenny, 7.f, Bad, 0.0) == EAnswer::Waits, "broken grams wait");
+		EXPECT_TRUE(TakeChance(PersonNamed("Lenny"), Bad, 1.f) == 0.0 && TakeChance(PersonNamed("Lenny"), 7.f, Bad) == 0.0, "broken grams are no chance");
+		EXPECT_TRUE(Answer(PersonNamed("Lenny"), Bad, 1.f, 0.0) == EAnswer::Waits && Answer(PersonNamed("Lenny"), 7.f, Bad, 0.0) == EAnswer::Waits, "broken grams wait");
 		EXPECT_TRUE(UrgeUsed(EAnswer::Takes, Bad, 1.f) == 0.0 && UrgeUsed(EAnswer::Takes, 7.f, Bad) == 0.0, "and use no want");
 	}
-	EXPECT_TRUE(TakeChance(Lenny, 3.5f, 7.f) == 0.0 && Answer(Lenny, 3.5f, 7.f, 0.0) == EAnswer::Waits, "more offered than asked");
+	EXPECT_TRUE(TakeChance(PersonNamed("Lenny"), 3.5f, 7.f) == 0.0 && Answer(PersonNamed("Lenny"), 3.5f, 7.f, 0.0) == EAnswer::Waits, "more offered than asked");
 	for (const double Roll : { -0.1, 1.0, 2.0, std::numeric_limits<double>::quiet_NaN() })
 	{
-		EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, Roll) == EAnswer::Waits, "a broken roll waits");
+		EXPECT_TRUE(Answer(PersonNamed("Kai"), 7.f, 3.5f, Roll) == EAnswer::Waits, "a broken roll waits");
 	}
 	EXPECT_TRUE(Answer({ "Broken", Nan }, 7.f, 3.5f, 0.0) == EAnswer::Waits, "a broken chance of a yes is none");
 	EXPECT_TRUE(OfferPrice(0, 7.f, 3.5f) == 0 && OfferPrice(-6300, 7.f, 3.5f) == 0, "no price to start from");

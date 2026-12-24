@@ -190,6 +190,7 @@ namespace SimTest
 			}
 			Out.bPriceFollowsScore = ColumnIndex(Rules.Table, "bPriceFollowsScore") >= 0 && Rules.Text(Row, "bPriceFollowsScore") == "True";
 			Out.bDiscountTries = ColumnIndex(Rules.Table, "bDiscountTries") >= 0 && Rules.Text(Row, "bDiscountTries") == "True";
+			Out.bCanOfferLess = ColumnIndex(Rules.Table, "bCanOfferLess") >= 0 && Rules.Text(Row, "bCanOfferLess") == "True";
 			// The same for a moldy bag at the door and the Plumber's branch: none before their columns.
 			Out.RefuseBelowSafety = Rules.NumberOr(Row, "RefuseBelowSafety", 0.f);
 			Out.BranchGrams = Rules.NumberOr(Row, "BranchGrams", 0.f);
@@ -250,6 +251,8 @@ namespace SimTest
 			Customer.ReferralChancePerWeek = static_cast<float>(Customers.Number(Row, "ReferralChancePerWeek"));
 			Customer.AsksForCreditChance = static_cast<float>(Customers.Number(Row, "AsksForCreditChance"));
 			Customer.bUndercover = Customers.Text(Row, "bIsUndercover") == "True";
+			// Tables from before offering less (the frozen ones in Tests/Fixtures) have no such column.
+			Customer.TakesHalfChance = ColumnIndex(Customers.Table, "TakesHalfChance") >= 0 ? static_cast<float>(Customers.Number(Row, "TakesHalfChance")) : 0.f;
 			Data.Setup.Customers.push_back(Customer);
 		}
 		// Who sends whom, once every customer of this version is known.

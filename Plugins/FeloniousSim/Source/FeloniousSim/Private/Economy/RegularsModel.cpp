@@ -27,6 +27,7 @@ namespace EconomySim
 
 		// Two prices per gram closer than this are the same price: rounding slack, not a balance number.
 		constexpr double SamePriceCentsPerGram = 0.01;
+		constexpr double RoundingCents = 50.0; // the most that rounding to whole dollars moves a bag's price
 
 		// The same small random stream as the selling model's (SplitMix64), for the regulars' own dice.
 		double RandomUnit(std::uint64_t& State)
@@ -736,7 +737,7 @@ namespace EconomySim
 			}
 		}
 
-		void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents)
+		void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, double WantUsed, float ReferralBonus, FEvents& OutEvents)
 		{
 			if (!Setup.Trust.bEnabled || !IsCustomer(Setup, Order.Customer))
 			{
@@ -763,7 +764,14 @@ namespace EconomySim
 			Record(Economy, Setup, Customer, Weight, Order.Bag.Grams, OutEvents);
 
 			// The grade and the price, against last time.
-			const double PaidPerGram = OrderedGrams > 0.f ? static_cast<double>(Price) / static_cast<double>(OrderedGrams) : 0.0;
+			double PaidPerGram = OrderedGrams > 0.f ? static_cast<double>(Price) / static_cast<double>(OrderedGrams) : 0.0;
+			// A smaller bag than they asked for costs the same a gram, but whole dollars move that a little.
+			// Half a dollar on the bag is the rounding, not a new price, so it is still what they paid last time.
+			if (Regular.bHasBought && Order.Offer.Asked >= 0 && OrderedGrams > 0.f
+				&& std::abs(PaidPerGram - Regular.LastPaidPerGram) <= RoundingCents / static_cast<double>(OrderedGrams) + SamePriceCentsPerGram)
+			{
+				PaidPerGram = Regular.LastPaidPerGram;
+			}
 			if (Regular.bHasBought)
 			{
 				if (Order.Bag.Grade > Regular.LastGrade)
@@ -844,7 +852,7 @@ namespace EconomySim
 			}
 
 			// A friend. ReferralChancePerWeek is spread over the sales of a week, so a regular
-			// who buys twice a week gets half the chance each time.
+			// who buys twice a week gets half the chance each time. Half a bag is half a sale.
 			const int Friend = FriendToSend(Economy, Setup, Customer);
 			if (Friend >= 0 && Regular.Trust >= static_cast<double>(Rules.ReferralFromTrust))
 			{
@@ -852,7 +860,7 @@ namespace EconomySim
 					* std::max(0.0, TrustScale(Regular.Trust, StartingTrust(Setup, Customer), 0.0, static_cast<double>(Rules.ReferralAtFullTrust)))
 					+ WordOfMouth(Regular, Setup.Trust, Economy.Minute);
 				const double Charm = std::isfinite(ReferralBonus) && ReferralBonus > 0.f ? 1.0 + static_cast<double>(ReferralBonus) : 1.0;
-				const double PerSale = std::clamp(Weekly * Charm / std::max(1.0, static_cast<double>(Row.OrdersPerWeek)), 0.0, 1.0);
+				const double PerSale = std::clamp(WantUsed * Weekly * Charm / std::max(1.0, static_cast<double>(Row.OrdersPerWeek)), 0.0, 1.0);
 				if (RandomUnit(Economy.RegularsRandomState) < PerSale)
 				{
 					Introduce(Economy, Setup, Customer, Friend, Order.Id, ELine::Referral, OutEvents);

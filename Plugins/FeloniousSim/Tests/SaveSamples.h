@@ -316,6 +316,18 @@ namespace SimTest
 				Order.Bag.ShownGrams = 3.45f;
 				Economy.Orders.push_back(Order);
 			}
+			// The first one took a smaller bag than they asked for. A third is still thinking about one.
+			Economy.Orders[0].Offer.Asked = 1;
+			EconomySim::FOrder Thinking;
+			Thinking.Id = 9;
+			Thinking.Customer = 2;
+			Thinking.Package = 1;
+			Thinking.Status = EconomySim::EOrderStatus::Offered;
+			Thinking.TextMinute = Now - 200;
+			Thinking.VisitMinute = Now + 90;
+			Thinking.Offer = { 1, 0, Now + 12, 1700 };
+			Economy.Orders.push_back(Thinking);
+			Economy.OffersRandomState = 0xC2B2AE3D27D4EB4Full;
 			Economy.NextOrderId = 15;
 			Economy.Customers[0].Urge = -0.25; // extra they paid for
 			Economy.Customers[0].Haggle = { true, 2, 71.5f };
@@ -391,7 +403,7 @@ namespace SimTest
 			};
 			Log.OnTheWay = { { "Kai", Now + 15, "DT_Barks", "Kai_LightBag_01", { { "Weight", EValueKind::Grams, 0, 6.4375f, "" }, { "Amount", EValueKind::Package, 0, 0.f, "Quarter" },
 				{ "Price", EValueKind::Cents, 7000, 0.f, "" } }, 14, false } };
-			Log.Cards = { { 14, "Kai", "Quarter", Now - 840, true, PhoneSim::EEnding::Sold, 7000 }, { 17, "Lenny", "Eighth", Now + 480, false, PhoneSim::EEnding::Open, 0 } };
+			Log.Cards = { { 14, "Kai", "Quarter", "", Now - 840, true, PhoneSim::EEnding::Sold, 7000 }, { 17, "Lenny", "Eighth", "Quarter", Now + 480, false, PhoneSim::EEnding::Open, 0 } };
 			return Log;
 		}
 
