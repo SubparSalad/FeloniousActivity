@@ -629,13 +629,13 @@ SIM_TEST("full demo: a careful second grow sells for clearly more than a careles
 SIM_TEST("full demo: the good ending takes effort: a plain second grow falls short of it, a better lamp and a stronger strain get there")
 {
 	const FCents Savings = Dollars(static_cast<float>(Rule("MovingUpSavingsUSD")));
-	const int Runs = 5 * RunsPerCase;
+	constexpr int Runs = 5 * RunsPerCase;
 	struct FShare
 	{
 		int Reached = 0;   // every rent paid, Plumber paid back, and the savings in the jar
 		int PaidRents = 0; // both rents paid when the last day was over
 	};
-	const auto Play = [Savings, Runs](const FPlan& Base, const char* Name)
+	const auto Play = [Savings](const FPlan& Base, const char* Name)
 	{
 		FShare Share;
 		double Cash = 0.0;
