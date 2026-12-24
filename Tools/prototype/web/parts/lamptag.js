@@ -20,11 +20,13 @@ export function lampTag(view, rules, pictured = Infinity) {
   const lampY = Math.min(SOIL.y - lamp.heightCm * PX_PER_CM, pictured);
   const over = lampY - OVER >= HIGHEST;
   const hung = view.dial ? Math.min(lampY - OVER, OVER_TIMER) : lampY - OVER;
-  const burning = Boolean(pot.planted && pot.stage !== 'Dead' && lamp.on !== false && lamp.harsh);
+  const burning = Boolean(pot.planted && pot.stage !== 'Dead' && lamp.on !== false && (view.lampKey ? lamp.gapCm < rules.lamp.burnGapCm : lamp.harsh));
   const burnCm = Math.round(rules.lamp.burnGapCm);
+  // With a pair the tag is the dragged lamp's (pots.js): over it, or under it when it hangs high.
+  const pair = view.lampDx ? Math.max(8, Math.min(352 - TAG.wide, SOIL.x + view.lampDx - TAG.wide / 2)) : 0;
   return {
-    x: over ? LEFT : BESIDE,
-    y: Math.round(over ? hung : Math.max(HIGHEST, lampY - TAG.high / 2)),
+    x: pair || (over ? LEFT : BESIDE),
+    y: Math.round(over ? hung : pair ? lampY + 20 : Math.max(HIGHEST, lampY - TAG.high / 2)),
     // Rounded down, so it never reads as far enough while it still burns.
     gap: `${Math.floor(lamp.gapCm)} cm above ${pot.planted ? 'plant' : 'soil'}`,
     best: `best ${Math.round(rules.lamp.bestGapCm)} cm`,
@@ -54,7 +56,9 @@ export default function lamptag() {
         build: () => `${scene.build()}<g data-part="lamptag"></g>`,
         update(root, ui) {
           scene.update(root, ui);
-          const moved = /translateY\((-?[\d.]+)px\)/.exec(scene.stage?.querySelector('.lamp')?.style.transform);
+          // The picture of the lamp in hand says where it really hangs.
+          const hungAt = scene.stage?.querySelector(`.lamp[data-touch="${ui.view.lampKey === 'Lamp2' ? 'lamp2' : 'lamp'}"]`)?.style.transform;
+          const moved = /(-?[\d.]+)px\)$/.exec(hungAt);
           const tag = lampTag(ui.view, ui.rules, moved ? Number(moved[1]) : undefined);
           paint(root, 'lamptag', tag && Object.values(tag).join(), () => (tag ? draw(tag) : ''));
           // A flat drawing over the closet's pictures, so their dark doesn't reach it: with the lamp off

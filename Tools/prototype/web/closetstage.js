@@ -19,7 +19,7 @@ import ROOM_LIGHT from './roomlight.js';
 import { between, createMixer } from './light.js';
 import { createLivePlant } from './liveplant.js';
 import { seedsLeft } from './words.js';
-import { potDx, potsOf, crowded, moved } from './pots.js';
+import { potDx, potsOf, crowded, moved, lampsOf, gapOf } from './pots.js';
 import { CAN_OUT } from './closet.js';
 import { PICTURES, calm, loadSheet, make, openStage, over, sharedStyles, sprite, still, styles } from './stage.js';
 
@@ -137,7 +137,6 @@ function build(node, things, plantPictures, mixer) {
   const corner = still(inside, 'strip', [kitWall.at[0], kitWall.at[1], kitWall.size[0] / kitWall.per, kitWall.size[1] / kitWall.per], kitWall.per);
   const fade = 'linear-gradient(to right, transparent, #000 14px), linear-gradient(to bottom, transparent, #000 24px)';
   Object.assign(corner.node.style, { webkitMaskImage: fade, maskImage: fade, webkitMaskComposite: 'source-in', maskComposite: 'intersect' });
-  const cords = [-30, 30].map((dx) => { const cord = make('div', 'cord', inside); cord.style.left = `${SOIL.x + dx}px`; cord.style.top = `${RAIL_Y}px`; return cord; });
   const kit = {};
   for (const name of ['soil-bag', 'seeds']) { kit[name] = make('div', `kit ${name}`, inside); sprite(things, name, make('div', 'wiggle', kit[name]), [name === 'soil-bag' ? BAG_LEFT : 0, 0]); }
   const jars = [1, 2, 3].map((level) => sprite(things, `jar-${level}`, make('div', 'kit jar', inside)).parentNode);
@@ -173,15 +172,22 @@ function build(node, things, plantPictures, mixer) {
     return made;
   };
   potUnit('Pot1');
-  const beam = make('div', 'beam', inside);
-  const pool = make('div', 'pool', inside);
-  const glare = make('div', 'glare', inside);
-  const dust = make('div', 'dust', inside);
-  for (let i = 0; i < 9; i += 1) make('i', `mote m${i}`, dust);
-  const lamp = make('div', 'lamp', inside);
-  const lampViews = Object.fromEntries(Object.entries(LAMP_SEEN).map(([name, seenY]) => [name, sprite(things, name, lamp, [0, seenY])]));
   const canSpot = make('div', 'kit can', inside);
   sprite(things, 'can', make('div', 'wiggle', canSpot), [CAN_FOOT[0] - CAN_STANDS, 0]);
+  // A grow lamp: what it hangs from, itself, and what its light does in the air. A pair is two of these,
+  // and each goes in at the same depth: cords behind the kit, the rest under the can.
+  const rigs = [];
+  const rig = () => {
+    const behind = (tag, name, before) => { const node = make(tag, name, inside); inside.insertBefore(node, before); return node; };
+    const cords = [-30, 30].map((dx) => { const cord = behind('div', 'cord', kit['soil-bag']); cord.style.top = `${RAIL_Y}px`; return [cord, dx]; });
+    const [beam, pool, glare, dust, lamp] = ['beam', 'pool', 'glare', 'dust', 'lamp'].map((name) => behind('div', name, canSpot));
+    for (let i = 0; i < 9; i += 1) make('i', `mote m${i}`, dust);
+    lamp.dataset.touch = rigs.length ? 'lamp2' : 'lamp'; // a press moves the one pressed (motion.js)
+    const views = Object.fromEntries(Object.entries(LAMP_SEEN).map(([name, seenY]) => [name, sprite(things, name, lamp, [0, seenY])]));
+    const all = [...cords.map(([cord]) => cord), beam, pool, glare, dust, lamp];
+    rigs.push({ cords, beam, pool, glare, dust, lamp, views, show: (on) => { for (const node of all) node.style.display = on ? '' : 'none'; } });
+  };
+  rig();
   const pourAt = make('div', 'pour-at', inside); // moved to the pot being watered
   const pouring = make('div', 'pouring', pourAt);
   const spout = things.parts['can-pour'].spout;
@@ -197,7 +203,7 @@ function build(node, things, plantPictures, mixer) {
 
   // ---- The light
   const pace = mixer.cost('closet', lightOf('day')) > SLOW_MS ? SLOW : QUICK;
-  const now = { hour: '', room: null, lampCm: -1, lampShare: -1, lit: true, swing: -1, opened: null, first: true, grew: '', glow: false, poured: false };
+  const now = { hour: '', room: null, lamps: [], lampShare: -1, lit: true, swing: -1, opened: null, first: true, grew: '', glow: false, poured: false };
   let stopDusk = null;
   let stopSwing = null;
   const dirty = { wall: false, door: false, queued: false, coarse: false, last: 0, rest: 0 };
@@ -207,7 +213,7 @@ function build(node, things, plantPictures, mixer) {
     dirty.last = performance.now();
     if (dirty.door) {
       // The shut closet is drawn where the wall shows, its pieces are cut out of it, and the wall is put back below.
-      const made = mixer.draw('closet-shut', { ...now.room, leak: LAMP });
+      const made = mixer.draw('closet-shut', { ...now.room, leak: LAMP.map((v) => v * Math.max(1, now.lamps.length)) });
       if (made) {
         for (const { box, picture } of pieces) {
           picture.take(made.canvas, made.x + (box[0] - shut.at[0]) * shut.per, made.y + (box[1] - shut.at[1]) * shut.per, box[2] * shut.per, box[3] * shut.per);
@@ -217,9 +223,13 @@ function build(node, things, plantPictures, mixer) {
     }
     if (dirty.wall) {
       const light = { ...now.room };
-      if (now.lit && now.lampShare > 0.004) lampLight(light, 'lamp', now.lampCm, now.lampShare);
+      if (now.lit && now.lampShare > 0.004) {
+        const pair = now.lamps.length > 1;
+        for (const one of now.lamps) lampLight(light, pair ? (one.sideCm < 0 ? 'left' : 'right') : 'lamp', one.heightCm, now.lampShare);
+      }
       // The corner is drawn on the same canvas, cut out at once, and the wall is drawn over it again.
-      const cut = mixer.draw('closet-kit', light);
+      // It has no pictures for a pair, and with one it is out of the way (pots.js).
+      const cut = now.lamps.length > 1 ? null : mixer.draw('closet-kit', light);
       if (cut) corner.take(cut.canvas, cut.x, cut.y, cut.width, cut.height);
       mixer.show('closet', light, 1, dirty.coarse ? pace.moving : pace.resting);
     }
@@ -258,14 +268,18 @@ function build(node, things, plantPictures, mixer) {
     if (Math.abs(eased - now.lampShare) > 0.03 || share <= 0 || share >= 1) { now.lampShare = eased; repaint('wall', share > 0 && share < 1); }
   };
 
-  const lampTo = (heightCm, gapCm, bestCm, burnCm, topY) => {
+  const lampTo = ({ cords, beam, pool, glare, dust, lamp, views }, dx, heightCm, gapCm, bestCm, burnCm, topY) => {
+    const x = SOIL.x + dx;
     // The lamp hangs where the game says, but never lower than the top of the plant: it would rest on it.
     const y = Math.min(SOIL.y - heightCm * CM, SOIL.y + Math.min(topY, 0) - LAMP_RESTS);
-    lamp.style.transform = `translateY(${y.toFixed(1)}px)`;
-    lampViews['lamp-high'].style.opacity = 1 - smooth(150, 185, y);
-    lampViews['lamp-mid'].style.opacity = smooth(150, 185, y) * (1 - smooth(275, 310, y));
-    lampViews['lamp-low'].style.opacity = smooth(275, 310, y);
-    for (const cord of cords) cord.style.transform = `scaleY(${Math.max(1, y - 19 - RAIL_Y).toFixed(1)})`;
+    lamp.style.transform = dx ? `translate(${dx}px, ${y.toFixed(1)}px)` : `translateY(${y.toFixed(1)}px)`;
+    views['lamp-high'].style.opacity = 1 - smooth(150, 185, y);
+    views['lamp-mid'].style.opacity = smooth(150, 185, y) * (1 - smooth(275, 310, y));
+    views['lamp-low'].style.opacity = smooth(275, 310, y);
+    for (const [cord, off] of cords) {
+      cord.style.left = `${x + off}px`;
+      cord.style.transform = `scaleY(${Math.max(1, y - 19 - RAIL_Y).toFixed(1)})`;
+    }
     // What the light does in the air and on the plant says how far the lamp is: a wide soft pool
     // from far off, tight and bright close by, and a harsh white glare when it is close enough to burn.
     const landing = SOIL.y + Math.min(topY, 0);
@@ -273,13 +287,13 @@ function build(node, things, plantPictures, mixer) {
     const reach = Math.max(22, Math.min(125, 18 + gap * 0.95));
     const strength = Math.max(0.3, Math.min(1.5, (bestCm / gap) ** 1.2));
     const harsh = gap < burnCm ? clamp01(0.55 + (burnCm - gap) / burnCm) : 0;
-    beam.style.transform = `translate(${SOIL.x}px,${y.toFixed(1)}px) scale(${(0.55 + reach / 125 * 0.6).toFixed(3)},${(Math.max(8, SOIL.y - y) / 100).toFixed(3)})`;
+    beam.style.transform = `translate(${x}px,${y.toFixed(1)}px) scale(${(0.55 + reach / 125 * 0.6).toFixed(3)},${(Math.max(8, SOIL.y - y) / 100).toFixed(3)})`;
     beam.style.opacity = (0.5 + 0.3 * strength).toFixed(2);
-    pool.style.transform = `translate(${SOIL.x}px,${landing.toFixed(1)}px) scale(${(reach / 100).toFixed(3)})`;
+    pool.style.transform = `translate(${x}px,${landing.toFixed(1)}px) scale(${(reach / 100).toFixed(3)})`;
     pool.style.opacity = Math.min(1, 0.3 + 0.45 * strength).toFixed(2);
-    glare.style.transform = `translate(${SOIL.x}px,${landing.toFixed(1)}px) scale(${(reach / 100).toFixed(3)})`;
+    glare.style.transform = `translate(${x}px,${landing.toFixed(1)}px) scale(${(reach / 100).toFixed(3)})`;
     glare.style.opacity = harsh.toFixed(2);
-    dust.style.transform = `translateY(${y.toFixed(1)}px)`;
+    dust.style.transform = dx ? `translate(${dx}px, ${y.toFixed(1)}px)` : `translateY(${y.toFixed(1)}px)`;
   };
 
   return { topY: (key = 'Pot1') => SOIL.y + (units.get(key)?.plant.topY ?? 0), update, settled: () => Promise.all([...units.values()].map((one) => one.plant.settled())), pace };
@@ -349,13 +363,24 @@ function build(node, things, plantPictures, mixer) {
     now.poured = pours;
 
     // The lamp, and its light on the wall.
-    const heightCm = view.lamp.heightCm;
+    const lamps = lampsOf(view);
     // The timer's dark hours: the lamp hangs there unlit, with no beam and no pool under it.
     const lit = view.lamp.on !== false;
     if (lit !== now.lit) { now.lit = lit; inside.classList.toggle('lamp-off', !lit); repaint('wall'); }
-    if (Math.abs(heightCm - now.lampCm) > 0.05) { const moved = now.lampCm >= 0; now.lampCm = heightCm; repaint('wall', moved); }
+    if (lamps.length !== now.lamps.length || lamps.some((one, i) => Math.abs(one.heightCm - now.lamps[i].heightCm) > 0.05)) {
+      const moved = lamps.length === now.lamps.length;
+      const hung = now.lamps.length > 0 && !moved; // a lamp more or less: the shut door's light changes too
+      now.lamps = lamps.map(({ sideCm, heightCm }) => ({ sideCm, heightCm }));
+      repaint('wall', moved);
+      if (hung && now.swing < 1) repaint('door');
+    }
     // The lamp stops on the tallest plant.
-    lampTo(heightCm, view.lamp.gapCm, rules.lamp.bestGapCm || 40, rules.lamp.burnGapCm || 25, Math.min(0, ...pots.map((each) => (each.pot.planted ? potUnit(each.key).plant.topY : 0))));
+    while (rigs.length < lamps.length) rig();
+    const top = Math.min(0, ...pots.map((each) => (each.pot.planted ? potUnit(each.key).plant.topY : 0)));
+    rigs.forEach((one, i) => {
+      one.show(i < lamps.length);
+      if (i < lamps.length) lampTo(one, potDx(lamps[i]), lamps[i].heightCm, gapOf(view, lamps[i]), rules.lamp.bestGapCm || 40, rules.lamp.burnGapCm || 25, top);
+    });
 
     for (const each of pots) {
       const one = potUnit(each.key);

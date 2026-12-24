@@ -67,6 +67,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Investigator = 67; // the financial investigator's file on one player, keyed by their save id (InvestigatorSaveSections.h)
 		inline constexpr std::uint16_t Away = 68;     // a crew's time away from an always-on server: who is on, waiting warrants and the report, one per save (AwaySaveSections.h)
 		inline constexpr std::uint16_t Deputy = 70;   // the one-hour deputy test, one per save; its two case files are sections of their own (DeputySaveSections.h)
+		inline constexpr std::uint16_t Story = 80;    // the scripted scenes played and what the regulars have told, one per save (StorySaveSections.h)
 	}
 
 	// Numbers no line above may take. The save plan keeps them for a feature that isn't built yet,
@@ -81,7 +82,8 @@ namespace SaveSim
 	//   41 to 49     heat
 	//   68, 69       what happened while you were away, and one spare
 	//   71 to 79     the police and deputy side
-	//   80 to 99     the pool for a system the plan doesn't name yet
+	//   81           a spare beside the story (80)
+	//   82 to 99     the pool for a system the plan doesn't name yet
 	//   200 to 203, 250, 777   never: the tests use them as kinds no game knows
 	//   1000 to 1999 "must know" sections, below
 	//   60000 to 60099   the browser game's own (Tools/prototype/core): 60000 its extras, 60001 the

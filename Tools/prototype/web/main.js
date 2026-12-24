@@ -5,7 +5,7 @@
 // would know: what you hold, where you stand, and which screen is up.
 
 import { loadCore } from './core.js';
-import { focused, namingThePot, tallestCm, secondPlanted } from './pots.js';
+import { focused, namingThePot, tallestCm, secondPlanted, lampsOf } from './pots.js';
 import { createRoom } from './room.js';
 import { createCloset } from './closet.js';
 import { createTable } from './table.js';
@@ -95,7 +95,7 @@ function take(reply) {
   whole = reply.view || whole;
   // The scissors are on one pot's plant, and a page opened again starts on the first.
   if (whole.trim?.open && whole.trim.pot) page.pot = whole.trim.pot;
-  view = focused(whole, page.pot);
+  view = focused(whole, page.pot, page.lamp);
   if (secondPlanted(before, view)) toast('The outside pot gets less light', 3200);
   const ours = !core.takenOver; // a tab the run has left keeps nothing of it
   parts.tell('view', before, view);
@@ -276,6 +276,7 @@ function callTo(place, ms = 6000) {
 
 let lampSent = 0;
 let lampWanted = null; // where the hand has the lamp, while it moves
+const lampLine = (cm) => `lamp ${cm.toFixed(1)}${page.lamp && page.lamp !== 'Lamp1' ? ` ${page.lamp}` : ''}`;
 
 const game = {
   settings,
@@ -305,7 +306,7 @@ const game = {
   focusPot(key) {
     if (page.pot === key) return;
     page.pot = key;
-    view = focused(whole, key);
+    view = focused(whole, key, page.lamp);
     draw();
   },
   fillPot() { if (this.done(send('soil'), 'Soil')) page.held = ''; draw(); },
@@ -331,19 +332,21 @@ const game = {
   },
   pourEnd() { page.pouring = false; sound.pouring(false); send('pour end'); draw(); },
 
-  lamp(cm, now = false) {
+  // `key` is which of a pair; the one in hand is what view.lamp speaks of (pots.js).
+  lamp(cm, now = false, key = 'Lamp1') {
+    if (page.lamp !== key) { page.lamp = key; view = focused(whole, page.pot, key); }
     // The game stops the lamp on top of the plant, so the hand stops there too: no chain ticks past it.
     lampWanted = Math.max(rules.tuning.LampMinCm, tallestCm(view), cm);
     lampWanted = Math.min(rules.tuning.LampMaxCm, lampWanted);
     const time = performance.now();
     if (!now && time - lampSent < LAMP_SEND_MS) return;
-    if (Math.round(lampWanted / rules.tuning.LampStepCm) !== Math.round(view.lamp.heightCm / rules.tuning.LampStepCm)) sound.play('ChainTick');
+    if (Math.round(lampWanted / rules.tuning.LampStepCm) !== Math.round((lampsOf(view).find((one) => one.key === key) || view.lamp).heightCm / rules.tuning.LampStepCm)) sound.play('ChainTick');
     lampSent = time;
-    send(`lamp ${lampWanted.toFixed(1)}`);
+    send(lampLine(lampWanted));
   },
   lampEnd() {
     if (lampWanted === null) return; // only touched, not moved
-    send(`lamp ${lampWanted.toFixed(1)}`);
+    send(lampLine(lampWanted));
     lampWanted = null;
     send('lamp end');
   },
@@ -408,7 +411,7 @@ const game = {
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   // Its pace is the setting's, as it stands now, and stays the run's from then on.
-  newRun(numbers, breeding, pots) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, breeding, pots, phone: settings.get('PhonePace') })); },
+  newRun(numbers, breeding, pots, lamps) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, breeding, pots, lamps, phone: settings.get('PhonePace') })); },
   resume() { start(() => core.resume(), null, true); },
   paste(text) { start(() => { const reply = core.importSave(text); if (reply.ok) clearDrafts(); return reply; }); },
   lastRun: () => store.read(LAST_RUN),
