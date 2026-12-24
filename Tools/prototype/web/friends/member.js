@@ -110,17 +110,20 @@ export function createMember(real, page, {
   const shown = (reply) => ({ ...reply, view: mine(), changed: touched(reply.changed) });
   const friends = () => here.size - 1;
 
-  // A website asks its age question before the title (age.js). Until it is answered the
-  // screens are told nothing of the run.
+  // A website asks its age question before the title (age.js). Until it is answered, and the
+  // page has walked in, the screens are told nothing of the run.
   const asking = () => page()?.open === 'age';
-  const tellPage = (reply) => { if (!asking()) page()?.take(shown(reply)); };
+  const tellPage = (reply) => {
+    const at = page();
+    if (at && !asking() && (entered || at.view.phase !== 'title')) at.take(shown(reply));
+  };
 
   // Going on with it is only walking back in. (Otherwise Continue loads this device's save.)
   const running = () => !real.takenOver && ['awake', 'summary'].includes(real.view().phase);
 
   // A page that has never been in the run walks into it from the title.
   function walkIn(at) {
-    if (at.view.phase === 'title' && !entered && !asking() && (!hosting || running())) at.game.resume();
+    if (at.view.phase === 'title' && !entered && !asking() && (!hosting || (running() && !stalled()))) at.game.resume();
     if (at.view.phase !== 'title') entered = true;
   }
 
@@ -398,6 +401,7 @@ export function createMember(real, page, {
     wire.send({ t: 'ready', term });
     const all = started({ ...reply, changed: Object.keys(real.view()) });
     const at = page();
+    if (asking()) return; // the room's clock lets them in once it is answered
     if (at?.view.phase === 'title') at.game.resume();
     else at?.take(all);
   }
@@ -533,7 +537,7 @@ export function createMember(real, page, {
       waiting.clear(); // what wasn't answered didn't happen
     } else if (msg.t === 'host') takeOver(msg);
     else if (msg.t === 'ask') { if (hosting && msg.term === term && (!status.keep || msg.pick)) { yieldTo = msg.to; picking = Boolean(msg.pick); } }
-    else if (msg.t === 'open') { if (hosting && real.view().phase === 'title') page()?.game.resume(); }
+    else if (msg.t === 'open') { if (hosting && real.view().phase === 'title' && !asking()) page()?.game.resume(); }
     else if (msg.t === 'settled') settled = msg.run;
     else if (msg.t === 'give') {
       // A room that started again wants this copy. Play it afresh, so this game is it.
