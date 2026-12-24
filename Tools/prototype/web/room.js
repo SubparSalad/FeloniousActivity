@@ -161,7 +161,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   // Hints keep off the goal strip and the bar, so they are placed again when either changes size.
   if (window.ResizeObserver) {
     const again = new ResizeObserver(() => { state.signatures.clear(); if (state.ui) update(state.ui); });
-    for (const id of ['goalstrip', 'handbar']) { const over = document.getElementById(id); if (over) again.observe(over); }
+    for (const id of ['goalstrip', 'handbar']) { const over = document.getElementById?.(id); if (over) again.observe(over); }
   }
 
   // ---- Drawing ----
