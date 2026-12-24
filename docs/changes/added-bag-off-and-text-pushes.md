@@ -1,0 +1,3 @@
+In the browser game, a bag that is off by the scale can now go at the price you agreed or at a price for what it weighs, and some regulars push for a discount by text right after your yes. A short bag only brings a word from somebody who notices it, at the door or later at home, and regulars remember it. Unreal can do the same once the haggling tables are set on the economy ([the price at the door](../mechanics/16-the-price-at-the-door.md), steps 7 to 11).
+
+Players: A bag that weighs more or less than it should can be priced by what it weighs. Some regulars now text back for a discount after you say yes, and not everybody notices a short bag straight away.

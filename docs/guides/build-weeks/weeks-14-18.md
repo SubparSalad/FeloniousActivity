@@ -241,6 +241,21 @@ Kai pays $10 a gram and haggles up to $12. Seed 1 brings his first order on day 
 
 **Commits:** `feature: set your price on the phone`, `feature: hold your price or meet in the middle`.
 
+### Extra, later: regulars who push for a discount
+
+The browser game's customers sometimes push for a discount, with a reason ([the price at the door](../../mechanics/16-the-price-at-the-door.md)). Version one's don't, and its screens don't need them. The selling rules already do it in the engine; this is how to try it. It was written without an editor, so tell Claude where it doesn't match.
+
+1. In the **Content Browser**, open `Content/FeloniousActivity/Data`. Click **Import**, pick `Data/Economy/DT_HaggleReasons.csv`, choose **Data Table** with the row type `HaggleReasonRow`, and click **Apply**.
+2. Do the same with `Data/Economy/DT_HaggleRules.csv`, row type `HaggleRulesRow`.
+3. Right-click `DT_Customers` and pick **Reimport**, then `DT_GameRules` the same way. Press **Ctrl+S**.
+4. Open `BP_GameState`, click the **Economy** component, and under **Economy | Haggling** in the **Details** panel set **Haggle Rules** to `DT_HaggleRules`, row `Demo`, and **Haggle Reasons** to `DT_HaggleReasons`.
+5. Under **Economy**, change **Game Rules** to the row `Phone`. **Compile** and **Save**.
+6. Press **Play**, press the backtick key, type `fa.Push Lenny ShortOnCash` and press **Enter**. Type `fa.NextVisitor`, then `fa.HandBag 7`. The log says `Haggling`, and `fa.Look` shows the rolls and the reason.
+7. Answer with your **Hold** button, or type `fa.SkipHours 2`: saying nothing is holding. A push can also come by text, right after your yes. `fa.Look` then shows the order as `pushing by text`.
+8. Set **Game Rules** back to `VersionOne` when you're done.
+
+A bag weighed short or heavy can be charged for what it weighs: `fa.HandBag 6 weighed`. The third answer, their price, is the node **Answer Push**; the door widget above only has two buttons. If the wait runs out in the middle of a push and they pay, **Sale Completed** arrives without anybody handing over, so whatever holds the offered bag must drop it on **Sale Completed**, however the sale happened.
+
 ---
 
 ## Week 18: The cash jar

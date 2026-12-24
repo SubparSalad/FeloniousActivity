@@ -11,7 +11,8 @@ namespace HallwaySim
 		for (const EconomySim::FOrder& Order : Economy.Orders)
 		{
 			const bool bHere = Order.Status == EconomySim::EOrderStatus::AtDoor || Order.Status == EconomySim::EOrderStatus::Haggling;
-			const bool bComing = Order.Status == EconomySim::EOrderStatus::Accepted && Order.VisitMinute <= Economy.Minute + LookAheadMinutes;
+			const bool bComing = (Order.Status == EconomySim::EOrderStatus::Accepted || Order.Status == EconomySim::EOrderStatus::PushedByText)
+				&& Order.VisitMinute <= Economy.Minute + LookAheadMinutes;
 			if (Order.bBringIt || (!bHere && !bComing) || Order.Customer < 0 || Order.Customer >= static_cast<int>(Selling.Customers.size()))
 			{
 				continue;

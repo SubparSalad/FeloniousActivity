@@ -179,7 +179,9 @@ SIM_TEST("push at the door: a price that suits them mostly goes through, and the
 			FirstTime += Offer(Setup, Who, Ask, static_cast<std::uint64_t>(Dice), BagOf(Ordered(Setup, Who)), true).Result == EOfferResult::Haggling ? 1 : 0;
 		}
 		EXPECT_TRUE(bRight, std::string(Name) + ": a push names its reason, your price and theirs, and moves no money; without one they pay what you agreed");
-		EXPECT_NEAR(static_cast<double>(Pushed) / Tries, static_cast<double>(Setup.Haggle.People[Who].DiscountTryChance), 0.03, std::string(Name) + ": the share of visits with a push");
+		// The door gets the pushes that don't come by text (TextShare of them do, right after your yes).
+		EXPECT_NEAR(static_cast<double>(Pushed) / Tries, static_cast<double>(Setup.Haggle.People[Who].DiscountTryChance * (1.f - Setup.Haggle.Rules.TextShare)), 0.03,
+			std::string(Name) + ": the share of visits with a push at the door");
 		EXPECT_TRUE(FirstTime == 0, std::string(Name) + ": nobody tries it on their first visit");
 	}
 }

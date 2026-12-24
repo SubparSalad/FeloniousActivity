@@ -184,7 +184,7 @@ namespace SessionSim
 	FLine OrderAnswered(int OrderId, bool bAccept);
 	// You texted back a smaller bag than they asked for. Size is its row in DT_PackageSizes, ReplyMinutes how long they take.
 	FLine LessOffered(int OrderId, const std::string& Size, int ReplyMinutes);
-	FLine BagOffered(int OrderId, int BagNumber);
+	FLine BagOffered(int OrderId, int BagNumber, bool bByWeight = false); // bByWeight: asking for what it weighs
 	FLine HaggleAnswered(int OrderId, bool bHold);
 	// The same for any of the three answers. The third, letting them have it, is written "theirs".
 	FLine HaggleAnswered(int OrderId, EconomySim::EHaggleAnswer Answer);

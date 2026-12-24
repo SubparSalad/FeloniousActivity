@@ -2,6 +2,8 @@
 
 #include "Economy/EconomyComponent.h"
 
+#include "Economy/HaggleRows.h"
+
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -112,7 +114,17 @@ bool UEconomyComponent::LoadRows()
 			Problems.Add(TEXT("pick the Demo row of DT_TrustRules for Trust Rules in the Details panel, or clear it."));
 		}
 	}
-	EconomyRows::BuildSetup(*RulesRow, Customers, PackageSizes, GradePrices, Bills, Setup, Problems, TrustRulesRow, TrustEvents, PlayAsDemoVersion);
+	const FHaggleRulesRow* HaggleRulesRow = nullptr;
+	if (HaggleRules.DataTable != nullptr)
+	{
+		HaggleRulesRow = HaggleRules.GetRow<FHaggleRulesRow>(Context);
+		if (HaggleRulesRow == nullptr)
+		{
+			Problems.Add(TEXT("pick the Demo row of DT_HaggleRules for Haggle Rules in the Details panel, or clear it."));
+		}
+	}
+	EconomyRows::BuildSetup(*RulesRow, Customers, PackageSizes, GradePrices, Bills, Setup, Problems, TrustRulesRow, TrustEvents, PlayAsDemoVersion,
+		HaggleRulesRow, HaggleReasons);
 	for (const FString& Problem : Problems)
 	{
 		ReportProblem(Problem);
@@ -188,12 +200,12 @@ bool UEconomyComponent::AnswerOrder(int32 OrderId, bool bAccept)
 	return bAnswered;
 }
 
-EEconomyOfferResult UEconomyComponent::OfferSealedBag(int32 OrderId, const CraftSim::FBag& Bag)
+EEconomyOfferResult UEconomyComponent::OfferSealedBag(int32 OrderId, const CraftSim::FBag& Bag, bool bByWeight)
 {
-	return OfferModelBag(OrderId, EconomySim::BagForSale(Bag));
+	return OfferModelBag(OrderId, EconomySim::BagForSale(Bag), bByWeight);
 }
 
-EEconomyOfferResult UEconomyComponent::DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade, float Safety)
+EEconomyOfferResult UEconomyComponent::DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade, float Safety, bool bByWeight)
 {
 	EconomySim::FBag Bag;
 	Bag.Grams = Grams;
@@ -209,10 +221,10 @@ EEconomyOfferResult UEconomyComponent::DebugOfferBag(int32 OrderId, float Grams,
 		return EEconomyOfferResult::NotAtDoor;
 	}
 	Bag.Safety = FMath::Clamp(Safety, 0.f, 100.f);
-	return OfferModelBag(OrderId, Bag);
+	return OfferModelBag(OrderId, Bag, bByWeight);
 }
 
-EEconomyOfferResult UEconomyComponent::OfferModelBag(int32 OrderId, const EconomySim::FBag& Bag)
+EEconomyOfferResult UEconomyComponent::OfferModelBag(int32 OrderId, const EconomySim::FBag& Bag, bool bByWeight)
 {
 	if (!HasServerAuthority() || !bRowsLoaded)
 	{
@@ -231,7 +243,8 @@ EEconomyOfferResult UEconomyComponent::OfferModelBag(int32 OrderId, const Econom
 	// so the bag leaving and the cash arriving are saved together too.
 	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
 	EconomySim::FEvents Events;
-	const EconomySim::EOfferResult Result = EconomySim::OfferBag(Model, Setup, OrderId, Bag, Events);
+	const EconomySim::EOfferResult Result = EconomySim::OfferBag(Model, Setup, OrderId, Bag, Events, EconomySim::FCharm(),
+		bByWeight ? EconomySim::EBagPrice::ByWeight : EconomySim::EBagPrice::Agreed);
 	Publish(Events);
 	return static_cast<EEconomyOfferResult>(Result);
 }
@@ -248,6 +261,58 @@ EEconomyOfferResult UEconomyComponent::AnswerHaggle(int32 OrderId, bool bHoldPri
 	const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(Model, Setup, OrderId, Answer, Events);
 	Publish(Events);
 	return static_cast<EEconomyOfferResult>(Result);
+}
+
+EEconomyOfferResult UEconomyComponent::AnswerPush(int32 OrderId, EEconomyHaggleAnswer Answer)
+{
+	if (!HasServerAuthority() || !bRowsLoaded)
+	{
+		return EEconomyOfferResult::NotAtDoor;
+	}
+	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this)); // a sale: cash and customer saved together
+	EconomySim::FEvents Events;
+	const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(Model, Setup, OrderId, static_cast<EconomySim::EHaggleAnswer>(Answer), Events);
+	Publish(Events);
+	return static_cast<EEconomyOfferResult>(Result);
+}
+
+bool UEconomyComponent::DebugForcePush(FName Customer, FName Reason)
+{
+	const int Who = CustomerIndex(Customer);
+	int Which = -1;
+	for (int Index = 0; Index < static_cast<int>(Setup.Haggle.Reasons.size()); ++Index)
+	{
+		if (FName(UTF8_TO_TCHAR(Setup.Haggle.Reasons[static_cast<size_t>(Index)].Name.c_str())) == Reason)
+		{
+			Which = Index;
+		}
+	}
+	if (!HasServerAuthority() || !bRowsLoaded || !Setup.Rules.bDiscountTries || Who < 0 || Which < 0)
+	{
+		return false;
+	}
+	Setup.Haggle.ForcedCustomer = Who;
+	Setup.Haggle.ForcedReason = Which;
+	return true;
+}
+
+FString UEconomyComponent::DebugDescribeHaggle(int32 OrderId) const
+{
+	const EconomySim::FOrder* Order = EconomySim::FindOrder(Model, OrderId);
+	if (Order == nullptr || Order->Customer < 0 || Order->Customer >= static_cast<int>(Setup.Customers.size()))
+	{
+		return FString();
+	}
+	const EconomySim::FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order->Customer)];
+	const HaggleSim::FDice Dice = HaggleSim::DiceFor(Order->Haggle.Dice);
+	const int Reason = Order->Haggle.Reason;
+	const bool bHasReason = Reason >= 0 && Reason < static_cast<int>(Setup.Haggle.Reasons.size());
+	return FString::Printf(
+		TEXT("Order %d haggle: agreed $%.2f, %s usually pays $%.2f and at most $%.2f a gram (before trust and bud). Rolls: push %.2f, where %.2f, bluff %.2f, reason %.2f, hold %.2f, extra %.2f, notice %.2f. %s"),
+		OrderId, EconomyRows::ToDollars(Order->AskPrice), UTF8_TO_TCHAR(Customer.Name.c_str()), EconomyRows::ToDollars(Customer.PaysPerGram),
+		EconomyRows::ToDollars(Customer.HaggleLimitPerGram), Dice.Push, Dice.Where, Dice.Bluff, Dice.Reason, Dice.Hold, Dice.Extra, Dice.Notice,
+		bHasReason ? *FString::Printf(TEXT("Reason: %s, %s."), UTF8_TO_TCHAR(Setup.Haggle.Reasons[static_cast<size_t>(Reason)].Name.c_str()),
+			Order->Haggle.bReasonTrue ? TEXT("true") : TEXT("a bluff")) : TEXT("No reason given."));
 }
 
 bool UEconomyComponent::AnswerDoor(int32 OrderId)
@@ -476,11 +541,24 @@ FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Even
 	Out.TrustLevel = static_cast<EEconomyTrustLevel>(Event.TrustLevel);
 	Out.MemoryDetail = static_cast<float>(EconomySim::MemoryDetailInPlainUnits(Event.TrustEvent, Event.MemoryDetail));
 	Out.Count = Event.Count;
+	Out.bByText = Event.bByText;
+	Out.bFoundAtHome = Event.bFoundAtHome;
 	return Out;
 }
 
 void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 {
+	// The debug room asks for one push, so once it has come the dice decide again.
+	for (const EconomySim::FEvent& Event : Events)
+	{
+		// A word about a thin bag or a last offer gives no reason, and leaves it waiting.
+		if (Event.Type == EconomySim::EEventType::HaggleStarted && Event.Customer == Setup.Haggle.ForcedCustomer
+			&& Event.Reason == Setup.Haggle.ForcedReason)
+		{
+			Setup.Haggle.ForcedCustomer = -1;
+			Setup.Haggle.ForcedReason = -1;
+		}
+	}
 	// Whatever is saved by those who hear of this change below is saved with it, as one action. The
 	// phone's log writes an order's text down that way, so a crash can't keep one and lose the other.
 	FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
@@ -508,13 +586,11 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 		OrderView.OrderId = Order.Id;
 		OrderView.Customer = CustomerName(Order.Customer);
 		OrderView.Package = PackageName(Order.Package);
-		// Blueprints have no name yet for a push by text that waits (step 9 of haggling). It is an accepted order as far as the door is concerned.
-		OrderView.Status = static_cast<EEconomyOrderStatus>(
-			Order.Status == EconomySim::EOrderStatus::PushedByText ? EconomySim::EOrderStatus::Accepted : Order.Status);
+		OrderView.Status = static_cast<EEconomyOrderStatus>(Order.Status);
 		OrderView.bFirstOrder = Order.bFirstOrder;
 		OrderView.TextMinute = Order.TextMinute;
 		OrderView.VisitMinute = Order.VisitMinute;
-		OrderView.AskUSD = EconomyRows::ToDollars(Order.AskPrice);
+		OrderView.AskUSD = EconomyRows::ToDollars(EconomySim::PriceAsked(Setup, Order)); // by weight, what holding would charge
 		OrderView.OfferUSD = EconomyRows::ToDollars(Order.OfferPrice);
 		OrderView.MiddleUSD = EconomyRows::ToDollars(Order.MiddlePrice);
 		OrderView.bOnCredit = Order.bOnCredit;
