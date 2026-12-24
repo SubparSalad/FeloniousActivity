@@ -30,11 +30,10 @@ export default function packets(app) {
   const plant = () => {
     const kind = pick(app.view);
     const reply = app.send(`seed ${kind.seed}`);
-    if (reply.ok) {
-      app.sound.play('Pat');
+    if (app.game.done(reply, 'Pat')) {
       app.page.held = '';
       app.screens.trim.forget();
-    } else app.refuse(reply.why);
+    }
     app.draw();
   };
 
@@ -62,7 +61,11 @@ export default function packets(app) {
     scenes: {
       door: (scene) => ({
         ...scene,
-        build: () => `${scene.build()}<g data-part="packet"></g>`,
+        build: () => {
+          const made = scene.build();
+          const layer = '<g data-part="packet"></g>';
+          return made.includes('<rect class="veil"') ? made.replace('<rect class="veil"', `${layer}<rect class="veil"`) : `${made}${layer}`;
+        },
         update(root, ui) {
           scene.update(root, ui);
           const there = hanging(ui.view);
@@ -101,6 +104,7 @@ export default function packets(app) {
       const { view, page } = app;
       if (page.held !== 'seeds' || (view.packets?.kinds.length || 0) < 2) return null;
       const now = pick(view);
+      if (!now) return null; // the last seed is on its way into the pot
       const buttons = kinds(view).map((k) => {
         const packet = words(k.seed);
         return `<button class="btn kind${k.seed === now.seed ? ' on' : ''}" data-act="kind" data-kind="${escapeHtml(k.seed)}" aria-pressed="${k.seed === now.seed}">${escapeHtml(packet.displayName)}<small>${escapeHtml(flowers(packet))} · ${k.left} left</small></button>`;

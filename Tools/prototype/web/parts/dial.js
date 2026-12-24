@@ -37,7 +37,7 @@ export default function dialPart(app) {
           things(ui) {
             const list = scene.things(ui);
             if (!ui.view.dial || !ui.view.closet.opened) return list;
-            return [...list, { id: 'timer', name: 'Lamp timer', box: [TIMER.x - 8, TIMER.y - 4, TIMER.w + 16, TIMER.h + 12], chipAt: [TIMER.x + 20, TIMER.y - 8], verb: 'Set', mode: 'tap', onTap: () => app.game.open('dial') }];
+            return [...list, { id: 'timer', name: 'Lamp timer', box: [TIMER.x - 8, TIMER.y - 4, TIMER.w + 16, TIMER.h + 12], chipAt: [TIMER.x + 20, TIMER.y - 8], verb: 'Set', mode: 'tap', onTap: () => { app.page.sawTimerFor = ui.view.pot?.strain; app.game.open('dial'); } }];
           },
         };
       },

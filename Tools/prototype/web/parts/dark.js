@@ -56,6 +56,7 @@ export default function dark(app) {
         send(app.view.light.switchOn ? 'switch off' : 'switch on', 'Tap');
       },
     },
+    runStarted() { app.page.shutOnce = false; },
     scenes: {
       door(scene) {
         const made = veiled(scene, 'door');

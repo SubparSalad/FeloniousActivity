@@ -111,15 +111,19 @@ function lessonGoal(view) {
 // leaves only hang once the plant has suffered, and buds past their best are worth less already, so
 // somebody who reads the plant is always ahead of the strip.
 const HANGS = 0.3; // of the leaves' whole way down: from here on anybody can see it
+// Once the male flowers have opened it is too late, and a dead plant has nothing to save.
+export const canPick = (pot) => Boolean(pot.maleFlowers) && !(pot.malesOpen >= 1) && pot.stage !== 'Dead';
+
 // The timer and the dark hours, each named once, the first time it matters, and never when.
 // view.dial is null until the timer is in.
 function nightGoal(view, page, goal) {
   const { pot, dial, lamp, closet } = view;
-  if (pot.maleFlowers) return goal('males', 'Male flowers. Pick them off', 'closet', 'males');
+  if (canPick(pot)) return goal('males', 'Male flowers. Pick them off', 'closet', 'males');
   if (!dial || !pot.planted) return null;
   const young = ['Seed', 'Seedling'].includes(pot.stage);
-  if (pot.strain === 'RentParty' && young && dial.alwaysOn) return goal('dial', 'Maui Wowie flowers on long nights. There is the timer', 'closet', 'timer');
-  if (pot.strain === 'ShortNotice' && young && !dial.alwaysOn) return goal('dial', 'Northern Lights flowers by age. The lamp can stay on', 'closet', 'timer');
+  const unseen = young && page.sawTimerFor !== pot.strain;
+  if (pot.strain === 'RentParty' && unseen && dial.alwaysOn) return goal('dial', 'Maui Wowie flowers on long nights. There is the timer', 'closet', 'timer');
+  if (pot.strain === 'ShortNotice' && unseen && !dial.alwaysOn) return goal('dial', 'Northern Lights flowers by age. The lamp can stay on', 'closet', 'timer');
   if (pot.strain === 'RentParty' && lamp.on === false && closet.opened && !page.shutOnce) return goal('shut', 'The lamp is off. Shut the closet to keep the dark', 'closet', 'closet-shut');
   return null;
 }
@@ -184,7 +188,8 @@ export function nextGoal(ui) {
       ? carry() : null;
   };
   const chores = () => {
-    const chore = soil() || seed() || clear() || water() || stash();
+    // Opening the closet for the stash in the dark hours would break the night.
+    const chore = soil() || seed() || clear() || water() || (shut && view.lamp.on === false ? null : stash());
     return chore && shut && chore.spot === 'closet' ? carry() : chore;
   };
   const texted = orders.find((o) => o.status === 'Texted');
@@ -243,7 +248,7 @@ export function nextGoal(ui) {
 // first. A knock, a text or a hanging plant is something that came up, not something
 // done, and a line that only waits (the rent, a caller's time) is never "done".
 // `turnedAway` says that the caller at the door went without buying anything.
-const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short'];
+const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short', 'males', 'shut', 'packet'];
 const ONLY_WAITS = ['wait', 'listen', 'noseeds', 'rent'];
 // What a lesson can push aside. The first day's chores go before lessons, so then they are done.
 const LATER = ['soil', 'seed', 'clear', 'stash', 'closet', 'bed'];

@@ -16,11 +16,12 @@ const app = {
   sound: { play() {} },
   screens: { trim: { forget() {} } },
   draw() {},
+  game: {},
   refuse() {},
   toast() {},
 };
 const part = packets(app);
-app.game = part.game;
+app.game = { ...part.game, done: (reply) => reply.ok };
 
 const door = part.scenes.door({ build: () => '', update() {}, things: () => [] });
 const hanging = door.things({ view: app.view });
@@ -42,6 +43,11 @@ assert.equal(things[1].reason, '', 'the packet can be picked up while any kind h
 things[0].onTap();
 assert.equal(sent.at(-1), 'seed RentParty', 'the chosen kind goes in the pot');
 assert.equal(app.page.held, '', 'and the hand is empty');
+
+// Planting the last seed of all: the bar is drawn once more before the hand is emptied.
+app.page.held = 'seeds';
+app.view = { ...app.view, packets: { atDoor: null, kinds: kinds.map((k) => ({ ...k, left: 0 })) } };
+assert.equal(part.hand(), null);
 
 // Without a second packet in the run (version one) nothing changes.
 const plain = packets({ ...app, view: { door: { open: false }, pot: { seeds: 3 } }, page: { held: 'seeds' } });

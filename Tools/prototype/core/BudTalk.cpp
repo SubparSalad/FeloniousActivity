@@ -392,7 +392,7 @@ namespace Proto
 			std::stable_sort(Counts.begin(), Counts.end(), [](const auto& A, const auto& B) { return A.second > B.second; });
 			for (std::size_t Index = 0; Index < Counts.size() && Index < 2; ++Index)
 			{
-				Add("Heard" + Counts[Index].first);
+				Add(Counts[Index].first == "Seeded" ? std::string("HeardSeeds") : "Heard" + Counts[Index].first);
 			}
 			if (!Lines.empty())
 			{

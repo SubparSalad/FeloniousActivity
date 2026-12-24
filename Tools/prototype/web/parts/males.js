@@ -2,6 +2,7 @@
 // the close look (malesscreen.js) sends it when the last bunch is found). view.pot.maleFlowers is
 // missing in a build without them, and then nothing here shows.
 
+import { canPick } from '../goals.js';
 import { later } from '../later.js';
 
 export default function males(app) {
@@ -10,15 +11,17 @@ export default function males(app) {
   return {
     screens: typeof document === 'undefined' ? {} : { males: later(Object.assign(Object.create(app), { pinched }), () => import('../malesscreen.js')) },
     view(before, after) {
-      if (!after.pot?.maleFlowers) pinched.clear();
+      // Kept for one day only: another day, the bunches sit elsewhere.
+      if (!after.pot?.maleFlowers || after.clock?.day !== before.clock?.day) pinched.clear();
     },
+    runStarted() { pinched.clear(); },
     scenes: {
       closet(scene) {
         return {
           ...scene,
           things(ui) {
             const list = scene.things(ui);
-            if (!ui.view.pot.maleFlowers || !ui.view.closet.opened) return list;
+            if (!canPick(ui.view.pot) || !ui.view.closet.opened) return list;
             return [...list, { id: 'males', name: 'Male flowers', box: [176, 272, 68, 68], chipAt: [256, 290], dotAt: [236, 284], verb: 'Pick them off', mode: 'tap', onTap: () => app.game.open('males') }];
           },
         };

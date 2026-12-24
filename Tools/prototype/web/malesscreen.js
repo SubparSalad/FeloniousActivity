@@ -1,6 +1,8 @@
 // The close look for male flowers, where each bunch is found among the leaves and pinched off.
 // Fetched at the first tap on them (parts/males.js).
 
+import { canPick } from './goals.js';
+
 // Where a bunch can sit in the close look, and how many of them there are.
 const SPOTS = [[106, 66], [70, 86], [176, 92], [56, 142], [188, 128], [88, 152], [156, 148], [96, 204], [164, 200], [130, 124]];
 const BUNCHES = 6;
@@ -11,9 +13,8 @@ export const hidden = (day) => SPOTS.map((spot, i) => ({ spot, i, order: (i * 7 
   .sort((a, b) => a.order - b.order).slice(0, BUNCHES);
 
 const leaf = ([x, y, turn]) => `<path transform="translate(${x} ${y}) rotate(${turn})" d="M0 26 C-20 10 -15 -18 0 -30 C15 -18 20 10 0 26 Z" fill="#3f7a3f" stroke="#2c5a2e"/><path transform="translate(${x} ${y}) rotate(${turn})" d="M0 24 V-24" stroke="#2c5a2e" fill="none"/>`;
-const bunch = ({ spot: [x, y], i }, open) => `<g class="male" data-bunch="${i}" transform="translate(${x} ${y})"><circle r="17" class="grab"/>
-  ${[[-4, 2], [4, 3], [0, -4]].map(([dx, dy]) => `<circle cx="${dx}" cy="${dy}" r="3.8" fill="#a9c25c" stroke="#6f8530"/>`).join('')}
-  ${open ? '<path d="M-6 6 l-3 4 M0 7 l0 5 M6 6 l3 4" stroke="#f2e48a" stroke-width="1.6" stroke-linecap="round"/>' : ''}</g>`;
+const bunch = ({ spot: [x, y], i }) => `<g class="male" data-bunch="${i}" transform="translate(${x} ${y})"><circle r="17" class="grab"/>
+  ${[[-4, 2], [4, 3], [0, -4]].map(([dx, dy]) => `<circle cx="${dx}" cy="${dy}" r="3.8" fill="#a9c25c" stroke="#6f8530"/>`).join('')}</g>`;
 
 export default function malesScreen(app, root) {
   const css = document.createElement('link');
@@ -41,14 +42,15 @@ export default function malesScreen(app, root) {
   let day = 1;
   let shown = '';
   const update = (ui) => {
+    // Picked by a friend, cut or opened while this was up: nothing left to do here.
+    if (!canPick(ui.view.pot)) { app.game.back(); return; }
     day = ui.view.clock.day;
     const left = hidden(day).filter((b) => !gone.has(b.i));
-    const open = ui.view.pot.malesOpen >= 1;
-    const key = `${day} ${left.length} ${open}`;
+    const key = `${day} ${left.length}`;
     if (key === shown) return;
     shown = key;
     look.innerHTML = `<path d="M120 250 C116 180 124 120 120 56" stroke="#4d8a45" stroke-width="6" fill="none"/>
-      ${LEAVES.map(leaf).join('')}${left.map((b) => bunch(b, open)).join('')}`;
+      ${LEAVES.map(leaf).join('')}${left.map(bunch).join('')}`;
     root.querySelector('[data-left]').textContent = left.length === 1 ? 'One bunch left to find' : `${left.length} bunches to find`;
   };
   look.addEventListener('click', (event) => {

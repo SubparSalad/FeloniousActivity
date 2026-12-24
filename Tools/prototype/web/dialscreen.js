@@ -40,6 +40,7 @@ export default function dialScreen(app, root) {
   };
   const move = (end, hour) => {
     const dial = app.view.dial;
+    if (dial.can) return; // refused already, and said why: a drag doesn't say it again
     const next = turned(dial, end, hour);
     if (!next || (!dial.alwaysOn && next.on === dial.onHour && next.off === dial.offHour)) return;
     set(`dial ${next.on} ${next.off}`);
