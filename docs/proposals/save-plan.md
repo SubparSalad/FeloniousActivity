@@ -178,6 +178,8 @@ Whichever of the two merges second leaves the other's number empty until it arri
 
 Neither branch reached a player, so nothing has to be converted (*assumption*: no save from either branch is kept anywhere).
 
+**Taken the old way on 24 December,** by jobs that were already running when this page merged: order field 21 ("bring it", the vehicle rules, in place of the object at 380), fields 10 and 11 in the road section (the same job), and field 9 in the heat section (the level the heat was last at). They are below 100, where a system's own values live, so no block here is touched. Block 380 stays with the vehicle rules for whatever they add next.
+
 ### A feature that isn't here
 
 It takes the next free block of 20 from 520, and for a system of its own the next two kinds from 80, by adding its row to these tables in its first pull request. Rows stay in number order. If two pull requests add the same row, git stops the second, which is the clash working as it should: it takes the next. The slices of the phone game's plan that keep something new (B1, B3, B4, B8 to B12) do this when their short specs are written.
@@ -220,7 +222,7 @@ Why this order:
 
 **PC1, in the plugin:**
 
-- `CheckVersions` refuses a save with a kind from 1000 to 1999 that the game doesn't know. One test beside the one for kind 777.
+- `CheckVersions` refuses a save with a kind from 1000 to 1999 that the game doesn't know. One test beside the one for kind 777. *Done on 24 December, with the last point of this list. The points between follow in a pull request of their own, which leaves the plugin's save files alone.*
 - `Tools/check-saves.py` fails on a value number used twice in one object, on a kind that isn't in this page's tables, and on a kind with no old save. Today it reads only `namespace Section`, so it has to learn the browser game's own kinds too.
 - One old save is frozen for the eight kinds that have none.
 - The write-back test in `Tests/SaveFixtureTests.cpp` names its folders and the kinds it knows by hand. It finds every folder in `Tests/Fixtures` by itself, so a new old save needs no line in a shared file.
