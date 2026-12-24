@@ -95,6 +95,7 @@
 #include "Nerve/NerveModel.h"
 #include "Storage/StashModel.h"
 #include "Story/LinePicker.h"
+#include "Story/ScenePlayer.h"
 
 // ---------------------------------------------------------------------------
 // Saved
@@ -304,6 +305,10 @@ NOT_SAVED(DaySim::FSecondPacket, FromTables) // that it came is the strain's ent
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
 NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
 NOT_SAVED(StorySim::FLine, FromTables)
+NOT_SAVED(StorySim::FSceneChoice, FromTables)
+NOT_SAVED(StorySim::FSceneLine, FromTables)
+NOT_SAVED(StorySim::FSceneBook, FromTables, Lines, Visits)
+NOT_SAVED(StorySim::FOpening, HandedOver, Speaker, Day, bFirstVisit, bLightBag, bRentDay, bLateNight, bRecordPlaying, bOwnHarvest)
 NOT_SAVED(StorySim::FFacts, HandedOver, Package, Visit, WindowStart, WindowEnd, Day, RentDay, Offer, Middle, Price, Rent, PerGram, Grams, RememberedGrams,
 	RememberedMinutes, ProductName)
 NOT_SAVED(StorySim::FMoment, HandedOver, Speaker, Situation, Channel, Feeling, bBeenBefore, bFirstTime, Values)

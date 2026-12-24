@@ -1,0 +1,3 @@
+story: Running[0].Id = -2147483648 to 2147483647
+story: ScenesStarted = -2147483648 to 2147483647
+story: ToldDay = -2147483648 to 2147483647

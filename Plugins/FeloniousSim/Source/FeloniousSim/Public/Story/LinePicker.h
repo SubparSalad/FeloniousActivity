@@ -9,8 +9,9 @@
 // (docs/translation/README.md, "Filling in the words"). The values are the ones the phone's log
 // keeps (Phone/PhoneLog.h), so a text can be stored as its row and raw values.
 //
-// Not picked here: Personal, PersonalRare_, Quiet_ and Sharing_ rows, which are said once each in
-// the table's order, and the scripted conversations in DT_StoryScenes. The day summary's
+// What regulars tell you about themselves (Personal and PersonalRare_ rows) is said once each in
+// the table's order, by OpenUp. Not picked here: Quiet_ and Sharing_ rows, and the scripted
+// conversations in DT_StoryScenes (Story/ScenePlayer.h). The day summary's
 // "nothing planted" line is one fixed row a day (DaySim::FixedRow): ask that first. No fact
 // fills {HarvestGrams} yet.
 //
@@ -22,6 +23,7 @@
 
 #include "Economy/RegularsModel.h"
 #include "Phone/PhoneLog.h"
+#include "Story/StoryState.h"
 
 #include <map>
 #include <optional>
@@ -107,6 +109,20 @@ namespace StorySim
 	// have no capitals at all. Plain A to Z only, as Tools/check-text.py reads it.
 	bool TakesCapital(std::string_view Line);
 
+	// A sale at the door, when a regular may say something about themselves.
+	struct FOpening
+	{
+		std::string Speaker;
+		int Day = 1;               // the in-game day, as EconomySim::DayOf counts it
+		bool bFirstVisit = false;  // never on a first visit
+		bool bLightBag = false;    // nor with a light bag
+		// The moments a PersonalRare_ row waits for, each true when it is one right now.
+		bool bRentDay = false;       // rent is due or overdue, or was taken at the midnight that started today
+		bool bLateNight = false;     // from 9 PM to when you wake
+		bool bRecordPlaying = false; // the record next door, 6 to 10 PM
+		bool bOwnHarvest = false;    // the bag they just bought is your own harvest
+	};
+
 	class FLineBook
 	{
 	public:
@@ -122,6 +138,11 @@ namespace StorySim
 		// there is another. Roll is one number from 0 up to (not including) 1. Ask for a moment the
 		// same way each time, with its channel or without: the two are remembered apart.
 		FSaid Say(const FMoment& Moment, double Roll);
+
+		// The next thing they tell about themselves, after a sale at the door. Writes it down in
+		// Story, so it is said once a run, and one a day over everybody. Null when they keep quiet.
+		// A PersonalRare_ row waits for its moment and can come once the steps above it are told.
+		const FLine* OpenUp(FStoryState& Story, const FOpening& Opening) const;
 
 		// A new run: nothing has been said yet.
 		void Forget() { LastRow.clear(); }

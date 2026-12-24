@@ -33,6 +33,7 @@
 #include "Saving/RegularsSave.h"
 #include "Saving/PropertySaveSections.h"
 #include "Saving/RivalSaveSections.h"
+#include "Saving/StorySaveSections.h"
 #include "Saving/RoadSaveSections.h"
 
 #include <cmath>
@@ -815,6 +816,8 @@ namespace SaveSim
 			return CrossBookVersion;
 		case Section::Lamps:
 			return LampsVersion;
+		case Section::Story:
+			return StoryVersion;
 		case Section::Investigator:
 			return InvestigatorVersion;
 		case Section::Away:
