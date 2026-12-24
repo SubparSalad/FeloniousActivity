@@ -504,7 +504,7 @@ namespace Proto
 			// The share of your price a gram this size goes at: under 1 only for a half or an ounce,
 			// and only where regulars order bigger bags (Economy/BiggerBags.h).
 			const float Share = Rules.BagsToStepUp > 0 ? Size.PriceShare : 1.f;
-			Json.Fixed("share", Share, 2).Int("streetCents", Size.StreetPrice).Object("bagCents");
+			Json.Fixed("share", Share, 2).Int("streetCents", EconomySim::StreetBagPrice(Setup(), static_cast<int>(Index))).Object("bagCents");
 			for (FCents Price = Rules.PlayerMinPricePerGram; Price <= Rules.PlayerMaxPricePerGram; Price += Step)
 			{
 				const FCents PerGram = static_cast<FCents>(std::llround(static_cast<double>(Price) * static_cast<double>(Share)));

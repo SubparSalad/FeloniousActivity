@@ -787,3 +787,94 @@ SIM_TEST("bigger bags, the save: the run in BiggerBagVersion1 loads with the val
 	}
 	EXPECT_TRUE(Checked > 25, "Values.txt still has its lines (the list is frozen with the save): " + std::to_string(Checked));
 }
+
+SIM_TEST("bigger bags on real orders: a bigger bag they ask for and don't get takes them back one size, a haggle that fails doesn't")
+{
+	const FSetup Setup = Bigger();
+	const int Lenny = IndexOf(Setup.Customers, "Lenny");
+	const int Half = IndexOf(Setup.PackageSizes, "Half");
+	const int Ounce = IndexOf(Setup.PackageSizes, "Ounce");
+	FEvents Events;
+	FEconomy Economy = Start(Setup, 3, Events);
+	Play(Economy, Setup, 60, Exact, Events);
+	EXPECT_TRUE(BiggerOf(Economy, Setup, "Lenny").Package == Ounce, "Lenny is on ounces");
+
+	// Up to the moment his next text for an ounce comes in, everybody else served.
+	const auto UpToHisText = [&](FEconomy& Run) -> int
+	{
+		for (int Step = 0; Step < 6 * 24 * 40; ++Step)
+		{
+			AdvanceTo(Run, Setup, Run.Minute + 10, Events);
+			const std::vector<FOrder> Open = Run.Orders;
+			for (const FOrder& Order : Open)
+			{
+				if (Order.Customer == Lenny)
+				{
+					if (Order.Status == EOrderStatus::Texted && Order.Package == Ounce)
+					{
+						return Order.Id;
+					}
+					continue;
+				}
+				AnswerOrder(Run, Setup, Order.Id, true, Events);
+				if (Order.Status == EOrderStatus::AtDoor)
+				{
+					FBag Bag;
+					Bag.Grams = Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams;
+					OfferBag(Run, Setup, Order.Id, Bag, Events);
+				}
+			}
+		}
+		EXPECT_TRUE(false, "Lenny texted for an ounce again");
+		return 0;
+	};
+	const int Text = UpToHisText(Economy);
+	const auto SizeAfter = [&](const FEconomy& Run) { return BiggerOf(Run, Setup, "Lenny").Package; };
+	const auto Until = [&](FEconomy& Run, int Id, EOrderStatus Status)
+	{
+		while (FindOrder(Run, Id) != nullptr && FindOrder(Run, Id)->Status != Status)
+		{
+			AdvanceTo(Run, Setup, Run.Minute + 1, Events);
+		}
+	};
+
+	FEconomy Declined = Economy;
+	AnswerOrder(Declined, Setup, Text, false, Events);
+	EXPECT_TRUE(SizeAfter(Declined) == Half, "declined: back to halves");
+
+	FEconomy Silent = Economy;
+	while (FindOrder(Silent, Text) != nullptr)
+	{
+		AdvanceTo(Silent, Setup, Silent.Minute + 10, Events);
+	}
+	EXPECT_TRUE(SizeAfter(Silent) == Half, "never answered: back to halves");
+
+	FEconomy Unopened = Economy;
+	AnswerOrder(Unopened, Setup, Text, true, Events);
+	while (FindOrder(Unopened, Text) != nullptr)
+	{
+		AdvanceTo(Unopened, Setup, Unopened.Minute + 10, Events);
+	}
+	EXPECT_TRUE(SizeAfter(Unopened) == Half, "left knocking: back to halves");
+
+	FEconomy SentAway = Economy;
+	AnswerOrder(SentAway, Setup, Text, true, Events);
+	Until(SentAway, Text, EOrderStatus::AtDoor);
+	EXPECT_TRUE(SendAway(SentAway, Setup, Text, Events), "the door shuts on him");
+	EXPECT_TRUE(SizeAfter(SentAway) == Half && BiggerOf(SentAway, Setup, "Lenny").FairBags == 0, "sent away: back to halves");
+}
+
+SIM_TEST("bigger bags: the going rate of a big bag is what a regular pays for it at the starting price")
+{
+	const FSetup Setup = Bigger();
+	const int Quarter = IndexOf(Setup.PackageSizes, "Quarter");
+	const int Half = IndexOf(Setup.PackageSizes, "Half");
+	EXPECT_TRUE(StreetShare(Setup, Quarter) == 1.f && StreetBagPrice(Setup, Quarter) == Setup.PackageSizes[static_cast<size_t>(Quarter)].StreetPrice, "a quarter keeps the street price");
+	EXPECT_TRUE(StreetShare(Setup, Half) == Setup.PackageSizes[static_cast<size_t>(Half)].PriceShare, "a half has its share");
+	EXPECT_TRUE(StreetBagPrice(Setup, Half) == BagPrice(static_cast<FCents>(std::llround(900.0 * 0.6)), 14.f), "14 g at 60 percent of $9");
+	const FSetup& Off = Tables(1);
+	for (int Package = 0; Package < static_cast<int>(Off.PackageSizes.size()); ++Package)
+	{
+		EXPECT_TRUE(StreetBagPrice(Off, Package) == Off.PackageSizes[static_cast<size_t>(Package)].StreetPrice, "switched off, the tables' street prices");
+	}
+}

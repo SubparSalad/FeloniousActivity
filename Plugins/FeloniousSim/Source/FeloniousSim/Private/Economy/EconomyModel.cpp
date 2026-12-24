@@ -176,6 +176,24 @@ namespace EconomySim
 			}
 		}
 
+		// A bigger bag they asked for and didn't get, whether you said no, never answered or left
+		// them at the door: back one size, so somebody you can't fill isn't lost for good. Two
+		// fair bags bring them up again. A haggle you couldn't agree on doesn't count.
+		void CountTheMiss(FEconomy& Economy, const FSetup& Setup, const FOrder& Order)
+		{
+			const BiggerBagSim::FRules Rules = BiggerBagSim::RulesOf(Setup.Rules);
+			const int Day = DayOf(Economy.Minute);
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
+			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
+			const BiggerBagSim::FPerson Buyer = BuyerOf(Customer);
+			if (!BiggerBagSim::IsOn(Rules, Day) || Order.Package == Customer.UsualOrder
+				|| Order.Package != BiggerBagSim::SizeNow(Setup.PackageSizes, Buyer, State.Bigger))
+			{
+				return; // their usual, or a smaller size than the one they're on: nothing to step back from
+			}
+			State.Bigger = BiggerBagSim::AfterBag(Rules, Setup.PackageSizes, Buyer, State.Bigger, BiggerBagSim::EBagResult::NoticedThin, Day).State;
+		}
+
 		// Their text just went into OutEvents. The first one for a bigger size says so.
 		void SayBiggerBag(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvent& Text)
 		{
@@ -743,6 +761,7 @@ namespace EconomySim
 			OutEvents.push_back(Event);
 			if (!bTakes)
 			{
+				CountTheMiss(Economy, Setup, Order);
 				KeepOneWant(Economy, Order);
 				RemoveOrder(Economy, Order.Id);
 			}
@@ -785,6 +804,7 @@ namespace EconomySim
 						KeepOneWant(Economy, Order);
 						OutEvents.push_back(EventFor(Economy, Setup, Order, EEventType::OrderExpired, ELine::None));
 						Regulars::OnNoReply(Economy, Setup, Order, OutEvents);
+						CountTheMiss(Economy, Setup, Order);
 						RemoveOrder(Economy, OrderId);
 						break;
 					case EOrderStatus::Accepted:
@@ -795,6 +815,7 @@ namespace EconomySim
 							Economy.Today.CustomersLost += 1;
 							OutEvents.push_back(EventFor(Economy, Setup, Order, EEventType::VisitorLeft, ELine::None));
 							Regulars::OnNeverBrought(Economy, Setup, Order, OutEvents);
+							CountTheMiss(Economy, Setup, Order);
 							RemoveOrder(Economy, OrderId);
 							break;
 						}
@@ -836,6 +857,10 @@ namespace EconomySim
 						else if (!bHaggling)
 						{
 							Regulars::OnSentAway(Economy, Setup, Order, OutEvents); // you opened, and left them standing there
+						}
+						if (!bHaggling)
+						{
+							CountTheMiss(Economy, Setup, Order);
 						}
 						RemoveOrder(Economy, OrderId);
 						break;
@@ -1265,6 +1290,7 @@ namespace EconomySim
 		KeepOneWant(Economy, *Order);
 		OutEvents.push_back(EventFor(Economy, Setup, *Order, EEventType::OrderDeclined, ELine::Declined));
 		Regulars::OnAnswered(Economy, Setup, *Order, false, OutEvents);
+		CountTheMiss(Economy, Setup, *Order);
 		RemoveOrder(Economy, OrderId);
 		return true;
 	}
@@ -1402,6 +1428,7 @@ namespace EconomySim
 				RecordTrustEvent(Economy, Setup, Order->Customer, ETrustEvent::RefusedCredit, 0.f, OutEvents);
 			}
 		}
+		CountTheMiss(Economy, Setup, *Order);
 		RemoveOrder(Economy, OrderId);
 		return true;
 	}
@@ -1627,6 +1654,10 @@ namespace EconomySim
 		Economy.Today.CustomersLost += 1;
 		OutEvents.push_back(EventFor(Economy, Setup, *Order, EEventType::VisitorLeft, ELine::None));
 		Regulars::OnSentAway(Economy, Setup, *Order, OutEvents);
+		if (Order->Status == EOrderStatus::AtDoor && Order->Haggle.Open == HaggleSim::EOpenOffer::None)
+		{
+			CountTheMiss(Economy, Setup, *Order); // shut on a haggle, it's the price that didn't suit
+		}
 		RemoveOrder(Economy, OrderId);
 		return true;
 	}
@@ -1733,6 +1764,28 @@ namespace EconomySim
 		}
 		const double Share = static_cast<double>(PriceShareFor(Setup, Customer, Package, DayOf(Economy.Minute)));
 		return BagPrice(static_cast<FCents>(std::llround(static_cast<double>(Economy.PricePerGram) * Share)), Setup.PackageSizes[static_cast<size_t>(Package)].Grams);
+	}
+
+	float StreetShare(const FSetup& Setup, int Package)
+	{
+		if (Setup.Rules.BagsToStepUp <= 0 || !IsValidPackage(Setup, Package))
+		{
+			return 1.f;
+		}
+		const float Share = Setup.PackageSizes[static_cast<size_t>(Package)].PriceShare;
+		return Share > 0.f && Share < 1.f ? Share : 1.f;
+	}
+
+	FCents StreetBagPrice(const FSetup& Setup, int Package)
+	{
+		if (!IsValidPackage(Setup, Package))
+		{
+			return 0;
+		}
+		const FPackageSize& Size = Setup.PackageSizes[static_cast<size_t>(Package)];
+		const float Share = StreetShare(Setup, Package);
+		return Share < 1.f ? BagPrice(static_cast<FCents>(std::llround(static_cast<double>(Setup.Rules.StartingPricePerGram) * static_cast<double>(Share))), Size.Grams)
+			: Size.StreetPrice;
 	}
 
 	FCents BagPrice(FCents PricePerGram, float Grams)
