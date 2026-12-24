@@ -461,9 +461,11 @@ TABLES = {
         "Version": VERSION,
         "Slice": SLICE,
         "DisplayName": ("text",),
+        "Strain": row_of("DT_PlantStrains", none=False),
         "PriceUSD": MONEY,
         "SoldBy": ("enum", ["None", "Online", "Plumber"]),
         "FemaleChancePercent": PERCENT,
+        "bMixed": ("bool",),
         "ScentFamily": ("enum", SCENTS[1:]),
         "HiddenScent": ("enum", SCENTS),
         "Lineage": ("text",),
@@ -2706,6 +2708,7 @@ TABLES.update({
         "FeedUsePerGameDaySpread": SPREAD,
         "PhenotypeNoise": ("num", 0, 0.5),
         "InbreedingVigorLoss": SHARE,
+        "AutoflowerYieldShare": SHARE,
         "RegularFemaleChancePercent": PERCENT,
         "FeminizedFemaleChancePercent": PERCENT,
         "DominancePepperyCitrus": ("num", 0, 10),
@@ -4008,6 +4011,8 @@ def place(file, line, column):
 
 
 SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", BARKS]
+# Slices no preset lists, because a run adds them to its own list after something happens in it.
+RUN_SLICES = {"Breeding": "the morning after the second pot arrives (docs/proposals/your-own-cross.md)"}
 
 
 def slices_of(row):
@@ -4054,9 +4059,9 @@ def check_slices(rows_of, rules, grades):
         for one in slices_of(row):
             listed.setdefault(one, f"Data/Core/DT_GameRules.csv, row {name}, Slices")
     for one, where in used.items():
-        if rules is not None and one not in listed:
+        if rules is not None and one not in listed and one not in RUN_SLICES:
             problem(where, f"no preset in DT_GameRules lists the slice {one}, so this row would never be in play. "
-                           f"Check the spelling{', or add it to a preset' if not listed else ': ' + ', '.join(listed)}.")
+                           f"Check the spelling{', or add it to a preset' if not listed else ': ' + ', '.join([*listed, *RUN_SLICES])}.")
     for one, where in listed.items():
         if one not in used:
             problem(where, f"no row of {', '.join(sorted(t.split('/')[1][:-4] for t in SLICED_TABLES))} is in the slice {one}. Check the spelling.")
@@ -7419,11 +7424,21 @@ def check_rules(tables):
 
     check_slices(rows_of, rules, grades)
 
-    if seeds and plant_strains is not None:
-        for name in seeds:
-            if name not in plant_strains:
-                problem(f"Data/Economy/DT_Seeds.csv, row {name}",
-                        f"there is no strain called {name} in DT_PlantStrains, and a seed has its strain's name. {pick(name, plant_strains)}")
+    for name, row in (seeds or {}).items():
+        if row["bMixed"] != "True" and (num(row, "FemaleChancePercent") or 0) < 90:
+            problem(f"Data/Economy/DT_Seeds.csv, row {name}, bMixed",
+                    f"is False, and FemaleChancePercent is {row['FemaleChancePercent']}: where packets come true to type (DT_GeneticsRules' "
+                    f"bTrueToType) this one would still be all female. Put True for loose or regular seed.")
+        elif row["bMixed"] != "True" and row["Strain"] != name:
+            problem(f"Data/Economy/DT_Seeds.csv, row {name}, Strain",
+                    f"is {row['Strain']}, and bMixed is False. A packet that comes true to type is named after its strain: put {name}. "
+                    f"Only loose or regular seed (bMixed True) can share another row's strain.")
+    for name, row in (rules or {}).items():
+        for column in ("StarterStrain", "SecondStrain"):
+            packet = row.get(column)
+            if packet in (seeds or {}) and seeds[packet]["Strain"] != packet:
+                problem(f"Data/Core/DT_GameRules.csv, row {name}, {column}",
+                        f"{packet} grows {seeds[packet]['Strain']}, and a preset's packets are named after their strain. Put {seeds[packet]['Strain']}.")
     genetics = rows_of("Growing/DT_GeneticsRules.csv")
     for name in plant_rules or {}:
         if genetics is not None and name not in genetics:
@@ -7450,7 +7465,7 @@ def check_rules(tables):
             if row["bTrueToType"] == "True":
                 problem(f"{spot}, bTrueToType", "is True, and only plants with genes can come true to type, but bStrainGenetics is False. Make both the same.")
             continue
-        for column, why in (("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
+        for column, why in (("AutoflowerYieldShare", "the game reads 0 as switched off, which is written as 1"), ("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
                             ("RegularFemaleChancePercent", "crosses would only ever give males")):
             if not num(row, column):
                 problem(f"{spot}, {column}", f"is 0, and {why}. Put a number above 0.")
