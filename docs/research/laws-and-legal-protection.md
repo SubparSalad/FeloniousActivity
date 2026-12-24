@@ -25,6 +25,7 @@ Four things can get a game like this into real trouble, the most serious first:
 | [Content rules](../content-rules.md) | A test for growing words in rule 1, and rule 11: nobody pays to be in the game | **New** |
 | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) and the idea form | Ideas may be used freely, and code from outside isn't taken | **New** |
 | The age question in the game | Built by the website groundwork at the same time. [Its words and its code were checked](#words-for-the-age-question) against this page | Checked |
+| The privacy words for the game | [Ready](#words-for-settings-about-once-the-counter-is-on), for the job that puts them in **Settings**, **About** once the counter is on | Words only |
 | [Test build terms and player license](../legal/player-license.md) | Already said "adults" and "made up" | No change |
 
 The smaller choices made on the way are in [the list to go through](../to-review/legal-protection.md).
@@ -173,6 +174,27 @@ The new US state laws about ages in app stores (Texas, Utah, Louisiana, Californ
 
 **Friends in the demo changes this.** The [plan for playing with friends](../multiplayer.md#friends-in-the-demo-the-browser-game) has an online room and names that players type. A server then sees every player's internet address, and other people see the names. That's more to put in the privacy notice. Once strangers can meet, it also brings in the UK's online safety law and Australia's age checks ([chat, voice and servers](age-ratings-and-stores.md#chat-voice-and-servers)). Look at this again before friends can play over a public link.
 
+### Words for Settings, About, once the counter is on
+
+The counter is built and switched off ([`count.js`](../../Tools/prototype/web/count.js)). These are the words for the game itself, shown only while it's on. Each line is there because a rule asks for it.
+
+| Line in the game | Why it's there |
+| --- | --- |
+| **What's counted.** Six moments, to see where players stop: the page opened, Play pressed, a first harvest, a first sale, a day ended, and coming back on another day. | What is collected and why: the EU's list, and the UK's "clear and comprehensive information" |
+| Only the moment's name is sent. No name, nothing you typed and nothing from the Sandbox. | The same |
+| No cookie, and nothing more is kept on your device. To tell a first time from a second, the game looks at your sticker book and the days you dropped in. Those stay here. | Reading from a device counts like storing on it, so it's said plainly |
+| The counting is done by GoatCounter, run from Ireland on computers in Finland and Germany. Like any website, it sees your internet address and your kind of browser. It says it doesn't store them, and keeps only totals. | Who gets the data, and where it goes |
+| Switch it off any time: **Settings**, **Controls**, **Count my visits**. | The UK's "simple means of objecting, free of charge" |
+| Questions? Write to the game's address. The full notice is on the website. | Who you are and how to reach you. Both come from the switches, so no address is in the code |
+
+GoatCounter's own words, from [its privacy page](https://www.goatcounter.com/help/privacy): it "doesn't store IP addresses, the full User-Agent header, or any tracker ID", it keeps "the site name + IP + `User-Agent` in memory for up to 8 hours" to tell visits apart, and its data is "on servers at Hetzner Online GmbH in Finland and Germany".
+
+**The full notice** ([part 2 of the draft](../legal/privacy-notice.md#part-2-for-the-browser-version)) adds what doesn't fit in the game: the legal reason for counting (your own good reason, which is making the game better), the visitor's rights, and where to complain. Which reason holds is already [a question for the lawyer](../legal/README.md#what-to-ask-a-lawyer).
+
+**One grey spot.** To know a first harvest from a later one, and a return from a first visit, the counter looks at things the game already keeps on the device. In the UK that's allowed with clear words and an Off switch. In the EU the rule has no such exception written into it, regulators read it widely, and some would want a yes first. I'd keep it as built and say it plainly, as above. The safe options are in [the list to go through](../to-review/legal-protection.md).
+
+**When there are ads,** the words change again: Google's consent message asks first in Europe, the UK and Switzerland, the page names Google as the company that shows ads and links to [how Google uses what it gets](https://policies.google.com/technologies/partner-sites), and it says how to change the answer. Write those words when signing up, from the rules of that day.
+
 The drafts for the notices are in [legal drafts](../legal/README.md), and the steps for going online are in [ads and visitor counts](ads-and-visitor-counts.md#when-were-ready).
 
 ## Real strain names
@@ -286,7 +308,7 @@ Three helpers read the laws on 23 and 24 December 2026, and wrote down for each 
 
 - Queensland's and South Australia's acts, Singapore's section 11D, the UK's section 19 and GitHub's terms
 - the Marlow decision, on a mirror of the court's text
-- France's article, Canada's sections, the EU directive, both Australian pages and the US agency's answers on children's privacy, through a reader that works from stored copies, some up to three weeks old
+- France's article, Canada's sections, the EU directive, both Australian pages, the US agency's answers on children's privacy and the counting service's privacy page, through a reader that works from stored copies, some up to three weeks old
 - the US Supreme Court's docket
 - the age question's words and code, in pull request 350
 
