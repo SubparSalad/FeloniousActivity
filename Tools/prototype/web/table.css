@@ -33,7 +33,7 @@
 
 .tb-lift.tb-gone {
   opacity: 0;
-  transform: translateY(-7px);
+  transform: translateY(-20px);
 }
 
 .tb-settle {

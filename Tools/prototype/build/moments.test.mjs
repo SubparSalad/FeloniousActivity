@@ -1,6 +1,6 @@
-// The movements that belong to one thing (web/moments.js): how the day's money counts, what is new
-// in a row of pictures, and whether what moments.js looks for in the game's drawings is still there.
-// How it all looks takes a phone and eyes.
+// The movements that belong to one thing (web/moments.js): how the day's money counts, and whether
+// what moments.js looks for in the game's drawings is still there. How it all looks takes a phone
+// and eyes.
 //
 // Usage: node moments.test.mjs <built web folder>
 
@@ -14,7 +14,7 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 // stage.js fetches a stylesheet as it loads. Nothing else in here needs a page.
 globalThis.document = { createElement: () => ({}), head: { appendChild(link) { link.onload?.(); } }, documentElement: { classList: { contains: () => false } } };
 const load = (name) => import(pathToFileURL(`${folder}/${name}`));
-const { centsIn, moneyAt, MONEY_MS, changed, rentTaken, inFront } = await load('moments.js');
+const { centsIn, moneyAt, MONEY_MS, rentTaken, inFront } = await load('moments.js');
 const { scale, cashJar } = await load('art.js');
 
 const text = (name) => readFileSync(`${folder}/${name}`, 'utf8');
@@ -48,15 +48,6 @@ const tests = {
       }
     }
     deepStrictEqual(moneyAt({ in: 2400, out: 0, jar: 6400 }, 0), { in: 0, out: 0, jar: 4000 }, 'the jar starts from what was in it that morning');
-  },
-
-  'of two rows of pictures it says what came and what went'() {
-    deepStrictEqual(changed(['a', 'b'], ['a', 'b', 'c']), { gone: [], came: ['c'] });
-    deepStrictEqual(changed(['a', 'b', 'c'], ['a', 'c']), { gone: ['b'], came: [] });
-    deepStrictEqual(changed(['a', 'a'], ['a']), { gone: ['a'], came: [] });
-    deepStrictEqual(changed([], ['a', 'a']), { gone: [], came: ['a', 'a'] });
-    deepStrictEqual(changed(['a'], ['b']), { gone: ['a'], came: ['b'] });
-    deepStrictEqual(changed(['a'], ['a']), { gone: [], came: [] });
   },
 
   'the stamp comes on the evening the rent went out, and on no other'() {

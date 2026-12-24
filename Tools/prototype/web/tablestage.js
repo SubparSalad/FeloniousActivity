@@ -74,6 +74,7 @@ export function tableShows(ui) {
       key: JSON.stringify([pile.product, pile.size, pile.from, pile.grade]),
       first: pile.numbers[0],
       count: Math.min(3, pile.numbers.length),
+      total: pile.numbers.length,
       move: spots.x(i) - BAG_AT[0],
       lines: labelLines(pile.product),
       size: capital(rules.packages.find((p) => p.row === pile.size).displayName),
@@ -93,6 +94,13 @@ export function arrivals(before, now) {
     // For each pile, how many of its bags were there: the ones over that number are new.
     bags: new Map(now.piles.map((pile) => [pile.key, bags.get(pile.key) || 0])),
   };
+}
+
+// Which piles a bag has left since the table was last shown: its front bag lifts off and goes.
+export function departures(before, now) {
+  if (!before) return new Set();
+  const totals = new Map(now.piles.map((pile) => [pile.key, pile.total]));
+  return new Set(before.piles.filter((pile) => pile.total > (totals.get(pile.key) || 0)).map((pile) => pile.key));
 }
 
 // The width and height a face has, near enough, in scene units.
@@ -184,6 +192,13 @@ export async function createTableStage(stage) {
 
 // ---- The stage
 
+// Puts a thing that is leaving back on the table for as long as it takes to lift off it.
+function lift(parent, ghost) {
+  if (!ghost.animate) return;
+  parent.appendChild(ghost);
+  ghost.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -22px' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = () => ghost.remove();
+}
+
 // Starts a one-off motion that a class stands for (table.css), and takes the class off after.
 function settle(node) {
   node.classList.add('tb-settle');
@@ -214,19 +229,23 @@ const reading = ({ text: said, exact }) => (wide, high) => (
 
 // The phone's screen: the time, dim on dark glass, or lit with two lines of a message, as art.phone() draws.
 const screen = ({ lit, time }) => (wide, high) => (lit
-  ? `<rect width="${wide}" height="${high}" rx="1.5" fill="#8fc6f7"/>`
-    + `<path d="M${wide * 0.16} ${high * 0.35}H${wide * 0.84}M${wide * 0.13} ${high * 0.66}H${wide * 0.6}" stroke="#1d4668" stroke-width="2.4" stroke-linecap="round"/>`
-  : `<rect width="${wide}" height="${high}" rx="1.5" fill="#101318"/>`
+  // Lit, a message has come: the time along the top and the message in a white bubble, two lines of it.
+  ? `<rect width="${wide}" height="${high}" rx="2.5" fill="#5d93cf"/><rect width="${wide}" height="${high * 0.45}" rx="2.5" fill="#7fb4ee"/>`
+    + text(wide / 2, high * 0.27, high * 0.2, '#f4faff', time, 'font-weight="600"')
+    + `<rect x="${wide * 0.07}" y="${high * 0.36}" width="${wide * 0.74}" height="${high * 0.54}" rx="${high * 0.14}" fill="#f4f8fc"/>`
+    + `<path d="M${wide * 0.15} ${high * 0.53}H${wide * 0.68}M${wide * 0.15} ${high * 0.74}H${wide * 0.5}" stroke="#26435f" stroke-width="${high * 0.085}" stroke-linecap="round"/>`
+  : `<rect width="${wide}" height="${high}" rx="2.5" fill="#101318"/>`
     + text(wide / 2, high * 0.5, Math.min(10.5, high * 0.55), '#8b93a0', time, 'dominant-baseline="central" font-weight="600"'));
 
-// A bag's label: the product, on one line or two, and the size. Never the weight.
+// A bag's label: the product, on one line or two, and the size. Never the weight. The product's name is
+// in Ash's hand, as on the drawn bag (art.bag, whose sizes these are).
 const label = ({ lines, size }) => (wide, high) => {
   const two = lines.length > 1;
   const longest = Math.max(1, ...lines.map((line) => line.length));
-  const name = Math.min(high * (two ? 0.32 : 0.43), (wide - 3) / (longest * 0.6));
-  const rows = two ? [0.34, 0.63] : [0.46];
-  return lines.map((line, i) => text(wide / 2, high * rows[i], name, '#221e18', line, 'font-weight="700"')).join('')
-    + text(wide / 2, high * (two ? 0.91 : 0.84), high * (two ? 0.27 : 0.34), '#332c22', size, 'font-weight="600"');
+  const name = Math.min(high * (two ? 0.37 : 0.5), (wide - 3) / (longest * 0.46));
+  const rows = two ? [0.36, 0.65] : [0.5];
+  return lines.map((line, i) => text(wide / 2, high * rows[i], name, '#221e18', line, 'style="font-family: var(--hand)"')).join('')
+    + text(wide / 2, high * (two ? 0.92 : 0.86), high * (two ? 0.27 : 0.32), '#332c22', size, 'font-weight="600"');
 };
 
 // The box of baggies has its name on a paper label.
@@ -304,6 +323,7 @@ function hourLayer(hour, { background, things }) {
 
   const bags = box(layer);
   let piled = '';
+  const piles = new Map(); // each pile's box, by its key
 
   // A tray or the jar: there or not, and tapped for a closer look only if its buds have a story.
   const stand = (place, there) => {
@@ -314,7 +334,7 @@ function hourLayer(hour, { background, things }) {
 
   return {
     node: layer,
-    apply(shows, came) {
+    apply(shows, came, left) {
       can.classList.toggle('tb-gone', !shows.can);
       rock.classList.toggle('tb-nudge', shows.nudge);
       if (came?.can) settle(canIn);
@@ -342,9 +362,19 @@ function hourLayer(hour, { background, things }) {
       const now = JSON.stringify(shows.piles);
       if (now === piled) return;
       piled = now;
+      // The front bag of a pile that lost one goes up and away, as if picked up.
+      const lifted = [...(left || [])].map((key) => piles.get(key)).filter(Boolean).map((move) => {
+        const ghost = move.cloneNode(true);
+        const hit = ghost.firstChild;
+        delete hit.dataset.touch;
+        while (hit.childElementCount > 1) hit.firstChild.remove(); // the front bag was put in last
+        return ghost;
+      });
+      piles.clear();
       bags.replaceChildren();
       for (const pile of shows.piles) {
         const move = box(bags);
+        piles.set(pile.key, move);
         move.style.transform = `translate(${pile.move}px, 0)`;
         const hit = box(move);
         hit.dataset.touch = `bag-${pile.first}`;
@@ -358,6 +388,7 @@ function hourLayer(hour, { background, things }) {
           if (came?.bags.has(pile.key) && n >= came.bags.get(pile.key)) settle(bag);
         }
       }
+      for (const ghost of lifted) lift(bags, ghost);
     },
   };
 }
@@ -390,8 +421,9 @@ function build(node) {
       if (!layers.length || !ui) return;
       const now = tableShows(ui);
       const came = arrivals(shown, now);
+      const left = calm() || node.classList.contains('away') ? new Set() : departures(shown, now);
       shown = now;
-      for (const layer of layers) layer.apply(now, came);
+      for (const layer of layers) layer.apply(now, came, left);
     },
   };
 }

@@ -25,7 +25,7 @@ const opened = [];
 const table = createTable(Object.fromEntries(['open', 'openBud', 'pickUp'].map((name) => [name, (what) => opened.push([name, what])])));
 globalThis.document = { createElement: () => ({}), head: { appendChild: (link) => link.onload?.() } };
 const stage = await load('tablestage.js');
-const { ROOM, THINGS, arrivals, faceMatrix, faceSize, hourOf, jarLevel, labelLines, tableShows, trayLevel } = stage;
+const { ROOM, THINGS, arrivals, departures, faceMatrix, faceSize, hourOf, jarLevel, labelLines, tableShows, trayLevel } = stage;
 
 const HOURS = ['day', 'dusk', 'night'];
 // What the stage asks each hour's sheet for, and the faces it writes on.
@@ -125,7 +125,7 @@ test('words are laid exactly on a face, corner to corner, slanted or not', () =>
 
 test('a name goes on a bag\'s label on the same lines as on the drawn bag', () => {
   for (const name of ['Kai', 'Fridge Note', 'Twelve chars', 'Rent Money Gold', 'Tray Sweepings of the Month', 'Unbrokenlongnamehere', '']) {
-    const drawn = [...art.bag(name, 'an eighth').matchAll(/font-weight="700" fill="#26221c">([^<]*)</g)].map(([, line]) => line);
+    const drawn = [...art.bag(name, 'an eighth').matchAll(/fill="#26221c" style="font-family: var\(--hand\)">([^<]*)</g)].map(([, line]) => line);
     assert.deepEqual(labelLines(name), drawn, `"${name}"`);
   }
 });
@@ -205,6 +205,18 @@ test('only what has just come onto the table settles into place', () => {
   assert.deepEqual([came.can, came.jar, [...came.trays], [...came.bags.values()]], [true, true, ['Tray3'], [1, 0]]);
   const same = arrivals(now, now);
   assert.deepEqual([same.can, same.jar, same.trays.size, [...same.bags.values()]], [false, false, 0, [2, 1]]);
+});
+
+test('a pile a bag has left lifts its front bag off, and no other', () => {
+  const bags = [bag(1), bag(2), bag(3, 'Kai'), ...[4, 5, 6, 7].map((n) => bag(n, 'Night'))];
+  const before = tableShows(ui({ bags }));
+  assert.equal(departures(null, before).size, 0, 'nothing leaves at the first sight of it');
+  assert.equal(departures(before, before).size, 0, 'nothing leaves when nothing changed');
+  const names = (now) => [...departures(before, now)].map((key) => JSON.parse(key)[0]).sort();
+  assert.deepEqual(names(tableShows(ui({ bags, page: { heldBag: 1 } }))), ['Fridge Note'], 'one of two is picked up');
+  assert.deepEqual(names(tableShows(ui({ bags, page: { heldBag: 3 } }))), ['Kai'], 'the only one is picked up');
+  assert.deepEqual(names(tableShows(ui({ bags: bags.slice(0, -1) }))), ['Night'], 'one of more than three goes');
+  assert.equal(departures(before, tableShows(ui({ bags: [...bags, bag(8, 'Kai')] }))).size, 0, 'a new bag is not one leaving');
 });
 
 test('everything you can tap on the table has a picture that sinks under the finger', () => {
