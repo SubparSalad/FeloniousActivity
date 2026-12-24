@@ -1,0 +1,1 @@
+The browser game has [a word list](../browser/word-list.md): the spelling, punctuation and names every line a player reads is checked against. Every line was read against it on 24 December 2026, and the mistakes are in the [bug hunt](../bug-hunt/README.md).
