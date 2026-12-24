@@ -1,6 +1,6 @@
 # Testers' tools out of the way (quality line R1)
 
-Status: built and checked in Chromium. Pull request and checks next.
+Status: built, tested, R1 finds no testers' words. Waiting on the pull request's checks.
 Decisions: docs/to-review/testers-tools.md.
 Done: one For testers button under Settings, About; title, pause and eviction cleared; Copy the save on
 title and pause when the run isn't kept; credits wrap; tab title; guides; testers.test.mjs.
