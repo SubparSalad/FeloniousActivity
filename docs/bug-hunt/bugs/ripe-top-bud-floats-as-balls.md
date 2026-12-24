@@ -5,6 +5,7 @@ phone that can't show them. Now it is one solid bud, and so are the small side b
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/427
 Commit: beeea5b5ee19
 Title: The ripe top bud drew as balls floating above the plant
 Page: browser-controls
