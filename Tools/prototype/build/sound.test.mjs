@@ -120,7 +120,9 @@ await test('the title screen waits for none of it', () => {
   // A plain import is fetched before the title. The mix, its numbers and its files are asked for later.
   const door = readFileSync(`${folder}/sound.js`, 'utf8');
   check(!/^\s*import\s/m.test(door), 'sound.js brings other scripts in before the title');
-  check(!/from '\.\/(soundmix|samples|sound-picks|sound-takes|soundscene|soundmusic|music-takes)\.js'/.test(readFileSync(`${folder}/main.js`, 'utf8')), 'main.js brings the mix in before the title');
+  for (const file of ['main.js', ...readdirSync(`${folder}/parts`).map((name) => `parts/${name}`)]) {
+    check(!/from '\.\.?\/(soundmix|samples|sound-picks|sound-takes|soundscene|soundmusic|music-takes)\.js'/.test(readFileSync(`${folder}/${file}`, 'utf8')), `${file} brings the mix in before the title`);
+  }
 });
 
 await test('what you hear often has four takes', () => {

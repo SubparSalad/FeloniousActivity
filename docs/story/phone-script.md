@@ -4,7 +4,7 @@
 
 **Status:** none of this is in the game yet. How the phone decides what to send is in [the phone](phone.md). The texts that belong to the story are in [the demo script](demo-script.md).
 
-119 messages, 76 of them in the demo. **Bold** is something the player can answer. Not answering is always fine.
+124 messages, 76 of them in the demo. **Bold** is something the player can answer. Not answering is always fine.
 
 ## People you know
 
@@ -909,6 +909,54 @@ Proud of very little. Never: promises a second bar.
 **Anniversary** · a notice
 
 - Barely Mobile: As a thank-you for staying with us, your plan now includes the calls you were already making.
+
+### Winslow
+
+Whole sentences, no contractions, no hurry on his side. Never: says dead or body, or knows he's funny.
+
+**Woods** · useful · once you can choose what to grow
+
+*Winslow likes an earthy, pine smell (PreferredScent in DT_Customers), so he'll be happiest with that kind of bag.*
+
+- I stopped the car tonight beside the pines. It had been raining. I stood there for rather longer than one can explain.
+- In my work one is given a great many flowers. Nobody has ever thought to bring me a wood.
+
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them
+
+*Another crew is courting Winslow. He's telling you because he trusts you.*
+
+- I have been offered a better price by a person in a sharp jacket. They did not ask my name. I declined on both counts.
+
+### Opal
+
+Short, warm orders with a question about food at the end. Your evening is her morning. Never: mentions a scale, or says she's tired.
+
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them
+
+*Another crew is courting Opal. She's telling you because she trusts you.*
+
+- Somebody with lovely teeth offered me a free one on my way in, hon. I said I don't eat out of a stranger's oven.
+
+### Dusty
+
+Polite, slow, and it trails off... The weather, a roof, and then the thing. Never: asks for credit, or says where he sleeps.
+
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them
+
+*Another crew is courting Dusty. He's telling you because he trusts you.*
+
+- somebody in a good jacket came by the viaduct, giving them out free. i've had free before, boss. that's how it started
+- i said i've got a door i go to. i'm only telling you so you know they're asking
+
+### Midge
+
+Three words, a full stop, three more. Safety first. Never: says the fair left her, or sits down.
+
+**Offer** · useful · the same day as `LeanOnRegular`: court a regular · only if it was them
+
+*Another crew is courting Midge. She's telling you because she trusts you.*
+
+- Somebody's working our landing. Nice jacket. First one free. I know a rigged booth, chief. Told them no.
 
 ## Update 1
 

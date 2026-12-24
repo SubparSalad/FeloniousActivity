@@ -22,7 +22,7 @@
 #   coming   what it still needs before Unreal: "numbers", "code", "content" or "art"
 #   next     what it waits for, when that isn't Claude making what's in `coming`
 #   short    `next` said for docs/status.md, where `next` is too long or speaks to the director.
-#            There a later part's state comes first, as a label picture, so say only what it waits for
+#            There a later part's state comes first, in plain words, so say only what it waits for
 #   weeks    when it's built, for the stage being built now, and `guide` says how
 
 # ------------------------------------------------------- Version one, stage 1
@@ -77,10 +77,10 @@ name = "The plant, its water and its lamp"
 about = "One plant that grows, droops, burns and recovers depending on how you treat it."
 stage = "1"
 version = 1
-design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "docs/proposals/perfect-weed-simulator.md", "docs/resume/perfect-weed-simulator.md", "private:growing", "docs/resume/unbroken-nights.md", "docs/proposals/broken-nights.md", "docs/resume/broken-nights.md"]
+design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "docs/proposals/perfect-weed-simulator.md", "docs/resume/perfect-weed-simulator.md", "private:growing", "docs/resume/unbroken-nights.md", "docs/proposals/broken-nights.md", "docs/resume/broken-nights.md", "docs/proposals/lamps-and-gear.md", "docs/resume/lamps-and-gear.md"]
 numbers = ["Data/Growing", "Tools/tests/test_demo_models.py"]
 code = ["Growing"]
-tests = ["PlantModelTests.cpp", "GrowersCutTests.cpp", "BrokenNightsTests.cpp"]
+tests = ["PlantModelTests.cpp", "GrowLightsTests.cpp", "GrowersCutTests.cpp", "BrokenNightsTests.cpp"]
 art = ["SourceArt/Growing"]
 unreal = ["BP_Plant", "BP_GrowLamp"]
 weeks = "Build weeks 5 to 9"
@@ -148,7 +148,7 @@ design = ["docs/people-at-the-door.md"]
 numbers = ["Data/Hallway"]
 code = ["Hallway"]
 tests = ["HallwayModelTests.cpp"]
-content = ["Data/Story/DT_Characters.csv", "SourceArt/prompts/cast-demo.md"]
+content = ["Data/Story/DT_Characters.csv", "SourceArt/prompts/cast-demo.md", "SourceArt/prompts/cast-block.md"]
 art = ["SourceArt/Characters/Visitors/SM_Visitor_Lenny.glb", "SourceArt/Characters/Visitors/SM_Visitor_Lenny_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai.glb", "SourceArt/Characters/Visitors/SM_Visitor_Kai_Head.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia.glb", "SourceArt/Characters/Visitors/SM_Visitor_Nadia_Head.glb", "SourceArt/Characters/Cast/README.md"]
 unreal = ["BP_Visitor", "WBP_DoorChoices"]
 weeks = "Build weeks 15 and 16"
@@ -173,7 +173,7 @@ name = "Sleep, the day's summary and saving"
 about = "Go to bed, see what the day made, and find everything as you left it after a crash."
 stage = "1"
 version = 1
-design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md"]
+design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md", "docs/proposals/save-plan.md"]
 code = ["Saving", "Day"]
 tests = ["DayModelTests.cpp", "BudStoryTests.cpp", "DaySaveTests.cpp", "PhoneSaveTests.cpp", "SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "PreRollSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "CustodySaveTests.cpp", "RoadSaveTests.cpp", "RivalSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
 unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
@@ -501,6 +501,16 @@ code = ["Economy"]
 tests = ["PreRollTests.cpp", "PreRollSaveTests.cpp"]
 
 [[system]]
+name = "Val, who buys the extra"
+about = "Somebody takes the bud nobody ordered, at one low price, on Saturdays: her rule and her save, with no text or door yet and switched off everywhere."
+stage = "1"
+version = 2
+design = ["docs/proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra"]
+numbers = ["Data/Economy/DT_BulkBuyers.csv"]
+code = ["Economy", "Saving"]
+tests = ["BulkBuyersTests.cpp", "BulkBuyerSaveTests.cpp"]
+
+[[system]]
 name = "Skills that grow by doing"
 about = "Eleven skills that tell you more instead of making you stronger."
 stage = "3"
@@ -518,7 +528,7 @@ version = 4
 design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "docs/proposals/your-own-cross.md", "private:growing"]
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
-tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "DemoPlaythroughTests.cpp"]
+tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "LooseSeedsTests.cpp", "CrossBookTests.cpp", "CrossBookSaveTests.cpp", "DemoPlaythroughTests.cpp"]
 art = ["SourceArt/Growing/SM_Clone.glb", "SourceArt/Growing/SM_Plant_Male.glb"]
 
 [[system]]
@@ -595,7 +605,7 @@ coming = ["numbers", "code"]
 name = "The long climb"
 about = "Seven rungs from the closet to the way out, contacts who open doors, and what getting caught keeps."
 stage = "3"
-design = ["docs/progression.md", "docs/balance/long-game.md"]
+design = ["docs/progression.md", "docs/balance/long-game.md", "docs/growing-bigger.md"]
 numbers = ["Data/Progression", "Tools/pacing.py", "Tools/long-game.sh"]
 coming = ["code"]
 
@@ -665,7 +675,7 @@ stage = "3"
 design = ["docs/vehicles.md"]
 numbers = ["Data/Road"]
 code = ["Road"]
-tests = ["RoadModelTests.cpp"]
+tests = ["RoadModelTests.cpp", "RoadSalesTests.cpp"]
 coming = ["art"]
 
 [[system]]
@@ -696,8 +706,30 @@ design = ["docs/mechanics/16-the-price-at-the-door.md"]
 numbers = ["Data/Economy/DT_HaggleReasons.csv", "Data/Economy/DT_HaggleRules.csv"]
 code = ["Economy"]
 tests = ["HaggleTests.cpp"]
-next = "The steps that put the rules in the game, starting with the price fixed at the yes"
+next = "The steps that put the rules in the game, starting with the bag saying its weight and pushes in the selling model"
 short = "The rules and the lines are built. Nothing in the game uses them yet"
+
+[[system]]
+name = "Offering less by text"
+about = "Short of bud, you offer a smaller bag, and they take it or wait for the whole one."
+stage = "1"
+design = ["docs/proposals/cheap-buyer-and-offers.md#part-1-offering-less-by-text"]
+code = ["Economy"]
+tests = ["OfferLessTests.cpp"]
+coming = ["numbers"]
+next = "The columns in the tables, the selling model, the save and the button"
+short = "The rule is built. Nothing in the game uses it yet"
+
+[[system]]
+name = "Regulars order bigger bags"
+about = "Fair weight brings a regular back for a bigger bag, at less a gram, and a thin one they notice sends them back a size."
+stage = "1"
+design = ["docs/proposals/lamps-and-gear.md#regulars-order-bigger-bags"]
+code = ["Economy"]
+tests = ["BiggerBagsTests.cpp"]
+coming = ["numbers"]
+next = "The columns in the tables, the selling model, the save and the text"
+short = "The rule is built. Nothing in the game uses it yet"
 
 [[system]]
 name = "The last tenant was you"
@@ -735,7 +767,7 @@ short = "The first devlog waits for the developer to read it"
 name = "Age ratings and store rules"
 about = "Where a game like this can be sold, the ratings to expect, and a checklist for each release."
 stage = "4"
-design = ["docs/research/age-ratings-and-stores.md"]
+design = ["docs/research/age-ratings-and-stores.md", "docs/research/laws-and-legal-protection.md"]
 unreal = []
 
 [[system]]
@@ -790,6 +822,16 @@ stage = "after"
 design = ["docs/multiplayer.md", "private:tech"]
 coming = ["code"]
 next = "Needs Unreal built from source first"
+
+[[system]]
+name = "While you're away"
+about = "Update 4. What happens to your things on a community server while your crew is off it, and what you find when you come back."
+stage = "after"
+design = ["docs/mechanics/13-while-youre-away.md", "private:economy", "private:law"]
+numbers = ["Data/Away"]
+code = ["Away"]
+tests = ["AwayModelTests.cpp", "AwaySaveTests.cpp", "AwayBalanceTests.cpp", "AwayExploitTests.cpp", "AwayFuzzTests.cpp"]
+next = "Waits for the community servers"
 
 [[system]]
 name = "Sandbox run"

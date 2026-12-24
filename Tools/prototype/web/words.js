@@ -35,6 +35,7 @@ const REASONS = {
   BadSave: "That save can't be read",
   NewerSave: 'That save is from a newer version',
   AnswerFirst: 'Answer the offer first',
+  NoHost: 'Changing host, try again',
   // The drying line and the jars.
   NoBranch: 'That branch is gone',
   NoPlace: "Can't hang it there",
@@ -42,9 +43,9 @@ const REASONS = {
   NoJar: 'That jar is gone',
   JarFull: 'A jar holds one harvest. Use the empty one',
   NoAmount: 'Nothing to pour',
-  Damp: "Too damp to bag: it would mold. Hang it longer, or leave its jar's lid off",
+  Damp: "Too damp, it would mold. Hang it or air it",
   StillHanging: "Still on the line. Take it down first",
-  BagMoldy: "That bag is moldy, so they won't take it. It's still yours: offer another",
+  BagMoldy: "Moldy, so they won't take it. Offer another",
 };
 
 export function reasonText(why) {

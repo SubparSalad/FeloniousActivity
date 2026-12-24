@@ -288,7 +288,8 @@ const steps = {
     until(() => cues.some((c) => c.cue === 'Branch'), 'the branch');
     check(view.clock.day === 2 && view.clock.hour >= 18, `it came on day ${view.clock.day} at ${view.clock.hour}:00`);
     check(places() === 'basket', `it is a branch of its own: ${places()}`);
-    check(readFileSync(join(folder, 'main.js'), 'utf8').includes("case 'Branch':"), 'main.js hears the cue');
+    check(readFileSync(join(folder, 'parts.js'), 'utf8').includes('./parts/drying.js') && readFileSync(join(folder, 'parts', 'drying.js'), 'utf8').includes('Branch()'),
+      'the page hears the cue (parts/drying.js)');
   },
   'no line and no jars where buds come off dry'() {
     view = { ...view, drying: undefined };

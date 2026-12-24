@@ -79,7 +79,7 @@ namespace HaggleSim
 		float FairBagGrams = 0.f;   // on the scale's reading: this close to the size is a fair bag
 		float EyeNoticeShare = 0.f; // this much short shows at the door
 		float MostExtraShare = 0.f; // more extra than this, and nobody pays for it
-		float FullGiftShare = 0.f;  // this much extra, given away, earns the whole FatBagUrge
+		float FullGiftShare = 0.f;  // this much of their usual order as extra, given away, earns the whole FatBagUrge
 		float ThinBagUrge = 0.f;    // added to how much they want to buy (1 is one order) when they find out
 		float FatBagUrge = 0.f;     // the same, after a gift
 		float KindUrge = 0.f;       // the same, after you let them have it for a true reason
@@ -205,6 +205,7 @@ namespace HaggleSim
 	struct FHandover
 	{
 		float OrderedGrams = 0.f;
+		float UsualGrams = 0.f;      // the size they usually order. 0: the same as this one
 		float ChargedGrams = 0.f;    // what they paid for: the size, or your scale's reading when you charged by weight
 		float TrueGrams = 0.f;
 		float ToleranceGrams = 0.f;  // the customer's LightBagToleranceGrams
@@ -212,6 +213,7 @@ namespace HaggleSim
 		bool bPaidWhatItWeighs = false; // and then paid for what's in it
 		bool bLetThemHaveIt = false; // you gave them the price they pushed for
 		bool bReasonWasTrue = false; // FPush::bTrue
+		bool bTurnedDownExtra = false; // you asked money for the extra, they said no, and you handed it over anyway
 	};
 
 	// What happens to the thin bag they may remember.
@@ -226,6 +228,7 @@ namespace HaggleSim
 	{
 		bool bFoundOutAtHome = false; // they weighed it: they'll text you about it
 		float Urge = 0.f;             // added to how much they want to buy, where 1 is one order. For runs without trust
+		float ExtraWantUsed = 0.f;    // extra they paid for uses up their wanting too, on top of the order itself. In every run
 		EThinBag ThinBag = EThinBag::Unchanged;
 	};
 	FAftermath AfterSale(const FRules& Rules, const FPerson& Person, const FHandover& Sale, const FDice& Dice);

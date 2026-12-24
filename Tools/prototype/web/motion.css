@@ -1,0 +1,145 @@
+/* What a press looks like, and how panels leave (motion.js). Fetched at the first touch, so nothing
+   here may be needed by the title screen. What moves is in motion.js. */
+
+:root {
+  --motion: 1; /* how motion.js knows that these styles have come */
+}
+
+/* Light on whatever is under the finger. Drawn inside the button's own edges, over any color it has. */
+.pressed {
+  box-shadow: inset 0 0 0 200px rgba(255, 255, 255, 0.14);
+}
+
+/* A button that gives way pulls its edges in from under the finger. A finger right at the edge would
+   then lift beside it, and the tap would be lost: this unseen edge keeps the button as big as it was.
+   (.goal-book has one of its own already, in style.css.) */
+.pressed.gives:not(.goal-book)::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.goal-line.pressed,
+.goal-book.pressed {
+  border-radius: 8px;
+}
+
+/* The tray and the pan at the scale: no edges of their own, so the light has none either. */
+.zone.pressed {
+  box-shadow: none;
+  background: radial-gradient(closest-side, rgba(255, 244, 224, 0.3), rgba(255, 244, 224, 0.12) 65%, transparent);
+}
+
+input[type="range"].pressed {
+  box-shadow: none;
+  filter: brightness(1.25);
+}
+
+/* The same for a thing in the room. Pale in the dreary room, warm under the closet's lamp. */
+.touch-light {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 14px;
+  background: radial-gradient(closest-side, rgba(214, 224, 238, 0.3), rgba(214, 224, 238, 0.13) 70%, rgba(214, 224, 238, 0.05));
+}
+
+.touch-light.warm {
+  background: radial-gradient(closest-side, rgba(255, 220, 160, 0.34), rgba(255, 220, 160, 0.14) 70%, rgba(255, 220, 160, 0.04));
+}
+
+.touch-light.on-words {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* A panel the game has hidden stays in sight for as long as it takes to fade, and lets every tap
+   through meanwhile. A browser that doesn't know `allow-discrete` takes it away at once, as before. */
+#overlay,
+#full,
+#toast,
+.receipt {
+  transition: opacity 0.15s ease-in, display 0.15s allow-discrete;
+}
+
+#overlay[hidden],
+#full[hidden],
+#toast[hidden],
+.receipt[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root.calm #overlay,
+:root.calm #full,
+:root.calm #toast,
+:root.calm .receipt {
+  transition: none;
+}
+
+/* What the page has let go of, fading where it stood. */
+.leaving {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #overlay,
+  #full,
+  #toast,
+  .receipt {
+    transition: none;
+  }
+}
+
+/* ---- Where single things move from (moments.js) */
+
+/* The front door turns on its hinge, at the left. */
+[data-part="slab"] > * {
+  transform-origin: 80px 300px;
+}
+
+/* A bud, a leaf, a note or a word moves about its own middle. */
+.falls > *,
+.trim-word {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The mark that slides from the old choice to the new one. */
+.choice-slides {
+  position: absolute;
+  z-index: 13;
+  box-sizing: border-box;
+  border: 2px solid var(--focus);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--focus) 14%, transparent);
+  pointer-events: none;
+}
+
+/* On the evening the rent was paid. */
+.stamped {
+  position: relative;
+}
+
+.paid-stamp {
+  position: absolute;
+  top: 6px;
+  right: 88px;
+  padding: 1px 9px;
+  border: 2px solid var(--good);
+  border-radius: 5px;
+  color: var(--good);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+
+/* Large words need the whole line: the stamp moves to its end, over nothing. */
+:root.ts-large .paid-stamp,
+:root.ts-largest .paid-stamp {
+  right: 12px;
+}

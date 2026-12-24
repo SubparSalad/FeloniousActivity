@@ -6,12 +6,16 @@
 
 #include "Saving/SaveSections.h"
 
+#include "CrossBookFields.h"
 #include "FieldList.h"
 #include "SaveLimits.h"
+#include "Saving/AwaySaveSections.h"
 #include "Saving/BankSaveSections.h"
 #include "Saving/BrickSaveSections.h"
+#include "Saving/BulkBuyerSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
+#include "Saving/CrossBookSave.h"
 #include "Saving/CustodySaveSections.h"
 #include "Saving/DaySaveSections.h"
 #include "Saving/DeputySaveSections.h"
@@ -67,6 +71,7 @@ namespace SaveSim
 			constexpr std::uint16_t LampOn = 9;
 			constexpr std::uint16_t Troubles = 10; // from demo version 4; left out while nothing can be wrong with a plant
 			constexpr std::uint16_t Genes = 11; // only for a plant with genes of its own.
+			constexpr std::uint16_t Line = 300; // only for a plant the player bred, or one with seeds
 		}
 
 		// Inside the plant model object.
@@ -112,6 +117,7 @@ namespace SaveSim
 			constexpr std::uint16_t HasBatch = 1;
 			constexpr std::uint16_t RulesRow = 2;
 			constexpr std::uint16_t Model = 3;
+			constexpr std::uint16_t ProductKey = 300; // only for the bud of a cross
 		}
 
 		// Inside the batch model object.
@@ -487,6 +493,10 @@ namespace SaveSim
 			WriteGenesModel(Genes, Pot.Genes);
 			Out.WriteObject(PlantField::Genes, Genes);
 		}
+		if (Pot.bHasPlant)
+		{
+			WritePlantLine(Out, PlantField::Line, Pot.Line);
+		}
 		return FinishSection(PlantVersion, Out);
 	}
 
@@ -540,6 +550,11 @@ namespace SaveSim
 		FFieldReader Genes;
 		if (Pot.bHasPlant && In.ReadObject(PlantField::Genes, Genes) && !ReadGenesModel(Genes, Pot.Genes, OutProblem))
 		{
+			return false;
+		}
+		if (Pot.bHasPlant && !ReadPlantLine(In, PlantField::Line, Pot.Line))
+		{
+			OutProblem = "The plant in the save is damaged.";
 			return false;
 		}
 
@@ -688,6 +703,10 @@ namespace SaveSim
 			FFieldWriter Model;
 			WriteBatchModel(Model, Container.Batch);
 			Out.WriteObject(BatchField::Model, Model);
+			if (!Container.ProductKey.empty())
+			{
+				Out.WriteString(BatchField::ProductKey, Container.ProductKey);
+			}
 		}
 		return FinishSection(BatchVersion, Out);
 	}
@@ -719,6 +738,7 @@ namespace SaveSim
 			{
 				return false;
 			}
+			In.ReadString(BatchField::ProductKey, Container.ProductKey);
 		}
 		Out = Container;
 		return true;
@@ -770,6 +790,8 @@ namespace SaveSim
 			return BankVersion;
 		case Section::Bricks:
 			return BricksVersion;
+		case Section::BulkBuyer:
+			return BulkBuyerVersion;
 		case Section::Heat:
 			return HeatVersion;
 		case Section::Player:
@@ -788,8 +810,12 @@ namespace SaveSim
 			return PropertyVersion;
 		case Section::Fronts:
 			return FrontsVersion;
+		case Section::CrossBook:
+			return CrossBookVersion;
 		case Section::Investigator:
 			return InvestigatorVersion;
+		case Section::Away:
+			return AwayVersion;
 		case Section::Deputy:
 			return DeputyVersion;
 		default:
@@ -801,8 +827,11 @@ namespace SaveSim
 	{
 		for (const auto& [Id, Saved] : Sections)
 		{
+			// Two ways a newer game wrote something this one would get wrong by playing on: a
+			// newer version of a section it knows, and a section it doesn't know from the numbers
+			// that say "don't play past me" (IsMustKnowSection). Any other unknown section is fine.
 			const std::uint16_t Current = CurrentVersionOf(Id.Type);
-			if (Current != 0 && Saved.Version > Current)
+			if (Current != 0 ? Saved.Version > Current : IsMustKnowSection(Id.Type))
 			{
 				OutProblem = "This save was made by a newer version of the game. Update the game to keep playing it. The save has not been changed.";
 				return false;

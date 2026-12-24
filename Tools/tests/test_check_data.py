@@ -289,7 +289,7 @@ class MistakesInALine(Workshop):
     """A slip on one line, told apart by what was typed, because the fix is a different key each time."""
 
     def test_a_comma_for_thousands_offers_the_whole_number_too(self):
-        self.replace("Economy/DT_Customers.csv", ",170,", ",1,700,")
+        self.replace("Economy/DT_Customers.csv", ",170,Friday,", ",1,700,Friday,")
         self.assert_says("Row Lenny: has one cell too many", "Put 1.700 or 1700 in WeeklyBudgetUSD.", count=1)
 
     def test_a_comma_in_a_whole_number_of_thousands(self):
@@ -426,7 +426,7 @@ class WhatTheGameNeeds(Workshop):
         self.assert_says("Row VersionOne, column WeightPotency", "above 0", count=1)
 
     def test_genetics_that_couldnt_work(self):
-        for column, value in (("PollenFromFlowerProgress", "1"), ("CloneRootDays", "0"), ("CloneSeedlingShare", "0"),
+        for column, value in (("PollenFromFlowerProgress", "1"), ("AutoflowerYieldShare", "0"), ("CloneRootDays", "0"), ("CloneSeedlingShare", "0"),
                               ("RegularFemaleChancePercent", "0"), ("RegularFemaleChancePercent", "100")):
             with self.subTest(column=column, value=value):
                 was = check_data.read_table(REPO / "Data/Growing/DT_GeneticsRules.csv").rows["Standard"][column]
@@ -1087,6 +1087,56 @@ class TheLadder(Workshop):
         self.assert_says("Row Boss: DT_Unlocks asks for $20,000 saved to get Block, but the rung before moves up at $45,000.", count=1)
 
 
+class PlacesToGrow(Workshop):
+    """DT_GrowSpots, where pots stand and lamps hang, and the lamp's spread in DT_Equipment."""
+
+    SPOTS, GEAR = "Growing/DT_GrowSpots.csv", "Growing/DT_Equipment.csv"
+
+    def test_a_place_is_in_the_closet_or_the_tent(self):
+        self.set_cell(self.SPOTS, "TentHook_One", "Space", "Lamp_GC75")
+        self.assert_says("Row TentHook_One, column Space", "Lamp_GC75 is a Light, not a place to grow in", count=1)
+
+    def test_a_place_is_for_a_pot_or_a_lamp(self):
+        self.set_cell(self.SPOTS, "TentHook_One", "Kind", "Shelf")
+        self.assert_says("Row TentHook_One, column Kind", "Pot or Hook", count=1)
+
+    def test_a_space_has_as_many_pots_as_its_slots(self):
+        self.set_cell(self.GEAR, "GrowTent_2x4", "PlantSlots", "3")
+        self.assert_says("Row GrowTent_2x4, column PlantSlots", "is 3, and DT_GrowSpots has 4 Pot rows for it", count=1)
+
+    def test_a_missing_pot_is_noticed(self):
+        self.replace(self.SPOTS, 'ClosetPot_Left,4,,ClosetSpot,Pot,-28,0,"One pot\'s width left of the middle."\n', "")
+        self.assert_says("Row ClosetSpot, column PlantSlots", "is 3, and DT_GrowSpots has 2 Pot rows for it", count=1)
+
+    def test_two_pots_cant_stand_in_one_place(self):
+        self.set_cell(self.SPOTS, "TentPot_EndLeft", "SideCm", "-14")
+        self.assert_says("Row TentPot_EndLeft, column SideCm", "TentPot_InnerLeft is a pot -14 cm along GrowTent_2x4 already", count=1)
+
+    def test_no_lamp_hangs_where_a_pot_stands(self):
+        self.set_cell(self.SPOTS, "ClosetPot_Left", "LampsHung", "1")
+        self.assert_says("Row ClosetPot_Left, column LampsHung", "Put 0.", count=1)
+
+    def test_a_hook_is_for_a_lamp(self):
+        self.set_cell(self.SPOTS, "ClosetHook_One", "LampsHung", "0")
+        self.assert_says("Row ClosetHook_One, column LampsHung", "a hook is there for a lamp", count=1)
+
+    def test_a_pair_of_lamps_has_two_hooks(self):
+        self.set_cell(self.SPOTS, "ClosetHook_PairLeft", "LampsHung", "1")
+        self.assert_says("ClosetSpot needs two hooks for a pair of lamps, and has 1.", count=1)
+
+    def test_a_pair_of_lamps_has_no_third_hook(self):
+        self.set_cell(self.SPOTS, "TentHook_One", "LampsHung", "2")
+        self.assert_says("GrowTent_2x4 needs two hooks for a pair of lamps, and has 3.", count=1)
+
+    def test_a_lamp_spreads_its_light(self):
+        self.set_cell(self.GEAR, "Lamp_SP100", "LightSpreadPercent", "0")
+        self.assert_says("Row Lamp_SP100, column LightSpreadPercent", "Put 100", count=1)
+
+    def test_only_a_lamp_spreads_light(self):
+        self.set_cell(self.GEAR, "Pot_11L", "LightSpreadPercent", "100")
+        self.assert_says("Row Pot_11L, column LightSpreadPercent", "only a Light spreads light", count=1)
+
+
 class GearThatWears(Workshop):
     """A home repair is cheaper than new and fails sooner, and nothing quits without a sign."""
 
@@ -1266,9 +1316,48 @@ class WhatGoesWrongWithAGrow(Workshop):
         self.set_cell("Core/DT_GameRules.csv", "VersionOne", "SecondSeedsDay", "3")
         self.assert_says("Row VersionOne, column SecondSeedsDay", "no second packet", count=1)
 
+    def test_a_shelf_of_envelopes_that_hold_nothing(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "SeedsPerEnvelope", "0")
+        self.assert_says("Row GrowersCut, column SeedsPerEnvelope", "keeps 3 envelopes", count=2)  # the Phone row plays the same
+
+    def test_envelopes_with_no_place_on_the_shelf(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "EnvelopesKept", "0")
+        self.assert_says("Row GrowersCut, column EnvelopesKept", "envelopes of 10 seeds", count=2)  # the Phone row plays the same
+
+    def test_a_run_without_envelopes(self):
+        for column in ("SeedsPerEnvelope", "EnvelopesKept"):
+            self.set_cell("Core/DT_GameRules.csv", "FullDemo", column, "0")
+        self.assert_fine()
+
     def test_a_second_packet_whose_slice_the_preset_doesnt_play(self):
         self.set_cell("Economy/DT_Seeds.csv", "RentParty", "Slice", "")
         self.assert_says("Row GrowersCut, column SecondStrain", "only arrives in demo version 4", count=2)  # the Phone row plays the same
+
+    def test_a_slice_that_a_run_adds_by_itself(self):
+        # Breeding is on no preset's list: a run adds it the morning after its second pot. A misspelled one is still caught.
+        self.set_cell("Economy/DT_Seeds.csv", "Bagseed", "Slice", "Breding")
+        self.assert_says("Row Bagseed, column Slice: no preset in DT_GameRules lists the slice Breding", "Breeding", count=1)
+
+    def test_a_seed_of_a_strain_that_isnt_there(self):
+        self.set_cell("Economy/DT_Seeds.csv", "QuietNeighborRegular", "Strain", "QuietNeighbour")
+        self.assert_says("Row QuietNeighborRegular, column Strain", "QuietNeighbor", count=1)
+
+    def test_a_half_male_packet_that_would_come_out_all_female(self):
+        self.set_cell("Economy/DT_Seeds.csv", "QuietNeighborRegular", "bMixed", "False")
+        self.assert_says("Row QuietNeighborRegular, column bMixed", "all female", count=1)
+
+    def test_a_packet_that_grows_another_strain(self):
+        self.set_cell("Economy/DT_Seeds.csv", "QuietNeighbor", "Strain", "Bagseed")
+        self.assert_says("Row QuietNeighbor, column Strain", "put QuietNeighbor", count=1)
+
+    def test_a_second_packet_that_isnt_named_after_its_strain(self):
+        self.set_cell("Economy/DT_Seeds.csv", "RentParty", "bMixed", "True")
+        self.set_cell("Economy/DT_Seeds.csv", "RentParty", "Strain", "Bagseed")
+        self.assert_says("Row GrowersCut, column SecondStrain", "Put Bagseed.", count=2)  # the Phone row plays the same
+
+    def test_a_starter_packet_that_isnt_named_after_its_strain(self):
+        self.set_cell("Core/DT_GameRules.csv", "FullDemo", "StarterStrain", "QuietNeighborRegular")
+        self.assert_says("Row FullDemo, column StarterStrain", "QuietNeighbor", count=1)
 
     def test_a_plant_preset_without_a_room(self):
         self.replace(self.ROOM, "Standard,4,", "Standrd,4,")

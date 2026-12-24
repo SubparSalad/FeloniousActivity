@@ -181,9 +181,9 @@ namespace EconomySim
 		FMinute TextMinute = 0;       // when the phone buzzes
 		FMinute VisitMinute = 0;      // "around {Time}": when they knock
 		FMinute LeaveMinute = 0;      // at the door: when they give up
-		// While haggling: the bag on offer and the three prices. AskPrice is set earlier, at the knock.
+		// While haggling: the bag on offer and the three prices. AskPrice is set earlier, when you say yes.
 		FBag Bag;
-		FCents AskPrice = 0;          // your price for the bag, as it was when they knocked
+		FCents AskPrice = 0;          // your price for the size they ordered, as it was when you said yes
 		FCents OfferPrice = 0;        // their counter-offer
 		FCents MiddlePrice = 0;       // half way between
 		// Version 3.
@@ -192,6 +192,9 @@ namespace EconomySim
 		bool bWaitingSent = false;    // they've texted that they're outside
 		// Every version.
 		bool bDoorAnswered = false;   // you've opened the door to them, so they know you're in
+		// "Bring it" (Road/RoadSales.h): they stay home and you go to them. Accepted until you
+		// arrive or LeaveMinute, when they give up; AtDoor then means you're at theirs.
+		bool bBringIt = false;
 		// Version 4.
 		int PreRolls = 0;             // pre-rolls they've bought on this visit (PreRolls.h)
 	};
@@ -334,6 +337,9 @@ namespace EconomySim
 		float MemoryDetail = 0.f; // beside MemoryLine: the memory's number (FMemory::Detail), such as the bag's grams or minutes waited
 		// Version 4.
 		int Count = 0;            // PreRollsSold: how many
+		// On an order's own events: it was a "bring it" order, so it happened at their door,
+		// not yours. Home heat and the hallway skip these.
+		bool bAway = false;
 	};
 
 	using FEvents = std::vector<FEvent>;
@@ -377,7 +383,8 @@ namespace EconomySim
 	// bills and the end of each day, in order. Once evicted, only the clock moves.
 	void AdvanceTo(FEconomy& Economy, const FSetup& Setup, FMinute Minute, FEvents& OutEvents);
 
-	// Sets your price per gram, clamped to the rules' limits. Returns the price set.
+	// Sets your price per gram, clamped to the rules' limits. Returns the price set. It counts from
+	// your next yes: an order you've already said yes to keeps the price it had then.
 	FCents SetPricePerGram(FEconomy& Economy, const FSetup& Setup, FCents PricePerGram);
 
 	// Sends today's next planned order text now instead of at its hour, for a player who comes
@@ -390,7 +397,8 @@ namespace EconomySim
 	// might just say hello.
 	bool KeepsInTouch(const FEconomy& Economy, const FSetup& Setup, int Customer);
 
-	// Accepts or declines a texted order. Returns false if there is no such order waiting.
+	// Accepts or declines a texted order. A yes fixes its price: your price per gram now, times the
+	// size they asked for. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
 
 	// What the seller's Charm does at the door (SkillSim::CharmFor). All 0, as in version one,
@@ -438,6 +446,17 @@ namespace EconomySim
 	// Grams that aren't a real number, or a price too big for any jar, give 0.
 	FCents BagPrice(FCents PricePerGram, float Grams);
 
+	// The selling side of a "bring it" order. Call these through Road/RoadSales.h, which
+	// keeps the road's delivery in step. Each returns false, changing nothing, when the
+	// order isn't in the state it needs.
+	// Accepts a text, to be brought to them; they give up at GiveUpMinute.
+	bool AcceptToBring(FEconomy& Economy, const FSetup& Setup, int OrderId, FMinute GiveUpMinute, FEvents& OutEvents);
+	// You're at their door. From here OfferBag, haggling and SendAway work as at yours.
+	// MinutesLate: how long after their window closed, 0 for on time.
+	bool ArrivedAtTheirs(FEconomy& Economy, const FSetup& Setup, int OrderId, FMinute MinutesLate, FEvents& OutEvents);
+	// You text that you aren't coming. bTheyWereWaiting: their window had opened.
+	bool CallOffBringing(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bTheyWereWaiting, FEvents& OutEvents);
+
 	// The bag to offer for a sealed bag the server holds: what is really in it, and the grade
 	// score and safety it was sealed with, never what the scale showed or what a player's game says.
 	// The handover always goes through this, so a client can't sell a gram as an eighth.
@@ -473,6 +492,7 @@ namespace EconomySim
 	// memories were full may have dropped the one they brought up, and then says the usual hello.
 	// And if their trust hit 0 or 100 while they stood there (only a story or a debug command can do
 	// that), they may seem in a better or worse mood than when they knocked.
+	// Somebody you brought an order to is at their own door, so they aren't in it.
 	FEvents VisitorsAtDoor(const FEconomy& Economy, const FSetup& Setup);
 
 	// Version 3: tells a regular about something another system saw. Does nothing while

@@ -4,6 +4,10 @@
 // so the prototype also tries those out. What only the prototype has (the phone's texts,
 // which tray came from the closet) goes in one section of its own, with a type number far
 // above the game's. The whole save is one line of text, so a page can keep it anywhere.
+//
+// A save can hold more than this page reads: a newer page's sections, or the PC game's. Load
+// keeps those as they are and SaveText gives them back, so a page never drops a section it
+// doesn't know. (A section it does read is still written from what the page keeps of it.)
 
 #include "Game.h"
 
@@ -13,6 +17,7 @@
 #include "Saving/SaveSections.h"
 
 #include <algorithm>
+#include <set>
 
 namespace Proto
 {
@@ -22,7 +27,12 @@ namespace Proto
 		using SaveSim::FFieldReader;
 		using SaveSim::FFieldWriter;
 
-		constexpr std::uint16_t ExtrasType = 60000; // the game's own types stay in the hundreds
+		constexpr std::uint16_t ExtrasType = 60000; // this page's own kinds are 60000 to 60099; the PC game's stay below 100 (docs/proposals/save-plan.md, "Reserved numbers")
+		// The most this page carries for a game that knows more: the keys and bytes of the sections it
+		// doesn't read, and ten bytes for each. A whole run of today's is about 8,000 bytes, and a
+		// browser lends a page a few million for everything it keeps. A save that asks for more is
+		// refused whole: kept, it would fill the device, and the run would stop being saved.
+		constexpr std::size_t MostCarriedBytes = 256 * 1024;
 		constexpr std::uint16_t ExtrasVersion = 2; // 2: played by other rules than VersionOne, which a page from before them would have ignored
 
 		// Field numbers of the extras. Written into saves: never change or reuse one.
@@ -59,7 +69,7 @@ namespace Proto
 			WateredToday = 29,
 			AwayDay = 30,    // one waiting text a game day (Away.cpp)
 			// Save note: 31 and 32 arrived with what people tell you. A save from before has none of them and
-			// opens with nothing told. A reader skips tags it doesn't know, so ExtrasVersion stays 1.
+			// opens with nothing told. A reader skips tags it doesn't know, so the version didn't change for them.
 			Told = 31,          // one row name per line said, in the order they were said
 			ToldDay = 32,
 			// Save note: 33 and 34 arrived with the strip's lessons. A save from before has none of them and opens
@@ -430,9 +440,15 @@ namespace Proto
 		return Out;
 	}
 
+	// The save is this page's own sections and, beside them, the ones it carries for a game that
+	// knows more. Only here do the two meet: Sections() stays this page's own, so nothing carried
+	// reaches the session log or the state a sitting is held against. Where both have a section,
+	// this page's is the one that was played, so it wins.
 	std::string FGame::SaveText() const
 	{
-		return ToText(SaveSim::EncodeSnapshot(Sections(), static_cast<std::uint64_t>(R.Saves)));
+		SaveSim::FSections All = Sections();
+		All.insert(R.Carried.begin(), R.Carried.end());
+		return ToText(SaveSim::EncodeSnapshot(All, static_cast<std::uint64_t>(R.Saves)));
 	}
 
 	std::string FGame::BookText(const FStickers& Book)
@@ -559,8 +575,12 @@ namespace Proto
 			OutWhy = Decoded == SaveSim::EDecode::Damaged ? "BadSave" : "NewerSave";
 			return Loaded;
 		}
-		const auto Find = [&Saved](std::uint16_t Type, const std::string& Key) -> const SaveSim::FSection*
+		// Every section this page asks for goes through Find, which keeps count: whatever is left
+		// at the end belongs to a game that knows more than this one, and is carried along.
+		std::set<SaveSim::FSectionId> Read;
+		const auto Find = [&Saved, &Read](std::uint16_t Type, const std::string& Key) -> const SaveSim::FSection*
 		{
+			Read.insert({ Type, Key });
 			const auto Found = Saved.find({ Type, Key });
 			return Found == Saved.end() ? nullptr : &Found->second;
 		};
@@ -744,6 +764,26 @@ namespace Proto
 
 		// A save made over the summary comes back in the morning it leads to.
 		Loaded.Phase = Loaded.Economy.bEvicted ? EPhase::Evicted : EPhase::Awake;
+		// What this page didn't ask for is not its to throw away: a newer page wrote it, or the PC
+		// game did (the day's notes, the phone, the regulars). SaveText gives it back as it came, so
+		// opening a run here loses none of those sections (docs/proposals/save-plan.md, "The one rule").
+		// The run's own tag and the clock are left out: every save writes those fresh.
+		Read.insert({ SaveSim::Section::RunInfo, "" });
+		Read.insert({ SaveSim::Section::Clock, "" });
+		std::size_t CarriedBytes = 0;
+		for (auto& [Id, Section] : Saved)
+		{
+			if (Read.count(Id) == 0)
+			{
+				CarriedBytes += 10 + Id.Key.size() + Section.Payload.size();
+				Loaded.Carried.emplace(Id, std::move(Section));
+			}
+		}
+		if (CarriedBytes > MostCarriedBytes)
+		{
+			OutWhy = "NewerSave"; // more than any page of today's would write: all of it or none
+			return Loaded;
+		}
 		OutWhy.clear();
 		return Loaded;
 	}

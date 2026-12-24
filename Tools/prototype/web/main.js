@@ -15,9 +15,8 @@ import { createPhone } from './phone.js';
 import { createStation } from './station.js';
 import { createTrim } from './trim.js';
 import * as cards from './cards.js';
-import * as art from './art.js';
 import { createBud } from './bud.js';
-import { createReceipt, lastOfferButtons, loadBudPictures, priceChips } from './receipt.js';
+import { createReceipt, loadBudPictures } from './receipt.js';
 import { createCaptions } from './captions.js';
 import { createGoalStrip, nextGoal } from './goals.js';
 import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
@@ -27,10 +26,12 @@ import { createSettings, store } from './settings.js';
 import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
 import { forgiveScrolls, setHtml } from './dom.js';
-import { capital, escapeHtml, reasonText } from './words.js';
+import { reasonText } from './words.js';
+import { createParts } from './registry.js';
+import { createHand } from './hand.js';
+import partMakers from './parts.js'; // made when the page is built, from the files in parts/
 import { createCover } from './cover.js';
 import { clearDrafts } from './drafts.js';
-import { BRANCH_WORDS, createDrying, CUT_WORDS } from './drying.js';
 
 const $ = (id) => document.getElementById(id);
 const TICK_MS = 100;
@@ -70,6 +71,9 @@ const page = {
 };
 
 let screens = {};
+let parts = null;    // the screens and features that plug themselves in (registry.js)
+let drawHand = null;
+let nudges = {};     // the parts' own nudges
 let receipt = null;  // what the door says about the sale just made
 let open = '';         // the screen that is up
 let under = [];        // and the ones it was opened from (pause, then settings)
@@ -88,6 +92,7 @@ function take(reply) {
   const before = view;
   view = reply.view || view;
   const ours = !core.takenOver; // a tab the run has left keeps nothing of it
+  parts.tell('view', before, view);
   if (before.phase === 'awake' && view.phase === 'summary') { // a night passed, in bed or on your feet
     page.evening = eveningOf(before, view);
     if (ours) store.write(EVENING, page.evening);
@@ -106,11 +111,11 @@ function refuse(why) {
 }
 
 let toastTimer = 0;
-function toast(text) {
+function toast(text, ms = 2200) {
   $('toast').textContent = text;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, Math.max(2200, text.length * 70)); // long enough to read
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, ms);
 }
 
 // Sets something on the page for a moment, such as a rattle, then takes it off.
@@ -183,17 +188,13 @@ function hear(cue) {
       break;
     case 'NameSuggested': screens.naming.suggested(cue.text); break;
     case 'Nudge': nudge(cue.step); break;
-    case 'Branch': // Plumber's, on the door handle
-      sound.play('Paper');
-      captions.say([{ who: '', text: BRANCH_WORDS }]);
-      callTo('bed');
-      break;
     case 'Stage':
       // Only growing gets a moment. Ripe, overripe and dead are the grower's to read.
       if (GROWN_INTO.includes(cue.stage) && !page.sprout) page.stageNews = true;
       break;
     default: break; // Saved: the view already shows it
   }
+  parts.cue(cue);
 }
 
 // ---- Little rewards (docs/mobile-game.md, step 2). None of them waits for a touch. ----
@@ -247,7 +248,8 @@ function speak() {
 }
 
 function nudge(step) {
-  const place = NUDGES[step] === 'can' ? page.canAt : NUDGES[step];
+  const at = NUDGES[step] || nudges[step];
+  const place = at === 'can' ? page.canAt : at;
   if (place === 'bed') {
     sound.play('Yawn');
     captions.sound(rules.captions.Yawn);
@@ -258,16 +260,10 @@ function nudge(step) {
   callTo(place);
 }
 
-// Buds come off wet: where they go, once, after a cut.
-let wetUnsaid = false;
-function sayWet() {
-  if (wetUnsaid) captions.say([{ who: '', text: CUT_WORDS }]);
-  wetUnsaid = false;
-}
-
-function callTo(place) {
+// A place shakes for a while, to say: over here.
+function callTo(place, ms = 6000) {
   calling = place;
-  setTimeout(() => { if (calling === place) { calling = ''; draw(); } }, 6000);
+  setTimeout(() => { if (calling === place) { calling = ''; draw(); } }, ms);
 }
 
 // ---- What the hands do ----
@@ -344,12 +340,12 @@ const game = {
     // The name goes on every bag, so a later harvest takes it without asking: say so.
     const named = view.trays.find((t) => t.kind === 'harvest' && t.product);
     if (named) toast(`These bags get the same name: ${named.product}`);
-    sound.play('Buds'); callTo(view.drying ? 'bed' : 'table'); draw();
+    sound.play('Buds'); callTo(parts.ask('cutGoes') || 'table', 7000); draw();
     // The reveal: the harvest just cut, looked at closely.
     const fresh = view.trays.filter((t) => t.kind === 'harvest').pop();
-    wetUnsaid = Boolean(view.drying); // said when its card is put down, so it covers none of it
-    if (fresh && fresh.story) this.openBud(fresh.key);
-    else sayWet();
+    const opens = Boolean(fresh && fresh.story);
+    if (opens) this.openBud(fresh.key);
+    parts.tell('harvested', opens);
   },
   // what is a tray's key, or the Priced cue of a sale at the door.
   openBud(what) { screens.bud.show(what); this.open('bud'); },
@@ -366,11 +362,12 @@ const game = {
     if (!view.bags.some((b) => b.number === number)) page.held = '';
     draw();
   },
-  haggle(answer) { const reply = send(answer); if (!reply.ok) refuse(reply.why); settleHands(); draw(); },
   countJar() { send('count'); },
 
   sleep() { fade(() => { send('sleep'); }); },
   wake() {
+    const first = parts.ask('beforeWake', view);
+    if (first) { show(first); return; }
     fade(() => {
       const night = overnight(page.evening, view);
       page.held = '';
@@ -392,8 +389,8 @@ const game = {
     show(name);
   },
   back() { const last = under.pop(); show(last || ''); },
-  close() { under = []; if (open === 'phone' || open === 'note') sound.play('PutDown'); show(''); },
-  quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; show('title'); },
+  close() { under = []; if (screens[open]?.putDown) sound.play('PutDown'); show(''); },
+  quit() { captions.clear(); under = []; view = { ...view, phase: 'title' }; front(); },
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   // Its pace is the setting's, as it stands now, and stays the run's from then on.
@@ -416,6 +413,7 @@ const game = {
 function welcome(comingBack) {
   if (core.takenOver) return; // the run is in a newer tab: the waiting text is that one's
   page.visitDays = dropIn(store);
+  parts.tell('welcomed', page.visitDays);
   page.wasAway = false;
   const due = textDue(store, rules.tuning.AwayTextHours); // asked every time: the first asking starts the wait
   if (due && !comingBack) noteWrote(store); // a new or pasted run was never away: no text a glance later
@@ -443,8 +441,7 @@ function start(begin, then, comingBack = false) {
     page.canAt = 'table';
     calling = '';
     screens.trim.letGo();
-    drying.forget();
-    wetUnsaid = false;
+    parts.tell('runStarted');
     const reply = begin();
     if (!reply.ok) {
       refuse(reply.why); // a save that can't be read: stay on the title
@@ -469,23 +466,45 @@ function start(begin, then, comingBack = false) {
   });
 }
 
-// The drying line and the cure jars: in the room, and their own two screens.
-const drying = createDrying(game, {
-  screens: () => screens,
-  free: () => !open && view.phase === 'awake',
-  failed: () => toast("Couldn't load that. Try again"),
-});
+// ---- What a part can use (registry.js) ----
+
+const app = {
+  game, page, settings, sound, captions, store, send, refuse, toast, draw, fade, callTo, forAMoment, settleHands,
+  get view() { return view; },
+  get rules() { return rules; },
+  get core() { return core; },
+  get room() { return room; },
+  get open() { return open; },
+  get screens() { return screens; },
+};
 
 // ---- Screens ----
+
+// How the page's own screens behave (registry.js says what each word means). A part's screen
+// says it about itself.
+const TRAITS = {
+  note: { putDown: true, opening: () => sound.play('Paper') },
+  phone: { putDown: true, opening: () => { sound.play('PickUp'); send('phone'); } },
+  naming: { forced: true },
+  summary: { forced: true, endsDay: true },
+  eviction: { forced: true },
+  trim: { forced: true },
+  pause: { escapes: true },
+  settings: { escapes: true },
+  playtest: { escapes: true },
+  sliders: { escapes: true },
+  book: { escapes: true },
+};
 
 function show(name) {
   if (open === name) return;
   room.stopRunning();
+  const was = open;
   const before = screens[open];
   if (before) {
     before.el.remove();
     if (before.closed) before.closed();
-    if (before === screens.bud) sayWet();
+    parts.tell('closed', was);
   }
   open = name;
   const next = screens[name];
@@ -499,27 +518,30 @@ function show(name) {
   if (next && next.pauses) captions.clear();
   if (next) {
     (next.region === 'room' ? $('overlay') : $('full')).appendChild(next.el);
-    if (name === 'phone') { sound.play('PickUp'); send('phone'); }
-    if (name === 'note') sound.play('Paper');
+    next.opening?.();
     next.opened(ui());
     // The highlighted button, where a card has one: Enter on the end of the day wakes up, it doesn't quit.
     const focus = next.el.querySelector('.btn.primary:not(:disabled)') || next.el.querySelector('.btn');
     if (focus && lastInput === 'keyboard') focus.focus();
   }
+  parts.tell('opened', name);
   draw();
 }
+
+// What comes before a run: the title, or what a part puts before it.
+const front = () => show(parts.ask('front') || 'title');
 
 // The screens the game opens by itself, whatever you were doing.
 function follow() {
   const wanted = view.phase === 'summary' ? 'summary' : view.phase === 'evicted' ? 'eviction' : view.phase === 'title' ? 'title'
-    : view.naming && view.naming.open ? 'naming' : view.trim && view.trim.open ? 'trim' : '';
-  const forced = ['summary', 'eviction', 'naming', 'trim'];
-  if (wanted === 'title') { if (!open) show('title'); return; }
-  if (wanted && open !== wanted && !(screens[open] && screens[open].pauses && !forced.includes(open))) {
-    under = open && !forced.includes(open) && wanted === 'naming' ? [open] : [];
+    : view.naming && view.naming.open ? 'naming' : view.trim && view.trim.open ? 'trim' : parts.ask('wants', view) || '';
+  const forced = screens[open]?.forced;
+  if (wanted === 'title') { if (!open) front(); return; }
+  if (wanted && open !== wanted && !(screens[open] && screens[open].pauses && !forced)) {
+    under = open && !forced && wanted === 'naming' ? [open] : [];
     captions.quiet(); // nor may a thought lie over what it asks
     show(wanted);
-  } else if (!wanted && forced.includes(open)) {
+  } else if (!wanted && (forced || screens[open]?.passing)) {
     game.back(); // back to the scale after naming, or to the room
   }
 }
@@ -597,60 +619,6 @@ function settleHands() {
   if (page.held === 'stash' && room.spot === 'table') { page.held = ''; sound.play('PutDown'); }
 }
 
-const ITEMS = {
-  soil: ['Soil bag', () => art.soilBag(), 0.62],
-  seeds: ['Seed packet', () => art.seedPacket(1), 1],
-  can: ['Watering can', () => art.can(), 0.86],
-  stash: ['Stash jar', () => art.jar(8), 0.82],
-};
-
-function drawHand(now) {
-  const bar = $('handbar');
-  const caller = view.door.caller;
-  const size = (row) => rules.packages.find((p) => p.row === row);
-  let html = '';
-  const haggling = room.spot === 'door' && caller?.status === 'Haggling';
-  if (haggling) {
-    const who = rules.contacts.find((c) => c.row === caller.customer);
-    html = `<div class="haggle"><p>${escapeHtml(who.displayName)} offers <strong>${core.moneyText(caller.offerCents)}</strong> for ${escapeHtml(size(caller.package).displayName)}.</p>
-      ${priceChips(caller.story, core)}<div class="pair">${caller.final ? lastOfferButtons(caller, core) : `<button class="btn" data-act="hold">Hold your price<small>${core.moneyText(caller.askCents)} · may walk away</small></button>
-      <button class="btn" data-act="middle">Meet in the middle<small>${core.moneyText(caller.middleCents)} · a sure sale</small></button>`}</div></div>`;
-  } else if (page.held) {
-    let name = '';
-    let more = '';
-    let drawing_ = '';
-    if (page.heldBag) {
-      const bag = view.bags.find((b) => b.number === page.heldBag);
-      name = bag.product;
-      more = capital(size(bag.size).displayName) + (bag.grade ? ` · ${bag.grade}` : '');
-      drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName, 1, bag.grade)}</g>`;
-    } else {
-      const [words, picture, scale] = ITEMS[page.held];
-      name = words;
-      more = page.held === 'stash' ? 'Take it to the table' : page.held === 'can' && room.spot !== 'closet' ? 'For the pot in the closet' : '';
-      drawing_ = `<g transform="translate(0 18) scale(${scale})">${picture()}</g>`;
-    }
-    html = `<div class="held"><svg viewBox="-24 -24 48 48" aria-hidden="true">${drawing_}</svg><span><strong>${escapeHtml(name)}</strong>${more ? `<em class="${page.heldBag ? '' : 'hint'}">${escapeHtml(more)}</em>` : ''}</span>
-      ${page.held === 'stash' ? '<button class="btn small" data-act="table">To the table</button>' : `<button class="btn small" data-act="down"${page.pouring ? ' style="visibility:hidden" disabled' : ''}>Put down</button>`}</div>`; // hidden, not gone, while pouring: the bar keeps its height under the finger
-  } else if (room.spot === 'door' && caller) {
-    const who = rules.contacts.find((c) => c.row === caller.customer);
-    html = `<div class="held"><span><strong>${escapeHtml(who.displayName)} wants ${escapeHtml(size(caller.package).displayName)}</strong><em class="hint">${view.bags.length ? 'Your bags are on the table' : 'Nothing is bagged yet'}</em></span><button class="btn small" data-act="table">${view.bags.length ? 'Get a bag' : 'To the table'}</button></div>`;
-  }
-  setHtml(bar, html);
-  bar.hidden = !html;
-  // A price to settle lies over the room, as a card: nothing behind it needs touching.
-  bar.classList.toggle('over', haggling);
-}
-
-$('handbar').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-act]');
-  if (!button) return;
-  const { act } = button.dataset;
-  if (act === 'down') game.putDown();
-  if (act === 'table') room.goTo('table');
-  if (act === 'hold' || act === 'middle') game.haggle(act);
-});
-
 // ---- Time ----
 
 let lastTick = performance.now();
@@ -681,7 +649,7 @@ document.addEventListener('visibilitychange', () => {
     if (room) room.stopRunning();
     sound.stop();
     leftAt = Date.now();
-    if (view.phase === 'awake' && !(screens[open] && screens[open].pauses) && open !== 'trim' && open !== 'naming') game.open('pause');
+    if (view.phase === 'awake' && !screens[open]?.pauses && !screens[open]?.forced) game.open('pause');
   } else {
     lastTick = performance.now();
     comeBack();
@@ -694,7 +662,7 @@ document.addEventListener('visibilitychange', () => {
 let leftAt = 0;
 function comeBack() {
   if (!view.phase || view.phase === 'title') return;
-  const slept = open === 'summary' && view.phase === 'summary' && Date.now() - leftAt >= rules.tuning.AwayMinutes * 60000;
+  const slept = screens[open]?.endsDay && view.phase === 'summary' && Date.now() - leftAt >= rules.tuning.AwayMinutes * 60000;
   if (slept) {
     page.held = '';
     page.grewNews = null;
@@ -715,9 +683,8 @@ document.addEventListener('keydown', (event) => {
   // right through the card that the first press opened.
   if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target.closest && event.target.closest('button')) event.preventDefault();
   if (event.key !== 'Escape') return;
-  if (['pause', 'settings', 'playtest', 'sliders', 'book'].includes(open)) game.back();
+  if (screens[open]?.escapes) game.back();
   else if (screens[open] && screens[open].region === 'room') game.close();
-  else if (screens[open] && screens[open].escapes) game.back();
   else if (!open) game.open('pause');
 }, true);
 document.addEventListener('contextmenu', (event) => { if (!event.target.closest('input, pre')) event.preventDefault(); });
@@ -753,10 +720,13 @@ async function boot() {
     throw error;
   }
   rules = core.rules;
+  parts = createParts(partMakers, app);
+  Object.assign(game, parts.claimed('game', Object.keys(game)));
+  nudges = parts.claimed('nudges', Object.keys(NUDGES));
   room = createRoom({
     host: $('spots'),
     strip: $('spotstrip'),
-    scenes: [createDoor(game), drying.table(createTable(game)), drying.closet(createCloset(game)), drying.bed(createBed(game))],
+    scenes: [createDoor(game), createTable(game), createCloset(game), createBed(game)].map((scene) => parts.scene(scene)),
     settings,
     onSpot: () => { if (open && screens[open].region === 'room') game.close(); draw(); },
     onUse: (what) => { if (what === 'refused') sound.play('Refuse'); },
@@ -766,10 +736,13 @@ async function boot() {
     eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game), book: createBook(game),
     sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game), bud: createBud(game),
   };
+  for (const [name, how] of Object.entries(TRAITS)) Object.assign(screens[name], how);
+  Object.assign(screens, parts.claimed('screens', Object.keys(screens)));
+  drawHand = createHand(app, $('handbar'), parts);
   receipt = createReceipt(game, $('room'));
   room.goTo('closet', true);
   $('boot').remove();
-  show('title');
+  front();
   // The bud's close-up drawing is fetched at the first touch and not before. Nobody sees a bud
   // before a run is under way, and everything the page asks for by itself counts toward the
   // game's start, which has to fit a slow phone (Tools/prototype/build/budget.mjs). A screen

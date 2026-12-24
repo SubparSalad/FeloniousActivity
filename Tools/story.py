@@ -146,7 +146,7 @@ LEVEL_LINES = [("Order", "Text"), ("DoorHello", "Door"), ("Thanks", "Door")]
 # must only ever play for a memory that has it.
 MEMORY_TOKENS = {
     "MemoryWeight": {"FairWeight", "LightBag", "HeavyBag"},
-    "MemoryMinutes": {"OnTime", "Late", "MissedMeeting"},
+    "MemoryMinutes": {"OnTime", "Late", "MissedMeeting", "BroughtLate", "NeverBrought"},
 }
 CREDIT_EVENTS = {"GaveCredit", "RefusedCredit"}  # only for regulars who ask for credit
 TAGS = ROOT / "Data" / "Story" / "DT_StoryTags.csv"
@@ -923,10 +923,11 @@ def main() -> int:
             by_scene[row["Scene"]].append(row)
         early = scenes_of("early", by_scene, {row["Name"]: row for row in characters})
         tables = check_data.tables_read
+        later_regulars = set(tables["Economy/DT_Customers.csv"].rows)   # the ones who come after the demo's fortnight, so not with its ending
         later_stats = {END_CARD + stat for stat, row in tables[TRACKED_STATS].rows.items() if EARLY_VERSION < int(row["Version"]) < ENDING_VERSION}
         for table, names in ((SCENES, [name for name in early if name.startswith(ENDING_SCENES)]),
                              (BARKS, [row["_where"].rpartition(" ")[2] for row in early_lines(barks)]),
-                             *((table, [name for name, row in tables[table].rows.items() if row["Version"] == str(ENDING_VERSION) and name not in later_stats])
+                             *((table, [name for name, row in tables[table].rows.items() if row["Version"] == str(ENDING_VERSION) and name not in later_stats | later_regulars])
                                for table in EARLY_TABLES)):
             print(f"Data/{table}: " + " ".join(names))
         return 0

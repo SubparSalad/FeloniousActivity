@@ -111,17 +111,19 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
      ✓ FeloniousActivity.Save.A game that was only opened and closed leaves nothing to continue
      ✓ FeloniousActivity.Save.A harvest before the tray has started is refused
      ✓ FeloniousActivity.Save.A lamp number too big to save is refused
+     ✓ FeloniousActivity.Save.A pot and a tray that can't be read are left as they are
      ✓ FeloniousActivity.Save.A pot with a number too big to save keeps its last save
      ✓ FeloniousActivity.Save.A renamed strain does not lose the plant
      ✓ FeloniousActivity.Save.A run started since the game opened can be continued
      ✓ FeloniousActivity.Save.A stand-in plant can't be harvested
      ✓ FeloniousActivity.Save.A tray that couldn't load its buds says so
      ✓ FeloniousActivity.Save.After a delete that could not finish the save still reads back what is saved next
+     ✓ FeloniousActivity.Save.An order and its text are saved together
      ✓ FeloniousActivity.Save.Buds with a number too big to save keep their last save
      ✓ FeloniousActivity.Save.The lamp hangs where it was left
      ✓ FeloniousActivity.Save.The pot and the tray come back
 
-   All 19 tests passed.
+   All 21 tests passed.
    ```
 
 It only says that when every test in the code really ran. A test that was skipped, didn't finish, or passed while something logged an error gets a ✗ too.

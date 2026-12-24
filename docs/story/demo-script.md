@@ -8,10 +8,10 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | --- | --- | --- |
 | v1 | 9 | 360 |
 | v2 | 84 | 80 |
-| v3 | 190 | 512 |
-| v4 | 109 | 386 |
+| v3 | 190 | 515 |
+| v4 | 109 | 388 |
 | v5 | 142 | 232 |
-| v6 | 131 | 79 |
+| v6 | 131 | 740 |
 
 ## Cast
 
@@ -110,6 +110,22 @@ The rival crew that wants the building and, later, Calder Street. Only ever a no
 **** · v1 · `Narrator`  
 Not a person: goals, prompts, the day's summary and end cards.  
 *Deadpan and short. States the cost and lets it sit.*
+
+**Opal**, 54 · v6 · `Opal`  
+A regular who comes after the first fortnight. Bakes bread all night at Daybreak and has never seen her husband on a Tuesday. Kai carries her rolls. Saved in the phone as **Opal**.  
+*Warm and bossy. Good morning at six in the evening. Tells you what to do, then asks if you've eaten. Calls everybody hon.*
+
+**Dusty**, 36 · v6 · `Dusty`  
+A regular who comes after the first fortnight. Used to be a roofer, came off a roof, and lives nowhere on paper. The first who looks like years of hard use, and never the joke. Saved in the phone as **Dusty**.  
+*Slow and polite, and he trails off. Small letters in texts. Calls Ash boss. Never asks for credit and never says where he sleeps.*
+
+**Winslow**, 48 · v6 · `Winslow`  
+A regular who comes after the first fortnight. Drives for Hearn & Pell, funeral directors, and is the one who comes in the night. Wren sends him. Saved in the phone as **Winslow**.  
+*Hushed and complete, like a letter of condolence. No contractions. Never says dead or body. Doesn't know he's funny.*
+
+**Midge**, 47 · v6 · `Midge`  
+A regular who comes after the first fortnight. Ran the big wheel of Holloway's Traveling Fair for twenty-six seasons, until it left. Dusty sends her. Saved in the phone as **Midge**.  
+*Three words, a breath, three more. Safety instructions. Calls everybody chief. Never says the fair left her.*
 
 ## Scenes
 
@@ -362,9 +378,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v4 · phone text · on `Gear.Installed.GrowTent_2x4`*
 
-> *The second plant slot (idea #276).*
+> *Room for more plants (idea #276).*
 
-**Plumber:** two plants. look at you. that's not a closet anymore, that's a payroll
+**Plumber:** a tent. look at you. that's not a closet anymore, that's a payroll
 
 **Plumber:** the tent leaks light, though. you've got a window. so does everybody across the street. buy a curtain
 
@@ -4121,6 +4137,31 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - {Price}? I brought more fives than that. I shouldn't have said so, should I. It's a lovely one.
 
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- Hello it's Lenny. Walt and Big Ed want to go in with me. {Amount} at {Time} please. They're good for it. I did their brakes - Lenny
+
+**OrderStepUp_Ounce** · phone text · v6  
+*The first time they ask for an ounce, after two fair bags in a row.*
+
+- Hello. The whole Thursday table is in. That's six people and one Lenny. No. Six with me. {Amount} at {Time} please - Lenny
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- Hello it's Lenny. {Amount} at {Time} this time. The last one came up short when we split it. Big Ed was polite about it. It was awful - Lenny
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: Walt and Big Ed from the depot. Taking the bag, once.*
+
+- I made an envelope for Walt and one for Big Ed. For once the envelopes say what's in them. I don't care for it.
+
+**Sharing_Ounce** · at the door · v6  
+*Who an ounce is for: the Thursday card table. Taking the bag, once.*
+
+- We'd stopped the Thursday game for a while. It's back. Six of us and seven chairs. Nobody moves the seventh.
+
 ### Kai
 
 **FirstOrder** · phone text · v1
@@ -4851,6 +4892,36 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - only {Price}?? i would've paid more. like, more more. forget i said that
 
+**OrderStepUp_Quarter** · phone text · v6  
+*The first time they ask for a quarter, after two fair bags in a row.*
+
+- yo i'm moving up. {Amount} this time. {Time}. i keep running out on day three and day three is long
+
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- so the guys on the wall want in. the wall where we wait for orders. {Amount}? {Time}?
+
+**OrderStepUp_Ounce** · phone text · v6  
+*The first time they ask for an ounce, after two fair bags in a row.*
+
+- ok so i told the group chat. there was a vote. {Amount}. {Time}. it was unanimous. nobody's ever unanimous
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- just {Amount} this time. {Time}. last one was light and i was the one splitting it. in front of people
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: the couriers who wait on the same wall. Taking the bag, once.*
+
+- it's for the wall guys. we all wait on the same wall for orders. nobody used to talk. now we talk. mostly snacks
+
+**Sharing_Ounce** · at the door · v6  
+*Who an ounce is for: everybody the warehouse let go. Taking the bag, once.*
+
+- it's called robot survivors, the chat. you should join. somebody asked who trained the robot. i said brb. that was tuesday
+
 ### Nadia
 
 **FirstOrder** · phone text · v1
@@ -5516,6 +5587,26 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - {Price}. I'd have paid more for this one. That's information, not a tip.
 
+**OrderStepUp_Quarter** · phone text · v6  
+*The first time they ask for a quarter, after two fair bags in a row.*
+
+- {Amount} this time, at {Time}. I've revised how often I'd like to see your hallway.
+
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- {Amount}. {Time}. It isn't all for me. You won't meet the others, and you won't ask. Those are the terms.
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- {Amount} this time, at {Time}. The last one was weighed by three people. We agreed on a number. It wasn't yours.
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: two women from the records room. Taking the bag, once.*
+
+- Two colleagues, in records. That's all you'll ever know about them. It's also most of what I know.
+
 ### Tobes
 
 **FirstOrder** · phone text · v3
@@ -5885,6 +5976,36 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Oh, you redecorated! Where'd the other stuff go? Is there a back room?
 
+**OrderStepUp_Quarter** · phone text · v6  
+*The first time they ask for a quarter, after two fair bags in a row.*
+
+- Hey hey! Moving up in the world! {Amount} around {Time}? Do people usually move up this fast? How fast do they move up?
+
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- {Amount} around {Time}? It's for friends! Four of us. No, five. Do other people buy for friends? How many have they got?
+
+**OrderStepUp_Ounce** · phone text · v6  
+*The first time they ask for an ounce, after two fair bags in a row.*
+
+- {Amount} at {Time}? Same friends! All three of them. Is that a lot, for you? Is that the most anybody gets?
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- Just {Amount} this time, around {Time}? The last one was short and my friends noticed. Both of them. Was it short on purpose?
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: friends. The number is never the same twice. Taking the bag, once.*
+
+- My friends say thanks! They wanted to come up and say it. I said no. Should I have said yes?
+
+**Sharing_Ounce** · at the door · v6  
+*Who an ounce is for: friends. The number is never the same twice. Taking the bag, once.*
+
+- I told everybody about you! No, I didn't. I didn't tell anybody. So what do you do for dinner? Is it just you, for dinner?
+
 ### Wren
 
 **DoorHello** · at the door · v3
@@ -6248,6 +6369,36 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **RoomNoticed** · at the door · v5
 
 - I'm not looking past the door. But if I were, I'd say it looks nice.
+
+**OrderStepUp_Quarter** · phone text · v6  
+*The first time they ask for a quarter, after two fair bags in a row.*
+
+- Hi, it's Wren. Could it be {Amount} this time, around {Time}? I've read the card twice and I think I'm allowed to ask.
+
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- Hi, it's Wren. {Amount} around {Time}, please? The kitchen asked if I'd ask. Nobody's ever wanted me to be the one who asks.
+
+**OrderStepUp_Ounce** · phone text · v6  
+*The first time they ask for an ounce, after two fair bags in a row.*
+
+- Hi, it's Wren. Everybody who stays to put the chairs up is in. {Amount} around {Time}? I counted the money and then I counted them.
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- Hi, it's Wren. Just {Amount}, around {Time}. The last one was short when we shared it, so I said I didn't want mine. I did, a bit.
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: the kitchen at the Late Shift. Taking the bag, once.*
+
+- It's for the cook, the dishwasher and the man who checks IDs. He still checks mine. I've worked there for years.
+
+**Sharing_Ounce** · at the door · v6  
+*Who an ounce is for: everybody who's there when the chairs go up. Taking the bag, once.*
+
+- When the chairs are up we all sit on the floor. Nadia hasn't got a rule about floors. I looked.
 
 ### Mitch
 
@@ -6678,7 +6829,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Sells_GrowTent_2x4** · phone text · v4
 
-- Two tomatoes fit in that, if they get along. Mind your window at night. It glows.
+- Four tomatoes fit in that, if they get along. Mind your window at night. It glows.
 
 **Sells_Lamp_SP200** · phone text · v4
 
@@ -7660,6 +7811,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Gave {Customer} the bottom of the jar. {Customer} could tell.
 
+**Notebook_BroughtLate** · paper note · v3
+
+- Got to {Customer}'s late. Blamed the road.
+
+**Notebook_NeverBrought** · paper note · v3
+
+- Said I'd bring it to {Customer}. Didn't.
+
+**Notebook_LeftTheirDoor** · paper note · v3
+
+- Went all the way to {Customer}'s and sold nothing. Good walk.
+
 **Notebook_PaidBack** · paper note · v3
 
 - {Customer} paid up. Crossed out. Pressed hard.
@@ -7870,6 +8033,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Afghan Kush. Smells like a forest floor with pepper on it. Won't flower unless it gets a long, dark night, every night.
 
+**Journal_Strain_QuietNeighborRegular** · paper note · v4
+
+- Afghan Kush, regular. About half turn out male, and a male doesn't pay rent.
+
 **Journal_Strain_RentParty** · paper note · v4
 
 - Maui Wowie. Pineapple, all the way to the stairs. Takes its time, and wants its nights dark.
@@ -7938,6 +8105,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
 - Afghan Kush. From the Hindu Kush. I had to look up where that is.
+
+**Inspect_SeedPacket_QuietNeighborRegular** · looking at something · v4
+
+- Afghan Kush, regular. Half are male. It doesn't say which half.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 
@@ -9289,6 +9460,2208 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Grow cycle: The card on coming back. New in the room, once. The place is a guess until it's built*
 
 - A bottle of plant food, on the shelf.
+
+### Opal
+
+**FirstOrder** · phone text · v6
+
+- It's Opal, hon. I bake the rolls Kai runs about with. He says you're up when I am. {Amount} at {Time}?
+
+**Order** · phone text · v6
+
+- Good morning, hon. {Amount} at {Time}, and I'll be gone before your toast pops.
+- Alarm's just gone and the whole street's frying onions. {Amount} at {Time}, when you've a minute.
+- Ray left the kettle filled for me. So I'm up, I'm nice, and I'd like {Amount} at {Time}.
+- {Amount} at {Time}. I'm bringing the ends off the rye. Don't argue, they don't sell.
+- Put me down for {Amount} at {Time}, hon. There's dough on the phone so that's all you get.
+- {Amount}, {Time}. I'm doing my hairnet, so talk among yourselves.
+
+**OrderWindow** · phone text · v6
+
+- {Amount}, hon. Any time {WindowStart} to {WindowEnd}. After that I've got dough up, and it won't wait.
+
+**Declined** · phone text · v6
+
+- That's all right, hon. You keep your door shut when you need to. Eat first, though.
+- No? Well. I'll have the curtains and the ceiling, then. We've met.
+- Not to worry. I'll go in early. The ovens are always pleased to see me.
+- All right. Don't you go fretting that you've let me down. Have you had a vegetable?
+
+**DoorHello** · at the door · v6
+
+- Opal. That was my elbow. Hands are full, so don't make it do that twice.
+- Good morning, hon. Yes, I know. From my end I've only just done my teeth.
+- It's me, hon. Four flights. I've had sacks of flour complain less than these knees.
+- Opal. Your whole stair smells of supper. And here's me wanting an egg.
+- It's Opal. Is that toast I smell? Is toast all I smell? We'll talk.
+
+**Haggle** · at the door · v6
+
+- {OfferPrice}, hon. I lifted flour sacks for that money, and I remember every one.
+- Let's say {OfferPrice} and a bag of yesterday's buns. They're good buns. I made them.
+- Oh, listen. {OfferPrice}. I've got lane fees and a husband who eats.
+
+**MetInMiddle** · at the door · v6
+
+- {MiddlePrice}. There, we both gave a little. Now wash your hands, that's money.
+
+**HeldPays** · at the door · v6
+
+- All right, all right, full price. I like somebody who knows what their own bread costs.
+
+**HeldLeaves** · at the door · v6
+
+- No, I'll leave it, hon. I'm not cross. Here. It's onion. Go on, take it.
+
+**TooExpensive** · at the door · v6
+
+- {Price}? Oh, hon. That's a lot of four in the morning. Not this time.
+
+**Thanks** · at the door · v6
+
+- Thank you, hon. Now eat something that didn't come out of a toaster.
+- That sits nice. Go on, shut the door, you're letting all your warm out.
+- Lovely. That goes in my jacket till the street's off to work and I pull the curtains.
+- Thank you. You tie a neat bag. I've watched grown bakers fail to close a sack.
+- There. Done before the stair light clicked off. You have a good whatever this is for you.
+
+**LightBag** · at the door · v6
+
+- Hang on. My hand says you're a bit short, hon. My hand's been working longer than you have.
+- I weigh dough all night without looking. That's short, hon. Have another go.
+- Bounce it. Bounce it again. No, there's a pinch gone. Look down by your foot.
+
+**LightBagHome** · phone text · v6
+
+- Hon, I bounced it again at the kitchen table in case it was the stairs. It wasn't the stairs.
+- That bag's light. My palm's not angry, it's just sure. Were you counting on an empty stomach?
+
+**HeavyBag** · phone text · v6
+
+- That sat heavy in my hand, hon. You've gone over. Was that kindness, or are you half asleep?
+- You gave me more than I paid for. I felt it on the second landing. There's a rye coming your way.
+
+**NoAnswer** · phone text · v6
+
+- My elbow's been on your door a while, hon. Are you asleep? At this hour? Well, good for you.
+- I knocked, hon. Nothing. There's a roll in a paper bag on your knob. That isn't payment.
+- No answer. I've got a shift and you've got a chain on. Tell me you're all right in there.
+
+**Waiting** · phone text · v6
+
+- I'm on your landing with my hands full, hon. I'm not rushing you. The dough is.
+
+**GaveUp** · phone text · v6
+
+- I've gone, hon. Dough doesn't wait and it doesn't forgive. Send me a word so I know.
+
+**Tip** · at the door · v6
+
+- Keep the change. It's for something with an egg in it. I will be asking.
+- Keep that. Call it night rate. You're up all hours and I don't see anybody else paying it.
+
+**BadBatch** · phone text · v6
+
+- That last bag was bad, hon. I was sick off it. I wouldn't sell a single roll out of that tray.
+
+**StopsTexting** · phone text · v6
+
+- I'm going to stop coming up, hon. No fuss. Have a proper supper now and then, for me.
+
+**WhileOut** · phone text · v6
+
+- Ray left a note on the bread bin. It just says "eggs." I've read it four times, hon.
+- Bowled a hundred and ninety at ten in the morning, hon. Ray was at work. So I'm telling you.
+
+**Thanks_Again** · at the door · v6
+
+- You know you've never once made me knock twice? I notice that. My elbow notices.
+
+**Push_ShortOnCash** · at the door · v6
+
+- I'm short till payday, hon. {OfferPrice}, and you get the cinnamon one I was saving for me.
+
+**Push_Regular** · at the door · v6
+
+- My knees know every one of your stairs by now. Say {OfferPrice}, for the knees.
+
+**Push_LooksSmall** · at the door · v6
+
+- That's the lot? It's the little roll from the corner of the tray. {OfferPrice}.
+
+**Push_LastWasLight** · at the door · v6
+
+- Last one was light and I never said boo. This is me saying boo. {OfferPrice}.
+
+**Push_NotAsGood** · at the door · v6
+
+- Last one you could smell through your pocket. This one's being shy. {OfferPrice}, hon.
+
+**Push_RoundBills** · at the door · v6
+
+- The machine by the depot only hands out big flat ones. Call it {OfferPrice} and we'll skip the coins.
+
+**ThinBag** · at the door · v6
+
+- There's more air in that than in my baguettes. {OfferPrice} for what's actually in there.
+
+**NoExtra** · at the door · v6
+
+- No, hon. I buy what sees me through to next time and not a crumb over.
+
+**GotDiscount** · at the door · v6
+
+- Oh, you soft thing. Thank you. Don't do that for just anybody, they'll eat you alive.
+
+**Push_ShortOnCashText** · phone text · v6
+
+- Hon, I've turned my purse out twice. Could you do {OfferPrice}? You're getting a loaf either way.
+
+**Push_RegularText** · phone text · v6
+
+- Look how far up our messages go. That's a lot of suppers. Would you do {OfferPrice} for me?
+
+**Push_LastWasLightText** · phone text · v6
+
+- See you then. And hon, that last one was a pinch short, so I make it {OfferPrice} today.
+
+**PushMetInMiddle** · phone text · v6
+
+- {MiddlePrice}, then. Look at us, sorting it out like two people who've had a proper meal.
+
+**PushHeldPays** · phone text · v6
+
+- All right, what you said. Had to try. I'd have thought less of myself.
+
+**PushHeldLeaves** · phone text · v6
+
+- I'll skip this one, then. No harm done. Don't you sit there chewing on it. Chew food.
+
+**LowQuality** · phone text · v6
+
+- This one's a bit day-old, hon. It'll do. We both know you've got better in you.
+
+**OrderAfterLightBag** · phone text · v6
+
+- {Amount} at {Time}, and a whole one, hon. I'll be bouncing it right there on your mat.
+
+**OrderAfterLate** · phone text · v6
+
+- {Amount} at {Time}. Listen out for my elbow, hon. Last time the rolls went cold on me.
+
+**OrderAfterGoodBag** · phone text · v6
+
+- {Amount} at {Time}. Same as that last one, please. It sat in my hand like a warm egg.
+
+**OrderAfterPriceRise** · phone text · v6
+
+- {Amount} at {Time}. I saw your price. Flour's gone up too, so I'll only look at you a bit.
+
+**DoorAfterLightBag** · at the door · v6
+
+- Opal. Pass it here slow, hon. My palm has a question left over from last time.
+
+**DoorAfterLate** · at the door · v6
+
+- It's me. I've brought my crossword, in case we're doing it like last time.
+
+**DoorAfterGoodBag** · at the door · v6
+
+- It's Opal. That last bag was lovely, so you're getting the end roll with all the cheese on.
+
+**Order_Wary** · phone text · v6
+
+- {Amount} at {Time}. I'll be counting my change, and you won't take it personal.
+
+**Order_Loyal** · phone text · v6
+
+- {Amount} at {Time}, hon. I've got ten minutes spare and I'd just as soon spend them on your landing.
+
+**DoorHello_Wary** · at the door · v6
+
+- It's Opal. Leave the chain on, that's fine. I can do all my looking from here.
+
+**DoorHello_Loyal** · at the door · v6
+
+- It's me. Stick your hand out. There. Poppy seed, still warm. Now we can do business.
+
+**Thanks_Wary** · at the door · v6
+
+- Thank you. I've bounced it once. I'll see how it bounces at home.
+
+**Thanks_Loyal** · at the door · v6
+
+- Thank you, hon. You make a thing with your hands and you don't hurry it. I see that.
+
+**LightBag_Wary** · at the door · v6
+
+- No. That's short, and my hand knows it's short. Don't you go telling me about your scale.
+
+**LightBag_Loyal** · at the door · v6
+
+- Hon, this is light, and that's not like you. When did you last sit down to a meal?
+
+**HeavyBag_Wary** · phone text · v6
+
+- That came out heavy. If it's meant as sorry, I'll take it. You could've just said.
+
+**OrderAfterLightBag_Wary** · phone text · v6
+
+- {Amount} at {Time}. Fill it like it's for somebody who can tell. I can tell.
+
+**OrderAfterLightBag_Loyal** · phone text · v6
+
+- {Amount} at {Time}, hon. Last one was a smidge shy. I expect you were asleep on your feet.
+
+**DoorAfterLightBag_Wary** · at the door · v6
+
+- Opal. I bounce it first and then you see money. That's just the order of things now.
+
+**DoorAfterLightBag_Loyal** · at the door · v6
+
+- It's me, and I'm not sore. Have a bun, and then fill it where I can watch you.
+
+**OrderAfterGoodBag_Wary** · phone text · v6
+
+- {Amount} at {Time}. That last one was right. I noticed, so don't think I didn't.
+
+**OrderAfterGoodBag_Loyal** · phone text · v6
+
+- {Amount} at {Time}. I wrote "good one" on the bread bin about that bag. Ray thinks it's about him.
+
+**OrderAfterSample** · phone text · v6
+
+- That little present, hon! {Amount} at {Time}, and this one I'm paying for, so hush.
+
+**OrderAfterSample_Wary** · phone text · v6
+
+- {Amount} at {Time}. The free one was nice. I've handed out samples. I know what they're for.
+
+**OrderAfterSample_Loyal** · phone text · v6
+
+- {Amount} at {Time}. You didn't have to give me that, hon. There's a braided loaf in it for you.
+
+**DoorAfterGoodBag_Wary** · at the door · v6
+
+- It's Opal. That was a decent bag. There, I've said it. Now do it again.
+
+**DoorAfterGoodBag_Loyal** · at the door · v6
+
+- It's me, hon. Came up those stairs like a woman of twenty. Well. Forty.
+
+**OrderAfterLate_Wary** · phone text · v6
+
+- {Amount} at {Time}. I've a shift to get to. Be at the door when I knock, please.
+
+**OrderAfterLate_Loyal** · phone text · v6
+
+- {Amount} at {Time}, hon. If you're slow I'll sit on the stair and eat your roll.
+
+**DoorAfterLate_Wary** · at the door · v6
+
+- Opal. I've got one knock's worth of waiting in me, and you just heard it.
+
+**DoorAfterLate_Loyal** · at the door · v6
+
+- It's me. No rush, hon. It's nice to stand still somewhere that isn't next to an oven.
+
+**OrderAfterMissed** · phone text · v6
+
+- {Amount} at {Time}. Be in, hon. Last time I knocked till my elbow took it personally.
+
+**OrderAfterMissed_Wary** · phone text · v6
+
+- {Amount} at {Time}. I've done four flights to a shut door for you once. Once is the ration.
+
+**OrderAfterMissed_Loyal** · phone text · v6
+
+- {Amount} at {Time}? You weren't there, and I punched dough all night wondering. Say you're all right.
+
+**DoorAfterMissed** · at the door · v6
+
+- There you are. I had a lovely chat with your door last time. Very good listener.
+
+**DoorAfterMissed_Wary** · at the door · v6
+
+- It's Opal. Oh, you're in. Isn't that nice. Shall we try it with the bag this time?
+
+**DoorAfterMissed_Loyal** · at the door · v6
+
+- It's me. You're here. Good. Hold this. No, it's only bread, just hold it.
+
+**OrderAfterNoReply** · phone text · v6
+
+- Nothing back from you, hon, so I'm asking again. {Amount} at {Time}. A yes or a no will do.
+
+**OrderAfterNoReply_Wary** · phone text · v6
+
+- {Amount} at {Time}. Answer this one, please. I haven't got the hours to watch a phone.
+
+**OrderAfterNoReply_Loyal** · phone text · v6
+
+- {Amount} at {Time}, hon. You went quiet. If it's a bad patch, just send me a dot.
+
+**OrderAfterPriceRise_Wary** · phone text · v6
+
+- {Amount} at {Time}. At the new price I'll be bouncing it twice.
+
+**OrderAfterPriceRise_Loyal** · phone text · v6
+
+- {Amount} at {Time}. Price went up, so I trust some of it's going on groceries. Is it, hon?
+
+**OrderAfterSentAway** · phone text · v6
+
+- {Amount} at {Time}, hon. Last time I walked home empty-handed, and my hands didn't know what to do.
+
+**OrderAfterSentAway_Wary** · phone text · v6
+
+- {Amount} at {Time}. If it's a no, say so before I've got my shoes on.
+
+**OrderAfterSentAway_Loyal** · phone text · v6
+
+- {Amount} at {Time}? You sent me off like somebody who'd skipped supper. I'm not asking. I'm bringing soda bread.
+
+**DoorAfterSentAway** · at the door · v6
+
+- Opal again. Am I coming away with something, or was that just exercise?
+
+**DoorAfterSentAway_Wary** · at the door · v6
+
+- It's Opal. Have a look at me and make your mind up before I get my purse out.
+
+**DoorAfterSentAway_Loyal** · at the door · v6
+
+- It's me. We needn't go into last time. Here, mind your fingers, it's hot.
+
+**OrderAfterWorseBag** · phone text · v6
+
+- {Amount} at {Time}, hon. Last bag wasn't your best. Everybody burns a tray.
+
+**OrderAfterWorseBag_Wary** · phone text · v6
+
+- {Amount} at {Time}. The last one was poor, and I'll be smelling this one first.
+
+**OrderAfterWorseBag_Loyal** · phone text · v6
+
+- {Amount} at {Time}. That last one fell flat. Mine do when I'm fretting. Are you fretting, hon?
+
+**OrderAfterBadBatch** · phone text · v6
+
+- {Amount} at {Time}, and from a different batch, hon. That part isn't a question.
+
+**OrderAfterBadBatch_Wary** · phone text · v6
+
+- {Amount} at {Time}. If it's out of that same batch, don't you dare carry it to the door.
+
+**OrderAfterBadBatch_Loyal** · phone text · v6
+
+- {Amount} at {Time}. I know you didn't mean to make me sick. Smell it first, for me.
+
+**DoorAfterBadBatch** · at the door · v6
+
+- It's Opal. I'm upright again. Open that bag and we'll both have our noses in it.
+
+**DoorAfterBadBatch_Wary** · at the door · v6
+
+- Opal. I'm not paying for anything I haven't had my nose in. Up to the chain with it.
+
+**DoorAfterBadBatch_Loyal** · at the door · v6
+
+- It's me, and I'm mended. Stop fretting and take the loaf.
+
+**HighQuality** · phone text · v6
+
+- Hon. I drew the curtains and didn't hear one garbage truck. What did you do to it?
+
+**NewProduct** · phone text · v6
+
+- {ProductName}? Daybreak's tried one new loaf in all my years there, and you're at it already.
+
+**RoomNoticed** · at the door · v6
+
+- Well, look at it in there. Somebody's making a home. Now get a second chair.
+
+**BudLeafy** · at the door · v6
+
+- That's a lot of leaf, hon. I don't sell a loaf with the flour sack still on it.
+
+**BudLoose** · at the door · v6
+
+- Oh, that's all puff. Big in the bag and nothing in the hand. Pale, too.
+
+**BudBurnt** · at the door · v6
+
+- The tips are brown and crisp. That's the back of the oven, hon. I know that color.
+
+**BudNoSmell** · at the door · v6
+
+- It's going to crumbs in my fingers, and I've got to push my nose right in to find it.
+
+**BudRefused** · at the door · v6
+
+- No. Gray fuzz and a cellar smell. I've put better-looking bread in the bin, hon.
+
+**BudSeeded** · at the door · v6
+
+- Hon, this has seeds in it. I do a seeded roll. People ask for that one. I didn't.
+
+**BudGood** · at the door · v6
+
+- Oh, now smell that. That's somebody who didn't rush. Good for you.
+
+**BudWorthLess** · at the door · v6
+
+- I've had it in my hand and up my nose. I'll go {OfferPrice}, and that's me being fond of you.
+
+**BudWeak** · phone text · v6
+
+- I had some an hour ago, hon, and I've since done the kitchen floor. All that happened is the floor.
+
+**BudSleepy** · phone text · v6
+
+- Not strong, but I sat down to take my shoes off and I've managed one. Night night, hon.
+
+**BudHarsh** · phone text · v6
+
+- That scratched all the way down, hon. Like swallowing a dry crust with no tea.
+
+**BudUncured** · phone text · v6
+
+- It's nice, hon. Just catches a bit at the back, like a loaf cut before it's cooled.
+
+**BudSmooth** · phone text · v6
+
+- Went down like warm milk. Not one cough, and I sat there waiting for it.
+
+**BudSeeded** · phone text · v6
+
+- Something just went pop and nearly had my eyebrow. There's seeds in this, hon.
+
+**BudGreat** · phone text · v6
+
+- Oh, hon. Smells right, goes down easy, and that ceiling has never looked so friendly.
+
+**BudAiry** · at the door · v6
+
+- It's all holes, with little leaves coming up through the middle. Looks like a loaf that proofed too long.
+
+**BudJarDamp** · at the door · v6
+
+- Whew. That's a sourdough starter somebody forgot in the fridge. No mold. Just sharp.
+
+**BudOverfed** · phone text · v6
+
+- It spits like water in hot fat, hon, and it tastes like I licked the oven cleaner.
+
+**BudUsual** · phone text · v6
+
+- That's your usual, all right. Same as ever. I like knowing what's coming out of the oven.
+
+**BudUnderpriced** · at the door · v6
+
+- Only {Price}? You silly thing, it's worth more. Too late, it's in my jacket.
+
+**Personal** · at the door · v6  
+*Step 1 of 6, tell: good morning. At the door after a good sale, once, in order.*
+
+- I said good morning to your neighbor and got a look. Well, it is. I got up at five this afternoon.
+- We get an hour a day, me and Ray. His coffee, my supper, one table. I put lipstick on for it.
+- The rest of it's notes on the bread bin. Today's has a heart on it. I think it's a heart. It might be an egg.
+- I went to hide a box of Ray's old notes, and there was a box there already. It was all mine. He'd kept them.
+- I did a sum on a flour sack. Twenty-two years married. Both of us awake at once, it comes to fourteen months.
+- They offered me days, two years ago. I said no, and I never told Ray they asked. What if we don't get on, hon?
+
+**PersonalRare_LateNight** · at the door · v6  
+*LateNight*
+
+- Look at the hour. I'm off to work, hon. What's your excuse?
+
+**PersonalRare_OwnHarvest** · at the door · v6  
+*FirstHarvestSold*
+
+- You started this from nothing and you didn't rush it. That's all bread is. Now you know my whole job.
+
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- {Amount} at {Time}, hon? The Gutter Saints have all chipped in. That's my bowling team, before you go calling a priest.
+
+**OrderStepUp_Ounce** · phone text · v6  
+*The first time they ask for an ounce, after two fair bags in a row.*
+
+- {Amount} at {Time}, hon. It's my team and the other team. Nineteen years, and it's the first thing we've agreed on.
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- Just {Amount} at {Time}, hon. The last one was short, and five women who bowl can all tell you what a thing weighs.
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: the Gutter Saints, who bowl at ten in the morning. Taking the bag, once.*
+
+- Joyce drives an ambulance, Lou cleans the courthouse and the twins sort mail. And me. We're a terrible team, hon.
+
+**Sharing_Ounce** · at the door · v6  
+*Who an ounce is for: the Saints and the other team. Taking the bag, once.*
+
+- We've hated that other team for nineteen years. Turns out they're lovely. I don't know what to do with my mornings.
+
+### Dusty
+
+**FirstOrder** · phone text · v6
+
+- evening boss. Lenny off the stairs gave me your number. gave me soup and all. {Amount} around {Time}, if that's no bother. i got it counted
+
+**Order** · phone text · v6
+
+- evening boss. {Amount}, around {Time}. it's in ones. sorry about the ones
+- rain by nine, so i'll come before. {Amount}, {Time}, if you're in... it'll be from the west
+- {Amount} around {Time} boss. the crew paid out. half of it, anyway
+- just {Amount}. {Time}. i don't need more than that... i never do
+- {Amount} at {Time}, if it's all the same to you. it's counted. i counted it again to pass the time
+- wind's dropped. good night for stairs. {Amount}, {Time}, boss
+
+**OrderWindow** · phone text · v6
+
+- {Amount} boss. some time from {WindowStart} to {WindowEnd}... i don't have a watch. i got a good idea of the light
+
+**Declined** · phone text · v6
+
+- that's all right boss. thanks for saying
+- no trouble. it'll keep... so will i
+- okay boss. i'll put the ones back in the sock
+- fair enough. it's coming in to rain anyway
+
+**DoorHello** · at the door · v6
+
+- Evening, boss. It's Dusty. I'm standing back here so you can see me.
+- It's Dusty. Don't rush... I got nowhere it'd be late for.
+- It's me, boss. You want to watch that gutter on the corner. It's holding water.
+- Dusty. I knocked low. My shoulder doesn't go up like it did.
+- Evening. It's Dusty... It's stopped raining, if you were wondering. Half an hour or so.
+
+**Haggle** · at the door · v6
+
+- Would {OfferPrice} do it, boss? It's what there is. I'm not being clever.
+- I got {OfferPrice} here. I could tell you I got more, but you'd see me count.
+- {OfferPrice}... I worked for less, some days. On taller things.
+
+**MetInMiddle** · at the door · v6
+
+- {MiddlePrice}. Okay, boss. That's fair on both ends.
+
+**HeldPays** · at the door · v6
+
+- No, you're right. It's a fair price... Hold on. The rest is in the other sock.
+
+**HeldLeaves** · at the door · v6
+
+- Then I'd better leave it, boss. No hard feelings... Mind that top step. It moves.
+
+**TooExpensive** · at the door · v6
+
+- {Price}? No... That's three days of somebody else's roof, boss. I can't.
+
+**Thanks** · at the door · v6
+
+- Thanks, boss. That's me all right till tomorrow.
+- Thank you. I'll go down quiet.
+- Appreciate it... You always say good night. I noticed that.
+- Thanks. Keep that window shut tonight. It's turning.
+- That's kind of you, boss. I know it's only business. It's still kind.
+
+**Thanks_Again** · at the door · v6
+
+- Same as last time. Good. I like a thing that's the same as last time.
+
+**LightBag** · at the door · v6
+
+- It's a bit under, boss... I'm not saying anything. I'm just saying it's under.
+- I've carried a lot of nails. This is light... It might be me.
+- That's short, I think. You'd want to know. I'd want to know.
+
+**LightBagHome** · phone text · v6
+
+- it was light boss. i thought so on the stairs and i didn't like to say
+- had it weighed. it's short... i'd counted right my end, so i checked
+
+**HeavyBag** · phone text · v6
+
+- there's too much in here boss. i can bring some back up
+- you went over. i'm not used to that... thank you
+
+**NoAnswer** · phone text · v6
+
+- knocked, boss. sat on the stairs a bit. it's dry on the stairs. went on after
+- you weren't in. that's all right... i looked at your ceiling from the hall while i waited. it's holding
+- i came by. no answer. hope you're somewhere warm
+
+**Waiting** · phone text · v6
+
+- i'm outside boss. no rush. i'm in out of the wind
+
+**GaveUp** · phone text · v6
+
+- heading off now. i don't like to stand too long in a hallway... people call people
+
+**Tip** · at the door · v6
+
+- There's a couple extra in there, boss. Don't make a thing of it.
+- I rounded it up. I had a good day... It was four hours, but they were good ones.
+
+**BadBatch** · phone text · v6
+
+- that last one made me bad boss. i know what bad is, so i'm not guessing. don't sell the rest
+
+**StopsTexting** · phone text · v6
+
+- i'll leave it there boss. you were decent mostly. i'll go another way round
+
+**WhileOut** · phone text · v6
+
+- nothing needed boss. there's a slate loose across from you, second chimney. don't walk under it
+- just to say, it'll freeze tonight. run your tap a little... that's all
+
+**Push_ShortOnCash** · at the door · v6
+
+- They pay us Monday, boss. This is what's left of the last one... {OfferPrice}?
+
+**Push_Regular** · at the door · v6
+
+- I've come a fair few times now. I never asked. I'm asking. {OfferPrice}?
+
+**Push_LooksSmall** · at the door · v6
+
+- It looks small, that... It might be the light in here. {OfferPrice}?
+
+**Push_LastWasLight** · at the door · v6
+
+- The last one was short, boss. I let it go. {OfferPrice} on this one, and it's gone.
+
+**Push_NotAsGood** · at the door · v6
+
+- It's not what the last one was... You'd know better than me. {OfferPrice}?
+
+**Push_RoundBills** · at the door · v6
+
+- If I break this one I'm all coins, and coins you can hear. {OfferPrice}, boss?
+
+**ThinBag** · at the door · v6
+
+- You can see that's short from here, boss. {OfferPrice} for what's in it.
+
+**NoExtra** · at the door · v6
+
+- No. Just what I asked for... If I have more than that, I have more than that.
+
+**GotDiscount** · at the door · v6
+
+- Yeah? ...You sure? Okay. I'll not forget that, boss.
+
+**Push_ShortOnCashText** · phone text · v6
+
+- i counted wrong boss. first time for that. monday's payday. would {OfferPrice} be all right?
+
+**Push_RegularText** · phone text · v6
+
+- i was thinking on the walk. i'm here most weeks... {OfferPrice}, would you? no's fine
+
+**Push_LastWasLightText** · phone text · v6
+
+- on my way later. last one was a bit under, so... {OfferPrice}?
+
+**PushMetInMiddle** · phone text · v6
+
+- {MiddlePrice}. that's decent. see you later boss
+
+**PushHeldPays** · phone text · v6
+
+- that's fair. what we said then. i shouldn't have asked
+
+**PushHeldLeaves** · phone text · v6
+
+- i'll have to miss this one then boss. it's all right. it's one night
+
+**LowQuality** · phone text · v6
+
+- it wasn't much, that one. i've no complaints... it's just it wasn't much
+
+**OrderAfterLightBag** · phone text · v6
+
+- {Amount}, {Time}, boss. last one came up short. i'm only mentioning it one time
+
+**OrderAfterLate** · phone text · v6
+
+- {Amount} around {Time}... if you hear me knock, it's me. i was out there a good while last time
+
+**OrderAfterGoodBag** · phone text · v6
+
+- {Amount} around {Time}? that last one was good. i slept and it was still dark when i woke. i mean i slept that long
+
+**OrderAfterPriceRise** · phone text · v6
+
+- {Amount}, {Time}. i got the new price counted... it's a taller stack. i don't mind. everything's up
+
+**DoorAfterLightBag** · at the door · v6
+
+- Evening, boss. Could you put it on the scale where I can see... I hate to ask.
+
+**DoorAfterLate** · at the door · v6
+
+- It's Dusty. I'll sit on the top step this time, if it's going to be a while.
+
+**DoorAfterGoodBag** · at the door · v6
+
+- It's Dusty. That last one was all right, boss. That was better than all right.
+
+**Order_Wary** · phone text · v6
+
+- {Amount}. {Time}. i'll have it counted. you have yours weighed
+
+**Order_Loyal** · phone text · v6
+
+- {Amount} around {Time} boss. you're about the only appointment i got... it's nice having one
+
+**DoorHello_Wary** · at the door · v6
+
+- Dusty. I'll stay back here tonight, if it's the same to you.
+
+**DoorHello_Loyal** · at the door · v6
+
+- It's Dusty, boss. I fixed that step. The one that moved. It was only a wedge.
+
+**Thanks_Wary** · at the door · v6
+
+- Okay. Thanks... I'll check it on the landing. I'm sorry. I have to.
+
+**Thanks_Loyal** · at the door · v6
+
+- Thank you, boss. Most days you're the only door that opens. I'm not saying it to be sad.
+
+**LightBag_Wary** · at the door · v6
+
+- It's under again. I said it nice the first time, boss.
+
+**LightBag_Loyal** · at the door · v6
+
+- Bit short, that. You'll have been tired. Fix it next time and we'll say no more.
+
+**HeavyBag_Wary** · phone text · v6
+
+- you've put more in than i paid for. i don't owe you for it, do i boss. i'd want to know now
+
+**OrderAfterLightBag_Wary** · phone text · v6
+
+- {Amount}, {Time}. fair weight this time. i don't have the slack for it not to be
+
+**OrderAfterLightBag_Loyal** · phone text · v6
+
+- {Amount} around {Time}. last one was a shade under. we all have a day like that. i fell off a roof on mine
+
+**DoorAfterLightBag_Wary** · at the door · v6
+
+- Before I pass the money in, boss. Hold it up. Let me see it hang.
+
+**DoorAfterLightBag_Loyal** · at the door · v6
+
+- Evening. I'm not bringing up the last one... I suppose I just did.
+
+**OrderAfterGoodBag_Wary** · phone text · v6
+
+- {Amount}, {Time}. the last one was right. i hope that's how it's going to be now
+
+**OrderAfterGoodBag_Loyal** · phone text · v6
+
+- {Amount} around {Time} boss. told a fella in the soup line about the last one. not where. just that it was good
+
+**OrderAfterSample** · phone text · v6
+
+- that free one was good of you boss. i'd sooner pay though. {Amount}, {Time}
+
+**OrderAfterSample_Wary** · phone text · v6
+
+- {Amount} around {Time}. thanks for the free one... somebody gave me free ones before. i'd rather pay you
+
+**OrderAfterSample_Loyal** · phone text · v6
+
+- i shared the free one. it went further than you'd think. {Amount}, {Time}, paid for
+
+**DoorAfterGoodBag_Wary** · at the door · v6
+
+- Dusty. Last one was decent, boss... I'm not going to make a speech till there's two.
+
+**DoorAfterGoodBag_Loyal** · at the door · v6
+
+- Evening, boss. Good one, last time. I sat and looked at the weather. That's all I did.
+
+**OrderAfterLate_Wary** · phone text · v6
+
+- {Amount}, {Time}. be quick with the door if you can. i get asked questions when i stand still
+
+**OrderAfterLate_Loyal** · phone text · v6
+
+- {Amount} around {Time}. don't fret about last time. i've waited on worse than you... mostly concrete
+
+**DoorAfterLate_Wary** · at the door · v6
+
+- It's Dusty. I heard you moving about, boss. Just so you know I'm here.
+
+**DoorAfterLate_Loyal** · at the door · v6
+
+- It's only me. Finish what you're doing. I'm out of the wet.
+
+**OrderAfterMissed** · phone text · v6
+
+- you weren't there last time. {Amount}, {Time}, if you're there this time... i'll come up and see
+
+**OrderAfterMissed_Wary** · phone text · v6
+
+- {Amount} around {Time}. say if you won't be in. it's a lot of stairs for a shut door
+
+**OrderAfterMissed_Loyal** · phone text · v6
+
+- was worried when you didn't open boss. people don't open for all sorts of reasons. {Amount}, {Time}?
+
+**DoorAfterMissed** · at the door · v6
+
+- It's Dusty... You there tonight?
+
+**DoorAfterMissed_Wary** · at the door · v6
+
+- Dusty. I'll knock one time. If it's no, it's no.
+
+**DoorAfterMissed_Loyal** · at the door · v6
+
+- Ah. There you are. Good... No, nothing. I just like to see a light on.
+
+**OrderAfterNoReply** · phone text · v6
+
+- don't know if my last one got to you. it's an old phone. {Amount} around {Time}, boss?
+
+**OrderAfterNoReply_Wary** · phone text · v6
+
+- {Amount}, {Time}. a no's fine, you know. it's the nothing i can't plan around
+
+**OrderAfterNoReply_Loyal** · phone text · v6
+
+- you went quiet boss. that's allowed. {Amount} around {Time} if you're back with us
+
+**OrderAfterPriceRise_Wary** · phone text · v6
+
+- {Amount}, {Time}. it's gone up. i'll manage it... i'd not manage it twice
+
+**OrderAfterPriceRise_Loyal** · phone text · v6
+
+- {Amount} around {Time}. saw the price. you've a roof to keep over you. i know what those cost
+
+**OrderAfterSentAway** · phone text · v6
+
+- you sent me off last time. if i did something, say, and i won't do it again. {Amount}, {Time}?
+
+**OrderAfterSentAway_Wary** · phone text · v6
+
+- {Amount} around {Time}. if you don't want me up there, tell me here. it's easier to read than to hear
+
+**OrderAfterSentAway_Loyal** · phone text · v6
+
+- bad night, was it, last time. i get them. {Amount}, {Time}, if this one's better
+
+**DoorAfterSentAway** · at the door · v6
+
+- It's Dusty. I can go if it's not a good time... You'd only have to nod.
+
+**DoorAfterSentAway_Wary** · at the door · v6
+
+- Dusty. I'm on the stairs already, boss. I'll stay on them till you say.
+
+**DoorAfterSentAway_Loyal** · at the door · v6
+
+- Only me. If you need the quiet, I'm good at it.
+
+**OrderAfterWorseBag** · phone text · v6
+
+- {Amount} around {Time}. the last one wasn't up to the one before... weather, maybe. things take weather different
+
+**OrderAfterWorseBag_Wary** · phone text · v6
+
+- {Amount}, {Time}. last one was poor boss. it's a lot of ones for poor
+
+**OrderAfterWorseBag_Loyal** · phone text · v6
+
+- {Amount} around {Time}. last one was a bit flat. i've laid a bad row myself. you do the next one right
+
+**OrderAfterBadBatch** · phone text · v6
+
+- i'm on my feet again. took a few days. {Amount}, {Time}, and not out of that same jar, please boss
+
+**OrderAfterBadBatch_Wary** · phone text · v6
+
+- {Amount} around {Time}. i was sick with nobody about. i need to know you looked at this one
+
+**OrderAfterBadBatch_Loyal** · phone text · v6
+
+- i'm better boss. i know you didn't mean it. {Amount}, {Time}... smell it first, for me
+
+**DoorAfterBadBatch** · at the door · v6
+
+- Would you put the light on it, boss? I'd like to see it in the light.
+
+**DoorAfterBadBatch_Wary** · at the door · v6
+
+- Dusty. Break one open so I can see the inside... I'll wait.
+
+**DoorAfterBadBatch_Loyal** · at the door · v6
+
+- Evening. I'm all right now. I've had practice at getting better.
+
+**HighQuality** · phone text · v6
+
+- that's the best i've had in a long while boss. i didn't have it all. i wanted there to be some tomorrow
+
+**NewProduct** · phone text · v6
+
+- Lenny says there's a new one. i'll stick with what i know... unless you'd say otherwise
+
+**RoomNoticed** · at the door · v6
+
+- It's looking like somebody lives there, boss... It's a good feeling, that. I remember it.
+
+**BudLeafy** · at the door · v6
+
+- There's a fair bit of leaf on this, boss. That's the bit you sweep up, usually.
+
+**BudLoose** · at the door · v6
+
+- It's gone a bit thin, this. You could blow it off a ledge.
+
+**BudBurnt** · at the door · v6
+
+- The ends have caught it. I've seen felt go like that, too close to the torch.
+
+**BudNoSmell** · at the door · v6
+
+- It's gone to crumbs... I can't get any smell off it. It might be my nose. It isn't, though.
+
+**BudRefused** · at the door · v6
+
+- No, boss. That's mold. I've pulled up enough boards to know it. Don't you keep it in there with you.
+
+**BudSeeded** · at the door · v6
+
+- There's seeds in it... I'd not turn it down, boss. I'm only saying there's seeds.
+
+**BudGood** · at the door · v6
+
+- Now that's nice work. You can always tell when somebody took their time.
+
+**BudWorthLess** · at the door · v6
+
+- For this one, {OfferPrice}. I'd feel foolish paying more, and I haven't got it to feel foolish with.
+
+**BudWeak** · phone text · v6
+
+- it's not doing much boss. i'm sitting here same as before... still, i'm sitting
+
+**BudSleepy** · phone text · v6
+
+- heavy, that one. i shut my eyes to listen to the rain and it had stopped by the time i opened them
+
+**BudHarsh** · phone text · v6
+
+- that's rough on the way down. like a day of old insulation
+
+**BudUncured** · phone text · v6
+
+- it's decent. catches a bit at the back... i've had worse for breakfast
+
+**BudSmooth** · phone text · v6
+
+- went down easy, that. never coughed. somebody left it alone long enough
+
+**BudSeeded** · phone text · v6
+
+- it popped boss. a seed. made me jump, and i don't jump much now
+
+**BudGreat** · phone text · v6
+
+- i don't know what you did, but don't change it. it was just... it was quiet, for a bit
+
+**BudAiry** · at the door · v6
+
+- It's more air than anything. You'd not want to stand on it.
+
+**BudJarDamp** · at the door · v6
+
+- That smells like an attic nobody's opened. It's got the damp in it, boss.
+
+**BudOverfed** · phone text · v6
+
+- it spits when it burns. tastes like the stuff we'd clean the brushes in
+
+**BudUsual** · phone text · v6
+
+- same as always boss. that's what i like about it
+
+**BudUnderpriced** · at the door · v6
+
+- {Price}? You sure? ...I'd have found more, for that. You should know that, boss.
+
+**Personal** · at the door · v6  
+*Step 1 of 7, tell: the ceiling. He never says how he knows. At the door after a good sale, once, in order.*
+
+- That corner by your window's dry. The rest of this floor isn't. Keep your good things in that corner, boss.
+- It's ones because that's how they pay you, off the back of a truck. It's all there. I counted it till it was.
+- I don't go up anymore. I came off one... People ask how high. It's only ever the last foot that matters.
+- That seam over your window's mine. I laid it the week before I fell. It's the last good one I did.
+- Boiler comes on at ten to five. It knocks twice before it does... You'd have to be standing near it to know that.
+- Four hundred and twelve days. You never asked, so I can say it. I'll only say it the one time, boss.
+- It wasn't four hundred and twelve, what I told you. It was eleven. I'd counted that day before it was done... I do that.
+
+**PersonalRare_RentDay** · at the door · v6  
+*RentDay*
+
+- Your landlord went by me on the stairs. He looked at the wall till I was past... I thought that was decent of him.
+
+**PersonalRare_RecordPlaying** · at the door · v6  
+*RecordPlaying*
+
+- That record's got a scratch near the end. I listen for it... You get to know a building by what's broken in it.
+
+**PersonalRare_OwnHarvest** · at the door · v6  
+*FirstHarvestSold*
+
+- You grew that? In there, in that corner? ...Well. Good. I'm glad it kept the rain off something.
+
+**OrderStepUp_Quarter** · phone text · v6  
+*The first time they ask for a quarter, after two fair bags in a row.*
+
+- could i do {Amount} this time boss. {Time}. i had a bit left over. i didn't know what to do with it, i just kept looking at it
+
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- there's five of us in on {Amount} boss. {Time}. they're by the viaduct. it all went in a hat, so it's mostly coins
+
+**OrderStepUp_Ounce** · phone text · v6  
+*The first time they ask for an ounce, after two fair bags in a row.*
+
+- {Amount}, {Time}, boss. it's eleven of us now. word got round that it's always the right weight. it's a good word to have get round
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- just {Amount} boss. {Time}. it didn't go round last time. i said i'd had mine
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: five people who sleep under the viaduct. Taking the bag, once.*
+
+- I take theirs down first. Mine's what's left... It's a good way to do it. You don't think about it on the stairs.
+
+**Sharing_Ounce** · at the door · v6  
+*Who an ounce is for: eleven people under the viaduct, and then ten. Taking the bag, once, in order.*
+
+- Eleven ways, this goes. I do it under the lamp by the bridge, so they can all see it's even.
+- So that's eleven ways, that's... No. It's ten. It's ten, now. ...Here, boss. It's all there.
+
+### Winslow
+
+**FirstOrder** · phone text · v6
+
+- Good evening. My name is Winslow. Wren was good enough to give me your number. Might I call at {Time}, for {Amount}?
+
+**Order** · phone text · v6
+
+- Good evening. Might I trouble you for {Amount} at {Time}? There is no hurry on my side.
+- I should like to arrange {Amount}. I can be on your stairs at {Time}, if that suits the household.
+- This is Winslow. {Amount}, if you have it to spare. I would call at {Time} and not stay.
+- I have a collection shortly, and after that I am free. {Amount} at {Time}, if you would be so kind.
+- I have a quiet hour, and I would not care to fill it badly. {Amount} at {Time}, if you can.
+- With your permission, {Amount} at {Time}. I shall leave the long car round the corner.
+
+**OrderWindow** · phone text · v6
+
+- {Amount}, if I may. I expect to be free from {WindowStart} until {WindowEnd}, unless I am rung for.
+
+**Declined** · phone text · v6
+
+- I quite understand. Please do not give it another thought. I will inquire another evening.
+- Of course. Thank you for letting me know so promptly. I was only sitting by the telephone.
+- That is perfectly all right. I shall take the long way back and look at the gardens.
+- Not at all. You have your own arrangements, and they must come first.
+
+**DoorHello** · at the door · v6
+
+- Good evening. It is Winslow. Please take as long as you need with the chain.
+- It is only Winslow. I have wiped my feet already, on the way up.
+- Good evening. I knocked softly, on account of your neighbors.
+- Winslow. I am sorry to call while you are occupied. I can wait to one side.
+- Good evening. How nice to see a light on under a door.
+
+**Haggle** · at the door · v6
+
+- Might we say {OfferPrice}? I ask quietly, and I shall not ask twice.
+- Would {OfferPrice} be acceptable to you? Please feel entirely free to disappoint me.
+- I have {OfferPrice} folded in my glove. I hesitate to unfold anything further.
+
+**MetInMiddle** · at the door · v6
+
+- {MiddlePrice}. That is a very dignified place for us both to arrive.
+
+**HeldPays** · at the door · v6
+
+- Then the full sum, and gladly. It is not a thing one should raise in a hallway.
+
+**HeldLeaves** · at the door · v6
+
+- Then I will not press you. Please stay where you are. I can see myself down.
+
+**TooExpensive** · at the door · v6
+
+- {Price}. I see. I shall need to sit with that, though not in your hallway.
+
+**Thanks** · at the door · v6
+
+- Thank you. You have been very good. I will wipe my feet on the way out.
+- Thank you. It is a pleasant thing to be handed something and thanked for coming.
+- Most kind. I shall carry it level.
+- Thank you. People are seldom ready for me, and you had it waiting.
+- That is very handsomely done. You folded the top of the bag over twice.
+
+**LightBag** · at the door · v6
+
+- Forgive me. I carry things for a living, and this is a little less than {Amount} ought to be.
+- I would not mention it for the world, but the bag appears to be somewhat under.
+- It sits rather lightly in the glove. Might we look at it together? There is no hurry.
+
+**LightBagHome** · phone text · v6
+
+- I have weighed it at home, twice, without my gloves. It is a little short. I thought you would wish to know.
+- The bag was under weight. I mention it gently, as I expect you have had a long day.
+
+**HeavyBag** · phone text · v6
+
+- The bag was over. I have considered it, and I cannot in conscience say nothing. Thank you.
+- You gave me more than I paid for. It is some time since anyone rounded in my favor.
+
+**NoAnswer** · phone text · v6
+
+- I knocked twice, softly, and waited to one side. Perhaps another time would be better.
+- I called at your door and did not like to knock a third time. I hope all is well with you.
+- There was no answer, which is quite all right. I straightened your mat and came away.
+
+**Waiting** · phone text · v6
+
+- I am in your hallway. Please do not rush. I have stood in far narrower ones.
+
+**GaveUp** · phone text · v6
+
+- I waited as long as seemed proper. I have gone down now. I do hope you are only asleep.
+
+**Tip** · at the door · v6
+
+- Please keep the difference. It is what one does for a person who is kind on the stairs.
+- There is a little extra there, folded separately so as not to embarrass either of us.
+
+**BadBatch** · phone text · v6
+
+- I regret to inform you that the last bag did not agree with me at all. I passed the night on a kitchen chair.
+
+**StopsTexting** · phone text · v6
+
+- I shall not be calling again. Please accept my thanks for your past kindness. I wish you well. Winslow.
+
+**WhileOut** · phone text · v6
+
+- A lady gave me her late husband's umbrella stand this evening. I could not refuse. I do not own an umbrella.
+- There were very good dahlias outside the corner store. I stood with them for some minutes. That is all.
+
+**Thanks_Again** · at the door · v6
+
+- Thank you again. It is the same door, the same chain and the same good manners. I value that.
+
+**Push_ShortOnCash** · at the door · v6
+
+- The firm pays on a Wednesday, and I am somewhat before it. Could you manage {OfferPrice}?
+
+**Push_Regular** · at the door · v6
+
+- I no longer need to read the number on your door. Might a familiar caller say {OfferPrice}?
+
+**Push_LooksSmall** · at the door · v6
+
+- It is a very modest one. I do not wish to offend it. Would {OfferPrice} be nearer?
+
+**Push_LastWasLight** · at the door · v6
+
+- The last one was under, as you may recall. Would {OfferPrice} this evening put matters right?
+
+**Push_NotAsGood** · at the door · v6
+
+- The last had a lovely scent. This one is more like the second day of an arrangement. {OfferPrice}?
+
+**Push_RoundBills** · at the door · v6
+
+- I have only crisp bills this evening, and no coins. Shall we let it be {OfferPrice}?
+
+**ThinBag** · at the door · v6
+
+- There is a great deal of room in this bag. Might I offer {OfferPrice} for what is in attendance?
+
+**NoExtra** · at the door · v6
+
+- No, thank you. There is only the one of me, and what we arranged is ample.
+
+**GotDiscount** · at the door · v6
+
+- You will? Thank you. I had prepared some further remarks, and I shall put them away.
+
+**Push_ShortOnCashText** · phone text · v6
+
+- I have now counted what I have until pay. Might it be {OfferPrice}? Please reply at your leisure.
+
+**Push_RegularText** · phone text · v6
+
+- I see that our correspondence has grown quite long. May an old correspondent ask for {OfferPrice}?
+
+**Push_LastWasLightText** · phone text · v6
+
+- While I have you, the last was a little short. Could this one be {OfferPrice}, to settle the matter?
+
+**PushMetInMiddle** · phone text · v6
+
+- {MiddlePrice}, then. We have each given a little, and neither of us need mention it again.
+
+**PushHeldPays** · phone text · v6
+
+- Very well, as first arranged. Please think no more of my asking. I shall try to do likewise.
+
+**PushHeldLeaves** · phone text · v6
+
+- In that case I will leave it for this evening. No ill feeling whatever. Good night.
+
+**LowQuality** · phone text · v6
+
+- The bag was perfectly presentable. I have said that of many things in my work. Thank you for it.
+
+**OrderAfterLightBag** · phone text · v6
+
+- {Amount} at {Time}, if convenient. Perhaps we might see it on the scale together, for your peace of mind.
+
+**OrderAfterLate** · phone text · v6
+
+- {Amount} at {Time}. I will allow a few minutes for the door. Please do not feel you must run.
+
+**OrderAfterGoodBag** · phone text · v6
+
+- I wish to say that the last was beautifully done. {Amount} at {Time}, if there is more of the same.
+
+**OrderAfterPriceRise** · phone text · v6
+
+- I have noted the new price, and I make no remark upon it. {Amount} at {Time}, please.
+
+**DoorAfterLightBag** · at the door · v6
+
+- Good evening. About last time, I shall say nothing further. I have brought my reading glasses.
+
+**DoorAfterLate** · at the door · v6
+
+- Good evening. Please do not apologize about last time. I had the stairs to look at.
+
+**DoorAfterGoodBag** · at the door · v6
+
+- Good evening. I thought of your last bag all through a very long drive, and it was company.
+
+**Order_Wary** · phone text · v6
+
+- Good evening. {Amount} at {Time}, if that is still agreeable to you. I shall bring the exact money.
+
+**Order_Loyal** · phone text · v6
+
+- My friend. I hope I may put it so. {Amount} at {Time}, and do tell me how you have been.
+
+**DoorHello_Wary** · at the door · v6
+
+- Good evening. Only the collection tonight. I will not take up your time.
+
+**DoorHello_Loyal** · at the door · v6
+
+- It is Winslow. I thought of this landing more than once tonight, and here it is.
+
+**Thanks_Wary** · at the door · v6
+
+- Thank you. I shall look at it at home, as is only prudent.
+
+**Thanks_Loyal** · at the door · v6
+
+- Thank you. I have never once had to check, and I want you to know that I have noticed.
+
+**LightBag_Wary** · at the door · v6
+
+- I had hoped not to say this again. It is under. I will wait while you attend to it.
+
+**LightBag_Loyal** · at the door · v6
+
+- This is a shade light, and that is not like you. Was it a difficult day?
+
+**HeavyBag_Wary** · phone text · v6
+
+- I find the bag was over. I take it as it was meant, and I think the better of us both.
+
+**OrderAfterLightBag_Wary** · phone text · v6
+
+- {Amount} at {Time}. I shall wish to see it weighed. I ask it with every respect.
+
+**OrderAfterLightBag_Loyal** · phone text · v6
+
+- {Amount} at {Time}, please. As to the last, anyone may have an unsteady night. I have had several.
+
+**DoorAfterLightBag_Wary** · at the door · v6
+
+- Good evening. I have folded my gloves early, so that I may hold the bag properly this time.
+
+**DoorAfterLightBag_Loyal** · at the door · v6
+
+- Good evening. The last was a little under. It is quite forgotten, or will be by the next landing.
+
+**OrderAfterGoodBag_Wary** · phone text · v6
+
+- The last bag was most creditable. {Amount} at {Time}. I am pleased to be able to say so.
+
+**OrderAfterGoodBag_Loyal** · phone text · v6
+
+- {Amount} at {Time}, of the same if possible. I spoke of it at the bar, and I do not usually speak.
+
+**OrderAfterSample** · phone text · v6
+
+- Your little gift was most thoughtful. People seldom give me anything small. {Amount} at {Time}?
+
+**OrderAfterSample_Wary** · phone text · v6
+
+- You were good enough to include a sample. I have accepted it in that spirit. {Amount} at {Time}.
+
+**OrderAfterSample_Loyal** · phone text · v6
+
+- I kept your little gift in my breast pocket all through a long evening. {Amount} at {Time}, please.
+
+**DoorAfterGoodBag_Wary** · at the door · v6
+
+- Good evening. The last was very nicely done. I thought that ought to be said in person.
+
+**DoorAfterGoodBag_Loyal** · at the door · v6
+
+- Good evening. I have brought you a carnation. The family did not want it, and the last bag deserved one.
+
+**OrderAfterLate_Wary** · phone text · v6
+
+- {Amount} at {Time}. I would be grateful for a prompt door. A man waiting in a black coat is remarked upon.
+
+**OrderAfterLate_Loyal** · phone text · v6
+
+- {Amount} at {Time}. Take your time with the door. It is a restful hallway, once one is used to it.
+
+**DoorAfterLate_Wary** · at the door · v6
+
+- Good evening. I waited rather long last time. I should be glad not to make a habit of it.
+
+**DoorAfterLate_Loyal** · at the door · v6
+
+- It is Winslow. Do finish what you are doing. I am very practiced at standing.
+
+**OrderAfterMissed** · phone text · v6
+
+- I believe I knocked too softly last time. It is a habit. {Amount} at {Time}, and I will try to be heard.
+
+**OrderAfterMissed_Wary** · phone text · v6
+
+- {Amount} at {Time}. Please only say yes if you expect to be in. I would prefer a plain no to a closed door.
+
+**OrderAfterMissed_Loyal** · phone text · v6
+
+- You did not answer last time, and it was on my mind all night. {Amount} at {Time}, if you are well.
+
+**DoorAfterMissed** · at the door · v6
+
+- Good evening. I have knocked a shade louder. I trust it was not alarming.
+
+**DoorAfterMissed_Wary** · at the door · v6
+
+- Good evening. I am pleased to find you at home. I did wonder whether I would.
+
+**DoorAfterMissed_Loyal** · at the door · v6
+
+- There you are. I will not ask where you were. It is enough that the chain is moving.
+
+**OrderAfterNoReply** · phone text · v6
+
+- My last message may have gone astray. {Amount} at {Time}, should this one reach you.
+
+**OrderAfterNoReply_Wary** · phone text · v6
+
+- {Amount} at {Time}. A single word in reply would do. I find silence difficult to interpret.
+
+**OrderAfterNoReply_Loyal** · phone text · v6
+
+- I did not hear from you, and I expect you were tired. Do rest. And then, {Amount} at {Time}?
+
+**OrderAfterPriceRise_Wary** · phone text · v6
+
+- {Amount} at {Time}. The price has risen. I have adjusted my arrangements, though not without thought.
+
+**OrderAfterPriceRise_Loyal** · phone text · v6
+
+- {Amount} at {Time}. The price is higher, I see. You have your rent to find, and I would sooner you found it.
+
+**OrderAfterSentAway** · phone text · v6
+
+- I fear I called at an awkward moment before. {Amount} at {Time}, if this one is less so.
+
+**OrderAfterSentAway_Wary** · phone text · v6
+
+- {Amount} at {Time}, please. If it cannot be done, a line beforehand would spare us both the stairs.
+
+**OrderAfterSentAway_Loyal** · phone text · v6
+
+- Last time you were not able to oblige, and you sounded tired. {Amount} at {Time}, or merely a good evening.
+
+**DoorAfterSentAway** · at the door · v6
+
+- Good evening. I have come again. Please do say at once if it is not a good time.
+
+**DoorAfterSentAway_Wary** · at the door · v6
+
+- Good evening. I shall not take my gloves off until I know that you have something for me.
+
+**DoorAfterSentAway_Loyal** · at the door · v6
+
+- It is Winslow. You may send me away again if you need to. I shall still think well of you.
+
+**OrderAfterWorseBag** · phone text · v6
+
+- {Amount} at {Time}. The last was not quite up to your usual standard. I expect this one will be.
+
+**OrderAfterWorseBag_Wary** · phone text · v6
+
+- {Amount} at {Time}. I must be frank. The last was poor, and I would ask to see this one first.
+
+**OrderAfterWorseBag_Loyal** · phone text · v6
+
+- {Amount} at {Time}. The last was tired, I thought. I mention it only as one would mention a loose button.
+
+**OrderAfterBadBatch** · phone text · v6
+
+- I have recovered. {Amount} at {Time}, from a different batch, if you would be so very good.
+
+**OrderAfterBadBatch_Wary** · phone text · v6
+
+- {Amount} at {Time}, and nothing from that last batch. I was obliged to ask a colleague to drive.
+
+**OrderAfterBadBatch_Loyal** · phone text · v6
+
+- I know you did not intend it. {Amount} at {Time}. Please look it over first, as you would for a friend.
+
+**DoorAfterBadBatch** · at the door · v6
+
+- Good evening. I am quite restored, thank you. I have even managed some toast.
+
+**DoorAfterBadBatch_Wary** · at the door · v6
+
+- Good evening. Might I see it before we settle anything? The last one stayed with me.
+
+**DoorAfterBadBatch_Loyal** · at the door · v6
+
+- It is Winslow, much improved. Please do not reproach yourself. I came back, you see.
+
+**HighQuality** · phone text · v6
+
+- I have seen a great deal of careful work. This was careful work. Please accept my compliments.
+
+**NewProduct** · phone text · v6
+
+- I understand there is now {ProductName}. It is a handsome name. I said it over on the stairs.
+
+**RoomNoticed** · at the door · v6
+
+- You have made a change in there. It looks like a room where somebody is expected.
+
+**BudLeafy** · at the door · v6
+
+- There is rather a lot of leaf. It is like a spray that is mostly fern.
+
+**BudLoose** · at the door · v6
+
+- It is very pale and soft. It has not quite filled its own shoulders.
+
+**BudBurnt** · at the door · v6
+
+- The tips are brown and brittle. It is how lilies look beside a radiator.
+
+**BudNoSmell** · at the door · v6
+
+- It crumbles in the glove, and there is scarcely any scent. It is like silk flowers.
+
+**BudRefused** · at the door · v6
+
+- I must decline this one. There is a gray fur on it, and a cellar smell. Please do not keep it near the others.
+
+**BudSeeded** · at the door · v6
+
+- There are seeds in it. Several. I do not think they were meant to be part of the arrangement.
+
+**BudGood** · at the door · v6
+
+- Oh. That is lovely. I would not be ashamed to put that in front of a family.
+
+**BudWorthLess** · at the door · v6
+
+- For this particular one I could offer {OfferPrice}. I say it with the greatest possible regard.
+
+**BudWeak** · phone text · v6
+
+- I have waited a polite interval, and then another. Nothing has called. I remain exactly as I was.
+
+**BudSleepy** · phone text · v6
+
+- It was very mild, and then very heavy. I woke in the armchair with my shoes still on.
+
+**BudHarsh** · phone text · v6
+
+- It was severe on the throat. I coughed at length, quite alone, and still begged pardon.
+
+**BudUncured** · phone text · v6
+
+- Very pleasant, with a slight scratch at the back. Like a new collar.
+
+**BudSmooth** · phone text · v6
+
+- That was exceedingly smooth. It went down like a well oiled hinge, and nobody was disturbed.
+
+**BudSeeded** · phone text · v6
+
+- Something gave a small crack as I sat. I have found two seeds, and set them on a saucer.
+
+**BudGreat** · phone text · v6
+
+- A fine scent, and very easy on the chest. I polished a second pair of shoes simply for the pleasure.
+
+**BudAiry** · at the door · v6
+
+- There is more air than flower here, and small leaves growing out through it, like an arrangement left too long.
+
+**BudJarDamp** · at the door · v6
+
+- It has a sharp smell, like a vase that has not been emptied. Not spoiled yet, I think. Only shut up damp.
+
+**BudOverfed** · phone text · v6
+
+- It crackled throughout, and tasted of something from under a sink. I put it out before it was finished.
+
+**BudUsual** · phone text · v6
+
+- It was the usual, and I mean that as high praise. Very little in my week is the same twice over.
+
+**BudUnderpriced** · at the door · v6
+
+- Only {Price}? I would not like you to be out of pocket through shyness. It is worth more than you ask.
+
+**Personal** · at the door · v6  
+*Step 1 of 6, tell: he does not sleep. At the door after a good sale, once, in order.*
+
+- The telephone goes at three, as a rule. When it does not, I am awake at three in any case, in case it does.
+- I leave the long car round the corner. If I stop it at a door, people begin to telephone one another.
+- I keep some cards in the glove box. Sixty-one of them, each with a name and two dates. I never had the pleasure.
+- I have carried a great many people down stairs like yours, and nobody woke. I am rather proud of that.
+- Some people have nobody to come. So I put on my good coat and sit at the back. That makes one. I have been one sixty-one times.
+- Are you ever free on a weekday morning? It would not take long. Only so that there was somebody. Forgive me. Good night.
+
+**PersonalRare_LateNight** · at the door · v6  
+*LateNight*
+
+- It is late to call, I know. I would only have been sitting by the telephone. This is a great deal better.
+
+**PersonalRare_RecordPlaying** · at the door · v6  
+*RecordPlaying*
+
+- What a lovely record. In my work one only ever hears the first two minutes.
+
+**PersonalRare_OwnHarvest** · at the door · v6  
+*FirstHarvestSold*
+
+- You grew this yourself? Then somebody has given me flowers. I did not expect to be able to say that.
+
+**OrderStepUp_Quarter** · phone text · v6  
+*The first time they ask for a quarter, after two fair bags in a row.*
+
+- I find I should like {Amount} this time, at {Time}. I have been sleeping, and I would not wish to run out of it.
+
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- Might it be {Amount} at {Time}? There are four of us in the back row now, and we thought we might sit together afterward.
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- Only {Amount}, at {Time}, if you please. The last did not stretch to four. Nobody remarked upon it, which is how I knew.
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: the back row: an organist, a florist, the man who digs, and him. Taking the bag, once.*
+
+- An organist, a florist, the gentleman who digs, and myself. It began as one chair.
+
+**RightScent** · phone text · v6  
+*Sold a scent he likes (PreferredScent in DT\_Customers).*
+
+- That was rain in the pines. I drove home with the window down, and it was not a warm night. If there is more of that one, I should be grateful.
+
+### Midge
+
+**FirstOrder** · phone text · v6
+
+- Man gave me his spot in the supper line. Then your number. I'm Midge. {Amount}, {Time}?
+
+**Order** · phone text · v6
+
+- {Amount}, {Time}. Money's counted. Counted it again.
+- Midge. {Amount} at {Time}. Four flights. I know the number.
+- {Amount}. {Time}. I bang twice. Don't jump.
+- {Amount}, {Time}. Long night behind me. I'll still be on the minute.
+- {Amount} for {Time}, if you're in. I'll take the stairs steady.
+- Voice is bad. Typing instead. {Amount}. {Time}. Thank you.
+
+**OrderWindow** · phone text · v6
+
+- {Amount}. Gate's open {WindowStart} to {WindowEnd}. Catch me inside that.
+
+**Declined** · phone text · v6
+
+- Ride's closed. Understood. I'll come round again.
+- All right. Don't sell what you haven't got.
+- No bag. Got it. Thanks for saying it straight.
+- Fine. I'll wait for the next one. Standing's no trouble.
+
+**DoorHello** · at the door · v6
+
+- Two bangs. That's me. Safe to open.
+- Midge. Fingers clear of that chain.
+- It's Midge. No, I'll stand. Thank you.
+- Midge. Top hinge is working loose. Quarter turn does it.
+- Just me, chief. One on the stairs. Nobody behind.
+
+**Haggle** · at the door · v6
+
+- {OfferPrice}? Asking once. You say, I'll listen.
+- {OfferPrice}. Last ride of the night always went cheaper.
+- Would {OfferPrice} go, chief? It's counted and in my hand.
+
+**MetInMiddle** · at the door · v6
+
+- {MiddlePrice}. Halfway up. Good view from there. Done.
+
+**HeldPays** · at the door · v6
+
+- Full price. Right. No arguing with the height stick.
+
+**HeldLeaves** · at the door · v6
+
+- Not this time, then. Shut that easy. Mind your fingers.
+
+**TooExpensive** · at the door · v6
+
+- {Price}. I'm not tall enough for that one. Next rider.
+
+**Thanks** · at the door · v6
+
+- Count's straight. You could run a gate.
+- Thanks, chief. Lock it after me. Both locks.
+- Thank you. You looked before you opened. Good.
+- That's all of it. Thanks. Get something to eat.
+- Obliged. Shut it behind me. Drafts get in.
+
+**LightBag** · at the door · v6
+
+- {Weight}. Paid for {BagWeight}. That's a bolt missing.
+- Hand says light. Weigh it again. I'll wait.
+- It's under. Don't let it go out like that, chief.
+
+**LightBagHome** · phone text · v6
+
+- {Weight} at home. Paid for {BagWeight}. See your scale sits level.
+- Bag's short. Weighed it three times. Telling you so you know.
+
+**HeavyBag** · phone text · v6
+
+- Bag's over. {Weight}. Meant or not, now you know.
+- You put extra in. If that's a mistake, I'll walk it back up.
+
+**NoAnswer** · phone text · v6
+
+- Banged twice. Waited. Banged twice. Going down now.
+- No answer. Left your mat straight. It was a trip hazard.
+- I was up. You weren't. Stairs are fine. I'm fine.
+
+**Waiting** · phone text · v6
+
+- At your door. Not banging again. People sleep.
+
+**GaveUp** · phone text · v6
+
+- Going down. Wind's at fifteen. You all right in there?
+
+**Tip** · at the door · v6
+
+- Keep that. Buy oil. Your chain squeals.
+- Extra's yours, chief. Gate hand gets a bit.
+
+**BadBatch** · phone text · v6
+
+- Pull that batch. All of it. Chest's gone tight. Check the jars now.
+
+**StopsTexting** · phone text · v6
+
+- Midge. I'm stepping off here. Wind's at twenty. Keep your chain on. Look after yourself.
+
+**WhileOut** · phone text · v6
+
+- Wind's thirty, gusting. Shut your window. Anything on the sill, bring it in.
+- Saw a tarp tied off with a bow. Redid it. Couldn't walk past.
+
+**Thanks_Again** · at the door · v6
+
+- Same as last time. Dead on. That's how nothing comes loose.
+
+**Push_ShortOnCash** · at the door · v6
+
+- I'm light till I'm paid. {OfferPrice}. Telling you straight.
+
+**Push_Regular** · at the door · v6
+
+- Frequent rider. Know your stairs by feel. {OfferPrice}?
+
+**Push_LooksSmall** · at the door · v6
+
+- Looks small. Wouldn't clear the height line. {OfferPrice}?
+
+**Push_LastWasLight** · at the door · v6
+
+- Last one ran under. Not making noise. {OfferPrice} squares it.
+
+**Push_NotAsGood** · at the door · v6
+
+- Not the same as last one. Smell's thinner. {OfferPrice}, chief?
+
+**Push_RoundBills** · at the door · v6
+
+- Belt's out of coins. Tens only. {OfferPrice}?
+
+**ThinBag** · at the door · v6
+
+- One rider in a six-seat car. {OfferPrice} for who's aboard.
+
+**NoExtra** · at the door · v6
+
+- No. What I said. You never overload a car.
+
+**GotDiscount** · at the door · v6
+
+- That's a yes? Good. Thank you. Watch that step.
+
+**Push_ShortOnCashText** · phone text · v6
+
+- Counted up. I'm under. {OfferPrice} before I climb?
+
+**Push_RegularText** · phone text · v6
+
+- Been up plenty. Never missed a step. Would you do {OfferPrice}?
+
+**Push_LastWasLightText** · phone text · v6
+
+- One more thing. Last bag was light. {OfferPrice} levels it.
+
+**PushMetInMiddle** · phone text · v6
+
+- {MiddlePrice}. Split it. Balanced load. See you at the door.
+
+**PushHeldPays** · phone text · v6
+
+- Price holds. Fine. Good if something does. See you shortly.
+
+**PushHeldLeaves** · phone text · v6
+
+- Passing on this one. Nobody's fault. Latch your door.
+
+**LowQuality** · phone text · v6
+
+- Not complaining. Reporting. This batch is weak.
+
+**OrderAfterLightBag** · phone text · v6
+
+- {Amount}, {Time}. Last one was under. Set your scale level first.
+
+**OrderAfterLate** · phone text · v6
+
+- {Amount}, {Time}. I'm allowing five extra for your door.
+
+**OrderAfterGoodBag** · phone text · v6
+
+- That was a good one. I don't say that much. {Amount}, {Time}?
+
+**OrderAfterPriceRise** · phone text · v6
+
+- Seen the new price. Tickets went up too. {Amount}, {Time}.
+
+**DoorAfterLightBag** · at the door · v6
+
+- Midge. Watching the scale this time. Nothing personal.
+
+**DoorAfterLate** · at the door · v6
+
+- Midge. Banged louder this time. In case you missed it.
+
+**DoorAfterGoodBag** · at the door · v6
+
+- It's Midge. That last one was sound. Tight as a new bolt.
+
+**Order_Wary** · phone text · v6
+
+- {Amount}. {Time}. Weigh it where I can see, please.
+
+**Order_Loyal** · phone text · v6
+
+- {Amount}, {Time}, chief. Bringing something for that hinge.
+
+**DoorHello_Wary** · at the door · v6
+
+- Midge. Money's here. Bag where I can see it.
+
+**DoorHello_Loyal** · at the door · v6
+
+- Midge. Leave the chain on, even for me. That's it.
+
+**Thanks_Wary** · at the door · v6
+
+- Thanks. I'll go over it before it goes anywhere.
+
+**Thanks_Loyal** · at the door · v6
+
+- Thanks, chief. I'd trust you with the last car of the night.
+
+**LightBag_Wary** · at the door · v6
+
+- Light again. {Weight}. Can't pass that. Fix it.
+
+**LightBag_Loyal** · at the door · v6
+
+- Bit light. Not like you. You getting any sleep?
+
+**HeavyBag_Wary** · phone text · v6
+
+- Weighed it. It's over. I noticed. All right, then.
+
+**OrderAfterLightBag_Wary** · phone text · v6
+
+- {Amount}, {Time}. I'll have my own count. Make yours match.
+
+**OrderAfterLightBag_Loyal** · phone text · v6
+
+- {Amount} at {Time}. Last was light. Everybody drops a washer once.
+
+**DoorAfterLightBag_Wary** · at the door · v6
+
+- Midge. Show me the bag. Then the money. That order.
+
+**DoorAfterLightBag_Loyal** · at the door · v6
+
+- It's Midge. Last one ran light. No fuss. Just look twice.
+
+**OrderAfterGoodBag_Wary** · phone text · v6
+
+- That one was right. {Amount}, {Time}. Same again, exactly.
+
+**OrderAfterGoodBag_Loyal** · phone text · v6
+
+- Best in a long while, chief. {Amount}, {Time}. Change nothing.
+
+**OrderAfterSample** · phone text · v6
+
+- Tried the free one. It passes. {Amount}, {Time}. Paying.
+
+**OrderAfterSample_Wary** · phone text · v6
+
+- Free has hooks in it. Tried it anyway. {Amount}, {Time}.
+
+**OrderAfterSample_Loyal** · phone text · v6
+
+- That little one held up fine. {Amount} at {Time}. I've got cash.
+
+**DoorAfterGoodBag_Wary** · at the door · v6
+
+- Midge. Last one passed. Don't get careless on me.
+
+**DoorAfterGoodBag_Loyal** · at the door · v6
+
+- Midge. Good one last time. Slept right through the trains.
+
+**OrderAfterLate_Wary** · phone text · v6
+
+- {Amount}, {Time}. Open quick. Standing on a landing gets noticed.
+
+**OrderAfterLate_Loyal** · phone text · v6
+
+- {Amount} at {Time}. Take your time. I'll look over your hinges.
+
+**DoorAfterLate_Wary** · at the door · v6
+
+- Midge. Quick as you like. A landing's no place to stop.
+
+**DoorAfterLate_Loyal** · at the door · v6
+
+- It's Midge. No rush. I've stood in worse wind.
+
+**OrderAfterMissed** · phone text · v6
+
+- Missed you. {Amount}, {Time}. I'll bang harder.
+
+**OrderAfterMissed_Wary** · phone text · v6
+
+- {Amount}, {Time}. Only say yes if somebody's going to open.
+
+**OrderAfterMissed_Loyal** · phone text · v6
+
+- You weren't in. Not like you. All right? {Amount}, {Time}.
+
+**DoorAfterMissed** · at the door · v6
+
+- Midge. Going round again. Anybody aboard?
+
+**DoorAfterMissed_Wary** · at the door · v6
+
+- Midge. I hear floorboards. Open up or say no.
+
+**DoorAfterMissed_Loyal** · at the door · v6
+
+- It's Midge. Had me counting heads. Good to see yours.
+
+**OrderAfterNoReply** · phone text · v6
+
+- Nothing came back. Asking again. {Amount}, {Time}?
+
+**OrderAfterNoReply_Wary** · phone text · v6
+
+- Didn't hear from you. One word does it. {Amount}, {Time}?
+
+**OrderAfterNoReply_Loyal** · phone text · v6
+
+- Heard nothing. You're a missing rider till I do. {Amount}, {Time}?
+
+**OrderAfterPriceRise_Wary** · phone text · v6
+
+- {Amount}, {Time}. Price went up. Weight better not go down.
+
+**OrderAfterPriceRise_Loyal** · phone text · v6
+
+- {Amount}, {Time}. New price is all right. Put some by for a deadbolt.
+
+**OrderAfterSentAway** · phone text · v6
+
+- Got waved off. Fine. Your gate. {Amount}, {Time}?
+
+**OrderAfterSentAway_Wary** · phone text · v6
+
+- {Amount}, {Time}. If it's a no, say before I'm up four flights.
+
+**OrderAfterSentAway_Loyal** · phone text · v6
+
+- You shut up shop last time. Bad night? {Amount}, {Time}, if you're able.
+
+**DoorAfterSentAway** · at the door · v6
+
+- Midge. Gate open today, or do I head down?
+
+**DoorAfterSentAway_Wary** · at the door · v6
+
+- Midge. Money's out. Do I put it away again?
+
+**DoorAfterSentAway_Loyal** · at the door · v6
+
+- It's Midge. Bad night, say the word. I'll go quiet.
+
+**OrderAfterWorseBag** · phone text · v6
+
+- {Amount}, {Time}. Last one wasn't up to your mark. Check this one.
+
+**OrderAfterWorseBag_Wary** · phone text · v6
+
+- {Amount}, {Time}. Last bag was poor. Look hard before you hand it over.
+
+**OrderAfterWorseBag_Loyal** · phone text · v6
+
+- {Amount}, {Time}. Last was weak. Some nights the motor drags.
+
+**OrderAfterBadBatch** · phone text · v6
+
+- That last bag got in my chest. {Amount}, {Time}. Different jar.
+
+**OrderAfterBadBatch_Wary** · phone text · v6
+
+- {Amount}, {Time}. Not that batch. Inspect it first, top to bottom.
+
+**OrderAfterBadBatch_Loyal** · phone text · v6
+
+- Chest's cleared. {Amount}, {Time}. Give the jar a hard look for me.
+
+**DoorAfterBadBatch** · at the door · v6
+
+- Midge. Cough's quit. Voice is same as before. That's not yours.
+
+**DoorAfterBadBatch_Wary** · at the door · v6
+
+- Midge. Hold it to the light. All sides.
+
+**DoorAfterBadBatch_Loyal** · at the door · v6
+
+- It's Midge. Good crews miss things. We'll look at it together.
+
+**HighQuality** · phone text · v6
+
+- Top car, motor off, nobody talking. That's what this batch is.
+
+**NewProduct** · phone text · v6
+
+- {ProductName}. That's new. Been checked over? Put me down to try it.
+
+**RoomNoticed** · at the door · v6
+
+- Something's different in there. Good. Is it bolted down?
+
+**BudLeafy** · at the door · v6
+
+- Lot of leaf on that. I'm paying for flower, chief.
+
+**BudLoose** · at the door · v6
+
+- Soft. Pale. Gives when I squeeze. Nothing holding it together.
+
+**BudBurnt** · at the door · v6
+
+- Tips are brown. Snaps off. Something sat too hot.
+
+**BudNoSmell** · at the door · v6
+
+- Gone to crumbs. Can't smell it past my own mints.
+
+**BudRefused** · at the door · v6
+
+- No. Gray fuzz. Smells like wet canvas. Pull it. Don't sell that.
+
+**BudSeeded** · at the door · v6
+
+- Seeds. See them? Hard little things. That's weight I can't use.
+
+**BudGood** · at the door · v6
+
+- Oh. Smell that. Tight and sticky. That's sound work.
+
+**BudWorthLess** · at the door · v6
+
+- Not at that price. {OfferPrice}. Look at it yourself.
+
+**BudWeak** · phone text · v6
+
+- Gave it an hour. Never left the ground.
+
+**BudSleepy** · phone text · v6
+
+- Heavy one. Caught myself eyeing a chair. Didn't use it.
+
+**BudHarsh** · phone text · v6
+
+- Rough going down. Not much throat left to spare, chief.
+
+**BudUncured** · phone text · v6
+
+- Does the job. Scratches some. Like new rope.
+
+**BudSmooth** · phone text · v6
+
+- Smooth all the way round. No jolts. No cough.
+
+**BudSeeded** · phone text · v6
+
+- Heard a pop. Then another. Stand clear. Seeds in that bag.
+
+**BudGreat** · phone text · v6
+
+- Smells right. Goes down easy. Passed every check, chief.
+
+**BudAiry** · at the door · v6
+
+- Half of this is air. Little leaves poking out the middle. Five of them.
+
+**BudJarDamp** · at the door · v6
+
+- Sharp. Stings, like the back of a pony truck. No fuzz yet. Check it.
+
+**BudOverfed** · phone text · v6
+
+- It crackles and spits. Tastes like sucking a bolt.
+
+**BudUsual** · phone text · v6
+
+- Same as always. Good. Same is what you want.
+
+**BudUnderpriced** · at the door · v6
+
+- {Price}? You're under, chief. Would've paid over. Bag's mine now.
+
+**Personal** · at the door · v6  
+*Step 1 of 6, tell: the tattoo. At the door after a good sale, once, in order.*
+
+- That's the wheel. Back of my hand. Sixteen cars. Real one had eighteen. Ask me another time.
+- No, I'll keep it on. Always do. Might have to leave quick.
+- Room eleven, the Palomar. I do the sheets upstairs. You learn who's in. You learn who's not all right.
+- Those other two cars. Ran out of hand. That's all it was. I let people think worse.
+- They're only late. Seasons run long. Nobody'd put that wheel up without me on the gate.
+- Wheel's up. Across the river. See it from the ice machine. Nine nights now. Eighteen cars. I count them.
+
+**PersonalRare_LateNight** · at the door · v6  
+*LateNight*
+
+- Late, this. Last ride's always the quiet one. Best riders, though. They look out, not down.
+
+**PersonalRare_RentDay** · at the door · v6  
+*RentDay*
+
+- Rent day. Pay that first. A roof's a safety bar, chief.
+
+**PersonalRare_OwnHarvest** · at the door · v6  
+*FirstHarvestSold*
+
+- Built it from the ground up. Kept it standing. That's rigging, chief. That's all rigging is.
+
+**OrderStepUp_Half** · phone text · v6  
+*The first time they ask for a half, after two fair bags in a row.*
+
+- {Amount}, {Time}. Four doors on my landing want in. I've got their money. Every name. Every dollar.
+
+**OrderStepUp_Ounce** · phone text · v6  
+*The first time they ask for an ounce, after two fair bags in a row.*
+
+- {Amount}, {Time}. Whole upstairs wants on. Two to a room. I've got a line again, chief.
+
+**OrderStepDown** · phone text · v6  
+*After a thin bag they noticed: one size smaller than last time.*
+
+- {Amount} this time. {Time}. Last one ran short. Had to turn a rider away. Don't like doing that.
+
+**Sharing_Half** · at the door · v6  
+*Who a half is for: four doors on the upstairs landing of the Palomar. Taking the bag, once.*
+
+- Nine, ten, twelve, fourteen. That's the four doors. No thirteen. There's never a thirteen.
+
+**Sharing_Ounce** · at the door · v6  
+*Who an ounce is for: the whole upstairs of the Palomar. Taking the bag, once.*
+
+- I take it round myself. Bang twice. Count them in, count them out. Nobody rides alone.
 
 ## Words the game fills in
 

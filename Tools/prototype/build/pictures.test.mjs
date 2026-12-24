@@ -190,7 +190,7 @@ const tests = {
     // the pot fall all the time.) So a stage's names and its animations' names are its own, except
     // these few that are meant to be shared.
     const SHARED = new Set(['stage', 'spot', 'away', 'calm', 'covered', 'on', 'now']);
-    const STAGES = ['stage.css', 'closet.css'];
+    const STAGES = ['stage.css', 'closet.css', 'caller.css'];
     const plain = (file) => readFileSync(`${folder}/${file}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '');
     const names = new Set();
     const moves = new Set();
@@ -232,6 +232,13 @@ const tests = {
     const rules = [...readFileSync(`${folder}/closet.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
     const gone = new Set(rules.filter(([, , body]) => /visibility:\s*hidden/.test(body)).flatMap(([, names]) => names.split(',').map((name) => name.trim())));
     for (const part of behind) check(gone.has(`.door-shut.pictures-in ${part}`), `closet.css: ${part} is behind the shut door and has to go at once in the fade`);
+  },
+
+  'a click alone fetches the lit closet too'() {
+    // A screen reader on a PC presses a button with a click, and no pointer or key event comes before it.
+    const touches = /const touches = \[([^\]]*)\];/.exec(readFileSync(`${folder}/closet.js`, 'utf8'));
+    check(touches, 'closet.js lists the events that fetch its stage in `touches`');
+    for (const kind of ['pointerdown', 'keydown', 'click']) check(touches && touches[1].includes(`'${kind}'`), `closet.js fetches its stage at the first ${kind}`);
   },
 
   'nothing the game loads at its start pulls a rendered place in'() {

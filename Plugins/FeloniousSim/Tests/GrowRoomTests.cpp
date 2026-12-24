@@ -108,14 +108,18 @@ namespace
 
 SIM_TEST("the plant and its harvest play exactly as they did before a room could have air, mold or pests")
 {
-	// The plant model at commit a49702f, before any of this existed, gives the same number. Jars stay
-	// shut in these runs, because opening one was changed on purpose later: see the second number.
-	const std::uint64_t Before = 0x60F581787DF8FC16ull;
+	// The plant model at commit a49702f, before any of this existed, gave 0x60F581787DF8FC16. One thing
+	// was changed on purpose since: a new plant is allowed one night on its first day, so the day's light
+	// it has on record in that night reads higher. These grows run their lamp on a timer, so every plant
+	// had such a night, and what follows from it moved with it: how far the plant stretches, and so the
+	// numbers after. The same 203 harvests, 37 deaths and 92 burns come out.
+	// Jars stay shut in these runs, because opening one was changed on purpose later: see the second number.
+	const std::uint64_t Before = 0xFC1FAB472A78C99Cull;
 	SimTest::FPlantRunCounts Counts;
 	EXPECT_TRUE(SimTest::PlantFingerprint(false, &Counts) == Before, "every number of 240 grows is the same, to the last digit");
 	// The same grows with the jars opened now and then, since opening one stopped drying buds faster
-	// than the line does. Before that it was 0x9395F87460CD3B2F.
-	const std::uint64_t WithJarsOpened = 0xDCDCD171497EEA0Dull;
+	// than the line does. Before that it was 0x9395F87460CD3B2F, and before the first night 0xDCDCD171497EEA0D.
+	const std::uint64_t WithJarsOpened = 0xCADA77DE735614DEull;
 	EXPECT_TRUE(SimTest::PlantFingerprint(true) == WithJarsOpened, "and with the jars opened, the same as the day that was fixed");
 	EXPECT_GT(Counts.Harvests, 150, "most runs reach a harvest, so the fingerprint covers drying and curing");
 	EXPECT_GT(Counts.Deaths, 20, "some plants die");
@@ -1955,7 +1959,7 @@ namespace
 	}
 }
 
-SIM_TEST("the biggest lamp pays over the two plants it's sold for, and pays best for a player who deals with the mites it brings")
+SIM_TEST("the biggest lamp pays over two plants in the tent, and pays best for a player who deals with the mites it brings")
 {
 	for (const char* Name : { "ShortNotice", "QuietNeighbor", "RentParty", "Bagseed" })
 	{

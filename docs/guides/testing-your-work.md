@@ -97,7 +97,7 @@ You can't test whether the game is clear, because you know how it works. The [pl
 
 ## Automatic tests
 
-CLAUDE.md asks for the game's simulations (the plant, the economy, heat) to be testable without graphics, so an automatic test can run 100 in-game days in seconds. Claude writes these, and GitHub runs them on every push. The simulations already have theirs, and they need no Unreal, so you can run them yourself in a terminal from the repository folder:
+CLAUDE.md asks for the game's simulations (the plant, the economy, heat) to be testable without graphics, so an automatic test can run 100 in-game days in seconds. Claude writes these, and GitHub runs them after every merge into main, and on a pull request that changes the simulation, the data tables or their scripts. The simulations already have theirs, and they need no Unreal, so you can run them yourself in a terminal from the repository folder:
 
 ```fish
 bash Tools/test-sim.sh

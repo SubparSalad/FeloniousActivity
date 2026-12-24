@@ -230,7 +230,7 @@ struct FELONIOUSSIM_API FGradePriceRow : public FTableRowBase
 	FString Notes;
 };
 
-/** One row of DT_Seeds: a strain as the shop sells it. The row name matches its row in DT_PlantStrains. */
+/** One row of DT_Seeds: a strain as the shop sells it. Strain says which row of DT_PlantStrains it grows. */
 USTRUCT(BlueprintType)
 struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 {
@@ -248,6 +248,10 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	FText DisplayName;
 
+	/** The row in DT_PlantStrains that grows from it. Two rows can share one: a feminized packet and a regular one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	FName Strain;
+
 	/** Price of one seed, in dollars. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	float PriceUSD = 0.f;
@@ -259,6 +263,10 @@ struct FELONIOUSSIM_API FSeedRow : public FTableRowBase
 	/** Chance in percent that a seed grows a female plant. Males make no product (#292). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
 	float FemaleChancePercent = 99.f;
+
+	/** Loose or regular seed: every seed takes its chances, even where packets come true to type (DT_GeneticsRules' bTrueToType). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
+	bool bMixed = false;
 
 	/** Its smell family, which customers' PreferredScent compares against. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Plant")
@@ -646,7 +654,7 @@ struct FELONIOUSSIM_API FEconomyOrderView
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	int64 VisitMinute = 0;
 
-	/** While haggling: your price for the bag, in dollars. */
+	/** From your yes on: the agreed price for the bag, in dollars. 0 before that. */
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	float AskUSD = 0.f;
 

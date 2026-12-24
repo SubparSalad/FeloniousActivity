@@ -9,6 +9,8 @@ body:
         New ideas go on the [roadmap](https://github.com/SubparSalad/FeloniousActivity/blob/main/docs/roadmap.md), not into the stage being built. If the idea already has a number in the design doc, add it below.
 
         There's no public build yet. The browser version being worked on now is private.
+
+        An idea you post here may be used in the game without paying you. You can still use your idea too.
   - type: textarea
     id: idea
     attributes:

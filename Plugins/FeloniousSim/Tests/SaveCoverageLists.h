@@ -32,13 +32,17 @@
 #include "Custody/CustodyPast.h"
 #include "Day/BudStory.h"
 #include "Day/DayModel.h"
+#include "Economy/BiggerBags.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/Haggle.h"
+#include "Economy/OfferLess.h"
 #include "Economy/PreRolls.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
 #include "Growing/ClosetPollen.h"
+#include "Growing/CrossBook.h"
+#include "Growing/GrowLights.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/GrowRoom.h"
 #include "Growing/PlantModel.h"
@@ -111,7 +115,9 @@ SAVE_FIELDS(PhoneSim::FCard, Order, Customer, Package, VisitMinute, bOnCredit, E
 
 // Growing: sections 10 to 12
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
-	LampHeightAboveSoilCm, bLampOn)
+	LampHeightAboveSoilCm, bLampOn, Line)
+SAVE_FIELDS(PlantSim::FPlantLine, Own, Father, Lot) // what a cross is, beside its plant
+SAVE_FIELDS(PlantSim::FBred, Strain, Generation)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
 	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress, RipenShift)
@@ -120,7 +126,7 @@ SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Evenness, Luck, Sce
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
 SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, FounderStability)
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
-SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
+SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch, ProductKey)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
 	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light, AmberLoss, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
 SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
@@ -156,7 +162,7 @@ SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders,
 	RegularsRandomState, Regulars)
 SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
-	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, PreRolls)
+	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls)
 SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety, Score)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
@@ -182,7 +188,7 @@ SAVE_FIELDS(CashSim::FBrick, Cash, Finish)
 
 // Heat: section 40
 SAVE_FIELDS(SaveSim::FHeatSave, RulesRow, Heat)
-SAVE_FIELDS(HeatSim::FHeat, Minute, Marks, MarkCount, RandomState, OnceFired, HighestLevel, Today, LifetimeAdded, InspectionAtMinute)
+SAVE_FIELDS(HeatSim::FHeat, Minute, Marks, MarkCount, RandomState, OnceFired, HighestLevel, LastLevel, Today, LifetimeAdded, InspectionAtMinute)
 SAVE_FIELDS(HeatSim::FMark, Event, Heat, AddedAtMinute)
 SAVE_FIELDS(HeatSim::FDayLog, Day, StartHeat, Added, Visitors, Responses, ResponseCount)
 
@@ -221,8 +227,10 @@ SAVE_FIELDS(CrewSim::FPlace, Post, QuietWorkers)
 SAVE_FIELDS(RoadSim::FRoad, Minute, RandomState, Vehicles, NextVehicle, Deliveries, Travelers)
 SAVE_FIELDS(RoadSim::FVehicle, Id, Row, Broken, Meters, BreaksAt, TagUntil, InNameOf)
 SAVE_FIELDS(RoadSim::FDelivery, Order, Customer, Place, From, Until, State)
-SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore)
-SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown)
+SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore, Ticketed)
+SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown, Load)
+SAVE_FIELDS(RoadSim::FHeld, Grams, ProofGrams, Cash, bTools)
+SAVE_FIELDS(RoadSim::FLoad, At)
 
 // An arrest: section 63
 SAVE_FIELDS(CustodySim::FCustody, Minute, RandomState, Phase, Convictions, bEverMissedCourt, Photo, Lawyer, Docket, Terms, Took, SlotsOnDay, SlotsUsed,
@@ -285,6 +293,7 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FPotInAir, HandedOver, Pot, Air, Plant, Genes) // a view of a pot for one hour's pollen
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
+NOT_SAVED(PlantSim::FHungLamp, HandedOver, Lamp, SideCm, HeightAboveSoilCm, SpreadPercent) // a view of a lamp for one hour's light
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
 NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, bNightLeaves, bWaitingForNight, WaterLevel, ClearShare, CloudyShare, AmberShare, BrownHairShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)
@@ -330,7 +339,7 @@ NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
 NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count)
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway)
 NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)
@@ -343,8 +352,14 @@ NOT_SAVED(HaggleSim::FDice, WorkedOut, Push, Where, Bluff, Reason, Hold, Extra, 
 NOT_SAVED(HaggleSim::FMoment, HandedOver, Ask, Usual, Limit, bByText, bFirstOrder, bOnCredit, bAlreadyPushed, bCouldPushByText, bByWeight, bFairBag, bRemembersThinBag,
 	bBoughtSincePayday, DaysToPayday, Visits, Grade, LastGrade, Score, LastScore)
 NOT_SAVED(HaggleSim::FPush, HandedOver, bPushes, Reason, bTrue, Offer, WalkPush)
-NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue)
-NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ThinBag)
+NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, UsualGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue,
+	bTurnedDownExtra)
+NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ExtraWantUsed, ThinBag)
+NOT_SAVED(OfferLessSim::FPerson, FromTables)
+NOT_SAVED(BiggerBagSim::FRules, FromTables)
+NOT_SAVED(BiggerBagSim::FPerson, FromTables)
+NOT_SAVED(BiggerBagSim::FState, "nothing keeps one yet. Saved later, when the rule is hung onto the selling model: one on each regular, as step PC6 of the save plan has it", Package, FairBags)
+NOT_SAVED(BiggerBagSim::FStep, HandedOver, State, bSteppedUp)
 NOT_SAVED(PreRollSim::FRules, FromTables)
 NOT_SAVED(PreRollSim::FData, FromTables)
 NOT_SAVED(LaunderingSim::FLaws, FromTables)
@@ -454,8 +469,6 @@ NOT_SAVED(RoadSim::FAnswerRow, FromTables)
 NOT_SAVED(RoadSim::FVehicleRow, FromTables)
 NOT_SAVED(RoadSim::FData, FromTables)
 NOT_SAVED(RoadSim::FEvent, HandedOver, Type, Minute, Order, Customer, Vehicle, Reason)
-NOT_SAVED(RoadSim::FHeld, WorkedOut, Grams, ProofGrams, Cash, bTools) // the server counts it from the items, which their own containers save
-NOT_SAVED(RoadSim::FLoad, WorkedOut, At)
 NOT_SAVED(RoadSim::FSeen, HandedOver, Vehicle, bLightsOn, bPhoneInHand, bSpeeding, bCheckpoint, bSuspect, bCarKnown)
 NOT_SAVED(RoadSim::FStopEnd, HandedOver, bOver, Reason, OnTicket, Ticket, bWarning, Vehicle, bPlateRun, bPattedDown, Search, FoundIn, Grams, Cash,
 	bTools, bLosesCar, bPassed, bClears, Minutes)

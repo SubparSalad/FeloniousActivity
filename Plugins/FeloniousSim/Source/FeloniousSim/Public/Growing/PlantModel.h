@@ -142,6 +142,7 @@ namespace PlantSim
 		float RipeningSpreadGameHours = 0.f;   // the most in-game hours a seed ripens early or late
 		float HairsTurnRipeness = 0.f;         // ripeness (1 is ripe) where the white hairs start to brown
 		float HairsBrownRipeness = 0.f;        // ripeness where they have all browned; 0 shows no browning
+		float HairsSpreadGameHours = 0.f;      // the most in-game hours a seed's hairs run early or late of its resin
 		float PotencyStressPenalty = 0.f;      // potency share lost at full stress through flowering
 		float PotencyLowLightPenalty = 0.f;    // potency share lost in total darkness through flowering
 		float AromaCareWeight = 0.f;           // how much care in flower decides aroma, 0 to 1

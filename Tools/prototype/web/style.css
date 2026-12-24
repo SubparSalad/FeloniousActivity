@@ -1720,7 +1720,6 @@ input[type="range"]::-moz-range-thumb {
 
 .title {
   padding: 24px 22px calc(18px + env(safe-area-inset-bottom, 0px));
-  justify-content: space-between;
 }
 
 .title h1 {
@@ -1747,6 +1746,41 @@ input[type="range"]::-moz-range-thumb {
 .title .keep,
 .title .foot {
   margin: 0;
+}
+
+.title .keep {
+  margin-bottom: 10px;
+}
+
+/* The buttons sit at the bottom, in the thumb's reach, with the name up top. The picture behind
+   them changes nothing here, so nothing jumps when it arrives. */
+.title .stack,
+.title .ask {
+  margin: auto 0 10px;
+}
+
+.title .stack {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.title .stack > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* The quiet ones go two to a row, and one left over takes the whole row. */
+.title .stack > [data-act="sliders"],
+.title .stack > [data-act="settings"],
+.title .stack > [data-act="playtest"],
+.title .stack > [data-act="paste"] {
+  grid-column: auto;
+}
+
+.title .stack > [data-act="settings"] + [data-act="paste"],
+.title .stack > [data-act="playtest"]:has(+ .paste) {
+  grid-column: 1 / -1;
 }
 
 .ask .pair {
@@ -1936,6 +1970,14 @@ input[type="range"]::-moz-range-thumb {
   padding-left: 1.2em;
 }
 
+/* The link to the full privacy notice looks like the buttons around it. */
+.counting a.btn {
+  display: grid;
+  place-content: center;
+  margin-top: 10px;
+  text-decoration: none;
+}
+
 .credits {
   user-select: text;
   -webkit-user-select: text;
@@ -2083,6 +2125,19 @@ input[type="range"]::-moz-range-thumb {
 #app.goals #captions {
   top: calc(12px + var(--goal-h, 52px));
   right: 8px;
+}
+
+/* On a short screen the line somebody says takes the goal strip's place while it is up. Under the
+   strip it would cover the face that is saying it. */
+@media (max-height: 640px) {
+  #app.goals #captions:has(.speech) {
+    top: 8px;
+    right: 58px;
+  }
+
+  #app.goals:has(#captions .speech) #goalstrip {
+    opacity: 0;
+  }
 }
 
 /* The thing the strip points at, and the place it is in. The ring round its chip is drawn on a

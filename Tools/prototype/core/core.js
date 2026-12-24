@@ -112,7 +112,7 @@ function openStorage() {
     clear() {
       memory.clear();
       const names = real ? Array.from({ length: real.length }, (_, index) => real.key(index)) : [];
-      for (const name of names) if (name.startsWith(KEY) || name.startsWith(`crew/${KEY}`)) real.removeItem(name); // crew/: the friends page's run
+      for (const name of names) if (name.startsWith(KEY) || name.startsWith('crew/')) real.removeItem(name); // crew/: all the friends page keeps
     },
   };
 }
@@ -194,11 +194,15 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   }
   learn('rules');
 
+  let record = null; // friends: told every line the game is given, so another game can play them too
+
   // Changes the numbers in the page's own copy of the tables, and has the core read them.
   // The game that was going on is over.
   function playBy(changes) {
+    record?.({ restart: changes });
     for (const [path, text] of numbers.tables(changes)) module.FS.writeFile(`/${path}`, text);
     learn('tables');
+    view = ask('view'); // nothing of the old game's view stays
     playing = changes;
   }
 
@@ -209,12 +213,21 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   let bookSeen; // the device's sticker book as this run last took it in, if it has
   let ownBook = ''; // this page's own at its last write, even if the device refused it
 
+  // What just happened, numbered, the newest last: for a scene that shows it a little later than it was
+  // said, such as the people at the door.
+  const HEARD_KEPT = 40;
+  const heard = [];
+
   // The core sends the parts of the view that changed; the page always gets the whole of it.
   function play(line) {
-    const reply = ask(String(line).replace(/[\r\n\0]+/g, ' '));
+    const said = String(line).replace(/[\r\n\0]+/g, ' ');
+    record?.(said);
+    const reply = ask(said);
     reply.changed = Object.keys(reply.view ?? {});
     view = { ...view, ...reply.view };
     reply.view = view;
+    for (const cue of reply.cues ?? []) heard.push({ ...cue, n: (heard.at(-1)?.n ?? 0) + 1 });
+    heard.splice(0, heard.length - HEARD_KEPT);
     return reply;
   }
 
@@ -317,7 +330,8 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     write();
     let reply = play(line);
     // It opens, so nothing is lost by letting go of the game before it.
-    if (reply.ok && JSON.stringify(changes) !== JSON.stringify(playing)) {
+    // With friends following, every run starts from a fresh game, so theirs can start the same.
+    if (reply.ok && (record || JSON.stringify(changes) !== JSON.stringify(playing))) {
       playBy(changes);
       reply = play(line);
     }
@@ -364,7 +378,36 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   const numbersText = (changes, phone = rules.gameRules === PHONE_ROW) => slidersFor(phone).filter(({ name }) => name in changes)
     .map(({ name, title, text, game }) => `${title}: ${text(changes[name])} (the game: ${text(game)})`).join('\n');
 
+  // For a friends game (web/friends). A window that only follows the host plays the host's
+  // lines and writes nothing by itself; if it becomes the host, it starts keeping the run from there.
+  const follow = {
+    record: (listener) => { record = listener; },
+    restart: (changes) => { sitting = null; writtenSaves = -1; playBy(changes); },
+    line(text) {
+      const reply = play(text);
+      if (reply.ok && /^(new|resume) /.test(text)) learn('rules');
+      return reply;
+    },
+    takeOver() {
+      if (view.phase === 'title') return;
+      sitting = { id: Date.now().toString(36), tester: ask('truth').tester, started: new Date().toISOString() };
+      if (Object.keys(playing).length > 0) sitting.numbers = playing;
+      storage.claim();
+      write();
+    },
+    stopKeeping: () => { sitting = null; },
+    // Keeps the run's save up to date on a device that follows. Only the save: the sticker book
+    // and the logs are the host's to write, and asking for a save changes nothing in the game.
+    keepSave() {
+      if (sitting || view.phase === 'title' || !storage.ours() || view.saves === writtenSaves) return;
+      writtenSaves = view.saves;
+      if (view.phase === 'evicted') storage.remove('save');
+      else storage.set('save', numbers.join(ask('save').save, playing));
+    },
+  };
+
   return {
+    follow,
     engine,
     get rules() { return rules; }, // new ones once a run with other numbers starts
     get storageLasts() { return storage.lasts('save'); }, // false too once storage is too full for the run
@@ -385,6 +428,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     tick: (ms) => send(`tick ${Math.max(0, Math.round(ms))}`),
     send,
     view: () => view,
+    heard,
     text: (line) => sentence(line, packages),
     clockText,
     dayText(minute) {

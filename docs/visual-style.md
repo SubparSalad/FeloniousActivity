@@ -129,7 +129,7 @@ The browser game's room was a flat drawing, and it read as paper cut-outs. Looki
 | **Wear.** Flat, clean colors | The paints of this guide, with grain, scuffs and uneven boards |
 | **Life.** Nothing moved unless you touched it | The plant sways leaf by leaf, dust drifts in the lamp light, the door swings, soil pours |
 
-The closet is the first place made this way. The door, the table and the bed are still drawings, and follow in the same way.
+The closet is the first place made this way. The people at the door are pictures too ([below](#the-people-at-the-door)). The door itself, the table and the bed are still drawings, and follow in the same way.
 
 ### How a place is made
 
@@ -145,6 +145,24 @@ The colors and strengths of the light at each hour are in one file, `Tools/proto
 
 The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
 
+### The people at the door
+
+Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
+
+| Layer | What it has |
+| --- | --- |
+| **Head** | Resting, blinking, three shapes of a talking mouth, looking left, right and down, asking, pleased, let down |
+| **Body** | One breath in three steps, their own habit, reaching out, holding the bag up, putting it away, sinking a little |
+| **Walk** | The whole person turning toward you and turning away |
+
+The next picture fades in over the last in under a tenth of a second. Breathing and a slow lean from the feet are loops the phone runs by itself. What they do and in which order is in one file of plain lists, `Tools/prototype/web/callerscript.js`, so a gesture can be made longer or rarer without rendering anything.
+
+- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch.
+- **They show what they know.** Somebody who feels a light bag at the door looks let down there. Nadia weighs hers at home, so at the door she gives nothing away, and her text does.
+- **One line at a time at the door.** Two captions used to cover the face that was talking.
+- **The hallway is dark at every hour.** It has no window, only a tube that is about to go.
+- Their pictures come when that person is on their way: about 600 KB each. Until then, or if they can't be had, the flat person stands in.
+
 ### Tone by place
 
 This is not a bright, happy game. The room is dreary, and it only brightens where the place has earned it. A place's light and the way things move in it are chosen together:
@@ -153,7 +171,7 @@ This is not a bright, happy game. The room is dreary, and it only brightens wher
 | --- | --- | --- | --- |
 | The room: door, table, bed | Dreary. Tired, cheap, a little too dark | Gray by day, deep orange at dusk, near dark at night under one weak bulb | Heavily. Things start slowly and stop slowly. Nothing bounces |
 | The closet with the lamp on | The one warm, bright spot, at every hour | The lamp's warm white, strong enough that the wall behind the plant glows | Lightly. Leaves sway, the plant perks up when it is watered and bobs when it reaches a new stage |
-| Screens and cards | Near-black, calm | Their own, as under [Colors on a screen](#colors-on-a-screen) | As the motion rules of the screens say |
+| Screens and cards | Near-black, calm | Their own, as under [Colors on a screen](#colors-on-a-screen) | Quickly and calmly, as under [What answers a touch](#what-answers-a-touch). Nothing bounces |
 
 So a new place starts with one question: does the player feel safe and proud here, or watched and broke? A grow space, later a drying room, gets the warm light and the springy motion. A hallway, a street or a police desk stays gray and heavy. People are lit by the same file as the room they stand in, and they move the way the place does.
 
@@ -165,6 +183,28 @@ So a new place starts with one question: does the player feel safe and proud her
 - **The light is part of the motion.** Dusk comes on over a couple of seconds. Dragging the lamp moves its glow on the wall with it.
 - **Motion can be turned down.** With *Camera movement: Reduced*, or the phone's own setting, the loops stop and every change simply happens: nothing sways, tips or drops.
 - **A place you aren't looking at stands still.** Its loops stop until you face it again.
+
+### What answers a touch
+
+`motion.js` does this for the whole game by itself. A screen or a place doesn't have to ask for it:
+
+- **Under the finger, at once.** A button lights up and gives way by five pixels at each end. A thing in the room lights up with its words, and its picture sinks a little: pale and heavy in the room, warm and springy under the closet's lamp.
+- **Letting go** brings it back up. Even the quickest tap stays down long enough to be seen.
+- **"Not yet."** A thing or a button that can't be used now shakes its head.
+- **Coming and going.** A card, a page or a message slides in within 300 ms and leaves in 150. The phone comes up from below, a deeper page from the right and an earlier one from the left. Nobody waits for any of it: what comes in already works, and what leaves lets every tap through.
+- **With movement on Reduced** things light up under the finger, and nothing moves.
+
+`moments.js` has the movements that belong to one thing alone. Whatever you do moves something, and never just swaps one picture for another:
+
+- **In the room, heavily.** The front door turns on its hinge and the chain is let out. The notes in the jar ripple for as long as you count them. The room sinks past you as you lie down, and settles around you when you get up. A bag you put on the table drops the last bit.
+- **What you handle has weight.** Buds fall on the pan and the scale gives when they land, not before. A snipped leaf drops, the blades close, and the bud feels it. A slip shakes the bud.
+- **No is a person's no.** Somebody who won't take a bag shakes their head, and the bag shakes in your hand.
+- **A choice slides.** The mark goes from the old size to the new one.
+- **The end of a day comes up out of the black** card by card. The money counts, first in and then out, with the jar rising and falling beside it. On rent day a stamp lands on it. The eviction is one word that falls, and then the reasons. A touch finishes all of it at once.
+
+These look for the parts of today's drawings. `moments.test.mjs` says which, and fails when a drawing no longer has them. A place that gets rendered pictures brings its own movements, as the closet does, and takes its old ones out of `moments.js`.
+
+A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` and `moments.js` only ever use `translate`, `scale`, opacity and, for a falling leaf and closing blades, `rotate`.
 
 ### Chips, labels and dots on a picture
 
@@ -197,6 +237,17 @@ The test browser draws everything with its processor and has no graphics chip, w
 3. **A wall is repainted only when its light changes,** less sharply while the light is moving, and sharp again when it rests. A phone that is slow at it is noticed once, at the start, and repaints less often.
 4. **Nothing loops in the drawing over a picture,** as above.
 5. **One motion to a box.** A box that plays two motions at once, such as a lean that never ends and a bob that plays once, is worked out by the page itself on every frame instead of by the graphics chip. With a whole plant inside the box, that cost more than everything else in the closet: watering fell from 55% busy to 46% when the bob got a box of its own inside the leaning one.
+
+### The title screen
+
+The title is the same room at night, seen from further back: the closet door a hand's width ajar, the grow lamp blazing through the gap and over the floorboards, a few leaves leaning out, and a streetlamp's cold light through the blinds on the wall. It is the game's tone in one picture: a dark, dreary room with one warm, living thing in it. Every 26 seconds a patrol car passes outside and its red and blue run over the wall.
+
+It is made like a place, by `Tools/browser-art/title.py`, with two differences:
+
+- **It comes in two steps.** The game's start may weigh 450 KB, and whatever the title asks for counts in it. So a small, soft picture (240 by 520, under 5 KB) comes with the title, and the sharp one (800 by 1736) and the lights are fetched once the page has fetched nothing for two seconds, and fade in. Until then it looks like a room your eyes haven't got used to.
+- **Its light is baked.** The title has no hour of the day, so the phone adds nothing up: the lamp's last fifth and the patrol car's two colors are three small pictures laid over the picture, and only how strongly they show changes.
+
+What moves: the lamp breathes unevenly, like one on an old ballast, dust drifts in its light, the whole picture drifts a few percent over half a minute, and the patrol car's lights flash at most 2.7 times a second (3 is the most that is safe to look at). Calm mode and a phone set to reduce motion get one still picture. A bar of light drawn crisp over the gap was tried and taken out, because it lay over the leaves. The clock on the wall stands at twenty past four.
 
 ### What this can and can't do
 

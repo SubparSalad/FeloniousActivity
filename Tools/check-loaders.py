@@ -32,6 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SIM = ROOT / "Plugins/FeloniousSim"
 
 PROGRAM = r"""
+#include "AwayData.h"
+#include "BulkBuyerData.h"
 #include "CaseData.h"
 #include "CashData.h"
 #include "CraftData.h"
@@ -142,6 +144,7 @@ int main(int, char** Arguments)
 		Say(Of("nerve"), LoadNerveData(Data, Preset).Problems);
 		Say(Of("cash"), LoadCashData(Data, Preset).Problems);
 		Say(Of("pre-rolls"), LoadPreRollData(Data, Preset).Problems);
+		Say(Of("bulk buyer"), LoadBulkBuyerData(Data, Preset).Problems);
 		Say(Of("haggling"), LoadHaggleData(Data, 1).Problems);
 	}
 	// Some rows of these are picked by no preset yet, and their own tests load them.
@@ -160,6 +163,11 @@ int main(int, char** Arguments)
 	for (const std::string& Row : Rows(Data + "/World/DT_PropertyRules.csv"))
 	{
 		Say("property, " + Row, LoadPropertyData(Data, Row).Problems);
+	}
+	// No preset picks the away rules: an always-on server does, from Update 4.
+	for (const std::string& Row : Rows(Data + "/Away/DT_AwayRules.csv"))
+	{
+		Say("away, " + Row, LoadAwayData(Data, Row).Problems);
 	}
 	// Custody and the deputy are picked by their own rules row, not by a preset.
 	for (const std::string& Row : Rows(Data + "/Custody/DT_CustodyRules.csv"))

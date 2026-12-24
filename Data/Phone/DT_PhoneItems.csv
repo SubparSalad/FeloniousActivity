@@ -118,3 +118,8 @@ Lenny_WarOver,0,Later,Tip,Lenny,RivalStep,War,0,2,0,Any,None,None,None,Anyone,0,
 Kai_WarOver,0,Later,Tip,Kai,RivalStep,War,0,2,0,Any,None,None,None,Anyone,0,He won't order until it's over.,
 Nadia_WarOver,0,Later,Tip,Nadia,RivalStep,War,0,2,0,Any,None,None,None,Anyone,0,She won't order until it's over.,
 Referral_WarOver,0,Later,Tip,Referral,RivalStep,War,0,2,0,Any,None,None,None,Anyone,0,She won't order until it's over.,
+Winslow_Woods,0,Stage4,Chat,Winslow,Likes,EarthyPine,0,0,0,Any,None,None,None,Anyone,0,"Winslow likes an earthy, pine smell (PreferredScent in DT_Customers), so he'll be happiest with that kind of bag.","Version 0, so it can't come before he does. Give it a version when the block is built (step B1)."
+Opal_Offer,0,Stage4,Tip,Opal,RivalMove,LeanOnRegular,0,2,0,Any,None,None,None,Them,0,Another crew is courting Opal. She's telling you because she trusts you.,"Make OnlyIf Customer.Opal.Loyal once a scene of theirs gives the game that tag (step B1)."
+Dusty_Offer,0,Stage4,Tip,Dusty,RivalMove,LeanOnRegular,0,2,0,Any,None,None,None,Them,0,Another crew is courting Dusty. He's telling you because he trusts you.,"Make OnlyIf Customer.Dusty.Loyal once a scene of theirs gives the game that tag (step B1)."
+Winslow_Offer,0,Stage4,Tip,Winslow,RivalMove,LeanOnRegular,0,2,0,Any,None,None,None,Them,0,Another crew is courting Winslow. He's telling you because he trusts you.,"Make OnlyIf Customer.Winslow.Loyal once a scene of theirs gives the game that tag (step B1)."
+Midge_Offer,0,Stage4,Tip,Midge,RivalMove,LeanOnRegular,0,2,0,Any,None,None,None,Them,0,Another crew is courting Midge. She's telling you because she trusts you.,"Make OnlyIf Customer.Midge.Loyal once a scene of theirs gives the game that tag (step B1)."

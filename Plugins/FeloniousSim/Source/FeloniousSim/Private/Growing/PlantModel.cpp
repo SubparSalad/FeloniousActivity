@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <functional>
 
 namespace PlantSim
@@ -225,10 +226,31 @@ namespace PlantSim
 			return Sum;
 		}
 
+		// How many of the hours on record count towards a day's light. After a whole day, all of them.
+		// On the first day a new plant is allowed one night: a seed planted at dusk has had no day yet,
+		// and its dark hours say nothing about its lamp. Dark hours up to the dark part of a flowering
+		// day are left out, room light through an open door among them; dark past that is counted.
+		// Nothing counted means there is no day to judge yet.
+		float FirstDayHours(const FPlant& Plant, const FRules& Rules)
+		{
+			if (Plant.LightHoursRecorded >= HoursPerDay)
+			{
+				return static_cast<float>(Plant.LightHoursRecorded);
+			}
+			int Dark = 0;
+			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
+			{
+				Dark += Plant.LightHistory[Hour] <= AtLeast(Rules.RoomLightLevel, 0.f) ? 1 : 0;
+			}
+			const float OneNight = AtLeast(static_cast<float>(HoursPerDay) - Rules.FlowerLightHours, 0.f);
+			return static_cast<float>(Plant.LightHoursRecorded) - Smaller(static_cast<float>(Dark), OneNight);
+		}
+
 		// The day's light against what counts as a full day for this stage, 0 to 1.
 		float DailyLight(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
 		{
-			if (Plant.LightHoursRecorded == 0)
+			const float Counted = FirstDayHours(Plant, Rules);
+			if (Counted <= 0.f)
 			{
 				return 0.f;
 			}
@@ -247,7 +269,7 @@ namespace PlantSim
 				Sum = LightOfBrightest(Plant, Rules.FlowerLightHours);
 			}
 			// On the first day, scale what has been seen so far up to a whole day.
-			Sum *= static_cast<float>(HoursPerDay) / static_cast<float>(Plant.LightHoursRecorded);
+			Sum *= static_cast<float>(HoursPerDay) / Counted;
 
 			const float FullDay = IsFloweringStage(Plant.Stage) ? Rules.FlowerLightHours : Rules.VegLightHours;
 			return FullDay > 0.f ? Clamp01(Sum / FullDay) : 0.f;
@@ -549,7 +571,7 @@ namespace PlantSim
 
 	void RollRipening(FPlant& Plant, const FRules& Rules, float Roll)
 	{
-		if (!(Rules.RipeningSpreadGameHours > 0.f))
+		if (!(Rules.RipeningSpreadGameHours > 0.f || Rules.HairsSpreadGameHours > 0.f))
 		{
 			return;
 		}
@@ -566,6 +588,39 @@ namespace PlantSim
 		const float Shift = IsReal(Plant.RipenShift) ? Larger(-1.f, Smaller(Plant.RipenShift, 1.f)) : 0.f;
 		const float Hours = Shift * Rules.RipeningSpreadGameHours;
 		return Plant.FlowerProgress - Hours * Rules.BiologySpeed / (Strain.FloweringDays * static_cast<float>(HoursPerDay));
+	}
+
+	namespace
+	{
+		// -1 to 1: how early or late this seed's hairs run. It is the seed's own roll, scrambled so
+		// that the hairs don't follow how early the seed ripens, and so nothing new has to be saved.
+		float HairShift(const FPlant& Plant)
+		{
+			if (Plant.RipenShift == 0.f || !IsReal(Plant.RipenShift))
+			{
+				return 0.f;
+			}
+			std::uint32_t Bits = 0;
+			std::memcpy(&Bits, &Plant.RipenShift, sizeof(Bits));
+			Bits ^= Bits >> 16;
+			Bits *= 0x85ebca6bu;
+			Bits ^= Bits >> 13;
+			Bits *= 0xc2b2ae35u;
+			Bits ^= Bits >> 16;
+			return static_cast<float>(Bits >> 8) / 8388608.f - 1.f;
+		}
+
+		// How far along the hairs are: the seed's ripeness, run early or late by its hair roll.
+		float HairRipeness(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+		{
+			const float Ripe = Ripeness(Plant, Strain, Rules);
+			if (!(Strain.FloweringDays > 0.f))
+			{
+				return Ripe;
+			}
+			const float Hours = HairShift(Plant) * Rules.HairsSpreadGameHours;
+			return Ripe - Hours * Rules.BiologySpeed / (Strain.FloweringDays * static_cast<float>(HoursPerDay));
+		}
 	}
 
 	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& InLight,
@@ -606,7 +661,9 @@ namespace PlantSim
 
 		const float WaterOk = WaterScore(Plant, Rules);
 		const float FoodOk = bIsSeed ? 1.f : FeedScore(Plant, Rules);
-		const float Starving = bIsSeed ? 1.f : LightStarvationScore(Daily, Rules);
+		// A new plant in its first night has had no day to be judged on yet.
+		const bool bNoDayYet = FirstDayHours(Plant, Rules) <= 0.f;
+		const float Starving = bIsSeed || bNoDayYet ? 1.f : LightStarvationScore(Daily, Rules);
 		const float LampBurn = bIsSeed ? 0.f : Clamp01(Light.Burn);
 		const float Condition = bIsSeed || !IsReal(Surroundings.Condition) ? 1.f : Clamp01(Surroundings.Condition);
 		Plant.LastWaterScore = WaterOk;
@@ -1227,8 +1284,9 @@ namespace PlantSim
 			if (Rules.HairsBrownRipeness > 0.f)
 			{
 				const float Span = Rules.HairsBrownRipeness - Rules.HairsTurnRipeness;
-				Look.BrownHairShare = Span > 0.f ? Clamp01((Progress - Rules.HairsTurnRipeness) / Span)
-					: Progress >= Rules.HairsBrownRipeness ? 1.f : 0.f;
+				const float Hairs = HairRipeness(Plant, Strain, Rules);
+				Look.BrownHairShare = Span > 0.f ? Clamp01((Hairs - Rules.HairsTurnRipeness) / Span)
+					: Hairs >= Rules.HairsBrownRipeness ? 1.f : 0.f;
 			}
 			if (Progress < 1.f)
 			{

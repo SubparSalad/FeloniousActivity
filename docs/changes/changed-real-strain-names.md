@@ -1,3 +1,0 @@
-The seeds are real strains now. The demo starts with two old classics: Northern Lights Auto (it was Short Notice) and Maui Wowie (Rent Party). Quiet Neighbor, for later, is Master Kush. The names are on the packets, in Plumber's texts, in Ash's journal and in the shop. `DT_Seeds.csv` gains each strain's parents (`Lineage`) and what people say it feels like (`PeopleReport`). The first plant smells of pine now and the big one of fruit, as the real ones do. The row names stay as they were, so saves still load, and how the plants grow doesn't change.
-
-Coming: real strains on the seed packets, starting with Northern Lights and Maui Wowie.

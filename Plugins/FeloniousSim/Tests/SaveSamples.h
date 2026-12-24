@@ -175,6 +175,7 @@ namespace SimTest
 			Pot.LampBurnDistanceCm = 20.f;
 			Pot.LampHeightAboveSoilCm = 80.f;
 			Pot.bLampOn = true;
+			Pot.Line = { { "Cross1", 2 }, { "QuietNeighbor", 1 }, 5 };
 			return Pot;
 		}
 
@@ -191,6 +192,7 @@ namespace SimTest
 			Tray.Batch.Sweat = 0.5f;
 			Tray.Batch.SweatInside = 1.5f;
 			Tray.Batch.bAired = true;
+			Tray.ProductKey = "Cross1";
 			return Tray;
 		}
 
@@ -690,7 +692,9 @@ namespace SimTest
 			Traveler.Late = 1;
 			Traveler.Stops = 1;
 			Traveler.bDrove = true;
-			Traveler.Stop = { EStep::Where, static_cast<EReason>(1), 0b11, 0b10, 4, 6, -0.25f, false, true, false };
+			Traveler.Stop = { EStep::Where, static_cast<EReason>(1), 0b11, 0b10, 4, 6, -0.25f, false, true, false, {} };
+			Traveler.Stop.Load.At[static_cast<int>(EPlace::Trunk)] = { 3.5f, 1.25f, 4200, true };
+			Traveler.Ticketed = 0b10;
 			Traveler.NoStopBefore = Now + 60;
 			Traveler.NoKnownStopBefore = Now + 600;
 			Road.Travelers[3].NoStopBefore = Now + 5;

@@ -1,12 +1,12 @@
 # Source art
 
-The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Every file is tracked by Git LFS and has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals and the fonts' licenses, which are small text files.
+The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Sounds, models, pictures and fonts are tracked by Git LFS, while text files such as the motions' CSVs are plain Git. Each asset has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals, the fonts' licenses and letter list, the cast's tables and lineup, and the link preview's background.
 
 How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions and [placeholder sounds](#sounds-for-demo-versions-two-to-five) and [models](later-models.md) for versions two to five.
 
 ## What's here, and what it cost
 
-Everything here except the [fonts](#fonts) was made by scripts in `Tools/`, with no paid service and no AI generator: **$0**. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
+Almost everything here was made by scripts in `Tools/`, with no paid service and no AI generator: **$0**. The exceptions are the [fonts](#fonts) and the banner's hand, the free recordings in `Audio/Recorded/` that the browser game's sounds are cut from, and the [cast pictures](Characters/Cast/README.md), made in Blender with MakeHuman. The scripts build each sound from small physical models (a motor rattling a phone on a table, water bubbles, metal and wood that ring when struck, paper that snaps) and each model from simple shapes at its real size. Run a script again and you get the same files.
 
 | Script | Makes | Run it with |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ Version one doesn't use any of these, so don't import them yet. When you build a
 
 The sounds that tell the player something, such as the knocks, the paper and the smoke alarm, have their words in [`DT_SoundCaptions`](../Data/UI/DT_SoundCaptions.csv) already. The data check makes sure each one's file is here.
 
-**Still to make:** pre-rolls (a paper pulled from the pack, rolling one, one coming apart) and sample packs (filling one, handing it over), which are both still being built. Dulling a new stash until it looks old. A knock for Emmett the delivery driver, who uses `MS_Knock_Generic` until then. Voices wait for real voices: Mom, voicemails, the radio host and Doreen's cat.
+**Still to make:** pre-rolls (a paper pulled from the pack, rolling one, one coming apart) and sample packs (filling one, handing it over). Both are in the simulation, switched off until their demo versions, but have no sounds yet. Dulling a new stash until it looks old. A knock for Emmett the delivery driver, who uses `MS_Knock_Generic` until then. Voices wait for real voices: Mom, voicemails, the radio host and Doreen's cat.
 
 ### Music and background sound
 
@@ -223,7 +223,7 @@ Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, ar
 
 ### Fonts
 
-In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three, the logo's four below and the hand in `Marketing/GitHub/hand.json` (MakeHuman's, free under CC0, for the banner on the GitHub page) are the only files here that somebody else made. The fonts are all under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts these three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
+In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three, the logo's four below and the hand in `Marketing/GitHub/hand.json` (MakeHuman's, free under CC0, for the banner on the GitHub page) were made by somebody else, as were the CC0 recordings in `Audio/Recorded/`. The fonts are all under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts these three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
 
 `Marketing/Fonts/` holds Archivo, the font of [the logo](../docs/marketing/logo-and-capsules.md), the blinds. In `Marketing/Fonts/not-chosen/` are three more, one for each [logo idea that wasn't chosen](../docs/marketing/store-art/not-chosen/README.md), kept so those can be drawn again. All four have the same license, and they stay out of Unreal and out of the builds: the logo is a drawing.
 
@@ -275,4 +275,4 @@ To check: double-click it. The graph should have the same shape as in [the pictu
 
 [`asset-log.csv`](asset-log.csv) has one row per file: what made it, the prompt or recipe, the date, the plan it was made on and an ID. The scripts keep their own rows up to date, and any file from ElevenLabs or Meshy gets a row by hand. It proves each generated file came from a paid month, and it's where the Steam content survey's AI disclosure gets written from at stage 4.
 
-The files here come from code in this repository, or are fonts whose license lets anybody share them, so committing them to a public repository gives away nothing that isn't already public. The plan's rule still stands for paid generators: **switch the repository to private before the first ElevenLabs or Meshy file is committed.**
+The files here were made for this project, or are fonts, recordings and a body model whose licenses let anybody share them, so committing them to a public repository gives away nothing that isn't already public. The plan's rule still stands for paid generators: **switch the repository to private before the first ElevenLabs or Meshy file is committed.**

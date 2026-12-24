@@ -97,6 +97,7 @@ namespace SaveSim
 			constexpr std::uint16_t BagSafety = 18;    // a save from before it reads as 100, a clean bag
 			constexpr std::uint16_t PreRolls = 19;     // version 4
 			constexpr std::uint16_t BagScore = 20;     // only where the price follows the score
+			constexpr std::uint16_t BringIt = 21;      // only for one you take to them
 		}
 
 		namespace BillsField
@@ -224,13 +225,14 @@ namespace SaveSim
 		for (size_t Index = 0; Index < Economy.Customers.size() && Index < Setup.Customers.size(); ++Index)
 		{
 			const EconomySim::FCustomerState& State = Economy.Customers[Index];
-			FFieldWriter Customer;
-			Customer.WriteString(CustomerField::Name, Setup.Customers[Index].Name);
-			Customer.WriteDouble(CustomerField::Urge, State.Urge);
-			Customer.WriteInt64(CustomerField::BudgetLeft, State.BudgetLeft);
-			Customer.WriteBool(CustomerField::HasTexted, State.bHasTexted);
-			Customer.WriteInt32(CustomerField::Visits, State.Visits);
-			Orders.WriteObject(OrdersField::Customer, Customer);
+			Orders.WriteObjectWith(OrdersField::Customer, [&](FFieldWriter& Customer)
+			{
+				Customer.WriteString(CustomerField::Name, Setup.Customers[Index].Name);
+				Customer.WriteDouble(CustomerField::Urge, State.Urge);
+				Customer.WriteInt64(CustomerField::BudgetLeft, State.BudgetLeft);
+				Customer.WriteBool(CustomerField::HasTexted, State.bHasTexted);
+				Customer.WriteInt32(CustomerField::Visits, State.Visits);
+			});
 		}
 		for (const EconomySim::FOrder& Order : Economy.Orders)
 		{
@@ -263,6 +265,10 @@ namespace SaveSim
 			if (Order.Bag.Score != EconomySim::FBag{}.Score) // the same way
 			{
 				Object.WriteFloat(OrderField::BagScore, Order.Bag.Score);
+			}
+			if (Order.bBringIt) // the same way
+			{
+				Object.WriteBool(OrderField::BringIt, true);
 			}
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
@@ -417,6 +423,7 @@ namespace SaveSim
 			Object.ReadFloat(OrderField::BagSafety, Order.Bag.Safety);
 			Object.ReadInt32(OrderField::PreRolls, Order.PreRolls);
 			Object.ReadFloat(OrderField::BagScore, Order.Bag.Score); // missing: not known, -1
+			Object.ReadBool(OrderField::BringIt, Order.bBringIt);
 			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
 				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Haggling)
@@ -442,6 +449,7 @@ namespace SaveSim
 				continue;
 			}
 			Order.Status = static_cast<EconomySim::EOrderStatus>(Status);
+			Order.bBringIt = Order.bBringIt && Order.Status >= EconomySim::EOrderStatus::Accepted;
 			Order.Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
 			Economy.Orders.push_back(Order);
 		}
