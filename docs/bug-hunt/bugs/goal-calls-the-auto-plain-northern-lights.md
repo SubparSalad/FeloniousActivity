@@ -1,4 +1,26 @@
-The goal strip says "Northern Lights flowers by age. The lamp can stay on". Everywhere else the quick plant is called Northern Lights Auto, such as on its seed packet and in the Sandbox. The difference matters, because plain Northern Lights is a plant that flowers on long nights, not by age. The line is in `Tools/prototype/web/goals.js`.
+The goal strip called the quick plant "Northern Lights", which is a different plant that flowers on long nights. It now says "Northern Lights Auto".
 
 Found: 2026-12-24
+Fixed: 2026-12-24
 Where: browser prototype
+Commit: 4e4ea99d3ca7
+Title: A goal hint named the wrong plant
+Page: browser-controls
+
+## What was broken
+
+```diff
+@@ goals.js @@
+-  … return goal('dial', 'Northern Lights flowers by age. The lamp can stay on', 'closet', 'timer');
+```
+
+This is the hint shown when the quick plant is growing. The text is typed by hand, so it didn't follow the name used on the seed packet.
+
+## What fixed it
+
+```diff
+@@ goals.js @@
++  … return goal('dial', 'Northern Lights Auto flowers by age. The lamp can stay on', 'closet', 'timer');
+```
+
+Only the words between the quotes changed. `'closet'` and `'timer'` still say which place and which thing the hint points at.
