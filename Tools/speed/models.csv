@@ -79,3 +79,4 @@ Saving/SaveFields,Save Load,
 Saving/SaveSections,Save Load,
 Saving/SaveStore,Save Load,
 Storage/StashModel,,"One hiding spot at a time, when a player opens it"
+UI/SettingsModel,,"Runs when the player changes a setting or a caption shows, not on the clock"

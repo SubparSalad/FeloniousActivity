@@ -49,6 +49,14 @@ for h in day dusk night; do python3 Tools/browser-art/pack.py ~/art/table-things
 
 The first line renders the room and the bare table at day, dusk and night straight into `pictures/` (`table-day.webp`, `table-dusk.webp`, `table-night.webp` and their list `table-room.js`); nothing needs baking. It takes 10 to 20 minutes an hour of the day. The second renders everything on the table, each thing alone with its shadow, for each hour (about an hour and a half in all); the third packs an hour's things into `table-things-<hour>.webp` and its list. Add `draft` for a quick, grainy try, and `draft look` to `table.py` for all three hours side by side with a red block for each thing. The things stand where `table.py`'s `SPOTS` say, which are the places in `table.js` you tap: change one and change the other. A thing that has words on it reports its `faces` (four corners as the camera sees them) in its note, and `tablestage.js` writes on them.
 
+## Making the bed again
+
+```
+~/bl/bin/python Tools/browser-art/bed.py ~/art/bed
+```
+
+One line renders the whole corner at day, dusk and night into `pictures/` (`bed-day.webp`, `bed-dusk.webp`, `bed-night.webp` and their list `bed-room.js`); nothing needs baking or packing. It takes about half an hour on four cores (add `threads=4` when nothing else is rendering). Add `draft` for a quick, grainy try, which stays in `~/art/bed` and leaves the game's pictures alone, and `day`, `dusk` or `night` for one hour. The blanket is real cloth: the script drops it on the mattress and lets it fall, so change the mattress and the blanket follows. The mattress stays inside the box you hold in `bed.js`, and the list says where our window (`glass`) and the television across the street (`tv`) are seen, for the things that move.
+
 ## Making the title again
 
 ```
@@ -71,6 +79,7 @@ Add `draft look=1` (or 2 or 3) for a quick, grainy try of one of the three compo
 | `closet_things.py` | Renders the loose things: pot, soil, can, lamp, soil bag, seeds, jars |
 | `leaves.py` | Renders the leaves and buds the plant is grown from |
 | `pack.py` | Cuts each loose thing out with its own soft shadow and packs them onto one sheet with its list |
+| `bed.py` | Builds the bed corner, the window and the block across the street, and renders them at each hour: three whole pictures and `bed-room.js` |
 | `people.py` | Packs the rendered pictures of one person at the door onto three sheets (head, body, walk) with one list. The people are posed and rendered by scripts of their own, kept outside this repository ([why](../../docs/to-review/characters.md)) |
 | `tone.py` | Turns light into screen colors. The game does the same sum in `light.js`, and the test checks that the two agree |
 | `sill.py` | Renders the big moments on the window sill: the night behind the end-of-day card and the jar of the first sale |
