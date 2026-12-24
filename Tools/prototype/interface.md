@@ -62,6 +62,10 @@ Every action is one line. Words are separated by single spaces.
 | Line | What it asks for | Refused with |
 | --- | --- | --- |
 | `closet` | The closet door swings open. | |
+| `closet shut` | It is shut. The plant can't be seen or reached behind it, and no light gets in. | |
+| `switch [on\|off]` | The room's light goes on or off; with neither word, the other way round. Lying down puts it out for the night, and in the morning it is back where it was. | |
+| `dial <on> <off>` | The lamp's timer: the hour it comes on and the hour it goes off, 0 to 23. Send it when the hand lets go. `dial off`, or the same hour twice, is always on. | `NoTimer`, `BadNumber` |
+| `pick` | Pick the male flowers off, all of them. | `NoMaleFlowers` |
 | `look` | A full second spent looking at the plant. Send it once per look, at most every `LookAgainSeconds`. | `NothingPlanted` |
 | `soil` | Fill the pot from the soil bag. | `HasSoil` |
 | `packet` | Take in the second seed packet and what hangs with it (the lamp's timer), off the door handle. It comes on the day and hour the preset says (`SecondSeedsDay` and `SecondSeedsHour` in `DT_GameRules`), once in a run, and waits until this line. | `NoPacket` |
@@ -100,6 +104,8 @@ Every action is one line. Words are separated by single spaces.
 
 While the naming box or the trimming is open, every other action but `saw` is refused with `NameFirst` or `TrimFirst`, and the clock keeps running, so the page keeps calling `tick`. Before `new` or `resume` everything is refused with `NotStarted`, and outside the `awake` phase with `NotAwake`.
 
+**The dark and the shut door.** Once somebody has shut the closet, `look`, `soil`, `seed`, `pour`, `lamp`, `cut`, `clear`, `pick`, `dial` and `stash` are refused with `ClosetShut`. A closet nobody ever opened refuses nothing. All of those but `pour` and `lamp`, which can be done by feel, are refused with `Dark` when neither the lamp nor the room lights the closet. In a dark room `tray`, `add`, `take`, `seal`, `packet` and `door open` are refused with `Dark` too. The room is lit by its switch, or by the window from sunrise to sunset.
+
 **Who times a hold.** The page times the gesture, the core owns the amount. For pouring the page reports time as it passes and the core turns it into water. Sealing, sleeping and counting are safety holds: the page runs the hold (`HoldSealMs`, `HoldSleepMs`, `HoldCountMs`) and then sends the one line. Holding Add or Take back at the scale is neither: the page sends one ordinary `add` or `take` for every grab, the first after `HoldGrabDelayMs` and the next every `HoldGrabEveryMs`, so the core can't tell a hold from quick taps.
 
 ## The view
@@ -110,6 +116,8 @@ While the naming box or the trimming is open, every other action but `saw` is re
   "clock":   { "minute": 1532, "day": 2, "weekday": 1, "hour": 1, "minuteOfHour": 32,
                "window": "dark", "night": true },
   "closet":  { "opened": true },
+  "light":   { "switchOn": true, "lit": true },
+  "dial":    null,
   "pot":     { "soil": true, "planted": true, "seeds": 2, "strain": "ShortNotice", "stage": "Seedling",
                "size": 0.12, "heightCm": 5.3, "budFill": 0, "droop": 0, "yellowing": 0,
                "tipBurn": 0, "legginess": 0,
@@ -117,7 +125,7 @@ While the naming box or the trimming is open, every other action but `saw` is re
                "harvest": "no" },
   "packets": { "atDoor": null, "gear": [],
                "kinds": [ { "seed": "ShortNotice", "left": 2, "can": "AlreadyPlanted" } ] },
-  "lamp":    { "heightCm": 80, "gapCm": 74.7, "intensity": 0.1, "harsh": false },
+  "lamp":    { "heightCm": 80, "gapCm": 74.7, "intensity": 0.1, "harsh": false, "on": true },
   "trays":   [ { "key": "Tray1", "kind": "stash", "product": "Plumber's Choice",
                  "where": "closet", "grams": 8.0 } ],
   "scale":   { "tray": "", "size": "Eighth", "targetGrams": 3.5, "reading": 0, "exact": false,
@@ -150,8 +158,11 @@ While the naming box or the trimming is open, every other action but `saw` is re
 | `phase` | `title` before a game starts, `awake` while playing, `summary` after a sleep until `wake`, `evicted` when the run is over. |
 | `clock` | `minute` counts game minutes from midnight at the start of day 1, like every clock in the simulation. `weekday` is 0 for Monday to 6 for Sunday. `window` is `day`, `orange` or `dark`. `night` turns true at `NightStartHour`. |
 | `packets` | Only in a run whose preset has a second packet. `atDoor` is what hangs on the door handle, such as `{ "seed": "RentParty", "seeds": 2, "gear": "Timer_Outlet" }`, or null. `kinds` is every kind of seed this run has had, the starter's first, also when its last seed is planted: `left` seeds, and `can` is empty when `seed <kind>` would work now, or the reason it wouldn't. `gear` is what came with a packet, as `DT_Items` rows. What to print on a packet is in the `seeds` of [the rules](#rules). |
-| `pot` | `seeds` counts the starter's kind only; every kind is in `packets`. `strain` is the `DT_PlantStrains` row of the plant in the pot, or empty. `stage` is `Seed`, `Seedling`, `Vegetative`, `Flowering`, `Ripe`, `Overripe` or `Dead`, and empty with nothing planted. The numbers from `size` to `legginess` are the plant model's own look (`PlantSim::FLook`), each 0 to 1 except the height. `soilWater` runs from 0, dust dry, to 1, soaked, and already includes a pour in progress. `soilLook` is `pale` below the comfort band, `dark` inside it and `soaked` above it. `rootsSoaked` means the roots have stayed too wet for a while: a damp ring under the pot. `dripping` is true while water runs out of the bottom. `harvest` is `no`, `early`, `ready` or `late`. |
-| `lamp` | `gapCm` is from the lamp down to the top of the plant, or to the soil with nothing planted. `harsh` means closer than the burn distance. |
+| `pot` | `seeds` counts the starter's kind only; every kind is in `packets`. `strain` is the `DT_PlantStrains` row of the plant in the pot, or empty. `stage` is `Seed`, `Seedling`, `Vegetative`, `Flowering`, `Ripe`, `Overripe` or `Dead`, and empty with nothing planted. The numbers from `size` to `legginess` are the plant model's own look (`PlantSim::FLook`), each 0 to 1 except the height. `soilWater` runs from 0, dust dry, to 1, soaked, and already includes a pour in progress. `soilLook` is `pale` below the comfort band, `dark` inside it and `soaked` above it. `rootsSoaked` means the roots have stayed too wet for a while: a damp ring under the pot. `dripping` is true while water runs out of the bottom. `harvest` is `no`, `early`, `ready` or `late`. Only a plant that flowers by its nights has the rest: `waitingForNight` is the two white hairs where a leaf meets the stem, on a plant that is old enough and lacks only a whole night. `nightLeaves` is new leaf among the buds after a broken night, the warning. `maleFlowers` come after two in a row, and `malesOpen` runs from 0 to 1, when they open and seed the buds. Open ones can't be picked any more. |
+| `lamp` | `gapCm` is from the lamp down to the top of the plant, or to the soil with nothing planted. `harsh` means closer than the burn distance. `on` is false in the hours the timer has it off. |
+| `closet` | `opened` is whether its door is open now. |
+| `light` | The room's own light: `switchOn`, and `lit` when that or the window lights the room. |
+| `dial` | Null until the timer is owned. Then `{ "alwaysOn", "onHour", "offHour", "can" }`: `can` is empty when it can be turned now, or the reason it can't. |
 | `trays` | Loose buds. `kind` is `stash` for the jar that was in the closet on day 1 and `harvest` for a tray you cut. `where` is `closet` or `table`. `grams` is what the tray weighs, to a tenth, without what is on the pan. `product` is empty for a harvest that has no name yet. `story` is [what the bud tells](#a-buds-story), or null. |
 | `scale` | `reading` is what the display shows: the true weight on the pan, rounded to the scale's step by the core. `exact` is true while the reading equals the target. |
 | `bags` | Sealed bags on the table. A label has the product and the size, never the weight and never whether it came out light. By the rules where the price follows the bud, `from` is the key of the tray it was filled from and `grade` the word stamped on it; otherwise both are empty. |
@@ -194,6 +205,8 @@ A cue is an object: its type under `cue`, and what it carries beside it, such as
 | `Cash` | `cents` | Cash came through the gap into the jar. |
 | `JarCount` | `cents` | The jar was counted. |
 | `Sprout` | | The seed came up while the player was awake. |
+| `NightBroken` | | A flowering plant's night was too short or had light in it. It is judged the hour the lamp comes on, and there is no cue for one judged while everybody sleeps. |
+| `MaleFlowers` | | That was one too many: it has male flowers now. |
 | `Stage` | `stage` | The plant moved to a new stage. |
 | `PotDrips` | | Water started running out of the bottom of the pot. |
 | `ScaleBeep` | | The reading reached the target. |
@@ -207,7 +220,7 @@ Sounds for the player's own actions (the soil pouring, the snip) need no cue: th
 
 ### Reasons
 
-`NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NoPacket`, `NothingPlanted`, `NothingToCut`, `NotTrimming`, `TooFast`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `NotHaggling`, and for a save that can't be read `BadSave` or `NewerSave`.
+`NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NoPacket`, `ClosetShut`, `Dark`, `NoTimer`, `NoMaleFlowers`, `NothingPlanted`, `NothingToCut`, `NotTrimming`, `TooFast`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `NotHaggling`, and for a save that can't be read `BadSave` or `NewerSave`.
 
 ## A bud's story
 
@@ -268,7 +281,7 @@ The first time a run meets a fault or a finish, the customer says it plainly and
 }
 ```
 
-`seeds` is what each packet says, the starter's first. `flowersBy` is `age` for a plant that flowers by itself and `light` for one that waits for long nights. A `light` plant only grows taller for now: nothing turns the lamp's timer yet, so it never flowers.
+`seeds` is what each packet says, the starter's first. `flowersBy` is `age` for a plant that flowers by itself and `light` for one that waits for long nights. A `light` plant only grows taller while the lamp never goes off: it needs `dial`.
 
 `tuning` is every row of [tuning.csv](tuning.csv), and before them the numbers the page needs from the game's tables, under the page's names: `PourPotSharePerSecond` and `LampStartCm`, `LampMinCm`, `LampMaxCm`, `LampStepCm` (the `WateringCan` and `Lamp_GC75` rows of `DT_Equipment`), `TrimCuts` (`Repeats` of the trim step in `DT_RecipeSteps`), and from `DT_GameRules` `PassOutHour`, `WindowDarkHour` (its `SunsetHour`), `PriceStepCents`, `NameMaxLength` (its `ProductNameMaxLength`), `PhoneRebuzzGameMinutes`, `PhoneRebuzzTimes` and `BagTextDelayGameMinutes`. `bagCents` is what a bag of that size costs at each price the slider can stop on, worked out by the selling model, so the price page never does the sum itself. `note` is the welcome note on the fridge, a [line](#lines). `jobs` is version one's rows of `DT_Achievements` that the core can count. `of` is the number to reach, or 0 where showing progress would give something away (runs in a row, "at most" jobs).
 

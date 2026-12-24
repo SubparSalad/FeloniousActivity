@@ -613,9 +613,23 @@ namespace SessionSim
 			.Real("best", Lamp.BestDistanceCm).Real("burn", Lamp.BurnDistanceCm);
 	}
 
-	FLine PlantHours(const std::string& Pot, int Hours)
+	FLine PlantHours(const std::string& Pot, int Hours, bool bLampOn, bool bRoomLight)
 	{
-		return Make(Kind::PlantHours).Text("pot", Pot).Whole("hours", Hours);
+		FLine Line = Make(Kind::PlantHours).Text("pot", Pot).Whole("hours", Hours);
+		if (!bLampOn)
+		{
+			Line.Flag("lamp", false);
+		}
+		if (bRoomLight)
+		{
+			Line.Flag("lit", true);
+		}
+		return Line;
+	}
+
+	FLine MaleFlowersPicked(const std::string& Pot)
+	{
+		return Make(Kind::MaleFlowersPicked).Text("pot", Pot);
 	}
 
 	FLine Harvested(const std::string& Pot, const std::string& Tray, float CleanShare, float TrimQuality, float GramsCut)

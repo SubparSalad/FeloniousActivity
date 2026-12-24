@@ -103,11 +103,14 @@ namespace Proto
 			Part("clock", Json.Close().Text());
 		}
 
-		Part("closet", FJson().Object().Bool("opened", R.bClosetOpened).Close().Text());
+		Part("closet", FJson().Object().Bool("opened", R.Closet.bDoorOpen).Close().Text());
+		Part("light", FJson().Object().Bool("switchOn", R.Closet.bSwitchOn).Bool("lit", RoomIsLit()).Close().Text());
+		Part("dial", !OwnsTimer() ? std::string("null") : FJson().Object().Bool("alwaysOn", R.Closet.LampOnHour == R.Closet.LampOffHour)
+			.Int("onHour", R.Closet.LampOnHour).Int("offHour", R.Closet.LampOffHour).Str("can", WhyNotSee("dial")).Close().Text());
 
 		{
 			const FRunPot& InPot = R.ThePot();
-			const PlantSim::FLook Look = InPot.bPlanted ? PlantSim::LookOf(InPot.Plant, *SeedKind(InPot.Strain).Strain, *W.PlantRules) : PlantSim::FLook();
+			const PlantSim::FLook Look = InPot.bPlanted ? PlantSim::LookOf(InPot.Plant, StrainOf(InPot), *W.PlantRules) : PlantSim::FLook();
 			const float Water = WaterWithPour();
 			const float Shown = std::clamp(Water, 0.f, 1.f);
 			const bool bCanCut = InPot.bPlanted && PlantSim::CanHarvest(InPot.Plant);
@@ -123,6 +126,8 @@ namespace Proto
 			Json.Bool("rootsSoaked", RootsSoaked());
 			Json.Bool("dripping", Held(SeatSim::EThing::Can) && Water > 1.f);
 			Json.Str("harvest", !bCanCut ? "no" : InPot.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : InPot.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
+			Json.Bool("nightLeaves", Look.bNightLeaves).Bool("maleFlowers", Look.bMaleFlowers).Fixed("malesOpen", Look.MaleFlowersOpen, LookPlaces);
+			Json.Bool("waitingForNight", Look.bWaitingForNight);
 			Part("pot", Json.Close().Text());
 		}
 
@@ -143,7 +148,7 @@ namespace Proto
 			{
 				if (R.Seeds.count(Kind.Row) != 0)
 				{
-					Json.Object().Str("seed", Kind.Row).Int("left", SeedsOf(Kind.Row)).Str("can", WhyNotSeed(Kind.Row)).Close();
+					Json.Object().Str("seed", Kind.Row).Int("left", SeedsOf(Kind.Row)).Str("can", Can("seed", WhyNotSeed(Kind.Row))).Close();
 				}
 			}
 			Json.Close().Array("gear");
@@ -161,7 +166,7 @@ namespace Proto
 			const float Gap = R.LampCm - PlantHeight();
 			FJson Json;
 			Json.Object().Fixed("heightCm", R.LampCm, 1).Fixed("gapCm", Gap, 1).Fixed("intensity", LightNow().Intensity, LookPlaces);
-			Json.Bool("harsh", Gap < W.Lamp.BurnDistanceCm);
+			Json.Bool("harsh", Gap < W.Lamp.BurnDistanceCm).Bool("on", LampIsOn());
 			Part("lamp", Json.Close().Text());
 		}
 
@@ -318,8 +323,10 @@ namespace Proto
 		{
 			Part("room", RoomJson());
 		}
-		Part("can", FJson().Object().Str("soil", WhyNotSoil()).Str("seed", WhyNotSeed(W.Starter().Row)).Str("pour", WhyNotPour()).Str("cut", WhyNotCut())
-			.Str("clear", WhyNotClear()).Str("stash", WhyNotStash()).Str("weigh", WhyNotWeigh()).Str("seal", WhyNotSeal())
+		Part("can", FJson().Object().Str("soil", Can("soil", WhyNotSoil())).Str("seed", Can("seed", WhyNotSeed(W.Starter().Row)))
+			.Str("pour", Can("pour", WhyNotPour())).Str("cut", Can("cut", WhyNotCut())).Str("clear", Can("clear", WhyNotClear()))
+			.Str("pick", Can("pick", R.ThePot().HasFlowersToPick() ? "" : "NoMaleFlowers"))
+			.Str("stash", Can("stash", WhyNotStash())).Str("weigh", Can("add", WhyNotWeigh())).Str("seal", Can("seal", WhyNotSeal()))
 			.Str("accept", WhyNotAccept()).Str("sleep", "").Close().Text());
 
 		Part("book", R.Stickers.BookJson(W.Jobs));

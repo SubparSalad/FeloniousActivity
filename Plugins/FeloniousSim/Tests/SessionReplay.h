@@ -19,11 +19,13 @@
 
 #include "CraftData.h"
 #include "EconomyData.h"
+#include "GeneticsData.h"
 #include "PlantData.h"
 
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
+#include "Growing/StrainGenetics.h"
 #include "Playtest/SessionLog.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/ProductSaveSections.h"
@@ -66,6 +68,7 @@ namespace SessionReplay
 		float BaggieSmellCut = 0.f;
 		double RealMinutesPerGameDay = 0.0;
 		std::string StarterStrain;
+		SimTest::FGeneticsData Genetics;
 		std::vector<std::string> Problems;
 	};
 
@@ -74,9 +77,10 @@ namespace SessionReplay
 	{
 		FTables Out;
 		Out.Plants = SimTest::LoadPlantData(RepoRoot + "/Data/Growing");
+		Out.Genetics = SimTest::LoadGeneticsData(RepoRoot + "/Data", Out.Plants);
 		Out.Selling = SimTest::LoadEconomyData(RepoRoot + "/Data", GameRulesRow);
 		Out.Crafts = SimTest::LoadCraftData(RepoRoot + "/Data");
-		for (const std::vector<std::string>* List : { &Out.Plants.Problems, &Out.Selling.Problems, &Out.Crafts.Problems })
+		for (const std::vector<std::string>* List : { &Out.Plants.Problems, &Out.Genetics.Problems, &Out.Selling.Problems, &Out.Crafts.Problems })
 		{
 			Out.Problems.insert(Out.Problems.end(), List->begin(), List->end());
 		}
@@ -524,7 +528,9 @@ namespace SessionReplay
 				bool bRead = true;
 				if (Id.Type == SaveSim::Section::Plant)
 				{
-					bRead = SaveSim::ReadPlant(Section, R.Pots[Id.Key], Why);
+					SaveSim::FPlantSave& Pot = R.Pots[Id.Key];
+					bRead = SaveSim::ReadPlant(Section, Pot, Why);
+					PlantSim::RestoreLine(Pot.Genes, T.Genetics.Line(Pot.StrainRow));
 				}
 				else if (Id.Type == SaveSim::Section::Batch)
 				{
@@ -620,6 +626,7 @@ namespace SessionReplay
 		{
 			Pot.bHasPlant = false;
 			Pot.Plant = PlantSim::FPlant();
+			Pot.Genes = PlantSim::FPlantGenes();
 			Pot.StrainRow = T.StarterStrain;
 		}
 
@@ -642,16 +649,22 @@ namespace SessionReplay
 			return &Found->second;
 		}
 
+		// The strain as this one plant has it: its own genes, or its strain's row.
+		PlantSim::FStrain Grown(const SaveSim::FPlantSave& Pot) const
+		{
+			const PlantSim::FStrain* Row = Strain(Pot.StrainRow);
+			return Pot.Genes.bHasGenome ? PlantSim::Express(Pot.Genes, T.Genetics.RulesRow(Pot.RulesRow)) : Row != nullptr ? *Row : PlantSim::FStrain();
+		}
+
 		float LampGap(const SaveSim::FPlantSave& Pot) const
 		{
 			const PlantSim::FRules* Rules = PlantRules(Pot.RulesRow);
-			const PlantSim::FStrain* Grown = Strain(Pot.StrainRow);
-			return Rules && Grown ? Pot.LampHeightAboveSoilCm - PlantSim::HeightCm(Pot.Plant, *Grown, *Rules) : 0.f;
+			return Rules && Strain(Pot.StrainRow) ? Pot.LampHeightAboveSoilCm - PlantSim::HeightCm(Pot.Plant, Grown(Pot), *Rules) : 0.f;
 		}
 
-		PlantSim::FLight LightOn(const SaveSim::FPlantSave& Pot) const
+		PlantSim::FLight LightOn(const SaveSim::FPlantSave& Pot, bool bTimerHasItOn = true) const
 		{
-			return PlantSim::LightAtCanopy({ Pot.LampLightOutput, Pot.LampBestDistanceCm, Pot.LampBurnDistanceCm }, Pot.bLampOn, LampGap(Pot));
+			return PlantSim::LightAtCanopy({ Pot.LampLightOutput, Pot.LampBestDistanceCm, Pot.LampBurnDistanceCm }, Pot.bLampOn && bTimerHasItOn, LampGap(Pot));
 		}
 
 		void PlayLine(const FLine& Line)
@@ -729,6 +742,7 @@ namespace SessionReplay
 					return true;
 				}
 				Pot.Plant = PlantSim::NewPlant(*Rules);
+				Pot.Genes = PlantSim::NightGenes(T.Genetics.Line(Pot.StrainRow), T.Genetics.RulesRow(Pot.RulesRow), static_cast<std::uint64_t>(Line.GameMinute));
 				Pot.bHasPlant = true;
 				const auto Seeds = R.Supplies.Seeds.find(Pot.StrainRow);
 				if (Seeds != R.Supplies.Seeds.end())
@@ -746,6 +760,15 @@ namespace SessionReplay
 				{
 					Facts.PlantsDied += Pot->Plant.Stage == PlantSim::EStage::Dead ? 1 : 0;
 					Empty(*Pot);
+				}
+				return true;
+			}
+			if (Line.Is(Kind::MaleFlowersPicked))
+			{
+				SaveSim::FPlantSave* Pot = GrowingPot(Line);
+				if (Pot != nullptr && !PlantSim::PickMaleFlowers(Pot->Plant))
+				{
+					Differ("the log has " + Words(Line) + ", and the replay's plant has none");
 				}
 				return true;
 			}
@@ -793,10 +816,16 @@ namespace SessionReplay
 					return true;
 				}
 				const PlantSim::FRules& Rules = *PlantRules(Pot->RulesRow);
+				bool bLampOn = true;
+				PlantSim::FSurroundings Around;
+				Line.GetFlag("lamp", bLampOn);
+				Line.GetFlag("lit", Around.bRoomLight);
 				for (std::int64_t Hour = 0; Hour < Hours; ++Hour)
 				{
-					const PlantSim::FLight Light = LightOn(*Pot);
-					const std::uint32_t Happened = PlantSim::AdvanceGameHour(Pot->Plant, *Strain(Pot->StrainRow), Rules, Light);
+					const PlantSim::FLight Light = LightOn(*Pot, bLampOn);
+					const std::uint32_t Happened = Pot->Genes.bHasGenome
+						? PlantSim::AdvancePlantHour(Pot->Plant, Pot->Genes, T.Genetics.RulesRow(Pot->RulesRow), Rules, Light, Around)
+						: PlantSim::AdvanceGameHour(Pot->Plant, *Strain(Pot->StrainRow), Rules, Light, Around);
 					if (Pot->Plant.Stage != PlantSim::EStage::Dead)
 					{
 						Facts.GrowingHours += 1;
@@ -833,7 +862,7 @@ namespace SessionReplay
 				{
 					Tray.ProductKey = Pot->StrainRow; // another bought strain is a product of its own
 				}
-				Tray.bHasBatch = PlantSim::Harvest(Pot->Plant, *Strain(Pot->StrainRow), *PlantRules(Pot->RulesRow), Trim, Tray.Batch);
+				Tray.bHasBatch = PlantSim::Harvest(Pot->Plant, Grown(*Pot), *PlantRules(Pot->RulesRow), Trim, Tray.Batch);
 				Grams = Tray.bHasBatch ? PlantSim::WeightGrams(Tray.Batch) : 0.f;
 				if (std::fabs(Grams - Cut.Grams) > GramsTolerance)
 				{
