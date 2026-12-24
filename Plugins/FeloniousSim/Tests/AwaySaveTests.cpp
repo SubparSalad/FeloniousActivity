@@ -14,9 +14,11 @@
 
 #include "AwayData.h"
 #include "SaveCoverageLists.h"
+#include "SaveFixtureMaker.h"
 #include "SavePlays.h"
 #include "SaveSamples.h"
 #include "SaveSystems/Away.h"
+#include "SaveTestStorage.h"
 #include "StashData.h"
 #include "TestFramework.h"
 
@@ -27,7 +29,10 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
+#include <fstream>
 #include <limits>
+#include <map>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -531,4 +536,87 @@ SIM_TEST("away save: broken values are refused, and what was loaded stays as it 
 	EXPECT_TRUE(ReadAway(WriteAway(Full), Back, Problem) && Back.Held.size() == static_cast<std::size_t>(MaxHeld) && Back.Online == MaxOnline
 		&& Back.Unserved == MaxDays * Day,
 		"a full server loads: " + Problem);
+}
+
+// ---- The frozen save ----
+
+namespace
+{
+	// AwayVersion1: one save holding the first version of section 68, from the example the stress
+	// tools start from (Tests/SaveSystems/Away.h), which gives every value something to hold.
+	SaveSim::FSections AwayVersion1Sections()
+	{
+		SaveSim::FSections Sections;
+		Sections[{ SaveSim::Section::Away, "" }] = WriteAway(SimTest::SaveSystem::Away::Example());
+		return Sections;
+	}
+}
+
+SIM_TEST("away save: the save in AwayVersion1 loads with the values it was made with")
+{
+	const char* Root = std::getenv("SIM_REPO_ROOT");
+	const std::string Folder = std::string(Root ? Root : ".") + "/Plugins/FeloniousSim/Tests/Fixtures/AwayVersion1/";
+	// Writes the file only with SAVE_FIXTURE=add and only if it isn't there (SaveFixtureMaker.h).
+	SimTest::MakeFrozenSave(Folder, &AwayVersion1Sections);
+
+	SimTest::FMemoryStorage Disk;
+	bool bRead = false;
+	Disk.Files["Run.fasave"] = SimTest::ReadHexFile(Folder + "Run.fasave.hex", bRead);
+	EXPECT_TRUE(bRead, "the save was found in " + Folder);
+	SaveSim::FLoadReport Report;
+	const SaveSim::FSections Loaded = SimTest::Reopen(Disk, &Report);
+	EXPECT_TRUE(Report.bLoaded && Report.Problem.empty() && Report.Notes.empty(), "it loads cleanly: " + Report.Problem);
+	const auto Found = Loaded.find(SaveSim::FSectionId{ SaveSim::Section::Away, "" });
+	EXPECT_TRUE(Loaded.size() == 1 && Found != Loaded.end(), "it holds the one section");
+
+	// Numbers written here, not taken from today's example: the example may change, the save can't.
+	constexpr FSec Left = 1'800'000'000;
+	FAway Away;
+	std::string Problem;
+	if (Found != Loaded.end() && ReadAway(Found->second, Away, Problem))
+	{
+		EXPECT_TRUE(Away.Online == 0 && Away.LeftAt == Left && Away.LeftDay == 12 && Away.SeenAt == Left - 90 && Away.SeenDay == 12, "when they left and were last seen");
+		EXPECT_TRUE(Away.BusinessHoursRun == 30 && Away.PoliceHoursRun == 54 && Away.BusinessCarry == 1'500 && Away.PoliceCarry == 2'700 && Away.Unserved == 100 * Hour + 45,
+			"the hours run, the part hours and the regulars' wait");
+		EXPECT_TRUE(Away.VacationDays == 7 && Away.VacationFrom == Left && Away.VacationAgainAt == Left - 26 * 24 * Hour && Away.bRaidedThisAbsence, "the vacation and the raid");
+		EXPECT_TRUE(Away.Held.size() == 2, "two warrants wait");
+		if (Away.Held.size() == 2)
+		{
+			const FHeld& Search = Away.Held[0];
+			const FHeld& Arrest = Away.Held[1];
+			EXPECT_TRUE(Search.Suspect == "Player1" && Search.Type == CaseSim::EWarrant::Search && Search.SignedAt == Left + 3 * Hour && Search.bSignedOnline && Search.bWaiting
+				&& Search.SeenAt == Left - 300 && Search.TimeOn == 420 && Search.GoneAt == 0, "the search");
+			EXPECT_TRUE(Arrest.Suspect == "Player2" && Arrest.Type == CaseSim::EWarrant::Arrest && Arrest.SignedAt == Left - 2 * Hour && !Arrest.bSignedOnline && Arrest.bWaiting
+				&& Arrest.SeenAt == 0 && Arrest.TimeOn == 120 && Arrest.GoneAt == Left - 1'200 && Arrest.ApprovedMinute == Search.ApprovedMinute + 540, "the arrest");
+		}
+		const FReport& Told = Away.Report;
+		EXPECT_TRUE(Told.bUnread && Told.AwayHours == 200 && Told.bVacation && Told.BusinessHours == 50 && Told.PoliceHours == 168 && Told.bClosed && Told.bDormant
+			&& Told.RegularsDriftPercent == 12.5f && Told.TurfLeftPercent == 37.5f, "the report's hours and what drifted");
+		EXPECT_TRUE(Told.bRaided && Told.bFullSearch && Told.CashTaken == 123'450 && Told.BagsTaken == 3 && Told.GramsTaken == 10.5f && Told.bGrowTaken && Told.bStashFound,
+			"and what the raid took");
+		EXPECT_TRUE(WriteAway(Away) == Found->second, "and it is written again byte for byte the same");
+	}
+	else
+	{
+		EXPECT_TRUE(false, "the section reads: " + Problem);
+	}
+
+	// And every value, not only the ones named above, against the list frozen with the save.
+	std::map<std::string, std::vector<std::string>> Got;
+	Got["Away"] = SimTest::InWords(Away);
+	SimTest::MakeFrozenValues(Folder, Got); // only with SAVE_FIXTURE=add and no list there yet
+	std::ifstream Expected(Folder + "Values.txt");
+	int Checked = 0;
+	for (std::string Line; std::getline(Expected, Line);)
+	{
+		const std::string Start = "Away: ";
+		if (Line.rfind(Start, 0) != 0)
+		{
+			continue;
+		}
+		const std::string Value = Line.substr(Start.size());
+		EXPECT_TRUE(std::find(Got["Away"].begin(), Got["Away"].end(), Value) != Got["Away"].end(), "it was saved with " + Value + ", and loads differently now");
+		++Checked;
+	}
+	EXPECT_TRUE(Checked == static_cast<int>(Got["Away"].size()) && Checked > 40, "Values.txt still has every line (the list is frozen with the save): " + std::to_string(Checked));
 }
