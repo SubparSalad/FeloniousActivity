@@ -406,7 +406,7 @@ namespace Proto
 		void Seal();
 		void Name(const std::string& Text);
 		void Offer(std::int64_t Number);
-		void Answer(bool bHold);
+		void Answer(EconomySim::EHaggleAnswer How);
 		void SettleBag(EconomySim::EOfferResult Result); // sold bags leave the table
 		void OpenDoor();
 		void CloseDoor();

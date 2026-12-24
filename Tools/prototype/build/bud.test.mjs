@@ -248,7 +248,7 @@ function lightBag(size, from = harvest().key) {
   send(`tray ${from}`);
   for (let i = 0; i < 400; i += 1) {
     const short = view.scale.targetGrams - view.scale.reading;
-    if (Math.abs(short - 0.7) < 0.1 || !take(core.send(`${short > 0.7 ? 'add' : 'take'} ${Math.abs(short - 0.7) > 2 ? 'handful' : Math.abs(short - 0.7) > 0.45 ? 'pinch' : 'crumb'}`)).ok) break;
+    if (Math.abs(short - 0.5) < 0.1 || !take(core.send(`${short > 0.5 ? 'add' : 'take'} ${Math.abs(short - 0.5) > 2 ? 'handful' : Math.abs(short - 0.5) > 0.45 ? 'pinch' : 'crumb'}`)).ok) break;
   }
   return take(core.send('seal')).ok;
 }
@@ -506,10 +506,13 @@ const tests = {
   'Closing the page in between changes nothing about the story'() {
     rough();
     send(`price ${DEAR}`);
-    until(() => { for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`); if (hour() >= 21) { send('sleep'); send('wake'); } return view.door.knocking; }, 'a knock', 6000);
-    send('door open');
-    send(`offer ${bag(view.door.caller.package).number}`);
-    same(view.door.caller.status, 'Haggling', 'the haggle');
+    for (let knocks = 0; knocks < 6 && view.door.caller?.status !== 'Haggling'; knocks += 1) { // some just pay
+      if (view.door.open) send('door close');
+      until(() => { for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`); if (hour() >= 21) { send('sleep'); send('wake'); } return view.door.knocking; }, 'a knock', 6000);
+      send('door open');
+      send(`offer ${bag(view.door.caller.package).number}`);
+    }
+    same(view.door.caller?.status, 'Haggling', 'the haggle');
     const before = JSON.stringify([view.trays, view.bags, view.door]);
     const save = core.exportSave();
     start(9);
@@ -541,6 +544,7 @@ const tests = {
     hangAndDry(basket().slice(-4));
     sellTo('Nadia');
     same(cues('Priced').map((cue) => JSON.stringify(cue.story.label)), [label], 'at the door');
+    sellTo('Kai'); // for the rent
     says(grow({ cutAt: minuteOf(view.clock.day + 3, 11), dry: false }));
     same(JSON.stringify(view.trays.find((tray) => tray.key === first.key).story.label), label, 'the first one, with a second beside it');
     // An hour after midnight, when the day has just changed and nobody has slept.

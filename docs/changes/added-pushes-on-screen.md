@@ -1,0 +1,3 @@
+In the browser game, customers push for less at the door with a reason that is true or a bluff, and point out a bag that is clearly thin. You hold your price, meet in the middle or let them have it. For a thin bag it's hold, or charge what it weighs. A push nobody answers counts as holding. It's step 6 of [the price at the door](../mechanics/16-the-price-at-the-door.md), and `bDiscountTries` is now on for `Phone` and `GrowersCut`.
+
+Players: Customers sometimes try to talk your price down at the door, with a reason you may or may not believe. You can hold, meet in the middle, or let them have it.

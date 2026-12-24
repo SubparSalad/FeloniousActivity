@@ -343,6 +343,10 @@ button {
   gap: 8px;
 }
 
+.haggle .pair > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
 .paste {
   width: 100%;
   padding: 10px;
