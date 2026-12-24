@@ -328,8 +328,8 @@ def can():
     """The same can as in the closet, its spout to the left."""
     tin = rig.plastic("CanBlue", (.115, .185, .27), .38)
     steel = rig.metal("CanSteel", (.60, .62, .65), .35)
-    things = load("Growing/SM_WateringCan_4L.glb", {"Graybox_Plastic": tin, "Graybox_Metal": steel}, (.40, .46, .42))
-    stand(things, (table.SPOTS["can"][0] - 4, table.SPOTS["can"][1] - 1), 197)
+    things = load("Growing/SM_WateringCan_4L.glb", {"Graybox_Plastic": tin, "Graybox_Metal": steel}, (.38, .437, .40))
+    stand(things, (table.SPOTS["can"][0] - 4, table.SPOTS["can"][1] + 8), 197)    # low enough to fill the place you tap
 
 
 BOX_SIZE = (.80, .76, .95)
