@@ -79,6 +79,7 @@ export function tableShows(ui) {
       move: spots.x(i) - BAG_AT[0],
       lines: labelLines(pile.product),
       size: capital(rules.packages.find((p) => p.row === pile.size).displayName),
+      cutDay: pile.cutDay || 0,
     })),
   };
 }
@@ -255,13 +256,17 @@ const screen = ({ lit, time }) => (wide, high) => (lit
 
 // A bag's label: the product, on one line or two, and the size. Never the weight. The product's name is
 // in Ash's hand, as on the drawn bag (art.bag, whose sizes these are).
-const label = ({ lines, size }) => (wide, high) => {
+const label = ({ lines, size, cutDay }) => (wide, high) => {
   const two = lines.length > 1;
   const longest = Math.max(1, ...lines.map((line) => line.length));
-  const name = Math.min(high * (two ? 0.37 : 0.5), (wide - 3) / (longest * 0.46));
-  const rows = two ? [0.36, 0.65] : [0.5];
+  // With a cut day under the size, everything above it moves up and closes up.
+  const rows = cutDay ? (two ? [0.25, 0.48] : [0.34]) : two ? [0.36, 0.65] : [0.5];
+  const name = Math.min(high * (two ? (cutDay ? 0.27 : 0.37) : (cutDay ? 0.42 : 0.5)), (wide - 3) / (longest * 0.46));
+  const sizeAt = cutDay ? (two ? 0.71 : 0.64) : two ? 0.92 : 0.86;
+  const small = high * (two ? (cutDay ? 0.22 : 0.27) : (cutDay ? 0.27 : 0.32));
   return lines.map((line, i) => text(wide / 2, high * rows[i], name, '#221e18', line, 'style="font-family: var(--hand)"')).join('')
-    + text(wide / 2, high * (two ? 0.92 : 0.86), high * (two ? 0.27 : 0.32), '#332c22', size, 'font-weight="600"');
+    + text(wide / 2, high * sizeAt, small, '#332c22', size, 'font-weight="600"')
+    + (cutDay ? text(wide / 2, high * 0.94, small, '#221e18', `cut day ${cutDay}`, 'style="font-family: var(--hand)"') : '');
 };
 
 // The box of baggies has its name on a paper label.

@@ -390,6 +390,28 @@ const tests = {
     same([sold.cue.result, sold.cue.paidCents], ['Sold', sold.caller.offerCents], 'taking the last offer');
   },
 
+  'A regular who would have paid more says so, once a harvest, and only of a bud with nothing wrong'() {
+    const who = () => spoken.map(bare).filter((row) => /_BudUnderpriced$/.test(row));
+    const { story } = careful();
+    const made = bag('Gram');
+    const written = core.text(story.label.lines[0]);
+    check(made.cutDay > 0 && written.includes(`day ${made.cutDay},`), `the bag says day ${made.cutDay}, the jar's label "${written}"`);
+    send(`price ${core.rules.price.minCents}`);
+    const sold = sell({ visits: 4 });
+    const said = who();
+    check(said.length > 0, `nobody said they would have paid more: ${spoken}`);
+    same(said.length, new Set(said).size, `each of them once: ${said}`);
+    check(sold.every(({ cue }) => cue.paidCents <= core.rules.price.minCents * 14), 'saying so changes nothing that is paid');
+    rough();
+    send(`price ${core.rules.price.minCents}`);
+    sell({ visits: 4 });
+    same(who(), [], 'nobody says it of a rough bud');
+    careful();
+    send(`price ${DEAR}`);
+    sell({ visits: 4, haggle: () => 'middle' });
+    same(who(), [], 'nobody says it of a price they argued over, or at a dear one');
+  },
+
   'Customers say what is wrong with a bud, or that nothing is, each of them once a harvest'() {
     for (const [make, wanted, never, visits = 4] of [
       [rough, /_Bud(Leafy|Burnt)$/, /_Bud(Good|Great)$/],

@@ -1251,6 +1251,9 @@ namespace Proto
 		const int Held = R.OfferedBag;
 		R.OfferedBag = Bag->Number;
 		EconomySim::FEvents Events;
+		// Only a price nobody pushed on can be one they'd have paid more than.
+		WouldPay = !bWeighed && Order->Haggle.Text == HaggleSim::ETextPush::None
+			? EconomySim::PaysWithoutAWord(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag)) : 0;
 		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events,
 			EconomySim::FCharm(), bWeighed ? EconomySim::EBagPrice::ByWeight : EconomySim::EBagPrice::Agreed);
 		if (Result == EconomySim::EOfferResult::BagTooLight)
@@ -1268,6 +1271,7 @@ namespace Proto
 			return;
 		}
 		Handle(Events);
+		WouldPay = 0; // only a sale made as the bag was held out, never one argued over after
 		SettleBag(Result);
 	}
 
@@ -1721,7 +1725,9 @@ namespace Proto
 			PricedCue(Speaker, "Sold", Event.Package, Asked, Event.Amount);
 			// Two lines at most: after a word about the bud, what they tell about themselves takes the place of the thanks.
 			const bool bFair = !Card.bFirstVisit && Event.BagLine != EconomySim::ELine::LightBag;
-			const bool bRemarked = RemarkAtDoor(Speaker, Mention);
+			// One who'd have paid more says that instead of how it looks.
+			const bool bRemarked = (Event.BagLine == EconomySim::ELine::None && RemarkUnderpriced(Speaker, Mention, Event.Amount))
+				|| RemarkAtDoor(Speaker, Mention);
 			if (!(bRemarked && bFair && Situation == "Thanks" && OpenUp(Speaker, Mention)))
 			{
 				Say(Speaker, Situation, Mention);

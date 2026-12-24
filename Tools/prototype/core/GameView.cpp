@@ -220,6 +220,12 @@ namespace Proto
 				{
 					Json.Bool("moldy", true);
 				}
+				// The day you cut it, for your own harvest (not a jar or a branch somebody gave you).
+				const FTray* Tray = TellsBuds() ? TrayOf(Bag) : nullptr;
+				if (Tray != nullptr && !Tray->bStash && !IsGift(*Tray) && Tray->Cut > 0)
+				{
+					Json.Int("cutDay", EconomySim::DayOf(Tray->Cut));
+				}
 				Json.Fixed("grams", Bag.Bag.ShownGrams, 1).Close(); // what your scale said, which is all you know
 			}
 			Part("bags", Json.Close().Text());
