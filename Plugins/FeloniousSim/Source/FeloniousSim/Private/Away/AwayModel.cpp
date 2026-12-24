@@ -71,12 +71,15 @@ namespace AwaySim
 		// any whole hours the server hadn't run yet. Never more than the window holds.
 		FSec Unrun(FSec Carry, FSec Ran, int Done, FSec Window)
 		{
-			return std::clamp<FSec>(std::clamp<FSec>(Carry, 0, MaxDays * SecondsPerDay) + Ran - static_cast<FSec>(std::max(Done, 0)) * SecondsPerHour, 0,
-				std::max<FSec>(Window, 0));
+			const FSec Most = std::clamp<FSec>(Window, 0, MaxDays * SecondsPerDay);
+			return std::clamp<FSec>(std::clamp<FSec>(Carry, 0, Most) + Ran - static_cast<FSec>(std::max(Done, 0)) * SecondsPerHour, 0, Most);
 		}
-		int Take(FSec Ran, FSec Carry, int& Done)
+		// A save can say more was left unrun than the window holds. It is read as the window, so a
+		// damaged save can't hand out years of hours at once, or count past what a save holds.
+		int Take(FSec Ran, FSec Carry, FSec Window, int& Done)
 		{
-			const int Hours = static_cast<int>((std::clamp<FSec>(Carry, 0, MaxDays * SecondsPerDay) + Ran) / SecondsPerHour);
+			const FSec Most = std::clamp<FSec>(Window, 0, MaxDays * SecondsPerDay);
+			const int Hours = static_cast<int>(std::min<FSec>((std::clamp<FSec>(Carry, 0, Most) + Ran) / SecondsPerHour, MaxDays * 24));
 			const int New = std::max(Hours - Done, 0);
 			Done += New;
 			return New;
@@ -122,6 +125,56 @@ namespace AwaySim
 		}
 
 		// The server is up now.
+		// The same for the selling side: every day and minute it keeps moves on by whole days, so an
+		// order agreed for six o'clock still knocks at six, a bill has as many days left, and nobody
+		// forgot more than they had. 0 stands for "none" in most of them, and stays 0.
+		void MoveClock(EconomySim::FEconomy& Economy, int Days)
+		{
+			const std::int64_t By = static_cast<std::int64_t>(Days) * EconomySim::MinutesPerDay;
+			const auto Later = [By](std::int64_t& AtMinute) { AtMinute += AtMinute > 0 ? By : 0; };
+			const auto LaterDay = [Days](int& OnDay) { OnDay = OnDay > 0 ? static_cast<int>(std::min<std::int64_t>(static_cast<std::int64_t>(OnDay) + Days, MaxDay)) : OnDay; };
+			auto& [Minute, Cash, PricePerGram, Customers, Orders, Bills, Today, Yesterday, NextOrderId, RandomState, bEvicted, RegularsRandomState,
+				Regulars] = Economy;
+			Minute += By;
+			for (auto& Order : Orders)
+			{
+				auto& [Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice, MiddlePrice, KnockMinute,
+					bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls] = Order;
+				Later(TextMinute);
+				Later(VisitMinute);
+				Later(LeaveMinute);
+				Later(KnockMinute);
+			}
+			for (auto& Bill : Bills)
+			{
+				auto& [NextDueDay, DaysLate] = Bill;
+				NextDueDay = static_cast<int>(std::min<std::int64_t>(static_cast<std::int64_t>(NextDueDay) + Days, MaxDay)); // day 0 or before is a day too
+			}
+			for (EconomySim::FDayLedger* Ledger : { &Today, &Yesterday })
+			{
+				auto& [Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid, CustomersSick,
+					PreRollsSold] = *Ledger;
+				LaterDay(Day);
+			}
+			for (auto& Regular : Regulars)
+			{
+				auto& [Trust, Memories, bHasBought, LastPaidPerGram, LastGrade, Owed, bAskedCreditThisWeek, bIntroduced, IntroducedDay, SickMinute, WellDay,
+					SampleMinute, SampleGrade, bElsewhere] = Regular;
+				LaterDay(IntroducedDay);
+				Later(SickMinute);
+				LaterDay(WellDay);
+				Later(SampleMinute);
+				for (auto& Memory : Memories)
+				{
+					auto& [Event, HappenedMinute, Strength, Detail, LastSaidInTextDay, LastSaidAtDoorDay] = Memory;
+					Later(HappenedMinute);
+					LaterDay(LastSaidInTextDay);
+					LaterDay(LastSaidAtDoorDay);
+				}
+			}
+			// A customer's urge and budget, the ledgers' sums and the dice hold no time.
+		}
+
 		void Seen(FAway& Away, FSec Now)
 		{
 			Away.SeenAt = std::max(Away.SeenAt, Now);
@@ -176,18 +229,31 @@ namespace AwaySim
 				&& Held.SignedAt <= Away.VacationFrom + Away.VacationDays * SecondsPerDay;
 		}
 
+		// The target's ten minutes back are used up: police were coming live.
+		bool GraceUsed(const FRules& Rules, const FHeld& Held)
+		{
+			return Held.bWaiting && Held.TimeOn >= Seconds(Rules.LoginGraceMinutes, 60);
+		}
 		bool SearchWaits(const FRules& Rules, const FAway& Away, const FHeld& Held, FSec Now)
 		{
-			// Nobody is on. Whether the crew still counts as on for a few minutes doesn't matter to a
-			// warrant that has already waited for them: stepping in for a second every quarter of
-			// an hour would otherwise hold it off for good.
-			return Held.Type == CaseSim::EWarrant::Search && Held.bWaiting && Rules.PaperRaids > 0.f && !Away.bRaidedThisAbsence
-				&& Away.Online == 0 && Away.LeftAt > 0 && Since(Held.SignedAt, Now) >= Seconds(Rules.WarrantWaitHours, SecondsPerHour);
+			if (Held.Type != CaseSim::EWarrant::Search || !Held.bWaiting || Rules.PaperRaids <= 0.f || Away.bRaidedThisAbsence || Away.Online != 0
+				|| Away.LeftAt <= 0 || Since(Held.SignedAt, Now) < Seconds(Rules.WarrantWaitHours, SecondsPerHour))
+			{
+				return false;
+			}
+			// Nobody is on, and the warrant has waited its day.
+			// - Nobody has been back since it began waiting: the home is searched now. Whether the
+			//   crew still counts as on for a few minutes doesn't matter, or stepping in for a second
+			//   every quarter of an hour would hold it off for good.
+			// - Somebody was back, and their ten minutes weren't up: a dropped connection isn't an
+			//   empty home. Police wait until the crew counts as away.
+			// - Their ten minutes were up and police were coming: logging out at the door doesn't
+			//   make it a lighter raid. It is searched now, and in full (OnEmptyHome).
+			return Held.TimeOn <= 0 || GraceUsed(Rules, Held) || !CountsOnline(Away, Rules, Now);
 		}
-
 		EServe OnEmptyHome(const FRules& Rules, const FHeld& Held)
 		{
-			return Held.bSignedOnline && Rules.FullSearchIfSignedOnline > 0.f ? EServe::FullSearch : EServe::Paper;
+			return (Held.bSignedOnline && Rules.FullSearchIfSignedOnline > 0.f) || GraceUsed(Rules, Held) ? EServe::FullSearch : EServe::Paper;
 		}
 	}
 
@@ -233,6 +299,7 @@ namespace AwaySim
 		Away.LeftDay = DayKept(Day);
 		Away.BusinessHoursRun = 0;
 		Away.PoliceHoursRun = 0;
+		Away.bRaidedThisAbsence = false; // a new absence, however short the last one was
 		Away.VacationFrom = Away.VacationDays > 0 ? Now : 0;
 		for (FHeld& Held : Away.Held)
 		{
@@ -265,7 +332,7 @@ namespace AwaySim
 			// from the last absence: only a sale ends the wait (ServedRegulars), or dealers who were
 			// left to serve them while the businesses ran. The vacation comes first, then the
 			// businesses run, then they shut.
-			const bool bServed = bDealers && Absence.Business > 0;
+			const bool bServed = bDealers && Absence.Business >= SecondsPerHour; // the dealers worked an hour of it at least
 			const FSec Most = MaxDays * SecondsPerDay;
 			const FSec Waited = std::clamp<FSec>(Away.Unserved, 0, Most);
 			const FSec WaitedOn = std::min(Waited + (bServed ? Absence.Vacation : Absence.Away), Most);
@@ -365,6 +432,14 @@ namespace AwaySim
 			// And nobody is home to answer for it, so they count as away at once: no robbing the
 			// stash and no live raid in the quarter of an hour somebody who logs out is still "there".
 			Away.LeftAt = std::max<FSec>(Now - Seconds(Rules.OfflineAfterMinutes, 60), 1);
+			// But they were home a moment ago, and can't be back before the server is. A search
+			// that was waiting for them isn't served on paper before they have had as long to
+			// come back as anybody whose connection dropped.
+			const FSec Soonest = Later(Now, Seconds(Rules.OfflineAfterMinutes, 60)) - Seconds(Rules.WarrantWaitHours, SecondsPerHour);
+			for (FHeld& Held : Away.Held)
+			{
+				Held.SignedAt = std::clamp<FSec>(std::max(Held.SignedAt, Soonest), 0, Now);
+			}
 		}
 		Seen(Away, Now);
 	}
@@ -443,7 +518,7 @@ namespace AwaySim
 		{
 			return 0; // somebody is on: what earlier absences left unrun waits for the next one
 		}
-		return Take(AbsenceAt(Away, Rules, Now, true).Business, Away.BusinessCarry, Away.BusinessHoursRun);
+		return Take(AbsenceAt(Away, Rules, Now, true).Business, Away.BusinessCarry, Seconds(Rules.RunWindowDays, SecondsPerDay), Away.BusinessHoursRun);
 	}
 
 	int TakePoliceHours(FAway& Away, const FRules& Rules, FSec Now)
@@ -458,7 +533,7 @@ namespace AwaySim
 		{
 			return 0;
 		}
-		return Take(AbsenceAt(Away, Rules, Now, true).Police, Away.PoliceCarry, Away.PoliceHoursRun);
+		return Take(AbsenceAt(Away, Rules, Now, true).Police, Away.PoliceCarry, Seconds(Rules.RunWindowDays, SecondsPerDay), Away.PoliceHoursRun);
 	}
 
 	EconomySim::FSetup SetupForAwayHours(const EconomySim::FSetup& Setup)
@@ -685,6 +760,15 @@ namespace AwaySim
 		return Look;
 	}
 
+	void Forget(FAway& Away, const std::string& Suspect)
+	{
+		const auto Found = FindHeld(Away, Suspect);
+		if (Found != Away.Held.end())
+		{
+			Away.Held.erase(Found);
+		}
+	}
+
 	bool OwedOnLeaving(const EconomySim::FEconomy& Economy, int LeftDay)
 	{
 		return LeftDay > 0 && std::any_of(Economy.Bills.begin(), Economy.Bills.end(),
@@ -706,11 +790,7 @@ namespace AwaySim
 		{
 			// Whole days are skipped only for a crew that was away. A short drop is all run.
 			const int Days = Back.bWasAway ? static_cast<int>(std::min<std::int64_t>(Behind / EconomySim::MinutesPerDay, MaxDay)) : 0;
-			Economy.Minute += Days * EconomySim::MinutesPerDay;
-			for (EconomySim::FBillState& Bill : Economy.Bills)
-			{
-				Bill.NextDueDay = static_cast<int>(std::min<std::int64_t>(static_cast<std::int64_t>(Bill.NextDueDay) + Days, MaxDay));
-			}
+			MoveClock(Economy, Days);
 			if (Economy.Minute < ServerMinute)
 			{
 				EconomySim::AdvanceTo(Economy, bSheltered ? SetupForAwayHours(Setup) : Setup, ServerMinute, OutEvents);

@@ -719,6 +719,51 @@ SIM_TEST("away: more suspects than there is room for wait, and nobody's warrant 
 		"and a file with no name is nobody's");
 }
 
+SIM_TEST("away: a raid during a short drop doesn't make the next absence search-proof")
+{
+	FAway Away = AllGone(Start);
+	CaseSim::FCase File = Case();
+	Sign(File);
+	Step(Away, Rules(), "p1", false, File, Start + Hour);
+	const FSec Due = Start + 26 * Hour;
+	Joined(Away, Rules(), Due, 10, false); // on for no time at all, so no grace has begun
+	Left(Away, Rules(), Due, 10);
+	FHouse House;
+	EXPECT_TRUE(Step(Away, Rules(), "p1", false, File, Due + 1) == EServe::Paper, "the search is served a second after they dropped");
+	EXPECT_TRUE(House.Serve(Away, File, EServe::Paper, Due + 1).bServed, "on paper");
+	Joined(Away, Rules(), Due + 2, 10, false); // back before they ever counted as away
+	Left(Away, Rules(), Due + 3, 10);
+	CaseSim::AdvanceGameHour(File, CaseRules());
+	Sign(File); // a new warrant, an hour later
+	Step(Away, Rules(), "p1", false, File, Due + Hour);
+	EXPECT_TRUE(Step(Away, Rules(), "p1", false, File, Due + 26 * Hour) == EServe::Paper, "the next warrant is due in the next absence");
+	EXPECT_TRUE(House.Serve(Away, File, EServe::Paper, Due + 26 * Hour).bServed, "and served");
+}
+
+SIM_TEST("away: police forget a suspect who has left the crew for good")
+{
+	FAway Away = AllGone(Start);
+	CaseSim::FCase File = Case();
+	Sign(File);
+	Step(Away, Rules(), "p1", false, File, Start + Hour);
+	Step(Away, Rules(), "p2", false, File, Start + Hour);
+	Forget(Away, "p1");
+	Forget(Away, "nobody");
+	EXPECT_TRUE(Away.Held.size() == 1 && Away.Held[0].Suspect == "p2", "their place is free, and nobody else's is touched");
+}
+
+SIM_TEST("away: more unrun time than the window holds is read as the window")
+{
+	FAway Away = AllGone(Start);
+	Away.PoliceCarry = static_cast<FSec>(MaxDays) * Day; // what a damaged save can say
+	Away.BusinessCarry = static_cast<FSec>(MaxDays) * Day;
+	const int Police = TakePoliceHours(Away, Rules(), Start + Hour);
+	const int Business = TakeBusinessHours(Away, Rules(), Start + Hour);
+	EXPECT_TRUE(Police == 7 * 24 + 1 && Business == 7 * 24 + 1, "a week and the hour that passed, not ten years: " + std::to_string(Police));
+	Joined(Away, Rules(), Start + Hour, 10, false);
+	EXPECT_TRUE(Away.PoliceCarry < Hour && Away.BusinessCarry < Hour && Away.PoliceHoursRun <= MaxDays * 24, "and what is kept after it is back in bounds");
+}
+
 SIM_TEST("away: a day no save could hold is never kept")
 {
 	FAway Away = OneOn();

@@ -648,6 +648,7 @@ namespace
 			AbsencePolice = 0;
 			BillsAtLeaving = Economy.Bills;
 			LeftDay = Today();
+			Raids = 0; // one raid an absence, however short the absence
 		}
 
 		void Join(int Who, bool bDealers)

@@ -30,7 +30,8 @@
 //      jumps over those would let a well-timed absence skip them for good.
 //
 // Time the server itself was down is not time: AfterLoad moves every clock here past it, so
-// nobody loses a day they couldn't have logged in on.
+// nobody loses a day they couldn't have logged in on. When the server itself stops, it doesn't
+// call Left for the players it drops: they didn't leave, and AfterLoad works out the rest.
 //
 // Still the server's to do when these rules are switched on: the crew's other clocks (staff,
 // fronts, property) come back the same way, whole days skipped and the rest run; and Joined
@@ -269,6 +270,10 @@ namespace AwaySim
 	// What the server runs those business hours with: the same setup, except that nobody is
 	// evicted while they're away.
 	EconomySim::FSetup SetupForAwayHours(const EconomySim::FSetup& Setup);
+
+	// A member left the crew for good, or their case file is gone: police hold nothing here for
+	// them any more. Otherwise their place among the MaxHeld is never given back.
+	void Forget(FAway& Away, const std::string& Suspect);
 
 	// A bill that was already overdue on the day the crew left (Away.LeftDay) is still unpaid.
 	// They were on while it was, and left it unpaid, so the absence doesn't shelter them from it:
