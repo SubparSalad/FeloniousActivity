@@ -387,9 +387,11 @@ export function momentsOf(data) {
         outcome(step, `${who} offered ${dollars(said.cents)}`, open?.ask ? [`The price was ${dollars(open.ask)}. Halfway is ${dollars(open.middle)}.`] : []);
         return;
       }
+      case 'Sale.Extra.Refused': outcome(step, `${who} won't pay for the extra`, [`You asked ${dollars(said.cents)}.`]); return;
+      case 'Sale.Push.Settled': outcome(step, `${who} agreed by text`, [`The price is ${dollars(said.cents)}.`]); return;
       case 'Sale.Haggle.Answered':
         order.opened = true;
-        start(step, 'did', said.answer === 'hold' ? 'Held the price' : `Met ${who} halfway`);
+        start(step, 'did', said.answer === 'hold' ? 'Held the price' : said.answer === 'theirs' ? `Took ${who}'s price` : `Met ${who} halfway`);
         return;
       case 'Sale.Completed':
         outcome(step, `${who} paid ${dollars(said.cents)}${said.credit === 'yes' ? ' on credit' : ''}`,
