@@ -33,7 +33,8 @@ class Node {
   set innerHTML(html) { this.children = []; }
   set textContent(text) { this.text = text; }
   querySelector(query) {
-    const [, key, value] = /\[data-([a-z]+)="?([^"\]]+)"?\]/.exec(query);
+    const [, key, value] = /\[data-([a-z]+)="?([^"\]]+)"?\]/.exec(query) ?? [];
+    if (!key) return null;
     const find = (node) => node.children.reduce((found, c) => found ?? (c.dataset[key] === value ? c : find(c)), null);
     // The drawing's parts are written as markup, which this page doesn't read: each is made when first asked for.
     return find(this) ?? (key === 'part' ? this.appendChild(Object.assign(new Node('g'), { dataset: { part: value } })) : null);
@@ -41,7 +42,7 @@ class Node {
   addEventListener() {}
 }
 let resize = [];
-globalThis.document = { head: new Node('head'), createElement: (tag) => new Node(tag), createElementNS: (space, tag) => new Node(tag), getElementById: () => null, documentElement: new Node('html') };
+globalThis.document = { head: Object.assign(new Node('head'), { append() {} }), createElement: (tag) => new Node(tag), createElementNS: (space, tag) => new Node(tag), getElementById: () => null, documentElement: new Node('html') };
 globalThis.window = { ResizeObserver: true, addEventListener() {} };
 globalThis.ResizeObserver = class { constructor(run) { resize.push(run); } observe() {} };
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '1' });
@@ -53,6 +54,8 @@ const { createRoom } = await web('room.js');
 const { createCloset } = await web('closet.js');
 const { default: feed } = await web('parts/feed.js');
 const { createDrying } = await web('drying.js');
+const { default: potlift } = await web('parts/potlift.js');
+const { default: planttag } = await web('parts/planttag.js');
 
 // The room's size under the strip on a 390 by 844, a 360 by 640 and a 320 by 568 screen, then what is
 // left of it with the bar for what you hold under it.
@@ -89,8 +92,10 @@ for (const [width, height] of ROOMS) {
     for (const [what, more, held] of plants) {
       resize = [];
       const app = { game: {}, send: () => ({ ok: true }), toast() {}, draw() {} };
-      const closet = createDrying(app.game, { screens: () => ({}), free: () => true, failed() {} })
-        .closet(feed(app).scenes.closet(createCloset(app.game)));
+      // The closet with what adds things on or near its floor, as the page puts it together.
+      const closet = [planttag, potlift].reduce((scene, part) => part(app).scenes.closet(scene),
+        createDrying(app.game, { screens: () => ({}), free: () => true, failed() {} })
+          .closet(feed(app).scenes.closet(createCloset(app.game))));
       const host = new Node('div');
       Object.assign(host, { clientWidth: width, clientHeight: height, scrollLeft: 0, scrollTo() {}, parentElement: Object.assign(new Node('div'), { clientHeight: height }) });
       const settings = { textScale: () => text, showsHint: () => true, hintMode: () => 'All', holdMode: () => 'Hold', countUse() {} };

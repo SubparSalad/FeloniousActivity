@@ -50,11 +50,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     signatures: new Map(),
     reasons: new Map(),   // thing id -> time its reason chip goes away
     armed: null,          // press on and off: { id, until }
+    dragging: null,       // the id of the thing being dragged
     running: null,        // a long hold in progress: { thing, stop }
     textScale: 1,
     scale: 1,             // screen pixels to one scene unit
   };
-  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, words, chips, glow, above }
+  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, words, chips, glow, above, shifts }
 
   host.innerHTML = '';
   strip.innerHTML = '';
@@ -80,7 +81,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     // Chips drawn after the ringed one go over its ring, as they would in one picture.
     const above = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', class: 'chips above', 'aria-hidden': 'true', 'pointer-events': 'none' }, section);
     host.appendChild(section);
-    parts.set(scene.id, { scene, section, svg, art, under, hots, words, chips, glow, above });
+    parts.set(scene.id, { scene, section, svg, art, under, hots, words, chips, glow, above, shifts: new Map() });
 
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -159,6 +160,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   };
   if (window.ResizeObserver) new ResizeObserver(keep).observe(frame);
   else { window.addEventListener('resize', keep); keep(); }
+
+  // Hints keep off the goal strip and the bar, so they are placed again when either changes size.
+  if (window.ResizeObserver) {
+    const again = new ResizeObserver(() => { state.signatures.clear(); if (state.ui) update(state.ui); });
+    for (const id of ['goalstrip', 'handbar']) { const over = document.getElementById(id); if (over) again.observe(over); }
+  }
 
   // ---- Drawing ----
 
@@ -270,10 +277,16 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       // A chip stands on its spot and grows upward, or hangs under `chipUnder` and grows downward.
       // The bar for what you hold has its own room below.
       const wantY = Math.max(4, thing.chipUnder ? Math.min(thing.chipUnder, SCENE_H - height) : Math.min(cy, SCENE_H) - height);
+      // A hint under your finger, or waiting for the second press, keeps its place beside its
+      // spot: looked for again, it could jump away from the finger or against the drag.
+      const inHand = state.dragging === thing.id || state.running?.thing.id === thing.id || (state.armed?.id === thing.id && state.armed.until > performance.now());
+      const shift = inHand && part.shifts.get(thing.id);
       // A moved hint doesn't go further under the goal strip or the bar than its own spot is.
-      const [left, top] = placeChip([wantX, wantY, width, height], hits, [...boxes.values()], {
-        left: 4, right: SCENE_W - 4, top: Math.min(wantY, edges.top), bottom: Math.max(wantY + height, edges.bottom),
-      });
+      const [left, top] = shift ? [Math.max(4, Math.min(SCENE_W - width - 4, wantX + shift[0])), wantY + shift[1]]
+        : placeChip([wantX, wantY, width, height], hits, [...boxes.values()], {
+          left: 4, right: SCENE_W - 4, top: Math.min(wantY, edges.top), bottom: Math.max(wantY + height, edges.bottom),
+        }, hits[index]);
+      part.shifts.set(thing.id, [left - wantX, top - wantY]);
       rect.setAttribute('x', left);
       rect.setAttribute('y', top);
       rect.setAttribute('width', width);
@@ -539,11 +552,14 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       event.preventDefault();
       const startX = event.clientX;
       const startY = event.clientY;
+      state.dragging = thing.id;
       if (thing.onDragStart) thing.onDragStart();
       follow(event, {
         move: (e) => { if (thing.onDrag) thing.onDrag((e.clientX - startX) / state.scale, (e.clientY - startY) / state.scale); },
         end: (e, far) => {
           if (far > 4) settings.countUse(thing.hintKey || thing.id);
+          state.dragging = null;
+          state.signatures.clear(); // its hint finds its place again
           if (thing.onDragEnd) thing.onDragEnd();
           refresh();
         },

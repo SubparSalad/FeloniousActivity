@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const folder = resolve(process.argv[2] || 'Tools/prototype/web');
-const { placeChip, MOST_HIDDEN } = await import(pathToFileURL(`${folder}/chips.js`));
+const { placeChip, gap, MOST_HIDDEN, NEAR } = await import(pathToFileURL(`${folder}/chips.js`));
 const { toastBottom } = await import(pathToFileURL(`${folder}/parts/toast.js`));
 
 const ROOM = { left: 4, right: 356, top: 60, bottom: 560 };
@@ -44,6 +44,14 @@ const inside = ([x, y, w, h]) => x >= ROOM.left && x + w <= ROOM.right && y >= R
   const at = placeChip([100, 66, 80, 24], [thing], [], ROOM);
   assert.ok(inside(at), `went to ${at}`);
   assert.ok(hidden(at, thing) <= MOST_HIDDEN);
+}
+
+// It doesn't wander off to a clear spot that is nearer somebody else's thing.
+{
+  const own = [160, 300, 44, 44];
+  const crowd = [own, [0, 220, 360, 80], [0, 344, 360, 80], [0, 300, 160, 44]];
+  const at = placeChip([150, 290, 70, 24], crowd, [], ROOM, own);
+  assert.ok(gap(...at, own) <= NEAR, `went ${gap(...at, own)} from its thing`);
 }
 
 // With nowhere clear, it still answers a box inside the room.
