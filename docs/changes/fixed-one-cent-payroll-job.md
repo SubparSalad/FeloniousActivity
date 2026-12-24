@@ -1,1 +1,0 @@
-A crew member now counts as having a real job on paper only if none of their latest pay week was cash ([the crew](../crew.md), Update 2, not in the game yet). Before, their last payment decided it, so a week paid in cash with one cent through payroll counted as a job.

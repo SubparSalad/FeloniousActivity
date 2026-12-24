@@ -1,1 +1,0 @@
-A research page compares eight books about cannabis, and recent studies of autoflowering plants, with the game: what it already gets right, the one rule that is wrong (what makes a plant flower), and ideas for later, in [docs/research/cannabis-books.md](../research/cannabis-books.md).

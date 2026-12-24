@@ -1,3 +1,0 @@
-The grower's cut has a design for how its eight must-haves play as one grow, in [the perfect weed simulator](../proposals/perfect-weed-simulator.md#one-grow-as-it-plays) (design version 2), and the opening week was measured again with all eight switched on. As the numbers stand careful growing pays nothing: the careful grower ends the first week with $104 in place of $171, and cured bud sells for the same as bud dried by the lamp. So the price that follows the bud is built first, and the cut is built and played in the browser prototype in eight slices before any of it is built in Unreal. Nothing is built by this change.
-
-Coming: bud that sells for what it is. Dry it slowly, cure it in a jar, and your regulars notice.

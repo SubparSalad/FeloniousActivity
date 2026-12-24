@@ -1,1 +1,0 @@
-`bash Tools/replay-session.sh --walk` gives every log a page of its own, where `F1.log` and `F1` used to share one and the second replaced the first. The log of `--example` is kept in `Saved/Playtest/examples`, so the file its report names is still there afterwards, and the example's walk page goes beside it.
