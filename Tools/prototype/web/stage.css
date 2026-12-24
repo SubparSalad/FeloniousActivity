@@ -245,3 +245,16 @@
     transition: none;
   }
 }
+
+/* A plant waiting for long nights: two white hairs where a leaf meets the stem. */
+.male-bunch.white-hairs span {
+  width: 1.4px;
+  height: 7px;
+  margin: -7px 0 0 -0.7px;
+  border-radius: 1px;
+  background: #f7f5e8;
+  transform-origin: 50% 100%;
+  transform: rotate(-24deg);
+}
+.male-bunch.white-hairs span:nth-child(2) { left: 1px; top: 0; transform: rotate(28deg); }
+.male-bunch.white-hairs span:nth-child(3) { display: none; }

@@ -1,0 +1,19 @@
+/* The outlet timer's screen (parts/dial.js). */
+.dial-screen .screen-body { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.dial-ring { width: min(64vw, 240px); flex: 0 0 auto; touch-action: none; }
+.dial-ring .track { fill: none; stroke: #3b404a; stroke-width: 14; }
+.dial-ring .lit { fill: none; stroke: #f2c14e; stroke-width: 14; }
+.dial-ring .ticks { stroke: #8d95a2; stroke-width: 1.5; }
+.dial-ring .names { fill: #aab2be; font-size: 11px; text-anchor: middle; }
+.dial-ring .now { stroke: #e8ecf2; stroke-width: 2; stroke-linecap: round; }
+.dial-ring .tab { cursor: grab; text-anchor: middle; font-size: 15px; }
+.dial-ring .tab .grab { fill: transparent; }
+.dial-ring .tab .knob { fill: #f4f1e8; stroke: #22252b; stroke-width: 2; }
+.dial-ring .tab text { fill: #22252b; pointer-events: none; }
+.dial-ring .tab.idle { opacity: 0.45; }
+.dial-says { margin: 0; text-align: center; }
+.dial-row { display: flex; align-items: center; gap: 10px; width: min(100%, 320px); }
+.dial-row span { flex: 1; }
+.dial-row strong { min-width: 72px; text-align: center; }
+.dial-row .btn { min-width: 48px; min-height: 48px; }
+.dial-screen [data-always] { width: min(100%, 320px); }

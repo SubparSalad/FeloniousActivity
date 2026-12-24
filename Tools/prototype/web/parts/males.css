@@ -1,0 +1,6 @@
+/* The close look for male flowers (parts/males.js). */
+.males-screen .screen-body { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.males-look { width: min(92vw, 360px); flex: 0 1 auto; min-height: 0; touch-action: manipulation; }
+.males-look .male { cursor: pointer; }
+.males-look .male .grab { fill: transparent; }
+.males-left { margin: 0; }

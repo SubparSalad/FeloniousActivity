@@ -111,6 +111,19 @@ function lessonGoal(view) {
 // leaves only hang once the plant has suffered, and buds past their best are worth less already, so
 // somebody who reads the plant is always ahead of the strip.
 const HANGS = 0.3; // of the leaves' whole way down: from here on anybody can see it
+// The timer and the dark hours, each named once, the first time it matters, and never when.
+// view.dial is null until the timer is in.
+function nightGoal(view, page, goal) {
+  const { pot, dial, lamp, closet } = view;
+  if (pot.maleFlowers) return goal('males', 'Male flowers. Pick them off', 'closet', 'males');
+  if (!dial || !pot.planted) return null;
+  const young = ['Seed', 'Seedling'].includes(pot.stage);
+  if (pot.strain === 'RentParty' && young && dial.alwaysOn) return goal('dial', 'Maui Wowie flowers on long nights. There is the timer', 'closet', 'timer');
+  if (pot.strain === 'ShortNotice' && young && !dial.alwaysOn) return goal('dial', 'Northern Lights flowers by age. The lamp can stay on', 'closet', 'timer');
+  if (pot.strain === 'RentParty' && lamp.on === false && closet.opened && !page.shutOnce) return goal('shut', 'The lamp is off. Shut the closet to keep the dark', 'closet', 'closet-shut');
+  return null;
+}
+
 function rescueGoal({ pot }, page, goal) {
   if (!pot.planted || pot.stage === 'Dead') return null;
   // Only over pale soil. Leaves hang from too much water as well, and then there is only waiting.
@@ -151,7 +164,9 @@ export function nextGoal(ui) {
   }
   if (door.knocking) return goal('knock', "Somebody's at the door", 'door', 'door');
 
-  if (!view.closet.opened) return carry();
+  // A closet that was never opened holds the stash. Once the timer is in, shut is a choice.
+  const shut = !view.closet.opened;
+  if (shut && (day1 || !view.dial)) return carry();
 
   // The first minute, in the order that gets a seed in the ground.
   const soil = () => (!pot.soil ? goal('soil', 'Fill the pot with soil', 'closet', page.held === 'soil' ? 'pot' : 'soil') : null);
@@ -168,7 +183,10 @@ export function nextGoal(ui) {
     return view.trays.some((t) => t.kind === 'stash' && t.where === 'closet' && t.grams > 0)
       ? carry() : null;
   };
-  const chores = () => soil() || seed() || clear() || water() || stash();
+  const chores = () => {
+    const chore = soil() || seed() || clear() || water() || stash();
+    return chore && shut && chore.spot === 'closet' ? carry() : chore;
+  };
   const texted = orders.find((o) => o.status === 'Texted');
   const answer = () => (texted ? goal('answer', `Answer ${nameOf(ui, texted.customer)}'s text`, 'table', 'phone') : null);
   // At a phone's pace the first customer comes soon after their text, so saying yes doesn't wait for chores.
@@ -186,8 +204,8 @@ export function nextGoal(ui) {
   if (toBag) return goal('bag', `Bag ${sizeOf(ui, toBag.package)} for ${nameOf(ui, toBag.customer)} by ${core.clockText(toBag.visitMinute)}`, 'table', 'scale');
 
   // A plant that hangs lives for hours yet, so it comes after whatever has a time on it.
-  const rescue = rescueGoal(view, page, goal);
-  if (rescue) return rescue;
+  const rescue = rescueGoal(view, page, goal) || nightGoal(view, page, goal);
+  if (rescue) return rescue.spot === 'closet' && shut ? carry() : rescue;
 
   // The bud after the phone and the scale, which have a time on them.
   const lesson = lessonGoal(view);

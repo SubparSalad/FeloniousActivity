@@ -213,6 +213,12 @@ export function plantParts(look, detail = 'full') {
       }
     }
   }
+  // Waiting for long nights: two white hairs where a leaf meets the stem, among the small extras
+  // that males.push holds.
+  if (look.waitingForNight && !flowering && !dead) {
+    const node = stemAt(0.84);
+    males.push({ id: 'w-hairs', in: '', x: round(node.x + 3), y: round(node.y), hairs: true });
+  }
   if (flowering && !dead) {
     // The main bud at the top, the part a grower watches.
     const top = stemAt(0.97);

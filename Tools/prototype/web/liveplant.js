@@ -206,7 +206,8 @@ export function createLivePlant(sheet, detail = 'full') {
         else { const made = pictures.of(p); if (made.url) wear(made.url); else made.ready.then(wear); }
       }
     } else if (p.kind === 'male') {
-      have.box.classList.toggle('burst', p.open);
+      have.box.classList.toggle('burst', Boolean(p.open));
+        have.box.classList.toggle('white-hairs', Boolean(p.hairs));
     } else if (p.kind === 'bud') {
       for (const [ripeness, picture] of Object.entries(have.stages)) picture.style.opacity = ripeness === p.ripeness ? 1 : 0;
     }

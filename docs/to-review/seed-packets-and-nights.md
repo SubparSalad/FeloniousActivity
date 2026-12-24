@@ -1,6 +1,6 @@
 # To review: seed packets and broken nights
 
-Choices made without you, to go through together later. This is the rules half: nothing on screen uses it yet, so every one is cheap to change.
+Choices made without you, to go through together later. Every one is cheap to change.
 
 | Choice | My pick | Why | The other way |
 | --- | --- | --- | --- |
@@ -16,3 +16,9 @@ Choices made without you, to go through together later. This is the rules half: 
 | The first slow sale by day 10, once drying and hunger are switched on | Left for the job that switches them on. A careful player makes it in 65 of 100 weeks, and everyone by day 12 | It comes from the drying numbers and not from the nights | Shorten the slow strain's flowering, or bring its packet earlier: one number each |
 | Whether the packet comes in by itself in the browser game | No: it hangs on the door handle until the player takes it in, however long that is | Finding it there is a small moment, and a page without a picture of it changes nothing | Put it on the shelf by itself at noon |
 | Which strain the buyers' texts name when both are for sale | The one cut last | One line in the text, and it is the bud they'd smell at the door | Let each buyer ask for one kind |
+| How you set the timer | A ring of 24 hours with two tabs to drag, and plus and minus buttons under it | Dragging is how a timer feels, and the buttons are there if the tabs are fiddly | Buttons only |
+| First turn of the dial | Lamp on at 7 a.m., off at 7 p.m. | The dark half falls over your sleep as far as it can | Any other 12 hours |
+| Picking male flowers | A close look at the top of the plant, six bunches to find and pinch | A bunch on the plant itself is too small for a thumb | Tap them on the plant in the closet |
+| What the goal strip says about the nights | It names the strain and points at the timer or the door, never an hour | You should learn when from the plant | Say "12 hours of dark" outright |
+| The closet door | A "Shut" tag on its open edge | The pot, lamp and shelf already take the taps inside | Swipe the door |
+| A waiting plant's white hairs | Drawn at one place high on the stem | Two hairs are what the books show, and one place is where you learn to look | Hairs at several places |

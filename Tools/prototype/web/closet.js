@@ -148,7 +148,7 @@ export function createCloset(game) {
       last = { root, ui };
       const { view, page } = ui;
       const pot = view.pot;
-      const lamp = { on: true, heightCm: view.lamp.heightCm, distanceCm: view.lamp.gapCm, bestCm: ui.rules.lamp.bestGapCm, burnCm: ui.rules.lamp.burnGapCm };
+      const lamp = { on: view.lamp.on !== false, heightCm: view.lamp.heightCm, distanceCm: view.lamp.gapCm, bestCm: ui.rules.lamp.bestGapCm, burnCm: ui.rules.lamp.burnGapCm };
 
       // The pictures are kept up to date from the moment they have come. When they show the closet
       // as it is, the drawing over them fades away, and from then on only the little that lies over

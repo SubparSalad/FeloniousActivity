@@ -139,7 +139,7 @@ const steps = {
     newRun(8);
     send('sleep');
     check(cell(tomorrowRows(ui(), null), 'Plant') === 'Nothing planted', 'an empty pot is said to be empty');
-    const empty = { ...view, pot: { ...view.pot, planted: false, seeds: 0 } };
+    const empty = { ...view, pot: { ...view.pot, planted: false, seeds: 0 }, packets: { atDoor: null, kinds: [] } };
     // An evening the browser kept says nothing about seeds, so the card asks the game.
     const card = tomorrowRows({ ...ui(), view: empty }, eveningOf(empty, empty));
     check(cell(card, 'Plant') === 'No seeds left', `an empty packet is said: "${cell(card, 'Plant')}"`);

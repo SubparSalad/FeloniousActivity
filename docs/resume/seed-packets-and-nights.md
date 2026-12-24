@@ -1,9 +1,9 @@
-Status: the rules half of slices 6 and 7 is built, reviewed, checked once more and in one pull request with a commit for each part.
-Frozen decisions touched: Growing (broken nights version 3, Maui Wowie's height and hardiness).
+Status: the screens for slices 6 and 7 are written, waiting for the dial and dark-hours core from the "Build breeding your own strain" thread.
+Frozen decisions touched: none beyond the rules half (broken nights version 3).
 Decisions: docs/to-review/seed-packets-and-nights.md.
-Done: night rules, DaySim::FCloset, the second packet (DaySim::TakeSecondPacket, five DT_GameRules columns), seeds in the bud (DT_GeneticsRules row GrowersCut, PlantSim::AdvancePlantHour), the two weeks at the real prices.
+Done: packet and kind chooser (web/parts/packets.js), dial (dial.js), shut door, switch and dark (dark.js), male flowers (males.js), leaf, hairs and bunches on the live plant, goal lines, BrokenNights and Seeded named on the bud page.
 Open questions: none for d.
-Next 1: the page half of slice 6: the core and save side of the packet is built (`packet`, `seed RentParty`, view `packets`, rules `seeds`: Tools/prototype/interface.md). Left: its screens, and the dial, core and screen.
-Next 2: the page half of slice 7: FCloset for door, switch and dial; grow with AdvancePlantHour; show leaf, male flowers and picking.
-Next 3: name BrokenNights and Seeded on the bud page by the trouble alone, and give a seeded bud its own word and line in DT_Barks.
-Risks: once drying and hunger are switched on, the first slow sale slips past day 10 for a careful player in 35 of 100 weeks; the job that switches them on measures it again.
+Next 1: merge main once the core lands; play it for real (names: closet shut, switch on|off, dial, pick; view.dial, light, lamp.on, pot.waitingForNight).
+Next 2: test a seeded harvest on the bud page, run Tools/test-prototype.sh, review, PR.
+Next 3: update d's play page (git lfs pull first).
+Risks: the packet must not ship before the dial, or Maui Wowie can never flower. The flat fallback drawing shows no male flowers or hairs.
