@@ -792,6 +792,16 @@ coming = ["code"]
 next = "Needs Unreal built from source first"
 
 [[system]]
+name = "While you're away"
+about = "Update 4. What happens to your things on a community server while your crew is off it, and what you find when you come back."
+stage = "after"
+design = ["docs/mechanics/13-while-youre-away.md", "private:economy", "private:law"]
+numbers = ["Data/Away"]
+code = ["Away"]
+tests = ["AwayModelTests.cpp", "AwaySaveTests.cpp", "AwayBalanceTests.cpp", "AwayExploitTests.cpp", "AwayFuzzTests.cpp"]
+next = "Waits for the community servers"
+
+[[system]]
 name = "Sandbox run"
 about = "A kind of run with the cheats built in, marked in its save so it earns no achievements."
 stage = "4"
