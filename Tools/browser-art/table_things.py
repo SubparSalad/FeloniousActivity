@@ -36,7 +36,7 @@ PER = 3          # pixels to a scene unit: a thing is looked at more closely tha
 MARGIN = 34      # scene units kept round a thing for its shadow; pack.py trims what stays empty
 FADE = 16        # scene units at the edge of that box over which the last of a shadow dies away
 HOUR = "day"     # the hour being rendered
-FILL = {"jar": 3.0, "can": 1.3}      # things that need more of the light from your side than the rest
+FILL = {"jar": 3.0, "can": 1.3, "bag": 2.4}      # things that need more of the light from your side than the rest
 DARKEST = {"bag": .42}               # how dark a shadow may be, where the usual would look like holes
 UPRIGHT = Matrix.Identity(4)
 
@@ -539,7 +539,10 @@ def bag():
     for row, y in enumerate((-.032, -.019, -.006, .007, .020, .029)):
         for x in (-.0235, -.008, .008, .0235):
             buds.lay(x * BAG_SIZE[0] + luck.uniform(-.004, .004), y * BAG_SIZE[1] + luck.uniform(-.0045, .0045), .0001 + luck.uniform(0, .0008), luck.uniform(.42, .53), flat=.66)
-    things += buds.done()
+    packed = buds.done()
+    for bud in packed:
+        bud.visible_shadow = False      # pressed flat in the bag: a shadow each would make them hover
+    things += packed
     move = stand(things, table.SPOTS["bag"])
     # The label lies on what is under it, the way a stiff sticker would.
     points = np.array([tuple(p) for p in meshes(things)])
