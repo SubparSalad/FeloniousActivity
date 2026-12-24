@@ -423,11 +423,12 @@ def check_grower(barks) -> None:
     for name in problems:
         for speaker, start, channel, why in PROBLEM_LINES:
             need(speaker, start + name, channel, f"Data/{GROW_PROBLEMS}, row {name}", why)
+    # Whoever says it and on whatever channel: a made-up problem is often on the wrong one too. The grow journal is left
+    # out, because it has pages about other things as well.
+    starts = {start for _, start, _, _ in PROBLEM_LINES} - {"Journal_"}  # a set, so "Advice_" is tried once
     for row in barks:
-        for speaker, start, channel, _ in PROBLEM_LINES:
-            if start == "Journal_":
-                continue  # the grow journal has pages about other things too
-            if (row["Speaker"], row["Channel"]) == (speaker, channel) and row["Situation"].startswith(start) and row["Situation"][len(start):] not in problems:
+        for start in starts:
+            if row["Situation"].startswith(start) and row["Situation"][len(start):] not in problems:
                 problem(row["_where"], f"{row['Situation']} names no row of DT_GrowProblems, so it never plays")
 
 
