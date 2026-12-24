@@ -3,7 +3,7 @@ A click that comes with no pointer or key event before it doesn't bring the clos
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: browser prototype
-Link: https://github.com/SubparSalad/FeloniousActivity/pull/NNN
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/351
 Commit: 47d877873044
 Title: A click with no touch or key before it didn't bring the lit closet
 Page: browser-controls
