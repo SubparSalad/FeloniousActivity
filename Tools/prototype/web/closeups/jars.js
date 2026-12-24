@@ -23,9 +23,8 @@ export const JAR_VIEW = [360, 440];
 export const SQUEEZE_VIEW = [360, 340];
 export const FEELS = ['damp', 'crisp', 'moldy'];
 
-// Handwriting that phones already have: Bradley Hand on an iPhone, casual or
-// cursive on Android, Segoe Print on Windows.
-const HAND = "font-family: 'Bradley Hand', 'Noteworthy', 'Segoe Print', casual, 'Comic Sans MS', cursive";
+// The game's handwriting, which comes with it. It has one weight: a heavier one would be faked and smeared.
+const HAND = 'font-family: var(--hand); font-weight: 400';
 const INK = '#1d2c55';
 
 const words = (x, y, text, size = 15, fill = COLOR.text, extra = '') =>
@@ -60,7 +59,7 @@ function fitted(name, most, room, size, least) {
 // Writing by hand: each letter sits and leans a little differently. Emoji and
 // joined scripts are left level, or they would come apart.
 function written(x, y, text, size) {
-  let extra = `font-weight="700" style="${HAND}"`;
+  let extra = `style="${HAND}"`;
   if (/^[\x20-\u02ff\u0370-\u0482\u048a-\u04ff’…]*$/.test(text)) {
     const letters = Array.from(text);
     const lean = [-4, 2, -1, 3, -3, 1];

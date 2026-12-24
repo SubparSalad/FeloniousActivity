@@ -145,6 +145,21 @@ const tests = {
     for (const tag of used.filter((one) => SLANTED.includes(one))) check(/font-style:\s*normal;/.test(said(tag)), `labelTape() writes <${tag}> on the label, and bud.css has no ".jar-label ${tag}" rule that sets font-style back to normal.`);
   },
 
+  'no screen names a font of its own': () => {
+    // A font named anywhere else is one the phone has to have, so every word goes through the kit's three names.
+    // friends.html is a page of its own, without the kit; preview.html is the drawings' test page, left out of the game.
+    const files = readdirSync(folder, { recursive: true }).map(String)
+      .filter((name) => /\.(js|css|html)$/.test(name) && !/^(fonts|friends)\/|^friends\.html$|preview\.html$/.test(name));
+    check(files.includes('caller.css') && files.includes('closeups/jars.js'), `The page's files were not found in ${folder}.`);
+    const own = [];
+    for (const name of files) {
+      const text = read(name).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '');
+      for (const [said, asked] of text.matchAll(/(?<![-\w])font(?:-family)?\s*[:=](?!=)\s*([^;}<>\n]*)/g)) {
+        if (!/var\(--(ui|mono|hand)\)|^inherit\b/.test(asked)) own.push(`${name}: ${said.slice(0, 80)}`);
+      }
+    }
+    same(own, [], 'Write these with var(--ui), var(--mono) or var(--hand), the names of the three fonts the game brings.');
+  },
   'each licence sits beside its font, and About names the three': () => {
     for (const name of Object.keys(listed.licences)) {
       const words = read(`fonts/${name}`);
