@@ -24,6 +24,7 @@
 
 #include "Crafting/CraftModel.h"
 #include "Economy/EconomyModel.h"
+#include "Growing/GrowLights.h"
 #include "Growing/PlantModel.h"
 #include "Growing/StrainGenetics.h"
 #include "Playtest/SessionLog.h"
@@ -656,10 +657,39 @@ namespace SessionReplay
 			return Pot.Genes.bHasGenome ? PlantSim::Express(Pot.Genes, T.Genetics.RulesRow(Pot.RulesRow)) : Row != nullptr ? *Row : PlantSim::FStrain();
 		}
 
+		float PlantTop(const SaveSim::FPlantSave& Pot) const
+		{
+			const PlantSim::FRules* Rules = PlantRules(Pot.RulesRow);
+			return Rules && Strain(Pot.StrainRow) ? PlantSim::HeightCm(Pot.Plant, Grown(Pot), *Rules) : 0.f;
+		}
+
 		float LampGap(const SaveSim::FPlantSave& Pot) const
 		{
 			const PlantSim::FRules* Rules = PlantRules(Pot.RulesRow);
-			return Rules && Strain(Pot.StrainRow) ? Pot.LampHeightAboveSoilCm - PlantSim::HeightCm(Pot.Plant, Grown(Pot), *Rules) : 0.f;
+			return Rules && Strain(Pot.StrainRow) ? Pot.LampHeightAboveSoilCm - PlantTop(Pot) : 0.f;
+		}
+
+		// The light of an hours line. One that says where the pot and the lamps are (SessionSim::PlacedHours) is
+		// lit from there; any other has one lamp right above the pot.
+		PlantSim::FLight LightFrom(const FLine& Line, const SaveSim::FPlantSave& Pot, bool bTimerHasItOn) const
+		{
+			float Side = 0.f;
+			float Spread = 100.f;
+			float Hung = 0.f;
+			float High = 0.f;
+			if (!Line.GetReal("side", Side) || !Line.GetReal("spread", Spread) || !Line.GetReal("hung", Hung) || !Line.GetReal("high", High))
+			{
+				return LightOn(Pot, bTimerHasItOn);
+			}
+			const PlantSim::FLamp Lamp{ Pot.LampLightOutput, Pot.LampBestDistanceCm, Pot.LampBurnDistanceCm };
+			std::vector<PlantSim::FHungLamp> Lamps = { { Lamp, Hung, High, Spread } };
+			float Hung2 = 0.f;
+			float High2 = 0.f;
+			if (Line.GetReal("hung2", Hung2) && Line.GetReal("high2", High2))
+			{
+				Lamps.push_back({ Lamp, Hung2, High2, Spread });
+			}
+			return PlantSim::LightAtPlace(Lamps, Pot.bLampOn && bTimerHasItOn, Side, PlantTop(Pot));
 		}
 
 		PlantSim::FLight LightOn(const SaveSim::FPlantSave& Pot, bool bTimerHasItOn = true) const
@@ -828,7 +858,7 @@ namespace SessionReplay
 				Line.GetFlag("lit", Around.bRoomLight);
 				for (std::int64_t Hour = 0; Hour < Hours; ++Hour)
 				{
-					const PlantSim::FLight Light = LightOn(*Pot, bLampOn);
+					const PlantSim::FLight Light = LightFrom(Line, *Pot, bLampOn);
 					const std::uint32_t Happened = Pot->Genes.bHasGenome
 						? PlantSim::AdvancePlantHour(Pot->Plant, Pot->Genes, T.Genetics.RulesRow(Pot->RulesRow), Rules, Light, Around)
 						: PlantSim::AdvanceGameHour(Pot->Plant, *Strain(Pot->StrainRow), Rules, Light, Around);
@@ -1043,7 +1073,7 @@ namespace SessionReplay
 		static bool SellingCall(const FLine& Line)
 		{
 			return SessionSim::IsSellingOutcome(Line) || Line.Is(Kind::PriceSet) || Line.Is(Kind::OrderAnswered) || Line.Is(Kind::LessOffered) || Line.Is(Kind::BagOffered)
-				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway) || Line.Is(Kind::CameBack);
+				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway) || Line.Is(Kind::CameBack) || Line.Is(Kind::BulkSold);
 		}
 
 		bool PlaySelling(const FLine& Line)
@@ -1072,6 +1102,27 @@ namespace SessionReplay
 				NoteOutcome(Line, Number);
 				AdvanceSelling(Line.GameMinute);
 				Check(Line, SellingToCome);
+				return true;
+			}
+			if (Line.Is(Kind::BulkSold))
+			{
+				// Val's tin (Economy/BulkBuyers.h): her dice aren't replayed, only what changed hands.
+				AdvanceSelling(Line.GameMinute);
+				std::string TrayKey;
+				float Grams = 0.f;
+				std::int64_t Cents = 0;
+				Line.GetText("tray", TrayKey);
+				Line.GetReal("grams", Grams);
+				Line.GetWhole("cents", Cents);
+				const auto Tray = R.Trays.find(TrayKey);
+				if (Tray == R.Trays.end() || !Tray->second.bHasBatch)
+				{
+					Differ("the log has " + Words(Line) + ", and the replay has no such tray of buds");
+					return true;
+				}
+				PlantSim::TakeGrams(Tray->second.Batch, Grams);
+				R.Economy.Cash += Cents;
+				R.Economy.Today.MoneyIn += Cents;
 				return true;
 			}
 			if (Line.Is(Kind::CameBack))

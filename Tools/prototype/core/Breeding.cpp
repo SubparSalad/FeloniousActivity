@@ -19,16 +19,16 @@ namespace Proto
 		});
 	}
 
-	bool FGame::JointShows() const
+	bool FGame::JointShows(std::size_t Pot) const
 	{
-		const FRunPot& InPot = R.ThePot();
+		const FRunPot& InPot = R.Pots[Pot];
 		return HasLooseSeeds() && InPot.bPlanted && InPot.Genes.bHasGenome && InPot.Plant.Stage >= PlantSim::EStage::Flowering
 			&& InPot.Plant.Stage != PlantSim::EStage::Dead;
 	}
 
-	bool FGame::IsMalePlant() const
+	bool FGame::IsMalePlant(std::size_t Pot) const
 	{
-		return JointShows() && PlantSim::IsMale(R.ThePot().Genes);
+		return JointShows(Pot) && PlantSim::IsMale(R.Pots[Pot].Genes);
 	}
 
 	PlantSim::FPlantGenes FGame::LooseSeed(const FSeedKind& Kind)
@@ -88,38 +88,40 @@ namespace Proto
 		}
 	}
 
-	void FGame::LookAtJoint()
+	void FGame::LookAtJoint(std::size_t Pot)
 	{
-		if (!R.ThePot().bPlanted || !JointShows())
+		FRunPot& InPot = R.Pots[Pot];
+		if (!InPot.bPlanted || !JointShows(Pot))
 		{
-			Refuse(R.ThePot().bPlanted ? "NotFlowering" : "NothingPlanted");
+			Refuse(InPot.bPlanted ? "NotFlowering" : "NothingPlanted");
 			return;
 		}
-		if (R.ThePot().bJointSeen)
+		if (InPot.bJointSeen)
 		{
 			return;
 		}
-		R.ThePot().bJointSeen = true;
+		InPot.bJointSeen = true;
 		// What he says about a male gives the answer away, so it waits for the look. Once a run.
-		if (IsMalePlant() && !Texted("Plumber_Male_02"))
+		if (IsMalePlant(Pot) && !Texted("Plumber_Male_02"))
 		{
 			TextScene("Plumber_Male_02");
 		}
 		Saved();
 	}
 
-	void FGame::PullMale()
+	void FGame::PullMale(std::size_t Pot)
 	{
-		if (!IsMalePlant())
+		FRunPot& InPot = R.Pots[Pot];
+		if (!IsMalePlant(Pot))
 		{
-			Refuse(R.ThePot().bPlanted ? "NotAMale" : "NothingPlanted");
+			Refuse(InPot.bPlanted ? "NotAMale" : "NothingPlanted");
 			return;
 		}
 		StopPouring();
-		FRunPot& InPot = R.ThePot();
 		InPot.bPlanted = false;
 		InPot.bJointSeen = false;
-		R.bCapfulInCan = false;
+		// The capful waits for another plant, if one is standing.
+		R.bCapfulInCan = R.bCapfulInCan && std::any_of(R.Pots.begin(), R.Pots.end(), [](const FRunPot& Any) { return Any.bPlanted; });
 		InPot.Plant = PlantSim::FPlant();
 		InPot.Genes = PlantSim::FPlantGenes();
 		InPot.Line = PlantSim::FPlantLine();
@@ -131,10 +133,11 @@ namespace Proto
 		Saved();
 	}
 
-	void FGame::MaleAfterHour()
+	void FGame::MaleAfterHour(std::size_t Pot)
 	{
+		const FRunPot& InPot = R.Pots[Pot];
 		// He opened and is still in the pot: that was the other answer.
-		if (IsMalePlant() && R.ThePot().bJointSeen && R.ThePot().Plant.FlowerProgress >= W.GeneticsRules->PollenFromFlowerProgress
+		if (IsMalePlant(Pot) && InPot.bJointSeen && InPot.Plant.FlowerProgress >= W.GeneticsRules->PollenFromFlowerProgress
 			&& Texted("Plumber_Male_02") && !Texted("Plumber_Male_04") && !Texted("Plumber_Male_05"))
 		{
 			TextScene("Plumber_Male_05");

@@ -51,8 +51,9 @@ function until(done, what, mostSeconds = 2400) {
   check(done(), `waited ${mostSeconds} seconds for ${what}`);
 }
 
-// The game's own pace, with enough of a purse to live on while the plant grows.
-const start = (seed = 3) => { forget(); spoken = []; take(core.newGame({ seed, tester: 'P1', numbers: { Rent: 100 } })); };
+// The game's own pace, with enough of a purse to live on while the plant grows. Seed 14's resin turns
+// cloudy in the daytime, so a careful player is awake to cut it.
+const start = (seed = 14) => { forget(); spoken = []; take(core.newGame({ seed, tester: 'P1', numbers: { Rent: 100 } })); };
 const harvest = () => view.trays.findLast((tray) => tray.kind === 'harvest');
 const minuteOf = (day, onTheHour) => (day - 1) * 1440 + onTheHour * 60; // the game's minute at that hour
 const EARLY = minuteOf(4, 8); // too early to cut, and there is enough on the plant for three customers
@@ -137,6 +138,9 @@ function hangAndDry(ids) {
   for (const id of ids) send(`down ${id}`);
 }
 
+// A careful player looks through the loupe and cuts when the resin has turned cloudy.
+const ripeByTheLoupe = (pot) => (pot.loupe ? pot.cloudyShare >= 0.99 || pot.amberShare > 0 : pot.harvest !== 'early');
+
 // Grows one plant and cuts it. care: how far under the lamp, how wet, when to cut (a number is the game's
 // minute the last leaf comes off), how clean. dry: hang it and take it down too, as far as the tray.
 function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.85, wet = false, cutAt = 'ready', trim = '8 8', dry = true, feeds = true } = {}) {
@@ -147,7 +151,7 @@ function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.8
   send('seed');
   let lateDays = 0;
   const isTime = () => (cutAt === 'early' ? view.clock.day >= 3 && hour() > 14 : cutAt === 'late' ? lateDays > 1
-    : typeof cutAt === 'number' ? view.clock.minute >= cutAt - 100 : view.pot.harvest !== 'early');
+    : typeof cutAt === 'number' ? view.clock.minute >= cutAt - 100 : ripeByTheLoupe(view.pot));
   for (let days = 0; days < 12; days += 1) {
     while (hour() < 21) {
       food = tend({ gap, waterBelow, waterTo, wet, food, fedBy });
@@ -164,7 +168,7 @@ function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.8
         return harvest();
       }
       const before = hour();
-      until(() => hour() >= before + 1 || hour() < before || view.phase !== 'awake', 'an hour');
+      until(() => hour() >= before + 1 || hour() < before || view.phase !== 'awake' || (view.pot.loupe && isTime()), 'an hour');
       check(view.phase === 'awake', `the run ended on day ${view.clock.day}`);
     }
     if (view.pot.harvest === 'late') lateDays += 1;
@@ -193,11 +197,11 @@ function addsUp(story, what) {
 }
 
 // Fills the pan with this many grams of the harvest, or of another tray, and seals the bag.
-function bag(size, from = harvest().key) {
+function bag(size, from = harvest().key, over = 0) { // over: grams more than the size
   send(`size ${size}`);
   send(`tray ${from}`);
   for (let i = 0; i < 400; i += 1) {
-    const short = view.scale.targetGrams - view.scale.reading;
+    const short = view.scale.targetGrams + over - view.scale.reading;
     if (Math.abs(short) < core.rules.scale.stepGrams / 2) break;
     const much = Math.abs(short);
     send(`${short > 0 ? 'add' : 'take'} ${much > 2 ? 'handful' : much > 0.45 ? 'pinch' : 'crumb'}`);
@@ -388,6 +392,54 @@ const tests = {
     send(`price ${DEAR}`);
     const [sold] = sell({ only: 'Kai', haggle: () => 'middle' });
     same([sold.cue.result, sold.cue.paidCents], ['Sold', sold.caller.offerCents], 'taking the last offer');
+  },
+
+  'A regular who would have paid more says so, once a harvest, and only of a bud with nothing wrong'() {
+    const who = () => spoken.map(bare).filter((row) => /_BudUnderpriced$/.test(row));
+    const { story } = careful();
+    const made = bag('Gram');
+    const written = core.text(story.label.lines[0]);
+    check(made.cutDay > 0 && written.includes(`day ${made.cutDay},`), `the bag says day ${made.cutDay}, the jar's label "${written}"`);
+    send(`price ${core.rules.price.minCents}`);
+    const sold = sell({ visits: 4 });
+    const said = who();
+    check(said.length > 0, `nobody said they would have paid more: ${spoken}`);
+    same(said.length, new Set(said).size, `each of them once: ${said}`);
+    check(sold.every(({ cue }) => cue.paidCents <= core.rules.price.minCents * 14), 'saying so changes nothing that is paid');
+    rough();
+    send(`price ${core.rules.price.minCents}`);
+    sell({ visits: 4 });
+    same(who(), [], 'nobody says it of a rough bud');
+    careful();
+    send(`price ${DEAR}`);
+    sell({ visits: 4, haggle: () => 'middle' });
+    same(who(), [], 'nobody says it of a price they argued over, or at a dear one');
+  },
+
+  'One who has just turned down paying for extra never says they would have paid more'() {
+    careful();
+    send(`price ${core.rules.price.minCents}`);
+    let refused = 0;
+    for (let day = 0; day < 8 && refused === 0; day += 1) {
+      while (view.phase === 'awake' && hour() < 22 && refused === 0) {
+        for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`);
+        if (view.door.knocking && !view.door.open) send('door open');
+        const { caller } = view.door;
+        if (!caller) { if (view.door.open) send('door close'); else wait(1); continue; }
+        const size = core.rules.packages.find((entry) => entry.row === caller.package);
+        if (!(harvest()?.grams >= size.grams + 1)) { send('door close'); continue; }
+        const { number } = bag(caller.package, harvest().key, 0.6);
+        send(`offer ${number} weighed`);
+        if (view.door.caller?.status !== 'AtDoor') continue; // this one took the extra
+        refused += 1;
+        forget();
+        send(`offer ${number}`);
+        same(cues('Cash').length, 1, 'sold at the price agreed');
+        same(cues('Say').map((cue) => bare(cue.line.row)).filter((row) => /_BudUnderpriced$/.test(row)), [], 'their money was just spoken for');
+      }
+      if (refused === 0) { if (view.phase === 'awake') send('sleep'); send('wake'); }
+    }
+    check(refused > 0, 'nobody turned the extra down');
   },
 
   'Customers say what is wrong with a bud, or that nothing is, each of them once a harvest'() {

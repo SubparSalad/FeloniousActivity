@@ -127,12 +127,13 @@ namespace Proto
 		Part("dial", !OwnsTimer() ? std::string("null") : FJson().Object().Bool("alwaysOn", R.Closet.LampOnHour == R.Closet.LampOffHour)
 			.Int("onHour", R.Closet.LampOnHour).Int("offHour", R.Closet.LampOffHour).Str("can", WhyNotSee("dial")).Close().Text());
 
+		const auto PotText = [this](std::size_t Index)
 		{
-			const FRunPot& InPot = R.ThePot();
+			const FRunPot& InPot = R.Pots[Index];
 			const PlantSim::FLook Look = InPot.bPlanted ? PlantSim::LookOf(InPot.Plant, StrainOf(InPot), *W.PlantRules) : PlantSim::FLook();
-			const float Water = WaterWithPour();
+			const float Water = WaterWithPour(Index);
 			const float Shown = std::clamp(Water, 0.f, 1.f);
-			const bool bMale = IsMalePlant(); // known from the first hour of flowering, never before
+			const bool bMale = IsMalePlant(Index); // known from the first hour of flowering, never before
 			const bool bCanCut = InPot.bPlanted && PlantSim::CanHarvest(InPot.Plant);
 			const PlantSim::EStage Looks = LooksOf(InPot);
 			const bool bReads = InPot.bPlanted && !bMale && W.PlantRules->HairsBrownRipeness > 0.f
@@ -146,8 +147,8 @@ namespace Proto
 			Json.Fixed("tipBurn", Look.TipBurn, LookPlaces).Fixed("legginess", Look.Legginess, LookPlaces);
 			Json.Fixed("soilWater", InPot.bSoil ? Shown : 0.f, LookPlaces);
 			Json.Str("soilLook", !InPot.bSoil ? "" : Shown < W.PlantRules->WaterComfortMin ? "pale" : Shown > W.PlantRules->WaterComfortMax ? "soaked" : "dark");
-			Json.Bool("rootsSoaked", RootsSoaked());
-			Json.Bool("dripping", Held(SeatSim::EThing::Can) && Water > 1.f);
+			Json.Bool("rootsSoaked", DaySim::RootsSoaked(Pot(Index), *W.PlantRules));
+			Json.Bool("dripping", Held(SeatSim::EThing::Can) && static_cast<int>(Index) == R.PourPot && Water > 1.f);
 			// Only where the rules let a plant go hungry is there a bottle. How much food the soil holds is not told: the leaves say it.
 			Json.Bool("feeding", W.PlantRules->FeedUseMultiplier > 0.f).Bool("capful", R.bCapfulInCan);
 			Json.Str("harvest", !bCanCut ? "no" : Looks == PlantSim::EStage::Ripe ? "ready" : Looks == PlantSim::EStage::Overripe ? "late" : "early");
@@ -163,13 +164,14 @@ namespace Proto
 				Json.Fixed("amberShare", Look.AmberShare, LookPlaces).Fixed("hairShare", Look.BrownHairShare, LookPlaces);
 				Json.Int("budSeed", static_cast<int>((Shape ^ static_cast<std::uint32_t>(R.Seed)) & 0xffffffu));
 			}
-			if (JointShows())
+			if (JointShows(Index))
 			{
 				Json.Object("joint").Bool("male", bMale).Bool("open", bMale && InPot.Plant.FlowerProgress >= W.GeneticsRules->PollenFromFlowerProgress)
 					.Bool("looked", InPot.bJointSeen).Close();
 			}
-			Part("pot", Json.Close().Text());
-		}
+			return Json.Close().Text();
+		};
+		Part("pot", PotText(0));
 
 		if (!W.SecondPacket.Strain.empty())
 		{
@@ -254,6 +256,12 @@ namespace Proto
 				if (Setup().Rules.RefuseBelowSafety > 0.f && !(Bag.Bag.Quality.Safety >= Setup().Rules.RefuseBelowSafety))
 				{
 					Json.Bool("moldy", true);
+				}
+				// The day you cut it, for your own harvest (not a jar or a branch somebody gave you).
+				const FTray* Tray = TellsBuds() ? TrayOf(Bag) : nullptr;
+				if (Tray != nullptr && !Tray->bStash && !IsGift(*Tray) && Tray->Cut > 0)
+				{
+					Json.Int("cutDay", EconomySim::DayOf(Tray->Cut));
 				}
 				Json.Fixed("grams", Bag.Bag.ShownGrams, 1).Close(); // what your scale said, which is all you know
 			}
@@ -358,7 +366,8 @@ namespace Proto
 				{ return Other.Status == EconomySim::EOrderStatus::AtDoor || Other.Status == EconomySim::EOrderStatus::Haggling; });
 			const bool bSeen = R.bDoorOpen && Order != nullptr && Card != nullptr;
 			FJson Json;
-			Json.Object().Bool("open", R.bDoorOpen).Bool("knocking", !R.bDoorOpen && R.Caller != 0).Str("knock", !R.bDoorOpen && R.Caller != 0 ? KnockOf(R.Caller) : "");
+			Json.Object().Bool("open", R.bDoorOpen).Bool("knocking", !R.bDoorOpen && (R.Caller != 0 || ValWaiting()));
+			Json.Str("knock", R.bDoorOpen ? "" : R.Caller != 0 ? KnockOf(R.Caller) : ValWaiting() ? "Knock_Val" : "");
 			if (bSeen)
 			{
 				const bool bHaggling = Order->Status == EconomySim::EOrderStatus::Haggling;
@@ -405,6 +414,7 @@ namespace Proto
 			Json.Int("behind", bSeen ? static_cast<long long>(Waiting) - 1 : 0);
 			Part("door", Json.Close().Text());
 		}
+		Part("val", ValJson());
 
 		Part("jar", FJson().Object().Int("cents", R.Economy.Cash).Close().Text());
 
@@ -417,7 +427,13 @@ namespace Proto
 		{
 			FJson Json;
 			Json.Object().Str("prompt", IsNight() ? "Sleep" : "SleepUntilMorning").Bool("lit", MattressLit());
-			if (const EconomySim::FOrder* Next = NextVisitor())
+			const EconomySim::FOrder* Next = NextVisitor();
+			// Val on her way counts as somebody coming, if nobody is due before her.
+			if (W.Val.bEnabled && R.Val.Phase == BulkBuyerSim::EPhase::ToldYes && (!Next || R.Val.VisitMinute < Next->VisitMinute))
+			{
+				Json.Object("coming").Str("customer", "Val").Int("visitMinute", R.Val.VisitMinute).Close();
+			}
+			else if (Next)
 			{
 				Json.Object("coming").Str("customer", Setup().Customers[static_cast<std::size_t>(Next->Customer)].Name).Int("visitMinute", Next->VisitMinute).Close();
 			}
@@ -439,6 +455,41 @@ namespace Proto
 			.Str("pick", Can("pick", R.ThePot().HasFlowersToPick() ? "" : "NoMaleFlowers"))
 			.Str("stash", Can("stash", WhyNotStash())).Str("weigh", Can("add", WhyNotWeigh())).Str("seal", Can("seal", WhyNotSeal()))
 			.Str("accept", WhyNotAccept()).Str("sleep", "").Close().Text());
+
+		// Where there is more than one pot or lamp, every one of them: the parts above are the first pot's
+		// and the first lamp's. A command names them by these keys.
+		if (R.Pots.size() > 1 || LampCount() > 1)
+		{
+			FJson Pots;
+			Pots.Array();
+			for (std::size_t Index = 0; Index < R.Pots.size(); ++Index)
+			{
+				const FRunPot& InPot = R.Pots[Index];
+				const std::string Can1 = FJson().Object().Str("soil", Can("soil", WhyNotSoil(Index))).Str("seed", Can("seed", WhyNotSeed(W.Starter().Row, Index)))
+					.Str("pour", Can("pour", WhyNotPour(Index))).Str("cut", Can("cut", WhyNotCut(Index))).Str("clear", Can("clear", WhyNotClear(Index)))
+					.Str("pick", Can("pick", InPot.HasFlowersToPick() ? "" : "NoMaleFlowers")).Close().Text();
+				Pots.Object().Str("key", InPot.Key).Fixed("sideCm", PotSide(Index), 1).Fixed("intensity", LightOn(Index, LampIsOn()).Intensity, LookPlaces);
+				Pots.Raw("pot", PotText(Index)).Raw("can", Can1);
+				// Which of the owned packets would go into this pot. `can.seed` above is the starter's alone.
+				Pots.Array("kinds");
+				for (const FSeedKind& Kind : W.SeedKinds)
+				{
+					if (R.Seeds.count(Kind.Row) != 0)
+					{
+						Pots.Object().Str("seed", Kind.Row).Str("can", Can("seed", WhyNotSeed(Kind.Row, Index))).Close();
+					}
+				}
+				Pots.Close().Close();
+			}
+			Part("pots", Pots.Close().Text());
+			FJson Lamps;
+			Lamps.Array();
+			for (int Lamp = 0; Lamp < LampCount(); ++Lamp)
+			{
+				Lamps.Object().Str("key", "Lamp" + std::to_string(Lamp + 1)).Fixed("sideCm", LampSide(Lamp), 1).Fixed("heightCm", LampHeight(Lamp), 1).Close();
+			}
+			Part("lamps", Lamps.Close().Text());
+		}
 
 		Part("book", R.Stickers.BookJson(W.Jobs));
 

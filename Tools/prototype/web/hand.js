@@ -41,7 +41,7 @@ export function createHand(app, bar, parts) {
         name = bag.product;
         const { displayName, grams } = size(bag.size);
         more = [capital(displayName), bagWeight(bag.grams, grams, rules.fairBagGrams), bag.grade].filter(Boolean).join(' · ');
-        drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName, 1, bag.grade)}</g>`;
+        drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName, 1, bag.grade, bag.cutDay)}</g>`;
       } else {
         const [words, picture, scale, hint] = items[page.held];
         name = words;

@@ -44,9 +44,19 @@ const REASONS = {
   NoHost: 'Changing host, try again',
   // A press that lands just too late, or a second time.
   NoPacket: 'Nothing on the door handle',
+  NoSuchPot: 'There is no pot there',
+  NoSuchLamp: 'There is no second lamp',
+  NotSandbox: 'Only the Sandbox hands out gear',
+  PotInUse: 'That pot has something in it',
   NotHaggling: 'The haggling is over',
   NotTrimming: "You're not trimming now",
   // The drying line and the jars.
+  // Val's text and her tin.
+  ValNotAsking: 'Val is not asking',
+  ValTooLate: 'No time left tonight',
+  ValNoJar: 'That jar changed. Pour again',
+  ValMoldy: "Moldy. She won't take it",
+  ValTooLittle: 'Not a dollar worth yet',
   NoBranch: 'That branch is gone',
   NoPlace: "Can't hang it there",
   NotHung: "It isn't hanging",

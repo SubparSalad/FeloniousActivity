@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "BulkBuyerData.h"
 #include "CraftData.h"
 #include "EconomyData.h"
 #include "GeneticsData.h"
@@ -115,6 +116,7 @@ namespace Proto
 		SimTest::FEconomyData Selling;
 		SimTest::FCraftData Crafts;
 		SimTest::FHallwayData Hall;
+		BulkBuyerSim::FData Val; // Val, who buys the extra
 		int DemoVersion = 1;
 
 		std::vector<FSeedKind> SeedKinds; // the starter kit's first, then the second packet's, then the loose seeds
@@ -127,6 +129,11 @@ namespace Proto
 		const CraftSim::FRecipe* Trim = nullptr;
 		const CraftSim::FRecipe* Bag = nullptr;
 		PlantSim::FLamp Lamp;
+		// The closet's places, from DT_GrowSpots, in the order they are filled: the middle first. A
+		// second pot and a second lamp are in play only where their rows are (docs/proposals/lamps-and-gear.md).
+		std::vector<float> PotSideCm;      // where each pot stands, to the side of the middle
+		std::vector<float> LampPairSideCm; // where two lamps hang; one lamp hangs in the middle
+		float LampSpreadPercent = 100.f;
 		float ScaleStepGrams = 0.f;
 		float BaggieSmellCut = 0.f;
 		int Seeds = 0;
@@ -283,6 +290,13 @@ namespace Proto
 			return W;
 		}
 		W.DemoVersion = W.Selling.DemoVersion;
+		SimTest::FBulkBuyerDataLoad Buyer = SimTest::LoadBulkBuyerData(Data, Preset);
+		W.Val = Buyer.Data;
+		if (!Buyer.Problems.empty())
+		{
+			W.Problems = Buyer.Problems;
+			return W;
+		}
 
 		const auto Rule = [&W](const char* Name) { return SimTest::FCraftData::Text(W.Crafts.GameRules, W.Preset, Name); };
 		const auto Gear = [&W](const char* Row, const char* Name) { return SimTest::FCraftData::Number(W.Crafts.Equipment, Row, Name); };
@@ -301,6 +315,7 @@ namespace Proto
 		W.Trim = &W.Crafts.Recipe("Trim_Hand");
 		W.Bag = &W.Crafts.Recipe("Bag_Zip");
 		W.Lamp = { Gear("Lamp_GC75", "LightOutput"), Gear("Lamp_GC75", "BestDistanceCm"), Gear("Lamp_GC75", "BurnDistanceCm") };
+		W.LampSpreadPercent = static_cast<float>(Gear("Lamp_GC75", "LightSpreadPercent"));
 		W.ScaleStepGrams = Gear("Scale_Pocket", "EffectAmount");
 		W.BaggieSmellCut = Gear("Baggies_100", "SmellReductionPercent");
 		W.Seeds = std::atoi(Rule("StarterSeedCount").c_str());
@@ -377,6 +392,29 @@ namespace Proto
 		{
 			return !Version.empty() && PresetRows::InPlay(std::atoi(Version.c_str()), Slice, W.DemoVersion, W.Selling.Slices);
 		};
+
+		const SimTest::FCsvTable Spots = Read(Data + "/Growing/DT_GrowSpots.csv", W.Problems);
+		for (const std::vector<std::string>& Row : Spots.Rows)
+		{
+			if (Cell(Row, Column(Spots, "Space")) != "ClosetSpot" || !InVersion(Cell(Row, Column(Spots, "Version")), Cell(Row, Column(Spots, "Slice"))))
+			{
+				continue;
+			}
+			const float Side = static_cast<float>(std::atof(Cell(Row, Column(Spots, "SideCm")).c_str()));
+			if (Cell(Row, Column(Spots, "Kind")) == "Pot")
+			{
+				W.PotSideCm.push_back(Side);
+			}
+			else if (Cell(Row, Column(Spots, "LampsHung")) == "2")
+			{
+				W.LampPairSideCm.push_back(Side);
+			}
+		}
+		if (W.PotSideCm.empty())
+		{
+			W.Problems.push_back("DT_GrowSpots has no place for a pot in the closet");
+			return W;
+		}
 
 		const SimTest::FCsvTable Barks = Read(Data + "/Story/DT_Barks.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Barks.Rows)

@@ -1,7 +1,7 @@
 // Reads the numbers for Val, who buys the extra, for the tests: the Val row of
 // Data/Economy/DT_BulkBuyers.csv and her price from the preset's ContactBuysPerGramUSD in
-// DT_GameRules, the same files Unreal will import. She loads switched off, as every preset
-// has her until step 5 adds DT_GameRules' bBuysExtra: a test that wants her switches bEnabled on.
+// DT_GameRules, the same files Unreal will import. She loads switched on or off by the preset's
+// bBuysExtra: a test that wants her in another preset switches bEnabled on.
 
 #pragma once
 
@@ -73,6 +73,8 @@ namespace SimTest
 		{
 			Problems.push_back(Where + ": Weekday is not a day of the week");
 		}
+
+		Load.Data.bEnabled = Cell(Game, *GameRow, "bBuysExtra") == "True";
 
 		float Price = 0.f;
 		NumberCell(Game, *GameRow, "ContactBuysPerGramUSD", Price, "DT_GameRules.csv row " + Preset, Problems);

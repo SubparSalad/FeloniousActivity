@@ -128,7 +128,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | `Grow.Seed.Planted`, `Grow.Pot.Cleared` | Plant Growth, on **Plant Seed** (with `ripen`, the seed's own head start or delay, where the rules have one) and when the pot is emptied | 9 |
 | `Grow.Plant.Watered` | Plant Growth, on **Add Water**, with the share of the pot poured, and `capfuls` when plant food was in the can | 9 |
 | `Grow.Lamp.Set` | Plant Growth, on **Set Lamp**, once the player lets go of the chain. If the lamp moved and an hour is about to pass, before that hour | 9 |
-| `Grow.Hours.Passed` | Plant Growth, on **Advance Game Hours**, with the hours. A night can be one line. `lamp=no` when a timer had the lamp off, and `lit=yes` when the room's light reached the plant in a way that counts; neither is written otherwise | 9 |
+| `Grow.Hours.Passed` | Plant Growth, on **Advance Game Hours**, with the hours. A night can be one line. `lamp=no` when a timer had the lamp off, and `lit=yes` when the room's light reached the plant in a way that counts; neither is written otherwise. A pot beside the middle, or under two lamps, adds `side`, `spread`, `hung` and `high` (where it stands, where the lamp hangs and how high), and `hung2` and `high2` for the second lamp | 9 |
 | `Grow.MaleFlowers.Picked` | Browser game only so far: the male flowers after broken nights are picked off | |
 | `Grow.Plant.Harvested` | Plant Growth, on **Harvest Into**, with the clean cuts, the trim and the grams | 10 |
 | `Craft.Hours.Passed` | Product Batch, on **Advance Game Hours** | 10 |

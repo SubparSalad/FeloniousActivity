@@ -272,7 +272,10 @@ export class Robot {
     if (this.view.can.seed === '') this.send('seed');
     if (!this.view.pot.planted) return;
     this.send('look');
-    if (this.view.can.cut === '' && (this.view.pot.harvest !== 'early' || (style.harvestEarly && this.view.pot.budFill > 0.5))) {
+    // Ripe is what the loupe shows, not the hairs: cloudy, with the first few heads going amber.
+    const { pot } = this.view;
+    const ripe = pot.loupe ? pot.cloudyShare >= 0.99 || pot.amberShare > 0 : pot.harvest !== 'early';
+    if (this.view.can.cut === '' && (ripe || (style.harvestEarly && pot.budFill > 0.5))) {
       this.send('cut');
       for (let ms = 0; ms < 3000; ms += 500) this.send('tick 500');
       if (this.view.trim.open) this.send(`trim ${Math.floor(this.roll() * 9)} 8`);

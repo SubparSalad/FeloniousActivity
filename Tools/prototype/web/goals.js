@@ -199,6 +199,7 @@ export function nextGoal(ui) {
     const bag = way.bag || way.bigger;
     return goal('fetch', `${who} is waiting. Take ${sizeOf(ui, bag.size)} to the door`, 'table', pileFor(view, bag.size, 0));
   }
+  if (view.val?.here && door.open) return goal('val', 'Val is waiting. Pour what you can spare', 'door');
   if (door.knocking) return goal('knock', "Somebody's at the door", 'door', 'door');
 
   // A closet that was never opened holds the stash. Once the timer is in, shut is a choice.
@@ -235,6 +236,7 @@ export function nextGoal(ui) {
 
   // The phone, then the scale: an order has a time on it.
   if (texted) return answer();
+  if (view.val?.asking) return goal('answer', "Answer Val's text", 'table', 'phone');
   if (view.phone.unread > 0) return goal('read', 'Read your texts', 'table', 'phone');
   // Wet branches don't dry in the basket.
   if (view.drying?.line.branches.some((b) => b.place === 'basket')) return goal('hang', 'Hang your branches on the drying line', 'bed', 'line');
@@ -285,7 +287,7 @@ export function nextGoal(ui) {
 // first. A knock, a text or a hanging plant is something that came up, not something
 // done, and a line that only waits (the rent, a caller's time) is never "done".
 // `turnedAway` says that the caller at the door went without buying anything.
-const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short', 'males', 'shut', 'packet', 'loupe'];
+const CAME_UP = ['val', 'knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short', 'males', 'shut', 'packet', 'loupe'];
 const ONLY_WAITS = ['wait', 'listen', 'noseeds', 'rent'];
 // What a lesson can push aside. The first day's chores go before lessons, so then they are done.
 const LATER = ['soil', 'seed', 'clear', 'stash', 'closet', 'bed'];

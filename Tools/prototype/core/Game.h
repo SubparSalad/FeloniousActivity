@@ -10,6 +10,7 @@
 //   GameView.cpp  what the screens are told
 //   GameSave.cpp  saving, loading and the start of a session log
 //   BudTalk.cpp   what a harvest is like, what it's worth, and what customers say about it
+//   Val.cpp       Val, who buys the extra: her text, her tin at the door
 //   Drying.cpp    buds cut wet: the line, the basket, the tray they come down into and the jars
 //   Stickers.cpp  the sticker book: the version-one achievements and the product names
 
@@ -20,6 +21,7 @@
 #include "World.h"
 
 #include "Day/BudStory.h"
+#include "Economy/BulkBuyers.h"
 #include "Day/DayModel.h"
 #include "Growing/CrossBook.h"
 #include "Hallway/HallwayEconomy.h"
@@ -46,6 +48,9 @@ namespace Proto
 	inline constexpr const char* ShelfKey = "Shelf";
 	inline constexpr const char* ScaleKey = "Scale";
 	inline constexpr const char* BaggieRow = "Baggies_100";
+	// The lamp there is, and the DT_GrowSpots rows a pair of them hangs at, left first.
+	inline constexpr const char* LampRow = "Lamp_GC75";
+	inline constexpr const char* LampHooks[] = { "ClosetHook_PairLeft", "ClosetHook_PairRight" };
 	inline constexpr const char* LandlordRow = "Pruitt"; // MGMT on the phone
 
 	enum class EPhase : std::uint8_t
@@ -267,12 +272,17 @@ namespace Proto
 		DaySim::FCloset Closet;     // the door, the room's switch and the lamp's dial
 		std::map<std::string, std::int32_t> Seeds; // left, by DT_Seeds row. The second packet's row is only here once it has been taken in
 		std::map<std::string, std::int32_t> Gear;  // what else they own, by DT_Equipment row: the lamp's timer. The baggies are counted apart
-		std::vector<FRunPot> Pots = { FRunPot(PotKey) }; // exactly one for now
+		// Pot1 stands in the middle; Pot2 and on beside it, as many as are owned (FGame::FitCloset).
+		std::vector<FRunPot> Pots = { FRunPot(PotKey) };
+		int PourPot = 0;  // which pot the can is over, as an index into Pots
+		int TrimPot = 0;  // which plant is being cut
+		int HeldLamp = 0; // which lamp the hand is on, 0 or 1
 		std::int64_t SincePourMs = 0; // how long the can has been still. There is one can, so it isn't a pot's
 		bool bCapfulInCan = false; // plant food tipped into the can, to go in with the next pour. Not saved: it costs nothing
-		float LampCm = 0.f; // the lamp's height, not a pot's
+		float LampCm = 0.f; // the lamp's height, not a pot's; of two, the left one's
+		float Lamp2Cm = 0.f; // the right one's, where there are two
 
-		// The pot the player acts on. Only here is it said which one that is.
+		// The first pot: the one a command means when it names none, and the one the lessons are about.
 		FRunPot& ThePot() { return Pots.front(); }
 		const FRunPot& ThePot() const { return Pots.front(); }
 
@@ -315,6 +325,12 @@ namespace Proto
 		int OfferedBag = 0;                 // the bag on offer while they haggle
 		std::vector<HallwaySim::FCue> Knocks;
 		std::size_t NextKnock = 0;
+
+		// Val, who buys the extra (Val.cpp). Only Val is saved: the rest is this sitting's.
+		BulkBuyerSim::FBuyer Val;
+		std::map<std::string, float> ValTin; // grams from each tray's jar, not sold until the tin closes
+		EconomySim::FCents ValCents = 0;     // what she'd pay for the tin as it is
+		EconomySim::FMinute ValGreeted = 0;  // the visit whose hello has been said
 
 		FToday Today;
 		FSummary Summary;
@@ -382,6 +398,7 @@ namespace Proto
 		// The answer being put together
 		std::string Why;
 		FCents HaggledFrom = 0; // what you asked in the haggle being answered, or 0
+		FCents WouldPay = 0;    // what they'd pay without a word for the bag being held out, or 0
 		std::vector<std::string> Cues;
 		std::map<std::string, std::string> Shown; // each part of the view as the page last got it
 
@@ -395,6 +412,23 @@ namespace Proto
 		bool PlayTable(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest);
 		bool PlayPhone(const std::string& Verb, const std::vector<std::string>& Words);
 		bool PlayDoor(const std::string& Verb, const std::vector<std::string>& Words);
+
+		// Val (Val.cpp)
+		bool PlayVal(const std::string& Verb, const std::vector<std::string>& Words);
+		void AdvanceVal();
+		void ValEvents(const BulkBuyerSim::FEvents& Events);
+		void ValSays(const std::string& Situation, bool bAsText);
+		void GreetVal();
+		void SettleVal();
+		bool MakeTin(BulkBuyerSim::FTin& Tin, std::vector<BulkBuyerSim::FJar>& Jars);
+		void ValPut(const std::string& Key, const std::string& Amount);
+		void ValClose();
+		bool ValCanBuy(const FTray& Tray) const;
+		bool ValAtDoor() const;
+		bool ValExpected() const; // she has been told yes, or is here
+		bool ValWaiting() const; // on the stairs, and no regular ahead of her
+		float ValSpareGrams() const;
+		std::string ValJson() const;
 		void Refuse(const std::string& Reason);
 
 		void NewRun(std::uint64_t Seed, const std::string& Tester);
@@ -504,6 +538,7 @@ namespace Proto
 		bool IsSpoiled(const FTray& Tray) const; // molded, or dried until the smell went
 		bool Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
 		bool RemarkAtDoor(const std::string& Speaker, const FMention& Mention); // whether anything was said
+		bool RemarkUnderpriced(const std::string& Speaker, const FMention& Mention, FCents Paid); // whether it was said
 		void RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag);
 		void BudSold(float Grams, FCents Price);
 		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);
@@ -557,13 +592,28 @@ namespace Proto
 		std::string LessonsJson() const;
 
 		// ---- What is true right now
-		float PlantHeight() const;
-		DaySim::FPot Pot() const;     // the pot as the summary looks at it
+		float PlantHeight() const;                 // the tallest plant's, which is where a lamp stops
+		float PlantHeight(std::size_t Pot) const;
+		DaySim::FPot Pot(std::size_t Index = 0) const; // a pot as the summary looks at it
+
+		// ---- The closet's pots and lamps (Closet.cpp)
+		int LampCount() const { return LampCountOf(R); } // 1, or 2 once a second lamp is owned
+		int LampCountOf(const FRun& Run) const;
+		std::size_t PotsOwned(const FRun& Run) const;
+		float LampHeight(int Lamp) const { return Lamp == 0 ? R.LampCm : R.Lamp2Cm; }
+		float LampSide(int Lamp) const;          // where it hangs, to the side of the middle
+		float PotSide(std::size_t Pot) const;
+		PlantSim::FLight LightOn(std::size_t Pot, bool bLampsOn) const; // what every lamp together gives that pot
+		void FitCloset(FRun& Run) const;         // as many pots and lamps as are owned
+		void Own(const std::vector<std::string>& Words); // the Sandbox hands out a pot or a lamp
+		// Which pot or lamp a command names ("Pot2", "Lamp2"), as an index: 0 when it names none, -1 when there is no such one.
+		static int Numbered(const std::vector<std::string>& Words, const char* Prefix, std::size_t Count);
 		DaySim::FHours Hours() const; // when it is night, and when nobody stays up any longer
 		DaySim::FPhoneRules PhoneRules() const;
 		bool RootsSoaked() const; // wetter than the plant likes, for longer than one pour lasts
-		PlantSim::FLight LightNow() const;
-		float WaterWithPour() const; // the pot's water with the pour in progress; above 1 it runs out of the bottom
+		PlantSim::FLight LightNow() const; // the first pot's
+		float WaterWithPour(std::size_t Pot) const; // a pot's water with the pour in progress; above 1 it runs out of the bottom
+		float WaterWithPour() const { return WaterWithPour(static_cast<std::size_t>(R.PourPot)); }
 		const FTray* TrayInUse() const;
 		FTray* FindTray(const std::string& Key);
 		float LooseGrams(const FTray& Tray) const; // without what is on the pan
@@ -597,23 +647,23 @@ namespace Proto
 		PlantSim::FPlantGenes GenesFor(const std::string& Strain, FMinute PlantedAt) const;
 		// Breeding (Breeding.cpp, docs/proposals/your-own-cross.md, steps P1 and P2)
 		bool HasLooseSeeds() const;              // the run has been given bag seed or regular seed
-		bool JointShows() const;                 // the pot's plant has started to flower in such a run
-		bool IsMalePlant() const;                // and it is a male
+		bool JointShows(std::size_t Pot) const;  // the pot's plant has started to flower in such a run
+		bool IsMalePlant(std::size_t Pot) const; // and it is a male
 		PlantSim::FPlantGenes LooseSeed(const FSeedKind& Kind); // the next one out of that packet
 		void GiveLooseSeeds();                   // the Sandbox's 'breeding'
-		void LookAtJoint();
-		void PullMale();
-		void MaleAfterHour();                    // Plumber's word about a male left in
+		void LookAtJoint(std::size_t Pot);
+		void PullMale(std::size_t Pot);
+		void MaleAfterHour(std::size_t Pot);     // Plumber's word about a male left in
 		bool Texted(const char* Row) const;
 		void TextScene(const std::string& Row);  // a scene's lines, as texts, from that row on
 
-		std::string WhyNotSoil() const;
-		std::string WhyNotSeed(const std::string& Row) const;
-		std::string WhyNotPour() const;
+		std::string WhyNotSoil(std::size_t Pot = 0) const;
+		std::string WhyNotSeed(const std::string& Row, std::size_t Pot = 0) const;
+		std::string WhyNotPour(std::size_t Pot = 0) const;
 		DaySim::FBudStory TellBudHere(const PlantSim::FBatch& Batch, const std::string& Strain) const;
 		std::string WhyNotFeed() const;
-		std::string WhyNotCut() const;
-		std::string WhyNotClear() const;
+		std::string WhyNotCut(std::size_t Pot = 0) const;
+		std::string WhyNotClear(std::size_t Pot = 0) const;
 		std::string WhyNotStash() const;
 		std::string WhyNotWeigh() const;
 		std::string WhyNotAdd() const;

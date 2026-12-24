@@ -33,6 +33,7 @@ const PLANT = 10;
 const BATCH = 11;
 const CLOCK = 2;
 const REGULARS = 33;
+const VAL = 36; // added after the kept saves were written
 const NOBODYS = 777; // the PC game's tests use it as a kind no game knows, and the plan never hands it out
 const MUST_KNOW = 1777; // the same, among the kinds an older game must not play past (1000 to 1999)
 const RUNS = { GrowersCut: text('./old-saves/2026-12-24-growers-cut.save'), Phone: text('./old-saves/2026-12-24-phone-pace.save') };
@@ -111,7 +112,9 @@ for (const file of ['sim.mjs', 'sim-js.mjs']) {
     // feature may add a section, or a value that is left out while it holds nothing, but it can't
     // change what an older save holds. (The PC game's frozen saves are held to the same.) A new file
     // layout rewrites the whole save, so this only holds while the page still writes layout 2.
-    if (read(bare.save()).layout === save.layout) same(bare.save(), kept, when('a save with nothing extra in it is written back exactly as the page before this change wrote it'));
+    const resaved = read(bare.save());
+    const older = { ...resaved, sections: resaved.sections.filter((one) => one.kind !== VAL || find(save, VAL)) };
+    if (resaved.layout === save.layout) same(write(older), kept, when('a save with nothing extra in it is written back exactly as the page before this change wrote it'));
     agree(full, bare, added, when('just opened'));
     playOn(full);
     playOn(bare);

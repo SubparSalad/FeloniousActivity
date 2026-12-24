@@ -1992,6 +1992,19 @@ namespace EconomySim
 		return Package < 0 ? 0.f : SmallestAcceptableGrams(Setup, Package);
 	}
 
+	FCents PaysWithoutAWord(const FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag)
+	{
+		const FOrder* Order = FindOrder(Economy, OrderId);
+		if (Order == nullptr || !IsValidCustomer(Setup, Order->Customer) || !IsValidPackage(Setup, Order->Package))
+		{
+			return 0;
+		}
+		FCents Usual = 0;
+		FCents Limit = 0;
+		CustomerPrices(Economy, Setup, Order->Customer, Order->Package, QualityPriceScale(Setup, Bag), Usual, Limit);
+		return Usual;
+	}
+
 	bool IsFinalOffer(const FEconomy& Economy, const FSetup& Setup, int OrderId)
 	{
 		// Meeting in the middle is always at least a dollar over their price, except in a final offer.

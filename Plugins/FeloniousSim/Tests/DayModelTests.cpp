@@ -750,6 +750,64 @@ SIM_TEST("taking the plant line starts the next summary: a death is told once")
 	EXPECT_LINE(DaySim::TakePlantLine(Today, Pot, W.Strain, W.Rules, W.Lamp), EPlantLine::NothingPlanted, "asked again, the death is old news");
 }
 
+SIM_TEST("day: of several pots, the morning's line is about the one that needs the player most")
+{
+	const FWorld& W = World();
+	const std::vector<PlantSim::FStrain> Strains(3, W.Strain);
+	const DaySim::FPot Fine = FinePot(W);
+	DaySim::FPot Dry = FinePot(W);
+	Dry.Plant.Water = W.Rules.WaterComfortMin / 2.f;
+	DaySim::FPot Ripe = FinePot(W);
+	Ripe.Plant.Stage = PlantSim::EStage::Ripe;
+	DaySim::FPot Empty;
+	Empty.SeedsLeft = 1;
+
+	DaySim::FDay Today;
+	std::size_t About = 9;
+	const auto Take = [&](const std::vector<DaySim::FPot>& Pots)
+	{
+		return DaySim::TakeClosetLine(Today, Pots, Strains, W.Rules, W.Lamp, false, About);
+	};
+	EXPECT_LINE(Take({ Fine, Dry, Ripe }), EPlantLine::Thirsty, "a dry plant before a ripe one");
+	EXPECT_TRUE(About == 1, "and it is the dry pot");
+	EXPECT_LINE(Take({ Fine, Empty, Ripe }), EPlantLine::PlantReady, "a plant before an empty pot");
+	EXPECT_TRUE(About == 2, "and it is the ripe pot");
+	EXPECT_LINE(Take({ Fine, Empty, Fine }), EPlantLine::None, "an empty pot beside growing plants is nothing to say");
+	EXPECT_LINE(Take({ Empty, Empty }), EPlantLine::NothingPlanted, "every pot empty");
+	EXPECT_LINE(Take({ Dry, Dry }), EPlantLine::Thirsty, "two alike");
+	EXPECT_TRUE(About == 0, "the earlier pot");
+
+	DaySim::FPot Dead = FinePot(W);
+	Dead.Plant.Stage = PlantSim::EStage::Dead;
+	Today.bPlantDied = true;
+	EXPECT_LINE(Take({ Fine, Dry, Dead }), EPlantLine::PlantDied, "a death before anything");
+	EXPECT_TRUE(About == 2 && !Today.bPlantDied, "the dead pot's, and told once");
+	EXPECT_LINE(Take({ Dead }), EPlantLine::NothingPlanted, "a dead plant left standing isn't growing");
+	EXPECT_LINE(Take({ Dead, Empty }), EPlantLine::NothingPlanted, "nor beside an empty pot");
+	DaySim::FPot Scorched = Dead;
+	Scorched.Plant.TipBurn = 0.5f;
+	Take({ Scorched, Fine });
+	EXPECT_NEAR(Today.TipBurnBefore, Fine.Plant.TipBurn, 0.f, "a dead plant's burn doesn't hide the next one's");
+
+	// What is noted for next time is the worst of them all.
+	DaySim::FPot Burnt = FinePot(W);
+	Burnt.Plant.TipBurn = 0.25f;
+	DaySim::FPot Leggy = FinePot(W);
+	Leggy.Plant.Legginess = 0.5f;
+	Take({ Burnt, Leggy });
+	EXPECT_NEAR(Today.TipBurnBefore, 0.25f, 0.f, "the most burnt");
+	EXPECT_NEAR(Today.LegginessBefore, 0.5f, 0.f, "and the most stretched");
+
+	// With one pot it is TakePlantLine, value for value.
+	for (const DaySim::FPot& Pot : { Fine, Dry, Ripe, Empty, Burnt })
+	{
+		DaySim::FDay One;
+		DaySim::FDay Many;
+		EXPECT_TRUE(DaySim::TakePlantLine(One, Pot, W.Strain, W.Rules, W.Lamp) == DaySim::TakeClosetLine(Many, { Pot }, { W.Strain }, W.Rules, W.Lamp, false, About)
+			&& One.TipBurnBefore == Many.TipBurnBefore && One.LegginessBefore == Many.LegginessBefore && About == 0, "one pot alone");
+	}
+}
+
 // One real plant, tended one way, with every night's plant line. Bedtime is 11 p.m.;
 // a death in the night is told in the morning, as the callers do it.
 namespace

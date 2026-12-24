@@ -128,7 +128,7 @@ SIM_TEST("bulk buyer save: a save from before her has her due next Saturday, the
 
 SIM_TEST("bulk buyer save: switched off, she is left out of the save")
 {
-	const BulkBuyerSim::FData Off = SimTest::LoadBulkBuyerData(SimTest::DataFolder(), "GrowersCut").Data;
+	const BulkBuyerSim::FData Off = SimTest::LoadBulkBuyerData(SimTest::DataFolder(), "FullDemo").Data;
 	FSections Sections = OldSave();
 	const std::size_t Before = Sections.size();
 	FBuyer Buyer;

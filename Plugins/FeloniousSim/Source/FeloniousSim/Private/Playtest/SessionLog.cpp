@@ -621,6 +621,16 @@ namespace SessionSim
 			.Real("best", Lamp.BestDistanceCm).Real("burn", Lamp.BurnDistanceCm);
 	}
 
+	void PlacedHours(FLine& Line, float PotSideCm, float SpreadPercent, float LampSideCm, float HeightAboveSoilCm)
+	{
+		Line.Real("side", PotSideCm).Real("spread", SpreadPercent).Real("hung", LampSideCm).Real("high", HeightAboveSoilCm);
+	}
+
+	void SecondLamp(FLine& Line, float LampSideCm, float HeightAboveSoilCm)
+	{
+		Line.Real("hung2", LampSideCm).Real("high2", HeightAboveSoilCm);
+	}
+
 	FLine PlantHours(const std::string& Pot, int Hours, bool bLampOn, bool bRoomLight)
 	{
 		FLine Line = Make(Kind::PlantHours).Text("pot", Pot).Whole("hours", Hours);
@@ -763,6 +773,11 @@ namespace SessionSim
 	FLine ClosetOpened()
 	{
 		return Make(Kind::ClosetOpened);
+	}
+
+	FLine BulkSold(const std::string& Tray, float Grams, EconomySim::FCents Paid)
+	{
+		return Make(Kind::BulkSold).Text("tray", Tray).Real("grams", Grams).Whole("cents", Paid);
 	}
 
 	FLine Nudged(const std::string& Nudge)

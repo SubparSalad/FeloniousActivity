@@ -299,7 +299,7 @@ const steps = {
   },
   'a ripe plant cut when the pot first says dry by morning snaps by morning'() {
     newRun(5);
-    grow(() => view.pot.harvest === 'ready');
+    grow(() => view.pot.loupe ? view.pot.cloudyShare >= 0.99 || view.pot.amberShare > 0 : view.pot.harvest === 'ready'); // truly ripe: the loupe, not the hairs
     let hour = 12;
     while (!cutWarning(hour).includes('morning')) hour += 1;
     until(() => view.clock.hour === hour, `${hour}:00`);

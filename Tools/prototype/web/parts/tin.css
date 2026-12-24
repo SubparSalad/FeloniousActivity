@@ -1,0 +1,45 @@
+/* Val's tin (parts/tin.js). It lies over the room like a price to settle (.haggle), and scrolls
+   when there are more jars than a short phone has room for. */
+.haggle.tin {
+  max-height: min(68vh, 420px);
+  overflow-y: auto;
+}
+
+.tin p {
+  margin: 0 0 6px;
+}
+
+.tin-total {
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.tin-jar {
+  display: block;
+  margin: 0 0 4px;
+}
+
+.tin-jar > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-small);
+}
+
+.tin-jar em {
+  font-style: normal;
+  color: var(--dim);
+}
+
+.tin-jar em.bad {
+  display: block;
+}
+
+.tin-jar input[type="range"] {
+  width: 100%;
+  margin: 0;
+}
+
+.val-reply {
+  margin: 6px 0 10px;
+}

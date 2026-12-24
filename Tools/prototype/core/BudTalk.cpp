@@ -189,7 +189,8 @@ namespace Proto
 		FJson Json;
 		Json.Object().Bool("stash", Tray.bStash).Raw("label", LabelJson(Tray)).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
 		Json.Bool("flawless", bOwn && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best && !IsSpoiled(Tray));
-		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", bOwn ? DryWeight(SeedKind(Tray.Strain).BestHarvest) : 0.f, 1);
+		// A seed that ripens late can beat the best of an ordinary one: the lamp grew that much, so it can.
+		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", bOwn ? std::max(DryWeight(SeedKind(Tray.Strain).BestHarvest), Tray.HarvestGrams) : 0.f, 1);
 		// A fine trim is drawn without a leaf, so the picture never shows a fault the words don't.
 		Json.Object("look").Fixed("trim", bTrim ? Story.TrimQuality : 1.f, 2).Fixed("health", bGrow ? Story.CareShare : 1.f, 2);
 		Json.Str("ripeness", !bCut ? "ready" : Story.Cut == ECutTime::Late ? "late" : "early");
@@ -331,6 +332,26 @@ namespace Proto
 		return Remark(Speaker, *Tray, std::string("Bud") + GrowWord(Story.Trouble), Mention);
 	}
 
+	// The bag is theirs, at a price well under what they'd have paid for it. Never said of a bud
+	// with anything wrong with it, the cut included, which they only find out about later.
+	bool FGame::RemarkUnderpriced(const std::string& Speaker, const FMention& Mention, FCents Paid)
+	{
+		const double Most = static_cast<double>(WouldPay) * (1.0 - W.Tune("BudUnderpricedShare"));
+		const FShelfBag* Bag = FindBag(R.OfferedBag);
+		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
+		if (!TellsBuds() || Tray == nullptr || Tray->bStash || IsGift(*Tray) || IsSpoiled(*Tray) || !(static_cast<double>(Paid) <= Most))
+		{
+			return false;
+		}
+		const DaySim::FBudStory Story = StoryOf(*Tray);
+		if (IsNamed(Story, EBudCause::Grow) || IsNamed(Story, EBudCause::Cut) || IsNamed(Story, EBudCause::Trim)
+			|| !NothingToFault(Story, { EBudCause::Grow, EBudCause::Cut, EBudCause::Trim }))
+		{
+			return false;
+		}
+		return Remark(Speaker, *Tray, "BudUnderpriced", Mention);
+	}
+
 	// A while later they have tried it: cut at the wrong hour, or nothing wrong at all.
 	void FGame::RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag)
 	{
@@ -413,7 +434,7 @@ namespace Proto
 				{
 					++Found->second;
 				}
-				else if (Word != "Good")
+				else if (Word != "Good" && Word != "Underpriced") // neither has a line of its own
 				{
 					Counts.push_back({ Word, 1 });
 				}

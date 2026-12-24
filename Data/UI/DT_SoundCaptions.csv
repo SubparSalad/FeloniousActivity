@@ -4,6 +4,7 @@ Knock_Lenny,1,[Knock knock. Knock.],Cues,MS_Knock_Lenny,The door rattles in its 
 Knock_Kai,1,[Three quick knocks],Cues,MS_Knock_Kai,The door rattles in its frame.,
 Knock_Nadia,1,[Three even knocks],Cues,MS_Knock_Nadia,The door rattles in its frame.,
 Knock_Generic,1,[Knocking],Cues,MS_Knock_Generic,The door rattles in its frame.,For anyone without a knock of their own.
+Knock_Val,1,[A trolley wheel bumps the door],Cues,MS_Knock_Generic,The door rattles in its frame.,"A trolley wheel, low down, then again."
 ScaleBeep,1,[Scale beeps],Effects,SW_Scale_Beep,The number on the scale stops changing.,The reading has settled.
 PotDrips,1,[Water drips from the pot],Effects,SW_OverflowDrip,Water puddles under the pot.,The pot is full.
 Sprout,1,[A tiny crack from the soil],Effects,SW_SproutCrack,Two leaves push up through the soil.,Plays once a grow.
