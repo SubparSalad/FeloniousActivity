@@ -5,6 +5,7 @@ out now.
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/445
 Commit: 5334c3b15d1e
 Title: The score saw text sizes that weren't there
 Page: checks-and-scripts
