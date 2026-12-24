@@ -23,8 +23,8 @@ The PNGs go to Saved/StoreArt/, which Git ignores. The pictures to compare go be
 files. Making either needs Chromium or Chrome (sudo pacman -S chromium), and it also measures
 whether the name can still be read at the smallest size Steam shows, 120 x 45.
 
-Drawing needs fontTools (sudo pacman -S python-fonttools). What each idea is for, and how to
-choose: docs/marketing/logo-and-capsules.md.
+Drawing needs fontTools (sudo pacman -S python-fonttools). What each idea is for, and why the
+blinds was picked: docs/marketing/logo-and-capsules.md.
 """
 
 from __future__ import annotations
@@ -255,7 +255,7 @@ class Drawing:
 
     def svg(self) -> str:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">\n'
-                f"<title>{self.title}</title>\n<!-- Made by Tools/make-store-art.py. A draft to choose from, not final art. -->\n"
+                f"<title>{self.title}</title>\n<!-- Made by Tools/make-store-art.py. A draft, not final art. -->\n"
                 f"<defs>{''.join(self.defs)}</defs>\n" + "\n".join(self.parts) + "\n</svg>\n")
 
 

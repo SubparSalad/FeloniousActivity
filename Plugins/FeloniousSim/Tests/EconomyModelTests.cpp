@@ -1991,10 +1991,68 @@ SIM_TEST("a regular who finds the bud worse than its price names theirs once: ta
 	}
 	FEvents Events;
 	int Order = 0;
-	FEconomy Greedy = WithCustomerAtDoor(Lenny, Dollars(20.0), 1, Order);
-	EXPECT_TRUE(OfferBag(Greedy, Cut(), Order, Weak, Events) == EOfferResult::WalkedAway, "a price too high even for the usual bud sends them off");
+	FEconomy Greedy = WithCustomerAtDoor(Lenny, Dollars(23.0), 1, Order);
+	EXPECT_TRUE(OfferBag(Greedy, Cut(), Order, Weak, Events) == EOfferResult::WalkedAway, "more than double their most sends them off");
 	FEconomy Old = WithCustomerAtDoor(Lenny, Dollars(20.0), 1, Order);
 	EXPECT_TRUE(OfferBag(Old, Setup(), Order, Weak, Events) == EOfferResult::WalkedAway, "version one is as it was");
+}
+
+SIM_TEST("a regular asked more than their most names a price under their usual once, however good the bud, until the ask is silly")
+{
+	const int Lenny = Customer("Lenny");
+	const FBag Good = Scored(Lenny, ScoreAt(PlantSim::EGrade::Good));
+	const FCents Usual = BagPrice(CustomerRow("Lenny").PaysPerGram, UsualGrams(Lenny));
+	const FCents Named = (Usual * 9 / 10) / 100 * 100; // nine tenths of it, down to a whole dollar
+	// The trap this closes: $12 a gram is over Lenny's $11, and he used to leave every single time.
+	for (const double Asked : { 12.0, 16.0, 22.0 })
+	{
+		FEvents Events;
+		int Order = 0;
+		FEconomy Economy = WithCustomerAtDoor(Lenny, Dollars(Asked), 1, Order);
+		const FCents Cash = Economy.Cash;
+		EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Good, Events) == EOfferResult::Haggling, "they name a price instead of leaving");
+		EXPECT_TRUE(IsFinalOffer(Economy, Cut(), Order), "it is their only one");
+		EXPECT_TRUE(!Events.empty() && Events.back().MemoryLine == "AskedTooMuch" && Events.back().Amount == Named,
+			"they say it's the price, and name a price under their usual");
+		EXPECT_TRUE(AnswerHaggle(Economy, Cut(), Order, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::Sold
+			&& Economy.Cash == Cash + Named && Named < Usual, "taking it sells at it: less than asking their usual gets");
+	}
+	FEvents Events;
+	int Order = 0;
+	FEconomy Silly = WithCustomerAtDoor(Lenny, Dollars(22.25), 1, Order);
+	EXPECT_TRUE(OfferBag(Silly, Cut(), Order, Good, Events) == EOfferResult::WalkedAway, "over double their most, they leave");
+	FSetup Off = Cut();
+	Off.Haggle.Rules.NamesPriceUpToShare = 0.f;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, Dollars(12.0), 1, Order);
+	EXPECT_TRUE(OfferBag(Economy, Off, Order, Good, Events) == EOfferResult::WalkedAway, "at 0 in the table they leave, as before");
+}
+
+SIM_TEST("asking too much doesn't buy a thin bag: a bag that shows short comes off the price they name")
+{
+	const int Lenny = Customer("Lenny");
+	const float Score = ScoreAt(PlantSim::EGrade::Good);
+	FBag Thin = Scored(Lenny, Score);
+	Thin.Grams = 0.78f * UsualGrams(Lenny); // short enough to see, not so short it is the wrong bag
+	const FCents Usual = BagPrice(CustomerRow("Lenny").PaysPerGram, UsualGrams(Lenny));
+	FEvents Events;
+	int Order = 0;
+	FEconomy Economy = WithCustomerAtDoor(Lenny, Dollars(12.0), 1, Order);
+	Economy.Orders.back().Haggle.Dice = 1; // a real order rolls its dice when it's placed
+	const EOfferResult Result = OfferBag(Economy, Cut(), Order, Thin, Events);
+	const FOrder* Open = FindOrder(Economy, Order);
+	EXPECT_TRUE(Result == EOfferResult::Haggling && Open != nullptr && Open->OfferPrice < (Usual * 9 / 10) / 100 * 100,
+		"they pay less for it than for a full bag asked too high");
+	// Weak bud at a fair price is the other final offer, and a short bag comes off that one too.
+	FBag Weak = Scored(Lenny, ScoreAt(PlantSim::EGrade::Mids));
+	FEconomy Full = WithCustomerAtDoor(Lenny, Dollars(10.0), 1, Order);
+	Full.Orders.back().Haggle.Dice = 1;
+	OfferBag(Full, Cut(), Order, Weak, Events);
+	const FCents ForFull = FindOrder(Full, Order) != nullptr ? FindOrder(Full, Order)->OfferPrice : 0;
+	Weak.Grams = 0.78f * UsualGrams(Lenny);
+	FEconomy Short = WithCustomerAtDoor(Lenny, Dollars(10.0), 1, Order);
+	Short.Orders.back().Haggle.Dice = 1;
+	OfferBag(Short, Cut(), Order, Weak, Events);
+	EXPECT_TRUE(FindOrder(Short, Order) != nullptr && FindOrder(Short, Order)->OfferPrice < ForFull, "a short bag of weak bud is paid for by weight");
 }
 
 // ---- The grower's cut: a moldy bag at the door, and the Plumber's branch (same design page)

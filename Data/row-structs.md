@@ -189,6 +189,10 @@ struct FELONIOUSACTIVITY_API FNerveBandRow : public FTableRowBase
 };
 ```
 
+## The gear catalogue has no struct
+
+`DT_GearCatalog` is grow gear the game doesn't sell yet ([the list](../docs/proposals/gear-catalog.md)). No row struct reads it, nothing imports it and no preset plays it. An item is put in play by moving its row into `DT_Equipment`.
+
 ## Equipment rows: in the FeloniousSim plugin
 
 `FEquipmentRow` (DT_Equipment: every piece of gear, from the starter kit to room items and upgrades) lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/EquipmentRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/EquipmentRow.h). Don't create it under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The plant model reads the lamp columns. Version one imports the table in build week 1.

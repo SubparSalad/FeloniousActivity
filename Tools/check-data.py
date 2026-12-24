@@ -596,6 +596,8 @@ TABLES = {
         "ThinBagUrge": ("num", -1, 0),
         "FatBagUrge": SHARE,
         "KindUrge": SHARE,
+        "NamesPriceUpToShare": ("num", 0, 5),
+        "NamedPriceShare": ("num", 0.1, 1),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_Equipment.csv": {
@@ -635,6 +637,27 @@ TABLES = {
         "Kind": ("enum", ["Pot", "Hook"]),
         "SideCm": ("num", -300, 300),
         "LampsHung": ("int", 0, 2),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Growing/DT_GearCatalog.csv": {
+        "DisplayName": ("text",),
+        "Brand": ("text",),
+        "Category": ("enum", ["Space", "Light", "Airflow", "Container", "GrowMedium", "Watering",
+                              "Tool", "Meter", "Packaging", "Storage", "Security", "Room"]),
+        "Kind": ("enum", ["Consumable", "Tool", "Upgrade"]),
+        "PriceUSD": ("num", 1, 100000),
+        "RealUSD": MONEY,
+        "PriceLike": row_of("DT_Equipment"),
+        "PowerWatts": ("num", 0, 10000),
+        "NoiseDb": ("num", 0, 120),
+        "WidthCm": ("num", 0, 1000),
+        "DepthCm": ("num", 0, 1000),
+        "HeightCm": ("num", 0, 1000),
+        "SizeLiters": ("num", 0, 1000),
+        "AirflowM3h": ("num", 0, 10000),
+        "Uses": ("int", 0, 10000),
+        "Description": ("text",),
+        "SourceUrl": ("text",),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_GearWear.csv": {
@@ -4692,6 +4715,14 @@ def check_learning(rows_of):
                     f"{row['Version']}, but no Person row in DT_RecipeLearning does.")
 
 
+def check_gear_catalog(catalog, equipment):
+    """The catalogue is gear the game can't sell yet, so nothing in it may already be a row of DT_Equipment."""
+    for name in catalog:
+        if name in equipment:
+            problem(f"Growing/DT_GearCatalog.csv, row {name}", "is also a row of DT_Equipment. Once an item is in the game, "
+                    "delete its row from the catalogue.")
+
+
 def check_stash(rows_of):
     """Design rules for hiding spots: their rows in DT_Equipment, and what fits in them and how long they look new in DT_StashRules."""
     equipment = rows_of("Growing/DT_Equipment.csv") or {}
@@ -7743,6 +7774,9 @@ def check_rules(tables):
     check_crafting(equipment, craft_items, recipes, recipe_steps)
     check_learning(rows_of)
     check_stash(rows_of)
+    catalog, equipment = rows_of("Growing/DT_GearCatalog.csv"), rows_of("Growing/DT_Equipment.csv")
+    if catalog is not None and equipment is not None:
+        check_gear_catalog(catalog, equipment)
     check_nerve(rows_of)
     check_cash(rows_of)
     check_samples(rows_of)

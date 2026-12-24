@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="462" height="174" viewBox="0 0 462 174">
 <title>Felonious Activity: the peephole, Steam's small capsule, 462 x 174</title>
-<!-- Made by Tools/make-store-art.py. A draft to choose from, not final art. -->
+<!-- Made by Tools/make-store-art.py. A draft, not final art. -->
 <defs><linearGradient id="i1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="174"><stop offset="0" stop-color="#1b110b"/><stop offset="0.55" stop-color="#120b08"/><stop offset="1" stop-color="#0a0605"/></linearGradient><radialGradient id="i2" gradientUnits="userSpaceOnUse" cx="166.3" cy="52.2" r="231"><stop offset="0" stop-color="#8a4d17" stop-opacity="0.85"/><stop offset="0.5" stop-color="#4a270d" stop-opacity="0.6"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></radialGradient><radialGradient id="i3" gradientUnits="userSpaceOnUse" cx="168.1" cy="42.3" r="30.7"><stop offset="0" stop-color="#ffe7ae"/><stop offset="0.6" stop-color="#f7bd4d"/><stop offset="1" stop-color="#c2741f"/></radialGradient><filter id="i4" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.6 -0.55"/></filter></defs>
 <rect x="0" y="0" width="462" height="174" rx="0" fill="url(#i1)"/>
 <path d="M109.1 0C107.1 52.2 111 121.8 108.1 174" fill="none" stroke="#2b1a10" stroke-width="0.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.22"/>

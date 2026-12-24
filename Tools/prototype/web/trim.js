@@ -57,7 +57,7 @@ export function createTrim(game) {
   const root = document.createElement('div');
   root.className = 'screen trim';
   root.innerHTML = `
-    <div class="screen-head"><h2>Trim the buds</h2><button class="btn quiet" data-act="stop">Stop</button></div>
+    <div class="screen-head"><h2>Trim the buds</h2></div>
     <p class="trim-help">${HELP}</p>
     <svg viewBox="0 0 360 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <path d="M180 352 V300" stroke="#5f7a45" stroke-width="9" stroke-linecap="round"/>
@@ -65,7 +65,7 @@ export function createTrim(game) {
       <text x="180" y="386" text-anchor="middle" class="trim-word" data-at="word"></text>
     </svg>
     <div class="trim-count" data-at="count" aria-hidden="true"></div>
-    <div class="screen-foot"><button class="btn primary snip" data-act="snip">Snip</button></div>`;
+    <div class="screen-foot"><button class="btn quiet" data-act="stop">Stop</button><button class="btn primary snip" data-act="snip">Snip</button></div>`;
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
 
   let total = 8;      // leaves to snip on this stem

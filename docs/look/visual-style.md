@@ -129,7 +129,7 @@ The browser game's room was a flat drawing, and it read as paper cut-outs. Looki
 | **Wear.** Flat, clean colors | The paints of this guide, with grain, scuffs and uneven boards |
 | **Life.** Nothing moved unless you touched it | The plant sways leaf by leaf, dust drifts in the lamp light, the door swings, soil pours |
 
-The closet is the first place made this way. The people at the door are pictures too ([below](#the-people-at-the-door)). The door itself, the table and the bed are still drawings, and follow in the same way.
+The closet is the first place made this way. The people at the door are pictures too ([below](#the-people-at-the-door)). The table and the bed are pictures too. The door itself is still a drawing, and follows in the same way.
 
 ### How a place is made
 
@@ -145,11 +145,13 @@ The colors and strengths of the light at each hour are in one file, `Tools/proto
 
 The table is made more simply. Nothing in its light ever moves, so it is three finished pictures of the room (day, dusk and night), faded into each other with no WebGL, and one sheet of the things on it for each hour. The words on things (the scale's reading, the phone's screen, a bag's name) are written live on faces whose corners the render reports, so they stay sharp and true. The hour on screen is about 240 KB and the other two follow it.
 
+The bed is made like the table: three finished pictures, one for each hour, and no WebGL. What it shows outside the window (the sky, the block across the street and its lit windows) glows in its own colors, so no lamp has to reach it. Over the pictures the phone moves two small things: the blue light of a television in a window across the street, at dusk and at night, and now and then a passing car's headlights, on the wall beside the window.
+
 The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
 
 ### The people at the door
 
-Lenny, Kai and Nadia are the [rendered cast](../../SourceArt/Characters/Cast/README.md), and they move. So do Opal, Winslow and Midge, who are asleep until their day comes. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
+Lenny, Kai and Nadia are the [rendered cast](../../SourceArt/Characters/Cast/README.md), and they move. So do Opal, Dusty, Winslow and Midge, who are asleep until their day comes. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
 
 | Layer | What it has |
 | --- | --- |
@@ -159,12 +161,12 @@ Lenny, Kai and Nadia are the [rendered cast](../../SourceArt/Characters/Cast/REA
 
 The next picture fades in over the last in under a tenth of a second. Breathing and a slow lean from the feet are loops the phone runs by itself. What they do and in which order is in one file of plain lists, `Tools/prototype/web/callerscript.js`, so a gesture can be made longer or rarer without rendering anything.
 
-- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch. Opal bounces her bread in one palm, Winslow folds his gloves once more, and Midge looks up at the door's top hinge.
+- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch. Opal bounces her bread in one palm, Dusty reads the ceiling and holds his own elbow, Winslow folds his gloves once more, and Midge looks up at the door's top hinge.
 - **They show what they know.** Somebody who feels a light bag at the door looks let down there. Nadia weighs hers at home, so at the door she gives nothing away, and her text does.
 - **One line at a time at the door.** Two captions used to cover the face that was talking.
 - **With no deal, they say why before they go.** Whether the price was too high for them or you held yours, they stand in the gap until their line has been said, and only then turn and leave.
 - **The hallway is dark at every hour.** It has no window, only a tube that is about to go.
-- Their pictures come when that person is on their way: 600 to 750 KB each. Until then, or if they can't be had, the flat person stands in.
+- Their pictures come when that person is on their way: 600 to 800 KB each. Until then, or if they can't be had, the flat person stands in.
 
 ### Tone by place
 

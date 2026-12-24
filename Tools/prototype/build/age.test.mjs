@@ -12,13 +12,19 @@ const folder = resolve(process.argv[2] || fileURLToPath(new URL('../web', import
 const head = pretendPage();
 // The browser's storage, so the game's own store and its "Delete everything" can be used as they are.
 const kept = new Map();
-globalThis.localStorage = {
+const methods = {
   getItem: (key) => (kept.has(key) ? kept.get(key) : null),
   setItem: (key, value) => kept.set(key, String(value)),
   removeItem: (key) => kept.delete(key),
   key: (index) => [...kept.keys()][index],
   get length() { return kept.size; },
 };
+// As a browser's does, it lists what is kept as its names, and lets one be deleted like an object's.
+globalThis.localStorage = new Proxy(methods, {
+  ownKeys: () => [...kept.keys()],
+  getOwnPropertyDescriptor: (target, key) => (kept.has(key) ? { value: kept.get(key), enumerable: true, configurable: true } : undefined),
+  deleteProperty: (target, key) => { kept.delete(key); return true; },
+});
 const { createAge, ADULT } = await import(pathToFileURL(`${folder}/age.js`));
 const { store } = await import(pathToFileURL(`${folder}/settings.js`));
 const { aboutPage } = await import(pathToFileURL(`${folder}/about.js`));

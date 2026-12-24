@@ -131,6 +131,18 @@ namespace Proto
 		std::vector<FBarkRow> Barks;
 		std::vector<FSceneRow> Scenes;
 		std::vector<FCharacterRow> Characters;
+		std::vector<std::pair<std::string, int>> ReplyTimes; // DT_PhoneContacts: who, and the game minutes they take to text back
+		int ReplyMinutes(const std::string& Name) const
+		{
+			for (const auto& [Who, Minutes] : ReplyTimes)
+			{
+				if (Who == Name)
+				{
+					return Minutes;
+				}
+			}
+			return 1;
+		}
 		std::vector<std::pair<std::string, std::string>> Captions; // DT_SoundCaptions: row, caption
 		std::vector<std::string> PackageDisplayNames;              // beside Setup().PackageSizes
 
@@ -350,6 +362,11 @@ namespace Proto
 				W.Barks.push_back({ Cell(Row, Column(Barks, "Name")), Cell(Row, Column(Barks, "Speaker")), Cell(Row, Column(Barks, "Situation")),
 					Cell(Row, Column(Barks, "Channel")), Cell(Row, Column(Barks, "Line")) });
 			}
+		}
+		const SimTest::FCsvTable Contacts = Read(Data + "/Phone/DT_PhoneContacts.csv", W.Problems);
+		for (const std::vector<std::string>& Row : Contacts.Rows)
+		{
+			W.ReplyTimes.push_back({ Cell(Row, Column(Contacts, "Name")), std::atoi(Cell(Row, Column(Contacts, "ReplyMinutes")).c_str()) });
 		}
 		const SimTest::FCsvTable Scenes = Read(Data + "/Story/DT_StoryScenes.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Scenes.Rows)

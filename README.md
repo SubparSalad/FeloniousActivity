@@ -17,7 +17,7 @@ A crime empire sim that starts with one room, one plant and rent due on Sunday.
 
 <h2 align="center">The game</h2>
 
-Grow the plant, weigh the bags and haggle through the door chain until the rent is paid. In the full game, everything you do will also leave something behind, and the police will keep a file on it.
+Grow the plant, weigh the bags and haggle through the door chain until the rent is paid. Lift the pot to feel whether it needs water, read the back of the seed packet, and hang the harvest to dry before you bag it. In the full game, everything you do will also leave something behind, and the police will keep a file on it.
 
 <p align="center">
   <img src="docs/pictures/closet.webp" width="100%" alt="A flowering plant under a lamp in the closet of the browser version, with a bag of soil and a packet of seeds on the shelf beside it">
@@ -25,12 +25,12 @@ Grow the plant, weigh the bags and haggle through the door chain until the rent 
 
 <h2 align="center">Who's at the door</h2>
 
-Lenny, Kai and Nadia text their orders, then knock when they said they would. Later on, others will knock too, and one of them wears a badge.
+Lenny, Kai and Nadia text their orders, and you can hear them on the stairs before they knock. Some try to talk your price down, and when you're short of bud you can offer a smaller bag. Later on, others will knock too, and one of them wears a badge.
 
 <p align="center">
   <img src="docs/pictures/at-the-door.webp" width="100%" alt="Six people side by side in a dark hallway: an old man with a bag of groceries, a tired young man in a hoodie, a neat woman in a long cardigan, a worn-out man in a beanie, a smiling man in a tan jacket and a sheriff's deputy">
   <br>
-  <em>Their new looks, not in the game yet</em>
+  <em>The first three from the left are Lenny, Kai and Nadia, as they look at your door. The others come later.</em>
 </p>
 
 <h2 align="center">Where it stands</h2>
@@ -39,16 +39,16 @@ There's nothing public to play yet. The first week runs in a private browser ver
 
 <!-- The numbers from here to the next marker are made by python3 Tools/status.py. Don't change them by hand. -->
 
-**The browser version is 50% of the way** through its plan as a phone game: 3 of 6 steps are built.
+**The browser version is 100% of the way** through its plan as a phone game: 6 of 6 steps are built.
 
 | Stage | Groundwork | In 3D |
 | --- | ---: | ---: |
-| **One room:** grow, bag, sell and make rent, with friends able to join | 94% | 0% |
+| **One room:** grow, bag, sell and make rent, with friends able to join | 95% | 0% |
 | **Heat:** neighbors, a patrol car, a warrant, a raid and bail | 84% | 0% |
 | **The deputy test:** one hour on the other side of the door | 75% | 0% |
 | **A neighborhood:** a front business, a car and a rival crew | 80% | 0% |
 | **Demo and Early Access:** a store page, a free demo and playtests | 71% | 0% |
-| **After launch:** invented products, a crew, prison, servers and player cops | 58% | 0% |
+| **After launch:** invented products, a crew, prison, servers and player cops | 65% | 0% |
 
 Groundwork is what a stage needs before it can be built in 3D: designs, numbers, tested rules, words and art. A script counts what is in this repository, about once a week.
 

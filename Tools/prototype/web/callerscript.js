@@ -20,14 +20,16 @@ export const PEOPLE = {
     idle: [['phone', 5], ['left', 2], ['right', 3], ['eyes', 2]] },
   Nadia: { file: 'nadia', pace: 1, every: [3.2, 6], blink: [3.2, 6.4], breath: 5.4, reach: 7,
     idle: [['watch', 3], ['eyes', 4], ['right', 1]] },
-  // Three of the four who come after the first fortnight (Dusty has no movements yet). Nothing sends them to
-  // the door yet (they are asleep in the tables), so their pictures are never asked for.
+  // The four who come after the first fortnight. Nothing sends them to the door yet (they are asleep in the
+  // tables), so their pictures are never asked for.
   Opal: { file: 'opal', pace: 1, every: [2.2, 4.4], blink: [2.6, 5], breath: 4.4, reach: 7,
     idle: [['weigh', 3], ['left', 2], ['right', 2], ['eyes', 2]] },
   Winslow: { file: 'winslow', back: 0.97, pace: 1.1, every: [3.6, 6.4], blink: [3.6, 6.4], breath: 5.8, reach: 7,
     idle: [['gloves', 2], ['eyes', 3], ['left', 1]] },
   Midge: { file: 'midge', pace: 0.9, every: [1.6, 3.6], blink: [2, 4], breath: 3.8, reach: 7,
     idle: [['count', 3], ['left', 3], ['right', 3], ['eyes', 2]] },
+  Dusty: { file: 'dusty', pace: 1.2, every: [2.6, 5.2], blink: [3, 6], breath: 5.2, reach: 7,
+    idle: [['ceiling', 4], ['rub', 3], ['eyes', 2], ['left', 1], ['right', 1]] },
 };
 
 // ---- While they wait
@@ -39,7 +41,8 @@ const look = (side, hold) => [
 ];
 
 // Their own habit goes up in steps, holds, and comes back the same way, eyes and all. `gaze` is which
-// way their eyes go with it: `down` at what they hold, or `up` for Midge, at the door's top hinge.
+// way their eyes go with it: `down` at what they hold, or `up` for Midge, at the door's top hinge, and for
+// Dusty, at the ceiling.
 const habit = (steps, hold, gaze = 'down') => {
   const up = Array.from({ length: steps }, (_, i) => ({ body: `habit${i + 1}`, head: `${gaze}${i + 1}`, ms: 130 }));
   const back = up.slice(0, -1).reverse();
@@ -56,6 +59,13 @@ const IDLE = {
   weigh: (more) => habit(3, 320 + 300 * more),
   gloves: (more) => habit(3, 900 + 900 * more),
   count: (more) => habit(3, 600 + 800 * more, 'up'),
+  ceiling: (more) => habit(3, 1200 + 900 * more, 'up'),
+  // Dusty takes hold of his other elbow and rubs it, looking down at it: up, down, up, and let go.
+  rub: (more) => [
+    { body: 'rub1', head: 'down1', ms: 150 }, { body: 'rub2', ms: 240 },
+    { body: 'rub3', ms: 230 }, { body: 'rub2', ms: 220 }, { body: 'rub3', ms: 230 }, { body: 'rub2', ms: 250 + 450 * more },
+    { body: 'rub1', head: 'rest', ms: 150 }, { body: 'rest', ms: 120 }, { head: 'rest', ms: 80 },
+  ],
 };
 
 // The faces they wait with: the everyday one, and the one that wants an answer about the price.

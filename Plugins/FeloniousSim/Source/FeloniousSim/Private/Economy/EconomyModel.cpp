@@ -1537,6 +1537,7 @@ namespace EconomySim
 			return EOfferResult::Sold;
 		}
 		const bool bFinalOffer = Order->AskPrice > Limit;
+		bool bAskedTooMuch = false; // it's the price they can't stomach, not this bud
 		if (bFinalOffer)
 		{
 			// Where the price follows the bud: a regular who would have paid this for their usual
@@ -1544,12 +1545,34 @@ namespace EconomySim
 			FCents UsualBudPrice = 0;
 			FCents UsualBudLimit = 0;
 			CustomerPrices(Economy, Setup, Order->Customer, Order->Package, 1.f, UsualBudPrice, UsualBudLimit);
-			if (!Setup.Rules.bPriceFollowsScore || Usual <= 0 || Order->AskPrice > UsualBudLimit)
+			if (!Setup.Rules.bPriceFollowsScore || Usual <= 0)
 			{
 				Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
 				return EOfferResult::WalkedAway;
 			}
+			// Past that, one who's asked too much says what they would pay, unless the ask is silly.
+			if (Order->AskPrice > UsualBudLimit)
+			{
+				const double MostAsk = static_cast<double>(std::max(Limit, UsualBudLimit))
+					* (1.0 + static_cast<double>(Setup.Haggle.Rules.NamesPriceUpToShare));
+				if (!(Setup.Haggle.Rules.NamesPriceUpToShare > 0.f) || static_cast<double>(Order->AskPrice) > MostAsk)
+				{
+					Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
+					return EOfferResult::WalkedAway;
+				}
+				bAskedTooMuch = true;
+				// Under their usual, in whole dollars: otherwise a silly price would be the safe way to get it.
+				const double Named = static_cast<double>(Usual) * static_cast<double>(Setup.Haggle.Rules.NamedPriceShare);
+				Offer = std::max<FCents>(CentsPerDollar, static_cast<FCents>(std::floor(Named / CentsPerDollar + 1e-6)) * CentsPerDollar);
+			}
 			Open = bPushes ? HaggleSim::EOpenOffer::Final : HaggleSim::EOpenOffer::None;
+			// A bag that shows short still comes off their price, whether it's the price or the bud they mind.
+			if (bPushes && !Order->Haggle.bByWeight
+				&& HaggleSim::ShowsThin(Setup.Haggle.Rules, Setup.Haggle.People[static_cast<size_t>(Order->Customer)], Grams, Bag.Grams))
+			{
+				const HaggleSim::FPush Thin = HaggleSim::ThinBagWord(Setup.Haggle.Rules, Offer, Grams, ShownGrams(Order->Bag));
+				Offer = Thin.bPushes ? Thin.Offer : Offer;
+			}
 		}
 		Order->Status = EOrderStatus::Haggling;
 		Order->Haggle.Open = Open;
@@ -1560,7 +1583,11 @@ namespace EconomySim
 		FEvent Event = EventFor(Economy, Setup, *Order, EEventType::HaggleStarted, Line);
 		Event.Amount = Order->OfferPrice;
 		Event.Offer = Open;
-		if (Open == HaggleSim::EOpenOffer::Discount)
+		if (bAskedTooMuch)
+		{
+			Event.MemoryLine = "AskedTooMuch"; // lines of their own: the bud isn't what's wrong
+		}
+		else if (Open == HaggleSim::EOpenOffer::Discount)
 		{
 			Event.Reason = Order->Haggle.Reason;
 			Event.MemoryLine = "Push_" + Setup.Haggle.Reasons[static_cast<size_t>(Order->Haggle.Reason)].Name;

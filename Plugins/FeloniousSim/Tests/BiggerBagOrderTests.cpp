@@ -812,13 +812,9 @@ SIM_TEST("bigger bags on real orders: a bigger bag they ask for and don't get ta
 			const std::vector<FOrder> Open = Run.Orders;
 			for (const FOrder& Order : Open)
 			{
-				if (Order.Customer == Lenny)
+				if (Order.Customer == Lenny && Order.Status == EOrderStatus::Texted && Order.Package == Size)
 				{
-					if (Order.Status == EOrderStatus::Texted && Order.Package == Size)
-					{
-						return Order.Id;
-					}
-					continue;
+					return Order.Id; // any other order of his is served: left to run out, it would be a miss
 				}
 				AnswerOrder(Run, Setup, Order.Id, true, Events);
 				if (Order.Status == EOrderStatus::AtDoor)

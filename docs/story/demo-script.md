@@ -6,12 +6,12 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 378 |
+| v1 | 9 | 381 |
 | v2 | 84 | 86 |
 | v3 | 190 | 527 |
-| v4 | 109 | 412 |
+| v4 | 109 | 417 |
 | v5 | 142 | 232 |
-| v6 | 131 | 764 |
+| v6 | 131 | 768 |
 
 ## Cast
 
@@ -3442,7 +3442,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - That's fine. I had the evening set aside, so now I have an evening. I'll think of something - Lenny
 - No harm done. I'll listen for the number nine instead. It's due, which means nothing - Lenny
 - Understood. Please don't feel bad. I have a crossword and a working lamp. I'm practically busy - Lenny
-- Not to worry. I'd already put my shoes on, so I'll take them for a walk round the kitchen - Lenny
+- Not to worry. I'd already put my shoes on, so I'll take them for a walk around the kitchen - Lenny
 - All right. I'll put the envelope back in the drawer. It was looking forward to this more than I was - Lenny
 
 **OfferTakes** · phone text · v1
@@ -3578,7 +3578,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Push_RegularText** · phone text · v1
 
 - I looked back through my phone and it's mostly you. Could that be worth {OfferPrice}? - Lenny
-- As someone you no longer have to ask Lenny who, may I suggest {OfferPrice}? - Lenny
+- As someone you no longer have to ask "Lenny who?", may I suggest {OfferPrice}? - Lenny
 
 **Push_LastWasLightText** · phone text · v1
 
@@ -4174,6 +4174,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - We'd stopped the Thursday game for a while. It's back. Six of us and seven chairs. Nobody moves the seventh.
 
+**AskedTooMuch** · at the door · v4  
+*Asked more than their most: they name their usual price*
+
+- No, no. I know what a bag costs on these stairs. {OfferPrice}. That's the real number.
+
 ### Kai
 
 **FirstOrder** · phone text · v1
@@ -4227,7 +4232,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Haggle** · at the door · v1
 
-- {OfferPrice}? family discount. we're basically family. we got fired by the same robot
+- {OfferPrice}? family discount. we're basically family. we got laid off by the same robot
 - {OfferPrice}? i'd say employee discount but neither of us is an employee
 - ok hear me out. {OfferPrice}. and i owe u a favor. i'm great at favors. i'm fast and i have a bike
 - {OfferPrice}? that's what's left after the bike took its cut. the bike always takes a cut
@@ -4946,6 +4951,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - it's called robot survivors, the chat. you should join. somebody asked who trained the robot. i said brb. that was tuesday
 
+**AskedTooMuch** · at the door · v4  
+*Asked more than their most: they name their usual price*
+
+- that's way too high lol. {OfferPrice}. that's me being normal
+
 ### Nadia
 
 **FirstOrder** · phone text · v1
@@ -5443,9 +5453,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **WhileOut** · phone text · v1
 
-- Nothing to order. I've finished a crossword in 11 minutes and there was nobody to tell.
-- Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.
-- Only a note: the corner store now closes at 9. I found this out at 9:04.
+- Nothing to order. I've finished a crossword in eleven minutes and there was nobody to tell.
+- Nothing to order. The light on my stairs has been out for four days. I mention it for the record.
+- Only a note: the corner store now closes at nine. I found this out at four minutes past.
 
 **PersonalRare_OwnHarvest** · at the door · v1  
 *FirstHarvestSold*
@@ -5642,6 +5652,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Who a half is for: two women from the records room. Taking the bag, once.*
 
 - Two colleagues, in records. That's all you'll ever know about them. It's also most of what I know.
+
+**AskedTooMuch** · at the door · v4  
+*Asked more than their most: they name their usual price*
+
+- That price isn't serious. {OfferPrice}. That one is.
 
 ### Tobes
 
@@ -6054,6 +6069,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - I told everybody about you! No, I didn't. I didn't tell anybody. So what do you do for dinner? Is it just you, for dinner?
 
+**AskedTooMuch** · at the door · v4  
+*Asked more than their most: they name their usual price*
+
+- Whoa. Big number. I've got a smaller one: {OfferPrice}. Same bag!
+
 ### Wren
 
 **DoorHello** · at the door · v3
@@ -6459,6 +6479,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Who an ounce is for: everybody who's there when the chairs go up. Taking the bag, once.*
 
 - When the chairs are up we all sit on the floor. Nadia hasn't got a rule about floors. I looked.
+
+**AskedTooMuch** · at the door · v4  
+*Asked more than their most: they name their usual price*
+
+- I pour drinks, I know a markup. {OfferPrice}, and we're still friends.
 
 ### Mitch
 
@@ -7668,6 +7693,13 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - The sheriff says if you see something, SAY something! I say something every DAY! They changed their number!
 
 ### Ash
+
+**OfferLess** · phone text · v1  
+*Your own text when you offer a smaller bag (docs/proposals/cheap-buyer-and-offers.md).*
+
+- Short this week. I can do {Amount}.
+- Running low. I can do {Amount} if that works.
+- Haven't got the lot. I've got {Amount} for you, same time.
 
 **Inspect_Mirror** · looking at something · v5  
 *Never describe the character: the player made them.*
@@ -10126,6 +10158,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - We've hated that other team for nineteen years. Turns out they're lovely. I don't know what to do with my mornings.
 
+**AskedTooMuch** · at the door · v6  
+*Asked more than their most: they name their usual price*
+
+- Oh, hon, not at that. {OfferPrice} is what I've got sense enough to pay.
+
 ### Dusty
 
 **FirstOrder** · phone text · v6
@@ -10695,6 +10732,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Eleven ways, this goes. I do it under the lamp by the bridge, so they can all see it's even.
 - So that's eleven ways, that's... No. It's ten. It's ten, now. ...Here, boss. It's all there.
 
+**AskedTooMuch** · at the door · v6  
+*Asked more than their most: they name their usual price*
+
+- That's more than I make sense of, boss. {OfferPrice}. I counted it out already.
+
 ### Winslow
 
 **FirstOrder** · phone text · v6
@@ -11257,6 +11299,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - That was rain in the pines. I drove home with the window down, and it was not a warm night. If there is more of that one, I should be grateful.
 
+**AskedTooMuch** · at the door · v6  
+*Asked more than their most: they name their usual price*
+
+- I fear your figure is ambitious. Might we say {OfferPrice}? I shan't go higher.
+
 ### Midge
 
 **FirstOrder** · phone text · v6
@@ -11818,6 +11865,11 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 *Who an ounce is for: the whole upstairs of the Palomar. Taking the bag, once.*
 
 - I take it round myself. Bang twice. Count them in, count them out. Nobody rides alone.
+
+**AskedTooMuch** · at the door · v6  
+*Asked more than their most: they name their usual price*
+
+- Too tall for me. {OfferPrice} gets on the ride.
 
 ## Words the game fills in
 

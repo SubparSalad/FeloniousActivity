@@ -1,4 +1,9 @@
-"""Renders the closet of the browser game as light: python Tools/browser-art/closet.py <out> [draft] [open lamp shut truth-night-90 ...]
+"""Renders the closet of the browser game as light: python Tools/browser-art/closet.py <out> [draft] [open lamp lamp-left shut kit truth-night-90 truth-night-90-pair ...]
+
+The closet has room for three pots, so its wall has nothing standing on the floor or hanging on the right. The soil
+bag, the seeds and the stash jar are still in the closet for now, so the shelf and the starter kit's box are rendered
+once more as a picture of their own corner ("closet-kit"), which the game lays over the wall. The grow lamp is rendered
+in three places: alone in the middle, and on the left and on the right of a pair.
 
 bake.py turns what this leaves in <out> into the pictures the game loads."""
 import json
@@ -47,17 +52,6 @@ def room(shut: bool = False):
     bpy.ops.mesh.primitive_cylinder_add(radius=.0125, depth=r - l, location=((l + r) / 2, .27, rail_z), rotation=(0, 1.5708, 0)); bpy.context.object.data.materials.append(steel); rig.soft(bpy.context.object)
     for i, x in enumerate((l + .10, l + .135)):
         hanger(x, .27, rail_z, steel, 74 - i * 9)
-    # The shelf on the right-hand wall, and the box the starter kit came in.
-    wood = rig.boards("ShelfWood", (0.35, 0.31, 0.25), .5, "x")
-    s = at(300, 322, .05).z
-    rig.box("Shelf", (at(262, 0, .05).x, .05, s - .022), (r, .42, s), wood, .003)
-    iron = rig.metal("Iron", (.35, .35, .36), .5)
-    rig.box("BracketA", (r - .11, .07, s - .034), (r, .09, s - .022), iron, .002)
-    rig.box("BracketB", (r - .014, .07, s - .13), (r, .09, s - .022), iron, .002)
-    card = rig.cardboard(); tape = rig.plastic("Tape", (.50, .38, .20), .25)
-    b0, b1, bz = at(266, 0, .12).x, r - .015, at(300, 446, .12).z
-    rig.box("Kit", (b0, .12, 0), (b1, .40, bz), card, .004)
-    rig.box("KitTape", ((b0 + b1) / 2 - .024, .1185, bz * .62), ((b0 + b1) / 2 + .024, .4015, bz + .0008), tape, 0)
     # Power for the lamp: an outlet low on the closet's back wall, and the cord from its plug up the corner to the rail.
     # (It was outside by the door at first, with the cord under the door. The developer asked why: there was no reason.)
     pale = rig.plastic("Pale", (.60, .57, .50), .35); dark = rig.plastic("Dark", (.03, .03, .032), .5)
@@ -72,6 +66,26 @@ def room(shut: bool = False):
     spot = on_wall(*CLOCK[:2])
     rig.model("Environment/Studio/SM_WallClock.glb", (spot.x, 0, spot.z), {"Graybox_Plastic": rim, "Graybox_ClockFace": face, "Graybox_Dark": rim}, scale=.98 * CLOCK[2])
     door(trim, shut)
+
+
+def shelf():
+    """The shelf on the right-hand wall, where the soil bag and the seeds stand until they move to the table."""
+    r = RIGHT * rig.UNIT
+    wood = rig.boards("ShelfWood", (0.35, 0.31, 0.25), .5, "x")
+    s = at(300, 322, .05).z
+    iron = rig.metal("Iron", (.35, .35, .36), .5)
+    return [rig.box("Shelf", (at(262, 0, .05).x, .05, s - .022), (r, .42, s), wood, .003),
+            rig.box("BracketA", (r - .11, .07, s - .034), (r, .09, s - .022), iron, .002),
+            rig.box("BracketB", (r - .014, .07, s - .13), (r, .09, s - .022), iron, .002)]
+
+
+def kit_box():
+    """The box the starter kit came in, where the stash jar stands until it moves to the table."""
+    r = RIGHT * rig.UNIT
+    card = rig.cardboard(); tape = rig.plastic("Tape", (.50, .38, .20), .25)
+    b0, b1, bz = at(266, 0, .12).x, r - .015, at(300, 446, .12).z
+    return [rig.box("Kit", (b0, .12, 0), (b1, .40, bz), card, .004),
+            rig.box("KitTape", ((b0 + b1) / 2 - .024, .1185, bz * .62), ((b0 + b1) / 2 + .024, .4015, bz + .0008), tape, 0)]
 
 
 def door(trim, shut):
@@ -114,19 +128,31 @@ def cord(points, paint, thick=.0032, smooth=True):
 
 
 LAMP_HEIGHTS = (25, 45, 65, 90, 115, 140)     # cm above the soil; the game fades between the two nearest
+# Where a lamp hangs, in cm to the side of the middle pot: the one lamp, and the two of a pair. Each place's pictures
+# are named for it, with the height's number: lamp0 to lamp5, left0 to left5, right0 to right5. The door hangs on one
+# side only, so the right isn't the left in a mirror.
+LAMP_PLACES = {"lamp": 0, "left": -20, "right": 20}
 SOIL_Y, CM = 424, 2.5                         # where the soil is in the scene, and scene units to a cm
 
 
+def lamp_at(side_cm: float, lamp_cm: float):
+    """Where the grow lamp's light is: this far to the side of the middle pot and this high above its soil."""
+    return (at(190 + side_cm * CM, 0, .24).x, .24, at(190, SOIL_Y - lamp_cm * CM, .24).z)
+
+
+def grow_lamp(name: str, side_cm: float, lamp_cm: float):
+    where = lamp_at(side_cm, lamp_cm)
+    return rig.area(name, where, (where[0], .24, 0), (.32, .22), 30, (1, 1, 1), 170)
+
+
 def lights(lamp_cm: float = 90):
-    """Every light of the closet, white. Returns them by name."""
-    u = rig.UNIT
-    x = at(190, 0, .24).x
+    """Every light of the closet, white, with one lamp in the middle. Returns them by name."""
     return {
         "sky": None,
         "window": rig.area("Window", (-1.9, -2.1, 2.1), (.5, 0, .9), (1.0, 1.3), 60, (1, 1, 1)),
         "bulb": rig.ball("Bulb", (-.55, -1.25, 2.15), .05, 26, (1, 1, 1)),
         "street": rig.area("Street", (3.0, -1.6, 1.7), (.6, 0, .9), (.7, 1.1), 5.0, (1, 1, 1)),
-        "lamp": rig.area("Lamp", (x, .24, at(190, SOIL_Y - lamp_cm * CM, .24).z), (x, .24, 0), (.32, .22), 30, (1, 1, 1), 170),
+        "lamp": grow_lamp("Lamp", 0, lamp_cm),
     }
 
 
@@ -144,17 +170,20 @@ def color(named: dict, hour: str = "night") -> None:
 
 VIEW = (-40, -200, 400, 584)     # what a tall phone shows of the wall, with a little to spare at the sides
 SHUT = (88, 26, 400, 584)       # what a shut door changes: the door itself and the strip where the open one stood
+KIT = (230, 148, 346, 540)      # what the shelf and the box change: the corner they are in, and their shadows
 
 
 def note(out: Path) -> None:
     """What bake.py needs to know about the pictures passes() leaves: closet.json."""
     room_lights = ["window", "bulb", "street"]
-    lamps = [f"lamp{number}" for number in range(len(LAMP_HEIGHTS))]
+    lamps = [f"{place}{number}" for place in LAMP_PLACES for number in range(len(LAMP_HEIGHTS))]
     (out / "closet.json").write_text(json.dumps({
         "view": VIEW, "per": 2, "lampHeights": LAMP_HEIGHTS,
         "targets": {
             "closet": {"lights": room_lights + lamps, "deep": lamps},
             "closet-shut": {"lights": room_lights + ["leak"], "deep": ["leak"], "cut": SHUT},
+            # The pair never hangs over the shelf and the box: they are gone by the time it can be bought.
+            "closet-kit": {"lights": room_lights + lamps[:len(LAMP_HEIGHTS)], "deep": lamps[:len(LAMP_HEIGHTS)], "cut": KIT},
         },
     }))
 
@@ -168,23 +197,48 @@ def passes(out: Path, draft: bool, part: str) -> None:
         rig.frame(*VIEW, 2); rig.one_at_a_time({"sky": None}, out, "closet")
         bpy.context.scene.cycles.samples = quick
         rig.frame(*VIEW, 1); rig.one_at_a_time({k: v for k, v in named.items() if k not in ("sky", "lamp")}, out, "closet")
-    if part in ("lamp", "all"):
+    if part in ("lamp", "all") or part.startswith("lamp-"):     # "lamp-left" renders one place's alone
         rig.start(quick); room(shut=False); named = lights()
         rig.frame(*VIEW, 1)
-        for number, cm in enumerate(LAMP_HEIGHTS):
-            named["lamp"].location.z = at(190, SOIL_Y - cm * CM, .24).z
-            rig.one_at_a_time({f"lamp{number}": named["lamp"]}, out, "closet")
+        for place, side in LAMP_PLACES.items():
+            if part.startswith("lamp-") and part != f"lamp-{place}":
+                continue
+            for number, cm in enumerate(LAMP_HEIGHTS):
+                named["lamp"].location = lamp_at(side, cm)
+                rig.one_at_a_time({f"{place}{number}": named["lamp"]}, out, "closet")
     if part in ("shut", "all"):
         rig.start(whole); room(shut=True); named = lights(65)
         rig.frame(*VIEW, 2); rig.one_at_a_time({"sky": None}, out, "closet-shut")
         bpy.context.scene.cycles.samples = quick
         rig.frame(*VIEW, 1); rig.one_at_a_time({**{k: v for k, v in named.items() if k not in ("sky", "lamp")}, "leak": named["lamp"]}, out, "closet-shut")
+    if part in ("kit", "all"):
+        rig.start(whole); room(shut=False); shelf(); kit_box(); named = lights(); only(KIT)
+        rig.frame(*VIEW, 2); rig.one_at_a_time({"sky": None}, out, "closet-kit")
+        bpy.context.scene.cycles.samples = quick
+        rig.frame(*VIEW, 1); rig.one_at_a_time({k: v for k, v in named.items() if k not in ("sky", "lamp")}, out, "closet-kit")
+        for number, cm in enumerate(LAMP_HEIGHTS):
+            named["lamp"].location = lamp_at(0, cm)
+            rig.one_at_a_time({f"lamp{number}": named["lamp"]}, out, "closet-kit")
 
 
-def truth(out: Path, draft: bool, hour: str, lamp_cm: float, shut: bool = False) -> None:
-    """The same closet rendered in one go, to check what the game mixes against."""
-    rig.start(samples=24 if draft else 128); room(shut=shut); named = lights(lamp_cm); color(named, hour)
-    rig.frame(*VIEW, 2); rig.shoot(out / f"truth-{hour}-{int(lamp_cm)}{'-shut' if shut else ''}")
+def only(box) -> None:
+    """Renders just this box of the scene, and a little round it: the rest of the picture stays black."""
+    left, top, right, bottom = VIEW
+    wide, high, over = right - left, bottom - top, 8
+    render = bpy.context.scene.render
+    render.use_border, render.use_crop_to_border = True, False
+    render.border_min_x, render.border_max_x = (box[0] - over - left) / wide, (box[2] + over - left) / wide
+    render.border_min_y, render.border_max_y = (bottom - box[3] - over) / high, (bottom - box[1] + over) / high
+
+
+def truth(out: Path, draft: bool, hour: str, lamp_cm: float, how: str = "") -> None:
+    """The same closet rendered in one go, to check what the game mixes against. `how` is "shut" for the door
+    shut, "pair" for two lamps at one height, or nothing."""
+    rig.start(samples=24 if draft else 128); room(shut=how == "shut"); named = lights(lamp_cm); color(named, hour)
+    if how == "pair":
+        one = named["lamp"]; one.location = lamp_at(LAMP_PLACES["left"], lamp_cm)
+        two = grow_lamp("Lamp2", LAMP_PLACES["right"], lamp_cm); two.data.color = one.data.color; two.data.energy = one.data.energy
+    rig.frame(*VIEW, 2); rig.shoot(out / f"truth-{hour}-{int(lamp_cm)}{'-' + how if how else ''}")
 
 
 if __name__ == "__main__":
@@ -195,6 +249,6 @@ if __name__ == "__main__":
             note(out)
         elif job.startswith("truth"):
             _, hour, cm, *rest = job.split("-")
-            truth(out, draft, hour, float(cm), bool(rest))
+            truth(out, draft, hour, float(cm), *rest)
         else:
             passes(out, draft, job)

@@ -66,7 +66,7 @@ export function createStation(game) {
 
     setHtml(at('sizes'), sizesShown(view, rules.packages).map((p) => `<button data-act="size" data-row="${p.row}" aria-pressed="${p.row === scale.size}">${sizeText(p.grams)}</button>`).join(''));
     setHtml(at('grabs'), GRABS.map(([row, name]) => `<button data-act="grab" data-row="${row}" aria-pressed="${row === grab}">${name}</button>`).join(''));
-    const orders = view.orders.filter((o) => o.status !== 'Texted');
+    const orders = view.orders.filter((o) => !['Texted', 'Offered'].includes(o.status));
     const nameOf = (row) => rules.contacts.find((c) => c.row === row)?.displayName || row;
     const texted = view.orders.find((o) => o.status === 'Texted');
     setHtml(at('orders'), orders.length ? `<span class="dim">To fill:</span> ${orders.map((o) => {

@@ -9,7 +9,7 @@
 import * as art from './art.js';
 import { painter } from './dom.js';
 
-export const CUT_WORDS = 'Fresh buds are wet. Hang them on the drying line by the bed. Cut in the evening and they’re dry in time to sell.';
+export const CUT_WORDS = "Fresh buds are wet. Hang them on the drying line by the bed. Cut in the evening and they're dry in time to sell.";
 export const BRANCH_WORDS = 'Plumber left a fresh-cut branch on your door handle. Hang it on the drying line by the bed.';
 // What the pot says before the cut. A ripe harvest's branches snap about twelve hours after they
 // are hung and crumble about two hours later, so one hung before seven is over-dry by morning.
@@ -37,8 +37,8 @@ function roomLine(drying) {
     const x = 30 + b.at * 0.3;
     return `<g transform="translate(${x.toFixed(1)} ${(LINE_Y + sag(x)).toFixed(1)})">${twig(b)}<rect x="-3" y="-6" width="6" height="11" rx="1.5" fill="#c7a472"/></g>`;
   }).join('');
-  const basket = waiting.length ? `<g transform="translate(30 418)">${waiting.slice(0, 4).map((b, i) => `<g transform="translate(${-10 + i * 7} -22) rotate(${-24 + i * 16}) scale(0.6)">${twig(b)}</g>`).join('')}
-    <path d="M-26 0 H26 L20 30 H-20 Z" fill="#6e5a41" stroke="#a48a66" stroke-width="1.5"/><path d="M-26 0 H26" stroke="#a48a66" stroke-width="5" stroke-linecap="round"/></g>` : '';
+  const basket = waiting.length ? `<g transform="translate(188 546)">${waiting.slice(0, 4).map((b, i) => `<g transform="translate(${-10 + i * 7} -22) rotate(${-24 + i * 16}) scale(0.6)">${twig(b)}</g>`).join('')}
+    <path d="M-26 0 H26 L20 30 H-20 Z" fill="#4a3c2b" stroke="#6f5c40" stroke-width="1.5"/><path d="M-26 0 H26" stroke="#6f5c40" stroke-width="5" stroke-linecap="round"/></g>` : '';
   return `<path d="M${wire}" fill="none" stroke="#a3abb7" stroke-width="2"/>${hung}${basket}`;
 }
 
@@ -46,7 +46,6 @@ function shelfJar(j) {
   const buds = Math.ceil(clamp(j.grams / (j.holds || j.grams || 1)) * 14);
   return `<rect x="-16" y="-36" width="32" height="36" rx="5" fill="#9fb0bd" fill-opacity="0.28" stroke="#b5c4cf"/>
     <g transform="translate(0 -5)">${art.buds(buds, 24, 20, 6 + j.id, 4.4)}</g>
-    ${j.fog ? `<rect x="-15" y="-35" width="30" height="34" rx="4" fill="#d6e4f0" fill-opacity="${(0.25 + 0.4 * j.fog).toFixed(2)}"/>` : ''}
     <g transform="${j.lidOff ? 'translate(11 -41) rotate(24)' : 'translate(0 -39)'}"><rect x="-17" y="-4" width="34" height="8" rx="2.5" fill="#7b828c" stroke="#a5adb8"/></g>`;
 }
 
@@ -89,15 +88,15 @@ export function createDrying(game, { screens, free, failed }) {
 
   return {
     open,
-    table: (scene) => add(scene, roomShelf, (d) => d.jars.map((j) => [j.id, Math.round(j.grams), j.lidOff, j.fog]), (list, drying) => [...list, {
-      id: 'jars', name: 'Cure jars', box: [136, 146, 214, 56], chipAt: [242, 146], verb: 'Open the jars', mode: 'tap', onTap: () => open('jars'),
+    table: (scene) => add(scene, roomShelf, (d) => d.jars.map((j) => [j.id, Math.round(j.grams), j.lidOff]), (list, drying) => [...list, {
+      id: 'jars', name: 'Curing jars', box: [136, 146, 214, 56], chipAt: [242, 146], verb: 'Open the jars', mode: 'tap', onTap: () => open('jars'),
       reason: drying.tray.grams > 0 || drying.jars.some((j) => j.grams > 0) ? '' : 'Nothing to jar yet',
     }]),
     bed: (scene) => add(scene, roomLine, (d) => d.line.branches.map((b) => [b.id, b.place, b.at, Math.round(b.dryness * 12), b.moldy]), (list, drying) => {
       const { branches } = drying.line;
       const waiting = branches.some((b) => b.place === 'basket');
       const unaired = drying.jars.some((j) => j.grams > 0 && !j.aired && !j.lidOff);
-      return [...list.map((thing) => (thing.id === 'mattress' && !thing.warning && unaired ? { ...thing, warning: 'A jar hasn’t been aired yet' } : thing)), {
+      return [...list.map((thing) => (thing.id === 'mattress' && !thing.warning && unaired ? { ...thing, warning: "A jar hasn't been aired yet" } : thing)), {
         id: 'line', name: 'Drying line', box: [0, 304, 360, 94], chipAt: [180, 306], verb: waiting ? 'Hang your branches' : 'Check the line', mode: 'tap', onTap: () => open('line'),
         reason: branches.some((b) => b.place !== 'tray') ? '' : 'Nothing to hang yet',
       }];
