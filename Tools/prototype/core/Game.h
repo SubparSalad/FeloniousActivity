@@ -250,6 +250,7 @@ namespace Proto
 		FToday Today;
 		FSummary Summary;
 		FStickers Stickers; // the book, and what this run has counted towards it
+		SaveSim::FSections Carried; // what the save held that this page doesn't read: every save gives it back as it came (GameSave.cpp)
 
 		// This sitting
 		std::string Tester;
