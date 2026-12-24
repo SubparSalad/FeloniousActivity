@@ -55,4 +55,5 @@ Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md).
 - **The watering can** stands left of both pots when there are two, where the second pot would hide it. The other way: the can stays put and the second pot goes on the right.
 - **One name stake,** in the pot you last tapped. A stake in every pot doesn't fit: the second one's label would be off the closet's left edge. The other way: smaller labels on every pot.
 - **The third pot comes later,** in its own change, because the shelf and box have to move out of its place first.
-
+- **Where the shelf's things go with three pots:** onto the floor, soil and seeds left of the closet, jar and plant food at its right. The design said the table, which would have added a walk to the table each time you sow. The other way: move them to the table and render them there.
+- **The wet-buds warning** shows on the pot you last tapped only when there are several, or three long labels cover the plants. The other way: on every ripe pot.

@@ -65,7 +65,7 @@ export function createSliders(game) {
     setHtml(at('foot'), asking ? `<div class="card ask"><p>${startOverText(game.lastRun())}</p>
         <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div>
         <button class="btn quiet wide" data-act="back">Back</button></div>`
-      : '<div class="pair"><button class="btn" data-act="back">Back</button><button class="btn primary" data-act="start">Start a run with these</button></div><button class="btn quiet wide" data-act="seeds">Start one with loose seeds to breed</button><button class="btn quiet wide" data-act="pots">Start one with two pots</button>');
+      : '<div class="pair"><button class="btn" data-act="back">Back</button><button class="btn primary" data-act="start">Start a run with these</button></div><button class="btn quiet wide" data-act="seeds">Start one with loose seeds to breed</button><button class="btn quiet wide" data-act="pots">Start one with two pots</button><button class="btn quiet wide" data-act="three">Start one with three pots</button>');
   }
 
   function draw() {
@@ -99,6 +99,7 @@ export function createSliders(game) {
     start: () => ask(false),
     seeds: () => ask(true),
     pots: () => ask(false, 2),
+    three: () => ask(false, 3),
     fresh: () => game.newRun(picks, loose, pots),
     keep: () => { asking = false; buttons(); },
   };

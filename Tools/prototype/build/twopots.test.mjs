@@ -1,4 +1,4 @@
-// Two pots in the closet, as the page has them (web/pots.js, web/closet.js): each pot is its own thing to
+// Two and three pots in the closet, as the page has them (web/pots.js, web/closet.js): each pot is its own thing to
 // tap, the screens are shown the pot last touched, and a command about a pot names that one.
 // The rules of the two pots are the core's (pots.test.mjs).
 //
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { open } from './robot.mjs';
 import { createCloset } from '../web/closet.js';
-import { focused, namingThePot, potsOf, tallestCm } from '../web/pots.js';
+import { focused, namingThePot, potsOf, secondPlanted, tallestCm } from '../web/pots.js';
 import { seen } from '../web/friends/seen.js';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
@@ -98,4 +98,31 @@ inHand = 'Pot1';
 send('new 6 P1');
 assert.deepEqual([whole.pots, whole.lamps, whole.trim.pot ?? null], [null, null, null]);
 
-console.log(`two pots on the page: all good (${done.length} taps)`);
+// Three pots: the third stands where the shelf and box did, so what was on them is on the floor, clear of
+// every pot. The words about the outer pots are said when the second plant goes in.
+send('new 7 P1');
+send('closet');
+send('sandbox');
+const none = view();
+send('own Pot_11L 2');
+inHand = 'Pot1';
+const three = pots();
+assert.equal(three.length, 3);
+const apart = (a, b) => a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[3] <= b[1] || b[1] + b[3] <= a[1];
+for (const [i, one] of three.entries()) for (const other of three.slice(i + 1)) assert.ok(apart(one.box, other.box), `${one.name} and ${other.name} stand apart`);
+for (const id of ['soil', 'seeds', 'stash', 'lamp']) {
+  const thing = things().find((each) => each.id === id);
+  for (const one of three) assert.ok(apart(thing.box, one.box), `${id} is clear of ${one.name} (${thing.box} and ${one.box})`);
+}
+act('soil');
+act('seed');
+const one = view();
+assert.equal(secondPlanted(none, one), false, 'one plant says nothing');
+inHand = 'Pot2';
+act('soil');
+act('seed');
+assert.equal(secondPlanted(one, view()), true, 'the second one says it');
+assert.equal(secondPlanted(view(), view()), false, 'and only as it goes in');
+assert.equal(secondPlanted({ phase: 'title' }, view()), false, 'not for a saved run being opened');
+
+console.log(`two and three pots on the page: all good (${done.length} taps)`);

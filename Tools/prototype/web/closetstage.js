@@ -19,7 +19,7 @@ import ROOM_LIGHT from './roomlight.js';
 import { between, createMixer } from './light.js';
 import { createLivePlant } from './liveplant.js';
 import { seedsLeft } from './words.js';
-import { potDx, potsOf } from './pots.js';
+import { potDx, potsOf, crowded, moved } from './pots.js';
 import { CAN_OUT } from './closet.js';
 import { PICTURES, calm, loadSheet, make, openStage, over, sharedStyles, sprite, still, styles } from './stage.js';
 
@@ -364,6 +364,9 @@ function build(node, things, plantPictures, mixer) {
       const dx = potDx(each);
       unit.style.transform = dx ? `translateX(${dx}px)` : '';
       unit.style.setProperty('--dx', `${dx}px`);
+      // The bag tips from where it stands (closet.css).
+      unit.style.setProperty('--bag-x', `${276 + moved(view, 'soil')[0]}px`);
+      unit.style.setProperty('--bag-y', `${295 + moved(view, 'soil')[1]}px`);
       unit.classList.toggle('mine', each.key === mine); // the pot in hand: the one that lifts (parts/potlift.js)
       // Dry soil is pale and wet soil nearly black: that is the water meter.
       const water = clamp01(look.soilWater);
@@ -398,6 +401,12 @@ function build(node, things, plantPictures, mixer) {
     const canHere = page.canAt === 'closet' && page.held !== 'can';
     canSpot.classList.toggle('taken', !canHere);
     canSpot.style.transform = pots.length > 1 ? `translateX(${CAN_OUT - CAN_STANDS}px)` : '';
+    // With three pots the corner goes, and what stood on it is on the floor (pots.js).
+    const shift = (thing) => { const [x, y] = moved(view, thing); return x || y ? `translate(${x}px, ${y}px)` : ''; };
+    corner.node.style.visibility = crowded(view) ? 'hidden' : '';
+    kit['soil-bag'].style.transform = shift('soil');
+    kit.seeds.style.transform = shift('seeds');
+    for (const jar of jars) jar.style.transform = shift('stash');
     canSpot.firstChild.classList.toggle('nudge', page.nudge === 'FirstWatering');
     pouring.classList.toggle('on', pours);
     stream.classList.toggle('on', pours);

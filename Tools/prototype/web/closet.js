@@ -11,7 +11,7 @@ import { LIGHT_DEFS, PX_PER_CM, drawLamp, drawLight, drawPlant, drawPot, lampY }
 import * as art from './art.js';
 import { painter } from './dom.js';
 import { reasonText, seedsLeft } from './words.js';
-import { potDx, potsOf, tallestCm } from './pots.js';
+import { potDx, potsOf, tallestCm, moved } from './pots.js';
 
 const SOIL = { x: 190, y: 424 };   // the middle of the soil: the plant grows from here
 const LIGHT_HANDLE_Y = 190;        // a lamp hung high can be grabbed by its light, down to here
@@ -257,11 +257,12 @@ export function createCloset(game) {
         : `<path d="M100 ${FLOOR} L338 ${FLOOR} L356 540 L82 540 Z" fill="#ffd98a" fill-opacity="0.07"/>`));
 
       const jar = view.trays.find((t) => t.where === 'closet');
+      const spot = (thing, x, y) => `${x + moved(view, thing)[0]} ${y + moved(view, thing)[1]}`;
       const wiggle = (id) => (page.nudge === id ? ' class="nudge"' : '');
-      paint(root, 'shelf', [page.held === 'soil', page.held === 'seeds', seedsLeft(view), jar && jar.grams, page.nudge], () => `
-        ${page.held === 'soil' ? '' : `<g transform="translate(286 ${SHELF_Y})"><g${wiggle('FillPot')}>${art.soilBag()}</g></g>`}
-        ${page.held === 'seeds' ? '' : `<g transform="translate(325 ${SHELF_Y})"><g${wiggle('PlantSeed')}>${art.seedPacket(seedsLeft(view))}</g></g>`}
-        ${jar ? `<g transform="translate(302 ${BOX_Y})">${art.jar(jar.grams)}</g>` : ''}`);
+      paint(root, 'shelf', [page.held === 'soil', page.held === 'seeds', seedsLeft(view), jar && jar.grams, page.nudge, moved(view, 'soil')[0]], () => `
+        ${page.held === 'soil' ? '' : `<g transform="translate(${spot('soil', 286, SHELF_Y)})"><g${wiggle('FillPot')}>${art.soilBag()}</g></g>`}
+        ${page.held === 'seeds' ? '' : `<g transform="translate(${spot('seeds', 325, SHELF_Y)})"><g${wiggle('PlantSeed')}>${art.seedPacket(seedsLeft(view))}</g></g>`}
+        ${jar ? `<g transform="translate(${spot('stash', 302, BOX_Y)})">${art.jar(jar.grams)}</g>` : ''}`);
       const canX = pots.length > 1 ? CAN_OUT : 116; // a second pot stands where the can did
       paint(root, 'can', [page.held === 'can', page.canAt, page.nudge, canX], () => (page.canAt === 'closet' && page.held !== 'can'
         ? `<g transform="translate(${canX} ${FLOOR + 4}) scale(-1 1)"><g${wiggle('FirstWatering')}>${art.can()}</g></g>` : ''));
@@ -293,9 +294,11 @@ export function createCloset(game) {
       // The bag and the packet are worth picking up while any pot can take them.
       const full = pots.every((one) => one.pot.soil);
       const planted = pots.every((one) => one.pot.planted);
-      if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: [250, SHELF_Y - 58, 50, 58], chipAt: [284, SHELF_Y - 62], verb: 'Pick up', reason: full ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
-      if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: [310, SHELF_Y - 36, 32, 40], chipAt: [322, SHELF_Y + 34], dotAt: [326, SHELF_Y - 44], verb: 'Pick up', reason: planted ? takenText(view.pot) : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', showReason: !planted && view.pot.seeds < 1, mode: 'tap', onTap: () => game.pickUp('seeds') });
-      if (free && view.trays.some((t) => t.where === 'closet')) list.push({ id: 'stash', name: 'Stash jar', box: [282, BOX_Y - 44, 40, 48], chipAt: [302, BOX_Y - 46], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('stash') });
+      // With three pots these stand on the floor (pots.js).
+      const to = (thing, [x, y, ...rest]) => [x + moved(view, thing)[0], y + moved(view, thing)[1], ...rest];
+      if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: to('soil', [250, SHELF_Y - 58, 50, 58]), chipAt: to('soil', [284, SHELF_Y - 62]), verb: 'Pick up', reason: full ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
+      if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: to('seeds', [310, SHELF_Y - 36, 32, 40]), chipAt: to('seeds', [322, SHELF_Y + 34]), dotAt: to('seeds', [326, SHELF_Y - 44]), verb: 'Pick up', reason: planted ? takenText(view.pot) : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', showReason: !planted && view.pot.seeds < 1, mode: 'tap', onTap: () => game.pickUp('seeds') });
+      if (free && view.trays.some((t) => t.where === 'closet')) list.push({ id: 'stash', name: 'Stash jar', box: to('stash', [282, BOX_Y - 44, 40, 48]), chipAt: to('stash', [302, BOX_Y - 46]), verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('stash') });
       const canBox = several ? CAN_OUT - 26 : 94;
       if (free && page.canAt === 'closet' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [canBox, FLOOR - 38, 52, 44], chipAt: [canBox + 10, FLOOR - 40], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });
       return list;

@@ -23,4 +23,14 @@ const ABOUT_A_POT = /^(soil|seed|pour|look|pick|cut|clear|joint|pull)( |$)/;
 export const namingThePot = (command, view) => (view.pots && ABOUT_A_POT.test(command) && command !== 'pour end' && !/ Pot\d$/.test(command)
   ? `${command} ${view.potKey}` : command);
 
+// The shelf and the starter kit's box are where a third pot stands. With three, what was on them
+// stands on the floor by the closet: how far each moves from where it was, in scene units.
+export const crowded = (view) => potsOf(view).length > 2;
+const FLOOR_MOVES = { soil: [-236, 225], seeds: [-240, 219], stash: [16, 96], food: [52, 0] };
+export const moved = (view, thing) => (crowded(view) ? FLOOR_MOVES[thing] : [0, 0]);
+
+const sown = (view) => (view.pot ? potsOf(view).filter((one) => one.pot.planted).length : NaN);
+// A second plant has just gone in: the moment to say the outer pots get less of the lamp.
+export const secondPlanted = (before, after) => sown(before) === 1 && sown(after) === 2;
+
 export const tallestCm = (view) => Math.max(0, ...potsOf(view).map((one) => (one.pot.planted ? one.pot.heightCm : 0)));
