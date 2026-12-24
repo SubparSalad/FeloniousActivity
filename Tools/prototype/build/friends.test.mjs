@@ -44,9 +44,11 @@ function screen(core) {
     view: { phase: 'title' },
     cues: [],
     refused: [],
+    open: '', // the screen that is up: 'age' is a website asking its question
+    walkedIn: 0, // how often the title was left the way Continue leaves it
     take(reply) { this.view = reply.view; this.cues.push(...reply.cues); },
     game: {
-      resume() { const reply = core().resume(); if (reply.ok) page.take(reply); },
+      resume() { const reply = core().resume(); if (reply.ok) { page.walkedIn += 1; page.open = ''; page.take(reply); } },
       refuse(why) { page.refused.push(why); },
     },
   };
@@ -64,14 +66,17 @@ async function friendsRoom() {
   host = createMember(await load(), () => hostPage, { hosting: true, clock });
   host.connect({ send: (msg) => room.receive('h', msg) });
   room.join('h', { name: 'Host', key: 'kh' }, host.onMessage);
-  const guest = async (id) => {
+  const guest = async (id, open = '') => {
     let side;
     const page = screen(() => side.core);
+    page.open = open;
     side = createMember(await load(), () => page, { clock });
     side.connect({ send: (msg) => room.receive(id, msg) });
     const seat = room.join(id, { name: id, key: `k${id}` }, side.onMessage);
     return { id, seat, side, page, core: side.core };
   };
+  // Time passes in every window, as their own clocks would have it.
+  const beats = (...players) => { for (let i = 0; i < 20; i += 1) { time += 100; host.beat(); for (const player of players) player.side.beat(); } };
   // What a screen does with a command it sends itself.
   const play = (player, line) => {
     const reply = player.core.send(line);
@@ -79,7 +84,7 @@ async function friendsRoom() {
     return reply;
   };
   const tick = (ms) => { time += ms; host.beat(); };
-  return { room, host, hostPlayer: { core: host.core, page: hostPage }, guest, play, tick };
+  return { room, host, hostPlayer: { core: host.core, page: hostPage }, guest, play, tick, beats };
 }
 
 const same = (a, b, what) => assert.deepEqual(a, b, what);
@@ -139,6 +144,59 @@ await check('a friend who joins before the run starts is let in when it does', a
   start(hostPlayer);
   assert.equal(early.page.view.phase, 'awake');
   same(early.page.view, hostPlayer.core.view());
+});
+
+// A website asks every newcomer's age before the title (age.js). Yes leads to the title, and
+// nothing new need come from the room after that.
+const answerAge = (player) => { player.page.open = 'title'; };
+
+for (const [when, before] of [['the game is paused', 'pause'], ['the day has ended', 'sleep']]) {
+  await check(`a friend who answers the age question while ${when} is let in`, async () => {
+    const { hostPlayer, guest, play, beats } = await friendsRoom();
+    start(hostPlayer);
+    play(hostPlayer, before);
+    const late = await guest('late', 'age');
+    beats(late);
+    assert.equal(late.page.view.phase, 'title', 'nothing is shown under the question');
+    answerAge(late);
+    beats(late);
+    same(late.page.view, late.core.view());
+    assert.equal(late.page.view.phase, before === 'sleep' ? 'summary' : 'awake');
+    assert.equal(late.page.walkedIn, 1, 'walked in once');
+  });
+}
+
+await check('the game goes on behind the age question without reaching the screens, and quitting after stays out', async () => {
+  const { hostPlayer, guest, play, beats } = await friendsRoom();
+  start(hostPlayer);
+  const late = await guest('late', 'age');
+  play(hostPlayer, 'closet');
+  beats(late);
+  same(late.page.view, { phase: 'title' });
+  same(late.page.cues, []);
+  answerAge(late);
+  beats(late);
+  same(late.page.view, hostPlayer.core.view());
+  late.page.view = { phase: 'title' }; // quit
+  late.page.open = 'title';
+  beats(late);
+  assert.equal(late.page.view.phase, 'title');
+});
+
+await check('a friend left to host while still on the age question walks in the same way after it', async () => {
+  const { room, hostPlayer, guest, play, beats } = await friendsRoom();
+  start(hostPlayer);
+  const late = await guest('late', 'age');
+  room.leave('h');
+  for (let i = 0; i < 20; i += 1) { time += 100; room.beat(); late.side.beat(); }
+  assert.ok(late.side.hosting(), 'the friend hosts now');
+  play(await guest('other'), 'closet'); // what another friend asks is played by this window now
+  beats(late);
+  assert.equal(late.page.view.phase, 'title', 'nothing is shown under the question');
+  answerAge(late);
+  beats(late);
+  assert.equal(late.page.walkedIn, 1, 'walked in by way of the title, where the morning card is');
+  assert.equal(late.page.view.phase, 'awake');
 });
 
 await check('the clock runs for everybody, and the host\'s own screen stops nothing', async () => {

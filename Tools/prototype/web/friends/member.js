@@ -110,6 +110,20 @@ export function createMember(real, page, {
   const shown = (reply) => ({ ...reply, view: mine(), changed: touched(reply.changed) });
   const friends = () => here.size - 1;
 
+  // A website asks its age question before the title (age.js). Until it is answered the
+  // screens are told nothing of the run.
+  const asking = () => page()?.open === 'age';
+  const tellPage = (reply) => { if (!asking()) page()?.take(shown(reply)); };
+
+  // Going on with it is only walking back in. (Otherwise Continue loads this device's save.)
+  const running = () => !real.takenOver && ['awake', 'summary'].includes(real.view().phase);
+
+  // A page that has never been in the run walks into it from the title.
+  function walkIn(at) {
+    if (at.view.phase === 'title' && !entered && !asking() && (!hosting || running())) at.game.resume();
+    if (at.view.phase !== 'title') entered = true;
+  }
+
   // Another window of this browser has taken the run over: this one plays no more of it.
   const stopped = () => hosting && real.takenOver;
 
@@ -183,10 +197,8 @@ export function createMember(real, page, {
   function show(changed, cues) {
     const at = page();
     if (!at || real.view().phase === 'title') return;
-    if (at.view.phase === 'title') {
-      if (!entered && !hosting && at.open !== 'age') at.game.resume(); // a website asks its age question first
-    } else at.take(answer(true, '', changed, cues));
-    if (at.view.phase !== 'title') entered = true;
+    if (at.view.phase !== 'title') at.take(answer(true, '', changed, cues));
+    walkIn(at);
   }
 
   // ---- Hosting
@@ -251,7 +263,7 @@ export function createMember(real, page, {
       if (here.has(s) ? !again && told.has(s) : !told.has(s)) continue;
       const reply = real.send(here.has(s) ? `join ${s}` : `leave ${s}`);
       tell(reply);
-      page()?.take(shown(reply));
+      tellPage(reply);
     }
   }
 
@@ -291,7 +303,7 @@ export function createMember(real, page, {
     if (!reply.ok) wire.send({ t: 'refused', term, seat: by, n: answers, why: reply.why });
     // Refused or not, the line was played: a refusal can still have ended a pour.
     flush(by, answers);
-    page()?.take(shown({ ...reply, ok: true, why: '', cues: reply.ok ? (reply.cues || []).filter((cue) => !personal(cue)) : [] }));
+    tellPage({ ...reply, ok: true, why: '', cues: reply.ok ? (reply.cues || []).filter((cue) => !personal(cue)) : [] });
   }
 
   // Nothing is held and nobody is at the door.
@@ -310,10 +322,14 @@ export function createMember(real, page, {
     const ms = Math.min(now - last, CATCH_UP_MS);
     last = now;
     if (now - kept >= KEEP_EVERY_MS) store();
+    // Answering the age question leads to the title with nothing new from the room, so the
+    // room's clock lets them in. (A friend who was left to host meanwhile, too.)
+    const at = page();
+    if (at && inRoom && !catching && real.view().phase !== 'title') walkIn(at);
     if (!hosting || stalled()) return;
     if (friends() && !paused && !stopped()) {
       const reply = advance(ms);
-      if (reply.changed.length || reply.cues.length) page()?.take(shown(reply));
+      if (reply.changed.length || reply.cues.length) tellPage(reply);
     }
     // Asked to hand over, or another window of this browser has taken the run: give it on.
     if ((yieldTo && calm()) || (friends() && stopped())) {
@@ -626,7 +642,7 @@ export function createMember(real, page, {
     resume: () => {
       if (!hosting) return enter();
       if (stalled()) return answer(false, 'NoHost');
-      if (!real.takenOver && ['awake', 'summary'].includes(real.view().phase)) return answer(true, '', Object.keys(real.view()));
+      if (running()) return answer(true, '', Object.keys(real.view()));
       return started(reopen());
     },
     importSave: (text) => {
