@@ -91,6 +91,9 @@ namespace Proto
 			Closet = 370,       // numbers 1 to 5: the door, the switch, lit this hour, the lamp's hour on and off
 			// Breeding's block is 300 to 319 (docs/proposals/save-plan.md). Left out until somebody looks.
 			JointSeen = 301,    // the close look at the joints of the plant now in the pot
+			// Save note: 302 arrived with pollen in the closet. A save from before has none, and a page from
+			// before skips it, so the version didn't change.
+			PollenNews = 302,   // one text per pot pollen reached since the last morning card somebody read
 		};
 
 		// The closet of a run whose page had no door to shut, no switch and no dial: once opened it stays
@@ -509,6 +512,10 @@ namespace Proto
 		{
 			Extras.WriteBool(EExtra::JointSeen, true);
 		}
+		for (const std::string& Key : R.SeededNews)
+		{
+			Extras.WriteString(EExtra::PollenNews, Key);
+		}
 		if (!PlantSim::IsEmpty(R.Book))
 		{
 			Out[{ SaveSim::Section::CrossBook, "" }] = SaveSim::WriteCrossBook(R.Book);
@@ -922,6 +929,7 @@ namespace Proto
 			Loaded.LastRow[About] = Row;
 		}
 		Loaded.Told = Extras.ReadStrings(EExtra::Told);
+		Loaded.SeededNews = Extras.ReadStrings(EExtra::PollenNews);
 		Extras.ReadInt32(EExtra::ToldDay, Loaded.ToldDay);
 		for (const FFieldReader& Object : Extras.ReadObjects(EExtra::Lesson))
 		{

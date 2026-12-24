@@ -18,3 +18,4 @@ A player's run lives in their own browser, so a new page has to open what an old
 | `2026-12-24-loose-seeds.save` | Day 6, a Sandbox run with loose seeds: a male regular Afghan Kush has started to flower, somebody has looked at its joints, and the cross book counts the seed |
 
 Add one when a change alters what a save holds or what it means, made with the page from before the change. Never edit or remove one. To see what one holds, section by section: `node Tools/prototype/build/save-sections.mjs <file>`.
+| `2026-12-24-pollen.save` | A Sandbox run with two pots: a male regular Afghan Kush has opened and seeded the Maui Wowie beside him, and the night's card that says so has not been read |

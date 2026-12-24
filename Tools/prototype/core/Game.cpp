@@ -1566,6 +1566,7 @@ namespace Proto
 				SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 			}
 		}
+		PollenHour(); // after every plant has had its hour
 		for (std::size_t Index = 0; Index < R.Pots.size(); ++Index)
 		{
 			MaleAfterHour(Index);
@@ -1609,6 +1610,10 @@ namespace Proto
 			WritePlantLine();
 		}
 		WriteMoneyLine(bPassedOut);
+		if (const FBarkRow* Row = R.SeededNews.empty() ? nullptr : PickBark(DaySim::SummarySpeaker, SeededSituation))
+		{
+			R.Summary.Pollen = Fill(Row->Name, Row->Line, FMention());
+		}
 		if (!R.Summary.Plant.Row.empty())
 		{
 			// The summary's plant line is what sends the player to the pot in the morning.
@@ -1630,6 +1635,7 @@ namespace Proto
 		Log(SessionSim::Woke());
 		R.bAsleep = false;
 		R.Phase = EPhase::Awake;
+		R.SeededNews.clear(); // the card has been read
 		SeatSim::GetEveryoneUp(Roster);
 		for (FTray& Tray : R.Trays)
 		{
