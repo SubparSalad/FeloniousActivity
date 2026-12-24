@@ -180,10 +180,12 @@ export function createPhone(game) {
     const usable = (button) => button.getClientRects().length > 0 && !button.disabled;
     const elsewhere = on && on !== document.body && !(root.contains(on) && !usable(on));
     if (elsewhere && !pickedUp) return;
-    // The smaller bags when they're showing (a second Enter must not say yes to the full one), then an
-    // order to answer, then a text to open, then the next unread one, then putting it down.
-    const best = ['[data-at="page"] [data-act="offer-bag"]', '[data-at="page"] .btn.primary', '[data-at="page"] .notice', '.next-text', '[data-act="down"]']
-      .map((selector) => root.querySelector(selector)).find((button) => button && usable(button));
+    // The smaller bags after "Offer less" (a second Enter must not say yes to the full one), then an
+    // order to answer, then a text to open, then the next unread one, then putting it down. A lone
+    // "Offer an eighth" that was there from the start doesn't come before Accept.
+    const sizes = offering && `[data-at="page"] [data-act="offer-bag"][data-id="${offering}"]`;
+    const best = [sizes, '[data-at="page"] .btn.primary', '[data-at="page"] .notice', '.next-text', '[data-act="down"]']
+      .map((selector) => selector && root.querySelector(selector)).find((button) => button && usable(button));
     if (best) best.focus({ preventScroll: true });
   }
 
