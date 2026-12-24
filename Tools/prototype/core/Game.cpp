@@ -349,6 +349,10 @@ namespace Proto
 	void FGame::PlayAwake(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest)
 	{
 		using SeatSim::EThing;
+		if (Verb != "look") // the page says that by itself, while somebody stands at the plant
+		{
+			R.StillMs = std::min(R.StillMs, TunedMs("QuietThoughtSeconds") - TunedMs("QuietThoughtAfterTouchSeconds"));
+		}
 		const bool bScale = Verb == "tray" || Verb == "size" || Verb == "add" || Verb == "take" || Verb == "seal" || Verb == "name" || Verb == "suggest";
 		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle";
 		// Somebody walked away from the scale or the door. A naming box keeps the scale, and a
@@ -1245,6 +1249,7 @@ namespace Proto
 		if (R.Phase == EPhase::Awake)
 		{
 			Nudge(Ms);
+			ThinkAloud(Ms);
 		}
 	}
 
@@ -1391,6 +1396,7 @@ namespace Proto
 		R.StepMs = 0;
 		R.QuietMs = 0;
 		R.bQuietNudged = false;
+		R.StillMs = 0;
 		if (DaySim::WokeUp(R.Phone, PhoneRules(), Now()))
 		{
 			Buzz(false);
@@ -1739,6 +1745,50 @@ namespace Proto
 	{
 		Log(SessionSim::Nudged(Step), Now(), 0);
 		Cue(FJson().Object().Str("cue", "Nudge").Str("step", Step).Close().Text());
+	}
+
+	// ---- Thoughts: a quiet room is still somewhere. It changes nothing but the silence, and it rolls no dice.
+
+	void FGame::ThinkAloud(std::int64_t Ms)
+	{
+		// The closet, the soil and the seed wait for you. The first watering doesn't yet: fresh soil is moist.
+		const bool bToPlant = R.TeachingStep >= 0 && !R.ThePot().bPlanted;
+		const bool bWaitsForYou = bToPlant || Unread() > 0 || R.Caller != 0 || R.bNaming || Held(SeatSim::EThing::Trim) || MattressLit();
+		R.StillMs = bWaitsForYou ? 0 : R.StillMs + Ms;
+		if (R.StillMs < TunedMs("QuietThoughtSeconds"))
+		{
+			return;
+		}
+		// Saying it starts the wait over (Cue). With nothing left to think, the next part of the day speaks as it begins.
+		const int Hour = EconomySim::HourOf(Now());
+		if (const FBarkRow* Row = NextThought(Hour < 12 ? "Quiet_Morning" : Hour < 17 ? "Quiet_Afternoon" : "Quiet_Evening"))
+		{
+			SayCue(Fill(Row->Name, Row->Line, FMention()), "thought");
+		}
+	}
+
+	// In the table's order, each once in a run. After the last one that part of the day stays silent, because a joke
+	// heard twice is worse than none. The save already keeps the last row of every Situation, so it needs nothing new.
+	const FBarkRow* FGame::NextThought(const std::string& Situation)
+	{
+		const std::string About = "Player " + Situation;
+		const auto Found = R.LastRow.find(About);
+		const std::string Last = Found == R.LastRow.end() ? "" : Found->second;
+		bool bPassed = Last.empty();
+		for (const FBarkRow& Row : W.Barks)
+		{
+			if (Row.Speaker != "Player" || Row.Situation != Situation)
+			{
+				continue;
+			}
+			if (bPassed)
+			{
+				R.LastRow[About] = Row.Name;
+				return &Row;
+			}
+			bPassed = Row.Name == Last;
+		}
+		return nullptr;
 	}
 
 	// ---- The night's two lines
