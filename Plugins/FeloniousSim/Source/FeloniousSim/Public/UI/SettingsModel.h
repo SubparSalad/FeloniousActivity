@@ -111,7 +111,9 @@ namespace SettingsSim
 	/**
 	 * The values to start with: what SG_Settings held, and for the rows Unreal saves itself
 	 * (window, resolution, frame limit and so on) what Get Game User Settings says is in use.
-	 * Leave those out and the screen shows defaults the PC isn't running.
+	 * Leave those out and the screen shows defaults the PC isn't running. On a first launch,
+	 * apply the table's defaults to Game User Settings before asking it. A value the screen
+	 * doesn't offer is brought onto a slider's step, or reads as the default.
 	 */
 	FValues Load(const FSetup& Setup, const FValues& Saved, const FValues& FromPc);
 
@@ -160,13 +162,14 @@ namespace SettingsSim
 	/**
 	 * The use button went down on Target. Call once per press, not for a held key's repeats.
 	 * A press on another thing starts afresh, so "Again to seal" can't confirm anything else.
+	 * Whatever was being used before is over then: stop telling the server about it.
 	 */
 	EHoldResult Press(const FSetup& Setup, const FValues& Values, FHold& Hold, const std::string& Target, EHoldKind Kind, double NowSeconds);
 	/** The use button came up. Does nothing with "Press on and off". */
 	EHoldResult Release(const FSetup& Setup, const FValues& Values, FHold& Hold);
 	/**
 	 * Looked away, walked off, a screen came up, the game's window lost focus, or the server
-	 * says it's done or refuses. A confirmed seal or sleep ends no other way.
+	 * says it's done or refuses. A confirmed seal or sleep ends only this way, or by a press on another thing.
 	 */
 	EHoldResult LetGo(FHold& Hold);
 	bool IsArmed(const FHold& Hold, double NowSeconds);
