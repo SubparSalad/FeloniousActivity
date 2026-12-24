@@ -1,15 +1,13 @@
-# Resume: the open choices on cards
+# Resume: the list of the developer's choices
 
-**Status (23 December 2026, 21:20 UTC):** every card is answered and written down, the second pot's light included. No code changes in this job.
+**Status (24 December 2026, 14:00 UTC):** [the list](../to-review/open-choices.md) holds every choice in `docs/to-review/`, 398 rows, with the card answers at its end.
 
-**Answered, in [the answers](../to-review/open-choices.md):** prices, discounts and fat bags; a buyer for extra bud; friends play on without the host; a lost room goes back to a result card; new customers come first after week two. Northern Lights and Maui Wowie; exact weight as a skill, after the growing steps; offering less by text. naming comes with breeding, and a simple version of breeding joins the demo after week two.
+**Decisions:** silence keeps a pick. A row is **Needs you:** when an option costs money, goes online or needs their accounts or hands. Card answers keep their words and headings, so links still work.
 
-**Answered elsewhere:** an arrest with nothing to charge doesn't happen (the police job has it in its own `police-balance.md`); the sounds stay for now.
+**Done:** every page on main at `0186d8aa` read; repeats merged; ten rows checked against their pages.
 
-**Not for cards:** the ways of each hand game have to be tried on a phone. About 30 later-stage picks (fronts, products, rivals, the last tenant, mods) block nothing.
+**Open questions:** none here.
 
-**For another job, next round:** ad networks that take this theme, the account they need, and how to count plays. The coordinator brings those options on a card.
+**Next actions:** when the developer changes a row, record it in that topic's page and in this list. New pages added after `0186d8aa` aren't in the list yet.
 
-**Next actions:** none here. Building is for other jobs: [the light rule](../to-review/open-choices.md#lighting-more-than-one-plant) comes with step B6, next round.
-
-**Risks:** `police-balance.md` is still on the police job's branch, which is paused, so that answer reaches main when the job does.
+**Risks:** some topic pages are older than the game (save numbers may already be locked in). [The light rule](../to-review/open-choices.md#lighting-more-than-one-plant) comes with step B6.

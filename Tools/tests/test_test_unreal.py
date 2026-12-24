@@ -79,9 +79,9 @@ class TestUnrealTest(unittest.TestCase):
         later = time.time() + 5
         os.utime(self.repo.root / name, (later, later))
 
-    def run_tests(self, *arguments, **environment):
+    def run_tests(self, *arguments, script="Tools/test-unreal.sh", **environment):
         done = subprocess.run(
-            ["bash", "Tools/test-unreal.sh", *arguments], cwd=self.repo.root, capture_output=True, text=True,
+            ["bash", str(script), *arguments], cwd=self.repo.root, capture_output=True, text=True,
             env={**os.environ, "HOME": str(self.home), "UE_ROOT": str(self.unreal), "UNREAL_ARGUMENTS": str(self.arguments), **environment})
         self.output = done.stdout + done.stderr
         return done.returncode
@@ -94,6 +94,13 @@ class TestUnrealTest(unittest.TestCase):
         self.assertEqual(self.run_tests(UNREAL_RESULTS=good), 0, self.output)
         self.assertIn("All 2 tests passed.", self.output)
         self.assertIn("-ExecCmds=Automation RunTest FeloniousActivity;Quit", self.flags())
+        self.assertIn(str(self.repo.root / "FeloniousActivity.uproject"), self.flags())
+
+    def test_through_a_link_it_still_finds_the_project(self):
+        link = self.home / "test-unreal"      # as a ~/bin folder or a launcher holds one
+        link.symlink_to(self.repo.root / "Tools/test-unreal.sh")
+        good = results(result("FeloniousActivity.Pot.Grows"))
+        self.assertEqual(self.run_tests(script=link, UNREAL_RESULTS=good), 0, self.output)
         self.assertIn(str(self.repo.root / "FeloniousActivity.uproject"), self.flags())
 
     def test_runs_only_the_tests_asked_for(self):
