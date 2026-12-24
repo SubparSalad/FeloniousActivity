@@ -3442,7 +3442,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - That's fine. I had the evening set aside, so now I have an evening. I'll think of something - Lenny
 - No harm done. I'll listen for the number nine instead. It's due, which means nothing - Lenny
 - Understood. Please don't feel bad. I have a crossword and a working lamp. I'm practically busy - Lenny
-- Not to worry. I'd already put my shoes on, so I'll take them for a walk round the kitchen - Lenny
+- Not to worry. I'd already put my shoes on, so I'll take them for a walk around the kitchen - Lenny
 - All right. I'll put the envelope back in the drawer. It was looking forward to this more than I was - Lenny
 
 **OfferTakes** · phone text · v1
@@ -3578,7 +3578,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Push_RegularText** · phone text · v1
 
 - I looked back through my phone and it's mostly you. Could that be worth {OfferPrice}? - Lenny
-- As someone you no longer have to ask Lenny who, may I suggest {OfferPrice}? - Lenny
+- As someone you no longer have to ask "Lenny who?", may I suggest {OfferPrice}? - Lenny
 
 **Push_LastWasLightText** · phone text · v1
 
@@ -4232,7 +4232,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Haggle** · at the door · v1
 
-- {OfferPrice}? family discount. we're basically family. we got fired by the same robot
+- {OfferPrice}? family discount. we're basically family. we got laid off by the same robot
 - {OfferPrice}? i'd say employee discount but neither of us is an employee
 - ok hear me out. {OfferPrice}. and i owe u a favor. i'm great at favors. i'm fast and i have a bike
 - {OfferPrice}? that's what's left after the bike took its cut. the bike always takes a cut
@@ -5453,9 +5453,9 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **WhileOut** · phone text · v1
 
-- Nothing to order. I've finished a crossword in 11 minutes and there was nobody to tell.
-- Nothing to order. The light on my stairs has been out for 4 days. I mention it for the record.
-- Only a note: the corner store now closes at 9. I found this out at 9:04.
+- Nothing to order. I've finished a crossword in eleven minutes and there was nobody to tell.
+- Nothing to order. The light on my stairs has been out for four days. I mention it for the record.
+- Only a note: the corner store now closes at nine. I found this out at four minutes past.
 
 **PersonalRare_OwnHarvest** · at the door · v1  
 *FirstHarvestSold*

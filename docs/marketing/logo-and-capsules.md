@@ -34,8 +34,8 @@ Read on [Steam's own pages](https://partner.steamgames.com/doc/store/assets/stan
 
 The rules that shape them, from [Steam's asset rules](https://partner.steamgames.com/doc/store/assets/rules?language=english) and our [age ratings research](../research/age-ratings-and-stores.md#the-steam-page):
 
-- **Only the game's name.** No tagline, no quotes, no "wishlist now". So the power bill has gray lines instead of words, and the nameplates on the doors are blank.
-- **Fine for a 13-year-old.** No plant, no product, nobody using anything, no weapon. The deputy has a hat, a star and a belt, and that's all.
+- **Only the game's name.** No tagline, no quotes, no "wishlist now". So the case file's power bill has gray lines instead of words, and the nameplates on the peephole's hallway doors are blank.
+- **Fine for a 13-year-old.** No plant, no product, nobody using anything, no weapon. The blinds shows an eye and two fingers, and the deputy in two of the other ideas has a hat, a star and a belt.
 - **Nothing real.** The star has no words on it and belongs to no real police force.
 - **Readable at the smallest size.** The script measures it. For the hardest letter of each at 120 x 45, against the 4.5 this project asks of all its words:
 
@@ -48,8 +48,6 @@ The rules that shape them, from [Steam's asset rules](https://partner.steamgames
 
 ## After the pick
 
-**Picked on 23 December 2026: 4, the blinds.**
-
 1. Every size Steam asks for is drawn. The logo is on the [title screen's plan](../guides/demo-screens/title.md) and the [trailer's title cards](trailer.md#the-two-title-cards). **The three ideas you didn't pick are kept** in [`store-art/not-chosen/`](store-art/not-chosen/README.md), and their fonts in `SourceArt/Marketing/Fonts/not-chosen/`, so you can come back to them.
 2. These drafts are good enough for a devlog or a page for friends. For the real Steam page, the [store page draft](steam-store-page.md#capsule-art-brief) still suggests a human artist finishing the main picture. That costs money, so it's your call, and later.
 3. **Say how they were made.** A script that Claude wrote drew these. If any of them goes on Steam, the [AI disclosure](steam-store-page.md#ai-disclosure) has to say so.
@@ -57,17 +55,17 @@ The rules that shape them, from [Steam's asset rules](https://partner.steamgames
 
 ## Change something
 
-Tell Claude what to change, such as *"make the deputy bigger"* or *"less red"*. The drawings are made by [`Tools/make-store-art.py`](../../Tools/make-store-art.py), so every size changes together:
+Tell Claude what to change, such as *"make the eye bigger"* or *"less red"*. The drawings are made by [`Tools/make-store-art.py`](../../Tools/make-store-art.py), so every size changes together:
 
 ```text
 python3 Tools/make-store-art.py --png
 ```
 
-It draws the vector files in `docs/marketing/store-art/`, the pictures on this page, and a PNG of everything at Steam's sizes in `Saved/StoreArt/`, which stays on your PC. It needs `python-fonttools` and `chromium`, both from `pacman`, and takes about 20 seconds.
+It draws the vector files in `docs/marketing/store-art/` (the blinds in `blinds/`, the rest in `not-chosen/`), the pictures on this page, and a PNG of everything at Steam's sizes in `Saved/StoreArt/`, which stays on your PC. It needs `python-fonttools` and `chromium`, both from `pacman`, and takes about 20 seconds.
 
 **The colors** are the [style guide's](../look/visual-style.md), plus a stronger red and blue for police lights. Those two are only for store art.
 
-**The fonts** are all free to use for a logo that's sold, with no credit needed ([the license's own answers](https://openfontlicense.org/ofl-faq/), 1.1). They're in `SourceArt/Marketing/Fonts/` with their licenses, the three for the other ideas in `not-chosen` there, and none of them ships in the game:
+**The fonts** are all free to use for a logo that's sold, with no credit needed ([the license's own answers](https://openfontlicense.org/ofl-faq/), 1.1). Each is in `SourceArt/Marketing/Fonts/` with its license (the three for the ideas not chosen are in its `not-chosen` folder), and none of them ships in the game:
 
 | Idea | Font |
 | --- | --- |

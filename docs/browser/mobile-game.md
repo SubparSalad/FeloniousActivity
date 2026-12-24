@@ -122,7 +122,7 @@ The cut adds eighteen lines to the strip, for ten lessons. A lesson is one tool'
 **Lines that change on the cut's preset.** Version one keeps today's.
 
 - `seed` ("Plant a seed in the pot") lights the shelf, not a packet, once there are two. Today the strip can light one thing only, so lighting two at once is part of slice 6.
-- `bed` reads "Nobody's due. Look around, or bed" while the drying line or a cure jar holds bud, in place of "Nothing left today. Go to bed". It names no place and no state.
+- `bed` reads "Nobody's due. Look around, or go to bed" while the drying line or a cure jar holds bud, in place of "Nothing left today. Go to bed". It names no place and no state.
 - The plant's verb today is "Harvest (early)", "Harvest" or "Harvest (late)". On the cut it reads "Harvest (early)" only until the hairs begin to turn, which anybody can see, and plain "Harvest" from then on. "(late)" is never shown. The first word still stops a first-timer from cutting a plant that has only just flowered, which would cost the batch. After it, the resin is the player's to read. The trimming screen's own help follows the same rule. Turning hairs are new: the plant's picture has to show them, and a number says how long before ripe they turn.
 - With bud only on the drying line, the scale's own reason carries the lesson: "Too damp to bag. The stems still bend."
 - At the two largest text sizes the strip takes up to three lines. Today it takes two, and its longest line already clips on a phone 320 pixels wide.

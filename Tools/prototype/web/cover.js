@@ -1,6 +1,8 @@
 // A card over the whole game, for when it can't be played as it is: the phone is held
 // sideways, or another tab has taken the run over. The day waits behind it.
 
+import { deletedElsewhere } from './settings.js';
+
 const CARDS = {
   sideways: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M28 50 h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
     <h2>Turn your phone upright</h2><p class="dim">The game waits for you.</p>`,
@@ -20,6 +22,8 @@ const sideways = () => wideAndShort.matches && phoneSized() && !window.screen.or
 export function createCover({ el, game, takenOver, deleted, onCover, onHere }) {
   let shown = '';
   function check() {
+    // Once deleted, only a fresh page will do (below), whatever the other tab does next.
+    if (shown === 'deleted') return;
     const next = takenOver() ? (deleted() ? 'deleted' : 'elsewhere') : sideways() ? 'sideways' : '';
     if (next === shown) return;
     shown = next;
@@ -28,11 +32,21 @@ export function createCover({ el, game, takenOver, deleted, onCover, onHere }) {
     game.inert = Boolean(next);
     if (next) onCover();
   }
-  el.addEventListener('click', (event) => { if (event.target.closest('[data-act="here"]')) onHere(); });
+  // After "Delete everything" in another tab, this page still holds what was deleted, such as the
+  // sticker book with its names, and would write it back with its next run. So it starts over: at
+  // the button on the card, or at once where there is no card to read, such as on the title.
+  el.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-act="here"]')) return;
+    if (shown === 'deleted') window.location.reload();
+    else onHere();
+  });
   wideAndShort.addEventListener('change', check);
   window.screen.orientation?.addEventListener('change', check);
   window.addEventListener('resize', check);
-  window.addEventListener('storage', check); // another tab took the run, or deleted it
+  window.addEventListener('storage', (event) => {
+    check(); // another tab took the run, or deleted it
+    if (deletedElsewhere(event) && shown !== 'deleted') window.location.reload();
+  });
   document.addEventListener('visibilitychange', check);
   check();
   return { check, get shown() { return shown; } };

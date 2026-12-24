@@ -123,7 +123,7 @@ export default function dialScreen(app, root) {
     root.querySelector('.now').setAttribute('transform', `rotate(${(clock.minute % 1440) / 4})`);
     const lit = litHours(dial);
     root.querySelector('[data-says]').textContent = dial.alwaysOn ? 'The lamp is on all day and all night'
-      : `${lit} hours of light, ${24 - lit} of dark`;
+      : `${lit} ${lit === 1 ? 'hour' : 'hours'} of light, ${24 - lit} of dark`;
     root.querySelector('[data-always]').disabled = dial.alwaysOn;
   };
 
