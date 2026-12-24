@@ -503,6 +503,18 @@ async function drive(address, url) {
     await back();
   });
 
+  // The line was left on "Take down", which shows no basket.
+  await run('by touch: a new harvest is in the basket when the line is next opened', async () => {
+    await page(`window.fa.take(window.fa.core.importSave(${JSON.stringify(cutSave)}))`);
+    await tap('#spotstrip [data-spot="bed"]');
+    await tap('[data-thing="line"] rect');
+    await when(`window.fa.open === 'line'`, 'the drying line');
+    await wait(600);
+    const s = await state('line');
+    check(s.basket.length === 5, `it opened on "${s.mode}", with ${s.basket.length} branches to see`);
+    await back();
+  });
+
   await run('by touch: a branch that goes while it is on the scale breaks nothing', async () => {
     await page(`window.fa.take(window.fa.core.importSave(${JSON.stringify(cutSave)}))`);
     await page(`(() => { const g = window.fa.game; window.fa.view.drying.line.branches.forEach((b, i) => g.send('clip ' + b.id + ' line ' + (80 + i * 200))); })()`);
@@ -521,6 +533,33 @@ async function drive(address, url) {
     await wait(600);
     await state('line');
     check(errors.length === before, `the page threw: ${errors[before]}`);
+    await back();
+  });
+
+  await run('by touch: what a wet jar says stays clear of the arrow on its lid', async () => {
+    await page(`window.fa.take(window.fa.core.importSave(${JSON.stringify(cutSave)}))`);
+    const id = await page(`(() => { const g = window.fa.game; const drying = () => window.fa.view.drying;
+      drying().line.branches.forEach((b, i) => g.send('clip ' + b.id + ' line ' + (80 + i * 200)));
+      for (const b of drying().line.branches.filter((b) => b.place === 'line')) g.send('down ' + b.id);
+      const jar = drying().jars.find((j) => !j.grams);
+      g.send('fill ' + jar.id + ' ' + (jar.holds + 0.2));
+      g.send('lid ' + jar.id + ' off');
+      return jar.id; })()`);
+    await tap('#spotstrip [data-spot="table"]');
+    await tap('[data-thing="jars"] rect');
+    await when(`window.fa.open === 'jars'`, 'the jars');
+    await wait(800);
+    await tap(`.jars-shelf [data-jar="${id}"]`);
+    await wait(800);
+    let s = await state('jars');
+    await drag(s.points.lid, { x: s.points.mouth.x, y: s.points.mouth.y - 8 });
+    s = await state('jars');
+    await drag({ x: s.points.lid.x + 60, y: s.points.lid.y }, { x: s.points.lid.x - 100, y: s.points.lid.y });
+    await when('window.fa.screens.jars.state.words.feel.startsWith(\'Still sweating\')', 'the jar to say it is sweating');
+    s = await state('jars');
+    const bottom = await page(`document.querySelector('.jars-feel').getBoundingClientRect().bottom`);
+    // The arrow reaches 37 pixels above the point the lid is touched at.
+    check(bottom <= s.points.lid.y - 37, `the words end ${Math.round(bottom - (s.points.lid.y - 37))} pixels below the arrow's top`);
     await back();
   });
 
