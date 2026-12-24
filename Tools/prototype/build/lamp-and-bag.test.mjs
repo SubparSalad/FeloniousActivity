@@ -1,4 +1,4 @@
-// The lamp stops on top of the plant (FGame::Lamp in core/Game.cpp), and a caller who gives up
+// The lamp stops on top of the plant (FGame::MoveLamp in core/Game.cpp), and a caller who gives up
 // takes the memory of the bag you held out with them (FGame::Advance).
 //
 // A robot plays careful weeks until the plant is tall, and until somebody at the door haggles and

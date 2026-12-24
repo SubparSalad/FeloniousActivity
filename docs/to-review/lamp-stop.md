@@ -1,6 +1,6 @@
 # Where the lamp stops
 
-For us to go through at the end. Both are easy to change (`FGame::Lamp` in `Tools/prototype/core/Game.cpp`).
+For us to go through at the end. Both are easy to change (`FGame::MoveLamp` in `Tools/prototype/core/Game.cpp`).
 
 | Choice | Picked | Why | The other option |
 | --- | --- | --- | --- |
