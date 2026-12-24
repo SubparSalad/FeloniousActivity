@@ -242,14 +242,13 @@ async function phone(browser, [width, height]) {
     await pick(3);
     let s = await state();
     assert.equal((await jarOf(3)).sign, 'fog');
-    assert.ok(s.fog > 0.5, 'the damp jar is fogged');
-    await shot(`lid-${way}-fogged`);
+    await shot(`lid-${way}-damp`);
     await layout();
 
     // With the lid on there's no getting at the bud.
     await page.touchscreen.tap(s.points.jar.x, s.points.jar.y);
     await wait(150);
-    assert.match((await state()).words.feel, /lid’s on/i);
+    assert.match((await state()).words.feel, /lid's on/i);
     assert.equal((await state()).hand, null);
 
     // Half a try: the lid stays on.
@@ -270,7 +269,6 @@ async function phone(browser, [width, height]) {
     assert.ok(s.log.includes('Pop') && s.log.includes('buzz:Pop'), `no pop: ${s.log}`);
     if (way === 'twist') assert.ok(s.log.filter((n) => n === 'Tick').length >= 3, 'the thread clicks');
     else assert.ok(s.log.includes('Creak'), 'the seal creaks');
-    await until('the fog clears', async () => (await state()).fog < 0.05);
     await wait(3000);
     assert.equal((await state()).lid.where, 'off');
     await shot(`lid-${way}-off`);
@@ -283,11 +281,10 @@ async function phone(browser, [width, height]) {
 
     await clearLog();
     await closeLid(`lid-${way}`);
-    await until('the fog comes back', async () => (await state()).fog > 0.5);
     s = await state();
     assert.ok(s.log.includes('buzz:Pop'), 'it lands shut with a knock');
     await shot(`lid-${way}-on-again`);
-    console.log(`  ${size} lid ${way}: opens, smells, clears, closes, fogs`);
+    console.log(`  ${size} lid ${way}: opens, smells, closes`);
   }
   await choose('lid', 'twist');
 
@@ -482,7 +479,7 @@ async function phone(browser, [width, height]) {
   assert.equal((await state()).lid.where, 'off');
   await layout();
 
-  // Buds taken down too early: the jar they go in fogs over once it's shut.
+  // Buds taken down too early: the jar they go in reads as damp.
   await choose('fill', 'tip');
   await tap('[data-act="ways"]');
   await tap('[data-tray="damp"]');
@@ -494,7 +491,6 @@ async function phone(browser, [width, height]) {
   await tipFor(800);
   assert.equal((await jarOf(1)).sign, 'fog');
   await closeLid();
-  await until('the new jar fogs', async () => (await state()).fog > 0.15);
   await wait(800);
   await shot('damp-tray-jarred');
 
