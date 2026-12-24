@@ -1636,7 +1636,7 @@ namespace Proto
 			}
 			else
 			{
-				End("TheyWait", PriceOf(Event.AskedPackage));
+				End("TheyWait", PriceOf(Event.Customer, Event.AskedPackage));
 			}
 			Say(Speaker, Situation, Mention);
 			break;
