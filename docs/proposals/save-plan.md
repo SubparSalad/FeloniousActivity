@@ -35,7 +35,7 @@ The browser game compiles the plugin's own saving code (`Tools/prototype/core/Ga
 
 - **A save is a list of sections.** Each has a kind (a number), a key (a name, such as `Pot1`), a version and its bytes. The file starts with `FASV`, a layout version and a count, and ends with a checksum. The layout is described at the top of `Private/Saving/SaveStore.cpp`.
 - **A section is a list of numbered values.** Each value has a number, a type and a size, so a reader can step over one it doesn't know (`Private/Saving/SaveFields.cpp`). A value can be an object with numbered values of its own, such as one order in the list of orders.
-- **Three kinds of version exist.** The file's layout is 2 (`FileFormatVersion`). Every section kind has a version, and all 31 are 1 today. The browser game's own section, the extras, is written as 2 for a run on the newer presets and still as 1 for a version-one run (and since 24 December as 3 once the second seed packet is taken in, and 4 once the lamp is on a timer). There is no version for a single value.
+- **Three kinds of version exist.** The file's layout is 2 (`FileFormatVersion`). Every section kind has a version, and all 31 are 1 today. The browser game's own section, the extras, is written as 2 for a run on the newer presets and still as 1 for a version-one run (and since 24 December as 3 once the second seed packet is taken in, and 4 while the lamp is on a timer or the plant has seeded itself). There is no version for a single value.
 - **31 section kinds are in use** (`Public/Saving/SaveSections.h`): 1 to 4, 10 to 12, 20 to 26, 30 to 35, 40, 50, 60 to 67 and 70. The browser game adds two of its own, 60000 (extras) and 60001 (the sticker book).
 
 ### What differs

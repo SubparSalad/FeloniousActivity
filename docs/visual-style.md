@@ -143,6 +143,8 @@ The scripts in [`Tools/browser-art/`](../Tools/browser-art/README.md) build a pl
 
 The colors and strengths of the light at each hour are in one file, `Tools/prototype/web/roomlight.js`. The game and the render scripts both read it, so a thing rendered for dusk sits right on a wall lit for dusk. Change the light there and nowhere else.
 
+The table is made more simply. Nothing in its light ever moves, so it is three finished pictures of the room (day, dusk and night), faded into each other with no WebGL, and one sheet of the things on it for each hour. The words on things (the scale's reading, the phone's screen, a bag's name) are written live on faces whose corners the render reports, so they stay sharp and true. The hour on screen is about 240 KB and the other two follow it.
+
 The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
 
 ### The people at the door
@@ -196,13 +198,13 @@ So a new place starts with one question: does the player feel safe and proud her
 
 `moments.js` has the movements that belong to one thing alone. Whatever you do moves something, and never just swaps one picture for another:
 
-- **In the room, heavily.** The front door turns on its hinge and the chain is let out. The notes in the jar ripple for as long as you count them. The room sinks past you as you lie down, and settles around you when you get up. A bag you put on the table drops the last bit.
+- **In the room, heavily.** The front door turns on its hinge and the chain is let out. The notes in the jar ripple for as long as you count them. The room sinks past you as you lie down, and settles around you when you get up.
 - **What you handle has weight.** Buds fall on the pan and the scale gives when they land, not before. A snipped leaf drops, the blades close, and the bud feels it. A slip shakes the bud.
 - **No is a person's no.** Somebody who won't take a bag shakes their head, and the bag shakes in your hand.
 - **A choice slides.** The mark goes from the old size to the new one.
 - **The end of a day comes up out of the black** card by card. The money counts, first in and then out, with the jar rising and falling beside it. On rent day a stamp lands on it. The eviction is one word that falls, and then the reasons. A touch finishes all of it at once.
 
-These look for the parts of today's drawings. `moments.test.mjs` says which, and fails when a drawing no longer has them. A place that gets rendered pictures brings its own movements, as the closet does, and takes its old ones out of `moments.js`.
+These look for the parts of today's drawings. `moments.test.mjs` says which, and fails when a drawing no longer has them. A place that gets rendered pictures brings its own movements, as the closet and the table do (on the table what you put down settles and what you pick up lifts off: `tablestage.js`), and takes its old ones out of `moments.js`.
 
 A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` and `moments.js` only ever use `translate`, `scale`, opacity and, for a falling leaf and closing blades, `rotate`.
 

@@ -231,8 +231,14 @@ row('the trim is the player\'s who cut, and everybody else carries on', () => {
 });
 
 row('the naming box is the sealer\'s, and everybody else carries on', () => {
-  const own = view().trays.find((tray) => tray.kind !== 'stash');
+  const own = view().trays.findLast((tray) => tray.kind !== 'stash'); // not the Plumber's branch
   assert.ok(own, 'no tray of our own harvest');
+  // Buds come off wet: hung on the line until the stems snap, and taken down.
+  const branches = () => view().drying.line.branches;
+  const ids = branches().filter((branch) => branch.place === 'basket').map((branch) => branch.id);
+  ids.forEach((id, i) => does(`as 2 clip ${id} line ${i * 220}`));
+  for (let i = 0; i < 4 && branches().some((branch) => branch.stem === 'bends' || branch.stem === 'creaks'); i += 1) night();
+  for (const id of ids) does(`as 2 down ${id}`);
   // What the walked-off player left on the pan goes back first.
   for (let i = 0; i < 50 && core.send('as 2 take handful').ok; i += 1);
   does(`as 2 tray ${own.key}`);

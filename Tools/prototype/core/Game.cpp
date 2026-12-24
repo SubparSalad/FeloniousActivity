@@ -430,7 +430,8 @@ namespace Proto
 		{
 			Refuse(Unseen);
 		}
-		else if (Verb != "getup" && !PlayCloset(Verb, Words) && !PlayTable(Verb, Words, Rest) && !PlayPhone(Verb, Words) && !PlayDoor(Verb, Words))
+		else if (Verb != "getup" && !PlayCloset(Verb, Words) && !PlayTable(Verb, Words, Rest) && !PlayPhone(Verb, Words) && !PlayDoor(Verb, Words)
+			&& !PlayDrying(Verb, Words))
 		{
 			Refuse("Unknown");
 		}
@@ -828,8 +829,10 @@ namespace Proto
 		const float CleanShare = static_cast<float>(Clean) / static_cast<float>(Of);
 		const CraftSim::FCraftResult Done = CraftSim::Craft(*W.Trim, W.CraftRules, CraftSim::FCrafter(), &CleanShare, 1, 0.f);
 		FTray Tray;
-		Tray.Key = "Tray" + std::to_string(R.Trays.size() + 1);
-		Tray.bOnTable = true;
+		// The Plumber's branch has a name of its own, so it takes no number from your harvests.
+		const auto Gifts = std::count_if(R.Trays.begin(), R.Trays.end(), [](const FTray& Any) { return IsGift(Any); });
+		Tray.Key = "Tray" + std::to_string(R.Trays.size() + 1 - static_cast<std::size_t>(Gifts));
+		Tray.bOnTable = !CutsWet(); // wet buds go in the basket, to be hung (Drying.cpp)
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 		StopPouring(); // somebody else's pour lands on the plant before it is cut
 		FRunPot& InPot = R.ThePot();
@@ -839,19 +842,20 @@ namespace Proto
 			return;
 		}
 		Tray.Strain = InPot.Strain == W.Starter().StrainRow ? "" : InPot.Strain;
-		Tray.HarvestGrams = PlantSim::WeightGrams(Tray.Batch);
+		Tray.HarvestGrams = DryWeight(Tray.Batch); // the harvest is what it comes to dry, which is what gets sold
 		Tray.Cut = TellsBuds() ? Now() : 0;
-		Log(SessionSim::Harvested(InPot.Key, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
+		Log(SessionSim::Harvested(InPot.Key, Tray.Key, CleanShare, Done.Finish, PlantSim::WeightGrams(Tray.Batch)));
 		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, GivenName(Tray.Strain), Tray.Strain.empty());
 		InPot.bPlanted = false;
 		R.bCapfulInCan = false;
 		InPot.Plant = PlantSim::FPlant();
 		InPot.Genes = PlantSim::FPlantGenes();
-		if (!(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
+		if (Tray.bOnTable && !(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
 			R.Tray = Tray.Key;
 		}
 		R.Trays.push_back(Tray);
+		AddBranches(Tray);
 		Saved();
 	}
 
@@ -868,7 +872,7 @@ namespace Proto
 			}
 			else if (!Wanted->bOnTable)
 			{
-				Refuse("TrayInCloset");
+				Refuse(IsHanging(*Wanted) ? "StillHanging" : "TrayInCloset");
 			}
 			else if (Wanted->Key != R.Tray)
 			{
@@ -936,7 +940,7 @@ namespace Proto
 			{
 				return true;
 			}
-			if (DaySim::WaitsForName(R.ProductName, R.bOwnCross && !TrayInUse()->bStash && TrayInUse()->Strain.empty()))
+			if (DaySim::WaitsForName(R.ProductName, R.bOwnCross && !TrayInUse()->bStash && !IsGift(*TrayInUse()) && TrayInUse()->Strain.empty()))
 			{
 				R.bNaming = true; // it goes on every bag of the cross, so the first one waits for it
 				R.bNameRefused = false;
@@ -992,11 +996,12 @@ namespace Proto
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Scale);
 		Log(SessionSim::BagSealed(ScaleKey, Tray->Key, Sealed.Number, Sealed.Bag));
 		R.Bags.push_back(Sealed);
-		if (!Sealed.bStash)
+		if (!Sealed.bStash && !IsGift(*Tray))
 		{
 			OwnBagSealed(Sealed.Number);
 		}
 		Cue(FJson().Object().Str("cue", "BagSealed").Int("number", Sealed.Number).Close().Text());
+		ClampPour(*Tray);
 		Saved();
 	}
 
@@ -1209,6 +1214,10 @@ namespace Proto
 		{
 			Refuse("BagTooLight");
 		}
+		else if (Result == EconomySim::EOfferResult::BagMoldy)
+		{
+			Refuse("BagMoldy"); // the bag stays theirs to keep
+		}
 		else if (Result == EconomySim::EOfferResult::AnswerFirst)
 		{
 			R.OfferedBag = Held; // the other customer still holds theirs
@@ -1327,9 +1336,14 @@ namespace Proto
 	// Runs the selling side to this minute, and lets the texts that were on their way arrive.
 	void FGame::Advance(FMinute Minute)
 	{
+		const FMinute Was = Now();
 		EconomySim::FEvents Events;
 		EconomySim::AdvanceTo(R.Economy, Setup(), Minute, Events);
 		Handle(Events);
+		if (Was < BranchMinute() && Now() >= BranchMinute())
+		{
+			GiveBranch(); // passing that minute is what gives it, once
+		}
 		for (std::size_t Index = 0; Index < R.OnTheWay.size();)
 		{
 			if (R.OnTheWay[Index].Minute > Now())
@@ -1392,6 +1406,7 @@ namespace Proto
 				SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 			}
 		}
+		DryHour();
 		Saved();
 	}
 
@@ -2295,7 +2310,8 @@ namespace Proto
 			}
 		}
 		return !R.Bags.empty()
-			|| std::any_of(R.Trays.begin(), R.Trays.end(), [Smallest](const FTray& Tray) { return PlantSim::WeightGrams(Tray.Batch) >= Smallest; });
+			|| std::any_of(R.Trays.begin(), R.Trays.end(),
+				[this, Smallest](const FTray& Tray) { return !IsDamp(Tray) && PlantSim::WeightGrams(Tray.Batch) >= Smallest; });
 	}
 
 	const EconomySim::FOrder* FGame::NextVisitor() const
@@ -2338,7 +2354,7 @@ namespace Proto
 		{
 			return R.bClosetOpened && !R.Closet.bDoorOpen ? "ClosetShut" : bInCloset && !RoomIsLit() && !LampIsOn() ? "Dark" : "";
 		}
-		const bool bInRoom = IsOneOf({ "tray", "add", "take", "seal", "packet" }) || (Verb == "door" && What == "open");
+		const bool bInRoom = IsOneOf({ "tray", "add", "take", "seal", "packet", "clip", "weigh", "down", "fill", "lid" }) || (Verb == "door" && What == "open");
 		return bInRoom && !RoomIsLit() ? "Dark" : "";
 	}
 
@@ -2430,14 +2446,16 @@ namespace Proto
 		const FTray* Tray = TrayInUse();
 		if (Tray == nullptr)
 		{
-			return WhyNotStash().empty() ? "TrayInCloset" : "NothingToWeigh";
+			const bool bHanging = std::any_of(R.Trays.begin(), R.Trays.end(), [this](const FTray& Any) { return IsHanging(Any); });
+			return WhyNotStash().empty() ? "TrayInCloset" : bHanging ? "StillHanging" : "NothingToWeigh";
 		}
-		return LooseGrams(*Tray) > 0.f ? "" : "TrayEmpty";
+		return IsDamp(*Tray) ? "Damp" : LooseGrams(*Tray) > 0.f ? "" : "TrayEmpty";
 	}
 
 	std::string FGame::WhyNotSeal() const
 	{
-		return !(CraftSim::ScaleReading(R.Pan.TrueGrams, W.ScaleStepGrams) > 0.f) ? "PanEmpty" : R.Baggies < 1 ? "NoBaggies" : "";
+		const FTray* Tray = TrayInUse();
+		return Tray != nullptr && IsDamp(*Tray) ? "Damp" : !(CraftSim::ScaleReading(R.Pan.TrueGrams, W.ScaleStepGrams) > 0.f) ? "PanEmpty" : R.Baggies < 1 ? "NoBaggies" : "";
 	}
 
 	std::string FGame::WhyNotAccept() const

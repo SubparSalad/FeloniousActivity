@@ -647,6 +647,26 @@ namespace SessionSim
 		return Make(Kind::TrayHours).Text("tray", Tray).Whole("hours", Hours).Real("drying", DryingSpeed);
 	}
 
+	FLine TrayHung(const std::string& Tray, bool bOnRail, float TouchingShare)
+	{
+		return Make(Kind::TrayHung).Text("tray", Tray).Flag("rail", bOnRail).Real("touching", TouchingShare);
+	}
+
+	FLine TrayJarred(const std::string& Tray)
+	{
+		return Make(Kind::TrayJarred).Text("tray", Tray);
+	}
+
+	FLine JarLid(const std::string& Tray, bool bOff)
+	{
+		return Make(Kind::JarLid).Text("tray", Tray).Flag("off", bOff);
+	}
+
+	FLine BranchGiven(const std::string& Tray, const std::string& StrainRow, const std::string& RulesRow, float GramsOnceDry, float Quality)
+	{
+		return Make(Kind::BranchGiven).Text("tray", Tray).Text("strain", StrainRow).Text("rules", RulesRow).Real("grams", GramsOnceDry).Real("quality", Quality);
+	}
+
 	FLine Grabbed(const std::string& Scale, const std::string& Tray, CraftSim::EGrab Grab, bool bAdded, float Grams)
 	{
 		return Make(bAdded ? Kind::GrabAdded : Kind::GrabTaken).Text("scale", Scale).Text("tray", Tray).Text("grab", GrabName(Grab)).Real("grams", Grams);

@@ -98,7 +98,7 @@ export function createStandin() {
     },
     tray: { grams: tenth(tray.grams), damp: tray.damp },
     jars: jars.map((j) => ({
-      id: j.id, grams: tenth(j.grams), holds: STANDIN.jarHolds, lidOff: j.lidOff, sign: surface(j), damp: j.sweat, aired: j.aired > 0, smell: smellOf(j),
+      id: j.id, grams: tenth(j.grams), holds: STANDIN.jarHolds, pouring: j.grams > 0 && j.grams < STANDIN.jarHolds - 0.05, lidOff: j.lidOff, sign: surface(j), damp: j.sweat, aired: j.aired > 0, smell: smellOf(j),
       fog: !j.lidOff && surface(j) === 'fog' ? clamp((j.damp + j.sweat - 0.2) / 0.8) : 0,
     })),
   });

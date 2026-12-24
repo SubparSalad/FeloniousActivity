@@ -50,7 +50,7 @@ room.must('switch');
 same(room.view.light, { switchOn: false, lit: true }, 'the switch off by day');
 room.until(1, 20);
 same([room.view.light, room.view.can.seal, room.view.can.weigh], [{ switchOn: false, lit: false }, 'PanEmpty', 'Dark'], 'the window is dark at 8 p.m.');
-for (const line of ['add crumb', 'tray Tray1', 'door open', 'seal']) room.refused(line, 'Dark');
+for (const line of ['add crumb', 'tray Tray1', 'door open', 'seal', 'clip 1 line 100', 'lid 1 off']) room.refused(line, 'Dark');
 room.must('look'); // the lamp lights the closet
 room.must('pour 250');
 room.must('pour end');
