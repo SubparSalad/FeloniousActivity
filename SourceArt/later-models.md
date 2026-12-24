@@ -221,7 +221,7 @@ The rival who leaves a card is never seen and has no model, and Denise only ever
 | the grow tent (GrowTent_2x4, #276) | `Growing/SM_GrowTent_2x4` | Grow tent, 120 x 60 x 180 cm, with a bright lining, two bars to hang a lamp from and an open front | 120.0 × 61.1 × 180.0 | Center of the base |
 | the grow tent (GrowTent_2x4, #276) | `Growing/SM_GrowTent_Flap` | The tent's front, zipped shut | 120.0 × 1.6 × 175.0 | The tent's: place both at the same spot |
 | the grow tent (GrowTent_2x4, #276) | `Growing/SM_GrowTent_Flap_Open` | The tent's front rolled up and tied at the top | 112.0 × 10.1 × 9.9 | The tent's: place both at the same spot |
-| the lamp for the tent (Lamp_SP200, #259) | `Growing/SM_GrowLamp_SP200` | Long LED board, 66 x 26 cm, for two plants | 66.0 × 26.0 × 4.8 | Top center, where it hangs |
+| the lamp for the tent (Lamp_SP200, #259) | `Growing/SM_GrowLamp_SP200` | Long LED board, 66 x 26 cm, for a tent | 66.0 × 26.0 × 4.8 | Top center, where it hangs |
 | the outlet timer (Timer_Outlet) | `Growing/SM_OutletTimer` | Timer that plugs into the outlet, 7 x 11 cm, with a socket on its front, below the dial | 7.0 × 3.9 × 11.0 | Center of the back, on the outlet's face: 0.8 cm off the wall |
 | the outlet timer (Timer_Outlet) | `Growing/SM_OutletTimer_Dial` | The timer's dial, which turns once a day | 4.7 × 0.9 × 4.7 | Middle of the dial, 1.2 cm above the timer's pivot and 3.9 in front |
 | the pH test kit (Kit_pH) | `Growing/SM_PhKit` | The kit's tray, 14 x 9 cm, with its two bottles and a color card. The vial is separate | 14.0 × 9.0 × 6.8 | Center of the base |

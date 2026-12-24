@@ -95,7 +95,7 @@ struct FELONIOUSSIM_API FEquipmentRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Running")
 	float NoiseDb = 0.f;
 
-	/** Lights only: share (0 to 1) of the light a flowering plant wants, at BestDistanceCm. Per plant. */
+	/** Lights only: the light right under the lamp at BestDistanceCm, where 1 is all a flowering plant wants. A plant can't use more, so a number a little above 1 only helps the pots beside it. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float LightOutput = 0.f;
 
@@ -106,6 +106,10 @@ struct FELONIOUSSIM_API FEquipmentRow : public FTableRowBase
 	/** Lights only: closer than this, in cm, the top leaves burn. Always shorter than BestDistanceCm. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float BurnDistanceCm = 0.f;
+
+	/** Lights only: how wide the light spreads, for the pots beside the lamp (Growing/GrowLights.h). 100 is the normal spread; 200 reaches twice as far to the side. 0 for everything that isn't a lamp. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float LightSpreadPercent = 0.f;
 
 	/** Percent of the grow's smell this item stops from reaching the hallway. Several items stack. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grow")

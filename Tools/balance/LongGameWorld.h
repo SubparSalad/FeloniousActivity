@@ -18,6 +18,7 @@
 #include "Case/CaseModel.h"
 #include "Crew/CrewModel.h"
 #include "Economy/EconomyModel.h"
+#include "Growing/GrowLights.h"
 #include "Growing/PlantModel.h"
 #include "Heat/HeatModel.h"
 #include "Laundering/LaunderingModel.h"
@@ -223,7 +224,8 @@ namespace LongGame
 		double DealShareCap = 0.0;            // what KeepYourSide allows, percent
 
 		FCents SeedPrice = 0;
-		FCents SlotPrice = 0;                 // tent, lamp and pot for one plant
+		FCents SlotPrice = 0;                 // one plant's part of a tent and its lamp, and its pot
+		int TentSlots = 0;                    // plants that share a tent and its one big lamp
 		FCents FirstLampPrice = 0;
 		FCents SoilPrice = 0;                 // soil for one crop
 		FCents FilterPrice = 0;
@@ -231,6 +233,10 @@ namespace LongGame
 		float SpaceCut = 0.f;
 		PlantSim::FLamp StarterLamp;
 		PlantSim::FLamp BigLamp;
+		float BigSpreadPercent = 0.f;         // how wide its light spreads
+		PlantSim::FLight StarterAlone;        // one plant in the middle, under its own starter lamp
+		PlantSim::FLight BigAlone;            // the same under its own big lamp
+		PlantSim::FLight BigShared;           // what each plant in a tent gets from the one big lamp, on average
 		double StarterWatts = 0.0;
 		double BigWatts = 0.0;
 		double FilterWatts = 0.0;
@@ -308,6 +314,55 @@ namespace LongGame
 		Lamp.BestDistanceCm = static_cast<float>(Gear.Number(Name, "BestDistanceCm"));
 		Lamp.BurnDistanceCm = static_cast<float>(Gear.Number(Name, "BurnDistanceCm"));
 		return Lamp;
+	}
+
+	// The light a plant gets in the middle, right under its own lamp at the best height.
+	inline PlantSim::FLight LightAlone(const PlantSim::FLamp& Lamp, float SpreadPercent)
+	{
+		PlantSim::FHungLamp Hung;
+		Hung.Lamp = Lamp;
+		Hung.HeightAboveSoilCm = Lamp.BestDistanceCm;
+		Hung.SpreadPercent = SpreadPercent;
+		return PlantSim::LightAtPlace({ Hung }, true, 0.f, 0.f);
+	}
+
+	// The light each plant in a tent gets, on average: one lamp on the hook DT_GrowSpots gives a
+	// single lamp, as high above the plants as is best for it, over every place a pot stands.
+	inline PlantSim::FLight LightShared(FWorld& World, const FTable& Spots, const std::string& Tent, const PlantSim::FLamp& Lamp, float SpreadPercent)
+	{
+		PlantSim::FHungLamp Hung;
+		Hung.Lamp = Lamp;
+		Hung.HeightAboveSoilCm = Lamp.BestDistanceCm;
+		Hung.SpreadPercent = SpreadPercent;
+		bool bHook = false;
+		for (const std::vector<std::string>& Row : Spots.Csv.Rows)
+		{
+			if (Spots.Text(Row, "Space") == Tent && Spots.Text(Row, "Kind") == "Hook" && Spots.Number(Row, "LampsHung") == 1.0)
+			{
+				Hung.SideCm = static_cast<float>(Spots.Number(Row, "SideCm"));
+				bHook = true;
+			}
+		}
+		PlantSim::FLight Average;
+		int Pots = 0;
+		for (const std::vector<std::string>& Row : Spots.Csv.Rows)
+		{
+			if (Spots.Text(Row, "Space") == Tent && Spots.Text(Row, "Kind") == "Pot")
+			{
+				const PlantSim::FLight Here = PlantSim::LightAtPlace({ Hung }, true, static_cast<float>(Spots.Number(Row, "SideCm")), 0.f);
+				Average.Intensity += Here.Intensity;
+				Average.Burn += Here.Burn;
+				++Pots;
+			}
+		}
+		if (!bHook || Pots == 0)
+		{
+			World.Problems.push_back(Spots.File + " needs pots and a hook for a single lamp in " + Tent);
+			return {};
+		}
+		Average.Intensity /= static_cast<float>(Pots);
+		Average.Burn /= static_cast<float>(Pots);
+		return Average;
 	}
 
 	// The whole town's customers. The first ones are DT_Customers as written; the rest are
@@ -465,8 +520,14 @@ namespace LongGame
 		World.BigWatts = Gear.Number("Lamp_SP200", "PowerWatts");
 		World.FilterWatts = Gear.Number("Exhaust_FilterKit", "PowerWatts");
 		World.FirstLampPrice = Usd(Gear.Number("Lamp_SP200", "PriceUSD"));
-		World.SlotPrice = Usd(Gear.Number("GrowTent_2x4", "PriceUSD") / Gear.Number("GrowTent_2x4", "PlantSlots")
-			+ Gear.Number("Lamp_SP200", "PriceUSD") + Gear.Number("Pot_11L", "PriceUSD"));
+		World.TentSlots = std::max(1, static_cast<int>(Gear.Number("GrowTent_2x4", "PlantSlots")));
+		World.SlotPrice = Usd((Gear.Number("GrowTent_2x4", "PriceUSD") + Gear.Number("Lamp_SP200", "PriceUSD")) / World.TentSlots
+			+ Gear.Number("Pot_11L", "PriceUSD"));
+		World.BigSpreadPercent = static_cast<float>(Gear.Number("Lamp_SP200", "LightSpreadPercent"));
+		World.StarterAlone = LightAlone(World.StarterLamp, static_cast<float>(Gear.Number("Lamp_GC75", "LightSpreadPercent")));
+		World.BigAlone = LightAlone(World.BigLamp, World.BigSpreadPercent);
+		const FTable Spots = Open(World, Data + "/Growing/DT_GrowSpots.csv");
+		World.BigShared = LightShared(World, Spots, "GrowTent_2x4", World.BigLamp, World.BigSpreadPercent);
 		World.SoilPrice = Usd(Gear.Number("Soil_50L", "PriceUSD") / Gear.Number("Soil_50L", "Uses"));
 		World.FilterPrice = Usd(Gear.Number("Exhaust_FilterKit", "PriceUSD"));
 		World.FilterCut = static_cast<float>(Gear.Number("Exhaust_FilterKit", "SmellReductionPercent"));

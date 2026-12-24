@@ -584,9 +584,10 @@ TABLES = {
         "AvailableFromDay": ("int", 1, 365),
         "PowerWatts": ("num", 0, 10000),
         "NoiseDb": ("num", 0, 120),
-        "LightOutput": ("num", 0, 1),
+        "LightOutput": ("num", 0, 1.1),
         "BestDistanceCm": ("num", 0, 300),
         "BurnDistanceCm": ("num", 0, 300),
+        "LightSpreadPercent": ("num", 0, 1000),
         "SmellReductionPercent": PERCENT,
         "PlantSlots": ("int", 0, 100),
         "SizeLiters": ("num", 0, 1000),
@@ -598,6 +599,15 @@ TABLES = {
         "HangMinCm": ("num", 0, 300),
         "HangMaxCm": ("num", 0, 300),
         "HangStepCm": ("num", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Growing/DT_GrowSpots.csv": {
+        "Version": VERSION,
+        "Slice": SLICE,
+        "Space": row_of("DT_Equipment", none=False),
+        "Kind": ("enum", ["Pot", "Hook"]),
+        "SideCm": ("num", -300, 300),
+        "LampsHung": ("int", 0, 2),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_GearWear.csv": {
@@ -3738,7 +3748,7 @@ def number_problem(kind, value):
     whole = tag == "int"
     pattern = WHOLE if whole else NUMBER
     span = f"Put a {'whole ' if whole else ''}number from {lo} to {hi}."
-    share = lo == 0 and 0.5 <= hi <= 1 and not whole
+    share = lo == 0 and 0.5 <= hi <= 1.1 and not whole
     if value == "":
         return f"is empty. {span}" + (" 0 means it's not used." if lo <= 0 <= hi else "")
     if not pattern.match(value):
@@ -4012,7 +4022,7 @@ def place(file, line, column):
     return f"{file}:{line}:{column}" if line else file
 
 
-SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", BARKS]
+SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", "Growing/DT_GrowSpots.csv", BARKS]
 # Slices no preset lists, because a run adds them to its own list after something happens in it.
 RUN_SLICES = {"Breeding": "the morning after the second pot arrives (docs/proposals/your-own-cross.md)"}
 
@@ -4866,6 +4876,42 @@ def check_haggling(rows_of):
             problem(f"{where}, DiscountTryChance", f"is {row['DiscountTryChance']}, but bNeverHaggles is True. Put 0.")
         if row["bIsUndercover"] == "True" and row["bNeverHaggles"] != "True":
             problem(f"{where}, bNeverHaggles", "has to be True for an undercover buyer: never haggling is how the player can tell.")
+
+
+def check_grow_spots(spots, equipment):
+    """Design rules for DT_GrowSpots: where pots stand and lamps hang, in the closet and the tent."""
+    if spots is None or equipment is None:
+        return
+    pots, pairs, taken = {}, {}, {}
+    for name, row in spots.items():
+        where = f"Data/Growing/DT_GrowSpots.csv, row {name}"
+        space, kind, hung, side = row.get("Space"), row.get("Kind"), num(row, "LampsHung"), num(row, "SideCm")
+        if space in equipment and equipment[space].get("Category") != "Space":
+            problem(f"{where}, Space", f"{space} is a {equipment[space].get('Category')}, not a place to grow in. "
+                                       "Name a row of DT_Equipment whose Category is Space.")
+        if kind == "Pot":
+            pots[space] = pots.get(space, 0) + 1
+            if hung:
+                problem(f"{where}, LampsHung", "is set, and no lamp hangs where a pot stands. Put 0.")
+            if side is not None:
+                first = taken.setdefault((space, side), name)
+                if first != name:
+                    problem(f"{where}, SideCm", f"{first} is a pot {side:g} cm along {space} already, and two pots can't stand in one place.")
+        elif kind == "Hook":
+            if hung == 0:
+                problem(f"{where}, LampsHung", "is 0, and a hook is there for a lamp. Put 1 for a single lamp's hook, or 2 for one of a pair's.")
+            elif hung == 2:
+                pairs[space] = pairs.get(space, 0) + 1
+    for name, row in equipment.items():
+        if row.get("Category") != "Space":
+            continue
+        slots, have = num(row, "PlantSlots"), pots.get(name, 0)
+        if slots is not None and have != slots:
+            problem(f"Data/Growing/DT_Equipment.csv, row {name}, PlantSlots",
+                    f"is {slots:g}, and DT_GrowSpots has {have} Pot rows for it. Make the two the same.")
+        if pairs.get(name, 0) != 2:
+            problem("Data/Growing/DT_GrowSpots.csv",
+                    f"{name} needs two hooks for a pair of lamps, and has {pairs.get(name, 0)}. A pair's hooks are rows with Kind Hook and LampsHung 2.")
 
 
 def check_gear(equipment, wear, items, recipes):
@@ -7495,12 +7541,16 @@ def check_rules(tables):
             best, burn = num(row, "BestDistanceCm"), num(row, "BurnDistanceCm")
             if row.get("Category") == "Light":
                 if not light:
-                    problem(f"{where}, row {name}, LightOutput", "is 0, and a lamp has to give light. Put a share above 0, up to 1.")
+                    problem(f"{where}, row {name}, LightOutput", "is 0, and a lamp has to give light. Put a share above 0, up to 1.1.")
+                if not num(row, "LightSpreadPercent"):
+                    problem(f"{where}, row {name}, LightSpreadPercent", "is 0, and a lamp's light has to spread. Put 100 for the normal spread.")
                 if not burn < best:
                     problem(f"{where}, row {name}, BurnDistanceCm",
                             f"{burn:g} has to be below BestDistanceCm ({best:g}): a lamp burns the plant closer than its best distance.")
             elif light:
                 problem(f"{where}, row {name}, LightOutput", f"only a Light gives light, and this is a {row['Category']}. Put 0.")
+            if row.get("Category") != "Light" and num(row, "LightSpreadPercent"):
+                problem(f"{where}, row {name}, LightSpreadPercent", f"only a Light spreads light, and this is a {row['Category']}. Put 0.")
             if row.get("Effect") == "None" and num(row, "EffectAmount"):
                 problem(f"{where}, row {name}, EffectAmount", "is set, but Effect is None. Put 0, or name the Effect.")
             hang = {column: num(row, column) or 0 for column in ("HangStartCm", "HangMinCm", "HangMaxCm", "HangStepCm")}
@@ -7576,6 +7626,7 @@ def check_rules(tables):
     check_samples(rows_of)
     check_pre_rolls(rows_of)
     check_haggling(rows_of)
+    check_grow_spots(rows_of("Growing/DT_GrowSpots.csv"), equipment)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),
