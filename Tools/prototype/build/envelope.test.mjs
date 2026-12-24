@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { open } from './robot.mjs';
 import { find, read } from './save-sections.mjs';
 
@@ -238,10 +239,52 @@ const old = await resumed(readFileSync(KEPT, 'utf8').trim());
 assert.deepEqual([old.view.envelopes.over, list(old).length], [1, 4]);
 old.must(`tip ${list(old)[3].lot}`);
 
-// ---- A run without loose seeds has no shelf
-const real = await game();
+// ---- A run without loose seeds has no shelf, and it takes the last run's away: the page keeps any part
+// of the view that it isn't told about again
+const real = await resumed(readFileSync(KEPT, 'utf8').trim());
+assert.equal(real.view.envelopes.over, 1);
 real.must('new 7 T1');
-assert.ok(!('envelopes' in real.view), 'a real run has no envelopes');
+assert.equal(real.view.envelopes, null, 'a new run is told the old shelf is gone');
+
+// ---- With friends: the envelope is shown to whoever cut her, and a friend can tip one out
+const web = (name) => import(pathToFileURL(`${folder}/${name}`));
+const { loadCore } = await web('core.js');
+const { createRoom } = await web('friends/room.js');
+const { createMember } = await web('friends/member.js');
+
+// A host who opens this saved run, and a friend who joins it.
+async function friends(save) {
+  let time = 0;
+  const clock = { now: () => time, every: () => {} };
+  const room = createRoom({ anyone: true, now: () => time });
+  const players = [];
+  for (const id of ['host', 'friend']) {
+    const page = { view: { phase: 'title' }, cues: [], refused: [], take(reply) { this.view = reply.view; this.cues.push(...reply.cues); } };
+    const side = createMember(await loadCore(), () => page, { hosting: id === 'host', clock });
+    page.game = { resume: () => page.take(side.core.resume()), refuse: (why) => page.refused.push(why) };
+    side.connect({ send: (msg) => room.receive(id, msg) });
+    room.join(id, { name: id, key: `k${id}` }, side.onMessage);
+    if (id === 'host') page.take(side.core.importSave(save));
+    players.push({ page, side, play: (line) => page.take(side.core.send(line)) });
+  }
+  const wait = (ms) => { for (let n = 0; n < ms; n += 1000) { time += 1000; players[0].side.beat(); } };
+  return { players, wait };
+}
+
+for (const cutter of [0, 1]) {
+  const { players, wait } = await friends(before);
+  players[cutter].play('cut Pot1');
+  wait(60000);
+  players[cutter].play('trim 8 8');
+  assert.deepEqual(players.map((p) => p.page.view.envelopes.list.length), [1, 1], 'both have the one shelf');
+  assert.deepEqual(players.map((p) => seedCues(p.page).length), cutter === 0 ? [1, 0] : [0, 1], 'only the one who cut is shown it');
+}
+{
+  const { players: [host, friend] } = await friends(full);
+  friend.play(`tip ${friend.page.view.envelopes.list[0].lot}`);
+  assert.deepEqual(friend.page.refused, [], 'a friend may tip one out');
+  assert.deepEqual([host.page.view.envelopes.over, friend.page.view.envelopes.over], [0, 0]);
+}
 
 // ---- The page's side: when the shelf screen opens, and what it says
 const { default: part } = await import('../web/parts/envelopes.js');
@@ -288,6 +331,36 @@ assert.ok(reasonText('NoEnvelope') && reasonText('ShelfNotFull'));
   assert.ok(!body.innerHTML.includes('data-tip'), 'nothing left to tip');
   done.listeners.click();
   assert.deepEqual(log, ['tip 2', 'seen', 'back']);
+}
+// ---- The screen's code doesn't arrive: back to the room, not a blank screen with no way out, and not
+// round and round
+{
+  let fetched = 0;
+  const app = { open: '' };
+  const made = part(app, () => { fetched += 1; return Promise.reject(new Error('offline')); });
+  const screen = made.screens.envelopes;
+  const view = { phase: 'awake', envelopes: { over: 1 } };
+  app.game = { back() { app.open = ''; screen.el.parentNode = null; } };
+  // As main.js does after every answer from the game.
+  const follow = async () => {
+    const wanted = made.wants(view);
+    if (wanted && app.open !== wanted) {
+      app.open = wanted;
+      screen.el.parentNode = { id: 'full' };
+      screen.opened({ view });
+    }
+    await new Promise((done) => setTimeout(done, 0));
+  };
+  await follow();
+  assert.deepEqual([app.open, fetched], ['', 1], 'back in the room');
+  await follow();
+  assert.deepEqual([app.open, fetched], ['', 1], 'and left there');
+  made.cues.Seeds({ cue: 'Seeds', lot: 5, seeds: 10 });
+  await follow();
+  assert.deepEqual([app.open, fetched], ['', 2], 'the next cut tries again');
+  made.runStarted();
+  await follow();
+  assert.equal(fetched, 3, 'so does opening a run');
 }
 
 console.log('The envelope: pale seeds, ten in an envelope, the same after any reload, three on the shelf: all pass');

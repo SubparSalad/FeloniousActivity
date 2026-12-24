@@ -21,7 +21,7 @@ export function later(app, load) {
         load().then((module) => {
           made = module.default(app, root);
           made.opened(last);
-        }).catch(() => { asked = false; if (root.parentNode?.id === 'overlay') app.game.back(); });
+        }).catch(() => { asked = false; if (root.parentNode) app.game.back(); });
       }
     },
     update(ui) {

@@ -150,7 +150,7 @@ namespace Proto
 		};
 		Part("pot", PotText(0));
 
-		// The shelf of seed envelopes. Once a run has loose seeds it has them for good, so this part never goes away.
+		// The shelf of seed envelopes, in a run with loose seeds.
 		if (HasLooseSeeds())
 		{
 			FJson Json;
@@ -160,6 +160,10 @@ namespace Proto
 				Json.Object().Int("lot", Envelope.Lot).Str("name", StrainTitle(Envelope.Line.Strain)).Int("seeds", Envelope.Seeds - Envelope.Planted).Close();
 			}
 			Part("envelopes", Json.Close().Close().Text());
+		}
+		else
+		{
+			Part("envelopes", "null"); // said when there is none too: the page keeps the last run's shelf otherwise
 		}
 
 		if (!W.SecondPacket.Strain.empty())
