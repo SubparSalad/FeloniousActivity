@@ -17,12 +17,14 @@ const WORDS = { clean: 'Clean', stub: 'Left a stub', nick: 'Nicked the bud' };
 
 // Which plant is in the pot, as far as the page is told: every harvest adds a
 // tray, and nothing but sowing lowers the seeds left. With friends, somebody
-// else's window can do either, and this one only finds out when it next looks.
-const plantIn = (view) => ({
+// else's window can do either, or start a new run (a new seed for its dice),
+// and this one only finds out when it next looks.
+const plantIn = (view, run) => ({
+  run,
   harvests: view.trays.filter((t) => t.key.startsWith('Tray')).length,
   seeds: view.packets ? view.packets.kinds.reduce((sum, kind) => sum + kind.left, 0) : view.pot.seeds,
 });
-const newPlant = (was, now) => was.harvests !== now.harvests || now.seeds < was.seeds;
+const newPlant = (was, now) => was.run !== now.run || was.harvests !== now.harvests || now.seeds < was.seeds;
 
 // budFill is what's on the stem, as a share of the most the plant could carry.
 // From this much up (a little over a gram) there's a whole stem to trim. Under
@@ -244,7 +246,7 @@ export function createTrim(game) {
         results = list.slice(0, total);
         plant = saved.plant ?? null;
       }
-      const now = plantIn(ui.view);
+      const now = plantIn(ui.view, ui.core.truth().seed);
       if (plant && newPlant(plant, now)) forget();
       plant = now;
       start();

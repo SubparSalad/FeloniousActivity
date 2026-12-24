@@ -43,9 +43,9 @@ function send(command) {
   const reply = take(core.send(command));
   assert.ok(reply.ok, `"${command}" was refused: ${reply.why}`);
 }
-function newRun() {
-  kept.clear();
-  take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
+function newRun(seed = 7) {
+  if (seed === 7) kept.clear();
+  take(core.newGame({ seed, tester: 'P1', numbers: {} }));
   for (const line of ['closet', 'soil', 'seed']) send(line);
 }
 // Days with one watering each, until the plant can be cut.
@@ -62,7 +62,7 @@ function grow() {
 }
 
 const window_ = () => createTrim({ send: (line) => take(core.send(line)), sound() {}, buzz() {}, refuse() {}, harvested() {} });
-const open = (screen) => screen.opened({ view, rules: core.rules });
+const open = (screen) => screen.opened({ view, core, rules: core.rules });
 function snip(screen) {
   clock += 1000; // past the pause between two leaves
   screen.el.listeners.pointerdown({ target: { closest: () => null }, preventDefault() {} });
@@ -117,6 +117,14 @@ const steps = {
     friendSows();
     assert.equal(cutsAtOpening(window_()), 0, 'the page opened again');
     assert.equal(cutsAtOpening(mine), 0, 'the window that made the cuts');
+  },
+  'a later run that another window started: its first plant starts uncut'() {
+    newRun();
+    grow();
+    trimHalfWay(window_());
+    newRun(8); // what this window kept stays
+    grow();
+    assert.equal(cutsAtOpening(window_()), 0);
   },
   'it dies, a friend clears the pot and sows again: the new plant starts uncut'() {
     newRun();
