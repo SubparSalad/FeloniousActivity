@@ -21,6 +21,7 @@
 #include <limits>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace PhoneSim;
@@ -228,6 +229,26 @@ SIM_TEST("phone log: every event of the selling model ends the right card the ri
 	Hear(Evicted, Happens(EEventType::Evicted, 0, ELine::EvictedPlain, -1, -1));
 	EXPECT_TRUE(EndingOf(Evicted, 7) == EEnding::Missed && CardOf(Evicted, 7).Price == Asking && EndingOf(Evicted, 8) == EEnding::Sold,
 		"the run is over: what was still open is missed, and what was sold stays sold");
+}
+
+SIM_TEST("phone log: an order you said yes to keeps the price you agreed on when it ends with no sale, whatever your price is by then")
+{
+	constexpr FCents Agreed = 3150; // you said yes at $9 a gram, and ask $10 now
+	const std::pair<EEventType, ELine> Cases[] = {
+		{ EEventType::VisitorLeft, ELine::None },      // sent away
+		{ EEventType::VisitorLeft, ELine::NoAnswer },  // nobody opened
+		{ EEventType::GotSick, ELine::BadBatch },
+		{ EEventType::OrderDeclined, ELine::Declined }, // you called off bringing it
+	};
+	for (const auto& [Type, Line] : Cases)
+	{
+		FLog Log;
+		Orders(Log, 7, 600);
+		EconomySim::FEvent Event = Happens(Type, 7, Line);
+		Event.Asked = Agreed;
+		Hear(Log, Event);
+		EXPECT_TRUE(CardOf(Log, 7).Price == Agreed, "event " + std::to_string(static_cast<int>(Type)) + ": the card says " + std::to_string(CardOf(Log, 7).Price));
+	}
 }
 
 SIM_TEST("phone log: a new order with the number of an old one gets a card of its own, and the old text loses its card")

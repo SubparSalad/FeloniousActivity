@@ -132,7 +132,7 @@ namespace SessionReplay
 		std::string Customer;
 		float Grams = 0.f;
 		FCents Cents = 0;
-		std::string How;    // asking, middle or held
+		std::string How;    // asking, middle, held or theirs
 		std::string Remark; // light, heavy or nothing
 		bool bOwnHarvest = false; // grown in this sitting
 	};
@@ -208,6 +208,7 @@ namespace SessionReplay
 		int TextsExpired = 0;
 		int HeldPrice = 0;
 		int MetInMiddle = 0;
+		int LetThemHaveIt = 0; // answered with their price
 		FCents StartPrice = 0; // per gram
 		FCents HighestPrice = 0;
 
@@ -602,6 +603,12 @@ namespace SessionReplay
 			for (const EconomySim::FEvent& Event : Events)
 			{
 				SellingToCome.push_back(SessionSim::Happened(Event, Setup()));
+				// A sale can come with no answer in the log: saying nothing holds your price, and they may pay it.
+				const auto Bag = OfferedBag.find(Event.OrderId);
+				if (Event.Type == EconomySim::EEventType::SaleCompleted && Bag != OfferedBag.end())
+				{
+					R.Bags[Bag->second].bSold = true;
+				}
 			}
 		}
 
@@ -1036,9 +1043,11 @@ namespace SessionReplay
 				std::string Answer;
 				Line.GetText("answer", Answer);
 				const bool bHold = Answer == "hold";
+				const bool bTheirs = Answer == "theirs";
 				AdvanceSelling(Line.GameMinute);
 				const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), OrderId,
-					bHold ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
+					bHold ? EconomySim::EHaggleAnswer::Hold
+					: bTheirs ? EconomySim::EHaggleAnswer::LetThemHaveIt : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
 				const auto Bag = OfferedBag.find(OrderId);
 				if (Result == EconomySim::EOfferResult::NotAtDoor || Bag == OfferedBag.end())
 				{
@@ -1049,7 +1058,8 @@ namespace SessionReplay
 					R.Bags[Bag->second].bSold = Result == EconomySim::EOfferResult::Sold;
 				}
 				Facts.HeldPrice += bHold ? 1 : 0;
-				Facts.MetInMiddle += bHold ? 0 : 1;
+				Facts.MetInMiddle += bHold || bTheirs ? 0 : 1;
+				Facts.LetThemHaveIt += bTheirs ? 1 : 0;
 				Expect(Events);
 				return true;
 			}

@@ -238,7 +238,9 @@ namespace SimTest::PlayPhone
 		{
 			return;
 		}
-		const auto Asking = [&Economy, &Setup](const FOrder& Order) { return BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams); };
+		const auto Today = [&Economy, &Setup](const FOrder& Order) { return BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams); };
+		// What the card says you asked: the price you agreed on, or before your yes, today's.
+		const auto Asking = [&Today](const FOrder& Order) { return Order.AskPrice > 0 ? Order.AskPrice : Today(Order); };
 
 		// One call of the selling model. The phone hears everything it says, and Ends says how an
 		// order that is gone afterwards must have ended.
@@ -284,7 +286,8 @@ namespace SimTest::PlayPhone
 			const bool bSick = Sick > 0 && Sick <= Target && !bAtDoor && Sick < Order.VisitMinute;
 			const bool bRunOver = Economy.bEvicted && std::min(Gone, bSick ? Sick : Gone) >= StartOfDay(DayOf(Before.Minute) + 1);
 			const bool bOpened = Order.Status == EOrderStatus::Haggling || (Order.Status == EOrderStatus::AtDoor && Order.bDoorAnswered);
-			return { bRunOver ? EEnding::Missed : bSick ? EEnding::CalledOff : !bAnswered ? EEnding::Missed : bOpened ? EEnding::SentAway : EEnding::GaveUp, Asking(Order) };
+			return { bRunOver ? EEnding::Missed : bSick ? EEnding::CalledOff : !bAnswered ? EEnding::Missed : bOpened ? EEnding::SentAway : EEnding::GaveUp,
+				bRunOver ? Today(Order) : Asking(Order) }; // an eviction ends every card at once, and has no order's price
 		});
 		for (int Arrived = PhoneSim::Arrive(Run.Log, Economy.Minute); Arrived > 0; --Arrived)
 		{
