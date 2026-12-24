@@ -6,7 +6,7 @@ import { bookCount, newStickersHtml } from './book.js';
 import { sparkles } from './closet.js';
 import { copyText, setHtml, showQuestion } from './dom.js';
 import { NAME_DRAFT } from './drafts.js';
-import { eveningLine, morningRows, overnight, overnightText, plantStands, tomorrowRows } from './morning.js';
+import { eveningLine, eveningPollen, morningRows, overnight, overnightText, plantStands, pollenNews, tomorrowRows } from './morning.js';
 import { FOR_ADULTS } from './notice.js';
 import { drawPlant, drawPot } from './plant.js';
 import { store } from './settings.js';
@@ -164,6 +164,9 @@ export function createNaming(game) {
 // Rows of a name and what there is to say about it, for a card.
 const rowsHtml = (rows) => `<dl class="rows words">${rows.map(([name, text]) => `<dt>${name}</dt><dd>${escapeHtml(text)}</dd>`).join('')}</dl>`;
 
+// Pollen since the last card (morning.js): the narrator's line, and the plant it happened to.
+const pollenHtml = (news) => (news ? `<p class="lead line pollen-line">${escapeHtml(news.line)}</p>${news.where ? `<p class="dim">${news.where}</p>` : ''}` : '');
+
 // Seven dots for the week: a ring on today, a bigger amber one with a $ on rent day.
 function weekDots(today, rentDay) {
   let out = '';
@@ -190,6 +193,7 @@ export function createSummary(game) {
     setHtml(body, `<p class="dim">${core.dayText((s.day - 1) * 1440)}</p><h1>End of the day</h1>
       ${s.moneyLine ? `<p class="lead line">${escapeHtml(core.text(s.moneyLine))}</p>` : ''}
       ${s.plantLine ? `<p class="lead line plant-line">${escapeHtml(core.text(s.plantLine))}</p>` : ''}
+      ${pollenHtml(pollenNews(ui))}
       ${(s.harvests || []).map((lines) => `<div class="card"><h3>Sold out</h3>${lines.map((line) => `<p class="line">${escapeHtml(core.text(line))}</p>`).join('')}</div>`).join('')}
       ${newStickersHtml(ui)}
       <div class="card"><h3>Money</h3><dl class="rows">
@@ -234,7 +238,7 @@ export function createMorning(game) {
     const line = eveningLine(ui, page.evening);
     setHtml(body, `<p class="dim">${core.dayText(view.clock.minute)}</p><h1>Good morning</h1>
       <div class="card">${pot.planted ? picture(pot, night) : ''}<p class="lead news">${news}</p>${news === stands ? '' : `<p class="dim">${stands}</p>`}
-        ${line ? `<p class="line plant-line">${escapeHtml(line)}</p>` : ''}</div>
+        ${line ? `<p class="line plant-line">${escapeHtml(line)}</p>` : ''}${pollenHtml(eveningPollen(ui, page.evening))}</div>
       ${newStickersHtml(ui)}
       <div class="card"><h3>Today</h3>${rowsHtml(morningRows(ui))}</div>`);
   }

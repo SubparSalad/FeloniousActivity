@@ -1,0 +1,45 @@
+/* Pollen in the closet (pollen.js draws it, parts/closetpollen.js shows it). */
+
+/* ---------- The puff: a burst at him, and dust that drifts over to her ---------- */
+
+.pollen-speck {
+  fill: #f4eca6;
+  stroke: #756c2c;
+  stroke-width: 0.6;
+  animation: pollen-fly 2.7s ease-in-out both;
+}
+
+/* Up and over from him, then it hangs on her long enough to be seen, and settles. */
+@keyframes pollen-fly {
+  0% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.55 - 14px)); }
+  60% { transform: translate(0, 0); opacity: 1; }
+  82% { transform: translate(0, 6px); opacity: 0.9; }
+  100% { transform: translate(0, 13px); opacity: 0; }
+}
+
+.pollen-cloud {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pollen-burst 1.8s ease-out both;
+}
+
+@keyframes pollen-burst {
+  0% { transform: scale(0.2); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* Motion turned down: the dust is simply there, over him and her, and then it isn't. */
+:root.calm .pollen-speck,
+:root.calm .pollen-cloud {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pollen-speck,
+  .pollen-cloud {
+    animation: none;
+  }
+}

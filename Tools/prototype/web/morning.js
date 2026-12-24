@@ -29,7 +29,7 @@ export function isMorning({ view, rules }) {
 // The browser keeps it beside the save, so it can be missing, old, or another run's.
 export function eveningOf(before, after) {
   const { planted, stage, size, heightCm } = before.pot;
-  return { key: morningOf(after), pot: { planted, stage, size, heightCm }, line: after.summary ? after.summary.plantLine : null };
+  return { key: morningOf(after), pot: { planted, stage, size, heightCm }, line: after.summary ? after.summary.plantLine : null, pollen: after.summary?.pollen || null };
 }
 
 // Whether what the browser kept is the evening before this morning.
@@ -40,6 +40,17 @@ export function eveningLine({ view, core }, evening) {
   const line = belongs(evening, view) ? evening.line : null;
   return line && typeof line.line === 'string' && line.values ? core.text(line) : '';
 }
+
+// What the card says when pollen reached a plant since the last one, and which plant, where there
+// is more than one. `news` is the core's (view.summary.pollen), or what was kept of it.
+export function pollenNews({ view, core }, news = view.summary?.pollen) {
+  if (!news?.line) return null;
+  const pots = news.pots.map((key) => key.slice(3));
+  return { line: core.text(news.line), where: view.pots ? `Plant${pots.length > 1 ? 's' : ''} ${pots.join(' and ')}` : '' };
+}
+
+// The same for whoever has been away since the card: the game woke up without them.
+export const eveningPollen = (ui, evening) => (belongs(evening, ui.view) && evening.pollen ? pollenNews(ui, evening.pollen) : null);
 
 // What the plant did overnight: { from, grewCm, stage }, or null when there is nothing to
 // show. `from` is its drawn height last night as a part of this morning's, and `stage` the

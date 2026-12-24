@@ -5,7 +5,8 @@
 import { JOINT_VIEW, jointCloseUp } from './closeups/males.js';
 
 // What is said under the drawing. It is only ever shown together with the drawing.
-export const said = ({ male, open }) => {
+export const said = ({ male, open, seeded }) => {
+  if (!male && seeded) return seeded === 'dark' ? 'A dark, striped seed in the pod. It is ripe.' : "A pale seed in the pod. It wouldn't sprout.";
   if (!male) return 'Two pale hairs in a V. A female.';
   return open ? 'Balls, split open. A male, and his pollen is out.' : 'Little balls on stalks. A male.';
 };
@@ -30,11 +31,12 @@ export default function jointScreen(app, root) {
     const found = ui.view.pot.joint;
     // Cut, pulled by a friend or finished flowering while this was up.
     if (!found) { app.game.back(); return; }
-    const key = `${found.male} ${found.open}`;
+    const { seeded } = ui.view.pot;
+    const key = `${found.male} ${found.open} ${seeded}`;
     if (key === shown) return;
     shown = key;
-    root.querySelector('.joint-look').innerHTML = jointCloseUp({ sex: found.male ? 'male' : 'female', open: found.open, seed: (ui.view.harvests || 0) + 3 });
-    root.querySelector('[data-said]').textContent = said(found);
+    root.querySelector('.joint-look').innerHTML = jointCloseUp({ sex: found.male ? 'male' : 'female', open: found.open, seeded, seed: (ui.view.harvests || 0) + 3 });
+    root.querySelector('[data-said]').textContent = said({ ...found, seeded });
     pull.hidden = !found.male;
     leave.textContent = found.male ? 'Leave him' : 'Close';
     leave.className = found.male ? 'btn' : 'btn primary';
