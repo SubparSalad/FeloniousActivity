@@ -320,6 +320,13 @@ What that says:
 - **Reading the person is a small moment, not a way to get rich.** Every bluff read right is worth a few dollars, and there are one or two pushes in two weeks, so it adds up to about a dollar. No walk chance changes that: even with every push paid in full the fortnight is only 2% better. What makes it worth doing is that being right always works now.
 - **Measured with step 6 in the browser game** (a careful test player, 30 runs of two weeks, 24 December): $469 earned with pushes against $474 without, 9 bags sold either way, and nobody lost the flat. Of 180 haggles before, 147 are left, because a price a little over their usual is now often just paid. A push with a reason comes up in 23 of those 270 sales.
 
+**Measured with the built rules (step 10, 24 December 2026).** The week test's players, over 100 runs of the grower's cut's two weeks: [the table](../balance/grower-cut.md#haggling-at-the-door).
+
+- **Holding and meeting in the middle come out close:** $681 against $662.
+- **A new price before every yes** earns 9 to 10% more and means a haggle at every sale.
+- **An 11% short bag** earns less with plenty to sell ($509 against $662) and about the same when short of bud ($248 against $249). The hope that it would pay when short isn't met.
+- **The first rent is paid in every run.** The careless player's second is paid 53 times in 100, from 57.
+
 ## Failure states
 
 | What goes wrong | What the game does |

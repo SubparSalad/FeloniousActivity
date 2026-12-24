@@ -48,3 +48,18 @@ Choices made without you in [the price at the door](../mechanics/16-the-price-at
 | A thin bag has no "Meet in the middle" button | **Two buttons:** hold, or charge what it weighs | What the bag weighs is already the fair price | A middle price there too |
 | You never answer a push and they pay your price: does it count toward the sticker for holding? | **Yes** | Not answering is holding, everywhere in the game | Only a press of the button counts |
 | They offer a dollar less than your price | **No middle button:** hold, or let them have it | The middle rounds up to your own price, so it would be a sure sale for nothing | Round the middle down |
+
+**From building steps 7 to 10, 24 December 2026.**
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| They walk off from a bag that showed thin, or you shut the door on them. Do they remember it? | **Yes** | They saw it | Only a bag you sold counts |
+| They turned down your extra and you ask again | **Still no,** and they only wait a bit longer the first time | Asking again and again would roll new dice | Each ask is a new try |
+| Do "bring it" orders and offered-less orders push by text? | **No** | You already agreed on something else there | They push too |
+| A short bag at their final offer: did they see it? | **Yes** | You talked about this very bag | Only if it shows |
+| They paid for the extra, or turned it down. Do they also thank you for a heavy bag? | **No** | It's paid for, or they said no | Thank you anyway |
+| Where step 10 is measured | **The grower's cut over two weeks,** which the browser game plays. Week one's page is unchanged | Week one has no pushes, so there was nothing to measure there | Switch pushes on in week one too |
+| Setting a new price before every yes, to each customer's limit | **Left as it is.** It earns 9 to 10% more, with a haggle at all 9 sales ($727 against $662) | It costs a chore and a haggle every time | A new price starts the next morning |
+| Cheating when you're short of bud | **Left as it is:** about even ($248 against $249, or $221 against $213). With plenty it loses ($509 against $662) | The design hoped it would pay when short. Making it pay is one table change later | Make a thin bag cost less trust |
+| The careless player's second rent, in the cut as it ships | **Left as it is:** paid 53 times in 100, down from 57, now that some pushes come by text | The first rent is still paid every time | Fewer pushes by text |
+
