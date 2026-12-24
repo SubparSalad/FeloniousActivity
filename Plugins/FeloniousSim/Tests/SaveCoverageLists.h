@@ -307,7 +307,7 @@ NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQu
 NOT_SAVED(StorySim::FLine, FromTables)
 NOT_SAVED(StorySim::FSceneChoice, FromTables)
 NOT_SAVED(StorySim::FSceneLine, FromTables)
-NOT_SAVED(StorySim::FSceneBook, FromTables, Lines, Visits)
+NOT_SAVED(StorySim::FSceneBook, FromTables, Lines, Held)
 NOT_SAVED(StorySim::FOpening, HandedOver, Speaker, Day, bFirstVisit, bLightBag, bRentDay, bLateNight, bRecordPlaying, bOwnHarvest)
 NOT_SAVED(StorySim::FFacts, HandedOver, Package, Visit, WindowStart, WindowEnd, Day, RentDay, Offer, Middle, Price, Rent, PerGram, Grams, RememberedGrams,
 	RememberedMinutes, ProductName)
