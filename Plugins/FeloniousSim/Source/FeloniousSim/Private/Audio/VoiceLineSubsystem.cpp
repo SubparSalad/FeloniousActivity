@@ -37,7 +37,7 @@ bool UVoiceLineSubsystem::PlayLine(const FString& Speaker, const FString& Line, 
 
 	FWaveModInfo Info;
 	FString Error;
-	if (!Info.ReadWaveInfo(Bytes.GetData(), Bytes.Num(), &Error) || *Info.pFormatTag != 1
+	if (Bytes.Num() < 44 || !Info.ReadWaveInfo(Bytes.GetData(), Bytes.Num(), &Error) || *Info.pFormatTag != 1
 		|| *Info.pBitsPerSample != 16 || *Info.pChannels < 1 || *Info.pChannels > 2 || *Info.pSamplesPerSec == 0)
 	{
 		Result = FString::Printf(TEXT("%s: %s is not a 16-bit WAV. %s"), *Line, *Path, *Error);
@@ -47,12 +47,19 @@ bool UVoiceLineSubsystem::PlayLine(const FString& Speaker, const FString& Line, 
 
 	const uint32 Rate = *Info.pSamplesPerSec;
 	const int32 Channels = *Info.pChannels;
-	const int32 Size = static_cast<int32>(Info.SampleDataSize);
+	const int32 SampleBytes = Channels * static_cast<int32>(sizeof(int16));
+	// Whole samples only: a cut-off file's last half sample would have the wave take none of it.
+	const int32 Size = static_cast<int32>(Info.SampleDataSize) / SampleBytes * SampleBytes;
+	if (Size <= 0)
+	{
+		Result = FString::Printf(TEXT("%s: %s has no sound in it"), *Line, *Path);
+		return false;
+	}
 	const float Seconds = static_cast<float>(Size) / static_cast<float>(Rate * Channels * sizeof(int16));
 
 	// A procedural wave takes the samples as they are, so the file needs no import.
 	USoundWaveProcedural* Wave = NewObject<USoundWaveProcedural>(this);
-	Wave->SetSampleRate(Rate);
+	Wave->SetSampleRate(Rate, false);
 	Wave->NumChannels = Channels;
 	Wave->Duration = Seconds;
 	Wave->SoundGroup = SOUNDGROUP_Voice;
