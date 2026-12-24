@@ -295,8 +295,12 @@ namespace EconomyRows
 			}
 		}
 
-		// Haggling: filled whenever its tables are given, whether the preset switches it on or not. With the
-		// switch on and no tables, ValidateSetup below says so.
+		// Haggling: filled whenever its tables are given, whether the preset switches it on or not. Like the
+		// memory above, it's left out when no rules row is given, so a preset with the switch on still plays.
+		if (HaggleRules == nullptr)
+		{
+			OutSetup.Rules.bDiscountTries = false;
+		}
 		if (HaggleRules != nullptr && CheckTable(HaggleReasons, FHaggleReasonRow::StaticStruct(), TEXT("Haggle Reasons"), OutProblems))
 		{
 			HaggleSim::FData& Haggle = OutSetup.Haggle;

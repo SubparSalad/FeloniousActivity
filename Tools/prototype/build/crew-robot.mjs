@@ -14,12 +14,12 @@ import { Robot } from './robot.mjs';
 
 // What a player does in the run. The rest (new, tick, rules, view…) is the host's own.
 const PLAYER = new Set(['closet', 'look', 'soil', 'seed', 'feed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash', 'phone', 'read', 'accept',
-  'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door', 'offer', 'hold', 'middle', 'count', 'sleep',
+  'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door', 'offer', 'hold', 'middle', 'theirs', 'count', 'sleep',
   'wake', 'letgo', 'getup']);
 // What the others do meanwhile. A calm crew mostly looks; a rough one grabs everything.
 const CALM = ['look', 'phone', 'getup', 'count', 'lamp 30.5', 'lamp end', 'pour 120', 'pour end', 'letgo scale', 'closet', 'soil', 'seed', 'bogus'];
 const ROUGH = [...CALM, 'pour 250', 'lamp 55', 'tray Stash', 'add pinch', 'take pinch', 'door open', 'door close', 'letgo door', 'cut',
-  'stash', 'seal', 'size 0', 'hold', 'middle', 'trim 3 5'];
+  'stash', 'seal', 'size 0', 'hold', 'middle', 'theirs', 'trim 3 5'];
 
 // Lines that only ask. They may be sent at any time, by anybody, and are in no room's list.
 const QUESTIONS = new Set(['rules', 'view', 'save', 'log', 'state', 'truth']);

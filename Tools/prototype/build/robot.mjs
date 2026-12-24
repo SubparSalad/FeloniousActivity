@@ -74,7 +74,7 @@ const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'po
   'clip', 'clip 99 line 5', 'clip 5 roof 5', 'clip 5 line nan', 'clip 5 lamp -7', 'weigh 0', 'down x', 'fill', 'fill 9 1', 'fill 2 x', 'fill 2 -1', 'lid 2 ajar', 'lid 99 on'];
 const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'pour 250', 'pour end', 'feed', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
-  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'count', 'accept 1', 'accept 2', 'decline 3', 'back',
+  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'theirs', 'count', 'accept 1', 'accept 2', 'decline 3', 'back',
   'clip 1 line 100', 'clip 5 lamp 500', 'clip 6 line 520', 'weigh 5', 'down 5', 'down 1', 'fill 1 100', 'fill 2 1', 'lid 1 off', 'lid 2 off', 'lid 2 on'];
 const LONGEST_WEEK = 60000; // lines; a week that needs more is stuck
 
@@ -387,7 +387,9 @@ export class Robot {
       if (!caller) {
         this.send('door close');
       } else if (caller.status === 'Haggling') {
-        this.send(this.roll() < this.style.middle ? 'middle' : 'hold');
+        const gives = this.roll() < this.style.middle;
+        // Somebody who gives way lets them have it now and then, where that is an answer.
+        this.send(!gives ? 'hold' : caller.push && this.roll() < (this.style.gives ?? 0.3) ? 'theirs' : 'middle');
       } else {
         const bag = this.view.bags.find((entry) => entry.size === caller.package);
         if (!bag && !this.bag(caller.package)) this.send('door close');

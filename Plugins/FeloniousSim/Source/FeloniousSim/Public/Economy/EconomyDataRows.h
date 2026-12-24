@@ -931,8 +931,8 @@ namespace EconomyRows
 	 * PlayAsVersion, when above 0, loads the customers, bag sizes, grades and trust rows of
 	 * that demo version instead, for trying a version before its preset exists. Bills stay at
 	 * the preset's version. The automated tests load the CSV files the same way (Tests/EconomyData.h).
-	 * Haggling is filled when HaggleRules and HaggleReasons (Economy/HaggleRows.h) are given; a preset
-	 * with bDiscountTries on needs both.
+	 * Haggling is filled when HaggleRules and HaggleReasons (Economy/HaggleRows.h) are given. Without
+	 * HaggleRules nobody pushes for a discount, whatever the preset's bDiscountTries says.
 	 */
 	FELONIOUSSIM_API bool BuildSetup(const FGameRulesRow& Rules, const UDataTable* Customers, const UDataTable* PackageSizes,
 		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems,

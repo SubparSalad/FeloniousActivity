@@ -224,11 +224,12 @@ const steps = {
   },
 
   async 'a careful player earns stickers for what they did, and a saved game keeps counting'() {
-    const through = await week();
+    const player = { seed: 4, style: { gives: 0 } }; // somebody who meets five callers in the middle, and never just gives in
+    const through = await week(player);
     has(through.book.earned, ['FromScratch', 'OpenForBusiness', 'ToTheGram', 'StillHere', 'EverybodyGotTheirs', 'FairEnough'], 'two careful weeks');
     check(through.book.have.FairEnough === 5 && through.book.have.FirstThousand > 0, `progress: ${JSON.stringify(through.book.have)}`);
     same(through.book.names, [], 'a bought strain has its own name, so there is none of yours');
-    const reopened = await week({ reopen: [3, 5, 7, 9, 11] });
+    const reopened = await week({ ...player, reopen: [3, 5, 7, 9, 11] });
     same([reopened.book.earned, reopened.book.have, reopened.book.names], [through.book.earned, through.book.have, through.book.names], 'closing and opening the game changes nothing');
   },
 

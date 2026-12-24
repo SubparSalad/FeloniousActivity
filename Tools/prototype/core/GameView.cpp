@@ -294,6 +294,9 @@ namespace Proto
 					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
 					Json.Int("bag", R.OfferedBag); // the one on offer is as good as gone
 					Json.Bool("final", EconomySim::IsFinalOffer(R.Economy, Setup(), Order->Id));
+					// What the third answer is for: "" where there is none, "thin" for a bag that shows it, or "push".
+					Json.Str("push", Order->Haggle.Open == HaggleSim::EOpenOffer::ThinBag ? "thin"
+						: Order->Haggle.Open == HaggleSim::EOpenOffer::Discount || Order->Haggle.Open == HaggleSim::EOpenOffer::OverUsual ? "push" : "");
 					const auto Offered = std::find_if(R.Bags.begin(), R.Bags.end(), [this](const FShelfBag& Bag) { return Bag.Number == R.OfferedBag; });
 					const FTray* From = Offered == R.Bags.end() ? nullptr : TrayOf(*Offered);
 					Json.Raw("story", From == nullptr ? "null" : BudJson(*From, Order->Package, false));
