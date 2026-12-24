@@ -85,6 +85,20 @@ const tests = {
     same(card.replacedBy, it.screen.el);
   },
 
+  async 'the keyboard lands on the highlighted button, not on the first'() {
+    let pressed = '';
+    const button = (name, primary = false) => ({ classList: { contains: () => primary }, closest: () => null, focus: () => { pressed = name; } });
+    const el = { ...node(), querySelectorAll: () => [button('put everything back'), button('done', true)] };
+    let done = null;
+    const screen = laterScreen(app, () => new Promise((resolve) => { done = resolve; }), () => ({ el, opened: () => {} }), { region: 'full' }, []);
+    const card = screen.el;
+    card.contains = () => true;
+    screen.opened('now');
+    done({});
+    await settled();
+    same(pressed, 'done');
+  },
+
   async 'a screen left before it arrives is not opened behind your back'() {
     const it = slow();
     const card = it.screen.el;

@@ -82,11 +82,17 @@ export function laterScreen(app, load, make, how, calls = []) {
     const focused = card.contains(document.activeElement);
     card.replaceWith(made.el);
     made.opened(last);
-    if (focused) made.el.querySelector('.btn')?.focus();
+    // The button main.js's show() would pick, never the first one blindly: in Settings that one puts everything back.
+    if (focused) {
+      const buttons = [...made.el.querySelectorAll('.btn:not(:disabled)')].filter((button) => !button.closest('[hidden]'));
+      (buttons.find((button) => button.classList.contains('primary')) || buttons[0])?.focus();
+    }
     app.draw();
   }
   function fetchIt() {
     if (made || coming) return;
+    // "Try again" is about to go: the keyboard moves to Back instead of being lost.
+    if (card && document.activeElement === card.querySelector('[data-again]')) card.querySelector('[data-back]').focus();
     coming = true;
     failed = false;
     if (card) say();
