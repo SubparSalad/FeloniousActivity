@@ -31,7 +31,7 @@ These structs live in the Felonious Sim plugin, so the plugin's components can r
 
 The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one is missing from its struct or isn't copied into the model:
 
-- `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `FirstTextBeforeHour`, `VisitFirstHour`, `DoorWaitMinutes`, `FirstVisitHoursAfterText`, `EvictionDaysLate`, `Slices` (text, the slices this preset plays, `A + B`), `bPriceFollowsScore` (True or False), `RefuseBelowSafety` (0 to 100, 0 for never), `BranchGrams` (grams once dry, 0 for no branch), `BranchQuality` (0 to 1).
+- `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `FirstTextBeforeHour`, `VisitFirstHour`, `DoorWaitMinutes`, `FirstVisitHoursAfterText`, `EvictionDaysLate`, `Slices` (text, the slices this preset plays, `A + B`), `bPriceFollowsScore` (True or False), `bDiscountTries` (True or False), `RefuseBelowSafety` (0 to 100, 0 for never), `BranchGrams` (grams once dry, 0 for no branch), `BranchQuality` (0 to 1).
 - `DT_Customers`: `Version`, `UsualOrder`, `OrdersPerWeek`, `FirstDay`, `PaysPerGramUSD`, `HaggleLimitPerGramUSD`, `WalkAwayChanceAtLimit`, `LightBagToleranceGrams`, `WeeklyBudgetUSD`, `PayDay`.
 - `DT_PackageSizes`: `Version`, `Grams`, `StreetPriceUSD`. `DT_GradePrices`: `Version`, `Slice` (a name, or blank), `PriceMultiplier`, `AtScore` (0 to 100, 0 for no point). `DT_Bills`: `Version`, `FixedAmountUSD`, `PricePerUnitUSD` (must be 0 until version 2), `IntervalDays`, `FirstDueDay`.
 - From version 3, the regulars' memory also reads `DT_Customers`: `StartingTrust`, `ReferralChancePerWeek`, `AsksForCreditChance`, `ReferredBy`; `DT_TrustEvents`: `Version`, `TrustChange`, `WordOfMouth`, `HalfLifeDays`, `OrderLine`, `DoorLine`; and every column of `DT_TrustRules`.
@@ -40,7 +40,7 @@ The other columns are imported and wait for the version that uses them.
 
 ## Haggling: what each column means
 
-These are the numbers for [the price at the door](../docs/mechanics/16-the-price-at-the-door.md): a customer pushing for a discount, and bags that are thin or fat. The tested rules that read them are in the plugin's `Economy/Haggle.h`. **Nothing in the game calls them yet.** A "push" is a customer asking for less than the price you agreed. A share or a chance runs from 0 to 1, so 0.25 is one time in four.
+These are the numbers for [the price at the door](../docs/mechanics/16-the-price-at-the-door.md): a customer pushing for a discount, and bags that are thin or fat. The tested rules that read them are in the plugin's `Economy/Haggle.h`. The selling model asks them where a preset's `bDiscountTries` in `DT_GameRules` is True. **No preset switches it on yet.** A "push" is a customer asking for less than the price you agreed. A share or a chance runs from 0 to 1, so 0.25 is one time in four.
 
 **`DT_HaggleReasons`**, one row for each reason a customer can give:
 

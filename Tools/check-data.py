@@ -349,6 +349,7 @@ TABLES = {
         "DemoVersion": VERSION,
         "Slices": MAY_BE_BLANK,
         "bPriceFollowsScore": ("bool",),
+        "bDiscountTries": ("bool",),
         "PlantRules": row_of("DT_PlantRules", none=False),
         "CraftRules": row_of("DT_CraftRules", none=False),
         "SkillRules": row_of("DT_SkillRules", none=False),
@@ -4845,6 +4846,16 @@ def check_haggling(rows_of):
         if not any(num(row, "Weight") > 0 and row["TrueWhen"] != "BagLooksThin" for row in reasons.values()):
             problem("Data/Economy/DT_HaggleReasons.csv", "needs a reason with a Weight above 0 that can be true (not BagLooksThin), "
                                                          "or nobody honest would ever push.")
+    for name, preset in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        if preset.get("bDiscountTries") != "True":
+            continue
+        where = f"Data/Core/DT_GameRules.csv, row {name}, bDiscountTries"
+        version = num(preset, "DemoVersion")
+        if not any(num(row, "Version") <= version for row in (reasons or {}).values()):
+            problem(where, f"is True, but no reason in DT_HaggleReasons is in demo version {version:g}, so there is nothing to push with.")
+        if not any(num(row, "Version") <= version and (num(row, "DiscountTryChance") or 0) > 0 for row in (customers or {}).values()):
+            problem(where, f"is True, but no customer in demo version {version:g} has the haggling columns of DT_Customers filled "
+                           "(a DiscountTryChance above 0), so nobody would ever push.")
     check_push_lines(reasons or {}, customers or {}, (rows_of(BARKS) or {}).values())
     for name, row in (customers or {}).items():
         where = f"Data/Economy/DT_Customers.csv, row {name}"

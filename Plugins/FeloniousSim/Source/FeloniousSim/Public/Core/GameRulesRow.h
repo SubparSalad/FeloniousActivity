@@ -50,6 +50,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
 	bool bPriceFollowsScore = false;
 
+	/** Whether customers push for a discount now and then, and notice a thin bag (Economy/Haggle.h). Off in every preset so far. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	bool bDiscountTries = false;
+
 	/** Row name in DT_PlantRules (the plant sim's table): how fast plants grow in this preset. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName PlantRules;
