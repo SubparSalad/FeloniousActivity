@@ -4,7 +4,7 @@ police and your businesses from ever moving on. Now the part hours add up.
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: game rules
-Commit: 93aa05ce0911
+Commit: 93aa05ce0911, b8c18cdaf803
 Title: Coming back every hour stopped police and businesses
 Page: police
 
@@ -23,10 +23,20 @@ Page: police
 ```diff
 @@ AwayModel.cpp @@
 + int Take(FSec Ran, FSec Carry, int& Done)
-+ const int Hours = … Carry, 0, SecondsPerHour - 1) + Ran) / SecondsPerHour);
-  …
-+ Away.BusinessCarry = (… + Absence.Business) % SecondsPerHour;
-+ Away.PoliceCarry = (… + Absence.Police) % SecondsPerHour;
++ const int Hours = … Carry, 0, MaxDays * SecondsPerDay) + Ran) / SecondsPerHour);
 ```
 
-`Carry` is the part of an hour left over from earlier absences, and it is added before dividing. The last two lines run when you come back. `%` gives the remainder of a division, which is exactly the part that didn't fill an hour. It is saved for next time, so two half hours now make one hour.
+`Carry` is time left over from earlier absences, and it is added before dividing. `std::clamp` keeps it between nothing and ten years, so a damaged number can't break the sum.
+
+```diff
+@@ AwayModel.cpp @@
++ FSec Unrun(FSec Carry, FSec Ran, int Done, FSec Window)
+  …
++ … + Ran - static_cast<FSec>(std::max(Done, 0)) * SecondsPerHour, 0,
++ std::max<FSec>(Window, 0));
+  …
++ Away.BusinessCarry = Unrun(Away.BusinessCarry, Absence.Business, …
++ Away.PoliceCarry = Unrun(Away.PoliceCarry, Absence.Police, …
+```
+
+`Unrun` works out what to keep when you come back: the old leftover plus this absence, less the hours the server did run (`Done`). What remains is the part hour, and any whole hours the server hadn't got round to. It never keeps more than `Window`, the 7 days your crew's world can run without you. So two half hours now make one hour.

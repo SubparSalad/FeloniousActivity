@@ -315,8 +315,9 @@ namespace AwaySim
 	FBeforeYouGo BeforeYouGo(const CustodySim::FHoldings& Has, bool bGrowInRoom);
 
 	// The crew's selling side catches up with the server's clock, right after Joined on a crew
-	// that had nobody on. Whole days it stood still are skipped, and every bill's due day moves
-	// by the same days, so a bill has exactly as much of the crew's own time left as before. The
+	// that had nobody on. Whole days it stood still are skipped, and every date it keeps moves by
+	// the same days: a bill has exactly as much of the crew's own time left as before, an order
+	// agreed for six still knocks at six, and no regular has forgotten more than they had. The
 	// rest of a day is run here, bills and all: with nobody evicted if Back says the crew was away
 	// and owed nothing on leaving, as ordinary play otherwise. Then a bill that wasn't overdue on
 	// leaving isn't late: it is due the night you're back, with no nights counted against it. One

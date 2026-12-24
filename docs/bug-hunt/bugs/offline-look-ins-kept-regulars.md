@@ -4,7 +4,7 @@ because the three days they wait started over each time. Now looking in doesn't 
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: game rules
-Commit: 93aa05ce0911
+Commit: 93aa05ce0911, b8c18cdaf803
 Title: Looking in without selling kept every regular
 Page: money
 
@@ -23,10 +23,15 @@ Regular customers wait three days without being served, then start going to riva
 @@ AwayModel.h @@
 + FSec Unserved = 0; …
 @@ AwayModel.cpp @@
-+ Away.Unserved = std::min((bServed ? 0 : …) + Absence.Away - …,
++ const FSec Waited = std::clamp<FSec>(Away.Unserved, 0, Most);
++ const FSec WaitedOn = … (bServed ? Absence.Vacation : Absence.Away), Most);
++ double Kept = Remaining(Rules, WaitedOn) / Remaining(Rules, Waited); …
++ Away.Unserved = WaitedOn;
   …
 + void ServedRegulars(FAway& Away)
 + Away.Unserved = 0;
 ```
 
-`Unserved` is now kept with the crew and saved, so it grows from one absence to the next. It goes back to 0 when dealers you left behind serve the regulars, or when you sell to one, which is what `ServedRegulars` is for. Logging in alone doesn't touch it. A new small function, `Drift`, turns that total into the share of regulars who have gone.
+`Unserved` is now kept with the crew and saved, so it grows from one absence to the next, even a very short one. `Waited` is what it was, and `WaitedOn` adds this absence. `Remaining` says how many of every 100 regulars are still yours after a wait that long, so dividing one by the other gives the share who stay this time.
+
+If dealers you left behind served the regulars (`bServed`), only vacation time is added, and the count starts again from when your businesses shut. It also goes back to 0 when you sell to a regular, which is what `ServedRegulars` is for. Logging in alone doesn't touch it.

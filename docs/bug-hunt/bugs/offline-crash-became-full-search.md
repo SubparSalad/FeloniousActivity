@@ -5,7 +5,7 @@ time the server was off doesn't count.
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: game rules
-Commit: 93aa05ce0911
+Commit: 93aa05ce0911, b8c18cdaf803
 Title: A long server crash could turn a waiting search into a full one
 Page: police
 
@@ -31,9 +31,10 @@ Page: police
 + Away.VacationAgainAt = … Later(Away.VacationAgainAt, Down) : 0;
   …
 + Held.SignedAt = Later(Held.SignedAt, Down);
++ Held.GoneAt = Held.GoneAt > 0 ? Later(Held.GoneAt, Down) : 0;
 ```
 
-Now it is given the server's clock. `Down` is how long ago the server was last up. Every saved moment is moved later by that much: when you left, your vacation and when each warrant was signed. It is as if the clock had stopped with the server. The short form `a > 0 ? b : 0` means "if there is a time here, use b, otherwise keep nothing".
+Now it is given the server's clock. `Down` is how long ago the server was last up. Every saved moment is moved later by that much: when you left, your vacation, when each warrant was signed and, for an arrest, when its suspect was first seen gone. It is as if the clock had stopped with the server. The short form `a > 0 ? b : 0` means "if there is a time here, use b, otherwise keep nothing".
 
 For this to work the server now notes the time on every tick, even with nobody on:
 
@@ -42,3 +43,16 @@ For this to work the server now notes the time on every tick, even with nobody o
 + Now = Clock(Now);
 + Away.SeenAt = Now;
 ```
+
+A later review also changed what happens to anybody who was on when the server crashed:
+
+```diff
+@@ AwayModel.cpp @@
++ const bool bCutOff = Away.Online > 0;
+  …
++ Away.VacationFrom = 0;
+  …
++ Away.LeftAt = std::max<FSec>(Now - Seconds(Rules.OfflineAfterMinutes, 60), 1);
+```
+
+`bCutOff` is a yes-or-no value (a `bool`): was anybody on when the server stopped? If so, they count as away as soon as it is back. Somebody who logs out is treated as still there for 15 minutes, and can be raided live or robbed in that time. That isn't fair to somebody the server threw off. A vacation they had declared doesn't start either, because they didn't leave. It stays declared for when they do.

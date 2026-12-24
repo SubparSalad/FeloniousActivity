@@ -4,7 +4,7 @@ away counted as no days of rent. Now rent keeps coming while you make short visi
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: game rules
-Commit: 93aa05ce0911
+Commit: b8c18cdaf803
 Title: Visiting once a day stopped the rent
 Page: money
 
@@ -17,17 +17,22 @@ Page: money
 - Bill.NextDueDay = ReturnDay + std::max(… - LeftDay - BillDays, 0);
 ```
 
-`BillDays` was how many days of rent ran while you were gone, and `PushBills` moved your rent later for the rest. Dividing whole numbers throws away the remainder, so 23 hours divided by a day is 0. Each daily visit then moved the rent along as if no time had passed, so its due day never arrived.
+`BillDays` was how many days of rent ran while you were gone, and a function called `PushBills` moved your rent later for the rest. Dividing whole numbers throws away the remainder, so 23 hours divided by a day is 0. Each daily visit then moved the rent along as if no time had passed, so its due day never arrived.
 
 ## What fixed it
 
 ```diff
 @@ AwayModel.cpp @@
-+ const int Least = std::max(Back.BusinessHours, 0) / 24;
-+ const int Nights = std::clamp(… - Back.LeftDay, Least, Least + 1);
-+ const int RanTo = Back.LeftDay + Nights;
++ const std::int64_t Behind = ServerMinute - Economy.Minute;
   …
-+ Bill.NextDueDay = std::max(…, ServerDay + std::max(… - RanTo, 0));
++ const int Days = … Behind / EconomySim::MinutesPerDay, MaxDay)) : 0;
++ Economy.Minute += Days * EconomySim::MinutesPerDay;
+  …
++ Bill.NextDueDay = … Bill.NextDueDay) + Days, MaxDay));
+  …
++ if (Economy.Minute < ServerMinute)
+  …
++ EconomySim::AdvanceTo(Economy, …, ServerMinute, OutEvents);
 ```
 
-`BillDays` is gone. `PushBills` now looks at the crew's own game clock, `Economy.Minute`, and counts how many nights it passed while nobody was on. A 23 hour absence can cross a midnight, and that night now counts. `std::clamp` keeps the count between the smallest and biggest number of nights those hours could hold.
+`PushBills` is gone. When you join, `BringEconomyBack` compares the crew's game clock with the server's, and `Behind` is the minutes between them. The whole days in it are skipped, and every bill's due day moves by the same number, so those days cost nothing. This division throws away the remainder too, but now the rest of the day isn't lost: `AdvanceTo` plays the crew's world through it, midnight and all. The hours your crew's world ran while you were gone are never taken back, so the due day gets nearer even if you drop in every day.

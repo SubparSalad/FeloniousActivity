@@ -4,7 +4,7 @@ so you could keep putting police off. Now logging out doesn't start them again.
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: game rules
-Commit: 93aa05ce0911
+Commit: 93aa05ce0911, b8c18cdaf803
 Title: Logging out restarted the police-free minutes
 Page: police
 
@@ -43,3 +43,16 @@ Each waiting warrant now keeps its own total, `TimeOn`: how long its target has 
 ```
 
 `Step` adds the time since it last saw the target, visit after visit. Police come when the total reaches the grace. Logging out keeps what you already used up.
+
+A later review changed when an arrest starts waiting, which is when its total starts:
+
+```diff
+@@ AwayModel.h @@
++ FSec GoneAt = 0; …
+@@ AwayModel.cpp @@
++ if (bArrest ? !bSuspectOnline && Since(Held.GoneAt, Now) >= … : !bCounted)
+  …
+  BeginWaiting(Held);
+```
+
+`a ? b : c` means "if a, ask b, otherwise ask c". A search still starts waiting once the crew counts as away. An arrest now waits to see that its suspect has been gone 15 minutes, counted from `GoneAt`. So a dropped connection doesn't win you ten police-free minutes, or bring police sooner. Nobody is arrested while they're gone, however briefly.
