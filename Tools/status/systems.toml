@@ -22,7 +22,7 @@
 #   coming   what it still needs before Unreal: "numbers", "code", "content" or "art"
 #   next     what it waits for, when that isn't Claude making what's in `coming`
 #   short    `next` said for docs/status.md, where `next` is too long or speaks to the director.
-#            There a later part's state comes first, as a label picture, so say only what it waits for
+#            There a later part's state comes first, in plain words, so say only what it waits for
 #   weeks    when it's built, for the stage being built now, and `guide` says how
 
 # ------------------------------------------------------- Version one, stage 1

@@ -44,6 +44,7 @@ python3 -m http.server 8000 \
 | `bash Tools/check-repo.sh` | Checks files, data tables, dialogue, docs and design rules before a push, as GitHub does. |
 | `bash Tools/test-sim.sh` | Builds and runs the simulation's tests against the real data tables, without Unreal. |
 | `python3 Tools/test-tools.py` | Runs the tests for these scripts, several at once. |
+| `python3 Tools/check-loaders.py` | Loads every data table with the game's own loaders and says what they refuse. |
 | `python3 Tools/check-data.py` | Checks every cell of the data tables and says what to fix ([how to read it](../docs/guides/changing-numbers.md)). |
 | `python3 Tools/check-docs.py` | Checks that the docs' links, file names and headings still match the repository. |
 | `python3 Tools/check-text.py` | Checks that player text can be [translated](../docs/translation.md) later, and `--count` also counts its words. |
@@ -94,8 +95,7 @@ Several of these play systems that are written and tested, then switched off unt
 | Command | What it does |
 | --- | --- |
 | `blender --background --python Tools/draw-banner.py` | Builds, lights and photographs the front page's banner, in a few minutes. Add `-- --quick` for a rough look. |
-| `python3 Tools/make-github-pictures.py` | Draws the labels on these GitHub pages. |
-| `python3 Tools/make-github-pictures.py --share` | Also makes the link preview picture, which you upload in the repository's settings on GitHub. |
+| `python3 Tools/make-github-pictures.py --share` | Makes the link preview picture, which you upload in the repository's settings on GitHub. |
 | `python3 Tools/make-store-art.py` | Draws [the blinds logo](../docs/marketing/logo-and-capsules.md), the three ideas not picked and their Steam store pictures, and `--png` adds PNG copies. |
 | `python3 Tools/make-storyboard.py` | Checks the [trailer's](../docs/marketing/trailer.md) shot list and draws it as a storyboard. |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's [floor plan](../docs/level/studio-layout.md) and redraws it after you move something. |
@@ -119,6 +119,9 @@ Several of these play systems that are written and tested, then switched off unt
 | `python3 Tools/make-graybox-meshes.py` | Makes version one's [gray-box models](../SourceArt/README.md), the simple shapes used before real art. |
 | `python3 Tools/make-later-models.py` | Makes the gray-box props for demo versions two to five. |
 | `python3 Tools/make-visitor-models.py` | Makes gray-box bodies for everybody who comes to the door, and the cat and dog. |
+| `python3 Tools/make-demo-plant.py` | Makes the demo's plant: every stage, its "something is wrong" looks and one bud (`budkit.py` draws the buds). |
+| `python3 Tools/make-demo-gear.py` | Makes the better lamp, pocket scale and zip bags that replace their gray boxes. |
+| `python3 Tools/make-street-kit.py` | Makes the first street's gray boxes, layout table and pictures (with `streetkit.py` and the `street_*.py` files). |
 | `python3 Tools/later-props.py` | Lists the later versions' props and where the fixed ones go in the studio. |
 | `python3 Tools/make-motions.py` | Makes [version one's motions](../docs/animation/README.md), such as the swinging door and buzzing phone. |
 
