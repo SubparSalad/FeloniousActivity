@@ -95,7 +95,7 @@
   top: -100px;
   width: 10px;
   height: 100px;
-  border-radius: 5px;
+  border-radius: var(--r-s);
   transform-origin: 5px 100px;
   background: linear-gradient(to right, #2c4a1c, #6f9a43 32%, #47702b 58%, #1d3312);
 }

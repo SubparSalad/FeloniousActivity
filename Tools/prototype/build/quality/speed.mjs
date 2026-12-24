@@ -396,7 +396,7 @@ const TOUR = [
   ['sound settings', '.settings-screen [data-act=tab][data-value=Sound]', "document.querySelector('.settings-screen [data-value=Sound][aria-pressed=true]')"],
   ['control settings', '.settings-screen [data-act=tab][data-value=Controls]', "document.querySelector('.settings-screen [data-value=Controls][aria-pressed=true]')"],
   ['a setting', '.settings-screen [data-act=pick][aria-pressed=false]', `${inner('.settings-screen .screen-body')} !== __before`, { before: inner('.settings-screen .screen-body'), page: false }],
-  ['about page', '.settings-screen [data-act=tab][data-value=About]', "document.querySelector('.settings-screen .screen-foot').hidden"],
+  ['about page', '.settings-screen [data-act=tab][data-value=About]', "document.querySelector('.settings-screen [data-act=reset]').hidden"],
   ["testers' page", '.settings-screen [data-act=testers]', is('playtest')],
   ['Sandbox', '.playtest [data-act=sliders]', is('sliders')],
   back('.screen.sliders', 'playtest'),
