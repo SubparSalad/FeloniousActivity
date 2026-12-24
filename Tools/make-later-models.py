@@ -691,7 +691,7 @@ def version_four():
     p = m("SM_GrowLamp_SP100", "Growing", "the first lamp upgrade (Lamp_SP100, #259)", "LED board, 34 x 26 cm, twice as bright as the starter lamp",
           "Top center, where it hangs")
     led_panel(p, 34, 26, (-12, 12))
-    p = m("SM_GrowLamp_SP200", "Growing", "the lamp for the tent (Lamp_SP200, #259)", "Long LED board, 66 x 26 cm, for two plants", "Top center, where it hangs")
+    p = m("SM_GrowLamp_SP200", "Growing", "the lamp for the tent (Lamp_SP200, #259)", "Long LED board, 66 x 26 cm, for a tent", "Top center, where it hangs")
     led_panel(p, 66, 26, (-26, 26))
     p = m("SM_GrowTent_2x4", "Growing", "the grow tent (GrowTent_2x4, #276)",
           "Grow tent, 120 x 60 x 180 cm, with a bright lining, two bars to hang a lamp from and an open front", "Center of the base")

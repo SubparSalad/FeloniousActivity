@@ -378,9 +378,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 *v4 · phone text · on `Gear.Installed.GrowTent_2x4`*
 
-> *The second plant slot (idea #276).*
+> *Room for more plants (idea #276).*
 
-**Plumber:** two plants. look at you. that's not a closet anymore, that's a payroll
+**Plumber:** a tent. look at you. that's not a closet anymore, that's a payroll
 
 **Plumber:** the tent leaks light, though. you've got a window. so does everybody across the street. buy a curtain
 
@@ -6829,7 +6829,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Sells_GrowTent_2x4** · phone text · v4
 
-- Two tomatoes fit in that, if they get along. Mind your window at night. It glows.
+- Four tomatoes fit in that, if they get along. Mind your window at night. It glows.
 
 **Sells_Lamp_SP200** · phone text · v4
 
