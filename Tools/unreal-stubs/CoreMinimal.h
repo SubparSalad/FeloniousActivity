@@ -440,6 +440,8 @@ bool operator!=(const TCHAR* Lhs, const FString& Rhs);
 FString operator+(const FString& Lhs, const FString& Rhs);
 FString operator+(const FString& Lhs, const TCHAR* Rhs);
 FString operator+(const TCHAR* Lhs, const FString& Rhs);
+// Joins two parts of a path, with a / between them.
+FString operator/(const FString& Lhs, const TCHAR* Rhs);
 
 enum class EName : uint32 { None = 0 };
 inline constexpr EName NAME_None = EName::None;

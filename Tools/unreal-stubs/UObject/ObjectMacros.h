@@ -103,8 +103,7 @@ public:
 template <typename EnumType>
 UEnum* StaticEnum() = delete;
 
-template <typename T>
-inline bool IsValid(const T* Test);
+bool IsValid(const UObject* Test);
 
 FString GetNameSafe(const UObject* Object);
 FString GetPathNameSafe(const UObject* Object);

@@ -47,6 +47,14 @@ And these, which only the tests in `FeloniousSimTests` and the save's choice of 
 - `FActorTestSpawner`, `CreateTableFromCSVString`, `LoadObject` and `FindFilesRecursively`, which were read on the 5.8 pages;
 - `AddDynamic`, which was read on a 5.6 page, and the function behind it, `__Internal_AddDynamic`, on the 5.8 one.
 
+And these, which the voice player (`VoiceLineSubsystem`) uses:
+
+- `operator/` between an `FString` and a `TCHAR` pointer. No Epic page showing it was found, only the one for `/=`;
+- the path `Engine/TimerHandle.h`, read on the 5.3 and 4.27 pages (the newer page for `FTimerHandle` is empty);
+- `USoundBase::Duration`, read on the 4.27 page;
+- `FWaveModInfo`, `TEnumAsByte`, `UWorld::GetSubsystem` and `UWorldSubsystem::GetWorld`, read on the 5.8 pages;
+- that `CoreGlobals.h` is where `LogTemp` comes from, which Epic's logging guide says without giving its declaration.
+
 ## When the check says a header or a name is missing
 
 1. Look the call up in [Epic's API reference](https://dev.epicgames.com/documentation/en-us/unreal-engine/API) for 5.9. Don't write it from memory.

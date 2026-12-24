@@ -3,6 +3,7 @@
 #include "Audio/VoiceLines.h"
 #include "Audio.h"
 #include "Components/AudioComponent.h"
+#include "CoreGlobals.h"
 #include "Debug/DebugRoom.h"
 #include "Engine/World.h"
 #include "HAL/FileManager.h"
