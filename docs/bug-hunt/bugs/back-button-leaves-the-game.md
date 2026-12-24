@@ -23,9 +23,7 @@ This is what runs when a key is pressed. `return` leaves at once unless the key 
 ```diff
 @@ parts/back.js @@
 +     for (; at < SPARES; at += 1) history.pushState({ faBack: at + 1 }, '');
-…
 +   win.addEventListener('popstate', (event) => {
-…
 +     if (use()) return;
 ```
 
