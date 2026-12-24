@@ -91,6 +91,7 @@ namespace PlantSim
 		{ "RipeningSpreadGameHours", &FRules::RipeningSpreadGameHours, 0.f, 48.f },
 		{ "HairsTurnRipeness", &FRules::HairsTurnRipeness, 0.f, 2.f },
 		{ "HairsBrownRipeness", &FRules::HairsBrownRipeness, 0.f, 2.f },
+		{ "HairsSpreadGameHours", &FRules::HairsSpreadGameHours, 0.f, 48.f },
 		{ "PotencyStressPenalty", &FRules::PotencyStressPenalty, 0.f, 1.f },
 		{ "PotencyLowLightPenalty", &FRules::PotencyLowLightPenalty, 0.f, 1.f },
 		{ "AromaCareWeight", &FRules::AromaCareWeight, 0.f, 1.f },

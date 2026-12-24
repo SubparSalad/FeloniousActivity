@@ -304,6 +304,10 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
 	float HairsBrownRipeness = 0.f;
 
+	/** The most in-game hours a seed's hairs brown early or late, so they only hint. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
+	float HairsSpreadGameHours = 0.f;
+
 	/** Potency share lost at full stress through flowering. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Harvest")
 	float PotencyStressPenalty = 0.f;

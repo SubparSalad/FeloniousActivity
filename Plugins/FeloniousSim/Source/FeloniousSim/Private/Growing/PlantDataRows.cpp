@@ -87,6 +87,7 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.RipeningSpreadGameHours = RipeningSpreadGameHours;
 	Out.HairsTurnRipeness = HairsTurnRipeness;
 	Out.HairsBrownRipeness = HairsBrownRipeness;
+	Out.HairsSpreadGameHours = HairsSpreadGameHours;
 	Out.PotencyStressPenalty = PotencyStressPenalty;
 	Out.PotencyLowLightPenalty = PotencyLowLightPenalty;
 	Out.AromaCareWeight = AromaCareWeight;
