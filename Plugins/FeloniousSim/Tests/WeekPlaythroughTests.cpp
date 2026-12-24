@@ -438,6 +438,11 @@ namespace
 		ECutBy CutBy = ECutBy::Resin;
 		int FirstCutByDay = 0;              // cuts the first plant at the last look before bed on this day, ripe or nearly, as the first days' lessons ask; 0 doesn't
 		bool bFeedsByCapful = false;        // with bFeeds: a capful of the preset's size once the leaves pale with hunger
+		float CapfulsAtOnce = 1.f;          // with bFeedsByCapful: how many go in when the leaves pale; 2 is "one for luck"
+		bool bCapfulWithEveryCan = false;   // with bFeedsByCapful: one in every watering can as well, "to be safe"
+		float CapfulsOnSeedling = 0.f;      // with bFeedsByCapful: this many at the first look after the seed is up, "to give it a start"
+		int CountHoursAfterBrown = -1;      // with CutBy BrownHairs: no loupe, cut this many hours after first seeing every hair brown
+		int CountHoursAfterBrownSecond = -1; // the same for the second packet's strain; under 0 uses the number above
 		int SecondSeeds = 0;                // plants this many of the second packet's seeds, as soon as it has come and the pot is free
 		EDial Dial = EDial::Never;
 		int DialOnHour = 6;                 // the flowering hours they turn the dial to
@@ -794,6 +799,8 @@ namespace
 		PlantSim::FStrain PotOwnStrain;
 		DaySim::FCloset Closet;
 		FMinute LastCapful = -1000000;
+		FMinute AllBrownSince = -1; // the first look at the plant in the pot that found every hair brown
+		bool bSeedlingFed = false;
 		FMinute LookingAt = 0;
 		CraftSim::FRandom SeedRolls;
 		std::uint64_t SeedsPlanted = 0;
@@ -1496,6 +1503,12 @@ namespace
 			}
 			if (Style.CutBy == ECutBy::BrownHairs && W.PlantRules->HairsBrownRipeness > 0.f)
 			{
+				const int Count = bPotIsSecond && Style.CountHoursAfterBrownSecond >= 0 ? Style.CountHoursAfterBrownSecond : Style.CountHoursAfterBrown;
+				if (Count >= 0)
+				{
+					// "Brown, then count": this player never looks at the resin.
+					return AllBrownSince >= 0 && LookingAt >= AllBrownSince + Count * MinutesPerHour;
+				}
 				return bRipe || (Plant.Stage == PlantSim::EStage::Flowering
 					&& PlantSim::LookOf(Plant, StrainNow(), *W.PlantRules).BrownHairShare >= 1.f);
 			}
@@ -1636,6 +1649,8 @@ namespace
 				TendCarefully(Plant, W); // the starter kit's sprout, grown before the player arrived
 			}
 			bHasPlant = true;
+			AllBrownSince = -1;
+			bSeedlingFed = false;
 			(bPotIsSecond ? SecondSeedsLeft : SeedsLeft) -= 1;
 			SecondSeedsPlanted += bPotIsSecond ? 1 : 0;
 			LampCm = Style.Lamp == ELampHabit::FollowsPlant ? PlantHeight() + W.Lamp.BestDistanceCm : Style.LampStartCm;
@@ -1678,6 +1693,11 @@ namespace
 		FMinute CheckPlant(FMinute Now)
 		{
 			LookingAt = Now;
+			if (bHasPlant && AllBrownSince < 0 && Plant.Stage == PlantSim::EStage::Flowering
+				&& PlantSim::LookOf(Plant, StrainNow(), *W.PlantRules).BrownHairShare >= 1.f)
+			{
+				AllBrownSince = Now;
+			}
 			FMinute Work = JarChores();
 			if (UsesCloset() && DaySim::TakeSecondPacket(W.SecondPacket, Now, PacketSeeds, PacketItems))
 			{
@@ -1757,8 +1777,22 @@ namespace
 				if (W.PlantRules->FeedUseMultiplier > 0.f && Now - LastCapful >= 12 * MinutesPerHour
 					&& Plant.Stage != PlantSim::EStage::Seed && Plant.Feed < W.PlantRules->FeedComfortMin)
 				{
-					PlantSim::FeedCapfuls(Plant, *W.PlantRules, 1.f);
+					PlantSim::FeedCapfuls(Plant, *W.PlantRules, Style.CapfulsAtOnce);
 					LastCapful = Now;
+					R.Capfuls += static_cast<int>(Style.CapfulsAtOnce);
+					Work += 2;
+				}
+				if (W.PlantRules->FeedUseMultiplier > 0.f && Style.CapfulsOnSeedling > 0.f && !bSeedlingFed && Plant.Stage != PlantSim::EStage::Seed)
+				{
+					PlantSim::FeedCapfuls(Plant, *W.PlantRules, Style.CapfulsOnSeedling);
+					bSeedlingFed = true;
+					R.Capfuls += static_cast<int>(Style.CapfulsOnSeedling);
+					Work += 2;
+				}
+				if (W.PlantRules->FeedUseMultiplier > 0.f && Style.bCapfulWithEveryCan && Plant.Water < Style.WaterBelow)
+				{
+					// The can is about to be poured (below), and this one goes in it.
+					PlantSim::FeedCapfuls(Plant, *W.PlantRules, 1.f);
 					R.Capfuls += 1;
 					Work += 2;
 				}
