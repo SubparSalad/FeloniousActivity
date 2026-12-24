@@ -1,6 +1,7 @@
 // The last tab of the settings: what this page keeps on the device, the button that deletes
 // it, and the notices of the software the page is built with.
 
+import { ONLINE } from './online.js';
 import { escapeHtml } from './words.js';
 
 // Asked for by the licenses. Where the words come from: docs/legal/credits.md, "The browser version".
@@ -18,9 +19,10 @@ const KEPT = [
   'When a regular last wrote because you were away, and how many days you have dropped in',
 ];
 
-export function aboutPage(asking) {
+export function aboutPage(asking, switches = ONLINE) {
+  const kept = [...KEPT, ...(switches.ageQuestion ? ["That you said you're an adult"] : [])];
   return `<div class="set-row"><p><strong>What this page keeps</strong></p>
-      <ul class="kept">${KEPT.map((what) => `<li>${what}</li>`).join('')}</ul>
+      <ul class="kept">${kept.map((what) => `<li>${what}</li>`).join('')}</ul>
       <p class="dim small">It stays in this browser, on this device, unless you copy it out yourself.</p>
       ${asking ? `<div class="card ask"><p>Delete everything? Your run can't be brought back.</p>
         <div class="pair"><button class="btn" data-act="forget">Delete everything</button><button class="btn primary" data-act="keep">Keep it</button></div></div>`
