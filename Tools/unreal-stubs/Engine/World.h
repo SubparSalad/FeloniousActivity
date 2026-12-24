@@ -9,6 +9,7 @@
 
 class FTimerManager;
 class UGameInstance;
+class UWorldSubsystem;
 
 class UWorld final : public UObject
 {
@@ -22,4 +23,7 @@ public:
 	bool IsGameWorld() const;
 	const FString GetMapName() const;
 	double GetTimeSeconds() const;
+	template <typename TSubsystemClass>
+		requires std::is_base_of_v<UWorldSubsystem, TSubsystemClass>
+	TSubsystemClass* GetSubsystem() const;
 };

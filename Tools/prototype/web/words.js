@@ -13,6 +13,8 @@ const REASONS = {
   NothingPlanted: 'Nothing planted yet',
   IsMale: 'That one is a male. Pull him instead',
   NotAMale: 'That one is no male',
+  NoEnvelope: 'That envelope is gone',
+  ShelfNotFull: 'The shelf has room',
   CapfulInCan: 'A capful is in the can already',
   NoFood: 'There is no plant food here',
   NothingToCut: 'Not ready to cut',

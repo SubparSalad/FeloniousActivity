@@ -14,7 +14,7 @@ import { seen, touched } from './seen.js';
 // is the host's alone, so a friend can't start a run over or speed the clock up.
 export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'packet', 'seed', 'feed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'less', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
-  'offer', 'hold', 'middle', 'theirs', 'reply', 'count', 'sleep', 'wake', 'letgo', 'saw', 'switch', 'dial', 'pick', 'clip', 'weigh', 'down', 'fill', 'lid', 'joint', 'pull', 'val']);
+  'offer', 'hold', 'middle', 'theirs', 'reply', 'count', 'sleep', 'wake', 'letgo', 'saw', 'switch', 'dial', 'pick', 'clip', 'weigh', 'down', 'fill', 'lid', 'joint', 'pull', 'tip', 'val']);
 
 // The commands whose answer the view already knows, under `can`, so a friend's screens can
 // say no at once. The host's answer is the one that counts.
@@ -31,7 +31,7 @@ export function whyNot(view, line) {
 }
 
 // What only the player who did it should hear or see.
-export const personal = (cue) => cue.cue === 'NameSuggested' || cue.cue === 'JarCount' || (cue.cue === 'Say' && cue.where === 'thought');
+export const personal = (cue) => cue.cue === 'NameSuggested' || cue.cue === 'JarCount' || cue.cue === 'Seeds' || (cue.cue === 'Say' && cue.where === 'thought');
 
 const STEP_MS = 100;         // the clock moves in steps of this, so the list of them stays short
 const HOLD_STEPS = 10;       // steps that changed nothing are sent this many at a time

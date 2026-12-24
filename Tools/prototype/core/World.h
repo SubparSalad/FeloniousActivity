@@ -23,6 +23,7 @@
 #include "Day/DayModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
+#include "Growing/CrossBook.h"
 #include "Growing/StrainGenetics.h"
 #include "Hallway/HallwayModel.h"
 
@@ -126,6 +127,7 @@ namespace Proto
 		std::string PlantRulesRow;
 		const PlantSim::FRules* PlantRules = nullptr;
 		const PlantSim::FGeneticsRules* GeneticsRules = nullptr; // the DT_GeneticsRules row named as the plant rules
+		PlantSim::FShelfRules Shelf; // the seed envelopes: how many seeds in each and how many are kept
 		DaySim::FWindow Window; // sunrise and sunset
 		CraftSim::FRules CraftRules;
 		const CraftSim::FRecipe* Trim = nullptr;
@@ -306,6 +308,7 @@ namespace Proto
 		W.PlantRules = &W.Plants.RulesRow(W.PlantRulesRow);
 		W.GeneticsRules = &W.Genetics.RulesRow(W.PlantRulesRow);
 		W.Window = { std::atoi(Rule("SunriseHour").c_str()), std::atoi(Rule("SunsetHour").c_str()) };
+		W.Shelf = { std::atoi(Rule("SeedsPerEnvelope").c_str()), std::atoi(Rule("EnvelopesKept").c_str()) };
 		const std::string Second = Rule("SecondStrain");
 		if (!Second.empty() && Second != "None")
 		{

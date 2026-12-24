@@ -278,6 +278,8 @@ Jobs 2 to 6, 8 and 10 are building. Job 7 touches saves, so it gets the save rev
 | Trimming, the phone, the bagging station and the bud screen are fetched at the first touch, with `bud.css` | 16 KB | The first touch can be "Continue", so a screen can be asked for before it has arrived |
 | Three more compiler settings together (`-flto`, `--closure=1` and a smaller memory allocator) | 10 KB | The tests pass with them. Errors from the core's wrapper become hard to read, and the build gains three settings to keep working |
 
+**Done since,** on 24 December: the phone, the bagging station, Settings with its About and testers' pages, the sandbox's sliders and the sticker book are fetched at the first touch, and `walk.css` with the testers' page. Trimming and the bud screen are still in the start. One opened before it has arrived shows a card with a way back and fills in by itself ([later.js](../../Tools/prototype/web/later.js)). That took 17 KB off.
+
 The first two rows would leave about 98 KB spare and the third about 114, a little less in practice, because the code that fetches weighs something too. The job's bar is 100. Sending the core as a file of its own was measured as well, and it saves only 9 KB, so the core stays one file.
 
 The round that was running on 23 December is finished before a new job starts, so jobs 5 to 8 wait with job 10 for the next one.

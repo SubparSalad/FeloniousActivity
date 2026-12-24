@@ -1,8 +1,7 @@
-// The sticker book: the jobs still to do, the stickers for the ones done, and every name you
-// made up with its best harvest (docs/browser/mobile-game.md, step 4). The game core counts and decides;
-// this only draws what it reports. A sticker goes in at the end of the day it was earned.
-import { setHtml } from './dom.js';
-import { escapeHtml, gramsText } from './words.js';
+// The sticker book's small parts, which the goal strip and the cards show (docs/browser/mobile-game.md,
+// step 4). The game core counts and decides; these only draw what it reports. A sticker goes in at
+// the end of the day it was earned. The book itself is in bookscreen.js.
+import { escapeHtml } from './words.js';
 
 // One small drawing for each of the achievements' paths.
 const GLYPHS = {
@@ -18,9 +17,6 @@ const OTHER = GLYPHS.TheRoom;
 export function stickerSvg(path, earned) {
   return `<svg class="sticker ${earned ? `got path-${path}` : 'empty'}" viewBox="0 0 48 48" aria-hidden="true"><circle class="disc" cx="24" cy="24" r="22"/>${earned ? `<g class="glyph">${GLYPHS[path] || OTHER}</g>` : ''}</svg>`;
 }
-
-const titleOf = (job, earned) => (job.spoiler && !earned ? '???' : job.title);
-const whatOf = (job, earned) => (job.spoiler && !earned ? 'A secret one.' : job.what);
 
 export function bookCount(ui) {
   const earned = ui.view.book.earned;
@@ -38,38 +34,4 @@ export function newStickersHtml(ui) {
   if (!fresh.length) return '';
   return `<div class="card new-stickers"><h3>New in your sticker book</h3><ul class="sticker-news">${fresh.map((job) => `<li>${stickerSvg(job.path, true)}<span><strong>${escapeHtml(job.title)}</strong><small class="dim">${escapeHtml(job.what)}</small></span></li>`).join('')}</ul>
     <button class="btn wide" data-act="book">Open the sticker book</button></div>`;
-}
-
-// "2 of 5", or the money made towards the sum.
-function progressHtml(ui, job) {
-  if (!job.of) return '';
-  const have = ui.view.book.have[job.row] || 0;
-  const amount = (value) => (job.money ? ui.core.moneyText(value * 100).replace(/\.00$/, '') : String(value));
-  const done = have >= job.of;
-  return `<span class="job-progress"><i style="width:${Math.min(100, Math.round((have / job.of) * 100))}%"></i></span><small class="dim">${done ? 'Done. It goes in tonight' : `${amount(have)} of ${amount(job.of)}`}</small>`;
-}
-
-function bookHtml(ui) {
-  const { view, rules } = ui;
-  const earned = new Set(view.book.earned);
-  const todo = rules.jobs.filter((job) => !earned.has(job.row));
-  const count = bookCount(ui);
-  const jobs = todo.map((job) => `<li>${stickerSvg(job.path, false)}<span><strong>${escapeHtml(titleOf(job, false))}</strong><small class="dim">${escapeHtml(whatOf(job, false))}</small>${progressHtml(ui, job)}</span></li>`).join('');
-  const stickers = rules.jobs.map((job) => `<li>${stickerSvg(job.path, earned.has(job.row))}<small class="${earned.has(job.row) ? '' : 'dim'}">${escapeHtml(titleOf(job, earned.has(job.row)))}</small></li>`).join('');
-  const names = view.book.names.map((product) => `<dt>${escapeHtml(product.name)}</dt><dd>${product.grams ? `Best harvest ${gramsText(product.grams)}` : 'Harvest not recorded'}</dd>`).join('');
-  return `<h1>Sticker book</h1><p class="dim">${count.have} of ${count.of}. A sticker goes in at the end of the day you earn it.</p>
-    ${view.book.counts ? '' : '<p class="bad">This is a Sandbox run, so nothing new goes in the book.</p>'}
-    <div class="card"><h3>Jobs</h3>${todo.length ? `<ul class="jobs">${jobs}</ul>` : '<p>Every sticker is in the book.</p>'}</div>
-    <div class="card"><h3>Stickers</h3><ul class="stickers">${stickers}</ul></div>
-    <div class="card"><h3>Your products</h3>${names ? `<dl class="rows names">${names}</dl>` : '<p class="dim">When you breed a strain of your own, its name goes here.</p>'}</div>`;
-}
-
-export function createBook(game) {
-  const root = document.createElement('div');
-  root.className = 'screen book';
-  root.innerHTML = '<div class="screen-body"></div><div class="screen-foot"><button class="btn primary" data-act="back">Back</button></div>';
-  const body = root.firstChild;
-  root.addEventListener('click', (event) => { if (event.target.closest('[data-act="back"]')) game.back(); });
-  const draw = (ui) => { if (ui.view.book) setHtml(body, bookHtml(ui)); };
-  return { el: root, region: 'full', pauses: true, opened(ui) { draw(ui); body.scrollTop = 0; }, update: draw };
 }
