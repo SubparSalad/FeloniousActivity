@@ -103,7 +103,8 @@ export function createSettings() {
     },
     // Whoever switched the counter off has to switch it on again themselves.
     reset() {
-      Object.assign(values, firstValues(), values.CountVisits === false && { CountVisits: false });
+      const off = [values, store.read(KEY)?.values].some((one) => one?.CountVisits === false); // also in another tab
+      Object.assign(values, firstValues(), off && { CountVisits: false });
       keep({ ...values });
       apply();
     },
