@@ -351,6 +351,7 @@ TABLES = {
         "bPriceFollowsScore": ("bool",),
         "bDiscountTries": ("bool",),
         "bCanOfferLess": ("bool",),
+        "bBuysExtra": ("bool",),
         "BiggerBagsFromDay": ("int", 0, 365),
         "BagsToStepUp": ("int", 0, 20),
         "BagsAWeekCovered": ("int", 0, 14),

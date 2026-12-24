@@ -356,7 +356,8 @@ namespace Proto
 			R.StillMs = std::min(R.StillMs, TunedMs("QuietThoughtSeconds") - TunedMs("QuietThoughtAfterTouchSeconds"));
 		}
 		const bool bScale = Verb == "tray" || Verb == "size" || Verb == "add" || Verb == "take" || Verb == "seal" || Verb == "name" || Verb == "suggest";
-		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle" || Verb == "theirs";
+		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle" || Verb == "theirs"
+			|| (Verb == "val" && (WordAt(Words, 1) == "put" || WordAt(Words, 1) == "tip" || WordAt(Words, 1) == "close"));
 		// Somebody walked away from the scale or the door. A naming box keeps the scale, and a
 		// customer who is haggling keeps the door.
 		const EconomySim::FOrder* AtDoor = R.bDoorOpen ? EconomySim::FindOrder(R.Economy, R.Caller) : nullptr;
@@ -433,7 +434,7 @@ namespace Proto
 			Refuse(Unseen);
 		}
 		else if (Verb != "getup" && !PlayCloset(Verb, Words) && !PlayTable(Verb, Words, Rest) && !PlayPhone(Verb, Words) && !PlayDoor(Verb, Words)
-			&& !PlayDrying(Verb, Words))
+			&& !PlayDrying(Verb, Words) && !PlayVal(Verb, Words))
 		{
 			Refuse("Unknown");
 		}
@@ -554,6 +555,7 @@ namespace Proto
 
 		EconomySim::FEvents Start;
 		R.Economy = EconomySim::NewEconomy(Setup(), EconomySim::StartOfDay(1) + Setup().Rules.WakeUpHour * EconomySim::MinutesPerHour, Seed, Start);
+		R.Val = BulkBuyerSim::NewBuyer(W.Val, Setup().Rules, Seed, Now());
 		static_cast<DaySim::FDay&>(R.Today) = DaySim::FirstDay(Now());
 		StartLog();
 		Handle(Start);
@@ -1157,6 +1159,8 @@ namespace Proto
 			R.bDoorOpen = true;
 			Cue(SimpleCue("Chain"));
 			UpdateDoor();
+			GreetVal();
+			SettleVal();
 		}
 	}
 
@@ -1342,6 +1346,7 @@ namespace Proto
 		EconomySim::FEvents Events;
 		EconomySim::AdvanceTo(R.Economy, Setup(), Minute, Events);
 		Handle(Events);
+		AdvanceVal();
 		// A push nobody answered counts as holding, so it can end in a sale: that bag leaves the table too.
 		if (R.OfferedBag != 0 && std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
 			[](const EconomySim::FOrder& Order) { return Order.Status == EconomySim::EOrderStatus::Haggling; }))

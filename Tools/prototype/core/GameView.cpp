@@ -287,7 +287,8 @@ namespace Proto
 				{ return Other.Status == EconomySim::EOrderStatus::AtDoor || Other.Status == EconomySim::EOrderStatus::Haggling; });
 			const bool bSeen = R.bDoorOpen && Order != nullptr && Card != nullptr;
 			FJson Json;
-			Json.Object().Bool("open", R.bDoorOpen).Bool("knocking", !R.bDoorOpen && R.Caller != 0).Str("knock", !R.bDoorOpen && R.Caller != 0 ? KnockOf(R.Caller) : "");
+			Json.Object().Bool("open", R.bDoorOpen).Bool("knocking", !R.bDoorOpen && (R.Caller != 0 || ValWaiting()));
+			Json.Str("knock", R.bDoorOpen ? "" : R.Caller != 0 ? KnockOf(R.Caller) : ValWaiting() ? "Knock_Val" : "");
 			if (bSeen)
 			{
 				const bool bHaggling = Order->Status == EconomySim::EOrderStatus::Haggling;
@@ -315,6 +316,7 @@ namespace Proto
 			Json.Int("behind", bSeen ? static_cast<long long>(Waiting) - 1 : 0);
 			Part("door", Json.Close().Text());
 		}
+		Part("val", ValJson());
 
 		Part("jar", FJson().Object().Int("cents", R.Economy.Cash).Close().Text());
 

@@ -76,6 +76,7 @@ namespace SessionSim
 		inline constexpr const char* HaggleAnswered = "Sale.Haggle.Answered";
 		inline constexpr const char* DoorAnswered = "Visitor.Answered";
 		inline constexpr const char* SentAway = "Visitor.SentAway";
+		inline constexpr const char* BulkSold = "Sale.Extra.Sold";         // Val closed her tin: what came out of one jar, and the cash for it
 		inline constexpr const char* SleepStarted = "Time.Sleep.Started";
 		inline constexpr const char* Woke = "Time.Sleep.Ended";
 		inline constexpr const char* CameBack = "Time.CameBack"; // away a real day: a planned text is sent ahead
@@ -183,6 +184,7 @@ namespace SessionSim
 	// The door opened to a knock, for the first time for this order.
 	FLine DoorAnswered(int OrderId);
 	FLine SentAway(int OrderId);
+	FLine BulkSold(const std::string& Tray, float Grams, EconomySim::FCents Paid);
 	FLine SleepStarted();
 	FLine Woke();
 	FLine CameBack();

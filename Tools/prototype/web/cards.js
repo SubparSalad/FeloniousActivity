@@ -359,6 +359,7 @@ export function createSettingsScreen(game) {
 export function createPlaytest(game) {
   const root = make('screen playtest', `<div class="screen-head"><h2>For testers</h2><button class="btn quiet" data-act="back">Done</button></div>
     <div class="screen-body"><div class="card"><h3>Sandbox</h3><p class="dim small">Change the rent and other numbers, then start a run with them.</p><button class="btn wide" data-act="sliders">Open the Sandbox</button></div>
+      <div class="card"><h3>Val</h3><p class="dim small">She texts this minute, whatever the day and however little you have.</p><button class="btn wide" data-act="valNow">Have Val text now</button></div>
       <div class="card runs" data-at="runs"><h3>Step through a run</h3><p class="dim small">Every moment in order: what happened, the plant, the cash, and where you were stuck.</p>
         <label class="run-choice"><span class="dim small">Which one</span><select data-at="run"></select></label>
         <div class="run-buttons"><button class="btn primary" data-act="walk">Step through it</button><button class="btn" data-act="log">Copy the log</button></div></div>
@@ -396,6 +397,7 @@ export function createPlaytest(game) {
   wire(root, {
     back: () => game.back(),
     sliders: () => game.open('sliders'),
+    valNow: (button) => { game.valNow(); button.textContent = 'She has texted'; },
     walk,
     log: (button) => copyText(ui.core.exportLog(chosen().id), button, at('report')),
     copy: (button) => copyText(report, button, at('report')),

@@ -6,6 +6,7 @@
 import { labelTape } from './bud.js';
 import { setHtml } from './dom.js';
 import { canFill, nextGoal } from './goals.js';
+import { valReply } from './parts/tin.js';
 import { ORDER_STATUS, capital, escapeHtml, reasonText, sizeText } from './words.js';
 
 const DOUBLE_TAP_MS = 400;    // a second tap this soon after a text opens wasn't meant for its buttons
@@ -103,7 +104,7 @@ export function createPhone(game) {
         const label = entry.minute - before > 90 ? `<p class="stamp">${stamp(entry.minute)}</p>` : '';
         before = entry.minute;
         return `${label}<p class="bubble ${contact === 'Pruitt' ? 'mono' : ''}">${escapeHtml(ui.core.text(entry.line))}</p>${labelOf(entry.about)}${entry.order ? orderCard(entry.order) : ''}`;
-      }).join('');
+      }).join('') + (contact === 'Val' ? valReply(ui.view, ui.core) : '');
     },
     price() {
       const { price, packages, tuning } = ui.rules;
@@ -206,7 +207,7 @@ export function createPhone(game) {
     const step = ui.rules.tuning.PriceStepCents;
     const { minCents, maxCents } = ui.rules.price;
     if (act === 'slide') return;
-    if ((act === 'accept' || act === 'decline') && performance.now() - openedAt < DOUBLE_TAP_MS) return;
+    if ((act === 'accept' || act === 'decline' || act === 'val') && performance.now() - openedAt < DOUBLE_TAP_MS) return;
     if (act !== 'down') game.sound('Tap');
     if (act === 'down') { game.close(); return; }
     if (act === 'back') { page = page === 'thread' ? 'texts' : 'home'; draft = null; }
@@ -221,6 +222,7 @@ export function createPhone(game) {
       game.send(`accept ${button.dataset.id}`);
     }
     if (act === 'decline') game.send(`decline ${button.dataset.id}`);
+    if (act === 'val') game.valAnswer(button.dataset.answer);
     draw(act === 'accept' || act === 'decline');
     keepKeyboard();
   });

@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "BulkBuyerData.h"
 #include "CraftData.h"
 #include "EconomyData.h"
 #include "GeneticsData.h"
@@ -108,6 +109,7 @@ namespace Proto
 		SimTest::FEconomyData Selling;
 		SimTest::FCraftData Crafts;
 		SimTest::FHallwayData Hall;
+		BulkBuyerSim::FData Val; // Val, who buys the extra
 		int DemoVersion = 1;
 
 		std::vector<FSeedKind> SeedKinds; // the starter kit's first, then the second packet's
@@ -264,6 +266,13 @@ namespace Proto
 			return W;
 		}
 		W.DemoVersion = W.Selling.DemoVersion;
+		SimTest::FBulkBuyerDataLoad Buyer = SimTest::LoadBulkBuyerData(Data, Preset);
+		W.Val = Buyer.Data;
+		if (!Buyer.Problems.empty())
+		{
+			W.Problems = Buyer.Problems;
+			return W;
+		}
 
 		const auto Rule = [&W](const char* Name) { return SimTest::FCraftData::Text(W.Crafts.GameRules, W.Preset, Name); };
 		const auto Gear = [&W](const char* Row, const char* Name) { return SimTest::FCraftData::Number(W.Crafts.Equipment, Row, Name); };

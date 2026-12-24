@@ -15,5 +15,6 @@ A player's run lives in their own browser, so a new page has to open what an old
 | `2026-12-24-phone-pace.save` | Day 5, 9 p.m., the same page at a phone's pace: nothing sold yet, buds in two trays, a quarter and two eighths on the shelf, a second plant growing, and Nadia is haggling over an eighth |
 | `2026-12-24-second-packet.save` | Day 8, 7 a.m., a run that has taken the second packet in: one Maui Wowie seed in the pot and one left, the lamp's timer, a starter seed, and starter buds in three trays |
 | `2026-12-24-dial.save` | Day 11, 9 p.m., a run with its lamp on from 8 to 8 and the closet shut: a Maui Wowie in flower with male flowers from two broken nights |
+| `2026-12-24-val-coming.save` | Day 13, late morning, carried on from the second-packet save with Val switched on: she has texted, been told yes, and knocks that evening. The first save that holds her section (kind 36) |
 
 Add one when a change alters what a save holds or what it means, made with the page from before the change. Never edit or remove one. To see what one holds, section by section: `node Tools/prototype/build/save-sections.mjs <file>`.
