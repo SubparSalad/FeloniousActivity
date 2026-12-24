@@ -101,7 +101,12 @@ namespace
 
 	std::vector<int> Spread(std::vector<FTestPot>& Pots)
 	{
-		return SpreadPollen(TheAir(Pots), Rules());
+		std::vector<int> Mothers;
+		for (const FPollinated& Seeded : SpreadPollen(TheAir(Pots), Rules()))
+		{
+			Mothers.push_back(Seeded.Pot);
+		}
+		return Mothers;
 	}
 
 	// One in-game hour: every plant has its hour, then the pollen spreads. Every pot is
@@ -449,4 +454,19 @@ SIM_TEST("one air: with genetics off nothing happens at all")
 		Pot.Genes = SeedFromStrain(Males, Genetics().RulesRow("VersionOne"), SeedIdFor(1, Pot.Pot));
 	}
 	EXPECT_TRUE(Spread(Pots).empty() && !Pots[0].Genes.bSeeded && !Pots[1].Genes.bSeeded, "plants without genes make no pollen");
+}
+
+SIM_TEST("one air: the game hears whose pollen it was, so the seeds can be called by both parents")
+{
+	std::vector<FTestPot> Pots = { InFlower(4, 0, false, 0.2f), InFlower(2, 0, false, 0.3f), InFlower(3, 0, true, 0.6f), InFlower(6, 1, false, 0.3f), InFlower(5, 1, true, 0.6f) };
+	const std::vector<FPollinated> Seeded = SpreadPollen(TheAir(Pots), Rules());
+	EXPECT_TRUE(Seeded.size() == 3, "three females in two closets");
+	EXPECT_TRUE(Seeded.size() == 3 && Seeded[0].Pot == 2 && Seeded[0].FatherPot == 3 && Seeded[1].Pot == 4 && Seeded[1].FatherPot == 3, "the male in their own air");
+	EXPECT_TRUE(Seeded.size() == 3 && Seeded[2].Pot == 6 && Seeded[2].FatherPot == 5, "and the other one next door");
+
+	std::vector<FTestPot> Alone = { InFlower(1, 0, false, 0.5f) };
+	Alone[0].Plant.bMaleFlowers = true;
+	Alone[0].Plant.MaleFlowersOpen = 1.f;
+	const std::vector<FPollinated> Own = SpreadPollen(TheAir(Alone), Rules());
+	EXPECT_TRUE(Own.size() == 1 && Own[0].Pot == 1 && Own[0].FatherPot == 1, "a female's own pollen is hers");
 }

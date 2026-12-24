@@ -1,0 +1,6 @@
+The frozen save for the later systems (`Tests/Fixtures/LaterSystemsVersion1`) has every value it loads with written down beside it, so that two values that swap their save numbers in the reader and the writer alike are noticed. Four pairs of neighbours slip through, because the made-up state gave both the same value: in the arrest, what was paid and what is still to pay (both 60000); in the deputy's hour, blocks left and asks left (both 1); and for every regular, the day they were introduced and the day they are well again (both 0), and the grade of the last bag and of the sample (both the same). A swap inside one of those pairs would change nothing in the test. No such swap exists today. The frozen save itself must not be made again, so the fix is a second frozen save beside it, from a state where those neighbours differ (`MakeFrozenSave` and `MakeFrozenValues` in `Tests/SaveFixtureMaker.h`).
+
+Two smaller things from the same review: when a frozen save is first made, the list of values is also written if one of its sections failed to load (that run fails, so it shows); and the save check doesn't see a kind of section written with braces instead of an equals sign.
+
+Found: 2026-12-24
+Where: saves

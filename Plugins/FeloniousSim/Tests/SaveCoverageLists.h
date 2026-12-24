@@ -39,6 +39,8 @@
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
 #include "Growing/ClosetPollen.h"
+#include "Growing/CrossBook.h"
+#include "Growing/GrowLights.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/GrowRoom.h"
 #include "Growing/PlantModel.h"
@@ -111,7 +113,9 @@ SAVE_FIELDS(PhoneSim::FCard, Order, Customer, Package, VisitMinute, bOnCredit, E
 
 // Growing: sections 10 to 12
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
-	LampHeightAboveSoilCm, bLampOn)
+	LampHeightAboveSoilCm, bLampOn, Line)
+SAVE_FIELDS(PlantSim::FPlantLine, Own, Father, Lot) // what a cross is, beside its plant
+SAVE_FIELDS(PlantSim::FBred, Strain, Generation)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
 	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress, RipenShift)
@@ -120,7 +124,7 @@ SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Evenness, Luck, Sce
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
 SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, FounderStability)
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
-SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
+SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch, ProductKey)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
 	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light, AmberLoss, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
 SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
@@ -289,6 +293,7 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FPotInAir, HandedOver, Pot, Air, Plant, Genes) // a view of a pot for one hour's pollen
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
+NOT_SAVED(PlantSim::FHungLamp, HandedOver, Lamp, SideCm, HeightAboveSoilCm, SpreadPercent) // a view of a lamp for one hour's light
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
 NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, bNightLeaves, bWaitingForNight, WaterLevel, ClearShare, CloudyShare, AmberShare, BrownHairShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)

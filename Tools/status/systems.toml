@@ -80,7 +80,7 @@ version = 1
 design = ["Plugins/FeloniousSim/README.md#how-the-plant-works-in-short", "docs/proposals/perfect-weed-simulator.md", "docs/resume/perfect-weed-simulator.md", "private:growing", "docs/resume/unbroken-nights.md", "docs/proposals/broken-nights.md", "docs/resume/broken-nights.md", "docs/proposals/lamps-and-gear.md", "docs/resume/lamps-and-gear.md"]
 numbers = ["Data/Growing", "Tools/tests/test_demo_models.py"]
 code = ["Growing"]
-tests = ["PlantModelTests.cpp", "GrowersCutTests.cpp", "BrokenNightsTests.cpp"]
+tests = ["PlantModelTests.cpp", "GrowLightsTests.cpp", "GrowersCutTests.cpp", "BrokenNightsTests.cpp"]
 art = ["SourceArt/Growing"]
 unreal = ["BP_Plant", "BP_GrowLamp"]
 weeks = "Build weeks 5 to 9"
@@ -518,7 +518,7 @@ version = 4
 design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "docs/proposals/your-own-cross.md", "private:growing"]
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
-tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "LooseSeedsTests.cpp", "DemoPlaythroughTests.cpp"]
+tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "LooseSeedsTests.cpp", "CrossBookTests.cpp", "CrossBookSaveTests.cpp", "DemoPlaythroughTests.cpp"]
 art = ["SourceArt/Growing/SM_Clone.glb", "SourceArt/Growing/SM_Plant_Male.glb"]
 
 [[system]]

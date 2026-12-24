@@ -179,6 +179,7 @@ namespace SimTest
 			Pot.LampBurnDistanceCm = 20.f;
 			Pot.LampHeightAboveSoilCm = 80.f;
 			Pot.bLampOn = true;
+			Pot.Line = { { "Cross1", 2 }, { "QuietNeighbor", 1 }, 5 };
 			return Pot;
 		}
 
@@ -195,6 +196,7 @@ namespace SimTest
 			Tray.Batch.Sweat = 0.5f;
 			Tray.Batch.SweatInside = 1.5f;
 			Tray.Batch.bAired = true;
+			Tray.ProductKey = "Cross1";
 			return Tray;
 		}
 

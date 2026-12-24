@@ -55,7 +55,7 @@ Plumber_Jars_02,Plumber_Jars,Text,Plumber,"open the lid once a day. if the buds 
 Plumber_Jars_03,Plumber_Jars,Text,Plumber,"you can. it's worth less now and more later. that's this whole class, by the way",Plumber_Jars_05,,,,,,,,,,,4,
 Plumber_Jars_04,Plumber_Jars,Text,Plumber,till it smells like something you'd buy. then a little longer,Plumber_Jars_05,,,,,,,,,,,4,
 Plumber_Jars_05,Plumber_Jars,Text,Plumber,rule 12. anybody can grow it. the money's in the waiting,,,,,,,,,,,,4,
-Plumber_Tent_01,Plumber_Tent,Text,Plumber,"two plants. look at you. that's not a closet anymore, that's a payroll",Plumber_Tent_02,,,,,,,,,Gear.Installed.GrowTent_2x4,,4,The second plant slot (idea #276).
+Plumber_Tent_01,Plumber_Tent,Text,Plumber,"a tent. look at you. that's not a closet anymore, that's a payroll",Plumber_Tent_02,,,,,,,,,Gear.Installed.GrowTent_2x4,,4,Room for more plants (idea #276).
 Plumber_Tent_02,Plumber_Tent,Text,Plumber,"the tent leaks light, though. you've got a window. so does everybody across the street. buy a curtain",,,,,,,,,,,,4,
 Plumber_Test_01,Plumber_Test,Text,Plumber,she's got you testing the water now? i've got a faucet and a dream,Plumber_Test_02,,,,,,,,,Gear.Installed.Kit_pH,,4,The pH kit (idea #290). He knows it works. He'd rather not say so.
 Plumber_Test_02,Plumber_Test,Text,Plumber,...what color was it,,,,,,,,,,,,4,
