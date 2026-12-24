@@ -453,6 +453,8 @@ namespace Proto
 		void AddBranches(const FTray& Tray);         // a fresh harvest, all in the basket
 		void RebuildBranches();                      // after a load
 		void HangAll(const std::string& Clipped);    // tells each hanging batch its rail and how much of it touches
+		void JarHarvest(FTray& Tray);                // the whole of it is in: it moves to its jar
+		void ClampPour(FTray& Tray);                 // after a bag came out of a half poured tray
 		void SettlePanNow();                         // the scale never shows buds that dried away
 		bool Touches(const std::string& Key, std::size_t Index) const;
 		ESpot SpotOf(const FTray& Tray, const FSprig& Sprig) const; // where the page shows it

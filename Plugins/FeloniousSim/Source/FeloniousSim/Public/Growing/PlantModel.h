@@ -504,6 +504,7 @@ namespace PlantSim
 	// Hangs a drying batch: on the line, or on the rail by the lamp, with a share of its branches
 	// touching (0 to 1). Can be done again to move it. False, and nothing changes, for a jarred
 	// batch or a share that isn't a real number.
+	// Leaves a trace in DryingHours, so a saved batch shows it has been hung.
 	bool HangBatch(FBatch& Batch, const FRules& Rules, bool bOnRail, float TouchingShare);
 
 	// What a stem of a hanging batch does when bent.

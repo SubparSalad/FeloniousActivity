@@ -914,6 +914,7 @@ namespace Proto
 			OwnBagSealed(Sealed.Number);
 		}
 		Cue(FJson().Object().Str("cue", "BagSealed").Int("number", Sealed.Number).Close().Text());
+		ClampPour(*Tray);
 		Saved();
 	}
 

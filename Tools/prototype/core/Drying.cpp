@@ -483,16 +483,37 @@ namespace Proto
 			return;
 		}
 		// The last of it: the harvest is in its jar.
-		R.Drying[Tray->Key].Poured = 0.f;
-		PlantSim::MoveToJar(Tray->Batch, *W.PlantRules);
-		Log(SessionSim::TrayJarred(Tray->Key));
-		if (R.bPourLidOff && PlantSim::SetLid(Tray->Batch, *W.PlantRules, true))
+		JarHarvest(*Tray);
+		Saved();
+	}
+
+	void FGame::JarHarvest(FTray& Tray)
+	{
+		R.Drying[Tray.Key].Poured = 0.f;
+		PlantSim::MoveToJar(Tray.Batch, *W.PlantRules);
+		Log(SessionSim::TrayJarred(Tray.Key));
+		if (R.bPourLidOff && PlantSim::SetLid(Tray.Batch, *W.PlantRules, true))
 		{
-			Log(SessionSim::JarLid(Tray->Key, true));
+			Log(SessionSim::JarLid(Tray.Key, true));
 		}
 		R.bPourLidOff = false;
 		SettlePanNow();
-		Saved();
+	}
+
+	void FGame::ClampPour(FTray& Tray)
+	{
+		const auto Look = R.Drying.find(Tray.Key);
+		if (Look == R.Drying.end() || !(Look->second.Poured > 0.f))
+		{
+			return;
+		}
+		// A bag may have come out of what was already poured: the jar has no more than there is.
+		const float Loose = LooseGrams(Tray);
+		Look->second.Poured = Loose < Crumbs ? 0.f : std::min(Look->second.Poured, Loose);
+		if (Look->second.Poured > 0.f && Loose - Look->second.Poured <= PourDone)
+		{
+			JarHarvest(Tray);
+		}
 	}
 
 	// lid <jar> on|off
@@ -544,9 +565,13 @@ namespace Proto
 			const bool bHung = IsHanging(Tray) && std::any_of(Sprigs.begin(), Sprigs.end(), OnRail);
 			if (bHung || Tray.Batch.Stage == PlantSim::EBatchStage::Curing)
 			{
-				// The rail by the lamp is quicker by the batch's own memory of where it hangs.
-				PlantSim::AdvanceBatchGameHour(Tray.Batch, *W.PlantRules, 1.f);
-				Log(SessionSim::TrayHours(Tray.Key, 1, 1.f), Now(), 0);
+				// What waits in the basket doesn't dry, so a harvest dries by the share of it that is out.
+				// The log carries that share, and a replay dries by it. The rail by the lamp is quicker
+				// by the batch's own memory of where it hangs.
+				const auto Out = std::count_if(Sprigs.begin(), Sprigs.end(), [](const FSprig& Any) { return Any.Spot != ESpot::Basket; });
+				const float Share = bHung ? static_cast<float>(Out) / static_cast<float>(Sprigs.size()) : 1.f;
+				PlantSim::AdvanceBatchGameHour(Tray.Batch, *W.PlantRules, Share);
+				Log(SessionSim::TrayHours(Tray.Key, 1, Share), Now(), 0);
 			}
 		}
 		SettlePanNow();
@@ -695,6 +720,10 @@ namespace Proto
 				Holds = Down == nullptr && IsHanging(Tray) && HarvestNumber(Tray) == Empty ? Tray.HarvestGrams : Holds;
 			}
 			Json.Object().Int("id", Empty).Fixed("grams", Poured, 1).Fixed("holds", Holds, 1).Bool("lidOff", R.bPourLidOff).Str("sign", Sign);
+			if (Poured > 0.f)
+			{
+				Json.Bool("pouring", true); // the one being filled: a jar with less than it holds may be done
+			}
 			Json.Fixed("damp", 0.0, 3).Bool("aired", false).Str("smell", Smell(Sign, Jarred, Poured > 0.f && Moldy(Jarred)));
 			Json.Fixed("fog", !R.bPourLidOff && std::string(Sign) == "fog" ? 0.5 : 0.0, 3).Close();
 		};

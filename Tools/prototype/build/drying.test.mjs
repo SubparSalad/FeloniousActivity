@@ -19,7 +19,7 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const load = (name) => import(pathToFileURL(`${folder}/${name}`));
 const { loadCore } = await load('core.js');
 const { createDrying, cutWarning, CUT_WORDS } = await load('drying.js');
-const { nextGoal } = await load('goals.js');
+const { nextGoal, waysToFill, canFill } = await load('goals.js');
 const { reasonText } = await load('words.js');
 const core = await loadCore({ engine: process.argv[3] });
 
@@ -80,6 +80,23 @@ const own = () => view.trays.find((t) => t.kind === 'harvest' && !t.key.startsWi
 const hang = () => branches().filter((b) => b.place === 'basket').forEach((b, i) => send(`clip ${b.id} line ${80 + i * 200}`));
 const takeDown = () => branches().filter((b) => b.place === 'line').forEach((b) => send(`down ${b.id}`));
 const goal = () => nextGoal({ view, core, rules: core.rules, page: { held: '', toggles: false, pouring: false, canAt: 'table' } });
+const reopen = (save) => { const reply = take(core.importSave(save)); check(reply.ok, `the save didn't load: ${reply.why}`); };
+const ownJar = () => view.drying.jars.at(-1).id === 3 ? 2 : view.drying.jars.at(-1).id; // the Plumber's is jar 1, yours is jar 2
+// Your own harvest dried and in the tray, the Plumber's still on the line, and half of yours poured.
+function pourHalf() {
+  reopen(cutSave);
+  hang();
+  night();
+  branches().slice(1).forEach((b) => send(`down ${b.id}`));
+  const empty = view.drying.jars.find((v) => !v.grams);
+  send(`fill ${empty.id} ${(empty.holds / 2).toFixed(3)}`);
+}
+function bag(size) {
+  send(`tray ${own()}`);
+  send(`size ${size}`);
+  for (let i = 0; i < 200 && view.scale.reading < view.scale.targetGrams - 0.05; i += 1) send(view.scale.targetGrams - view.scale.reading > 0.7 ? 'add handful' : 'add crumb');
+  send('seal');
+}
 
 // ---- The room, as main.js builds it, with scenes that have nothing of their own
 
@@ -96,6 +113,7 @@ function room() {
 // ---- The steps of the first half
 
 let cutSave = '';
+let partSave = '';
 const steps = {
   'before the cut the pot says the buds come off wet, and when to cut'() {
     newRun(7);
@@ -180,6 +198,89 @@ const steps = {
     send(`offer ${view.bags[0].number}`);
     if (view.door.caller?.offerCents) send('middle'); // a haggle is met halfway
     check(view.jar.cents > before, 'sold');
+  },
+  'a jar says when it is being poured into, and one partly bagged isn’t'() {
+    pourHalf();
+    const id = view.drying.jars.find((j) => j.pouring)?.id;
+    check(id === ownJar(), `the jar being filled says so: ${JSON.stringify(view.drying.jars)}`);
+    send(`fill ${id} ${jar(id).holds}`);
+    check(view.drying.jars.every((j) => !j.pouring), 'a filled jar is done');
+    bag('Eighth');
+    check(jar(id).grams < jar(id).holds - 0.5 && !jar(id).pouring, 'bagging out of it doesn’t make it one to pour into');
+    partSave = core.exportSave();
+  },
+  'bags sealed out of a half poured tray leave the jar no more than there is'() {
+    pourHalf();
+    const id = ownJar();
+    send(`fill ${id} ${(jar(id).holds * 0.95 - jar(id).grams).toFixed(3)}`);
+    const whole = jar(id).holds;
+    bag('Eighth');
+    check(jar(id).grams <= whole - 3.4, `${jar(id).grams} g in the jar of ${whole} g, with an eighth in a bag`);
+    check(!jar(id).pouring && view.drying.tray.grams === 0, 'nothing is left to pour, so the harvest is in its jar');
+    refused(`fill ${id} 1`, 'JarFull');
+    takeDown();
+    const next = view.drying.jars.find((j) => j.grams === 0);
+    send(`fill ${next.id} ${next.holds + 0.2}`);
+    check(jar(next.id).grams > 0, 'and the next harvest gets its jar');
+  },
+  'a save made right after hanging keeps the branches on the line'() {
+    reopen(cutSave);
+    hang();
+    const hours = view.clock.hour;
+    reopen(core.exportSave());
+    check(view.clock.hour === hours && branches().every((b) => b.place === 'line' && !b.touching.length), `after loading they are ${places()}`);
+    night();
+    check(branches().slice(1).every((b) => b.dryness > 0.5), 'and they dry');
+  },
+  'a harvest dries by the share of its branches that are out of the basket'() {
+    const after = (count) => {
+      reopen(cutSave);
+      branches().slice(1, 1 + count).forEach((b, i) => send(`clip ${b.id} line ${80 + i * 200}`));
+      const hour = view.clock.hour;
+      until(() => view.clock.hour !== hour, 'an hour', 1000);
+      until(() => view.clock.hour === (hour + 3) % 24, 'three hours', 1000);
+      return branches()[1].dryness;
+    };
+    const all = after(4);
+    const one = after(1);
+    const two = after(2);
+    check(all > 0 && Math.abs(one - all / 4) < 0.005 && Math.abs(two - all / 2) < 0.005, `after the same hours: ${one} with one, ${two} with two, ${all} with all four`);
+  },
+  'a damp jar is not offered for bagging'() {
+    reopen(cutSave);
+    hang();
+    takeDown();
+    for (const j of [0, 1]) {
+      const empty = view.drying.jars.find((v) => !v.grams);
+      send(`fill ${empty.id} ${empty.holds + 0.2}`);
+    }
+    check(view.trays.filter((t) => t.kind === 'harvest').every((t) => t.damp), `the trays say they are damp: ${JSON.stringify(view.trays.map((t) => [t.key, t.damp]))}`);
+    const order = { id: 1, customer: core.rules.contacts[0].row, package: 'Eighth', status: 'Accepted', visitMinute: view.clock.minute + 120 };
+    const without = { ...view, trays: view.trays.filter((t) => t.kind !== 'stash'), scale: { ...view.scale, tray: '' }, orders: [order] };
+    check(!waysToFill(without, core.rules.packages, [order]).has(order.id), 'no way to fill an order out of damp jars');
+    check(!canFill({ ...without, orders: [] }, core.rules.packages, order), 'nor to say yes to one');
+  },
+  'a moldy bag says so, and the strip stops offering it'() {
+    reopen(cutSave);
+    hang();
+    takeDown();
+    const first = view.drying.jars.find((v) => !v.grams);
+    send(`fill ${first.id} ${first.holds + 0.2}`); // the Plumber's
+    const id = ownJar();
+    send(`fill ${id} ${jar(id).holds + 0.2}`);     // and your own, far too wet
+    for (let i = 0; i < 3; i += 1) night();
+    send(`lid ${id} off`);
+    for (let i = 0; i < 12 && view.trays.find((t) => t.key === own()).damp; i += 1) night();
+    bag('Eighth');
+    const made = view.bags.at(-1);
+    check(made.moldy, `the bag of it says nothing: ${JSON.stringify(made)}`);
+    const order = { id: 1, customer: core.rules.contacts[0].row, package: 'Eighth', status: 'Accepted', visitMinute: view.clock.minute + 120 };
+    const only = { ...view, trays: [], bags: [made], orders: [order] };
+    check(!waysToFill(only, core.rules.packages, [order]).has(order.id), 'a refused bag fills no order');
+    check(!canFill({ ...only, orders: [] }, core.rules.packages, order), 'nor is it one to say yes with');
+    const door = { ...only, door: { open: true, knocking: false, caller: { customer: order.customer, order: 1, package: 'Eighth', status: 'AtDoor' } } };
+    const said = nextGoal({ view: door, core, rules: core.rules, page: { held: `bag:${made.number}`, heldBag: made.number, canAt: 'table' } });
+    check(said.key === 'short', `at the door the strip says ${said.key}: ${said.text}`);
   },
   'the Plumber leaves a branch on day 2, and the page says so'() {
     newRun(11);
@@ -356,6 +457,56 @@ async function drive(address, url) {
     await wait(800);
     await back();
     check(await page(`window.fa.open !== 'jars' && window.fa.view.phase === 'awake'`), 'Back goes back to the room');
+  });
+
+  await run('by touch: a jar that was bagged from is no jar to pour into', async () => {
+    await page(`window.fa.take(window.fa.core.importSave(${JSON.stringify(partSave)}))`);
+    await page(`(() => { const g = window.fa.game; for (const b of window.fa.view.drying.line.branches.filter((b) => b.place === 'line')) g.send('down ' + b.id); })()`);
+    await page(`window.fa.game.send('lid 2 off')`);
+    const open = async () => {
+      await tap('#spotstrip [data-spot="table"]');
+      await tap('[data-thing="jars"] rect');
+      await when(`window.fa.open === 'jars'`, 'the jars');
+      await wait(800);
+    };
+    await open();
+    await tap('.jars-shelf [data-jar="2"]'); // the one bagged from
+    await back();
+    await open();
+    const empty = await page('window.fa.view.drying.jars.find((j) => !j.grams).id');
+    check((await state('jars')).picked === empty, `jar ${(await state('jars')).picked} is picked, and the empty one is ${empty}`);
+    await tap('.jars-shelf [data-jar="2"]');
+    await wait(800);
+    const s = await state('jars');
+    const pours = (log) => log.filter((entry) => entry === 'Pour').length;
+    await touch('touchStart', s.points.tray);
+    for (let i = 1; i <= 10; i += 1) { await touch('touchMove', { x: s.points.tray.x, y: s.points.tray.y - 15 * i }); await wait(30); }
+    await wait(900);
+    const poured = await state('jars');
+    await touch('touchEnd');
+    check(!poured.flying && pours(poured.log) === pours(s.log), 'nothing pours into it');
+    await back();
+  });
+
+  await run('by touch: a branch that goes while it is on the scale breaks nothing', async () => {
+    await page(`window.fa.take(window.fa.core.importSave(${JSON.stringify(cutSave)}))`);
+    await page(`(() => { const g = window.fa.game; window.fa.view.drying.line.branches.forEach((b, i) => g.send('clip ' + b.id + ' line ' + (80 + i * 200))); })()`);
+    await tap('#spotstrip [data-spot="bed"]');
+    await tap('[data-thing="line"] rect');
+    await when(`window.fa.open === 'line'`, 'the drying line');
+    await tap('.dryline [data-mode="weigh"]');
+    await wait(600);
+    let s = await state('line');
+    await drag(s.hung[1], s.pan);
+    await when('window.fa.screens.line.state.pan.settled', 'the scale to settle');
+    s = await state('line');
+    const before = errors.length;
+    // As when a friend jars it: it is gone from what the screen reads.
+    await page(`(() => { const list = window.fa.view.drying.line.branches; list.splice(list.findIndex((b) => b.id === ${s.pan.on}), 1); })()`);
+    await wait(600);
+    await state('line');
+    check(errors.length === before, `the page threw: ${errors[before]}`);
+    await back();
   });
 
   check(!errors.length, `the page threw: ${errors[0]}`);

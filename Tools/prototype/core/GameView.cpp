@@ -141,6 +141,10 @@ namespace Proto
 				// A harvest on the line or in the basket has nothing for the scale: its weight is on the drying screen.
 				const bool bHanging = IsHanging(Tray);
 				Json.Str("where", bHanging ? "drying" : Tray.bOnTable ? "table" : "closet").Fixed("grams", bHanging ? 0.f : LooseGrams(Tray), 1);
+				if (CutsWet())
+				{
+					Json.Bool("damp", IsDamp(Tray)); // too wet to bag
+				}
 				Json.Raw("story", BudJson(Tray, W.PackageByGrams(LookBagGrams), true)).Close();
 			}
 			Part("trays", Json.Close().Text());
@@ -167,7 +171,13 @@ namespace Proto
 				const int Package = W.PackageByGrams(Bag.Bag.TargetGrams);
 				Json.Object().Int("number", Bag.Number).Str("product", Product(Bag.bStash));
 				Json.Str("size", Package < 0 ? "" : Setup().PackageSizes[static_cast<std::size_t>(Package)].Name);
-				Json.Str("from", TellsBuds() ? Bag.From : "").Str("grade", TellsBuds() ? GradeWord(Bag.Bag.Quality.Grade) : "").Close();
+				Json.Str("from", TellsBuds() ? Bag.From : "").Str("grade", TellsBuds() ? GradeWord(Bag.Bag.Quality.Grade) : "");
+				// As the door would judge it (EconomySim::OfferBag).
+				if (Setup().Rules.RefuseBelowSafety > 0.f && !(Bag.Bag.Quality.Safety >= Setup().Rules.RefuseBelowSafety))
+				{
+					Json.Bool("moldy", true);
+				}
+				Json.Close();
 			}
 			Part("bags", Json.Close().Text());
 		}

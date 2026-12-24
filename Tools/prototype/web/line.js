@@ -503,7 +503,7 @@ export function createLine(game) {
   function drawPan(layer) {
     const spot = panSpot();
     const b = onPan && branchOf(onPan.id);
-    const shown = onPan?.settled ? b.grams : Math.max(0, read.x);
+    const shown = onPan?.settled ? b?.grams ?? 0 : Math.max(0, read.x);
     const art = scaleArt(shown, !!onPan?.settled);
     const plate = (art.match(/<ellipse[^>]*\/>/) || [''])[0];
     const aim = held ? '<ellipse cx="0" cy="-33" rx="42" ry="11" fill="none" stroke="#f2b134" stroke-dasharray="4 3"/>' : '';
@@ -850,7 +850,7 @@ export function createLine(game) {
     };
     if (there) home(); else glide(r, from, home);
     queueMicrotask(() => { // by now the view has it
-      say(branchOf(id).touching.length ? 'Touching. The leaves tangle' : rail === 'lamp' ? 'Clipped by the lamp' : 'Clipped, with room');
+      say(branchOf(id)?.touching.length ? 'Touching. The leaves tangle' : rail === 'lamp' ? 'Clipped by the lamp' : 'Clipped, with room');
     });
     return true;
   }
@@ -953,7 +953,7 @@ export function createLine(game) {
   }
 
   function weighed(id, before) {
-    const grams = branchOf(id).grams;
+    const grams = branchOf(id)?.grams ?? 0;
     say(!before ? 'Written on its tag' : grams < before.grams - 0.05 ? 'Lighter than its tag' : 'Same as its tag');
   }
 
@@ -968,7 +968,7 @@ export function createLine(game) {
     read.v = 0;
     glide(rec(id), from, () => {
       load.landed = true;
-      if (!calm()) pan.v += 40 + branchOf(id).grams * 10;
+      if (!calm()) pan.v += 40 + (branchOf(id)?.grams ?? 0) * 10;
       fx('Settle', 'Small');
     });
     return true;
@@ -982,7 +982,7 @@ export function createLine(game) {
     return {
       move(q) {
         if (!going) {
-          if (Math.hypot(q.x - p.x, q.y - p.y) < 14) return;
+          if (!branchOf(id) || Math.hypot(q.x - p.x, q.y - p.y) < 14) return; // gone: a friend jarred it
           press = 0;
           lift();
           going = carry(branchOf(id), p, drop, () => {}, true);
@@ -1026,7 +1026,7 @@ export function createLine(game) {
     level = false;
     glide(rec(id), from, () => {
       if (onHook !== load) return;
-      if (!calm()) beam.v -= 30 + branchOf(id).grams * 3;
+      if (!calm()) beam.v -= 30 + (branchOf(id)?.grams ?? 0) * 3;
       fx('Clink', 'Small');
       slide(rider);
     });
@@ -1427,7 +1427,7 @@ export function createLine(game) {
         hung: view.line.branches.filter((b) => whereIs(b) === 'hung').map((b) => { const q = hungPoint(b); return { id: b.id, ...page(q.x, q.y + geo.long * 0.45) }; }),
         basket: mode === 'hang' ? waiting.map((b, i) => { const q = basketSpot(i, waiting.length); return { id: b.id, ...page(q.x, q.y + q.tall * 0.3) }; }) : [],
         preview: [...preview],
-        pan: { ...page(panSpot().x, panSpot().y), on: onPan?.id ?? null, settled: !!onPan?.settled, reading: onPan?.settled ? branchOf(onPan.id).grams : Math.round(read.x * 10) / 10 },
+        pan: { ...page(panSpot().x, panSpot().y), on: onPan?.id ?? null, settled: !!onPan?.settled, reading: onPan?.settled ? branchOf(onPan.id)?.grams ?? 0 : Math.round(read.x * 10) / 10 },
         beam: { r0: box.left + s.r0, r1: box.left + s.r1, y: box.top + s.y + 16, hook: page(s.hook, s.y + 30), most: MOST_GRAMS, value: rider, level, on: onHook?.id ?? null },
         tray: page(traySpot().x, traySpot().y),
         falling: falls.length,

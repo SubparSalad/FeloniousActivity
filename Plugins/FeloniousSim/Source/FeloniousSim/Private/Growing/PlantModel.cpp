@@ -883,6 +883,12 @@ namespace PlantSim
 		}
 		Batch.bOnRail = bOnRail;
 		Batch.Touching = Clamp01(TouchingShare);
+		// So a save made before the first hour passes still knows it was hung. Far too small to
+		// count: the first hour added to it gives exactly one hour.
+		if (!(Batch.DryingHours > 0.f))
+		{
+			Batch.DryingHours = 1e-20f;
+		}
 		return true;
 	}
 

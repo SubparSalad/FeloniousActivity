@@ -55,6 +55,7 @@ const FEEL = {
   fog: 'Squelches, and stays squashed.',
 };
 const FULL_WORDS = 'Full. No room for more.';
+const DONE_WORDS = 'This jar has its harvest. Use an empty one.';
 const SWEATING = 'Still sweating. A quick lift won’t clear it.';
 const TONES = ['#6f9355', '#7da262', '#628549'];
 
@@ -198,7 +199,7 @@ export function createJars(game) {
 
   // The jar to stand at: one half poured, else an empty one while the tray has buds, else the first with buds.
   function pickJar() {
-    const half = view.jars.find((v) => v.grams > 0 && v.grams < holds(v) - 0.05);
+    const half = view.jars.find((v) => v.pouring); // less than it holds can also mean bagged from, or dried out
     const empty = view.jars.find((v) => !v.grams);
     const full = view.jars.find((v) => v.grams > 0);
     const want = half || (view.tray.grams > 0.05 ? empty || full : full || empty) || view.jars[0];
@@ -239,7 +240,7 @@ export function createJars(game) {
     const fill = ways.fill === 'tip' ? 'Drag the tray up to pour.' : 'Flick bud from the tray into the jar.';
     if (!v.grams) return view.tray.grams > 0.05 ? fill : 'Nothing to jar. Take a branch down first.';
     const squeeze = ways.squeeze === 'pinch' ? 'Pinch a bud in the jar.' : 'Hold a bud in the jar.';
-    if (view.tray.grams > 0.05 && v.grams < holds(v) - 0.05) return fill;
+    if (view.tray.grams > 0.05 && v.pouring) return fill;
     return v.sign === 'crisp' ? `${squeeze.slice(0, -1)}, or lid on.` : 'Sweaty? Leave the lid off a while.';
   }
 
@@ -443,7 +444,9 @@ export function createJars(game) {
 
   // ---------- Filling ----------
 
-  const room = () => holds(jarView()) - jar().grams - (flying.length + held.length) * budGrams();
+  // A jar with its harvest takes no more, however much has come out of it since.
+  const done = (v) => v.grams > 0 && !v.pouring;
+  const room = () => (done(jarView()) ? 0 : holds(jarView()) - jar().grams - (flying.length + held.length) * budGrams());
   const trayLeft = () => trayGrams - (flying.length + held.length) * budGrams();
 
   function traySlot(i) {
@@ -1074,7 +1077,7 @@ export function createJars(game) {
     if (onTray(p)) {
       if (capped) { nag('The lid’s on. Open it first.'); return; }
       if (trayGrams < 0.05) { nag('The tray is empty.'); return; }
-      if (room() < 0.05) { nag(FULL_WORDS); return; }
+      if (room() < 0.05) { nag(jarView().grams < holds(jarView()) - 0.05 ? DONE_WORDS : FULL_WORDS); return; }
       say('');
       if (ways.fill === 'tip') {
         gesture = { kind: 'tip', id: event.pointerId, y: p.y, rattled: false };
@@ -1669,7 +1672,7 @@ export function createJars(game) {
       if (measure()) jars = new Map();
       if (!g) return;
       // The jar last stood at stays picked, unless it's full and the tray wants another.
-      if (view.tray.grams > 0.05 && jarView() && jarView().grams >= holds(jarView()) - 0.05) pickJar();
+      if (view.tray.grams > 0.05 && jarView() && done(jarView())) pickJar();
       sync();
       for (const [id, mine] of jars) mine.fog = jarView(id).fog;
       say('');
