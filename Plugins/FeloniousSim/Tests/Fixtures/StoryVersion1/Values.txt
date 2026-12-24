@@ -1,7 +1,8 @@
-Story: Played entries = 3
+Story: Played entries = 4
 Story: Played[0] = "Tut_MoveIn"
 Story: Played[1] = "Doreen_Door"
 Story: Played[2] = "Plumber_Front"
+Story: Played[3] = "Pruitt_Welcome"
 Story: Flags entries = 2
 Story: Flags[0] = "Story.Tutorial.Started"
 Story: Flags[1] = "Story.Doreen.Friendly"

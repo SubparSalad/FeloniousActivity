@@ -2,6 +2,8 @@
 
 #include "Saving/StorySaveSections.h"
 
+#include <set>
+
 namespace SaveSim
 {
 	namespace
@@ -17,6 +19,10 @@ namespace SaveSim
 		constexpr std::uint16_t RowField = 2;
 		constexpr std::uint16_t AwaitingField = 3;
 		constexpr std::uint16_t ThenField = 4;
+
+		// What a number in the section can be.
+		constexpr std::int32_t MostScenes = 2000000000; // room to count on from without overflowing
+		constexpr std::int32_t LastDay = 2000000;
 	}
 
 	FSection WriteStory(const StorySim::FStoryState& Story)
@@ -62,6 +68,8 @@ namespace SaveSim
 		StorySim::FStoryState Story;
 		bool bWhole = In.ReadInt32(StartedField, Story.ScenesStarted);
 		In.ReadInt32(ToldDayField, Story.ToldDay);
+		bWhole = bWhole && Story.ScenesStarted >= 0 && Story.ScenesStarted <= MostScenes && Story.ToldDay >= 0 && Story.ToldDay <= LastDay;
+		std::set<std::int32_t> Numbers;
 		Story.Played = In.ReadStrings(PlayedField);
 		Story.Flags = In.ReadStrings(FlagField);
 		Story.Told = In.ReadStrings(ToldField);
@@ -72,7 +80,8 @@ namespace SaveSim
 			Entry.ReadString(RowField, Running.Row);
 			Entry.ReadBool(AwaitingField, Running.bAwaitingAnswer);
 			Running.Then = Entry.ReadStrings(ThenField);
-			bWhole = bWhole && Entry.IsValid() && !Running.Row.empty();
+			// A conversation's number is one that was given out, and no other's.
+			bWhole = bWhole && Entry.IsValid() && !Running.Row.empty() && Running.Id >= 1 && Running.Id <= Story.ScenesStarted && Numbers.insert(Running.Id).second;
 			Story.Running.push_back(Running);
 		}
 		if (!bWhole)

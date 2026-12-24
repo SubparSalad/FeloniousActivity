@@ -25,8 +25,8 @@ namespace StorySim
 		return std::any_of(Choices.begin(), Choices.end(), [](const FSceneChoice& Choice) { return !Choice.Text.empty(); });
 	}
 
-	FSceneBook::FSceneBook(const std::vector<FSceneLine>& All, int DemoVersion, std::vector<std::string> VisitScenes)
-		: Visits(std::move(VisitScenes))
+	FSceneBook::FSceneBook(const std::vector<FSceneLine>& All, int DemoVersion, std::vector<std::string> NotOnEvents)
+		: Held(std::move(NotOnEvents))
 	{
 		std::copy_if(All.begin(), All.end(), std::back_inserter(Lines), [DemoVersion](const FSceneLine& Line) { return Line.Version <= DemoVersion; });
 	}
@@ -79,6 +79,14 @@ namespace StorySim
 		return CanStart(Story, Scene, HasFlag) ? Open(Story, { FirstOf(Scene) }) : 0;
 	}
 
+	void FSceneBook::Miss(FStoryState& Story, std::string_view Scene) const
+	{
+		if (!Contains(Story.Played, Scene))
+		{
+			Story.Played.emplace_back(Scene);
+		}
+	}
+
 	int FSceneBook::OnEvent(FStoryState& Story, std::string_view Event, int Day, const FHasFlag& HasFlag) const
 	{
 		// Every OnlyIf is read now, before any of these scenes plays a line.
@@ -86,7 +94,7 @@ namespace StorySim
 		for (const FSceneLine& Line : Lines)
 		{
 			// StartsOn is on a scene's first row only.
-			if (!Line.StartsOn.empty() && Line.StartsOn == Event && Line.Day <= Day && !Contains(Visits, Line.Scene) && CanStart(Story, Line.Scene, HasFlag))
+			if (!Line.StartsOn.empty() && Line.StartsOn == Event && Line.Day <= Day && !Contains(Held, Line.Scene) && CanStart(Story, Line.Scene, HasFlag))
 			{
 				Firsts.push_back(&Line);
 			}
@@ -167,6 +175,18 @@ namespace StorySim
 		if (Line->HasChoices())
 		{
 			Running->bAwaitingAnswer = true;
+			// At the door and on a call they stand waiting, so whatever comes next waits too. A text
+			// can sit unread for days: the scenes behind it go on by themselves.
+			if (Line->Channel != "Door" && Line->Channel != "Call" && !Running->Then.empty())
+			{
+				FRunningScene Behind;
+				Behind.Then.swap(Running->Then);
+				if (MoveOn(Behind, ""))
+				{
+					Behind.Id = ++Story.ScenesStarted;
+					Story.Running.push_back(Behind); // Running is no use after this
+				}
+			}
 		}
 		else if (!MoveOn(*Running, Line->Next))
 		{
@@ -175,10 +195,10 @@ namespace StorySim
 		return Line;
 	}
 
-	bool FSceneBook::Choose(FStoryState& Story, int Conversation, int Choice) const
+	bool FSceneBook::Choose(FStoryState& Story, int Conversation, std::string_view Row, int Choice) const
 	{
 		const auto Running = FindRunning(Story, Conversation);
-		if (Running == Story.Running.end() || !Running->bAwaitingAnswer || Choice < 0 || Choice >= ChoiceCount)
+		if (Running == Story.Running.end() || !Running->bAwaitingAnswer || Running->Row != Row || Choice < 0 || Choice >= ChoiceCount)
 		{
 			return false;
 		}

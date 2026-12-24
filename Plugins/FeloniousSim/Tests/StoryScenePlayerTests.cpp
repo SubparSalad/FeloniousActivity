@@ -136,12 +136,13 @@ SIM_TEST("Story scenes: a scene plays from its first row, stops at a question an
 
 	FStoryState Story;
 	const int Id = Book.Start(Story, "Ask");
-	EXPECT_TRUE(Id != 0 && Book.Peek(Story, Id)->Row == "Ask_1" && !Book.Choose(Story, Id, 0), "it starts at the top, with nothing to answer yet");
+	EXPECT_TRUE(Id != 0 && Book.Peek(Story, Id)->Row == "Ask_1" && !Book.Choose(Story, Id, "Ask_1", 0), "it starts at the top, with nothing to answer yet");
 	EXPECT_TRUE(PlayOn(Book, Story, Id) == "Ask_1 Ask_2 " && Story.Running.size() == 1, "it stops at the question");
-	EXPECT_TRUE(!Book.Choose(Story, Id, -1) && !Book.Choose(Story, Id, 3) && !Book.Choose(Story, Id + 1, 0), "only an answer that is there counts");
+	EXPECT_TRUE(!Book.Choose(Story, Id, "Ask_2", -1) && !Book.Choose(Story, Id, "Ask_2", 3) && !Book.Choose(Story, Id + 1, "Ask_2", 0), "only an answer that is there counts");
+	EXPECT_TRUE(!Book.Choose(Story, Id, "Ask_1", 0) && Story.Running.front().Row == "Ask_2", "a tap on a question that has gone counts for nothing");
 	FStoryState Said = Story;
-	EXPECT_TRUE(Book.Choose(Story, Id, 2) && PlayOn(Book, Story, Id) == "Ask_4 " && Story.Running.empty(), "the third answer goes to its row, and the scene ends there");
-	EXPECT_TRUE(Book.Choose(Said, Id, 1) && Said.Running.empty(), "an answer that names no row ends it");
+	EXPECT_TRUE(Book.Choose(Story, Id, "Ask_2", 2) && PlayOn(Book, Story, Id) == "Ask_4 " && Story.Running.empty(), "the third answer goes to its row, and the scene ends there");
+	EXPECT_TRUE(Book.Choose(Said, Id, "Ask_2", 1) && Said.Running.empty(), "an answer that names no row ends it");
 	EXPECT_TRUE(Book.Start(Story, "Ask") == 0 && Book.Peek(Story, Id) == nullptr && Book.Step(Story, Id) == nullptr, "a scene plays once");
 }
 
@@ -185,6 +186,62 @@ SIM_TEST("Story scenes: two conversations wait side by side, and a row the table
 	Story.Running.back().Row = "Gone";
 	EXPECT_TRUE(Book.Peek(Story, Morning) != nullptr && Book.Peek(Story, Morning)->Row == "B_1" && PlayOn(Book, Story, Morning) == "B_1 ",
 		"a row a newer table no longer has goes on to the scene behind it");
+}
+
+SIM_TEST("Story scenes: a text waiting for an answer lets the scenes behind it play, somebody at the door doesn't")
+{
+	for (const char* Channel : { "Text", "Door", "Call" })
+	{
+		std::vector<FSceneLine> Lines = { Made("Ask", 1, "", "Knock"), Made("Ask", 2), Made("Next", 1, "", "Knock"), Made("Last", 1, "", "Knock") };
+		Lines[0].Channel = Channel;
+		Lines[0].Choices[0] = { "Deal", "Ask_2" };
+		const FSceneBook Book(Lines, 1);
+		FStoryState Story;
+		const int Id = Book.OnEvent(Story, "Knock", 1);
+		const std::string Shown = PlayOn(Book, Story, Id);
+		if (std::string(Channel) != "Text")
+		{
+			EXPECT_TRUE(Shown == "Ask_1 " && Story.Running.size() == 1 && Story.Running.front().Then.size() == 2, std::string(Channel) + " holds them back");
+			EXPECT_TRUE(Book.Choose(Story, Id, "Ask_1", 0) && PlayOn(Book, Story, Id) == "Ask_2 Next_1 Last_1 ", "and they play after the answer");
+			continue;
+		}
+		EXPECT_TRUE(Shown == "Ask_1 " && Story.Running.size() == 2 && Story.Running.back().Id != Id, "they go on as a conversation of their own");
+		const int Behind = Story.Running.back().Id;
+		EXPECT_TRUE(PlayOn(Book, Story, Behind) == "Next_1 Last_1 " && Story.Running.size() == 1, "which plays without the answer");
+		EXPECT_TRUE(Book.Choose(Story, Id, "Ask_1", 0) && PlayOn(Book, Story, Id) == "Ask_2 " && Story.Running.empty(), "and the question still takes one");
+	}
+}
+
+SIM_TEST("Story scenes: a visit nobody opened to is gone, and a run can leave a scene out of its events")
+{
+	const std::vector<FSceneLine> Lines = { Made("Visit", 1), Made("Hint", 1, "", "Rent.Paid") };
+	const FSceneBook Book(Lines, 1, { "Hint" });
+	FStoryState Story;
+	Book.Miss(Story, "Visit");
+	Book.Miss(Story, "Visit");
+	EXPECT_TRUE(Story.Played.size() == 1 && !Book.CanStart(Story, "Visit") && Book.Start(Story, "Visit") == 0, "a missed visit's scene never plays");
+	EXPECT_TRUE(Book.OnEvent(Story, "Rent.Paid", 7) == 0, "a scene the run leaves out doesn't start");
+}
+
+SIM_TEST("Story scenes: the moving-up ending's card comes even if its texts are never answered")
+{
+	const FSceneBook Book(ShippedScenes(), 6, VisitScenes());
+	FStoryState Story;
+	Story.Flags = { "Story.Lenny.PhotoKept" };
+	std::set<std::string> Shown;
+	Book.OnEvent(Story, "Story.MoveUp.Accepted", 14);
+	for (int Pass = 0; Pass < 100; ++Pass)
+	{
+		for (std::size_t Index = 0; Index < Story.Running.size(); ++Index)
+		{
+			const FSceneLine* Line = Book.Step(Story, Story.Running[Index].Id);
+			if (Line != nullptr)
+			{
+				Shown.insert(Line->Scene);
+			}
+		}
+	}
+	EXPECT_TRUE(Shown.count("End_MoveUp_Card") == 1 && Shown.count("End_MoveUp_LennyPhoto") == 1, "the card shows with the photo question still open");
 }
 
 SIM_TEST("Story scenes: version one's shipped scenes are the welcome note and three first knocks")
@@ -245,7 +302,7 @@ SIM_TEST("Story scenes: every shipped scene plays through, down every answer, an
 					for (int Choice = 0; Choice < StorySim::ChoiceCount; ++Choice)
 					{
 						FStoryState Answered = Story;
-						if (Book.Choose(Answered, Id, Choice))
+						if (Question != nullptr && Book.Choose(Answered, Id, Question->Row, Choice))
 						{
 							Open.push_back(Answered);
 						}
@@ -349,6 +406,25 @@ SIM_TEST("story save: a run comes back as it was, and a damaged one is refused")
 	Damaged.Running[0].Row.clear();
 	std::string Why;
 	EXPECT_TRUE(!SaveSim::ReadStory(SaveSim::WriteStory(Damaged), Out, Why) && !Why.empty() && Out.Running.empty(), "a conversation nowhere is refused");
+	const auto Refused = [](const std::string& What, const FStoryState& Story)
+	{
+		FStoryState Kept;
+		std::string Reason;
+		EXPECT_TRUE(!SaveSim::ReadStory(SaveSim::WriteStory(Story), Kept, Reason) && !Reason.empty(), What + " is refused");
+	};
+	Damaged = System::Example();
+	Damaged.Running[0].Id = 0;
+	Refused("a conversation numbered 0", Damaged);
+	Damaged.Running[0].Id = Damaged.Running[1].Id;
+	Refused("two with one number", Damaged);
+	Damaged.Running[0].Id = Damaged.ScenesStarted + 1;
+	Refused("a number never given out", Damaged);
+	Damaged = System::Example();
+	Damaged.ScenesStarted = 2000000001;
+	Refused("more scenes than can be counted on from", Damaged);
+	Damaged = System::Example();
+	Damaged.ToldDay = -1;
+	Refused("a day before the run", Damaged);
 	SaveSim::FSection Newer = SaveSim::WriteStory(System::Example());
 	++Newer.Version;
 	EXPECT_TRUE(!SaveSim::ReadStory(Newer, Out, Problem) && SaveSim::CurrentVersionOf(SaveSim::Section::Story) == SaveSim::StoryVersion, "a newer game's story is refused");

@@ -24,7 +24,7 @@ namespace SimTest::SaveSystem
 
 		static FSave Example()
 		{
-			return { { "Tut_MoveIn", "Doreen_Door", "Plumber_Front" }, { "Story.Tutorial.Started", "Story.Doreen.Friendly" },
+			return { { "Tut_MoveIn", "Doreen_Door", "Plumber_Front", "Pruitt_Welcome" }, { "Story.Tutorial.Started", "Story.Doreen.Friendly" },
 				{ { 2, "Doreen_Door_03", true, {} }, { 3, "Plumber_Front_01", false, { "Pruitt_Welcome" } } },
 				{ "Lenny_Personal_01", "Lenny_PersonalRare_02" }, 6, 3 };
 		}
@@ -86,7 +86,8 @@ namespace SimTest::SaveSystem
 				}
 				else
 				{
-					Log += Book().Choose(Save, Id, Dice.Below(2)) ? "answered;" : "nothing;";
+					const StorySim::FSceneLine* Asked = Book().Peek(Save, Id);
+					Log += Asked != nullptr && Book().Choose(Save, Id, Asked->Row, Dice.Below(2)) ? "answered;" : "nothing;";
 				}
 			}
 		}

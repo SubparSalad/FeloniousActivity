@@ -1,3 +1,4 @@
-story: Running[0].Id = -2147483648 to 2147483647
-story: ScenesStarted = -2147483648 to 2147483647
-story: ToldDay = -2147483648 to 2147483647
+story: Running[0].Id = 1 to 2
+story: Running[1].Id = 1 to 3
+story: ScenesStarted = 3 to 2000000000
+story: ToldDay = 0 to 2000000
