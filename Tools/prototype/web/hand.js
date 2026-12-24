@@ -3,7 +3,7 @@
 
 import * as art from './art.js';
 import { setHtml } from './dom.js';
-import { capital, escapeHtml } from './words.js';
+import { bagWeight, capital, escapeHtml } from './words.js';
 
 // What can be held besides a bag: its name, its drawing, how big to draw it, and the words
 // under the name.
@@ -39,7 +39,8 @@ export function createHand(app, bar, parts) {
       if (page.heldBag) {
         const bag = view.bags.find((b) => b.number === page.heldBag);
         name = bag.product;
-        more = capital(size(bag.size).displayName) + (bag.grade ? ` · ${bag.grade}` : '');
+        const { displayName, grams } = size(bag.size);
+        more = [capital(displayName), bagWeight(bag.grams, grams, rules.fairBagGrams), bag.grade].filter(Boolean).join(' · ');
         drawing_ = `<g transform="translate(0 20) scale(0.7)">${art.bag(bag.product, size(bag.size).displayName, 1, bag.grade)}</g>`;
       } else {
         const [words, picture, scale, hint] = items[page.held];
