@@ -214,6 +214,45 @@ namespace StorySim
 		return Said;
 	}
 
+	const FLine* FLineBook::OpenUp(FStoryState& Story, const FOpening& Opening) const
+	{
+		if (Opening.bFirstVisit || Opening.bLightBag || Story.ToldDay == Opening.Day)
+		{
+			return nullptr;
+		}
+		const auto IsTheMoment = [&Opening](std::string_view When)
+		{
+			return (When == "RentDay" && Opening.bRentDay) || (When == "LateNight" && Opening.bLateNight)
+				|| (When == "RecordPlaying" && Opening.bRecordPlaying) || (When == "OwnHarvest" && Opening.bOwnHarvest);
+		};
+		// The table's order is the order they open up in. A line that waits for its moment can be said
+		// from the step above it on, so nobody mentions the record before they've told you about it.
+		constexpr std::string_view Rare = "PersonalRare_";
+		const FLine* Next = nullptr;
+		for (const FLine& Line : Lines)
+		{
+			if (Line.Speaker != Opening.Speaker || std::find(Story.Told.begin(), Story.Told.end(), Line.Row) != Story.Told.end())
+			{
+				continue;
+			}
+			if (Line.Situation == "Personal")
+			{
+				Next = Next != nullptr ? Next : &Line;
+				break;
+			}
+			if (Next == nullptr && Line.Situation.starts_with(Rare) && IsTheMoment(std::string_view(Line.Situation).substr(Rare.size())))
+			{
+				Next = &Line;
+			}
+		}
+		if (Next != nullptr)
+		{
+			Story.Told.push_back(Next->Row);
+			Story.ToldDay = Opening.Day;
+		}
+		return Next;
+	}
+
 	const FLine* FLineBook::Find(std::string_view Row) const
 	{
 		const auto Found = std::find_if(Lines.begin(), Lines.end(), [Row](const FLine& Line) { return Line.Row == Row; });
