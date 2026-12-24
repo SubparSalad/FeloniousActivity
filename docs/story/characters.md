@@ -70,6 +70,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
   4. *The bad night* (version 3) lands on the day he sold the wrenches, and it's the knock he can't remember.
 - **What he buys.** A bag as soon as his check comes, and then again sooner than he should. More when it's raining. He takes what you've got and says thank you to it.
 - **At a glance.** Bald on top with a gray fringe, heavy eyebrows, faded blue windbreaker, a full paper bag on one arm, always leaning.
+- **Test voice.** Voice `rS8FITUClTnDZtMf4RWv` on ElevenLabs: American, a deep gravel from Pittsburgh, warm and tired. Designed from a description, not cloned from anybody.
 
 ### Kai
 
@@ -86,6 +87,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
   3. *Why it asks about you.* The robot rings Ash [by number](demo-story.md#what-version-three-needs) because Kai talked to it for three months, and mostly about you.
 - **What he buys.** On payday, in one go, usually "for a friend", who is also Kai. Likes anything that smells of fruit.
 - **At a glance.** Black hair pushed up by a helmet, a gap in his front teeth, gray hoodie with a dark square of loose threads, one trouser leg turned up, up on his toes.
+- **Test voice.** Voice `xDefO7cmQMhlg4MAqnOx` on ElevenLabs: American, from Philadelphia, very fast and breathless. Designed from a description, not cloned from anybody.
 
 ### Nadia
 
@@ -103,6 +105,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
   4. *Who hums.* When the power fails and the record stops, somebody behind the wall of 4C hums the rest. Nadia hums the same tune once, on your side of the chain, and stops.
 - **What she buys.** Less often than the others, and only the best. Pays the most per gram, asks for pine or earth, and never says what for. It's for her mother's hands.
 - **At a glance.** A black bob you could rule a line with, long dark plum coat, belted, a steel watch, standing exactly in the middle.
+- **Test voice.** Voice `FIkF9j6VX3iyYQASXsVU` on ElevenLabs: American, from Boston, husky and dry, precise and measured. Designed from a description, not cloned from anybody.
 
 ### Wren
 
