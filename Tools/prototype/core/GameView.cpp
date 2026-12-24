@@ -337,7 +337,8 @@ namespace Proto
 				{ return Other.Status == EconomySim::EOrderStatus::AtDoor || Other.Status == EconomySim::EOrderStatus::Haggling; });
 			const bool bSeen = R.bDoorOpen && Order != nullptr && Card != nullptr;
 			FJson Json;
-			Json.Object().Bool("open", R.bDoorOpen).Bool("knocking", !R.bDoorOpen && R.Caller != 0).Str("knock", !R.bDoorOpen && R.Caller != 0 ? KnockOf(R.Caller) : "");
+			Json.Object().Bool("open", R.bDoorOpen).Bool("knocking", !R.bDoorOpen && (R.Caller != 0 || ValWaiting()));
+			Json.Str("knock", R.bDoorOpen ? "" : R.Caller != 0 ? KnockOf(R.Caller) : ValWaiting() ? "Knock_Val" : "");
 			if (bSeen)
 			{
 				const bool bHaggling = Order->Status == EconomySim::EOrderStatus::Haggling;
@@ -384,6 +385,7 @@ namespace Proto
 			Json.Int("behind", bSeen ? static_cast<long long>(Waiting) - 1 : 0);
 			Part("door", Json.Close().Text());
 		}
+		Part("val", ValJson());
 
 		Part("jar", FJson().Object().Int("cents", R.Economy.Cash).Close().Text());
 
@@ -396,7 +398,13 @@ namespace Proto
 		{
 			FJson Json;
 			Json.Object().Str("prompt", IsNight() ? "Sleep" : "SleepUntilMorning").Bool("lit", MattressLit());
-			if (const EconomySim::FOrder* Next = NextVisitor())
+			const EconomySim::FOrder* Next = NextVisitor();
+			// Val on her way counts as somebody coming, if nobody is due before her.
+			if (W.Val.bEnabled && R.Val.Phase == BulkBuyerSim::EPhase::ToldYes && (!Next || R.Val.VisitMinute < Next->VisitMinute))
+			{
+				Json.Object("coming").Str("customer", "Val").Int("visitMinute", R.Val.VisitMinute).Close();
+			}
+			else if (Next)
 			{
 				Json.Object("coming").Str("customer", Setup().Customers[static_cast<std::size_t>(Next->Customer)].Name).Int("visitMinute", Next->VisitMinute).Close();
 			}

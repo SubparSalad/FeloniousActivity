@@ -14,7 +14,7 @@ import { seen, touched } from './seen.js';
 // is the host's alone, so a friend can't start a run over or speed the clock up.
 export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'packet', 'seed', 'feed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'less', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
-  'offer', 'hold', 'middle', 'theirs', 'reply', 'count', 'sleep', 'wake', 'letgo', 'saw', 'switch', 'dial', 'pick', 'clip', 'weigh', 'down', 'fill', 'lid', 'joint', 'pull']);
+  'offer', 'hold', 'middle', 'theirs', 'reply', 'count', 'sleep', 'wake', 'letgo', 'saw', 'switch', 'dial', 'pick', 'clip', 'weigh', 'down', 'fill', 'lid', 'joint', 'pull', 'val']);
 
 // The commands whose answer the view already knows, under `can`, so a friend's screens can
 // say no at once. The host's answer is the one that counts.
@@ -298,7 +298,7 @@ export function createMember(real, page, {
   // A friend's command.
   function run_({ seat: by, n: answers, line }) {
     if (line === 'pause' || line === 'unpause') { pause(line === 'pause' ? by : 0, by, answers); return; }
-    if (!PLAYER_VERBS.has(line.split(' ')[0]) || stopped()) {
+    if (!PLAYER_VERBS.has(line.split(' ')[0]) || /^\s*val\s+now(\s|$)/.test(line) || stopped()) { // `val now` is the tester's line
       wire.send({ t: 'refused', term, seat: by, n: answers, why: 'Unknown' });
       return;
     }

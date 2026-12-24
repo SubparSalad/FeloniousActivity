@@ -70,7 +70,7 @@ namespace BulkBuyerSim
 	// Everything the model reads from the data tables.
 	struct FData
 	{
-		bool bEnabled = false;    // DT_GameRules' bBuysExtra, once step 5 adds that column: off in every preset until then
+		bool bEnabled = false;    // DT_GameRules' bBuysExtra
 		FCents PaysPerGram = 0;   // DT_GameRules' ContactBuysPerGramUSD: her price for bud worth a regular's full price
 		EconomySim::EWeekday Weekday = EconomySim::EWeekday::Saturday; // her day
 		FRules Rules;

@@ -10,6 +10,7 @@
 //   GameView.cpp  what the screens are told
 //   GameSave.cpp  saving, loading and the start of a session log
 //   BudTalk.cpp   what a harvest is like, what it's worth, and what customers say about it
+//   Val.cpp       Val, who buys the extra: her text, her tin at the door
 //   Drying.cpp    buds cut wet: the line, the basket, the tray they come down into and the jars
 //   Stickers.cpp  the sticker book: the version-one achievements and the product names
 
@@ -20,6 +21,7 @@
 #include "World.h"
 
 #include "Day/BudStory.h"
+#include "Economy/BulkBuyers.h"
 #include "Day/DayModel.h"
 #include "Growing/CrossBook.h"
 #include "Hallway/HallwayEconomy.h"
@@ -324,6 +326,12 @@ namespace Proto
 		std::vector<HallwaySim::FCue> Knocks;
 		std::size_t NextKnock = 0;
 
+		// Val, who buys the extra (Val.cpp). Only Val is saved: the rest is this sitting's.
+		BulkBuyerSim::FBuyer Val;
+		std::map<std::string, float> ValTin; // grams from each tray's jar, not sold until the tin closes
+		EconomySim::FCents ValCents = 0;     // what she'd pay for the tin as it is
+		EconomySim::FMinute ValGreeted = 0;  // the visit whose hello has been said
+
 		FToday Today;
 		FSummary Summary;
 		FStickers Stickers; // the book, and what this run has counted towards it
@@ -404,6 +412,23 @@ namespace Proto
 		bool PlayTable(const std::string& Verb, const std::vector<std::string>& Words, const std::string& Rest);
 		bool PlayPhone(const std::string& Verb, const std::vector<std::string>& Words);
 		bool PlayDoor(const std::string& Verb, const std::vector<std::string>& Words);
+
+		// Val (Val.cpp)
+		bool PlayVal(const std::string& Verb, const std::vector<std::string>& Words);
+		void AdvanceVal();
+		void ValEvents(const BulkBuyerSim::FEvents& Events);
+		void ValSays(const std::string& Situation, bool bAsText);
+		void GreetVal();
+		void SettleVal();
+		bool MakeTin(BulkBuyerSim::FTin& Tin, std::vector<BulkBuyerSim::FJar>& Jars);
+		void ValPut(const std::string& Key, const std::string& Amount);
+		void ValClose();
+		bool ValCanBuy(const FTray& Tray) const;
+		bool ValAtDoor() const;
+		bool ValExpected() const; // she has been told yes, or is here
+		bool ValWaiting() const; // on the stairs, and no regular ahead of her
+		float ValSpareGrams() const;
+		std::string ValJson() const;
 		void Refuse(const std::string& Reason);
 
 		void NewRun(std::uint64_t Seed, const std::string& Tester);

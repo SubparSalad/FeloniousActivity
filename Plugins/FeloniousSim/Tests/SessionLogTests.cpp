@@ -109,6 +109,7 @@ SIM_TEST("session log: every line the game writes keeps its wording, so old logs
 		{ HaggleAnswered(4, EconomySim::EHaggleAnswer::LetThemHaveIt), "Sale.Haggle.Answered order=4 answer=theirs" },
 		{ DoorAnswered(4), "Visitor.Answered order=4" },
 		{ SentAway(4), "Visitor.SentAway order=4" },
+		{ BulkSold("Tray1", 12.5f, 5000), "Sale.Extra.Sold tray=Tray1 grams=12.5 cents=5000" },
 		{ SleepStarted(), "Time.Sleep.Started" },
 		{ Woke(), "Time.Sleep.Ended" },
 		{ CameBack(), "Time.CameBack" },

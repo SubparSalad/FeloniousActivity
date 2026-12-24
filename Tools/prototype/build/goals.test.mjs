@@ -415,6 +415,7 @@ const steps = {
         else if (['answer', 'read'].includes(key)) {
           readAll();
           for (const order of view.orders.filter((o) => o.status === 'Texted')) send(`decline ${order.id}`);
+          if (view.val?.asking) send('val no'); // Val's text is one to answer too
         } else if (lesson) { send(`saw line ${lesson.name}`); send(lesson.name === 'Look' ? 'saw bud stash' : 'saw prices'); take(core.tick(250)); }
         else if (key === 'bed') send('sleep');
         else take(core.tick(1000));

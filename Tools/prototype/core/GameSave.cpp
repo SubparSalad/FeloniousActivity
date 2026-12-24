@@ -11,6 +11,7 @@
 
 #include "Game.h"
 
+#include "Saving/BulkBuyerSaveSections.h"
 #include "Saving/CrossBookSave.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/LampSaveSections.h"
@@ -226,10 +227,12 @@ namespace Proto
 		}
 
 		// The sections a session log starts from, and that its replay can be held against. The product's
-		// name and the phone's texts stay out of logs: somebody typed that name.
+		// name and the phone's texts stay out of logs: somebody typed that name. Val's dice and
+		// phase stay out too: the replay doesn't play her, only what her tin took (Sale.Extra.Sold).
 		bool BelongsInLog(std::uint16_t Type)
 		{
 			return Type != SaveSim::Section::RunInfo && Type != SaveSim::Section::Product && Type != ExtrasType
+				&& Type != SaveSim::Section::BulkBuyer
 				&& Type != StickersType; // it holds the names too
 		}
 
@@ -368,6 +371,7 @@ namespace Proto
 		{
 			Out[Change.Id] = Change.Section;
 		}
+		SaveSim::KeepBulkBuyer(Out, W.Val, R.Val); // nothing where she is switched off
 
 		FFieldWriter Extras;
 		Extras.WriteUInt64(EExtra::Seed, R.Seed);
@@ -982,6 +986,17 @@ namespace Proto
 		// The run's own tag and the clock are left out: every save writes those fresh.
 		Read.insert({ SaveSim::Section::RunInfo, "" });
 		Read.insert({ SaveSim::Section::Clock, "" });
+		// Val, who buys the extra. A save from before her: due the next time her day comes.
+		if (W.Val.bEnabled)
+		{
+			if (!SaveSim::LoadBulkBuyer(Saved, W.Val, Setup().Rules, Loaded.Seed, Loaded.Economy.Minute, Loaded.Val, Problem))
+			{
+				const auto Hers = Saved.find({ SaveSim::Section::BulkBuyer, "" });
+				OutWhy = Hers != Saved.end() && Hers->second.Version > SaveSim::BulkBuyerVersion ? "NewerSave" : "BadSave";
+				return Loaded;
+			}
+			Read.insert({ SaveSim::Section::BulkBuyer, "" });
+		}
 		std::size_t CarriedBytes = 0;
 		for (auto& [Id, Section] : Saved)
 		{

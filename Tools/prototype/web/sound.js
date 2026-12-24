@@ -68,6 +68,7 @@ const BUZZES = {
   Knock_Lenny: [40, 110, 40, 330, 60],
   Knock_Kai: [40, 80, 40, 80, 40],
   Knock_Nadia: [40, 190, 40, 190, 40],
+  Knock_Val: [70, 260, 40],
   Knock_Generic: [40, 130, 40, 130, 40],
   Small: [12],
   Seal: [10, 40, 24],

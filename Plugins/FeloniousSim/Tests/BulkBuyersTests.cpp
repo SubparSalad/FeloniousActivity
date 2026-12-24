@@ -217,13 +217,14 @@ namespace
 // ---------------------------------------------------------------------------
 // The tables
 
-SIM_TEST("bulk buyer: her numbers load cleanly, and no preset has her switched on yet")
+SIM_TEST("bulk buyer: her numbers load cleanly, and she is on where the game has her door")
 {
 	for (const char* Preset : { "VersionOne", "GrowersCut", "Phone", "FullDemo", "FullGame" })
 	{
 		const SimTest::FBulkBuyerDataLoad Load = SimTest::LoadBulkBuyerData(DataFolder(), Preset);
 		EXPECT_TRUE(Load.Problems.empty(), Load.Problems.empty() ? "" : Load.Problems.front());
-		EXPECT_TRUE(!Load.Data.bEnabled, std::string(Preset) + " doesn't have her yet");
+		const bool bHers = std::string(Preset) == "GrowersCut" || std::string(Preset) == "Phone";
+		EXPECT_TRUE(Load.Data.bEnabled == bHers, std::string(Preset) + " has her only if it has her door");
 	}
 	EXPECT_TRUE(Val().PaysPerGram == Dollars(4) && Val().Weekday == Econ::EWeekday::Saturday, "$4 a gram, on Saturdays");
 	EXPECT_TRUE(Val().Rules.MostGramsPerVisit == 28.f && Val().Rules.MinSpareGrams == 7.f && Val().Rules.RefuseBelowSafety == 50.f, "the design's numbers");
