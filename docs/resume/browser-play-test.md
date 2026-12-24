@@ -1,15 +1,15 @@
 # Resume: play testing the browser prototype
 
-**Status (23 December 2026):** third play test done on main as published that evening: five kinds of player, about 100 game days by hand, then every problem repeated on the newest build. 17 open bugs written down in [bugs/](../bug-hunt/bugs/), nothing fixed here. This is now the home of the daily play, every morning from 24 December.
+**Status (24 December 2026):** first daily play done on main `17539592`: seed to rent day and first sale of own bud at 390x844, the faults repeated at 360x640. 9 new bugs in [bugs/](../bug-hunt/bugs/), quality page rescored, nothing fixed.
 
-**Dropped after repeating:** falling asleep by leaving the page mid-hold (fixed since by "coming back"); "Nothing left today. Go to bed" before a text (right: a gram sells to nobody).
+**Decisions:** play by touch, never judge from code; a problem counts once it is repeated or the code confirms it. The daily play reports and lists, it doesn't fix.
 
-**Decisions:** play by touch, never judge from code; a problem counts once it is repeated on the newest build. The daily play reports and lists, it doesn't fix.
+**Numbers:** seed in at press 6, first sale day 2 18:12 (day 1 lost: the first bag was too small), first cut day 5, own bud sold day 6, 18.2 g, rent paid. Full table: project folder `prototype-checks/daily-play/log.md`.
 
-**Baseline, a careful player:** seed in at press 6, first text 10:23 on day 1, first sale 20:13 on day 1, first cut day 5 at press 130, first sale of their own bud day 5 at 18:09, press 212. 23.6 g, rent paid.
+**Where things are:** driver and taste points (`taste.md`) in the project folder, `prototype-checks/play-test-3/`.
 
-**Where things are:** driver, how to use it, players' notes and the taste points (`taste.md`) in the project folder, `prototype-checks/play-test-3/`; the daily numbers in `prototype-checks/daily-play/log.md`.
+**Open questions (taste):** one branch clipped by the lamp silently moves the whole harvest there; a bag under its size seals with no warning; a sealed bag can't be opened.
 
-**Next 3 actions:** 1. the daily play. 2. check each fixed bug from the list by hand once its fix is on main. 3. the developer picks from the taste points.
+**Next 3 actions:** 1. the next daily play. 2. check each fixed bug by hand once its fix is on main. 3. the developer picks from the taste points.
 
-**Risks:** Chromium with imitated touches, not a real phone. A clone without `git lfs pull` plays made-up tones.
+**Risks:** Chromium with imitated touches, not a real phone. A clone without `git lfs pull` plays made-up tones. The score was taken with a temporary robot fix; the real one comes with the hints job.
