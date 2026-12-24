@@ -97,7 +97,7 @@ Several of these play systems that are written and tested, then switched off unt
 | --- | --- |
 | `blender --background --python Tools/draw-banner.py` | Builds, lights and photographs the front page's banner, in a few minutes. Add `-- --quick` for a rough look. |
 | `python3 Tools/make-github-pictures.py --share` | Makes the link preview picture, which you upload in the repository's settings on GitHub. |
-| `python3 Tools/make-store-art.py` | Draws [the blinds logo](../docs/marketing/logo-and-capsules.md), the three ideas not picked and their Steam store pictures, and `--png` adds PNG copies. |
+| `python3 Tools/make-store-art.py` | Draws [the blinds logo](../docs/marketing/logo-and-capsules.md) and its Steam store pictures, and the three ideas not picked. `--png` adds PNG copies. |
 | `python3 Tools/make-storyboard.py` | Checks the [trailer's](../docs/marketing/trailer.md) shot list and draws it as a storyboard. |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's [floor plan](../docs/level/studio-layout.md) and redraws it after you move something. |
 | `python3 Tools/make-world-map.py` | Checks [the town](../docs/world/README.md) past the one-room demo and redraws its maps. |

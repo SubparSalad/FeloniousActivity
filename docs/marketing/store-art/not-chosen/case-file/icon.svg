@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <title>Felonious Activity: the case file, the icon</title>
-<!-- Made by Tools/make-store-art.py. A draft to choose from, not final art. -->
+<!-- Made by Tools/make-store-art.py. A draft, not final art. -->
 <defs><radialGradient id="i1" gradientUnits="userSpaceOnUse" cx="256" cy="204.8" r="384"><stop offset="0" stop-color="#5a3014"/><stop offset="1" stop-color="#1a0c05"/></radialGradient><linearGradient id="i2" gradientUnits="userSpaceOnUse" x1="0" y1="148.5" x2="0" y2="440.3"><stop offset="0" stop-color="#ebc684"/><stop offset="1" stop-color="#c2954f"/></linearGradient><clipPath id="i3"><path d="M0 -120.3C90.2 -120.3 93.8 -24.1 86.6 48.1C72.2 126.3 -72.2 126.3 -86.6 48.1C-93.8 -24.1 -90.2 -120.3 0 -120.3Z"/></clipPath></defs>
 <rect x="0" y="0" width="512" height="512" rx="0" fill="url(#i1)"/>
 <path d="M46.1 440.3V102.4q0 -20.5 20.5 -20.5h122.9l35.8 46.1h240.6V440.3Z" fill="#a97c3c"/>

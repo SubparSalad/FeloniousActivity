@@ -554,12 +554,22 @@ namespace EconomySim
 				&& static_cast<size_t>(Order.Customer) < Setup.Haggle.People.size();
 		}
 
+		// Whether they held this bag up and saw it was short: their word about it, or a short bag at a
+		// price of theirs that already takes the missing bud off.
+		bool SawItWasThin(const FSetup& Setup, const FOrder& Order)
+		{
+			return Order.Haggle.Open == HaggleSim::EOpenOffer::ThinBag
+				|| (Order.Haggle.Open == HaggleSim::EOpenOffer::Final && !Order.Haggle.bByWeight
+					&& HaggleSim::ShowsThin(Setup.Haggle.Rules, Setup.Haggle.People[static_cast<size_t>(Order.Customer)],
+						Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams, Order.Bag.Grams));
+		}
+
 		// What a sale leaves behind, asked before the order goes: whether they found the bag thin, what they
 		// remember, and how soon they want more. Rule 6 of the price at the door.
 		HaggleSim::FAftermath AftermathOf(const FSetup& Setup, const FOrder& Order, FCents Price, ELine Line)
 		{
 			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
-			const bool bSawItWasThin = Order.Haggle.Open == HaggleSim::EOpenOffer::ThinBag;
+			const bool bSawItWasThin = SawItWasThin(Setup, Order);
 			const bool bPaidWhatItWeighs = bSawItWasThin && Price < Order.AskPrice;
 			HaggleSim::FHandover Sale;
 			Sale.OrderedGrams = Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams;
@@ -632,7 +642,7 @@ namespace EconomySim
 			if (bPushes)
 			{
 				// Only what they know: what showed at the door, or what their own scales told them at home.
-				const bool bFoundThin = Order.Haggle.Open == HaggleSim::EOpenOffer::ThinBag || After.bFoundOutAtHome;
+				const bool bFoundThin = SawItWasThin(Setup, Order) || After.bFoundOutAtHome;
 				// Extra they paid for, or turned down, is no present.
 				const bool bGift = !Order.Haggle.bByWeight && !Order.Haggle.bTurnedDownExtra && Order.Bag.Grams - OrderedGrams > Tolerance;
 				Event.BagLine = bFoundThin ? ELine::LightBag : bGift ? ELine::HeavyBag : ELine::None;
@@ -686,9 +696,9 @@ namespace EconomySim
 		}
 
 		// Somebody who held up a thin bag at your door remembers it, whether or not they bought it.
-		void RememberIfCaught(FEconomy& Economy, const FOrder& Order)
+		void RememberIfCaught(FEconomy& Economy, const FSetup& Setup, const FOrder& Order)
 		{
-			if (Order.Haggle.Open == HaggleSim::EOpenOffer::ThinBag)
+			if (SawItWasThin(Setup, Order))
 			{
 				Economy.Customers[static_cast<size_t>(Order.Customer)].Haggle.bRemembersThinBag = true;
 			}
@@ -782,7 +792,7 @@ namespace EconomySim
 			if (Order.Haggle.Open == HaggleSim::EOpenOffer::Final // they had named their price
 				|| LeavesOnHold(Economy, Setup, Order, WalkPushOf(Economy, Setup, Order)))
 			{
-				RememberIfCaught(Economy, Order);
+				RememberIfCaught(Economy, Setup, Order);
 				Walk(Economy, Setup, Order, ELine::HeldLeaves, OutEvents);
 				return EOfferResult::WalkedAway;
 			}
@@ -1708,6 +1718,7 @@ namespace EconomySim
 			return EOfferResult::Sold;
 		}
 		const bool bFinalOffer = Ask > Limit;
+		bool bAskedTooMuch = false; // it's the price they can't stomach, not this bud
 		if (bFinalOffer)
 		{
 			// Where the price follows the bud: a regular who would have paid this for their usual
@@ -1719,12 +1730,34 @@ namespace EconomySim
 			{
 				UsualBudLimit = HaggleSim::PriceByWeight(UsualBudLimit, Grams, ShownGrams(Order->Bag));
 			}
-			if (!Setup.Rules.bPriceFollowsScore || Usual <= 0 || Ask > UsualBudLimit)
+			if (!Setup.Rules.bPriceFollowsScore || Usual <= 0)
 			{
 				Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
 				return EOfferResult::WalkedAway;
 			}
+			// Past that, one who's asked too much says what they would pay, unless the ask is silly.
+			if (Ask > UsualBudLimit)
+			{
+				const double MostAsk = static_cast<double>(std::max(Limit, UsualBudLimit))
+					* (1.0 + static_cast<double>(Setup.Haggle.Rules.NamesPriceUpToShare));
+				if (!(Setup.Haggle.Rules.NamesPriceUpToShare > 0.f) || static_cast<double>(Ask) > MostAsk)
+				{
+					Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
+					return EOfferResult::WalkedAway;
+				}
+				bAskedTooMuch = true;
+				// Under their usual, in whole dollars: otherwise a silly price would be the safe way to get it.
+				const double Named = static_cast<double>(Usual) * static_cast<double>(Setup.Haggle.Rules.NamedPriceShare);
+				Offer = std::max<FCents>(CentsPerDollar, static_cast<FCents>(std::floor(Named / CentsPerDollar + 1e-6)) * CentsPerDollar);
+			}
 			Open = bPushes ? HaggleSim::EOpenOffer::Final : HaggleSim::EOpenOffer::None;
+			// A bag that shows short still comes off their price, whether it's the price or the bud they mind.
+			if (bPushes && !Order->Haggle.bByWeight
+				&& HaggleSim::ShowsThin(Setup.Haggle.Rules, Setup.Haggle.People[static_cast<size_t>(Order->Customer)], Grams, Bag.Grams))
+			{
+				const HaggleSim::FPush Thin = HaggleSim::ThinBagWord(Setup.Haggle.Rules, Offer, Grams, ShownGrams(Order->Bag));
+				Offer = Thin.bPushes ? Thin.Offer : Offer;
+			}
 		}
 		Order->Status = EOrderStatus::Haggling;
 		Order->Haggle.Open = Open;
@@ -1736,7 +1769,11 @@ namespace EconomySim
 		Event.Asked = Ask;
 		Event.Amount = Order->OfferPrice;
 		Event.Offer = Open;
-		if (Open == HaggleSim::EOpenOffer::Discount)
+		if (bAskedTooMuch)
+		{
+			Event.MemoryLine = "AskedTooMuch"; // lines of their own: the bud isn't what's wrong
+		}
+		else if (Open == HaggleSim::EOpenOffer::Discount)
 		{
 			Event.Reason = Order->Haggle.Reason;
 			Event.MemoryLine = "Push_" + Setup.Haggle.Reasons[static_cast<size_t>(Order->Haggle.Reason)].Name;
@@ -1838,7 +1875,7 @@ namespace EconomySim
 			// Closing the door in the middle of a push is holding your price, and they don't come back tomorrow for it.
 			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order->Customer)];
 			State.Urge = std::max(0.0, State.Urge - 1.0);
-			RememberIfCaught(Economy, *Order);
+			RememberIfCaught(Economy, Setup, *Order);
 		}
 		KeepOneWant(Economy, *Order);
 		Economy.Today.CustomersLost += 1;

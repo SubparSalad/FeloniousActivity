@@ -979,9 +979,12 @@ namespace
 			{
 				// Only what they know about: a thin bag they saw or weighed at home, and extra that was a present.
 				RULE(!Event.bFoundAtHome || Event.BagLine == ELine::LightBag, "found thin at home, and not a word");
-				RULE(Event.BagLine != ELine::LightBag || Event.bFoundAtHome || Track.Open == HaggleSim::EOpenOffer::ThinBag, "a light bag remarked on that they can't know about");
+				// A final offer for a bag that shows short already takes the missing bud off: they saw it.
+				const bool bSaw = Track.Open == HaggleSim::EOpenOffer::ThinBag || (Track.Open == HaggleSim::EOpenOffer::Final && !Track.bByWeight
+					&& HaggleSim::ShowsThin(Setup.Haggle.Rules, Setup.Haggle.People[Who], OrderedGrams(Track.Package), Bag.Grams));
+				RULE(Event.BagLine != ELine::LightBag || Event.bFoundAtHome || bSaw, "a light bag remarked on that they can't know about");
 				RULE(Event.BagLine != ELine::HeavyBag || (!Track.bByWeight && !Track.bTurnedDown && Off > Tolerance - 0.01f), "thanked for extra that wasn't a present");
-				RULE(Off > Tolerance + 0.01f && !Track.bByWeight && !Track.bTurnedDown && !Event.bFoundAtHome && Track.Open != HaggleSim::EOpenOffer::ThinBag
+				RULE(Off > Tolerance + 0.01f && !Track.bByWeight && !Track.bTurnedDown && !Event.bFoundAtHome && !bSaw
 					? Event.BagLine == ELine::HeavyBag : true, "no remark about a heavy bag");
 			}
 			else
