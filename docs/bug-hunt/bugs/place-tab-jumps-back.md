@@ -20,7 +20,7 @@ Now the newest press calls off the wait that was left over from the slide before
 
 While the room slides, the page keeps setting a timer of 90 thousandths of a second, and each movement starts it over. When it finally runs out, the room has stopped, so it lights the tab of the place on screen. A press that came after the last movement, but before the timer ran out, didn't stop it. The timer then looked at the room before the new slide had moved, and lit the old tab again.
 
-## The fix
+## What fixed it
 
 ```diff
 @@ Tools/prototype/web/room.js, goTo @@
