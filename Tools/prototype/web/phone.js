@@ -113,7 +113,7 @@ export function createPhone(game) {
         <table class="price-table"><thead><tr><th>A bag at this price</th><th></th><th>On the street</th></tr></thead><tbody>
         ${packages.map((p) => `<tr><td>${escapeHtml(capital(p.displayName))} · ${sizeText(p.grams)}</td><td><strong>${ui.core.moneyText(p.bagCents[draft])}</strong></td><td class="dim">${ui.core.moneyText(p.streetCents)}</td></tr>`).join('')}</tbody></table>
         <button class="btn primary wide" data-act="set" ${draft === now ? 'disabled' : ''}>${draft === now ? 'This is your price' : 'Set price'}</button>
-        <p class="dim center small">Applies to the next knock</p>`;
+        <p class="dim center small">Counts from your next yes</p>`;
     },
   };
 

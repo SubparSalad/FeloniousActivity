@@ -646,7 +646,7 @@ struct FELONIOUSSIM_API FEconomyOrderView
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	int64 VisitMinute = 0;
 
-	/** While haggling: your price for the bag, in dollars. */
+	/** From your yes on: the agreed price for the bag, in dollars. 0 before that. */
 	UPROPERTY(BlueprintReadOnly, Category = "Order")
 	float AskUSD = 0.f;
 

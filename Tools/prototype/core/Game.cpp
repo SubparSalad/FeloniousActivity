@@ -995,12 +995,13 @@ namespace Proto
 			Log(SessionSim::OrderAnswered(static_cast<int>(Id), bAccept));
 			EconomySim::FEvents Events;
 			EconomySim::AnswerOrder(R.Economy, Setup(), static_cast<int>(Id), bAccept, Events);
-			// A yes can move the knock (the early first customer), and the phone says when it is.
+			// A yes fixes the price, and can move the knock (the early first customer). The phone says both.
 			FOrderCard* Card = FindCard(static_cast<int>(Id));
 			const EconomySim::FOrder* Answered = EconomySim::FindOrder(R.Economy, static_cast<int>(Id)); // gone if declined
 			if (Card != nullptr && Answered != nullptr)
 			{
 				Card->VisitMinute = Answered->VisitMinute;
+				Card->Price = Answered->AskPrice;
 			}
 			Handle(Events);
 			Saved();
@@ -1454,7 +1455,7 @@ namespace Proto
 			Card.bFirstVisit = Event.bFirstVisit;
 			if (const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Event.OrderId))
 			{
-				Card.Price = Order->AskPrice; // what they were told, whatever the phone says later
+				Card.Price = Order->AskPrice; // the same as at the yes, except in a save from before the yes fixed it
 			}
 			break;
 		case EEventType::VisitorLeft:
@@ -1480,7 +1481,7 @@ namespace Proto
 			break;
 		case EEventType::SaleCompleted:
 		{
-			const FCents Asked = HaggledFrom > 0 ? HaggledFrom : PriceOf(Event.Package);
+			const FCents Asked = HaggledFrom > 0 ? HaggledFrom : Card.Price > 0 ? Card.Price : PriceOf(Event.Package); // before the card ends with what they paid
 			End("Sold", Event.Amount);
 			Mention.Middle = Event.Amount;
 			Mention.Price = Event.Amount;
@@ -2080,7 +2081,7 @@ namespace Proto
 
 	FCents FGame::AskOf(const FOrderCard& Card) const
 	{
-		return Card.Price > 0 ? Card.Price : PriceOf(Card.Package); // none until they knock
+		return Card.Price > 0 ? Card.Price : PriceOf(Card.Package); // none until you say yes
 	}
 
 	FCents FGame::PriceOf(int Package) const

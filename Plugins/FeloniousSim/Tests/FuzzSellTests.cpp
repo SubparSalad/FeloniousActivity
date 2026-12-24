@@ -717,7 +717,6 @@ namespace
 			RULE(Event.bFirstVisit == (Visits[Who] == 0), "first-visit flag on a visit that isn't their first, or the other way round");
 			Visits[Who] += 1;
 			Track.Stage = EStage::AtDoor;
-			Track.Ask = BagPrice(Before.PricePerGram, OrderedGrams(Track.Package)); // fixed by the knock
 			Track.LeaveAt = Event.Minute + std::max(1, Rules.DoorWaitMinutes);
 			break;
 		case EEventType::WaitingAtDoor:
@@ -910,10 +909,12 @@ namespace
 			case EOrderStatus::Texted:
 				RULE(bKnown && Found->second.Stage == EStage::Texted, "an order is waiting for an answer that the events say it isn't");
 				RULE(Order.TextMinute <= Economy.Minute && Order.VisitMinute > Economy.Minute, "an unanswered order is past its visit time");
+				RULE(Order.AskPrice == 0, "an order has a price before anybody said yes to it");
 				break;
 			case EOrderStatus::Accepted:
 				RULE(bKnown && Found->second.Stage == EStage::Accepted, "an order is accepted that the events say isn't");
 				RULE(Order.VisitMinute > Economy.Minute, "an accepted order's visit time has gone with no knock");
+				RULE(!bKnown || Order.AskPrice == Found->second.Ask, "an accepted order's price isn't the one from the yes");
 				break;
 			case EOrderStatus::AtDoor:
 			case EOrderStatus::Haggling:
@@ -923,7 +924,7 @@ namespace
 					"somebody is at the door before their visit time or after they gave up");
 				RULE(!bKnown || (Order.LeaveMinute == Found->second.LeaveAt && Order.bDoorAnswered == Found->second.bOpened),
 					"the time they give up, or whether the door was opened, doesn't agree with what happened");
-				RULE(!bKnown || Order.AskPrice == Found->second.Ask, "the asking price isn't the one they were told at the knock");
+				RULE(!bKnown || Order.AskPrice == Found->second.Ask, "the asking price isn't the one from the yes");
 				if (Order.Status == EOrderStatus::Haggling)
 				{
 					RULE(bKnown && Order.AskPrice == Found->second.Ask && Order.OfferPrice == Found->second.Offer, "a haggle's prices changed after it began");
@@ -1128,7 +1129,14 @@ namespace
 				bool bDone = false;
 				Do(ECall::AnswerOrder, Id, bAccept ? "accepting an order" : "declining an order",
 					[&] { bDone = AnswerOrder(Economy, Setup, Id, bAccept, Events); },
-					[&] { if (bDone && bAccept) { Tracks[Id].Stage = EStage::Accepted; } });
+					[&]
+					{
+						if (bDone && bAccept)
+						{
+							Tracks[Id].Stage = EStage::Accepted;
+							Tracks[Id].Ask = BagPrice(Economy.PricePerGram, OrderedGrams(Tracks[Id].Package)); // fixed by the yes, whatever the phone says later
+						}
+					});
 				RULE(bDone, "a texted order couldn't be answered");
 				RULE(!bAccept || (FindOrder(Economy, Id) != nullptr && FindOrder(Economy, Id)->Status == EOrderStatus::Accepted), "an accepted order isn't accepted");
 			}
@@ -1203,7 +1211,7 @@ namespace
 				FCents Usual = 0;
 				FCents Limit = 0;
 				Prices(Order.Customer, Order.Package, CallBag.Grade, Usual, Limit);
-				const FCents Ask = Order.AskPrice; // what they were told as they knocked
+				const FCents Ask = Order.AskPrice; // what you agreed
 				const EOfferResult Should = Ask <= Usual ? EOfferResult::Sold : Ask > Limit ? EOfferResult::WalkedAway : EOfferResult::Haggling;
 				RULE(Result == Should, "at or below their usual price they pay, above their limit they walk, between they haggle");
 			}
@@ -1607,7 +1615,8 @@ SIM_TEST("random play, regulars who remember (version 3): tips, credit and bad b
 	EXPECT_TRUE(ValidateSetup(WithMemory()).empty() && WithMemory().Trust.bEnabled, "version one's rules load with version 3's rows, memory on");
 	const FSetup Saved = WithSavings(WithMemory());
 	FTally Total;
-	for (const std::uint64_t Seed : Seeds({ 2, 8, 31, 58 }))
+	// 58 has a bag on credit that gets paid back, and 77 a tip, which few seeds have.
+	for (const std::uint64_t Seed : Seeds({ 2, 8, 58, 77 }))
 	{
 		Total.Add(PlayOne(Seed % 2 == 0 ? WithMemory() : Saved, Hallway("FullDemo"), Seed, OptionsFor(Seed), Seed % 2 == 0 || FUZZ_SELL_SEEDS > 0));
 	}

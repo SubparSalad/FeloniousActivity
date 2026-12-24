@@ -165,7 +165,7 @@ The director chose to change nothing. These are the measured choices, kept for t
 
 Found while teaching the simulated players the new rules. Each one changed a result by more than any table value.
 
-1. **The price is fixed when the buyer knocks.** A player who prices by the bud has to set it before the knock, not at the door. The simulated players set it at the door and lost a third of a week's money to buyers walking away. The page should show the next bag's bud beside the price.
+1. **The price is fixed when the buyer knocks.** A player who prices by the bud has to set it before the knock, not at the door. The simulated players set it at the door and lost a third of a week's money to buyers walking away. The page should show the next bag's bud beside the price. *Note, 24 December 2026: the price is now fixed at your yes to the text, so it has to be set before the yes, and the simulated players now set it there. The numbers on this page haven't been changed for it.*
 2. **Pale leaves have two causes,** hunger and poor health. A player who feeds whenever the plant looks pale overfeeds a sick plant and burns it. The hungry look has to be told apart from the sick one.
 3. **The pot has to last the dark.** A casual player who keeps the closet shut all night lost Maui Wowie to thirst in 30 of 100 runs until they topped the pot up at the last look before the lamp went off. A word from the game at that look would do it.
 4. **Cut in the evening.** Buds cut in the morning are dry too late to sell that day.

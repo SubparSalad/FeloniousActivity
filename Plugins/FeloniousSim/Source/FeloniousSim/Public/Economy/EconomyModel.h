@@ -181,9 +181,9 @@ namespace EconomySim
 		FMinute TextMinute = 0;       // when the phone buzzes
 		FMinute VisitMinute = 0;      // "around {Time}": when they knock
 		FMinute LeaveMinute = 0;      // at the door: when they give up
-		// While haggling: the bag on offer and the three prices. AskPrice is set earlier, at the knock.
+		// While haggling: the bag on offer and the three prices. AskPrice is set earlier, when you say yes.
 		FBag Bag;
-		FCents AskPrice = 0;          // your price for the bag, as it was when they knocked
+		FCents AskPrice = 0;          // your price for the size they ordered, as it was when you said yes
 		FCents OfferPrice = 0;        // their counter-offer
 		FCents MiddlePrice = 0;       // half way between
 		// Version 3.
@@ -377,7 +377,8 @@ namespace EconomySim
 	// bills and the end of each day, in order. Once evicted, only the clock moves.
 	void AdvanceTo(FEconomy& Economy, const FSetup& Setup, FMinute Minute, FEvents& OutEvents);
 
-	// Sets your price per gram, clamped to the rules' limits. Returns the price set.
+	// Sets your price per gram, clamped to the rules' limits. Returns the price set. It counts from
+	// your next yes: an order you've already said yes to keeps the price it had then.
 	FCents SetPricePerGram(FEconomy& Economy, const FSetup& Setup, FCents PricePerGram);
 
 	// Sends today's next planned order text now instead of at its hour, for a player who comes
@@ -390,7 +391,8 @@ namespace EconomySim
 	// might just say hello.
 	bool KeepsInTouch(const FEconomy& Economy, const FSetup& Setup, int Customer);
 
-	// Accepts or declines a texted order. Returns false if there is no such order waiting.
+	// Accepts or declines a texted order. A yes fixes its price: your price per gram now, times the
+	// size they asked for. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
 
 	// What the seller's Charm does at the door (SkillSim::CharmFor). All 0, as in version one,

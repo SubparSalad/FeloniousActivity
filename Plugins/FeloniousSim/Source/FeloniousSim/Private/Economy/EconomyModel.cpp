@@ -90,6 +90,13 @@ namespace EconomySim
 			return Package >= 0 && Package < static_cast<int>(Setup.PackageSizes.size());
 		}
 
+		// Your price right now for the size this order asks for.
+		FCents PriceNow(const FEconomy& Economy, const FSetup& Setup, const FOrder& Order)
+		{
+			return IsValidPackage(Setup, Order.Package)
+				? BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams) : 0;
+		}
+
 		float GradeMultiplier(const FSetup& Setup, PlantSim::EGrade Grade)
 		{
 			const int Index = static_cast<int>(Grade);
@@ -496,10 +503,9 @@ namespace EconomySim
 					{
 						Order.Status = EOrderStatus::AtDoor;
 						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
-						// The price they've been told: a new one on the phone waits for the next knock.
-						if (IsValidPackage(Setup, Order.Package))
+						if (Order.AskPrice <= 0) // said yes in a save from before the price was fixed at the yes
 						{
-							Order.AskPrice = BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+							Order.AskPrice = PriceNow(Economy, Setup, Order);
 						}
 						// VisitorsAtDoor gives this event again, so whatever it says has to be worked out there too.
 						FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
@@ -923,6 +929,7 @@ namespace EconomySim
 		if (bAccept)
 		{
 			Order->Status = EOrderStatus::Accepted;
+			Order->AskPrice = PriceNow(Economy, Setup, *Order); // the deal: a new price on the phone waits for the next yes
 			// A yes that comes close to the early first visit, or after it, moves the knock: there is always
 			// an hour to weigh the bag.
 			if (IsEarlyFirst(Setup, *Order) && Order->VisitMinute < Economy.Minute + MinutesPerHour)
