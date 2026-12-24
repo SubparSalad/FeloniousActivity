@@ -26,12 +26,18 @@ Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md).
 | Do plants shade each other? | **No, and shiny walls add nothing** | I found no measured number for either | Guess one |
 | What does a bigger bag cost? | **A half at 0.6 of your price per gram, an ounce at 0.5** | Every step up then brings more money for a bag. With the half at 0.5 too, it brought no more than a quarter | 0.5 for both |
 | Does a light bag they never notice stop them ordering bigger? | **No, it counts as fair** | They can't hold against you what they don't know. And if it did, light bags would keep them on the dearer small sizes | It starts the count again |
+| Does a smaller bag you offered count toward the next size? | **No, unless it's thin** | They asked for more than you had. That's no reason to ask for more still | It counts like any fair bag |
+| When do the friends chip in? | **The moment they go up a size** | Else their first big order would find an empty wallet until payday | On the next payday |
+| What if a regular has two things to say in one text? | **The bigger bag wins,** once. A memory of yours waits for the next text | It is the news of the week | The memory first |
+| Does selling an ounce annoy the rival crew? | **No more than an eighth does** | Everybody pays less a gram for an ounce, so it isn't undercutting | It pulls three times as many people off their street |
 | How are chores done? | **Along the row.** Hold the can and draw it from pot to pot. Cutting stays one plant at a time | Seven plants, and the busiest day has to stay under 130 taps | One pot at a time |
 
-**Three things to know about your picks.**
+**Five things to know about your picks.**
 
 - **The tent isn't worth it before somebody asks for a half.** It starts to pay around day 32 to 37 for a careless player and day 57 for a careful one. Buying it on day 8 costs a careful player about $1,300 by day 84 against the best day, which is a mistake the run survives.
 - **Bigger bags bring big money.** From week 9 a careful player takes about $2,700 a week. Moving up takes $4,000 of it once. If it still feels like too much, the shares (0.6 for a half, 0.5 for an ounce) are the numbers to turn down.
 - **A careless player can't move up in twelve weeks** at $4,000: they have $2,757 at best. If that feels too hard, the $4,000 is the number to turn down.
+- **Selling thin on purpose keeps regulars on small bags.** Every second bag short, and Lenny pays $9.23 a gram for 14 g a week, where a fair player gets $4.50 a gram for 56 g. The fair player earns twice as much a week ($252 against $126), but whoever has little bud does better cheating. It costs trust, which that sum leaves out. If it feels wrong in play, let the player say no to a bigger size.
+- **A dear price shrinks their second bag.** The week's money covers two big bags at the usual price. Ask a dollar a gram more and the second one that week is often a half in place of an ounce.
 
 **Found on the way, not fixed here:** the saved results in `docs/balance/long-game.json` don't match a fresh run of today's rules. The Hustler keeps $43,140 in the file and $56,601 in the fresh run. Step 2 of the build plays the long game again anyway, and brings the file up to date.

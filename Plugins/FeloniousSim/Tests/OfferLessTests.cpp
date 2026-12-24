@@ -45,6 +45,7 @@ namespace
 			Size.Name = Table.Text(Row, "Name");
 			Size.Grams = static_cast<float>(Table.Number(Row, "Grams"));
 			EconomySim::DollarsToCents(Table.Number(Row, "StreetPriceUSD"), Size.StreetPrice);
+			Size.PriceShare = static_cast<float>(Table.Number(Row, "PriceShare"));
 			Sizes.push_back(Size);
 		}
 		EXPECT_TRUE(Problems.empty() && Sizes.size() >= 5, "the bag sizes load");
@@ -217,13 +218,13 @@ SIM_TEST("Offering less, exploit: it never beats selling the full bag by more th
 	// customer brought 1.9 times the money for the same want: the ounce goes at half price.
 	const std::vector<FPackageSize> Sizes = AllSizes();
 	const SimTest::FEconomyData Data = SimTest::LoadEconomyData(DataFolder(), "GrowersCut");
-	const BiggerBagSim::FRules Big{ 15, 2, 2, { 1.f, 1.f, 1.f, 0.6f, 0.5f } }; // as in BiggerBagsTests.cpp
+	const BiggerBagSim::FRules Big{ 15, 2, 2 }; // as in BiggerBagsTests.cpp
 	double Most = 0.0;
 	double MostGood = 0.0;
 	for (const EconomySim::FCustomer& Customer : Data.Setup.Customers)
 	{
 		const std::string& Usual = Data.Setup.PackageSizes[static_cast<std::size_t>(Customer.UsualOrder)].Name;
-		const BiggerBagSim::FPerson Person{ Customer.Name, SizeNamed(Sizes, Usual), SizeNamed(Sizes, "Ounce") };
+		const BiggerBagSim::FPerson Person{ SizeNamed(Sizes, Usual), SizeNamed(Sizes, "Ounce") };
 		for (const float Scale : Data.Setup.GradeMultiplier)
 		{
 			for (int Asked = Person.UsualOrder; Asked < static_cast<int>(Sizes.size()); ++Asked)

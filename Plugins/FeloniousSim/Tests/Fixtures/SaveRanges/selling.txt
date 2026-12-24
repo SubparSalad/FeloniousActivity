@@ -1,6 +1,9 @@
 selling: Bills[0].DaysLate = 0 to 2000000
 selling: Bills[0].NextDueDay = 1 to 2000000
 selling: Cash = 0 to 100000000000000000
+selling: Customers[0].Bigger.FairBags = 0 to 2000000000
+selling: Customers[0].Bigger.LastScale = 0 to 100
+selling: Customers[0].Bigger.Package = -1 to 3
 selling: Customers[0].BudgetLeft = 0 to 100000000000000000
 selling: Customers[0].Haggle.LastGrade = -1 to 4
 selling: Customers[0].Haggle.LastScore = -9.99999996e+11 to 9.99999996e+11

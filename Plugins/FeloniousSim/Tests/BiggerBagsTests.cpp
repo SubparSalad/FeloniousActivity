@@ -21,24 +21,15 @@ using EconomySim::FPackageSize;
 
 namespace
 {
-	// ---- The design's starting values. TO MOVE INTO THE TABLES ---------------------------------
-	// Data/Core/DT_GameRules.csv: columns BiggerBagsFromDay, BagsToStepUp and BagsAWeekCovered.
-	// Data/Economy/DT_PackageSizes.csv: column PriceShare, in the table's order: a gram, an
-	// eighth, a quarter, a half, an ounce.
-	const FRules Rules{ 15, 2, 2, { 1.f, 1.f, 1.f, 0.6f, 0.5f } };
-	// Data/Economy/DT_Customers.csv: column TopOrder (UsualOrder is there already).
-	struct FTop
-	{
-		const char* Name;
-		const char* TopOrder;
-	};
-	constexpr FTop Tops[] = { { "Lenny", "Ounce" }, { "Kai", "Ounce" }, { "Nadia", "Half" } };
-	// --------------------------------------------------------------------------------------------
+	// The rule's numbers as the design has them. The tables hold them too, with BagsToStepUp at 0 until a
+	// screen has bigger bags. Each size's share of the price and each customer's top size come from the tables.
+	const FRules Rules{ 15, 2, 2 };
 
 	constexpr int Day = 15; // the first day it all works
 
 	struct FRegular
 	{
+		std::string Name;
 		FPerson Person;
 		FCents PaysPerGram = 0;
 		FCents WeeklyBudget = 0;
@@ -69,7 +60,7 @@ namespace
 		{
 			for (const FRegular& Row : Regulars)
 			{
-				if (Row.Person.Name == Name)
+				if (Row.Name == Name)
 				{
 					return Row;
 				}
@@ -101,18 +92,16 @@ namespace
 				Size.Name = Table.Text(Row, "Name");
 				Size.Grams = static_cast<float>(Table.Number(Row, "Grams"));
 				EconomySim::DollarsToCents(Table.Number(Row, "StreetPriceUSD"), Size.StreetPrice);
+				Size.PriceShare = static_cast<float>(Table.Number(Row, "PriceShare"));
 				Load.Sizes.push_back(Size);
 			}
-			for (const FTop& Top : Tops)
+			const SimTest::FTableReader People = SimTest::OpenTable(Folder, "Economy/DT_Customers.csv", Problems);
+			for (const std::vector<std::string>& Row : People.Table.Rows)
 			{
-				for (const EconomySim::FCustomer& Customer : Data.Setup.Customers)
+				if (People.Whole(Row, "Version") == 1)
 				{
-					if (Customer.Name == Top.Name)
-					{
-						const std::string& Usual = Data.Setup.PackageSizes[static_cast<std::size_t>(Customer.UsualOrder)].Name;
-						const FPerson Person{ Customer.Name, Load.Size(Usual), Load.Size(Top.TopOrder) };
-						Load.Regulars.push_back({ Person, Customer.PaysPerGram, Customer.WeeklyBudget });
-					}
+					const FPerson Person{ Load.Size(People.Text(Row, "UsualOrder")), Load.Size(People.Text(Row, "TopOrder")) };
+					Load.Regulars.push_back({ People.Text(Row, "Name"), Person, People.Cents(Row, "PaysPerGramUSD"), People.Cents(Row, "WeeklyBudgetUSD") });
 				}
 			}
 			EXPECT_TRUE(Problems.empty() && Load.Regulars.size() == 3, "the tables load");
@@ -187,7 +176,7 @@ SIM_TEST("Bigger bags: every step up brings more money for a bag, for each of th
 			for (int Package = Who.Person.UsualOrder; Package < Who.Person.TopOrder; ++Package)
 			{
 				const float Scale = static_cast<float>(Step) / 100.f;
-				EXPECT_TRUE(World().Worth(Who, Package + 1, Scale) > World().Worth(Who, Package, Scale), Who.Person.Name + ": the bigger bag pays more");
+				EXPECT_TRUE(World().Worth(Who, Package + 1, Scale) > World().Worth(Who, Package, Scale), Who.Name + ": the bigger bag pays more");
 			}
 		}
 	}
@@ -197,17 +186,17 @@ SIM_TEST("Bigger bags: a customer whose usual is a half already pays their own p
 {
 	const int Half = World().Size("Half");
 	const int Ounce = World().Size("Ounce");
-	const FPerson Usual{ "UsualHalf", Half, Ounce };
+	const FPerson Usual{ Half, Ounce };
 	EXPECT_TRUE(BagWorth(Rules, World().Sizes, Usual, 1000, Half, 1.f, Day) == 14000, "their usual, before and after day 15");
 	EXPECT_TRUE(BagWorth(Rules, World().Sizes, Usual, 1000, Ounce, 1.f, Day) == 14000, "and only what is bigger goes at its share");
-	const FPerson NoStep{ "NoStep", Half, -1 };
+	const FPerson NoStep{ Half, -1 };
 	EXPECT_TRUE(BagWorth(Rules, World().Sizes, NoStep, 1000, Half, 1.f, Day) == 14000, "one who never steps up is as today");
 }
 
 SIM_TEST("Bigger bags: short of money, they ask for a size they can pay for")
 {
 	const FRegular& Kai = World().Regular("Kai");
-	const FState OnOunces{ World().Size("Ounce"), 0 };
+	const FState OnOunces{ World().Size("Ounce"), 0, 0.f, false };
 	struct FRow
 	{
 		FCents Left;
@@ -250,7 +239,7 @@ SIM_TEST("Bigger bags: two fair bags in a row go up one size, and say so once")
 SIM_TEST("Bigger bags: a noticed thin bag goes back one size, and starts the row again")
 {
 	const FRegular& Kai = World().Regular("Kai");
-	FState State{ World().Size("Ounce"), 0 };
+	FState State{ World().Size("Ounce"), 0, 0.f, false };
 	for (const char* Lower : { "Half", "Quarter", "Eighth", "Eighth" })
 	{
 		State = After(Kai, State, EBagResult::NoticedThin).State;
@@ -276,7 +265,7 @@ SIM_TEST("Bigger bags: nobody passes their top size or falls under their usual")
 			Random = Random * 1664525u + 1013904223u;
 			State = After(Who, State, static_cast<EBagResult>((Random >> 16) % 2)).State;
 			const float Now = Grams(SizeNow(World().Sizes, Who.Person, State));
-			EXPECT_TRUE(Now >= Grams(Who.Person.UsualOrder) && Now <= Grams(Who.Person.TopOrder), Who.Person.Name + " stays in range");
+			EXPECT_TRUE(Now >= Grams(Who.Person.UsualOrder) && Now <= Grams(Who.Person.TopOrder), Who.Name + " stays in range");
 		}
 	}
 	EXPECT_TRUE(World().Regular("Nadia").Person.TopOrder == World().Size("Half"), "Nadia stops at a half");
@@ -288,7 +277,7 @@ SIM_TEST("Bigger bags: before day 15 nothing changes at all")
 	{
 		for (int On = 0; On < Rules.BiggerBagsFromDay; ++On)
 		{
-			const FState States[] = { FState{}, FState{ -1, 1 }, FState{ World().Size("Half"), 1 } };
+			const FState States[] = { FState{}, FState{ -1, 1, 0.f, false }, FState{ World().Size("Half"), 1, 0.f, false } };
 			for (const FState& State : States)
 			{
 				for (const EBagResult Bag : { EBagResult::Fair, EBagResult::NoticedThin })
@@ -319,7 +308,7 @@ SIM_TEST("Bigger bags: better bud never pays less, and a bigger bag never pays m
 			for (int Package = 0; Package < static_cast<int>(World().Sizes.size()); ++Package)
 			{
 				const FCents Worth = World().Worth(Who, Package, Scale);
-				EXPECT_TRUE(Worth >= Last[static_cast<std::size_t>(Package)], Who.Person.Name + ": better bud never pays less");
+				EXPECT_TRUE(Worth >= Last[static_cast<std::size_t>(Package)], Who.Name + ": better bud never pays less");
 				Last[static_cast<std::size_t>(Package)] = Worth;
 			}
 			// Under Shake, the worst bud there is, a whole dollar is most of the price.
@@ -330,7 +319,7 @@ SIM_TEST("Bigger bags: better bud never pays less, and a bigger bag never pays m
 				// Two small bags are priced by the gram and rounded to a dollar each, so one
 				// dollar on the bigger of them is all they can be apart. Big bags get no slack.
 				const double Slack = Small + 1 < Half ? 100.0 / Grams(Small + 1) : 0.0;
-				EXPECT_LE(Upper, Lower + Slack + 1e-9, Who.Person.Name + ": the bigger bag, a gram, at " + SimTest::Num(Scale));
+				EXPECT_LE(Upper, Lower + Slack + 1e-9, Who.Name + ": the bigger bag, a gram, at " + SimTest::Num(Scale));
 			}
 		}
 	}
@@ -342,7 +331,7 @@ SIM_TEST("Bigger bags: the week's money always covers two bags of the size they'
 	{
 		for (int Package = 0; Package < static_cast<int>(World().Sizes.size()); ++Package)
 		{
-			const FState State{ Package, 0 };
+			const FState State{ Package, 0, 0.f, false };
 			const int Now = SizeNow(World().Sizes, Who.Person, State);
 			for (int Step = -1; Step <= 300; ++Step)
 			{
@@ -355,7 +344,7 @@ SIM_TEST("Bigger bags: the week's money always covers two bags of the size they'
 		}
 	}
 	const FRegular& Lenny = World().Regular("Lenny");
-	const FState OnOunces{ World().Size("Ounce"), 0 };
+	const FState OnOunces{ World().Size("Ounce"), 0, 0.f, false };
 	EXPECT_TRUE(WeekMoney(Rules, World().Sizes, Lenny.Person, OnOunces, Lenny.PaysPerGram, Lenny.WeeklyBudget, 1.5f, Day) == 37800,
 		"two ounces of Loud bud");
 }
@@ -369,29 +358,26 @@ SIM_TEST("Bigger bags: broken numbers give the safe answer")
 		EXPECT_TRUE(World().Worth(Kai, Ounce, Bad) == 0 && World().Worth(Kai, Kai.Person.UsualOrder, Bad) == 0, "no price");
 		EXPECT_TRUE(WeekMoney(Rules, World().Sizes, Kai.Person, FState{}, Kai.PaysPerGram, Kai.WeeklyBudget, Bad, Day) == 7000,
 			"an unknown last price counts as Good: two eighths");
-		FRules Broken = Rules;
-		Broken.PriceShares.back() = Bad;
-		EXPECT_TRUE(BagWorth(Broken, World().Sizes, Kai.Person, Kai.PaysPerGram, Ounce, 1.f, Day) == 0, "a broken share is no price");
+		std::vector<FPackageSize> Broken = World().Sizes;
+		Broken.back().PriceShare = Bad;
+		EXPECT_TRUE(BagWorth(Rules, Broken, Kai.Person, Kai.PaysPerGram, Ounce, 1.f, Day) == 0, "a broken share is no price");
 	}
-	FRules None = Rules;
-	None.PriceShares.clear();
-	EXPECT_TRUE(BagWorth(None, World().Sizes, Kai.Person, Kai.PaysPerGram, Ounce, 1.f, Day) == 28000, "no shares: their own price a gram");
 	EXPECT_TRUE(World().Worth(Kai, -1, 1.f) == 0 && World().Worth(Kai, 99, 1.f) == 0, "no such size");
-	const FState Strange{ 99, -5 };
+	const FState Strange{ 99, -5, 0.f, false };
 	EXPECT_TRUE(SizeNow(World().Sizes, Kai.Person, Strange) == Kai.Person.UsualOrder, "a size that isn't there is their usual");
 	EXPECT_TRUE(After(Kai, Strange, EBagResult::Fair).State.FairBags == 1, "a negative count is none");
-	EXPECT_TRUE(After(Kai, FState{ -1, std::numeric_limits<int>::max() }, EBagResult::Fair).bSteppedUp, "a huge count is one short");
+	EXPECT_TRUE(After(Kai, FState{ -1, std::numeric_limits<int>::max(), 0.f, false }, EBagResult::Fair).bSteppedUp, "a huge count is one short");
 	std::vector<FPackageSize> Twins = World().Sizes;
 	Twins[static_cast<std::size_t>(World().Size("Gram"))].Grams = Twins[static_cast<std::size_t>(World().Size("Eighth"))].Grams;
-	const FPerson Second{ "Second", World().Size("Eighth"), Ounce };
-	EXPECT_TRUE(AsksFor(Rules, Twins, Second, FState{ Ounce, 0 }, 1000, 0, 1.f, Day) == Second.UsualOrder, "two sizes of one weight: it still ends");
-	const FPerson NoTop{ "NoTop", Kai.Person.UsualOrder, -1 };
-	EXPECT_TRUE(!AfterBag(Rules, World().Sizes, NoTop, FState{ -1, 1 }, EBagResult::Fair, Day).bSteppedUp, "no top size, no step");
-	const FPerson NoUsual{ "NoUsual", -1, Ounce };
+	const FPerson Second{ World().Size("Eighth"), Ounce };
+	EXPECT_TRUE(AsksFor(Rules, Twins, Second, FState{ Ounce, 0, 0.f, false }, 1000, 0, 1.f, Day) == Second.UsualOrder, "two sizes of one weight: it still ends");
+	const FPerson NoTop{ Kai.Person.UsualOrder, -1 };
+	EXPECT_TRUE(!AfterBag(Rules, World().Sizes, NoTop, FState{ -1, 1, 0.f, false }, EBagResult::Fair, Day).bSteppedUp, "no top size, no step");
+	const FPerson NoUsual{ -1, Ounce };
 	EXPECT_TRUE(!AfterBag(Rules, World().Sizes, NoUsual, FState{}, EBagResult::Fair, Day).bSteppedUp, "no usual size, no step");
 	FRules Never = Rules;
 	Never.BagsToStepUp = 0;
-	EXPECT_TRUE(!AfterBag(Never, World().Sizes, Kai.Person, FState{ -1, 1 }, EBagResult::Fair, Day).bSteppedUp, "0 bags never steps");
+	EXPECT_TRUE(!AfterBag(Never, World().Sizes, Kai.Person, FState{ -1, 1, 0.f, false }, EBagResult::Fair, Day).bSteppedUp, "0 bags never steps");
 }
 
 SIM_TEST("Bigger bags, exploit: holding them back with thin bags never brings more money for the same number of bags")
@@ -425,6 +411,6 @@ SIM_TEST("Bigger bags, exploit: holding them back with thin bags never brings mo
 			Honest = Way == 0 ? Money : Honest; // way 0 is every bag fair
 			Best = std::max(Best, Money);
 		}
-		EXPECT_TRUE(Best == Honest, Who.Person.Name + ": nothing beats every bag fair, " + SimTest::Num(static_cast<double>(Best - Honest) / 100.0));
+		EXPECT_TRUE(Best == Honest, Who.Name + ": nothing beats every bag fair, " + SimTest::Num(static_cast<double>(Best - Honest) / 100.0));
 	}
 }

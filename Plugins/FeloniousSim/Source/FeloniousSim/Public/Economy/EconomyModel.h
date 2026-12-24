@@ -60,6 +60,7 @@ namespace EconomySim
 	// A bag heavier than this (a ton) is not a bag but a broken number, and would break
 	// the day's totals and the save after it. A check, not a balance number.
 	inline constexpr float MaxBagGrams = 1e6f;
+	inline constexpr float MostScale = 100.f; // far above anything bud is ever worth against Good (QualityPriceScale)
 	inline constexpr FMinute MinutesPerHour = 60;
 	inline constexpr FMinute MinutesPerDay = 24 * MinutesPerHour;
 	inline constexpr int DaysPerWeek = 7;
@@ -94,6 +95,9 @@ namespace EconomySim
 		int FirstVisitHoursAfterText = 0;           // the run's very first visit comes this long after its text (0: like every other)
 		bool bDiscountTries = false;                // customers push for a discount now and then (Economy/Haggle.h)
 		bool bCanOfferLess = false;                 // you can text back a smaller bag than they asked for (OfferLess below)
+		int BiggerBagsFromDay = 0;                  // regulars order bigger bags (Economy/BiggerBags.h) from this day on...
+		int BagsToStepUp = 0;                       // ...after this many fair bags in a row (0: never, the whole rule is off)...
+		int BagsAWeekCovered = 0;                   // ...and their week's money covers this many bags of the size they're on
 		bool bPriceFollowsScore = false;            // what they'll pay moves with the harvest's score, point by point, not by grade
 		float RefuseBelowSafety = 0.f;              // a bag with less FBag::Safety than this is refused at the door (0: never)
 		float BranchGrams = 0.f;                    // Plumber's branch: its weight once dry (0: no branch)...
@@ -106,6 +110,7 @@ namespace EconomySim
 		std::string Name;   // row name, such as Eighth
 		float Grams = 0.f;
 		FCents StreetPrice = 0; // the going rate, shown on the phone as a hint
+		float PriceShare = 1.f; // where regulars order bigger bags: the share of the usual price a gram it goes at, above their usual size
 	};
 
 	// One row of DT_Customers: a regular.
@@ -128,6 +133,7 @@ namespace EconomySim
 		int ReferredBy = -1;                 // index into FSetup::Customers of whoever sends them, or -1
 		bool bUndercover = false;            // a police officer: his bag goes into an evidence bag, so it never makes him sick
 		float TakesHalfChance = 0.f;         // where bCanOfferLess is on: chance they accept half of what they asked for (Economy/OfferLess.h)
+		int TopOrder = -1;                   // where regulars order bigger bags: the biggest they ever ask for, or -1 for their usual
 	};
 
 	// One row of DT_Bills. Version one has one bill, rent, at a fixed amount.
@@ -220,6 +226,17 @@ namespace EconomySim
 		FOrderOffer Offer;            // where bCanOfferLess is on
 	};
 
+	// How far a regular has come with bigger bags (Economy/BiggerBags.h). As it starts out: on their
+	// usual size, none counted.
+	struct FBiggerBag
+	{
+		int Package = -1;      // the size they're on, or -1 for their usual. Saved by the size's name, never the index
+		int FairBags = 0;      // fair bags in a row on the way to the next size
+		float LastScale = 0.f; // what the bud in their last bag was worth to them (QualityPriceScale), or 0: not known
+		bool bToSay = false;   // they've gone up a size, and their next text for it says so
+		bool bBought = false;  // they've paid for a bag since their last payday
+	};
+
 	// What the model remembers about a regular.
 	struct FCustomerState
 	{
@@ -228,6 +245,7 @@ namespace EconomySim
 		bool bHasTexted = false; // their first order text has been sent
 		int Visits = 0;          // knocks at the door so far
 		HaggleSim::FCustomerHaggle Haggle; // where bDiscountTries is on
+		FBiggerBag Bigger;                 // where BagsToStepUp is above 0
 	};
 
 	struct FBillState
@@ -496,6 +514,19 @@ namespace EconomySim
 	// A price for a bag: per gram times grams, in whole dollars, as cash changes hands.
 	// Grams that aren't a real number, or a price too big for any jar, give 0.
 	FCents BagPrice(FCents PricePerGram, float Grams);
+
+	// The share of the usual price a gram this size goes at for this customer on this day: 1, except for a
+	// bag above their usual size once regulars order bigger bags (Economy/BiggerBags.h). It counts for your
+	// price and for theirs, so the phone keeps its one price a gram.
+	float PriceShareFor(const FSetup& Setup, int Customer, int Package, int Day);
+
+	// Your price for a bag of this size to this customer today, in whole dollars. 0 when there's no such size.
+	FCents AskingPriceFor(const FEconomy& Economy, const FSetup& Setup, int Customer, int Package);
+
+	// What the customer of this order has left once this week's bags are paid for: too little for another.
+	// An extra sold for it doesn't cost you a bag, unless this bag's bud or their trust makes the next one
+	// dearer than the last. What they owe you still comes off it.
+	FCents MoneyToSpare(const FEconomy& Economy, const FSetup& Setup, const FOrder& Order);
 
 	// The selling side of a "bring it" order. Call these through Road/RoadSales.h, which
 	// keeps the road's delivery in step. Each returns false, changing nothing, when the

@@ -2,6 +2,7 @@
 
 #include "Economy/EconomyModel.h"
 
+#include "Economy/BiggerBags.h"
 #include "Economy/OfferLess.h"
 #include "RegularsHooks.h"
 
@@ -104,21 +105,100 @@ namespace EconomySim
 			return std::max(0.f, Setup.GradeMultiplier[Index]);
 		}
 
-		// What a customer pays without haggling, and the most they'll pay after one round, for a
-		// bag of this size whose bud is worth Scale times their usual (QualityPriceScale), in
-		// whole dollars. From version 3, trust moves both.
-		void CustomerPrices(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex, float Grams, float Scale,
-			FCents& OutUsual, FCents& OutLimit)
+		// What trust multiplies their usual price by, from version 3. 1 before.
+		double TrustPay(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex)
 		{
-			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(CustomerIndex)];
-			double Multiplier = static_cast<double>(Scale);
+			double Pay = 1.0;
+			double WalkAway = 1.0;
 			if (Setup.Trust.bEnabled)
 			{
-				double Pay = 1.0;
-				double WalkAway = 1.0;
 				Regulars::PriceScales(Economy, Setup, CustomerIndex, Pay, WalkAway);
-				Multiplier *= Pay;
 			}
+			return Pay;
+		}
+
+		BiggerBagSim::FPerson BuyerOf(const FCustomer& Customer)
+		{
+			return { Customer.UsualOrder, Customer.TopOrder };
+		}
+
+		// What the bud in their last bag was worth to them, with trust's part, for the bigger bags' sums.
+		float LastWorth(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex)
+		{
+			return static_cast<float>(static_cast<double>(Economy.Customers[static_cast<size_t>(CustomerIndex)].Bigger.LastScale)
+				* TrustPay(Economy, Setup, CustomerIndex));
+		}
+
+		// Their money for a week: WeeklyBudget, and more once they order bigger bags.
+		FCents WeekMoneyOf(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex, int Day)
+		{
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(CustomerIndex)];
+			return BiggerBagSim::WeekMoney(BiggerBagSim::RulesOf(Setup.Rules), Setup.PackageSizes, BuyerOf(Customer),
+				Economy.Customers[static_cast<size_t>(CustomerIndex)].Bigger, Customer.PaysPerGram, Customer.WeeklyBudget,
+				LastWorth(Economy, Setup, CustomerIndex), Day);
+		}
+
+		// The size they ask for today: their usual, or a bigger one they've come to and can pay for.
+		int SizeToAsk(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex, int Day)
+		{
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(CustomerIndex)];
+			const FCustomerState& State = Economy.Customers[static_cast<size_t>(CustomerIndex)];
+			return BiggerBagSim::AsksFor(BiggerBagSim::RulesOf(Setup.Rules), Setup.PackageSizes, BuyerOf(Customer), State.Bigger,
+				Customer.PaysPerGram, State.BudgetLeft, LastWorth(Economy, Setup, CustomerIndex), Day);
+		}
+
+		// A bag was sold: two fair ones in a row bring them to a bigger size, and a thin one they noticed takes
+		// them back one. A smaller bag than they asked for says nothing about a bigger one, unless it was thin.
+		void CountTheBag(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, bool bThin)
+		{
+			const BiggerBagSim::FRules Rules = BiggerBagSim::RulesOf(Setup.Rules);
+			const int Day = DayOf(Economy.Minute);
+			if (!BiggerBagSim::IsOn(Rules, Day))
+			{
+				return;
+			}
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
+			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
+			State.Bigger.LastScale = std::clamp(QualityPriceScale(Setup, Order.Bag), 0.f, MostScale);
+			State.Bigger.bBought = State.Bigger.bBought || !Order.bOnCredit;
+			if (!bThin && Order.Offer.Asked >= 0)
+			{
+				return;
+			}
+			const FCents Before = WeekMoneyOf(Economy, Setup, Order.Customer, Day);
+			const BiggerBagSim::FStep Step = BiggerBagSim::AfterBag(Rules, Setup.PackageSizes, BuyerOf(Customer), State.Bigger,
+				bThin ? BiggerBagSim::EBagResult::NoticedThin : BiggerBagSim::EBagResult::Fair, Day);
+			State.Bigger = Step.State;
+			if (Step.bSteppedUp)
+			{
+				// The friends chip in at once, not on the next payday.
+				State.BudgetLeft += std::max<FCents>(0, WeekMoneyOf(Economy, Setup, Order.Customer, Day) - Before);
+			}
+		}
+
+		// Their text just went into OutEvents. The first one for a bigger size says so.
+		void SayBiggerBag(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvent& Text)
+		{
+			FBiggerBag& Bigger = Economy.Customers[static_cast<size_t>(Order.Customer)].Bigger;
+			if (!Bigger.bToSay || Order.Package != Bigger.Package || Order.bOnCredit || Text.Line != ELine::Order)
+			{
+				return;
+			}
+			Bigger.bToSay = false;
+			Text.MemoryLine = "OrderStepUp_" + Setup.PackageSizes[static_cast<size_t>(Order.Package)].Name;
+		}
+
+		// What a customer pays without haggling, and the most they'll pay after one round, for a
+		// bag of this size whose bud is worth Scale times their usual (QualityPriceScale), in
+		// whole dollars. From version 3, trust moves both, and a bag above their usual size goes for
+		// less a gram where regulars order bigger bags.
+		void CustomerPrices(const FEconomy& Economy, const FSetup& Setup, int CustomerIndex, int Package, float Scale,
+			FCents& OutUsual, FCents& OutLimit)
+		{
+			const float Grams = Setup.PackageSizes[static_cast<size_t>(Package)].Grams;
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(CustomerIndex)];
+			const double Multiplier = static_cast<double>(Scale) * TrustPay(Economy, Setup, CustomerIndex)
+				* static_cast<double>(PriceShareFor(Setup, CustomerIndex, Package, DayOf(Economy.Minute)));
 			const FCents UsualPerGram = static_cast<FCents>(std::llround(static_cast<double>(Customer.PaysPerGram) * Multiplier));
 			const FCents LimitPerGram = static_cast<FCents>(std::llround(static_cast<double>(Customer.HaggleLimitPerGram) * Multiplier));
 			OutUsual = BagPrice(UsualPerGram, Grams);
@@ -165,7 +245,7 @@ namespace EconomySim
 		{
 			if (IsValidPackage(Setup, Order.Package))
 			{
-				Order.AskPrice = BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+				Order.AskPrice = AskingPriceFor(Economy, Setup, Order.Customer, Order.Package);
 			}
 		}
 
@@ -402,7 +482,7 @@ namespace EconomySim
 				FOrder Order;
 				Order.Id = Economy.NextOrderId++;
 				Order.Customer = Index;
-				Order.Package = Customer.UsualOrder;
+				Order.Package = SizeToAsk(Economy, Setup, Index, Day);
 				Order.Status = EOrderStatus::Planned;
 				Order.bFirstOrder = !State.bHasTexted;
 				Order.bOnCredit = bShort;
@@ -509,6 +589,8 @@ namespace EconomySim
 				Event.BagLine = ELine::HeavyBag;
 			}
 			Event.bOnCredit = Order.bOnCredit;
+			Event.AskedPackage = Order.Offer.Asked;
+			CountTheBag(Economy, Setup, Order, Event.BagLine == ELine::LightBag);
 			OutEvents.push_back(Event);
 			const size_t First = OutEvents.size();
 			Regulars::OnSale(Economy, Setup, Order, Price, Used, Charm.ReferralBonus, OutEvents);
@@ -556,7 +638,8 @@ namespace EconomySim
 			Now.bByWeight = Order.Haggle.bByWeight;
 			Now.bFairBag = HaggleSim::BagLooks(Setup.Haggle.Rules, Ordered, ShownGrams(Order.Bag)) == HaggleSim::EBag::Fair;
 			Now.bRemembersThinBag = State.Haggle.bRemembersThinBag;
-			Now.bBoughtSincePayday = State.BudgetLeft < Customer.WeeklyBudget;
+			// Bigger bags move the week's money between paydays, so there a sale is remembered on its own.
+			Now.bBoughtSincePayday = State.Bigger.bBought || State.BudgetLeft < Customer.WeeklyBudget;
 			const int Today = static_cast<int>(WeekdayOf(Setup.Rules, DayOf(Economy.Minute)));
 			Now.DaysToPayday = (static_cast<int>(Customer.PayDay) - Today + 7) % 7;
 			Now.Visits = State.Visits;
@@ -580,7 +663,7 @@ namespace EconomySim
 			{
 				FCents Usual = 0;
 				FCents Limit = 0;
-				CustomerPrices(Economy, Setup, Order.Customer, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams,
+				CustomerPrices(Economy, Setup, Order.Customer, Order.Package,
 					QualityPriceScale(Setup, Order.Bag), Usual, Limit);
 				return HaggleSim::IntoLimit(Order.AskPrice, Usual, Limit);
 			}
@@ -693,6 +776,7 @@ namespace EconomySim
 						Economy.Today.OrdersTexted += 1;
 						OutEvents.push_back(EventFor(Economy, Setup, Order, EEventType::OrderTexted,
 							Order.bFirstOrder ? ELine::FirstOrder : ELine::Order));
+						SayBiggerBag(Economy, Setup, Order, OutEvents.back()); // before a memory would take the text
 						Regulars::OnOrderTexted(Economy, Setup, Order, OutEvents);
 						break;
 					}
@@ -832,7 +916,8 @@ namespace EconomySim
 			{
 				if (Setup.Customers[Index].PayDay == Weekday)
 				{
-					Economy.Customers[Index].BudgetLeft = Setup.Customers[Index].WeeklyBudget;
+					Economy.Customers[Index].BudgetLeft = WeekMoneyOf(Economy, Setup, static_cast<int>(Index), NewDay);
+					Economy.Customers[Index].Bigger.bBought = false;
 				}
 			}
 			Regulars::OnNewDay(Economy, Setup, NewDay);
@@ -903,6 +988,11 @@ namespace EconomySim
 			Problems.push_back("BranchGrams can't be negative, and a branch needs a BranchQuality above 0 and no more than 1");
 		}
 
+		if (Setup.Rules.BagsToStepUp > 0 && Setup.Rules.BagsAWeekCovered < 1)
+		{
+			Problems.push_back("BagsToStepUp is on, so BagsAWeekCovered must be at least 1, or nobody could pay for a bigger bag");
+		}
+
 		if (Setup.PackageSizes.empty())
 		{
 			Problems.push_back("DT_PackageSizes has no rows for this version");
@@ -912,6 +1002,10 @@ namespace EconomySim
 			if (!(Size.Grams > 0.f))
 			{
 				Problems.push_back("DT_PackageSizes row " + Size.Name + ": Grams must be above 0");
+			}
+			if (!(Size.PriceShare > 0.f && Size.PriceShare <= 1.f)) // a bigger bag would go for nothing
+			{
+				Problems.push_back("DT_PackageSizes row " + Size.Name + ": PriceShare must be above 0 and no more than 1");
 			}
 		}
 		for (const FCustomer& Customer : Setup.Customers)
@@ -952,6 +1046,10 @@ namespace EconomySim
 			if (!(Customer.TakesHalfChance >= 0.f && Customer.TakesHalfChance <= 1.f))
 			{
 				Problems.push_back(Where + "TakesHalfChance must be from 0 to 1");
+			}
+			if (Customer.TopOrder != -1 && !IsValidPackage(Setup, Customer.TopOrder))
+			{
+				Problems.push_back(Where + "TopOrder isn't a bag size loaded for this version");
 			}
 		}
 		for (const FBill& Bill : Setup.Bills)
@@ -1188,7 +1286,7 @@ namespace EconomySim
 		Order->Offer.Asked = Order->Package;
 		Order->Offer.Offered = Package;
 		Order->Offer.AnswerMinute = OfferLessSim::AnswerMinute(Economy.Minute, ReplyMinutes, Order->VisitMinute);
-		Order->Offer.Price = OfferLessSim::OfferPrice(BagPrice(Economy.PricePerGram, Asked), Asked, Setup.PackageSizes[static_cast<size_t>(Package)].Grams);
+		Order->Offer.Price = OfferLessSim::OfferPrice(AskingPriceFor(Economy, Setup, Order->Customer, Order->Package), Asked, Setup.PackageSizes[static_cast<size_t>(Package)].Grams);
 		FEvent Event = EventFor(Economy, Setup, *Order, EEventType::OfferedLess, ELine::None);
 		Event.Package = Package;
 		Event.AskedPackage = Order->Offer.Asked;
@@ -1198,6 +1296,56 @@ namespace EconomySim
 		Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
 		ProcessDueOrders(Economy, Setup, OutEvents); // with the knock this close, they answer at once
 		return true;
+	}
+
+	FCents MoneyToSpare(const FEconomy& Economy, const FSetup& Setup, const FOrder& Order)
+	{
+		const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
+		const FCents Budget = std::max<FCents>(0, Economy.Customers[static_cast<size_t>(Order.Customer)].BudgetLeft);
+		const BiggerBagSim::FRules Rules = BiggerBagSim::RulesOf(Setup.Rules);
+		const int Day = DayOf(Economy.Minute);
+		if (!BiggerBagSim::IsOn(Rules, Day))
+		{
+			const FCents Bag = BagPrice(Customer.PaysPerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+			return Bag > 0 ? Budget % Bag : Budget;
+		}
+		// The bag they came for first. Then every bag this week's money still buys, from the size they're on down
+		// to their usual, at what your bud is worth to them (never less than Good, as AsksFor counts it).
+		const FBiggerBag& Bigger = Economy.Customers[static_cast<size_t>(Order.Customer)].Bigger;
+		const BiggerBagSim::FPerson Buyer = BuyerOf(Customer);
+		const float Worth = std::max(1.f, LastWorth(Economy, Setup, Order.Customer));
+		const auto Spare = [&](const FBiggerBag& State, FCents Left)
+		{
+			for (size_t Step = 0; Step <= Setup.PackageSizes.size(); ++Step) // each time round is a smaller size
+			{
+				const int Package = BiggerBagSim::AsksFor(Rules, Setup.PackageSizes, Buyer, State, Customer.PaysPerGram, Left, Worth, Day);
+				const FCents Bag = BiggerBagSim::BagWorth(Rules, Setup.PackageSizes, Buyer, Customer.PaysPerGram, Package, Worth, Day);
+				if (Bag <= 0 || Bag > Left)
+				{
+					break;
+				}
+				Left %= Bag;
+			}
+			return Left;
+		};
+		const FCents Now = Order.AskPrice > 0 ? Order.AskPrice : AskingPriceFor(Economy, Setup, Order.Customer, Order.Package);
+		const FCents After = Order.bOnCredit ? Budget : std::max<FCents>(0, Budget - Now);
+		const FCents Same = Spare(Bigger, After);
+		if (Order.Offer.Asked >= 0)
+		{
+			return Same; // a smaller bag than they asked for brings nobody up a size
+		}
+		// This bag may be the one that takes them up, and then the next one costs more.
+		const BiggerBagSim::FStep Step = BiggerBagSim::AfterBag(Rules, Setup.PackageSizes, Buyer, Bigger, BiggerBagSim::EBagResult::Fair, Day);
+		if (!Step.bSteppedUp)
+		{
+			return Same;
+		}
+		const auto Week = [&](const FBiggerBag& State)
+		{
+			return BiggerBagSim::WeekMoney(Rules, Setup.PackageSizes, Buyer, State, Customer.PaysPerGram, Customer.WeeklyBudget, Worth, Day);
+		};
+		return std::min(Same, Spare(Step.State, After + std::max<FCents>(0, Week(Step.State) - Week(Bigger))));
 	}
 
 	bool AcceptToBring(FEconomy& Economy, const FSetup& Setup, int OrderId, FMinute GiveUpMinute, FEvents& OutEvents)
@@ -1297,7 +1445,7 @@ namespace EconomySim
 		const float Grams = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
 		FCents Usual = 0;
 		FCents Limit = 0;
-		CustomerPrices(Economy, Setup, Order->Customer, Grams, QualityPriceScale(Setup, Bag), Usual, Limit);
+		CustomerPrices(Economy, Setup, Order->Customer, Order->Package, QualityPriceScale(Setup, Bag), Usual, Limit);
 
 		Order->Bag = Bag;
 		// Priced by grade, or not a real score: there's nothing more to remember or save.
@@ -1308,7 +1456,7 @@ namespace EconomySim
 			&& Bag.ShownGrams != Bag.Grams ? Bag.ShownGrams : 0.f;
 		if (Order->AskPrice <= 0) // a save from before the order kept its price
 		{
-			Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
+			Order->AskPrice = AskingPriceFor(Economy, Setup, Order->Customer, Order->Package);
 		}
 		HaggleSim::EOpenOffer Open = HaggleSim::EOpenOffer::None;
 		FCents Offer = Usual;
@@ -1356,7 +1504,7 @@ namespace EconomySim
 			// finds this bud isn't worth it, and names their price once before walking.
 			FCents UsualBudPrice = 0;
 			FCents UsualBudLimit = 0;
-			CustomerPrices(Economy, Setup, Order->Customer, Grams, 1.f, UsualBudPrice, UsualBudLimit);
+			CustomerPrices(Economy, Setup, Order->Customer, Order->Package, 1.f, UsualBudPrice, UsualBudLimit);
 			if (!Setup.Rules.bPriceFollowsScore || Usual <= 0 || Order->AskPrice > UsualBudLimit)
 			{
 				Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
@@ -1413,7 +1561,7 @@ namespace EconomySim
 		const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order->Customer)];
 		FCents Usual = 0;
 		FCents Limit = 0;
-		CustomerPrices(Economy, Setup, Order->Customer, Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams,
+		CustomerPrices(Economy, Setup, Order->Customer, Order->Package,
 			QualityPriceScale(Setup, Order->Bag), Usual, Limit);
 		if (IsFinalOffer(Economy, Setup, OrderId))
 		{
@@ -1565,6 +1713,25 @@ namespace EconomySim
 		}
 		OutCents = static_cast<FCents>(std::llround(Dollars * static_cast<double>(CentsPerDollar)));
 		return true;
+	}
+
+	float PriceShareFor(const FSetup& Setup, int Customer, int Package, int Day)
+	{
+		if (!IsValidCustomer(Setup, Customer))
+		{
+			return 1.f;
+		}
+		return BiggerBagSim::ShareOf(BiggerBagSim::RulesOf(Setup.Rules), Setup.PackageSizes, BuyerOf(Setup.Customers[static_cast<size_t>(Customer)]), Package, Day);
+	}
+
+	FCents AskingPriceFor(const FEconomy& Economy, const FSetup& Setup, int Customer, int Package)
+	{
+		if (!IsValidPackage(Setup, Package))
+		{
+			return 0;
+		}
+		const double Share = static_cast<double>(PriceShareFor(Setup, Customer, Package, DayOf(Economy.Minute)));
+		return BagPrice(static_cast<FCents>(std::llround(static_cast<double>(Economy.PricePerGram) * Share)), Setup.PackageSizes[static_cast<size_t>(Package)].Grams);
 	}
 
 	FCents BagPrice(FCents PricePerGram, float Grams)

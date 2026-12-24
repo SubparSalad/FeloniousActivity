@@ -129,6 +129,9 @@ namespace EconomyRows
 		OutRules.bPriceFollowsScore = Rules.bPriceFollowsScore;
 		OutRules.bDiscountTries = Rules.bDiscountTries;
 		OutRules.bCanOfferLess = Rules.bCanOfferLess;
+		OutRules.BiggerBagsFromDay = Rules.BiggerBagsFromDay;
+		OutRules.BagsToStepUp = Rules.BagsToStepUp;
+		OutRules.BagsAWeekCovered = Rules.BagsAWeekCovered;
 		OutRules.RefuseBelowSafety = Rules.RefuseBelowSafety;
 		OutRules.BranchGrams = Rules.BranchGrams;
 		OutRules.BranchQuality = Rules.BranchQuality;
@@ -143,6 +146,7 @@ namespace EconomyRows
 			Size.Name = TCHAR_TO_UTF8(*Pair.Key.ToString());
 			Size.Grams = Pair.Value->Grams;
 			Size.StreetPrice = ToCents(Pair.Value->StreetPriceUSD);
+			Size.PriceShare = Pair.Value->PriceShare;
 			OutSetup.PackageSizes.push_back(Size);
 			SizeNames.Add(Pair.Key);
 		}
@@ -172,6 +176,7 @@ namespace EconomyRows
 			Customer.AsksForCreditChance = Row.AsksForCreditChance;
 			Customer.bUndercover = Row.bIsUndercover;
 			Customer.TakesHalfChance = Row.TakesHalfChance;
+			Customer.TopOrder = SizeNames.IndexOfByKey(Row.TopOrder); // one that isn't in this version yet counts as none
 			OutSetup.Customers.push_back(Customer);
 		}
 		// Who sends whom, once every customer of this version is known.
