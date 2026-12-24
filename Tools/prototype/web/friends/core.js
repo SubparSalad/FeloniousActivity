@@ -179,7 +179,7 @@ export async function loadCore(options) {
   const forgetRoom = () => {
     sessionStorage.removeItem('friends.code');
     sessionStorage.removeItem('friends.member');
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(history.state, '', location.pathname); // the Back button's count stays (parts/back.js)
   };
   // Deleted from this window: it leaves the room at once, and opens again once that was read.
   const erased = () => {
