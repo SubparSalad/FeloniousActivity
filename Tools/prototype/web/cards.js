@@ -1,5 +1,5 @@
 // The full-screen cards: the title, naming your product, Pruitt's note, the end
-// of the day, pause, settings, the playtest page and the eviction.
+// of the day, pause, settings, the testers' page and the eviction.
 
 import { aboutPage } from './about.js';
 import { bag } from './art.js';
@@ -39,8 +39,13 @@ function changedNumbers(core) {
   return `<div class="card changed"><h3>${lines.length ? 'Sandbox run' : 'Phone pace'}</h3>${said.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>`;
 }
 
-// For the two pages people leave from, where the browser won't keep the run.
-const notKept = (core) => `<p class="keep">${core.storageFull ? "This device is out of storage, so your newest play isn't kept." : 'This browser forgets your run when it closes.'} To keep it, open Playtest report and press Copy the save.</p>`;
+// Where the browser won't keep the run. The title and the pause card hand the save over themselves;
+// the end of the day, whose foot has no room for one more button, says where to find that.
+const forgets = (core) => (core.storageFull ? "This device is out of storage, so your newest play isn't kept." : 'This browser forgets your run when it closes.');
+const notKept = (core) => (core.exportSave()
+  ? `<div class="keep">${forgets(core)} To keep it, copy the save.<button class="btn wide" data-act="keepsave">Copy the save</button><pre class="report small" data-at="keepspare" hidden></pre></div>`
+  : `<p class="keep">${forgets(core)}</p>`);
+const copySave = (root, core, button) => copyText(core.exportSave(), button, root.querySelector('[data-at="keepspare"]'));
 
 export function createTitle(game) {
   const root = make('screen title');
@@ -57,13 +62,11 @@ export function createTitle(game) {
       : `<div class="stack">
         ${canContinue ? `<button class="btn primary wide" data-act="continue">Continue${about.length ? `<small>${about.join(' · ')}</small>` : ''}</button>` : ''}
         <button class="btn ${canContinue ? '' : 'primary'} wide" data-act="new">New run</button>
-        <button class="btn wide" data-act="sliders">Sandbox</button>
-        <button class="btn wide" data-act="settings">Settings</button>
-        ${ui.core.logs().length ? '<button class="btn quiet wide" data-act="playtest">Playtest report</button>' : ''}
+        <button class="btn wide" data-act="settings" style="grid-column: 1 / -1">Settings</button>
         ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
     : '<button class="btn quiet wide" data-act="paste">Use a copied save</button>'}</div>`}
       ${ui.core.storageLasts ? '' : notKept(ui.core)}
-      <p class="dim small foot">${FOR_ADULTS}<br>Browser prototype of demo version one. Gray boxes on purpose: it's here to find out whether growing, bagging and selling is fun.</p>`);
+      <p class="dim small foot">${FOR_ADULTS}</p>`);
   };
   let ui = null;
   wire(root, {
@@ -71,9 +74,8 @@ export function createTitle(game) {
     new: () => { if (ui.core.hasSave()) { asking = true; draw(ui); showQuestion(root); } else game.newRun(); },
     fresh: () => { asking = false; game.newRun(); },
     keep: () => { asking = false; draw(ui); },
-    sliders: () => game.open('sliders'),
     settings: () => game.open('settings'),
-    playtest: () => game.open('playtest'),
+    keepsave: (button) => copySave(root, ui.core, button),
     paste: () => { pasting = true; draw(ui); },
     load: () => game.paste(root.querySelector('.paste').value),
   });
@@ -201,7 +203,7 @@ export function createSummary(game) {
     // Where the run won't be kept, the card says so and promises nothing.
     const saved = core.storageLasts
       ? `<p class="saved ${s.saved ? 'good' : 'dim'}">${s.saved ? '✓ Saved<span class="away">It\'s morning when you come back</span>' : 'Saving'}</p>`
-      : notKept(core);
+      : `<p class="keep">${forgets(core)} To keep it, press Copy the save on the pause card or the title screen.</p>`;
     setHtml(foot, `${saved}
       <button class="btn" data-act="quit">${core.storageLasts ? 'Save and quit' : 'Quit to title'}</button><button class="btn primary" data-act="wake" ${s.saved ? '' : 'disabled'}>Wake up</button>`);
   }
@@ -254,7 +256,7 @@ export function createMorning(game) {
 export function createEviction(game) {
   const root = make('screen eviction');
   let numbers = {};
-  wire(root, { fresh: () => game.newRun(numbers), quit: () => game.quit(), sliders: () => game.open('sliders'), playtest: () => game.open('playtest'), book: () => game.open('book') });
+  wire(root, { fresh: () => game.newRun(numbers), quit: () => game.quit(), book: () => game.open('book') });
   function draw(ui) {
     const { view, core } = ui;
     if (!view.ending) return;
@@ -268,8 +270,7 @@ export function createEviction(game) {
     const missing = short > 0 ? `<p>The rent was ${money(view.rent.cents)} and the jar held ${money(view.jar.cents)}. You were ${money(short)} short.</p>` : '';
     setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>${missing}
       ${changed}
-      ${newStickersHtml(ui)}
-      <div class="stack"><button class="btn quiet wide" data-act="sliders">Sandbox</button><button class="btn quiet wide" data-act="playtest">Playtest report</button></div></div>
+      ${newStickersHtml(ui)}</div>
       <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${Object.keys(numbers).length ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
@@ -285,13 +286,15 @@ const CONTROLS = [
 
 export function createPause(game) {
   const root = make('screen pause');
-  wire(root, { resume: () => game.back(), settings: () => game.open('settings'), playtest: () => game.open('playtest'), quit: () => game.quit(), book: () => game.open('book') });
+  let shown = null;
+  wire(root, { resume: () => game.back(), settings: () => game.open('settings'), quit: () => game.quit(), book: () => game.open('book'), keepsave: (button) => copySave(root, shown, button) });
   function draw(ui) {
     const { view, core } = ui;
     if (view.phase !== 'awake') return;
+    shown = core;
     setHtml(root, `<div class="screen-body"><h1>Paused</h1><p class="dim">${core.dayText(view.clock.minute)} · ${core.clockText(view.clock.minute)}</p>
       <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="book">Sticker book · ${bookCount(ui).have}/${bookCount(ui).of}</button><button class="btn wide" data-act="settings">Settings</button>
-        <button class="btn wide" data-act="playtest">Playtest report</button><button class="btn wide" data-act="quit">Quit to title</button></div>
+        <button class="btn wide" data-act="quit">Quit to title</button></div>
       ${core.storageLasts ? '<p class="dim small">Your run is saved as you play.</p>' : notKept(core)}
       ${changedNumbers(core)}
       <div class="card"><h3>Controls</h3><dl class="controls">${CONTROLS.map(([how, what]) => `<dt>${how}</dt><dd>${what}</dd>`).join('')}</dl></div></div>`);
@@ -344,15 +347,18 @@ export function createSettingsScreen(game) {
     ask: () => { asking = true; draw(); showQuestion(root); },
     keep: () => { asking = false; draw(); },
     forget: () => { tab = TABS[0]; game.forget(); },
+    testers: () => game.open('playtest'),
   });
   return { el: root, region: 'full', pauses: true, opened() { asking = false; draw(); }, update() {} };
 }
 
-// For whoever runs the fun check. Everything stays on this device until the
+// For whoever runs the fun check, behind "For testers" at the foot of Settings, About: the Sandbox,
+// the walk through a run and the report. Everything stays on this device until the
 // person playing copies it out themselves.
 export function createPlaytest(game) {
-  const root = make('screen playtest', `<div class="screen-head"><h2>Playtest report</h2><button class="btn quiet" data-act="back">Done</button></div>
-    <div class="screen-body"><div class="card runs"><h3>Step through a run</h3><p class="dim small">Every moment in order: what happened, the plant, the cash, and where you were stuck.</p>
+  const root = make('screen playtest', `<div class="screen-head"><h2>For testers</h2><button class="btn quiet" data-act="back">Done</button></div>
+    <div class="screen-body"><div class="card"><h3>Sandbox</h3><p class="dim small">Change the rent and other numbers, then start a run with them.</p><button class="btn wide" data-act="sliders">Open the Sandbox</button></div>
+      <div class="card runs" data-at="runs"><h3>Step through a run</h3><p class="dim small">Every moment in order: what happened, the plant, the cash, and where you were stuck.</p>
         <label class="run-choice"><span class="dim small">Which one</span><select data-at="run"></select></label>
         <div class="run-buttons"><button class="btn primary" data-act="walk">Step through it</button><button class="btn" data-act="log">Copy the log</button></div></div>
       <h3>All runs together</h3><p class="dim small">Everything here is made on this device from the logs of your runs. It stays here unless you copy it out.</p>
@@ -388,6 +394,7 @@ export function createPlaytest(game) {
   }
   wire(root, {
     back: () => game.back(),
+    sliders: () => game.open('sliders'),
     walk,
     log: (button) => copyText(ui.core.exportLog(chosen().id), button, at('report')),
     copy: (button) => copyText(report, button, at('report')),
@@ -402,6 +409,7 @@ export function createPlaytest(game) {
       stopWalking();
       runs = ui.core.logs().filter((run) => run.text).reverse();
       at('run').replaceChildren(...runs.map((run) => new Option(runName(run), run.id)));
+      at('runs').hidden = !runs.length; // nothing to step through before the first run
       report = '';
       at('save').disabled = !ui.core.exportSave();
       at('copy').disabled = true; // until there is something to copy

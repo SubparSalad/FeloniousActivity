@@ -157,40 +157,26 @@ async function walker(lab) {
       }, [from === 'pause' ? 'pause' : 'title']);
     }
   };
-  // The testers' report is looked at only where a button leads to it: a player can't reach it otherwise.
-  const offered = () => phone.run(() => Boolean(document.querySelector('#full [data-act="playtest"]')));
-  return { phone, seen, missed, pressable, game, look, visit, card, fromRoom, tabs, offered };
+  return { phone, seen, missed, pressable, game, look, visit, card, fromRoom, tabs };
 }
 
 // The title and the menus, before there is a run and after.
 async function menusWalk(lab) {
   const w = await walker(lab);
-  const { phone, pressable, game, look, visit, card, fromRoom, tabs, offered } = w;
+  const { phone, pressable, game, look, visit, card, fromRoom, tabs } = w;
   await card('title', async () => {}, null);
-  await card('sandbox', () => pressable('[data-act="sliders"]'), ['title']);
+  await card('sandbox', () => game('open', 'sliders'), ['title']);
   await tabs('settings');
   await card('delete question', async () => { await game('open', 'settings'); await pressable('[data-act="tab"][data-value="About"]'); await pressable('[data-act="ask"]'); }, ['settings'], '.ask');
   await visit('new run', async () => { await game('quit'); await newRun(phone); });
   await fromRoom('pause', () => game('open', 'pause'));
   await fromRoom('pause book', async () => { await game('open', 'pause'); await game('open', 'book'); }, ['pause']);
-  await visit('pause playtest', async () => {
-    await game('close');
-    await game('open', 'pause');
-    if (await offered()) await card('pause playtest', async () => { await pressable('#full [data-act="playtest"]'); await phone.wait(800); }, ['pause']);
-  });
   await tabs('pause');
   await visit('title with a run', async () => {
     await game('close');
     await game('quit');
     await look('title with a run');
     await card('start-over question', () => pressable('[data-act="new"]'), ['title'], '.ask');
-    if (await offered()) {
-      const report = () => phone.until(() => !document.querySelector('[data-at="report"]').textContent.startsWith('Working'), 20000);
-      await card('playtest report', async () => { await pressable('#full [data-act="playtest"]'); await report(); }, ['title']);
-      await card('step through', async () => { await game('open', 'playtest'); await report(); await pressable('[data-act="walk"]'); await phone.until(() => Boolean(document.querySelector('.walk-head')), 20000); }, ['playtest'], '.walk-head');
-      await game('close');
-      await game('quit');
-    }
     await card('sandbox question', async () => { await game('open', 'sliders'); await pressable('[data-act="start"]'); }, ['sliders'], '.ask');
   });
   await phone.close();
@@ -323,7 +309,7 @@ const unreached = (missed) => (missed.length ? ` Not reached: ${short(missed.map
 async function U7({ lab }) {
   const { seen, missed } = await tourOf(lab);
   // A card counts once, whichever tab it shows and wherever it was opened from.
-  const kind = (s) => s.name.replace(/^(settings|pause) (Controls|Sound|Captions|About)$/, 'settings').replace('pause playtest', 'playtest report').replace('pause book', 'sticker book');
+  const kind = (s) => s.name.replace(/^(settings|pause) (Controls|Sound|Captions|About)$/, 'settings').replace('pause book', 'sticker book');
   const cards = seen.filter((s) => s.closes !== null);
   const all = unique(cards.map(kind));
   const top = unique(cards.filter((s) => !s.closes).map(kind));

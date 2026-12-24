@@ -324,7 +324,9 @@ async function V6({ lab }) {
     await newRun(from);
     await playUntil(from, 'sale');
     await from.tap('#pause-button');
-    await press(from, 'playtest');
+    await press(from, 'settings');
+    await from.tap('.settings-screen [data-act="tab"][data-value="About"]');
+    await press(from, 'testers');
     await from.run(() => { navigator.clipboard.writeText = async (text) => { window.__copied = text; }; });
     await press(from, 'save');
     const save = await from.run(() => window.__copied ?? '');
