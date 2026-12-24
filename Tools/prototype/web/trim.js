@@ -15,6 +15,17 @@ const SWEEP_MS = [1500, 900]; // one trip down the stem: the first leaf, the las
 const PAUSE_MS = 380;      // between two leaves
 const WORDS = { clean: 'Clean', stub: 'Left a stub', nick: 'Nicked the bud' };
 
+// Which plant is in the pot, as far as the page is told: every harvest adds a
+// tray, and nothing but sowing lowers the seeds left. With friends, somebody
+// else's window can do either, or start a new run (a new seed for its dice),
+// and this one only finds out when it next looks.
+const plantIn = (view, run) => ({
+  run,
+  harvests: view.trays.filter((t) => t.key.startsWith('Tray')).length,
+  seeds: view.packets ? view.packets.kinds.reduce((sum, kind) => sum + kind.left, 0) : view.pot.seeds,
+});
+const newPlant = (was, now) => was.run !== now.run || was.harvests !== now.harvests || now.seeds < was.seeds;
+
 // budFill is what's on the stem, as a share of the most the plant could carry.
 // From this much up (a little over a gram) there's a whole stem to trim. Under
 // it, the stem, the buds and the number of snips shrink with what's there.
@@ -61,6 +72,7 @@ export function createTrim(game) {
   let cuts = 8;       // and how many the core counts
   let amount = 1;     // how much of a whole stem this is
   let results = [];    // kept if you stop half way: what's cut stays cut
+  let plant = null;    // and the plant they were cut from
   let finishing = 0;
   let opened = 0;      // when this visit began, and the shortest one the core believes
   let shortest = 0;
@@ -148,7 +160,7 @@ export function createTrim(game) {
     if (!playing || results.length >= total || performance.now() < began) return;
     const result = share > CLEAN_TO ? 'nick' : share >= CLEAN_FROM ? 'clean' : 'stub';
     results.push(result);
-    store.write(TRIM_DRAFT, results);
+    store.write(TRIM_DRAFT, { plant, results });
     game.sound(result === 'nick' ? 'Nick' : 'Snip');
     game.buzz();
     at('word').textContent = WORDS[result];
@@ -226,13 +238,21 @@ export function createTrim(game) {
       // A bud cut before its time is a thinner one.
       const width = 0.6 + 0.4 * Math.min(1, ui.view.pot.budFill);
       at('bud').setAttribute('transform', `translate(${180 * (1 - width)} 0) scale(${width} 1)`);
-      // Leaves cut before the page was closed are still cut.
+      // Leaves cut before the page was closed are still cut, on the same plant.
+      // A draft kept by an earlier build is only the list, with no plant noted.
       const saved = store.read(TRIM_DRAFT);
-      if (!results.length && Array.isArray(saved)) results = saved.slice(0, total);
+      const list = Array.isArray(saved) ? saved : saved?.results;
+      if (!results.length && Array.isArray(list)) {
+        results = list.slice(0, total);
+        plant = saved.plant ?? null;
+      }
+      const now = plantIn(ui.view, ui.core.truth().seed);
+      if (plant && newPlant(plant, now)) forget();
+      plant = now;
       start();
     },
     update() {},
-    // A new plant, or this one is done: the next bud starts uncut.
+    // This window sowed, or this plant is done: the next bud starts uncut.
     forget,
     // Another run is opening: it reads its own cuts.
     letGo() { results = []; },
