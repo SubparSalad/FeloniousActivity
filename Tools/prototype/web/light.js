@@ -10,7 +10,9 @@
 // The sum is the same one as bake.py's mix() and tone.py: change one and change the others.
 // Tools/prototype/build/pictures.test.mjs holds the numbers they have to agree on.
 
-export const SLOTS = 6; // how many lamps can shine on one wall at a time
+// How many lights can shine on one wall at a time: the window, the bulb and the street, and two grow lamps,
+// each fading between the pictures of two heights.
+export const SLOTS = 7;
 
 const VERTEX = `
 attribute vec2 corner;
@@ -300,7 +302,8 @@ export function createMixer() {
       const target = targets.get(name);
       if (!target) return null;
       const [width, height] = target.entry.size;
-      if (!flat) size(most[0], most[1]);
+      // The canvas only grows, and only if the wall doesn't fit: making it anew costs a slow phone time.
+      if (!flat) size(Math.max(canvas.width, width), Math.max(canvas.height, height));
       if (!paint(target, light, exposure, width, height)) return null;
       // WebGL counts rows from the bottom: there the picture sits in the bottom left corner.
       return flat ? { canvas: flat, x: 0, y: 0, width, height } : { canvas, x: 0, y: canvas.height - height, width, height };
