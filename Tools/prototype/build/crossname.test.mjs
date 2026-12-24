@@ -360,6 +360,9 @@ async function toF4(save) {
   assert.deepEqual(family(g.view.book.names), [['Harbor Light', MAUI, 4]], 'one name in the book, with its family');
   assert.equal(g.view.book.bred, undefined);
   const save = g.save();
+  // An older page would drop the family, so a book that holds one is a newer book to it.
+  assert.equal(find(read(save), 60001).version, 2, 'a book with a family');
+  assert.equal(find(read(saved('2026-12-24-two-crosses')), 60001).version, 1, 'a book without one stays as it was');
   const again = await resumed(save);
   assert.deepEqual([again.save(), again.view.book.names], [save, g.view.book.names], 'after a reload');
   // The book lasts from run to run, where the cross itself doesn't.

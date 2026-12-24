@@ -26,7 +26,7 @@
 namespace Proto
 {
 	inline constexpr std::uint16_t StickersType = 60001; // like the extras, far above the game's own sections
-	inline constexpr std::uint16_t StickersVersion = 1;
+	inline constexpr std::uint16_t StickersVersion = 2; // written only once a name has parents; 1 until then
 	inline constexpr std::size_t MaxNamesKept = 100;
 
 	// One sticker: a row of DT_Achievements, with what DT_TrackedStats says about its number.

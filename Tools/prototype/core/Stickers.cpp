@@ -529,7 +529,10 @@ namespace Proto
 		Out.WriteInt32(EField::WeekLost, WeekLost);
 		Out.WriteBool(EField::RentMissed, bRentMissed);
 		Out.WriteFloat(EField::BestGrams, BestGrams);
-		return SaveSim::FinishSection(StickersVersion, Out);
+		// An older page would read a family's book and write it back without the family, so only a book
+		// that holds one says it is newer. Every other book is byte for byte what it was.
+		const bool bFamily = std::any_of(Names.begin(), Names.end(), [](const FNamedProduct& Product) { return !Product.Parents.empty(); });
+		return SaveSim::FinishSection(bFamily ? StickersVersion : std::uint16_t(1), Out);
 	}
 
 	bool FStickers::Read(const SaveSim::FSection& Section, FStickers& Out, std::string& OutProblem)

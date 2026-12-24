@@ -37,3 +37,9 @@ Steps P1 to P6 of [your own cross](../proposals/your-own-cross.md). Each is one 
 | The generation in the book | The furthest the line has reached, counting seeds still in an envelope | It is how far you have taken it | The newest one harvested |
 | Whose parents are shown | The two strains the cross is of, mother first, at every generation. Not the two plants of the last one | They are what makes it that cross, and the two plants are both called by its name | A whole family tree |
 | A cross's best harvest and market worth | Go by its mother's strain | The page has one price list, by strain | A row of its own for each cross |
+
+## The sticker book with a family in it (24 December 2026)
+
+- **Picked:** the book is version 2 once a name in it has parents, so an older copy of the game says it is newer and leaves it alone.
+- **Why:** an older copy would write the book back without the families, and nobody would know.
+- **Other option:** keep version 1 and accept that an older copy forgets them.

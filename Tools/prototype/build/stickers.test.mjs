@@ -50,10 +50,12 @@ function sealed(bytes) {
 }
 
 // The same book as a newer game would have written it: its section says a later version.
+// Newer than any this page reads: a book is version 1, or 2 with a bred cross in it (core/Stickers.h).
+const NEWEST_BOOK = 2;
 function newerBook(text) {
   const bytes = Buffer.from(text, 'base64url');
   const at = sectionOf(bytes);
-  bytes.writeUInt16LE(bytes.readUInt16LE(at + 4) + 1, at + 4);
+  bytes.writeUInt16LE(NEWEST_BOOK + 1, at + 4);
   return sealed(bytes);
 }
 
