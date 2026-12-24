@@ -1419,6 +1419,68 @@ SIM_TEST("a day's light is the last 24 hours against the stage's full day, and a
 	EXPECT_NEAR(Flowering.LastDailyLight, 0.6, Close, "in flower, 12 hours are a full day");
 }
 
+SIM_TEST("a seed planted at dusk comes through its first night unhurt: the dark before its first light is no part of its first day")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules();
+	Rules.RoomLightLevel = 0.001f;
+	// An hour with the pot kept watered, so only the light is in question.
+	const auto Hour = [&Strain, &Rules](FPlant& Plant, float Light)
+	{
+		Plant.Water = 0.5f;
+		Plant.RootWetness = 0.5f;
+		AdvanceGameHour(Plant, Strain, Rules, FLight{ Light, 0.f });
+	};
+	const auto New = []()
+	{
+		FPlant Plant = ContentPlant(EStage::Vegetative, 0.f);
+		Plant.LightHoursRecorded = 0; // just up, with no day behind it
+		return Plant;
+	};
+
+	FPlant Dusk = New();
+	Hour(Dusk, Rules.RoomLightLevel); // the closet door was open while it was planted
+	for (int Night = 1; Night < 11; ++Night)
+	{
+		Hour(Dusk, 0.f);
+	}
+	EXPECT_TRUE(Dusk.LastDailyLight == 0.f, "the night it came up in is no day's light");
+	EXPECT_TRUE(Dusk.Stress == 0.f, "and it doesn't stress the plant");
+	EXPECT_TRUE(Dusk.Health == 1.f, "or injure it");
+	Hour(Dusk, 0.6f);
+	EXPECT_NEAR(Dusk.LastDailyLight, 0.8, Close, "its first lit hour counts as a day that goes on the same way, as for a seed planted in the light");
+	for (int Morning = 1; Morning < 12; ++Morning)
+	{
+		Hour(Dusk, 0.6f);
+	}
+	EXPECT_TRUE(Dusk.Stress == 0.f && Dusk.Health == 1.f, "so the morning isn't a dim day either");
+	Hour(Dusk, 0.f);
+	EXPECT_NEAR(Dusk.LastDailyLight, (12.0 * 0.6 + 0.001) / 18.0, Close, "after 24 hours the night counts like any other: 12 lit hours of 24, and the open door");
+	EXPECT_TRUE(Dusk.Stress == 0.f && Dusk.Health == 1.f, "and that day is enough to live on");
+
+	// The rule is the same once there is a day on record: a whole day in the dark starves it.
+	FPlant Dark = New();
+	for (int Night = 0; Night < HoursPerDay - 1; ++Night)
+	{
+		Hour(Dark, 0.f);
+	}
+	EXPECT_TRUE(Dark.Stress == 0.f && Dark.Health == 1.f, "23 dark hours are not a day yet");
+	Hour(Dark, 0.f);
+	EXPECT_GT(Dark.Stress, 0.f, "the 24th dark hour makes it a day with no light, and that stresses it");
+	EXPECT_LT(Dark.Health, 1.f, "and injures it");
+
+	// And a lamp that is on but far too dim is judged from its first hour, as it always was.
+	FPlant Dim = New();
+	Hour(Dim, 0.0375f);
+	EXPECT_NEAR(Dim.LastDailyLight, 0.05, Close, "an hour at 0.0375 is a day of 0.9 out of 18");
+	EXPECT_GT(Dim.Stress, 0.f, "a dim lamp stresses a new plant at once");
+	FPlant DimAfterDark = New();
+	Hour(DimAfterDark, 0.f);
+	Hour(DimAfterDark, 0.0375f);
+	EXPECT_NEAR(DimAfterDark.LastDailyLight, 0.05, Close, "the same after a dark hour first");
+	EXPECT_GT(DimAfterDark.Stress, 0.f, "and it stresses the plant the same");
+}
+
 SIM_TEST("the worst problem sets the stress: a mild one only stresses the plant, a bad one injures it too, and each fades at its own rate")
 {
 	const FStrain Strain = RoundStrain();
