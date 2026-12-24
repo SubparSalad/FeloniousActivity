@@ -205,6 +205,27 @@ namespace Proto
 		return Parent(Cross->Mother) + " x " + Parent(Cross->Father);
 	}
 
+	void FGame::BookFamily(const std::string& Product)
+	{
+		if (const PlantSim::FCross* Cross = PlantSim::FindCross(R.Book, Product))
+		{
+			R.Stickers.Bred(GivenName(Product), ParentsOf(Product), Cross->Newest);
+		}
+	}
+
+	std::vector<FNamedProduct> FGame::BredHere() const
+	{
+		std::vector<FNamedProduct> Bred;
+		for (const PlantSim::FCross& Cross : R.Book.Crosses)
+		{
+			if (!R.Stickers.bCounts && !GivenName(Cross.Key).empty())
+			{
+				Bred.push_back({ GivenName(Cross.Key), 0.f, ParentsOf(Cross.Key), Cross.Newest });
+			}
+		}
+		return Bred;
+	}
+
 	void FGame::SowEnvelope(const std::string& Lot, std::size_t Pot)
 	{
 		const auto Named = std::find_if(R.Book.Envelopes.begin(), R.Book.Envelopes.end(),

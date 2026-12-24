@@ -957,6 +957,7 @@ namespace Proto
 		Log(SessionSim::Harvested(InPot.Key, Tray.Key, CleanShare, Done.Finish, PlantSim::WeightGrams(Tray.Batch)));
 		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, GivenName(Tray.Strain));
 		KeepSeeds(InPot); // in the same action as the empty pot, so one save holds both
+		BookFamily(Tray.Strain); // after the seeds, which may take the cross a generation on
 		InPot.bPlanted = false;
 		R.bCapfulInCan = R.bCapfulInCan && R.Pots.size() > 1;
 		InPot.Plant = PlantSim::FPlant();
@@ -1174,6 +1175,7 @@ namespace Proto
 				Best = Each.Strain == Tray->Strain ? std::max(Best, Each.HarvestGrams) : Best;
 			}
 			R.Stickers.Named(Checked.Name, Best);
+			BookFamily(Tray->Strain);
 			Seal();
 		}
 	}

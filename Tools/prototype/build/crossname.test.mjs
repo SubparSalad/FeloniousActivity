@@ -1,7 +1,8 @@
 // Plant it and name it (step P5 of docs/proposals/your-own-cross.md): an envelope's seed goes into either
 // pot, the first bag of a cross asks for a name, and the name belongs to the cross: two crosses keep two
 // names, every later harvest and generation of one has it, and a bought strain never asks. A name typed
-// by a run from before breeding stays where it was.
+// by a run from before breeding stays where it was. And the family (step P6): a line taken to F4 shows its
+// parents and its generation on its envelope and on the book's page of names, and still has one name.
 //
 // Usage: node crossname.test.mjs <built web folder>
 // KEEP_SAVE=1 keeps a run with two named crosses as a saved game in old-saves, once.
@@ -10,6 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { open } from './robot.mjs';
+import { find, read, write } from './save-sections.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const rules = JSON.parse((await open(folder, 'sim.mjs'))('rules'));
@@ -289,6 +291,85 @@ assert.deepEqual([g.view.naming.open, bags(g).at(-1)], [false, 'Harbor Light']);
   assert.equal((await resumed(old.save())).view.trays.at(-1).product, 'Fridge Note');
 }
 
+// ---- The family: a line taken to F4 shows its parents and its generation, and still has one name
+
+// Two pots out of one envelope until one is male and one female, and she is cut with his seeds in her.
+function nextGeneration(g, lot) {
+  for (;;) {
+    [1, 2].forEach((n) => g.must(`sow ${lot} Pot${n}`));
+    play(g, () => [1, 2].every((n) => g.pot(n).joint), 'both show what they are');
+    const males = [1, 2].filter((n) => g.pot(n).joint.male);
+    if (males.length === 1) {
+      const mother = 3 - males[0];
+      play(g, () => g.pot(mother).harvest === 'ready' && g.pot(mother).seeded === 'dark', 'her seeds ripen');
+      cut(g, mother);
+      g.must(`pull Pot${males[0]}`);
+      break;
+    }
+    if (males.length === 2) {
+      males.forEach((n) => g.must(`pull Pot${n}`));
+    } else {
+      play(g, () => [1, 2].every((n) => g.pot(n).harvest !== 'no'), 'two females, cut early');
+      cut(g, 1);
+      cut(g, 2);
+    }
+  }
+  while (g.view.envelopes.over > 0) g.must(`tip ${g.view.envelopes.list[0].lot}`);
+  return g.view.envelopes.list.at(-1);
+}
+
+// The sticker book's section with its count turned on. Breeding is only in the Sandbox for now, where
+// nothing goes in the book, so this is the only way to see what goes on its page of names.
+function counting(text) {
+  const save = read(text);
+  const bytes = find(save, 60001).bytes;
+  for (let at = 0; at < bytes.length; at += 7 + bytes.readUInt32LE(at + 3)) {
+    if (bytes.readUInt16LE(at) === 6) bytes[at + 7] = 1; // Counts
+  }
+  return write(save);
+}
+
+async function toF4(save) {
+  const g = await resumed(save);
+  let lot = g.view.envelopes.list.find((one) => one.name === 'Harbor Light').lot;
+  assert.equal(g.view.envelopes.list.find((one) => one.lot === lot).generation, undefined, 'the first cross says no number');
+  for (const generation of [2, 3, 4]) {
+    const family = nextGeneration(g, lot);
+    assert.deepEqual([family.name, family.of, family.generation], ['Harbor Light', MAUI, generation], `the envelope at F${generation}`);
+    lot = family.lot;
+  }
+  dry(g);
+  assert.deepEqual([harvest(g).product, harvest(g).named], ['Harbor Light', true], 'its bud has the one name');
+  seal(g, harvest(g).key);
+  assert.deepEqual([g.view.naming.open, bags(g).at(-1)], [false, 'Harbor Light'], 'and nobody is asked again');
+  return g;
+}
+
+{
+  const sandbox = await toF4(saved('2026-12-24-two-crosses'));
+  assert.equal(sandbox.view.book.counts, false);
+  assert.deepEqual(sandbox.view.book.names, [], 'a Sandbox run puts nothing in the book');
+  assert.deepEqual(sandbox.view.book.bred, [{ name: 'Harbor Light', of: MAUI, generation: 4 }, { name: 'Night Bus', of: LIGHTS, generation: 1 }],
+    'and still shows what was bred in it');
+  const again = await resumed(sandbox.save());
+  assert.deepEqual(again.view.book.bred, sandbox.view.book.bred, 'after a reload');
+}
+{
+  const g = await toF4(counting(saved('2026-12-24-two-crosses')));
+  const family = (names) => names.map((one) => [one.name, one.of, one.generation]);
+  assert.deepEqual(family(g.view.book.names), [['Harbor Light', MAUI, 4]], 'one name in the book, with its family');
+  assert.equal(g.view.book.bred, undefined);
+  const save = g.save();
+  const again = await resumed(save);
+  assert.deepEqual([again.save(), again.view.book.names], [save, g.view.book.names], 'after a reload');
+  // The book lasts from run to run, where the cross itself doesn't.
+  const { book } = g.send('book');
+  again.must('new 9 T1');
+  assert.deepEqual(again.view.book.names, []);
+  again.must(`book new ${book}`);
+  assert.deepEqual(again.view.book.names, g.view.book.names, 'the next run knows the family too');
+}
+
 // ---- The page: the shelf in the closet, and planting from it
 {
   const { default: part } = await import('../web/parts/envelopes.js');
@@ -337,6 +418,29 @@ assert.deepEqual([g.view.naming.open, bags(g).at(-1)], [false, 'Harbor Light']);
   assert.ok(list.innerHTML.includes('Plant one'));
   list.listeners.click({ target: { closest: (what) => (what === '[data-sow]' ? { dataset: { sow: '3', pot: 'Pot1' } } : null) } });
   assert.equal(log[0], 'sow 3');
+  assert.ok(!/F\d/.test(list.innerHTML), 'a first cross says no number');
+  envelopes.list[0].generation = 4;
+  made.opened({ view: { envelopes, pot: pot(true, false) } });
+  assert.match(list.innerHTML, /F4 · 9 seeds/);
+}
+// The book's page of names.
+{
+  const { createBook } = await import('../web/bookscreen.js');
+  const body = { contains: () => false };
+  globalThis.document = { createElement: () => ({ firstChild: body, addEventListener() {} }), activeElement: null };
+  const made = createBook({});
+  const show = (book) => {
+    made.opened({ view: { book: { earned: [], new: [], have: {}, ...book } }, rules: { jobs: [] } });
+    return body.innerHTML;
+  };
+  const kept = show({ counts: true, names: [{ name: 'Harbor Light', grams: 30, of: MAUI, generation: 4 }, { name: 'Fridge Note', grams: 0 }] });
+  assert.match(kept, /Harbor Light<\/dt><dd>Maui Wowie × Afghan Kush · F4<br>Best harvest/);
+  assert.match(kept, /Fridge Note<\/dt><dd>Harvest not recorded/);
+  const sandbox = show({ counts: false, names: [], bred: [{ name: 'Night Bus', of: LIGHTS, generation: 1 }] });
+  assert.match(sandbox, /Not kept in the book/);
+  assert.match(sandbox, /Night Bus<\/dt><dd>Northern Lights Auto × Bagseed<\/dd>/);
+  assert.ok(!sandbox.includes('When you breed'), 'it has been bred');
+  assert.match(show({ counts: true, names: [] }), /When you breed/);
 }
 {
   const { namingThePot } = await import('../web/pots.js');
@@ -345,4 +449,4 @@ assert.deepEqual([g.view.naming.open, bags(g).at(-1)], [false, 'Harbor Light']);
   assert.ok(PLAYER_VERBS.has('sow'), 'a friend may plant one');
 }
 
-console.log('Plant it and name it: a seed from an envelope, two crosses with two names, and a bought strain that never asks: all pass');
+console.log('Plant it and name it: a seed from an envelope, two crosses with two names, a bought strain that never asks, and a line taken to F4 with its family: all pass');

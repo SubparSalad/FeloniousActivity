@@ -29,10 +29,10 @@ export default function envelopesScreen(app, root) {
   // The pots a seed can go in now.
   const ready = (view) => potsOf(view).filter((one) => one.pot?.soil && !one.pot.planted);
 
-  const card = ({ lot, name, of, seeds }, over, pots, several) => `<article class="envelope">
+  const card = ({ lot, name, of, generation, seeds }, over, pots, several) => `<article class="envelope">
     <h3>${crossed(name)}</h3>
     ${of ? `<p class="envelope-of">${crossed(of)}</p>` : ''}
-    <p>${seeds === 1 ? '1 seed' : `${seeds} seeds`}</p>
+    <p>${generation ? `F${generation} · ` : ''}${seeds === 1 ? '1 seed' : `${seeds} seeds`}</p>
     ${over ? `<button class="btn" data-tip="${lot}">${asked === lot ? 'Sure? Tap again' : 'Tip it out'}</button>`
     : `<div class="envelope-pots">${pots.map((key) => `<button class="btn" data-sow="${lot}" data-pot="${key}">${several ? `Plant in pot ${key.slice(3)}` : 'Plant one'}</button>`).join('')}</div>`}
   </article>`;
