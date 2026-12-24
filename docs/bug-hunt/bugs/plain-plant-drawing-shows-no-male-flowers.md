@@ -6,7 +6,7 @@ Where: browser prototype
 Link: https://github.com/SubparSalad/FeloniousActivity/pull/405
 Commit: f3ad2558528f
 Title: The stand-in plant drawing showed no male flowers
-Page: growing
+Page: browser-controls
 
 ## What was broken
 
@@ -26,7 +26,6 @@ Page: growing
 +       const open = clamp01(look.malesOpen) >= 1;
 +       for (const site of sites.slice(-MALE_BUNCHES)) out += maleBunch(site.x, site.y, open);
 +     }
-…
 +   if (look.waitingForNight && !dead) {
 ```
 
