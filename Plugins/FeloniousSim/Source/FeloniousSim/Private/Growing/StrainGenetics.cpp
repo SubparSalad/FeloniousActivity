@@ -570,6 +570,10 @@ namespace PlantSim
 		const FLight& Light, const FSurroundings& Surroundings)
 	{
 		const std::uint32_t Events = AdvanceGameHour(Plant, Express(Genes, GeneticsRules), Rules, Light, Surroundings);
+		if (IsMale(Genes))
+		{
+			Plant.BudGrams = 0.f; // a male makes no buds (docs/proposals/your-own-cross.md)
+		}
 		return SelfSeed(Genes, Plant, GeneticsRules) ? Events | Event::SeededItself : Events;
 	}
 

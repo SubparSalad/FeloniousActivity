@@ -25,7 +25,9 @@
 #include "Growing/StrainGenetics.h"
 #include "Hallway/HallwayModel.h"
 
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <cstdint>
 #include <cstdlib>
 #include <string>
@@ -46,6 +48,10 @@ namespace Proto
 
 	// DT_Barks' situations for what people tell about themselves, never picked at random: the steps,
 	// and the lines that wait for a moment, which the situation names after this start.
+	// DT_StoryScenes' scenes about the loose seeds. Their rows wait for version 4 in the game; the page
+	// plays them from the Sandbox's 'breeding' on (page-tables.py keeps them by the same names).
+	inline constexpr const char* BreedingScenes[] = { "Plumber_JarSeeds", "Plumber_Seeds", "Plumber_Male" };
+
 	inline constexpr const char* PersonalSituation = "Personal";
 	inline constexpr const char* RareSituation = "PersonalRare_";
 
@@ -92,6 +98,8 @@ namespace Proto
 		std::string DisplayName;
 		const PlantSim::FStrain* Strain = nullptr;
 		PlantSim::FBatch BestHarvest; // what the most careful hands would cut from it under this lamp
+		std::string PacketName; // what the seeds are called: two packets of one strain differ
+		bool bMixed = false; // bag seed or regular seed: every seed takes its chances (your-own-cross.md)
 		std::string Lineage; // what the packet says: DT_Seeds' own words
 		std::string PeopleReport;
 		std::string Blurb;
@@ -110,7 +118,7 @@ namespace Proto
 		SimTest::FHallwayData Hall;
 		int DemoVersion = 1;
 
-		std::vector<FSeedKind> SeedKinds; // the starter kit's first, then the second packet's
+		std::vector<FSeedKind> SeedKinds; // the starter kit's first, then the second packet's, then the loose seeds
 		DaySim::FSecondPacket SecondPacket; // left on the door handle later in the run. No strain: this preset has none
 		std::string PlantRulesRow;
 		const PlantSim::FRules* PlantRules = nullptr;
@@ -303,7 +311,23 @@ namespace Proto
 		const float CleanCut = 1.f;
 		const CraftSim::FCraftResult CleanTrim = CraftSim::Craft(*W.Trim, W.CraftRules, CraftSim::FCrafter(), &CleanCut, 1, 0.f);
 		const SimTest::FCsvTable Seeds = Read(Data + "/Economy/DT_Seeds.csv", W.Problems);
-		for (const std::string& Row : { Rule("StarterStrain"), W.SecondPacket.Strain })
+		std::vector<std::string> KindRows = { Rule("StarterStrain"), W.SecondPacket.Strain };
+		// Bag seed and regular seed, where the plants have genes (step P1 of your-own-cross.md). Only
+		// the Sandbox's command 'breeding' gives any out, so a real run never holds one yet.
+		if (W.GeneticsRules != nullptr && W.GeneticsRules->bStrainGenetics)
+		{
+			const std::string Slices = "Breeding"; // the loose seeds' own slice, whatever the preset lists
+			for (const std::vector<std::string>& Cells : Seeds.Rows)
+			{
+				const std::string Row = Cell(Cells, Column(Seeds, "Name"));
+				if (Cell(Cells, Column(Seeds, "bMixed")) == "True"
+					&& PresetRows::InPlay(std::atoi(Cell(Cells, Column(Seeds, "Version")).c_str()), Cell(Cells, Column(Seeds, "Slice")), W.DemoVersion, Slices))
+				{
+					KindRows.push_back(Row);
+				}
+			}
+		}
+		for (const std::string& Row : KindRows)
 		{
 			if (Row.empty())
 			{
@@ -319,6 +343,8 @@ namespace Proto
 					Kind.Lineage = Cell(Cells, Column(Seeds, "Lineage"));
 					Kind.PeopleReport = Cell(Cells, Column(Seeds, "PeopleReport"));
 					Kind.Blurb = Cell(Cells, Column(Seeds, "ShopBlurb"));
+					Kind.PacketName = Cell(Cells, Column(Seeds, "DisplayName"));
+					Kind.bMixed = Cell(Cells, Column(Seeds, "bMixed")) == "True";
 				}
 			}
 			const auto Strain = W.Plants.Strains.find(Kind.StrainRow);
@@ -354,7 +380,9 @@ namespace Proto
 		const SimTest::FCsvTable Scenes = Read(Data + "/Story/DT_StoryScenes.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Scenes.Rows)
 		{
-			if (InVersion(Cell(Row, Column(Scenes, "Version"))))
+			const std::string Scene = Cell(Row, Column(Scenes, "Scene"));
+			if (InVersion(Cell(Row, Column(Scenes, "Version")))
+				|| std::any_of(std::begin(BreedingScenes), std::end(BreedingScenes), [&Scene](const char* Each) { return Scene == Each; }))
 			{
 				W.Scenes.push_back({ Cell(Row, Column(Scenes, "Name")), Cell(Row, Column(Scenes, "Scene")), Cell(Row, Column(Scenes, "Channel")),
 					Cell(Row, Column(Scenes, "Speaker")), Cell(Row, Column(Scenes, "Line")), Cell(Row, Column(Scenes, "Next")) });

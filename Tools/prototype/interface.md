@@ -79,6 +79,10 @@ Every action is one line. Words are separated by single spaces.
 | `trim <clean> <of>` | The mini-game ended with this many clean cuts out of `TrimCuts`. The buds land in a new tray on the table, or, where they come off wet, in the basket. | `NotTrimming`, `BadNumber`, `TooFast` |
 | `trim cancel` | Put the scissors down. The plant stays. | `NotTrimming` |
 | `clear` | Pull a dead plant out of the pot. | `NotDead` |
+| `breeding` | The Sandbox's: bag seed and regular Afghan Kush, half of them male, with a text from Plumber about them. | `NotSandbox` (not after `sandbox`), `NoBreeding` (given already, or no genes in these rules) |
+| `loose male` or `loose female` | The Sandbox's: which sex the next loose seed turns out to be. | `NotSandbox` |
+| `joint` | The close look at the flowering plant's stem joints. From it on Plumber talks about a male. | `NothingPlanted`, `NotFlowering` |
+| `pull` | Pull a male out of the pot. | `NothingPlanted`, `NotAMale` |
 | `stash` | Carry the stash jar from the closet shelf to the table. What the player thinks of it comes back as a `Say` cue. | `NoStash` |
 | `phone` | Pick the phone up. It stops buzzing. | |
 | `read <contact>` | Open that thread. Its texts count as read. `contact` is the character's row name, such as `Lenny`. | `NoSuchThread` |
@@ -308,6 +312,8 @@ The first time a run meets a fault or a finish, the customer says it plainly and
 ```
 
 `seeds` is what each packet says, the starter's first. `flowersBy` is `age` for a plant that flowers by itself and `light` for one that waits for long nights. A `light` plant only grows taller while the lamp never goes off: it needs `dial`.
+
+**Loose seeds** ([your own cross](../../docs/proposals/your-own-cross.md), steps P1 and P2). In a run that has them, `pot.joint` is there from the first hour of flowering and never before: `{ "male", "open", "looked" }`. A male makes no buds, so `cut` is refused with `IsMale`. `truth` says each plant's `sex`.
 
 `tuning` is every row of [tuning.csv](tuning.csv), and before them the numbers the page needs from the game's tables, under the page's names: `PourPotSharePerSecond` and `LampStartCm`, `LampMinCm`, `LampMaxCm`, `LampStepCm` (the `WateringCan` and `Lamp_GC75` rows of `DT_Equipment`), `TrimCuts` (`Repeats` of the trim step in `DT_RecipeSteps`), and from `DT_GameRules` `PassOutHour`, `WindowDarkHour` (its `SunsetHour`), `PriceStepCents`, `NameMaxLength` (its `ProductNameMaxLength`), `PhoneRebuzzGameMinutes`, `PhoneRebuzzTimes` and `BagTextDelayGameMinutes`. `bagCents` is what a bag of that size costs at each price the slider can stop on, worked out by the selling model, so the price page never does the sum itself. `note` is the welcome note on the fridge, a [line](#lines). `jobs` is version one's rows of `DT_Achievements` that the core can count. `of` is the number to reach, or 0 where showing progress would give something away (runs in a row, "at most" jobs).
 
