@@ -185,6 +185,11 @@ namespace
 			{
 				Lines.Add(FString::Printf(TEXT("Order %d from %s: %s, asks $%.2f"), Order.OrderId,
 					*Order.Customer.ToString(), StatusName(Order.Status), Order.AskUSD));
+				if (Order.Status == EEconomyOrderStatus::AtDoor || Order.Status == EEconomyOrderStatus::Haggling
+					|| Order.Status == EEconomyOrderStatus::PushedByText)
+				{
+					Lines.Add(Economy->DebugDescribeHaggle(Order.OrderId));
+				}
 			}
 			Lines.Append(DescribeVisitors(*Economy));
 			for (const FEconomyRegularView& Regular : Seen.Regulars)
@@ -345,6 +350,48 @@ namespace
 		}
 	}
 
+	void Push(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
+	{
+		UEconomyComponent* Economy = FindEconomy(World, Out);
+		if (Economy == nullptr)
+		{
+			return;
+		}
+		if (Args.Num() != 2)
+		{
+			FeloniousDebug::Say(Out, TEXT("Name a customer and a reason from DT_HaggleReasons: fa.Push Lenny ShortOnCash"));
+			return;
+		}
+		FeloniousDebug::Say(Out, Economy->DebugForcePush(FName(*Args[0]), FName(*Args[1]))
+			? FString::Printf(TEXT("%s's next push is %s."), *Args[0], *Args[1])
+			: FString(TEXT("Nothing changed. Check both names, and that the Game Rules row has Discount Tries ticked (Phone or GrowersCut) and Haggle Rules is set.")));
+	}
+
+	void HandBag(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
+	{
+		UEconomyComponent* Economy = FindEconomy(World, Out);
+		if (Economy == nullptr)
+		{
+			return;
+		}
+		const float Grams = Args.Num() > 0 ? FCString::Atof(*Args[0]) : 0.f;
+		if (Grams <= 0.f)
+		{
+			FeloniousDebug::Say(Out, TEXT("Give the bag's true weight: fa.HandBag 3.1, or fa.HandBag 3.1 weighed to ask for what it weighs."));
+			return;
+		}
+		const TArray<FEconomyEvent> Visitors = Economy->GetVisitorsAtDoor();
+		if (Visitors.Num() == 0)
+		{
+			FeloniousDebug::Say(Out, TEXT("Nobody is at the door. Type fa.NextVisitor first."));
+			return;
+		}
+		const bool bByWeight = Args.Num() > 1 && Args[1] == TEXT("weighed");
+		const EEconomyOfferResult Result = Economy->DebugOfferBag(Visitors[0].OrderId, Grams, EProductGrade::Good, 100.f, bByWeight);
+		FeloniousDebug::Say(Out, FString::Printf(TEXT("Handed %.2f g to %s: %s"), Grams, *Visitors[0].Customer.ToString(),
+			*UEnum::GetValueAsString(Result)));
+	}
+
 	void NextOrder(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
 	{
 		const UEconomyComponent* Economy = FindEconomy(World, Out);
@@ -437,6 +484,10 @@ namespace
 		TEXT("Sets the plant's stress and health, 0 to 1: fa.Plant 0.8 0.5"), &SetPlantHealth);
 	const FeloniousDebug::FCommand CashCommand(TEXT("fa.Cash"),
 		TEXT("Sets the money in the jar, in dollars: fa.Cash 300"), &SetCash);
+	const FeloniousDebug::FCommand PushCommand(TEXT("fa.Push"),
+		TEXT("Makes a customer's next push use this reason, true or not: fa.Push Lenny ShortOnCash"), &Push);
+	const FeloniousDebug::FCommand HandBagCommand(TEXT("fa.HandBag"),
+		TEXT("Hands whoever is at the door a bag of this true weight: fa.HandBag 3.1, or fa.HandBag 3.1 weighed"), &HandBag);
 	const FeloniousDebug::FCommand NextOrderCommand(TEXT("fa.NextOrder"),
 		TEXT("Skips ahead until there is an order. If one is already open, says which."), &NextOrder);
 	const FeloniousDebug::FCommand NextVisitorCommand(TEXT("fa.NextVisitor"),

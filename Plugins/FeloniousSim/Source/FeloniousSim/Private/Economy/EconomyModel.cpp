@@ -742,6 +742,7 @@ namespace EconomySim
 			Now.bBoughtSincePayday = BoughtSincePayday(Customer, State);
 			Now.DaysToPayday = DaysToPayday(Economy, Setup, Customer);
 			Now.Visits = State.Visits;
+			Now.Forced = Setup.Haggle.ForcedCustomer == Order.Customer ? Setup.Haggle.ForcedReason : -1;
 			Now.Grade = static_cast<int>(Order.Bag.Grade);
 			Now.LastGrade = State.Haggle.LastGrade;
 			Now.Score = Order.Bag.Score;
@@ -820,6 +821,7 @@ namespace EconomySim
 			Now.bBoughtSincePayday = BoughtSincePayday(Customer, State);
 			Now.DaysToPayday = DaysToPayday(Economy, Setup, Customer);
 			Now.Visits = State.Visits;
+			Now.Forced = Setup.Haggle.ForcedCustomer == Order.Customer ? Setup.Haggle.ForcedReason : -1;
 			const HaggleSim::FPush Push = HaggleSim::PushNow(Setup.Haggle, Setup.Haggle.People[static_cast<size_t>(Order.Customer)], Now,
 				HaggleSim::DiceFor(Order.Haggle.Dice));
 			if (!Push.bPushes || Push.Reason < 0)

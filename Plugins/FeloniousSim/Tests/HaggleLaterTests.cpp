@@ -351,3 +351,35 @@ SIM_TEST("push by text: never over a dear price or on the first order, and not w
 	const double Expected = static_cast<double>(Tables().Haggle.People[Kai].DiscountTryChance * Tables().Haggle.Rules.TextShare);
 	EXPECT_NEAR(ByText / 400.0, Expected, 0.04, "about a third of Kai's pushes come by text");
 }
+
+SIM_TEST("push by the debug room: the reason asked for is used, whatever the dice say, and only for that customer")
+{
+	const size_t Kai = Who("Kai");
+	FSetup Setup = Tables();
+	int ShortOnCash = -1;
+	for (size_t Index = 0; Index < Setup.Haggle.Reasons.size(); ++Index)
+	{
+		ShortOnCash = Setup.Haggle.Reasons[Index].Name == "ShortOnCash" ? static_cast<int>(Index) : ShortOnCash;
+	}
+	EXPECT_TRUE(ShortOnCash >= 0, "the table has the reason");
+	const std::uint64_t Dice = Quiet();
+	const FCents Ask = Usual(Kai);
+	FEvents Events;
+	FEconomy Plain = AtDoor(Setup, Kai, Ask, Dice);
+	Offer(Plain, Setup, BagOf(Size(Kai)), Events);
+	EXPECT_TRUE(Find(Events, EEventType::HaggleStarted) == nullptr, "these dice bring no push by themselves");
+
+	Setup.Haggle.ForcedCustomer = static_cast<int>(Kai);
+	Setup.Haggle.ForcedReason = ShortOnCash;
+	Events.clear();
+	FEconomy Forced = AtDoor(Setup, Kai, Ask, Dice);
+	EXPECT_TRUE(Offer(Forced, Setup, BagOf(Size(Kai)), Events) == EOfferResult::Haggling, "asked for, they push");
+	const FEvent* Push = Find(Events, EEventType::HaggleStarted);
+	EXPECT_TRUE(Push != nullptr && Push->Reason == ShortOnCash && Push->Amount < Ask, "with that reason, for less");
+
+	const size_t Lenny = Who("Lenny");
+	Events.clear();
+	FEconomy Other = AtDoor(Setup, Lenny, Usual(Lenny), Dice);
+	Offer(Other, Setup, BagOf(Size(Lenny)), Events);
+	EXPECT_TRUE(Find(Events, EEventType::HaggleStarted) == nullptr, "nobody else is told to");
+}
