@@ -1,0 +1,273 @@
+/* The picture behind the title screen: a dark room, a lamp's light through the gap of a door, and
+   now and then a patrol car in the street. titleart.js fetches this once the title is up, so the
+   title never waits for it, and says there what counts in the game's start and what comes after
+   it. Only transform and opacity move, one motion to a box.
+
+   The classes of its own start with "title-". It hooks onto the screen (.title) and nothing else
+   sees it: it shows only while the title is the open screen, and its motion stops with it. */
+
+/* Tools/browser-art/title.py prints these in layout.json, as "bloom": the middle of the glow around
+   the gap of light, in percent of the picture. */
+.title-art {
+  --bloom-x: 81.5%;
+  --bloom-y: 42.3%;
+}
+
+.title-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+#app[data-screen="title"] .title-art {
+  display: block;
+}
+
+.title-art.title-in {
+  opacity: 1;
+}
+
+/* The screen itself lies over the picture, with nothing of its own behind it. */
+.title.title-over {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.title.title-over h1,
+.title.title-over .tag {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 18px rgba(0, 0, 0, 0.75);
+}
+
+.title.title-over .tag {
+  color: #c9ced6;
+}
+
+.title.title-over .btn.quiet,
+.title.title-over .keep {
+  background: rgba(16, 18, 21, 0.74);
+}
+
+.title.title-over .btn.quiet:active {
+  background: #323843;
+}
+
+/* ---------- The picture's own shape, 400 by 868. titleart.js sizes it to cover the screen. ---------- */
+
+.title-frame {
+  position: absolute;
+  isolation: isolate;
+  animation: title-drift 28s ease-in-out infinite alternate;
+}
+
+.title-plate,
+.title-light,
+.title-motes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.title-plate {
+  display: block;
+}
+
+/* The sharp picture comes once the game's start is over, and fades in over the small, soft one. */
+.title-sharp {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.title-art.title-crisp .title-sharp {
+  opacity: 1;
+}
+
+/* Everything that is light is added to the plate under it. */
+.title-light,
+.title-bloom {
+  mix-blend-mode: screen;
+}
+
+@supports (mix-blend-mode: plus-lighter) {
+  .title-light,
+  .title-bloom {
+    mix-blend-mode: plus-lighter;
+  }
+}
+
+/* One strip of three tiles: the lamp's extra light, red from the street, blue from the street. */
+.title-light {
+  background-repeat: no-repeat;
+  background-size: 300% 100%;
+}
+
+.title-art.title-lit .title-light {
+  background-image: url('title/lights.webp');
+}
+
+/* The lamp on its old ballast. The glow around the gap is the same lamp, so it breathes with it.
+   (A bar of light drawn crisp over the gap was tried and taken out: it lay over the leaves.) */
+.title-lamp,
+.title-bloom {
+  animation: title-breathe 7s ease-in-out infinite;
+}
+
+.title-lamp {
+  background-position: 0 0;
+}
+
+.title-red {
+  background-position: 50% 0;
+}
+
+.title-blue {
+  background-position: 100% 0;
+}
+
+.title-bloom {
+  position: absolute;
+  left: calc(var(--bloom-x) - 36%);
+  top: calc(var(--bloom-y) - 27%);
+  width: 72%;
+  height: 54%;
+  background: radial-gradient(closest-side, rgba(255, 176, 96, 0.24), rgba(255, 150, 70, 0.09) 52%, transparent);
+}
+
+/* The patrol car. Every 26 seconds, 3.4 seconds of red and blue, the blue half a pulse (0.375s)
+   behind the red. A pulse takes 0.75s, so each color flashes 1.33 times a second and the two
+   together 2.67: under the 3 a second that is safe to look at. title.test.mjs does the sum again. The
+   delays are negative so that the first car passes 6 seconds in without waking the page for it. */
+.title-red,
+.title-blue {
+  opacity: 0;
+  animation: title-patrol 26s ease-in-out -20s infinite;
+}
+
+.title-blue {
+  animation-delay: -19.625s;
+}
+
+/* ---------- Dust in the light: an outer box drifts, the speck inside it twinkles ---------- */
+
+.title-mote {
+  position: absolute;
+  animation: title-wander var(--drift) ease-in-out var(--wait) infinite alternate;
+}
+
+.title-speck {
+  display: block;
+  border-radius: 50%;
+  background: #ffe4b8;
+  opacity: 0.4;
+  animation: title-twinkle var(--blink) ease-in-out var(--wait) infinite alternate;
+}
+
+/* ---------- Over the picture and still: film grain, and shade behind the words ---------- */
+
+.title-grain,
+.title-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.title-grain {
+  opacity: 0.09;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.title-shade {
+  background: linear-gradient(180deg, rgba(6, 7, 9, 0.84), rgba(6, 7, 9, 0.6) 22%, transparent 38%, transparent 61%, rgba(6, 7, 9, 0.5) 76%, rgba(6, 7, 9, 0.9));
+}
+
+/* ---------- The motions ---------- */
+
+@keyframes title-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-0.8%, -0.6%) scale(1.045); }
+}
+
+/* Uneven on purpose, with one short dip. */
+@keyframes title-breathe {
+  0%, 100% { opacity: 0.62; }
+  17% { opacity: 1; }
+  38% { opacity: 0.55; }
+  55% { opacity: 0.9; }
+  60% { opacity: 0.35; }
+  64% { opacity: 0.84; }
+  82% { opacity: 0.97; }
+}
+
+/* Four pulses of 0.75s in 26s, rising and falling as the car passes. */
+@keyframes title-patrol {
+  0% { opacity: 0; }
+  1.442% { opacity: 0.4; }
+  2.885% { opacity: 0; }
+  4.327% { opacity: 0.8; }
+  5.769% { opacity: 0; }
+  7.212% { opacity: 0.8; }
+  8.654% { opacity: 0; }
+  10.096% { opacity: 0.4; }
+  11.538%, 100% { opacity: 0; }
+}
+
+@keyframes title-wander {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--dx), var(--dy)); }
+}
+
+@keyframes title-twinkle {
+  from { opacity: 0.1; }
+  to { opacity: 0.8; }
+}
+
+/* ---------- Calm, and for people who asked their phone for less motion: a still picture ---------- */
+
+:root.calm .title-art,
+:root.calm .title-sharp {
+  transition: none;
+}
+
+:root.calm .title-frame,
+:root.calm .title-lamp,
+:root.calm .title-bloom,
+:root.calm .title-red,
+:root.calm .title-blue,
+:root.calm .title-mote,
+:root.calm .title-speck {
+  animation: none;
+}
+
+:root.calm .title-red,
+:root.calm .title-blue,
+:root.calm .title-motes {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-art,
+  .title-art .title-sharp {
+    transition: none;
+  }
+
+  .title-art .title-frame,
+  .title-art .title-lamp,
+  .title-art .title-bloom,
+  .title-art .title-red,
+  .title-art .title-blue,
+  .title-art .title-mote,
+  .title-art .title-speck {
+    animation: none;
+  }
+
+  .title-art .title-red,
+  .title-art .title-blue,
+  .title-art .title-motes {
+    display: none;
+  }
+}
