@@ -331,6 +331,26 @@ namespace Proto
 		return Remark(Speaker, *Tray, std::string("Bud") + GrowWord(Story.Trouble), Mention);
 	}
 
+	// The bag is theirs, at a price well under what they'd have paid for it. Never said of a bud
+	// with anything wrong with it, the cut included, which they only find out about later.
+	bool FGame::RemarkUnderpriced(const std::string& Speaker, const FMention& Mention, FCents Paid)
+	{
+		const double Most = static_cast<double>(WouldPay) * (1.0 - W.Tune("BudUnderpricedShare"));
+		const FShelfBag* Bag = FindBag(R.OfferedBag);
+		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
+		if (!TellsBuds() || Tray == nullptr || Tray->bStash || IsGift(*Tray) || IsSpoiled(*Tray) || !(static_cast<double>(Paid) <= Most))
+		{
+			return false;
+		}
+		const DaySim::FBudStory Story = StoryOf(*Tray);
+		if (IsNamed(Story, EBudCause::Grow) || IsNamed(Story, EBudCause::Cut) || IsNamed(Story, EBudCause::Trim)
+			|| !NothingToFault(Story, { EBudCause::Grow, EBudCause::Cut, EBudCause::Trim }))
+		{
+			return false;
+		}
+		return Remark(Speaker, *Tray, "BudUnderpriced", Mention);
+	}
+
 	// A while later they have tried it: cut at the wrong hour, or nothing wrong at all.
 	void FGame::RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag)
 	{
@@ -413,7 +433,7 @@ namespace Proto
 				{
 					++Found->second;
 				}
-				else if (Word != "Good")
+				else if (Word != "Good" && Word != "Underpriced") // neither has a line of its own
 				{
 					Counts.push_back({ Word, 1 });
 				}

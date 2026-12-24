@@ -374,7 +374,8 @@ namespace Proto
 			R.StillMs = std::min(R.StillMs, TunedMs("QuietThoughtSeconds") - TunedMs("QuietThoughtAfterTouchSeconds"));
 		}
 		const bool bScale = Verb == "tray" || Verb == "size" || Verb == "add" || Verb == "take" || Verb == "seal" || Verb == "name" || Verb == "suggest";
-		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle" || Verb == "theirs";
+		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle" || Verb == "theirs"
+			|| (Verb == "val" && (WordAt(Words, 1) == "put" || WordAt(Words, 1) == "tip" || WordAt(Words, 1) == "close"));
 		// Somebody walked away from the scale or the door. A naming box keeps the scale, and a
 		// customer who is haggling keeps the door.
 		const EconomySim::FOrder* AtDoor = R.bDoorOpen ? EconomySim::FindOrder(R.Economy, R.Caller) : nullptr;
@@ -451,7 +452,7 @@ namespace Proto
 			Refuse(Unseen);
 		}
 		else if (Verb != "getup" && !PlayCloset(Verb, Words) && !PlayTable(Verb, Words, Rest) && !PlayPhone(Verb, Words) && !PlayDoor(Verb, Words)
-			&& !PlayDrying(Verb, Words))
+			&& !PlayDrying(Verb, Words) && !PlayVal(Verb, Words))
 		{
 			Refuse("Unknown");
 		}
@@ -572,6 +573,7 @@ namespace Proto
 
 		EconomySim::FEvents Start;
 		R.Economy = EconomySim::NewEconomy(Setup(), EconomySim::StartOfDay(1) + Setup().Rules.WakeUpHour * EconomySim::MinutesPerHour, Seed, Start);
+		R.Val = BulkBuyerSim::NewBuyer(W.Val, Setup().Rules, Seed, Now());
 		static_cast<DaySim::FDay&>(R.Today) = DaySim::FirstDay(Now());
 		StartLog();
 		Handle(Start);
@@ -1281,6 +1283,8 @@ namespace Proto
 			R.bDoorOpen = true;
 			Cue(SimpleCue("Chain"));
 			UpdateDoor();
+			GreetVal();
+			SettleVal();
 		}
 	}
 
@@ -1336,6 +1340,10 @@ namespace Proto
 		const int Held = R.OfferedBag;
 		R.OfferedBag = Bag->Number;
 		EconomySim::FEvents Events;
+		// Only a price nobody pushed on can be one they'd have paid more than. Nor from somebody who has
+		// just said their money is spoken for, or who is paying later.
+		WouldPay = !bWeighed && !Order->bOnCredit && !Order->Haggle.bTurnedDownExtra && Order->Haggle.Text == HaggleSim::ETextPush::None
+			? EconomySim::PaysWithoutAWord(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag)) : 0;
 		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events,
 			EconomySim::FCharm(), bWeighed ? EconomySim::EBagPrice::ByWeight : EconomySim::EBagPrice::Agreed);
 		if (Result == EconomySim::EOfferResult::BagTooLight)
@@ -1349,10 +1357,12 @@ namespace Proto
 		else if (Result == EconomySim::EOfferResult::AnswerFirst)
 		{
 			R.OfferedBag = Held; // the other customer still holds theirs
+			WouldPay = 0;
 			Refuse("AnswerFirst");
 			return;
 		}
 		Handle(Events);
+		WouldPay = 0; // only a sale made as the bag was held out, never one argued over after
 		SettleBag(Result);
 	}
 
@@ -1476,6 +1486,7 @@ namespace Proto
 		EconomySim::FEvents Events;
 		EconomySim::AdvanceTo(R.Economy, Setup(), Minute, Events);
 		Handle(Events);
+		AdvanceVal();
 		// A push nobody answered counts as holding, so it can end in a sale: that bag leaves the table too.
 		if (R.OfferedBag != 0 && std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
 			[](const EconomySim::FOrder& Order) { return Order.Status == EconomySim::EOrderStatus::Haggling; }))
@@ -1832,7 +1843,9 @@ namespace Proto
 			PricedCue(Speaker, "Sold", Event.Package, Asked, Event.Amount);
 			// Two lines at most: after a word about the bud, what they tell about themselves takes the place of the thanks.
 			const bool bFair = !Card.bFirstVisit && Event.BagLine != EconomySim::ELine::LightBag;
-			const bool bRemarked = RemarkAtDoor(Speaker, Mention);
+			// One who'd have paid more says that instead of how it looks.
+			const bool bRemarked = (Event.BagLine == EconomySim::ELine::None && RemarkUnderpriced(Speaker, Mention, Event.Amount))
+				|| RemarkAtDoor(Speaker, Mention);
 			if (!(bRemarked && bFair && Situation == "Thanks" && OpenUp(Speaker, Mention)))
 			{
 				Say(Speaker, Situation, Mention);
@@ -2531,7 +2544,7 @@ namespace Proto
 		// Texts come until the first knocks. With something to sell it's worth staying up for them, so nobody is
 		// sent to bed before that: the pacing work's "sleeps when idle" player keeps to the same rule.
 		const bool bTextsAreOver = EconomySim::HourOf(Now()) >= Setup().Rules.VisitFirstHour || !HasEnoughForAnOrder();
-		return bPotsAreFine && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
+		return bPotsAreFine && bNoOrders && !ValExpected() && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
 	}
 
 	// A sealed bag, or loose buds enough for the smallest bag a regular asks for, in whichever tray.

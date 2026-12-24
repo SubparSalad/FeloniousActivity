@@ -6,6 +6,7 @@
 import { labelTape } from './bud.js';
 import { setHtml } from './dom.js';
 import { canFill, nextGoal, sizesShown } from './goals.js';
+import { valReply } from './parts/tin.js';
 import { ORDER_STATUS, capital, escapeHtml, reasonText, sizeText } from './words.js';
 
 const DOUBLE_TAP_MS = 400;    // a second tap this soon after a text opens wasn't meant for its buttons
@@ -132,7 +133,7 @@ export function createPhone(game) {
         const label = entry.minute - before > 90 ? `<p class="stamp">${stamp(entry.minute)}</p>` : '';
         before = entry.minute;
         return `${label}<p class="bubble ${contact === 'Pruitt' ? 'mono' : ''}${entry.mine ? ' mine' : ''}">${escapeHtml(ui.core.text(entry.line))}</p>${labelOf(entry.about)}${entry.order ? orderCard(entry.order) : ''}`;
-      }).join('');
+      }).join('') + (contact === 'Val' ? valReply(ui.view, ui.core) : '');
     },
     price() {
       const { price, packages, tuning } = ui.rules;
@@ -243,7 +244,7 @@ export function createPhone(game) {
     const step = ui.rules.tuning.PriceStepCents;
     const { minCents, maxCents } = ui.rules.price;
     if (act === 'slide') return;
-    const answers = ['accept', 'decline', 'offer-less', 'offer-bag', 'reply'].includes(act);
+    const answers = ['accept', 'decline', 'offer-less', 'offer-bag', 'reply', 'val'].includes(act);
     if (answers && performance.now() - openedAt < DOUBLE_TAP_MS) return;
     if (act !== 'down') game.sound('Tap');
     if (act === 'down') { game.close(); return; }
@@ -261,6 +262,7 @@ export function createPhone(game) {
     }
     if (act === 'reply') game.send(`reply ${button.dataset.id} ${button.dataset.how}`);
     if (act === 'decline') game.send(`decline ${button.dataset.id}`);
+    if (act === 'val') game.valAnswer(button.dataset.answer);
     // The sizes come up where the finger is, so the second tap of a double tap must not pick one.
     if (act === 'offer-less') { offering = Number(button.dataset.id); openedAt = performance.now(); button.blur(); }
     if (act === 'offer-bag') game.send(`less ${button.dataset.id} ${button.dataset.size}`);

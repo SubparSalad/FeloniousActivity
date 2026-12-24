@@ -1072,7 +1072,7 @@ namespace SessionReplay
 		static bool SellingCall(const FLine& Line)
 		{
 			return SessionSim::IsSellingOutcome(Line) || Line.Is(Kind::PriceSet) || Line.Is(Kind::OrderAnswered) || Line.Is(Kind::LessOffered) || Line.Is(Kind::BagOffered)
-				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway) || Line.Is(Kind::CameBack);
+				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway) || Line.Is(Kind::CameBack) || Line.Is(Kind::BulkSold);
 		}
 
 		bool PlaySelling(const FLine& Line)
@@ -1101,6 +1101,27 @@ namespace SessionReplay
 				NoteOutcome(Line, Number);
 				AdvanceSelling(Line.GameMinute);
 				Check(Line, SellingToCome);
+				return true;
+			}
+			if (Line.Is(Kind::BulkSold))
+			{
+				// Val's tin (Economy/BulkBuyers.h): her dice aren't replayed, only what changed hands.
+				AdvanceSelling(Line.GameMinute);
+				std::string TrayKey;
+				float Grams = 0.f;
+				std::int64_t Cents = 0;
+				Line.GetText("tray", TrayKey);
+				Line.GetReal("grams", Grams);
+				Line.GetWhole("cents", Cents);
+				const auto Tray = R.Trays.find(TrayKey);
+				if (Tray == R.Trays.end() || !Tray->second.bHasBatch)
+				{
+					Differ("the log has " + Words(Line) + ", and the replay has no such tray of buds");
+					return true;
+				}
+				PlantSim::TakeGrams(Tray->second.Batch, Grams);
+				R.Economy.Cash += Cents;
+				R.Economy.Today.MoneyIn += Cents;
 				return true;
 			}
 			if (Line.Is(Kind::CameBack))

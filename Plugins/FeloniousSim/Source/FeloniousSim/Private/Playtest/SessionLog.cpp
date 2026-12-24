@@ -774,6 +774,11 @@ namespace SessionSim
 		return Make(Kind::ClosetOpened);
 	}
 
+	FLine BulkSold(const std::string& Tray, float Grams, EconomySim::FCents Paid)
+	{
+		return Make(Kind::BulkSold).Text("tray", Tray).Real("grams", Grams).Whole("cents", Paid);
+	}
+
 	FLine Nudged(const std::string& Nudge)
 	{
 		return Make(Kind::Nudged).Text("nudge", Nudge);

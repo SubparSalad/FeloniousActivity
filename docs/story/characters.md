@@ -221,7 +221,7 @@ On the PC, later on, somebody who buys by the ounce for others is also somebody 
 
 *61. House clearances. Sold as seen.*
 
-**Not in the game yet.** Designed as the person who buys the bud your regulars didn't ask for, cheap and by weight ([how that works](../proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra)).
+**In the browser game** (not yet in the Unreal demo). The person who buys the bud your regulars didn't ask for, cheap and by weight ([how that works](../proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra)).
 
 - **Where she comes from.** When somebody in Corvale dies, leaves in a hurry or stops paying, somebody has to empty the rooms. Since her own job ended that has been Val, a van, and whoever was free. She sells what she finds from a folding table on Sundays. The first house she ever cleared was her mother's. She sold a shut sewing box for two dollars without looking in it, and a week later her aunt asked where the letters were.
 - **What she wants.** To open somebody else's box one day and find that somebody did look. She opens every one. She's never said what for.

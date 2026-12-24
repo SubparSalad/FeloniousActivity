@@ -74,6 +74,7 @@ export const KNOCKS = {
   Knock_Lenny: { at: [0, 0.17, 0.6], hard: [0.8, 0.75, 1], pitch: 1.04 }, // two close together, then one more
   Knock_Kai: { at: [0, 0.145, 0.285], hard: [0.85, 0.9, 1], pitch: 1.08 }, // quick and light
   Knock_Nadia: { at: [0, 0.26, 0.52], hard: [0.95, 0.95, 0.95], pitch: 0.96 }, // even, and in no hurry
+  Knock_Val: { at: [0, 0.34], hard: [1, 0.55], pitch: 0.62 }, // a trolley wheel, low down
   Knock_Generic: { at: [0, 0.2, 0.4], hard: [0.85, 0.85, 1], pitch: 1 },
 };
 

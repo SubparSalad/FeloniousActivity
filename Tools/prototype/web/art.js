@@ -99,21 +99,26 @@ export function baggies(left) {
 // How much bigger a half or an ounce is drawn than the small bags, to sit beside them.
 export const bagScale = (grams) => (grams >= 28 ? 1.3 : grams >= 14 ? 1.15 : 1);
 
-export function bag(product, sizeName, scale = 1, grade = '') {
+export function bag(product, sizeName, scale = 1, grade = '', cutDay = 0) {
   const lines = labelLines(product);
   // The name is in Ash's hand (--hand, web/kit.css), whose letters are narrower and lower than the
   // game's own, so it is written larger than the size below it.
   const fontSize = Math.min(lines.length > 1 ? 7.6 : 10.4, 83 / Math.max(1, ...lines.map((line) => line.length))).toFixed(1);
-  const baselines = lines.length > 1 ? [-18, -12] : [-15.6];
+  // With a cut day under the size, the label is taller and everything on it closes up.
+  const two = lines.length > 1;
+  const baselines = cutDay ? (two ? [-20.6, -15] : [-18.4]) : two ? [-18, -12] : [-15.6];
+  const sizeAt = cutDay ? (two ? -9.4 : -11) : two ? -5.6 : -7.5;
   // Its grade, when the harvest has one, as a tag over the seal.
   const tag = grade ? `<rect x="-21" y="-60" width="42" height="13" rx="3" fill="#101215" stroke="#f3f1ec"/><text x="0" y="-50.2" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f3f1ec">${escapeHtml(grade.toUpperCase())}</text>` : '';
+  // The day you cut it, at the foot of the label. A bag from somebody else's jar has none.
+  const day = cutDay ? `<text x="0" y="-4.6" text-anchor="middle" font-size="6.6" fill="#26221c" style="font-family: var(--hand)">cut day ${cutDay}</text>` : '';
   return `<g transform="scale(${scale})">
     <path d="M-23 0 C-25 -18 -24 -38 -22 -48 L22 -48 C24 -38 25 -18 23 0 Z" fill="#dfe6ee" fill-opacity="0.82" stroke="#ffffff"/>
     <rect x="-22" y="-54" width="44" height="7" rx="1.5" fill="#c4ced9"/>
     <g transform="translate(0 -29)">${buds(7, 32, 11, 11, 5)}</g>
-    <rect x="-19" y="-24" width="38" height="20" rx="1.5" fill="#eee7d8" stroke="#c9bfa7" stroke-width="0.8"/>
+    <rect x="-19" y="${cutDay ? -27 : -24}" width="38" height="${cutDay ? 25 : 20}" rx="1.5" fill="#eee7d8" stroke="#c9bfa7" stroke-width="0.8"/>
     ${lines.map((line, i) => `<text x="0" y="${baselines[i]}" text-anchor="middle" font-size="${fontSize}" fill="#26221c" style="font-family: var(--hand)">${escapeHtml(line)}</text>`).join('')}
-    <text x="0" y="${lines.length > 1 ? -5.6 : -7.5}" text-anchor="middle" font-size="${lines.length > 1 ? 5.8 : 6.6}" fill="#5b5245">${escapeHtml(capital(sizeName))}</text>${tag}</g>`;
+    <text x="0" y="${sizeAt}" text-anchor="middle" font-size="${two ? 5.8 : 6.6}" fill="#5b5245">${escapeHtml(capital(sizeName))}</text>${day}${tag}</g>`;
 }
 
 export function phone(lit, time = '') {
