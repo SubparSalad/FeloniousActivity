@@ -1,0 +1,7 @@
+/* The tag by the grow lamp (lamptag.js). A tap or a drag goes through it to what is behind. */
+.lamptag { pointer-events: none; }
+.lamptag rect { fill: #15181d; fill-opacity: 0.86; stroke: #4d5663; }
+.lamptag text { fill: #c3cad4; font-size: 11px; text-anchor: middle; }
+.lamptag text.lamptag-gap { fill: #f4f6f9; font-size: 11.5px; font-weight: 700; }
+.lamptag-burning rect { stroke: #e0705a; }
+.lamptag-burning text.lamptag-burn { fill: #ff9a85; font-weight: 700; }

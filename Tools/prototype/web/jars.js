@@ -1,7 +1,7 @@
 // Curing jars, by hand: fill a glass jar from the tray, squeeze a bud, lift the
 // lid and put it back. Each of the three can be done two ways, so a phone tester
 // can say which one feels better. How damp a jar is shows only in signs: how a
-// bud behaves between the fingers, fog on the glass, and the smell.
+// bud behaves between the fingers, and the smell.
 //
 // The page plays the hands. The core only hears `fill <jar> <grams>` and
 // `lid <jar> on|off`, and this screen only reads `view`.
@@ -56,15 +56,13 @@ const FEEL = {
 };
 const FULL_WORDS = 'Full. No room for more.';
 const DONE_WORDS = 'This jar has its harvest. Use an empty one.';
-const SWEATING = 'Still sweating. A quick lift won’t clear it.';
+const SWEATING = "Still sweating. A quick lift won't clear it.";
 const TONES = ['#6f9355', '#7da262', '#628549'];
 
 const clamp = (x, low = 0, high = 1) => Math.max(low, Math.min(high, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => t * t * (3 - 2 * t);
 const toward = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
-// Even the first faint fog has to be seen on a small screen.
-const misted = (fog) => clamp(fog * 6) * (0.38 + 0.62 * fog);
 
 // The same scatter every time, so nothing jumps about between two draws.
 function scatter(seed) {
@@ -256,14 +254,8 @@ export function createJars(game) {
     const rows = Math.ceil((v.grams / holds(v)) * 8 - 0.01);
     let heap = '';
     for (let row = 0; row < rows; row += 1) heap += `<g transform="translate(0 ${-4 - row * 3.8})">${buds(6, 29, 3, 6 + v.id * 11 + row, 4.2)}</g>`;
-    const fog = mine.lid.where === 'on' ? misted(v.fog) : 0;
     let out = `<rect x="-17" y="-38" width="34" height="38" rx="6" fill="#9fb0bd" fill-opacity="0.22" stroke="#b5c4cf"/>
       ${heap}`;
-    if (fog) {
-      const random = scatter(v.id * 13);
-      out += `<rect x="-16" y="-37" width="32" height="36" rx="5" fill="#d6e4f0" fill-opacity="${(0.5 * fog).toFixed(2)}"/>`;
-      for (let i = 0; i < 9; i += 1) out += `<circle cx="${(-13 + random() * 26).toFixed(1)}" cy="${(-32 + random() * 27).toFixed(1)}" r="${(1 + random()).toFixed(1)}" fill="#ffffff" fill-opacity="${fog.toFixed(2)}"/>`;
-    }
     out += mine.lid.where === 'on' || mine.lid.where === 'seated'
       ? '<rect x="-18" y="-45" width="36" height="9" rx="2.5" fill="#7b828c" stroke="#a5adb8"/><rect x="-14" y="-44" width="28" height="4" rx="1" fill="#e7dfc9"/>'
       : '<g transform="translate(25 -1) rotate(-72)"><rect x="-1" y="-5" width="30" height="8" rx="2.5" fill="#7b828c" stroke="#a5adb8"/></g>';
@@ -280,13 +272,12 @@ export function createJars(game) {
       const id = Number(button.dataset.jar);
       const v = jarView(id);
       const mine = jar(id);
-      const key = `${budsFor(v.grams, id)}|${mine.lid.where}|${v.fog.toFixed(2)}`;
+      const key = `${budsFor(v.grams, id)}|${mine.lid.where}`;
       if (button.dataset.look !== key) {
         button.dataset.look = key;
         button.innerHTML = shelfSvg(v, mine);
         const open = mine.lid.where === 'on' ? '' : ', lid off';
-        const fogged = v.fog && mine.lid.where === 'on' ? ', fog on the glass' : '';
-        button.setAttribute('aria-label', `Jar ${id}${v.grams ? '' : ', empty'}${open}${fogged}`);
+        button.setAttribute('aria-label', `Jar ${id}${v.grams ? '' : ', empty'}${open}`);
       }
       button.setAttribute('aria-pressed', String(id === picked));
     }
@@ -320,7 +311,8 @@ export function createJars(game) {
     };
     sprites = [0, 1, 2, 3, 4, 5].map((i) => budSprite(g.br * 1.06, 40 + i, dpr));
     at('smell').style.top = `${Math.max(2, mouth - 34)}px`;
-    at('feel').style.top = `${Math.max(2, mouth - 66)}px`;
+    // Held by its bottom edge, so that two lines of words grow upward, clear of the lid's arrow.
+    at('feel').style.bottom = `${Math.min(H - 46, H - mouth + 58)}px`;
     return true;
   }
 
@@ -411,7 +403,6 @@ export function createJars(game) {
       buds: pile(budsFor(v.grams, id)),
       grams: v.grams,
       sleep: 0,
-      fog: v.fog,
       bob: { y: 0, v: 0 },
       wiggle: 0,
       lid: old ? old.lid : { where: off ? 'off' : 'on', turn: 1, x: 0, y: 0, s: 1, lift: 0, dir: 1 },
@@ -1075,7 +1066,7 @@ export function createJars(game) {
     }
     const capped = where === 'on' || where === 'seated';
     if (onTray(p)) {
-      if (capped) { nag('The lid’s on. Open it first.'); return; }
+      if (capped) { nag("The lid's on. Open it first."); return; }
       if (trayGrams < 0.05) { nag('The tray is empty.'); return; }
       if (room() < 0.05) { nag(jarView().grams < holds(jarView()) - 0.05 ? DONE_WORDS : FULL_WORDS); return; }
       say('');
@@ -1095,7 +1086,7 @@ export function createJars(game) {
       return;
     }
     if (onJar(p)) {
-      if (capped) { nag('The lid’s on.'); return; }
+      if (capped) { nag("The lid's on."); return; }
       if (where !== 'off') return;
       if (!mine.buds.length) { nag('Nothing in it yet.'); return; }
       takeOut();
@@ -1184,7 +1175,6 @@ export function createJars(game) {
     say('');
     smellDrifts('');
     const mine = jar();
-    mine.fog = jarView().fog;
     thump(mine, 1.4);
     sound('Clink');
     buzz('Small');
@@ -1223,9 +1213,6 @@ export function createJars(game) {
         other.bob.y += other.bob.v * (dt / 3);
       }
       other.wiggle = Math.max(0, other.wiggle - dt * 2.6);
-      const v = jarView(id);
-      const fog = v.lidOff ? 0 : v.fog;
-      other.fog = toward(other.fog, fog, fog > other.fog ? 1.6 : 3.2, dt);
     }
     moveLid(dt);
     squeeze(dt);
@@ -1268,42 +1255,6 @@ export function createJars(game) {
     ctx.lineTo(cx + neck, mouth);
   }
 
-  function drawFog(amount) {
-    const fog = misted(amount);
-    if (fog < 0.01) return;
-    const { cx, mouth, bottom, half, jh } = g;
-    ctx.save();
-    glassPath();
-    ctx.clip();
-    const milk = ctx.createLinearGradient(0, mouth, 0, bottom);
-    milk.addColorStop(0, `rgba(214,228,240,${0.62 * fog})`);
-    milk.addColorStop(0.55, `rgba(214,228,240,${0.42 * fog})`);
-    milk.addColorStop(1, `rgba(214,228,240,${0.56 * fog})`);
-    ctx.fillStyle = milk;
-    ctx.fillRect(cx - half, mouth, half * 2, bottom - mouth);
-    const random = scatter(picked * 31 + 2);
-    const time = still() ? 0 : performance.now() / 1000;
-    for (let i = 0; i < 70; i += 1) {
-      const x = cx + (random() - 0.5) * half * 1.86;
-      let y = mouth + 8 + random() * (jh - 18);
-      const r = 1.1 + random() * random() * 3.6;
-      const runs = i % 14 === 0;
-      if (runs) {
-        const fall = (time * (9 + random() * 8) + random() * 200) % (bottom - y);
-        ctx.strokeStyle = `rgba(20,26,32,${0.28 * fog})`; // the clear track it leaves
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x, y + fall);
-        ctx.stroke();
-        y += fall;
-      }
-      dot(ctx, x, y, r, r * (runs ? 1.45 : 1.08), 0, `rgba(188,212,232,${0.75 * fog})`, `rgba(70,96,120,${0.55 * fog})`, 0.7);
-      dot(ctx, x - r * 0.3, y - r * 0.35, r * 0.32, r * 0.32, 0, `rgba(255,255,255,${0.95 * fog})`);
-    }
-    ctx.restore();
-  }
-
   function drawJar(mine) {
     const { cx, mouth, bottom, neck, half, jw, jh, br } = g;
     const shake = mine.wiggle ? Math.sin(performance.now() / 22) * 4 * mine.wiggle : 0;
@@ -1322,7 +1273,6 @@ export function createJars(game) {
     for (const b of mine.buds) stamp(b, b.x - ((b.x - cx) / half) * br, b.y - br * 0.55, 0.92);
     ctx.restore();
     for (const b of mine.buds) stamp(b);
-    drawFog(mine.fog);
     glassPath();
     ctx.strokeStyle = '#b5c4cf';
     ctx.lineWidth = 3;
@@ -1674,7 +1624,6 @@ export function createJars(game) {
       // The jar last stood at stays picked, unless it's full and the tray wants another.
       if (view.tray.grams > 0.05 && jarView() && done(jarView())) pickJar();
       sync();
-      for (const [id, mine] of jars) mine.fog = jarView(id).fog;
       say('');
       smellDrifts('');
       drawShelf();
@@ -1751,7 +1700,6 @@ export function createJars(game) {
         held: held.length,
         settled: mine.sleep > ASLEEP,
         lid: { where: mine.lid.where, turn: mine.lid.turn },
-        fog: mine.fog,
         tip: tip.p,
         hand: hand && { sign: hand.sign, q: hand.q, peak: hand.peak, rest: hand.rest, out: hand.out, fingers: hand.ids.length, gone: hand.bud.calyces.filter((x) => x.gone).length },
         crumbs: crumbs.length,

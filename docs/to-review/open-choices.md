@@ -212,7 +212,7 @@ From [teaching-lines](teaching-lines.md).
 
 | # | Choice | Picked | Other option |
 | --- | --- | --- | --- |
-| 120 | Whether a damp jar fogs up | No, it's gone from the words and plan. The jars in the game still draw fog. | Keep it, since wet buds can mist the glass. |
+| 120 | Whether a damp jar fogs up | No, it's gone from the words, the plan and the jars in the browser game. | Keep it, since wet buds can mist the glass. |
 | 121 | Whether customers guess at your mistake | Once for each kind of mistake, then they only say what they noticed. | They never guess. |
 | 122 | How many seeds a seeded bag shows | Two to four. | More, if the rules change. |
 | 123 | Whether bud from broken nights gets its own remark | Yes: airy, with leaves growing through it. | Share the "loose and pale" remark. |

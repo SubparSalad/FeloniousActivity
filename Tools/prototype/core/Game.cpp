@@ -787,7 +787,8 @@ namespace Proto
 			Refuse("BadNumber");
 			return;
 		}
-		R.LampCm = static_cast<float>(std::clamp(Height, W.Tune("LampMinCm"), W.Tune("LampMaxCm")));
+		// It stops on top of the plant, never inside it. The chain's own end still wins over a plant taller than that.
+		R.LampCm = static_cast<float>(std::clamp(std::max(Height, static_cast<double>(PlantHeight())), W.Tune("LampMinCm"), W.Tune("LampMaxCm")));
 		SeatSim::Take(R.Holds, SeatSim::EThing::Lamp, Seat);
 	}
 
@@ -1613,7 +1614,8 @@ namespace Proto
 				Mention.Price = Order->AskPrice;
 			}
 			RemarkAtDoor(Speaker, Mention);
-			Say(Speaker, EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess"
+			Say(Speaker, Event.MemoryLine == "AskedTooMuch" ? Event.MemoryLine
+				: EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess"
 				: Event.MemoryLine.rfind("Push_", 0) == 0 ? Event.MemoryLine : Situation, Mention); // a push with a reason has lines of its own
 			break;
 		case EEventType::SaleCompleted:

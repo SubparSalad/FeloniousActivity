@@ -31,7 +31,7 @@ The one list every line a player reads is checked against (quality line R8 on [t
 | Scale, baggies, bag | weighing and selling | |
 | harvest (the verb on the plant), trim | cutting the plant, then tidying the buds | |
 | Sticker book | the book | |
-| Sandbox, Phone pace, Playtest report | the menu's names | |
+| Sandbox, Phone pace, For testers | the menu's names | |
 
 ## Grammar
 

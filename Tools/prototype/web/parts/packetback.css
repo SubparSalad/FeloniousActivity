@@ -1,0 +1,70 @@
+/* The back of a seed packet (parts/packetback.js): printed paper, one packet under the other. */
+.packet-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+/* min-height and overflow: two packets at the largest text scroll, with the button still below. */
+.packet-backs {
+  min-height: 0;
+  width: min(100%, 300px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* The notched flap along the top is what was torn open. */
+.packet-back {
+  flex: 0 0 auto;
+  padding: 22px 18px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  clip-path: polygon(0 8px, 8% 0, 17% 7px, 27% 1px, 38% 8px, 49% 2px, 61% 7px, 72% 0, 83% 8px, 92% 2px, 100% 7px, 100% 100%, 0 100%);
+}
+
+.packet-back h2 {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid currentColor;
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.packet-back dl,
+.packet-back dd,
+.packet-back p {
+  margin: 0;
+}
+
+.packet-back dl {
+  display: grid;
+  gap: 8px;
+}
+
+.packet-back dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.packet-back p {
+  margin-top: 10px;
+  line-height: 1.4;
+}
+
+.packet-back .packet-left {
+  padding-top: 8px;
+  border-top: 1px dashed currentColor;
+  text-align: right;
+}

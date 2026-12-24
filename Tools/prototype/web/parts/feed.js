@@ -49,7 +49,7 @@ export default function feed(app) {
       const can = view.pot.planted && !view.pot.capful;
       return {
         html: `<div class="held food"><svg viewBox="-24 -24 48 48" aria-hidden="true"><g transform="translate(0 22) scale(0.8)">${bottle()}</g></svg><span><strong>Plant food</strong><em class="hint">${label(view.pot)}</em></span>
-      <button class="btn small" data-act="tip"${can ? '' : ' disabled'}>Add a capful</button><button class="btn small" data-act="down">Put down</button></div>`,
+      <button class="btn small" data-act="tip"${can ? '' : ' disabled'}>Add a capful</button><button class="btn small" data-act="foodlabel">Read label</button><button class="btn small" data-act="down">Put down</button></div>`,
       };
     },
     scenes: {
@@ -61,6 +61,12 @@ export default function feed(app) {
           const { view, page } = ui;
           const there = view.closet.opened && view.pot.feeding && page.held !== 'food';
           paint(root, 'food', there, () => (there ? `<g transform="translate(${AT.x} ${AT.y})">${bottle()}</g>` : ''));
+          // A flat drawing over the closet's pictures, so their dark doesn't reach it: with the lamp off
+          // it is dimmed by the closet drawing's own filter, the way its timer is (closet.js).
+          // Set only when it changes: this runs ten times a second.
+          const shelved = root.querySelector('[data-part="food"]');
+          const dim = view.lamp.on === false ? 'url(#closet-unlit)' : 'none';
+          if (shelved && shelved.getAttribute('filter') !== dim) shelved.setAttribute('filter', dim);
         },
         things(ui) {
           const { view, page } = ui;

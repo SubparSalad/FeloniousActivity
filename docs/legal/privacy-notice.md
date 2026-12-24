@@ -73,7 +73,7 @@ For the page made from [`Tools/prototype`](../../Tools/prototype/README.md). Its
 > - **Your sticker book,** with every name you typed for a product. It stays when you start a new run.
 > - **What you were in the middle of,** such as a half-typed name.
 > - **That you've seen the picture for the first sale of your own bud.**
-> - **A list of what happened each time you played,** with the date and time you started. It keeps the last 20, and makes the playtest report in the menu. The name you typed isn't in it.
+> - **A list of what happened each time you played,** with the date and time you started. It keeps the last 20, and makes the report under Settings, About, For testers. The name you typed isn't in it.
 > - **Your settings,** which hints you've already seen, and the numbers you set in the Sandbox.
 > - **When a regular last wrote because you were away,** and how many days you've dropped in.
 >
@@ -134,7 +134,7 @@ It takes the place of the notice above. `Tools/package-web.sh` makes the page `p
 >
 > Apart from the totals above, I only see any of it if you copy it and send it to me. The page sets no cookies, the small files that websites use to know you again.
 >
-> To delete it all, close any other tab that has the game open. Then open **Settings**, **About** on the game's main page and press **Delete everything**. On the page for playing with friends, that button leaves your own run and what goes with it.
+> To delete it all, close any other tab that has the game open. Then open **Settings**, **About** and press **Delete everything**. It does the same on the game's main page and on the page for playing with friends.
 >
 > **The website itself**
 >

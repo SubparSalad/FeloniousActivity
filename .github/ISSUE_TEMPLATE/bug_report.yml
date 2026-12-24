@@ -53,7 +53,7 @@ body:
       description: |
         Drag in a screenshot, or paste what you have:
 
-        - **Browser version:** open Pause, then Playtest report, and press **Copy the log**. Attach a long one as a `.txt` file.
+        - **Browser version:** open Settings, then About, then For testers, and press **Copy the log**. Attach a long one as a `.txt` file.
         - **A script:** what the terminal printed.
         - **An Unreal build, later:** the end of `Saved/Logs/FeloniousActivity.log`.
 

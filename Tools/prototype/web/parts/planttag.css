@@ -1,0 +1,25 @@
+/* The name stake's card (parts/planttag.js): a small card at the bottom, the plant still in sight. */
+.screen.planttag {
+  justify-content: flex-end;
+  padding: 12px;
+}
+
+.planttag-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid #2c3037;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.planttag-words h2 {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.15;
+}
+
+.planttag-words p {
+  margin: 8px 0 0;
+}
