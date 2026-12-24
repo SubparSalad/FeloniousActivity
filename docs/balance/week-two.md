@@ -1,6 +1,6 @@
 # Week two's balance, with every waiting rule switched on
 
-**Version 2, 24 December 2026.** Measured again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the Maui Wowie rows moved. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
+**Version 2, 24 December 2026.** Measured again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
 
 **Nothing is switched on by this page and no table changed.** Every number below was played, 100 runs for each player, by the week playthrough test's own code. To play them again:
 
@@ -13,7 +13,7 @@ bash Tools/cut-sweep.sh --rows ships careful+capful+tonight+second+dial=planting
 
 | Question | Answer |
 |---|---|
-| Do both rents still get paid? | Careful and casual players: 100 of 100, on both table sets. The careless player pays the first rent in 100 of 100 and the second in **1 of 100** (65 today), or 30 to 38 of 100 if they plant Maui Wowie |
+| Do both rents still get paid? | Careful and casual players: 100 of 100, on both table sets. The careless player pays the first rent in 100 of 100 and the second in **1 of 100** (65 today), or 38 of 100 if they plant Maui Wowie (1 of 100 if they also cut the first plant on the night of day 4) |
 | Should a price move to save the careless player? | **No.** The director's pick, 23 December 2026: "Rarely, let the rules bite" |
 | When is the first Maui Wowie sold? | By **day 11 in 100 of 100** for anybody who turns the dial when they plant it. By day 10 only for a player who cuts the first plant on the night of day 4, as [the lesson](../first-ten-minutes.md) teaches: then 100 of 100 |
 | Does the loupe pay? | Yes. Over two weeks the careful player takes $613 cutting by the loupe, $503 cutting the next morning, $459 cutting by the hairs, and $466 never feeding |
@@ -43,12 +43,12 @@ With Maui Wowie:
 
 | Player | Money, both weeks: today | everything on | In the jar before rent two: today | everything on (1 run in 10 has less than) | Rent two paid: today | everything on |
 |---|---|---|---|---|---|---|
-| careful | $648 | $539 | $548 | $439 ($403) | 100 | 100 |
-| casual | $595 | $451 | $495 | $351 ($328) | 100 | 100 |
-| careless | $275 | $254 | $175 | $154 ($137) | 99 | **38** |
+| careful | $648 | $539 | $548 | $439 ($404) | 100 | 100 |
+| casual | $600 | $456 | $500 | $356 ($333) | 100 | 100 |
+| careless | $278 | $253 | $178 | $153 ($135) | 100 | **38** |
 | careful, cuts the first plant the night of day 4 | $640 | $521 | $540 | $421 ($406) | 100 | 100 |
-| casual, the same | $598 | $471 | $498 | $371 ($355) | 100 | 100 |
-| careless, the same | $275 | $254 | $175 | $154 ($135) | 96 | **30** |
+| casual, the same | $598 | $472 | $498 | $372 ($357) | 100 | 100 |
+| careless, the same | $268 | $236 | $168 | $136 ($114) | 63 | **1** |
 
 The first rent is paid in 100 of 100 by every player in every row.
 
@@ -71,7 +71,7 @@ The middle run of 100, in dollars. Rent comes out at the end of day 7, so day 8 
 | careless, today | 127 | 192 | 192 | 192 | 32 | 97 | 97 | 101 | 102 | 158 | 164 |
 | careless, everything on | 127 | 184 | 184 | 184 | 24 | 72 | 74 | 86 | 87 | 127 | 137 |
 | careful with Maui Wowie, everything on | 127 | 294 | 294 | 294 | 134 | 134 | 269 | 271 | 421 | 421 | 421 |
-| careless with Maui Wowie, everything on | 127 | 173 | 173 | 173 | 13 | 75 | 81 | 101 | 102 | 138 | 154 |
+| careless with Maui Wowie, everything on | 127 | 173 | 173 | 173 | 13 | 74 | 77 | 80 | 80 | 122 | 136 |
 
 The two Maui Wowie rows cut the first plant on the night of day 4. With drying on, the first money of a harvest comes a day later for everybody, and day 8 gets tighter: the careful player ends day 8 with $144, not $238.
 
@@ -91,13 +91,15 @@ On today's tables all of them sell it by day 10 in 100 of 100.
 
 **Day 10 is the lesson's reward, not a number in a table.** The pot is the limit: Maui Wowie can't go in until the first plant comes out, and with ripeness on, a seed ripens up to 6 hours early or late, so for some players the first plant isn't ripe until the morning of day 5. No value reaches day 10 for them without making Maui Wowie quicker, and it's meant to be the slow, big one. A day later costs nothing that matters: both rents are paid either way.
 
-**Cutting that night has a small price.** The first plant comes off about 9 hours early (on today's tables 19 g dry, not 23 g, for the careful player), and Maui Wowie planted at dusk flowers half a day younger: 35 g, not 40 g, on today's tables. With everything on there's nothing in it, 34 g either way. Version 1 of this page showed a bigger loss, and for a casual player a much bigger one ($451 over two weeks on today's tables, where it's $598 now). That was [a bug](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md), fixed since: a seed that came up in the dark was counted as starved of light.
+**Cutting that night has a small price.** The first plant comes off about 9 hours early (on today's tables 19 g dry, not 23 g, for the careful player), and Maui Wowie planted at dusk flowers half a day younger: 35 g, not 40 g, on today's tables. With everything on there's nothing in it: 34.5 g against 35 g. Version 1 of this page showed a bigger loss, and for a casual player a much bigger one ($451 over two weeks on today's tables, where it's $598 now). That was [a bug](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md), fixed since: a new plant's first night was counted as a day without light.
+
+**The fix costs one player: the careless one who cuts that night.** Their Maui Wowie goes in at 3 p.m., three hours before the lamp goes off, and its first night used to starve it. Now it grows at full speed from the first evening and is a fifth bigger by day 7. It reaches the lamp this player never raises in the first hours of day 7, where the starved one reached it later that day, so the lamp burns it through all of day 7's light as well as day 8's, and its pot runs dry before the morning look on day 8. It comes off at 14 g, not 17 g, and that player pays the second rent in 63 of 100 on today's tables (96 before the fix) and 1 of 100 with everything on (30 before). A healthy plant asks more of its grower. Read hour by hour from one run's diary.
 
 **A player who never turns the dial** gets no Maui Wowie at all. The careful one lives off the first harvest and pays the second rent in 81 of 100 with everything on (100 today). The careless one's plant dies in 100 of 100 and they're evicted: it never flowers, grows past a metre and dies on day 9 with water and food in the pot, so most likely it reaches the lamp they never move. The page has to make the dial hard to miss.
 
 ## What Maui Wowie is worth in two weeks
 
-With everything on, a careful player takes **$539 with Maui Wowie and $613 without**. The regulars buy 45 g to 48 g in two weeks whatever is in the jars, so the bigger harvest mostly isn't sold: 35 g is left on day 14, against 18 g. And the third harvest comes too late to sell. Counted as cash plus bud in the jars, Maui Wowie is ahead.
+With everything on, a careful player takes **$539 with Maui Wowie and $613 without**. The regulars buy 45 g to 48 g in two weeks whatever is in the jars, so the bigger harvest mostly isn't sold: 36 g is left on day 14, against 18 g. And the third harvest comes too late to sell. Counted as cash plus bud in the jars, Maui Wowie is ahead.
 
 Its bud also scores the same as Northern Lights (69), though it's the stronger strain: 12 hours under the starter lamp is half the light a plant gets in 24.
 
@@ -142,21 +144,21 @@ These are the numbers "everything on" played. **None of them should change.** Th
 
 ## The careless player's second rent: what was tried
 
-The director chose to change nothing. These are the measured choices, kept for the day it's looked at again. "Pays rent two" is out of 100, everything on.
+The director chose to change nothing. These are the measured choices, kept for the day it's looked at again. "Pays rent two" is out of 100, everything on. The Maui Wowie column runs from the player who also cuts the first plant on the night of day 4 to the one who cuts it when it's ripe.
 
 | Change | careless, quick seeds | careless with Maui Wowie | What else moves |
 |---|---|---|---|
-| none (the pick) | 1 | 30 to 38 | |
-| Mids pay 0.80 of the usual price, not 0.70 | 52 | 78 to 84 | shortcut player +$8 |
-| Mids pay 0.85 | 65 | 84 to 91 | shortcut player +$26 |
-| Mids pay 0.90 | 82 | 95 to 99 | shortcut player +$42 |
-| Mids pay 0.85 and Shake 0.55, not 0.40 | 93 | 96 to 99 | shortcut player +$20, measured with Maui Wowie |
-| start with $80, not $60 | 49 | 82 to 85 | everybody +$20 |
-| start with $100 | 88 | 96 to 97 | everybody +$40 |
-| a stash jar of 10.5 g, not 7 g | 74 | 82 to 92 | careful +$45 |
-| `AmberPotencyLoss` 0.25, or 0.15 | 4, or 9 | 45, or 56 | the loupe matters less |
-| `RipeBudGrowthLoss` 0.4 or 0.2 | 1 | 40 | |
-| `RipeningSpreadGameHours` 3 | 0 | 45 | |
+| none (the pick) | 1 | 1 to 38 | |
+| Mids pay 0.80 of the usual price, not 0.70 | 52 | 43 to 75 | shortcut player +$8 |
+| Mids pay 0.85 | 65 | 62 to 83 | shortcut player +$26 |
+| Mids pay 0.90 | 82 | 73 to 94 | shortcut player +$42 |
+| Mids pay 0.85 and Shake 0.55, not 0.40 | 93 | 72 to 93 | shortcut player +$27 |
+| start with $80, not $60 | 49 | 40 to 83 | everybody +$20 |
+| start with $100 | 88 | 78 to 97 | everybody +$40 |
+| a stash jar of 10.5 g, not 7 g | 74 | 51 to 82 | careful +$45 |
+| `AmberPotencyLoss` 0.25, or 0.15 | 4, or 9 | 1 to 43, or 2 to 54 | the loupe matters less |
+| `RipeBudGrowthLoss` 0.4 or 0.2 | 1 | 0 to 40 | |
+| `RipeningSpreadGameHours` 3 | 0 | 0 to 43 | |
 
 - **Only a price or the starting cash reaches them,** and neither touches a careful or casual player's money. Both are live tables: Mids at 0.85 today, before the rules go on, would lift the careless player from 65 to 99.
 - **Room for what's planned:** [the cheap buyer's page](../proposals/cheap-buyer-and-offers.md) measured that "Offer less" lifts today's 65 to 92. With no price moved here, all of that room is still there.
@@ -170,6 +172,7 @@ Found while teaching the simulated players the new rules. Each one changed a res
 3. **The pot has to last the dark.** A casual player who keeps the closet shut all night lost Maui Wowie to thirst in 30 of 100 runs until they topped the pot up at the last look before the lamp went off. A word from the game at that look would do it.
 4. **Cut in the evening.** Buds cut in the morning are dry too late to sell that day.
 5. **The dial.** A photoperiod seed under a lamp that never goes off makes nothing, and the careless player's dies.
+6. **The lamp has to go up with the plant.** Maui Wowie passes a metre in three days of flowering. The careless player never raises the lamp, the plant grows into it and burns, and that costs them the second rent (above, under the first Maui Wowie sale).
 
 ## How the simulated players changed
 
