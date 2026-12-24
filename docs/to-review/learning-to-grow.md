@@ -1,6 +1,6 @@
 # To review: how players learn growing
 
-Choices made without asking, so the work could go on. Each is easy to change. The design is in [the first ten minutes](../first-ten-minutes.md#after-day-one-learning-the-growers-cut), written on 23 December 2026.
+Choices made without asking, so the work could go on. Each is easy to change. The design is in [the first ten minutes](../demo/first-ten-minutes.md#after-day-one-learning-the-growers-cut), written on 23 December 2026.
 
 ## 1. When the slow seed packet first comes
 
@@ -10,7 +10,7 @@ Choices made without asking, so the work could go on. Each is easy to change. Th
 
 **The other option:** after the first rent. Week one is lighter: the packet, the dial and the dark all move to day 8. But the slow plant is then the third harvest, and none of it sells before the two-week result card.
 
-**To change it:** one number on the cut's preset, the day the slow packet comes. [The two orders, counted](../first-ten-minutes.md#what-appears-when).
+**To change it:** one number on the cut's preset, the day the slow packet comes. [The two orders, counted](../demo/first-ten-minutes.md#what-appears-when).
 
 ## 2. Plumber's branch on day 2
 
@@ -20,4 +20,4 @@ Choices made without asking, so the work could go on. Each is easy to change. Th
 
 **The other option:** no branch. Those tools are then first met on the harvest that pays the first rent, seven new steps between the night of day 4 and the evening of day 5, and the slow packet should wait until after the first rent.
 
-**To change it:** the branch's weight on the preset, where 0 means no branch. [What happens without it](../first-ten-minutes.md#without-plumbers-branch).
+**To change it:** the branch's weight on the preset, where 0 means no branch. [What happens without it](../demo/first-ten-minutes.md#without-plumbers-branch).

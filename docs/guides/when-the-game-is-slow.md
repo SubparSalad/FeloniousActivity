@@ -17,7 +17,7 @@ You don't need to understand graphics for this. The method is always the same: s
 | It got slow when I opened the phone or another screen | [The screens](#the-screens) |
 | I tried everything here | [Record it with Unreal Insights](#record-it-with-unreal-insights) |
 
-**The one rule:** count in milliseconds (ms), not frames per second. A thing that takes 2 ms always takes 2 ms, but it looks like 40 fps when the game is fast and 5 fps when it's slow. You have 12.5 ms for a whole frame ([the targets](../builds-and-releases.md#speed)).
+**The one rule:** count in milliseconds (ms), not frames per second. A thing that takes 2 ms always takes 2 ms, but it looks like 40 fps when the game is fast and 5 fps when it's slow. You have 12.5 ms for a whole frame ([the targets](builds-and-releases.md#speed)).
 
 ## Step 1: Rule out the false alarms
 
@@ -157,7 +157,7 @@ This is Lumen, and it's probably the most expensive thing in the room. That's fi
    - **`0` is faster, and the room looks the same?** Make it permanent. In the editor: **Edit → Project Settings…**, on the left under **Engine** click **Rendering**, type `hardware ray` in the search box, and untick **Use Hardware Ray Tracing when available**. Restart the editor. Then walk through [the whole day](../level/room-lighting.md#part-6-walk-through-a-day) once and look for light leaking in at the corners.
 3. **Keep things dull.** Unreal follows extra rays for every surface with a **Roughness** under 0.4. The walls are at 0.9, so they're free of that. The water is at 0.08 and small, which is fine. If **Lumen Reflections** is high, look for something big and shiny you added lately.
 
-**Don't fix this by turning Lumen off.** The player reads the plant by its light ([why](../settings-and-accessibility.md#quality-presets-version-6)). Cheaper light for slower PCs is version 6's job.
+**Don't fix this by turning Lumen off.** The player reads the plant by its light ([why](../demo/settings-and-accessibility.md#quality-presets-version-6)). Cheaper light for slower PCs is version 6's job.
 
 ### Dust and water
 
@@ -215,7 +215,7 @@ This is everything that should be running by itself:
 
 ### Resolution and TSR
 
-If nothing stood out in step 3, it's simply a lot of pixels. The game can draw fewer and let **TSR**, Unreal's own upscaler, fill in the rest. It's already on. Don't look for FSR or DLSS: [neither works here](../settings-and-accessibility.md#fsr-doesnt-work-here-use-tsr).
+If nothing stood out in step 3, it's simply a lot of pixels. The game can draw fewer and let **TSR**, Unreal's own upscaler, fill in the rest. It's already on. Don't look for FSR or DLSS: [neither works here](../demo/settings-and-accessibility.md#fsr-doesnt-work-here-use-tsr).
 
 1. Type `r.ScreenPercentage 75`. Read **GPU** and look at the leaves and the dust.
 2. Go down to `67` if you need to. **Never under `50`:** Epic says that's only for screens bigger than 4K.

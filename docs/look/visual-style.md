@@ -55,7 +55,7 @@ All buttons look the same. The amber ring says which one Enter will press.
 
 ## Colors in the room
 
-These are the paints, as the numbers to type in Unreal. They look dull in the color window on purpose: [the lights](level/room-lighting.md) do the rest.
+These are the paints, as the numbers to type in Unreal. They look dull in the color window on purpose: [the lights](../level/room-lighting.md) do the rest.
 
 | Paint | R, G, B | On |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Four rules hold for all of them, and for anything added later:
 3. **What you did shows twice:** where you did it, and in the day's summary.
 4. **Nothing flashes** more than three times a second.
 
-[Settings and accessibility](settings-and-accessibility.md#what-the-room-tells-you-checked-cue-by-cue) checks each cue one by one, for players who can't hear or can't tell colors apart. What does go on a screen is in [Screens and HUD](ui/README.md).
+[Settings and accessibility](../demo/settings-and-accessibility.md#what-the-room-tells-you-checked-cue-by-cue) checks each cue one by one, for players who can't hear or can't tell colors apart. What does go on a screen is in [Screens and HUD](../ui/README.md).
 
 ## The browser game's pictures
 
@@ -133,7 +133,7 @@ The closet is the first place made this way. The people at the door are pictures
 
 ### How a place is made
 
-The scripts in [`Tools/browser-art/`](../Tools/browser-art/README.md) build a place as a small 3D set, in the paints of this guide, and render it with Blender, which is free. Nothing is bought, so the repository can stay public. A place is three kinds of picture:
+The scripts in [`Tools/browser-art/`](../../Tools/browser-art/README.md) build a place as a small 3D set, in the paints of this guide, and render it with Blender, which is free. Nothing is bought, so the repository can stay public. A place is three kinds of picture:
 
 | Kind | What it is | Shown by |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ The closet's pictures weigh about 300 KB together. The game fetches them at the 
 
 ### The people at the door
 
-Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. So do Opal, Winslow and Midge, who are asleep until their day comes. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
+Lenny, Kai and Nadia are the [rendered cast](../../SourceArt/Characters/Cast/README.md), and they move. So do Opal, Winslow and Midge, who are asleep until their day comes. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
 
 | Layer | What it has |
 | --- | --- |
@@ -308,7 +308,7 @@ Sizes are for a 1920 × 1080 screen. A Steam Deck shows them at about 74%.
 | Caption | 28 | Captions, numbers in a list. **Handwriting starts here** |
 | Title | 40 | The top of a screen |
 
-[Text size](settings-and-accessibility.md#text-size) has the measurements behind these, and how they grow at the player's largest setting.
+[Text size](../demo/settings-and-accessibility.md#text-size) has the measurements behind these, and how they grow at the player's largest setting.
 
 ### Licenses
 
@@ -334,7 +334,7 @@ The bag's label and the scale's digits are **Text Render** pieces: words standin
 **Leave this until after the fun check.** Until then the label and the digits use Unreal's own font, and everything works. Nobody has tried these steps on Linux, and the guides they come from ([one](https://www.stevestreeting.com/2025/05/23/creating-distance-field-fonts-in-unreal-engine-5/), [two](https://forums.unrealengine.com/t/how-to-make-clean-big-text-renderers-with-custom-fonts/328859)) are for Windows. Step 5 is where it may stop.
 
 1. Install the font on your PC: in Dolphin (the file manager), open the project's folder, then `SourceArt/UI/Fonts`. Double-click `CaveatBrush-Regular.ttf` and click **Install**. Close Unreal and open it again.
-2. In the Content Drawer, open `UI/Common/Fonts`, right-click → **New Folder**, named `World`. Open it. (No `Fonts` folder yet? Do [the game's own fonts](guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts) first.)
+2. In the Content Drawer, open `UI/Common/Fonts`, right-click → **New Folder**, named `World`. Open it. (No `Fonts` folder yet? Do [the game's own fonts](../guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts) first.)
 3. Drag `CaveatBrush-Regular.ttf` from Dolphin into `World`. When Unreal asks whether to make a new **Font** as well, choose **Yes**. Don't duplicate the font you made for the screens: a duplicate can't be updated in step 7.
 4. You now have a Font and a Font Face. Rename the **Font** to `Font_Handwritten_World` and double-click it.
 5. In Details, set **Font Cache Type** to **Offline** and answer **Yes**. A window should open where you choose **Caveat Brush**, size **48**. **If no window opens, or the setting jumps back,** stop here, delete the `World` folder and tell Claude: *"Offline fonts don't work in the Linux editor. Make the bag's label from WBP_BagLabel in a Widget Component instead, with a material that takes the room's light."*

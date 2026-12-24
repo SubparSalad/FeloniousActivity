@@ -58,7 +58,7 @@ Then ask Claude to do the sorting:
 
 Ask three questions before you open a table:
 
-1. **Did they not know, or not like it?** Someone who never found the lamp chain doesn't need a different lamp number. They need to see the chain. *Not knowing* is fixed with a prompt, a sound, a light or a place in the room, and the page for that is [the first ten minutes](../first-ten-minutes.md). *Not liking* is often a number.
+1. **Did they not know, or not like it?** Someone who never found the lamp chain doesn't need a different lamp number. They need to see the chain. *Not knowing* is fixed with a prompt, a sound, a light or a place in the room, and the page for that is [the first ten minutes](../demo/first-ten-minutes.md). *Not liking* is often a number.
 2. **Did it work the way it was meant to?** If not, it's a bug: open a [bug report](../guides/testing-your-work.md#reporting-a-problem).
 3. **Does it belong to a later version?** "I wanted a second plant" is version 4, and #276 already covers it. Add the finding to that idea and leave the number alone.
 
@@ -83,7 +83,7 @@ The first column is what you saw. The second is the row of the [report](session-
 | You saw | Check this in the report | Then try |
 | --- | --- | --- |
 | It needs water all the time | *Waterings*, with most of them into a thirsty pot | `SoilDryingPerGameDay` in `DT_PlantRules`, down |
-| They drowned it | *Time spent soaked*, *Waterings* into a pot that wasn't thirsty | If they poured straight after planting: `StartWater` in `DT_PlantRules`, below its 0.4, a little at a time ([the measurements](../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). If they kept pouring: the wet soil doesn't look wet enough, which isn't a number |
+| They drowned it | *Time spent soaked*, *Waterings* into a pot that wasn't thirsty | If they poured straight after planting: `StartWater` in `DT_PlantRules`, below its 0.4, a little at a time ([the measurements](../demo/first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest)). If they kept pouring: the wet soil doesn't look wet enough, which isn't a number |
 | It burned and they didn't see why | *Time spent too near the lamp*, *Lamp moves* | `BurnDistanceCm` of `Lamp_GC75` in `DT_Equipment`, down, if they did move the lamp. If they never did, it's teaching |
 | They never went to look at it | *Days they looked at it unprompted* | Not a number. Can they see the closet from where they stand? Does the closet's light catch their eye? If the summary had a plant line, did it say something they'd act on? |
 

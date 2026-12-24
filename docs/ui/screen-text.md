@@ -56,22 +56,22 @@ The rows marked 6 wait for version six's screens. By the start of their names:
 | --- | --- |
 | `EndCard_` | The player's numbers on every end card, each named after a row of `DT_TrackedStats` (#230). Leave out the grade until something is harvested |
 | `Slot_` | The three save slots (#95). A run that moved up or stayed keeps its slot, so the full game can read it. One that was evicted or caught has no line, because both buttons on its card delete the save |
-| `Difficulty_`, `Pace_` | New run: [difficulty and pacing](../settings-and-accessibility.md#difficulty-and-pacing-rules-of-the-run-not-settings) (#218). The lines give no numbers, because those live in `DT_GameRules` and will move |
+| `Difficulty_`, `Pace_` | New run: [difficulty and pacing](../demo/settings-and-accessibility.md#difficulty-and-pacing-rules-of-the-run-not-settings) (#218). The lines give no numbers, because those live in `DT_GameRules` and will move |
 | `Feedback_` | **Send a note**, on the pause menu and the end cards (#305). It never opens by itself and never asks for a name or an address. Where a note goes isn't decided yet |
 
 ## What the words may not say
 
-1. **How to look after the plant.** [The fun check](../playtest/fun-check.md) asks whether players go and look at it without being told. So no hint says how much water, no line says how high the lamp goes, and no tip mentions the plant's health. The room and the day's summary do that ([the first ten minutes](../first-ten-minutes.md#rules-for-teaching)).
+1. **How to look after the plant.** [The fun check](../playtest/fun-check.md) asks whether players go and look at it without being told. So no hint says how much water, no line says how high the lamp goes, and no tip mentions the plant's health. The room and the day's summary do that ([the first ten minutes](../demo/first-ten-minutes.md#rules-for-teaching)).
 2. **What to do next.** The prompt teaches keys, never goals.
 3. **Anything a real grower, dealer or police officer could use.** No amounts, times, distances or methods ([content rules](../content-rules.md)).
 4. **That product does anything for you.** `Tip_NotForUse` says so out loud. Some countries refuse a rating to a game that rewards drug use ([age ratings](../research/age-ratings-and-stores.md)).
-5. **Half a sentence.** A row never carries on from another row. A number and its word stay together ([keeping the text translatable](../translation.md#rules-for-writing-lines)). Never rename a row.
+5. **Half a sentence.** A row never carries on from another row. A number and its word stay together ([keeping the text translatable](../translation/README.md#rules-for-writing-lines)). Never rename a row.
 
 ## How long a row may be
 
 Measured with Inter at **Text size: Largest**, in the boxes the [demo screens](../guides/demo-screens/README.md) give, at 1920 × 1080 and at a Steam Deck's 1280 × 800. That was in a web browser, not in Unreal, so check it once more in the game.
 
-Every one of these boxes wraps, so a longer row never runs off the screen: it takes another line. That's what lets [another language](../translation.md#the-stretched-text-test) fit. These are the lengths up to which **English** stays short enough to read at a glance.
+Every one of these boxes wraps, so a longer row never runs off the screen: it takes another line. That's what lets [another language](../translation/README.md#the-stretched-text-test) fit. These are the lengths up to which **English** stays short enough to read at a glance.
 
 | Kind | Longest | What it was measured against |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Until week 11 you type each verb and reason into a Blueprint yourself, and that'
 
 1. Paste this before the [week's prompt](../guides/build-weeks/weeks-10-13.md#weeks-11-and-12-the-scale-and-the-bags):
 
-   > The row struct for DT_ScreenText is in the plugin (UI/ScreenTextRow.h). Make a Blueprint node called Screen Text that takes a row name and gives back that row's Text, with a second version that also fills in {words} with Format Text. A filled-in value that starts the row always gets a capital, unless a player typed it (docs/translation.md). If the row is missing, print the name in red and give back the name, so I notice. It only reads, so it works on every PC. From now on take every verb, greyed reason and line that a screen fills in from this table, as docs/ui/screen-text.md says, and never write one in code. Then tell me which Get Use Prompt functions I typed words into in weeks 2 to 9, and which row each word is.
+   > The row struct for DT_ScreenText is in the plugin (UI/ScreenTextRow.h). Make a Blueprint node called Screen Text that takes a row name and gives back that row's Text, with a second version that also fills in {words} with Format Text. A filled-in value that starts the row always gets a capital, unless a player typed it (docs/translation/README.md). If the row is missing, print the name in red and give back the name, so I notice. It only reads, so it works on every PC. From now on take every verb, greyed reason and line that a screen fills in from this table, as docs/ui/screen-text.md says, and never write one in code. Then tell me which Get Use Prompt functions I typed words into in weeks 2 to 9, and which row each word is.
 
 2. When Claude is done, close the editor, run `bash Tools/build-editor.sh`, and open it again with `bash Tools/open-editor.sh`.
 3. In the Content Drawer, open `Content/FeloniousActivity/Data`. Click **Import**, pick `Data/UI/DT_ScreenText.csv`, and choose **DataTable** and the row type `ScreenTextRow`. **Apply**, then **Save All**.

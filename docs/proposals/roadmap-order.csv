@@ -1,21 +1,21 @@
 Id,Piece,Weeks,TownItems,Source,Now,Proposed,Needs
-V2,"Demo version 2, someone is watching",12,,docs/one-room-demo.md,Stage2,Stage2,
-V6,"Demo version 6, ready to share: endings, save slots, difficulty, graphics choices",6,,docs/one-room-demo.md,Stage4,Stage2,V2
+V2,"Demo version 2, someone is watching",12,,docs/demo/one-room-demo.md,Stage2,Stage2,
+V6,"Demo version 6, ready to share: endings, save slots, difficulty, graphics choices",6,,docs/demo/one-room-demo.md,Stage4,Stage2,V2
 RoomArt,The one room and its visitors past gray boxes,3,,guess,Stage4,Stage2,V2
 FirstDemo,A Windows version and a demo other people can install,1,,guess,Stage4,Stage2,V6;RoomArt
 HomeStreet,"Tallow Street, the Halcyon's stairs and lobby, the jail set",,Street_Kit;Walkup_Kit;Halcyon_Inside;Tallow_Street;Patrol_Night;Jail_Set,docs/world/README.md,Stage2,Stage3,
-Arrest,"Getting arrested, the smallest version",4,,docs/after-the-arrest.md,Stage2,Stage3,V2;HomeStreet
+Arrest,"Getting arrested, the smallest version",4,,docs/design/after-the-arrest.md,Stage2,Stage3,V2;HomeStreet
 Raid,"The officer on patrol, witnesses, the warrant and the raid",4,,guess,Stage2,Stage3,V2;HomeStreet
 Deputy,The deputy test,5,,docs/proposals/solo-cop-career.md,Test,Stage3,Arrest;Raid
-V3,"Demo version 3, customers who remember",8,,docs/one-room-demo.md,Stage3,Stage3,V2
+V3,"Demo version 3, customers who remember",8,,docs/demo/one-room-demo.md,Stage3,Stage3,V2
 Calder,"Calder's first three blocks, your house and two shops, with a first look",,Streaming;Calder_Kits;Calder_First;House_Inside;Shops_Inside;First_Look;Slice_Speed,docs/world/README.md,Stage3,Stage3,HomeStreet
 Residents,"Residents with routines, needs and memory",4,,guess,Stage3,Stage3,V3;Calder
-OnFoot,Deliveries on foot,1,,docs/vehicles.md,Stage3,Stage3,Residents
+OnFoot,Deliveries on foot,1,,docs/design/vehicles.md,Stage3,Stage3,Residents
 Coop,"Co-op for up to four through Steam, with saves that hold",4,,guess,Stage3,Stage4,V6
-V4a,"Demo version 4, first half: a second pot, upgrades, three strains, drying and curing",5,,docs/one-room-demo.md,Stage3,Stage4,V3
+V4a,"Demo version 4, first half: a second pot, upgrades, three strains, drying and curing",5,,docs/demo/one-room-demo.md,Stage3,Stage4,V3
 LaundryRoom,The laundromat's rooms,,Laundromat_Inside,docs/world/README.md,Stage3,Stage4,Calder
-Front,"Running the laundromat, the smallest version",2,,docs/fronts.md,Stage3,Stage4,LaundryRoom
-Rival1,"The Pressers, first part: customers who choose between you",1,,docs/rivals.md,Stage3,Stage4,Residents
+Front,"Running the laundromat, the smallest version",2,,docs/design/fronts.md,Stage3,Stage4,LaundryRoom
+Rival1,"The Pressers, first part: customers who choose between you",1,,docs/design/rivals.md,Stage3,Stage4,Residents
 Phone,The phone as a hub,1.5,,guess,Stage3,Stage4,Residents
 Climb,"Street skills, contacts and the ladder",2,,guess,Stage3,Stage4,V4a
 MakeYou,Making your character,3,,guess,Stage3,Stage4,
@@ -29,13 +29,13 @@ LaunchLook,The final look of the streets and their speed,,Final_Look;Launch_Spee
 Launch,"The launch: store page, trailer, festival",3,,guess,Stage4,Stage4,LaunchLook
 Fixes,Playtests and fixing what they find,6,,guess,Stage4,Stage4,Front;Coop;FirstHour
 CalderTwo,"Calder's other three blocks, shopfronts that change, street clutter, night and rain",,Calder_Kits_Two;Calder_Second;Changing_Fronts;Clutter_Rules;Night_Weather,docs/world/README.md,Stage4,Small1,Calder
-Rival2,"The Pressers, parts two and three: notices, small moves and a deal",2.5,,docs/rivals.md,Stage3,Small1,Rival1
-V5,"Demo version 5, a room that feels lived in",8,,docs/one-room-demo.md,Stage3,Small2,V4a
+Rival2,"The Pressers, parts two and three: notices, small moves and a deal",2.5,,docs/design/rivals.md,Stage3,Small1,Rival1
+V5,"Demo version 5, a room that feels lived in",8,,docs/demo/one-room-demo.md,Stage3,Small2,V4a
 NewsRoom,A room for following the news,1,,guess,Stage3,Small2,Calder
-Car,"The car, the streets for it, the traffic stop and the bike",3.2,Car_Streets,docs/vehicles.md,Stage3,Small3,OnFoot;Raid
+Car,"The car, the streets for it, the traffic stop and the bike",3.2,Car_Streets,docs/design/vehicles.md,Stage3,Small3,OnFoot;Raid
 Prologue,The teen prologue,3,,guess,Stage4,Small3,Act1
-V4b,"Demo version 4, second half: water, pests, mold, clones, topping",5,,docs/one-room-demo.md,Update1,Update1,V4a
+V4b,"Demo version 4, second half: water, pests, mold, clones, topping",5,,docs/demo/one-room-demo.md,Update1,Update1,V4a
 Origins,"The other backgrounds, perks and flaws",2,,guess,Stage4,Update1,MakeYou
-FrontRest,"The rest of the laundromat: the visit as a scene, its regulars, repairs",2,,docs/fronts.md,Stage3,Update2,Front
-ArrestRest,"The rest of the arrest: the call, the questions, the tray, county",4,,docs/after-the-arrest.md,Stage2,Update3,Arrest
+FrontRest,"The rest of the laundromat: the visit as a scene, its regulars, repairs",2,,docs/design/fronts.md,Stage3,Update2,Front
+ArrestRest,"The rest of the arrest: the call, the questions, the tray, county",4,,docs/design/after-the-arrest.md,Stage2,Update3,Arrest
 CourtWalk,"The courthouse and its room, house arrest, money weak spots",3,Court_Set,guess,Stage3,Update3,ArrestRest;Front

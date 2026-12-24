@@ -1,6 +1,6 @@
 # Product data
 
-The tables behind the invented product line: what each product is, who buys it, what it does to them, how it's made and what it leaves for the police. The design, with the reasons and a release for each part, is [docs/products.md](../../docs/products.md).
+The tables behind the invented product line: what each product is, who buys it, what it does to them, how it's made and what it leaves for the police. The design, with the reasons and a release for each part, is [docs/design/products.md](../../docs/design/products.md).
 
 **Nothing reads these yet except the tools.** The first product arrives in Update 1, so version one doesn't import them and they have no Unreal row structs. This page is the column reference until the model is built. `python3 Tools/check-data.py` checks the columns, links and design rules, and `python3 Tools/products.py` plays the numbers.
 

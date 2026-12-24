@@ -3,7 +3,7 @@
 //
 // The room is a dreary place and the closet is the one warm spot in it, at every hour: by day the
 // blinds are down and what gets in is gray, at dusk a little orange does, and at night there is the
-// bare bulb and the street. The grow lamp never changes. docs/visual-style.md, "Tone by place".
+// bare bulb and the street. The grow lamp never changes. docs/look/visual-style.md, "Tone by place".
 //
 // Each light is [red, green, blue, strength]. What comes after "export default" is strict JSON, so
 // Tools/browser-art/rig.py reads this same file when it renders something in the room's light.

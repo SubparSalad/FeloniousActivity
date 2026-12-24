@@ -17,11 +17,11 @@ The step-by-step guides:
 
 | Guide | When you need it |
 | --- | --- |
-| [Making a build](guides/making-a-build.md) | From session 20 of the first month |
-| [Measuring speed](guides/measuring-speed.md) | From build week 5, once there's a plant in the closet |
-| [When the game is slow](guides/when-the-game-is-slow.md) | When a line in the speed check has a ✗ |
-| [Windows builds](guides/windows-builds.md) | Before the first Windows build goes to a friend, months 3 to 9 |
-| [Steam builds](guides/steam-builds.md) | Stage 4. The parts on a Steam Deck work earlier |
+| [Making a build](making-a-build.md) | From session 20 of the first month |
+| [Measuring speed](measuring-speed.md) | From build week 5, once there's a plant in the closet |
+| [When the game is slow](when-the-game-is-slow.md) | When a line in the speed check has a ✗ |
+| [Windows builds](windows-builds.md) | Before the first Windows build goes to a friend, months 3 to 9 |
+| [Steam builds](steam-builds.md) | Stage 4. The parts on a Steam Deck work earlier |
 
 ## What happens when
 
@@ -48,9 +48,9 @@ The step-by-step guides:
 | Two builds share a save | No | Yes |
 | Needs a version number | No | Yes, a new one, with everything committed |
 
-The difference in where it saves matters most. If a tester plays a Development build, clearing the folder in `~/.config` does nothing, and the next tester starts on the last one's run. Epic's own pages don't mention it; it comes from forum answers about [Linux saves](https://forums.unrealengine.com/t/where-are-the-saves-in-linux-packaged-builds/473170) and [Development against Shipping](https://forums.unrealengine.com/t/is-it-different-setting-development-shipping/1925987). So the guide has you [look for yourself](guides/making-a-build.md#part-3-see-where-it-saves) with the first build.
+The difference in where it saves matters most. If a tester plays a Development build, clearing the folder in `~/.config` does nothing, and the next tester starts on the last one's run. Epic's own pages don't mention it; it comes from forum answers about [Linux saves](https://forums.unrealengine.com/t/where-are-the-saves-in-linux-packaged-builds/473170) and [Development against Shipping](https://forums.unrealengine.com/t/is-it-different-setting-development-shipping/1925987). So the guide has you [look for yourself](making-a-build.md#part-3-see-where-it-saves) with the first build.
 
-**One thing to build because of this:** the save code shows its warnings ("Another copy of the game opened this save") as debug text, which a Shipping build most likely doesn't draw (from memory, not checked). So the title screen and the pause menu need a line that shows the words for **Get Problem Row** from the save subsystem. It's now a step in [build week 20](guides/build-weeks/weeks-19-22.md#part-3-the-mattress-and-the-summary).
+**One thing to build because of this:** the save code shows its warnings ("Another copy of the game opened this save") as debug text, which a Shipping build most likely doesn't draw (from memory, not checked). So the title screen and the pause menu need a line that shows the words for **Get Problem Row** from the save subsystem. It's now a step in [build week 20](build-weeks/weeks-19-22.md#part-3-the-mattress-and-the-summary).
 
 ## Linux and Windows
 
@@ -78,7 +78,7 @@ Valve tests games and shows the result on the store page. What it asks for ([Dec
 | Controller | Everything reachable without changing a setting, with pictures of the right buttons | The same | The same |
 | Warnings | No "unsupported device" message | The same | The same |
 
-Where the game stands on each line is in [Settings and accessibility](settings-and-accessibility.md#steam-deck-when-the-demo-gets-there-stage-4). Valve tests the Linux build first, tries the Windows one if the Linux one has serious trouble, and keeps the better result. The review takes about a week, after the build itself has been approved.
+Where the game stands on each line is in [Settings and accessibility](../demo/settings-and-accessibility.md#steam-deck-when-the-demo-gets-there-stage-4). Valve tests the Linux build first, tries the Windows one if the Linux one has serious trouble, and keeps the better result. The review takes about a week, after the build itself has been approved.
 
 ## Speed
 
@@ -98,7 +98,7 @@ The [tech plan's](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n) target is 6
 | Video memory, whole PC | 6 GB or less | Leaves room on an 8 GB card |
 | The game's own memory | 4 GB or less | A Deck shares 16 GB between everything |
 
-On a Steam Deck, starting from the [settings doc's](settings-and-accessibility.md#steam-deck-when-the-demo-gets-there-stage-4) 1280 × 800, Medium and 67% render scale: 36 fps on average with no limit, and 30 for the slowest 1 in 100 frames. Then a 30 fps limit holds steady.
+On a Steam Deck, starting from the [settings doc's](../demo/settings-and-accessibility.md#steam-deck-when-the-demo-gets-there-stage-4) 1280 × 800, Medium and 67% render scale: 36 fps on average with no limit, and 30 for the slowest 1 in 100 frames. Then a 30 fps limit holds steady.
 
 These numbers are mine, worked out from the sources above, not measured. The ones a recording can judge are in `Tools/speed/targets.csv`, and `python3 Tools/measure-speed.py` compares a real minute of play with them. Change them there if the first measurements say they're wrong.
 
@@ -108,9 +108,9 @@ These numbers are mine, worked out from the sources above, not measured. The one
 
 ## Versions and saves
 
-**The numbers** are the [changelog's](../CHANGELOG.md): `0.2.0` is a new playable build, `0.2.1` is a fix for it, `1.0.0` is Early Access. The game's own copy is **Project Version** in Project Settings, and the title screen shows it.
+**The numbers** are the [changelog's](../../CHANGELOG.md): `0.2.0` is a new playable build, `0.2.1` is a fix for it, `1.0.0` is Early Access. The game's own copy is **Project Version** in Project Settings, and the title screen shows it.
 
-**The save has versions too:** one for the file, and one for each thing in it (the plant, the money, the heat), listed in the [saving page](../Plugins/FeloniousSim/Saving.md). They go up only when the meaning of something saved changes.
+**The save has versions too:** one for the file, and one for each thing in it (the plant, the money, the heat), listed in the [saving page](../../Plugins/FeloniousSim/Saving.md). They go up only when the meaning of something saved changes.
 
 **The rule that joins them: only a new playable build may raise a save version. A fix build never does.** What that buys:
 
@@ -120,23 +120,23 @@ These numbers are mine, worked out from the sources above, not measured. The one
 | Something new is saved, nothing old changed | Works | Works, and forgets the new part when it saves |
 | A save version went up | Works, the run is upgraded | Refused, and the run is left as it was |
 
-So a tester can go from 0.2.0 to 0.2.1 and back with the same run, always. `python3 Tools/versions.py` says what the next build can be called. `Tools/check-repo.sh` runs it on every push: raise a save version after 0.2.0 is out, and it says the next build has to be 0.3.0. It learns what was given out from the release tags on GitHub, so **every build somebody else gets has a tag**, such as `v0.2.0`. [Patch notes without a build](changes/README.md#when-the-notes-go-out) have a tag too, such as `notes-2026-12-22`, and the script passes over those.
+So a tester can go from 0.2.0 to 0.2.1 and back with the same run, always. `python3 Tools/versions.py` says what the next build can be called. `Tools/check-repo.sh` runs it on every push: raise a save version after 0.2.0 is out, and it says the next build has to be 0.3.0. It learns what was given out from the release tags on GitHub, so **every build somebody else gets has a tag**, such as `v0.2.0`. [Patch notes without a build](../changes/README.md#when-the-notes-go-out) have a tag too, such as `notes-2026-12-22`, and the script passes over those.
 
-Unreal also compares Project Version when players join each other, so two friends on different builds get a clear refusal instead of strange bugs ([multiplayer plan](multiplayer.md#stage-3-steam)).
+Unreal also compares Project Version when players join each other, so two friends on different builds get a clear refusal instead of strange bugs ([multiplayer plan](../multiplayer.md#stage-3-steam)).
 
 ## Getting builds to people
 
 | Stage | How | Why |
 | --- | --- | --- |
 | 1 and 2 | The one file the script makes, over a USB stick or a private Google Drive or Dropbox link | Few people, all known to you |
-| 3 | The same, or an early [Steam app](guides/steam-builds.md#part-1-join-steam) with keys for a few friends | Co-op through Steam works with Valve's shared test app until you have your own |
+| 3 | The same, or an early [Steam app](steam-builds.md#part-1-join-steam) with keys for a few friends | Co-op through Steam works with Valve's shared test app until you have your own |
 | 4 | Steam: branches, then Steam Playtest, then the demo | Updates by itself, and strangers can join |
 
 **Never attach a build to a GitHub release.** This repository is public, so anyone could download it. The release holds the notes and the tag.
 
 ## Steam
 
-All of this is stage 4 work. The clicks are in [Steam builds](guides/steam-builds.md), the page's text in the [store page draft](marketing/steam-store-page.md).
+All of this is stage 4 work. The clicks are in [Steam builds](steam-builds.md), the page's text in the [store page draft](../marketing/steam-store-page.md).
 
 - **Joining** takes two agreements, bank and tax details, proof of who you are, and $100 for each game, which comes back after $1,000 of sales ([joining](https://partner.steamgames.com/doc/gettingstarted/onboarding), [fee](https://partner.steamgames.com/doc/gettingstarted/appfee)). Only you can do that part.
 - **Plan backwards from the release:** the fee has to be paid at least 30 days before, the Coming Soon page has to be public for two weeks, and the store page and the build are each reviewed, so send them at least 7 days ahead ([releasing](https://partner.steamgames.com/doc/store/releasing)).
@@ -149,7 +149,7 @@ All of this is stage 4 work. The clicks are in [Steam builds](guides/steam-build
 
 | Stage | How you hear about a crash |
 | --- | --- |
-| 1 to 3 | The tester tells you and sends the crash folder. [What to ask them](guides/making-a-build.md#part-6-when-it-crashes-for-somebody-else) |
+| 1 to 3 | The tester tells you and sends the crash folder. [What to ask them](making-a-build.md#part-6-when-it-crashes-for-somebody-else) |
 | 4, before strangers play | A service collects them, and the game asks each player first |
 
 - Nothing is sent by itself today. Since 5.4 Epic doesn't receive reports from packaged games ([Epic](https://dev.epicgames.com/documentation/unreal-engine/crash-reporting-in-unreal-engine)).
@@ -172,20 +172,20 @@ GitHub's free machines have [14 GB of disk](https://docs.github.com/en/actions/r
 - **It costs** at least 100 GB and up to a few hours. People who did it in 2026 [report](https://forums.unrealengine.com/t/required-disk-space-to-install-ue5-from-source/2742506) 160 GB before compiling and 400 GB after.
 - **From then on, make the game and the server with the same Unreal.** Players have been refused as ["outdated"](https://forums.unrealengine.com/t/client-build-packaged-with-binary-editor-cannot-connect-to-dedicated-server/323087) when only the server came from a source build.
 
-It's on the [roadmap](roadmap.md#after-launch) as the first step of Update 4.
+It's on the [roadmap](../roadmap.md#after-launch) as the first step of Update 4.
 
 ## What Epic asks
 
-Before the first build that earns money: send Epic's [release form](https://www.unrealengine.com/release), and put its notice in the credits ("Unreal® Engine, Copyright 1998 – (year), Epic Games, Inc. All rights reserved."). The notice is already in [the credits](legal/credits.md) that go into every build. Royalties are 5%, after the first $1,000,000 the game earns. That's a short reading of the [licence](https://www.unrealengine.com/eula/unrealengine), not legal advice. Both are yours to do.
+Before the first build that earns money: send Epic's [release form](https://www.unrealengine.com/release), and put its notice in the credits ("Unreal® Engine, Copyright 1998 – (year), Epic Games, Inc. All rights reserved."). The notice is already in [the credits](../legal/credits.md) that go into every build. Royalties are 5%, after the first $1,000,000 the game earns. That's a short reading of the [licence](https://www.unrealengine.com/eula/unrealengine), not legal advice. Both are yours to do.
 
 ## Known trouble in recent Unreal versions
 
 | Trouble | What to do |
 | --- | --- |
-| Packaged 5.8 games crashed on start on AMD cards and the Deck, with `store_deref` in the output. Reported [fixed for 5.9](https://forums.unrealengine.com/t/ue-5-8-2-steam-deck-linux-vulkan-compute-pso-precaching-crashes-radv-aco-store-deref/2771073), not confirmed | In [Making a build](guides/making-a-build.md#if-it-doesnt-work) |
+| Packaged 5.8 games crashed on start on AMD cards and the Deck, with `store_deref` in the output. Reported [fixed for 5.9](https://forums.unrealengine.com/t/ue-5-8-2-steam-deck-linux-vulkan-compute-pso-precaching-crashes-radv-aco-store-deref/2771073), not confirmed | In [Making a build](making-a-build.md#if-it-doesnt-work) |
 | Shipping builds came out as Development from 5.6's [new Project Launcher](https://forums.unrealengine.com/t/cant-package-project-in-shipping-configuration-in-ue5-6/2577252) | The script checks for it |
 | Shipping builds that still [show debug text](https://forums.unrealengine.com/t/on-screen-messages-debug-tools-and-console-still-active-when-packaging-as-shipped/1256900) | Project Settings → Cooker, untick **Compile Blueprints in development mode**, package again |
-| 5.7 Linux builds opened the Deck's keyboard at every start | In [the settings doc](settings-and-accessibility.md#steam-deck-when-the-demo-gets-there-stage-4) |
+| 5.7 Linux builds opened the Deck's keyboard at every start | In [the settings doc](../demo/settings-and-accessibility.md#steam-deck-when-the-demo-gets-there-stage-4) |
 
 ## What hasn't been tried
 

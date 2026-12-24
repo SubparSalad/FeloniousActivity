@@ -197,7 +197,7 @@ function hear(cue) {
   parts.cue(cue);
 }
 
-// ---- Little rewards (docs/mobile-game.md, step 2). None of them waits for a touch. ----
+// ---- Little rewards (docs/browser/mobile-game.md, step 2). None of them waits for a touch. ----
 
 const GROW_MS = 1900;  // the growing and its number, as style.css plays them
 const juice = createJuice();

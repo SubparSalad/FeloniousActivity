@@ -1,4 +1,4 @@
-// Movement, rewards, pressed looks and buzzes: lines M1 to M6, P3, T1 and T5 of docs/mobile-quality.md.
+// Movement, rewards, pressed looks and buzzes: lines M1 to M6, P3, T1 and T5 of docs/browser/mobile-quality.md.
 // M3, M4, M6 and P3 share one tour of the game that films each act. Films are upset by other work.
 
 import { changed, readPicture, sleep } from './phone.mjs';

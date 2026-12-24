@@ -1,6 +1,6 @@
 # Saving and loading
 
-The save keeps a run going between play sessions: the plant, the harvested buds, the clock, the product's name, the sealed bags, the seeds and baggies left, the cash jar and the regulars, and the heat around the home. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
+The save keeps a run going between play sessions: the plant, the harvested buds, the clock, the product's name, the sealed bags, the seeds and baggies left, the cash jar and the regulars, and the heat around the home. It is written for the end-of-day save in build week 20 (feature 16 of the [one-room demo plan](../../docs/demo/one-room-demo.md)): *after a day, a sleep and a quit, a fresh start shows the plant, jar, product, name and day exactly as you left them.*
 
 **Status:** the save code is written and tested without Unreal (`bash Tools/test-sim.sh`). The Unreal parts (the save subsystem and the save tick boxes on the pot, the tray and the economy) haven't been built in Unreal yet. They stay switched off until week 20.
 
@@ -18,7 +18,7 @@ The save keeps a run going between play sessions: the plant, the harvested buds,
 
 ## The files
 
-The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a build for players uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and a test build for yourself keeps it [inside its own folder](../../docs/builds-and-releases.md#two-kinds-of-build)). Version one has one save:
+The save lives in `Saved/SaveGames/Felonious/` inside the project while playing in the editor (a build for players uses `~/.config/Epic/FeloniousActivity/Saved/SaveGames/Felonious/`, and a test build for yourself keeps it [inside its own folder](../../docs/guides/builds-and-releases.md#two-kinds-of-build)). Version one has one save:
 
 | File | What it holds |
 | --- | --- |

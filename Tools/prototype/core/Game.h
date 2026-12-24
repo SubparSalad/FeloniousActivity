@@ -202,7 +202,7 @@ namespace Proto
 		std::vector<std::vector<FSpoken>> Harvests; // the last lines of each harvest that sold out today
 	};
 
-	// A lesson the goal strip gives once in a run (Lessons.cpp; docs/mobile-game.md, "The strip in the grower's cut").
+	// A lesson the goal strip gives once in a run (Lessons.cpp; docs/browser/mobile-game.md, "The strip in the grower's cut").
 	enum class ELesson
 	{
 		Look,  // what they're used to: look closely at the stash jar

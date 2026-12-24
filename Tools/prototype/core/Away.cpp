@@ -1,4 +1,4 @@
-// Texts while you were out (docs/mobile-game.md, step 5). The page says when somebody is back
+// Texts while you were out (docs/browser/mobile-game.md, step 5). The page says when somebody is back
 // after a real day away, and the game decides what was waiting.
 //
 // The page reads the phone's clock, which anybody can set, so what waits is worth nothing: an

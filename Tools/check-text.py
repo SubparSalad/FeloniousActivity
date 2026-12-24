@@ -4,7 +4,7 @@
 Unreal can translate a data table's text only if its column is an FText in the
 table's row struct. An FString looks the same in the editor and in English, so
 the mistake stays hidden until the first translation, when it is spread over
-hundreds of lines. docs/translation.md explains the rest of the plan.
+hundreds of lines. docs/translation/README.md explains the rest of the plan.
 
 What it checks:
   1. Every text column of every row struct (the plugin's headers and the C++ in
@@ -18,7 +18,7 @@ What it checks:
      knows, and always has an "other". Every {Token} is one the game fills in: in the
      dialogue Tools/story.py checks that, and everywhere else this does (SCREEN_TOKENS).
   3. Each character's lines agree on whether "a quarter" gets a capital at the
-     start of a sentence, by the capital letter rule in docs/translation.md. Kai
+     start of a sentence, by the capital letter rule in docs/translation/README.md. Kai
      writes in small letters and everyone else doesn't.
   4. The game's fonts can draw every letter (Tools/fontkit.py): Inter, and the
      typewriter or handwriting for the few lines that are drawn with those.
@@ -186,7 +186,7 @@ def check_text(where, text, fonts, letters):
         missing = "".join(dict.fromkeys(letter for letter in text + text.upper() if ord(letter) not in letters[font] and letter != "\n"))
         if missing:
             problems.append(f"{where}: {font} can't draw {' '.join(missing)}. Use another letter, or give the font one to fall back on "
-                            "(docs/translation.md, Letters the fonts don't have).")
+                            "(docs/translation/README.md, Letters the fonts don't have).")
 
 
 def known_tokens():
@@ -242,7 +242,7 @@ def check_draft(english, letters):
 
 
 def takes_capital(line):
-    """The capital letter rule in docs/translation.md: does a filled-in value that starts a sentence get a capital?
+    """The capital letter rule in docs/translation/README.md: does a filled-in value that starts a sentence get a capital?
     No, if any sentence in the line starts with a small letter, or if the line's own words have no capitals."""
     own_words = TOKEN.sub("", line)
     return not SMALL_START.search(line) and any(letter.isupper() for letter in own_words)
@@ -342,7 +342,7 @@ def main():
     if problems:
         for line in problems:
             print(f"  ✗ {line}")
-        print(f"\nFound {len(problems)} problem(s) that would break translation. docs/translation.md says why.")
+        print(f"\nFound {len(problems)} problem(s) that would break translation. docs/translation/README.md says why.")
         return 1
     print(f"  ✓ Translation: {structs} row structs and {cells:,} pieces of text checked, all ready to translate."
           + (f" {old} line(s) of the German draft are older than the English, which is fine." if old else ""))

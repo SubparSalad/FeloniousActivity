@@ -10,7 +10,7 @@
 const LEVERS = 'Tools/balance/levers.csv';
 const GAME_RULES = 'Data/Core/DT_GameRules.csv';
 
-// The new runs' rules at a phone's pace (docs/mobile-game.md, step 6). A lever names the rows at the
+// The new runs' rules at a phone's pace (docs/browser/mobile-game.md, step 6). A lever names the rows at the
 // PC game's pace; a game rule's number in this row can differ, such as the shorter day.
 export const PHONE_ROW = 'Phone';
 

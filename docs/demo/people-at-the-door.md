@@ -1,8 +1,8 @@
 # The people outside the door
 
-The one-room demo has customers who knock, a neighbor, a landlord, an inspector, a plumber and a deputy. The [story](story/demo-story.md) says what they say, and the heat and selling code says when it matters. This page says how they **behave**: when they come, where they stand, what they notice, what they do about it and how they leave.
+The one-room demo has customers who knock, a neighbor, a landlord, an inspector, a plumber and a deputy. The [story](../story/demo-story.md) says what they say, and the heat and selling code says when it matters. This page says how they **behave**: when they come, where they stand, what they notice, what they do about it and how they leave.
 
-**Status:** designed, with its data and its planner written and tested (`bash Tools/test-sim.sh`). Nothing here has been built in the Unreal editor yet. Version one needs only a small part of it. How to build version two's part, click by click, is in [build weeks 30 to 38](guides/build-weeks/README.md#stage-2-heat-police-and-what-comes-after).
+**Status:** designed, with its data and its planner written and tested (`bash Tools/test-sim.sh`). Nothing here has been built in the Unreal editor yet. Version one needs only a small part of it. How to build version two's part, click by click, is in [build weeks 30 to 38](../guides/build-weeks/README.md#stage-2-heat-police-and-what-comes-after).
 
 - [The idea in one minute](#the-idea-in-one-minute)
 - [What each demo version needs](#what-each-demo-version-needs)
@@ -46,7 +46,7 @@ Three promises keep that honest:
 
 ## What gets through the door
 
-Measured on the [studio plan](level/studio-layout.md): the hallway is 180 cm wide, your door opens 9.6 cm on its chain, and the stairs are at the west end.
+Measured on the [studio plan](../level/studio-layout.md): the hallway is 180 cm wide, your door opens 9.6 cm on its chain, and the stairs are at the west end.
 
 **What you can tell about them**
 
@@ -152,7 +152,7 @@ Version one builds the first three. All of them come up the stairs, and all of t
 
 **Mitch's nod is a real clue.** Every other buyer hides from a deputy. A player who watches the peephole on the right evening can work out what he is before the money does it for them. Keep it: it's the cheapest good detective scene in the demo.
 
-**Lenny's bad night (version 3, day 10).** One evening his knock comes out wrong, and the peephole shows him in slippers with one hand on the wall. The [story](story/demo-script.md) has the scene (`Lenny_Trouble`). It's the one visit that breaks his own row on purpose: play the `Generic` knock, once, and let him slide down the wall instead of leaning on it. Helping him or sending him home isn't a **Send Away**, so nobody's trust drops. Never play it for laughs.
+**Lenny's bad night (version 3, day 10).** One evening his knock comes out wrong, and the peephole shows him in slippers with one hand on the wall. The [story](../story/demo-script.md) has the scene (`Lenny_Trouble`). It's the one visit that breaks his own row on purpose: play the `Generic` knock, once, and let him slide down the wall instead of leaning on it. Helping him or sending him home isn't a **Send Away**, so nobody's trust drops. Never play it for laughs.
 
 **Leaving.** Sold to, they walk off at their normal speed. Sent away or left knocking, the same, and the text that follows says how they feel. Lenny goes to sit in his car. Tobes walks in with Kai on his first visit (`FirstVisitWith`) and alone after that.
 
@@ -190,7 +190,7 @@ From every box she goes back to **At home** when its time is up, or when she has
 
 **What she notices depends on where she is.** At her peephole she sees who knocks. At home she hears your fan through the wall and knocks on it, three times. In the hallway she smells what Sergeant smells. If two people are waiting outside your door, or a deputy is on the floor, her door opens on its chain. Out or asleep, she gives no sign at all.
 
-**Being out doesn't make you safe.** The heat rules count the whole floor as the neighbor, and 4C and 4D have ears too. Doreen being away only means you don't get her warning. Mechanic [M3, the grapevine](mechanics/03-the-grapevine.md), is where her absence could start to count, and it should read her hours from this table rather than keep its own.
+**Being out doesn't make you safe.** The heat rules count the whole floor as the neighbor, and 4C and 4D have ears too. Doreen being away only means you don't get her warning. Mechanic [M3, the grapevine](../mechanics/03-the-grapevine.md), is where her absence could start to count, and it should read her hours from this table rather than keep its own.
 
 **When she comes to your door.** She walks across, knocks three times, waits half an hour at most and goes home. Friendly, she says it to your face. Otherwise it's a note under the door, and you hear the paper before you see it.
 
@@ -289,7 +289,7 @@ stateDiagram-v2
 - **At the chain** he sees what the gap shows: the table and the open closet. A strong smell makes him breathe in, but what he can act on is what's in sight, as the heat rules say.
 - **After**, he always knocks on 4A. If you're at the peephole you can watch Doreen decide.
 
-**The warrant.** In the demo, between about 7 and 9 p.m., when heat reaches Raided. (From stage 2 a judge signs one instead, and they come [at six in the morning](story/caught-story.md#the-morning-they-come).) A lot of knocks at once, several voices, no waiting. The door opens and the run ends. Keep it at the level of a news report: no tactics, no procedure. See the [content rules](content-rules.md).
+**The warrant.** In the demo, between about 7 and 9 p.m., when heat reaches Raided. (From stage 2 a judge signs one instead, and they come [at six in the morning](../story/caught-story.md#the-morning-they-come).) A lot of knocks at once, several voices, no waiting. The door opens and the run ends. Keep it at the level of a news report: no tactics, no procedure. See the [content rules](../content-rules.md).
 
 ## Nobody: the rival's card
 
@@ -319,19 +319,19 @@ Before 6 p.m. no two people can ever want your door at once, and a test keeps it
 
 ## Build it in Unreal
 
-These steps were written ahead, without an editor to test them in, like the [build weeks](guides/build-weeks/README.md).
+These steps were written ahead, without an editor to test them in, like the [build weeks](../guides/build-weeks/README.md).
 
 ### Version one, inside build weeks 15, 16 and 22
 
-Do this at the end of weeks [15 and 16](guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door), once a regular can knock and buy. It adds three things to that `BP_Visitor`: a walk that starts early enough for the knock to land on time, the second knock, and the line at the door.
+Do this at the end of weeks [15 and 16](../guides/build-weeks/weeks-14-18.md#weeks-15-and-16-three-regulars-at-the-door), once a regular can knock and buy. It adds three things to that `BP_Visitor`: a walk that starts early enough for the knock to land on time, the second knock, and the line at the door.
 
 1. **Import the table.** `Data/Hallway/DT_HallPeople.csv`, row type **HallPersonRow**, into `Content/FeloniousActivity/Data`.
-2. **Place the waiting spot.** `Spot_VisitorWait` from the [studio plan](level/studio-layout.md): a Target Point at -330, -400, 0 with Yaw 30.
+2. **Place the waiting spot.** `Spot_VisitorWait` from the [studio plan](../level/studio-layout.md): a Target Point at -330, -400, 0 with Yaw 30.
 3. **Ask Claude:**
 
-   > BP_Visitor from weeks 15 and 16 works. Now make it behave as docs/people-at-the-door.md says, version one only. On the server, keep a HallwaySim setup built from DT_HallPeople. While any order is accepted or at the door, each game minute: get the callers with CallersFromOrders, spawn one BP_Visitor for each at Spot_VisitorArrive early enough for WalkMinutes, let AtTheDoor choose who may knock, send everyone else to Spot_VisitorWait, and play PlanKnocks' cues. A visitor who steps up knocks as soon as they reach the door. After a load, whoever had already knocked stands at their spot at once, and the cues before now are dropped. Their hello still comes from GetVisitorsAtDoor. The economy still decides when they knock and give up. Make the states an enum on BP_Visitor, sent to every player: WalkingIn, Waiting, Knocking, AtTheDoor, WalkingOff. No StateTree and no AI. Tell me what's left for me.
+   > BP_Visitor from weeks 15 and 16 works. Now make it behave as docs/demo/people-at-the-door.md says, version one only. On the server, keep a HallwaySim setup built from DT_HallPeople. While any order is accepted or at the door, each game minute: get the callers with CallersFromOrders, spawn one BP_Visitor for each at Spot_VisitorArrive early enough for WalkMinutes, let AtTheDoor choose who may knock, send everyone else to Spot_VisitorWait, and play PlanKnocks' cues. A visitor who steps up knocks as soon as they reach the door. After a load, whoever had already knocked stands at their spot at once, and the cues before now are dropped. Their hello still comes from GetVisitorsAtDoor. The economy still decides when they knock and give up. Make the states an enum on BP_Visitor, sent to every player: WalkingIn, Waiting, Knocking, AtTheDoor, WalkingOff. No StateTree and no AI. Tell me what's left for me.
 
-4. **Move them simply.** On the server, a Timeline or **VInterp To Constant** between two spots at `WalkCmPerSec` is enough. A capsule doesn't need to find a path down an empty hallway. The bob of each step, the looks from side to side, a nod and a head shake are [ready-made motions](animation/README.md#the-phone-and-the-door-weeks-14-to-17).
+4. **Move them simply.** On the server, a Timeline or **VInterp To Constant** between two spots at `WalkCmPerSec` is enough. A capsule doesn't need to find a path down an empty hallway. The bob of each step, the looks from side to side, a nod and a head shake are [ready-made motions](../animation/README.md#the-phone-and-the-door-weeks-14-to-17).
 5. **In week 22**, each person's `Knock` picks their sound: `Lenny` plays `MS_Knock_Lenny`, and `Generic` is for anyone without their own.
 
 **Done when:**
@@ -380,7 +380,7 @@ You don't need behavior trees, Smart Objects or AI Perception for any of this. T
 
 ## The planner, for whoever writes the code
 
-`HallwayModel.h` in the [simulation plugin](../Plugins/FeloniousSim/README.md) is plain C++ with no Unreal in it, like the other models. It keeps no state, so it adds nothing to the save: every time is worked out from the run's seed, the day and the row's name.
+`HallwayModel.h` in the [simulation plugin](../../Plugins/FeloniousSim/README.md) is plain C++ with no Unreal in it, like the other models. It keeps no state, so it adds nothing to the save: every time is worked out from the run's seed, the day and the row's name.
 
 | Ask it | When | What you get |
 | --- | --- | --- |

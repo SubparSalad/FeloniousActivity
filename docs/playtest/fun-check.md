@@ -2,7 +2,7 @@
 
 Three people who haven't seen the game play it one at a time in [week 24](../guides/build-weeks/weeks-23-26.md#week-24-the-fun-check). This page says what counts as a pass, so it's settled before anyone sits down. Read it again the evening before, and don't change it once the first tester has played.
 
-The bar is the [demo plan's](../one-room-demo.md#the-fun-check-week-24): they check on the plant without being told to, the first sale gets a reaction, and at least two of three want to start a second grow and name bagging or selling among the best moments. What this page adds is how to judge each part, and what to do with a near miss.
+The bar is the [demo plan's](../demo/one-room-demo.md#the-fun-check-week-24): they check on the plant without being told to, the first sale gets a reaction, and at least two of three want to start a second grow and name bagging or selling among the best moments. What this page adds is how to judge each part, and what to do with a near miss.
 
 ## The four checks
 

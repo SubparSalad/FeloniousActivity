@@ -1,4 +1,4 @@
-// Reads and updates the quality page, docs/mobile-quality.md. The page itself is the record of the
+// Reads and updates the quality page, docs/browser/mobile-quality.md. The page itself is the record of the
 // last score: each line's "Today" cell starts with its verdict, and "since last time" means since that.
 
 export const PARTS = ['looks', 'menus', 'week', 'moves', 'saves', 'speed']; // the files in this folder that measure

@@ -11,7 +11,7 @@ Version one's first four days are 37 real minutes with about one minute of thing
 **Recommendation: put a small stash jar in the closet, and make sleep the way to skip a wait.**
 
 1. **A stash jar of 8 g of Plumber's Choice on the closet shelf on day 1,** beside the seed packet and well away from the cash jar by the door. This is the `FrontedProductGrams` column that already exists for the full demo, set to 8 in the `VersionOne` row with no debt. Lenny's first text can be answered, and his first knock (the "plant money" envelope) becomes the first sale, on the evening of day 1.
-2. **When nothing needs doing, the game shows that the mattress skips the wait.** Sleep already moves the clock to the next morning. The [first-ten-minutes design](../first-ten-minutes.md#nudges-for-a-player-who-stalls) has the hint, without any text: by day the mattress reads "Hold E  Sleep until morning", and after 45 quiet seconds Ash yawns and sunlight falls across it.
+2. **When nothing needs doing, the game shows that the mattress skips the wait.** Sleep already moves the clock to the next morning. The [first-ten-minutes design](../demo/first-ten-minutes.md#nudges-for-a-player-who-stalls) has the hint, without any text: by day the mattress reads "Hold E  Sleep until morning", and after 45 quiet seconds Ash yawns and sunlight falls across it.
 3. **Two more "turned down" replies for each regular,** so the dry spell between the stash jar running out and the harvest doesn't repeat one line six times.
 
 **Cost:** about half a build week (8 to 12 hours) inside features 9 and 16. No new system and no new table column.
@@ -65,7 +65,7 @@ Version one itself has no scripted line in days 2 to 4 at all. Pulling Plumber's
 
 ## The options
 
-A build week is about 20 hours, as in the [demo plan](../one-room-demo.md). Every option was played with the tables as they are except for the change named.
+A build week is about 20 hours, as in the [demo plan](../demo/one-room-demo.md). Every option was played with the tables as they are except for the change named.
 
 | Option | Build cost | First sale | Careful rent | Careless rent | Turned down | Nothing to do, days 1 to 4 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ The kit's pot arrives with a seedling already a day old. Schedule I opens this w
 
 ### E. Sleep through the wait, and say so
 
-The mattress already ends the day and moves the clock to the next morning (feature 16). Add one thing: when nothing needs doing for a little while (the plant is fine, no text is waiting, no knock is due today), the game shows that lying down at noon is fine. The [first-ten-minutes design](../first-ten-minutes.md#nudges-for-a-player-who-stalls) has worked out how, without any text: by day the mattress prompt reads "Hold E  Sleep until morning", and after 45 real seconds with nothing pending Ash yawns and a beam of sunlight falls across the mattress. Its cost is part of feature 16.
+The mattress already ends the day and moves the clock to the next morning (feature 16). Add one thing: when nothing needs doing for a little while (the plant is fine, no text is waiting, no knock is due today), the game shows that lying down at noon is fine. The [first-ten-minutes design](../demo/first-ten-minutes.md#nudges-for-a-player-who-stalls) has worked out how, without any text: by day the mattress prompt reads "Hold E  Sleep until morning", and after 45 real seconds with nothing pending Ash yawns and a beam of sunlight falls across the mattress. Its cost is part of feature 16.
 
 - **Gains:** for a player who sleeps whenever there's nothing to do, the empty time in days 1 to 4 drops from 36.7 to 0.2 real minutes, money doesn't change, and texts that arrive while they sleep cost nothing (the regular texts again later). This is the loop Stardew Valley uses for the same four days: its first parsnips also take four days, and the player does the chores, goes to bed and wakes up to see what grew ([StrategyWiki](https://strategywiki.org/wiki/Stardew_Valley/First_Spring)). Version one's plant looks different every morning, which is the point of feature 4.
 - **Costs:** on its own it makes the first week very short (24 awake minutes to rent day for that player) and the first sale still waits for day 5. The first 7 minutes of play have no selling in them.
@@ -121,7 +121,7 @@ The mattress already ends the day and moves the clock to the next morning (featu
 
 `FrontedProductGrams` in the `VersionOne` row goes from 0 to a few grams, and `FrontedDebtUSD` stays 0: a stash jar of ready buds on the closet shelf, labeled Plumber's Choice. The column, the name and the jar already exist for the full demo, where Plumber fronts an ounce on credit (`Tut_FrontedOunce`, version 4). Version one keeps it small and free, and doesn't say who Plumber is. Version 3 answers that when Plumber's first text arrives, and version 4 adds the bill.
 
-The [first-ten-minutes design](../first-ten-minutes.md#if-the-starter-stash-goes-in) puts it beside the seed packet, so it's found with the kit (beats S1 to S8). The cash jar is a pickle jar by the door, and the game's lines already call it *the jar*. So everything that names this one says *stash jar* or *Plumber's Choice*, and never just *the jar*.
+The [first-ten-minutes design](../demo/first-ten-minutes.md#if-the-starter-stash-goes-in) puts it beside the seed packet, so it's found with the kit (beats S1 to S8). The cash jar is a pickle jar by the door, and the game's lines already call it *the jar*. So everything that names this one says *stash jar* or *Plumber's Choice*, and never just *the jar*.
 
 To build it: the game spawns the stash jar as a container holding that many grams (feature 8 already gives containers a weight, and feature 9 weighs from them), and the label's name fills `{ProductName}` until the player names their own harvest, so the naming moment stays with the first harvest. The save code already writes a container of buds, so the stash jar needs nothing new there.
 
@@ -191,7 +191,7 @@ The sleep hint isn't in the commit, because the first-ten-minutes design already
 All decided on 21 December 2026, as recommended:
 
 1. **A stash jar of Plumber's Choice in the closet in version one:** 8 g, free, with no debt.
-2. **Sleep is the way to skip a wait,** taught by the mattress prompt and its nudge in the [first-ten-minutes design](../first-ten-minutes.md#nudges-for-a-player-who-stalls).
+2. **Sleep is the way to skip a wait,** taught by the mattress prompt and its nudge in the [first-ten-minutes design](../demo/first-ten-minutes.md#nudges-for-a-player-who-stalls).
 3. **The tuning target** is "the first sale on day 1, and the first sale from your own harvest within 45 minutes".
 4. **`StartWater` 0.4** in the `VersionOne` row of `DT_PlantRules`, from the first-ten-minutes design. With the stash jar, careless players pay the first rent every time with about $69 left.
 

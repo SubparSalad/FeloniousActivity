@@ -1,5 +1,5 @@
 // Small rewards the page adds on top of what happened: cash that flies up to the
-// goal strip, and the number that counts up to meet it (docs/mobile-game.md, step 2).
+// goal strip, and the number that counts up to meet it (docs/browser/mobile-game.md, step 2).
 //
 // Nothing here is a rule and nothing here waits for a touch. Every effect is drawn
 // over the room, lets every tap through, and steps aside for the next one: a player

@@ -73,7 +73,7 @@ They will. Count to ten first: most people answer themselves. Then hand it back.
 
 Being stuck is the finding, so let it run. Write down when it started, where they are, and what they try.
 
-- **Up to five minutes:** say nothing. The game has its own [nudges](../first-ten-minutes.md#nudges-for-a-player-who-stalls), and whether those work is part of the test.
+- **Up to five minutes:** say nothing. The game has its own [nudges](../demo/first-ten-minutes.md#nudges-for-a-player-who-stalls), and whether those work is part of the test.
 - **After five minutes with nothing new to try, or if they want to give up:** help once, with the smallest thing that works: *"Have another look around the room."* Then, if you must, point. Write **H** and the time. From then on that step counts as not found, and everything after it still counts.
 - **A bug blocks them** (they fall through the floor, a key stops working): fix it, even if you have to restart. Write **BUG** and the time. The log carries on in a new file, and both files go in the report.
 
@@ -118,7 +118,7 @@ Read what they wrote first. Then ask these, in this order, in these words. After
 6. *"You stopped for a while at (the time on your sheet). What was going on there?"* Use this for each **?** and **S** on your sheet. Say what you saw and not what you think it means.
 7. *"Is there anything I should have asked?"*
 
-Four of these are the [demo plan's own questions](../one-room-demo.md#the-fun-check-week-24). Question 4 comes before question 5 on purpose: almost everyone says yes to 5, to be nice. What they come up with by themselves in 4 is what you can trust.
+Four of these are the [demo plan's own questions](../demo/one-room-demo.md#the-fun-check-week-24). Question 4 comes before question 5 on purpose: almost everyone says yes to 5, to be nice. What they come up with by themselves in 4 is what you can trust.
 
 **To get more without leading them,** use their own words as a question: *"Fiddly?"* Or: *"Tell me more about that."*
 

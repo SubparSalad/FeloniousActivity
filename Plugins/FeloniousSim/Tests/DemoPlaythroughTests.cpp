@@ -5,7 +5,7 @@
 //
 // Each model has its own tests, and WeekPlaythroughTests.cpp plays version one. This
 // file asks what only the whole fortnight can answer: is there time to use what the
-// first grow taught? Version 4 of docs/one-room-demo.md is done when "a careful second
+// first grow taught? Version 4 of docs/demo/one-room-demo.md is done when "a careful second
 // grow sells for clearly more than a careless first", so a second grow has to be cut,
 // dried and sold before the last night. If a change to the plant speed (BiologySpeed),
 // a strain's length or DemoLengthDays breaks that, these tests fail.

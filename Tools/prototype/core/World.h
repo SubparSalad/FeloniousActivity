@@ -39,7 +39,7 @@ namespace Proto
 
 	// The DT_GameRules row a new run plays by. A save names its own, and goes on by that one.
 	inline constexpr const char* NewRunPreset = "GrowersCut";
-	// The same rules at a phone's pace (Settings, Phone pace; docs/mobile-game.md, step 6).
+	// The same rules at a phone's pace (Settings, Phone pace; docs/browser/mobile-game.md, step 6).
 	inline constexpr const char* PhonePreset = "Phone";
 	// Every preset a save of this game may name: the ones new runs have ever played by.
 	inline constexpr const char* Presets[] = { "VersionOne", "GrowersCut", "Phone" };

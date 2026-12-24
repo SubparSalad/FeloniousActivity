@@ -259,7 +259,7 @@ def check_playtest_targets():
     """How soon a new player should get to each first step is written in one file, and two pages repeat it."""
     with reading(ROOT / TARGETS), open(ROOT / TARGETS, encoding="utf-8", newline="") as file:
         steps = [step for step in csv.DictReader(file) if step["TargetReal"]]
-    for page, needs_all in (("docs/playtest/sheets.html", True), ("docs/first-ten-minutes.md", False)):
+    for page, needs_all in (("docs/playtest/sheets.html", True), ("docs/demo/first-ten-minutes.md", False)):
         lines = (ROOT / page).read_text(encoding="utf-8").split("\n")
         for step in steps:
             row = re.compile(rf"\s*(?:\| |<tr><td>){re.escape(step['Name'])}(?: \||</td>)")

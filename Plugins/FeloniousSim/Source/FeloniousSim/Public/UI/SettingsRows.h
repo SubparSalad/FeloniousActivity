@@ -1,6 +1,6 @@
 // The row types of the settings screen's tables, DT_Settings and DT_SettingOptions, and of
 // DT_SoundCaptions, the words shown for sounds. What each setting does, where it is saved
-// and how the screen is built from these tables is in docs/settings-and-accessibility.md.
+// and how the screen is built from these tables is in docs/demo/settings-and-accessibility.md.
 //
 // The CSV sources are in Data/UI at the top of the repository. Import them in the Content
 // Browser (Import, pick the CSV, choose the row type below) into

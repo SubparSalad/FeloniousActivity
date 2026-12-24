@@ -1,0 +1,1 @@
+The loose pages in `docs/` are sorted into folders: later-game designs in `docs/design/`, the one-room demo's in `docs/demo/`, the browser game's plan and quality bar in `docs/browser/`, and the visual style in `docs/look/`. The [docs index](../README.md) lists them all.

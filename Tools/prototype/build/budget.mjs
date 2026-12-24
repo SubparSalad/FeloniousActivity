@@ -35,7 +35,7 @@ import { atFirstTouch } from './first-touch.mjs';
 const BEFORE_TITLE_BYTES = 450 * 1024; // zipped, everything asked for before the title screen
 const TITLE_MS = 4000; // the middle time of the visits
 // Nothing else has a budget. Until 23 December 2026 pictures, sounds and fonts had one, and for
-// an afternoon music had too. Why they went: docs/mobile-quality.md, "The old-phone limits".
+// an afternoon music had too. Why they went: docs/browser/mobile-quality.md, "The old-phone limits".
 
 // ---- The phone the time is measured on: a slow connection and a slow processor
 

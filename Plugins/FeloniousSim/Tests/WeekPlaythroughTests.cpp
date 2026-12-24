@@ -3725,7 +3725,7 @@ SIM_TEST("week playthrough: ways to fill the quiet opening days, each played 100
 
 SIM_TEST("week playthrough: on day one the phone buzzes within the first few real minutes, as the first ten minutes are planned")
 {
-	// docs/first-ten-minutes.md plans Lenny's first text at about 2:40. It teaches the scale and the door that
+	// docs/demo/first-ten-minutes.md plans Lenny's first text at about 2:40. It teaches the scale and the door that
 	// evening, so a slow one leaves a new player with nothing to do: before FirstTextBeforeHour it took 6:29 in
 	// one run of ten. Measured from waking up, for a player who stays up all day.
 	std::vector<double> Minutes;

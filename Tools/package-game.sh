@@ -131,7 +131,7 @@ print("{MajorVersion}.{MinorVersion}.{PatchVersion}".format(**json.load(open(sys
   echo "Saves:  $(python3 "$REPO_ROOT/Tools/versions.py" --saves)"
 } >"$GAME/build-info.txt"
 
-# The fonts are free to ship, as long as their licenses travel with them (docs/visual-style.md#fonts).
+# The fonts are free to ship, as long as their licenses travel with them (docs/look/visual-style.md#fonts).
 LICENSES=("$REPO_ROOT"/SourceArt/UI/Fonts/*-License.txt)
 if [[ -f "${LICENSES[0]}" ]]; then
   mkdir -p "$GAME/Licenses"

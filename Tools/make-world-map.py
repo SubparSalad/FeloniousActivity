@@ -806,7 +806,7 @@ def main() -> int:
                 check(weeks <= WORLD_SHARE_MAX * length, line)
         weeks_md.append(f"| {RELEASE_NAMES[release]} | {kinds['Blocks'] or 'none'} | {kinds['Kit'] or 'none'} | {kinds['Inside+Set'] or 'none'} | **{weeks:g}** | {share} |")
     launch = sum(weeks_of(r) for r in plan.values() if when(r["Release"]) <= when("Stage4"))
-    weeks_md += ["", f"The whole town is about {total_weeks:.0f} build weeks, {launch:g} of them before Early Access. A build week is about 20 hours, as in the [one-room demo plan](../one-room-demo.md)."
+    weeks_md += ["", f"The whole town is about {total_weeks:.0f} build weeks, {launch:g} of them before Early Access. A build week is about 20 hours, as in the [one-room demo plan](../demo/one-room-demo.md)."
                  + (f" So far the work has taken {pace:.2f} times the estimate, and the later slices are scaled by that." if done else "")]
     item_md = []
     for release in RELEASES:

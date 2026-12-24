@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stands in for another language, before anyone has translated a word.
 
-Two stand-ins, both explained in docs/translation.md:
+Two stand-ins, both explained in docs/translation/README.md:
 
   stretched  Every sentence in made-up accented letters, between [ and ], and as much longer as a
              translation usually gets: "Accept" becomes "[Åççéþťéöüå]". Anything on a screen that is
@@ -12,7 +12,7 @@ Two stand-ins, both explained in docs/translation.md:
 Tools/draw-screens.py draws the demo's screens with either one.
 
 Once the screens exist in Unreal, this fills in the file Unreal exports for translators, so the real
-game can be played stretched. docs/translation.md has the steps. Not tried in Unreal yet:
+game can be played stretched. docs/translation/README.md has the steps. Not tried in Unreal yet:
   python3 Tools/stretch-text.py Game.po            stretched, written over the file's empty translations
   python3 Tools/stretch-text.py Game.po --german   the machine draft, and English where it has no line
 
@@ -38,7 +38,7 @@ LETTERS = str.maketrans("acdeghijklnoprstuvwxyzACDEGHIJKLNOPRSTUVWXYZ",
 MORE_WORDS = "wörd łõñger šömé çhära ňext èveń mąny īnto".split()
 MORE_LETTERS = "éöüåíßñş"
 # How many times as long a translation gets, by the English length: the low end of IBM's figures, which the W3C
-# passes on (docs/translation.md links them). Every other length grows 1.3 times.
+# passes on (docs/translation/README.md links them). Every other length grows 1.3 times.
 GROWTH = ((10, 2.0), (20, 1.8), (30, 1.6), (50, 1.4), (70, 1.5))
 
 

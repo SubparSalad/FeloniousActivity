@@ -14,7 +14,7 @@ The game is an early prototype with nothing public to play yet, and these pages 
 | --- | --- |
 | [Project status](status.md) | What exists for each part of the game, and what comes next? |
 | [Roadmap](roadmap.md) | What gets built, in what order, and what counts as done at each stage? |
-| [One-room demo](one-room-demo.md) | What goes into version one of the demo, feature by feature? |
+| [One-room demo](demo/one-room-demo.md) | What goes into version one of the demo, feature by feature? |
 | [Browser version](../Tools/prototype/README.md) | What can be played today, and how does it differ from the planned game? |
 | [Content rules](content-rules.md) | Which rules must every feature and line of text pass? |
 | [Patch notes](patch-notes/README.md) | What's new, told without technical detail or story spoilers? |
@@ -26,15 +26,15 @@ Version one is one loop in one room: grow a plant, bag it, sell it and make rent
 
 | Page | What it answers |
 | --- | --- |
-| [Build order](one-room-demo.md) | What gets built in version one, in what order, and what waits for later? |
-| [What's still missing](demo-readiness.md) | What stands between version one and a playable demo in Unreal? |
-| [The first ten minutes](first-ten-minutes.md) | How should version one teach a new player without a tutorial? |
+| [Build order](demo/one-room-demo.md) | What gets built in version one, in what order, and what waits for later? |
+| [What's still missing](demo/demo-readiness.md) | What stands between version one and a playable demo in Unreal? |
+| [The first ten minutes](demo/first-ten-minutes.md) | How should version one teach a new player without a tutorial? |
 | [Studio layout](level/studio-layout.md) | Where does everything in the room and hallway go, with exact numbers? |
 | [Blockout guide](level/studio-blockout.md) | How do you build that room from gray boxes, step by step? |
-| [People at the door](people-at-the-door.md) | Who knocks, what do they notice and how do they behave? |
+| [People at the door](demo/people-at-the-door.md) | Who knocks, what do they notice and how do they behave? |
 | [Screens and HUD](ui/README.md) | What should each screen show, and which keys or buttons work it? |
-| [Settings and accessibility](settings-and-accessibility.md) | Which settings does the demo need, and can every player follow the room? |
-| [Translation](translation.md) | How is the text kept ready to translate later? |
+| [Settings and accessibility](demo/settings-and-accessibility.md) | Which settings does the demo need, and can every player follow the room? |
+| [Translation](translation/README.md) | How is the text kept ready to translate later? |
 
 ## The browser version
 
@@ -43,8 +43,8 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | Page | What it answers |
 | --- | --- |
 | [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
-| [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
-| [Growing bigger: the ladder](growing-bigger.md) | In what order does a player buy and unlock everything in the one room, where do the designs disagree, and in what order is it all built? |
+| [As a mobile game](browser/mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
+| [Growing bigger: the ladder](demo/growing-bigger.md) | In what order does a player buy and unlock everything in the one room, where do the designs disagree, and in what order is it all built? |
 | [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
 | [Selling the extra cheap, and offering less](proposals/cheap-buyer-and-offers.md) | Who buys bud nobody ordered, and what can you say when a customer wants more than you have? |
 
@@ -54,22 +54,22 @@ These are mostly designs for after version one, some with rules written, tested 
 
 | Page | What it answers |
 | --- | --- |
-| [Progression](progression.md) | How does a player climb from one room to going legit or walking away? |
-| [The deputy on your street](street-deputy.md) | What does the deputy on foot see from stage 2, and what happens then? |
-| [After the arrest](after-the-arrest.md) | What do you do once caught, from booking to court and jail? |
-| [Front businesses](fronts.md) | How does owning the laundromat work, and what can an investigator see? |
-| [Rivals and territory](rivals.md) | Who else sells from stage 3, and how is a block won or lost? |
-| [The crew](crew.md) | Who can work for you from Update 2, and what can go wrong? |
-| [Vehicles and deliveries](vehicles.md) | How do deliveries, rides and traffic stops work from stage 3? |
-| [Invented products](products.md) | What do you sell after the first plant, and who buys each one? |
+| [Progression](design/progression.md) | How does a player climb from one room to going legit or walking away? |
+| [The deputy on your street](design/street-deputy.md) | What does the deputy on foot see from stage 2, and what happens then? |
+| [After the arrest](design/after-the-arrest.md) | What do you do once caught, from booking to court and jail? |
+| [Front businesses](design/fronts.md) | How does owning the laundromat work, and what can an investigator see? |
+| [Rivals and territory](design/rivals.md) | Who else sells from stage 3, and how is a block won or lost? |
+| [The crew](design/crew.md) | Who can work for you from Update 2, and what can go wrong? |
+| [Vehicles and deliveries](design/vehicles.md) | How do deliveries, rides and traffic stops work from stage 3? |
+| [Invented products](design/products.md) | What do you sell after the first plant, and who buys each one? |
 | [Grow problems](proposals/grow-problems.md) | What can go wrong with a grow from demo version 4, and what fixes it? |
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
 | [Lamps, pots and buying gear](proposals/lamps-and-gear.md) | How do several plants share a lamp, what can you buy to grow bigger, and does it pay? |
 | [Your own cross](proposals/your-own-cross.md) | How do you find a male plant, breed your own strain and name it, after week two? |
 | [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the price at the door](mechanics/16-the-price-at-the-door.md) and [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
-| [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
+| [Achievements](design/achievements.md) | What will the game remember about how you played, and which achievements follow? |
 | [Multiplayer](multiplayer.md) | How do friends join the demo in the browser game, who hosts, and what happens when the host drops? Then how will co-op work in Unreal: what lives on the server, and who owns a save? |
-| [Mods, cheats and security](mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
+| [Mods, cheats and security](design/mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
 
 ## The world and the story
 
@@ -93,7 +93,7 @@ These pages say how the demo should look, move and sound.
 
 | Page | What it answers |
 | --- | --- |
-| [Visual style](visual-style.md) | Which colors and fonts are proposed for version one, shown on [one sheet](visual-style.svg)? |
+| [Visual style](look/visual-style.md) | Which colors and fonts are proposed for version one, shown on [one sheet](look/visual-style.svg)? |
 | [Character sheets](../SourceArt/prompts/characters.md) | How do people stay recognizable across pictures, and what do they look like [side by side](../SourceArt/Characters/cast-lineup.svg)? |
 | [Movement and animation](animation/README.md) | What has to move in version one, and how can it be done free? |
 | [Lighting](level/room-lighting.md) | How should the studio be lit at each hour, setting by setting? |
@@ -185,7 +185,7 @@ These pages are for whoever builds the game.
 | [Naming and folders](guides/naming-and-folders.md) | Where do files go, and what are they called? |
 | [Writing down a change](changes/README.md) | How does each change reach the changelog and patch notes? |
 | [Bug hunt](bug-hunt/README.md) | Which bugs were found, which are still open, and [how is one added](bug-hunt/how-to.md)? |
-| [Builds and releases](builds-and-releases.md) | Which build gets made when, for Linux, Windows and Steam Deck? |
+| [Builds and releases](guides/builds-and-releases.md) | Which build gets made when, for Linux, Windows and Steam Deck? |
 | [Making a build](guides/making-a-build.md) | How do you make a build that testers can run without Unreal? |
 | [Windows builds](guides/windows-builds.md) | How will the Windows version be made on a second drive? |
 | [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? |

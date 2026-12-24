@@ -1,6 +1,6 @@
 // Automated tests for the road: vehicles, deliveries and traffic stops. They read
 // the real data tables in Data/Road, so they also check that the tuned numbers play
-// the way docs/vehicles.md wants: nobody is stopped without a reason they could
+// the way docs/design/vehicles.md wants: nobody is stopped without a reason they could
 // have known, careful driving keeps you off the case file, "no" is never held
 // against you, and a bag left on the seat is the costliest mistake on the road.
 // Run them with: bash Tools/test-sim.sh

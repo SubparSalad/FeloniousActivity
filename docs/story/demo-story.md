@@ -60,7 +60,7 @@ The story is built from events, not a fixed clock, so it bends to whatever the g
 
 ## What version one needs
 
-Version one of the [demo plan](../one-room-demo.md) has no contact, landlord at the door, neighbor or police. Its lines are:
+Version one of the [demo plan](../demo/one-room-demo.md) has no contact, landlord at the door, neighbor or police. Its lines are:
 
 - each regular's first order text and order texts, with the amount, the product's name and a time
 - each regular's knock and door lines through the chain, and their first visit
@@ -135,7 +135,7 @@ Version six, *Ready to share*, is done when a stranger plays to an ending and se
 - **The window.** The closing scene is one minute alone in an empty room, as long as its music. *There's a siren out there. It isn't for me. I checked.* Then the text.
 - **Losing isn't lonelier than winning.** Evicted, Ash gets a sandwich, a reference and the best seat in a bus. Caught, the phone lights up inside a clear bag, and nobody can answer it. Plumber writes *sorry. wrong number.*
 - **It works without Plumber and Mom.** If version six is built straight after version two ([the roadmap question](../proposals/roadmap-order.md)), Mr. Pruitt's cousin has the two rooms, the three regulars say goodbye, and no line mentions anybody who isn't there yet.
-- **The numbers.** Every end card shows [the same eight](../achievements.md), in words that fit any player.
+- **The numbers.** Every end card shows [the same eight](../design/achievements.md), in words that fit any player.
 
 ## The regulars' longer stories
 

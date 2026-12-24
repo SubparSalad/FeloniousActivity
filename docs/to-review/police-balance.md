@@ -6,7 +6,7 @@ All of this is built and switched off until stage 2. The empty arrest was your p
 
 | Choice | Picked | Why | The other way |
 | --- | --- | --- | --- |
-| An arrest with nothing to charge ([the street page's question](../street-deputy.md#decided-no-charge-no-arrest)) | **Decided by you, 23 December: no charge, no arrest** | Police hold off until they have something to charge, on the street, by warrant and at the door, so your case file is never emptied for free | You passed on arresting you but keeping the file, and on leaving it as it was |
+| An arrest with nothing to charge ([the street page's question](../design/street-deputy.md#decided-no-charge-no-arrest)) | **Decided by you, 23 December: no charge, no arrest** | Police hold off until they have something to charge, on the street, by warrant and at the door, so your case file is never emptied for free | You passed on arresting you but keeping the file, and on leaving it as it was |
 | A search that finds nothing to charge | **Police may search again after 8 days, and only on what has turned up since** | A player who keeps product out of the house isn't raided on the same old sightings, but isn't immune either | Never search twice (hiding product then ends police interest), or reuse old sightings (a raid every 9 days in the test case) |
 | How often police search | **0.6, 8 days and 8 days (the table below)** | Steady and casual players are searched in 19% and 24% of games, inside the 10 to 25% aimed for | A day more or less on either 8 lifts the casual player to 33 to 36% |
 | No hire pays for itself on today's numbers | **Leave crew numbers alone here** | This job is the police only | Give crew pay a job of its own |

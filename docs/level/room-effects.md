@@ -23,7 +23,7 @@ Small things that move or glow: the lamp's lit panel, dust in its light, water r
 
 - **Looks happen on each player's own PC.** The server says *the pot drained*; each PC draws its own drops. No particle ever crosses the network.
 - **News never comes from an effect alone.** The drip has a sound and leaves a puddle. Steam and smoke will have sounds too.
-- **Nothing flashes more than three times a second,** and nothing strobes ([why](../settings-and-accessibility.md)).
+- **Nothing flashes more than three times a second,** and nothing strobes ([why](../demo/settings-and-accessibility.md)).
 - **Small and few.** See-through things drawn over each other are the most expensive thing in a small room. One big puff of smoke close to your face costs more than a hundred specks of dust.
 
 ## Lamp glow
@@ -142,7 +142,7 @@ Particles in Unreal are made with **Niagara**. A Niagara *system* is the thing y
 
 ## Water: stream, drip and puddle
 
-In the [first ten minutes](../first-ten-minutes.md), nobody tells the player when to stop pouring. The pot does: it drips and leaves a puddle. The simulation already lets extra water drain. This makes it visible.
+In the [first ten minutes](../demo/first-ten-minutes.md), nobody tells the player when to stop pouring. The pot does: it drips and leaves a puddle. The simulation already lets extra water drain. This makes it visible.
 
 ### The water's material
 

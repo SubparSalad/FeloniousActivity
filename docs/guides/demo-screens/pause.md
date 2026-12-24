@@ -49,7 +49,7 @@ In `UI/`, [make a widget](widget-editor-basics.md#make-a-widget) with the parent
 
 **Quicker:** `Key2` to `Key7` are copies of `Key1`. Click `Key1`, press **Ctrl+D** six times, then rename each copy and change its words.
 
-**Both sides are cards** because the room still shows through the dark behind them, and in front of the window small gray words would be lost ([why](../../visual-style.md#panels-over-the-room)).
+**Both sides are cards** because the room still shows through the dark behind them, and in front of the window small gray words would be lost ([why](../../look/visual-style.md#panels-over-the-room)).
 
 **Some pieces wait for later.** `Settings` and `SavedLine` are built now and stay Collapsed. When their week comes, click them and set **Visibility** to **Visible**. `StillRunning` and `SaveTrouble` stay Collapsed for good: Claude's code shows them when they have something to say. In weeks 20 and 21 it fills `SaveTrouble` from [the save's own report](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save), and hides `SavedLine` while there is trouble: "your run is saved" would be a lie then.
 

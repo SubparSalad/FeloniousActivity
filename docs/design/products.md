@@ -2,7 +2,7 @@
 
 What you sell after the first plant: eight made-up products, who buys each one and why, what it takes from them, how you make it, and how it gets you caught. Numbers like #3 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and G numbers belong to the [growing design](https://claude.ai/artifact/QvJEPxNW21wyGBC63g6keb).
 
-**Status: design.** Nothing here is built, and stages 1 to 4 build none of it. The first of these products arrives in Update 1. The numbers live in the tables in [`Data/Products/`](../Data/Products/README.md), which nothing in the game reads yet, and `Tools/products.py` plays them to check them. Whether lab products should be invented at all is still your call (G23). This page assumes yes, as the crafting design recommends, and it can all be undone: see [K1](#decisions-for-the-director).
+**Status: design.** Nothing here is built, and stages 1 to 4 build none of it. The first of these products arrives in Update 1. The numbers live in the tables in [`Data/Products/`](../../Data/Products/README.md), which nothing in the game reads yet, and `Tools/products.py` plays them to check them. Whether lab products should be invented at all is still your call (G23). This page assumes yes, as the crafting design recommends, and it can all be undone: see [K1](#decisions-for-the-director).
 
 ## The short version
 
@@ -270,7 +270,7 @@ Riverwork starts from **Merrow silt**, gray river mud with a shine like a pigeon
 
 ### The recipes
 
-Two inputs and up to four steps each, in the same shape as the demo's [recipes](../Data/Crafting/DT_Recipes.csv), so the crafting code already knows how to run them.
+Two inputs and up to four steps each, in the same shape as the demo's [recipes](../../Data/Crafting/DT_Recipes.csv), so the crafting code already knows how to run them.
 
 <!-- products:making -->
 | Recipe | Where | Goes in | Comes out | Your work | Then it waits | Taught by | From |
@@ -483,7 +483,7 @@ Each unit counts as a weight in grams (`GramsCountAs`), so the charges that go b
 
 ## What the code needs
 
-It's one plain C++ model with no Unreal in it, a `ProductModel` beside the [crafting](../Plugins/FeloniousSim/README.md) and selling ones, so a test can play 100 days of it.
+It's one plain C++ model with no Unreal in it, a `ProductModel` beside the [crafting](../../Plugins/FeloniousSim/README.md) and selling ones, so a test can play 100 days of it.
 
 - **The crafting model runs the recipes.** It needs three new controls, a wait after the last step, a starter that isn't used up, and a hazard that turns a batch into another product. The rest is there.
 - **The selling model** already has customers, orders, prices and trust. A buyer group from `DT_ProductBuyers` is a small crowd of the same thing, and `DT_ProductEffects` changes the columns those customers already have.
@@ -511,11 +511,11 @@ One feature at a time, each with a test. Sizes are guesses in build weeks for on
 
 If Update 1 runs late, build only the first three rows. Shore Leave alone gives the lab, the brand and the loudest choice in the game. The fakes can wait for the kiln.
 
-Before Update 1 ships, check whether Australia needs to see it again. The [ratings page](research/age-ratings-and-stores.md#australia-step-by-step) names cooked products as one of the updates to check.
+Before Update 1 ships, check whether Australia needs to see it again. The [ratings page](../research/age-ratings-and-stores.md#australia-step-by-step) names cooked products as one of the updates to check.
 
 ## Data tables
 
-All in [`Data/Products/`](../Data/Products/README.md), where every column is explained.
+All in [`Data/Products/`](../../Data/Products/README.md), where every column is explained.
 
 | Table | What it holds |
 | --- | --- |
@@ -539,7 +539,7 @@ All in [`Data/Products/`](../Data/Products/README.md), where every column is exp
 - **Rule 5.** Every buyer is 21 or older, the data check refuses less, and nothing in the line is shaped or colored for a child.
 - **Rule 6.** Names, places and crews are invented. On 21 and 22 December 2026 the names were checked against two federal lists of drug slang and searched on the web for cannabis brands, sweets and drinks. Three earlier names turned out to be real products and were changed. The web searches were read by title only, so look again before anything goes on a store page.
 - **Rule 10.** Tells and tests are made up along with the products, so none of them works on anything real.
-- **Harm is shown and never funny.** People who get hurt have names, and the [ratings research](research/age-ratings-and-stores.md#what-each-design-choice-does-to-the-rating) says consequences help and turning somebody's addiction into a bonus doesn't.
+- **Harm is shown and never funny.** People who get hurt have names, and the [ratings research](../research/age-ratings-and-stores.md#what-each-design-choice-does-to-the-rating) says consequences help and turning somebody's addiction into a bonus doesn't.
 
 ## Decisions for the director
 
@@ -557,7 +557,7 @@ Each has a recommendation, and the tables already follow it. None blocks anythin
 
 ## Where the numbers come from
 
-- **Street prices, spending and rungs** come from the tables the game already has: [the ladder](progression.md), [the town's blocks](world/README.md), [rivals and noise](rivals.md) and the case file.
+- **Street prices, spending and rungs** come from the tables the game already has: [the ladder](progression.md), [the town's blocks](../world/README.md), [rivals and noise](rivals.md) and the case file.
 - **The line** is the story research's Act 2, where a supplier offers fakes at a huge margin and a customer you know is hurt. The two-week win and the week 8 loss are design targets, and the numbers were tuned until they held.
 - **A product that's legal until it's listed** follows idea O38 in the [outside ideas](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx).
 - **Everything else is tuned by simulation:** what people pay, how often they buy, windows, hazards and the jar. They're starting points for a playtest, and nobody has played any of it. The police in the script are a simple stand-in, good for comparing products and not for exact strengths.

@@ -14,7 +14,7 @@ A web page isn't Unreal. The fonts and the sizes are the same, but look once mor
 Usage (works in fish and bash):
   python3 Tools/draw-screens.py                       stretched text: what another language would break
   python3 Tools/draw-screens.py english               the words as they are
-  python3 Tools/draw-screens.py german                the machine draft of the first day (docs/translation.md)
+  python3 Tools/draw-screens.py german                the machine draft of the first day (docs/translation/README.md)
   python3 Tools/draw-screens.py --pictures DIR        also save a picture of every screen in DIR
 
 It needs Node.js with Playwright, and the fonts from Git LFS. Claude runs it after changing a guide, a size or a

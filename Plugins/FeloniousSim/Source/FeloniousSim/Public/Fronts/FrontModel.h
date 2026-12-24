@@ -7,7 +7,7 @@
 // below returns EResult::Off (or nothing) and changes nothing, except AdvanceTo, which only runs
 // the books.
 //
-// The design is docs/fronts.md. In short:
+// The design is docs/design/fronts.md. In short:
 // - Customers come by the hour. Each one holds a few machines for a while. Somebody who finds
 //   nothing free leaves, and tells people.
 // - Machines break. The attendant has a new fault fixed in a few days. The old ones wait for you.

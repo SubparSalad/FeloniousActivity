@@ -24,7 +24,7 @@ async function test(what, body) {
 const check = (true_, what) => { if (!true_) throw new Error(what); };
 const same = (got, want, what) => check(JSON.stringify(got) === JSON.stringify(want), `${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
 
-// The 40 things a player does or sees happen (docs/mobile-quality.md, line S1), and what each plays.
+// The 40 things a player does or sees happen (docs/browser/mobile-quality.md, line S1), and what each plays.
 const ACTIONS = {
   'New run / Continue': 'Start', 'Tap a place / swipe': 'Step', 'Open the closet': 'Creak', 'Pick up the soil': 'GrabSoil',
   'Pick up the seeds': 'GrabSeeds', 'Pick up the can': 'GrabCan', 'Pick up the jar': 'GrabJar', 'Pick up a bag': 'GrabBag', 'Put it down': 'PutDown',

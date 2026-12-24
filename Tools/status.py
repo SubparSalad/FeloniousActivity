@@ -13,7 +13,7 @@ What it reads:
   Tools/status/plan.toml     what can be played today, the stages, the path, when each choice
                              matters, a reading order
   docs/roadmap.md            which stage is being built (the heading with the hammer)
-  docs/mobile-game.md        the browser version's build order, and which steps are marked *Built*
+  docs/browser/mobile-game.md        the browser version's build order, and which steps are marked *Built*
 
 What it writes:
   docs/status.md             the summary, kept in the repository. It is a public page, so it says
@@ -68,7 +68,7 @@ TAKE_MAINS = f"git checkout {MAIN} -- {SUMMARY}"
 FRONT = "README.md"
 NUMBERS_START = f"<!-- The numbers from here to the next marker are made by {COMMAND}. Don't change them by hand. -->"
 NUMBERS_END = f"<!-- End of the numbers made by {COMMAND}. -->"
-BROWSER_PLAN = "docs/mobile-game.md#the-build-order"
+BROWSER_PLAN = "docs/browser/mobile-game.md#the-build-order"
 
 # What a part can have, in the order it usually gets made.
 FACETS = {"design": "Design", "numbers": "Numbers", "code": "Code",

@@ -2,7 +2,7 @@
 
 This page is the level design for the one-room demo's first version: apartment 4B, a run-down studio on the fourth floor, and the hallway outside its door. It gives every gray box, model, light and player start the numbers you type into the editor, says why each thing sits where it does, and shows what can be seen from the door, the window and the spawn.
 
-**Version:** one. The room has what feature 1 of the [one-room demo](../one-room-demo.md) asks for, plus the hallway the regulars knock from (feature 12). Things for later versions are in the table with their version number, so the room is planned once, but you build only the rows marked **1**.
+**Version:** one. The room has what feature 1 of the [one-room demo](../demo/one-room-demo.md) asks for, plus the hallway the regulars knock from (feature 12). Things for later versions are in the table with their version number, so the room is planned once, but you build only the rows marked **1**.
 
 **To build it,** follow the [blockout guide](studio-blockout.md), which goes with week 3 of the [first month](../guides/first-month/week-3.md).
 
@@ -53,7 +53,7 @@ GitHub runs it with `--check` on every pull request, so this page, the pictures 
 | **The closet** | North-east corner, 150 × 70 inside, opening 90 wide facing west | The grow spot: the pot under the lamp, with the starter kit's box on the floor and a shelf above it holding the soil bag and the seed packet. The door starts ajar (Yaw -160, about 70 degrees open), so the lamp's light spills out. The wall clock hangs on its front wall, facing the mattress. The lamp's cord runs from the outlet along the north wall and in under the closet door. |
 | **The kitchenette** | East wall, south half | Counter with the hot plate and the sink. The sink is the tap for the watering can in version one, and its leaking pipe (#299) is a version 2 story beat. The fridge is at the counter's north end, with Pruitt's welcome note taped to it at 140 cm, in the first frame. |
 
-The two **player starts** are tagged for the [multiplayer plan](../multiplayer.md): `PlayerStart_P1` (tag `Host`) beside the mattress, facing the closet, and `PlayerStart_P2` (tag `Guest`) just inside the front door, looking up the room at player 1 and the lit closet. Both come from the [first ten minutes](../first-ten-minutes.md).
+The two **player starts** are tagged for the [multiplayer plan](../multiplayer.md): `PlayerStart_P1` (tag `Host`) beside the mattress, facing the closet, and `PlayerStart_P2` (tag `Guest`) just inside the front door, looking up the room at player 1 and the lit closet. Both come from the [first ten minutes](../demo/first-ten-minutes.md).
 
 ## The hallway
 
@@ -72,7 +72,7 @@ The fourth-floor hallway runs east and west outside the door: 180 cm wide and 12
 - **Your doormat** is where visitors stand. The top takes a picture, so it can have a word on it later.
 - **4A, Doreen's door,** is across the hall and 2 m along, so her "very good peephole" ([demo story](../story/demo-story.md)) looks across at whoever stands at your door. It's version 2: nothing shows it before the peephole does. Its number plate is one model with her peephole, and the glass has its own material slot (`Graybox_Emitter`), so it can go dark when she's looking. When her door has to open, `Hall_Wall_South` needs an opening there, 100 × 215 cm like yours.
 - **4C** is your neighbor on the same side, to the east, and **4D** is across from it. The peephole shows 4D. Nothing in the room ever shows 4C, so leave it out until you can walk the hallway, in stage 2. None of these doors open; they're the same door model as yours.
-- **`Spot_Visitor`** is where a customer stands when they knock, 60 cm out from your door and facing it. **`Spot_Handover`** is the chain gap at hand height, where a bag goes out and cash comes in. **`Spot_VisitorWait`** is where a second visitor stands while someone else is at the door ([the people outside the door](../people-at-the-door.md)). **`Spot_NoteDrop`** (version 2) is the floor just inside the door, where notes slid under it land.
+- **`Spot_Visitor`** is where a customer stands when they knock, 60 cm out from your door and facing it. **`Spot_Handover`** is the chain gap at hand height, where a bag goes out and cash comes in. **`Spot_VisitorWait`** is where a second visitor stands while someone else is at the door ([the people outside the door](../demo/people-at-the-door.md)). **`Spot_NoteDrop`** (version 2) is the floor just inside the door, where notes slid under it land.
 - **Light** comes from flat tube lights on the ceiling, cooler than your own warm bulb, so the strip of light under your door looks like the hallway's. Version one needs two, outside your door and by the stairs. Those two have a fitting (`SM_HallTube`) just above them. The third lights the far end, which only the peephole shows, and its fitting is out of view even then.
 - **Not built:** the stairwell, the building's outside, and any trim on your own side of the hallway. Nothing in version one shows them, and the [window](#the-window-at-night) needs only the sky.
 
@@ -257,7 +257,7 @@ The grow lamp hangs from the closet ceiling on `LampHanger`, a 100 cm cord model
 
 Heights are measured from the soil's top (Z 19) to the lamp's pivot, its top where it hangs, which is how [build week 9](../guides/build-weeks/weeks-05-09.md#week-9-the-lamp-and-its-height)'s `BP_GrowLamp` tells the plant model. The lamp's lit face is 6.5 cm below that.
 
-The [first ten minutes](../first-ten-minutes.md) start the lamp 80 cm above the soil, the height that grows the best harvest for a player who never touches it, and need the chain to travel at least 25 to 110 cm. The best height for each stage hangs the lamp `BestDistanceCm` (40 cm) above the plant's top, and it burns closer than `BurnDistanceCm` (25 cm), both from `DT_Equipment`. Made by the script:
+The [first ten minutes](../demo/first-ten-minutes.md) start the lamp 80 cm above the soil, the height that grows the best harvest for a player who never touches it, and need the chain to travel at least 25 to 110 cm. The best height for each stage hangs the lamp `BestDistanceCm` (40 cm) above the plant's top, and it burns closer than `BurnDistanceCm` (25 cm), both from `DT_Equipment`. Made by the script:
 
 <!-- BEGIN GENERATED: lamp -->
 | Stage | Plant height | Plant top (Z) | `LampHanger` Scale Z | `GrowLamp` Z | Burns below Scale Z |
@@ -329,7 +329,7 @@ The [mechanics page on the thirty-second hide](../mechanics/04-thirty-seconds-an
 What this means for play:
 
 - **The table and the open closet are in the visitor's view through the chain.** Bags left on the table and a lit closet left open are what a visitor can see in version 2, which gives the thirty seconds before you open the door a job: clear the table, shut the closet. In version one nobody checks.
-- **The cash jar, the mattress and the floorboard are out of view through the chain,** and the jar stays hidden even with the door wide open, because it's on the door's own wall. The player standing at the door sees the jar 1.3 m away, so the [first ten minutes](../first-ten-minutes.md)' "jar next to the door" works for the player and never for the visitor.
+- **The cash jar, the mattress and the floorboard are out of view through the chain,** and the jar stays hidden even with the door wide open, because it's on the door's own wall. The player standing at the door sees the jar 1.3 m away, so the [first ten minutes](../demo/first-ten-minutes.md)' "jar next to the door" works for the player and never for the visitor.
 - **The peephole** is at 160 cm in the middle of the door, for version 2. It sees the far wall from 4D to the stairs, with Doreen's door, so the player can see who's knocking and whether anyone is with them. Your door sits 14 cm deep in the wall, which hides both ends of the hallway.
 - **The spawn view.** Player 1 wakes facing the closet. The things the first ten minutes need in the first frame, measured from the `Host` start (made by the script; "across" is left and right of the middle of the screen, and the default camera shows about 45 degrees each side and 29 up and down):
 
@@ -459,7 +459,7 @@ These are yours. The layout works either way; the script will tell you if a chan
 
 - The room's sizes and the shell's numbers: [week 3](../guides/first-month/week-3.md) of the first month, unchanged.
 - The models' sizes and pivots: [`Tools/make-graybox-meshes.py`](../../Tools/make-graybox-meshes.py) and [SourceArt/README.md](../../SourceArt/README.md).
-- The lamp's distances: `DT_Equipment`, row `Lamp_GC75`. The plant heights: the four stage models. The lamp's starting height and travel: [the first ten minutes](../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest), measured with the plant model.
+- The lamp's distances: `DT_Equipment`, row `Lamp_GC75`. The plant heights: the four stage models. The lamp's starting height and travel: [the first ten minutes](../demo/first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest), measured with the plant model.
 - The player's size: the character from session 15 (35 cm radius, 176 cm tall, eyes at 165 cm), Unreal's Character Movement defaults (600 cm/s walk, 45 cm step) and its default 90 degree field of view.
 - Day and night hours: `DT_GameRules`, row `VersionOne`.
 - The story's places (4B, Doreen in 4A, the leak under the sink, notes under the door, window first then peephole): the [demo story](../story/demo-story.md) and [script](../story/demo-script.md).

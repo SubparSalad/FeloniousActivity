@@ -17,7 +17,7 @@ OUTLET = (0.11, 0.25)        # the lamp's outlet on the back wall: meters from t
 
 
 def room(shut: bool = False):
-    # The paints of docs/visual-style.md ("Colors in the room"), a little grimier where hands and years have been.
+    # The paints of docs/look/visual-style.md ("Colors in the room"), a little grimier where hands and years have been.
     wall = rig.plaster("Wall", (0.50, 0.46, 0.40))
     inner = rig.plaster("Inner", (0.47, 0.44, 0.38), 0.5)
     trim = rig.gloss_paint("Trim", (0.56, 0.55, 0.50))

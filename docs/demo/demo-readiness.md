@@ -1,10 +1,10 @@
 # What the demo still lacks
 
-Version one of the [one-room demo](one-room-demo.md), moment by moment: what is in the repository, what is missing, and what only you can do in the Unreal editor. Checked on 2026-12-23 against `main`. [Where everything stands](status.md) gives the same picture part by part for the whole game; this page is only version one, in the order things block a playable demo.
+Version one of the [one-room demo](one-room-demo.md), moment by moment: what is in the repository, what is missing, and what only you can do in the Unreal editor. Checked on 2026-12-23 against `main`. [Where everything stands](../status.md) gives the same picture part by part for the whole game; this page is only version one, in the order things block a playable demo.
 
 ## The short answer
 
-- **Nothing can be played in Unreal yet, because the Unreal project doesn't exist.** There is no `FeloniousActivity.uproject`, `Source/` or `Content/`. It arrives in [session 5 of the first month](guides/first-month/week-1.md#session-5-make-the-real-project), and that step is yours. Everything below waits on it. It isn't the next step yet: [decided on 23 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further first.
+- **Nothing can be played in Unreal yet, because the Unreal project doesn't exist.** There is no `FeloniousActivity.uproject`, `Source/` or `Content/`. It arrives in [session 5 of the first month](../guides/first-month/week-1.md#session-5-make-the-real-project), and that step is yours. Everything below waits on it. It isn't the next step yet: [decided on 23 December 2026](../proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further first.
 - **The rules of the game are written and tested.** The plant, water, lamp, trimming, weighing, orders, haggling, cash, rent and saves are plain C++ in `Plugins/FeloniousSim`, and 1,109 of 1,109 tests passed on the day of this check. None of it has been compiled by the real engine yet.
 - **No model, motion, sound or screen drawing is missing.** Every file a table or guide names exists with exactly that name.
 - **Every moment has a guide step.** Whether the steps are right is being checked in "Check the demo's build week guides".
@@ -14,8 +14,8 @@ Version one of the [one-room demo](one-room-demo.md), moment by moment: what is 
 
 | Order | What | Who | Blocks |
 | --- | --- | --- | --- |
-| 1 | The Unreal project: make it, switch the plugin on, import the tables, run the tests inside Unreal | You, [first month](guides/first-month/README.md) then [build week 1](guides/build-weeks/weeks-01-04.md) | Everything |
-| 2 | First real compile of the plugin. It has only ever been compiled against stand-ins in `Tools/unreal-stubs`, so expect errors here; [first build](guides/first-build.md) lists the likely ones | You run it, Claude fixes | Everything |
+| 1 | The Unreal project: make it, switch the plugin on, import the tables, run the tests inside Unreal | You, [first month](../guides/first-month/README.md) then [build week 1](../guides/build-weeks/weeks-01-04.md) | Everything |
+| 2 | First real compile of the plugin. It has only ever been compiled against stand-ins in `Tools/unreal-stubs`, so expect errors here; [first build](../guides/first-build.md) lists the likely ones | You run it, Claude fixes | Everything |
 | 3 | Done: sunrise and sunset hours are in `DT_GameRules` | Claude (job 2) | Week 4, time passes |
 | 4 | Done: the watering can's pour speed and the lamp's chain heights are in `DT_Equipment` | Claude (job 2) | Weeks 8 and 9 |
 | 5 | Done: the plugin hands out the stash jar's 8 grams (`DaySim::StartingJar`) | Claude (job 4) | Week 11, the first sale on day 1 |
@@ -67,7 +67,7 @@ Each is a job another thread can take. None needs the editor.
 Passed to the thread checking the build week guides, not fixed here.
 
 - Six props have no import step that names them: `SM_StarterKitBox`, `SM_Tap`, `SM_LightSwitch`, `SM_Outlet`, `SM_LampPlug`, `SM_CeilingBulb`. The two scissor halves are named only in the animation page.
-- Most motion curves are reached only through "do the rest the same way" in the [animation page](animation/README.md).
+- Most motion curves are reached only through "do the rest the same way" in the [animation page](../animation/README.md).
 - The first ten minutes has the counting sound play when the customer pays; week 22 wires it to holding the use key on the jar.
 - Week 18 asks for a "count the jar" line in the lines table, but its own step uses `Jar_Count`, which already exists.
 - The lamp hum the first ten minutes relies on sits in an optional part of the audio page.

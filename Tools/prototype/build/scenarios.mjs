@@ -230,7 +230,7 @@ const scenarios = {
       take(core.importSave(core.exportSave()));
       nextDay();
     }
-    check(longest < 30, `day 1 was silent for ${longest} seconds, and docs/mobile-quality.md says never 30`);
+    check(longest < 30, `day 1 was silent for ${longest} seconds, and docs/browser/mobile-quality.md says never 30`);
     same(Object.keys(heardIn).sort(), ['Afternoon', 'Evening', 'Morning'], 'the parts of the day with thoughts');
   },
 
@@ -1441,7 +1441,7 @@ scenarios['Every run can be stepped through and copied out, with the numbers it 
   same([core.exportLog('none'), await core.steps('none')], ['', null], 'a run that isn\'t there');
 };
 
-// ---- Phone pace: the Phone row of the game rules (docs/mobile-game.md, step 6)
+// ---- Phone pace: the Phone row of the game rules (docs/browser/mobile-game.md, step 6)
 
 // until(), half a second at a time: one game minute at most, so what happens is seen in the minute it comes.
 const untilClosely = (done, what) => { for (let ticks = 0; !done(); ticks += 1) { check(ticks < 5000, `waited for ${what}`); take(core.tick(500)); } };

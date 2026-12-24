@@ -1,6 +1,6 @@
 // Automated tests for play after an arrest (CustodyModel.h). They read the real tables in
 // Data/Custody and Data/Law, so they also check that the tuned numbers still keep the
-// promises of docs/after-the-arrest.md: there's always a free way out, the judge's odds
+// promises of docs/design/after-the-arrest.md: there's always a free way out, the judge's odds
 // are on screen before you choose, and the week you had decides the rung you end on.
 // Run them with: bash Tools/test-sim.sh
 //
@@ -231,7 +231,7 @@ namespace
 
 	std::vector<std::vector<std::string>> TableOfEndings()
 	{
-		std::ifstream File(Root() + "/docs/after-the-arrest.md");
+		std::ifstream File(Root() + "/docs/design/after-the-arrest.md");
 		std::vector<std::vector<std::string>> Rows;
 		bool bInside = false;
 		for (std::string Line; std::getline(File, Line);)
@@ -333,7 +333,7 @@ SIM_TEST("with no custody rules an arrest books nobody, and nothing else does an
 
 // ----- The endings in the design
 
-SIM_TEST("the 20 typical endings in docs/after-the-arrest.md come out of a week played hour by hour")
+SIM_TEST("the 20 typical endings in docs/design/after-the-arrest.md come out of a week played hour by hour")
 {
 	const std::vector<std::vector<std::string>> Endings = TableOfEndings();
 	EXPECT_TRUE(Endings.size() == 20, "the design has its table of 20");

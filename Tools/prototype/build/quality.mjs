@@ -1,4 +1,4 @@
-// Scores the browser game against its quality page (docs/mobile-quality.md) with one command:
+// Scores the browser game against its quality page (docs/browser/mobile-quality.md) with one command:
 //
 //   node Tools/prototype/build/quality.mjs                   builds the game, measures it, prints the score
 //   node Tools/prototype/build/quality.mjs --write           and writes the results into the page
@@ -25,7 +25,7 @@ import { startLab } from './quality/phone.mjs';
 
 const HERE = fileURLToPath(import.meta.url);
 const REPO = resolve(dirname(HERE), '../../..');
-const PAGE = join(REPO, 'docs/mobile-quality.md');
+const PAGE = join(REPO, 'docs/browser/mobile-quality.md');
 const OUT = join(REPO, 'Saved/Quality/score.json');
 const AT_ONCE = 3; // parts side by side, where that doesn't spoil a time
 const GIVE_UP_MS = 15 * 60000; // for one part
@@ -160,7 +160,7 @@ async function main() {
     // A look at a few lines is told after the last full run, and doesn't take its place.
     const run = wanted ? { again: `${measured.map((line) => line.id).join(', ')} ${when}.` } : { full: `${measured.length} lines ${when}. ${pass.length} passed and ${fail.length} failed.` };
     writeFileSync(PAGE, writePage(page, found, run));
-    console.log('\nWritten into docs/mobile-quality.md.');
+    console.log('\nWritten into docs/browser/mobile-quality.md.');
   }
   process.exitCode = broke.length ? 1 : 0;
 }

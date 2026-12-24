@@ -2,14 +2,14 @@
 
 Every setting the one-room demo needs, which version it arrives in, where it is saved, and how to build the screen in Unreal 5.9. It also checks that a player who can't hear, can't tell colors apart, can't hold a button or gets motion sick can still play a game that shows its information through the room.
 
-**Status:** designed, not built. The settings are data: [`DT_Settings`](../Data/UI/DT_Settings.csv), [`DT_SettingOptions`](../Data/UI/DT_SettingOptions.csv) and [`DT_SoundCaptions`](../Data/UI/DT_SoundCaptions.csv), checked by `python3 Tools/check-data.py`. There is no Unreal project here to try things in, so [the last section](#what-hasnt-been-tested) lists what still needs a look in the editor. Translation has its own page: [keeping the text translatable](translation.md).
+**Status:** designed, not built. The settings are data: [`DT_Settings`](../../Data/UI/DT_Settings.csv), [`DT_SettingOptions`](../../Data/UI/DT_SettingOptions.csv) and [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv), checked by `python3 Tools/check-data.py`. There is no Unreal project here to try things in, so [the last section](#what-hasnt-been-tested) lists what still needs a look in the editor. Translation has its own page: [keeping the text translatable](../translation/README.md).
 
 ## The short version
 
 - **Version one ships 21 settings**, most of them one or two nodes each. Three matter most: **text size**, **sound captions** and **hold to use**. They're cheap now and expensive to add once twelve screens exist.
 - **Two things to do before the first widget (week 3),** because changing them later means redoing every screen: set Unreal's font resolution to 72 DPI, and make every piece of text through one shared text widget. Steps are [below](#week-3-before-the-first-widget).
 - **FSR can't run in the Linux build.** AMD's Unreal plugin supports DirectX 12 on Windows only. Unreal's own upscaler, TSR, works on Linux and is already on. The director chose TSR on 21 December 2026 ([why](#fsr-doesnt-work-here-use-tsr)).
-- **The room mostly passes.** Of the 15 things version one tells the player, 11 already work without sound and without color. Four needed a fix; three are fixed in this change (rent day, the greyed reasons, good and bad news in the summary) and one is a step of [build week 7](guides/build-weeks/weeks-05-09.md#week-7-plant-health-you-can-see) (burnt tips curl up as well as turning brown).
+- **The room mostly passes.** Of the 15 things version one tells the player, 11 already work without sound and without color. Four needed a fix; three are fixed in this change (rent day, the greyed reasons, good and bad news in the summary) and one is a step of [build week 7](../guides/build-weeks/weeks-05-09.md#week-7-plant-health-you-can-see) (burnt tips curl up as well as turning brown).
 - **Version 2's thirty seconds to hide is the biggest gap.** Its only clock is how loud the knocks are. The door has to shake harder too, and the captions have to say so.
 - **No difficulty options in version one.** The fun check has to measure one game. They arrive in version 6 as rules of the run, not as settings.
 
@@ -20,7 +20,7 @@ There are four places, and mixing them up causes the classic bugs: a new run tha
 | Saved in | What goes there | Why |
 | --- | --- | --- |
 | **`GameUserSettings.ini`**, Unreal's own file | Window, resolution, frame limit, vsync, render scale, quality, language | Unreal applies it before the first frame. It belongs to one PC: Valve asks games not to sync display settings between a Steam Deck and a desktop ([Steamworks](https://partner.steamgames.com/doc/steamhardware/recommendations)) |
-| **`SG_Settings`**, a small save of ours in the slot `Settings` | Everything else on the settings screen, and which first-use hints this player has finished with | It belongs to the player, so it survives a new run and an eviction. It's the one thing a co-op guest's PC saves ([multiplayer plan](multiplayer.md)) |
+| **`SG_Settings`**, a small save of ours in the slot `Settings` | Everything else on the settings screen, and which first-use hints this player has finished with | It belongs to the player, so it survives a new run and an eviction. It's the one thing a co-op guest's PC saves ([multiplayer plan](../multiplayer.md)) |
 | **Enhanced Input's own save** | Changed keys (version 6) | Unreal's key-changing system keeps its own save file. Don't copy it into ours |
 | **The run's save** | Difficulty and day length (version 6) | They change what the numbers mean, so they travel with the run, and in co-op the host's run decides |
 
@@ -87,7 +87,7 @@ All but Brightness come from **Get Game User Settings**, and nothing changes unt
 | Caption background | 0% to 100% | 75% | 1 | |
 | Caption time | Normal, Longer, Longest | Normal | 1 | 1, 1.5 or 2 times the reading time |
 | Caption size, aiming dot, outline what you look at | | | 6 | Splits caption size from text size; a bigger dot, or none; a bright edge on the thing in reach |
-| Language | the languages built in | the PC's | 6 | Only once a second language ships ([translation](translation.md)) |
+| Language | the languages built in | the PC's | 6 | Only once a second language ships ([translation](../translation/README.md)) |
 
 Settings opens from the title screen, so a deaf player can switch sound captions on before the first knock.
 
@@ -102,9 +102,9 @@ Settings opens from the title screen, so a deaf player can switch sound captions
 
 **Version one has none of these.** The fun check asks whether one game is fun, and mixed difficulties would blur the answer. A tester who needs more time can be given a longer day by changing one number.
 
-**Day length is the safe one.** The [balance sweep](balance/week-one.md) found it changes how long everything feels and not what happens, because growth, rent and orders all run on the game's clock. So a player who reads slowly, or plays with one hand, can take a 30-minute day without getting a different or easier game. Offer it on its own, not hidden inside "Relaxed".
+**Day length is the safe one.** The [balance sweep](../balance/week-one.md) found it changes how long everything feels and not what happens, because growth, rent and orders all run on the game's clock. So a player who reads slowly, or plays with one hand, can take a 30-minute day without getting a different or easier game. Offer it on its own, not hidden inside "Relaxed".
 
-The run's save already stores which `DT_GameRules` row it was started with ([Saving.md](../Plugins/FeloniousSim/Saving.md)), so presets need no new save format. Day length does need a place there.
+The run's save already stores which `DT_GameRules` row it was started with ([Saving.md](../../Plugins/FeloniousSim/Saving.md)), so presets need no new save format. Day length does need a place there.
 
 ## What the room tells you, checked cue by cue
 
@@ -145,12 +145,12 @@ One more thing passes on purpose: a light bag looks like any other, for everyone
 
 ## Color
 
-**Safe colors for everyone, no colorblind mode.** The [screens page](ui/README.md) listed colorblind modes (#219) for stage 4. The recommendation is to meet #219 without one:
+**Safe colors for everyone, no colorblind mode.** The [screens page](../ui/README.md) listed colorblind modes (#219) for stage 4. The recommendation is to meet #219 without one:
 
 - Unreal's built-in correction (**Set Color Vision Deficiency Type**) tints the whole screen, room and all, and developers report that it works badly. Valve says plainly not to rely on full-screen filters for its Color Alternatives tag ([Steamworks](https://partner.steamgames.com/doc/accessibility_features?language=english)).
 - The screens use very few colors, so they can be safe from the start.
 
-These are the ones that carry meaning. [The visual style guide](visual-style.md) has the rest, and `python3 Tools/make-style-sheet.py --check` measures them all.
+These are the ones that carry meaning. [The visual style guide](../look/visual-style.md) has the rest, and `python3 Tools/make-style-sheet.py --check` measures them all.
 
 | Color | Hex | Used for | Always comes with |
 | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ Valve says the smallest character on screen must never drop below 9 px at 1280 �
 
 **Largest (160%)** turns 24 px text into 38 px, which is what Steam asks for before a game can claim **Adjustable Text Size** (text that scales to 38 px at 1080p). The data check keeps it that way. At Large and Largest, the smallest text uses the same size as body text, so nothing is left behind at 32. Steam doesn't say whether it measures the font size or the letters themselves; check before claiming the tag.
 
-**What has to give at 160%:** the phone keeps its size and its pages scroll. Buttons grow downward and wrap to two lines. No text box has a fixed height. Test each screen at Largest when it's built; it finds some of the problems another language would. [Text that's made longer on purpose](translation.md#the-stretched-text-test) finds the rest: with that, 50 things didn't fit that did in English.
+**What has to give at 160%:** the phone keeps its size and its pages scroll. Buttons grow downward and wrap to two lines. No text box has a fixed height. Test each screen at Largest when it's built; it finds some of the problems another language would. [Text that's made longer on purpose](../translation/README.md#the-stretched-text-test) finds the rest: with that, 50 things didn't fit that did in English.
 
 ## Captions
 
@@ -192,7 +192,7 @@ Version one has no voices, so captions *are* the dialogue.
 
 ## Motion and flashing
 
-**Camera movement: Reduced** cuts instead of gliding to the scale and to notes, and turns off sway and shake. Version one has no head bob, and should stay that way. The steady dot in the middle of the screen also helps with motion sickness. When [nerve](mechanics/09-nerve.md) makes the player's hands shake, Reduced has to stop the camera from shaking with them.
+**Camera movement: Reduced** cuts instead of gliding to the scale and to notes, and turns off sway and shake. Version one has no head bob, and should stay that way. The steady dot in the middle of the screen also helps with motion sickness. When [nerve](../mechanics/09-nerve.md) makes the player's hands shake, Reduced has to stop the camera from shaking with them.
 
 **Flashing is a rule, not a setting.** Nobody should have to find a toggle to avoid a seizure. Never more than three flashes a second across a large part of the screen, and no strong red flashes at all ([Xbox guideline 118](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118)). Two places to watch:
 
@@ -212,7 +212,7 @@ Everything in version one is possible with the keyboard and mouse together. Keyb
 
 ## Changing keys
 
-Changing keys arrives in version 6 with the controller. The [roadmap](roadmap.md) has it under accessibility (#219) in stage 4, but it's the same work as controller support (#104), which is in version 6 of the demo, so doing them together is cheaper than doing them twice.
+Changing keys arrives in version 6 with the controller. The [roadmap](../roadmap.md) has it under accessibility (#219) in stage 4, but it's the same work as controller support (#104), which is in version 6 of the demo, so doing them together is cheaper than doing them twice.
 
 **Do two small things from the start,** because they cost a minute each now and an afternoon later:
 
@@ -230,7 +230,7 @@ The first plan was AMD's FSR for upscaling. That can't be done in the build this
 - AMD's Unreal plugin supports Unreal 5.3 to 5.8, on **Windows with DirectX 12 only** ([AMD](https://gpuopen.com/learn/ue-fsr4/)). The latest version still can't run through Vulkan ([OC3D](https://overclock3d.net/news/software/amd-brings-fsr-4-1-2-to-unreal-engine-5-with-an-official-plugin/)), and Vulkan is all there is on Linux. No version for 5.9 turned up.
 - The one developer found trying to build it on Linux couldn't get it to compile ([Unreal forums](https://forums.unrealengine.com/t/bug-help-compiling-amd-fsr3-plugin-for-linux-on-ue-5-6-1-cascading-clang-linker-errors/2699974)).
 
-**Temporal Super Resolution (TSR)** does the same job, comes with Unreal, runs on every brand of graphics card, and is already on by default. **Decided on 21 December 2026: TSR everywhere, and look at FSR again when Windows builds start.** [CLAUDE.md](../CLAUDE.md) says so too.
+**Temporal Super Resolution (TSR)** does the same job, comes with Unreal, runs on every brand of graphics card, and is already on by default. **Decided on 21 December 2026: TSR everywhere, and look at FSR again when Windows builds start.** [CLAUDE.md](../../CLAUDE.md) says so too.
 
 ### Quality presets (version 6)
 
@@ -247,7 +247,7 @@ That's from Epic's [Lumen performance guide](https://dev.epicgames.com/documenta
 
 ### Steam Deck, when the demo gets there (stage 4)
 
-Start with: 1280 × 800, Medium, 30 frames a second, render scale 67%. These are starting points to [measure](guides/measuring-speed.md#on-a-steam-deck), not promises. Then the **Deck Verified** list ([Valve](https://partner.steamgames.com/doc/steamhardware/compat?l=english)):
+Start with: 1280 × 800, Medium, 30 frames a second, render scale 67%. These are starting points to [measure](../guides/measuring-speed.md#on-a-steam-deck), not promises. Then the **Deck Verified** list ([Valve](https://partner.steamgames.com/doc/steamhardware/compat?l=english)):
 
 | Valve asks for | Where we stand |
 | --- | --- |
@@ -286,12 +286,12 @@ Sound captions: the event that plays a sound also calls `Show Sound Caption` wit
 
 Because the settings are a table, you build **one row widget, not 21 rows**.
 
-1. Import `DT_Settings` and `DT_SettingOptions`, with the row types the simulation plugin brings: **Setting Row** and **Setting Option Row** ([where they live](../Data/row-structs.md#settings-and-caption-rows-in-the-felonioussim-plugin)).
+1. Import `DT_Settings` and `DT_SettingOptions`, with the row types the simulation plugin brings: **Setting Row** and **Setting Option Row** ([where they live](../../Data/row-structs.md#settings-and-caption-rows-in-the-felonioussim-plugin)).
 2. `WBP_SettingRow` has the name on the left, and on the right a **Widget Switcher** with three faces: slider, ‹ choice ›, and a button for pages. On and Off are just a choice of two.
 3. `WBP_Settings` has the four tabs, a **Scroll Box**, one line of help text, **Defaults** and **Back**. Opening a tab clears the Scroll Box and adds one `WBP_SettingRow` for each table row with that **Tab** and a **Version** this build has.
 4. Claude writes `Apply Setting`: one function with a **Switch on Name** that does the work for each row. A row nobody handles should print a red warning, so a setting can't silently do nothing.
 
-What to paste to Claude is in [week 23](guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come).
+What to paste to Claude is in [week 23](../guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come).
 
 ### How to test it
 

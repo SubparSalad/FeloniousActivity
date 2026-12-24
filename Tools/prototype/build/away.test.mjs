@@ -1,4 +1,4 @@
-// The phone's clock, and the command 'back' (docs/mobile-game.md, step 5). Anybody can set a phone's
+// The phone's clock, and the command 'back' (docs/browser/mobile-game.md, step 5). Anybody can set a phone's
 // clock to anything, and can quit, reload, or copy the save out and paste it back. None of that may
 // pay, and none of it may lose a run.
 //

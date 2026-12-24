@@ -1,6 +1,6 @@
 // What answers a touch: whatever you press gives way under the finger and comes back when you let
 // go, a thing you can't use yet shakes its head, and cards, pages and messages slide in and out
-// instead of being there from one moment to the next (docs/mobile-quality.md, lines T1 and M4).
+// instead of being there from one moment to the next (docs/browser/mobile-quality.md, lines T1 and M4).
 //
 // Nothing here is a rule of the game, and no other file has to know about it. It listens to the
 // page's own touches and watches the places where cards and messages appear. What moves does so by
@@ -10,7 +10,7 @@
 // The movements that belong to one thing alone, such as a leaf falling at a snip, are in moments.js.
 //
 // It is fetched at the first touch (juice.js), so the title screen doesn't wait for it. How a place
-// moves is in docs/visual-style.md, "How things move". With camera movement on Reduced, a press
+// moves is in docs/look/visual-style.md, "How things move". With camera movement on Reduced, a press
 // still lights up and nothing moves.
 //
 // A new place needs nothing for the light under the finger. To let a picture in it give way as

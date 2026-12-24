@@ -5,7 +5,7 @@ are placed in those units (Tools/prototype/web/room.js). Here the same place is 
 meters: one scene unit is 4 mm on the wall, so what is built on the wall plane lands exactly on
 the units it was given. `at(x, y, depth)` turns scene units into a point in the set.
 
-The look, in numbers (docs/visual-style.md, "The browser game's pictures"):
+The look, in numbers (docs/look/visual-style.md, "The browser game's pictures"):
   - the main light comes from the upper left; warm from the bulb, pale from the window by day
   - shadows are cool blue-gray, never black
   - no outlines: a thing ends where its light does

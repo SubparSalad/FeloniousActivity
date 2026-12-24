@@ -20,7 +20,7 @@ def material(color, rough=0.7, two_sided=True):
     return {"color": (*color, 1), "metal": 0.0, "rough": rough, "two_sided": two_sided}
 
 
-# Colors are linear, and dark on purpose like the other plant colors (docs/visual-style.md, "The plant").
+# Colors are linear, and dark on purpose like the other plant colors (docs/look/visual-style.md, "The plant").
 meshkit.MATERIALS.update({
     "Graybox_Bud_Deep": material((0.075, 0.15, 0.055), 0.8),
     "Graybox_Bud_Frost": material((0.23, 0.35, 0.20), 0.55),

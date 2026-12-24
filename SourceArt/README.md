@@ -2,7 +2,7 @@
 
 The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Sounds, models, pictures and fonts are tracked by Git LFS, while text files such as the motions' CSVs are plain Git. Each asset has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals, the fonts' licenses and letter list, the cast's tables and lineup, and the link preview's background.
 
-How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions and [placeholder sounds](#sounds-for-demo-versions-two-to-five) and [models](later-models.md) for versions two to five.
+How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/demo/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions and [placeholder sounds](#sounds-for-demo-versions-two-to-five) and [models](later-models.md) for versions two to five.
 
 ## What's here, and what it cost
 
@@ -50,7 +50,7 @@ The knocks are one table in the sound script (`KNOCKS`), so a new visitor's knoc
 
 ### Sounds for the first ten minutes
 
-[How version one teaches itself](../docs/first-ten-minutes.md) asks for a sound on every first-time action and on every nudge for a player who stalls (its feature 17 row). These are those sounds. The lamp's hum is a loop, so it's with the background sounds below: `Audio/Ambience/SW_Amb_LampHum_Loop`.
+[How version one teaches itself](../docs/demo/first-ten-minutes.md) asks for a sound on every first-time action and on every nudge for a player who stalls (its feature 17 row). These are those sounds. The lamp's hum is a loop, so it's with the background sounds below: `Audio/Ambience/SW_Amb_LampHum_Loop`.
 
 | When it plays | Files | Notes |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ Version one's. The props for versions two to five and the people at the door hav
 | 12 and 14. Cash | `Economy/SM_Cash_Bill`, `Economy/SM_Cash_Fold` | 15.6 × 6.6, 7.8 × 6.6 | Center of the base | |
 | 14. The cash jar | `Economy/SM_CashJar`, `Economy/SM_CashJar_Fill` | 9.5 wide, 15.6 tall | Center of the base. Put the fill at the jar's pivot and scale it on Z from 0 (empty) to 1 (full) | `Graybox_Glass` |
 
-And the small props [the first ten minutes](../docs/first-ten-minutes.md) need. Every one has its row in the [studio layout](../docs/level/studio-layout.md#placement-table):
+And the small props [the first ten minutes](../docs/demo/first-ten-minutes.md) need. Every one has its row in the [studio layout](../docs/level/studio-layout.md#placement-table):
 
 | Feature | Model | Size (cm) | Pivot | Slots that change in play |
 | --- | --- | --- | --- | --- |
@@ -207,7 +207,7 @@ And [the hallway](../docs/level/studio-layout.md#the-hallway) outside the door, 
 Some models changed on 22 December 2026. If you imported one before that, right-click it in the Content Drawer and choose **Reimport**:
 
 - `SM_FrontDoor`: the door chain's track moved to the room side.
-- `SM_TrimPile` and `SM_StashJar_Fill`: their greens are darker, because the old ones [turned white under the grow lamp](../docs/visual-style.md#the-plant).
+- `SM_TrimPile` and `SM_StashJar_Fill`: their greens are darker, because the old ones [turned white under the grow lamp](../docs/look/visual-style.md#the-plant).
 
 Gray-box surfaces have UVs in meters (screens and labels aside), so a grid texture shows true scale. Props that share a slot name share one material in Unreal, which is the "one master material" idea from the plan.
 
@@ -223,7 +223,7 @@ Twenty icons for version one's screens, in `UI/Icons/`: the phone's two apps, ar
 
 ### Fonts
 
-In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three, the logo's four below and the hand in `Marketing/GitHub/hand.json` (MakeHuman's, free under CC0, for the banner on the GitHub page) were made by somebody else, as were the CC0 recordings in `Audio/Recorded/`. The fonts are all under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts these three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
+In `UI/Fonts/`: Inter (interface), JetBrains Mono (the landlord and the scale) and Caveat Brush (Ash's handwriting). These three, the logo's four below and the hand in `Marketing/GitHub/hand.json` (MakeHuman's, free under CC0, for the banner on the GitHub page) were made by somebody else, as were the CC0 recordings in `Audio/Recorded/`. The fonts are all under the SIL Open Font License, which allows using them in a game that's sold, as long as the license goes along: `Tools/package-game.sh` puts these three `…-License.txt` files in every build. Which goes where, and where each came from, is in [the style guide](../docs/look/visual-style.md#fonts). How to import them is in [the shared pieces](../docs/guides/demo-screens/shared-pieces.md#optional-the-games-own-fonts).
 
 `Marketing/Fonts/` holds Archivo, the font of [the logo](../docs/marketing/logo-and-capsules.md), the blinds. In `Marketing/Fonts/not-chosen/` are three more, one for each [logo idea that wasn't chosen](../docs/marketing/store-art/not-chosen/README.md), kept so those can be drawn again. All four have the same license, and they stay out of Unreal and out of the builds: the logo is a drawing.
 

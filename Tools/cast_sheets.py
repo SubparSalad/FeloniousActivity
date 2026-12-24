@@ -213,7 +213,7 @@ def check(cast: list[dict]) -> list[str]:
                 green = GREENS[0] <= hue <= GREENS[1]
                 if strong > (LOUDEST_GREEN if green else LOUDEST):
                     why = "The plant is the only strong green" if green else "Clothes are muted"
-                    problems.append(f"cast-clothes.csv  {person['Name']}, {outfit}, {piece['Slot']}: #{piece['Hex']} is too strong a color. {why} (docs/visual-style.md).")
+                    problems.append(f"cast-clothes.csv  {person['Name']}, {outfit}, {piece['Slot']}: #{piece['Hex']} is too strong a color. {why} (docs/look/visual-style.md).")
         words = " ".join([*(person[c] for c in ("Body", "Hair", "Face", "Stands", "InTheGame", "ForTheModel")), *person["Never"],
                           *(piece["Piece"] for pieces in person["Outfits"].values() for piece in pieces)])
         if found := YOUNG.search(words):

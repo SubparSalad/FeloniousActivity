@@ -85,7 +85,7 @@ const tests = {
     const style = read('style.css');
     const kit = read('kit.css');
     const asked = { '--ui': stack(style, '--ui'), '--mono': stack(style, '--mono'), '--hand': stack(kit, '--hand') };
-    same([asked['--ui'].first, asked['--mono'].first, asked['--hand'].first], ['Inter', 'JetBrains Mono', 'Caveat Brush'], 'The three voices of the style guide (docs/visual-style.md, Fonts) are not what the page asks for first.');
+    same([asked['--ui'].first, asked['--mono'].first, asked['--hand'].first], ['Inter', 'JetBrains Mono', 'Caveat Brush'], 'The three voices of the style guide (docs/look/visual-style.md, Fonts) are not what the page asks for first.');
     for (const [name, { first }] of Object.entries(asked)) check(families.has(first), `${name} asks for "${first}", and no rule in kit.css is called that.`);
     for (const family of families) check(Object.values(asked).some(({ first }) => first === family), `kit.css brings "${family}", and nothing asks for it.`);
     // "For any letter a font is missing, use Inter."

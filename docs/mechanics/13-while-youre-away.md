@@ -7,7 +7,7 @@
 | | |
 | --- | --- |
 | **Fits** | Update 4, community servers |
-| **Builds on** | [The case police build](../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short), [the stash](../../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short), [the crew](../crew.md) and [rival crews](../rivals.md) |
+| **Builds on** | [The case police build](../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short), [the stash](../../Plugins/FeloniousSim/README.md#how-the-stash-works-in-short), [the crew](../design/crew.md) and [rival crews](../design/rivals.md) |
 | **New here** | A real-time clock for a crew that's gone, a raid done on paper, vacation, and a report |
 
 A **crew** is the players who share a run. If one of you is on, the crew isn't away. When the last one logs out, or loses the connection, you **count as on for 15 more minutes**. After that you're away. In those 15 minutes rivals and other players can still act as if you were home.
@@ -172,7 +172,7 @@ bash Tools/test-sim.sh
 ## Links
 
 - The rules: [`AwayModel.h`](../../Plugins/FeloniousSim/Source/FeloniousSim/Public/Away/AwayModel.h), whose top comment says how a server uses them, and the [rule tests](../../Plugins/FeloniousSim/Tests/AwayModelTests.cpp) and [cheat tests](../../Plugins/FeloniousSim/Tests/AwayExploitTests.cpp)
-- [What happens after an arrest](../after-the-arrest.md), [the crew](../crew.md), [rival crews](../rivals.md) and [multiplayer](../multiplayer.md)
+- [What happens after an arrest](../design/after-the-arrest.md), [the crew](../design/crew.md), [rival crews](../design/rivals.md) and [multiplayer](../multiplayer.md)
 - The economy design and the law side design, listed in [docs/README.md](../README.md)
 
 ## Not built yet
@@ -203,7 +203,7 @@ From other parts of the designs:
 - Vacation up to 30 days, blocks let go, and property going dormant after 14 days (the economy design, under its table).
 - Leaving in cuffs, in a chase or in police sight counts as arrest after 60 seconds (**L26**).
 - A small secure stash survives a raid (**O22**). The amounts, $500 and 2 bags, are guesses, and only raids on an empty home use them.
-- Rivals make no move on somebody who is away ([rival crews](../rivals.md)).
+- Rivals make no move on somebody who is away ([rival crews](../design/rivals.md)).
 - A raid costs some regulars and crew, as any raid does (`DT_CaughtCarryover`).
 
 First guesses, made while building:

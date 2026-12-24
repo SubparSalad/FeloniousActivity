@@ -21,4 +21,4 @@ These would do more than words, and they change how the days play, so they are y
 
 **Best guess:** the wait button, because it leaves the choice to the player and touches no price. It needs a design first.
 
-**Still open:** the rooms don't move while you wait. That is line M1 on [the quality page](../mobile-quality.md), and a job of its own.
+**Still open:** the rooms don't move while you wait. That is line M1 on [the quality page](../browser/mobile-quality.md), and a job of its own.

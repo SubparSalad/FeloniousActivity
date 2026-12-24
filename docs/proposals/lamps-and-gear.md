@@ -1,6 +1,6 @@
 # Lamps, pots and buying gear
 
-**Status: design version 1, 23 December 2026. Nothing here can be played yet.** It is the short spec that [step B6 of the phone game's plan](../mobile-game.md#the-slices) asked for, and it takes over the lamp half of B11 and B12. It follows [the light rule](../to-review/open-choices.md#lighting-more-than-one-plant) the developer set: any number of plants under a lamp, strongest in the middle, weaker toward the edge, and "the name of the game is buy the equipment and grow a bigger operation". On cards the same day they picked **gear on sale at any time, if you can pay for it,** and **regulars who order bigger bags** once the grow outgrows them. What was picked without asking is in [the review list](../to-review/lamps-and-gear.md).
+**Status: design version 1, 23 December 2026. Nothing here can be played yet.** It is the short spec that [step B6 of the phone game's plan](../browser/mobile-game.md#the-slices) asked for, and it takes over the lamp half of B11 and B12. It follows [the light rule](../to-review/open-choices.md#lighting-more-than-one-plant) the developer set: any number of plants under a lamp, strongest in the middle, weaker toward the edge, and "the name of the game is buy the equipment and grow a bigger operation". On cards the same day they picked **gear on sale at any time, if you can pay for it,** and **regulars who order bigger bags** once the grow outgrows them. What was picked without asking is in [the review list](../to-review/lamps-and-gear.md).
 
 ## The short version
 
@@ -87,15 +87,15 @@ One of each, with four tent pots, comes to $464. After that a pair of SP-100s in
 
 **A dim corner still pays, if somebody wants the bud.** Seed and soil cost $16, which is 4 g at Val's $4. The place beside the middle under one GC-75 gives 11.6 g.
 
-**How the shop works.** A second page on the phone, there from day 1. Order tonight, and the parcel is on the mat in the morning, as in [step B2's catalog](../mobile-game.md#four-small-parts). It warns once when an order would leave less than the rent and rent is due within two days, as already planned. Buying anyway is the player's own risk. The goal strip points at the shop once, after the first sale, so the first evening stays about one plant.
+**How the shop works.** A second page on the phone, there from day 1. Order tonight, and the parcel is on the mat in the morning, as in [step B2's catalog](../browser/mobile-game.md#four-small-parts). It warns once when an order would leave less than the rent and rent is due within two days, as already planned. Buying anyway is the player's own risk. The goal strip points at the shop once, after the first sale, so the first evening stays about one plant.
 
-**Trouble doesn't come early.** In the phone game's plan a bigger grow brings [new problems](../mobile-game.md#each-step-up-and-how-the-room-answers): seeds from a male, damp air, a neighbor who smells it. Their mornings are counted from the parcel, or from the first result card on day 14 if that is later. So a tent bought on day 6 doesn't bring mold into week one.
+**Trouble doesn't come early.** In the phone game's plan a bigger grow brings [new problems](../browser/mobile-game.md#each-step-up-and-how-the-room-answers): seeds from a male, damp air, a neighbor who smells it. Their mornings are counted from the parcel, or from the first result card on day 14 if that is later. So a tent bought on day 6 doesn't bring mold into week one.
 
 ## Regulars order bigger bags
 
 **Picked by the developer on a card, 23 December 2026:** as your name grows, regulars ask for halves and ounces at a lower price per gram, and Val stays at 28 g a week.
 
-- **Who:** from the morning after the first result card (day 15), a regular who has had **two fair bags in a row** from you asks for the next size by text: an eighth, a quarter, a half, an ounce. *"Two mates want in. Can you do a half?"* It's the same count that brings [new numbers](../mobile-game.md#after-the-fortnight).
+- **Who:** from the morning after the first result card (day 15), a regular who has had **two fair bags in a row** from you asks for the next size by text: an eighth, a quarter, a half, an ounce. *"Two mates want in. Can you do a half?"* It's the same count that brings [new numbers](../browser/mobile-game.md#after-the-fortnight).
 - **A thin bag they notice sets them back one size.** So fair weight is what grows a business. One they never notice counts as fair: if it stopped the count, light bags would be a way to keep them on the dearer small sizes.
 - **How far:** Lenny and Kai go up to an ounce, Nadia to a half. The six new regulars are the same three kinds.
 - **What they pay per gram** falls with size. An eighth and a quarter stay as they are: $10.00 and $9.29 a gram for Good bud. A half and an ounce start from **60 percent of the street price** in `DT_PackageSizes`, because whoever takes that much expects a deal.
@@ -228,7 +228,7 @@ Mildest first. None of these ends a run by itself.
 - **Saves.** Plants are already saved under a pot's name, so pots 2 to 7 get their own. New: a list of owned gear, for each lamp its place, height and switch, the hours of each space, and for each regular the size they're on and their fair bags in a row. An old save opens with one pot in the middle and one GC-75 above it, and plays on exactly as before. Every number a new value is saved under is already set aside in [the save plan](save-plan.md#reserved-numbers): take it from there, never the next free one. The same page says [in which order](save-plan.md#the-order-the-save-changes-merge-in) the save changes go in: step 3 is its PC6, step 4 is Web4, step 5 is PC7 and step 9 is PC9.
 - **Debug, browser.** The Sandbox gets a switch for each piece of gear, a jump to "closet full" and "tent full", and a layer that writes each place's share of light on the floor.
 - **Debug, Unreal, when these rules get there.** `fa.Own <row>` gives a piece of gear, `fa.Light` draws the patch as rings at 75, 50 and 25%, and `fa.Look` on a pot adds a line such as "beside the middle: 67% of the lamp".
-- **Links.** New regulars and the shop ([B1 and B2](../mobile-game.md#the-slices)). For [your own cross](your-own-cross.md) (B7): **the closet and the tent are two airs,** so a male seeds every flowering plant in his own and none in the other; plants in one space share its timer, so they flower together; and from step 5 on every command and view says which pot it means. More plants also make damper air (B8) and more smell (B11).
+- **Links.** New regulars and the shop ([B1 and B2](../browser/mobile-game.md#the-slices)). For [your own cross](your-own-cross.md) (B7): **the closet and the tent are two airs,** so a male seeds every flowering plant in his own and none in the other; plants in one space share its timer, so they flower together; and from step 5 on every command and view says which pot it means. More plants also make damper air (B8) and more smell (B11).
 
 ## The build, in small pull requests
 
@@ -251,7 +251,7 @@ Smallest first, each one playable or testable alone. **R** is rules, **P** is pa
 
 **Until step 9 the gear can only be switched on in the Sandbox,** so an unfinished half never reaches a normal run.
 
-**Pictures the steps need.** Sizes and minutes are guesses, from what [the rendered closet](../visual-style.md#the-browser-games-pictures) weighs today (about 300 KB) and how long it took.
+**Pictures the steps need.** Sizes and minutes are guesses, from what [the rendered closet](../look/visual-style.md#the-browser-games-pictures) weighs today (about 300 KB) and how long it took.
 
 | Step | New pictures | Can stay | Guess |
 | --- | --- | --- | --- |
@@ -267,6 +267,6 @@ Smallest first, each one playable or testable alone. **R** is rules, **P** is pa
 3. **Decided by the developer, 23 December 2026: gear is on sale at any time, if you can pay.** Before that the plan opened it by the number of regulars, from day 30 on. The price of it: a careful player can have the tent on day 8, weeks before it pays. The gain: buying is there from the first evening, and this part can be built before the new regulars (B1).
 4. **The height rule isn't touched.** It makes light fall off faster with height than the makers' maps do (a power of 2, where the four lamps mapped at 12 and 18 inches give 1.0 to 1.3). Softening it would change version one's week, so it's a job of its own. Tried here, it changes little: the short plant beside the tall one gives 5 g in place of 3.5.
 5. **Neighbors don't shade each other,** and reflecting walls add nothing. No measured number was found for either.
-6. **No power bill,** as [decided before](../mobile-game.md#ways-not-taken).
+6. **No power bill,** as [decided before](../browser/mobile-game.md#ways-not-taken).
 
 **The scripts and raw results** are in the project's files, under `lamps-and-gear/`.

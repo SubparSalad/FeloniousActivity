@@ -2,7 +2,7 @@
 // specific things you did (a light bag, a late answer at the door, credit when
 // they were short), how those memories fade, and how they color what the regular
 // says. Demo version three, whose test is "a regular acts differently on day 5
-// because of day 2" (docs/one-room-demo.md).
+// because of day 2" (docs/demo/one-room-demo.md).
 //
 // This file holds the memory itself: plain C++ with no Unreal headers, like the
 // plant and selling models, so the automated tests run weeks of it in

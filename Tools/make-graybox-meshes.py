@@ -181,7 +181,7 @@ def models() -> list[Model]:
 
 
 # ---------------------------------------------------------------------------
-# The small props the first ten minutes need (docs/first-ten-minutes.md)
+# The small props the first ten minutes need (docs/demo/first-ten-minutes.md)
 # ---------------------------------------------------------------------------
 
 def first_ten_minutes() -> list[Model]:

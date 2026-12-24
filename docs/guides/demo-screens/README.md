@@ -2,7 +2,7 @@
 
 How to build each of version one's 12 screens in Unreal's widget editor, piece by piece, for someone who has never opened it. The [screen design](../../ui/README.md) says what each screen shows and why. The [build weeks](../build-weeks/README.md) say when to build it, what Claude makes, and how to test it. These pages fill the gap between the two: which piece to drag where, what to call it, and what to type into it.
 
-> **Written ahead, not yet tried in Unreal.** Nobody has built these screens yet. The sizes and positions were drawn as a mock-up on a web page, with the same boxes inside boxes, and checked at 1920 × 1080, at a Steam Deck's shape, and with the largest text: everything fits or scrolls. The same goes for [text as long as another language gets](../../translation.md#the-stretched-text-test). What only the editor can show is listed under [what nobody has tested](#what-nobody-has-tested). If a button or a menu has another name on your screen, tell Claude and fix the page together.
+> **Written ahead, not yet tried in Unreal.** Nobody has built these screens yet. The sizes and positions were drawn as a mock-up on a web page, with the same boxes inside boxes, and checked at 1920 × 1080, at a Steam Deck's shape, and with the largest text: everything fits or scrolls. The same goes for [text as long as another language gets](../../translation/README.md#the-stretched-text-test). What only the editor can show is listed under [what nobody has tested](#what-nobody-has-tested). If a button or a menu has another name on your screen, tell Claude and fix the page together.
 
 ## Start here
 

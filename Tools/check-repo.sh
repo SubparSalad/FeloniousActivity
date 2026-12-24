@@ -160,27 +160,27 @@ if [[ -d Data ]]; then
     problems=$((problems + 1))
     echo "  - The checks that play with these numbers, or read these texts, wait until the tables are fixed."
   else
-    # 6. The climb from a broke start to the way out (docs/progression.md).
+    # 6. The climb from a broke start to the way out (docs/design/progression.md).
     if ! python3 Tools/pacing.py --check; then
       problems=$((problems + 1))
     fi
-    # 7. What an arrest leads to (docs/after-the-arrest.md).
+    # 7. What an arrest leads to (docs/design/after-the-arrest.md).
     if ! python3 Tools/caught.py --check; then
       problems=$((problems + 1))
     fi
-    # 9. Twelve weeks beside each rival crew (docs/rivals.md).
+    # 9. Twelve weeks beside each rival crew (docs/design/rivals.md).
     if ! python3 Tools/turf.py --check; then
       problems=$((problems + 1))
     fi
-    # 12. Every invented product on one ruler, and the fake beside the real one (docs/products.md).
+    # 12. Every invented product on one ruler, and the fake beside the real one (docs/design/products.md).
     if ! python3 Tools/products.py --check; then
       problems=$((problems + 1))
     fi
-    # 18. Twelve weeks of owning the laundromat (docs/fronts.md).
+    # 18. Twelve weeks of owning the laundromat (docs/design/fronts.md).
     if ! python3 Tools/fronts.py --check; then
       problems=$((problems + 1))
     fi
-    # 10. Everything a player reads can be translated later (docs/translation.md).
+    # 10. Everything a player reads can be translated later (docs/translation/README.md).
     if ! python3 Tools/check-text.py; then
       problems=$((problems + 1))
     fi
@@ -219,7 +219,7 @@ if ! python3 Tools/check-docs.py; then
   problems=$((problems + 1))
 fi
 
-# 14. The game's version and its save format (docs/builds-and-releases.md#versions-and-saves).
+# 14. The game's version and its save format (docs/guides/builds-and-releases.md#versions-and-saves).
 if ! python3 Tools/versions.py --check; then
   problems=$((problems + 1))
 fi
@@ -235,7 +235,7 @@ if ! python3 Tools/status.py --check; then
   problems=$((problems + 1))
 fi
 
-# 17. The colors and fonts, the same on every page (docs/visual-style.md).
+# 17. The colors and fonts, the same on every page (docs/look/visual-style.md).
 if ! python3 Tools/make-style-sheet.py --check; then
   problems=$((problems + 1))
 fi

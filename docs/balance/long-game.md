@@ -50,7 +50,7 @@ The hiring days in this table come from 40 games. [The short version](#the-short
 - **The ounce** got the first $1,000 six days sooner, on day 26 instead of 32. At $170, with each one in the same week 10% dearer, there was hardly anything left in the fifth. It can't go below $112: the Plumber buys back at $4 a gram, so a cheaper ounce could be sold straight back at a profit.
 - **The car** at $600 is a rough one from a private seller. At $800 the middle player has it on day 47.
 - **The runner's** wage stays at $120 a shift.
-- **The laundromat** keeps its $9,000 price, its income, and half of each week to Lorna until she's paid. Only the first payment is smaller, so she's paid about two weeks later, after 17 weeks instead of 15. The [front design](../fronts.md) agrees. For the middle player, $750 down brings it about two weeks later than $500 does, and so does $1,000.
+- **The laundromat** keeps its $9,000 price, its income, and half of each week to Lorna until she's paid. Only the first payment is smaller, so she's paid about two weeks later, after 17 weeks instead of 15. The [front design](../design/fronts.md) agrees. For the middle player, $750 down brings it about two weeks later than $500 does, and so does $1,000.
 - **Crew from 100 customers** is the director's choice. At 25 the Hustler could hire around day 39 and the Steady player around day 55. The Steady player reaches 100 around day 135 and the Hustler around day 102. The Careful, Grower and Casual players never do, so they work alone.
 - **Boss** isn't in the table of steps, because it changes no money: changed by itself, it left every other number the same to the dollar. [More on it below](#how-long-the-climb-takes).
 - **The demo is untouched.** Its rows in `DT_GameRules` haven't changed, and the whole game has a row of its own, `FullGame`. No build uses that row yet.
@@ -191,7 +191,7 @@ I first tried a third rule, being underpaid hurting more the further under it is
 
 ### The laundromat open all night ([issue 96](https://github.com/SubparSalad/FeloniousActivity/issues/96))
 
-Every hour past the usual 98 a week now costs an attendant's wage, $16.20, and new hours count from the next week, so changing them just before the books close does nothing. A full shop leaves $1,032 a week at the usual hours and $966 around the clock, where it used to leave $1,759. Staying open until midnight still pays for a full shop, $1,166, and only for one. [The front design](../fronts.md#opening-late) has the whole table. The players here never open late, so it moves nothing else in this report.
+Every hour past the usual 98 a week now costs an attendant's wage, $16.20, and new hours count from the next week, so changing them just before the books close does nothing. A full shop leaves $1,032 a week at the usual hours and $966 around the clock, where it used to leave $1,759. Staying open until midnight still pays for a full shop, $1,166, and only for one. [The front design](../design/fronts.md#opening-late) has the whole table. The players here never open late, so it moves nothing else in this report.
 
 ## The laundromat
 
@@ -289,10 +289,10 @@ None of these matter before stage 2.
 
 | Played by the game's own code and tables | By rules from a design page | Guesses |
 | --- | --- | --- |
-| Growing, strains, trimming and bagging | New customers shopping around, rivals and blocks ([rivals](../rivals.md)) | Minutes a plant, a visit or an address takes |
-| Orders, prices, regulars and their memory | Court, jail and what an arrest keeps ([after the arrest](../after-the-arrest.md)) | How much people save before they wash, and that they keep half of a sale when they reckon what a runner is worth |
-| Heat, neighbors, knocks | Rungs and unlocks ([progression](../progression.md)) | What off-map buyers pay and how much they take |
-| The case file, warrants, traffic stops | How busy a laundromat gets, and its terms ([running a front](../fronts.md)) | How much cash each stash hides |
+| Growing, strains, trimming and bagging | New customers shopping around, rivals and blocks ([rivals](../design/rivals.md)) | Minutes a plant, a visit or an address takes |
+| Orders, prices, regulars and their memory | Court, jail and what an arrest keeps ([after the arrest](../design/after-the-arrest.md)) | How much people save before they wash, and that they keep half of a sale when they reckon what a runner is worth |
+| Heat, neighbors, knocks | Rungs and unlocks ([progression](../design/progression.md)) | What off-map buyers pay and how much they take |
+| The case file, warrants, traffic stops | How busy a laundromat gets, and its terms ([running a front](../design/fronts.md)) | How much cash each stash hides |
 | Crew, skills, money washing | | |
 | Renting, moving in, late bills and rooms for plants ([the town](../world/README.md#getting-a-place-and-keeping-it)) | | |
 

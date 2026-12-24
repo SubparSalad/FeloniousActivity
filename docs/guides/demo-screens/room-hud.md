@@ -28,7 +28,7 @@ The names here matter to *you*: the wiring below uses them. **Compile**, **Save*
 
 **`Hint` with every click:** drag **WBP_KeyHint** from **User Created** in the Palette onto `PromptRow`. **F2**, `Hint`, **Enter**. In Details under **Slot**, click the middle button beside **Vertical Alignment**. Lower down, type `E` in **Key**, `X` in **Pad Key**, `Pick up phone` in **Words** and `290` in **Wrap At**.
 
-**Why the reason has a line of its own:** beside the verb, the two ran off the right edge of the screen in a longer language with the largest text. All three lines wrap for the same reason ([the test](../../translation.md#the-stretched-text-test)).
+**Why the reason has a line of its own:** beside the verb, the two ran off the right edge of the screen in a longer language with the largest text. All three lines wrap for the same reason ([the test](../../translation/README.md#the-stretched-text-test)).
 
 ### Wire it: show and hide
 

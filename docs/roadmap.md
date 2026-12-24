@@ -26,7 +26,7 @@ It comes first: [decided on 23 December 2026](proposals/perfect-weed-simulator.m
 
 It runs in a phone browser on the same C++ simulation and data tables the 3D game will use. It is private: the developer tests it, and there is no public link.
 
-It is also a phone game of its own and has to play like one, so it follows this [build order](mobile-game.md#the-build-order):
+It is also a phone game of its own and has to play like one, so it follows this [build order](browser/mobile-game.md#the-build-order):
 
 | Step | State | What you get |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ It is also a phone game of its own and has to play like one, so it follows this 
 | 5. Texts while you were out | Done | After a real day away, one regular has written, with a streak that never punishes a missed day. |
 | 6. Shorter day | Done | A day takes 12 minutes instead of 15, and the first sale comes about three minutes in. |
 
-What comes next, from the drying line to a second pot and beyond, is in order on [one build list](growing-bigger.md#one-build-list).
+What comes next, from the drying line to a second pot and beyond, is in order on [one build list](demo/growing-bigger.md#one-build-list).
 
 The [grower's cut](#the-growers-cut-before-any-proper-demo), further down, is also planned to be played here first.
 
@@ -55,7 +55,7 @@ The one-room demo ideas belong here, from the run-down studio and the closet gro
 
 The Unreal build waits its turn, behind the [browser version](#now-the-browser-version).
 
-The [one-room demo plan](one-room-demo.md) orders the demo ideas into six versions. This stage builds version one: 17 features in 22 build weeks after the learning months.
+The [one-room demo plan](demo/one-room-demo.md) orders the demo ideas into six versions. This stage builds version one: 17 features in 22 build weeks after the learning months.
 
 Then come a tuning week, the fun check in week 24 and 2 spare weeks. Each feature has a test that says when it's done.
 
@@ -83,7 +83,7 @@ Grow one plant (#2, kept simple), weigh and bag it by hand (#68, #195), take an 
 
 #### The grower's cut, before any proper demo
 
-No proper demo is released until the one-room demo is the perfect weed simulator (decided on 23 December 2026). [The grower's cut](one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) gets it there with eight must-haves.
+No proper demo is released until the one-room demo is the perfect weed simulator (decided on 23 December 2026). [The grower's cut](demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) gets it there with eight must-haves.
 
 In Unreal they are about 12 build weeks, after version one's fun check. The plan is to play them in the browser game first, in [eight slices](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first).
 
@@ -111,7 +111,7 @@ Heat and evidence arrive: smell and noise meters, witnesses and a patrolling cop
 
 **Done when:** getting caught feels fair and opens new play (#215).
 
-What you do from the handcuffs to the end of the case is worked out in [After the arrest](after-the-arrest.md). Its rules are written, tested and switched off.
+What you do from the handcuffs to the end of the case is worked out in [After the arrest](design/after-the-arrest.md). Its rules are written, tested and switched off.
 
 Its [screens are drawn](ui/README.md#stage-2-after-the-arrest), and none of it is in Unreal yet. Stage 2 starts with the smallest version of the arrest, about 4 build weeks. The whole arrest is about 9.
 
@@ -152,7 +152,7 @@ If stage 2 runs more than two months late, skip this test.
 One small neighborhood with your home, residents with routines, needs and memory, and the phone hub. It also brings:
 
 - Drying and packaging, your ledger and a home base room for following the news.
-- [One front business](fronts.md), and [deliveries and one car](vehicles.md).
+- [One front business](design/fronts.md), and [deliveries and one car](design/vehicles.md).
 - A start at 18 with one background, character creation so each player picks a name and look, and a guided first hour.
 - Co-op for up to 4 players in the Unreal build, through Steam, with saves that hold.
 - One rival crew, the Pressers, quiet competitors with no threats for money, robberies or violence in this stage.
@@ -161,7 +161,7 @@ One small neighborhood with your home, residents with routines, needs and memory
 
 The Pressers compete for your customers with good service, words and small moves. They add 3 to 4 build weeks, in three parts: customers who choose between you, the first notice and warning, then the small moves and a deal to leave each other alone.
 
-The [rivals design](rivals.md) has a test for each part. If this stage runs late, build only the first.
+The [rivals design](design/rivals.md) has a test for each part. If this stage runs late, build only the first.
 
 <details>
 <summary>Stage 3 ideas, by their design doc numbers</summary>
@@ -193,26 +193,26 @@ Public roadmap and player votes #221 and #109; controller and Steam Deck #104; a
 
 | What it adds | Done when |
 | --- | --- |
-| **Update 1.** [Cooked products](products.md) with invented chemistry, a second neighborhood, smuggling cars, breeding and two more [rival crews](rivals.md). | Cooked products pass content rule 2: no real reagents, steps or quantities. |
-| **Update 2.** [Front businesses](fronts.md#the-fronts-after-it), staff and laundering, an [AI crew](crew.md), stash houses and a [fourth rival crew](rivals.md). | A front can only wash what it could earn (#27). |
-| **Update 3.** The prison game, courts and a [product that's legal until a vote](products.md#passenger-and-the-vote). | An arrest becomes a new chapter, not a game over (#215). |
-| **Update 4.** Community servers, once Unreal is built from source, and a [product that's worth more the longer it waits](products.md#waiting-for-it). | Servers hold up under load, and moderation tools work (#224). |
+| **Update 1.** [Cooked products](design/products.md) with invented chemistry, a second neighborhood, smuggling cars, breeding and two more [rival crews](design/rivals.md). | Cooked products pass content rule 2: no real reagents, steps or quantities. |
+| **Update 2.** [Front businesses](design/fronts.md#the-fronts-after-it), staff and laundering, an [AI crew](design/crew.md), stash houses and a [fourth rival crew](design/rivals.md). | A front can only wash what it could earn (#27). |
+| **Update 3.** The prison game, courts and a [product that's legal until a vote](design/products.md#passenger-and-the-vote). | An arrest becomes a new chapter, not a game over (#215). |
+| **Update 4.** Community servers, once Unreal is built from source, and a [product that's worth more the longer it waits](design/products.md#waiting-for-it). | Servers hold up under load, and moderation tools work (#224). |
 | **Update 5.** Player cops. | AI officers fill gaps when few players are cops (#52). |
 | **Later.** More towns and products, factions, story depth, law seasons, gambling minigames, boats, planes, AI text chat and bigger servers. | Players vote it up (#109). |
 
 <details>
 <summary>The updates in full, with idea numbers</summary>
 
-- **Update 1:** [Cooked products](products.md) with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), the full breeding lab (a [simple cross that you name](to-review/open-choices.md#naming-your-product) comes sooner, in the demo after week two), pests and grow setups (#13, #15, #233, #234), and two more [rival crews](rivals.md) with stash robberies and price wars (#178, #124).
-- **Update 2:** [Front businesses](fronts.md#the-fronts-after-it), staff and laundering in depth (#7, #27, #128, #137, #174), [AI crew](crew.md) (#120, #159), stash houses (#177), and holding blocks with your own crew (#211) against a [fourth rival crew](rivals.md). One more [invented product](products.md), and your own kiln.
-- **Update 3:** The prison game (#5, #42 to #45, #77 to #79) and courts (#41). A [product that's legal until a vote](products.md#passenger-and-the-vote) (#132).
-- **Update 4:** First, Unreal built from source, because the ready-made one [can't make a server](builds-and-releases.md#when-unreal-has-to-be-built-from-source). Then community servers (#12, #106, #54, #55, #52, #224, #188, #189, #241), and a [product that's worth more the longer it waits](products.md#waiting-for-it).
+- **Update 1:** [Cooked products](design/products.md) with invented chemistry (#3, #19), a second neighborhood, smuggling cars and the compartment workshop (#141, #142, #147), the full breeding lab (a [simple cross that you name](to-review/open-choices.md#naming-your-product) comes sooner, in the demo after week two), pests and grow setups (#13, #15, #233, #234), and two more [rival crews](design/rivals.md) with stash robberies and price wars (#178, #124).
+- **Update 2:** [Front businesses](design/fronts.md#the-fronts-after-it), staff and laundering in depth (#7, #27, #128, #137, #174), [AI crew](design/crew.md) (#120, #159), stash houses (#177), and holding blocks with your own crew (#211) against a [fourth rival crew](design/rivals.md). One more [invented product](design/products.md), and your own kiln.
+- **Update 3:** The prison game (#5, #42 to #45, #77 to #79) and courts (#41). A [product that's legal until a vote](design/products.md#passenger-and-the-vote) (#132).
+- **Update 4:** First, Unreal built from source, because the ready-made one [can't make a server](guides/builds-and-releases.md#when-unreal-has-to-be-built-from-source). Then community servers (#12, #106, #54, #55, #52, #224, #188, #189, #241), and a [product that's worth more the longer it waits](design/products.md#waiting-for-it).
 - **Update 5:** Player cops (#4, #31 to #40, #74 to #76, #118, #119).
 - **Later:** More towns and products, factions and story depth (#146, #151 to #153), law seasons (#144, #155), gambling minigames (#61 to #67), boats and planes (#199), AI text chat (#242, rule 9) and bigger servers.
 
 </details>
 
-**Proposed places, not decided yet (23 December 2026).** Two ideas from [Mods, cheats and security](mods-cheats-and-security.md#recommended-order) are pencilled in until the developer says yes or moves them:
+**Proposed places, not decided yet (23 December 2026).** Two ideas from [Mods, cheats and security](design/mods-cheats-and-security.md#recommended-order) are pencilled in until the developer says yes or moves them:
 
 - **A sandbox run,** in stage 4 with demo version 6: the debug room's commands as built-in cheats, in a run that is marked in its save and earns no achievements.
 - **Mods,** after the Early Access launch and before Update 4: strains, prices, customers and rule presets as plain table files, from a folder first, then matched in co-op, then on the Steam Workshop.

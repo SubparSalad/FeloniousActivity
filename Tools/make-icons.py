@@ -11,7 +11,7 @@ Every icon is a few simple shapes (discs, rounded boxes, thick lines) on a
 - a contact sheet, docs/ui/icons.svg, with every icon at the sizes it's shown;
 - its rows in SourceArt/asset-log.csv.
 
-It also checks the rule in docs/settings-and-accessibility.md that nothing is
+It also checks the rule in docs/demo/settings-and-accessibility.md that nothing is
 told by color alone. Icons are one flat color, so each has to be known by its
 shape, even shrunk to a Steam Deck's screen. The script stops with an error if
 a line gets too thin to see there, or if two icons look too much alike. It

@@ -2,7 +2,7 @@
 
 The people a player can hire are rows of Data/Crew/DT_CrewHires.csv. What they say is in four tables of Data/Story:
 DT_CrewCast (a voice each), DT_CrewScenes (being hired, and a favor), DT_CrewLines (everything else) and DT_CrewNames
-(names for the people the spare voices speak for). The story is docs/story/crew-story.md, and the rules it is told over are docs/crew.md.
+(names for the people the spare voices speak for). The story is docs/story/crew-story.md, and the rules it is told over are docs/design/crew.md.
 
 There is nothing to run here: "python3 Tools/story.py check" and "build" call this file, and build writes
 docs/story/crew-script.md.
@@ -263,7 +263,7 @@ def check_line(row) -> None:
         problem(where, "Ansel never shortens a word: do not, I have, it is")
     found = SECRETS.search(line)
     if found:
-        problem(where, f'says "{found[0]}". Nobody on the crew says out loud what the game keeps hidden (docs/crew.md)')
+        problem(where, f'says "{found[0]}". Nobody on the crew says out loud what the game keeps hidden (docs/design/crew.md)')
     moment = row.get("Situation") or row["Scene"].replace("Meet_", MEET)
     for token, moments in MOMENT_TOKENS.items():
         here = any(moment == each or each.endswith(".") and moment.startswith(each) for each in moments)

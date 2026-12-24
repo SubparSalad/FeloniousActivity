@@ -1,4 +1,4 @@
-// Bedtime and the morning after (docs/mobile-game.md, step 3): what tomorrow holds, and
+// Bedtime and the morning after (docs/browser/mobile-game.md, step 3): what tomorrow holds, and
 // what the night did while nobody was looking.
 //
 // The night is the game's own and passes when you lie down, however long the game stays

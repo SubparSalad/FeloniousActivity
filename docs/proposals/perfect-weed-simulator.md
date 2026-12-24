@@ -2,7 +2,7 @@
 
 > **Strain names changed on 23 December 2026.** This page uses the old ones. Short Notice is now Northern Lights Auto, Quiet Neighbor is Afghan Kush and Rent Party is Maui Wowie ([why](../research/cannabis-books.md#strains-and-breeding)).
 
-**Status: decided on 23 December 2026.** You chose all eight must-haves. They are now [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) in the one-room demo build order, built after version one. The specials are still yours to pick, any time. This page stays as the record of why.
+**Status: decided on 23 December 2026.** You chose all eight must-haves. They are now [the grower's cut](../demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) in the one-room demo build order, built after version one. The specials are still yours to pick, any time. This page stays as the record of why.
 
 **Design version 2, the same day:** [how the eight play as one grow](#one-grow-as-it-plays), measured, and cut into slices for the browser game. Measured as the numbers stand, careful growing pays nothing, so the price is built first.
 
@@ -246,7 +246,7 @@ A run on the cut is two weeks and two rents. This is a Short Notice run played w
 
 | Day | Morning, at the stations | Afternoon and evening | New this day |
 | --- | --- | --- | --- |
-| 1 | Plant, water. One packet on the shelf: the slow one comes on day 3 ([why](../first-ten-minutes.md#what-appears-when)) | Lenny, from the stash jar | As version one |
+| 1 | Plant, water. One packet on the shelf: the slow one comes on day 3 ([why](../demo/first-ten-minutes.md#what-appears-when)) | Lenny, from the stash jar | As version one |
 | 2 | Seedling: water, lamp, no food | About 6 p.m. Plumber's branch is on the door handle. Hang it | Hanging |
 | 3 | The branch snaps. Jar it. Within the hour the buds feel soft: lid off a while. About noon a second packet and a timer are on the door handle | Sell it rough tonight, or hold it | The stem, the jar, the lid. Two packets to read |
 | 4 | The hairs turn. Through the loupe the resin is still clear | "Smooth", from whoever gets the branch. About 10 p.m. the resin is cloudy: cut tonight for strength, then choose a packet and plant seed 2 (if it is Rent Party, turn the dial), or sleep for weight | The loupe. The packets and the dial |
@@ -255,7 +255,7 @@ A run on the cut is two weeks and two rents. This is a Short Notice run played w
 | 7 | Jars | Sell. Rent tonight | Rent |
 | 8 to 14 | Grow 2 is cut around day 8 (a Rent Party around day 10, after three nights kept dark) and grow 3 around day 12, or day 14 behind a Rent Party. The last seed in a packet brings Plumber's text about more | Jars from two grows, side by side, each at the price it earns | Seeds by text. Two grows compared. The result card after rent 2 |
 
-**How it is taught.** On which day each tool is first met, what the goal strip says about it and what a returning player sees are in [the first ten minutes](../first-ten-minutes.md#after-day-one-learning-the-growers-cut). That part moved three things in the table above: the first choice of packet from day 1 to the first replant, feeding from the first plant to the second, and the first look through the loupe from the night of day 4 to its morning. It also moved Plumber's branch from slice 3 to slice 2 and asks for it to dry to 4 g, because a branch that dries to an eighth weighs 3.48 g and can't fill an eighth bag. Two things it found for the jobs below: the feeding lesson needs the pot to remember that its soil has been used, and today's Rent Party outgrows the starter lamp, which the seed choice job's change to its row fixes.
+**How it is taught.** On which day each tool is first met, what the goal strip says about it and what a returning player sees are in [the first ten minutes](../demo/first-ten-minutes.md#after-day-one-learning-the-growers-cut). That part moved three things in the table above: the first choice of packet from day 1 to the first replant, feeding from the first plant to the second, and the first look through the loupe from the night of day 4 to its morning. It also moved Plumber's branch from slice 3 to slice 2 and asks for it to dry to 4 g, because a branch that dries to an eighth weighs 3.48 g and can't fill an eighth bag. Two things it found for the jobs below: the feeding lesson needs the pot to remember that its soil has been used, and today's Rent Party outgrows the starter lamp, which the seed choice job's change to its row fixes.
 
 **What it does not fix.** With one pot, some days are still only water, lamp and a sale: measured, 3 of the first 7 without the branch, 1 of 7 with it, and 4 of 14 over the fortnight. Those are what sleep is for, or what a second pot (special S1) would fill. And the third harvest is cut too late to be cured and sold inside the run; the result card shows it as what is still in the room.
 
@@ -409,10 +409,10 @@ Two other ways were weighed. Giving the cut its own version number between 1 and
 
 - **Goes in:** what the player's hands do (which packet, capfuls, the dial, the room light, the cut hour, clip spots, take-down hour, jar hour, lid lifts, the price). **Comes out:** grams, the six marks of the report card the model already keeps (strength, smell, look, smoothness, safety, sameness), the customers' words, and cash.
 - **Data:** every number is a column in `DT_PlantRules`, `DT_GameRules`, `DT_Seeds`, `DT_Equipment`, `DT_GradePrices` or `DT_Barks`. The page's own hand-game timings go in the prototype's `tuning.csv`.
-- **Ways to fail, mildest first:** a rough batch that sells for less; a batch nobody praises; a seeded harvest; a moldy jar thrown out; a dead plant; a missed rent, which ends the run. Before the first rent the next harvest is four days off, so a lost first harvest can lose the run. That is why the first mistake at each new step has to cost smell or money and never the batch, as [the first ten minutes](../first-ten-minutes.md) already asks of version one.
+- **Ways to fail, mildest first:** a rough batch that sells for less; a batch nobody praises; a seeded harvest; a moldy jar thrown out; a dead plant; a missed rent, which ends the run. Before the first rent the next harvest is four days off, so a lost first harvest can lose the run. That is why the first mistake at each new step has to cost smell or money and never the batch, as [the first ten minutes](../demo/first-ten-minutes.md) already asks of version one.
 - **Debug:** in the browser, the Sandbox gets a "Jump to" list: a plant ripe tonight, branches an hour from the snap, a jar in its sweat, a Rent Party old enough and waiting for its night, a flowering one with one broken night, one with male flowers showing, one at dusk with the closet open, the last seed. In Unreal the same list becomes `fa.` commands in the debug room, beside `fa.Flower`, `fa.Nights` and `fa.PickFlowers`, which exist.
 - **Saves:** the plant's and the harvest's numbers are saved by the simulation already. New to save: where each branch hangs and what its clip tag says, which jar holds which harvest and whether its lid is off, the sweat, how ripe a harvest was cut and its worst trouble, each seed's own ripening hour, seeds left per packet, the dial, the room's switch and the closet door, the food left in the bottle, and each harvest's tally for its last line. A save names its preset, so a version one run stays a version one run after the page updates, and every slice adds one save from before it to the old saves that must still open.
-- **Links:** selling (the score changes what a regular pays), [the first ten minutes](../first-ten-minutes.md) (day 1 is untouched), [broken nights](broken-nights.md), [what goes wrong with a grow](grow-problems.md) (its air, pests and pH stay off), [the browser game's plan](../mobile-game.md) (the goal strip names a new step once and never says when).
+- **Links:** selling (the score changes what a regular pays), [the first ten minutes](../demo/first-ten-minutes.md) (day 1 is untouched), [broken nights](broken-nights.md), [what goes wrong with a grow](grow-problems.md) (its air, pests and pH stay off), [the browser game's plan](../browser/mobile-game.md) (the goal strip names a new step once and never says when).
 
 ### Built and played in the browser first
 
@@ -447,7 +447,7 @@ After every slice the week is measured again with the same players, and a slice 
 
 ### Assumptions that are yours to reverse
 
-**Plumber's branch on day 2 is in the design.** You haven't been asked yet: it was put in as the recommended choice so the work could go on, and it is kept easy to take out. It is one number on the preset (the branch's weight, where 0 means no branch) and one text from Plumber. One thing leans on it: the order the tools are taught in, which [changes without it](../first-ten-minutes.md#without-plumbers-branch). Say the word and it goes.
+**Plumber's branch on day 2 is in the design.** You haven't been asked yet: it was put in as the recommended choice so the work could go on, and it is kept easy to take out. It is one number on the preset (the branch's weight, where 0 means no branch) and one text from Plumber. One thing leans on it: the order the tools are taught in, which [changes without it](../demo/first-ten-minutes.md#without-plumbers-branch). Say the word and it goes.
 
 Day 2 is the emptiest day of the first week. That evening a text says there is something on your door handle: one fresh-cut branch from Plumber's own plant, a little over an eighth once dry (4 g, so it fills an eighth bag), to finish yourself. The player learns the line, the stem, the jar and the lid on somebody else's bud while their own seed grows, and does it again on their own harvest on day 5. Measured with a larger branch (10 g dry): quiet days in week one fall from 3 to 1, the careful player's money doesn't change, and more bud is left unsold. Without it, the line and the jars are first met on the player's own first harvest, where a mistake costs the most.
 
@@ -480,7 +480,7 @@ Day 2 is the emptiest day of the first week. That evening a text says there is s
 
 ### Unreal, later
 
-Nothing in this part needs Unreal to be judged. When the room is built, the rules, the tables and the preset carry over unchanged, each slice becomes one of the grower's cut build weeks in the [build order](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator), and the hand games have to be judged again in 3D, as bagging does.
+Nothing in this part needs Unreal to be judged. When the room is built, the rules, the tables and the preset carry over unchanged, each slice becomes one of the grower's cut build weeks in the [build order](../demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator), and the hand games have to be judged again in 3D, as bagging does.
 
 ### How this part was checked, and what wasn't
 
@@ -492,7 +492,7 @@ Nothing in this part needs Unreal to be judged. When the room is built, the rule
 
 ## What this costs, honestly
 
-- **Time.** Version one is 26 build weeks. The must-haves make it about 38 before a proper demo could be called a weed simulator, and [version 6's sharing pieces](../one-room-demo.md#later-versions) (endings, save slots, a feedback button, about 6 weeks) still stand between that and a release.
+- **Time.** Version one is 26 build weeks. The must-haves make it about 38 before a proper demo could be called a weed simulator, and [version 6's sharing pieces](../demo/one-room-demo.md#later-versions) (endings, save slots, a feedback button, about 6 weeks) still stand between that and a release.
 - **Order.** The must-haves are mostly version 4's growing ideas, pulled ahead of version 2 (someone is watching) and version 3 (customers who remember). If nothing else moves, the hallway and police slip by about three months. The [roadmap order](roadmap-order.md) you decided would need a look.
 - **A longer first grow.** A light-flowering plant takes about a game day longer than the autoflower, and hanging the buds dry adds about 14 in-game hours on the demo rules (measured in the book check). The opening week's money was tuned without either, so it had to be measured again before any number changes. It was: [the careful grower's first sale moves from day 5 to day 6, and $67 of the first week's cushion goes](#measured-first-on-todays-numbers-care-doesnt-pay).
 - **More to break.** Every hands-on step is one more thing to test in two windows and one more guide written ahead of the editor.

@@ -3,7 +3,7 @@
 // every thing is on its picture (web/pictures/). No browser and no game core needed, so it
 // runs on the source folder as well as the built one.
 //
-// What it can't check is how the closet looks: that takes a browser and eyes. docs/visual-style.md
+// What it can't check is how the closet looks: that takes a browser and eyes. docs/look/visual-style.md
 // says how to look.
 //
 // Usage: node pictures.test.mjs [web folder]

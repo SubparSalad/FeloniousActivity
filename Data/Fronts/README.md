@@ -1,6 +1,6 @@
 # Front business data
 
-The tables behind running a front: the laundromat's customers, chores, page, soap and visits, and first numbers for the fronts that come after it. The design, with the reasons and the twelve weeks they were tested on, is [docs/fronts.md](../../docs/fronts.md).
+The tables behind running a front: the laundromat's customers, chores, page, soap and visits, and first numbers for the fronts that come after it. The design, with the reasons and the twelve weeks they were tested on, is [docs/design/fronts.md](../../docs/design/fronts.md).
 
 **Switched off until stage 3,** when the laundromat opens. `DT_GameRules` names a row of `DT_FrontVisitRules` in its `FrontVisitRules` column. `None`, as both demo presets say, means there's no shop to run. The rules that read these tables are built and tested ([how they work](../../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)), but version one doesn't import them and they have no Unreal row structs yet, so this page is the column reference. `python3 Tools/check-data.py` checks the columns, links and design rules, and `python3 Tools/fronts.py` plays twelve weeks of owning the shop with them.
 

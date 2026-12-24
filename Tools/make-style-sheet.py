@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Check the game's colors and draw them, with its fonts, on one page.
 
-docs/visual-style.csv holds every color of version one, once. This script reads it and:
+docs/look/visual-style.csv holds every color of version one, once. This script reads it and:
 
 - measures that each text color can be read on each background, that good, bad and "look here"
   stay apart for people who can't tell red from green, that no words sit on the bare room, that
   the pages, drawings and browser prototype in the lists below still use the same numbers, and
   that every font has a license that allows a sold game;
-- draws docs/visual-style.svg, the sheet at the top of docs/visual-style.md. Things in the room
+- draws docs/look/visual-style.svg, the sheet at the top of docs/look/visual-style.md. Things in the room
   are drawn in the color the camera should show them in, from the light in
   Tools/preview-lighting.py. Words are drawn with the real fonts in SourceArt/UI/Fonts.
 
@@ -36,8 +36,8 @@ from xml.sax.saxutils import escape
 from tablekit import number_problem, read_table
 
 ROOT = Path(__file__).resolve().parent.parent
-PALETTE = ROOT / "docs" / "visual-style.csv"
-SHEET = ROOT / "docs" / "visual-style.svg"
+PALETTE = ROOT / "docs" / "look" / "visual-style.csv"
+SHEET = ROOT / "docs" / "look" / "visual-style.svg"
 FONTS = ROOT / "SourceArt" / "UI" / "Fonts"
 SCREENS = ROOT / "docs" / "guides" / "demo-screens"
 ART = ROOT / "SourceArt"
@@ -56,13 +56,13 @@ SAME_SCREEN_COLORS = {
     "Tools/make-ui-wireframes.py": (*READ, "Ink", "Paper", "Panel"),
     "Tools/make-icons.py": READ,
     "Tools/prototype/web/style.css": (*READ, "Ink", "Paper", "Panel"),
-    "docs/settings-and-accessibility.md": READ,
+    "docs/demo/settings-and-accessibility.md": READ,
     "docs/ui/icons.md": ("Normal", "Faint", "Amber", "Good", "Bad"),
-    "docs/visual-style.md": (*READ, "Ink", "Night", "Panel", "Paper", "Scale's digits"),
+    "docs/look/visual-style.md": (*READ, "Ink", "Night", "Panel", "Paper", "Scale's digits"),
     "docs/guides/build-weeks/weeks-10-13.md": ("Scale's digits",),
 }
 SAME_ROOM_COLORS = {
-    "docs/visual-style.md": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Off-white", "Healthy leaf", "Sick leaf", "Burnt tip", "Stem", "Bud",
+    "docs/look/visual-style.md": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Off-white", "Healthy leaf", "Sick leaf", "Burnt tip", "Stem", "Bud",
                              "Dry soil", "Wet soil", "Scale's display"),
     "docs/level/room-lighting.md": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Off-white", "Healthy leaf", "Sick leaf", "Burnt tip"),
     "Tools/preview-lighting.py": ("Old cream", "Dull white", "Worn brown", "Gray-brown", "Healthy leaf", "Stem"),
@@ -71,7 +71,7 @@ SAME_ROOM_COLORS = {
     "docs/guides/build-weeks/weeks-10-13.md": ("Scale's display",),
 }
 # Pages where every color has to be one from the list, besides all of docs/guides/demo-screens.
-ONLY_OURS = ("docs/visual-style.md", "docs/ui/README.md", "docs/ui/icons.md", "docs/settings-and-accessibility.md")
+ONLY_OURS = ("docs/look/visual-style.md", "docs/ui/README.md", "docs/ui/icons.md", "docs/demo/settings-and-accessibility.md")
 # Drawings, which may also use what the script that makes them uses for the room and the notes.
 DRAWN_BY = {"docs/ui/icons.svg": "Tools/make-icons.py", "docs/ui/wireframes/*.svg": "Tools/make-ui-wireframes.py"}
 # Words that lie on the title screen's dark side, which is a picture and not a panel around them.
@@ -88,7 +88,7 @@ def read_palette(path: Path = PALETTE) -> dict[str, dict]:
     palette = {row["Name"]: row for row in read_table(path, "Name", rules=color_problems)}
     needed = {*DARK, *READ, "Ink", "Paper", *(name for names in (*SAME_SCREEN_COLORS.values(), *SAME_ROOM_COLORS.values()) for name in names)}
     if gone := sorted(needed - set(palette)):
-        sys.exit(f"docs/visual-style.csv has no row for {', '.join(gone)}. Other files use {'it' if len(gone) == 1 else 'them'}, so put the row back or rename it there too.")
+        sys.exit(f"docs/look/visual-style.csv has no row for {', '.join(gone)}. Other files use {'it' if len(gone) == 1 else 'them'}, so put the row back or rename it there too.")
     return palette
 
 
@@ -238,7 +238,7 @@ def check(palette: dict[str, dict]) -> list[str]:
         ratio = contrast(hexes[word], ground)
         if ratio < READABLE - 0.05:
             problems.append(f"{word} on {called} has a contrast of {ratio:.1f}, and {READABLE} is the least that can be read easily. "
-                            "Change one of them in docs/visual-style.csv.")
+                            "Change one of them in docs/look/visual-style.csv.")
 
     # Colors that mean different things.
     for a, b in (("Good", "Bad"), ("Good", "Amber"), ("Bad", "Amber"), ("Normal", "Amber"), ("Normal", "Bad"), ("Normal", "Good")):
@@ -251,13 +251,13 @@ def check(palette: dict[str, dict]) -> list[str]:
         text = (ROOT / name).read_text(encoding="utf-8").lower()
         for color in needed:
             if hexes[color].lstrip("#") not in text:
-                problems.append(f"{name} doesn't have {color}, {hexes[color]}. Change it there to match docs/visual-style.csv.")
+                problems.append(f"{name} doesn't have {color}, {hexes[color]}. Change it there to match docs/look/visual-style.csv.")
     for name, needed in SAME_ROOM_COLORS.items():
         text = (ROOT / name).read_text(encoding="utf-8")
         for color in needed:
             if not same_numbers(palette[color], text):
                 r, g, b = (palette[color][c] for c in "RGB")
-                problems.append(f"{name} doesn't have {color} as {r}, {g}, {b}. Change it there to match docs/visual-style.csv.")
+                problems.append(f"{name} doesn't have {color} as {r}, {g}, {b}. Change it there to match docs/look/visual-style.csv.")
 
     known = set(hexes.values())
     for page in [*sorted(SCREENS.glob("*.md")), *(ROOT / name for name in ONLY_OURS)]:
@@ -265,7 +265,7 @@ def check(palette: dict[str, dict]) -> list[str]:
         for number, line in enumerate(text.splitlines(), 1):
             for color in written_colors(line):
                 if color not in known:
-                    problems.append(f"{named(page)}:{number} uses {color}, which isn't in docs/visual-style.csv. Use the nearest color there, or add it.")
+                    problems.append(f"{named(page)}:{number} uses {color}, which isn't in docs/look/visual-style.csv. Use the nearest color there, or add it.")
         if page.parent == SCREENS:
             problems += bare_words(page, text)
     for drawings, script in DRAWN_BY.items():
@@ -283,7 +283,7 @@ def check(palette: dict[str, dict]) -> list[str]:
             problems.append(f"{named(paper)} isn't the SIL Open Font License. Read whether it allows a sold game, and only then add it to SELLABLE in Tools/make-style-sheet.py.")
 
     if not SHEET.is_file() or f"colors {fingerprint()}" not in SHEET.read_text(encoding="utf-8"):
-        problems.append("docs/visual-style.svg was drawn before the colors or fonts changed. Run: python3 Tools/make-style-sheet.py")
+        problems.append("docs/look/visual-style.svg was drawn before the colors or fonts changed. Run: python3 Tools/make-style-sheet.py")
     return problems
 
 

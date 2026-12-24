@@ -37,7 +37,7 @@ In Steamworks, in the browser. Everything here is under your game's page → **E
 
 4. **What Linux it runs in.** Under **Installation → Linux Runtime**, choose **Steam Linux Runtime 4.0**.
 5. **Say that both work:** on the store page's basic information, tick Windows and Linux under the supported systems.
-6. **Cloud saves.** Open **Cloud**. Ask Claude to go through this page with you, with the [plan's list](../builds-and-releases.md#steam) of what to leave out.
+6. **Cloud saves.** Open **Cloud**. Ask Claude to go through this page with you, with the [plan's list](builds-and-releases.md#steam) of what to leave out.
 7. **Publish.** Open the **Publish** tab, click **Prepare for Publishing**, then **Publish to Steam**, and type what it asks. This makes the settings live. It doesn't release the game.
 
 ## Part 3: Set up the upload
@@ -95,7 +95,7 @@ Once, on CachyOS.
 
 **The Windows build:** copy the `Windows` folder from the Windows drive to `~/Dev/Builds/0.2.0/Windows` with a USB stick, and ask Claude to add its depot to the list. Upload both at once, so nobody gets half of a version.
 
-**To go back to an older build,** set it live on the branch again. That's safe for saves as long as it's a [fix build of the same version](../builds-and-releases.md#versions-and-saves).
+**To go back to an older build,** set it live on the branch again. That's safe for saves as long as it's a [fix build of the same version](builds-and-releases.md#versions-and-saves).
 
 ## Part 5: Let testers in
 
@@ -130,7 +130,7 @@ This puts a build on the Deck like a real Steam game, without uploading anything
 
 6. Click **Upload**. On the Deck, the game is in the library as **Devkit Game: Felonious**.
 
-Then check: [the speed](measuring-speed.md#on-a-steam-deck), the text at arm's length, and every screen with the Deck's own buttons (from demo version 6). The [list Valve checks](../settings-and-accessibility.md#steam-deck-when-the-demo-gets-there-stage-4) says what counts.
+Then check: [the speed](measuring-speed.md#on-a-steam-deck), the text at arm's length, and every screen with the Deck's own buttons (from demo version 6). The [list Valve checks](../demo/settings-and-accessibility.md#steam-deck-when-the-demo-gets-there-stage-4) says what counts.
 
 ## If it doesn't work
 
@@ -147,4 +147,4 @@ Then check: [the speed](measuring-speed.md#on-a-steam-deck), the text at arm's l
 
 ---
 
-[← Windows builds](windows-builds.md) · [Builds and releases](../builds-and-releases.md)
+[← Windows builds](windows-builds.md) · [Builds and releases](builds-and-releases.md)

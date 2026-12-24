@@ -8,7 +8,7 @@
 // FRules::bEnabled is false, and every call below returns EResult::Off (or zero)
 // and changes nothing.
 //
-// The design is docs/vehicles.md. In short:
+// The design is docs/design/vehicles.md. In short:
 // - A delivery is an order with a time window. Inside it is on time, for a while
 //   after it is late, and then they give up. What a regular makes of that belongs to
 //   the regulars' memory, which finds each by its row name (TrustEventName).

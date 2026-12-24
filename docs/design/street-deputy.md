@@ -2,7 +2,7 @@
 
 From stage 2 you can walk out of the Halcyon's front door, and some nights somebody else is out there. A second deputy walks Tallow Street, on foot, with a flashlight and nowhere to be. This page says what he sees, what he does about it, and what it costs you.
 
-[Build week 45](guides/build-weeks/weeks-44-47.md#week-45-the-officer-on-tallow-street) builds him, step by step. Its rules came first and most of them are here unchanged. Trying them on the real case file found two holes, and [this page closes both](#what-a-stop-does-to-the-case). Nothing here is in the game yet.
+[Build week 45](../guides/build-weeks/weeks-44-47.md#week-45-the-officer-on-tallow-street) builds him, step by step. Its rules came first and most of them are here unchanged. Trying them on the real case file found two holes, and [this page closes both](#what-a-stop-does-to-the-case). Nothing here is in the game yet.
 
 - [What he's for](#what-hes-for)
 - [One night](#one-night)
@@ -24,7 +24,7 @@ From stage 2 you can walk out of the Halcyon's front door, and some nights someb
 
 ## What he's for
 
-**Cars count heat. The man on foot counts the case.** From version 2 you read the neighborhood's mood by [counting patrol cars](people-at-the-door.md#deputy-coombs-and-the-patrol-cars) from the window. The detective's file has no sign like that. You get [whispers](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short), and some of them are false.
+**Cars count heat. The man on foot counts the case.** From version 2 you read the neighborhood's mood by [counting patrol cars](../demo/people-at-the-door.md#deputy-coombs-and-the-patrol-cars) from the window. The detective's file has no sign like that. You get [whispers](../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short), and some of them are false.
 
 The deputy never is. If he says good evening and walks on, police have nothing much. If his steps start to match yours, they know your name. It's the one honest answer in the game about where you stand, and you have to go outside to get it.
 
@@ -34,7 +34,7 @@ He also gives the street a reason to be a street. Without him the walk to the bu
 
 Half past ten. You're at the window with the lamp off. A man in uniform comes along the brick row, stops at the bus stop and looks up, and for a second his flashlight is on your glass. The curtains are shut. He writes nothing, and walks on.
 
-He crosses. Now you can't see him: [the window never shows your own side of the street](level/studio-layout.md). You know roughly how long he takes over there, so you count, and he comes out on the far side again.
+He crosses. Now you can't see him: [the window never shows your own side of the street](../level/studio-layout.md). You know roughly how long he takes over there, so you count, and he comes out on the far side again.
 
 Tomorrow at six there may be a knock, or so Lenny's cousin says. There's a jar on the table that would be better off somewhere else tonight. You put it down again. You go out with nothing, just to see.
 
@@ -72,7 +72,7 @@ He sees with eyes: from where he is, in front of him, with nothing in between.
 
 **Noticing you takes light. Keeping you in sight doesn't.** Once he follows, the dark between two lamps won't hide you: he knows who he's following. It takes a wall, a dark place, or being 25 m away, for two seconds. Without that rule he'd lose you at the edge of every lamp, and turn to and fro.
 
-**The three dark places** are the ones from [week 43](guides/build-weeks/weeks-39-43.md#part-3-light-and-dark): by the parked cars, the far end of the brick row, and the doorway of the boarded-up house. Stand in one and he walks past, close enough to hear his radio. That's a promise, so it has no exceptions.
+**The three dark places** are the ones from [week 43](../guides/build-weeks/weeks-39-43.md#part-3-light-and-dark): by the parked cars, the far end of the brick row, and the doorway of the boarded-up house. Stand in one and he walks past, close enough to hear his radio. That's a promise, so it has no exceptions.
 
 **A light in your window** is already in the rules. Every hour from ten at night to six in the morning that a lit grow shows, heat counts it (`LightLeakHour`) and the case file gets a patrol's sighting. He's how you see it happen. He never adds a second one, and he only writes in an hour that counted. On nights he isn't out, it was a car, as before.
 
@@ -84,7 +84,7 @@ He sees with eyes: from where he is, in front of him, with nothing in between.
 | **Something shut or ordinary:** a tied trash bag, a cardboard box, groceries, a new lamp in its carton | Asks once: *What's in the bag?* Whatever you answer, he doesn't look inside, and nothing is written down |
 | **Something he can recognize:** buds, a sealed bag, a pre-roll, a plant, the scale | Doesn't need to ask |
 
-Which is which comes from the item's kind, not from a list of its own: `Product` in `DT_CraftItems`, any plant, and the scale. Trimmings in a tied trash bag are trash. They count once, in [the building's bin](../Data/README.md), and never again here.
+Which is which comes from the item's kind, not from a list of its own: `Product` in `DT_CraftItems`, any plant, and the scale. Trimmings in a tied trash bag are trash. They count once, in [the building's bin](../../Data/README.md), and never again here.
 
 **In stage 2 you have no pocket or bag for product.** You hold one thing at a time, and he can see it. Pockets and the backpack come in stage 3 ([where you carry it](vehicles.md#where-you-carry-it)), when [his stop becomes the road's](#from-stage-3). If stage 2 ever gets a way to hide product on you, this page has to change. A stop could never find it.
 
@@ -121,7 +121,7 @@ These come from the real case file and its tables (`Data/Law`), tried in a small
 
 - **He takes what he saw.** The order is the one a stop on the road already uses: `RecordEvidence` with `PlainView`, then `ResolveSearch` on the basis `PlainView` with the grams, the scale and the cash beside them, then `Arrest`. The bag leaves the world and goes into the file. Product in your hands is then always an arrest, with a charge that says why: possession for a bag, the same with intent if the scale is with it, cultivation for a plant.
 - **He only arrests for something he can name.** `Arrest` holds nobody it can't charge, so he says good night, and the detective goes on waiting for a warrant. That covers empty hands at probable cause. It also covers a scale by itself: he keeps it, the file grows, and you go home, because owning a scale isn't a crime.
-- **A clean stop is never a search.** Don't call `ResolveSearch` for it. An empty search cuts the case by 30%, and that's for [a home they turned over](guides/build-weeks/weeks-44-47.md#week-46-the-warrant), not for a question on the sidewalk.
+- **A clean stop is never a search.** Don't call `ResolveSearch` for it. An empty search cuts the case by 30%, and that's for [a home they turned over](../guides/build-weeks/weeks-44-47.md#week-46-the-warrant), not for a question on the sidewalk.
 
 ### Decided: no charge, no arrest
 
@@ -129,7 +129,7 @@ The director picked it on a card on 23 December 2026: police don't arrest anybod
 
 ## His hours and his round
 
-**From ten to two.** Ten is when a light in the window starts to count, so when he writes, something was written. It's also after the last customer's usual hour and after [Deputy Coombs's knocks](people-at-the-door.md#deputy-coombs-and-the-patrol-cars), so the two are never about at once.
+**From ten to two.** Ten is when a light in the window starts to count, so when he writes, something was written. It's also after the last customer's usual hour and after [Deputy Coombs's knocks](../demo/people-at-the-door.md#deputy-coombs-and-the-patrol-cars), so the two are never about at once.
 
 **Not every night.** The server decides at ten, from the run's seed and the day, so loading a save can't change it.
 
@@ -139,7 +139,7 @@ The director picked it on a card on 23 December 2026: police don't arrest anybod
 | Reasonable suspicion | 60% | About 17 |
 | Probable cause | 85% | About 24 |
 
-**His round** is the eight points from [week 43](guides/build-weeks/weeks-39-43.md#part-2-the-patrols-route), at 1.2 m a second, the same as Deputy Coombs in the hallway. The numbers below come from a rough sketch of the street, not from the level. Expect two to three real minutes a round, with his stops. The route you place in week 43 decides.
+**His round** is the eight points from [week 43](../guides/build-weeks/weeks-39-43.md#part-2-the-patrols-route), at 1.2 m a second, the same as Deputy Coombs in the hallway. The numbers below come from a rough sketch of the street, not from the level. Expect two to three real minutes a round, with his stops. The route you place in week 43 decides.
 
 - He's on the far sidewalk nearly half the time, where you can watch him.
 - He's on your side, where you can't, for two fifths of it. Start with six seconds at your front steps, looking at the door.
@@ -169,7 +169,7 @@ One table, `DT_PatrolRules` in `Data/Law`, with one row, `Stage2`. Week 45 makes
 | `StopsPerNight` | 1 | For the whole street, not for each player |
 | `bFirstFollowOnlyWatches` | true | The first follow in a case never ends in a stop |
 
-`FollowSpeedShare` is a share and not a speed because the player's walking speed [isn't picked yet](level/studio-layout.md#decisions-for-the-director). At 3.5 m a second he's 15 m behind you, and 25 m behind after 19 seconds and 67 m.
+`FollowSpeedShare` is a share and not a speed because the player's walking speed [isn't picked yet](../level/studio-layout.md#decisions-for-the-director). At 3.5 m a second he's 15 m behind you, and 25 m behind after 19 seconds and 67 m.
 
 **In the save,** next to each player's case file: the day he last stopped them, the day he's certain to be back, and the case number of their first follow. Where he's standing isn't saved. After a load he starts his round again.
 
@@ -202,10 +202,10 @@ Ordinary dark still has to show shapes on a dim screen: week 43 checks it at bot
 ## What he never does
 
 - **He never goes by who somebody is.** Not a face, a coat, a body or the hour. He has two reasons, and both are things you did: police know your name, or he can see what you're holding.
-- **He never counts your customers.** Visitors already reach the case as a neighbor's tip, through [DT_CaseFeeds](../Data/Law/DT_CaseFeeds.csv). He'd count them twice, and that would feel like a cheat. They walk past him, and he says good evening to them too. If one arrives while he's at your steps, they could wait at the bus stop, as they wait on the stairs for Deputy Coombs.
+- **He never counts your customers.** Visitors already reach the case as a neighbor's tip, through [DT_CaseFeeds](../../Data/Law/DT_CaseFeeds.csv). He'd count them twice, and that would feel like a cheat. They walk past him, and he says good evening to them too. If one arrives while he's at your steps, they could wait at the bus stop, as they wait on the stairs for Deputy Coombs.
 - **He never searches a bag, a pocket or your home** in this stage. See [stage 3](#from-stage-3).
 - **He never lies to you, and refusing is never held against you.**
-- **He never shows how police work.** He walks, looks, asks and writes, at the level of a news report and no closer. [Rule 10](content-rules.md) covers what players do as well: standing in the dark works because it's a game's dark place, not because it's advice.
+- **He never shows how police work.** He walks, looks, asks and writes, at the level of a news report and no closer. [Rule 10](../content-rules.md) covers what players do as well: standing in the dark works because it's a game's dark place, not because it's advice.
 
 ## Who he is
 
@@ -232,12 +232,12 @@ And one for the night it goes wrong, before [the arrest](after-the-arrest.md) ta
 | --- | --- |
 | **Heat** | He raises none. A light in the window counts once, whoever saw it |
 | **The case file** | He's the one sign that follows the case's line exactly. He adds something only when he recognizes what you hold |
-| **The knock** | At the chain [something can be seen and nothing taken](guides/build-weeks/weeks-44-47.md#week-44-the-file). It's only an arrest when there's something to charge, so the file is never emptied for free ([decided](#decided-no-charge-no-arrest)) |
+| **The knock** | At the chain [something can be seen and nothing taken](../guides/build-weeks/weeks-44-47.md#week-44-the-file). It's only an arrest when there's something to charge, so the file is never emptied for free ([decided](#decided-no-charge-no-arrest)) |
 | **After the arrest** | A stop that ends badly goes to booking, like any other. The clue for a patrol's sighting says *stand where the car was*. On nights he was out, that's the bus stop, and the line needs a second version |
-| **Out on bail** | A new file starts at zero, so he walks past you again. On supervised release your curfew is ten o'clock. If he sees you outside after that, the server calls `BreakRule` with `Curfew`. That isn't a sure report. The curfew's row in [DT_Conditions](../Data/Custody/DT_Conditions.csv) counts it 40 times in 100 (`NoticedPercent`), and at most once a calendar day. One that counts is a strike. He goes home at two, so he only sees the first half of your curfew |
+| **Out on bail** | A new file starts at zero, so he walks past you again. On supervised release your curfew is ten o'clock. If he sees you outside after that, the server calls `BreakRule` with `Curfew`. That isn't a sure report. The curfew's row in [DT_Conditions](../../Data/Custody/DT_Conditions.csv) counts it 40 times in 100 (`NoticedPercent`), and at most once a calendar day. One that counts is a strike. He goes home at two, so he only sees the first half of your curfew |
 | **Nerve** | A follow is a close call, about as bad as a patrol car slowing down. One more row in `Data/Nerve`, and not needed for week 45 |
-| **Mitch** | Every real customer looks at their shoes when they pass him. [Mitch nods](people-at-the-door.md). A second chance to notice, for one row of data |
-| **The deputy test** | [That hour](proposals/solo-cop-career.md) is about two doors, not the street. Teague isn't in it |
+| **Mitch** | Every real customer looks at their shoes when they pass him. [Mitch nods](../demo/people-at-the-door.md). A second chance to notice, for one row of data |
+| **The deputy test** | [That hour](../proposals/solo-cop-career.md) is about two doors, not the street. Teague isn't in it |
 
 ## From stage 3
 
@@ -251,7 +251,7 @@ And one for the night it goes wrong, before [the arrest](after-the-arrest.md) ta
 
 ## Building him
 
-It fits [build week 45](guides/build-weeks/weeks-44-47.md#week-45-the-officer-on-tallow-street). What this page adds is about a day: recognizing what's in your hands, taking it, trying the arrest on a copy, the first follow and the test command.
+It fits [build week 45](../guides/build-weeks/weeks-44-47.md#week-45-the-officer-on-tallow-street). What this page adds is about a day: recognizing what's in your hands, taking it, trying the arrest on a copy, the first follow and the test command.
 
 1. **He walks, and he looks up.** His round, his hours, the flashlight. `fa.PatrolNow` sends him out. *Done when* you can tell from the window where he's looking, and `fa.Case` shows the same number of sightings with him and without him.
 2. **He follows.** Eyes, the dark places, giving up. *Done when* testers find a dark place without being told, and nobody who keeps walking is ever caught.

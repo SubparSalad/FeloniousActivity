@@ -599,7 +599,7 @@ def write_report(path, levers, values, results, data_problems, players, descript
           "(or how short the jar was). \"First sale\" is the real minutes of play before the first sale in a typical week, "
           "and before the first sale from the player's own harvest when that comes later (the stash jar sells first); "
           "sleeping skips time, so a player who goes to bed early gets there in fewer minutes. "
-          f"The targets come from [the demo build order](../one-room-demo.md): {targets['FirstSaleDay']['means'][0].lower()}"
+          f"The targets come from [the demo build order](../demo/one-room-demo.md): {targets['FirstSaleDay']['means'][0].lower()}"
           f"{targets['FirstSaleDay']['means'][1:-1]}, {targets['OwnSaleRealMinutes']['means'][0].lower()}"
           f"{targets['OwnSaleRealMinutes']['means'][1:-1]}, and a first rent that is tight but payable.")
     write("")

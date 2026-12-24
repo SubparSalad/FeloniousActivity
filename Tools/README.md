@@ -47,7 +47,7 @@ python3 -m http.server 8000 \
 | `python3 Tools/check-loaders.py` | Loads every data table with the game's own loaders and says what they refuse. |
 | `python3 Tools/check-data.py` | Checks every cell of the data tables and says what to fix ([how to read it](../docs/guides/changing-numbers.md)). |
 | `python3 Tools/check-docs.py` | Checks that the docs' links, file names and headings still match the repository. |
-| `python3 Tools/check-text.py` | Checks that player text can be [translated](../docs/translation.md) later, and `--count` also counts its words. |
+| `python3 Tools/check-text.py` | Checks that player text can be [translated](../docs/translation/README.md) later, and `--count` also counts its words. |
 | `python3 Tools/check-structs.py` | Checks that the data tables fit the C++ code Unreal will read them with. |
 | `python3 Tools/check-saves.py` | Checks that nothing the simulation remembers is missing from the save. |
 | `python3 Tools/check-unreal.py` | Checks the C++ written for Unreal without needing Unreal, using [stand-in headers](unreal-stubs/README.md). |
@@ -63,11 +63,11 @@ Several of these play systems that are written and tested, then switched off unt
 | `bash Tools/balance-sweep.sh` | Plays the first week with each main number changed and reports [what it does](../docs/balance/week-one.md). |
 | `bash Tools/cut-sweep.sh` | Plays two weeks of the grower's cut and reports [its two price targets](../docs/balance/grower-cut.md). |
 | `bash Tools/long-game.sh` | Plays eleven months as six kinds of player and reports [where the economy breaks](../docs/balance/long-game.md). |
-| `python3 Tools/pacing.py` | Works out how many real hours the [climb from a broke start](../docs/progression.md) takes. |
-| `python3 Tools/caught.py` | Works out what happens [after an arrest](../docs/after-the-arrest.md), to check that getting caught stays fair. |
-| `python3 Tools/turf.py` | Plays twelve weeks beside each [rival crew](../docs/rivals.md) and shows what each answer costs. |
-| `python3 Tools/products.py` | Shows what each [invented product](../docs/products.md) is good and bad for, from its numbers. |
-| `python3 Tools/fronts.py` | Plays twelve weeks of owning [the laundromat](../docs/fronts.md) and shows what each way of running it earns. |
+| `python3 Tools/pacing.py` | Works out how many real hours the [climb from a broke start](../docs/design/progression.md) takes. |
+| `python3 Tools/caught.py` | Works out what happens [after an arrest](../docs/design/after-the-arrest.md), to check that getting caught stays fair. |
+| `python3 Tools/turf.py` | Plays twelve weeks beside each [rival crew](../docs/design/rivals.md) and shows what each answer costs. |
+| `python3 Tools/products.py` | Shows what each [invented product](../docs/design/products.md) is good and bad for, from its numbers. |
+| `python3 Tools/fronts.py` | Plays twelve weeks of owning [the laundromat](../docs/design/fronts.md) and shows what each way of running it earns. |
 
 ## Words, story and cast
 
@@ -101,7 +101,7 @@ Several of these play systems that are written and tested, then switched off unt
 | `python3 Tools/make-storyboard.py` | Checks the [trailer's](../docs/marketing/trailer.md) shot list and draws it as a storyboard. |
 | `python3 Tools/make-studio-plan.py` | Checks the studio's [floor plan](../docs/level/studio-layout.md) and redraws it after you move something. |
 | `python3 Tools/make-world-map.py` | Checks [the town](../docs/world/README.md) past the one-room demo and redraws its maps. |
-| `python3 Tools/make-style-sheet.py` | Checks the game's colors and redraws [the color sheet](../docs/visual-style.svg) after you change one. |
+| `python3 Tools/make-style-sheet.py` | Checks the game's colors and redraws [the color sheet](../docs/look/visual-style.svg) after you change one. |
 | `python3 Tools/make-ui-wireframes.py` | Redraws the gray-box pictures of every [screen](../docs/ui/README.md). |
 | `python3 Tools/make-icons.py` | Draws [version one's icons](../docs/ui/icons.md) from code, and `--check` only checks them. |
 | `python3 Tools/draw-screens.py` | Draws the demo's screens from [the build guides](../docs/guides/demo-screens/README.md) and finds words that don't fit. |
@@ -151,8 +151,8 @@ Several of these play systems that are written and tested, then switched off unt
 | `bash Tools/test-unreal.sh` | Runs the [tests inside Unreal](../docs/guides/tests-in-unreal.md) and says which failed and why. |
 | `bash Tools/package-game.sh` | Packages a build that [runs without the editor](../docs/guides/making-a-build.md), with `--shipping` to give away. |
 | `python3 Tools/measure-speed.py ~/Dev/Builds/0.1.0` | Plays that build, records how fast it runs and [judges it](../docs/guides/measuring-speed.md). |
-| `python3 Tools/versions.py` | Says what the next [build](../docs/builds-and-releases.md) can be called, and checks version and save format agree. |
-| `python3 Tools/stretch-text.py Game.po` | Fills Unreal's translation file with stretched text, to [find what would break](../docs/translation.md). |
+| `python3 Tools/versions.py` | Says what the next [build](../docs/guides/builds-and-releases.md) can be called, and checks version and save format agree. |
+| `python3 Tools/stretch-text.py Game.po` | Fills Unreal's translation file with stretched text, to [find what would break](../docs/translation/README.md). |
 
 <details>
 <summary><b>Helpers that the scripts above use</b></summary>

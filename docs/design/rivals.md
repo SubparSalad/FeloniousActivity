@@ -2,7 +2,7 @@
 
 Who else sells in Corvale, how you compete with them for customers and blocks, what a fight looks like in a game about evidence, and how all of it works with friends. Numbers like #203 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y); O numbers are decisions in the economy design.
 
-**Status: the first crew's rules are built and switched off until stage 3.** That is the three stage 3 rows of [the build order](#build-order), as tested C++ with nothing on screen yet ([how it works, in short](../Plugins/FeloniousSim/README.md#how-the-first-rival-crew-works-in-short)). Everything from Update 1 on is design. Stages 1 and 2 use none of it, and the demo only teases it, with the index card in [the demo script](story/demo-script.md#rival_note): *THIS BUILDING IS SPOKEN FOR.* The first rival arrives in stage 3, and every part below names its release. The numbers live in the tables in [`Data/Rivals/`](../Data/Rivals/README.md), and `Tools/turf.py` plays twelve weeks beside each crew to check them.
+**Status: the first crew's rules are built and switched off until stage 3.** That is the three stage 3 rows of [the build order](#build-order), as tested C++ with nothing on screen yet ([how it works, in short](../../Plugins/FeloniousSim/README.md#how-the-first-rival-crew-works-in-short)). Everything from Update 1 on is design. Stages 1 and 2 use none of it, and the demo only teases it, with the index card in [the demo script](../story/demo-script.md#rival_note): *THIS BUILDING IS SPOKEN FOR.* The first rival arrives in stage 3, and every part below names its release. The numbers live in the tables in [`Data/Rivals/`](../../Data/Rivals/README.md), and `Tools/turf.py` plays twelve weeks beside each crew to check them.
 
 ## The short version
 
@@ -38,7 +38,7 @@ Who else sells in Corvale, how you compete with them for customers and blocks, w
 | **A splinter crew** | Whoever is loudest this week | What a fallen boss left behind | **Desperate.** Broke, bold and careless. Two of them share the old crew's blocks and rarely last long (#125). | Update 3 |
 | **The Bellwether Club** | Fred Askew, 71 | The Bellwether Social Club, downtown | **Tax.** They haven't sold a thing in twenty years. Everybody who does pays them. | Update 4 |
 
-**The first one is already in the story.** The demo's index card is neat block capitals, tells you to *finish your little semester*, and makes Plumber go quiet, because he knows who has neat handwriting. That's Billie Marsh, a former student of Plumber's who runs her mother's dry cleaning shop and writes a threat the way she writes a ticket. Who she is, why she does it and how it goes is in [the rival crews' story](story/rival-story.md), with a face and a voice for each of the other bosses.
+**The first one is already in the story.** The demo's index card is neat block capitals, tells you to *finish your little semester*, and makes Plumber go quiet, because he knows who has neat handwriting. That's Billie Marsh, a former student of Plumber's who runs her mother's dry cleaning shop and writes a threat the way she writes a ticket. Who she is, why she does it and how it goes is in [the rival crews' story](../story/rival-story.md), with a face and a voice for each of the other bosses.
 
 **Each crew keeps real books.** A crew has cash, a margin, fixed costs and people. A move costs money, so a broke crew can't make one, and a crew that stays broke for two weeks folds. The economy design asks for this (NPC gangs run real books), and it means you can beat a rival by outlasting them.
 
@@ -50,7 +50,7 @@ Every in-game day about 6 in 100 customers on a block shop around. The rest text
 2. **Price,** squared. Selling 25% under the usual price makes you about 1.8 times as likely to be picked.
 3. **Reliability,** squared. Late, light or out of stock costs you more than a dollar on the price ever will.
 
-So the way to take customers from the Twofers (60% reliable) is to turn up. The way to take them from the Pressers (90%) is much slower. Named regulars like Kai use the trust they already have ([M7](mechanics/07-regulars-keep-a-diary.md)) in place of the dice: a rival can court them, and a regular who trusts you over 70 shows you the text instead of answering it.
+So the way to take customers from the Twofers (60% reliable) is to turn up. The way to take them from the Pressers (90%) is much slower. Named regulars like Kai use the trust they already have ([M7](../mechanics/07-regulars-keep-a-diary.md)) in place of the dice: a rival can court them, and a regular who trusts you over 70 shows you the text instead of answering it.
 
 ## Turf
 
@@ -58,7 +58,7 @@ So the way to take customers from the Twofers (60% reliable) is to turn up. The 
 
 > **Your turf on a block** = your share of its sales over the last 14 in-game days, plus up to a fifth more for people you've posted there, plus up to a tenth more for respect.
 
-If a block's shares pass 100% together, everyone's is scaled down to fit. Posted people count from Update 2, and the crew design decides how much each one is worth: a street seller 1, a lookout half. Two points on a block give the whole bonus. A block is one of the 24 on [the town map](world/README.md), such as `Calder_Market`.
+If a block's shares pass 100% together, everyone's is scaled down to fit. Posted people count from Update 2, and the crew design decides how much each one is worth: a street seller 1, a lookout half. Two points on a block give the whole bonus. A block is one of the 24 on [the town map](../world/README.md), such as `Calder_Market`.
 
 | Your share | The notebook says | What it gives you | What it costs | Release |
 | --- | --- | --- | --- | --- |
@@ -107,7 +107,7 @@ A crew keeps two numbers about you, as in the economy design. **Grudge** grows b
 
 | Step | What you see | What you can do | Release |
 | --- | --- | --- | --- |
-| **They know your name** | A new face at the bus stop, twice. Maybe a buyer who asks too much: the Rival Scout of [M5](mechanics/05-who-sent-you.md). | Nothing needed | Stage 3 |
+| **They know your name** | A new face at the bus stop, twice. Maybe a buyer who asks too much: the Rival Scout of [M5](../mechanics/05-who-sent-you.md). | Nothing needed | Stage 3 |
 | **A notice** | A card, a text, or a very polite stranger. It says whose block this is. | Slow down, keep going, or ask who wrote it | Stage 3 |
 | **A warning** | The second message knows something: a regular's name, or when you go to bed | Ask for a sit-down, keep to your side, or carry on. Small moves start. | Stage 3 |
 | **Terms** | A number, a day of the week and a place to bring it | Pay, bargain, offer something else, or say no | Update 1 |
@@ -184,7 +184,7 @@ Four new kinds of evidence come with this: a rival's tip, a rival's statement, b
 
 ## Twelve weeks beside each crew
 
-`python3 Tools/turf.py` plays 120 runs of twelve in-game weeks for each crew and each way of answering it, on the blocks of [the town map](world/README.md). The player is the ladder's delivery dealer, arriving with about a fifth of a neighborhood's customers. The money is what that neighborhood adds: people spend $8,074 a week around Calder, $4,753 in Ropewalk and $2,588 in Pellmoor. Each cell shows what you keep and where your case peaks; 20 is reasonable suspicion and 50 is probable cause.
+`python3 Tools/turf.py` plays 120 runs of twelve in-game weeks for each crew and each way of answering it, on the blocks of [the town map](../world/README.md). The player is the ladder's delivery dealer, arriving with about a fifth of a neighborhood's customers. The money is what that neighborhood adds: people spend $8,074 a week around Calder, $4,753 in Ropewalk and $2,588 in Pellmoor. Each cell shows what you keep and where your case peaks; 20 is reasonable suspicion and 50 is probable cause.
 
 <!-- turf:ordinary -->
 | Your answer | The Pressers, Stage3 | The Pressers, Update1 | The Twofers, Update1 | The Carpool, Update2 |
@@ -248,7 +248,7 @@ At the default 48-minute day a week is about 5.6 hours of play, so the first not
 Everything here is a plain C++ model with no Unreal in it, like the plant and the case file, so it can play 100 days in a test. For stage 3 that's `RivalModel`, which holds the shares, the crew's books, grudge, respect and the current step, and `RivalStreet`, which joins it to the regulars, the sales and the landlord. It plays one crew. The points about crews' cases, posted people and crew offers come with their releases.
 
 - **It steps once per in-game hour for sales and once a day for decisions** (at 10:00, `DecisionHour`), on the server only. 24 blocks and six crews is a few hundred numbers.
-- **It runs without the player.** Crews sell, get raided and fold whether or not you're near. That also makes a crew the kind of suspect the [solo cop proposal](proposals/solo-cop-career.md) needs: somebody with a business of their own who leaves the same evidence you do.
+- **It runs without the player.** Crews sell, get raided and fold whether or not you're near. That also makes a crew the kind of suspect the [solo cop proposal](../proposals/solo-cop-career.md) needs: somebody with a business of their own who leaves the same evidence you do.
 - **Each crew gets a case of its own** from the existing case file code. The new piece is the detective's morning: pick the strongest open case, and only that one gets confirmations and warrants.
 - **It asks the crew model** whether someone who gets an offer leaves, and adds up who is posted on each block.
 - **It saves** the shares' 14 daily buckets per block, each crew's cash, step, grudge, respect and running deal, and any sign already shown, so reloading never cancels a robbery.
@@ -259,7 +259,7 @@ Everything here is a plain C++ model with no Unreal in it, like the plant and th
 
 ## Build order
 
-One feature at a time, each with a test. Sizes are guesses in build weeks for one person, to show what each line on the [roadmap](roadmap.md) costs.
+One feature at a time, each with a test. Sizes are guesses in build weeks for one person, to show what each line on the [roadmap](../roadmap.md) costs.
 
 | Release | Build | Done when | Size |
 | --- | --- | --- | --- |
@@ -278,7 +278,7 @@ If stage 3 runs late, build only the first row. Customers who choose make the ne
 
 ## Data tables
 
-All in [`Data/Rivals/`](../Data/Rivals/README.md), where every column is explained.
+All in [`Data/Rivals/`](../../Data/Rivals/README.md), where every column is explained.
 
 | Table | What it holds |
 | --- | --- |
@@ -308,7 +308,7 @@ T1 is decided. The others have a recommendation, and the tables already follow i
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| T1 | Put rivals on the roadmap, starting in stage 3? | **Decided on 21 December 2026: yes, from stage 3.** The [roadmap](roadmap.md) has one quiet crew in stage 3, and more crews in updates 1 and 2. Stage 3 grew by a month to fit it, so stage 4 now starts in month 26. |
+| T1 | Put rivals on the roadmap, starting in stage 3? | **Decided on 21 December 2026: yes, from stage 3.** The [roadmap](../roadmap.md) has one quiet crew in stage 3, and more crews in updates 1 and 2. Stage 3 grew by a month to fit it, so stage 4 now starts in month 26. |
 | T2 | One detective for the whole town in solo and co-op, so being second protects you? | Yes. It's what makes a rival worth keeping. |
 | T3 | No gunfights before Later? | Yes. Robbery is as far as Update 1 goes. |
 | T4 | The five crews and their names | Keep them |

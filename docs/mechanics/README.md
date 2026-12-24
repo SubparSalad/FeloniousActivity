@@ -39,7 +39,7 @@ On 22 December 2026 five more ideas were put to the director as one line each, M
 **Before any of the four is picked:**
 
 - **M11** is close to two ideas you already have: 383 in the 500-idea list (day-job shifts as short hands-on minigames) and version 5's part-time job (#108). It also isn't needed to stop the evictions around day 18. [The economy test](../balance/long-game.md#which-systems-matter) fixes those with day work that already has a row, `OddJob` in `DT_DefenseWork`. What M11 would add is the hands-on shifts and what they open.
-- **M13** needs a date that is at least one grow away. At the full game's pace the fastest strain's first crop is ready on day 21 ([two pacings](../progression.md#two-pacings)), so "two weeks out", as the idea was first written, can't be met by a grow started for the order.
+- **M13** needs a date that is at least one grow away. At the full game's pace the fastest strain's first crop is ready on day 21 ([two pacings](../design/progression.md#two-pacings)), so "two weeks out", as the idea was first written, can't be met by a grow started for the order.
 - **M14** is close to 404 (a weekly demo challenge) and 718 (a 30-day challenge mode) in the 500-idea list. Pick one of the three, not all.
 - **M15** lands in version 2, and so in stage 2, which has no weeks to spare. See the sums below.
 - **M11 and M13** both land in stage 3, the fullest stage. Take one there at most.
@@ -114,7 +114,7 @@ If you keep them all, they slot into the demo versions like this, each in the ve
 1. **Version one, only if feature 9 has room:** M1. If it doesn't, M1 moves to version 4 and nothing else changes.
 2. **Version 2:** M2, M3 and M4 together. They are the same story told three ways (smell reaches a nose, the nose talks, the talk brings a knock), and together they pass version 2's test: *a player who gets caught can say what gave them away.* M5 for Mitch, and the first slice of M9.
 3. **Version 3:** M6 and M7, which together pass version 3's test, and the rest of M5.
-4. **Version 4:** M8's time card and first rung, the outlet timer. The timer itself now comes earlier, with [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator), so M8 starts from its time card.
+4. **Version 4:** M8's time card and first rung, the outlet timer. The timer itself now comes earlier, with [the grower's cut](../demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator), so M8 starts from its time card.
 5. **Version 5:** the rest of M9, and M10's single lie to Mom.
 6. **Version 6:** M12, once the endings are in.
 
@@ -132,7 +132,7 @@ An earlier version of this page said that every mechanic fits inside a version t
 | 5 | About 8 | The rest of M9, M10's one lie | Up to 1 | Stage 3 |
 | 6 | About 6 | M12 | 1, or 1.5 with all three endings | Stage 4: 52 weeks, 43.5 planned, so this one fits |
 
-All of them together come to about 10 to 15 extra weeks before Early Access, in a plan that already holds 142.7 weeks of work for 126 weeks. That count is from before [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) was decided on 23 December 2026. The cut adds about 12 build weeks of its own after version one, and the dates will be counted again when it's planned, so the weeks get tighter, not looser.
+All of them together come to about 10 to 15 extra weeks before Early Access, in a plan that already holds 142.7 weeks of work for 126 weeks. That count is from before [the grower's cut](../demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) was decided on 23 December 2026. The cut adds about 12 build weeks of its own after version one, and the dates will be counted again when it's planned, so the weeks get tighter, not looser.
 
 **Version 2 is the one to watch.** M2 to M5 would make it more than half as long again, in a stage with no weeks to spare, and M15 would add a week more. Version 2 already has a plain form of each of them: smell in the hallway (#231), the neighbor (#165), thirty seconds to hide (#273) and the undercover buyer (#34). So none of the four is needed to pass version 2's test. I'd decide them at the fun check, one at a time, and add one only where the plain form tests flat.
 

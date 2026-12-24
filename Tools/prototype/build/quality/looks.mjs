@@ -1,4 +1,4 @@
-// How the screens look: A7, T3, U1 to U5, X1, R4 and R5 of docs/mobile-quality.md.
+// How the screens look: A7, T3, U1 to U5, X1, R4 and R5 of docs/browser/mobile-quality.md.
 //
 // One tour through about 35 screens, taken three times over (a 390 x 844 phone, a small one, and
 // the largest Text size), reads sizes, colors, cut-off words, covered buttons and touch areas
@@ -523,7 +523,7 @@ export const measures = {
 
   U1: async ({ lab, repo }) => {
     // The three names come from the style guide's table of fonts.
-    const guide = readFileSync(join(repo, 'docs/visual-style.md'), 'utf8').split('## Fonts')[1].split('###')[0];
+    const guide = readFileSync(join(repo, 'docs/look/visual-style.md'), 'utf8').split('## Fonts')[1].split('###')[0];
     const named = [...guide.matchAll(/^\| \*\*(.+?)\*\*/gm)].map((m) => m[1]);
     if (named.length !== 3) return result(null, `The style guide's table of fonts names ${named.length} fonts, not 3: check the measure.`);
     const phone = await lab.phone();

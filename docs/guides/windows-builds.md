@@ -1,6 +1,6 @@
 # Windows builds
 
-Unreal can't package this game for Windows on Linux ([why](../builds-and-releases.md#linux-and-windows)). So the Windows version is made on a second drive in your PC, with Windows 11 on it. CachyOS stays where it is, and stays the place where you make the game.
+Unreal can't package this game for Windows on Linux ([why](builds-and-releases.md#linux-and-windows)). So the Windows version is made on a second drive in your PC, with Windows 11 on it. CachyOS stays where it is, and stays the place where you make the game.
 
 **When:** before the first Windows build goes to a friend, roughly months 3 to 9. Not for the fun check: testers can play on your PC or a Steam Deck.
 
@@ -148,4 +148,4 @@ Good for a quick look, not instead of testing on Windows. Steam's Proton runs it
 
 ---
 
-[← Making a build](making-a-build.md) · [Builds and releases](../builds-and-releases.md) · [Steam builds →](steam-builds.md)
+[← Making a build](making-a-build.md) · [Builds and releases](builds-and-releases.md) · [Steam builds →](steam-builds.md)

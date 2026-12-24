@@ -1618,7 +1618,7 @@ SIM_TEST("the same seed plays the same week; another seed moves the order times"
 
 SIM_TEST("seed to rent: a well-kept first plant pays the first rent; a neglected one can't")
 {
-	// The tuning target in docs/one-room-demo.md: the first sale inside the first
+	// The tuning target in docs/demo/one-room-demo.md: the first sale inside the first
 	// 30 to 45 minutes of play, and a first rent that is tight but payable.
 	const int Runs = 100;
 	for (const FGrowerStyle* Style : { &WellKept, &Careless, &Neglected })

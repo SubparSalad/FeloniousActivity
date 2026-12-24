@@ -1,5 +1,5 @@
 /* The interface kit: what every screen shares. So far that is the game's own three fonts, one voice
-   each (docs/visual-style.md, "Fonts"): Inter is the game's, JetBrains Mono is the landlord's and
+   each (docs/look/visual-style.md, "Fonts"): Inter is the game's, JetBrains Mono is the landlord's and
    machines', and Caveat Brush is Ash's hand. style.css asks for the first two as --ui and --mono.
    The files are in fonts/, each with its license beside it. */
 

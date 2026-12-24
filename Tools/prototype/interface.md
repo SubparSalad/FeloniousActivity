@@ -20,7 +20,7 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | --- | --- |
 | `rules` | The numbers and lines that never change during a run: see [Rules](#rules). |
 | `tables` | Reads every table again, for a page that has [changed some of their numbers](#the-sandboxs-numbers). The game that was on is over. Answers like `rules`. |
-| `new <seed> <tester> [phone]` | Starts day 1, by the newest rules (`NewRunPreset` in `core/World.h`), and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. With `phone` on the end it plays by the `Phone` row instead: those rules at [a phone's pace](../../docs/mobile-game.md#the-phones-pace). Answers with a [reply](#the-reply). |
+| `new <seed> <tester> [phone]` | Starts day 1, by the newest rules (`NewRunPreset` in `core/World.h`), and a new sitting's log. `seed` is a whole number; the same seed plays the same week. `tester` is a label such as `P1`, letters and digits only, never a name. With `phone` on the end it plays by the `Phone` row instead: those rules at [a phone's pace](../../docs/browser/mobile-game.md#the-phones-pace). Answers with a [reply](#the-reply). |
 | `resume <save>` | Continues from a save made by `save`, by the rules that run was started with, and starts a new sitting's log. A reply. One that can't be opened leaves the game that was on as it is. Rules this page doesn't know are refused with `NewerSave`. |
 | `tick <ms>` | Real milliseconds since the last tick. A reply. |
 | `view` | The whole [view](#the-view), changing nothing. |
@@ -30,7 +30,7 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | `book <text>` | Adds a book kept earlier to the run that's on: stickers, names and counts, nothing counted twice, but not the book's streak. A reply, refused with `BadSave` or `NewerSave`, and nothing changes. |
 | `book new <text>` | The same for a run just started, which also takes the book's streak. |
 | `sandbox` | This run plays by other numbers than the game's own, so it earns no stickers. A reply. |
-| `cross` | What you harvest in this sitting counts as a cross you bred yourself, so its first bag asks for a name. A reply. The page never sends it: it's how the tests reach the naming box until [breeding](../../docs/mobile-game.md#the-slices) (step B7) is built. |
+| `cross` | What you harvest in this sitting counts as a cross you bred yourself, so its first bag asks for a name. A reply. The page never sends it: it's how the tests reach the naming box until [breeding](../../docs/browser/mobile-game.md#the-slices) (step B7) is built. |
 | `log` | `{"log":"..."}`: this sitting's [session log](../../docs/playtest/session-log.md). |
 | `state` | `{"state":{"Plant:Pot1":"...","Batch:Tray1":"...","Money":"...","Bags:Shelf":"..."}}`: the save sections the session log starts from, as hexadecimal, for the test that replays the log. Compare them right after a `wake`, where the log's last line is the game's last minute. `Orders` holds a running sum that a replay adds up in bigger steps, so its last digit may differ. |
 | `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health, and what each regular has told about themselves: `told`, `stepsTold` of `steps`, `nextStep`, and the `toldDay` of the last one), for a designer's readout and for the test. |
@@ -106,7 +106,7 @@ Every action is one line. Words are separated by single spaces.
 | `count` | Count the jar. The total comes back as a cue. | |
 | `sleep` | Lie down. The night passes, the game saves, and the phase becomes `summary`. | |
 | `wake` | Leave the summary. The next morning starts. | `NotAsleep` |
-| `saw <what> <which>` | The page tells the core what the player has just been shown, for [the strip's lessons](../../docs/mobile-game.md#the-strip-in-the-growers-cut). `saw line Look` or `saw line Price`: the strip has said that lesson. `saw bud stash` or `saw bud own`: a close look at the stash jar, or at bud of your own. `saw prices`: the price page is open. Nothing in the room changes by it, and it lets go of nothing. | `Unknown` |
+| `saw <what> <which>` | The page tells the core what the player has just been shown, for [the strip's lessons](../../docs/browser/mobile-game.md#the-strip-in-the-growers-cut). `saw line Look` or `saw line Price`: the strip has said that lesson. `saw bud stash` or `saw bud own`: a close look at the stash jar, or at bud of your own. `saw prices`: the price page is open. Nothing in the room changes by it, and it lets go of nothing. | `Unknown` |
 | `back` | Somebody is back after a day away (the page reads the clock). One text that was coming today arrives now, or a regular says hello; at most once a game day, and nothing before waking. | |
 
 While the naming box or the trimming is open, every other action but `saw` is refused with `NameFirst` or `TrimFirst`, and the clock keeps running, so the page keeps calling `tick`. Before `new` or `resume` everything is refused with `NotStarted`, and outside the `awake` phase with `NotAwake`.
@@ -196,7 +196,7 @@ The core never sends a finished sentence. A line is the table's own row, with th
               "ProductName": { "text": "Plumber's Choice" } } }
 ```
 
-A value is one of `{ "cents" }`, `{ "minute" }`, `{ "weekday" }`, `{ "package" }`, `{ "grams" }`, `{ "number" }` or `{ "text" }`. The page turns it into words by [the translation rules](../../docs/translation.md#filling-in-the-words): money as currency, a time as 8:00 PM, a bag size by its `DisplayName`, the capital letter rule, and MGMT in capitals. `core/core.js` does this in one place, `core.text(line)`, so no screen fills a token itself.
+A value is one of `{ "cents" }`, `{ "minute" }`, `{ "weekday" }`, `{ "package" }`, `{ "grams" }`, `{ "number" }` or `{ "text" }`. The page turns it into words by [the translation rules](../../docs/translation/README.md#filling-in-the-words): money as currency, a time as 8:00 PM, a bag size by its `DisplayName`, the capital letter rule, and MGMT in capitals. `core/core.js` does this in one place, `core.text(line)`, so no screen fills a token itself.
 
 ### Cues
 

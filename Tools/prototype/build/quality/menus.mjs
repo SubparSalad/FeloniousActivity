@@ -1,5 +1,5 @@
 // The quality lines about menus, help, calm mode, one-finger play, screen readers and rough edges:
-// U7, U8, F1, F5, P5, X3, X5, X6, X7, R1 and R2 (docs/mobile-quality.md).
+// U7, U8, F1, F5, P5, X3, X5, X6, X7, R1 and R2 (docs/browser/mobile-quality.md).
 //
 // U7, U8, X6, R1 and R2 share one tour of every screen a player can reach. The others have their own phone.
 

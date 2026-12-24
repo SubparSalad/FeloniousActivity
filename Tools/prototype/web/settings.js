@@ -14,9 +14,9 @@ export const ROWS = [
   { key: 'HoldToUse', tab: 'Controls', name: 'Hold to use', help: 'Hold to pour and seal, or press once to start and again to stop.', fallback: 'Hold', options: [['Hold', 'Hold'], ['Toggle', 'Press on and off']] },
   { key: 'InteractionHints', tab: 'Controls', name: 'Interaction hints', help: 'The word shown on things you can use.', fallback: 'Always', options: [['Always', 'Always'], ['FirstTime', 'First time only'], ['Off', 'Off']] },
   { key: 'CameraMovement', tab: 'Controls', name: 'Camera movement', help: 'Reduced turns off sway, sliding and shake.', fallback: 'Full', options: [['Full', 'Full'], ['Reduced', 'Reduced']] },
-  // Only here: the PC game has no strip, so DT_Settings has no row for it (docs/mobile-game.md).
+  // Only here: the PC game has no strip, so DT_Settings has no row for it (docs/browser/mobile-game.md).
   { key: 'GoalStrip', tab: 'Controls', name: 'Goal strip', help: 'A line at the top says what to do next and shows the jar against the rent. Off is the quiet room of the PC game.', fallback: true },
-  // Only here too: the browser game's own pace (docs/mobile-game.md, step 6). A run keeps the pace it started with.
+  // Only here too: the browser game's own pace (docs/browser/mobile-game.md, step 6). A run keeps the pace it started with.
   { key: 'PhonePace', tab: 'Controls', name: 'Phone pace', help: "A shorter day, and the first customer knocks soon after the first text. Off is the PC game's pace. Changes start with your next new run.", fallback: true },
   { key: 'Vibration', tab: 'Controls', name: 'Vibration', help: 'The phone in your hand buzzes for texts and knocks.', fallback: true },
   ...countRow(), // only here, and only on a website that counts

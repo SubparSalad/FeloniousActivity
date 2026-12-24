@@ -41,7 +41,7 @@ on:
       - Tools/prototype/*.csv
       - Tools/*.py
       - Tools/*/__init__.py
-      - docs/after-the-arrest.md
+      - docs/design/after-the-arrest.md
       - docs/level/studio-layout.csv
       - .github/actions/compiled-files/**
       - .github/workflows/sim-tests.yml
@@ -72,7 +72,7 @@ env:
     Tools/prototype/*.csv
     Tools/*.py
     Tools/*/__init__.py
-    docs/after-the-arrest.md
+    docs/design/after-the-arrest.md
     docs/level/studio-layout.csv
     .github/actions/compiled-files/**
     .github/workflows/sim-tests.yml

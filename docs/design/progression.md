@@ -2,7 +2,7 @@
 
 How the player grows across the whole game, from a broke start in one room to the way out: skills that improve by doing, what unlocks when, how getting caught feeds back into the climb, and how many real hours it all takes. Numbers like #206 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y); E, G and L numbers are decisions in the economy, growing and law designs.
 
-**Status: design, with the skills code built ahead and switched off.** Stage 1 uses none of this. Version one only switches skill growth off (`SkillXpScale` 0 in `DT_SkillRules`), so the fun check measures the game and not a number going up, and a test plays whole weeks to prove it changes nothing. Skills by doing arrive with demo version 4 and stage 3 ([how the code works](../Plugins/FeloniousSim/README.md#how-skills-work-in-short)); the rest arrives with the release named on each row. Every number lives in the tables in [`Data/Progression/`](../Data/Progression/), and `Tools/pacing.py` checks the climb on every push.
+**Status: design, with the skills code built ahead and switched off.** Stage 1 uses none of this. Version one only switches skill growth off (`SkillXpScale` 0 in `DT_SkillRules`), so the fun check measures the game and not a number going up, and a test plays whole weeks to prove it changes nothing. Skills by doing arrive with demo version 4 and stage 3 ([how the code works](../../Plugins/FeloniousSim/README.md#how-skills-work-in-short)); the rest arrives with the release named on each row. Every number lives in the tables in [`Data/Progression/`](../../Data/Progression/), and `Tools/pacing.py` checks the climb on every push.
 
 ## The short version
 
@@ -19,9 +19,9 @@ How the player grows across the whole game, from a broke start in one room to th
 | --- | --- | --- | --- |
 | **Skills** | 11 skills from 0 to 10, per player | Doing the work (#206), lessons from contacts (#202), study and prison routines | Only a new season or a new run. On Hardcore, a skill unused for 14 in-game days loses progress inside its level, never the level itself (#214). |
 | **Standing** | Contacts who answer your call, a title others see (#251), your record, and later faction respect (#151) | Keeping promises, fair weight, keeping quiet in questioning | Time inside, talking, a bad title |
-| **Holdings** | Cash, the secure stash, rooms, gear, cars, crew, fronts and blocks | Money spent through unlock routes | Raids and sentences, by [DT_CaughtCarryover](../Data/Progression/DT_CaughtCarryover.csv) |
+| **Holdings** | Cash, the secure stash, rooms, gear, cars, crew, fronts and blocks | Money spent through unlock routes | Raids and sentences, by [DT_CaughtCarryover](../../Data/Progression/DT_CaughtCarryover.csv) |
 
-Late game changes the job (#96): the ladder below goes from doing everything yourself to managing people who do it, the way the time-card ladder in [M8 Hours in the day](mechanics/08-hours-in-the-day.md) describes.
+Late game changes the job (#96): the ladder below goes from doing everything yourself to managing people who do it, the way the time-card ladder in [M8 Hours in the day](../mechanics/08-hours-in-the-day.md) describes.
 
 ## Skills that improve by doing
 
@@ -44,14 +44,14 @@ The skills come from the growing design's list (G30: horticulture, breeding, pos
 ### How practice works
 
 - **The curve is shared.** Reaching level *n* takes 40 × (1.6ⁿ − 1) / 0.6 practice: 40 for level 1, 104 for 2, 206 for 3, 632 for 5, 1,723 for 7 and 7,263 for 10. The crafting model already uses this curve; it now reads it from `DT_SkillRules`, so every skill climbs the same way.
-- **Practice comes from doing.** Each row of [DT_SkillXp](../Data/Progression/DT_SkillXp.csv) is one source: a game event (`Grow.Plant.Watered`), a recipe (its XP stays in `DT_Recipes`), an hour of study, a lesson, or teaching someone else. A botched craft still gives half (crafting design).
+- **Practice comes from doing.** Each row of [DT_SkillXp](../../Data/Progression/DT_SkillXp.csv) is one source: a game event (`Grow.Plant.Watered`), a recipe (its XP stays in `DT_Recipes`), an hour of study, a lesson, or teaching someone else. A botched craft still gives half (crafting design).
 - **Repeats count less.** The same event gives full practice five times in an in-game day, then each repeat is worth 0.8 of the one before. Bagging forty eighths in a row isn't the way to get good; a varied day is. The count resets each morning.
 - **The self-taught cap.** Practice alone takes a skill to level 7 at full pace. Above that, practice counts at a quarter unless a teacher has given you a lesson, and each lesson lifts the cap by one level. Mentors teach for cash or a favor (#202), so the top levels cost a relationship, not just time.
-- **What a level gives.** [DT_SkillMilestones](../Data/Progression/DT_SkillMilestones.csv) has one row per level that matters, with the line the player reads, such as "A thirsty plant shows you half a day before it droops." Effects are information (earlier warnings, closer estimates, readouts), small edges (a few percent on a haggle), dialogue answers, do-it-yourself routes and, at level 8, teaching crew. Crafting's own per-level bonuses stay in `DT_CraftRules`, and the reveal levels there and here are checked to match.
+- **What a level gives.** [DT_SkillMilestones](../../Data/Progression/DT_SkillMilestones.csv) has one row per level that matters, with the line the player reads, such as "A thirsty plant shows you half a day before it droops." Effects are information (earlier warnings, closer estimates, readouts), small edges (a few percent on a haggle), dialogue answers, do-it-yourself routes and, at level 8, teaching crew. Crafting's own per-level bonuses stay in `DT_CraftRules`, and the reveal levels there and here are checked to match.
 - **Gear or practice.** Some milestones give for free what a tool gives for money: at Horticulture 8 you can read the harvest day by eye, which the $9 loupe also does. Either way works.
 - **Dialogue checks show their price.** A check (#152) shows the level it needs before you choose. There is no dice roll: you have the level or you don't. Nerve (M9) lowers your effective level for checks while you're shaken, by a composure penalty that M9's `DT_NerveBands` gets when the first check is built; this design proposes one level at 60 to 84 and two at 85 and over. Asking for a lawyer is open to everyone at any level.
 - **Perks and flaws** at character creation multiply practice in one skill (see below).
-- **Co-op.** Each player has their own skills, kept on their player state and saved under their ID inside the host's run ([multiplayer plan](multiplayer.md)). Skills never travel between runs, so nothing earned in a friend's run comes back to yours. Skill only changes on the server, from server events; no client ever sends an XP number.
+- **Co-op.** Each player has their own skills, kept on their player state and saved under their ID inside the host's run ([multiplayer plan](../multiplayer.md)). Skills never travel between runs, so nothing earned in a friend's run comes back to yours. Skill only changes on the server, from server events; no client ever sends an XP number.
 - **Content rule 3.** No practice comes from using product. The data check refuses any practice source in a product-use event family.
 
 ### How long skills take
@@ -82,7 +82,7 @@ On Game pace every cell would be 3.2 times shorter (the same in-game days on a f
 
 ## Unlocks: people or practice
 
-Every room, car, front, crew member, service and path in [DT_Unlocks](../Data/Progression/DT_Unlocks.csv) has one or more routes. Rows with the same `Grants` value are different routes to the same thing.
+Every room, car, front, crew member, service and path in [DT_Unlocks](../../Data/Progression/DT_Unlocks.csv) has one or more routes. Rows with the same `Grants` value are different routes to the same thing.
 
 | Thing | Through a person | Through practice | With money alone |
 | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ A `Cash` requirement counts cash and bank together, so washing your money never 
 
 ### Contacts
 
-[DT_Contacts](../Data/Progression/DT_Contacts.csv) holds the people. Each has a way to meet them (three regulars for the Plumber, three visits to the garden store for the clerk, ten regulars before the old head trusts you), what they teach, what a lesson costs (cash or a favor such as "carry a message, no questions"), who introduces them, and a talk risk with the same meaning as a customer's. The more doors a contact opens, the more they know, so the people route is faster and riskier, and the practice route is slower and quieter.
+[DT_Contacts](../../Data/Progression/DT_Contacts.csv) holds the people. Each has a way to meet them (three regulars for the Plumber, three visits to the garden store for the clerk, ten regulars before the old head trusts you), what they teach, what a lesson costs (cash or a favor such as "carry a message, no questions"), who introduces them, and a talk risk with the same meaning as a customer's. The more doors a contact opens, the more they know, so the people route is faster and riskier, and the practice route is slower and quieter.
 
 The Plumber is the demo's character. The others are new; the story thread gives them names, ages (all adults) and voices, and links them through `DT_Characters`.
 
@@ -131,7 +131,7 @@ The Plumber is the demo's character. The others are new; the story thread gives 
 
 ## The ladder: broke start to the way out
 
-[DT_Rungs](../Data/Progression/DT_Rungs.csv) is the climb in seven rungs. The ledger names the rung you're on; the numbers are what `Tools/pacing.py` simulates.
+[DT_Rungs](../../Data/Progression/DT_Rungs.csv) is the climb in seven rungs. The ledger names the rung you're on; the numbers are what `Tools/pacing.py` simulates.
 
 | Rung | The job | Starts when | Who builds the case | Arrives |
 | --- | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ Every mode runs on Real pace. Game pace stays beside it as the comparison, and i
 | Boss | 175 hours | 55 hours |
 | The way out | **240 hours**, about 20 weeks at 12 hours a week | **75 hours**, about 8 weeks at 10 hours a week |
 
-[DT_Pacing](../Data/Progression/DT_Pacing.csv) holds both rows, and `RealPace` is the default for solo, co-op and servers. `python3 Tools/pacing.py` prints this table from the tables; `--check` fails if a rung starts more than 25% from its target day or the first $1,000 leaves its band (15 to 21 hours on Real pace, 4.5 to 6.5 on Game pace). `Tools/check-repo.sh` runs the check, so GitHub does too.
+[DT_Pacing](../../Data/Progression/DT_Pacing.csv) holds both rows, and `RealPace` is the default for solo, co-op and servers. `python3 Tools/pacing.py` prints this table from the tables; `--check` fails if a rung starts more than 25% from its target day or the first $1,000 leaves its band (15 to 21 hours on Real pace, 4.5 to 6.5 on Game pace). `Tools/check-repo.sh` runs the check, so GitHub does too.
 
 **One honest finding.** E9 estimated the first $1,000 at 8 to 11 real hours on the realistic clock. That estimate assumed about 20 regulars from the start. A broke start begins with the Plumber and three regulars (economy design), and these tables ramp to about 25 regulars over the first three in-game weeks, so on the same clock the first $1,000 lands at about 18 hours. Reaching 8 to 11 hours would need regulars to arrive about twice as fast, which skips the slow, tense opening the one-room demo is built on. The director kept the slower ramp (decision P2). If that changes, the change is two cells in `DT_Rungs` (the door's starting and full sales), and the check will say whether it holds.
 
@@ -176,7 +176,7 @@ Every mode runs on Real pace. Game pace stays beside it as the comparison, and i
 
 ## Getting caught feeds the climb
 
-Getting caught opens play instead of ending it (#215). Nothing is safe forever and nothing is lost instantly (#214). [DT_CaughtCarryover](../Data/Progression/DT_CaughtCarryover.csv) says what percent of each holding you keep after each outcome; outcomes stack, so a raid followed by an arrest applies Raid and then Bail. What the player does in between, from booking to the end of a sentence, is in [After the arrest](after-the-arrest.md).
+Getting caught opens play instead of ending it (#215). Nothing is safe forever and nothing is lost instantly (#214). [DT_CaughtCarryover](../../Data/Progression/DT_CaughtCarryover.csv) says what percent of each holding you keep after each outcome; outcomes stack, so a raid followed by an arrest applies Raid and then Bail. What the player does in between, from booking to the end of a sentence, is in [After the arrest](after-the-arrest.md).
 
 | Holding | Warning | Raid | Bail | Jail | Prison | New name | New season | New run |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -206,7 +206,7 @@ The story's six endings come out of the three tracks. **Kingpin** is the top of 
 
 ## Starting points: backgrounds, perks and flaws
 
-Character creation picks one place, one family money and up to one tie (#82 to #94) from [DT_Backgrounds](../Data/Progression/DT_Backgrounds.csv), and perks and flaws (#207) from [DT_Traits](../Data/Progression/DT_Traits.csv). The character creator reads both tables by row name; the look lives in the character file, and background, traits and skills live in the world save.
+Character creation picks one place, one family money and up to one tie (#82 to #94) from [DT_Backgrounds](../../Data/Progression/DT_Backgrounds.csv), and perks and flaws (#207) from [DT_Traits](../../Data/Progression/DT_Traits.csv). The character creator reads both tables by row name; the look lives in the character file, and background, traits and skills live in the world save.
 
 | Choice | Options | What they set |
 | --- | --- | --- |
@@ -221,7 +221,7 @@ Character creation picks one place, one family money and up to one tie (#82 to #
 
 ## Titles others see
 
-[DT_Titles](../Data/Progression/DT_Titles.csv) gives a title from how you work, measured over a window (#251): **Fair weight** for bags that are never light, **Light hands** when a fifth of them are, **Clockwork** for being on time, **Green thumb** for good harvests, **Ghost** for staying quiet, **Loud** for not, **The plug** at 30 regulars, **Stands up** for keeping quiet in questioning, **Old head** after 200 days in business and **Licensed** at the end. Titles change how customers, crew or everyone treat you. Police never see titles; the case file is its own thing. The numbers behind the titles are rows in [DT_TrackedStats](../Data/Progression/DT_TrackedStats.csv), shared with the [achievements](achievements.md).
+[DT_Titles](../../Data/Progression/DT_Titles.csv) gives a title from how you work, measured over a window (#251): **Fair weight** for bags that are never light, **Light hands** when a fifth of them are, **Clockwork** for being on time, **Green thumb** for good harvests, **Ghost** for staying quiet, **Loud** for not, **The plug** at 30 regulars, **Stands up** for keeping quiet in questioning, **Old head** after 200 days in business and **Licensed** at the end. Titles change how customers, crew or everyone treat you. Police never see titles; the case file is its own thing. The numbers behind the titles are rows in [DT_TrackedStats](../../Data/Progression/DT_TrackedStats.csv), shared with the [achievements](achievements.md).
 
 ## Short session goals
 
@@ -233,14 +233,14 @@ Every session should end near something (#220). The ledger shows three next step
 | --- | --- | --- |
 | Stage 1 (now) | Nothing but the switch: `SkillXpScale` 0 in the `VersionOne` row | The existing sim test passes: fifty perfect trims leave you at level 0 |
 | Stage 2 | Warning, raid, bail and jail carryover; the lawyer routes | A raid in the playthrough test removes dirty cash and product, and every skill is unchanged |
-| Demo version 4 and stage 3 | Built ahead, switched off: a plain C++ skill model with repeats, the cap, lessons, rust, prison routines and what getting caught keeps, joined to growing, crafting and selling, and its save section (section 50, player state: one entry per player's save id, each skill saved by its `DT_Skills` row name, never by position; see [Saving.md](../Plugins/FeloniousSim/Saving.md)). Still to come: the Post-harvest, Engineering and Horticulture milestones; the street skills; contacts and routes for stage 3; titles; the ledger's next steps | A 100-day automated run with scripted play reaches each rung within 25% of its target day and each main skill within 25% of the hours above, in seconds, without graphics; a save and reload in the middle of it changes no skill |
+| Demo version 4 and stage 3 | Built ahead, switched off: a plain C++ skill model with repeats, the cap, lessons, rust, prison routines and what getting caught keeps, joined to growing, crafting and selling, and its save section (section 50, player state: one entry per player's save id, each skill saved by its `DT_Skills` row name, never by position; see [Saving.md](../../Plugins/FeloniousSim/Saving.md)). Still to come: the Post-harvest, Engineering and Horticulture milestones; the street skills; contacts and routes for stage 3; titles; the ledger's next steps | A 100-day automated run with scripted play reaches each rung within 25% of its target day and each main skill within 25% of the hours above, in seconds, without graphics; a save and reload in the middle of it changes no skill |
 | Stage 4 | Backgrounds, perks and flaws in character creation | A new player picks a start and reaches the first $1,000 inside Real pace's band (15 to 21 hours) |
 | Update 1 to 3 | Each row's `Release` | Each update's routes open by person and by practice, and the check passes |
 | Update 4 | Servers on the same Real pace, season carryover | A season reset keeps exactly the legacy share of clean money and nothing else |
 
 ## Data tables
 
-All in [`Data/Progression/`](../Data/Progression/), with every column explained in [row-structs.md](../Data/row-structs.md#progressionprogressionrowsh).
+All in [`Data/Progression/`](../../Data/Progression/), with every column explained in [row-structs.md](../../Data/row-structs.md#progressionprogressionrowsh).
 
 | Table | What it holds |
 | --- | --- |

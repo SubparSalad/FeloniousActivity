@@ -2,7 +2,7 @@
 
 *Who else is selling, what they want, and what they say about it, from stage 3 on.*
 
-Until stage 3 the other side is a card under the door and a number with no name. Then it gets a face, a mother and a kitchen chair. The rules are in [Rivals and territory](../rivals.md). This page is the story told over them. Every line is in [the script](rival-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md#the-rival-crews-story). None of it is in the game yet.
+Until stage 3 the other side is a card under the door and a number with no name. Then it gets a face, a mother and a kitchen chair. The rules are in [Rivals and territory](../design/rivals.md). This page is the story told over them. Every line is in [the script](rival-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md#the-rival-crews-story). None of it is in the game yet.
 
 The Pressers have a whole story, because stage 3 builds them first. The five later crews have a face, a voice and seven moments each, enough to know who they are before their own update writes the rest.
 
@@ -67,7 +67,7 @@ These were all in the demo before anyone wrote stage 3. None of it had to change
 | Plumber, if you ask about the last student: *"he graduated"* | *"It's nice of him. I'd have said evicted."* |
 | Tobes asks a lot of questions in a very clean jacket | Not a scout of Billie's. The shop cleans the jacket, and Tobes pays in things he's seen |
 
-That last one was the question the design left open (T5 in [the rivals page](../rivals.md#decisions-for-the-director)). A spy would have been simpler. Somebody who tells everybody everything is worse, and it's why Rory lost the room. It closes only that one door: *"I expect he pays other people too"* is as far as Billie goes, because Tobes can be hired in update 2 and has to stay a question until then.
+That last one was the question the design left open (T5 in [the rivals page](../design/rivals.md#decisions-for-the-director)). A spy would have been simpler. Somebody who tells everybody everything is worse, and it's why Rory lost the room. It closes only that one door: *"I expect he pays other people too"* is as far as Billie goes, because Tobes can be hired in update 2 and has to stay a question until then.
 
 ## The other five
 
@@ -81,7 +81,7 @@ Every boss is looking after somebody, and in each of them it has gone wrong in a
 | **Teddy**, 24 | A splinter crew, update 3 | He said something in a quiet room and everybody looked at him | His warnings turn into questions about how it's done |
 | **Fred Askew**, 71 | The Bellwether Club, update 4 | The last fight over one corner killed one of two people, and he was the other one | The kinder he sounds, the more it costs |
 
-Their seven moments are the first meeting, why they do it, a yes, a no, the day before a move, the day after one, and the end. The day-before line is always something the player can act on, because [every move has a sign](../rivals.md#the-short-version).
+Their seven moments are the first meeting, why they do it, a yes, a no, the day before a move, the day after one, and the end. The day-before line is always something the player can act on, because [every move has a sign](../design/rivals.md#the-short-version).
 
 ## What it leans on
 

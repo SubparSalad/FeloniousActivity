@@ -1,6 +1,6 @@
 # Resume: make the browser game play like a mobile game
 
-**Status (23 December 2026):** steps 1 (goal strip, 215), 2 (rewards, 227), 3 (bedtime and morning, 233), 4 (jobs and stickers, 248) and 5 (texts while you were out and the streak, 274) are merged, and the private page (artifact KLX8QZreUabJNdqifxfs9Z) is updated with 5. After the fortnight is designed, not built (`docs/mobile-game.md`).
+**Status (23 December 2026):** steps 1 (goal strip, 215), 2 (rewards, 227), 3 (bedtime and morning, 233), 4 (jobs and stickers, 248) and 5 (texts while you were out and the streak, 274) are merged, and the private page (artifact KLX8QZreUabJNdqifxfs9Z) is updated with 5. After the fortnight is designed, not built (`docs/browser/mobile-game.md`).
 
 **Decisions:** the Unreal demo keeps its quiet room. No ads, purchases, paid currency or loot boxes. The owner chose "the night passes while you're away" on 23 December. The page never says a plant is ripe. Stickers give nothing, go in at the end of the day, and Sandbox runs earn none. A later book format takes a new storage key and merges `book` in.
 

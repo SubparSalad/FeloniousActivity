@@ -14,7 +14,7 @@ These steps were written ahead, without an editor to test them in. See [the note
 - [ ] You've read [how the case file works, in short](../../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short). Ten minutes, and it's the best explanation there is
 - [ ] You know this rule by heart: police here do what a news report says they do, and no more. No tactics, no equipment, no how-to, on screen or in a comment. See [the content rules](../../content-rules.md)
 
-**One thing isn't decided yet, and week 46 says so where it matters.** Nobody has said what happens if you aren't home when they come at six ([week 46](#part-1-ask-claude-for-the-morning)). That one is yours: you're the director. The officer on foot in [week 45](#week-45-the-officer-on-tallow-street) has a design page of his own now, [the deputy on your street](../../street-deputy.md).
+**One thing isn't decided yet, and week 46 says so where it matters.** Nobody has said what happens if you aren't home when they come at six ([week 46](#part-1-ask-claude-for-the-morning)). That one is yours: you're the director. The officer on foot in [week 45](#week-45-the-officer-on-tallow-street) has a design page of his own now, [the deputy on your street](../../design/street-deputy.md).
 
 ---
 
@@ -121,7 +121,7 @@ There's no meter, so the case has to reach you some other way. On some mornings 
 
 ### The simplest rules that fit
 
-The whole design is in [the deputy on your street](../../street-deputy.md), with a number for everything `DT_PatrolRules` needs. Where that page and this week differ, the page is right. These are the rules in short, and they use only what the case file already understands:
+The whole design is in [the deputy on your street](../../design/street-deputy.md), with a number for everything `DT_PatrolRules` needs. Where that page and this week differ, the page is right. These are the rules in short, and they use only what the case file already understands:
 
 | When the case is | He |
 | --- | --- |
@@ -227,11 +227,11 @@ The player should feel watched, slow and small. They should see **who** came, **
 ### Part 2: Your parts
 
 1. **The knock.** Not the knock you know. Many hands at once, one long roll. Ask Claude to make it, like the police knock from week 37. The door shakes at strength 3 from the first second. Then a voice.
-2. **The light.** It's six in the morning and gray. The hallway's tubes are on, and through the window, blue and red on the ceiling, turning slowly, one color fading into the other over two seconds. Make it from what you have: a Blueprint `BP_RaidLight` with `Sweep` and its **Timeline** copied from [week 36's car](weeks-34-38.md#part-1-the-patrol-car), the Timeline set to **Loop**, placed on the street below your window. Ask Claude to switch it on for every player when the search starts, and off when they leave. [Never a flash.](../../settings-and-accessibility.md#motion-and-flashing)
+2. **The light.** It's six in the morning and gray. The hallway's tubes are on, and through the window, blue and red on the ceiling, turning slowly, one color fading into the other over two seconds. Make it from what you have: a Blueprint `BP_RaidLight` with `Sweep` and its **Timeline** copied from [week 36's car](weeks-34-38.md#part-1-the-patrol-car), the Timeline set to **Loop**, placed on the street below your window. Ask Claude to switch it on for every player when the search starts, and off when they leave. [Never a flash.](../../demo/settings-and-accessibility.md#motion-and-flashing)
 3. **The paper.** The first deputy hands you a sheet: `BP_Note` with a `Look` of its own. The address, the date, what they may look for, and a judge's signature. Ask Claude to fill it from the ruling. A player who reads it can later say *"the smell got me the warrant"*. It's worth more than any effect.
 4. **Doreen opens her door on the chain.** She always does. If they find nothing she has something to say about it afterwards, at her door or on a note, and that's written too.
 5. **What goes out.** Things leave in clear bags and plain boxes: `SM_CardboardBox`. The plant goes last, whole, in somebody's arms, past every door on the floor. It should be a little sad and a little funny.
-6. **The room afterwards.** The [design](../../after-the-arrest.md#the-calendar) says how it looks: drawers out, the closet empty, one boot print on the mail, and one seed under the radiator, because every raid misses something. Ask Claude for a second set of positions for the loose props, `After A Search`, and lay them out yourself in the editor. This is the picture people will remember, so spend an evening on it.
+6. **The room afterwards.** The [design](../../design/after-the-arrest.md#the-calendar) says how it looks: drawers out, the closet empty, one boot print on the mail, and one seed under the radiator, because every raid misses something. Ask Claude for a second set of positions for the loose props, `After A Search`, and lay them out yourself in the editor. This is the picture people will remember, so spend an evening on it.
 
 ### Part 3: Test it
 

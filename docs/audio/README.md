@@ -36,7 +36,7 @@ python Tools/preview-soundscape.py --version 5 --weather Storm --from 18 --to 27
 | 18:00 to 22:00 | **4C puts on their record** | Thins out after 20:00 | Customers knock in these hours. The song is their cue and yours |
 | 22:00 to 7:00 | The record stops. Creaks, a dog far off | A car now and then | Night. You're now the loudest thing in the building |
 
-Under all of it, always: the room's own tone, the hallway's tube lights under the door, and the grow lamp's hum from the closet. The hum is twice as loud with the closet open, and swells for a moment as [the nudge](../first-ten-minutes.md) for a player who hasn't found it.
+Under all of it, always: the room's own tone, the hallway's tube lights under the door, and the grow lamp's hum from the closet. The hum is twice as loud with the closet open, and swells for a moment as [the nudge](../demo/first-ten-minutes.md) for a player who hasn't found it.
 
 One-shots (pipes, steps, creaks) come at random gaps set in the table, never the same take twice in a row. In a 15-minute day you hear about fifteen of them.
 
@@ -111,7 +111,7 @@ What they say, how the news picks its stories and what it never says is in [the 
 
 ## Build version one's part in Unreal
 
-*Optional for version one, except the lamp hum, which [the first ten minutes](../first-ten-minutes.md) needs. About an evening, after [week 22](../guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds). Branch `mcp/soundscape`.*
+*Optional for version one, except the lamp hum, which [the first ten minutes](../demo/first-ten-minutes.md) needs. About an evening, after [week 22](../guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds). Branch `mcp/soundscape`.*
 
 1. **Import** 22 files into `Content/FeloniousActivity/Audio/` by dragging them in. From `SourceArt/Audio/Ambience/`: RoomTone, LampHum, Hallway, the three Building loops and the two Street loops. From `SourceArt/Audio/Music/`: `SW_Music_Neighbor4C_Loop`. From `SourceArt/Audio/Spots/`: every take of Pipes, StepsOverhead, DoorDownHall, Creak and DogFar.
 2. **Loop.** Open each file ending in `_Loop` and tick **Looping**.

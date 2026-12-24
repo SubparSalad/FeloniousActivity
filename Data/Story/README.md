@@ -45,7 +45,7 @@ Each row of `DT_StoryScenes.csv` is one line. Rows with the same **Scene** sit t
 
 **What people tell you.** Two kinds of situation are never picked at random: `Personal` and the ones that start `PersonalRare_`. Each is said once a run, at the door, after a sale with a bag that isn't light: never on a first visit, and one a game day over everybody. The order of the rows is the order a person opens up in. A `PersonalRare_` row waits for the moment its situation names (`RentDay`, `LateNight`, `RecordPlaying` or `OwnHarvest`, with their hours in `Tools/prototype/tuning.csv`) and can come as soon as the steps above it have been told. `Tools/story.py` refuses a moment the game doesn't know.
 
-The situations version one needs, for each of Lenny, Kai and Nadia: `FirstOrder`, `Order`, `Declined`, `DoorHello`, `Haggle`, `MetInMiddle`, `HeldPays`, `HeldLeaves`, `TooExpensive`, `Thanks`, `LightBag` and `HeavyBag`. Plus each regular's `NoAnswer` text when they give up on a door nobody opened, Pruitt's `RentReminder` and `RentTaken`, and the Narrator's `NamePrompt`, `NameRefused`, `EvictedPlain` and day summaries. The day summary shows two lines: a money line (`Summary_FirstDay`, `Summary_GoodDay`, `Summary_NoSales`, `Summary_Shorted`, `Summary_RentTomorrow`, or `Summary_RentTomorrowCovered` when the jar already holds the rent, and `Summary_RentPaid`) and, when something is wrong with the plant or it's ready, a plant line (`Summary_PlantDied`, `Summary_NothingPlanted`, `Summary_PlantReady`, `Summary_Burned`, `Summary_Soggy`, `Summary_Thirsty`, `Summary_Stretching`, picked in that order), plus `Summary_PassedOut` when nobody went to bed. [The first ten minutes](../../docs/first-ten-minutes.md) says when each one shows.
+The situations version one needs, for each of Lenny, Kai and Nadia: `FirstOrder`, `Order`, `Declined`, `DoorHello`, `Haggle`, `MetInMiddle`, `HeldPays`, `HeldLeaves`, `TooExpensive`, `Thanks`, `LightBag` and `HeavyBag`. Plus each regular's `NoAnswer` text when they give up on a door nobody opened, Pruitt's `RentReminder` and `RentTaken`, and the Narrator's `NamePrompt`, `NameRefused`, `EvictedPlain` and day summaries. The day summary shows two lines: a money line (`Summary_FirstDay`, `Summary_GoodDay`, `Summary_NoSales`, `Summary_Shorted`, `Summary_RentTomorrow`, or `Summary_RentTomorrowCovered` when the jar already holds the rent, and `Summary_RentPaid`) and, when something is wrong with the plant or it's ready, a plant line (`Summary_PlantDied`, `Summary_NothingPlanted`, `Summary_PlantReady`, `Summary_Burned`, `Summary_Soggy`, `Summary_Thirsty`, `Summary_Stretching`, picked in that order), plus `Summary_PassedOut` when nobody went to bed. [The first ten minutes](../../docs/demo/first-ten-minutes.md) says when each one shows.
 
 Version two adds the heat lines in [How heat plays](#how-heat-plays): Doreen's `Comment_` lines and `PatrolSeen`, Coombs's `CallAbout_`, `KnockAgain`, `IgnoredAgain` and `CleanAgain`, the Player's `PatrolOutside` and `Hiding` thoughts, the Narrator's `GaveAway_` lines and a summary line for each close call.
 
@@ -142,7 +142,7 @@ What the regulars say when they try for less than you agreed, and about a thin o
 
 ## Lines for bigger bags and later regulars
 
-Nothing shows these yet: [the block](../../docs/mobile-game.md#four-small-parts) and [bigger bags](../../docs/proposals/lamps-and-gear.md#regulars-order-bigger-bags) do, once they're built. They're all Version 6, so the browser game and the first fortnight never pick one.
+Nothing shows these yet: [the block](../../docs/browser/mobile-game.md#four-small-parts) and [bigger bags](../../docs/proposals/lamps-and-gear.md#regulars-order-bigger-bags) do, once they're built. They're all Version 6, so the browser game and the first fortnight never pick one.
 
 | Situation | Speaker, Channel | When |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ Nothing shows these yet: [the block](../../docs/mobile-game.md#four-small-parts)
 
 ## Lines for a quiet room
 
-What your character thinks when nothing has happened for a while. Only the browser game shows them so far: [when, and why](../../docs/mobile-game.md#thoughts-in-a-quiet-room).
+What your character thinks when nothing has happened for a while. Only the browser game shows them so far: [when, and why](../../docs/browser/mobile-game.md#thoughts-in-a-quiet-room).
 
 | Situation | Speaker, Channel | When |
 | --- | --- | --- |
@@ -336,7 +336,7 @@ An `Inspect_` situation with a `_Leaving` version uses that one from the offer u
 Stage 2 is where being caught stops ending the run. [The arrest and court story](../../docs/story/caught-story.md) says what happens and why, and every line is in [the arrest and court script](../../docs/story/caught-script.md). It has its own three tables, because `Version` only knows the demo. They work like the demo's three, with these differences:
 
 - **Release** says which stage a row arrives in, as in every table past the demo. Somebody who arrives in demo versions 3 to 5, such as Mom, folds into stage 3, so her lines here are Stage3 and nothing in stage 2 leans on them.
-- **Build** is `Smallest` for the first, four-week build of stage 2 and `Full` for the rest ([in what order](../../docs/after-the-arrest.md#10-what-to-build-and-when)). The `Smallest` rows make a whole story without the others.
+- **Build** is `Smallest` for the first, four-week build of stage 2 and `Full` for the rest ([in what order](../../docs/design/after-the-arrest.md#10-what-to-build-and-when)). The `Smallest` rows make a whole story without the others.
 - **bOnce:** a scene here plays again on a later arrest unless this is `True`. Each case is a new story, so clear every `Story.` flag these scenes send when the case closes. Making up with Doreen lasts: if `Story.Doreen.Thawed` is set, first set `Story.Doreen.Friendly` and clear `Story.Doreen.Cold`. An arrest while out on bail is the same case, so it clears nothing. The demo's own flags, such as `Story.Doreen.Friendly`, stay.
 - **The stay-away list:** from the moment the player gets out until the case ends, somebody on it doesn't text, call or drop by. Skip any scene that opens with their `Text`, `Call` or `Door` line, except the ones that start on `Custody.Week.OnTheList`. The one phone call comes before there is a list. They can't be asked for a letter either.
 - **Small events:** `WrongFile` and `OnTheList` play once in a run. If a small event has no scene left to play, draw another.
@@ -395,7 +395,7 @@ To change a line, do the same as for [the demo's](#changing-a-line). `python3 To
 
 ## Versions
 
-Every row has a **Version** from 1 to 6: the version of the [demo plan](../../docs/one-room-demo.md) that first needs it. Version one only needs the rows marked 1: the three regulars' texts and door lines, the haggle, the light bag, the rent reminder and the eviction screen. The game can skip any row above the version it's built as, so everything can be imported now.
+Every row has a **Version** from 1 to 6: the version of the [demo plan](../../docs/demo/one-room-demo.md) that first needs it. Version one only needs the rows marked 1: the three regulars' texts and door lines, the haggle, the light bag, the rent reminder and the eviction screen. The game can skip any row above the version it's built as, so everything can be imported now.
 
 ## Words in braces
 
@@ -403,7 +403,7 @@ Every row has a **Version** from 1 to 6: the version of the [demo plan](../../do
 
 ## Keeping lines translatable
 
-The demo is in English, but the tables are ready for other languages. [Keeping the text translatable](../../docs/translation.md) has the reasons. While writing:
+The demo is in English, but the tables are ready for other languages. [Keeping the text translatable](../../docs/translation/README.md) has the reasons. While writing:
 
 - **A row's name is its line's name tag.** Never rename a row, and never reuse one for a different line. Add new rows instead.
 - **Whole sentences only.** A line doesn't continue from a button or from another line.

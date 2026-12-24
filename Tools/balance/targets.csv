@@ -1,4 +1,4 @@
 Target,Low,High,Source,Means
-FirstSaleDay,1,1,docs/one-room-demo.md (week 23),The first sale comes on day 1.
-OwnSaleRealMinutes,0,45,docs/one-room-demo.md (week 23),The first sale from your own harvest lands within 45 real minutes of play.
-RentDayRealMinutes,0,60,docs/one-room-demo.md (the fun check),The fun check stops at the first rent day or after an hour.
+FirstSaleDay,1,1,docs/demo/one-room-demo.md (week 23),The first sale comes on day 1.
+OwnSaleRealMinutes,0,45,docs/demo/one-room-demo.md (week 23),The first sale from your own harvest lands within 45 real minutes of play.
+RentDayRealMinutes,0,60,docs/demo/one-room-demo.md (the fun check),The fun check stops at the first rent day or after an hour.

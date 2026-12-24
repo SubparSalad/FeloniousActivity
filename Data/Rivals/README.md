@@ -1,6 +1,6 @@
 # Rival data
 
-The tables behind the rival crews and who holds which block. The design, with the reasons and a release for each part, is [docs/rivals.md](../../docs/rivals.md).
+The tables behind the rival crews and who holds which block. The design, with the reasons and a release for each part, is [docs/design/rivals.md](../../docs/design/rivals.md).
 
 **The rows for stage 3 are built, and switched off until then.** [`RivalModel.h`](../../Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h) reads them ([how it works, in short](../../Plugins/FeloniousSim/README.md#how-the-first-rival-crew-works-in-short)); the rows of later releases are read only by the tools. The switch is the `RivalRules` column of `DT_GameRules`: a row of `DT_TurfRules`, or `None`, which both demo presets have and `python3 Tools/check-data.py` insists on. Version one doesn't import these tables, so they have no Unreal row structs, and this page is the column reference. `python3 Tools/check-data.py` checks the columns, links and design rules, and `python3 Tools/turf.py` plays twelve weeks beside each crew with them.
 

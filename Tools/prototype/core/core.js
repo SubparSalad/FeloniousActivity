@@ -117,7 +117,7 @@ function openStorage() {
   };
 }
 
-// ---- Words. The rules are in docs/translation.md, "Filling in the words".
+// ---- Words. The rules are in docs/translation/README.md, "Filling in the words".
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const moneyText = (cents) => money.format(cents / 100);
@@ -176,7 +176,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   const storage = openStorage();
   const numbers = createNumbers((path) => module.FS.readFile(`/${path}`, { encoding: 'utf8' }));
   // The sliders of each pace, with their words. A run at a phone's pace plays by the Phone row of
-  // the game rules, whose day is shorter (docs/mobile-game.md, step 6).
+  // the game rules, whose day is shorter (docs/browser/mobile-game.md, step 6).
   const withWords = (phone) => numbers.slidersFor(phone).map((slider) => ({ ...slider, text: NUMBER_WORDS[slider.format] }));
   const sliders = [withWords(false), withWords(true)];
   const slidersFor = (phone) => sliders[phone ? 1 : 0];

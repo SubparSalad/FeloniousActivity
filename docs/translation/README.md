@@ -73,7 +73,7 @@ One shared helper does it, using Unreal's **Format Text**. Never **Replace** on 
 | --- | --- | --- |
 | `{Rent}`, `{OfferPrice}` and all money | whole cents | One helper around `FText::AsCurrency` with USD. It shows **no cents for whole dollars** (`$160`) and two places for the rest (`$29.75`, `$0.25`). Blueprint's own **As Currency** can't: it always writes `$160.00` |
 | `{Time}`, `{WindowStart}` | the game's minute | **As Time** with the short style, and the **invariant** time zone. Otherwise Unreal shifts it to the player's own zone |
-| `{RentDay}`, `{InspectionDay}` | the day number | The seven `Day_` rows of [`DT_ScreenText`](ui/screen-text.md) |
+| `{RentDay}`, `{InspectionDay}` | the day number | The seven `Day_` rows of [`DT_ScreenText`](../ui/screen-text.md) |
 | `{Amount}`, `{BagWeight}` | a row of `DT_PackageSizes` | Its `DisplayName` |
 | `{Weight}`, `{MemoryWeight}`, `{CameBack}` | grams | **As Number** with at most one decimal place (two on the jeweler's scale), put into the row `Weight_Grams` (`{Number} g`) |
 | `{DaysSurvived}`, `{VisitorsToday}`, `{MemoryMinutes}` and every other count | a whole number | **As Number**, passed as a number so plurals work. Russian and Polish have three forms, so the number itself has to reach the line, never the finished word |
@@ -110,7 +110,7 @@ These are habits for anyone adding to `Data/Story/`. The first one is a rule. Th
 | 21 to 50 (a choice button) | 1.4 to 1.8 times |
 | Over 70 (a caption) | 1.3 times |
 
-So no text box gets a fixed width with no wrapping. The **Text size: Largest** setting (160%) tests half of it in English ([settings](settings-and-accessibility.md#text-size)). The other half is the next part.
+So no text box gets a fixed width with no wrapping. The **Text size: Largest** setting (160%) tests half of it in English ([settings](../demo/settings-and-accessibility.md#text-size)). The other half is the next part.
 
 ## The stretched text test
 
@@ -120,7 +120,7 @@ Games are often tested in a language that doesn't exist: every sentence gets acc
 - **A missing `]`** means the end is cut off.
 - **Two pairs of brackets in one sentence** show a sentence put together from pieces.
 
-**How it was done.** The [demo screen guides](guides/demo-screens/README.md) give every size and gap, so a script reads their tables, draws all 12 screens as a web page with the game's own fonts and words, and has a browser measure where each word ends up. That's 30 views, at the normal and the largest text, on a 1920 × 1080 screen and at a Steam Deck's shape.
+**How it was done.** The [demo screen guides](../guides/demo-screens/README.md) give every size and gap, so a script reads their tables, draws all 12 screens as a web page with the game's own fonts and words, and has a browser measure where each word ends up. That's 30 views, at the normal and the largest text, on a 1920 × 1080 screen and at a Steam Deck's shape.
 
 **What broke: 50 things, all at the largest text size.** In English everything fitted.
 
@@ -150,7 +150,7 @@ A web page isn't Unreal, so the real test is [in week 23](#week-23-play-it-stret
 
 ### The German machine draft
 
-[`docs/translation/german-machine-draft.csv`](translation/german-machine-draft.csv) is the first in-game day in German: every menu, prompt, reason, hint and setting, Lenny and the welcome note, what Ash thinks, and the day's summary. That's 335 pieces and about 1,750 words.
+[`docs/translation/german-machine-draft.csv`](german-machine-draft.csv) is the first in-game day in German: every menu, prompt, reason, hint and setting, Lenny and the welcome note, what Ash thinks, and the day's summary. That's 335 pieces and about 1,750 words.
 
 > **A machine wrote it, and it is not for release.** Claude translated it in one go, and nobody who speaks German has read it. It's in the repository to test the screens with. A real translation starts from the English, with a person. Shipping this one would also have to be declared on Steam as AI-made.
 
@@ -175,7 +175,7 @@ A changed English line doesn't have to be changed there too. The check only coun
 | **JetBrains Mono**, the landlord's typewriter | The same | The same, and the narrow space French puts before a `?` |
 | **Caveat Brush**, what's written by hand | Western and Central Europe | Russian, Ukrainian, most of Vietnamese, small Greek letters, `₽`, `✓`, and the capital `ẞ` |
 
-So the handwriting needs **Inter to fall back on** before a Russian or Greek version: in `Font_Handwritten`, **Add Sub-Font Family**, with Inter and the **Character Range** of those letters. Players write on that label too, when they name their product. So the [name box](ui/README.md#5-name-your-product) takes A to Z and the accented letters up to `ž`, which the handwriting has, and nothing else until then.
+So the handwriting needs **Inter to fall back on** before a Russian or Greek version: in `Font_Handwritten`, **Add Sub-Font Family**, with Inter and the **Character Range** of those letters. Players write on that label too, when they name their product. So the [name box](../ui/README.md#5-name-your-product) takes A to Z and the accented letters up to `ž`, which the handwriting has, and nothing else until then.
 
 ## What each build week has to get right
 
@@ -250,12 +250,12 @@ Not before version 6. The order that wastes least:
 1. **The Steam page first.** A few hundred words, and wishlists by country show which languages are worth more. Steam lists the store page's languages and the game's languages separately, so the page can go first. Say plainly on it that the game is in English.
 2. **Freeze the script.** Every line changed after this is paid for twice. Trim it first, too: version three's dialogue alone is more than half of the words, and nobody hears every line.
 3. **In Unreal:** **Tools → Localization Dashboard**. Under the **Game** target, tick to gather from text files and from packages, add a language, then **Gather Text**. **Export Text** gives a `.po` file, the format every translator works with. **Import Text** brings it back, and **Compile Text** makes it playable.
-4. **Send notes with it:** the Note column, the cast's voices from `DT_Characters`, and the [content rules](content-rules.md), which hold in every language. Get the store and legal text read by a second person.
+4. **Send notes with it:** the Note column, the cast's voices from `DT_Characters`, and the [content rules](../content-rules.md), which hold in every language. Get the store and legal text read by a second person.
 5. **Fonts.** Inter covers languages written in Latin, Greek and Cyrillic letters. Chinese, Japanese and Korean need a second font, added in the font asset with **Add Sub-Font Family** and a **Character Range**. Noto Sans CJK has the same free license as Inter, but the files are large. One **WBP_Text** widget means one place to change.
 6. **Check in the game**, in **Standalone Game** with `-culture=fr`. Epic warns that the editor's own preview misses things.
 7. **Packaging:** tick the languages under **Project Settings → Packaging → Localizations to Package**, and pick the matching **Internationalization Support** (Chinese isn't in the smallest one).
 
-**Which languages.** Simplified Chinese and Russian are the biggest after English on Steam. German, French, Spanish and Brazilian Portuguese are the usual next four. The wishlists decide. One caution: this is a game about growing and selling drugs, and some countries' stores or laws may keep it out whatever language it speaks. Check before paying: [age ratings and store rules](research/age-ratings-and-stores.md#country-by-country) recommends no Russian or Korean at launch.
+**Which languages.** Simplified Chinese and Russian are the biggest after English on Steam. German, French, Spanish and Brazilian Portuguese are the usual next four. The wishlists decide. One caution: this is a game about growing and selling drugs, and some countries' stores or laws may keep it out whatever language it speaks. Check before paying: [age ratings and store rules](../research/age-ratings-and-stores.md#country-by-country) recommends no Russian or Korean at launch.
 
 **What it costs.** Average 2026 rates per word from English are about $0.07 for Russian, $0.08 for Spanish and Brazilian Portuguese, $0.10 for French and Simplified Chinese, $0.11 for German and $0.14 for Japanese ([Alconost, 3,200 projects](https://alconost.com/en/blog/localization-cost)). For the demo's 32,500 words that's about $2,300 for Russian, $3,200 for Chinese and $4,500 for Japanese, before checking it in the game. Dialogue with jokes can cost more than average.
 

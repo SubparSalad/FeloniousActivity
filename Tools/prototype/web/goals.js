@@ -1,6 +1,6 @@
 // The goal strip: one line at the top that says what to do next, and the jar
 // against the rent. Phone games keep the goal and the money in sight all the time
-// (docs/mobile-game.md); the PC game keeps its room quiet, and Settings can switch
+// (docs/browser/mobile-game.md); the PC game keeps its room quiet, and Settings can switch
 // this off to get that room back.
 //
 // The strip only reads what the game already reports. It keeps nothing of its own,

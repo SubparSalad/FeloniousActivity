@@ -38,7 +38,7 @@ Nothing is held up by these. The drafts follow the recommendations until you say
 | L2 | May Anthropic train its AI on what you show Claude? | Turn it off before the first tester: on claude.ai, **Settings → Privacy**, the switch about helping improve the models. | You ask Claude to read testers' notes and crash files. With the switch on, Anthropic may keep them for up to 5 years to train on ([its page](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)). Off or on, a chat stays until you delete it, so delete the ones that read a tester's things. |
 | L3 | How long do you keep a tester's things? | Names, crash files and the Claude chats that read them: three months after the round. Notes and logs without names: until version one is finished. | A notice has to say, and old crash files are no use once the bug is fixed. |
 | L4 | May people earn money from videos of the game? | Yes, without asking. | Videos are how a small game gets found. |
-| L5 | May players change the game, with mods? | Leave it out of the license for now, and decide before the Steam page. [Mods, cheats and security](../mods-cheats-and-security.md#decisions-for-you) recommends yes to mods made of tables, pictures and sounds, and says what Epic's license allows. | Saying yes later is easy. Taking it back isn't. |
+| L5 | May players change the game, with mods? | Leave it out of the license for now, and decide before the Steam page. [Mods, cheats and security](../design/mods-cheats-and-security.md#decisions-for-you) recommends yes to mods made of tables, pictures and sounds, and says what Epic's license allows. | Saying yes later is easy. Taking it back isn't. |
 
 ## What to ask a lawyer
 

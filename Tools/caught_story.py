@@ -2,7 +2,7 @@
 
 The demo's dialogue tables only know the demo's versions, so what is said from the first sign that somebody's asking
 about the player to the last day of a sentence has three tables of its own in Data/Story: DT_CaughtCast, DT_CaughtScenes and DT_CaughtLines.
-The story is docs/story/caught-story.md, and the rules it is told over are docs/after-the-arrest.md.
+The story is docs/story/caught-story.md, and the rules it is told over are docs/design/after-the-arrest.md.
 
 There is nothing to run here: "python3 Tools/story.py check" and "build" call this file, and build writes
 docs/story/caught-script.md.

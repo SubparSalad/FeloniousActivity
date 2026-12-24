@@ -70,7 +70,7 @@ class CheckTest(unittest.TestCase):
     def test_a_color_changed_in_one_place_only(self):
         self.palette["Amber"]["Hex"] = "#f2b135"
         found = self.problems()
-        for name in ("Tools/make-ui-wireframes.py", "Tools/prototype/web/style.css", "docs/settings-and-accessibility.md"):
+        for name in ("Tools/make-ui-wireframes.py", "Tools/prototype/web/style.css", "docs/demo/settings-and-accessibility.md"):
             self.assertIn(f"{name} doesn't have Amber", found)
 
     def test_a_paint_changed_in_one_place_only(self):
@@ -80,7 +80,7 @@ class CheckTest(unittest.TestCase):
     def test_a_guide_or_a_drawing_with_an_old_color(self):
         self.palette["Bad"]["Hex"] = "#e8836c"
         found = self.problems()
-        self.assertIn("docs/visual-style.md doesn't have Bad", found)
+        self.assertIn("docs/look/visual-style.md doesn't have Bad", found)
         self.assertRegex(found, r"docs/ui/README\.md:\d+ uses #e8836b")
 
     def test_a_drawing_with_a_color_its_script_does_not_have(self):

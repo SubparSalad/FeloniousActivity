@@ -1,6 +1,6 @@
 # Resume: growing bigger, the ladder
 
-**Status (24 December 2026):** written, nothing built. [The page](../growing-bigger.md) puts every one-room design in one order, with one build list. [My picks to review](../to-review/growing-bigger.md).
+**Status (24 December 2026):** written, nothing built. [The page](../demo/growing-bigger.md) puts every one-room design in one order, with one build list. [My picks to review](../to-review/growing-bigger.md).
 
 **Decisions:** the developer picked gear on sale at any time, and regulars who order bigger bags (Val stays at 28 g for $4), and moving up that costs its $4,000. This page owns the order and the days. Each rule stays on its own page, and the bigger-bags rule and every lamp number are in the lamps design. Bigger bags are built before the shop.
 

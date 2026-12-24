@@ -1,7 +1,7 @@
 // The people outside the door, in plain C++: where the neighbor is at any hour,
 // when the landlord, the inspector, the plumber and the police come, who knocks
 // and who waits when two people want the door at once, and the small signs that
-// say what each of them noticed. The design is docs/people-at-the-door.md.
+// say what each of them noticed. The design is docs/demo/people-at-the-door.md.
 //
 // Like the plant and economy models, this file and HallwayModel.cpp include no
 // Unreal headers, so the automated tests (Plugins/FeloniousSim/Tests) plan
