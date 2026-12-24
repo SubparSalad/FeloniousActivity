@@ -96,8 +96,8 @@ def shell() -> dict:
     floor = rig.boards("Floor", (0.17, 0.115, 0.075))
     ceiling = rig.plaster("Ceiling", (0.55, 0.53, 0.48), 0.2)
     top = table_top()
-    under = rig.gloss_paint("TableLegs", (0.085, 0.066, 0.048), 0.6)
-    edge = aged("TableEdge", (0.135, 0.092, 0.056), 0.6, [((0.55, FRONT, TOP - .016), 0.20, (0.34, 0.25, 0.16), 0.7, (0.55, 1, 1))],
+    under = aged("TableLegs", (0.055, 0.040, 0.028), 0.95, cloud=0.4)
+    edge = aged("TableEdge", (0.115, 0.078, 0.048), 0.6, [((0.55, FRONT, TOP - .016), 0.20, (0.34, 0.25, 0.16), 0.7, (0.55, 1, 1))],
                 chips=(0.36, 0.27, 0.17), chip_over=0.70, cloud=0.45)
     rig.box("Floor", (-3.4, -4.4, -.05), (4.4, WALL + .1, 0), floor, 0)
     rig.box("WallBack", (-3.4, WALL, 0), (4.4, WALL + .1, CEILING), wall, 0)
@@ -252,20 +252,26 @@ def table_top() -> bpy.types.Material:
     number = p.node("ShaderNodeMath", {0: plank}, operation="FLOOR").outputs[0]
     inside = p.node("ShaderNodeMath", {0: plank}, operation="FRACT").outputs[0]
     shade = p.node("ShaderNodeTexWhiteNoise", {"W": number}, noise_dimensions="1D").outputs[0]
-    color = (0.255, 0.180, 0.115)
-    grain = p.noise(70, 7, (0.07, 1, 1))
-    wood = p.ramp(grain, [(0.32, rig.tint(color, 0.55)), (0.52, color), (0.72, rig.tint(color, 1.35))])
-    wood = p.blend(0.45, wood, p.ramp(shade, [(0.0, rig.tint(color, 0.65)), (1.0, rig.tint(color, 1.3))]))
-    wood = p.blend(1.0, wood, p.ramp(p.noise(5.5, 9), [(0.37, (0.52, 0.47, 0.42)), (0.60, (1, 1, 1))]), "MULTIPLY")
+    color = (0.270, 0.188, 0.118)
+    grain = p.noise(95, 8, (0.045, 1, 1), rough=0.65)
+    wood = p.ramp(grain, [(0.36, rig.tint(color, 0.42)), (0.50, color), (0.66, rig.tint(color, 1.45))])
+    figure = p.noise(26, 4, (0.09, 1, 1))                       # the wider rings of the wood, under the fine grain
+    wood = p.blend(0.7, wood, p.ramp(figure, [(0.43, rig.tint(color, 0.40)), (0.49, color), (0.53, rig.tint(color, 1.45)), (0.60, color)]))
+    wood = p.blend(0.4, wood, p.ramp(shade, [(0.0, rig.tint(color, 0.65)), (1.0, rig.tint(color, 1.3))]))
+    wood = p.blend(1.0, wood, p.ramp(p.noise(6.5, 10, rough=0.7), [(0.40, (0.74, 0.69, 0.63)), (0.58, (1, 1, 1))]), "MULTIPLY")
+    wood = specks(p, wood, rig.tint(color, 0.35), 130, 0.71)
     # Scratches and knife slips: thin streaks, along the planks and across them.
-    for stretch, over, tone_ in (((0.03, 1, 1), 0.70, 1.9), ((1, 0.05, 1), 0.735, 1.6), ((0.05, 1, 1), 0.72, 0.4)):
-        wood = specks(p, wood, rig.tint(color, tone_), 150 if tone_ > 1 else 110, over, stretch)
+    for stretch, size, over, tone_ in (((0.02, 1, 1), 210, 0.665, 2.1), ((1, 0.03, 1), 170, 0.715, 1.8), ((0.035, 1, 1), 160, 0.69, 0.35)):
+        wood = specks(p, wood, rig.tint(color, tone_), size, over, stretch)
+    # The planks' own edges, rounded off and catching the light.
+    lip = p.ramp(inside, [(0.030, (0, 0, 0)), (0.048, (0.55,) * 3), (0.085, (0, 0, 0))])
+    wood = p.blend(lip, wood, rig.tint(color, 1.75))
     # Rubbed pale along the near edge and in the middle, where the work is done.
     wood = dirtied(p, wood, [((0.55, FRONT, TOP), 0.34, (0.34, 0.26, 0.17), 0.6, (0.45, 1.6, 1)),
                              ((1.00, FRONT, TOP), 0.28, (0.33, 0.25, 0.165), 0.5, (0.5, 1.7, 1)),
                              ((0.78, -1.07, TOP), 0.30, (0.055, 0.038, 0.024), 0.45, (0.8, 1, 1)),
                              ((0.20, -0.86, TOP), 0.18, (0.05, 0.034, 0.022), 0.6, (1, 1, 1)),
-                             ((0.72, BACK, TOP), 0.016, (0.46, 0.35, 0.23), 0.75, (0.012, 1, 1))])
+                             ((0.72, BACK, TOP), 0.020, (0.52, 0.40, 0.27), 0.9, (0.006, 1, 1))])
     # Rings that mugs and bottles left.
     here = p.node("ShaderNodeNewGeometry").outputs["Position"]
     flat = p.node("ShaderNodeVectorMath", {0: here, 1: (1, 1, 0)}, operation="MULTIPLY").outputs[0]
