@@ -330,7 +330,8 @@ namespace EconomySim
 		ThinBag,       // haggling: the bag shows it's thin. {OfferPrice} is what it's worth
 		GotDiscount,   // haggling: you let them have it
 		OfferTakes,    // offered less: the smaller bag will do
-		OfferWaits     // offered less: they'd rather wait for the whole one
+		OfferWaits,    // offered less: they'd rather wait for the whole one
+		NoExtra        // haggling: you asked money for the extra in a fat bag, and they'd rather not
 	};
 
 	enum class EEventType : std::uint8_t
@@ -360,7 +361,9 @@ namespace EconomySim
 		PreRollsSold,   // pre-rolls sold at the door on top of the order, which is still open (Count, and Amount for all of them)
 		// Every version. New kinds go last.
 		OfferedLess,    // you texted them a smaller bag (Package is that one, AskedPackage what they asked for, Amount its price)
-		OfferAnswered   // their answer, with the same numbers. Line OfferTakes: the order is now the smaller bag. OfferWaits: the order is off
+		OfferAnswered,  // their answer, with the same numbers. Line OfferTakes: the order is now the smaller bag. OfferWaits: the order is off
+		ExtraTurnedDown, // they won't pay for the extra in a fat bag (Line: NoExtra; Amount is what you asked). It's still in your hand
+		PushSettled     // you answered a push by text and they're still coming (Amount is the price now; Line: HeldPays, MetInMiddle or GotDiscount)
 	};
 
 	struct FEvent
@@ -396,6 +399,10 @@ namespace EconomySim
 		// (an index into FSetup::Haggle.Reasons, or -1). Whether it's true is never told.
 		HaggleSim::EOpenOffer Offer = HaggleSim::EOpenOffer::None;
 		int Reason = -1;
+		// Haggling. bByText: this HaggleStarted, or this answer to it, was on the phone, right after your yes.
+		bool bByText = false;
+		// SaleCompleted: the bag didn't show it was thin, and they weighed it at home and found out.
+		bool bFoundAtHome = false;
 		// OfferedLess and OfferAnswered: the size they first asked for, an index into FSetup::PackageSizes.
 		int AskedPackage = -1;
 	};
@@ -410,7 +417,9 @@ namespace EconomySim
 		Haggling,    // they countered; answer with AnswerHaggle
 		WalkedAway,
 		AnswerFirst, // another customer is waiting on your answer to their offer: answer that first, nothing changes
-		BagMoldy     // the bag's Safety is under RefuseBelowSafety (mold or leaf spray): refused, nothing changes. New answers go last
+		BagMoldy,    // the bag's Safety is under RefuseBelowSafety (mold or leaf spray): refused, nothing changes
+		TurnedDownExtra, // you asked money for the extra and they said no: the bag stays yours and they're still at the door
+		Agreed       // a push by text is answered and they're still coming. New answers go last
 	};
 
 	enum class EHaggleAnswer : std::uint8_t
@@ -418,6 +427,13 @@ namespace EconomySim
 		Hold,
 		MeetInMiddle,
 		LetThemHaveIt // their price. Only where bDiscountTries is on
+	};
+
+	// What you ask for a bag that isn't the size they ordered, by your scale. Only where bDiscountTries is on.
+	enum class EBagPrice : std::uint8_t
+	{
+		Agreed,  // the price you said yes at, whatever is in the bag
+		ByWeight // that price for what the scale says is in it
 	};
 
 	enum class ESampleResult : std::uint8_t
@@ -483,20 +499,30 @@ namespace EconomySim
 	bool AnswerDoor(FEconomy& Economy, const FSetup& Setup, int OrderId, FEvents& OutEvents);
 
 	// Hands a bag through the chain to the customer at the door for this order.
-	// Who has the bag afterwards: on Sold it's theirs; on NotAtDoor, BagTooLight, BagMoldy, AnswerFirst
-	// and WalkedAway it never left your hands. On Haggling it is on the order (FOrder::Bag) while they wait for your
+	// Where bDiscountTries is on and the scale says the bag is off, you pick the price (Price). Asking
+	// for the extra in a fat bag, they can turn it down: TurnedDownExtra, and you hand it over at the
+	// agreed price or go and fill another.
+	// Who has the bag afterwards: on Sold it's theirs; on NotAtDoor, BagTooLight, BagMoldy, AnswerFirst,
+	// TurnedDownExtra and WalkedAway it never left your hands. On Haggling it is on the order (FOrder::Bag) while they wait for your
 	// answer: whoever handed it over keeps it out of the player's hands until the order ends, so it
 	// can't be shown to a second customer meanwhile, and no other bag is taken for this order. The
 	// order then ends with exactly one event that carries its id: SaleCompleted (the bag is theirs),
 	// or WalkedAway or VisitorLeft (they went without it: the bag goes back to the player). Getting
 	// sick never ends a visit, and an eviction ends the run with the order still open.
 	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,
-		const FCharm& Charm = FCharm());
+		const FCharm& Charm = FCharm(), EBagPrice Price = EBagPrice::Agreed);
+
+	// The price being argued over for this order: what you agreed, or that for what the bag on it holds
+	// when you're asking by weight.
+	FCents PriceAsked(const FSetup& Setup, const FOrder& Order);
 
 	// Answers a counter-offer: hold your price (they may walk), meet in the middle or let them have it
 	// (they pay). A last offer and a bag that shows it's thin have no middle, so that's their price too.
 	// Where bDiscountTries is on, no answer by the time they'd leave is holding: the order can then end
 	// with SaleCompleted or WalkedAway out of AdvanceTo.
+	// The same call answers a push by text (an order that is PushedByText): meeting in the middle or
+	// letting them have it changes the price you agreed (Agreed); holding, they come at it (Agreed) or
+	// call it off (WalkedAway). No answer by the hour they come is holding.
 	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents,
 		const FCharm& Charm = FCharm());
 

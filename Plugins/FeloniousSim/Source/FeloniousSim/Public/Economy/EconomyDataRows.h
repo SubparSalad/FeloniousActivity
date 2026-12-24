@@ -609,7 +609,11 @@ enum class EEconomyEventType : uint8
 	/** You texted them a smaller bag than they asked for. Package is that one, Asked Package the one they asked for, Amount its price. */
 	OfferedLess,
 	/** Their answer to it, with the same numbers. Line is OfferTakes (the order is now the smaller bag) or OfferWaits (the order is off). */
-	OfferAnswered
+	OfferAnswered,
+	/** They won't pay for the extra in a fat bag. Line is NoExtra; the bag is still yours. */
+	ExtraTurnedDown,
+	/** You answered a push by text and they're still coming. Amount is the price now. */
+	PushSettled
 };
 
 /** Version 3: how a regular feels about you as they say a line. */
@@ -639,7 +643,11 @@ enum class EEconomyOfferResult : uint8
 	AnswerFirst,
 
 	/** The bag is moldy or tainted: its Safety is below the preset's Refuse Below Safety. Refused; nothing changed. */
-	BagMoldy
+	BagMoldy,
+	/** You asked money for the extra and they said no: the bag stays yours and they're still at the door. */
+	TurnedDownExtra,
+	/** A push by text is answered and they're still coming. */
+	Agreed
 };
 
 /** An order as players see it on the phone and at the door. */

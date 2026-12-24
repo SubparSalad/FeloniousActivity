@@ -176,7 +176,7 @@ namespace SessionSim
 	FLine BagSealed(const std::string& Scale, const std::string& Tray, int BagNumber, const CraftSim::FBag& Bag);
 	FLine PriceSet(EconomySim::FCents PricePerGram);
 	FLine OrderAnswered(int OrderId, bool bAccept);
-	FLine BagOffered(int OrderId, int BagNumber);
+	FLine BagOffered(int OrderId, int BagNumber, bool bByWeight = false); // bByWeight: asking for what it weighs
 	FLine HaggleAnswered(int OrderId, bool bHold);
 	// The same for any of the three answers. The third, letting them have it, is written "theirs".
 	FLine HaggleAnswered(int OrderId, EconomySim::EHaggleAnswer Answer);
