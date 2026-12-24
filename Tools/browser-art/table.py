@@ -95,8 +95,10 @@ def shell() -> dict:
     wall = kitchen_wall()
     floor = rig.boards("Floor", (0.17, 0.115, 0.075))
     ceiling = rig.plaster("Ceiling", (0.55, 0.53, 0.48), 0.2)
-    top = rig.boards("TableTop", (0.40, 0.33, 0.25), 0.19, "x")
-    under = rig.gloss_paint("TableLegs", (0.20, 0.18, 0.16), 0.6)
+    top = table_top()
+    under = rig.gloss_paint("TableLegs", (0.085, 0.066, 0.048), 0.6)
+    edge = aged("TableEdge", (0.135, 0.092, 0.056), 0.6, [((0.55, FRONT, TOP - .016), 0.20, (0.34, 0.25, 0.16), 0.7, (0.55, 1, 1))],
+                chips=(0.36, 0.27, 0.17), chip_over=0.70, cloud=0.45)
     rig.box("Floor", (-3.4, -4.4, -.05), (4.4, WALL + .1, 0), floor, 0)
     rig.box("WallBack", (-3.4, WALL, 0), (4.4, WALL + .1, CEILING), wall, 0)
     rig.box("WallLeft", (-3.5, -4.4, 0), (-3.4, WALL, CEILING), wall, 0)
@@ -104,6 +106,7 @@ def shell() -> dict:
     rig.box("Ceiling", (-3.5, -4.4, CEILING), (4.5, WALL + .1, CEILING + .1), ceiling, 0)
     # The table: a top with a worn edge on four square legs and a rail under it.
     rig.box("TableTop", (LEFT, FRONT, TOP - .032), (RIGHT, BACK, TOP), top, .004)
+    rig.box("TableEdge", (LEFT + .004, FRONT - .0015, TOP - .030), (RIGHT - .004, FRONT + .002, TOP - .0035), edge, .001)
     rig.box("TableRail", (LEFT + .05, FRONT + .05, TOP - .11), (RIGHT - .05, BACK - .05, TOP - .032), under, .002)
     for name, x, y in (("A", LEFT + .04, FRONT + .04), ("B", RIGHT - .09, FRONT + .04), ("C", LEFT + .04, BACK - .09), ("D", RIGHT - .09, BACK - .09)):
         rig.box(f"TableLeg{name}", (x, y, 0), (x + .05, y + .05, TOP - .032), under, .003)
@@ -150,7 +153,7 @@ def lights() -> dict:
         "sky": None,
         # Daylight is the sky seen through the slats: a wide, soft light just outside the glass.
         "window": rig.area("Window", (WINDOW[0], WINDOW[1] - .25, WINDOW[2]), aim, (1.3, 1.3), 420, (1, 1, 1)),
-        "bulb": rig.ball("Bulb", BULB, .03, 55, (1, 1, 1)),
+        "bulb": rig.ball("Bulb", BULB, .03, 38, (1, 1, 1)),
         # The streetlamp across the road is about as high as the window: its light comes in almost level,
         # through the slats, and lays their bands over the fridge and the wall behind the table.
         "street": spot("Street", (WINDOW[0] + 4.05, WINDOW[1] - 14.25, 1.15), (WINDOW[0], WINDOW[1], WINDOW[2]), 4000, .05, 14),
@@ -224,8 +227,8 @@ def kitchen_wall() -> bpy.types.Material:
     """The painted wall of the kitchenette: an old beige, patched, run down and browned over the hot plate."""
     p = rig.Paint("KitchenWall")
     color = (0.43, 0.40, 0.32)
-    base = p.ramp(p.noise(1.5, 3), [(0.36, rig.tint(color, 0.80)), (0.62, color)])
-    base = p.blend(1.0, base, p.ramp(p.noise(4.2, 9), [(0.36, (0.70, 0.67, 0.62)), (0.62, (1, 1, 1))]), "MULTIPLY")
+    base = p.ramp(p.noise(1.5, 3), [(0.36, rig.tint(color, 0.86)), (0.62, color)])
+    base = p.blend(1.0, base, p.ramp(p.noise(4.2, 9), [(0.36, (0.80, 0.77, 0.72)), (0.62, (1, 1, 1))]), "MULTIPLY")
     base = p.blend(1.0, base, p.ramp(p.noise(8, 4, (1, 1, 0.05)), [(0.54, (1, 1, 1)), (0.76, (0.72, 0.68, 0.60))]), "MULTIPLY")
     base = dirtied(p, base, [
         ((1.20, WALL, 1.40), 0.34, GREASE, 0.85, (1, 1, 0.7)),           # over the hot plate
@@ -237,6 +240,45 @@ def kitchen_wall() -> bpy.types.Material:
     base = specks(p, base, (0.10, 0.075, 0.045), 60, 0.735)
     p.set(Base_Color=base, Roughness=0.72, Specular_IOR_Level=0.3)
     p.bump(p.blend(0.25, p.noise(420, 2), p.noise(9, 5)), 0.4, 0.003)
+    return p.material
+
+
+def table_top() -> bpy.types.Material:
+    """The table's planks after years of this: scratched, ringed by hot mugs, black in the gaps and
+    rubbed pale where the arms rest."""
+    p = rig.Paint("TableTop")
+    place = p.node("ShaderNodeSeparateXYZ", {"Vector": p.node("ShaderNodeNewGeometry").outputs["Position"]})
+    plank = p.node("ShaderNodeMath", {0: place.outputs["Y"], 1: 0.19}, operation="DIVIDE").outputs[0]
+    number = p.node("ShaderNodeMath", {0: plank}, operation="FLOOR").outputs[0]
+    inside = p.node("ShaderNodeMath", {0: plank}, operation="FRACT").outputs[0]
+    shade = p.node("ShaderNodeTexWhiteNoise", {"W": number}, noise_dimensions="1D").outputs[0]
+    color = (0.255, 0.180, 0.115)
+    grain = p.noise(70, 7, (0.07, 1, 1))
+    wood = p.ramp(grain, [(0.32, rig.tint(color, 0.55)), (0.52, color), (0.72, rig.tint(color, 1.35))])
+    wood = p.blend(0.45, wood, p.ramp(shade, [(0.0, rig.tint(color, 0.65)), (1.0, rig.tint(color, 1.3))]))
+    wood = p.blend(1.0, wood, p.ramp(p.noise(5.5, 9), [(0.37, (0.52, 0.47, 0.42)), (0.60, (1, 1, 1))]), "MULTIPLY")
+    # Scratches and knife slips: thin streaks, along the planks and across them.
+    for stretch, over, tone_ in (((0.03, 1, 1), 0.70, 1.9), ((1, 0.05, 1), 0.735, 1.6), ((0.05, 1, 1), 0.72, 0.4)):
+        wood = specks(p, wood, rig.tint(color, tone_), 150 if tone_ > 1 else 110, over, stretch)
+    # Rubbed pale along the near edge and in the middle, where the work is done.
+    wood = dirtied(p, wood, [((0.55, FRONT, TOP), 0.34, (0.34, 0.26, 0.17), 0.6, (0.45, 1.6, 1)),
+                             ((1.00, FRONT, TOP), 0.28, (0.33, 0.25, 0.165), 0.5, (0.5, 1.7, 1)),
+                             ((0.78, -1.07, TOP), 0.30, (0.055, 0.038, 0.024), 0.45, (0.8, 1, 1)),
+                             ((0.20, -0.86, TOP), 0.18, (0.05, 0.034, 0.022), 0.6, (1, 1, 1)),
+                             ((0.72, BACK, TOP), 0.016, (0.46, 0.35, 0.23), 0.75, (0.012, 1, 1))])
+    # Rings that mugs and bottles left.
+    here = p.node("ShaderNodeNewGeometry").outputs["Position"]
+    flat = p.node("ShaderNodeVectorMath", {0: here, 1: (1, 1, 0)}, operation="MULTIPLY").outputs[0]
+    for cx, cy, radius, strength in ((0.37, -0.93, 0.040, 0.7), (0.41, -0.955, 0.040, 0.45), (1.13, -1.21, 0.036, 0.65), (0.92, -0.80, 0.045, 0.4), (0.62, -1.36, 0.033, 0.5)):
+        far = p.node("ShaderNodeVectorMath", {0: flat, 1: (cx, cy, 0)}, operation="DISTANCE").outputs["Value"]
+        off = p.node("ShaderNodeMath", {0: p.node("ShaderNodeMath", {0: far, 1: radius}, operation="SUBTRACT").outputs[0]}, operation="ABSOLUTE").outputs[0]
+        ring = p.ramp(p.node("ShaderNodeMath", {0: off, 1: 0.012}, operation="DIVIDE").outputs[0], [(0.15, (1, 1, 1)), (0.55, (0, 0, 0))])
+        broken = p.ramp(p.noise(28, 4), [(0.40, (0, 0, 0)), (0.60, (strength,) * 3)])
+        wood = p.blend(p.blend(1.0, ring, broken, "MULTIPLY"), wood, (0.045, 0.028, 0.016))
+    gap = p.ramp(inside, [(0.0, (0, 0, 0)), (0.030, (1, 1, 1)), (0.970, (1, 1, 1)), (1.0, (0, 0, 0))])
+    p.set(Base_Color=p.blend(1.0, wood, p.blend(0.9, (1, 1, 1), gap), "MULTIPLY"), Specular_IOR_Level=0.4,
+          Roughness=p.ramp(p.noise(6, 8), [(0.36, (0.34,) * 3), (0.66, (0.70,) * 3)]))
+    p.bump(p.blend(0.75, grain, gap), 0.55, 0.003)
     return p.material
 
 
@@ -299,6 +341,18 @@ def slab(name: str, where, size, paint, turn=(0, 0, 0), round_by: float = 0.002)
     return thing
 
 
+def crumpled(name: str, where, size, paint, seed: int):
+    """A wad of paper or an empty bag: a ball with its corners pushed in and out."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=1, location=where)
+    thing = bpy.context.object; thing.name = name
+    pick = random.Random(seed)
+    for corner in thing.data.vertices:
+        corner.co *= pick.uniform(0.80, 1.12)
+    thing.scale = size; thing.rotation_euler = (pick.uniform(-.5, .5), pick.uniform(-.5, .5), pick.uniform(0, 3))
+    thing.data.materials.append(paint)
+    return thing
+
+
 def towel(name: str, left: float, right: float, front: float, top: float, low: float, paint):
     """A cloth hung over a handle: folds that deepen as they fall, and a hem that isn't level."""
     across, down = 30, 30
@@ -336,11 +390,11 @@ def fridge() -> None:
     middle, wide = (left + right) / 2, right - left
     handle = left + wide * 0.906
     enamel = aged("Enamel", (0.54, 0.52, 0.43), 0.30, [
-        ((handle - 0.03, front, 0.90), 0.17, GRIME, 0.75, (1.3, 1, 0.65)),     # where the hand goes
-        ((handle - 0.03, front, 1.40), 0.13, GRIME, 0.65, (1.3, 1, 0.65)),
-        ((middle, front, 0.02), 0.34, GRIME, 0.8, (0.45, 1, 1)),               # kicks and mop water
+        ((handle - 0.025, front, 0.90), 0.13, GRIME, 0.6, (1.4, 1, 0.6)),     # where the hand goes
+        ((handle - 0.025, front, 1.40), 0.11, GRIME, 0.55, (1.4, 1, 0.6)),
+        ((middle, front, 0.02), 0.34, GRIME, 0.7, (0.45, 1, 1)),               # kicks and mop water
         ((left + 0.05, front, 1.66), 0.30, GREASE, 0.55, (1, 1, 0.7)),
-        ((left + 0.52, front, 0.55), 0.20, RUST, 0.55, (4.0, 1, 0.5)),         # a run of rust under a dent
+        ((left + 0.52, front, 0.55), 0.18, RUST, 0.4, (4.0, 1, 0.5)),         # a run of rust under a dent
         ((left + 0.06, front, 0.30), 0.14, RUST, 0.6, (1.5, 1, 1)),
     ], chips=(0.12, 0.08, 0.05), chip_over=0.745)
     dull = rig.metal("Handle", (0.42, 0.40, 0.36), 0.45)
@@ -356,7 +410,10 @@ def fridge() -> None:
     sea = aged("Sea", (0.07, 0.17, 0.20), 0.45, [((-0.11, front, 1.40), 0.06, (0.40, 0.22, 0.09), 0.9, (0.4, 1, 1.6))])
     slab("Postcard", (-0.105, front - 0.0012, 1.43), (0.135, 0.0014, 0.095), card, (0, -6, 0), 0)
     slab("Picture", (-0.105, front - 0.0022, 1.432), (0.119, 0.0012, 0.078), sea, (0, -6, 0), 0)
-    slab("Scrap", (0.135, front - 0.0012, 1.33), (0.075, 0.0012, 0.105), rig.plastic("Scrap", (0.50, 0.46, 0.34), 0.7), (0, 4, 0), 0)
+    slab("Scrap", (0.135, front - 0.0012, 1.32), (0.082, 0.0012, 0.112), rig.plastic("Scrap", (0.62, 0.55, 0.30), 0.7), (0, 4, 0), 0)
+    ink = rig.plastic("Ink", (0.03, 0.035, 0.07), 0.7)
+    for n, long in enumerate((.052, .040, .058, .030)):
+        slab("Line", (0.106 + long / 2 + n * .0012, front - 0.0022, 1.348 - n * .019), (long, .0008, .0045), ink, (0, 4, 0), 0)
     for n, (x, z, color) in enumerate(((-0.10, 1.482, (0.30, 0.05, 0.03)), (0.138, 1.375, (0.05, 0.10, 0.17)), (0.21, 1.11, (0.36, 0.22, 0.03)), (-0.20, 1.14, (0.06, 0.13, 0.07)))):
         turned(f"Magnet{n}", (x, front - 0.002, z), [(0, 0), (0.017, 0), (0.017, 0.006), (0.012, 0.010), (0, 0.011)], rig.plastic(f"Magnet{n}", color, 0.35), (90, 0, 0), 24)
     # A shoe box nobody has put away, on top.
@@ -385,18 +442,18 @@ def cabinet() -> None:
     wood = aged("DrawerWood", (0.20, 0.13, 0.07), 0.6)
     doors = {"Graybox_Paint": paint, "Graybox_Metal": pull}
     # The left door hangs open: the pipe under the sink drips, and somebody is waiting for it to stop by itself.
-    put("SM_KitchenDoor.glb", (x - 0.888, face, 0.105), doors, turn=(0, 1.2, -34), round_by=0.003)
+    put("SM_KitchenDoor.glb", (x - 0.888, face, 0.105), doors, turn=(0, 1.6, -52), round_by=0.003)
     put("SM_KitchenDoor.glb", (x - 0.006, face, 0.105), doors, size=(-1, 1, 1), round_by=0.003)
     put("SM_KitchenDoor.glb", (x + 0.006, face, 0.105), doors, turn=(0, -0.8, 0), round_by=0.003)
     put("SM_KitchenDoor.glb", (x + 0.888, face, 0.105), doors, size=(-1, 1, 1), round_by=0.003)
     drawer = {"Graybox_Paint": paint, "Graybox_Wood": wood, "Graybox_Metal": pull}
     put("SM_KitchenDrawer.glb", (x + 0.2225, face - 0.035, 0.722), drawer, turn=(0, 0.9, 0), round_by=0.003)
     put("SM_KitchenDrawer.glb", (x + 0.67, face, 0.722), drawer, round_by=0.003)
-    towel("Towel", x + 0.135, x + 0.315, face - 0.088, 0.795, 0.47, cloth("Towel", (0.40, 0.36, 0.27), (0.22, 0.07, 0.04)))
+    towel("Towel", x + 0.135, x + 0.315, face - 0.088, 0.795, 0.47, cloth("Towel", (0.50, 0.47, 0.37), (0.30, 0.07, 0.04)))
     pipe = rig.plastic("PipeGray", (0.20, 0.20, 0.18), 0.45)
     brass = rig.metal("Joint", (0.34, 0.25, 0.12), 0.5)
-    put("SM_SinkPipe.glb", (SINK[0], SINK[1], 0.722), {"Graybox_Plastic": pipe, "Graybox_Metal": brass})
-    put("SM_Bucket.glb", (SINK[0] - 0.05, SINK[1] - 0.14, 0.11), {"Graybox_Plastic": rig.plastic("Bucket", (0.33, 0.07, 0.035), 0.4), "Graybox_Metal": pull})
+    put("SM_SinkPipe.glb", (SINK[0] - 0.02, SINK[1] - 0.10, 0.722), {"Graybox_Plastic": pipe, "Graybox_Metal": brass})
+    put("SM_Bucket.glb", (SINK[0] - 0.07, SINK[1] - 0.20, 0.11), {"Graybox_Plastic": rig.plastic("Bucket", (0.22, 0.065, 0.04), 0.45), "Graybox_Metal": pull})
 
 
 def aged_steel(name: str, color, rough: float, patches=()) -> bpy.types.Material:
@@ -425,16 +482,49 @@ def tiles() -> None:
             a, b = x0 + column * size + gap, COUNTER + row * size + gap
             lean = (pick.uniform(-.5, .5), pick.uniform(-.35, .35), pick.uniform(-.5, .5))
             middle = (a + (size - gap) / 2, WALL - .0085, b + (size - gap) / 2)
-            paint = odd if (row, column) == (1, 7) else paints[pick.randrange(len(paints))]
+            paint = odd if (row, column) == (1, 4) else paints[pick.randrange(len(paints))]
             if (row, column) == (2, 2):                                    # gone: the glue it sat on is left
-                glue = aged("Glue", (0.27, 0.23, 0.15), 0.9, cloud=0.45)
+                glue = aged("Glue", (0.40, 0.33, 0.20), 0.9, [((middle[0] - .05, WALL, middle[2] - .05), 0.10, GRIME, 0.6, (1, 1, 1))], cloud=0.45)
                 slab("Glue", (middle[0], WALL - .0065, middle[2]), (size - .012, .002, size - .02), glue, round_by=0)
+                for n in range(-2, 3):                                     # the trowel's ridges
+                    cx, cz, half = middle[0] + n * .022, middle[2] - n * .020, .056 - abs(n) * .016
+                    rod("Ridge", [(cx - half + half * 2 * t / 6 + pick.uniform(-.004, .004), WALL - .0072, cz - half + half * 2 * t / 6 + pick.uniform(-.007, .007))
+                                  for t in range(7)], .0018, glue, True)
                 continue
             slab("Tile", middle, (size - gap, .006, size - gap), paint, lean, .0022)
     crack = rig.plastic("Crack", (0.045, 0.033, 0.022), 0.8)
     at_ = x0 + 4 * size
     rod("Crack", [(at_ + .008, WALL - .012, COUNTER + .150), (at_ + .045, WALL - .012, COUNTER + .110), (at_ + .058, WALL - .012, COUNTER + .082),
                   (at_ + .103, WALL - .012, COUNTER + .055), (at_ + .146, WALL - .012, COUNTER + .012)], .0011, crack)
+
+
+def cereal(where, turn: float) -> None:
+    """A box of cereal with no name: a sunburst, a heap in a bowl and two blank bands."""
+    side = aged("CerealSide", (0.34, 0.17, 0.045), 0.5, chips=(0.45, 0.33, 0.18), chip_over=0.72)
+    front = aged("CerealFront", (0.31, 0.075, 0.038), 0.45, chips=(0.45, 0.33, 0.18), chip_over=0.73)
+    things = put("SM_CerealBox.glb", (0, 0, 0), {"Graybox_Cardboard": side, "Graybox_Label": front}, round_by=.002)
+    sun = aged("CerealSun", (0.55, 0.36, 0.07), 0.5)
+    milk = aged("CerealMilk", (0.55, 0.52, 0.42), 0.4)
+    bowl = aged("CerealBowl", (0.07, 0.15, 0.24), 0.4)
+    flake = rig.cardboard("Flake", (0.55, 0.30, 0.06))
+    face = -.0372
+    things.append(turned("Sun", (.012, face, .205), [(0, 0), (.054, 0), (.054, .0012), (0, .0012)], sun, (90, 0, 0), 40))
+    things.append(slab("Band", (0, face - .001, .268), (.150, .0012, .030), milk, round_by=0))
+    bowl_at = (-.008, face - .002, .095)
+    mesh = bpy.data.meshes.new("Half")
+    rim = [(-.068, 0)] + [(.068 * math.cos(math.pi + math.pi * n / 16), .052 * math.sin(math.pi + math.pi * n / 16)) for n in range(17)]
+    mesh.from_pydata([(x, 0, z) for x, z in rim], [], [list(range(len(rim)))])
+    half = bpy.data.objects.new("Half", mesh); half.location = bowl_at; mesh.materials.append(bowl)
+    bpy.context.scene.collection.objects.link(half); things.append(half)
+    pick = random.Random(5)
+    for n in range(46):
+        x = pick.uniform(-.060, .060)
+        z = .097 + pick.uniform(0, .030) * (1 - (x / .066) ** 2)
+        things.append(slab("Flake", (bowl_at[0] + x, face - .003 - n * .00002, z), (.017, .0015, .012), flake, (0, pick.uniform(0, 180), 0), 0))
+    bpy.context.view_layer.update()
+    move = Matrix.Translation(Vector(where)) @ Matrix.Rotation(math.radians(turn), 4, "Z")
+    for thing in things:
+        thing.matrix_world = move @ thing.matrix_world
 
 
 def on_counter() -> None:
@@ -450,7 +540,7 @@ def on_counter() -> None:
     turned("Plate2", (SINK[0] - .045, SINK[1] + .075, COUNTER - .006), [(0, 0), (.065, 0), (.104, .015), (.108, .021), (.10, .021), (.062, .008), (0, .007)], blue, (66, 0, -6))
     put("SM_Bowl.glb", (SINK[0] + .085, SINK[1] - .04, COUNTER - .032), {"Graybox_Paint": cream}, turn=(19, -14, 0))
     rod("Spoon", [(SINK[0] + .07, SINK[1] - .05, COUNTER - .01), (SINK[0] + .155, SINK[1] - .11, COUNTER + .085)], .0045, chrome)
-    put("SM_Saucepan.glb", (SINK[0] - .10, SINK[1] - .07, COUNTER - .085), {"Graybox_Metal": steel, "Graybox_Dark": black}, turn=(0, -9, 215))
+    put("SM_Saucepan.glb", (SINK[0] - .10, SINK[1] - .07, COUNTER - .085), {"Graybox_Metal": steel, "Graybox_Dark": black}, turn=(0, -9, 168))
     # Washing-up liquid with no name on it, and a sponge gone flat.
     turned("Soap", (1.055, SINK[1] + .215, COUNTER), [(0, 0), (.032, 0), (.035, .008), (.035, .125), (.030, .155), (.012, .172), (.012, .188), (0, .188)],
            rig.plastic("SoapGreen", (0.10, 0.27, 0.09), 0.25))
@@ -467,14 +557,12 @@ def on_counter() -> None:
     put("SM_Saucepan.glb", (hx - .012, hy + .015, COUNTER + .084), pan, turn=(0, 0, -38))
     put("SM_Saucepan_Noodles.glb", (hx - .012, hy + .015, COUNTER + .084), {"Graybox_Water": rig.plastic("Broth", (0.20, 0.11, 0.025), 0.15), "Graybox_Noodles": rig.plastic("Noodles", (0.55, 0.40, 0.12), 0.45)}, turn=(0, 0, -38))
     # Breakfast and supper.
-    box = rig.cardboard("Cereal", (0.36, 0.23, 0.10))
-    label = aged("CerealFront", (0.36, 0.085, 0.035), 0.55, [((0.49, 1.17, COUNTER + .09), 0.085, (0.55, 0.36, 0.07), 0.95, (1, 1, 1.5)), ((0.49, 1.17, COUNTER + .24), 0.10, (0.55, 0.48, 0.30), 0.9, (0.6, 1, 2.6))])
-    put("SM_CerealBox.glb", (0.488, 1.19, COUNTER), {"Graybox_Cardboard": box, "Graybox_Label": label}, turn=(0, 0, -11), round_by=.002)
+    cereal((0.487, 1.15, COUNTER), -27)
     foil = aged("Foil", (0.50, 0.25, 0.035), 0.3, grain=0.4)
     foil2 = aged("Foil2", (0.08, 0.17, 0.24), 0.3, grain=0.4)
     paper = aged("PacketPaper", (0.50, 0.44, 0.28), 0.6)
     put("SM_NoodlePacket.glb", (0.485, 0.80, COUNTER), {"Graybox_Foil": foil, "Graybox_Label": paper}, turn=(0, 0, 24))
-    put("SM_NoodlePacket.glb", (0.475, 0.815, COUNTER + .026), {"Graybox_Foil": foil2, "Graybox_Label": paper}, turn=(0, 0, -9))
+    put("SM_NoodlePacket.glb", (0.468, 0.83, COUNTER + .050), {"Graybox_Foil": foil2, "Graybox_Label": paper}, turn=(48, 0, -13))
     put("SM_NoodlePacket.glb", (1.425, 1.255, COUNTER + .048), {"Graybox_Foil": foil, "Graybox_Label": paper}, turn=(78, 0, 6))
     put("SM_Bowl.glb", (1.455, 0.86, COUNTER), {"Graybox_Paint": blue})
     rod("Fork", [(1.445, 0.87, COUNTER + .03), (1.505, 0.80, COUNTER + .082), (1.55, 0.755, COUNTER + .10)], .004, chrome, True)
@@ -512,9 +600,11 @@ def shelf() -> None:
         put("SM_Radio_Knob.glb", (1.085 + dx * .99, WALL - .105 - .037 + dx * .12, top + .045), {"Graybox_Metal": silver, "Graybox_Dark": black}, turn=(0, 0, 7))
     # Jars with a little left in them, and a tin.
     lid = rig.metal("Lid", (0.30, 0.25, 0.16), 0.5)
+    glass = rig.Paint("JarGlass").set(Base_Color=(0.30, 0.36, 0.33), Roughness=0.06, Alpha=0.22, Specular_IOR_Level=0.9)
+    jar_glass = glass.material
     for n, (jx, r, high, fill, color) in enumerate(((1.30, .045, .135, .55, (0.42, 0.33, 0.19)), (1.40, .038, .10, .35, (0.14, 0.055, 0.020)))):
         turned(f"Jar{n}", (jx, WALL - .10, top), [(0, 0), (r * .9, 0), (r, .012), (r, high), (r * .82, high + .014), (r * .82, high + .022), (r * .76, high + .022),
-                                                  (r * .76, high + .012), (r - .004, high - .004), (r - .004, .006), (0, .005)], rig.glass(f"JarGlass{n}"))
+                                                  (r * .76, high + .012), (r - .004, high - .004), (r - .004, .006), (0, .005)], jar_glass)
         turned(f"Food{n}", (jx, WALL - .10, top + .007), [(0, 0), (r - .006, 0), (r - .006, high * fill * .9), (r * .5, high * fill), (0, high * fill * 1.05)], aged(f"Food{n}", color, 0.9, cloud=0.5, grain=0.9), sides=28)
         turned(f"JarLid{n}", (jx, WALL - .10, top + high + .020), [(0, 0), (r * .86, 0), (r * .86, .020), (r * .78, .024), (0, .024)], lid)
     tin = aged("Tin", (0.07, 0.11, 0.13), 0.3, [((1.50, WALL - .15, top), 0.09, RUST, 0.85, (1, 1, 1))], chips=RUST, chip_over=0.68)
@@ -565,7 +655,9 @@ def dressing(paints: dict) -> None:
     bag = aged("BinBag", (0.028, 0.028, 0.030), 0.28, grain=0.8)
     put("SM_TrashCan.glb", (1.50, 0.50, 0), {"Graybox_Plastic": bin_, "Graybox_Dark": bag})
     litter = rig.cardboard("Litter", (0.36, 0.28, 0.17))
-    slab("Flat", (1.47, 0.52, 0.41), (.13, .016, .12), litter, (12, 28, 14), .003)
+    crumpled("Wad", (1.45, 0.49, 0.40), (.062, .060, .048), rig.cardboard("Paper", (0.50, 0.46, 0.36)), 3)
+    crumpled("Bag", (1.53, 0.53, 0.41), (.075, .050, .085), litter, 8)
+    slab("Flat", (1.43, 0.54, 0.41), (.075, .012, .13), litter, (10, -24, 10), .003)
     turned("Cup", (1.56, 0.47, 0.365), [(0, 0), (.028, 0), (.040, .09), (.043, .092), (.038, .093)], rig.plastic("CupWhite", (0.45, 0.42, 0.34), 0.5), (18, 26, 0), 24)
 
 
