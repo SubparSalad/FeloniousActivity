@@ -6,7 +6,8 @@
 // above the game's. The whole save is one line of text, so a page can keep it anywhere.
 //
 // A save can hold more than this page reads: a newer page's sections, or the PC game's. Load
-// keeps those as they are and SaveText gives them back, so no page ever thins out a run.
+// keeps those as they are and SaveText gives them back, so a page never drops a section it
+// doesn't know. (A section it does read is still written from what the page keeps of it.)
 
 #include "Game.h"
 
@@ -27,6 +28,11 @@ namespace Proto
 		using SaveSim::FFieldWriter;
 
 		constexpr std::uint16_t ExtrasType = 60000; // this page's own kinds are 60000 to 60099; the PC game's stay below 100 (docs/proposals/save-plan.md, "Reserved numbers")
+		// The most this page carries for a game that knows more: the keys and bytes of the sections it
+		// doesn't read, and ten bytes for each. A whole run of today's is about 8,000 bytes, and a
+		// browser lends a page a few million for everything it keeps. A save that asks for more is
+		// refused whole: kept, it would fill the device, and the run would stop being saved.
+		constexpr std::size_t MostCarriedBytes = 256 * 1024;
 		constexpr std::uint16_t ExtrasVersion = 2; // 2: played by other rules than VersionOne, which a page from before them would have ignored
 
 		// Field numbers of the extras. Written into saves: never change or reuse one.
@@ -760,16 +766,23 @@ namespace Proto
 		Loaded.Phase = Loaded.Economy.bEvicted ? EPhase::Evicted : EPhase::Awake;
 		// What this page didn't ask for is not its to throw away: a newer page wrote it, or the PC
 		// game did (the day's notes, the phone, the regulars). SaveText gives it back as it came, so
-		// opening a run here costs that run nothing (docs/proposals/save-plan.md, "The one rule").
+		// opening a run here loses none of those sections (docs/proposals/save-plan.md, "The one rule").
 		// The run's own tag and the clock are left out: every save writes those fresh.
 		Read.insert({ SaveSim::Section::RunInfo, "" });
 		Read.insert({ SaveSim::Section::Clock, "" });
+		std::size_t CarriedBytes = 0;
 		for (auto& [Id, Section] : Saved)
 		{
 			if (Read.count(Id) == 0)
 			{
+				CarriedBytes += 10 + Id.Key.size() + Section.Payload.size();
 				Loaded.Carried.emplace(Id, std::move(Section));
 			}
+		}
+		if (CarriedBytes > MostCarriedBytes)
+		{
+			OutWhy = "NewerSave"; // more than any page of today's would write: all of it or none
+			return Loaded;
 		}
 		OutWhy.clear();
 		return Loaded;

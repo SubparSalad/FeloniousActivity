@@ -11,8 +11,9 @@
 // PC game's own kept save PhoneVersion1, the third written by its RegularsSave.cpp), a plant in a
 // pot and buds in a tray this page doesn't have, a kind no game knows, and an empty one.
 //
-// Two kinds of section are never carried, and the test ends on them: a newer version of a section
-// the game knows, and a kind from 1000 to 1999 that it doesn't know. Either stops the save opening.
+// Three things are never carried, and the test ends on them: a newer version of a section the game
+// knows, a kind from 1000 to 1999 that it doesn't know, and more than 256 KB of sections it doesn't
+// read. Each stops the save opening.
 //
 // Usage: node carried.test.mjs <built web folder>
 
@@ -106,6 +107,7 @@ for (const file of ['sim.mjs', 'sim-js.mjs']) {
 
     const [full, bare] = [await game(file), await game(file)];
     check(full.send(`resume ${stuffed}`).ok && bare.send(`resume ${kept}`).ok, when('both saves open'));
+    same(bare.save(), kept, when('a save with nothing extra in it is written back exactly as the page before this change wrote it'));
     agree(full, bare, added, when('just opened'));
     playOn(full);
     playOn(bare);
@@ -137,6 +139,19 @@ for (const file of ['sim.mjs', 'sim-js.mjs']) {
       const reply = (await game(file)).send(`resume ${write({ ...save, sections: [...save.sections, { kind, key: '', version: 1, bytes: Buffer.from('nobody reads this', 'latin1') }] })}`);
       check(reply.ok === opens && (opens || reply.why === 'NewerSave'), when(`a save with an unknown section ${kind} ${opens ? 'opens' : 'is refused'} (${reply.why})`));
     }
+
+    // The page carries a lot, not anything: a save stuffed with more than 256 KB it doesn't read
+    // is refused whole, because kept it would fill the device and the run would stop being saved.
+    for (const [kilobytes, opens] of [[200, true], [300, false]]) {
+      const big = { kind: NOBODYS, key: 'Big', version: 1, bytes: Buffer.alloc(kilobytes * 1024, 7) };
+      const one = await game(file);
+      const reply = one.send(`resume ${write({ ...save, sections: [...save.sections, big] })}`);
+      check(reply.ok === opens && (opens || reply.why === 'NewerSave'), when(`a save with ${kilobytes} KB this page doesn't read ${opens ? 'opens' : 'is refused'} (${reply.why})`));
+      if (opens) check(find(read(one.save()), NOBODYS, 'Big').bytes.equals(big.bytes), when(`the ${kilobytes} KB came back as they went in`));
+    }
+    const crumbs = Array.from({ length: 20000 }, (_, index) => ({ kind: NOBODYS, key: `Crumb${index}`, version: 1, bytes: Buffer.alloc(0) }));
+    const crumbed = (await game(file)).send(`resume ${write({ ...save, sections: [...save.sections, ...crumbs] })}`);
+    check(!crumbed.ok && crumbed.why === 'NewerSave', when(`a save with 20,000 empty sections this page doesn't read is refused (${crumbed.why})`));
     checked += 1;
   }
 }

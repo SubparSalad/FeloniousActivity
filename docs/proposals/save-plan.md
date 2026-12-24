@@ -105,7 +105,7 @@ The thing still changes in four places: one member, one line each in its write a
 - **A new state in a list saved by number** is a new number, and two branches would both take the next one. It is [reserved here](#states-in-lists-saved-by-number). Better: save a new list by name, as the phone's endings are.
 - **A wider range.** A range may grow and never shrink. Haggling lets a customer's `Urge` go down to -1. An older game calls such a save damaged and leaves it alone, which is safe, with the wrong words.
 - **A renamed row in a data table.** Saves hold rows by name. A row whose name is gone drops out of the save's lists quietly. A name that is in saves stays, and what the player reads is changed in the row instead.
-- **A new key for an old kind,** such as `Pot2`. The PC game keeps it. The browser game has to read every key of the kind, or it is thrown away (finding 1). Since Web1 the browser game keeps it too.
+- **A new key for an old kind,** such as `Pot2`. The PC game keeps it. Before Web1 the browser game threw away every key it didn't read (finding 1). Since Web1 it keeps them too.
 - **Two sections changed by one action** are saved as one action (rule 7 in [the save guide](../../Plugins/FeloniousSim/Saving.md#rules-for-every-section)), or a crash between them leaves a cross in the book and its seeds nowhere.
 
 ## Reserved numbers
@@ -236,6 +236,7 @@ Why this order:
 - **They stay out of the session log and the state the page shows.** `Sections()` is still only the page's own, and it is what the log and the state are made from, so `BelongsInLog` needed no list of kinds: nothing carried can reach it.
 - Old saves of today's page are frozen: one grower's cut run and one phone run, in layout 2, each with somebody haggling at the door.
 - A test (`Tools/prototype/build/carried.test.mjs`) puts the PC game's sections for the day, the phone and the regulars into a browser save, with a pot and a tray the page doesn't have and a kind no game knows, plays two days and gets them back byte for byte from every save, in both engines.
+- **The page carries a lot, not anything.** More than 256 KB of sections it doesn't read, and the save is refused whole as "made by a newer version": kept, a pasted save stuffed with megabytes would fill the device, and the run would stop being saved. A run of today's is about 8 KB (*assumption*: no feature needs more than 256 KB that an older page must carry).
 - `core.saveSections()` is **put off** until a step that has `core.js` to itself. Until then `node Tools/prototype/build/save-sections.mjs <file>` lists what a save holds.
 
 ## Tests every save change adds
@@ -319,7 +320,7 @@ And for each feature, what only it can get wrong:
 | A section holds a value the game doesn't allow | In the PC game that part stops saving and says so. The browser game refuses the save | That section is unchanged. The backup isn't tried for this |
 | A friends' run is opened solo | "This is a run you play with friends" (words for the friends' job) | Unchanged |
 
-**In the debug room:** `fa.Look` already says whether the game is saving. PC1 adds how many sections were carried along unknown, and their kinds. In the browser game `core.exportSave()` gives the save as text, and Web1 adds `core.saveSections()`: each section's kind, key, version and size, and whether this page reads it or carries it.
+**In the debug room:** `fa.Look` already says whether the game is saving. PC1 adds how many sections were carried along unknown, and their kinds. In the browser game `core.exportSave()` gives the save as text, and `node Tools/prototype/build/save-sections.mjs <file>` lists each section's kind, key, version and size. `core.saveSections()`, which would also say whether this page reads a section or carries it, is put off until a step that has `core.js` to itself.
 
 ## Assumptions
 
