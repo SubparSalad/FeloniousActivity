@@ -18,13 +18,14 @@ export const hourOf = (window) => HOURS[window] || 'night';
 const DUSK_MS = 2600;  // how long one time of day takes to become the next (bed.css has the same number)
 const RETRY_MS = 5000; // a picture that didn't come is asked for again after this, then after longer
 
-const SWEEP = [84, 54]; // how wide and high the headlights' patch is, high on the wall
+const SWEEP = [48, 110]; // how wide and high the headlights' patch is
 
 // Where the things that move stand, as [left, top, wide, high] in scene units. The television fills
-// its window. The headlights come from the street four floors down, so they land high, above our own
-// window near its right side, and cross to the left.
+// its window. The headlights come onto the wall right of our own window and climb it as the car
+// passes: that wall is in view on every screen, and the goal strip doesn't cover it.
 export function lifeAt({ glass, tv }) {
-  return { tv, sweep: [glass[2] - 8, glass[1] - SWEEP[1] - 30, ...SWEEP] };
+  const [left, top, wide] = glass;
+  return { tv, sweep: [left + wide + 12, top + 24, ...SWEEP] };
 }
 
 // ---- Fetching

@@ -145,7 +145,7 @@ The colors and strengths of the light at each hour are in one file, `Tools/proto
 
 The table is made more simply. Nothing in its light ever moves, so it is three finished pictures of the room (day, dusk and night), faded into each other with no WebGL, and one sheet of the things on it for each hour. The words on things (the scale's reading, the phone's screen, a bag's name) are written live on faces whose corners the render reports, so they stay sharp and true. The hour on screen is about 240 KB and the other two follow it.
 
-The bed is made like the table: three finished pictures, one for each hour, and no WebGL. What it shows outside the window (the sky, the block across the street and its lit windows) glows in its own colors, so no lamp has to reach it. Over the pictures the phone moves two small things: the blue light of a television in a window across the street, at dusk and at night, and now and then a passing car's headlights, high on the wall.
+The bed is made like the table: three finished pictures, one for each hour, and no WebGL. What it shows outside the window (the sky, the block across the street and its lit windows) glows in its own colors, so no lamp has to reach it. Over the pictures the phone moves two small things: the blue light of a television in a window across the street, at dusk and at night, and now and then a passing car's headlights, on the wall beside the window.
 
 The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
 

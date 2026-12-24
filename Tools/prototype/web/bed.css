@@ -108,10 +108,10 @@
 
 /* Most of the time there is no car. */
 @keyframes bd-sweep {
-  0% { transform: translate(0, 0) skewX(-12deg); opacity: 0; }
-  5% { transform: translate(-45%, 3%) skewX(-15deg); opacity: 1; }
-  12% { transform: translate(-135%, 9%) skewX(-21deg); opacity: 0.75; }
-  20%, 100% { transform: translate(-240%, 16%) skewX(-28deg); opacity: 0; }
+  0% { transform: translate(-10%, 70%) skewY(14deg); opacity: 0; }
+  5% { transform: translate(0, 30%) skewY(18deg); opacity: 1; }
+  12% { transform: translate(6%, -20%) skewY(23deg); opacity: 0.75; }
+  20%, 100% { transform: translate(12%, -70%) skewY(28deg); opacity: 0; }
 }
 
 /* ---------- Camera movement: Reduced. The television holds one picture and no car goes by. ---------- */

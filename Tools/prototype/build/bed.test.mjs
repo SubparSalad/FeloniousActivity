@@ -56,13 +56,14 @@ test('the room has a picture for every hour, as large as its list says', () => {
 
 const within = ([x, y, w, h], [left, top, wide, high]) => w > 0 && h > 0 && x >= left && y >= top && x + w <= left + wide && y + h <= top + high;
 
-test('the television is in a window seen through ours, and the headlights keep to the wall above it', () => {
+test('the television is in a window seen through ours, and the headlights keep to the wall beside it', () => {
   assert.ok(within(ROOM.glass, ROOM.view), `our window ${ROOM.glass} is in the picture`);
   assert.ok(within(ROOM.tv, ROOM.glass), `the window across the street ${ROOM.tv} is seen through ours ${ROOM.glass}`);
   const at = lifeAt(ROOM);
   assert.deepEqual(at.tv, ROOM.tv);
   const [x, y, w, h] = at.sweep;
-  assert.ok(y + h <= ROOM.glass[1], 'the light stays above the glass, not on it');
+  assert.ok(x >= ROOM.glass[0] + ROOM.glass[2], 'the light starts beside the glass, not on it');
+  assert.ok(y >= ROOM.glass[1], 'the light stays clear of the goal strip at the top');
   assert.ok(x >= 0 && within([x, y, w, h], ROOM.view), `the light starts on the screen: ${at.sweep}`);
 });
 

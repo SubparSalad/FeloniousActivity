@@ -37,8 +37,8 @@ function roomLine(drying) {
     const x = 30 + b.at * 0.3;
     return `<g transform="translate(${x.toFixed(1)} ${(LINE_Y + sag(x)).toFixed(1)})">${twig(b)}<rect x="-3" y="-6" width="6" height="11" rx="1.5" fill="#c7a472"/></g>`;
   }).join('');
-  const basket = waiting.length ? `<g transform="translate(30 418)">${waiting.slice(0, 4).map((b, i) => `<g transform="translate(${-10 + i * 7} -22) rotate(${-24 + i * 16}) scale(0.6)">${twig(b)}</g>`).join('')}
-    <path d="M-26 0 H26 L20 30 H-20 Z" fill="#6e5a41" stroke="#a48a66" stroke-width="1.5"/><path d="M-26 0 H26" stroke="#a48a66" stroke-width="5" stroke-linecap="round"/></g>` : '';
+  const basket = waiting.length ? `<g transform="translate(188 546)">${waiting.slice(0, 4).map((b, i) => `<g transform="translate(${-10 + i * 7} -22) rotate(${-24 + i * 16}) scale(0.6)">${twig(b)}</g>`).join('')}
+    <path d="M-26 0 H26 L20 30 H-20 Z" fill="#4a3c2b" stroke="#6f5c40" stroke-width="1.5"/><path d="M-26 0 H26" stroke="#6f5c40" stroke-width="5" stroke-linecap="round"/></g>` : '';
   return `<path d="M${wire}" fill="none" stroke="#a3abb7" stroke-width="2"/>${hung}${basket}`;
 }
 
