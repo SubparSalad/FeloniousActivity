@@ -32,7 +32,8 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_PreRollRules.csv](Economy/DT_PreRollRules.csv) | Pre-rolls from Shake: the fixed price of one, and the most a customer takes per visit. How many come out of how much Shake is the `Roll_PreRolls` recipe. One row, `Demo`. | not used | `Demo` (v4) |
 | [Economy/DT_HaggleReasons.csv](Economy/DT_HaggleReasons.csv) | Why a customer asks for less: when each reason is true, whether it can be a bluff, what they offer, how likely they leave if you hold and how often it's picked. Nothing in the game reads it yet. The design is [the price at the door](../docs/mechanics/16-the-price-at-the-door.md). | not used | 6 reasons, in the browser game first |
 | [Economy/DT_HaggleRules.csv](Economy/DT_HaggleRules.csv) | The rest of the haggling numbers: how many pushes come by text, what a bluff does to the walk-out chance, and when a bag counts as thin or fat. One row, `Demo`. Nothing in the game reads it yet. | not used | `Demo`, in the browser game first |
-| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 1 in v3, 20 in v4, 6 in v5 |
+| [Growing/DT_Equipment.csv](Growing/DT_Equipment.csv) | Every item of gear: the starter kit, room items and upgrades, with price, power, noise, light, how wide a lamp spreads it, and smell numbers. Crafting stations and tools are rows here too. | 10 starter items | 7 in v2, 1 in v3, 20 in v4, 6 in v5 |
+| [Growing/DT_GrowSpots.csv](Growing/DT_GrowSpots.csv) | Where a pot can stand and where a lamp hangs, in the closet and the tent: how far each place is from the middle, and which hooks are for one lamp or a pair. Each space has as many pot places as its `PlantSlots`. Nothing in the game reads it yet; the long game does. | The closet's middle pot and single hook | 11 places (v4) |
 | [Growing/DT_GrowRoomRules.csv](Growing/DT_GrowRoomRules.csv) | The air in the closet (heat, damp, how still it is), the soil's pH, and when a batch counts as bad. One row per `DT_PlantRules` row, with the same name. | `VersionOne` (no air, no problems) | `Demo`, `Standard` (v4) |
 | [Growing/DT_GrowProblems.csv](Growing/DT_GrowProblems.csv) | The nine things that go wrong with a plant: the shape you see, what brings it on, how fast it grows and fades, and what it costs. | none | 9 problems (v4) |
 | [Growing/DT_GrowRemedies.csv](Growing/DT_GrowRemedies.csv) | What the player can do about them, and the item each uses up. | none | 7 remedies (v4) |
@@ -168,6 +169,7 @@ Do this once per table, after the plugin is switched on and the editor is built.
 | `DT_PlantStrains` | `PlantStrainRow` |
 | `DT_PlantRules` | `PlantRulesRow` |
 | `DT_Equipment` | `EquipmentRow` |
+| `DT_GrowSpots` | `GrowSpotRow` |
 | `DT_GearWear` | `GearWearRow` |
 | `DT_GrowRoomRules` | `GrowRoomRulesRow` |
 | `DT_GrowProblems` | `GrowProblemRow` |
