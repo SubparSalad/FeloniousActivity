@@ -1266,6 +1266,19 @@ class WhatGoesWrongWithAGrow(Workshop):
         self.set_cell("Core/DT_GameRules.csv", "VersionOne", "SecondSeedsDay", "3")
         self.assert_says("Row VersionOne, column SecondSeedsDay", "no second packet", count=1)
 
+    def test_a_shelf_of_envelopes_that_hold_nothing(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "SeedsPerEnvelope", "0")
+        self.assert_says("Row GrowersCut, column SeedsPerEnvelope", "keeps 3 envelopes", count=2)  # the Phone row plays the same
+
+    def test_envelopes_with_no_place_on_the_shelf(self):
+        self.set_cell("Core/DT_GameRules.csv", "GrowersCut", "EnvelopesKept", "0")
+        self.assert_says("Row GrowersCut, column EnvelopesKept", "envelopes of 10 seeds", count=2)  # the Phone row plays the same
+
+    def test_a_run_without_envelopes(self):
+        for column in ("SeedsPerEnvelope", "EnvelopesKept"):
+            self.set_cell("Core/DT_GameRules.csv", "FullDemo", column, "0")
+        self.assert_fine()
+
     def test_a_second_packet_whose_slice_the_preset_doesnt_play(self):
         self.set_cell("Economy/DT_Seeds.csv", "RentParty", "Slice", "")
         self.assert_says("Row GrowersCut, column SecondStrain", "only arrives in demo version 4", count=2)  # the Phone row plays the same

@@ -203,6 +203,14 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
 	float BranchQuality = 0.f;
 
+	/** How many ripe seeds of one harvest go in an envelope. The rest go in the trash. 0: seeds can't be kept. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breeding")
+	int32 SeedsPerEnvelope = 0;
+
+	/** How many envelopes of seeds the shelf holds. One more asks which to tip out. 0: seeds can't be kept. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Breeding")
+	int32 EnvelopesKept = 0;
+
 	/** Grams the shady contact fronts you at the start (#266). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contact")
 	float FrontedProductGrams = 0.f;
