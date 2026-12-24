@@ -3,6 +3,7 @@ When a deal fell through at the door, the caller turned and left about two secon
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/421
 Commit: afc7220de905
 Title: A caller you turned down left in the middle of their sentence
 Page: browser-controls
