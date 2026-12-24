@@ -234,6 +234,13 @@ const tests = {
     for (const part of behind) check(gone.has(`.door-shut.pictures-in ${part}`), `closet.css: ${part} is behind the shut door and has to go at once in the fade`);
   },
 
+  'a click alone fetches the lit closet too'() {
+    // A screen reader on a PC presses a button with a click, and no pointer or key event comes before it.
+    const touches = /const touches = \[([^\]]*)\];/.exec(readFileSync(`${folder}/closet.js`, 'utf8'));
+    check(touches, 'closet.js lists the events that fetch its stage in `touches`');
+    for (const kind of ['pointerdown', 'keydown', 'click']) check(touches && touches[1].includes(`'${kind}'`), `closet.js fetches its stage at the first ${kind}`);
+  },
+
   'nothing the game loads at its start pulls a rendered place in'() {
     // A place is fetched at the first touch, so that the game's start stays small: closet.js does it
     // with import() inside a handler. One ordinary import of a place's code in a file the start loads,

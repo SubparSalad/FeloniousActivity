@@ -63,6 +63,7 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Invented products](products.md) | What do you sell after the first plant, and who buys each one? |
 | [Grow problems](proposals/grow-problems.md) | What can go wrong with a grow from demo version 4, and what fixes it? |
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
+| [Lamps, pots and buying gear](proposals/lamps-and-gear.md) | How do several plants share a lamp, what can you buy to grow bigger, and does it pay? |
 | [Your own cross](proposals/your-own-cross.md) | How do you find a male plant, breed your own strain and name it, after week two? |
 | [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the price at the door](mechanics/16-the-price-at-the-door.md) and [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
 | [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
@@ -106,6 +107,7 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | --- | --- |
 | [Simulation plugin](../Plugins/FeloniousSim/README.md) | How does each system work in the code, and how is it tested? |
 | [Saving and loading](../Plugins/FeloniousSim/Saving.md) | What does the save file hold, and how is it kept from breaking? |
+| [The save plan](proposals/save-plan.md) | How does a new feature add to the save so old runs still open, and which numbers may it take? |
 | [Game data](../Data/README.md) | Which tables hold the game's numbers, and how were they chosen? |
 | [Changing a number](guides/changing-numbers.md) | How do you change a price or other number, and check it? |
 | [Story tables](../Data/Story/README.md) | Where are the lines for the demo, [arrest](../Data/Story/README.md#the-story-after-an-arrest), [rival](../Data/Story/README.md#the-rival-crews-story) and [crew](../Data/Story/README.md#what-the-crew-says) stories? |
@@ -147,6 +149,8 @@ This is what was looked up, and what was proposed and decided.
 | [Strain names and trademarks](research/strain-name-trademarks.md) | Which real strain names are safe to use, and which need a lawyer's look before the game is sold? |
 | [Free assets](research/free-assets.md) | Which free models, surfaces, icons and sounds match each other, under which licenses, and what would money buy? |
 | [Ads and visitor counts](research/ads-and-visitor-counts.md) | Which ad companies and game sites take a cannabis game, what would it earn, and how do we count players without ads? |
+| [Does every player's game match?](research/same-game-audit.md) | When friends all play the same list of actions, where could two games drift apart, and what closes each gap? |
+| [Exploit hunt](research/exploit-hunt.md) | Which of the designs not built yet can a greedy, lazy or clever player break, and what is the smallest change that closes each? |
 | [Perfect weed simulator](proposals/perfect-weed-simulator.md) | What makes the one room a perfect weed simulator, and what was chosen? |
 | [Quiet opening days](proposals/opening-days.md) | Why were the first four days empty, and which fix was chosen? |
 | [Solo cop career](proposals/solo-cop-career.md) | Could somebody play the law alone, and which test of it was chosen? |

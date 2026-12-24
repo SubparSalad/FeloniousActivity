@@ -144,7 +144,7 @@ namespace RoadSim
 		int NightEndHour = 6;
 		float SightMeters = 0.f;         // how near a patrol car has to be, with nothing in the way, for a clear look
 		float PatrolSpeedMps = 0.f;      // how fast one rolls through a block (off-screen trips only)
-		int StopAgainHours = 0;          // nobody is stopped twice within this
+		int StopAgainHours = 0;          // nobody is stopped twice for the same reason within this
 		int KnownStopAgainDays = 0;      // and not for who they are, after a search that found nothing
 		int WindowSeconds = 0;           // real seconds from the lights to the officer at the window
 		int StopMinutes = 0;             // how long a stop takes...
@@ -168,6 +168,7 @@ namespace RoadSim
 		int LateMinutes = 0;             // how long after it they wait before giving up
 		int TagWarnDays = 0;             // the phone reminds you this long before the tag runs out
 		int TagRenewDays = 0;            // and renewing it lasts this long
+		float TalkSeconds = 0.f;         // real seconds of talk and money at each door
 	};
 
 	// One row of DT_CarryPlaces.
@@ -223,6 +224,7 @@ namespace RoadSim
 		int TagDays = 0;          // how long its tag is good for when you buy it
 		bool bInYourName = false; // its plate comes back to you from the first day
 		float WearTimes = 1.f;    // how fast its parts go, next to an ordinary car
+		float ParkSeconds = 0.f;  // real seconds lost to parking and setting off, each leg of a run
 	};
 
 	// Everything the model reads from the data tables.
@@ -276,6 +278,21 @@ namespace RoadSim
 	};
 	inline constexpr int MaxDeliveries = 48;
 
+	// What is in one place during a run.
+	struct FHeld
+	{
+		float Grams = 0.f;      // in plain baggies
+		float ProofGrams = 0.f; // in smell-proof bags
+		FCents Cash = 0;
+		bool bTools = false;    // a scale or a stack of empty bags: the sign of selling
+	};
+	// Everything the player has with them, by place. The server counts it from the
+	// items, never from what a client says.
+	struct FLoad
+	{
+		FHeld At[PlaceCount];
+	};
+
 	// Where a stop has got to.
 	enum class EStep : std::uint8_t
 	{
@@ -300,6 +317,7 @@ namespace RoadSim
 		bool bSuspect = false;      // police already have a case at reasonable suspicion
 		bool bNamedIt = false;      // the player named the reason themselves
 		bool bPattedDown = false;
+		FLoad Load; // what they had when the officer arrived: the stop goes by this to its end
 	};
 
 	// One player on the road. In co-op everyone has their own run and their own stop.
@@ -314,6 +332,7 @@ namespace RoadSim
 		FStop Stop;
 		FMinute NoStopBefore = 0;
 		FMinute NoKnownStopBefore = 0;
+		std::uint32_t Ticketed = 0; // reasons stopped for, or owned up to with a ticket: none of them stops them again before NoStopBefore
 	};
 
 	// The road of one save: everyone in the host's run shares the cars and the orders.
@@ -381,21 +400,6 @@ namespace RoadSim
 	// Street smarts wherever it was.
 	inline constexpr const char* DriveStopPractice = "Drive.Stop.Passed";
 	inline constexpr const char* AnyStopPractice = "Stop.Passed";
-
-	// What is in one place during a run.
-	struct FHeld
-	{
-		float Grams = 0.f;      // in plain baggies
-		float ProofGrams = 0.f; // in smell-proof bags
-		FCents Cash = 0;
-		bool bTools = false;    // a scale or a stack of empty bags: the sign of selling
-	};
-	// Everything the player has with them, by place. The server counts it from the
-	// items, never from what a client says.
-	struct FLoad
-	{
-		FHeld At[PlaceCount];
-	};
 
 	// What an officer with a clear look can see. LookUp in RoadCase.h fills in the last two.
 	struct FSeen
@@ -508,24 +512,32 @@ namespace RoadSim
 	// An officer in a patrol car or at the checkpoint has a clear look at the player.
 	// Call it once as they pass, and in a shared car for the driver only. True if they
 	// pull them over: the stop then waits at EStep::Window for OfficerArrives. With no
-	// reason, nothing happens and no dice roll.
+	// reason, nothing happens and no dice roll. For StopAgainHours after a stop, only a
+	// reason that isn't already on a ticket counts.
 	bool MeetPatrol(FRoad& Road, const FData& Data, int Player, const FSeen& Seen);
 
 	// The officer is at the window (or walks up, on foot). The player had
 	// WindowSeconds to put things away. Load is where everything is now, and bFumbled
-	// says the officer saw them do it. From this call until the stop ends, the server
-	// must not let anyone move what the player or the car carries: pass the same Load
-	// to every Answer. Anything in sight, or a smell, ends the stop
+	// says the officer saw them do it. The stop keeps this Load and goes by it to its
+	// end, so moving things afterwards changes nothing it finds. Until it ends, the server must
+	// still not let anyone take, sell or stash what the player or the car carries: police take
+	// what they found, and a friend could have sold it by then. Anything in sight, or a smell, ends the stop
 	// here with a search. Otherwise the first question waits.
 	EResult OfficerArrives(FRoad& Road, const FData& Data, int Player, const FLoad& Load, bool bFumbled, FStopEnd& OutEnd);
 
 	// The player answers the question the stop is at. Row is their answer in
 	// DT_StopAnswers. Named is the reason they name, for an answer that names one.
 	// Level is their level in the skill the row needs.
-	EResult Answer(FRoad& Road, const FData& Data, int Player, int Row, EReason Named, int Level, const FLoad& Load, FStopEnd& OutEnd);
+	EResult Answer(FRoad& Road, const FData& Data, int Player, int Row, EReason Named, int Level, FStopEnd& OutEnd);
 
 	// How much smell reaches an officer at the window, as grams in plain baggies in the open.
 	float SmellAtWindow(const FData& Data, const FLoad& Load, bool bInCar);
+	// Real seconds on a run: Meters driven or walked in Legs legs, parking at the end of
+	// each on anything you ride, and handing over at Doors doors with the order in Place.
+	// Meters is all of it: count the walk from the curb to each door and back too.
+	// VehicleRow is the row of DT_Vehicles, or -1 on foot. ShareFaster is the share of
+	// the time that practice takes off, such as Driving's Drive_Smooth (0.1).
+	float RunSeconds(const FData& Data, int VehicleRow, float Meters, int Legs, int Doors, EPlace Place, float ShareFaster = 0.f);
 	// How much product fits. VehicleRow is the row of DT_Vehicles, or -1 on foot.
 	float RoomGrams(const FData& Data, EPlace Place, int VehicleRow);
 
@@ -569,6 +581,7 @@ namespace RoadSim
 		Require(Rules.PatrolSpeedMps > 0.f && Rules.PatrolSpeedMps <= 50.f, RulesTable, "PatrolSpeedMps must be above 0 and at most 50");
 		Require(Rules.StopAgainHours >= 1 && Rules.StopAgainHours <= 168 && Rules.KnownStopAgainDays >= 0 && Rules.KnownStopAgainDays <= 60,
 			RulesTable, "StopAgainHours must be 1 to 168 and KnownStopAgainDays 0 to 60");
+		Require(Rules.TalkSeconds >= 0.f && Rules.TalkSeconds <= 600.f, RulesTable, "TalkSeconds must be 0 to 600");
 		Require(Rules.WindowSeconds >= 0 && Rules.WindowSeconds <= 120, RulesTable, "WindowSeconds must be 0 to 120");
 		Require(Minutes(Rules.StopMinutes) && Minutes(Rules.SearchMinutes) && Minutes(Rules.RefusedMinutes) && Minutes(Rules.DogMinutes)
 			&& Minutes(Rules.EarlyMinutes) && Minutes(Rules.LateMinutes), RulesTable, "the Minutes columns must be 0 to 1440");
@@ -636,6 +649,7 @@ namespace RoadSim
 			Require(Row.SpeedMps > 0.f && Row.SpeedMps <= 100.f && Row.Liters > 0.f, "DT_Vehicles", "TravelMode needs a speed and room to carry");
 			Require(Row.TagDays >= 0 && Row.TagDays <= 3650 && Row.WearTimes >= 0.f && Row.WearTimes <= 100.f, "DT_Vehicles",
 				"TagDays must be 0 to 3650 and WearTimes 0 to 100");
+			Require(Row.ParkSeconds >= 0.f && Row.ParkSeconds <= 600.f, "DT_Vehicles", "ParkSeconds must be 0 to 600");
 			Require(Row.bHasPlates || (Row.TagDays == 0 && Row.StartsWith < 0 && !Row.bInYourName && !(Row.WearTimes > 0.f)), "DT_Vehicles",
 				"something with no plates has no tag, no lights to go out and no name on it");
 			Require(Row.StartsWith >= -1 && Row.StartsWith < ReasonCount

@@ -1936,7 +1936,7 @@ namespace LongGame
 			{
 				const FStop& Stop = Road.Travelers[Player].Stop;
 				const char* Say = Stop.Step == EStep::Why ? Why : (Stop.Step == EStep::Where ? Where : Look);
-				Answer(Road, Data, Player, World.Road.AnswerRow(Say), Stop.Reason, Level, Load, End);
+				Answer(Road, Data, Player, World.Road.AnswerRow(Say), Stop.Reason, Level, End);
 			}
 			FEvents Events;
 			RoadSim::AdvanceTo(Road, Data, Road.Minute + End.Minutes, Events);

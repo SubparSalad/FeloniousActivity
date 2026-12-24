@@ -1,5 +1,6 @@
 heat: Heat.HighestLevel = the rows of a table
 heat: Heat.InspectionAtMinute = 0 to 2880000000
+heat: Heat.LastLevel = the rows of a table
 heat: Heat.LifetimeAdded[0] = 0 to 9.99999996e+11
 heat: Heat.MarkCount = 2 to 512
 heat: Heat.Marks[0].AddedAtMinute = 0 to 16440

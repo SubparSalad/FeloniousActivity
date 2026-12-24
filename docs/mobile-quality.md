@@ -17,7 +17,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 - **The finish of a top phone game, not its mood.** Most of them are bright and cheerful. This one stays [worn, cramped, lived-in, muted and lamp-lit](visual-style.md#the-look-in-five-words): dark overall, and bright only where the place earns it, such as the closet under its lamp.
 - **Good today.** It starts in under 3 seconds on a slow phone, shows a press within 31 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing.
-- **Missing today.** Every room is flat shapes with no light or shadow. Of 40 things a player does, 23 make nothing move and 27 don't look pressed. A customer in the doorway stands perfectly still. Paying the rent, the win of the week, is one line in a list.
+- **Missing today.** Every room is flat shapes with no light or shadow. Of 40 things a player does, 23 made nothing move on 23 December. Since 24 December everything looks pressed and cards slide in, but most things in the rooms still don't move by themselves. A customer in the doorway stands perfectly still. Paying the rent, the win of the week, is one line in a list.
 - **The first proof is in.** The graphics job's first picture of the closet, built in 3D with real light, already looks like a finished game's. That is the way for every room.
 - **The order:** the look first, then movement, sound, people, one interface, the big moments, and the last rough edges. The first sitting (title, closet, table, phone, door, bed) gets finished before anything else is touched.
 - **What it can't reach** by itself: people who act like a studio's drawn characters, a buzz on an iPhone, a run that survives on an iPhone, and proof on a real phone. [Each has a way and a price](#what-a-browser-game-can-and-cant-reach).
@@ -35,8 +35,8 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | Area | Lines | Pass | Fail | Not measured | In a sentence |
 | --- | --- | --- | --- | --- | --- |
 | [Art and light](#art-and-light) | 8 | 0 | 8 | | Flat shapes. The closet's lamp is the only light |
-| [Movement](#movement) | 8 | 1 | 7 | | Most things don't move, and every card pops in |
-| [Touch](#touch) | 5 | 2 | 3 | | Fast, but little looks pressed |
+| [Movement](#movement) | 8 | 2 | 6 | | Cards, pages and messages slide in and out. Most things in the rooms still don't move |
+| [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
 | [Interface and type](#interface-and-type) | 8 | 0 | 7 | 1 | Tidy, but a web form's look, and too many sizes |
 | [The first minute](#the-first-minute) | 6 | 3 | 3 | | Starts at once. Then a four-minute wait |
@@ -45,7 +45,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |
 | [Access](#access) | 7 | 2 | 2 | 3 | Good settings, mostly untested |
 | [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' tools and cut-off words show |
-| **All** | **79** | **26** | **47** | **6** | |
+| **All** | **79** | **28** | **45** | **6** | |
 
 ## The checklist
 
@@ -69,7 +69,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | M1 | **No room is ever still.** With nobody touching, each of the four places has something moving: leaves, dust in the lamp's light, a curtain, light from the window. Counted as 2,000 changed px or more, 2 seconds apart, clock and hints aside (*ours*) | **Fail.** Door: 0. Bed by day: 0. Table: 99 to 332, the phone's clock. Closet: 179 to 312 with a seedling, and 2,400 to 2,950 with a tall plant, the one case that passes |
 | M2 | **People are alive.** Anybody on screen breathes, blinks or shifts at least every 5 seconds (*ours*) | **Fail.** A caller in the doorway: 0 px change |
 | M3 | **Everything you do makes something move.** All 40 actions and events on the list | **Fail.** 17 of 40. Filling the pot and planting the seed, the first two things you do, move nothing. At the scale buds appear at once and the pan never dips |
-| M4 | **Nothing pops in.** Cards, panels, the phone's pages and messages arrive in 200 to 300 ms and leave faster, easing, never over 400 | **Fail.** Every card, panel, toast and caption cuts in and out. Turning to another place takes 315 to 450 ms, and starting, sleeping and waking fade for 620 |
+| M4 | **Nothing pops in.** Cards, panels, the phone's pages and messages arrive in 200 to 300 ms and leave faster, easing, never over 400 | **Pass** on 24 December 2026, with `motion.js`: 26 of 26 arrivals and exits watched frame by frame. Cards, the phone's pages, texts, messages and captions take 200 to 300 ms to come and 150 to go. The cards of a new day still come up behind the black |
 | M5 | **Movement never makes you wait.** A tap during any movement lands within 100 ms | **Pass,** for turning between places: a second tap landed inside 50 ms. The cash flight and the stamps are built not to wait, and weren't timed |
 | M6 | **Rewards are staged.** Cash, a sealed bag, a harvest, a sticker, the rent and the end of the day each wind up, fly to where they're counted and land, inside one second | **Fail.** 2 of 6. Cash flies to the strip and counts up, and a sealed bag gets its stamp. A finished trim is one line of words. The day's money doesn't count up |
 | M7 | **Things have weight.** Pouring, sealing, weighing, cutting and planting each give a little before they go and settle after, within 150 ms (*ours*) | **Fail.** Nothing tips, drops or settles |
@@ -79,7 +79,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 | | Passes when | Today |
 | --- | --- | --- |
-| T1 | **Everything looks pressed.** Each thing you can press changes clearly under your finger within 100 ms | **Fail.** 13 of 40. Things in the rooms, the place tabs, pause and the scale's tray and pan have no pressed look. Where there is one, it's a faint change of color |
+| T1 | **Everything looks pressed.** Each thing you can press changes clearly under your finger within 100 ms | **Pass** on 24 December 2026: 158 of 158 things on 26 screens change under the finger, against 44 of 156 the day before. A press shows in 26 ms, and 95 of 100 in 36, on the slowed processor |
 | T2 | **A press shows at once.** Half of all presses show within 50 ms and 95 of 100 within 100, on the slowed processor | **Pass.** 31 and 70. The slowest, 172, is the first tap, when sound starts |
 | T3 | **If it looks like a button it is one, and it's big enough.** Main buttons 48 px, nothing under 44 | **Fail.** 23 controls are under 44, most of them 42 high. Only one line of the goal strip can be pressed. Labels such as "Pick up" look like buttons and aren't, which is being fixed |
 | T4 | **A dragged thing keeps up.** No frame over 34 ms while dragging | **Pass.** The lamp: 16.7 ms a frame, 16.8 at worst |
@@ -245,7 +245,7 @@ Measured at 23:35 UTC on 23 December, on `main` (commit `b358271`) with the two 
 | | Job | Its files | Done when | Can start |
 | --- | --- | --- | --- | --- |
 | 1 | **Spread the new look, scene by scene.** Help for the graphics job, which holds up the most lines: ten | One scene and one new stylesheet each: `door.js`, `table.js` with `station.js`, `bed.js`, the title | A1 to A5, A7, A8, M1, M7 and M8 pass on that scene, inside the limits | When the closet's pull request has merged and its rules are in the style guide. Then up to four at once |
-| 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`. And `juice.js` | T1 and M4 pass: 40 of 40 look pressed, and no card, panel, page, toast or message pops. M3 for everything outside the scenes | Now. New files |
+| 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`. And `juice.js` | T1 and M4 pass: 40 of 40 look pressed, and no card, panel, page, toast or message pops. M3 for everything outside the scenes | **Done on 24 December,** but for the end-of-day card and the rent, which are part of the big moments |
 | 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/`, and a new `music/` | S1 to S7 pass, measured by a script. The music is in `music/`, loads last, has its switch in Settings, and is skipped on a phone that says it's saving data | Running |
 | 4 | **One command that scores this page** | New: `build/quality.mjs`, made from the scripts in `aaa-polish/scripts/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Now. A new file |
 | 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | Now. Pull request 284 has merged |

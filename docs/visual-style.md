@@ -153,7 +153,7 @@ This is not a bright, happy game. The room is dreary, and it only brightens wher
 | --- | --- | --- | --- |
 | The room: door, table, bed | Dreary. Tired, cheap, a little too dark | Gray by day, deep orange at dusk, near dark at night under one weak bulb | Heavily. Things start slowly and stop slowly. Nothing bounces |
 | The closet with the lamp on | The one warm, bright spot, at every hour | The lamp's warm white, strong enough that the wall behind the plant glows | Lightly. Leaves sway, the plant perks up when it is watered and bobs when it reaches a new stage |
-| Screens and cards | Near-black, calm | Their own, as under [Colors on a screen](#colors-on-a-screen) | As the motion rules of the screens say |
+| Screens and cards | Near-black, calm | Their own, as under [Colors on a screen](#colors-on-a-screen) | Quickly and calmly, as under [What answers a touch](#what-answers-a-touch). Nothing bounces |
 
 So a new place starts with one question: does the player feel safe and proud here, or watched and broke? A grow space, later a drying room, gets the warm light and the springy motion. A hallway, a street or a police desk stays gray and heavy. People are lit by the same file as the room they stand in, and they move the way the place does.
 
@@ -165,6 +165,18 @@ So a new place starts with one question: does the player feel safe and proud her
 - **The light is part of the motion.** Dusk comes on over a couple of seconds. Dragging the lamp moves its glow on the wall with it.
 - **Motion can be turned down.** With *Camera movement: Reduced*, or the phone's own setting, the loops stop and every change simply happens: nothing sways, tips or drops.
 - **A place you aren't looking at stands still.** Its loops stop until you face it again.
+
+### What answers a touch
+
+`motion.js` does this for the whole game by itself. A screen or a place doesn't have to ask for it:
+
+- **Under the finger, at once.** A button lights up and gives way by five pixels at each end. A thing in the room lights up with its words, and its picture sinks a little: pale and heavy in the room, warm and springy under the closet's lamp.
+- **Letting go** brings it back up. Even the quickest tap stays down long enough to be seen.
+- **"Not yet."** A thing or a button that can't be used now shakes its head.
+- **Coming and going.** A card, a page or a message slides in within 300 ms and leaves in 150. The phone comes up from below, a deeper page from the right and an earlier one from the left. Nobody waits for any of it: what comes in already works, and what leaves lets every tap through.
+- **With movement on Reduced** things light up under the finger, and nothing moves.
+
+A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` only ever uses `translate`, `scale` and opacity.
 
 ### Chips, labels and dots on a picture
 
@@ -197,6 +209,17 @@ The test browser draws everything with its processor and has no graphics chip, w
 3. **A wall is repainted only when its light changes,** less sharply while the light is moving, and sharp again when it rests. A phone that is slow at it is noticed once, at the start, and repaints less often.
 4. **Nothing loops in the drawing over a picture,** as above.
 5. **One motion to a box.** A box that plays two motions at once, such as a lean that never ends and a bob that plays once, is worked out by the page itself on every frame instead of by the graphics chip. With a whole plant inside the box, that cost more than everything else in the closet: watering fell from 55% busy to 46% when the bob got a box of its own inside the leaning one.
+
+### The title screen
+
+The title is the same room at night, seen from further back: the closet door a hand's width ajar, the grow lamp blazing through the gap and over the floorboards, a few leaves leaning out, and a streetlamp's cold light through the blinds on the wall. It is the game's tone in one picture: a dark, dreary room with one warm, living thing in it. Every 26 seconds a patrol car passes outside and its red and blue run over the wall.
+
+It is made like a place, by `Tools/browser-art/title.py`, with two differences:
+
+- **It comes in two steps.** The game's start may weigh 450 KB, and whatever the title asks for counts in it. So a small, soft picture (240 by 520, under 5 KB) comes with the title, and the sharp one (800 by 1736) and the lights are fetched once the page has fetched nothing for two seconds, and fade in. Until then it looks like a room your eyes haven't got used to.
+- **Its light is baked.** The title has no hour of the day, so the phone adds nothing up: the lamp's last fifth and the patrol car's two colors are three small pictures laid over the picture, and only how strongly they show changes.
+
+What moves: the lamp breathes unevenly, like one on an old ballast, dust drifts in its light, the whole picture drifts a few percent over half a minute, and the patrol car's lights flash at most 2.7 times a second (3 is the most that is safe to look at). Calm mode and a phone set to reduce motion get one still picture. A bar of light drawn crisp over the gap was tried and taken out, because it lay over the leaves. The clock on the wall stands at twenty past four.
 
 ### What this can and can't do
 
