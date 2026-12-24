@@ -7,6 +7,7 @@ The people of the one-room demo: where they come from, what they want, how they 
 - [Three rules](#three-rules)
 - [Who sounds like what](#who-sounds-like-what)
 - The regulars: [Lenny](#lenny), [Kai](#kai), [Nadia](#nadia), [Wren](#wren)
+- The regulars who come later: [Opal](#opal), [Dusty](#dusty), [Winslow](#winslow), [Midge](#midge), and [who the bigger bags are for](#who-the-bigger-bags-are-for)
 - Who buys what's left: [Val](#val)
 - The building: [Mr. Pruitt](#mr-pruitt), [Doreen](#doreen), [4C, 3C and the rest](#behind-the-other-doors)
 - The teachers: [Plumber](#plumber), [Denise](#denise)
@@ -34,6 +35,10 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 | **Kai** | all lowercase, "u" when he's selling and "you" when he means it. counts things and gets the count wrong | The robot, tape, his bike, how many people he told | Capitals, a full stop at the end, a calm silence |
 | **Nadia** | Short finished statements. Exact times and weights. A compliment with a warning in it | Records, numbers, what can be proved | An exclamation mark, small talk, asking twice |
 | **Wren** | "Hi." first, then an apology, then what Nadia told her to say | The index card, the bar, her hands | Bluffing. She can't |
+| **Opal** | "Good morning, hon", at six in the evening. Short orders, kindly meant | Dough, her hands, the wrong end of the clock, bowling | A scale. "I'm tired" |
+| **Dusty** | slow, polite, and he trails off... "boss" | Roofs, weather, what's already counted | Asking for credit. Saying where he sleeps |
+| **Winslow** | A letter of condolence. "There's no hurry." Never a contraction in writing | Arrangements, chairs, shoes, other people's flowers | The words "dead" and "body". Knowing he's funny |
+| **Midge** | A ride operator's shout with the voice gone: "Step up. Mind the gap." Three words, a breath, three more | Tickets, height, bolts, weather, how many to a car | Saying the fair left her. Sitting down |
 | **Mr. Pruitt** | CAPITALS signed -MGMT on the phone. Flat and quiet in person, bad news first | The building as if it were weather, tape, counting | Asking a question he'd have to do something about |
 | **Doreen** | "Hello, dear" or "4B.", then dates, times and counts. Notes signed "- D." | The mail, Sergeant's opinions, the podcast | Saying outright that she's lonely |
 | **Plumber** | all lowercase, flat, numbered rules. Says a hard thing, then takes back half | School words: student, tuition, class, homework | Capitals, except on Lenny's and Denise's names. Laughing. Saying please |
@@ -113,18 +118,102 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
   3. *A shelf behind the bar* where the lost things go. One shoe has been there for two years. She's waiting for whoever has the other one.
 - **At a glance.** Dark blonde hair in a knot that's losing, freckles, tired eyes, a black apron under an open coat, shoulders up round her ears.
 
+### Opal
+
+*54. Bakes bread all night. Has never seen her husband on a Tuesday.*
+
+**Comes after the first fortnight**, sent by Kai, who carries her rolls to the offices at dawn.
+
+- **Where she comes from.** Twenty-two years on the night shift at Daybreak, the bakery behind the bus depot. Every roll in Kilnside has been through her hands. She's married to **Ray**, who drives a street sweeper by day, so they get about an hour: his coffee, her supper, the same table. The rest of the marriage is notes on the lid of the bread bin.
+- **What she wants.** One whole day with him, both of them awake.
+- **How she talks.** Warm and bossy, like somebody handing you a plate. Your evening is her morning, and she says so every time. She tells you what to do and then asks if you've eaten.
+- **Habits and tells.** Knocks with her elbow, because her hands are always full or floury. Weighs a bag by bouncing it once in her palm, and she's right to half a gram. She has never owned a scale at home. **When something's wrong she brings bread and doesn't mention it.**
+- **What she thinks of you.** You're up at the wrong hours, you live on toast, and you're making something with your hands. She recognizes it.
+- **What you can find out**
+  1. *Good morning.* She isn't being funny. She got up at five in the afternoon.
+  2. *The bread bin.* Twenty-two years of notes. She's kept them all, and so, she found out, has he.
+  3. *The sum.* Twenty-two years married. She worked it out on a flour sack: about fourteen months, awake.
+  4. *The day shift.* They offered it to her two years ago. She said no, and she's never told Ray they asked. She's frightened they'd turn out not to like each other.
+- **What she buys.** A quarter, so she's not up your stairs twice. It's for after a shift, with the curtains shut, while the rest of the street goes to work.
+- **At a glance.** Broad and strong, silver hair flat from a hairnet with the line of it still on her forehead, pale burn stripes up both forearms, a wine-red satin bowling jacket over baker's whites.
+
 ### Dusty
 
 *36, and looks fifty. Lives nowhere on paper.*
 
-**Not in the game yet.** Written and built as the first person who really looks like years of hard use. He is a person first and is never the joke.
+**Comes after the first fortnight**, sent by Lenny, who met him on the stairs and gave him the soup. The first person in the game who really looks like years of hard use. He is a person first and is never the joke.
 
 - **Where he comes from.** A roofer, called Dusty since his first week on the job. He laid the tar over your room, which is why it's the one dry corner of the top floor. Then he came off a roof. There were pills for the back, and then there weren't, and then there was something worse.
 - **What he wants.** To get to tomorrow. He counts the days and doesn't say the number unless somebody asks. He buys the smallest bag because it's the thing that isn't the other thing.
 - **What he's hiding.** He sleeps in the Halcyon's boiler room. Mr. Pruitt knows, and has never sent a text about it.
-- **Habits and tells.** Pays in ones and coins, already counted. Never asks for credit. Holds his own elbows. Looks at ceilings before he looks at people, and is always right about where it'll leak.
+- **Habits and tells.** Knocks once, low down, and steps back to where you can see his hands. Pays in ones and coins, already counted. Never asks for credit. Holds his own elbows. Looks at ceilings before he looks at people, and is always right about where it'll leak.
 - **How he talks.** Slow, polite, and he trails off. Calls everybody "boss". Exact about two things: roofs and weather.
+- **What he thinks of you.** You open the door all the way to the chain and talk to him as if he'd come about the roof. Not many do.
+- **What you can find out**
+  1. *The ceiling.* He knows your dry corner. He won't say how.
+  2. *The roof.* It's his. He'd know that seam anywhere. He did it the week before he fell, and it's the last good one he did.
+  3. *The warm pipes.* He knows what hour the boiler comes on, and that it knocks twice before it does. Nobody who only visits would know that.
+  4. *The number.* If you've been fair for long enough he tells you how many days it is, once. The next time he takes one back, because he'd counted that day before it was done.
+- **What he buys.** An eighth, on the day the casual crews get paid. It doesn't fix anything, and he's the first to say so.
 - **At a glance.** Thin inside too many clothes, a knitted hat over long hair, a green field jacket, sores that aren't healing, a hospital band he hasn't cut off.
+
+### Winslow
+
+*48. Drives for Hearn & Pell, funeral directors. He is very sorry to trouble you.*
+
+**Comes after the first fortnight**, sent by Wren. He drinks one tonic water at the end of her bar, coat on, and he's the only customer who has never told her a story.
+
+- **Where he comes from.** He's the one who comes in the night, when a family calls. Nineteen years. He carries people down stairs so gently that the neighbors never wake, and nobody has ever asked his name while he did it.
+- **What he wants.** For somebody to ask how his day was, and to stay for the answer.
+- **How he talks.** The way he's paid to: hushed, complete and unhurried, about everything, a bag included. He makes *arrangements*. He says *a gentleman*, *a lady*, *a collection*. He doesn't know he's funny, and nobody has told him.
+- **Habits and tells.** Two soft knocks, and he's already standing to one side. Folds his gloves before he pays. Wipes his feet on the way out. Parks the long car round the corner, because people draw conclusions. **When he's had a bad night he's exactly the same, and his shoes are even cleaner.**
+- **What he thinks of you.** You're the only door he knocks on where somebody is pleased.
+- **What you can find out**
+  1. *He doesn't sleep.* The phone goes at three. Even when it doesn't, he's awake at three, waiting for it.
+  2. *The cards.* He has sixty-one of them in his glove box, the printed kind with a name and two dates. He never met any of them.
+  3. *The back row.* Some people have nobody. So on his own time he puts his good coat on, sits at the back and is somebody. Sixty-one times.
+  4. *The question.* Once, late, looking at his gloves, he asks if you're ever free on a weekday morning. It wouldn't take long. He'd just like to know there'd be a person. Then he apologizes and never brings it up again.
+- **What he buys.** An eighth on a Wednesday, the best you have, so he can be asleep at three.
+- **At a glance.** Clean cut: a black three-button overcoat, white shirt, black tie, gray at the temples, a side parting like a ruled line, black gloves in one hand, and the cleanest shoes that ever stood in that hallway.
+
+### Midge
+
+*47, looks sixty. Ran the big wheel for twenty-six seasons.*
+
+**Comes after the first fortnight**, sent by Dusty, who gave her his place in the supper line. The second person here who looks like what it cost.
+
+- **Where she comes from.** Born in a trailer behind a ring toss, and on the wheel at twenty-one. Holloway's Traveling Fair paid the rig crew in cash and kept them awake with pills, and there was gin to come down on. It shows on her. She's done with the pills and she's in talks with the gin. Last season she went into Corvale General with her chest. When she came out the field was empty, and there were four yellow squares in the grass where her trailer had stood.
+- **What she wants.** To be there when they come back for her.
+- **How she talks.** She spent her life shouting over a generator, and the voice never came back. Short bursts, a breath, and safety instructions. She calls everybody "chief".
+- **Habits and tells.** Bangs the door twice with the flat of her hand, the way you'd bang a car that's safe to ride. Counts people through doorways. Checks your hinges. Won't sit. Smells of mints. **When she's low she tells you the wind speed.**
+- **What she thinks of you.** You keep your chain on and your count straight. She'd have let you run the gate.
+- **What you can find out**
+  1. *The tattoo.* The wheel on the back of her hand has sixteen cars. The real one had eighteen. She'll tell you about the other two another time.
+  2. *Room eleven.* The Palomar Motel, by the week, paid on Mondays. She does the sheets for the whole upstairs, which is how she knows who's in and who's not all right.
+  3. *They're only late.* She keeps her coat on indoors, so she'd be ready.
+  4. *The lights.* The wheel's up. It's across the river, and you can see it from the ice machine at the Palomar. It's been up for nine days. Nobody called. She counts the cars every night, and there's eighteen.
+- **What she buys.** A quarter, on Sundays, for more doors than her own.
+- **At a glance.** Small and weathered, skin like a paper bag that's been folded and used again, two teeth gone on one side, yellow-gray hair with old red dye at the ends, a man's quilted coat with HOLLOWAY'S across the back, a coin belt, fingerless gloves.
+
+### Who the bigger bags are for
+
+Regulars you've treated fairly start asking for [bigger bags](../growing-bigger.md#bigger-bags-the-developers-pick): a half ounce, then an ounce. Nobody smokes that alone. It's for people who chip in, and who they are says something about the person who climbs your stairs.
+
+**Three rules.** Every one of them is an adult. None of them ever comes to your door. And a regular tells you about them the way people do: a job, a habit, never a full name.
+
+| Who asks | The half is for | The ounce is for | What it means |
+| --- | --- | --- | --- |
+| **Lenny** | Walt and Big Ed, two drivers from the depot | The whole Thursday card table, six of them, in the canteen that still lets them in | The game had stopped when Bernie died. He started it again because he finally had something to bring. He's expected somewhere at six o'clock |
+| **Kai** | The other couriers, who wait on the same wall for the same orders | Everybody the warehouse let go. There's a group chat. It's called robot survivors, and he's the second in command | He keeps saying you should join. He hasn't told them who made the robot good |
+| **Nadia** | Two women from the records room. You'll never meet them, and that's a condition | She doesn't ask for one. Twenty-eight grams is her brother's number, and she won't carry it | It's the only thing she has ever organized that isn't on paper |
+| **Wren** | The kitchen at the Late Shift: a cook, a dishwasher and the man who checks IDs | Everybody who's still there when the chairs go up, the karaoke host included | They asked her to ask. Nobody has ever asked her to be the one who asks |
+| **Tobes** | Friends. Four. No, five | Friends | The number is different every time. That's true of somebody who's lying, and of somebody who's making them up because he hasn't any |
+| **Opal** | The Gutter Saints: five women who all work nights and bowl at ten in the morning | The Saints and the other team. In nineteen years it's the first thing they've agreed on | Joyce drives an ambulance, Lou cleans the courthouse, and the twins sort mail. The youngest is forty-nine |
+| **Dusty** | Five people who sleep under the viaduct. They put it in a hat | Eleven, when he first asks for it. The next time he does the sum out loud he divides by ten, stops, and pays | He used to sleep there. He takes theirs down before he touches his own |
+| **Winslow** | The back row: an organist nobody pays, the man who digs, and a florist with yesterday's flowers | He doesn't ask for one. There are only ever four of them | They sit with him, now. It began as one chair |
+| **Midge** | Four doors on the upstairs landing of the Palomar | The whole upstairs, two to a room, one at a time, mind the step | Room by room, she's running a ride again |
+
+On the PC, later on, somebody who buys by the ounce for others is also somebody the police can ask about it. In the browser game it's only money and a story.
 
 ## Who buys what's left
 
@@ -289,6 +378,9 @@ Ash is whoever is playing, so there's nothing to look at and nobody uses a gende
 - **Two grams.** Nadia weighs because of a wrong number. Lenny weighs on a wedding present. It's why a light bag means more here than money.
 - **Tuition** goes from Denise to Plumber to you. So does watering less.
 - **Kai's gloves** are why the robot tapes, why Ash is broke, and why a recording rings to ask how Ash is.
+- **Lenny's soup** went to Dusty, Dusty's place in the supper line went to Midge, and that's how both of them got your number.
+- **Everybody's breakfast** is Opal's. Kai carries it, the Late Shift serves it, and Mr. Pruitt feeds the crusts to Lawsuit.
+- **The viaduct** has five people sleeping under it, then eleven, then ten. Winslow has been there once, at three in the morning. Neither he nor Dusty knows the other one was.
 - **Emmett** carries up what Denise packed for something Plumber told you to buy. None of the three knows you know the other two.
 
 ## How you find things out

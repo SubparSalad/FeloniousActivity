@@ -57,14 +57,14 @@ Why these numbers, what was measured and what to watch for when you play: [the p
 
 ## Friends in one room (two windows so far)
 
-The first step of [friends in the demo](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game). It works between two windows of one browser on one PC, not yet between PCs.
+The first steps of [friends in the demo](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game). They work between windows of one browser on one PC, not yet between PCs.
 
 1. Build and serve the page as in [Play it](#play-it).
 2. Open `http://localhost:8000/friends.html` and press **New run**.
 3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side.
 4. What one window does, the other shows. The pause menu of the first window no longer stops the clock while somebody else is in the room.
 
-The first window is the host: close it and the other waits. A room's run is kept apart from your solo run. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` checks it.
+The first window is the host. The room itself runs apart from it, in a shared browser worker, so closing the host's window doesn't end the game: the other window takes over after a few seconds, exactly where the room was. Keep at least one window open. A room's run is kept apart from your solo run. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` and `build/handover.test.mjs` check it.
 
 Who does what, to try with the two windows:
 
@@ -72,6 +72,8 @@ Who does what, to try with the two windows:
 2. Cut a plant or seal your own first bag: the trim and the naming box open only for the player who started them.
 3. Lie down in one window: the line says **1 of 2 asleep**. The night passes when both have lain down, or when the other has done nothing for five minutes.
 4. **Pause for everyone** on the top line stops the clock for both, until either presses **Carry on**.
+5. Close the host's window while the other stays open, or press **Drop me for 10 s** in it. The other one hosts, at once after a close and after a few seconds after a drop, with the same jar, plant and clock. What the old host did in the last second or two may be missing.
+6. Press **Make me host** in the window that isn't hosting. The hosting moves over once nothing is held and nobody is at the door.
 
 A line in the core says whose it is (`as 2 pour 250`); `build/seats.test.mjs` has two robots share a run that way.
 

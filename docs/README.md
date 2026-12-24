@@ -146,6 +146,7 @@ This is what was looked up, and what was proposed and decided.
 | --- | --- |
 | [Similar games](research/similar-games.md) | Which gaps in crime games and hands-on sims can this game fill? |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where can a game about selling drugs be sold, and how is it rated? |
+| [Laws to know](research/laws-and-legal-protection.md) | Does making or publishing this game break a law anywhere, what protects you, and what needs a lawyer? |
 | [Cannabis books](research/cannabis-books.md) | What do eight cannabis books say the game gets right and wrong? |
 | [Strain names and trademarks](research/strain-name-trademarks.md) | Which real strain names are safe to use, and which need a lawyer's look before the game is sold? |
 | [Free assets](research/free-assets.md) | Which free models, surfaces, icons and sounds match each other, under which licenses, and what would money buy? |
