@@ -507,14 +507,18 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
 
     if (thing.mode === 'drag') {
       event.preventDefault();
+      // No dragging needed: a tap above the thing's middle nudges it up, below it down.
+      const hit = found.part.hots.querySelector(`[data-thing="${CSS.escape(thing.id)}"] .hit`)?.getBoundingClientRect();
       const startX = event.clientX;
       const startY = event.clientY;
       if (thing.onDragStart) thing.onDragStart();
       follow(event, {
         move: (e) => { if (thing.onDrag) thing.onDrag((e.clientX - startX) / state.scale, (e.clientY - startY) / state.scale); },
-        end: (e, far) => {
-          if (far > 4) settings.countUse(thing.hintKey || thing.id);
+        end: (e, far, cancelled) => {
+          const tapped = !cancelled && far <= TAP_SLOP && hit && thing.onNudge;
+          if (far > 4 || tapped) settings.countUse(thing.hintKey || thing.id);
           if (thing.onDragEnd) thing.onDragEnd();
+          if (tapped) thing.onNudge(e.clientY < hit.top + hit.height / 2 ? -1 : 1);
           refresh();
         },
       });
