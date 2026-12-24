@@ -1,6 +1,6 @@
 # To review: price haggling
 
-Choices made without you in [the price at the door](../mechanics/16-the-price-at-the-door.md), the design for discounts and fat bags. The price fixed at the yes is in the game, and the rest isn't yet, so changing any of these is cheap. You already picked one yourself: the price of a bag that's off is your choice as you hand it over.
+Choices made without you in [the price at the door](../mechanics/16-the-price-at-the-door.md), the design for discounts and fat bags. It is all in the game now, and each pick is kept easy to change. You already picked one yourself: the price of a bag that's off is your choice as you hand it over.
 
 | Choice | My pick | Why | Other option |
 | --- | --- | --- | --- |
@@ -62,4 +62,6 @@ Choices made without you in [the price at the door](../mechanics/16-the-price-at
 | Setting a new price before every yes, to each customer's limit | **Left as it is.** It earns 9 to 10% more, with a haggle at all 9 sales ($727 against $662) | It costs a chore and a haggle every time | A new price starts the next morning |
 | Cheating when you're short of bud | **Left as it is:** about even ($248 against $249, or $221 against $213). With plenty it loses ($509 against $662) | The design hoped it would pay when short. Making it pay is one table change later | Make a thin bag cost less trust |
 | The careless player's second rent, in the cut as it ships | **Left as it is:** paid 53 times in 100, down from 57, now that some pushes come by text | The first rent is still paid every time | Fewer pushes by text |
+| Where the two prices show | **A card at the door while you hold a bag that's off.** Tapping the door still means the agreed price | It's one tap either way, and nothing changes for a fair bag | A card only after you tap the door |
+| A short bag they never noticed | **Not a word about it,** as the design says. Their other lines carry on as for a full bag | They think it was full | They grumble at every short bag, as before |
 
