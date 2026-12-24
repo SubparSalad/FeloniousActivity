@@ -106,6 +106,7 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | --- | --- |
 | [Simulation plugin](../Plugins/FeloniousSim/README.md) | How does each system work in the code, and how is it tested? |
 | [Saving and loading](../Plugins/FeloniousSim/Saving.md) | What does the save file hold, and how is it kept from breaking? |
+| [The save plan](proposals/save-plan.md) | How does a new feature add to the save so old runs still open, and which numbers may it take? |
 | [Game data](../Data/README.md) | Which tables hold the game's numbers, and how were they chosen? |
 | [Changing a number](guides/changing-numbers.md) | How do you change a price or other number, and check it? |
 | [Story tables](../Data/Story/README.md) | Where are the lines for the demo, [arrest](../Data/Story/README.md#the-story-after-an-arrest), [rival](../Data/Story/README.md#the-rival-crews-story) and [crew](../Data/Story/README.md#what-the-crew-says) stories? |

@@ -123,7 +123,7 @@ Two pull requests that change the same line stop each other: the second can't me
 | A tool's test | A file named `test_<tool>.py` in `Tools/tests/`. |
 | A line in a list or table | Its place by the alphabet or beside its relatives, not the end, where everybody else's goes. |
 
-Some things look like shared lists and have to stay in one file, because the clash is real. Two branches that take the same save section or field number would break saves, so the second one takes the next free number. The same goes for the size checks of saved structs: change the number to what the compiler says after merging.
+Some things look like shared lists and have to stay in one file, because the clash is real. Two branches that take the same save section or field number would break saves, so [the save plan](docs/proposals/save-plan.md#reserved-numbers) hands each feature its own numbers, and a feature that isn't in it takes the next free block there. The same goes for the size checks of saved structs: change the number to what the compiler says after merging.
 
 Leave these alone, because scripts write them: `docs/status.md`, the numbers between the markers in `README.md`, and the test count of the [simulation](Plugins/FeloniousSim/README.md) (`bash Tools/test-sim.sh` prints it).
 
