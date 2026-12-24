@@ -66,6 +66,7 @@ MODELS = {
                             "BandNumberColumns": "DT_NerveBands"},
     "AwayModelColumns.h": {"RulesNumberColumns": "DT_AwayRules"},
     "CashBricksColumns.h": {"RulesNumberColumns": "DT_CashRules"},
+    "SoundscapeModelColumns.h": {"RulesNumberColumns": "DT_SoundRules"},
     "BulkBuyersColumns.h": {"RulesNumberColumns": "DT_BulkBuyers"},
     "PreRollsColumns.h": {"RulesNumberColumns": "DT_PreRollRules"},
     "HaggleColumns.h": {"RulesNumberColumns": "DT_HaggleRules", "ReasonNumberColumns": "DT_HaggleReasons",

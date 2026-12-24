@@ -54,6 +54,12 @@ const lightOf = (hour) => Object.fromEntries(Object.entries(ROOM_LIGHT[hour]).ma
 const blend = (a, b, share) => Object.fromEntries(Object.keys(a).map((name) => [name, a[name].map((v, i) => v + (b[name][i] - v) * share)]));
 const LAMP = strong(ROOM_LIGHT.lamp);
 
+// Puts a grow lamp's light on the wall into `light`: its pictures for where it hangs and how high.
+// `place` is 'lamp' for the one lamp in the middle, 'left' or 'right' for one of a pair (closet.py).
+function lampLight(light, place, cm, share) {
+  for (const [index, part] of between(walls.lampHeights, cm)) light[`${place}${index}`] = LAMP.map((v) => v * part * share);
+}
+
 // `stage` is the closet's own record of its pictures, which closet.js made with nothing in it:
 // { node, ready, update(ui), topY(), whenReady() }. This fills it in. update() is good to call from
 // the moment the pictures have come; `ready` turns true a moment later, when what it was told to
@@ -65,6 +71,7 @@ export async function createClosetStage(stage) {
     const [things, plantPictures] = await Promise.all([
       loadSheet(thingList), loadSheet(plantList),
       mixer.add('closet', walls.targets.closet, PICTURES), mixer.add('closet-shut', walls.targets['closet-shut'], PICTURES),
+      mixer.add('closet-kit', walls.targets['closet-kit'], PICTURES),
       sharedStyles, styles('closet.css'),
     ]);
     const built = build(node, things, plantPictures, mixer);
@@ -121,6 +128,13 @@ function build(node, things, plantPictures, mixer) {
   pieces.push({ box: DOOR, picture: leaf });
 
   // ---- What stands in the closet, back to front
+  // The wall's pictures have nothing where a third pot will stand. The corner with the shelf and the starter
+  // kit's box is a picture of its own, lit like the wall and laid over it, until the soil, the seeds and the
+  // jar move to the table. Its left and top edges fade out, so no seam shows where it ends.
+  const kitWall = walls.targets['closet-kit'];
+  const corner = still(inside, 'strip', [kitWall.at[0], kitWall.at[1], kitWall.size[0] / kitWall.per, kitWall.size[1] / kitWall.per], kitWall.per);
+  const fade = 'linear-gradient(to right, transparent, #000 14px), linear-gradient(to bottom, transparent, #000 24px)';
+  Object.assign(corner.node.style, { webkitMaskImage: fade, maskImage: fade, webkitMaskComposite: 'source-in', maskComposite: 'intersect' });
   const cords = [-30, 30].map((dx) => { const cord = make('div', 'cord', inside); cord.style.left = `${SOIL.x + dx}px`; cord.style.top = `${RAIL_Y}px`; return cord; });
   const kit = {};
   for (const name of ['soil-bag', 'seeds']) { kit[name] = make('div', `kit ${name}`, inside); sprite(things, name, make('div', 'wiggle', kit[name]), [name === 'soil-bag' ? BAG_LEFT : 0, 0]); }
@@ -187,7 +201,10 @@ function build(node, things, plantPictures, mixer) {
     }
     if (dirty.wall) {
       const light = { ...now.room };
-      if (now.lit && now.lampShare > 0.004) for (const [index, share] of between(walls.lampHeights, now.lampCm)) light[`lamp${index}`] = LAMP.map((v) => v * share * now.lampShare);
+      if (now.lit && now.lampShare > 0.004) lampLight(light, 'lamp', now.lampCm, now.lampShare);
+      // The corner is drawn on the same canvas, cut out at once, and the wall is drawn over it again.
+      const cut = mixer.draw('closet-kit', light);
+      if (cut) corner.take(cut.canvas, cut.x, cut.y, cut.width, cut.height);
       mixer.show('closet', light, 1, dirty.coarse ? pace.moving : pace.resting);
     }
     dirty.wall = dirty.door = false;
