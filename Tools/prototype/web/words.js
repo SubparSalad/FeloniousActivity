@@ -16,7 +16,6 @@ const REASONS = {
   CapfulInCan: 'A capful is in the can already',
   NoFood: 'There is no plant food here',
   NothingToCut: 'Not ready to cut',
-  NotTrimming: '',
   TooFast: 'Too quick. Take your time',
   NothingToSell: 'Not enough to sell yet',
   NoSuchOrder: 'That order is over',
@@ -39,11 +38,14 @@ const REASONS = {
   NobodyThere: 'Nobody is there',
   NoSuchBag: 'That bag is gone',
   BagTooLight: "That's less than they asked for",
-  NotHaggling: '',
   BadSave: "That save can't be read",
   NewerSave: 'That save is from a newer version',
   AnswerFirst: 'Answer the offer first',
   NoHost: 'Changing host, try again',
+  // A press that lands just too late, or a second time.
+  NoPacket: 'Nothing on the door handle',
+  NotHaggling: 'The haggling is over',
+  NotTrimming: "You're not trimming now",
   // The drying line and the jars.
   NoBranch: 'That branch is gone',
   NoPlace: "Can't hang it there",

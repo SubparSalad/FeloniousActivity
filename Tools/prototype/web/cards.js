@@ -278,7 +278,7 @@ export function createEviction(game) {
 }
 
 const CONTROLS = [
-  ['Tap', 'Pick up, open, put down, or use what you hold'],
+  ['Tap', 'Pick up, open, put down or use what you hold'],
   ['Press and hold', 'Pour, seal a bag, count the jar, sleep'],
   ['Drag', "Raise or lower the lamp on its chain"],
   ['Swipe sideways', 'Turn to the door, the table, the closet or the bed. The row at the bottom does the same'],
@@ -359,7 +359,7 @@ export function createSettingsScreen(game) {
 export function createPlaytest(game) {
   const root = make('screen playtest', `<div class="screen-head"><h2>For testers</h2><button class="btn quiet" data-act="back">Done</button></div>
     <div class="screen-body"><div class="card"><h3>Sandbox</h3><p class="dim small">Change the rent and other numbers, then start a run with them.</p><button class="btn wide" data-act="sliders">Open the Sandbox</button></div>
-      <div class="card runs" data-at="runs"><h3>Step through a run</h3><p class="dim small">Every moment in order: what happened, the plant, the cash, and where you were stuck.</p>
+      <div class="card runs" data-at="runs"><h3>Step through a run</h3><p class="dim small">Every moment in order: what happened, the plant, the cash and where you were stuck.</p>
         <label class="run-choice"><span class="dim small">Which one</span><select data-at="run"></select></label>
         <div class="run-buttons"><button class="btn primary" data-act="walk">Step through it</button><button class="btn" data-act="log">Copy the log</button></div></div>
       <h3>All runs together</h3><p class="dim small">Everything here is made on this device from the logs of your runs. It stays here unless you copy it out.</p>
