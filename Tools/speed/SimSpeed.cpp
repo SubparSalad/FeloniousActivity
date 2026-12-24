@@ -1103,7 +1103,7 @@ namespace SimSpeed
 			const FSuppliesSave Had = Take(Section::Supplies, "", FSuppliesSave{}, &ReadSupplies);
 			// No jars, bags or bricks at all would read back fine, and be a stop all the same.
 			bAll = bAll && !Jars.empty() && Shelved > 0 && Shelved == Shelf.Bags.size() && Stashed > 0 && Stashed == Stash.Stash.Bags.size()
-				&& Banded > 0 && Banded == Bricks.size() && Had.Seeds == Supplies.Seeds && Had.Items == Supplies.Items;
+				&& Banded > 0 && Banded == Bricks.size() && !Had.Seeds.empty() && Had.Seeds == Supplies.Seeds && !Had.Items.empty() && Had.Items == Supplies.Items;
 			Back += static_cast<int>(Shelved + Stashed + Banded + Had.Seeds.size() + Had.Items.size());
 			const auto With = [](auto Function, const auto& Names)
 			{
@@ -1116,7 +1116,9 @@ namespace SimSpeed
 			Take(Section::Crew, "", CrewSim::FCrew{}, With(&ReadCrew, Tables.Crew.HireNames));
 			Take(Section::Case, "", CaseSim::FCase{}, &ReadCase);
 			Take(Section::Bank, "", LaunderingSim::FMoney{}, With(&ReadBank, Shops.Setup));
-			Take(Section::Fronts, "", FrontSim::FFronts{}, With(&ReadFronts, Tables.FrontNames));
+			const size_t Shopped = Take(Section::Fronts, "", FrontSim::FFronts{}, With(&ReadFronts, Tables.FrontNames)).Shops.size();
+			bAll = bAll && Shopped > 0 && Shopped == Counters.Fronts.Shops.size();
+			Back += static_cast<int>(Shopped);
 			Take(Section::Road, "", RoadSim::FRoad{}, With(&ReadRoad, RoadNames));
 			Take(Section::Rivals, "", RivalSim::FRivals{}, With(&ReadRivals, RivalNames));
 			Take(Section::Property, "", PropertySim::FProperty{}, With(&ReadProperty, Tables.Property.PlaceNames));
@@ -1132,6 +1134,8 @@ namespace SimSpeed
 			std::vector<std::string> Notes;
 			const bool bRead = ReadEconomy(Opened.Find(Section::Money, ""), Opened.Find(Section::Orders, ""), Opened.Find(Section::Bills, ""),
 				Opened.Find(Section::Regulars, ""), Seller.Setup, Loaded, Notes, Problem);
+			// The customers read back are a whole town even with no section for them, so look for it.
+			bAll = bAll && Opened.Find(Section::Regulars, "") != nullptr;
 			return bAll && bRead ? Back + static_cast<int>(Loaded.Regulars.size()) : 0;
 		}
 

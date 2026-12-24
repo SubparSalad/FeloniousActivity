@@ -24,6 +24,12 @@ struct FShopFronts : FPart
 	LaunderingSim::FEvents MoneyEvents;
 	FrontSim::FEvents Events;
 	int BusiestNews = -1;
+	double Served = 0.0;   // customers, which count only once the shops have done everything below
+	unsigned Happened = 0; // a bit for each kind of thing they have said happened
+	bool bAnswered = false;
+	bool bMopped = false;
+	bool bWrote = false;
+	bool bFullSize = false;
 
 	FShopFronts(const FWorld& World, int Size)
 		: Tables(SimTest::LoadFrontData(DataFolder(), "Stage3", World.Money)), Setup(World.Money.Setup),
@@ -58,6 +64,7 @@ struct FShopFronts : FPart
 			}
 			LaunderingSim::SetOpenHours(Money, Setup, Shop.Front, LaunderingSim::HoursPerWeek); // at once: the week just opened
 		}
+		bFullSize = AtFullSize(static_cast<size_t>(Size), Setup.FrontTypes[static_cast<size_t>(Type)].MaxMachines);
 		for (size_t Row = 0; Row < Tables.Data.News.size(); ++Row)
 		{
 			const FNewsRow& News = Tables.Data.News[Row];
@@ -66,6 +73,32 @@ struct FShopFronts : FPart
 				BusiestNews = static_cast<int>(Row);
 			}
 		}
+	}
+
+	// Every shop, with every machine, every hour and every upgrade of this release. Anything short
+	// of that would be a quieter part that still passes.
+	bool AtFullSize(size_t Count, int Machines) const
+	{
+		if (Fronts.Shops.size() != Count)
+		{
+			return false;
+		}
+		for (const FrontSim::FShop& Shop : Fronts.Shops)
+		{
+			const LaunderingSim::FFront& Books = Money.Fronts[static_cast<size_t>(Shop.Front)];
+			if (Books.Machines != Machines || Books.OpenHoursPerWeek != LaunderingSim::HoursPerWeek)
+			{
+				return false;
+			}
+			for (size_t Upgrade = 0; Upgrade < Tables.Data.Upgrades.size(); ++Upgrade)
+			{
+				if (Tables.Data.Upgrades[Upgrade].bActive && ((Shop.Upgrades >> Upgrade) & 1u) == 0)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	FrontSim::FWorld ShopWorld() { return FrontSim::FWorld{ Tables.Data, Money, Setup }; }
@@ -93,13 +126,31 @@ struct FShopFronts : FPart
 			if (Event.Type == LaunderingSim::EEventType::BooksClosed) // everyone who paid in the week
 			{
 				const LaunderingSim::FFront& Books = Money.Fronts[static_cast<size_t>(Event.Front)];
-				Did += static_cast<double>(Books.LastWeek.RealSales / Tables.Data.Kinds[static_cast<size_t>(Books.Type)].SpendPerVisit);
+				Served += static_cast<double>(Books.LastWeek.RealSales / Tables.Data.Kinds[static_cast<size_t>(Books.Type)].SpendPerVisit);
 			}
 		}
 		for (FShop& Shop : Fronts.Shops)
 		{
 			LookAfter(Here, Shop, Now);
 		}
+		Did = bFullSize && AllStillGoing() ? Served : 0.0;
+	}
+
+	// Customers alone would not notice a page, a truck, a repair, a chore, a find or a visit that
+	// stopped: none of them moves the count by half. So Did is nothing until each has happened.
+	bool AllStillGoing()
+	{
+		using namespace FrontSim;
+		constexpr auto Bit = [](EEvent Type) { return 1u << static_cast<int>(Type); };
+		constexpr unsigned All = Bit(EEvent::PageClosed) | Bit(EEvent::SoapCame) | Bit(EEvent::MachineBroke) | Bit(EEvent::MachineFixed)
+			| Bit(EEvent::FindReturned) | Bit(EEvent::VisitAnswered);
+		for (const FEvent& Event : Events)
+		{
+			// An empty truck doesn't count, and neither does the attendant's own repair.
+			const bool bCounts = (Event.Type != EEvent::SoapCame || Event.Count > 0) && (Event.Type != EEvent::MachineFixed || Event.bByYou);
+			Happened |= bCounts ? Bit(Event.Type) : 0u;
+		}
+		return bAnswered && bMopped && bWrote && (Happened & All) == All;
 	}
 
 	// Somebody is in every shop: what there is to do gets done, and every question is answered.
@@ -109,6 +160,7 @@ struct FShopFronts : FPart
 		const int Front = Shop.Front;
 		int Found = -1;
 		RoomOf(Fronts, Here, Front); // what everyone in the shop sees
+		int Replies = 0;
 		for (int Question = QuestionNow(Fronts, Front); Question >= 0; Question = QuestionNow(Fronts, Front))
 		{
 			const FQuestionRow& Row = Tables.Data.Questions[static_cast<size_t>(Question)];
@@ -117,6 +169,12 @@ struct FShopFronts : FPart
 			if (Answer(Fronts, Here, Front, bStory ? EReply::Story : EReply::Truth, Answered, Signals, Events) != EResult::Done)
 			{
 				break;
+			}
+			bAnswered = true;
+			if (++Replies > 3) // he never asks you more than three things (ValidateData)
+			{
+				std::fprintf(stderr, "Mr. Ledbetter's question doesn't go away when it's answered.\n");
+				std::exit(1);
 			}
 		}
 		for (int Regular = 0; Regular < static_cast<int>(Tables.Data.Regulars.size()); ++Regular)
@@ -131,7 +189,7 @@ struct FShopFronts : FPart
 			EWords Words;
 			FCents Cost = 0;
 			SayHello(Fronts, Here, Front, Words);
-			Mop(Fronts, Here, Front);
+			bMopped |= Mop(Fronts, Here, Front) == EResult::Done;
 			ClearLint(Fronts, Here, Front, true, Found);
 			if (!Shop.Broken.empty())
 			{
@@ -158,7 +216,7 @@ struct FShopFronts : FPart
 				{
 					LaunderingSim::PutCashThroughTill(Money, Setup, Front, Usd(5000.0));
 				}
-				WritePage(Fronts, Here, Front, std::min(Page.Line, Page.SoapFor), Page.MostBoxes);
+				bWrote |= WritePage(Fronts, Here, Front, std::min(Page.Line, Page.SoapFor), Page.MostBoxes) == EResult::Done;
 			}
 		}
 	}
