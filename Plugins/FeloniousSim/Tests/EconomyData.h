@@ -218,7 +218,8 @@ namespace SimTest
 		const FTableReader Sizes = OpenTable(DataFolder, "Economy/DT_PackageSizes.csv", Problems);
 		for (const std::vector<std::string>& Row : Sizes.Table.Rows)
 		{
-			if (InVersion(Sizes, Row))
+			const std::string Slice = ColumnIndex(Sizes.Table, "Slice") < 0 ? std::string() : Sizes.Text(Row, "Slice");
+			if (PresetRows::InPlay(Sizes.Whole(Row, "Version"), Slice, Data.DemoVersion, Data.Slices))
 			{
 				FPackageSize Size;
 				Size.Name = Row[0];
