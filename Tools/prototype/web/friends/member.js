@@ -150,7 +150,7 @@ export function createMember(real, page, {
     const at = page();
     if (!at || real.view().phase === 'title') return;
     if (at.view.phase === 'title') {
-      if (!entered && !hosting) at.game.resume();
+      if (!entered && !hosting && at.open !== 'age') at.game.resume(); // a website asks its age question first
     } else at.take(answer(true, '', changed, cues));
     if (at.view.phase !== 'title') entered = true;
   }
