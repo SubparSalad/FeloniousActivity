@@ -216,6 +216,12 @@ Found by reading the code on 23 December; nothing was run.
 
 The game's pages would also need a public address for the first way: the same Cloudflare address can serve them, or GitHub Pages can.
 
+**Before friends play over a public link,** these are in place (from the legal research, 24 December 2026; nothing goes online without the developer's yes anyway):
+
+- The privacy notice says that the room sees every player's internet address, that the others see each name that is typed, what the room keeps (the run's list) and for how long, and who runs it (Cloudflare).
+- Only people the developer invites get in. If strangers could meet, the UK's online safety law and Australia's age checks come into it, and those are looked at first.
+- The friends page asks the same age question as the solo game. A counter or ads on it follow the same rules as there.
+
 ### Failure states
 
 | What goes wrong | What happens |
