@@ -15,6 +15,7 @@
 //   - flowering and ripe: buds that fatten, then grow orange hairs
 //   - waiting for long nights: two white hairs where a leaf meets the stem
 //   - broken nights: male flowers, small bunches of balls that swell and open pale
+//   - pollen: fatter buds with brown hairs and seeds in them, pale and then dark
 //
 // Everything is drawn around one origin: the middle of the soil's surface.
 // Up is negative y, as in every SVG.
@@ -173,7 +174,7 @@ function fanLeaf(o) {
 
 // A bud: a stack of small swollen shapes along a direction. Ripe buds grow
 // orange hairs and a frost of pale dots; overripe ones go amber.
-function bud(x, y, angle, length, width, ripeness, random) {
+function bud(x, y, angle, length, width, ripeness, random, seeded) {
   const dx = Math.cos(angle);
   const dy = -Math.sin(angle);
   const count = Math.max(2, Math.round(length / Math.max(3, width * 0.55)));
@@ -183,6 +184,7 @@ function bud(x, y, angle, length, width, ripeness, random) {
   let creases = '';
   let hairs = '';
   let frost = '';
+  let seeds = '';
   for (let i = 0; i < count; i += 1) {
     const t = count === 1 ? 0 : i / (count - 1);
     const cx = x + dx * length * t + (random() - 0.5) * width * 0.25;
@@ -191,6 +193,7 @@ function bud(x, y, angle, length, width, ripeness, random) {
     shapes += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(r)}" ry="${f1(r * 0.82)}"/>`;
     // The underside of each calyx, so a solid bud still looks bumpy.
     if (r > 2.4) creases += `M${f1(cx - r * 0.7)} ${f1(cy + r * 0.3)}q${f1(r * 0.7)} ${f1(r * 0.55)} ${f1(r * 1.4)} 0`;
+    if (seeded && i % 2 === 0) seeds += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(Math.max(1, r * 0.4))}" ry="${f1(Math.max(1.3, r * 0.54))}"/>`;
     if (ripeness > 0.55) {
       const strands = r > 3 ? 2 : 1;
       for (let h = 0; h < strands; h += 1) {
@@ -210,10 +213,11 @@ function bud(x, y, angle, length, width, ripeness, random) {
   let out = `<g fill="${base}" stroke="${shade}" stroke-width="1.4">${core}${shapes}</g><g fill="${base}">${core}${shapes}</g>`;
   if (creases) out += `<path d="${creases}" stroke="${shade}" stroke-width="0.7" stroke-linecap="round" fill="none"/>`;
   if (hairs) {
-    const hairColour = ripeness > 1 ? mix(HAIR, '#7d4a1c', ripeness - 1) : HAIR;
+    const hairColour = seeded ? '#8a5424' : ripeness > 1 ? mix(HAIR, '#7d4a1c', ripeness - 1) : HAIR;
     out += `<path d="${hairs}" stroke="${hairColour}" stroke-width="0.9" stroke-linecap="round" fill="none"/>`;
   }
   if (frost) out += `<g fill="#f6f8ee" opacity="0.9">${frost}</g>`;
+  if (seeds) out += `<g class="seeds" fill="${seeded === 'dark' ? '#47290f' : '#ece3b4'}" stroke="${seeded === 'dark' ? '#140a02' : '#8a8048'}" stroke-width="0.7">${seeds}</g>`;
   return `<g class="bud">${out}</g>`;
 }
 
@@ -292,6 +296,7 @@ export function drawPlant(look) {
   const flowering = stage === 'Flowering' || stage === 'Ripe' || stage === 'Overripe';
   const budFill = clamp(look.budFill || 0, 0, 1.2);
   const ripeness = stage === 'Ripe' ? 1 : stage === 'Overripe' ? 1.7 : 0.25 + budFill * 0.3;
+  const swell = look.seeded ? 1.15 : 1; // a bud with seeds in it is rounder
   let leaves = '';
   let buds = '';
   const sites = []; // where a side bud sits, which is where male flowers grow
@@ -316,7 +321,7 @@ export function drawPlant(look) {
         sites.push({ x: at.x + side * (stemWidth * 0.5 + 4), y: at.y + 5 });
         if (budFill <= 0.03) continue;
         const a = side > 0 ? rad(50) : rad(130);
-        buds += bud(at.x + side * stemWidth * 0.5, at.y, a, lerp(3, 17, budFill) * t, lerp(3, 12, budFill) * t, ripeness, random);
+        buds += bud(at.x + side * stemWidth * 0.5, at.y, a, lerp(3, 17, budFill) * t, lerp(3, 12, budFill) * t * swell, ripeness, random, look.seeded);
       }
     }
   }
@@ -327,7 +332,7 @@ export function drawPlant(look) {
     const before = stemAt(0.9);
     const angle = Math.atan2(-(top.y - before.y), top.x - before.x);
     const length = lerp(6, Math.max(18, height * 0.3), budFill);
-    out += buds + bud(top.x, top.y, angle, length, lerp(4.5, 23, budFill), ripeness, random);
+    out += buds + bud(top.x, top.y, angle, length, lerp(4.5, 23, budFill) * swell, ripeness, random, look.seeded);
     // Male flowers go on last, in front of the buds, from the top of the plant down.
     if (look.maleFlowers) {
       const open = clamp01(look.malesOpen) >= 1;

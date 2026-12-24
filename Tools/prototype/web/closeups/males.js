@@ -1,8 +1,9 @@
 // Telling male from female at a stem joint, and picking off male flowers.
 //
-//   jointCloseUp({ sex, open, picked, seed })      JOINT_VIEW
+//   jointCloseUp({ sex, open, picked, seeded, seed })      JOINT_VIEW
 //     sex     'female': a small pod with two pale hairs in a V
 //             'male': grape-like balls, drop-shaped, hanging on stalks
+//     seeded  'pale' or 'dark', a female only: her pod swollen and split round a seed, young or ripe
 //     open    how far the male cluster has opened: false, true, or 0 to 1
 //     picked  indexes into MALE_FLOWERS already picked off: a cut stalk stays
 //   MALE_FLOWERS  [{ x, y, r }] in JOINT_VIEW units, for tapping one by one
@@ -118,11 +119,28 @@ const stalks = (d, width, cap = 'round') => (d
   ? `<path d="${d}" stroke="#56702f" stroke-width="${width}" stroke-linecap="${cap}" fill="none"/><path d="${d}" stroke="#dce8ae" stroke-width="${f1(width * 0.55)}" stroke-linecap="${cap}" fill="none"/>`
   : '');
 
+// Pollen has reached her: the hairs brown and shrivelled, the pod swollen and split round its
+// seed. A ripe seed is dark and striped, a young one plain and pale.
+function seededPod(ripe) {
+  const dark = ripe === 'dark';
+  let out = '';
+  for (const path of ['M150 176q-26 -4 -34 -22q-4 -10 -14 -8', 'M156 172q-4 -26 -18 -34q-9 -6 -6 -16']) {
+    out += `<path d="${path}" stroke="#4a2c12" stroke-width="8" stroke-linecap="round" fill="none"/><path d="${path}" stroke="#9a6430" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+  }
+  out += '<path d="M182 236C130 258 96 214 154 168C204 176 232 220 182 236Z" fill="#a9cd72" stroke="#4d6b35" stroke-width="2.5" stroke-linejoin="round"/>';
+  out += `<g transform="translate(160 208) rotate(-32)"><ellipse rx="21" ry="28" fill="${dark ? '#47290f' : '#ece3b4'}" stroke="${dark ? '#140a02' : '#8a8048'}" stroke-width="3"/>`
+    + (dark ? '<path d="M-11 -12q10 6 7 17M2 -21q13 12 6 34M-12 8q7 3 8 13" stroke="#d0a866" stroke-width="3.5" stroke-linecap="round" fill="none"/>' : '')
+    + `<ellipse cx="-8" cy="-10" rx="4" ry="7" fill="#fffbe6" fill-opacity="${dark ? 0.35 : 0.8}"/></g>`;
+  // The pod's lips, which have opened round it.
+  out += '<path d="M154 168C128 190 122 216 140 232C132 208 138 188 154 168Z M154 168C186 178 200 202 186 228C204 214 196 182 154 168Z" fill="#8db85a" stroke="#4d6b35" stroke-width="2" stroke-linejoin="round"/>';
+  return out;
+}
+
 export function jointCloseUp(input) {
   const v = input || {};
   const random = stream(real(v.seed, 3));
   let out = stemAndLeaves();
-  if (v.sex !== 'male') return out + female(random);
+  if (v.sex !== 'male') return out + (v.seeded ? seededPod(v.seeded) : female(random));
 
   const picked = new Set(Array.isArray(v.picked) ? v.picked : []);
   const open = new Set(openFlowers(v.open));
@@ -192,6 +210,8 @@ const cluster = (title, input) => ({ group: 'Male or female', title, view: [60, 
 
 export const gallery = [
   joint('Female: two pale hairs in a V', { sex: 'female' }),
+  joint('Female: a pale seed', { sex: 'female', seeded: 'pale' }),
+  joint('Female: a ripe seed', { sex: 'female', seeded: 'dark' }),
   joint('Male: closed balls', { sex: 'male' }),
   joint('Male: some open, shedding', { sex: 'male', open: 0.4 }),
   joint('Male: all open', { sex: 'male', open: true }),

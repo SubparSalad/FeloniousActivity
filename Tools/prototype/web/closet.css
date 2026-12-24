@@ -493,3 +493,31 @@
 
 /* The timer's dark hours: no beam, pool or glare under the lamp. */
 .lamp-off .beam, .lamp-off .pool, .lamp-off .glare { opacity: 0 !important; }
+
+/* ---------- A seeded female: her buds swell, and the seeds show in them ---------- */
+
+/* Each of the pot's buds gets the pods laid over it. They are part of the bud, so they sway with
+   it, grow with it and go dark with it. The pictures are made by pollen.js, and parts/closetpollen.js marks the pot. */
+.pot-unit[data-seeded="pale"] .plant-bud .sprite,
+.pot-unit[data-seeded="dark"] .plant-bud .sprite {
+  scale: 1.14 1.04;
+}
+
+.pot-unit .plant-layer > .plant-bud > .sway::after,
+.pot-unit .spray .plant-bud::after {
+  position: absolute;
+  background-size: 100% 100%;
+}
+
+.pot-unit .plant-layer > .plant-bud > .sway::after { left: -22px; top: -59px; width: 44px; height: 65px; }
+.pot-unit .spray .plant-bud::after { left: -13px; top: -22px; width: 26px; height: 26px; }
+
+.pot-unit[data-seeded="pale"] .plant-layer > .plant-bud > .sway::after { content: ""; background-image: var(--seeds-top-pale); }
+.pot-unit[data-seeded="dark"] .plant-layer > .plant-bud > .sway::after { content: ""; background-image: var(--seeds-top-dark); }
+.pot-unit[data-seeded="pale"] .spray .plant-bud::after { content: ""; background-image: var(--seeds-small-pale); }
+.pot-unit[data-seeded="dark"] .spray .plant-bud::after { content: ""; background-image: var(--seeds-small-dark); }
+
+.pot-unit .plant.dead .plant-bud::after,
+.pot-unit .plant.dead .plant-bud > .sway::after {
+  display: none;
+}

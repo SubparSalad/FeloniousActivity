@@ -234,7 +234,7 @@ export function createCloset(game) {
         <path d="M302 ${BOX_Y} V${FLOOR}" stroke="#a88f6b" stroke-width="5" stroke-opacity="0.5"/>`);
       paint(root, 'clock', view.clock.minute, () => art.clock(view.clock.minute));
       const beside = (one, svg) => (potDx(one) && svg ? `<g transform="translate(${potDx(one)} 0)">${svg}</g>` : svg);
-      const looks = pots.map(({ key, pot: each }) => [key, each.stage, each.size, each.heightCm, each.budFill, each.droop, each.yellowing, each.tipBurn, each.legginess, each.maleFlowers, each.malesOpen, each.waitingForNight]);
+      const looks = pots.map(({ key, pot: each }) => [key, each.stage, each.size, each.heightCm, each.budFill, each.droop, each.yellowing, each.tipBurn, each.legginess, each.maleFlowers, each.malesOpen, each.waitingForNight, each.seeded]);
       paint(root, 'plant', [looks, page.pot, page.sprout, page.stageGlow, page.grew], () => pots.map((one) => {
         tops[one.key] = 0;
         if (!one.pot.planted) return '';

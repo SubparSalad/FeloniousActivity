@@ -66,7 +66,7 @@ export function createSliders(game) {
     setHtml(at('foot'), asking ? `<div class="card ask"><p>${startOverText(game.lastRun())}</p>
         <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div>
         <button class="btn quiet wide" data-act="back">Back</button></div>`
-      : '<div class="pair"><button class="btn" data-act="back">Back</button><button class="btn primary" data-act="start">Start a run with these</button></div><button class="btn quiet wide" data-act="seeds">Start one with loose seeds to breed</button><button class="btn quiet wide" data-act="pots">Start one with two pots</button><button class="btn quiet wide" data-act="three">Start one with three pots</button><button class="btn quiet wide" data-act="pair">Start one with three pots and two lamps</button>');
+      : '<div class="pair"><button class="btn" data-act="back">Back</button><button class="btn primary" data-act="start">Start a run with these</button></div><button class="btn quiet wide" data-act="seeds">Start one with two pots to breed</button><button class="btn quiet wide" data-act="pots">Start one with two pots</button><button class="btn quiet wide" data-act="three">Start one with three pots</button><button class="btn quiet wide" data-act="pair">Start one with three pots and two lamps</button>');
   }
 
   function draw() {
@@ -98,7 +98,7 @@ export function createSliders(game) {
     reset: () => { picks = {}; store.write(KEY, picks); draw(); },
     copy: (button) => copyText(forCopying(core, changed(), picks, phone), button, at('spare')),
     start: () => ask(false),
-    seeds: () => ask(true),
+    seeds: () => ask(true, 2), // loose seeds, and a second pot for the pollen to reach
     pots: () => ask(false, 2),
     three: () => ask(false, 3),
     pair: () => ask(false, 3, 2),
