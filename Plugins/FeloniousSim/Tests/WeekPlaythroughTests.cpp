@@ -443,6 +443,8 @@ namespace
 		float CapfulsOnSeedling = 0.f;      // with bFeedsByCapful: this many at the first look after the seed is up, "to give it a start"
 		int CountHoursAfterBrown = -1;      // with CutBy BrownHairs: no loupe, cut this many hours after first seeing every hair brown
 		int CountHoursAfterBrownSecond = -1; // the same for the second packet's strain; under 0 uses the number above
+		int CutAtCloudyPercent = -1;        // 0 or more: the loupe, cut once this much of the resin is cloudy
+		int CountHoursAfterFlower = -1;     // 0 or more: no loupe and no hairs, cut this many hours after first seeing flower
 		int SecondSeeds = 0;                // plants this many of the second packet's seeds, as soon as it has come and the pot is free
 		EDial Dial = EDial::Never;
 		int DialOnHour = 6;                 // the flowering hours they turn the dial to
@@ -800,6 +802,7 @@ namespace
 		DaySim::FCloset Closet;
 		FMinute LastCapful = -1000000;
 		FMinute AllBrownSince = -1; // the first look at the plant in the pot that found every hair brown
+		FMinute FlowerSince = -1;   // the first look that found it in flower
 		bool bSeedlingFed = false;
 		FMinute LookingAt = 0;
 		CraftSim::FRandom SeedRolls;
@@ -1501,6 +1504,14 @@ namespace
 			{
 				return true;
 			}
+			if (Style.CutAtCloudyPercent >= 0)
+			{
+				return PlantSim::Ripeness(Plant, StrainNow(), *W.PlantRules) * 100.f >= static_cast<float>(Style.CutAtCloudyPercent);
+			}
+			if (Style.CountHoursAfterFlower >= 0)
+			{
+				return FlowerSince >= 0 && LookingAt >= FlowerSince + Style.CountHoursAfterFlower * MinutesPerHour;
+			}
 			if (Style.CutBy == ECutBy::BrownHairs && W.PlantRules->HairsBrownRipeness > 0.f)
 			{
 				const int Count = bPotIsSecond && Style.CountHoursAfterBrownSecond >= 0 ? Style.CountHoursAfterBrownSecond : Style.CountHoursAfterBrown;
@@ -1650,6 +1661,7 @@ namespace
 			}
 			bHasPlant = true;
 			AllBrownSince = -1;
+			FlowerSince = -1;
 			bSeedlingFed = false;
 			(bPotIsSecond ? SecondSeedsLeft : SeedsLeft) -= 1;
 			SecondSeedsPlanted += bPotIsSecond ? 1 : 0;
@@ -1693,6 +1705,10 @@ namespace
 		FMinute CheckPlant(FMinute Now)
 		{
 			LookingAt = Now;
+			if (bHasPlant && FlowerSince < 0 && Plant.Stage == PlantSim::EStage::Flowering)
+			{
+				FlowerSince = Now;
+			}
 			if (bHasPlant && AllBrownSince < 0 && Plant.Stage == PlantSim::EStage::Flowering
 				&& PlantSim::LookOf(Plant, StrainNow(), *W.PlantRules).BrownHairShare >= 1.f)
 			{
@@ -2202,7 +2218,7 @@ namespace
 					if (Result == EconomySim::EOfferResult::Haggling)
 					{
 						QuitHere("with a counter-offer waiting for an answer");
-						Log(SessionSim::HaggleAnswered(Event.OrderId, Style.Haggle == EconomySim::EHaggleAnswer::Hold));
+						Log(SessionSim::HaggleAnswered(Event.OrderId, Style.Haggle));
 						Result = EconomySim::AnswerHaggle(Economy, Setup(), Event.OrderId, Style.Haggle, More, Charm);
 					}
 					if (Result == EconomySim::EOfferResult::BagTooLight)
@@ -3926,6 +3942,33 @@ SIM_TEST("session replay: a call the game forgot to log, or a table changed sinc
 	Faster.Plants.Rules["VersionOne"].BiologySpeed *= 1.1f;
 	const SessionReplay::FReplay Grown = Replay(Text, Faster);
 	EXPECT_TRUE(!Grown.Differences.empty() && Grown.Differences[0].find("Grow.") != std::string::npos, "a faster plant is noticed at the plant");
+}
+
+SIM_TEST("session replay: a tray and a bag of another strain than the starter's are a product of their own, as the game saves them")
+{
+	FRunOptions Logging;
+	Logging.LogFromDay = 1;
+	const std::string Text = PlayWeek(Careful, 1, Logging).SessionLog;
+	SessionReplay::FTables OtherStarter = ReplayTables();
+	EXPECT_TRUE(OtherStarter.StarterStrain == "ShortNotice", "the starter strain comes from the preset");
+	OtherStarter.StarterStrain = "RentParty"; // so the week's own plants are the other strain
+	const SessionReplay::FReplay Starter = Replay(Text);
+	const SessionReplay::FReplay Other = Replay(Text, OtherStarter);
+	int Trays = 0;
+	for (const auto& [Key, Tray] : Starter.Trays)
+	{
+		EXPECT_TRUE(Tray.ProductKey.empty(), Key + " is the run's own product");
+		Trays += Other.Trays.at(Key).ProductKey == "ShortNotice" ? 1 : 0;
+	}
+	EXPECT_TRUE(Trays > 0 && Trays == static_cast<int>(Starter.Facts.Harvests.size()), "every harvest's tray names its strain");
+	int Bags = 0;
+	for (size_t Index = 0; Index < Starter.Bags.size(); ++Index)
+	{
+		EXPECT_TRUE(Starter.Bags[Index].ProductKey == SaveSim::FirstProductSaveKey, "a starter's bag is the run's own product");
+		Bags += Other.Bags.at(Index).ProductKey == "ShortNotice" ? 1 : 0;
+		EXPECT_TRUE((Other.Bags.at(Index).ProductKey == "ShortNotice") == Starter.Bags[Index].bOwnHarvest, "a bag is of what its tray was");
+	}
+	EXPECT_TRUE(Bags > 0, "and so do its bags");
 }
 
 SIM_TEST("session replay: a door opened to a customer who still leaves with nothing isn't counted as nobody answering")

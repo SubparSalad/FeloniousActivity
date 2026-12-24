@@ -76,6 +76,19 @@ async function pretendBrowser(origin, fetch, run) {
 }
 
 const steps = {
+  async 'without a yes to looking at what the game keeps, only what needs no look is counted'() {
+    const { counter, sent } = watched({ mayLook: () => false });
+    counter.opened(5);
+    await playWeek(counter);
+    counter.opened(6);
+    same(sent, ['opened', 'played', 'day-ended'], 'sent');
+  },
+  async 'About says what is counted, by whom and how to stop it, only while the counter is on'() {
+    const { aboutPage } = await load('about.js');
+    const page = aboutPage(false, { ...ON, contact: 'a<b@pretend.example' });
+    for (const words of ['Six moments', 'GoatCounter', 'Count my visits', 'a&lt;b@pretend.example', 'href="privacy.html"']) check(page.includes(words), `About leaves out ${words}`);
+    check(!/counted|GoatCounter|privacy\.html/.test(aboutPage(false)), 'the page we build talks about counting');
+  },
   'a first visit, which the page knows as day 0 until a run starts, is one opening'() {
     const { counter, sent } = watched();
     counter.opened(0);

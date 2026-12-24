@@ -106,22 +106,55 @@ namespace Proto
 		Part("closet", FJson().Object().Bool("opened", R.bClosetOpened).Close().Text());
 
 		{
-			const PlantSim::FLook Look = R.bPlanted ? PlantSim::LookOf(R.Plant, *W.Strain, *W.PlantRules) : PlantSim::FLook();
+			const FRunPot& InPot = R.ThePot();
+			const PlantSim::FLook Look = InPot.bPlanted ? PlantSim::LookOf(InPot.Plant, *SeedKind(InPot.Strain).Strain, *W.PlantRules) : PlantSim::FLook();
 			const float Water = WaterWithPour();
 			const float Shown = std::clamp(Water, 0.f, 1.f);
-			const bool bCanCut = R.bPlanted && PlantSim::CanHarvest(R.Plant);
+			const bool bCanCut = InPot.bPlanted && PlantSim::CanHarvest(InPot.Plant);
 			FJson Json;
-			Json.Object().Bool("soil", R.bSoil).Bool("planted", R.bPlanted).Int("seeds", R.Seeds);
-			Json.Str("stage", R.bPlanted ? StageRow(R.Plant.Stage) : "");
+			Json.Object().Bool("soil", InPot.bSoil).Bool("planted", InPot.bPlanted).Int("seeds", SeedsOf(W.Starter().Row));
+			Json.Str("strain", InPot.bPlanted ? InPot.Strain : "");
+			Json.Str("stage", InPot.bPlanted ? StageRow(InPot.Plant.Stage) : "");
 			Json.Fixed("size", Look.Size, LookPlaces).Fixed("heightCm", Look.HeightCm, 1).Fixed("budFill", Look.BudFill, LookPlaces);
 			Json.Fixed("droop", Look.Droop, LookPlaces).Fixed("yellowing", Look.Yellowing, LookPlaces);
 			Json.Fixed("tipBurn", Look.TipBurn, LookPlaces).Fixed("legginess", Look.Legginess, LookPlaces);
-			Json.Fixed("soilWater", R.bSoil ? Shown : 0.f, LookPlaces);
-			Json.Str("soilLook", !R.bSoil ? "" : Shown < W.PlantRules->WaterComfortMin ? "pale" : Shown > W.PlantRules->WaterComfortMax ? "soaked" : "dark");
+			Json.Fixed("soilWater", InPot.bSoil ? Shown : 0.f, LookPlaces);
+			Json.Str("soilLook", !InPot.bSoil ? "" : Shown < W.PlantRules->WaterComfortMin ? "pale" : Shown > W.PlantRules->WaterComfortMax ? "soaked" : "dark");
 			Json.Bool("rootsSoaked", RootsSoaked());
 			Json.Bool("dripping", Held(SeatSim::EThing::Can) && Water > 1.f);
-			Json.Str("harvest", !bCanCut ? "no" : R.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : R.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
+			Json.Str("harvest", !bCanCut ? "no" : InPot.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : InPot.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
 			Part("pot", Json.Close().Text());
+		}
+
+		if (!W.SecondPacket.Strain.empty())
+		{
+			FJson Json;
+			Json.Object();
+			if (PacketAtDoor())
+			{
+				Json.Object("atDoor").Str("seed", W.SecondPacket.Strain).Int("seeds", W.SecondPacket.SeedCount).Str("gear", W.SecondPacket.Gear).Close();
+			}
+			else
+			{
+				Json.Null("atDoor");
+			}
+			Json.Array("kinds");
+			for (const FSeedKind& Kind : W.SeedKinds)
+			{
+				if (R.Seeds.count(Kind.Row) != 0)
+				{
+					Json.Object().Str("seed", Kind.Row).Int("left", SeedsOf(Kind.Row)).Str("can", WhyNotSeed(Kind.Row)).Close();
+				}
+			}
+			Json.Close().Array("gear");
+			for (const auto& [Row, Count] : R.Gear)
+			{
+				if (Count > 0)
+				{
+					Json.StrItem(Row);
+				}
+			}
+			Part("packets", Json.Close().Close().Text());
 		}
 
 		{
@@ -137,7 +170,7 @@ namespace Proto
 			Json.Array();
 			for (const FTray& Tray : R.Trays)
 			{
-				Json.Object().Str("key", Tray.Key).Str("kind", Tray.bStash ? "stash" : "harvest").Str("product", Product(Tray.bStash));
+				Json.Object().Str("key", Tray.Key).Str("kind", Tray.bStash ? "stash" : "harvest").Str("product", Product(Tray));
 				Json.Str("where", Tray.bOnTable ? "table" : "closet").Fixed("grams", LooseGrams(Tray), 1);
 				Json.Raw("story", BudJson(Tray, W.PackageByGrams(LookBagGrams), true)).Close();
 			}
@@ -159,7 +192,7 @@ namespace Proto
 			for (const FShelfBag& Bag : R.Bags)
 			{
 				const int Package = W.PackageByGrams(Bag.Bag.TargetGrams);
-				Json.Object().Int("number", Bag.Number).Str("product", Product(Bag.bStash));
+				Json.Object().Int("number", Bag.Number).Str("product", Product(Bag));
 				Json.Str("size", Package < 0 ? "" : Setup().PackageSizes[static_cast<std::size_t>(Package)].Name);
 				Json.Str("from", TellsBuds() ? Bag.From : "").Str("grade", TellsBuds() ? GradeWord(Bag.Bag.Quality.Grade) : "").Close();
 			}
@@ -285,7 +318,7 @@ namespace Proto
 		{
 			Part("room", RoomJson());
 		}
-		Part("can", FJson().Object().Str("soil", WhyNotSoil()).Str("seed", WhyNotSeed()).Str("pour", WhyNotPour()).Str("cut", WhyNotCut())
+		Part("can", FJson().Object().Str("soil", WhyNotSoil()).Str("seed", WhyNotSeed(W.Starter().Row)).Str("pour", WhyNotPour()).Str("cut", WhyNotCut())
 			.Str("clear", WhyNotClear()).Str("stash", WhyNotStash()).Str("weigh", WhyNotWeigh()).Str("seal", WhyNotSeal())
 			.Str("accept", WhyNotAccept()).Str("sleep", "").Close().Text());
 
@@ -424,6 +457,14 @@ namespace Proto
 		Json.Object("water").Fixed("comfortMin", W.PlantRules->WaterComfortMin, 3).Fixed("comfortMax", W.PlantRules->WaterComfortMax, 3).Close();
 		Json.Object("scale").Fixed("stepGrams", W.ScaleStepGrams, 3).Close();
 		Json.Object("price").Int("minCents", Rules.PlayerMinPricePerGram).Int("maxCents", Rules.PlayerMaxPricePerGram).Int("startCents", Rules.StartingPricePerGram).Close();
+		Json.Array("seeds"); // what each packet says
+		for (const FSeedKind& Kind : W.SeedKinds)
+		{
+			Json.Object().Str("seed", Kind.Row).Str("strain", Kind.StrainRow).Str("displayName", Kind.DisplayName);
+			Json.Str("flowersBy", Kind.Strain->FloweringType == PlantSim::EFloweringType::Photoperiod ? "light" : "age");
+			Json.Str("lineage", Kind.Lineage).Str("peopleReport", Kind.PeopleReport).Str("blurb", Kind.Blurb).Close();
+		}
+		Json.Close();
 		Json.Array("packages");
 		const FCents Step = std::max<FCents>(1, static_cast<FCents>(W.Tune("PriceStepCents")));
 		for (std::size_t Index = 0; Index < Setup().PackageSizes.size(); ++Index)
@@ -485,10 +526,10 @@ namespace Proto
 	{
 		FJson Json;
 		Json.Object().Str("seed", std::to_string(R.Seed)).Str("tester", R.Tester).Int("sittingMs", R.SittingMs);
-		if (R.bPlanted)
+		if (R.ThePot().bPlanted)
 		{
-			const PlantSim::FPlant& Plant = R.Plant;
-			Json.Object("plant").Str("strain", W.StrainRow).Str("stage", StageRow(Plant.Stage)).Fixed("ageHours", Plant.AgeHours, 1);
+			const PlantSim::FPlant& Plant = R.ThePot().Plant;
+			Json.Object("plant").Str("strain", R.ThePot().Strain).Str("stage", StageRow(Plant.Stage)).Fixed("ageHours", Plant.AgeHours, 1);
 			Json.Fixed("water", Plant.Water, 4).Fixed("rootWetness", Plant.RootWetness, 4).Fixed("health", Plant.Health, 4).Fixed("stress", Plant.Stress, 4);
 			Json.Fixed("frame", Plant.Frame, 4).Fixed("flowerProgress", Plant.FlowerProgress, 4).Fixed("budGrams", Plant.BudGrams, 3);
 			Json.Fixed("dailyLight", Plant.LastDailyLight, 4).Close();

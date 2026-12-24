@@ -1,4 +1,5 @@
 Model,PlayedBy,WhyNot
+Away/AwayModel,,"Runs when somebody comes or goes and once for each hour away, only on an always-on server (Update 4)"
 Case/CaseModel,Police PoliceQuiet,
 Crafting/CraftModel,,"Runs once, when a player finishes something by hand"
 Crafting/CraftTrail,,Runs once for each finished craft
@@ -11,14 +12,19 @@ Custody/CustodyPast,,Runs once for each arrest
 Day/BudStory,,"A few sums when a harvest is looked at or sold. The best harvest it is held against is grown once, when the rules are read"
 Day/DayModel,,"A few sums when a text arrives, once a game minute for the phone, and at bedtime and in the morning. The jar is grown once, when a run starts"
 Deputy/DeputyModel,,A one-hour playtest for after stage 2 and switched off everywhere. It moves only when the player does something; nothing runs every hour
+Economy/BiggerBags,,"Nothing calls it yet. A few sums for each bag sold and each payday"
+Economy/BulkBuyers,,"Nothing calls it yet. A few comparisons each time the clock moves"
 Economy/CashBricks,,Runs when a player bands or spends cash
 Economy/EconomyModel,Town TownCrowd,
-Economy/Haggle,,"Nothing calls it yet. A few additions for each visit"
+Economy/Haggle,,"The selling model asks it once for each visit, where bDiscountTries is on. No preset has it on"
+Economy/OfferLess,,"Nothing calls it yet. A few sums when a player offers a smaller bag"
 Economy/PreRolls,,Runs when a player rolls or sells one
 Economy/RegularsModel,Town TownCrowd,
 Fronts/FrontModel,Shops,
 Gear/GearModel,,A few sums an hour for each lamp or fan
 Growing/ClosetPollen,,"Looks over the few pots of one closet, once an in-game hour"
+Growing/CrossBook,,"Runs when a player cuts a seeded plant, plants a seed or tips an envelope out"
+Growing/GrowLights,,"Adds up a few lamps over the few pots of one space, once an in-game hour"
 Growing/GrowProblems,Warehouse WarehouseCrowd,
 Growing/GrowRoom,Warehouse WarehouseCrowd,
 Growing/PlantModel,Warehouse WarehouseCrowd,
@@ -44,10 +50,13 @@ Road/RoadCase,,Runs once for each traffic stop
 Road/RoadModel,Road,
 Road/RoadSales,,"Runs when an order is accepted, brought or called off, over the few that are open"
 Room/SeatModel,,"A look through four seats when a player does something, and once per clock step"
+Saving/AwaySaveSections,,Written when somebody comes or goes on an always-on server (Update 4)
 Saving/BankSaveSections,Save Load,
 Saving/BrickSaveSections,Save Load,
+Saving/BulkBuyerSaveSections,,"Her few numbers, written only when she texts, knocks or leaves, once a week"
 Saving/CaseSaveSections,Save Load,
 Saving/CrewSaveSections,Save Load,
+Saving/CrossBookSave,,"Written only when a seed is made or planted, a few times a week at most"
 Saving/CustodySaveSections,Save Load,
 Saving/DaySaveSections,Save Load,
 Saving/DeputySaveSections,,The deputy test's save: switched off everywhere and written only when the player does something
@@ -55,6 +64,7 @@ Saving/EconomySaveSections,Save Load,
 Saving/FrontSaveSections,Save Load,
 Saving/GearSaveSections,Save Load,
 Saving/GrowRoomSaveSections,Save Load,
+Saving/HaggleSave,Save Load,
 Saving/HeatSaveSections,Save Load,
 Saving/InvestigatorSaveSections,,"The investigator's save: switched off until stage 3 and written only with the player's save"
 Saving/PhoneSaveSections,Save Load,

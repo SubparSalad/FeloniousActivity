@@ -859,7 +859,7 @@ GardenClerk_Advice_PowderyMildew_01,GardenClerk,Advice_PowderyMildew,Text,White 
 GardenClerk_Advice_BudRot_01,GardenClerk,Advice_BudRot,Text,"Gray and soft is rot, and rot travels. Cut that part out today, and a bit more than you want to. I'm sorry. That one's never good news.",4,,
 GardenClerk_Advice_RootRot_01,GardenClerk,Advice_RootRot,Text,"Limp in wet soil means the roots are drowning. No water until that pot feels light. Sometimes it's too late, and that happens to everybody once.",4,,
 GardenClerk_Sells_Lamp_SP100_01,GardenClerk,Sells_Lamp_SP100,Text,Good choice. Your tomatoes won't know what month it is. Hang it where they can't touch it.,4,,
-GardenClerk_Sells_GrowTent_2x4_01,GardenClerk,Sells_GrowTent_2x4,Text,"Two tomatoes fit in that, if they get along. Mind your window at night. It glows.",4,,
+GardenClerk_Sells_GrowTent_2x4_01,GardenClerk,Sells_GrowTent_2x4,Text,"Four tomatoes fit in that, if they get along. Mind your window at night. It glows.",4,,
 GardenClerk_Sells_Lamp_SP200_01,GardenClerk,Sells_Lamp_SP200,Text,"That's a lot of lamp for a salad. I noticed, and now I've stopped noticing.",4,,
 GardenClerk_Sells_Timer_Outlet_01,GardenClerk,Sells_Timer_Outlet,Text,"It's the cheapest thing on my shelf, and the one people come back to thank me for.",4,,
 GardenClerk_Sells_Meter_ThermoHygro_01,GardenClerk,Sells_Meter_ThermoHygro,Text,Read it before you touch anything. Most people change three things and then look.,4,,

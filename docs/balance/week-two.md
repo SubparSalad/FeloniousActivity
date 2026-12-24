@@ -1,6 +1,6 @@
 # Week two's balance, with every waiting rule switched on
 
-**Version 4, 24 December 2026.** Adds [why the PC demo's two weeks look poorer](#why-the-pc-demos-two-weeks-look-poorer) than these. Version 3 added [two findings of the exploit hunt, checked](#two-findings-of-the-exploit-hunt-checked): one capful too many, and cutting without the loupe. Version 2 measured everything again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
+**Version 6, 24 December 2026.** Each seed now ripens up to 15 game hours early or late, not 6, so counting from the first flower no longer beats the loupe ([cutting without the loupe](#cutting-without-the-loupe)). Version 5: brown hairs now only hint: each seed's hairs run up to 9 game hours early or late, and [cutting without the loupe](#cutting-without-the-loupe) is measured again. Version 4 added [why the PC demo's two weeks look poorer](#why-the-pc-demos-two-weeks-look-poorer) than these. Version 3 added [two findings of the exploit hunt, checked](#two-findings-of-the-exploit-hunt-checked): one capful too many, and cutting without the loupe. Version 2 measured everything again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
 
 **Nothing is switched on by this page and no table changed.** Every number below was played, 100 runs for each player, by the week playthrough test's own code. To play them again:
 
@@ -136,11 +136,12 @@ These are the numbers "everything on" played. **None of them should change.** Th
 | | | `FeedPerCapful` | 0.25 | 0.4 | the same |
 | | | `AmberPotencyLoss` | 0 | 0.35 | the same |
 | | | `RipeBudGrowthLoss` | 0 | 0.6 | the same |
-| | | `RipeningSpreadGameHours` | 0 | 6 | the same |
+| | | `RipeningSpreadGameHours` | 0 | 15 | the same |
 | | | `HairsTurnRipeness` | 0 | 0.3 | the same |
 | | | `HairsBrownRipeness` | 0 | 0.7 | the same |
+| | | `HairsSpreadGameHours` | 0 | 9 | the same |
 
-`bash Tools/cut-sweep.sh` reads the last eight from that file, so they're typed in one place. Rent, the buyers' budgets, what each grade pays, the starting cash and the packet's day all stay as they are.
+`bash Tools/cut-sweep.sh` reads the last nine from that file, so they're typed in one place. Rent, the buyers' budgets, what each grade pays, the starting cash and the packet's day all stay as they are.
 
 ## The careless player's second rent: what was tried
 
@@ -190,20 +191,30 @@ How hard a mistake should hit is a choice about how feeding feels. **The directo
 
 ### Cutting without the loupe
 
-The careful player, quick seeds, by how they decide to cut:
+A player could skip the loupe by counting hours, from the last brown hair or from the first flower. **The director chose to close both** (cards, 24 December 2026): the hairs only hint (`HairsSpreadGameHours` 9, each seed's hairs early or late of its resin), and seeds of one strain finish further apart (`RipeningSpreadGameHours` 15 where it was 6, about 12 days either way in the plant's own time). The careful player, quick seeds, by how they decide to cut:
 
-| They cut | Money, both weeks | Bud cut, g | Score |
-|---|---|---|---|
-| with the loupe, at the first look with the resin cloudy | $613 | 58.6 | 69.5 |
-| at the first look with every hair brown | $459 | 39.0 | 68.3 |
-| 9 hours after that look | $604 | 53.0 | 69.6 |
-| 12 hours after | **$622** | 57.9 | 70.1 |
-| 15, 18 or 21 hours after | $503, $503, $500 | 62 | 68 |
+| They cut | With ripening 6 hours apart | With 15 |
+|---|---|---|
+| with the loupe, at the first look with the resin all cloudy | $604 | **$597** |
+| with the loupe, the best share of cloudy resin tried (97%, then 99%) | $610 | **$601** |
+| 48 hours after first seeing flower, the best count | **$619** | $590 |
+| at the first look with every hair brown | $458 | $490 |
+| the best count of hours after that look (12, then 11) | $596 | $551 |
 
-- **The finding holds: the hairs are an exact clock.** The hunt worked out that every seed's last hair browns the same number of hours before its peak, 15 for the quick seed and 23 for Maui Wowie. Played over two weeks, a player who has learned "brown, then twelve hours" makes $9 more than the one with the loupe and never needs it.
-- **Fifteen hours gives the most bud, and less money,** only because of the day: the cut lands after bedtime, the buds go up the next morning, and they're dry too late to sell that day. That is point 4 of the list below.
-- **With Maui Wowie** counting 17, 23 or 29 hours takes $516, $512 or $488, against $539 with the loupe. No count tried beats it, but none loses a rent.
-- **The hunt's repair** is a second roll: the last hair browns up to 3 hours early or late, seed by seed. The table shows what 3 hours either way cost a counting player: $18 if they're early, and $119 if it pushes the cut past bedtime. That would make the loupe the sure way. **The director chose it** (card, 24 December 2026, 00:55 UTC): the hairs only hint. It needs a small change to the plant rules and one new table value, and it's a job of its own.
+Money is for both weeks, 100 runs each, with the hairs 9 hours apart in both columns.
+
+- **The loupe is now the best way to cut.** Counting from the first flower takes $11 less than the loupe used well. Counting from the hairs takes $50 less and misses the first rent in 4 runs of 100.
+- **With Maui Wowie** counting 17, 23 or 29 hours after the hairs takes $502, $497 or $473, against $506 with the loupe.
+- **Nobody who was tested loses the first rent** for the wider spread: the careless first week still pays it in 100 of 100. The careful player's two weeks move from $613 to $606 and the casual one's from $452 to $450 ([the report](grower-cut.md)).
+- **The hairs' 3 hours, as first proposed, did nothing.** Any cut from 9 to 14 hours after the last brown hair takes about the same money. 9 hours was the smallest spread tried that puts counting behind.
+
+What the wider spread also changes, seed by seed, on the grower's cut with every rule on:
+
+- **The hunger warning** comes 10 to 43 hours before a plant is ripe (the tests held 16 to 36). The latest seeds pale again before their peak after one capful, though they weigh the same, and one never fed loses up to 2% of its health.
+- **An early seed can finish before broken-night seeds form:** 56 of 288 grows with both nights broken and nobody picking had none. Two broken nights cost 6.3% to 17.6% of the weight with every male flower picked.
+- **Cutting on the brown hairs** loses anything from nothing to two thirds of one plant's weight, since a seed may brown in the night.
+
+The other tables on this page were measured with ripening 6 hours apart.
 
 ## What the screens have to get right
 

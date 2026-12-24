@@ -1,0 +1,7 @@
+bulk buyer: LastDay = 0 to 2000000000
+bulk buyer: LastGrams = 0 to 9.99999996e+11
+bulk buyer: LeaveMinute = 0 to 2880000000
+bulk buyer: Phase = 0 to 3
+bulk buyer: RandomState = 0 to 18446744073709551615
+bulk buyer: TextMinute = 0 to 2880000000
+bulk buyer: VisitMinute = 0 to 2880000000

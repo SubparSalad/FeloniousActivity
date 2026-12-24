@@ -64,7 +64,8 @@ const framesOf = (rule) => [...frames.keys()].filter((name) => motionOf(rule).sp
 
 test('the title picture is no part of the start: only cards.js asks for it, and with import()', () => {
   const names = /titleart\.js|title\.css|title\/[\w-]+\.webp/;
-  for (const file of ['main.js', 'index.html']) assert.doesNotMatch(read(file), names, `${file} names the title picture`);
+  const parts = readdirSync(`${folder}/parts`).map((name) => `parts/${name}`);
+  for (const file of ['main.js', 'index.html', ...parts]) assert.doesNotMatch(read(file), names, `${file} names the title picture`);
   for (const file of readdirSync(folder).filter((name) => /\.(m?js|html|css)$/.test(name) && !['cards.js', 'titleart.js', 'title.css'].includes(name))) {
     assert.doesNotMatch(read(file), names, `${file} names the title picture`);
   }

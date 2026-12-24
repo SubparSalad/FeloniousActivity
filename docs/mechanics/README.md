@@ -30,7 +30,7 @@ On 22 December 2026 five more ideas were put to the director as one line each, M
 | | Idea | In one line | Fits | Size | Where it stands |
 | --- | --- | --- | --- | --- | --- |
 | M12 | [The last tenant was you](12-the-last-tenant-was-you.md) | When a run ends with you leaving, your next run moves into the room you left: your note is under the floorboard, and the building talks about "the last one" | Version 6 | About 1 week | **Picked.** Worked out in full, waiting for version 6 |
-| M16 | [The price at the door](16-the-price-at-the-door.md) | You name a price and they say yes, and now and then somebody tries to change it anyway, with a reason that is true or a bluff. Fat and thin bags let you charge more or less | The browser game first | Eleven small steps | **The director's own idea, 23 December.** Steps 1, 3 and 4 of 11 are built: the price sticks at your yes, and the rules by themselves and the lines are ready, though nothing uses those two yet |
+| M16 | [The price at the door](16-the-price-at-the-door.md) | You name a price and they say yes, and now and then somebody tries to change it anyway, with a reason that is true or a bluff. Fat and thin bags let you charge more or less | The browser game first | Eleven small steps | **The director's own idea, 23 December.** Steps 1, 3, 4 and 5 of 11 are built: the price sticks at your yes, and the rules, the lines and the pushes at the door with their save are ready behind a switch that's off |
 | M11 | Odd jobs that open doors | Short hands-on shifts, by day or night, that pay cash plus one useful thing: a key, a contact or a building's layout | Stage 3 | About 2 weeks for the first two jobs | Not picked for now |
 | M13 | Made to order | Someone wants a certain strain and weight by a date, so you plan a grow around a promise | Stage 3 | About 2 weeks | Not picked for now |
 | M14 | One bad night | Short standalone challenges, each a prepared save with a goal, such as "the search is at 9" | Stage 4 | About 1 week, then a few days each | Not picked for now |
@@ -43,6 +43,10 @@ On 22 December 2026 five more ideas were put to the director as one line each, M
 - **M14** is close to 404 (a weekly demo challenge) and 718 (a 30-day challenge mode) in the 500-idea list. Pick one of the three, not all.
 - **M15** lands in version 2, and so in stage 2, which has no weeks to spare. See the sums below.
 - **M11 and M13** both land in stage 3, the fullest stage. Take one there at most.
+
+## While you're away
+
+[Page 13, While you're away](13-while-youre-away.md), is not one of the numbered ideas. It's the rules for Update 4's community servers: what happens to a crew's things while nobody in it is on. They're built ahead and switched off. It's page 13 of this folder, not M13: M13 above is Made to order, a different idea.
 
 ## Why these ten
 

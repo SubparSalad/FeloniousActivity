@@ -12,7 +12,7 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const web = (name) => import(pathToFileURL(`${folder}/${name}`));
 const { loadCore } = await web('core.js');
 const { createRoom } = await web('friends/room.js');
-const { createMember } = await web('friends/member.js');
+const { createMember, whyNot } = await web('friends/member.js');
 globalThis.addEventListener ??= () => {}; // the wire says goodbye when a window closes
 const { connect } = await web('friends/wire.js');
 
@@ -58,7 +58,7 @@ const clock = { now: () => time, every: () => {} };
 const load = () => loadCore();
 
 async function friendsRoom() {
-  const room = createRoom({ now: () => time });
+  const room = createRoom({ anyone: true, now: () => time });
   let host;
   const hostPage = screen(() => host.core);
   host = createMember(await load(), () => hostPage, { hosting: true, clock });
@@ -183,6 +183,29 @@ await check('the view already says no to what can\'t be done, without asking the
   const reply = two.core.send('seed');
   assert.equal(reply.ok, false);
   assert.equal(reply.why, 'NeedsSoil');
+});
+
+await check('a friend can take the second packet in and plant from it, whatever is left of the other kind', async () => {
+  const { hostPlayer, guest, play, tick } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  for (let night = 0; night < 2; night += 1) {
+    for (const player of [hostPlayer, two]) play(player, 'sleep');
+    play(hostPlayer, 'wake');
+    tick(900);
+  }
+  while (two.core.view().clock.minute < 2 * 1440 + 12 * 60) tick(900);
+  assert.equal(two.core.view().packets.atDoor?.seed, 'RentParty');
+  play(two, 'soil');
+  play(two, 'packet');
+  assert.ok(two.page.cues.some((cue) => cue.cue === 'Packet') && hostPlayer.page.cues.some((cue) => cue.cue === 'Packet'), 'both hear it');
+  play(two, 'seed RentParty');
+  assert.deepEqual(two.page.refused, []);
+  assert.equal(hostPlayer.core.view().pot.strain, 'RentParty');
+  same(two.page.view, hostPlayer.core.view());
+  // With the last starter seed gone, the other kind can still be planted, and the other way round.
+  const view = { can: { seed: 'NoSeeds' }, packets: { kinds: [{ seed: 'ShortNotice', can: 'NoSeeds' }, { seed: 'RentParty', can: '' }] } };
+  assert.deepEqual(['seed', 'seed ShortNotice', 'seed RentParty'].map((line) => whyNot(view, line)), ['NoSeeds', 'NoSeeds', '']);
 });
 
 await check('a fifth player finds the room full, and only the host\'s word counts', async () => {
@@ -312,10 +335,13 @@ await check('a window that reloads, or that the room gave up on, gets its seat b
   };
   const welcome = (msg) => msg.t === 'welcome';
   const first = [];
-  open('h', first);
+  const host = open('h', first);
   await until(first, welcome);
   const old = [];
   const friend = open('f', old);
+  const { knocks } = await until(first, (msg) => msg.t === 'who' && msg.knocks.length);
+  assert.ok(!old.some((msg) => msg.t === 'welcome' || msg.t === 'who'), 'the friend was told something before being let in');
+  host.send({ t: 'letin', who: knocks[0].who, ok: true });
   assert.equal((await until(old, welcome)).seat, 2);
   old.length = 0;
   await new Promise((done) => setTimeout(done, 1100)); // no window knocks twice in a second

@@ -1,3 +1,0 @@
-Coming back to the browser game after a day, a regular's text is waiting: an order that was coming that day anyway arrives at once, and if nobody was going to order, somebody says hello. The morning card marks it and counts the days you've dropped in, and a missed day takes nothing away. There is at most one a real day and one a game day, so setting the phone's clock gains nothing. It moves an order and never adds one: over 500 weeks of each of eight simulated players, no week's rent ended differently, at $160 or at $200. This is step 5 of [the phone-game plan](../mobile-game.md).
-
-Players: come back to the browser game the next day and somebody has texted while you were out. It counts the days you've dropped in, and missing one costs nothing.

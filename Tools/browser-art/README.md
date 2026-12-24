@@ -61,6 +61,8 @@ Add `draft look=1` (or 2 or 3) for a quick, grainy try of one of the three compo
 | `pack.py` | Cuts each loose thing out with its own soft shadow and packs them onto one sheet with its list |
 | `people.py` | Packs the rendered pictures of one person at the door onto three sheets (head, body, walk) with one list. The people are posed and rendered by scripts of their own, kept outside this repository ([why](../../docs/to-review/characters.md)) |
 | `tone.py` | Turns light into screen colors. The game does the same sum in `light.js`, and the test checks that the two agree |
+| `sill.py` | Renders the big moments on the window sill: the night behind the end-of-day card and the jar of the first sale |
+| `hall.py` | Renders the big moments at the flat's door: the rent's envelope and the eviction |
 | `title.py` | Builds the same closet with its door ajar at night and renders the title screen's picture: a sharp one, a small one for the game's start, and three small pictures of light |
 
 ## Adding a place

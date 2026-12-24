@@ -35,7 +35,7 @@ The browser game compiles the plugin's own saving code (`Tools/prototype/core/Ga
 
 - **A save is a list of sections.** Each has a kind (a number), a key (a name, such as `Pot1`), a version and its bytes. The file starts with `FASV`, a layout version and a count, and ends with a checksum. The layout is described at the top of `Private/Saving/SaveStore.cpp`.
 - **A section is a list of numbered values.** Each value has a number, a type and a size, so a reader can step over one it doesn't know (`Private/Saving/SaveFields.cpp`). A value can be an object with numbered values of its own, such as one order in the list of orders.
-- **Three kinds of version exist.** The file's layout is 2 (`FileFormatVersion`). Every section kind has a version, and all 31 are 1 today. The browser game's own section, the extras, is written as 2 for a run on the newer presets and still as 1 for a version-one run. There is no version for a single value.
+- **Three kinds of version exist.** The file's layout is 2 (`FileFormatVersion`). Every section kind has a version, and all 31 are 1 today. The browser game's own section, the extras, is written as 2 for a run on the newer presets and still as 1 for a version-one run (and since 24 December as 3 once the second seed packet is taken in). There is no version for a single value.
 - **31 section kinds are in use** (`Public/Saving/SaveSections.h`): 1 to 4, 10 to 12, 20 to 26, 30 to 35, 40, 50, 60 to 67 and 70. The browser game adds two of its own, 60000 (extras) and 60001 (the sticker book).
 
 ### What differs
@@ -54,7 +54,7 @@ Both builds decide in the same function, `CheckVersions` in `Private/Saving/Save
 
 | The save holds | The PC game | The browser game |
 | --- | --- | --- |
-| A section kind it doesn't know | **Kept** and written back unchanged (tested with kind 777 in `Tests/SaveTests.cpp`) | Opens, then **thrown away** at the next save |
+| A section kind it doesn't know | **Kept** and written back unchanged (tested with kind 777 in `Tests/SaveTests.cpp`). Since 24 December a kind from 1000 to 1999 is refused instead | Opens, then **thrown away** at the next save. Since Web1 (24 December) it is kept and written back too, and a kind from 1000 to 1999 is refused |
 | A value number it doesn't know | Stepped over, then lost when that section is next written | The same |
 | No section for something | That part starts fresh. Money, orders and bills must all be there or all be missing | The pot, supplies, bags, scale, product and extras must be there, or the save is refused |
 | No value for a number | The default stays | The same |
@@ -66,7 +66,7 @@ Both builds decide in the same function, `CheckVersions` in `Private/Saving/Save
 
 These are what the plan has to fix or work around. Each was read in the code named.
 
-1. **The browser game throws away what it doesn't read.** `FGame::Sections()` builds the whole save again from the run it holds, so a section it never read is gone after the first second of play. Promise 3 fails there today.
+1. **The browser game throws away what it doesn't read.** `FGame::Sections()` builds the whole save again from the run it holds, so a section it never read is gone after the first second of play. Promise 3 fails there today. *Closed by Web1 on 24 December: the page keeps what `Load` didn't ask for and `SaveText()` gives it back.*
 2. **A new value in an old section is invisible to an older game,** which then writes the section back without it. Nothing is refused and nothing is said. The extras' version was raised from 1 to 2 for exactly this reason: an older page would have ignored the new rules.
 3. **No section's version has ever been raised,** so the step that upgrades an older section in its read function has never been written or tested.
 4. **Eight section kinds have no old save in the repository:** pre-rolls (26), regulars (33), arrest (63), rivals (64), places (65), fronts (66), the investigator (67) and the deputy (70) (counted from the headers of the nine saves in `Tests/Fixtures`). And nothing fails when a change comes without one: it's a written rule only.
@@ -90,7 +90,7 @@ Three notes in the code are out of date or will be, and are for whoever is next 
 6. **What an older game must not open goes in a "must know" section.** If dropping or ignoring the data would leave the save wrong, and not only one moment poorer, it goes in a section whose kind is from 1000 to 1999: the feature's own kind plus 1000, or from 1900 for one only the browser page needs. A game that meets such a kind and doesn't know it refuses the save, untouched, with the "newer version" message. Every other kind is carried along.
 7. **Prove it with a real old save.** Every save change freezes one save from just before it, and [adds the tests below](#tests-every-save-change-adds).
 
-**No feature on this page raises a version.** A section's version is raised only when the meaning of bytes already in saves has to change, which parts 1 to 4 make unnecessary. If it ever is, the section's read function upgrades the older version in the same pull request, with an old save to test it. The file layout changes once, [for the open bug](#the-open-bug-another-copys-half-finished-file).
+**No feature on this page raises a version.** A section's version is raised only when the meaning of bytes already in saves has to change, which parts 1 to 4 make unnecessary. If it ever is, the section's read function upgrades the older version in the same pull request, with an old save to test it. *One exception, 24 December 2026:* the browser game's extras are version 3 in a run that has taken the second packet in. An older page would play its plant as the starter's and save that, and a "must know" kind can't say so before Web3 teaches the page to read its own. Every other run keeps its version. The file layout changes once, [for the open bug](#the-open-bug-another-copys-half-finished-file).
 
 ### A feature's values on somebody else's thing travel as one object
 
@@ -105,7 +105,7 @@ The thing still changes in four places: one member, one line each in its write a
 - **A new state in a list saved by number** is a new number, and two branches would both take the next one. It is [reserved here](#states-in-lists-saved-by-number). Better: save a new list by name, as the phone's endings are.
 - **A wider range.** A range may grow and never shrink. Haggling lets a customer's `Urge` go down to -1. An older game calls such a save damaged and leaves it alone, which is safe, with the wrong words.
 - **A renamed row in a data table.** Saves hold rows by name. A row whose name is gone drops out of the save's lists quietly. A name that is in saves stays, and what the player reads is changed in the row instead.
-- **A new key for an old kind,** such as `Pot2`. The PC game keeps it. The browser game has to read every key of the kind, or it is thrown away (finding 1).
+- **A new key for an old kind,** such as `Pot2`. The PC game keeps it. Before Web1 the browser game threw away every key it didn't read (finding 1). Since Web1 it keeps them too.
 - **Two sections changed by one action** are saved as one action (rule 7 in [the save guide](../../Plugins/FeloniousSim/Saving.md#rules-for-every-section)), or a crash between them leaves a cross in the book and its seeds nowhere.
 
 ## Reserved numbers
@@ -117,7 +117,7 @@ A job already running when this page merges (the police job and the queue behind
 | Kind | For | Taken by |
 | --- | --- | --- |
 | 5 | The last tenant's line in a run | [Mechanic 12](../mechanics/12-the-last-tenant-was-you.md) |
-| 13, 14 | The cross book, and one spare | [Your own cross](your-own-cross.md), step R5 |
+| 13, 14 | The cross book (13, built), and one spare | [Your own cross](your-own-cross.md), step R5 |
 | 15, 16 | The lamps: each one's place, height and switch, and the hours of each space. One spare | Lamps and pots, step 5 |
 | 27, 28 | The shop: open orders and parcels on the way. One spare | Lamps and pots, step 9, and the catalog of [slice B2](../mobile-game.md#the-slices) |
 | 36, 37 | Val, the cheap buyer, and one spare | [The cheap buyer](cheap-buyer-and-offers.md), step 4a |
@@ -148,7 +148,7 @@ One block per feature, **the same block in every object the feature adds a value
 | 240 to 259 | Val (step 4a), for anything outside her own section |
 | 260 to 279 | Lamps and pots, and the bigger bags regulars order once there is more to sell |
 | 280 to 299 | The shop and parcels |
-| 300 to 319 | Breeding: the cross a plant, a tray or a product belongs to, and loose seeds planted |
+| 300 to 319 | Breeding: the cross a plant belongs to (300, built), and the product a tray holds (300, built). How many loose seeds were planted is in the cross book |
 | 320 to 339 | Seed packets |
 | 340 to 359 | Friends and the whole moment, such as a bag's own number |
 | 360 to 379 | The rest of [the grower's cut](perfect-weed-simulator.md): hanging, jars, ripeness, feeding |
@@ -195,15 +195,15 @@ Two sets of files can each take one job at a time: **the plugin's section files*
 | **PC1** | **Groundwork for the PC game:** the "must know" check, the checks on numbers, and an old save for the eight kinds that have none. [In full below](#the-two-groundwork-steps-in-full) | Plugin. The check reaches the browser game through the shared code | The queue |
 | **Web1** | **Groundwork for the browser game:** it carries what it doesn't read, and old saves of today's page are frozen. [In full below](#the-two-groundwork-steps-in-full) | Browser | Nothing |
 | **PC2** | **A save names the save it follows.** File layout 3, which closes [the open bug](#the-open-bug-another-copys-half-finished-file). It keeps to the store's files, which no feature step touches once PC1 is in, so it can run beside PC3 to PC6 | Both: the browser game's saves become layout 3 by the same code | PC1, and Web1 for the browser save in layout 2 |
-| **Web2** | **Every kind of seed is saved,** not only the starter's. No new number | Browser | Web1 |
+| **Web2** | **Every kind of seed is saved,** not only the starter's. No new number. *Built (24 December 2026):* the plant, a tray and a bag of the second strain are saved under its row too | Browser | Web1 |
 | **PC3** | **Haggling,** step 5 of mechanic 16: one object at 200 on the order and one on the customer, order state 5 | Plugin, and the browser game's saves change with it | PC1, and that mechanic's steps 1 and 3 |
 | **PC4** | **Offering less,** step 1a: one object at 220 on the order, order state 6, the offers' random stream at 220 in the orders section | Plugin, and the browser game's saves | PC3 |
-| **PC5** | **Val,** step 4a: kind 36 | Plugin, and the browser game reads it | PC4, whose save tests it reuses |
+| **PC5** | **Val,** step 4a: kind 36. *Done in the plugin on 24 December, ahead of PC4: her section shares nothing with the orders* | Plugin, and the browser game reads it | PC4, whose save tests it reuses |
 | **PC6** | **Regulars order bigger bags,** lamps step 3: one object at 260 on each regular, with the size they're on and their fair bags in a row | Plugin, and the browser game's saves | PC5 |
-| **Web3** | **The whole moment,** friends step 3: kinds 60002 and 1900, a bag's own number at 340. The measurement of 150 saves becomes a test that stays on | Browser | Web1, and PC1 for the check that refuses 1900 |
-| **Web4** | **A list of pots with one in it,** lamps step 4: the browser game reads every pot's key | Browser | Web3 |
+| **Web3** | **The whole moment,** friends step 3: kinds 60002 and 1900, a bag's own number at 340. The measurement of 150 saves becomes a test that stays on. **It also has to teach the check which "must know" kinds the page reads:** `CheckVersions` only knows the plugin's kinds, and the page runs it before it reads anything, so as it stands the page would refuse its own 1900. Adding 1900 to the plugin's list would make the PC game open a friends' run, so the page passes its own short list instead | Browser | Web1, and PC1 for the check that refuses 1900 |
+| **Web4** | **A list of pots with one in it,** lamps step 4: the browser game plays the pots in its list and carries any other pot in a save untouched. *Done* | Browser | Web3 |
 | **PC7** | **Three pots, the lamps and owned gear,** lamps step 5: kind 15 | Both | Web4, PC6 |
-| **PC8** | **The cross book,** breeding step R5: kind 13, and at 300 the tray's product and the seed count's new numbers. Step R2 merges before the page first saves genes | Plugin | PC7 |
+| **PC8** | **The cross book,** breeding step R5: kind 13, and at 300 the plant's cross and the tray's product. *Done on 24 December, before PC2 to PC7: it shares nothing with them but the lists.* Step R2 merges before the page first saves genes | Plugin | PC7 |
 | **Web5** | **Breeding on the page.** Of its steps, P1, P4 and P5 change `GameSave.cpp`. They keep the waits of [the design's own table](your-own-cross.md#the-page-half-toolsprototype): P1 for R2, P4 for R1, R5 and P3, and all of them for slices 6 and 7 of the grower's cut | Browser | Web2. PC8 for P4 |
 | **PC9** | **The shop,** lamps step 9: kind 27 | Both | PC7 |
 | In between | **The grower's cut's own slices** (the line, the jars, the loupe, feeding, the timer, broken nights, the run's end). Each page half adds to the save, from block 360. Each takes its turn on the browser game's files in [the cut's own order](perfect-weed-simulator.md#built-and-played-in-the-browser-first), and one that is already running finishes the old way | Browser, some with a plugin half | Web1 |
@@ -222,21 +222,22 @@ Why this order:
 
 **PC1, in the plugin:**
 
-- `CheckVersions` refuses a save with a kind from 1000 to 1999 that the game doesn't know. One test beside the one for kind 777. *Done on 24 December, with the last point of this list. The points between follow in a pull request of their own, which leaves the plugin's save files alone.*
-- `Tools/check-saves.py` fails on a value number used twice in one object, on a kind that isn't in this page's tables, and on a kind with no old save. Today it reads only `namespace Section`, so it has to learn the browser game's own kinds too.
-- One old save is frozen for the eight kinds that have none.
+- `CheckVersions` refuses a save with a kind from 1000 to 1999 that the game doesn't know. One test beside the one for kind 777. *All of this list was done on 24 December, in two pull requests.*
+- `Tools/check-saves.py` fails on a value number used twice in one object, on a kind that isn't in this page's tables, and on a kind with no old save. When this page was written it read only `namespace Section`, so it had to learn the browser game's own kinds too. *As built:* it reads the table under [Section kinds](#section-kinds) on this page, so a feature that isn't here adds its row there first. A number used twice is found among the names in one block of value numbers and among the writes of one function; it can't see a repeat across two functions.
+- One old save is frozen for the eight kinds that have none. *As built:* `Tests/Fixtures/LaterSystemsVersion1`, and `MakeFrozenSave` in `Tests/SaveFixtureMaker.h` freezes the next one (`SAVE_FIXTURE=add`, and never over a file that is there), and `MakeFrozenValues` writes every value it loads with beside it.
 - The write-back test in `Tests/SaveFixtureTests.cpp` names its folders and the kinds it knows by hand. It finds every folder in `Tests/Fixtures` by itself, so a new old save needs no line in a shared file.
 - The save stress tool invents value numbers up to 35 (`Tools/stress-saves/common.h`). It learns the blocks, so a damaged value at 200 is tried too.
 - `fa.Look` says how many sections were carried along unknown, and their kinds.
 - The numbers of these tables go into `SaveSections.h` as comments.
 
-**Web1, in the browser game:**
+**Web1, in the browser game** (*done on 24 December*)**:**
 
-- `Sections()` writes back every section and key that `Load` didn't read, unchanged.
-- **They stay out of the session log and the state the page shows.** `BelongsInLog` names the four kinds that stay out, because somebody typed the names in them. A carried section, such as the PC game's phone texts, would slip through. It has to name the kinds that go in.
-- Old saves of today's page are frozen: one grower's cut run and one phone run, in layout 2.
-- A test puts the PC game's sections for the day, the phone and the regulars into a browser save and gets them back byte for byte.
-- `core.saveSections()` lists what a save holds.
+- Every save writes back each section and key that `Load` didn't ask for, unchanged. `Load` counts what it asks for, the run keeps the rest (`FRun::Carried`), and `SaveText()` puts it beside the page's own sections. Where both have a section, the page's own wins: it is the one that was played.
+- **They stay out of the session log and the state the page shows.** `Sections()` is still only the page's own, and it is what the log and the state are made from, so `BelongsInLog` needed no list of kinds: nothing carried can reach it.
+- Old saves of today's page are frozen: one grower's cut run and one phone run, in layout 2, each with somebody haggling at the door.
+- A test (`Tools/prototype/build/carried.test.mjs`) puts the PC game's sections for the day, the phone and the regulars into a browser save, with a pot and a tray the page doesn't have and a kind no game knows, plays two days and gets them back byte for byte from every save, in both engines.
+- **The page carries a lot, not anything.** More than 256 KB of sections it doesn't read, and the save is refused whole as "made by a newer version": kept, a pasted save stuffed with megabytes would fill the device, and the run would stop being saved. A run of today's is about 8 KB (*assumption*: no feature needs more than 256 KB that an older page must carry).
+- `core.saveSections()` is **put off** until a step that has `core.js` to itself. Until then `node Tools/prototype/build/save-sections.mjs <file>` lists what a save holds.
 
 ## Tests every save change adds
 
@@ -261,7 +262,7 @@ And for each feature, what only it can get wrong:
 | Bigger bags | A regular from an old save is on the size they always ordered, with no fair bags counted |
 | Seed packets | Two kinds of seed both survive a browser save. Today the second doesn't |
 | Lamps and pots | An old save opens with one pot in the middle and one GC-75 above it, and 100 robot runs give the same money as before. Pots 2 to 7 survive a browser save. A save from step 9 opens at step 11 |
-| Breeding | A save without the book opens with an empty one. A name typed in an old run stays with Northern Lights Auto. A half-grown plant finishes at the same weight. A book saved and loaded at any hour gives the same next ten plants. A cross and its seeds are saved as one action. Three full envelopes add about 6 KB, at the design's 2 KB each |
+| Breeding | A save without the book opens with an empty one. A name typed in an old run stays with Northern Lights Auto. A half-grown plant finishes at the same weight. A book saved and loaded at any hour gives the same next ten plants. A cross and its seeds are saved as one action. Three full envelopes add about 10.5 KB, at 3.5 KB each |
 | Friends | 150 of 150 saves come back equal at once and after 200 more lines. A solo game says a friends' run is one and leaves it alone, and so does a page from before step 3. A run copied in gets a name of its own |
 | Vehicle rules, offline rules | A save from `main` without them opens. Nothing reads order field 20 or section 67 as theirs |
 
@@ -319,7 +320,7 @@ And for each feature, what only it can get wrong:
 | A section holds a value the game doesn't allow | In the PC game that part stops saving and says so. The browser game refuses the save | That section is unchanged. The backup isn't tried for this |
 | A friends' run is opened solo | "This is a run you play with friends" (words for the friends' job) | Unchanged |
 
-**In the debug room:** `fa.Look` already says whether the game is saving. PC1 adds how many sections were carried along unknown, and their kinds. In the browser game `core.exportSave()` gives the save as text, and Web1 adds `core.saveSections()`: each section's kind, key, version and size, and whether this page reads it or carries it.
+**In the debug room:** `fa.Look` already says whether the game is saving. PC1 adds how many sections were carried along unknown, and their kinds. In the browser game `core.exportSave()` gives the save as text, and `node Tools/prototype/build/save-sections.mjs <file>` lists each section's kind, key, version and size. `core.saveSections()`, which would also say whether this page reads a section or carries it, is put off until a step that has `core.js` to itself.
 
 ## Assumptions
 

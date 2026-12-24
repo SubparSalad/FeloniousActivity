@@ -1,6 +1,6 @@
 # To review: price haggling
 
-Choices made without you in [the price at the door](../mechanics/16-the-price-at-the-door.md), the design for discounts and fat bags. Nothing is built yet, so changing any of these is cheap. You already picked one yourself: the price of a bag that's off is your choice as you hand it over.
+Choices made without you in [the price at the door](../mechanics/16-the-price-at-the-door.md), the design for discounts and fat bags. The price fixed at the yes is in the game, and the rest isn't yet, so changing any of these is cheap. You already picked one yourself: the price of a bag that's off is your choice as you hand it over.
 
 | Choice | My pick | Why | Other option |
 | --- | --- | --- | --- |
@@ -19,3 +19,22 @@ Choices made without you in [the price at the door](../mechanics/16-the-price-at
 | Where does it start? | **The browser game,** behind a switch. Version one keeps the plain haggle | The browser game goes first | Everywhere at once |
 | Charging by weight when your price is above their usual | **They still push** | Otherwise a bag a tenth of a gram short would skip every push | By weight is always the end of it |
 | Charging by weight on a scale that reads too much | **It counts as a thin bag** if they find out at home | You charged for bud that isn't there, whether you knew it or not | By weight always counts as honest |
+
+**From the exploit hunt, 24 December 2026.** Each one closes a way to earn for nothing, or a choice nobody should ever take.
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| Does extra they paid for fill them up? | **Yes, by its share** | Filling every bag a quarter over and asking for the extra made $562 against $513, for nothing | Leave it, and let the extra be a bonus |
+| You asked money for the extra, they said no, and you hand it over anyway | **No thanks for it,** though it still makes up for a thin bag | Otherwise asking first is free, and the gift button is never the better first press | They're as grateful as for a surprise |
+| How big does a gift have to be? | **A quarter of their usual order for the full thanks,** less below | A pinch in a tiny bag left Lenny wanting more than before he bought | A tenth of the bag, as it was |
+| Somebody was bluffing and you hold | **They always pay** | Being right should always work. It was "nearly always" | A small chance they leave anyway |
+| You don't answer a push at the door | **It counts as holding** | Waiting would be a free way out | They leave, and it costs nothing |
+| Halves and ounces: a second price dial? | **No. One dial, and the big bags go at half of it** | You pick one price and it means the same for every bag. It comes out at the prices the bigger bags page already has | A dial for each size |
+| Offering a customer less: can it send them somewhere else? | **No. They take it or they wait,** as you first described it: yes or no | With the risk in, offering less to Kai or Nadia was always worse than just saying no | Keep a small chance |
+
+**From building step 5, 24 December 2026.** All of it is behind the switch that is still off.
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| Your price is above their usual and the bag shows it's thin | **They argue from their usual price,** less what's missing | Counted from yours, a dear price on a thin bag paid better than the same price on a full one | Always count from your price |
+| The label says the bag is full, though it isn't | **No word about the bag.** They may still push like on any other day | There is nothing to take off a full weight | They argue anyway |

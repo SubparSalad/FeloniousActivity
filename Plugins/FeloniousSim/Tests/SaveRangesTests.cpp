@@ -93,10 +93,10 @@ SIM_TEST("save ranges: a save with a name the game no longer has still loads, wi
 		FSection Saved = Write(Sample);
 		for (const auto& [Text, Payload] : SimTest::WithEachNameChanged(Saved.Payload))
 		{
-			// A plant means nothing without one of its traits, so their names can never change. The
+			// A plant means nothing without one of its traits, nor does a seed without its mother's, so their names can never change. The
 			// save in Fixtures/LaterVersion1 holds them all, and stops whoever tries.
 			const bool bTrait = std::any_of(std::begin(PlantSim::TraitNames), std::end(PlantSim::TraitNames), [&Text](const char* Trait) { return Text == Trait; });
-			if (Kind == Section::Plant && bTrait)
+			if ((Kind == Section::Plant || Kind == Section::CrossBook) && bTrait)
 			{
 				continue;
 			}

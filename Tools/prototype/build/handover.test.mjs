@@ -45,7 +45,7 @@ function fail(kind, detail = '') {
 
 const counts = {
   stretches: 0, changes: 0, yields: 0, asked: 0, behind: 0, behindHosted: 0, restarts: 0, allDropped: 0,
-  reloads: 0, midRequest: 0, cuts: 0, removed: 0, runs: 0, accepted: 0, answered: 0, commands: 0,
+  reloads: 0, midRequest: 0, cuts: 0, removed: 0, runs: 0, accepted: 0, answered: 0, commands: 0, aside: 0, days: 0, picks: 0,
 };
 
 // ---- The clock, the room and the wires
@@ -60,14 +60,27 @@ let acceptedNums; // the num of every line this room took → how many times
 const clone = (msg) => structuredClone(msg);
 
 function openRoom() {
-  room = createRoom({ now: () => time });
+  room = createRoom({ anyone: true, now: () => time });
   forwarded = new Map();
   lastTerm = 0;
   hostOfTerm = new Map();
   acceptedNums = new Map();
 }
 
-const devices = [1, 2, 3, 4].map((i) => ({ key: `key${i}`, name: `P${i}`, copy: null, page: null, back: 0 }));
+// Each with a storage of its own, where its game keeps the save.
+let storage;
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => storage });
+function openStorage() {
+  const map = new Map();
+  return {
+    getItem: (key) => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => { map.set(key, String(value)); },
+    removeItem: (key) => { map.delete(key); },
+    key: (i) => [...map.keys()][i] ?? null,
+    get length() { return map.size; },
+  };
+}
+const devices = [1, 2, 3, 4].map((i) => ({ key: `key${i}`, name: `P${i}`, copy: null, page: null, back: 0, storage: openStorage() }));
 let pages = 0;
 const gone = []; // events of pages that were closed
 
@@ -94,11 +107,12 @@ function send(queue, msg) {
 
 function hello(page) {
   page.greeting = true;
-  send(page.up, { t: 'hello', name: page.device.name, key: page.device.key, holds: page.member.holds(), times: page.times });
+  send(page.up, { t: 'hello', name: page.device.name, key: page.device.key, holds: page.member.holds(), copy: page.member.copy(), times: page.times });
 }
 
 // Opens a window on a device: a new game, a new connection, the copy the device kept.
 async function open(device, hosting = false) {
+  storage = device.storage;
   const real = await loadCore();
   const page = { device, real, id: `page${(pages += 1)}`, up: [], down: [], cutUntil: 0, heard: time, pinged: time, sent: 0, waiting: new Set(), greeting: false };
   let member;
@@ -106,7 +120,7 @@ async function open(device, hosting = false) {
   member = createMember(real, () => page.screen, {
     hosting,
     clock,
-    keep: { read: () => clone(device.copy), write: (copy) => { device.copy = clone(copy); } },
+    keep: { read: () => clone(device.copy), write: (copy) => { device.copy = clone(copy); }, saved: () => device.saved, save: (copy) => { device.saved = clone(copy); }, setAside: () => { counts.aside += 1; return true; } },
   });
   page.member = member;
   const { GoneMs, HostSilentMs, ReadyMs, GatherMs } = real.rules.tuning;
@@ -134,6 +148,7 @@ function arrive(page, msg) {
     room.join(page.id, msg, (out) => {
       if (out.t === 'cmd') { const key = `${out.seat}:${out.n}`; forwarded.set(key, (forwarded.get(key) ?? 0) + 1); }
       if (out.t === 'host' && page.member.log().num < out.num) { counts.behind += 1; page.behindFor = out.term; }
+      if (out.t === 'who') page.copies = out.copies;
       send(page.down, out);
     });
     return;
@@ -242,6 +257,28 @@ function restartRoom() {
   }
 }
 
+async function tomorrow() {
+  counts.days += 1;
+  for (const page of live()) close(page);
+  for (const device of devices) device.copy = null;
+  const [first, ...others] = [...devices].sort(() => random() - 0.5);
+  // Two of them have played on in between, each alone, so their copies went different ways.
+  for (const device of [first, others[0]]) {
+    openRoom();
+    const alone = await open(device, true);
+    run(500);
+    alone.screen.game.resume();
+    for (let i = 0; i < 600; i += 1) { alone.member.core.tick(100); step(); }
+    close(alone);
+    device.copy = null;
+  }
+  openRoom();
+  const page = await open(first, true);
+  run(500);
+  page.screen.game.resume();
+  for (const device of others) if (chance(0.6)) await open(device); else device.back = time + between(5000, 60000);
+}
+
 async function chaos() {
   const here = live();
   if (!here.length) return;
@@ -267,6 +304,13 @@ async function chaos() {
     for (const each of live()) each.cutUntil = until;
   }
   if (chance(0.0015)) restartRoom();
+  // Now and then everybody goes home for the day: the lists are too old by tomorrow, and the
+  // run goes on from a save, perhaps an old one.
+  if (chance(0.0008)) await tomorrow();
+  if (page.copies?.length && chance(0.02)) {
+    counts.picks += 1;
+    page.member.pick(one(page.copies).seat);
+  }
   const playing = hostPage();
   if (playing && (playing.real.view().phase === 'title' || playing.real.view().phase === 'evicted' || chance(0.0015))) startRun(playing);
   // A pause doesn't last.
@@ -309,9 +353,11 @@ async function settle() {
   // The clock stops, so that nothing is left on the way.
   host.screen.take(host.member.core.send('unpause'));
   run(1000);
-  // (A host that hasn't heard the room for a moment takes no command: ask until it does.)
-  for (let tries = 0; tries < 50 && hostPage() && !hostPage().member.paused(); tries += 1) {
-    hostPage().screen.take(hostPage().member.core.send('pause'));
+  // (A host that hasn't heard the room for a moment takes no command, and in the middle of a
+  // hand-over there is none: ask until one does.)
+  for (let tries = 0; tries < 100 && !hostPage()?.member.paused(); tries += 1) {
+    const now = hostPage();
+    if (now) now.screen.take(now.member.core.send('pause'));
     step();
   }
   run(5000);
@@ -393,7 +439,7 @@ console.log('The host hand-over, on a bad network:');
 console.log(`  seed ${SEED}, ${counts.stretches} stretches, ${Math.round(time / 1000)} s of game, ${Math.round((Date.now() - started) / 1000)} s to run`);
 console.log(`  ${Object.entries(counts).map(([name, value]) => `${name} ${value}`).join(', ')}`);
 if (counts.changes < CHANGES) fail('too few host changes', `${counts.changes} of ${CHANGES}`);
-for (const name of ['yields', 'behind', 'restarts', 'allDropped', 'midRequest', 'answered']) {
+for (const name of ['yields', 'behind', 'restarts', 'allDropped', 'midRequest', 'answered', 'picks', 'aside']) {
   if (!counts[name]) fail('a case never happened', name);
 }
 for (const [kind, { count, first }] of wrong) console.log(`  ✗ ${kind} (${count}×)\n      ${first}`);

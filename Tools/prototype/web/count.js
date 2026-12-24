@@ -30,7 +30,10 @@ export const sendTo = (switches) => (moment) => {
   fetch(address, OPTIONS).catch(() => {});
 };
 
-export function createCounter({ switches = ONLINE, allowed = () => true, send = sendTo(switches) } = {}) {
+// `allowed` is whether to count at all. `mayLook` is whether to look at what the game keeps on the
+// device to tell a first time from a second. Europe's strictest reading of the law wants a yes for
+// that. Without it, coming back, a first harvest and a first sale aren't counted.
+export function createCounter({ switches = ONLINE, allowed = () => true, mayLook = () => true, send = sendTo(switches) } = {}) {
   const noted = []; // everything sent since the page opened, for a test and a debug page
   const done = new Set(); // what not to send again
   let days; // the days dropped in, as of the last opening that counted
@@ -46,9 +49,11 @@ export function createCounter({ switches = ONLINE, allowed = () => true, send = 
 
   return {
     noted,
+    // After "Delete everything" the days dropped in start over. Today isn't counted twice.
+    forget() { if (days) days = 1; },
     // Called as the page opens, and again each time the player returns to it.
     opened(visitDays) {
-      const now = Math.max(visitDays, 1); // on a first visit the page says 0 until a run starts
+      const now = mayLook() ? Math.max(visitDays, 1) : 1; // on a first visit the page says 0 until a run starts
       if (!on() || now <= days) return;
       days = now;
       done.clear(); // a new day on a page left open counts like a new opening
@@ -59,7 +64,8 @@ export function createCounter({ switches = ONLINE, allowed = () => true, send = 
     note(moment, book) {
       // Thrown even when switched off, or a typing mistake would hide until the switch goes on.
       if (!MOMENTS.includes(moment)) throw new Error(`The counter doesn't know "${moment}"`);
-      if (!book?.counts || book.earned.includes(STICKERS[moment])) return;
+      if (!book?.counts) return;
+      if (moment in STICKERS && (!mayLook() || book.earned.includes(STICKERS[moment]))) return;
       once(moment);
     },
   };

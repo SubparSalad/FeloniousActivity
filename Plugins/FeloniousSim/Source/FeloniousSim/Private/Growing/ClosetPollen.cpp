@@ -49,9 +49,9 @@ namespace PlantSim
 		}
 	}
 
-	std::vector<int> SpreadPollen(const std::vector<FPotInAir>& Pots, const FGeneticsRules& Rules)
+	std::vector<FPollinated> SpreadPollen(const std::vector<FPotInAir>& Pots, const FGeneticsRules& Rules)
 	{
-		std::vector<int> Seeded;
+		std::vector<FPollinated> Seeded;
 		if (!Rules.bStrainGenetics)
 		{
 			return Seeded;
@@ -68,10 +68,10 @@ namespace PlantSim
 			// Pollinate says no to a male, a plant not in flower and one that has seeds already.
 			if (Father != nullptr && Pollinate(*Mother.Genes, *Mother.Plant, *Father->Genes, *Father->Plant, Rules))
 			{
-				Seeded.push_back(Mother.Pot);
+				Seeded.push_back({ Mother.Pot, Father->Pot });
 			}
 		}
-		std::sort(Seeded.begin(), Seeded.end());
+		std::sort(Seeded.begin(), Seeded.end(), [](const FPollinated& A, const FPollinated& B) { return A.Pot < B.Pot; });
 		return Seeded;
 	}
 }

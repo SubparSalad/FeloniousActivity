@@ -234,12 +234,12 @@ async function device(book = '') {
 async function friendsRoom(book = '') {
   let time = 0;
   const clock = { now: () => time, every: () => {} };
-  const room = createRoom({ now: () => time });
+  const room = createRoom({ anyone: true, now: () => time });
   const players = new Map(); // seat → player
   const troubles = [];       // a game that differed and was played again, which would hide a drift
   const open = async (hosting, seat) => {
     const real = await device(hosting ? book : '');
-    const page = { view: { phase: 'title' }, take(reply) { this.view = reply.view; }, game: { refuse() {}, resume() { const reply = member.core.resume(); if (reply.ok) page.take(reply); } } };
+    const page = { view: { phase: 'title' }, take(reply) { this.view = reply.view; }, game: { refuse() {}, close() {}, resume() { const reply = member.core.resume(); if (reply.ok) page.take(reply); } } };
     const member = createMember(real, () => page, { hosting, clock });
     const id = `id${seat}`;
     const player = { id, seat, real, member, core: member.core, page, held: null };
@@ -363,7 +363,7 @@ async function friendsRoom(book = '') {
 }
 {
   // Another build of the game has other rules or tables: the room keeps it out.
-  const room = createRoom({ now: () => 0 });
+  const room = createRoom({ anyone: true, now: () => 0 });
   const heard = [];
   room.join('a', { key: 'a', build: 'one' }, () => {});
   const same = room.join('b', { key: 'b', build: 'one' }, () => {});

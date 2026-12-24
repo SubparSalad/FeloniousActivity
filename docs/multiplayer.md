@@ -29,7 +29,7 @@ Solo is a server with one player, so solo and co-op run the same code. That is w
 
 *Version 1, 23 December 2026. The developer decided that day that friends join the demo, to test it and to play it through together, so co-op for up to four no longer waits for stage 3. It is built in the [browser game](../Tools/prototype/README.md) first, because that already runs the same on Linux and Windows. The Unreal plan in the rest of this page is unchanged and comes later.*
 
-The first three of its [eight steps](#build-order) are built: two windows on one computer share a room, up to four seats take turns in the rules, and somebody else takes over when the host drops. You can't play it with a friend on another computer yet. Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
+The first three of its [eight steps](#build-order) are built: two windows on one computer share a room, up to four seats take turns in the rules, and somebody else takes over when the host drops. The room program for two PCs on one home network is built too, and not yet tried on two real PCs. Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
 
 ### What the players do, feel and risk
 
@@ -85,10 +85,10 @@ These rules go into the shared simulation code, not the page, so Unreal gets the
 ### The host, and choosing the steadiest
 
 - **The host's game runs the rules.** A friend's request goes to the room as a `cmd`. The room stamps it with the sender's seat and passes it to the host, the host applies requests in the order they arrive, and sends the room the lines it gave its game (`did`). The room numbers that, keeps it and passes it to everybody, who play the same lines. **What the room has numbered is what happened.** This is [the one rule](#the-one-rule), and solo is a host with no room.
-- **Steadiness, not speed.** The game sends 2 to 5 small messages a second, so download speed never matters. What matters is how even the link to the room is. The room pings every player each `PingEveryMs` and keeps the last `PingWindow` round trips per player, five minutes' worth. These connections deliver late and never lose, so an answer slower than `GapMs` counts as a gap.
-- **The order of candidates** (*assumption*, to be tuned by test): fewest gaps, then the lowest slow-end round trip (the 95th of 100), then the lowest middle one. Each game also tells the room its `status`: tab hidden or not, **I can host** ticked or not, a phone or not. A hidden tab or a phone hosts only when nobody else can.
-- **The lobby shows it**: each player's row has a bar and plain words ("38 ms, steady", "2 gaps in five minutes"), and which player hosts. The developer can tick **Keep me as host**, which holds while their link is up.
-- **Moving the host while everybody is connected:** when another player has been clearly steadier for `SteadierForSeconds`, the room asks the host to hand over. The host picks a calm moment (nobody at the door, nothing held), sends what it has left to send, stops and says `yield`. Only then does the room name the new host. Players see a small "Sam is hosting now".
+- **Steadiness, not speed.** The game sends 2 to 5 small messages a second, so download speed never matters. What matters is how even the link to the room is. The room asks every player "still there?" each `PingEveryMs` and keeps the last `PingWindow` answer times per player, 15 minutes' worth, through reloads and dropouts too. These connections deliver late and never lose, so an answer slower than `GapMs` is late, and late answers in a row are one gap.
+- **The order of candidates** (*assumption*, to be tuned by test): somebody who ticked **I can host** comes before anybody else, then somebody at a computer with the game in view, then those asked at least `PingsToJudge` times, then the fewest gaps, then the lowest slow-end answer time (only one in twenty is slower), then the lowest middle one, then the lowest seat. A phone or a hidden tab hosts only when nobody else can.
+- **The players list shows it**: each row has a bar and plain words ("38 ms, steady", "2 gaps lately"), and who hosts. Whoever hosts can tick **Keep me as host**, which holds until they drop.
+- **Moving the host while everybody is connected:** when another player has been clearly steadier for `SteadierForSeconds`, the room asks the host to hand over. Clearly means `ClearlyFewerGaps` fewer gaps and at most half as many, or answers at least `ClearlySlowerMs` quicker and twice as quick. A host who unticks **I can host** is asked at once. After a move the hosting stays put for `MoveAgainMinutes`, so two Starlinks don't take turns. *Measured* on made-up links with a gap every three minutes: a steady friend takes over from a Starlink host after about 15 minutes and keeps it, and two Starlinks swap about once an hour. The host picks a calm moment (nobody at the door, nothing held), sends what it has left to send, stops and says `yield`. Only then does the room name the new host.
 - **A hidden host keeps time.** Browsers slow a hidden tab's timers, so the host counts time from a worker and from the room's pings, and catches up in several steps when one would be over `TickMaxMs`.
 
 ### When the host drops
@@ -99,7 +99,7 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 
 1. Short gaps do nothing: messages arrive late and in order.
 2. A host with company that hasn't heard the room for `HostPauseMs` stops its clock and takes no commands. It never plays on by itself.
-3. After `HostSilentMs` without the host, and only if another player has been heard since (otherwise it is the room's own link that is down), the room raises the term by one and names the lowest seat it has heard lately. (Picking the steadiest link is step 5.) From then on it takes `did` only from that player's connection, with that term. That is what keeps two hosts from ever both counting.
+3. After `HostSilentMs` without the host, and only if another player has been heard since (otherwise it is the room's own link that is down), the room raises the term by one and names the steadiest player it has heard lately. From then on it takes `did` only from that player's connection, with that term. That is what keeps two hosts from ever both counting.
 4. The room sends the new host `host` with the number of the last line. If its game has played up to that number it answers `ready` and carries straight on. If it is behind it answers `failed`. After `failed`, or no answer within `ReadyMs`, the next player is asked. Until somebody is ready there is no host, and a command is answered "no host".
 5. **A request that wasn't answered didn't happen.** Nothing is sent again by itself: after a host change a `middle` could meet the next customer, and an old price could undo a friend's newer one. The player does it again. So a sale happens once or not at all.
 6. When the old host comes back, it is a follower. Its game may have played lines the room never numbered, so it asks for the list (`resync`) and plays it again from the start.
@@ -115,11 +115,12 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 ### Joining, leaving and coming back
 
 - **Play with friends** on the title screen starts a room and shows a link and a 5-letter code (no look-alike letters). A friend opens the link, or types the code on the title screen, and types a name. No account.
-- **The first time, a player already in the room lets them in.** The room tells the players "Sam wants to come in" (`knock`), and one of them answers for that newcomer (`letin`). Until then the newcomer is sent nothing: no names, no game. A code alone never opens the door, and a newcomer may knock `KnocksAllowed` times.
-- **After that their device holds a member key.** The key names the member, not a seat; a free seat is given at the door. The run keeps its members' keys (scrambled), so a room that starts again knows them, and **only a member can open a run that already exists**. The player who started the run can remove a member.
+- **The first time, a player already in the room lets them in.** The players see "Sam wants to come in" with **Let in** and **Not now**, and any of them can answer. Until then the newcomer is told only whether anybody is in: no names, no game. A code alone never opens the door, to an empty room either. After `KnocksAllowed` times no, that device can't ask again. Three newcomers can wait at once.
+- **After that their device holds a member key**, a different one for each room. The key names the member, not a seat; a free seat is given at the door. The room keeps its members' names and keys, the keys scrambled (SHA-256), so a room that starts again knows them and nobody else. The first to open a new room owns it, and can take a member out (**Remove**, twice). The room program keeps this list in `Saved/Friends/rooms.json`. If the list can't be read, it stops rather than let the first comer in. A room between the windows of one browser forgets it when the last window closes.
+- **Names** are typed at the door and can be changed in the **Players** list: up to 20 letters, with line breaks and invisible marks left out.
 - **In the game** they arrive [through the front door with their own keys](#joining-stage-3), in the middle of a day if they like, and get the list and play it from the start.
 - **Coming and going are lines in the host's list**, like any action (`join 2`, `leave 2`), because they change who holds what and who has to be asleep. The room says who is here (`who`); the host applies it.
-- **Leaving or dropping:** what they held is put down, the thing they were using is freed, a trim they had open is cancelled and its plant stays. The seat waits for them for `SeatKeptMinutes`, then is free for another member.
+- **Leaving or dropping:** what they held is put down, the thing they were using is freed, a trim they had open is cancelled and its plant stays. The seat waits for them for `SeatKeptMinutes`, then is free for another member. Somebody who closes the page gives it up at once.
 - **A fifth player** is told the room is full. **A different build** of the game is told to reload and stays outside, always. **The same member in two tabs:** the newer tab plays.
 - **Coming back after a dropout:** each game waits a moment of its own, picked at random, so everybody doesn't knock at once, and asks the room for what it missed. A gap in the numbers at any time does the same (`resync`).
 - **The morning after:** everybody sees the night's summary, and the day starts when the first player gets up (*assumption*).
@@ -127,9 +128,11 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 ### The run and its copies
 
 - A room plays a **crew run**, kept apart from each player's solo run. Starting one from your solo run copies it; nothing earned with friends flows back.
-- **Every player's device keeps a copy of this sitting's list**, written every few seconds, and the host's device keeps the run's save. So when the room itself goes away, any member's device has something to carry on from.
-- **Which copy counts.** When a room starts again, each device says which run it holds and how far, and the room takes the copy that got furthest. If two copies went different ways (two rooms were opened from the same run), showing both, with the day and the cash, and letting the players choose is step 5. Nothing is ever merged. Until then, a device whose copy got further than the room's sets it aside (`crew/friends.history.aside` in the browser) instead of writing over it. A room joined by link keeps its run apart from the run of your own crew, so playing at a friend's never writes over yours.
-- **A room that starts again** waits `GatherMs` for members to say what they hold before it picks, and sets its term above the highest any of them has seen.
+- **Every player's device keeps a copy of this sitting's list**, written every few seconds, and the host's device keeps the run's save. A device whose save is an earlier part of the run being played goes on keeping it up to date after the hosting moves on, and so does one that had no save. If a device that holds another run becomes the host, its save is set aside first. So when the room itself goes away, any member's device has something to carry on from.
+- **Which copy counts.** When a room starts again within `CopyCountsMinutes`, each device says how far its list goes, and the room takes the one that got furthest. After that the saves count, and Continue opens the save of whoever hosts.
+- **When copies went different ways, the players choose.** It happens when somebody plays the crew's run on one evening without the others, and the others do the same, or when a host who was cut off plays on alone. A run is played in legs, each with a name of its own: a new one starts whenever the run is opened or a dropped host is replaced. A save remembers which legs it came from and at what minute the next one went on. So the room can tell an older copy (nothing to ask) from one that holds more than `CopiesApartMinutes` of play the other hasn't got. Then every player sees the copies with their day, time and cash, and anybody picks one. The player whose copy it is hosts and opens it for everybody.
+- **Nothing is merged, and no save is written over unless it was set aside first.** The copy not picked goes to a place of its own on the same device (`crew/friends.history.saves` in the browser, the newest three), and that device's save goes on with the picked one. When there is no room to set it aside, it stays where it is and the run being played isn't saved there. A player whose copy can still be picked is the last to become host. If everybody else has left, they do, and their copy is set aside without a pick. There is no button yet to bring one back. A room joined by link keeps its run apart from the run of your own crew, so playing at a friend's never writes over yours.
+- **A room that starts again** waits `GatherMs` for members to say what they hold before it picks, and sets its term above the highest any of them has seen. Only a copy from the last `CopyCountsMinutes`, made by the same version of the game, is offered: after that the save is the run, so an old list is never played over newer numbers or a newer day.
 - This differs from the Unreal plan on purpose, where [guests keep no copy](#saves-belong-to-a-crew) so nobody can edit one. Among invited friends, a run that survives a dropout matters more (*assumption*). Unreal keeps its own rule.
 - *Measured:* a save is 5 to 12 KB in the first two weeks and about 25 KB by day 35, because every text is kept.
 
@@ -142,23 +145,29 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 
 ### Numbers, in a table
 
-Rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the page. In the file today: `GoneMs`, `HostPauseMs`, `HostSilentMs`, `ReadyMs`, `GatherMs` and `PourMsPerSecondMax`. The others come with the step that uses them. The values are starting points to test, not results.
+Rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the page. All are in the file today but `MaxPlayers`. The values are starting points to test, not results.
 
 | Row | Start | Why |
 | --- | --- | --- |
 | `MaxPlayers` | 4 | The room's seats |
-| `PingEveryMs` | 1000 | How often the room pings each player |
-| `PingWindow` | 300 | How many round trips the steadiness is worked out from: five minutes |
+| `PingEveryMs` | 1000 | How often the room asks each player if they are still there |
+| `PingWindow` | 900 | How many answers the steadiness is worked out from: 15 minutes |
 | `GapMs` | 2000 | An answer slower than this counts as a gap |
+| `CopyCountsMinutes` | 10 | How long a copy of the run counts after the room was last heard |
 | `GoneMs` | 5000 | A player silent this long has left the room |
 | `HostPauseMs` | 2000 | A host that hasn't heard the room for this long pauses. Well under `HostSilentMs` |
 | `HostSilentMs` | 4000 | The room names a new host. Far above a satellite handover, short enough not to feel stuck |
 | `ReadyMs` | 3000 | How long a new host has to say it is ready |
 | `GatherMs` | 3000 | How long a room that starts again waits for copies |
+| `MoveAgainMinutes` | 15 | How long the hosting stays put after a move |
+| `PingsToJudge` | 60 | How many answers it takes before a link is called steady or not |
+| `ClearlyFewerGaps` | 2 | This many gaps fewer, and at most half as many, is clearly steadier |
+| `ClearlySlowerMs` | 150 | The host's slow answers being this much slower, and twice as slow, is clearly worse |
 | `SteadierForSeconds` | 60 | How long another player must be steadier before the host is asked to hand over |
 | `SeatKeptMinutes` | 10 | A dropped player's seat waits this long |
 | `AwayCountsAsleepMinutes` | 5 | An idle player no longer holds up the night |
-| `KnocksAllowed` | 3 | How often a newcomer may ask to be let in |
+| `CopiesApartMinutes` | 60 | Game minutes a copy must hold that another hasn't got before the players are asked to choose |
+| `KnocksAllowed` | 3 | How often a newcomer may be told no before they can't ask again |
 | `PourMsPerSecondMax` | 1100 | The most pouring one seat may claim per real second, whatever its messages say |
 | `LeftStillCountsSeconds` | 30 | The night waits this long after somebody leaves, so a friend whose page reloads is not slept through |
 
@@ -171,7 +180,11 @@ Small JSON objects, passed to the shared worker today and as text over a WebSock
 | `hello`, `welcome`, `full`, `replaced` | game, room | Name, member key, build, what the device holds of a run (its name, last number and term) and the timing rows; back: seat, the host's seat, the term, who is here. Or: the room is full, or a newer tab has taken this seat |
 | `oldbuild` | room, game | This window has another build of the game: reload |
 | `who` | room, everybody | Who is here, the host's seat and the term |
-| `alive`, `here` | room, game | "Still there?" and "yes" |
+| `alive`, `here` | room, game | "Still there?" and "yes". Once a second the question has a number, so the answer can be timed, and says how steady everybody is |
+| `knocking`, `notin`, `removed` | room, newcomer | You are outside, and whether anybody is in. Or: they said no, and how often you may still ask. Or: you were taken out |
+| `letin`, `remove`, `name` | game, room | A player's answer about a newcomer. Take a member out (only from whoever opened the room). My name is now this |
+| `pick`, `open`, `settled` | game, room | The copy a player picked. Then to its player: open it. Or, when the one being played was kept: the others are set aside |
+| `status` | game, room | The window is hidden, it is a phone, **I can host**, **Keep me as host** |
 | `hosting`, `host`, `ready`, `failed` | room and hosts | Who is named and the term, then the steps of [handing over](#when-the-host-drops). `host` carries the last number |
 | `takeover`, `ask`, `yield` | a player, room, host | A player asks to host; the room asks the host; the host hands over at a calm moment |
 | `cmd` | any player, room, host | One command line and that window's running number. The room adds the seat from the connection, never from the message |
@@ -180,7 +193,7 @@ Small JSON objects, passed to the shared worker today and as text over a WebSock
 | `resync`, `history` | game, room | "Send me the list", and the list: term, number, the run's name, every line since it was opened |
 | `give` | room, game | A room that has started again asks for this device's list |
 
-Later steps add `knock`, `letin` and `remove` (letting a newcomer in), `ping`, `pong` and `status` (steadiness) and `report` (bug reports).
+A later step adds `report` (bug reports).
 
 Numbers run on while the room lasts. The host takes only the lines a player may send: an allowed list, so a guest can never send `tick`, `new`, `resume`, `tables`, `save`, `log`, `state` or `truth`. Clock steps are 100 ms and several in a row are sent as one line (`ticks 100 10`); when nothing changes the host sends them about once a second.
 
@@ -250,7 +263,7 @@ Each step is one pull request with its own test.
 | 1 | The room and host module with the in-browser room, and a guest page | Two windows side by side show the same room, and what one does the other sees within a second. Known rough edges until step 2: one naming box and one pour for everybody |
 | 2 | Seats in the rules | Two robots play one day at once through every row of both tables above, and the simulation's tests pass |
 | 3 | The host change | `build/handover.test.mjs`: after the host drops or hands over, the next host's game is the same as one core playing the room's list from the start, and every answered request is in that list exactly once |
-| 4 | The room program, for the home network | Two PCs on one Wi-Fi, one Linux and one Windows, play a day; the developer's guide spells out every click |
+| 4 | The room program, for the home network (built, not yet tried on two real PCs) | Two PCs on one Wi-Fi, one Linux and one Windows, play a day; the developer's guide spells out every click |
 | 5 | The lobby: steadiness, invites, letting in | The steadier of two players is picked on a test network with a bad link, and a stranger with only the code stays out |
 | 6 | Bug reports | A report made in a two-player game replays to the same moment. `Tools/replay-session.sh` plays session logs today, so playing a snapshot plus lines is part of this step |
 | 7 | Going online: the free Cloudflare room, set up with the developer | Two homes play a day, and one of them dropping doesn't end it |
@@ -258,7 +271,7 @@ Each step is one pull request with its own test.
 
 Steps 1 and 2 share no files and can be built side by side. Steps 2 and 3 both change the core.
 
-**Built so far:** steps 1 to 3, in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). The seats are `Plugins/FeloniousSim/Source/FeloniousSim/Public/Room/SeatModel.h`, checked by its own tests and by two robots sharing a run (`Tools/prototype/build/seats.test.mjs`); the host change is checked by `Tools/prototype/build/handover.test.mjs`. Still missing: a way between two PCs (step 4), and letting a newcomer in, pings, picking the steadiest host and choosing between two copies of a run (step 5).
+**Built so far:** steps 1 to 5. Step 4, the room program (started by `bash Tools/play-with-friends.sh`, with [its guide](guides/friends-at-home.md)), was not yet tried on two real PCs. They are in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). The seats are `Plugins/FeloniousSim/Source/FeloniousSim/Public/Room/SeatModel.h`, checked by its own tests and by two robots sharing a run (`Tools/prototype/build/seats.test.mjs`); the host change is checked by `Tools/prototype/build/handover.test.mjs`. From step 5, the room picks the steadiest host (`steadiness.js`, checked on made-up bad links by `Tools/prototype/build/steadiness.test.mjs`, and between real games by `Tools/prototype/build/hosting.test.mjs`) and the **Players** list shows everybody's link. A newcomer has to be let in (`door.js`, checked by `Tools/prototype/build/door.test.mjs`). When copies of a run went different ways, the players choose (`copies.js`, checked by `hosting.test.mjs` and, a thousand host changes at a time, by `handover.test.mjs`). Still missing: a day played on two real PCs (step 4's test), and a button that brings back a save that was set aside.
 
 ### Scale check
 

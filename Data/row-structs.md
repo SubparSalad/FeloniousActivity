@@ -2,7 +2,7 @@
 
 Unreal needs a **row struct** for each data table: a C++ struct whose properties have the same names as the CSV's columns. This file says where each table's struct lives, and holds the structs for tables of later versions that no code reads yet, ready to paste in when their version is built. For those it is also the column reference: every column has a one-line comment that says what it means and its unit.
 
-**Every table version one imports has its struct in the Felonious Sim plugin already,** as real C++ that is compiled and checked on every push, and so does every table a simulation reads. Nothing has to be pasted for the one-room demo. Each has a short section below that links to its header: the plant, genetics and grow room tables in `Public/Growing/`, the gear in `Public/Growing/EquipmentRow.h`, crafting in `Public/Crafting/CraftingRows.h`, the story tables in `Public/Story/StoryRows.h`, the refused names in `Public/Naming/NamingRows.h`, the nudges in `Public/Core/OnboardingRow.h`, settings, captions and screen text in `Public/UI/`, the soundscape in `Public/Audio/SoundscapeRow.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
+**Every table version one imports has its struct in the Felonious Sim plugin already,** as real C++ that is compiled and checked on every push, and so does every table a simulation reads. Nothing has to be pasted for the one-room demo. Each has a short section below that links to its header: the plant, genetics and grow room tables in `Public/Growing/`, the gear in `Public/Growing/EquipmentRow.h`, the places for pots and lamps in `Public/Growing/GrowSpotRow.h`, crafting in `Public/Crafting/CraftingRows.h`, the story tables in `Public/Story/StoryRows.h`, the refused names in `Public/Naming/NamingRows.h`, the nudges in `Public/Core/OnboardingRow.h`, settings, captions and screen text in `Public/UI/`, the soundscape in `Public/Audio/SoundscapeRow.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
 
 How to add the ones that are still written out here:
 
@@ -27,20 +27,40 @@ These structs live in the Felonious Sim plugin, so the plugin's components can r
 | --- | --- | --- |
 | `Core/DT_GameRules` | `FGameRulesRow` (and the `EGameWeekday` enum) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h) |
 | `Economy/DT_Customers`, `DT_PackageSizes`, `DT_GradePrices`, `DT_Seeds`, `DT_Bills`, `DT_TrustEvents`, `DT_TrustRules` | `FCustomerRow`, `FPackageSizeRow`, `FGradePriceRow`, `FSeedRow`, `FBillRow`, `FTrustEventRow`, `FTrustRulesRow` (and the `ECustomerProfile` and `EScentFamily` enums) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h) |
+| `Economy/DT_BulkBuyers` | `FBulkBuyerRow` | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/BulkBuyerRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/BulkBuyerRows.h) |
 | `Economy/DT_HaggleReasons`, `DT_HaggleRules` | `FHaggleReasonRow`, `FHaggleRulesRow` | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/HaggleRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/HaggleRows.h) |
 
 The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one is missing from its struct or isn't copied into the model:
 
-- `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `FirstTextBeforeHour`, `VisitFirstHour`, `DoorWaitMinutes`, `FirstVisitHoursAfterText`, `EvictionDaysLate`, `Slices` (text, the slices this preset plays, `A + B`), `bPriceFollowsScore` (True or False), `RefuseBelowSafety` (0 to 100, 0 for never), `BranchGrams` (grams once dry, 0 for no branch), `BranchQuality` (0 to 1).
+- `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `FirstTextBeforeHour`, `VisitFirstHour`, `DoorWaitMinutes`, `FirstVisitHoursAfterText`, `EvictionDaysLate`, `Slices` (text, the slices this preset plays, `A + B`), `bPriceFollowsScore` (True or False), `bDiscountTries` (True or False), `RefuseBelowSafety` (0 to 100, 0 for never), `BranchGrams` (grams once dry, 0 for no branch), `BranchQuality` (0 to 1).
 - `DT_Customers`: `Version`, `UsualOrder`, `OrdersPerWeek`, `FirstDay`, `PaysPerGramUSD`, `HaggleLimitPerGramUSD`, `WalkAwayChanceAtLimit`, `LightBagToleranceGrams`, `WeeklyBudgetUSD`, `PayDay`.
 - `DT_PackageSizes`: `Version`, `Grams`, `StreetPriceUSD`. `DT_GradePrices`: `Version`, `Slice` (a name, or blank), `PriceMultiplier`, `AtScore` (0 to 100, 0 for no point). `DT_Bills`: `Version`, `FixedAmountUSD`, `PricePerUnitUSD` (must be 0 until version 2), `IntervalDays`, `FirstDueDay`.
 - From version 3, the regulars' memory also reads `DT_Customers`: `StartingTrust`, `ReferralChancePerWeek`, `AsksForCreditChance`, `ReferredBy`; `DT_TrustEvents`: `Version`, `TrustChange`, `WordOfMouth`, `HalfLifeDays`, `OrderLine`, `DoorLine`; and every column of `DT_TrustRules`.
 
 The other columns are imported and wait for the version that uses them.
 
+## The cheap buyer: what each column means
+
+These are the numbers for [Val, who buys the extra](../docs/proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra). The tested rules are in `Economy/BulkBuyers.h`. **No preset has her yet:** the switch is a `DT_GameRules` column that step 5 of that page adds.
+
+**`DT_BulkBuyers`**, one row, `Val`:
+
+- `Character`: her row of `DT_Characters`, which comes with her words (step 4b).
+- `Weekday`: the day she texts and calls.
+- `FirstDay`: the first day of a run she can come.
+- `TextFirstHour`, `TextLastHour`: her text comes between these hours.
+- `VisitFirstHour`, `VisitLastHour`: her knock is on a quarter hour between these, never within half an hour of a regular's.
+- `MinSpareGrams`: she only texts with this much dry bud that no accepted order is waiting for.
+- `MostGramsPerVisit`: what her tin takes.
+- `RefuseBelowSafety`: bud with a Safety score under this stays in the jar.
+- `CheapTalkGrams`, `CheapTalkDays`: once haggling is built, taking this much puts cheap bags around for this long.
+- `TalkRisk`: from stage 2, how likely her own customers are to talk.
+
+Her price per gram is `ContactBuysPerGramUSD` in `DT_GameRules`, scaled by the bud's grade or score and never above it.
+
 ## Haggling: what each column means
 
-These are the numbers for [the price at the door](../docs/mechanics/16-the-price-at-the-door.md): a customer pushing for a discount, and bags that are thin or fat. The tested rules that read them are in the plugin's `Economy/Haggle.h`. **Nothing in the game calls them yet.** A "push" is a customer asking for less than the price you agreed. A share or a chance runs from 0 to 1, so 0.25 is one time in four.
+These are the numbers for [the price at the door](../docs/mechanics/16-the-price-at-the-door.md): a customer pushing for a discount, and bags that are thin or fat. The tested rules that read them are in the plugin's `Economy/Haggle.h`. The selling model asks them where a preset's `bDiscountTries` in `DT_GameRules` is True. **No preset switches it on yet.** A "push" is a customer asking for less than the price you agreed. A share or a chance runs from 0 to 1, so 0.25 is one time in four.
 
 **`DT_HaggleReasons`**, one row for each reason a customer can give:
 
@@ -57,13 +77,13 @@ These are the numbers for [the price at the door](../docs/mechanics/16-the-price
 
 - `TextShare`: the share of pushes that come by text, right after the yes.
 - `AfterThinBag`: added to the chance of a push while they remember a thin bag.
-- `BluffWalkShare`: how much of the walk-out chance is left when the reason was a bluff.
+- `BluffWalkShare`: how much of the walk-out chance is left when the reason was a bluff. At 0 a bluffer always pays.
 - `CaughtWalkPush`: the `WalkPush` when the bag shows it's thin and you hold your price.
 - `MostWalkChance`: the walk-out chance never goes above this.
 - `FairBagGrams`: a bag this close to the ordered weight, on the scale's reading, is a fair bag.
 - `EyeNoticeShare`: a bag short by this share of the order shows at the door.
 - `MostExtraShare`: with more extra than this share of the order, nobody pays for it.
-- `FullGiftShare`: this much extra, given away, earns the whole `FatBagUrge`.
+- `FullGiftShare`: this much extra, as a share of their usual order and given away, earns the whole `FatBagUrge`.
 - `ThinBagUrge`: added to how much they want to buy when they find out about a thin bag. 1 is one order, and it is 0 or less.
 - `FatBagUrge`: the same, after a gift.
 - `KindUrge`: the same, after you give them their price for a reason that was true.
@@ -172,6 +192,10 @@ struct FELONIOUSACTIVITY_API FNerveBandRow : public FTableRowBase
 ## Equipment rows: in the FeloniousSim plugin
 
 `FEquipmentRow` (DT_Equipment: every piece of gear, from the starter kit to room items and upgrades) lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/EquipmentRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/EquipmentRow.h). Don't create it under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The plant model reads the lamp columns. Version one imports the table in build week 1.
+
+## Grow spot rows: in the FeloniousSim plugin
+
+`FGrowSpotRow` (DT_GrowSpots: where a pot can stand and where a lamp hangs, in the closet and the tent) lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/GrowSpotRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/GrowSpotRow.h). Don't create it under `Source/FeloniousActivity/` as well. Nothing in the game reads it yet, so version one doesn't need it imported.
 
 ## Growing/GearWearRow.h
 
@@ -2679,6 +2703,10 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 ## Money rows: not yet
 
 `DT_MoneyRules`, `DT_MoneyLaws` and `DT_FrontTypes` belong to the stage 3 slice, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is the model that reads them: `FRules`, `FLaws` and `FFrontType` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h), with a one-line comment on every field, and the column lists in `Tools/check-data.py`. The row structs join the plugin, next to that model, when the slice's front business is built. The one column version one does see is `MoneyRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
+
+## Away rows: not yet
+
+`DT_AwayRules` belongs to Update 4's community servers, so it has no Unreal row struct yet and nothing before then imports it. Until then the column reference is the model that reads it: `FRules` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Away/AwayModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Away/AwayModel.h), with a comment on the fields whose names don't say it all, the column list in `Public/Away/AwayModelColumns.h` next to it, and `Tools/check-data.py`. [While you're away](../docs/mechanics/13-while-youre-away.md) says what each number does.
 
 ## Crew rows: not yet
 

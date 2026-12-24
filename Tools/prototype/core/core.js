@@ -379,10 +379,10 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     .map(({ name, title, text, game }) => `${title}: ${text(changes[name])} (the game: ${text(game)})`).join('\n');
 
   // For a friends game (web/friends). A window that only follows the host plays the host's
-  // lines and writes nothing; if it becomes the host, it starts keeping the run from there.
+  // lines and writes nothing by itself; if it becomes the host, it starts keeping the run from there.
   const follow = {
     record: (listener) => { record = listener; },
-    restart: (changes) => { sitting = null; playBy(changes); },
+    restart: (changes) => { sitting = null; writtenSaves = -1; playBy(changes); },
     line(text) {
       const reply = play(text);
       if (reply.ok && /^(new|resume) /.test(text)) learn('rules');
@@ -396,6 +396,15 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       write();
     },
     stopKeeping: () => { sitting = null; },
+    savedText: () => storage.get('save') ?? '',
+    // Keeps the run's save up to date on a device that follows. Only the save: the sticker book
+    // and the logs are the host's to write, and asking for a save changes nothing in the game.
+    keepSave() {
+      if (sitting || view.phase === 'title' || !storage.ours() || view.saves === writtenSaves) return;
+      writtenSaves = view.saves;
+      if (view.phase === 'evicted') storage.remove('save');
+      else storage.set('save', numbers.join(ask('save').save, playing));
+    },
   };
 
   return {

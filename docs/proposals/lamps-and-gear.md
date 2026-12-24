@@ -1,6 +1,6 @@
 # Lamps, pots and buying gear
 
-**Status: design version 1, 23 December 2026. Nothing here is built.** It is the short spec that [step B6 of the phone game's plan](../mobile-game.md#the-slices) asked for, and it takes over the lamp half of B11 and B12. It follows [the light rule](../to-review/open-choices.md#lighting-more-than-one-plant) the developer set: any number of plants under a lamp, strongest in the middle, weaker toward the edge, and "the name of the game is buy the equipment and grow a bigger operation". On cards the same day they picked **gear on sale at any time, if you can pay for it,** and **regulars who order bigger bags** once the grow outgrows them. What was picked without asking is in [the review list](../to-review/lamps-and-gear.md).
+**Status: design version 1, 23 December 2026. Nothing here can be played yet.** It is the short spec that [step B6 of the phone game's plan](../mobile-game.md#the-slices) asked for, and it takes over the lamp half of B11 and B12. It follows [the light rule](../to-review/open-choices.md#lighting-more-than-one-plant) the developer set: any number of plants under a lamp, strongest in the middle, weaker toward the edge, and "the name of the game is buy the equipment and grow a bigger operation". On cards the same day they picked **gear on sale at any time, if you can pay for it,** and **regulars who order bigger bags** once the grow outgrows them. What was picked without asking is in [the review list](../to-review/lamps-and-gear.md).
 
 ## The short version
 
@@ -27,7 +27,7 @@
 - A plant right under the lamp gets a share of 1, so today's one pot plays exactly as it does now.
 - Below 30 cm the rule uses 30 cm. No maker publishes a map for a lamp hung closer.
 - Two lamps add up. A plant can't use more than 1, the same cap as today.
-- Burn counts the straight line from the lamp, so a low lamp burns the plant under it and not its neighbor.
+- Burn counts the straight line from the lamp. A starter lamp hung too low burns the plant under it and not its neighbor. The two strong ones, almost touching the leaves, burn the neighbor a little too.
 - Each lamp hangs at its own height. The lamps in one space share one timer, because a lamp left on breaks the night for [every flowering plant beside it](broken-nights.md). The closet and the tent each have their own.
 
 | Lamp above the plant | 14 cm to the side | 28 cm (the next pot) | 42 cm (a tent's end pot) |
@@ -96,7 +96,7 @@ One of each, with four tent pots, comes to $464. After that a pair of SP-100s in
 **Picked by the developer on a card, 23 December 2026:** as your name grows, regulars ask for halves and ounces at a lower price per gram, and Val stays at 28 g a week.
 
 - **Who:** from the morning after the first result card (day 15), a regular who has had **two fair bags in a row** from you asks for the next size by text: an eighth, a quarter, a half, an ounce. *"Two mates want in. Can you do a half?"* It's the same count that brings [new numbers](../mobile-game.md#after-the-fortnight).
-- **A thin bag they notice sets them back one size.** So fair weight is what grows a business.
+- **A thin bag they notice sets them back one size.** So fair weight is what grows a business. One they never notice counts as fair: if it stopped the count, light bags would be a way to keep them on the dearer small sizes.
 - **How far:** Lenny and Kai go up to an ounce, Nadia to a half. The six new regulars are the same three kinds.
 - **What they pay per gram** falls with size. An eighth and a quarter stay as they are: $10.00 and $9.29 a gram for Good bud. A half and an ounce start from **60 percent of the street price** in `DT_PackageSizes`, because whoever takes that much expects a deal.
 - **The price follows the bud in every size,** by the grades already in `DT_GradePrices`. So finishing the bud well pays as much in an ounce as in an eighth:
@@ -109,6 +109,7 @@ One of each, with four tent pots, comes to $464. After that a pair of SP-100s in
 | What the careful player sells, between Loud and Exotic | $120 | $220 |
 | Exotic | $158 | $290 |
 
+- **There's still one price on the phone,** settled with [the price at the door](../mechanics/16-the-price-at-the-door.md#1-the-deal-is-made-at-the-yes) on 24 December 2026. A half goes at 0.6 of your price per gram and an ounce at 0.5, and at the same share of what each customer usually pays. A Good half is then $76 for Lenny, $84 for Kai and $97 for Nadia, and a Good ounce $126 and $140, so the table above is close to the average. The build needs one number more for each size, the share of your price it goes at, and no second dial. The half was 0.5 too for an hour: then it brought no more than the quarter, and growing with a regular paid nothing for twice the bud. When what's left of their week's money doesn't cover the big size, they ask for the size below it.
 - **Their week's money grows with the bag,** since the friends chip in: enough for two bags of the new size at what your bud fetches, and never less than two bags of Good bud.
 
 **Why the last rule is there.** Without it a careful player's bud is so dear that the regulars' money runs out while the jars are still full, and a bigger grow never pays.
@@ -175,16 +176,16 @@ Two simulated players, a careful one and a careless one, played twelve weeks of 
 - **A careless player can't pay it in twelve weeks.** They have $2,757 at best on day 84. Better bud is their way there, which is the point of the price following it.
 - **The money gets big.** From week 9 a careful player takes about $2,700 a week, and nothing else in one room costs that. The deposit takes most of the jar once. After it the pull has to come from better bud, your own cross and the next place.
 
-**The whole game, eleven months.** The long game gives every plant its own $190 lamp today. With one SP-200 for four plants in a tent (the average light stays 0.80), a plant's gear falls from $235 to $72.50. Played 40 times for each kind of player, on the same seeds:
+**The whole game, eleven months.** Until step 2 the long game gave every plant its own $190 lamp. With one SP-200 for four plants in a tent (the average light is 0.79, against 0.80 before), a plant's gear falls from $235 to $72.50. Played again for step 2, on 24 December 2026, 40 times for each kind of player, on the same seeds. Each cell is a lamp for every plant, then shared lamps, both with the rules of that day:
 
 | Player | Car, by day | First hire | Money kept |
 | --- | --- | --- | --- |
-| Careful | 41.5, now 37 | none | $90,198, now $96,037 |
-| Steady | 53.5, now 47 | 153, now 143 | $130,314, now $139,252 |
-| Hustler | 51, now 40.5 | 119, now 105.5 | $56,601, now $54,178 |
-| Grower | 41.5, now 38.5 | none | $103,135, now $172,744 |
+| Careful | 41.5, now 38 | none | $90,868, now $97,862 |
+| Steady | 56, now 48.5 | 159, now 137.5 | $142,606, now $161,564 |
+| Hustler | 46.5, now 40 | 118.5, now 109 | $72,169, now $78,306 |
+| Grower | 41.5, now 37.5 | none | $103,215, now $170,442 |
 
-Nothing breaks. The one to watch is the Grower, 240 plants and few customers, who keeps two thirds more. At $101 a plant (a $159 tent and a $229 lamp) they still keep $155,093. That is a later stage's question, for the job that changes the tool in step 2.
+The one to watch is the Grower, 240 plants and few customers, who keeps two thirds more. At $102 a plant (a $159 tent and a $229 lamp) they still keep $164,464, against $170,195 at today's prices (100 games each). That is a later stage's question. The other is the Hustler, who in 12 of 40 games sells nothing in the last four weeks, against 8 before, mostly because the player in the script never takes seed money out of the bank.
 
 **What these sums can't say:** they don't count taps, and no robot has yet grown in three pots at once. Offering a customer less, haggling, and jars that go stale aren't in them. Stale jars would make the tent pay sooner. The ledger moves money in weekly averages. Step 12 plays it for real.
 
@@ -235,10 +236,10 @@ Smallest first, each one playable or testable alone. **R** is rules, **P** is pa
 
 | | Step | Files | Done when |
 | --- | --- | --- | --- |
-| 1 R | **Light by place.** One new function; nobody calls it yet | `Plugins/FeloniousSim`: new `Growing/GrowLights.h` and `.cpp`, `Tests/GrowLightsTests.cpp`. `Tools/speed/models.csv` | The table of shares above comes out of a test. Under the lamp it equals today's rule exactly |
-| 2 R | **The places and the numbers** | a new table `DT_GrowSpots` in `Data/Growing`, with its row struct, `DT_Equipment.csv` and `EquipmentRow.h`, `Tools/check-data.py`, `Tools/check-structs.py`, `Data/README.md`, `Data/row-structs.md`, `Tools/balance/LongGame.cpp` and `LongGameWorld.h` | The checks refuse a place that isn't in the closet or the tent. The long game is played again with shared lamps |
-| 3 R | **Regulars order bigger bags** ([the rule](#regulars-order-bigger-bags)). [Val](cheap-buyer-and-offers.md#building-it-small-pull-requests-smallest-first) comes on her own steps | `Economy/EconomyModel` and `EconomyDataRows`, their tests, the save's part for each regular ([PC6](save-plan.md#the-order-the-save-changes-merge-in)), `DT_Customers.csv`, `DT_PackageSizes.csv`, `DT_GameRules.csv`. Then the text and the bigger bag on the page: `Tools/prototype/core`, `web/phone.js`, as a second pull request | Two fair bags in a row bring a text for the next size, a noticed thin one goes back a size, and the weeks in the table above come out within a tenth. An ounce of Loud bud fetches half as much again as an ounce of Good. Before day 15 nothing changes |
-| 4 R | **A list of pots, with one in it.** Nothing looks different | `Tools/prototype/core`: `Game.h`, `World.h`, `Game.cpp`, `GameView.cpp`, `GameSave.cpp`; `interface.md`; `build/robot.mjs`; a game in `build/old-saves`. Web4 in the save plan | Every old save opens, and 100 robot runs give the same money as before |
+| 1 R | **Light by place.** *Built.* One new function; nobody calls it yet | `Plugins/FeloniousSim`: new `Growing/GrowLights.h` and `.cpp`, `Tests/GrowLightsTests.cpp`. `Tools/speed/models.csv` | The table of shares above comes out of a test. Under the lamp it equals today's rule exactly |
+| 2 R | **The places and the numbers.** *Built.* The new table has places for both spaces; only the long game reads it | a new table `DT_GrowSpots` in `Data/Growing`, with its row struct, `DT_Equipment.csv` and `EquipmentRow.h`, `Tools/check-data.py`, `Tools/check-structs.py`, `Data/README.md`, `Data/row-structs.md`, `Tools/balance/LongGame.cpp` and `LongGameWorld.h` | The checks refuse a place that isn't in the closet or the tent. The long game is played again with shared lamps |
+| 3 R | **Regulars order bigger bags** ([the rule](#regulars-order-bigger-bags)). *The rule by itself is built (`Economy/BiggerBags.h`), nobody calls it yet.* [Val](cheap-buyer-and-offers.md#building-it-small-pull-requests-smallest-first) comes on her own steps | `Economy/EconomyModel` and `EconomyDataRows`, their tests, the save's part for each regular ([PC6](save-plan.md#the-order-the-save-changes-merge-in)), `DT_Customers.csv`, `DT_PackageSizes.csv`, `DT_GameRules.csv`. Then the text and the bigger bag on the page: `Tools/prototype/core`, `web/phone.js`, as a second pull request | Two fair bags in a row bring a text for the next size, a noticed thin one goes back a size, and the weeks in the table above come out within a tenth. An ounce of Loud bud fetches half as much again as an ounce of Good. Before day 15 nothing changes |
+| 4 R | **A list of pots, with one in it.** *Built.* Nothing looks different | `Tools/prototype/core`: `Game.h`, `World.h`, `Game.cpp`, `GameView.cpp`, `GameSave.cpp`; `interface.md`; `build/robot.mjs`; a game in `build/old-saves`. Web4 in the save plan | Every old save opens, and 100 robot runs give the same money as before |
 | 5 R | **Three pots, two lamps, owned gear.** Commands say which pot and which lamp | The same core files, `Day/DayModel` for the morning's words about more than one plant, `Saving/SaveSections` for the lamps (PC7 in the save plan), a new example in `Tests/Fixtures/SaveRanges` | The robot grows three pots, saves and loads mid-grow, and the harvests match the table above within a tenth |
 | 6 P | **The closet with room for three** | `Tools/browser-art/closet.py`, `closet_things.py`; `web/pictures`; `web/light.js` (it draws six lights at most and two lamps need seven) | The new pictures look right with one pot too, at every hour |
 | 7 P | **Three pots on the page** | `web/closet.js`, `closetstage.js`, `closet.css`, `liveplant.js`, `main.js`, `goals.js` | Each pot can be tapped, watered and cut on a small phone. Three ripe plants keep a slow phone less than 45% busy (one takes 26%) |

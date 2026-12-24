@@ -1,3 +1,0 @@
-In the browser game, Lenny, Kai and Nadia are at your door as rendered people who move, in place of the flat figures. They turn to you when the door opens, breathe, blink, look around and talk while their line is up. They take the bag, look at it, and look pleased or let down before they walk off. Each has their own pace and habit: Lenny hitches up his groceries, Kai can't leave his phone alone, Nadia checks her watch. [How they're made](../visual-style.md#the-people-at-the-door).
-
-Players: Lenny, Kai and Nadia are real-looking people at your door now. They breathe, look around, talk, and show you what they think of your bag.

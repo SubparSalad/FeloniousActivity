@@ -1,6 +1,6 @@
 # The browser game as a mobile game
 
-*Version 3, 23 December 2026: step 6 is built and measured ([the phone's pace](#the-phones-pace)). Version 2 added [After the fortnight](#after-the-fortnight). Research from the same day; store rules are research, not legal advice.*
+*Version 3.1, 24 December 2026: the strip has [two rescue lines](#the-two-rescue-lines) for a plant that already hangs or is past its best. Version 3: step 6 is built and measured ([the phone's pace](#the-phones-pace)). Version 2 added [After the fortnight](#after-the-fortnight). Research from the same day; store rules are research, not legal advice.*
 
 | | |
 | --- | --- |
@@ -54,7 +54,7 @@ Start from what the player does, feels and risks: **you check in on a plant and 
 | Limited-time events | They need somebody running them every week |
 | Starting over for a bonus ("prestige") | Losing the flat and starting again is already the game's own version of it, and a new run keeps nothing that makes it easier |
 | Helpers that play for you | Crew belongs to the PC game's later versions |
-| Hints that read the plant for you | Reading the plant is the skill. The strip never says "water now" after the first time |
+| Hints that read the plant for you | Reading the plant is the skill. After the first time, the strip only says water [once the leaves hang](#the-two-rescue-lines) |
 | Any reward for using drugs, and any real-world how-to | [Content rules](content-rules.md), and Google's store rule below |
 
 ## The build order
@@ -128,6 +128,19 @@ The cut adds eighteen lines to the strip, for ten lessons. A lesson is one tool'
 - At the two largest text sizes the strip takes up to three lines. Today it takes two, and its longest line already clips on a phone 320 pixels wide.
 
 **What the strip never says twice:** when to water, when to feed, when to take a branch down, when to air a jar, when to cut, when to raise the lamp. It never says at all which packet to plant or what to set the dial to. Those are the game.
+
+#### The two rescue lines
+
+*Built, 24 December 2026.* Somebody who did only what the strip said lost their first plant on day 4, because it had nothing more to say about it. So it speaks once more, when the harm is done and anybody can see it:
+
+| Key | What the strip says | Lights | Shows when |
+| --- | --- | --- | --- |
+| `wilt` | The leaves hang. Fetch the watering can. With the can in hand: Pour until the soil turns dark | The can, then the pot | The soil is pale and the leaves hang 30% of their way down or more. Never over dark soil: leaves hang from too much water too, and then there is only waiting |
+| `late` | The buds are past their best. Harvest | The pot | The plant is past ripe, which its own button says as well: "Harvest (late)" |
+
+- **Late on purpose.** By then growth or strength is lost, so somebody who reads the plant is always ahead of the strip. Played on the first plant: 12.6 g for doing only what it says, 15.3 g for watering when the soil turns pale, and 22.1 g for also moving the lamp and cutting when ripe. It never says when the soil starts to dry or when the buds are ripe.
+- **Their place:** after the door, the texts and the bags with a time on them, and before the lessons, the chores and bed. A plant that starts to hang lives about two days more.
+- **They can come back,** every time it happens. They aren't lessons, so nothing is saved, and neither ticks off what stood there before it.
 
 **Done when,** for the strip in each slice: a test plays scripted first runs and random ones, and fails if two lessons are up together, if one comes back after it was done, if one is up while a caller is at the door, if one is still up after its thing is gone, or if a lesson's line stays up for more than a game day. The table was played twice by random two-week players in a model. The first draft's 20,400 players found nine holes, each closed by a cell in the last column. This draft's 20,520 never had two lessons up together, a lesson back after it was done, or a lesson up with a caller at the door. They found a second set of holes: a step done before its line showed, a jar left open, "first" moments that could never come again, and a waiting line that hid a text or `bed`. Each is closed in rules 3, 4 and 6 above, and those fixes have not been replayed. The model is in the project's files as `learning-design/strip_model_v3.py`.
 
@@ -217,7 +230,7 @@ Even with knocks from noon, one can still fall as late as 9 p.m. Moving every kn
 
 **Assumptions,** each a guess until somebody plays:
 
-- **The action counts.** 72 actions on a cutting day and 30 on a normal one, at 3 seconds each, are an estimate. The grow cycle isn't built yet, so nobody has counted a real day of it. Its design also sized its windows for a 15-minute day: the stem snap is two game hours wide, which is 75 real seconds at 15 and 60 at 12.
+- **The action counts.** 72 actions on a cutting day and 30 on a normal one, at 3 seconds each, are an estimate. The grow cycle's hand work isn't in the game yet (its rules are built), so nobody has counted a real day of it. Its design also sized its windows for a 15-minute day: the stem snap is two game hours wide, which is 75 real seconds at 15 and 60 at 12.
 - **Four minutes** is the build order's line for a first sitting. A typical sitting lasts 3 to 3.5 minutes, so a first sale at 3.1 only just fits one.
 - **A robot knows where everything is.** A new player reads, looks around and taps the wrong thing, so their first sale will come later than a robot's.
 - **The money robots work by the game's clock,** so a shorter day can't hurry them. Their result shows that a shorter day leaves the week's money alone. It can't show whether a thumb keeps up, which is what the action count stands in for.

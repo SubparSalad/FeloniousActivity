@@ -7,17 +7,25 @@
 // drops, the room names one of them, who carries straight on: nothing has to be sent over
 // or loaded.
 
+import { copyOf, newLeg, pastOf, relate } from './copies.js';
 import { seen, touched } from './seen.js';
 
 // The only lines a friend's window may send. Anything else (new, resume, tick, save, truth…)
 // is the host's alone, so a friend can't start a run over or speed the clock up.
-export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
+export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'packet', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
   'offer', 'hold', 'middle', 'count', 'sleep', 'wake', 'letgo', 'saw']);
 
 // The commands whose answer the view already knows, under `can`, so a friend's screens can
 // say no at once. The host's answer is the one that counts.
 const CAN = new Set(['soil', 'seed', 'pour', 'lamp', 'cut', 'clear', 'stash', 'seal', 'accept', 'sleep']);
+
+// Why a line can't work now, as this player's view knows it. Each kind of seed has an answer of its own.
+export function whyNot(view, line) {
+  const [verb, which] = line.split(' ');
+  if (verb === 'seed' && which) return view.packets?.kinds.find((kind) => kind.seed === which)?.can ?? '';
+  return !line.endsWith(' end') && CAN.has(verb) ? view.can?.[verb] : '';
+}
 
 // What only the player who did it should hear or see.
 export const personal = (cue) => cue.cue === 'NameSuggested' || cue.cue === 'JarCount' || (cue.cue === 'Say' && cue.where === 'thought');
@@ -50,7 +58,8 @@ export function fingerprint(view) {
 export function createMember(real, page, {
   hosting: first = false,
   clock = { now: () => performance.now(), every: (fn, ms) => setInterval(fn, ms) },
-  keep = null, // { read(), write(copy), aside(copy), erase() }: this device's copy of the list
+  keep = null, // { read(), write(copy), aside(copy), erase(), saved(), save(copy), setAside(copy, save) }: this device's
+               // copy of the list, and what its save is a copy of (copies.js)
   returning = () => false, // the page is being come back to just now
 } = {}) {
   let wire = null;
@@ -58,7 +67,8 @@ export function createMember(real, page, {
   let term = 0;
   let hosting = false;
   let gone = false;          // another window took this seat: this one does no more
-  let seated = false;        // has a seat in the room, so the copy on this device is this window's to write
+  let inRoom = false;        // the room answers to this window
+  let seated = false;        // and what this device keeps of the run is this window's to write
   let hostSeat = 0;
   let paused = 0;            // the seat that paused the room, or 0
   let shared = false;        // has had company: from then on the rules are told who is who
@@ -70,6 +80,10 @@ export function createMember(real, page, {
   let entries = [];          // [{ lines }]
   let num = 0;               // of the last one
   let run = '';
+  let leg = '';              // the leg of it being played, and the ones before (copies.js)
+  let past = [];
+  let keeping = true;        // as host, this device's save is of this run
+  let settled = '';          // the run the players picked over other copies
   let listTerm = 0;          // the term it was last added to in
 
   // As host.
@@ -78,6 +92,8 @@ export function createMember(real, page, {
   let last = clock.now();
   let owed = 0;              // real time not yet a whole clock step
   let lastCheck = -CHECK_EVERY_MS;
+  const status = { hidden: false, phone: false, willing: true, keep: false }; // what the room picks a host by
+  let picking = false;       // and because the players picked another copy, whatever is ticked here
   let yieldTo = '';          // the room asked for the hosting back: give it at a calm moment
   const jug = new Map();     // seat → { ms, at }: how much pouring a friend may still claim
 
@@ -99,12 +115,44 @@ export function createMember(real, page, {
   function store() {
     kept = clock.now();
     if (!entries.length || !seated) return;
+    keepSave();
     // A copy that got further than the room's (it started again from somebody behind) is
     // set aside, not written over.
     const had = keep?.read();
     if (had && had.run === run && had.num > num) keep.aside?.(had);
-    keep?.write({ run, num, term: listTerm, entries });
+    keep?.write({ run, leg, past, num, term: listTerm, entries });
   }
+
+  // The host's game writes the run's save on its own device. A device that had the hosting
+  // goes on keeping that save when it moves on, or the player who opened the run would be left
+  // with an old one. A save that isn't an earlier part of this run is never written over: it
+  // is left alone, or set aside once the players have picked this one.
+  function keepSave() {
+    if (!keep || !leg || catching || real.view().phase === 'title') return;
+    if (hosting) {
+      if (!keeping || real.takenOver) return;
+    } else {
+      // (A save this device can't say anything about was never offered, so nobody picked over it.)
+      if (!heldHere() && !(settled === run && savedCopy() && setAside())) return;
+      real.follow.keepSave();
+    }
+    if (real.hasSave()) keep.save(copyNow());
+  }
+
+  const copyNow = () => {
+    const { clock: { minute, day }, jar } = real.view();
+    return { leg, past, minute, day, cents: jar.cents };
+  };
+  // What this device's save is a copy of, if it has one.
+  const savedCopy = () => (real.hasSave() ? copyOf(keep?.saved()) : null);
+  // Whether all of this device's save is in the run being played.
+  function heldHere() {
+    if (!real.hasSave()) return true;
+    const had = savedCopy();
+    return Boolean(had) && relate(had, { leg, past, minute: real.view().clock.minute }, real.rules.tuning.CopiesApartMinutes) === 'held';
+  }
+  // False when the device has no room for it: then it has to stay where it is.
+  const setAside = () => Boolean(keep?.setAside(savedCopy(), real.follow.savedText()));
 
   // ---- The list
 
@@ -135,7 +183,7 @@ export function createMember(real, page, {
     const at = page();
     if (!at || real.view().phase === 'title') return;
     if (at.view.phase === 'title') {
-      if (!entered && !hosting) at.game.resume();
+      if (!entered && !hosting && at.open !== 'age') at.game.resume(); // a website asks its age question first
     } else at.take(answer(true, '', changed, cues));
     if (at.view.phase !== 'title') entered = true;
   }
@@ -146,7 +194,9 @@ export function createMember(real, page, {
     if (typeof entry !== 'string') {
       pending = [entry];
       fresh = true;
-      run = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+      run = newLeg();
+      leg = run;
+      keeping = true;
     } else add(pending, entry === `tick ${STEP_MS}` ? `ticks ${STEP_MS} 1` : entry);
   }
 
@@ -155,7 +205,7 @@ export function createMember(real, page, {
   function flush(by = seat, answers = 0) {
     if (!hosting || !term || !wire || (!pending.length && !answers)) return;
     const did = { t: 'did', term, lines: pending, seat: by, n: answers, paused };
-    if (fresh) Object.assign(did, { fresh, run });
+    if (fresh) Object.assign(did, { fresh, run, leg, past });
     if (clock.now() - lastCheck >= CHECK_EVERY_MS) {
       did.check = fingerprint(real.view());
       lastCheck = clock.now();
@@ -271,14 +321,36 @@ export function createMember(real, page, {
     }
   }
 
+  // Continue, from this device's save.
+  function reopen() {
+    const from = savedCopy();
+    const reply = real.resume();
+    if (reply.ok) past = pastOf(from, real.view().clock.minute);
+    return reply;
+  }
+
   const stalled = () => friends() > 0 && (wire?.quiet?.() ?? 0) > real.rules.tuning.HostPauseMs;
 
   function takeOver(msg) {
+    if (msg.open) { openCopy(msg); return; }
     if (msg.num !== num || catching) {
       wire.send({ t: 'failed', term: msg.term });
       if (msg.num !== num) follow(true);
       return;
     }
+    lead(msg);
+    const playing = real.view().phase !== 'title';
+    // The host's game writes its save over what is here.
+    keeping = !keep || !playing || heldHere() || setAside();
+    if (keeping) real.follow.takeOver();
+    if (msg.fork && playing) {
+      past = pastOf({ leg, past }, real.view().clock.minute);
+      leg = newLeg();
+    }
+    wire.send({ t: 'ready', term, leg, past });
+  }
+
+  function lead(msg) {
     hosting = true;
     term = msg.term;
     hostSeat = seat;
@@ -290,9 +362,33 @@ export function createMember(real, page, {
     shared = true;
     waiting.clear();
     real.follow.record(record);
-    real.follow.takeOver();
-    wire.send({ t: 'ready', term });
     events.push({ what: 'hosting', term, num });
+  }
+
+  // The players picked this device's copy: host, and open it for everybody.
+  function openCopy(msg) {
+    lead(msg);
+    const reply = reopen();
+    if (!reply.ok) {
+      wire.send({ t: 'failed', term });
+      follow(true);
+      return;
+    }
+    num = msg.num;
+    catching = false;
+    paused = 0;
+    wire.send({ t: 'ready', term });
+    const all = started({ ...reply, changed: Object.keys(real.view()) });
+    const at = page();
+    if (at?.view.phase === 'title') at.game.resume();
+    else at?.take(all);
+  }
+
+  // Tells the room what has changed about this window: see statusOf in room.js.
+  function say(part) {
+    Object.assign(status, part);
+    if ((status.keep || part.willing) && !picking) yieldTo = '';
+    if (inRoom) wire.send({ t: 'status', ...status });
   }
 
   // ---- Following
@@ -300,8 +396,11 @@ export function createMember(real, page, {
   // Stops being the host. `rebuild`: this game may have played lines the room never
   // numbered, so it is played again from the room's list.
   function follow(rebuild) {
+    if (status.keep) say({ keep: false }); // it was for as long as this window hosted
+    if (hosting && seated) keepSave();     // the save here is of this run
     hosting = false;
     yieldTo = '';
+    picking = false;
     pending = [];
     fresh = false;
     real.follow.record(null);
@@ -321,7 +420,7 @@ export function createMember(real, page, {
     if (msg.num !== num + 1 && !msg.fresh) { ask(); return; }
     const changed = new Set();
     const cues = [];
-    if (msg.fresh) { entries = []; run = msg.run; }
+    if (msg.fresh) opened(msg);
     for (const line of msg.lines) {
       const reply = playLine(line);
       const by = /^as (\d) /.exec(line)?.[1];
@@ -342,13 +441,22 @@ export function createMember(real, page, {
     show([...changed], cues);
   }
 
+  // Another run, or another copy of it, is being played from here on.
+  function opened(msg) {
+    entries = [];
+    run = msg.run;
+    leg = msg.leg;
+    past = msg.past ?? [];
+    if (msg.settled) settled = run;
+  }
+
   // The room's whole list: play it from the start.
   function take(msg) {
     catching = false;
     if (!msg.entries.length) return;
+    opened(msg);
     entries = msg.entries.map(({ lines, paused: at }) => ({ lines, paused: at }));
     num = msg.num;
-    run = msg.run;
     listTerm = msg.term;
     paused = msg.entries.at(-1)?.paused ?? 0;
     if (!entries.length) return;
@@ -372,7 +480,9 @@ export function createMember(real, page, {
 
   function onMessage(msg) {
     if (msg.t === 'welcome') {
+      inRoom = true;
       seated = true;
+      wire.send({ t: 'status', ...status }); // it may have changed since the hello
       seat = msg.seat;
       waiting.clear();
       catching = false;
@@ -392,6 +502,7 @@ export function createMember(real, page, {
       shared ||= friends() > 0;
       hostSeat = msg.host;
       if (hosting && msg.term > term && msg.host !== seat) follow(true);
+      if (!hosting && msg.leg) ({ leg, past } = msg);
       term = Math.max(term, msg.term);
       seatThem();
       if (hosting && paused && !friends()) pause(0); // alone again, the screen's own pause is enough
@@ -402,12 +513,14 @@ export function createMember(real, page, {
       hostSeat = 0;
       waiting.clear(); // what wasn't answered didn't happen
     } else if (msg.t === 'host') takeOver(msg);
-    else if (msg.t === 'ask') { if (hosting && msg.term === term) yieldTo = msg.to; }
+    else if (msg.t === 'ask') { if (hosting && msg.term === term && (!status.keep || msg.pick)) { yieldTo = msg.to; picking = Boolean(msg.pick); } }
+    else if (msg.t === 'open') { if (hosting && real.view().phase === 'title') page()?.game.resume(); }
+    else if (msg.t === 'settled') settled = msg.run;
     else if (msg.t === 'give') {
       // A room that started again wants this copy. Play it afresh, so this game is it.
       follow(false);
       replay(entries);
-      wire.send({ t: 'history', entries, num, run });
+      wire.send({ t: 'history', entries, num, run, leg, past });
       show(Object.keys(real.view()), []);
     } else if (msg.t === 'history') { if (!hosting) take(msg); }
     else if (msg.t === 'cmd') { if (hosting) run_(msg); }
@@ -416,9 +529,17 @@ export function createMember(real, page, {
       const line = waiting.get(msg.n) || '';
       waiting.delete(msg.n);
       if (!line.startsWith('saw ')) refused(line, msg.why); // the player asked for nothing
-    } else if (msg.t === 'replaced') { gone = true; seated = false; follow(false); } // another window has this seat
-    else if (msg.t === 'full' || msg.t === 'oldbuild') seated = false;
-    else if (msg.t === 'alive') wire.send({ t: 'here' }); // a hidden window still answers
+    } else if (msg.t === 'knocking' || msg.t === 'notin' || msg.t === 'removed') { // outside: not this window's run
+      inRoom = false;
+      seated = false;
+      if (hosting) follow(false);
+    } else if (msg.t === 'replaced') { gone = true; inRoom = false; seated = false; follow(false); } // another window has this seat
+    else if (msg.t === 'full' || msg.t === 'oldbuild') {
+      inRoom = false;
+      seated = false;
+      if (hosting) follow(false);
+    }
+    else if (msg.t === 'alive') wire.send({ t: 'here', ping: msg.ping }); // a hidden window still answers
     for (const hear of listeners) hear(msg);
   }
 
@@ -439,7 +560,7 @@ export function createMember(real, page, {
     // What the page says by itself on being come back to is the host's to say: a friend
     // stepping back must not end everybody's night.
     if (verb === 'back' || (line === 'wake' && returning())) return answer(true);
-    const no = !line.endsWith(' end') && CAN.has(verb) ? mine().can?.[verb] : '';
+    const no = whyNot(mine(), line);
     if (no) return answer(false, no);
     // A screen that asks again on every redraw is asked once.
     if ((verb === 'read' || verb === 'letgo' || verb === 'saw') && [...waiting.values()].includes(line)) return answer(true);
@@ -461,6 +582,7 @@ export function createMember(real, page, {
     if (reply.ok) {
       seatThem(true);
       flush();
+      keepSave();
     }
     return shown({ ...reply, view: real.view() });
   }
@@ -482,7 +604,10 @@ export function createMember(real, page, {
     hasSave: own('hasSave', false),
     newGame: (options) => {
       if (!hosting) return enter();
-      return stalled() ? answer(false, 'NoHost') : started(real.newGame(options));
+      if (stalled()) return answer(false, 'NoHost');
+      const reply = real.newGame(options);
+      if (reply.ok) past = [];
+      return started(reply);
     },
     // With friends in the room the run never stopped, so Continue only walks back in: loading
     // the save would take what everybody is doing out of their hands.
@@ -490,11 +615,14 @@ export function createMember(real, page, {
       if (!hosting) return enter();
       if (stalled()) return answer(false, 'NoHost');
       if (!real.takenOver && ['awake', 'summary'].includes(real.view().phase)) return answer(true, '', Object.keys(real.view()));
-      return started(real.resume());
+      return started(reopen());
     },
     importSave: (text) => {
       if (!hosting) return enter();
-      return stalled() ? answer(false, 'NoHost') : started(real.importSave(text));
+      if (stalled()) return answer(false, 'NoHost');
+      const reply = real.importSave(text);
+      if (reply.ok) past = [];
+      return started(reply);
     },
     exportSave: own('exportSave', ''),
     savedNumbers: own('savedNumbers', {}),
@@ -514,7 +642,7 @@ export function createMember(real, page, {
 
   // The copy this device kept, for a room that has started again.
   const saved = keep?.read();
-  if (saved) ({ entries, num, run, term: listTerm } = saved);
+  if (saved) ({ entries, num, run, leg = '', past = [], term: listTerm } = saved);
   if (first) { hosting = true; real.follow.record(record); }
 
   return {
@@ -526,8 +654,18 @@ export function createMember(real, page, {
     listen: (fn) => listeners.push(fn),
     // What this window says when it knocks: what it holds of the run.
     holds: () => (entries.length ? { run, num, term: listTerm } : null),
+    // And what the save on this device is a copy of, for the players to choose between.
+    copy: savedCopy,
+    pick: (which) => wire.send({ t: 'pick', seat: which }),
     keep: store,
+    status: () => ({ ...status }),
+    say,
     takeover: () => wire.send({ t: 'takeover' }),
+    // False when this window is still outside, and says its name as it knocks.
+    rename: (name) => {
+      if (inRoom) wire.send({ t: 'name', name });
+      return inRoom;
+    },
     seat: () => seat,
     paused: () => paused,
     hosting: () => hosting,
