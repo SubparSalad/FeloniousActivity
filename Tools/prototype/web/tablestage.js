@@ -16,7 +16,7 @@ import room from './pictures/table-room.js';
 import dayThings from './pictures/table-things-day.js';
 import duskThings from './pictures/table-things-dusk.js';
 import nightThings from './pictures/table-things-night.js';
-import { PICTURES, calm, loadSheet, make, openStage, sharedStyles, sprite, styles } from './stage.js';
+import { PICTURES, calm, loadSheet, make, openStage, sharedStyles, sprite } from './stage.js';
 import { BAG_Y, TRAY_AT, bagPiles, onTable, pileSpots, trayPlaces } from './table.js';
 import { capital, escapeHtml } from './words.js';
 
@@ -26,6 +26,7 @@ const HOURS = { day: 'day', orange: 'dusk', dark: 'night' }; // the view's word 
 export const hourOf = (window) => HOURS[window] || 'night';
 
 const DUSK_MS = 2600;                  // how long one time of day takes to become the next
+const RETRY_MS = 5000;                 // a picture that didn't come is asked for again after this, then after longer
 const BAG_AT = [170, BAG_Y];           // where the bag was rendered: the first pile's place
 const CAN_FOOT = [48, 412];            // where the can stands (table.py's SPOTS), for it to rock on
 const JAR_FULL = 8;                    // grams that fill the stash jar, as art.js draws it
@@ -137,13 +138,24 @@ async function thingsSheet(hour) {
   return sheet;
 }
 
+// stage.js's styles() goes on even when a stylesheet can't be had. Without table.css the words would
+// land anywhere and things that have gone would stay, so this one waits for it.
+const ownStyles = () => new Promise((resolve, reject) => {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = new URL('./table.css', import.meta.url).href;
+  link.onload = () => resolve();
+  link.onerror = () => { link.remove(); reject(new Error("table.css didn't load")); };
+  document.head.appendChild(link);
+});
+
 // `stage` is the table's own record of its pictures, which table.js made with nothing in it:
 // { node, ready, update(ui), whenReady() }. This fills it in. `ready` turns true when what it was
 // told to show is on the screen, and whenReady() is called for that.
 export async function createTableStage(stage) {
   const { node } = stage;
   try {
-    await Promise.all([sharedStyles, styles('table.css')]);
+    await Promise.all([sharedStyles, ownStyles()]);
     const built = build(node);
     const loaded = new Map(); // hour -> its two pictures, on their way or here
     const pictures = (hour) => {
@@ -160,10 +172,13 @@ export async function createTableStage(stage) {
     };
     let wanted = '';
     let ui = null;
+    let wait = RETRY_MS;
     const want = (hour) => {
       wanted = hour;
       pictures(hour).then((got) => {
-        if (wanted !== hour) return;
+        // The first pictures to come go up even if the hour has moved on: the hour wanted now follows them.
+        if (wanted !== hour && built.hung()) return;
+        wait = RETRY_MS;
         const first = !built.hung();
         built.hang(got, hour, !first && !calm() && !node.classList.contains('away'));
         built.show(ui);
@@ -172,10 +187,11 @@ export async function createTableStage(stage) {
         requestAnimationFrame(() => requestAnimationFrame(() => { stage.ready = true; stage.whenReady(); }));
         rest(hour);
       }).catch(() => {
-        // No pictures at all: the drawing stays. Without a later hour's, the last one stays up.
-        if (built.hung() || wanted !== hour) return;
-        node.remove();
-        stage.update = () => {};
+        // A dropped line: what is up stays (the drawing, or the last hour's pictures), and this hour
+        // is asked for again in a while, the next time the table is drawn after that.
+        if (wanted !== hour) return;
+        setTimeout(() => { if (wanted === hour) wanted = ''; }, wait);
+        wait = Math.min(wait * 2, RETRY_MS * 12);
       });
     };
     stage.update = (next) => {
