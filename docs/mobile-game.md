@@ -1,6 +1,6 @@
 # The browser game as a mobile game
 
-*Version 3.1, 24 December 2026: the strip has [two rescue lines](#the-two-rescue-lines) for a plant that already hangs or is past its best. Version 3: step 6 is built and measured ([the phone's pace](#the-phones-pace)). Version 2 added [After the fortnight](#after-the-fortnight). Research from the same day; store rules are research, not legal advice.*
+*Version 3.2, 24 December 2026: [a quiet room has thoughts](#thoughts-in-a-quiet-room). Version 3.1: the strip has [two rescue lines](#the-two-rescue-lines) for a plant that already hangs or is past its best. Version 3: step 6 is built and measured ([the phone's pace](#the-phones-pace)). Version 2 added [After the fortnight](#after-the-fortnight). Research from the same day; store rules are research, not legal advice.*
 
 | | |
 | --- | --- |
@@ -141,6 +141,17 @@ The cut adds eighteen lines to the strip, for ten lessons. A lesson is one tool'
 - **Late on purpose.** By then growth or strength is lost, so somebody who reads the plant is always ahead of the strip. Played on the first plant: 12.6 g for doing only what it says, 15.3 g for watering when the soil turns pale, and 22.1 g for also moving the lamp and cutting when ripe. It never says when the soil starts to dry or when the buds are ripe.
 - **Their place:** after the door, the texts and the bags with a time on them, and before the lessons, the chores and bed. A plant that starts to hang lives about two days more.
 - **They can come back,** every time it happens. They aren't lessons, so nothing is saved, and neither ticks off what stood there before it.
+
+#### Thoughts in a quiet room
+
+*Built, 24 December 2026.* Every morning before the first text, and on an afternoon with nobody due, the strip had nothing to ask and nothing happened for up to 88 seconds. Now your character thinks something, in the box where they already speak: "Somebody downstairs is sawing something. I've decided it's wood."
+
+- **When:** after 20 seconds in which nothing could be seen or heard. Something you do holds a thought back for 8 seconds, so it doesn't talk over your hands. Both numbers are in [`tuning.csv`](../Tools/prototype/tuning.csv).
+- **Never while something waits for you:** the closet, soil or seed on day 1, a text you haven't read, a knock or a caller, the scissors, a batch to name, or the bed once it lights up.
+- **Each line once in a run,** in the order of the table, with its own lines for the morning, the afternoon and the evening. When a part of the day has none left, it is silent. Most are gone in the first days, which is when a new player wonders whether anything is happening.
+- **It changes nothing else.** It rolls no dice and gives no advice. Eighteen robot sittings gave the same money, sales and plants with and without it.
+
+The words are in `DT_Barks`: [what a line may say](../Data/Story/README.md#lines-for-a-quiet-room). The longest silence in the first ten minutes went from 88 seconds to 21.
 
 **Done when,** for the strip in each slice: a test plays scripted first runs and random ones, and fails if two lessons are up together, if one comes back after it was done, if one is up while a caller is at the door, if one is still up after its thing is gone, or if a lesson's line stays up for more than a game day. The table was played twice by random two-week players in a model. The first draft's 20,400 players found nine holes, each closed by a cell in the last column. This draft's 20,520 never had two lessons up together, a lesson back after it was done, or a lesson up with a caller at the door. They found a second set of holes: a step done before its line showed, a jar left open, "first" moments that could never come again, and a waiting line that hid a text or `bed`. Each is closed in rules 3, 4 and 6 above, and those fixes have not been replayed. The model is in the project's files as `learning-design/strip_model_v3.py`.
 
