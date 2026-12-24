@@ -123,7 +123,8 @@ A job already running when this page merges (the police job and the queue behind
 | 36, 37 | Val, the cheap buyer, and one spare | [The cheap buyer](cheap-buyer-and-offers.md), step 4a |
 | 68, 69 | What happened while you were away, and one spare | Offline rules. Its branch took 67, which is the investigator now |
 | 71 to 79 | Kept for the police and deputy side, as 41 to 49 are for heat (*assumption*) | |
-| 80 to 99 | The pool for a system that isn't on this page | See [the pool](#a-feature-that-isnt-here) |
+| 80, 81 | The story: the scenes played and where each is, and what regulars have told you (80, built). One spare | The story's scene player |
+| 82 to 99 | The pool for a system that isn't on this page | See [the pool](#a-feature-that-isnt-here) |
 | 200 to 203, 250, 777 | Never. The tests use them as kinds no game knows | |
 | 1000 to 1899 | "Must know": a feature's own kind plus 1000 | Part 6 of the rule |
 | 1900 | The crew run: its name, its members' keys and how far its messages go. "Must know", so no game opens a friends' run as a solo one | Friends, step 3 |

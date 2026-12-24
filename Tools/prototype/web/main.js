@@ -5,15 +5,12 @@
 // would know: what you hold, where you stand, and which screen is up.
 
 import { loadCore } from './core.js';
-import { focused, namingThePot, tallestCm } from './pots.js';
+import { focused, namingThePot, tallestCm, secondPlanted, lampsOf } from './pots.js';
 import { createRoom } from './room.js';
 import { createCloset } from './closet.js';
 import { createTable } from './table.js';
 import { createDoor } from './door.js';
 import { createBed } from './bed.js';
-import { createBook } from './book.js';
-import { createPhone } from './phone.js';
-import { createStation } from './station.js';
 import { createTrim } from './trim.js';
 import * as cards from './cards.js';
 import { createBud } from './bud.js';
@@ -24,7 +21,6 @@ import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
 import { eveningOf, GROWN_INTO, isMorning, overnight } from './morning.js';
 import { dropIn, noteWrote, textDue } from './away.js';
 import { createSettings, store } from './settings.js';
-import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
 import { forgiveScrolls, setHtml } from './dom.js';
 import { reasonText } from './words.js';
@@ -32,6 +28,7 @@ import { createParts } from './registry.js';
 import { createHand } from './hand.js';
 import partMakers from './parts.js'; // made when the page is built, from the files in parts/
 import { createCover } from './cover.js';
+import { laterScreen } from './later.js';
 import { clearDrafts } from './drafts.js';
 
 const $ = (id) => document.getElementById(id);
@@ -98,7 +95,8 @@ function take(reply) {
   whole = reply.view || whole;
   // The scissors are on one pot's plant, and a page opened again starts on the first.
   if (whole.trim?.open && whole.trim.pot) page.pot = whole.trim.pot;
-  view = focused(whole, page.pot);
+  view = focused(whole, page.pot, page.lamp);
+  if (secondPlanted(before, view)) toast('The outside pot gets less light', 3200);
   const ours = !core.takenOver; // a tab the run has left keeps nothing of it
   parts.tell('view', before, view);
   if (before.phase === 'awake' && view.phase === 'summary') { // a night passed, in bed or on your feet
@@ -278,6 +276,7 @@ function callTo(place, ms = 6000) {
 
 let lampSent = 0;
 let lampWanted = null; // where the hand has the lamp, while it moves
+const lampLine = (cm) => `lamp ${cm.toFixed(1)}${page.lamp && page.lamp !== 'Lamp1' ? ` ${page.lamp}` : ''}`;
 
 const game = {
   settings,
@@ -307,7 +306,7 @@ const game = {
   focusPot(key) {
     if (page.pot === key) return;
     page.pot = key;
-    view = focused(whole, key);
+    view = focused(whole, key, page.lamp);
     draw();
   },
   fillPot() { if (this.done(send('soil'), 'Soil')) page.held = ''; draw(); },
@@ -333,19 +332,21 @@ const game = {
   },
   pourEnd() { page.pouring = false; sound.pouring(false); send('pour end'); draw(); },
 
-  lamp(cm, now = false) {
+  // `key` is which of a pair; the one in hand is what view.lamp speaks of (pots.js).
+  lamp(cm, now = false, key = 'Lamp1') {
+    if (page.lamp !== key) { page.lamp = key; view = focused(whole, page.pot, key); }
     // The game stops the lamp on top of the plant, so the hand stops there too: no chain ticks past it.
     lampWanted = Math.max(rules.tuning.LampMinCm, tallestCm(view), cm);
     lampWanted = Math.min(rules.tuning.LampMaxCm, lampWanted);
     const time = performance.now();
     if (!now && time - lampSent < LAMP_SEND_MS) return;
-    if (Math.round(lampWanted / rules.tuning.LampStepCm) !== Math.round(view.lamp.heightCm / rules.tuning.LampStepCm)) sound.play('ChainTick');
+    if (Math.round(lampWanted / rules.tuning.LampStepCm) !== Math.round((lampsOf(view).find((one) => one.key === key) || view.lamp).heightCm / rules.tuning.LampStepCm)) sound.play('ChainTick');
     lampSent = time;
-    send(`lamp ${lampWanted.toFixed(1)}`);
+    send(lampLine(lampWanted));
   },
   lampEnd() {
     if (lampWanted === null) return; // only touched, not moved
-    send(`lamp ${lampWanted.toFixed(1)}`);
+    send(lampLine(lampWanted));
     lampWanted = null;
     send('lamp end');
   },
@@ -410,7 +411,7 @@ const game = {
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   // Its pace is the setting's, as it stands now, and stays the run's from then on.
-  newRun(numbers, breeding, pots) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, breeding, pots, phone: settings.get('PhonePace') })); },
+  newRun(numbers, breeding, pots, lamps) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, breeding, pots, lamps, phone: settings.get('PhonePace') })); },
   resume() { start(() => core.resume(), null, true); },
   paste(text) { start(() => { const reply = core.importSave(text); if (reply.ok) clearDrafts(); return reply; }); },
   lastRun: () => store.read(LAST_RUN),
@@ -748,10 +749,19 @@ async function boot() {
     onSpot: () => { if (open && screens[open].region === 'room') game.close(); draw(); },
     onUse: (what) => { if (what === 'refused') sound.play('Refuse'); },
   });
+  // Screens no title needs: fetched at the first touch (later.js), and listed in build/first-touch.mjs.
+  const full = { region: 'full', pauses: true };
+  const inRoom = { region: 'room' };
+  const menus = () => import('./menus.js');
   screens = {
     title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game), morning: cards.createMorning(game),
-    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game), book: createBook(game),
-    sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game), bud: createBud(game),
+    eviction: cards.createEviction(game), pause: cards.createPause(game), trim: createTrim(game), bud: createBud(game),
+    settings: laterScreen(app, menus, (made) => made.createSettingsScreen(game), full),
+    playtest: laterScreen(app, menus, (made) => made.createPlaytest(game), full),
+    sliders: laterScreen(app, () => import('./sliders.js'), (made) => made.createSliders(game), full),
+    book: laterScreen(app, () => import('./bookscreen.js'), (made) => made.createBook(game), full),
+    phone: laterScreen(app, () => import('./phone.js'), (made) => made.createPhone(game), inRoom, ['toPrice']),
+    station: laterScreen(app, () => import('./station.js'), (made) => made.createStation(game), inRoom, ['bagSealed']),
   };
   for (const [name, how] of Object.entries(TRAITS)) Object.assign(screens[name], how);
   Object.assign(screens, parts.claimed('screens', Object.keys(screens)));

@@ -10,4 +10,4 @@ these picks, so nothing waits on this.
 | Who puts the words into the line | **Unreal's Format Text,** from the values the picker hands over | The translation plan says so | **The picker itself:** simpler, but plurals and French break |
 | A wary or loyal regular who has wary or loyal lines | **Only those lines,** and the plain ones when there are none | What `Data/Story/README.md` says | **Mix them** with the plain ones |
 
-Not built here: playing the scripted conversations (`DT_StoryScenes`) and telling the `Personal` lines in order.
+Playing the scripted conversations and telling the `Personal` lines in order came after: see [story-scenes.md](story-scenes.md).

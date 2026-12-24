@@ -12,11 +12,13 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const check = (true_, what) => { if (!true_) throw new Error(what); };
 const read = (file) => readFileSync(join(folder, file), 'utf8');
 const cards = read('cards.js');
-const screen = (name) => {
-  const from = cards.indexOf(`export function ${name}(`);
-  check(from >= 0, `cards.js has no ${name}, so this test can't find that screen`);
-  const next = cards.indexOf('export function', from + 1);
-  return cards.slice(from, next < 0 ? cards.length : next);
+const menus = read('menus.js'); // settings and the testers' page
+const screen = (name, file = 'cards.js') => {
+  const code = file === 'menus.js' ? menus : cards;
+  const from = code.indexOf(`export function ${name}(`);
+  check(from >= 0, `${file} has no ${name}, so this test can't find that screen`);
+  const next = code.indexOf('export function', from + 1);
+  return code.slice(from, next < 0 ? code.length : next);
 };
 
 const TOOLS = /data-act="(sliders|playtest|testers)"|open\('(sliders|playtest)'\)/;
@@ -35,6 +37,6 @@ const { aboutPage } = await import(pathToFileURL(join(folder, 'about.js')).href)
 const about = aboutPage(false);
 check(about.includes('data-act="testers"'), 'Settings, About has no way to the testers\' tools');
 check(!WORDS.test(about), `Settings, About uses a testers' word: ${about.match(WORDS)?.[0]}`);
-check(cards.includes("testers: () => game.open('playtest')"), 'The button on Settings, About opens nothing');
-check(screen('createPlaytest').includes('data-act="sliders"'), 'The testers\' page no longer opens the Sandbox');
+check(menus.includes("testers: () => game.open('playtest')"), 'The button on Settings, About opens nothing');
+check(screen('createPlaytest', 'menus.js').includes('data-act="sliders"'), 'The testers\' page no longer opens the Sandbox');
 console.log('  ✓ Settings, About leads to them, and the page there opens the Sandbox');

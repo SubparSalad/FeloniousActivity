@@ -7,8 +7,9 @@
 //    zipped, as a server sends it.
 // 2. Time to the title screen: a few first visits on a slow phone connection with a slow
 //    processor. The middle time counts.
-// 3. What waits for the first touch: music, the close-up drawings and the rendered places
-//    (first-touch.mjs lists those). The page may not ask for any of it before the title screen.
+// 3. What waits for the first touch: music, the close-up drawings, the rendered places and the
+//    screens no title needs (first-touch.mjs lists those). The page may not ask for any of it
+//    before the title screen.
 // 4. Fonts: a browser fetches a whole font for the first letter drawn in it. Only the fonts that
 //    fonts/fonts.json puts with the title may be asked for before the title screen.
 //

@@ -1,6 +1,7 @@
 // The bottle of plant food: it stands in the closet, and a capful from it goes into the can before a
 // pour. The rules decide what that does to the plant (FeedCapfuls); the leaves are how you hear of it.
 
+import { moved } from '../pots.js';
 import { painter } from '../dom.js';
 
 // Where it stands: on the closet floor, right of the pot.
@@ -60,7 +61,8 @@ export default function feed(app) {
           scene.update(root, ui);
           const { view, page } = ui;
           const there = view.closet.opened && view.pot.feeding && page.held !== 'food';
-          paint(root, 'food', there, () => (there ? `<g transform="translate(${AT.x} ${AT.y})">${bottle()}</g>` : ''));
+          const x = AT.x + moved(view, 'food')[0]; // out of a third pot's way
+          paint(root, 'food', [there, x], () => (there ? `<g transform="translate(${x} ${AT.y})">${bottle()}</g>` : ''));
           // A flat drawing over the closet's pictures, so their dark doesn't reach it: with the lamp off
           // it is dimmed by the closet drawing's own filter, the way its timer is (closet.js).
           // Set only when it changes: this runs ten times a second.
@@ -75,7 +77,8 @@ export default function feed(app) {
           // The can says what is in it wherever it can be picked up.
           const named = things.map((t) => (t.id === 'can' && view.pot.capful ? { ...t, name: 'Can with food' } : t));
           if (!page.pouring && page.held !== 'food') {
-            named.push({ id: 'food', name: 'Plant food', box: [AT.x - 14, AT.y - 54, 28, 58], chipAt: [AT.x + 4, AT.y - 58], verb: 'Pick up', mode: 'tap', onTap: () => app.game.pickUp('food') });
+            const x = AT.x + moved(view, 'food')[0];
+            named.push({ id: 'food', name: 'Plant food', box: [x - 14, AT.y - 54, 28, 58], chipAt: [x + 4, AT.y - 58], verb: 'Pick up', mode: 'tap', onTap: () => app.game.pickUp('food') });
           }
           return named;
         },
