@@ -191,6 +191,25 @@ namespace Proto
 		int Bag = 0;          // Price: the number of the bag it is about
 	};
 
+	// One pot, and everything the run holds for it alone. What is not a pot's:
+	//   the lamp's height is a lamp's (FRun::LampCm), and the seeds are the closet's supplies;
+	//   a hand on the can or the scissors is a player's (FRun::Holds, FRun::TrimStartedMs);
+	//   what a harvest remembers goes with its tray (FTray), which outlasts the plant;
+	//   the day's notes (FRun::Today) and the sticker book are the run's. Where the notes say "the
+	//   plant" they still mean one: step 5 of docs/proposals/lamps-and-gear.md teaches the day more.
+	struct FRunPot
+	{
+		std::string Key = PotKey; // its save id, as the session log and the save name it
+		bool bSoil = false;
+		bool bPlanted = false;
+		bool bWatered = false; // this plant has had the can at least once
+		PlantSim::FPlant Plant;
+
+		// The pour in progress into this pot. Whose hand holds the can is FRun::Holds.
+		float PouredShare = 0.f;
+		std::int64_t SincePourMs = 0;
+	};
+
 	// Everything that belongs to one run and one sitting.
 	struct FRun
 	{
@@ -202,12 +221,13 @@ namespace Proto
 
 		// The closet
 		bool bClosetOpened = false;
-		bool bSoil = false;
-		bool bPlanted = false;
-		bool bWatered = false; // this plant has had the can at least once
 		int Seeds = 0;
-		PlantSim::FPlant Plant;
-		float LampCm = 0.f;
+		std::vector<FRunPot> Pots = std::vector<FRunPot>(1); // exactly one for now
+		float LampCm = 0.f; // the lamp's height, not a pot's
+
+		// The pot the player acts on. Only here is it said which one that is.
+		FRunPot& ThePot() { return Pots.front(); }
+		const FRunPot& ThePot() const { return Pots.front(); }
 
 		// The table
 		std::vector<FTray> Trays;
@@ -264,8 +284,6 @@ namespace Proto
 		// Hands still on something: one watering or one lamp move is logged when they let go.
 		// Who holds what is nobody's to keep in a save: it is this sitting's.
 		SeatSim::FHolds Holds; // the can while it pours, the chain, the trim, the scale, the door
-		float PouredShare = 0.f;
-		std::int64_t SincePourMs = 0;
 
 		// The nudges' timers, in real time awake
 		int TeachingStep = -1;

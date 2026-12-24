@@ -563,19 +563,19 @@ namespace Proto
 		}
 		else if (Verb == "look")
 		{
-			if (!R.bPlanted)
+			if (!R.ThePot().bPlanted)
 			{
 				Refuse("NothingPlanted");
 				return true;
 			}
-			Log(SessionSim::PlantChecked(PotKey));
+			Log(SessionSim::PlantChecked(R.ThePot().Key));
 		}
 		else if (Verb == "soil")
 		{
 			Why = WhyNotSoil();
 			if (Why.empty())
 			{
-				R.bSoil = true;
+				R.ThePot().bSoil = true;
 				Saved();
 			}
 		}
@@ -584,13 +584,14 @@ namespace Proto
 			Why = WhyNotSeed();
 			if (Why.empty())
 			{
-				R.Plant = PlantSim::NewPlant(*W.PlantRules);
-				R.bPlanted = true;
-				R.bWatered = false;
+				FRunPot& InPot = R.ThePot();
+				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
+				InPot.bPlanted = true;
+				InPot.bWatered = false;
 				R.Seeds -= 1;
 				DaySim::SeedPlanted(R.Today);
 				R.Stickers.Planted();
-				Log(SessionSim::SeedPlanted(PotKey, W.StrainRow, W.PlantRulesRow));
+				Log(SessionSim::SeedPlanted(InPot.Key, W.StrainRow, W.PlantRulesRow));
 				Saved();
 			}
 		}
@@ -629,9 +630,10 @@ namespace Proto
 			if (Why.empty())
 			{
 				StopPouring();
-				R.bPlanted = false;
-				R.Plant = PlantSim::FPlant();
-				Log(SessionSim::PotCleared(PotKey));
+				FRunPot& InPot = R.ThePot();
+				InPot.bPlanted = false;
+				InPot.Plant = PlantSim::FPlant();
+				Log(SessionSim::PotCleared(InPot.Key));
 				Saved();
 			}
 		}
@@ -667,7 +669,8 @@ namespace Proto
 			return;
 		}
 		std::int64_t Ms = 0;
-		if (!R.bPlanted)
+		FRunPot& InPot = R.ThePot();
+		if (!InPot.bPlanted)
 		{
 			Refuse("NothingPlanted");
 			return;
@@ -680,8 +683,8 @@ namespace Proto
 		Ms = std::min(Ms, static_cast<std::int64_t>(W.Tune("PourSliceMaxMs")));
 		const bool bWasDripping = Held(SeatSim::EThing::Can) && WaterWithPour() > 1.f;
 		SeatSim::Take(R.Holds, SeatSim::EThing::Can, Seat);
-		R.SincePourMs = 0;
-		R.PouredShare += static_cast<float>(W.Tune("PourPotSharePerSecond") * static_cast<double>(Ms) / 1000.0);
+		InPot.SincePourMs = 0;
+		InPot.PouredShare += static_cast<float>(W.Tune("PourPotSharePerSecond") * static_cast<double>(Ms) / 1000.0);
 		if (!bWasDripping && WaterWithPour() > 1.f)
 		{
 			Cue(SimpleCue("PotDrips"));
@@ -694,12 +697,13 @@ namespace Proto
 		{
 			return;
 		}
-		PlantSim::Water(R.Plant, *W.PlantRules, R.PouredShare);
-		Log(SessionSim::Watered(PotKey, R.PouredShare));
+		FRunPot& InPot = R.ThePot();
+		PlantSim::Water(InPot.Plant, *W.PlantRules, InPot.PouredShare);
+		Log(SessionSim::Watered(InPot.Key, InPot.PouredShare));
 		DaySim::Watered(R.Today);
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Can);
-		R.PouredShare = 0.f;
-		R.bWatered = true;
+		InPot.PouredShare = 0.f;
+		InPot.bWatered = true;
 		Saved();
 	}
 
@@ -727,7 +731,7 @@ namespace Proto
 			return;
 		}
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Lamp);
-		Log(SessionSim::LampSet(PotKey, W.Lamp, R.LampCm, true));
+		Log(SessionSim::LampSet(R.ThePot().Key, W.Lamp, R.LampCm, true));
 		Saved();
 	}
 
@@ -763,17 +767,18 @@ namespace Proto
 		Tray.bOnTable = true;
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 		StopPouring(); // somebody else's pour lands on the plant before it is cut
-		if (!PlantSim::Harvest(R.Plant, *W.Strain, *W.PlantRules, Done.Finish, Tray.Batch))
+		FRunPot& InPot = R.ThePot();
+		if (!PlantSim::Harvest(InPot.Plant, *W.Strain, *W.PlantRules, Done.Finish, Tray.Batch))
 		{
 			Refuse("NothingToCut");
 			return;
 		}
 		Tray.HarvestGrams = PlantSim::WeightGrams(Tray.Batch);
 		Tray.Cut = TellsBuds() ? Now() : 0;
-		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
+		Log(SessionSim::Harvested(InPot.Key, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
 		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, R.ProductName);
-		R.bPlanted = false;
-		R.Plant = PlantSim::FPlant();
+		InPot.bPlanted = false;
+		InPot.Plant = PlantSim::FPlant();
 		if (!(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
 			R.Tray = Tray.Key;
@@ -1208,8 +1213,8 @@ namespace Proto
 		}
 		if (Held(SeatSim::EThing::Can))
 		{
-			R.SincePourMs += Ms;
-			if (R.SincePourMs > static_cast<std::int64_t>(W.Tune("PourForgetMs")))
+			R.ThePot().SincePourMs += Ms;
+			if (R.ThePot().SincePourMs > static_cast<std::int64_t>(W.Tune("PourForgetMs")))
 			{
 				StopPouring();
 			}
@@ -1268,24 +1273,28 @@ namespace Proto
 		}
 	}
 
-	// The plant lives an hour under the lamp as it hangs now.
+	// Every plant lives an hour under the lamp as it hangs now.
 	void FGame::HourPassed()
 	{
 		LetGo();
-		if (R.bPlanted)
+		for (FRunPot& InPot : R.Pots)
 		{
-			const std::uint32_t Happened = PlantSim::AdvanceGameHour(R.Plant, *W.Strain, *W.PlantRules, LightNow());
-			Log(SessionSim::PlantHours(PotKey, 1), Now(), 0);
+			if (!InPot.bPlanted)
+			{
+				continue;
+			}
+			const std::uint32_t Happened = PlantSim::AdvanceGameHour(InPot.Plant, *W.Strain, *W.PlantRules, LightNow());
+			Log(SessionSim::PlantHours(InPot.Key, 1), Now(), 0);
 			if ((Happened & PlantSim::Event::StageChanged) != 0)
 			{
-				Log(SessionSim::StageChanged(PotKey, R.Plant.Stage), Now(), 0);
-				if (!R.bAsleep && R.Plant.Stage == PlantSim::EStage::Seedling)
+				Log(SessionSim::StageChanged(InPot.Key, InPot.Plant.Stage), Now(), 0);
+				if (!R.bAsleep && InPot.Plant.Stage == PlantSim::EStage::Seedling)
 				{
 					Cue(SimpleCue("Sprout"));
 				}
 				if (!R.bAsleep)
 				{
-					Cue(FJson().Object().Str("cue", "Stage").Str("stage", StageRow(R.Plant.Stage)).Close().Text());
+					Cue(FJson().Object().Str("cue", "Stage").Str("stage", StageRow(InPot.Plant.Stage)).Close().Text());
 				}
 			}
 			DaySim::PlantHourPassed(R.Today, Happened);
@@ -1293,7 +1302,7 @@ namespace Proto
 			{
 				R.Stickers.Thirsty();
 			}
-			if (!PlantSim::CanHarvest(R.Plant))
+			if (!PlantSim::CanHarvest(InPot.Plant)) // with more pots, only for the one being trimmed
 			{
 				SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 			}
@@ -1660,15 +1669,15 @@ namespace Proto
 		{
 			Step = 0;
 		}
-		else if (!R.bSoil)
+		else if (!R.ThePot().bSoil)
 		{
 			Step = 1;
 		}
-		else if (!R.bPlanted)
+		else if (!R.ThePot().bPlanted)
 		{
 			Step = R.Seeds > 0 ? 2 : -1;
 		}
-		else if (!R.bWatered && R.Plant.Stage != PlantSim::EStage::Dead)
+		else if (!R.ThePot().bWatered && R.ThePot().Plant.Stage != PlantSim::EStage::Dead)
 		{
 			Step = 3;
 		}
@@ -1964,14 +1973,15 @@ namespace Proto
 
 	float FGame::PlantHeight() const
 	{
-		return R.bPlanted ? PlantSim::HeightCm(R.Plant, *W.Strain, *W.PlantRules) : 0.f;
+		const FRunPot& InPot = R.ThePot();
+		return InPot.bPlanted ? PlantSim::HeightCm(InPot.Plant, *W.Strain, *W.PlantRules) : 0.f;
 	}
 
 	DaySim::FPot FGame::Pot() const
 	{
 		DaySim::FPot Now;
-		Now.bPlanted = R.bPlanted;
-		Now.Plant = R.Plant;
+		Now.bPlanted = R.ThePot().bPlanted;
+		Now.Plant = R.ThePot().Plant;
 		Now.LampCm = R.LampCm;
 		Now.SeedsLeft = R.Seeds;
 		return Now;
@@ -1999,7 +2009,8 @@ namespace Proto
 
 	float FGame::WaterWithPour() const
 	{
-		return (R.bPlanted ? R.Plant.Water : W.PlantRules->StartWater) + R.PouredShare;
+		const FRunPot& InPot = R.ThePot();
+		return (InPot.bPlanted ? InPot.Plant.Water : W.PlantRules->StartWater) + InPot.PouredShare;
 	}
 
 	const FTray* FGame::TrayInUse() const
@@ -2117,14 +2128,20 @@ namespace Proto
 	// Nothing in the room, on the phone or at the door needs the player.
 	bool FGame::NothingPending() const
 	{
-		const bool bPlantIsFine = R.bPlanted && R.Plant.Water >= W.PlantRules->WaterComfortMin && R.Plant.Stage != PlantSim::EStage::Dead
-			&& R.Plant.Stage != PlantSim::EStage::Ripe && R.Plant.Stage != PlantSim::EStage::Overripe;
+		// Every pot: its plant is fine, or it has soil and there is no seed left to put in it.
+		const bool bPotsAreFine = std::all_of(R.Pots.begin(), R.Pots.end(), [this](const FRunPot& InPot)
+		{
+			const PlantSim::FPlant& Plant = InPot.Plant;
+			return InPot.bPlanted ? Plant.Water >= W.PlantRules->WaterComfortMin && Plant.Stage != PlantSim::EStage::Dead
+					&& Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe
+				: InPot.bSoil && R.Seeds == 0;
+		});
 		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
 			[](const EconomySim::FOrder& Order) { return Order.Status != EconomySim::EOrderStatus::Planned; });
 		// Texts come until the first knocks. With something to sell it's worth staying up for them, so nobody is
 		// sent to bed before that: the pacing work's "sleeps when idle" player keeps to the same rule.
 		const bool bTextsAreOver = EconomySim::HourOf(Now()) >= Setup().Rules.VisitFirstHour || !HasEnoughForAnOrder();
-		return (bPlantIsFine || (!R.bPlanted && R.bSoil && R.Seeds == 0)) && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
+		return bPotsAreFine && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
 	}
 
 	// A sealed bag, or loose buds enough for the smallest bag a regular asks for, in whichever tray.
@@ -2163,27 +2180,27 @@ namespace Proto
 
 	std::string FGame::WhyNotSoil() const
 	{
-		return R.bSoil ? "HasSoil" : "";
+		return R.ThePot().bSoil ? "HasSoil" : "";
 	}
 
 	std::string FGame::WhyNotSeed() const
 	{
-		return R.bPlanted ? "AlreadyPlanted" : !R.bSoil ? "NeedsSoil" : R.Seeds < 1 ? "NoSeeds" : "";
+		return R.ThePot().bPlanted ? "AlreadyPlanted" : !R.ThePot().bSoil ? "NeedsSoil" : R.Seeds < 1 ? "NoSeeds" : "";
 	}
 
 	std::string FGame::WhyNotPour() const
 	{
-		return R.bPlanted ? "" : "NothingPlanted";
+		return R.ThePot().bPlanted ? "" : "NothingPlanted";
 	}
 
 	std::string FGame::WhyNotCut() const
 	{
-		return R.bPlanted && PlantSim::CanHarvest(R.Plant) ? "" : "NothingToCut";
+		return R.ThePot().bPlanted && PlantSim::CanHarvest(R.ThePot().Plant) ? "" : "NothingToCut";
 	}
 
 	std::string FGame::WhyNotClear() const
 	{
-		return R.bPlanted && R.Plant.Stage == PlantSim::EStage::Dead ? "" : "NotDead";
+		return R.ThePot().bPlanted && R.ThePot().Plant.Stage == PlantSim::EStage::Dead ? "" : "NotDead";
 	}
 
 	std::string FGame::WhyNotStash() const
