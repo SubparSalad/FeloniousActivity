@@ -1,0 +1,24 @@
+/* The pot in the hand (parts/potlift.js): the pot and what grows in it rise together, over the
+   closet's pictures or the flat drawing. `translate` leaves the elements' own transforms alone. */
+.pot,
+.plant-spot,
+[data-part="pot"],
+[data-part="plant"] {
+  transition: translate 0.25s ease-out;
+}
+
+.potlift-up .pot,
+.potlift-up .plant-spot,
+.potlift-up [data-part="pot"],
+.potlift-up [data-part="plant"] {
+  translate: 0 -22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pot,
+  .plant-spot,
+  [data-part="pot"],
+  [data-part="plant"] {
+    transition: none;
+  }
+}

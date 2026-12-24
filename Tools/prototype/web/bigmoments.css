@@ -141,7 +141,7 @@
 
 .bm-words .bm-title {
   margin: 0 0 8px;
-  font-size: clamp(36px, 12vw, 58px);
+  font-size: var(--fs-hero);
   font-weight: 900;
   line-height: 1;
   text-transform: uppercase;
@@ -154,7 +154,7 @@
 
 .bm-words .bm-sub {
   margin: 0;
-  font-size: calc(17px * var(--ts, 1));
+  font-size: var(--fs-body);
   font-weight: 600;
 }
 
