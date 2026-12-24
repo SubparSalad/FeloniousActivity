@@ -233,6 +233,8 @@ class Dialogue(StoryWorkshop):
         self.assertIn("Narrator_GoalMoveUp_01", listed[self.BARKS])
         self.assertIn("EndCard_BagsSold", listed["UI/DT_ScreenText.csv"])
         self.assertNotIn("EndCard_BestGrade", listed["UI/DT_ScreenText.csv"])
+        self.assertIn("PreviousTenant", listed["Story/DT_Characters.csv"])
+        self.assertNotIn("Opal", listed["Story/DT_Characters.csv"])     # a regular who comes after the fortnight
 
     def test_the_early_order_can_be_picked(self):
         """Giving the listed rows Version 2 is all the dialogue needs, and the check still finds them afterwards."""

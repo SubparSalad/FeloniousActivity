@@ -62,36 +62,38 @@ namespace SaveSim
 		for (const FRegularSave& Saved : Regulars.Regulars)
 		{
 			const EconomySim::FRegular& Regular = Saved.Regular;
-			FFieldWriter One;
-			One.WriteString(RegularField::CustomerRow, Saved.CustomerRow);
-			One.WriteDouble(RegularField::Trust, Regular.Trust);
-			for (const EconomySim::FMemory& Memory : Regular.Memories)
+			Out.WriteObjectWith(RegularsField::Regular, [&](FFieldWriter& One)
 			{
-				FFieldWriter Item;
-				Item.WriteString(MemoryField::Event, EconomySim::TrustEventName(Memory.Event));
-				Item.WriteInt64(MemoryField::Minute, Memory.Minute);
-				Item.WriteDouble(MemoryField::Strength, Memory.Strength);
-				Item.WriteFloat(MemoryField::Detail, Memory.Detail);
-				Item.WriteInt32(MemoryField::LastSaidInTextDay, Memory.LastSaidInTextDay);
-				Item.WriteInt32(MemoryField::LastSaidAtDoorDay, Memory.LastSaidAtDoorDay);
-				One.WriteObject(RegularField::Memory, Item);
-			}
-			One.WriteBool(RegularField::HasBought, Regular.bHasBought);
-			One.WriteDouble(RegularField::LastPaidPerGram, Regular.LastPaidPerGram);
-			One.WriteInt32(RegularField::LastGrade, static_cast<std::int32_t>(Regular.LastGrade));
-			One.WriteInt64(RegularField::Owed, Regular.Owed);
-			One.WriteBool(RegularField::AskedCreditThisWeek, Regular.bAskedCreditThisWeek);
-			One.WriteBool(RegularField::Introduced, Regular.bIntroduced);
-			One.WriteInt32(RegularField::IntroducedDay, Regular.IntroducedDay);
-			One.WriteInt64(RegularField::SickMinute, Regular.SickMinute);
-			One.WriteInt32(RegularField::WellDay, Regular.WellDay);
-			One.WriteInt64(RegularField::SampleMinute, Regular.SampleMinute);
-			One.WriteInt32(RegularField::SampleGrade, static_cast<std::int32_t>(Regular.SampleGrade));
-			if (Regular.bElsewhere)
-			{
-				One.WriteBool(RegularField::Elsewhere, true);
-			}
-			Out.WriteObject(RegularsField::Regular, One);
+				One.WriteString(RegularField::CustomerRow, Saved.CustomerRow);
+				One.WriteDouble(RegularField::Trust, Regular.Trust);
+				for (const EconomySim::FMemory& Memory : Regular.Memories)
+				{
+					One.WriteObjectWith(RegularField::Memory, [&Memory](FFieldWriter& Item)
+					{
+						Item.WriteString(MemoryField::Event, EconomySim::TrustEventName(Memory.Event));
+						Item.WriteInt64(MemoryField::Minute, Memory.Minute);
+						Item.WriteDouble(MemoryField::Strength, Memory.Strength);
+						Item.WriteFloat(MemoryField::Detail, Memory.Detail);
+						Item.WriteInt32(MemoryField::LastSaidInTextDay, Memory.LastSaidInTextDay);
+						Item.WriteInt32(MemoryField::LastSaidAtDoorDay, Memory.LastSaidAtDoorDay);
+					});
+				}
+				One.WriteBool(RegularField::HasBought, Regular.bHasBought);
+				One.WriteDouble(RegularField::LastPaidPerGram, Regular.LastPaidPerGram);
+				One.WriteInt32(RegularField::LastGrade, static_cast<std::int32_t>(Regular.LastGrade));
+				One.WriteInt64(RegularField::Owed, Regular.Owed);
+				One.WriteBool(RegularField::AskedCreditThisWeek, Regular.bAskedCreditThisWeek);
+				One.WriteBool(RegularField::Introduced, Regular.bIntroduced);
+				One.WriteInt32(RegularField::IntroducedDay, Regular.IntroducedDay);
+				One.WriteInt64(RegularField::SickMinute, Regular.SickMinute);
+				One.WriteInt32(RegularField::WellDay, Regular.WellDay);
+				One.WriteInt64(RegularField::SampleMinute, Regular.SampleMinute);
+				One.WriteInt32(RegularField::SampleGrade, static_cast<std::int32_t>(Regular.SampleGrade));
+				if (Regular.bElsewhere)
+				{
+					One.WriteBool(RegularField::Elsewhere, true);
+				}
+			});
 		}
 		FSection Section;
 		Section.Version = RegularsVersion;
