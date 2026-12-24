@@ -20,7 +20,7 @@ Picked without you while designing [both ideas](../proposals/cheap-buyer-and-off
 | --- | --- | --- | --- |
 | When the button shows | **Only when you're short** | Two buttons on most texts, three when it matters | Always, so you can save a good jar on purpose |
 | How many tries | **One offer an order** | It's a text, not an auction | A second, smaller offer |
-| Their answers | **Take it, wait, or buy elsewhere** | It's what shoppers do when a shelf is empty | Yes or no only |
+| Their answers | **Take it or wait** | Buying elsewhere made the button worse than saying no, which costs nothing | A third answer, buy elsewhere, as shoppers do |
 | After a smaller bag | **They text again sooner,** by the part they didn't get | Nobody goes short for good, and it needs no new rule to learn | They wait the usual time. Offering less then costs you sales |
 | Who says yes | **Lenny nearly always, Kai often, Nadia seldom** | It fits who they are | The same chance for everybody |
-| Price of the smaller bag | **Your usual price per gram** | Discounts are their own part of the game | A gram costs more per gram, as it does in real shops |
+| Price of the smaller bag | **The same per gram as the bag they asked for** | Discounts are their own part of the game. And a quarter offered to somebody who wanted a cheap ounce would else bring nearly double | A gram costs more per gram, as it does in real shops |

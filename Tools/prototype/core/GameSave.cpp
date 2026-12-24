@@ -251,7 +251,7 @@ namespace Proto
 					}
 				}
 			}
-			Book.bThirsty = Run.bPlanted;
+			Book.bThirsty = Run.ThePot().bPlanted;
 			Book.WeekLost = 1;
 			return Book;
 		}
@@ -285,21 +285,25 @@ namespace Proto
 		Clock.GameMinutes = Now();
 		Out[{ SaveSim::Section::Clock, "" }] = SaveSim::WriteClock(Clock);
 
-		SaveSim::FPlantSave Pot;
-		Pot.bHasPlant = R.bPlanted;
-		Pot.StrainRow = R.bPlanted ? R.Strain : W.Starter().StrainRow;
-		Pot.RulesRow = W.PlantRulesRow;
-		Pot.Plant = R.Plant;
-		if (Held(SeatSim::EThing::Can))
+		// Every pot under its own key. The lamp over it goes with each, as the plant model knows it.
+		for (const FRunPot& InPot : R.Pots)
 		{
-			PlantSim::Water(Pot.Plant, *W.PlantRules, R.PouredShare); // a pour in progress counts as poured
+			SaveSim::FPlantSave Pot;
+			Pot.bHasPlant = InPot.bPlanted;
+			Pot.StrainRow = InPot.bPlanted ? InPot.Strain : W.Starter().StrainRow;
+			Pot.RulesRow = W.PlantRulesRow;
+			Pot.Plant = InPot.Plant;
+			if (Held(SeatSim::EThing::Can))
+			{
+				PlantSim::Water(Pot.Plant, *W.PlantRules, InPot.PouredShare); // a pour in progress counts as poured
+			}
+			Pot.LampLightOutput = W.Lamp.LightOutput;
+			Pot.LampBestDistanceCm = W.Lamp.BestDistanceCm;
+			Pot.LampBurnDistanceCm = W.Lamp.BurnDistanceCm;
+			Pot.LampHeightAboveSoilCm = R.LampCm;
+			Pot.bLampOn = true;
+			Out[{ SaveSim::Section::Plant, InPot.Key }] = SaveSim::WritePlant(Pot);
 		}
-		Pot.LampLightOutput = W.Lamp.LightOutput;
-		Pot.LampBestDistanceCm = W.Lamp.BestDistanceCm;
-		Pot.LampBurnDistanceCm = W.Lamp.BurnDistanceCm;
-		Pot.LampHeightAboveSoilCm = R.LampCm;
-		Pot.bLampOn = true;
-		Out[{ SaveSim::Section::Plant, PotKey }] = SaveSim::WritePlant(Pot);
 
 		for (const FTray& Tray : R.Trays)
 		{
@@ -335,8 +339,8 @@ namespace Proto
 		Extras.WriteString(EExtra::Tester, R.Tester);
 		Extras.WriteInt32(EExtra::Saves, R.Saves);
 		Extras.WriteBool(EExtra::ClosetOpened, R.bClosetOpened);
-		Extras.WriteBool(EExtra::Soil, R.bSoil);
-		Extras.WriteBool(EExtra::Watered, R.bWatered);
+		Extras.WriteBool(EExtra::Soil, R.ThePot().bSoil); // these two are the first pot's: a second pot needs numbers of its own
+		Extras.WriteBool(EExtra::Watered, R.ThePot().bWatered);
 		Extras.WriteInt64(EExtra::StoryRandom, R.Story.State);
 		Extras.WriteString(EExtra::TrayInUse, R.Tray);
 		Extras.WriteString(EExtra::SizeInUse, Setup().PackageSizes[static_cast<std::size_t>(R.Size)].Name);
@@ -595,7 +599,10 @@ namespace Proto
 			const auto Found = Saved.find({ Type, Key });
 			return Found == Saved.end() ? nullptr : &Found->second;
 		};
-		const SaveSim::FSection* PotSection = Find(SaveSim::Section::Plant, PotKey);
+		// The pots this run has, one for now, each from its own key. The first is what makes it a save.
+		// A pot under any other key isn't asked for, so it is carried below as it came: not lost, not
+		// changed and not grown while the page has nowhere to show it.
+		const SaveSim::FSection* PotSection = Find(SaveSim::Section::Plant, Loaded.ThePot().Key);
 		const SaveSim::FSection* SuppliesSection = Find(SaveSim::Section::Supplies, "");
 		const SaveSim::FSection* ShelfSection = Find(SaveSim::Section::Bags, ShelfKey);
 		const SaveSim::FSection* ScaleSection = Find(SaveSim::Section::Scale, ScaleKey);
@@ -625,16 +632,16 @@ namespace Proto
 		{
 			return Loaded;
 		}
-		Loaded.bPlanted = Pot.bHasPlant;
-		Loaded.Plant = Pot.bHasPlant ? Pot.Plant : PlantSim::FPlant();
+		Loaded.ThePot().bPlanted = Pot.bHasPlant;
+		Loaded.ThePot().Plant = Pot.bHasPlant ? Pot.Plant : PlantSim::FPlant();
 		Loaded.LampCm = Pot.LampHeightAboveSoilCm;
-		Loaded.Strain = Pot.bHasPlant && !Pot.StrainRow.empty() ? Pot.StrainRow : W.Starter().StrainRow;
+		Loaded.ThePot().Strain = Pot.bHasPlant && !Pot.StrainRow.empty() ? Pot.StrainRow : W.Starter().StrainRow;
 		Loaded.Seeds = Supplies.Seeds; // every kind, also one this game has no plant for: it isn't its to throw away
 		Loaded.Seeds.try_emplace(W.Starter().Row, 0);
 		Loaded.Baggies = Supplies.Items[BaggieRow];
 		Loaded.Gear = Supplies.Items;
 		Loaded.Gear.erase(BaggieRow);
-		if (W.KindOfStrain(Loaded.Strain) == nullptr)
+		if (W.KindOfStrain(Loaded.ThePot().Strain) == nullptr)
 		{
 			OutWhy = "NewerSave"; // a plant this game can't grow
 			return Loaded;
@@ -649,8 +656,8 @@ namespace Proto
 		Extras.ReadString(EExtra::Tester, Loaded.Tester);
 		Extras.ReadInt32(EExtra::Saves, Loaded.Saves);
 		Extras.ReadBool(EExtra::ClosetOpened, Loaded.bClosetOpened);
-		Extras.ReadBool(EExtra::Soil, Loaded.bSoil);
-		Extras.ReadBool(EExtra::Watered, Loaded.bWatered);
+		Extras.ReadBool(EExtra::Soil, Loaded.ThePot().bSoil);
+		Extras.ReadBool(EExtra::Watered, Loaded.ThePot().bWatered);
 		Extras.ReadInt64(EExtra::StoryRandom, Story);
 		Extras.ReadString(EExtra::TrayInUse, Loaded.Tray);
 		Extras.ReadString(EExtra::SizeInUse, Size);

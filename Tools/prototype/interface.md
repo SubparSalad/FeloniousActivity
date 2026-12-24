@@ -35,6 +35,8 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 | `state` | `{"state":{"Plant:Pot1":"...","Batch:Tray1":"...","Money":"...","Bags:Shelf":"..."}}`: the save sections the session log starts from, as hexadecimal, for the test that replays the log. Compare them right after a `wake`, where the log's last line is the game's last minute. `Orders` holds a running sum that a replay adds up in bigger steps, so its last digit may differ. |
 | `truth` | The numbers the player isn't shown (true bag weights, the plant's water and health, and what each regular has told about themselves: `told`, `stepsTold` of `steps`, `nextStep`, and the `toldDay` of the last one), for a designer's readout and for the test. |
 
+**Pots.** The core holds a list of pots, one for now, and saves each under its own key in the Plant section: `Plant:Pot1`. A pot in a save under another key is kept and written back as it came, and isn't grown or shown. No command or view names a pot yet: that comes with [step 5](../../docs/proposals/lamps-and-gear.md#the-build-in-small-pull-requests).
+
 ### Time
 
 The page calls `tick` about ten times a second while it is visible, with the real milliseconds since the last call. Pausing is simply not ticking. The core adds the time to the sitting's clock and moves the game on in whole game minutes: 625 real milliseconds each at the PC's pace and 500 at the phone's, from `RealMinutesPerGameDay` in `DT_GameRules`. One call never adds more than `TickMaxMs`.
