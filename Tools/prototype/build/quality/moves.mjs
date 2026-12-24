@@ -295,8 +295,8 @@ async function firstDays(lab, out) {
     await card('phone list of texts', () => click(p, '.phone [data-act="texts"]'), () => click(p, '.phone [data-act="back"]'), ['.phone']);
     await card('phone price page', () => click(p, '.phone [data-act="price"]'), () => click(p, '.phone [data-act="back"]'), ['.phone']);
     await click(p, '.phone [data-act="price"]');
-    await click(p, '.phone [data-act="more"]');
-    await act('Set price', () => click(p, '.phone [data-act="set"]'), { at: ['.phone'] });
+    // Setting a price is both: the number goes up, and then it's yours.
+    await act('Set price', async () => { await click(p, '.phone [data-act="more"]'); await p.wait(400); await click(p, '.phone [data-act="set"]'); }, { at: ['.phone'] }, { ms: 1000 });
     await card('phone', null, () => click(p, '.phone [data-act="down"]'), ['#spots']);
   });
 
@@ -512,7 +512,7 @@ const ACTS = FORTY.length;
 async function M3({ lab }) {
   const { acts, missed } = await tour(lab);
   const tried = FORTY.filter((name) => name in acts), still = tried.filter((name) => !acts[name]);
-  const said = `${tried.length - still.length} of ${ACTS} move${tried.length < ACTS ? ` (${tried.length} tried)` : ''}. Still: ${still.slice(0, 5).join(', ') || 'none'}${still.length > 5 ? ` and ${still.length - 5} more` : ''}.`;
+  const said = `${tried.length - still.length} of ${ACTS} move${tried.length < ACTS ? ` (${tried.length} tried)` : ''}.${still.length ? ` Still: ${still.slice(0, 5).join(', ')}${still.length > 5 ? ` and ${still.length - 5} more` : ''}.` : ''}`;
   return { pass: still.length ? false : tried.length === ACTS ? true : null, said, detail: { acts, missed } };
 }
 

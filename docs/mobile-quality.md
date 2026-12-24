@@ -7,8 +7,8 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md) as a phone game. How it *plays* is on [its own page](mobile-game.md). This page is about how finished it is |
-| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **27 pass**. The plan. Nothing in the game changed with this page |
-| **What doesn't** | 47 lines fail, and 5 were never measured |
+| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **28 pass**. The plan. Nothing in the game changed with this page |
+| **What doesn't** | 46 lines fail, and 5 were never measured |
 | **Not here** | The Unreal demo, and the rules of the game |
 
 ## The short version
@@ -16,8 +16,8 @@ The browser game is to be finished to the standard of a top phone game. This pag
 **The game under the pictures is already good. The pictures, the movement and the sound aren't there yet.**
 
 - **The finish of a top phone game, not its mood.** Most of them are bright and cheerful. This one stays [worn, cramped, lived-in, muted and lamp-lit](visual-style.md#the-look-in-five-words): dark overall, and bright only where the place earns it, such as the closet under its lamp.
-- **Good today.** It starts in under 3 seconds on a slow phone, shows a press within about 30 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing, and the first sale comes in about three minutes. Everything looks pressed, cards slide in, and the people at the door breathe and blink.
-- **Missing today.** Most of what you see is still flat shapes with no light or shadow. 38 of 40 things you do now make something move (17 did on 23 December), but with nobody touching, the table, the door and the bed stand perfectly still. Of six rewards only cash flies to where it's counted. Paying the rent, the win of the week, is one line in a list. A player who does only what the goal strip says loses the plant on day 4.
+- **Good today.** It starts in under 3 seconds on a slow phone, shows a press within about 30 thousandths of a second, keeps the money right to the cent and loses nothing when you leave. One tap and you're playing, and the first sale comes in about three minutes. Everything looks pressed, all 40 things you do make something move (17 did on 23 December), cards slide in, and the people at the door breathe and blink.
+- **Missing today.** Most of what you see is still flat shapes with no light or shadow. With nobody touching, the table, the door and the bed stand perfectly still. Of six rewards only cash flies to where it's counted. Paying the rent, the win of the week, is one line in a list. A player who does only what the goal strip says loses the plant on day 4.
 - **The first proof is in.** The graphics job's first picture of the closet, built in 3D with real light, already looks like a finished game's. That is the way for every room.
 - **The order:** the look first, then movement, sound, people, one interface, the big moments, and the last rough edges. The first sitting (title, closet, table, phone, door, bed) gets finished before anything else is touched.
 - **What it can't reach** by itself: people who act like a studio's drawn characters, a buzz on an iPhone, a run that survives on an iPhone, and proof on a real phone. [Each has a way and a price](#what-a-browser-game-can-and-cant-reach).
@@ -31,7 +31,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
   ```
 
   It prints what passed, what failed, what wasn't measured and which lines changed since this page was last updated. `--write` puts the results into this page. `--only T2,L4` measures just those lines. [What else it can do](../Tools/prototype/build/quality.mjs) is at the top of the file.
-- **Last measured by the command:** 55 lines at 01:17 UTC on 24 December 2026, on commit `0061fa71`. 20 passed and 35 failed. Since then: M2, M4 and X3 by 01:30 UTC, on the same game.
+- **Last measured by the command:** 54 lines at 01:57 UTC on 24 December 2026, on commit `b08383ff`. 21 passed and 33 failed. Since then: M3 at 01:59 UTC on 24 December 2026, on commit `b08383ff`.
 - **What it never guesses:** 16 lines need a person's eyes or a real phone (A1 to A6, A8, M7, M8, U6, F2, P4, L5, V2, X2 and R8). In some others a machine can find a fault but can't say that all is well, such as whether a menu's empty list really helps. Those lines keep what the last person wrote, which was on 23 December, for `main` at 19:18 UTC (commit `5cb92b7`), unless the line says otherwise.
 - **The phone:** a 390 × 844 screen, and again at 320 × 568 and with the largest text, in Chromium with imitated fingers on a server, with its processor slowed four times. **It is not a real phone.** Nothing here says how the game feels in a hand, sounds from a phone's speaker, or behaves in Safari.
 - **A line passes only if it was measured or watched to pass.** Where the page gives no number, the command uses the first score's. "Not measured" counts as not passed. "Read in the code" is said where nobody watched it happen.
@@ -43,7 +43,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | Area | Lines | Pass | Fail | Not measured | In a sentence |
 | --- | --- | --- | --- | --- | --- |
 | [Art and light](#art-and-light) | 8 | 0 | 8 | | Flat shapes. The closet's lamp is the only light |
-| [Movement](#movement) | 8 | 2 | 6 | | Everything you do moves something, and the people at the door breathe and blink. The empty rooms stand still |
+| [Movement](#movement) | 8 | 3 | 5 | | Everything you do moves something, and the people at the door breathe and blink. The empty rooms stand still |
 | [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
 | [Interface and type](#interface-and-type) | 8 | 0 | 7 | 1 | Tidy, but a web form's look, and too many sizes |
@@ -53,7 +53,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |
 | [Access](#access) | 7 | 2 | 3 | 2 | Good settings. The largest text cuts things off, and two sounds have no words |
 | [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' words show, hints cover buttons, and the Back button isn't handled |
-| **All** | **79** | **27** | **47** | **5** | |
+| **All** | **79** | **28** | **46** | **5** | |
 
 ## The checklist
 
@@ -76,7 +76,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | --- | --- | --- |
 | M1 | **No room is ever still.** With nobody touching, each of the four places has something moving: leaves, dust in the lamp's light, a curtain, light from the window. Counted as 2,000 changed px or more, 2 seconds apart, clock and hints aside (*ours*) | **Fail.** Changed px 2 s apart, least to most: door 0 to 0, table 0 to 0, closet 78 to 97, bed 0 to 0. Needs 2000 every time. |
 | M2 | **People are alive.** Anybody on screen breathes, blinks or shifts at least every 5 seconds (*ours*) | **Pass.** Lenny, Kai, Nadia never stand still in the doorway for more than 0.5 s, against 5. |
-| M3 | **Everything you do makes something move.** All 40 actions and events on the list | **Fail.** 38 of 40 move. Still: Snip, Set price. |
+| M3 | **Everything you do makes something move.** All 40 actions and events on the list | **Pass.** 40 of 40 move. |
 | M4 | **Nothing pops in.** Cards, panels, the phone's pages and messages arrive in 200 to 300 ms and leave faster, easing, never over 400 | **Pass.** 22 cards, pages and messages watched: each comes in 200 to 300 ms, eased, and leaves no slower. |
 | M5 | **Movement never makes you wait.** A tap during any movement lands within 100 ms | **Fail.** 5 of 6 movements take a tap inside 100 ms. A tap during the fade to black is thrown away. |
 | M6 | **Rewards are staged.** Cash, a sealed bag, a harvest, a sticker, the rent and the end of the day each wind up, fly to where they're counted and land, inside one second | **Fail.** 1 of 6 rewards wind up, fly to a counter and land inside 1 s: cash. Not: a sealed bag, a harvest, a sticker, the rent, the end of the day. |
@@ -88,7 +88,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | | Passes when | Today |
 | --- | --- | --- |
 | T1 | **Everything looks pressed.** Each thing you can press changes clearly under your finger within 100 ms | **Pass.** All 71 things tried change at least a tenth of their points within 100 ms. |
-| T2 | **A press shows at once.** Half of all presses show within 50 ms and 95 of 100 within 100, on the slowed processor | **Pass.** 42 presses: middle 32 ms, 86 of 100 within 50 and 100 within 100. Slowest: snip, 93 ms. |
+| T2 | **A press shows at once.** Half of all presses show within 50 ms and 95 of 100 within 100, on the slowed processor | **Pass.** 42 presses: middle 31 ms, 93 of 100 within 50 and 100 within 100. Slowest: first touch, 86 ms. |
 | T3 | **If it looks like a button it is one, and it's big enough.** Main buttons 48 px, nothing under 44 | **Fail.** 33 controls too small (under 44 px, or 48 for a main button): "the goal strip's line" 306x18, "Controls" 88x42, "Sound" 88x42 and more. |
 | T4 | **A dragged thing keeps up.** No frame over 34 ms while dragging | **Pass.** The lamp: 16.7 ms a frame, 16.8 at worst |
 | T5 | **A buzz that means something.** Short for a touch, with its own pattern for done, careful and no. Never offered on a phone that can't buzz | **Fail.** The Vibration switch shows on a phone that cannot buzz. A no gives no buzz. "careful" buzzes the same as a touch. |
@@ -112,7 +112,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | U1 | **The [style guide's three fonts](visual-style.md#fonts) come with the game,** not left to the phone | **Fail.** 0 of 3 fonts come with the game. Left to the phone: Inter, JetBrains Mono, Caveat Brush. |
 | U2 | **Few sizes, few shapes.** About five text sizes, four corner roundings and three kinds of button (*ours*) | **Fail.** 16 text sizes on cards and panels, 10 in drawings, 11 corner roundings and 13 looks of button, where about 5, 4 and 3 are wanted. |
 | U3 | **Nothing under 11 px,** body text 16 to 17, and **Text size** enlarges everything | **Fail.** 11 texts under 11 px ("Plumber's" 3.9, "Choice" 3.9 and more), Text size leaves 16 no bigger ("Plumber's", "Choice" and more). |
-| U4 | **Readable contrast.** Text is 4.5 to 1 against what's really behind it, or 3 to 1 when large | **Fail.** 2 texts too faint: "4A" 1.7 at a caller, a bag in hand, "BAGGIES" 3.7 at the table on day 1. |
+| U4 | **Readable contrast.** Text is 4.5 to 1 against what's really behind it, or 3 to 1 when large | **Fail.** 2 texts too faint: "4A" 1.6 at a caller, a bag in hand, "BAGGIES" 3.7 at the table on day 1. |
 | U5 | **Nothing cut off or covered** at 320 × 568, at 390 × 844 and with the largest text | **Fail.** 1 main button below the edge, 23 things covered: This is your price is below the edge at the price page (largest text); a caption covers "Count" (largest text); a toast covers the Handful button. |
 | U6 | **Menus belong to the game's world.** Sliders, switches, cards and lists are drawn for this game (*ours*, judged by eye) | **Fail.** Settings, Sandbox and the day's cards look like a form and a table (`03-settings`, `32-end-of-day`) |
 | U7 | **Closes from the bottom.** What you use often is in reach of a thumb, and every card closes from its lower half | **Fail.** 6 of 21 screens and cards have no way out in the lower half: sandbox, settings, pause, playtest report, step through, trim. |
@@ -145,14 +145,14 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 | | Passes when | Today |
 | --- | --- | --- |
-| L1 | **Under 450 KB before the title,** zipped | **Pass.** 393.6 KB zipped before the title, budget 450.0 KB. |
-| L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.63 s to the title on a slow phone and connection, budget 4.00 s. |
+| L1 | **Under 450 KB before the title,** zipped | **Pass.** 398.5 KB zipped before the title, budget 450.0 KB. |
+| L2 | **The title within 4 seconds** on a slow phone and a slow connection | **Pass.** 2.69 s to the title on a slow phone and connection, budget 4.00 s. |
 | L3 | **Nothing that waits for the first touch is asked for before the title:** music, the close-up drawings and the rendered places | **Pass.** Music, the close-up drawings and the rendered places all wait for the first touch. |
-| L4 | **Smooth.** On the slowed processor no frame takes over 34 ms, and nothing holds the page for over 50 | **Fail.** The game's own work holds the page up to 167 ms (limit 50, a frame 34), in 4 of 8 moments: first touch 167 ms, trimming 146 ms, a sale 75 ms, phone 67 ms. |
+| L4 | **Smooth.** On the slowed processor no frame takes over 34 ms, and nothing holds the page for over 50 | **Fail.** The game's own work holds the page up to 235 ms (limit 50, a frame 34), in 5 of 8 moments: first touch 235 ms, trimming 134 ms, a sale 76 ms, phone 60 ms and 1 more. |
 | L5 | **30 frames a second on a real old phone** with 2 GB of memory, with no more than a quarter of the frames slower than 34 ms | **Not measured.** No real phone has been used |
-| L6 | **No waiting between screens.** Every place, card and page opens within 100 ms, and a picture that arrives late fades in | **Fail.** 90 of 100 openings show within 100 ms. Over 100 ms: bud close-up 146, run walk-through 107, open the door 105. Late pictures fade in. |
-| L7 | **Memory stays flat** | **Pass.** Flat over 40 rounds with 40 harvests and 40 sales: script memory 4.9 to 5.2 MB, page parts 2923 to 2930 (rounds 11-20 to 31-40, limit +15%). |
-| L8 | **Resting costs nothing.** With nobody touching, the page is busy under a tenth of the time on the slowed processor (*ours*) | **Fail.** Busy with nobody touching: door 4%, table 3%, closet 14%, bed 4% (must be under 10%). |
+| L6 | **No waiting between screens.** Every place, card and page opens within 100 ms, and a picture that arrives late fades in | **Fail.** 96 of 100 openings show within 100 ms. Over 100 ms: bud close-up 153. Late pictures fade in. |
+| L7 | **Memory stays flat** | **Pass.** Flat over 40 rounds with 40 harvests and 40 sales: script memory 5.0 to 5.3 MB, page parts 3008 to 3018 (rounds 11-20 to 31-40, limit +15%). |
+| L8 | **Resting costs nothing.** With nobody touching, the page is busy under a tenth of the time on the slowed processor (*ours*) | **Fail.** Busy with nobody touching: door 3%, table 3%, closet 13%, bed 5% (must be under 10%). |
 
 ### Saves and offline
 
@@ -164,7 +164,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | V4 | **Plays without a signal** after the first visit, a reload included | **Fail.** Play goes on without a signal, but a reload brings up no game: the browser shows its own error page. |
 | V5 | **On the home screen:** an icon, a name and the full screen | **Fail.** No manifest: the page gives a phone no icon, no name and no full screen for the home screen. |
 | V6 | **A save can be copied out and back in** | **Pass.** Copied out and pasted into a new phone by the game's own buttons: day 1, money, plant, bags, orders and texts all match. |
-| V7 | **Old saves open after every update** | **Pass.** All 5 saves kept from earlier versions open with Continue and play two more days. |
+| V7 | **Old saves open after every update** | **Pass.** All 8 saves kept from earlier versions open with Continue and play two more days. |
 
 ### Access
 
@@ -189,7 +189,7 @@ The settings themselves are designed in [settings and accessibility](settings-an
 | R3 | **Every no says why,** next to the thing | **Fail.** A caller who turns your price down just vanishes (`41-caller-refused-price`). Three refusals have no words at all (read in the code) |
 | R4 | **No word cut off, and one name for each person and thing** | **Fail.** No word is cut off, but 1 person has two names: Nadia is also "N.". |
 | R5 | **A hint never covers its own thing, or a button** | **Fail.** 1 hint lies across its own thing and 7 buttons are covered: "Drag up or down" hides 45% of its lamp (largest text), a toast covers the Handful button, the hint "Weigh and bag" covers "Look closely Tray of buds" (largest text). |
-| R6 | **No open bug a player can see** | **Fail.** 13 open in the browser version (calm-mode-caller-still-slides, closet-cable-shows-through-the-fading-door and 11 more), and 33 more in rules, saves or art. |
+| R6 | **No open bug a player can see** | **Fail.** 16 open in the browser version (calm-mode-caller-still-slides, carried-tray-can-be-replaced and 14 more), and 35 more in rules, saves or art. |
 | R7 | **Nothing breaks it:** a call, a locked phone, a second tab, the Back button | **Fail.** Broken by the Back button. 3 of 4 are handled (call, locked phone, second tab, Back). |
 | R8 | **Every line has been read in one sitting,** against one list of words, by somebody who didn't write it | **Not measured.** Only samples were read |
 
