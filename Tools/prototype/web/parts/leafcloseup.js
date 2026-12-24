@@ -47,8 +47,7 @@ export function leafSpot(things, pot) {
   const centre = own.box[0] + own.box[2] / 2;
   const rim = own.box[1];
   if (pot.harvest === 'no') {
-    const lamp = things.find((t) => t.id === 'lamp');
-    const lampEnd = lamp ? lamp.box[1] + lamp.box[3] : 0;
+    const lampEnd = Math.max(0, ...things.filter((t) => /^lamp2?$/.test(t.id)).map((t) => t.box[1] + t.box[3]));
     const top = Math.max(lampEnd + 5, Math.min(rim - 62, 424 - pot.heightCm * PX_PER_CM));
     if (rim - 2 - top >= 60) return { box: [centre - 24, top, 50, rim - 2 - top], chipAt: [centre + 16, rim - 12], dotAt: [centre, rim - 20] };
   }
