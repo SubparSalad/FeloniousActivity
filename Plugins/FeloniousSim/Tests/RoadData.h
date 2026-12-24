@@ -95,6 +95,7 @@ namespace SimTest
 		Rules.LateMinutes = Whole("LateMinutes");
 		Rules.TagWarnDays = Whole("TagWarnDays");
 		Rules.TagRenewDays = Whole("TagRenewDays");
+		Number("TalkSeconds", Rules.TalkSeconds);
 
 		const FCsvTable Game = Read(DataFolder, "Core/DT_GameRules.csv", Problems);
 		if (const std::vector<std::string>* Row = FindRow(Game, Preset))
@@ -236,6 +237,7 @@ namespace SimTest
 			Out.TagDays = WholeCell(Vehicles, Row, "TagDays", Where, Problems);
 			Out.bInYourName = CaseBoolCell(Vehicles, Row, "bInYourName", Where, Problems);
 			NumberCell(Vehicles, Row, "WearTimes", Out.WearTimes, Where, Problems);
+			NumberCell(Vehicles, Row, "ParkSeconds", Out.ParkSeconds, Where, Problems);
 			Out.bActive = InUse(CaseReleaseCell(Vehicles, Row, Where, Problems));
 		}
 

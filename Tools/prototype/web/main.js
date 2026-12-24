@@ -740,7 +740,16 @@ async function boot() {
   room.goTo('closet', true);
   $('boot').remove();
   show('title');
-  loadBudPictures();
+  // The bud's close-up drawing is fetched at the first touch and not before. Nobody sees a bud
+  // before a run is under way, and everything the page asks for by itself counts toward the
+  // game's start, which has to fit a slow phone (Tools/prototype/build/budget.mjs). A screen
+  // reader can press a button with a click alone, so a click counts as a touch too.
+  const touches = ['pointerdown', 'keydown', 'click'];
+  const fetchBud = () => {
+    for (const kind of touches) removeEventListener(kind, fetchBud, true);
+    loadBudPictures();
+  };
+  for (const kind of touches) addEventListener(kind, fetchBud, true);
   cover = createCover({
     el: $('cover'),
     game: $('app'),

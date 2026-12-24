@@ -122,6 +122,22 @@ The other lines version three needs for each regular: `OrderWindow` (an order wi
 
 `python3 Tools/story.py check` makes sure nobody goes blank. It fails if a regular has no line for something they can remember, at any of the three trust levels; if an order text has no `{Amount}` or `{Time}`; if a line quotes a number its memory doesn't have; if a row of `DT_TrustEvents` has no `Notebook_` line; or if a `Customer.` event names a person or a memory that doesn't exist. A new regular needs the same set of lines, and the check lists the ones that are missing.
 
+## Lines for haggling
+
+What the regulars say when they try for less than you agreed, and about a thin or a fat bag. The rules are [the price at the door](../../docs/mechanics/16-the-price-at-the-door.md). Nothing shows these lines yet: its later steps do.
+
+| Situation | Speaker, Channel | When |
+| --- | --- | --- |
+| `Push_` plus a row of [`DT_HaggleReasons`](../Economy/DT_HaggleReasons.csv), such as `Push_ShortOnCash` | Lenny, Kai, Nadia: `Door` | They push at the door, with that reason. `{OfferPrice}` is what they'd rather pay. Nadia has no `Push_LooksSmall`, because that one is always a bluff and she never bluffs |
+| The same with `Text` on the end, such as `Push_ShortOnCashText` | The same three: `Text` | They push on the phone, right after your yes. Only for the reasons that can come by text |
+| `PushMetInMiddle`, `PushHeldPays`, `PushHeldLeaves` | The same three: `Text` | How a push on the phone ends: `{MiddlePrice}`, your price, or no sale |
+| `GotDiscount` | The same three: `Door` | You let them have it |
+| `ThinBag` | The same three: `Door` | The bag shows it's thin, and `{OfferPrice}` is what they'll pay for what's in it |
+| `NoExtra` | The same three: `Door` | You ask money for the extra in a fat bag, and they'd rather not |
+| `LightBagHome` | Lenny, Kai: `Text` | They find out on their own scales at home. Nadia's `LightBag` lines are that text already |
+
+**The words never say whether it's a bluff.** A bluff and the truth use the same lines, so a line may only claim what the player can check: a payday, a last bag, the bag on the scale. The day in a `Push_ShortOnCash` line has to be their `PayDay` in [`DT_Customers`](../Economy/DT_Customers.csv), and `python3 Tools/check-data.py` checks that and that nobody lacks a line for a reason they can give.
+
 ## The grow cycle's lines
 
 The words for [one grow, as it plays](../../docs/proposals/perfect-weed-simulator.md#one-grow-as-it-plays). Nothing shows them yet: each slice's code picks them up by Situation. Their rows are Version 4, so version one never sees them, and their `Note` starts `Grow cycle:`, so the rows for the cut's slice can be tagged in one go.

@@ -29,9 +29,11 @@
 #      in the PC's. The logs and the reports have to match, byte for byte, on the robot's logs too.
 #   5. The page that walks through a playtest says what the log says, in the right order and with
 #      the right marks, on every one of those logs.
-#   6. The page stays quick to arrive: what a phone downloads before the title screen, how long
-#      that takes on a slow one, and how much the pictures and sounds weigh stay within the
-#      budgets at the top of Tools/prototype/build/budget.mjs. The time needs Chrome or Chromium.
+#   6. The page stays quick to start: what a phone downloads before the title screen and how long
+#      that takes on a slow one stay within the budgets at the top of
+#      Tools/prototype/build/budget.mjs, and nothing that waits for the first touch is asked for
+#      sooner. The time needs Chrome or Chromium. That check is itself tested first, on made-up
+#      pages (Tools/prototype/build/budget.test.mjs).
 #
 # Two things can make the last digit of a number differ between builds:
 #   - The compiler may join "multiply, then add" into one step, if it is set up for newer
@@ -174,7 +176,7 @@ echo "The page that walks through a playtest:"
 run_node "$REPO_ROOT/Tools/playtest/walk/walk.test.mjs" "$WEB" *.log.steps || FAILED=$((FAILED + 1))
 
 echo
-echo "Quick to arrive on a phone:"
+echo "Quick to start on a phone:"
 run_node "$BUILD/budget.mjs" "$WEB" || FAILED=$((FAILED + 1))
 
 echo

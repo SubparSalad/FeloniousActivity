@@ -17,7 +17,7 @@ set -euo pipefail
 
 REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 source "$REPO_ROOT/Tools/prototype/build/emsdk-env.sh"
-PROTOTYPE_OPTIMIZE=-Os # small: a phone downloads it before the game starts
+PROTOTYPE_OPTIMIZE=-Oz # smallest: a phone downloads it before the game starts
 source "$REPO_ROOT/Tools/prototype/build/compile.sh"
 OUT="$(realpath -m "${1:-$REPO_ROOT/Saved/Prototype/web}")"
 
