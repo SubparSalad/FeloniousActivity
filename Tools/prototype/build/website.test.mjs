@@ -19,15 +19,17 @@ const same = (a, b, what) => check(JSON.stringify(a) === JSON.stringify(b), `${w
 
 const ON = { site: 'https://pretend.example', counter: 'https://pretend.example/count', adSpot: 'ours', pcGame: 'https://pretend.example/pc', ageQuestion: true };
 const OFF = { site: '', counter: '', adSpot: 'off', pcGame: '', ageQuestion: false };
+const NOTHING_KEPT = { read: () => undefined, write() {} };
 
 // The page as far as the part can see it.
-function page(switches) {
+function page(switches, storage) {
   const kept = {};
-  const store = { read: (key) => kept[key], write: (key, value) => { kept[key] = value; } };
+  const store = storage || { read: (key) => kept[key], write: (key, value) => { kept[key] = value; } };
   const sent = [];
   let allow = true;
+  const did = [];
   const app = {
-    game: { close() {}, wake() {} },
+    game: { close() { did.push('close'); }, wake() { did.push('wake'); } },
     store,
     settings: { mayCount: () => allow },
     view: { phase: 'awake', book: { counts: true, earned: [] } },
@@ -39,7 +41,7 @@ function page(switches) {
     screens.age.opened();
     screens.age.el.all((node) => node.tag === 'button')[0].listeners.click();
   };
-  return { app, parts, screens, sent, yes, stop: () => { allow = false; } };
+  return { app, parts, screens, sent, yes, did, stop: () => { allow = false; } };
 }
 
 // A first day, the way main.js tells it.
@@ -89,6 +91,35 @@ const steps = {
     same(it.parts.ask('beforeWake', { phase: 'summary', summary: { day: 1 } }), null, 'day 1');
     same(it.parts.ask('beforeWake', { phase: 'summary', summary: { day: 2 } }), 'adspot', 'day 2');
     check(it.screens.adspot.passing && it.screens.adspot.endsDay, 'it has to come down by itself, and count like the end of the day');
+  },
+  'after "Delete everything" the question is asked again, also where nothing can be stored'() {
+    const it = page(ON, NOTHING_KEPT);
+    it.yes();
+    same(it.parts.ask('front'), null, 'after a Yes');
+    it.parts.tell('forgotten');
+    same(it.parts.ask('front'), 'age', 'after deleting');
+  },
+  'after "Delete everything" the next day is a day again, and today is not counted twice'() {
+    const it = page(ON);
+    it.yes();
+    it.parts.tell('welcomed', 5);
+    it.parts.tell('forgotten');
+    it.sent.length = 0;
+    it.parts.tell('welcomed', 1);
+    same(it.sent, [], 'the same day');
+    it.parts.tell('welcomed', 2);
+    same(it.sent, ['opened', 'came-back', 'played'], 'the next day');
+  },
+  "Close never asks for the ad again, and takes it down when the day ended some other way"() {
+    const it = page(ON);
+    const ad = it.screens.adspot;
+    const press = () => { it.did.length = 0; ad.el.all((node) => node.tag === 'button')[0].listeners.click(); return it.did; };
+    ad.opened({ view: { phase: 'summary', summary: { day: 2 } } });
+    same(press(), ['wake'], 'the usual way');
+    ad.update({ view: { phase: 'summary', summary: { day: 3 } } });
+    same(it.parts.ask('beforeWake', { phase: 'summary', summary: { day: 3 } }), null, 'a later day under the same ad');
+    ad.update({ view: { phase: 'evicted' } });
+    same(press(), ['close'], 'evicted under the ad');
   },
 };
 

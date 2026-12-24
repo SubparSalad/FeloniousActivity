@@ -51,7 +51,9 @@ export function createAdSpot(game, { switches = ONLINE } = {}) {
   // doesn't open it.
   const close = make('button', 'btn primary', 'Close, and start the day');
   close.setAttribute('type', 'button');
-  close.addEventListener('click', () => game.wake());
+  let seen; // the game as last drawn
+  // A day can end differently under the ad, such as in a game with friends that fell behind.
+  close.addEventListener('click', () => (seen?.phase === 'summary' ? game.wake() : game.close()));
   foot.append(close);
   root.append(body, foot);
 
@@ -66,9 +68,14 @@ export function createAdSpot(game, { switches = ONLINE } = {}) {
     // Asked when you wake up. False starts the morning at once.
     due: (view) => filled && view.phase === 'summary' && view.summary.day > 1 && view.summary.day !== shownOn,
     opened(ui) {
+      seen = ui.view;
       shownOn = ui.view.summary.day;
       body.replaceChildren(...ourCard(switches));
     },
-    update() {},
+    // Close must never ask for the ad again, whichever day has ended by now.
+    update(ui) {
+      seen = ui.view;
+      if (ui.view.phase === 'summary') shownOn = ui.view.summary.day;
+    },
   };
 }

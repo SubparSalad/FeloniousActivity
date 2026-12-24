@@ -90,5 +90,7 @@ export function createAge(game, { switches = ONLINE, store = realStore } = {}) {
     due: () => Boolean(switches.ageQuestion) && !unkept && store.read(ADULT) !== true,
     opened: draw,
     update() {},
+    // After "Delete everything" the question is asked again, also where nothing can be stored.
+    forget() { unkept = false; refused = false; },
   };
 }

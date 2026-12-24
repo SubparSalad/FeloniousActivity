@@ -30,6 +30,7 @@ export default function website(app, { switches = ONLINE, send } = {}) {
       counter.opened(days);
       counter.note('played', app.view.book); // the run is in view, so a Sandbox run says so
     },
+    forgotten() { age.forget(); counter.forget(); },
     harvested() { counter.note('first-harvest', app.view.book); },
     cues: { Cash() { counter.note('first-sale', app.view.book); } },
     view(before, after) {
