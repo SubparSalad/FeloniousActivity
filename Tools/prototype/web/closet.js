@@ -11,7 +11,7 @@ import { LIGHT_DEFS, PX_PER_CM, drawLamp, drawLight, drawPlant, drawPot, lampY }
 import * as art from './art.js';
 import { painter } from './dom.js';
 import { reasonText, seedsLeft } from './words.js';
-import { potDx, potsOf, tallestCm, moved, lampsOf } from './pots.js';
+import { potDx, potsOf, tallestCm, moved, lampsOf, gapOf } from './pots.js';
 
 const SOIL = { x: 190, y: 424 };   // the middle of the soil: the plant grows from here
 const LIGHT_HANDLE_Y = 190;        // a lamp hung high can be grabbed by its light, down to here
@@ -128,8 +128,8 @@ export function createCloset(game) {
       const x = SOIL.x + potDx(one);
       const y = SOIL.y + lampY(one.heightCm);
       return {
-        // Hung high, the lamp itself can be under the goal strip on a small phone.
-        id: 'lamp', ...(i ? { id: 'lamp2' } : {}), name: pair ? ['Left lamp', 'Right lamp'][i] : 'Lamp', box: [x - 46, y - 30, 92, Math.max(46, LIGHT_HANDLE_Y - (y - 30))], chipAt: [x - 84, y + 6], shared: i > 0, mode: 'drag', hintKey: 'lamp',
+        // Hung high, the lamp itself can be under the goal strip on a small phone. The second's dot stays on itself.
+        id: 'lamp', ...(i ? { id: 'lamp2', dotAt: [x + 38, y + 6] } : {}), name: pair ? ['Left lamp', 'Right lamp'][i] : 'Lamp', box: [x - 46, y - 30, 92, Math.max(46, LIGHT_HANDLE_Y - (y - 30))], chipAt: [x - 84, y + 6], shared: i > 0, mode: 'drag', hintKey: 'lamp',
         verb: 'Drag up or down',
         onDragStart: () => { grab = one.heightCm; },
         onDrag: (dx, dy) => game.lamp(grab - dy / PX_PER_CM, false, one.key),
@@ -249,7 +249,7 @@ export function createCloset(game) {
         return beside(one, page.stageGlow && mine ? `<g class="stage-pop">${drawn.svg}</g>${sparkles(drawn.topY)}` : drawn.svg);
       }).join(''));
       const tallest = Math.min(0, ...Object.values(tops));
-      const hung = lampsOf(view).map((one) => ({ dx: potDx(one), lamp: { ...lamp, heightCm: one.heightCm } }));
+      const hung = lampsOf(view).map((one) => ({ dx: potDx(one), lamp: { ...lamp, heightCm: one.heightCm, distanceCm: gapOf(view, one) } }));
       const each = (draw) => hung.map((one) => (one.dx ? `<g transform="translate(${one.dx} 0)">${draw(one.lamp)}</g>` : draw(one.lamp))).join('');
       paint(root, 'light', [hung, tallest], () => each((one) => drawLight(one, tallest)));
       paint(root, 'lamp', [hung.map((one) => [one.dx, one.lamp.heightCm]), lamp.on], () => each((one) => drawLamp(one, CEILING - SOIL.y)));

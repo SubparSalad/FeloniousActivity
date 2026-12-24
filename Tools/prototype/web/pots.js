@@ -23,8 +23,8 @@ export function focused(view, key, lampKey) {
 }
 
 export const lampsOf = (view) => (view.lamps?.length > 1 ? view.lamps : [{ key: 'Lamp1', sideCm: 0, heightCm: view.lamp.heightCm }]);
-// How far a lamp hangs above the plants. The core says it for `view.lamp`, and both lamps stop on the same plant.
-export const gapOf = (view, one) => one.heightCm - (view.lamp.heightCm - view.lamp.gapCm);
+// How far a lamp hangs above the tallest plant, as the core works it out for `view.lamp` (which may be resting on it).
+export const gapOf = (view, one) => Math.max(0, one.heightCm - tallestCm(view));
 
 const ABOUT_A_POT = /^(soil|seed|pour|look|pick|cut|clear|joint|pull)( |$)/;
 

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { open } from './robot.mjs';
 import { createCloset } from '../web/closet.js';
-import { crowded, focused, namingThePot, potDx, potsOf, secondPlanted, tallestCm } from '../web/pots.js';
+import { crowded, focused, gapOf, namingThePot, potDx, potsOf, secondPlanted, tallestCm } from '../web/pots.js';
 import { seen } from '../web/friends/seen.js';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
@@ -142,6 +142,8 @@ assert.deepEqual(hung(), [before[0], before[1] + 10], 'only the lamp that was mo
 const hand = focused(whole, inHand, 'Lamp2');
 assert.equal(hand.lamp.heightCm, whole.lamps[1].heightCm);
 assert.equal(hand.lampDx, potDx(whole.lamps[1]));
-assert.ok(Math.abs((hand.lamp.heightCm - hand.lamp.gapCm) - (whole.lamp.heightCm - whole.lamp.gapCm)) < 0.01, 'both stop on the same plant');
+assert.ok(Math.abs(hand.lamp.gapCm - Math.max(0, hand.lamp.heightCm - tallestCm(view()))) < 0.01, 'its distance is to the tallest plant');
+// A plant that has grown past the left lamp is still measured from the right one.
+assert.equal(gapOf({ pot: { planted: true, heightCm: 70 }, lamp: { heightCm: 53, gapCm: 0 } }, { heightCm: 95 }), 25);
 
 console.log(`two and three pots and two lamps on the page: all good (${done.length} taps)`);
