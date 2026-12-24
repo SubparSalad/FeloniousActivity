@@ -209,12 +209,19 @@ export async function loadCore({ engine: wanted = '' } = {}) {
   let bookSeen; // the device's sticker book as this run last took it in, if it has
   let ownBook = ''; // this page's own at its last write, even if the device refused it
 
+  // What just happened, numbered, the newest last: for a scene that shows it a little later than it was
+  // said, such as the people at the door.
+  const HEARD_KEPT = 40;
+  const heard = [];
+
   // The core sends the parts of the view that changed; the page always gets the whole of it.
   function play(line) {
     const reply = ask(String(line).replace(/[\r\n\0]+/g, ' '));
     reply.changed = Object.keys(reply.view ?? {});
     view = { ...view, ...reply.view };
     reply.view = view;
+    for (const cue of reply.cues ?? []) heard.push({ ...cue, n: (heard.at(-1)?.n ?? 0) + 1 });
+    heard.splice(0, heard.length - HEARD_KEPT);
     return reply;
   }
 
@@ -385,6 +392,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
     tick: (ms) => send(`tick ${Math.max(0, Math.round(ms))}`),
     send,
     view: () => view,
+    heard,
     text: (line) => sentence(line, packages),
     clockText,
     dayText(minute) {
