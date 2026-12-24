@@ -311,7 +311,7 @@ namespace SimTest
 		Rules.FeedPerCapful = 0.4f;
 		Rules.AmberPotencyLoss = 0.35f;
 		Rules.RipeBudGrowthLoss = 0.6f;
-		Rules.RipeningSpreadGameHours = 6.f;
+		Rules.RipeningSpreadGameHours = 15.f;
 		Rules.HairsTurnRipeness = 0.3f;
 		Rules.HairsBrownRipeness = 0.7f;
 		Rules.HairsSpreadGameHours = 9.f;
