@@ -1,6 +1,6 @@
 # The game's website: picks to go through
 
-A one-page website was built as a private preview on 24 December 2026. It isn't online anywhere. The page and its pictures are in the project's files under `website/site/`, not in this repository, because the pictures are still private.
+A one-page website went online at [feloniousactivity.com](https://feloniousactivity.com) on 24 December 2026, after a yes to the preview. That yes covers the pictures on the page, not other generated pictures or sound. GitHub Pages serves it from the `gh-pages` branch, and the domain's records are at Hostinger. The source is in the project's files under `website/site/`, and `website/publish.sh` there builds and publishes it.
 
 | Choice | Picked | Why | The other option |
 | --- | --- | --- | --- |
@@ -9,5 +9,6 @@ A one-page website was built as a private preview on 24 December 2026. It isn't 
 | Sound | None | The title music isn't picked yet | A button that plays the title track once it's chosen |
 | Age check | A "For adults" line at the bottom | Nothing to click through | A page that asks your age first |
 | Visitors | No ads, trackers or sign-up form | The money plan is on hold | A mailing list or a store wishlist link later |
+| Hosting | GitHub Pages, on a `gh-pages` branch with no history | Free, and `main` stays clean | A separate repository, or paid hosting at Hostinger |
 
-Before it goes online: a yes to putting the pictures online, a domain name and somewhere to host it. Take out the `noindex` line near the top of the page so search engines can find it.
+To check once: **Enforce HTTPS** is ticked under the repository's Settings, Pages. It can only be ticked after GitHub has made the site's certificate.
