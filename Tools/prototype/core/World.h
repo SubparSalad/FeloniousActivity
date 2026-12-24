@@ -26,6 +26,7 @@
 #include "Growing/CrossBook.h"
 #include "Growing/StrainGenetics.h"
 #include "Hallway/HallwayModel.h"
+#include "Naming/ProductName.h"
 
 #include <algorithm>
 #include <cmath>
@@ -167,6 +168,7 @@ namespace Proto
 		std::vector<FTuningRow> Tuning;
 		std::string StashName;
 		std::vector<std::string> NameSuggestions;
+		NameSim::FRefusedList RefusedNames; // DT_RefusedNames: real brands, and the jar's own name
 
 		const EconomySim::FSetup& Setup() const { return Selling.Setup; }
 
@@ -511,6 +513,14 @@ namespace Proto
 			}
 			W.Tuning.push_back({ Name, std::atof(Cell(Row, Column(Tuning, "Value")).c_str()) });
 		}
+		const SimTest::FCsvTable Refused = Read(Data + "/Core/DT_RefusedNames.csv", W.Problems);
+		std::vector<NameSim::FRefused> RefusedRows;
+		for (const std::vector<std::string>& Row : Refused.Rows)
+		{
+			RefusedRows.push_back({ Cell(Row, Column(Refused, "Name")), Cell(Row, Column(Refused, "Refused")),
+				Cell(Row, Column(Refused, "Match")) == "Contains" ? NameSim::EMatch::Contains : NameSim::EMatch::Whole, "" });
+		}
+		W.RefusedNames = NameSim::MakeList(std::move(RefusedRows));
 		const SimTest::FCsvTable Names = Read(Root + "/Tools/prototype/names.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Names.Rows)
 		{

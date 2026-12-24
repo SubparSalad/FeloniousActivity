@@ -2,6 +2,8 @@
 // somebody at the door, a ripe plant, the rent day. It's the game's own page all the way. The days
 // between are played by a robot that does what the goal strip asks, as fast as the page can.
 
+import { readFileSync } from 'node:fs';
+
 // Starts a run whose dice always fall the same way, so two scores of the same game agree.
 // `numbers` is what the run changes, such as { Rent: 200 }.
 export async function newRun(phone, { seed = 7, numbers, touch = true } = {}) {
@@ -15,6 +17,24 @@ export async function newRun(phone, { seed = 7, numbers, touch = true } = {}) {
   // by now: without one, the game being measured is a plainer one than anybody plays.
   if (touch) await phone.run(() => document.getElementById('app').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
   await phone.wait(touch ? 1800 : 900);
+}
+
+// Only a cross you bred yourself asks for a name, so this opens a saved run with two of them drying and
+// neither named, and weighs some of one onto the pan: the next seal opens the naming box.
+export async function crossOnThePan(phone) {
+  const save = readFileSync(new URL('../old-saves/2026-12-24-crosses-unnamed.save', import.meta.url), 'utf8').trim();
+  await newRun(phone);
+  await phone.run((save) => fa.game.paste(save), save);
+  await phone.until(() => fa.view.phase === 'awake' && fa.view.trays.length > 1);
+  await phone.wait(900);
+  await phone.run(() => {
+    fa.game.close();
+    fa.room.goTo('table', true);
+    fa.game.open('station');
+    fa.game.send(`tray ${fa.view.trays.filter((t) => t.kind === 'harvest').pop().key}`);
+    fa.game.send('size Eighth');
+    for (let n = 0; n < 4; n += 1) fa.game.send('add handful');
+  });
 }
 
 // The robot, which runs in the page. It plays until `stop` comes true or `days` are over, and tells

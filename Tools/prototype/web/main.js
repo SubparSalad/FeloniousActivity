@@ -354,9 +354,9 @@ const game = {
   cut() { const reply = send('cut'); if (!reply.ok) refuse(reply.why); },
   harvested() {
     screens.trim.forget(view.potKey);
-    // The name goes on every bag, so a later harvest takes it without asking: say so.
-    const named = view.trays.find((t) => t.kind === 'harvest' && t.product);
-    if (named) toast(`These bags get the same name: ${named.product}`);
+    // The name of a cross goes on every harvest of it without asking again: say so.
+    const cut = view.trays.filter((t) => t.kind === 'harvest').pop();
+    if (cut?.named) toast(`These bags get the same name: ${cut.product}`);
     sound.play('Buds'); callTo(parts.ask('cutGoes') || 'table', 7000); draw();
     // The reveal: the harvest just cut, looked at closely.
     const fresh = view.trays.filter((t) => t.kind === 'harvest').pop();

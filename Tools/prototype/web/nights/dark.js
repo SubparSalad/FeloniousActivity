@@ -96,7 +96,7 @@ export default function dark(app) {
           ...made,
           things(ui) {
             const { view } = ui;
-            const open = view.closet.opened && view.pot.strain === 'RentParty' && view.dial && !view.dial.alwaysOn;
+            const open = view.closet.opened && (view.pot.strain === 'RentParty' || view.pot.cross) && view.dial && !view.dial.alwaysOn;
             return made.things(ui).map((thing) => (open && thing.id === 'mattress' && !thing.warning
               ? { ...thing, warning: 'The closet is still open' } : thing));
           },

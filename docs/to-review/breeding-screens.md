@@ -1,6 +1,6 @@
 # Breeding screens: choices to review
 
-Steps P1 to P4 of [your own cross](../proposals/your-own-cross.md). Each is one number or one line to change.
+Steps P1 to P5 of [your own cross](../proposals/your-own-cross.md). Each is one number or one line to change.
 
 | Choice | My pick | Why | Other option |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Steps P1 to P4 of [your own cross](../proposals/your-own-cross.md). Each is one 
 | The autoflower beside a male | It is seeded like any flowering female. It still offers no close look | Rule 4 says every flowering female | Packet autoflowers can't be seeded |
 | The morning card's line | "There are seeds in the buds. Somebody met somebody." (`Narrator_Summary_Seeded_01`, written already), with the pots it happened in, until a card has been read | It was in the table, waiting | A line that names the plant |
 | Which seeds go in an envelope | The dark ones, up to ten, by themselves at the last cut. Pale ones are lost | The plan: the trim drops them in | Tap the seeds into the envelope one by one |
-| When the envelopes can be looked at | When a cut fills one, and while there is one too many. A way to open the shelf from the closet comes with planting (step P5) | Nothing can be done with them before that | A chip on the closet shelf now |
+| When the envelopes can be looked at | When a cut fills one, while there is one too many, and from a small ledge of them in the closet (*Look*) | That is where you plant from, so it has to be reachable | A button on the pot itself |
 | Tipping one out | Two taps on *Tip it out* | A tap too many loses a cross for good | One tap |
 | Envelopes of two plants of one strain | Marked with the strain alone, such as *Bagseed* | They grow that strain again (rule 10) | *Bagseed x Bagseed* |
 | What the trim says about seeds | "There are dark seeds in the buds. They're ripe." or "The seeds are pale: cut now and they won't sprout." | Said before the last cut, so Stop can still save them | Only the colour, no words |
@@ -25,3 +25,11 @@ Steps P1 to P4 of [your own cross](../proposals/your-own-cross.md). Each is one 
 | Where the card names the plant | "Plant 1" under the narrator's line, only with more than one pot | The line doesn't say which | The line alone |
 | The welcome card after Save and quit | It says the seeds line again, as it does the plant's | It is the recap of the same morning | Only the end of the day's card |
 | The Sandbox's breeding start | It now gives two pots and the loose seeds, under the same button, renamed "Start one with two pots to breed" | With one pot nothing can be pollinated, and a seventh button crowds a small phone | Keep a one-pot start too |
+| Planting a seed | *Plant in pot 1* or *Plant in pot 2* on the envelope, for each pot with soil and nothing in it. One tap, and you are back at the closet | The envelope is what you choose, the pot is one tap more | Carry an envelope to the pot, like the seed packet |
+| What a typed name may hold | The label's rules: Latin letters, numbers, spaces, - and ', 24 at most, and no real brand (`DT_RefusedNames`) | The same list the Unreal game will use. A typed name can show on a shared screen | Any characters, and only brands refused |
+| A name already in use | Refused: another cross, the stash jar's, or a shop strain | Two bags that read the same can't be told apart at the door | Let them share |
+| A cross before it has a name | Shown as its parents, mother first, such as *Maui Wowie x Afghan Kush* | True, and nothing made up | *Cross 1* |
+| Seeds from two plants of one strain | Never ask for a name: they are that strain | Rule 10 | Ask anyway |
+| A later harvest of a named cross | No box. A line says "These bags get the same name" | So nobody wonders why it didn't ask | Say nothing |
+| The sticker book's page of names | A cross goes in only in a run that counts. Breeding is Sandbox only, so nothing goes in today | The Sandbox rule for everything | Let cross names in from the Sandbox |
+| A cross's best harvest and market worth | Go by its mother's strain | The page has one price list, by strain | A row of its own for each cross |

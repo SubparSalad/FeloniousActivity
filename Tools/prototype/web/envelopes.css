@@ -5,6 +5,10 @@
 .envelope h3 { margin: 14px 0 2px; font-size: 1.05rem; color: inherit; }
 .envelope p { margin: 0; }
 .envelope .btn { margin-top: 8px; width: 100%; }
+.envelope h3, .envelope p { overflow-wrap: anywhere; }
+.envelope .envelope-of { font-size: 0.9rem; }
+.envelope-pots { display: flex; gap: 8px; }
+.envelope-pots .btn { padding-inline: 4px; } /* one line each on a narrow phone */
 .screen-foot [data-done][hidden] { display: none; }
 /* What is said after a cut goes above the button, clear of the names. */
 #app[data-screen="envelopes"] #captions { top: auto; bottom: 72px; right: 8px; }

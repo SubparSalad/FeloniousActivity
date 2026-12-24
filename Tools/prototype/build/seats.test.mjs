@@ -7,6 +7,7 @@
 
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
@@ -231,20 +232,15 @@ row('the trim is the player\'s who cut, and everybody else carries on', () => {
 });
 
 row('the naming box is the sealer\'s, and everybody else carries on', () => {
-  const own = view().trays.findLast((tray) => tray.kind !== 'stash'); // not the Plumber's branch
+  // Only a cross you bred yourself waits for a name, so open a run that has two
+  // of them dry in the trays and neither named.
+  const bred = readFileSync(new URL('./old-saves/2026-12-24-crosses-unnamed.save', import.meta.url), 'utf8').trim();
+  assert.equal(core.send(`resume ${bred}`).ok, true);
+  const own = view().trays.findLast((tray) => tray.kind === 'harvest');
   assert.ok(own, 'no tray of our own harvest');
-  // Buds come off wet: hung on the line until the stems snap, and taken down.
-  const branches = () => view().drying.line.branches;
-  const ids = branches().filter((branch) => branch.place === 'basket').map((branch) => branch.id);
-  ids.forEach((id, i) => does(`as 2 clip ${id} line ${i * 220}`));
-  for (let i = 0; i < 4 && branches().some((branch) => branch.stem === 'bends' || branch.stem === 'creaks'); i += 1) night();
-  for (const id of ids) does(`as 2 down ${id}`);
-  // What the walked-off player left on the pan goes back first.
-  for (let i = 0; i < 50 && core.send('as 2 take handful').ok; i += 1);
   does(`as 2 tray ${own.key}`);
   does('as 2 size Gram');
   does('as 2 add pinch');
-  core.send('cross'); // only a strain you bred yourself waits for a name
   does('as 2 seal');
   assert.equal(view().naming.open, true);
   assert.equal(room().scale, 2);

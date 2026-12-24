@@ -5,6 +5,7 @@
 #include "Economy/OfferLess.h"
 
 #include <algorithm>
+#include <iterator>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -103,11 +104,6 @@ namespace Proto
 			}
 			const std::size_t First = Name.find_first_not_of(' ');
 			return First == std::string::npos ? "" : Name.substr(First, Name.find_last_not_of(' ') - First + 1);
-		}
-
-		int CharactersIn(const std::string& Utf8)
-		{
-			return static_cast<int>(std::count_if(Utf8.begin(), Utf8.end(), [](char Char) { return (static_cast<unsigned char>(Char) & 0xC0) != 0x80; }));
 		}
 
 		// Phones type a curly apostrophe where the table has a straight one.
@@ -323,11 +319,6 @@ namespace Proto
 				return;
 			}
 			R.WantedSex = Sex;
-			return;
-		}
-		if (Verb == "cross")
-		{
-			R.bOwnCross = true;
 			return;
 		}
 		if (Verb == "tick")
@@ -582,11 +573,42 @@ namespace Proto
 
 	// ---- The closet
 
+	// A seed goes into this pot's soil, whichever it came out of: a packet or an envelope.
+	void FGame::PlantIn(std::size_t Chosen, const std::string& Strain, const PlantSim::FPlantGenes& Genes, const PlantSim::FPlantLine& Line)
+	{
+		FRunPot& InPot = R.Pots[Chosen];
+		InPot.Strain = Strain;
+		InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
+		InPot.Genes = Genes;
+		InPot.Line = Line;
+		InPot.bJointSeen = false;
+		InPot.bPlanted = true;
+		InPot.bWatered = false;
+		// A capful meant for the last plant doesn't wait for a seedling, unless another plant is standing.
+		R.bCapfulInCan = R.bCapfulInCan && std::any_of(R.Pots.begin(), R.Pots.end(), [&InPot](const FRunPot& Any) { return &Any != &InPot && Any.bPlanted; });
+		// What has already been said about the plants still standing isn't news because of this one.
+		bool bOtherGrowing = false;
+		for (std::size_t Index = 0; Index < R.Pots.size(); ++Index)
+		{
+			bOtherGrowing = bOtherGrowing || (&R.Pots[Index] != &InPot && !DaySim::NoPlant(Pot(Index)));
+		}
+		if (!bOtherGrowing)
+		{
+			DaySim::SeedPlanted(R.Today);
+		}
+		R.Stickers.Planted();
+		Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow));
+		if (Chosen > 0)
+		{
+			Log(SessionSim::LampSet(InPot.Key, W.Lamp, R.LampCm, true)); // a replay hasn't seen this pot's lamp
+		}
+	}
+
 	bool FGame::PlayCloset(const std::string& Verb, const std::vector<std::string>& Words)
 	{
 		// The pot a command is about: the one it names, or the first.
 		const int Named = Numbered(Words, "Pot", R.Pots.size());
-		if (Named < 0 && (Verb == "pick" || Verb == "look" || Verb == "soil" || Verb == "seed" || Verb == "pour" || Verb == "cut" || Verb == "clear" || Verb == "joint" || Verb == "pull"))
+		if (Named < 0 && (Verb == "pick" || Verb == "look" || Verb == "soil" || Verb == "seed" || Verb == "pour" || Verb == "cut" || Verb == "clear" || Verb == "joint" || Verb == "pull" || Verb == "sow"))
 		{
 			Refuse("NoSuchPot");
 			return true;
@@ -670,40 +692,21 @@ namespace Proto
 			Why = WhyNotSeed(Row, Chosen);
 			if (Why.empty())
 			{
-				FRunPot& InPot = R.Pots[Chosen];
-				InPot.Strain = W.KindOfSeed(Row)->StrainRow;
-				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
 				const FSeedKind& Kind = *W.KindOfSeed(Row);
-				InPot.Genes = Kind.bMixed ? LooseSeed(Kind) : GenesFor(InPot.Strain, Now());
-				InPot.Line = PlantSim::FPlantLine();
-				InPot.bJointSeen = false;
-				InPot.bPlanted = true;
-				InPot.bWatered = false;
-				// A capful meant for the last plant doesn't wait for a seedling, unless another plant is standing.
-				R.bCapfulInCan = R.bCapfulInCan && std::any_of(R.Pots.begin(), R.Pots.end(), [&InPot](const FRunPot& Any) { return &Any != &InPot && Any.bPlanted; });
+				const PlantSim::FPlantGenes Genes = Kind.bMixed ? LooseSeed(Kind) : GenesFor(Kind.StrainRow, Now());
 				R.Seeds[Row] -= 1;
-				// What has already been said about the plants still standing isn't news because of this one.
-				bool bOtherGrowing = false;
-				for (std::size_t Index = 0; Index < R.Pots.size(); ++Index)
-				{
-					bOtherGrowing = bOtherGrowing || (&R.Pots[Index] != &InPot && !DaySim::NoPlant(Pot(Index)));
-				}
-				if (!bOtherGrowing)
-				{
-					DaySim::SeedPlanted(R.Today);
-				}
-				R.Stickers.Planted();
-				Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow));
-				if (Chosen > 0)
-				{
-					Log(SessionSim::LampSet(InPot.Key, W.Lamp, R.LampCm, true)); // a replay hasn't seen this pot's lamp
-				}
+				PlantIn(Chosen, Kind.StrainRow, Genes, PlantSim::FPlantLine());
 				if (Kind.Row == "Bagseed" && !Texted("Plumber_Seeds_01"))
 				{
 					TextScene("Plumber_Seeds_01");
 				}
 				Saved();
 			}
+		}
+		else if (Verb == "sow")
+		{
+			// "sow 3", "sow 3 Pot2": the next seed out of an envelope.
+			SowEnvelope(WordAt(Words, 1), Chosen);
 		}
 		else if (Verb == "packet")
 		{
@@ -939,11 +942,13 @@ namespace Proto
 			Refuse("NothingToCut");
 			return;
 		}
-		Tray.Strain = InPot.Strain == W.Starter().StrainRow ? "" : InPot.Strain;
+		// A cross's bud is that cross's product; a bought strain's is its own, and the starter's the run's.
+		const std::string Cross = PlantSim::ProductOf(R.Book, InPot.Line);
+		Tray.Strain = !Cross.empty() ? Cross : InPot.Strain == W.Starter().StrainRow ? "" : InPot.Strain;
 		Tray.HarvestGrams = DryWeight(Tray.Batch); // the harvest is what it comes to dry, which is what gets sold
 		Tray.Cut = TellsBuds() ? Now() : 0;
 		Log(SessionSim::Harvested(InPot.Key, Tray.Key, CleanShare, Done.Finish, PlantSim::WeightGrams(Tray.Batch)));
-		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, GivenName(Tray.Strain), Tray.Strain.empty());
+		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, GivenName(Tray.Strain));
 		KeepSeeds(InPot); // in the same action as the empty pot, so one save holds both
 		InPot.bPlanted = false;
 		R.bCapfulInCan = R.bCapfulInCan && R.Pots.size() > 1;
@@ -1041,7 +1046,7 @@ namespace Proto
 			{
 				return true;
 			}
-			if (DaySim::WaitsForName(R.ProductName, R.bOwnCross && !TrayInUse()->bStash && !IsGift(*TrayInUse()) && TrayInUse()->Strain.empty()))
+			if (DaySim::WaitsForName(GivenName(TrayInUse()->Strain), PlantSim::FindCross(R.Book, TrayInUse()->Strain) != nullptr && !TrayInUse()->bStash))
 			{
 				R.bNaming = true; // it goes on every bag of the cross, so the first one waits for it
 				R.bNameRefused = false;
@@ -1060,11 +1065,14 @@ namespace Proto
 				Refuse("NotNaming");
 				return true;
 			}
-			if (!W.NameSuggestions.empty())
+			std::vector<std::string> Free; // none that another cross of theirs has taken
+			std::copy_if(W.NameSuggestions.begin(), W.NameSuggestions.end(), std::back_inserter(Free),
+				[this](const std::string& Each) { return !NameIsTaken(Each); });
+			if (!Free.empty())
 			{
-				const std::size_t Count = W.NameSuggestions.size();
+				const std::size_t Count = Free.size();
 				const std::size_t Pick = std::min(Count - 1, static_cast<std::size_t>(CraftSim::NextUnit(R.Story) * static_cast<float>(Count)));
-				Cue(FJson().Object().Str("cue", "NameSuggested").Str("text", W.NameSuggestions[Pick]).Close().Text());
+				Cue(FJson().Object().Str("cue", "NameSuggested").Str("text", Free[Pick]).Close().Text());
 			}
 		}
 		else if (Verb == "count")
@@ -1106,32 +1114,59 @@ namespace Proto
 		Saved();
 	}
 
+	// Whether a strain in the shop or another cross already goes by this name. Two products of one
+	// name couldn't be told apart on the table.
+	bool FGame::NameIsTaken(const std::string& Name) const
+	{
+		const std::string Wanted = Lower(PlainApostrophes(Name));
+		const auto Same = [&Wanted](const std::string& Other) { return Lower(PlainApostrophes(Other)) == Wanted; };
+		return Same(R.ProductName) || std::any_of(R.CrossNames.begin(), R.CrossNames.end(), [&Same](const auto& Cross) { return Same(Cross.second); })
+			|| std::any_of(W.SeedKinds.begin(), W.SeedKinds.end(), [&Same](const FSeedKind& Kind) { return Same(Kind.DisplayName); });
+	}
+
 	void FGame::Name(const std::string& Text)
 	{
-		const std::string Name = TidyName(Text);
+		// The label's own check (Naming/ProductName.h): letters, numbers, spaces and - ', no longer than
+		// the rules allow, and nothing on DT_RefusedNames. Somebody else's screen may show it.
+		const NameSim::FChecked Checked = NameSim::Check(TidyName(Text), W.RefusedNames, static_cast<int>(W.Tune("NameMaxLength")));
+		const FTray* Tray = FindTray(R.Tray);
 		R.bNameRefused = false;
-		if (!R.bNaming)
+		if (!R.bNaming || Tray == nullptr || PlantSim::FindCross(R.Book, Tray->Strain) == nullptr)
 		{
 			Refuse("NotNaming");
 		}
-		else if (Name.empty())
+		else if (Checked.Verdict == NameSim::EVerdict::Empty)
 		{
 			Refuse("NameEmpty");
 		}
-		else if (CharactersIn(Name) > static_cast<int>(W.Tune("NameMaxLength")))
+		else if (Checked.Verdict == NameSim::EVerdict::TooLong)
 		{
 			Refuse("NameTooLong");
 		}
-		else if (Lower(PlainApostrophes(Name)) == Lower(W.StashName))
+		else if (Checked.Verdict == NameSim::EVerdict::BadCharacter)
+		{
+			Refuse("NameCharacters");
+		}
+		else if (Checked.Verdict == NameSim::EVerdict::Refused || Lower(Checked.Name) == Lower(W.StashName))
 		{
 			R.bNameRefused = true;
 			Refuse("NameRefused");
 		}
+		else if (NameIsTaken(Checked.Name))
+		{
+			Refuse("NameTaken");
+		}
 		else
 		{
-			R.ProductName = Name; // never written to the session log: it is what somebody typed
+			R.CrossNames[Tray->Strain] = Checked.Name; // never written to the session log: it is what somebody typed
 			R.bNaming = false;
-			R.Stickers.Named(Name);
+			// The book's best harvest of it: it may have been cut more than once before its first bag.
+			float Best = 0.f;
+			for (const FTray& Each : R.Trays)
+			{
+				Best = Each.Strain == Tray->Strain ? std::max(Best, Each.HarvestGrams) : Best;
+			}
+			R.Stickers.Named(Checked.Name, Best);
 			Seal();
 		}
 	}
@@ -2604,7 +2639,7 @@ namespace Proto
 	{
 		const auto IsOneOf = [&Verb](std::initializer_list<const char*> Verbs) { return std::find(Verbs.begin(), Verbs.end(), Verb) != Verbs.end(); };
 		const bool bByFeel = (Verb == "pour" || Verb == "lamp") && What != "end";
-		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash", "joint", "pull" });
+		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash", "joint", "pull", "sow" });
 		if (bByFeel || bInCloset)
 		{
 			return R.bClosetOpened && !R.Closet.bDoorOpen ? "ClosetShut" : bInCloset && !RoomIsLit() && !LampIsOn() ? "Dark" : "";

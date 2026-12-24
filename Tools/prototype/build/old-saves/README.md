@@ -19,5 +19,7 @@ A player's run lives in their own browser, so a new page has to open what an old
 | `2026-12-24-loose-seeds.save` | Day 6, a Sandbox run with loose seeds: a male regular Afghan Kush has started to flower, somebody has looked at its joints, and the cross book counts the seed |
 | `2026-12-24-pollen.save` | A Sandbox run with two pots: a male regular Afghan Kush has opened and seeded the Maui Wowie beside him, and the night's card that says so has not been read |
 | `2026-12-24-envelopes.save` | A Sandbox run with loose seeds after four seeded harvests: four envelopes of seeds, one more than the shelf holds, waiting to have one tipped out |
+| `2026-12-24-two-crosses.save` | A Sandbox run whose two crosses have names, Harbor Light and Night Bus, with a bag of each on the shelf and seeds left in the envelopes. The first save where a name is a cross's own |
+| `2026-12-24-crosses-unnamed.save` | The same run a little earlier: two crosses dry in the trays and neither named. The two-player, sticker and robot tests play on from it to reach the naming box |
 
 Add one when a change alters what a save holds or what it means, made with the page from before the change. Never edit or remove one. To see what one holds, section by section: `node Tools/prototype/build/save-sections.mjs <file>`.

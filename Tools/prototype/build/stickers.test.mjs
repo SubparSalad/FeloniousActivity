@@ -20,11 +20,10 @@ const lacks = (list, rows, what) => check(rows.every((row) => !list.includes(row
 
 // ---- The robot, played straight on the module
 
-// `cross` has the player grow a cross of their own, which they get to name. `rename` puts another
-// name in the box, `style` changes how the player behaves.
-async function week({ seed = 1, days = 14, reopen = [], rename = '', cross = rename !== '', style = {} } = {}) {
+// `style` changes how the player behaves.
+async function week({ seed = 1, days = 14, reopen = [], style = {} } = {}) {
   const raw = await open(folder, 'sim.mjs', null);
-  const robot = new Robot((line) => raw(rename && line.startsWith('name ') ? `name ${rename}` : line), { style: 'Careful', seed, days, reopen, cross });
+  const robot = new Robot(raw, { style: 'Careful', seed, days, reopen });
   robot.style = { ...robot.style, ...style };
   robot.play();
   return { book: robot.view.book, robot, log: JSON.parse(raw('log')).log };
@@ -90,6 +89,36 @@ function counts(save, name) {
 
 // The first of them. A save has its own run's before the other runs'.
 const count = (save, name) => counts(save, name)[0];
+
+// ---- A cross of your own, which is the only thing a player names
+
+// The same save with its book counting again. Breeding is only in the Sandbox for now, where nothing
+// goes in the book, so this is the only way to see what a cross's name does there.
+function counting(text) {
+  const bytes = Buffer.from(text, 'base64url');
+  const at = sectionOf(bytes);
+  for (let field = at + 10; field < at + 10 + bytes.readUInt32LE(at + 6); field += 7 + bytes.readUInt32LE(field + 3)) {
+    if (bytes.readUInt16LE(field) === 6) bytes[field + 7] = 1; // Counts
+  }
+  return sealed(bytes);
+}
+
+// A run with two crosses dry in the trays and neither named, played on: a bag of each is sealed and
+// its cross gets the next of `names`.
+async function bred(names) {
+  const robot = new Robot(await open(folder, 'sim.mjs', null), { style: 'Careful', seed: 1, days: 1 });
+  const save = readFileSync(new URL('./old-saves/2026-12-24-crosses-unnamed.save', import.meta.url), 'utf8').trim();
+  check(robot.send(`resume ${counting(save)}`).ok, 'the run opens');
+  check(robot.view.book.counts, 'and counts');
+  const trays = robot.view.trays.filter((tray) => tray.kind === 'harvest').slice(-2);
+  for (const [index, name] of names.entries()) {
+    for (const line of [`tray ${trays[index].key}`, 'size Gram', 'add pinch', 'seal', `name ${name}`]) {
+      const reply = robot.send(line);
+      check(reply.ok, `"${line}" was refused: ${reply.why}`);
+    }
+  }
+  return { book: robot.view.book, robot, log: JSON.parse(robot.call('log')).log };
+}
 
 // ---- The page's side, in a browser's storage made of a Map
 
@@ -240,11 +269,13 @@ const steps = {
   },
 
   async 'a cross you bred goes in the book under the name you gave it'() {
-    const bred = await week({ cross: true });
-    check(bred.book.names.length === 1 && bred.book.names[0].grams > 0, `the name and its best harvest: ${JSON.stringify(bred.book.names)}`);
-    check(!bred.log.includes(bred.book.names[0].name), 'a typed name never goes into the session log');
-    const reopened = await week({ cross: true, reopen: [3, 5, 7, 9, 11] });
-    same(reopened.book.names, bred.book.names, 'closing and opening the game changes nothing');
+    const names = ['Harbor Light', 'Night Bus'];
+    const { book, robot, log } = await bred(names);
+    same(book.names.map((product) => product.name), names, 'a name for each cross');
+    check(book.names.every((product) => product.grams > 0), `and its best harvest: ${JSON.stringify(book.names)}`);
+    check(names.every((name) => !log.includes(name)), 'a typed name never goes into the session log');
+    check(robot.send(`resume ${robot.ask('save').save}`).ok, 'opened again');
+    same(robot.view.book.names, book.names, 'closing and opening the game changes nothing');
   },
 
   async 'a sticker goes in at the end of the day, and stays'() {
@@ -504,7 +535,7 @@ const steps = {
 
   async 'a copied save keeps its own product name on a device that has a hundred'() {
     const own = 'Copied Blend';
-    const { robot, book } = await week({ rename: own });
+    const { robot, book } = await bred([own]);
     same(book.names.map((product) => product.name), [own], 'the name in the copied save');
     await onDevice(async (load, kept) => {
       player(await load()).start();

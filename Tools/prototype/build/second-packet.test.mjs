@@ -21,8 +21,6 @@ const PRODUCT = 20;
 const SUPPLIES = 21;
 const BAGS = 22;
 const EXTRAS = 60000;
-const STICKERS = 60001;
-const BEST_GRAMS = 11; // in the sticker book
 const QUICK = 'ShortNotice';
 const BIG = 'RentParty';
 const NOON_DAY_3 = 2 * 1440 + 12 * 60;
@@ -160,37 +158,6 @@ check(find(kept, PRODUCT, BIG).bytes.includes(BIG) && find(kept, BAGS, 'Shelf').
 const reopened = await game();
 reopened.must(`resume ${maui.save()}`);
 same([reopened.view.trays, reopened.view.bags], [maui.view.trays, maui.view.bags], 'trays and bags after a reload');
-
-// ---- A name typed later is for the starter's buds, so the sticker book doesn't give it a Maui Wowie's harvest
-const book = await game();
-book.must('new 7 T1');
-book.must('soil');
-book.must('seed');
-while (book.view.pot.harvest !== 'ready') {
-  for (let ms = 0; ms < 3000 && book.view.pot.soilWater < 0.6; ms += 250) book.must('pour 250');
-  book.send('pour end');
-  book.night();
-}
-const best = async (strain) => { // the harvest a name would be given
-  const ripe = read(book.save());
-  const plant = find(ripe, PLANT, 'Pot1');
-  const at = plant.bytes.indexOf(QUICK);
-  const size = Buffer.alloc(4);
-  size.writeUInt32LE(strain.length);
-  plant.bytes = Buffer.concat([plant.bytes.subarray(0, at - 4), size, Buffer.from(strain), plant.bytes.subarray(at + QUICK.length)]);
-  const one = await game();
-  one.must(`resume ${write(ripe)}`);
-  one.must('cross'); // as a player who bred their own, who gets to name it
-  one.must('cut');
-  for (let ms = 0; ms < 60000; ms += 250) one.must('tick 250');
-  one.must('trim 8 8');
-  const { bytes } = find(read(one.save()), STICKERS);
-  for (let from = 0; from < bytes.length; from += 7 + bytes.readUInt32LE(from + 3)) { // number, type, size, value
-    if (bytes.readUInt16LE(from) === BEST_GRAMS) return [one.view.trays.at(-1).product, bytes.readFloatLE(from + 7) > 0];
-  }
-  throw new Error('the sticker book keeps no best harvest');
-};
-same([await best(QUICK), await best(BIG)], [['Northern Lights Auto', true], ['Maui Wowie', false]], 'whose harvest a new name gets');
 
 // ---- A strain this page can't grow isn't played as another one
 const cross = read(maui.save());

@@ -263,7 +263,7 @@ namespace Proto
 			}
 			if (!Run.ProductName.empty())
 			{
-				Book.Named(Run.ProductName);
+				Book.Named(Run.ProductName, 0.f);
 			}
 			for (std::size_t Index = 0; Index < Setup.Bills.size() && Index < Run.Economy.Bills.size(); ++Index)
 			{
@@ -352,8 +352,13 @@ namespace Proto
 			Out[{ SaveSim::Section::Batch, Tray.Key }] = SaveSim::WriteBatch({ true, W.PlantRulesRow, Tray.Batch, Tray.Strain });
 			if (!Tray.Strain.empty())
 			{
-				Out[{ SaveSim::Section::Product, Tray.Strain }] = SaveSim::WriteProduct({ "", Tray.Strain });
+				Out[{ SaveSim::Section::Product, Tray.Strain }] = SaveSim::WriteProduct({ GivenName(Tray.Strain), RowOf(Tray.Strain) });
 			}
+		}
+		// A cross keeps its name when no bud of it is left.
+		for (const auto& [Cross, Name] : R.CrossNames)
+		{
+			Out[{ SaveSim::Section::Product, Cross }] = SaveSim::WriteProduct({ Name, RowOf(Cross) });
 		}
 		Out[{ SaveSim::Section::Product, SaveSim::FirstProductSaveKey }] = SaveSim::WriteProduct({ R.ProductName, W.Starter().StrainRow });
 
@@ -776,6 +781,23 @@ namespace Proto
 				return Loaded;
 			}
 		}
+		// A cross is a product: its name is in the section under its key.
+		for (const PlantSim::FCross& Cross : Loaded.Book.Crosses)
+		{
+			if (const SaveSim::FSection* Section = Find(SaveSim::Section::Product, Cross.Key))
+			{
+				SaveSim::FProductSave Named;
+				if (!SaveSim::ReadProduct(*Section, Named, Problem))
+				{
+					OutWhy = "BadSave";
+					return Loaded;
+				}
+				if (!Named.Name.empty())
+				{
+					Loaded.CrossNames[Cross.Key] = Named.Name;
+				}
+			}
+		}
 		Extras.ReadBool(EExtra::JointSeen, Loaded.ThePot().bJointSeen); // that one is the first pot's
 		Extras.ReadBool(EExtra::Soil, Loaded.ThePot().bSoil);
 		Extras.ReadBool(EExtra::Watered, Loaded.ThePot().bWatered);
@@ -874,9 +896,9 @@ namespace Proto
 			if (!Tray.Strain.empty())
 			{
 				Find(SaveSim::Section::Product, Tray.Strain); // written again with the tray
-				if (W.KindOfStrain(Tray.Strain) == nullptr)
+				if (W.KindOfStrain(Tray.Strain) == nullptr && PlantSim::FindCross(Loaded.Book, Tray.Strain) == nullptr)
 				{
-					OutWhy = "NewerSave"; // buds of something this game doesn't know, such as a cross
+					OutWhy = "NewerSave"; // buds of something this game doesn't know
 					return Loaded;
 				}
 			}
@@ -895,7 +917,7 @@ namespace Proto
 			if (Shelf.Bags[Index].ProductKey != SaveSim::FirstProductSaveKey)
 			{
 				Bag.Strain = Shelf.Bags[Index].ProductKey;
-				if (W.KindOfStrain(Bag.Strain) == nullptr)
+				if (W.KindOfStrain(Bag.Strain) == nullptr && PlantSim::FindCross(Loaded.Book, Bag.Strain) == nullptr)
 				{
 					OutWhy = "NewerSave";
 					return Loaded;

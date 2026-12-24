@@ -107,6 +107,7 @@ export function createNaming(game) {
   const root = make('screen naming', `
     <div class="screen-body">
       <p class="lead" data-at="prompt"></p>
+      <p class="dim center" data-at="of"></p>
       <input class="name-box" data-at="box" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Product name">
       <p class="name-info small"><span class="dim">Letters, numbers, spaces and - ' only</span><span class="dim" data-at="count"></span></p>
       <p class="bad" data-at="refusal" role="alert"></p>
@@ -123,6 +124,8 @@ export function createNaming(game) {
     at('count').textContent = `${box.value.length} / ${most}`;
     at('label').innerHTML = bag(box.value || '?', size.displayName, 1.15);
   }
+  // Its parents, mother first, which is what it is called until it has a name.
+  const parents = () => { at('of').textContent = (ui.view.naming?.of || '').replaceAll(' x ', ' × '); };
   function done() {
     const reply = game.send(`name ${box.value.trim()}`);
     if (reply.ok) { store.write(NAME_DRAFT, null); return; }
@@ -149,9 +152,10 @@ export function createNaming(game) {
       box.value = String(store.read(NAME_DRAFT) ?? '').slice(0, box.maxLength);
       at('refusal').textContent = '';
       at('prompt').textContent = ui.core.text(ui.rules.namePrompt);
+      parents();
       preview();
     },
-    update(next) { ui = next; },
+    update(next) { ui = next; parents(); },
     suggested(text) {
       box.value = text;
       store.write(NAME_DRAFT, text);
