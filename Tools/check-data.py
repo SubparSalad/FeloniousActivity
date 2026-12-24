@@ -1268,7 +1268,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_CustodyRules.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "BailWeekDays": ("int", 1, 31),
         "AppointmentsPerDay": ("int", 1, 6),
         "AppointmentHours": ("int", 1, 12),
@@ -1318,7 +1318,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_PhoneCalls.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "DisplayName": ("text",),
         "Character": row_of("DT_Characters"),
         "Number": MAY_BE_BLANK,
@@ -1331,7 +1331,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_ReleaseRoutes.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "DisplayName": ("text",),
         "Needs": ("enum", ROUTE_NEEDS),
         "PayNowPercent": PERCENT,
@@ -1346,7 +1346,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_Conditions.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "DisplayName": ("text",),
         **{column: ("bool",) for column in RULE_SETS},
         "TimesPerWeek": ("int", 0, 14),
@@ -1361,7 +1361,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_WeakSpots.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "Appointments": ("int", 0, 6),
         "CostUSD": MONEY,
         "KeepsShare": SHARE,
@@ -1374,7 +1374,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_DefenseWork.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "Kind": ("enum", WORK_KINDS),
         "DisplayName": ("text",),
         "Appointments": ("int", 0, 6),
@@ -1389,7 +1389,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_Lawyers.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "DisplayName": ("text",),
         "UnlockRow": row_of("DT_Unlocks", none=False),
         "QuestionsAtVisit": ("int", 0, 99),
@@ -1399,7 +1399,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_Deals.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "DisplayName": ("text",),
         "OfferDay": DAY_OF_WEEK_ON_BAIL,
         "ExpiresDay": DAY_OF_WEEK_ON_BAIL,
@@ -1411,7 +1411,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_SentenceLadder.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "Rung": ("int", 0, 10),
         "Kind": ("enum", SENTENCE_KINDS),
         "DisplayName": ("text",),
@@ -1425,7 +1425,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_SentenceFactors.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "Kind": ("enum", FACTOR_KINDS),
         "Rungs": ("int", -10, 10),
         "MaxTimes": ("int", 1, 10),
@@ -1434,7 +1434,7 @@ TABLES = {
         "Notes": MAY_BE_BLANK,
     },
     "Custody/DT_CustodyEvents.csv": {
-        "Release": RELEASE,
+        "Release": ("enum", CASE_RELEASES),
         "Where": ("enum", CUSTODY_WHERE),
         "Day": DAY_OF_WEEK_ON_BAIL,
         "Hour": HOUR,
@@ -7515,9 +7515,31 @@ def main():
     return 1
 
 
+def check_planning_tables():
+    """Three tables outside Data are what other checks compare with. Emptied, there is nothing left to compare, and every check
+    would still pass."""
+    for table, column, value, lost in (
+        ("docs/level/studio-layout.csv", "Name", None, "has no row with a Name, so no sound's Place can be checked"),
+        ("Tools/prototype/names.csv", "Use", "Stash", "has no Stash row, so the stash jar's name can't be checked"),
+        ("Tools/prototype/names.csv", "Use", "Suggestion", "has no Suggestion row, so no suggested name can be checked"),
+        ("Tools/playtest/targets.csv", "TargetReal", None, "has no row with a TargetReal, so no playtest time can be checked"),
+    ):
+        path = ROOT / table
+        if not path.is_file():
+            continue
+        try:
+            with path.open(newline="", encoding="utf-8") as file:
+                cells = [row.get(column) for row in csv.DictReader(file)]
+        except (UnicodeError, csv.Error):
+            continue    # the check that reads the table says so
+        if not any(cell == value if value else cell for cell in cells):
+            problem(table, f"{lost}. {BRING_BACK}")
+
+
 def check_rules(tables):
     """The design rules: what has to be true between cells, rows and tables. Every cell fits its column by now."""
     check_climbs(tables)
+    check_planning_tables()
 
     def rows_of(relative):
         return tables[relative].rows if relative in tables else None
