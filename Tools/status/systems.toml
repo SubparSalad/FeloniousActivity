@@ -173,7 +173,7 @@ name = "Sleep, the day's summary and saving"
 about = "Go to bed, see what the day made, and find everything as you left it after a crash."
 stage = "1"
 version = 1
-design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md"]
+design = ["Plugins/FeloniousSim/Saving.md", "docs/guides/demo-screens/end-of-the-day.md", "docs/proposals/save-plan.md"]
 code = ["Saving", "Day"]
 tests = ["DayModelTests.cpp", "BudStoryTests.cpp", "DaySaveTests.cpp", "PhoneSaveTests.cpp", "SaveTests.cpp", "SaveFaultTests.cpp", "SaveStressTests.cpp", "EconomySaveTests.cpp", "HeatSaveTests.cpp", "ProductSaveTests.cpp", "PlayerSaveTests.cpp", "GearSaveTests.cpp", "BankSaveTests.cpp", "BrickSaveTests.cpp", "PreRollSaveTests.cpp", "CaseSaveTests.cpp", "CrewSaveTests.cpp", "CustodySaveTests.cpp", "RoadSaveTests.cpp", "RivalSaveTests.cpp", "SaveCoverageTests.cpp", "SaveRangesTests.cpp", "SaveFixtureTests.cpp"]
 unreal = ["BP_Mattress", "WBP_DaySummary", "WBP_TitleMenu"]
@@ -259,7 +259,7 @@ name = "Tuning the first week"
 about = "Whether rent is tense and fair, measured by simulated players before real ones."
 stage = "1"
 version = 1
-design = ["docs/balance/week-one.md", "docs/balance/grower-cut.md", "docs/proposals/opening-days.md"]
+design = ["docs/balance/week-one.md", "docs/balance/grower-cut.md", "docs/balance/week-two.md", "docs/proposals/opening-days.md"]
 numbers = ["Tools/balance", "Tools/cut-sweep.sh"]
 tests = ["WeekPlaythroughTests.cpp"]
 unreal = []
@@ -665,7 +665,7 @@ stage = "3"
 design = ["docs/vehicles.md"]
 numbers = ["Data/Road"]
 code = ["Road"]
-tests = ["RoadModelTests.cpp"]
+tests = ["RoadModelTests.cpp", "RoadSalesTests.cpp"]
 coming = ["art"]
 
 [[system]]
@@ -697,7 +697,7 @@ numbers = ["Data/Economy/DT_HaggleReasons.csv", "Data/Economy/DT_HaggleRules.csv
 code = ["Economy"]
 tests = ["HaggleTests.cpp"]
 next = "The steps that put the rules in the game, starting with the price fixed at the yes"
-short = "The rules are built. Nothing in the game uses them yet"
+short = "The rules and the lines are built. Nothing in the game uses them yet"
 
 [[system]]
 name = "The last tenant was you"

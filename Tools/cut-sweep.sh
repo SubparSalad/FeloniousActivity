@@ -16,6 +16,16 @@
 #                                                 plant rules
 #   bash Tools/cut-sweep.sh --weeks 20            fewer runs for each player (default 100): prints, writes nothing
 #   bash Tools/cut-sweep.sh --quick               checks that it all runs, writes nothing
+#   bash Tools/cut-sweep.sh --rows on careful+capful+second+dial=planting careless
+#                                                 one line of JSON for each run of each player named, on
+#                                                 the tables with everything on ("on") or as they ship
+#                                                 ("ships"): rents, money, first sales, every cut, cash at
+#                                                 bed by day. A player is careful, casual, careless, slow
+#                                                 or shortcut, with habits joined by "+": second (plants
+#                                                 the second packet), dial=planting|hairs|never, tonight
+#                                                 (cuts the first plant the night of day 4), capful,
+#                                                 nofood, cut=resin|hairs|morning, best, picks.
+#                                                 docs/balance/week-two.md was measured with it
 
 set -euo pipefail
 
@@ -25,6 +35,8 @@ SIM="$REPO_ROOT/Plugins/FeloniousSim"
 WEEKS=100
 WRITE=1
 QUICK=0
+ROWS=""
+PLAYERS=()
 TRIES=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -46,8 +58,16 @@ while [[ $# -gt 0 ]]; do
       WRITE=0
       shift
       ;;
+    --rows)
+      [[ $# -ge 3 && ( "$2" == "on" || "$2" == "ships" ) ]] || { echo "--rows needs on or ships, then one player or more" >&2; exit 2; }
+      ROWS="$2"
+      WRITE=0
+      shift 2
+      PLAYERS=("$@")
+      break
+      ;;
     *)
-      echo "Unknown option $1. The options are --try NAME=VALUE, --weeks N and --quick." >&2
+      echo "Unknown option $1. The options are --try NAME=VALUE, --weeks N, --quick and --rows on|ships PLAYER..." >&2
       exit 2
       ;;
   esac
@@ -75,13 +95,15 @@ BUILD_DIR="$(mktemp -d)"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
 # The two scenarios, each with its own copy of Data/ in the build's folder. "All eight on" is the
-# slice's plant rules with the buds cut wet, food running low and the Demo row's night rules.
-python3 -I - "$REPO_ROOT/Data" "$BUILD_DIR/ships" "$BUILD_DIR/all-on" ${TRIES[@]+"${TRIES[@]}"} <<'PYTHON'
+# slice's rules with everything that waits for its screen switched on: buds cut wet, a bag that isn't
+# safe turned away at the door, hunger and the loupe, and the Demo row's night rules.
+python3 -I - "$REPO_ROOT/Data" "$BUILD_DIR/ships" "$BUILD_DIR/all-on" "$SIM/Tests/PlantData.h" ${TRIES[@]+"${TRIES[@]}"} <<'PYTHON'
 import csv
+import re
 import shutil
 import sys
 
-data, ships, all_on, *tries = sys.argv[1:]
+data, ships, all_on, plant_header, *tries = sys.argv[1:]
 
 
 def read(folder, table):
@@ -108,13 +130,24 @@ def change(folder, table, row, column, new):
 
 
 PLANT = "Growing/DT_PlantRules.csv"
+GAME = "Core/DT_GameRules.csv"
 GRADES = "Economy/DT_GradePrices.csv"
 
 for folder in (ships, all_on):
     shutil.copytree(data, f"{folder}/Data")
 rules = value(ships, "Core/DT_GameRules.csv", "GrowersCut", "PlantRules")
-change(all_on, PLANT, rules, "WetMoisture", "0.75")
-change(all_on, PLANT, rules, "FeedUseMultiplier", "1.8")
+change(all_on, PLANT, rules, "WetMoisture", value(all_on, PLANT, "Demo", "WetMoisture"))
+# The door turns away a bag below this safety. The page half of drying sets it
+# (docs/proposals/perfect-weed-simulator.md, slices 2 and 3); a row that already has a line keeps it.
+if float(value(all_on, GAME, "GrowersCut", "RefuseBelowSafety")) == 0:
+    change(all_on, GAME, "GrowersCut", "RefuseBelowSafety", "70")
+# Hunger and the loupe: their numbers wait in the tests' WithFeedingAndLoupe until the page has the
+# feed bottle and the loupe, so they are read from there and never typed twice. Once they have moved
+# into the table that function is gone, and the row already holds them.
+with open(plant_header, encoding="utf-8") as handle:
+    waiting = re.search(r"WithFeedingAndLoupe\(PlantSim::FRules Rules\)\s*\{(.*?)return Rules;", handle.read(), re.S)
+for column, number in re.findall(r"Rules\.(\w+) = ([0-9.]+?)\.?f?;", waiting.group(1) if waiting else ""):
+    change(all_on, PLANT, rules, column, number)
 for column in ("BrokenNightsToMaleFlowers", "UnstableStrainNightShare", "GoodNightFade", "MaleFlowersOpenGameDays"):
     change(all_on, PLANT, rules, column, value(all_on, PLANT, "Demo", column))
 
@@ -149,6 +182,14 @@ printf '%s\n' "${MODELS[@]}" \
   | xargs -P "$(nproc)" -I{} "$CXX" "${MODEL_FLAGS[@]}" "${INCLUDES[@]}" -c "$SIM/Source/FeloniousSim/Private/{}.cpp" -o "$BUILD_DIR/{}.o" \
   | "$CXX" "${TEST_FLAGS[@]}" "${INCLUDES[@]}" -c "$REPO_ROOT/Tools/balance/CutSweep.cpp" -o "$BUILD_DIR/CutSweep.o"
 "$CXX" "${OBJECTS[@]}" "$BUILD_DIR/CutSweep.o" -o "$BUILD_DIR/cut-sweep"
+
+if [[ -n "$ROWS" ]]; then
+  SCENARIO="all-on"
+  [[ "$ROWS" == "ships" ]] && SCENARIO="ships"
+  echo "Playing 14 days, $WEEKS runs for each player..." >&2
+  SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/cut-sweep" rows GrowersCut 14 "$WEEKS" "$BUILD_DIR/$SCENARIO" "${PLAYERS[@]}"
+  exit
+fi
 
 echo "Playing two scenarios, $WEEKS runs for each player..." >&2
 SIM_REPO_ROOT="$REPO_ROOT" "$BUILD_DIR/cut-sweep" "$WEEKS" "$BUILD_DIR/ships" "$BUILD_DIR/all-on" > "$BUILD_DIR/report.md"

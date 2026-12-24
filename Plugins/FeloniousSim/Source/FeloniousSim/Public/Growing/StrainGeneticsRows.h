@@ -133,6 +133,10 @@ struct FELONIOUSSIM_API FPlantGeneticsRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Males")
 	float SeedsPerSeededGram = 0.f;
 
+	/** Biological days from the pollen until her seeds can sprout. 0: they always can. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Males")
+	float SeedRipeDays = 0.f;
+
 	/** Biological days a cutting takes to root; replaces sprouting. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clones")
 	float CloneRootDays = 0.f;

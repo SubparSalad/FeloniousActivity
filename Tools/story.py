@@ -146,7 +146,7 @@ LEVEL_LINES = [("Order", "Text"), ("DoorHello", "Door"), ("Thanks", "Door")]
 # must only ever play for a memory that has it.
 MEMORY_TOKENS = {
     "MemoryWeight": {"FairWeight", "LightBag", "HeavyBag"},
-    "MemoryMinutes": {"OnTime", "Late", "MissedMeeting"},
+    "MemoryMinutes": {"OnTime", "Late", "MissedMeeting", "BroughtLate", "NeverBrought"},
 }
 CREDIT_EVENTS = {"GaveCredit", "RefusedCredit"}  # only for regulars who ask for credit
 TAGS = ROOT / "Data" / "Story" / "DT_StoryTags.csv"

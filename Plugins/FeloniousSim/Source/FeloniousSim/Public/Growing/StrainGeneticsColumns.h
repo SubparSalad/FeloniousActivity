@@ -84,6 +84,7 @@ namespace PlantSim
 		{ "SeededYieldLoss", &FGeneticsRules::SeededYieldLoss, 0.f, 1.f },
 		{ "SeededPotencyLoss", &FGeneticsRules::SeededPotencyLoss, 0.f, 1.f },
 		{ "SeedsPerSeededGram", &FGeneticsRules::SeedsPerSeededGram, 0.f, 50.f },
+		{ "SeedRipeDays", &FGeneticsRules::SeedRipeDays, 0.f, 60.f },
 		{ "CloneRootDays", &FGeneticsRules::CloneRootDays, 0.f, 60.f },
 		{ "CloneSeedlingShare", &FGeneticsRules::CloneSeedlingShare, 0.f, 1.f },
 		{ "CloneFatiguePerCut", &FGeneticsRules::CloneFatiguePerCut, 0.f, 1.f },
