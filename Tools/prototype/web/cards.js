@@ -42,8 +42,8 @@ function changedNumbers(core) {
 // Where the browser won't keep the run. The title and the pause card hand the save over themselves;
 // the end of the day, whose foot has no room for one more button, says where to find that.
 const forgets = (core) => (core.storageFull ? "This device is out of storage, so your newest play isn't kept." : 'This browser forgets your run when it closes.');
-const notKept = (core) => (core.exportSave()
-  ? `<div class="keep">${forgets(core)} To keep it, copy the save.<button class="btn wide" data-act="keepsave">Copy the save</button><pre class="report small" data-at="keepspare" hidden></pre></div>`
+const notKept = (core) => (core.hasSave() // not exportSave: after Delete everything the core still holds the run
+  ? `<div class="keep">${forgets(core)} To keep it, copy the save.<button class="btn wide" data-act="keepsave">Copy the save</button><pre class="report small" data-at="keepspare" style="overflow-wrap: anywhere" hidden></pre></div>`
   : `<p class="keep">${forgets(core)}</p>`);
 const copySave = (root, core, button) => copyText(core.exportSave(), button, root.querySelector('[data-at="keepspare"]'));
 
@@ -270,7 +270,8 @@ export function createEviction(game) {
     const missing = short > 0 ? `<p>The rent was ${money(view.rent.cents)} and the jar held ${money(view.jar.cents)}. You were ${money(short)} short.</p>` : '';
     setHtml(root, `<div class="screen-body"><h1>${escapeHtml(head)}</h1><p class="lead">${escapeHtml(rest)}</p>${missing}
       ${changed}
-      ${newStickersHtml(ui)}</div>
+      ${newStickersHtml(ui)}
+      <div class="stack"></div></div>
       <div class="screen-foot"><button class="btn primary" data-act="fresh">Start over${Object.keys(numbers).length ? '<small>with these numbers</small>' : ''}</button><button class="btn" data-act="quit">Quit to title</button></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
