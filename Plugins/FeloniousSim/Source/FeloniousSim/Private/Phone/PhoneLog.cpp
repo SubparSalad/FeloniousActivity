@@ -121,6 +121,12 @@ namespace PhoneSim
 			return true;
 		}
 
+		// A bag size's row name, or empty when there is no such size.
+		std::string SizeName(const EconomySim::FSetup& Setup, int Package)
+		{
+			return Package >= 0 && static_cast<std::size_t>(Package) < Setup.PackageSizes.size() ? Setup.PackageSizes[static_cast<std::size_t>(Package)].Name : std::string();
+		}
+
 		// An order's card. If an older order had this number, from before the money side started
 		// over, its texts keep their words and lose their card.
 		void Open(FLog& Log, const FCard& Card)
@@ -273,6 +279,21 @@ namespace PhoneSim
 			How = EEnding::CalledOff;
 			break;
 
+		case EEventType::OfferAnswered:
+			if (Event.Line == EconomySim::ELine::OfferTakes) // the order goes on, with the smaller bag
+			{
+				const auto Mine = std::find_if(Log.Cards.begin(), Log.Cards.end(), [&Event](const FCard& Card) { return Card.Order == Event.OrderId; });
+				FCard Smaller;
+				if (Mine != Log.Cards.end() && MakeCard(Setup, Event.OrderId, Event.Customer, Event.Package, Event.VisitMinute, Event.bOnCredit, Smaller))
+				{
+					Smaller.AskedPackage = SizeName(Setup, Event.AskedPackage);
+					*Mine = Smaller;
+				}
+				return;
+			}
+			How = EEnding::TheyWait;
+			break;
+
 		// None of these ends an order. There is no default on purpose: a new kind of event stops the build here until somebody has said what it does to a card.
 		case EEventType::VisitorArrived:
 		case EEventType::HaggleStarted:
@@ -287,6 +308,7 @@ namespace PhoneSim
 		case EEventType::Remembered:
 		case EEventType::StoppedTexting: // an order they already texted goes on
 		case EEventType::PreRollsSold:   // so does the visit
+		case EEventType::OfferedLess:    // and they're still thinking about it
 			return;
 		}
 
@@ -314,16 +336,21 @@ namespace PhoneSim
 			{
 				continue;
 			}
+			if (Order.Status != EOrderStatus::Offered) // while they think, it is still the size they asked for
+			{
+				Theirs.AskedPackage = SizeName(Setup, Order.Offer.Asked);
+			}
 			const auto Mine = std::find_if(Log.Cards.begin(), Log.Cards.end(), [&Order](const FCard& Card) { return Card.Order == Order.Id; });
 			if (Mine == Log.Cards.end())
 			{
 				Log.Cards.push_back(Theirs);
 			}
-			else if (!SameRowName(Mine->Customer, Theirs.Customer) || !SameRowName(Mine->Package, Theirs.Package) || Mine->VisitMinute != Theirs.VisitMinute)
+			else if (!SameRowName(Mine->Customer, Theirs.Customer) || !SameRowName(Mine->Package, Theirs.Package)
+				|| (!Theirs.AskedPackage.empty() && !SameRowName(Mine->AskedPackage, Theirs.AskedPackage)) || Mine->VisitMinute != Theirs.VisitMinute)
 			{
 				Open(Log, Theirs);
 			}
-			else if (Mine->Ended != EEnding::Open)
+			else if (Mine->Ended != EEnding::Open || !SameRowName(Mine->AskedPackage, Theirs.AskedPackage)) // the size they first asked for has left the tables
 			{
 				*Mine = Theirs;
 			}
@@ -392,7 +419,8 @@ namespace PhoneSim
 		}
 		for (const FCard& Card : Log.Cards)
 		{
-			Lines.push_back("Order " + std::to_string(Card.Order) + ": " + Card.Customer + ", " + Card.Package + ", for " + Clock(Card.VisitMinute) + (Card.bOnCredit ? ", on credit. " : ". ")
+			Lines.push_back("Order " + std::to_string(Card.Order) + ": " + Card.Customer + ", " + Card.Package
+				+ (Card.AskedPackage.empty() ? std::string() : " instead of " + Card.AskedPackage) + ", for " + Clock(Card.VisitMinute) + (Card.bOnCredit ? ", on credit. " : ". ")
 				+ EndingNames[static_cast<std::size_t>(Card.Ended)] + (Card.Ended != EEnding::Open ? ", " + Dollars(Card.Price) : std::string()) + ".");
 		}
 		return Lines;

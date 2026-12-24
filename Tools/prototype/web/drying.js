@@ -3,13 +3,14 @@
 // what the closet and the mattress add. Only a run that cuts its buds wet has view.drying, and
 // without it none of this is drawn.
 //
-// parts/drying.js fetches this once a run has a line, and their two screens (line.js and jars.js)
-// are fetched at the tap that opens them, so none of it costs the game's start (build/budget.mjs).
+// Their two screens (line.js and jars.js) are fetched at the tap that opens them, so they cost the
+// game's start nothing (build/budget.mjs).
 
 import * as art from './art.js';
 import { painter } from './dom.js';
 
-export { BRANCH_WORDS, CUT_WORDS } from './parts/drying.js';
+export const CUT_WORDS = 'Fresh buds are wet. Hang them on the drying line by the bed. Cut in the evening and they’re dry in time to sell.';
+export const BRANCH_WORDS = 'Plumber left a fresh-cut branch on your door handle. Hang it on the drying line by the bed.';
 // What the pot says before the cut. A branch takes about half a day on the line.
 export const cutWarning = (hour) => (hour >= 17 || hour < 4 ? 'Wet when cut. Dry by morning' : 'Wet when cut. Cut in the evening');
 
@@ -75,6 +76,7 @@ export function createDrying(game, { screens, free, failed }) {
     const paint = painter();
     return {
       ...scene,
+      build: () => `${scene.build()}<g data-part="drying"></g>`,
       update(root, ui) {
         scene.update(root, ui);
         const { drying } = ui.view;

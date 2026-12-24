@@ -98,7 +98,7 @@ TEST_FLAGS=(-std=c++20 -O1 -ffp-contract=off -Wall -Wextra -Werror)
 INCLUDES=(-I "$SIM/Source/FeloniousSim/Public" -I "$SIM/Tests")
 
 echo "Building the replay..." >&2
-MODELS=(Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Day/DayModel Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/Haggle Economy/RegularsModel Heat/HeatModel \
+MODELS=(Growing/PlantModel Growing/StrainGenetics Growing/GrowRoom Growing/GrowProblems Day/DayModel Crafting/CraftModel Crafting/RecipeLearning Crafting/RecipeNotebook Nerve/NerveModel Economy/EconomyModel Economy/Haggle Economy/OfferLess Economy/RegularsModel Heat/HeatModel \
   Progression/SkillModel Progression/SkillHooks Progression/Carryover Progression/RunEnd Gear/GearModel \
   Saving/SaveFields Saving/SaveStore Saving/SaveSections Saving/EconomySaveSections Saving/HaggleSave Saving/ProductSaveSections Saving/GrowRoomSaveSections Saving/RegularsSave Saving/PlayerSaveSections Playtest/SessionLog)
 OBJECTS=()

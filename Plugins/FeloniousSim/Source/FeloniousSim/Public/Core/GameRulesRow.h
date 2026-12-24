@@ -54,6 +54,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
 	bool bDiscountTries = false;
 
+	/** Whether you can text back a smaller bag than a customer asked for (Economy/OfferLess.h). Off in every preset until a screen has the button. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	bool bCanOfferLess = false;
+
 	/** Row name in DT_PlantRules (the plant sim's table): how fast plants grow in this preset. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName PlantRules;

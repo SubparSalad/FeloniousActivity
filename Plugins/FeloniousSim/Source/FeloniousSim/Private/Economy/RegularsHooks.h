@@ -73,9 +73,10 @@ namespace EconomySim::Regulars
 
 	// The sale just went into OutEvents (cash or credit already counted): what they remember
 	// about the bag, the price and the favor, then repayment, a tip and a friend. A bag that
-	// isn't safe also sets the hour it makes them sick; nobody can tell yet. ReferralBonus
+	// isn't safe also sets the hour it makes them sick; nobody can tell yet. WantUsed is the share of
+	// their want this bag filled: 1, or less for a smaller bag than they asked for. ReferralBonus
 	// is the seller's Charm: friends come this much more often, 0 for no such skill.
-	void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, float ReferralBonus, FEvents& OutEvents);
+	void OnSale(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Price, double WantUsed, float ReferralBonus, FEvents& OutEvents);
 
 	// They took home something with this Safety score: a bag, pre-rolls or a free sample. If it isn't safe and they're going
 	// to use it, it sets the hour it makes them sick. A second one doesn't start the wait again.

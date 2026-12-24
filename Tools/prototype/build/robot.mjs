@@ -72,7 +72,7 @@ const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'po
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
   'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed',
   'clip', 'clip 99 line 5', 'clip 5 roof 5', 'clip 5 line nan', 'clip 5 lamp -7', 'weigh 0', 'down x', 'fill', 'fill 9 1', 'fill 2 x', 'fill 2 -1', 'lid 2 ajar', 'lid 99 on'];
-const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'pour 250', 'pour end', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
+const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'pour 250', 'pour end', 'feed', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
   'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'count', 'accept 1', 'accept 2', 'decline 3', 'back',
   'clip 1 line 100', 'clip 5 lamp 500', 'clip 6 line 520', 'weigh 5', 'down 5', 'down 1', 'fill 1 100', 'fill 2 1', 'lid 1 off', 'lid 2 off', 'lid 2 on'];
@@ -282,6 +282,8 @@ export class Robot {
     // The first plant of the packet is left to dry out, so a dead one is cleared away too.
     if (this.week.packet && this.view.pot.strain === 'RentParty' && this.view.packets.kinds.at(-1).left === 1) return;
     if (this.view.pot.soilWater < style.waterBelow) {
+      // A capful once the lower leaves pale, and never to a seedling.
+      if (this.view.can.feed === '' && this.view.pot.yellowing > 0.1 && !['Seed', 'Seedling'].includes(this.view.pot.stage)) this.send('feed');
       for (let slices = 0; this.view.pot.soilWater < style.waterTo && slices < 40; slices += 1) {
         this.send('pour 100');
         this.send('tick 100');

@@ -131,17 +131,14 @@ These are the numbers "everything on" played. **None of them should change.** Th
 |---|---|---|---|---|---|
 | `DT_PlantRules` | `GrowersCut` | `WetMoisture` | 0.12 | 0.75 | the `Demo` row |
 | `DT_GameRules` | `GrowersCut`, `Phone` | `RefuseBelowSafety` | 0 | 70 | [the proposal](../proposals/perfect-weed-simulator.md), slices 2 and 3 |
-| `DT_PlantRules` | `GrowersCut` | `StartFeed` | 0.5 | 0.45 | `WithFeedingAndLoupe` in `Plugins/FeloniousSim/Tests/PlantData.h` |
-| | | `FeedUseMultiplier` | 0 | 4.5 | the same |
-| | | `FeedPerCapful` | 0.25 | 0.4 | the same |
-| | | `AmberPotencyLoss` | 0 | 0.35 | the same |
+| `DT_PlantRules` | `GrowersCut` | `AmberPotencyLoss` | 0 | 0.35 | `WithFeedingAndLoupe` in `Plugins/FeloniousSim/Tests/PlantData.h` |
 | | | `RipeBudGrowthLoss` | 0 | 0.6 | the same |
 | | | `RipeningSpreadGameHours` | 0 | 15 | the same |
 | | | `HairsTurnRipeness` | 0 | 0.3 | the same |
 | | | `HairsBrownRipeness` | 0 | 0.7 | the same |
 | | | `HairsSpreadGameHours` | 0 | 9 | the same |
 
-`bash Tools/cut-sweep.sh` reads the last nine from that file, so they're typed in one place. Rent, the buyers' budgets, what each grade pays, the starting cash and the packet's day all stay as they are.
+**Hunger is switched on** (24 December 2026, with the bottle): `StartFeed` 0.45, `FeedUseMultiplier` 4.5 and `FeedPerCapful` 0.4 are in the table now, so they've left this list. `bash Tools/cut-sweep.sh` reads the last six from that file, so they're typed in one place. Rent, the buyers' budgets, what each grade pays, the starting cash and the packet's day all stay as they are.
 
 ## The careless player's second rent: what was tried
 

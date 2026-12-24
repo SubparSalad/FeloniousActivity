@@ -151,7 +151,8 @@ namespace SessionSim
 
 	FLine SeedPlanted(const std::string& Pot, const std::string& StrainRow, const std::string& RulesRow);
 	FLine PotCleared(const std::string& Pot);
-	FLine Watered(const std::string& Pot, float PotShare);
+	// Capfuls is the plant food that was in the can, poured in before the water. None leaves the line as it always was.
+	FLine Watered(const std::string& Pot, float PotShare, float Capfuls = 0.f);
 	FLine LampSet(const std::string& Pot, const PlantSim::FLamp& Lamp, float HeightAboveSoilCm, bool bOn);
 	// The clock ran the plant on: one line per call, with the hours it was given (a night is one line).
 	FLine PlantHours(const std::string& Pot, int Hours);

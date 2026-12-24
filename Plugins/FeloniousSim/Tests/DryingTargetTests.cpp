@@ -80,7 +80,7 @@ namespace
 		FPlant Morning; // the next morning at wake-up
 	};
 
-	// Watered when the pot gets light, the lamp kept at its best height and never switched off.
+	// Watered when the pot gets light and fed when pale, the lamp kept at its best height and never switched off.
 	const FPlants& Grown()
 	{
 		static const FPlants Plants = []()
@@ -97,6 +97,11 @@ namespace
 			{
 				if (Plant.Water < 0.35f)
 				{
+					// The usual harvest is a fed plant's: a capful when its lower leaves pale, never a seedling's.
+					if (Plant.Stage != EStage::Seed && Plant.Stage != EStage::Seedling && Plant.Feed < Cut().FeedComfortMin)
+					{
+						FeedCapfuls(Plant, Cut(), 1.f);
+					}
 					Water(Plant, Cut(), 0.8f);
 				}
 				AdvanceGameHour(Plant, Strain, Cut(), LightAtCanopy(Lamp, true, Lamp.BestDistanceCm));

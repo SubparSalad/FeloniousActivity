@@ -27,16 +27,9 @@ namespace Proto
 			return "";
 		}
 
-		// What the player did, not what the plant felt. Nobody can feed it in this game yet, so a pot
-		// only runs out of food when the can has washed it out: too much water, told as that.
-		ETrouble DoneByPlayer(ETrouble Trouble)
-		{
-			return Trouble == ETrouble::Hungry ? ETrouble::Soaked : Trouble;
-		}
-
 		const char* TroubleName(ETrouble Trouble)
 		{
-			switch (DoneByPlayer(Trouble))
+			switch (Trouble)
 			{
 			case ETrouble::None: return "Uneven"; // no single thing: a pot a bit too dry, too often
 			case ETrouble::Dry: return "Dry";
@@ -54,7 +47,7 @@ namespace Proto
 		// The names web/closeups/bud.js draws a trouble by.
 		const char* TroubleDrawn(ETrouble Trouble)
 		{
-			switch (DoneByPlayer(Trouble))
+			switch (Trouble)
 			{
 			case ETrouble::None: return "none";
 			case ETrouble::Dry: return "dry";
@@ -89,6 +82,18 @@ namespace Proto
 			}
 			return "";
 		}
+	}
+
+	// What the player did, not what the plant felt. Where there is no bottle, a pot only runs out of
+	// food when the can has washed it out: too much water, told as that.
+	DaySim::FBudStory FGame::TellBudHere(const PlantSim::FBatch& Batch, const std::string& Strain) const
+	{
+		DaySim::FBudStory Story = DaySim::TellBud(Batch, SeedKind(Strain).BestHarvest, *SeedKind(Strain).Strain, *W.PlantRules);
+		if (!(W.PlantRules->FeedUseMultiplier > 0.f) && Story.Trouble == PlantSim::ETrouble::Hungry)
+		{
+			Story.Trouble = PlantSim::ETrouble::Soaked;
+		}
+		return Story;
 	}
 
 	const char* FGame::GradeWord(PlantSim::EGrade Grade)
@@ -147,7 +152,7 @@ namespace Proto
 				PlantSim::AdvanceBatchGameHour(Batch, *W.PlantRules, 1.f);
 			}
 		}
-		return DaySim::TellBud(Batch, SeedKind(Tray.Strain).BestHarvest, *SeedKind(Tray.Strain).Strain, *W.PlantRules);
+		return TellBudHere(Batch, Tray.Strain);
 	}
 
 	// Molded on the line, or left hanging until the smell went: no bud to call flawless.

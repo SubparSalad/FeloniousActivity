@@ -10,6 +10,8 @@
 // Everybody moves at their own pace. `every` is the wait between two small habits and `blink` between
 // two blinks, both in seconds, from the least to the most. `idle` says what they do while they wait and
 // how often. `breath` is one breath, in seconds. `reach` is how far they step over to take the bag.
+// `back` shrinks somebody a little toward their feet, as if they stood a step further back: Winslow is
+// taller than the gap.
 export const PEOPLE = {
   Lenny: { file: 'lenny', pace: 1.15, every: [2.4, 4.6], blink: [2.2, 4.6], breath: 4.8, reach: 0,
     idle: [['hitch', 3], ['left', 2], ['right', 2], ['eyes', 2]] },
@@ -17,6 +19,14 @@ export const PEOPLE = {
     idle: [['phone', 5], ['left', 2], ['right', 3], ['eyes', 2]] },
   Nadia: { file: 'nadia', pace: 1, every: [3.2, 6], blink: [3.2, 6.4], breath: 5.4, reach: 7,
     idle: [['watch', 3], ['eyes', 4], ['right', 1]] },
+  // Three of the four who come after the first fortnight (Dusty has no movements yet). Nothing sends them to
+  // the door yet (they are asleep in the tables), so their pictures are never asked for.
+  Opal: { file: 'opal', pace: 1, every: [2.2, 4.4], blink: [2.6, 5], breath: 4.4, reach: 7,
+    idle: [['weigh', 3], ['left', 2], ['right', 2], ['eyes', 2]] },
+  Winslow: { file: 'winslow', back: 0.97, pace: 1.1, every: [3.6, 6.4], blink: [3.6, 6.4], breath: 5.8, reach: 7,
+    idle: [['gloves', 2], ['eyes', 3], ['left', 1]] },
+  Midge: { file: 'midge', pace: 0.9, every: [1.6, 3.6], blink: [2, 4], breath: 3.8, reach: 7,
+    idle: [['count', 3], ['left', 3], ['right', 3], ['eyes', 2]] },
 };
 
 // ---- While they wait
@@ -27,9 +37,10 @@ const look = (side, hold) => [
   { head: `${side}3`, ms: 100 }, { head: `${side}2`, ms: 80 }, { head: `${side}1`, ms: 100 }, { head: 'rest', ms: 80 },
 ];
 
-// Their own habit goes up in steps, holds, and comes back the same way, eyes and all.
-const habit = (steps, hold) => {
-  const up = Array.from({ length: steps }, (_, i) => ({ body: `habit${i + 1}`, head: `down${i + 1}`, ms: 130 }));
+// Their own habit goes up in steps, holds, and comes back the same way, eyes and all. `gaze` is which
+// way their eyes go with it: `down` at what they hold, or `up` for Midge, at the door's top hinge.
+const habit = (steps, hold, gaze = 'down') => {
+  const up = Array.from({ length: steps }, (_, i) => ({ body: `habit${i + 1}`, head: `${gaze}${i + 1}`, ms: 130 }));
   const back = up.slice(0, -1).reverse();
   return [...up.slice(0, -1), { ...up[steps - 1], ms: hold }, ...back, { body: 'rest', head: 'rest', ms: 120 }];
 };
@@ -41,6 +52,9 @@ const IDLE = {
   hitch: (more) => habit(2, 380 + 300 * more),
   phone: (more) => habit(3, 700 + 1300 * more),
   watch: (more) => habit(3, 1100 + 700 * more),
+  weigh: (more) => habit(3, 320 + 300 * more),
+  gloves: (more) => habit(3, 900 + 900 * more),
+  count: (more) => habit(3, 600 + 800 * more, 'up'),
 };
 
 // The faces they wait with: the everyday one, and the one that wants an answer about the price.

@@ -122,6 +122,8 @@ namespace Proto
 			Json.Str("soilLook", !InPot.bSoil ? "" : Shown < W.PlantRules->WaterComfortMin ? "pale" : Shown > W.PlantRules->WaterComfortMax ? "soaked" : "dark");
 			Json.Bool("rootsSoaked", RootsSoaked());
 			Json.Bool("dripping", Held(SeatSim::EThing::Can) && Water > 1.f);
+			// Only where the rules let a plant go hungry is there a bottle. How much food the soil holds is not told: the leaves say it.
+			Json.Bool("feeding", W.PlantRules->FeedUseMultiplier > 0.f).Bool("capful", R.bCapfulInCan);
 			Json.Str("harvest", !bCanCut ? "no" : InPot.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : InPot.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
 			Part("pot", Json.Close().Text());
 		}
@@ -334,7 +336,7 @@ namespace Proto
 		{
 			Part("room", RoomJson());
 		}
-		Part("can", FJson().Object().Str("soil", WhyNotSoil()).Str("seed", WhyNotSeed(W.Starter().Row)).Str("pour", WhyNotPour()).Str("cut", WhyNotCut())
+		Part("can", FJson().Object().Str("soil", WhyNotSoil()).Str("seed", WhyNotSeed(W.Starter().Row)).Str("pour", WhyNotPour()).Str("feed", WhyNotFeed()).Str("cut", WhyNotCut())
 			.Str("clear", WhyNotClear()).Str("stash", WhyNotStash()).Str("weigh", WhyNotWeigh()).Str("seal", WhyNotSeal())
 			.Str("accept", WhyNotAccept()).Str("sleep", "").Close().Text());
 
