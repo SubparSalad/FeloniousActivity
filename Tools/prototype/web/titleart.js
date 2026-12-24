@@ -3,7 +3,7 @@
 // behind the screen, not in it: the screen draws its inside again at every change. If a file
 // doesn't arrive, the title stays as it was.
 //
-// It comes in two steps, because the game's start may weigh 450 KB and is nearly full. This file,
+// It comes in two steps, because the game's start may weigh 450 KB and has to stay quick. This file,
 // title.css and one small, soft picture are asked for right after the title, so they count in the
 // start (budget.mjs counts what the page asks for until it has been quiet for a second): keep them
 // small. The sharp picture and the lights are asked for once the start is over, and fade in.
