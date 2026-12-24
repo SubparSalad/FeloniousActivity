@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 381 |
+| v1 | 9 | 394 |
 | v2 | 84 | 86 |
 | v3 | 190 | 527 |
 | v4 | 111 | 417 |
@@ -42,6 +42,10 @@ The landlord of the Halcyon. Collects rent in cash every week. On the phone he's
 **Doreen**, 67 · v2 · `Doreen`  
 The neighbor in 4A. Retired mail carrier, true-crime podcast fan, with a cat named Sergeant. Becomes a lookout or a snitch depending on how Ash treats her.  
 *Polite, sharp, a little lonely. Writes notes on flowered stationery signed "- D." Notices everything and says half of it.*
+
+**Val**, 61 · v1 · `Val`  
+Buys the bud nobody ordered, by weight, one price. Clears out rooms for a living and sells what she finds from a folding table on Sundays. Saved in the phone as **Val**.  
+*Short, flat and practical, like somebody pricing a room. Names a price once. Sold as seen. Never asks why anyone is selling.*
 
 **Mom**, 44 · v5 · `Mom`  
 Ash's mother, on the phone. Off work after shoulder surgery, picking up extra shifts at a care home, and sitting on a hospital bill. Saved in the phone as **Mom**.  
@@ -6745,6 +6749,39 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - 4B. The police car went by again. Slowly. The same one as before, I think. Sergeant and I are keeping an eye out. - D.
 - 4B. A patrol car sat on the corner for twenty minutes this afternoon. I made tea and watched it. It didn't make tea. - D.
+
+### Val
+
+**BulkText** · phone text · v1
+
+- Val. House clearances. Kai says you've got more than you can shift. {PerGram} a gram, any condition short of mold. Tonight?
+- Val. I've got the trolley and an empty tin. {PerGram} a gram for whatever nobody asked you for. Tonight?
+- It's Val. Leftovers, {PerGram} a gram, sold as seen. Do I come up those stairs or not?
+
+**BulkDoor** · at the door · v1
+
+- Don't tidy up for me. I've seen worse, and I've carried it out.
+- One tin, one price. Tip in what you won't miss.
+- It's Val. Mind the trolley, that wheel's got opinions.
+
+**BulkPaid** · at the door · v1
+
+- Sold as seen.
+- That's mine now. Don't ask where it sits on Sunday.
+- Nice doing this while you still live here.
+
+**BulkFull** · at the door · v1
+
+- That's my tin full. Keep the rest for somebody who'll thank you.
+
+**BulkEmpty** · at the door · v1
+
+- Nothing? Suit yourself. I've carried lighter.
+- Empty tin, empty trip. Next Saturday, then.
+
+**BulkMoldy** · at the door · v1
+
+- That one's grown a coat. I sell dead men's socks and I still won't sell that.
 
 ### Plumber
 

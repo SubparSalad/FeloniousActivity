@@ -58,6 +58,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
 	bool bCanOfferLess = false;
 
+	/** Whether Val buys the bud nobody ordered, on Saturdays, for ContactBuysPerGramUSD a gram (Economy/BulkBuyers.h). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
+	bool bBuysExtra = false;
+
 	/** The first day regulars can work their way up to bigger bags (Economy/BiggerBags.h). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money", meta = (ClampMin = "0"))
 	int32 BiggerBagsFromDay = 0;
