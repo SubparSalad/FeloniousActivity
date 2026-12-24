@@ -8,7 +8,8 @@ globalThis.document = { createElement: node, head: { append() {} } };
 const { default: dark, shade } = await import('../web/parts/dark.js');
 delete globalThis.document; // the parts' screens need a real page: here they are left out
 const { default: dial } = await import('../web/parts/dial.js');
-const { default: males, hidden } = await import('../web/parts/males.js');
+const { default: males } = await import('../web/parts/males.js');
+const { hidden } = await import('../web/malesscreen.js');
 const { plantParts } = await import('../web/plantshape.js');
 
 const scene = (things = []) => ({ id: 'x', build: () => '', update() {}, things: () => things });
