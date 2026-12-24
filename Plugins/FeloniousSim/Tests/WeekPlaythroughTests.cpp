@@ -4357,15 +4357,20 @@ SIM_TEST("run card: over 14 days a careful run gets three stars, a casual one at
 
 SIM_TEST("week playthrough: the grower's cut's players keep the books straight over two weeks, cut dry or wet")
 {
-	// The preset as it stands, and the same with buds cut wet and food running low (two of the things
-	// Tools/cut-sweep.sh's "all eight on" switches on). The sweep measures what players earn; this only
-	// checks that nothing goes missing and that quitting and loading changes nothing.
+	// The preset's rows with buds cut dry, and the preset as it stands (cut wet) with food running low too
+	// (two of the things Tools/cut-sweep.sh's "all eight on" switches on). The sweep measures what players
+	// earn; this only checks that nothing goes missing and that quitting and loading changes nothing.
 	const SimTest::FEconomyData Cut = SimTest::LoadEconomyData(Root() + "/Data", "GrowersCut");
 	EXPECT_TRUE(Cut.Problems.empty(), "the GrowersCut preset's selling tables load: " + (Cut.Problems.empty() ? std::string() : Cut.Problems[0]));
-	const FWorld Dry = WorldOf("GrowersCut", Plants(), Crafts(), Cut.Setup);
-	FWorld Wet = Dry;
-	auto Rules = std::make_shared<PlantSim::FRules>(*Dry.PlantRules);
-	Rules->WetMoisture = 0.75f;
+	const FWorld Preset = WorldOf("GrowersCut", Plants(), Crafts(), Cut.Setup);
+	EXPECT_GT(Preset.PlantRules->WetMoisture, Preset.PlantRules->SellableMaxMoisture, "the grower's cut cuts wet");
+	FWorld Dry = Preset;
+	auto DryRules = std::make_shared<PlantSim::FRules>(*Preset.PlantRules);
+	DryRules->WetMoisture = DryRules->DryMoisture;
+	Dry.OwnedPlantRules = DryRules;
+	Dry.PlantRules = DryRules.get();
+	FWorld Wet = Preset;
+	auto Rules = std::make_shared<PlantSim::FRules>(*Preset.PlantRules);
 	Rules->FeedUseMultiplier = 1.8f;
 	Wet.OwnedPlantRules = Rules;
 	Wet.PlantRules = Rules.get();

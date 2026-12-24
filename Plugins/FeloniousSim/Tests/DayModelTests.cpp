@@ -265,6 +265,11 @@ SIM_TEST("under the grower's cut the jar is fed as it grows, so it sells as the 
 	EXPECT_NEAR(Plant.TipBurn, 0.f, 0.f, "and never burnt");
 	PlantSim::FBatch Whole;
 	EXPECT_TRUE(PlantSim::Harvest(Plant, W.Strain, Cut, Cut.DefaultTrimQuality, Whole), "it can be cut");
+	EXPECT_GT(Whole.Moisture, Cut.SellableMaxMoisture, "too wet to sell");
+	EXPECT_TRUE(DaySim::HangUntilDry(Whole, Cut), "hung until it is dry");
+	PlantSim::MoveToJar(Whole, Cut); // jarred, and aired until the sweat is done
+	Whole.SweatInside = 0.f;
+	Whole.bAired = true;
 	Whole.DryGrams *= W.JarGrams / PlantSim::WeightGrams(Whole);
 	EXPECT_TRUE(SameBatch(Whole, Jar), "the jar is that harvest, scaled");
 
@@ -278,11 +283,10 @@ SIM_TEST("under the grower's cut the jar is fed as it grows, so it sells as the 
 SIM_TEST("where the buds come off wet, the jar's are hung until dry, no longer, and jarred")
 {
 	const FWorld& W = World();
-	// The full demo's and the full game's rows cut wet today, and the grower's cut will once drying comes in.
-	PlantSim::FRules CutWet = GrowersCutRules();
-	CutWet.WetMoisture = W.Plants.RulesRow("Demo").WetMoisture;
+	// The grower's cut, the full demo's and the full game's rows all cut wet.
+	const PlantSim::FRules& CutWet = GrowersCutRules();
 	const std::vector<std::pair<std::string, PlantSim::FRules>> Rows = {
-		{ "the grower's cut with wet buds", CutWet },
+		{ "the grower's cut", CutWet },
 		{ "Demo", W.Plants.RulesRow("Demo") },
 		{ "Standard", W.Plants.RulesRow("Standard") },
 	};

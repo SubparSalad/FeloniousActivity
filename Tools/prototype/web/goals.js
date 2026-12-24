@@ -26,9 +26,10 @@ function pileFor(view, size, held) {
 
 const SLACK = 0.05; // the weights arrive rounded to a tenth
 const gramsOf = (packages, row) => packages.find((p) => p.row === row)?.grams || 0;
-// What is loose in each tray. Two trays don't go on the pan together, so each bag still to be
-// made has to come out of one tray.
-const looseIn = ({ trays, scale }) => trays.map((t) => t.grams + (t.key === scale.tray ? scale.reading : 0));
+// What is loose in each tray and can be bagged: nothing yet from buds that are still on the line or
+// damp. Two trays don't go on the pan together, so each bag still to be made has to come out of one tray.
+const wet = (view, t) => Boolean(view.drying) && t.key === view.scale.tray && view.can.seal === 'Damp';
+const looseIn = (view) => view.trays.map((t) => (wet(view, t) ? 0 : t.grams + (t.key === view.scale.tray ? view.scale.reading : 0)));
 // The smallest that's big enough, so a bigger one is left for a bigger order.
 const fits = (list, want) => list.reduce((best, g, i) => (g >= want - SLACK && (best < 0 || g < list[best]) ? i : best), -1);
 
@@ -165,6 +166,8 @@ export function nextGoal(ui) {
   // The phone, then the scale: an order has a time on it.
   if (texted) return answer();
   if (view.phone.unread > 0) return goal('read', 'Read your texts', 'table', 'phone');
+  // Wet branches don't dry in the basket.
+  if (view.drying?.line.branches.some((b) => b.place === 'basket')) return goal('hang', 'Hang your branches on the drying line', 'bed', 'line');
   const ways = waysToFill(view, ui.rules.packages, accepted);
   const toBag = accepted.find((o) => ways.get(o.id)?.tray);
   if (toBag && ways.get(toBag.id).tray.where === 'closet') return carry();
@@ -187,7 +190,9 @@ export function nextGoal(ui) {
     return goal('wait', !way ? `Not enough bud for ${who} at ${when}`
       : way.bigger ? `Hand ${who} ${sizeOf(ui, way.bigger.size)} at ${when}` : `${who} comes at ${when}`);
   }
-  if (view.mattress.lit) return goal('bed', 'Nothing left today. Go to bed', 'bed', 'mattress');
+  // Bud on the line or in a jar is something to look in on.
+  const waiting = view.drying && (view.drying.line.branches.some((b) => b.place !== 'tray') || view.drying.jars.some((j) => j.grams > 0));
+  if (view.mattress.lit) return goal('bed', waiting ? "Nobody's due. Look around, or bed" : 'Nothing left today. Go to bed', 'bed', 'mattress');
   // Before the very first text, say where the money will come from.
   const forSale = view.bags.length > 0 || view.trays.some((t) => t.grams > 0);
   if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');

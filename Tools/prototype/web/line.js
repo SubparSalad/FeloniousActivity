@@ -53,7 +53,7 @@ const MOST_GRAMS = 20;    // the end of the balance's arm
 
 const clamp = (x, low = 0, high = 1) => Math.max(low, Math.min(high, x));
 const f = (n) => n.toFixed(1);
-const HUNG = (b) => b.place === 'line' || b.place === 'lamp';
+const HUNG = (b) => b?.place === 'line' || b?.place === 'lamp';
 
 // Fresh green, then olive, then the brown of a branch left too long.
 const TONES = {
@@ -324,7 +324,7 @@ export function createLine(game) {
   }
 
   function basketSpot(index, count) {
-    const slot = Math.max(52, geo.wide * 1.2);
+    const slot = Math.min(Math.max(52, geo.wide * 1.2), (geo.w - 20) / Math.max(1, count)); // two harvests fit too
     const tall = Math.min(geo.long * 0.8, geo.h - geo.zone - 26);
     const top = geo.h - Math.max(36, (geo.h - geo.zone) * 0.36);
     return { x: geo.w / 2 + (index - (count - 1) / 2) * slot, y: top - tall * 0.64, tall, top, slot };
@@ -384,6 +384,7 @@ export function createLine(game) {
   }
 
   function drawBranches() {
+    for (const [id, r] of recs) if (!branchOf(id)) { r.g.remove(); recs.delete(id); } // jarred, or sold
     const waiting = view.line.branches.filter((b) => b.place === 'basket');
     for (const b of view.line.branches) {
       const r = rec(b.id);

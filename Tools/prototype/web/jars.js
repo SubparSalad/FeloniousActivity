@@ -33,7 +33,7 @@ export const VARIANTS = {
 };
 
 // Every number below is picked for feel. Distances are screen pixels, times seconds.
-const BUD_GRAMS = 0.4;          // one bud: a full jar is twenty
+const BUDS_A_JAR = 20;          // one bud weighs a twentieth of what the jar holds, so a big harvest fits one jar
 const ASLEEP = 40;              // still frames before a jar's buds stop being worked out
 const GRAVITY = 1500;
 const TIP_TRAVEL = 135;         // finger travel from a flat tray to a tipped one
@@ -55,13 +55,13 @@ const FEEL = {
   fog: 'Squelches, and stays squashed.',
 };
 const FULL_WORDS = 'Full. No room for more.';
+const SWEATING = 'Still sweating. A quick lift won’t clear it.';
 const TONES = ['#6f9355', '#7da262', '#628549'];
 
 const clamp = (x, low = 0, high = 1) => Math.max(low, Math.min(high, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const ease = (t) => t * t * (3 - 2 * t);
 const toward = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
-const budsFor = (grams) => Math.max(0, Math.ceil(grams / BUD_GRAMS - 0.01));
 // Even the first faint fog has to be seen on a small screen.
 const misted = (fog) => clamp(fog * 6) * (0.38 + 0.62 * fog);
 
@@ -132,7 +132,7 @@ export function createJars(game) {
   root.innerHTML = `
     <div class="screen-head"><h2>Curing jars</h2><button class="btn quiet" type="button" data-act="back" hidden>Back</button></div>
     <p class="jars-help" data-at="help"></p>
-    <div class="jars-shelf" role="group" aria-label="The shelf">${[1, 2, 3].map((id) => `<button type="button" data-jar="${id}" aria-pressed="false" aria-label="Jar ${id}"></button>`).join('')}</div>
+    <div class="jars-shelf" role="group" aria-label="The shelf"></div>
     <div class="jars-bench" data-at="bench">
       <canvas data-at="canvas" aria-label="The picked jar close up, with the tray under it"></canvas>
       <div class="jars-smell" data-at="smell" role="status"></div>
@@ -141,13 +141,14 @@ export function createJars(game) {
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
   const canvas = at('canvas');
   const ctx = canvas.getContext('2d');
-  const shelfButtons = [...root.querySelectorAll('[data-jar]')];
+  const shelf = root.querySelector('.jars-shelf');
+  let shelfButtons = [];
   const motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const still = () => motion.matches || document.documentElement.classList.contains('calm');
 
   const ways = { fill: 'tip', squeeze: 'hold', lid: 'twist' };
   let view = null;
-  let picked = 1;
+  let picked = 0;
   let g = null;               // where everything is, in the bench's own pixels
   let sprites = [];
   let jars = new Map();       // id -> what this jar looks like right now
@@ -190,6 +191,19 @@ export function createJars(game) {
 
   const jarView = (id = picked) => view.jars.find((j) => j.id === id);
   const jar = (id = picked) => jars.get(id);
+  // What a jar takes: the weight of the harvest it is for. An empty one takes what's in the tray.
+  const holds = (v) => v.holds || view.tray.grams || 8;
+  const budGrams = (id = picked) => holds(jarView(id)) / BUDS_A_JAR;
+  const budsFor = (grams, id = picked) => Math.max(0, Math.ceil(grams / budGrams(id) - 0.01));
+
+  // The jar to stand at: one half poured, else an empty one while the tray has buds, else the first with buds.
+  function pickJar() {
+    const half = view.jars.find((v) => v.grams > 0 && v.grams < holds(v) - 0.05);
+    const empty = view.jars.find((v) => !v.grams);
+    const full = view.jars.find((v) => v.grams > 0);
+    const want = half || (view.tray.grams > 0.05 ? empty || full : full || empty) || view.jars[0];
+    if (want) picked = want.id;
+  }
 
   // ---------- Words ----------
 
@@ -223,9 +237,10 @@ export function createJars(game) {
     if (hand) return ways.squeeze === 'pinch' ? 'Pinch the bud with two fingers.' : 'Press and hold to squeeze.';
     const v = jarView();
     const fill = ways.fill === 'tip' ? 'Drag the tray up to pour.' : 'Flick bud from the tray into the jar.';
-    if (!v.grams) return fill;
+    if (!v.grams) return view.tray.grams > 0.05 ? fill : 'Nothing to jar. Take a branch down first.';
     const squeeze = ways.squeeze === 'pinch' ? 'Pinch a bud in the jar.' : 'Hold a bud in the jar.';
-    return v.grams >= v.holds - 0.05 ? `Full. ${ways.squeeze === 'pinch' ? 'Pinch' : 'Hold'} a bud, or lid on.` : squeeze;
+    if (view.tray.grams > 0.05 && v.grams < holds(v) - 0.05) return fill;
+    return v.sign === 'crisp' ? `${squeeze.slice(0, -1)}, or lid on.` : 'Sweaty? Leave the lid off a while.';
   }
 
   function help() {
@@ -237,7 +252,7 @@ export function createJars(game) {
   // ---------- The shelf ----------
 
   function shelfSvg(v, mine) {
-    const rows = Math.ceil((v.grams / v.holds) * 8 - 0.01);
+    const rows = Math.ceil((v.grams / holds(v)) * 8 - 0.01);
     let heap = '';
     for (let row = 0; row < rows; row += 1) heap += `<g transform="translate(0 ${-4 - row * 3.8})">${buds(6, 29, 3, 6 + v.id * 11 + row, 4.2)}</g>`;
     const fog = mine.lid.where === 'on' ? misted(v.fog) : 0;
@@ -255,11 +270,16 @@ export function createJars(game) {
   }
 
   function drawShelf() {
+    const ids = view.jars.map((v) => v.id);
+    if (shelfButtons.map((b) => b.dataset.jar).join() !== ids.join()) {
+      shelf.innerHTML = ids.map((id) => `<button type="button" data-jar="${id}" aria-pressed="false" aria-label="Jar ${id}"></button>`).join('');
+      shelfButtons = [...shelf.children];
+    }
     for (const button of shelfButtons) {
       const id = Number(button.dataset.jar);
       const v = jarView(id);
       const mine = jar(id);
-      const key = `${budsFor(v.grams)}|${mine.lid.where}|${v.fog.toFixed(2)}`;
+      const key = `${budsFor(v.grams, id)}|${mine.lid.where}|${v.fog.toFixed(2)}`;
       if (button.dataset.look !== key) {
         button.dataset.look = key;
         button.innerHTML = shelfSvg(v, mine);
@@ -387,7 +407,7 @@ export function createJars(game) {
     const old = jars.get(id);
     const off = v.lidOff;
     const mine = {
-      buds: pile(budsFor(v.grams)),
+      buds: pile(budsFor(v.grams, id)),
       grams: v.grams,
       sleep: 0,
       fog: v.fog,
@@ -401,6 +421,8 @@ export function createJars(game) {
   }
 
   function sync() {
+    for (const id of [...jars.keys()]) if (!jarView(id)) jars.delete(id); // poured into, sold out: gone from the shelf
+    if (!jarView()) pickJar();
     for (const v of view.jars) {
       const mine = jars.get(v.id);
       if (!mine || Math.abs(mine.grams - v.grams) > 0.25) rebuild(v.id, v);
@@ -421,8 +443,8 @@ export function createJars(game) {
 
   // ---------- Filling ----------
 
-  const room = () => jarView().holds - jar().grams - (flying.length + held.length) * BUD_GRAMS;
-  const trayLeft = () => trayGrams - (flying.length + held.length) * BUD_GRAMS;
+  const room = () => holds(jarView()) - jar().grams - (flying.length + held.length) * budGrams();
+  const trayLeft = () => trayGrams - (flying.length + held.length) * budGrams();
 
   function traySlot(i) {
     const rows = [11, 9, 7, 3];
@@ -478,24 +500,27 @@ export function createJars(game) {
 
   function land(b, speed) {
     const before = jar(b.jar).grams;
-    const reply = game.send(`fill ${b.jar} ${BUD_GRAMS}`);
+    const takes = holds(jarView(b.jar));
+    const one = budGrams(b.jar);
+    // The last bud takes whatever crumbs are left: the core pours no more than the tray has.
+    const last = trayGrams - one < one * 0.5;
+    const reply = game.send(`fill ${b.jar} ${(last ? trayGrams + 0.2 : one).toFixed(3)}`);
     if (!reply.ok) {
       game.refuse(reply.why);
       return;
     }
     const mine = jar(b.jar);
     mine.buds.push(newBud(b.x, b.y, b.vx * 0.3, Math.min(b.vy, 420) * 0.25));
-    mine.grams += BUD_GRAMS;
+    mine.grams += last ? trayGrams : one;
     mine.sleep = 0;
-    trayGrams = Math.max(0, trayGrams - BUD_GRAMS);
-    const holds = jarView(b.jar).holds;
-    const share = before / holds;
+    trayGrams = last ? 0 : Math.max(0, trayGrams - one);
+    const share = before / takes;
     thump(mine, clamp(speed / 500, 0.4, 1.3));
     // Glass rings while it's bare, then bud lands on bud, and near the top it only rustles.
     if (mine.buds.length <= 3) sound('Clink', 90);
     sound(share > 0.7 ? 'Rustle' : 'Settle', 70);
     buzz(share > 0.7 ? 'Soft' : 'Small', 70);
-    if (before + BUD_GRAMS >= holds - 0.05) {
+    if (mine.grams >= takes - 0.05) {
       sound('Clip');
       buzz('Pop');
       say(FULL_WORDS);
@@ -641,9 +666,11 @@ export function createJars(game) {
   }
 
   function lidWentOn() {
+    const { grams, sign } = jarView();
     game.send(`lid ${picked} on`);
     Object.assign(jar().lid, { where: 'on', turn: 1, lift: 0 });
     smellDrifts('');
+    say(grams && sign !== 'crisp' ? SWEATING : '');
     thump(jar(), 1.2);
   }
 
@@ -1056,6 +1083,7 @@ export function createJars(game) {
         buzz('Soft');
       } else {
         const count = Math.min(2, budsFor(Math.min(trayLeft(), room())));
+        if (!count) return;
         held = Array.from({ length: count }, (_, i) => newBud(p.x + (i - 0.5) * g.br, g.trayY - 24));
         gesture = { kind: 'flick', id: event.pointerId, samples: [{ t: event.timeStamp, ...p }] };
         sound('Rustle');
@@ -1640,6 +1668,8 @@ export function createJars(game) {
       }
       if (measure()) jars = new Map();
       if (!g) return;
+      // The jar last stood at stays picked, unless it's full and the tray wants another.
+      if (view.tray.grams > 0.05 && jarView() && jarView().grams >= holds(jarView()) - 0.05) pickJar();
       sync();
       for (const [id, mine] of jars) mine.fog = jarView(id).fog;
       say('');
@@ -1660,7 +1690,7 @@ export function createJars(game) {
     // Everything starts over. The chosen ways stay chosen.
     forget() {
       jars = new Map();
-      picked = 1;
+      picked = 0;
       flying = [];
       crumbs = [];
       hand = null;

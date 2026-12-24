@@ -7,7 +7,7 @@ import { seen, touched } from './seen.js';
 // is the host's alone, so a friend can't start a run over or speed the clock up.
 export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
-  'offer', 'hold', 'middle', 'count', 'sleep', 'wake', 'letgo', 'saw']);
+  'offer', 'hold', 'middle', 'count', 'sleep', 'wake', 'letgo', 'saw', 'clip', 'weigh', 'down', 'fill', 'lid']);
 
 // What only the player who did it should hear or see.
 export const personal = (cue) => cue.cue === 'NameSuggested' || cue.cue === 'JarCount' || (cue.cue === 'Say' && cue.where === 'thought');

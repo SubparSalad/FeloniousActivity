@@ -138,10 +138,16 @@ namespace Proto
 			for (const FTray& Tray : R.Trays)
 			{
 				Json.Object().Str("key", Tray.Key).Str("kind", Tray.bStash ? "stash" : "harvest").Str("product", Product(Tray.bStash));
-				Json.Str("where", Tray.bOnTable ? "table" : "closet").Fixed("grams", LooseGrams(Tray), 1);
+				// A harvest on the line or in the basket has nothing for the scale: its weight is on the drying screen.
+				const bool bHanging = IsHanging(Tray);
+				Json.Str("where", bHanging ? "drying" : Tray.bOnTable ? "table" : "closet").Fixed("grams", bHanging ? 0.f : LooseGrams(Tray), 1);
 				Json.Raw("story", BudJson(Tray, W.PackageByGrams(LookBagGrams), true)).Close();
 			}
 			Part("trays", Json.Close().Text());
+		}
+		if (CutsWet()) // only rules that cut wet have a line and jars
+		{
+			Part("drying", DryingJson());
 		}
 
 		{
@@ -297,7 +303,7 @@ namespace Proto
 			float Loose = 0.f;
 			for (const FTray& Tray : R.Trays)
 			{
-				Loose += PlantSim::WeightGrams(Tray.Batch);
+				Loose += IsDamp(Tray) ? DryWeight(Tray.Batch) : PlantSim::WeightGrams(Tray.Batch); // without the water nobody pays for
 			}
 			FJson Json;
 			Json.Object().Int("day", Ended.Day).Int("weekday", static_cast<int>(EconomySim::WeekdayOf(Rules, std::max(1, Ended.Day))));

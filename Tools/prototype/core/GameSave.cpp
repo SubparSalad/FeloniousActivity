@@ -761,6 +761,7 @@ namespace Proto
 			return false;
 		}
 		R = std::move(Loaded);
+		RebuildBranches();
 		PriceBy = 0;
 		SeatSim::GetEveryoneUp(Roster); // who is here stays; a run opens with everybody up
 		StartLog();

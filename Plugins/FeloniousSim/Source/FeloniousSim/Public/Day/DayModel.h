@@ -56,6 +56,10 @@ namespace DaySim
 	bool CarefulHarvest(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float TrimQuality,
 		PlantSim::FBatch& OutBatch, int HoursRipe = 0);
 
+	// Leaves a harvest hanging until it is dry, looked at every biological hour, as a careful grower
+	// would. False when buds never dry by these rules.
+	bool HangUntilDry(PlantSim::FBatch& Batch, const PlantSim::FRules& Rules);
+
 	// The buds a careful grower would have cut from this strain, scaled to Grams as they
 	// weigh on the scale (DT_GameRules' FrontedProductGrams). Same strain and same rules as
 	// the player's own plant, so they sell the same. Where the rules cut buds wet, they were

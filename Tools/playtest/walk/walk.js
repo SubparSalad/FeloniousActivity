@@ -319,6 +319,10 @@ export function momentsOf(data) {
       case 'Craft.Scale.Taken': grab(step); return;
       case 'Craft.Bag.Sealed': seal(step); return;
       case 'Grow.Plant.Watered': water(step, before); return;
+      case 'Craft.Tray.Hung': start(step, 'did', 'Hung buds up to dry', [said.rail === 'yes' ? 'On the rail by the lamp.' : 'On the line.', ...(Number(said.touching) > 0 ? ['Some branches touch.'] : [])]); return;
+      case 'Craft.Tray.Jarred': start(step, 'did', 'Jarred the buds'); return;
+      case 'Craft.Jar.Lid': start(step, 'did', said.off === 'yes' ? "Lifted a jar's lid" : "Put a jar's lid back"); return;
+      case 'Craft.Branch.Given': news(step, 'The Plumber left a branch to dry'); return;
       case 'Grow.Lamp.Set': lamp(step, before); return;
       case 'Room.Closet.Opened': start(step, 'did', 'Opened the closet'); return;
       case 'Grow.Seed.Planted': start(step, 'did', 'Planted a seed', [`${nameOf('strains', said.strain, 'No name')}.`]); return;

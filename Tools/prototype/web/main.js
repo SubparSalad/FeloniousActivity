@@ -30,6 +30,7 @@ import { forgiveScrolls, setHtml } from './dom.js';
 import { capital, escapeHtml, reasonText } from './words.js';
 import { createCover } from './cover.js';
 import { clearDrafts } from './drafts.js';
+import { BRANCH_WORDS, createDrying, CUT_WORDS } from './drying.js';
 
 const $ = (id) => document.getElementById(id);
 const TICK_MS = 100;
@@ -109,7 +110,7 @@ function toast(text) {
   $('toast').textContent = text;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2200);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, Math.max(2200, text.length * 70)); // long enough to read
 }
 
 // Sets something on the page for a moment, such as a rattle, then takes it off.
@@ -182,6 +183,11 @@ function hear(cue) {
       break;
     case 'NameSuggested': screens.naming.suggested(cue.text); break;
     case 'Nudge': nudge(cue.step); break;
+    case 'Branch': // Plumber's, on the door handle
+      sound.play('Paper');
+      captions.say([{ who: '', text: BRANCH_WORDS }]);
+      callTo('bed');
+      break;
     case 'Stage':
       // Only growing gets a moment. Ripe, overripe and dead are the grower's to read.
       if (GROWN_INTO.includes(cue.stage) && !page.sprout) page.stageNews = true;
@@ -249,6 +255,17 @@ function nudge(step) {
     sound.play(step === 'OpenCloset' ? 'Creak' : step === 'FirstWatering' ? 'PotDrips' : 'Paper');
   }
   forAMoment('nudge', step, 2600);
+  callTo(place);
+}
+
+// Buds come off wet: where they go, once, after a cut.
+let wetUnsaid = false;
+function sayWet() {
+  if (wetUnsaid) captions.say([{ who: '', text: CUT_WORDS }]);
+  wetUnsaid = false;
+}
+
+function callTo(place) {
   calling = place;
   setTimeout(() => { if (calling === place) { calling = ''; draw(); } }, 6000);
 }
@@ -327,10 +344,12 @@ const game = {
     // The name goes on every bag, so a later harvest takes it without asking: say so.
     const named = view.trays.find((t) => t.kind === 'harvest' && t.product);
     if (named) toast(`These bags get the same name: ${named.product}`);
-    sound.play('Buds'); calling = 'table'; setTimeout(() => { if (calling === 'table') { calling = ''; draw(); } }, 7000); draw();
+    sound.play('Buds'); callTo(view.drying ? 'bed' : 'table'); draw();
     // The reveal: the harvest just cut, looked at closely.
     const fresh = view.trays.filter((t) => t.kind === 'harvest').pop();
+    wetUnsaid = Boolean(view.drying); // said when its card is put down, so it covers none of it
     if (fresh && fresh.story) this.openBud(fresh.key);
+    else sayWet();
   },
   // what is a tray's key, or the Priced cue of a sale at the door.
   openBud(what) { screens.bud.show(what); this.open('bud'); },
@@ -424,6 +443,8 @@ function start(begin, then, comingBack = false) {
     page.canAt = 'table';
     calling = '';
     screens.trim.letGo();
+    drying.forget();
+    wetUnsaid = false;
     const reply = begin();
     if (!reply.ok) {
       refuse(reply.why); // a save that can't be read: stay on the title
@@ -448,6 +469,13 @@ function start(begin, then, comingBack = false) {
   });
 }
 
+// The drying line and the cure jars: in the room, and their own two screens.
+const drying = createDrying(game, {
+  screens: () => screens,
+  free: () => !open && view.phase === 'awake',
+  failed: () => toast("Couldn't load that. Try again"),
+});
+
 // ---- Screens ----
 
 function show(name) {
@@ -457,6 +485,7 @@ function show(name) {
   if (before) {
     before.el.remove();
     if (before.closed) before.closed();
+    if (before === screens.bud) sayWet();
   }
   open = name;
   const next = screens[name];
@@ -688,6 +717,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   if (['pause', 'settings', 'playtest', 'sliders', 'book'].includes(open)) game.back();
   else if (screens[open] && screens[open].region === 'room') game.close();
+  else if (screens[open] && screens[open].escapes) game.back();
   else if (!open) game.open('pause');
 }, true);
 document.addEventListener('contextmenu', (event) => { if (!event.target.closest('input, pre')) event.preventDefault(); });
@@ -726,7 +756,7 @@ async function boot() {
   room = createRoom({
     host: $('spots'),
     strip: $('spotstrip'),
-    scenes: [createDoor(game), createTable(game), createCloset(game), createBed(game)],
+    scenes: [createDoor(game), drying.table(createTable(game)), drying.closet(createCloset(game)), drying.bed(createBed(game))],
     settings,
     onSpot: () => { if (open && screens[open].region === 'room') game.close(); draw(); },
     onUse: (what) => { if (what === 'refused') sound.play('Refuse'); },

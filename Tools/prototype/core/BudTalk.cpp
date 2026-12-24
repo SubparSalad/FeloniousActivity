@@ -133,6 +133,29 @@ namespace Proto
 		return Lost < static_cast<float>(W.Tune("BudRemarkPoints"));
 	}
 
+	// A harvest that is still wet is judged as it will be if it comes down as soon as it is dry, so
+	// the price shown the moment it is cut isn't a wet bud's. What has already gone wrong with it stays.
+	DaySim::FBudStory FGame::StoryOf(const FTray& Tray) const
+	{
+		PlantSim::FBatch Batch = Tray.Batch;
+		if (CutsWet() && Batch.Stage == PlantSim::EBatchStage::Drying && IsDamp(Tray))
+		{
+			PlantSim::HangBatch(Batch, *W.PlantRules, false, 0.f);
+			// Hour by game hour, as the clock dries it; not for ever, should a table's buds never dry.
+			for (int Hour = 0; Hour < 60 * PlantSim::HoursPerDay && Batch.DryProgress < 1.f; ++Hour)
+			{
+				PlantSim::AdvanceBatchGameHour(Batch, *W.PlantRules, 1.f);
+			}
+		}
+		return DaySim::TellBud(Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+	}
+
+	// Molded on the line, or left hanging until the smell went: no bud to call flawless.
+	bool FGame::IsSpoiled(const FTray& Tray) const
+	{
+		return CutsWet() && (Tray.Batch.MoldDays > 0.f || Tray.Batch.AromaKeep < static_cast<float>(W.Tune("SmellFullKeep")));
+	}
+
 	// ---- What the page draws
 
 	std::string FGame::BudJson(const FTray& Tray, int Package, bool bLines) const
@@ -141,18 +164,19 @@ namespace Proto
 		{
 			return "null";
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray.Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = StoryOf(Tray);
 		const DaySim::FBudPrice Price = DaySim::PriceBud(Story, Setup(), *W.PlantRules, Package);
-		// The jar came from somebody else, so it has a price but no story of the player's.
-		const auto Named = [this, &Tray, &Story](EBudCause Cause) { return !Tray.bStash && IsNamed(Story, Cause); };
+		// The jar and the branch came from somebody else, so they have a price but no story of the player's.
+		const bool bOwn = !Tray.bStash && !IsGift(Tray);
+		const auto Named = [this, bOwn, &Story](EBudCause Cause) { return bOwn && IsNamed(Story, Cause); };
 		const bool bGrow = Named(EBudCause::Grow);
 		const bool bCut = Named(EBudCause::Cut);
 		const bool bTrim = Named(EBudCause::Trim);
 
 		FJson Json;
 		Json.Object().Bool("stash", Tray.bStash).Raw("label", LabelJson(Tray)).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
-		Json.Bool("flawless", !Tray.bStash && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best);
-		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", Tray.bStash ? 0.f : PlantSim::WeightGrams(W.BestHarvest), 1);
+		Json.Bool("flawless", bOwn && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best && !IsSpoiled(Tray));
+		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", bOwn ? DryWeight(W.BestHarvest) : 0.f, 1);
 		// A fine trim is drawn without a leaf, so the picture never shows a fault the words don't.
 		Json.Object("look").Fixed("trim", bTrim ? Story.TrimQuality : 1.f, 2).Fixed("health", bGrow ? Story.CareShare : 1.f, 2);
 		Json.Str("ripeness", !bCut ? "ready" : Story.Cut == ECutTime::Late ? "late" : "early");
@@ -194,10 +218,10 @@ namespace Proto
 		const bool bPackage = Package >= 0 && Package < static_cast<int>(Setup().PackageSizes.size());
 		const FCents Step = std::max<FCents>(1, static_cast<FCents>(W.Tune("PriceStepCents")));
 		Json.Object("price").Str("package", bPackage ? Setup().PackageSizes[static_cast<std::size_t>(Package)].Name : "");
-		Json.Int("bestCents", Tray.bStash ? Price.Worth : Price.Best).Int("usualCents", Price.Usual).Int("worthCents", Price.Worth);
+		Json.Int("bestCents", bOwn ? Price.Best : Price.Worth).Int("usualCents", Price.Usual).Int("worthCents", Price.Worth);
 		// As the phone's price can be set, so the two can be held side by side.
 		Json.Int("perGramCents", (Price.WorthPerGram + Step / 2) / Step * Step).Array("steps");
-		for (int Index = 0; Index < DaySim::BudCauseCount && !Tray.bStash; ++Index)
+		for (int Index = 0; Index < DaySim::BudCauseCount && bOwn; ++Index)
 		{
 			const EBudCause Cause = static_cast<EBudCause>(Index);
 			Json.Object().Str("cause", CauseName(Cause)).Str("kind", KindOf(Story, Cause, Named(Cause))).Int("cents", -Price.Lost[Index]).Close();
@@ -209,7 +233,7 @@ namespace Proto
 	// loupe, the line, the stems and the glass each bring theirs. A save from before the label has no hour to write.
 	std::string FGame::LabelJson(const FTray& Tray) const
 	{
-		const std::string Hand = Tray.bStash ? "Plumber" : "Player";
+		const std::string Hand = Tray.bStash || IsGift(Tray) ? "Plumber" : "Player";
 		FMention Mention;
 		Mention.Visit = Tray.Cut;
 		FJson Json;
@@ -269,11 +293,11 @@ namespace Proto
 	{
 		const FShelfBag* Bag = FindBag(R.OfferedBag);
 		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
-		if (!TellsBuds() || Tray == nullptr || Tray->bStash)
+		if (!TellsBuds() || Tray == nullptr || Tray->bStash || IsGift(*Tray))
 		{
 			return false;
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = StoryOf(*Tray);
 		const bool bGrow = IsNamed(Story, EBudCause::Grow);
 		const bool bTrim = IsNamed(Story, EBudCause::Trim);
 		if (!bGrow && !bTrim)
@@ -298,7 +322,7 @@ namespace Proto
 	{
 		const FShelfBag* Bag = FindBag(R.OfferedBag);
 		FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
-		if (!TellsBuds() || Tray == nullptr)
+		if (!TellsBuds() || Tray == nullptr || IsGift(*Tray))
 		{
 			return;
 		}
@@ -311,12 +335,12 @@ namespace Proto
 			}
 			return;
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = StoryOf(*Tray);
 		if (IsNamed(Story, EBudCause::Cut))
 		{
 			Remark(Speaker, *Tray, Story.Cut == ECutTime::Late ? "BudSleepy" : "BudWeak", Mention);
 		}
-		else if (!bLightBag && NothingToFault(Story, { EBudCause::Grow, EBudCause::Cut, EBudCause::Trim }))
+		else if (!bLightBag && !IsSpoiled(*Tray) && NothingToFault(Story, { EBudCause::Grow, EBudCause::Cut, EBudCause::Trim }))
 		{
 			// Not in the same breath as a complaint about the weight. The next full bag gets it.
 			Remark(Speaker, *Tray, "BudGreat", Mention);
@@ -345,7 +369,7 @@ namespace Proto
 		{
 			const bool bBagLeft = std::any_of(R.Bags.begin(), R.Bags.end(),
 				[&Tray, Lightest](const FShelfBag& Bag) { return Bag.From == Tray.Key && Bag.Bag.TrueGrams >= Lightest; });
-			if (!TellsBuds() || Tray.bStash || Tray.bToldLast || bBagLeft || !(Tray.SoldGrams > 0.f) || PlantSim::WeightGrams(Tray.Batch) >= Fills)
+			if (!TellsBuds() || Tray.bStash || IsGift(Tray) || Tray.bToldLast || bBagLeft || !(Tray.SoldGrams > 0.f) || PlantSim::WeightGrams(Tray.Batch) >= Fills)
 			{
 				continue;
 			}
