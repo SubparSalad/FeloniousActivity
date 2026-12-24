@@ -12,7 +12,7 @@ Page: browser-runs
 
 ```diff
 @@ trim.js @@
-- const saved = store.read(TRIM_DRAFT);
+  const saved = store.read(TRIM_DRAFT);
 - if (!results.length && Array.isArray(saved)) results = saved.slice(0, total);
 ```
 
