@@ -4,7 +4,7 @@ Every choice the jobs made for you, once each, so you can go through them in one
 
 The list of choices was gathered from the other pages in this folder on 24 December 2026. Each group links to its page, which has the reasons. Where a page changes later, the page is newer than this list.
 
-**397 choices are listed.** Look first at the 17 marked **Needs you**, where an option costs money, puts something online, or needs your accounts or your own hands: 58, 251, 261, 263, 266, 274, 292, 293, 297, 298, 312, 345, 356, 365, 378, 379, 388.
+**398 choices are listed.** Look first at the 17 marked **Needs you**, where an option costs money, puts something online, or needs your accounts or your own hands: 58, 251, 261, 263, 266, 274, 292, 293, 297, 298, 312, 345, 356, 365, 378, 379, 388.
 
 ## Picks you can change
 
@@ -478,7 +478,7 @@ From [answers-to-a-touch](answers-to-a-touch.md).
 | 290 | How the eviction page appears | The one word falls, the page shakes once, then the reasons come in one by one. | The whole page at once. |
 | 291 | What happens when someone refuses a bag | They shake their head and the bag shakes in your hand. | Only the message at the bottom. |
 
-### Looks, sound and the project (292 to 397)
+### Looks, sound and the project (292 to 398)
 
 #### Finishing the browser game
 From [aaa-polish](aaa-polish.md).
@@ -639,6 +639,14 @@ From [quality-score](quality-score.md).
 | 395 | Whether a low score is an error | No. GitHub only runs a quick test of the scoring itself. | Run the full 12-minute score on GitHub every night. |
 | 396 | When a button press counts as having shown a reaction | At the first change of the thing pressed, or when what it opens appears. | Always wait for what it opens. |
 | 397 | How card slide-in time is measured | By the time the game itself sets for it. | By video alone, which makes cards seem faster than they are. |
+
+#### Packaging scripts
+
+From [package-scripts](package-scripts.md).
+
+| # | Choice | Picked | Other option |
+| --- | --- | --- | --- |
+| 398 | Packaging the game when the computer doesn't say where your home folder is and no build folder is named | Stop before building and say to name the build folder. It hardly happens on a normal computer. | Look up the home folder and put the build in it. |
 
 ## Already answered on cards
 
