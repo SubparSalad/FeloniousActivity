@@ -6,6 +6,8 @@
 import assert from 'node:assert';
 import { resolve } from 'node:path';
 import { open } from './robot.mjs';
+import { createCloset } from '../web/closet.js';
+import feedPart from '../web/parts/feed.js';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const engine = process.argv[3] === 'js' ? 'js' : '';
@@ -71,4 +73,25 @@ const twice = await youngPlant('seed', 'seedling');
 assert.equal(plain, 0, 'fresh soil feeds a young plant by itself');
 assert.ok(once > 0.01, `one capful marks a seedling's tips (${once})`);
 assert.ok(twice > 0.1 && twice > once, `two capfuls burn them (${twice})`);
+// The bottle is a flat drawing over the closet's pictures, so their dark doesn't reach it: with the
+// lamp off it is dimmed like the timer, by a filter the closet's own drawing holds.
+const drawing = createCloset({}).build(); // before the pretend page: with one, the closet asks for its pictures
+globalThis.document = { createElement: () => ({}), head: { appendChild() {} } };
+const node = { attributes: {}, writes: 0,
+  getAttribute(key) { return this.attributes[key] ?? null; },
+  setAttribute(key, value) { this.writes += 1; this.attributes[key] = value; } };
+// Only the bottle's part of the update is under test: the closet's own is in closet.test.mjs.
+const scene = feedPart({}).scenes.closet({ update() {} });
+const root = { querySelector: () => node };
+const lamp = (on) => ({ view: { closet: { opened: true }, lamp: { on }, pot: { feeding: true } }, page: { held: null } });
+scene.update(root, lamp(true));
+assert.equal(node.attributes.filter, 'none', 'the bottle is drawn as it is by lamp light');
+scene.update(root, lamp(false));
+assert.equal(node.attributes.filter, 'url(#closet-unlit)', 'and dimmed in an unlit closet');
+assert.match(drawing, /<filter id="closet-unlit"/, 'the drawing has the filter it names');
+scene.update(root, lamp(false));
+assert.equal(node.writes, 2, 'and nothing is written while nothing changes');
+scene.update(root, lamp(true));
+assert.equal(node.attributes.filter, 'none', 'the light comes back');
+
 console.log(`Plant food: a capful goes in with the next pour; a fed seedling burns (one capful ${once.toFixed(2)}, two ${twice.toFixed(2)}, none ${plain}).`);

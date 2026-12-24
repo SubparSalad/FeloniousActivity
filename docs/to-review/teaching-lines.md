@@ -5,7 +5,7 @@ Choices made without asking while the grow cycle's extra lines were written, on 
 | Choice | Picked | Why | The other option |
 | --- | --- | --- | --- |
 | Fog on a jar's glass | Gone from the words and the plan | Your books don't mention it. For a jar filled too damp they give buds that feel moist again and a smell of ammonia | Keep it. Wet buds in a shut jar really can mist the glass, and it's easy to see on a phone |
-| The drawings that still show fog | Left as they are | They belong to the job that builds the jars into the browser game | Take the fog out of the try-out now |
+| The drawings that still show fog | Taken out of the browser game's jars on 24 December | The jar screen and the shelf in the room now match the words. The close-up jar drawing, which the game doesn't show, can still fog | Put the fog back in the drawings |
 | A stem that creaks | Gone from the words. The try-out's sound just before the snap stays, as you'll see [in its own list](hanging-and-jarring.md#other-calls) | The books only have bends and snaps | A line for "nearly dry" |
 | Who guesses at your mistake | The customer, once for each kind of mistake: "Was this dried next to a lamp?" | The teaching design asks for it. After that they only say what they noticed, because regulars don't teach | They never guess, and the jar's label has to be enough |
 | Seeds in a bag | Two to four of them | Measured in the game: about one in every gram or two. The old lines had 23 in one bag | More seeds, if the rules change |

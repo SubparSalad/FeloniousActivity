@@ -320,7 +320,9 @@ const game = {
   pourEnd() { page.pouring = false; sound.pouring(false); send('pour end'); draw(); },
 
   lamp(cm, now = false) {
-    lampWanted = Math.max(rules.tuning.LampMinCm, Math.min(rules.tuning.LampMaxCm, cm));
+    // The game stops the lamp on top of the plant, so the hand stops there too: no chain ticks past it.
+    lampWanted = Math.max(rules.tuning.LampMinCm, view.pot.planted ? view.pot.heightCm : 0, cm);
+    lampWanted = Math.min(rules.tuning.LampMaxCm, lampWanted);
     const time = performance.now();
     if (!now && time - lampSent < LAMP_SEND_MS) return;
     if (Math.round(lampWanted / rules.tuning.LampStepCm) !== Math.round(view.lamp.heightCm / rules.tuning.LampStepCm)) sound.play('ChainTick');

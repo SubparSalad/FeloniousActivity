@@ -61,6 +61,12 @@ export default function feed(app) {
           const { view, page } = ui;
           const there = view.closet.opened && view.pot.feeding && page.held !== 'food';
           paint(root, 'food', there, () => (there ? `<g transform="translate(${AT.x} ${AT.y})">${bottle()}</g>` : ''));
+          // A flat drawing over the closet's pictures, so their dark doesn't reach it: with the lamp off
+          // it is dimmed by the closet drawing's own filter, the way its timer is (closet.js).
+          // Set only when it changes: this runs ten times a second.
+          const shelved = root.querySelector('[data-part="food"]');
+          const dim = view.lamp.on === false ? 'url(#closet-unlit)' : 'none';
+          if (shelved && shelved.getAttribute('filter') !== dim) shelved.setAttribute('filter', dim);
         },
         things(ui) {
           const { view, page } = ui;

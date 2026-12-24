@@ -787,7 +787,8 @@ namespace Proto
 			Refuse("BadNumber");
 			return;
 		}
-		R.LampCm = static_cast<float>(std::clamp(Height, W.Tune("LampMinCm"), W.Tune("LampMaxCm")));
+		// It stops on top of the plant, never inside it. The chain's own end still wins over a plant taller than that.
+		R.LampCm = static_cast<float>(std::clamp(std::max(Height, static_cast<double>(PlantHeight())), W.Tune("LampMinCm"), W.Tune("LampMaxCm")));
 		SeatSim::Take(R.Holds, SeatSim::EThing::Lamp, Seat);
 	}
 
