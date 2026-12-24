@@ -24,7 +24,12 @@
 #                                                 or shortcut, with habits joined by "+": second (plants
 #                                                 the second packet), dial=planting|hairs|never, tonight
 #                                                 (cuts the first plant the night of day 4), capful,
-#                                                 nofood, cut=resin|hairs|morning, best, picks.
+#                                                 nofood, cut=resin|hairs|morning, best, picks. Mistakes
+#                                                 with the bottle: capful=2 (two when the leaves pale),
+#                                                 capful=can (one in the can as well), capful=start (two
+#                                                 on every seedling as well). No loupe: count=12 (cuts 12
+#                                                 hours after first seeing every hair brown), count2=23
+#                                                 (the same for the second packet's strain).
 #                                                 docs/balance/week-two.md was measured with it
 
 set -euo pipefail

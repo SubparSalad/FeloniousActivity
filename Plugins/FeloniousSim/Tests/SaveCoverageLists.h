@@ -39,6 +39,7 @@
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
 #include "Growing/ClosetPollen.h"
+#include "Growing/GrowLights.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/GrowRoom.h"
 #include "Growing/PlantModel.h"
@@ -182,7 +183,7 @@ SAVE_FIELDS(CashSim::FBrick, Cash, Finish)
 
 // Heat: section 40
 SAVE_FIELDS(SaveSim::FHeatSave, RulesRow, Heat)
-SAVE_FIELDS(HeatSim::FHeat, Minute, Marks, MarkCount, RandomState, OnceFired, HighestLevel, Today, LifetimeAdded, InspectionAtMinute)
+SAVE_FIELDS(HeatSim::FHeat, Minute, Marks, MarkCount, RandomState, OnceFired, HighestLevel, LastLevel, Today, LifetimeAdded, InspectionAtMinute)
 SAVE_FIELDS(HeatSim::FMark, Event, Heat, AddedAtMinute)
 SAVE_FIELDS(HeatSim::FDayLog, Day, StartHeat, Added, Visitors, Responses, ResponseCount)
 
@@ -287,6 +288,7 @@ NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
 NOT_SAVED(PlantSim::FPotInAir, HandedOver, Pot, Air, Plant, Genes) // a view of a pot for one hour's pollen
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
+NOT_SAVED(PlantSim::FHungLamp, HandedOver, Lamp, SideCm, HeightAboveSoilCm, SpreadPercent) // a view of a lamp for one hour's light
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
 NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, bNightLeaves, bWaitingForNight, WaterLevel, ClearShare, CloudyShare, AmberShare, BrownHairShare)
 NOT_SAVED(PlantSim::FRoomRules, FromTables)

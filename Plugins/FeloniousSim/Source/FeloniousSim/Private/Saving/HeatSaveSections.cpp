@@ -40,6 +40,7 @@ namespace SaveSim
 			std::uint64_t RandomState;
 			std::uint32_t OnceFired;
 			int HighestLevel;
+			int LastLevel;
 			HeatSim::FDayLog Today;
 			float LifetimeAdded[HeatSim::EventCount];
 			std::int64_t InspectionAtMinute;
@@ -73,6 +74,7 @@ namespace SaveSim
 			constexpr std::uint16_t Today = 6;
 			constexpr std::uint16_t LifetimeAdded = 7;     // repeated: one event amount per event that ever added heat
 			constexpr std::uint16_t InspectionAtMinute = 8; // 0 for none
+			constexpr std::uint16_t LastLevel = 9;         // DT_HeatLevels row name; missing for none, and in older saves
 		}
 
 		// Inside one mark.
@@ -146,10 +148,11 @@ namespace SaveSim
 			{
 				if (Amounts[Index] != 0.f)
 				{
-					FFieldWriter Entry;
-					Entry.WriteString(EventAmountField::Event, HeatSim::EventNames[Index]);
-					Entry.WriteFloat(EventAmountField::Heat, Amounts[Index]);
-					Out.WriteObject(Tag, Entry);
+					Out.WriteObjectWith(Tag, [&Amounts, Index](FFieldWriter& Entry)
+					{
+						Entry.WriteString(EventAmountField::Event, HeatSim::EventNames[Index]);
+						Entry.WriteFloat(EventAmountField::Heat, Amounts[Index]);
+					});
 				}
 			}
 		}
@@ -232,11 +235,12 @@ namespace SaveSim
 			{
 				continue;
 			}
-			FFieldWriter Entry;
-			Entry.WriteString(MarkField::Event, HeatSim::EventNames[Event]);
-			Entry.WriteFloat(MarkField::Heat, Each.Heat);
-			Entry.WriteInt64(MarkField::AddedAtMinute, Each.AddedAtMinute);
-			Out.WriteObject(Mark, Entry);
+			Out.WriteObjectWith(Mark, [&Each, Event](FFieldWriter& Entry)
+			{
+				Entry.WriteString(MarkField::Event, HeatSim::EventNames[Event]);
+				Entry.WriteFloat(MarkField::Heat, Each.Heat);
+				Entry.WriteInt64(MarkField::AddedAtMinute, Each.AddedAtMinute);
+			});
 		}
 
 		Out.WriteUInt64(RandomState, Heat.RandomState);
@@ -253,10 +257,12 @@ namespace SaveSim
 		{
 			Out.WriteString(HighestLevel, LevelNames[static_cast<std::size_t>(Heat.HighestLevel)]);
 		}
+		if (Heat.LastLevel >= 0 && Heat.LastLevel < Levels)
+		{
+			Out.WriteString(LastLevel, LevelNames[static_cast<std::size_t>(Heat.LastLevel)]);
+		}
 
-		FFieldWriter Day;
-		WriteDayLog(Day, Heat.Today);
-		Out.WriteObject(Today, Day);
+		Out.WriteObjectWith(Today, [&Heat](FFieldWriter& Day) { WriteDayLog(Day, Heat.Today); });
 
 		WriteEventAmounts(Out, LifetimeAdded, Heat.LifetimeAdded);
 		Out.WriteInt64(InspectionAtMinute, Heat.InspectionAtMinute);
@@ -322,6 +328,11 @@ namespace SaveSim
 		{
 			Heat.HighestLevel = LevelIndexOf(LevelNames, Highest);
 		}
+		std::string Last;
+		if (In.ReadString(LastLevel, Last))
+		{
+			Heat.LastLevel = LevelIndexOf(LevelNames, Last);
+		}
 
 		FFieldReader Day;
 		if (In.ReadObject(Today, Day) && !ReadDayLog(Day, Heat.Today))
@@ -352,9 +363,7 @@ namespace SaveSim
 	{
 		FFieldWriter Out;
 		Out.WriteString(HeatField::RulesRow, Home.RulesRow);
-		FFieldWriter Model;
-		WriteHeatModel(Model, Home.Heat, LevelNames);
-		Out.WriteObject(HeatField::Model, Model);
+		Out.WriteObjectWith(HeatField::Model, [&](FFieldWriter& Model) { WriteHeatModel(Model, Home.Heat, LevelNames); });
 		return FinishSection(HeatVersion, Out);
 	}
 

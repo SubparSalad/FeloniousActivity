@@ -2,6 +2,8 @@
 // follow Data/UI/DT_Settings.csv and DT_SettingOptions.csv, so what a tester
 // learns here holds in the real game.
 
+import { countRow } from './count.js';
+
 const OURS = 'fa.'; // every key of the screens begins with it
 const KEY = 'fa.settings';
 
@@ -17,6 +19,7 @@ export const ROWS = [
   // Only here too: the browser game's own pace (docs/mobile-game.md, step 6). A run keeps the pace it started with.
   { key: 'PhonePace', tab: 'Controls', name: 'Phone pace', help: "A shorter day, and the first customer knocks soon after the first text. Off is the PC game's pace. Changes start with your next new run.", fallback: true },
   { key: 'Vibration', tab: 'Controls', name: 'Vibration', help: 'The phone in your hand buzzes for texts and knocks.', fallback: true },
+  ...countRow(), // only here, and only on a website that counts
   // Only here: a phone is where you want silence in one press. The PC game has the slider below.
   { key: 'Mute', tab: 'Sound', name: 'Mute', help: 'Turns every sound off at once. The sliders stay where they are.', fallback: false },
   { key: 'MasterVolume', tab: 'Sound', name: 'Everything', help: 'Turns all sound up or down together.', fallback: 100, min: 0, max: 100, step: 5, unit: '%' },
@@ -53,7 +56,7 @@ export const store = {
   clear() {
     try {
       const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
-      for (const key of keys) if (key.startsWith(OURS) || key.startsWith(`crew/${OURS}`)) localStorage.removeItem(key); // crew/: the friends page's
+      for (const key of keys) if (key.startsWith(OURS) || key.startsWith('crew/')) localStorage.removeItem(key); // crew/: all the friends page keeps
     } catch (error) {
       // Nothing was kept.
     }
@@ -98,8 +101,9 @@ export function createSettings() {
       keep({ [key]: value });
       apply();
     },
+    // Whoever switched the counter off has to switch it on again themselves.
     reset() {
-      Object.assign(values, firstValues());
+      Object.assign(values, firstValues(), values.CountVisits === false && { CountVisits: false });
       keep({ ...values });
       apply();
     },
@@ -109,6 +113,8 @@ export function createSettings() {
       uses = {};
       apply();
     },
+    // For the counter (count.js). An Off pressed in another tab counts here at once.
+    mayCount: () => Boolean(values.CountVisits) && store.read(KEY)?.values?.CountVisits !== false,
     onChange: (listener) => listeners.push(listener),
     apply,
     textScale: () => values.TextSize / 100,

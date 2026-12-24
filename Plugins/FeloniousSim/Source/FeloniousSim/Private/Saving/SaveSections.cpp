@@ -804,8 +804,11 @@ namespace SaveSim
 	{
 		for (const auto& [Id, Saved] : Sections)
 		{
+			// Two ways a newer game wrote something this one would get wrong by playing on: a
+			// newer version of a section it knows, and a section it doesn't know from the numbers
+			// that say "don't play past me" (IsMustKnowSection). Any other unknown section is fine.
 			const std::uint16_t Current = CurrentVersionOf(Id.Type);
-			if (Current != 0 && Saved.Version > Current)
+			if (Current != 0 ? Saved.Version > Current : IsMustKnowSection(Id.Type))
 			{
 				OutProblem = "This save was made by a newer version of the game. Update the game to keep playing it. The save has not been changed.";
 				return false;

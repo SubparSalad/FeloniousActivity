@@ -135,6 +135,9 @@ function check(folder, zipped) {
 
 const [mode, target, valuesFile, summaryFile, zipped, page] = process.argv.slice(2);
 const values = readValues(valuesFile);
+// The piece each switch turns on. main.js puts them into the game.
+const PIECES = { counter: 'count.js', adSpot: 'adspot.js', ageQuestion: 'age.js' };
+
 if (mode === 'values') {
   mustPass((await load(target)).problems, values, valuesFile);
 } else {
@@ -143,13 +146,14 @@ if (mode === 'values') {
   const dressed = dress(target, values.site, page);
   const { files, total } = check(target, zipped === '1');
   const biggest = files.reduce((most, file) => (file.bytes > most.bytes ? file : most));
-  const read = files.some((file) => /\.(html|js|mjs)$/.test(file.name) && /["'`](?:\.{0,2}\/)*online\.js["'`]/.test(readFileSync(join(target, file.name), 'utf8')));
+  const main = readFileSync(join(target, 'main.js'), 'utf8');
+  const asleep = on.filter((name) => PIECES[name] && !main.includes(`'./${PIECES[name]}'`));
   writeFileSync(summaryFile, [
     `Files: ${files.length}`,
     `Total size: ${size(total)}`,
     `Biggest file: ${biggest.name}, ${size(biggest.bytes)}`,
     `Switches on: ${on.length ? on.join(', ') : 'none: this folder counts nothing and shows no ads'}`,
-    ...(on.some((name) => !['site', 'contact'].includes(name)) && !read ? ['Nothing in the game reads the other switches yet, so they change nothing so far.'] : []),
+    ...(asleep.length ? [`Not in the game yet, so these don't count, show or ask anything: ${asleep.join(', ')}`] : []),
     ...dressed,
     ...left,
   ].join('\n') + '\n');
