@@ -4,7 +4,7 @@ TownCrowd,Selling,2400,28,1073072265,9175703,8674,g++ 15,Four towns' worth of bu
 Rivals,Rivals,600,28,9842596,240487,200,g++ 15,The rival crew hearing every sale and visit in that town
 Crew,Crew,12,56,730665,3588,421,g++ 15,"The biggest crew (docs/crew.md) working, stealing, talking and paid every evening"
 Heat,Heat,19,28,331409283,886108,36176,g++ 15,"Every place there is to rent or buy (DT_Properties), each with its own heat"
-Police,Case,19,28,1758875694,4756691,504,g++ 15,"The case file hearing from all those places, the bank and the crew, with a search every week"
+Police,Case,19,28,514065605,3199630,504,g++ 15,"The case file hearing from all those places, the bank and the crew, with a search every week"
 PoliceQuiet,Case,1,56,32822903,122843,51,g++ 15,"The same for a seller with one place, whose file never fills up"
 Fronts,Fronts,8,56,4630587,24463,64,g++ 15,Eight businesses (docs/fronts.md) with customers at every till
 Shops,Shops,8,56,10479776,28185,32220,g++ 15,"Eight shops, one for each front in docs/fronts.md (all laundromats: only that one has rules), with DT_FrontTypes' most machines, every upgrade of this release, open day and night, DT_FrontWeeks' busiest week, every question answered"

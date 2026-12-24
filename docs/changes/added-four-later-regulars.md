@@ -1,3 +1,0 @@
-Four new regulars are written for the weeks after the first fortnight: Opal, who bakes bread all night, Dusty, who used to be a roofer, Winslow, who drives for a funeral home, and Midge, who ran a big wheel until the fair left. Each has a story, a look and about 160 lines. All nine regulars also have texts that ask for a bigger bag, and [somebody it's for](../story/characters.md#who-the-bigger-bags-are-for). The rows are asleep in the game's tables until [the block](../mobile-game.md#four-small-parts) is built, so nothing changes in what can be played today.
-
-Coming: Four new regulars, each sent by somebody you treated fairly, and friends who chip in for bigger bags.

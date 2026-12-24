@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "Growing/CrossBook.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/PlantModel.h"
 #include "Growing/StrainGenetics.h"
@@ -38,6 +39,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Plant = 10;   // a pot and its plant, keyed by the pot's save id
 		inline constexpr std::uint16_t Batch = 11;   // harvested buds in a container, keyed by its save id
 		inline constexpr std::uint16_t GrowRoom = 12; // a closet or tent: its air and what lives in it, keyed by its save id (version 4; GrowRoomSaveSections.h)
+		inline constexpr std::uint16_t CrossBook = 13; // the crosses the player bred and the envelopes of seeds, one per save (CrossBookSave.h)
 		inline constexpr std::uint16_t Product = 20;  // a product's name, keyed by the product's save id (ProductSaveSections.h)
 		inline constexpr std::uint16_t Supplies = 21; // seeds and supplies left, such as empty baggies (ProductSaveSections.h)
 		inline constexpr std::uint16_t Bags = 22;     // sealed bags in a container, keyed by its save id (ProductSaveSections.h)
@@ -61,6 +63,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Property = 65; // places rented and owned, what is owed on them and proven pay, one per save (PropertySaveSections.h)
 		inline constexpr std::uint16_t Fronts = 66;   // the shops behind the fronts: machines, customers, soap and visits, keyed by the player's save id (FrontSaveSections.h)
 		inline constexpr std::uint16_t Investigator = 67; // the financial investigator's file on one player, keyed by their save id (InvestigatorSaveSections.h)
+		inline constexpr std::uint16_t Away = 68;     // a crew's time away from an always-on server: who is on, waiting warrants and the report, one per save (AwaySaveSections.h)
 		inline constexpr std::uint16_t Deputy = 70;   // the one-hour deputy test, one per save; its two case files are sections of their own (DeputySaveSections.h)
 	}
 
@@ -69,7 +72,7 @@ namespace SaveSim
 	// and wins where this list is behind). A feature takes its numbers from there, never "the next
 	// free one": two pull requests that each took the next free number have cost a run before.
 	//   5            the last tenant's line in a run
-	//   13, 14       the cross book, and one spare
+	//   14           one spare beside the cross book
 	//   15, 16       the lamps, and one spare
 	//   27, 28       the shop's open orders and parcels, and one spare
 	//   36, 37       Val, the cheap buyer, and one spare
@@ -156,6 +159,8 @@ namespace SaveSim
 		float LampBurnDistanceCm = 0.f;
 		float LampHeightAboveSoilCm = 0.f;
 		bool bLampOn = false;
+
+		PlantSim::FPlantLine Line; // what the player bred it from, and whose pollen reached it. Nothing for a bought plant, and then nothing is written
 	};
 
 	FSection WritePlant(const FPlantSave& Pot);
@@ -170,6 +175,7 @@ namespace SaveSim
 		bool bHasBatch = false;  // false: an empty container
 		std::string RulesRow;    // DT_PlantRules row of the plant it came from
 		PlantSim::FBatch Batch;  // the batch model's whole state
+		std::string ProductKey{}; // the cross it is of (PlantSim::ProductOf). Empty: the run's own product, and then nothing is written
 	};
 
 	FSection WriteBatch(const FBatchSave& Container);

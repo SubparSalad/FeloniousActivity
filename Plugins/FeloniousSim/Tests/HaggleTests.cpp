@@ -626,6 +626,62 @@ SIM_TEST("A gift and a kindness bring them back sooner and make up for a thin ba
 	EXPECT_TRUE(!After.bFoundOutAtHome && After.Urge == 0.f, "somebody who never checks never complains");
 }
 
+SIM_TEST("Extra they pay for uses up their wanting, and extra they turned down first is no surprise")
+{
+	const FRules Rules = RoundRules();
+	const FPerson Person = RoundPerson();
+	FHandover Sale;
+	Sale.OrderedGrams = 4.f;
+	Sale.UsualGrams = 8.f;
+	Sale.ChargedGrams = 4.f;
+	Sale.TrueGrams = 4.f;
+	Sale.ToleranceGrams = 0.1f;
+	EXPECT_NEAR(AfterSale(Rules, Person, Sale, FDice{}).ExtraWantUsed, 0.0, 1e-9, "a fair bag uses up its own order and nothing more");
+	Sale.ChargedGrams = 5.f;
+	Sale.TrueGrams = 5.f;
+	FAftermath After = AfterSale(Rules, Person, Sale, FDice{});
+	EXPECT_NEAR(After.ExtraWantUsed, 0.125, 1e-6, "a gram more, of the eight they usually buy");
+	EXPECT_NEAR(After.Urge, 0.0, 1e-9, "and nothing to thank you for");
+	FPerson Quiet = Person;
+	Quiet.bNeverHaggles = true;
+	EXPECT_NEAR(AfterSale(Rules, Quiet, Sale, FDice{}).ExtraWantUsed, 0.125, 1e-6, "somebody who never argues fills up just the same");
+
+	Sale.ChargedGrams = 4.f;
+	EXPECT_NEAR(AfterSale(Rules, Person, Sale, FDice{}).Urge, 0.25, 1e-6, "a surprise gram brings them back sooner");
+	Sale.bTurnedDownExtra = true;
+	After = AfterSale(Rules, Person, Sale, FDice{});
+	EXPECT_TRUE(After.Urge == 0.f && After.ExtraWantUsed == 0.f && After.ThinBag == EThinBag::Forgiven,
+		"one you tried to charge for doesn't, though it still makes up for a thin bag");
+}
+
+SIM_TEST("Nobody wants more after buying than before, however small the bag or big the gift")
+{
+	const FData& Data = Real().Data;
+	bool bFine = true;
+	for (const char* Name : { "Lenny", "Kai", "Nadia" })
+	{
+		for (const float Usual : { 3.5f, 7.f, 14.f, 28.f })
+		{
+			for (const float Ordered : { 1.f, 3.5f, 7.f })
+			{
+				for (float Extra = 0.f; Extra <= 4.f; Extra += 0.1f)
+				{
+					FHandover Sale;
+					Sale.OrderedGrams = Ordered;
+					Sale.UsualGrams = Usual;
+					Sale.ChargedGrams = Ordered;
+					Sale.TrueGrams = Ordered + Extra;
+					Sale.ToleranceGrams = 0.2f;
+					Sale.bLetThemHaveIt = true;
+					Sale.bReasonWasTrue = true;
+					bFine = bFine && AfterSale(Data.Rules, Real().Person(Name), Sale, FDice{}).Urge <= Ordered / Usual;
+				}
+			}
+		}
+	}
+	EXPECT_TRUE(bFine, "the thanks are never more than the order they just had filled");
+}
+
 SIM_TEST("Broken numbers never crash the haggling or give a price that isn't one")
 {
 	const float Bad[] = { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), -1.f, 0.f, 1e30f };
@@ -665,7 +721,12 @@ SIM_TEST("Broken numbers never crash the haggling or give a price that isn't one
 			Sale.OrderedGrams = A;
 			Sale.TrueGrams = B;
 			Sale.ChargedGrams = A;
-			bFine = bFine && std::isfinite(AfterSale(RoundRules(), Person, Sale, FDice{}).Urge);
+			for (const float Usual : Bad)
+			{
+				Sale.UsualGrams = Usual;
+				const FAftermath After = AfterSale(RoundRules(), Person, Sale, FDice{});
+				bFine = bFine && std::isfinite(After.Urge) && std::isfinite(After.ExtraWantUsed) && After.ExtraWantUsed >= 0.f;
+			}
 		}
 	}
 	EXPECT_TRUE(bFine, "offers stay under the price, and chances stay chances");

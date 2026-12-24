@@ -1,1 +1,0 @@
-[Strains and breeding](../research/cannabis-books.md#strains-and-breeding) checks the four seeds and the breeding rules against the books, studies and strain sites. Each row gets the real strain it matches, with parents, smells and reported effects: Short Notice becomes Northern Lights Auto, Quiet Neighbor becomes Master Kush and Rent Party becomes Maui Wowie.

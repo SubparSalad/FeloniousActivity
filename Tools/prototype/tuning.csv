@@ -26,6 +26,7 @@ BudRemarkPoints,1.5,points of 100,"A mistake that took at least this much of a h
 AwayCountsAsleepMinutes,5,real minutes,"In a shared room, a player who has done nothing for this long counts as asleep and lets go of what they held, so one who walked off does not hold up the night or the scale."
 LeftStillCountsSeconds,30,real seconds,"In a shared room, how long the night waits after somebody leaves, so a friend whose page reloads is not slept through."
 PourMsPerSecondMax,1100,real milliseconds,"The most pouring a friend may claim per real second, whatever their messages say. The room's host checks it."
+CopyCountsMinutes,10,real minutes,"In a shared room, how long a player's copy of the run counts after the room was last heard. After that the save is the run."
 GoneMs,5000,real milliseconds,"In a shared room, a player silent for this long has left."
 HostPauseMs,2000,real milliseconds,"In a shared room, a host that has not heard the room for this long stops its clock and waits."
 HostSilentMs,4000,real milliseconds,"In a shared room, a host silent for this long is replaced. Far above a satellite handover, short enough not to feel stuck."

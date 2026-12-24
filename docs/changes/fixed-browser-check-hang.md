@@ -1,1 +1,0 @@
-The browser game's check on GitHub no longer sits for a quarter of an hour after every test has passed. Node, the program that runs those tests, could hang while closing. The part of Node that causes it is now left out, and a script that doesn't end within five minutes is stopped and named. [What happened](../bug-hunt/bugs/browser-check-never-ended.md).

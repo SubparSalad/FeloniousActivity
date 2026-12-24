@@ -22,7 +22,7 @@
 #   coming   what it still needs before Unreal: "numbers", "code", "content" or "art"
 #   next     what it waits for, when that isn't Claude making what's in `coming`
 #   short    `next` said for docs/status.md, where `next` is too long or speaks to the director.
-#            There a later part's state comes first, as a label picture, so say only what it waits for
+#            There a later part's state comes first, in plain words, so say only what it waits for
 #   weeks    when it's built, for the stage being built now, and `guide` says how
 
 # ------------------------------------------------------- Version one, stage 1
@@ -518,7 +518,7 @@ version = 4
 design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "docs/proposals/your-own-cross.md", "private:growing"]
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
-tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "LooseSeedsTests.cpp", "DemoPlaythroughTests.cpp"]
+tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "LooseSeedsTests.cpp", "CrossBookTests.cpp", "CrossBookSaveTests.cpp", "DemoPlaythroughTests.cpp"]
 art = ["SourceArt/Growing/SM_Clone.glb", "SourceArt/Growing/SM_Plant_Male.glb"]
 
 [[system]]
@@ -790,6 +790,16 @@ stage = "after"
 design = ["docs/multiplayer.md", "private:tech"]
 coming = ["code"]
 next = "Needs Unreal built from source first"
+
+[[system]]
+name = "While you're away"
+about = "Update 4. What happens to your things on a community server while your crew is off it, and what you find when you come back."
+stage = "after"
+design = ["docs/mechanics/13-while-youre-away.md", "private:economy", "private:law"]
+numbers = ["Data/Away"]
+code = ["Away"]
+tests = ["AwayModelTests.cpp", "AwaySaveTests.cpp", "AwayBalanceTests.cpp", "AwayExploitTests.cpp", "AwayFuzzTests.cpp"]
+next = "Waits for the community servers"
 
 [[system]]
 name = "Sandbox run"

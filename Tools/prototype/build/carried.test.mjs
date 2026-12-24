@@ -107,7 +107,11 @@ for (const file of ['sim.mjs', 'sim-js.mjs']) {
 
     const [full, bare] = [await game(file), await game(file)];
     check(full.send(`resume ${stuffed}`).ok && bare.send(`resume ${kept}`).ok, when('both saves open'));
-    same(bare.save(), kept, when('a save with nothing extra in it is written back exactly as the page before this change wrote it'));
+    // An older save, opened and saved again with nothing played, comes out as it went in: a later
+    // feature may add a section, or a value that is left out while it holds nothing, but it can't
+    // change what an older save holds. (The PC game's frozen saves are held to the same.) A new file
+    // layout rewrites the whole save, so this only holds while the page still writes layout 2.
+    if (read(bare.save()).layout === save.layout) same(bare.save(), kept, when('a save with nothing extra in it is written back exactly as the page before this change wrote it'));
     agree(full, bare, added, when('just opened'));
     playOn(full);
     playOn(bare);

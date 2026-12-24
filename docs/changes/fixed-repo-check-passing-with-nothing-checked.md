@@ -1,1 +1,0 @@
-`bash Tools/check-repo.sh` no longer passes with "No commits yet, nothing to check" when it was started from a folder outside the repository or in a copy without its `.git` folder. It checks the repository it sits in, from any folder, and fails with a plain message when Git can't read it.

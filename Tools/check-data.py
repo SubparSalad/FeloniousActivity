@@ -406,6 +406,8 @@ TABLES = {
         "RefuseBelowSafety": ("num", 0, 100),
         "BranchGrams": ("num", 0, 1000),
         "BranchQuality": ("num", 0, 1),
+        "SeedsPerEnvelope": ("int", 0, 100),
+        "EnvelopesKept": ("int", 0, 20),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {
@@ -1867,6 +1869,32 @@ TABLES.update({
     },
 })
 
+# While you're away (Data/Away, docs/mechanics/13-while-youre-away.md): community servers, from Update 4. The limits are
+# the ones in Public/Away/AwayModelColumns.h.
+TABLES.update({
+    "Away/DT_AwayRules.csv": {
+        "Release": RELEASE,
+        "PaperRaids": ("int", 0, 1),
+        "FullSearchIfSignedOnline": ("int", 0, 1),
+        "OfflineAfterMinutes": ("num", 1, 59),
+        "RunWindowDays": ("num", 1, 60),
+        "RegularsWaitDays": ("num", 0, 60),
+        "RegularsDriftPercentPerDay": PERCENT,
+        "RegularsDriftMostPercent": ("num", 0, 99),
+        "WinBackTimes": ("num", 1, 10),
+        "TurfHalfLifeDays": ("num", 1, 365),
+        "VacationMostDays": ("int", 1, 365),
+        "VacationCooldownDays": ("num", 0, 365),
+        "DormantAfterDays": ("num", 1, 365),
+        "WarrantWaitHours": ("num", 1, 168),
+        "LoginGraceMinutes": ("num", 0, 120),
+        "LogOffArrestSeconds": ("num", 0, 3600),
+        "SecureCashUSD": MONEY,
+        "SecureBags": ("int", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 # The invented product line (Data/Products, docs/products.md). Links and design rules are in
 # check_products() below; Tools/products.py plays the numbers.
 DEPUTY_SPOT = row_of("DT_DeputySpots", none=False)
@@ -2562,6 +2590,7 @@ TABLES.update({
         "RipeningSpreadGameHours": ("num", 0, 48),
         "HairsTurnRipeness": ("num", 0, 2),
         "HairsBrownRipeness": ("num", 0, 2),
+        "HairsSpreadGameHours": ("num", 0, 48),
         "PotencyStressPenalty": SHARE,
         "PotencyLowLightPenalty": SHARE,
         "AromaCareWeight": SHARE,
@@ -3218,6 +3247,7 @@ LOOKED_UP = {
     "Custody/DT_ReleaseRoutes.csv": dict.fromkeys(["PayInFull", "Bondsman", "Supervised"], "it's a way out that the checks play"),
     "Products/DT_Products.csv": {"Flower": "every other product is measured against it"},
     "Rivals/DT_RivalDeals.csv": {"KeepYourSide": "the rival crews and their story play by it", "PayTheTax": "the checks on the rival crews play it"},
+    "Away/DT_AwayRules.csv": {"CommunityServer": "the rules for while you're away play by it on community servers"},
     "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
     "Deputy/DT_DeputyJudge.csv": dict.fromkeys(
         ["Approved", "ApprovedThin", "ComeBackWithMore", "TooWeak", "NotCorroborated", "Stale", "Tainted", "NoPlaceNamed",
@@ -3270,6 +3300,10 @@ CLIMBS = {
     "World/DT_PropertyRules.csv": [
         ("LateFeeAfterDays <= RentNoticeAfterDays", "A landlord adds the fee before the letter with a date on it."),
         ("RentNoticeAfterDays <= LoanNoticeAfterDays", "A bank waits longer than a landlord."),
+    ],
+    "Away/DT_AwayRules.csv": [
+        ("LoginGraceMinutes < OfflineAfterMinutes", "Leaving just after logging in must not turn a waiting search into an easier one."),
+        ("RunWindowDays <= DormantAfterDays", "The businesses shut before the property does."),
     ],
     "Deputy/DT_DeputyRules.csv": [
         ("NoticeWaryAt < NoticeMovesAt", "2C looks wary before everything moves, so there's a warning first."),
@@ -4054,6 +4088,17 @@ def check_second_packet(rules):
             problem(f"{at}, SecondStrain", f"{strain} is in the starter kit already. The second packet has to be another strain.")
 
 
+def check_envelopes(rules):
+    """Seeds are kept in envelopes on a shelf, or not at all."""
+    for name, preset in (rules or {}).items():
+        at = f"Data/Core/DT_GameRules.csv, row {name}"
+        seeds, kept = num(preset, "SeedsPerEnvelope") or 0, num(preset, "EnvelopesKept") or 0
+        if kept and not seeds:
+            problem(f"{at}, SeedsPerEnvelope", f"the shelf keeps {kept:g} envelopes, and nothing would go in them. For no envelopes, put 0 in both.")
+        if seeds and not kept:
+            problem(f"{at}, EnvelopesKept", f"there is no place for the envelopes of {seeds:g} seeds. For no envelopes, put 0 in both.")
+
+
 def check_slices(rows_of, rules, grades):
     """A slice has to be on both ends, and a price that follows the score needs points that rise with the grade."""
     used = {}
@@ -4077,6 +4122,7 @@ def check_slices(rows_of, rules, grades):
             problem(where, f"no row of {', '.join(sorted(t.split('/')[1][:-4] for t in SLICED_TABLES))} is in the slice {one}. Check the spelling.")
 
     check_second_packet(rules)
+    check_envelopes(rules)
 
     for name, preset in (rules or {}).items():
         if preset.get("bPriceFollowsScore") != "True" or not grades:

@@ -1,1 +1,0 @@
-`bash Tools/package-web.sh` builds the browser game into a folder that is ready to drag into Cloudflare Pages. It puts the values of `Tools/prototype/website.json` into the copy, with every switch off as it is now, and stops with a reason when the folder couldn't be uploaded. Nothing goes online by itself. [How to use it](../../Tools/prototype/README.md#putting-it-on-a-website).

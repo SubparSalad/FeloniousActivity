@@ -256,6 +256,13 @@ namespace PlantSim
 	// A seed from a seeded plant's harvest: a cross with the pollen that reached it.
 	FPlantGenes SeedFromSeededPlant(const FPlantGenes& Mother, const FGeneticsRules& Rules, std::uint64_t SeedId);
 
+	// Where packets come true to type (bTrueToType), a packet plant holds its strain's plain
+	// numbers and a regular seed of the same strain holds the strain's pattern around them, so
+	// a cross of the two looks like one between strangers. This gives a packet plant's genes
+	// the pattern, which averages to the same numbers. For crossing two of one bought strain;
+	// genes that have a pattern already stay as they are.
+	void TakeStrainPattern(FGenome& Genome, std::uint64_t LineId, const FGeneticsRules& Rules);
+
 	// Gives a loaded plant its strain back. A save holds what is this plant's own and never
 	// the numbers of its strain row, so call it once after loading, with the row the plant
 	// was saved under (its mother's, for a seed from a cross).
