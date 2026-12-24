@@ -457,6 +457,7 @@ TABLES = {
         "DisplayName": ("text",),
         "Grams": ("num", 0.1, 1000),
         "StreetPriceUSD": MONEY,
+        "Slice": SLICE,
         "PriceShare": ("num", 0.05, 1),
         "Notes": MAY_BE_BLANK,
     },

@@ -94,6 +94,7 @@
 #include "Saving/SaveStore.h"
 #include "Nerve/NerveModel.h"
 #include "Storage/StashModel.h"
+#include "Story/LinePicker.h"
 
 // ---------------------------------------------------------------------------
 // Saved
@@ -302,6 +303,13 @@ NOT_SAVED(DaySim::FClosetHour, HandedOver, bLampOn, bRoomLight)
 NOT_SAVED(DaySim::FSecondPacket, FromTables) // that it came is the strain's entry in FSuppliesSave::Seeds
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
 NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
+NOT_SAVED(StorySim::FLine, FromTables)
+NOT_SAVED(StorySim::FFacts, HandedOver, Package, Visit, WindowStart, WindowEnd, Day, RentDay, Offer, Middle, Price, Rent, PerGram, Grams, RememberedGrams,
+	RememberedMinutes, ProductName)
+NOT_SAVED(StorySim::FMoment, HandedOver, Speaker, Situation, Channel, Feeling, bBeenBefore, bFirstTime, Values)
+NOT_SAVED(StorySim::FSaid, HandedOver, Row, Values) // a text's row and values are saved with the phone log
+NOT_SAVED(StorySim::FSlot, WorkedOut, Token, bCapital)
+NOT_SAVED(StorySim::FLineBook, FromTables, Lines, LastRow) // the rows, and each moment's last one: after a load it may be said once more
 NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
