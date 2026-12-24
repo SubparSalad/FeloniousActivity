@@ -217,7 +217,7 @@ Even with knocks from noon, one can still fall as late as 9 p.m. Moving every kn
 
 **Assumptions,** each a guess until somebody plays:
 
-- **The action counts.** 72 actions on a cutting day and 30 on a normal one, at 3 seconds each, are an estimate. The grow cycle isn't built yet, so nobody has counted a real day of it. Its design also sized its windows for a 15-minute day: the stem snap is two game hours wide, which is 75 real seconds at 15 and 60 at 12.
+- **The action counts.** 72 actions on a cutting day and 30 on a normal one, at 3 seconds each, are an estimate. The grow cycle's hand work isn't in the game yet (its rules are built), so nobody has counted a real day of it. Its design also sized its windows for a 15-minute day: the stem snap is two game hours wide, which is 75 real seconds at 15 and 60 at 12.
 - **Four minutes** is the build order's line for a first sitting. A typical sitting lasts 3 to 3.5 minutes, so a first sale at 3.1 only just fits one.
 - **A robot knows where everything is.** A new player reads, looks around and taps the wrong thing, so their first sale will come later than a robot's.
 - **The money robots work by the game's clock,** so a shorter day can't hurry them. Their result shows that a shorter day leaves the week's money alone. It can't show whether a thumb keeps up, which is what the action count stands in for.

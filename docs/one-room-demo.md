@@ -13,7 +13,7 @@ The demo's room, `L_Studio`, is also the [debug room](guides/debug-room.md): the
 - **Done when** says what to press or try in the editor to check a feature.
 - **The two-player test:** next to the Play button, open the options, set the number of players to 2 and the net mode to Play As Listen Server, then check that the second window sees the same thing. Solo is a server with one player, so this catches anything living on the wrong side.
 - Gray boxes and placeholder sounds until the fun check passes. Every tunable number (day length, grow speed, prices, rent, customer limits) lives in a data table.
-- **Play it before you build it:** the [browser prototype](../Tools/prototype/README.md) is version one's whole loop on a phone, on the same simulation and tables, with flat drawings in place of the room. Use it to judge the pacing and the numbers; the feel of the room still has to be built.
+- **Play it before you build it:** the [browser prototype](../Tools/prototype/README.md) is version one's whole loop on a phone, on the same simulation and tables, with pictures in place of the 3D room. Use it to judge the pacing and the numbers; the feel of the room still has to be built.
 - **Teaching the loop:** version one has no tutorial texts, so the room does the teaching. [The first ten minutes](first-ten-minutes.md) lists what each feature adds for that (a look-at prompt, a nudge, a summary line) and what to add to its **Done when**.
 
 ## Version one: First harvest, first sale

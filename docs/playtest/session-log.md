@@ -2,7 +2,7 @@
 
 While somebody plays, the game writes a plain text file with one line for each thing that happens: a seed planted, a pinch put on the scale, a text answered, a knock. Afterwards `Tools/replay-session.sh` plays the whole session again through the real simulation and prints a page of facts to read beside your notes.
 
-**Status: the simulation's half is built and tested.** The format, the replay and the report are in the repository and checked on 200 simulated weeks. The game's half, which writes the lines while somebody plays, is a job for [build week 9](../guides/build-weeks/weeks-05-09.md), just before Checkpoint A. [What to ask Claude](#hook-it-up-in-week-9) is below.
+**Status: the simulation's half is built and tested.** The format, the replay and the report are in the repository and checked on 200 simulated weeks. The browser version already writes it ([step through a run](step-through.md#on-your-phone-from-the-browser-version)). The Unreal game's half, which writes the lines while somebody plays, is a job for [build week 9](../guides/build-weeks/weeks-05-09.md), just before Checkpoint A. [What to ask Claude](#hook-it-up-in-week-9) is below.
 
 ## Why not just write notes
 

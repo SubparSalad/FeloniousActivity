@@ -63,6 +63,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Property = 65; // places rented and owned, what is owed on them and proven pay, one per save (PropertySaveSections.h)
 		inline constexpr std::uint16_t Fronts = 66;   // the shops behind the fronts: machines, customers, soap and visits, keyed by the player's save id (FrontSaveSections.h)
 		inline constexpr std::uint16_t Investigator = 67; // the financial investigator's file on one player, keyed by their save id (InvestigatorSaveSections.h)
+		inline constexpr std::uint16_t Away = 68;     // a crew's time away from an always-on server: who is on, waiting warrants and the report, one per save (AwaySaveSections.h)
 		inline constexpr std::uint16_t Deputy = 70;   // the one-hour deputy test, one per save; its two case files are sections of their own (DeputySaveSections.h)
 	}
 
