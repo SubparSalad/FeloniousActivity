@@ -38,7 +38,7 @@ You asked for regular, feminized, autoflower and F1 seeds, diploid and triploid.
 
 ## Your own cross
 
-You picked a simple breeding version after week two, and that you name only what you breed. [The plan](../proposals/your-own-cross.md) is written and its first three steps are built, in the simulation only, so each of these is one number or one line to change:
+You picked a simple breeding version after week two, and that you name only what you breed. [The plan](../proposals/your-own-cross.md) is written and its five rule steps are built, in the simulation only, so each of these is one number or one line to change:
 
 | Choice | My pick | Why | Other option |
 | --- | --- | --- | --- |
@@ -55,6 +55,8 @@ You picked a simple breeding version after week two, and that you name only what
 | How good a home-bred autoflower gets | **Decided by you:** small and quick, like real ones. After eight generations it gives almost a quarter more than its packet, and a bought Maui Wowie still gives a bit more bud for each day in the pot | Real autoflowers give less than plants that wait for long nights | A big prize that beats the shop from its second generation, or never better than the packet |
 | The second strain | **Decided by you:** Afghan Kush, as a regular packet | It takes the place of Master Kush, which is [registered for seeds](../research/strain-name-trademarks.md) | None |
 | Bag seed | Never pays, and gives you the first male | Measured: a female sells for about a quarter of a Maui Wowie | Make it better than it is |
+| A full shelf | It gives no seeds until you tip one of the four envelopes out | You can't put the choice off for ever, and nothing is thrown away for you | The oldest envelope goes by itself |
+| Two plants of one bought strain | Their seeds keep the strain's name, and grow no faster than a packet | It's the same strain, not a new one | Call it a cross and let you name it |
 
 ## Rules made simpler than life
 

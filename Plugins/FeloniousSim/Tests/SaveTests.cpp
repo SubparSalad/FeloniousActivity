@@ -997,7 +997,7 @@ SIM_TEST("a must-know section this version doesn't know stops the save loading, 
 {
 	const FSection Unknown = MakeSection(1, "from a feature an older game must not play past");
 	// Only the numbers from 1000 to 1999 say so. Every other unknown number is carried along.
-	for (const std::uint16_t Type : { 99, 777, 999, 1000, 1500, 1900, 1999, 2000, 60002 })
+	for (const std::uint16_t Type : { 777, 999, 1000, 1777, 1999, 2000 }) // none is a number the save plan hands to a feature of the PC game
 	{
 		const bool bMustKnow = Type >= 1000 && Type <= 1999;
 		FSections Save;
@@ -1016,7 +1016,7 @@ SIM_TEST("a must-know section this version doesn't know stops the save loading, 
 		FSaveStore Store(Disk, "Run");
 		Store.Load();
 		Store.Put(Section::Money, "", MakeSection(1, "cash 6000"));
-		Store.Put(1500, "Somewhere", Unknown);
+		Store.Put(1777, "Somewhere", Unknown);
 		Store.Compact();
 		Store.Put(Section::Money, "", MakeSection(1, "cash 9500")); // one change still in the journal
 	}

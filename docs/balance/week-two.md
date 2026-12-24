@@ -1,6 +1,6 @@
 # Week two's balance, with every waiting rule switched on
 
-**Version 3, 24 December 2026.** Adds [two findings of the exploit hunt, checked](#two-findings-of-the-exploit-hunt-checked): one capful too many, and cutting without the loupe. Version 2 measured everything again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
+**Version 5, 24 December 2026.** Brown hairs now only hint: each seed's hairs run up to 9 game hours early or late, and [cutting without the loupe](#cutting-without-the-loupe) is measured again. Version 4 added [why the PC demo's two weeks look poorer](#why-the-pc-demos-two-weeks-look-poorer) than these. Version 3 added [two findings of the exploit hunt, checked](#two-findings-of-the-exploit-hunt-checked): one capful too many, and cutting without the loupe. Version 2 measured everything again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
 
 **Nothing is switched on by this page and no table changed.** Every number below was played, 100 runs for each player, by the week playthrough test's own code. To play them again:
 
@@ -139,8 +139,9 @@ These are the numbers "everything on" played. **None of them should change.** Th
 | | | `RipeningSpreadGameHours` | 0 | 6 | the same |
 | | | `HairsTurnRipeness` | 0 | 0.3 | the same |
 | | | `HairsBrownRipeness` | 0 | 0.7 | the same |
+| | | `HairsSpreadGameHours` | 0 | 9 | the same |
 
-`bash Tools/cut-sweep.sh` reads the last eight from that file, so they're typed in one place. Rent, the buyers' budgets, what each grade pays, the starting cash and the packet's day all stay as they are.
+`bash Tools/cut-sweep.sh` reads the last nine from that file, so they're typed in one place. Rent, the buyers' budgets, what each grade pays, the starting cash and the packet's day all stay as they are.
 
 ## The careless player's second rent: what was tried
 
@@ -190,20 +191,25 @@ How hard a mistake should hit is a choice about how feeding feels. **The directo
 
 ### Cutting without the loupe
 
-The careful player, quick seeds, by how they decide to cut:
+The hunt found that the hairs were an exact clock: every seed's last hair browned the same number of hours before its peak, 15 for the quick seed and 23 for Maui Wowie, so "brown, then count" did the loupe's job. **The director chose that the hairs only hint** (card, 24 December 2026, 00:55 UTC). Each seed's hairs now run early or late of its resin (`HairsSpreadGameHours`). The careful player, quick seeds, by how they decide to cut:
 
-| They cut | Money, both weeks | Bud cut, g | Score |
-|---|---|---|---|
-| with the loupe, at the first look with the resin cloudy | $613 | 58.6 | 69.5 |
-| at the first look with every hair brown | $459 | 39.0 | 68.3 |
-| 9 hours after that look | $604 | 53.0 | 69.6 |
-| 12 hours after | **$622** | 57.9 | 70.1 |
-| 15, 18 or 21 hours after | $503, $503, $500 | 62 | 68 |
+| They cut | Money with exact hairs | Money with 9 hours of spread | Bud, g | Score |
+|---|---|---|---|---|
+| with the loupe, at the first look with the resin cloudy | $604 | **$604** | 65.8 | 69.5 |
+| at the first look with every hair brown | $449 | $458 | 47.1 | 67.9 |
+| 9 hours after that look | $604 | $569 | 58.1 | 68.9 |
+| 12 hours after | **$615** | $596 | 63.1 | 69.2 |
+| 15, 18 or 21 hours after | $531, $531, $520 | $522, $518, $502 | 66.6 to 67.5 | 67 |
 
-- **The finding holds: the hairs are an exact clock.** The hunt worked out that every seed's last hair browns the same number of hours before its peak, 15 for the quick seed and 23 for Maui Wowie. Played over two weeks, a player who has learned "brown, then twelve hours" makes $9 more than the one with the loupe and never needs it.
-- **Fifteen hours gives the most bud, and less money,** only because of the day: the cut lands after bedtime, the buds go up the next morning, and they're dry too late to sell that day. That is point 4 of the list below.
-- **With Maui Wowie** counting 17, 23 or 29 hours takes $516, $512 or $488, against $539 with the loupe. No count tried beats it, but none loses a rent.
-- **The hunt's repair** is a second roll: the last hair browns up to 3 hours early or late, seed by seed. The table shows what 3 hours either way cost a counting player: $18 if they're early, and $119 if it pushes the cut past bedtime. That would make the loupe the sure way. **The director chose it** (card, 24 December 2026, 00:55 UTC): the hairs only hint. It needs a small change to the plant rules and one new table value, and it's a job of its own.
+The last two columns are with 9 hours of spread. Money is for both weeks, 100 runs each.
+
+- **The card's 3 hours did nothing.** Any cut from 9 to 14 hours after the last brown hair takes about the same money, so a few hours either way disappear inside that stretch. The best count tried took $616 with exact hairs, $618 with 3 hours, $610 with 6, $596 with 9 and $550 with 12, against $604 with the loupe.
+- **9 hours is the smallest spread tried that puts counting behind.** It costs the best counter $20, and some counts miss the second rent in 1 to 4 runs of 100. Looking every second hour instead of every hour takes $592.
+- **With Maui Wowie** counting 17, 23 or 29 hours takes $507, $506 or $486, against $520 with the loupe.
+- **On one plant**, cutting as soon as every hair is brown loses from 13% to 58% of the weight, depending on the seed, and about a third on average.
+- **The loupe can probably do better than $604.** This player waits until all the resin is cloudy. The loupe shows how far along it is, so it can copy an early cut exactly (not played).
+- **Not closed: counting from the first flower.** The hairs are no longer the tightest clock. A seed ripens at most 6 hours early or late, so a player who counts from the day flower starts doesn't need hairs at all. The second read of this change played it on a scratch copy: cutting 48 game hours after first seeing flower took $620 against $603 with the loupe (1,000 runs, not in the repo's tool). No hair number changes that.
+- The table was measured on the main of 24 December, so its loupe figure differs a little from version 3's $613.
 
 ## What the screens have to get right
 
@@ -216,6 +222,33 @@ Found while teaching the simulated players the new rules. Each one changed a res
 5. **The dial.** A photoperiod seed under a lamp that never goes off makes nothing, and the careless player's dies.
 6. **The lamp has to go up with the plant.** Maui Wowie passes a metre in three days of flowering. The careless player never raises the lamp, the plant grows into it and burns, and that costs them the second rent (above, under the first Maui Wowie sale).
 7. **Never feed a seedling.** Overfeeding stays deadly by the director's choice: two capfuls on a seedling kill it, and one for luck on a grown plant costs nearly a quarter of the money. The bottle has to say how much, and the leaf tips have to show it early.
+
+## Why the PC demo's two weeks look poorer
+
+The PC demo has a two-week test of its own, `Plugins/FeloniousSim/Tests/DemoPlaythroughTests.cpp`. Until 24 December it stopped one step before day 14's rent. With the rent counted, its careful player ends with about $190 and its ordinary player can't pay the second rent in 3 runs of 10. On this page a careful player has $541 before that rent, so $381 after it, and everybody but the careless player pays both in 100 of 100. **Both are right: they play different games.** This page plays the `GrowersCut` row of `DT_GameRules`, which is the browser game. That test plays the `FullDemo` row, the PC demo as it will be once versions 2 to 6 are built, which nobody can play yet.
+
+An ordinary player's two weeks, on today's tables (100 runs here, 500 there):
+
+| | Browser game (`GrowersCut`), casual player | PC demo (`FullDemo`), normal player, Northern Lights Auto twice |
+|---|---|---|
+| In the jar at the start | $60 | $60 |
+| Handed over at the start | 8 g, free, and three seeds | Plumber's ounce, 28 g, with $150 owed on day 10, and one seed |
+| Harvests | three, 63 g in all | two of 14 g, and the second is dry too late to sell all of it |
+| Sold | 47 g for $574, which is $12.20 a gram | 52 g for $489, which is $9.35 a gram |
+| Both rents | $320 | $320 |
+| Plumber's debt | | $150 |
+| The second seed, a drying line and jars | | $40 |
+| The electric bill | | $27 |
+| Left after day 14's rent | **$314** | **about $35** in the 343 runs of 500 that pay it; the others are about $33 short |
+
+- **The same customers buy about 50 g in both.** What differs is the price and the bills.
+- **$85 more from the regulars, for 5 g less,** is the grower's cut: in the browser game a regular pays by the harvest's score (`bPriceFollowsScore`). In the `FullDemo` row that is switched off, so decent bud sells at the plain $10 or under.
+- **$217 of bills** exist only in the PC demo: Plumber, the gear and the electricity. The fronted ounce pays for them once, and then there are only two small harvests to live on.
+- **This page's own tool does take day 14's rent.** Checked run by run: the jar after the last night is the jar at bedtime less $160 in every run that paid, and no run that failed had more than $159 at bedtime. The tool only plays rows where a missed rent means eviction at once, which is all three of the browser game's.
+
+**The good ending's bar of $140 is the right repair.** It was $300 while the test still counted the $160 of rent, so every player sits where they sat before. Over 500 runs each: a careful player with the stronger lamp, Maui Wowie for the second grow and the leftovers sold to Plumber ends with $152 to $289 and reaches it in 500; the same player without the lamp ends with $120 to $168 and reaches it in 201; an ordinary player never does. The lamp costs $110 and brings $165: $44 more at the door for better bud, and $121 for the 30 g more that Plumber takes at $4, because the second harvest comes too late for the regulars to buy more than 13 g of it.
+
+**The ordinary player's second rent** is a real fault of the `FullDemo` row, and it's [written down](../bug-hunt/bugs/plain-player-short-on-day-14.md). Their account comes out $12 over the line on average, so three runs in ten fall under it. The smallest repair measured: Plumber is owed $110, not $150. Then the ordinary player and the careful one with no upgrades both pay both rents in 100 of 100, and the good ending's bar has to go up by the same $40, to $180, to stay as hard. It isn't made here. Before anybody plays that row, pay by score, bigger bags and gear are likely to reach it (an assumption: none is decided for it yet), and each moves this money more than $40 does.
 
 ## How the simulated players changed
 

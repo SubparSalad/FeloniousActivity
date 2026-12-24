@@ -59,7 +59,7 @@ The rules for later stages, such as the police case and a rival crew, are writte
 <br>
 
 <div align="center">
-<sub>For adults. The story, the people and the places are made up, and none of it is advice.<br>
+<sub>For adults. The story, the people and the places are made up, and none of it is advice. <a href="DISCLAIMER.md">Disclaimer</a><br>
 One developer designs, directs and tests it. The code is written with Claude, an AI, which also drafts the dialogue and these pages.<br>
 Copyright © 2026 SubparSalad. All rights reserved: public to read, not open source. <a href="LICENSE">License</a></sub>
 </div>
