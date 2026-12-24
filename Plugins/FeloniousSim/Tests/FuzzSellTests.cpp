@@ -1942,7 +1942,7 @@ SIM_TEST("random play, customers who push for a discount: every kind of push, ev
 {
 	EXPECT_TRUE(ValidateSetup(WhoPush(VersionOne())).empty() && ValidateSetup(WhoPush(WithMemory())).empty(), "the tables load with bDiscountTries on");
 	FTally Total;
-	for (const std::uint64_t Seed : Seeds({ 5, 11, 13, 14, 27, 1007, 1033 })) // the last two meet a no to extra, and silence
+	for (const std::uint64_t Seed : Seeds({ 5, 10, 11, 13, 14, 23, 27 })) // 10 meets silence, 23 a no to paying for extra
 	{
 		const FSetup& Tables = Seed % 4 < 2 ? VersionOne() : WithMemory();
 		FSetup Setup = WhoPush(Seed % 2 == 0 ? Tables : WithSavings(Tables));

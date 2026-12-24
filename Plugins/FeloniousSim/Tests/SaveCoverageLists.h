@@ -343,7 +343,7 @@ NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
 NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Asked, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason, AskedPackage)
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason, bByText, bFoundAtHome, AskedPackage)
 NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)
