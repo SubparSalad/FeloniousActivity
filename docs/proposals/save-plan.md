@@ -332,4 +332,4 @@ And for each feature, what only it can get wrong:
 
 - [The save guide](../../Plugins/FeloniousSim/Saving.md): the table of sections, the rules for every section and the steps for adding to the save. Its step 1 and [How not to clash](../../CONTRIBUTING.md#how-not-to-clash) now send a new number here.
 - [The friends' plan](../multiplayer.md), and [the five save bugs fixed today](../resume/open-save-bugs.md).
-- The designs that add to the save: [your own cross](your-own-cross.md), [the price at the door](../mechanics/16-the-price-at-the-door.md), [the cheap buyer and offering less](cheap-buyer-and-offers.md), and lamps and pots, whose page arrives with pull request 328.
+- The designs that add to the save: [your own cross](your-own-cross.md), [the price at the door](../mechanics/16-the-price-at-the-door.md), [the cheap buyer and offering less](cheap-buyer-and-offers.md), and [lamps and pots](lamps-and-gear.md).

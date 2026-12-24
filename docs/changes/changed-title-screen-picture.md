@@ -1,0 +1,3 @@
+The browser game's title screen is a picture now: the studio at night, the closet door a hand's width ajar with the grow lamp blazing through the gap, a few leaves leaning out, and a streetlamp's cold light through the blinds. It moves: the lamp breathes, dust drifts in its light, and now and then a patrol car's red and blue pass over the wall. Calm mode and a phone set to reduce motion show it still. The buttons moved to the bottom of the screen, with the smaller ones two to a row. The title arrives no later for it: a small, soft picture comes with the game's start, and the sharp one and the lights are fetched once the start is over.
+
+Players: The title screen is a picture of the room at night that moves, and its buttons now sit at the bottom, where your thumb is.

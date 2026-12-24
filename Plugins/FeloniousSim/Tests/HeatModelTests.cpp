@@ -522,7 +522,8 @@ SIM_TEST("version one has no heat: sales, smell, noise, light and bills add noth
 			RecordVisitor(Heat, Data, true);
 			RecordSale(Heat, Data, true);
 		}
-		RecordPowerBill(Heat, Data, 1000.f, 10.f);
+		EXPECT_TRUE(!RecordPowerBill(Heat, Data, 1000.f, 10.f), "a bill can't say it added heat when it added none");
+		EXPECT_TRUE(!OrderInspection(Heat, Data), "nobody can send an inspector where nobody notices anything");
 		for (int Event = 0; Event < EventCount; ++Event)
 		{
 			RecordEvent(Heat, Data, static_cast<EHeatEvent>(Event));
@@ -1563,6 +1564,93 @@ SIM_TEST("a full mark list merges instead of losing heat: a long-lasting smell s
 	}
 	EXPECT_TRUE(Heat.MarkCount == MaxMarks, "the list filled up");
 	EXPECT_NEAR(HeatNow(Heat, Data), Exact, Exact * 0.01f, "heat with a full list against the exact sum");
+}
+
+SIM_TEST("heat with a full mark list never sags: months of the same smell only climb, then hold, close to the exact sum")
+{
+	FData Data = Demo();
+	const float FadeDays = 60.f;
+	Data.Events[static_cast<int>(EHeatEvent::SmellLeak)].FadeDays = FadeDays;
+	FHeat Heat = NewHeat(Data, 1);
+	FHourConditions Smelly;
+	Smelly.SmellInHallway = 5.f;
+	const double PerHour = static_cast<double>(Data.Events[static_cast<int>(EHeatEvent::SmellLeak)].HeatAdded) * 5.0;
+	const int FadeHours = static_cast<int>(FadeDays) * HoursPerDay;
+	double Exact = 0.0;
+	double Before = 0.0;
+	double WorstError = 0.0;
+	double WorstDrop = 0.0;
+	for (int Hour = 1; Hour <= 200 * HoursPerDay; ++Hour)
+	{
+		AdvanceGameHour(Heat, Data, Smelly);
+		// The mark from Hour hours ago is this much weaker by now, until it's gone.
+		Exact += Hour < FadeHours ? PerHour * (1.0 - static_cast<double>(Hour) / FadeHours) : 0.0;
+		const double Now = static_cast<double>(HeatNow(Heat, Data));
+		WorstError = std::max(WorstError, std::abs(Now - Exact) / Exact);
+		WorstDrop = std::max(WorstDrop, (Before - Now) / Exact);
+		Before = Now;
+	}
+	EXPECT_TRUE(Heat.MarkCount <= MaxMarks && Heat.MarkCount > MaxMarks / 4, "the list filled up and stayed in use");
+	EXPECT_TRUE(WorstError < 0.01, "never further from the exact sum than 1%: " + std::to_string(100.0 * WorstError) + "%");
+	EXPECT_TRUE(WorstDrop < 0.001, "and never drops while the smell stays the same: " + std::to_string(100.0 * WorstDrop) + "% in an hour");
+}
+
+SIM_TEST("an hour's report says every change of level once, also one from a sale or a knock between two hours")
+{
+	const FData& Data = Demo();
+	const auto GiveUpTo = [&Data](FHeat& Heat, float Amount)
+	{
+		RecordEvent(Heat, Data, EHeatEvent::CustomerInTrouble, (Amount - HeatNow(Heat, Data)) / Added(EHeatEvent::CustomerInTrouble));
+	};
+	const float Line = Data.Levels[1].MinHeat;
+	FHeat Heat = NewHeat(Data, 7);
+	FHourReport Report = AdvanceGameHour(Heat, Data, {});
+	EXPECT_TRUE(Report.PreviousLevel == 0 && Report.Level == 0, "a new run starts with no change");
+
+	GiveUpTo(Heat, Line + 5.f);
+	Report = AdvanceGameHour(Heat, Data, {});
+	EXPECT_TRUE(Report.PreviousLevel == 0 && Report.Level == 1, "raised between the hours: from " + std::to_string(Report.PreviousLevel) + " to " + std::to_string(Report.Level));
+	Report = AdvanceGameHour(Heat, Data, {});
+	EXPECT_TRUE(Report.PreviousLevel == 1 && Report.Level == 1, "and said only once");
+
+	while (HeatNow(Heat, Data) >= Line - 1.f)
+	{
+		ResolveKnock(Heat, Data, true, false);
+	}
+	Report = AdvanceGameHour(Heat, Data, {});
+	EXPECT_TRUE(Report.PreviousLevel == 1 && Report.Level == 0, "lowered by a clean door: from " + std::to_string(Report.PreviousLevel) + " to " + std::to_string(Report.Level));
+
+	GiveUpTo(Heat, Line + 1.f);
+	ResolveKnock(Heat, Data, true, false);
+	Report = AdvanceGameHour(Heat, Data, {});
+	EXPECT_TRUE(Report.PreviousLevel == 0 && Report.Level == 0, "up and down again within the hour is no change");
+}
+
+SIM_TEST("the highest level of the run is one the game really showed: an hour's smell that fades within the hour doesn't count, a sale does")
+{
+	const FData& Data = Demo();
+	const float Line = Data.Levels[1].MinHeat;
+	const auto JustUnder = [&Data, Line](float Under)
+	{
+		FHeat Heat = NewHeat(Data, 3);
+		RecordEvent(Heat, Data, EHeatEvent::CustomerInTrouble, (Line - Under) / Added(EHeatEvent::CustomerInTrouble));
+		return Heat;
+	};
+	FHeat Heat = JustUnder(0.05f);
+	FHourConditions Smelly;
+	Smelly.SmellInHallway = 1.f; // 0.08, over the line for a moment, until the hour's fading takes more
+	const FHourReport Report = AdvanceGameHour(Heat, Data, Smelly);
+	EXPECT_TRUE(Report.Level == 0 && Heat.HighestLevel == 0, "the report never said Noticed, and the record is " + std::to_string(Heat.HighestLevel));
+
+	FHeat Sold = JustUnder(0.05f);
+	RecordSale(Sold, Data, false);
+	EXPECT_TRUE(LevelFor(HeatNow(Sold, Data), Data) == 1 && Sold.HighestLevel == 1, "a sale over the line shows at once");
+	while (HeatNow(Sold, Data) >= Line)
+	{
+		ResolveKnock(Sold, Data, true, false);
+	}
+	AdvanceGameHour(Sold, Data, {});
+	EXPECT_TRUE(Sold.HighestLevel == 1, "and stays on the record after a clean door");
 }
 
 SIM_TEST("100 in-game days of heat, with smell, visitors and rolls every day, run in well under a second")
