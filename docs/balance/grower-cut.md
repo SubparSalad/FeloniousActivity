@@ -4,7 +4,7 @@ Made by `bash Tools/cut-sweep.sh`, which plays the preset **GrowersCut** for 14 
 
 Two scenarios, each on its own copy of `Data/`, so the real tables are never changed:
 
-- **As the slice ships:** the grower's cut as the tables are today. Buds come off the plant already dry.
+- **As the slice ships:** the grower's cut as the tables are today. Buds come off the plant wet.
 - **All eight on:** the grower's cut with every rule that waits for its screen switched on: buds come off wet (`WetMoisture` 0.75) and the door turns away a bag that isn't safe (`RefuseBelowSafety` 70), the plant gets hungry (`FeedUseMultiplier` 4.5), each seed ripens at its own hour and goes amber past its peak (`RipeningSpreadGameHours` 15, `AmberPotencyLoss` 0.35), and the night rules are the `Demo` row's. [Week two's balance](week-two.md) has the same two weeks with the second seed packet planted.
 
 ## The two targets
@@ -13,8 +13,8 @@ From [the perfect weed simulator](../proposals/perfect-weed-simulator.md), "The 
 
 | Target | As the slice ships | All eight on |
 |---|---|---|
-| The careful player takes at least 25% more money than the shortcut player | **met:** +60% ($641 against $399) | **met:** +59% ($606 against $379) |
-| The same, if the shortcut player takes the buds down once dry | **met:** +55% ($641 against $411) | **met:** +50% ($606 against $403) |
+| The careful player takes at least 25% more money than the shortcut player | **met:** +70% ($662 against $389) | **met:** +64% ($614 against $374) |
+| The same, if the shortcut player takes the buds down once dry | **met:** +59% ($662 against $414) | **met:** +50% ($614 against $407) |
 | A careless first week, at the phone's own price, pays the rent in at least 95 of 100 | **met:** 100 of 100 | **met:** 100 of 100 |
 
 ## The players
@@ -33,45 +33,45 @@ All of them plant the next seed on the same visit as the cut. Buds left on the l
 
 | Player | Rent 1 paid | In the jar after rent 1: typical / lowest | Money from sales: week 1 | week 2 | both | Rent 2 paid |
 |---|---|---|---|---|---|---|
-| careful | 100 of 100 | $238 / $228 | $338 | $303 | $641 | 100 of 100 |
-| casual | 100 of 100 | $205 / $191 | $305 | $272 | $572 | 100 of 100 |
-| careless | 100 of 100 | $32 / $8 | $132 | $133 | $265 | 65 of 100 |
-| slow | 100 of 100 | $234 / $224 | $334 | $303 | $637 | 100 of 100 |
-| shortcut | 100 of 100 | $129 / $127 | $229 | $171 | $399 | 100 of 100 |
-| careless, takes them down | 100 of 100 | $32 / $8 | $132 | $134 | $268 | 67 of 100 |
-| shortcut, takes them down | 100 of 100 | $139 / $139 | $239 | $172 | $411 | 100 of 100 |
+| careful | 100 of 100 | $159 / $152 | $259 | $402 | $662 | 100 of 100 |
+| casual | 100 of 100 | $106 / $97 | $206 | $239 | $445 | 100 of 100 |
+| careless | 100 of 100 | $32 / $8 | $132 | $131 | $263 | 57 of 100 |
+| slow | 100 of 100 | $159 / $152 | $259 | $402 | $662 | 100 of 100 |
+| shortcut | 100 of 100 | $125 / $64 | $225 | $170 | $389 | 100 of 100 |
+| careless, takes them down | 100 of 100 | $33 / $8 | $133 | $136 | $269 | 64 of 100 |
+| shortcut, takes them down | 100 of 100 | $139 / $80 | $239 | $175 | $414 | 100 of 100 |
 
 | Player | Harvests | Bud cut, dry (g) | Typical score of bud sold | Money per gram sold | Left over (g) |
 |---|---|---|---|---|---|
-| careful | 3 | 70.1 | 71.8 | $13.72 | 28.3 |
-| casual | 3 | 62.8 | 69.1 | $12.52 | 21.8 |
-| careless | 3 | 33.2 | 48.0 | $6.68 | 2.3 |
-| slow | 3 | 70.1 | 71.8 | $13.65 | 28.3 |
-| shortcut | 3 | 70.1 | 51.3 | $7.38 | 22.7 |
-| careless, takes them down | 3 | 33.2 | 48.1 | $6.80 | 2.3 |
-| shortcut, takes them down | 3 | 70.1 | 57.0 | $8.23 | 28.3 |
+| careful | 3 | 70.1 | 71.9 | $14.22 | 28.3 |
+| casual | 3 | 62.8 | 65.0 | $11.23 | 27.1 |
+| careless | 3 | 33.2 | 47.7 | $6.57 | 1.8 |
+| slow | 3 | 70.1 | 71.9 | $14.22 | 28.3 |
+| shortcut | 3 | 70.1 | 51.1 | $7.25 | 22.6 |
+| careless, takes them down | 3 | 33.2 | 48.0 | $6.81 | 1.8 |
+| shortcut, takes them down | 3 | 70.1 | 56.8 | $8.28 | 27.9 |
 
 ## All eight on
 
 | Player | Rent 1 paid | In the jar after rent 1: typical / lowest | Money from sales: week 1 | week 2 | both | Rent 2 paid |
 |---|---|---|---|---|---|---|
-| careful | 100 of 100 | $133 / $43 | $233 | $374 | $606 | 100 of 100 |
-| casual | 100 of 100 | $106 / $34 | $206 | $244 | $450 | 100 of 100 |
-| careless | 100 of 100 | $16 / $2 | $116 | $98 | $218 | 1 of 100 |
-| slow | 100 of 100 | $133 / $43 | $233 | $374 | $606 | 100 of 100 |
-| shortcut | 100 of 100 | $73 / $22 | $173 | $206 | $379 | 100 of 100 |
-| careless, takes them down | 100 of 100 | $21 / $2 | $121 | $103 | $227 | 5 of 100 |
-| shortcut, takes them down | 100 of 100 | $81 / $25 | $181 | $221 | $403 | 100 of 100 |
+| careful | 100 of 100 | $136 / $59 | $236 | $377 | $614 | 100 of 100 |
+| casual | 100 of 100 | $106 / $35 | $206 | $247 | $453 | 100 of 100 |
+| careless | 100 of 100 | $17 / $2 | $117 | $102 | $223 | 0 of 100 |
+| slow | 100 of 100 | $136 / $59 | $236 | $377 | $614 | 100 of 100 |
+| shortcut | 100 of 100 | $72 / $16 | $172 | $198 | $374 | 100 of 100 |
+| careless, takes them down | 100 of 100 | $21 / $2 | $121 | $107 | $230 | 2 of 100 |
+| shortcut, takes them down | 100 of 100 | $82 / $27 | $182 | $224 | $407 | 100 of 100 |
 
 | Player | Harvests | Bud cut, dry (g) | Typical score of bud sold | Money per gram sold | Left over (g) |
 |---|---|---|---|---|---|
-| careful | 3 | 58.8 | 69.8 | $13.06 | 18.3 |
-| casual | 3 | 52.4 | 65.5 | $11.28 | 16.8 |
-| careless | 3 | 32.6 | 44.6 | $6.01 | 5.4 |
-| slow | 3 | 58.8 | 69.8 | $13.06 | 18.3 |
-| shortcut | 3 | 58.8 | 51.0 | $7.23 | 12.7 |
-| careless, takes them down | 3 | 32.6 | 45.4 | $6.25 | 5.4 |
-| shortcut, takes them down | 3 | 58.8 | 56.3 | $8.06 | 16.7 |
+| careful | 3 | 58.8 | 69.9 | $13.10 | 17.4 |
+| casual | 3 | 52.4 | 65.6 | $11.32 | 16.8 |
+| careless | 3 | 32.6 | 44.4 | $5.99 | 4.8 |
+| slow | 3 | 58.8 | 69.9 | $13.10 | 17.4 |
+| shortcut | 3 | 58.8 | 50.6 | $7.19 | 12.7 |
+| careless, takes them down | 3 | 32.6 | 45.4 | $6.22 | 4.8 |
+| shortcut, takes them down | 3 | 58.8 | 56.3 | $8.06 | 16.9 |
 
 ## The price points
 

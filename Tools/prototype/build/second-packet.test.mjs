@@ -54,7 +54,7 @@ async function game(file = 'sim.mjs') {
 const { rules } = await game();
 // The loose seeds after them are only the Sandbox's (loose-seeds.test.mjs).
 same(rules.seeds.map((kind) => [kind.seed, kind.displayName, kind.flowersBy]), [[QUICK, 'Northern Lights Auto', 'age'], [BIG, 'Maui Wowie', 'light'],
-  ['QuietNeighborRegular', 'Afghan Kush Regular', 'light'], ['Bagseed', 'Bagseed', 'light']], 'the packets this game knows');
+  ['QuietNeighborRegular', 'Afghan Kush', 'light'], ['Bagseed', 'Bagseed', 'light']], 'the packets this game knows');
 check(rules.seeds.every((kind) => kind.lineage && kind.peopleReport && kind.blurb), 'every packet has its words');
 
 // ---- It comes at noon on day 3, and waits

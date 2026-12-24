@@ -495,7 +495,7 @@ namespace Proto
 		Json.Array("seeds"); // what each packet says
 		for (const FSeedKind& Kind : W.SeedKinds)
 		{
-			Json.Object().Str("seed", Kind.Row).Str("strain", Kind.StrainRow).Str("displayName", Kind.bMixed ? Kind.PacketName : Kind.DisplayName);
+			Json.Object().Str("seed", Kind.Row).Str("strain", Kind.StrainRow).Str("displayName", Kind.DisplayName);
 			Json.Str("flowersBy", Kind.Strain->FloweringType == PlantSim::EFloweringType::Photoperiod ? "light" : "age");
 			Json.Str("lineage", Kind.Lineage).Str("peopleReport", Kind.PeopleReport).Str("blurb", Kind.Blurb).Close();
 		}

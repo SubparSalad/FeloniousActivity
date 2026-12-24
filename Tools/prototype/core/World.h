@@ -98,7 +98,6 @@ namespace Proto
 		std::string DisplayName;
 		const PlantSim::FStrain* Strain = nullptr;
 		PlantSim::FBatch BestHarvest; // what the most careful hands would cut from it under this lamp
-		std::string PacketName; // what the seeds are called: two packets of one strain differ
 		bool bMixed = false; // bag seed or regular seed: every seed takes its chances (your-own-cross.md)
 		std::string Lineage; // what the packet says: DT_Seeds' own words
 		std::string PeopleReport;
@@ -343,7 +342,6 @@ namespace Proto
 					Kind.Lineage = Cell(Cells, Column(Seeds, "Lineage"));
 					Kind.PeopleReport = Cell(Cells, Column(Seeds, "PeopleReport"));
 					Kind.Blurb = Cell(Cells, Column(Seeds, "ShopBlurb"));
-					Kind.PacketName = Cell(Cells, Column(Seeds, "DisplayName"));
 					Kind.bMixed = Cell(Cells, Column(Seeds, "bMixed")) == "True";
 				}
 			}

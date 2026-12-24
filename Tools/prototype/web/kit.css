@@ -7,6 +7,21 @@
   /* Ash's handwriting: the name on a bag and on the label off a jar. It has one weight, so ask for
      400. A letter it doesn't have is drawn in the game's own font. */
   --hand: "Caveat Brush", var(--ui);
+
+  /* The five text sizes on cards and panels, and no others. --ts is the Text size setting
+     (style.css). Nothing you read is smaller than --fs-small. */
+  --fs-small: calc(13px * var(--ts));
+  --fs-body: calc(16px * var(--ts));
+  --fs-head: calc(20px * var(--ts));
+  --fs-title: calc(30px * var(--ts));
+  --fs-hero: min(calc(48px * var(--ts)), 14vw); /* a name in lights: it never outgrows a narrow phone */
+  --fs-caption: var(--fs-body);
+
+  /* The four corners: a detail, a button or a card, a whole sheet or phone, and a pill. */
+  --r-s: 4px;
+  --r-m: 10px;
+  --r-l: 22px;
+  --r-round: 999px;
 }
 
 /* fonts: written by Tools/prototype/build/make-fonts.py from fonts/fonts.json. Run it again instead of changing these rules by hand. */

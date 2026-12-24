@@ -85,7 +85,7 @@ real.refused('pull', 'NothingPlanted');
 
 const given = await game();
 same(given.rules.seeds.filter((k) => k.seed === REGULAR || k.seed === 'Bagseed').map((k) => [k.seed, k.displayName, k.flowersBy]),
-  [[REGULAR, 'Afghan Kush Regular', 'light'], ['Bagseed', 'Bagseed', 'light']], 'what the loose packets say');
+  [[REGULAR, 'Afghan Kush', 'light'], ['Bagseed', 'Bagseed', 'light']], 'what the loose packets say');
 given.must('new 7 T1');
 given.must('sandbox');
 given.must('breeding');

@@ -30,7 +30,7 @@ function forCopying(core, changed, picks, phone) {
 export function createSliders(game) {
   const root = document.createElement('div');
   root.className = 'screen sliders';
-  root.innerHTML = `<div class="screen-head"><h2>Sandbox</h2><button class="btn quiet" data-act="back">Back</button></div>
+  root.innerHTML = `<div class="screen-head"><h2>Sandbox</h2></div>
     <div class="screen-body"><p class="dim">Play by your own rules. The normal game stays as it is.</p>
       <div data-at="rows"></div>
       <div class="pair" data-at="moved"></div>
@@ -62,8 +62,9 @@ export function createSliders(game) {
     const off = changed().length ? '' : 'disabled';
     setHtml(at('moved'), `<button class="btn quiet" data-act="reset" ${off}>Put everything back</button><button class="btn quiet" data-act="copy" ${off}>Copy my numbers</button>`);
     setHtml(at('foot'), asking ? `<div class="card ask"><p>${startOverText(game.lastRun())}</p>
-        <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div></div>`
-      : '<button class="btn primary wide" data-act="start">Start a run with these</button><button class="btn quiet wide" data-act="seeds">Start one with loose seeds to breed</button>');
+        <div class="pair"><button class="btn" data-act="fresh">Start over</button><button class="btn primary" data-act="keep">Keep my run</button></div>
+        <button class="btn quiet wide" data-act="back">Back</button></div>`
+      : '<div class="pair"><button class="btn" data-act="back">Back</button><button class="btn primary" data-act="start">Start a run with these</button></div><button class="btn quiet wide" data-act="seeds">Start one with loose seeds to breed</button>');
   }
 
   function draw() {

@@ -1650,7 +1650,8 @@ namespace Proto
 				Mention.Price = Order->AskPrice;
 			}
 			RemarkAtDoor(Speaker, Mention);
-			Say(Speaker, EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess"
+			Say(Speaker, Event.MemoryLine == "AskedTooMuch" ? Event.MemoryLine
+				: EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess"
 				: Event.MemoryLine.rfind("Push_", 0) == 0 ? Event.MemoryLine : Situation, Mention); // a push with a reason has lines of its own
 			break;
 		case EEventType::SaleCompleted:

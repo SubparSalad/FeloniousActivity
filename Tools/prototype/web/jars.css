@@ -1,16 +1,16 @@
 /* The curing jars: a shelf of three, and the picked one close up over the tray. */
 .screen.jars { overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .jars .screen-head { padding: 6px 12px 0; }
-.jars .screen-head h2 { font-size: 20px; }
-.jars-help { flex: 0 0 auto; margin: 0; padding: 2px 12px 4px; font-size: 14px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jars .screen-head h2 { font-size: var(--fs-head); }
+.jars-help { flex: 0 0 auto; margin: 0; padding: 2px 12px 4px; font-size: var(--fs-small); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jars-shelf { flex: 0 0 auto; display: flex; gap: 8px; padding: 0 12px 4px; border-bottom: 4px solid var(--world-obj); }
-.jars-shelf button { flex: 1 1 0; min-width: 44px; height: 58px; padding: 2px 0 0; border: 2px solid transparent; border-radius: 10px 10px 0 0; background: var(--panel-2); cursor: pointer; touch-action: manipulation; }
+.jars-shelf button { flex: 1 1 0; min-width: 44px; height: 58px; padding: 2px 0 0; border: 2px solid transparent; border-radius: var(--r-m) var(--r-m) 0 0; background: var(--panel-2); cursor: pointer; touch-action: manipulation; }
 .jars-shelf button[aria-pressed="true"] { border-color: var(--focus); background: var(--panel-3); }
 .jars-shelf button:focus-visible { outline: 2px solid var(--focus); }
 .jars-shelf svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .jars-bench { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .jars-bench canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; -webkit-touch-callout: none; }
-.jars-smell, .jars-feel { position: absolute; pointer-events: none; text-align: center; font-size: 17px; line-height: 1.25; text-shadow: 0 1px 3px #000, 0 0 10px #000; opacity: 0; }
+.jars-smell, .jars-feel { position: absolute; pointer-events: none; text-align: center; font-size: var(--fs-body); line-height: 1.25; text-shadow: 0 1px 3px #000, 0 0 10px #000; opacity: 0; }
 .jars-smell { left: 8px; right: 8px; color: var(--paper); font-style: italic; }
 .jars-smell.drift { animation: jars-drift 3.6s ease-out forwards; }
 .jars-feel { left: 8px; right: 92px; color: var(--text); font-weight: 600; transition: opacity 0.25s; }
