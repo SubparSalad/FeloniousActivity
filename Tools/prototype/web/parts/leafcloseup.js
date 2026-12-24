@@ -50,7 +50,7 @@ export function leafSpot(things, pot) {
     const lamp = things.find((t) => t.id === 'lamp');
     const lampEnd = lamp ? lamp.box[1] + lamp.box[3] : 0;
     const top = Math.max(lampEnd + 5, Math.min(rim - 62, 424 - pot.heightCm * PX_PER_CM));
-    if (rim - 2 - top >= 60) return { box: [centre - 36, top, 72, rim - 2 - top], chipAt: [centre, rim - 12], dotAt: [centre, rim - 20] };
+    if (rim - 2 - top >= 60) return { box: [centre - 24, top, 50, rim - 2 - top], chipAt: [centre + 16, rim - 12], dotAt: [centre, rim - 20] };
   }
   // Its words sit a little higher when the stash jar's own are underneath.
   const jar = things.some((t) => t.id === 'stash');
