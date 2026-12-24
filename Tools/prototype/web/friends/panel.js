@@ -1,10 +1,48 @@
 // The small line at the top of a friends game: the room's code, who is here and who hosts,
-// and the link to send to a friend.
+// and the link to send to a friend. Its "Players" button opens a list of how steady each
+// one's link is, with the boxes that say who may host.
 import { doing } from './seen.js';
 
 const BUTTON = 'pointer-events:auto;font:inherit;color:inherit;background:#2b3038;border:0;border-radius:999px;padding:2px 8px;cursor:pointer';
+const TOUCH = 'display:flex;align-items:center;gap:10px;min-height:44px';
 
-export function createPanel({ missing = false, code, link, onPause, onTakeover, onDrop }) {
+// Only what changed is written, so a button under a finger is left alone.
+const write = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+
+const piece = (tag, style = '') => {
+  const made = document.createElement(tag);
+  made.style.cssText = style;
+  return made;
+};
+
+const WHY = { phone: 'on a phone', hidden: 'window hidden', unwilling: "doesn't want to" };
+
+// What a player's row says about their link, and how many of its four bars are filled.
+function steadiness(link) {
+  if (!link?.known) return { level: 0, text: 'measuring…' };
+  if (!link.gaps) return { level: 4, text: `${link.ms} ms, steady` };
+  return { level: link.gaps === 1 ? 3 : link.gaps <= 3 ? 2 : 1, text: `${link.gaps} ${link.gaps === 1 ? 'gap' : 'gaps'} lately` };
+}
+
+function makeRow(seat) {
+  const row = piece('div', `${TOUCH};border-top:1px solid #2b3038`);
+  row.dataset.seat = seat;
+  // Four bars, each taller than the last: filled or outlined, so color is never needed.
+  const bar = piece('span', 'display:flex;flex:none;gap:2px;align-items:flex-end;height:16px');
+  bar.setAttribute('aria-hidden', 'true'); // the words beside it say the same
+  for (let i = 0; i < 4; i += 1) bar.append(piece('span', `box-sizing:border-box;width:5px;height:${7 + i * 3}px;border:1px solid #a9adb3`));
+  const text = piece('span', 'min-width:0;overflow-wrap:anywhere');
+  const top = piece('div');
+  const name = piece('b');
+  const tags = piece('span');
+  const words = piece('div', 'color:#b9bcc1');
+  top.append(name, tags);
+  text.append(top, words);
+  row.append(bar, text);
+  return { row, bar, name, tags, words, level: -1 };
+}
+
+export function createPanel({ missing = false, code, link, onPause, onTakeover, onDrop, onWilling, onKeep }) {
   const box = document.createElement('div');
   box.id = 'friends';
   // Under the goal strip, where the wall is bare. Only the buttons take a touch.
@@ -17,7 +55,13 @@ export function createPanel({ missing = false, code, link, onPause, onTakeover, 
   busy.style.color = '#c9b98a';
   const buttons = document.createElement('span');
   buttons.style.display = 'contents'; // they wrap along with the words
-  box.append(words, hosted, busy, buttons);
+  // The list takes a whole line of its own under the buttons, and scrolls on a short screen.
+  const list = piece('div', 'flex-basis:100%;max-height:max(88px,calc(100vh - 260px));overflow-y:auto;pointer-events:auto');
+  list.id = 'friends-players';
+  list.hidden = true;
+  const rows = piece('div');
+  list.append(rows);
+  box.append(words, hosted, busy, buttons, list);
   document.body.append(box);
   if (missing) {
     words.textContent = "This browser can't play with friends: it has no shared workers. Try another browser. You're playing alone.";
@@ -34,6 +78,32 @@ export function createPanel({ missing = false, code, link, onPause, onTakeover, 
     buttons.append(made);
     return made;
   };
+  let open = false;
+  const players = button('Players ▾', () => {
+    open = !open;
+    list.hidden = !open;
+    players.setAttribute('aria-expanded', String(open));
+    write(players, open ? 'Players ▴' : 'Players ▾');
+  });
+  players.setAttribute('aria-expanded', 'false');
+  players.setAttribute('aria-controls', list.id);
+  players.hidden = true;
+
+  const checkbox = (label, change) => {
+    const line = piece('label', `${TOUCH};border-top:1px solid #2b3038;cursor:pointer`);
+    const tick = piece('input', 'width:20px;height:20px;margin:0;flex:none');
+    tick.type = 'checkbox';
+    tick.addEventListener('change', () => change(tick.checked));
+    const text = piece('span');
+    text.textContent = label;
+    line.append(tick, text);
+    list.append(line);
+    return { line, tick };
+  };
+  const willing = checkbox('I can host', (on) => onWilling(on));
+  const keeping = checkbox('Keep me as host', (on) => onKeep(on));
+  keeping.line.hidden = true;
+
   const copy = button('Copy invite link', async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -48,24 +118,54 @@ export function createPanel({ missing = false, code, link, onPause, onTakeover, 
   hold.hidden = true;
   take.hidden = true;
 
-  // Only what changed is written, so a button under a finger is left alone.
-  const write = (element, text) => { if (element.textContent !== text) element.textContent = text; };
-
   let count = 1;
   let shut = ''; // full, or replaced: the room has no place for this window
   write(words, `Looking for room ${code}…`);
   const names = new Map(); // seat → name, from the room
+  const links = new Map(); // seat → how steady they are, from the room, about once a second
+  const listed = new Map(); // seat → its row in the list
+  const draw = (seat, host) => {
+    for (const [other, made] of listed) {
+      if (!names.has(other)) {
+        made.row.remove();
+        listed.delete(other);
+      }
+    }
+    for (const [other, name] of names) {
+      let made = listed.get(other);
+      if (!made) {
+        made = makeRow(other);
+        rows.insertBefore(made.row, [...rows.children].find((row) => Number(row.dataset.seat) > other) || null);
+        listed.set(other, made);
+      }
+      const at = links.get(other);
+      const { level, text } = steadiness(at);
+      write(made.name, name);
+      write(made.tags, `${other === seat ? ' · you' : ''}${other === host ? ' · hosting' : ''}`);
+      write(made.words, at?.why ? `${text} · rather not host: ${WHY[at.why]}` : text);
+      if (made.level !== level) {
+        made.level = level;
+        [...made.bar.children].forEach((step, i) => {
+          step.style.background = i < level ? '#e8e6e1' : 'transparent';
+          step.style.borderStyle = level ? 'solid' : 'dashed';
+        });
+      }
+    }
+  };
   const hear = (msg) => {
     if (msg.t === 'welcome') shut = '';
     else if (msg.t === 'who') {
       count = msg.here.length;
       names.clear();
       for (const player of msg.here) names.set(player.seat, player.name);
+      for (const seat of links.keys()) if (!names.has(seat)) links.delete(seat);
+    } else if (msg.t === 'alive' && msg.links) {
+      for (const one of msg.links) links.set(one.seat, one);
     } else if (msg.t === 'full') shut = `Room ${code} is full`;
     else if (msg.t === 'oldbuild') shut = 'Your game is another version. Everybody reload the page.';
     else if (msg.t === 'replaced') shut = 'You joined again in another window. This one has stopped.';
   };
-  hear.update = (view, { seat, host, hosting, paused, lost }) => {
+  hear.update = (view, { seat, host, hosting, paused, lost, status }) => {
     // Over the title, a menu or anything else opened, only the words, at the very top, and
     // what is opened starts below them: nothing of it is hidden.
     const screens = ['full', 'overlay'].map((id) => document.getElementById(id)).filter(Boolean);
@@ -79,7 +179,13 @@ export function createPanel({ missing = false, code, link, onPause, onTakeover, 
     write(busy, paused ? `Paused for everyone by ${paused === seat ? 'you' : name(paused)}` : doing(view, seat, name));
     hold.hidden = Boolean(shut) || (!(view?.room && view.room.players.length > 1) && !paused);
     write(hold, paused ? 'Carry on' : 'Pause for everyone');
-    take.hidden = Boolean(shut) || hosting || !host || lost;
+    take.hidden = Boolean(shut) || hosting || !host || lost || Boolean(links.get(host)?.keep);
+    players.hidden = Boolean(shut) || !names.size;
+    list.hidden = !open || covered || players.hidden;
+    draw(seat, lost ? 0 : host);
+    if (willing.tick.checked !== status.willing) willing.tick.checked = status.willing;
+    keeping.line.hidden = !hosting;
+    if (keeping.tick.checked !== status.keep) keeping.tick.checked = status.keep;
     const below = covered ? `${box.offsetHeight + 8}px` : '';
     for (const screen of screens) if (screen.style.paddingTop !== below) screen.style.paddingTop = below;
   };

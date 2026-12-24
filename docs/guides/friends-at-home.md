@@ -78,8 +78,11 @@ The buttons hide while the title screen or a menu is open. Close it to get them 
 | **Copy invite link** | Copies the link for a friend |
 | **Pause for everyone** | Stops the clock for all of you. It appears when somebody else is in the room |
 | **Carry on** | Starts the clock again. Anybody can press it |
+| **Players** | Opens the list: who is here, who hosts and how steady each connection is. Two ticks are under it. **I can host**: untick it if you would rather not. **Keep me as host**: only the host sees it, and the hosting then stays with you until you drop |
 | **Make me host** | Asks to move the hosting to your window. You see it when somebody else hosts, and it happens once nothing is held and nobody is at the door |
 | **Drop me for 10 s** | A test: cuts you off for ten seconds, so you can watch the other player take over |
+
+The game moves the hosting by itself too. When the host drops, the steadiest of the others takes over. When somebody else's connection has been clearly better for a while, it moves to them at a calm moment. A phone, or a window you can't see, gives the hosting back after about a minute when somebody at a computer can take it.
 
 ## Stop
 
