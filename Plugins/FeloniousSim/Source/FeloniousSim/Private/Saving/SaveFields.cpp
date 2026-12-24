@@ -29,7 +29,7 @@ namespace SaveSim
 	// ---- Writing ----
 
 	// Header and value are added in one go and filled in where they are: adding them one after
-	// the other asks twice for every field whether there is still room, and a save has a million.
+	// the other asks twice for every field whether there is still room, and a full save has some 200,000.
 	std::uint8_t* FFieldWriter::BeginField(std::uint16_t Tag, EFieldType Type, std::size_t Size)
 	{
 		// Most writers take a few hundred bytes. Starting with room for that saves growing seven times over.
