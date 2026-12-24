@@ -141,7 +141,7 @@ Nothing else here takes away a strain or a name, and packets are always for sale
 
 ## Links to other systems
 
-- **Two pots (step B6)** decide where plants stand and which share a lamp. This step needs three things from it: which pots stand in the same air, that a male can share the mother's timer, and that every command says which pot. If a tent and the closet are two airs, a male in one is safe for the other, and that is a reason to buy the tent. Under 12 and 12 an autoflower gives half its harvest: 9.7 g instead of 19.4.
+- **Two pots (step B6)** decide where plants stand and which share a lamp. This step needs three things from it: which pots stand in the same air, that a male can share the mother's timer, and that every command says which pot. [Its design](lamps-and-gear.md) gives the closet and the tent each their own air and one timer. So a male in one is safe for the other, which is a reason to buy the tent, and an autoflower that wants the lamp always on can't share a closet with a plant that needs its nights. Under 12 and 12 an autoflower gives half its harvest: 9.7 g instead of 19.4.
 - **Broken nights** let a female make pollen too, and hers reaches the pot beside her. It costs both plants weight as today, and by rule 7 nobody gets seeds to plant from it.
 - **The door:** a seeded bag already has its remark. Regulars ask for a cross by its name from its first harvest on.
 - **Tastes (B5):** the F2 is where a fruity plant hides in a piney line, for the regular who likes it.

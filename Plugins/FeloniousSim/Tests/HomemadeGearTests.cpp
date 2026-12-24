@@ -247,7 +247,7 @@ namespace
 	bool SameHeat(const HeatSim::FHeat& A, const HeatSim::FHeat& B)
 	{
 		bool bSame = A.Minute == B.Minute && A.MarkCount == B.MarkCount && A.RandomState == B.RandomState && A.OnceFired == B.OnceFired
-			&& A.HighestLevel == B.HighestLevel && A.InspectionAtMinute == B.InspectionAtMinute
+			&& A.HighestLevel == B.HighestLevel && A.LastLevel == B.LastLevel && A.InspectionAtMinute == B.InspectionAtMinute
 			&& std::equal(std::begin(A.LifetimeAdded), std::end(A.LifetimeAdded), std::begin(B.LifetimeAdded))
 			&& std::equal(std::begin(A.Today.Added), std::end(A.Today.Added), std::begin(B.Today.Added));
 		for (int Index = 0; bSame && Index < A.MarkCount; ++Index)
