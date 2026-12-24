@@ -365,7 +365,7 @@ NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
 NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Asked, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason, AskedPackage)
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason, bByText, bFoundAtHome, AskedPackage)
 NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)
@@ -376,7 +376,7 @@ NOT_SAVED(HaggleSim::FPerson, FromTables)
 NOT_SAVED(HaggleSim::FData, FromTables)
 NOT_SAVED(HaggleSim::FDice, WorkedOut, Push, Where, Bluff, Reason, Hold, Extra, Notice) // from the order's one number, FOrderHaggle::Dice
 NOT_SAVED(HaggleSim::FMoment, HandedOver, Ask, Usual, Limit, bByText, bFirstOrder, bOnCredit, bAlreadyPushed, bCouldPushByText, bByWeight, bFairBag, bRemembersThinBag,
-	bBoughtSincePayday, DaysToPayday, Visits, Grade, LastGrade, Score, LastScore)
+	bBoughtSincePayday, Forced, DaysToPayday, Visits, Grade, LastGrade, Score, LastScore)
 NOT_SAVED(HaggleSim::FPush, HandedOver, bPushes, Reason, bTrue, Offer, WalkPush)
 NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, UsualGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue,
 	bTurnedDownExtra)

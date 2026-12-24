@@ -453,6 +453,10 @@ namespace
 		bool bWatersBeforeDark = false;     // at the last look before the lamp goes off, fills a pot that wouldn't last the dark
 		bool bPicksMaleFlowers = false;     // picks them off at the look that shows them
 		bool bSellsBestFirst = false;       // fills an order from the best bud that is ready, not the oldest
+
+		// Habits for haggling at the door (docs/mechanics/16-the-price-at-the-door.md), where pushes are on.
+		float BagShare = 1.f;               // the share of the ordered grams they weigh out: 0.89 is a bag 11% short, on purpose
+		bool bAsksTheirLimit = false;       // sets each customer's own limit as the price, just before the yes
 	};
 
 	using EconomySim::EHaggleAnswer;
@@ -655,6 +659,7 @@ namespace
 		int KnocksMissedAsleep = 0;
 		int KnocksMissedAwake = 0;             // heard too late or not at all (FStyle::MissesKnockChance)
 		int WalkedAway = 0;
+		int Haggles = 0;       // times a regular came back at the price, at the door or by text
 		int ExactBags = 0;
 		int LightBags = 0;
 		int HeavyBags = 0;
@@ -1873,6 +1878,7 @@ namespace
 
 		int WeighOut(CraftSim::FPan& Pan, int Tray, float Target)
 		{
+			Target *= Style.BagShare;
 			const PlantSim::FBatch& Batch = Trays[static_cast<size_t>(Tray)].Batch;
 			const CraftSim::FRules& Rules = W.CraftRules;
 			const auto Add = [&](CraftSim::EGrab Grab) { ++R.Grabs; LogGrab(Grab, true, CraftSim::AddToPan(Pan, Batch, Rules, Grab, Hands), Tray); };
@@ -1929,13 +1935,13 @@ namespace
 			Context.bHasTool = true;   // the pocket scale
 			Context.InputsOnHand[0] = TrayGrams(Tray);
 			Context.InputsOnHand[1] = static_cast<float>(BaggiesLeft);
-			Context.OrderGrams = Job.Grams;
-			if (Context.InputsOnHand[0] < Job.Grams)
+			Context.OrderGrams = Job.Grams * Style.BagShare;
+			if (Context.InputsOnHand[0] < Job.Grams * Style.BagShare)
 			{
 				// The player promised this tray's last grams, and an earlier bag from it came out a
 				// crumb heavy. The crafting model rightly won't start a bag it can't fill, so this
 				// order goes unbagged and the regular is sent away at the door.
-				Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
+				Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams * Style.BagShare);
 				R.ShortTrays += 1;
 				Note(Now, "only " + SimTest::Num(Context.InputsOnHand[0]) + " g left in the tray for a " + SimTest::Num(Job.Grams)
 					+ " g order: no bag");
@@ -1979,7 +1985,7 @@ namespace
 			Crafted("Bag_Zip", *W.Bag, Practice, Now);
 			Noted("Bag_Zip", bFromNotes ? Practice : CraftSim::Craft(*W.Bag, W.CraftRules, CrafterNow(), &Held.Bag.ShownGrams, 1, Job.Grams));
 			BaggiesLeft -= 1;
-			Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
+			Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams * Style.BagShare);
 			Held.OrderId = Job.OrderId;
 			Held.bStash = Job.Tray == StashTray;
 			Held.bSecond = Tray.bSecond;
@@ -2033,7 +2039,7 @@ namespace
 				if (Jobs[Index].OrderId == OrderId)
 				{
 					FTray& Tray = Trays[static_cast<size_t>(Jobs[Index].Tray)];
-					Tray.Promised = std::max(0.f, Tray.Promised - Jobs[Index].Grams);
+					Tray.Promised = std::max(0.f, Tray.Promised - Jobs[Index].Grams * Style.BagShare);
 					Jobs.erase(Jobs.begin() + static_cast<std::ptrdiff_t>(Index));
 					return;
 				}
@@ -2131,7 +2137,7 @@ namespace
 					float BestScore = -1.f;
 					for (size_t Index = 0; !bAccept && Index < Trays.size() && (From < 0 || Style.bSellsBestFirst); ++Index)
 					{
-						if (Sellable(Index) && TrayGrams(Trays[Index]) - Trays[Index].Promised >= Grams && BaggiesLeft > static_cast<int>(Jobs.size()))
+						if (Sellable(Index) && TrayGrams(Trays[Index]) - Trays[Index].Promised >= Grams * Style.BagShare && BaggiesLeft > static_cast<int>(Jobs.size()))
 						{
 							const float Score = Style.bSellsBestFirst ? PlantSim::GradeBatch(Trays[Index].Batch, *W.PlantRules).Overall : 0.f;
 							if (From < 0 || Score > BestScore)
@@ -2143,7 +2149,7 @@ namespace
 					}
 					if (From >= 0)
 					{
-						Trays[static_cast<size_t>(From)].Promised += Grams;
+						Trays[static_cast<size_t>(From)].Promised += Grams * Style.BagShare;
 						Jobs.push_back({ Event.OrderId, Grams, From });
 						bAccept = true;
 						const PlantSim::FQuality Quality = PlantSim::GradeBatch(Trays[static_cast<size_t>(From)].Batch, *W.PlantRules);
@@ -2157,7 +2163,12 @@ namespace
 					}
 					Note(Economy.Minute, Who + " texted for " + SimTest::Num(Grams) + " g around " + Clock(Event.VisitMinute).substr(6)
 						+ (bAccept ? ": accepted" : ": nothing to sell, turned down"));
-					if (bAccept && Style.bPricesByBud)
+					if (bAccept && Style.bAsksTheirLimit)
+					{
+						// The yes fixes the price, so it's set for this one customer just before it.
+						PriceTheYes(Bud, static_cast<double>(Setup().Customers[static_cast<size_t>(Event.Customer)].HaggleLimitPerGram));
+					}
+					else if (bAccept && Style.bPricesByBud)
 					{
 						PriceTheYes(Bud);
 					}
@@ -2165,6 +2176,16 @@ namespace
 					if (!EconomySim::AnswerOrder(Economy, Setup(), Event.OrderId, bAccept, More))
 					{
 						Problem("the selling model refused an answer to a text that had just arrived");
+					}
+					// A push can come back by text right after the yes: they answer it as they would at the door.
+					const EconomySim::FOrder* Yes = EconomySim::FindOrder(Economy, Event.OrderId);
+					if (Yes != nullptr && Yes->Status == EconomySim::EOrderStatus::PushedByText)
+					{
+						QuitHere("with a push waiting on the phone");
+						const EconomySim::FCharm Charm = Options.Skills != nullptr ? SkillSim::CharmFor(R.Skills, *Options.Skills) : EconomySim::FCharm();
+						Log(SessionSim::HaggleAnswered(Event.OrderId, Style.Haggle));
+						EconomySim::AnswerHaggle(Economy, Setup(), Event.OrderId, Style.Haggle, More, Charm);
+						LogMore();
 					}
 					break;
 				}
@@ -2314,6 +2335,9 @@ namespace
 						+ (Event.BagLine == EconomySim::ELine::LightBag ? " (grumbled: light)" : Event.BagLine == EconomySim::ELine::HeavyBag ? " (noticed: heavy)" : ""));
 					break;
 				}
+				case EconomySim::EEventType::HaggleStarted:
+					R.Haggles += 1;
+					break;
 				case EconomySim::EEventType::WalkedAway:
 				case EconomySim::EEventType::VisitorLeft:
 				{
@@ -2369,9 +2393,10 @@ namespace
 
 		// A player who prices by the bud sets the phone's price just before a yes, because the yes fixes it:
 		// the phone's usual price, times what the bud they'll hand over is worth to a regular next to the usual.
-		void PriceTheYes(const EconomySim::FBag& Bud)
+		void PriceTheYes(const EconomySim::FBag& Bud, double UsualCents = 0.0)
 		{
-			const double Usual = Style.PricePerGramUSD > 0.0 ? Style.PricePerGramUSD * 100.0
+			const double Usual = UsualCents > 0.0 ? UsualCents
+				: Style.PricePerGramUSD > 0.0 ? Style.PricePerGramUSD * 100.0
 				: static_cast<double>(Setup().Rules.StartingPricePerGram);
 			const FCents Before = Economy.PricePerGram;
 			const FCents Price = EconomySim::SetPricePerGram(Economy, Setup(), static_cast<FCents>(std::llround(

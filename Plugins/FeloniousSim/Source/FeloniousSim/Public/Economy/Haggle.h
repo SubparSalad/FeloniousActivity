@@ -105,6 +105,9 @@ namespace HaggleSim
 		FRules Rules;
 		std::vector<FReason> Reasons;
 		std::vector<FPerson> People; // same order as EconomySim::FSetup::Customers
+		// The debug room's fa.Push: this customer's next push uses this reason, true or not. -1 is nobody.
+		int ForcedCustomer = -1;
+		int ForcedReason = -1;
 	};
 
 	// ---- What an order and a customer keep. Saved by Saving/HaggleSave.h.
@@ -178,6 +181,7 @@ namespace HaggleSim
 		bool bFairBag = true;        // by the scale's reading
 		bool bRemembersThinBag = false;
 		bool bBoughtSincePayday = false;
+		int Forced = -1;      // the debug room's: push with this reason whatever the dice say
 		int DaysToPayday = 7; // 0 on the day itself
 		int Visits = 0;       // times they've come to the door, this one included
 		// The bud in this bag and in the last one they bought. A grade below 0 is not known, and so is a score.

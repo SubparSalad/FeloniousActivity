@@ -396,7 +396,7 @@ const game = {
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   // Its pace is the setting's, as it stands now, and stays the run's from then on.
-  newRun(numbers) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, phone: settings.get('PhonePace') })); },
+  newRun(numbers, breeding) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, breeding, phone: settings.get('PhonePace') })); },
   resume() { start(() => core.resume(), null, true); },
   paste(text) { start(() => { const reply = core.importSave(text); if (reply.ok) clearDrafts(); return reply; }); },
   lastRun: () => store.read(LAST_RUN),

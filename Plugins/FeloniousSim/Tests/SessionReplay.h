@@ -1136,7 +1136,10 @@ namespace SessionReplay
 					Differ("the log has " + Words(Line) + ", and the replay has no such bag");
 					return true;
 				}
-				const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), OrderId, EconomySim::BagForSale(Bag->Bag), Events);
+				bool bByWeight = false;
+				Line.GetFlag("weighed", bByWeight);
+				const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), OrderId, EconomySim::BagForSale(Bag->Bag), Events,
+					EconomySim::FCharm(), bByWeight ? EconomySim::EBagPrice::ByWeight : EconomySim::EBagPrice::Agreed);
 				if (Result == EconomySim::EOfferResult::NotAtDoor)
 				{
 					Differ("the log has " + Words(Line) + ", but in the replay nobody is at the door for that order");
@@ -1155,15 +1158,17 @@ namespace SessionReplay
 				const bool bHold = Answer == "hold";
 				const bool bTheirs = Answer == "theirs";
 				AdvanceSelling(Line.GameMinute);
+				const EconomySim::FOrder* Pushing = EconomySim::FindOrder(R.Economy, OrderId);
+				const bool bByText = Pushing != nullptr && Pushing->Status == EconomySim::EOrderStatus::PushedByText; // no bag yet
 				const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), OrderId,
 					bHold ? EconomySim::EHaggleAnswer::Hold
 					: bTheirs ? EconomySim::EHaggleAnswer::LetThemHaveIt : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
 				const auto Bag = OfferedBag.find(OrderId);
-				if (Result == EconomySim::EOfferResult::NotAtDoor || Bag == OfferedBag.end())
+				if (Result == EconomySim::EOfferResult::NotAtDoor || (!bByText && Bag == OfferedBag.end()))
 				{
 					Differ("the log has " + Words(Line) + ", but in the replay nobody is haggling over that order");
 				}
-				else
+				else if (!bByText)
 				{
 					R.Bags[Bag->second].bSold = Result == EconomySim::EOfferResult::Sold;
 				}

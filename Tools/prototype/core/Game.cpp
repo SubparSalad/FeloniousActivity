@@ -151,6 +151,7 @@ namespace Proto
 			case ELine::NoAnswer: return "NoAnswer";
 			case ELine::OfferTakes: return "OfferTakes";
 			case ELine::OfferWaits: return "OfferWaits";
+			case ELine::NoExtra: return "NoExtra";
 			default: return ""; // the rest belong to later versions, or to the ending
 			}
 		}
@@ -310,6 +311,18 @@ namespace Proto
 				R.Stickers.RunId = R.Seed;
 			}
 			R.Stickers.bCounts = false; // other numbers than the game's own: nothing goes in the book
+			return;
+		}
+		if (Verb == "loose")
+		{
+			// The Sandbox's: which sex the next loose seed turns out to be.
+			const std::string Sex = WordAt(Words, 1);
+			if (R.Stickers.bCounts || (Sex != "male" && Sex != "female"))
+			{
+				Refuse("NotSandbox");
+				return;
+			}
+			R.WantedSex = Sex;
 			return;
 		}
 		if (Verb == "cross")
@@ -614,6 +627,18 @@ namespace Proto
 			}
 			Log(SessionSim::PlantChecked(R.ThePot().Key));
 		}
+		else if (Verb == "breeding")
+		{
+			GiveLooseSeeds();
+		}
+		else if (Verb == "joint")
+		{
+			LookAtJoint();
+		}
+		else if (Verb == "pull")
+		{
+			PullMale();
+		}
 		else if (Verb == "soil")
 		{
 			Why = WhyNotSoil();
@@ -632,13 +657,16 @@ namespace Proto
 				FRunPot& InPot = R.ThePot();
 				InPot.Strain = W.KindOfSeed(Row)->StrainRow;
 				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
+				const FSeedKind& Kind = *W.KindOfSeed(Row);
+				InPot.Genes = Kind.bMixed ? LooseSeed(Kind) : GenesFor(InPot.Strain, Now());
 				// This seed's own hour: it ripens a little early or late, and its hairs run ahead or behind
 				// its resin (nothing where the rules have no spread). Drawn from the run and the moment it
 				// goes in, so there are no dice to save, and the plant keeps the result.
 				CraftSim::FRandom Ripening = CraftSim::SeededRandom(
 					static_cast<std::uint32_t>(R.Seed) ^ static_cast<std::uint32_t>(Now()) * 2654435761u);
 				PlantSim::RollRipening(InPot.Plant, *W.PlantRules, CraftSim::NextUnit(Ripening));
-				InPot.Genes = GenesFor(InPot.Strain, Now());
+				InPot.Line = PlantSim::FPlantLine();
+				InPot.bJointSeen = false;
 				InPot.bPlanted = true;
 				InPot.bWatered = false;
 				R.bCapfulInCan = false; // a capful meant for the last plant doesn't wait for a seedling
@@ -646,6 +674,10 @@ namespace Proto
 				DaySim::SeedPlanted(R.Today);
 				R.Stickers.Planted();
 				Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow, InPot.Plant.RipenShift));
+				if (Kind.Row == "Bagseed" && !Texted("Plumber_Seeds_01"))
+				{
+					TextScene("Plumber_Seeds_01");
+				}
 				Saved();
 			}
 		}
@@ -708,6 +740,8 @@ namespace Proto
 				R.bCapfulInCan = false;
 				InPot.Plant = PlantSim::FPlant();
 				InPot.Genes = PlantSim::FPlantGenes();
+				InPot.Line = PlantSim::FPlantLine();
+				InPot.bJointSeen = false;
 				Log(SessionSim::PotCleared(InPot.Key));
 				Saved();
 			}
@@ -864,6 +898,8 @@ namespace Proto
 		R.bCapfulInCan = false;
 		InPot.Plant = PlantSim::FPlant();
 		InPot.Genes = PlantSim::FPlantGenes();
+		InPot.Line = PlantSim::FPlantLine();
+		InPot.bJointSeen = false;
 		if (Tray.bOnTable && !(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
 			R.Tray = Tray.Key;
@@ -1083,6 +1119,19 @@ namespace Proto
 			DaySim::ThreadRead(R.Phone, Unread());
 			Saved();
 		}
+		else if (Verb == "reply") // your answer to a push by text: "reply <order> hold|middle|theirs"
+		{
+			const std::string How = WordAt(Words, 2);
+			std::int64_t Id = 0;
+			const EconomySim::FOrder* Order = ReadWhole(WordAt(Words, 1), Id) && Id > 0 && Id < 1000000000 ? EconomySim::FindOrder(R.Economy, static_cast<int>(Id)) : nullptr;
+			if (Order == nullptr || Order->Status != EconomySim::EOrderStatus::PushedByText || (How != "hold" && How != "middle" && How != "theirs"))
+			{
+				Refuse("NoSuchOrder");
+				return true;
+			}
+			AnswerText(Order->Id, How == "hold" ? EconomySim::EHaggleAnswer::Hold
+				: How == "middle" ? EconomySim::EHaggleAnswer::MeetInMiddle : EconomySim::EHaggleAnswer::LetThemHaveIt);
+		}
 		else if (Verb == "accept" || Verb == "decline")
 		{
 			const bool bAccept = Verb == "accept";
@@ -1168,7 +1217,7 @@ namespace Proto
 		}
 		else if (Verb == "offer")
 		{
-			Offer(ReadWhole(WordAt(Words, 1), Number) ? Number : 0);
+			Offer(ReadWhole(WordAt(Words, 1), Number) ? Number : 0, WordAt(Words, 2) == "weighed" && Setup().Rules.bDiscountTries);
 		}
 		else if (Verb == "hold" || Verb == "middle" || (Verb == "theirs" && Setup().Rules.bDiscountTries))
 		{
@@ -1215,7 +1264,7 @@ namespace Proto
 		}
 	}
 
-	void FGame::Offer(std::int64_t Number)
+	void FGame::Offer(std::int64_t Number, bool bWeighed)
 	{
 		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, R.Caller);
 		const FShelfBag* Bag = Number > 0 && Number <= R.BagsNumbered ? FindBag(static_cast<int>(Number)) : nullptr;
@@ -1239,11 +1288,12 @@ namespace Proto
 			Refuse("NoSuchBag");
 			return;
 		}
-		Log(SessionSim::BagOffered(R.Caller, Bag->Number));
+		Log(SessionSim::BagOffered(R.Caller, Bag->Number, bWeighed));
 		const int Held = R.OfferedBag;
 		R.OfferedBag = Bag->Number;
 		EconomySim::FEvents Events;
-		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events);
+		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events,
+			EconomySim::FCharm(), bWeighed ? EconomySim::EBagPrice::ByWeight : EconomySim::EBagPrice::Agreed);
 		if (Result == EconomySim::EOfferResult::BagTooLight)
 		{
 			Refuse("BagTooLight");
@@ -1271,12 +1321,21 @@ namespace Proto
 			return;
 		}
 		Log(SessionSim::HaggleAnswered(R.Caller, How));
-		HaggledFrom = Order->AskPrice; // the phone's price may have changed since they named theirs
+		HaggledFrom = EconomySim::PriceAsked(Setup(), *Order); // the phone's price may have changed since they named theirs
 		EconomySim::FEvents Events;
 		const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), R.Caller, How, Events);
 		Handle(Events);
 		HaggledFrom = 0;
 		SettleBag(Result);
+	}
+
+	void FGame::AnswerText(int OrderId, EconomySim::EHaggleAnswer How)
+	{
+		Log(SessionSim::HaggleAnswered(OrderId, How));
+		EconomySim::FEvents Events;
+		EconomySim::AnswerHaggle(R.Economy, Setup(), OrderId, How, Events);
+		Handle(Events);
+		Saved();
 	}
 
 	void FGame::SettleBag(EconomySim::EOfferResult Result)
@@ -1447,6 +1506,7 @@ namespace Proto
 				SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 			}
 		}
+		MaleAfterHour();
 		DryHour();
 		Saved();
 	}
@@ -1671,10 +1731,27 @@ namespace Proto
 				Mention.Middle = Order->MiddlePrice;
 				Mention.Price = Order->AskPrice;
 			}
+			if (Event.bByText)
+			{
+				Say(Speaker, Event.MemoryLine, Mention, Event.OrderId); // on the phone, right after your yes
+				break;
+			}
 			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Event.MemoryLine == "AskedTooMuch" ? Event.MemoryLine
 				: EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess"
 				: Event.MemoryLine.rfind("Push_", 0) == 0 ? Event.MemoryLine : Situation, Mention); // a push with a reason has lines of its own
+			break;
+		case EEventType::PushSettled:
+			Card.Price = Event.Amount;
+			Mention.Price = Event.Amount;
+			Mention.Middle = Event.Amount;
+			if (Event.Line != EconomySim::ELine::GotDiscount) // they got what they asked for, and leave it at that
+			{
+				Say(Speaker, Event.Line == EconomySim::ELine::MetInMiddle ? "PushMetInMiddle" : "PushHeldPays", Mention, Event.OrderId);
+			}
+			break;
+		case EEventType::ExtraTurnedDown:
+			Say(Speaker, Situation, Mention);
 			break;
 		case EEventType::SaleCompleted:
 		{
@@ -1695,7 +1772,10 @@ namespace Proto
 			const bool bPaidByWeight = Event.Offer == HaggleSim::EOpenOffer::ThinBag && Event.Line != EconomySim::ELine::HeldPays;
 			if (Event.BagLine != EconomySim::ELine::None && !bPaidByWeight)
 			{
-				Say(Speaker, SituationOf(Event.BagLine), Mention);
+				// Found on their own scale at home, it's a text, from whoever has one for that.
+				const bool bHomeLine = Event.bFoundAtHome && std::any_of(W.Barks.begin(), W.Barks.end(),
+					[&Speaker](const FBarkRow& Row) { return Row.Speaker == Speaker && Row.Situation == "LightBagHome"; });
+				Say(Speaker, bHomeLine ? "LightBagHome" : SituationOf(Event.BagLine), Mention);
 			}
 			RemarkLater(Speaker, Mention, Event.BagLine == EconomySim::ELine::LightBag);
 			BudSold(Event.Grams, Event.Amount);
@@ -1709,6 +1789,11 @@ namespace Proto
 		case EEventType::WalkedAway:
 			End("WalkedAway", Event.Amount);
 			Mention.Price = Event.Amount;
+			if (Event.bByText) // nobody is at the door: they call it off on the phone
+			{
+				Say(Speaker, "PushHeldLeaves", Mention, Event.OrderId);
+				break;
+			}
 			PricedCue(Speaker, "WalkedAway", Event.Package, Event.Amount, 0);
 			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Situation, Mention);
@@ -2108,7 +2193,7 @@ namespace Proto
 		Message.Said = Said;
 		Message.Order = OrderId;
 		Message.Minute = Now();
-		if (Situation == "LightBag" || Situation == "HeavyBag" || Situation.compare(0, 3, "Bud") == 0)
+		if (Situation == "LightBag" || Situation == "LightBagHome" || Situation == "HeavyBag" || Situation.compare(0, 3, "Bud") == 0)
 		{
 			// They weigh it and try it at home, so what they think of it comes a little later.
 			Message.Minute += static_cast<FMinute>(W.Tune("BagTextDelayGameMinutes"));
@@ -2356,12 +2441,13 @@ namespace Proto
 	bool FGame::NothingPending() const
 	{
 		// Every pot: its plant is fine, or it has soil and there is no seed left to put in it.
-		const bool bPotsAreFine = std::all_of(R.Pots.begin(), R.Pots.end(), [this](const FRunPot& InPot)
+		const bool bMale = IsMalePlant(); // ripe or not, there is nothing to cut on him
+		const bool bPotsAreFine = std::all_of(R.Pots.begin(), R.Pots.end(), [this, bMale](const FRunPot& InPot)
 		{
 			const PlantSim::FPlant& Plant = InPot.Plant;
 			const PlantSim::EStage Looks = LooksOf(InPot);
 			return InPot.bPlanted ? Plant.Water >= W.PlantRules->WaterComfortMin && Plant.Stage != PlantSim::EStage::Dead
-					&& Looks != PlantSim::EStage::Ripe && Looks != PlantSim::EStage::Overripe && !InPot.HasFlowersToPick()
+					&& (bMale || (Looks != PlantSim::EStage::Ripe && Looks != PlantSim::EStage::Overripe)) && !InPot.HasFlowersToPick()
 				: InPot.bSoil && SeedsLeft() == 0;
 		});
 		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
@@ -2424,7 +2510,7 @@ namespace Proto
 	{
 		const auto IsOneOf = [&Verb](std::initializer_list<const char*> Verbs) { return std::find(Verbs.begin(), Verbs.end(), Verb) != Verbs.end(); };
 		const bool bByFeel = (Verb == "pour" || Verb == "lamp") && What != "end";
-		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash" });
+		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash", "joint", "pull" });
 		if (bByFeel || bInCloset)
 		{
 			return R.bClosetOpened && !R.Closet.bDoorOpen ? "ClosetShut" : bInCloset && !RoomIsLit() && !LampIsOn() ? "Dark" : "";
@@ -2494,6 +2580,10 @@ namespace Proto
 
 	std::string FGame::WhyNotCut() const
 	{
+		if (IsMalePlant())
+		{
+			return "IsMale"; // he makes no buds: pull him or leave him
+		}
 		return R.ThePot().bPlanted && PlantSim::CanHarvest(R.ThePot().Plant) ? "" : "NothingToCut";
 	}
 

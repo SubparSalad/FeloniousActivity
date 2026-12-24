@@ -476,3 +476,14 @@ SIM_TEST("breeding on: a line on the timer gets better by a little each time, an
 	EXPECT_LT(Line[12] - Line[8], Line[8] - Line[4], "and the four after that less again");
 	EXPECT_LT(Line[12], Big * 1.4, "twelve generations, seven weeks in the game, are worth no more than this");
 }
+
+SIM_TEST("loose seeds: a male makes no buds, a female does")
+{
+	for (const bool bMale : { true, false })
+	{
+		const FPlantGenes Seed = FirstOf(bMale, [](int Number) { return SeedOf("QuietNeighborRegular", Number); });
+		const FGrown Grown = Grow(Seed);
+		EXPECT_TRUE(Grown.ShowsAt > 0, "it flowers");
+		EXPECT_TRUE((Grown.Plant.BudGrams > 0.f) != bMale, bMale ? "no buds on him" : "buds on her");
+	}
+}

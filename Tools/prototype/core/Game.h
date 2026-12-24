@@ -21,6 +21,7 @@
 
 #include "Day/BudStory.h"
 #include "Day/DayModel.h"
+#include "Growing/CrossBook.h"
 #include "Hallway/HallwayEconomy.h"
 #include "Playtest/SessionLog.h"
 #include "Room/SeatModel.h"
@@ -241,6 +242,8 @@ namespace Proto
 		// Only a plant that flowers by its nights has any, where the rules have them: broken nights
 		// can make it seed itself. A plant that flowers by age is its strain's row and nothing more.
 		PlantSim::FPlantGenes Genes;
+		PlantSim::FPlantLine Line; // what it was bred from and whose pollen reached it. Nothing for a bought plant
+		bool bJointSeen = false;   // somebody has had the close look at this plant's joints ('joint')
 
 		// Male flowers that can still be picked: once they have opened it is too late (PickMaleFlowers).
 		bool HasFlowersToPick() const { return bPlanted && Plant.bMaleFlowers && Plant.MaleFlowersOpen < 1.f; }
@@ -283,6 +286,8 @@ namespace Proto
 		std::vector<FShelfBag> Bags;
 		std::string ProductName; // what the player called their own cross. Empty: bags say the strain's name
 		bool bOwnCross = false;  // the harvest is a cross they bred. Only the command 'cross' sets it, until the game has breeding
+		PlantSim::FCrossBook Book; // loose seeds planted so far; later the crosses and envelopes (CrossBook.h)
+		std::string WantedSex;     // the Sandbox's 'loose male|female', for the next loose seed. Not saved
 		bool bNaming = false;
 		bool bNameRefused = false;
 		std::int64_t TrimStartedMs = 0;
@@ -405,9 +410,10 @@ namespace Proto
 		void Trim(const std::vector<std::string>& Words);
 		void Seal();
 		void Name(const std::string& Text);
-		void Offer(std::int64_t Number);
+		void Offer(std::int64_t Number, bool bWeighed = false); // bWeighed: ask for what the bag weighs
 		void Answer(EconomySim::EHaggleAnswer How);
 		void SettleBag(EconomySim::EOfferResult Result); // sold bags leave the table
+		void AnswerText(int OrderId, EconomySim::EHaggleAnswer How); // your answer to a push by text
 		void OpenDoor();
 		void CloseDoor();
 
@@ -589,6 +595,17 @@ namespace Proto
 		// The strain as this one plant has it: its own genes, or its strain's row.
 		PlantSim::FStrain StrainOf(const FRunPot& InPot) const;
 		PlantSim::FPlantGenes GenesFor(const std::string& Strain, FMinute PlantedAt) const;
+		// Breeding (Breeding.cpp, docs/proposals/your-own-cross.md, steps P1 and P2)
+		bool HasLooseSeeds() const;              // the run has been given bag seed or regular seed
+		bool JointShows() const;                 // the pot's plant has started to flower in such a run
+		bool IsMalePlant() const;                // and it is a male
+		PlantSim::FPlantGenes LooseSeed(const FSeedKind& Kind); // the next one out of that packet
+		void GiveLooseSeeds();                   // the Sandbox's 'breeding'
+		void LookAtJoint();
+		void PullMale();
+		void MaleAfterHour();                    // Plumber's word about a male left in
+		bool Texted(const char* Row) const;
+		void TextScene(const std::string& Row);  // a scene's lines, as texts, from that row on
 
 		std::string WhyNotSoil() const;
 		std::string WhyNotSeed(const std::string& Row) const;

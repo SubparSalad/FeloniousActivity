@@ -176,6 +176,8 @@ namespace SessionSim
 			case EType::PreRollsSold: return "Sale.PreRolls";
 			case EType::OfferedLess: return "Order.Offered";
 			case EType::OfferAnswered: return "Order.Offer.Answered";
+			case EType::ExtraTurnedDown: return "Sale.Extra.Refused";
+			case EType::PushSettled: return "Sale.Push.Settled";
 			default: return nullptr;
 			}
 		}
@@ -694,9 +696,14 @@ namespace SessionSim
 		return Make(Kind::LessOffered).Whole("order", OrderId).Text("size", Size).Whole("reply", ReplyMinutes);
 	}
 
-	FLine BagOffered(int OrderId, int BagNumber)
+	FLine BagOffered(int OrderId, int BagNumber, bool bByWeight)
 	{
-		return Make(Kind::BagOffered).Whole("order", OrderId).Whole("bag", BagNumber);
+		FLine Line = Make(Kind::BagOffered).Whole("order", OrderId).Whole("bag", BagNumber);
+		if (bByWeight)
+		{
+			Line.Flag("weighed", true);
+		}
+		return Line;
 	}
 
 	FLine HaggleAnswered(int OrderId, bool bHold)
@@ -799,6 +806,10 @@ namespace SessionSim
 		if (Event.bOnCredit)
 		{
 			Line.Flag("credit", true);
+		}
+		if (Event.bByText)
+		{
+			Line.Flag("text", true);
 		}
 		AddRow(Line, "friend", Setup.Customers, Event.Friend);
 		if (Event.TrustEvent != EconomySim::ETrustEvent::None)

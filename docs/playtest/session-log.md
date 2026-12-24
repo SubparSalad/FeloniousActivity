@@ -136,6 +136,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | `Craft.Bag.Sealed` | The scale, with the target, the reading and the true weight. Bags count from 1, and any on the shelf at the start come first | 12 |
 | `Order.Answered`, `Sale.Price.Set` | Economy, on **Answer Order** and **Set Price Per Gram** | 14, 17 |
 | `Visitor.Answered`, `Sale.Bag.Offered`, `Sale.Haggle.Answered`, `Visitor.SentAway` | Economy, on **Answer Door**, **Offer Sealed Bag**, **Answer Haggle** and **Send Away** | 16, 17 |
+| `Sale.Bag.Offered` with `weighed=yes`, `Sale.Haggle.Answered` with `text=yes` | A bag asked at what it weighs, and an answer to a push on the phone ([the price at the door](../mechanics/16-the-price-at-the-door.md)). `Sale.Extra.Refused` and `Sale.Push.Settled` are what came of them | None |
 | `Time.Sleep.Started`, `Time.Sleep.Ended` | The mattress | 20 |
 | `Time.CameBack` | The browser game only, when a regular's text is waiting for somebody back after a day away. The replay sends the same text ahead of its hour | None |
 
