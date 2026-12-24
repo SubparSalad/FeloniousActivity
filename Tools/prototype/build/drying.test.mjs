@@ -44,9 +44,10 @@ function night() {
   send('sleep');
   if (view.phase === 'summary') send('wake');
 }
-function grow() {
+// Cuttable as soon as the game allows, which is before it is ripe; pass `done` to wait longer.
+function grow(done = () => view.can.cut === '') {
   for (const line of ['closet', 'soil', 'seed']) send(line);
-  for (let days = 0; days < 30 && view.can.cut !== ''; days += 1) {
+  for (let days = 0; days < 30 && !done(); days += 1) {
     for (let i = 0; i < 40 && view.pot.soilWater < 0.6; i += 1) { send('pour 250'); take(core.tick(250)); }
     send('pour end');
     send(`lamp ${(view.pot.heightCm + core.rules.lamp.bestGapCm).toFixed(1)}`);
@@ -295,6 +296,19 @@ const steps = {
     view = { ...view, drying: undefined };
     const made = room();
     check(!made.bed.has('line') && !made.table.has('jars') && !made.closet.get('pot').warning, 'the room is as it was');
+  },
+  'a ripe plant cut when the pot first says dry by morning snaps by morning'() {
+    newRun(5);
+    grow(() => view.pot.harvest === 'ready');
+    let hour = 12;
+    while (!cutWarning(hour).includes('morning')) hour += 1;
+    until(() => view.clock.hour === hour, `${hour}:00`);
+    const before = branches().map((b) => b.id); // the Plumber's branch may be one of them
+    cut();
+    hang();
+    night();
+    const stems = branches().filter((b) => !before.includes(b.id)).map((b) => b.stem);
+    check(stems.length > 0 && stems.every((stem) => stem === 'snaps'), `cut at ${hour}:00, by ${view.clock.hour}:00 it ${stems}`);
   },
 };
 
