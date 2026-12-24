@@ -68,6 +68,9 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     const svg = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', role: 'group' }, section);
     const art = el('g', { class: 'art' }, svg);
     art.innerHTML = scene.build();
+    // The words of a thing with `chipUnder`, the pot, go under every thing's touch area instead: a tap
+    // on the watering can must never start cutting the plant, wherever the words have ended up.
+    const under = el('g', { class: 'words', 'aria-hidden': 'true' }, svg);
     const hots = el('g', { class: 'hots' }, svg);
     // The touch areas of the chips, over those of the things: whoever presses words means the words.
     const words = el('g', { class: 'words', 'aria-hidden': 'true' }, svg);
@@ -77,7 +80,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     // Chips drawn after the ringed one go over its ring, as they would in one picture.
     const above = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', class: 'chips above', 'aria-hidden': 'true', 'pointer-events': 'none' }, section);
     host.appendChild(section);
-    parts.set(scene.id, { scene, section, svg, art, hots, words, chips, glow, above });
+    parts.set(scene.id, { scene, section, svg, art, under, hots, words, chips, glow, above });
 
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -324,18 +327,19 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   // thing's own, it stays the same part of the page for as long as the thing is there, so a finger
   // that is down on it isn't forgotten when the words change under it.
   function drawWords(part, things, boxes) {
-    for (const area of [...part.words.children]) {
+    for (const area of [...part.under.children, ...part.words.children]) {
       if (!things.some((thing) => thing.id === area.dataset.thing)) area.remove();
     }
     const most = WORD_PAD_PX / state.scale;
     for (const thing of things) {
-      let area = part.words.querySelector(`[data-thing="${CSS.escape(thing.id)}"]`);
+      const layer = thing.chipUnder ? part.under : part.words;
+      let area = layer.querySelector(`[data-thing="${CSS.escape(thing.id)}"]`);
       const box = boxes.get(thing.id);
       if (!box) {
         if (area) area.classList.add('off');
         continue;
       }
-      if (!area) area = el('rect', { class: 'word', 'data-thing': thing.id }, part.words);
+      if (!area) area = el('rect', { class: 'word', 'data-thing': thing.id }, layer);
       area.classList.remove('off');
       const [x, y, w, h] = box;
       let padX = most;
@@ -348,8 +352,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         if (gapX >= gapY) padX = Math.min(padX, Math.max(0, gapX / 2));
         else padY = Math.min(padY, Math.max(0, gapY / 2));
       }
-      const above = thing.chipUnder ? 0 : padY; // what hangs under a line takes no touch from above it
-      set(area, { x: x - padX, y: y - above, width: w + padX * 2, height: h + above + padY });
+      set(area, { x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2 });
     }
   }
 

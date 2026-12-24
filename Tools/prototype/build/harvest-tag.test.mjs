@@ -1,7 +1,8 @@
 // The words on the pot ("Harvest") must never take a tap meant for something else: once the plant
 // could be cut, a tap on the watering can started cutting it. This lays out the real closet with the
 // real room.js, with what the plant food and the drying line add, on a pretend page at the sizes of
-// three phones and all three text sizes, and looks where the words' touch area lands.
+// three phones (and shorter, as with the bar for what you hold) and all three text sizes, and asks
+// what a finger would get at points all over the can and the plant food.
 //
 // Usage: node harvest-tag.test.mjs [web folder]
 
@@ -53,8 +54,9 @@ const { createCloset } = await web('closet.js');
 const { default: feed } = await web('parts/feed.js');
 const { createDrying } = await web('drying.js');
 
-// The room's size under the strip on a 390 by 844, a 360 by 640 and a 320 by 568 screen.
-const PHONES = [[390, 702], [360, 570], [320, 498]];
+// The room's size under the strip on a 390 by 844, a 360 by 640 and a 320 by 568 screen, then what is
+// left of it with the bar for what you hold under it.
+const ROOMS = [[390, 702], [360, 570], [320, 498], [360, 430], [320, 360], [320, 314]];
 const TEXT = [1, 1.3, 1.6];
 const pot = { planted: true, soil: true, stage: 'Flowering', harvest: 'early', size: 0.8, heightCm: 60, budFill: 0.5, soilWater: 0.5, feeding: true, capful: false };
 const plants = [
@@ -64,14 +66,25 @@ const plants = [
   ['soil in hand', { planted: false, soil: false, stage: 'Empty', harvest: 'no' }, 'soil'],
   ['seeds in hand', { planted: false, stage: 'Empty', harvest: 'no' }, 'seeds'],
   ['the can in hand', { harvest: 'no' }, 'can'],
+  ['plant food in hand', {}, 'food'],
+  ['the stash jar in hand', {}, 'stash'],
 ];
 const num = (node, key) => Number(node.getAttribute(key));
 const box = (node) => [num(node, 'x'), num(node, 'y'), num(node, 'width'), num(node, 'height')];
-const shared = ([x, y, w, h], [ox, oy, ow, oh]) => Math.max(0, Math.min(x + w, ox + ow) - Math.max(x, ox)) * Math.max(0, Math.min(y + h, oy + oh) - Math.max(y, oy));
+const inside = (x, y, [bx, by, w, h]) => x > bx && x < bx + w && y > by && y < by + h;
+// What a finger gets: in a drawing, whatever was drawn last lies on top.
+function touched(svg, x, y) {
+  let got = null;
+  for (const layer of svg.children) {
+    if (layer.classes().includes('hots')) for (const hot of layer.children) { if (inside(x, y, box(hot.firstChild))) got = hot.dataset.thing; }
+    if (layer.classes().includes('words')) for (const area of layer.children) { if (!area.classes().includes('off') && inside(x, y, box(area))) got = area.dataset.thing; }
+  }
+  return got;
+}
 
 const wrong = [];
 let looked = 0;
-for (const [width, height] of PHONES) {
+for (const [width, height] of ROOMS) {
   for (const text of TEXT) {
     for (const [what, more, held] of plants) {
       resize = [];
@@ -90,19 +103,20 @@ for (const [width, height] of PHONES) {
       resize[0](); // the screen's size is known: draw again at its scale
 
       const svg = host.children[0].children.find((c) => c.tag === 'svg');
-      const layer = (name) => svg.children.find((c) => c.classes().includes(name)).children;
-      const words = layer('words').find((w) => w.dataset.thing === 'pot' && !w.classes().includes('off'));
-      assert.ok(words, `the pot has words with ${what}`);
-      for (const hot of layer('hots')) {
+      const layers = (name) => svg.children.filter((c) => c.classes().includes(name)).flatMap((c) => c.children);
+      assert.ok(layers('words').some((w) => w.dataset.thing === 'pot' && !w.classes().includes('off')), `the pot has words with ${what}`);
+      for (const hot of layers('hots')) {
         const id = hot.dataset.thing;
         if (id !== 'can' && id !== 'food') continue;
         looked += 1;
-        const under = shared(box(words), box(hot.firstChild)) / (num(hot.firstChild, 'width') * num(hot.firstChild, 'height'));
-        if (under > 0) wrong.push(`${width}x${height}, text ${text * 100}%, ${what}: the pot's words take ${Math.round(under * 100)}% of the ${id}`);
+        const [x, y, w, h] = box(hot.firstChild);
+        let taken = 0;
+        for (let i = 0; i < 100; i += 1) taken += touched(svg, x + ((i % 10) + 0.5) * (w / 10), y + (Math.floor(i / 10) + 0.5) * (h / 10)) === 'pot' ? 1 : 0;
+        if (taken) wrong.push(`${width}x${height}, text ${text * 100}%, ${what}: a tap on ${taken}% of the ${id} goes to the pot`);
       }
     }
   }
 }
-assert.ok(looked >= 80, `the can and the food were looked at (${looked})`);
+assert.ok(looked >= 200, `the can and the food were looked at (${looked})`);
 assert.deepEqual(wrong, [], wrong.join('\n'));
-console.log(`harvest-tag: at ${PHONES.length} phone sizes and ${TEXT.length} text sizes, the pot's words stay off the can and the plant food`);
+console.log(`harvest-tag: in ${ROOMS.length} sizes of room and ${TEXT.length} text sizes, a tap on the can or the plant food never goes to the pot`);
