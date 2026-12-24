@@ -1,6 +1,6 @@
 # The cast, rendered
 
-Six people for the browser game's door, and the look the 3D version should aim for. **They aren't in the game yet:** the next step is making them move.
+Six people for the browser game's door, and the look the 3D version should aim for. **Lenny, Kai and Nadia are at the door in the browser game,** where they move ([how](../../../docs/visual-style.md#the-people-at-the-door)). The other three wait for their place in the game.
 
 ![Lenny, Kai, Nadia, Dusty, Mitch and Deputy Coombs side by side in a dark hallway](lineup.jpg)
 

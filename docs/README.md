@@ -44,6 +44,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | --- | --- |
 | [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
+| [Growing bigger: the ladder](growing-bigger.md) | In what order does a player buy and unlock everything in the one room, where do the designs disagree, and in what order is it all built? |
 | [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
 | [Selling the extra cheap, and offering less](proposals/cheap-buyer-and-offers.md) | Who buys bud nobody ordered, and what can you say when a customer wants more than you have? |
 
