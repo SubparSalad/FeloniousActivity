@@ -5,7 +5,7 @@ Made by `bash Tools/cut-sweep.sh`, which plays the preset **GrowersCut** for 14 
 Two scenarios, each on its own copy of `Data/`, so the real tables are never changed:
 
 - **As the slice ships:** the grower's cut as the tables are today. Buds come off the plant already dry.
-- **All eight on:** the grower's cut with every rule that waits for its screen switched on: buds come off wet (`WetMoisture` 0.75) and the door turns away a bag that isn't safe (`RefuseBelowSafety` 70), the plant gets hungry (`FeedUseMultiplier` 4.5), each seed ripens at its own hour and goes amber past its peak (`RipeningSpreadGameHours` 6, `AmberPotencyLoss` 0.35), and the night rules are the `Demo` row's. [Week two's balance](week-two.md) has the same two weeks with the second seed packet planted.
+- **All eight on:** the grower's cut with every rule that waits for its screen switched on: buds come off wet (`WetMoisture` 0.75) and the door turns away a bag that isn't safe (`RefuseBelowSafety` 70), the plant gets hungry (`FeedUseMultiplier` 4.5), each seed ripens at its own hour and goes amber past its peak (`RipeningSpreadGameHours` 15, `AmberPotencyLoss` 0.35), and the night rules are the `Demo` row's. [Week two's balance](week-two.md) has the same two weeks with the second seed packet planted.
 
 ## The two targets
 
@@ -13,8 +13,8 @@ From [the perfect weed simulator](../proposals/perfect-weed-simulator.md), "The 
 
 | Target | As the slice ships | All eight on |
 |---|---|---|
-| The careful player takes at least 25% more money than the shortcut player | **met:** +60% ($641 against $399) | **met:** +56% ($613 against $392) |
-| The same, if the shortcut player takes the buds down once dry | **met:** +55% ($641 against $411) | **met:** +53% ($613 against $399) |
+| The careful player takes at least 25% more money than the shortcut player | **met:** +60% ($641 against $399) | **met:** +59% ($606 against $379) |
+| The same, if the shortcut player takes the buds down once dry | **met:** +55% ($641 against $411) | **met:** +50% ($606 against $403) |
 | A careless first week, at the phone's own price, pays the rent in at least 95 of 100 | **met:** 100 of 100 | **met:** 100 of 100 |
 
 ## The players
@@ -55,23 +55,23 @@ All of them plant the next seed on the same visit as the cut. Buds left on the l
 
 | Player | Rent 1 paid | In the jar after rent 1: typical / lowest | Money from sales: week 1 | week 2 | both | Rent 2 paid |
 |---|---|---|---|---|---|---|
-| careful | 100 of 100 | $139 / $122 | $239 | $376 | $613 | 100 of 100 |
-| casual | 100 of 100 | $114 / $97 | $214 | $238 | $452 | 100 of 100 |
-| careless | 100 of 100 | $25 / $4 | $125 | $120 | $237 | 1 of 100 |
-| slow | 100 of 100 | $139 / $122 | $239 | $376 | $613 | 100 of 100 |
-| shortcut | 100 of 100 | $74 / $62 | $174 | $217 | $392 | 100 of 100 |
-| careless, takes them down | 100 of 100 | $25 / $4 | $125 | $121 | $247 | 5 of 100 |
-| shortcut, takes them down | 100 of 100 | $80 / $76 | $180 | $220 | $399 | 100 of 100 |
+| careful | 100 of 100 | $133 / $43 | $233 | $374 | $606 | 100 of 100 |
+| casual | 100 of 100 | $106 / $34 | $206 | $244 | $450 | 100 of 100 |
+| careless | 100 of 100 | $16 / $2 | $116 | $98 | $218 | 1 of 100 |
+| slow | 100 of 100 | $133 / $43 | $233 | $374 | $606 | 100 of 100 |
+| shortcut | 100 of 100 | $73 / $22 | $173 | $206 | $379 | 100 of 100 |
+| careless, takes them down | 100 of 100 | $21 / $2 | $121 | $103 | $227 | 5 of 100 |
+| shortcut, takes them down | 100 of 100 | $81 / $25 | $181 | $221 | $403 | 100 of 100 |
 
 | Player | Harvests | Bud cut, dry (g) | Typical score of bud sold | Money per gram sold | Left over (g) |
 |---|---|---|---|---|---|
-| careful | 3 | 58.7 | 69.5 | $13.07 | 17.0 |
-| casual | 3 | 53.3 | 66.0 | $11.37 | 18.0 |
-| careless | 3 | 33.2 | 44.8 | $5.93 | 2.0 |
-| slow | 3 | 58.7 | 69.5 | $13.07 | 17.0 |
-| shortcut | 3 | 58.7 | 50.3 | $7.20 | 11.3 |
-| careless, takes them down | 3 | 33.2 | 45.4 | $6.13 | 2.0 |
-| shortcut, takes them down | 3 | 58.7 | 55.4 | $7.97 | 16.1 |
+| careful | 3 | 58.8 | 69.8 | $13.06 | 18.3 |
+| casual | 3 | 52.4 | 65.5 | $11.28 | 16.8 |
+| careless | 3 | 32.6 | 44.6 | $6.01 | 5.4 |
+| slow | 3 | 58.8 | 69.8 | $13.06 | 18.3 |
+| shortcut | 3 | 58.8 | 51.0 | $7.23 | 12.7 |
+| careless, takes them down | 3 | 32.6 | 45.4 | $6.25 | 5.4 |
+| shortcut, takes them down | 3 | 58.8 | 56.3 | $8.06 | 16.7 |
 
 ## The price points
 

@@ -443,6 +443,8 @@ namespace
 		float CapfulsOnSeedling = 0.f;      // with bFeedsByCapful: this many at the first look after the seed is up, "to give it a start"
 		int CountHoursAfterBrown = -1;      // with CutBy BrownHairs: no loupe, cut this many hours after first seeing every hair brown
 		int CountHoursAfterBrownSecond = -1; // the same for the second packet's strain; under 0 uses the number above
+		int CutAtCloudyPercent = -1;        // 0 or more: the loupe, cut once this much of the resin is cloudy
+		int CountHoursAfterFlower = -1;     // 0 or more: no loupe and no hairs, cut this many hours after first seeing flower
 		int SecondSeeds = 0;                // plants this many of the second packet's seeds, as soon as it has come and the pot is free
 		EDial Dial = EDial::Never;
 		int DialOnHour = 6;                 // the flowering hours they turn the dial to
@@ -800,6 +802,7 @@ namespace
 		DaySim::FCloset Closet;
 		FMinute LastCapful = -1000000;
 		FMinute AllBrownSince = -1; // the first look at the plant in the pot that found every hair brown
+		FMinute FlowerSince = -1;   // the first look that found it in flower
 		bool bSeedlingFed = false;
 		FMinute LookingAt = 0;
 		CraftSim::FRandom SeedRolls;
@@ -1501,6 +1504,14 @@ namespace
 			{
 				return true;
 			}
+			if (Style.CutAtCloudyPercent >= 0)
+			{
+				return PlantSim::Ripeness(Plant, StrainNow(), *W.PlantRules) * 100.f >= static_cast<float>(Style.CutAtCloudyPercent);
+			}
+			if (Style.CountHoursAfterFlower >= 0)
+			{
+				return FlowerSince >= 0 && LookingAt >= FlowerSince + Style.CountHoursAfterFlower * MinutesPerHour;
+			}
 			if (Style.CutBy == ECutBy::BrownHairs && W.PlantRules->HairsBrownRipeness > 0.f)
 			{
 				const int Count = bPotIsSecond && Style.CountHoursAfterBrownSecond >= 0 ? Style.CountHoursAfterBrownSecond : Style.CountHoursAfterBrown;
@@ -1650,6 +1661,7 @@ namespace
 			}
 			bHasPlant = true;
 			AllBrownSince = -1;
+			FlowerSince = -1;
 			bSeedlingFed = false;
 			(bPotIsSecond ? SecondSeedsLeft : SeedsLeft) -= 1;
 			SecondSeedsPlanted += bPotIsSecond ? 1 : 0;
@@ -1693,6 +1705,10 @@ namespace
 		FMinute CheckPlant(FMinute Now)
 		{
 			LookingAt = Now;
+			if (bHasPlant && FlowerSince < 0 && Plant.Stage == PlantSim::EStage::Flowering)
+			{
+				FlowerSince = Now;
+			}
 			if (bHasPlant && AllBrownSince < 0 && Plant.Stage == PlantSim::EStage::Flowering
 				&& PlantSim::LookOf(Plant, StrainNow(), *W.PlantRules).BrownHairShare >= 1.f)
 			{

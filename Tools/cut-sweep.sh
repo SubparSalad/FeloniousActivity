@@ -30,6 +30,9 @@
 #                                                 on every seedling as well). No loupe: count=12 (cuts 12
 #                                                 hours after first seeing every hair brown), count2=23
 #                                                 (the same for the second packet's strain).
+#                                                 Also without the loupe: flower=48 (cuts 48 hours after first
+#                                                 seeing flower). With it: cloudy=97 (cuts once 97% of the
+#                                                 resin is cloudy)
 #                                                 docs/balance/week-two.md was measured with it
 
 set -euo pipefail
