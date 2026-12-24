@@ -4,6 +4,7 @@
 //
 // It is switched off. Until online.js has an address to count to, it notes and sends nothing.
 
+import { dayOf } from './away.js';
 import { ONLINE } from './online.js';
 
 const MOMENTS = ['opened', 'played', 'first-harvest', 'first-sale', 'day-ended', 'came-back'];
@@ -33,10 +34,11 @@ export const sendTo = (switches) => (moment) => {
 // `allowed` is whether to count at all. `mayLook` is whether to look at what the game keeps on the
 // device to tell a first time from a second. Europe's strictest reading of the law wants a yes for
 // that. Without it, coming back, a first harvest and a first sale aren't counted.
-export function createCounter({ switches = ONLINE, allowed = () => true, mayLook = () => true, send = sendTo(switches) } = {}) {
+export function createCounter({ switches = ONLINE, allowed = () => true, mayLook = () => true, send = sendTo(switches), clock = Date.now } = {}) {
   const noted = []; // everything sent since the page opened, for a test and a debug page
   const done = new Set(); // what not to send again
   let days; // the days dropped in, as of the last opening that counted
+  let deletedOn = ''; // the calendar day of "Delete everything", until a later one is here
   // Asked every time, so that the Off switch works at once.
   const on = () => Boolean(switches.counter) && allowed();
 
@@ -50,9 +52,18 @@ export function createCounter({ switches = ONLINE, allowed = () => true, mayLook
   return {
     noted,
     // After "Delete everything" the days dropped in start over. Today isn't counted twice.
-    forget() { if (days) days = 1; },
+    forget() {
+      if (!days) return;
+      days = 1;
+      deletedOn = dayOf(clock());
+    },
     // Called as the page opens, and again each time the player returns to it.
     opened(visitDays) {
+      // The next day is the first day again by the device's count, so only the calendar tells.
+      if (deletedOn && dayOf(clock()) > deletedOn) {
+        days = 0;
+        deletedOn = '';
+      }
       const now = mayLook() ? Math.max(visitDays, 1) : 1; // on a first visit the page says 0 until a run starts
       if (!on() || now <= days) return;
       days = now;

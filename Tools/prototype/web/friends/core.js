@@ -3,6 +3,7 @@
 // what it did. The rest of the page is the same as the solo game.
 
 import { loadCore as loadGame } from '../core.js';
+import { deletedElsewhere } from '../settings.js';
 import { cleanName } from './door.js';
 import { createMember, fingerprint } from './member.js';
 import { createPanel } from './panel.js';
@@ -18,6 +19,7 @@ const HISTORY = JOINED ? 'crew/friends.guest.history' : 'crew/friends.history';
 const NAME = 'crew/friends.name';
 const DROP_MS = 10000;
 const ASIDE_KEPT = 3; // saves
+const READ_MS = 2200; // "Everything is deleted" is on screen this long
 
 const pick = (count) => Array.from(crypto.getRandomValues(new Uint8Array(count)), (byte) => LETTERS[byte % LETTERS.length]).join('');
 
@@ -41,7 +43,7 @@ function lasting(name, make) {
 // is warm, and for the version of the game that made it: the same lines would play
 // differently on other numbers, so a later day goes on from the save instead. A device
 // that keeps nothing, or has no room left, goes without.
-const copyOf = (code, build, heard, lasts) => ({
+const copyOf = (code, build, heard, lasts, erased) => ({
   read() {
     try {
       const saved = JSON.parse(localStorage.getItem(HISTORY));
@@ -92,6 +94,7 @@ const copyOf = (code, build, heard, lasts) => ({
     for (const key of ['crew/friends.history', 'crew/friends.guest.history']) {
       for (const part of ['', '.aside', '.saved', '.saves']) localStorage.removeItem(key + part);
     }
+    erased();
   },
 });
 
@@ -171,7 +174,19 @@ export async function loadCore(options) {
   const build = await stamp(real.rules);
   const lasts = real.rules.tuning.CopyCountsMinutes * 60000;
   let heard = 0; // when the room last spoke, by the clock on the wall
-  const keep = copyOf(code, build, () => heard, lasts);
+  // After "Delete everything" this window forgets which room it was in, and the link that asked
+  // to join one. Opened again, it is a first visit, so no room hands the run back.
+  const forgetRoom = () => {
+    sessionStorage.removeItem('friends.code');
+    sessionStorage.removeItem('friends.member');
+    history.replaceState(history.state, '', location.pathname); // the Back button's count stays (parts/back.js)
+  };
+  // Deleted from this window: it leaves the room at once, and opens again once that was read.
+  const erased = () => {
+    forgetRoom();
+    setTimeout(() => location.reload(), READ_MS);
+  };
+  const keep = copyOf(code, build, () => heard, lasts, erased);
   const member = createMember(real, () => window.fa, { hosting: !asked, keep, returning: () => returning });
   let wire = null;
   const panel = createPanel({
@@ -227,6 +242,12 @@ export async function loadCore(options) {
     leaving: () => member.keep(),
   });
   member.connect(wire);
+  // "Delete everything" in another tab: leave the room too. cover.js then starts this page over.
+  window.addEventListener('storage', (event) => {
+    if (!deletedElsewhere(event)) return;
+    member.leave();
+    forgetRoom();
+  });
   let planted = false;
   setInterval(() => {
     const view = member.core.view();
