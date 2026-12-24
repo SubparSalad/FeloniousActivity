@@ -18,7 +18,7 @@ PlantMinutes,3,in-game minutes,Stand-in,None,"Looking after one plant for a day.
 SiteMinutes,20,in-game minutes,Stand-in,None,"Getting to another address and back, each day it has plants."
 DoorMinutes,10,in-game minutes,Stand-in,"RoadModelTests: 20 real seconds of talk","Seeing one customer at your door."
 FootDoors,6,customers,Design,"docs/design/vehicles.md: deliveries on foot come first, in runs of six doors","Customers you walk to in an evening before you own a car. 0 means nobody gets a delivery until then."
-TalkSeconds,20,real seconds,Stand-in,"RoadModelTests","Talk and money at a customer's door."
+FootStopSeconds,12,real seconds,Stand-in,None,"Lost at each stop of a delivery run on foot. The game adds nothing on foot; cars and bikes use ParkSeconds in DT_Vehicles."
 BulkMinutes,120,in-game minutes,Stand-in,None,"One trip to the truck stop with weight in the car."
 OffMapPricePerGram,4,dollars,Stand-in,"DT_GameRules ContactBuysPerGramUSD","What the first gram of Good fetches off the map. Better grades fetch more, as they do in town."
 OffMapCeiling,20000,dollars a week,Stand-in,"Economy design: off-map buyers have a hard ceiling","The most off-map buyers could ever spend in a week, however much you bring."

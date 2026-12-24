@@ -1873,7 +1873,8 @@ namespace LongGame
 				{
 					Drive(Road, Data, Player, Car, static_cast<float>(Leg), Events);
 				}
-				const double Seconds = Leg / static_cast<double>(Speed) + 12.0;
+				const double Stop = Driven != nullptr ? static_cast<double>(Data.Vehicles[Driven->Row].ParkSeconds) : World.Get("FootStopSeconds");
+				const double Seconds = Leg / static_cast<double>(Speed) + Stop;
 				RoadSim::AdvanceTo(Road, Data, Road.Minute + std::llround(Seconds * static_cast<double>(Data.Rules.MinutesPerRealSecond)), Events);
 				const float Looks = PatrolsMet(Data, (World.Blocks[From].Patrols + World.Blocks[Here].Patrols) / 2.f, static_cast<float>(Leg), Speed);
 				FSeen Seen;
@@ -1890,7 +1891,7 @@ namespace LongGame
 				{
 					break;
 				}
-				RoadSim::AdvanceTo(Road, Data, Road.Minute + std::llround((static_cast<double>(Data.Places[static_cast<int>(Place)].HandOverSeconds) + World.Get("TalkSeconds"))
+				RoadSim::AdvanceTo(Road, Data, Road.Minute + std::llround((static_cast<double>(Data.Places[static_cast<int>(Place)].HandOverSeconds) + static_cast<double>(Data.Rules.TalkSeconds))
 					* static_cast<double>(Data.Rules.MinutesPerRealSecond)), Events);
 				const EArrival Arrival = RoadSim::HandOver(Road, Data, Player, Next->Order);
 				EconomySim::ETrustEvent Trust = EconomySim::ETrustEvent::None;
