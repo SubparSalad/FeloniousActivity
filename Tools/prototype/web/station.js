@@ -99,7 +99,7 @@ export function createStation(game) {
       return `<g transform="translate(${44 + i * gap} 74)"><g${hop}>${art.bag(pile.product, size.displayName, 1.1, pile.grade)}</g>${stamp}${pile.numbers.length > 1 ? `<g transform="translate(20 ${pile.grade ? -40 : -56})"><circle r="10" fill="#101215" stroke="#f3f1ec"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#f3f1ec">${pile.numbers.length}</text></g>` : ''}</g>`;
     }).join(''));
 
-    const addWhy = !tray ? 'NothingToWeigh' : tray.grams <= 0 ? 'TrayEmpty' : '';
+    const addWhy = !tray ? 'NothingToWeigh' : tray.grams <= 0 ? 'TrayEmpty' : view.can.seal === 'Damp' ? 'Damp' : '';
     const button = (name, why) => {
       const node = at(name);
       node.setAttribute('aria-disabled', String(Boolean(why)));
@@ -156,7 +156,14 @@ export function createStation(game) {
       const trays = ui.view.trays.filter((t) => t.where === 'table');
       const chosen = trays.find((t) => t.key === ui.view.scale.tray);
       const usedUp = !chosen || (chosen.grams <= 0 && ui.view.scale.reading <= 0);
-      if (usedUp && trays.length) game.send(`tray ${(trays.find((t) => t.grams > 0) || trays[0]).key}`);
+      let now = ui.view;
+      const pick = (t) => { now = game.send(`tray ${t.key}`).view || now; };
+      if (usedUp && trays.length) pick(trays.find((t) => t.grams > 0) || trays[0]);
+      // Damp buds can't be bagged: with an empty pan, go on to a tray that can.
+      for (const t of trays.filter((other) => other.grams > 0)) {
+        if (now.can.seal !== 'Damp' || now.scale.reading > 0) break;
+        pick(t);
+      }
       // And on the size somebody is waiting for. Buds on the pan were weighed for the size showing.
       const size = sizeWanted(ui);
       if (size && size !== ui.view.scale.size && ui.view.scale.reading <= 0) game.send(`size ${size}`);

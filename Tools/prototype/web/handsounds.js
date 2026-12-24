@@ -1,7 +1,8 @@
 // Small made-up noises for the hand games on the line and in the jars: no sound files,
 // so a try-out page and the game make the same ones. play(name) after any touch.
 
-export function createHandSounds() {
+// level() is how loud the player wants them, 0 to 1.
+export function createHandSounds(level = () => 1) {
   let audio = null;
   let noise = null;
 
@@ -17,10 +18,10 @@ export function createHandSounds() {
     return !!audio;
   }
 
-  function envelope(at, level, length) {
+  function envelope(at, loud, length) {
     const gain = audio.createGain();
     gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(level, at + 0.005);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, loud * level()), at + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
     gain.connect(audio.destination);
     return gain;
@@ -70,6 +71,6 @@ export function createHandSounds() {
 
   return {
     wake: ready,
-    play(name) { if (NOISES[name] && ready()) NOISES[name](); },
+    play(name) { if (NOISES[name] && level() > 0 && ready()) NOISES[name](); },
   };
 }

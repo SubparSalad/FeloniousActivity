@@ -19,17 +19,18 @@ const sizeOf = (ui, row) => (ui.rules.packages.find((p) => p.row === row) || { d
 // The bag on the table that would do for this size, as the table names its piles:
 // by the lowest number among bags of the same product and size.
 function pileFor(view, size, held) {
-  const bag = view.bags.find((b) => b.size === size && b.number !== held);
+  const bag = view.bags.find((b) => b.size === size && b.number !== held && !b.moldy);
   if (!bag) return '';
-  const pile = view.bags.filter((b) => b.product === bag.product && b.size === bag.size && b.number !== held);
+  const pile = view.bags.filter((b) => b.product === bag.product && b.size === bag.size && b.number !== held && !b.moldy);
   return `bag-${Math.min(...pile.map((b) => b.number))}`;
 }
 
 const SLACK = 0.05; // the weights arrive rounded to a tenth
 const gramsOf = (packages, row) => packages.find((p) => p.row === row)?.grams || 0;
-// What is loose in each tray. Two trays don't go on the pan together, so each bag still to be
-// made has to come out of one tray.
-const looseIn = ({ trays, scale }) => trays.map((t) => t.grams + (t.key === scale.tray ? scale.reading : 0));
+// What is loose in each tray and can be bagged: nothing yet from buds that are still on the line or
+// damp. A moldy bag is refused at the door, so it counts for nothing. Two trays don't go on the pan together, so each bag still to be made has to come out of one tray.
+const looseIn = (view) => view.trays.map((t) => (t.damp ? 0 : t.grams + (t.key === view.scale.tray ? view.scale.reading : 0)));
+const good = (bags) => bags.filter((b) => !b.moldy);
 // The smallest that's big enough, so a bigger one is left for a bigger order.
 const fits = (list, want) => list.reduce((best, g, i) => (g >= want - SLACK && (best < 0 || g < list[best]) ? i : best), -1);
 
@@ -43,7 +44,7 @@ export function canFill(view, packages, order) {
   const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling'].includes(o.status) && o.id !== offered?.order);
   // Which of these can be filled together, the biggest first.
   const filled = (list) => {
-    const sealed = bags.filter((b) => !offered || b.number !== offered.bag).map((b) => gramsOf(packages, b.size));
+    const sealed = good(bags).filter((b) => !offered || b.number !== offered.bag).map((b) => gramsOf(packages, b.size));
     const loose = looseIn(view);
     let baggies = scale.baggies;
     return [...list].sort((a, b) => gramsOf(packages, b.package) - gramsOf(packages, a.package)).filter((one) => {
@@ -68,7 +69,7 @@ export function canFill(view, packages, order) {
 // filled at all. Bags of the right size are given out before anything else, so nobody is sent off
 // with a bigger one that somebody else is coming for.
 export function waysToFill(view, packages, orders) {
-  const bags = [...view.bags];
+  const bags = good(view.bags);
   const loose = looseIn(view);
   let { baggies } = view.scale;
   const ways = new Map();
@@ -142,7 +143,7 @@ export function nextGoal(ui) {
     const heldBag = view.bags.find((b) => b.number === page.heldBag);
     const asked = { id: caller.order, package: caller.package };
     const way = waysToFill(view, ui.rules.packages, [asked, ...accepted]).get(asked.id);
-    if (heldBag && (heldBag.size === caller.package || heldBag.size === way?.bigger?.size)) return goal('hand', `Hand ${who} the bag`, 'door', 'gap');
+    if (heldBag && !heldBag.moldy && (heldBag.size === caller.package || heldBag.size === way?.bigger?.size)) return goal('hand', `Hand ${who} the bag`, 'door', 'gap');
     if (!way) return goal('short', `You have nothing to sell ${who}`, 'door', 'door');
     if (way.tray?.where === 'closet') return carry();
     if (way.tray) return goal('rush', `${who} is waiting. Weigh ${size}`, 'table', 'scale');
@@ -180,6 +181,8 @@ export function nextGoal(ui) {
   // The phone, then the scale: an order has a time on it.
   if (texted) return answer();
   if (view.phone.unread > 0) return goal('read', 'Read your texts', 'table', 'phone');
+  // Wet branches don't dry in the basket.
+  if (view.drying?.line.branches.some((b) => b.place === 'basket')) return goal('hang', 'Hang your branches on the drying line', 'bed', 'line');
   const ways = waysToFill(view, ui.rules.packages, accepted);
   const toBag = accepted.find((o) => ways.get(o.id)?.tray);
   if (toBag && ways.get(toBag.id).tray.where === 'closet') return carry();
@@ -206,7 +209,9 @@ export function nextGoal(ui) {
     return goal('wait', !way ? `Not enough bud for ${who} at ${when}`
       : way.bigger ? `Hand ${who} ${sizeOf(ui, way.bigger.size)} at ${when}` : `${who} comes at ${when}`);
   }
-  if (view.mattress.lit) return goal('bed', 'Nothing left today. Go to bed', 'bed', 'mattress');
+  // Bud on the line or in a jar is something to look in on.
+  const waiting = view.drying && (view.drying.line.branches.some((b) => b.place !== 'tray') || view.drying.jars.some((j) => j.grams > 0));
+  if (view.mattress.lit) return goal('bed', waiting ? "Nobody's due. Look around, or bed" : 'Nothing left today. Go to bed', 'bed', 'mattress');
   // Before the very first text, say where the money will come from.
   const forSale = view.bags.length > 0 || view.trays.some((t) => t.grams > 0);
   if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');

@@ -173,10 +173,20 @@ namespace Proto
 			for (const FTray& Tray : R.Trays)
 			{
 				Json.Object().Str("key", Tray.Key).Str("kind", Tray.bStash ? "stash" : "harvest").Str("product", Product(Tray));
-				Json.Str("where", Tray.bOnTable ? "table" : "closet").Fixed("grams", LooseGrams(Tray), 1);
+				// A harvest on the line or in the basket has nothing for the scale: its weight is on the drying screen.
+				const bool bHanging = IsHanging(Tray);
+				Json.Str("where", bHanging ? "drying" : Tray.bOnTable ? "table" : "closet").Fixed("grams", bHanging ? 0.f : LooseGrams(Tray), 1);
+				if (CutsWet())
+				{
+					Json.Bool("damp", IsDamp(Tray)); // too wet to bag
+				}
 				Json.Raw("story", BudJson(Tray, W.PackageByGrams(LookBagGrams), true)).Close();
 			}
 			Part("trays", Json.Close().Text());
+		}
+		if (CutsWet()) // only rules that cut wet have a line and jars
+		{
+			Part("drying", DryingJson());
 		}
 
 		{
@@ -197,6 +207,11 @@ namespace Proto
 				Json.Object().Int("number", Bag.Number).Str("product", Product(Bag));
 				Json.Str("size", Package < 0 ? "" : Setup().PackageSizes[static_cast<std::size_t>(Package)].Name);
 				Json.Str("from", TellsBuds() ? Bag.From : "").Str("grade", TellsBuds() ? GradeWord(Bag.Bag.Quality.Grade) : "");
+				// As the door would judge it (EconomySim::OfferBag).
+				if (Setup().Rules.RefuseBelowSafety > 0.f && !(Bag.Bag.Quality.Safety >= Setup().Rules.RefuseBelowSafety))
+				{
+					Json.Bool("moldy", true);
+				}
 				Json.Fixed("grams", Bag.Bag.ShownGrams, 1).Close(); // what your scale said, which is all you know
 			}
 			Part("bags", Json.Close().Text());
@@ -333,7 +348,7 @@ namespace Proto
 			float Loose = 0.f;
 			for (const FTray& Tray : R.Trays)
 			{
-				Loose += PlantSim::WeightGrams(Tray.Batch);
+				Loose += IsDamp(Tray) ? DryWeight(Tray.Batch) : PlantSim::WeightGrams(Tray.Batch); // without the water nobody pays for
 			}
 			FJson Json;
 			Json.Object().Int("day", Ended.Day).Int("weekday", static_cast<int>(EconomySim::WeekdayOf(Rules, std::max(1, Ended.Day))));

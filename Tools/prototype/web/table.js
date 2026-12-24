@@ -33,9 +33,9 @@ export const onTable = (ui) => ui.view.trays.filter((t) => t.where === 'table' &
 export function bagPiles(bags) {
   const piles = [];
   for (const bag of bags) {
-    const pile = piles.find((p) => p.product === bag.product && p.size === bag.size && p.from === bag.from && p.grade === bag.grade);
+    const pile = piles.find((p) => p.product === bag.product && p.size === bag.size && p.from === bag.from && p.grade === bag.grade && p.moldy === Boolean(bag.moldy));
     if (pile) pile.numbers.push(bag.number);
-    else piles.push({ product: bag.product, size: bag.size, from: bag.from, grade: bag.grade, numbers: [bag.number] });
+    else piles.push({ product: bag.product, size: bag.size, from: bag.from, grade: bag.grade, moldy: Boolean(bag.moldy), numbers: [bag.number] });
   }
   return piles;
 }
