@@ -1,0 +1,1 @@
+The speed check for the police case now expects about a third of the work it used to, which is what the case takes today. Before, it could have become three times slower without the check saying anything.
