@@ -516,7 +516,8 @@ namespace Proto
 				R.Tester += Letter;
 			}
 		}
-		R.Seeds = W.Seeds;
+		R.Seeds[W.Starter().Row] = W.Seeds;
+		R.Strain = W.Starter().StrainRow;
 		R.Baggies = W.Baggies;
 		R.LampCm = static_cast<float>(W.Tune("LampStartCm"));
 		// One stream for the hands, one for which line somebody says. The selling model has its own.
@@ -527,7 +528,7 @@ namespace Proto
 		FTray Stash;
 		Stash.Key = StashKey;
 		Stash.bStash = true;
-		if (DaySim::StartingJar(*W.Strain, *W.PlantRules, W.Lamp, W.StashGrams, Stash.Batch))
+		if (DaySim::StartingJar(*W.Starter().Strain, *W.PlantRules, W.Lamp, W.StashGrams, Stash.Batch))
 		{
 			R.Trays.push_back(Stash);
 		}
@@ -581,18 +582,31 @@ namespace Proto
 		}
 		else if (Verb == "seed")
 		{
-			Why = WhyNotSeed();
+			const std::string Row = Words.size() > 1 ? WordAt(Words, 1) : W.Starter().Row;
+			Why = WhyNotSeed(Row);
 			if (Why.empty())
 			{
+				R.Strain = W.KindOfSeed(Row)->StrainRow;
 				R.Plant = PlantSim::NewPlant(*W.PlantRules);
 				R.bPlanted = true;
 				R.bWatered = false;
-				R.Seeds -= 1;
+				R.Seeds[Row] -= 1;
 				DaySim::SeedPlanted(R.Today);
 				R.Stickers.Planted();
-				Log(SessionSim::SeedPlanted(PotKey, W.StrainRow, W.PlantRulesRow));
+				Log(SessionSim::SeedPlanted(PotKey, R.Strain, W.PlantRulesRow));
 				Saved();
 			}
+		}
+		else if (Verb == "packet")
+		{
+			// It hangs on the door handle until somebody takes it in, so a page that has no picture of it changes nothing.
+			if (!DaySim::TakeSecondPacket(W.SecondPacket, Now(), R.Seeds, R.Gear))
+			{
+				Refuse("NoPacket");
+				return true;
+			}
+			Cue(FJson().Object().Str("cue", "Packet").Str("seed", W.SecondPacket.Strain).Close().Text());
+			Saved();
 		}
 		else if (Verb == "pour")
 		{
@@ -763,15 +777,16 @@ namespace Proto
 		Tray.bOnTable = true;
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 		StopPouring(); // somebody else's pour lands on the plant before it is cut
-		if (!PlantSim::Harvest(R.Plant, *W.Strain, *W.PlantRules, Done.Finish, Tray.Batch))
+		if (!PlantSim::Harvest(R.Plant, *SeedKind(R.Strain).Strain, *W.PlantRules, Done.Finish, Tray.Batch))
 		{
 			Refuse("NothingToCut");
 			return;
 		}
+		Tray.Strain = R.Strain == W.Starter().StrainRow ? "" : R.Strain;
 		Tray.HarvestGrams = PlantSim::WeightGrams(Tray.Batch);
 		Tray.Cut = TellsBuds() ? Now() : 0;
 		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
-		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, R.ProductName);
+		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, GivenName(Tray.Strain), Tray.Strain.empty());
 		R.bPlanted = false;
 		R.Plant = PlantSim::FPlant();
 		if (!(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
@@ -863,7 +878,7 @@ namespace Proto
 			{
 				return true;
 			}
-			if (DaySim::WaitsForName(R.ProductName, R.bOwnCross && !TrayInUse()->bStash))
+			if (DaySim::WaitsForName(R.ProductName, R.bOwnCross && !TrayInUse()->bStash && TrayInUse()->Strain.empty()))
 			{
 				R.bNaming = true; // it goes on every bag of the cross, so the first one waits for it
 				R.bNameRefused = false;
@@ -914,6 +929,7 @@ namespace Proto
 		Sealed.Number = ++R.BagsNumbered;
 		Sealed.bStash = Tray->bStash;
 		Sealed.From = Tray->Key;
+		Sealed.Strain = Tray->Strain;
 		R.Baggies -= 1;
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Scale);
 		Log(SessionSim::BagSealed(ScaleKey, Tray->Key, Sealed.Number, Sealed.Bag));
@@ -1274,7 +1290,7 @@ namespace Proto
 		LetGo();
 		if (R.bPlanted)
 		{
-			const std::uint32_t Happened = PlantSim::AdvanceGameHour(R.Plant, *W.Strain, *W.PlantRules, LightNow());
+			const std::uint32_t Happened = PlantSim::AdvanceGameHour(R.Plant, *SeedKind(R.Strain).Strain, *W.PlantRules, LightNow());
 			Log(SessionSim::PlantHours(PotKey, 1), Now(), 0);
 			if ((Happened & PlantSim::Event::StageChanged) != 0)
 			{
@@ -1424,7 +1440,7 @@ namespace Proto
 		Mention.Product = ProductOnSale();
 		if (const FShelfBag* Bag = FindBag(R.OfferedBag))
 		{
-			Mention.Product = Product(Bag->bStash);
+			Mention.Product = Product(*Bag);
 		}
 		if (Event.Type == EEventType::OrderTexted)
 		{
@@ -1666,7 +1682,7 @@ namespace Proto
 		}
 		else if (!R.bPlanted)
 		{
-			Step = R.Seeds > 0 ? 2 : -1;
+			Step = SeedsLeft() > 0 ? 2 : -1;
 		}
 		else if (!R.bWatered && R.Plant.Stage != PlantSim::EStage::Dead)
 		{
@@ -1719,7 +1735,7 @@ namespace Proto
 	void FGame::WritePlantLine()
 	{
 		const DaySim::FPot Now = Pot();
-		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, *W.Strain, *W.PlantRules, W.Lamp);
+		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, *SeedKind(R.Strain).Strain, *W.PlantRules, W.Lamp);
 		R.Summary.bNoPlant = DaySim::NoPlant(Now);
 		const FBarkRow* Row = nullptr;
 		if (const char* Fixed = DaySim::FixedRow(Line, R.Today.WokeDay))
@@ -1964,7 +1980,7 @@ namespace Proto
 
 	float FGame::PlantHeight() const
 	{
-		return R.bPlanted ? PlantSim::HeightCm(R.Plant, *W.Strain, *W.PlantRules) : 0.f;
+		return R.bPlanted ? PlantSim::HeightCm(R.Plant, *SeedKind(R.Strain).Strain, *W.PlantRules) : 0.f;
 	}
 
 	DaySim::FPot FGame::Pot() const
@@ -1973,7 +1989,7 @@ namespace Proto
 		Now.bPlanted = R.bPlanted;
 		Now.Plant = R.Plant;
 		Now.LampCm = R.LampCm;
-		Now.SeedsLeft = R.Seeds;
+		Now.SeedsLeft = SeedsLeft();
 		return Now;
 	}
 
@@ -2124,7 +2140,7 @@ namespace Proto
 		// Texts come until the first knocks. With something to sell it's worth staying up for them, so nobody is
 		// sent to bed before that: the pacing work's "sleeps when idle" player keeps to the same rule.
 		const bool bTextsAreOver = EconomySim::HourOf(Now()) >= Setup().Rules.VisitFirstHour || !HasEnoughForAnOrder();
-		return (bPlantIsFine || (!R.bPlanted && R.bSoil && R.Seeds == 0)) && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
+		return (bPlantIsFine || (!R.bPlanted && R.bSoil && SeedsLeft() == 0)) && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
 	}
 
 	// A sealed bag, or loose buds enough for the smallest bag a regular asks for, in whichever tray.
@@ -2166,9 +2182,9 @@ namespace Proto
 		return R.bSoil ? "HasSoil" : "";
 	}
 
-	std::string FGame::WhyNotSeed() const
+	std::string FGame::WhyNotSeed(const std::string& Row) const
 	{
-		return R.bPlanted ? "AlreadyPlanted" : !R.bSoil ? "NeedsSoil" : R.Seeds < 1 ? "NoSeeds" : "";
+		return R.bPlanted ? "AlreadyPlanted" : !R.bSoil ? "NeedsSoil" : W.KindOfSeed(Row) == nullptr || SeedsOf(Row) < 1 ? "NoSeeds" : "";
 	}
 
 	std::string FGame::WhyNotPour() const

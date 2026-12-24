@@ -239,7 +239,7 @@ async function friendsRoom(book = '') {
   const troubles = [];       // a game that differed and was played again, which would hide a drift
   const open = async (hosting, seat) => {
     const real = await device(hosting ? book : '');
-    const page = { view: { phase: 'title' }, take(reply) { this.view = reply.view; }, game: { refuse() {}, resume() { const reply = member.core.resume(); if (reply.ok) page.take(reply); } } };
+    const page = { view: { phase: 'title' }, take(reply) { this.view = reply.view; }, game: { refuse() {}, close() {}, resume() { const reply = member.core.resume(); if (reply.ok) page.take(reply); } } };
     const member = createMember(real, () => page, { hosting, clock });
     const id = `id${seat}`;
     const player = { id, seat, real, member, core: member.core, page, held: null };

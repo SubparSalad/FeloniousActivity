@@ -175,7 +175,7 @@ namespace SaveSim
 		bool bHasBatch = false;  // false: an empty container
 		std::string RulesRow;    // DT_PlantRules row of the plant it came from
 		PlantSim::FBatch Batch;  // the batch model's whole state
-		std::string ProductKey{}; // the cross it is of (PlantSim::ProductOf). Empty: the run's own product, and then nothing is written
+		std::string ProductKey{}; // the cross it is of (PlantSim::ProductOf), or the row of a bought strain that isn't the starter's. Empty: the run's own product, and then nothing is written
 	};
 
 	FSection WriteBatch(const FBatchSave& Container);

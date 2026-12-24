@@ -141,7 +141,7 @@ namespace Proto
 		{
 			return "null";
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray.Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = DaySim::TellBud(Tray.Batch, SeedKind(Tray.Strain).BestHarvest, *SeedKind(Tray.Strain).Strain, *W.PlantRules);
 		const DaySim::FBudPrice Price = DaySim::PriceBud(Story, Setup(), *W.PlantRules, Package);
 		// The jar came from somebody else, so it has a price but no story of the player's.
 		const auto Named = [this, &Tray, &Story](EBudCause Cause) { return !Tray.bStash && IsNamed(Story, Cause); };
@@ -152,7 +152,7 @@ namespace Proto
 		FJson Json;
 		Json.Object().Bool("stash", Tray.bStash).Raw("label", LabelJson(Tray)).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
 		Json.Bool("flawless", !Tray.bStash && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best);
-		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", Tray.bStash ? 0.f : PlantSim::WeightGrams(W.BestHarvest), 1);
+		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", Tray.bStash ? 0.f : PlantSim::WeightGrams(SeedKind(Tray.Strain).BestHarvest), 1);
 		// A fine trim is drawn without a leaf, so the picture never shows a fault the words don't.
 		Json.Object("look").Fixed("trim", bTrim ? Story.TrimQuality : 1.f, 2).Fixed("health", bGrow ? Story.CareShare : 1.f, 2);
 		Json.Str("ripeness", !bCut ? "ready" : Story.Cut == ECutTime::Late ? "late" : "early");
@@ -213,7 +213,7 @@ namespace Proto
 		FMention Mention;
 		Mention.Visit = Tray.Cut;
 		FJson Json;
-		Json.Object().Str("name", Product(Tray.bStash)).Str("hand", Hand).Array("lines");
+		Json.Object().Str("name", Product(Tray)).Str("hand", Hand).Array("lines");
 		const auto Row = std::find_if(W.Barks.begin(), W.Barks.end(),
 			[&Hand](const FBarkRow& Bark) { return Bark.Speaker == Hand && Bark.Situation == "Label_Cut"; });
 		if (Row != W.Barks.end() && (Tray.bStash || Tray.Cut > 0))
@@ -273,7 +273,7 @@ namespace Proto
 		{
 			return false;
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, SeedKind(Tray->Strain).BestHarvest, *SeedKind(Tray->Strain).Strain, *W.PlantRules);
 		const bool bGrow = IsNamed(Story, EBudCause::Grow);
 		const bool bTrim = IsNamed(Story, EBudCause::Trim);
 		if (!bGrow && !bTrim)
@@ -311,7 +311,7 @@ namespace Proto
 			}
 			return;
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, SeedKind(Tray->Strain).BestHarvest, *SeedKind(Tray->Strain).Strain, *W.PlantRules);
 		if (IsNamed(Story, EBudCause::Cut))
 		{
 			Remark(Speaker, *Tray, Story.Cut == ECutTime::Late ? "BudSleepy" : "BudWeak", Mention);
