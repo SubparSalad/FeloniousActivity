@@ -241,6 +241,11 @@ namespace Proto
 			{
 				Json.Str("offered", Setup().PackageSizes[static_cast<std::size_t>(Order->Offer.Offered)].Name); // spoken for while they think
 			}
+			if (Order != nullptr && Order->Status == EconomySim::EOrderStatus::PushedByText)
+			{
+				// They want it for less: the three answers, on their thread.
+				Json.Object("push").Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice).Close();
+			}
 			const std::vector<int> Less = Order == nullptr ? std::vector<int>() : LessSizes(*Order);
 			if (!Less.empty()) // you're short: a button for each smaller bag, at the same price a gram
 			{
@@ -297,7 +302,13 @@ namespace Proto
 					{
 						Json.Bool("mine", true); // your own text, such as the offer of a smaller bag
 					}
-					if (const FOrderCard* Card = Text.Order != 0 ? FindCard(Text.Order) : nullptr)
+					// An order's card goes under the newest text about it, so it is never there twice.
+					bool bLater = false;
+					for (auto Other = R.Texts.rbegin(); Text.Order != 0 && Other != R.Texts.rend() && &*Other != &Text; ++Other)
+					{
+						bLater = bLater || Other->Order == Text.Order;
+					}
+					if (const FOrderCard* Card = Text.Order != 0 && !bLater ? FindCard(Text.Order) : nullptr)
 					{
 						Json.Object("order").Int("id", Card->Id);
 						CardJson(*Card, Json);
@@ -327,7 +338,7 @@ namespace Proto
 				Json.Bool("firstVisit", Card->bFirstVisit).Int("bagPriceCents", AskOf(*Card));
 				if (bHaggling)
 				{
-					Json.Int("askCents", Order->AskPrice).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
+					Json.Int("askCents", EconomySim::PriceAsked(Setup(), *Order)).Int("offerCents", Order->OfferPrice).Int("middleCents", Order->MiddlePrice);
 					Json.Int("bag", R.OfferedBag); // the one on offer is as good as gone
 					Json.Bool("final", EconomySim::IsFinalOffer(R.Economy, Setup(), Order->Id));
 					// What the third answer is for: "" where there is none, "thin" for a bag that shows it, or "push".
@@ -336,6 +347,25 @@ namespace Proto
 					const auto Offered = std::find_if(R.Bags.begin(), R.Bags.end(), [this](const FShelfBag& Bag) { return Bag.Number == R.OfferedBag; });
 					const FTray* From = Offered == R.Bags.end() ? nullptr : TrayOf(*Offered);
 					Json.Raw("story", From == nullptr ? "null" : BudJson(*From, Order->Package, false));
+				}
+				else if (Order->Status == EconomySim::EOrderStatus::AtDoor && Setup().Rules.bDiscountTries)
+				{
+					// A bag the scale calls off can be charged for what it weighs. Once they've said no to
+					// paying for extra, a fat one can't be again.
+					const float Ordered = Setup().PackageSizes[static_cast<std::size_t>(Order->Package)].Grams;
+					Json.Array("weighed");
+					for (const FShelfBag& Bag : R.Bags)
+					{
+						const EconomySim::FBag Sale = EconomySim::BagForSale(Bag.Bag);
+						const float Shown = Sale.ShownGrams > 0.f ? Sale.ShownGrams : Sale.Grams;
+						const HaggleSim::EBag Looks = HaggleSim::BagLooks(Setup().Haggle.Rules, Ordered, Shown);
+						if (Looks == HaggleSim::EBag::Fair || (Looks == HaggleSim::EBag::Fat && Order->Haggle.bTurnedDownExtra))
+						{
+							continue;
+						}
+						Json.Object().Int("bag", Bag.Number).Int("cents", HaggleSim::PriceByWeight(Order->AskPrice, Ordered, Shown)).Bool("thin", Looks == HaggleSim::EBag::Thin).Close();
+					}
+					Json.Close();
 				}
 				Json.Close();
 			}

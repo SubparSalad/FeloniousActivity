@@ -55,6 +55,29 @@ namespace
 		return Out;
 	}
 
+	// The careful and careless players with one habit changed at the door, for what haggling pays.
+	std::vector<FStyle> AtTheDoor()
+	{
+		const std::vector<FStyle> Base = CutPlayers();
+		const FStyle& Good = Base[0];
+		const FStyle& Sloppy = Base[2];
+		std::vector<FStyle> Out = { Good, Good, Good, Good, Sloppy, Sloppy };
+		Out[0].Name = "careful, meets in the middle";
+		Out[1].Name = "careful, holds every push";
+		Out[1].Haggle = EHaggleAnswer::Hold;
+		Out[2].Name = "careful, every bag 11% short";
+		Out[2].BagShare = 0.89f;
+		Out[3].Name = "careful, a new price before every yes";
+		Out[3].bAsksTheirLimit = true;
+		// A careless grower's small harvests, weighed exactly, so the short bag is the only difference.
+		Out[4].Name = "short of bud, meets in the middle";
+		Out[4].Weigh = EWeighHabit::Exact;
+		Out[5].Name = "short of bud, every bag 11% short";
+		Out[5].Weigh = EWeighHabit::Exact;
+		Out[5].BagShare = 0.89f;
+		return Out;
+	}
+
 	// -----------------------------------------------------------------------
 	// Playing them
 
@@ -74,6 +97,9 @@ namespace
 		std::vector<float> Unsold;
 		FCents OwnTakings = 0;
 		double OwnGrams = 0.0;
+		int Haggles = 0;    // over every run
+		int Walked = 0;     // over every run
+		int Sales = 0;      // over every run
 	};
 
 	FPlayed Play(const FStyle& Style, const FWorld& Scenario, int Days, int Runs, std::vector<std::string>& Problems)
@@ -102,6 +128,9 @@ namespace
 			Out.Scores.insert(Out.Scores.end(), Week.OwnScores.begin(), Week.OwnScores.end());
 			Out.Unsold.push_back(Week.OwnUnsoldGrams);
 			Out.OwnTakings += Week.OwnTakings;
+			Out.Haggles += Week.Haggles;
+			Out.Walked += Week.WalkedAway;
+			Out.Sales += Week.Sales;
 			Out.OwnGrams += static_cast<double>(Week.OwnGramsSold);
 		}
 		return Out;
@@ -113,6 +142,7 @@ namespace
 		FWorld World;
 		std::vector<FPlayed> Players;    // CutPlayers(), in their order
 		std::vector<FPlayed> TakenDown;  // TakingDown()
+		std::vector<FPlayed> Door;       // AtTheDoor()
 	};
 
 	const FPlayed& Named(const std::vector<FPlayed>& List, const std::string& Name)
@@ -178,6 +208,26 @@ namespace
 		return std::string("| ") + Style.Name + " | " + Looks + " | " + (Style.DryingSpeed > 1.f ? "by the lamp" : "on the line") + " | " + Jars
 			+ " | " + (Style.bFeeds ? "yes" : "no") + " | " + From + " | "
 			+ (Style.bPricesByBud ? "the phone's price, moved for the bud" : "the phone's price as it is") + " |";
+	}
+
+	// What one habit at the door is worth, on the grower's cut's own pushes.
+	void PrintAtTheDoor(const FScenario& First, const FScenario& Second)
+	{
+		std::printf("## Haggling at the door\n\nThe same two weeks with one habit changed (docs/mechanics/16-the-price-at-the-door.md). "
+			"An 11%% short bag is weighed short on purpose and charged at the agreed price. A new price before every yes sets "
+			"each regular's own limit. Haggles and walks are counted over every run, and shown for one.\n\n");
+		for (const FScenario* Scenario : { &First, &Second })
+		{
+			std::printf("**%s**\n\n| Player | Rent 1 paid | Money from sales, both weeks | Sales | Haggles | Walked off | Rent 2 paid |\n"
+				"|---|---|---|---|---|---|---|\n", Scenario->Name);
+			for (const FPlayed& Player : Scenario->Door)
+			{
+				const double Runs = static_cast<double>(Player.Runs);
+				std::printf("| %s | %d of %d | %s | %.1f | %.1f | %.2f | %d of %d |\n", Player.Name.c_str(), Player.PaidRent1, Player.Runs,
+					Money(Median(Player.Both)).c_str(), Player.Sales / Runs, Player.Haggles / Runs, Player.Walked / Runs, Player.PaidRent2, Player.Runs);
+			}
+			std::printf("\n");
+		}
 	}
 
 	void PrintPlayers(const FScenario& Scenario)
@@ -290,6 +340,7 @@ namespace
 		{
 			PrintPlayers(Scenario);
 		}
+		PrintAtTheDoor(Scenarios[0], Scenarios[1]);
 		PrintPricePoints(Ships);
 		std::printf("## What this leaves out\n\n");
 		std::printf("- These are simulated players. They say what the numbers allow, not what a person will find fun.\n");
@@ -520,8 +571,8 @@ int main(int ArgCount, char** Args)
 
 	const int Days = std::atoi(SimTest::FCraftData::Text(Ships.Craft.GameRules, CutPreset, "DemoLengthDays").c_str());
 	std::vector<FScenario> Scenarios;
-	Scenarios.push_back({ "As the slice ships", WorldOf(CutPreset, Ships.Plant, Ships.Craft, Ships.Economy.Setup), {}, {} });
-	Scenarios.push_back({ "All eight on", WorldOf(CutPreset, AllOn.Plant, AllOn.Craft, AllOn.Economy.Setup), {}, {} });
+	Scenarios.push_back({ "As the slice ships", WorldOf(CutPreset, Ships.Plant, Ships.Craft, Ships.Economy.Setup), {}, {}, {} });
+	Scenarios.push_back({ "All eight on", WorldOf(CutPreset, AllOn.Plant, AllOn.Craft, AllOn.Economy.Setup), {}, {}, {} });
 
 	std::vector<std::string> Problems;
 	for (FScenario& Scenario : Scenarios)
@@ -533,6 +584,10 @@ int main(int ArgCount, char** Args)
 		for (const FStyle& Style : TakingDown())
 		{
 			Scenario.TakenDown.push_back(Play(Style, Scenario.World, Days, Runs, Problems));
+		}
+		for (const FStyle& Style : AtTheDoor())
+		{
+			Scenario.Door.push_back(Play(Style, Scenario.World, Days, Runs, Problems));
 		}
 	}
 	if (!Problems.empty())

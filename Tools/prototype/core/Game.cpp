@@ -151,6 +151,7 @@ namespace Proto
 			case ELine::NoAnswer: return "NoAnswer";
 			case ELine::OfferTakes: return "OfferTakes";
 			case ELine::OfferWaits: return "OfferWaits";
+			case ELine::NoExtra: return "NoExtra";
 			default: return ""; // the rest belong to later versions, or to the ending
 			}
 		}
@@ -1112,6 +1113,19 @@ namespace Proto
 			DaySim::ThreadRead(R.Phone, Unread());
 			Saved();
 		}
+		else if (Verb == "reply") // your answer to a push by text: "reply <order> hold|middle|theirs"
+		{
+			const std::string How = WordAt(Words, 2);
+			std::int64_t Id = 0;
+			const EconomySim::FOrder* Order = ReadWhole(WordAt(Words, 1), Id) && Id > 0 && Id < 1000000000 ? EconomySim::FindOrder(R.Economy, static_cast<int>(Id)) : nullptr;
+			if (Order == nullptr || Order->Status != EconomySim::EOrderStatus::PushedByText || (How != "hold" && How != "middle" && How != "theirs"))
+			{
+				Refuse("NoSuchOrder");
+				return true;
+			}
+			AnswerText(Order->Id, How == "hold" ? EconomySim::EHaggleAnswer::Hold
+				: How == "middle" ? EconomySim::EHaggleAnswer::MeetInMiddle : EconomySim::EHaggleAnswer::LetThemHaveIt);
+		}
 		else if (Verb == "accept" || Verb == "decline")
 		{
 			const bool bAccept = Verb == "accept";
@@ -1197,7 +1211,7 @@ namespace Proto
 		}
 		else if (Verb == "offer")
 		{
-			Offer(ReadWhole(WordAt(Words, 1), Number) ? Number : 0);
+			Offer(ReadWhole(WordAt(Words, 1), Number) ? Number : 0, WordAt(Words, 2) == "weighed" && Setup().Rules.bDiscountTries);
 		}
 		else if (Verb == "hold" || Verb == "middle" || (Verb == "theirs" && Setup().Rules.bDiscountTries))
 		{
@@ -1244,7 +1258,7 @@ namespace Proto
 		}
 	}
 
-	void FGame::Offer(std::int64_t Number)
+	void FGame::Offer(std::int64_t Number, bool bWeighed)
 	{
 		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, R.Caller);
 		const FShelfBag* Bag = Number > 0 && Number <= R.BagsNumbered ? FindBag(static_cast<int>(Number)) : nullptr;
@@ -1268,11 +1282,12 @@ namespace Proto
 			Refuse("NoSuchBag");
 			return;
 		}
-		Log(SessionSim::BagOffered(R.Caller, Bag->Number));
+		Log(SessionSim::BagOffered(R.Caller, Bag->Number, bWeighed));
 		const int Held = R.OfferedBag;
 		R.OfferedBag = Bag->Number;
 		EconomySim::FEvents Events;
-		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events);
+		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events,
+			EconomySim::FCharm(), bWeighed ? EconomySim::EBagPrice::ByWeight : EconomySim::EBagPrice::Agreed);
 		if (Result == EconomySim::EOfferResult::BagTooLight)
 		{
 			Refuse("BagTooLight");
@@ -1300,12 +1315,21 @@ namespace Proto
 			return;
 		}
 		Log(SessionSim::HaggleAnswered(R.Caller, How));
-		HaggledFrom = Order->AskPrice; // the phone's price may have changed since they named theirs
+		HaggledFrom = EconomySim::PriceAsked(Setup(), *Order); // the phone's price may have changed since they named theirs
 		EconomySim::FEvents Events;
 		const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), R.Caller, How, Events);
 		Handle(Events);
 		HaggledFrom = 0;
 		SettleBag(Result);
+	}
+
+	void FGame::AnswerText(int OrderId, EconomySim::EHaggleAnswer How)
+	{
+		Log(SessionSim::HaggleAnswered(OrderId, How));
+		EconomySim::FEvents Events;
+		EconomySim::AnswerHaggle(R.Economy, Setup(), OrderId, How, Events);
+		Handle(Events);
+		Saved();
 	}
 
 	void FGame::SettleBag(EconomySim::EOfferResult Result)
@@ -1701,10 +1725,27 @@ namespace Proto
 				Mention.Middle = Order->MiddlePrice;
 				Mention.Price = Order->AskPrice;
 			}
+			if (Event.bByText)
+			{
+				Say(Speaker, Event.MemoryLine, Mention, Event.OrderId); // on the phone, right after your yes
+				break;
+			}
 			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Event.MemoryLine == "AskedTooMuch" ? Event.MemoryLine
 				: EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess"
 				: Event.MemoryLine.rfind("Push_", 0) == 0 ? Event.MemoryLine : Situation, Mention); // a push with a reason has lines of its own
+			break;
+		case EEventType::PushSettled:
+			Card.Price = Event.Amount;
+			Mention.Price = Event.Amount;
+			Mention.Middle = Event.Amount;
+			if (Event.Line != EconomySim::ELine::GotDiscount) // they got what they asked for, and leave it at that
+			{
+				Say(Speaker, Event.Line == EconomySim::ELine::MetInMiddle ? "PushMetInMiddle" : "PushHeldPays", Mention, Event.OrderId);
+			}
+			break;
+		case EEventType::ExtraTurnedDown:
+			Say(Speaker, Situation, Mention);
 			break;
 		case EEventType::SaleCompleted:
 		{
@@ -1725,7 +1766,10 @@ namespace Proto
 			const bool bPaidByWeight = Event.Offer == HaggleSim::EOpenOffer::ThinBag && Event.Line != EconomySim::ELine::HeldPays;
 			if (Event.BagLine != EconomySim::ELine::None && !bPaidByWeight)
 			{
-				Say(Speaker, SituationOf(Event.BagLine), Mention);
+				// Found on their own scale at home, it's a text, from whoever has one for that.
+				const bool bHomeLine = Event.bFoundAtHome && std::any_of(W.Barks.begin(), W.Barks.end(),
+					[&Speaker](const FBarkRow& Row) { return Row.Speaker == Speaker && Row.Situation == "LightBagHome"; });
+				Say(Speaker, bHomeLine ? "LightBagHome" : SituationOf(Event.BagLine), Mention);
 			}
 			RemarkLater(Speaker, Mention, Event.BagLine == EconomySim::ELine::LightBag);
 			BudSold(Event.Grams, Event.Amount);
@@ -1739,6 +1783,11 @@ namespace Proto
 		case EEventType::WalkedAway:
 			End("WalkedAway", Event.Amount);
 			Mention.Price = Event.Amount;
+			if (Event.bByText) // nobody is at the door: they call it off on the phone
+			{
+				Say(Speaker, "PushHeldLeaves", Mention, Event.OrderId);
+				break;
+			}
 			PricedCue(Speaker, "WalkedAway", Event.Package, Event.Amount, 0);
 			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Situation, Mention);
@@ -2137,7 +2186,7 @@ namespace Proto
 		Message.Said = Said;
 		Message.Order = OrderId;
 		Message.Minute = Now();
-		if (Situation == "LightBag" || Situation == "HeavyBag" || Situation.compare(0, 3, "Bud") == 0)
+		if (Situation == "LightBag" || Situation == "LightBagHome" || Situation == "HeavyBag" || Situation.compare(0, 3, "Bud") == 0)
 		{
 			// They weigh it and try it at home, so what they think of it comes a little later.
 			Message.Minute += static_cast<FMinute>(W.Tune("BagTextDelayGameMinutes"));

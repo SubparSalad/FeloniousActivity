@@ -558,7 +558,7 @@ enum class EEconomyOrderStatus : uint8
 	AtDoor,
 	/** They made a counter-offer: hold your price or meet in the middle. */
 	Haggling,
-	/** They want a discount by text, and wait for your answer. Nothing makes one yet. */
+	/** They want a discount by text, right after your yes: answer with Answer Push. Saying nothing until they'd come is holding your price. */
 	PushedByText,
 	/** You offered them a smaller bag by text, and they're thinking about it. */
 	Offered
@@ -613,7 +613,11 @@ enum class EEconomyEventType : uint8
 	/** You texted them a smaller bag than they asked for. Package is that one, Asked Package the one they asked for, Amount its price. */
 	OfferedLess,
 	/** Their answer to it, with the same numbers. Line is OfferTakes (the order is now the smaller bag) or OfferWaits (the order is off). */
-	OfferAnswered
+	OfferAnswered,
+	/** They won't pay for the extra in a fat bag. Line is NoExtra; the bag is still yours. */
+	ExtraTurnedDown,
+	/** You answered a push by text and they're still coming. Amount is the price now. */
+	PushSettled
 };
 
 /** Version 3: how a regular feels about you as they say a line. */
@@ -626,6 +630,18 @@ enum class EEconomyTrustLevel : uint8
 	Wary,
 	/** Well above it: look for DT_Barks "<Situation>_Loyal" first. */
 	Loyal
+};
+
+/** Your answer to a push for a discount, at the door or by text. */
+UENUM(BlueprintType)
+enum class EEconomyHaggleAnswer : uint8
+{
+	/** Keep your price. They may leave, or call a text order off. */
+	Hold,
+	/** Half way between. */
+	MeetInMiddle,
+	/** Their price. */
+	LetThemHaveIt
 };
 
 UENUM(BlueprintType)
@@ -643,7 +659,11 @@ enum class EEconomyOfferResult : uint8
 	AnswerFirst,
 
 	/** The bag is moldy or tainted: its Safety is below the preset's Refuse Below Safety. Refused; nothing changed. */
-	BagMoldy
+	BagMoldy,
+	/** You asked money for the extra and they said no: the bag stays yours and they're still at the door. */
+	TurnedDownExtra,
+	/** A push by text is answered and they're still coming. */
+	Agreed
 };
 
 /** An order as players see it on the phone and at the door. */
@@ -920,6 +940,14 @@ struct FELONIOUSSIM_API FEconomyEvent
 	/** Offered Less and Offer Answered: the size they first asked for, a row name in DT_PackageSizes. None on every other event. */
 	UPROPERTY(BlueprintReadOnly, Category = "Event")
 	FName AskedPackage;
+
+	/** Haggling: this push, or your answer to it, was on the phone, not at the door. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	bool bByText = false;
+
+	/** Sale Completed: the bag didn't show it was thin, and they weighed it at home. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	bool bFoundAtHome = false;
 };
 
 struct FHaggleRulesRow; // Economy/HaggleRows.h

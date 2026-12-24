@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { Robot, open } from './robot.mjs';
 
 const folder = resolve(process.argv[2] || 'Tools/prototype/web');
-const { haggleCard } = await import(pathToFileURL(`${folder}/parts/haggle.js`));
+const { default: haggle, haggleCard, weighedCard } = await import(pathToFileURL(`${folder}/parts/haggle.js`));
 const { PLAYER_VERBS } = await import(pathToFileURL(`${folder}/friends/member.js`));
 const call = await open(folder, 'sim.mjs');
 let now = {}; // the whole view: a reply only brings the parts that changed
@@ -57,6 +57,33 @@ await lookFor(['asks', 'reason'], 30, {});
 await lookFor(['thin'], 30, { offBy: -1 });
 await lookFor(['final'], 30, { harvestEarly: true, price: 1100 });
 
+// The two the price at the door adds: a bag the scale calls off, held out to somebody at the door,
+// and a push that comes by text right after a yes. Each is saved just before the answer.
+const textPush = (view) => view.phone.threads.flatMap((thread) => thread.entries.map((entry) => entry.order)).find((order) => order?.push);
+async function lookForMore(kind, seeds, style) {
+  for (let seed = 1; seed <= seeds && !found[kind]; seed += 1) {
+    const played = await open(folder, 'sim.mjs');
+    const robot = new Robot(played, { style: 'Careful', seed, days: 12, reopen: [] });
+    robot.style = { ...robot.style, ...style };
+    const plain = robot.send.bind(robot);
+    const keep = (extra) => { found[kind] ||= { save: JSON.parse(played('save')).save, view: structuredClone(robot.view), rows: [], seed, ...extra }; };
+    robot.send = (line) => {
+      const [verb, number] = line.split(' ');
+      const held = verb === 'offer' && robot.view.door?.caller?.weighed?.find((entry) => entry.bag === Number(number));
+      if (held && (kind === 'thinBag' ? held.thin : kind === 'fatBag' && !held.thin)) keep({ held });
+      const reply = plain(line);
+      if (verb === 'accept' && reply.ok && kind === 'byText' && textPush(robot.view)) keep({ order: textPush(robot.view) });
+      return reply;
+    };
+    robot.play();
+  }
+  assert.ok(found[kind], `never came to this in ${seeds} runs: ${kind}`);
+}
+await lookForMore('thinBag', 30, { offBy: -0.3 });
+await lookForMore('fatBag', 30, { offBy: 0.5 });
+await lookForMore('byText', 40, {});
+const haggles = ['asks', 'reason', 'thin', 'final']; // the ones at the door with an offer on the table
+
 // Opens a saved haggle, and answers it.
 function answer(kind, line) {
   const opened = ask(`resume ${found[kind].save}`);
@@ -80,7 +107,7 @@ const card = (kind, changed = {}) => {
 
 const tests = {
   'A saved haggle opens as the same haggle'() {
-    for (const kind of Object.keys(found)) {
+    for (const kind of haggles) {
       ask(`resume ${found[kind].save}`);
       const what = ({ door, bags }) => ({ ...door.caller, bag: bags.find((bag) => bag.number === door.caller.bag).grams }); // bags are counted afresh
       assert.deepEqual(what(now), what(found[kind].view), kind);
@@ -98,7 +125,8 @@ const tests = {
     assert.deepEqual(card('asks', { offerCents: askCents - 100, middleCents: askCents }).acts, ['hold', 'theirs']);
   },
   'A friend in the room can press every button too'() {
-    for (const kind of Object.keys(found)) for (const act of card(kind).acts) assert.ok(PLAYER_VERBS.has(act), `${kind}: ${act}`);
+    for (const verb of ['offer', 'reply']) assert.ok(PLAYER_VERBS.has(verb), verb);
+    for (const kind of haggles) for (const act of card(kind).acts) assert.ok(PLAYER_VERBS.has(act), `${kind}: ${act}`);
   },
   'Every button takes the money it says, and the bag'() {
     for (const [kind, line, price] of [['asks', 'middle', 'middleCents'], ['asks', 'theirs', 'offerCents'],
@@ -153,6 +181,59 @@ const tests = {
     };
     assert.ok(!complains('thin', 'theirs'), 'a second complaint after paying by weight');
     if (answer('thin', 'hold').reply.cues.find((cue) => cue.cue === 'CallerLeft').how === 'Sold') assert.ok(complains('thin', 'hold'), 'no complaint after paying in full');
+  },
+  'A second tap right after a card comes up answers nothing'() {
+    const sent = [];
+    const { view } = found.asks;
+    const app = { view, rules, core: { moneyText: String, text: (line) => line.row }, room: { spot: 'door' }, page: { heldBag: 0 }, game: {} };
+    const part = haggle(app);
+    app.game = { haggle: (choice) => sent.push(choice) };
+    assert.ok(part.hand(), 'the card is up');
+    part.acts.theirs();
+    assert.deepEqual(sent, [], 'the same tap, again');
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 450);
+    part.hand(); // drawn again, the same card
+    part.acts.theirs();
+    assert.deepEqual(sent, ['theirs'], 'a tap meant for it');
+  },
+  'A bag the scale calls off has two prices on it, and each takes what it says'() {
+    for (const kind of ['thinBag', 'fatBag']) {
+      const { view, held } = found[kind];
+      const { caller } = view.door;
+      const words = { size: rules.packages.find((size) => size.row === caller.package), bag: view.bags.find((bag) => bag.number === held.bag), fair: rules.fairBagGrams };
+      const html = weighedCard(caller, held, words, { moneyText: (cents) => `$${cents / 100}` });
+      assert.deepEqual([...html.matchAll(/data-act="(\w+)"/g)].map((match) => match[1]), ['agreed', 'weighed'], kind);
+      assert.match(html, kind === 'thinBag' ? /[\d.]+ under/ : /[\d.]+ over/, kind);
+      assert.ok(held.thin ? held.cents < caller.bagPriceCents : held.cents > caller.bagPriceCents, `${kind}: ${held.cents} against ${caller.bagPriceCents}`);
+      for (const [line, price] of [[`offer ${held.bag} weighed`, held.cents], [`offer ${held.bag}`, caller.bagPriceCents]]) {
+        const { reply, view: after, before } = answer(kind, line);
+        const paid = after.jar.cents - before.jar.cents;
+        assert.ok(reply.ok, `${kind}, ${line}: ${reply.why}`);
+        if (paid) assert.equal(paid, price, `${kind}, ${line}: the money`);
+        else assert.ok(after.door.caller && after.bags.some((bag) => bag.number === held.bag), `${kind}, ${line}: no money, so they're still there and so is the bag`);
+        // Turned down, the extra can't be asked for again.
+        if (!paid && kind === 'fatBag' && line.endsWith('weighed') && after.door.caller.status === 'AtDoor') {
+          assert.ok(!after.door.caller.weighed.some((entry) => !entry.thin), 'asked twice');
+          assert.ok(rowsOf(reply).some((row) => /_NoExtra_/.test(row)), `they say no: ${rowsOf(reply)}`);
+        }
+      }
+    }
+  },
+  'A push by text waits on the thread, and each answer sets the price'() {
+    const { order } = found.byText;
+    const { askCents, offerCents, middleCents } = order.push;
+    assert.ok(offerCents < askCents && offerCents <= middleCents && middleCents <= askCents, 'the prices in order');
+    const card = (view) => view.phone.threads.flatMap((thread) => thread.entries.map((entry) => entry.order)).find((other) => other?.id === order.id);
+    for (const [how, price] of [['theirs', offerCents], ['middle', middleCents], ['hold', askCents]]) {
+      const { reply, view } = answer('byText', `reply ${order.id} ${how}`);
+      assert.ok(reply.ok, `${how}: ${reply.why}`);
+      const after = card(view);
+      assert.ok(!after.push, `${how}: still waiting`);
+      if (after.status === 'WalkedAway') assert.equal(how, 'hold', 'only holding can lose the order');
+      else assert.deepEqual([after.status, after.bagPriceCents], ['Accepted', price], how);
+    }
+    const again = ask(`reply ${order.id} theirs`);
+    assert.deepEqual([again.ok, again.why], [false, 'NoSuchOrder'], 'one answer for a push');
   },
   'Letting them have it is no answer when nobody haggles'() {
     ask('new 7 P1');

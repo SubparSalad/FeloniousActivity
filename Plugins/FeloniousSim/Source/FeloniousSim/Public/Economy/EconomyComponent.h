@@ -66,6 +66,18 @@ public:
 	TObjectPtr<UDataTable> TrustEvents;
 
 	/**
+	 * The Demo row of DT_HaggleRules, for customers who push for a discount. Nobody pushes unless the
+	 * Game Rules row has Discount Tries ticked (Phone and GrowersCut do, VersionOne doesn't), so
+	 * leaving it set changes nothing on VersionOne.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Haggling", meta = (RowType = "/Script/FeloniousSim.HaggleRulesRow"))
+	FDataTableRowHandle HaggleRules;
+
+	/** DT_HaggleReasons: what a customer can say to pay less. Needed once Haggle Rules is set. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Haggling", meta = (RequiredAssetDataTags = "RowStructure=/Script/FeloniousSim.HaggleReasonRow"))
+	TObjectPtr<UDataTable> HaggleReasons;
+
+	/**
 	 * For trying a demo version before its Game Rules row exists: loads the customers, bag
 	 * sizes, grades and trust rows of this version on top of the Game Rules row (rent stays
 	 * the preset's). Set 3 with VersionOne to meet regulars who remember. 0 uses the preset's own.
@@ -139,7 +151,7 @@ public:
 	 * server's own (the one the player holds), so its true weight and sealed grade are what the
 	 * customer gets, whatever any player's game says. The handover ability calls this. Server only.
 	 */
-	EEconomyOfferResult OfferSealedBag(int32 OrderId, const CraftSim::FBag& Bag);
+	EEconomyOfferResult OfferSealedBag(int32 OrderId, const CraftSim::FBag& Bag, bool bByWeight = false);
 
 	/**
 	 * Test key: hands over a made-up bag of these grams and grade. In version 3, a Safety below
@@ -148,11 +160,30 @@ public:
 	 * the handover uses Offer Sealed Bag. Server only.
 	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
-	EEconomyOfferResult DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good, float Safety = 100.f);
+	EEconomyOfferResult DebugOfferBag(int32 OrderId, float Grams, EProductGrade Grade = EProductGrade::Good, float Safety = 100.f, bool bByWeight = false);
 
 	/** Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay). Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	EEconomyOfferResult AnswerHaggle(int32 OrderId, bool bHoldPrice);
+
+	/**
+	 * Answers a push for a discount, at the door or by text, with all three answers. A text answer
+	 * comes back as Agreed, or Walked Away if holding lost the order. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
+	EEconomyOfferResult AnswerPush(int32 OrderId, EEconomyHaggleAnswer Answer);
+
+	/**
+	 * Test key: this customer's next push uses this reason (a DT_HaggleReasons row name, such as
+	 * ShortOnCash), whether it's true or not. Returns false for a name that isn't in the tables, or if
+	 * the Game Rules row has no pushes. Server only.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy|Debug")
+	bool DebugForcePush(FName Customer, FName Reason);
+
+	/** Test key: the price, the limit, the seven rolls and the push of this order, as text. Server only. */
+	UFUNCTION(BlueprintCallable, BlueprintPure = false, BlueprintAuthorityOnly, Category = "Economy|Debug")
+	FString DebugDescribeHaggle(int32 OrderId) const;
 
 	/**
 	 * Tells the customer of this order that you've opened the door, so they know you're in: if they
@@ -246,7 +277,7 @@ protected:
 
 private:
 	bool HasServerAuthority() const;
-	EEconomyOfferResult OfferModelBag(int32 OrderId, const EconomySim::FBag& Bag);
+	EEconomyOfferResult OfferModelBag(int32 OrderId, const EconomySim::FBag& Bag, bool bByWeight);
 	bool LoadRows();
 	void Publish(const EconomySim::FEvents& Events);
 	FEconomyEvent ToBlueprintEvent(const EconomySim::FEvent& Event) const;
