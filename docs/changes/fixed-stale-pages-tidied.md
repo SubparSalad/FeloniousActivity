@@ -1,0 +1,1 @@
+Pages that still said finished things were missing are up to date, `Tools/README.md` lists every script, and the seven label pictures nothing showed are gone. What waits for a quiet moment is in [the cleanup choices](../to-review/github-cleanup.md).

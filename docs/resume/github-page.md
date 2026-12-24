@@ -12,6 +12,6 @@ The roadmap and `Tools/status.py` say "Now", "Later" or "Only planned" in plain 
 
 **Open questions for the owner:** the About box and the link preview are only the owner's to set.
 
-**Next 3 actions:** nothing shows the seven label pictures now, so they, their part of `Tools/make-github-pictures.py` and its tests can go in a later clean-up. To take the closet picture again or draw the page like GitHub does, use the scripts in the project's shared files, under `art/github/front-page/`.
+**Next 3 actions:** none. The seven label pictures that nothing showed were taken out on 24 December 2026. To take the closet picture again or draw the page like GitHub does, use the scripts in the project's shared files, under `art/github/front-page/`.
 
 **Risks:** the pictures come from Git LFS, so each visit counts against its monthly allowance.

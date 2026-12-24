@@ -21,7 +21,7 @@ The [marketing plan](https://claude.ai/artifact/8jtiKVuAzsFZWkBs9PPvs7) (private
 
 ## House rules for anything you publish
 
-1. **Say only what's true today.** Today there are tested simulations, written dialogue and a measured room. There's no game to play yet. "Simulated", "written" and "planned" are honest words. "Features" isn't, until it's in a build.
+1. **Say only what's true today.** Today there are tested simulations, written dialogue, a measured room and a private browser version the developer plays. There's nothing public to play yet. "Simulated", "written" and "planned" are honest words. "Features" isn't, until it's in a build.
 2. **Say who does what.** You design, direct and test. Claude, an AI, writes the code and drafted the dialogue and these posts. Every devlog ends with that line, so nobody can "find out".
 3. **Lead with the case, not the product.** A door, a badge and a list of evidence can go anywhere.
 4. **The [content rules](../content-rules.md) apply.** Never post growing advice, even as a joke title. Nobody uses product on screen. Hiding places stay out of pictures.
