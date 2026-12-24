@@ -56,6 +56,12 @@ namespace EconomySim::Regulars
 	// They gave up knocking; the VisitorLeft event just went into OutEvents.
 	void OnGaveUp(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
 
+	// A "bring it" order: you reached their door, MinutesLate after their window closed (0: on time).
+	void OnBroughtIt(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FMinute MinutesLate, FEvents& OutEvents);
+
+	// A "bring it" order you never brought, though they were waiting.
+	void OnNeverBrought(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents);
+
 	// You answered their text. For a decline, the OrderDeclined event just went into OutEvents.
 	void OnAnswered(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, bool bAccept, FEvents& OutEvents);
 

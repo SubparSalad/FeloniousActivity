@@ -18,7 +18,8 @@ namespace EconomySim
 			"FairWeight", "LightBag", "HeavyBag", "OnTime", "Late", "MissedMeeting", "BetterThanUsual",
 			"WorseThanUsual", "PriceBelowUsual", "PriceAboveUsual", "GaveCredit", "RefusedCredit",
 			"SoldBadBatch", "SlowReply", "NoReply", "SentAway",
-			"LikedSample", "DislikedSample"
+			"LikedSample", "DislikedSample",
+			"BroughtLate", "NeverBrought", "LeftTheirDoor"
 		};
 
 		// Trust runs from 0 to 100. A unit, not a balance number.
@@ -208,6 +209,8 @@ namespace EconomySim
 		case ETrustEvent::OnTime:
 		case ETrustEvent::Late:
 		case ETrustEvent::MissedMeeting:
+		case ETrustEvent::BroughtLate:
+		case ETrustEvent::NeverBrought:
 		case ETrustEvent::SlowReply:       // minutes
 		case ETrustEvent::BetterThanUsual:
 		case ETrustEvent::WorseThanUsual:
@@ -660,6 +663,24 @@ namespace EconomySim
 			Record(Economy, Setup, Order.Customer, ETrustEvent::MissedMeeting, Waited, OutEvents);
 		}
 
+		void OnBroughtIt(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FMinute MinutesLate, FEvents& OutEvents)
+		{
+			if (Setup.Trust.bEnabled)
+			{
+				const bool bLate = MinutesLate > 0;
+				Record(Economy, Setup, Order.Customer, bLate ? ETrustEvent::BroughtLate : ETrustEvent::OnTime, bLate ? static_cast<float>(MinutesLate) : 0.f, OutEvents);
+			}
+		}
+
+		void OnNeverBrought(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FEvents& OutEvents)
+		{
+			if (Setup.Trust.bEnabled)
+			{
+				const float Waited = static_cast<float>(std::max<FMinute>(0, Economy.Minute - Order.VisitMinute));
+				Record(Economy, Setup, Order.Customer, ETrustEvent::NeverBrought, Waited, OutEvents);
+			}
+		}
+
 		void OnAnswered(FEconomy& Economy, const FSetup& Setup, const FOrder& Order, bool bAccept, FEvents& OutEvents)
 		{
 			if (!Setup.Trust.bEnabled)
@@ -697,7 +718,7 @@ namespace EconomySim
 		{
 			if (Setup.Trust.bEnabled)
 			{
-				Record(Economy, Setup, Order.Customer, ETrustEvent::SentAway, 0.f, OutEvents);
+				Record(Economy, Setup, Order.Customer, Order.bBringIt ? ETrustEvent::LeftTheirDoor : ETrustEvent::SentAway, 0.f, OutEvents);
 			}
 		}
 
