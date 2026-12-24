@@ -602,9 +602,10 @@ namespace SessionSim
 		return Make(Kind::PotCleared).Text("pot", Pot);
 	}
 
-	FLine Watered(const std::string& Pot, float PotShare)
+	FLine Watered(const std::string& Pot, float PotShare, float Capfuls)
 	{
-		return Make(Kind::Watered).Text("pot", Pot).Real("amount", PotShare);
+		FLine Line = Make(Kind::Watered).Text("pot", Pot).Real("amount", PotShare);
+		return Capfuls > 0.f ? Line.Real("capfuls", Capfuls) : Line;
 	}
 
 	FLine LampSet(const std::string& Pot, const PlantSim::FLamp& Lamp, float HeightAboveSoilCm, bool bOn)

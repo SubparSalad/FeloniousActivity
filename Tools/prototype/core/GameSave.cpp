@@ -295,7 +295,9 @@ namespace Proto
 			Pot.Plant = InPot.Plant;
 			if (Held(SeatSim::EThing::Can))
 			{
-				PlantSim::Water(Pot.Plant, *W.PlantRules, InPot.PouredShare); // a pour in progress counts as poured
+				// A pour in progress counts as poured, with the capful that went into the can.
+				PlantSim::FeedCapfuls(Pot.Plant, *W.PlantRules, R.bCapfulInCan ? 1.f : 0.f);
+				PlantSim::Water(Pot.Plant, *W.PlantRules, InPot.PouredShare);
 			}
 			Pot.LampLightOutput = W.Lamp.LightOutput;
 			Pot.LampBestDistanceCm = W.Lamp.BestDistanceCm;
