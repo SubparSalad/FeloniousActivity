@@ -39,6 +39,16 @@ bash Tools/build-prototype.sh
 
 The test says whether every picture is where its list says and whether the game has all the pictures it asks for. How it looks is for your eyes: open the built page, tap once, and go to the closet.
 
+## Making the table again
+
+```
+~/bl/bin/python Tools/browser-art/table.py ~/art/table
+~/bl/bin/python Tools/browser-art/table_things.py ~/art/table-things
+for h in day dusk night; do python3 Tools/browser-art/pack.py ~/art/table-things/$h table-things-$h --shadow=0.85; done
+```
+
+The first line renders the room and the bare table at day, dusk and night straight into `pictures/` (`table-day.webp`, `table-dusk.webp`, `table-night.webp` and their list `table-room.js`); nothing needs baking. It takes 10 to 20 minutes an hour of the day. The second renders everything on the table, each thing alone with its shadow, for each hour (about an hour and a half in all); the third packs an hour's things into `table-things-<hour>.webp` and its list. Add `draft` for a quick, grainy try, and `draft look` to `table.py` for all three hours side by side with a red block for each thing. The things stand where `table.py`'s `SPOTS` say, which are the places in `table.js` you tap: change one and change the other. A thing that has words on it reports its `faces` (four corners as the camera sees them) in its note, and `tablestage.js` writes on them.
+
 ## Making the title again
 
 ```
@@ -56,6 +66,8 @@ Add `draft look=1` (or 2 or 3) for a quick, grainy try of one of the three compo
 | `rig.py` | The camera, the lights and the paints every place shares. It reads the colors of each hour from `Tools/prototype/web/roomlight.js`, the same file the game reads |
 | `closet.py` | Builds the closet and renders it once for each light alone |
 | `bake.py` | Turns those renders into three pictures for each wall, and the list `closet-walls.js` |
+| `table.py` | Builds the table and the kitchenette behind it and renders them at each hour: three whole pictures and `table-room.js` |
+| `table_things.py` | Renders each thing on the table alone, at each hour: can, baggies, trays, jar, scale, scissors, phone, bag, note |
 | `closet_things.py` | Renders the loose things: pot, soil, can, lamp, soil bag, seeds, jars |
 | `leaves.py` | Renders the leaves and buds the plant is grown from |
 | `pack.py` | Cuts each loose thing out with its own soft shadow and packs them onto one sheet with its list |
@@ -67,6 +79,6 @@ Add `draft look=1` (or 2 or 3) for a quick, grainy try of one of the three compo
 
 ## Adding a place
 
-Copy `closet.py`, build the new place in the same units (one scene unit is 4 mm, and a scene is 360 by 580 units as in `room.js`), and render it to the same view as the closet (`VIEW` in `closet.py`), so that every place lines up with the others. Give it a stage in the game the way `closetstage.js` does, and a stylesheet of its own.
+Copy `closet.py`, build the new place in the same units (one scene unit is 4 mm, and a scene is 360 by 580 units as in `room.js`), and render it to the same view as the closet (`VIEW` in `closet.py`), so that every place lines up with the others. Give it a stage in the game the way `closetstage.js` does, and a stylesheet of its own. A place whose light never moves can be simpler, as the table is: whole pictures for each hour and no WebGL (`table.py`, `tablestage.js`).
 
 The game's start has to stay small, so a place is fetched at the first touch, never before the title: its scene fetches the stage with `import()` inside a handler, the way `closet.js` does. Add the place's new files to the list in `Tools/prototype/build/first-touch.mjs`. The test of how long a phone waits for the game then leaves them out, and `pictures.test.mjs` checks that nothing the start loads pulls them in.
