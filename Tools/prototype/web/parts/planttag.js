@@ -25,6 +25,8 @@ const STAGES = {
 const STRAINS = {
   ShortNotice: 'Sellers of real Northern Lights Auto say about 10 to 13 weeks from seed to ripe.',
   RentParty: 'Real Maui Wowie flowers for about 8 to 11 weeks. One seller says up to 15.',
+  QuietNeighbor: 'Sellers of real Afghan Kush say about 7 to 8 weeks of flowering. One guide says as few as 5.',
+  Bagseed: 'Bagseed is whatever came out of somebody\'s ounce. Nothing about it is on record.',
 };
 
 // What the card says about the plant in this pot. seeds is what each packet says (rules.seeds).

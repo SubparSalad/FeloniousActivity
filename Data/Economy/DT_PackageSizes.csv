@@ -1,6 +1,6 @@
-Name,Version,DisplayName,Grams,StreetPriceUSD,PriceShare,Notes
-Gram,1,a gram,1,12,1,"Single grams cost the most per gram."
-Eighth,1,an eighth,3.5,35,1,"An eighth of an ounce. The most common small bag."
-Quarter,1,a quarter,7,65,1,"A quarter ounce. Lenny's usual."
-Half,2,a half,14,120,0.6,"Half an ounce. Undercover asks for this on a first buy."
-Ounce,4,an ounce,28,220,0.5,"What Plumber fronts in the full demo."
+Name,Version,DisplayName,Grams,StreetPriceUSD,Slice,PriceShare,Notes
+Gram,1,a gram,1,12,,1,"Single grams cost the most per gram."
+Eighth,1,an eighth,3.5,35,,1,"An eighth of an ounce. The most common small bag."
+Quarter,1,a quarter,7,65,,1,"A quarter ounce. Lenny's usual."
+Half,2,a half,14,120,GrowersCut,0.6,"Half an ounce. Undercover asks for this on a first buy."
+Ounce,4,an ounce,28,220,GrowersCut,0.5,"What Plumber fronts in the full demo."

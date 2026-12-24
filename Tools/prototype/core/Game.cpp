@@ -313,6 +313,18 @@ namespace Proto
 			R.Stickers.bCounts = false; // other numbers than the game's own: nothing goes in the book
 			return;
 		}
+		if (Verb == "loose")
+		{
+			// The Sandbox's: which sex the next loose seed turns out to be.
+			const std::string Sex = WordAt(Words, 1);
+			if (R.Stickers.bCounts || (Sex != "male" && Sex != "female"))
+			{
+				Refuse("NotSandbox");
+				return;
+			}
+			R.WantedSex = Sex;
+			return;
+		}
 		if (Verb == "cross")
 		{
 			R.bOwnCross = true;
@@ -615,6 +627,18 @@ namespace Proto
 			}
 			Log(SessionSim::PlantChecked(R.ThePot().Key));
 		}
+		else if (Verb == "breeding")
+		{
+			GiveLooseSeeds();
+		}
+		else if (Verb == "joint")
+		{
+			LookAtJoint();
+		}
+		else if (Verb == "pull")
+		{
+			PullMale();
+		}
 		else if (Verb == "soil")
 		{
 			Why = WhyNotSoil();
@@ -633,7 +657,10 @@ namespace Proto
 				FRunPot& InPot = R.ThePot();
 				InPot.Strain = W.KindOfSeed(Row)->StrainRow;
 				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
-				InPot.Genes = GenesFor(InPot.Strain, Now());
+				const FSeedKind& Kind = *W.KindOfSeed(Row);
+				InPot.Genes = Kind.bMixed ? LooseSeed(Kind) : GenesFor(InPot.Strain, Now());
+				InPot.Line = PlantSim::FPlantLine();
+				InPot.bJointSeen = false;
 				InPot.bPlanted = true;
 				InPot.bWatered = false;
 				R.bCapfulInCan = false; // a capful meant for the last plant doesn't wait for a seedling
@@ -641,6 +668,10 @@ namespace Proto
 				DaySim::SeedPlanted(R.Today);
 				R.Stickers.Planted();
 				Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow));
+				if (Kind.Row == "Bagseed" && !Texted("Plumber_Seeds_01"))
+				{
+					TextScene("Plumber_Seeds_01");
+				}
 				Saved();
 			}
 		}
@@ -703,6 +734,8 @@ namespace Proto
 				R.bCapfulInCan = false;
 				InPot.Plant = PlantSim::FPlant();
 				InPot.Genes = PlantSim::FPlantGenes();
+				InPot.Line = PlantSim::FPlantLine();
+				InPot.bJointSeen = false;
 				Log(SessionSim::PotCleared(InPot.Key));
 				Saved();
 			}
@@ -859,6 +892,8 @@ namespace Proto
 		R.bCapfulInCan = false;
 		InPot.Plant = PlantSim::FPlant();
 		InPot.Genes = PlantSim::FPlantGenes();
+		InPot.Line = PlantSim::FPlantLine();
+		InPot.bJointSeen = false;
 		if (Tray.bOnTable && !(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
 			R.Tray = Tray.Key;
@@ -1465,6 +1500,7 @@ namespace Proto
 				SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 			}
 		}
+		MaleAfterHour();
 		DryHour();
 		Saved();
 	}
@@ -1625,17 +1661,22 @@ namespace Proto
 		switch (Event.Type)
 		{
 		case EEventType::OrderTexted:
-			Say(Speaker, Situation, Mention, Event.OrderId);
+		{
+			// The first order for a bigger bag has words of its own (Economy/BiggerBags.h).
+			const bool bStepUp = Event.MemoryLine.rfind("OrderStepUp_", 0) == 0 && std::any_of(W.Barks.begin(), W.Barks.end(),
+				[&](const FBarkRow& Row) { return Row.Speaker == Speaker && Row.Situation == Event.MemoryLine; });
+			Say(Speaker, bStepUp ? Event.MemoryLine : Situation, Mention, Event.OrderId);
 			break;
+		}
 		case EEventType::OrderDeclined:
-			End("Declined", PriceOf(Event.Package));
+			End("Declined", PriceOf(Event.Customer, Event.Package));
 			if (const FBarkRow* Row = PickBark(Speaker, Situation))
 			{
 				Deliver({ Speaker, Now(), Fill(Row->Name, Row->Line, Mention), 0, false, "" }, true); // the player is looking at this thread
 			}
 			break;
 		case EEventType::OrderExpired:
-			End("Missed", PriceOf(Event.Package));
+			End("Missed", PriceOf(Event.Customer, Event.Package));
 			break;
 		case EEventType::OfferedLess:
 			if (const FBarkRow* Row = PickBark("Player", "OfferLess")) // your own text, in their thread
@@ -1655,7 +1696,7 @@ namespace Proto
 			}
 			else
 			{
-				End("TheyWait", PriceOf(Event.AskedPackage));
+				End("TheyWait", PriceOf(Event.Customer, Event.AskedPackage));
 			}
 			Say(Speaker, Situation, Mention);
 			break;
@@ -1708,7 +1749,7 @@ namespace Proto
 			break;
 		case EEventType::SaleCompleted:
 		{
-			const FCents Asked = HaggledFrom > 0 ? HaggledFrom : Card.Price > 0 ? Card.Price : PriceOf(Event.Package); // before the card ends with what they paid
+			const FCents Asked = HaggledFrom > 0 ? HaggledFrom : Card.Price > 0 ? Card.Price : PriceOf(Event.Customer, Event.Package); // before the card ends with what they paid
 			End("Sold", Event.Amount);
 			Mention.Middle = Event.Amount;
 			Mention.Price = Event.Amount;
@@ -2368,13 +2409,14 @@ namespace Proto
 
 	FCents FGame::AskOf(const FOrderCard& Card) const
 	{
-		return Card.Price > 0 ? Card.Price : PriceOf(Card.Package); // none until you say yes
+		return Card.Price > 0 ? Card.Price : PriceOf(Card.Customer, Card.Package); // none until you say yes
 	}
 
-	FCents FGame::PriceOf(int Package) const
+	// A half or an ounce goes cheaper a gram (Economy/BiggerBags.h), which the selling model knows.
+	FCents FGame::PriceOf(int Customer, int Package) const
 	{
-		return Package >= 0 && Package < static_cast<int>(Setup().PackageSizes.size())
-			? EconomySim::BagPrice(R.Economy.PricePerGram, Setup().PackageSizes[static_cast<std::size_t>(Package)].Grams)
+		return Customer >= 0 && Customer < static_cast<int>(Setup().Customers.size())
+			? EconomySim::AskingPriceFor(R.Economy, Setup(), Customer, Package)
 			: 0;
 	}
 
@@ -2392,11 +2434,12 @@ namespace Proto
 	bool FGame::NothingPending() const
 	{
 		// Every pot: its plant is fine, or it has soil and there is no seed left to put in it.
-		const bool bPotsAreFine = std::all_of(R.Pots.begin(), R.Pots.end(), [this](const FRunPot& InPot)
+		const bool bMale = IsMalePlant(); // ripe or not, there is nothing to cut on him
+		const bool bPotsAreFine = std::all_of(R.Pots.begin(), R.Pots.end(), [this, bMale](const FRunPot& InPot)
 		{
 			const PlantSim::FPlant& Plant = InPot.Plant;
 			return InPot.bPlanted ? Plant.Water >= W.PlantRules->WaterComfortMin && Plant.Stage != PlantSim::EStage::Dead
-					&& Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe && !InPot.HasFlowersToPick()
+					&& (bMale || (Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe)) && !InPot.HasFlowersToPick()
 				: InPot.bSoil && SeedsLeft() == 0;
 		});
 		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
@@ -2459,7 +2502,7 @@ namespace Proto
 	{
 		const auto IsOneOf = [&Verb](std::initializer_list<const char*> Verbs) { return std::find(Verbs.begin(), Verbs.end(), Verb) != Verbs.end(); };
 		const bool bByFeel = (Verb == "pour" || Verb == "lamp") && What != "end";
-		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash" });
+		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash", "joint", "pull" });
 		if (bByFeel || bInCloset)
 		{
 			return R.bClosetOpened && !R.Closet.bDoorOpen ? "ClosetShut" : bInCloset && !RoomIsLit() && !LampIsOn() ? "Dark" : "";
@@ -2529,6 +2572,10 @@ namespace Proto
 
 	std::string FGame::WhyNotCut() const
 	{
+		if (IsMalePlant())
+		{
+			return "IsMale"; // he makes no buds: pull him or leave him
+		}
 		return R.ThePot().bPlanted && PlantSim::CanHarvest(R.ThePot().Plant) ? "" : "NothingToCut";
 	}
 

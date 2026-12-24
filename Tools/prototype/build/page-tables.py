@@ -32,6 +32,10 @@ REPO = Path(__file__).resolve().parents[3]
 KEEP_EVERY_ROW = ("DT_Bills", "DT_CraftItems", "DT_Customers", "DT_Equipment", "DT_PackageSizes", "DT_PlantStrains",
                   "DT_RecipeSteps", "DT_Recipes", "DT_TrustRules")
 NOTES = ("Note", "Notes")  # columns for whoever edits the table
+# What the page plays beyond its presets' own slices: the loose seeds and what Plumber says about them
+# (World.h, BreedingScenes; docs/proposals/your-own-cross.md, steps P1 and P2).
+PAGE_SLICES = {"Breeding"}
+PAGE_SCENES = {"Plumber_JarSeeds", "Plumber_Seeds", "Plumber_Male"}
 
 
 def presets():
@@ -55,6 +59,7 @@ def in_play(text, played):
     """A table without the rows that none of these presets has in play, by PresetRows::InPlay's rule."""
     version = max(int(preset["DemoVersion"]) for preset in played)
     slices = {name.strip() for preset in played for name in preset["Slices"].split("+")} - {""}
+    slices |= PAGE_SLICES
     header, *rows = text.splitlines(keepends=True)
     columns = next(csv.reader([header]))
     if "Version" not in columns:
@@ -62,7 +67,7 @@ def in_play(text, played):
 
     def kept(row):
         cells = dict(zip(columns, next(csv.reader([row]), [])))
-        return int(cells.get("Version") or 0) <= version or cells.get("Slice") in slices
+        return int(cells.get("Version") or 0) <= version or cells.get("Slice") in slices or cells.get("Scene") in PAGE_SCENES
 
     return header + "".join(row for row in rows if kept(row))
 

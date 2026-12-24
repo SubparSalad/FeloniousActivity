@@ -542,6 +542,12 @@ namespace EconomySim
 	// Grams that aren't a real number, or a price too big for any jar, give 0.
 	FCents BagPrice(FCents PricePerGram, float Grams);
 
+	// What a bag of this size of Good bud goes for, to set beside yours. StreetPriceUSD, except where
+	// regulars order bigger bags: a size with a share then goes at that share of the starting price a
+	// gram, which is what a regular pays for it. StreetShare is that share, 1 for every other size.
+	float StreetShare(const FSetup& Setup, int Package);
+	FCents StreetBagPrice(const FSetup& Setup, int Package);
+
 	// The share of the usual price a gram this size goes at for this customer on this day: 1, except for a
 	// bag above their usual size once regulars order bigger bags (Economy/BiggerBags.h). It counts for your
 	// price and for theirs, so the phone keeps its one price a gram.

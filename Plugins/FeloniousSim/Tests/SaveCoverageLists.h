@@ -20,6 +20,7 @@
 #include "Room/SeatModel.h"
 #include "SaveCoverage.h"
 
+#include "Audio/SoundscapeModel.h"
 #include "Case/CaseModel.h"
 #include "Crafting/CraftModel.h"
 #include "Crafting/CraftTrail.h"
@@ -54,6 +55,7 @@
 #include "Investigator/InvestigatorModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Naming/ProductName.h"
+#include "UI/SettingsModel.h"
 #include "Phone/PhoneLog.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
@@ -92,6 +94,7 @@
 #include "Saving/SaveStore.h"
 #include "Nerve/NerveModel.h"
 #include "Storage/StashModel.h"
+#include "Story/LinePicker.h"
 
 // ---------------------------------------------------------------------------
 // Saved
@@ -281,6 +284,18 @@ inline constexpr char HandedOver[] = "a call takes it or gives it back at once, 
 inline constexpr char SaveParts[] = "it is a part of the save code itself";
 
 // Growing
+// Sound is only a look: each PC plays its own from the clock and what just happened, and a
+// loaded game is heard from where it stands (docs/audio/README.md).
+NOT_SAVED(AudioSim::FSound, FromTables)
+NOT_SAVED(AudioSim::FRules, FromTables)
+NOT_SAVED(AudioSim::FCaption, FromTables)
+NOT_SAVED(AudioSim::FSetup, FromTables)
+NOT_SAVED(AudioSim::FMoment, HandedOver, Hour, Weather, Tension, bQuiet, bClosetOpen, bFrontDoorOpen, bFanOn, bCallerAtDoor)
+NOT_SAVED(AudioSim::FLoopState, WorkedOut, Sound, Volume, FadeSeconds)
+NOT_SAVED(AudioSim::FPlay, WorkedOut, Sound, Take, Volume, DelaySeconds)
+NOT_SAVED(AudioSim::FCaptionStack, WorkedOut, Shown)
+NOT_SAVED(AudioSim::FSoundscape, WorkedOut, Data, Rows, On, MusicQuietUntil, Random)
+
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
 NOT_SAVED(DaySim::FWindow, FromTables)
@@ -288,6 +303,13 @@ NOT_SAVED(DaySim::FClosetHour, HandedOver, bLampOn, bRoomLight)
 NOT_SAVED(DaySim::FSecondPacket, FromTables) // that it came is the strain's entry in FSuppliesSave::Seeds
 NOT_SAVED(DaySim::FPot, HandedOver, bPlanted, Plant, LampCm, SeedsLeft) // a look at the pot, made from what the pot's own section saves
 NOT_SAVED(DaySim::FBudStory, WorkedOut, BestScore, ScoreAfter, CareShare, TrimQuality, Cut, Trouble) // told from the batch, which is saved
+NOT_SAVED(StorySim::FLine, FromTables)
+NOT_SAVED(StorySim::FFacts, HandedOver, Package, Visit, WindowStart, WindowEnd, Day, RentDay, Offer, Middle, Price, Rent, PerGram, Grams, RememberedGrams,
+	RememberedMinutes, ProductName)
+NOT_SAVED(StorySim::FMoment, HandedOver, Speaker, Situation, Channel, Feeling, bBeenBefore, bFirstTime, Values)
+NOT_SAVED(StorySim::FSaid, HandedOver, Row, Values) // a text's row and values are saved with the phone log
+NOT_SAVED(StorySim::FSlot, WorkedOut, Token, bCapital)
+NOT_SAVED(StorySim::FLineBook, FromTables, Lines, LastRow) // the rows, and each moment's last one: after a load it may be said once more
 NOT_SAVED(DaySim::FBudPrice, WorkedOut, Usual, Best, Lost, Worth, WorthPerGram) // the story above at the street prices of the tables
 NOT_SAVED(PlantSim::FStrain, FromTables)
 NOT_SAVED(PlantSim::FRules, FromTables)
@@ -379,6 +401,17 @@ NOT_SAVED(LaunderingSim::FSignal, HandedOver, Signal, Minute, Size, AmountCents,
 NOT_SAVED(NameSim::FRefused, FromTables)
 NOT_SAVED(NameSim::FRefusedList, FromTables)
 NOT_SAVED(NameSim::FChecked, WorkedOut, Verdict, Name, RefusedBy)
+
+// The settings screen's rules: what the player changed lives in SG_Settings, a save of its own, never in the run's
+NOT_SAVED(SettingsSim::FSetting, FromTables)
+NOT_SAVED(SettingsSim::FOption, FromTables)
+NOT_SAVED(SettingsSim::FSetup, FromTables)
+NOT_SAVED(SettingsSim::FTuning, "the numbers the widgets hold, the same for every run", ReadBaseSeconds, ReadCharactersPerSecond, SoundCaptionSeconds,
+	ArmedSeconds, KeepSettingsSeconds, HintLearnedAfter, SmallPixels, BodyPixels, CaptionPixels, TitlePixels)
+NOT_SAVED_OTHER(FValues, "the player's settings, which SG_Settings keeps as a map of its own")
+NOT_SAVED_OTHER(FHintsSeen, "hints the player has finished with, which SG_Settings keeps too")
+NOT_SAVED(SettingsSim::FTrial, "a ten second question on this PC, undone if the screen closes", bActive, UndoAt, Before)
+NOT_SAVED(SettingsSim::FHold, "a finger on a button, gone when it lifts", bUsing, bArmed, ArmedUntil, Target, Kind)
 
 // The hallway: everyone's day comes from the run's seed and the clock, and both are saved (sections 1 and 2), so it plans the same way again
 NOT_SAVED(HallwaySim::FPerson, FromTables)

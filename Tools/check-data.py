@@ -457,6 +457,7 @@ TABLES = {
         "DisplayName": ("text",),
         "Grams": ("num", 0.1, 1000),
         "StreetPriceUSD": MONEY,
+        "Slice": SLICE,
         "PriceShare": ("num", 0.05, 1),
         "Notes": MAY_BE_BLANK,
     },
@@ -2569,6 +2570,19 @@ TABLES[SOUNDSCAPE] = {
     "FadeSeconds": ("num", 0, 60),
     "Volume": SHARE,
     "bNeedsPower": ("bool",),
+    "Notes": MAY_BE_BLANK,
+}
+# The sound numbers that aren't one row of the soundscape (Audio/SoundscapeModel.h).
+TABLES["Audio/DT_SoundRules.csv"] = {
+    "Version": VERSION,
+    "LampHumOpenTimes": ("num", 1, 10),
+    "HallwayOpenTimes": ("num", 1, 10),
+    "HushFadeSeconds": ("num", 0, 0.5),
+    "PoliceRadioDelaySeconds": ("num", 0, 10),
+    "KnockLouderAfterSeconds": ("num", 1, 300),
+    "KnockLastSeconds": ("num", 1, 300),
+    "CaptionSeconds": ("num", 0.5, 30),
+    "CaptionLines": ("int", 1, 6),
     "Notes": MAY_BE_BLANK,
 }
 

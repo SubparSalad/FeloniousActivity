@@ -188,6 +188,7 @@ version = 1
 design = ["docs/audio/README.md"]
 numbers = ["Data/Audio"]
 code = ["Audio"]
+tests = ["SoundscapeModelTests.cpp"]
 art = ["SourceArt/Audio", "SourceArt/Characters"]
 unreal = ["MS_PhoneBuzz", "MS_Snip"]
 weeks = "Build week 22"
@@ -214,6 +215,7 @@ version = 1
 design = ["docs/demo/settings-and-accessibility.md"]
 numbers = ["Data/UI"]
 code = ["UI"]
+tests = ["SettingsModelTests.cpp"]
 unreal = ["WBP_Settings"]
 weeks = "Build week 23"
 guide = "docs/guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come"
@@ -249,6 +251,7 @@ version = 1
 design = ["docs/story/demo-story.md", "docs/story/characters.md", "private:story"]
 numbers = ["Data/Story"]
 code = ["Story"]
+tests = ["StoryModelTests.cpp"]
 content = ["docs/story/demo-script.md"]
 unreal = ["DT_Barks"]
 weeks = "Build week 13, when the lines are imported"
@@ -722,14 +725,14 @@ short = "Played in the browser game: a button on the phone when you're short"
 
 [[system]]
 name = "Regulars order bigger bags"
-about = "Fair weight brings a regular back for a bigger bag, at less a gram, and a thin one they notice sends them back a size."
+about = "Fair weight brings a regular back for a bigger bag, at less a gram, and a thin one they notice, or a bigger one you can't fill, sends them back a size."
 stage = "1"
 design = ["docs/proposals/lamps-and-gear.md#regulars-order-bigger-bags"]
 code = ["Economy"]
 tests = ["BiggerBagsTests.cpp", "BiggerBagOrderTests.cpp"]
-coming = ["numbers"]
-next = "The text and the bigger bag on the page, and switching it on"
-short = "Built with its save, and switched off until the page can show it"
+numbers = ["Data/Core/DT_GameRules.csv", "Data/Economy/DT_PackageSizes.csv", "Data/Economy/DT_Customers.csv"]
+next = "Play weeks three to five and see how often an order is too big to fill"
+short = "Playable in the browser game, from day 15"
 
 [[system]]
 name = "The last tenant was you"
