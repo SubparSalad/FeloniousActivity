@@ -69,6 +69,9 @@ const WEEKS = [
   // week leaves a knock, so somebody waits that row's time at the door. Each time it is opened again
   // the game's own row is loaded first, as on a fresh page, and the save has to bring its own back.
   { style: 'Casual', seed: 8, days: 9, reopen: [2, 5], pace: 'Phone' },
+  // Offers a smaller bag whenever it's short, so the three builds and the replay of the log agree on that too.
+  { style: 'Careful', seed: 11, days: 10, reopen: [3, 6], less: true },
+  { style: 'Casual', seed: 12, days: 9, reopen: [4], pace: 'Phone', less: true },
 ];
 const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
@@ -341,8 +344,10 @@ export class Robot {
     if (this.view.phone.unread === 0 && !again) return;
     this.send('phone');
     for (const thread of this.view.phone.threads) if (thread.unread > 0) this.send(`read ${thread.contact}`);
-    for (const order of this.view.orders.filter((entry) => entry.status === 'Texted')) {
-      // Short of what they asked for: this week's player offers the smallest bag instead.
+    for (const texted of this.view.orders.filter((entry) => entry.status === 'Texted')) {
+      // Short of what they asked for: this week's player offers the smallest bag instead. The card
+      // is looked up again, as an offer just made speaks for bud.
+      const order = this.view.orders.find((entry) => entry.id === texted.id) ?? texted;
       if (this.week.less && order.less) this.send(`less ${order.id} ${order.less.at(-1).size}`);
       else this.send(`${this.roll() < this.style.yes ? 'accept' : 'decline'} ${order.id}`);
     }

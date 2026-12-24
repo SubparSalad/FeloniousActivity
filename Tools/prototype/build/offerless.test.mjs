@@ -5,6 +5,8 @@
 // page's own "Not enough bud" (canFill in web/goals.js). Then moments with an offer on them are
 // saved, and each is played on: the text goes out, the answer comes back, and the card says so.
 //
+// Then two texts at once: with the bud offered to one of them, the other can't have it as well.
+//
 // Usage: node offerless.test.mjs [web folder]
 
 import { strict as assert } from 'node:assert';
@@ -22,30 +24,33 @@ assert.ok(ORDER_STATUS.Offered && ORDER_STATUS.TheyWait, 'both new states have w
 
 // ---- Which bags are offered, checked against the page's own counting
 
-const moments = []; // one per order: { seed, style, id, save, order }
 let checked = 0;
+function agrees(view, packages, where) {
+  for (const order of view.orders.filter((one) => one.status === 'Texted')) {
+    const asked = packages.find((size) => size.row === order.package);
+    const fills = (size) => canFill(view, packages, { ...order, package: size.row });
+    const want = fills(asked) ? [] : packages.filter((size) => size.grams < asked.grams && fills(size))
+      .sort((a, b) => b.grams - a.grams).map((size) => size.row);
+    assert.deepEqual((order.less || []).map((bag) => bag.size), want, `${where}: ${asked.row} asked, and the bags offered don't match what's in hand`);
+    checked += 1;
+  }
+}
+
+const moments = []; // one per order: { seed, style, id, save, order }
 for (const style of ['Careful', 'Casual', 'Greedy']) {
   for (let seed = 1; seed <= 8; seed += 1) {
     const played = await open(folder, 'sim.mjs');
-    const robot = new Robot(played, { style, seed, days: 12, reopen: [] });
+    const robot = new Robot(played, { style, seed, days: 12, reopen: [], less: seed % 2 === 0, pace: seed > 4 ? 'Phone' : undefined });
     const plain = robot.send.bind(robot);
     const seen = new Set();
     let packages;
     robot.send = (line) => {
       const reply = plain(line);
       packages ??= robot.rules().packages;
-      for (const order of robot.view.orders.filter((one) => one.status === 'Texted')) {
-        const asked = packages.find((size) => size.row === order.package);
-        const fills = (size) => canFill(robot.view, packages, { ...order, package: size.row });
-        const want = fills(asked) ? [] : packages.filter((size) => size.grams < asked.grams && fills(size))
-          .sort((a, b) => b.grams - a.grams).map((size) => size.row);
-        assert.deepEqual((order.less || []).map((bag) => bag.size), want,
-          `${style} seed ${seed} after "${line}": ${asked.row} asked, and the bags offered don't match what's in hand`);
-        checked += 1;
-        if (order.less && !seen.has(order.id)) {
-          seen.add(order.id);
-          moments.push({ style, seed, id: order.id, order: structuredClone(order), packages, save: JSON.parse(played('save')).save });
-        }
+      agrees(robot.view, packages, `${style} seed ${seed} after "${line}"`);
+      for (const order of robot.view.orders.filter((one) => one.less && !seen.has(one.id))) {
+        seen.add(order.id);
+        moments.push({ style, seed, id: order.id, order: structuredClone(order), packages, save: JSON.parse(played('save')).save });
       }
       return reply;
     };
@@ -100,6 +105,10 @@ for (const moment of moments) {
   assert.ok(mine.mine && /^Player_OfferLess_/.test(mine.line.row), `${where}: your text is in their thread, as yours`);
   assert.equal(game.ask(`less ${id} ${offer.size}`).ok, false, `${where}: one offer an order`);
   assert.equal(game.ask(`accept ${id}`).ok, false, `${where}: no saying yes while they think`);
+  // What they're thinking about is spoken for, so another text can't count on the same bud.
+  const thinking = cardOf(game, contact, id);
+  if (thinking.status === 'Offered') assert.equal(game.view.orders.find((one) => one.id === id).offered, offer.size, `${where}: the card says which bag`);
+  agrees(game.view, packages, `${where}, while they think`);
 
   // Closing the game while they think doesn't change the answer.
   const reopened = cardOf(game, contact, id).status === 'Offered' ? await opened(game.save()) : null;
@@ -119,5 +128,21 @@ for (const moment of moments) {
     assert.ok(!game.view.orders.some((one) => one.id === id), `${where}: and it is off`);
   }
 }
+// Two texts at once: offer one of them less, and the other's bags and "Not enough bud" count that bud.
+let pairs = 0;
+for (const moment of moments) {
+  const game = await opened(moment.save);
+  const other = game.view.orders.find((one) => one.id !== moment.id && one.status === 'Texted');
+  if (!other) continue;
+  const before = (other.less || []).length;
+  assert.ok(game.ask(`less ${moment.id} ${moment.order.less[0].size}`).ok, 'the offer goes out');
+  const after = game.view.orders.find((one) => one.id === other.id);
+  if (game.view.orders.find((one) => one.id === moment.id)?.status !== 'Offered') continue;
+  agrees(game.view, moment.packages, `${moment.style} seed ${moment.seed}, two texts`);
+  assert.ok((after.less || []).length <= before || !canFill(game.view, moment.packages, after), 'offered bud is not counted twice');
+  pairs += 1;
+}
+assert.ok(pairs > 0, 'no moment had two texts waiting, so nothing checked the spoken-for bud');
+
 assert.ok(answers.takes > 0 && answers.waits > 0, `both answers come up: ${JSON.stringify(answers)}`);
-console.log(`  ${checked} waiting texts agreed with "Not enough bud"; ${moments.length} offers made: ${answers.takes} taken, ${answers.waits} waited.`);
+console.log(`  ${checked} waiting texts agreed with "Not enough bud"; ${moments.length} offers made: ${answers.takes} taken, ${answers.waits} waited; ${pairs} with a second text open.`);

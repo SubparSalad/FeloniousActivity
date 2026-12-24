@@ -180,8 +180,9 @@ export function createPhone(game) {
     const usable = (button) => button.getClientRects().length > 0 && !button.disabled;
     const elsewhere = on && on !== document.body && !(root.contains(on) && !usable(on));
     if (elsewhere && !pickedUp) return;
-    // An order to answer, then a text to open, then the next unread one, then putting it down.
-    const best = ['[data-at="page"] .btn.primary', '[data-at="page"] .notice', '.next-text', '[data-act="down"]']
+    // The smaller bags when they're showing (a second Enter must not say yes to the full one), then an
+    // order to answer, then a text to open, then the next unread one, then putting it down.
+    const best = ['[data-at="page"] [data-act="offer-bag"]', '[data-at="page"] .btn.primary', '[data-at="page"] .notice', '.next-text', '[data-act="down"]']
       .map((selector) => root.querySelector(selector)).find((button) => button && usable(button));
     if (best) best.focus({ preventScroll: true });
   }
@@ -242,7 +243,7 @@ export function createPhone(game) {
     }
     if (act === 'decline') game.send(`decline ${button.dataset.id}`);
     // The sizes come up where the finger is, so the second tap of a double tap must not pick one.
-    if (act === 'offer-less') { offering = Number(button.dataset.id); openedAt = performance.now(); }
+    if (act === 'offer-less') { offering = Number(button.dataset.id); openedAt = performance.now(); button.blur(); }
     if (act === 'offer-bag') game.send(`less ${button.dataset.id} ${button.dataset.size}`);
     draw(answers);
     keepKeyboard();

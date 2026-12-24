@@ -2567,11 +2567,14 @@ namespace Proto
 		for (const EconomySim::FOrder& Other : R.Economy.Orders)
 		{
 			// The bag being haggled over is already the haggler's: neither it nor their order is counted.
-			const bool bPromised = Other.Status == EconomySim::EOrderStatus::Accepted || Other.Status == EconomySim::EOrderStatus::PushedByText
+			// The smaller bag somebody is still thinking about is spoken for: they may well say yes.
+			const bool bThinking = Other.Status == EconomySim::EOrderStatus::Offered;
+			const bool bPromised = bThinking || Other.Status == EconomySim::EOrderStatus::Accepted || Other.Status == EconomySim::EOrderStatus::PushedByText
 				|| Other.Status == EconomySim::EOrderStatus::AtDoor;
-			if (bPromised && Other.Package >= 0 && Other.Package < static_cast<int>(Sizes.size()))
+			const int Package = bThinking ? Other.Offer.Offered : Other.Package;
+			if (bPromised && Package >= 0 && Package < static_cast<int>(Sizes.size()))
 			{
-				Promised.push_back(Sizes[static_cast<std::size_t>(Other.Package)].Grams);
+				Promised.push_back(Sizes[static_cast<std::size_t>(Package)].Grams);
 			}
 		}
 
