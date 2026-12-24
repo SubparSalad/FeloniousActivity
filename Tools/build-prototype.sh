@@ -77,6 +77,10 @@ rm -f "$OUT"/line.js "$OUT"/line.css "$OUT"/jars.js "$OUT"/jars.css "$OUT"/hands
 cp "$CORE"/*.js "$MADE"/*.mjs "$OUT/"
 # The page that walks through a playtest, which the PC's report uses too.
 cp "$REPO_ROOT/Tools/playtest/walk/walk.js" "$REPO_ROOT/Tools/playtest/walk/walk.css" "$OUT/"
+# The list of the screens and features that plug themselves in (web/registry.js).
+if [[ -d "$OUT/parts" ]]; then
+  python3 "$REPO_ROOT/Tools/prototype/build/parts.py" "$OUT"
+fi
 # A phone is told about every script at once, instead of finding each after the last.
 if [[ -f "$OUT/index.html" ]]; then
   python3 "$REPO_ROOT/Tools/prototype/build/preload.py" "$OUT"
