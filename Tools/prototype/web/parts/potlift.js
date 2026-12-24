@@ -58,7 +58,8 @@ export default function potlift(app) {
           const { view, page } = ui;
           const things = scene.things(ui) || [];
           if (!view.closet.opened || page.held || page.pouring || !heft(view.pot)) return things;
-          return [...things, { id: 'lift', name: 'Pot', box: [166, 526, 48, 36], chipAt: [190, 556], verb: 'Lift', mode: 'tap', onTap: () => app.game.liftPot() }];
+          const x = 190 + (view.potDx || 0); // under the pot in hand
+          return [...things, { id: 'lift', name: 'Pot', box: [x - 24, 526, 48, 36], chipAt: [x, 556], verb: 'Lift', mode: 'tap', onTap: () => app.game.liftPot() }];
         },
       }),
     },

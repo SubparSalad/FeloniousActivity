@@ -48,3 +48,11 @@ Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md).
 - **Where a lamp stops:** on top of the tallest plant in the closet, whichever lamp it is. The other way: each lamp stops on the plants under it only.
 - **The morning's words:** one line, about the plant that needs you most (a dry one before a ripe one, any plant before an empty pot). "Burned" and "stretching" compare with the worst plant of the day before, so a small new burn on a second plant can go unsaid. The other way: notes kept for every pot, which adds saved values.
 - **Getting the gear:** until the shop (step 9) only the Sandbox hands it out.
+
+## Picks made while putting two pots on the page (step 7)
+
+- **Which pot the screens show:** the one you last tapped. The close-ups, the name stake and the lift follow it. The other way: each screen has its own buttons to flip between pots.
+- **The watering can** stands left of both pots when there are two, where the second pot would hide it. The other way: the can stays put and the second pot goes on the right.
+- **One name stake,** in the pot you last tapped. A stake in every pot doesn't fit: the second one's label would be off the closet's left edge. The other way: smaller labels on every pot.
+- **The third pot comes later,** in its own change, because the shelf and box have to move out of its place first.
+

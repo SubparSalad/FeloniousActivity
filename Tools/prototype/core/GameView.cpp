@@ -164,6 +164,10 @@ namespace Proto
 				Json.Fixed("amberShare", Look.AmberShare, LookPlaces).Fixed("hairShare", Look.BrownHairShare, LookPlaces);
 				Json.Int("budSeed", static_cast<int>((Shape ^ static_cast<std::uint32_t>(R.Seed)) & 0xffffffu));
 			}
+			if (HasLooseSeeds() && InPot.bPlanted && InPot.Genes.bSeeded)
+			{
+				Json.Str("seeded", PlantSim::SeedRipeness(InPot.Genes, InPot.Plant, *W.GeneticsRules) >= 1.f ? "dark" : "pale");
+			}
 			if (JointShows(Index))
 			{
 				Json.Object("joint").Bool("male", bMale).Bool("open", bMale && InPot.Plant.FlowerProgress >= W.GeneticsRules->PollenFromFlowerProgress)
@@ -445,7 +449,16 @@ namespace Proto
 		}
 
 		Part("naming", FJson().Object().Bool("open", R.bNaming).Bool("refused", R.bNameRefused).Close().Text());
-		Part("trim", FJson().Object().Bool("open", Held(SeatSim::EThing::Trim)).Close().Text());
+		{
+			FJson Trimming;
+			Trimming.Object().Bool("open", Held(SeatSim::EThing::Trim));
+			// Whose plant the scissors are on, where there is more than one pot.
+			if (R.Pots.size() > 1)
+			{
+				Trimming.Str("pot", R.Pots[static_cast<std::size_t>(R.TrimPot)].Key);
+			}
+			Part("trim", Trimming.Close().Text());
+		}
 		if (bShared) // a game alone is answered as it always was
 		{
 			Part("room", RoomJson());
@@ -490,6 +503,12 @@ namespace Proto
 			}
 			Part("lamps", Lamps.Close().Text());
 		}
+		else
+		{
+			// Said when there is one too: the page keeps what it was last told, and the second pot may be gone.
+			Part("pots", "null");
+			Part("lamps", "null");
+		}
 
 		Part("book", R.Stickers.BookJson(W.Jobs));
 
@@ -507,6 +526,15 @@ namespace Proto
 			for (const auto& [Key, Line] : { std::pair<const char*, const FSpoken*>("moneyLine", &R.Summary.Money), std::pair<const char*, const FSpoken*>("plantLine", &R.Summary.Plant) })
 			{
 				Json.Raw(Key, Line->Row.empty() ? "null" : SpokenJson(*Line));
+			}
+			if (!R.SeededNews.empty())
+			{
+				Json.Object("pollen").Array("pots");
+				for (const std::string& Key : R.SeededNews)
+				{
+					Json.StrItem(Key);
+				}
+				Json.Close().Raw("line", R.Summary.Pollen.Row.empty() ? "null" : SpokenJson(R.Summary.Pollen)).Close();
 			}
 			Json.Array("harvests");
 			for (const std::vector<FSpoken>& Lines : R.Summary.Harvests)

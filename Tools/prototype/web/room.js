@@ -200,7 +200,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       return { text: thing.reason, kind: 'blocked' };
     }
     // The thing the goal strip points at keeps its word, whatever the hints setting says.
-    if (thing.verb && !thing.reason && (settings.showsHint(thing.hintKey || thing.id) || thing.id === state.ui.page.wanted)) {
+    if (thing.verb && !thing.reason && (settings.showsHint(thing.hintKey || thing.id) || (thing.alias || thing.id) === state.ui.page.wanted)) {
       return { text: thing.verb, kind: 'go', hint: thing.warning || null };
     }
     // Hints may be off, but a warning about what you would miss always shows.
@@ -257,7 +257,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         }
         return;
       }
-      const wanted = chip.kind !== 'blocked' && thing.id === state.ui.page.wanted;
+      const wanted = chip.kind !== 'blocked' && (thing.alias || thing.id) === state.ui.page.wanted;
       const g = el('g', { class: `chip ${chip.kind === 'blocked' ? 'blocked' : ''}${wanted ? ' wanted' : ''}` }, layer);
       const rect = el('rect', { rx: size * 0.75 }, g);
       const label = el('text', { 'font-size': size, 'dominant-baseline': 'central' }, g);
@@ -444,6 +444,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
 
   function refuse(thing) {
     state.reasons.set(thing.id, performance.now() + REASON_MS);
+    if (thing.onRefused) thing.onRefused(); // a second pot with nothing to do to it is still taken in hand
     if (onUse) onUse('refused', thing);
     refresh();
     setTimeout(refresh, REASON_MS + 30);

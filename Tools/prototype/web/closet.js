@@ -11,6 +11,7 @@ import { LIGHT_DEFS, PX_PER_CM, drawLamp, drawLight, drawPlant, drawPot, lampY }
 import * as art from './art.js';
 import { painter } from './dom.js';
 import { reasonText, seedsLeft } from './words.js';
+import { potDx, potsOf, tallestCm } from './pots.js';
 
 const SOIL = { x: 190, y: 424 };   // the middle of the soil: the plant grows from here
 const LIGHT_HANDLE_Y = 190;        // a lamp hung high can be grabbed by its light, down to here
@@ -29,6 +30,8 @@ const BOX_Y = 446;
 // The pot's words hang under this line, clear of the can and the plant food on the floor: over them,
 // a tap meant for the can started cutting the plant. A second line or bigger text grows downward.
 const CHIP_UNDER = 504;
+// Where the can stands once there is a second pot: on the floor outside, left of the door frame.
+export const CAN_OUT = 58;
 
 // The core calls a pot with any plant in it taken. A dead one isn't growing: it has to come out.
 const takenText = (pot) => reasonText(pot.stage === 'Dead' ? 'DeadPlant' : 'AlreadyPlanted');
@@ -77,31 +80,47 @@ export function createCloset(game) {
   let last = null;
   const again = () => { if (last) scene.update(last.root, last.ui); };
   const stage = renderedCloset(again);
-  let topY = 0;
+  const tops = {};   // each pot's plant's top, as it was last drawn
   let grab = null;   // the lamp's height when the drag began
 
   const things = {
-    pot: (ui) => {
+    // One of these for each pot. Its id never changes with what is in hand, so a pour or a held key stays on
+    // it. The one in hand also answers to 'pot' (alias), which is what the goal strip and parts/ look for.
+    pot: (ui, one, several) => {
       const { view, page } = ui;
-      const pot = view.pot;
-      const top = Math.min(SOIL.y - 8, SOIL.y + topY);
-      const base = { id: 'pot', name: pot.planted ? 'Plant' : 'Pot', box: [146, 416, 88, 70], chipAt: [SOIL.x, 512], chipUnder: CHIP_UNDER, mode: 'tap' };
-      if (page.held === 'soil') return { ...base, verb: 'Fill the pot', reason: reasonText(view.can.soil), hintKey: 'fill', onTap: () => game.fillPot() };
-      if (page.held === 'seeds') return { ...base, verb: 'Plant a seed', reason: view.can.seed === 'AlreadyPlanted' ? takenText(pot) : reasonText(view.can.seed), hintKey: 'seed', onTap: () => game.plantSeed() };
+      const { pot, can } = one;
+      const x = SOIL.x + potDx(one);
+      const topY = tops[one.key] || 0;
+      // The plant's top in the closet's own units. The pictures say it that way already; the drawing says
+      // how far above the soil.
+      const top = Math.min(SOIL.y - 8, stage.shown ? topY || SOIL.y : SOIL.y + topY);
+      // Side by side, each pot keeps to its own strip of floor.
+      const half = several ? 35 : 44;
+      const tap = () => game.focusPot(one.key);
+      const base = {
+        id: 'pot', ...(several ? { id: `pot-${one.key}`, alias: view.potKey === one.key ? 'pot' : undefined } : {}), potKey: one.key, name: `${pot.planted ? 'Plant' : 'Pot'}${several ? ` ${one.key.slice(3)}` : ''}`,
+        box: [x - half, 416, half * 2, 70], chipAt: [x, 512], chipUnder: CHIP_UNDER, mode: 'tap',
+      };
+      const tall = [x - (several ? half : 62), top, (several ? half : 62) * 2, 486 - top];
+      const on = (verb) => () => { tap(); verb(); };
+      if (page.held === 'soil') return { ...base, verb: 'Fill the pot', reason: reasonText(can.soil), hintKey: 'fill', onTap: on(() => game.fillPot()) };
+      if (page.held === 'seeds') return { ...base, verb: 'Plant a seed', reason: can.seed === 'AlreadyPlanted' ? takenText(pot) : reasonText(can.seed), hintKey: 'seed', onTap: on(() => game.plantSeed()) };
       if (page.held === 'can') {
         return {
-          ...base, box: [128, 396, 124, 92], mode: 'pour', verb: page.toggles ? 'Press to pour' : 'Hold to pour', stopVerb: page.toggles ? 'Press to stop' : 'Pouring', hintKey: 'pour',
-          reason: reasonText(view.can.pour), onStart: () => game.pourStart(), onTick: (ms) => game.pour(ms), onEnd: () => game.pourEnd(),
+          ...base, box: several ? [x - half, 396, half * 2, 92] : [128, 396, 124, 92], mode: 'pour', verb: page.toggles ? 'Press to pour' : 'Hold to pour', stopVerb: page.toggles ? 'Press to stop' : 'Pouring', hintKey: 'pour',
+          reason: reasonText(can.pour), onStart: on(() => game.pourStart()), onTick: (ms) => game.pour(ms), onEnd: () => game.pourEnd(),
         };
       }
-      if (pot.stage === 'Dead') return { ...base, box: [128, top, 124, 486 - top], verb: 'Clear it out', reason: reasonText(view.can.clear), hintKey: 'clear', onTap: () => game.clearPot() };
+      if (pot.stage === 'Dead') return { ...base, box: tall, verb: 'Clear it out', reason: reasonText(can.clear), hintKey: 'clear', onTap: on(() => game.clearPot()) };
       if (pot.harvest !== 'no') {
         const words = { early: 'Harvest (early)', ready: 'Harvest', late: 'Harvest (late)' };
-        return { ...base, box: [128, top, 124, 486 - top], verb: words[pot.harvest], reason: reasonText(view.can.cut), hintKey: 'harvest', onTap: () => game.cut() };
+        return { ...base, box: tall, verb: words[pot.harvest], reason: reasonText(can.cut), hintKey: 'harvest', onTap: on(() => game.cut()) };
       }
-      if (!pot.soil) return { ...base, verb: '', reason: 'Needs soil first' };
-      if (!pot.planted) return { ...base, verb: '', reason: 'Needs a seed' };
-      return { ...base, verb: '', reason: 'Bring the watering can' };
+      // Nothing to do to it: a tap still makes it the pot in hand, for the screens that look at one.
+      const idle = several ? { ...base, onRefused: tap } : base; // room.js: a tap on it only says why
+      if (!pot.soil) return { ...idle, verb: '', reason: 'Needs soil first' };
+      if (!pot.planted) return { ...idle, verb: '', reason: 'Needs a seed' };
+      return { ...idle, verb: '', reason: 'Bring the watering can' };
     },
 
     lamp: (ui) => {
@@ -180,14 +199,20 @@ export function createCloset(game) {
       const drawnPlant = root.querySelector('[data-part="plant"]');
       if (drawnPlant && drawnPlant.classList.contains('plant-sway') === stage.shown) drawnPlant.classList.toggle('plant-sway', !stage.shown);
 
+      const pots = potsOf(view);
+      const dx = view.potDx || 0;
       if (stage.shown) {
-        topY = pot.planted ? stage.topY() : 0;
+        for (const one of pots) tops[one.key] = one.pot.planted ? stage.topY(one.key) : 0;
+        const topY = (pot.planted && tops[view.potKey || 'Pot1']) || 0;
         for (const gone of ['wall', 'spill', 'frame', 'light', 'fittings', 'shelf', 'lamp', 'can', 'door', 'pot', 'hand']) paint(root, gone, 'pictures', () => '');
         paint(root, 'clock', ['pictures', view.clock.minute], () => clockHands(view.clock.minute));
-        paint(root, 'plant', ['pictures', topY, page.stageGlow, page.grew], () => {
+        paint(root, 'plant', ['pictures', topY, dx, page.stageGlow, page.grew], () => {
           if (!pot.planted) return '';
-          if (page.grew) return `${page.grew.glints ? sparkles(topY) : ''}${page.grew.grewCm ? `<text class="grew-tag" x="46" y="${(topY - 2).toFixed(1)}">+${page.grew.grewCm} cm</text>` : ''}`;
-          return page.stageGlow ? sparkles(topY) : '';
+          // Over the plant in hand. Both count up from the soil, and the pictures give its top from the closet's.
+          const up = topY - SOIL.y;
+          const over = page.grew ? `${page.grew.glints ? sparkles(up) : ''}${page.grew.grewCm ? `<text class="grew-tag" x="46" y="${(up - 2).toFixed(1)}">+${page.grew.grewCm} cm</text>` : ''}`
+            : page.stageGlow ? sparkles(up) : '';
+          return dx ? `<g transform="translate(${dx} 0)">${over}</g>` : over;
         });
         return;
       }
@@ -206,22 +231,27 @@ export function createCloset(game) {
         <rect x="266" y="${BOX_Y}" width="72" height="${FLOOR - BOX_Y}" fill="#8a7455" stroke="#a88f6b"/>
         <path d="M302 ${BOX_Y} V${FLOOR}" stroke="#a88f6b" stroke-width="5" stroke-opacity="0.5"/>`);
       paint(root, 'clock', view.clock.minute, () => art.clock(view.clock.minute));
-      paint(root, 'plant', [pot.stage, pot.size, pot.heightCm, pot.budFill, pot.droop, pot.yellowing, pot.tipBurn, pot.legginess, pot.maleFlowers, pot.malesOpen, pot.waitingForNight, page.sprout, page.stageGlow, page.grew], () => {
-        if (!pot.planted) { topY = 0; return ''; }
-        const drawn = drawPlant(pot);
-        topY = drawn.topY;
-        if (page.sprout) return `<g class="sprout-pop">${drawn.svg}</g>`;
-        if (page.grew) { // overnight, from last night's height to this one, with the difference beside it
+      const beside = (one, svg) => (potDx(one) && svg ? `<g transform="translate(${potDx(one)} 0)">${svg}</g>` : svg);
+      const looks = pots.map(({ key, pot: each }) => [key, each.stage, each.size, each.heightCm, each.budFill, each.droop, each.yellowing, each.tipBurn, each.legginess, each.maleFlowers, each.malesOpen, each.waitingForNight]);
+      paint(root, 'plant', [looks, page.pot, page.sprout, page.stageGlow, page.grew], () => pots.map((one) => {
+        tops[one.key] = 0;
+        if (!one.pot.planted) return '';
+        const drawn = drawPlant(one.pot);
+        tops[one.key] = drawn.topY;
+        const mine = !view.potKey || view.potKey === one.key;
+        if (page.sprout && mine) return beside(one, `<g class="sprout-pop">${drawn.svg}</g>`);
+        if (page.grew && mine) { // overnight, from last night's height to this one, with the difference beside it
           const { from, grewCm, glints } = page.grew;
-          return `<g class="grow-up" style="--from:${from.toFixed(3)}">${drawn.svg}</g>${glints ? sparkles(topY) : ''}${grewCm ? `<text class="grew-tag" x="46" y="${(topY - 2).toFixed(1)}">+${grewCm} cm</text>` : ''}`;
+          return beside(one, `<g class="grow-up" style="--from:${from.toFixed(3)}">${drawn.svg}</g>${glints ? sparkles(drawn.topY) : ''}${grewCm ? `<text class="grew-tag" x="46" y="${(drawn.topY - 2).toFixed(1)}">+${grewCm} cm</text>` : ''}`);
         }
-        return page.stageGlow ? `<g class="stage-pop">${drawn.svg}</g>${sparkles(topY)}` : drawn.svg;
-      });
-      paint(root, 'light', [lamp, topY], () => drawLight(lamp, topY));
+        return beside(one, page.stageGlow && mine ? `<g class="stage-pop">${drawn.svg}</g>${sparkles(drawn.topY)}` : drawn.svg);
+      }).join(''));
+      const tallest = Math.min(0, ...Object.values(tops));
+      paint(root, 'light', [lamp, tallest], () => drawLight(lamp, tallest));
       paint(root, 'lamp', [lamp.heightCm, lamp.on], () => drawLamp(lamp, CEILING - SOIL.y));
-      paint(root, 'pot', [pot.soil, pot.planted, Math.round(pot.soilWater * 50), pot.rootsSoaked, pot.dripping, pot.stage === 'Seed'], () => drawPot({
-        hasSoil: pot.soil, planted: pot.stage === 'Seed', water: pot.soilWater, soaked: pot.rootsSoaked, dripping: pot.dripping, puddle: pot.dripping ? 0.7 : pot.rootsSoaked ? 0.4 : 0,
-      }));
+      paint(root, 'pot', pots.map(({ key, pot: each }) => [key, each.soil, each.planted, Math.round(each.soilWater * 50), each.rootsSoaked, each.dripping, each.stage === 'Seed']), () => pots.map((one) => beside(one, drawPot({
+        hasSoil: one.pot.soil, planted: one.pot.stage === 'Seed', water: one.pot.soilWater, soaked: one.pot.rootsSoaked, dripping: one.pot.dripping, puddle: one.pot.dripping ? 0.7 : one.pot.rootsSoaked ? 0.4 : 0,
+      }))).join(''));
       paint(root, 'spill', view.closet.opened, () => (view.closet.opened
         ? `<path d="M96 ${FLOOR} L342 ${FLOOR} L400 720 L20 720 Z" fill="#ffd98a" fill-opacity="0.1"/>`
         : `<path d="M100 ${FLOOR} L338 ${FLOOR} L356 540 L82 540 Z" fill="#ffd98a" fill-opacity="0.07"/>`));
@@ -232,12 +262,14 @@ export function createCloset(game) {
         ${page.held === 'soil' ? '' : `<g transform="translate(286 ${SHELF_Y})"><g${wiggle('FillPot')}>${art.soilBag()}</g></g>`}
         ${page.held === 'seeds' ? '' : `<g transform="translate(325 ${SHELF_Y})"><g${wiggle('PlantSeed')}>${art.seedPacket(seedsLeft(view))}</g></g>`}
         ${jar ? `<g transform="translate(302 ${BOX_Y})">${art.jar(jar.grams)}</g>` : ''}`);
-      paint(root, 'can', [page.held === 'can', page.canAt, page.nudge], () => (page.canAt === 'closet' && page.held !== 'can'
-        ? `<g transform="translate(116 ${FLOOR + 4}) scale(-1 1)"><g${wiggle('FirstWatering')}>${art.can()}</g></g>` : ''));
-      paint(root, 'hand', [page.pouring, page.held === 'can'], () => {
+      const canX = pots.length > 1 ? CAN_OUT : 116; // a second pot stands where the can did
+      paint(root, 'can', [page.held === 'can', page.canAt, page.nudge, canX], () => (page.canAt === 'closet' && page.held !== 'can'
+        ? `<g transform="translate(${canX} ${FLOOR + 4}) scale(-1 1)"><g${wiggle('FirstWatering')}>${art.can()}</g></g>` : ''));
+      paint(root, 'hand', [page.pouring, page.held === 'can', dx], () => {
         if (page.held !== 'can' || !page.pouring) return '';
-        return `<g transform="translate(${SOIL.x + 62} ${SOIL.y - 54})">${art.can(-38)}</g>
-          <path class="pour-stream" d="M${SOIL.x + 25} ${SOIL.y - 52} C${SOIL.x + 14} ${SOIL.y - 52} ${SOIL.x + 7} ${SOIL.y - 30} ${SOIL.x + 6} ${SOIL.y + 2}" fill="none" stroke="#9ccdf0" stroke-width="4" stroke-linecap="round"/>`;
+        const x = SOIL.x + dx;
+        return `<g transform="translate(${x + 62} ${SOIL.y - 54})">${art.can(-38)}</g>
+          <path class="pour-stream" d="M${x + 25} ${SOIL.y - 52} C${x + 14} ${SOIL.y - 52} ${x + 7} ${SOIL.y - 30} ${x + 6} ${SOIL.y + 2}" fill="none" stroke="#9ccdf0" stroke-width="4" stroke-linecap="round"/>`;
       });
       paint(root, 'door', [view.closet.opened, page.nudge === 'OpenCloset'], () => (view.closet.opened
         ? '<path d="M342 26 L372 6 L372 530 L342 492 Z" fill="#4b525d" stroke="#6f7784"/><circle cx="364" cy="272" r="4" fill="#c3cad4"/>'
@@ -254,12 +286,18 @@ export function createCloset(game) {
         return [{ id: 'closet-door', name: 'Closet door', box: [96, CEILING, 246, FLOOR - CEILING], chipAt: [140, 250], verb: 'Open', mode: 'tap', onTap: () => game.openCloset() }];
       }
       // The lamp hangs in front: a plant that has grown past it can't be in the way of moving it.
-      const list = [things.pot(ui), things.lamp(ui)];
+      const pots = potsOf(view);
+      const several = pots.length > 1;
+      const list = [...pots.map((one) => things.pot(ui, one, several)), things.lamp(ui)];
       const free = !page.pouring;
-      if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: [250, SHELF_Y - 58, 50, 58], chipAt: [284, SHELF_Y - 62], verb: 'Pick up', reason: view.pot.soil ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
-      if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: [310, SHELF_Y - 36, 32, 40], chipAt: [322, SHELF_Y + 34], dotAt: [326, SHELF_Y - 44], verb: 'Pick up', reason: view.pot.planted ? takenText(view.pot) : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', showReason: !view.pot.planted && view.pot.seeds < 1, mode: 'tap', onTap: () => game.pickUp('seeds') });
+      // The bag and the packet are worth picking up while any pot can take them.
+      const full = pots.every((one) => one.pot.soil);
+      const planted = pots.every((one) => one.pot.planted);
+      if (free && page.held !== 'soil') list.push({ id: 'soil', name: 'Soil bag', box: [250, SHELF_Y - 58, 50, 58], chipAt: [284, SHELF_Y - 62], verb: 'Pick up', reason: full ? reasonText('HasSoil') : '', mode: 'tap', onTap: () => game.pickUp('soil') });
+      if (free && page.held !== 'seeds') list.push({ id: 'seeds', name: 'Seed packet', box: [310, SHELF_Y - 36, 32, 40], chipAt: [322, SHELF_Y + 34], dotAt: [326, SHELF_Y - 44], verb: 'Pick up', reason: planted ? takenText(view.pot) : view.pot.seeds < 1 ? reasonText('NoSeeds') : '', showReason: !planted && view.pot.seeds < 1, mode: 'tap', onTap: () => game.pickUp('seeds') });
       if (free && view.trays.some((t) => t.where === 'closet')) list.push({ id: 'stash', name: 'Stash jar', box: [282, BOX_Y - 44, 40, 48], chipAt: [302, BOX_Y - 46], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('stash') });
-      if (free && page.canAt === 'closet' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [94, FLOOR - 38, 52, 44], chipAt: [104, FLOOR - 40], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });
+      const canBox = several ? CAN_OUT - 26 : 94;
+      if (free && page.canAt === 'closet' && page.held !== 'can') list.push({ id: 'can', name: 'Watering can', box: [canBox, FLOOR - 38, 52, 44], chipAt: [canBox + 10, FLOOR - 40], verb: 'Pick up', mode: 'tap', onTap: () => game.pickUp('can') });
       return list;
     },
   };

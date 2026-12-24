@@ -1,12 +1,13 @@
-// The jeweler's loupe: it hangs on a nail in the closet once the plant has buds to hold it to. Picking
+// The jeweler's loupe: it hangs on a nail by the closet once the plant has buds to hold it to. Picking
 // it up opens the close look at the resin heads (../loupescreen.js, fetched at that first tap). It only
 // reads the view: the one thing it can do to the game is "Cut now", the same cut as tapping the plant.
 
 import { painter } from '../dom.js';
 import { later } from '../later.js';
 
-// Where it hangs: the nail on the closet's left wall, above the watering can.
-export const AT = { x: 122, y: 340 };
+// Where it hangs: a nail on the room wall left of the closet, under the clock. The closet's own left
+// wall holds the lamp timer, and a second pot stands against it.
+export const AT = { x: 46, y: 250 };
 
 const drawing = () => `<circle cx="0" cy="-30" r="2.2" fill="#8d8577"/>
   <path d="M0 -30 L0 -16" stroke="#6d5f4e" stroke-width="1.2" fill="none"/>

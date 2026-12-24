@@ -52,6 +52,8 @@ namespace Proto
 	// DT_StoryScenes' scenes about the loose seeds. Their rows wait for version 4 in the game; the page
 	// plays them from the Sandbox's 'breeding' on (page-tables.py keeps them by the same names).
 	inline constexpr const char* BreedingScenes[] = { "Plumber_JarSeeds", "Plumber_Seeds", "Plumber_Male" };
+	// And the morning card's line for a plant pollen reached, a row of DT_Barks that waits the same way.
+	inline constexpr const char* SeededSituation = "Summary_Seeded";
 
 	inline constexpr const char* PersonalSituation = "Personal";
 	inline constexpr const char* RareSituation = "PersonalRare_";
@@ -419,7 +421,8 @@ namespace Proto
 		const SimTest::FCsvTable Barks = Read(Data + "/Story/DT_Barks.csv", W.Problems);
 		for (const std::vector<std::string>& Row : Barks.Rows)
 		{
-			if (InVersion(Cell(Row, Column(Barks, "Version")), Cell(Row, Column(Barks, "Slice"))))
+			if (InVersion(Cell(Row, Column(Barks, "Version")), Cell(Row, Column(Barks, "Slice")))
+				|| (W.GeneticsRules->bStrainGenetics && Cell(Row, Column(Barks, "Situation")) == SeededSituation))
 			{
 				W.Barks.push_back({ Cell(Row, Column(Barks, "Name")), Cell(Row, Column(Barks, "Speaker")), Cell(Row, Column(Barks, "Situation")),
 					Cell(Row, Column(Barks, "Channel")), Cell(Row, Column(Barks, "Line")) });

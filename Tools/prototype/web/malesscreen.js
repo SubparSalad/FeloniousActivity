@@ -24,13 +24,15 @@ export default function malesScreen(app, root) {
 
   const gone = app.pinched; // bunches already off, kept if the look is closed half way
 
+  // Each pot's bunches are its own.
+  const off = (i) => `${app.view.potKey || ''}:${i}`;
   const pinch = (i, day) => {
-    gone.add(i);
+    gone.add(off(i));
     app.sound.play('Snip');
-    if (hidden(day).some((b) => !gone.has(b.i))) return false;
+    if (hidden(day).some((b) => !gone.has(off(b.i)))) return false;
     const reply = app.send('pick');
     if (!reply.ok) app.refuse(reply.why);
-    gone.clear();
+    for (const b of hidden(day)) gone.delete(off(b.i));
     return true;
   };
 
@@ -45,8 +47,8 @@ export default function malesScreen(app, root) {
     // Picked by a friend, cut or opened while this was up: nothing left to do here.
     if (!canPick(ui.view.pot)) { app.game.back(); return; }
     day = ui.view.clock.day;
-    const left = hidden(day).filter((b) => !gone.has(b.i));
-    const key = `${day} ${left.length}`;
+    const left = hidden(day).filter((b) => !gone.has(off(b.i)));
+    const key = `${app.view.potKey || ''} ${day} ${left.length}`;
     if (key === shown) return;
     shown = key;
     look.innerHTML = `<path d="M120 250 C116 180 124 120 120 56" stroke="#4d8a45" stroke-width="6" fill="none"/>

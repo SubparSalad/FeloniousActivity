@@ -37,7 +37,7 @@ assert.match(part.hand().html, /Northern Lights Auto[\s\S]*Maui Wowie/, 'both pa
 part.acts.kind({ dataset: { kind: 'RentParty' } });
 assert.match(part.hand().html, /data-kind="RentParty" aria-pressed="true"/);
 
-const closet = part.scenes.closet({ things: () => [{ id: 'pot', reason: '' }, { id: 'seeds', reason: 'No seeds left' }] });
+const closet = part.scenes.closet({ things: () => [{ id: 'pot', potKey: 'Pot1', reason: '' }, { id: 'seeds', reason: 'No seeds left' }] });
 const things = closet.things({ view: app.view, page: app.page });
 assert.equal(things[1].reason, '', 'the packet can be picked up while any kind has seeds');
 things[0].onTap();

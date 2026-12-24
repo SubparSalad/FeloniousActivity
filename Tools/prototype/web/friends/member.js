@@ -22,9 +22,12 @@ const CAN = new Set(['soil', 'seed', 'feed', 'pour', 'lamp', 'cut', 'clear', 'pi
 
 // Why a line can't work now, as this player's view knows it. Each kind of seed has an answer of its own.
 export function whyNot(view, line) {
-  const [verb, which] = line.split(' ');
-  if (verb === 'seed' && which) return view.packets?.kinds.find((kind) => kind.seed === which)?.can ?? '';
-  return !line.endsWith(' end') && CAN.has(verb) ? view.can?.[verb] : '';
+  const words = line.split(' ');
+  // Where there are several pots, the line names one, and that pot's own answer counts.
+  const one = /^Pot\d$/.test(words.at(-1)) ? view.pots?.find((pot) => pot.key === words.pop()) : null;
+  const [verb, which] = words;
+  if (verb === 'seed' && which) return (one ? one.kinds : view.packets?.kinds)?.find((kind) => kind.seed === which)?.can ?? '';
+  return words.at(-1) !== 'end' && CAN.has(verb) ? one?.can[verb] ?? view.can?.[verb] : '';
 }
 
 // What only the player who did it should hear or see.
@@ -273,7 +276,7 @@ export function createMember(real, page, {
   // Each command's share of a pour is capped by the rules; this caps how fast they come.
   // Some slack, so lines the network bunched together still all count.
   function poured(by, line) {
-    const asked = /^pour (\d+)$/.exec(line);
+    const asked = /^pour (\d+)( Pot\d)?$/.exec(line);
     if (!asked) return line;
     const perSecond = real.rules.tuning.PourMsPerSecondMax;
     const now = clock.now();
@@ -281,7 +284,7 @@ export function createMember(real, page, {
     const ms = Math.min(2 * perSecond, had.ms + ((now - had.at) / 1000) * perSecond);
     const claim = Math.min(Number(asked[1]), Math.floor(ms));
     jug.set(by, { ms: ms - claim, at: now });
-    return claim > 0 ? `pour ${claim}` : 'pour 1';
+    return `pour ${claim > 0 ? claim : 1}${asked[2] || ''}`;
   }
 
   // "Pause for everyone" is the room's, not the game's: it only stops the clock.

@@ -19,7 +19,8 @@ export default function joint(app) {
           // With something in hand, the tap belongs to the pot.
           if (page.held || page.pouring) return list;
           // Above the pot and the pour, below the male flowers: it covers no other tap but part of the harvest's.
-          return [...list, { id: 'joint', name: 'Stem joints', box: [158, 340, 64, 56], chipAt: [262, 364], dotAt: [214, 350], verb: 'Look at the joints', mode: 'tap', onTap: () => app.game.open('joint') }];
+          const dx = view.potDx || 0; // over the pot in hand
+          return [...list, { id: 'joint', name: 'Stem joints', box: [158 + dx, 340, 64, 56], chipAt: [262 + dx, 364], dotAt: [214 + dx, 350], verb: 'Look at the joints', mode: 'tap', onTap: () => app.game.open('joint') }];
         },
       }),
     },
