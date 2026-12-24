@@ -128,7 +128,7 @@ It takes the place of the notice above. `Tools/package-web.sh` makes the page `p
 > - **Your settings,** which hints you've already seen, and the numbers you set in the Sandbox.
 > - **The days you've played:** how many, and the last one. And when a customer last wrote to you because you were away.
 > - **That you said you're an adult.**
-> - **More runs, each with a sticker book and a list of its own,** if you use the page for playing with friends. Also the name you typed there and a key for each room you were let into. The others in the room see your name, and the computer that runs the room keeps it, with your key scrambled.
+> - **More runs, each with a sticker book and a list of its own,** if you use the page for playing with friends. Up to three saves that the players chose not to go on with are kept there too. Also the name you typed there and a key for each room you were let into. The others in the room see your name, and the computer that runs the room keeps it, with your key scrambled.
 >
 > Apart from the totals above, I only see any of it if you copy it and send it to me. The page sets no cookies, the small files that websites use to know you again.
 >

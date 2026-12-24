@@ -265,7 +265,7 @@ async function player(name, hosting, copy = { kept: null }) {
   at.screen = screen;
   at.member = createMember(real, () => screen, {
     hosting,
-    keep: { read: () => structuredClone(copy.kept), write: (value) => { copy.kept = structuredClone(value); }, saved: () => copy.saved, save: (run) => { copy.saved = run; } },
+    keep: { read: () => structuredClone(copy.kept), write: (value) => { copy.kept = structuredClone(value); }, saved: () => copy.saved, save: (its) => { copy.saved = its; }, setAside: () => true },
     clock: { now: () => performance.now(), every: (fn, ms) => { at.timer = setInterval(fn, ms); } },
   });
   at.socket = open('EEEEE');

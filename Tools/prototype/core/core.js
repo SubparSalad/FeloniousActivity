@@ -396,6 +396,7 @@ export async function loadCore({ engine: wanted = '' } = {}) {
       write();
     },
     stopKeeping: () => { sitting = null; },
+    savedText: () => storage.get('save') ?? '',
     // Keeps the run's save up to date on a device that follows. Only the save: the sticker book
     // and the logs are the host's to write, and asking for a save changes nothing in the game.
     keepSave() {
