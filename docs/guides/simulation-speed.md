@@ -86,13 +86,13 @@ What it said on the computer Claude works on, in December 2026:
 | The police case, hearing from all of them | 0.3 ms | 0.5 ms |
 | A warehouse of 200 plants | 0.05 ms | 0.2 ms |
 | The crew, the rival crew, the shops, the places, the road, the hallway | under 0.02 ms each | under 0.1 ms each |
-| Everything written to the save | **11 ms** | **17 ms** |
-| Opening that save | 20 ms | 20 ms |
+| Everything written to the save, a full warehouse's stock and all | **6 ms** | **12 ms** |
+| Opening that save | 37 ms | 40 ms |
 
 Three things to know from it:
 
 - **The rules are quick.** At the size the game ends up, the slowest hour of any part is under a millisecond.
-- **Saving is the slow one, later.** Most of it is writing 200 plants. With one plant it's nothing, so there's nothing to do now. Before the first warehouse is in the game, saving has to be spread over a few moments or written only for plants that changed.
+- **Saving is the slow one, later, and it's over budget.** The save here is the worst case: 200 plants with their drying and curing batches, a shelf of 3,800 bags, jars and cash bricks, and every other part at full size. Writing it takes about half of one picture on an average hour and nearly all of one on the slowest. About a quarter of it is the bags on the shelf and a quarter the plants. With one plant it's nothing, so there's nothing to do now. Before the first warehouse is in the game, saving has to be spread over a few moments or written only for what changed.
 - **The town mustn't grow much past 600.** Four times the customers is ten times the work, because each thing that happens looks at every customer.
 
 ## For Claude: add a benchmark

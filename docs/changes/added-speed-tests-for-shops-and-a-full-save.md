@@ -1,0 +1,1 @@
+The speed test now plays eight shops behind their fronts, with customers every hour, and its save test holds a full warehouse: 200 pots with their drying and curing batches, jars, bags and cash bricks, and the state of those eight shops. Its load check now also fails if the customers' own section is missing from the save, which it used to miss.

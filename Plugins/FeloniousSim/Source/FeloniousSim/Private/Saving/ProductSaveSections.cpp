@@ -256,9 +256,7 @@ namespace SaveSim
 		Out.WriteFloat(TargetGrams, Bag.TargetGrams);
 		Out.WriteInt32(Verdict, static_cast<std::int32_t>(Bag.Verdict));
 		Out.WriteFloat(SmellReductionPercent, Bag.SmellReductionPercent);
-		FFieldWriter Card;
-		WriteQuality(Card, Bag.Quality);
-		Out.WriteObject(Quality, Card);
+		Out.WriteObjectWith(Quality, [&Bag](FFieldWriter& Card) { WriteQuality(Card, Bag.Quality); });
 	}
 
 	bool ReadBagModel(const FFieldReader& In, CraftSim::FBag& Out, std::string& OutProblem)
@@ -379,13 +377,12 @@ namespace SaveSim
 		FFieldWriter Out;
 		for (const FBagSave& Each : Container.Bags)
 		{
-			FFieldWriter Entry;
-			Entry.WriteString(BagField::ProductKey, Each.ProductKey);
-			Entry.WriteString(BagField::PackagingRow, Each.PackagingRow);
-			FFieldWriter Model;
-			WriteBagModel(Model, Each.Bag);
-			Entry.WriteObject(BagField::Model, Model);
-			Out.WriteObject(BagsField::Bag, Entry);
+			Out.WriteObjectWith(BagsField::Bag, [&Each](FFieldWriter& Entry)
+			{
+				Entry.WriteString(BagField::ProductKey, Each.ProductKey);
+				Entry.WriteString(BagField::PackagingRow, Each.PackagingRow);
+				Entry.WriteObjectWith(BagField::Model, [&Each](FFieldWriter& Model) { WriteBagModel(Model, Each.Bag); });
+			});
 		}
 		return FinishSection(BagsVersion, Out);
 	}

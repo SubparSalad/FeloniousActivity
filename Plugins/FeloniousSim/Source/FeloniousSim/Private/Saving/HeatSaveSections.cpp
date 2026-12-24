@@ -148,10 +148,11 @@ namespace SaveSim
 			{
 				if (Amounts[Index] != 0.f)
 				{
-					FFieldWriter Entry;
-					Entry.WriteString(EventAmountField::Event, HeatSim::EventNames[Index]);
-					Entry.WriteFloat(EventAmountField::Heat, Amounts[Index]);
-					Out.WriteObject(Tag, Entry);
+					Out.WriteObjectWith(Tag, [&Amounts, Index](FFieldWriter& Entry)
+					{
+						Entry.WriteString(EventAmountField::Event, HeatSim::EventNames[Index]);
+						Entry.WriteFloat(EventAmountField::Heat, Amounts[Index]);
+					});
 				}
 			}
 		}
@@ -234,11 +235,12 @@ namespace SaveSim
 			{
 				continue;
 			}
-			FFieldWriter Entry;
-			Entry.WriteString(MarkField::Event, HeatSim::EventNames[Event]);
-			Entry.WriteFloat(MarkField::Heat, Each.Heat);
-			Entry.WriteInt64(MarkField::AddedAtMinute, Each.AddedAtMinute);
-			Out.WriteObject(Mark, Entry);
+			Out.WriteObjectWith(Mark, [&Each, Event](FFieldWriter& Entry)
+			{
+				Entry.WriteString(MarkField::Event, HeatSim::EventNames[Event]);
+				Entry.WriteFloat(MarkField::Heat, Each.Heat);
+				Entry.WriteInt64(MarkField::AddedAtMinute, Each.AddedAtMinute);
+			});
 		}
 
 		Out.WriteUInt64(RandomState, Heat.RandomState);
@@ -260,9 +262,7 @@ namespace SaveSim
 			Out.WriteString(LastLevel, LevelNames[static_cast<std::size_t>(Heat.LastLevel)]);
 		}
 
-		FFieldWriter Day;
-		WriteDayLog(Day, Heat.Today);
-		Out.WriteObject(Today, Day);
+		Out.WriteObjectWith(Today, [&Heat](FFieldWriter& Day) { WriteDayLog(Day, Heat.Today); });
 
 		WriteEventAmounts(Out, LifetimeAdded, Heat.LifetimeAdded);
 		Out.WriteInt64(InspectionAtMinute, Heat.InspectionAtMinute);
@@ -363,9 +363,7 @@ namespace SaveSim
 	{
 		FFieldWriter Out;
 		Out.WriteString(HeatField::RulesRow, Home.RulesRow);
-		FFieldWriter Model;
-		WriteHeatModel(Model, Home.Heat, LevelNames);
-		Out.WriteObject(HeatField::Model, Model);
+		Out.WriteObjectWith(HeatField::Model, [&](FFieldWriter& Model) { WriteHeatModel(Model, Home.Heat, LevelNames); });
 		return FinishSection(HeatVersion, Out);
 	}
 
