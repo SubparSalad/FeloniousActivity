@@ -278,9 +278,9 @@ export function createEviction(game) {
 }
 
 const CONTROLS = [
-  ['Tap', 'Pick up, open, put down, or use what you hold'],
+  ['Tap', 'Pick up, open, put down or use what you hold'],
   ['Press and hold', 'Pour, seal a bag, count the jar, sleep'],
-  ['Drag', "Raise or lower the lamp on its chain"],
+  ['Drag', "Raise or lower the lamp on its chain. A tap above or below its middle does the same"],
   ['Swipe sideways', 'Turn to the door, the table, the closet or the bed. The row at the bottom does the same'],
   ['Shaking tile', 'Something over there wants you'],
 ];
@@ -294,20 +294,21 @@ export function createPause(game) {
     if (view.phase !== 'awake') return;
     shown = core;
     setHtml(root, `<div class="screen-body"><h1>Paused</h1><p class="dim">${core.dayText(view.clock.minute)} · ${core.clockText(view.clock.minute)}</p>
-      <div class="stack"><button class="btn primary wide" data-act="resume">Resume</button><button class="btn wide" data-act="book">Sticker book · ${bookCount(ui).have}/${bookCount(ui).of}</button><button class="btn wide" data-act="settings">Settings</button>
+      <div class="stack"><button class="btn wide" data-act="book">Sticker book · ${bookCount(ui).have}/${bookCount(ui).of}</button><button class="btn wide" data-act="settings">Settings</button>
         <button class="btn wide" data-act="quit">Quit to title</button></div>
       ${core.storageLasts ? '<p class="dim small">Your run is saved as you play.</p>' : notKept(core)}
       ${changedNumbers(core)}
-      <div class="card"><h3>Controls</h3><dl class="controls">${CONTROLS.map(([how, what]) => `<dt>${how}</dt><dd>${what}</dd>`).join('')}</dl></div></div>`);
+      <div class="card"><h3>Controls</h3><dl class="controls">${CONTROLS.map(([how, what]) => `<dt>${how}</dt><dd>${what}</dd>`).join('')}</dl></div></div>
+      <div class="screen-foot"><button class="btn primary wide" data-act="resume">Resume</button></div>`);
   }
   return { el: root, region: 'full', pauses: true, opened: draw, update: draw };
 }
 
 export function createSettingsScreen(game) {
   const { settings } = game;
-  const root = make('screen settings-screen', `<div class="screen-head"><h2>Settings</h2><button class="btn quiet" data-act="back">Done</button></div>
+  const root = make('screen settings-screen', `<div class="screen-head"><h2>Settings</h2></div>
     <div class="seg tabs" data-at="tabs"></div><div class="screen-body" data-at="rows"></div>
-    <div class="screen-foot"><button class="btn" data-act="reset">Put everything back</button></div>`);
+    <div class="screen-foot"><button class="btn" data-act="reset">Put everything back</button><button class="btn primary" data-act="back">Done</button></div>`);
   const at = (name) => root.querySelector(`[data-at="${name}"]`);
   let tab = TABS[0];
   let asking = false;
@@ -322,7 +323,7 @@ export function createSettingsScreen(game) {
     setHtml(at('tabs'), TABS.map((t) => `<button data-act="tab" data-value="${t}" aria-pressed="${t === tab}">${t}</button>`).join(''));
     setHtml(at('rows'), tab === ABOUT ? aboutPage(asking)
       : ROWS.filter((r) => r.tab === tab).map((row) => `<div class="set-row"><p><strong>${row.name}</strong></p>${control(row)}<p class="dim small">${escapeHtml(row.help)}</p></div>`).join(''));
-    root.querySelector('.screen-foot').hidden = tab === ABOUT;
+    root.querySelector('[data-act="reset"]').hidden = tab === ABOUT;
   }
   root.addEventListener('input', (event) => {
     const { key } = event.target.dataset;
@@ -360,7 +361,7 @@ export function createPlaytest(game) {
   const root = make('screen playtest', `<div class="screen-head"><h2>For testers</h2><button class="btn quiet" data-act="back">Done</button></div>
     <div class="screen-body"><div class="card"><h3>Sandbox</h3><p class="dim small">Change the rent and other numbers, then start a run with them.</p><button class="btn wide" data-act="sliders">Open the Sandbox</button></div>
       <div class="card"><h3>Val</h3><p class="dim small">She texts this minute, whatever the day and however little you have.</p><button class="btn wide" data-act="valNow">Have Val text now</button></div>
-      <div class="card runs" data-at="runs"><h3>Step through a run</h3><p class="dim small">Every moment in order: what happened, the plant, the cash, and where you were stuck.</p>
+      <div class="card runs" data-at="runs"><h3>Step through a run</h3><p class="dim small">Every moment in order: what happened, the plant, the cash and where you were stuck.</p>
         <label class="run-choice"><span class="dim small">Which one</span><select data-at="run"></select></label>
         <div class="run-buttons"><button class="btn primary" data-act="walk">Step through it</button><button class="btn" data-act="log">Copy the log</button></div></div>
       <h3>All runs together</h3><p class="dim small">Everything here is made on this device from the logs of your runs. It stays here unless you copy it out.</p>

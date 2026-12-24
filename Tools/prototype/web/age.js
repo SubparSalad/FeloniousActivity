@@ -25,7 +25,7 @@ const CSS = `
 .age h1:focus { outline: none; } /* focus is only there so a screen reader reads it out */
 /* A low, wide window on a computer: a smaller heading, so both answers are in view. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .age.title h1 { margin-top: 0; font-size: min(calc(var(--fs-title) * 1.15), 36px); }
+  .age.title h1 { margin-top: 0; font-size: var(--fs-title); }
   .age .title-top p { margin-top: 6px; }
   .age .stack { margin-bottom: 0; }
 }

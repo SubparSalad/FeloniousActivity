@@ -4,7 +4,8 @@
 
 import { countRow } from './count.js';
 
-const OURS = 'fa.'; // every key of the screens begins with it
+// Every key kept on the device begins with one of these: the screens', the game's and the friends page's.
+const OURS = ['fa.', 'felonious-prototype.', 'crew/'];
 const KEY = 'fa.settings';
 
 export const ABOUT = 'About'; // a page to read, not rows: about.js
@@ -53,15 +54,23 @@ export const store = {
       // Private windows and full disks: the setting simply lasts until the page closes.
     }
   },
+  // Everything the game keeps, whichever page asks. The friends page renames keys in key() and
+  // removeItem() (friends/start.js), which hides the solo run from them. Object.keys and delete
+  // go by the names as they are stored.
   clear() {
     try {
-      const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
-      for (const key of keys) if (key.startsWith(OURS) || key.startsWith('crew/')) localStorage.removeItem(key); // crew/: all the friends page keeps
+      for (const key of Object.keys(localStorage)) if (OURS.some((start) => key.startsWith(start))) delete localStorage[key];
     } catch (error) {
       // Nothing was kept.
     }
   },
 };
+
+// Names the game removes only when it deletes everything.
+const GONE_WHEN_DELETED = [KEY, 'felonious-prototype.book', 'felonious-prototype.logs', '.history', 'friends.name'];
+
+// Whether a `storage` event says another tab pressed "Delete everything".
+export const deletedElsewhere = ({ key, newValue }) => key === null || (newValue === null && GONE_WHEN_DELETED.some((end) => key.endsWith(end)));
 
 // What the settings are until somebody changes them.
 function firstValues() {

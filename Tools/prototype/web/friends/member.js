@@ -13,7 +13,7 @@ import { seen, touched } from './seen.js';
 // The only lines a friend's window may send. Anything else (new, resume, tick, save, truth…)
 // is the host's alone, so a friend can't start a run over or speed the clock up.
 export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'packet', 'seed', 'feed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
-  'phone', 'read', 'accept', 'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
+  'phone', 'read', 'accept', 'decline', 'less', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
   'offer', 'hold', 'middle', 'theirs', 'count', 'sleep', 'wake', 'letgo', 'saw', 'switch', 'dial', 'pick', 'clip', 'weigh', 'down', 'fill', 'lid']);
 
 // The commands whose answer the view already knows, under `can`, so a friend's screens can
@@ -67,6 +67,7 @@ export function createMember(real, page, {
   let term = 0;
   let hosting = false;
   let gone = false;          // another window took this seat: this one does no more
+  let left = false;          // everything was deleted: see leave()
   let inRoom = false;        // the room answers to this window
   let seated = false;        // and what this device keeps of the run is this window's to write
   let hostSeat = 0;
@@ -304,6 +305,7 @@ export function createMember(real, page, {
   // or a hidden window on the host's side stops nothing for anybody else. A host that
   // can't hear the room waits.
   function beat() {
+    if (left) return;
     const now = clock.now();
     const ms = Math.min(now - last, CATCH_UP_MS);
     last = now;
@@ -479,6 +481,7 @@ export function createMember(real, page, {
   }
 
   function onMessage(msg) {
+    if (left) return;
     if (msg.t === 'welcome') {
       inRoom = true;
       seated = true;
@@ -587,6 +590,15 @@ export function createMember(real, page, {
     return shown({ ...reply, view: real.view() });
   }
 
+  // Out of the room for good, after "Delete everything". The room gives its run to whoever is in
+  // it and may name this window its host, so from here nothing it says is heard, and nothing of
+  // the run is written on this device.
+  function leave() {
+    left = true;
+    seated = false;
+    entries = [];
+  }
+
   const core = Object.defineProperties({}, Object.getOwnPropertyDescriptors(real));
   // Asked of the host's own device; a follower's has nothing of the run to give.
   const own = (name, otherwise) => (...args) => (hosting ? real[name](...args) : otherwise);
@@ -633,8 +645,7 @@ export function createMember(real, page, {
     logs: own('logs', []),
     // Deletes what this device keeps, the list too. Nothing more is written to it.
     forget: () => {
-      seated = false;
-      entries = [];
+      leave();
       keep?.erase?.();
       real.forget();
     },
@@ -658,6 +669,7 @@ export function createMember(real, page, {
     copy: savedCopy,
     pick: (which) => wire.send({ t: 'pick', seat: which }),
     keep: store,
+    leave,
     status: () => ({ ...status }),
     say,
     takeover: () => wire.send({ t: 'takeover' }),

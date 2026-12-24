@@ -103,6 +103,7 @@ SIM_TEST("session log: every line the game writes keeps its wording, so old logs
 		{ PriceSet(1100), "Sale.Price.Set cents=1100" },
 		{ OrderAnswered(4, true), "Order.Answered order=4 accept=yes" },
 		{ BagOffered(4, 2), "Sale.Bag.Offered order=4 bag=2" },
+		{ LessOffered(4, "Eighth", 2), "Order.Answered.Less order=4 size=Eighth reply=2" },
 		{ HaggleAnswered(4, true), "Sale.Haggle.Answered order=4 answer=hold" },
 		{ HaggleAnswered(4, false), "Sale.Haggle.Answered order=4 answer=middle" },
 		{ HaggleAnswered(4, EconomySim::EHaggleAnswer::LetThemHaveIt), "Sale.Haggle.Answered order=4 answer=theirs" },

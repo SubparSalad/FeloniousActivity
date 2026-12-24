@@ -1,0 +1,69 @@
+/* The plant food's label (parts/foodlabel.js): the bottle, and under it the label on paper. */
+.foodlabel .screen-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The bottle gives up room to the words on a small screen. */
+.foodlabel-bottle {
+  flex: 0 0 auto;
+  width: 100%;
+  height: clamp(90px, 24vh, 260px);
+}
+
+.foodlabel-bottle svg {
+  width: 100%;
+  height: 100%;
+}
+
+.foodlabel-card {
+  width: min(100%, 420px);
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #eee7d8;
+  color: #26221c;
+}
+
+.foodlabel-card h3 {
+  margin: 0 0 8px;
+  color: #26221c;
+  font-size: var(--fs-title);
+  line-height: 1.15;
+}
+
+.foodlabel-brand {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #2f5a29;
+}
+
+.foodlabel-card dl {
+  margin: 0;
+}
+
+.foodlabel-card dl div {
+  padding: 6px 0;
+  border-top: 1px solid #c4bba8;
+}
+
+.foodlabel-card dt {
+  font-weight: 800;
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.foodlabel-card dd {
+  margin: 2px 0 0;
+}
+
+.foodlabel-slogan {
+  margin: 8px 0 0;
+  font-style: italic;
+  font-size: var(--fs-small);
+}

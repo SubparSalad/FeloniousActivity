@@ -7,7 +7,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="$(realpath -m "${1:-$HERE/../../../Saved/Hands}")"
 mkdir -p "$OUT"
-for file in style.css art.js words.js line.js line.css jars.js jars.css handsounds.js; do
+for file in kit.css style.css art.js words.js line.js line.css jars.js jars.css handsounds.js; do
   cp "$HERE/../web/$file" "$OUT/"
 done
 cp "$HERE/index.html" "$HERE/main.js" "$HERE/standin.js" "$HERE/hands.css" "$OUT/"

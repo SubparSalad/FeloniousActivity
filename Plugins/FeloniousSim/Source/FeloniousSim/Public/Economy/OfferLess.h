@@ -1,7 +1,7 @@
 // Offering less by text, in plain C++. The design is Part 1 of
 // docs/proposals/cheap-buyer-and-offers.md, and this is its step 1a's rule by itself. The selling
-// model asks it (EconomySim::OfferLess), where a preset has bCanOfferLess on. None has yet: no
-// screen has the button.
+// model asks it (EconomySim::OfferLess), where a preset has bCanOfferLess on. The browser game's
+// presets have it (the "Offer less" button on its phone); the PC game's phone has no button yet.
 //
 // In short: somebody asks for more than you've got, and you offer them a smaller bag. They take
 // it, or they wait for the whole one. Nobody buys elsewhere because you offered: that would make

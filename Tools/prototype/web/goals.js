@@ -38,7 +38,7 @@ const fits = (list, want) => list.reduce((best, g, i) => (g >= want - SLACK && (
 const HAGGLES = {
   final: 'Take their offer, or no deal',
   thin: 'Charge its weight, or hold your price',
-  push: 'Hold, meet halfway, or give in',
+  push: 'Hold, meet halfway or give in',
   old: 'Hold your price, or meet in the middle',
 };
 
@@ -49,7 +49,9 @@ const HAGGLES = {
 export function canFill(view, packages, order) {
   const { bags, scale, orders, door } = view;
   const offered = door?.caller?.status === 'Haggling' ? door.caller : null;
-  const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling'].includes(o.status) && o.id !== offered?.order);
+  // The smaller bag somebody is still thinking about is spoken for too.
+  const promised = orders.filter((o) => ['Accepted', 'AtDoor', 'Haggling', 'Offered'].includes(o.status) && o.id !== offered?.order)
+    .map((o) => (o.status === 'Offered' ? { ...o, package: o.offered } : o));
   // Which of these can be filled together, the biggest first.
   const filled = (list) => {
     const sealed = good(bags).filter((b) => !offered || b.number !== offered.bag).map((b) => gramsOf(packages, b.size));
@@ -132,7 +134,7 @@ function nightGoal(view, page, goal) {
   const young = ['Seed', 'Seedling'].includes(pot.stage);
   const unseen = young && page.sawTimerFor !== pot.strain;
   if (pot.strain === 'RentParty' && unseen && dial.alwaysOn) return goal('dial', 'Maui Wowie flowers on long nights. There is the timer', 'closet', 'timer');
-  if (pot.strain === 'ShortNotice' && unseen && !dial.alwaysOn) return goal('dial', 'Northern Lights flowers by age. The lamp can stay on', 'closet', 'timer');
+  if (pot.strain === 'ShortNotice' && unseen && !dial.alwaysOn) return goal('dial', 'Northern Lights Auto flowers by age. The lamp can stay on', 'closet', 'timer');
   if (pot.strain === 'RentParty' && lamp.on === false && closet.opened && !page.shutOnce) return goal('shut', 'The lamp is off. Shut the closet to keep the dark', 'closet', 'closet-shut');
   return null;
 }
@@ -244,7 +246,7 @@ export function nextGoal(ui) {
   }
   // Bud on the line or in a jar is something to look in on.
   const waiting = view.drying && (view.drying.line.branches.some((b) => b.place !== 'tray') || view.drying.jars.some((j) => j.grams > 0));
-  if (view.mattress.lit) return goal('bed', waiting ? "Nobody's due. Look around, or bed" : 'Nothing left today. Go to bed', 'bed', 'mattress');
+  if (view.mattress.lit) return goal('bed', waiting ? "Nobody's due. Look around, or go to bed" : 'Nothing left today. Go to bed', 'bed', 'mattress');
   // Before the very first text, say where the money will come from.
   const forSale = view.bags.length > 0 || view.trays.some((t) => t.grams > 0);
   if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');

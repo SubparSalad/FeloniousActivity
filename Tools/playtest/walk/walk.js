@@ -322,7 +322,7 @@ export function momentsOf(data) {
       case 'Craft.Tray.Hung': start(step, 'did', 'Hung buds up to dry', [said.rail === 'yes' ? 'On the rail by the lamp.' : 'On the line.', ...(Number(said.touching) > 0 ? ['Some branches touch.'] : [])]); return;
       case 'Craft.Tray.Jarred': start(step, 'did', 'Jarred the buds'); return;
       case 'Craft.Jar.Lid': start(step, 'did', said.off === 'yes' ? "Lifted a jar's lid" : "Put a jar's lid back"); return;
-      case 'Craft.Branch.Given': news(step, 'The Plumber left a branch to dry'); return;
+      case 'Craft.Branch.Given': news(step, 'Plumber left a branch to dry'); return;
       case 'Grow.Lamp.Set': lamp(step, before); return;
       case 'Room.Closet.Opened': start(step, 'did', 'Opened the closet'); return;
       case 'Grow.Seed.Planted': start(step, 'did', 'Planted a seed', [`${nameOf('strains', said.strain, 'No name')}.`]); return;
@@ -354,6 +354,15 @@ export function momentsOf(data) {
         return;
       case 'Order.Declined': if (last?.steps.at(-1)?.what === 'Order.Answered') add(last, step); else news(step, `${who} heard no`); return;
       case 'Order.Expired': news(step, `${who}'s text ran out`, ['Nobody had answered it.'], ['lost']); return;
+      case 'Order.Answered.Less':
+        start(step, 'did', `Offered ${who} less`, [`${upper(size(said.size))} instead of ${size(order.package)}.`, ...after(order.textedMs, step, 'the text')]);
+        return;
+      case 'Order.Offered': if (last?.steps.at(-1)?.what === 'Order.Answered.Less') add(last, step); else news(step, `${who} was offered ${size(said.package)}`); return;
+      case 'Order.Offer.Answered':
+        if (said.how !== 'takes') { news(step, `${who} would rather wait`, ['The order is off.'], ['lost']); return; }
+        order.package = said.package;
+        news(step, `${who} took ${size(said.package)}`);
+        return;
       case 'Visitor.Arrived':
         order.knockedMs = night ? undefined : step.ms;
         news(step, `${who} knocked`, [`Here for ${size(said.package ?? order.package)}.`]);

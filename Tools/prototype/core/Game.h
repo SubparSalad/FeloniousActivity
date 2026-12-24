@@ -624,6 +624,7 @@ namespace Proto
 		std::string WhyNotAdd() const;
 		std::string WhyNotSeal() const;
 		std::string WhyNotAccept() const;
+		std::vector<int> LessSizes(const EconomySim::FOrder& Order) const; // the smaller bags there is an "Offer less" button for
 
 		// ---- The session log
 		void Log(SessionSim::FLine Line, FMinute Minute, int Player);

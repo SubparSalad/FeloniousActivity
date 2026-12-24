@@ -76,7 +76,7 @@ namespace SimTest::PlayPhone
 			}
 		}
 		T.Selling = Economy.Setup;
-		T.Selling.Rules.bCanOfferLess = true; // no preset has the button yet
+		T.Selling.Rules.bCanOfferLess = true; // not every preset has the button
 		const SimTest::FPreRollDataLoad PreRolls = SimTest::LoadPreRollData(DataFolder(), Preset, Version);
 		T.Problems.insert(T.Problems.end(), PreRolls.Problems.begin(), PreRolls.Problems.end());
 		T.PreRolls = PreRolls.Data;
