@@ -145,6 +145,7 @@ This is what was looked up, and what was proposed and decided.
 | [Strain names and trademarks](research/strain-name-trademarks.md) | Which real strain names are safe to use, and which need a lawyer's look before the game is sold? |
 | [Free assets](research/free-assets.md) | Which free models, surfaces, icons and sounds match each other, under which licenses, and what would money buy? |
 | [Ads and visitor counts](research/ads-and-visitor-counts.md) | Which ad companies and game sites take a cannabis game, what would it earn, and how do we count players without ads? |
+| [Does every player's game match?](research/same-game-audit.md) | When friends all play the same list of actions, where could two games drift apart, and what closes each gap? |
 | [Perfect weed simulator](proposals/perfect-weed-simulator.md) | What makes the one room a perfect weed simulator, and what was chosen? |
 | [Quiet opening days](proposals/opening-days.md) | Why were the first four days empty, and which fix was chosen? |
 | [Solo cop career](proposals/solo-cop-career.md) | Could somebody play the law alone, and which test of it was chosen? |
