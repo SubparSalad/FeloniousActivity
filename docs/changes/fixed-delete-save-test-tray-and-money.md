@@ -1,1 +1,0 @@
-The in-editor test for Delete Save now watches the drying tray and the money side as well as the pot, so an old harvest or an old jar creeping back into a new run would fail it. And the warning about many separate saves in one frame stays quiet while Unreal runs its tests, which play whole days in one frame on purpose.

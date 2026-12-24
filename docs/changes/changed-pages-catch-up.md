@@ -1,1 +1,0 @@
-The marketing pages now say the blinds is the logo instead of asking for a pick, the roadmap and the arrest page say the arrest's rules are written and its screens drawn, and the contributing and saving guides say a pull request merges once its checks pass and any review it needs is done.

@@ -208,7 +208,7 @@ SIM_TEST("bulk buyer save: the save in BulkBuyerVersion1 loads with the values i
 	FBuyer Her;
 	std::string Problem;
 	EXPECT_TRUE(ReadBulkBuyer(Loaded.at({ Section::BulkBuyer, "" }), Her, Problem), "her section loads: " + Problem);
-	EXPECT_TRUE(Her.Phase == EPhase::AtDoor && Her.TextMinute == 12345 && Her.VisitMinute == 19680 && Her.LeaveMinute == 19800 && Her.LastDay == 6,
+	EXPECT_TRUE(Her.Phase == EPhase::AtDoor && Her.TextMinute == 17900 && Her.VisitMinute == 18450 && Her.LeaveMinute == 18570 && Her.LastDay == 6,
 		"she is at the door, and bought on day 6");
 
 	// And every value, against the list frozen with the save. A value added later has no line there.

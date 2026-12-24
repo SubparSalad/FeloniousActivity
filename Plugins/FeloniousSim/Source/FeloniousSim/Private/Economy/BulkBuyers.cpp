@@ -14,7 +14,7 @@ namespace BulkBuyerSim
 		using namespace EconomySim;
 
 		// Units and safety limits, not balance numbers.
-		constexpr std::uint64_t StreamSalt = 0xE7037ED1A0B428DBull; // so her stream isn't the economy's from the same seed
+		constexpr std::uint64_t StreamSalt = 0x3C79AC492BA7B653ull; // hers alone: no other system starts from the run's seed with it
 		constexpr double SlopGrams = 0.001;                        // float rounding when a jar is poured out in pieces
 		constexpr float MostGramsEver = 1000.f;                    // keeps the sum inside 64 bits
 		constexpr FCents MostCentsAGram = 100000;                  // the same
@@ -74,6 +74,20 @@ namespace BulkBuyerSim
 		void NextWeek(FBuyer& Buyer, const FData& Data, const EconomySim::FRules& GameRules, FMinute Now)
 		{
 			Plan(Buyer, Data, GameRules, std::max(DayOf(Now), DayOf(Buyer.TextMinute)) + 1);
+		}
+
+		// Whether her minutes make no sense together, as only a damaged save or a clock set back can
+		// leave them. Left alone, she might never come again.
+		bool IsLost(const FBuyer& Buyer, const FData& Data, FMinute Now)
+		{
+			if (Buyer.TextMinute <= 0)
+			{
+				return true; // not planned yet
+			}
+			const FMinute FirstDay = StartOfDay(std::max(Whole(Data.Rules.FirstDay), 1));
+			return Buyer.TextMinute - std::max(Now, FirstDay) > (DaysPerWeek + 1) * MinutesPerDay
+				|| DayOf(Buyer.VisitMinute) != DayOf(Buyer.TextMinute)
+				|| (Buyer.Phase == EPhase::AtDoor && Buyer.LeaveMinute - Buyer.VisitMinute > MinutesPerDay);
 		}
 
 		// Whether a regular is due at your door within half an hour of this minute.
@@ -169,6 +183,12 @@ namespace BulkBuyerSim
 			return Quality.Safety >= Data.Rules.RefuseBelowSafety ? EResult::Done : EResult::Unsafe;
 		}
 
+		// Whether the jar this was poured from is still where it was in the list.
+		bool IsSameJar(const std::vector<FJar>& Jars, const FPour& Entry)
+		{
+			return IsJar(Jars, Entry.Jar) && Jars[static_cast<std::size_t>(Entry.Jar)].Batch == Entry.Batch;
+		}
+
 		// The grams in the tin that come out of this batch, even if it is listed as two jars.
 		double GramsFrom(const FTin& Tin, const std::vector<FJar>& Jars, const PlantSim::FBatch* Batch)
 		{
@@ -232,7 +252,7 @@ namespace BulkBuyerSim
 		}
 		const FMinute Now = Economy.Minute;
 		// Not planned yet, or her day went by without the game seeing it: she comes once, next time.
-		if (Buyer.TextMinute <= 0 || (Buyer.Phase == EPhase::Idle && DayOf(Now) > DayOf(Buyer.TextMinute)))
+		if (IsLost(Buyer, Data, Now) || (Buyer.Phase == EPhase::Idle && DayOf(Now) > DayOf(Buyer.TextMinute)))
 		{
 			PlanFromNow(Buyer, Data, Setup.Rules, Now);
 		}
@@ -287,12 +307,12 @@ namespace BulkBuyerSim
 			NextWeek(Buyer, Data, Setup.Rules, Now);
 			return true;
 		}
-		Buyer.Phase = EPhase::ToldYes;
-		// A late yes, after the minute she had in mind, gets the next free quarter hour.
+		// A late yes, after the minute she had in mind, gets the next free quarter hour, if there is one.
 		if ((Buyer.VisitMinute < Now || Clashes(Economy, Buyer.VisitMinute)) && !MoveKnock(Buyer, Economy, Data, Setup.Rules, Now))
 		{
-			NextWeek(Buyer, Data, Setup.Rules, Now);
+			return false;
 		}
+		Buyer.Phase = EPhase::ToldYes;
 		return true;
 	}
 
@@ -336,7 +356,7 @@ namespace BulkBuyerSim
 				return EResult::Done;
 			}
 		}
-		Tin.Pours.push_back({ Jar, static_cast<double>(Grams) });
+		Tin.Pours.push_back({ Jar, static_cast<double>(Grams), From.Batch });
 		return EResult::Done;
 	}
 
@@ -364,7 +384,7 @@ namespace BulkBuyerSim
 		std::int64_t Room = Milligrams(MostTheTinTakes(Data)); // never paid for more than the tin takes
 		for (const FPour& Entry : Tin.Pours)
 		{
-			if (!IsJar(Jars, Entry.Jar))
+			if (!IsSameJar(Jars, Entry))
 			{
 				continue;
 			}
@@ -401,7 +421,7 @@ namespace BulkBuyerSim
 		// Everything is checked again before anything moves: a jar may have changed since the pour.
 		for (const FPour& Entry : Tin.Pours)
 		{
-			if (!IsJar(Jars, Entry.Jar))
+			if (!IsSameJar(Jars, Entry))
 			{
 				return EResult::NoSuchJar;
 			}

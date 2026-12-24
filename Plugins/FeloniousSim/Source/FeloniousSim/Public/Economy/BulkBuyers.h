@@ -126,6 +126,7 @@ namespace BulkBuyerSim
 	{
 		int Jar = -1;
 		double Grams = 0.0;
+		const PlantSim::FBatch* Batch = nullptr; // the bud itself, so a list of jars that changed can't sell another jar's
 	};
 
 	// The open tin. Never saved.
@@ -159,7 +160,8 @@ namespace BulkBuyerSim
 	void AdvanceTo(FBuyer& Buyer, const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, const FData& Data, float SpareGrams,
 		FEvents& OutEvents);
 
-	// "Come by" (bYes) or "Not this week". False, changing nothing, unless her text is waiting.
+	// "Come by" (bYes) or "Not this week". False, changing nothing, unless her text is waiting, or
+	// when regulars have your door for the whole evening and there's no quarter hour left for her.
 	bool Answer(FBuyer& Buyer, const EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, const FData& Data, bool bYes);
 
 	// Pours this many grams from a jar into the tin. Nothing leaves the jar until the tin closes,

@@ -18,7 +18,7 @@ NOT_SAVED(BulkBuyerSim::FRules, FromTables)
 NOT_SAVED(BulkBuyerSim::FData, FromTables)
 NOT_SAVED(BulkBuyerSim::FEvent, HandedOver, Type, Minute, Amount, Grams)
 NOT_SAVED(BulkBuyerSim::FJar, HandedOver, Batch, PlantRules) // points at bud the containers' own sections save
-NOT_SAVED(BulkBuyerSim::FPour, "it is bud still in its jar until the tin closes, so closing the game returns it", Jar, Grams)
+NOT_SAVED(BulkBuyerSim::FPour, "it is bud still in its jar until the tin closes, so closing the game returns it", Jar, Grams, Batch)
 NOT_SAVED(BulkBuyerSim::FTin, "the open tin is not saved: nothing has left a jar, so closing the game returns it", VisitMinute, Pours)
 
 namespace SimTest::SaveSystem
@@ -56,7 +56,7 @@ namespace SimTest::SaveSystem
 
 		static FSave Example()
 		{
-			return { BulkBuyerSim::EPhase::AtDoor, 12345, 19680, 19800, 7.5f, 6, 0x123456789ABCDEFull };
+			return { BulkBuyerSim::EPhase::AtDoor, 17900, 18450, 18570, 7.5f, 6, 0x123456789ABCDEFull };
 		}
 
 		static FSave Start() { return BulkBuyerSim::NewBuyer(Tables(), Setup().Rules, 11, 8 * 60); }

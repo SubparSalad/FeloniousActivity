@@ -9,6 +9,7 @@
 #include "TestFramework.h"
 
 #include "Economy/BulkBuyers.h"
+#include "Heat/HeatModel.h"
 #include "Economy/BulkBuyersColumns.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
@@ -390,7 +391,26 @@ SIM_TEST("bulk buyer: her knock is never within half an hour of a regular's, whe
 	}
 	EXPECT_TRUE(Knocks == 2000 && Moved > 200, "regulars were in her way often enough to mean something: " + std::to_string(Moved));
 
-	// A door with somebody at it all evening: she says so and goes, and is back next Saturday.
+	// A regular who haggles is still at your door, and one you go to never is.
+	FRoom Haggling(3);
+	Haggling.Advance(Haggling.Buyer.TextMinute);
+	const FMinute Mine = Haggling.Buyer.VisitMinute;
+	Haggling.Regular(Mine, Econ::EOrderStatus::Haggling);
+	Haggling.Economy.Orders.back().bBringIt = true;
+	FBuyer Same = Haggling.Buyer;
+	EXPECT_TRUE(Answer(Same, Haggling.Economy, *Haggling.Setup, Haggling.Data, true) && Same.VisitMinute == Mine, "an order you bring isn't in her way");
+	Haggling.Economy.Orders.back().bBringIt = false;
+	EXPECT_TRUE(Haggling.Say(true) && Haggling.Buyer.VisitMinute != Mine, "somebody haggling is");
+
+	// A door with somebody at it all evening: she can't be told yes. Told yes before, she says so
+	// and goes, and is back next Saturday.
+	FRoom Taken(3);
+	Taken.Advance(Taken.Buyer.TextMinute);
+	for (int Half = 0; Half < 10; ++Half)
+	{
+		Taken.Regular(At(6, 18) + 30 * Half);
+	}
+	EXPECT_TRUE(!Taken.Say(true) && Taken.Buyer.Phase == EPhase::Texted, "no quarter hour is free, so the yes doesn't go");
 	FRoom Full(3);
 	Full.Advance(Full.Buyer.TextMinute);
 	EXPECT_TRUE(Full.Say(true), "told yes");
@@ -506,6 +526,52 @@ SIM_TEST("bulk buyer: her dice are her own, so the economy's never move")
 	Room.BringToDoor();
 	EXPECT_TRUE(Room.In(0, 10.f) == EResult::Done && Room.Shut() == EResult::Done, "a sale");
 	EXPECT_TRUE(Room.Economy.RandomState == Economy && Room.Buyer.RandomState != Hers, "only hers rolled");
+
+	// And no system's dice at the start of a run are hers a few rolls earlier or later.
+	const HeatSim::FHeat Heat = HeatSim::NewHeat(HeatSim::FData{}, 7);
+	EXPECT_TRUE(Heat.RandomState != 0, "heat has dice");
+	for (std::uint64_t Rolls = 0; Rolls < 8; ++Rolls)
+	{
+		const std::uint64_t Step = Rolls * 0x9E3779B97F4A7C15ull; // what one roll adds to a stream
+		EXPECT_TRUE(Hers != Heat.RandomState + Step && Hers != Economy + Step, "not heat's stream, and not the economy's");
+	}
+}
+
+SIM_TEST("bulk buyer: minutes that make no sense together, as in a damaged save, never stop her coming for good")
+{
+	const FMinute Far = At(200000, 12);
+	FBuyer Odd[5];
+	for (FBuyer& Buyer : Odd)
+	{
+		Buyer = { EPhase::Idle, At(6, 11), At(6, 20), 0, 0.f, 0, 99 };
+	}
+	Odd[0].TextMinute = Far;
+	Odd[1].TextMinute = Far;
+	Odd[1].Phase = EPhase::Texted;
+	Odd[2].VisitMinute = Far;
+	Odd[2].Phase = EPhase::ToldYes;
+	Odd[3].LeaveMinute = Far;
+	Odd[3].Phase = EPhase::AtDoor;
+	Odd[4].VisitMinute = 0;
+	Odd[4].Phase = EPhase::ToldYes;
+	for (const FBuyer& Start : Odd)
+	{
+		FRoom Room;
+		Room.Buyer = Start;
+		int Texts = 0;
+		for (int Day = 6; Day < 41; ++Day)
+		{
+			for (int Hour = 0; Hour < 24; ++Hour)
+			{
+				Room.Advance(At(Day, Hour));
+			}
+		}
+		for (const FEvent& Event : Room.Events)
+		{
+			Texts += Event.Type == EEventType::Texted ? 1 : 0;
+		}
+		EXPECT_TRUE(Texts >= 4 && Texts <= 5, "a text each Saturday after: " + std::to_string(Texts));
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -584,6 +650,22 @@ SIM_TEST("bulk buyer: every refusal has its own name, and changes nothing")
 	EXPECT_TRUE(Room.Tin.Pours.empty(), "none of it went in");
 	EXPECT_TRUE(Room.In(2, 0.1f) == EResult::Done && Room.Shut() == EResult::TooLittle, "a tin worth under a dollar isn't closed");
 	EXPECT_TRUE(Room.In(0, 27.9f) == EResult::Done && Room.In(0, 0.1f) == EResult::TinFull, "28 g a visit");
+	TipBack(Room.Tin);
+	EXPECT_TRUE(Room.In(0, 5.f) == EResult::Done, "poured from the first jar");
+	std::vector<FJar> Moved = Room.Jars();
+	std::swap(Moved[0], Moved[2]);
+	EXPECT_TRUE(Close(Room.Tin, Room.Buyer, Room.Economy, *Room.Setup, Room.Data, Moved, Room.Events) == EResult::NoSuchJar,
+		"the jars were moved about: another jar's bud isn't sold in its place");
+	TipBack(Room.Tin);
+	std::vector<FJar> Twice = Room.Jars();
+	Twice.push_back(Twice[0]);
+	Room.Batches[0].DryGrams = 9.f; // 10 g with its water
+	EXPECT_TRUE(Pour(Room.Tin, Room.Buyer, Room.Economy, Room.Data, Twice, 0, 6.f) == EResult::Done
+		&& Pour(Room.Tin, Room.Buyer, Room.Economy, Room.Data, Twice, 3, 6.f) == EResult::NotEnough, "one jar listed twice still holds its bud once");
+	EXPECT_TRUE(Pour(Room.Tin, Room.Buyer, Room.Economy, Room.Data, Twice, 3, 4.f) == EResult::Done, "but all of it can go in");
+	Room.Batches[0].DryGrams = 7.2f; // 8 g: some of it went elsewhere since
+	EXPECT_TRUE(Close(Room.Tin, Room.Buyer, Room.Economy, *Room.Setup, Room.Data, Twice, Room.Events) == EResult::NotEnough, "and the lid counts it once too");
+	Room.Batches[0].DryGrams = 36.f;
 	TipBack(Room.Tin);
 	EXPECT_TRUE(GramsIn(Room.Tin) == 0.0 && WeightOf(Room.Batches) == Weight && Room.Economy.Cash == Cash, "tipped back, nothing happened");
 }

@@ -2,7 +2,7 @@
 
 The game does its sums while you play: every plant grows, every customer decides whether to text you, police add things up. Today that is one plant and a few customers. By the later updates it's a town of 600, a crew of 12 and a warehouse of plants, and a small mistake in the code that nobody would notice now would make the game jerk then.
 
-So a script plays each part at the size it will grow to and checks that it hasn't become much slower. You don't need Unreal for it, and GitHub runs it by itself on every pull request.
+So a script plays each part at the size it will grow to and checks that it hasn't become much slower. You don't need Unreal for it, and GitHub runs it by itself after every merge into main, and on a pull request that changes the simulation, the data tables or their scripts.
 
 [Measuring speed](measuring-speed.md) is about something else: how fast the whole game runs on a real PC, pictures included.
 

@@ -64,6 +64,7 @@ MODELS = {
     "StashModelColumns.h": {"RulesNumberColumns": "DT_StashRules", "SpotNumberColumns": "DT_Equipment"},
     "NerveModelColumns.h": {"RulesNumberColumns": "DT_NerveRules", "EventNumberColumns": "DT_NerveEvents",
                             "BandNumberColumns": "DT_NerveBands"},
+    "AwayModelColumns.h": {"RulesNumberColumns": "DT_AwayRules"},
     "CashBricksColumns.h": {"RulesNumberColumns": "DT_CashRules"},
     "BulkBuyersColumns.h": {"RulesNumberColumns": "DT_BulkBuyers"},
     "PreRollsColumns.h": {"RulesNumberColumns": "DT_PreRollRules"},

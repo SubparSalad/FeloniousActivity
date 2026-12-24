@@ -132,7 +132,7 @@ struct FELONIOUSSIM_API FHaggleRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bags")
 	float MostExtraShare = 0.f;
 
-	/** This much extra, as a share of the order, earns the whole FatBagUrge when you give it away. */
+	/** This much extra, as a share of their usual order, earns the whole FatBagUrge when you give it away. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bags")
 	float FullGiftShare = 0.f;
 

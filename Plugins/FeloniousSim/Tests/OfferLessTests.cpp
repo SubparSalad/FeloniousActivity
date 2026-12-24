@@ -24,12 +24,11 @@ using EconomySim::FPackageSize;
 namespace
 {
 	// ---- The design's starting values. TO MOVE INTO THE TABLES ---------------------------------
-	// Data/Economy/DT_Customers.csv: column TakesHalfChance. Everybody later than these three
-	// starts at 0.60.
+	// Data/Economy/DT_Customers.csv: column TakesHalfChance.
+	// Everybody later than these three starts at 0.60.
 	const FPerson Lenny{ "Lenny", 0.90f };
 	const FPerson Kai{ "Kai", 0.75f };
 	const FPerson Nadia{ "Nadia", 0.35f };
-	const FPerson Later{ "Later", 0.60f };
 	// --------------------------------------------------------------------------------------------
 
 	const std::string& DataFolder()

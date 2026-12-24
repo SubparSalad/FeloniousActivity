@@ -9,6 +9,7 @@
 #include "CrossBookFields.h"
 #include "FieldList.h"
 #include "SaveLimits.h"
+#include "Saving/AwaySaveSections.h"
 #include "Saving/BankSaveSections.h"
 #include "Saving/BrickSaveSections.h"
 #include "Saving/BulkBuyerSaveSections.h"
@@ -813,6 +814,8 @@ namespace SaveSim
 			return CrossBookVersion;
 		case Section::Investigator:
 			return InvestigatorVersion;
+		case Section::Away:
+			return AwayVersion;
 		case Section::Deputy:
 			return DeputyVersion;
 		default:

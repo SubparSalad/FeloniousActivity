@@ -247,7 +247,7 @@ SIM_TEST("Bigger bags: two fair bags in a row go up one size, and say so once")
 	}
 }
 
-SIM_TEST("Bigger bags: a noticed thin bag goes back one size, and an unnoticed one starts the row again")
+SIM_TEST("Bigger bags: a noticed thin bag goes back one size, and starts the row again")
 {
 	const FRegular& Kai = World().Regular("Kai");
 	FState State{ World().Size("Ounce"), 0 };
@@ -257,8 +257,9 @@ SIM_TEST("Bigger bags: a noticed thin bag goes back one size, and an unnoticed o
 		EXPECT_TRUE(State.Package == World().Size(Lower) && State.FairBags == 0, std::string("back to ") + Lower);
 	}
 	State = After(Kai, State, EBagResult::Fair).State;
-	State = After(Kai, State, EBagResult::Light).State;
-	EXPECT_TRUE(State.Package == World().Size("Eighth") && State.FairBags == 0, "a light bag sets the count to nothing");
+	EXPECT_TRUE(State.FairBags == 1, "one fair bag");
+	State = After(Kai, State, EBagResult::NoticedThin).State;
+	EXPECT_TRUE(State.Package == World().Size("Eighth") && State.FairBags == 0, "a noticed thin one sets the count to nothing");
 	State = After(Kai, State, EBagResult::Fair).State;
 	EXPECT_TRUE(!After(Kai, State, EBagResult::NoticedThin).bSteppedUp, "a thin bag never steps up");
 	EXPECT_TRUE(After(Kai, State, EBagResult::Fair).bSteppedUp, "two in a row after it do");
@@ -273,7 +274,7 @@ SIM_TEST("Bigger bags: nobody passes their top size or falls under their usual")
 		for (int Bag = 0; Bag < 20000; ++Bag)
 		{
 			Random = Random * 1664525u + 1013904223u;
-			State = After(Who, State, static_cast<EBagResult>((Random >> 16) % 3)).State;
+			State = After(Who, State, static_cast<EBagResult>((Random >> 16) % 2)).State;
 			const float Now = Grams(SizeNow(World().Sizes, Who.Person, State));
 			EXPECT_TRUE(Now >= Grams(Who.Person.UsualOrder) && Now <= Grams(Who.Person.TopOrder), Who.Person.Name + " stays in range");
 		}
@@ -290,7 +291,7 @@ SIM_TEST("Bigger bags: before day 15 nothing changes at all")
 			const FState States[] = { FState{}, FState{ -1, 1 }, FState{ World().Size("Half"), 1 } };
 			for (const FState& State : States)
 			{
-				for (const EBagResult Bag : { EBagResult::Fair, EBagResult::Light, EBagResult::NoticedThin })
+				for (const EBagResult Bag : { EBagResult::Fair, EBagResult::NoticedThin })
 				{
 					const FStep Step = After(Who, State, Bag, On);
 					EXPECT_TRUE(!Step.bSteppedUp && Same(Step.State, State), "the state is left alone");
@@ -380,6 +381,10 @@ SIM_TEST("Bigger bags: broken numbers give the safe answer")
 	EXPECT_TRUE(SizeNow(World().Sizes, Kai.Person, Strange) == Kai.Person.UsualOrder, "a size that isn't there is their usual");
 	EXPECT_TRUE(After(Kai, Strange, EBagResult::Fair).State.FairBags == 1, "a negative count is none");
 	EXPECT_TRUE(After(Kai, FState{ -1, std::numeric_limits<int>::max() }, EBagResult::Fair).bSteppedUp, "a huge count is one short");
+	std::vector<FPackageSize> Twins = World().Sizes;
+	Twins[static_cast<std::size_t>(World().Size("Gram"))].Grams = Twins[static_cast<std::size_t>(World().Size("Eighth"))].Grams;
+	const FPerson Second{ "Second", World().Size("Eighth"), Ounce };
+	EXPECT_TRUE(AsksFor(Rules, Twins, Second, FState{ Ounce, 0 }, 1000, 0, 1.f, Day) == Second.UsualOrder, "two sizes of one weight: it still ends");
 	const FPerson NoTop{ "NoTop", Kai.Person.UsualOrder, -1 };
 	EXPECT_TRUE(!AfterBag(Rules, World().Sizes, NoTop, FState{ -1, 1 }, EBagResult::Fair, Day).bSteppedUp, "no top size, no step");
 	const FPerson NoUsual{ "NoUsual", -1, Ounce };
@@ -389,15 +394,15 @@ SIM_TEST("Bigger bags: broken numbers give the safe answer")
 	EXPECT_TRUE(!AfterBag(Never, World().Sizes, Kai.Person, FState{ -1, 1 }, EBagResult::Fair, Day).bSteppedUp, "0 bags never steps");
 }
 
-SIM_TEST("Bigger bags, exploit: nothing anybody can do on purpose beats every bag fair")
+SIM_TEST("Bigger bags, exploit: holding them back with thin bags never brings more money for the same number of bags")
 {
-	// Every way to hand over 12 bags, each fair, light or noticed thin. A short bag is paid in
+	// Every way to hand over 12 bags, each fair or noticed thin. A short bag is paid in
 	// full here, which is the most it could ever fetch.
 	constexpr int Bags = 12;
 	int Ways = 1;
 	for (int Bag = 0; Bag < Bags; ++Bag)
 	{
-		Ways *= 3;
+		Ways *= 2;
 	}
 	for (const FRegular& Who : World().Regulars)
 	{
@@ -412,10 +417,10 @@ SIM_TEST("Bigger bags, exploit: nothing anybody can do on purpose beats every ba
 		{
 			FState State;
 			FCents Money = 0;
-			for (int Bag = 0, Left = Way; Bag < Bags; ++Bag, Left /= 3)
+			for (int Bag = 0, Left = Way; Bag < Bags; ++Bag, Left /= 2)
 			{
 				Money += Price[SizeNow(World().Sizes, Who.Person, State)];
-				State = After(Who, State, static_cast<EBagResult>(Left % 3)).State;
+				State = After(Who, State, static_cast<EBagResult>(Left % 2)).State;
 			}
 			Honest = Way == 0 ? Money : Honest; // way 0 is every bag fair
 			Best = std::max(Best, Money);

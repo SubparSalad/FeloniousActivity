@@ -99,7 +99,7 @@ namespace BiggerBagSim
 			return Step;
 		}
 		const int Highest = Top(Sizes, Person);
-		if (Bag != EBagResult::Fair || Rules.BagsToStepUp <= 0 || GramsOf(Sizes, Now) >= GramsOf(Sizes, Highest))
+		if (Rules.BagsToStepUp <= 0 || GramsOf(Sizes, Now) >= GramsOf(Sizes, Highest))
 		{
 			return Step; // nothing to count toward
 		}
@@ -154,7 +154,12 @@ namespace BiggerBagSim
 		int Package = SizeNow(Sizes, Person, State);
 		while (Package != Person.UsualOrder && BagWorth(Rules, Sizes, Person, PaysPerGram, Package, KnownScale(LastScale), Day) > MoneyLeft)
 		{
-			Package = NextSize(Sizes, Package, Person.UsualOrder, false);
+			const int Smaller = NextSize(Sizes, Package, Person.UsualOrder, false);
+			if (Smaller == Package)
+			{
+				return Person.UsualOrder; // two sizes of one weight: nothing between here and their usual
+			}
+			Package = Smaller;
 		}
 		return Package;
 	}

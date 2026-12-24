@@ -352,8 +352,9 @@ NOT_SAVED(HaggleSim::FDice, WorkedOut, Push, Where, Bluff, Reason, Hold, Extra, 
 NOT_SAVED(HaggleSim::FMoment, HandedOver, Ask, Usual, Limit, bByText, bFirstOrder, bOnCredit, bAlreadyPushed, bCouldPushByText, bByWeight, bFairBag, bRemembersThinBag,
 	bBoughtSincePayday, DaysToPayday, Visits, Grade, LastGrade, Score, LastScore)
 NOT_SAVED(HaggleSim::FPush, HandedOver, bPushes, Reason, bTrue, Offer, WalkPush)
-NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue)
-NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ThinBag)
+NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, UsualGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue,
+	bTurnedDownExtra)
+NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ExtraWantUsed, ThinBag)
 NOT_SAVED(OfferLessSim::FPerson, FromTables)
 NOT_SAVED(BiggerBagSim::FRules, FromTables)
 NOT_SAVED(BiggerBagSim::FPerson, FromTables)

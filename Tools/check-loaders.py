@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SIM = ROOT / "Plugins/FeloniousSim"
 
 PROGRAM = r"""
+#include "AwayData.h"
 #include "BulkBuyerData.h"
 #include "CaseData.h"
 #include "CashData.h"
@@ -162,6 +163,11 @@ int main(int, char** Arguments)
 	for (const std::string& Row : Rows(Data + "/World/DT_PropertyRules.csv"))
 	{
 		Say("property, " + Row, LoadPropertyData(Data, Row).Problems);
+	}
+	// No preset picks the away rules: an always-on server does, from Update 4.
+	for (const std::string& Row : Rows(Data + "/Away/DT_AwayRules.csv"))
+	{
+		Say("away, " + Row, LoadAwayData(Data, Row).Problems);
 	}
 	// Custody and the deputy are picked by their own rules row, not by a preset.
 	for (const std::string& Row : Rows(Data + "/Custody/DT_CustodyRules.csv"))

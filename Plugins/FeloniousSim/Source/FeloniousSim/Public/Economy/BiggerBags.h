@@ -55,8 +55,8 @@ namespace BiggerBagSim
 	// How a bag went down.
 	enum class EBagResult : std::uint8_t
 	{
-		Fair,       // within their own tolerance for weight, sold and not refunded
-		Light,      // short, and they didn't notice: the row starts again, the size stays
+		Fair,       // sold, and nothing wrong with it as far as they know. A short one they never
+		            // noticed counts too: else light bags would keep them on the dearer small sizes
 		NoticedThin // short, and they noticed: back one size
 	};
 

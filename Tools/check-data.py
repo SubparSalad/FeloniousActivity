@@ -1887,6 +1887,32 @@ TABLES.update({
     },
 })
 
+# While you're away (Data/Away, docs/mechanics/13-while-youre-away.md): community servers, from Update 4. The limits are
+# the ones in Public/Away/AwayModelColumns.h.
+TABLES.update({
+    "Away/DT_AwayRules.csv": {
+        "Release": RELEASE,
+        "PaperRaids": ("int", 0, 1),
+        "FullSearchIfSignedOnline": ("int", 0, 1),
+        "OfflineAfterMinutes": ("num", 1, 59),
+        "RunWindowDays": ("num", 1, 60),
+        "RegularsWaitDays": ("num", 0, 60),
+        "RegularsDriftPercentPerDay": PERCENT,
+        "RegularsDriftMostPercent": ("num", 0, 99),
+        "WinBackTimes": ("num", 1, 10),
+        "TurfHalfLifeDays": ("num", 1, 365),
+        "VacationMostDays": ("int", 1, 365),
+        "VacationCooldownDays": ("num", 0, 365),
+        "DormantAfterDays": ("num", 1, 365),
+        "WarrantWaitHours": ("num", 1, 168),
+        "LoginGraceMinutes": ("num", 0, 120),
+        "LogOffArrestSeconds": ("num", 0, 3600),
+        "SecureCashUSD": MONEY,
+        "SecureBags": ("int", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+})
+
 # The invented product line (Data/Products, docs/products.md). Links and design rules are in
 # check_products() below; Tools/products.py plays the numbers.
 DEPUTY_SPOT = row_of("DT_DeputySpots", none=False)
@@ -3239,6 +3265,7 @@ LOOKED_UP = {
     "Custody/DT_ReleaseRoutes.csv": dict.fromkeys(["PayInFull", "Bondsman", "Supervised"], "it's a way out that the checks play"),
     "Products/DT_Products.csv": {"Flower": "every other product is measured against it"},
     "Rivals/DT_RivalDeals.csv": {"KeepYourSide": "the rival crews and their story play by it", "PayTheTax": "the checks on the rival crews play it"},
+    "Away/DT_AwayRules.csv": {"CommunityServer": "the rules for while you're away play by it on community servers"},
     "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
     "Deputy/DT_DeputyJudge.csv": dict.fromkeys(
         ["Approved", "ApprovedThin", "ComeBackWithMore", "TooWeak", "NotCorroborated", "Stale", "Tainted", "NoPlaceNamed",
@@ -3291,6 +3318,10 @@ CLIMBS = {
     "World/DT_PropertyRules.csv": [
         ("LateFeeAfterDays <= RentNoticeAfterDays", "A landlord adds the fee before the letter with a date on it."),
         ("RentNoticeAfterDays <= LoanNoticeAfterDays", "A bank waits longer than a landlord."),
+    ],
+    "Away/DT_AwayRules.csv": [
+        ("LoginGraceMinutes < OfflineAfterMinutes", "Leaving just after logging in must not turn a waiting search into an easier one."),
+        ("RunWindowDays <= DormantAfterDays", "The businesses shut before the property does."),
     ],
     "Deputy/DT_DeputyRules.csv": [
         ("NoticeWaryAt < NoticeMovesAt", "2C looks wary before everything moves, so there's a warning first."),
