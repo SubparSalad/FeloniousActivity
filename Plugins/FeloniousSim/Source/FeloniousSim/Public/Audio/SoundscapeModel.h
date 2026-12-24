@@ -4,7 +4,8 @@
 // The rows are DT_Soundscape, and the design is docs/audio/README.md. The game gives this the
 // moment (the hour, the weather, the tension step and what is open) about once a second, and
 // tells it when something happens. Back comes how loud each running sound should be and which
-// one-off sounds to play now. It plays nothing itself and saves nothing: sound is only a look,
+// one-off sounds to play now. After telling it that something happened, call Step at once, so
+// that what has to stop doesn't wait for the next second. It plays nothing itself and saves nothing: sound is only a look,
 // so each PC runs its own.
 //
 // Sounds of your own hands (snips, pours, cash) aren't here: whoever does the thing plays them.
@@ -117,7 +118,10 @@ namespace AudioSim
 		bool bCallerAtDoor = false;     // no one-off noises, so nothing talks through them
 	};
 
-	// What a looping sound should do. Volume 0 means silent. Get there over FadeSeconds.
+	// What a looping sound should do. Volume 0 means silent. Get there over FadeSeconds. Every Step
+	// says it again, so start a fade only when Volume differs from the last one you were given.
+	// A spot of music (a whole piece, started by an FPlay) is listed too: 0 means stop it if it
+	// is still playing. It never means start it.
 	struct FLoopState
 	{
 		int Sound = 0; // index into FSetup::Sounds
@@ -136,6 +140,7 @@ namespace AudioSim
 
 	// The events this model knows by name. The others are only compared with the table's words.
 	inline constexpr const char* PowerOutageEvent = "Power.Outage";
+	inline constexpr const char* PowerRestoredEvent = "Power.Restored"; // ends the outage
 	inline constexpr const char* PoliceKnockEvent = "Heat.Knock.Police";
 
 	// Whether Hour is inside From to To. A To below From runs past midnight.
@@ -180,15 +185,18 @@ namespace AudioSim
 	public:
 		FSoundscape(FSetup InSetup, std::uint32_t Seed);
 
-		// About once a second. OutLoops gets every looping row of this version, silent ones too.
+		// About once a second. OutLoops gets every looping row and every spot of music of this
+		// version, silent ones too.
 		// OutPlays gets the one-off noises that are due.
 		void Step(const FMoment& Moment, double Now, std::vector<FLoopState>& OutLoops, std::vector<FPlay>& OutPlays);
 
 		// Something happened: cues for it play, and whatever it hushes falls silent.
 		void Happened(std::string_view Event, const FMoment& Moment, double Now, std::vector<FPlay>& OutPlays);
 
-		// Something started and stays on until Ended: an outage, or a radio station. One station
-		// plays at a time.
+		// Something started and stays on until Ended: a radio station. One station plays at a time.
+		// Power.Outage and Power.Restored may simply be passed to Happened. After the police knock,
+		// call Ended(PoliceKnockEvent) when the door opens, not when the player calls through it:
+		// the music comes back at once.
 		void Began(std::string_view Event, const FMoment& Moment, double Now, std::vector<FPlay>& OutPlays);
 		void Ended(std::string_view Event);
 
@@ -209,6 +217,7 @@ namespace AudioSim
 
 		bool IsOn(std::string_view Event) const;
 		bool Fits(const FSound& Sound, const FMoment& Moment) const;
+		bool Allowed(const FSound& Sound, const FMoment& Moment) const; // Fits, at any hour
 		float Level(int Index, const FMoment& Moment) const;
 		int PickTake(int Index);
 

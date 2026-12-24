@@ -132,8 +132,12 @@ namespace AudioSim
 
 	bool FSoundscape::Fits(const FSound& Sound, const FMoment& Moment) const
 	{
+		return InHours(Moment.Hour, Sound.FromHour, Sound.ToHour) && Allowed(Sound, Moment);
+	}
+
+	bool FSoundscape::Allowed(const FSound& Sound, const FMoment& Moment) const
+	{
 		return Sound.Version <= Data.DemoVersion
-			&& InHours(Moment.Hour, Sound.FromHour, Sound.ToHour)
 			&& (Sound.Weather == EWeather::Any || Sound.Weather == Moment.Weather)
 			&& Moment.Tension >= Sound.MinTension && Moment.Tension <= Sound.MaxTension
 			&& !(Sound.bNeedsPower && IsOn(PowerOutageEvent))
@@ -179,12 +183,18 @@ namespace AudioSim
 		OutLoops.clear();
 		const int Count = static_cast<int>(Data.Sounds.size());
 
-		// Whether a loop would be heard if nothing else took its place.
-		const auto Wanted = [this, &Moment, Now](int Index)
+		// Whether nothing stops a sound from being heard right now, whatever the hour.
+		const auto Free = [this, &Moment, Now](int Index)
 		{
 			const FSound& Sound = Data.Sounds[static_cast<size_t>(Index)];
-			return !Moment.bQuiet && Fits(Sound, Moment) && (Sound.StartsOn.empty() || IsOn(Sound.StartsOn))
+			return !Moment.bQuiet && Allowed(Sound, Moment) && (Sound.StartsOn.empty() || IsOn(Sound.StartsOn))
 				&& Now >= Rows[static_cast<size_t>(Index)].HushedUntil && !(IsMusicThatRuns(Sound) && Now < MusicQuietUntil);
+		};
+		// Whether it would be heard, or could start, if nothing else took its place.
+		const auto Wanted = [this, &Moment, &Free](int Index)
+		{
+			const FSound& Sound = Data.Sounds[static_cast<size_t>(Index)];
+			return InHours(Moment.Hour, Sound.FromHour, Sound.ToHour) && Free(Index);
 		};
 
 		// The score and the radio never play together. The radio wins, except at the top step.
@@ -211,19 +221,25 @@ namespace AudioSim
 			}
 			const bool bGivesWay = (IsRadio(Sound) && bScoreWins) || (IsScore(Sound) && bRadio && !bScoreWins);
 
-			if (Sound.Kind == EKind::Loop)
+			// A loop goes on while it's wanted. A piece of music that has started may finish past its
+			// hours, but not under anything else that would stop it.
+			const bool bMusicSpot = Sound.Kind == EKind::Spot && IsMusicThatRuns(Sound);
+			if (Sound.Kind == EKind::Loop || bMusicSpot)
 			{
-				const bool bHeard = Wanted(Index) && !bGivesWay;
+				const bool bHeard = (bMusicSpot ? Free(Index) : Wanted(Index)) && !bGivesWay;
 				float Fade = Sound.FadeSeconds;
 				if (!bHeard && Sound.bNeedsPower && IsOn(PowerOutageEvent))
 				{
 					Fade = 0.f; // the power goes all at once
 				}
-				else if (!bHeard && (Moment.bQuiet || Now < Row.HushedUntil))
+				else if (!bHeard && (Moment.bQuiet || bGivesWay || Now < Row.HushedUntil || (IsMusicThatRuns(Sound) && Now < MusicQuietUntil)))
 				{
 					Fade = std::min(Fade, Data.Rules.HushFadeSeconds);
 				}
 				OutLoops.push_back({ Index, bHeard ? Level(Index, Moment) : 0.f, Fade });
+			}
+			if (Sound.Kind == EKind::Loop)
+			{
 				continue;
 			}
 
@@ -248,6 +264,14 @@ namespace AudioSim
 
 	void FSoundscape::Happened(std::string_view Event, const FMoment& Moment, double Now, std::vector<FPlay>& OutPlays)
 	{
+		if (Event == PowerOutageEvent && !IsOn(Event))
+		{
+			On.emplace_back(Event);
+		}
+		if (Event == PowerRestoredEvent)
+		{
+			Ended(PowerOutageEvent);
+		}
 		// No music while you hide from the police: you need to hear the hallway.
 		if (Event == PoliceKnockEvent)
 		{

@@ -395,6 +395,7 @@ SIM_TEST("The radio plays one station, by the hour, and no score plays over it")
 	// Below the top step the radio wins over the night score; at the top the score wins.
 	Player.Moment.Tension = 2;
 	Player.Step();
+	EXPECT_TRUE(Player.Fade("TenseLow") <= 0.5f, "the score doesn't linger under the radio");
 	EXPECT_TRUE((Player.Volume("RadioSlowSoul") > 0.f && Player.Volume("TenseLow") == 0.f && Player.Volume("TensePulse") == 0.f), "Player.Volume(\"RadioSlowSoul\") > 0.f && Player.Volume(\"TenseLow\") == 0.f && Player.Volume(\"TensePulse\") == 0.f");
 	Player.Moment.Tension = 3;
 	Player.Step();
@@ -431,6 +432,15 @@ SIM_TEST("The police knock hits once, their radio crackles a moment later, and n
 	}
 	Player.Listen(3);
 	EXPECT_TRUE((Player.Volume("Neighbor4C") > 0.f), "Player.Volume(\"Neighbor4C\") > 0.f");
+
+	// Even the slow night score is gone at once, not twelve seconds later.
+	FListener Night(2, 23.f);
+	Night.Moment.Tension = 3;
+	Night.Step();
+	EXPECT_TRUE(Night.Volume("TenseHigh") > 0.f, "the night score plays");
+	Night.Happened(PoliceKnockEvent);
+	Night.Step();
+	EXPECT_TRUE(Night.Volume("TenseHigh") == 0.f && Night.Fade("TenseHigh") <= 0.5f, "the score stops at once for the knock");
 
 	// Opening the door ends the hiding at once.
 	Player.Happened(PoliceKnockEvent);
@@ -498,4 +508,51 @@ SIM_TEST("A sound's caption shows only when asked for, once at a time, two at mo
 	// Longer caption time keeps it up longer.
 	EXPECT_TRUE((Stack.Show(Setup, *Buzz, true, 2.f, 10.0)), "Stack.Show(Setup, *Buzz, true, 2.f, 10.0)");
 	EXPECT_TRUE((Stack.Lines(15.0).size() == 1 && Stack.Lines(15.3).empty()), "Stack.Lines(15.0).size() == 1 && Stack.Lines(15.3).empty()");
+}
+
+SIM_TEST("A daytime pass of music that has started is told to stop when something must not play under it")
+{
+	FListener Player(5, 9.f);
+	int Seconds = 0;
+	while (!Player.Played("CalmDay") && Seconds < 2000)
+	{
+		Player.Step();
+		++Seconds;
+	}
+	EXPECT_TRUE(Player.Played("CalmDay"), "the pass starts");
+	Player.Step();
+	EXPECT_TRUE(Player.Volume("CalmDay") > 0.f && !Player.Played("CalmDay"), "it may go on, and isn't started twice");
+	// The pass that began before closing time runs out its length.
+	Player.Moment.Hour = 17.5f;
+	Player.Step();
+	EXPECT_TRUE(Player.Volume("CalmDay") > 0.f, "the hours only say when one may start");
+	Player.Moment.Hour = 12.f;
+
+	Player.Began("Room.Radio.News");
+	Player.Step();
+	EXPECT_TRUE(Player.Volume("CalmDay") == 0.f && Player.Fade("CalmDay") <= 0.5f, "the radio takes over");
+	Player.Sound.Ended("Room.Radio.News");
+	Player.Moment.Tension = 1;
+	Player.Step();
+	EXPECT_TRUE(Player.Volume("CalmDay") == 0.f, "heat ends it");
+	Player.Moment.Tension = 0;
+	Player.Moment.bQuiet = true;
+	Player.Step();
+	EXPECT_TRUE(Player.Volume("CalmDay") == 0.f, "a card stops it");
+	Player.Moment.bQuiet = false;
+	Player.Happened(PoliceKnockEvent);
+	Player.Step();
+	EXPECT_TRUE(Player.Volume("CalmDay") == 0.f, "so does the police knock");
+}
+
+SIM_TEST("The game's own power events cut the sound and bring it back")
+{
+	FListener Player(5, 19.f);
+	const std::vector<std::string> Before = Player.RunningLoops();
+	Player.Happened("Power.Outage");
+	Player.Step();
+	EXPECT_TRUE(Player.Volume("RoomTone") == 0.f && Player.Volume("Outage") > 0.f, "the outage starts");
+	Player.Happened("Power.Restored");
+	Player.Step();
+	EXPECT_TRUE(Player.RunningLoops() == Before, Joined(Player.RunningLoops()));
 }
