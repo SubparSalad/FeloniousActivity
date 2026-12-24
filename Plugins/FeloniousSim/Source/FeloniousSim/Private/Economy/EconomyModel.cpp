@@ -150,12 +150,21 @@ namespace EconomySim
 			return IsEarlyFirst(Setup, Order) ? std::max(Order.VisitMinute, Evening) : Order.VisitMinute;
 		}
 
-		// The price they've been told, once you're face to face: a new one on the phone waits for the next customer.
-		void TellPrice(const FEconomy& Economy, const FSetup& Setup, FOrder& Order)
+		// The deal, made when you say yes: your price now for the size they asked for. A new price on the phone waits for the next yes.
+		void AgreePrice(const FEconomy& Economy, const FSetup& Setup, FOrder& Order)
 		{
 			if (IsValidPackage(Setup, Order.Package))
 			{
 				Order.AskPrice = BagPrice(Economy.PricePerGram, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+			}
+		}
+
+		// A yes from a save made before the price was fixed at the yes has none yet, and gets it when you meet.
+		void AgreeOlderPrice(const FEconomy& Economy, const FSetup& Setup, FOrder& Order)
+		{
+			if (Order.AskPrice <= 0)
+			{
+				AgreePrice(Economy, Setup, Order);
 			}
 		}
 
@@ -521,7 +530,7 @@ namespace EconomySim
 						}
 						Order.Status = EOrderStatus::AtDoor;
 						Order.LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
-						TellPrice(Economy, Setup, Order);
+						AgreeOlderPrice(Economy, Setup, Order);
 						// VisitorsAtDoor gives this event again, so whatever it says has to be worked out there too.
 						FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
 						Event.bFirstVisit = State.Visits == 0;
@@ -944,6 +953,7 @@ namespace EconomySim
 		if (bAccept)
 		{
 			Order->Status = EOrderStatus::Accepted;
+			AgreePrice(Economy, Setup, *Order);
 			// A yes that comes close to the early first visit, or after it, moves the knock: there is always
 			// an hour to weigh the bag.
 			if (IsEarlyFirst(Setup, *Order) && Order->VisitMinute < Economy.Minute + MinutesPerHour)
@@ -972,6 +982,7 @@ namespace EconomySim
 		Order->bBringIt = true;
 		Order->Status = EOrderStatus::Accepted;
 		Order->LeaveMinute = GiveUpMinute;
+		AgreePrice(Economy, Setup, *Order);
 		Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
 		return true;
 	}
@@ -987,7 +998,7 @@ namespace EconomySim
 		Order->KnockMinute = Economy.Minute;
 		Order->LeaveMinute = Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes);
 		Order->bDoorAnswered = true; // you're face to face: nothing left to open, and no "I'm outside" text
-		TellPrice(Economy, Setup, *Order);
+		AgreeOlderPrice(Economy, Setup, *Order);
 		// Visits stays: it counts knocks at your door, and they haven't seen it.
 		Regulars::OnBroughtIt(Economy, Setup, *Order, MinutesLate, OutEvents);
 		return true;
@@ -1064,7 +1075,7 @@ namespace EconomySim
 		Order->Bag = Bag;
 		// Priced by grade, or not a real score: there's nothing more to remember or save.
 		Order->Bag.Score = Setup.Rules.bPriceFollowsScore && Bag.Score >= 0.f ? std::min(Bag.Score, 100.f) : -1.f;
-		if (Order->AskPrice <= 0) // a save from before the price was fixed at the knock
+		if (Order->AskPrice <= 0) // a save from before the order kept its price
 		{
 			Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
 		}
